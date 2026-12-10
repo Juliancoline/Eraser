@@ -47,10 +47,10 @@ function avancer(etat: Etat, phase: Phase, joueur: IdJoueur): Etat {
 }
 
 /** Production d'un bâtiment au niveau 3 : ce que le joueur 0 gagne entre la fin de son tour et le début du suivant. */
-function gainProduction(id: string, ressource: 'dollars' | 'hera'): number {
+function gainProduction(id: string, ressource: 'dollars' | 'hera' | 'rerolls'): number {
   const e = positionVide('actifs');
   poserBatiment(e, id, 0, 4, 3);
-  const lire = (s: Etat) => (ressource === 'dollars' ? s.joueurs[0].dollars : s.joueurs[0].faveurs.hera);
+  const lire = (s: Etat) => (ressource === 'dollars' ? s.joueurs[0].dollars : ressource === 'rerolls' ? s.joueurs[0].rerolls : s.joueurs[0].faveurs.hera);
   const avant = lire(e);
   const s = avancer(e, 'jeu', 0);
   return lire(s) - avant - (ressource === 'dollars' ? s.options.gainParTour : 0);
@@ -536,8 +536,9 @@ describe('Cartes communes du deck Héra', () => {
     expect(s.casesInfectees).toEqual([{ x: 5, y: 4 }]);
   });
 
-  it('hera-cuves-de-sang : produit 1 / 2 / 3 $ ; actif, un pion ou Empereur allié gagne +1 ATK', () => {
-    expect(gainProduction('hera-cuves-de-sang', 'dollars')).toBe(3);
+  it('hera-cuves-de-sang : 1 reroll au début du tour ; actif, un pion ou Empereur allié gagne +1 ATK', () => {
+    expect(gainProduction('hera-cuves-de-sang', 'dollars')).toBe(0);
+    expect(gainProduction('hera-cuves-de-sang', 'rerolls')).toBe(1);
     const e = positionVide('actifs');
     const b = poserBatiment(e, 'hera-cuves-de-sang', 0, 1);
     const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
@@ -552,8 +553,9 @@ describe('Cartes communes du deck Héra', () => {
     expect(pion(s, empereur.uid)!.atk).toBe(2);
   });
 
-  it('hera-autel-du-sacrifice : produit 1 / 2 / 3 $ ; actif, 1 dégât à un Empereur au choix pour 2 faveurs Héra', () => {
-    expect(gainProduction('hera-autel-du-sacrifice', 'dollars')).toBe(3);
+  it('hera-autel-du-sacrifice : 1 reroll au début du tour ; actif, 1 dégât à un Empereur au choix pour 2 faveurs Héra', () => {
+    expect(gainProduction('hera-autel-du-sacrifice', 'dollars')).toBe(0);
+    expect(gainProduction('hera-autel-du-sacrifice', 'rerolls')).toBe(1);
     const e = positionVide('actifs');
     const b = poserBatiment(e, 'hera-autel-du-sacrifice', 0, 0);
     const empereurs = [

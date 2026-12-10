@@ -513,7 +513,7 @@
   },
   "filitus-forge-sacree": {
     "statut": "traduite",
-    "empreinte": "002f23f5",
+    "empreinte": "dfaaf866",
     "mots_cles": [],
     "capacites": [
       {
@@ -521,12 +521,11 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "dollars",
-            "valeur": {
-              "compteur": "niveau_batiment"
-            }
+            "ressource": "reroll",
+            "valeur": 1
           }
-        ]
+        ],
+        "note": "Demande de Julian du 10/12/2026 : 1 reroll au lieu de la production de dollars, quel que soit le niveau."
       },
       {
         "declencheur": "actif",
@@ -547,7 +546,7 @@
   },
   "filitus-remparts-de-la-cite": {
     "statut": "traduite",
-    "empreinte": "104a8cec",
+    "empreinte": "8f4a8ea3",
     "mots_cles": [],
     "capacites": [
       {
@@ -555,12 +554,11 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "dollars",
-            "valeur": {
-              "compteur": "niveau_batiment"
-            }
+            "ressource": "reroll",
+            "valeur": 1
           }
-        ]
+        ],
+        "note": "Demande de Julian du 10/12/2026 : 1 reroll au lieu de la production de dollars, quel que soit le niveau."
       },
       {
         "declencheur": "aura",

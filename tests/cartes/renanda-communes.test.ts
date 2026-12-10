@@ -32,14 +32,16 @@ function jouerCarte(e: Etat, id: string, extra: { case?: { x: number; y: number 
 }
 
 /** Production d'un bâtiment du joueur 0 au début de son tour suivant : gain de dollars et de faveurs Renanda. */
-function production(id: string, niveau: 1 | 2 | 3): { dollars: number; renanda: number } {
+function production(id: string, niveau: 1 | 2 | 3): { dollars: number; renanda: number; rerolls?: number } {
   let e = positionVide('actifs');
   poserBatiment(e, id, 0, 4, niveau);
   e = jusqua(e, 'actifs', 1);
-  const avant = { dollars: e.joueurs[0].dollars, renanda: e.joueurs[0].faveurs.renanda };
+  const avant = { dollars: e.joueurs[0].dollars, renanda: e.joueurs[0].faveurs.renanda, rerolls: e.joueurs[0].rerolls };
   e = jusqua(e, 'jeu', 0);
   // +1 $ de gain de début de tour, hors production.
-  return { dollars: e.joueurs[0].dollars - avant.dollars - 1, renanda: e.joueurs[0].faveurs.renanda - avant.renanda };
+  const r = { dollars: e.joueurs[0].dollars - avant.dollars - 1, renanda: e.joueurs[0].faveurs.renanda - avant.renanda };
+  const rerolls = e.joueurs[0].rerolls - avant.rerolls;
+  return rerolls ? { ...r, rerolls } : r;
 }
 
 const refus = (e: Etat, a: Action) => expect(() => appliquer(e, a)).toThrow(ErreurRegle);
@@ -358,8 +360,8 @@ describe('Renanda : cartes communes', () => {
     expect(e.pieges).toEqual([expect.objectContaining({ x: 5, y: 4, type: 'bombe', proprietaire: 0 })]);
   });
 
-  it('renanda-salle-des-machines : production 1 / 2 / 3 $ ; actif, un pion allié utilise son actif une seconde fois', () => {
-    expect(production('renanda-salle-des-machines', 3)).toEqual({ dollars: 3, renanda: 0 });
+  it('renanda-salle-des-machines : 1 reroll au début du tour ; actif, un pion allié utilise son actif une seconde fois', () => {
+    expect(production('renanda-salle-des-machines', 3)).toEqual({ dollars: 0, renanda: 0, rerolls: 1 });
     let e = positionVide('actifs');
     const salle = poserBatiment(e, 'renanda-salle-des-machines', 0, 0);
     const meca = poser(e, 'renanda-mecanicienne-de-bord', 0, 3, 3);
@@ -376,8 +378,8 @@ describe('Renanda : cartes communes', () => {
     expect(pion(e, a.uid)).toMatchObject({ x: 5, y: 3 });
   });
 
-  it('renanda-chantier-naval : production 1 / 2 / 3 $ ; actif, un pion allié de sa colonne gagne Vol jusqu\'à votre prochain tour', () => {
-    expect(production('renanda-chantier-naval', 2)).toEqual({ dollars: 2, renanda: 0 });
+  it('renanda-chantier-naval : 1 reroll au début du tour ; actif, un pion allié de sa colonne gagne Vol jusqu\'à votre prochain tour', () => {
+    expect(production('renanda-chantier-naval', 2)).toEqual({ dollars: 0, renanda: 0, rerolls: 1 });
     let e = positionVide('actifs');
     const chantier = poserBatiment(e, 'renanda-chantier-naval', 0, 4);
     const allie = poser(e, 'universelles-mercenaire', 0, 4, 2);

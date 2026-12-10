@@ -358,7 +358,7 @@
         "deck",
         "joueur"
       ],
-      "description": "Gagne des dollars ou des faveurs. deck : un deck, une liste au choix, \"choix\", \"aleatoire_d4\" ou \"tous\"."
+      "description": "Gagne des dollars, des faveurs ou des relances (ressource \"reroll\"). deck : un deck, une liste au choix, \"choix\", \"aleatoire_d4\" ou \"tous\"."
     },
     "modifier_cout": {
       "requis": [

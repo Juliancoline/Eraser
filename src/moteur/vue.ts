@@ -20,6 +20,7 @@ export interface VueJoueurPublic {
   cimetiere: Carte[];
   dollars: number;
   faveurs: Record<Deck, number>;
+  rerolls: number;
   /** Main révélée par un effet (Révélation permanente…), sinon null. */
   mainRevelee: Carte[] | null;
 }
@@ -95,7 +96,7 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
     })),
     batiments: e.batiments,
     joueurs: e.joueurs.map((j, i) => ({
-      tailleMain: j.main.length, cimetiere: j.cimetiere, dollars: j.dollars, faveurs: j.faveurs,
+      tailleMain: j.main.length, cimetiere: j.cimetiere, dollars: j.dollars, faveurs: j.faveurs, rerolls: j.rerolls ?? 0,
       mainRevelee: i !== moi && mainRevelee(e, i as IdJoueur) ? j.main : null,
     })) as [VueJoueurPublic, VueJoueurPublic],
     main: moi === null ? [] : e.joueurs[moi].main,
@@ -144,7 +145,7 @@ export function etatPourIndices(v: Vue): Etat {
     productionEnAttente: v.productionEnAttente,
     pions: v.pions.map((p) => ({ ...p, empereur: p.empereur === 'inconnu' ? 'faux' : p.empereur })),
     batiments: v.batiments,
-    joueurs: v.joueurs.map((j, i) => ({ main: i === v.moi ? v.main : [], cimetiere: j.cimetiere, dollars: j.dollars, faveurs: j.faveurs })) as Etat['joueurs'],
+    joueurs: v.joueurs.map((j, i) => ({ main: i === v.moi ? v.main : [], cimetiere: j.cimetiere, dollars: j.dollars, faveurs: j.faveurs, rerolls: j.rerolls })) as Etat['joueurs'],
     pionsDeplaces: v.pionsDeplaces, casesDetruites: v.casesDetruites, casesInfectees: v.casesInfectees, resultat: v.resultat,
     pieges: v.pieges, modificateurs: v.modificateurs, file: [], limites: {}, decision: v.decision, rails: v.rails,
     marionnettes: v.controle && v.moi !== null ? { lanceur: v.moi, tour: v.tour, fini: false } : null,

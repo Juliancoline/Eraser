@@ -556,7 +556,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : un pion ou Empereur allié gagne +1 ATK.",
+    "effet": "Passif : au début de votre tour, gagnez 1 reroll.\nActif : un pion ou Empereur allié gagne +1 ATK.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -579,7 +579,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : infligez 1 dégât à un Empereur de votre choix pour gagner 2 faveurs Héra.",
+    "effet": "Passif : au début de votre tour, gagnez 1 reroll.\nActif : infligez 1 dégât à un Empereur de votre choix pour gagner 2 faveurs Héra.",
     "types": [],
     "archetype": null,
     "decks": [

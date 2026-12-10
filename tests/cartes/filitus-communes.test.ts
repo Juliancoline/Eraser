@@ -439,12 +439,14 @@ describe('Cartes communes de Filitus', () => {
     expect(pion(e, ennemi.uid)!.pv).toBe(3);
   });
 
-  it('filitus-forge-sacree : produit 1 / 2 / 3 $ ; actif, un pion ou Empereur allié gagne +1 ATK et +1 PV', () => {
+  it('filitus-forge-sacree : 1 reroll au début du tour ; actif, un pion ou Empereur allié gagne +1 ATK et +1 PV', () => {
     let e = positionVide('jeu');
     const f = poserBatiment(e, 'filitus-forge-sacree', 0, 0, 2);
     const avant = e.joueurs[0].dollars;
+    const rerolls = e.joueurs[0].rerolls;
     e = passerJusqua(passerJusqua(e, 'jeu', 1), 'jeu', 0);
-    expect(e.joueurs[0].dollars).toBe(avant + 1 + 2); // gain du tour + production
+    expect(e.joueurs[0].dollars).toBe(avant + 1); // gain du tour seulement
+    expect(e.joueurs[0].rerolls).toBe(rerolls + 1); // 1 reroll, même au niveau 2
     e = passerJusqua(e, 'actifs', 0);
     const emp = poser(e, 'empereur', 0, 3, 0, 'vrai');
     poser(e, 'filitus-chevalier', 0, 4, 1);
@@ -456,7 +458,7 @@ describe('Cartes communes de Filitus', () => {
     expect(pion(e, emp.uid)).toMatchObject({ atk: 2, pvMax: 6 });
   });
 
-  it('filitus-remparts-de-la-cite : produit 1 / 2 / 3 $ ; vos bâtiments ont +3 PV', () => {
+  it('filitus-remparts-de-la-cite : 1 reroll au début du tour ; vos bâtiments ont +3 PV', () => {
     let e = positionVide('jeu');
     const autre = poserBatiment(e, 'filitus-puits-benit', 0, 1);
     const ennemi = poserBatiment(e, 'filitus-puits-benit', 1, 1);
@@ -468,7 +470,9 @@ describe('Cartes communes de Filitus', () => {
     expect(batiment(e, autre.uid)).toMatchObject({ pv: 8, pvMax: 8 });
     expect(batiment(e, ennemi.uid)).toMatchObject({ pv: 5, pvMax: 5 });
     const avant = e.joueurs[0].dollars;
+    const rerolls = e.joueurs[0].rerolls;
     e = passerJusqua(passerJusqua(e, 'jeu', 1), 'jeu', 0);
-    expect(e.joueurs[0].dollars).toBe(avant + 1 + 1);
+    expect(e.joueurs[0].dollars).toBe(avant + 1);
+    expect(e.joueurs[0].rerolls).toBe(rerolls + 1);
   });
 });

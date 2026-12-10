@@ -552,7 +552,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : un pion ou Empereur allié gagne +1 ATK et +1 PV.",
+    "effet": "Passif : au début de votre tour, gagnez 1 reroll.\nActif : un pion ou Empereur allié gagne +1 ATK et +1 PV.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -575,7 +575,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nPassif : vos bâtiments ont +3 PV.",
+    "effet": "Passif : au début de votre tour, gagnez 1 reroll.\nPassif : vos bâtiments ont +3 PV.",
     "types": [],
     "archetype": null,
     "decks": [

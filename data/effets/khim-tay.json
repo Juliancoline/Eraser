@@ -435,7 +435,7 @@
   },
   "khim-tay-ossuaire": {
     "statut": "traduite",
-    "empreinte": "75c794cf",
+    "empreinte": "fa43d6d5",
     "mots_cles": [],
     "capacites": [
       {
@@ -443,12 +443,11 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "dollars",
-            "valeur": {
-              "compteur": "niveau_batiment"
-            }
+            "ressource": "reroll",
+            "valeur": 1
           }
-        ]
+        ],
+        "note": "Demande de Julian du 10/12/2026 : 1 reroll au lieu de la production de dollars, quel que soit le niveau."
       },
       {
         "declencheur": "actif",
@@ -470,7 +469,7 @@
   },
   "khim-tay-comptoir-des-augures": {
     "statut": "traduite",
-    "empreinte": "d0725fd3",
+    "empreinte": "aec97f0d",
     "mots_cles": [],
     "capacites": [
       {
@@ -478,12 +477,11 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "dollars",
-            "valeur": {
-              "compteur": "niveau_batiment"
-            }
+            "ressource": "reroll",
+            "valeur": 1
           }
-        ]
+        ],
+        "note": "Demande de Julian du 10/12/2026 : 1 reroll au lieu de la production de dollars, quel que soit le niveau."
       },
       {
         "declencheur": "actif",

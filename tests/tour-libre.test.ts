@@ -11,7 +11,7 @@ import { donnerCarte, jouer, jouerAvec, partieLancee, poser, poserBatiment } fro
 const erreur = (etat: Etat, action: Action, message?: RegExp) => expect(() => appliquer(etat, action)).toThrow(message ?? ErreurRegle);
 const pion = (e: Etat, uid: string) => e.pions.find((p) => p.uid === uid);
 
-/** Partie en tour libre, tour 1 du joueur 0, plateau sans autre pion que les Empereurs. */
+/** Partie en tour libre, tour 1 du joueur 0 (pioche permise à tout moment : option piocheAvantTout désactivée, voir tests/relances.test.ts). */
 const partieLibre = () => partieLancee(1, { tourLibre: true });
 
 describe('Tour libre', () => {

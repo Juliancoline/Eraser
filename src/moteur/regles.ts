@@ -18,9 +18,13 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   cartesRegardees: 3,
   rangeesDeploiement: 2,
   coutAmelioration: { 2: 2, 3: 4 },
-  empereur: { atk: 1, pv: 5, deplacement: '1 H V D', portee: '1 H V D' },
+  empereur: { atk: 1, pv: 10, deplacement: '1 H V D', portee: '1 H V D' },
   premierJoueur: null,
   tourLibre: true,
+  piocheAvantTout: true,
+  faveurALaPioche: 1,
+  rerollsDepart: 2,
+  piocheDepartALaSuite: true,
   bacASable: false,
   entreeParCaseTraversee: true,
   distanceEffets: 'manhattan',
@@ -28,4 +32,21 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
 
 export function regles(options: Partial<OptionsRegles> = {}): OptionsRegles {
   return { ...REGLES_PAR_DEFAUT, ...options };
+}
+
+/**
+ * Règles d'avant les relances (demandes de Julian du 10/12/2026 : faveur à la pioche, relances, pioche d'abord, main
+ * de départ d'un coup). Une partie sauvegardée avant elles garde ces valeurs, pour se rejouer à l'identique.
+ */
+export const REGLES_AVANT_RELANCES: Partial<OptionsRegles> = {
+  piocheAvantTout: false, faveurALaPioche: 0, rerollsDepart: 0, piocheDepartALaSuite: false,
+};
+
+/** Options d'une partie sauvegardée : les règles ajoutées depuis reprennent leur ancienne valeur. */
+export function optionsSauvegardees(options: Partial<OptionsRegles>): Partial<OptionsRegles> {
+  const resultat = { ...options };
+  for (const [cle, valeur] of Object.entries(REGLES_AVANT_RELANCES)) {
+    if (!(cle in resultat)) (resultat as Record<string, unknown>)[cle] = valeur;
+  }
+  return resultat;
 }

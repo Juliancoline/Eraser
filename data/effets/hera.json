@@ -548,7 +548,7 @@
   },
   "hera-cuves-de-sang": {
     "statut": "traduite",
-    "empreinte": "a49da75f",
+    "empreinte": "bb01c3a5",
     "mots_cles": [],
     "capacites": [
       {
@@ -556,12 +556,11 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "dollars",
-            "valeur": {
-              "compteur": "niveau_batiment"
-            }
+            "ressource": "reroll",
+            "valeur": 1
           }
-        ]
+        ],
+        "note": "Demande de Julian du 10/12/2026 : 1 reroll au lieu de la production de dollars, quel que soit le niveau."
       },
       {
         "declencheur": "actif",
@@ -581,7 +580,7 @@
   },
   "hera-autel-du-sacrifice": {
     "statut": "traduite",
-    "empreinte": "2fd28045",
+    "empreinte": "3149630f",
     "mots_cles": [],
     "capacites": [
       {
@@ -589,12 +588,11 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "dollars",
-            "valeur": {
-              "compteur": "niveau_batiment"
-            }
+            "ressource": "reroll",
+            "valeur": 1
           }
-        ]
+        ],
+        "note": "Demande de Julian du 10/12/2026 : 1 reroll au lieu de la production de dollars, quel que soit le niveau."
       },
       {
         "declencheur": "actif",

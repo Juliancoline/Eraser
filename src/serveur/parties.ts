@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 
 import { join } from 'node:path';
 
 import { appliquer, creerPartie } from '../moteur/partie.ts';
+import { optionsSauvegardees, regles } from '../moteur/regles.ts';
 import { evenementsPour, vuePour } from '../moteur/vue.ts';
 import { ErreurRegle } from '../moteur/types.ts';
 import type { Action, Etat, Evenement, IdJoueur, OptionsRegles } from '../moteur/types.ts';
@@ -59,6 +60,9 @@ export class Parties {
       for (const f of readdirSync(dossier).filter((x) => x.endsWith('.json'))) {
         try {
           const d = JSON.parse(readFileSync(join(dossier, f), 'utf8'));
+          // Partie sauvegardée avant les relances : les règles ajoutées depuis gardent leur ancienne valeur.
+          d.etat.options = regles(optionsSauvegardees(d.etat.options));
+          for (const j of d.etat.joueurs) j.rerolls ??= 0;
           this.parties.set(d.code, { code: d.code, etat: d.etat, jetons: d.jetons, creeeLe: d.creeeLe, abonnes: new Set(), evenements: d.evenements ?? [], noms: d.noms ?? {} });
         } catch (err) {
           console.error(`Partie illisible ignorée : ${f}`, err);

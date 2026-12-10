@@ -272,6 +272,8 @@ export interface EtatJoueur {
   cimetiere: Carte[];
   dollars: number;
   faveurs: Record<Deck, number>;
+  /** Relances de la pioche (« reroll », nom provisoire) : ressource cumulable, dépensée pendant le choix des cartes. */
+  rerolls: number;
 }
 
 export type Phase =
@@ -313,6 +315,14 @@ export interface OptionsRegles {
    * Sinon, le tour suit les phases 1 à 6 de CLAUDE.md.
    */
   tourLibre: boolean;
+  /** Tour libre : la pioche du tour se fait avant toute autre action (demande de Julian du 10/12/2026). */
+  piocheAvantTout: boolean;
+  /** Faveurs du deck choisi gagnées à la pioche du tour (pas à la main de départ). */
+  faveurALaPioche: number;
+  /** Relances (« reroll ») de chaque joueur au début de la partie, utilisables dès la main de départ. */
+  rerollsDepart: number;
+  /** Main de départ : chaque joueur fait toutes ses pioches d'un coup, le premier joueur d'abord (sinon à tour de rôle). */
+  piocheDepartALaSuite: boolean;
   /** Bac à sable (étape 5) : chaque joueur peut poser des cartes, se donner des ressources, etc. */
   bacASable: boolean;
   /** Premier joueur imposé ; null = tiré au sort avec la graine. */
@@ -384,6 +394,8 @@ export type Action =
   | { type: 'placer_empereurs'; joueur: IdJoueur; vrai: Case; faux: Case }
   | { type: 'choisir_deck'; joueur: IdJoueur; deck: Deck }
   | { type: 'garder_carte'; joueur: IdJoueur; index: number }
+  /** Relance (« reroll ») : les cartes regardées retournent sous le deck et autant de nouvelles sont tirées. */
+  | { type: 'relancer'; joueur: IdJoueur }
   | { type: 'choisir_production'; joueur: IdJoueur; batiment: string; deck: Deck }
   | { type: 'jouer_carte'; joueur: IdJoueur; carte: string; case?: Case; colonne?: number; x?: number }
   | { type: 'ameliorer'; joueur: IdJoueur; batiment: string }
@@ -401,7 +413,7 @@ export type Action =
 export type OrdreBacASable =
   | { op: 'poser'; modele: string; pour: IdJoueur; case?: Case; colonne?: number; arrivee?: boolean }
   | { op: 'main'; modele: string; pour: IdJoueur }
-  | { op: 'ressources'; pour: IdJoueur; dollars?: number; faveurs?: Partial<Record<Deck, number>> }
+  | { op: 'ressources'; pour: IdJoueur; dollars?: number; faveurs?: Partial<Record<Deck, number>>; rerolls?: number }
   | { op: 'retirer'; cible: string }
   | { op: 'pv'; cible: string; pv: number }
   | { op: 'niveau'; batiment: string; niveau: 1 | 2 | 3 };
@@ -413,7 +425,8 @@ export type Evenement =
   | { type: 'cartes_regardees'; joueur: IdJoueur; deck: Deck; nombre: number }
   | { type: 'carte_gardee'; joueur: IdJoueur; deck: Deck; carte: Carte }
   | { type: 'debut_tour'; joueur: IdJoueur; tour: number }
-  | { type: 'gain'; joueur: IdJoueur; ressource: 'dollars' | Deck; valeur: number; source?: string }
+  | { type: 'gain'; joueur: IdJoueur; ressource: 'dollars' | 'reroll' | Deck; valeur: number; source?: string }
+  | { type: 'relance'; joueur: IdJoueur; deck: Deck; nombre: number }
   | { type: 'phase'; phase: Phase }
   | { type: 'carte_jouee'; joueur: IdJoueur; carte: Carte; categorie: Categorie; pion?: string; batiment?: string }
   | { type: 'effet_non_implemente'; joueur: IdJoueur; source: string; modele: string; brique?: string }

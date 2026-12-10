@@ -1114,6 +1114,10 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         for (const q of joueurs) { e.joueurs[q].dollars += v; ev.push({ type: 'gain', joueur: q, ressource: 'dollars', valeur: v }); }
         return null;
       }
+      if (b.ressource === 'reroll') {
+        for (const q of joueurs) { e.joueurs[q].rerolls += v; ev.push({ type: 'gain', joueur: q, ressource: 'reroll', valeur: v }); }
+        return null;
+      }
       const d = b.deck;
       let decks: Deck[];
       if (d === 'tous') decks = [...DECKS];

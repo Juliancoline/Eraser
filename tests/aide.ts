@@ -13,9 +13,19 @@ export function jouer(etat: Etat, ...actions: Action[]): Etat {
   return etat;
 }
 
+/**
+ * Règles des tests des cartes : tour par phases, Empereurs à 5 PV, pioche sans faveur ni relance, main de départ à
+ * tour de rôle. Ce que ces tests vérifient (l'effet de chaque carte) n'en dépend pas ; les règles en vigueur ont leurs
+ * propres tests (tests/tour-libre.test.ts, tests/relances.test.ts).
+ */
+export const REGLES_DES_TESTS: Partial<OptionsRegles> = {
+  premierJoueur: 0, tourLibre: false, faveurALaPioche: 0, rerollsDepart: 0, piocheDepartALaSuite: false, piocheAvantTout: false,
+  empereur: { atk: 1, pv: 5, deplacement: '1 H V D', portee: '1 H V D' },
+};
+
 /** Partie dont la mise en place est faite : Empereurs placés, mains de départ piochées, tour 1 en phase de pioche. */
 export function partieLancee(graine = 1, options: Partial<OptionsRegles> = {}): Etat {
-  let e = creerPartie({ graine, options: { premierJoueur: 0, tourLibre: false, ...options } });
+  let e = creerPartie({ graine, options: { ...REGLES_DES_TESTS, ...options } });
   e = jouer(e,
     { type: 'placer_empereurs', joueur: 0, vrai: { x: 3, y: 0 }, faux: { x: 4, y: 0 } },
     { type: 'placer_empereurs', joueur: 1, vrai: { x: 3, y: 7 }, faux: { x: 4, y: 7 } });

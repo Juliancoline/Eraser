@@ -150,7 +150,7 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Chaîne d'ancre** (Commun, Sort) — « Jusqu'à la fin de son prochain tour, le pion ciblé ne peut plus se déplacer. »  
   Donner Ancré à un pion adverse le protège ensuite de vos propres repousser, attirer et échanger jusqu'à la fin de son prochain tour. Interprétation retenue : la carte peut viser n'importe quel pion, comme écrit ; est-ce voulu ?
   **Réponse de Julian :** chaque l'effet de la carte : le pion ne peut plus du tout se déplacer pendant 1 tour.
-- **Salle des machines** (Commun, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 $. / Actif : un pion allié utilise son actif une seconde fois ce tour. »  
+- **Salle des machines** (Commun, Bâtiment) — « Passif : au début de votre tour, gagnez 1 reroll. / Actif : un pion allié utilise son actif une seconde fois ce tour. »  
   Le pion doit-il avoir déjà utilisé son actif ce tour ? Interprétation retenue : oui, il l'utilise une seconde fois (en payant de nouveau son coût éventuel) ; un pion qui a attaqué ce tour ne peut toujours pas utiliser son actif.
   **Réponse de Julian :** Je confirme ton interprétation.
 - **Ferrailleur** (Rare, Pion) — « Passif : vos pions peuvent être déployés sur les cases adjacentes au Ferrailleur. »  

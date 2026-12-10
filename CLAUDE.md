@@ -71,7 +71,7 @@ Cartes universelles : 16 modèles, 1 exemplaire de chaque dans chacun des 4 deck
 
 ### Les Empereurs
 
-- Chaque joueur a deux Empereurs : le vrai et le Faux-Empereur. Ils sont identiques en tout : 1 ATK, 5 PV, déplacement 1 case dans les 8 directions, portée 1 dans les 8 directions.
+- Chaque joueur a deux Empereurs : le vrai et le Faux-Empereur. Ils sont identiques en tout : 1 ATK, 10 PV (5 avant la demande de Julian du 10/12/2026), déplacement 1 case dans les 8 directions, portée 1 dans les 8 directions.
 - Au début de la partie, chaque joueur place ses deux Empereurs où il veut dans sa zone de déploiement. Seul lui sait lequel est le vrai.
 - Les Empereurs sont des pions : ils comptent dans la limite de 3 pions déplacés par tour.
 - Éliminer le Faux-Empereur ne change rien. Éliminer le vrai Empereur adverse fait gagner la partie.
@@ -79,15 +79,16 @@ Cartes universelles : 16 modèles, 1 exemplaire de chaque dans chacun des 4 deck
 
 ### Mise en place
 
-- Chaque joueur commence avec 2 $, aucune faveur, aucun bâtiment.
-- Main de départ : chaque joueur fait 3 pioches normales (choisir un deck, regarder ses 3 premières cartes, en garder 1, remettre les 2 autres sous ce deck). Les joueurs piochent à tour de rôle, une pioche chacun, en commençant par le premier joueur.
+- Chaque joueur commence avec 2 $, 2 relances (« reroll »), aucune faveur, aucun bâtiment.
+- Main de départ : chaque joueur fait 3 pioches normales (choisir un deck, regarder ses 3 premières cartes, en garder 1, remettre les 2 autres sous ce deck), sans gagner de faveur. Le premier joueur fait ses 3 pioches d'un coup, puis le second (demande de Julian du 10/12/2026 ; l'option `piocheDepartALaSuite: false` rétablit les pioches à tour de rôle). Les relances servent dès la main de départ.
 - Pas de compensation pour le joueur qui commence en second.
 
 ### Ressources
 
 - Dollars ($) : monnaie commune. +1 $ au début de chaque tour, plus la production des bâtiments.
-- Faveurs : une monnaie par deck (faveurs Khim Tay, Héra, Filitus, Renanda), produites surtout par les bâtiments.
-- Les dollars et les faveurs non dépensés se conservent d'un tour à l'autre, sans plafond.
+- Faveurs : une monnaie par deck (faveurs Khim Tay, Héra, Filitus, Renanda), produites par les bâtiments, et +1 faveur du deck choisi à chaque pioche du tour.
+- Relances (« reroll », nom provisoire) : pendant qu'on regarde les cartes d'une pioche, une relance renvoie ces cartes sous le deck et en tire autant de nouvelles (Scan compris). 2 au départ ; certains bâtiments en donnent au début du tour.
+- Les dollars, les faveurs et les relances non dépensés se conservent d'un tour à l'autre, sans plafond.
 - Cartes des 4 decks : payées uniquement en faveurs (hybrides : les faveurs de chaque deck indiqué).
 - Bâtiments : posés en dollars (Commun 1 $, Rare 2 $ + faveurs, Épique 3 $ + faveurs).
 - Cartes universelles : payées uniquement en dollars.
@@ -99,18 +100,19 @@ Décision de Julian du 10/12/2026 : le tour n'est plus découpé en phases. Apr�
 Début du tour, automatique :
 
 - Gain : +1 $.
-- Les passifs « au début de votre tour » se déclenchent (production des bâtiments, etc.).
+- Les passifs « au début de votre tour » se déclenchent (production des bâtiments, relances, etc.).
 
-Puis, dans n'importe quel ordre :
+Puis la pioche, avant toute autre action (demande de Julian du 10/12/2026, option `piocheAvantTout`), une fois par tour, tant qu'un deck peut être choisi : choisir un deck, regarder ses 3 premières cartes, éventuellement les relancer, en garder 1 et remettre les autres sous ce deck. Le joueur gagne aussi 1 faveur du deck choisi (option `faveurALaPioche`). Scan permet de regarder 1 carte de plus. Un deck vide ne peut plus être choisi. Seule exception : les Marionnettes de chair passent avant la pioche adverse.
 
-- Pioche, une fois par tour et obligatoire avant de finir son tour (tant qu'un deck peut être choisi) : choisir un deck, regarder ses 3 premières cartes, en garder 1 et remettre les 2 autres sous ce deck. Scan permet de regarder 1 carte de plus. Un deck vide ne peut plus être choisi. Pendant qu'on regarde les cartes, aucune autre action n'est possible.
+Ensuite, dans n'importe quel ordre :
+
 - Jouer des cartes, à tout moment, autant que les ressources le permettent (pions, sorts, bâtiments), et payer les améliorations de bâtiments.
 - Déplacements et attaques : déplacer jusqu'à 3 pions (Empereurs compris), chacun une seule fois. Un pion se déplace avant d'attaquer ; une fois qu'il a attaqué, il ne peut plus se déplacer ce tour. Le déplacement est facultatif et peut servir à reculer.
 - Actifs : au plus un actif par pion et par bâtiment. Un pion qui a attaqué ce tour ne peut pas utiliser son actif, et inversement. Un pion peut se déplacer après avoir utilisé son actif (interprétation).
 
 Fin du tour : le joueur la déclare ; si sa main dépasse 10 cartes, il défausse jusqu'à 10.
 
-Un pion posé pendant le tour peut se déplacer et attaquer aussitôt. L'ancien tour par phases (1 Pioche, 2 Début de tour, 3 Jeu, 4 Déplacements et attaques, 5 Actifs, 6 Fin) reste disponible avec l'option de règle `tourLibre: false` ; les tests des cartes et les simulations l'utilisent.
+Un pion posé pendant le tour peut se déplacer et attaquer aussitôt. L'ancien tour par phases (1 Pioche, 2 Début de tour, 3 Jeu, 4 Déplacements et attaques, 5 Actifs, 6 Fin) reste disponible avec l'option de règle `tourLibre: false` ; les simulations l'utilisent. Les tests des cartes gardent aussi les règles d'avant le 10/12/2026 au soir (`REGLES_DES_TESTS` dans `tests/aide.ts` : Empereurs à 5 PV, pioche sans faveur ni relance) ; les nouvelles règles ont leurs tests (`tests/tour-libre.test.ts`, `tests/relances.test.ts`). Une partie sauvegardée avant ces règles se rejoue avec les anciennes (`optionsSauvegardees` dans `src/moteur/regles.ts`).
 
 ### Pions, déploiement et combat
 
@@ -241,8 +243,10 @@ Interface de jeu (refaite le 10/12/2026, à la manière d'un jeu de cartes en li
 - Cartes dessinées à partir des données, sur le gabarit des anciennes cartes de Julian (PDF du deck Cyber), sans illustration : bandeau du nom aux couleurs du deck, pastilles de rareté et de catégorie, ATK et PV, type, grilles « Dépl. » (vert) et « Portée » (rouge), texte avec étiquettes « Passif », « Actif », « Effet » et rappel des mots-clés sur les cartes lues en grand, bandeau des coûts (« $ 2 », « KHI 1 »), niveaux d'un bâtiment (« Nv 2 → 2 $ »).
 - Couleurs des decks : Khim Tay violet, Héra rouge, Filitus vert, Renanda bleu ; universelles gris acier ; Empereurs or. Camps à la manière des échecs : vos pions sont clairs (ivoire), ceux de l'adversaire sombres (onyx).
 - Chaque joueur de son côté : l'adversaire en haut à gauche, vous en bas à gauche, avec dollars et faveurs en grand ; la main adverse, face cachée, au-dessus du plateau.
-- Les quatre decks au milieu de la colonne de gauche : quand on peut piocher, ceux où l'on peut le faire s'agrandissent et brillent ; un clic révèle les cartes en grand, à garder.
-- Panneau « Votre tour » : les actions qui restent (pioche à faire, déplacements restants, pions qui peuvent attaquer, actifs disponibles, bâtiments améliorables, cartes jouables), avec des boutons directs, et « Fin du tour » (bloqué tant que la pioche n'est pas faite). Sur le plateau, les pions qui peuvent encore agir sont entourés de vert, ceux qui ont fini sont grisés ; un ✦ marque un actif disponible, un ⬆ un bâtiment améliorable.
+- Les quatre decks au milieu de la colonne de gauche. Quand la pioche est à faire, ils s'affichent en grand au milieu de l'écran (avec « +1 faveur » et le nombre de relances) ; un clic révèle les cartes en grand, à garder, avec le bouton « ↻ Relancer ».
+- Choix à faire avant tout le reste, en grand chez le joueur concerné : choix de cartes, de nombres ou d'options et production au centre de l'écran ; choix sur le plateau (cible, case), placement des Empereurs, défausse et Marionnettes dans un bandeau doré en haut de l'écran. « Voir le plateau » masque un choix, un bouton y ramène.
+- Panneau « Votre tour » : les actions qui restent (pioche à faire, déplacements restants, pions qui peuvent attaquer, actifs disponibles, bâtiments améliorables, cartes jouables), avec des boutons directs, et « Fin du tour » (bloqué tant que la pioche n'est pas faite). En tête, des compteurs : déplacements restants, actifs de pions, actifs de bâtiments, améliorations. Sur le plateau, les pions qui peuvent encore agir sont entourés de vert, ceux qui ont fini sont grisés ; des icônes animées marquent ce qui reste : ✦ doré qui scintille (actif d'un pion), ⚙ bleu qui tourne (actif d'un bâtiment), ⬆ vert qui saute (bâtiment améliorable). Un clic sur l'icône l'utilise. Les mêmes icônes figurent dans le panneau.
+- Mort d'un pion ou d'un bâtiment : il tremble, rougit et se brise en éclats, un crâne s'élève, avec un bruit synthétisé dans le navigateur (aucun fichier son). Le bouton 🔊 de l'en-tête coupe le son.
 - Main en éventail au bas de l'écran : une carte survolée se lève et grandit ; les cartes jouables sont entourées de vert.
 - Journal et bac à sable repliés ; sauvegarde, export et import dans le menu « Sauvegarde ».
 - Plateau : survoler un de ses pions pendant son combat montre ses vrais déplacements et ses cibles ; survoler un autre pion montre sa zone de menace. On glisse un pion sur une case ou une cible (ou on clique le pion puis la case), et une carte de la main sur le plateau. Pendant le glissement, une prévision donne le résultat (dégâts, Riposte, Bouclier, élimination), calculée en jouant l'action sur une copie de l'état visible.
@@ -290,6 +294,7 @@ Reportées dans les traductions (champ `reponse`, section « Réponses de Julian
 - Silence retire tous les mots-clés, y compris ceux donnés par d'autres cartes. Première épée : à égalité de PV, l'ATK est tirée au hasard. Pacte des trois : seulement les cartes en main au moment du sort. Pacte de sang : on choisit un de ses Empereurs (bluff possible) et un Empereur adverse.
 - Statistiques fixées à l'arrivée seulement : Amalgame des damnés, Titan d'airain. Trébuchet : doublement aussi contre les pions bâtiments.
 - Cartes changées (texte mis à jour dans `data/cartes/` et `data/toutes-les-cartes.csv`, à reporter dans le tableur) : Percepteur de la dîme (+1 $), Compagnon d'airain (sans plafond), Danseuse mécanique (peut se déplacer après avoir attaqué), Chaîne d'ancre (ne peut plus se déplacer), Rouage sacré (sorts seulement), Amalgame des damnés et Titan d'airain (à l'arrivée), Éveil des pierres (voir plus haut).
+- Demande du 10/12/2026 au soir : dans chaque deck, les deux bâtiments communs qui produisaient des dollars donnent à la place « Passif : au début de votre tour, gagnez 1 reroll. » (Forge sacrée, Remparts de la cité, Cuves de sang, Autel du sacrifice, Ossuaire, Comptoir des augures, Salle des machines, Chantier naval ; à reporter dans le tableur). Les deux bâtiments universels à dollars (Caserne, Marché aux armes) sont inchangés.
 - Questions restées sans réponse (interprétation proposée appliquée) : Trône de Khim Tay, Rail, Chaudière centrale, Phare des naufrageurs.
 
 ## Choix pour la première version en ligne
@@ -306,7 +311,7 @@ Les points ouverts de la première version ont été tranchés avec Julian le 10
 
 1. Riposte : elle s'applique même si le défenseur meurt de l'attaque (dégâts simultanés).
 2. Une case détruite bloque les déplacements, pas la ligne de tir.
-3. Main de départ : 3 pioches normales (regarder 3, garder 1). L'ordre (à tour de rôle, premier joueur d'abord) est une proposition, à confirmer.
+3. Main de départ : 3 pioches normales (regarder 3, garder 1), le premier joueur fait les siennes d'un coup, puis le second (décision du 10/12/2026 au soir).
 4. Chrono par tour désactivé par défaut, activable et réglable.
 5. Si les deux vrais Empereurs meurent en même temps : match nul.
 6. Les jetons comptent comme des pions pour les effets « X = nombre de pions ».
@@ -323,6 +328,7 @@ Le code doit garder ces choix faciles à changer (options de règles), pour pouv
 5. Triangle de base contre une IA prudente : avec l'IA « agressive » (qui fonce), les duels retrouvent la simulation (Guerrier bat Chevalier et Chevalier bat Archer à 100 %, Archer bat Guerrier à 85 %). Avec une IA qui évite les lignes de tir, le Guerrier bat l'Archer 93 % du temps : il reste hors de portée puis frappe. À observer avec de vrais joueurs.
 
 6. Batailles de petites armées (`npm run armees`) : l'IA n'utilise pas les actifs, ne déclenche pas les effets « à l'arrivée » et ne regarde qu'un coup en avant. Le triangle de Filitus, dont l'Archer soigne par un actif, y perd contre ceux des autres decks (32 à 43 % de victoires). Les chiffres servent à comparer des compositions, pas à juger seuls une carte.
+7. Relances (10/12/2026 au soir), interprétations à confirmer : les bâtiments à relance en donnent 1 quel que soit leur niveau (les améliorer ne sert donc plus à rien) ; la faveur de la pioche ne compte pas pour la main de départ ; la production (dont les relances) a lieu avant la pioche, si bien qu'une relance produite sert dès ce tour.
 
 Cartes à tester en priorité : Pacte des trois et Pacte de sang avec Flagellant et Autel du sacrifice, Bordée, Rouage sacré, L'Élue avec l'Abbesse et le Compagnon d'airain, Zajaex'us, l'Archer de Khim Tay (Rayon X gratuit), la Tour de Khim Tay.
 

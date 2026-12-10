@@ -46,8 +46,8 @@ export function creerPartie(params: { graine: number; options?: Partial<OptionsR
     pions: [],
     batiments: [],
     joueurs: [
-      { main: [], cimetiere: [], dollars: options.dollarsDepart, faveurs: faveursVides() },
-      { main: [], cimetiere: [], dollars: options.dollarsDepart, faveurs: faveursVides() },
+      { main: [], cimetiere: [], dollars: options.dollarsDepart, faveurs: faveursVides(), rerolls: options.rerollsDepart },
+      { main: [], cimetiere: [], dollars: options.dollarsDepart, faveurs: faveursVides(), rerolls: options.rerollsDepart },
     ],
     pionsDeplaces: [],
     casesDetruites: [],
@@ -101,6 +101,14 @@ export function piocheARester(e: Etat): boolean {
   return e.options.tourLibre && enPhase(e, 'jeu') && !e.piocheFaite && decksAutorises(e, e.joueurActif).length > 0;
 }
 
+/** Tour libre : la pioche doit être faite avant toute autre action du joueur actif (option piocheAvantTout). */
+export function piocheAvantTout(e: Etat): boolean {
+  return e.options.piocheAvantTout && piocheARester(e) && !marionnettesActives(e);
+}
+
+/** Actions permises tant que la pioche du tour n'est pas faite (option piocheAvantTout). */
+const ACTIONS_AVANT_PIOCHE: Action['type'][] = ['choisir_deck', 'garder_carte', 'relancer', 'choisir', 'abandonner', 'bac_a_sable'];
+
 /** Actions permises au lanceur des Marionnettes de chair pendant qu'il déplace les pions adverses. */
 const ACTIONS_MARIONNETTES: Action['type'][] = ['deplacer', 'passer', 'choisir', 'abandonner', 'bac_a_sable'];
 
@@ -111,7 +119,8 @@ export function appliquer(etat: Etat, action: Action): Resolution {
     if (!etat.decision && action.type === 'choisir') throw new ErreurRegle('Aucun choix en attente.');
     // Le bac à sable est permis à chaque joueur, même hors de son tour.
     if (action.type !== 'bac_a_sable' && action.joueur !== joueurAttendu(etat)) throw new ErreurRegle(etat.decision ? 'Ce choix revient à l\'autre joueur.' : "Ce n'est pas votre tour.");
-    if (etat.pioche && !['garder_carte', 'bac_a_sable'].includes(action.type)) throw new ErreurRegle('Gardez d\'abord une des cartes piochées.');
+    if (etat.pioche && !['garder_carte', 'relancer', 'bac_a_sable'].includes(action.type)) throw new ErreurRegle('Gardez d\'abord une des cartes piochées.');
+    if (piocheAvantTout(etat) && !ACTIONS_AVANT_PIOCHE.includes(action.type)) throw new ErreurRegle('Piochez d\'abord votre carte du tour.');
     if (marionnettesActives(etat) && !ACTIONS_MARIONNETTES.includes(action.type)) throw new ErreurRegle('Marionnettes de chair : terminez d\'abord les déplacements adverses.');
   }
   const e = structuredClone(etat);
@@ -138,6 +147,7 @@ function executer(e: Etat, a: Action): Evenement[] {
     case 'placer_empereurs': return placerEmpereurs(e, a.joueur, a.vrai, a.faux);
     case 'choisir_deck': return choisirDeck(e, a.joueur, a.deck);
     case 'garder_carte': return garderCarte(e, a.joueur, a.index);
+    case 'relancer': return relancer(e, a.joueur);
     case 'choisir_production': return choisirProduction(e, a.batiment, a.deck);
     case 'jouer_carte': return jouerCarte(e, a.joueur, a.carte, a);
     case 'ameliorer': return ameliorer(e, a.joueur, a.batiment);
@@ -233,8 +243,25 @@ function garderCarte(e: Etat, j: IdJoueur, index: number): Evenement[] {
   e.decks[p.deck].push(...p.cartes); // les autres retournent sous le deck
   e.pioche = null;
   const evenements: Evenement[] = [{ type: 'carte_gardee', joueur: j, deck: p.deck, carte }];
+  // Pioche du tour : le joueur gagne aussi des faveurs du deck choisi.
+  if (e.phase !== 'pioche_depart' && e.options.faveurALaPioche > 0) {
+    e.joueurs[j].faveurs[p.deck] += e.options.faveurALaPioche;
+    evenements.push({ type: 'gain', joueur: j, ressource: p.deck, valeur: e.options.faveurALaPioche });
+  }
   if (e.phase !== 'pioche_depart') apresPioche(e, j, evenements);
   return [...evenements, ...finirPioche(e, j)];
+}
+
+/** Relance : les cartes regardées retournent sous le deck, puis autant de nouvelles sont tirées du dessus. */
+function relancer(e: Etat, j: IdJoueur): Evenement[] {
+  const p = e.pioche;
+  if (!p || p.joueur !== j) throw new ErreurRegle('Aucune pioche en cours à relancer.');
+  if (e.joueurs[j].rerolls < 1) throw new ErreurRegle('Vous n\'avez plus de relance.');
+  e.joueurs[j].rerolls -= 1;
+  const nombre = p.cartes.length;
+  e.decks[p.deck].push(...p.cartes);
+  p.cartes = e.decks[p.deck].splice(0, nombre);
+  return [{ type: 'relance', joueur: j, deck: p.deck, nombre }];
 }
 
 function finirPioche(e: Etat, j: IdJoueur): Evenement[] {
@@ -248,7 +275,9 @@ function suiteMainDepart(e: Etat, dernier: IdJoueur): Evenement[] {
   const restantes = e.piochesDepartRestantes;
   const autre = adversaire(dernier);
   if (decksDisponibles(e).length === 0) restantes[0] = restantes[1] = 0;
-  if (restantes[autre] > 0) e.joueurActif = autre;
+  // Main de départ d'un coup : le joueur finit ses pioches avant que l'autre commence les siennes.
+  if (e.options.piocheDepartALaSuite && restantes[dernier] > 0) e.joueurActif = dernier;
+  else if (restantes[autre] > 0) e.joueurActif = autre;
   else if (restantes[dernier] > 0) e.joueurActif = dernier;
   else return debutTour(e, e.premierJoueur);
   return [];

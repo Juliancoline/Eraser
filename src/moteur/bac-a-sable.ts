@@ -60,6 +60,7 @@ export function bacASable(e: Etat, j: IdJoueur, ordre: OrdreBacASable): Evenemen
       const r = e.joueurs[ordre.pour];
       r.dollars = Math.max(0, r.dollars + (ordre.dollars ?? 0));
       for (const d of DECKS) r.faveurs[d] = Math.max(0, r.faveurs[d] + (ordre.faveurs?.[d] ?? 0));
+      r.rerolls = Math.max(0, (r.rerolls ?? 0) + (ordre.rerolls ?? 0));
       return ev;
     }
     case 'retirer': {

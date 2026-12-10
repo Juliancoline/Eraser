@@ -556,7 +556,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : payez 2 $ pour reprendre en main un pion aléatoire de votre cimetière.",
+    "effet": "Passif : au début de votre tour, gagnez 1 reroll.\nActif : payez 2 $ pour reprendre en main un pion aléatoire de votre cimetière.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -579,7 +579,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : défaussez une carte de votre main pour en piocher une.",
+    "effet": "Passif : au début de votre tour, gagnez 1 reroll.\nActif : défaussez une carte de votre main pour en piocher une.",
     "types": [],
     "archetype": null,
     "decks": [

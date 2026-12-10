@@ -486,7 +486,7 @@
   },
   "renanda-salle-des-machines": {
     "statut": "traduite",
-    "empreinte": "6e052304",
+    "empreinte": "37d78544",
     "question": "Le pion doit-il avoir déjà utilisé son actif ce tour ? Interprétation retenue : oui, il l'utilise une seconde fois (en payant de nouveau son coût éventuel) ; un pion qui a attaqué ce tour ne peut toujours pas utiliser son actif.",
     "mots_cles": [],
     "capacites": [
@@ -495,12 +495,11 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "dollars",
-            "valeur": {
-              "compteur": "niveau_batiment"
-            }
+            "ressource": "reroll",
+            "valeur": 1
           }
-        ]
+        ],
+        "note": "Demande de Julian du 10/12/2026 : 1 reroll au lieu de la production de dollars, quel que soit le niveau."
       },
       {
         "declencheur": "actif",
@@ -521,7 +520,7 @@
   },
   "renanda-chantier-naval": {
     "statut": "traduite",
-    "empreinte": "7295f835",
+    "empreinte": "093bb5ab",
     "mots_cles": [],
     "capacites": [
       {
@@ -529,12 +528,11 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "dollars",
-            "valeur": {
-              "compteur": "niveau_batiment"
-            }
+            "ressource": "reroll",
+            "valeur": 1
           }
-        ]
+        ],
+        "note": "Demande de Julian du 10/12/2026 : 1 reroll au lieu de la production de dollars, quel que soit le niveau."
       },
       {
         "declencheur": "actif",

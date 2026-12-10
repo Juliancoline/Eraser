@@ -36,12 +36,12 @@ function passerJusqua(e: Etat, phase: Phase, joueur: IdJoueur): Etat {
  * Production d'un bâtiment du joueur 0 : on mène la partie jusqu'à son prochain tour et on mesure ce que la phase
  * de production (après la pioche) lui rapporte.
  */
-function production(e: Etat): { dollars: number; khim_tay: number; etat: Etat } {
+function production(e: Etat): { dollars: number; khim_tay: number; rerolls: number; etat: Etat } {
   e = passerJusqua(e, 'pioche', 0);
   const avant = structuredClone(e.joueurs[0]);
   e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
   expect(e.phase).toBe('jeu');
-  return { dollars: e.joueurs[0].dollars - avant.dollars, khim_tay: e.joueurs[0].faveurs.khim_tay - avant.faveurs.khim_tay, etat: e };
+  return { dollars: e.joueurs[0].dollars - avant.dollars, khim_tay: e.joueurs[0].faveurs.khim_tay - avant.faveurs.khim_tay, rerolls: e.joueurs[0].rerolls - avant.rerolls, etat: e };
 }
 
 /** Joue une carte de la main du joueur 0 (faveurs fournies) et renvoie l'état et les événements. */
@@ -423,10 +423,10 @@ describe('Khim Tay : cartes communes', () => {
     expect(r.pions.filter((p) => p.modele === 'jeton-araignee')).toEqual([expect.objectContaining({ proprietaire: 0, x: 0, y: 1 })]);
   });
 
-  it("khim-tay-ossuaire : produit 1 / 2 / 3 $ ; actif : payer 2 $ pour reprendre un pion aléatoire du cimetière", () => {
+  it("khim-tay-ossuaire : 1 reroll au début du tour ; actif : payer 2 $ pour reprendre un pion aléatoire du cimetière", () => {
     const e = positionVide('jeu');
     poserBatiment(e, 'khim-tay-ossuaire', 0, 6, 2);
-    expect(production(e)).toMatchObject({ dollars: 2, khim_tay: 0 });
+    expect(production(e)).toMatchObject({ dollars: 0, khim_tay: 0, rerolls: 1 });
 
     const f = positionVide('actifs');
     const ossuaire = poserBatiment(f, 'khim-tay-ossuaire', 0, 6);
@@ -448,10 +448,10 @@ describe('Khim Tay : cartes communes', () => {
     refus(g, { type: 'activer', joueur: 0, source: o2.uid });
   });
 
-  it("khim-tay-comptoir-des-augures : produit 1 / 2 / 3 $ ; actif : défausser une carte pour en piocher une", () => {
+  it("khim-tay-comptoir-des-augures : 1 reroll au début du tour, quel que soit le niveau ; actif : défausser une carte pour en piocher une", () => {
     const e = positionVide('jeu');
     poserBatiment(e, 'khim-tay-comptoir-des-augures', 0, 1, 3);
-    expect(production(e)).toMatchObject({ dollars: 3, khim_tay: 0 });
+    expect(production(e)).toMatchObject({ dollars: 0, khim_tay: 0, rerolls: 1 });
 
     const f = positionVide('actifs');
     const comptoir = poserBatiment(f, 'khim-tay-comptoir-des-augures', 0, 1);

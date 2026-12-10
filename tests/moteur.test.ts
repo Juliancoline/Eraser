@@ -8,7 +8,7 @@ import {
 import { evenementsPour, vuePour } from '../src/moteur/vue.ts';
 import { ErreurRegle } from '../src/moteur/types.ts';
 import type { Action, Etat } from '../src/moteur/types.ts';
-import { autre, donnerCarte, fixerStats, jouer, partieLancee, poser, poserBatiment, positionVide } from './aide.ts';
+import { autre, donnerCarte, fixerStats, jouer, partieLancee, poser, poserBatiment, positionVide, REGLES_DES_TESTS } from './aide.ts';
 
 const cases = (liste: { x: number; y: number }[]) => liste.map((c) => `${c.x},${c.y}`).sort();
 const erreur = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
@@ -53,8 +53,24 @@ describe('Mise en place', () => {
     expect(e.pions.filter((p) => p.empereur === 'vrai')).toHaveLength(2);
   });
 
-  it('fait 3 pioches normales par joueur, à tour de rôle, puis lance le tour 1', () => {
+  it('fait 3 pioches normales par joueur, le premier joueur toutes les siennes d\'abord, puis lance le tour 1', () => {
     let e = creerPartie({ graine: 5, options: { premierJoueur: 0, tourLibre: false } });
+    e = jouer(e,
+      { type: 'placer_empereurs', joueur: 0, vrai: { x: 0, y: 0 }, faux: { x: 1, y: 0 } },
+      { type: 'placer_empereurs', joueur: 1, vrai: { x: 0, y: 7 }, faux: { x: 1, y: 7 } });
+    const ordre: number[] = [];
+    while (e.phase === 'pioche_depart') {
+      ordre.push(e.joueurActif);
+      e = jouer(e, { type: 'choisir_deck', joueur: e.joueurActif, deck: 'hera' }, { type: 'garder_carte', joueur: e.joueurActif, index: 0 });
+    }
+    expect(ordre).toEqual([0, 0, 0, 1, 1, 1]);
+    expect(e.joueurs.map((j) => j.main.length)).toEqual([3, 3]);
+    // La main de départ ne donne pas de faveur.
+    expect(e.joueurs.map((j) => j.faveurs.hera)).toEqual([0, 0]);
+  });
+
+  it('option « à tour de rôle » : 3 pioches normales par joueur, alternées, puis lance le tour 1', () => {
+    let e = creerPartie({ graine: 5, options: { premierJoueur: 0, tourLibre: false, piocheDepartALaSuite: false } });
     e = jouer(e,
       { type: 'placer_empereurs', joueur: 0, vrai: { x: 0, y: 0 }, faux: { x: 1, y: 0 } },
       { type: 'placer_empereurs', joueur: 1, vrai: { x: 0, y: 7 }, faux: { x: 1, y: 7 } });
@@ -529,7 +545,7 @@ describe('Hasard reproductible et vue filtrée', () => {
 
   it("rejoue une partie à l'identique depuis la graine et l'historique", () => {
     const e = jouer(partieLancee(3), { type: 'choisir_deck', joueur: 0, deck: 'renanda' }, { type: 'garder_carte', joueur: 0, index: 2 });
-    const copie = rejouer(3, { premierJoueur: 0, tourLibre: false }, e.historique);
+    const copie = rejouer(3, REGLES_DES_TESTS, e.historique);
     expect(copie).toEqual(e);
   });
 

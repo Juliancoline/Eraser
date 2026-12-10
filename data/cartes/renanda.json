@@ -553,7 +553,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : un pion allié utilise son actif une seconde fois ce tour.",
+    "effet": "Passif : au début de votre tour, gagnez 1 reroll.\nActif : un pion allié utilise son actif une seconde fois ce tour.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -576,7 +576,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : un pion allié situé dans la colonne de ce bâtiment gagne Vol jusqu'à votre prochain tour.",
+    "effet": "Passif : au début de votre tour, gagnez 1 reroll.\nActif : un pion allié situé dans la colonne de ce bâtiment gagne Vol jusqu'à votre prochain tour.",
     "types": [],
     "archetype": null,
     "decks": [
