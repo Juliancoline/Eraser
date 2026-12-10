@@ -4,10 +4,10 @@ Chaque étape se termine par quelque chose de jouable ou de vérifiable. Cocher 
 
 ## Étape 1 — Règles figées
 
-- [ ] Relire `CLAUDE.md` avec Julian et trancher les « Points ouverts ».
+- [x] Relire `CLAUDE.md` avec Julian et trancher les « Points ouverts ». (10/12/2026)
 - [ ] Toute règle ajoutée ou changée est écrite dans `CLAUDE.md` avant d'être codée.
 
-Fin de l'étape : plus aucun point ouvert bloquant pour le moteur de base.
+Fin de l'étape : plus aucun point ouvert bloquant pour le moteur de base. Atteinte le 10/12/2026 (reste à confirmer l'ordre de la pioche de départ, non bloquant).
 
 ## Étape 2 — Données des cartes structurées
 

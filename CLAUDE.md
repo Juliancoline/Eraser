@@ -16,7 +16,7 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : on constru
 | `docs/feuille-de-route.md` | Les étapes de construction, avec ce qui marque la fin de chacune. |
 | `data/cartes/*.json` | Les 224 modèles de cartes : un fichier par deck, les universelles, les jetons. |
 | `data/toutes-les-cartes.csv` | Les mêmes cartes en un seul tableau (séparateur `;`, UTF-8). |
-| `reference/plateau-de-test.html` | Premier prototype jouable (plateau 8×8, 13 types de pions, survol des zones). Il suit d'anciennes interprétations, voir « Points ouverts ». |
+| `reference/plateau-de-test.html` | Premier prototype jouable (plateau 8×8, 13 types de pions, survol des zones). Il suit d'anciennes interprétations, voir « Points à surveiller en test ». |
 
 La source de vérité des cartes est le tableur de Julian (onglets Khim Tay, Héra, Filitus, Renanda, Universelles, Synthèse, Règles). Les fichiers de `data/` en sont l'export. Quand une carte change dans le tableur, on régénère `data/` ; le code ne doit jamais contenir de texte ou de statistique de carte en dur.
 
@@ -67,7 +67,8 @@ Cartes universelles : 16 modèles, 1 exemplaire de chaque dans chacun des 4 deck
 
 ### Mise en place
 
-- Chaque joueur commence avec 3 cartes en main et 2 $. Aucune faveur, aucun bâtiment.
+- Chaque joueur commence avec 2 $, aucune faveur, aucun bâtiment.
+- Main de départ : chaque joueur fait 3 pioches normales (choisir un deck, regarder ses 3 premières cartes, en garder 1, remettre les 2 autres sous ce deck). Les joueurs piochent à tour de rôle, une pioche chacun, en commençant par le premier joueur.
 - Pas de compensation pour le joueur qui commence en second.
 
 ### Ressources
@@ -100,7 +101,7 @@ Un pion posé en phase 3 peut se déplacer et attaquer dès la phase 4 du même 
 - Une attaque inflige des dégâts égaux à l'ATK de l'attaquant. Un pion à 0 PV ou moins est éliminé.
 - « Adjacent » désigne les 4 cases en croix (haut, bas, gauche, droite), sauf si la carte précise « les 8 cases qui l'entourent ».
 - Pions bâtiments : des pions posés sur le plateau, souvent immobiles ; certains occupent plusieurs cases en largeur.
-- Jetons (Araignée, Goule, Engeance, Arbre-gardien, Milicien) : des pions invoqués par des effets. Ce ne sont pas des cartes ; éliminés, ils disparaissent.
+- Jetons (Araignée, Goule, Engeance, Arbre-gardien, Milicien) : des pions invoqués par des effets. Ce ne sont pas des cartes ; éliminés, ils disparaissent. Ils comptent comme des pions pour tous les comptages (« X = nombre de pions », etc.).
 
 ### Bâtiments
 
@@ -118,7 +119,7 @@ Un pion posé en phase 3 peut se déplacer et attaquer dès la phase 4 du même 
 | Mot-clé | Effet |
 | --- | --- |
 | Rapide | Ce pion peut se déplacer sans consommer l'un des 3 déplacements du tour. |
-| Riposte | Quand ce pion reçoit une attaque, même à distance, il inflige son ATK à l'attaquant. |
+| Riposte | Quand ce pion reçoit une attaque, même à distance, il inflige son ATK à l'attaquant. Les dégâts sont simultanés : la Riposte s'applique même si ce pion meurt de l'attaque. |
 | Bouclier | La première instance de dégâts reçue est annulée, puis le Bouclier disparaît jusqu'à ce qu'un effet le rende. |
 | Camouflage | Ce pion ne peut être ciblé ni par les sorts adverses ni par les actifs adverses. Il peut être attaqué, et les effets de zone non ciblés le touchent. |
 | Vol | Ce pion traverse les autres pions pendant son déplacement. |
@@ -128,7 +129,7 @@ Un pion posé en phase 3 peut se déplacer et attaquer dès la phase 4 du même 
 | Rayon X | Les attaques traversent les pions interposés sur la ligne de tir. |
 | Ancré | Ce pion ne peut pas être déplacé, repoussé ou attiré par les effets adverses. |
 | Blindé | Les dégâts reçus sont réduits de 1, avec un minimum de 1 (une attaque à 0 reste à 0). |
-| Magnétique | Les pions adverses adjacents à ce pion ne peuvent pas se déplacer. |
+| Magnétique | Les pions adverses adjacents à ce pion ne peuvent pas se déplacer. Les pions alliés ne sont pas affectés. |
 
 Le d12 des cartes à mot-clé aléatoire (Élixir de corruption, Élu d'Héra) suit cet ordre : 1 Rapide, 2 Riposte, 3 Bouclier, 4 Camouflage, 5 Vol, 6 Explosif, 7 Double attaque, 8 Scan, 9 Rayon X, 10 Ancré, 11 Blindé, 12 Magnétique.
 
@@ -137,11 +138,11 @@ Le d12 des cartes à mot-clé aléatoire (Élixir de corruption, Élu d'Héra) s
 - Cases infectées (Héra) : elles restent infectées jusqu'à la fin de la partie, sauf effet contraire. Un pion non Corrompu qui entre sur une case infectée perd 1 PV. Les cases des zones de déploiement ne peuvent pas être infectées.
 - Pièges (Renanda) : posés face cachée, hors des zones de déploiement. Le premier pion qui entre sur la case déclenche le piège, qui disparaît. En ligne, le serveur cache les pièges à l'adversaire.
 - Déplacements forcés (repousser, attirer, échanger de place) : un pion Ancré n'est pas affecté. Un pion poussé contre un obstacle (bord, pion, case détruite) s'arrête devant, sauf si la carte dit autre chose (le Bélier à vapeur inflige 1 dégât par case non parcourue).
-- Cases détruites (Chevalier des ombres, Vigie de l'Empire) : plus aucun pion ne peut y entrer, sauf avec Vol.
+- Cases détruites (Chevalier des ombres, Vigie de l'Empire) : plus aucun pion ne peut y entrer, sauf avec Vol. Elles ne bloquent pas la ligne de tir.
 
 ### Victoire
 
-La partie est gagnée par le joueur qui élimine le vrai Empereur adverse.
+La partie est gagnée par le joueur qui élimine le vrai Empereur adverse. Si les deux vrais Empereurs sont éliminés en même temps (Grande peste, Fléau des rois…), la partie est nulle.
 
 ## Bases d'équilibrage
 
@@ -192,26 +193,31 @@ TypeScript est conseillé, pour partager le moteur entre le serveur et le naviga
 ## Choix pour la première version en ligne
 
 - Navigateur d'abord ; une version téléchargeable viendra plus tard en emballant la même application.
-- Parties à 2 joueurs, en direct, avec un chrono par tour.
+- Parties à 2 joueurs, en direct. Chrono par tour désactivé par défaut ; activable et réglable à la création de la partie.
 - Cartes affichées en texte uniquement (pas d'illustrations pendant les tests).
 - Joueurs : un petit groupe de testeurs adultes invités, sans comptes publics (accès par lien ou code de partie).
 - Outils de test indispensables : journal, annulation, mode bac à sable (poser n'importe quelle carte, se donner des ressources).
 
-## Points ouverts
+## Décisions tranchées
 
-À trancher avec Julian ; d'ici là, appliquer la proposition entre parenthèses et la rendre facile à changer.
+Les points ouverts de la première version ont été tranchés avec Julian le 10/12/2026 et reportés dans les règles ci-dessus :
 
-1. La Riposte s'applique-t-elle si le défenseur meurt de l'attaque ? (Oui, les dégâts sont simultanés.)
-2. Une case détruite bloque-t-elle la ligne de tir ? (Non, seulement les déplacements.)
-3. Comment piocher les 3 cartes de départ ? (Le joueur choisit un deck pour chaque carte et prend celle du dessus.)
-4. Durée du chrono par tour. (90 secondes, réglable.)
-5. Si les deux vrais Empereurs meurent en même temps (Grande peste, Fléau des rois…) ? (Le joueur actif gagne.)
-6. Les jetons comptent-ils comme des pions pour les effets « X = nombre de pions » ? (Oui.)
-7. Magnétique bloque-t-il aussi les pions alliés adjacents ? (Non, seulement les adverses.)
-8. Actifs « pour ce tour » qui tombent après la phase où ils servent : Tour, Sarar et Temple de Khim Tay. Julian a choisi de les garder tels quels ; les implémenter comme écrits et signaler en jeu qu'ils n'ont pas d'effet utile, pour qu'il tranche après essai.
-9. Lame furtive et Mage des cendres (Khim Tay) n'ont plus de plafond depuis les modifications de Julian : surveiller en test.
-10. Sarar apparaissait aussi dans l'ancien onglet Renanda ; elle n'existe que dans Khim Tay.
-11. Le prototype `reference/plateau-de-test.html` suit d'anciennes interprétations (Riposte au contact seulement, adjacence sur 8 cases, Magnétique sur 8 cases) : il ne fait pas foi pour ces règles.
+1. Riposte : elle s'applique même si le défenseur meurt de l'attaque (dégâts simultanés).
+2. Une case détruite bloque les déplacements, pas la ligne de tir.
+3. Main de départ : 3 pioches normales (regarder 3, garder 1). L'ordre (à tour de rôle, premier joueur d'abord) est une proposition, à confirmer.
+4. Chrono par tour désactivé par défaut, activable et réglable.
+5. Si les deux vrais Empereurs meurent en même temps : match nul.
+6. Les jetons comptent comme des pions pour les effets « X = nombre de pions ».
+7. Magnétique ne bloque que les pions adverses adjacents.
+
+Le code doit garder ces choix faciles à changer (options de règles), pour pouvoir les réviser après les tests.
+
+## Points à surveiller en test
+
+1. Actifs « pour ce tour » qui tombent après la phase où ils servent : Tour, Sarar et Temple de Khim Tay. Julian a choisi de les garder tels quels ; les implémenter comme écrits et signaler en jeu qu'ils n'ont pas d'effet utile, pour qu'il tranche après essai.
+2. Lame furtive et Mage des cendres (Khim Tay) n'ont plus de plafond depuis les modifications de Julian.
+3. Sarar apparaissait aussi dans l'ancien onglet Renanda ; elle n'existe que dans Khim Tay.
+4. Le prototype `reference/plateau-de-test.html` suit d'anciennes interprétations (Riposte au contact seulement, adjacence sur 8 cases, Magnétique sur 8 cases) : il ne fait pas foi pour ces règles.
 
 Cartes à tester en priorité : Pacte des trois et Pacte de sang avec Flagellant et Autel du sacrifice, Bordée, Rouage sacré, L'Élue avec l'Abbesse et le Compagnon d'airain, Zajaex'us, l'Archer de Khim Tay (Rayon X gratuit), la Tour de Khim Tay.
 
