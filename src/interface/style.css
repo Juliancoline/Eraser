@@ -126,3 +126,10 @@ input.x { width: 4rem; background: var(--fond); color: var(--texte); border: 1px
 .accueil h2 { font-size: 1.05rem; margin: 1.6rem 0 0.2rem; padding-top: 1rem; border-top: 1px solid var(--bord); }
 .accueil h2:first-of-type { border-top: 0; padding-top: 0; margin-top: 1rem; }
 .consigne .joueur-local { display: inline-block; margin: 0 0 0.5rem; padding: 0.2rem 0.6rem; border-radius: 4px; background: var(--fond); border: 1px solid var(--or); color: var(--or); font-weight: 600; }
+
+/* Choix pendant la résolution d'un effet, pièges, effets en cours */
+.case.option, .pion.option, .emplacement.option { outline: 3px solid var(--or); outline-offset: -3px; box-shadow: 0 0 0.6rem rgba(216, 178, 90, 0.6); cursor: pointer; }
+.case.piege { position: relative; }
+.marque-piege { position: absolute; inset: 0; display: grid; place-items: center; color: var(--lui); font-size: 1.1rem; opacity: 0.8; pointer-events: none; }
+.non-implemente { color: var(--lui); }
+.modificateurs { margin: 0.4rem 0 0 1rem; color: var(--doux); font-size: 0.85rem; }

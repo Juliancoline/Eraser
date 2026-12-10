@@ -717,5 +717,16 @@
     "toutes",
     "deck_choisi",
     "carte_piochee"
-  ]
+  ],
+  "pieges": {
+    "bombe": {
+      "degats": 3,
+      "description": "Le premier pion qui entre sur la case subit 3 dégâts."
+    },
+    "baril": {
+      "degats": 2,
+      "infecter": true,
+      "description": "Le premier pion qui entre sur la case subit 2 dégâts et la case devient infectée."
+    }
+  }
 }

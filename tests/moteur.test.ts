@@ -8,7 +8,7 @@ import {
 import { evenementsPour, vuePour } from '../src/moteur/vue.ts';
 import { ErreurRegle } from '../src/moteur/types.ts';
 import type { Action, Etat } from '../src/moteur/types.ts';
-import { autre, donnerCarte, jouer, partieLancee, poser, positionVide } from './aide.ts';
+import { autre, donnerCarte, fixerStats, jouer, partieLancee, poser, poserBatiment, positionVide } from './aide.ts';
 
 const cases = (liste: { x: number; y: number }[]) => liste.map((c) => `${c.x},${c.y}`).sort();
 const erreur = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
@@ -138,13 +138,16 @@ describe('Ressources, cartes et bâtiments', () => {
     expect(ciblesPossibles({ ...apres, phase: 'combat' }, mur.uid).pions).toEqual([]); // portée 0
   });
 
-  it('un sort payé va au cimetière, signalé comme effet non implémenté', () => {
+  it('un sort payé applique son effet puis va au cimetière ; sans cible, il est refusé', () => {
     const e = positionVide('jeu');
     const uid = donnerCarte(e, 0, 'filitus-priere-de-guerison');
     e.joueurs[0].faveurs.filitus = 1;
+    erreur(e, { type: 'jouer_carte', joueur: 0, carte: uid });
+    const blesse = poser(e, 'hera-guerrier', 0, 3, 3);
+    blesse.pv = 1;
     const r = appliquer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
     expect(r.etat.joueurs[0].cimetiere.map((c) => c.uid)).toContain(uid);
-    expect(r.evenements.some((ev) => ev.type === 'effet_non_implemente')).toBe(true);
+    expect(r.etat.pions.find((p) => p.uid === blesse.uid)!.pv).toBeGreaterThan(1);
   });
 
   it('refuse un pion aux statistiques variables tant que ses effets manquent', () => {
@@ -227,7 +230,7 @@ describe('Tour et phases', () => {
     const e = positionVide('actifs');
     const mage = poser(e, 'khim-tay-mage-de-la-mort', 0, 0, 0);
     const soldat = poser(e, 'universelles-mercenaire', 0, 1, 0);
-    expect(raisonNePeutPasActiver(e, soldat.uid)).toMatch(/pas d'actif/);
+    expect(raisonNePeutPasActiver(e, soldat.uid)).toMatch(/pas d'actif/i);
     const apres = jouer(e, { type: 'activer', joueur: 0, source: mage.uid });
     expect(raisonNePeutPasActiver(apres, mage.uid)).toMatch(/déjà utilisé/);
     const e2 = positionVide('actifs');
@@ -334,13 +337,13 @@ describe('Attaques et ligne de tir', () => {
 
   it('attaque le bâtiment de sa colonne depuis la dernière rangée adverse', () => {
     let e = positionVide();
-    e.joueurs[1].main.push({ uid: 'bat', modele: 'hera-chapelle-des-goules' });
-    e.batiments.push({ uid: 'b1', modele: 'hera-chapelle-des-goules', proprietaire: 1, colonne: 2, niveau: 1, pv: 4, pvMax: 5, carte: { uid: 'bat', modele: 'hera-chapelle-des-goules' }, actifUtilise: false });
+    const bat = poserBatiment(e, 'hera-chapelle-des-goules', 1, 2);
+    bat.pv = 4;
     const g = poser(e, 'hera-guerrier', 0, 2, 7);
     const ailleurs = poser(e, 'hera-guerrier', 0, 3, 7);
-    expect(ciblesPossibles(e, g.uid).batiments).toEqual(['b1']);
+    expect(ciblesPossibles(e, g.uid).batiments).toEqual([bat.uid]);
     expect(ciblesPossibles(e, ailleurs.uid).batiments).toEqual([]);
-    e = jouer(e, { type: 'attaquer', joueur: 0, pion: g.uid, cible: { batiment: 'b1' } });
+    e = jouer(e, { type: 'attaquer', joueur: 0, pion: g.uid, cible: { batiment: bat.uid } });
     expect(e.batiments).toEqual([]);
     expect(e.joueurs[1].cimetiere.map((c) => c.modele)).toContain('hera-chapelle-des-goules');
   });
@@ -426,8 +429,9 @@ describe('Les 12 mots-clés', () => {
 
   it('Double attaque : deux attaques par phase', () => {
     let e = positionVide();
-    const t = poser(e, 'hera-traqueur-de-la-meute', 0, 3, 3);
-    const c = poser(e, 'filitus-muraille', 1, 0, 4);
+    // La Muraille est contre le bord : le repoussement du Traqueur ne l'éloigne pas.
+    const t = poser(e, 'hera-traqueur-de-la-meute', 0, 3, 6);
+    const c = poser(e, 'filitus-muraille', 1, 0, 7);
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: t.uid, cible: { pion: c.uid } });
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: t.uid, cible: { pion: c.uid } });
     erreur(e, { type: 'attaquer', joueur: 0, pion: t.uid, cible: { pion: c.uid } });
@@ -479,7 +483,7 @@ describe('Empereurs et victoire', () => {
     const faux = poser(e, 'empereur', 1, 3, 4, 'faux');
     const vrai = poser(e, 'empereur', 1, 5, 4, 'vrai');
     poser(e, 'empereur', 0, 0, 0, 'vrai');
-    g.atk = 5; g2.atk = 5;
+    fixerStats(e, g, { atk: 5 }); fixerStats(e, g2, { atk: 5 });
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: g.uid, cible: { pion: faux.uid } });
     expect(e.resultat).toBeNull();
     const r = appliquer(e, { type: 'attaquer', joueur: 0, pion: g2.uid, cible: { pion: vrai.uid } });

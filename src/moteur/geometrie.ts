@@ -1,5 +1,6 @@
 // Géométrie du plateau : occupation, déplacements, lignes de tir, zones.
 
+import { MODELES } from './cartes.ts';
 import { aDirectionVerticale, ORTHOGONALES } from './notation.ts';
 import type { Batiment, Case, Etat, IdJoueur, Pion } from './types.ts';
 
@@ -62,9 +63,11 @@ function peutSArreter(etat: Etat, p: Pion, x: number, y: number): boolean {
   });
 }
 
+/** Passe au-dessus des pions pendant son déplacement : Vol, ou « saute par-dessus les pions » (Danseuse mécanique). */
+const passeAuDessus = (p: Pion) => aMotCle(p, 'Vol') || p.modes.includes('sauter');
+
 /** Cases d'arrivée possibles d'un pion, sans tenir compte des limites du tour (voir partie.ts). */
-export function destinations(etat: Etat, p: Pion): Case[] {
-  const m = p.deplacement;
+export function destinations(etat: Etat, p: Pion, m = p.deplacement): Case[] {
   const resultat: Case[] = [];
   if (m.cases === 0) return resultat;
   if (m.saut) {
@@ -76,14 +79,25 @@ export function destinations(etat: Etat, p: Pion): Case[] {
       const x = p.x + dx * i, y = p.y + dy * i;
       if (!casesDu({ x, y, largeur: p.largeur }).every((c) => dansPlateau(c.x, c.y))) break;
       if (peutSArreter(etat, p, x, y)) { resultat.push({ x, y }); continue; }
-      if (!aMotCle(p, 'Vol')) break; // bloqué par un pion ou une case détruite ; Vol passe au-dessus
+      if (aMotCle(p, 'Vol')) continue; // Vol passe au-dessus des pions et des cases détruites
+      const bloqueParPion = casesDu({ x, y, largeur: p.largeur }).some((c) => { const o = pionEn(etat, c.x, c.y); return o && o !== p; });
+      if (!(passeAuDessus(p) && bloqueParPion && !casesDu({ x, y, largeur: p.largeur }).some((c) => estDetruite(etat, c.x, c.y)))) break;
     }
   }
   return resultat;
 }
 
-/** Pions adverses que ce pion peut attaquer (ligne droite, arrêtée au premier pion sauf Rayon X). */
+/** Aura « bloque les tirs Rayon X adverses » (Mur de Khim Tay). */
+function bloqueRayonX(q: Pion): boolean {
+  return !q.silence && (MODELES.get(q.modele)?.capacites ?? []).some((c) => c.declencheur === 'aura' && c.effets.some((b) => b.brique === 'bloquer_rayon_x'));
+}
+
+/**
+ * Pions adverses que ce pion peut attaquer (ligne droite, arrêtée au premier pion sauf Rayon X ; un pion qui bloque
+ * le Rayon X arrête quand même le tir adverse).
+ */
 export function ciblesPions(etat: Etat, p: Pion): Pion[] {
+  if (p.interdits.includes('attaquer')) return [];
   const resultat = new Set<Pion>();
   const m = p.portee;
   if (m.cases === 0 || m.saut) return [];
@@ -96,10 +110,11 @@ export function ciblesPions(etat: Etat, p: Pion): Pion[] {
         const q = pionEn(etat, x, y);
         if (!q || q === p) continue;
         if (q.proprietaire !== p.proprietaire) resultat.add(q);
-        if (!aMotCle(p, 'Rayon X')) break;
+        if (!aMotCle(p, 'Rayon X') || (q.proprietaire !== p.proprietaire && bloqueRayonX(q))) break;
       }
     }
   }
+  if (p.interdits.includes('attaquer_adjacent')) return [...resultat].filter((q) => !adjacents(p, q));
   return [...resultat];
 }
 
@@ -108,6 +123,7 @@ export function ciblesPions(etat: Etat, p: Pion): Pion[] {
  * de sa colonne, s'il a une portée verticale (interprétation de « avec sa portée normale »).
  */
 export function ciblesBatiments(etat: Etat, p: Pion): Batiment[] {
+  if (p.interdits.includes('attaquer')) return [];
   if (p.y !== rangeeAbsolue(p.proprietaire, TAILLE) || p.portee.cases < 1 || !aDirectionVerticale(p.portee)) return [];
   const colonnes = casesDu(p).map((c) => c.x);
   return etat.batiments.filter((b) => b.proprietaire !== p.proprietaire && colonnes.includes(b.colonne));

@@ -1,0 +1,19 @@
+// Briques et déclencheurs que le moteur sait appliquer. Une carte dont toutes les capacités n'utilisent que ceux-ci
+// est « implémentée » ; les autres jouent ce qu'elles peuvent et signalent le reste (événement effet_non_implemente).
+
+export const BRIQUES_IMPLEMENTEES: ReadonlySet<string> = new Set([
+  'infliger', 'perdre_pv', 'soigner', 'eliminer', 'sacrifier',
+  'modifier_stats', 'fixer_stats', 'multiplier_stats', 'donner_mot_cle', 'retirer_mot_cle', 'mot_cle_aleatoire',
+  'changer_types', 'retirer_capacites', 'bonus_degats', 'bonus_pieges', 'rediriger_degats', 'interdire',
+  'donner_capacite', 'limiter_deplacement', 'deplacement_special', 'gagner', 'modifier_cout', 'piocher', 'chercher',
+  'defausser', 'regarder_main', 'reveler_main', 'regarder_deck', 'imposer_deck', 'interdire_deck', 'reprendre_en_main',
+  'echanger_mains', 'echanger_carte_main', 'invoquer', 'deplacer', 'repousser', 'attirer', 'echanger_position',
+  'teleporter', 'infecter', 'desinfecter', 'poser_piege', 'voir_pieges', 'detruire_case', 'largeur',
+  'bloquer_rayon_x', 'zone_deploiement', 'ameliorer_batiment', 'detruire_batiment', 'declencher_actif', 'lancer_de',
+]);
+
+export const DECLENCHEURS_IMPLEMENTES: ReadonlySet<string> = new Set([
+  'jeu', 'arrivee', 'mort', 'debut_tour', 'actif', 'en_main', 'aura', 'elimine', 'apres_attaque', 'inflige_degats',
+  'apres_deplacement', 'entre_sur_case', 'deplace_par_effet', 'pion_meurt', 'allie_meurt', 'allie_soigne',
+  'allie_attaque', 'pioche', 'piege_declenche',
+]);

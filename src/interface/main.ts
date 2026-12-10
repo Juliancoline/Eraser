@@ -3,12 +3,16 @@
 
 import { JETONS, MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
 import { casesDeploiement, dansZoneDeploiement } from '../moteur/geometrie.ts';
+import { capacitesDe } from '../moteur/derive.ts';
 import {
-  appliquer, ciblesPossibles, colonnesLibres, creerPartie, coutDe, deplacementsPossibles, peutPayer, raisonCarteInjouable,
-  raisonNePeutPasActiver, raisonNePeutPasBouger,
+  appliquer, casesDePose, ciblesPossibles, colonnesLibres, coutCarte, creerPartie, deplacementsPossibles, joueurAttendu, peutPayer,
+  raisonCarteInjouable, raisonNePeutPasActiver, raisonNePeutPasBouger,
 } from '../moteur/partie.ts';
 import { DECKS } from '../moteur/types.ts';
-import type { Action, Batiment, Carte, Case, Deck, Etat, Evenement, IdJoueur, Modele, Mouvement, OptionsRegles, Phase, Pion } from '../moteur/types.ts';
+import type {
+  Action, Batiment, Carte, Case, CibleModificateur, Deck, Decision, Etat, Evenement, IdJoueur, Modele, Mouvement, OptionDecision,
+  OptionsRegles, Phase, Pion,
+} from '../moteur/types.ts';
 import { etatPourIndices, vuePour } from '../moteur/vue.ts';
 import type { Vue, VuePion } from '../moteur/vue.ts';
 import type { Message } from '../serveur/parties.ts';
@@ -177,9 +181,9 @@ function sauvegardeLocale(): SauvegardeLocale | null {
   try { return JSON.parse(localStorage.getItem(CLE_LOCALE) ?? 'null'); } catch { return null; }
 }
 
-/** Message identique à celui du serveur, vu par le joueur actif (le vrai Empereur adverse reste caché). */
+/** Message identique à celui du serveur, vu par le joueur qui doit agir (le vrai Empereur adverse reste caché). */
 function messageLocal(e: Etat, evenements: Evenement[]): Message {
-  return { vue: vuePour(e, e.joueurActif), evenements, sieges: [true, true], connectes: [true, true], code: 'LOCAL' };
+  return { vue: vuePour(e, joueurAttendu(e)), evenements, sieges: [true, true], connectes: [true, true], code: 'LOCAL' };
 }
 
 function noterEtat(e: Etat): void {
@@ -207,7 +211,7 @@ function demarrerLocal(s: SauvegardeLocale): void {
   }
   etatLocal = e;
   localStorage.setItem(CLE_LOCALE, JSON.stringify({ graine: e.graine, options: e.options, actions: e.historique }));
-  session = { code: 'LOCAL', jeton: null, joueur: e.joueurActif, local: true };
+  session = { code: 'LOCAL', jeton: null, joueur: joueurAttendu(e), local: true };
   history.replaceState(null, '', '?local');
   message = null;
   recevoir(messageLocal(e, []));
@@ -217,10 +221,10 @@ function envoyerLocal(action: Intention): void {
   const e = etatLocal!;
   try {
     noterEtat(e);
-    const r = appliquer(e, { ...action, joueur: e.joueurActif } as Action);
+    const r = appliquer(e, { ...action, joueur: joueurAttendu(e) } as Action);
     etatLocal = r.etat;
     localStorage.setItem(CLE_LOCALE, JSON.stringify({ graine: r.etat.graine, options: r.etat.options, actions: r.etat.historique }));
-    session!.joueur = r.etat.joueurActif;
+    session!.joueur = joueurAttendu(r.etat);
     recevoir(messageLocal(r.etat, r.evenements));
   } catch (err) {
     notifier((err as Error).message);
@@ -236,8 +240,26 @@ function annulerLocal(): void {
 
 // ---------------------------------------------------------------- journal
 
+const LIBELLES_MODIFICATEURS: Record<string, string> = {
+  stats: 'caractéristiques modifiées', mot_cle: 'mot-clé gagné', retirer_mot_cle: 'mot-clé perdu', interdire: 'action interdite',
+  limiter_deplacement: 'déplacement limité', silence: 'réduit au silence', capacite: 'capacité gagnée', imposer_deck: 'deck de pioche imposé',
+  interdire_deck: 'deck de pioche interdit', reduction: 'réduction de coût',
+};
+
+function texteOption(o: OptionDecision | null): string {
+  if (!o) return 'refus';
+  if ('pion' in o) return noms.get(o.pion) ?? 'un pion';
+  if ('batiment' in o) return noms.get(o.batiment) ?? 'un bâtiment';
+  if ('case' in o) return nomCase(o.case);
+  if ('carte' in o) return o.carte.modele === '?' ? 'une carte' : nomModele(o.carte.modele);
+  if ('deck' in o) return NOMS_DECKS[o.deck];
+  if ('choix' in o) return o.libelle;
+  return String(o.nombre);
+}
+
 function decrire(ev: Evenement): string | null {
   const nom = (uid: string) => noms.get(uid) ?? 'un pion';
+  const signe = (n: number) => (n > 0 ? `+${n}` : `${n}`);
   switch (ev.type) {
     case 'empereurs_places': return `${sujet(ev.joueur, 'place ses', 'placez vos')} Empereurs.`;
     case 'cartes_regardees': return `${sujet(ev.joueur, 'regarde', 'regardez')} ${ev.nombre} cartes du deck ${NOMS_DECKS[ev.deck]}.`;
@@ -246,20 +268,52 @@ function decrire(ev: Evenement): string | null {
     case 'gain': return `${nomJoueur(ev.joueur)} : +${ev.valeur} ${ev.ressource === 'dollars' ? '$' : `faveur${ev.valeur > 1 ? 's' : ''} ${NOMS_DECKS[ev.ressource]}`}${ev.source ? ` (${nom(ev.source)})` : ''}.`;
     case 'phase': return null;
     case 'carte_jouee': return `${sujet(ev.joueur, 'joue', 'jouez')} ${nomModele(ev.carte.modele)}.`;
-    case 'effet_non_implemente': return `Effet de ${nomModele(ev.modele)} : pas encore implémenté.`;
+    case 'effet_non_implemente': return `Effet de ${nomModele(ev.modele)} : pas encore implémenté${ev.brique ? ` (${ev.brique})` : ''}.`;
+    case 'sans_effet_utile': return `${nomModele(ev.modele)} : cet effet « pour ce tour » arrive après la phase où il sert, il n'a pas d'effet utile (point à trancher en test).`;
+    case 'capacite': return ev.declencheur === 'jeu' ? null : `Effet de ${nomModele(ev.modele)}${ev.source && noms.has(ev.source) && noms.get(ev.source) !== nomModele(ev.modele) ? ` (${nom(ev.source)})` : ''}.`;
+    case 'sans_cible': return `${nomModele(ev.modele)} : aucune cible, effet sans suite.`;
+    case 'choix': return `${sujet(ev.joueur, 'choisit', 'choisissez')} : ${texteOption(ev.option)} (${nomModele(ev.modele)}).`;
+    case 'soin': return `${nom(ev.cible)} récupère ${ev.montant} PV.`;
+    case 'perte_pv': return `${nom(ev.cible)} perd ${ev.montant} PV${ev.raison === 'infection' ? ' (case infectée)' : ''}.`;
+    case 'pioche_effet': return `${sujet(ev.joueur, 'pioche', 'piochez')} ${ev.carte.modele === '?' ? 'une carte' : nomModele(ev.carte.modele)} (${NOMS_DECKS[ev.deck]}).`;
+    case 'carte_reprise': return `${sujet(ev.joueur, 'reprend', 'reprenez')} ${ev.carte.modele === '?' ? 'une carte' : nomModele(ev.carte.modele)} en main.`;
+    case 'invocation': return `${nomModele(ev.modele)} apparaît en ${nomCase(ev.case)} (${nomJoueur(ev.joueur, false)}).`;
+    case 'infection': return `Case${ev.cases.length > 1 ? 's' : ''} infectée${ev.cases.length > 1 ? 's' : ''} : ${ev.cases.map(nomCase).join(', ')}.`;
+    case 'desinfection': return `Case${ev.cases.length > 1 ? 's' : ''} purifiée${ev.cases.length > 1 ? 's' : ''} : ${ev.cases.map(nomCase).join(', ')}.`;
+    case 'piege_pose': return `${sujet(ev.joueur, 'pose', 'posez')} un piège${ev.case ? ` en ${nomCase(ev.case)}` : ''}.`;
+    case 'piege_declenche': return `${nom(ev.pion)} déclenche un piège (${ev.type_piege}) en ${nomCase(ev.case)}.`;
+    case 'deplacement_force': return `${nom(ev.pion)} est déplacé : ${nomCase(ev.de)} → ${nomCase(ev.vers)}.`;
+    case 'echange_position': return `${nom(ev.a)} et ${nom(ev.b)} échangent leurs places.`;
+    case 'stats': {
+      const parts = [ev.atk ? `${signe(ev.atk)} ATK` : '', ev.pv ? `${signe(ev.pv)} PV` : '', ev.deplacement ? `${signe(ev.deplacement)} déplacement` : ''].filter(Boolean);
+      return parts.length ? `${nom(ev.cible)} : ${parts.join(', ')}.` : null;
+    }
+    case 'mot_cle': return `${nom(ev.cible)} ${ev.retire ? 'perd' : 'gagne'} ${ev.mot}.`;
+    case 'types': return `${nom(ev.cible)} devient ${ev.types.join(', ')}.`;
+    case 'de': return `${sujet(ev.joueur, 'lance', 'lancez')} un d${ev.faces} : ${ev.resultat}.`;
+    case 'modificateur': return `${nomModele(ev.modele)} → ${texteCibleModificateur(ev.cible)} : ${LIBELLES_MODIFICATEURS[ev.genre] ?? ev.genre}.`;
+    case 'main_regardee': return `${sujet(ev.joueur, 'regarde', 'regardez')} la main de ${nomJoueur(ev.cible, false)}.`;
+    case 'echange_cartes': return `${sujet(ev.joueur, 'échange', 'échangez')} une carte avec l'adversaire.`;
+    case 'deck_reordonne': return `${sujet(ev.joueur, 'réordonne', 'réordonnez')} ${ev.nombre} cartes du deck ${NOMS_DECKS[ev.deck]}.`;
     case 'amelioration': return `${sujet(ev.joueur, 'améliore', 'améliorez')} ${nom(ev.batiment)} au niveau ${ev.niveau}.`;
     case 'deplacement': return `${nom(ev.pion)} : ${nomCase(ev.de)} → ${nomCase(ev.vers)}.`;
     case 'attaque': return `${nom(ev.pion)} attaque ${'pion' in ev.cible ? nom(ev.cible.pion) : nom(ev.cible.batiment)}.`;
     case 'degats': {
-      const raison = ev.raison === 'riposte' ? ' (Riposte)' : ev.raison === 'explosion' ? ' (Explosif)' : '';
+      const raison = ev.raison === 'riposte' ? ' (Riposte)' : ev.raison === 'explosion' ? ' (Explosif)' : ev.raison === 'piege' ? ' (piège)' : '';
       if (ev.annule) return `${nom(ev.victime)} : le Bouclier annule les dégâts${raison}.`;
-      return `${nom(ev.victime)} subit ${ev.montant} dégât${ev.montant > 1 ? 's' : ''}${raison}${ev.reduit ? ' (Blindé)' : ''}.`;
+      return `${nom(ev.victime)} subit ${ev.montant} dégât${ev.montant > 1 ? 's' : ''}${raison}${ev.reduit ? ' (Blindé)' : ''}${ev.redirige ? ` à la place de ${nom(ev.redirige)}` : ''}.`;
     }
     case 'elimination': return `${nomModele(ev.modele)} (${nomJoueur(ev.proprietaire, false)}) est éliminé.`;
     case 'defausse': return `${sujet(ev.joueur, 'défausse', 'défaussez')} ${ev.cartes.length} carte(s).`;
     case 'fin_tour': return null;
     case 'fin_partie': return ev.resultat.raison;
   }
+}
+
+function texteCibleModificateur(c: CibleModificateur): string {
+  if ('pion' in c) return noms.get(c.pion) ?? 'un pion';
+  if ('batiment' in c) return noms.get(c.batiment) ?? 'un bâtiment';
+  return nomJoueur(c.joueur, false);
 }
 
 // ---------------------------------------------------------------- calculs d'affichage
@@ -270,12 +324,23 @@ interface Indications {
   ciblesBatiments: Set<string>;
   poses: Case[];
   emplacements: number[];
+  /** Pendant un choix : index de l'option pour chaque objet cliquable (« p:uid », « b:uid », « c:x,y »). */
+  choix: Map<string, number>;
 }
 
 function indications(v: Vue): Indications {
-  const vides: Indications = { deplacements: [], ciblesPions: new Set(), ciblesBatiments: new Set(), poses: [], emplacements: [] };
+  const vides: Indications = { deplacements: [], ciblesPions: new Set(), ciblesBatiments: new Set(), poses: [], emplacements: [], choix: new Map() };
   const moi = session?.joueur;
-  if (moi === null || moi === undefined || v.joueurActif !== moi || v.resultat) return vides;
+  if (moi === null || moi === undefined || v.resultat) return vides;
+  if (v.decision) {
+    v.decision.options.forEach((o, i) => {
+      if ('pion' in o) vides.choix.set(`p:${o.pion}`, i);
+      else if ('batiment' in o) vides.choix.set(`b:${o.batiment}`, i);
+      else if ('case' in o) vides.choix.set(`c:${o.case.x},${o.case.y}`, i);
+    });
+    return vides;
+  }
+  if (v.joueurActif !== moi || v.attente) return vides;
   const e = etatPourIndices(v);
   if (v.phase === 'placement' && !v.empereursPlaces[moi]) {
     vides.poses = casesDeploiement(e, moi, 1).filter((c) => !(placementVrai && placementVrai.x === c.x && placementVrai.y === c.y));
@@ -284,8 +349,8 @@ function indications(v: Vue): Indications {
   if (selection?.type === 'carte' && v.phase === 'jeu') {
     const carte = v.main.find((c) => c.uid === selection!.uid);
     const m = carte && MODELES.get(carte.modele);
-    if (m && jouable(e, moi, m)) {
-      if (m.categorie === 'Pion') vides.poses = casesDeploiement(e, moi, m.largeur);
+    if (carte && m && jouable(e, moi, carte, m)) {
+      if (m.categorie === 'Pion') vides.poses = casesDePose(e, moi, m);
       if (m.categorie === 'Bâtiment') vides.emplacements = colonnesLibres(e, moi);
     }
   }
@@ -299,10 +364,31 @@ function indications(v: Vue): Indications {
 }
 
 /** La carte peut-elle être jouée maintenant (statistiques connues, coût payable) ? */
-function jouable(e: ReturnType<typeof etatPourIndices>, moi: IdJoueur, m: Modele): boolean {
+function jouable(e: Etat, moi: IdJoueur, c: Carte, m: Modele): boolean {
   if (raisonCarteInjouable(m)) return false;
   const aX = Object.values(m.coutFaveurs).includes('X');
-  try { return peutPayer(e, moi, coutDe(m, aX ? valeurX : undefined)); } catch { return false; }
+  try { return peutPayer(e, moi, coutCarte(e, moi, c, aX ? valeurX : undefined)); } catch { return false; }
+}
+
+/** Textes des actifs d'une carte (lignes « Actif : … »), dans l'ordre de ses capacités. */
+function textesActifs(m: Modele | undefined): string[] {
+  return (m?.effet ?? '').split('\n').map((l) => l.trim()).filter((l) => /^actif/i.test(l));
+}
+
+/** Boutons d'activation : un par actif de la source. */
+function boutonsActifs(e: Etat, uid: string, m: Modele | undefined): string {
+  const o = e.pions.find((x) => x.uid === uid) ?? e.batiments.find((x) => x.uid === uid);
+  if (!o) return '';
+  const actifs = capacitesDe(e, o).filter((c) => c.declencheur === 'actif');
+  const raison = raisonNePeutPasActiver(e, uid);
+  if (!actifs.length) return raison ? `<p class="meta">${echapper(raison)}</p>` : '';
+  const textes = textesActifs(m);
+  const boutons = actifs.map((cap, i) => {
+    const cout = [cap.cout?.dollars ? `${cap.cout.dollars} $` : '', ...Object.entries(cap.cout?.faveurs ?? {}).map(([d, n]) => `${n} ${NOMS_DECKS[d as Deck]}`)].filter(Boolean).join(' + ');
+    const libelle = actifs.length > 1 ? (textes[i] ?? `Actif ${i + 1}`) : 'Activer';
+    return `<button class="bouton" data-action="activer" data-uid="${uid}" data-index="${i}" ${raison ? 'disabled' : ''}>${echapper(libelle)}${cout ? ` (${echapper(cout)})` : ''}</button>`;
+  });
+  return `<div class="actions">${boutons.join('')}</div>${raison ? `<p class="meta">${echapper(raison)}</p>` : ''}`;
 }
 
 /** Coordonnées d'affichage : chaque joueur voit son camp en bas. */
@@ -408,6 +494,7 @@ function rendreRangee(v: Vue, ind: Indications, j: IdJoueur): string {
     if (b) classes.push('occupe', camp);
     if (j === session?.joueur && ind.emplacements.includes(x)) classes.push('pose');
     if (b && ind.ciblesBatiments.has(b.uid)) classes.push('cible');
+    if (b && ind.choix.has(`b:${b.uid}`)) classes.push('option');
     if (b && selection?.type === 'batiment' && selection.uid === b.uid) classes.push('selection');
     const contenu = b ? `<strong>${echapper(nomModele(b.modele))}</strong><span>Niv. ${b.niveau} · ${b.pv}/${b.pvMax} PV</span>` : '';
     return `<button class="${classes.join(' ')}" data-action="emplacement" data-joueur="${j}" data-colonne="${x}" aria-label="Emplacement ${COLONNES[x]}">${contenu}</button>`;
@@ -431,7 +518,11 @@ function rendrePlateau(v: Vue, ind: Indications): string {
       if (ind.deplacements.some((c) => c.x === x && c.y === y)) classes.push('deplacement');
       if (ind.poses.some((c) => c.x === x && c.y === y)) classes.push('pose');
       if (placementVrai && placementVrai.x === x && placementVrai.y === y) classes.push('choisie');
-      morceaux.push(`<button class="${classes.join(' ')}" style="grid-row:${ligne};grid-column:${colonne + 1}" data-action="case" data-x="${x}" data-y="${y}" aria-label="Case ${nomCase({ x, y })}"></button>`);
+      if (ind.choix.has(`c:${x},${y}`)) classes.push('option');
+      const piege = v.pieges.find((z) => z.x === x && z.y === y);
+      if (piege) classes.push('piege');
+      const titre = piege ? ` title="Piège (${echapper(piege.type)}) de ${echapper(nomJoueur(piege.proprietaire, false))}"` : '';
+      morceaux.push(`<button class="${classes.join(' ')}" style="grid-row:${ligne};grid-column:${colonne + 1}" data-action="case" data-x="${x}" data-y="${y}" aria-label="Case ${nomCase({ x, y })}"${titre}>${piege ? '<span class="marque-piege">✶</span>' : ''}</button>`);
     }
   }
   for (let x = 0; x < 8; x++) {
@@ -449,6 +540,7 @@ function rendrePion(v: Vue, p: VuePion, ind: Indications): string {
   const classes = ['pion', camp];
   if (selection?.type === 'pion' && selection.uid === p.uid) classes.push('selection');
   if (ind.ciblesPions.has(p.uid)) classes.push('cible');
+  if (ind.choix.has(`p:${p.uid}`)) classes.push('option');
   if (p.proprietaire === v.joueurActif && v.phase === 'combat' && (p.attaques > 0 || p.aBouge)) classes.push('fatigue');
   const marque = p.empereur === 'vrai' ? '♔ vrai' : p.empereur === 'faux' ? '♔ faux' : p.empereur === 'inconnu' ? '♔ ?' : p.motsCles.join(' · ');
   const titre = `${p.nom} — ATK ${p.atk}, PV ${p.pv}/${p.pvMax}, déplacement ${notation(p.deplacement)}, portée ${notation(p.portee)}${p.motsCles.length ? `, ${p.motsCles.join(', ')}` : ''}`;
@@ -472,6 +564,8 @@ function consigne(v: Vue): string {
   if (v.resultat) return '<h2>Partie terminée</h2>';
   if (moi === null) return `<h2>Spectateur</h2><p>Phase : ${LIBELLES_PHASES[v.phase]}.</p>`;
   if (!message!.sieges[1]) return `<h2>En attente</h2><p>Envoyez le lien ou le code <strong>${echapper(session!.code)}</strong> à votre adversaire.</p>`;
+  if (v.decision) return rendreDecision(v.decision);
+  if (v.attente) return `<h2>En attente</h2><p>${echapper(nomJoueur(v.attente.joueur))} doit faire un choix (${echapper(nomModele(v.attente.modele))}).</p>`;
   if (v.joueurActif !== moi) {
     const p = v.pioche;
     const detail = p ? `Il regarde ${p.nombre} cartes du deck ${NOMS_DECKS[p.deck]}.` : `Phase : ${LIBELLES_PHASES[v.phase]}.`;
@@ -491,13 +585,29 @@ function consigne(v: Vue): string {
     case 'combat':
       return `<h2>Déplacements et attaques</h2><p>Cliquez un de vos pions : points verts pour le déplacer, cibles en rouge pour attaquer. ${v.pionsDeplaces.length} / ${v.options.deplacementsParTour} pions déplacés.</p><div class="actions"><button class="bouton principal" data-action="passer">Passer aux actifs</button></div>`;
     case 'actifs':
-      return `<h2>Actifs</h2><p>Cliquez un pion ou un bâtiment pour utiliser son actif (les effets arrivent à l'étape 4).</p><div class="actions"><button class="bouton principal" data-action="passer">Finir le tour</button></div>`;
+      return `<h2>Actifs</h2><p>Cliquez un pion ou un bâtiment pour utiliser son actif.</p><div class="actions"><button class="bouton principal" data-action="passer">Finir le tour</button></div>`;
     case 'defausse': {
       const n = v.main.length - v.options.tailleMainMax;
       return `<h2>Défausse</h2><p>Votre main dépasse ${v.options.tailleMainMax} cartes : choisissez ${n} carte(s) à défausser dans votre main.</p><div class="actions"><button class="bouton principal" data-action="defausser" ${aDefausser.size === n ? '' : 'disabled'}>Défausser ${aDefausser.size} / ${n}</button></div>`;
     }
     default: return '';
   }
+}
+
+function rendreDecision(d: Decision): string {
+  const plateau = d.options.some((o) => 'pion' in o || 'batiment' in o || 'case' in o);
+  const cartesOptions = d.options.every((o) => 'carte' in o);
+  const autres = d.options.map((o, i) => ({ o, i })).filter(({ o }) => !('carte' in o));
+  let corps = '';
+  if (d.cartes?.length && !cartesOptions) corps += `<div class="cartes">${d.cartes.map((c) => rendreCarte(c)).join('')}</div>`;
+  if (cartesOptions) {
+    corps += `<div class="cartes">${d.options.map((o, i) => rendreCarte((o as { carte: Carte }).carte, { action: 'choisir', index: i })).join('')}</div>`;
+  }
+  const boutons = autres.map(({ o, i }) => `<button class="bouton" data-action="choisir" data-index="${i}">${echapper(texteOption(o))}</button>`);
+  if (d.facultatif) boutons.push('<button class="bouton" data-action="choisir" data-index="-1">Refuser</button>');
+  return `<h2>${echapper(nomModele(d.modele))}</h2><p>${echapper(d.consigne)}</p>
+    ${plateau ? '<p class="meta">Cliquez sur le plateau un des éléments entourés, ou choisissez ci-dessous.</p>' : ''}
+    ${corps}<div class="actions">${boutons.join('')}</div>`;
 }
 
 function rendreCarte(c: Carte, options: { action?: string; selection?: boolean; marquee?: boolean; index?: number } = {}): string {
@@ -512,6 +622,7 @@ function rendreCarte(c: Carte, options: { action?: string; selection?: boolean; 
     <span class="meta">${echapper(m.categorie)} · ${echapper(m.rarete)} · ${m.deck === 'universelles' ? 'Universelle' : NOMS_DECKS[m.deck]}${m.types.length ? ` · ${echapper(m.types.join(', '))}` : ''}</span>
     ${stats ? `<span class="meta">${echapper(stats)}</span>` : ''}
     <span class="effet">${echapper(m.effet)}</span>
+    ${m.implemente ? '' : '<span class="meta non-implemente">Effet pas encore entièrement implémenté.</span>'}
   </button>`;
 }
 
@@ -531,7 +642,7 @@ function rendrePioche(v: Vue): string {
 function rendreDetail(v: Vue): string {
   const e = etatPourIndices(v);
   const moi = session!.joueur;
-  const monTour = moi !== null && v.joueurActif === moi && !v.resultat;
+  const monTour = moi !== null && v.joueurActif === moi && !v.resultat && !v.decision && !v.attente;
   if (selection?.type === 'pion') {
     const p = v.pions.find((x) => x.uid === selection!.uid);
     if (!p) return '';
@@ -542,17 +653,14 @@ function rendreDetail(v: Vue): string {
         const raison = raisonNePeutPasBouger(e, e.pions.find((x) => x.uid === p.uid)!);
         if (raison && !p.aBouge) boutons += `<p class="meta">${echapper(raison)}</p>`;
       }
-      if (v.phase === 'actifs' && m?.aUnActif) {
-        const raison = raisonNePeutPasActiver(e, p.uid);
-        boutons += `<div class="actions"><button class="bouton" data-action="activer" data-uid="${p.uid}" ${raison ? 'disabled' : ''}>Activer</button></div>${raison ? `<p class="meta">${echapper(raison)}</p>` : ''}`;
-      }
+      if (v.phase === 'actifs') boutons += boutonsActifs(e, p.uid, m);
     }
     return `<div class="bloc detail"><h2>${echapper(p.nom)}${p.empereur ? ` (${p.empereur === 'inconnu' ? 'vrai ou faux ?' : p.empereur})` : ''}</h2>
       <dl><dt>Camp</dt><dd>${nomJoueur(p.proprietaire)}</dd><dt>ATK / PV</dt><dd>${p.atk} / ${p.pv} (max ${p.pvMax})</dd>
       <dt>Déplacement</dt><dd>${notation(p.deplacement)}</dd><dt>Portée</dt><dd>${notation(p.portee)}</dd>
       ${p.motsCles.length ? `<dt>Mots-clés</dt><dd>${echapper(p.motsCles.join(', '))}</dd>` : ''}
       <dt>Case</dt><dd>${nomCase(p)}</dd></dl>
-      ${m ? `<p class="effet">${echapper(m.effet)}</p>` : ''}${boutons}</div>`;
+      ${m ? `<p class="effet">${echapper(m.effet)}</p>` : ''}${rendreModificateurs(v, { pion: p.uid })}${boutons}</div>`;
   }
   if (selection?.type === 'batiment') {
     const b = v.batiments.find((x) => x.uid === selection!.uid) as Batiment | undefined;
@@ -564,13 +672,10 @@ function rendreDetail(v: Vue): string {
         const cout = v.options.coutAmelioration[(b.niveau + 1) as 2 | 3];
         boutons += `<div class="actions"><button class="bouton" data-action="ameliorer" data-uid="${b.uid}" ${v.joueurs[moi].dollars >= cout ? '' : 'disabled'}>Améliorer au niveau ${b.niveau + 1} (${cout} $)</button></div>`;
       }
-      if (v.phase === 'actifs' && m.aUnActif) {
-        const raison = raisonNePeutPasActiver(e, b.uid);
-        boutons += `<div class="actions"><button class="bouton" data-action="activer" data-uid="${b.uid}" ${raison ? 'disabled' : ''}>Activer</button></div>`;
-      }
+      if (v.phase === 'actifs') boutons += boutonsActifs(e, b.uid, m);
     }
     return `<div class="bloc detail"><h2>${echapper(m.nom)}</h2><dl><dt>Camp</dt><dd>${nomJoueur(b.proprietaire)}</dd>
-      <dt>Niveau</dt><dd>${b.niveau}</dd><dt>PV</dt><dd>${b.pv} / ${b.pvMax}</dd></dl><p class="effet">${echapper(m.effet)}</p>${boutons}</div>`;
+      <dt>Niveau</dt><dd>${b.niveau}</dd><dt>PV</dt><dd>${b.pv} / ${b.pvMax}</dd></dl><p class="effet">${echapper(m.effet)}</p>${rendreModificateurs(v, { batiment: b.uid })}${boutons}</div>`;
   }
   if (selection?.type === 'carte' && monTour && v.phase === 'jeu') {
     const c = v.main.find((x) => x.uid === selection!.uid);
@@ -578,7 +683,7 @@ function rendreDetail(v: Vue): string {
     if (!c || !m) return '';
     const injouable = raisonCarteInjouable(m);
     const aX = Object.values(m.coutFaveurs).includes('X');
-    const payable = jouable(e, moi!, m);
+    const payable = jouable(e, moi!, c, m);
     const consigne = injouable ?? (!payable ? 'Ressources insuffisantes.'
       : m.categorie === 'Pion' ? 'Cliquez une case en surbrillance pour poser ce pion.'
         : m.categorie === 'Bâtiment' ? 'Cliquez un emplacement libre de votre rangée de bâtiments.' : '');
@@ -590,6 +695,22 @@ function rendreDetail(v: Vue): string {
   return '';
 }
 
+/** Effets temporaires en cours sur un pion, un bâtiment ou un joueur. */
+function rendreModificateurs(v: Vue, cible: CibleModificateur): string {
+  const cle = JSON.stringify(cible);
+  const liste = v.modificateurs.filter((m) => JSON.stringify(m.cible) === cle);
+  if (!liste.length) return '';
+  return `<ul class="modificateurs">${liste.map((m) => {
+    const f = m.effet;
+    const detail = f.genre === 'stats' ? [f.atk ? `${f.atk > 0 ? '+' : ''}${f.atk} ATK` : '', f.pv ? `${f.pv > 0 ? '+' : ''}${f.pv} PV` : '', f.deplacement ? `${f.deplacement > 0 ? '+' : ''}${f.deplacement} dépl.` : ''].filter(Boolean).join(', ')
+      : f.genre === 'mot_cle' || f.genre === 'retirer_mot_cle' ? f.mot
+        : f.genre === 'imposer_deck' || f.genre === 'interdire_deck' ? NOMS_DECKS[f.deck]
+          : f.genre === 'interdire' ? f.actions.join(', ') : '';
+    const fin = m.expire ? ('debutTour' in m.expire ? ` jusqu'au tour ${m.expire.debutTour}` : ` jusqu'à la fin du tour ${m.expire.finTour}`) : '';
+    return `<li>${echapper(nomModele(m.source))} : ${echapper(LIBELLES_MODIFICATEURS[f.genre] ?? f.genre)}${detail ? ` (${echapper(detail)})` : ''}${fin}</li>`;
+  }).join('')}</ul>`;
+}
+
 function rendreRessources(v: Vue): string {
   const ordre: IdJoueur[] = session!.joueur === 1 ? [1, 0] : [0, 1];
   return `<div class="ressources">${ordre.map((j) => {
@@ -599,6 +720,8 @@ function rendreRessources(v: Vue): string {
       <dl><dt>Dollars</dt><dd>${r.dollars} $</dd>
       ${DECKS.map((d) => `<dt>${NOMS_DECKS[d]}</dt><dd>${r.faveurs[d]}</dd>`).join('')}
       <dt>Main</dt><dd>${r.tailleMain}</dd></dl>
+      ${rendreModificateurs(v, { joueur: j })}
+      ${r.mainRevelee && j !== session!.joueur ? `<details class="cimetiere"><summary>Main révélée (${r.mainRevelee.length})</summary><ul>${r.mainRevelee.map((c) => `<li>${echapper(nomModele(c.modele))}</li>`).join('')}</ul></details>` : ''}
       <details class="cimetiere"><summary>Cimetière (${r.cimetiere.length})</summary><ul>${r.cimetiere.map((c) => `<li>${echapper(nomModele(c.modele))}</li>`).join('')}</ul></details></div>`;
   }).join('')}</div>`;
 }
@@ -616,8 +739,14 @@ function rendreMain(v: Vue): string {
 function cliquerCase(x: number, y: number): void {
   const v = message!.vue;
   const moi = session!.joueur;
-  if (moi === null || v.joueurActif !== moi) return;
+  if (moi === null) return;
   const ind = indications(v);
+  if (v.decision) {
+    const i = ind.choix.get(`c:${x},${y}`);
+    if (i !== undefined) envoyer({ type: 'choisir', option: i });
+    return;
+  }
+  if (v.joueurActif !== moi) return;
   const ici = (l: Case[]) => l.some((c) => c.x === x && c.y === y);
   if (v.phase === 'placement') {
     if (!ici(ind.poses)) return;
@@ -647,6 +776,13 @@ function xSiBesoin(uid: string): { x?: number } {
 
 function cliquerPion(uid: string): void {
   const v = message!.vue;
+  const choix = indications(v).choix.get(`p:${uid}`);
+  if (choix !== undefined) return void envoyer({ type: 'choisir', option: choix });
+  if (v.decision) {
+    // Un pion qui n'est pas une option mais dont la case l'est (case occupée proposée).
+    const p = v.pions.find((x) => x.uid === uid);
+    if (p) return cliquerCase(p.x, p.y);
+  }
   if (selection?.type === 'pion' && indications(v).ciblesPions.has(uid)) {
     envoyer({ type: 'attaquer', pion: selection.uid, cible: { pion: uid } });
     return;
@@ -665,6 +801,8 @@ function cliquerEmplacement(j: IdJoueur, colonne: number): void {
   const v = message!.vue;
   const b = v.batiments.find((x) => x.proprietaire === j && x.colonne === colonne);
   const ind = indications(v);
+  const choix = b ? ind.choix.get(`b:${b.uid}`) : undefined;
+  if (choix !== undefined) return void envoyer({ type: 'choisir', option: choix });
   if (selection?.type === 'pion' && b && ind.ciblesBatiments.has(b.uid)) {
     envoyer({ type: 'attaquer', pion: selection.uid, cible: { batiment: b.uid } });
     return;
@@ -734,7 +872,8 @@ app.addEventListener('click', async (ev) => {
       if (selection?.type === 'carte') envoyer({ type: 'jouer_carte', carte: selection.uid, ...xSiBesoin(selection.uid) });
       return;
     case 'ameliorer': return void envoyer({ type: 'ameliorer', batiment: d.uid! });
-    case 'activer': return void envoyer({ type: 'activer', source: d.uid! });
+    case 'activer': return void envoyer({ type: 'activer', source: d.uid!, capacite: Number(d.index ?? 0) });
+    case 'choisir': return void envoyer({ type: 'choisir', option: Number(d.index) });
   }
 });
 

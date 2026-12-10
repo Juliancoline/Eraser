@@ -8,6 +8,7 @@
 // - « prudente » : regarde deux coups en avance (son coup et la meilleure réponse adverse) et esquive les menaces.
 
 import { resoudreAttaque } from '../moteur/combat.ts';
+import { retirerMorts } from '../moteur/effets.ts';
 import { ciblesPions, destinations } from '../moteur/geometrie.ts';
 import { suivant } from '../moteur/hasard.ts';
 import { creerPartie, poserPion } from '../moteur/partie.ts';
@@ -36,7 +37,7 @@ function jouerCoup(e: Etat, j: IdJoueur, coup: Coup): Etat {
   const s = structuredClone(e);
   const p = pionDe(s, j)!;
   if (coup.vers) { p.x = coup.vers.x; p.y = coup.vers.y; }
-  if (coup.cible) resoudreAttaque(s, p, { pion: coup.cible });
+  if (coup.cible) { resoudreAttaque(s, p, { pion: coup.cible }); retirerMorts(s, []); }
   return s;
 }
 

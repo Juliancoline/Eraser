@@ -13,9 +13,10 @@ import effetsFilitus from '../../data/effets/filitus.json' with { type: 'json' }
 import effetsRenanda from '../../data/effets/renanda.json' with { type: 'json' };
 import effetsUniverselles from '../../data/effets/universelles.json' with { type: 'json' };
 
+import { BRIQUES_IMPLEMENTEES, DECLENCHEURS_IMPLEMENTES } from './implementees.ts';
 import { lireMouvement } from './notation.ts';
 import { DECKS } from './types.ts';
-import type { Categorie, Deck, Modele, ModeleJeton, MotCle } from './types.ts';
+import type { Brique, Capacite, Categorie, Deck, Modele, ModeleJeton, MotCle } from './types.ts';
 
 interface CarteExport {
   id: string; nom: string; rarete: string; categorie: string;
@@ -25,9 +26,27 @@ interface CarteExport {
   effet: string; types: string[]; exemplaires?: number;
 }
 
-interface Brique { brique: string; [cle: string]: unknown }
-interface Capacite { declencheur: string; effets: Brique[] }
 interface Traduction { mots_cles?: string[]; capacites?: Capacite[] }
+
+/** Toutes les briques d'une liste, y compris celles imbriquées (si_deja, résultats d'un dé, capacité donnée). */
+export function toutesLesBriques(effets: Brique[]): Brique[] {
+  const liste: Brique[] = [];
+  for (const b of effets) {
+    liste.push(b);
+    if (Array.isArray(b.si_deja)) liste.push(...toutesLesBriques(b.si_deja as Brique[]));
+    if (b.resultats && typeof b.resultats === 'object') {
+      for (const r of Object.values(b.resultats as Record<string, Brique[]>)) liste.push(...toutesLesBriques(r));
+    }
+    const cap = b.capacite as Capacite | undefined;
+    if (cap?.effets) liste.push(...toutesLesBriques(cap.effets));
+  }
+  return liste;
+}
+
+function estImplemente(capacites: Capacite[]): boolean {
+  return capacites.every((cap) => DECLENCHEURS_IMPLEMENTES.has(cap.declencheur)
+    && toutesLesBriques([...cap.effets, ...(cap.cout?.effets ?? [])]).every((b) => BRIQUES_IMPLEMENTEES.has(b.brique)));
+}
 
 const EXPORT: Record<Deck | 'universelles', CarteExport[]> = {
   khim_tay: khimTay as unknown as CarteExport[],
@@ -92,6 +111,8 @@ function construireModele(c: CarteExport, deck: Deck | 'universelles'): Modele {
     aDesEffets: (traduction?.capacites ?? []).some((cap) => !cap.effets.every((e) =>
       e.brique === 'largeur' || (cap.declencheur === 'debut_tour' && e.brique === 'gagner'))),
     production: c.categorie === 'Bâtiment' ? lireProduction(traduction) : null,
+    capacites: traduction?.capacites ?? [],
+    implemente: estImplemente(traduction?.capacites ?? []),
   };
 }
 

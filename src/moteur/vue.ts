@@ -1,7 +1,12 @@
 // Vue filtrée : ce qu'un joueur a le droit de voir. Le serveur n'envoie jamais l'état complet :
-// main adverse, vrai Empereur adverse, ordre des decks, cartes regardées par l'adversaire et graine restent cachés.
+// main adverse, vrai Empereur adverse, ordre des decks, cartes regardées par l'adversaire, pièges adverses,
+// choix en cours de l'adversaire et graine restent cachés.
 
-import type { Batiment, Carte, Deck, Etat, Evenement, IdJoueur, Phase, Pion, ProductionEnAttente, Resultat, OptionsRegles, Case } from './types.ts';
+import { auras } from './derive.ts';
+import type {
+  Batiment, Carte, Case, Deck, Decision, Etat, Evenement, IdJoueur, Modificateur, OptionsRegles, Phase, Piege, Pion,
+  ProductionEnAttente, Resultat,
+} from './types.ts';
 
 export interface VuePion extends Omit<Pion, 'empereur'> {
   /** « inconnu » pour un Empereur adverse : seul son propriétaire sait lequel est le vrai. */
@@ -13,6 +18,8 @@ export interface VueJoueurPublic {
   cimetiere: Carte[];
   dollars: number;
   faveurs: Record<Deck, number>;
+  /** Main révélée par un effet (Révélation permanente…), sinon null. */
+  mainRevelee: Carte[] | null;
 }
 
 export interface Vue {
@@ -36,12 +43,29 @@ export interface Vue {
   pionsDeplaces: string[];
   casesDetruites: Case[];
   casesInfectees: Case[];
+  /** Pièges visibles : les siens (et ceux de l'adversaire si un effet les montre). */
+  pieges: Piege[];
+  modificateurs: Modificateur[];
+  /** Choix demandé à ce joueur. */
+  decision: Decision | null;
+  /** Un choix est attendu de l'autre joueur. */
+  attente: { joueur: IdJoueur; modele: string } | null;
   resultat: Resultat | null;
   nombreActions: number;
 }
 
+/** Le joueur voit-il les pièges adverses (aura voir_pieges) ? */
+function voitPieges(e: Etat, moi: IdJoueur): boolean {
+  return auras(e, 'voir_pieges').some((a) => a.porteur.proprietaire === moi);
+}
+
+function mainRevelee(e: Etat, j: IdJoueur): boolean {
+  return auras(e, 'reveler_main').some((a) => (a.b.joueur === 'adversaire' ? a.porteur.proprietaire !== j : a.porteur.proprietaire === j));
+}
+
 export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
   const finie = e.resultat !== null;
+  const voit = moi !== null && voitPieges(e, moi);
   return {
     moi,
     options: e.options,
@@ -62,26 +86,40 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
       empereur: p.empereur && (p.proprietaire === moi || finie ? p.empereur : 'inconnu'),
     })),
     batiments: e.batiments,
-    joueurs: e.joueurs.map((j) => ({ tailleMain: j.main.length, cimetiere: j.cimetiere, dollars: j.dollars, faveurs: j.faveurs })) as [VueJoueurPublic, VueJoueurPublic],
+    joueurs: e.joueurs.map((j, i) => ({
+      tailleMain: j.main.length, cimetiere: j.cimetiere, dollars: j.dollars, faveurs: j.faveurs,
+      mainRevelee: i !== moi && mainRevelee(e, i as IdJoueur) ? j.main : null,
+    })) as [VueJoueurPublic, VueJoueurPublic],
     main: moi === null ? [] : e.joueurs[moi].main,
     pionsDeplaces: e.pionsDeplaces,
     casesDetruites: e.casesDetruites,
     casesInfectees: e.casesInfectees,
+    pieges: e.pieges.filter((p) => p.proprietaire === moi || voit || finie),
+    modificateurs: e.modificateurs.filter((m) => !('joueur' in m.cible) || m.cible.joueur === moi || m.effet.genre !== 'reduction'),
+    decision: e.decision && e.decision.joueur === moi ? e.decision : null,
+    attente: e.decision && e.decision.joueur !== moi ? { joueur: e.decision.joueur, modele: e.decision.modele } : null,
     resultat: e.resultat,
     nombreActions: e.historique.length,
   };
 }
 
-/** Retire des événements ce que le joueur ne doit pas voir (la carte gardée par l'adversaire). */
+const CACHEE: Carte = { uid: '?', modele: '?' };
+
+/** Retire des événements ce que le joueur ne doit pas voir (cartes piochées ou gardées par l'adversaire, pièges adverses). */
 export function evenementsPour(evenements: Evenement[], moi: IdJoueur | null): Evenement[] {
-  return evenements.map((ev) => (ev.type === 'carte_gardee' && ev.joueur !== moi
-    ? { ...ev, carte: { uid: '?', modele: '?' } }
-    : ev));
+  return evenements.map((ev) => {
+    if (ev.type === 'carte_gardee' && ev.joueur !== moi) return { ...ev, carte: CACHEE };
+    if (ev.type === 'pioche_effet' && ev.joueur !== moi) return { ...ev, carte: CACHEE };
+    if (ev.type === 'piege_pose' && ev.joueur !== moi) return { ...ev, case: null };
+    if (ev.type === 'choix' && ev.joueur !== moi && ev.option && 'carte' in ev.option) return { ...ev, option: null };
+    if (ev.type === 'echange_cartes' && moi === null) return { ...ev, donnee: CACHEE, recue: CACHEE };
+    return ev;
+  });
 }
 
 /**
  * État partiel reconstruit depuis une vue, pour calculer des indications côté navigateur (cases de déplacement,
- * cibles, cases de pose). Les decks et la main adverse y sont vides : le serveur reste seul juge des actions.
+ * cibles, cases de pose, coûts). Les decks et la main adverse y sont vides : le serveur reste seul juge des actions.
  */
 export function etatPourIndices(v: Vue): Etat {
   const vide = { khim_tay: [], hera: [], filitus: [], renanda: [] };
@@ -93,6 +131,7 @@ export function etatPourIndices(v: Vue): Etat {
     batiments: v.batiments,
     joueurs: v.joueurs.map((j, i) => ({ main: i === v.moi ? v.main : [], cimetiere: j.cimetiere, dollars: j.dollars, faveurs: j.faveurs })) as Etat['joueurs'],
     pionsDeplaces: v.pionsDeplaces, casesDetruites: v.casesDetruites, casesInfectees: v.casesInfectees, resultat: v.resultat,
+    pieges: v.pieges, modificateurs: v.modificateurs, file: [], limites: {}, decision: v.decision,
     prochainUid: 0, historique: [],
   };
 }
