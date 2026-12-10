@@ -222,6 +222,8 @@ Hébergement : `render.yaml` décrit le service pour Render (offre gratuite). Su
 
 Un joueur crée la partie et envoie le code ou le lien à l'autre ; chacun joue depuis son ordinateur. Une troisième personne qui ouvre le lien devient spectatrice et ne voit aucune main. Le navigateur garde le jeton du joueur : recharger la page ou revenir plus tard reprend la partie.
 
+Mode « sur cet écran » (menu d'accueil) : pour essayer seul, une personne joue les deux camps dans la même fenêtre. Le moteur tourne alors dans le navigateur, sans serveur ; la vue suit le joueur actif (le vrai Empereur adverse reste caché). La partie est gardée dans le navigateur (graine et liste des actions) et un bouton annule la dernière action en rejouant la partie depuis le début.
+
 ### Interprétations prises dans le moteur
 
 Choix faits pour coder des points que les règles ne précisent pas ; à confirmer en test (ils sont isolés dans `src/moteur/geometrie.ts` et `combat.ts`) :

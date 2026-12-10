@@ -1,20 +1,22 @@
 // Page de jeu en ligne : chaque joueur, sur son ordinateur, voit sa vue filtrée et envoie ses intentions au serveur.
+// Mode « sur cet écran » : pour essayer seul, le moteur tourne dans le navigateur et les deux camps jouent à tour de rôle.
 
 import { JETONS, MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
 import { casesDeploiement, dansZoneDeploiement } from '../moteur/geometrie.ts';
 import {
-  ciblesPossibles, colonnesLibres, coutDe, deplacementsPossibles, peutPayer, raisonCarteInjouable,
+  appliquer, ciblesPossibles, colonnesLibres, creerPartie, coutDe, deplacementsPossibles, peutPayer, raisonCarteInjouable,
   raisonNePeutPasActiver, raisonNePeutPasBouger,
 } from '../moteur/partie.ts';
 import { DECKS } from '../moteur/types.ts';
-import type { Action, Batiment, Carte, Case, Deck, Evenement, IdJoueur, Modele, Mouvement, Phase } from '../moteur/types.ts';
-import { etatPourIndices } from '../moteur/vue.ts';
+import type { Action, Batiment, Carte, Case, Deck, Etat, Evenement, IdJoueur, Modele, Mouvement, OptionsRegles, Phase, Pion } from '../moteur/types.ts';
+import { etatPourIndices, vuePour } from '../moteur/vue.ts';
 import type { Vue, VuePion } from '../moteur/vue.ts';
 import type { Message } from '../serveur/parties.ts';
 
 // ---------------------------------------------------------------- état de la page
 
-interface Session { code: string; jeton: string | null; joueur: IdJoueur | null }
+/** `local` : partie sur cet écran, sans serveur ; `joueur` suit alors le joueur actif. */
+interface Session { code: string; jeton: string | null; joueur: IdJoueur | null; local?: boolean }
 
 type Selection =
   | { type: 'carte'; uid: string }
@@ -29,6 +31,8 @@ let placementVrai: Case | null = null;
 let aDefausser = new Set<string>();
 let valeurX = 0;
 let source: EventSource | null = null;
+/** État complet de la partie sur cet écran (mode local uniquement). */
+let etatLocal: Etat | null = null;
 const journal: { texte: string; tour?: boolean }[] = [];
 const noms = new Map<string, string>();
 
@@ -48,6 +52,7 @@ const LIBELLES_PHASES: Record<Phase, string> = {
 };
 
 function nomJoueur(j: IdJoueur, majuscule = true): string {
+  if (session?.local) return `${majuscule ? 'Joueur' : 'le joueur'} ${j + 1}`;
   if (session?.joueur === null || session?.joueur === undefined) return `Joueur ${j + 1}`;
   if (j === session.joueur) return majuscule ? 'Vous' : 'vous';
   return majuscule ? "L'adversaire" : "l'adversaire";
@@ -55,7 +60,7 @@ function nomJoueur(j: IdJoueur, majuscule = true): string {
 
 /** Sujet et verbe accordés : « Vous gardez » ou « L'adversaire garde ». */
 function sujet(j: IdJoueur, troisieme: string, deuxieme: string): string {
-  return session?.joueur === j ? `Vous ${deuxieme}` : `${nomJoueur(j)} ${troisieme}`;
+  return session?.joueur === j && !session.local ? `Vous ${deuxieme}` : `${nomJoueur(j)} ${troisieme}`;
 }
 
 function nomModele(id: string): string {
@@ -121,6 +126,7 @@ function connecter(s: Session): void {
 type Intention = Action extends infer A ? (A extends Action ? Omit<A, 'joueur'> : never) : never;
 
 async function envoyer(action: Intention): Promise<void> {
+  if (session?.local) return envoyerLocal(action);
   if (!session?.jeton) return;
   try {
     await requete(`/api/parties/${session.code}/actions`, { jeton: session.jeton, action: { ...action, joueur: session.joueur } });
@@ -129,18 +135,26 @@ async function envoyer(action: Intention): Promise<void> {
   }
 }
 
+function noterNoms(pions: { uid: string; nom: string }[], batiments: Batiment[]): void {
+  for (const p of pions) noms.set(p.uid, p.nom);
+  for (const b of batiments) noms.set(b.uid, nomModele(b.modele));
+}
+
+function noterEvenements(evenements: Evenement[]): void {
+  for (const ev of evenements) {
+    const texte = decrire(ev);
+    if (texte) journal.push({ texte, tour: ev.type === 'debut_tour' });
+  }
+  if (journal.length > 300) journal.splice(0, journal.length - 300);
+}
+
 function recevoir(m: Message): void {
   if (m.initial) {
     journal.length = 0;
     for (const [uid, nom] of Object.entries(m.noms ?? {})) noms.set(uid, nom);
   }
-  for (const p of m.vue.pions) noms.set(p.uid, p.nom);
-  for (const b of m.vue.batiments) noms.set(b.uid, nomModele(b.modele));
-  for (const ev of m.evenements) {
-    const texte = decrire(ev);
-    if (texte) journal.push({ texte, tour: ev.type === 'debut_tour' });
-  }
-  if (journal.length > 300) journal.splice(0, journal.length - 300);
+  noterNoms(m.vue.pions, m.vue.batiments);
+  noterEvenements(m.evenements);
   const precedent = message?.vue;
   message = m;
   if (precedent && (precedent.phase !== m.vue.phase || precedent.joueurActif !== m.vue.joueurActif)) {
@@ -152,6 +166,72 @@ function recevoir(m: Message): void {
   if (selection?.type === 'pion' && !m.vue.pions.some((p) => p.uid === selection!.uid)) selection = null;
   if (selection?.type === 'batiment' && !m.vue.batiments.some((b) => b.uid === selection!.uid)) selection = null;
   rendre();
+}
+
+// ---------------------------------------------------------------- partie sur cet écran
+
+const CLE_LOCALE = 'lqd:local';
+interface SauvegardeLocale { graine: number; options: Partial<OptionsRegles>; actions: Action[] }
+
+function sauvegardeLocale(): SauvegardeLocale | null {
+  try { return JSON.parse(localStorage.getItem(CLE_LOCALE) ?? 'null'); } catch { return null; }
+}
+
+/** Message identique à celui du serveur, vu par le joueur actif (le vrai Empereur adverse reste caché). */
+function messageLocal(e: Etat, evenements: Evenement[]): Message {
+  return { vue: vuePour(e, e.joueurActif), evenements, sieges: [true, true], connectes: [true, true], code: 'LOCAL' };
+}
+
+function noterEtat(e: Etat): void {
+  noterNoms(e.pions as Pion[], e.batiments);
+}
+
+/** Rejoue la partie action par action pour retrouver l'état et reconstruire le journal. */
+function demarrerLocal(s: SauvegardeLocale): void {
+  source?.close();
+  journal.length = 0;
+  noms.clear();
+  selection = null;
+  placementVrai = null;
+  let e = creerPartie({ graine: s.graine, options: s.options });
+  try {
+    for (const a of s.actions) {
+      noterEtat(e);
+      const r = appliquer(e, a);
+      e = r.etat;
+      noterEtat(e);
+      noterEvenements(r.evenements);
+    }
+  } catch (err) {
+    notifier(`Sauvegarde illisible : ${(err as Error).message}`);
+  }
+  etatLocal = e;
+  localStorage.setItem(CLE_LOCALE, JSON.stringify({ graine: e.graine, options: e.options, actions: e.historique }));
+  session = { code: 'LOCAL', jeton: null, joueur: e.joueurActif, local: true };
+  history.replaceState(null, '', '?local');
+  message = null;
+  recevoir(messageLocal(e, []));
+}
+
+function envoyerLocal(action: Intention): void {
+  const e = etatLocal!;
+  try {
+    noterEtat(e);
+    const r = appliquer(e, { ...action, joueur: e.joueurActif } as Action);
+    etatLocal = r.etat;
+    localStorage.setItem(CLE_LOCALE, JSON.stringify({ graine: r.etat.graine, options: r.etat.options, actions: r.etat.historique }));
+    session!.joueur = r.etat.joueurActif;
+    recevoir(messageLocal(r.etat, r.evenements));
+  } catch (err) {
+    notifier((err as Error).message);
+  }
+}
+
+function annulerLocal(): void {
+  const e = etatLocal;
+  if (!e || !e.historique.length) return;
+  demarrerLocal({ graine: e.graine, options: e.options, actions: e.historique.slice(0, -1) });
+  notifier('Dernière action annulée.');
 }
 
 // ---------------------------------------------------------------- journal
@@ -261,16 +341,32 @@ function rendreAccueil(): void {
   app.innerHTML = `
     <div class="accueil">
       <h1>Les Quatre Decks</h1>
-      <p>Version de test en ligne : chaque joueur joue depuis son ordinateur. Créez une partie et envoyez le lien ou le code à votre adversaire.</p>
+      <h2>En ligne</h2>
+      <p>Chaque joueur joue depuis son ordinateur. Créez une partie et envoyez le lien ou le code à votre adversaire.</p>
       <div class="ligne"><button class="bouton principal" data-action="creer">Créer une partie</button></div>
       <form class="ligne" data-action="rejoindre-form">
         <input name="code" placeholder="CODE" maxlength="6" aria-label="Code de la partie" autocomplete="off">
         <button class="bouton" type="submit">Rejoindre</button>
       </form>
+      <h2>Sur cet écran</h2>
+      <p>Pour essayer seul : vous jouez les deux camps à tour de rôle dans cette fenêtre, et vous pouvez annuler vos actions.</p>
+      <div class="ligne"><button class="bouton" data-action="local">Nouvelle partie sur cet écran</button>
+      ${sauvegardeLocale()?.actions.length ? '<button class="bouton" data-action="reprendre-local">Reprendre la partie en cours</button>' : ''}</div>
     </div>`;
 }
 
 function rendreEntete(v: Vue): string {
+  if (session!.local) {
+    const tour = v.resultat ? 'Partie terminée' : `${v.tour ? `Tour ${v.tour} · ` : ''}Joueur ${v.joueurActif + 1} · ${LIBELLES_PHASES[v.phase]}`;
+    return `
+    <header class="entete">
+      <h1>Les Quatre Decks</h1>
+      <span class="etat">Partie sur cet écran</span>
+      <button class="bouton petit" data-action="annuler-local" ${etatLocal?.historique.length ? '' : 'disabled'}>Annuler la dernière action</button>
+      <button class="bouton petit" data-action="quitter-local">Menu</button>
+      <span class="tour">${tour}</span>
+    </header>`;
+  }
   const m = message!;
   const moi = session!.joueur;
   const lien = `${location.origin}${location.pathname}?partie=${session!.code}`;
@@ -295,11 +391,11 @@ function rendreEntete(v: Vue): string {
 function rendreTable(v: Vue, ind: Indications): string {
   const moi = session!.joueur ?? 0;
   return `
-    <div class="legende-rangee">Bâtiments ${session!.joueur === null ? 'du joueur 2' : 'adverses'}</div>
+    <div class="legende-rangee">Bâtiments ${session!.joueur === null ? 'du joueur 2' : session!.local ? `du joueur ${autre(moi) + 1}` : 'adverses'}</div>
     ${rendreRangee(v, ind, autre(moi))}
     ${rendrePlateau(v, ind)}
     ${rendreRangee(v, ind, moi)}
-    <div class="legende-rangee">${session!.joueur === null ? 'Bâtiments du joueur 1' : 'Vos bâtiments'}</div>`;
+    <div class="legende-rangee">${session!.joueur === null ? 'Bâtiments du joueur 1' : session!.local ? `Bâtiments du joueur ${moi + 1}` : 'Vos bâtiments'}</div>`;
 }
 
 function rendreRangee(v: Vue, ind: Indications, j: IdJoueur): string {
@@ -362,11 +458,16 @@ function rendrePion(v: Vue, p: VuePion, ind: Indications): string {
 
 function rendreFin(v: Vue): string {
   const r = v.resultat!;
-  const titre = r.vainqueur === null ? 'Partie nulle' : r.vainqueur === session!.joueur ? 'Victoire !' : session!.joueur === null ? `Victoire du joueur ${r.vainqueur + 1}` : 'Défaite';
+  const titre = r.vainqueur === null ? 'Partie nulle' : session!.local ? `Victoire du joueur ${r.vainqueur + 1}` : r.vainqueur === session!.joueur ? 'Victoire !' : session!.joueur === null ? `Victoire du joueur ${r.vainqueur + 1}` : 'Défaite';
   return `<div class="bloc fin"><strong>${titre}</strong><p>${echapper(r.raison)}</p><button class="bouton" data-action="nouvelle">Nouvelle partie</button></div>`;
 }
 
 function rendreConsigne(v: Vue): string {
+  const texte = consigne(v);
+  return session!.local && !v.resultat ? `<p class="joueur-local">Au joueur ${v.joueurActif + 1}</p>${texte}` : texte;
+}
+
+function consigne(v: Vue): string {
   const moi = session!.joueur;
   if (v.resultat) return '<h2>Partie terminée</h2>';
   if (moi === null) return `<h2>Spectateur</h2><p>Phase : ${LIBELLES_PHASES[v.phase]}.</p>`;
@@ -494,7 +595,7 @@ function rendreRessources(v: Vue): string {
   return `<div class="ressources">${ordre.map((j) => {
     const r = v.joueurs[j];
     const camp = j === (session!.joueur ?? 0) ? 'moi' : 'lui';
-    return `<div class="joueur ${camp}"><h3>${session!.joueur === null ? `Joueur ${j + 1}` : j === session!.joueur ? 'Vous' : 'Adversaire'}${v.premierJoueur === j ? ' · 1er' : ''}</h3>
+    return `<div class="joueur ${camp}"><h3>${session!.joueur === null || session!.local ? `Joueur ${j + 1}` : j === session!.joueur ? 'Vous' : 'Adversaire'}${v.premierJoueur === j ? ' · 1er' : ''}</h3>
       <dl><dt>Dollars</dt><dd>${r.dollars} $</dd>
       ${DECKS.map((d) => `<dt>${NOMS_DECKS[d]}</dt><dd>${r.faveurs[d]}</dd>`).join('')}
       <dt>Main</dt><dd>${r.tailleMain}</dd></dl>
@@ -505,7 +606,7 @@ function rendreRessources(v: Vue): string {
 function rendreMain(v: Vue): string {
   if (session!.joueur === null) return '';
   const action = v.phase === 'defausse' && v.joueurActif === session!.joueur ? 'marquer' : 'carte';
-  return `<div class="bloc"><h2>Votre main (${v.main.length})</h2><div class="cartes">${v.main.map((c) => rendreCarte(c, {
+  return `<div class="bloc"><h2>${session!.local ? `Main du joueur ${session!.joueur! + 1}` : 'Votre main'} (${v.main.length})</h2><div class="cartes">${v.main.map((c) => rendreCarte(c, {
     action, selection: selection?.type === 'carte' && selection.uid === c.uid, marquee: aDefausser.has(c.uid),
   })).join('') || '<p class="meta">Aucune carte.</p>'}</div></div>`;
 }
@@ -592,8 +693,23 @@ app.addEventListener('click', async (ev) => {
     case 'copier':
       await navigator.clipboard?.writeText(d.lien ?? '').then(() => notifier('Lien copié.'), () => notifier(d.lien ?? ''));
       return;
+    case 'local':
+      if (sauvegardeLocale()?.actions.length && !confirm('Remplacer la partie en cours sur cet écran ?')) return;
+      return demarrerLocal({ graine: Math.floor(Math.random() * 2 ** 32), options: {}, actions: [] });
+    case 'reprendre-local': {
+      const s = sauvegardeLocale();
+      if (s) demarrerLocal(s);
+      return;
+    }
+    case 'annuler-local': return annulerLocal();
+    case 'quitter-local':
+      session = null; message = null; etatLocal = null; journal.length = 0;
+      history.replaceState(null, '', location.pathname);
+      rendre();
+      return;
     case 'nouvelle':
-      source?.close(); session = null; message = null; journal.length = 0;
+      if (session?.local) localStorage.removeItem(CLE_LOCALE);
+      source?.close(); session = null; message = null; etatLocal = null; journal.length = 0;
       history.replaceState(null, '', location.pathname);
       rendre();
       return;
@@ -651,5 +767,9 @@ async function ouvrir(code: string): Promise<void> {
   }
 }
 
-const codeUrl = new URLSearchParams(location.search).get('partie');
-if (codeUrl) ouvrir(codeUrl.toUpperCase()); else rendre();
+const parametres = new URLSearchParams(location.search);
+const codeUrl = parametres.get('partie');
+const sauvegarde = parametres.has('local') ? sauvegardeLocale() : null;
+if (sauvegarde) demarrerLocal(sauvegarde);
+else if (codeUrl) ouvrir(codeUrl.toUpperCase());
+else rendre();

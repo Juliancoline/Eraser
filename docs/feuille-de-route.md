@@ -43,7 +43,7 @@ Fin de l'étape : toutes les cartes sont jouables et testées.
 ## Étape 5 — Outils de test
 
 - [ ] Mode bac à sable : poser n'importe quelle carte n'importe où, se donner des ressources, rejouer depuis un état sauvegardé.
-- [ ] Annulation, journal lisible, survol des zones de déplacement et de dégâts.
+- [ ] Annulation, journal lisible, survol des zones de déplacement et de dégâts. (Fait en partie : journal en français, cases de déplacement et cibles en surbrillance, annulation en mode « sur cet écran ».)
 - [ ] Simulations automatiques de duels et de petites armées, avec taux de victoire. (Duels faits : `npm run duels` ; petites armées à faire.)
 
 ## Étape 6 — En ligne
