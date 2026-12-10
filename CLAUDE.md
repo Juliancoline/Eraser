@@ -247,6 +247,8 @@ Ajoutées avec les effets des cartes (étape 4), isolées dans `src/moteur/effet
 - Un sort ou un actif sans aucune cible possible est refusé avant d'être payé ; si la cible disparaît en cours de résolution, l'effet s'arrête sans rien rembourser.
 - Quand un effet demande un choix (cible, case, deck, carte), la partie attend la réponse du joueur concerné, même hors de son tour. S'il n'y a qu'une option, elle est choisie d'office.
 - La copie d'un pion (Résurrection impie, Rouage sacré) reprend son état actuel ; ce n'est pas une carte : éliminée, elle disparaît comme un jeton.
+- Effets spéciaux (vague 3), selon les interprétations notées dans leurs traductions : la Vigie de l'Empire attaque une case vide de sa ligne de tir pour la détruire ; Marionnettes de chair : au prochain tour adverse, en phase de combat, le lanceur fait d'abord les déplacements adverses puis rend la main, l'adversaire garde ses attaques ; Tour de siège : un pion allié y entre en se déplaçant sur sa case depuis une case voisine en croix, ne subit plus rien, ne peut pas attaquer, suit la Tour et en sort par un déplacement normal ; Rail : vos pions qui sont dessus y glissent librement, sans compter dans les 3 déplacements ; Éveil des pierres : les bâtiments entrent dans leur colonne (rangée 2, ou rangée 1 si la 2 est occupée), immobiles, ATK = PV, sans production ni actif, avec une portée de 1 case H V (choix du moteur, non précisé par la carte).
+- Pions à statistiques X : posés provisoirement à 0 ATK / 1 PV, puis fixés aussitôt par leur capacité ; s'ils tombent à 0 PV, ils sont éliminés.
 
 ## Choix pour la première version en ligne
 
