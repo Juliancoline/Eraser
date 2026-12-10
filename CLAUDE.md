@@ -218,6 +218,8 @@ Node 22.18 ou plus récent (le serveur exécute directement les fichiers TypeScr
 | `npm test` | Lance les tests. `npm run verifier` ajoute la vérification des types et des traductions. |
 | `npm run duels` | Affiche les taux de victoire des duels du triangle de base. |
 
+Hébergement : `render.yaml` décrit le service pour Render (offre gratuite). Sur cette offre, le serveur s'endort après 15 minutes sans visite (premier chargement lent ensuite) et les parties sauvegardées sont perdues à chaque redémarrage.
+
 Un joueur crée la partie et envoie le code ou le lien à l'autre ; chacun joue depuis son ordinateur. Une troisième personne qui ouvre le lien devient spectatrice et ne voit aucune main. Le navigateur garde le jeton du joueur : recharger la page ou revenir plus tard reprend la partie.
 
 ### Interprétations prises dans le moteur

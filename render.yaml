@@ -1,0 +1,14 @@
+# Hébergement sur Render (render.com) : un seul service web, offre gratuite.
+# Bouton de déploiement : https://render.com/deploy?repo=https://github.com/Juliancoline/Eraser
+services:
+  - type: web
+    name: les-quatre-decks
+    runtime: node
+    plan: free
+    branch: claude/loving-cori-g1f42w
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
