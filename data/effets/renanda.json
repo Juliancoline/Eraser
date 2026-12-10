@@ -1,0 +1,535 @@
+{
+  "renanda-chevalier": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "apres_attaque", "effets": [
+        {"brique": "repousser", "cible": {"qui": "cible_attaque"}, "cases": 1, "direction": "loin_de_source"}
+      ]}
+    ]
+  },
+  "renanda-guerrier": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "mort", "effets": [
+        {"brique": "poser_piege", "piege": "bombe", "ou": "case_de_soi"}
+      ]}
+    ]
+  },
+  "renanda-archer": {
+    "statut": "a_relire",
+    "question": "Le déplacement d'une case après l'attaque compte-t-il dans la limite de 3 pions déplacés ? Interprétation retenue : non, c'est un déplacement supplémentaire de ce pion, possible même s'il ne s'était pas déplacé avant d'attaquer.",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "aura", "effets": [
+        {"brique": "deplacement_special", "cible": "soi", "mode": "apres_attaque"}
+      ]}
+    ]
+  },
+  "renanda-mecanicienne-de-bord": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "actif", "effets": [
+        {"brique": "deplacer", "cible": {"qui": "choix", "objet": "pion", "camp": "allie", "zone": "adjacent"}, "cases": 1}
+      ]}
+    ]
+  },
+  "renanda-danseuse-mecanique": {
+    "statut": "a_relire",
+    "question": "Son déplacement est déjà un saut en L, qui passe par-dessus les pions : le passif « saute par-dessus les pions » n'ajoute rien. Interprétation retenue : traduit tel quel (sans effet supplémentaire) ; faut-il lui donner un autre passif ou un autre déplacement ?",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "aura", "effets": [
+        {"brique": "deplacement_special", "cible": "soi", "mode": "sauter"}
+      ]}
+    ]
+  },
+  "renanda-bombe-vivante": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "mort", "effets": [
+        {"brique": "infliger", "cible": {"qui": "tous", "objet": "pion", "camp": "tous", "zone": "adjacent_8"}, "valeur": 2}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "sacrifier", "cible": "soi"}
+      ]}
+    ]
+  },
+  "renanda-tourelle": {
+    "statut": "traduite",
+    "mots_cles": ["Explosif"],
+    "capacites": []
+  },
+  "renanda-abordeur": {
+    "statut": "traduite",
+    "mots_cles": ["Rapide"],
+    "capacites": []
+  },
+  "renanda-grappin": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "actif", "effets": [
+        {"brique": "attirer", "cible": {"qui": "choix", "objet": "pion", "camp": "adverse", "zone": "ligne_droite", "distance": 3}, "cases": 3, "vers": "soi"}
+      ]}
+    ]
+  },
+  "renanda-contrebandiere": {
+    "statut": "traduite",
+    "mots_cles": ["Camouflage"],
+    "capacites": [
+      {"declencheur": "actif", "effets": [
+        {"brique": "echanger_carte_main"}
+      ]}
+    ]
+  },
+  "renanda-chaine-d-ancre": {
+    "statut": "a_relire",
+    "question": "Donner Ancré à un pion adverse le protège ensuite de vos propres repousser, attirer et échanger jusqu'à la fin de son prochain tour. Interprétation retenue : la carte peut viser n'importe quel pion, comme écrit ; est-ce voulu ?",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "limiter_deplacement", "cible": {"qui": "choix", "objet": "pion", "camp": "tous"}, "cases": 1, "duree": "fin_de_son_prochain_tour"},
+        {"brique": "donner_mot_cle", "cible": {"qui": "cible_precedente"}, "mot_cle": "Ancré", "duree": "fin_de_son_prochain_tour"}
+      ]}
+    ]
+  },
+  "renanda-poudre-noire": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "modifier_stats", "cible": {"qui": "choix", "objet": "pion", "camp": "allie"}, "atk": 1},
+        {"brique": "piocher", "nombre": 1, "deck": "choix"}
+      ]}
+    ]
+  },
+  "renanda-bombe": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "poser_piege", "piege": "bombe", "ou": "hors_deploiement"}
+      ]}
+    ]
+  },
+  "renanda-jet-de-vapeur": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "repousser", "cible": {"qui": "tous", "objet": "pion", "camp": "adverse"}, "cases": 2, "direction": "vers_son_camp"}
+      ]}
+    ]
+  },
+  "renanda-telepherique": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "echanger_position", "a": {"qui": "choix", "objet": "empereur", "camp": "allie"}, "b": {"qui": "choix", "objet": "empereur", "camp": "allie"}}
+      ]}
+    ]
+  },
+  "renanda-harnais-volant": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "donner_mot_cle", "cible": {"qui": "choix", "objet": "pion", "camp": "allie"}, "mot_cle": "Vol"},
+        {"brique": "modifier_stats", "cible": {"qui": "cible_precedente"}, "deplacement": 1},
+        {"brique": "piocher", "nombre": 1, "deck": "choix"}
+      ]}
+    ]
+  },
+  "renanda-dynamite": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "infliger", "cible": {"qui": "choix", "objet": "batiment", "camp": "adverse"}, "valeur": 5}
+      ]}
+    ]
+  },
+  "renanda-baril-de-peste": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "poser_piege", "piege": "baril", "ou": "hors_deploiement"}
+      ]}
+    ]
+  },
+  "renanda-treuil-du-port": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "faveur", "deck": "renanda", "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "repousser", "cible": {"qui": "choix", "objet": "pion", "camp": "tous", "zone": "colonne_batiment"}, "cases": 2, "direction": "au_choix"}
+      ]}
+    ]
+  },
+  "renanda-batterie-cotiere": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "faveur", "deck": "renanda", "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "infliger", "cible": {"qui": "tous", "objet": "pion", "camp": "adverse", "zone": "colonne_batiment"}, "valeur": 1}
+      ]}
+    ]
+  },
+  "renanda-arsenal-du-port": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "faveur", "deck": "renanda", "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "actif", "cout": {"faveurs": {"renanda": 2}}, "effets": [
+        {"brique": "poser_piege", "piege": "bombe", "ou": "colonne_batiment"}
+      ]}
+    ]
+  },
+  "renanda-salle-des-machines": {
+    "statut": "a_relire",
+    "question": "Le pion doit-il avoir déjà utilisé son actif ce tour ? Interprétation retenue : oui, il l'utilise une seconde fois (en payant de nouveau son coût éventuel) ; un pion qui a attaqué ce tour ne peut toujours pas utiliser son actif.",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "dollars", "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "declencher_actif", "cible": {"qui": "choix", "objet": "pion", "camp": "allie"}, "payer_cout": true}
+      ]}
+    ]
+  },
+  "renanda-chantier-naval": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "dollars", "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "donner_mot_cle", "cible": {"qui": "choix", "objet": "pion", "camp": "allie", "zone": "colonne_batiment"}, "mot_cle": "Vol", "duree": "jusqu_a_votre_prochain_tour"}
+      ]}
+    ]
+  },
+  "renanda-belier-a-vapeur": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "apres_attaque", "effets": [
+        {"brique": "repousser", "cible": {"qui": "cible_attaque"}, "cases": 4, "direction": "loin_de_source", "degats_par_case_bloquee": 1}
+      ]}
+    ]
+  },
+  "renanda-grenouille-mecanique": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "actif", "effets": [
+        {"brique": "echanger_position", "a": "soi", "b": {"qui": "choix", "objet": "pion", "camp": "allie", "zone": "ligne_droite", "distance": 6}}
+      ]}
+    ]
+  },
+  "renanda-ecureuil-mecanique": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "actif", "effets": [
+        {"brique": "echanger_position", "a": "soi", "b": {"qui": "choix", "objet": "pion", "camp": "adverse", "zone": "ligne_droite", "distance": 6}}
+      ]}
+    ]
+  },
+  "renanda-ferrailleur": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "aura", "effets": [
+        {"brique": "zone_deploiement", "cases": "adjacent_soi"}
+      ]}
+    ]
+  },
+  "renanda-navigatrice-des-brumes": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "aura", "effets": [
+        {"brique": "voir_pieges", "joueur": "soi"}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "deplacer_piege", "cases": 3}
+      ]}
+    ]
+  },
+  "renanda-cavalier-mutagene": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "deplace_par_effet", "effets": [
+        {"brique": "modifier_stats", "cible": "soi", "atk": 2, "max_cumul": 6}
+      ]}
+    ]
+  },
+  "renanda-scaphandrier": {
+    "statut": "traduite",
+    "mots_cles": ["Ancré", "Blindé"],
+    "capacites": [
+      {"declencheur": "actif", "effets": [
+        {"brique": "echanger_position", "a": "soi", "b": {"qui": "choix", "objet": "pion", "camp": "allie", "zone": "adjacent"}}
+      ]}
+    ]
+  },
+  "renanda-rail": {
+    "statut": "effet_special",
+    "question": "Le rail dure-t-il toute la partie, et « se déplacent librement » veut-il dire autant de cases que voulu le long du rail, sans compter dans les 3 déplacements du tour ? Interprétation retenue : rail permanent sur 6 cases consécutives d'une rangée au choix ; vos pions qui s'y trouvent peuvent y glisser d'autant de cases que voulu (sans traverser de pion), sans utiliser leur déplacement ni l'un des 3 déplacements du tour.",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "special", "gestionnaire": "renanda-rail", "resume": "Pose un rail sur 6 cases d'une rangée ; vos pions sur le rail s'y déplacent librement, sans utiliser leur déplacement."}
+      ]}
+    ]
+  },
+  "renanda-dereglement": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "echanger_mains"}
+      ]}
+    ]
+  },
+  "renanda-surchauffe": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "infliger", "cible": {"qui": "choix", "objet": "pion", "camp": "tous"}, "valeur": {"compteur": "x_choisi"}, "zone_autour": {"zone": "adjacent", "condition": {"x_min": 5}}}
+      ]}
+    ]
+  },
+  "renanda-abordage": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "teleporter", "cible": {"qui": "choix", "objet": "pion", "camp": "allie"}, "destination": "case_libre_adjacente_a_un_pion_adverse"},
+        {"brique": "donner_mot_cle", "cible": {"qui": "cible_precedente"}, "mot_cle": "Double attaque", "duree": "ce_tour"}
+      ]}
+    ]
+  },
+  "renanda-repechage": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "teleporter", "cible": {"qui": "choix", "objet": "pion", "camp": "allie"}, "destination": "zone_deploiement"},
+        {"brique": "soigner", "cible": {"qui": "cible_precedente"}, "valeur": "complet"}
+      ]}
+    ]
+  },
+  "renanda-chaudiere-centrale": {
+    "statut": "a_relire",
+    "question": "Le bâtiment ciblé peut-il avoir déjà utilisé son actif ce tour ? Interprétation retenue : oui, c'est une utilisation supplémentaire de son actif, dont on paie le coût.",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "dollars", "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "declencher_actif", "cible": {"qui": "choix", "objet": "batiment", "camp": "allie", "filtre": {"sauf_soi": true}}, "payer_cout": true}
+      ]}
+    ]
+  },
+  "renanda-port-franc": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "faveur", "deck": "renanda", "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "aura", "effets": [
+        {"brique": "donner_mot_cle", "cible": {"qui": "tous", "objet": "pion", "camp": "allie", "zone": "colonne_batiment"}, "mot_cle": "Vol"}
+      ]}
+    ]
+  },
+  "renanda-phare-des-naufrageurs": {
+    "statut": "a_relire",
+    "question": "Un pion Camouflé ne peut pas être ciblé par les actifs adverses : l'actif du Phare ne pourrait donc jamais retirer Camouflage. Interprétation retenue : cet actif peut viser un pion Camouflé, et le pion perd Camouflage définitivement (jusqu'à ce qu'un effet le lui rende).",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "faveur", "deck": ["renanda", "khim_tay"], "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "attirer", "cible": {"qui": "choix", "objet": "pion", "camp": "adverse", "zone": "colonne_batiment"}, "cases": 2, "vers": "soi"},
+        {"brique": "retirer_mot_cle", "cible": {"qui": "cible_precedente"}, "mot_cle": "Camouflage"}
+      ]}
+    ]
+  },
+  "renanda-cale-des-pestiferes": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "faveur", "deck": ["renanda", "hera"], "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "actif", "cout": {"effets": [
+        {"brique": "sacrifier", "cible": {"qui": "choix", "objet": "pion", "camp": "allie"}}
+      ]}, "effets": [
+        {"brique": "poser_piege", "piege": "bombe", "ou": "moitie_alliee", "nombre": 2}
+      ]}
+    ]
+  },
+  "renanda-meerymah-tueuse-de-dieu": {
+    "statut": "a_relire",
+    "question": "Le déplacement gagné après une élimination compte-t-il dans la limite de 3 pions déplacés, et peut-elle se déplacer alors qu'elle a déjà attaqué ? Interprétation retenue : non (déplacement en plus de la limite) et oui (c'est le but de l'effet), deux fois par tour au plus.",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "elimine", "condition": {"objet": "pion"}, "limite_par_tour": 2, "effets": [
+        {"brique": "attaques_supplementaires", "cible": "soi", "nombre": 1, "deplacement": 1}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "donner_mot_cle", "cible": "soi", "mot_cle": "Camouflage", "duree": "jusqu_a_votre_prochain_tour"}
+      ]}
+    ]
+  },
+  "renanda-errol-capitaine-du-leviathan": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "deplacer", "cible": {"qui": "choix", "objet": "pion", "camp": "adverse"}, "cases": 1, "gratuit": true}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "avancer", "cible": {"qui": "tous", "objet": "pion", "camp": "allie"}, "cases": 1}
+      ]}
+    ]
+  },
+  "renanda-rotas-qhat": {
+    "statut": "traduite",
+    "mots_cles": ["Blindé"],
+    "capacites": [
+      {"declencheur": "apres_deplacement", "effets": [
+        {"brique": "repousser", "cible": {"qui": "tous", "objet": "pion", "camp": "adverse", "zone": "adjacent"}, "cases": 1, "direction": "loin_de_source"}
+      ]}
+    ]
+  },
+  "renanda-desespoir": {
+    "statut": "traduite",
+    "mots_cles": ["Camouflage"],
+    "capacites": [
+      {"declencheur": "piege_declenche", "effets": [
+        {"brique": "piocher", "nombre": 1, "deck": "choix"}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "poser_piege", "piege": "bombe", "ou": "hors_deploiement"}
+      ]}
+    ]
+  },
+  "renanda-archiviste-chrono": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "elimine", "condition": {"objet": "pion"}, "effets": [
+        {"brique": "teleporter", "cible": "soi", "destination": "case_de_la_cible"}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "teleporter", "cible": "soi", "destination": "case_au_debut_du_tour"}
+      ]}
+    ]
+  },
+  "renanda-leviathan-d-acier": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "mort", "optionnel": true, "cout": {"dollars": 6}, "effets": [
+        {"brique": "invoquer", "quoi": "soi", "nombre": 1, "ou": "case_de_soi"}
+      ]}
+    ]
+  },
+  "renanda-saboteuse": {
+    "statut": "effet_special",
+    "mots_cles": ["Camouflage"],
+    "capacites": [
+      {"declencheur": "aura", "effets": [
+        {"brique": "special", "gestionnaire": "renanda-saboteuse", "resume": "Vos pièges infligent +2 dégâts."}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "poser_piege", "piege": "bombe", "ou": {"qui": "choix", "objet": "case", "zone": "distance", "distance": 3, "filtre": {"vide": true}}}
+      ]}
+    ]
+  },
+  "renanda-rouage-sacre": {
+    "statut": "effet_special",
+    "question": "Que signifie « jouée deux fois » pour un pion ? Interprétation retenue : le pion est posé, puis une copie exacte est invoquée sur une autre case libre de la zone de déploiement (la copie n'est pas une carte et ne va pas au cimetière) ; un sort applique deux fois tout son effet, avec de nouveaux choix de cibles.",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "special", "gestionnaire": "renanda-rouage-sacre", "resume": "La prochaine carte (pion ou sort) jouée ce tour est jouée deux fois."}
+      ]}
+    ]
+  },
+  "renanda-bordee": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "donner_mot_cle", "cible": {"qui": "tous", "objet": "pion", "camp": "allie"}, "mot_cle": "Double attaque", "duree": "ce_tour"}
+      ]}
+    ]
+  },
+  "renanda-savoir-multiple": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "piocher", "nombre": {"compteur": "types_faveurs_possedes", "max": 4}, "deck": "choix"}
+      ]}
+    ]
+  },
+  "renanda-grande-maree": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "repousser", "cible": {"qui": "tous", "objet": "pion", "camp": "adverse"}, "cases": 3, "direction": "vers_son_camp"},
+        {"brique": "avancer", "cible": {"qui": "tous", "objet": "pion", "camp": "allie"}, "cases": 2}
+      ]}
+    ]
+  },
+  "renanda-docks-avances": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "faveur", "deck": "renanda", "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "aura", "effets": [
+        {"brique": "zone_deploiement", "cases": "rangee_3"}
+      ]}
+    ]
+  },
+  "renanda-horloge-du-monde": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "dollars", "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "modifier_cout", "cartes": "deck_choisi", "valeur": -2, "joueur": "soi", "portee": "toutes", "minimum": 0, "duree": "fin_de_son_prochain_tour"}
+      ]}
+    ]
+  }
+}
