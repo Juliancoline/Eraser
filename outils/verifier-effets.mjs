@@ -21,7 +21,7 @@ const SELECTEURS = new Set(['cible', 'a', 'b', 'de', 'vers', 'source', 'cases', 
 const EMPLACEMENTS = new Set(['ou', 'destination']);
 const CHAMPS_COUT = new Set(['dollars', 'faveurs', 'faveurs_x', 'effets']);
 const CHAMPS_CAPACITE = new Set(['declencheur', 'effets', 'cout', 'condition', 'limite_par_tour', 'optionnel', 'note']);
-const CHAMPS_CARTE = new Set(['statut', 'empreinte', 'mots_cles', 'capacites', 'question']);
+const CHAMPS_CARTE = new Set(['statut', 'empreinte', 'mots_cles', 'capacites', 'question', 'reponse']);
 const STATUTS = new Set(['traduite', 'a_relire', 'effet_special']);
 const DECKS_FAVEURS = new Set(['khim_tay', 'hera', 'filitus', 'renanda']);
 
@@ -189,15 +189,20 @@ if (args.has('--rapport')) {
   L();
   L('## Questions générales');
   L();
-  L('Les traductions appliquent la proposition en attendant la réponse.');
+  L('Les traductions appliquent la proposition en attendant la réponse, puis la réponse de Julian.');
   L();
-  for (const [k, q] of Object.entries(catalogue.questions_generales)) L(`- **${k}.** ${q}`);
+  const reponsesGenerales = catalogue.reponses_generales ?? {};
+  for (const [k, q] of Object.entries(catalogue.questions_generales)) {
+    L(`- **${k}.** ${q}`);
+    if (reponsesGenerales[k]) L(`  **Réponse de Julian :** ${reponsesGenerales[k]}`);
+  }
   L();
   L('## Cartes à relire');
   L();
-  L('Chaque carte est traduite avec l\'interprétation indiquée ; il suffit de la confirmer ou de la corriger.');
+  L('Chaque carte est traduite avec l\'interprétation indiquée ; il suffit de la confirmer ou de la corriger. Pour répondre, écrire la réponse sous la question : elle sera reportée dans la traduction (champ `reponse`).');
+  const sectionCartes = (filtre, avecReponse) => {
   for (const deck of DECKS) {
-    const ids = liste.filter((c) => c.fichier === deck && traductions.get(c.id)?.question);
+    const ids = liste.filter((c) => c.fichier === deck && traductions.get(c.id)?.question && filtre(traductions.get(c.id)));
     if (!ids.length) continue;
     L();
     L(`### ${NOMS_DECKS[deck]}`);
@@ -205,8 +210,16 @@ if (args.has('--rapport')) {
     for (const c of ids) {
       L(`- **${c.nom}** (${c.rarete}, ${c.categorie}) — « ${c.effet.replace(/\n/g, ' / ')} »  `);
       L(`  ${traductions.get(c.id).question}`);
+      if (avecReponse) L(`  **Réponse de Julian :** ${traductions.get(c.id).reponse}`);
     }
   }
+  };
+  sectionCartes((t) => !t.reponse, false);
+  L();
+  L('## Réponses de Julian');
+  L();
+  L('Questions tranchées : la traduction et le moteur suivent la réponse.');
+  sectionCartes((t) => !!t.reponse, true);
   L();
   L('## Effets spéciaux');
   L();
