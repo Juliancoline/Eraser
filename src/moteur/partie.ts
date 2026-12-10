@@ -17,7 +17,7 @@ import { entier, melanger } from './hasard.ts';
 import { lireMouvement } from './notation.ts';
 import { regles } from './regles.ts';
 import { DECKS, ErreurRegle } from './types.ts';
-import type { Action, Case, Deck, Etat, Evenement, IdJoueur, Modele, OptionsRegles, Pion } from './types.ts';
+import type { Action, Capacite, Case, Deck, Etat, Evenement, IdJoueur, Modele, OptionsRegles, Pion } from './types.ts';
 
 export { coutCarte, coutDe, decksAutorises, peutPayer };
 export type { Cout };
@@ -224,8 +224,10 @@ function debutTour(e: Etat, j: IdJoueur): Evenement[] {
   e.tour += 1;
   e.joueurActif = j;
   expirer(e, 'debut', e.tour);
-  for (const p of e.pions) {
+  // Les pions abrités dans une Tour de siège retrouvent aussi leur déplacement.
+  for (const p of [...e.pions, ...e.pions.flatMap((t) => (t.passager ? [t.passager] : []))]) {
     p.aBouge = false; p.attaques = 0; p.actifUtilise = false; p.deplaceApresAttaque = false; p.attaquesBonus = 0; p.deplacementsBonus = 0;
+    if (p.proprietaire === j) p.caseDebutTour = { x: p.x, y: p.y };
   }
   if (e.marionnettes && e.marionnettes.tour < e.tour) e.marionnettes = null;
   for (const b of e.batiments) b.actifUtilise = false;
@@ -385,6 +387,10 @@ function jouerCarte(e: Etat, j: IdJoueur, id: string, a: { case?: Case; colonne?
   const m = modele(carte.modele);
   const injouable = raisonCarteInjouable(m);
   if (injouable) throw new ErreurRegle(injouable);
+  if (m.categorie === 'Sort' && e.modificateurs.some((mod) => 'joueur' in mod.cible && mod.cible.joueur === j
+    && mod.effet.genre === 'interdire' && mod.effet.actions.includes('jouer_sort'))) {
+    throw new ErreurRegle('Un effet vous empêche de jouer des sorts ce tour.');
+  }
   const cout = coutCarte(e, j, carte, a.x);
   const evenements: Evenement[] = [];
 
@@ -674,7 +680,16 @@ export function raisonNePeutPasActiver(e: Etat, source: string): string | null {
   if (p?.interdits.includes('actif')) return 'Un effet l\'empêche d\'utiliser son actif.';
   if (p && p.attaques > 0) return 'Un pion qui a attaqué ce tour ne peut pas utiliser son actif.';
   if (o.actifUtilise) return 'Actif déjà utilisé ce tour.';
+  if (!capacitesDe(e, o).some((c) => c.declencheur === 'actif' && conditionActif(o, c))) return 'La condition de cet actif n\'est pas remplie.';
   return null;
+}
+
+/** Condition d'un actif sur les caractéristiques de sa source (L'Élue : au moins 20 ATK et 20 PV). */
+function conditionActif(o: { atk?: number; pv: number }, cap: Capacite): boolean {
+  const c = cap.condition as { atk_min?: number; pv_min?: number } | undefined;
+  if (c?.atk_min !== undefined && (o.atk ?? 0) < c.atk_min) return false;
+  if (c?.pv_min !== undefined && o.pv < c.pv_min) return false;
+  return true;
 }
 
 function activer(e: Etat, j: IdJoueur, source: string, index: number): Evenement[] {
@@ -684,6 +699,7 @@ function activer(e: Etat, j: IdJoueur, source: string, index: number): Evenement
   const actifs = capacitesDe(e, o).filter((c) => c.declencheur === 'actif');
   const cap = actifs[index];
   if (!cap) throw new ErreurRegle('Actif inconnu.');
+  if (!conditionActif(o, cap)) throw new ErreurRegle('La condition de cet actif n\'est pas remplie.');
   if (cap.cout?.dollars || cap.cout?.faveurs) payer(e, j, { dollars: cap.cout.dollars ?? 0, faveurs: cap.cout.faveurs ?? {} });
   o.actifUtilise = true;
   const evenements: Evenement[] = [];

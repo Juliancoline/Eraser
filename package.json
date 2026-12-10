@@ -10,10 +10,10 @@
     "test": "vitest run",
     "verifier": "tsc --noEmit && vitest run && node outils/verifier-effets.mjs",
     "verifier-effets": "node outils/verifier-effets.mjs --rapport",
-    "duels": "node outils/duels.ts",
-    "suivi": "node outils/suivi-cartes.ts --rapport",
-    "serveur": "node src/serveur/serveur.ts",
-    "start": "node src/serveur/serveur.ts"
+    "duels": "node --experimental-strip-types outils/duels.ts",
+    "suivi": "node --experimental-strip-types outils/suivi-cartes.ts --rapport",
+    "serveur": "node --experimental-strip-types src/serveur/serveur.ts",
+    "start": "node --experimental-strip-types src/serveur/serveur.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
@@ -22,6 +22,6 @@
     "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=22.18"
+    "node": ">=22.6"
   }
 }

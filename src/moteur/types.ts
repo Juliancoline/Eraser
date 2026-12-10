@@ -139,6 +139,8 @@ export interface Pion {
   /** Attaques et déplacements gagnés ce tour par un effet (Meerymah), en plus des règles normales. */
   attaquesBonus?: number;
   deplacementsBonus?: number;
+  /** Case où il se trouvait au début du dernier tour de son propriétaire (Archiviste chrono). */
+  caseDebutTour?: Case | null;
   /** Pion allié abrité dans ce pion (Tour de siège) : il n'est plus sur le plateau et suit la Tour. */
   passager?: Pion | null;
 }
@@ -213,9 +215,13 @@ export interface Contexte {
   cartesPiochees?: string[];
   /** Cases des cibles de la brique précédente, gardées même si ces cibles ont quitté le plateau. */
   casesPrecedentes?: Case[];
+  /** Modèles des cibles de la brique précédente, gardés même si elles ont quitté le jeu (Reconstruction). */
+  modelesPrecedents?: string[];
   casesRetirees?: number;
   /** Sort en cours de résolution : déjà au cimetière, mais il ne peut pas se reprendre lui-même (Exhumation). */
   carteJouee?: string;
+  /** Effet « à la mort » : la carte du pion mort, déjà au cimetière (Revenant). */
+  carteMorte?: string;
 }
 
 /** Capacité en cours de résolution. Les briques s'appliquent dans l'ordre ; un choix de joueur suspend la tâche. */

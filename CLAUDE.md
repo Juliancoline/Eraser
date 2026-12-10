@@ -210,7 +210,7 @@ TypeScript est conseillé, pour partager le moteur entre le serveur et le naviga
 
 ### Lancer le jeu
 
-Node 22.18 ou plus récent (le serveur exécute directement les fichiers TypeScript).
+Node 22.6 ou plus récent (le serveur exécute directement les fichiers TypeScript, avec `--experimental-strip-types` ; 22.18 ou plus conseillé). Sur Render, la version est fixée par `.node-version` et `render.yaml`.
 
 | Commande | Effet |
 | --- | --- |

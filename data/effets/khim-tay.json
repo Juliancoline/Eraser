@@ -1006,7 +1006,6 @@
             "cases": {
               "qui": "tous",
               "objet": "case",
-              "zone": "adjacent",
               "adjacente_a": {
                 "qui": "choix",
                 "objet": "pion",

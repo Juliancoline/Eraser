@@ -223,6 +223,9 @@ export function candidats(e: Etat, o: Origine, selBrut: unknown): Ref[] {
     if (objet === 'batiment') return refs;
   }
   let pions = e.pions.filter((p) => pionCorrespond(o, p, sel));
+  // Filtre « infectee » sur un pion : il se trouve (au moins en partie) sur une case infectée (Cauchemar).
+  const infectee = sel.filtre?.infectee;
+  if (typeof infectee === 'boolean') pions = pions.filter((p) => casesDu(p).some((c) => e.casesInfectees.some((i) => memeCase(i, c))) === infectee);
   if (sel.zone === 'ligne_droite') {
     const enLigne = pionsEnLigne(e, o, sel.distance ?? TAILLE);
     pions = pions.filter((p) => enLigne.includes(p));

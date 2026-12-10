@@ -52,6 +52,11 @@ function facteurDegats(e: Etat, source: string, victime: Pion | Batiment): numbe
   return f;
 }
 
+/** Un bâtiment de la rangée a Blindé par une aura (Hal-Go le bâtisseur : « vos bâtiments ont Blindé »). */
+function batimentBlinde(e: Etat, b: Batiment): boolean {
+  return auras(e, 'donner_mot_cle').some((a) => a.b.mot_cle === 'Blindé' && ciblesAura(e, a).includes(b));
+}
+
 /** Applique une instance de dégâts : redirection, Bouclier (annule), Blindé (−1, minimum 1 ; une attaque à 0 reste à 0). */
 export function infliger(e: Etat, instance: Instance): Evenement {
   const { source, raison } = instance;
@@ -69,7 +74,7 @@ export function infliger(e: Etat, instance: Instance): Evenement {
     return { type: 'degats', victime: victime.uid, montant: 0, source, raison, annule: 'Bouclier', ...redirige };
   }
   let reduit: 'Blindé' | undefined;
-  if (estPion(victime) && montant > 0 && aMotCle(victime, 'Blindé')) {
+  if (montant > 0 && (estPion(victime) ? aMotCle(victime, 'Blindé') : batimentBlinde(e, victime))) {
     montant = Math.max(1, montant - 1);
     reduit = 'Blindé';
   }
