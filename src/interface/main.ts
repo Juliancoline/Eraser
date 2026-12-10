@@ -248,8 +248,14 @@ const LIBELLES_MODIFICATEURS: Record<string, string> = {
 
 function texteOption(o: OptionDecision | null): string {
   if (!o) return 'refus';
-  if ('pion' in o) return noms.get(o.pion) ?? 'un pion';
-  if ('batiment' in o) return noms.get(o.batiment) ?? 'un bâtiment';
+  if ('pion' in o) {
+    const p = message?.vue.pions.find((x) => x.uid === o.pion);
+    return `${noms.get(o.pion) ?? 'un pion'}${p ? ` (${nomCase(p)})` : ''}`;
+  }
+  if ('batiment' in o) {
+    const bat = message?.vue.batiments.find((x) => x.uid === o.batiment);
+    return `${noms.get(o.batiment) ?? 'un bâtiment'}${bat ? ` (colonne ${COLONNES[bat.colonne]})` : ''}`;
+  }
   if ('case' in o) return nomCase(o.case);
   if ('carte' in o) return o.carte.modele === '?' ? 'une carte' : nomModele(o.carte.modele);
   if ('deck' in o) return NOMS_DECKS[o.deck];

@@ -20,12 +20,14 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : on constru
 | `data/effets/<deck>.json` | La traduction de chaque carte en déclencheurs et briques, indexée par `id`. |
 | `docs/briques.md` | Le format des effets structurés et les conventions d'interprétation. |
 | `docs/relecture-effets.md` | Produit par l'outil : avancement, questions pour Julian, effets spéciaux. |
+| `docs/suivi-cartes.md` | Produit par `npm run suivi` : chaque carte implémentée et testée ou non. |
+| `outils/suivi-cartes.ts` | Écrit ce suivi à partir du moteur et des tests de `tests/cartes/`. |
 | `outils/verifier-effets.mjs` | Vérifie les traductions (`node outils/verifier-effets.mjs --rapport`). |
 | `src/moteur/` | Le moteur de règles pur, en TypeScript : état, actions, phases, géométrie, combat, vue filtrée par joueur. |
 | `src/serveur/` | Le serveur arbitre (Node, sans dépendance) : parties par code, flux en direct, sauvegarde dans `donnees/parties/`. |
 | `src/interface/` | La page du navigateur : accueil, plateau, main, journal. |
 | `src/simulation/duel.ts`, `outils/duels.ts` | Duels automatiques entre IA, taux de victoire (`npm run duels`). |
-| `tests/` | Tests automatisés (Vitest) du moteur, du triangle de base et du serveur. |
+| `tests/` | Tests automatisés (Vitest) : moteur, triangle de base, serveur, un test par carte dans `tests/cartes/`, et un test de fumée qui joue chacune des 224 cartes (`tests/fumee.test.ts`). |
 | `reference/plateau-de-test.html` | Premier prototype jouable (plateau 8×8, 13 types de pions, survol des zones). Il suit d'anciennes interprétations, voir « Points à surveiller en test ». |
 
 La source de vérité des cartes est le tableur de Julian (onglets Khim Tay, Héra, Filitus, Renanda, Universelles, Synthèse, Règles). Les fichiers de `data/` en sont l'export. Quand une carte change dans le tableur, on régénère `data/` ; le code ne doit jamais contenir de texte ou de statistique de carte en dur.
@@ -217,6 +219,7 @@ Node 22.18 ou plus récent (le serveur exécute directement les fichiers TypeScr
 | `npm start` | Lance le serveur sur le port 3000 (`PORT` pour en changer ; `DOSSIER_PARTIES=aucun` pour ne rien sauvegarder). |
 | `npm test` | Lance les tests. `npm run verifier` ajoute la vérification des types et des traductions. |
 | `npm run duels` | Affiche les taux de victoire des duels du triangle de base. |
+| `npm run suivi` | Met à jour `docs/suivi-cartes.md` (cartes implémentées et testées). |
 
 Hébergement : `render.yaml` décrit le service pour Render (offre gratuite). Sur cette offre, le serveur s'endort après 15 minutes sans visite (premier chargement lent ensuite) et les parties sauvegardées sont perdues à chaque redémarrage.
 
@@ -234,6 +237,16 @@ Choix faits pour coder des points que les règles ne précisent pas ; à confirm
 - Attaquer un bâtiment : depuis la dernière rangée adverse, dans la colonne du bâtiment, si la portée a une composante verticale.
 - Explosif touche les 4 cases en croix autour de chaque case de la cible ; seule la cible principale riposte.
 - Si un bâtiment produit des faveurs « au choix », le joueur choisit le deck au début de son tour.
+
+Ajoutées avec les effets des cartes (étape 4), isolées dans `src/moteur/effets.ts` et `selection.ts` ; les deux premières sont des options de règles :
+
+- Cases infectées, pièges et effets « quand un pion entre sur cette case » s'appliquent à chaque case traversée pendant un déplacement (option `entreeParCaseTraversee`). Le saut en L n'entre que sur sa case d'arrivée.
+- « À N cases » se mesure en nombre de pas horizontaux et verticaux, sans diagonale (distance de Manhattan, option `distanceEffets`).
+- « À sa portée » (effets et auras) désigne les cases couvertes par le motif de portée du pion, sans tenir compte des pions interposés.
+- Pièges : la bombe inflige 3 dégâts ; le baril inflige 2 dégâts et infecte sa case (valeurs dans `data/effets/catalogue.json`, section `pieges`).
+- Un sort ou un actif sans aucune cible possible est refusé avant d'être payé ; si la cible disparaît en cours de résolution, l'effet s'arrête sans rien rembourser.
+- Quand un effet demande un choix (cible, case, deck, carte), la partie attend la réponse du joueur concerné, même hors de son tour. S'il n'y a qu'une option, elle est choisie d'office.
+- La copie d'un pion (Résurrection impie, Rouage sacré) reprend son état actuel ; ce n'est pas une carte : éliminée, elle disparaît comme un jeton.
 
 ## Choix pour la première version en ligne
 

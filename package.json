@@ -11,6 +11,7 @@
     "verifier": "tsc --noEmit && vitest run && node outils/verifier-effets.mjs",
     "verifier-effets": "node outils/verifier-effets.mjs --rapport",
     "duels": "node outils/duels.ts",
+    "suivi": "node outils/suivi-cartes.ts --rapport",
     "serveur": "node src/serveur/serveur.ts",
     "start": "node src/serveur/serveur.ts"
   },
