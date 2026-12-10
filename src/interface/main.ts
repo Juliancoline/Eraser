@@ -441,6 +441,10 @@ function rendre(): void {
     </main>`;
 }
 
+declare const __VERSION__: string;
+/** Commit et date de construction de la page (vite.config.ts), pour vérifier qu'un déploiement est bien en ligne. */
+const VERSION = typeof __VERSION__ === 'string' ? __VERSION__ : 'de développement';
+
 function rendreAccueil(): void {
   const enCours = sauvegardeLocale()?.actions.length;
   app.innerHTML = `
@@ -464,6 +468,7 @@ function rendreAccueil(): void {
           ${enCours ? '<div class="ligne"><button class="bouton" data-action="reprendre-local">Reprendre la partie en cours</button></div>' : ''}
         </section>
       </div>
+      <p class="version">Version ${echapper(VERSION)}</p>
     </div>`;
 }
 

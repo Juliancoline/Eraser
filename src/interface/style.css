@@ -137,3 +137,4 @@ input.x { width: 4rem; background: var(--fond); color: var(--texte); border: 1px
 .modificateurs { margin: 0.4rem 0 0 1rem; color: var(--doux); font-size: 0.85rem; }
 .case.cible-case { box-shadow: inset 0 0 0 3px var(--cible); cursor: crosshair; }
 .case.rail { background-image: repeating-linear-gradient(90deg, transparent 0 8px, rgba(216, 178, 90, 0.25) 8px 10px); }
+.accueil .version { margin: 1.2rem 0 0; font-size: 0.8rem; text-align: right; }
