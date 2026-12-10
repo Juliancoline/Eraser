@@ -279,7 +279,7 @@ describe('Cartes communes de Filitus', () => {
     expect(e.joueurs[0].faveurs.filitus).toBe(avant + 2);
   });
 
-  it('filitus-paix-de-filitus : pendant 2 tours, les joueurs doivent piocher dans le deck Filitus', () => {
+  it('filitus-paix-de-filitus : pendant 2 tours globaux (4 tours de joueur), les joueurs doivent piocher dans le deck Filitus', () => {
     let e = positionVide('jeu');
     const uid = donnerCarte(e, 0, 'filitus-paix-de-filitus');
     e.joueurs[0].faveurs.filitus = 2;
@@ -292,7 +292,13 @@ describe('Cartes communes de Filitus', () => {
     e = passerJusqua(e, 'pioche', 0);
     erreur(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' });
     e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'filitus' }, { type: 'garder_carte', joueur: 0, index: 0 });
-    // Ensuite, pioche libre (interprétation retenue : 2 tours au total, voir la question de la traduction).
+    // Réponse de Julian : un tour est un tour global (vous + l'adversaire) ; le deuxième tour global est encore imposé.
+    for (const j of [1, 0] as const) {
+      e = passerJusqua(e, 'pioche', j);
+      erreur(e, { type: 'choisir_deck', joueur: j, deck: 'hera' });
+      e = jouer(e, { type: 'choisir_deck', joueur: j, deck: 'filitus' }, { type: 'garder_carte', joueur: j, index: 0 });
+    }
+    // Ensuite, pioche libre.
     e = passerJusqua(e, 'pioche', 1);
     expect(decksAutorises(e, 1)).toContain('hera');
     e = jouer(e, { type: 'choisir_deck', joueur: 1, deck: 'hera' });

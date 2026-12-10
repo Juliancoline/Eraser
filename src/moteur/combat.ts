@@ -5,7 +5,7 @@ import { aMotCle, casesAutour, pionEn } from './geometrie.ts';
 import { estEmpereur, estPionBatiment } from './selection.ts';
 import type { Batiment, CibleAttaque, Etat, Evenement, Pion } from './types.ts';
 
-export type RaisonDegats = 'attaque' | 'explosion' | 'riposte' | 'effet' | 'piege';
+export type RaisonDegats = 'attaque' | 'explosion' | 'riposte' | 'effet' | 'piege' | 'infection';
 
 export interface Instance {
   victime: Pion | Batiment;
@@ -20,6 +20,12 @@ export const estPion = (v: Pion | Batiment): v is Pion => 'motsCles' in v;
 /** Garde du corps : un pion avec une aura rediriger_degats subit à la place de la victime les dégâts qui la visent. */
 function redirection(e: Etat, victime: Pion | Batiment): Pion | undefined {
   if (!estPion(victime)) return undefined;
+  // Pacte de sang : redirection posée par un sort sur la victime.
+  for (const m of e.modificateurs) {
+    if (m.effet.genre !== 'redirection' || !('pion' in m.cible) || m.cible.pion !== victime.uid) continue;
+    const vers = e.pions.find((p) => p.uid === (m.effet as { vers: string }).vers);
+    if (vers && vers !== victime) return vers;
+  }
   for (const a of auras(e, 'rediriger_degats')) {
     if (a.porteur === victime || !estPion(a.porteur)) continue;
     if (ciblesAura(e, a, 'de').includes(victime)) return a.porteur;
@@ -47,7 +53,8 @@ function facteurDegats(e: Etat, source: string, victime: Pion | Batiment): numbe
   let f = 1;
   for (const a of auras(e, 'bonus_degats')) {
     if (a.porteur.uid !== source || typeof a.b.facteur !== 'number') continue;
-    if (a.b.contre === 'batiment' && !estPion(victime)) f *= a.b.facteur;
+    // Trébuchet (réponse de Julian) : le doublement vaut aussi contre les pions bâtiments.
+    if ((a.b.contre === 'batiment' || a.b.contre === 'batiment_ou_pion_batiment') && (!estPion(victime) || estPionBatiment(victime))) f *= a.b.facteur;
   }
   return f;
 }

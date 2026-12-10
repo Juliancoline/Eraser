@@ -1121,7 +1121,7 @@
     "pv": "X",
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : ses ATK et PV sont égaux au nombre de pions dans votre cimetière (maximum 10).\nPassif : Camouflage.",
+    "effet": "Passif : à son arrivée, ses ATK et PV deviennent égaux au nombre de pions dans votre cimetière (maximum 10).\nPassif : Camouflage.",
     "types": [
       "Corrompu",
       "Bête"
@@ -1290,7 +1290,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Tous vos bâtiments deviennent des pions bâtiments : ils avancent de 2 cases et gagnent autant d'ATK que de PV.",
+    "effet": "Tous vos bâtiments deviennent des pions bâtiments : ils avancent de 2 cases, gagnent autant d'ATK que de PV, gardent production et actif et se déplacent comme un Guerrier (2 H V, portée 1 H V).",
     "types": [],
     "archetype": null,
     "decks": [

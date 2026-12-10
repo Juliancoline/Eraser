@@ -203,24 +203,22 @@ describe('Renanda : cartes communes', () => {
     const cachee = poser(e2, 'renanda-contrebandiere', 1, 3, 4);
     const visible = poser(e2, 'universelles-mercenaire', 1, 5, 4);
     e2 = jouerCarte(e2, 'renanda-chaine-d-ancre');
-    expect(pion(e2, visible.uid)!.motsCles).toContain('Ancré');
-    expect(pion(e2, cachee.uid)!.motsCles).not.toContain('Ancré');
+    expect(pion(e2, visible.uid)!.interdits).toContain('deplacer');
+    expect(pion(e2, cachee.uid)!.interdits).not.toContain('deplacer');
   });
 
-  it('renanda-chaine-d-ancre : jusqu\'à la fin de son prochain tour, le pion ciblé ne se déplace que d\'une case et devient Ancré', () => {
+  it('renanda-chaine-d-ancre : le pion ciblé ne peut plus du tout se déplacer jusqu\'à la fin de son prochain tour (réponse de Julian)', () => {
     let e = positionVide('jeu');
     const cible = poser(e, 'renanda-chevalier', 1, 3, 4);
     e = jouerCarte(e, 'renanda-chaine-d-ancre');
-    expect(pion(e, cible.uid)).toMatchObject({ deplacement: expect.objectContaining({ cases: 1 }) });
-    expect(pion(e, cible.uid)!.motsCles).toContain('Ancré');
-    // Pendant son tour, une case au plus.
+    expect(pion(e, cible.uid)!.interdits).toContain('deplacer');
+    // Pendant son tour, aucun déplacement.
     e = jusqua(e, 'combat', 1);
-    expect(deplacementsPossibles(e, cible.uid).every((c) => Math.abs(c.x - 3) + Math.abs(c.y - 4) === 1)).toBe(true);
-    expect(pion(e, cible.uid)!.motsCles).toContain('Ancré');
+    expect(deplacementsPossibles(e, cible.uid)).toEqual([]);
     // Fin de son prochain tour : l'effet s'arrête.
     e = jusqua(e, 'jeu', 0);
+    expect(pion(e, cible.uid)!.interdits).not.toContain('deplacer');
     expect(pion(e, cible.uid)!.deplacement.cases).toBe(3);
-    expect(pion(e, cible.uid)!.motsCles).not.toContain('Ancré');
   });
 
   it('renanda-poudre-noire : un pion allié gagne +1 ATK, puis piochez une carte', () => {

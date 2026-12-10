@@ -9,9 +9,9 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | | Cartes | Implémentées | Testées | Test en attente |
 | --- | --- | --- | --- | --- |
 | Vague 1 | 108 | 108 | 108 | 0 |
-| Vague 2 | 64 | 64 | 57 | 7 |
-| Vague 3 | 52 | 52 | 47 | 5 |
-| Total | 224 | 224 | 212 | 12 |
+| Vague 2 | 64 | 64 | 64 | 0 |
+| Vague 3 | 52 | 52 | 52 | 0 |
+| Total | 224 | 224 | 224 | 0 |
 
 ## Universelles
 
@@ -73,7 +73,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Lame furtive | `khim-tay-lame-furtive` | Rare | Pion | 2 | oui | testée |
 | Mage des cendres | `khim-tay-mage-des-cendres` | Rare | Pion | 2 | oui | testée |
 | Observatoire de Khim Tay | `khim-tay-observatoire-de-khim-tay` | Rare | Bâtiment | 2 | oui | testée |
-| Première épée de Naä Dry | `khim-tay-premiere-epee-de-naa-dry` | Rare | Pion | 2 | oui | à corriger |
+| Première épée de Naä Dry | `khim-tay-premiere-epee-de-naa-dry` | Rare | Pion | 2 | oui | testée |
 | Résurrection noire | `khim-tay-resurrection-noire` | Rare | Sort | 2 | oui | testée |
 | Sanctuaire des voiles | `khim-tay-sanctuaire-des-voiles` | Rare | Bâtiment | 2 | oui | testée |
 | Tisseuse de toile | `khim-tay-tisseuse-de-toile` | Rare | Pion | 2 | oui | testée |
@@ -81,7 +81,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Éclipse | `khim-tay-eclipse` | Épique | Sort | 3 | oui | testée |
 | Grand oubli | `khim-tay-grand-oubli` | Épique | Sort | 3 | oui | testée |
 | Lila, l'enfant perdue | `khim-tay-lila-l-enfant-perdue` | Épique | Pion | 3 | oui | testée |
-| Pacte des trois | `khim-tay-pacte-des-trois` | Épique | Sort | 3 | oui | à corriger |
+| Pacte des trois | `khim-tay-pacte-des-trois` | Épique | Sort | 3 | oui | testée |
 | Panthéon des cendres | `khim-tay-pantheon-des-cendres` | Épique | Bâtiment | 3 | oui | testée |
 | Saa Vie | `khim-tay-saa-vie` | Épique | Pion | 3 | oui | testée |
 | Sarar | `khim-tay-sarar` | Épique | Pion | 3 | oui | testée |
@@ -124,22 +124,22 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Fléau des rois | `hera-fleau-des-rois` | Rare | Sort | 2 | oui | testée |
 | Hospice des lépreux | `hera-hospice-des-lepreux` | Rare | Bâtiment | 2 | oui | testée |
 | Marionnettes de chair | `hera-marionnettes-de-chair` | Rare | Sort | 2 | oui | testée |
-| Molosse pestilent | `hera-molosse-pestilent` | Rare | Pion | 2 | oui | à corriger |
+| Molosse pestilent | `hera-molosse-pestilent` | Rare | Pion | 2 | oui | testée |
 | Ossuaire d'Héra | `hera-ossuaire-d-hera` | Rare | Bâtiment | 2 | oui | testée |
-| Pacte de sang | `hera-pacte-de-sang` | Rare | Sort | 2 | oui | à corriger |
+| Pacte de sang | `hera-pacte-de-sang` | Rare | Sort | 2 | oui | testée |
 | Peste noire | `hera-peste-noire` | Rare | Sort | 2 | oui | testée |
 | Porteur d'hépo | `hera-porteur-d-hepo` | Rare | Pion | 2 | oui | testée |
 | Puits des engeances | `hera-puits-des-engeances` | Rare | Bâtiment | 2 | oui | testée |
-| Résurrection impie | `hera-resurrection-impie` | Rare | Sort | 2 | oui | à corriger |
+| Résurrection impie | `hera-resurrection-impie` | Rare | Sort | 2 | oui | testée |
 | Revenant | `hera-revenant` | Rare | Pion | 2 | oui | testée |
 | Scriptorium pestiféré | `hera-scriptorium-pestifere` | Rare | Bâtiment | 2 | oui | testée |
 | Traqueur de la meute | `hera-traqueur-de-la-meute` | Rare | Pion | 2 | oui | testée |
-| Amalgame des damnés | `hera-amalgame-des-damnes` | Épique | Pion | 3 | oui | à corriger |
+| Amalgame des damnés | `hera-amalgame-des-damnes` | Épique | Pion | 3 | oui | testée |
 | Cathédrale d'Héra | `hera-cathedrale-d-hera` | Épique | Bâtiment | 3 | oui | testée |
 | Cauchemar | `hera-cauchemar` | Épique | Pion | 3 | oui | testée |
 | Échange des âmes | `hera-echange-des-ames` | Épique | Sort | 3 | oui | testée |
 | Élu d'Héra | `hera-elu-d-hera` | Épique | Pion | 3 | oui | testée |
-| Éveil des pierres | `hera-eveil-des-pierres` | Épique | Sort | 3 | oui | à corriger |
+| Éveil des pierres | `hera-eveil-des-pierres` | Épique | Sort | 3 | oui | testée |
 | Gibet des rois | `hera-gibet-des-rois` | Épique | Bâtiment | 3 | oui | testée |
 | Grande peste | `hera-grande-peste` | Épique | Sort | 3 | oui | testée |
 | La Bête de la lande | `hera-la-bete-de-la-lande` | Épique | Pion | 3 | oui | testée |
@@ -183,16 +183,16 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Maison des bâtisseurs | `filitus-maison-des-batisseurs` | Rare | Bâtiment | 2 | oui | testée |
 | Martyr | `filitus-martyr` | Rare | Pion | 2 | oui | testée |
 | Muraille | `filitus-muraille` | Rare | Pion | 2 | oui | testée |
-| Percepteur de la dîme | `filitus-percepteur-de-la-dime` | Rare | Pion | 2 | oui | à corriger |
+| Percepteur de la dîme | `filitus-percepteur-de-la-dime` | Rare | Pion | 2 | oui | testée |
 | Reconstruction | `filitus-reconstruction` | Rare | Sort | 2 | oui | testée |
 | Repli ordonné | `filitus-repli-ordonne` | Rare | Sort | 2 | oui | testée |
 | Résurrection | `filitus-resurrection` | Rare | Sort | 2 | oui | testée |
 | Sanatorium des fièvres | `filitus-sanatorium-des-fievres` | Rare | Bâtiment | 2 | oui | testée |
-| Titan d'airain | `filitus-titan-d-airain` | Rare | Pion | 2 | oui | à corriger |
-| Trébuchet | `filitus-trebuchet` | Rare | Pion | 2 | oui | à corriger |
+| Titan d'airain | `filitus-titan-d-airain` | Rare | Pion | 2 | oui | testée |
+| Trébuchet | `filitus-trebuchet` | Rare | Pion | 2 | oui | testée |
 | Trêve sacrée | `filitus-treve-sacree` | Rare | Sort | 2 | oui | testée |
 | Citadelle de Filitus | `filitus-citadelle-de-filitus` | Épique | Bâtiment | 3 | oui | testée |
-| Compagnon d'airain | `filitus-compagnon-d-airain` | Épique | Pion | 3 | oui | à corriger |
+| Compagnon d'airain | `filitus-compagnon-d-airain` | Épique | Pion | 3 | oui | testée |
 | Concile des trois | `filitus-concile-des-trois` | Épique | Sort | 3 | oui | testée |
 | Couronne d'airain | `filitus-couronne-d-airain` | Épique | Sort | 3 | oui | testée |
 | Hal'Go, le bâtisseur | `filitus-hal-go-le-batisseur` | Épique | Pion | 3 | oui | testée |
@@ -258,6 +258,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Léviathan d'acier | `renanda-leviathan-d-acier` | Épique | Pion | 3 | oui | testée |
 | Meerymah, tueuse de dieu | `renanda-meerymah-tueuse-de-dieu` | Épique | Pion | 3 | oui | testée |
 | Rotas Qhat | `renanda-rotas-qhat` | Épique | Pion | 3 | oui | testée |
-| Rouage sacré | `renanda-rouage-sacre` | Épique | Sort | 3 | oui | à corriger |
+| Rouage sacré | `renanda-rouage-sacre` | Épique | Sort | 3 | oui | testée |
 | Saboteuse | `renanda-saboteuse` | Épique | Pion | 3 | oui | testée |
 | Savoir multiple | `renanda-savoir-multiple` | Épique | Sort | 3 | oui | testée |

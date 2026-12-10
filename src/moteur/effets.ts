@@ -64,8 +64,8 @@ export function pionDepuisModele(m: Modele, proprietaire: IdJoueur, c: Case, car
 }
 
 /**
- * Copie exacte d'un pion (Résurrection impie) : son état actuel (caractéristiques de base, PV restants, mots-clés),
- * posée sur une case libre. La copie n'est pas une carte : éliminée, elle disparaît comme un jeton.
+ * Copie exacte d'un pion (Résurrection impie) : son état actuel (caractéristiques de base, PV restants, mots-clés,
+ * effets temporaires), posée sur une case libre. La copie n'est pas une carte : éliminée, elle disparaît comme un jeton.
  */
 function invoquerCopie(x: Exec, b: Brique): Ref[] | null {
   const { e, t, ev } = x;
@@ -80,11 +80,20 @@ function invoquerCopie(x: Exec, b: Brique): Ref[] | null {
     modele: p.modele, nom: p.nom, proprietaire: j, x: c.x, y: c.y, largeur: p.largeur, atk: p.base.atk, pv: p.base.pvMax,
     deplacement: p.base.deplacement, portee: p.base.portee, motsCles: p.base.motsCles, types: p.base.types, carte: null, empereur: null,
   });
-  copie.pv = Math.min(p.pv, copie.pvMax);
   copie.cumuls = { ...p.cumuls };
+  // Réponse de Julian : la copie récupère aussi les effets temporaires du pion (bonus, mots-clés donnés…).
+  for (const m of e.modificateurs.filter((mod) => 'pion' in mod.cible && mod.cible.pion === p.uid)) {
+    e.modificateurs.push({ ...structuredClone(m), id: uid(e, 'm'), cible: { pion: copie.uid } });
+  }
+  // PV actuels du pion copié, bonus compris (recalculer n'ajoute rien de plus).
+  copie.bonusPv = p.bonusPv; copie.pvMax = p.pvMax; copie.pv = p.pv;
   ev.push({ type: 'invocation', joueur: j, pion: copie.uid, modele: copie.modele, case: { ...c } });
   return [{ pion: copie.uid }];
 }
+
+/** Éveil des pierres : déplacement et portée des bâtiments devenus pions (« comme un Guerrier », réponse de Julian). */
+const DEPLACEMENT_EVEIL = '2 H V';
+const PORTEE_EVEIL = '1 H V';
 
 // ---------------------------------------------------------------- durées
 
@@ -359,7 +368,7 @@ function compteur(x: Exec, nom: string): number {
   const { e, t, o } = x;
   const j = t.joueur;
   switch (nom) {
-    case 'niveau_batiment': { const s = objetSource(e, o); return s && 'niveau' in s ? s.niveau : 1; }
+    case 'niveau_batiment': { const s = objetSource(e, o); return s && 'niveau' in s && s.niveau ? s.niveau : 1; }
     case 'x_choisi': return t.contexte.x ?? 0;
     case 'cases_infectees': return e.casesInfectees.length;
     case 'cartes_cimetiere_allie': return e.joueurs[j].cimetiere.length;
@@ -370,12 +379,14 @@ function compteur(x: Exec, nom: string): number {
     case 'cases_retirees': return t.contexte.casesRetirees ?? 0;
     case 'pv_cible': { const p = t.contexte.precedentes.map((r) => pionDe(e, r)).find(Boolean); return p?.pv ?? 0; }
     case 'pv_restants_sacrifie': return t.contexte.pvSacrifie ?? 0;
-    // Première épée de Naä Dry : le pion qui a le plus de PV, Empereurs et elle-même exclus.
+    // Première épée de Naä Dry : le pion qui a le plus de PV, Empereurs et elle-même exclus (tirage en cas d'égalité).
     case 'max_pv_plateau': return Math.max(0, ...e.pions.filter((p) => !p.empereur && p.uid !== t.source).map((p) => p.pv));
     case 'atk_max_pv_plateau': {
       const autres = e.pions.filter((p) => !p.empereur && p.uid !== t.source);
       const max = Math.max(0, ...autres.map((p) => p.pv));
-      return Math.max(0, ...autres.filter((p) => p.pv === max).map((p) => p.atk));
+      // Réponse de Julian : si plusieurs pions ont le plus de PV, celui dont elle prend l'ATK est tiré au hasard.
+      const ex = autres.filter((p) => p.pv === max);
+      return ex.length ? ex[entier(e, ex.length)].atk : 0;
     }
     default: throw new ErreurRegle(`Compteur inconnu : ${nom}`);
   }
@@ -453,8 +464,8 @@ function reductionsPour(e: Etat, j: IdJoueur, carte: Carte) {
  * pour chaque… ») et auras modifier_cout des pions et bâtiments en jeu. Avec cartes = {deck}, l'aura vise les cartes
  * qui coûtent au moins une faveur de ce deck, et réduit ces faveurs-là.
  */
-function reductionsPermanentes(e: Etat, j: IdJoueur, m: Modele, cout: Cout): { valeur: number; deck?: Deck }[] {
-  const resultat: { valeur: number; deck?: Deck }[] = [];
+function reductionsPermanentes(e: Etat, j: IdJoueur, m: Modele, cout: Cout): { valeur: number; deck?: Deck; dollars?: boolean }[] {
+  const resultat: { valeur: number; deck?: Deck; dollars?: boolean }[] = [];
   const evaluer = (v: unknown, joueur: IdJoueur, source: string | null) => {
     const t = { joueur, modele: m.id, source, effets: [], index: 0, reponses: [], contexte: { precedentes: [] }, engage: true, declencheur: 'aura' } as Tache;
     return valeur({ e, t, ev: [], k: 0, o: { joueur, source, modele: m.id, contexte: t.contexte } }, v);
@@ -468,6 +479,8 @@ function reductionsPermanentes(e: Etat, j: IdJoueur, m: Modele, cout: Cout): { v
     const vise = b.joueur === 'adversaire' ? a.porteur.proprietaire !== j : a.porteur.proprietaire === j;
     if (!vise || b.valeur === 'gratuit') continue;
     const v = evaluer(b.valeur, a.porteur.proprietaire, a.porteur.uid);
+    // Percepteur de la dîme : « coûtent 1 $ de plus » (monnaie dollars).
+    if (b.monnaie === 'dollars') { if (b.cartes === 'toutes' || b.cartes === 'main') resultat.push({ valeur: v, dollars: true }); continue; }
     if (b.cartes && typeof b.cartes === 'object' && 'deck' in b.cartes) {
       const deck = (b.cartes as { deck: Deck }).deck;
       if ((cout.faveurs[deck] ?? 0) > 0) resultat.push({ valeur: v, deck });
@@ -482,7 +495,8 @@ export function coutCarte(e: Etat, j: IdJoueur, carte: Carte, x?: number): Cout 
   const cout = coutDe(m, x);
   // Réductions permanentes : la carte elle-même en main (Saa'vie) et les auras en jeu (Trône de Khim Tay).
   for (const r of reductionsPermanentes(e, j, m, cout)) {
-    if (r.deck) cout.faveurs[r.deck] = Math.max(0, (cout.faveurs[r.deck] ?? 0) + r.valeur);
+    if (r.dollars) cout.dollars = Math.max(0, cout.dollars + r.valeur);
+    else if (r.deck) cout.faveurs[r.deck] = Math.max(0, (cout.faveurs[r.deck] ?? 0) + r.valeur);
     else if (r.valeur > 0) {
       const deck = (Object.keys(cout.faveurs) as Deck[])[0];
       if (deck) cout.faveurs[deck] = (cout.faveurs[deck] ?? 0) + r.valeur; else cout.dollars += r.valeur;
@@ -626,9 +640,9 @@ function lancerElimine(e: Etat, k: Pion, objet: 'pion' | 'batiment', victime: Pi
 export function entrerCases(e: Etat, p: Pion, cases: Case[], ev: Evenement[]): void {
   for (const c of cases) {
     if (p.pv <= 0) return;
+    // Réponse de Julian (G2) : « perd 1 PV » est une instance de dégâts ordinaire (Bouclier et Blindé s'appliquent).
     if (e.casesInfectees.some((i) => memeCase(i, c)) && !p.types.includes('Corrompu') && !immunise(e, p, 'infection')) {
-      p.pv -= 1;
-      ev.push({ type: 'perte_pv', cible: p.uid, montant: 1, raison: 'infection' });
+      ev.push(infligerInstance(e, { victime: p, montant: 1, source: 'infection', raison: 'infection' }));
     }
     const piege = e.pieges.find((x) => x.x === c.x && x.y === c.y);
     if (piege) {
@@ -772,7 +786,9 @@ function invoquerCarte(x: Exec, b: Brique): Ref[] | null {
   const pile = depuisMain ? e.joueurs[j].main : e.joueurs[j].cimetiere;
   const posable = (c: Carte) => {
     const m = MODELES.get(c.modele);
-    return !!m && m.categorie === 'Pion' && typeof m.atk === 'number' && typeof m.pv === 'number' && carteCorrespond(c, filtre) && coutTotal(m) <= max
+    // Un pion à statistiques X n'est posable que si une capacité les fixe (Première épée, Titan, Amalgame).
+    const stats = (typeof m?.atk === 'number' && typeof m?.pv === 'number') || !!m?.capacites.some((k) => k.effets.some((z) => z.brique === 'fixer_stats'));
+    return !!m && m.categorie === 'Pion' && stats && carteCorrespond(c, filtre) && coutTotal(m) <= max
       && casesEmplacement(x, b.destination).some((d) => casesDu({ ...d, largeur: m.largeur }).every((z) => caseLibre(e, z)));
   };
   const possibles = pile.filter(posable);
@@ -834,9 +850,11 @@ function executerSpecial(x: Exec, b: Brique): Ref[] | null {
         e.batiments = e.batiments.filter((z) => z !== bat);
         const p = creerPion(e, {
           modele: bat.modele, nom: m.nom, proprietaire: j, x: col, y, largeur: 1, atk: bat.pv, pv: bat.pvMax,
-          deplacement: lireMouvement(0), portee: lireMouvement('1 H V'), motsCles: [], types: ['Pion bâtiment'], carte: bat.carte, empereur: null,
+          deplacement: lireMouvement(DEPLACEMENT_EVEIL), portee: lireMouvement(PORTEE_EVEIL), motsCles: [], types: ['Pion bâtiment'], carte: bat.carte, empereur: null,
         });
+        // Réponse de Julian : il garde sa production et son actif, et se déplace comme un Guerrier.
         p.pv = bat.pv;
+        p.niveau = bat.niveau;
         ev.push({ type: 'eveil', batiment: bat.uid, pion: p.uid });
         entrerCases(e, p, [{ x: col, y: rangee1 }, ...(y === rangee2 ? [{ x: col, y: rangee2 }] : [])], ev);
         refs.push({ pion: p.uid });
@@ -938,11 +956,11 @@ function executer(x: Exec, b: Brique): Ref[] | null {
     case 'perdre_pv': {
       const cibles = designer(x, b.cible, 'Choisissez qui perd des PV');
       const v = valeur(x, b.valeur);
+      // Réponse de Julian (G2) : « perd X PV » inflige des dégâts ordinaires (Bouclier et Blindé s'appliquent).
       for (const r of cibles) {
         const o = objetDe(e, r);
         if (!o) continue;
-        o.pv -= v;
-        ev.push({ type: 'perte_pv', cible: o.uid, montant: v, raison: 'effet' });
+        ev.push(infligerInstance(e, { victime: o, montant: v, source: t.source ?? t.modele, raison: 'effet' }));
       }
       return cibles;
     }
@@ -984,13 +1002,12 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         if (!o) continue;
         if (b.duree) { ajouterModificateur(x, r, { genre: 'stats', atk, pv, deplacement: dep }, b.duree); continue; }
         if ('x' in o) {
-          if (typeof b.max_cumul === 'number') {
-            // Le plafond porte sur le bonus cumulé (« +2 ATK, maximum +6 » : trois fois).
-            const n = o.cumuls[t.modele] ?? 0;
-            const pas = Math.max(Math.abs(atk), Math.abs(pv), Math.abs(dep)) || 1;
-            if (n + pas > b.max_cumul) continue;
-            o.cumuls[t.modele] = n + pas;
-          }
+          // Bonus cumulé par carte d'origine : plafond éventuel (« +2 ATK, maximum +6 » : trois fois) et transfert
+          // du Compagnon d'airain.
+          const n = o.cumuls[t.modele] ?? 0;
+          const pas = Math.max(Math.abs(atk), Math.abs(pv), Math.abs(dep)) || 1;
+          if (typeof b.max_cumul === 'number' && n + pas > b.max_cumul) continue;
+          o.cumuls[t.modele] = n + pas;
           o.base.atk += atk;
           o.base.pvMax += pv;
           o.pv += pv;
@@ -1252,6 +1269,13 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         return null;
       }
       const v = b.valeur === 'gratuit' ? 'gratuit' as const : valeur(x, b.valeur);
+      // Pacte des trois (réponse de Julian) : seulement les cartes en main au moment du sort.
+      if (cartes === 'main' && portee === 'toutes') {
+        for (const c of e.joueurs[j].main) {
+          ajouterModificateur(x, { joueur: j }, { genre: 'reduction', carte: c.uid, prochaine: false, valeur: v, monnaie: b.monnaie === 'toutes' ? 'toutes' : 'faveurs' }, b.duree);
+        }
+        return null;
+      }
       for (const q of joueursVises(t, b.joueur)) {
         ajouterModificateur(x, { joueur: q }, { genre: 'reduction', carte, prochaine, valeur: v, monnaie: b.monnaie === 'toutes' ? 'toutes' : 'faveurs', ...(deck ? { deck } : {}) }, b.duree);
       }
@@ -1620,9 +1644,20 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       return cibles;
     }
     case 'special': return executerSpecial(x, b);
+    case 'rediriger_degats': {
+      // En aura (Garde du corps), appliquée par combat.ts. Jouée par un sort (Pacte de sang) : le joueur choisit
+      // le pion protégé, puis celui qui subit les dégâts à sa place.
+      if (t.declencheur === 'aura') return null;
+      const proteges = designer(x, b.de, 'Choisissez l\'Empereur protégé');
+      if (!proteges.length) return null;
+      const vers = designer(x, b.vers, 'Choisissez l\'Empereur adverse qui subit les dégâts à sa place').map((r) => pionDe(e, r)).find(Boolean);
+      if (!vers) return null;
+      for (const r of proteges) ajouterModificateur(x, r, { genre: 'redirection', vers: vers.uid }, b.duree);
+      return proteges;
+    }
 
     // Briques d'aura : appliquées en continu par derive.ts, combat.ts, geometrie.ts et partie.ts.
-    case 'largeur': case 'bonus_degats': case 'bonus_pieges': case 'rediriger_degats': case 'bloquer_rayon_x':
+    case 'largeur': case 'bonus_degats': case 'bonus_pieges': case 'bloquer_rayon_x':
     case 'zone_deploiement': case 'voir_pieges': case 'reveler_main': case 'deplacement_special':
       return null;
 

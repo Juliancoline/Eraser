@@ -128,7 +128,7 @@ export interface Pion {
   silence: boolean;
   /** Actions interdites en ce moment : deplacer, attaquer, actif, attaquer_adjacent. */
   interdits: string[];
-  /** Façons spéciales de se déplacer : sauter (par-dessus les pions), apres_attaque (1 case après avoir attaqué). */
+  /** Façons spéciales de se déplacer : sauter (par-dessus les pions), apres_attaque (1 case après avoir attaqué), deplacer_apres_attaque (déplacement normal après l'attaque). */
   modes: string[];
   /** Déplacement d'une case après une attaque déjà utilisé ce tour. */
   deplaceApresAttaque: boolean;
@@ -141,6 +141,8 @@ export interface Pion {
   deplacementsBonus?: number;
   /** Case où il se trouvait au début du dernier tour de son propriétaire (Archiviste chrono). */
   caseDebutTour?: Case | null;
+  /** Bâtiment devenu pion (Éveil des pierres) : son niveau, pour sa production et ses capacités. */
+  niveau?: 1 | 2 | 3;
   /** Pion allié abrité dans ce pion (Tour de siège) : il n'est plus sur le plateau et suit la Tour. */
   passager?: Pion | null;
 }
@@ -183,9 +185,11 @@ export type EffetTemporaire =
   | { genre: 'imposer_deck'; deck: Deck }
   | { genre: 'interdire_deck'; deck: Deck }
   | { genre: 'reduction'; carte: string | null; prochaine: boolean; valeur: number | 'gratuit'; monnaie: 'faveurs' | 'toutes'; deck?: string }
+  /** Pacte de sang : les dégâts que subit ce pion sont subis à sa place par le pion « vers ». */
+  | { genre: 'redirection'; vers: string }
   /** Ni dégâts (tous, ou seulement ceux des cases infectées), ni déplacement forcé. */
   | { genre: 'immunite'; degats: 'tout' | 'cases_infectees' | null; deplacementForce: boolean }
-  /** Rouage sacré : la prochaine carte (pion ou sort) jouée ce tour est jouée deux fois. */
+  /** Rouage sacré : le prochain sort joué ce tour est joué deux fois. */
   | { genre: 'rouage' };
 
 /** Effet temporaire ou rattaché à un objet (Fièvre, Silence, mot-clé jusqu'à votre prochain tour…). */
@@ -425,7 +429,7 @@ export type Evenement =
   | { type: 'abri'; pion: string; tour: string; entre: boolean }
   | { type: 'controle'; joueur: IdJoueur; tour: number }
   | { type: 'eveil'; batiment: string; pion: string }
-  | { type: 'degats'; victime: string; montant: number; source: string; raison: 'attaque' | 'explosion' | 'riposte' | 'effet' | 'piege'; annule?: 'Bouclier' | 'Immunité'; reduit?: 'Blindé'; redirige?: string }
+  | { type: 'degats'; victime: string; montant: number; source: string; raison: 'attaque' | 'explosion' | 'riposte' | 'effet' | 'piege' | 'infection'; annule?: 'Bouclier' | 'Immunité'; reduit?: 'Blindé'; redirige?: string }
   | { type: 'elimination'; victime: string; modele: string; proprietaire: IdJoueur; batiment?: boolean }
   | { type: 'defausse'; joueur: IdJoueur; cartes: Carte[] }
   | { type: 'fin_tour'; joueur: IdJoueur }

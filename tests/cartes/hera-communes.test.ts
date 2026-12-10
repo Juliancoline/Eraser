@@ -381,7 +381,7 @@ describe('Cartes communes du deck Héra', () => {
     expect(q.types).toEqual(['Corrompu']);
   });
 
-  it('hera-edit-d-hera : pendant 2 tours, les joueurs doivent piocher dans le deck Héra', () => {
+  it('hera-edit-d-hera : pendant 2 tours globaux (4 tours de joueur), les joueurs doivent piocher dans le deck Héra', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 2;
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-edit-d-hera') });
@@ -398,6 +398,13 @@ describe('Cartes communes du deck Héra', () => {
     refuse(s, { type: 'choisir_deck', joueur: 0, deck: 'renanda' });
     s = jouer(s, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
     s = jouer(s, { type: 'passer', joueur: 0 }, { type: 'passer', joueur: 0 }, { type: 'passer', joueur: 0 });
+    // Réponse de Julian : un tour est un tour global (vous + l'adversaire) ; deuxième tour global, encore imposé.
+    for (const j of [1, 0] as const) {
+      expect([s.phase, s.joueurActif]).toEqual(['pioche', j]);
+      expect(decksAutorises(s, j)).toEqual(['hera']);
+      s = jouer(s, { type: 'choisir_deck', joueur: j, deck: 'hera' }, { type: 'garder_carte', joueur: j, index: 0 });
+      s = jouer(s, { type: 'passer', joueur: j }, { type: 'passer', joueur: j }, { type: 'passer', joueur: j });
+    }
     // Ensuite, libre.
     expect([s.phase, s.joueurActif]).toEqual(['pioche', 1]);
     expect(decksAutorises(s, 1)).toHaveLength(4);

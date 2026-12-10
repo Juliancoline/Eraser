@@ -312,7 +312,7 @@ function decrire(ev: Evenement): string | null {
     case 'deplacement': return `${nom(ev.pion)} : ${nomCase(ev.de)} → ${nomCase(ev.vers)}.`;
     case 'attaque': return `${nom(ev.pion)} attaque ${'pion' in ev.cible ? nom(ev.cible.pion) : nom(ev.cible.batiment)}.`;
     case 'degats': {
-      const raison = ev.raison === 'riposte' ? ' (Riposte)' : ev.raison === 'explosion' ? ' (Explosif)' : ev.raison === 'piege' ? ' (piège)' : '';
+      const raison = ev.raison === 'riposte' ? ' (Riposte)' : ev.raison === 'explosion' ? ' (Explosif)' : ev.raison === 'piege' ? ' (piège)' : ev.raison === 'infection' ? ' (case infectée)' : '';
       if (ev.annule) return `${nom(ev.victime)} : ${ev.annule === 'Bouclier' ? 'le Bouclier annule' : 'immunisé contre'} les dégâts${raison}.`;
       return `${nom(ev.victime)} subit ${ev.montant} dégât${ev.montant > 1 ? 's' : ''}${raison}${ev.reduit ? ' (Blindé)' : ''}${ev.redirige ? ` à la place de ${nom(ev.redirige)}` : ''}.`;
     }
@@ -601,7 +601,7 @@ function consigne(v: Vue): string {
     case 'pioche': return rendrePioche(v);
     case 'production':
       return `<h2>Production</h2><p>Choisissez les faveurs produites par chaque bâtiment.</p>${v.productionEnAttente.map((p) => `
-        <p>${echapper(nomModele(v.batiments.find((b) => b.uid === p.batiment)?.modele ?? ''))} : ${p.valeur} faveur(s)</p>
+        <p>${echapper(nomModele((v.batiments.find((b) => b.uid === p.batiment) ?? v.pions.find((q) => q.uid === p.batiment))?.modele ?? ''))} : ${p.valeur} faveur(s)</p>
         <div class="actions">${p.decks.map((d) => `<button class="bouton" data-action="production" data-batiment="${p.batiment}" data-deck="${d}">${NOMS_DECKS[d]}</button>`).join('')}</div>`).join('')}`;
     case 'jeu':
       return `<h2>Jeu des cartes</h2><p>Choisissez une carte de votre main, puis une case en surbrillance (pion) ou un emplacement (bâtiment). Cliquez un de vos bâtiments pour l'améliorer.</p><div class="actions"><button class="bouton principal" data-action="passer">Passer aux déplacements</button></div>`;

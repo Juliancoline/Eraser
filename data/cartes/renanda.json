@@ -120,7 +120,7 @@
     "pv": 2,
     "deplacement": "L",
     "portee": "1 H V",
-    "effet": "Passif : saute par-dessus les pions pendant son déplacement.",
+    "effet": "Passif : saute par-dessus les pions pendant son déplacement.\nPassif : peut se déplacer après avoir attaqué.",
     "types": [
       "Automate"
     ],
@@ -284,7 +284,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Jusqu'à la fin de son prochain tour, le pion ciblé ne peut se déplacer que d'une case et devient Ancré.",
+    "effet": "Jusqu'à la fin de son prochain tour, le pion ciblé ne peut plus se déplacer.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1227,7 +1227,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "La prochaine carte (pion ou sort) que vous jouez ce tour est jouée deux fois.",
+    "effet": "Le prochain sort que vous jouez ce tour est joué deux fois.",
     "types": [],
     "archetype": null,
     "decks": [

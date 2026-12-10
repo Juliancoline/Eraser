@@ -627,7 +627,7 @@
     "pv": "2X",
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : X est égal au nombre de bâtiments et de pions bâtiments que vous contrôlez.",
+    "effet": "Passif : à son arrivée, X devient égal au nombre de bâtiments et de pions bâtiments que vous contrôlez.",
     "types": [
       "Golem"
     ],
@@ -710,7 +710,7 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "3 D",
-    "effet": "Passif : les cartes de votre adversaire coûtent 1 faveur de plus.",
+    "effet": "Passif : les cartes de votre adversaire coûtent 1 $ de plus.",
     "types": [
       "Humain"
     ],
@@ -1054,7 +1054,7 @@
     "pv": 1,
     "deplacement": "1 H V D",
     "portee": "1 H V D",
-    "effet": "Passif : chaque fois qu'un autre pion allié est soigné ou attaque, gagne +1 ATK et +1 PV (maximum +8).\nActif : transfère tous ses bonus à un pion allié adjacent.",
+    "effet": "Passif : chaque fois qu'un autre pion allié est soigné ou attaque, gagne +1 ATK et +1 PV.\nActif : transfère tous ses bonus à un pion allié adjacent.",
     "types": [
       "Golem"
     ],

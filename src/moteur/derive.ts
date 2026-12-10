@@ -9,9 +9,8 @@ import type { Batiment, Brique, Capacite, Etat, IdJoueur, MotCle, Pion } from '.
 /** Capacités en vigueur d'un pion ou d'un bâtiment : celles de sa carte (sauf Silence) et celles données par un effet. */
 export function capacitesDe(e: Etat, o: Pion | Batiment): Capacite[] {
   const silence = 'silence' in o && o.silence;
-  // Un bâtiment devenu pion (Éveil des pierres) perd sa production et son actif.
-  const batimentEveille = 'x' in o && MODELES.get(o.modele)?.categorie === 'Bâtiment';
-  const propres = silence || batimentEveille ? [] : (MODELES.get(o.modele)?.capacites ?? []);
+  // Un bâtiment devenu pion (Éveil des pierres) garde sa production et son actif (réponse de Julian).
+  const propres = silence ? [] : (MODELES.get(o.modele)?.capacites ?? []);
   const donnees = e.modificateurs
     .filter((m) => m.effet.genre === 'capacite' && (('pion' in m.cible && m.cible.pion === o.uid) || ('batiment' in m.cible && m.cible.batiment === o.uid)))
     .map((m) => (m.effet as { capacite: Capacite }).capacite);
@@ -100,8 +99,9 @@ export function recalculer(e: Etat): void {
   for (const p of e.pions) {
     const b = bonus.get(p.uid);
     const base = p.base;
+    // Silence (réponse de Julian) : le pion perd tous ses mots-clés, y compris ceux donnés par d'autres cartes.
     const mots = new Set<MotCle>(p.silence ? [] : base.motsCles);
-    b?.ajout.forEach((m) => mots.add(m));
+    if (!p.silence) b?.ajout.forEach((m) => mots.add(m));
     b?.retrait.forEach((m) => mots.delete(m));
     p.motsCles = [...mots];
     p.atk = Math.max(0, base.atk + (b?.atk ?? 0));

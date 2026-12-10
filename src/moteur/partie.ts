@@ -248,7 +248,9 @@ function debutTour(e: Etat, j: IdJoueur): Evenement[] {
 function phaseProduction(e: Etat): Evenement[] {
   const j = e.joueurActif;
   const evenements: Evenement[] = [];
-  for (const b of e.batiments.filter((x) => x.proprietaire === j)) {
+  // Les bâtiments devenus pions (Éveil des pierres) produisent aussi, selon leur niveau.
+  const producteurs = [...e.batiments, ...e.pions.filter((p) => p.niveau)].map((o) => ({ uid: o.uid, modele: o.modele, proprietaire: o.proprietaire, niveau: o.niveau! }));
+  for (const b of producteurs.filter((x) => x.proprietaire === j)) {
     const prod = modele(b.modele).production;
     if (!prod) continue;
     if (prod.ressource === 'dollars') {
@@ -428,27 +430,18 @@ function jouerCarte(e: Etat, j: IdJoueur, id: string, a: { case?: Case; colonne?
 }
 
 /**
- * Rouage sacré : la prochaine carte (pion ou sort) jouée ce tour l'est deux fois. Un sort relance tout son effet
- * (nouveaux choix) ; un pion est suivi d'une copie exacte posée sur une autre case libre de la zone de déploiement.
+ * Rouage sacré : le prochain sort joué ce tour l'est deux fois (réponse de Julian : sorts seulement) ; il relance
+ * tout son effet, avec de nouveaux choix. Les pions et les bâtiments joués entre-temps ne consomment pas le Rouage.
  */
 function jouerDeuxFois(e: Etat, j: IdJoueur, m: Modele, carte: string, x: number | undefined, evenements: Evenement[]): void {
-  if (m.categorie === 'Bâtiment') return;
+  if (m.categorie !== 'Sort') return;
   const rouage = e.modificateurs.find((mod) => mod.effet.genre === 'rouage' && 'joueur' in mod.cible && mod.cible.joueur === j);
   if (!rouage) return;
   e.modificateurs = e.modificateurs.filter((mod) => mod !== rouage);
-  if (m.categorie === 'Sort') {
-    for (const cap of m.capacites) {
-      if (cap.declencheur !== 'jeu') continue;
-      lancer(e, { joueur: j, modele: m.id, source: null, capacite: cap, declencheur: 'jeu', contexte: { ...(x !== undefined ? { x } : {}), carteJouee: carte } }, evenements);
-    }
-    return;
+  for (const cap of m.capacites) {
+    if (cap.declencheur !== 'jeu') continue;
+    lancer(e, { joueur: j, modele: m.id, source: null, capacite: cap, declencheur: 'jeu', contexte: { ...(x !== undefined ? { x } : {}), carteJouee: carte } }, evenements);
   }
-  const pion = e.pions.find((p) => p.carte?.uid === carte);
-  if (!pion) return;
-  lancer(e, {
-    joueur: j, modele: rouage.source, source: null, declencheur: 'jeu', contexte: { evenement: { pion: pion.uid } },
-    capacite: { declencheur: 'jeu', effets: [{ brique: 'invoquer', quoi: { qui: 'evenement', objet: 'pion' }, ou: 'zone_deploiement' }] },
-  }, evenements);
 }
 
 function ameliorer(e: Etat, j: IdJoueur, id: string): Evenement[] {
@@ -483,7 +476,8 @@ export function raisonNePeutPasBouger(e: Etat, p: Pion): string | null {
   if (marionnettesDuTour(e) && !marionnettesActives(e)) return 'Ce tour, vos déplacements ont été faits par l\'adversaire (Marionnettes de chair).';
   if (p.interdits.includes('deplacer')) return 'Un effet l\'empêche de se déplacer.';
   const apresAttaque = deplacementApresAttaque(p) || deplacementBonus(p);
-  if (p.attaques > 0 && !apresAttaque) return 'A déjà attaqué ce tour.';
+  // Danseuse mécanique : son déplacement normal peut venir après son attaque.
+  if (p.attaques > 0 && !apresAttaque && !p.modes.includes('deplacer_apres_attaque')) return 'A déjà attaqué ce tour.';
   if (p.aBouge && !apresAttaque) return 'Déjà déplacé ce tour.';
   if (p.deplacement.cases === 0) return 'Immobile.';
   if (estImmobilise(e, p)) return 'Immobilisé par un pion Magnétique.';

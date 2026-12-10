@@ -538,7 +538,6 @@ describe('Renanda : cartes épiques', () => {
     expect(pion(e, passant.uid)!.pv).toBe(10 - 3 - 2);
   });
 
-  it.todo('renanda-rouage-sacre : à tester après les réponses de Julian du 10/12');
 
   it('renanda-bordee : tous vos pions gagnent Double attaque ce tour', () => {
     let e = positionVide('jeu');

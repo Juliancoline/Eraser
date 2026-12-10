@@ -170,7 +170,7 @@
     ]
   },
   "universelles-bandages-de-campagne": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "cbcb4791",
     "question": "« Votre Empereur » : le joueur choisit lequel de ses deux Empereurs est soigné (interprétation retenue), ce qui ne révèle rien.",
     "mots_cles": [],
@@ -194,7 +194,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Je confirme ton interprétation."
   },
   "universelles-corvee-des-batisseurs": {
     "statut": "traduite",

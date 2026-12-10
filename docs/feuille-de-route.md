@@ -33,12 +33,12 @@ Fin de l'étape : une partie complète se joue à deux, chacun depuis son ordina
 
 ## Étape 4 — Effets par vagues
 
-- [ ] Vague 1 : les 16 universelles et les 92 communes des 4 decks.
-- [ ] Vague 2 : les 64 rares.
-- [ ] Vague 3 : les 52 épiques et les effets spéciaux.
-- [ ] Un test automatisé par carte ; suivi « implémentée / testée » par carte.
+- [x] Vague 1 : les 16 universelles et les 92 communes des 4 decks.
+- [x] Vague 2 : les 64 rares.
+- [x] Vague 3 : les 52 épiques et les effets spéciaux.
+- [x] Un test automatisé par carte ; suivi « implémentée / testée » par carte.
 
-Fin de l'étape : toutes les cartes sont jouables et testées.
+Fin de l'étape : toutes les cartes sont jouables et testées. Terminée le 10/12/2026 : 224 cartes implémentées et testées (`docs/suivi-cartes.md`), réponses de Julian appliquées.
 
 ## Étape 5 — Outils de test
 

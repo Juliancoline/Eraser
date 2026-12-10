@@ -62,7 +62,6 @@ const totalFaveurs = (c: { faveurs: Partial<Record<Deck, number>> }) => Object.v
 const carte = (uid: string, id: string): Carte => ({ uid, modele: id });
 
 describe('Khim Tay : cartes rares', () => {
-  it.todo('khim-tay-premiere-epee-de-naa-dry : à tester après les réponses de Julian du 10/12');
 
   it("khim-tay-douaniere-de-naa-dry : actif, impose le deck de la prochaine pioche adverse", () => {
     expect(stats('khim-tay-douaniere-de-naa-dry')).toMatchObject({ atk: 1, pv: 3 });
@@ -641,7 +640,6 @@ describe('Khim Tay : cartes épiques', () => {
     }
   });
 
-  it.todo('khim-tay-pacte-des-trois : à tester après les réponses de Julian du 10/12');
 
   it('khim-tay-trone-de-khim-tay : produit 1 / 2 / 3 faveurs Khim Tay ; vos cartes Khim Tay coûtent 1 faveur de moins', () => {
     for (const niveau of [1, 2, 3] as const) {

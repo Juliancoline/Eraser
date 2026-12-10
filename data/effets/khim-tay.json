@@ -287,7 +287,7 @@
     ]
   },
   "khim-tay-silence": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "168a066b",
     "question": "Les mots-clés innés (« Passif : Rayon X », etc.) sont-ils des passifs perdus par Silence ? Interprétation retenue : oui, la cible perd aussi ses mots-clés innés, mais garde ceux donnés par d'autres cartes.",
     "mots_cles": [],
@@ -306,7 +306,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Oui. Silence fait perdre tous les mots clés, passif et actif."
   },
   "khim-tay-fil-du-destin": {
     "statut": "traduite",
@@ -507,7 +508,7 @@
     ]
   },
   "khim-tay-premiere-epee-de-naa-dry": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "e68fe3a0",
     "question": "Si plusieurs pions ont le plus de PV, de qui prend-elle l'ATK ? Interprétation retenue : le joueur choisit parmi eux. Les PV pris sont-ils les PV actuels ou maximum ? Retenu : actuels. Sans autre pion sur le plateau : 0 / 0, elle meurt.",
     "mots_cles": [],
@@ -527,7 +528,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "si plusieurs ont le meme nombre de points de vie : le choix est aléatoire"
   },
   "khim-tay-douaniere-de-naa-dry": {
     "statut": "traduite",
@@ -548,7 +550,7 @@
     ]
   },
   "khim-tay-lame-furtive": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "d37f8c5b",
     "question": "La pioche de phase 1 (regarder 3, garder 1) compte-t-elle pour 1 carte piochée ? Interprétation retenue : oui, 1 carte gardée = +1 ATK ; les cartes seulement regardées ne comptent pas. Pas de plafond (point à surveiller).",
     "mots_cles": [],
@@ -563,7 +565,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Je confirme ton interprétation."
   },
   "khim-tay-chevalier-des-ombres": {
     "statut": "traduite",
@@ -1042,7 +1045,7 @@
     ]
   },
   "khim-tay-servitrice-de-khim-tay": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "7a9bdfc5",
     "question": "« Le passif et l'actif » d'un pion qui a plusieurs passifs ou des mots-clés : les copie-t-elle tous ? Interprétation retenue : elle copie tous ses passifs (mots-clés innés compris) et son actif, de façon permanente.",
     "mots_cles": [],
@@ -1063,7 +1066,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "elle récupère tout le texte, passif ou actif d'un pion allié ou adverse. Si le pion ciblé à plusieurs passif, alors la servitrice de Khim Tay a plusieurs passif également."
   },
   "khim-tay-vigie-de-l-empire": {
     "statut": "effet_special",
@@ -1142,7 +1146,7 @@
     ]
   },
   "khim-tay-pacte-des-trois": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "83af12c4",
     "question": "« Toutes les cartes de votre main » : seulement celles en main au moment du sort, ou aussi celles piochées ensuite ce tour ? Interprétation retenue : toutes les cartes jouées depuis la main ce tour. Les dollars des bâtiments restent dus.",
     "mots_cles": [],
@@ -1160,7 +1164,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "seulement celle en main au moment du sort."
   },
   "khim-tay-trone-de-khim-tay": {
     "statut": "a_relire",
@@ -1200,7 +1205,7 @@
     ]
   },
   "khim-tay-pantheon-des-cendres": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "d777df61",
     "question": "« Coût » d'un pion hybride ou universel : interprétation retenue = total des faveurs (toutes couleurs confondues), ou des dollars pour une universelle.",
     "mots_cles": [],
@@ -1235,6 +1240,7 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Je confirme ton interprétation."
   }
 }

@@ -91,7 +91,6 @@ describe('Cartes rares du deck Héra', () => {
     expect(s.casesInfectees).not.toContainEqual({ x: 2, y: 1 }); // case de départ
   });
 
-  it.todo('hera-molosse-pestilent : à tester après les réponses de Julian du 10/12');
 
   it('hera-enfant-de-la-fange : à son arrivée, ATK et PV égaux au nombre de cases infectées (maximum 8)', () => {
     const e = positionVide('jeu');
@@ -243,7 +242,6 @@ describe('Cartes rares du deck Héra', () => {
     expect(pion(s, empereur.uid)!.pv).toBe(5); // un Empereur n'est pas un pion
   });
 
-  it.todo('hera-resurrection-impie : à tester après les réponses de Julian du 10/12');
 
   it('hera-fleau-des-rois : 2 dégâts à tous les Empereurs, les vôtres compris ; deux vrais Empereurs tombés = partie nulle', () => {
     const e = positionVide('jeu');
@@ -266,7 +264,6 @@ describe('Cartes rares du deck Héra', () => {
     expect(s.phase).toBe('terminee');
   });
 
-  it.todo('hera-pacte-de-sang : à tester après les réponses de Julian du 10/12');
 
   it('hera-marionnettes-de-chair : au prochain tour adverse, le lanceur fait les déplacements de l\'adversaire, qui garde ses attaques', () => {
     const e = positionVide('jeu');
@@ -508,7 +505,6 @@ describe('Cartes épiques du deck Héra', () => {
     expect([pion(s, goule.uid)!.atk, pion(s, goule.uid)!.pv]).toEqual([1, 1]);
   });
 
-  it.todo('hera-amalgame-des-damnes : à tester après les réponses de Julian du 10/12');
 
   it('hera-la-bete-de-la-lande : Rapide, Vol ; les cases qu\'elle traverse deviennent infectées', () => {
     const e = positionVide('combat');
@@ -609,7 +605,6 @@ describe('Cartes épiques du deck Héra', () => {
     refuse(e2, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e2, 0, 'hera-usurpation') });
   });
 
-  it.todo('hera-eveil-des-pierres : à tester après les réponses de Julian du 10/12');
 
   it('hera-echange-des-ames : échange les PV actuels d\'un de vos Empereurs et d\'un Empereur adverse', () => {
     const e = positionVide('jeu');

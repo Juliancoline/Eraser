@@ -246,9 +246,22 @@ Ajoutées avec les effets des cartes (étape 4), isolées dans `src/moteur/effet
 - Pièges : la bombe inflige 3 dégâts ; le baril inflige 2 dégâts et infecte sa case (valeurs dans `data/effets/catalogue.json`, section `pieges`).
 - Un sort ou un actif sans aucune cible possible est refusé avant d'être payé ; si la cible disparaît en cours de résolution, l'effet s'arrête sans rien rembourser.
 - Quand un effet demande un choix (cible, case, deck, carte), la partie attend la réponse du joueur concerné, même hors de son tour. S'il n'y a qu'une option, elle est choisie d'office.
-- La copie d'un pion (Résurrection impie, Rouage sacré) reprend son état actuel ; ce n'est pas une carte : éliminée, elle disparaît comme un jeton.
-- Effets spéciaux (vague 3), selon les interprétations notées dans leurs traductions : la Vigie de l'Empire attaque une case vide de sa ligne de tir pour la détruire ; Marionnettes de chair : au prochain tour adverse, en phase de combat, le lanceur fait d'abord les déplacements adverses puis rend la main, l'adversaire garde ses attaques ; Tour de siège : un pion allié y entre en se déplaçant sur sa case depuis une case voisine en croix, ne subit plus rien, ne peut pas attaquer, suit la Tour et en sort par un déplacement normal ; Rail : vos pions qui sont dessus y glissent librement, sans compter dans les 3 déplacements ; Éveil des pierres : les bâtiments entrent dans leur colonne (rangée 2, ou rangée 1 si la 2 est occupée), immobiles, ATK = PV, sans production ni actif, avec une portée de 1 case H V (choix du moteur, non précisé par la carte).
+- La copie d'un pion (Résurrection impie) reprend son état actuel, effets temporaires compris ; ce n'est pas une carte : éliminée, elle disparaît comme un jeton.
+- Effets spéciaux (vague 3), selon les interprétations notées dans leurs traductions : la Vigie de l'Empire attaque une case vide de sa ligne de tir pour la détruire ; Marionnettes de chair : au prochain tour adverse, en phase de combat, le lanceur fait d'abord les déplacements adverses puis rend la main, l'adversaire garde ses attaques ; Tour de siège : un pion allié y entre en se déplaçant sur sa case depuis une case voisine en croix, ne subit plus rien, ne peut pas attaquer, suit la Tour et en sort par un déplacement normal ; Rail : vos pions qui sont dessus y glissent librement, sans compter dans les 3 déplacements ; Éveil des pierres : les bâtiments entrent dans leur colonne (rangée 2, ou rangée 1 si la 2 est occupée), ATK = PV, gardent leur niveau, leur production et leur actif, et se déplacent comme un Guerrier (2 H V, portée 1 H V).
 - Pions à statistiques X : posés provisoirement à 0 ATK / 1 PV, puis fixés aussitôt par leur capacité ; s'ils tombent à 0 PV, ils sont éliminés.
+
+### Réponses de Julian du 10/12/2026
+
+Reportées dans les traductions (champ `reponse`, section « Réponses de Julian » de `docs/relecture-effets.md`) et testées dans `tests/cartes/reponses-julian.test.ts` :
+
+- « Piocher une carte » prend la carte du dessus d'un deck au choix ; regarder 3 cartes n'a lieu qu'à la pioche du début de tour.
+- « Perd X PV » (cases infectées, Fièvre, Molosse pestilent) inflige des dégâts ordinaires : Bouclier et Blindé s'appliquent.
+- « Pion » exclut les Empereurs : un effet ne les vise que s'il dit « pion ou Empereur ». Les PV gagnés n'ont pas de plafond. Sans case de déploiement libre, une carte qui invoque ne peut pas être jouée.
+- « Pendant 2 tours » (Édit d'Héra, Paix de Filitus) : 2 tours globaux, soit 4 tours de joueur.
+- Silence retire tous les mots-clés, y compris ceux donnés par d'autres cartes. Première épée : à égalité de PV, l'ATK est tirée au hasard. Pacte des trois : seulement les cartes en main au moment du sort. Pacte de sang : on choisit un de ses Empereurs (bluff possible) et un Empereur adverse.
+- Statistiques fixées à l'arrivée seulement : Amalgame des damnés, Titan d'airain. Trébuchet : doublement aussi contre les pions bâtiments.
+- Cartes changées (texte mis à jour dans `data/cartes/` et `data/toutes-les-cartes.csv`, à reporter dans le tableur) : Percepteur de la dîme (+1 $), Compagnon d'airain (sans plafond), Danseuse mécanique (peut se déplacer après avoir attaqué), Chaîne d'ancre (ne peut plus se déplacer), Rouage sacré (sorts seulement), Amalgame des damnés et Titan d'airain (à l'arrivée), Éveil des pierres (voir plus haut).
+- Questions restées sans réponse (interprétation proposée appliquée) : Trône de Khim Tay, Rail, Chaudière centrale, Phare des naufrageurs.
 
 ## Choix pour la première version en ligne
 

@@ -80,9 +80,7 @@ describe('Cartes rares de Filitus', () => {
     expect(pion(e, m.uid)!.pv).toBe(11);
   });
 
-  it.todo('filitus-titan-d-airain : à tester après les réponses de Julian du 10/12');
 
-  it.todo('filitus-trebuchet : à tester après les réponses de Julian du 10/12');
 
   it("filitus-abbesse-de-filitus : une fois par tour, quand un pion allié est soigné, piochez une carte", () => {
     let e = positionVide('actifs');
@@ -119,7 +117,6 @@ describe('Cartes rares de Filitus', () => {
     expect(e.joueurs[0].main).toHaveLength(mainTour3 + 1);
   });
 
-  it.todo('filitus-percepteur-de-la-dime : à tester après les réponses de Julian du 10/12');
 
   it('filitus-martyr : subit à leur place les dégâts des pions alliés adjacents', () => {
     let e = positionVide('combat');
@@ -429,7 +426,6 @@ describe('Cartes épiques de Filitus', () => {
     expect(pion(e, m.uid)!.motsCles).toContain('Bouclier');
   });
 
-  it.todo("filitus-compagnon-d-airain : à tester après les réponses de Julian du 10/12");
 
   it("filitus-l-elue : ne bouge ni n'attaque ; +1 ATK / +1 PV par pion allié soigné ; à 20 / 20, élimine l'Empereur ciblé", () => {
     let e = positionVide('actifs');

@@ -100,14 +100,15 @@
     ]
   },
   "hera-tour": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "e334cc80",
     "question": "Riposte et Explosif ensemble : la Riposte touche-t-elle aussi les cases autour de l'attaquant ? Interprétation retenue : non, la Riposte n'est pas une attaque, Explosif ne s'applique qu'aux attaques de la Tour.",
     "mots_cles": [
       "Riposte",
       "Explosif"
     ],
-    "capacites": []
+    "capacites": [],
+    "reponse": "Je confirme ton interprétation."
   },
   "hera-arpenteur-de-la-fange": {
     "statut": "traduite",
@@ -335,7 +336,7 @@
     ]
   },
   "hera-edit-d-hera": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "ff73c4ad",
     "question": "« Pendant 2 tours » : combien de pioches sont imposées ? Interprétation retenue : les 2 prochains tours de jeu (celui de l'adversaire puis le vôtre), donc une pioche imposée par joueur.",
     "mots_cles": [],
@@ -348,12 +349,14 @@
             "joueur": "tous",
             "deck": "hera",
             "duree": {
-              "tours": 2
+              "tours": 4
             }
           }
-        ]
+        ],
+        "note": "Réponse de Julian : un tour de jeu est un tour global (vous et l'adversaire) ; 2 tours = 4 tours de joueur."
       }
-    ]
+    ],
+    "reponse": "Non, 1 tours de jeu est un tour globale : toi + adversaire."
   },
   "hera-offrande-sanglante": {
     "statut": "traduite",
@@ -811,7 +814,7 @@
     ]
   },
   "hera-resurrection-impie": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "a5e34219",
     "question": "« Copie exacte » : copie-t-on l'état actuel du pion (PV restants, bonus et mots-clés acquis) ou la carte d'origine ? Interprétation retenue : l'état actuel, posé sur votre zone de déploiement ; la copie d'un jeton est un jeton.",
     "mots_cles": [],
@@ -834,7 +837,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "copie d'exacte. Si le pion avait des buff, alors la copie les récupère."
   },
   "hera-fleau-des-rois": {
     "statut": "traduite",
@@ -858,7 +862,7 @@
     ]
   },
   "hera-pacte-de-sang": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "cd3c3401",
     "question": "« Votre Empereur » : un seul de vos Empereurs, choisi, ou les deux ? Interprétation retenue : les dégâts subis par vos deux Empereurs ce tour sont subis par l'Empereur adverse choisi (choisir un seul Empereur révélerait lequel vous protégez).",
     "mots_cles": [],
@@ -869,7 +873,7 @@
           {
             "brique": "rediriger_degats",
             "de": {
-              "qui": "tous",
+              "qui": "choix",
               "objet": "empereur",
               "camp": "allie"
             },
@@ -880,9 +884,11 @@
             },
             "duree": "ce_tour"
           }
-        ]
+        ],
+        "note": "Réponse de Julian : on choisit un de ses Empereurs (on peut bluffer avec le Faux) et un Empereur adverse."
       }
-    ]
+    ],
+    "reponse": "Non, il faut choisir un empereur et un empereur adverse. Tu peux bluffer."
   },
   "hera-marionnettes-de-chair": {
     "statut": "effet_special",
@@ -900,7 +906,8 @@
         ]
       }
     ],
-    "question": "La prise de contrôle couvre-t-elle seulement les déplacements de la phase 4, ou aussi les attaques ? Interprétation retenue : seulement les déplacements (jusqu'à 3 pions adverses, Empereurs compris) ; l'adversaire garde ses attaques."
+    "question": "La prise de contrôle couvre-t-elle seulement les déplacements de la phase 4, ou aussi les attaques ? Interprétation retenue : seulement les déplacements (jusqu'à 3 pions adverses, Empereurs compris) ; l'adversaire garde ses attaques.",
+    "reponse": "Je confirme ton interprétation."
   },
   "hera-puits-des-engeances": {
     "statut": "traduite",
@@ -1051,7 +1058,7 @@
     ]
   },
   "hera-zajaex-us": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "c5a2351f",
     "question": "Si votre Faux-Empereur est déjà mort, que se passe-t-il ? Interprétation retenue : pas de bonus, Zajaex'us reste 6/6. Le sacrifice révèle à l'adversaire lequel de vos Empereurs est le vrai.",
     "mots_cles": [],
@@ -1079,7 +1086,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Je confirme ton interprétation."
   },
   "hera-lisvall-ba-la-peste-vivante": {
     "statut": "traduite",
@@ -1169,15 +1177,15 @@
     ]
   },
   "hera-amalgame-des-damnes": {
-    "statut": "a_relire",
-    "empreinte": "5138a063",
+    "statut": "traduite",
+    "empreinte": "6d959fc5",
     "question": "ATK et PV recalculés en continu : que deviennent les dégâts reçus, et s'il n'y a aucun pion dans le cimetière ? Interprétation retenue : ATK et PV maximum suivent le nombre de pions de votre cimetière (max 10), les dégâts reçus restent déduits ; à 0 pion, il meurt aussitôt.",
     "mots_cles": [
       "Camouflage"
     ],
     "capacites": [
       {
-        "declencheur": "aura",
+        "declencheur": "arrivee",
         "effets": [
           {
             "brique": "fixer_stats",
@@ -1191,9 +1199,11 @@
               "max": 10
             }
           }
-        ]
+        ],
+        "note": "Réponse de Julian : ATK et PV fixés à l'arrivée seulement, sans mise à jour ensuite."
       }
-    ]
+    ],
+    "reponse": "Uniquement lors de l'arrivé en jeu. Si de nouvelle carte arrivent dans le cimétière, son attaque et sa vie ne pas mise à jour."
   },
   "hera-la-bete-de-la-lande": {
     "statut": "traduite",
@@ -1305,11 +1315,12 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Je confirme ton interprétation."
   },
   "hera-eveil-des-pierres": {
     "statut": "effet_special",
-    "empreinte": "9b8c3558",
+    "empreinte": "75a17df4",
     "question": "Où arrivent les bâtiments et gardent-ils leur production ? Interprétation retenue : chaque bâtiment quitte sa rangée et entre sur le plateau dans sa colonne, en rangée 2 (ou s'arrête devant un obstacle) ; ATK = PV actuels ; il perd production et actif et devient un pion bâtiment immobile.",
     "mots_cles": [],
     "capacites": [
@@ -1323,7 +1334,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Non, il gagne leurs production et leurs actif. Il deviennent des pions mobile pouvant se déplacer comme un guerrier."
   },
   "hera-echange-des-ames": {
     "statut": "effet_special",
@@ -1341,7 +1353,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Je confirme ton interprétation."
   },
   "hera-cathedrale-d-hera": {
     "statut": "traduite",

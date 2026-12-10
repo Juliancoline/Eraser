@@ -132,7 +132,7 @@ Passif : à sa mort, inflige 1 dégât par case retirée à tous les pions non C
 Actif : se sacrifie.";Demi-dieu, Corrompu;;Héra;1;Modifié;Ancienne Peste vivante (20 BIO → 10 faveurs). Actif ajouté pour que l'adversaire ne puisse pas simplement l'ignorer.
 hera-rosariel-mere-des-goules;Héra;Rosariel, mère des goules;Épique;Pion;0;6;2;5;2 H V;1 H V;"Passif : vos jetons Goule ont +1 ATK et +1 PV.
 Actif : invoque 2 jetons Goule.";Demi-dieu, Corrompu;;Héra;1;Complété;Nom de ta feuille, effet ajouté.
-hera-amalgame-des-damnes;Héra;Amalgame des damnés;Épique;Pion;0;5;X;X;2 H V;1 H V;"Passif : ses ATK et PV sont égaux au nombre de pions dans votre cimetière (maximum 10).
+hera-amalgame-des-damnes;Héra;Amalgame des damnés;Épique;Pion;0;5;X;X;2 H V;1 H V;"Passif : à son arrivée, ses ATK et PV deviennent égaux au nombre de pions dans votre cimetière (maximum 10).
 Passif : Camouflage.";Corrompu, Bête;Colosse;Héra;1;Nouveau;Inspiré de l'Amalgame de chair.
 hera-la-bete-de-la-lande;Héra;La Bête de la lande;Épique;Pion;0;3 Héra + 3 Ren;5;3;4 H V;1 H V;"Passif : Rapide, Vol.
 Passif : les cases qu'elle traverse deviennent infectées.";Corrompu, Bête;Berserker;Héra + Renanda;1;Nouveau;Inspirée de la Bête immonde.
@@ -141,7 +141,7 @@ Actif : échangez de place avec un pion adverse situé sur une case infectée.";
 hera-elu-d-hera;Héra;Élu d'Héra;Épique;Pion;0;4;2;6;2 H V;1 H V;"Actif : lancez 1d12 et gagnez le mot-clé correspondant (table de l'Élixir de corruption) ; s'il est déjà acquis, +1 ATK et +1 PV.";Corrompu;;Héra;1;Nouveau;Ancienne Expérience 42.
 hera-grande-peste;Héra;Grande peste;Épique;Sort;0;7;;;;;Infligez 4 dégâts à tous les pions et Empereurs du plateau.;;;Héra;1;Nouveau;Ancienne Bombe 407.
 hera-usurpation;Héra;Usurpation;Épique;Sort;0;5;;;;;Invoquez un Faux-Empereur, puis mélangez tous vos Empereurs face cachée.;;;Héra;1;Nouveau;Ancien Usurpateur.
-hera-eveil-des-pierres;Héra;Éveil des pierres;Épique;Sort;0;2 Héra + 2 Fil + 2 Ren;;;;;Tous vos bâtiments deviennent des pions bâtiments : ils avancent de 2 cases et gagnent autant d'ATK que de PV.;;;Héra + Filitus + Renanda;1;Nouveau;Ancienne Évolution.
+hera-eveil-des-pierres;Héra;Éveil des pierres;Épique;Sort;0;2 Héra + 2 Fil + 2 Ren;;;;;Tous vos bâtiments deviennent des pions bâtiments : ils avancent de 2 cases, gagnent autant d'ATK que de PV, gardent production et actif et se déplacent comme un Guerrier (2 H V, portée 1 H V).;;;Héra + Filitus + Renanda;1;Nouveau;Ancienne Évolution.
 hera-echange-des-ames;Héra;Échange des âmes;Épique;Sort;0;2 Héra + 2 Khim + 2 Fil;;;;;Échangez les PV actuels d'un de vos Empereurs avec ceux d'un Empereur adverse.;;;Héra + Khim Tay + Filitus;1;Nouveau;Ancien Transfert vital (addon Bio).
 hera-cathedrale-d-hera;Héra;Cathédrale d'Héra;Épique;Bâtiment;3;5;;15;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.
 Passif : vos pions Corrompus ont +1 ATK, +1 PV et +1 déplacement.";;;Héra;1;Nouveau;Ancienne Cité des eugénistes.
@@ -179,11 +179,11 @@ filitus-remparts-de-la-cite;Filitus;Remparts de la cité;Commun;Bâtiment;1;0;;5
 Passif : vos bâtiments ont +3 PV.";;;Filitus;3;Nouveau;Ancien Dôme de métal (+5 → +3). Cumulable volontairement : c'est l'identité de Filitus.
 filitus-muraille;Filitus;Muraille;Rare;Pion;0;3;0;12;0;0;"Passif : occupe 4 cases en largeur.
 Passif : Blindé.";Pion bâtiment;;Filitus;2;Précisé;La largeur, absente du texte de l'ancienne carte, est écrite.
-filitus-titan-d-airain;Filitus;Titan d'airain;Rare;Pion;0;4;X;2X;1 H V;1 H V;Passif : X est égal au nombre de bâtiments et de pions bâtiments que vous contrôlez.;Golem;Colosse;Filitus;2;Modifié;Ancien Titan mécanique. PV doublés (2X) pour qu'il tienne son rôle de mur.
+filitus-titan-d-airain;Filitus;Titan d'airain;Rare;Pion;0;4;X;2X;1 H V;1 H V;Passif : à son arrivée, X devient égal au nombre de bâtiments et de pions bâtiments que vous contrôlez.;Golem;Colosse;Filitus;2;Modifié;Ancien Titan mécanique. PV doublés (2X) pour qu'il tienne son rôle de mur.
 filitus-trebuchet;Filitus;Trébuchet;Rare;Pion;0;4;4;4;0;7 H V;"Passif : Rayon X.
 Passif : ses dégâts aux bâtiments sont doublés.";Pion bâtiment;Tireur d'élite;Filitus;2;Nouveau;Arme de siège.
 filitus-abbesse-de-filitus;Filitus;Abbesse de Filitus;Rare;Pion;0;3;1;5;1 H V;1 H V;Passif : une fois par tour, quand un pion allié est soigné, piochez une carte.;Humain, Mage;;Filitus;2;Nouveau;Ancien Néo androïde.
-filitus-percepteur-de-la-dime;Filitus;Percepteur de la dîme;Rare;Pion;0;1 Fil + 1 Khim;2;2;1 H V;3 D;Passif : les cartes de votre adversaire coûtent 1 faveur de plus.;Humain;Renard;Filitus + Khim Tay;2;Modifié;Ancien Percepteur (+1 $ → +1 faveur).
+filitus-percepteur-de-la-dime;Filitus;Percepteur de la dîme;Rare;Pion;0;1 Fil + 1 Khim;2;2;1 H V;3 D;Passif : les cartes de votre adversaire coûtent 1 $ de plus.;Humain;Renard;Filitus + Khim Tay;2;Modifié;Ancien Percepteur (+1 $ → +1 faveur).
 filitus-martyr;Filitus;Martyr;Rare;Pion;0;2 Fil + 1 Héra;1;6;1 H V;1 H V;Passif : les dégâts subis par les pions alliés adjacents sont subis par le Martyr à leur place.;Humain;Gardien;Filitus + Héra;2;Nouveau;Reprend l'idée de l'Horreur digitale à l'échelle d'un pion.
 filitus-colosse-aux-chaines;Filitus;Colosse aux chaînes;Rare;Pion;0;2 Fil + 2 Ren;1;5;1 H V;1 H V;"Passif : Magnétique.
 Actif : attirez un pion jusqu'à 5 cases en ligne droite.";Golem;Gardien;Filitus + Renanda;2;Repris;Ancien Colosse magnétique.
@@ -202,7 +202,7 @@ filitus-sanatorium-des-fievres;Filitus;Sanatorium des fièvres;Rare;Bâtiment;2;
 Actif : sacrifiez un pion allié pour soigner 2 PV à tous vos autres pions.";;;Filitus + Héra;2;Nouveau;
 filitus-le-moissonneur-d-airain;Filitus;Le Moissonneur d'airain;Épique;Pion;0;7;6;6;1 H V D;1 H V D;"Passif : Riposte, Bouclier, Blindé.
 Actif : regagne Bouclier.";Golem;Colosse;Filitus;1;Repris;Ancien Moissonneur, payé en faveurs seules (3 $ + hybride → 7 faveurs Filitus).
-filitus-compagnon-d-airain;Filitus;Compagnon d'airain;Épique;Pion;0;4;1;1;1 H V D;1 H V D;"Passif : chaque fois qu'un autre pion allié est soigné ou attaque, gagne +1 ATK et +1 PV (maximum +8).
+filitus-compagnon-d-airain;Filitus;Compagnon d'airain;Épique;Pion;0;4;1;1;1 H V D;1 H V D;"Passif : chaque fois qu'un autre pion allié est soigné ou attaque, gagne +1 ATK et +1 PV.
 Actif : transfère tous ses bonus à un pion allié adjacent.";Golem;;Filitus;1;Plafonné;Ancien Robot de compagnie. Plafond +8 ajouté.
 filitus-l-elue;Filitus;L'Élue;Épique;Pion;0;5;0;1;0;0;"Passif : ne peut ni attaquer ni se déplacer.
 Passif : gagne +1 ATK et +1 PV chaque fois qu'un pion allié est soigné.
@@ -227,7 +227,8 @@ renanda-chevalier;Renanda;Chevalier;Commun;Pion;0;0;2;4;3 H V;1 H V;Passif : apr
 renanda-guerrier;Renanda;Guerrier;Commun;Pion;0;0;4;3;2 H V;1 H V;Passif : lorsque ce pion meurt, posez un piège Bombe sur sa case.;Pirate, Guerrier;Guerrier;Renanda;3;Complété;Effet ajouté (case vide).
 renanda-archer;Renanda;Archer;Commun;Pion;0;0;2;1;1 H V;4 H V;Passif : peut se déplacer d'une case après avoir attaqué.;Pirate, Archer;Archer;Renanda;3;Complété;Exception volontaire à la règle « pas de mouvement après l'attaque » : c'est l'identité de Renanda.
 renanda-mecanicienne-de-bord;Renanda;Mécanicienne de bord;Commun;Pion;0;1;1;1;1 D;1 D;Actif : déplacez un pion allié adjacent d'une case.;Pirate, Mage;Renard;Renanda;3;Complété;« Mage » sans effet dans ta feuille.
-renanda-danseuse-mecanique;Renanda;Danseuse mécanique;Commun;Pion;0;2;3;2;L;1 H V;Passif : saute par-dessus les pions pendant son déplacement.;Automate;Cavalier;Renanda;3;Repris;Ancienne Danseuse mécanique du Steam.
+renanda-danseuse-mecanique;Renanda;Danseuse mécanique;Commun;Pion;0;2;3;2;L;1 H V;"Passif : saute par-dessus les pions pendant son déplacement.
+Passif : peut se déplacer après avoir attaqué.";Automate;Cavalier;Renanda;3;Repris;Ancienne Danseuse mécanique du Steam.
 renanda-bombe-vivante;Renanda;Bombe vivante;Commun;Pion;0;1;1;1;3 H V;1 H V;"Passif : lorsque ce pion meurt, il inflige 2 dégâts à tous les pions des 8 cases qui l'entourent.
 Actif : se détruit.";Automate;Bombardier;Renanda;3;Modifié;Zone réduite d'un carré de 2 cases à 1 case autour.
 renanda-tourelle;Renanda;Tourelle;Commun;Pion;0;3;4;2;1 H;4 V;Passif : Explosif.;Pion bâtiment;Bombardier;Renanda;3;Repris;Ancienne Tourelle (2 $ + 4 → 3 faveurs).
@@ -235,7 +236,7 @@ renanda-abordeur;Renanda;Abordeur;Commun;Pion;0;2;3;2;2 H V;1 H V;Passif : Rapid
 renanda-grappin;Renanda;Grappin;Commun;Pion;0;2;1;3;1 H V;3 H V;Actif : attirez vers lui un pion adverse situé en ligne droite à 3 cases ou moins.;Pirate;;Renanda;3;Nouveau;
 renanda-contrebandiere;Renanda;Contrebandière;Commun;Pion;0;1 Ren + 1 Khim;2;2;2 H V;1 H V;"Passif : Camouflage.
 Actif : échangez une carte de votre main avec une carte au hasard de la main adverse.";Pirate;;Renanda + Khim Tay;3;Nouveau;Reprend l'ancien sort Turbine.
-renanda-chaine-d-ancre;Renanda;Chaîne d'ancre;Commun;Sort;0;1;;;;;Jusqu'à la fin de son prochain tour, le pion ciblé ne peut se déplacer que d'une case et devient Ancré.;;;Renanda;3;Nouveau;Ancienne Chaîne, limitée à un tour.
+renanda-chaine-d-ancre;Renanda;Chaîne d'ancre;Commun;Sort;0;1;;;;;Jusqu'à la fin de son prochain tour, le pion ciblé ne peut plus se déplacer.;;;Renanda;3;Nouveau;Ancienne Chaîne, limitée à un tour.
 renanda-poudre-noire;Renanda;Poudre noire;Commun;Sort;0;1;;;;;Un pion allié gagne +1 ATK, puis piochez une carte.;;;Renanda;3;Nouveau;Ancienne Arme à feu.
 renanda-bombe;Renanda;Bombe;Commun;Sort;0;1;;;;;Posez un piège Bombe sur une case hors des zones de déploiement : le premier pion qui y entre subit 3 dégâts.;;;Renanda;3;Repris;
 renanda-jet-de-vapeur;Renanda;Jet de vapeur;Commun;Sort;0;2;;;;;Repoussez tous les pions adverses de 2 cases vers leur camp.;;;Renanda;3;Nouveau;Ancienne Vapeur.
@@ -290,7 +291,7 @@ renanda-leviathan-d-acier;Renanda;Léviathan d'acier;Épique;Pion;0;7;6;6;2 H V;
 renanda-saboteuse;Renanda;Saboteuse;Épique;Pion;0;4;1;2;2 H V;1 H V;"Passif : Camouflage.
 Passif : vos pièges infligent +2 dégâts.
 Actif : posez un piège Bombe sur une case à 3 cases ou moins.";Pirate;;Renanda;1;Modifié;Ancienne poseuse de bombes du Steam, renforcée d'un passif.
-renanda-rouage-sacre;Renanda;Rouage sacré;Épique;Sort;0;5;;;;;La prochaine carte (pion ou sort) que vous jouez ce tour est jouée deux fois.;;;Renanda;1;Repris;
+renanda-rouage-sacre;Renanda;Rouage sacré;Épique;Sort;0;5;;;;;Le prochain sort que vous jouez ce tour est joué deux fois.;;;Renanda;1;Repris;
 renanda-bordee;Renanda;Bordée;Épique;Sort;0;7;;;;;Tous vos pions gagnent Double attaque ce tour.;;;Renanda;1;Nouveau;Coup de grâce (OTK). À tester en priorité.
 renanda-savoir-multiple;Renanda;Savoir multiple;Épique;Sort;0;2 Ren + 2 Khim + 2 Fil;;;;;Piochez une carte pour chaque type de faveur que vous possédez (4 au maximum).;;;Renanda + Khim Tay + Filitus;1;Repris;
 renanda-grande-maree;Renanda;Grande marée;Épique;Sort;0;2 Ren + 2 Héra + 2 Fil;;;;;Repoussez tous les pions adverses de 3 cases vers leur camp, puis faites avancer tous vos pions de 2 cases.;;;Renanda + Héra + Filitus;1;Nouveau;

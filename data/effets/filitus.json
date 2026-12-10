@@ -280,7 +280,7 @@
     ]
   },
   "filitus-moisson": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "dbfac38c",
     "mots_cles": [],
     "capacites": [
@@ -296,10 +296,11 @@
         ]
       }
     ],
-    "question": "Donnée à vérifier : Moisson ne coûte rien (0 $, 0 faveur) et rapporte 2 faveurs Filitus, soit un gain net sans contrepartie. La note dit « adaptée au coût en faveurs seules » : un coût a-t-il été oublié ? Traduite telle quelle en attendant."
+    "question": "Donnée à vérifier : Moisson ne coûte rien (0 $, 0 faveur) et rapporte 2 faveurs Filitus, soit un gain net sans contrepartie. La note dit « adaptée au coût en faveurs seules » : un coût a-t-il été oublié ? Traduite telle quelle en attendant.",
+    "reponse": "Moisson est valide. C'est une carte d'accélération."
   },
   "filitus-paix-de-filitus": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "d569705b",
     "mots_cles": [],
     "capacites": [
@@ -311,13 +312,15 @@
             "joueur": "tous",
             "deck": "filitus",
             "duree": {
-              "tours": 2
+              "tours": 4
             }
           }
-        ]
+        ],
+        "note": "Réponse de Julian : un tour de jeu est un tour global (vous et l'adversaire) ; 2 tours = 4 tours de joueur."
       }
     ],
-    "question": "« Pendant 2 tours » : le sort se joue après la pioche du tour. Interprétation retenue : les 2 tours suivants (celui de l'adversaire puis le vôtre), soit une pioche imposée pour chaque joueur. Ou bien 2 tours de chaque joueur ?"
+    "question": "« Pendant 2 tours » : le sort se joue après la pioche du tour. Interprétation retenue : les 2 tours suivants (celui de l'adversaire puis le vôtre), soit une pioche imposée pour chaque joueur. Ou bien 2 tours de chaque joueur ?",
+    "reponse": "Non, 1 tours de jeu est un tour globale : toi + adversaire."
   },
   "filitus-grace-collective": {
     "statut": "traduite",
@@ -594,12 +597,12 @@
     ]
   },
   "filitus-titan-d-airain": {
-    "statut": "a_relire",
-    "empreinte": "e25100eb",
+    "statut": "traduite",
+    "empreinte": "92470f30",
     "mots_cles": [],
     "capacites": [
       {
-        "declencheur": "aura",
+        "declencheur": "arrivee",
         "effets": [
           {
             "brique": "fixer_stats",
@@ -612,13 +615,15 @@
               "facteur": 2
             }
           }
-        ]
+        ],
+        "note": "Réponse de Julian : X est fixé à l'arrivée seulement, sans mise à jour ensuite."
       }
     ],
-    "question": "X compte vos bâtiments et vos pions bâtiments (le Titan, Golem, n'en est pas un). Sans aucun bâtiment, X = 0 : le Titan est-il éliminé dès son arrivée (interprétation retenue), et perd-il des PV quand un bâtiment est détruit (oui, PV = 2X moins les dégâts subis) ?"
+    "question": "X compte vos bâtiments et vos pions bâtiments (le Titan, Golem, n'en est pas un). Sans aucun bâtiment, X = 0 : le Titan est-il éliminé dès son arrivée (interprétation retenue), et perd-il des PV quand un bâtiment est détruit (oui, PV = 2X moins les dégâts subis) ?",
+    "reponse": "Uniquement lors de l'arrivé en jeu. Si de nouvelle carte arrivent dans le cimétière, son attaque et sa vie ne pas mise à jour."
   },
   "filitus-trebuchet": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "25750828",
     "mots_cles": [
       "Rayon X"
@@ -632,10 +637,12 @@
             "contre": "batiment",
             "facteur": 2
           }
-        ]
+        ],
+        "note": "Réponse de Julian : le doublement touche aussi les pions bâtiments."
       }
     ],
-    "question": "Le Trébuchet double ses dégâts aux « bâtiments », alors que la Baliste et le Bélier de siège précisent « bâtiments et pions bâtiments ». Interprétation retenue : au mot près, les bâtiments seulement. Faut-il inclure les pions bâtiments ?"
+    "question": "Le Trébuchet double ses dégâts aux « bâtiments », alors que la Baliste et le Bélier de siège précisent « bâtiments et pions bâtiments ». Interprétation retenue : au mot près, les bâtiments seulement. Faut-il inclure les pions bâtiments ?",
+    "reponse": "Oui, inclue les batiments."
   },
   "filitus-abbesse-de-filitus": {
     "statut": "traduite",
@@ -656,8 +663,8 @@
     ]
   },
   "filitus-percepteur-de-la-dime": {
-    "statut": "a_relire",
-    "empreinte": "8b878ba7",
+    "statut": "traduite",
+    "empreinte": "3582ab7f",
     "mots_cles": [],
     "capacites": [
       {
@@ -667,12 +674,15 @@
             "brique": "modifier_cout",
             "cartes": "toutes",
             "valeur": 1,
-            "joueur": "adversaire"
+            "joueur": "adversaire",
+            "monnaie": "dollars"
           }
-        ]
+        ],
+        "note": "Réponse de Julian : +1 $ (et non +1 faveur) sur chaque carte adverse."
       }
     ],
-    "question": "+1 faveur de quel deck ? Interprétation retenue : du deck de la carte (pour une hybride, au choix de celui qui paie) ; les cartes universelles et les bâtiments communs, payés uniquement en dollars, ne sont pas affectés."
+    "question": "+1 faveur de quel deck ? Interprétation retenue : du deck de la carte (pour une hybride, au choix de celui qui paie) ; les cartes universelles et les bâtiments communs, payés uniquement en dollars, ne sont pas affectés.",
+    "reponse": "change par +1 dollars de plus."
   },
   "filitus-martyr": {
     "statut": "traduite",
@@ -697,7 +707,7 @@
     ]
   },
   "filitus-colosse-aux-chaines": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "9beca12c",
     "mots_cles": [
       "Magnétique"
@@ -720,7 +730,8 @@
         ]
       }
     ],
-    "question": "« Attirez un pion jusqu'à 5 cases en ligne droite » : interprétation retenue, un pion (allié ou adverse) situé en ligne droite à 5 cases au plus est attiré jusqu'à être adjacent au Colosse (ou arrêté par un obstacle). Les Empereurs sont exclus (convention G3)."
+    "question": "« Attirez un pion jusqu'à 5 cases en ligne droite » : interprétation retenue, un pion (allié ou adverse) situé en ligne droite à 5 cases au plus est attiré jusqu'à être adjacent au Colosse (ou arrêté par un obstacle). Les Empereurs sont exclus (convention G3).",
+    "reponse": "Je confirme ton interprétation."
   },
   "filitus-treve-sacree": {
     "statut": "traduite",
@@ -1025,32 +1036,30 @@
   },
   "filitus-compagnon-d-airain": {
     "statut": "effet_special",
-    "empreinte": "812be0d1",
+    "empreinte": "274e846f",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "allie_soigne",
-        "note": "Autre pion allié seulement ; le maximum de +8 est commun aux deux déclencheurs.",
+        "note": "Réponse de Julian : pas de plafond. Autre pion allié seulement.",
         "effets": [
           {
             "brique": "modifier_stats",
             "cible": "soi",
             "atk": 1,
-            "pv": 1,
-            "max_cumul": 8
+            "pv": 1
           }
         ]
       },
       {
         "declencheur": "allie_attaque",
-        "note": "Le maximum de +8 est commun aux deux déclencheurs.",
+        "note": "Réponse de Julian : pas de plafond.",
         "effets": [
           {
             "brique": "modifier_stats",
             "cible": "soi",
             "atk": 1,
-            "pv": 1,
-            "max_cumul": 8
+            "pv": 1
           }
         ]
       },
@@ -1065,7 +1074,8 @@
         ]
       }
     ],
-    "question": "Le pion qui reçoit les bonus transférés est-il soumis au plafond de +8 (interprétation retenue : non, le plafond ne concerne que le Compagnon) ? Le Compagnon peut-il ensuite regagner jusqu'à +8 (oui) ?"
+    "question": "Le pion qui reçoit les bonus transférés est-il soumis au plafond de +8 (interprétation retenue : non, le plafond ne concerne que le Compagnon) ? Le Compagnon peut-il ensuite regagner jusqu'à +8 (oui) ?",
+    "reponse": "enlève le plafond."
   },
   "filitus-l-elue": {
     "statut": "traduite",
@@ -1177,7 +1187,8 @@
         ]
       }
     ],
-    "question": "Comment un pion entre-t-il dans la Tour et en sort-il (interprétation retenue : il s'y déplace comme sur une case adjacente, et en sort par un déplacement normal) ? Peut-il attaquer depuis la Tour (non) ? Si la Tour est détruite, le pion est posé sur sa case (oui)."
+    "question": "Comment un pion entre-t-il dans la Tour et en sort-il (interprétation retenue : il s'y déplace comme sur une case adjacente, et en sort par un déplacement normal) ? Peut-il attaquer depuis la Tour (non) ? Si la Tour est détruite, le pion est posé sur sa case (oui).",
+    "reponse": "Je confirme ton interprétation."
   },
   "filitus-reliquaire-vivant": {
     "statut": "traduite",
@@ -1253,7 +1264,7 @@
     ]
   },
   "filitus-perfection": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "882cbded",
     "mots_cles": [],
     "capacites": [
@@ -1272,7 +1283,8 @@
         ]
       }
     ],
-    "question": "Pour un pion blessé, doubler les PV double-t-il les PV actuels et le maximum (interprétation retenue), ou seulement le maximum ?"
+    "question": "Pour un pion blessé, doubler les PV double-t-il les PV actuels et le maximum (interprétation retenue), ou seulement le maximum ?",
+    "reponse": "il double ses points de vie actuelle."
   },
   "filitus-concile-des-trois": {
     "statut": "traduite",
@@ -1302,7 +1314,7 @@
     ]
   },
   "filitus-sanctuaire-inviolable": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "f43e3062",
     "mots_cles": [],
     "capacites": [
@@ -1323,7 +1335,8 @@
         ]
       }
     ],
-    "question": "« Ne peuvent pas être déplacés » vise-t-il seulement les déplacements forcés par des effets (interprétation retenue : vos pions se déplacent normalement en phase 4) ? Les pertes de PV des cases infectées sont-elles aussi évitées (oui, retenu) ?"
+    "question": "« Ne peuvent pas être déplacés » vise-t-il seulement les déplacements forcés par des effets (interprétation retenue : vos pions se déplacent normalement en phase 4) ? Les pertes de PV des cases infectées sont-elles aussi évitées (oui, retenu) ?",
+    "reponse": "seulement les déplacement forcés."
   },
   "filitus-soleil-des-cloitres": {
     "statut": "traduite",

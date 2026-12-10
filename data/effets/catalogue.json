@@ -336,7 +336,7 @@
       "options": [
         "duree"
       ],
-      "description": "Change la façon de se déplacer : sauter (par-dessus les pions), apres_attaque (1 case après avoir attaqué)."
+      "description": "Change la façon de se déplacer : sauter (par-dessus les pions), apres_attaque (1 case après avoir attaqué), deplacer_apres_attaque (son déplacement normal peut suivre son attaque)."
     },
     "attaques_supplementaires": {
       "requis": [
@@ -372,7 +372,7 @@
         "minimum",
         "monnaie"
       ],
-      "description": "Change le coût. cartes : une valeur de cartes_visees ou {\"deck\": ...}. valeur \"gratuit\" = coût 0. portee : prochaine_carte, toutes, une_carte_main. monnaie : faveurs ou toutes."
+      "description": "Change le coût. cartes : une valeur de cartes_visees ou {\"deck\": ...}. valeur \"gratuit\" = coût 0. portee : prochaine_carte, toutes, une_carte_main. monnaie : faveurs, dollars (hausse en dollars) ou toutes."
     },
     "jouer_gratuitement": {
       "requis": [
@@ -728,5 +728,12 @@
       "infecter": true,
       "description": "Le premier pion qui entre sur la case subit 2 dégâts et la case devient infectée."
     }
+  },
+  "reponses_generales": {
+    "G1": "Tout mot-clé « piocher » ne fait piocher qu'une carte (celle du dessus d'un deck au choix) ; regarder 3 cartes n'a lieu qu'à la pioche du début de tour.",
+    "G2": "Des dégâts ordinaires (Bouclier et Blindé s'appliquent).",
+    "G3": "Les Empereurs sont des pions de type Empereur, mais un effet qui cible « un pion » ne peut pas les viser : il faut que la carte précise « pion ou Empereur ».",
+    "G4": "Gagner des PV augmente les PV sans plafond.",
+    "G5": "On ne peut simplement pas la jouer : pour jouer la carte, il faut une case de déploiement libre."
   }
 }

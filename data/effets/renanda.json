@@ -37,7 +37,7 @@
     ]
   },
   "renanda-archer": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "eba9f151",
     "question": "Le déplacement d'une case après l'attaque compte-t-il dans la limite de 3 pions déplacés ? Interprétation retenue : non, c'est un déplacement supplémentaire de ce pion, possible même s'il ne s'était pas déplacé avant d'attaquer.",
     "mots_cles": [],
@@ -52,7 +52,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Je confirme ton interprétation."
   },
   "renanda-mecanicienne-de-bord": {
     "statut": "traduite",
@@ -77,8 +78,8 @@
     ]
   },
   "renanda-danseuse-mecanique": {
-    "statut": "a_relire",
-    "empreinte": "858737f5",
+    "statut": "traduite",
+    "empreinte": "9b54f6fc",
     "question": "Son déplacement est déjà un saut en L, qui passe par-dessus les pions : le passif « saute par-dessus les pions » n'ajoute rien. Interprétation retenue : traduit tel quel (sans effet supplémentaire) ; faut-il lui donner un autre passif ou un autre déplacement ?",
     "mots_cles": [],
     "capacites": [
@@ -89,10 +90,17 @@
             "brique": "deplacement_special",
             "cible": "soi",
             "mode": "sauter"
+          },
+          {
+            "brique": "deplacement_special",
+            "cible": "soi",
+            "mode": "deplacer_apres_attaque"
           }
-        ]
+        ],
+        "note": "Réponse de Julian : elle peut aussi se déplacer après avoir attaqué."
       }
-    ]
+    ],
+    "reponse": "chache son passif, elle peut se déplacer après avoir attaqué aussi."
   },
   "renanda-bombe-vivante": {
     "statut": "traduite",
@@ -183,8 +191,8 @@
     ]
   },
   "renanda-chaine-d-ancre": {
-    "statut": "a_relire",
-    "empreinte": "edcedc97",
+    "statut": "traduite",
+    "empreinte": "6ac12a1c",
     "question": "Donner Ancré à un pion adverse le protège ensuite de vos propres repousser, attirer et échanger jusqu'à la fin de son prochain tour. Interprétation retenue : la carte peut viser n'importe quel pion, comme écrit ; est-ce voulu ?",
     "mots_cles": [],
     "capacites": [
@@ -192,26 +200,22 @@
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "limiter_deplacement",
+            "brique": "interdire",
             "cible": {
               "qui": "choix",
               "objet": "pion",
               "camp": "tous"
             },
-            "cases": 1,
-            "duree": "fin_de_son_prochain_tour"
-          },
-          {
-            "brique": "donner_mot_cle",
-            "cible": {
-              "qui": "cible_precedente"
-            },
-            "mot_cle": "Ancré",
+            "actions": [
+              "deplacer"
+            ],
             "duree": "fin_de_son_prochain_tour"
           }
-        ]
+        ],
+        "note": "Réponse de Julian : le pion ne peut plus du tout se déplacer pendant son prochain tour."
       }
-    ]
+    ],
+    "reponse": "chaque l'effet de la carte : le pion ne peut plus du tout se déplacer pendant 1 tour."
   },
   "renanda-poudre-noire": {
     "statut": "traduite",
@@ -481,7 +485,7 @@
     ]
   },
   "renanda-salle-des-machines": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "6e052304",
     "question": "Le pion doit-il avoir déjà utilisé son actif ce tour ? Interprétation retenue : oui, il l'utilise une seconde fois (en payant de nouveau son coût éventuel) ; un pion qui a attaqué ce tour ne peut toujours pas utiliser son actif.",
     "mots_cles": [],
@@ -512,7 +516,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Je confirme ton interprétation."
   },
   "renanda-chantier-naval": {
     "statut": "traduite",
@@ -617,7 +622,7 @@
     ]
   },
   "renanda-ferrailleur": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "2a014b92",
     "mots_cles": [],
     "capacites": [
@@ -631,7 +636,8 @@
         ]
       }
     ],
-    "question": "Donnée à vérifier : le Ferrailleur est de type « Pion bâtiment » mais se déplace (1 H V) et n'a pas d'archétype. Interprétation retenue : il garde son déplacement et compte comme pion bâtiment (Baliste, Bélier, Titan d'airain). Est-ce voulu ?"
+    "question": "Donnée à vérifier : le Ferrailleur est de type « Pion bâtiment » mais se déplace (1 H V) et n'a pas d'archétype. Interprétation retenue : il garde son déplacement et compte comme pion bâtiment (Baliste, Bélier, Titan d'airain). Est-ce voulu ?",
+    "reponse": "Je confirme ton interprétation."
   },
   "renanda-navigatrice-des-brumes": {
     "statut": "traduite",
@@ -986,7 +992,7 @@
     ]
   },
   "renanda-meerymah-tueuse-de-dieu": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "b9edda4b",
     "question": "Le déplacement gagné après une élimination compte-t-il dans la limite de 3 pions déplacés, et peut-elle se déplacer alors qu'elle a déjà attaqué ? Interprétation retenue : non (déplacement en plus de la limite) et oui (c'est le but de l'effet), deux fois par tour au plus.",
     "mots_cles": [],
@@ -1017,7 +1023,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Je confirme ton interprétation."
   },
   "renanda-errol-capitaine-du-leviathan": {
     "statut": "traduite",
@@ -1199,7 +1206,7 @@
   },
   "renanda-rouage-sacre": {
     "statut": "effet_special",
-    "empreinte": "7896517d",
+    "empreinte": "cd32d4a3",
     "question": "Que signifie « jouée deux fois » pour un pion ? Interprétation retenue : le pion est posé, puis une copie exacte est invoquée sur une autre case libre de la zone de déploiement (la copie n'est pas une carte et ne va pas au cimetière) ; un sort applique deux fois tout son effet, avec de nouveaux choix de cibles.",
     "mots_cles": [],
     "capacites": [
@@ -1209,11 +1216,12 @@
           {
             "brique": "special",
             "gestionnaire": "renanda-rouage-sacre",
-            "resume": "La prochaine carte (pion ou sort) jouée ce tour est jouée deux fois."
+            "resume": "Le prochain sort joué ce tour est joué deux fois (réponse de Julian : sorts seulement)."
           }
         ]
       }
-    ]
+    ],
+    "reponse": "effet uniquement pour les sorts."
   },
   "renanda-bordee": {
     "statut": "traduite",
