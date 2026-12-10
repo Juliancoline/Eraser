@@ -1,5 +1,0 @@
-
-> les-quatre-decks@0.1.0 start
-> node --experimental-strip-types src/serveur/serveur.ts
-
-Les Quatre Decks : serveur prêt sur http://localhost:3996 (0 partie(s) chargée(s)).
