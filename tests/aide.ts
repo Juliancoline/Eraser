@@ -3,7 +3,7 @@
 import { appliquer, creerPartie, poserPion } from '../src/moteur/partie.ts';
 import { modele } from '../src/moteur/cartes.ts';
 import { recalculer } from '../src/moteur/derive.ts';
-import type { Action, Batiment, Etat, IdJoueur, OptionsRegles, Phase, Pion } from '../src/moteur/types.ts';
+import type { Action, Batiment, Etat, Evenement, IdJoueur, OptionsRegles, Phase, Pion } from '../src/moteur/types.ts';
 
 export const autre = (j: IdJoueur): IdJoueur => (j === 0 ? 1 : 0);
 
@@ -69,4 +69,36 @@ export function fixerStats(e: Etat, p: Pion, stats: { atk?: number; pv?: number 
   if (stats.atk !== undefined) q.base.atk = stats.atk;
   if (stats.pv !== undefined) { q.base.pvMax = stats.pv; q.pv = stats.pv; }
   recalculer(e);
+}
+
+/** Applique une action et renvoie aussi les événements. */
+export function jouerAvec(etat: Etat, action: Action): { etat: Etat; evenements: Evenement[] } {
+  return appliquer(etat, action);
+}
+
+/** Répond aux choix en attente, dans l'ordre (index d'option, -1 pour refuser), et renvoie l'état final. */
+export function choisir(etat: Etat, ...options: number[]): Etat {
+  for (const option of options) {
+    if (!etat.decision) throw new Error(`Aucun choix en attente (option ${option}).`);
+    etat = appliquer(etat, { type: 'choisir', joueur: etat.decision.joueur, option }).etat;
+  }
+  return etat;
+}
+
+/** Index de l'option du choix en attente qui désigne ce pion, ce bâtiment, cette case, ce deck ou ce libellé. */
+export function option(etat: Etat, quoi: { pion?: string; batiment?: string; case?: { x: number; y: number }; deck?: string; choix?: string; carte?: string; nombre?: number }): number {
+  const d = etat.decision;
+  if (!d) throw new Error('Aucun choix en attente.');
+  const i = d.options.findIndex((o) =>
+    ('pion' in o && o.pion === quoi.pion) || ('batiment' in o && o.batiment === quoi.batiment)
+    || ('case' in o && quoi.case !== undefined && o.case.x === quoi.case.x && o.case.y === quoi.case.y)
+    || ('deck' in o && o.deck === quoi.deck) || ('choix' in o && o.choix === quoi.choix)
+    || ('carte' in o && (o.carte.uid === quoi.carte || o.carte.modele === quoi.carte)) || ('nombre' in o && o.nombre === quoi.nombre));
+  if (i < 0) throw new Error(`Option absente : ${JSON.stringify(quoi)} parmi ${JSON.stringify(d.options)}`);
+  return i;
+}
+
+/** Pion par uid dans l'état courant (les états sont copiés à chaque action). */
+export function pion(etat: Etat, uid: string): Pion | undefined {
+  return etat.pions.find((p) => p.uid === uid);
 }

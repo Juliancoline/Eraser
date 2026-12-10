@@ -60,6 +60,29 @@ export function pionDepuisModele(m: Modele, proprietaire: IdJoueur, c: Case, car
   };
 }
 
+/**
+ * Copie exacte d'un pion (Résurrection impie) : son état actuel (caractéristiques de base, PV restants, mots-clés),
+ * posée sur une case libre. La copie n'est pas une carte : éliminée, elle disparaît comme un jeton.
+ */
+function invoquerCopie(x: Exec, b: Brique): Ref[] | null {
+  const { e, t, ev } = x;
+  const j = t.joueur;
+  const cibles = designer(x, b.quoi, 'Choisissez le pion à copier');
+  const p = cibles.map((r) => pionDe(e, r)).find(Boolean);
+  if (!p) return null;
+  const libres = casesEmplacement(x, b.ou).filter((c) => Array.from({ length: p.largeur }, (_, i) => ({ x: c.x + i, y: c.y })).every((d) => d.x < TAILLE && caseLibre(e, d)));
+  if (!libres.length) { sansCible(x); return null; }
+  const [c] = choisirCases(x, libres, 1, `Choisissez la case de la copie de ${p.nom}`);
+  const copie = creerPion(e, {
+    modele: p.modele, nom: p.nom, proprietaire: j, x: c.x, y: c.y, largeur: p.largeur, atk: p.base.atk, pv: p.base.pvMax,
+    deplacement: p.base.deplacement, portee: p.base.portee, motsCles: p.base.motsCles, types: p.base.types, carte: null, empereur: null,
+  });
+  copie.pv = Math.min(p.pv, copie.pvMax);
+  copie.cumuls = { ...p.cumuls };
+  ev.push({ type: 'invocation', joueur: j, pion: copie.uid, modele: copie.modele, case: { ...c } });
+  return [{ pion: copie.uid }];
+}
+
 // ---------------------------------------------------------------- durées
 
 function prochainTourDe(e: Etat, j: IdJoueur): number {
@@ -957,7 +980,9 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         carte = main[demander(x, { consigne: 'Choisissez la carte dont le coût baisse.', options: main.map((c) => ({ carte: c })) })].uid;
       } else if (cartes === 'main' && portee === 'prochaine_carte') prochaine = true;
       else if (cartes && typeof cartes === 'object' && 'deck' in (cartes as object)) deck = (cartes as { deck: string }).deck;
-      else if (cartes !== 'main' && cartes !== 'toutes') {
+      else if (cartes === 'deck_choisi') {
+        deck = DECKS[demander(x, { consigne: 'Choisissez le deck dont les cartes coûtent moins cher.', options: DECKS.map((d) => ({ deck: d })) })];
+      } else if (cartes !== 'main' && cartes !== 'toutes') {
         ev.push({ type: 'effet_non_implemente', joueur: j, source: t.source ?? t.modele, modele: t.modele, brique: 'modifier_cout' });
         return null;
       }
@@ -1010,6 +1035,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
     }
 
     case 'invoquer': {
+      if (b.quoi && typeof b.quoi === 'object') return invoquerCopie(x, b);
       const quoi = String(b.quoi);
       const jeton = JETONS.get(quoi);
       if (!jeton) {
