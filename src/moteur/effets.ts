@@ -285,8 +285,9 @@ function designer(x: Exec, selBrut: unknown, consigne: string, opt: OptionsCible
       const s = objetSource(e, o);
       return s ? [('x' in s ? { pion: s.uid } : { batiment: s.uid })] : [];
     }
-    case 'evenement': return t.contexte.evenement ? enCases([t.contexte.evenement]).filter(existe) : [];
-    case 'cible_attaque': return t.contexte.cibleAttaque ? enCases([t.contexte.cibleAttaque]).filter(existe) : [];
+    // opt.garder s'applique aussi ici : un pion Ancré adverse n'est pas repoussé par « repousse sa cible ».
+    case 'evenement': return t.contexte.evenement ? enCases([t.contexte.evenement]).filter(existe).filter(opt.garder ?? (() => true)) : [];
+    case 'cible_attaque': return t.contexte.cibleAttaque ? enCases([t.contexte.cibleAttaque]).filter(existe).filter(opt.garder ?? (() => true)) : [];
     case 'cible_precedente':
       if (objet === 'case') return (t.contexte.casesPrecedentes ?? []).map((c) => ({ case: c }));
       return t.contexte.precedentes.filter(existe);

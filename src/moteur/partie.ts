@@ -436,7 +436,8 @@ export function raisonNePeutPasBouger(e: Etat, p: Pion): string | null {
   if (p.aBouge && !apresAttaque) return 'Déjà déplacé ce tour.';
   if (p.deplacement.cases === 0) return 'Immobile.';
   if (estImmobilise(e, p)) return 'Immobilisé par un pion Magnétique.';
-  if (!aMotCle(p, 'Rapide') && !e.pionsDeplaces.includes(p.uid) && e.pionsDeplaces.length >= e.options.deplacementsParTour) {
+  // Le déplacement après l'attaque (Archer de Renanda) est supplémentaire : il ne compte pas dans la limite du tour.
+  if (!apresAttaque && !aMotCle(p, 'Rapide') && !e.pionsDeplaces.includes(p.uid) && e.pionsDeplaces.length >= e.options.deplacementsParTour) {
     return `${e.options.deplacementsParTour} pions déjà déplacés ce tour.`;
   }
   return null;
@@ -479,10 +480,11 @@ function deplacer(e: Etat, j: IdJoueur, id: string, vers: Case): Evenement[] {
   const possibles = destinationsDu(e, p);
   if (!possibles.some((c) => memeCase(c, vers))) throw new ErreurRegle('Case hors de portée de déplacement.');
   const de = { x: p.x, y: p.y };
-  if (deplacementApresAttaque(p)) p.deplaceApresAttaque = true;
+  const apresAttaque = deplacementApresAttaque(p);
+  if (apresAttaque) p.deplaceApresAttaque = true;
   const saut = p.deplacement.saut && !p.deplaceApresAttaque;
   p.x = vers.x; p.y = vers.y; p.aBouge = true;
-  if (!aMotCle(p, 'Rapide') && !e.pionsDeplaces.includes(p.uid)) e.pionsDeplaces.push(p.uid);
+  if (!apresAttaque && !aMotCle(p, 'Rapide') && !e.pionsDeplaces.includes(p.uid)) e.pionsDeplaces.push(p.uid);
   const evenements: Evenement[] = [{ type: 'deplacement', pion: p.uid, de, vers: { ...vers } }];
   entrerCases(e, p, casesTraversees(e, p, de, saut), evenements);
   declencher(e, p, 'apres_deplacement', evenements);
