@@ -1,0 +1,126 @@
+/*
+  VOICE   : l'atelier d'un auteur de jeu, sobre ; les cartes parlent.
+  IDEA    : la table de jeu d'ERASER, étalée comme un classeur de cartes, avec une fiche d'édition posée à droite.
+  PICTURE : la grille des cartes, dessinées par le code du jeu, aux couleurs de leurs decks.
+  COLOUR  : fond sombre de la table (style.css du jeu), or pour l'action et l'étiquette « Modifiée », couleurs des decks.
+  LAYOUT  : barre de filtres collante, grille fluide, fiche latérale (plein écran sous 700 px).
+*/
+:root { --taille-carte: 10.5rem; }
+body { padding-bottom: 3rem; }
+
+claude-header.tete, .tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 1.5rem; padding: 1rem max(3vw, 14px) 0.4rem; }
+.tete .titre { display: flex; align-items: baseline; gap: 0.9rem; }
+.tete .logo { font-size: 1.5rem; }
+.tete h1 { font-size: 1.45rem; letter-spacing: 0.03em; }
+.etat { margin: 0; font-size: 0.86rem; color: var(--doux); }
+.etat.ok::before { content: "●"; color: var(--vert); margin-right: 0.4em; }
+.etat.absente::before, .etat.erreur::before { content: "●"; color: var(--cible); margin-right: 0.4em; }
+.etat.connexion::before { content: "●"; color: var(--or); margin-right: 0.4em; }
+
+.outils {
+  position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem;
+  padding: 0.6rem max(3vw, 14px); background: rgba(18, 16, 22, 0.92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--bord);
+}
+.outils input[type=search], .outils select, .editeur input, .editeur select, .editeur textarea {
+  font: inherit; font-size: 16px; color: var(--texte); background: #1b1820; border: 1px solid var(--bord); border-radius: 6px; padding: 0.45rem 0.6rem;
+}
+.outils input[type=search] { flex: 1 1 15rem; min-width: 12rem; }
+:is(input, select, textarea, button):focus-visible { outline: 2px solid var(--or); outline-offset: 1px; }
+.groupe { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.puce, .bascule {
+  min-height: 2.1rem; padding: 0.25rem 0.7rem; border-radius: 999px; border: 1px solid var(--bord); background: #221e29; font-size: 0.88rem;
+}
+.puce[aria-pressed="true"] { background: var(--or); color: #201808; border-color: var(--or); font-weight: 700; }
+.puce[class*="deck-"] { border-color: color-mix(in srgb, var(--c1) 60%, transparent); }
+.puce[class*="deck-"][aria-pressed="true"] { background: var(--c1); color: #fff; border-color: var(--c1); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+.bascule[aria-pressed="true"] { background: #3d3015; border-color: var(--or); color: var(--or); }
+.choix { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.88rem; color: var(--doux); }
+.taille input { accent-color: var(--or); width: 7rem; }
+.compte { margin: 0.7rem max(3vw, 14px) 0; color: var(--doux); font-size: 0.86rem; }
+
+.grille-cartes {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--taille-carte) + 0.6rem), 1fr));
+  gap: 1.4rem 0.8rem; padding: 0.9rem max(3vw, 14px); justify-items: center;
+}
+.tuile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
+.tuile .carte-jeu { --l: var(--taille-carte); }
+.tuile .carte-jeu:hover { transform: translateY(-0.35rem); box-shadow: 0 0 0 0.12em #fff8, 0 0.8em 1.6em rgba(0, 0, 0, 0.7); }
+.tuile.modifiee .carte-jeu { box-shadow: 0 0 0 0.2em var(--or), 0 0 1.2em rgba(226, 189, 98, 0.55), 0 0.35em 1em rgba(0, 0, 0, 0.65); }
+.tuile.ouverte .carte-jeu { box-shadow: 0 0 0 0.24em #fff, 0 0 1.4em rgba(255, 255, 255, 0.4); }
+.ruban {
+  position: absolute; top: -0.55rem; right: -0.3rem; z-index: 2; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 800;
+  background: linear-gradient(#f0cf7a, #c79a3a); color: #201808; box-shadow: 0 0.2rem 0.5rem rgba(0, 0, 0, 0.6); white-space: nowrap;
+}
+.pied-tuile { display: flex; justify-content: space-between; gap: 0.5rem; width: var(--taille-carte); font-size: 0.72rem; color: var(--doux); }
+.pied-tuile span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vide { grid-column: 1 / -1; color: var(--doux); padding: 2rem 0; }
+
+/* Fiche d'une carte */
+.editeur {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 40; width: min(640px, 100vw); display: grid; grid-template-rows: auto 1fr auto;
+  background: #19161e; border-left: 1px solid var(--bord); box-shadow: -1rem 0 2.5rem rgba(0, 0, 0, 0.6);
+  animation: glisser-fiche 0.22s ease;
+}
+
+.editeur[hidden] { display: none; }
+@keyframes glisser-fiche { from { transform: translateX(2rem); opacity: 0; } }
+.tete-editeur { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--bord); }
+.titre-fiche { flex: 1; min-width: 0; }
+.titre-fiche h2 { margin: 0; font-size: 1.3rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.titre-fiche code { font-size: 0.78rem; color: var(--texte); }
+.nav { min-width: 2.6rem; min-height: 2.6rem; border-radius: 8px; border: 1px solid var(--bord); background: #241f2b; font-size: 1rem; }
+.nav:hover { border-color: var(--or); }
+.defile { overflow-y: auto; padding: 0.9rem 1rem 1.4rem; }
+.apercus { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 1.2rem; padding: 0.4rem 0 1rem; }
+.apercus figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 0.45rem; }
+.apercus figcaption { font-size: 0.8rem; color: var(--doux); }
+.deja { margin: 0 0 0.9rem; padding: 0.5rem 0.7rem; border-radius: 6px; background: #3d3015; color: var(--or); font-size: 0.88rem; }
+.formulaire { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 0.9rem; }
+.champ { display: flex; flex-direction: column; gap: 0.25rem; text-align: left; }
+.champ.large { grid-column: 1 / -1; }
+.etiquette { font-size: 0.82rem; color: var(--doux); }
+.champ textarea { resize: vertical; line-height: 1.45; }
+.champ.change .etiquette { color: var(--or); font-weight: 700; }
+.champ.change :is(input, select, textarea) { border-color: var(--or); box-shadow: 0 0 0 1px var(--or); }
+.avant { font-size: 0.78rem; color: var(--doux); white-space: pre-wrap; }
+.avant:empty, .erreur:empty { display: none; }
+.erreur { font-size: 0.8rem; color: #ff8a7a; }
+.faveurs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+.faveur { display: flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.35rem; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--c1) 55%, transparent); }
+.faveur span { font-size: 0.75rem; font-weight: 800; color: var(--c1); }
+.faveur input { width: 100%; text-align: center; }
+.cases-decks { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
+.cases-decks label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.2rem; color: var(--c1); font-weight: 600; }
+.cases-decks input { width: 1.1rem; height: 1.1rem; accent-color: var(--c1); }
+.pied-editeur { padding: 0.7rem 1rem 0.9rem; border-top: 1px solid var(--bord); background: #1d1a23; }
+.statut-fiche { margin: 0 0 0.5rem; font-size: 0.86rem; color: var(--doux); }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.actions .bouton { min-height: 2.6rem; }
+.bouton.danger { border-color: #7a2c2c; color: #ffb3a8; }
+.alerte { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.6rem; padding: 0.5rem 0.7rem; border-radius: 6px; background: #4a2422; color: #ffd2cc; font-size: 0.9rem; }
+
+/* Résumé des modifications */
+.resume { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1rem; background: rgba(8, 6, 10, 0.72); }
+.resume[hidden] { display: none; }
+.resume .boite { width: min(860px, 100%); max-height: 90vh; display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem 1.1rem; border-radius: 10px; background: #19161e; border: 1px solid var(--bord); box-shadow: 0 1rem 3rem #000; }
+.tete-resume { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.tete-resume h2 { margin: 0; font-size: 1.2rem; }
+.liste-resume { overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; }
+.liste-resume h3 { margin: 0 0 0.35rem; font-size: 1rem; }
+.lien { background: none; border: none; padding: 0; color: var(--or); font-weight: 700; text-decoration: underline; text-underline-offset: 0.15em; }
+.liste-resume table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.liste-resume th { text-align: left; font-weight: 600; color: var(--doux); width: 11rem; padding: 0.3rem 0.5rem 0.3rem 0; vertical-align: top; }
+.liste-resume td { padding: 0.3rem 0.4rem; vertical-align: top; white-space: pre-wrap; border-top: 1px solid var(--bord); }
+.liste-resume .ancien { color: #c9a9a4; text-decoration: line-through; text-decoration-color: rgba(255, 120, 100, 0.5); }
+.liste-resume .nouveau { color: #b9f0cf; }
+.liste-resume .fleche { color: var(--or); width: 1.5rem; text-align: center; }
+
+#notification { top: auto; bottom: 1.2rem; background: #2e2a16; border-color: var(--or); }
+
+@media (max-width: 700px) {
+  .editeur { width: 100vw; border-left: none; }
+  .formulaire { grid-template-columns: minmax(0, 1fr); }
+  .faveurs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .liste-resume th { width: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .editeur { animation: none; } .tuile .carte-jeu:hover { transform: none; } }

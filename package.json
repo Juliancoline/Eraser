@@ -14,7 +14,8 @@
     "armees": "node --experimental-strip-types outils/armees.ts",
     "suivi": "node --experimental-strip-types outils/suivi-cartes.ts --rapport",
     "serveur": "node --experimental-strip-types src/serveur/serveur.ts",
-    "start": "node --experimental-strip-types src/serveur/serveur.ts"
+    "start": "node --experimental-strip-types src/serveur/serveur.ts",
+    "atelier": "vite build --config outils/atelier/vite.config.ts && node --experimental-strip-types outils/atelier/exporter.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

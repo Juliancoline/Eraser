@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ERASER · Atelier des cartes</title>
+  <meta name="claude:search" content="Atelier des cartes du jeu ERASER : les 224 cartes dessinées comme en jeu, à trier et filtrer par deck, rareté, catégorie et statistiques. Un clic ouvre la fiche d'une carte, dont chaque champ se modifie avec un aperçu en direct ; les cartes modifiées portent l'étiquette « Modifiée » jusqu'à leur report dans le jeu. Sorte d'éditeur de cartes ou de base de cartes d'un jeu de cartes à collectionner.">
+  <link rel="stylesheet" href="../../src/interface/style.css">
+  <link rel="stylesheet" href="./atelier.css">
+</head>
+<body>
+  <claude-header class="tete">
+    <div class="titre">
+      <span class="logo">ERASER</span>
+      <h1>Atelier des cartes</h1>
+    </div>
+    <p class="etat" id="etat">Chargement des cartes…</p>
+  </claude-header>
+  <section class="outils" aria-label="Tri et filtres">
+    <input id="recherche" type="search" placeholder="Rechercher : nom, effet, type, id…" aria-label="Rechercher">
+    <div class="groupe" id="filtre-deck" role="group" aria-label="Deck"></div>
+    <div class="groupe" id="filtre-rarete" role="group" aria-label="Rareté"></div>
+    <div class="groupe" id="filtre-categorie" role="group" aria-label="Catégorie"></div>
+    <label class="choix">Trier par
+      <select id="tri">
+        <option value="deck">Deck</option>
+        <option value="nom">Nom</option>
+        <option value="rarete">Rareté</option>
+        <option value="categorie">Catégorie</option>
+        <option value="cout">Coût total</option>
+        <option value="atk">ATK</option>
+        <option value="pv">PV</option>
+        <option value="modif">Modifiées d'abord</option>
+      </select>
+    </label>
+    <button class="bascule" id="seulement-modifiees" aria-pressed="false">✎ Modifiées <b id="nb-modifiees">0</b></button>
+    <button class="bouton" id="ouvrir-resume">Résumé des modifications</button>
+    <label class="choix taille">Taille <input id="taille" type="range" min="8" max="16" step="0.5" value="10.5" aria-label="Taille des cartes"></label>
+  </section>
+  <p class="compte" id="compte"></p>
+  <main id="grille" class="grille-cartes" aria-live="polite"></main>
+
+  <aside id="editeur" class="editeur" hidden aria-label="Fiche de la carte"></aside>
+  <div id="resume" class="resume" hidden role="dialog" aria-label="Résumé des modifications"></div>
+  <div id="notification" role="status" aria-live="polite"></div>
+  <script type="module" src="./atelier.ts"></script>
+</body>
+</html>

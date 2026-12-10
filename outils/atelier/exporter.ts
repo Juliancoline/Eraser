@@ -1,0 +1,29 @@
+// Écrit dist-atelier/cartes.json : les 224 cartes telles que l'export du tableur les donne (data/cartes), avec ce que
+// l'atelier lit dans les traductions pour les dessiner comme en jeu (largeur des pions bâtiments, mots-clés).
+import { execSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const racine = fileURLToPath(new URL('../../', import.meta.url));
+const lire = (chemin: string) => JSON.parse(readFileSync(racine + chemin, 'utf8'));
+
+/** Fichier de data/cartes → famille utilisée par le dessin des cartes. */
+const FICHIERS = { 'khim-tay': 'khim_tay', hera: 'hera', filitus: 'filitus', renanda: 'renanda', universelles: 'universelles' } as const;
+
+interface Capacite { declencheur: string; effets: { brique: string; cases?: number }[] }
+
+const cartes = Object.entries(FICHIERS).flatMap(([fichier, famille]) => {
+  const traductions = lire(`data/effets/${fichier}.json`) as Record<string, { mots_cles?: string[]; capacites?: Capacite[] }>;
+  return (lire(`data/cartes/${fichier}.json`) as Record<string, unknown>[]).map((c) => {
+    const t = traductions[c.id as string];
+    const largeur = (t?.capacites ?? []).flatMap((cap) => (cap.declencheur === 'aura' ? cap.effets : []))
+      .find((e) => e.brique === 'largeur' && typeof e.cases === 'number')?.cases ?? 1;
+    return { ...c, _fichier: fichier, _famille: famille, _largeur: largeur, _mots_cles: t?.mots_cles ?? [] };
+  });
+});
+
+let commit = 'inconnu';
+try { commit = execSync('git rev-parse --short HEAD', { cwd: racine, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { /* hors dépôt */ }
+const sortie = { genere_le: new Date().toISOString(), commit, cartes };
+writeFileSync(racine + 'dist-atelier/cartes.json', JSON.stringify(sortie));
+console.log(`dist-atelier/cartes.json : ${cartes.length} cartes (commit ${commit}).`);

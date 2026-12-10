@@ -52,7 +52,7 @@ Fin de l'étape : toutes les cartes sont jouables et testées. Terminée le 10/1
 - [x] Vue filtrée par joueur (main, vrai Empereur, pièges, ordre des decks cachés). (10/12/2026)
 - [ ] Chrono par tour, reconnexion simple. (Reconnexion faite ; chrono à faire.)
 - [ ] Héberger le serveur à une adresse accessible aux testeurs.
-- [ ] Mise à jour des cartes par export du tableur, sans modifier le code.
+- [x] Mise à jour des cartes sans modifier le code. (10/12/2026 : « Atelier des cartes », artefact https://claude.ai/artifact/5PCiV8D1kNXG8QNN9Vm1Mw ; Julian y modifie les cartes, Claude reporte les modifications sur demande, voir `outils/atelier/LISEZMOI.md`.)
 - [x] Interface reprise selon les remarques de Julian (10/12/2026) : nom ERASER, cartes sur le gabarit des anciennes cartes, couleurs des decks, tour en ordre libre avec les actions restantes mises en évidence, decks agrandis quand on peut piocher, ressources de chaque joueur de son côté, main adverse face cachée.
 - [x] Deuxième série de remarques (10/12/2026 au soir) : +1 faveur du deck choisi à la pioche, pioche avant tout le reste, relances (« reroll »), main de départ d'un coup, Empereurs à 10 PV, 8 bâtiments communs qui donnent une relance au lieu de dollars, decks et choix en grand, icônes animées des actions restantes, son et animation à la mort d'un pion.
 - [x] Troisième série (10/12/2026) : carte en grand au clic (loupe), réglage de la taille des cartes, infobulles des mots-clés et des ressources, animations (déplacements, cartes piochées et jouées, attaques, pouvoirs ciblés, ressources gagnées, bandeau de début de tour).

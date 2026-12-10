@@ -28,6 +28,7 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : on constru
 | `src/interface/` | La page du navigateur : accueil, plateau, main en éventail, draft, journal (`main.ts`), dessin des cartes (`carte.ts`), zoom et infobulles (`zoom.ts`), animations (`animations.ts`), style (`style.css`). |
 | `src/simulation/`, `outils/duels.ts`, `outils/armees.ts` | Duels et batailles de petites armées entre IA, taux de victoire (`npm run duels`, `npm run armees`). |
 | `tests/` | Tests automatisés (Vitest) : moteur, triangle de base, batailles d'armées, serveur, un test par carte dans `tests/cartes/`, et un test de fumée qui joue chacune des 224 cartes (`tests/fumee.test.ts`), et des parties complètes jouées au hasard (`tests/parties-aleatoires.test.ts`, `PARTIES_ALEATOIRES=200` pour en jouer plus). |
+| `outils/atelier/` | Atelier des cartes : page publiée hors du jeu (artefact claude.ai) où Julian modifie les cartes, et l'outil qui reporte ses modifications dans `data/` (`LISEZMOI.md`). |
 | `reference/plateau-de-test.html` | Premier prototype jouable (plateau 8×8, 13 types de pions, survol des zones). Il suit d'anciennes interprétations, voir « Points à surveiller en test ». |
 
 La source de vérité des cartes est le tableur de Julian (onglets Khim Tay, Héra, Filitus, Renanda, Universelles, Synthèse, Règles). Les fichiers de `data/` en sont l'export. Quand une carte change dans le tableur, on régénère `data/` ; le code ne doit jamais contenir de texte ou de statistique de carte en dur.
@@ -202,6 +203,10 @@ Chaque fichier de `data/cartes/` est un tableau d'objets :
 ### Effets structurés
 
 Le texte `effet` sert à l'affichage ; le moteur lit la traduction de `data/effets/<deck>.json`, décrite dans `docs/briques.md`. Ces fichiers sont séparés de l'export pour survivre à sa régénération. Chaque traduction garde l'empreinte du texte qu'elle traduit : quand une carte change dans le tableur, `node outils/verifier-effets.mjs` signale les traductions à revoir.
+
+### Mise à jour des cartes : l'atelier
+
+Décision de Julian du 10/12/2026 : les cartes se modifient dans l'« Atelier des cartes », une page publiée à part (artefact claude.ai, https://claude.ai/artifact/5PCiV8D1kNXG8QNN9Vm1Mw, slug `237e232a-41f3-435c-aab2-b39efb33071e`). Les cartes y sont dessinées comme en jeu, avec tri, filtres et recherche ; tous les champs se modifient. Une carte enregistrée porte l'étiquette « ✎ Modifiée » (un document par carte dans la collection `modifs` de la base de l'artefact). Quand Julian le demande, Claude lit ces documents, les reporte avec `outils/atelier/appliquer.ts` (JSON et CSV), revoit les traductions des effets changés, teste, republie l'atelier et efface les documents appliqués. Marche à suivre complète : `outils/atelier/LISEZMOI.md`. `npm run atelier` construit la page dans `dist-atelier/`.
 
 Après toute modification d'une traduction : lancer `node outils/verifier-effets.mjs --rapport` (aucune erreur attendue) et, si le texte traduit a changé, `--empreintes`.
 
