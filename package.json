@@ -11,6 +11,7 @@
     "verifier": "tsc --noEmit && vitest run && node outils/verifier-effets.mjs",
     "verifier-effets": "node outils/verifier-effets.mjs --rapport",
     "duels": "node --experimental-strip-types outils/duels.ts",
+    "armees": "node --experimental-strip-types outils/armees.ts",
     "suivi": "node --experimental-strip-types outils/suivi-cartes.ts --rapport",
     "serveur": "node --experimental-strip-types src/serveur/serveur.ts",
     "start": "node --experimental-strip-types src/serveur/serveur.ts"

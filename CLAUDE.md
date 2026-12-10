@@ -26,8 +26,8 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : on constru
 | `src/moteur/` | Le moteur de règles pur, en TypeScript : état, actions, phases, géométrie, combat, vue filtrée par joueur. |
 | `src/serveur/` | Le serveur arbitre (Node, sans dépendance) : parties par code, flux en direct, sauvegarde dans `donnees/parties/`. |
 | `src/interface/` | La page du navigateur : accueil, plateau, main, journal. |
-| `src/simulation/duel.ts`, `outils/duels.ts` | Duels automatiques entre IA, taux de victoire (`npm run duels`). |
-| `tests/` | Tests automatisés (Vitest) : moteur, triangle de base, serveur, un test par carte dans `tests/cartes/`, et un test de fumée qui joue chacune des 224 cartes (`tests/fumee.test.ts`). |
+| `src/simulation/`, `outils/duels.ts`, `outils/armees.ts` | Duels et batailles de petites armées entre IA, taux de victoire (`npm run duels`, `npm run armees`). |
+| `tests/` | Tests automatisés (Vitest) : moteur, triangle de base, batailles d'armées, serveur, un test par carte dans `tests/cartes/`, et un test de fumée qui joue chacune des 224 cartes (`tests/fumee.test.ts`). |
 | `reference/plateau-de-test.html` | Premier prototype jouable (plateau 8×8, 13 types de pions, survol des zones). Il suit d'anciennes interprétations, voir « Points à surveiller en test ». |
 
 La source de vérité des cartes est le tableur de Julian (onglets Khim Tay, Héra, Filitus, Renanda, Universelles, Synthèse, Règles). Les fichiers de `data/` en sont l'export. Quand une carte change dans le tableur, on régénère `data/` ; le code ne doit jamais contenir de texte ou de statistique de carte en dur.
@@ -219,6 +219,7 @@ Node 22.6 ou plus récent (le serveur exécute directement les fichiers TypeScri
 | `npm start` | Lance le serveur sur le port 3000 (`PORT` pour en changer ; `DOSSIER_PARTIES=aucun` pour ne rien sauvegarder). |
 | `npm test` | Lance les tests. `npm run verifier` ajoute la vérification des types et des traductions. |
 | `npm run duels` | Affiche les taux de victoire des duels du triangle de base. |
+| `npm run armees` | Taux de victoire de batailles entre petites armées : compositions de référence, ou les vôtres (`npm run armees -- filitus-chevalier,filitus-archer hera-guerrier*2 200` : ids séparés par des virgules, `*N` pour répéter, puis nombre de batailles et graine facultatifs). |
 | `npm run suivi` | Met à jour `docs/suivi-cartes.md` (cartes implémentées et testées). |
 
 Hébergement : `render.yaml` décrit le service pour Render (offre gratuite). Sur cette offre, le serveur s'endort après 15 minutes sans visite (premier chargement lent ensuite) et les parties sauvegardées sont perdues à chaque redémarrage.
@@ -300,6 +301,8 @@ Le code doit garder ces choix faciles à changer (options de règles), pour pouv
 3. Sarar apparaissait aussi dans l'ancien onglet Renanda ; elle n'existe que dans Khim Tay.
 4. Le prototype `reference/plateau-de-test.html` suit d'anciennes interprétations (Riposte au contact seulement, adjacence sur 8 cases, Magnétique sur 8 cases) : il ne fait pas foi pour ces règles.
 5. Triangle de base contre une IA prudente : avec l'IA « agressive » (qui fonce), les duels retrouvent la simulation (Guerrier bat Chevalier et Chevalier bat Archer à 100 %, Archer bat Guerrier à 85 %). Avec une IA qui évite les lignes de tir, le Guerrier bat l'Archer 93 % du temps : il reste hors de portée puis frappe. À observer avec de vrais joueurs.
+
+6. Batailles de petites armées (`npm run armees`) : l'IA n'utilise pas les actifs, ne déclenche pas les effets « à l'arrivée » et ne regarde qu'un coup en avant. Le triangle de Filitus, dont l'Archer soigne par un actif, y perd contre ceux des autres decks (32 à 43 % de victoires). Les chiffres servent à comparer des compositions, pas à juger seuls une carte.
 
 Cartes à tester en priorité : Pacte des trois et Pacte de sang avec Flagellant et Autel du sacrifice, Bordée, Rouage sacré, L'Élue avec l'Abbesse et le Compagnon d'airain, Zajaex'us, l'Archer de Khim Tay (Rayon X gratuit), la Tour de Khim Tay.
 

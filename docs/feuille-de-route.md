@@ -44,7 +44,7 @@ Fin de l'étape : toutes les cartes sont jouables et testées. Terminée le 10/1
 
 - [x] Mode bac à sable : poser n'importe quelle carte n'importe où, se donner des ressources, rejouer depuis un état sauvegardé. (10/12/2026 : panneau « Bac à sable », toujours actif en « Jouer seul », case à cocher à la création d'une partie en ligne ; points de sauvegarde, export et import d'un fichier.)
 - [x] Annulation, journal lisible, survol des zones de déplacement et de dégâts. (10/12/2026 : annulation aussi en ligne dans une partie en bac à sable ; survol d'un pion = ses déplacements et sa portée.)
-- [ ] Simulations automatiques de duels et de petites armées, avec taux de victoire. (Duels faits : `npm run duels` ; petites armées à faire.)
+- [x] Simulations automatiques de duels et de petites armées, avec taux de victoire. (10/12/2026 : duels avec `npm run duels`, batailles de 1 à 8 pions par camp avec `npm run armees`, compositions au choix en arguments.)
 
 ## Étape 6 — En ligne
 

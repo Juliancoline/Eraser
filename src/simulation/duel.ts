@@ -94,17 +94,28 @@ function choisirAgressif(e: Etat, j: IdJoueur): Coup {
 
 export type StyleIA = 'agressive' | 'prudente';
 
+/** Générateur aléatoire à graine propre à la simulation (le hasard de la partie reste celui de l'état). */
+export function creerAlea(graine: number): () => number {
+  let etatAlea = graine >>> 0;
+  return () => { const [v, n] = suivant(etatAlea); etatAlea = n; return v; };
+}
+
+/** Partie de simulation : sans decks ni mains, en phase de combat, le joueur 0 commence. */
+export function partieDeSimulation(graine: number): Etat {
+  const e = creerPartie({ graine, options: { premierJoueur: 0 } });
+  e.decks = { khim_tay: [], hera: [], filitus: [], renanda: [] };
+  e.joueurs.forEach((j) => { j.main = []; });
+  e.phase = 'combat';
+  return e;
+}
+
 /**
  * Un duel : le pion du joueur 0 part d'une case au hasard de ses 2 premières rangées, celui du joueur 1 des siennes ;
  * le premier joueur est tiré au sort. Partie nulle après toursMax tours de chaque camp.
  */
 export function duel(modele0: string, modele1: string, graine: number, ia: StyleIA = 'agressive', toursMax = 40): ResultatDuel {
-  let etatAlea = graine >>> 0;
-  const alea = () => { const [v, n] = suivant(etatAlea); etatAlea = n; return v; };
-  let e = creerPartie({ graine, options: { premierJoueur: 0 } });
-  e.decks = { khim_tay: [], hera: [], filitus: [], renanda: [] };
-  e.joueurs.forEach((j) => { j.main = []; });
-  e.phase = 'combat';
+  const alea = creerAlea(graine);
+  let e = partieDeSimulation(graine);
   poserPion(e, modele0, 0, { x: Math.floor(alea() * 8), y: Math.floor(alea() * 2) });
   poserPion(e, modele1, 1, { x: Math.floor(alea() * 8), y: 6 + Math.floor(alea() * 2) });
   let j: IdJoueur = alea() < 0.5 ? 0 : 1;
