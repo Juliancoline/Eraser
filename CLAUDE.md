@@ -25,7 +25,7 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : on constru
 | `outils/verifier-effets.mjs` | Vérifie les traductions (`node outils/verifier-effets.mjs --rapport`). |
 | `src/moteur/` | Le moteur de règles pur, en TypeScript : état, actions, phases, géométrie, combat, vue filtrée par joueur. |
 | `src/serveur/` | Le serveur arbitre (Node, sans dépendance) : parties par code, flux en direct, sauvegarde dans `donnees/parties/`. |
-| `src/interface/` | La page du navigateur : accueil, plateau, main, journal. |
+| `src/interface/` | La page du navigateur : accueil, plateau, main en éventail, draft, journal (`main.ts`), dessin des cartes (`carte.ts`), style (`style.css`). |
 | `src/simulation/`, `outils/duels.ts`, `outils/armees.ts` | Duels et batailles de petites armées entre IA, taux de victoire (`npm run duels`, `npm run armees`). |
 | `tests/` | Tests automatisés (Vitest) : moteur, triangle de base, batailles d'armées, serveur, un test par carte dans `tests/cartes/`, et un test de fumée qui joue chacune des 224 cartes (`tests/fumee.test.ts`). |
 | `reference/plateau-de-test.html` | Premier prototype jouable (plateau 8×8, 13 types de pions, survol des zones). Il suit d'anciennes interprétations, voir « Points à surveiller en test ». |
@@ -227,6 +227,14 @@ Hébergement : `render.yaml` décrit le service pour Render (offre gratuite). Su
 Un joueur crée la partie et envoie le code ou le lien à l'autre ; chacun joue depuis son ordinateur. Une troisième personne qui ouvre le lien devient spectatrice et ne voit aucune main. Le navigateur garde le jeton du joueur : recharger la page ou revenir plus tard reprend la partie.
 
 Le menu d'accueil propose deux choix : « Jouer à deux » (en ligne, créer ou rejoindre une partie) et « Jouer seul (test) ». Un bouton « Menu » y ramène pendant une partie. Un lien vers une partie que le serveur a oubliée (redémarrage) ramène au menu avec un message.
+
+Interface de jeu (refaite le 10/12/2026, à la manière d'un jeu de cartes en ligne) :
+
+- Cartes dessinées à partir des données : cadre aux couleurs du deck, coûts en gemmes, diagrammes de déplacement (vert) et de portée (rouge) à la place d'une illustration, texte de règles, ATK et PV, joyau de rareté. Pas d'illustration pendant les tests.
+- Pioche en draft : une surcouche plein écran propose les quatre decks, puis les cartes révélées en grand ; « Voir le plateau » la masque. Les choix d'effets entre des cartes s'affichent de la même façon.
+- Main en éventail au bas de l'écran : une carte survolée se lève et grandit ; les cartes jouables sont entourées de vert.
+- Plateau : survoler un de ses pions pendant son combat montre ses vrais déplacements et ses cibles ; survoler un autre pion montre sa zone de menace. On glisse un pion sur une case ou une cible (ou on clique le pion puis la case), et une carte de la main sur le plateau. Pendant le glissement, une prévision donne le résultat (dégâts, Riposte, Bouclier, élimination), calculée en jouant l'action sur une copie de l'état visible.
+- Survoler un pion, un bâtiment ou une carte d'un cimetière affiche la carte en grand à côté du plateau.
 
 Outils de test (étape 5) :
 
