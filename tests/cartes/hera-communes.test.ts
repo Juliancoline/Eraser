@@ -491,6 +491,13 @@ describe('Cartes communes du deck Héra', () => {
     s = avancer(s, 'jeu', 0);
     expect(s.joueurs[0].faveurs.hera).toBe(1);
     expect(gainProduction('hera-chapelle-des-goules', 'hera')).toBe(3);
+
+    // Zone de déploiement pleine : l'actif est refusé (les faveurs ne sont pas perdues).
+    const e2 = positionVide('actifs');
+    const b2 = poserBatiment(e2, 'hera-chapelle-des-goules', 0, 2);
+    for (let x = 0; x < 8; x++) for (let y = 0; y < 2; y++) poser(e2, 'universelles-mercenaire', 0, x, y);
+    e2.joueurs[0].faveurs.hera = 2;
+    refuse(e2, { type: 'activer', joueur: 0, source: b2.uid });
   });
 
   it('hera-fosse-aux-cadavres : produit des faveurs Héra ; actif, sacrifiez un pion pour piocher dans le deck choisi', () => {
