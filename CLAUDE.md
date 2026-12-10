@@ -80,13 +80,13 @@ Cartes universelles : 16 modèles, 1 exemplaire de chaque dans chacun des 4 deck
 ### Mise en place
 
 - Chaque joueur commence avec 2 $, 2 relances (« reroll »), aucune faveur, aucun bâtiment.
-- Main de départ : chaque joueur fait 3 pioches normales (choisir un deck, regarder ses 3 premières cartes, en garder 1, remettre les 2 autres sous ce deck), sans gagner de faveur. Le premier joueur fait ses 3 pioches d'un coup, puis le second (demande de Julian du 10/12/2026 ; l'option `piocheDepartALaSuite: false` rétablit les pioches à tour de rôle). Les relances servent dès la main de départ.
+- Main de départ : chaque joueur fait 3 pioches normales (choisir un deck, regarder ses 3 premières cartes, en garder 1, remettre les 2 autres sous ce deck), et chacune donne 1 faveur du deck choisi (option `faveurMainDepart`). Le premier joueur fait ses 3 pioches d'un coup, puis le second (demande de Julian du 10/12/2026 ; l'option `piocheDepartALaSuite: false` rétablit les pioches à tour de rôle). Les relances servent dès la main de départ.
 - Pas de compensation pour le joueur qui commence en second.
 
 ### Ressources
 
 - Dollars ($) : monnaie commune. +1 $ au début de chaque tour, plus la production des bâtiments.
-- Faveurs : une monnaie par deck (faveurs Khim Tay, Héra, Filitus, Renanda), produites par les bâtiments, et +1 faveur du deck choisi à chaque pioche du tour.
+- Faveurs : une monnaie par deck (faveurs Khim Tay, Héra, Filitus, Renanda), produites par les bâtiments, et +1 faveur du deck choisi à chaque pioche, main de départ comprise.
 - Relances (« reroll », nom provisoire) : pendant qu'on regarde les cartes d'une pioche, une relance renvoie ces cartes sous le deck et en tire autant de nouvelles (Scan compris). 2 au départ ; certains bâtiments en donnent au début du tour.
 - Les dollars, les faveurs et les relances non dépensés se conservent d'un tour à l'autre, sans plafond.
 - Cartes des 4 decks : payées uniquement en faveurs (hybrides : les faveurs de chaque deck indiqué).
@@ -328,7 +328,7 @@ Le code doit garder ces choix faciles à changer (options de règles), pour pouv
 5. Triangle de base contre une IA prudente : avec l'IA « agressive » (qui fonce), les duels retrouvent la simulation (Guerrier bat Chevalier et Chevalier bat Archer à 100 %, Archer bat Guerrier à 85 %). Avec une IA qui évite les lignes de tir, le Guerrier bat l'Archer 93 % du temps : il reste hors de portée puis frappe. À observer avec de vrais joueurs.
 
 6. Batailles de petites armées (`npm run armees`) : l'IA n'utilise pas les actifs, ne déclenche pas les effets « à l'arrivée » et ne regarde qu'un coup en avant. Le triangle de Filitus, dont l'Archer soigne par un actif, y perd contre ceux des autres decks (32 à 43 % de victoires). Les chiffres servent à comparer des compositions, pas à juger seuls une carte.
-7. Relances (10/12/2026 au soir), interprétations à confirmer : les bâtiments à relance en donnent 1 quel que soit leur niveau (les améliorer ne sert donc plus à rien) ; la faveur de la pioche ne compte pas pour la main de départ ; la production (dont les relances) a lieu avant la pioche, si bien qu'une relance produite sert dès ce tour.
+7. Relances (10/12/2026 au soir), interprétations à confirmer : les bâtiments à relance en donnent 1 quel que soit leur niveau (les améliorer ne sert donc plus à rien) ; la production (dont les relances) a lieu avant la pioche, si bien qu'une relance produite sert dès ce tour.
 
 Cartes à tester en priorité : Pacte des trois et Pacte de sang avec Flagellant et Autel du sacrifice, Bordée, Rouage sacré, L'Élue avec l'Abbesse et le Compagnon d'airain, Zajaex'us, l'Archer de Khim Tay (Rayon X gratuit), la Tour de Khim Tay.
 

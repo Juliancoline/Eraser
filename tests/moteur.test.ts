@@ -65,8 +65,8 @@ describe('Mise en place', () => {
     }
     expect(ordre).toEqual([0, 0, 0, 1, 1, 1]);
     expect(e.joueurs.map((j) => j.main.length)).toEqual([3, 3]);
-    // La main de départ ne donne pas de faveur.
-    expect(e.joueurs.map((j) => j.faveurs.hera)).toEqual([0, 0]);
+    // Chaque pioche de la main de départ donne 1 faveur du deck choisi.
+    expect(e.joueurs.map((j) => j.faveurs.hera)).toEqual([3, 3]);
   });
 
   it('option « à tour de rôle » : 3 pioches normales par joueur, alternées, puis lance le tour 1', () => {

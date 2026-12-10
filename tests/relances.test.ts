@@ -47,8 +47,8 @@ describe('Règles par défaut', () => {
       e = jouer(e, { type: 'choisir_deck', joueur: e.joueurActif, deck: 'renanda' }, { type: 'garder_carte', joueur: e.joueurActif, index: 0 });
     }
     expect(ordre).toEqual([0, 0, 0, 1, 1, 1]);
-    // Pas de faveur pour la main de départ.
-    expect(e.joueurs.map((j) => j.faveurs.renanda)).toEqual([0, 0]);
+    // Chaque pioche de la main de départ donne aussi 1 faveur du deck choisi.
+    expect(e.joueurs.map((j) => j.faveurs.renanda)).toEqual([3, 3]);
     expect(e).toMatchObject({ tour: 1, joueurActif: 0, phase: 'jeu' });
   });
 });
@@ -150,6 +150,6 @@ describe('Relances (reroll)', () => {
     const anciennes = optionsSauvegardees({ ...REGLES_PAR_DEFAUT, empereur: { ...REGLES_PAR_DEFAUT.empereur, pv: 5 } } as never);
     expect(anciennes).toMatchObject({ empereur: { pv: 5 } });
     const sansCles = optionsSauvegardees({ tourLibre: true });
-    expect(sansCles).toMatchObject({ faveurALaPioche: 0, rerollsDepart: 0, piocheDepartALaSuite: false, piocheAvantTout: false });
+    expect(sansCles).toMatchObject({ faveurALaPioche: 0, faveurMainDepart: false, rerollsDepart: 0, piocheDepartALaSuite: false, piocheAvantTout: false });
   });
 });

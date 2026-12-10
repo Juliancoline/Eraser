@@ -23,6 +23,7 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   tourLibre: true,
   piocheAvantTout: true,
   faveurALaPioche: 1,
+  faveurMainDepart: true,
   rerollsDepart: 2,
   piocheDepartALaSuite: true,
   bacASable: false,
@@ -39,7 +40,7 @@ export function regles(options: Partial<OptionsRegles> = {}): OptionsRegles {
  * de départ d'un coup). Une partie sauvegardée avant elles garde ces valeurs, pour se rejouer à l'identique.
  */
 export const REGLES_AVANT_RELANCES: Partial<OptionsRegles> = {
-  piocheAvantTout: false, faveurALaPioche: 0, rerollsDepart: 0, piocheDepartALaSuite: false,
+  piocheAvantTout: false, faveurALaPioche: 0, faveurMainDepart: false, rerollsDepart: 0, piocheDepartALaSuite: false,
 };
 
 /** Options d'une partie sauvegardée : les règles ajoutées depuis reprennent leur ancienne valeur. */

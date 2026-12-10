@@ -317,8 +317,10 @@ export interface OptionsRegles {
   tourLibre: boolean;
   /** Tour libre : la pioche du tour se fait avant toute autre action (demande de Julian du 10/12/2026). */
   piocheAvantTout: boolean;
-  /** Faveurs du deck choisi gagnées à la pioche du tour (pas à la main de départ). */
+  /** Faveurs du deck choisi gagnées à chaque pioche (pioche du tour). */
   faveurALaPioche: number;
+  /** Ces faveurs se gagnent aussi aux pioches de la main de départ (demande de Julian du 10/12/2026). */
+  faveurMainDepart: boolean;
   /** Relances (« reroll ») de chaque joueur au début de la partie, utilisables dès la main de départ. */
   rerollsDepart: number;
   /** Main de départ : chaque joueur fait toutes ses pioches d'un coup, le premier joueur d'abord (sinon à tour de rôle). */

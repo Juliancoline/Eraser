@@ -243,13 +243,19 @@ function garderCarte(e: Etat, j: IdJoueur, index: number): Evenement[] {
   e.decks[p.deck].push(...p.cartes); // les autres retournent sous le deck
   e.pioche = null;
   const evenements: Evenement[] = [{ type: 'carte_gardee', joueur: j, deck: p.deck, carte }];
-  // Pioche du tour : le joueur gagne aussi des faveurs du deck choisi.
-  if (e.phase !== 'pioche_depart' && e.options.faveurALaPioche > 0) {
+  // Le joueur gagne aussi des faveurs du deck choisi (à la main de départ aussi, option faveurMainDepart).
+  if (faveursDePioche(e) > 0) {
     e.joueurs[j].faveurs[p.deck] += e.options.faveurALaPioche;
     evenements.push({ type: 'gain', joueur: j, ressource: p.deck, valeur: e.options.faveurALaPioche });
   }
   if (e.phase !== 'pioche_depart') apresPioche(e, j, evenements);
   return [...evenements, ...finirPioche(e, j)];
+}
+
+/** Faveurs du deck choisi gagnées en gardant une carte de la pioche en cours. */
+export function faveursDePioche(e: Pick<Etat, 'phase' | 'options'>): number {
+  if (e.phase === 'pioche_depart' && !e.options.faveurMainDepart) return 0;
+  return e.options.faveurALaPioche;
 }
 
 /** Relance : les cartes regardées retournent sous le deck, puis autant de nouvelles sont tirées du dessus. */

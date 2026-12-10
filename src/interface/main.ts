@@ -6,7 +6,7 @@ import { casesDeploiement, casesDu, casesPortee, dansPlateau, dansZoneDeploiemen
 import { capacitesDe } from '../moteur/derive.ts';
 import {
   appliquer, casesDePose, ciblesPossibles, colonnesLibres, coutCarte, creerPartie, decksAutorises, deplacementsPossibles, enPhase, joueurAttendu,
-  peutPayer, piocheARester, piocheAvantTout, raisonCarteInjouable, raisonNePeutPasActiver, raisonNePeutPasBouger,
+  faveursDePioche, peutPayer, piocheARester, piocheAvantTout, raisonCarteInjouable, raisonNePeutPasActiver, raisonNePeutPasBouger,
 } from '../moteur/partie.ts';
 import { DECKS } from '../moteur/types.ts';
 import type {
@@ -1048,7 +1048,7 @@ function titrePioche(v: Vue, moi: IdJoueur): string {
 /** Choix du deck, en grand au milieu de l'écran. */
 function choixDuDeck(v: Vue, moi: IdJoueur): string {
   const possibles = decksPiochables(v);
-  const faveur = v.phase !== 'pioche_depart' && v.options.faveurALaPioche > 0;
+  const faveur = faveursDePioche(v) > 0;
   const n = v.options.cartesRegardees;
   const rerolls = v.joueurs[moi].rerolls;
   const decks = DECKS.map((d) => {
@@ -1072,7 +1072,7 @@ function choixDuDeck(v: Vue, moi: IdJoueur): string {
 function draftPioche(v: Vue, moi: IdJoueur): string {
   const p = v.pioche!;
   const rerolls = v.joueurs[moi].rerolls;
-  const faveur = v.phase !== 'pioche_depart' && v.options.faveurALaPioche > 0;
+  const faveur = faveursDePioche(v) > 0;
   return `<div class="draft"><span class="sur-titre">${titrePioche(v, moi)} · deck ${NOMS_DECKS[p.deck]}</span><h2>Gardez une carte</h2>
     <p>Les autres retournent sous le deck.${faveur ? ` Vous gagnez ${v.options.faveurALaPioche} faveur ${NOMS_DECKS[p.deck]}.` : ''}</p>
     <div class="cartes-draft">${p.cartes!.map((c, i) => carteDe(c, { action: 'garder', donnees: { index: i }, largeur: '15rem', classes: ['a-choisir', 'grande'] })).join('')}</div>
