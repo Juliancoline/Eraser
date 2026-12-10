@@ -1,0 +1,555 @@
+{
+  "hera-chevalier": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "aura", "effets": [
+        {"brique": "modifier_stats", "cible": {"qui": "tous", "objet": "pion", "camp": "allie", "filtre": {"type": "Corrompu", "sauf_soi": true}}, "atk": 1, "non_cumulable": true}
+      ]}
+    ]
+  },
+  "hera-guerrier": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "mort", "effets": [
+        {"brique": "infecter", "cases": {"qui": "soi", "objet": "case", "zone": "case_de_soi"}}
+      ]}
+    ]
+  },
+  "hera-archer": {
+    "statut": "traduite",
+    "mots_cles": ["Explosif"],
+    "capacites": []
+  },
+  "hera-repandeur-de-peste": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "actif", "effets": [
+        {"brique": "infecter", "cases": {"qui": "choix", "objet": "case", "zone": "distance", "distance": 3}}
+      ]}
+    ]
+  },
+  "hera-mur": {
+    "statut": "traduite",
+    "mots_cles": ["Riposte"],
+    "capacites": [
+      {"declencheur": "aura", "effets": [
+        {"brique": "largeur", "cases": 2},
+        {"brique": "interdire", "cible": "soi", "actions": ["attaquer"]}
+      ]}
+    ]
+  },
+  "hera-tour": {
+    "statut": "a_relire",
+    "question": "Riposte et Explosif ensemble : la Riposte touche-t-elle aussi les cases autour de l'attaquant ? Interprétation retenue : non, la Riposte n'est pas une attaque, Explosif ne s'applique qu'aux attaques de la Tour.",
+    "mots_cles": ["Riposte", "Explosif"],
+    "capacites": []
+  },
+  "hera-arpenteur-de-la-fange": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "entre_sur_case", "condition": {"sur_case_infectee": true}, "effets": [
+        {"brique": "modifier_stats", "cible": "soi", "atk": 1, "pv": 1, "max_cumul": 4}
+      ]}
+    ]
+  },
+  "hera-assassin-rouge": {
+    "statut": "effet_special",
+    "mots_cles": ["Riposte"],
+    "capacites": [
+      {"declencheur": "aura", "effets": [
+        {"brique": "special", "gestionnaire": "hera-assassin-rouge", "resume": "Pose depuis la main : peut être déployé sur n'importe quelle case infectée libre, en plus de la zone de déploiement."}
+      ]}
+    ]
+  },
+  "hera-mage-de-sang": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "actif",
+       "cout": {"effets": [
+         {"brique": "infliger", "cible": {"qui": "choix", "objet": "pion", "camp": "allie"}, "valeur": 3}
+       ]},
+       "effets": [
+         {"brique": "soigner", "cible": {"qui": "choix", "objet": "pion", "camp": "allie"}, "valeur": 3}
+       ],
+       "note": "Le pion soigné doit être différent du pion blessé."}
+    ]
+  },
+  "hera-chair-recousue": {
+    "statut": "traduite",
+    "mots_cles": ["Riposte"],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "soigner", "cible": "soi", "valeur": 1}
+      ]}
+    ]
+  },
+  "hera-saignee": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "infliger", "cible": {"qui": "choix", "objet": "pion", "camp": "tous", "filtre": {"sans_type": "Corrompu"}}, "valeur": 3},
+        {"brique": "infecter", "cases": {"qui": "cible_precedente", "objet": "case", "zone": "case_de_soi"}}
+      ]}
+    ]
+  },
+  "hera-fievre": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "donner_capacite",
+         "cible": {"qui": "choix", "objet": "pion", "camp": "adverse"},
+         "capacite": {"declencheur": "debut_tour", "effets": [
+           {"brique": "perdre_pv", "cible": "soi", "valeur": 1}
+         ]},
+         "duree": {"tours_adverses": 3}}
+      ]}
+    ]
+  },
+  "hera-rite-de-vigueur": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "donner_mot_cle", "cible": {"qui": "choix", "objet": "pion_ou_empereur", "camp": "allie"}, "mot_cle": "Rapide"}
+      ]}
+    ]
+  },
+  "hera-elixir-de-corruption": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "mot_cle_aleatoire", "cible": {"qui": "choix", "objet": "pion", "camp": "tous"},
+         "si_deja": [
+           {"brique": "modifier_stats", "cible": {"qui": "cible_precedente", "objet": "pion"}, "atk": 1, "pv": 1}
+         ]},
+        {"brique": "changer_types", "cible": {"qui": "cible_precedente", "objet": "pion"}, "types": ["Corrompu"], "remplacer": true}
+      ]}
+    ]
+  },
+  "hera-edit-d-hera": {
+    "statut": "a_relire",
+    "question": "« Pendant 2 tours » : combien de pioches sont imposées ? Interprétation retenue : les 2 prochains tours de jeu (celui de l'adversaire puis le vôtre), donc une pioche imposée par joueur.",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "imposer_deck", "joueur": "tous", "deck": "hera", "duree": {"tours": 2}}
+      ]}
+    ]
+  },
+  "hera-offrande-sanglante": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "sacrifier", "cible": {"qui": "choix", "objet": "pion", "camp": "allie"}},
+        {"brique": "infliger", "cible": {"qui": "choix", "objet": "pion", "camp": "adverse"}, "valeur": {"compteur": "pv_restants_sacrifie"}}
+      ]}
+    ]
+  },
+  "hera-maree-de-goules": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "invoquer", "quoi": "jeton-goule", "nombre": 2, "ou": "zone_deploiement"}
+      ]}
+    ]
+  },
+  "hera-charnier": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "reprendre_en_main", "source": "cimetiere", "filtre": {"categorie": "Pion", "type": "Corrompu"}, "choix": "joueur"},
+        {"brique": "infecter", "cases": {"qui": "choix", "objet": "case"}}
+      ]}
+    ]
+  },
+  "hera-chapelle-des-goules": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "faveur", "deck": "hera", "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "actif", "cout": {"faveurs": {"hera": 2}}, "effets": [
+        {"brique": "invoquer", "quoi": "jeton-goule", "nombre": 1, "ou": "zone_deploiement"}
+      ]}
+    ]
+  },
+  "hera-fosse-aux-cadavres": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "faveur", "deck": "hera", "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "actif",
+       "cout": {"effets": [
+         {"brique": "sacrifier", "cible": {"qui": "choix", "objet": "pion", "camp": "allie"}}
+       ]},
+       "effets": [
+         {"brique": "piocher", "nombre": 1, "deck": "choix"}
+       ]}
+    ]
+  },
+  "hera-champ-pestifere": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "faveur", "deck": "hera", "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "infecter", "cases": {"qui": "choix", "objet": "case", "zone": "colonne_batiment"}}
+      ]}
+    ]
+  },
+  "hera-cuves-de-sang": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "dollars", "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "modifier_stats", "cible": {"qui": "choix", "objet": "pion_ou_empereur", "camp": "allie"}, "atk": 1}
+      ]}
+    ]
+  },
+  "hera-autel-du-sacrifice": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "dollars", "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "actif",
+       "cout": {"effets": [
+         {"brique": "infliger", "cible": {"qui": "choix", "objet": "empereur", "camp": "tous"}, "valeur": 1}
+       ]},
+       "effets": [
+         {"brique": "gagner", "ressource": "faveur", "deck": "hera", "valeur": 2}
+       ]}
+    ]
+  },
+  "hera-porteur-d-hepo": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "entre_sur_case", "effets": [
+        {"brique": "infecter", "cases": {"qui": "soi", "objet": "case", "zone": "case_de_soi"}}
+      ]}
+    ]
+  },
+  "hera-molosse-pestilent": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "inflige_degats", "effets": [
+        {"brique": "donner_capacite",
+         "cible": {"qui": "evenement", "objet": "pion"},
+         "capacite": {"declencheur": "debut_tour", "effets": [
+           {"brique": "perdre_pv", "cible": "soi", "valeur": 1}
+         ]},
+         "duree": {"tours_adverses": 1}}
+      ]}
+    ]
+  },
+  "hera-enfant-de-la-fange": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "arrivee", "effets": [
+        {"brique": "fixer_stats", "cible": "soi", "atk": {"compteur": "cases_infectees", "max": 8}, "pv": {"compteur": "cases_infectees", "max": 8}}
+      ]}
+    ]
+  },
+  "hera-flagellant": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "actif",
+       "cout": {"effets": [
+         {"brique": "infliger", "cible": {"qui": "choix", "objet": "empereur", "camp": "allie"}, "valeur": 2}
+       ]},
+       "effets": [
+         {"brique": "modifier_stats", "cible": "soi", "atk": 3, "pv": 3}
+       ]}
+    ]
+  },
+  "hera-revenant": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "mort", "effets": [
+        {"brique": "reprendre_en_main", "source": "soi"}
+      ]}
+    ]
+  },
+  "hera-traqueur-de-la-meute": {
+    "statut": "traduite",
+    "mots_cles": ["Double attaque"],
+    "capacites": [
+      {"declencheur": "apres_attaque", "effets": [
+        {"brique": "repousser", "cible": {"qui": "cible_attaque", "objet": "pion_ou_empereur"}, "cases": 1, "direction": "loin_de_source"}
+      ]}
+    ]
+  },
+  "hera-augure-des-charognes": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "pion_meurt", "condition": {"sur_case_infectee": true}, "limite_par_tour": 1, "effets": [
+        {"brique": "piocher", "nombre": 1, "deck": "choix"}
+      ]}
+    ]
+  },
+  "hera-peste-noire": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "infliger", "cible": {"qui": "tous", "objet": "pion", "camp": "tous", "filtre": {"sans_type": "Corrompu"}}, "valeur": 2}
+      ]}
+    ]
+  },
+  "hera-resurrection-impie": {
+    "statut": "a_relire",
+    "question": "« Copie exacte » : copie-t-on l'état actuel du pion (PV restants, bonus et mots-clés acquis) ou la carte d'origine ? Interprétation retenue : l'état actuel, posé sur votre zone de déploiement ; la copie d'un jeton est un jeton.",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "invoquer", "quoi": {"qui": "choix", "objet": "pion", "camp": "allie", "filtre": {"pas_pion_batiment": true}}, "nombre": 1, "ou": "zone_deploiement"}
+      ]}
+    ]
+  },
+  "hera-fleau-des-rois": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "infliger", "cible": {"qui": "tous", "objet": "empereur", "camp": "tous"}, "valeur": 2}
+      ]}
+    ]
+  },
+  "hera-pacte-de-sang": {
+    "statut": "a_relire",
+    "question": "« Votre Empereur » : un seul de vos Empereurs, choisi, ou les deux ? Interprétation retenue : les dégâts subis par vos deux Empereurs ce tour sont subis par l'Empereur adverse choisi (choisir un seul Empereur révélerait lequel vous protégez).",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "rediriger_degats",
+         "de": {"qui": "tous", "objet": "empereur", "camp": "allie"},
+         "vers": {"qui": "choix", "objet": "empereur", "camp": "adverse"},
+         "duree": "ce_tour"}
+      ]}
+    ]
+  },
+  "hera-marionnettes-de-chair": {
+    "statut": "effet_special",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "special", "gestionnaire": "hera-marionnettes-de-chair", "resume": "Pendant le prochain tour adverse, c'est vous qui effectuez la phase de déplacements de l'adversaire."}
+      ]}
+    ],
+    "question": "La prise de contrôle couvre-t-elle seulement les déplacements de la phase 4, ou aussi les attaques ? Interprétation retenue : seulement les déplacements (jusqu'à 3 pions adverses, Empereurs compris) ; l'adversaire garde ses attaques."
+  },
+  "hera-puits-des-engeances": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "dollars", "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "invoquer", "quoi": "jeton-engeance", "nombre": 1, "ou": "colonne_batiment"}
+      ], "note": "Sur une case libre de votre zone de déploiement, dans la colonne du bâtiment."}
+    ]
+  },
+  "hera-ossuaire-d-hera": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "faveur", "deck": "hera", "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "actif", "cout": {"faveurs": {"hera": 3}}, "effets": [
+        {"brique": "chercher", "filtre": {"categorie": "Pion", "type": "Corrompu"}, "deck": "hera", "destination": "main"}
+      ]}
+    ]
+  },
+  "hera-scriptorium-pestifere": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "faveur", "deck": ["hera", "khim_tay"], "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "reprendre_en_main", "source": "cimetiere", "filtre": {"categorie": "Pion", "type": "Corrompu"}, "choix": "joueur", "modifier_cout": 1}
+      ]}
+    ]
+  },
+  "hera-hospice-des-lepreux": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "faveur", "deck": ["hera", "filitus"], "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "soigner", "cible": {"qui": "choix", "objet": "pion", "camp": "allie", "filtre": {"type": "Corrompu"}}, "valeur": 2}
+      ]}
+    ]
+  },
+  "hera-zajaex-us": {
+    "statut": "effet_special",
+    "question": "Si votre Faux-Empereur est déjà mort, que se passe-t-il ? Interprétation retenue : pas de bonus, Zajaex'us reste 6/6. Le sacrifice révèle à l'adversaire lequel de vos Empereurs est le vrai.",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "arrivee", "effets": [
+        {"brique": "special", "gestionnaire": "hera-zajaex-us", "resume": "Sacrifie automatiquement votre Faux-Empereur (sélecteur « Faux-Empereur » absent du catalogue), puis gagne +6 ATK et +6 PV."}
+      ]}
+    ]
+  },
+  "hera-lisvall-ba-la-peste-vivante": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "arrivee", "effets": [
+        {"brique": "desinfecter", "cases": {"qui": "tous", "objet": "case", "filtre": {"infectee": true}}, "compter": true}
+      ]},
+      {"declencheur": "mort", "effets": [
+        {"brique": "infliger", "cible": {"qui": "tous", "objet": "pion", "camp": "tous", "filtre": {"sans_type": "Corrompu"}}, "valeur": {"compteur": "cases_retirees"}}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "sacrifier", "cible": "soi"}
+      ]}
+    ]
+  },
+  "hera-rosariel-mere-des-goules": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "aura", "effets": [
+        {"brique": "modifier_stats", "cible": {"qui": "tous", "objet": "jeton", "camp": "allie", "filtre": {"jeton": "jeton-goule"}}, "atk": 1, "pv": 1}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "invoquer", "quoi": "jeton-goule", "nombre": 2, "ou": "zone_deploiement"}
+      ]}
+    ]
+  },
+  "hera-amalgame-des-damnes": {
+    "statut": "a_relire",
+    "question": "ATK et PV recalculés en continu : que deviennent les dégâts reçus, et s'il n'y a aucun pion dans le cimetière ? Interprétation retenue : ATK et PV maximum suivent le nombre de pions de votre cimetière (max 10), les dégâts reçus restent déduits ; à 0 pion, il meurt aussitôt.",
+    "mots_cles": ["Camouflage"],
+    "capacites": [
+      {"declencheur": "aura", "effets": [
+        {"brique": "fixer_stats", "cible": "soi", "atk": {"compteur": "pions_cimetiere_allie", "max": 10}, "pv": {"compteur": "pions_cimetiere_allie", "max": 10}}
+      ]}
+    ]
+  },
+  "hera-la-bete-de-la-lande": {
+    "statut": "traduite",
+    "mots_cles": ["Rapide", "Vol"],
+    "capacites": [
+      {"declencheur": "entre_sur_case", "effets": [
+        {"brique": "infecter", "cases": {"qui": "soi", "objet": "case", "zone": "case_de_soi"}}
+      ]}
+    ]
+  },
+  "hera-cauchemar": {
+    "statut": "traduite",
+    "mots_cles": ["Camouflage"],
+    "capacites": [
+      {"declencheur": "actif", "effets": [
+        {"brique": "echanger_position", "a": "soi", "b": {"qui": "choix", "objet": "pion", "camp": "adverse", "filtre": {"infectee": true}}}
+      ]}
+    ]
+  },
+  "hera-elu-d-hera": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "actif", "effets": [
+        {"brique": "mot_cle_aleatoire", "cible": "soi",
+         "si_deja": [
+           {"brique": "modifier_stats", "cible": "soi", "atk": 1, "pv": 1}
+         ]}
+      ]}
+    ]
+  },
+  "hera-grande-peste": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "infliger", "cible": {"qui": "tous", "objet": "pion_ou_empereur", "camp": "tous"}, "valeur": 4}
+      ]}
+    ]
+  },
+  "hera-usurpation": {
+    "statut": "effet_special",
+    "question": "Où pose-t-on le nouveau Faux-Empereur, et le joueur sait-il encore lequel est le vrai après le mélange ? Interprétation retenue : il est posé sur une case libre de votre zone de déploiement ; le joueur sait toujours lequel est le vrai, seul l'adversaire perd l'information (même après Vérité nue).",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "special", "gestionnaire": "hera-usurpation", "resume": "Invoque un Faux-Empereur supplémentaire (1 ATK, 5 PV) puis mélange l'identité de tous vos Empereurs, face cachée pour l'adversaire."}
+      ]}
+    ]
+  },
+  "hera-eveil-des-pierres": {
+    "statut": "effet_special",
+    "question": "Où arrivent les bâtiments et gardent-ils leur production ? Interprétation retenue : chaque bâtiment quitte sa rangée et entre sur le plateau dans sa colonne, en rangée 2 (ou s'arrête devant un obstacle) ; ATK = PV actuels ; il perd production et actif et devient un pion bâtiment immobile.",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "special", "gestionnaire": "hera-eveil-des-pierres", "resume": "Tous vos bâtiments deviennent des pions bâtiments sur le plateau : ils avancent de 2 cases depuis la rangée de bâtiments et leur ATK devient égale à leurs PV."}
+      ]}
+    ]
+  },
+  "hera-echange-des-ames": {
+    "statut": "effet_special",
+    "question": "Les PV reçus peuvent-ils dépasser le maximum de l'Empereur (5 de base) ? Interprétation retenue : oui, le maximum est relevé aux nouveaux PV si besoin.",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "jeu", "effets": [
+        {"brique": "special", "gestionnaire": "hera-echange-des-ames", "resume": "Échange les PV actuels d'un de vos Empereurs et d'un Empereur adverse (pas de brique d'échange de PV)."}
+      ]}
+    ]
+  },
+  "hera-cathedrale-d-hera": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "faveur", "deck": "hera", "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "aura", "effets": [
+        {"brique": "modifier_stats", "cible": {"qui": "tous", "objet": "pion", "camp": "allie", "filtre": {"type": "Corrompu"}}, "atk": 1, "pv": 1, "deplacement": 1}
+      ]}
+    ]
+  },
+  "hera-gibet-des-rois": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {"declencheur": "debut_tour", "effets": [
+        {"brique": "gagner", "ressource": "dollars", "valeur": {"compteur": "niveau_batiment"}}
+      ]},
+      {"declencheur": "actif", "effets": [
+        {"brique": "infliger", "cible": {"qui": "choix", "objet": "empereur", "camp": "tous"}, "valeur": 2}
+      ]}
+    ]
+  }
+}
