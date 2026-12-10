@@ -1,0 +1,1396 @@
+{
+  "filitus-chevalier": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "elimine",
+        "condition": {
+          "objet": "pion"
+        },
+        "effets": [
+          {
+            "brique": "soigner",
+            "cible": "soi",
+            "valeur": 2
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-guerrier": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "mort",
+        "effets": [
+          {
+            "brique": "soigner",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "allie",
+              "zone": "adjacent"
+            },
+            "valeur": 2
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-archer": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "soigner",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "allie",
+              "zone": "portee"
+            },
+            "valeur": 1
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-frere-soigneur": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "soigner",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion_ou_empereur",
+              "camp": "allie",
+              "zone": "adjacent"
+            },
+            "valeur": 2
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-rempart": {
+    "statut": "traduite",
+    "mots_cles": [
+      "Blindé"
+    ],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "largeur",
+            "cases": 2
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-baliste": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "bonus_degats",
+            "contre": "batiment_ou_pion_batiment",
+            "valeur": 2
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-golem-de-pierre": {
+    "statut": "traduite",
+    "mots_cles": [
+      "Blindé"
+    ],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "soigner",
+            "cible": "soi",
+            "valeur": 2
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-maitre-d-armes": {
+    "statut": "traduite",
+    "mots_cles": [
+      "Riposte"
+    ],
+    "capacites": []
+  },
+  "filitus-porte-etendard": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "sauf_soi": true
+              }
+            },
+            "pv": 1,
+            "non_cumulable": true
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-medecin-de-peste": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "desinfecter",
+            "cases": {
+              "qui": "choix",
+              "objet": "case",
+              "zone": "adjacent",
+              "filtre": {
+                "infectee": true
+              }
+            }
+          },
+          {
+            "brique": "soigner",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "allie"
+            },
+            "valeur": 2
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-benediction": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion_ou_empereur",
+              "camp": "allie"
+            },
+            "pv": 2
+          },
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "cible_precedente"
+            },
+            "mot_cle": "Bouclier"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-priere-de-guerison": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "soigner",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion_ou_empereur",
+              "camp": "allie"
+            },
+            "valeur": 3
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-veille-sacree": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "interdire",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "tous"
+            },
+            "actions": [
+              "deplacer",
+              "attaquer",
+              "actif"
+            ],
+            "duree": "fin_de_son_prochain_tour"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-moisson": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": 2,
+            "deck": "filitus"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-paix-de-filitus": {
+    "statut": "a_relire",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "imposer_deck",
+            "joueur": "tous",
+            "deck": "filitus",
+            "duree": {
+              "tours": 2
+            }
+          }
+        ]
+      }
+    ],
+    "question": "« Pendant 2 tours » : le sort se joue après la pioche du tour. Interprétation retenue : les 2 tours suivants (celui de l'adversaire puis le vôtre), soit une pioche imposée pour chaque joueur. Ou bien 2 tours de chaque joueur ?"
+  },
+  "filitus-grace-collective": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "soigner",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie"
+            },
+            "valeur": 2
+          },
+          {
+            "brique": "soigner",
+            "cible": {
+              "qui": "tous",
+              "objet": "batiment",
+              "camp": "allie"
+            },
+            "valeur": 2
+          },
+          {
+            "brique": "piocher",
+            "nombre": 1,
+            "deck": "choix"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-sceau-de-garde": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion_ou_empereur",
+              "camp": "allie"
+            },
+            "mot_cle": "Camouflage"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-vu-de-silence": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "regarder_main",
+            "joueur": "adversaire"
+          },
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "allie"
+            },
+            "mot_cle": "Bouclier"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-hospice-de-filitus": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "filitus"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "cout": {
+          "faveurs_x": "filitus"
+        },
+        "effets": [
+          {
+            "brique": "soigner",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "allie"
+            },
+            "valeur": {
+              "compteur": "x_choisi"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-jardin-du-cloitre": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "filitus"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "cout": {
+          "faveurs": {
+            "filitus": 3
+          }
+        },
+        "effets": [
+          {
+            "brique": "piocher",
+            "nombre": 1,
+            "deck": "choix"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-puits-benit": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "filitus"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "soigner",
+            "cible": {
+              "qui": "choix",
+              "objet": "empereur",
+              "camp": "allie"
+            },
+            "valeur": 1
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-forge-sacree": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion_ou_empereur",
+              "camp": "allie"
+            },
+            "atk": 1,
+            "pv": 1
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-remparts-de-la-cite": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
+          }
+        ]
+      },
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "batiment",
+              "camp": "allie"
+            },
+            "pv": 3
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-muraille": {
+    "statut": "traduite",
+    "mots_cles": [
+      "Blindé"
+    ],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "largeur",
+            "cases": 4
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-titan-d-airain": {
+    "statut": "a_relire",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "fixer_stats",
+            "cible": "soi",
+            "atk": {
+              "compteur": "batiments_allies"
+            },
+            "pv": {
+              "compteur": "batiments_allies",
+              "facteur": 2
+            }
+          }
+        ]
+      }
+    ],
+    "question": "X compte vos bâtiments et vos pions bâtiments (le Titan, Golem, n'en est pas un). Sans aucun bâtiment, X = 0 : le Titan est-il éliminé dès son arrivée (interprétation retenue), et perd-il des PV quand un bâtiment est détruit (oui, PV = 2X moins les dégâts subis) ?"
+  },
+  "filitus-trebuchet": {
+    "statut": "traduite",
+    "mots_cles": [
+      "Rayon X"
+    ],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "bonus_degats",
+            "contre": "batiment",
+            "facteur": 2
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-abbesse-de-filitus": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "allie_soigne",
+        "limite_par_tour": 1,
+        "effets": [
+          {
+            "brique": "piocher",
+            "nombre": 1,
+            "deck": "choix"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-percepteur-de-la-dime": {
+    "statut": "a_relire",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "modifier_cout",
+            "cartes": "toutes",
+            "valeur": 1,
+            "joueur": "adversaire"
+          }
+        ]
+      }
+    ],
+    "question": "+1 faveur de quel deck ? Interprétation retenue : du deck de la carte (pour une hybride, au choix de celui qui paie) ; les cartes universelles et les bâtiments communs, payés uniquement en dollars, ne sont pas affectés."
+  },
+  "filitus-martyr": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "rediriger_degats",
+            "de": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "zone": "adjacent"
+            },
+            "vers": "soi"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-colosse-aux-chaines": {
+    "statut": "a_relire",
+    "mots_cles": [
+      "Magnétique"
+    ],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "attirer",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "tous",
+              "zone": "ligne_droite",
+              "distance": 5
+            },
+            "cases": 5
+          }
+        ]
+      }
+    ],
+    "question": "« Attirez un pion jusqu'à 5 cases en ligne droite » : interprétation retenue, un pion (allié ou adverse) situé en ligne droite à 5 cases au plus est attiré jusqu'à être adjacent au Colosse (ou arrêté par un obstacle). Les Empereurs sont exclus (convention G3)."
+  },
+  "filitus-treve-sacree": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "interdire",
+            "cible": "adversaire",
+            "actions": [
+              "jouer_sort"
+            ],
+            "duree": "prochain_tour_adverse"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-resurrection": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "invoquer_du_cimetiere",
+            "filtre": {
+              "categorie": "Pion"
+            },
+            "choix": "aleatoire",
+            "destination": "zone_deploiement",
+            "gratuit": true
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-reconstruction": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "detruire_batiment",
+            "cible": {
+              "qui": "choix",
+              "objet": "batiment",
+              "camp": "allie"
+            }
+          },
+          {
+            "brique": "chercher",
+            "filtre": {
+              "categorie": "Bâtiment",
+              "meme_rarete_que": "cible_precedente"
+            },
+            "deck": "choix",
+            "destination": "pose_gratuite"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-egide": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie"
+            },
+            "mot_cle": "Bouclier"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-repli-ordonne": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "note": "Destination : case libre adjacente à un autre de vos pions.",
+        "effets": [
+          {
+            "brique": "teleporter",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion_ou_empereur",
+              "camp": "allie"
+            },
+            "destination": {
+              "qui": "choix",
+              "objet": "case",
+              "filtre": {
+                "vide": true
+              },
+              "adjacente_a": {
+                "qui": "choix",
+                "objet": "pion",
+                "camp": "allie",
+                "filtre": {
+                  "sauf_cible_precedente": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-bosquet-sacre": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "filitus"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "cout": {
+          "faveurs": {
+            "filitus": 3
+          }
+        },
+        "effets": [
+          {
+            "brique": "invoquer",
+            "quoi": "jeton-arbre-gardien",
+            "nombre": 1,
+            "ou": "moitie_alliee"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-maison-des-batisseurs": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "cout": {
+          "dollars": 3
+        },
+        "effets": [
+          {
+            "brique": "chercher",
+            "filtre": {
+              "categorie": "Bâtiment"
+            },
+            "deck": "choix",
+            "destination": "main"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-archives-du-cloitre": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": [
+              "filitus",
+              "khim_tay"
+            ]
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "regarder_deck",
+            "nombre": 3,
+            "deck": "choix",
+            "reordonner": true
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-sanatorium-des-fievres": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": [
+              "filitus",
+              "hera"
+            ]
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "cout": {
+          "effets": [
+            {
+              "brique": "sacrifier",
+              "cible": {
+                "qui": "choix",
+                "objet": "pion",
+                "camp": "allie"
+              }
+            }
+          ]
+        },
+        "effets": [
+          {
+            "brique": "soigner",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie"
+            },
+            "valeur": 2
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-le-moissonneur-d-airain": {
+    "statut": "traduite",
+    "mots_cles": [
+      "Riposte",
+      "Bouclier",
+      "Blindé"
+    ],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "donner_mot_cle",
+            "cible": "soi",
+            "mot_cle": "Bouclier"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-compagnon-d-airain": {
+    "statut": "effet_special",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "allie_soigne",
+        "note": "Autre pion allié seulement ; le maximum de +8 est commun aux deux déclencheurs.",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "atk": 1,
+            "pv": 1,
+            "max_cumul": 8
+          }
+        ]
+      },
+      {
+        "declencheur": "allie_attaque",
+        "note": "Le maximum de +8 est commun aux deux déclencheurs.",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "atk": 1,
+            "pv": 1,
+            "max_cumul": 8
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "special",
+            "gestionnaire": "filitus-compagnon-d-airain",
+            "resume": "Transfère tous ses bonus d'ATK et de PV à un pion allié adjacent (il les perd)."
+          }
+        ]
+      }
+    ],
+    "question": "Le pion qui reçoit les bonus transférés est-il soumis au plafond de +8 (interprétation retenue : non, le plafond ne concerne que le Compagnon) ? Le Compagnon peut-il ensuite regagner jusqu'à +8 (oui) ?"
+  },
+  "filitus-l-elue": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "interdire",
+            "cible": "soi",
+            "actions": [
+              "attaquer",
+              "deplacer"
+            ]
+          }
+        ]
+      },
+      {
+        "declencheur": "allie_soigne",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "atk": 1,
+            "pv": 1
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "condition": {
+          "atk_min": 20,
+          "pv_min": 20
+        },
+        "effets": [
+          {
+            "brique": "eliminer",
+            "cible": {
+              "qui": "choix",
+              "objet": "empereur",
+              "camp": "adverse"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-hal-go-le-batisseur": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "batiment",
+              "camp": "allie"
+            },
+            "pv": 5
+          },
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "tous",
+              "objet": "batiment",
+              "camp": "allie"
+            },
+            "mot_cle": "Blindé"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "ameliorer_batiment",
+            "cible": {
+              "qui": "choix",
+              "objet": "batiment",
+              "camp": "allie"
+            },
+            "niveaux": 1
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-tour-de-siege": {
+    "statut": "effet_special",
+    "mots_cles": [
+      "Blindé"
+    ],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "special",
+            "gestionnaire": "filitus-tour-de-siege",
+            "resume": "Un pion allié peut s'abriter dans la Tour : il ne subit aucun dégât et se déplace avec elle."
+          }
+        ]
+      }
+    ],
+    "question": "Comment un pion entre-t-il dans la Tour et en sort-il (interprétation retenue : il s'y déplace comme sur une case adjacente, et en sort par un déplacement normal) ? Peut-il attaquer depuis la Tour (non) ? Si la Tour est détruite, le pion est posé sur sa case (oui)."
+  },
+  "filitus-reliquaire-vivant": {
+    "statut": "traduite",
+    "mots_cles": [
+      "Camouflage"
+    ],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": 1,
+            "deck": "tous"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-paladin-de-l-aube": {
+    "statut": "traduite",
+    "mots_cles": [
+      "Bouclier"
+    ],
+    "capacites": [
+      {
+        "declencheur": "elimine",
+        "condition": {
+          "objet": "pion"
+        },
+        "effets": [
+          {
+            "brique": "soigner",
+            "cible": "soi",
+            "valeur": "complet"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-couronne-d-airain": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "choix",
+              "objet": "empereur",
+              "camp": "allie"
+            },
+            "atk": 3,
+            "pv": 6
+          },
+          {
+            "brique": "changer_types",
+            "cible": {
+              "qui": "cible_precedente"
+            },
+            "types": [
+              "Golem"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-perfection": {
+    "statut": "a_relire",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "multiplier_stats",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "allie"
+            },
+            "facteur": 2
+          }
+        ]
+      }
+    ],
+    "question": "Pour un pion blessé, doubler les PV double-t-il les PV actuels et le maximum (interprétation retenue), ou seulement le maximum ?"
+  },
+  "filitus-concile-des-trois": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "soigner",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion_ou_empereur",
+              "camp": "allie"
+            },
+            "valeur": "complet"
+          },
+          {
+            "brique": "defausser",
+            "joueur": "adversaire",
+            "nombre": 1,
+            "choix": "proprietaire"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-sanctuaire-inviolable": {
+    "statut": "a_relire",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "immunite",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion_ou_empereur",
+              "camp": "allie"
+            },
+            "degats": true,
+            "deplacement_force": true,
+            "duree": "jusqu_a_votre_prochain_tour"
+          }
+        ]
+      }
+    ],
+    "question": "« Ne peuvent pas être déplacés » vise-t-il seulement les déplacements forcés par des effets (interprétation retenue : vos pions se déplacent normalement en phase 4) ? Les pertes de PV des cases infectées sont-elles aussi évitées (oui, retenu) ?"
+  },
+  "filitus-soleil-des-cloitres": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "filitus"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "jouer_gratuitement",
+            "source": "main",
+            "filtre": {
+              "categorie": "Pion",
+              "cout_max": 4
+            },
+            "destination": "zone_deploiement"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-citadelle-de-filitus": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": [
+              "filitus",
+              "hera",
+              "khim_tay"
+            ]
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "note": "Une seule des trois options par tour (un actif par bâtiment).",
+        "cout": {
+          "faveurs": {
+            "filitus": 3
+          }
+        },
+        "effets": [
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie"
+            },
+            "mot_cle": "Bouclier",
+            "duree": "jusqu_a_votre_prochain_tour"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "note": "Une seule des trois options par tour (un actif par bâtiment).",
+        "cout": {
+          "faveurs": {
+            "hera": 3
+          }
+        },
+        "effets": [
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie"
+            },
+            "mot_cle": "Riposte",
+            "duree": "jusqu_a_votre_prochain_tour"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "note": "Une seule des trois options par tour (un actif par bâtiment).",
+        "cout": {
+          "faveurs": {
+            "khim_tay": 3
+          }
+        },
+        "effets": [
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie"
+            },
+            "mot_cle": "Camouflage",
+            "duree": "jusqu_a_votre_prochain_tour"
+          }
+        ]
+      }
+    ]
+  }
+}
