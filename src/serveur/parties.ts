@@ -63,6 +63,7 @@ export class Parties {
           // Partie sauvegardée avant les relances : les règles ajoutées depuis gardent leur ancienne valeur.
           d.etat.options = regles(optionsSauvegardees(d.etat.options));
           for (const j of d.etat.joueurs) j.rerolls ??= 0;
+          d.etat.actifsDuTour ??= { pions: 0, batiments: 0 };
           this.parties.set(d.code, { code: d.code, etat: d.etat, jetons: d.jetons, creeeLe: d.creeeLe, abonnes: new Set(), evenements: d.evenements ?? [], noms: d.noms ?? {} });
         } catch (err) {
           console.error(`Partie illisible ignorée : ${f}`, err);

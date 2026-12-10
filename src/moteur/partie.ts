@@ -12,7 +12,7 @@ import {
 import type { Cout } from './effets.ts';
 import {
   adversaire, aMotCle, casesDeploiement, casesDu, ciblesBatiments, ciblesPions, dansPlateau, dansZoneDeploiement,
-  destinations, estDetruite, estImmobilise, memeCase, pionEn,
+  destinations, estDetruite, estImmobilise, memeCase, pionEn, rangeeAbsolue,
 } from './geometrie.ts';
 import { entier, melanger } from './hasard.ts';
 import { lireMouvement } from './notation.ts';
@@ -56,6 +56,7 @@ export function creerPartie(params: { graine: number; options?: Partial<OptionsR
     modificateurs: [],
     file: [],
     limites: {},
+    actifsDuTour: { pions: 0, batiments: 0 },
     decision: null,
     empereurRevele: [false, false],
     rails: [],
@@ -304,6 +305,7 @@ function debutTour(e: Etat, j: IdJoueur): Evenement[] {
   for (const b of e.batiments) b.actifUtilise = false;
   e.pionsDeplaces = [];
   e.limites = {};
+  e.actifsDuTour = { pions: 0, batiments: 0 };
   e.joueurs[j].dollars += e.options.gainParTour;
   const evenements: Evenement[] = [
     { type: 'debut_tour', joueur: j, tour: e.tour },
@@ -437,6 +439,9 @@ export function colonnesLibres(e: Etat, j: IdJoueur): number[] {
 export function casesDePose(e: Etat, j: IdJoueur, m: Modele): Case[] {
   const resultat = casesDeploiement(e, j, m.largeur);
   const supplementaires: string[] = [];
+  // Pions bâtiments : les N premières rangées de son camp (option rangeesPionsBatiments).
+  const rangees = m.types.includes('Pion bâtiment') ? e.options.rangeesPionsBatiments : null;
+  if (rangees) supplementaires.push('premieres_rangees');
   for (const cap of m.capacites) {
     if (cap.declencheur !== 'en_main') continue;
     for (const b of cap.effets) if (b.brique === 'zone_deploiement') supplementaires.push(String(b.cases));
@@ -454,6 +459,7 @@ export function casesDePose(e: Etat, j: IdJoueur, m: Modele): Case[] {
     const [nom, source] = s.split(':');
     if (nom === 'cases_infectees') e.casesInfectees.forEach(ajouter);
     if (nom === 'rangee_3') for (let x = 0; x < 8; x++) ajouter({ x, y: j === 0 ? 2 : 5 });
+    if (nom === 'premieres_rangees') for (let r = 1; r <= rangees!; r++) for (let x = 0; x < 8; x++) ajouter({ x, y: rangeeAbsolue(j, r) });
     if (nom === 'adjacent_soi' && source) {
       const p = e.pions.find((q) => q.uid === source);
       if (p) for (const c of casesDu(p)) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) ajouter({ x: c.x + dx, y: c.y + dy });
@@ -479,7 +485,11 @@ function jouerCarte(e: Etat, j: IdJoueur, id: string, a: { case?: Case; colonne?
 
   if (m.categorie === 'Pion') {
     const c = a.case;
-    if (!c || !casesDePose(e, j, m).some((d) => memeCase(d, c))) throw new ErreurRegle('Posez ce pion sur une case libre de votre zone de déploiement.');
+    if (!c || !casesDePose(e, j, m).some((d) => memeCase(d, c))) {
+      throw new ErreurRegle(m.types.includes('Pion bâtiment') && e.options.rangeesPionsBatiments
+        ? `Posez ce pion bâtiment sur des cases libres de vos ${e.options.rangeesPionsBatiments} premières rangées.`
+        : 'Posez ce pion sur une case libre de votre zone de déploiement.');
+    }
     payer(e, j, cout);
     e.joueurs[j].main = main.filter((x) => x.uid !== id);
     const pion = creerPion(e, pionDepuisModele(m, j, c, carte));
@@ -755,6 +765,11 @@ export function raisonNePeutPasActiver(e: Etat, source: string): string | null {
   if (p?.interdits.includes('actif')) return 'Un effet l\'empêche d\'utiliser son actif.';
   if (p && p.attaques > 0) return 'Un pion qui a attaqué ce tour ne peut pas utiliser son actif.';
   if (o.actifUtilise) return 'Actif déjà utilisé ce tour.';
+  const limite = p ? e.options.actifsPionsParTour : e.options.actifsBatimentsParTour;
+  const utilises = (p ? e.actifsDuTour?.pions : e.actifsDuTour?.batiments) ?? 0;
+  if (limite !== null && limite !== undefined && utilises >= limite) {
+    return limite === 1 ? `Vous avez déjà utilisé l'actif d'un ${p ? 'pion' : 'bâtiment'} ce tour (un seul par tour).` : `${limite} actifs de ${p ? 'pions' : 'bâtiments'} déjà utilisés ce tour.`;
+  }
   if (!capacitesDe(e, o).some((c) => c.declencheur === 'actif' && conditionActif(o, c))) return 'La condition de cet actif n\'est pas remplie.';
   return null;
 }
@@ -777,6 +792,8 @@ function activer(e: Etat, j: IdJoueur, source: string, index: number): Evenement
   if (!conditionActif(o, cap)) throw new ErreurRegle('La condition de cet actif n\'est pas remplie.');
   if (cap.cout?.dollars || cap.cout?.faveurs) payer(e, j, { dollars: cap.cout.dollars ?? 0, faveurs: cap.cout.faveurs ?? {} });
   o.actifUtilise = true;
+  e.actifsDuTour = e.actifsDuTour ?? { pions: 0, batiments: 0 };
+  if (e.pions.includes(o as Pion)) e.actifsDuTour.pions += 1; else e.actifsDuTour.batiments += 1;
   const evenements: Evenement[] = [];
   lancer(e, { joueur: j, modele: o.modele, source: o.uid, capacite: cap, declencheur: 'actif', engage: false }, evenements);
   return evenements;

@@ -159,6 +159,7 @@ function recevoir(m: Message): void {
   noterNoms(m.vue.pions, m.vue.batiments);
   noterEvenements(m.evenements);
   if (loupe.dataset.agit && !m.initial) fermerLoupe();
+  if (!m.initial && message && m.vue.nombreActions !== message.vue.nombreActions) menuAction = null;
   const morts = m.initial ? [] : saisirMorts(m.evenements);
   const precedent = message?.vue;
   const avant: Instantane | null = m.initial || !precedent ? null : prendreInstantane(app, precedent, pointDeVueRendu);
@@ -172,6 +173,8 @@ function recevoir(m: Message): void {
   if (selection?.type === 'pion' && !pionVue(m.vue, selection.uid)) selection = null;
   if (selection?.type === 'batiment' && !m.vue.batiments.some((b) => b.uid === selection!.uid)) selection = null;
   rendre();
+  // Ce que fait l'adversaire se joue plus lentement (en partie sur cet écran, chacun joue ses propres actions).
+  outilsAnimation.ralenti = !session?.local && (session?.joueur === null || session?.joueur === undefined || m.vue.joueurActif !== session.joueur);
   const delaiMorts = avant ? animerChangements(app, avant, m.vue, m.evenements, pointDeVueRendu, outilsAnimation) : 0;
   animerMorts(morts, delaiMorts);
 }
@@ -180,6 +183,8 @@ function recevoir(m: Message): void {
 let pointDeVueRendu: IdJoueur | null = null;
 
 const outilsAnimation = {
+  ralenti: false,
+  legende: (j: IdJoueur, categorie: string) => `${echapper(nomJoueur(j))} joue ${categorie === 'Sort' ? 'un sort' : categorie === 'Bâtiment' ? 'un bâtiment' : 'un pion'}`,
   carteHtml: (c: Carte) => {
     const m = MODELES.get(c.modele);
     return m ? carteHtml(ficheModele(m), { largeur: '150px' }) : null;
@@ -485,12 +490,35 @@ interface Indications {
   choix: Map<string, number>;
   /** Rangée de bâtiments où les emplacements sont proposés (le joueur, ou celui visé par le bac à sable). */
   rangeePose: IdJoueur | null;
+  /** Largeur du pion à poser : un pion large (Mur, Muraille) se pose en cliquant la case de gauche de son empreinte. */
+  largeurPose: number;
+}
+
+/**
+ * Case d'ancrage (case la plus à gauche, en coordonnées du plateau) du pion à poser quand on clique une case : celle
+ * de gauche à l'écran. Vue du joueur 2, le plateau est retourné : la case de gauche à l'écran est la plus à droite.
+ */
+function ancrePose(ind: Indications, x: number, y: number): Case | null {
+  const ax = session?.joueur === 1 ? x - (ind.largeurPose - 1) : x;
+  return ind.poses.find((c) => c.x === ax && c.y === y) ?? null;
+}
+
+/** Pendant la pose d'un pion large, les cases qu'il couvrirait s'éclairent au survol. */
+function montrerEmpreinte(caseEl: HTMLElement | null): void {
+  app.querySelectorAll('.case.empreinte').forEach((el) => el.classList.remove('empreinte'));
+  const v = message?.vue;
+  if (!v || !caseEl || caseEl.dataset.action !== 'case') return;
+  const ind = indications(v);
+  if (ind.largeurPose < 2) return;
+  const a = ancrePose(ind, Number(caseEl.dataset.x), Number(caseEl.dataset.y));
+  if (!a) return;
+  for (let i = 0; i < ind.largeurPose; i++) app.querySelector(`.case[data-x="${a.x + i}"][data-y="${a.y}"]`)?.classList.add('empreinte');
 }
 
 const moiOuNull = (): IdJoueur | null => session?.joueur ?? null;
 
 function indications(v: Vue): Indications {
-  const vides: Indications = { deplacements: [], ciblesPions: new Set(), ciblesBatiments: new Set(), ciblesCases: [], poses: [], emplacements: [], choix: new Map(), rangeePose: moiOuNull() };
+  const vides: Indications = { deplacements: [], ciblesPions: new Set(), ciblesBatiments: new Set(), ciblesCases: [], poses: [], emplacements: [], choix: new Map(), rangeePose: moiOuNull(), largeurPose: 1 };
   const moi = session?.joueur;
   if (moi === null || moi === undefined || v.resultat) return vides;
   if (v.decision) {
@@ -509,6 +537,7 @@ function indications(v: Vue): Indications {
       vides.emplacements = [0, 1, 2, 3, 4, 5, 6, 7].filter((x) => !v.batiments.some((b) => b.proprietaire === bac.pour && b.colonne === x));
     } else {
       const largeur = m?.largeur ?? 1;
+      vides.largeurPose = largeur;
       for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
         if (casesDu({ x, y, largeur }).every((c) => dansPlateau(c.x, c.y) && !pionEn(e, c.x, c.y) && !estDetruite(e, c.x, c.y))) vides.poses.push({ x, y });
       }
@@ -525,7 +554,7 @@ function indications(v: Vue): Indications {
     const carte = v.main.find((c) => c.uid === selection!.uid);
     const m = carte && MODELES.get(carte.modele);
     if (carte && m && jouable(e, moi, carte, m)) {
-      if (m.categorie === 'Pion') vides.poses = casesDePose(e, moi, m);
+      if (m.categorie === 'Pion') { vides.poses = casesDePose(e, moi, m); vides.largeurPose = m.largeur; }
       if (m.categorie === 'Bâtiment') vides.emplacements = colonnesLibres(e, moi);
     }
   }
@@ -606,6 +635,7 @@ function rendre(): void {
       </aside>
     </main>
     ${rendreMain(v)}
+    ${rendreMenuAction(v)}
     ${rendreSurcouche(v)}
     ${rendreBandeau(v)}`;
   apresRendu();
@@ -824,60 +854,37 @@ function rendreTour(v: Vue): string {
   const moi = session!.joueur;
   const qui = session!.local && !v.resultat ? `Joueur ${(v.decision?.joueur ?? v.joueurActif) + 1}`
     : moi === null ? `Joueur ${v.joueurActif + 1}` : v.joueurActif === moi ? 'Votre tour' : 'Tour adverse';
-  const entete = `<div class="tete-tour"><span class="qui">${v.resultat ? 'Partie terminée' : v.phase === 'placement' || v.phase === 'pioche_depart' ? 'Mise en place' : qui}</span>
-    ${v.tour ? `<span class="meta">Tour ${v.tour}</span>` : ''}</div>`;
+  const titre = v.resultat ? 'Partie terminée' : v.phase === 'placement' || v.phase === 'pioche_depart' ? 'Mise en place' : qui;
   const r = restant(v);
-  if (!r) return `<section class="bloc tour ${campDe(v.decision?.joueur ?? v.joueurActif)}">${entete}<div class="consigne">${rendreConsigne(v)}</div></section>`;
-  const e = etatVue(v);
-  const nom = (uid: string) => nomObjet(v, uid);
-  const ligne = (etat: 'a-faire' | 'fait' | 'neutre', ic: string, texte: string, extra = '') => `<li class="${etat}">${ic}<span class="texte">${texte}</span>${extra}</li>`;
-  const lignes: string[] = [];
-  const estBatiment = (uid: string) => e.batiments.some((b) => b.uid === uid);
-  const actifsPions = [...r.actifs].filter((u) => !estBatiment(u));
-  const actifsBatiments = [...r.actifs].filter(estBatiment);
-  if (v.options.tourLibre) {
-    if (r.pioche === 'a_faire') lignes.push(ligne('a-faire', icone('pioche'), `<strong>Pioche à faire${v.options.piocheAvantTout ? ' d\'abord' : ''}</strong> : choisissez un deck${v.options.faveurALaPioche ? ` (+${v.options.faveurALaPioche} faveur de ce deck)` : ''}.`, `<button class="bouton petit principal" data-action="ouvrir-pioche">Piocher</button>`));
-    else if (r.pioche === 'faite') lignes.push(ligne('fait', icone('fait'), 'Pioche faite.'));
-  } else lignes.push(ligne('neutre', '<span class="ic">◷</span>', `Phase : ${LIBELLES_PHASES[v.phase]}.`));
-  const bloque = r.pioche === 'a_faire' && v.options.piocheAvantTout;
-  if (!bloque) {
-    const pips = Array.from({ length: v.options.deplacementsParTour }, (_, i) => `<i class="${i < r.deplacementsRestants ? 'on' : ''}"></i>`).join('');
-    const bougent = r.pionsActifs.size;
-    lignes.push(ligne(r.deplacementsRestants && bougent ? 'a-faire' : 'fait', icone('deplacement'), `Déplacements : <strong>${r.deplacementsRestants} / ${v.options.deplacementsParTour}</strong> restants`, `<span class="pips">${pips}</span>`));
-    if (r.attaquants.size) lignes.push(ligne('a-faire', icone('attaque'), `${r.attaquants.size} pion${r.attaquants.size > 1 ? 's peuvent' : ' peut'} attaquer.`));
-    const boutonActif = (uid: string) => (r.nbActifs.get(uid) === 1
-      ? `<button class="bouton petit" data-action="activer" data-uid="${uid}" data-index="0">Activer</button>`
-      : `<button class="bouton petit" data-action="selectionner" data-uid="${uid}">Choisir</button>`);
-    for (const uid of actifsPions) {
-      const o = e.pions.find((x) => x.uid === uid);
-      lignes.push(ligne('a-faire', icone('actif-pion'), `Actif du pion <span class="objet" data-apercu="${o?.modele ?? ''}" data-uid="${uid}">${echapper(nom(uid))}</span>`, boutonActif(uid)));
-    }
-    for (const uid of actifsBatiments) {
-      const b = v.batiments.find((x) => x.uid === uid)!;
-      lignes.push(ligne('a-faire', icone('actif-bat'), `Actif du bâtiment <span class="objet" data-apercu="${b.modele}" data-uid="${uid}">${echapper(nom(uid))}</span>`, boutonActif(uid)));
-    }
-    for (const uid of r.ameliorables) {
-      const b = v.batiments.find((x) => x.uid === uid)!;
-      const cout = v.options.coutAmelioration[(b.niveau + 1) as 2 | 3];
-      lignes.push(ligne('a-faire', icone('ameliorer'), `Améliorer <span class="objet" data-apercu="${b.modele}" data-uid="${uid}">${echapper(nom(uid))}</span> → niv. ${b.niveau + 1} (${cout} $)`, `<button class="bouton petit" data-action="ameliorer" data-uid="${uid}">Améliorer</button>`));
-    }
-    if (enPhase(v, 'jeu')) lignes.push(ligne(r.cartesJouables ? 'a-faire' : 'fait', icone('carte'), r.cartesJouables ? `${r.cartesJouables} carte${r.cartesJouables > 1 ? 's' : ''} jouable${r.cartesJouables > 1 ? 's' : ''} (entourée${r.cartesJouables > 1 ? 's' : ''} de vert).` : 'Aucune carte jouable.'));
+  const camp = campDe(v.decision?.joueur ?? v.joueurActif);
+  if (!r) {
+    // Pas à vous d'agir : l'état de la partie, sans bouton (les choix à faire s'affichent en grand ailleurs).
+    const info = moi === null || v.joueurActif !== moi || v.attente || !message!.sieges[1] ? consigne(v) : '';
+    return `<section class="bloc tour ${camp}"><div class="tete-tour"><span class="qui">${titre}</span>${v.tour ? `<span class="meta">Tour ${v.tour}</span>` : ''}</div>
+      <button class="bouton-tour attente" disabled>${v.resultat ? 'Terminée' : v.joueurActif === moi ? '…' : 'Tour adverse'}</button>
+      ${info ? `<div class="consigne">${info}</div>` : ''}</section>`;
   }
-  // Compteurs en tête : ce qui reste, d'un coup d'œil.
-  const compteur = (genre: keyof typeof ICONES, n: number | string, titre: string, actif: boolean) => `<span class="compteur${actif ? ' actif' : ''}" title="${titre}">${icone(genre)}<b>${n}</b></span>`;
-  const compteurs = bloque ? '' : `<div class="compteurs">
-    ${compteur('deplacement', `${r.deplacementsRestants}/${v.options.deplacementsParTour}`, 'Déplacements restants', r.deplacementsRestants > 0 && r.pionsActifs.size > 0)}
-    ${compteur('actif-pion', actifsPions.length, 'Actifs de pions disponibles', actifsPions.length > 0)}
-    ${compteur('actif-bat', actifsBatiments.length, 'Actifs de bâtiments disponibles', actifsBatiments.length > 0)}
-    ${compteur('ameliorer', r.ameliorables.size, 'Bâtiments améliorables', r.ameliorables.size > 0)}
-  </div>`;
-  const suivant: Partial<Record<Phase, string>> = { jeu: 'Au combat ▸', combat: 'Aux actifs ▸', actifs: 'Fin du tour ▸' };
-  const libelle = v.options.tourLibre ? 'Fin du tour ▸' : suivant[v.phase] ?? 'Suite ▸';
-  return `<section class="bloc tour ${campDe(v.joueurActif)}">${entete}${compteurs}
-    <ul class="restant">${lignes.join('')}</ul>
-    <p class="aide">Glissez une carte ou un pion ; survolez un pion pour voir ses déplacements et sa portée. Cliquez une icône ✦ ⚙ ⬆ sur le plateau pour l'utiliser.</p>
-    <button class="bouton principal fin-tour" data-action="passer" ${r.pioche === 'a_faire' ? 'disabled title="Piochez d\'abord votre carte du tour."' : ''}>${libelle}</button>
-  </section>`;
+  const e = etatVue(v);
+  const bloque = r.pioche === 'a_faire';
+  const suivant: Partial<Record<Phase, string>> = { jeu: 'Au combat', combat: 'Aux actifs', actifs: 'Fin du tour' };
+  const libelle = v.options.tourLibre ? 'Fin du tour' : suivant[v.phase] ?? 'Suite';
+  // Ce qui reste du tour, d'un coup d'œil : déplacements, actif de pion, actif de bâtiment.
+  const pips = Array.from({ length: v.options.deplacementsParTour }, (_, i) => `<i class="${i < r.deplacementsRestants ? 'on' : ''}"></i>`).join('');
+  const reste = (limite: number | null | undefined, utilises: number) => (limite === null || limite === undefined ? null : Math.max(0, limite - utilises));
+  const restePions = reste(v.options.actifsPionsParTour, v.actifsDuTour?.pions ?? 0);
+  const resteBat = reste(v.options.actifsBatimentsParTour, v.actifsDuTour?.batiments ?? 0);
+  const jeton = (genre: 'actif-pion' | 'actif-bat', n: number | null, possible: boolean, titreInfo: string) =>
+    `<span class="jeton-tour ${genre}${possible ? ' dispo' : ''}${n === 0 ? ' epuise' : ''}" data-info="${titreInfo}">${ICONES[genre]}<b>${n === null ? '∞' : n}</b></span>`;
+  const indicateurs = bloque ? '' : `<div class="indicateurs-tour">
+      <span class="jeton-tour deplacements${r.deplacementsRestants && r.pionsActifs.size ? ' dispo' : ''}" data-info="Déplacements : ${r.deplacementsRestants} sur ${v.options.deplacementsParTour} restants ce tour.">${ICONES.deplacement}<span class="pips">${pips}</span></span>
+      ${jeton('actif-pion', restePions, [...r.actifs].some((u) => e.pions.some((p) => p.uid === u)), `Actif de pion : ${restePions === null ? 'un par pion' : `${restePions} restant ce tour (un seul par tour)`}. Cliquez l'icône ✦ d'un pion pour l'utiliser.`)}
+      ${jeton('actif-bat', resteBat, [...r.actifs].some((u) => e.batiments.some((b) => b.uid === u)), `Actif de bâtiment : ${resteBat === null ? 'un par bâtiment' : `${resteBat} restant ce tour (un seul par tour)`}. Cliquez un bâtiment qui brille pour l'utiliser.`)}
+    </div>`;
+  const bouton = bloque
+    ? `<button class="bouton-tour pioche" data-action="ouvrir-pioche"><span class="ic-tour">${ICONES.pioche}</span>Piocher</button>`
+    : `<button class="bouton-tour${r.pionsActifs.size || r.actifs.size || r.cartesJouables ? '' : ' plus-rien'}" data-action="passer">${libelle}</button>`;
+  return `<section class="bloc tour ${camp} a-moi"><div class="tete-tour"><span class="qui">${titre}</span>${v.tour ? `<span class="meta">Tour ${v.tour}</span>` : ''}</div>
+    ${bouton}${indicateurs}</section>`;
 }
 
 function rendreTable(v: Vue, ind: Indications): string {
@@ -910,9 +917,61 @@ function rendreRangee(v: Vue, ind: Indications, j: IdJoueur): string {
 }
 
 /** Icône animée d'un actif disponible, sur le plateau ; un clic l'utilise (ou ouvre le choix s'il y en a plusieurs). */
-function marqueActif(r: Restant, uid: string, genre: 'actif-pion' | 'actif-bat'): string {
-  const action = r.nbActifs.get(uid) === 1 ? `data-action="activer" data-index="0"` : 'data-action="selectionner"';
-  return `<span class="marque-action ${genre}" ${action} data-uid="${uid}" title="${genre === 'actif-bat' ? 'Actif du bâtiment' : 'Actif du pion'} disponible : cliquez pour l'utiliser">${ICONES[genre]}</span>`;
+function marqueActif(_r: Restant, uid: string, genre: 'actif-pion' | 'actif-bat'): string {
+  return `<span class="marque-action ${genre}" data-action="menu-action" data-uid="${uid}" data-info="${genre === 'actif-bat' ? 'Actif du bâtiment' : 'Actif du pion'} : cliquez pour le lire et l'utiliser.">${ICONES[genre]}</span>`;
+}
+
+// ---------------------------------------------------------------- menu d'action d'un pion ou d'un bâtiment
+
+/** Pion ou bâtiment dont le menu d'action est ouvert (clic sur un de ses bâtiments, ou sur l'icône ✦ d'un pion). */
+let menuAction: string | null = null;
+
+/** Menu posé au-dessus du pion ou du bâtiment : le texte de ses actifs, « Activer », « Améliorer ». */
+function rendreMenuAction(v: Vue): string {
+  if (!menuAction) return '';
+  const moi = session!.joueur;
+  const e = etatVue(v);
+  const p = e.pions.find((x) => x.uid === menuAction);
+  const b = e.batiments.find((x) => x.uid === menuAction);
+  const o = p ?? b;
+  if (!o || moi === null || o.proprietaire !== moi || v.joueurActif !== moi || v.decision || v.attente || v.resultat || bloqueParPioche(v)) {
+    menuAction = null;
+    return '';
+  }
+  const m = MODELES.get(o.modele);
+  const actifs = capacitesDe(e, o).filter((c) => c.declencheur === 'actif');
+  const raison = actifs.length ? raisonNePeutPasActiver(e, o.uid) : null;
+  const textes = textesActifs(m);
+  const lignes = actifs.map((cap, i) => {
+    const cout = [cap.cout?.dollars ? `${cap.cout.dollars} $` : '', ...Object.entries(cap.cout?.faveurs ?? {}).map(([k, n]) => `${n} ${abreviation(k as Deck)}`)].filter(Boolean).join(' + ');
+    const texte = (textes[i] ?? 'Actif').replace(/^actif\s*:\s*/i, '');
+    return `<div class="ligne-action"><p><span class="etiq-actif">Actif</span> ${echapper(texte)}</p>
+      <button class="bouton principal" data-action="activer" data-uid="${o.uid}" data-index="${i}" ${raison ? 'disabled' : ''}>${ICONES[p ? 'actif-pion' : 'actif-bat']} Activer${cout ? ` · ${echapper(cout)}` : ''}</button></div>`;
+  });
+  if (b && enPhase(v, 'jeu') && b.niveau < 3) {
+    const cout = v.options.coutAmelioration[(b.niveau + 1) as 2 | 3];
+    const assez = v.joueurs[moi].dollars >= cout;
+    lignes.push(`<div class="ligne-action"><p><span class="etiq-amelio">Niveau ${b.niveau} → ${b.niveau + 1}</span> production ${b.niveau} → ${b.niveau + 1}.</p>
+      <button class="bouton" data-action="ameliorer" data-uid="${b.uid}" ${assez ? '' : 'disabled'}>${ICONES.ameliorer} Améliorer · ${cout} $</button></div>`);
+  }
+  if (!lignes.length) lignes.push('<p class="meta">Aucune action possible.</p>');
+  return `<div class="menu-action ${p ? 'pour-pion' : 'pour-batiment'}" data-pour="${o.uid}" role="dialog">
+    <div class="tete-menu"><strong>${echapper(nomObjet(v, o.uid))}</strong><button class="fermer-menu" data-action="fermer-menu" aria-label="Fermer">✕</button></div>
+    ${lignes.join('')}${raison ? `<p class="raison">${echapper(raison)}</p>` : ''}</div>`;
+}
+
+/** Le menu se place au-dessus de son pion ou bâtiment (en dessous s'il n'y a pas la place). */
+function placerMenuAction(): void {
+  const menu = app.querySelector<HTMLElement>('.menu-action');
+  if (!menu) return;
+  const cible = app.querySelector<HTMLElement>(`.pion[data-uid="${menu.dataset.pour}"], .emplacement[data-uid="${menu.dataset.pour}"]`);
+  if (!cible) return;
+  const r = cible.getBoundingClientRect();
+  const l = menu.offsetWidth, h = menu.offsetHeight;
+  let haut = r.top - h - 10;
+  if (haut < 8) haut = r.bottom + 10;
+  menu.style.left = `${Math.max(8, Math.min(innerWidth - l - 8, r.left + r.width / 2 - l / 2))}px`;
+  menu.style.top = `${Math.max(8, Math.min(innerHeight - h - 8, haut))}px`;
 }
 
 function rendrePlateau(v: Vue, ind: Indications): string {
@@ -931,7 +990,7 @@ function rendrePlateau(v: Vue, ind: Indications): string {
       if (v.casesDetruites.some((c) => c.x === x && c.y === y)) classes.push('detruite');
       if (v.casesInfectees.some((c) => c.x === x && c.y === y)) classes.push('infectee');
       if (ind.deplacements.some((c) => c.x === x && c.y === y)) classes.push('deplacement');
-      if (ind.poses.some((c) => c.x === x && c.y === y)) classes.push('pose');
+      if (ancrePose(ind, x, y)) classes.push('pose');
       if (placementVrai && placementVrai.x === x && placementVrai.y === y) classes.push('choisie');
       if (ind.choix.has(`c:${x},${y}`)) classes.push('option');
       if (ind.ciblesCases.some((c) => c.x === x && c.y === y)) classes.push('cible-case');
@@ -989,9 +1048,6 @@ function deplacable(v: Vue, p: VuePion): boolean {
   return v.joueurActif === moi && p.proprietaire === moi;
 }
 
-function rendreConsigne(v: Vue): string {
-  return consigne(v);
-}
 
 function consigne(v: Vue): string {
   const moi = session!.joueur;
@@ -1392,7 +1448,8 @@ function cliquerCase(x: number, y: number): void {
   }
   const ici = (l: Case[]) => l.some((c) => c.x === x && c.y === y);
   if (bacPose) {
-    if (ici(ind.poses)) ordreBac({ op: 'poser', modele: bac.modele, pour: bac.pour, case: { x, y }, arrivee: bac.arrivee });
+    const a = ancrePose(ind, x, y);
+    if (a) ordreBac({ op: 'poser', modele: bac.modele, pour: bac.pour, case: a, arrivee: bac.arrivee });
     return;
   }
   if (v.joueurActif !== moi && !v.controle) return;
@@ -1408,8 +1465,9 @@ function cliquerCase(x: number, y: number): void {
     envoyer({ type: 'placer_empereurs', vrai, faux: { x, y } });
     return;
   }
-  if (selection?.type === 'carte' && ici(ind.poses)) {
-    envoyer({ type: 'jouer_carte', carte: selection.uid, case: { x, y }, ...xSiBesoin(selection.uid) });
+  const ancre = selection?.type === 'carte' ? ancrePose(ind, x, y) : null;
+  if (selection?.type === 'carte' && ancre) {
+    envoyer({ type: 'jouer_carte', carte: selection.uid, case: ancre, ...xSiBesoin(selection.uid) });
     return;
   }
   if (selection?.type === 'pion' && ici(ind.deplacements)) {
@@ -1472,12 +1530,16 @@ function cliquerEmplacement(j: IdJoueur, colonne: number): void {
     return;
   }
   selection = b ? { type: 'batiment', uid: b.uid } : null;
+  // Son bâtiment, pendant son tour : le menu d'action s'ouvre (actif, amélioration), comme dans un jeu de cartes.
+  menuAction = b && b.proprietaire === session!.joueur && restant(v) && menuAction !== b.uid ? b.uid : null;
   rendre();
 }
 
 app.addEventListener('click', (ev) => {
   if (ignorerClic) { ignorerClic = false; return; }
   const t = ev.target as HTMLElement;
+  // Un clic ailleurs ferme le menu d'action.
+  if (menuAction && !t.closest('.menu-action, .marque-action') && !t.closest(`.emplacement[data-uid="${menuAction}"]`)) { menuAction = null; if (!t.closest('[data-action]')) rendre(); }
   // Carte du panneau de détail, d'un cimetière ou d'une main révélée : en grand.
   const lue = t.closest<HTMLElement>('.detail .carte-jeu, [data-apercu]:not([data-action])');
   if (lue && !t.closest('[data-action]')) return ouvrirLoupe(lue);
@@ -1550,7 +1612,13 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
     }
     case 'zoom': return zoomer(Number(d.pas));
     case 'marquer':
-      if (aDefausser.has(d.uid!)) aDefausser.delete(d.uid!); else aDefausser.add(d.uid!);
+      if (aDefausser.has(d.uid!)) aDefausser.delete(d.uid!);
+      else {
+        // Jamais plus de cartes que nécessaire : la plus ancienne marquée cède sa place.
+        const n = message?.vue ? message.vue.main.length - message.vue.options.tailleMainMax : Infinity;
+        if (aDefausser.size >= n) aDefausser.delete(aDefausser.values().next().value!);
+        aDefausser.add(d.uid!);
+      }
       rendre();
       return;
     case 'defausser': return void envoyer({ type: 'defausser', cartes: [...aDefausser] });
@@ -1558,7 +1626,9 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
       if (selection?.type === 'carte') envoyer({ type: 'jouer_carte', carte: selection.uid, ...xSiBesoin(selection.uid) });
       return;
     case 'ameliorer': return void envoyer({ type: 'ameliorer', batiment: d.uid! });
-    case 'activer': ev.stopPropagation(); return void envoyer({ type: 'activer', source: d.uid!, capacite: Number(d.index ?? 0) });
+    case 'menu-action': ev.stopPropagation(); menuAction = menuAction === d.uid ? null : d.uid!; rendre(); return;
+    case 'fermer-menu': menuAction = null; rendre(); return;
+    case 'activer': ev.stopPropagation(); menuAction = null; return void envoyer({ type: 'activer', source: d.uid!, capacite: Number(d.index ?? 0) });
     case 'choisir': return void envoyer({ type: 'choisir', option: Number(d.index) });
     case 'selectionner': {
       const v = message!.vue;
@@ -1836,6 +1906,7 @@ document.addEventListener('keydown', (ev) => {
   const t = ev.target as HTMLElement;
   if (t.closest('input, textarea, select') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   if (ev.key === 'Escape' && !loupe.hidden) { fermerLoupe(); return; }
+  if (ev.key === 'Escape' && menuAction) { menuAction = null; rendre(); return; }
   if (ev.key === '+' || ev.key === '=') zoomer(1);
   else if (ev.key === '-' || ev.key === '_') zoomer(-1);
 });
@@ -1907,9 +1978,8 @@ function intentionSur(v: Vue, cible: HTMLElement): { action: Intention; titre: s
   if (selection?.type === 'carte') {
     const carte = selection.uid;
     const nomCarte = nomModele(v.main.find((c) => c.uid === carte)?.modele ?? '');
-    if (d.action === 'case' && ind.poses.some((c) => c.x === Number(d.x) && c.y === Number(d.y))) {
-      return { action: { type: 'jouer_carte', carte, case: { x: Number(d.x), y: Number(d.y) }, ...xSiBesoin(carte) }, titre: `Poser ${nomCarte} en ${nomCase({ x: Number(d.x), y: Number(d.y) })}` };
-    }
+    const ancre = d.action === 'case' ? ancrePose(ind, Number(d.x), Number(d.y)) : null;
+    if (ancre) return { action: { type: 'jouer_carte', carte, case: ancre, ...xSiBesoin(carte) }, titre: `Poser ${nomCarte} en ${nomCase(ancre)}` };
     if (d.action === 'emplacement' && Number(d.joueur) === session?.joueur && ind.emplacements.includes(Number(d.colonne))) {
       return { action: { type: 'jouer_carte', carte, colonne: Number(d.colonne), ...xSiBesoin(carte) }, titre: `Construire ${nomCarte}` };
     }
@@ -1976,7 +2046,9 @@ document.addEventListener('pointermove', (ev) => {
   }
   glisse.fantome!.style.left = `${ev.clientX}px`;
   glisse.fantome!.style.top = `${ev.clientY}px`;
-  montrerPrevision(cibleSous(ev.clientX, ev.clientY), ev.clientX, ev.clientY);
+  const sous = cibleSous(ev.clientX, ev.clientY);
+  montrerPrevision(sous, ev.clientX, ev.clientY);
+  montrerEmpreinte(sous);
 });
 
 document.addEventListener('pointerup', (ev) => {
@@ -2009,6 +2081,7 @@ app.addEventListener('mouseover', (ev) => {
   if (objet && !t.closest('.surcouche')) montrerApercu(objet, ev.clientX, ev.clientY);
   const cible = t.closest<HTMLElement>('[data-action="case"], [data-action="pion"], [data-action="emplacement"]');
   montrerPrevision(cible, ev.clientX, ev.clientY);
+  montrerEmpreinte(t.closest<HTMLElement>('.case'));
 });
 
 app.addEventListener('mousemove', (ev) => {
@@ -2031,6 +2104,7 @@ app.addEventListener('mouseout', (ev) => {
 /** Après chaque rendu : le survol en cours est retracé, les éléments flottants disparaissent s'ils n'ont plus d'objet. */
 function apresRendu(): void {
   ajusterTextes(app);
+  placerMenuAction();
   const s = survole;
   survole = null;
   if (s && app.querySelector(`.pion[data-uid="${s}"]:hover`)) montrerSurvol(s);

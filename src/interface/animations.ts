@@ -22,7 +22,16 @@ export interface OutilsAnimation {
   carteHtml: (c: Carte) => string | null;
   /** Texte du bandeau de début de tour, ou null pour ne pas en montrer. */
   banniere: (joueur: IdJoueur, tour: number) => string | null;
+  /** Ce que fait l'adversaire (ou ce que voit un spectateur) se joue plus lentement, pour qu'on le suive. */
+  ralenti: boolean;
+  /** Légende de la carte jouée par l'adversaire, montrée au-dessus d'elle. */
+  legende: (joueur: IdJoueur, categorie: string) => string;
 }
+
+/** Facteur de durée des animations en cours : 1 pour ses propres actions, plus lent pour celles de l'adversaire. */
+let lent = 1;
+const RALENTI = 1.8;
+const d = (ms: number) => ms * lent;
 
 export const mouvementReduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -71,7 +80,7 @@ function calque(classe: string, html = '', duree = 1200): HTMLElement {
 
 /** Texte qui s'élève et s'efface au-dessus d'un élément : « −3 », « +1 ATK », « Bouclier »… */
 export function texteFlottant(r: DOMRect, texte: string, genre: string): void {
-  const el = calque(`flottant ${genre}`, texte, 1300);
+  const el = calque(`flottant ${genre}`, texte, d(1300));
   const c = centre(r);
   Object.assign(el.style, { left: `${c.x}px`, top: `${r.top + r.height * 0.25}px` });
   el.animate([
@@ -79,14 +88,14 @@ export function texteFlottant(r: DOMRect, texte: string, genre: string): void {
     { opacity: 1, translate: '-50% -60%', scale: 1.15, offset: 0.2 },
     { opacity: 1, translate: '-50% -120%', scale: 1, offset: 0.7 },
     { opacity: 0, translate: '-50% -170%', scale: 1 },
-  ], { duration: 1250, easing: 'ease-out' });
+  ], { duration: d(1250), easing: 'ease-out' });
 }
 
 /** Projectile d'un point à un autre ; renvoie sa durée. */
 function projectile(de: DOMRect, vers: DOMRect, genre: string): number {
   const a = centre(de), b = centre(vers);
   const distance = Math.hypot(b.x - a.x, b.y - a.y);
-  const duree = Math.min(420, 160 + distance * 0.45);
+  const duree = d(Math.min(420, 160 + distance * 0.45));
   const el = calque(`projectile ${genre}`, '', duree + 40);
   Object.assign(el.style, { left: `${a.x}px`, top: `${a.y}px` });
   el.animate([{ translate: '-50% -50%', scale: 0.5, opacity: 0.5 }, { translate: `calc(-50% + ${b.x - a.x}px) calc(-50% + ${b.y - a.y}px)`, scale: 1.1, opacity: 1 }],
@@ -96,18 +105,18 @@ function projectile(de: DOMRect, vers: DOMRect, genre: string): number {
 
 /** Anneau lumineux qui s'élargit autour d'un élément (pouvoir utilisé, amélioration, soin). */
 function anneau(r: DOMRect, genre: string): void {
-  const el = calque(`anneau ${genre}`, '', 800);
+  const el = calque(`anneau ${genre}`, '', d(800));
   const c = centre(r);
   const taille = Math.max(r.width, r.height);
   Object.assign(el.style, { left: `${c.x}px`, top: `${c.y}px`, width: `${taille}px`, height: `${taille}px` });
-  el.animate([{ scale: 0.6, opacity: 1 }, { scale: 1.7, opacity: 0 }], { duration: 750, easing: 'ease-out' });
+  el.animate([{ scale: 0.6, opacity: 1 }, { scale: 1.7, opacity: 0 }], { duration: d(750), easing: 'ease-out' });
 }
 
 /** Le pion touché tremble et rougit. */
 function secousse(el: HTMLElement | null, genre: 'degats' | 'bouclier' | 'soin'): void {
   if (!el) return;
   if (genre === 'soin') {
-    el.animate([{ filter: 'none' }, { filter: 'brightness(1.5) drop-shadow(0 0 0.6rem #5fe39a)' }, { filter: 'none' }], { duration: 650, easing: 'ease-out' });
+    el.animate([{ filter: 'none' }, { filter: 'brightness(1.5) drop-shadow(0 0 0.6rem #5fe39a)' }, { filter: 'none' }], { duration: d(650), easing: 'ease-out' });
     return;
   }
   const filtre = genre === 'bouclier' ? 'brightness(1.6) drop-shadow(0 0 0.6rem #7ec8ff)' : 'brightness(1.6) sepia(1) saturate(6) hue-rotate(-35deg)';
@@ -118,16 +127,16 @@ function secousse(el: HTMLElement | null, genre: 'degats' | 'bouclier' | 'soin')
     { translate: '-3px 0', offset: 0.55 },
     { translate: '2px 0', offset: 0.75 },
     { translate: '0 0', filter: 'none' },
-  ], { duration: 420, easing: 'ease-out' });
+  ], { duration: d(420), easing: 'ease-out' });
 }
 
 /** Éclat au point d'impact. */
 function impact(r: DOMRect, genre: string): void {
-  const el = calque(`impact ${genre}`, '', 520);
+  const el = calque(`impact ${genre}`, '', d(520));
   const c = centre(r);
   const taille = Math.min(r.width, r.height) * 0.9;
   Object.assign(el.style, { left: `${c.x}px`, top: `${c.y}px`, width: `${taille}px`, height: `${taille}px` });
-  el.animate([{ scale: 0.3, opacity: 1 }, { scale: 1.3, opacity: 0 }], { duration: 480, easing: 'ease-out' });
+  el.animate([{ scale: 0.3, opacity: 1 }, { scale: 1.3, opacity: 0 }], { duration: d(480), easing: 'ease-out' });
 }
 
 const signe = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
@@ -140,6 +149,7 @@ const signe = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
  */
 export function animerChangements(app: HTMLElement, avant: Instantane | null, vue: Vue, evenements: Evenement[], pointDeVue: IdJoueur | null, outils: OutilsAnimation): number {
   if (mouvementReduit()) return 0;
+  lent = outils.ralenti ? RALENTI : 1;
   const memeEcran = !!avant && avant.pointDeVue === pointDeVue;
   const plan: { t: number; f: () => void }[] = [];
   const a = (t: number, f: () => void) => plan.push({ t, f });
@@ -163,7 +173,7 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
       if (de && vers && s !== cible) setTimeout(effet, projectile(de, vers, genre));
       else effet();
     });
-    t += 150;
+    t += d(150);
   };
 
   for (const ev of evenements) {
@@ -178,9 +188,11 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
       case 'carte_jouee': {
         const depart = t;
         // Sa propre carte file vers sa case (ou le plateau, pour un sort) ; celle de l'adversaire se montre d'abord en grand.
-        const mode: ModeCarte = memeEcran && avant!.main.has(ev.carte.uid) ? (ev.categorie === 'Sort' ? 'sort' : 'directe') : 'montree';
+        const mode: ModeCarte = memeEcran && avant!.main.has(ev.carte.uid) ? (ev.categorie === 'Sort' ? 'sort' : 'directe')
+          : ev.categorie === 'Sort' ? 'sort_montre' : 'montree';
         a(depart, () => carteJouee(app, avant, ev, outils, mode));
-        const arrivee = DUREES_CARTE[mode] * (mode === 'montree' ? 0.9 : 0.8);
+        // L'effet d'un sort adverse commence quand la carte s'est effacée ; un pion adverse apparaît quand elle l'atteint.
+        const arrivee = DUREES_CARTE[mode] * (mode === 'montree' ? 0.9 : mode === 'sort_montre' ? 0.85 : 0.8);
         t += arrivee;
         source = ev.categorie === 'Sort' ? 'sort' : ev.pion ?? ev.batiment ?? null;
         if (ev.pion) delaiObjet.set(ev.pion, t - 60);
@@ -193,27 +205,27 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
           const s = ev.source;
           a(t, () => { const r = rectDe(app, s, avant); if (r) anneau(r, 'pouvoir'); });
           source = s;
-          t += 220;
+          t += d(220);
         } else if (!ev.source) source = 'sort';
         break;
       case 'deplacement': case 'deplacement_force':
         delaiObjet.set(ev.pion, t);
-        t += ev.type === 'deplacement' ? 300 : 260;
+        t += d(ev.type === 'deplacement' ? 300 : 260);
         break;
       case 'echange_position':
         delaiObjet.set(ev.a, t); delaiObjet.set(ev.b, t);
-        t += 300;
+        t += d(300);
         break;
       case 'invocation':
         delaiObjet.set(ev.pion, t);
-        t += 180;
+        t += d(180);
         break;
       case 'attaque': {
         const de = ev.pion;
         const cible = 'pion' in ev.cible ? ev.cible.pion : ev.cible.batiment;
         a(t, () => attaque(app, avant, de, cible));
         source = de;
-        t += 230;
+        t += d(230);
         break;
       }
       case 'degats': {
@@ -229,13 +241,13 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
         };
         // Coup direct (attaque, Riposte, explosion, case infectée, piège) : l'effet tombe sur place ; un pouvoir vise.
         if (ev.raison === 'effet' && source && source !== v) viser(v, 'pouvoir', effet);
-        else { a(t, effet); t += 120; }
+        else { a(t, effet); t += d(120); }
         break;
       }
       case 'perte_pv': {
         const v = ev.cible;
         a(t, () => { const r = rectDe(app, v, avant); if (r) { secousse(elementDe(app, v), 'degats'); texteFlottant(r, signe(-ev.montant), 'degats'); } });
-        t += 120;
+        t += d(120);
         break;
       }
       case 'soin': {
@@ -264,20 +276,20 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
               [{ boxShadow: 'inset 0 0 0 100vmax rgba(150, 230, 90, 0.75)' }, { boxShadow: 'inset 0 0 0 100vmax rgba(150, 230, 90, 0)' }], { duration: 900, easing: 'ease-out' });
           }
         });
-        t += 150;
+        t += d(150);
         break;
       }
       case 'piege_declenche': {
         const c = ev.case;
         a(t, () => { const r = rectCase(app, c); if (r) { impact(r, 'piege'); texteFlottant(r, '✸ Piège', 'degats'); } });
-        t += 200;
+        t += d(200);
         break;
       }
       case 'amelioration': {
         const b = ev.batiment;
         a(t, () => { const r = rectDe(app, b, avant); if (r) { anneau(r, 'bonus'); texteFlottant(r, `Niveau ${ev.niveau}`, 'bonus'); } });
         delaiRessource.set(`${ev.joueur}:dollars`, t);
-        t += 150;
+        t += d(150);
         break;
       }
       case 'gain': {
@@ -291,7 +303,7 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
         break;
       case 'elimination':
         mort = Math.max(mort, t);
-        t += 120;
+        t += d(120);
         break;
       default:
         break;
@@ -309,11 +321,11 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
         const dx = ancien.left - r.left, dy = ancien.top - r.top;
         if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
           el.animate([{ translate: `${dx}px ${dy}px`, zIndex: 5 }, { translate: '0 0', zIndex: 5 }],
-            { duration: Math.min(520, 220 + Math.hypot(dx, dy) * 0.5), delay: delai, easing: 'cubic-bezier(0.25, 0.8, 0.3, 1)', fill: 'backwards' });
+            { duration: d(Math.min(520, 220 + Math.hypot(dx, dy) * 0.5)), delay: delai, easing: 'cubic-bezier(0.25, 0.8, 0.3, 1)', fill: 'backwards' });
         }
       } else if (avant!.objets.size || evenements.length) {
         el.animate([{ scale: 0.2, opacity: 0, filter: 'brightness(2.2)' }, { scale: 1.12, opacity: 1, offset: 0.65 }, { scale: 1, opacity: 1, filter: 'none' }],
-          { duration: 460, delay: delai, easing: 'ease-out', fill: 'backwards' });
+          { duration: d(460), delay: delai, easing: 'ease-out', fill: 'backwards' });
       }
     }
     // Main : la carte piochée arrive de son deck, l'éventail se resserre en douceur.
@@ -391,15 +403,15 @@ function attaque(app: HTMLElement, avant: Instantane | null, de: string, vers: s
   const dx = b.x - a.x, dy = b.y - a.y;
   const contact = Math.hypot(dx, dy) < Math.max(ra.width, ra.height) * 1.6;
   if (contact && el) {
-    el.animate([{ translate: '0 0' }, { translate: `${dx * 0.38}px ${dy * 0.38}px`, offset: 0.45 }, { translate: '0 0' }], { duration: 260, easing: 'ease-in-out' });
+    el.animate([{ translate: '0 0' }, { translate: `${dx * 0.38}px ${dy * 0.38}px`, offset: 0.45 }, { translate: '0 0' }], { duration: d(260), easing: 'ease-in-out' });
   } else {
-    el?.animate([{ scale: 1 }, { scale: 1.1, offset: 0.3 }, { scale: 1 }], { duration: 240 });
+    el?.animate([{ scale: 1 }, { scale: 1.1, offset: 0.3 }, { scale: 1 }], { duration: d(240) });
     projectile(ra, rb, 'attaque');
   }
 }
 
-type ModeCarte = 'directe' | 'sort' | 'montree';
-const DUREES_CARTE: Record<ModeCarte, number> = { directe: 420, sort: 700, montree: 1900 };
+type ModeCarte = 'directe' | 'sort' | 'montree' | 'sort_montre';
+const DUREES_CARTE: Record<ModeCarte, number> = { directe: 420, sort: 700, montree: 2600, sort_montre: 3400 };
 
 /**
  * La carte jouée vole de la main à sa case (« directe »), au plateau (« sort »), ou, jouée par l'adversaire, de sa
@@ -413,8 +425,10 @@ function carteJouee(app: HTMLElement, avant: Instantane | null, ev: Extract<Even
   if (!html) return;
   const depart = dansMain?.rect ?? app.querySelector('.main-adverse')?.getBoundingClientRect() ?? table;
   const duree = DUREES_CARTE[mode];
-  const el = calque('carte-volante', html, duree + 60);
+  const adverse = mode === 'montree' || mode === 'sort_montre';
+  const el = calque(`carte-volante${adverse ? ' adverse' : ''}`, html, duree + 60);
   const carte = el.firstElementChild as HTMLElement | null;
+  if (adverse) el.insertAdjacentHTML('afterbegin', `<div class="legende-carte">${outils.legende(ev.joueur, ev.categorie)}</div>`);
   carte?.classList.remove('jouable', 'selection', 'en-main');
   const l = dansMain?.rect.width ?? 150;
   Object.assign(el.style, { width: `${l}px` });
@@ -426,6 +440,17 @@ function carteJouee(app: HTMLElement, avant: Instantane | null, ev: Extract<Even
   const echelle = Math.min(1.7, (table.height * 0.55) / (l * 1.4));
   Object.assign(el.style, { left: `${a.x}px`, top: `${a.y}px` });
   const aller = (p: { x: number; y: number }) => `calc(-50% + ${p.x - a.x}px) calc(-50% + ${p.y - a.y}px)`;
+  if (mode === 'sort_montre') {
+    // Sort adverse : il vient au milieu du plateau, reste lisible, puis se dissout sur place avant son effet.
+    el.animate([
+      { translate: '-50% -50%', scale: 0.6, opacity: 0.6, rotate: '0deg', filter: 'none' },
+      { translate: aller(c), scale: echelle, opacity: 1, rotate: '-2deg', filter: 'none', offset: 0.15 },
+      { translate: aller(c), scale: echelle, opacity: 1, rotate: '0deg', filter: 'none', offset: 0.72 },
+      { translate: aller(c), scale: echelle * 1.08, opacity: 1, rotate: '0deg', filter: 'brightness(1.8) drop-shadow(0 0 2rem #f0c34a)', offset: 0.82 },
+      { translate: aller(c), scale: echelle * 1.25, opacity: 0, rotate: '0deg', filter: 'brightness(2.5) blur(4px)' },
+    ], { duration: duree, easing: 'ease-out' });
+    return;
+  }
   if (mode !== 'montree') {
     el.animate([
       { translate: '-50% -50%', scale: 1, opacity: 1 },

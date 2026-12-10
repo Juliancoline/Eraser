@@ -20,6 +20,7 @@ export function jouer(etat: Etat, ...actions: Action[]): Etat {
  */
 export const REGLES_DES_TESTS: Partial<OptionsRegles> = {
   premierJoueur: 0, tourLibre: false, faveurALaPioche: 0, faveurMainDepart: false, rerollsDepart: 0, piocheDepartALaSuite: false, piocheAvantTout: false,
+  actifsPionsParTour: null, actifsBatimentsParTour: null,
   empereur: { atk: 1, pv: 5, deplacement: '1 H V D', portee: '1 H V D' },
 };
 

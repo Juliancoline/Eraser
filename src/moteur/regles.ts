@@ -26,6 +26,9 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   faveurMainDepart: true,
   rerollsDepart: 2,
   piocheDepartALaSuite: true,
+  actifsPionsParTour: 1,
+  actifsBatimentsParTour: 1,
+  rangeesPionsBatiments: 4,
   bacASable: false,
   entreeParCaseTraversee: true,
   distanceEffets: 'manhattan',
@@ -37,10 +40,11 @@ export function regles(options: Partial<OptionsRegles> = {}): OptionsRegles {
 
 /**
  * Règles d'avant les relances (demandes de Julian du 10/12/2026 : faveur à la pioche, relances, pioche d'abord, main
- * de départ d'un coup). Une partie sauvegardée avant elles garde ces valeurs, pour se rejouer à l'identique.
+ * de départ d'un coup ; puis un actif de pion et un de bâtiment par tour, pions bâtiments sur 4 rangées). Une partie sauvegardée avant elles garde ces valeurs, pour se rejouer à l'identique.
  */
 export const REGLES_AVANT_RELANCES: Partial<OptionsRegles> = {
   piocheAvantTout: false, faveurALaPioche: 0, faveurMainDepart: false, rerollsDepart: 0, piocheDepartALaSuite: false,
+  actifsPionsParTour: null, actifsBatimentsParTour: null, rangeesPionsBatiments: null,
 };
 
 /** Options d'une partie sauvegardée : les règles ajoutées depuis reprennent leur ancienne valeur. */

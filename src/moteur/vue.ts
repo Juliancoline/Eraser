@@ -45,6 +45,8 @@ export interface Vue {
   joueurs: [VueJoueurPublic, VueJoueurPublic];
   main: Carte[];
   pionsDeplaces: string[];
+  /** Actifs de pions et de bâtiments utilisés ce tour par le joueur actif. */
+  actifsDuTour: { pions: number; batiments: number };
   casesDetruites: Case[];
   casesInfectees: Case[];
   /** Pièges visibles : les siens (et ceux de l'adversaire si un effet les montre). */
@@ -101,6 +103,7 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
     })) as [VueJoueurPublic, VueJoueurPublic],
     main: moi === null ? [] : e.joueurs[moi].main,
     pionsDeplaces: e.pionsDeplaces,
+    actifsDuTour: e.actifsDuTour ?? { pions: 0, batiments: 0 },
     casesDetruites: e.casesDetruites,
     casesInfectees: e.casesInfectees,
     pieges: e.pieges.filter((p) => p.proprietaire === moi || voit || finie),
@@ -147,7 +150,7 @@ export function etatPourIndices(v: Vue): Etat {
     batiments: v.batiments,
     joueurs: v.joueurs.map((j, i) => ({ main: i === v.moi ? v.main : [], cimetiere: j.cimetiere, dollars: j.dollars, faveurs: j.faveurs, rerolls: j.rerolls })) as Etat['joueurs'],
     pionsDeplaces: v.pionsDeplaces, casesDetruites: v.casesDetruites, casesInfectees: v.casesInfectees, resultat: v.resultat,
-    pieges: v.pieges, modificateurs: v.modificateurs, file: [], limites: {}, decision: v.decision, rails: v.rails,
+    pieges: v.pieges, modificateurs: v.modificateurs, file: [], limites: {}, actifsDuTour: v.actifsDuTour ?? { pions: 0, batiments: 0 }, decision: v.decision, rails: v.rails,
     marionnettes: v.controle && v.moi !== null ? { lanceur: v.moi, tour: v.tour, fini: false } : null,
     prochainUid: 0, historique: [],
   };

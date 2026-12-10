@@ -1,0 +1,127 @@
+// Parties complètes jouées au hasard avec les règles par défaut : chaque action tirée au sort est soit
+// refusée proprement (ErreurRegle), soit appliquée ; aucune autre erreur ne doit survenir, et la
+// partie doit pouvoir être rejouée à l'identique depuis sa graine.
+import { describe, expect, it } from 'vitest';
+import {
+  appliquer, casesDePose, ciblesPossibles, colonnesLibres, creerPartie, deplacementsPossibles, joueurAttendu, rejouer,
+} from '../src/moteur/partie.ts';
+import { MODELES } from '../src/moteur/cartes.ts';
+import { DECKS, ErreurRegle, type Action, type Etat, type IdJoueur } from '../src/moteur/types.ts';
+import { creerAlea } from '../src/simulation/duel.ts';
+
+function hasard(alea: () => number) {
+  return {
+    entier: (n: number) => Math.floor(alea() * n),
+    un: <T>(t: readonly T[]): T | undefined => (t.length ? t[Math.floor(alea() * t.length)] : undefined),
+  };
+}
+
+/** Une action au hasard parmi celles qui ont une chance d'être permises. */
+function actionAuHasard(e: Etat, h: ReturnType<typeof hasard>, essais: number): Action {
+  const j: IdJoueur = joueurAttendu(e);
+  if (e.decision) {
+    const n = e.decision.options.length;
+    return { type: 'choisir', joueur: j, option: e.decision.facultatif && h.entier(5) === 0 ? -1 : h.entier(Math.max(1, n)) };
+  }
+  if (e.pioche) return h.entier(6) === 0 && e.joueurs[j].rerolls ? { type: 'relancer', joueur: j } : { type: 'garder_carte', joueur: j, index: h.entier(e.pioche.cartes.length) };
+  if (e.phase === 'placement') {
+    const rangees = j === 0 ? [0, 1] : [6, 7];
+    const c = () => ({ x: h.entier(8), y: h.un(rangees)! });
+    return { type: 'placer_empereurs', joueur: j, vrai: c(), faux: c() };
+  }
+  if (e.phase === 'production') {
+    const prod = e.productionEnAttente[0];
+    return { type: 'choisir_production', joueur: j, batiment: prod.batiment, deck: h.un(prod.decks)! };
+  }
+  if (e.phase === 'pioche_depart') return { type: 'choisir_deck', joueur: j, deck: h.un(DECKS)! };
+  if (e.phase === 'defausse') {
+    const main = e.joueurs[j].main;
+    return { type: 'defausser', joueur: j, cartes: main.slice(0, Math.max(0, main.length - e.options.tailleMainMax)).map((c) => c.uid) };
+  }
+  if (essais > 60) return { type: 'passer', joueur: j };
+  const mes = e.pions.filter((p) => p.proprietaire === j);
+  switch (h.entier(9)) {
+    case 0: return { type: 'choisir_deck', joueur: j, deck: h.un(DECKS)! };
+    case 1: case 2: {
+      const carte = h.un(e.joueurs[j].main);
+      if (!carte) break;
+      const m = MODELES.get(carte.modele)!;
+      const x = h.entier(4);
+      if (m.categorie === 'Bâtiment') return { type: 'jouer_carte', joueur: j, carte: carte.uid, colonne: h.un(colonnesLibres(e, j)), x };
+      if (m.categorie === 'Pion') return { type: 'jouer_carte', joueur: j, carte: carte.uid, case: h.un(casesDePose(e, j, m)), x };
+      return { type: 'jouer_carte', joueur: j, carte: carte.uid, x };
+    }
+    case 3: {
+      const p = h.un(mes);
+      const vers = p && h.un(deplacementsPossibles(e, p.uid));
+      if (p && vers) return { type: 'deplacer', joueur: j, pion: p.uid, vers };
+      break;
+    }
+    case 4: case 8: {
+      const p = h.un(mes);
+      if (!p) break;
+      const c = ciblesPossibles(e, p.uid);
+      const cible = h.un([...c.pions.map((pion) => ({ pion })), ...c.batiments.map((batiment) => ({ batiment })), ...c.cases.map((cs) => ({ case: cs }))]);
+      if (cible) return { type: 'attaquer', joueur: j, pion: p.uid, cible } as Action;
+      break;
+    }
+    case 5: {
+      const o = h.un([...mes, ...e.batiments.filter((b) => b.proprietaire === j)]);
+      if (o) return { type: 'activer', joueur: j, source: o.uid, capacite: 0 };
+      break;
+    }
+    case 6: {
+      const b = h.un(e.batiments.filter((x) => x.proprietaire === j));
+      if (b) return { type: 'ameliorer', joueur: j, batiment: b.uid };
+      break;
+    }
+  }
+  return h.entier(25) === 0 ? { type: 'passer', joueur: j } : { type: 'choisir_deck', joueur: j, deck: h.un(DECKS)! };
+}
+
+function partieAuHasard(graine: number, toursMax = 30): { etat: Etat; appliquees: number } {
+  const alea = creerAlea(graine * 7919 + 13);
+  const h = hasard(alea);
+  let e = creerPartie({ graine, options: { bacASable: true } });
+  // Des ressources abondantes, pour que les cartes soient jouées souvent.
+  const toutes = Object.fromEntries(DECKS.map((d) => [d, 25]));
+  for (const pour of [0, 1] as const) e = appliquer(e, { type: 'bac_a_sable', joueur: pour, ordre: { op: 'ressources', pour, dollars: 25, faveurs: toutes } }).etat;
+  let essais = 0, appliquees = 0, pas = 0;
+  while (!e.resultat && e.tour <= toursMax && pas++ < 20000) {
+    const a = actionAuHasard(e, h, essais);
+    try {
+      const tour = e.tour, actif = joueurAttendu(e);
+      e = appliquer(e, a).etat;
+      appliquees++;
+      essais = e.tour !== tour || joueurAttendu(e) !== actif ? 0 : essais + 1;
+    } catch (err) {
+      if (!(err instanceof ErreurRegle)) throw new Error(`graine ${graine}, action ${JSON.stringify(a)} : ${(err as Error).stack}`);
+      essais++;
+    }
+  }
+  return { etat: e, appliquees };
+}
+
+describe('parties jouées au hasard (règles par défaut)', () => {
+  // PARTIES_ALEATOIRES=200 npx vitest run tests/parties-aleatoires.test.ts : plus de parties.
+  const nombre = Number(process.env.PARTIES_ALEATOIRES) || 8;
+  for (let graine = 1; graine <= nombre; graine++) {
+    it(`graine ${graine} : aucune erreur, partie rejouable`, () => {
+      const t0 = Date.now();
+      const { etat, appliquees } = partieAuHasard(graine);
+      const types = etat.historique.reduce((acc, a) => ((acc[a.type] = (acc[a.type] ?? 0) + 1), acc), {} as Record<string, number>);
+      if (process.env.PARTIES_ALEATOIRES) console.log('STATS', graine, Date.now() - t0, 'ms', etat.tour, etat.resultat?.raison ?? '-', JSON.stringify(types));
+      expect(appliquees).toBeGreaterThan(30);
+      // La partie n'est pas restée bloquée : terminée, ou arrivée au nombre de tours prévu.
+      expect(etat.resultat !== null || etat.tour > 30).toBe(true);
+      // Invariants : PV des pions vivants positifs, au plus une limite d'actifs respectée, cases distinctes.
+      for (const p of etat.pions) expect(p.pv).toBeGreaterThan(0);
+      const occupees = etat.pions.flatMap((p) => Array.from({ length: p.largeur ?? 1 }, (_, i) => `${p.x + i},${p.y}`));
+      expect(new Set(occupees).size).toBe(occupees.length);
+      expect(etat.actifsDuTour.pions).toBeLessThanOrEqual(1);
+      expect(etat.actifsDuTour.batiments).toBeLessThanOrEqual(1);
+      const rejouee = rejouer(graine, etat.options, etat.historique);
+      expect(JSON.stringify(rejouee)).toBe(JSON.stringify(etat));
+    }, 120_000);
+  }
+});

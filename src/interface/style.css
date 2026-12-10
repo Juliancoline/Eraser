@@ -48,6 +48,7 @@ h2 { font-family: var(--titre); font-size: 1rem; color: var(--or); margin-bottom
 .bouton:hover:not(:disabled) { border-color: var(--or); }
 .bouton.principal { background: linear-gradient(#f0cf7a, #c79a3a); color: #201808; border-color: #f3d68a; font-weight: 700; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); }
 .bouton.principal:hover:not(:disabled) { filter: brightness(1.08); }
+.bouton.principal:disabled { background: #3a3446; color: #a59fb0; border-color: #4d4659; text-shadow: none; filter: grayscale(1); }
 .bouton.petit { padding: 0.22rem 0.55rem; font-size: 0.82rem; }
 label.bouton { display: inline-block; }
 
@@ -227,7 +228,7 @@ label.bouton { display: inline-block; }
 .case.zone-moi { background-image: linear-gradient(rgba(239, 227, 196, 0.1), rgba(239, 227, 196, 0.1)); }
 .case.zone-lui { background-image: linear-gradient(rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.28)); }
 .case.detruite { background: repeating-linear-gradient(45deg, #0b0a0d 0 6px, #24202a 6px 12px); }
-.case.infectee::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle, rgba(230, 60, 60, 0.38), rgba(140, 20, 30, 0.22)); }
+.case.infectee::after { content: "☣"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 5cqi; color: rgba(255, 120, 110, 0.55); border-radius: inherit; background: radial-gradient(circle, rgba(230, 60, 60, 0.45), rgba(140, 20, 30, 0.3)); box-shadow: inset 0 0 0 2px rgba(230, 70, 70, 0.6); pointer-events: none; }
 .case.rail { background-image: repeating-linear-gradient(90deg, transparent 0 8px, rgba(226, 189, 98, 0.28) 8px 10px); }
 .case .marque-piege { position: absolute; inset: 0; display: grid; place-items: center; color: var(--or); font-size: 3cqi; }
 .case.deplacement::before, .case.pose::before, .case.survol-deplacement::before {
@@ -317,7 +318,10 @@ label.bouton { display: inline-block; }
 .emplacement .barre-pv i { display: block; height: 100%; background: linear-gradient(90deg, #1d4f8f, #5c8fd6); }
 .emplacement .pv { font-size: 1.15cqi; opacity: 0.8; }
 .emplacement.ameliorable { box-shadow: 0 0 0 0.35cqi var(--vert), 0 0 1.6cqi rgba(95, 227, 154, 0.7); }
+.emplacement.a-un-actif { animation: pret 1.6s ease-in-out infinite; cursor: pointer; }
 .emplacement.a-un-actif:not(.ameliorable) { box-shadow: 0 0 0 0.3cqi var(--or), 0 0 1.4cqi rgba(226, 189, 98, 0.6); }
+.emplacement.occupe.moi:hover { transform: translateY(-0.4cqi); }
+@keyframes pret { 0%, 100% { filter: none; } 50% { filter: brightness(1.18) drop-shadow(0 0 0.9cqi rgba(240, 195, 74, 0.9)); } }
 .emplacement.pose { background: var(--pose); border-style: solid; border-color: var(--or); }
 .emplacement.cible, .emplacement.survol-cible { box-shadow: 0 0 0 0.5cqi var(--cible); cursor: crosshair; }
 .emplacement.selection, .emplacement.option { box-shadow: 0 0 0 0.5cqi var(--or); }
@@ -647,4 +651,61 @@ input.x { width: 4rem; background: var(--fond); color: var(--texte); border: 1px
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* ------------------------------------------------------------------ bouton du tour (à la place du résumé) */
+.bloc.tour { display: flex; flex-direction: column; align-items: stretch; gap: 0.55rem; }
+.bouton-tour {
+  position: relative; align-self: center; width: min(100%, 15rem); padding: 0.85rem 1rem; border-radius: 999px; cursor: pointer;
+  font-family: var(--titre); font-weight: 900; font-size: 1.3rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: #2a1d05; background: linear-gradient(180deg, #ffe7a3, #e2bd62 45%, #a87b25); border: 2px solid #fff3c9;
+  box-shadow: 0 0.35rem 0 #6e4f14, 0 0.6rem 1.4rem rgba(0, 0, 0, 0.6), 0 0 1.6rem rgba(240, 195, 74, 0.45);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+.bouton-tour:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+.bouton-tour:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0.1rem 0 #6e4f14, 0 0.3rem 0.8rem rgba(0, 0, 0, 0.6); }
+/* Plus rien à faire : le bouton appelle à finir le tour. */
+.bouton-tour.plus-rien { animation: appel-fin 1.4s ease-in-out infinite; }
+@keyframes appel-fin { 0%, 100% { box-shadow: 0 0.35rem 0 #6e4f14, 0 0.6rem 1.4rem rgba(0, 0, 0, 0.6), 0 0 1rem rgba(240, 195, 74, 0.35); } 50% { box-shadow: 0 0.35rem 0 #6e4f14, 0 0.6rem 1.4rem rgba(0, 0, 0, 0.6), 0 0 2.6rem rgba(240, 195, 74, 0.95); } }
+.bouton-tour.pioche { background: linear-gradient(180deg, #c9f7dc, #5fe39a 45%, #23864d); border-color: #e9fff2; box-shadow: 0 0.35rem 0 #145a32, 0 0.6rem 1.4rem rgba(0, 0, 0, 0.6), 0 0 1.6rem rgba(95, 227, 154, 0.5); color: #062615; }
+.bouton-tour .ic-tour { margin-right: 0.4rem; }
+.bouton-tour.attente, .bouton-tour:disabled { cursor: default; color: #8d8598; background: linear-gradient(180deg, #3b3444, #26212d); border-color: #4b4357; box-shadow: 0 0.3rem 0 #15121a, 0 0.5rem 1rem rgba(0, 0, 0, 0.5); }
+.indicateurs-tour { display: flex; justify-content: center; gap: 0.45rem; flex-wrap: wrap; }
+.jeton-tour {
+  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.6rem; border-radius: 999px; cursor: help;
+  background: rgba(0, 0, 0, 0.3); border: 1px solid var(--bord); color: var(--doux); font-size: 0.95rem;
+}
+.jeton-tour b { color: var(--texte); }
+.jeton-tour.dispo { border-color: rgba(240, 195, 74, 0.7); color: var(--or); box-shadow: 0 0 0.7rem rgba(240, 195, 74, 0.25); }
+.jeton-tour.deplacements.dispo { border-color: rgba(95, 227, 154, 0.7); color: var(--vert); box-shadow: 0 0 0.7rem rgba(95, 227, 154, 0.25); }
+.jeton-tour.epuise { opacity: 0.45; text-decoration: line-through; }
+.jeton-tour .pips { display: flex; gap: 0.2rem; }
+.jeton-tour .pips i { width: 0.6rem; height: 0.6rem; border-radius: 50%; border: 1px solid var(--vert); }
+.jeton-tour .pips i.on { background: var(--vert); box-shadow: 0 0 0.35rem var(--vert); }
+
+/* ------------------------------------------------------------------ menu d'action d'un pion ou d'un bâtiment */
+.menu-action {
+  position: fixed; z-index: 50; width: min(19rem, 90vw); padding: 0.55rem 0.7rem 0.65rem; border-radius: 12px;
+  background: rgba(24, 19, 30, 0.98); border: 2px solid var(--or); box-shadow: 0 1rem 2.4rem #000, 0 0 1.4rem rgba(226, 189, 98, 0.35);
+  animation: ouvrir-menu 0.16s ease-out;
+}
+@keyframes ouvrir-menu { from { opacity: 0; transform: translateY(6px) scale(0.96); } to { opacity: 1; transform: none; } }
+.menu-action .tete-menu { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.35rem; }
+.menu-action .tete-menu strong { font-family: var(--titre); color: var(--or); font-size: 1.05rem; }
+.menu-action .fermer-menu { background: none; border: none; color: var(--doux); font-size: 1rem; cursor: pointer; }
+.menu-action .ligne-action { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.4rem 0; border-top: 1px solid var(--bord); }
+.menu-action .ligne-action p { margin: 0; font-size: 0.86rem; line-height: 1.35; }
+.menu-action .ligne-action .bouton { align-self: stretch; }
+.menu-action .etiq-actif { font-weight: 900; text-transform: uppercase; font-size: 0.75rem; color: #ff8a7a; margin-right: 0.2rem; }
+.menu-action .etiq-amelio { font-weight: 900; text-transform: uppercase; font-size: 0.75rem; color: var(--vert); margin-right: 0.2rem; }
+.menu-action .raison { margin: 0.3rem 0 0; font-size: 0.8rem; color: #f3c3bd; }
+
+/* Pion large à poser : les cases qu'il couvrirait */
+.case.empreinte { box-shadow: inset 0 0 0 0.45cqi var(--or); background-color: rgba(240, 195, 74, 0.28); }
+
+/* Carte jouée par l'adversaire : légende au-dessus */
+.anim.carte-volante .legende-carte {
+  position: absolute; bottom: 100%; left: 50%; translate: -50% -0.4rem; white-space: nowrap; padding: 0.2rem 0.6rem; border-radius: 6px;
+  font-family: var(--titre); font-weight: 800; font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--or); background: rgba(10, 8, 14, 0.92); border: 1px solid var(--or);
 }

@@ -325,6 +325,17 @@ export interface OptionsRegles {
   rerollsDepart: number;
   /** Main de départ : chaque joueur fait toutes ses pioches d'un coup, le premier joueur d'abord (sinon à tour de rôle). */
   piocheDepartALaSuite: boolean;
+  /**
+   * Actifs utilisables par tour (demande de Julian du 10/12/2026) : un seul actif de pion et un seul actif de bâtiment
+   * par tour, tous pions et tous bâtiments confondus. null = pas de limite (un actif par pion et par bâtiment).
+   */
+  actifsPionsParTour: number | null;
+  /**
+   * Les pions bâtiments (type « Pion bâtiment ») se posent sur les N premières rangées de leur camp (demande de Julian
+   * du 10/12/2026 : 4) ; null = zone de déploiement ordinaire.
+   */
+  rangeesPionsBatiments: number | null;
+  actifsBatimentsParTour: number | null;
   /** Bac à sable (étape 5) : chaque joueur peut poser des cartes, se donner des ressources, etc. */
   bacASable: boolean;
   /** Premier joueur imposé ; null = tiré au sort avec la graine. */
@@ -375,6 +386,8 @@ export interface Etat {
   file: Tache[];
   /** Compteurs des capacités limitées par tour, remis à zéro à chaque tour. */
   limites: Record<string, number>;
+  /** Actifs utilisés ce tour par le joueur actif (options actifsPionsParTour et actifsBatimentsParTour). */
+  actifsDuTour: { pions: number; batiments: number };
   /** Choix attendu d'un joueur : plus aucune autre action n'est possible avant sa réponse. */
   decision: Decision | null;
   /** Empereurs dont l'identité a été révélée à l'adversaire (Vérité nue). */
