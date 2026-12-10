@@ -21,6 +21,11 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : on constru
 | `docs/briques.md` | Le format des effets structurés et les conventions d'interprétation. |
 | `docs/relecture-effets.md` | Produit par l'outil : avancement, questions pour Julian, effets spéciaux. |
 | `outils/verifier-effets.mjs` | Vérifie les traductions (`node outils/verifier-effets.mjs --rapport`). |
+| `src/moteur/` | Le moteur de règles pur, en TypeScript : état, actions, phases, géométrie, combat, vue filtrée par joueur. |
+| `src/serveur/` | Le serveur arbitre (Node, sans dépendance) : parties par code, flux en direct, sauvegarde dans `donnees/parties/`. |
+| `src/interface/` | La page du navigateur : accueil, plateau, main, journal. |
+| `src/simulation/duel.ts`, `outils/duels.ts` | Duels automatiques entre IA, taux de victoire (`npm run duels`). |
+| `tests/` | Tests automatisés (Vitest) du moteur, du triangle de base et du serveur. |
 | `reference/plateau-de-test.html` | Premier prototype jouable (plateau 8×8, 13 types de pions, survol des zones). Il suit d'anciennes interprétations, voir « Points à surveiller en test ». |
 
 La source de vérité des cartes est le tableur de Julian (onglets Khim Tay, Héra, Filitus, Renanda, Universelles, Synthèse, Règles). Les fichiers de `data/` en sont l'export. Quand une carte change dans le tableur, on régénère `data/` ; le code ne doit jamais contenir de texte ou de statistique de carte en dur.
@@ -201,6 +206,31 @@ Principes décidés pour que la version de test puisse devenir plus tard un jeu 
 
 TypeScript est conseillé, pour partager le moteur entre le serveur et le navigateur.
 
+### Lancer le jeu
+
+Node 22.18 ou plus récent (le serveur exécute directement les fichiers TypeScript).
+
+| Commande | Effet |
+| --- | --- |
+| `npm install` | Installe les outils (une fois). |
+| `npm run build` | Construit la page du navigateur dans `dist/`. |
+| `npm start` | Lance le serveur sur le port 3000 (`PORT` pour en changer ; `DOSSIER_PARTIES=aucun` pour ne rien sauvegarder). |
+| `npm test` | Lance les tests. `npm run verifier` ajoute la vérification des types et des traductions. |
+| `npm run duels` | Affiche les taux de victoire des duels du triangle de base. |
+
+Un joueur crée la partie et envoie le code ou le lien à l'autre ; chacun joue depuis son ordinateur. Une troisième personne qui ouvre le lien devient spectatrice et ne voit aucune main. Le navigateur garde le jeton du joueur : recharger la page ou revenir plus tard reprend la partie.
+
+### Interprétations prises dans le moteur
+
+Choix faits pour coder des points que les règles ne précisent pas ; à confirmer en test (ils sont isolés dans `src/moteur/geometrie.ts` et `combat.ts`) :
+
+- Un déplacement se fait en ligne droite dans une direction autorisée, et s'arrête devant le premier pion.
+- Le saut en L doit arriver sur une case libre.
+- Vol traverse aussi les cases détruites et peut s'y arrêter.
+- Attaquer un bâtiment : depuis la dernière rangée adverse, dans la colonne du bâtiment, si la portée a une composante verticale.
+- Explosif touche les 4 cases en croix autour de chaque case de la cible ; seule la cible principale riposte.
+- Si un bâtiment produit des faveurs « au choix », le joueur choisit le deck au début de son tour.
+
 ## Choix pour la première version en ligne
 
 - Navigateur d'abord ; une version téléchargeable viendra plus tard en emballant la même application.
@@ -229,6 +259,8 @@ Le code doit garder ces choix faciles à changer (options de règles), pour pouv
 2. Lame furtive et Mage des cendres (Khim Tay) n'ont plus de plafond depuis les modifications de Julian.
 3. Sarar apparaissait aussi dans l'ancien onglet Renanda ; elle n'existe que dans Khim Tay.
 4. Le prototype `reference/plateau-de-test.html` suit d'anciennes interprétations (Riposte au contact seulement, adjacence sur 8 cases, Magnétique sur 8 cases) : il ne fait pas foi pour ces règles.
+
+5. Triangle de base contre une IA prudente : avec l'IA « agressive » (qui fonce), les duels retrouvent la simulation (Guerrier bat Chevalier et Chevalier bat Archer à 100 %, Archer bat Guerrier à 85 %). Avec une IA qui évite les lignes de tir, le Guerrier bat l'Archer 93 % du temps : il reste hors de portée puis frappe. À observer avec de vrais joueurs.
 
 Cartes à tester en priorité : Pacte des trois et Pacte de sang avec Flagellant et Autel du sacrifice, Bordée, Rouage sacré, L'Élue avec l'Abbesse et le Compagnon d'airain, Zajaex'us, l'Archer de Khim Tay (Rayon X gratuit), la Tour de Khim Tay.
 

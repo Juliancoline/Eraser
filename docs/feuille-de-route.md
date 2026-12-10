@@ -20,16 +20,16 @@ Fin de l'étape : 100 % des cartes ont des déclencheurs et des briques, ou la m
 
 ## Étape 3 — Moteur sans effets
 
-- [ ] État de partie, plateau 8 × 8, zones de déploiement, rangée de bâtiments.
-- [ ] Déplacements et portées (H V, D, H V D, L, H, V), blocages, ligne de tir.
-- [ ] Les 12 mots-clés.
-- [ ] Empereur et Faux-Empereur, condition de victoire.
-- [ ] Tour complet : gain, pioche 3 garde 1, phases, limite de 3 déplacements, actifs, défausse à 10.
-- [ ] Dollars, faveurs, bâtiments, améliorations.
-- [ ] Hasard à graine, journal d'actions.
-- [ ] Tests du triangle de base : les duels doivent retrouver les résultats de la simulation (Guerrier bat Chevalier, Chevalier bat Archer, Archer bat Guerrier).
+- [x] État de partie, plateau 8 × 8, zones de déploiement, rangée de bâtiments.
+- [x] Déplacements et portées (H V, D, H V D, L, H, V), blocages, ligne de tir.
+- [x] Les 12 mots-clés.
+- [x] Empereur et Faux-Empereur, condition de victoire.
+- [x] Tour complet : gain, pioche 3 garde 1, phases, limite de 3 déplacements, actifs, défausse à 10.
+- [x] Dollars, faveurs, bâtiments, améliorations.
+- [x] Hasard à graine, journal d'actions.
+- [x] Tests du triangle de base : les duels doivent retrouver les résultats de la simulation (Guerrier bat Chevalier, Chevalier bat Archer, Archer bat Guerrier).
 
-Fin de l'étape : une partie complète se joue à deux sur un même écran avec des cartes sans effet.
+Fin de l'étape : une partie complète se joue à deux, chacun depuis son ordinateur, avec des cartes sans effet (décision de Julian : pas de jeu à deux sur un même écran). Atteinte le 10/12/2026 en local ; reste à héberger le serveur pour que les testeurs l'atteignent. Les sorts et les actifs se jouent et se paient, mais leur effet est signalé « non implémenté » jusqu'à l'étape 4. Les pions à statistiques « X » ne sont pas encore jouables.
 
 ## Étape 4 — Effets par vagues
 
@@ -44,13 +44,14 @@ Fin de l'étape : toutes les cartes sont jouables et testées.
 
 - [ ] Mode bac à sable : poser n'importe quelle carte n'importe où, se donner des ressources, rejouer depuis un état sauvegardé.
 - [ ] Annulation, journal lisible, survol des zones de déplacement et de dégâts.
-- [ ] Simulations automatiques de duels et de petites armées, avec taux de victoire.
+- [ ] Simulations automatiques de duels et de petites armées, avec taux de victoire. (Duels faits : `npm run duels` ; petites armées à faire.)
 
 ## Étape 6 — En ligne
 
-- [ ] Serveur arbitre, parties en direct entre 2 joueurs invités par lien ou code.
-- [ ] Vue filtrée par joueur (main, vrai Empereur, pièges, ordre des decks cachés).
-- [ ] Chrono par tour, reconnexion simple.
+- [x] Serveur arbitre, parties en direct entre 2 joueurs invités par lien ou code. (10/12/2026, avancé à l'étape 3)
+- [x] Vue filtrée par joueur (main, vrai Empereur, pièges, ordre des decks cachés). (10/12/2026)
+- [ ] Chrono par tour, reconnexion simple. (Reconnexion faite ; chrono à faire.)
+- [ ] Héberger le serveur à une adresse accessible aux testeurs.
 - [ ] Mise à jour des cartes par export du tableur, sans modifier le code.
 
 Fin de l'étape : les testeurs de Julian jouent en ligne et renvoient leurs retours.

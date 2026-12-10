@@ -78,3 +78,21 @@ export function evenementsPour(evenements: Evenement[], moi: IdJoueur | null): E
     ? { ...ev, carte: { uid: '?', modele: '?' } }
     : ev));
 }
+
+/**
+ * État partiel reconstruit depuis une vue, pour calculer des indications côté navigateur (cases de déplacement,
+ * cibles, cases de pose). Les decks et la main adverse y sont vides : le serveur reste seul juge des actions.
+ */
+export function etatPourIndices(v: Vue): Etat {
+  const vide = { khim_tay: [], hera: [], filitus: [], renanda: [] };
+  return {
+    version: 1, options: v.options, graine: 0, hasard: 0, tour: v.tour, joueurActif: v.joueurActif, premierJoueur: v.premierJoueur,
+    phase: v.phase, decks: vide, pioche: null, piochesDepartRestantes: v.piochesDepartRestantes, empereursPlaces: v.empereursPlaces,
+    productionEnAttente: v.productionEnAttente,
+    pions: v.pions.map((p) => ({ ...p, empereur: p.empereur === 'inconnu' ? 'faux' : p.empereur })),
+    batiments: v.batiments,
+    joueurs: v.joueurs.map((j, i) => ({ main: i === v.moi ? v.main : [], cimetiere: j.cimetiere, dollars: j.dollars, faveurs: j.faveurs })) as Etat['joueurs'],
+    pionsDeplaces: v.pionsDeplaces, casesDetruites: v.casesDetruites, casesInfectees: v.casesInfectees, resultat: v.resultat,
+    prochainUid: 0, historique: [],
+  };
+}

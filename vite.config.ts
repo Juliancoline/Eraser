@@ -5,6 +5,6 @@ export default defineConfig({
   root: 'src/interface',
   base: './',
   build: { outDir: '../../dist', emptyOutDir: true },
-  server: { fs: { allow: ['../..'] } },
+  server: { fs: { allow: ['../..'] }, proxy: { '/api': 'http://localhost:3000' } },
   test: { root: '.', include: ['tests/**/*.test.ts'] },
 });
