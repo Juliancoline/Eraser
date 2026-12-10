@@ -1,8 +1,8 @@
-# Les Quatre Decks — projet de jeu
+# ERASER (Game card) — projet de jeu
 
 Ce fichier est la mémoire du projet. Il récapitule les règles, les décisions déjà prises et la façon de construire le jeu. Lis-le en entier avant toute tâche, puis `docs/feuille-de-route.md` pour savoir où en est le projet.
 
-Auteur du jeu : Julian. Langue du projet : français (règles, cartes, interface).
+Auteur du jeu : Julian. Langue du projet : français (règles, cartes, interface). Nom du jeu : **ERASER**, sous-titre « Game card » (nom de travail précédent : Les Quatre Decks).
 
 ## Le projet en une phrase
 
@@ -94,15 +94,23 @@ Cartes universelles : 16 modèles, 1 exemplaire de chaque dans chacun des 4 deck
 
 ### Déroulement d'un tour
 
-0. Gain : +1 $.
-1. Pioche : choisir un deck, regarder ses 3 premières cartes, en garder 1 et remettre les 2 autres sous ce deck. Scan permet de regarder 1 carte de plus. Un deck vide ne peut plus être choisi.
-2. Début de tour : les passifs « au début de votre tour » se déclenchent (production des bâtiments, etc.).
-3. Jeu : jouer autant de cartes que les ressources le permettent (pions, sorts, bâtiments) et payer les améliorations de bâtiments.
-4. Déplacements et attaques : déplacer jusqu'à 3 pions (Empereurs compris), chacun une seule fois. Un pion se déplace avant d'attaquer ; une fois qu'il a attaqué, il ne peut plus se déplacer ce tour. Le déplacement est facultatif et peut servir à reculer.
-5. Actifs : activer au plus un actif par pion et par bâtiment. Un pion qui a attaqué ce tour ne peut pas utiliser son actif, et inversement.
-6. Fin de tour : si la main dépasse 10 cartes, défausser jusqu'à 10.
+Décision de Julian du 10/12/2026 : le tour n'est plus découpé en phases. Après le début du tour, le joueur fait ses actions dans l'ordre de son choix.
 
-Un pion posé en phase 3 peut se déplacer et attaquer dès la phase 4 du même tour.
+Début du tour, automatique :
+
+- Gain : +1 $.
+- Les passifs « au début de votre tour » se déclenchent (production des bâtiments, etc.).
+
+Puis, dans n'importe quel ordre :
+
+- Pioche, une fois par tour et obligatoire avant de finir son tour (tant qu'un deck peut être choisi) : choisir un deck, regarder ses 3 premières cartes, en garder 1 et remettre les 2 autres sous ce deck. Scan permet de regarder 1 carte de plus. Un deck vide ne peut plus être choisi. Pendant qu'on regarde les cartes, aucune autre action n'est possible.
+- Jouer des cartes, à tout moment, autant que les ressources le permettent (pions, sorts, bâtiments), et payer les améliorations de bâtiments.
+- Déplacements et attaques : déplacer jusqu'à 3 pions (Empereurs compris), chacun une seule fois. Un pion se déplace avant d'attaquer ; une fois qu'il a attaqué, il ne peut plus se déplacer ce tour. Le déplacement est facultatif et peut servir à reculer.
+- Actifs : au plus un actif par pion et par bâtiment. Un pion qui a attaqué ce tour ne peut pas utiliser son actif, et inversement. Un pion peut se déplacer après avoir utilisé son actif (interprétation).
+
+Fin du tour : le joueur la déclare ; si sa main dépasse 10 cartes, il défausse jusqu'à 10.
+
+Un pion posé pendant le tour peut se déplacer et attaquer aussitôt. L'ancien tour par phases (1 Pioche, 2 Début de tour, 3 Jeu, 4 Déplacements et attaques, 5 Actifs, 6 Fin) reste disponible avec l'option de règle `tourLibre: false` ; les tests des cartes et les simulations l'utilisent.
 
 ### Pions, déploiement et combat
 
@@ -228,11 +236,15 @@ Un joueur crée la partie et envoie le code ou le lien à l'autre ; chacun joue 
 
 Le menu d'accueil propose deux choix : « Jouer à deux » (en ligne, créer ou rejoindre une partie) et « Jouer seul (test) ». Un bouton « Menu » y ramène pendant une partie. Un lien vers une partie que le serveur a oubliée (redémarrage) ramène au menu avec un message.
 
-Interface de jeu (refaite le 10/12/2026, à la manière d'un jeu de cartes en ligne) :
+Interface de jeu (refaite le 10/12/2026, à la manière d'un jeu de cartes en ligne, puis reprise le même jour selon les remarques de Julian) :
 
-- Cartes dessinées à partir des données : cadre aux couleurs du deck, coûts en gemmes, diagrammes de déplacement (vert) et de portée (rouge) à la place d'une illustration, texte de règles, ATK et PV, joyau de rareté. Pas d'illustration pendant les tests.
-- Pioche en draft : une surcouche plein écran propose les quatre decks, puis les cartes révélées en grand ; « Voir le plateau » la masque. Les choix d'effets entre des cartes s'affichent de la même façon.
+- Cartes dessinées à partir des données, sur le gabarit des anciennes cartes de Julian (PDF du deck Cyber), sans illustration : bandeau du nom aux couleurs du deck, pastilles de rareté et de catégorie, ATK et PV, type, grilles « Dépl. » (vert) et « Portée » (rouge), texte avec étiquettes « Passif », « Actif », « Effet » et rappel des mots-clés sur les cartes lues en grand, bandeau des coûts (« $ 2 », « KHI 1 »), niveaux d'un bâtiment (« Nv 2 → 2 $ »).
+- Couleurs des decks : Khim Tay violet, Héra rouge, Filitus vert, Renanda bleu ; universelles gris acier ; Empereurs or. Camps à la manière des échecs : vos pions sont clairs (ivoire), ceux de l'adversaire sombres (onyx).
+- Chaque joueur de son côté : l'adversaire en haut à gauche, vous en bas à gauche, avec dollars et faveurs en grand ; la main adverse, face cachée, au-dessus du plateau.
+- Les quatre decks au milieu de la colonne de gauche : quand on peut piocher, ceux où l'on peut le faire s'agrandissent et brillent ; un clic révèle les cartes en grand, à garder.
+- Panneau « Votre tour » : les actions qui restent (pioche à faire, déplacements restants, pions qui peuvent attaquer, actifs disponibles, bâtiments améliorables, cartes jouables), avec des boutons directs, et « Fin du tour » (bloqué tant que la pioche n'est pas faite). Sur le plateau, les pions qui peuvent encore agir sont entourés de vert, ceux qui ont fini sont grisés ; un ✦ marque un actif disponible, un ⬆ un bâtiment améliorable.
 - Main en éventail au bas de l'écran : une carte survolée se lève et grandit ; les cartes jouables sont entourées de vert.
+- Journal et bac à sable repliés ; sauvegarde, export et import dans le menu « Sauvegarde ».
 - Plateau : survoler un de ses pions pendant son combat montre ses vrais déplacements et ses cibles ; survoler un autre pion montre sa zone de menace. On glisse un pion sur une case ou une cible (ou on clique le pion puis la case), et une carte de la main sur le plateau. Pendant le glissement, une prévision donne le résultat (dégâts, Riposte, Bouclier, élimination), calculée en jouant l'action sur une copie de l'état visible.
 - Survoler un pion, un bâtiment ou une carte d'un cimetière affiche la carte en grand à côté du plateau.
 
@@ -264,7 +276,7 @@ Ajoutées avec les effets des cartes (étape 4), isolées dans `src/moteur/effet
 - Un sort ou un actif sans aucune cible possible est refusé avant d'être payé ; si la cible disparaît en cours de résolution, l'effet s'arrête sans rien rembourser.
 - Quand un effet demande un choix (cible, case, deck, carte), la partie attend la réponse du joueur concerné, même hors de son tour. S'il n'y a qu'une option, elle est choisie d'office.
 - La copie d'un pion (Résurrection impie) reprend son état actuel, effets temporaires compris ; ce n'est pas une carte : éliminée, elle disparaît comme un jeton.
-- Effets spéciaux (vague 3), selon les interprétations notées dans leurs traductions : la Vigie de l'Empire attaque une case vide de sa ligne de tir pour la détruire ; Marionnettes de chair : au prochain tour adverse, en phase de combat, le lanceur fait d'abord les déplacements adverses puis rend la main, l'adversaire garde ses attaques ; Tour de siège : un pion allié y entre en se déplaçant sur sa case depuis une case voisine en croix, ne subit plus rien, ne peut pas attaquer, suit la Tour et en sort par un déplacement normal ; Rail : vos pions qui sont dessus y glissent librement, sans compter dans les 3 déplacements ; Éveil des pierres : les bâtiments entrent dans leur colonne (rangée 2, ou rangée 1 si la 2 est occupée), ATK = PV, gardent leur niveau, leur production et leur actif, et se déplacent comme un Guerrier (2 H V, portée 1 H V).
+- Effets spéciaux (vague 3), selon les interprétations notées dans leurs traductions : la Vigie de l'Empire attaque une case vide de sa ligne de tir pour la détruire ; Marionnettes de chair : au prochain tour adverse, juste après son début (en tour par phases : en phase de combat), le lanceur fait d'abord les déplacements adverses puis rend la main, l'adversaire garde ses attaques ; Tour de siège : un pion allié y entre en se déplaçant sur sa case depuis une case voisine en croix, ne subit plus rien, ne peut pas attaquer, suit la Tour et en sort par un déplacement normal ; Rail : vos pions qui sont dessus y glissent librement, sans compter dans les 3 déplacements ; Éveil des pierres : les bâtiments entrent dans leur colonne (rangée 2, ou rangée 1 si la 2 est occupée), ATK = PV, gardent leur niveau, leur production et leur actif, et se déplacent comme un Guerrier (2 H V, portée 1 H V).
 - Pions à statistiques X : posés provisoirement à 0 ATK / 1 PV, puis fixés aussitôt par leur capacité ; s'ils tombent à 0 PV, ils sont éliminés.
 
 ### Réponses de Julian du 10/12/2026
@@ -304,7 +316,7 @@ Le code doit garder ces choix faciles à changer (options de règles), pour pouv
 
 ## Points à surveiller en test
 
-1. Actifs « pour ce tour » qui tombent après la phase où ils servent : Tour, Sarar et Temple de Khim Tay. Julian a choisi de les garder tels quels ; les implémenter comme écrits et signaler en jeu qu'ils n'ont pas d'effet utile, pour qu'il tranche après essai.
+1. Actifs « pour ce tour » (Tour, Sarar et Temple de Khim Tay) : avec le tour libre, ils servent de nouveau (activer la Tour, puis attaquer deux fois). En tour par phases, ils tombent après la phase où ils servent et le jeu le signale.
 2. Lame furtive et Mage des cendres (Khim Tay) n'ont plus de plafond depuis les modifications de Julian.
 3. Sarar apparaissait aussi dans l'ancien onglet Renanda ; elle n'existe que dans Khim Tay.
 4. Le prototype `reference/plateau-de-test.html` suit d'anciennes interprétations (Riposte au contact seulement, adjacence sur 8 cases, Magnétique sur 8 cases) : il ne fait pas foi pour ces règles.

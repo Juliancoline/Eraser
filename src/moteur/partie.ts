@@ -18,7 +18,7 @@ import { entier, melanger } from './hasard.ts';
 import { lireMouvement } from './notation.ts';
 import { regles } from './regles.ts';
 import { DECKS, ErreurRegle } from './types.ts';
-import type { Action, Capacite, Case, Deck, Etat, Evenement, IdJoueur, Modele, OptionsRegles, Pion } from './types.ts';
+import type { Action, Capacite, Case, Deck, Etat, Evenement, IdJoueur, Modele, OptionsRegles, Phase, Pion } from './types.ts';
 
 export { coutCarte, coutDe, decksAutorises, peutPayer };
 export type { Cout };
@@ -39,6 +39,7 @@ export function creerPartie(params: { graine: number; options?: Partial<OptionsR
     phase: 'placement',
     decks: { khim_tay: [], hera: [], filitus: [], renanda: [] },
     pioche: null,
+    piocheFaite: false,
     piochesDepartRestantes: [options.cartesDepart, options.cartesDepart],
     empereursPlaces: [false, false],
     productionEnAttente: [],
@@ -82,7 +83,26 @@ export const joueurAttendu = (e: Etat): IdJoueur => e.decision?.joueur ?? (mario
 /** Marionnettes de chair : ce tour, les déplacements du joueur actif reviennent à l'adversaire. */
 const marionnettesDuTour = (e: Etat) => !!e.marionnettes && e.marionnettes.tour === e.tour && e.marionnettes.lanceur !== e.joueurActif;
 /** Le lanceur des Marionnettes est en train de faire les déplacements du joueur actif. */
-export const marionnettesActives = (e: Etat) => marionnettesDuTour(e) && e.phase === 'combat' && !e.marionnettes!.fini;
+export const marionnettesActives = (e: Etat) => marionnettesDuTour(e) && enPhase(e, 'combat') && !e.marionnettes!.fini;
+
+const PHASES_DU_TOUR: Phase[] = ['jeu', 'combat', 'actifs'];
+
+/**
+ * L'action de cette phase est-elle permise maintenant ? En tour libre, le jeu des cartes, le combat et les actifs
+ * forment une seule phase : chacune de ces actions se fait à tout moment, dans l'ordre choisi.
+ */
+export function enPhase(e: Pick<Etat, 'phase' | 'options'>, phase: Phase): boolean {
+  if (e.phase === phase) return true;
+  return e.options.tourLibre && PHASES_DU_TOUR.includes(phase) && PHASES_DU_TOUR.includes(e.phase);
+}
+
+/** Tour libre : la pioche du tour reste à faire (elle est obligatoire tant qu'un deck peut être choisi). */
+export function piocheARester(e: Etat): boolean {
+  return e.options.tourLibre && enPhase(e, 'jeu') && !e.piocheFaite && decksAutorises(e, e.joueurActif).length > 0;
+}
+
+/** Actions permises au lanceur des Marionnettes de chair pendant qu'il déplace les pions adverses. */
+const ACTIONS_MARIONNETTES: Action['type'][] = ['deplacer', 'passer', 'choisir', 'abandonner', 'bac_a_sable'];
 
 export function appliquer(etat: Etat, action: Action): Resolution {
   if (etat.resultat) throw new ErreurRegle('La partie est terminée.');
@@ -91,6 +111,8 @@ export function appliquer(etat: Etat, action: Action): Resolution {
     if (!etat.decision && action.type === 'choisir') throw new ErreurRegle('Aucun choix en attente.');
     // Le bac à sable est permis à chaque joueur, même hors de son tour.
     if (action.type !== 'bac_a_sable' && action.joueur !== joueurAttendu(etat)) throw new ErreurRegle(etat.decision ? 'Ce choix revient à l\'autre joueur.' : "Ce n'est pas votre tour.");
+    if (etat.pioche && !['garder_carte', 'bac_a_sable'].includes(action.type)) throw new ErreurRegle('Gardez d\'abord une des cartes piochées.');
+    if (marionnettesActives(etat) && !ACTIONS_MARIONNETTES.includes(action.type)) throw new ErreurRegle('Marionnettes de chair : terminez d\'abord les déplacements adverses.');
   }
   const e = structuredClone(etat);
   const evenements = executer(e, action);
@@ -108,7 +130,7 @@ export function rejouer(graine: number, options: Partial<OptionsRegles>, actions
 }
 
 function exigerPhase(e: Etat, ...phases: Etat['phase'][]): void {
-  if (!phases.includes(e.phase)) throw new ErreurRegle(`Action impossible pendant la phase « ${e.phase} ».`);
+  if (!phases.some((ph) => enPhase(e, ph))) throw new ErreurRegle(`Action impossible pendant la phase « ${e.phase} ».`);
 }
 
 function executer(e: Etat, a: Action): Evenement[] {
@@ -175,8 +197,18 @@ export function aScan(e: Etat, j: IdJoueur): boolean {
 
 export const decksDisponibles = (e: Etat): Deck[] => DECKS.filter((d) => e.decks[d].length > 0);
 
+/** La pioche est-elle permise maintenant (phase de pioche, main de départ, ou à tout moment du tour libre) ? */
+function exigerPioche(e: Etat): void {
+  if (e.phase === 'pioche' || e.phase === 'pioche_depart') return;
+  if (e.options.tourLibre && enPhase(e, 'jeu')) {
+    if (e.piocheFaite && !e.pioche) throw new ErreurRegle('Vous avez déjà pioché ce tour.');
+    return;
+  }
+  throw new ErreurRegle(`Action impossible pendant la phase « ${e.phase} ».`);
+}
+
 function choisirDeck(e: Etat, j: IdJoueur, deck: Deck): Evenement[] {
-  exigerPhase(e, 'pioche', 'pioche_depart');
+  exigerPioche(e);
   if (e.pioche) throw new ErreurRegle('Une pioche est déjà en cours : gardez une carte.');
   if (!DECKS.includes(deck)) throw new ErreurRegle('Deck inconnu.');
   if (e.decks[deck].length === 0) throw new ErreurRegle('Ce deck est vide.');
@@ -192,7 +224,7 @@ function choisirDeck(e: Etat, j: IdJoueur, deck: Deck): Evenement[] {
 }
 
 function garderCarte(e: Etat, j: IdJoueur, index: number): Evenement[] {
-  exigerPhase(e, 'pioche', 'pioche_depart');
+  if (!e.pioche) exigerPioche(e);
   const p = e.pioche;
   if (!p || p.joueur !== j) throw new ErreurRegle("Choisissez d'abord un deck.");
   if (!Number.isInteger(index) || index < 0 || index >= p.cartes.length) throw new ErreurRegle('Carte introuvable.');
@@ -201,12 +233,13 @@ function garderCarte(e: Etat, j: IdJoueur, index: number): Evenement[] {
   e.decks[p.deck].push(...p.cartes); // les autres retournent sous le deck
   e.pioche = null;
   const evenements: Evenement[] = [{ type: 'carte_gardee', joueur: j, deck: p.deck, carte }];
-  if (e.phase === 'pioche') apresPioche(e, j, evenements);
+  if (e.phase !== 'pioche_depart') apresPioche(e, j, evenements);
   return [...evenements, ...finirPioche(e, j)];
 }
 
 function finirPioche(e: Etat, j: IdJoueur): Evenement[] {
   if (e.phase === 'pioche') return phaseProduction(e);
+  if (e.phase !== 'pioche_depart') { e.piocheFaite = true; return []; }
   e.piochesDepartRestantes[j] -= 1;
   return suiteMainDepart(e, j);
 }
@@ -241,8 +274,11 @@ function debutTour(e: Etat, j: IdJoueur): Evenement[] {
     { type: 'debut_tour', joueur: j, tour: e.tour },
     { type: 'gain', joueur: j, ressource: 'dollars', valeur: e.options.gainParTour },
   ];
-  e.phase = 'pioche';
+  e.piocheFaite = false;
   recalculer(e);
+  // Tour libre : la production a lieu tout de suite ; la pioche se fera quand le joueur le voudra.
+  if (e.options.tourLibre) return [...evenements, ...phaseProduction(e)];
+  e.phase = 'pioche';
   if (decksAutorises(e, j).length === 0) return [...evenements, ...phaseProduction(e)];
   return [...evenements, { type: 'phase', phase: 'pioche' }];
 }
@@ -300,21 +336,28 @@ function choisirProduction(e: Etat, batiment: string, deck: Deck): Evenement[] {
 }
 
 function passer(e: Etat): Evenement[] {
-  const j = e.joueurActif;
+  if (e.options.tourLibre && enPhase(e, 'jeu')) {
+    if (marionnettesActives(e)) { e.marionnettes!.fini = true; return []; }
+    if (piocheARester(e)) throw new ErreurRegle('Piochez d\'abord votre carte du tour.');
+    return finTourOuDefausse(e);
+  }
   switch (e.phase) {
     case 'jeu': e.phase = 'combat'; return [{ type: 'phase', phase: 'combat' }];
     case 'combat':
       if (marionnettesActives(e)) { e.marionnettes!.fini = true; return []; }
       e.phase = 'actifs';
       return [{ type: 'phase', phase: 'actifs' }];
-    case 'actifs':
-      if (e.joueurs[j].main.length > e.options.tailleMainMax) {
-        e.phase = 'defausse';
-        return [{ type: 'phase', phase: 'defausse' }];
-      }
-      return finTour(e);
+    case 'actifs': return finTourOuDefausse(e);
     default: throw new ErreurRegle(`Impossible de passer pendant la phase « ${e.phase} ».`);
   }
+}
+
+function finTourOuDefausse(e: Etat): Evenement[] {
+  if (e.joueurs[e.joueurActif].main.length > e.options.tailleMainMax) {
+    e.phase = 'defausse';
+    return [{ type: 'phase', phase: 'defausse' }];
+  }
+  return finTour(e);
 }
 
 function defausser(e: Etat, j: IdJoueur, uids: string[]): Evenement[] {
@@ -474,7 +517,7 @@ const deplacementBonus = (p: Pion) => (p.deplacementsBonus ?? 0) > 0 && (p.attaq
 
 /** Raison pour laquelle un pion ne peut pas se déplacer maintenant, ou null. */
 export function raisonNePeutPasBouger(e: Etat, p: Pion): string | null {
-  if (e.phase !== 'combat') return 'Les déplacements se font en phase de combat.';
+  if (!enPhase(e, 'combat')) return 'Les déplacements se font en phase de combat.';
   if (p.proprietaire !== e.joueurActif) return 'Pion adverse.';
   if (marionnettesDuTour(e) && !marionnettesActives(e)) return 'Ce tour, vos déplacements ont été faits par l\'adversaire (Marionnettes de chair).';
   if (p.interdits.includes('deplacer')) return 'Un effet l\'empêche de se déplacer.';
@@ -538,7 +581,7 @@ function toursAccessibles(e: Etat, p: Pion): Pion[] {
 
 /** Cases où le pion peut glisser le long d'un rail de son propriétaire, sans utiliser son déplacement. */
 function destinationsRail(e: Etat, p: Pion): Case[] {
-  if (e.phase !== 'combat' || p.proprietaire !== e.joueurActif || p.largeur !== 1 || tourDe(e, p)) return [];
+  if (!enPhase(e, 'combat') || p.proprietaire !== e.joueurActif || p.largeur !== 1 || tourDe(e, p)) return [];
   if (marionnettesDuTour(e) && !marionnettesActives(e)) return [];
   if (p.interdits.includes('deplacer') || estImmobilise(e, p)) return [];
   const resultat: Case[] = [];
@@ -574,7 +617,7 @@ function ciblesCases(e: Etat, p: Pion): Case[] {
 }
 
 export function raisonNePeutPasAttaquer(e: Etat, p: Pion): string | null {
-  if (e.phase !== 'combat') return 'Les attaques se font en phase de combat.';
+  if (!enPhase(e, 'combat')) return 'Les attaques se font en phase de combat.';
   if (p.proprietaire !== e.joueurActif) return 'Pion adverse.';
   if (p.interdits.includes('attaquer')) return 'Ce pion ne peut pas attaquer.';
   if (p.attaques >= attaquesMax(p)) return 'Plus d\'attaque disponible ce tour.';
@@ -667,7 +710,7 @@ function attaquer(e: Etat, j: IdJoueur, id: string, cibleBrute: { pion: string }
 // ---------------------------------------------------------------- actifs
 
 export function raisonNePeutPasActiver(e: Etat, source: string): string | null {
-  if (e.phase !== 'actifs') return 'Les actifs se jouent en phase des actifs.';
+  if (!enPhase(e, 'actifs')) return 'Les actifs se jouent en phase des actifs.';
   const p = e.pions.find((x) => x.uid === source);
   const b = e.batiments.find((x) => x.uid === source);
   const o = p ?? b;

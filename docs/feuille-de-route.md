@@ -53,5 +53,6 @@ Fin de l'étape : toutes les cartes sont jouables et testées. Terminée le 10/1
 - [ ] Chrono par tour, reconnexion simple. (Reconnexion faite ; chrono à faire.)
 - [ ] Héberger le serveur à une adresse accessible aux testeurs.
 - [ ] Mise à jour des cartes par export du tableur, sans modifier le code.
+- [x] Interface reprise selon les remarques de Julian (10/12/2026) : nom ERASER, cartes sur le gabarit des anciennes cartes, couleurs des decks, tour en ordre libre avec les actions restantes mises en évidence, decks agrandis quand on peut piocher, ressources de chaque joueur de son côté, main adverse face cachée.
 
 Fin de l'étape : les testeurs de Julian jouent en ligne et renvoient leurs retours.

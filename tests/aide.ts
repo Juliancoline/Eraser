@@ -15,7 +15,7 @@ export function jouer(etat: Etat, ...actions: Action[]): Etat {
 
 /** Partie dont la mise en place est faite : Empereurs placés, mains de départ piochées, tour 1 en phase de pioche. */
 export function partieLancee(graine = 1, options: Partial<OptionsRegles> = {}): Etat {
-  let e = creerPartie({ graine, options: { premierJoueur: 0, ...options } });
+  let e = creerPartie({ graine, options: { premierJoueur: 0, tourLibre: false, ...options } });
   e = jouer(e,
     { type: 'placer_empereurs', joueur: 0, vrai: { x: 3, y: 0 }, faux: { x: 4, y: 0 } },
     { type: 'placer_empereurs', joueur: 1, vrai: { x: 3, y: 7 }, faux: { x: 4, y: 7 } });

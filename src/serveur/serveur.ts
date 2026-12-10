@@ -121,5 +121,5 @@ const serveur = createServer(async (req, res) => {
 
 const port = Number(process.env.PORT ?? 3000);
 serveur.listen(port, () => {
-  console.log(`Les Quatre Decks : serveur prêt sur http://localhost:${port} (${parties.nombre} partie(s) chargée(s)).`);
+  console.log(`ERASER : serveur prêt sur http://localhost:${port} (${parties.nombre} partie(s) chargée(s)).`);
 });

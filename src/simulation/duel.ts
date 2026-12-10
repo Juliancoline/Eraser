@@ -102,7 +102,8 @@ export function creerAlea(graine: number): () => number {
 
 /** Partie de simulation : sans decks ni mains, en phase de combat, le joueur 0 commence. */
 export function partieDeSimulation(graine: number): Etat {
-  const e = creerPartie({ graine, options: { premierJoueur: 0 } });
+  // Tour par phases : l'IA joue ses déplacements et attaques, puis passe ; l'ordre libre n'y change rien.
+  const e = creerPartie({ graine, options: { premierJoueur: 0, tourLibre: false } });
   e.decks = { khim_tay: [], hera: [], filitus: [], renanda: [] };
   e.joueurs.forEach((j) => { j.main = []; });
   e.phase = 'combat';

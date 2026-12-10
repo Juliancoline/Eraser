@@ -277,11 +277,11 @@ export interface EtatJoueur {
 export type Phase =
   | 'placement'      // chaque joueur place ses deux Empereurs
   | 'pioche_depart'  // main de départ
-  | 'pioche'         // phase 1
+  | 'pioche'         // phase 1 (tour par phases seulement)
   | 'production'     // phase 2 : choix des faveurs produites quand un bâtiment en propose plusieurs
-  | 'jeu'            // phase 3
-  | 'combat'         // phase 4
-  | 'actifs'         // phase 5
+  | 'jeu'            // phase 3 ; en tour libre, tout le tour : pioche, cartes, déplacements, attaques et actifs
+  | 'combat'         // phase 4 (tour par phases seulement)
+  | 'actifs'         // phase 5 (tour par phases seulement)
   | 'defausse'       // phase 6 : main au-delà de la limite
   | 'terminee';
 
@@ -307,6 +307,12 @@ export interface OptionsRegles {
   rangeesDeploiement: number;
   coutAmelioration: { 2: number; 3: number };
   empereur: { atk: number; pv: number; deplacement: string; portee: string };
+  /**
+   * Tour libre (demande de Julian du 10/12/2026) : après le gain et la production, la pioche, les cartes, les
+   * déplacements, les attaques, les actifs et les améliorations se font dans l'ordre choisi par le joueur.
+   * Sinon, le tour suit les phases 1 à 6 de CLAUDE.md.
+   */
+  tourLibre: boolean;
   /** Bac à sable (étape 5) : chaque joueur peut poser des cartes, se donner des ressources, etc. */
   bacASable: boolean;
   /** Premier joueur imposé ; null = tiré au sort avec la graine. */
@@ -339,6 +345,8 @@ export interface Etat {
   /** Index 0 = carte du dessus. */
   decks: Record<Deck, Carte[]>;
   pioche: Pioche | null;
+  /** Tour libre : la pioche du tour a-t-elle été faite ? */
+  piocheFaite: boolean;
   piochesDepartRestantes: [number, number];
   empereursPlaces: [boolean, boolean];
   productionEnAttente: ProductionEnAttente[];

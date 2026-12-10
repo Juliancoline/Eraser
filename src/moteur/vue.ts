@@ -4,6 +4,7 @@
 
 import { auras } from './derive.ts';
 import { marionnettesActives } from './partie.ts';
+import { DECKS } from './types.ts';
 import type {
   Batiment, Carte, Case, Deck, Decision, Etat, Evenement, IdJoueur, Modificateur, OptionsRegles, Phase, Piege, Pion,
   ProductionEnAttente, Rail, Resultat,
@@ -34,6 +35,7 @@ export interface Vue {
   tailleDecks: Record<Deck, number>;
   /** Pioche en cours : les cartes ne sont visibles que de celui qui pioche. */
   pioche: { joueur: IdJoueur; deck: Deck; nombre: number; cartes: Carte[] | null } | null;
+  piocheFaite: boolean;
   piochesDepartRestantes: [number, number];
   empereursPlaces: [boolean, boolean];
   productionEnAttente: ProductionEnAttente[];
@@ -83,6 +85,7 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
       joueur: e.pioche.joueur, deck: e.pioche.deck, nombre: e.pioche.cartes.length,
       cartes: e.pioche.joueur === moi ? e.pioche.cartes : null,
     },
+    piocheFaite: e.piocheFaite,
     piochesDepartRestantes: e.piochesDepartRestantes,
     empereursPlaces: e.empereursPlaces,
     productionEnAttente: e.productionEnAttente,
@@ -129,13 +132,15 @@ export function evenementsPour(evenements: Evenement[], moi: IdJoueur | null): E
 
 /**
  * État partiel reconstruit depuis une vue, pour calculer des indications côté navigateur (cases de déplacement,
- * cibles, cases de pose, coûts). Les decks et la main adverse y sont vides : le serveur reste seul juge des actions.
+ * cibles, cases de pose, coûts). Les cartes des decks y sont inconnues et la main adverse vide : le serveur reste
+ * seul juge des actions.
  */
 export function etatPourIndices(v: Vue): Etat {
-  const vide = { khim_tay: [], hera: [], filitus: [], renanda: [] };
+  // Les decks ne contiennent que des cartes inconnues, en nombre exact (pour savoir où l'on peut piocher).
+  const decks = Object.fromEntries(DECKS.map((d) => [d, Array.from({ length: v.tailleDecks[d] }, (_, i) => ({ uid: `?${d}${i}`, modele: '?' }))])) as Etat['decks'];
   return {
     version: 1, options: v.options, graine: 0, hasard: 0, tour: v.tour, joueurActif: v.joueurActif, premierJoueur: v.premierJoueur,
-    phase: v.phase, decks: vide, pioche: null, piochesDepartRestantes: v.piochesDepartRestantes, empereursPlaces: v.empereursPlaces,
+    phase: v.phase, decks, pioche: null, piocheFaite: v.piocheFaite, piochesDepartRestantes: v.piochesDepartRestantes, empereursPlaces: v.empereursPlaces,
     productionEnAttente: v.productionEnAttente,
     pions: v.pions.map((p) => ({ ...p, empereur: p.empereur === 'inconnu' ? 'faux' : p.empereur })),
     batiments: v.batiments,

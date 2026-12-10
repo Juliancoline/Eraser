@@ -20,6 +20,7 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   coutAmelioration: { 2: 2, 3: 4 },
   empereur: { atk: 1, pv: 5, deplacement: '1 H V D', portee: '1 H V D' },
   premierJoueur: null,
+  tourLibre: true,
   bacASable: false,
   entreeParCaseTraversee: true,
   distanceEffets: 'manhattan',

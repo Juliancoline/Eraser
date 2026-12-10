@@ -40,7 +40,7 @@ describe('Données et notation', () => {
 
 describe('Mise en place', () => {
   it('place les Empereurs dans la zone de déploiement, le premier joueur commençant', () => {
-    let e = creerPartie({ graine: 5, options: { premierJoueur: 1 } });
+    let e = creerPartie({ graine: 5, options: { premierJoueur: 1, tourLibre: false } });
     expect(e.phase).toBe('placement');
     expect(e.joueurActif).toBe(1);
     erreur(e, { type: 'placer_empereurs', joueur: 1, vrai: { x: 0, y: 3 }, faux: { x: 1, y: 7 } });
@@ -54,7 +54,7 @@ describe('Mise en place', () => {
   });
 
   it('fait 3 pioches normales par joueur, à tour de rôle, puis lance le tour 1', () => {
-    let e = creerPartie({ graine: 5, options: { premierJoueur: 0 } });
+    let e = creerPartie({ graine: 5, options: { premierJoueur: 0, tourLibre: false } });
     e = jouer(e,
       { type: 'placer_empereurs', joueur: 0, vrai: { x: 0, y: 0 }, faux: { x: 1, y: 0 } },
       { type: 'placer_empereurs', joueur: 1, vrai: { x: 0, y: 7 }, faux: { x: 1, y: 7 } });
@@ -74,7 +74,7 @@ describe('Mise en place', () => {
   });
 
   it('option « dessus » : la main de départ prend la carte du dessus', () => {
-    let e = creerPartie({ graine: 5, options: { premierJoueur: 0, piocheDepart: 'dessus' } });
+    let e = creerPartie({ graine: 5, options: { premierJoueur: 0, piocheDepart: 'dessus', tourLibre: false } });
     e = jouer(e,
       { type: 'placer_empereurs', joueur: 0, vrai: { x: 0, y: 0 }, faux: { x: 1, y: 0 } },
       { type: 'placer_empereurs', joueur: 1, vrai: { x: 0, y: 7 }, faux: { x: 1, y: 7 } });
@@ -529,7 +529,7 @@ describe('Hasard reproductible et vue filtrée', () => {
 
   it("rejoue une partie à l'identique depuis la graine et l'historique", () => {
     const e = jouer(partieLancee(3), { type: 'choisir_deck', joueur: 0, deck: 'renanda' }, { type: 'garder_carte', joueur: 0, index: 2 });
-    const copie = rejouer(3, { premierJoueur: 0 }, e.historique);
+    const copie = rejouer(3, { premierJoueur: 0, tourLibre: false }, e.historique);
     expect(copie).toEqual(e);
   });
 
