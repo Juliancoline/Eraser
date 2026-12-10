@@ -1,0 +1,1373 @@
+[
+  {
+    "id": "renanda-chevalier",
+    "nom": "Chevalier",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "0",
+    "atk": 2,
+    "pv": 4,
+    "deplacement": "3 H V",
+    "portee": "1 H V",
+    "effet": "Passif : après avoir attaqué, repousse sa cible d'une case.",
+    "types": [
+      "Pirate",
+      "Chevalier"
+    ],
+    "archetype": "Chevalier",
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Complété",
+    "note": "Effet ajouté (case vide)."
+  },
+  {
+    "id": "renanda-guerrier",
+    "nom": "Guerrier",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "0",
+    "atk": 4,
+    "pv": 3,
+    "deplacement": "2 H V",
+    "portee": "1 H V",
+    "effet": "Passif : lorsque ce pion meurt, posez un piège Bombe sur sa case.",
+    "types": [
+      "Pirate",
+      "Guerrier"
+    ],
+    "archetype": "Guerrier",
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Complété",
+    "note": "Effet ajouté (case vide)."
+  },
+  {
+    "id": "renanda-archer",
+    "nom": "Archer",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "0",
+    "atk": 2,
+    "pv": 1,
+    "deplacement": "1 H V",
+    "portee": "4 H V",
+    "effet": "Passif : peut se déplacer d'une case après avoir attaqué.",
+    "types": [
+      "Pirate",
+      "Archer"
+    ],
+    "archetype": "Archer",
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Complété",
+    "note": "Exception volontaire à la règle « pas de mouvement après l'attaque » : c'est l'identité de Renanda."
+  },
+  {
+    "id": "renanda-mecanicienne-de-bord",
+    "nom": "Mécanicienne de bord",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 1
+    },
+    "cout_faveurs_texte": "1",
+    "atk": 1,
+    "pv": 1,
+    "deplacement": "1 D",
+    "portee": "1 D",
+    "effet": "Actif : déplacez un pion allié adjacent d'une case.",
+    "types": [
+      "Pirate",
+      "Mage"
+    ],
+    "archetype": "Renard",
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Complété",
+    "note": "« Mage » sans effet dans ta feuille."
+  },
+  {
+    "id": "renanda-danseuse-mecanique",
+    "nom": "Danseuse mécanique",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": 3,
+    "pv": 2,
+    "deplacement": "L",
+    "portee": "1 H V",
+    "effet": "Passif : saute par-dessus les pions pendant son déplacement.",
+    "types": [
+      "Automate"
+    ],
+    "archetype": "Cavalier",
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Repris",
+    "note": "Ancienne Danseuse mécanique du Steam."
+  },
+  {
+    "id": "renanda-bombe-vivante",
+    "nom": "Bombe vivante",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 1
+    },
+    "cout_faveurs_texte": "1",
+    "atk": 1,
+    "pv": 1,
+    "deplacement": "3 H V",
+    "portee": "1 H V",
+    "effet": "Passif : lorsque ce pion meurt, il inflige 2 dégâts à tous les pions des 8 cases qui l'entourent.\nActif : se détruit.",
+    "types": [
+      "Automate"
+    ],
+    "archetype": "Bombardier",
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Modifié",
+    "note": "Zone réduite d'un carré de 2 cases à 1 case autour."
+  },
+  {
+    "id": "renanda-tourelle",
+    "nom": "Tourelle",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 3
+    },
+    "cout_faveurs_texte": "3",
+    "atk": 4,
+    "pv": 2,
+    "deplacement": "1 H",
+    "portee": "4 V",
+    "effet": "Passif : Explosif.",
+    "types": [
+      "Pion bâtiment"
+    ],
+    "archetype": "Bombardier",
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Repris",
+    "note": "Ancienne Tourelle (2 $ + 4 → 3 faveurs)."
+  },
+  {
+    "id": "renanda-abordeur",
+    "nom": "Abordeur",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": 3,
+    "pv": 2,
+    "deplacement": "2 H V",
+    "portee": "1 H V",
+    "effet": "Passif : Rapide.",
+    "types": [
+      "Pirate"
+    ],
+    "archetype": "Guerrier",
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": null
+  },
+  {
+    "id": "renanda-grappin",
+    "nom": "Grappin",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": 1,
+    "pv": 3,
+    "deplacement": "1 H V",
+    "portee": "3 H V",
+    "effet": "Actif : attirez vers lui un pion adverse situé en ligne droite à 3 cases ou moins.",
+    "types": [
+      "Pirate"
+    ],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": null
+  },
+  {
+    "id": "renanda-contrebandiere",
+    "nom": "Contrebandière",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 1,
+      "khim_tay": 1
+    },
+    "cout_faveurs_texte": "1 Ren + 1 Khim",
+    "atk": 2,
+    "pv": 2,
+    "deplacement": "2 H V",
+    "portee": "1 H V",
+    "effet": "Passif : Camouflage.\nActif : échangez une carte de votre main avec une carte au hasard de la main adverse.",
+    "types": [
+      "Pirate"
+    ],
+    "archetype": null,
+    "decks": [
+      "Renanda",
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": "Reprend l'ancien sort Turbine."
+  },
+  {
+    "id": "renanda-chaine-d-ancre",
+    "nom": "Chaîne d'ancre",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 1
+    },
+    "cout_faveurs_texte": "1",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Jusqu'à la fin de son prochain tour, le pion ciblé ne peut se déplacer que d'une case et devient Ancré.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": "Ancienne Chaîne, limitée à un tour."
+  },
+  {
+    "id": "renanda-poudre-noire",
+    "nom": "Poudre noire",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 1
+    },
+    "cout_faveurs_texte": "1",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Un pion allié gagne +1 ATK, puis piochez une carte.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": "Ancienne Arme à feu."
+  },
+  {
+    "id": "renanda-bombe",
+    "nom": "Bombe",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 1
+    },
+    "cout_faveurs_texte": "1",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Posez un piège Bombe sur une case hors des zones de déploiement : le premier pion qui y entre subit 3 dégâts.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Repris",
+    "note": null
+  },
+  {
+    "id": "renanda-jet-de-vapeur",
+    "nom": "Jet de vapeur",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Repoussez tous les pions adverses de 2 cases vers leur camp.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": "Ancienne Vapeur."
+  },
+  {
+    "id": "renanda-telepherique",
+    "nom": "Téléphérique",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 1
+    },
+    "cout_faveurs_texte": "1",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Échangez la position de vos deux Empereurs.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Repris",
+    "note": null
+  },
+  {
+    "id": "renanda-harnais-volant",
+    "nom": "Harnais volant",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Un pion allié gagne Vol et +1 déplacement, puis piochez une carte.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": "Ancien Jetpack."
+  },
+  {
+    "id": "renanda-dynamite",
+    "nom": "Dynamite",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Infligez 5 dégâts à un bâtiment adverse.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Repris",
+    "note": "3 $ + 3 → 2 faveurs."
+  },
+  {
+    "id": "renanda-baril-de-peste",
+    "nom": "Baril de peste",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 1,
+      "hera": 1
+    },
+    "cout_faveurs_texte": "1 Ren + 1 Héra",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Posez un piège sur une case hors des zones de déploiement : le premier pion qui y entre subit 2 dégâts et sa case devient infectée.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda",
+      "Héra"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": null
+  },
+  {
+    "id": "renanda-treuil-du-port",
+    "nom": "Treuil du port",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Bâtiment",
+    "cout_dollars": 1,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "0",
+    "atk": null,
+    "pv": 5,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : attirez ou repoussez de 2 cases un pion situé dans la colonne de ce bâtiment.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": "Bâtiment Steam."
+  },
+  {
+    "id": "renanda-batterie-cotiere",
+    "nom": "Batterie côtière",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Bâtiment",
+    "cout_dollars": 1,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "0",
+    "atk": null,
+    "pv": 5,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : infligez 1 dégât à tous les pions adverses dans la colonne de ce bâtiment.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": "Bâtiment Steam."
+  },
+  {
+    "id": "renanda-arsenal-du-port",
+    "nom": "Arsenal du port",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Bâtiment",
+    "cout_dollars": 1,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "0",
+    "atk": null,
+    "pv": 5,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : payez 2 faveurs Renanda pour poser un piège Bombe dans la colonne de ce bâtiment.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": "Bâtiment de l'addon Steam."
+  },
+  {
+    "id": "renanda-salle-des-machines",
+    "nom": "Salle des machines",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Bâtiment",
+    "cout_dollars": 1,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "0",
+    "atk": null,
+    "pv": 5,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : un pion allié utilise son actif une seconde fois ce tour.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": "Exception voulue à la règle d'un actif par pion."
+  },
+  {
+    "id": "renanda-chantier-naval",
+    "nom": "Chantier naval",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Bâtiment",
+    "cout_dollars": 1,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "0",
+    "atk": null,
+    "pv": 5,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : un pion allié situé dans la colonne de ce bâtiment gagne Vol jusqu'à votre prochain tour.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": null
+  },
+  {
+    "id": "renanda-belier-a-vapeur",
+    "nom": "Bélier à vapeur",
+    "deck": "Renanda",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 3
+    },
+    "cout_faveurs_texte": "3",
+    "atk": 1,
+    "pv": 5,
+    "deplacement": "2 H V",
+    "portee": "1 H V",
+    "effet": "Passif : chaque attaque repousse la cible de 4 cases ; pour chaque case qu'elle ne peut pas parcourir (bord, pion, case détruite), elle subit 1 dégât.",
+    "types": [
+      "Automate"
+    ],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 2,
+    "statut": "Complété",
+    "note": "Effet de ta feuille ; stats et nom ajoutés. Les pions Ancrés ne sont pas repoussés."
+  },
+  {
+    "id": "renanda-grenouille-mecanique",
+    "nom": "Grenouille mécanique",
+    "deck": "Renanda",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": 0,
+    "pv": 2,
+    "deplacement": "1 H V",
+    "portee": 0,
+    "effet": "Actif : échangez de place avec un pion allié situé en ligne droite à 6 cases ou moins.",
+    "types": [
+      "Automate"
+    ],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 2,
+    "statut": "Repris",
+    "note": null
+  },
+  {
+    "id": "renanda-ecureuil-mecanique",
+    "nom": "Écureuil mécanique",
+    "deck": "Renanda",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": 0,
+    "pv": 2,
+    "deplacement": "1 H V",
+    "portee": 0,
+    "effet": "Actif : échangez de place avec un pion adverse situé en ligne droite à 6 cases ou moins.",
+    "types": [
+      "Automate"
+    ],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 2,
+    "statut": "Repris",
+    "note": null
+  },
+  {
+    "id": "renanda-ferrailleur",
+    "nom": "Ferrailleur",
+    "deck": "Renanda",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 3
+    },
+    "cout_faveurs_texte": "3",
+    "atk": 0,
+    "pv": 5,
+    "deplacement": "1 H V",
+    "portee": "2 H V",
+    "effet": "Passif : vos pions peuvent être déployés sur les cases adjacentes au Ferrailleur.",
+    "types": [
+      "Automate",
+      "Pion bâtiment"
+    ],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 2,
+    "statut": "Repris",
+    "note": "Zone de déploiement mobile."
+  },
+  {
+    "id": "renanda-navigatrice-des-brumes",
+    "nom": "Navigatrice des brumes",
+    "deck": "Renanda",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 1,
+      "khim_tay": 1
+    },
+    "cout_faveurs_texte": "1 Ren + 1 Khim",
+    "atk": 1,
+    "pv": 3,
+    "deplacement": "1 D",
+    "portee": "3 D",
+    "effet": "Passif : vous voyez les pièges adverses.\nActif : déplacez un piège posé (le vôtre ou un adverse) de 3 cases au plus.",
+    "types": [
+      "Pirate",
+      "Mage"
+    ],
+    "archetype": "Renard",
+    "decks": [
+      "Renanda",
+      "Khim Tay"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": null
+  },
+  {
+    "id": "renanda-cavalier-mutagene",
+    "nom": "Cavalier mutagène",
+    "deck": "Renanda",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 1,
+      "hera": 1
+    },
+    "cout_faveurs_texte": "1 Ren + 1 Héra",
+    "atk": 1,
+    "pv": 3,
+    "deplacement": "1 H V",
+    "portee": "1 H V",
+    "effet": "Passif : chaque fois qu'un effet le déplace, il gagne +2 ATK (maximum +6).",
+    "types": [
+      "Pirate",
+      "Corrompu"
+    ],
+    "archetype": null,
+    "decks": [
+      "Renanda",
+      "Héra"
+    ],
+    "exemplaires": 2,
+    "statut": "Plafonné",
+    "note": "Ancien hybride Steam/Bio. Plafond +6 ajouté."
+  },
+  {
+    "id": "renanda-scaphandrier",
+    "nom": "Scaphandrier",
+    "deck": "Renanda",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 2,
+      "filitus": 1
+    },
+    "cout_faveurs_texte": "2 Ren + 1 Fil",
+    "atk": 2,
+    "pv": 5,
+    "deplacement": "1 H V",
+    "portee": "1 H V",
+    "effet": "Passif : Ancré, Blindé.\nActif : échangez de place avec un pion allié adjacent.",
+    "types": [
+      "Automate"
+    ],
+    "archetype": "Colosse",
+    "decks": [
+      "Renanda",
+      "Filitus"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": null
+  },
+  {
+    "id": "renanda-rail",
+    "nom": "Rail",
+    "deck": "Renanda",
+    "rarete": "Rare",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Posez un rail sur 6 cases d'une rangée : vos pions sur le rail s'y déplacent librement, sans utiliser leur déplacement.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 2,
+    "statut": "Repris",
+    "note": null
+  },
+  {
+    "id": "renanda-dereglement",
+    "nom": "Dérèglement",
+    "deck": "Renanda",
+    "rarete": "Rare",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 3
+    },
+    "cout_faveurs_texte": "3",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Échangez votre main avec celle de votre adversaire.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 2,
+    "statut": "Repris",
+    "note": null
+  },
+  {
+    "id": "renanda-surchauffe",
+    "nom": "Surchauffe",
+    "deck": "Renanda",
+    "rarete": "Rare",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": "X"
+    },
+    "cout_faveurs_texte": "X",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Infligez X dégâts à un pion. Si X vaut 5 ou plus, les 4 cases voisines de la cible subissent aussi X dégâts.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 2,
+    "statut": "Repris",
+    "note": "X payé en faveurs Renanda."
+  },
+  {
+    "id": "renanda-abordage",
+    "nom": "Abordage",
+    "deck": "Renanda",
+    "rarete": "Rare",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 3
+    },
+    "cout_faveurs_texte": "3",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Téléportez un de vos pions sur une case adjacente à un pion adverse ; il gagne Double attaque ce tour.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": "Joué en phase 3, l'attaque suit en phase 4."
+  },
+  {
+    "id": "renanda-repechage",
+    "nom": "Repêchage",
+    "deck": "Renanda",
+    "rarete": "Rare",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 1,
+      "filitus": 1
+    },
+    "cout_faveurs_texte": "1 Ren + 1 Fil",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Ramenez un pion allié sur votre zone de déploiement et soignez-le entièrement.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda",
+      "Filitus"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": null
+  },
+  {
+    "id": "renanda-chaudiere-centrale",
+    "nom": "Chaudière centrale",
+    "deck": "Renanda",
+    "rarete": "Rare",
+    "categorie": "Bâtiment",
+    "cout_dollars": 2,
+    "cout_faveurs": {
+      "renanda": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": null,
+    "pv": 10,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : déclenchez l'actif d'un autre de vos bâtiments (en payant son coût).",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": "Bâtiment rare du Steam."
+  },
+  {
+    "id": "renanda-port-franc",
+    "nom": "Port franc",
+    "deck": "Renanda",
+    "rarete": "Rare",
+    "categorie": "Bâtiment",
+    "cout_dollars": 2,
+    "cout_faveurs": {
+      "renanda": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": null,
+    "pv": 10,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nPassif : vos pions situés dans la colonne de ce bâtiment ont Vol.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": "Bâtiment rare du Steam."
+  },
+  {
+    "id": "renanda-phare-des-naufrageurs",
+    "nom": "Phare des naufrageurs",
+    "deck": "Renanda",
+    "rarete": "Rare",
+    "categorie": "Bâtiment",
+    "cout_dollars": 2,
+    "cout_faveurs": {
+      "renanda": 1,
+      "khim_tay": 1
+    },
+    "cout_faveurs_texte": "1 Ren + 1 Khim",
+    "atk": null,
+    "pv": 10,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda ou Khim Tay.\nActif : attirez de 2 cases vers ce bâtiment un pion adverse de sa colonne ; il perd Camouflage.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda",
+      "Khim Tay"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": null
+  },
+  {
+    "id": "renanda-cale-des-pestiferes",
+    "nom": "Cale des pestiférés",
+    "deck": "Renanda",
+    "rarete": "Rare",
+    "categorie": "Bâtiment",
+    "cout_dollars": 2,
+    "cout_faveurs": {
+      "renanda": 1,
+      "hera": 1
+    },
+    "cout_faveurs_texte": "1 Ren + 1 Héra",
+    "atk": null,
+    "pv": 10,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda ou Héra.\nActif : sacrifiez un pion allié pour poser 2 pièges Bombe sur votre moitié du plateau.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda",
+      "Héra"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": null
+  },
+  {
+    "id": "renanda-meerymah-tueuse-de-dieu",
+    "nom": "Meerymah, tueuse de dieu",
+    "deck": "Renanda",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 6
+    },
+    "cout_faveurs_texte": "6",
+    "atk": 6,
+    "pv": 3,
+    "deplacement": "L",
+    "portee": "1 H V",
+    "effet": "Passif : chaque fois qu'elle élimine un pion, elle gagne un déplacement et une attaque supplémentaires (deux fois par tour au maximum).\nActif : gagne Camouflage jusqu'à votre prochain tour.",
+    "types": [
+      "Humain",
+      "Assassin"
+    ],
+    "archetype": "Cavalier",
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 1,
+    "statut": "Précisé",
+    "note": "Actif « Camouflage pour ce tour » inutile en phase 5 : prolongé jusqu'au prochain tour. Chaîne limitée à 2 éliminations bonus."
+  },
+  {
+    "id": "renanda-errol-capitaine-du-leviathan",
+    "nom": "Errol, capitaine du Léviathan",
+    "deck": "Renanda",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 7
+    },
+    "cout_faveurs_texte": "7",
+    "atk": 4,
+    "pv": 6,
+    "deplacement": "2 H V",
+    "portee": "2 H V",
+    "effet": "Passif : au début de votre tour, déplacez gratuitement un pion adverse d'une case.\nActif : tous vos pions avancent d'une case (sans utiliser leur déplacement).",
+    "types": [
+      "Pirate"
+    ],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 1,
+    "statut": "Complété",
+    "note": "Nom de ta feuille, effet ajouté."
+  },
+  {
+    "id": "renanda-rotas-qhat",
+    "nom": "Rotas Qhat",
+    "deck": "Renanda",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 3,
+      "filitus": 3
+    },
+    "cout_faveurs_texte": "3 Ren + 3 Fil",
+    "atk": 5,
+    "pv": 8,
+    "deplacement": "2 H V",
+    "portee": "1 H V",
+    "effet": "Passif : Blindé.\nPassif : après chacun de ses déplacements, repousse d'une case les pions adverses adjacents.",
+    "types": [
+      "Demi-dieu",
+      "Automate"
+    ],
+    "archetype": "Colosse",
+    "decks": [
+      "Renanda",
+      "Filitus"
+    ],
+    "exemplaires": 1,
+    "statut": "Complété",
+    "note": "Nom de ta feuille, effet ajouté."
+  },
+  {
+    "id": "renanda-desespoir",
+    "nom": "Désespoir",
+    "deck": "Renanda",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 2,
+      "khim_tay": 2,
+      "hera": 2
+    },
+    "cout_faveurs_texte": "2 Ren + 2 Khim + 2 Héra",
+    "atk": 3,
+    "pv": 3,
+    "deplacement": "L",
+    "portee": "1 H V",
+    "effet": "Passif : Camouflage.\nPassif : chaque fois qu'un pion adverse déclenche un piège, piochez une carte.\nActif : posez un piège Bombe sur n'importe quelle case hors des zones de déploiement.",
+    "types": [
+      "Demi-dieu"
+    ],
+    "archetype": "Cavalier",
+    "decks": [
+      "Renanda",
+      "Khim Tay",
+      "Héra"
+    ],
+    "exemplaires": 1,
+    "statut": "Complété",
+    "note": "Nom de ta feuille, effet ajouté."
+  },
+  {
+    "id": "renanda-archiviste-chrono",
+    "nom": "Archiviste chrono",
+    "deck": "Renanda",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 6
+    },
+    "cout_faveurs_texte": "6",
+    "atk": 6,
+    "pv": 3,
+    "deplacement": "3 D",
+    "portee": "3 D",
+    "effet": "Passif : lorsqu'il élimine sa cible, il se téléporte sur sa case.\nActif : se téléporte sur la case où il se trouvait au début de votre tour.",
+    "types": [
+      "Automate"
+    ],
+    "archetype": "Renard",
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 1,
+    "statut": "Modifié",
+    "note": "Ancien Archiviste chrono : 10 → 6 ATK ; téléportation seulement en cas d'élimination."
+  },
+  {
+    "id": "renanda-leviathan-d-acier",
+    "nom": "Léviathan d'acier",
+    "deck": "Renanda",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 7
+    },
+    "cout_faveurs_texte": "7",
+    "atk": 6,
+    "pv": 6,
+    "deplacement": "2 H V",
+    "portee": "2 H V",
+    "effet": "Passif : lorsqu'il meurt, vous pouvez payer 6 $ pour le réinvoquer sur sa case.",
+    "types": [
+      "Automate"
+    ],
+    "archetype": "Guerrier",
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 1,
+    "statut": "Repris",
+    "note": "Ancien épique 6/6 du Steam."
+  },
+  {
+    "id": "renanda-saboteuse",
+    "nom": "Saboteuse",
+    "deck": "Renanda",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 4
+    },
+    "cout_faveurs_texte": "4",
+    "atk": 1,
+    "pv": 2,
+    "deplacement": "2 H V",
+    "portee": "1 H V",
+    "effet": "Passif : Camouflage.\nPassif : vos pièges infligent +2 dégâts.\nActif : posez un piège Bombe sur une case à 3 cases ou moins.",
+    "types": [
+      "Pirate"
+    ],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 1,
+    "statut": "Modifié",
+    "note": "Ancienne poseuse de bombes du Steam, renforcée d'un passif."
+  },
+  {
+    "id": "renanda-rouage-sacre",
+    "nom": "Rouage sacré",
+    "deck": "Renanda",
+    "rarete": "Épique",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 5
+    },
+    "cout_faveurs_texte": "5",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "La prochaine carte (pion ou sort) que vous jouez ce tour est jouée deux fois.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 1,
+    "statut": "Repris",
+    "note": null
+  },
+  {
+    "id": "renanda-bordee",
+    "nom": "Bordée",
+    "deck": "Renanda",
+    "rarete": "Épique",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 7
+    },
+    "cout_faveurs_texte": "7",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Tous vos pions gagnent Double attaque ce tour.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 1,
+    "statut": "Nouveau",
+    "note": "Coup de grâce (OTK). À tester en priorité."
+  },
+  {
+    "id": "renanda-savoir-multiple",
+    "nom": "Savoir multiple",
+    "deck": "Renanda",
+    "rarete": "Épique",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 2,
+      "khim_tay": 2,
+      "filitus": 2
+    },
+    "cout_faveurs_texte": "2 Ren + 2 Khim + 2 Fil",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Piochez une carte pour chaque type de faveur que vous possédez (4 au maximum).",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda",
+      "Khim Tay",
+      "Filitus"
+    ],
+    "exemplaires": 1,
+    "statut": "Repris",
+    "note": null
+  },
+  {
+    "id": "renanda-grande-maree",
+    "nom": "Grande marée",
+    "deck": "Renanda",
+    "rarete": "Épique",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 2,
+      "hera": 2,
+      "filitus": 2
+    },
+    "cout_faveurs_texte": "2 Ren + 2 Héra + 2 Fil",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Repoussez tous les pions adverses de 3 cases vers leur camp, puis faites avancer tous vos pions de 2 cases.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda",
+      "Héra",
+      "Filitus"
+    ],
+    "exemplaires": 1,
+    "statut": "Nouveau",
+    "note": null
+  },
+  {
+    "id": "renanda-docks-avances",
+    "nom": "Docks avancés",
+    "deck": "Renanda",
+    "rarete": "Épique",
+    "categorie": "Bâtiment",
+    "cout_dollars": 3,
+    "cout_faveurs": {
+      "renanda": 5
+    },
+    "cout_faveurs_texte": "5",
+    "atk": null,
+    "pv": 15,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nPassif : la 3e rangée de votre côté devient aussi une zone de déploiement pour vos pions.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 1,
+    "statut": "Modifié",
+    "note": "Ancien bâtiment épique Steam (2e rangée → 3e rangée, la 2e étant déjà une zone de déploiement)."
+  },
+  {
+    "id": "renanda-horloge-du-monde",
+    "nom": "Horloge du monde",
+    "deck": "Renanda",
+    "rarete": "Épique",
+    "categorie": "Bâtiment",
+    "cout_dollars": 3,
+    "cout_faveurs": {
+      "renanda": 5
+    },
+    "cout_faveurs_texte": "5",
+    "atk": null,
+    "pv": 15,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : jusqu'à la fin de votre prochain tour, les cartes du deck de votre choix vous coûtent 2 faveurs de moins.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 1,
+    "statut": "Modifié",
+    "note": "Ancien bâtiment quadruple Steam, rendu jouable avec l'actif en phase 5."
+  }
+]

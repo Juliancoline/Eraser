@@ -1,0 +1,56 @@
+# Feuille de route
+
+Chaque étape se termine par quelque chose de jouable ou de vérifiable. Cocher les cases au fil de l'avancement et noter la date.
+
+## Étape 1 — Règles figées
+
+- [ ] Relire `CLAUDE.md` avec Julian et trancher les « Points ouverts ».
+- [ ] Toute règle ajoutée ou changée est écrite dans `CLAUDE.md` avant d'être codée.
+
+Fin de l'étape : plus aucun point ouvert bloquant pour le moteur de base.
+
+## Étape 2 — Données des cartes structurées
+
+- [ ] Ajouter à chaque carte un ou plusieurs déclencheurs (à l'arrivée, à la mort, au début du tour, actif, aura, quand il élimine, quand il est soigné, quand il est déplacé…).
+- [ ] Traduire chaque effet en briques paramétrées (par exemple `infliger(cible, 3)`, `invoquer(jeton-goule, 2)`).
+- [ ] Marquer « effet spécial » les cartes qu'aucune combinaison de briques ne couvre.
+- [ ] Faire relire à Julian la traduction des cartes ambiguës.
+
+Fin de l'étape : 100 % des cartes ont des déclencheurs et des briques, ou la mention « effet spécial ».
+
+## Étape 3 — Moteur sans effets
+
+- [ ] État de partie, plateau 8 × 8, zones de déploiement, rangée de bâtiments.
+- [ ] Déplacements et portées (H V, D, H V D, L, H, V), blocages, ligne de tir.
+- [ ] Les 12 mots-clés.
+- [ ] Empereur et Faux-Empereur, condition de victoire.
+- [ ] Tour complet : gain, pioche 3 garde 1, phases, limite de 3 déplacements, actifs, défausse à 10.
+- [ ] Dollars, faveurs, bâtiments, améliorations.
+- [ ] Hasard à graine, journal d'actions.
+- [ ] Tests du triangle de base : les duels doivent retrouver les résultats de la simulation (Guerrier bat Chevalier, Chevalier bat Archer, Archer bat Guerrier).
+
+Fin de l'étape : une partie complète se joue à deux sur un même écran avec des cartes sans effet.
+
+## Étape 4 — Effets par vagues
+
+- [ ] Vague 1 : les 16 universelles et les 92 communes des 4 decks.
+- [ ] Vague 2 : les 64 rares.
+- [ ] Vague 3 : les 52 épiques et les effets spéciaux.
+- [ ] Un test automatisé par carte ; suivi « implémentée / testée » par carte.
+
+Fin de l'étape : toutes les cartes sont jouables et testées.
+
+## Étape 5 — Outils de test
+
+- [ ] Mode bac à sable : poser n'importe quelle carte n'importe où, se donner des ressources, rejouer depuis un état sauvegardé.
+- [ ] Annulation, journal lisible, survol des zones de déplacement et de dégâts.
+- [ ] Simulations automatiques de duels et de petites armées, avec taux de victoire.
+
+## Étape 6 — En ligne
+
+- [ ] Serveur arbitre, parties en direct entre 2 joueurs invités par lien ou code.
+- [ ] Vue filtrée par joueur (main, vrai Empereur, pièges, ordre des decks cachés).
+- [ ] Chrono par tour, reconnexion simple.
+- [ ] Mise à jour des cartes par export du tableur, sans modifier le code.
+
+Fin de l'étape : les testeurs de Julian jouent en ligne et renvoient leurs retours.

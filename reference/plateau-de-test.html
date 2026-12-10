@@ -1,0 +1,350 @@
+<title>Plateau de test</title>
+<meta name="claude:search" content="Plateau de jeu interactif 8×8 pour tester des pions d'un jeu de cartes stratégique. On place des pions (Chevalier, Guerrier, Archer, Colosse, Renard, Cavalier, Empereur…) pour deux camps, rouge et vert, puis on joue tour par tour : déplacement avant attaque, trois pions déplacés par tour. Ressemble à un échiquier tactique sombre avec des jetons ronds, une zone bleue de déplacement et une zone rouge de dégâts au survol d'un pion.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, a game: a test table, calm and precise
+   IDEA the printed board from the user's own sheet (beige cells, yellow deployment rows, building slots) laid on a dark game table
+   PICTURE the 8×8 board itself, live, with round faction tokens, green move dots and red target rings
+   COLOUR table #1c1a21, beige board, Bio red and Solar green tokens, one gold accent for the active pawn and the end-turn button
+   TYPE Cinzel (the card titles' lettering) + Barlow
+   LAYOUT laptop: board left, panel right; phone: status bar, board, panel stacked */
+:root{color-scheme:dark;--bg:#1c1a21;--panel:#26232d;--line:#3b3745;--ink:#f3eee2;--mut:#aca5b6;--cell:#ece6cd;--dep:#f3e6a2;--grout:#b8ac9b;--red:#c3352e;--grn:#2f8a3e;--mv:#185fa5;--zm:#b9d6f3;--za:#f4b4a8;--tg:#e0413f;--gold:#e8c35a}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,4vw,46px)/1.05 Cinzel,serif;letter-spacing:-.01em;margin:0 0 8px}
+.lead{color:var(--mut);margin:0;max-width:62ch}
+.game{display:grid;gap:24px;padding-top:0}
+@media(min-width:960px){.game{grid-template-columns:minmax(0,1fr) 350px;align-items:start}}
+.left{max-width:660px;width:100%}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.bar .turn{font:700 18px Cinzel,serif;white-space:nowrap}
+.who{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}
+.who::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
+.r{--c:var(--red)}.v{--c:var(--grn)}
+.pips{color:var(--mut);font-size:14px;white-space:nowrap}
+.pips b{color:var(--gold);letter-spacing:2px}
+.btns{display:flex;gap:8px;margin-left:auto}
+button{font:600 15px Barlow,sans-serif;color:var(--ink);background:#302c38;border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer;min-height:40px}
+button:hover{border-color:#5a5466}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.pri{background:var(--gold);color:#2a2008;border-color:var(--gold)}
+.msg{width:100%;font-size:14px;color:var(--gold);min-height:0}
+.msg:empty{display:none}
+.bld{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;padding:0 8px;margin:6px 0}
+.bld span{aspect-ratio:1/.45;border:1px dashed #5b5566;border-radius:6px}
+.bldl{font-size:13px;color:var(--mut);padding:0 8px}
+.board{position:relative;container-type:inline-size;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;padding:8px;background:var(--grout);border-radius:6px}
+.cell{position:relative;aspect-ratio:1;padding:0;border:0;border-radius:3px;background:var(--cell);min-height:0}
+.cell.dep{background:var(--dep)}
+.cell:hover{filter:brightness(1.04)}
+.cell.zm{background:var(--zm)}
+.cell.za{background:var(--za)}
+.cell.zm.za{background:repeating-linear-gradient(45deg,var(--zm) 0 7px,var(--za) 7px 14px)}
+.cell.mv::after{content:"";position:absolute;inset:34%;border-radius:50%;background:var(--mv)}
+.cell.tg{box-shadow:inset 0 0 0 4px var(--tg)}
+.cell.sel{box-shadow:inset 0 0 0 4px var(--gold)}
+.cell.hv{box-shadow:inset 0 0 0 3px #fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);margin:0 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.sw{width:18px;height:18px;border-radius:4px;display:inline-grid;place-items:center;background:var(--cell)}
+.sw.zm{background:var(--zm)}.sw.za{background:var(--za)}
+.sw.dt::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--mv)}
+.sw.rg{box-shadow:inset 0 0 0 3px var(--tg)}
+.tk{position:absolute;inset:9%;border-radius:50%;background:var(--c);display:grid;place-items:center;color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 0 0 2px rgba(255,255,255,.55)}
+.tk b{font:700 max(13px,4.1cqw)/1 Cinzel,"Segoe UI Symbol",serif}
+.tk i{position:absolute;font:600 max(11px,2.1cqw)/1 Barlow,sans-serif;font-style:normal;padding:2px 4px;border-radius:5px;background:#fff;color:#222;bottom:-6%}
+.tk .a{left:-8%}.tk .h{right:-8%}
+.tk .h.hurt{background:#ffd4cf;color:#9a1b14}
+.tk .fz{top:-6%;bottom:auto;right:-8%;background:#3c3560;color:#fff}
+.tk.done{filter:grayscale(.55) brightness(.85)}
+.win{position:absolute;inset:8px;display:grid;place-content:center;gap:12px;text-align:center;background:rgba(28,26,33,.88);border-radius:4px;padding:16px}
+.win strong{font:700 clamp(24px,4cqw,36px)/1.1 Cinzel,serif}
+.rules{margin:18px 0 0;padding:14px 16px 14px 34px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--mut);font-size:15px}
+.rules li+li{margin-top:4px}
+.rules b{color:var(--ink);font-weight:600}
+.side{display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#1c1a21;border-color:var(--ink)}
+.ph{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.dot{width:46px;height:46px;flex:none;border-radius:50%;background:var(--c);display:grid;place-items:center;font:700 18px Cinzel,serif;color:#fff}
+.ph h2{font:700 20px/1.1 Cinzel,serif;margin:0}
+.ph p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.st{background:#1f1c25;border-radius:8px;padding:6px 4px;text-align:center}
+.st b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.st small{display:block;font-size:13px;color:var(--mut)}
+.st div{display:flex;justify-content:center;gap:4px;margin-top:4px}
+.st button{min-height:28px;padding:0 8px;font-size:14px}
+.kws{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.kw{font-size:13px;font-weight:600;padding:3px 9px;border-radius:20px;background:#3a3150;color:#ddd3ff}
+.desc{margin:0;color:var(--mut);font-size:15px}
+.status{margin:10px 0 0;padding:0;list-style:none;font-size:14px}
+.status li{padding:4px 0;border-top:1px solid var(--line)}
+.ok{color:#8fd19a}.no{color:#f0a39c}
+.pal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}
+.pal button{display:flex;align-items:center;gap:8px;text-align:left;padding:6px 8px;font-weight:500}
+.pal button[aria-pressed=true]{border-color:var(--gold);background:#3a3322}
+.pal .dot{width:28px;height:28px;font-size:13px}
+.pal span small{display:block;color:var(--mut);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+select{font:500 15px Barlow,sans-serif;background:#302c38;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:40px}
+label.chk{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--mut)}
+.log{list-style:none;margin:0;padding:0;font-size:14px;max-height:260px;overflow-y:auto}
+.log li{padding:5px 0;border-top:1px solid var(--line);color:var(--mut)}
+.log li em{font-style:normal;font-weight:600}
+h3{font:700 16px Cinzel,serif;margin:0 0 6px}
+@media(max-width:600px){.bar .btns{margin-left:0;width:100%}.bar .btns button{flex:1}.board{gap:3px;padding:5px}.bld{gap:3px;padding:0 5px}}
+</style>
+
+<header class="band"><div class="wrap">
+<h1>Plateau de test</h1>
+<p class="lead">Survole un pion pour voir où il peut aller (bleu) et où il frappe (rouge). Clique un de tes pions, puis un point bleu pour le déplacer ou un ennemi cerclé de rouge pour l'attaquer.</p>
+</div></header>
+
+<main class="band game wrap">
+<div class="left">
+  <div class="bar" id="bar"></div>
+  <div class="legend"><span><i class="sw zm"></i>Zone de déplacement</span><span><i class="sw za"></i>Zone de dégâts</span><span><i class="sw dt"></i>Case jouable</span><span><i class="sw rg"></i>Cible attaquable</span></div>
+  <div class="bldl">Bâtiments rouges</div>
+  <div class="bld" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="board" id="board" role="grid" aria-label="Plateau 8 par 8"></div>
+  <div class="bld" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="bldl">Bâtiments verts</div>
+  <ul class="rules">
+    <li><b>Déplacement avant attaque.</b> Un pion qui a attaqué ne peut plus bouger ce tour.</li>
+    <li><b>3 pions déplacés</b> au maximum par tour, chacun une seule fois.</li>
+    <li>Les pions <b>bloquent</b> les déplacements et les tirs, sauf Saut en L et Rayon X.</li>
+    <li>Portée en ligne droite ; en diagonale pour le Renard ; toutes directions pour l'Empereur.</li>
+    <li><b>Explosif</b> touche aussi les 4 cases voisines de la cible, alliés compris.</li>
+    <li><b>Riposte</b> ne se déclenche qu'au corps à corps (choix de test).</li>
+    <li><b>Magnétique</b> : un ennemi collé au Gardien, diagonales comprises, ne bouge plus.</li>
+    <li>Placement limité aux 2 lignes de déploiement, sauf « placement libre ».</li>
+  </ul>
+</div>
+<aside class="side" id="side"></aside>
+</main>
+
+<script>
+{
+const T={
+ch:{n:'Chevalier',g:'Ch',atk:2,hp:4,mv:3,rg:1,m:'line',a:'line',kw:[],d:'Rapide : rattrape l’Archer avant son deuxième tir.'},
+gu:{n:'Guerrier',g:'Gu',atk:4,hp:3,mv:2,rg:1,m:'line',a:'line',kw:[],d:'Frappe lourde : élimine un Chevalier en un coup.'},
+ar:{n:'Archer',g:'Ar',atk:2,hp:1,mv:1,rg:4,m:'line',a:'line',kw:[],d:'Recule et tire : le Guerrier ne le rattrape pas.'},
+co:{n:'Colosse',g:'Co',atk:1,hp:8,mv:1,rg:1,m:'line',a:'line',kw:['Blindé','Ancré'],d:'Encaisse tout, avance lentement.'},
+be:{n:'Berserker',g:'Be',atk:2,hp:2,mv:2,rg:1,m:'line',a:'line',kw:['Double attaque'],d:'Deux frappes par tour, fragile.'},
+bo:{n:'Bombardier',g:'Bo',atk:2,hp:2,mv:2,rg:2,m:'line',a:'line',kw:['Explosif'],d:'Touche la cible et ses 4 voisins.'},
+du:{n:'Duelliste',g:'Du',atk:2,hp:3,mv:2,rg:1,m:'line',a:'line',kw:['Riposte'],d:'Rend ses dégâts à qui le frappe au contact.'},
+ca:{n:'Cavalier',g:'♞',atk:3,hp:3,mv:1,rg:1,m:'knight',a:'line',kw:['Saut en L'],d:'Saute en L par-dessus les pions.'},
+ti:{n:'Tireur d’élite',g:'Ti',atk:4,hp:1,mv:1,rg:6,m:'line',a:'line',kw:['Rayon X'],d:'Tire à travers les pions interposés.'},
+ga:{n:'Gardien',g:'Ga',atk:0,hp:5,mv:1,rg:1,m:'line',a:'line',kw:['Magnétique','Riposte'],d:'Fige les ennemis collés à lui.'},
+re:{n:'Renard',g:'♝',atk:2,hp:2,mv:4,rg:3,m:'diag',a:'diag',kw:[],d:'Bouge et tire uniquement en diagonale.'},
+em:{n:'Empereur',g:'♚',atk:1,hp:5,mv:1,rg:1,m:'king',a:'king',kw:[],d:'Sa mort fait perdre la partie.'},
+fe:{n:'Faux-Empereur',g:'♔',atk:1,hp:5,mv:1,rg:1,m:'king',a:'king',kw:[],d:'Leurre : sa mort ne change rien.'}
+};
+const ORTH=[[1,0],[-1,0],[0,1],[0,-1]],DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]],KING=ORTH.concat(DIAG);
+const KN=[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]];
+const SIDES={r:{n:'Rouge',dep:[0,1]},v:{n:'Vert',dep:[6,7]}};
+const PRESETS={
+mixte:{n:'Armée mixte',p:[['r','ar',0,1],['r','em',0,3],['r','fe',0,4],['r','ti',0,6],['r','ca',1,1],['r','co',1,2],['r','gu',1,3],['r','ch',1,4],['r','re',1,5],
+['v','ar',7,1],['v','fe',7,3],['v','em',7,4],['v','bo',7,6],['v','ga',6,2],['v','du',6,3],['v','be',6,4],['v','ch',6,5],['v','ca',6,6]]},
+triangle:{n:'Triangle 3 contre 3',p:[['r','ch',1,2],['r','gu',1,4],['r','ar',0,6],['v','ch',6,1],['v','gu',6,3],['v','ar',7,5]]},
+vide:{n:'Plateau vide',p:[]}
+};
+const board=document.getElementById('board'),bar=document.getElementById('bar'),side=document.getElementById('side');
+let S,undo=[],sel=null,hov=null,mode='play',pick='ch',pickSide='r',free=false,msg='',preset='mixte';
+
+function base(){const o={};for(const k in T)o[k]={atk:T[k].atk,hp:T[k].hp,mv:T[k].mv,rg:T[k].rg};return o}
+function fresh(name){S={turn:1,side:'r',used:0,win:null,ps:[],nid:1,log:[],stats:base()};PRESETS[name].p.forEach(([s,t,r,c])=>add(s,t,r,c));log('Partie prête : '+PRESETS[name].n+'. Rouge commence.');undo=[];sel=null}
+function add(s,t,r,c){S.ps.push({id:S.nid++,t,side:s,r,c,hp:S.stats[t].hp,moved:false,att:0})}
+const st=p=>S.stats[p.t];
+const has=(p,k)=>T[p.t].kw.includes(k);
+const at=(r,c)=>S.ps.find(p=>p.r===r&&p.c===c);
+const pawn=id=>S.ps.find(p=>p.id===id);
+const inb=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+const other=s=>s==='r'?'v':'r';
+const cheb=(a,b)=>Math.max(Math.abs(a.r-b.r),Math.abs(a.c-b.c));
+const nm=p=>T[p.t].n+' '+SIDES[p.side].n.toLowerCase();
+const maxAtt=p=>has(p,'Double attaque')?2:1;
+function log(m){S.log.unshift({t:S.turn,s:S.side,m});S.log.length=Math.min(S.log.length,60)}
+function snap(){undo.push(JSON.stringify(S));if(undo.length>120)undo.shift()}
+function magnet(p){return S.ps.some(q=>q.side!==p.side&&has(q,'Magnétique')&&cheb(p,q)===1)}
+
+function why(p){
+  if(S.win)return'Partie terminée';
+  if(p.side!==S.side)return'Pion adverse';
+  if(p.att>0)return'A déjà attaqué';
+  if(p.moved)return'Déjà déplacé ce tour';
+  if(magnet(p))return'Immobilisé par un Gardien';
+  if(S.used>=3)return'3 pions déjà déplacés';
+  return'';
+}
+function moves(p){return mode!=='play'||why(p)?[]:zoneMove(p)}
+function zoneMove(p){
+  const out=[],k=T[p.t].m;
+  if(k==='knight'){KN.forEach(([dr,dc])=>{const r=p.r+dr,c=p.c+dc;if(inb(r,c)&&!at(r,c))out.push([r,c])});return out}
+  const dirs=k==='diag'?DIAG:k==='king'?KING:ORTH;
+  dirs.forEach(([dr,dc])=>{for(let i=1;i<=st(p).mv;i++){const r=p.r+dr*i,c=p.c+dc*i;if(!inb(r,c)||at(r,c))break;out.push([r,c])}});
+  return out;
+}
+function zoneAtt(p){
+  const out=[],k=T[p.t].a,dirs=k==='diag'?DIAG:k==='king'?KING:ORTH;
+  dirs.forEach(([dr,dc])=>{for(let i=1;i<=st(p).rg;i++){const r=p.r+dr*i,c=p.c+dc*i;if(!inb(r,c))break;out.push([r,c]);if(at(r,c)&&!has(p,'Rayon X'))break}});
+  return out;
+}
+function targets(p){
+  if(mode!=='play'||S.win||p.side!==S.side||p.att>=maxAtt(p))return[];
+  const out=[],k=T[p.t].a,dirs=k==='diag'?DIAG:k==='king'?KING:ORTH;
+  dirs.forEach(([dr,dc])=>{for(let i=1;i<=st(p).rg;i++){const r=p.r+dr*i,c=p.c+dc*i;if(!inb(r,c))break;const q=at(r,c);if(q){if(q.side!==p.side)out.push(q);if(!has(p,'Rayon X'))break}}});
+  return out;
+}
+function hit(q,n){if(n<=0)return 0;if(has(q,'Blindé'))n=Math.max(1,n-1);q.hp-=n;return n}
+function cleanup(){
+  S.ps.filter(p=>p.hp<=0).forEach(p=>{log(nm(p)+' est éliminé.');if(p.t==='em'&&!S.win){S.win=other(p.side);log('Empereur '+SIDES[p.side].n.toLowerCase()+' tombé : victoire de '+SIDES[S.win].n+' !')}});
+  S.ps=S.ps.filter(p=>p.hp>0);
+  if(sel&&!pawn(sel))sel=null;
+}
+function doMove(p,r,c){snap();p.r=r;p.c=c;p.moved=true;S.used++;log(nm(p)+' se déplace en '+'ABCDEFGH'[c]+(8-r)+'.')}
+function doAtt(p,q){
+  snap();p.att++;
+  const a=st(p).atk,n=hit(q,a);
+  log(nm(p)+' frappe '+nm(q)+' : −'+n+' PV'+(has(q,'Blindé')&&a>0?' (Blindé)':'')+'.');
+  if(has(p,'Explosif'))ORTH.forEach(([dr,dc])=>{const o=at(q.r+dr,q.c+dc);if(o&&o!==p){const k=hit(o,a);if(k)log('Explosion : '+nm(o)+' −'+k+' PV.')}});
+  if(has(q,'Riposte')&&cheb(p,q)===1&&st(q).atk>0){const k=hit(p,st(q).atk);log('Riposte de '+nm(q)+' : '+nm(p)+' −'+k+' PV.')}
+  cleanup();
+}
+function endTurn(){
+  if(S.win)return;snap();
+  S.side=other(S.side);if(S.side==='r')S.turn++;
+  S.used=0;S.ps.forEach(p=>{p.moved=false;p.att=0});sel=null;
+  log('Au tour de '+SIDES[S.side].n+'.');
+}
+
+function tok(q){
+  const s=st(q),done=q.side===S.side&&mode==='play'&&q.att>=maxAtt(q),fz=magnet(q);
+  return '<span class="tk '+q.side+(done?' done':'')+'"><b>'+T[q.t].g+'</b><i class="a" title="Attaque">'+s.atk+'</i><i class="h'+(q.hp<s.hp?' hurt':'')+'" title="Points de vie">'+q.hp+'</i>'+(fz?'<i class="fz" title="Immobilisé">•</i>':'')+'</span>';
+}
+function hl(){
+  const cells=board.querySelectorAll('.cell'),C=(r,c)=>cells[r*8+c];
+  cells.forEach(e=>e.classList.remove('zm','za','mv','tg','sel','hv'));
+  const sp=sel&&pawn(sel),hp=hov&&pawn(hov),f=hp||sp;
+  if(f){zoneMove(f).forEach(([r,c])=>C(r,c).classList.add('zm'));zoneAtt(f).forEach(([r,c])=>C(r,c).classList.add('za'))}
+  if(sp){
+    C(sp.r,sp.c).classList.add('sel');
+    if(!hp||hp===sp){moves(sp).forEach(([r,c])=>C(r,c).classList.add('mv'));targets(sp).forEach(q=>C(q.r,q.c).classList.add('tg'))}
+  }
+  if(hp&&hp!==sp)C(hp.r,hp.c).classList.add('hv');
+}
+function renderBoard(){
+  let h='';
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const q=at(r,c),cl=['cell'];
+    if(r<2||r>5)cl.push('dep');
+    h+='<button class="'+cl.join(' ')+'" data-r="'+r+'" data-c="'+c+'" aria-label="'+'ABCDEFGH'[c]+(8-r)+(q?' '+nm(q)+', '+q.hp+' PV':'')+'">'+(q?tok(q):'')+'</button>';
+  }
+  if(S.win)h+='<div class="win"><strong>Victoire de '+SIDES[S.win].n+'</strong><span>L’Empereur adverse est tombé.</span><div class="row" style="justify-content:center"><button data-act="undo">Annuler le dernier coup</button><button class="pri" data-act="reset">Rejouer</button></div></div>';
+  board.innerHTML=h;
+  hl();
+}
+function renderBar(){
+  const pips='<b>'+'●'.repeat(S.used)+'</b>'+'○'.repeat(Math.max(0,3-S.used));
+  bar.innerHTML='<span class="turn">Tour '+S.turn+'</span><span class="who '+S.side+'">'+SIDES[S.side].n+' joue</span><span class="pips">Déplacements '+pips+'</span><div class="btns"><button data-act="undo"'+(undo.length?'':' disabled')+'>Annuler</button><button class="pri" data-act="end"'+(S.win||mode!=='play'?' disabled':'')+'>Fin du tour</button></div><div class="msg">'+msg+'</div>';
+}
+function statBox(k,lab,v,t){
+  const dis=t==='ca'&&k==='mv';
+  return '<div class="st"><b>'+(dis?'L':v)+'</b><small>'+lab+'</small>'+(dis?'':'<div><button data-st="'+k+'" data-d="-1" aria-label="Moins">−</button><button data-st="'+k+'" data-d="1" aria-label="Plus">+</button></div>')+'</div>';
+}
+function typeCard(t,sd,p){
+  const s=S.stats[t];
+  let h='<div class="ph"><span class="dot '+sd+'">'+T[t].g+'</span><div><h2>'+T[t].n+'</h2><p>'+(p?'Camp '+SIDES[sd].n.toLowerCase()+' · case '+'ABCDEFGH'[p.c]+(8-p.r):'Réglages du type')+'</p></div></div>';
+  h+='<div class="stats">'+statBox('atk','Attaque',s.atk,t)+statBox('hp','PV max',s.hp,t)+statBox('mv','Dépl.',s.mv,t)+statBox('rg','Portée',s.rg,t)+'</div>';
+  if(T[t].kw.length)h+='<div class="kws">'+T[t].kw.map(k=>'<span class="kw">'+k+'</span>').join('')+'</div>';
+  h+='<p class="desc">'+T[t].d+' Les réglages s’appliquent à tous les '+T[t].n+'.</p>';
+  return h;
+}
+function renderSide(){
+  let h='<div class="card"><div class="seg"><button data-mode="play" aria-pressed="'+(mode==='play')+'">Jouer</button><button data-mode="place" aria-pressed="'+(mode==='place')+'">Placer</button></div></div>';
+  if(mode==='place'){
+    h+='<div class="card"><h3>Placer des pions</h3><p class="desc">Choisis un camp et un pion, puis clique une case de déploiement. Clique un pion posé pour le retirer.</p>';
+    h+='<div class="seg" style="margin-top:10px"><button data-ps="r" aria-pressed="'+(pickSide==='r')+'">Rouge (haut)</button><button data-ps="v" aria-pressed="'+(pickSide==='v')+'">Vert (bas)</button></div>';
+    h+='<div class="pal">'+Object.keys(T).map(k=>'<button data-pick="'+k+'" aria-pressed="'+(pick===k)+'"><span class="dot '+pickSide+'">'+T[k].g+'</span><span>'+T[k].n+'<small>'+S.stats[k].atk+' ATK · '+S.stats[k].hp+' PV</small></span></button>').join('')+'</div>';
+    h+='<label class="chk"><input type="checkbox" id="free"'+(free?' checked':'')+'> Placement libre (hors zone)</label>';
+    h+='<div class="row"><select id="preset" aria-label="Composition">'+Object.keys(PRESETS).map(k=>'<option value="'+k+'"'+(k===preset?' selected':'')+'>'+PRESETS[k].n+'</option>').join('')+'</select><button data-act="reset">Charger</button></div></div>';
+    h+='<div class="card">'+typeCard(pick,pickSide,null)+'</div>';
+  }else{
+    const p=sel&&pawn(sel);
+    if(p){
+      const w=why(p),tg=targets(p);
+      h+='<div class="card">'+typeCard(p.t,p.side,p);
+      h+='<ul class="status"><li>PV actuels : <b>'+p.hp+' / '+st(p).hp+'</b></li>';
+      if(p.side===S.side&&!S.win){
+        h+='<li class="'+(w?'no':'ok')+'">'+(w?'Déplacement : '+w.toLowerCase():'Peut se déplacer (points bleus)')+'</li>';
+        h+='<li class="'+(tg.length?'ok':'no')+'">'+(p.att>=maxAtt(p)?'Attaques épuisées':tg.length?tg.length+' cible'+(tg.length>1?'s':'')+' à portée':'Aucune cible à portée')+(maxAtt(p)>1?' ('+(maxAtt(p)-p.att)+' attaque'+(maxAtt(p)-p.att>1?'s':'')+' restante'+(maxAtt(p)-p.att>1?'s':'')+')':'')+'</li>';
+      }else h+='<li class="no">Pion adverse : consultation seulement</li>';
+      h+='</ul></div>';
+    }else{
+      h+='<div class="card"><h3>Aucun pion sélectionné</h3><p class="desc">Clique un pion '+SIDES[S.side].n.toLowerCase()+' pour voir ses déplacements et ses cibles, ou survole n\u2019importe quel pion pour voir ses zones. Tu peux aussi cliquer un pion adverse pour lire ses stats.</p><div class="row"><select id="preset" aria-label="Composition">'+Object.keys(PRESETS).map(k=>'<option value="'+k+'"'+(k===preset?' selected':'')+'>'+PRESETS[k].n+'</option>').join('')+'</select><button data-act="reset">Recommencer</button></div></div>';
+    }
+  }
+  h+='<div class="card"><h3>Journal</h3><ul class="log">'+S.log.map(e=>'<li><em class="'+e.s+'">T'+e.t+'</em> '+e.m+'</li>').join('')+'</ul></div>';
+  side.innerHTML=h;
+}
+function render(){renderBar();renderBoard();renderSide();msg=''}
+
+function onCell(r,c){
+  const q=at(r,c);
+  if(mode==='place'){
+    if(q){snap();S.ps=S.ps.filter(x=>x!==q);if(sel===q.id)sel=null}
+    else if(free||SIDES[pickSide].dep.includes(r)){snap();add(pickSide,pick,r,c)}
+    else msg='Hors de la zone de déploiement '+SIDES[pickSide].n.toLowerCase()+'. Coche « placement libre » pour tester une position.';
+    return render();
+  }
+  const sp=sel&&pawn(sel);
+  if(sp){
+    if(moves(sp).some(m=>m[0]===r&&m[1]===c)){doMove(sp,r,c);return render()}
+    if(q&&targets(sp).includes(q)){doAtt(sp,q);return render()}
+  }
+  sel=q&&q!==sp?q.id:null;
+  render();
+}
+document.addEventListener('click',e=>{
+  const cell=e.target.closest('.cell');
+  if(cell&&!S.win){onCell(+cell.dataset.r,+cell.dataset.c);return}
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.act==='end')endTurn();
+  else if(d.act==='undo'){if(undo.length){S=JSON.parse(undo.pop());sel=null}}
+  else if(d.act==='reset'){const s=document.getElementById('preset');if(s)preset=s.value;fresh(preset)}
+  else if(d.mode){mode=d.mode;sel=null}
+  else if(d.ps)pickSide=d.ps;
+  else if(d.pick)pick=d.pick;
+  else if(d.st){
+    const p=sel&&pawn(sel),t=mode==='place'?pick:p&&p.t;if(!t)return;
+    const lim={atk:[0,12],hp:[1,20],mv:[0,8],rg:[1,8]}[d.st],v=S.stats[t][d.st]+(+d.d);
+    if(v<lim[0]||v>lim[1])return;
+    snap();S.stats[t][d.st]=v;
+    if(d.st==='hp')S.ps.filter(x=>x.t===t).forEach(x=>{x.hp=Math.max(1,x.hp+(+d.d))});
+    log(T[t].n+' : '+{atk:'attaque',hp:'PV max',mv:'déplacement',rg:'portée'}[d.st]+' réglé à '+v+'.');
+  }
+  else return;
+  render();
+});
+board.addEventListener('pointerover',e=>{
+  if(e.pointerType!=='mouse')return;
+  const c=e.target.closest('.cell'),q=c&&at(+c.dataset.r,+c.dataset.c),id=q?q.id:null;
+  if(id!==hov){hov=id;hl()}
+});
+board.addEventListener('pointerleave',()=>{if(hov!==null){hov=null;hl()}});
+document.addEventListener('change',e=>{if(e.target.id==='free')free=e.target.checked;if(e.target.id==='preset')preset=e.target.value});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel){sel=null;render()}});
+
+function start(data){if(data&&data.S){S=data.S;undo=[]}else fresh('mixte');render()}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>

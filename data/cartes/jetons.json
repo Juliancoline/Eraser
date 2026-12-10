@@ -1,0 +1,85 @@
+[
+  {
+    "id": "jeton-araignee",
+    "nom": "Araignée",
+    "deck": "Khim Tay",
+    "atk": 1,
+    "pv": 1,
+    "deplacement": "4 H V",
+    "portee": "1 H V",
+    "types": [
+      "Créature"
+    ],
+    "invoque_par": [
+      "Chevalier (Khim Tay)",
+      "Mage de la Mort",
+      "Toile",
+      "Nid d'araignées",
+      "Couvée",
+      "Lila, l'enfant perdue"
+    ]
+  },
+  {
+    "id": "jeton-goule",
+    "nom": "Goule",
+    "deck": "Héra",
+    "atk": 1,
+    "pv": 1,
+    "deplacement": "2 H V",
+    "portee": "1 H V",
+    "types": [
+      "Corrompu"
+    ],
+    "invoque_par": [
+      "Marée de goules",
+      "Chapelle des goules",
+      "Rosariel, mère des goules"
+    ]
+  },
+  {
+    "id": "jeton-engeance",
+    "nom": "Engeance",
+    "deck": "Héra",
+    "atk": 3,
+    "pv": 3,
+    "deplacement": "1 H V",
+    "portee": "1 H V",
+    "types": [
+      "Corrompu",
+      "Bête"
+    ],
+    "invoque_par": [
+      "Puits des engeances"
+    ]
+  },
+  {
+    "id": "jeton-arbre-gardien",
+    "nom": "Arbre-gardien",
+    "deck": "Filitus",
+    "atk": 1,
+    "pv": 5,
+    "deplacement": "0",
+    "portee": "1 H V",
+    "types": [
+      "Pion bâtiment"
+    ],
+    "invoque_par": [
+      "Bosquet sacré"
+    ]
+  },
+  {
+    "id": "jeton-milicien",
+    "nom": "Milicien",
+    "deck": "Universelles",
+    "atk": 1,
+    "pv": 2,
+    "deplacement": "1 H V",
+    "portee": "1 H V",
+    "types": [
+      "Humain"
+    ],
+    "invoque_par": [
+      "Caserne"
+    ]
+  }
+]

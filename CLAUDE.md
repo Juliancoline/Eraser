@@ -1,0 +1,221 @@
+# Les Quatre Decks — projet de jeu
+
+Ce fichier est la mémoire du projet. Il récapitule les règles, les décisions déjà prises et la façon de construire le jeu. Lis-le en entier avant toute tâche, puis `docs/feuille-de-route.md` pour savoir où en est le projet.
+
+Auteur du jeu : Julian. Langue du projet : français (règles, cartes, interface).
+
+## Le projet en une phrase
+
+Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : on construit son armée pendant la partie en piochant dans 4 decks partagés, et on gagne en éliminant le vrai Empereur adverse, caché parmi un leurre. Objectif : une version jouable en ligne dans le navigateur, entre testeurs, pour éprouver les interactions entre les cartes.
+
+## Contenu du dossier
+
+| Chemin | Contenu |
+| --- | --- |
+| `CLAUDE.md` | Ce fichier : règles, décisions, architecture. |
+| `docs/feuille-de-route.md` | Les étapes de construction, avec ce qui marque la fin de chacune. |
+| `data/cartes/*.json` | Les 224 modèles de cartes : un fichier par deck, les universelles, les jetons. |
+| `data/toutes-les-cartes.csv` | Les mêmes cartes en un seul tableau (séparateur `;`, UTF-8). |
+| `reference/plateau-de-test.html` | Premier prototype jouable (plateau 8×8, 13 types de pions, survol des zones). Il suit d'anciennes interprétations, voir « Points ouverts ». |
+
+La source de vérité des cartes est le tableur de Julian (onglets Khim Tay, Héra, Filitus, Renanda, Universelles, Synthèse, Règles). Les fichiers de `data/` en sont l'export. Quand une carte change dans le tableur, on régénère `data/` ; le code ne doit jamais contenir de texte ou de statistique de carte en dur.
+
+## Univers et identité des decks
+
+Dark fantasy médiévale. Les quatre decks sont publics et partagés : à chaque tour, chaque joueur choisit dans quel deck il pioche.
+
+| Deck | Thème | Style de jeu | Archétypes dominants | Types de pions propres |
+| --- | --- | --- | --- | --- |
+| Khim Tay | Empire de la vision, Naä Dry | Contrôle : vision, défausse, cimetière, réduction de coût, jetons Araignée | Renard (mages en diagonale), Cavalier (assassins), Tireur d'élite | Humain, Naä Dry, Créature, Demi-dieu |
+| Héra | Culte de la peste | Agressif : cases infectées, sacrifices, jetons Goule | Bombardier, Berserker, Duelliste | Corrompu, Bête |
+| Filitus | Ordre de défense | Défensif : soins, Bouclier, Blindé, golems, armes de siège, bâtiments cumulatifs | Colosse, Duelliste, Gardien, Tireur d'élite | Golem, Humain |
+| Renanda | Pirates et technologie à vapeur | Déplacements : repousser, attirer, échanger, pièges, coups de grâce | Cavalier, Renard, Bombardier | Pirate, Automate |
+| Universelles | Guerre médiévale | Soldats, mercenaires, engins de siège ; payées en dollars | — | Humain, Mercenaire, Engin de siège |
+
+Correspondances avec les anciens decks (pour lire les notes des cartes) : Héra ← Bio (Mutant devient Corrompu, clones deviennent Goules), Filitus ← Solar (Robot devient Golem), Renanda ← Steam (Robot devient Automate), Khim Tay ← Cyber.
+
+## Composition
+
+Chaque deck : 52 modèles, 114 cartes.
+
+| Rareté | Modèles | Exemplaires | Pions | Sorts | Bâtiments | Cartes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Commun | 23 | 3 | 10 | 8 | 5 | 69 |
+| Rare | 16 | 2 | 7 | 5 | 4 | 32 |
+| Épique | 13 | 1 | 7 | 4 | 2 | 13 |
+
+Hybrides par deck : 9 doubles (3 avec chacun des 3 autres decks) et 3 triples (un par combinaison de trois decks qui l'inclut). Une carte hybride appartient à un seul deck (celui de son fichier) mais coûte des faveurs de chaque deck indiqué.
+
+Cartes universelles : 16 modèles, 1 exemplaire de chaque dans chacun des 4 decks. Chaque deck compte donc 130 cartes en partie.
+
+## Règles du jeu
+
+### Matériel et plateau
+
+- Plateau de 8 × 8 cases. Rangées numérotées 1 à 8 du point de vue de chaque joueur.
+- Zone de déploiement : les 2 premières rangées de chaque camp.
+- Rangée de bâtiments : hors du plateau, derrière la rangée 1 de chaque camp, 8 emplacements (un par colonne).
+- Notation des déplacements et portées : `H V` = horizontal et vertical, `D` = diagonale, `H V D` = les 8 directions, `L` = saut du cavalier aux échecs (2 cases puis 1 de côté, par-dessus les pions), `V` seul = vertical seulement, `H` seul = horizontal seulement. Le chiffre est le nombre maximum de cases.
+
+### Les Empereurs
+
+- Chaque joueur a deux Empereurs : le vrai et le Faux-Empereur. Ils sont identiques en tout : 1 ATK, 5 PV, déplacement 1 case dans les 8 directions, portée 1 dans les 8 directions.
+- Au début de la partie, chaque joueur place ses deux Empereurs où il veut dans sa zone de déploiement. Seul lui sait lequel est le vrai.
+- Les Empereurs sont des pions : ils comptent dans la limite de 3 pions déplacés par tour.
+- Éliminer le Faux-Empereur ne change rien. Éliminer le vrai Empereur adverse fait gagner la partie.
+- Un effet qui cible « un Empereur » peut viser n'importe lequel des quatre. « Vos Empereurs » désigne les deux Empereurs du joueur.
+
+### Mise en place
+
+- Chaque joueur commence avec 3 cartes en main et 2 $. Aucune faveur, aucun bâtiment.
+- Pas de compensation pour le joueur qui commence en second.
+
+### Ressources
+
+- Dollars ($) : monnaie commune. +1 $ au début de chaque tour, plus la production des bâtiments.
+- Faveurs : une monnaie par deck (faveurs Khim Tay, Héra, Filitus, Renanda), produites surtout par les bâtiments.
+- Les dollars et les faveurs non dépensés se conservent d'un tour à l'autre, sans plafond.
+- Cartes des 4 decks : payées uniquement en faveurs (hybrides : les faveurs de chaque deck indiqué).
+- Bâtiments : posés en dollars (Commun 1 $, Rare 2 $ + faveurs, Épique 3 $ + faveurs).
+- Cartes universelles : payées uniquement en dollars.
+
+### Déroulement d'un tour
+
+0. Gain : +1 $.
+1. Pioche : choisir un deck, regarder ses 3 premières cartes, en garder 1 et remettre les 2 autres sous ce deck. Scan permet de regarder 1 carte de plus. Un deck vide ne peut plus être choisi.
+2. Début de tour : les passifs « au début de votre tour » se déclenchent (production des bâtiments, etc.).
+3. Jeu : jouer autant de cartes que les ressources le permettent (pions, sorts, bâtiments) et payer les améliorations de bâtiments.
+4. Déplacements et attaques : déplacer jusqu'à 3 pions (Empereurs compris), chacun une seule fois. Un pion se déplace avant d'attaquer ; une fois qu'il a attaqué, il ne peut plus se déplacer ce tour. Le déplacement est facultatif et peut servir à reculer.
+5. Actifs : activer au plus un actif par pion et par bâtiment. Un pion qui a attaqué ce tour ne peut pas utiliser son actif, et inversement.
+6. Fin de tour : si la main dépasse 10 cartes, défausser jusqu'à 10.
+
+Un pion posé en phase 3 peut se déplacer et attaquer dès la phase 4 du même tour.
+
+### Pions, déploiement et combat
+
+- Un pion se pose sur une case libre de sa zone de déploiement, sauf si sa carte dit autre chose.
+- Les pions bloquent les déplacements : on ne traverse pas un pion et on ne finit pas sur une case occupée, sauf Vol ou saut en L.
+- Les attaques suivent la portée de la carte, en ligne droite. La ligne de tir s'arrête au premier pion rencontré (allié ou adverse), sauf Rayon X.
+- On attaque les pions adverses. Les effets qui blessent un allié le disent explicitement.
+- Une attaque inflige des dégâts égaux à l'ATK de l'attaquant. Un pion à 0 PV ou moins est éliminé.
+- « Adjacent » désigne les 4 cases en croix (haut, bas, gauche, droite), sauf si la carte précise « les 8 cases qui l'entourent ».
+- Pions bâtiments : des pions posés sur le plateau, souvent immobiles ; certains occupent plusieurs cases en largeur.
+- Jetons (Araignée, Goule, Engeance, Arbre-gardien, Milicien) : des pions invoqués par des effets. Ce ne sont pas des cartes ; éliminés, ils disparaissent.
+
+### Bâtiments
+
+- Posés en phase 3 sur un emplacement libre de sa rangée de bâtiments.
+- PV : Commun 5, Rare 10, Épique 15. Production 1 / 2 / 3 selon le niveau. Amélioration au niveau 2 : 2 $ ; au niveau 3 : 4 $.
+- Un pion qui se trouve sur la dernière rangée du plateau côté adverse peut attaquer, avec sa portée normale, le bâtiment adverse de sa colonne. Les sorts et effets peuvent aussi les cibler.
+
+### Cimetière et decks
+
+- Chaque joueur a son propre cimetière : ses pions éliminés, ses sorts joués, ses bâtiments détruits, ses cartes défaussées. Les jetons n'y vont pas.
+- Un deck vide ne peut plus être pioché, ni choisi par un effet de pioche.
+
+### Mots-clés
+
+| Mot-clé | Effet |
+| --- | --- |
+| Rapide | Ce pion peut se déplacer sans consommer l'un des 3 déplacements du tour. |
+| Riposte | Quand ce pion reçoit une attaque, même à distance, il inflige son ATK à l'attaquant. |
+| Bouclier | La première instance de dégâts reçue est annulée, puis le Bouclier disparaît jusqu'à ce qu'un effet le rende. |
+| Camouflage | Ce pion ne peut être ciblé ni par les sorts adverses ni par les actifs adverses. Il peut être attaqué, et les effets de zone non ciblés le touchent. |
+| Vol | Ce pion traverse les autres pions pendant son déplacement. |
+| Explosif | Chaque attaque touche aussi les 4 cases en croix autour de la cible, alliés compris (l'attaquant n'est pas touché). |
+| Double attaque | Ce pion peut attaquer deux fois par phase d'attaque. |
+| Scan | À la pioche, regarder une carte de plus avant de choisir. |
+| Rayon X | Les attaques traversent les pions interposés sur la ligne de tir. |
+| Ancré | Ce pion ne peut pas être déplacé, repoussé ou attiré par les effets adverses. |
+| Blindé | Les dégâts reçus sont réduits de 1, avec un minimum de 1 (une attaque à 0 reste à 0). |
+| Magnétique | Les pions adverses adjacents à ce pion ne peuvent pas se déplacer. |
+
+Le d12 des cartes à mot-clé aléatoire (Élixir de corruption, Élu d'Héra) suit cet ordre : 1 Rapide, 2 Riposte, 3 Bouclier, 4 Camouflage, 5 Vol, 6 Explosif, 7 Double attaque, 8 Scan, 9 Rayon X, 10 Ancré, 11 Blindé, 12 Magnétique.
+
+### Règles d'état du plateau
+
+- Cases infectées (Héra) : elles restent infectées jusqu'à la fin de la partie, sauf effet contraire. Un pion non Corrompu qui entre sur une case infectée perd 1 PV. Les cases des zones de déploiement ne peuvent pas être infectées.
+- Pièges (Renanda) : posés face cachée, hors des zones de déploiement. Le premier pion qui entre sur la case déclenche le piège, qui disparaît. En ligne, le serveur cache les pièges à l'adversaire.
+- Déplacements forcés (repousser, attirer, échanger de place) : un pion Ancré n'est pas affecté. Un pion poussé contre un obstacle (bord, pion, case détruite) s'arrête devant, sauf si la carte dit autre chose (le Bélier à vapeur inflige 1 dégât par case non parcourue).
+- Cases détruites (Chevalier des ombres, Vigie de l'Empire) : plus aucun pion ne peut y entrer, sauf avec Vol.
+
+### Victoire
+
+La partie est gagnée par le joueur qui élimine le vrai Empereur adverse.
+
+## Bases d'équilibrage
+
+Le triangle de base, validé par simulation (50 % de victoire pour chacun, 47 % / 47 % pour le premier et le second joueur), avec déplacement facultatif et retraite libre :
+
+| Pion | ATK | PV | Déplacement | Portée | Bat | Battu par |
+| --- | --- | --- | --- | --- | --- | --- |
+| Chevalier | 2 | 4 | 3 H V | 1 H V | Archer | Guerrier |
+| Guerrier | 4 | 3 | 2 H V | 1 H V | Chevalier | Archer |
+| Archer | 2 | 1 | 1 H V | 4 H V | Guerrier | Chevalier |
+
+La règle « déplacement facultatif et retraite libre » est indispensable à ce triangle : avec une avance obligatoire, aucune combinaison de stats n'était équilibrée.
+
+Archétypes ajoutés ensuite : Colosse (lent, très résistant), Berserker (Double attaque, fragile), Bombardier (Explosif), Duelliste (Riposte), Cavalier (saut en L), Tireur d'élite (très longue portée, 1 PV), Gardien (Magnétique), Renard (diagonales). Chaque carte de pion indique son archétype.
+
+## Données des cartes
+
+Chaque fichier de `data/cartes/` est un tableau d'objets :
+
+| Champ | Contenu |
+| --- | --- |
+| `id` | Identifiant stable, par exemple `khim-tay-geolier`. |
+| `nom`, `deck`, `rarete`, `categorie` | `categorie` vaut `Pion`, `Sort` ou `Bâtiment`. |
+| `cout_dollars` | Entier. Pour un bâtiment, coût de pose. |
+| `cout_faveurs` | Objet par deck, par exemple `{"khim_tay": 1, "filitus": 1}`. La valeur `"X"` signifie un coût choisi par le joueur. |
+| `atk`, `pv` | Entier, ou une formule texte (`"X"`, `"2X"`) expliquée dans l'effet. `pv` d'un bâtiment = ses PV. |
+| `deplacement`, `portee` | Notation décrite plus haut, ou `0`. |
+| `effet` | Texte de règles, une ligne par passif ou actif (`Passif : …`, `Actif : …`). |
+| `types`, `archetype`, `decks` | `decks` liste les decks dont il faut des faveurs. |
+| `exemplaires` | Par deck (universelles : `exemplaires_par: "deck"`). |
+| `statut`, `note` | Historique de conception, utile pour comprendre une carte. |
+
+`data/cartes/jetons.json` décrit les 5 jetons et les cartes qui les invoquent.
+
+## Architecture technique
+
+Principes décidés pour que la version de test puisse devenir plus tard un jeu public :
+
+1. Moteur de règles pur et indépendant : une fonction prend l'état de la partie et une action, et renvoie le nouvel état et la liste des événements. Pas d'accès à l'écran, au réseau ni à l'heure dans le moteur.
+2. Hasard reproductible : générateur aléatoire à graine stockée dans l'état (d12, d4, cartes aléatoires, decks aléatoires), pour pouvoir rejouer une partie à l'identique.
+3. Serveur arbitre : le navigateur n'envoie que des intentions ; le serveur valide, applique le moteur et envoie à chaque joueur une vue filtrée. Les mains, le vrai Empereur, les pièges et l'ordre des decks ne quittent jamais le serveur.
+4. Cartes en données, effets en briques : un catalogue d'une trentaine de briques réutilisables (infliger, soigner, invoquer, piocher, défausser, gagner des ressources, donner un mot-clé, repousser, attirer, échanger, infecter, poser un piège, modifier un coût, révéler, sacrifier…) et de déclencheurs (à l'arrivée, à la mort, au début du tour, actif, aura permanente, quand il élimine, quand il est soigné, quand il est déplacé…). Les cartes trop particulières reçoivent un gestionnaire dédié, nommé par leur `id`.
+5. Journal d'actions complet par partie, pour rejouer un bug et mesurer l'équilibrage.
+6. Un test automatisé par carte implémentée.
+
+TypeScript est conseillé, pour partager le moteur entre le serveur et le navigateur.
+
+## Choix pour la première version en ligne
+
+- Navigateur d'abord ; une version téléchargeable viendra plus tard en emballant la même application.
+- Parties à 2 joueurs, en direct, avec un chrono par tour.
+- Cartes affichées en texte uniquement (pas d'illustrations pendant les tests).
+- Joueurs : un petit groupe de testeurs adultes invités, sans comptes publics (accès par lien ou code de partie).
+- Outils de test indispensables : journal, annulation, mode bac à sable (poser n'importe quelle carte, se donner des ressources).
+
+## Points ouverts
+
+À trancher avec Julian ; d'ici là, appliquer la proposition entre parenthèses et la rendre facile à changer.
+
+1. La Riposte s'applique-t-elle si le défenseur meurt de l'attaque ? (Oui, les dégâts sont simultanés.)
+2. Une case détruite bloque-t-elle la ligne de tir ? (Non, seulement les déplacements.)
+3. Comment piocher les 3 cartes de départ ? (Le joueur choisit un deck pour chaque carte et prend celle du dessus.)
+4. Durée du chrono par tour. (90 secondes, réglable.)
+5. Si les deux vrais Empereurs meurent en même temps (Grande peste, Fléau des rois…) ? (Le joueur actif gagne.)
+6. Les jetons comptent-ils comme des pions pour les effets « X = nombre de pions » ? (Oui.)
+7. Magnétique bloque-t-il aussi les pions alliés adjacents ? (Non, seulement les adverses.)
+8. Actifs « pour ce tour » qui tombent après la phase où ils servent : Tour, Sarar et Temple de Khim Tay. Julian a choisi de les garder tels quels ; les implémenter comme écrits et signaler en jeu qu'ils n'ont pas d'effet utile, pour qu'il tranche après essai.
+9. Lame furtive et Mage des cendres (Khim Tay) n'ont plus de plafond depuis les modifications de Julian : surveiller en test.
+10. Sarar apparaissait aussi dans l'ancien onglet Renanda ; elle n'existe que dans Khim Tay.
+11. Le prototype `reference/plateau-de-test.html` suit d'anciennes interprétations (Riposte au contact seulement, adjacence sur 8 cases, Magnétique sur 8 cases) : il ne fait pas foi pour ces règles.
+
+Cartes à tester en priorité : Pacte des trois et Pacte de sang avec Flagellant et Autel du sacrifice, Bordée, Rouage sacré, L'Élue avec l'Abbesse et le Compagnon d'airain, Zajaex'us, l'Archer de Khim Tay (Rayon X gratuit), la Tour de Khim Tay.
+
+## Avant une diffusion publique
+
+- Détenir les droits de toutes les illustrations utilisées.
+- Comptes joueurs : se conformer au RGPD.

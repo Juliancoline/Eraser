@@ -1,0 +1,1376 @@
+[
+  {
+    "id": "khim-tay-chevalier",
+    "nom": "Chevalier",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "0",
+    "atk": 2,
+    "pv": 4,
+    "deplacement": "3 H V",
+    "portee": "1 H V",
+    "effet": "Passif : lorsque ce pion meurt, invoque un jeton Araignée sur votre zone de déploiement.",
+    "types": [
+      "Humain",
+      "Chevalier"
+    ],
+    "archetype": "Chevalier",
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Repris",
+    "note": "Stats du triangle conservées ; l'araignée compense la mort contre le Guerrier."
+  },
+  {
+    "id": "khim-tay-guerrier",
+    "nom": "Guerrier",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "0",
+    "atk": 4,
+    "pv": 3,
+    "deplacement": "2 H V",
+    "portee": "1 H V",
+    "effet": "Passif : lorsque ce pion meurt, vous gagnez 2 faveurs Khim Tay.",
+    "types": [
+      "Humain",
+      "Guerrier"
+    ],
+    "archetype": "Guerrier",
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Repris",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-archer",
+    "nom": "Archer",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "0",
+    "atk": 2,
+    "pv": 1,
+    "deplacement": "1 H V",
+    "portee": "4 H V",
+    "effet": "Passif : Rayon X.",
+    "types": [
+      "Humain",
+      "Archer"
+    ],
+    "archetype": "Archer",
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Repris",
+    "note": "À surveiller : Rayon X dès le tour 1. Si trop fort, passer à 1 faveur."
+  },
+  {
+    "id": "khim-tay-oracle-de-l-empire",
+    "nom": "Oracle de l'Empire",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 1
+    },
+    "cout_faveurs_texte": "1",
+    "atk": 1,
+    "pv": 1,
+    "deplacement": "1 D",
+    "portee": "1 D",
+    "effet": "Passif : Scan.\nActif : défaussez une carte de votre main pour en piocher une.",
+    "types": [
+      "Humain",
+      "Mage"
+    ],
+    "archetype": "Renard",
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Modifié",
+    "note": "« Vision » remplacé par le mot-clé Scan. Pioche gratuite chaque tour trop forte à 1 faveur : devient un filtrage (défausse puis pioche)."
+  },
+  {
+    "id": "khim-tay-mur",
+    "nom": "Mur",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": 0,
+    "pv": 10,
+    "deplacement": 0,
+    "portee": 0,
+    "effet": "Passif : occupe 3 cases en largeur.\nPassif : bloque les tirs Rayon X adverses.",
+    "types": [
+      "Pion bâtiment"
+    ],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Complété",
+    "note": "Second passif ajouté (case vide) : le Mur de Khim Tay coupe la vision."
+  },
+  {
+    "id": "khim-tay-tour",
+    "nom": "Tour",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 3
+    },
+    "cout_faveurs_texte": "3",
+    "atk": 1,
+    "pv": 5,
+    "deplacement": 0,
+    "portee": "8 H V D",
+    "effet": "Passif : Rayon X.\nActif : gagne Double attaque pour ce tour.",
+    "types": [
+      "Pion bâtiment"
+    ],
+    "archetype": "Tireur d'élite",
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Modifié",
+    "note": "Coût 2 → 3 : couvre tout le plateau à travers les pions."
+  },
+  {
+    "id": "khim-tay-mage-de-la-mort",
+    "nom": "Mage de la Mort",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 4
+    },
+    "cout_faveurs_texte": "4",
+    "atk": 1,
+    "pv": 3,
+    "deplacement": "1 D",
+    "portee": "3 D",
+    "effet": "Actif : invoque un jeton Araignée sur votre zone de déploiement.",
+    "types": [
+      "Humain",
+      "Mage"
+    ],
+    "archetype": "Renard",
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Repris",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-inquisiteur",
+    "nom": "Inquisiteur",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 3
+    },
+    "cout_faveurs_texte": "3",
+    "atk": 3,
+    "pv": 2,
+    "deplacement": "3 D",
+    "portee": "3 D",
+    "effet": "Passif : pour chaque pion ou bâtiment que ce pion élimine, vous gagnez 3 $.",
+    "types": [
+      "Humain",
+      "Mage"
+    ],
+    "archetype": "Renard",
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Repris",
+    "note": "« Pièces d'or » = dollars."
+  },
+  {
+    "id": "khim-tay-chroniqueur",
+    "nom": "Chroniqueur",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 3
+    },
+    "cout_faveurs_texte": "3",
+    "atk": 3,
+    "pv": 2,
+    "deplacement": "3 D",
+    "portee": "3 D",
+    "effet": "Passif : pour chaque pion ou bâtiment que ce pion élimine, vous piochez 1 carte.",
+    "types": [
+      "Humain",
+      "Mage"
+    ],
+    "archetype": "Renard",
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Nommé",
+    "note": "Carte sans nom dans ta feuille."
+  },
+  {
+    "id": "khim-tay-geolier",
+    "nom": "Geôlier",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 1,
+      "filitus": 1
+    },
+    "cout_faveurs_texte": "1 Khim + 1 Fil",
+    "atk": 1,
+    "pv": 5,
+    "deplacement": "1 H V",
+    "portee": "1 H V",
+    "effet": "Passif : Magnétique.\nPassif : Riposte.",
+    "types": [
+      "Humain"
+    ],
+    "archetype": "Gardien",
+    "decks": [
+      "Khim Tay",
+      "Filitus"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": "Archétype Gardien. 1 ATK au lieu de 0 pour que sa Riposte inflige des dégâts."
+  },
+  {
+    "id": "khim-tay-revelation",
+    "nom": "Révélation",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 1
+    },
+    "cout_faveurs_texte": "1",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Regardez la main de votre adversaire.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-oubli",
+    "nom": "Oubli",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Votre adversaire défausse une carte de son choix.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-tribut",
+    "nom": "Tribut",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 1
+    },
+    "cout_faveurs_texte": "1",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "La prochaine carte que vous jouez ce tour coûte 2 faveurs de moins (n'importe quel deck).",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-exhumation",
+    "nom": "Exhumation",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Reprenez en main une carte de votre cimetière.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-presage",
+    "nom": "Présage",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 1
+    },
+    "cout_faveurs_texte": "1",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Regardez les 4 premières cartes d'un deck et remettez-les dans l'ordre de votre choix.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": "Contrôle la pioche de l'adversaire dans les decks partagés."
+  },
+  {
+    "id": "khim-tay-toile",
+    "nom": "Toile",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Invoque 2 jetons Araignée sur votre zone de déploiement.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-silence",
+    "nom": "Silence",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Le pion ciblé perd ses passifs et ses actifs jusqu'à votre prochain tour.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-fil-du-destin",
+    "nom": "Fil du destin",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 1,
+      "renanda": 1
+    },
+    "cout_faveurs_texte": "1 Khim + 1 Ren",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Échangez la position de deux pions adverses (hors Empereurs).",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay",
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-temple-de-khim-tay",
+    "nom": "Temple de Khim Tay",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Bâtiment",
+    "cout_dollars": 1,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "0",
+    "atk": null,
+    "pv": 5,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : réduit de 1 faveur le coût d'une carte de votre main ce tour.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-bibliotheque-interdite",
+    "nom": "Bibliothèque interdite",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Bâtiment",
+    "cout_dollars": 1,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "0",
+    "atk": null,
+    "pv": 5,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nPassif : Scan.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-nid-d-araignees",
+    "nom": "Nid d'araignées",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Bâtiment",
+    "cout_dollars": 1,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "0",
+    "atk": null,
+    "pv": 5,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 2 faveurs Khim Tay pour invoquer un jeton Araignée.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-ossuaire",
+    "nom": "Ossuaire",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Bâtiment",
+    "cout_dollars": 1,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "0",
+    "atk": null,
+    "pv": 5,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : payez 2 $ pour reprendre en main un pion aléatoire de votre cimetière.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-comptoir-des-augures",
+    "nom": "Comptoir des augures",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Bâtiment",
+    "cout_dollars": 1,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "0",
+    "atk": null,
+    "pv": 5,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : défaussez une carte de votre main pour en piocher une.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-premiere-epee-de-naa-dry",
+    "nom": "Première épée de Naä Dry",
+    "deck": "Khim Tay",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 4
+    },
+    "cout_faveurs_texte": "4",
+    "atk": "X",
+    "pv": "X",
+    "deplacement": "2 H V D",
+    "portee": "1 H V",
+    "effet": "Passif : à son arrivée, ses ATK et PV deviennent ceux du pion ayant le plus de PV sur le plateau (Empereurs exclus).",
+    "types": [
+      "Naä Dry",
+      "Guerrier"
+    ],
+    "archetype": "Guerrier",
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 2,
+    "statut": "Précisé",
+    "note": "Valeurs figées à l'arrivée, sinon elles changent à chaque coup."
+  },
+  {
+    "id": "khim-tay-douaniere-de-naa-dry",
+    "nom": "Douanière de Naä Dry",
+    "deck": "Khim Tay",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": 1,
+    "pv": 3,
+    "deplacement": "1 D",
+    "portee": "3 D",
+    "effet": "Actif : choisissez le deck dans lequel votre adversaire fera sa prochaine pioche.",
+    "types": [
+      "Naä Dry",
+      "Mage"
+    ],
+    "archetype": "Renard",
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 2,
+    "statut": "Nommé",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-lame-furtive",
+    "nom": "Lame furtive",
+    "deck": "Khim Tay",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 3
+    },
+    "cout_faveurs_texte": "3",
+    "atk": 2,
+    "pv": 1,
+    "deplacement": "L",
+    "portee": "1 H V",
+    "effet": "Passif : gagne +1 ATK pour chaque carte que vous piochez.",
+    "types": [
+      "Assassin"
+    ],
+    "archetype": "Cavalier",
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 2,
+    "statut": "Modifié",
+    "note": "Modifié par Julian dans le tableur : +1 ATK seulement, sans plafond."
+  },
+  {
+    "id": "khim-tay-chevalier-des-ombres",
+    "nom": "Chevalier des ombres",
+    "deck": "Khim Tay",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": 2,
+    "pv": 4,
+    "deplacement": "3 H V",
+    "portee": "1 H V",
+    "effet": "Passif : lorsque ce pion meurt, la case où il se trouve est détruite (aucun pion ne peut plus y entrer, sauf Vol).",
+    "types": [
+      "Naä Dry",
+      "Chevalier"
+    ],
+    "archetype": "Chevalier",
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 2,
+    "statut": "Repris",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-mage-des-cendres",
+    "nom": "Mage des cendres",
+    "deck": "Khim Tay",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 1,
+      "hera": 1
+    },
+    "cout_faveurs_texte": "1 Khim + 1 Héra",
+    "atk": 3,
+    "pv": 2,
+    "deplacement": "3 D",
+    "portee": "3 D",
+    "effet": "Passif : gagne +1 ATK chaque fois qu'un pion allié meurt.\nActif : sacrifiez un pion allié.",
+    "types": [
+      "Mage"
+    ],
+    "archetype": "Renard",
+    "decks": [
+      "Khim Tay",
+      "Héra"
+    ],
+    "exemplaires": 2,
+    "statut": "Modifié",
+    "note": "Modifié par Julian dans le tableur : +1 ATK seulement, sans plafond."
+  },
+  {
+    "id": "khim-tay-colosse-de-l-oracle",
+    "nom": "Colosse de l'Oracle",
+    "deck": "Khim Tay",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 2,
+      "filitus": 2
+    },
+    "cout_faveurs_texte": "2 Khim + 2 Fil",
+    "atk": 1,
+    "pv": 8,
+    "deplacement": "1 H V",
+    "portee": "1 H V",
+    "effet": "Passif : Blindé, Ancré.\nPassif : tant que ce pion est en vie, votre adversaire joue main révélée.",
+    "types": [
+      "Naä Dry"
+    ],
+    "archetype": "Colosse",
+    "decks": [
+      "Khim Tay",
+      "Filitus"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": "Archétype Colosse avec la vision de Khim Tay."
+  },
+  {
+    "id": "khim-tay-tisseuse-de-toile",
+    "nom": "Tisseuse de toile",
+    "deck": "Khim Tay",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 1,
+      "renanda": 2
+    },
+    "cout_faveurs_texte": "1 Khim + 2 Ren",
+    "atk": 3,
+    "pv": 3,
+    "deplacement": "L",
+    "portee": "1 H V",
+    "effet": "Actif : échangez de place avec un jeton Araignée allié, n'importe où sur le plateau.",
+    "types": [
+      "Assassin"
+    ],
+    "archetype": "Cavalier",
+    "decks": [
+      "Khim Tay",
+      "Renanda"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": "Archétype Cavalier, téléportation via les araignées."
+  },
+  {
+    "id": "khim-tay-interdit",
+    "nom": "Interdit",
+    "deck": "Khim Tay",
+    "rarete": "Rare",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 3
+    },
+    "cout_faveurs_texte": "3",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Choisissez un deck : votre adversaire ne peut pas y piocher pendant ses 2 prochains tours.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-effacement",
+    "nom": "Effacement",
+    "deck": "Khim Tay",
+    "rarete": "Rare",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 3
+    },
+    "cout_faveurs_texte": "3",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Votre adversaire défausse 2 cartes au hasard.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-grand-tribut",
+    "nom": "Grand tribut",
+    "deck": "Khim Tay",
+    "rarete": "Rare",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "La prochaine carte que vous jouez ce tour coûte 3 faveurs de moins (n'importe quel deck).",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-resurrection-noire",
+    "nom": "Résurrection noire",
+    "deck": "Khim Tay",
+    "rarete": "Rare",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 4
+    },
+    "cout_faveurs_texte": "4",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Invoquez gratuitement un pion de votre choix depuis votre cimetière sur votre zone de déploiement.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-couvee",
+    "nom": "Couvée",
+    "deck": "Khim Tay",
+    "rarete": "Rare",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 2,
+      "hera": 2
+    },
+    "cout_faveurs_texte": "2 Khim + 2 Héra",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Invoque 4 jetons Araignée sur votre zone de déploiement.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay",
+      "Héra"
+    ],
+    "exemplaires": 2,
+    "statut": "Modifié",
+    "note": "5 araignées pour 6 faveurs → 4 araignées pour 4 faveurs."
+  },
+  {
+    "id": "khim-tay-observatoire-de-khim-tay",
+    "nom": "Observatoire de Khim Tay",
+    "deck": "Khim Tay",
+    "rarete": "Rare",
+    "categorie": "Bâtiment",
+    "cout_dollars": 2,
+    "cout_faveurs": {
+      "khim_tay": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": null,
+    "pv": 10,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nPassif : au début de votre tour, regardez la main de votre adversaire.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-archives-de-naa-dry",
+    "nom": "Archives de Naä Dry",
+    "deck": "Khim Tay",
+    "rarete": "Rare",
+    "categorie": "Bâtiment",
+    "cout_dollars": 2,
+    "cout_faveurs": {
+      "khim_tay": 2
+    },
+    "cout_faveurs_texte": "2",
+    "atk": null,
+    "pv": 10,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : payez 3 $ pour reprendre en main la dernière carte entrée dans votre cimetière.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-sanctuaire-des-voiles",
+    "nom": "Sanctuaire des voiles",
+    "deck": "Khim Tay",
+    "rarete": "Rare",
+    "categorie": "Bâtiment",
+    "cout_dollars": 2,
+    "cout_faveurs": {
+      "khim_tay": 1,
+      "filitus": 1
+    },
+    "cout_faveurs_texte": "1 Khim + 1 Fil",
+    "atk": null,
+    "pv": 10,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay ou Filitus.\nActif : un pion allié gagne Camouflage jusqu'à votre prochain tour.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay",
+      "Filitus"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-carrefour-des-destins",
+    "nom": "Carrefour des destins",
+    "deck": "Khim Tay",
+    "rarete": "Rare",
+    "categorie": "Bâtiment",
+    "cout_dollars": 2,
+    "cout_faveurs": {
+      "khim_tay": 1,
+      "renanda": 1
+    },
+    "cout_faveurs_texte": "1 Khim + 1 Ren",
+    "atk": null,
+    "pv": 10,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay ou Renanda.\nActif : échangez la position de deux de vos pions.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay",
+      "Renanda"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-dalpha-enfant-de-la-destruction",
+    "nom": "Dalpha, enfant de la destruction",
+    "deck": "Khim Tay",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 9
+    },
+    "cout_faveurs_texte": "9",
+    "atk": 5,
+    "pv": 3,
+    "deplacement": "3 D",
+    "portee": "8 D",
+    "effet": "Passif : Rayon X, Camouflage, Explosif.",
+    "types": [
+      "Demi-dieu"
+    ],
+    "archetype": "Renard",
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 1,
+    "statut": "Repris",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-lila-l-enfant-perdue",
+    "nom": "Lila, l'enfant perdue",
+    "deck": "Khim Tay",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 6
+    },
+    "cout_faveurs_texte": "6",
+    "atk": 1,
+    "pv": 2,
+    "deplacement": "1 H V",
+    "portee": "1 H V",
+    "effet": "Passif : vos pions Créature ont +2 ATK.\nActif : invoque 3 jetons Araignée sur votre zone de déploiement.",
+    "types": [
+      "Demi-dieu"
+    ],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 1,
+    "statut": "Modifié",
+    "note": "+3 → +2 ATK : avec l'actif, 3 araignées à 4 ATK par tour étaient incontrôlables."
+  },
+  {
+    "id": "khim-tay-saa-vie",
+    "nom": "Saa Vie",
+    "deck": "Khim Tay",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 8
+    },
+    "cout_faveurs_texte": "8",
+    "atk": 5,
+    "pv": 6,
+    "deplacement": "2 H V",
+    "portee": "1 H V",
+    "effet": "Passif : coûte 1 faveur de moins pour chaque carte dans votre cimetière.\nActif : reprenez en main une carte de votre cimetière.",
+    "types": [
+      "Demi-dieu"
+    ],
+    "archetype": "Guerrier",
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 1,
+    "statut": "Complété",
+    "note": "Stats et actif ajoutés (cases vides)."
+  },
+  {
+    "id": "khim-tay-za-lelelele",
+    "nom": "Za'Lelelele",
+    "deck": "Khim Tay",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 3,
+      "hera": 3
+    },
+    "cout_faveurs_texte": "3 Khim + 3 Héra",
+    "atk": 4,
+    "pv": 4,
+    "deplacement": "2 H V",
+    "portee": "2 H V",
+    "effet": "Passif : vos pions ne subissent pas les dégâts des cases infectées.\nActif : infectez les 4 cases autour d'un pion adverse à portée.",
+    "types": [
+      "Demi-dieu"
+    ],
+    "archetype": null,
+    "decks": [
+      "Khim Tay",
+      "Héra"
+    ],
+    "exemplaires": 1,
+    "statut": "Complété",
+    "note": "Effet ajouté (case vide) : pont entre la vision de Khim Tay et l'infection d'Héra."
+  },
+  {
+    "id": "khim-tay-sarar",
+    "nom": "Sarar",
+    "deck": "Khim Tay",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 2,
+      "filitus": 2,
+      "renanda": 2
+    },
+    "cout_faveurs_texte": "2 Khim + 2 Fil + 2 Ren",
+    "atk": 3,
+    "pv": 3,
+    "deplacement": "2 H V",
+    "portee": "1 H V",
+    "effet": "Passif : Camouflage.\nActif : la prochaine carte que vous jouez de votre main ce tour est gratuite.",
+    "types": [
+      "Humain"
+    ],
+    "archetype": null,
+    "decks": [
+      "Khim Tay",
+      "Filitus",
+      "Renanda"
+    ],
+    "exemplaires": 1,
+    "statut": "Repris",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-servitrice-de-khim-tay",
+    "nom": "Servitrice de Khim Tay",
+    "deck": "Khim Tay",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 5
+    },
+    "cout_faveurs_texte": "5",
+    "atk": 6,
+    "pv": 1,
+    "deplacement": "L",
+    "portee": "1 H V",
+    "effet": "Passif : à son arrivée, gagne le passif et l'actif d'un pion allié ou adverse.",
+    "types": [
+      "Humain",
+      "Assassin"
+    ],
+    "archetype": "Cavalier",
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 1,
+    "statut": "Modifié",
+    "note": "Commun 3 faveurs → Épique 5 faveurs : 6 ATK en saut en L plus une copie de pouvoir."
+  },
+  {
+    "id": "khim-tay-vigie-de-l-empire",
+    "nom": "Vigie de l'Empire",
+    "deck": "Khim Tay",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 6
+    },
+    "cout_faveurs_texte": "6",
+    "atk": 4,
+    "pv": 1,
+    "deplacement": "1 H V",
+    "portee": "6 H V",
+    "effet": "Passif : Rayon X.\nPassif : peut cibler une case vide ; la case est alors détruite.",
+    "types": [
+      "Humain",
+      "Archer"
+    ],
+    "archetype": "Tireur d'élite",
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 1,
+    "statut": "Modifié",
+    "note": "Modifié par Julian dans le tableur : l'actif de révélation d'Empereur est remplacé par la destruction de case."
+  },
+  {
+    "id": "khim-tay-verite-nue",
+    "nom": "Vérité nue",
+    "deck": "Khim Tay",
+    "rarete": "Épique",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 5
+    },
+    "cout_faveurs_texte": "5",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Votre adversaire révèle lequel de ses Empereurs est le vrai.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 1,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-grand-oubli",
+    "nom": "Grand oubli",
+    "deck": "Khim Tay",
+    "rarete": "Épique",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 6
+    },
+    "cout_faveurs_texte": "6",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Votre adversaire défausse toute sa main, puis pioche 3 cartes dans des decks aléatoires.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 1,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-eclipse",
+    "nom": "Éclipse",
+    "deck": "Khim Tay",
+    "rarete": "Épique",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 2,
+      "hera": 2,
+      "renanda": 2
+    },
+    "cout_faveurs_texte": "2 Khim + 2 Héra + 2 Ren",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Choisissez un deck : plus personne ne peut y piocher jusqu'à la fin de la partie.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay",
+      "Héra",
+      "Renanda"
+    ],
+    "exemplaires": 1,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-pacte-des-trois",
+    "nom": "Pacte des trois",
+    "deck": "Khim Tay",
+    "rarete": "Épique",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 2,
+      "hera": 2,
+      "filitus": 2
+    },
+    "cout_faveurs_texte": "2 Khim + 2 Héra + 2 Fil",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Toutes les cartes de votre main coûtent 0 faveur ce tour.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay",
+      "Héra",
+      "Filitus"
+    ],
+    "exemplaires": 1,
+    "statut": "Nouveau",
+    "note": "À tester en priorité : peut finir une partie en un tour."
+  },
+  {
+    "id": "khim-tay-trone-de-khim-tay",
+    "nom": "Trône de Khim Tay",
+    "deck": "Khim Tay",
+    "rarete": "Épique",
+    "categorie": "Bâtiment",
+    "cout_dollars": 3,
+    "cout_faveurs": {
+      "khim_tay": 5
+    },
+    "cout_faveurs_texte": "5",
+    "atk": null,
+    "pv": 15,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nPassif : vos cartes Khim Tay coûtent 1 faveur de moins.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 1,
+    "statut": "Nouveau",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-pantheon-des-cendres",
+    "nom": "Panthéon des cendres",
+    "deck": "Khim Tay",
+    "rarete": "Épique",
+    "categorie": "Bâtiment",
+    "cout_dollars": 3,
+    "cout_faveurs": {
+      "khim_tay": 5
+    },
+    "cout_faveurs_texte": "5",
+    "atk": null,
+    "pv": 15,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : invoquez gratuitement un pion de votre cimetière dont le coût est au plus 2 × le niveau du bâtiment.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 1,
+    "statut": "Nouveau",
+    "note": ""
+  }
+]
