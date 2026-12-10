@@ -1,6 +1,7 @@
 {
   "khim-tay-chevalier": {
     "statut": "traduite",
+    "empreinte": "229d01c4",
     "mots_cles": [],
     "capacites": [
       {
@@ -18,6 +19,7 @@
   },
   "khim-tay-guerrier": {
     "statut": "traduite",
+    "empreinte": "ff4207b9",
     "mots_cles": [],
     "capacites": [
       {
@@ -35,6 +37,7 @@
   },
   "khim-tay-archer": {
     "statut": "traduite",
+    "empreinte": "a35f392d",
     "mots_cles": [
       "Rayon X"
     ],
@@ -42,6 +45,7 @@
   },
   "khim-tay-oracle-de-l-empire": {
     "statut": "traduite",
+    "empreinte": "3c971fd5",
     "mots_cles": [
       "Scan"
     ],
@@ -70,6 +74,7 @@
   },
   "khim-tay-mur": {
     "statut": "traduite",
+    "empreinte": "a1873e87",
     "mots_cles": [],
     "capacites": [
       {
@@ -93,6 +98,7 @@
   },
   "khim-tay-tour": {
     "statut": "traduite",
+    "empreinte": "93f4d4e5",
     "mots_cles": [
       "Rayon X"
     ],
@@ -113,6 +119,7 @@
   },
   "khim-tay-mage-de-la-mort": {
     "statut": "traduite",
+    "empreinte": "3c82ddf0",
     "mots_cles": [],
     "capacites": [
       {
@@ -130,6 +137,7 @@
   },
   "khim-tay-inquisiteur": {
     "statut": "traduite",
+    "empreinte": "7f2cf7b6",
     "mots_cles": [],
     "capacites": [
       {
@@ -146,6 +154,7 @@
   },
   "khim-tay-chroniqueur": {
     "statut": "traduite",
+    "empreinte": "e388edd3",
     "mots_cles": [],
     "capacites": [
       {
@@ -162,6 +171,7 @@
   },
   "khim-tay-geolier": {
     "statut": "traduite",
+    "empreinte": "a344d298",
     "mots_cles": [
       "Magnétique",
       "Riposte"
@@ -170,6 +180,7 @@
   },
   "khim-tay-revelation": {
     "statut": "traduite",
+    "empreinte": "d806488d",
     "mots_cles": [],
     "capacites": [
       {
@@ -185,6 +196,7 @@
   },
   "khim-tay-oubli": {
     "statut": "traduite",
+    "empreinte": "748f98fa",
     "mots_cles": [],
     "capacites": [
       {
@@ -202,6 +214,7 @@
   },
   "khim-tay-tribut": {
     "statut": "traduite",
+    "empreinte": "e7c7cd37",
     "mots_cles": [],
     "capacites": [
       {
@@ -222,6 +235,7 @@
   },
   "khim-tay-exhumation": {
     "statut": "traduite",
+    "empreinte": "de6f29e1",
     "mots_cles": [],
     "capacites": [
       {
@@ -238,6 +252,7 @@
   },
   "khim-tay-presage": {
     "statut": "traduite",
+    "empreinte": "b4b5a48d",
     "mots_cles": [],
     "capacites": [
       {
@@ -255,6 +270,7 @@
   },
   "khim-tay-toile": {
     "statut": "traduite",
+    "empreinte": "a0c6eed9",
     "mots_cles": [],
     "capacites": [
       {
@@ -272,6 +288,7 @@
   },
   "khim-tay-silence": {
     "statut": "a_relire",
+    "empreinte": "168a066b",
     "question": "Les mots-clés innés (« Passif : Rayon X », etc.) sont-ils des passifs perdus par Silence ? Interprétation retenue : oui, la cible perd aussi ses mots-clés innés, mais garde ceux donnés par d'autres cartes.",
     "mots_cles": [],
     "capacites": [
@@ -293,6 +310,7 @@
   },
   "khim-tay-fil-du-destin": {
     "statut": "traduite",
+    "empreinte": "61a1088e",
     "mots_cles": [],
     "capacites": [
       {
@@ -323,6 +341,7 @@
   },
   "khim-tay-temple-de-khim-tay": {
     "statut": "traduite",
+    "empreinte": "9e7dee3b",
     "mots_cles": [],
     "capacites": [
       {
@@ -357,6 +376,7 @@
   },
   "khim-tay-bibliotheque-interdite": {
     "statut": "traduite",
+    "empreinte": "ec3a44a2",
     "mots_cles": [
       "Scan"
     ],
@@ -378,6 +398,7 @@
   },
   "khim-tay-nid-d-araignees": {
     "statut": "traduite",
+    "empreinte": "a037525c",
     "mots_cles": [],
     "capacites": [
       {
@@ -413,6 +434,7 @@
   },
   "khim-tay-ossuaire": {
     "statut": "traduite",
+    "empreinte": "75c794cf",
     "mots_cles": [],
     "capacites": [
       {
@@ -447,6 +469,7 @@
   },
   "khim-tay-comptoir-des-augures": {
     "statut": "traduite",
+    "empreinte": "d0725fd3",
     "mots_cles": [],
     "capacites": [
       {
@@ -485,6 +508,7 @@
   },
   "khim-tay-premiere-epee-de-naa-dry": {
     "statut": "a_relire",
+    "empreinte": "e68fe3a0",
     "question": "Si plusieurs pions ont le plus de PV, de qui prend-elle l'ATK ? Interprétation retenue : le joueur choisit parmi eux. Les PV pris sont-ils les PV actuels ou maximum ? Retenu : actuels. Sans autre pion sur le plateau : 0 / 0, elle meurt.",
     "mots_cles": [],
     "capacites": [
@@ -507,6 +531,7 @@
   },
   "khim-tay-douaniere-de-naa-dry": {
     "statut": "traduite",
+    "empreinte": "871b3120",
     "mots_cles": [],
     "capacites": [
       {
@@ -524,6 +549,7 @@
   },
   "khim-tay-lame-furtive": {
     "statut": "a_relire",
+    "empreinte": "d37f8c5b",
     "question": "La pioche de phase 1 (regarder 3, garder 1) compte-t-elle pour 1 carte piochée ? Interprétation retenue : oui, 1 carte gardée = +1 ATK ; les cartes seulement regardées ne comptent pas. Pas de plafond (point à surveiller).",
     "mots_cles": [],
     "capacites": [
@@ -541,6 +567,7 @@
   },
   "khim-tay-chevalier-des-ombres": {
     "statut": "traduite",
+    "empreinte": "dcb4c814",
     "mots_cles": [],
     "capacites": [
       {
@@ -560,6 +587,7 @@
   },
   "khim-tay-mage-des-cendres": {
     "statut": "traduite",
+    "empreinte": "618e0267",
     "mots_cles": [],
     "capacites": [
       {
@@ -593,6 +621,7 @@
   },
   "khim-tay-colosse-de-l-oracle": {
     "statut": "traduite",
+    "empreinte": "64b8cf50",
     "mots_cles": [
       "Blindé",
       "Ancré"
@@ -612,6 +641,7 @@
   },
   "khim-tay-tisseuse-de-toile": {
     "statut": "traduite",
+    "empreinte": "29e0cd26",
     "mots_cles": [],
     "capacites": [
       {
@@ -635,6 +665,7 @@
   },
   "khim-tay-interdit": {
     "statut": "traduite",
+    "empreinte": "20bc656c",
     "mots_cles": [],
     "capacites": [
       {
@@ -654,6 +685,7 @@
   },
   "khim-tay-effacement": {
     "statut": "traduite",
+    "empreinte": "bc7d3c42",
     "mots_cles": [],
     "capacites": [
       {
@@ -671,6 +703,7 @@
   },
   "khim-tay-grand-tribut": {
     "statut": "traduite",
+    "empreinte": "5617639c",
     "mots_cles": [],
     "capacites": [
       {
@@ -691,6 +724,7 @@
   },
   "khim-tay-resurrection-noire": {
     "statut": "traduite",
+    "empreinte": "997668f4",
     "mots_cles": [],
     "capacites": [
       {
@@ -711,6 +745,7 @@
   },
   "khim-tay-couvee": {
     "statut": "traduite",
+    "empreinte": "ab28fb56",
     "mots_cles": [],
     "capacites": [
       {
@@ -728,6 +763,7 @@
   },
   "khim-tay-observatoire-de-khim-tay": {
     "statut": "traduite",
+    "empreinte": "c6798e6c",
     "mots_cles": [],
     "capacites": [
       {
@@ -756,6 +792,7 @@
   },
   "khim-tay-archives-de-naa-dry": {
     "statut": "traduite",
+    "empreinte": "7650af0d",
     "mots_cles": [],
     "capacites": [
       {
@@ -787,6 +824,7 @@
   },
   "khim-tay-sanctuaire-des-voiles": {
     "statut": "traduite",
+    "empreinte": "23e8549c",
     "mots_cles": [],
     "capacites": [
       {
@@ -824,6 +862,7 @@
   },
   "khim-tay-carrefour-des-destins": {
     "statut": "traduite",
+    "empreinte": "6a3071be",
     "mots_cles": [],
     "capacites": [
       {
@@ -864,6 +903,7 @@
   },
   "khim-tay-dalpha-enfant-de-la-destruction": {
     "statut": "traduite",
+    "empreinte": "6419a2b5",
     "mots_cles": [
       "Rayon X",
       "Camouflage",
@@ -873,6 +913,7 @@
   },
   "khim-tay-lila-l-enfant-perdue": {
     "statut": "traduite",
+    "empreinte": "2b801f18",
     "mots_cles": [],
     "capacites": [
       {
@@ -907,11 +948,11 @@
   },
   "khim-tay-saa-vie": {
     "statut": "traduite",
+    "empreinte": "5b11c9dd",
     "mots_cles": [],
     "capacites": [
       {
-        "declencheur": "aura",
-        "note": "Agit pendant que la carte est en main (réduction de son propre coût de pose), pas seulement en jeu.",
+        "declencheur": "en_main",
         "effets": [
           {
             "brique": "modifier_cout",
@@ -939,7 +980,8 @@
     ]
   },
   "khim-tay-za-lelelele": {
-    "statut": "effet_special",
+    "statut": "traduite",
+    "empreinte": "d1cea6b0",
     "mots_cles": [],
     "capacites": [
       {
@@ -960,9 +1002,18 @@
         "declencheur": "actif",
         "effets": [
           {
-            "brique": "special",
-            "gestionnaire": "khim-tay-za-lelelele",
-            "resume": "Choisir un pion adverse à portée, puis infecter les 4 cases en croix autour de lui (hors zones de déploiement)."
+            "brique": "infecter",
+            "cases": {
+              "qui": "tous",
+              "objet": "case",
+              "zone": "adjacent",
+              "adjacente_a": {
+                "qui": "choix",
+                "objet": "pion",
+                "camp": "adverse",
+                "zone": "portee"
+              }
+            }
           }
         ]
       }
@@ -970,6 +1021,7 @@
   },
   "khim-tay-sarar": {
     "statut": "traduite",
+    "empreinte": "90c9f427",
     "mots_cles": [
       "Camouflage"
     ],
@@ -992,6 +1044,7 @@
   },
   "khim-tay-servitrice-de-khim-tay": {
     "statut": "a_relire",
+    "empreinte": "7a9bdfc5",
     "question": "« Le passif et l'actif » d'un pion qui a plusieurs passifs ou des mots-clés : les copie-t-elle tous ? Interprétation retenue : elle copie tous ses passifs (mots-clés innés compris) et son actif, de façon permanente.",
     "mots_cles": [],
     "capacites": [
@@ -1015,6 +1068,7 @@
   },
   "khim-tay-vigie-de-l-empire": {
     "statut": "effet_special",
+    "empreinte": "967d45f3",
     "mots_cles": [
       "Rayon X"
     ],
@@ -1033,6 +1087,7 @@
   },
   "khim-tay-verite-nue": {
     "statut": "traduite",
+    "empreinte": "67c305c4",
     "mots_cles": [],
     "capacites": [
       {
@@ -1048,6 +1103,7 @@
   },
   "khim-tay-grand-oubli": {
     "statut": "traduite",
+    "empreinte": "a055a919",
     "mots_cles": [],
     "capacites": [
       {
@@ -1070,6 +1126,7 @@
   },
   "khim-tay-eclipse": {
     "statut": "traduite",
+    "empreinte": "b12b819d",
     "mots_cles": [],
     "capacites": [
       {
@@ -1087,6 +1144,7 @@
   },
   "khim-tay-pacte-des-trois": {
     "statut": "a_relire",
+    "empreinte": "83af12c4",
     "question": "« Toutes les cartes de votre main » : seulement celles en main au moment du sort, ou aussi celles piochées ensuite ce tour ? Interprétation retenue : toutes les cartes jouées depuis la main ce tour. Les dollars des bâtiments restent dus.",
     "mots_cles": [],
     "capacites": [
@@ -1107,6 +1165,7 @@
   },
   "khim-tay-trone-de-khim-tay": {
     "statut": "a_relire",
+    "empreinte": "300c9965",
     "question": "« Vos cartes Khim Tay » : celles du deck Khim Tay seulement, ou aussi les hybrides d'autres decks qui coûtent des faveurs Khim Tay ? Interprétation retenue : toute carte qui coûte au moins une faveur Khim Tay, réduite d'1 faveur Khim Tay.",
     "mots_cles": [],
     "capacites": [
@@ -1143,6 +1202,7 @@
   },
   "khim-tay-pantheon-des-cendres": {
     "statut": "a_relire",
+    "empreinte": "d777df61",
     "question": "« Coût » d'un pion hybride ou universel : interprétation retenue = total des faveurs (toutes couleurs confondues), ou des dollars pour une universelle.",
     "mots_cles": [],
     "capacites": [

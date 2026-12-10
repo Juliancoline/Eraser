@@ -11,10 +11,10 @@ Fin de l'étape : plus aucun point ouvert bloquant pour le moteur de base. Attei
 
 ## Étape 2 — Données des cartes structurées
 
-- [ ] Ajouter à chaque carte un ou plusieurs déclencheurs (à l'arrivée, à la mort, au début du tour, actif, aura, quand il élimine, quand il est soigné, quand il est déplacé…).
-- [ ] Traduire chaque effet en briques paramétrées (par exemple `infliger(cible, 3)`, `invoquer(jeton-goule, 2)`).
-- [ ] Marquer « effet spécial » les cartes qu'aucune combinaison de briques ne couvre.
-- [ ] Faire relire à Julian la traduction des cartes ambiguës.
+- [x] Ajouter à chaque carte un ou plusieurs déclencheurs (à l'arrivée, à la mort, au début du tour, actif, aura, quand il élimine, quand il est soigné, quand il est déplacé…).
+- [x] Traduire chaque effet en briques paramétrées (par exemple `infliger(cible, 3)`, `invoquer(jeton-goule, 2)`).
+- [x] Marquer « effet spécial » les cartes qu'aucune combinaison de briques ne couvre. (10/12/2026 : 224 cartes traduites dans `data/effets/`, 9 effets spéciaux)
+- [ ] Faire relire à Julian la traduction des cartes ambiguës : 5 questions générales et 30 cartes, listées dans `docs/relecture-effets.md`.
 
 Fin de l'étape : 100 % des cartes ont des déclencheurs et des briques, ou la mention « effet spécial ».
 

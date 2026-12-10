@@ -42,7 +42,7 @@ Les traductions sont dans des fichiers séparés de l'export : régénérer `dat
 
 | Champ | Contenu |
 | --- | --- |
-| `declencheur` | Un des déclencheurs du catalogue (`jeu`, `arrivee`, `mort`, `debut_tour`, `actif`, `aura`, `elimine`…). |
+| `declencheur` | Un des déclencheurs du catalogue (`jeu`, `arrivee`, `mort`, `debut_tour`, `actif`, `aura`, `en_main`, `elimine`…). Une carte qui a plusieurs capacités `actif` offre des options : une seule par tour, comme tout actif. |
 | `effets` | Briques appliquées dans l'ordre (« puis » = ordre de la liste). |
 | `cout` | Facultatif. `{"dollars": 2}`, `{"faveurs": {"hera": 2}}`, `{"faveurs_x": "filitus"}` (X choisi), ou `{"effets": [...]}` quand le coût est une action (défausser, sacrifier, s'infliger des dégâts). Le coût est payé en entier avant les effets ; s'il ne peut pas l'être, la capacité ne peut pas être utilisée. |
 | `condition` | Facultatif. Condition pour que le déclencheur agisse (voir plus bas). |
@@ -59,12 +59,20 @@ Le coût de pose de la carte (dollars, faveurs) n'est pas ici : il reste dans l'
 
 | Champ | Valeurs |
 | --- | --- |
-| `qui` | `soi` (ce pion ou ce bâtiment), `choix` (le joueur choisit), `tous`, `aleatoire`, `evenement` (l'objet de l'événement déclencheur : le pion mort, la cible éliminée…), `cible_attaque` (la cible de l'attaque en cours), `cible_precedente` (la cible de la brique précédente de la même capacité). |
-| `objet` | `pion` (jetons et pions bâtiments compris, Empereurs exclus, voir G3), `empereur`, `pion_ou_empereur`, `batiment` (rangée de bâtiments), `batiment_ou_pion_batiment`, `case`, `piege`, `jeton`. |
+| `qui` | `soi` (ce pion ou ce bâtiment), `choix` (le joueur choisit), `tous`, `aleatoire`, `evenement` (l'objet de l'événement déclencheur : le pion mort, la cible éliminée…), `cible_attaque` (la cible de l'attaque en cours), `cible_precedente` (la cible de la brique précédente de la même capacité, coût compris). |
+| `objet` | `pion` (jetons et pions bâtiments compris, Empereurs exclus, voir G3), `empereur`, `faux_empereur` (connu de son seul propriétaire), `pion_ou_empereur`, `batiment` (rangée de bâtiments), `batiment_ou_pion_batiment`, `case`, `piege`, `jeton`. |
 | `camp` | `allie`, `adverse`, `tous`. |
 | `zone` | `plateau` (par défaut), `portee` (la portée de ce pion), `adjacent` (4 cases en croix), `adjacent_8`, `ligne_droite` et `distance` (avec `distance`), `colonne_batiment`, `zone_deploiement`, `moitie_alliee`, `hors_deploiement`, `case_de_soi`. |
 | `nombre` | Par défaut 1 (sauf `qui: tous`). |
-| `filtre` | `type`, `sans_type`, `sauf_soi`, `sauf_empereurs`, `jeton` (id), `infectee`, `vide`, `pas_pion_batiment`, `categorie`, `cout_max`, `rarete_de_soi`. |
+| `adjacente_a` | Un autre sélecteur : seulement les cases ou pions adjacents à ce qu'il désigne (par exemple les 4 cases autour d'un pion adverse choisi). |
+| `filtre` | `type`, `sans_type`, `sauf_soi`, `sauf_empereurs`, `sauf_cible_precedente`, `jeton` (id), `infectee`, `vide`, `pas_pion_batiment`, `categorie`, `cout_max`, `rarete_de_soi`, `meme_rarete_que`. |
+
+Un sélecteur peut se réduire à `"soi"`.
+
+## Emplacements et cartes visées
+
+- Les paramètres `ou` et `destination` prennent un sélecteur de case ou un emplacement nommé : `zone_deploiement`, `colonne_batiment`, `moitie_alliee`, `hors_deploiement`, `case_de_soi`, `case_de_la_cible`, `case_au_debut_du_tour`, `adjacent_soi`, `adjacente_a_pion_adverse`, `cases_infectees`, `rangee_3`, `main`, `pose_gratuite`.
+- Le paramètre `cartes` de `modifier_cout` prend `main`, `cette_carte`, `toutes`, `deck_choisi`, `carte_piochee` ou `{"deck": "khim_tay"}`.
 
 Pour le joueur concerné par une brique de cartes (`joueur`) : `soi`, `adversaire`, `tous`.
 
@@ -78,7 +86,7 @@ Une valeur (`valeur`, `atk`, `pv`, `nombre`, `cases`…) est :
 
 ## Durées
 
-`ce_tour`, `jusqu_a_votre_prochain_tour`, `fin_de_son_prochain_tour`, `prochain_tour_adverse`, `tant_que_en_jeu`, `partie`, ou un objet `{"tours_adverses": 2}`, `{"tours": 2}`. Sans durée, l'effet est permanent.
+`ce_tour`, `jusqu_a_votre_prochain_tour`, `fin_de_votre_prochain_tour`, `fin_de_son_prochain_tour`, `prochain_tour_adverse`, `tant_que_en_jeu`, `partie`, ou un objet `{"tours_adverses": 2}`, `{"tours": 2}`. Sans durée, l'effet est permanent.
 
 ## Conditions
 

@@ -1,6 +1,7 @@
 {
   "filitus-chevalier": {
     "statut": "traduite",
+    "empreinte": "31d28699",
     "mots_cles": [],
     "capacites": [
       {
@@ -20,6 +21,7 @@
   },
   "filitus-guerrier": {
     "statut": "traduite",
+    "empreinte": "4f57a001",
     "mots_cles": [],
     "capacites": [
       {
@@ -41,6 +43,7 @@
   },
   "filitus-archer": {
     "statut": "traduite",
+    "empreinte": "18972146",
     "mots_cles": [],
     "capacites": [
       {
@@ -62,6 +65,7 @@
   },
   "filitus-frere-soigneur": {
     "statut": "traduite",
+    "empreinte": "b038c4c5",
     "mots_cles": [],
     "capacites": [
       {
@@ -83,6 +87,7 @@
   },
   "filitus-rempart": {
     "statut": "traduite",
+    "empreinte": "5a9745cf",
     "mots_cles": [
       "Blindé"
     ],
@@ -100,6 +105,7 @@
   },
   "filitus-baliste": {
     "statut": "traduite",
+    "empreinte": "754649dc",
     "mots_cles": [],
     "capacites": [
       {
@@ -116,6 +122,7 @@
   },
   "filitus-golem-de-pierre": {
     "statut": "traduite",
+    "empreinte": "1043b2eb",
     "mots_cles": [
       "Blindé"
     ],
@@ -134,6 +141,7 @@
   },
   "filitus-maitre-d-armes": {
     "statut": "traduite",
+    "empreinte": "3d7194f4",
     "mots_cles": [
       "Riposte"
     ],
@@ -141,6 +149,7 @@
   },
   "filitus-porte-etendard": {
     "statut": "traduite",
+    "empreinte": "2cf9d6df",
     "mots_cles": [],
     "capacites": [
       {
@@ -165,6 +174,7 @@
   },
   "filitus-medecin-de-peste": {
     "statut": "traduite",
+    "empreinte": "f00bda84",
     "mots_cles": [],
     "capacites": [
       {
@@ -196,6 +206,7 @@
   },
   "filitus-benediction": {
     "statut": "traduite",
+    "empreinte": "302bed21",
     "mots_cles": [],
     "capacites": [
       {
@@ -223,6 +234,7 @@
   },
   "filitus-priere-de-guerison": {
     "statut": "traduite",
+    "empreinte": "98a4cc4d",
     "mots_cles": [],
     "capacites": [
       {
@@ -243,6 +255,7 @@
   },
   "filitus-veille-sacree": {
     "statut": "traduite",
+    "empreinte": "19a0a90c",
     "mots_cles": [],
     "capacites": [
       {
@@ -267,7 +280,8 @@
     ]
   },
   "filitus-moisson": {
-    "statut": "traduite",
+    "statut": "a_relire",
+    "empreinte": "dbfac38c",
     "mots_cles": [],
     "capacites": [
       {
@@ -281,10 +295,12 @@
           }
         ]
       }
-    ]
+    ],
+    "question": "Donnée à vérifier : Moisson ne coûte rien (0 $, 0 faveur) et rapporte 2 faveurs Filitus, soit un gain net sans contrepartie. La note dit « adaptée au coût en faveurs seules » : un coût a-t-il été oublié ? Traduite telle quelle en attendant."
   },
   "filitus-paix-de-filitus": {
     "statut": "a_relire",
+    "empreinte": "d569705b",
     "mots_cles": [],
     "capacites": [
       {
@@ -305,6 +321,7 @@
   },
   "filitus-grace-collective": {
     "statut": "traduite",
+    "empreinte": "de623aa5",
     "mots_cles": [],
     "capacites": [
       {
@@ -339,6 +356,7 @@
   },
   "filitus-sceau-de-garde": {
     "statut": "traduite",
+    "empreinte": "f9c62504",
     "mots_cles": [],
     "capacites": [
       {
@@ -359,6 +377,7 @@
   },
   "filitus-vu-de-silence": {
     "statut": "traduite",
+    "empreinte": "55161cd2",
     "mots_cles": [],
     "capacites": [
       {
@@ -383,6 +402,7 @@
   },
   "filitus-hospice-de-filitus": {
     "statut": "traduite",
+    "empreinte": "0dfebdde",
     "mots_cles": [],
     "capacites": [
       {
@@ -421,6 +441,7 @@
   },
   "filitus-jardin-du-cloitre": {
     "statut": "traduite",
+    "empreinte": "a65d692b",
     "mots_cles": [],
     "capacites": [
       {
@@ -455,6 +476,7 @@
   },
   "filitus-puits-benit": {
     "statut": "traduite",
+    "empreinte": "aeb031cf",
     "mots_cles": [],
     "capacites": [
       {
@@ -488,6 +510,7 @@
   },
   "filitus-forge-sacree": {
     "statut": "traduite",
+    "empreinte": "002f23f5",
     "mots_cles": [],
     "capacites": [
       {
@@ -521,6 +544,7 @@
   },
   "filitus-remparts-de-la-cite": {
     "statut": "traduite",
+    "empreinte": "104a8cec",
     "mots_cles": [],
     "capacites": [
       {
@@ -553,6 +577,7 @@
   },
   "filitus-muraille": {
     "statut": "traduite",
+    "empreinte": "79228ec5",
     "mots_cles": [
       "Blindé"
     ],
@@ -570,6 +595,7 @@
   },
   "filitus-titan-d-airain": {
     "statut": "a_relire",
+    "empreinte": "e25100eb",
     "mots_cles": [],
     "capacites": [
       {
@@ -592,7 +618,8 @@
     "question": "X compte vos bâtiments et vos pions bâtiments (le Titan, Golem, n'en est pas un). Sans aucun bâtiment, X = 0 : le Titan est-il éliminé dès son arrivée (interprétation retenue), et perd-il des PV quand un bâtiment est détruit (oui, PV = 2X moins les dégâts subis) ?"
   },
   "filitus-trebuchet": {
-    "statut": "traduite",
+    "statut": "a_relire",
+    "empreinte": "25750828",
     "mots_cles": [
       "Rayon X"
     ],
@@ -607,10 +634,12 @@
           }
         ]
       }
-    ]
+    ],
+    "question": "Le Trébuchet double ses dégâts aux « bâtiments », alors que la Baliste et le Bélier de siège précisent « bâtiments et pions bâtiments ». Interprétation retenue : au mot près, les bâtiments seulement. Faut-il inclure les pions bâtiments ?"
   },
   "filitus-abbesse-de-filitus": {
     "statut": "traduite",
+    "empreinte": "0d400c5b",
     "mots_cles": [],
     "capacites": [
       {
@@ -628,6 +657,7 @@
   },
   "filitus-percepteur-de-la-dime": {
     "statut": "a_relire",
+    "empreinte": "8b878ba7",
     "mots_cles": [],
     "capacites": [
       {
@@ -646,6 +676,7 @@
   },
   "filitus-martyr": {
     "statut": "traduite",
+    "empreinte": "b167f7b2",
     "mots_cles": [],
     "capacites": [
       {
@@ -667,6 +698,7 @@
   },
   "filitus-colosse-aux-chaines": {
     "statut": "a_relire",
+    "empreinte": "9beca12c",
     "mots_cles": [
       "Magnétique"
     ],
@@ -692,6 +724,7 @@
   },
   "filitus-treve-sacree": {
     "statut": "traduite",
+    "empreinte": "71f1e0b1",
     "mots_cles": [],
     "capacites": [
       {
@@ -711,6 +744,7 @@
   },
   "filitus-resurrection": {
     "statut": "traduite",
+    "empreinte": "7c775882",
     "mots_cles": [],
     "capacites": [
       {
@@ -731,6 +765,7 @@
   },
   "filitus-reconstruction": {
     "statut": "traduite",
+    "empreinte": "6b67c69f",
     "mots_cles": [],
     "capacites": [
       {
@@ -759,6 +794,7 @@
   },
   "filitus-egide": {
     "statut": "traduite",
+    "empreinte": "8bf71be2",
     "mots_cles": [],
     "capacites": [
       {
@@ -779,11 +815,11 @@
   },
   "filitus-repli-ordonne": {
     "statut": "traduite",
+    "empreinte": "7ad0ec95",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
-        "note": "Destination : case libre adjacente à un autre de vos pions.",
         "effets": [
           {
             "brique": "teleporter",
@@ -814,6 +850,7 @@
   },
   "filitus-bosquet-sacre": {
     "statut": "traduite",
+    "empreinte": "27b287b8",
     "mots_cles": [],
     "capacites": [
       {
@@ -849,6 +886,7 @@
   },
   "filitus-maison-des-batisseurs": {
     "statut": "traduite",
+    "empreinte": "5babec8c",
     "mots_cles": [],
     "capacites": [
       {
@@ -883,6 +921,7 @@
   },
   "filitus-archives-du-cloitre": {
     "statut": "traduite",
+    "empreinte": "1ae20047",
     "mots_cles": [],
     "capacites": [
       {
@@ -916,6 +955,7 @@
   },
   "filitus-sanatorium-des-fievres": {
     "statut": "traduite",
+    "empreinte": "a52a304d",
     "mots_cles": [],
     "capacites": [
       {
@@ -964,6 +1004,7 @@
   },
   "filitus-le-moissonneur-d-airain": {
     "statut": "traduite",
+    "empreinte": "bf899a95",
     "mots_cles": [
       "Riposte",
       "Bouclier",
@@ -984,6 +1025,7 @@
   },
   "filitus-compagnon-d-airain": {
     "statut": "effet_special",
+    "empreinte": "812be0d1",
     "mots_cles": [],
     "capacites": [
       {
@@ -1027,6 +1069,7 @@
   },
   "filitus-l-elue": {
     "statut": "traduite",
+    "empreinte": "061d4994",
     "mots_cles": [],
     "capacites": [
       {
@@ -1074,6 +1117,7 @@
   },
   "filitus-hal-go-le-batisseur": {
     "statut": "traduite",
+    "empreinte": "a9255f2a",
     "mots_cles": [],
     "capacites": [
       {
@@ -1117,6 +1161,7 @@
   },
   "filitus-tour-de-siege": {
     "statut": "effet_special",
+    "empreinte": "dd84e969",
     "mots_cles": [
       "Blindé"
     ],
@@ -1136,6 +1181,7 @@
   },
   "filitus-reliquaire-vivant": {
     "statut": "traduite",
+    "empreinte": "15757ab0",
     "mots_cles": [
       "Camouflage"
     ],
@@ -1155,6 +1201,7 @@
   },
   "filitus-paladin-de-l-aube": {
     "statut": "traduite",
+    "empreinte": "9bfa5e43",
     "mots_cles": [
       "Bouclier"
     ],
@@ -1176,6 +1223,7 @@
   },
   "filitus-couronne-d-airain": {
     "statut": "traduite",
+    "empreinte": "dadd52d4",
     "mots_cles": [],
     "capacites": [
       {
@@ -1206,6 +1254,7 @@
   },
   "filitus-perfection": {
     "statut": "a_relire",
+    "empreinte": "882cbded",
     "mots_cles": [],
     "capacites": [
       {
@@ -1227,6 +1276,7 @@
   },
   "filitus-concile-des-trois": {
     "statut": "traduite",
+    "empreinte": "37865522",
     "mots_cles": [],
     "capacites": [
       {
@@ -1253,6 +1303,7 @@
   },
   "filitus-sanctuaire-inviolable": {
     "statut": "a_relire",
+    "empreinte": "f43e3062",
     "mots_cles": [],
     "capacites": [
       {
@@ -1276,6 +1327,7 @@
   },
   "filitus-soleil-des-cloitres": {
     "statut": "traduite",
+    "empreinte": "06a783db",
     "mots_cles": [],
     "capacites": [
       {
@@ -1309,6 +1361,7 @@
   },
   "filitus-citadelle-de-filitus": {
     "statut": "traduite",
+    "empreinte": "8086a135",
     "mots_cles": [],
     "capacites": [
       {

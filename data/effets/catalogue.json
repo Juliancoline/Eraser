@@ -7,6 +7,7 @@
     "mort": "Ce pion meurt.",
     "debut_tour": "Au début du tour de son propriétaire (phase 2).",
     "actif": "Actif, activé en phase 5 (au plus un par pion et par bâtiment et par tour).",
+    "en_main": "Tant que la carte est dans la main de son propriétaire (par exemple une réduction de son propre coût).",
     "aura": "Effet continu tant que la carte est en jeu (pion sur le plateau, bâtiment posé).",
     "elimine": "Ce pion élimine un pion ou un bâtiment (filtre possible via condition).",
     "apres_attaque": "Après chacune des attaques de ce pion.",
@@ -48,6 +49,7 @@
     "objet": [
       "pion",
       "empereur",
+      "faux_empereur",
       "pion_ou_empereur",
       "batiment",
       "batiment_ou_pion_batiment",
@@ -80,7 +82,8 @@
       "zone",
       "distance",
       "nombre",
-      "filtre"
+      "filtre",
+      "adjacente_a"
     ],
     "filtres": [
       "type",
@@ -93,7 +96,9 @@
       "pas_pion_batiment",
       "categorie",
       "cout_max",
-      "rarete_de_soi"
+      "rarete_de_soi",
+      "sauf_cible_precedente",
+      "meme_rarete_que"
     ]
   },
   "joueurs": [
@@ -104,6 +109,7 @@
   "durees": [
     "ce_tour",
     "jusqu_a_votre_prochain_tour",
+    "fin_de_votre_prochain_tour",
     "fin_de_son_prochain_tour",
     "prochain_tour_adverse",
     "tant_que_en_jeu",
@@ -133,7 +139,7 @@
         "zone_autour",
         "source"
       ],
-      "description": "Inflige des dégâts (Bouclier et Blindé s'appliquent)."
+      "description": "Inflige des dégâts (Bouclier et Blindé s'appliquent). zone_autour : {\"zone\": \"adjacent\" ou \"adjacent_8\", \"condition\": {...}} touche aussi les cases autour de la cible."
     },
     "perdre_pv": {
       "requis": [
@@ -263,6 +269,13 @@
       ],
       "description": "Aura : dégâts supplémentaires (ou multipliés) contre une catégorie de cibles (empereur, batiment)."
     },
+    "bonus_pieges": {
+      "requis": [
+        "valeur"
+      ],
+      "options": [],
+      "description": "Aura : vos pièges infligent des dégâts supplémentaires."
+    },
     "rediriger_degats": {
       "requis": [
         "de",
@@ -282,7 +295,7 @@
         "deplacement_force",
         "duree"
       ],
-      "description": "La cible ne subit pas de dégâts et/ou ne peut pas être déplacée."
+      "description": "La cible ne subit pas de dégâts (degats : true, ou \"cases_infectees\" pour la seule perte de PV des cases infectées) et/ou ne peut pas être déplacée de force."
     },
     "interdire": {
       "requis": [
@@ -359,7 +372,7 @@
         "minimum",
         "monnaie"
       ],
-      "description": "Change le coût en faveurs. valeur \"gratuit\" = coût 0. portee : prochaine_carte, toutes, une_carte_main."
+      "description": "Change le coût. cartes : une valeur de cartes_visees ou {\"deck\": ...}. valeur \"gratuit\" = coût 0. portee : prochaine_carte, toutes, une_carte_main. monnaie : faveurs ou toutes."
     },
     "jouer_gratuitement": {
       "requis": [
@@ -491,7 +504,7 @@
       "options": [
         "ou"
       ],
-      "description": "Invoque un jeton (id de jetons.json) ou une copie. ou : zone_deploiement, colonne_batiment, moitie_alliee, case_de_soi."
+      "description": "Invoque un jeton (id de jetons.json), « soi » (réinvocation de ce pion) ou une copie d'un pion désigné par un sélecteur. ou : un emplacement du catalogue."
     },
     "deplacer": {
       "requis": [
@@ -612,8 +625,10 @@
       "requis": [
         "cases"
       ],
-      "options": [],
-      "description": "Aura : cases supplémentaires de déploiement pour vos pions (adjacent_soi, cases_infectees, rangee_3)."
+      "options": [
+        "pour"
+      ],
+      "description": "Cases de déploiement supplémentaires (adjacent_soi, cases_infectees, rangee_3). En aura : pour tous vos pions ; avec pour = \"soi\" (déclencheur en_main) : seulement pour cette carte."
     },
     "ameliorer_batiment": {
       "requis": [
@@ -680,5 +695,27 @@
     "G3": "Dans le texte des cartes, « pion » exclut-il les Empereurs (proposition, puisque beaucoup de cartes écrivent « pion ou Empereur ») ? Fil du destin précise « hors Empereurs », ce qui laisse penser le contraire.",
     "G4": "« Gagne +X PV » sans durée : bonus permanent qui augmente aussi les PV maximum (proposition) ?",
     "G5": "Invocation sur la zone de déploiement quand toutes ses cases sont occupées : l'invocation est perdue (proposition) ?"
-  }
+  },
+  "emplacements": [
+    "zone_deploiement",
+    "colonne_batiment",
+    "moitie_alliee",
+    "hors_deploiement",
+    "case_de_soi",
+    "case_de_la_cible",
+    "case_au_debut_du_tour",
+    "adjacent_soi",
+    "adjacente_a_pion_adverse",
+    "rangee_3",
+    "main",
+    "pose_gratuite",
+    "cases_infectees"
+  ],
+  "cartes_visees": [
+    "main",
+    "cette_carte",
+    "toutes",
+    "deck_choisi",
+    "carte_piochee"
+  ]
 }

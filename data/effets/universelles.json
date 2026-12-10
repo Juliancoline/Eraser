@@ -1,160 +1,383 @@
 {
   "universelles-mercenaire": {
     "statut": "traduite",
+    "empreinte": "f43704a8",
     "mots_cles": [],
     "capacites": []
   },
   "universelles-garde-du-corps": {
     "statut": "traduite",
+    "empreinte": "4fbb0684",
     "mots_cles": [],
     "capacites": [
-      {"declencheur": "aura", "effets": [
-        {"brique": "rediriger_degats",
-         "de": {"qui": "tous", "objet": "empereur", "camp": "allie", "zone": "adjacent"},
-         "vers": "soi"}
-      ]}
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "rediriger_degats",
+            "de": {
+              "qui": "tous",
+              "objet": "empereur",
+              "camp": "allie",
+              "zone": "adjacent"
+            },
+            "vers": "soi"
+          }
+        ]
+      }
     ]
   },
   "universelles-avant-poste": {
     "statut": "traduite",
+    "empreinte": "f009b55f",
     "mots_cles": [],
     "capacites": [
-      {"declencheur": "aura", "effets": [
-        {"brique": "retirer_mot_cle", "cible": {"qui": "tous", "objet": "pion", "camp": "adverse", "zone": "portee"}, "mot_cle": "Camouflage"}
-      ]}
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "retirer_mot_cle",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "adverse",
+              "zone": "portee"
+            },
+            "mot_cle": "Camouflage"
+          }
+        ]
+      }
     ]
   },
   "universelles-catapulte": {
     "statut": "traduite",
-    "mots_cles": ["Explosif"],
+    "empreinte": "d8937c28",
+    "mots_cles": [
+      "Explosif"
+    ],
     "capacites": [
-      {"declencheur": "aura", "effets": [
-        {"brique": "interdire", "cible": "soi", "actions": ["attaquer"], "condition": {"cible_zone": "adjacent"}}
-      ]}
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "interdire",
+            "cible": "soi",
+            "actions": [
+              "attaquer"
+            ],
+            "condition": {
+              "cible_zone": "adjacent"
+            }
+          }
+        ]
+      }
     ]
   },
   "universelles-assassin-royal": {
     "statut": "traduite",
+    "empreinte": "a8cdd7fb",
     "mots_cles": [],
     "capacites": [
-      {"declencheur": "aura", "effets": [
-        {"brique": "bonus_degats", "contre": "empereur", "valeur": 5}
-      ]}
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "bonus_degats",
+            "contre": "empereur",
+            "valeur": 5
+          }
+        ]
+      }
     ]
   },
   "universelles-emissaire-des-quatre-cours": {
     "statut": "traduite",
+    "empreinte": "94d43a37",
     "mots_cles": [],
     "capacites": [
-      {"declencheur": "actif", "effets": [
-        {"brique": "gagner", "ressource": "faveur", "valeur": 1, "deck": "aleatoire_d4"}
-      ]}
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": 1,
+            "deck": "aleatoire_d4"
+          }
+        ]
+      }
     ]
   },
   "universelles-belier-de-siege": {
     "statut": "traduite",
-    "mots_cles": ["Blindé"],
+    "empreinte": "e67bc7f9",
+    "mots_cles": [
+      "Blindé"
+    ],
     "capacites": [
-      {"declencheur": "aura", "effets": [
-        {"brique": "bonus_degats", "contre": "batiment_ou_pion_batiment", "valeur": 4}
-      ]}
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "bonus_degats",
+            "contre": "batiment_ou_pion_batiment",
+            "valeur": 4
+          }
+        ]
+      }
     ]
   },
   "universelles-le-connetable": {
     "statut": "traduite",
+    "empreinte": "88522417",
     "mots_cles": [],
     "capacites": [
-      {"declencheur": "aura", "effets": [
-        {"brique": "modifier_stats", "cible": {"qui": "tous", "objet": "pion", "camp": "allie", "filtre": {"type": "Humain", "sauf_soi": true}}, "atk": 1, "pv": 1}
-      ]},
-      {"declencheur": "actif", "effets": [
-        {"brique": "donner_mot_cle", "cible": {"qui": "choix", "objet": "pion", "camp": "allie", "zone": "adjacent"}, "mot_cle": "Riposte", "duree": "jusqu_a_votre_prochain_tour"}
-      ]}
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "type": "Humain",
+                "sauf_soi": true
+              }
+            },
+            "atk": 1,
+            "pv": 1
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "allie",
+              "zone": "adjacent"
+            },
+            "mot_cle": "Riposte",
+            "duree": "jusqu_a_votre_prochain_tour"
+          }
+        ]
+      }
     ]
   },
   "universelles-bandages-de-campagne": {
     "statut": "a_relire",
+    "empreinte": "cbcb4791",
     "question": "« Votre Empereur » : le joueur choisit lequel de ses deux Empereurs est soigné (interprétation retenue), ce qui ne révèle rien.",
     "mots_cles": [],
     "capacites": [
-      {"declencheur": "jeu", "effets": [
-        {"brique": "soigner", "cible": {"qui": "choix", "objet": "empereur", "camp": "allie"}, "valeur": 3},
-        {"brique": "piocher", "nombre": 1, "deck": "choix"}
-      ]}
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "soigner",
+            "cible": {
+              "qui": "choix",
+              "objet": "empereur",
+              "camp": "allie"
+            },
+            "valeur": 3
+          },
+          {
+            "brique": "piocher",
+            "nombre": 1,
+            "deck": "choix"
+          }
+        ]
+      }
     ]
   },
   "universelles-corvee-des-batisseurs": {
     "statut": "traduite",
+    "empreinte": "56804e3f",
     "mots_cles": [],
     "capacites": [
-      {"declencheur": "jeu", "effets": [
-        {"brique": "ameliorer_batiment", "cible": {"qui": "choix", "objet": "batiment", "camp": "allie"}, "niveaux": 1},
-        {"brique": "piocher", "nombre": 1, "deck": "choix"}
-      ]}
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "ameliorer_batiment",
+            "cible": {
+              "qui": "choix",
+              "objet": "batiment",
+              "camp": "allie"
+            },
+            "niveaux": 1
+          },
+          {
+            "brique": "piocher",
+            "nombre": 1,
+            "deck": "choix"
+          }
+        ]
+      }
     ]
   },
   "universelles-butin-de-guerre": {
     "statut": "traduite",
+    "empreinte": "e5f71a7d",
     "mots_cles": [],
     "capacites": [
-      {"declencheur": "jeu", "effets": [
-        {"brique": "piocher", "nombre": 1, "deck": "aleatoire"},
-        {"brique": "modifier_cout", "cartes": "carte_piochee", "valeur": "gratuit", "monnaie": "toutes", "duree": "ce_tour"}
-      ]}
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "piocher",
+            "nombre": 1,
+            "deck": "aleatoire"
+          },
+          {
+            "brique": "modifier_cout",
+            "cartes": "carte_piochee",
+            "valeur": "gratuit",
+            "monnaie": "toutes",
+            "duree": "ce_tour"
+          }
+        ]
+      }
     ]
   },
   "universelles-tribut-des-quatre-royaumes": {
     "statut": "traduite",
+    "empreinte": "181b6de0",
     "mots_cles": [],
     "capacites": [
-      {"declencheur": "jeu", "effets": [
-        {"brique": "gagner", "ressource": "faveur", "valeur": 1, "deck": "tous"}
-      ]}
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": 1,
+            "deck": "tous"
+          }
+        ]
+      }
     ]
   },
   "universelles-conseil-de-guerre": {
     "statut": "traduite",
+    "empreinte": "98bcf7ba",
     "mots_cles": [],
     "capacites": [
-      {"declencheur": "jeu", "effets": [
-        {"brique": "piocher", "nombre": 1, "deck": "tous"}
-      ]}
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "piocher",
+            "nombre": 1,
+            "deck": "tous"
+          }
+        ]
+      }
     ]
   },
   "universelles-caserne": {
     "statut": "traduite",
+    "empreinte": "bd2b659f",
     "mots_cles": [],
     "capacites": [
-      {"declencheur": "debut_tour", "effets": [
-        {"brique": "gagner", "ressource": "dollars", "valeur": {"compteur": "niveau_batiment"}}
-      ]},
-      {"declencheur": "actif", "cout": {"dollars": 2}, "effets": [
-        {"brique": "invoquer", "quoi": "jeton-milicien", "nombre": 1, "ou": "zone_deploiement"}
-      ]}
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "cout": {
+          "dollars": 2
+        },
+        "effets": [
+          {
+            "brique": "invoquer",
+            "quoi": "jeton-milicien",
+            "nombre": 1,
+            "ou": "zone_deploiement"
+          }
+        ]
+      }
     ]
   },
   "universelles-marche-aux-armes": {
     "statut": "traduite",
+    "empreinte": "95cfd9a1",
     "mots_cles": [],
     "capacites": [
-      {"declencheur": "debut_tour", "effets": [
-        {"brique": "gagner", "ressource": "dollars", "valeur": {"compteur": "niveau_batiment"}}
-      ]},
-      {"declencheur": "actif", "cout": {"dollars": 2}, "effets": [
-        {"brique": "gagner", "ressource": "faveur", "valeur": 1, "deck": "choix"}
-      ]}
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "cout": {
+          "dollars": 2
+        },
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": 1,
+            "deck": "choix"
+          }
+        ]
+      }
     ]
   },
   "universelles-place-d-armes": {
     "statut": "traduite",
+    "empreinte": "6ac56cd7",
     "mots_cles": [],
     "capacites": [
-      {"declencheur": "debut_tour", "effets": [
-        {"brique": "gagner", "ressource": "dollars", "valeur": {"compteur": "niveau_batiment"}}
-      ]},
-      {"declencheur": "actif", "effets": [
-        {"brique": "chercher", "filtre": {"categorie": "Pion", "type": "Humain"}, "deck": "choix", "destination": "main"}
-      ]}
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "chercher",
+            "filtre": {
+              "categorie": "Pion",
+              "type": "Humain"
+            },
+            "deck": "choix",
+            "destination": "main"
+          }
+        ]
+      }
     ]
   }
 }

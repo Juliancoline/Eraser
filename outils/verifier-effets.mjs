@@ -17,7 +17,8 @@ const args = new Set(process.argv.slice(2));
 const DECKS = ['khim-tay', 'hera', 'filitus', 'renanda', 'universelles'];
 const catalogue = lire('data/effets/catalogue.json');
 const jetons = new Set(lire('data/cartes/jetons.json').map((j) => j.id));
-const SELECTEURS = new Set(['cible', 'a', 'b', 'de', 'vers', 'source']);
+const SELECTEURS = new Set(['cible', 'a', 'b', 'de', 'vers', 'source', 'cases', 'ou', 'destination', 'quoi']);
+const EMPLACEMENTS = new Set(['ou', 'destination']);
 const CHAMPS_COUT = new Set(['dollars', 'faveurs', 'faveurs_x', 'effets']);
 const CHAMPS_CAPACITE = new Set(['declencheur', 'effets', 'cout', 'condition', 'limite_par_tour', 'optionnel', 'note']);
 const CHAMPS_CARTE = new Set(['statut', 'empreinte', 'mots_cles', 'capacites', 'question']);
@@ -47,6 +48,7 @@ function verifierSelecteur(s, ou) {
     if (!sel.champs.includes(k)) erreurs.push(`${ou} : champ de sélecteur inconnu « ${k} »`);
     else if (['qui', 'objet', 'camp', 'zone'].includes(k) && !sel[k].includes(v)) erreurs.push(`${ou} : ${k} « ${v} » inconnu`);
     else if (k === 'filtre') for (const f of Object.keys(v)) if (!sel.filtres.includes(f)) erreurs.push(`${ou} : filtre inconnu « ${f} »`);
+    else if (k === 'adjacente_a') verifierSelecteur(v, `${ou} › adjacente_a`);
   }
   if (s.filtre?.jeton && !jetons.has(s.filtre.jeton)) erreurs.push(`${ou} : jeton inconnu « ${s.filtre.jeton} »`);
 }
@@ -69,8 +71,14 @@ function verifierBrique(e, ou, specials) {
   for (const [k, v] of Object.entries(e)) {
     if (k === 'brique') continue;
     if (!def.requis.includes(k) && !def.options.includes(k)) { erreurs.push(`${ou} : paramètre inconnu « ${k} »`); continue; }
-    if (SELECTEURS.has(k) && typeof v === 'object' && !Array.isArray(v) && !('compteur' in v)) verifierSelecteur(v, `${ou} › ${k}`);
-    else if (k === 'cases' && typeof v === 'object' && !Array.isArray(v) && !('compteur' in v)) verifierSelecteur(v, `${ou} › ${k}`);
+    if (SELECTEURS.has(k) && v && typeof v === 'object' && !Array.isArray(v) && !('compteur' in v)) verifierSelecteur(v, `${ou} › ${k}`);
+    else if (EMPLACEMENTS.has(k) && !catalogue.emplacements.includes(v)) erreurs.push(`${ou} : emplacement inconnu « ${v} »`);
+    else if (k === 'quoi' && v !== 'soi' && !jetons.has(v)) erreurs.push(`${ou} : « quoi » doit être un jeton, « soi » ou un sélecteur`);
+    else if (k === 'cartes' && typeof v === 'string' && !catalogue.cartes_visees.includes(v)) erreurs.push(`${ou} : cartes visées inconnues « ${v} »`);
+    else if (k === 'zone_autour') {
+      if (!['adjacent', 'adjacent_8'].includes(v?.zone)) erreurs.push(`${ou} : zone_autour.zone doit être adjacent ou adjacent_8`);
+      if (v?.condition) verifierCondition(v.condition, ou);
+    }
     else if (k === 'duree') verifierDuree(v, ou);
     else if (k === 'mot_cle' && !catalogue.mots_cles.includes(v)) erreurs.push(`${ou} : mot-clé inconnu « ${v} »`);
     else if (k === 'si_deja') verifierEffets(v, `${ou} › si_deja`, specials);
@@ -81,7 +89,6 @@ function verifierBrique(e, ou, specials) {
     } else if (k === 'condition') verifierCondition(v, ou);
     else verifierValeur(v, `${ou} › ${k}`);
   }
-  if (e.brique === 'invoquer' && typeof e.quoi === 'string' && e.quoi.startsWith('jeton') && !jetons.has(e.quoi)) erreurs.push(`${ou} : jeton inconnu « ${e.quoi} »`);
   if (e.brique === 'special') specials.push(e);
 }
 
