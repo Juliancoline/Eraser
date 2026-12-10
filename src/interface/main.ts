@@ -122,7 +122,7 @@ function connecter(s: Session): void {
   source?.close();
   source = new EventSource(`/api/parties/${s.code}/flux${s.jeton ? `?jeton=${s.jeton}` : ''}`);
   source.onmessage = (ev) => recevoir(JSON.parse(ev.data));
-  source.onerror = () => { if (message) rendre(); };
+  source.onerror = () => { if (message) rendre(); void verifierPartie(s); };
   rendre();
 }
 
@@ -442,20 +442,28 @@ function rendre(): void {
 }
 
 function rendreAccueil(): void {
+  const enCours = sauvegardeLocale()?.actions.length;
   app.innerHTML = `
     <div class="accueil">
       <h1>Les Quatre Decks</h1>
-      <h2>En ligne</h2>
-      <p>Chaque joueur joue depuis son ordinateur. Créez une partie et envoyez le lien ou le code à votre adversaire.</p>
-      <div class="ligne"><button class="bouton principal" data-action="creer">Créer une partie</button></div>
-      <form class="ligne" data-action="rejoindre-form">
-        <input name="code" placeholder="CODE" maxlength="6" aria-label="Code de la partie" autocomplete="off">
-        <button class="bouton" type="submit">Rejoindre</button>
-      </form>
-      <h2>Sur cet écran</h2>
-      <p>Pour essayer seul : vous jouez les deux camps à tour de rôle dans cette fenêtre, et vous pouvez annuler vos actions.</p>
-      <div class="ligne"><button class="bouton" data-action="local">Nouvelle partie sur cet écran</button>
-      ${sauvegardeLocale()?.actions.length ? '<button class="bouton" data-action="reprendre-local">Reprendre la partie en cours</button>' : ''}</div>
+      <p>Menu : choisissez comment jouer.</p>
+      <div class="modes">
+        <section class="mode">
+          <h2>Jouer à deux</h2>
+          <p>En ligne : chaque joueur joue depuis son ordinateur. Créez une partie et envoyez le lien ou le code à votre adversaire.</p>
+          <div class="ligne"><button class="bouton principal" data-action="creer">Créer une partie</button></div>
+          <form class="ligne" data-action="rejoindre-form">
+            <input name="code" placeholder="CODE" maxlength="6" aria-label="Code de la partie" autocomplete="off">
+            <button class="bouton" type="submit">Rejoindre</button>
+          </form>
+        </section>
+        <section class="mode">
+          <h2>Jouer seul (test)</h2>
+          <p>Sur cet écran : vous jouez les deux camps à tour de rôle dans cette fenêtre, sans adversaire, et vous pouvez annuler vos actions.</p>
+          <div class="ligne"><button class="bouton principal" data-action="local">Nouvelle partie seul</button></div>
+          ${enCours ? '<div class="ligne"><button class="bouton" data-action="reprendre-local">Reprendre la partie en cours</button></div>' : ''}
+        </section>
+      </div>
     </div>`;
 }
 
@@ -486,6 +494,7 @@ function rendreEntete(v: Vue): string {
       <h1>Les Quatre Decks</h1>
       <span>Partie <span class="code">${echapper(session!.code)}</span></span>
       <button class="bouton petit" data-action="copier" data-lien="${echapper(lien)}">Copier le lien</button>
+      <button class="bouton petit" data-action="menu-en-ligne">Menu</button>
       <span class="etat">${role}</span>
       <span class="etat">${presence}</span>
       <span class="tour">${tour}</span>
@@ -879,6 +888,7 @@ app.addEventListener('click', async (ev) => {
       return;
     }
     case 'annuler-local': return annulerLocal();
+    case 'menu-en-ligne': return retourMenu('Vous avez quitté la partie ; vous pourrez la reprendre avec son code.');
     case 'quitter-local':
       session = null; message = null; etatLocal = null; journal.length = 0;
       history.replaceState(null, '', location.pathname);
@@ -928,10 +938,43 @@ app.addEventListener('submit', async (ev) => {
   if (code) await ouvrir(code);
 });
 
+/** Connexion perdue : si la partie n'existe plus sur le serveur (redémarrage), revenir au menu au lieu de réessayer sans fin. */
+let verification = false;
+async function verifierPartie(s: Session): Promise<void> {
+  if (verification || session !== s) return;
+  verification = true;
+  try {
+    const r = await fetch(`/api/parties/${s.code}${s.jeton ? `?jeton=${s.jeton}` : ''}`).catch(() => null);
+    if (session === s && r && (r.status === 404 || r.status === 403)) {
+      localStorage.removeItem(`lqd:${s.code}`);
+      retourMenu(`La partie ${s.code} n'existe plus (le serveur a redémarré). Créez-en une nouvelle.`);
+    }
+  } finally {
+    verification = false;
+  }
+}
+
+/** Revient au menu d'accueil (partie introuvable, quitter une partie en ligne). */
+function retourMenu(texte?: string): void {
+  source?.close(); source = null;
+  session = null; message = null; etatLocal = null; journal.length = 0;
+  history.replaceState(null, '', location.pathname);
+  rendre();
+  if (texte) notifier(texte);
+}
+
 /** Ouvre une partie : reprend le siège mémorisé, sinon prend le siège libre, sinon regarde en spectateur. */
 async function ouvrir(code: string): Promise<void> {
   const connue = retrouver(code);
-  if (connue) return connecter(connue);
+  if (connue) {
+    // Le serveur gratuit oublie les parties quand il redémarre : vérifier qu'elle existe encore.
+    const r = await fetch(`/api/parties/${code}${connue.jeton ? `?jeton=${connue.jeton}` : ''}`).catch(() => null);
+    if (r && (r.status === 404 || r.status === 403)) {
+      localStorage.removeItem(`lqd:${code}`);
+      return retourMenu(`La partie ${code} n'existe plus (le serveur a redémarré). Créez-en une nouvelle.`);
+    }
+    return connecter(connue);
+  }
   try {
     const r = await requete<{ code: string; jeton: string; joueur: IdJoueur }>(`/api/parties/${code}/rejoindre`);
     memoriser(r);
@@ -941,7 +984,9 @@ async function ouvrir(code: string): Promise<void> {
     if (/deux joueurs/.test(texte)) {
       notifier('Partie complète : vous la regardez en spectateur.');
       connecter({ code, jeton: null, joueur: null });
-    } else notifier(texte);
+    } else if (/introuvable/i.test(texte)) retourMenu(`La partie ${code} n'existe plus (le serveur a redémarré). Créez-en une nouvelle.`);
+    else if (session) notifier(texte);
+    else retourMenu(texte);
   }
 }
 

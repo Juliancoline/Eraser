@@ -85,6 +85,11 @@ const serveur = createServer(async (req, res) => {
       const corps = await lireCorps(req);
       return repondre(res, 201, parties.creer(typeof corps.options === 'object' && corps.options ? corps.options : {}));
     }
+    // GET /api/parties/:code?jeton=… : la partie existe-t-elle encore, et ce jeton y a-t-il un siège ?
+    if (req.method === 'GET' && morceaux[1] === 'parties' && morceaux.length === 3) {
+      const code = morceaux[2].toUpperCase();
+      return repondre(res, 200, { code, joueur: parties.joueurDe(code, url.searchParams.get('jeton')) });
+    }
     if (morceaux[1] === 'parties' && morceaux.length >= 4) {
       const code = morceaux[2].toUpperCase();
       // POST /api/parties/:code/rejoindre
