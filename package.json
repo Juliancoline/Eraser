@@ -1,0 +1,21 @@
+{
+  "name": "les-quatre-decks",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Les Quatre Decks : moteur de règles et version de test jouable dans le navigateur.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "verifier": "tsc --noEmit && vitest run && node outils/verifier-effets.mjs",
+    "verifier-effets": "node outils/verifier-effets.mjs --rapport",
+    "duels": "node outils/duels.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

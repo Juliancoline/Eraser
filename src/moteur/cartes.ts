@@ -1,0 +1,125 @@
+// Catalogue des cartes : lit l'export du tableur (data/cartes) et les traductions (data/effets).
+// Aucune statistique ni aucun texte de carte n'est écrit dans le code.
+
+import khimTay from '../../data/cartes/khim-tay.json' with { type: 'json' };
+import hera from '../../data/cartes/hera.json' with { type: 'json' };
+import filitus from '../../data/cartes/filitus.json' with { type: 'json' };
+import renanda from '../../data/cartes/renanda.json' with { type: 'json' };
+import universelles from '../../data/cartes/universelles.json' with { type: 'json' };
+import jetons from '../../data/cartes/jetons.json' with { type: 'json' };
+import effetsKhimTay from '../../data/effets/khim-tay.json' with { type: 'json' };
+import effetsHera from '../../data/effets/hera.json' with { type: 'json' };
+import effetsFilitus from '../../data/effets/filitus.json' with { type: 'json' };
+import effetsRenanda from '../../data/effets/renanda.json' with { type: 'json' };
+import effetsUniverselles from '../../data/effets/universelles.json' with { type: 'json' };
+
+import { lireMouvement } from './notation.ts';
+import { DECKS } from './types.ts';
+import type { Categorie, Deck, Modele, ModeleJeton, MotCle } from './types.ts';
+
+interface CarteExport {
+  id: string; nom: string; rarete: string; categorie: string;
+  cout_dollars: number | null; cout_faveurs: Record<string, number | string>;
+  atk: number | string | null; pv: number | string | null;
+  deplacement: string | number | null; portee: string | number | null;
+  effet: string; types: string[]; exemplaires?: number;
+}
+
+interface Brique { brique: string; [cle: string]: unknown }
+interface Capacite { declencheur: string; effets: Brique[] }
+interface Traduction { mots_cles?: string[]; capacites?: Capacite[] }
+
+const EXPORT: Record<Deck | 'universelles', CarteExport[]> = {
+  khim_tay: khimTay as unknown as CarteExport[],
+  hera: hera as unknown as CarteExport[],
+  filitus: filitus as unknown as CarteExport[],
+  renanda: renanda as unknown as CarteExport[],
+  universelles: universelles as unknown as CarteExport[],
+};
+
+const TRADUCTIONS: Record<string, Traduction> = {
+  ...(effetsKhimTay as unknown as Record<string, Traduction>),
+  ...(effetsHera as unknown as Record<string, Traduction>),
+  ...(effetsFilitus as unknown as Record<string, Traduction>),
+  ...(effetsRenanda as unknown as Record<string, Traduction>),
+  ...(effetsUniverselles as unknown as Record<string, Traduction>),
+};
+
+function lireProduction(traduction: Traduction | undefined): Modele['production'] {
+  for (const cap of traduction?.capacites ?? []) {
+    if (cap.declencheur !== 'debut_tour') continue;
+    for (const e of cap.effets) {
+      if (e.brique !== 'gagner' || (e.valeur as { compteur?: string })?.compteur !== 'niveau_batiment') continue;
+      if (e.ressource === 'dollars') return { ressource: 'dollars', decks: [] };
+      const deck = e.deck;
+      const decks = (Array.isArray(deck) ? deck : deck === 'tous' ? DECKS : [deck]) as Deck[];
+      return { ressource: 'faveur', decks };
+    }
+  }
+  return null;
+}
+
+function lireLargeur(traduction: Traduction | undefined): number {
+  for (const cap of traduction?.capacites ?? []) {
+    if (cap.declencheur !== 'aura') continue;
+    for (const e of cap.effets) if (e.brique === 'largeur' && typeof e.cases === 'number') return e.cases;
+  }
+  return 1;
+}
+
+function construireModele(c: CarteExport, deck: Deck | 'universelles'): Modele {
+  const traduction = TRADUCTIONS[c.id];
+  const coutFaveurs: Modele['coutFaveurs'] = {};
+  for (const [d, v] of Object.entries(c.cout_faveurs ?? {})) coutFaveurs[d as Deck] = v === 'X' ? 'X' : Number(v);
+  return {
+    id: c.id,
+    nom: c.nom,
+    deck,
+    rarete: c.rarete,
+    categorie: c.categorie as Categorie,
+    coutDollars: c.cout_dollars ?? 0,
+    coutFaveurs,
+    atk: c.atk,
+    pv: c.pv,
+    deplacement: lireMouvement(c.deplacement),
+    portee: lireMouvement(c.portee),
+    motsCles: (traduction?.mots_cles ?? []) as MotCle[],
+    largeur: lireLargeur(traduction),
+    types: c.types ?? [],
+    effet: c.effet,
+    exemplaires: c.exemplaires ?? 1,
+    aUnActif: (traduction?.capacites ?? []).some((cap) => cap.declencheur === 'actif'),
+    aDesEffets: (traduction?.capacites ?? []).some((cap) => !cap.effets.every((e) =>
+      e.brique === 'largeur' || (cap.declencheur === 'debut_tour' && e.brique === 'gagner'))),
+    production: c.categorie === 'Bâtiment' ? lireProduction(traduction) : null,
+  };
+}
+
+export const MODELES: ReadonlyMap<string, Modele> = new Map(
+  (Object.keys(EXPORT) as (Deck | 'universelles')[]).flatMap((deck) =>
+    EXPORT[deck].map((c) => [c.id, construireModele(c, deck)] as const)),
+);
+
+export const JETONS: ReadonlyMap<string, ModeleJeton> = new Map(
+  (jetons as unknown as { id: string; nom: string; atk: number; pv: number; deplacement: string; portee: string; types: string[] }[])
+    .map((j) => [j.id, {
+      id: j.id, nom: j.nom, atk: j.atk, pv: j.pv,
+      deplacement: lireMouvement(j.deplacement), portee: lireMouvement(j.portee), types: j.types,
+    }]),
+);
+
+export function modele(id: string): Modele {
+  const m = MODELES.get(id);
+  if (!m) throw new Error(`Carte inconnue : ${id}`);
+  return m;
+}
+
+/** Composition d'un deck en partie : les exemplaires de ses cartes, plus 1 exemplaire de chaque universelle. */
+export function compositionDeck(deck: Deck): string[] {
+  const ids: string[] = [];
+  for (const c of EXPORT[deck]) for (let i = 0; i < (c.exemplaires ?? 1); i++) ids.push(c.id);
+  for (const c of EXPORT.universelles) ids.push(c.id);
+  return ids;
+}
+
+export const NOMS_DECKS: Record<Deck, string> = { khim_tay: 'Khim Tay', hera: 'Héra', filitus: 'Filitus', renanda: 'Renanda' };
