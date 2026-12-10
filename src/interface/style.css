@@ -421,9 +421,9 @@ label.bouton { display: inline-block; }
 .eventail { display: flex; justify-content: center; align-items: flex-end; height: 100%; padding-top: 0.6rem; }
 .eventail > .meta { align-self: center; }
 .place-main { margin-left: var(--m); transform: translateY(calc(4.6rem + var(--y))) rotate(var(--a)); transform-origin: 50% 120%; transition: transform 0.18s ease; pointer-events: auto; }
-.place-main:hover { z-index: 100 !important; transform: translateY(-2.4rem) rotate(0deg) scale(1.6); transform-origin: 50% 100%; }
+.place-main:hover { z-index: 100 !important; transform: translateY(-2.4rem) rotate(0deg) scale(var(--grossi-main)); transform-origin: 50% 100%; }
 .place-main:has(.selection) { transform: translateY(calc(2.4rem + var(--y))) rotate(var(--a)); }
-.place-main:has(.selection):hover { transform: translateY(-2.4rem) rotate(0deg) scale(1.6); }
+.place-main:has(.selection):hover { transform: translateY(-2.4rem) rotate(0deg) scale(var(--grossi-main)); }
 .carte-jeu.en-main { touch-action: none; }
 .carte-jeu.jouable { box-shadow: 0 0 0 0.2em var(--vert), 0 0 1.1em rgba(95, 227, 154, 0.7), 0 0.35em 1em rgba(0, 0, 0, 0.65); }
 .carte-jeu.selection { box-shadow: 0 0 0 0.24em var(--or), 0 0 1.4em var(--or), 0 0.35em 1em rgba(0, 0, 0, 0.65); }
@@ -443,9 +443,10 @@ label.bouton { display: inline-block; }
 .draft > p { color: var(--doux); margin: 0 0 1.4rem; }
 .cartes-draft { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4rem; margin-bottom: 1.2rem; }
 .cartes-draft .carte-jeu { animation: distribuer 0.35s ease backwards; }
-.cartes-draft .carte-jeu:nth-child(2) { animation-delay: 0.07s; }
-.cartes-draft .carte-jeu:nth-child(3) { animation-delay: 0.14s; }
-.cartes-draft .carte-jeu:nth-child(4) { animation-delay: 0.21s; }
+.cartes-draft > :nth-child(2) .carte-jeu { animation-delay: 0.07s; }
+.cartes-draft > :nth-child(3) .carte-jeu { animation-delay: 0.14s; }
+.cartes-draft > :nth-child(4) .carte-jeu { animation-delay: 0.21s; }
+.cartes-draft > :nth-child(5) .carte-jeu { animation-delay: 0.28s; }
 @keyframes distribuer { from { opacity: 0; transform: translateY(2rem) rotateY(70deg); } }
 .carte-jeu.a-choisir:hover { transform: translateY(-0.8rem) scale(1.04); box-shadow: 0 0 0 0.18em var(--or), 0 0 2em rgba(226, 189, 98, 0.6), 0 1em 2em #000; }
 .draft .actions { justify-content: center; }
@@ -493,10 +494,10 @@ label.bouton { display: inline-block; }
 /* Mort d'un pion : il tremble, rougit, se brise en éclats ; un crâne s'élève */
 .mort { position: fixed; z-index: 60; pointer-events: none; height: 0; container-type: inline-size; }
 .lieu-mort { position: absolute; display: grid; }
-.corps-mort { position: absolute; inset: 0; display: grid; animation: mourir 1.1s ease-in forwards; }
+.corps-mort { position: absolute; inset: 0; display: grid; animation: mourir 1.1s ease-in var(--delai, 0ms) forwards; }
 .corps-mort > * { grid-area: 1 / 1 / 2 / 2 !important; margin: 0 !important; width: 100%; height: 100%; }
-.eclat { position: absolute; left: 50%; top: 50%; width: 22%; height: 22%; margin: -11% 0 0 -11%; background: linear-gradient(135deg, #ffd0c0, #b3261e); clip-path: polygon(50% 0, 100% 60%, 30% 100%, 0 35%); opacity: 0; animation: eclater 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) 0.32s forwards; }
-.crane { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%) scale(0.2); font-size: max(1.6rem, 40%); color: #f4eee6; text-shadow: 0 0 0.6rem #ff3b2f, 0 0 1.4rem #000; opacity: 0; animation: crane 1.5s ease-out 0.25s forwards; }
+.eclat { position: absolute; left: 50%; top: 50%; width: 22%; height: 22%; margin: -11% 0 0 -11%; background: linear-gradient(135deg, #ffd0c0, #b3261e); clip-path: polygon(50% 0, 100% 60%, 30% 100%, 0 35%); opacity: 0; animation: eclater 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) calc(0.32s + var(--delai, 0ms)) forwards; }
+.crane { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%) scale(0.2); font-size: max(1.6rem, 40%); color: #f4eee6; text-shadow: 0 0 0.6rem #ff3b2f, 0 0 1.4rem #000; opacity: 0; animation: crane 1.5s ease-out calc(0.25s + var(--delai, 0ms)) forwards; }
 @keyframes mourir {
   0% { transform: none; filter: none; }
   8% { transform: translate(-5%, 2%) rotate(-5deg); filter: brightness(1.8) sepia(1) saturate(6) hue-rotate(-30deg); }
@@ -569,3 +570,81 @@ input.x { width: 4rem; background: var(--fond); color: var(--texte); border: 1px
 .deck-renanda { --c1: #4f9bf0; --c2: #1c4a8c; }
 .deck-universelles { --c1: #a9b2c0; --c2: #4a5466; }
 .deck-neutre { --c1: #e2bd62; --c2: #7a5a1c; }
+
+/* ------------------------------------------------------------------ zoom des cartes, infobulles, loupe */
+:root { --zoom-cartes: 1; --grossi-main: min(2.7, calc(1.6 * var(--zoom-cartes))); }
+.reglage-zoom { display: inline-flex; align-items: center; gap: 0.2rem; padding: 0 0.3rem; border: 1px solid var(--bord); border-radius: 6px; }
+.reglage-zoom .loupe-icone { font-size: 0.85rem; }
+.reglage-zoom .valeur-zoom { min-width: 3.2em; text-align: center; font-size: 0.8rem; font-variant-numeric: tabular-nums; color: var(--doux); }
+
+.carte-jeu .mot-cle[data-info] { cursor: help; text-decoration: underline dotted color-mix(in srgb, var(--c2) 60%, transparent); text-underline-offset: 0.15em; }
+.carte-jeu .mot-cle[data-info]:hover { background: color-mix(in srgb, var(--c1) 25%, white); border-radius: 0.2em; }
+.carte-jeu .stat[data-info] { cursor: help; }
+.pion .mots i { font-style: normal; padding: 0 0.15em; cursor: help; border-radius: 0.3cqi; }
+.pion .mots i:hover { background: rgba(255, 255, 255, 0.35); }
+.ressource[data-info] { cursor: help; }
+
+#infobulle {
+  position: fixed; z-index: 100; pointer-events: none; max-width: 20rem; padding: 0.45rem 0.65rem; border-radius: 6px;
+  background: #1b1620f2; color: #f3ecdf; font-size: 0.82rem; line-height: 1.35; border: 1px solid var(--or);
+  box-shadow: 0 0.5rem 1.4rem #000; opacity: 0; transform: translateY(4px); transition: opacity 0.12s ease, transform 0.12s ease;
+}
+#infobulle.visible { opacity: 1; transform: none; }
+#infobulle b { color: var(--or); margin-right: 0.2em; }
+
+.porte-carte { position: relative; }
+.bouton-loupe {
+  position: absolute; top: -0.6rem; right: -0.6rem; z-index: 2; width: 2.1rem; height: 2.1rem; border-radius: 50%; cursor: zoom-in;
+  border: 1px solid var(--or); background: #1b1620; color: #fff; font-size: 0.95rem; box-shadow: 0 0.3rem 0.8rem #000;
+  opacity: 0.8; transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.porte-carte:hover .bouton-loupe, .bouton-loupe:focus-visible { opacity: 1; transform: scale(1.12); }
+
+#loupe { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; }
+#loupe[hidden] { display: none; }
+#loupe .loupe-fond { position: absolute; inset: 0; background: rgba(8, 6, 10, 0.78); backdrop-filter: blur(3px); opacity: 0; transition: opacity 0.2s ease; cursor: zoom-out; }
+#loupe.ouverte .loupe-fond { opacity: 1; }
+#loupe .loupe-contenu { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.9rem; transform: scale(0.85); opacity: 0; transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.18s ease; }
+#loupe.ouverte .loupe-contenu { transform: none; opacity: 1; }
+#loupe .carte-jeu { box-shadow: 0 1.5rem 4rem #000, 0 0 0 1px #0008; cursor: default; }
+#loupe .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+#loupe .actions .meta { margin: 0; color: #f3c3bd; }
+#loupe .aide-loupe { margin: 0; font-size: 0.75rem; color: var(--doux); }
+#loupe .loupe-fermer { position: absolute; top: 1rem; right: 1rem; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--bord); background: #1b1620; color: #fff; font-size: 1.1rem; cursor: pointer; }
+
+/* ------------------------------------------------------------------ animations (src/interface/animations.ts) */
+.anim { position: fixed; z-index: 65; pointer-events: none; }
+.anim.flottant {
+  font-family: var(--titre); font-weight: 900; font-size: 1.15rem; white-space: nowrap; letter-spacing: 0.02em;
+  text-shadow: 0 0 0.3rem #000, 0 0.1rem 0.2rem #000, 0 0 0.8rem currentColor;
+}
+.anim.flottant.degats, .anim.flottant.perte, .anim.flottant.malus { color: #ff6a5c; }
+.anim.flottant.bouclier { color: #8fd0ff; }
+.anim.flottant.soin, .anim.flottant.gain, .anim.flottant.bonus { color: #6ff0a6; }
+.anim.flottant.gain, .anim.flottant.perte { font-size: 1rem; }
+.anim.projectile { width: 0.9rem; height: 0.9rem; border-radius: 50%; }
+.anim.projectile.attaque { background: radial-gradient(#fff, #ffb36b 40%, #e2432f 75%, transparent); box-shadow: 0 0 0.8rem #ff7b3d; }
+.anim.projectile.pouvoir { background: radial-gradient(#fff, #ffe08a 40%, #c9a03c 75%, transparent); box-shadow: 0 0 1rem #f0c34a, 0 0 2rem #f0c34a88; }
+.anim.projectile.soin { background: radial-gradient(#fff, #9dffc4 40%, #2fae63 75%, transparent); box-shadow: 0 0 1rem #5fe39a; }
+.anim.projectile.malus { background: radial-gradient(#fff, #d6a2ff 40%, #7a2fb0 75%, transparent); box-shadow: 0 0 1rem #b36bff; }
+.anim.anneau { border-radius: 50%; translate: -50% -50%; border: 3px solid var(--or); box-shadow: 0 0 1rem var(--or), inset 0 0 0.8rem var(--or); }
+.anim.anneau.soin, .anim.anneau.bonus { border-color: #5fe39a; box-shadow: 0 0 1rem #5fe39a, inset 0 0 0.8rem #5fe39a; }
+.anim.anneau.malus { border-color: #b36bff; box-shadow: 0 0 1rem #b36bff, inset 0 0 0.8rem #b36bff; }
+.anim.impact { border-radius: 50%; translate: -50% -50%; background: radial-gradient(#fff 0 15%, #ffcf6b 30%, #ff5a3c88 55%, transparent 70%); }
+.anim.impact.bouclier { background: radial-gradient(#fff 0 15%, #8fd0ff 35%, #3a8ee688 55%, transparent 70%); }
+.anim.impact.piege { background: radial-gradient(#fff 0 12%, #ffd36b 30%, #ff6a2c 50%, transparent 72%); }
+.anim.piece {
+  width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 0.95rem;
+  background: radial-gradient(circle at 35% 30%, #fff6cf, #e9c046 60%, #9a7216); color: #5a3e05; box-shadow: 0 0 0.8rem #f0c34a;
+}
+.anim.piece.res-rerolls { background: radial-gradient(circle at 35% 30%, #e6f3ff, #6fb2f2 60%, #22558f); color: #0c2c52; box-shadow: 0 0 0.8rem #6fb2f2; }
+.anim.carte-volante { z-index: 66; filter: drop-shadow(0 1rem 1.5rem #000); }
+.anim.banniere { inset: 0; display: grid; place-items: center; z-index: 68; }
+.anim.banniere span {
+  font-family: var(--titre); font-size: clamp(1.6rem, 4vw, 3rem); font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--or);
+  padding: 0.6rem 3rem; background: linear-gradient(90deg, transparent, rgba(10, 8, 14, 0.88) 18%, rgba(10, 8, 14, 0.88) 82%, transparent);
+  text-shadow: 0 0 1.2rem rgba(226, 189, 98, 0.6), 0 0.15rem 0.3rem #000;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

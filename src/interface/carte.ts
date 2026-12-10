@@ -48,6 +48,13 @@ export const RAPPELS_MOTS_CLES: Record<MotCle, string> = {
   Magnétique: 'les pions adverses adjacents ne peuvent pas se déplacer',
 };
 
+/** Texte de l'infobulle d'un mot-clé : « Vol : traverse les autres pions… ». */
+export function infoMotCle(mot: string): string {
+  const k = mot.replace(/\s/, ' ') as MotCle;
+  const r = RAPPELS_MOTS_CLES[k];
+  return r ? `${SYMBOLES_MOTS_CLES[k] ?? ''} ${k} : ${r.charAt(0).toUpperCase()}${r.slice(1)}.`.trim() : k;
+}
+
 /** Abréviation d'un deck sur les pastilles de coût (« KHI 2 »), tirée de son nom. */
 export const abreviation = (d: Deck) => NOMS_DECKS[d].slice(0, 3).toUpperCase();
 
@@ -85,7 +92,7 @@ export function texteRegles(effet: string, categorie = ''): string {
   return effet.split('\n').filter((l) => l.trim()).map((ligne, i) => {
     let html = echapper(ligne.trim()).replace(motif, (mot: string) => {
       const rappel = RAPPELS_MOTS_CLES[mot.replace(/\s/, ' ') as MotCle];
-      return `<b title="${echapper(rappel ?? '')}">${mot}</b>${rappel ? `<i class="rappel"> (${echapper(rappel)})</i>` : ''}`;
+      return `<b class="mot-cle"${rappel ? ` data-info="${echapper(infoMotCle(mot))}"` : ''}>${mot}</b>${rappel ? `<i class="rappel"> (${echapper(rappel)})</i>` : ''}`;
     });
     if (/^(Passif|Actif)\s*:/i.test(ligne.trim())) {
       html = html.replace(/^(Passif|Actif)\s*:\s*/i, (_, t: string) => `<span class="etiq etiq-${t.toLowerCase()}">${t} :</span> `);
@@ -174,11 +181,11 @@ export function carteHtml(f: Fiche, o: OptionsCarte = {}): string {
   const pastilles = [f.rarete, f.categorie].filter((t, i, l) => t && l.indexOf(t) === i)
     .map((t) => `<span class="pastille-carte">${echapper(t)}</span>`).join('');
   const blesse = f.pvMax !== undefined && typeof f.pv === 'number' && f.pv < f.pvMax;
-  const pv = f.pv !== null ? `<span class="stat pv${blesse ? ' blesse' : ''}" title="PV${f.pvMax !== undefined ? ` (max ${f.pvMax})` : ''}"><span class="icone">♥</span>${echapper(String(f.pv))}</span>` : '';
+  const pv = f.pv !== null ? `<span class="stat pv${blesse ? ' blesse' : ''}" data-info="Points de vie${f.pvMax !== undefined ? ` (maximum ${f.pvMax})` : ''} : à 0, le pion est éliminé."><span class="icone">♥</span>${echapper(String(f.pv))}</span>` : '';
   const types = f.types.filter((t) => t !== f.categorie);
   let corps = '';
   if (f.deplacement && f.portee) {
-    const atk = `<span class="stat atk${f.ecartAtk ? (f.ecartAtk > 0 ? ' plus' : ' moins') : ''}" title="ATK"><span class="icone">⚔</span>${echapper(String(f.atk))}</span>`;
+    const atk = `<span class="stat atk${f.ecartAtk ? (f.ecartAtk > 0 ? ' plus' : ' moins') : ''}" data-info="Attaque : dégâts infligés par chaque attaque."><span class="icone">⚔</span>${echapper(String(f.atk))}</span>`;
     corps = `<span class="ligne-stats">${atk}${pv}<span class="types">${echapper(types.join(' · ') || f.categorie)}${f.largeur > 1 ? ` · ${f.largeur} cases` : ''}</span></span>
       <span class="mouvements">${diagramme(f.deplacement, 'deplacement')}${diagramme(f.portee, 'portee')}</span>`;
   } else if (f.coutAmelioration) {

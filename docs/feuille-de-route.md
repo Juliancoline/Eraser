@@ -55,5 +55,6 @@ Fin de l'étape : toutes les cartes sont jouables et testées. Terminée le 10/1
 - [ ] Mise à jour des cartes par export du tableur, sans modifier le code.
 - [x] Interface reprise selon les remarques de Julian (10/12/2026) : nom ERASER, cartes sur le gabarit des anciennes cartes, couleurs des decks, tour en ordre libre avec les actions restantes mises en évidence, decks agrandis quand on peut piocher, ressources de chaque joueur de son côté, main adverse face cachée.
 - [x] Deuxième série de remarques (10/12/2026 au soir) : +1 faveur du deck choisi à la pioche, pioche avant tout le reste, relances (« reroll »), main de départ d'un coup, Empereurs à 10 PV, 8 bâtiments communs qui donnent une relance au lieu de dollars, decks et choix en grand, icônes animées des actions restantes, son et animation à la mort d'un pion.
+- [x] Troisième série (10/12/2026) : carte en grand au clic (loupe), réglage de la taille des cartes, infobulles des mots-clés et des ressources, animations (déplacements, cartes piochées et jouées, attaques, pouvoirs ciblés, ressources gagnées, bandeau de début de tour).
 
 Fin de l'étape : les testeurs de Julian jouent en ligne et renvoient leurs retours.

@@ -15,7 +15,10 @@ import type {
 } from '../moteur/types.ts';
 import { etatPourIndices, vuePour } from '../moteur/vue.ts';
 import { optionsSauvegardees } from '../moteur/regles.ts';
-import { abreviation, ajusterTextes, carteHtml, dosHtml, echapper, EMBLEMES, ficheModele, fichePion, SYMBOLES_MOTS_CLES, THEMES } from './carte.ts';
+import { abreviation, ajusterTextes, carteHtml, dosHtml, echapper, EMBLEMES, ficheModele, fichePion, infoMotCle, SYMBOLES_MOTS_CLES, THEMES } from './carte.ts';
+import { animerChangements, prendreInstantane } from './animations.ts';
+import type { Instantane } from './animations.ts';
+import { appliquerZoom, cacherInfobulle, changerZoom, controleZoom, installerInfobulles, tailleZoomee } from './zoom.ts';
 import type { OptionsCarte } from './carte.ts';
 import type { Vue, VuePion } from '../moteur/vue.ts';
 import type { Message } from '../serveur/parties.ts';
@@ -155,8 +158,10 @@ function recevoir(m: Message): void {
   }
   noterNoms(m.vue.pions, m.vue.batiments);
   noterEvenements(m.evenements);
+  if (loupe.dataset.agit && !m.initial) fermerLoupe();
   const morts = m.initial ? [] : saisirMorts(m.evenements);
   const precedent = message?.vue;
+  const avant: Instantane | null = m.initial || !precedent ? null : prendreInstantane(app, precedent, pointDeVueRendu);
   message = m;
   if (precedent && (precedent.phase !== m.vue.phase || precedent.joueurActif !== m.vue.joueurActif)) {
     selection = selection?.type === 'pion' || selection?.type === 'batiment' ? selection : null;
@@ -167,8 +172,25 @@ function recevoir(m: Message): void {
   if (selection?.type === 'pion' && !pionVue(m.vue, selection.uid)) selection = null;
   if (selection?.type === 'batiment' && !m.vue.batiments.some((b) => b.uid === selection!.uid)) selection = null;
   rendre();
-  animerMorts(morts);
+  const delaiMorts = avant ? animerChangements(app, avant, m.vue, m.evenements, pointDeVueRendu, outilsAnimation) : 0;
+  animerMorts(morts, delaiMorts);
 }
+
+/** Point de vue du dernier rendu : en partie sur cet écran, il change avec le joueur actif. */
+let pointDeVueRendu: IdJoueur | null = null;
+
+const outilsAnimation = {
+  carteHtml: (c: Carte) => {
+    const m = MODELES.get(c.modele);
+    return m ? carteHtml(ficheModele(m), { largeur: '150px' }) : null;
+  },
+  banniere: (j: IdJoueur, tour: number) => {
+    const moi = session?.joueur ?? null;
+    if (session?.local) return `Tour ${tour} · Joueur ${j + 1}`;
+    if (moi === null) return `Tour ${tour} · ${nomJoueur(j)}`;
+    return j === moi ? `Tour ${tour} · À vous de jouer` : `Tour ${tour} · Tour de l'adversaire`;
+  },
+};
 
 // ---------------------------------------------------------------- mort d'un pion : son et animation
 
@@ -193,13 +215,14 @@ function saisirMorts(evenements: Evenement[]): Mort[] {
 const ECLATS = 10;
 
 /** Le pion tremble, rougit, se brise en éclats et s'efface ; un crâne s'élève. */
-function animerMorts(morts: Mort[]): void {
+function animerMorts(morts: Mort[], delai = 0): void {
   if (!morts.length) return;
-  jouerSonMort();
+  setTimeout(jouerSonMort, delai);
   for (const m of morts) {
     // Le fantôme a la largeur de la table : les tailles du pion (en cqi) restent les mêmes.
     const f = document.createElement('div');
     f.className = `mort${m.batiment ? ' batiment' : ''}`;
+    f.style.setProperty('--delai', `${delai}ms`);
     Object.assign(f.style, { left: `${m.table.left}px`, top: `${m.table.top}px`, width: `${m.largeur}px` });
     const place = `left:${m.rect.left - m.table.left}px;top:${m.rect.top - m.table.top}px;width:${m.rect.width}px;height:${m.rect.height}px`;
     const eclats = Array.from({ length: ECLATS }, (_, i) => {
@@ -209,7 +232,7 @@ function animerMorts(morts: Mort[]): void {
     }).join('');
     f.innerHTML = `<div class="lieu-mort" style="${place}"><div class="corps-mort">${m.html}</div>${eclats}<span class="crane">☠</span></div>`;
     document.body.appendChild(f);
-    setTimeout(() => f.remove(), 1600);
+    setTimeout(() => f.remove(), 1700 + delai);
   }
 }
 
@@ -562,6 +585,7 @@ function rendre(): void {
   const v = message.vue;
   const ind = indications(v);
   const bas: IdJoueur = session.joueur ?? 0;
+  pointDeVueRendu = session.joueur;
   app.innerHTML = `
     ${rendreEntete(v)}
     <main class="table-jeu">
@@ -629,6 +653,7 @@ function rendreEntete(v: Vue): string {
       <h1 class="logo">ERASER</h1><span class="sous-titre">Game card</span>
       <span class="etat">Partie sur cet écran · ${tour}</span>
       <span class="outils">
+        ${controleZoom()}
         ${boutonSon()}
         <button class="bouton petit" data-action="annuler-local" ${etatLocal?.historique.length ? '' : 'disabled'}>↶ Annuler</button>
         <details class="menu-deroulant"><summary class="bouton petit">Sauvegarde ▾</summary><div class="menu">
@@ -653,6 +678,7 @@ function rendreEntete(v: Vue): string {
       <span class="etat">Partie <span class="code">${echapper(session!.code)}</span> · ${tour}</span>
       <span class="etat">${presence}</span>
       <span class="outils">
+        ${controleZoom()}
         ${boutonSon()}
         ${v.options.bacASable && moi !== null ? '<button class="bouton petit" data-action="annuler-en-ligne">↶ Annuler</button>' : ''}
         <button class="bouton petit" data-action="copier" data-lien="${echapper(lien)}">Copier le lien</button>
@@ -676,13 +702,13 @@ function campDe(j: IdJoueur): 'moi' | 'lui' {
 function rendreJoueur(v: Vue, j: IdJoueur): string {
   const r = v.joueurs[j];
   const actif = !v.resultat && v.joueurActif === j && v.phase !== 'placement';
-  return `<section class="portrait ${campDe(j)}${actif ? ' actif' : ''}">
+  return `<section class="portrait ${campDe(j)}${actif ? ' actif' : ''}" data-joueur="${j}">
     <div class="tete"><strong>${nomCamp(j)}</strong>${actif ? '<span class="a-son-tour">À son tour</span>' : ''}
       <span class="meta">${v.premierJoueur === j ? '1er joueur · ' : ''}${r.tailleMain} carte${r.tailleMain > 1 ? 's' : ''} en main</span></div>
     <div class="ressources">
-      <span class="ressource dollar" title="Dollars"><span class="valeur">${r.dollars}</span><span class="libelle">$</span></span>
-      ${DECKS.map((d) => `<span class="ressource deck-${d}${r.faveurs[d] ? '' : ' vide'}" title="Faveurs ${NOMS_DECKS[d]}"><span class="valeur">${r.faveurs[d]}</span><span class="libelle">${abreviation(d)}</span></span>`).join('')}
-      <span class="ressource reroll${r.rerolls ? '' : ' vide'}" title="Relances (reroll) : relancer les cartes regardées à la pioche"><span class="valeur">${r.rerolls}</span><span class="libelle">↻</span></span>
+      <span class="ressource dollar" data-res="dollars" data-info="Dollars : monnaie commune, +1 $ au début de chaque tour ; paient les bâtiments et les cartes universelles."><span class="valeur">${r.dollars}</span><span class="libelle">$</span></span>
+      ${DECKS.map((d) => `<span class="ressource deck-${d}${r.faveurs[d] ? '' : ' vide'}" data-res="${d}" data-info="Faveurs ${NOMS_DECKS[d]} : paient les cartes du deck ${NOMS_DECKS[d]} ; +1 à chaque pioche dans ce deck."><span class="valeur">${r.faveurs[d]}</span><span class="libelle">${abreviation(d)}</span></span>`).join('')}
+      <span class="ressource reroll${r.rerolls ? '' : ' vide'}" data-res="rerolls" data-info="Relances (reroll) : à la pioche, renvoient les cartes regardées sous le deck et en tirent autant de nouvelles."><span class="valeur">${r.rerolls}</span><span class="libelle">↻</span></span>
     </div>
     ${rendreModificateurs(v, { joueur: j })}
     ${r.mainRevelee && j !== session!.joueur ? `<details class="cimetiere"><summary>Main révélée (${r.mainRevelee.length})</summary><ul>${r.mainRevelee.map((c) => `<li data-apercu="${c.modele}">${echapper(nomModele(c.modele))}</li>`).join('')}</ul></details>` : ''}
@@ -942,12 +968,12 @@ function rendrePion(v: Vue, p: VuePion, ind: Indications): string {
   if (deplacable(v, p)) classes.push('deplacable');
   const atkBase = typeof m?.atk === 'number' ? m.atk : p.atk;
   const marque = p.empereur === 'vrai' ? 'vrai' : p.empereur === 'faux' ? 'faux' : p.empereur === 'inconnu' ? '?' : '';
-  const mots = p.motsCles.map((k) => SYMBOLES_MOTS_CLES[k] ?? '').join(' ');
+  const mots = p.motsCles.map((k) => `<i data-info="${echapper(infoMotCle(k))}">${SYMBOLES_MOTS_CLES[k] ?? echapper(k)}</i>`).join('');
   return `<button class="${classes.join(' ')}" style="grid-row:${debut.ligne};grid-column:${colonne} / span ${p.largeur}" data-action="pion" data-uid="${p.uid}" aria-label="${echapper(p.nom)}">
     <span class="medaillon"><span class="embleme">${EMBLEMES[famille]}</span></span>
     <span class="nom">${echapper(p.nom)}</span>
     ${marque ? `<span class="marque">${marque}</span>` : ''}
-    ${mots ? `<span class="mots" title="${echapper(p.motsCles.join(', '))}">${echapper(mots)}</span>` : ''}
+    ${mots ? `<span class="mots">${mots}</span>` : ''}
     <span class="atk${p.atk > atkBase ? ' plus' : p.atk < atkBase ? ' moins' : ''}">${p.atk}</span>
     <span class="pv${p.pv < p.pvMax ? ' blesse' : ''}">${p.pv}</span>
     ${p.passager ? '<span class="passager" title="Abrite un pion">⌂</span>' : ''}
@@ -1075,7 +1101,7 @@ function draftPioche(v: Vue, moi: IdJoueur): string {
   const faveur = faveursDePioche(v) > 0;
   return `<div class="draft"><span class="sur-titre">${titrePioche(v, moi)} · deck ${NOMS_DECKS[p.deck]}</span><h2>Gardez une carte</h2>
     <p>Les autres retournent sous le deck.${faveur ? ` Vous gagnez ${v.options.faveurALaPioche} faveur ${NOMS_DECKS[p.deck]}.` : ''}</p>
-    <div class="cartes-draft">${p.cartes!.map((c, i) => carteDe(c, { action: 'garder', donnees: { index: i }, largeur: '15rem', classes: ['a-choisir', 'grande'] })).join('')}</div>
+    <div class="cartes-draft">${p.cartes!.map((c, i) => avecLoupe(carteDe(c, { action: 'garder', donnees: { index: i }, largeur: tailleZoomee('15rem', 22, 52), classes: ['a-choisir', 'grande'] }))).join('')}</div>
     <div class="actions">
       <button class="bouton relance deck-${p.deck}" data-action="relancer" ${rerolls ? '' : 'disabled'} title="Les ${p.nombre} cartes retournent sous le deck et ${p.nombre} nouvelles sont tirées.">${icone('relance')} Relancer <span class="reste">${rerolls} restante${rerolls > 1 ? 's' : ''}</span></button>
       <button class="bouton petit" data-action="masquer-surcouche">Voir le plateau</button>
@@ -1096,8 +1122,8 @@ function rendreSurcouche(v: Vue): string {
   } else if (d && moi !== null && decisionEnCartes(d)) {
     const enCartes = d.options.every((o) => 'carte' in o);
     const cartes = enCartes
-      ? d.options.map((o, i) => carteDe((o as { carte: Carte }).carte, { action: 'choisir', donnees: { index: i }, largeur: '14rem', classes: ['a-choisir', 'grande'] }))
-      : (d.cartes ?? []).map((c) => carteDe(c, { largeur: '14rem', classes: ['grande'] }));
+      ? d.options.map((o, i) => avecLoupe(carteDe((o as { carte: Carte }).carte, { action: 'choisir', donnees: { index: i }, largeur: tailleZoomee('14rem', 22, 52), classes: ['a-choisir', 'grande'] })))
+      : (d.cartes ?? []).map((c) => avecLoupe(carteDe(c, { largeur: tailleZoomee('14rem', 22, 52), classes: ['grande'] })));
     cle = `decision:${v.nombreActions}`;
     contenu = `<div class="draft"><span class="sur-titre">Choix à faire</span><h2>${echapper(nomModele(d.modele))}</h2><p>${echapper(d.consigne)}</p>
       <div class="cartes-draft">${cartes.join('')}</div>
@@ -1165,6 +1191,9 @@ function rendreBandeau(v: Vue): string {
   }
   return '';
 }
+
+/** Carte à choisir, avec un bouton 🔍 pour la voir en grand avant de la prendre. */
+const avecLoupe = (carte: string) => `<div class="porte-carte">${carte}<button class="bouton-loupe" data-action="loupe" data-info="Voir en grand : la carte s'affiche en très grand (clic droit aussi).">🔍</button></div>`;
 
 /** Carte d'une main, d'une pioche ou d'un choix. */
 function carteDe(c: Carte, o: OptionsCarte = {}): string {
@@ -1446,8 +1475,16 @@ function cliquerEmplacement(j: IdJoueur, colonne: number): void {
   rendre();
 }
 
-app.addEventListener('click', async (ev) => {
+app.addEventListener('click', (ev) => {
   if (ignorerClic) { ignorerClic = false; return; }
+  const t = ev.target as HTMLElement;
+  // Carte du panneau de détail, d'un cimetière ou d'une main révélée : en grand.
+  const lue = t.closest<HTMLElement>('.detail .carte-jeu, [data-apercu]:not([data-action])');
+  if (lue && !t.closest('[data-action]')) return ouvrirLoupe(lue);
+  void traiterClic(ev);
+});
+
+async function traiterClic(ev: MouseEvent): Promise<void> {
   const cible = (ev.target as HTMLElement).closest<HTMLElement>('[data-action]');
   if (!cible) return;
   const d = cible.dataset;
@@ -1500,10 +1537,18 @@ app.addEventListener('click', async (ev) => {
       return;
     case 'production': return void envoyer({ type: 'choisir_production', batiment: d.batiment!, deck: d.deck as Deck });
     case 'passer': selection = null; return void envoyer({ type: 'passer' });
-    case 'carte':
-      selection = selection?.type === 'carte' && selection.uid === d.uid ? null : { type: 'carte', uid: d.uid! };
+    case 'carte': return ouvrirLoupe(cible);
+    case 'choisir-carte':
+      selection = { type: 'carte', uid: d.uid! };
       rendre();
       return;
+    case 'jouer-carte': return void envoyer({ type: 'jouer_carte', carte: d.uid!, ...xSiBesoin(d.uid!) });
+    case 'loupe': {
+      const carte = cible.parentElement?.querySelector<HTMLElement>('.carte-jeu');
+      if (carte) ouvrirLoupe(carte);
+      return;
+    }
+    case 'zoom': return zoomer(Number(d.pas));
     case 'marquer':
       if (aDefausser.has(d.uid!)) aDefausser.delete(d.uid!); else aDefausser.add(d.uid!);
       rendre();
@@ -1559,7 +1604,7 @@ app.addEventListener('click', async (ev) => {
       return;
     }
   }
-});
+}
 
 app.addEventListener('change', (ev) => {
   const el = ev.target as HTMLInputElement;
@@ -1637,13 +1682,13 @@ function montrerApercu(el: HTMLElement, x: number, y: number): void {
   let html = '';
   if (el.classList.contains('pion') && v) {
     const p = v.pions.find((q) => q.uid === el.dataset.uid);
-    if (p) html = carteHtml(fichePion(p, MODELES.get(p.modele), JETONS.get(p.modele)?.nom), { largeur: '15rem', classes: ['grande'] });
+    if (p) html = carteHtml(fichePion(p, MODELES.get(p.modele), JETONS.get(p.modele)?.nom), { largeur: tailleZoomee('15rem', 40, 64), classes: ['grande'] });
   } else if (el.dataset.apercu) {
     const m = MODELES.get(el.dataset.apercu);
     const b = v?.batiments.find((z) => z.uid === el.dataset.uid);
     if (m) {
       const fiche = ficheModele(m, v?.options.coutAmelioration);
-      html = carteHtml(b ? { ...fiche, pv: b.pv, pvMax: b.pvMax, niveau: b.niveau } : fiche, { largeur: '15rem', classes: ['grande'] });
+      html = carteHtml(b ? { ...fiche, pv: b.pv, pvMax: b.pvMax, niveau: b.niveau } : fiche, { largeur: tailleZoomee('15rem', 40, 64), classes: ['grande'] });
     }
   }
   if (!html) return cacherApercu();
@@ -1672,6 +1717,136 @@ function cacherApercu(): void {
   apercu.classList.remove('visible');
   apercu.dataset.pour = '';
 }
+
+// ---------------------------------------------------------------- loupe : une carte en très grand
+
+const loupe = document.createElement('div');
+loupe.id = 'loupe';
+loupe.hidden = true;
+document.body.appendChild(loupe);
+
+/** Carte à montrer en grand pour un élément de la page : pion, bâtiment, carte d'une main, d'une pioche, d'un cimetière. */
+function carteEnGrand(el: HTMLElement): string {
+  const v = message?.vue;
+  const largeur = tailleZoomee('24rem', 88, 60);
+  const pion = el.closest<HTMLElement>('.pion[data-uid]');
+  if (pion && v) {
+    const p = pionVue(v, pion.dataset.uid!);
+    return p ? carteHtml(fichePion(p, MODELES.get(p.modele), JETONS.get(p.modele)?.nom), { largeur, classes: ['grande'] }) : '';
+  }
+  const carte = el.closest<HTMLElement>('.carte-jeu');
+  if (carte) {
+    const copie = carte.cloneNode(true) as HTMLElement;
+    for (const a of ['data-action', 'role', 'tabindex', 'title']) copie.removeAttribute(a);
+    copie.classList.remove('en-main', 'selection', 'jouable', 'a-choisir', 'marquee');
+    copie.classList.add('grande');
+    copie.style.setProperty('--l', largeur);
+    copie.querySelectorAll<HTMLElement>('.texte').forEach((t) => t.style.removeProperty('--ajuste'));
+    return copie.outerHTML;
+  }
+  const objet = el.closest<HTMLElement>('[data-apercu]');
+  const m = objet && MODELES.get(objet.dataset.apercu!);
+  if (!objet || !m) return '';
+  const b = v?.batiments.find((z) => z.uid === objet.dataset.uid);
+  const fiche = ficheModele(m, v?.options.coutAmelioration);
+  return carteHtml(b ? { ...fiche, pv: b.pv, pvMax: b.pvMax, niveau: b.niveau } : fiche, { largeur, classes: ['grande'] });
+}
+
+/** Sous la carte en grand : ce qu'on peut en faire (la jouer, la garder, la choisir). */
+function actionsLoupe(el: HTMLElement): string {
+  const v = message?.vue;
+  const moi = session?.joueur;
+  const boutons: string[] = [];
+  const carte = el.closest<HTMLElement>('.carte-jeu');
+  if (carte && v && moi !== null && moi !== undefined) {
+    const a = carte.dataset.action;
+    if (a === 'carte') {
+      const c = v.main.find((x) => x.uid === carte.dataset.uid);
+      const m = c && MODELES.get(c.modele);
+      const e = enPhase(v, 'jeu') && v.joueurActif === moi && !v.decision && !v.attente && !bloqueParPioche(v) ? etatVue(v) : null;
+      if (c && m && e) {
+        const injouable = raisonCarteInjouable(m);
+        if (injouable) boutons.push(`<p class="meta">${echapper(injouable)}</p>`);
+        else if (!jouable(e, moi, c, m)) boutons.push('<p class="meta">Ressources insuffisantes.</p>');
+        else if (m.categorie === 'Sort' && !Object.values(m.coutFaveurs).includes('X')) boutons.push(`<button class="bouton principal" data-action="jouer-carte" data-uid="${c.uid}">Jouer ce sort</button>`);
+        else {
+          const libelle = m.categorie === 'Pion' ? 'Poser ce pion : choisir une case' : m.categorie === 'Bâtiment' ? 'Poser ce bâtiment : choisir un emplacement' : 'Choisir X, puis jouer ce sort';
+          boutons.push(`<button class="bouton principal" data-action="choisir-carte" data-uid="${c.uid}">${libelle}</button>`);
+        }
+      }
+    } else if ((a === 'garder' || a === 'choisir') && carte.dataset.index !== undefined) {
+      boutons.push(`<button class="bouton principal" data-action="${a}" data-index="${carte.dataset.index}">${a === 'garder' ? 'Garder cette carte' : 'Choisir cette carte'}</button>`);
+    }
+  }
+  boutons.push('<button class="bouton" data-action="fermer-loupe">Fermer</button>');
+  return boutons.join('');
+}
+
+function ouvrirLoupe(el: HTMLElement): void {
+  const html = carteEnGrand(el);
+  if (!html) return;
+  cacherApercu();
+  cacherInfobulle();
+  const actions = actionsLoupe(el);
+  loupe.dataset.agit = actions.includes('bouton principal') ? 'oui' : '';
+  loupe.innerHTML = `<div class="loupe-fond" data-action="fermer-loupe"></div>
+    <div class="loupe-contenu">${html}<div class="actions">${actions}</div>
+      <p class="aide-loupe">Molette ou touches + et − : taille des cartes · Échap : fermer · survolez un mot-clé pour son effet</p></div>
+    <button class="loupe-fermer" data-action="fermer-loupe" aria-label="Fermer">✕</button>`;
+  loupe.hidden = false;
+  ajusterTextes(loupe);
+  loupe.getBoundingClientRect();
+  loupe.classList.add('ouverte');
+}
+
+function fermerLoupe(): void {
+  loupe.classList.remove('ouverte');
+  loupe.hidden = true;
+  loupe.innerHTML = '';
+  loupe.dataset.agit = '';
+}
+
+/** Le zoom a changé : l'en-tête affiche la nouvelle valeur, les textes des cartes se réajustent. */
+function zoomer(pas: number): void {
+  if (!changerZoom(pas)) return;
+  if (!loupe.hidden) {
+    loupe.querySelectorAll<HTMLElement>('.texte').forEach((t) => t.style.removeProperty('--ajuste'));
+    ajusterTextes(loupe);
+  }
+  rendre();
+}
+
+loupe.addEventListener('click', (ev) => {
+  const t = ev.target as HTMLElement;
+  const a = t.closest<HTMLElement>('[data-action]');
+  if (!a) {
+    if (!t.closest('.carte-jeu, .actions')) fermerLoupe();
+    return;
+  }
+  fermerLoupe();
+  if (a.dataset.action !== 'fermer-loupe') void traiterClic(ev);
+});
+
+loupe.addEventListener('wheel', (ev) => {
+  ev.preventDefault();
+  zoomer(ev.deltaY < 0 ? 1 : -1);
+}, { passive: false });
+
+document.addEventListener('keydown', (ev) => {
+  const t = ev.target as HTMLElement;
+  if (t.closest('input, textarea, select') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.key === 'Escape' && !loupe.hidden) { fermerLoupe(); return; }
+  if (ev.key === '+' || ev.key === '=') zoomer(1);
+  else if (ev.key === '-' || ev.key === '_') zoomer(-1);
+});
+
+/** Clic droit sur une carte, un pion ou un bâtiment : la carte en grand. */
+app.addEventListener('contextmenu', (ev) => {
+  const el = (ev.target as HTMLElement).closest<HTMLElement>('.carte-jeu, .pion[data-uid], [data-apercu]');
+  if (!el) return;
+  ev.preventDefault();
+  ouvrirLoupe(el);
+});
 
 /** Place un élément flottant près du pointeur, du côté où il y a de la place. */
 function placer(el: HTMLElement, x: number, y: number, ecart: number): void {
@@ -1974,6 +2149,9 @@ async function ouvrir(code: string): Promise<void> {
     else retourMenu(texte);
   }
 }
+
+appliquerZoom();
+installerInfobulles();
 
 const parametres = new URLSearchParams(location.search);
 const codeUrl = parametres.get('partie');
