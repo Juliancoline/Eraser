@@ -202,6 +202,8 @@ export interface Contexte {
   /** Cases des cibles de la brique précédente, gardées même si ces cibles ont quitté le plateau. */
   casesPrecedentes?: Case[];
   casesRetirees?: number;
+  /** Sort en cours de résolution : déjà au cimetière, mais il ne peut pas se reprendre lui-même (Exhumation). */
+  carteJouee?: string;
 }
 
 /** Capacité en cours de résolution. Les briques s'appliquent dans l'ordre ; un choix de joueur suspend la tâche. */

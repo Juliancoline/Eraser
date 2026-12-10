@@ -1005,7 +1005,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         return cibles;
       }
       const cimetiere = e.joueurs[j].cimetiere;
-      const possibles = cimetiere.filter((c) => carteCorrespond(c, b.filtre as Record<string, unknown>));
+      const possibles = cimetiere.filter((c) => c.uid !== t.contexte.carteJouee && carteCorrespond(c, b.filtre as Record<string, unknown>));
       if (!possibles.length) { sansCible(x); return null; }
       let carte: Carte;
       if (b.choix === 'aleatoire') carte = possibles[entier(e, possibles.length)];
@@ -1053,7 +1053,9 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         ev.push({ type: 'invocation', joueur: j, pion: p.uid, modele: p.modele, case: { ...c } });
         refs.push({ pion: p.uid });
       }
-      if (cases.length < n) ev.push({ type: 'sans_cible', joueur: j, modele: t.modele });
+      // Aucune case libre : un sort ou un actif qui n'a encore rien fait est refusé (son coût n'est pas perdu).
+      if (cases.length === 0 && n > 0) sansCible(x);
+      else if (cases.length < n) ev.push({ type: 'sans_cible', joueur: j, modele: t.modele });
       return refs;
     }
     case 'deplacer': {

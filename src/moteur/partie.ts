@@ -397,7 +397,7 @@ function jouerCarte(e: Etat, j: IdJoueur, id: string, a: { case?: Case; colonne?
     evenements.push({ type: 'carte_jouee', joueur: j, carte, categorie: 'Sort' });
     for (const cap of m.capacites) {
       if (cap.declencheur !== 'jeu') continue;
-      lancer(e, { joueur: j, modele: m.id, source: null, capacite: cap, declencheur: 'jeu', engage: false, contexte: a.x !== undefined ? { x: a.x } : {} }, evenements);
+      lancer(e, { joueur: j, modele: m.id, source: null, capacite: cap, declencheur: 'jeu', engage: false, contexte: { ...(a.x !== undefined ? { x: a.x } : {}), carteJouee: carte.uid } }, evenements);
     }
   }
   consommerReductions(e, j, carte);
