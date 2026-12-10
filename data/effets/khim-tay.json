@@ -1,0 +1,1181 @@
+{
+  "khim-tay-chevalier": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "mort",
+        "effets": [
+          {
+            "brique": "invoquer",
+            "quoi": "jeton-araignee",
+            "nombre": 1,
+            "ou": "zone_deploiement"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-guerrier": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "mort",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": 2,
+            "deck": "khim_tay"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-archer": {
+    "statut": "traduite",
+    "mots_cles": [
+      "Rayon X"
+    ],
+    "capacites": []
+  },
+  "khim-tay-oracle-de-l-empire": {
+    "statut": "traduite",
+    "mots_cles": [
+      "Scan"
+    ],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "cout": {
+          "effets": [
+            {
+              "brique": "defausser",
+              "joueur": "soi",
+              "nombre": 1,
+              "choix": "proprietaire"
+            }
+          ]
+        },
+        "effets": [
+          {
+            "brique": "piocher",
+            "nombre": 1,
+            "deck": "choix"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-mur": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "largeur",
+            "cases": 3
+          }
+        ]
+      },
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "bloquer_rayon_x"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-tour": {
+    "statut": "traduite",
+    "mots_cles": [
+      "Rayon X"
+    ],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "note": "Point à surveiller : l'actif (phase 5) tombe après la phase d'attaque, et un pion qui a attaqué ne peut pas utiliser son actif. Traduit tel quel ; le jeu signalera qu'il n'a pas d'effet utile.",
+        "effets": [
+          {
+            "brique": "donner_mot_cle",
+            "cible": "soi",
+            "mot_cle": "Double attaque",
+            "duree": "ce_tour"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-mage-de-la-mort": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "invoquer",
+            "quoi": "jeton-araignee",
+            "nombre": 1,
+            "ou": "zone_deploiement"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-inquisiteur": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "elimine",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "dollars",
+            "valeur": 3
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-chroniqueur": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "elimine",
+        "effets": [
+          {
+            "brique": "piocher",
+            "nombre": 1,
+            "deck": "choix"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-geolier": {
+    "statut": "traduite",
+    "mots_cles": [
+      "Magnétique",
+      "Riposte"
+    ],
+    "capacites": []
+  },
+  "khim-tay-revelation": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "regarder_main",
+            "joueur": "adversaire"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-oubli": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "defausser",
+            "joueur": "adversaire",
+            "nombre": 1,
+            "choix": "proprietaire"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-tribut": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "modifier_cout",
+            "cartes": "main",
+            "portee": "prochaine_carte",
+            "valeur": -2,
+            "monnaie": "faveurs",
+            "duree": "ce_tour",
+            "minimum": 0
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-exhumation": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "reprendre_en_main",
+            "source": "cimetiere",
+            "choix": "joueur"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-presage": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "regarder_deck",
+            "nombre": 4,
+            "deck": "choix",
+            "reordonner": true
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-toile": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "invoquer",
+            "quoi": "jeton-araignee",
+            "nombre": 2,
+            "ou": "zone_deploiement"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-silence": {
+    "statut": "a_relire",
+    "question": "Les mots-clés innés (« Passif : Rayon X », etc.) sont-ils des passifs perdus par Silence ? Interprétation retenue : oui, la cible perd aussi ses mots-clés innés, mais garde ceux donnés par d'autres cartes.",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "retirer_capacites",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "tous"
+            },
+            "duree": "jusqu_a_votre_prochain_tour"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-fil-du-destin": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "echanger_position",
+            "a": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "adverse",
+              "filtre": {
+                "sauf_empereurs": true
+              }
+            },
+            "b": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "adverse",
+              "filtre": {
+                "sauf_empereurs": true
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-temple-de-khim-tay": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "khim_tay"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "note": "Point à surveiller : l'actif (phase 5) tombe après la phase de jeu des cartes (phase 3). Traduit tel quel ; le jeu signalera qu'il n'a pas d'effet utile.",
+        "effets": [
+          {
+            "brique": "modifier_cout",
+            "cartes": "main",
+            "portee": "une_carte_main",
+            "valeur": -1,
+            "monnaie": "faveurs",
+            "duree": "ce_tour",
+            "minimum": 0
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-bibliotheque-interdite": {
+    "statut": "traduite",
+    "mots_cles": [
+      "Scan"
+    ],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "khim_tay"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-nid-d-araignees": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "khim_tay"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "cout": {
+          "faveurs": {
+            "khim_tay": 2
+          }
+        },
+        "effets": [
+          {
+            "brique": "invoquer",
+            "quoi": "jeton-araignee",
+            "nombre": 1,
+            "ou": "zone_deploiement"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-ossuaire": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "cout": {
+          "dollars": 2
+        },
+        "effets": [
+          {
+            "brique": "reprendre_en_main",
+            "source": "cimetiere",
+            "filtre": {
+              "categorie": "Pion"
+            },
+            "choix": "aleatoire"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-comptoir-des-augures": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "cout": {
+          "effets": [
+            {
+              "brique": "defausser",
+              "joueur": "soi",
+              "nombre": 1,
+              "choix": "proprietaire"
+            }
+          ]
+        },
+        "effets": [
+          {
+            "brique": "piocher",
+            "nombre": 1,
+            "deck": "choix"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-premiere-epee-de-naa-dry": {
+    "statut": "a_relire",
+    "question": "Si plusieurs pions ont le plus de PV, de qui prend-elle l'ATK ? Interprétation retenue : le joueur choisit parmi eux. Les PV pris sont-ils les PV actuels ou maximum ? Retenu : actuels. Sans autre pion sur le plateau : 0 / 0, elle meurt.",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "arrivee",
+        "effets": [
+          {
+            "brique": "fixer_stats",
+            "cible": "soi",
+            "atk": {
+              "compteur": "atk_max_pv_plateau"
+            },
+            "pv": {
+              "compteur": "max_pv_plateau"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-douaniere-de-naa-dry": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "imposer_deck",
+            "joueur": "adversaire",
+            "deck": "choix",
+            "pioches": 1
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-lame-furtive": {
+    "statut": "a_relire",
+    "question": "La pioche de phase 1 (regarder 3, garder 1) compte-t-elle pour 1 carte piochée ? Interprétation retenue : oui, 1 carte gardée = +1 ATK ; les cartes seulement regardées ne comptent pas. Pas de plafond (point à surveiller).",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "pioche",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "atk": 1
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-chevalier-des-ombres": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "mort",
+        "effets": [
+          {
+            "brique": "detruire_case",
+            "cases": {
+              "qui": "soi",
+              "objet": "case",
+              "zone": "case_de_soi"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-mage-des-cendres": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "allie_meurt",
+        "note": "Pas de plafond (point à surveiller).",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "atk": 1
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "sacrifier",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "sauf_soi": true
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-colosse-de-l-oracle": {
+    "statut": "traduite",
+    "mots_cles": [
+      "Blindé",
+      "Ancré"
+    ],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "reveler_main",
+            "joueur": "adversaire",
+            "duree": "tant_que_en_jeu"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-tisseuse-de-toile": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "echanger_position",
+            "a": "soi",
+            "b": {
+              "qui": "choix",
+              "objet": "jeton",
+              "camp": "allie",
+              "filtre": {
+                "jeton": "jeton-araignee"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-interdit": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "interdire_deck",
+            "joueur": "adversaire",
+            "deck": "choix",
+            "duree": {
+              "tours_adverses": 2
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-effacement": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "defausser",
+            "joueur": "adversaire",
+            "nombre": 2,
+            "choix": "aleatoire"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-grand-tribut": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "modifier_cout",
+            "cartes": "main",
+            "portee": "prochaine_carte",
+            "valeur": -3,
+            "monnaie": "faveurs",
+            "duree": "ce_tour",
+            "minimum": 0
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-resurrection-noire": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "invoquer_du_cimetiere",
+            "filtre": {
+              "categorie": "Pion"
+            },
+            "choix": "joueur",
+            "destination": "zone_deploiement",
+            "gratuit": true
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-couvee": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "invoquer",
+            "quoi": "jeton-araignee",
+            "nombre": 4,
+            "ou": "zone_deploiement"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-observatoire-de-khim-tay": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "khim_tay"
+          }
+        ]
+      },
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "regarder_main",
+            "joueur": "adversaire"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-archives-de-naa-dry": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "cout": {
+          "dollars": 3
+        },
+        "effets": [
+          {
+            "brique": "reprendre_en_main",
+            "source": "cimetiere",
+            "choix": "derniere"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-sanctuaire-des-voiles": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": [
+              "khim_tay",
+              "filitus"
+            ]
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "allie"
+            },
+            "mot_cle": "Camouflage",
+            "duree": "jusqu_a_votre_prochain_tour"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-carrefour-des-destins": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": [
+              "khim_tay",
+              "renanda"
+            ]
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "echanger_position",
+            "a": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "allie"
+            },
+            "b": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "allie"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-dalpha-enfant-de-la-destruction": {
+    "statut": "traduite",
+    "mots_cles": [
+      "Rayon X",
+      "Camouflage",
+      "Explosif"
+    ],
+    "capacites": []
+  },
+  "khim-tay-lila-l-enfant-perdue": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "type": "Créature"
+              }
+            },
+            "atk": 2
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "invoquer",
+            "quoi": "jeton-araignee",
+            "nombre": 3,
+            "ou": "zone_deploiement"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-saa-vie": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "note": "Agit pendant que la carte est en main (réduction de son propre coût de pose), pas seulement en jeu.",
+        "effets": [
+          {
+            "brique": "modifier_cout",
+            "cartes": "cette_carte",
+            "portee": "toutes",
+            "valeur": {
+              "compteur": "cartes_cimetiere_allie",
+              "facteur": -1
+            },
+            "monnaie": "faveurs",
+            "minimum": 0
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "reprendre_en_main",
+            "source": "cimetiere",
+            "choix": "joueur"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-za-lelelele": {
+    "statut": "effet_special",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "immunite",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie"
+            },
+            "degats": "cases_infectees"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "special",
+            "gestionnaire": "khim-tay-za-lelelele",
+            "resume": "Choisir un pion adverse à portée, puis infecter les 4 cases en croix autour de lui (hors zones de déploiement)."
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-sarar": {
+    "statut": "traduite",
+    "mots_cles": [
+      "Camouflage"
+    ],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "note": "Point à surveiller : l'actif (phase 5) tombe après la phase de jeu des cartes (phase 3). Traduit tel quel ; le jeu signalera qu'il n'a pas d'effet utile.",
+        "effets": [
+          {
+            "brique": "modifier_cout",
+            "cartes": "main",
+            "portee": "prochaine_carte",
+            "valeur": "gratuit",
+            "monnaie": "toutes",
+            "duree": "ce_tour"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-servitrice-de-khim-tay": {
+    "statut": "a_relire",
+    "question": "« Le passif et l'actif » d'un pion qui a plusieurs passifs ou des mots-clés : les copie-t-elle tous ? Interprétation retenue : elle copie tous ses passifs (mots-clés innés compris) et son actif, de façon permanente.",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "arrivee",
+        "effets": [
+          {
+            "brique": "copier_capacites",
+            "source": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "tous",
+              "filtre": {
+                "sauf_soi": true
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-vigie-de-l-empire": {
+    "statut": "effet_special",
+    "mots_cles": [
+      "Rayon X"
+    ],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "special",
+            "gestionnaire": "khim-tay-vigie-de-l-empire",
+            "resume": "Peut attaquer une case vide à portée (Rayon X compris) ; la case devient détruite."
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-verite-nue": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "reveler_empereur",
+            "joueur": "adversaire"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-grand-oubli": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "defausser",
+            "joueur": "adversaire",
+            "nombre": "tout"
+          },
+          {
+            "brique": "piocher",
+            "joueur": "adversaire",
+            "nombre": 3,
+            "deck": "aleatoire"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-eclipse": {
+    "statut": "traduite",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "interdire_deck",
+            "joueur": "tous",
+            "deck": "choix",
+            "duree": "partie"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-pacte-des-trois": {
+    "statut": "a_relire",
+    "question": "« Toutes les cartes de votre main » : seulement celles en main au moment du sort, ou aussi celles piochées ensuite ce tour ? Interprétation retenue : toutes les cartes jouées depuis la main ce tour. Les dollars des bâtiments restent dus.",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "modifier_cout",
+            "cartes": "main",
+            "portee": "toutes",
+            "valeur": "gratuit",
+            "monnaie": "faveurs",
+            "duree": "ce_tour"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-trone-de-khim-tay": {
+    "statut": "a_relire",
+    "question": "« Vos cartes Khim Tay » : celles du deck Khim Tay seulement, ou aussi les hybrides d'autres decks qui coûtent des faveurs Khim Tay ? Interprétation retenue : toute carte qui coûte au moins une faveur Khim Tay, réduite d'1 faveur Khim Tay.",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "khim_tay"
+          }
+        ]
+      },
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "modifier_cout",
+            "cartes": {
+              "deck": "khim_tay"
+            },
+            "joueur": "soi",
+            "portee": "toutes",
+            "valeur": -1,
+            "monnaie": "faveurs",
+            "minimum": 0
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-pantheon-des-cendres": {
+    "statut": "a_relire",
+    "question": "« Coût » d'un pion hybride ou universel : interprétation retenue = total des faveurs (toutes couleurs confondues), ou des dollars pour une universelle.",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "invoquer_du_cimetiere",
+            "filtre": {
+              "categorie": "Pion",
+              "cout_max": {
+                "compteur": "niveau_batiment",
+                "facteur": 2
+              }
+            },
+            "choix": "joueur",
+            "destination": "zone_deploiement",
+            "gratuit": true
+          }
+        ]
+      }
+    ]
+  }
+}
