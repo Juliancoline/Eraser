@@ -150,11 +150,21 @@ describe('Ressources, cartes et bâtiments', () => {
     expect(r.etat.pions.find((p) => p.uid === blesse.uid)!.pv).toBeGreaterThan(1);
   });
 
-  it('refuse un pion aux statistiques variables tant que ses effets manquent', () => {
+  it('un pion aux statistiques variables (X) suit son compteur : Titan d\'airain = bâtiments', () => {
     const e = positionVide('jeu');
+    poserBatiment(e, 'filitus-puits-benit', 0, 0);
+    poserBatiment(e, 'filitus-puits-benit', 0, 1);
     const uid = donnerCarte(e, 0, 'filitus-titan-d-airain');
     e.joueurs[0].faveurs.filitus = 10;
-    erreur(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 0, y: 0 } });
+    const apres = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 0, y: 0 } });
+    const titan = apres.pions.find((p) => p.modele === 'filitus-titan-d-airain')!;
+    expect([titan.atk, titan.pv, titan.pvMax]).toEqual([2, 4, 4]);
+    // Sans bâtiment, X = 0 : il est éliminé dès son arrivée.
+    const e2 = positionVide('jeu');
+    const uid2 = donnerCarte(e2, 0, 'filitus-titan-d-airain');
+    e2.joueurs[0].faveurs.filitus = 10;
+    const apres2 = jouer(e2, { type: 'jouer_carte', joueur: 0, carte: uid2, case: { x: 0, y: 0 } });
+    expect(apres2.pions.some((p) => p.modele === 'filitus-titan-d-airain')).toBe(false);
   });
 
   it('pose, améliore et fait produire un bâtiment', () => {

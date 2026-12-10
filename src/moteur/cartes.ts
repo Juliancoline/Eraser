@@ -13,7 +13,7 @@ import effetsFilitus from '../../data/effets/filitus.json' with { type: 'json' }
 import effetsRenanda from '../../data/effets/renanda.json' with { type: 'json' };
 import effetsUniverselles from '../../data/effets/universelles.json' with { type: 'json' };
 
-import { BRIQUES_IMPLEMENTEES, DECLENCHEURS_IMPLEMENTES } from './implementees.ts';
+import { BRIQUES_IMPLEMENTEES, DECLENCHEURS_IMPLEMENTES, GESTIONNAIRES_IMPLEMENTES } from './implementees.ts';
 import { lireMouvement } from './notation.ts';
 import { DECKS } from './types.ts';
 import type { Brique, Capacite, Categorie, Deck, Modele, ModeleJeton, MotCle } from './types.ts';
@@ -45,7 +45,8 @@ export function toutesLesBriques(effets: Brique[]): Brique[] {
 
 function estImplemente(capacites: Capacite[]): boolean {
   return capacites.every((cap) => DECLENCHEURS_IMPLEMENTES.has(cap.declencheur)
-    && toutesLesBriques([...cap.effets, ...(cap.cout?.effets ?? [])]).every((b) => BRIQUES_IMPLEMENTEES.has(b.brique)));
+    && toutesLesBriques([...cap.effets, ...(cap.cout?.effets ?? [])])
+      .every((b) => BRIQUES_IMPLEMENTEES.has(b.brique) || (b.brique === 'special' && GESTIONNAIRES_IMPLEMENTES.has(String(b.gestionnaire)))));
 }
 
 const EXPORT: Record<Deck | 'universelles', CarteExport[]> = {

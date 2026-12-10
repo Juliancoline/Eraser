@@ -55,6 +55,9 @@ export function creerPartie(params: { graine: number; options?: Partial<OptionsR
     file: [],
     limites: {},
     decision: null,
+    empereurRevele: [false, false],
+    rails: [],
+    marionnettes: null,
     resultat: null,
     prochainUid: 1,
     historique: [],
@@ -73,7 +76,12 @@ export function creerPartie(params: { graine: number; options?: Partial<OptionsR
 export interface Resolution { etat: Etat; evenements: Evenement[] }
 
 /** Joueur dont on attend l'action : celui qui doit répondre à un choix, sinon le joueur actif. */
-export const joueurAttendu = (e: Etat): IdJoueur => e.decision?.joueur ?? e.joueurActif;
+export const joueurAttendu = (e: Etat): IdJoueur => e.decision?.joueur ?? (marionnettesActives(e) ? e.marionnettes!.lanceur : e.joueurActif);
+
+/** Marionnettes de chair : ce tour, les déplacements du joueur actif reviennent à l'adversaire. */
+const marionnettesDuTour = (e: Etat) => !!e.marionnettes && e.marionnettes.tour === e.tour && e.marionnettes.lanceur !== e.joueurActif;
+/** Le lanceur des Marionnettes est en train de faire les déplacements du joueur actif. */
+export const marionnettesActives = (e: Etat) => marionnettesDuTour(e) && e.phase === 'combat' && !e.marionnettes!.fini;
 
 export function appliquer(etat: Etat, action: Action): Resolution {
   if (etat.resultat) throw new ErreurRegle('La partie est terminée.');
@@ -216,7 +224,10 @@ function debutTour(e: Etat, j: IdJoueur): Evenement[] {
   e.tour += 1;
   e.joueurActif = j;
   expirer(e, 'debut', e.tour);
-  for (const p of e.pions) { p.aBouge = false; p.attaques = 0; p.actifUtilise = false; p.deplaceApresAttaque = false; }
+  for (const p of e.pions) {
+    p.aBouge = false; p.attaques = 0; p.actifUtilise = false; p.deplaceApresAttaque = false; p.attaquesBonus = 0; p.deplacementsBonus = 0;
+  }
+  if (e.marionnettes && e.marionnettes.tour < e.tour) e.marionnettes = null;
   for (const b of e.batiments) b.actifUtilise = false;
   e.pionsDeplaces = [];
   e.limites = {};
@@ -285,7 +296,10 @@ function passer(e: Etat): Evenement[] {
   const j = e.joueurActif;
   switch (e.phase) {
     case 'jeu': e.phase = 'combat'; return [{ type: 'phase', phase: 'combat' }];
-    case 'combat': e.phase = 'actifs'; return [{ type: 'phase', phase: 'actifs' }];
+    case 'combat':
+      if (marionnettesActives(e)) { e.marionnettes!.fini = true; return []; }
+      e.phase = 'actifs';
+      return [{ type: 'phase', phase: 'actifs' }];
     case 'actifs':
       if (e.joueurs[j].main.length > e.options.tailleMainMax) {
         e.phase = 'defausse';
@@ -321,7 +335,9 @@ function finTour(e: Etat): Evenement[] {
 
 /** Raison pour laquelle une carte ne peut pas être posée (statistiques variables pas encore gérées), ou null. */
 export function raisonCarteInjouable(m: Modele): string | null {
-  if (m.categorie === 'Pion' && (typeof m.atk !== 'number' || typeof m.pv !== 'number')) {
+  // Un pion « X / X » est jouable si une de ses capacités fixe ses statistiques (à l'arrivée ou en continu).
+  const fixe = m.capacites.some((c) => c.effets.some((b) => b.brique === 'fixer_stats'));
+  if (m.categorie === 'Pion' && (typeof m.atk !== 'number' || typeof m.pv !== 'number') && !fixe) {
     return 'Statistiques variables (X) : pas encore jouable.';
   }
   return null;
@@ -401,7 +417,32 @@ function jouerCarte(e: Etat, j: IdJoueur, id: string, a: { case?: Case; colonne?
     }
   }
   consommerReductions(e, j, carte);
+  jouerDeuxFois(e, j, m, carte.uid, a.x, evenements);
   return evenements;
+}
+
+/**
+ * Rouage sacré : la prochaine carte (pion ou sort) jouée ce tour l'est deux fois. Un sort relance tout son effet
+ * (nouveaux choix) ; un pion est suivi d'une copie exacte posée sur une autre case libre de la zone de déploiement.
+ */
+function jouerDeuxFois(e: Etat, j: IdJoueur, m: Modele, carte: string, x: number | undefined, evenements: Evenement[]): void {
+  if (m.categorie === 'Bâtiment') return;
+  const rouage = e.modificateurs.find((mod) => mod.effet.genre === 'rouage' && 'joueur' in mod.cible && mod.cible.joueur === j);
+  if (!rouage) return;
+  e.modificateurs = e.modificateurs.filter((mod) => mod !== rouage);
+  if (m.categorie === 'Sort') {
+    for (const cap of m.capacites) {
+      if (cap.declencheur !== 'jeu') continue;
+      lancer(e, { joueur: j, modele: m.id, source: null, capacite: cap, declencheur: 'jeu', contexte: { ...(x !== undefined ? { x } : {}), carteJouee: carte } }, evenements);
+    }
+    return;
+  }
+  const pion = e.pions.find((p) => p.carte?.uid === carte);
+  if (!pion) return;
+  lancer(e, {
+    joueur: j, modele: rouage.source, source: null, declencheur: 'jeu', contexte: { evenement: { pion: pion.uid } },
+    capacite: { declencheur: 'jeu', effets: [{ brique: 'invoquer', quoi: { qui: 'evenement', objet: 'pion' }, ou: 'zone_deploiement' }] },
+  }, evenements);
 }
 
 function ameliorer(e: Etat, j: IdJoueur, id: string): Evenement[] {
@@ -426,12 +467,16 @@ function pionDu(e: Etat, j: IdJoueur, id: string): Pion {
 /** Le pion peut-il encore faire son déplacement d'une case après avoir attaqué (Archer de Renanda) ? */
 const deplacementApresAttaque = (p: Pion) => p.modes.includes('apres_attaque') && p.attaques > 0 && !p.deplaceApresAttaque;
 
+/** Déplacement gagné par un effet (Meerymah) : utilisé quand le pion a déjà bougé ou attaqué ; il ne compte pas dans la limite. */
+const deplacementBonus = (p: Pion) => (p.deplacementsBonus ?? 0) > 0 && (p.attaques > 0 || p.aBouge);
+
 /** Raison pour laquelle un pion ne peut pas se déplacer maintenant, ou null. */
 export function raisonNePeutPasBouger(e: Etat, p: Pion): string | null {
   if (e.phase !== 'combat') return 'Les déplacements se font en phase de combat.';
   if (p.proprietaire !== e.joueurActif) return 'Pion adverse.';
+  if (marionnettesDuTour(e) && !marionnettesActives(e)) return 'Ce tour, vos déplacements ont été faits par l\'adversaire (Marionnettes de chair).';
   if (p.interdits.includes('deplacer')) return 'Un effet l\'empêche de se déplacer.';
-  const apresAttaque = deplacementApresAttaque(p);
+  const apresAttaque = deplacementApresAttaque(p) || deplacementBonus(p);
   if (p.attaques > 0 && !apresAttaque) return 'A déjà attaqué ce tour.';
   if (p.aBouge && !apresAttaque) return 'Déjà déplacé ce tour.';
   if (p.deplacement.cases === 0) return 'Immobile.';
@@ -444,17 +489,85 @@ export function raisonNePeutPasBouger(e: Etat, p: Pion): string | null {
 }
 
 function destinationsDu(e: Etat, p: Pion): Case[] {
+  const tour = tourDe(e, p);
+  if (tour) return destinations(e, { ...p, x: tour.x, y: tour.y });
+  return [...destinationsNormales(e, p), ...toursAccessibles(e, p).map((t) => ({ x: t.x, y: t.y }))];
+}
+
+function destinationsNormales(e: Etat, p: Pion): Case[] {
+  if (deplacementBonus(p)) return destinations(e, p);
   if (deplacementApresAttaque(p)) return destinations(e, p, { ...p.deplacement, cases: Math.min(1, p.deplacement.cases), saut: false, directions: p.deplacement.saut ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : p.deplacement.directions });
   return destinations(e, p);
 }
 
 export function deplacementsPossibles(e: Etat, id: string): Case[] {
+  const p = trouverPion(e, id);
+  if (!p) return [];
+  const normales = raisonNePeutPasBouger(e, p) ? [] : destinationsDu(e, p);
+  return [...normales, ...destinationsRail(e, p).filter((c) => !normales.some((d) => memeCase(c, d)))];
+}
+
+// ---------------------------------------------------------------- abri (Tour de siège) et rail
+
+const estTourDeSiege = (e: Etat, p: Pion) => capacitesDe(e, p).some((c) => c.effets.some((b) => b.brique === 'special' && b.gestionnaire === 'filitus-tour-de-siege'));
+
+/** Tour de siège qui abrite ce pion (le pion n'est alors plus dans e.pions). */
+function tourDe(e: Etat, p: Pion): Pion | undefined {
+  return e.pions.find((t) => t.passager?.uid === p.uid);
+}
+
+/** Pion du plateau, ou pion abrité dans une Tour de siège (sa position est celle de la Tour). */
+export function trouverPion(e: Etat, id: string): Pion | undefined {
   const p = e.pions.find((x) => x.uid === id);
-  return p && !raisonNePeutPasBouger(e, p) ? destinationsDu(e, p) : [];
+  if (p) return p;
+  const tour = e.pions.find((t) => t.passager?.uid === id);
+  if (!tour) return undefined;
+  tour.passager!.x = tour.x; tour.passager!.y = tour.y;
+  return tour.passager!;
+}
+
+/** Tours de siège alliées, vides, sur une case voisine (en croix) : le pion peut y entrer en s'y déplaçant. */
+function toursAccessibles(e: Etat, p: Pion): Pion[] {
+  if (p.largeur !== 1 || estTourDeSiege(e, p) || p.empereur || tourDe(e, p)) return [];
+  return e.pions.filter((t) => t !== p && t.proprietaire === p.proprietaire && !t.passager && estTourDeSiege(e, t)
+    && casesDu(t).some((c) => Math.abs(c.x - p.x) + Math.abs(c.y - p.y) === 1));
+}
+
+/** Cases où le pion peut glisser le long d'un rail de son propriétaire, sans utiliser son déplacement. */
+function destinationsRail(e: Etat, p: Pion): Case[] {
+  if (e.phase !== 'combat' || p.proprietaire !== e.joueurActif || p.largeur !== 1 || tourDe(e, p)) return [];
+  if (marionnettesDuTour(e) && !marionnettesActives(e)) return [];
+  if (p.interdits.includes('deplacer') || estImmobilise(e, p)) return [];
+  const resultat: Case[] = [];
+  for (const r of (e.rails ?? []).filter((z) => z.joueur === p.proprietaire && z.y === p.y && p.x >= z.x && p.x < z.x + z.longueur)) {
+    for (const dx of [1, -1]) {
+      for (let x = p.x + dx; x >= r.x && x < r.x + r.longueur; x += dx) {
+        if (pionEn(e, x, p.y) || estDetruite(e, x, p.y)) break;
+        if (!resultat.some((c) => c.x === x)) resultat.push({ x, y: p.y });
+      }
+    }
+  }
+  return resultat;
 }
 
 export function attaquesMax(p: Pion): number {
-  return aMotCle(p, 'Double attaque') ? 2 : 1;
+  return (aMotCle(p, 'Double attaque') ? 2 : 1) + (p.attaquesBonus ?? 0);
+}
+
+/** Vigie de l'Empire : cases vides qu'elle peut attaquer (et détruire) sur sa ligne de tir. */
+function ciblesCases(e: Etat, p: Pion): Case[] {
+  const vigie = capacitesDe(e, p).some((c) => c.effets.some((b) => b.brique === 'special' && b.gestionnaire === 'khim-tay-vigie-de-l-empire'));
+  if (!vigie || p.interdits.includes('attaquer')) return [];
+  const resultat: Case[] = [];
+  for (const [dx, dy] of p.portee.directions) {
+    for (let i = 1; i <= p.portee.cases; i++) {
+      const x = p.x + dx * i, y = p.y + dy * i;
+      if (!dansPlateau(x, y)) break;
+      if (pionEn(e, x, y)) { if (aMotCle(p, 'Rayon X')) continue; break; }
+      if (!estDetruite(e, x, y)) resultat.push({ x, y });
+    }
+  }
+  return resultat;
 }
 
 export function raisonNePeutPasAttaquer(e: Etat, p: Pion): string | null {
@@ -466,37 +579,74 @@ export function raisonNePeutPasAttaquer(e: Etat, p: Pion): string | null {
   return null;
 }
 
-export function ciblesPossibles(e: Etat, id: string): { pions: string[]; batiments: string[] } {
+export function ciblesPossibles(e: Etat, id: string): { pions: string[]; batiments: string[]; cases: Case[] } {
   const p = e.pions.find((x) => x.uid === id);
-  if (!p || raisonNePeutPasAttaquer(e, p)) return { pions: [], batiments: [] };
-  return { pions: ciblesPions(e, p).map((q) => q.uid), batiments: ciblesBatiments(e, p).map((b) => b.uid) };
+  if (!p || raisonNePeutPasAttaquer(e, p)) return { pions: [], batiments: [], cases: [] };
+  return { pions: ciblesPions(e, p).map((q) => q.uid), batiments: ciblesBatiments(e, p).map((b) => b.uid), cases: ciblesCases(e, p) };
 }
 
 function deplacer(e: Etat, j: IdJoueur, id: string, vers: Case): Evenement[] {
   exigerPhase(e, 'combat');
-  const p = pionDu(e, j, id);
+  // Pendant les Marionnettes de chair, le lanceur (j) déplace les pions du joueur actif.
+  const p = trouverPion(e, id);
+  if (!p || p.proprietaire !== e.joueurActif || (j !== e.joueurActif && !marionnettesActives(e))) throw new ErreurRegle('Pion introuvable ou adverse.');
+  const de = { x: p.x, y: p.y };
+  // Rail : glissade libre, sans utiliser le déplacement du pion ni la limite du tour.
+  if (destinationsRail(e, p).some((c) => memeCase(c, vers))) {
+    p.x = vers.x;
+    const evenements: Evenement[] = [{ type: 'deplacement', pion: p.uid, de, vers: { ...vers } }];
+    entrerCases(e, p, casesTraversees(e, p, de, false), evenements);
+    declencher(e, p, 'apres_deplacement', evenements);
+    return evenements;
+  }
   const raison = raisonNePeutPasBouger(e, p);
   if (raison) throw new ErreurRegle(raison);
   const possibles = destinationsDu(e, p);
   if (!possibles.some((c) => memeCase(c, vers))) throw new ErreurRegle('Case hors de portée de déplacement.');
-  const de = { x: p.x, y: p.y };
-  const apresAttaque = deplacementApresAttaque(p);
+  const bonus = deplacementBonus(p);
+  const apresAttaque = !bonus && deplacementApresAttaque(p);
+  if (bonus) p.deplacementsBonus = (p.deplacementsBonus ?? 0) - 1;
   if (apresAttaque) p.deplaceApresAttaque = true;
   const saut = p.deplacement.saut && !p.deplaceApresAttaque;
+  const sortie = tourDe(e, p);
+  const entree = sortie ? undefined : toursAccessibles(e, p).find((t) => memeCase(t, vers));
   p.x = vers.x; p.y = vers.y; p.aBouge = true;
-  if (!apresAttaque && !aMotCle(p, 'Rapide') && !e.pionsDeplaces.includes(p.uid)) e.pionsDeplaces.push(p.uid);
+  if (!apresAttaque && !bonus && !aMotCle(p, 'Rapide') && !e.pionsDeplaces.includes(p.uid)) e.pionsDeplaces.push(p.uid);
   const evenements: Evenement[] = [{ type: 'deplacement', pion: p.uid, de, vers: { ...vers } }];
+  if (entree) {
+    // Le pion entre dans la Tour de siège : il quitte le plateau et la suit.
+    e.pions = e.pions.filter((q) => q !== p);
+    entree.passager = p;
+    evenements.push({ type: 'abri', pion: p.uid, tour: entree.uid, entre: true });
+    return evenements;
+  }
+  if (sortie) {
+    sortie.passager = null;
+    e.pions.push(p);
+    evenements.push({ type: 'abri', pion: p.uid, tour: sortie.uid, entre: false });
+  }
   entrerCases(e, p, casesTraversees(e, p, de, saut), evenements);
   declencher(e, p, 'apres_deplacement', evenements);
   return evenements;
 }
 
-function attaquer(e: Etat, j: IdJoueur, id: string, cible: { pion: string } | { batiment: string }): Evenement[] {
+function attaquer(e: Etat, j: IdJoueur, id: string, cibleBrute: { pion: string } | { batiment: string } | { case: Case }): Evenement[] {
   exigerPhase(e, 'combat');
   const p = pionDu(e, j, id);
   const raison = raisonNePeutPasAttaquer(e, p);
   if (raison) throw new ErreurRegle(raison);
   const possibles = ciblesPossibles(e, id);
+  if ('case' in cibleBrute) {
+    // Vigie de l'Empire : l'attaque d'une case vide la détruit.
+    const c = cibleBrute.case;
+    if (!possibles.cases.some((d) => memeCase(c, d))) throw new ErreurRegle('Case hors de portée, occupée ou déjà détruite.');
+    p.attaques += 1;
+    e.casesDetruites.push({ x: c.x, y: c.y });
+    const evenements: Evenement[] = [{ type: 'case_detruite', pion: p.uid, case: { x: c.x, y: c.y } }];
+    for (const q of e.pions) if (q.proprietaire === j && q !== p) declencher(e, q, 'allie_attaque', evenements, { contexte: { evenement: { pion: p.uid } } });
+    return evenements;
+  }
+  const cible = cibleBrute;
   const valide = 'pion' in cible ? possibles.pions.includes(cible.pion) : possibles.batiments.includes(cible.batiment);
   if (!valide) throw new ErreurRegle('Cible hors de portée ou hors de la ligne de tir.');
   const evenements = resoudreAttaque(e, p, cible);

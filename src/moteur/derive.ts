@@ -9,7 +9,9 @@ import type { Batiment, Brique, Capacite, Etat, IdJoueur, MotCle, Pion } from '.
 /** Capacités en vigueur d'un pion ou d'un bâtiment : celles de sa carte (sauf Silence) et celles données par un effet. */
 export function capacitesDe(e: Etat, o: Pion | Batiment): Capacite[] {
   const silence = 'silence' in o && o.silence;
-  const propres = silence ? [] : (MODELES.get(o.modele)?.capacites ?? []);
+  // Un bâtiment devenu pion (Éveil des pierres) perd sa production et son actif.
+  const batimentEveille = 'x' in o && MODELES.get(o.modele)?.categorie === 'Bâtiment';
+  const propres = silence || batimentEveille ? [] : (MODELES.get(o.modele)?.capacites ?? []);
   const donnees = e.modificateurs
     .filter((m) => m.effet.genre === 'capacite' && (('pion' in m.cible && m.cible.pion === o.uid) || ('batiment' in m.cible && m.cible.batiment === o.uid)))
     .map((m) => (m.effet as { capacite: Capacite }).capacite);
@@ -47,6 +49,7 @@ export function recalculer(e: Etat): void {
   for (const p of e.pions) {
     p.silence = e.modificateurs.some((m) => m.effet.genre === 'silence' && visePion(m.cible, p.uid));
   }
+  statistiquesVariables(e);
   const bonus = new Map<string, { atk: number; pv: number; deplacement: number; ajout: Set<MotCle>; retrait: Set<MotCle>; interdits: Set<string>; modes: Set<string>; limite: number | null }>();
   const de = (uid: string) => {
     let b = bonus.get(uid);
@@ -120,4 +123,52 @@ function appliquerBonusPv(o: Pion | Batiment, bonusPv: number, pvMaxBase: number
   if (delta > 0) o.pv += delta;
   o.pv = Math.min(o.pv, o.pvMax);
   o.bonusPv = bonusPv;
+}
+
+/**
+ * Immunités (Sanctuaire inviolable, Za'lelelele) : « degats » = tous les dégâts, « infection » = la perte de PV
+ * des cases infectées, « deplacement » = les déplacements forcés.
+ */
+export function immunise(e: Etat, p: Pion, quoi: 'degats' | 'infection' | 'deplacement'): boolean {
+  const couvre = (degats: unknown, deplacementForce: unknown) => (quoi === 'deplacement' ? !!deplacementForce
+    : degats === true || degats === 'tout' || (quoi === 'infection' && degats === 'cases_infectees'));
+  for (const m of e.modificateurs) {
+    if (m.effet.genre === 'immunite' && visePion(m.cible, p.uid) && couvre(m.effet.degats, m.effet.deplacementForce)) return true;
+  }
+  return auras(e, 'immunite').some((a) => couvre(a.b.degats, a.b.deplacement_force) && ciblesAura(e, a).includes(p));
+}
+
+/** Compteurs des statistiques « X » suivies en continu (Titan d'airain, Amalgame des damnés). */
+function compteurContinu(e: Etat, p: Pion, v: unknown): number | null {
+  if (typeof v === 'number') return v;
+  if (!v || typeof v !== 'object' || !('compteur' in v)) return null;
+  const c = v as { compteur: string; facteur?: number; max?: number };
+  const j = p.proprietaire;
+  let n: number;
+  if (c.compteur === 'batiments_allies') {
+    n = e.batiments.filter((b) => b.proprietaire === j).length + e.pions.filter((q) => q.proprietaire === j && q.types.includes('Pion bâtiment')).length;
+  } else if (c.compteur === 'pions_cimetiere_allie') {
+    n = e.joueurs[j].cimetiere.filter((x) => MODELES.get(x.modele)?.categorie === 'Pion').length;
+  } else return null;
+  n *= c.facteur ?? 1;
+  return c.max !== undefined ? Math.min(n, c.max) : n;
+}
+
+/**
+ * Aura fixer_stats sur soi : ATK et PV maximum suivent le compteur ; les dégâts déjà subis restent déduits
+ * (les PV varient de la même quantité que le maximum). À 0 PV, le pion est éliminé par retirerMorts.
+ */
+function statistiquesVariables(e: Etat): void {
+  for (const p of e.pions) {
+    if (p.silence) continue;
+    for (const cap of MODELES.get(p.modele)?.capacites ?? []) {
+      if (cap.declencheur !== 'aura') continue;
+      for (const b of cap.effets) {
+        if (b.brique !== 'fixer_stats' || b.cible !== 'soi') continue;
+        const atk = compteurContinu(e, p, b.atk), pv = compteurContinu(e, p, b.pv);
+        if (atk !== null) p.base.atk = atk;
+        if (pv !== null && pv !== p.base.pvMax) { p.pv += pv - p.base.pvMax; p.base.pvMax = pv; }
+      }
+    }
+  }
 }

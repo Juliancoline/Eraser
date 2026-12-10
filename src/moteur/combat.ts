@@ -1,6 +1,6 @@
 // Dégâts et attaques. Les éliminations et leurs déclencheurs sont traités ensuite par effets.ts (retirerMorts).
 
-import { auras, ciblesAura } from './derive.ts';
+import { auras, ciblesAura, immunise } from './derive.ts';
 import { aMotCle, casesAutour, pionEn } from './geometrie.ts';
 import { estEmpereur, estPionBatiment } from './selection.ts';
 import type { Batiment, CibleAttaque, Etat, Evenement, Pion } from './types.ts';
@@ -59,6 +59,9 @@ export function infliger(e: Etat, instance: Instance): Evenement {
   const victime = garde ?? instance.victime;
   const redirige = garde ? { redirige: instance.victime.uid } : {};
   let montant = instance.montant;
+  if (estPion(victime) && montant > 0 && immunise(e, victime, 'degats')) {
+    return { type: 'degats', victime: victime.uid, montant: 0, source, raison, annule: 'Immunité', ...redirige };
+  }
   if (estPion(victime) && montant > 0 && aMotCle(victime, 'Bouclier')) {
     victime.base.motsCles = victime.base.motsCles.filter((m) => m !== 'Bouclier');
     e.modificateurs = e.modificateurs.filter((m) => !(m.effet.genre === 'mot_cle' && m.effet.mot === 'Bouclier' && 'pion' in m.cible && m.cible.pion === victime.uid));

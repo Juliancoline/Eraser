@@ -7,12 +7,12 @@
 import catalogue from '../../data/effets/catalogue.json' with { type: 'json' };
 import { infliger as infligerInstance } from './combat.ts';
 import { JETONS, MODELES } from './cartes.ts';
-import { auras, capacitesDe, recalculer } from './derive.ts';
+import { auras, capacitesDe, immunise, recalculer } from './derive.ts';
 import {
   adversaire, casesDu, dansPlateau, dansZoneDeploiement, estDetruite, memeCase, pionEn, rangeeAbsolue, TAILLE,
 } from './geometrie.ts';
 import { de, entier } from './hasard.ts';
-import { HUIT_DIRECTIONS, ORTHOGONALES } from './notation.ts';
+import { HUIT_DIRECTIONS, lireMouvement, ORTHOGONALES } from './notation.ts';
 import {
   batimentDe, candidats, carteCorrespond, casesDeRef, casesSource, colonneSource, dansMoitie, dansUneZoneDeploiement,
   lireSelecteur, memeRef, objetSource, pionDe,
@@ -48,6 +48,7 @@ export function creerPion(e: Etat, n: NouveauPion): Pion {
     types: [...n.types], carte: n.carte, empereur: n.empereur, aBouge: false, attaques: 0, actifUtilise: false,
     base: { atk: n.atk, pvMax: n.pv, deplacement: n.deplacement, portee: n.portee, motsCles: [...n.motsCles], types: [...n.types] },
     bonusPv: 0, silence: false, interdits: [], modes: [], deplaceApresAttaque: false, cumuls: {}, blessePar: null,
+    attaquesBonus: 0, deplacementsBonus: 0, passager: null,
   };
   e.pions.push(p);
   return p;
@@ -55,7 +56,9 @@ export function creerPion(e: Etat, n: NouveauPion): Pion {
 
 export function pionDepuisModele(m: Modele, proprietaire: IdJoueur, c: Case, carte: Carte | null): NouveauPion {
   return {
-    modele: m.id, nom: m.nom, proprietaire, x: c.x, y: c.y, largeur: m.largeur, atk: Number(m.atk), pv: Number(m.pv),
+    // Statistiques « X » : provisoirement 0 / 1, fixées aussitôt par la capacité de la carte (arrivée ou aura).
+    modele: m.id, nom: m.nom, proprietaire, x: c.x, y: c.y, largeur: m.largeur,
+    atk: typeof m.atk === 'number' ? m.atk : 0, pv: typeof m.pv === 'number' ? m.pv : 1,
     deplacement: m.deplacement, portee: m.portee, motsCles: m.motsCles, types: m.types, carte, empereur: null,
   };
 }
@@ -346,10 +349,12 @@ function compteur(x: Exec, nom: string): number {
     case 'cases_retirees': return t.contexte.casesRetirees ?? 0;
     case 'pv_cible': { const p = t.contexte.precedentes.map((r) => pionDe(e, r)).find(Boolean); return p?.pv ?? 0; }
     case 'pv_restants_sacrifie': return t.contexte.pvSacrifie ?? 0;
-    case 'max_pv_plateau': return Math.max(0, ...e.pions.map((p) => p.pv));
+    // Première épée de Naä Dry : le pion qui a le plus de PV, Empereurs et elle-même exclus.
+    case 'max_pv_plateau': return Math.max(0, ...e.pions.filter((p) => !p.empereur && p.uid !== t.source).map((p) => p.pv));
     case 'atk_max_pv_plateau': {
-      const max = Math.max(0, ...e.pions.map((p) => p.pv));
-      return Math.max(0, ...e.pions.filter((p) => p.pv === max).map((p) => p.atk));
+      const autres = e.pions.filter((p) => !p.empereur && p.uid !== t.source);
+      const max = Math.max(0, ...autres.map((p) => p.pv));
+      return Math.max(0, ...autres.filter((p) => p.pv === max).map((p) => p.atk));
     }
     default: throw new ErreurRegle(`Compteur inconnu : ${nom}`);
   }
@@ -479,6 +484,14 @@ export function retirerMorts(e: Etat, ev: Evenement[]): void {
   const empereursTombes = new Set<IdJoueur>();
   e.pions = e.pions.filter((p) => p.pv > 0);
   e.batiments = e.batiments.filter((b) => b.pv > 0);
+  for (const tour of pionsMorts) {
+    const passager = tour.passager;
+    if (!passager) continue;
+    tour.passager = null;
+    passager.x = tour.x; passager.y = tour.y;
+    e.pions.push(passager);
+    ev.push({ type: 'abri', pion: passager.uid, tour: tour.uid, entre: false });
+  }
   const disparus = new Set([...pionsMorts, ...batimentsMorts].map((o) => o.uid));
   e.modificateurs = e.modificateurs.filter((m) => !(('pion' in m.cible && disparus.has(m.cible.pion)) || ('batiment' in m.cible && disparus.has(m.cible.batiment))));
 
@@ -541,7 +554,7 @@ function lancerElimine(e: Etat, k: Pion, objet: 'pion' | 'batiment', victime: Pi
 export function entrerCases(e: Etat, p: Pion, cases: Case[], ev: Evenement[]): void {
   for (const c of cases) {
     if (p.pv <= 0) return;
-    if (e.casesInfectees.some((i) => memeCase(i, c)) && !p.types.includes('Corrompu')) {
+    if (e.casesInfectees.some((i) => memeCase(i, c)) && !p.types.includes('Corrompu') && !immunise(e, p, 'infection')) {
       p.pv -= 1;
       ev.push({ type: 'perte_pv', cible: p.uid, montant: 1, raison: 'infection' });
     }
@@ -596,6 +609,7 @@ const libre = (e: Etat, p: Pion, x: number, y: number) => casesDu({ x, y, largeu
 function pousser(e: Etat, p: Pion, dx: number, dy: number, cases: number, ev: Evenement[]): number {
   const de = { x: p.x, y: p.y };
   let n = 0;
+  if (immunise(e, p, 'deplacement')) return 0;
   while (n < cases && libre(e, p, p.x + dx, p.y + dy)) { p.x += dx; p.y += dy; n++; }
   if (n > 0) apresDeplacementForce(e, p, de, ev);
   return n;
@@ -611,7 +625,7 @@ function apresDeplacementForce(e: Etat, p: Pion, de: Case, ev: Evenement[], saut
 /** Un pion qu'un effet adverse ne peut pas déplacer (Ancré). */
 const deplacable = (e: Etat, j: IdJoueur) => (r: Ref) => {
   const p = pionDe(e, r);
-  return !!p && (p.proprietaire === j || !p.motsCles.includes('Ancré'));
+  return !!p && (p.proprietaire === j || !p.motsCles.includes('Ancré')) && !immunise(e, p, 'deplacement');
 };
 
 // ---------------------------------------------------------------- emplacements
@@ -661,6 +675,143 @@ function ajouterModificateur(x: Exec, cible: Ref | { joueur: IdJoueur }, effet: 
   if (!c) return;
   e.modificateurs.push({ id: uid(e, 'm'), cible: c, effet, source: t.modele, joueur: t.joueur, expire: expiration(e, duree, t.joueur, proprietaire) });
   x.ev.push({ type: 'modificateur', joueur: t.joueur, modele: t.modele, cible: c, genre: effet.genre });
+}
+
+// ---------------------------------------------------------------- cartes invoquées sans les jouer
+
+/** Coût total d'une carte pour les filtres « coûtant N ou moins » : faveurs de toutes couleurs, ou dollars d'une universelle. */
+function coutTotal(m: Modele): number {
+  return m.coutDollars + Object.values(m.coutFaveurs).reduce<number>((s, v) => s + (typeof v === 'number' ? v : 0), 0);
+}
+
+/**
+ * Pose gratuitement un pion pris dans le cimetière (invoquer_du_cimetiere) ou dans la main (jouer_gratuitement),
+ * sur une case libre de la zone de déploiement. Le pion arrive comme s'il était joué : ses effets « à l'arrivée » ont lieu.
+ */
+function invoquerCarte(x: Exec, b: Brique): Ref[] | null {
+  const { e, t, ev } = x;
+  const j = t.joueur;
+  const filtre = { ...(b.filtre as Record<string, unknown> ?? {}) };
+  const max = filtre.cout_max !== undefined ? valeur(x, filtre.cout_max) : Infinity;
+  delete filtre.cout_max;
+  const depuisMain = b.brique === 'jouer_gratuitement';
+  const pile = depuisMain ? e.joueurs[j].main : e.joueurs[j].cimetiere;
+  const posable = (c: Carte) => {
+    const m = MODELES.get(c.modele);
+    return !!m && m.categorie === 'Pion' && typeof m.atk === 'number' && typeof m.pv === 'number' && carteCorrespond(c, filtre) && coutTotal(m) <= max
+      && casesEmplacement(x, b.destination).some((d) => casesDu({ ...d, largeur: m.largeur }).every((z) => caseLibre(e, z)));
+  };
+  const possibles = pile.filter(posable);
+  if (!possibles.length) { sansCible(x); return null; }
+  const carte = b.choix === 'aleatoire'
+    ? possibles[entier(e, possibles.length)]
+    : possibles[demander(x, { consigne: `Choisissez le pion ${depuisMain ? 'de votre main' : 'de votre cimetière'} à poser.`, options: possibles.map((c) => ({ carte: c })) })];
+  const m = MODELES.get(carte.modele)!;
+  const cases = casesEmplacement(x, b.destination).filter((d) => casesDu({ ...d, largeur: m.largeur }).every((z) => caseLibre(e, z)));
+  const [c] = choisirCases(x, cases, 1, `Choisissez la case de ${m.nom}`);
+  const index = pile.findIndex((z) => z.uid === carte.uid);
+  pile.splice(index, 1);
+  const p = creerPion(e, pionDepuisModele(m, j, c, carte));
+  ev.push({ type: 'invocation', joueur: j, pion: p.uid, modele: p.modele, case: { ...c } });
+  recalculer(e);
+  declencher(e, p, 'arrivee', ev);
+  return [{ pion: p.uid }];
+}
+
+// ---------------------------------------------------------------- effets spéciaux (gestionnaires par carte)
+
+function executerSpecial(x: Exec, b: Brique): Ref[] | null {
+  const { e, t, ev } = x;
+  const j = t.joueur;
+  switch (b.gestionnaire) {
+    // Lus en continu par partie.ts : attaque d'une case vide (Vigie), abri (Tour de siège).
+    case 'khim-tay-vigie-de-l-empire':
+    case 'filitus-tour-de-siege':
+      return null;
+    case 'hera-marionnettes-de-chair': {
+      const tour = prochainTourDe(e, adversaire(j));
+      e.marionnettes = { lanceur: j, tour, fini: false };
+      ev.push({ type: 'controle', joueur: j, tour });
+      return null;
+    }
+    case 'hera-usurpation': {
+      const cases = casesEmplacement(x, 'zone_deploiement').filter((c) => caseLibre(e, c));
+      if (!cases.length) { sansCible(x); return null; }
+      const [c] = choisirCases(x, cases, 1, 'Choisissez la case du nouveau Faux-Empereur');
+      const o = e.options.empereur;
+      const p = creerPion(e, {
+        modele: 'empereur', nom: 'Empereur', proprietaire: j, x: c.x, y: c.y, largeur: 1, atk: o.atk, pv: o.pv,
+        deplacement: lireMouvement(o.deplacement), portee: lireMouvement(o.portee), motsCles: [], types: ['Empereur'], carte: null, empereur: 'faux',
+      });
+      ev.push({ type: 'invocation', joueur: j, pion: p.uid, modele: 'empereur', case: { ...c } });
+      // Mélange face cachée : l'adversaire ne sait plus lequel est le vrai, même après Vérité nue.
+      e.empereurRevele ??= [false, false];
+      e.empereurRevele[j] = false;
+      return [{ pion: p.uid }];
+    }
+    case 'hera-eveil-des-pierres': {
+      const refs: Ref[] = [];
+      const rangee1 = rangeeAbsolue(j, 1), rangee2 = rangeeAbsolue(j, 2);
+      for (const bat of e.batiments.filter((z) => z.proprietaire === j).sort((a, c) => a.colonne - c.colonne)) {
+        const col = bat.colonne;
+        if (!caseLibre(e, { x: col, y: rangee1 })) continue;
+        const y = caseLibre(e, { x: col, y: rangee2 }) ? rangee2 : rangee1;
+        const m = MODELES.get(bat.modele)!;
+        e.batiments = e.batiments.filter((z) => z !== bat);
+        const p = creerPion(e, {
+          modele: bat.modele, nom: m.nom, proprietaire: j, x: col, y, largeur: 1, atk: bat.pv, pv: bat.pvMax,
+          deplacement: lireMouvement(0), portee: lireMouvement('1 H V'), motsCles: [], types: ['Pion bâtiment'], carte: bat.carte, empereur: null,
+        });
+        p.pv = bat.pv;
+        ev.push({ type: 'eveil', batiment: bat.uid, pion: p.uid });
+        entrerCases(e, p, [{ x: col, y: rangee1 }, ...(y === rangee2 ? [{ x: col, y: rangee2 }] : [])], ev);
+        refs.push({ pion: p.uid });
+      }
+      if (!refs.length) sansCible(x);
+      return refs;
+    }
+    case 'hera-echange-des-ames': {
+      const mien = designer(x, { qui: 'choix', objet: 'empereur', camp: 'allie' }, 'Choisissez votre Empereur').map((r) => pionDe(e, r)).find(Boolean);
+      const sien = designer(x, { qui: 'choix', objet: 'empereur', camp: 'adverse' }, 'Choisissez l\'Empereur adverse').map((r) => pionDe(e, r)).find(Boolean);
+      if (!mien || !sien) return null;
+      [mien.pv, sien.pv] = [sien.pv, mien.pv];
+      for (const p of [mien, sien]) {
+        if (p.pv > p.pvMax) p.base.pvMax += p.pv - p.pvMax;
+        ev.push({ type: 'stats', cible: p.uid });
+      }
+      return [{ pion: mien.uid }, { pion: sien.uid }];
+    }
+    case 'filitus-compagnon-d-airain': {
+      const soi = objetSource(e, x.o);
+      if (!soi || !('x' in soi)) return null;
+      const n = soi.cumuls[t.modele] ?? 0;
+      if (n === 0) { sansCible(x); return null; }
+      const cibles = designer(x, { qui: 'choix', objet: 'pion', camp: 'allie', zone: 'adjacent', filtre: { sauf_soi: true } }, 'Choisissez le pion qui reçoit les bonus');
+      const p = cibles.map((r) => pionDe(e, r)).find(Boolean);
+      if (!p) return cibles;
+      soi.base.atk -= n; soi.base.pvMax -= n; soi.pv -= n;
+      soi.cumuls[t.modele] = 0;
+      p.base.atk += n; p.base.pvMax += n; p.pv += n;
+      ev.push({ type: 'stats', cible: soi.uid, atk: -n, pv: -n });
+      ev.push({ type: 'stats', cible: p.uid, atk: n, pv: n });
+      return cibles;
+    }
+    case 'renanda-rail': {
+      const longueur = 6;
+      const departs = Array.from({ length: TAILLE * (TAILLE - longueur + 1) }, (_, i) => ({ x: i % (TAILLE - longueur + 1), y: Math.floor(i / (TAILLE - longueur + 1)) }));
+      const d = departs[demander(x, { consigne: `Choisissez la première case du rail (il couvre ${longueur} cases vers la droite).`, options: departs.map((c) => ({ case: c })) })];
+      e.rails ??= [];
+      e.rails.push({ joueur: j, y: d.y, x: d.x, longueur });
+      ev.push({ type: 'rail_pose', joueur: j, cases: Array.from({ length: longueur }, (_, i) => ({ x: d.x + i, y: d.y })) });
+      return null;
+    }
+    case 'renanda-rouage-sacre':
+      ajouterModificateur(x, { joueur: j }, { genre: 'rouage' }, 'ce_tour');
+      return null;
+    default:
+      ev.push({ type: 'effet_non_implemente', joueur: j, source: t.source ?? t.modele, modele: t.modele, brique: `special:${String(b.gestionnaire)}` });
+      return null;
+  }
 }
 
 // ---------------------------------------------------------------- briques
@@ -1234,6 +1385,84 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       t.effets.splice(t.index + 1, 0, ...suite);
       return null;
     }
+
+    case 'immunite': {
+      // En aura (Za'lelelele), lue par derive.ts (immunise) ; ici, l'immunité temporaire (Sanctuaire inviolable).
+      if (t.declencheur === 'aura') return null;
+      const cibles = designer(x, b.cible, 'Choisissez le pion protégé');
+      const degats = b.degats === true ? 'tout' as const : b.degats === 'cases_infectees' ? 'cases_infectees' as const : null;
+      for (const r of cibles) ajouterModificateur(x, r, { genre: 'immunite', degats, deplacementForce: !!b.deplacement_force }, b.duree);
+      return cibles;
+    }
+    case 'copier_capacites': {
+      const cibles = designer(x, b.source, 'Choisissez le pion dont les capacités sont copiées', { cible: false });
+      const modele = cibles.map((r) => pionDe(e, r)).find(Boolean);
+      const soi = objetSource(e, x.o);
+      if (!modele || !soi || !('x' in soi)) return cibles;
+      for (const cap of capacitesDe(e, modele)) {
+        if (cap.declencheur === 'en_main' || cap.declencheur === 'jeu') continue;
+        ajouterModificateur(x, { pion: soi.uid }, { genre: 'capacite', capacite: structuredClone(cap), restants: null }, null);
+      }
+      for (const mot of modele.base.motsCles) if (!soi.base.motsCles.includes(mot)) soi.base.motsCles.push(mot);
+      return cibles;
+    }
+    case 'invoquer_du_cimetiere':
+    case 'jouer_gratuitement':
+      return invoquerCarte(x, b);
+    case 'reveler_empereur': {
+      for (const q of joueursVises(t, b.joueur ?? 'adversaire')) {
+        e.empereurRevele ??= [false, false];
+        e.empereurRevele[q] = true;
+        const vrai = e.pions.find((p) => p.proprietaire === q && p.empereur === 'vrai');
+        if (vrai) ev.push({ type: 'empereur_revele', joueur: q, pion: vrai.uid });
+      }
+      return null;
+    }
+    case 'deplacer_piege': {
+      // Les pièges que ce joueur voit : les siens, et ceux de l'adversaire s'il les voit (Navigatrice des brumes).
+      const voit = auras(e, 'voir_pieges').some((a) => a.porteur.proprietaire === j);
+      const pieges = e.pieges.filter((g) => g.proprietaire === j || voit);
+      if (!pieges.length) { sansCible(x); return null; }
+      const g = pieges[demander(x, { consigne: 'Choisissez le piège à déplacer.', options: pieges.map((z) => ({ case: { x: z.x, y: z.y } })) })];
+      const n = valeur(x, b.cases ?? 1);
+      const possibles = Array.from({ length: TAILLE * TAILLE }, (_, i) => ({ x: i % TAILLE, y: Math.floor(i / TAILLE) }))
+        .filter((c) => Math.abs(c.x - g.x) + Math.abs(c.y - g.y) <= n && !(c.x === g.x && c.y === g.y))
+        .filter((c) => !dansUneZoneDeploiement(e, c.y) && caseLibre(e, c) && !e.pieges.some((z) => z.x === c.x && z.y === c.y));
+      if (!possibles.length) { sansCible(x); return null; }
+      const vers = possibles[demander(x, { consigne: 'Choisissez la nouvelle case du piège.', options: possibles.map((c) => ({ case: c })) })];
+      const de0 = { x: g.x, y: g.y };
+      g.x = vers.x; g.y = vers.y;
+      ev.push({ type: 'piege_deplace', joueur: j, proprietaire: g.proprietaire, de: de0, vers: { ...vers } });
+      return null;
+    }
+    case 'attaques_supplementaires': {
+      const cibles = designer(x, b.cible ?? 'soi', 'Choisissez le pion');
+      for (const r of cibles) {
+        const p = pionDe(e, r);
+        if (!p) continue;
+        p.attaquesBonus = (p.attaquesBonus ?? 0) + valeur(x, b.nombre ?? 1);
+        p.deplacementsBonus = (p.deplacementsBonus ?? 0) + valeur(x, b.deplacement ?? 0);
+      }
+      return cibles;
+    }
+    case 'avancer': {
+      // Vers le camp adverse, en commençant par les pions les plus avancés pour qu'ils ne bloquent pas les autres.
+      const cibles = designer(x, b.cible, 'Choisissez le pion qui avance');
+      const n = valeur(x, b.cases ?? 1);
+      const pions = cibles.map((r) => pionDe(e, r)).filter((p): p is Pion => !!p && p.deplacement.cases > 0 && !p.interdits.includes('deplacer'));
+      for (const p of pions.sort((a, c) => (a.proprietaire === 0 ? c.y - a.y : a.y - c.y))) {
+        const dy = p.proprietaire === 0 ? 1 : -1;
+        const de0 = { x: p.x, y: p.y };
+        let k = 0;
+        while (k < n && libre(e, p, p.x, p.y + dy)) { p.y += dy; k++; }
+        if (k === 0) continue;
+        ev.push({ type: 'deplacement_force', pion: p.uid, de: de0, vers: { x: p.x, y: p.y } });
+        entrerCases(e, p, casesTraversees(e, p, de0, false), ev);
+        declencher(e, p, 'apres_deplacement', ev);
+      }
+      return cibles;
+    }
+    case 'special': return executerSpecial(x, b);
 
     // Briques d'aura : appliquées en continu par derive.ts, combat.ts, geometrie.ts et partie.ts.
     case 'largeur': case 'bonus_degats': case 'bonus_pieges': case 'rediriger_degats': case 'bloquer_rayon_x':

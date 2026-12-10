@@ -167,7 +167,7 @@ function recevoir(m: Message): void {
   if (m.vue.phase !== 'defausse') aDefausser = new Set();
   if (m.vue.phase !== 'placement') placementVrai = null;
   if (selection?.type === 'carte' && !m.vue.main.some((c) => c.uid === selection!.uid)) selection = null;
-  if (selection?.type === 'pion' && !m.vue.pions.some((p) => p.uid === selection!.uid)) selection = null;
+  if (selection?.type === 'pion' && !pionVue(m.vue, selection.uid)) selection = null;
   if (selection?.type === 'batiment' && !m.vue.batiments.some((b) => b.uid === selection!.uid)) selection = null;
   rendre();
 }
@@ -300,13 +300,20 @@ function decrire(ev: Evenement): string | null {
     case 'modificateur': return `${nomModele(ev.modele)} → ${texteCibleModificateur(ev.cible)} : ${LIBELLES_MODIFICATEURS[ev.genre] ?? ev.genre}.`;
     case 'main_regardee': return `${sujet(ev.joueur, 'regarde', 'regardez')} la main de ${nomJoueur(ev.cible, false)}.`;
     case 'echange_cartes': return `${sujet(ev.joueur, 'échange', 'échangez')} une carte avec l'adversaire.`;
+    case 'case_detruite': return `${nom(ev.pion)} détruit la case ${nomCase(ev.case)}.`;
+    case 'empereur_revele': return `Le vrai Empereur de ${nomJoueur(ev.joueur, false)} est révélé (${(() => { const p = message?.vue.pions.find((x) => x.uid === ev.pion); return p ? nomCase(p) : 'éliminé'; })()}).`;
+    case 'rail_pose': return `${sujet(ev.joueur, 'pose', 'posez')} un rail de ${nomCase(ev.cases[0])} à ${nomCase(ev.cases[ev.cases.length - 1])}.`;
+    case 'piege_deplace': return `${sujet(ev.joueur, 'déplace', 'déplacez')} un piège${ev.de && ev.vers ? ` de ${nomCase(ev.de)} à ${nomCase(ev.vers)}` : ''}.`;
+    case 'abri': return `${nom(ev.pion)} ${ev.entre ? 'entre dans' : 'sort de'} ${nom(ev.tour)}.`;
+    case 'controle': return `${sujet(ev.joueur, 'fera', 'ferez')} les déplacements du prochain tour adverse (Marionnettes de chair).`;
+    case 'eveil': return `${nom(ev.batiment)} devient un pion bâtiment.`;
     case 'deck_reordonne': return `${sujet(ev.joueur, 'réordonne', 'réordonnez')} ${ev.nombre} cartes du deck ${NOMS_DECKS[ev.deck]}.`;
     case 'amelioration': return `${sujet(ev.joueur, 'améliore', 'améliorez')} ${nom(ev.batiment)} au niveau ${ev.niveau}.`;
     case 'deplacement': return `${nom(ev.pion)} : ${nomCase(ev.de)} → ${nomCase(ev.vers)}.`;
     case 'attaque': return `${nom(ev.pion)} attaque ${'pion' in ev.cible ? nom(ev.cible.pion) : nom(ev.cible.batiment)}.`;
     case 'degats': {
       const raison = ev.raison === 'riposte' ? ' (Riposte)' : ev.raison === 'explosion' ? ' (Explosif)' : ev.raison === 'piege' ? ' (piège)' : '';
-      if (ev.annule) return `${nom(ev.victime)} : le Bouclier annule les dégâts${raison}.`;
+      if (ev.annule) return `${nom(ev.victime)} : ${ev.annule === 'Bouclier' ? 'le Bouclier annule' : 'immunisé contre'} les dégâts${raison}.`;
       return `${nom(ev.victime)} subit ${ev.montant} dégât${ev.montant > 1 ? 's' : ''}${raison}${ev.reduit ? ' (Blindé)' : ''}${ev.redirige ? ` à la place de ${nom(ev.redirige)}` : ''}.`;
     }
     case 'elimination': return `${nomModele(ev.modele)} (${nomJoueur(ev.proprietaire, false)}) est éliminé.`;
@@ -328,6 +335,8 @@ interface Indications {
   deplacements: Case[];
   ciblesPions: Set<string>;
   ciblesBatiments: Set<string>;
+  /** Cases vides attaquables (Vigie de l'Empire). */
+  ciblesCases: Case[];
   poses: Case[];
   emplacements: number[];
   /** Pendant un choix : index de l'option pour chaque objet cliquable (« p:uid », « b:uid », « c:x,y »). */
@@ -335,7 +344,7 @@ interface Indications {
 }
 
 function indications(v: Vue): Indications {
-  const vides: Indications = { deplacements: [], ciblesPions: new Set(), ciblesBatiments: new Set(), poses: [], emplacements: [], choix: new Map() };
+  const vides: Indications = { deplacements: [], ciblesPions: new Set(), ciblesBatiments: new Set(), ciblesCases: [], poses: [], emplacements: [], choix: new Map() };
   const moi = session?.joueur;
   if (moi === null || moi === undefined || v.resultat) return vides;
   if (v.decision) {
@@ -346,7 +355,7 @@ function indications(v: Vue): Indications {
     });
     return vides;
   }
-  if (v.joueurActif !== moi || v.attente) return vides;
+  if ((v.joueurActif !== moi && !v.controle) || v.attente) return vides;
   const e = etatPourIndices(v);
   if (v.phase === 'placement' && !v.empereursPlaces[moi]) {
     vides.poses = casesDeploiement(e, moi, 1).filter((c) => !(placementVrai && placementVrai.x === c.x && placementVrai.y === c.y));
@@ -362,9 +371,12 @@ function indications(v: Vue): Indications {
   }
   if (selection?.type === 'pion' && v.phase === 'combat') {
     vides.deplacements = deplacementsPossibles(e, selection.uid);
-    const c = ciblesPossibles(e, selection.uid);
-    vides.ciblesPions = new Set(c.pions);
-    vides.ciblesBatiments = new Set(c.batiments);
+    if (!v.controle) {
+      const c = ciblesPossibles(e, selection.uid);
+      vides.ciblesPions = new Set(c.pions);
+      vides.ciblesBatiments = new Set(c.batiments);
+      vides.ciblesCases = c.cases;
+    }
   }
   return vides;
 }
@@ -525,6 +537,8 @@ function rendrePlateau(v: Vue, ind: Indications): string {
       if (ind.poses.some((c) => c.x === x && c.y === y)) classes.push('pose');
       if (placementVrai && placementVrai.x === x && placementVrai.y === y) classes.push('choisie');
       if (ind.choix.has(`c:${x},${y}`)) classes.push('option');
+      if (ind.ciblesCases.some((c) => c.x === x && c.y === y)) classes.push('cible-case');
+      if (v.rails.some((r) => r.y === y && x >= r.x && x < r.x + r.longueur)) classes.push('rail');
       const piege = v.pieges.find((z) => z.x === x && z.y === y);
       if (piege) classes.push('piege');
       const titre = piege ? ` title="Piège (${echapper(piege.type)}) de ${echapper(nomJoueur(piege.proprietaire, false))}"` : '';
@@ -571,6 +585,9 @@ function consigne(v: Vue): string {
   if (moi === null) return `<h2>Spectateur</h2><p>Phase : ${LIBELLES_PHASES[v.phase]}.</p>`;
   if (!message!.sieges[1]) return `<h2>En attente</h2><p>Envoyez le lien ou le code <strong>${echapper(session!.code)}</strong> à votre adversaire.</p>`;
   if (v.decision) return rendreDecision(v.decision);
+  if (v.controle) {
+    return `<h2>Marionnettes de chair</h2><p>Vous faites les déplacements de ${echapper(nomJoueur(v.joueurActif, false))} ce tour : cliquez un de ses pions puis une case verte (jusqu'à ${v.options.deplacementsParTour} pions). Il gardera ses attaques.</p><div class="actions"><button class="bouton principal" data-action="passer">Rendre la main</button></div>`;
+  }
   if (v.attente) return `<h2>En attente</h2><p>${echapper(nomJoueur(v.attente.joueur))} doit faire un choix (${echapper(nomModele(v.attente.modele))}).</p>`;
   if (v.joueurActif !== moi) {
     const p = v.pioche;
@@ -650,13 +667,14 @@ function rendreDetail(v: Vue): string {
   const moi = session!.joueur;
   const monTour = moi !== null && v.joueurActif === moi && !v.resultat && !v.decision && !v.attente;
   if (selection?.type === 'pion') {
-    const p = v.pions.find((x) => x.uid === selection!.uid);
+    const p = pionVue(v, selection.uid);
     if (!p) return '';
     const m = MODELES.get(p.modele);
     let boutons = '';
     if (monTour && p.proprietaire === moi) {
       if (v.phase === 'combat') {
-        const raison = raisonNePeutPasBouger(e, e.pions.find((x) => x.uid === p.uid)!);
+        const reel = e.pions.find((x) => x.uid === p.uid) ?? e.pions.find((x) => x.passager?.uid === p.uid)?.passager;
+        const raison = reel ? raisonNePeutPasBouger(e, reel) : null;
         if (raison && !p.aBouge) boutons += `<p class="meta">${echapper(raison)}</p>`;
       }
       if (v.phase === 'actifs') boutons += boutonsActifs(e, p.uid, m);
@@ -666,7 +684,8 @@ function rendreDetail(v: Vue): string {
       <dt>Déplacement</dt><dd>${notation(p.deplacement)}</dd><dt>Portée</dt><dd>${notation(p.portee)}</dd>
       ${p.motsCles.length ? `<dt>Mots-clés</dt><dd>${echapper(p.motsCles.join(', '))}</dd>` : ''}
       <dt>Case</dt><dd>${nomCase(p)}</dd></dl>
-      ${m ? `<p class="effet">${echapper(m.effet)}</p>` : ''}${rendreModificateurs(v, { pion: p.uid })}${boutons}</div>`;
+      ${m ? `<p class="effet">${echapper(m.effet)}</p>` : ''}${rendreModificateurs(v, { pion: p.uid })}
+      ${p.passager ? `<p>Abrite : <button class="bouton petit" data-action="pion" data-uid="${p.passager.uid}">${echapper(p.passager.nom)}</button> (cliquez pour le faire sortir)</p>` : ''}${boutons}</div>`;
   }
   if (selection?.type === 'batiment') {
     const b = v.batiments.find((x) => x.uid === selection!.uid) as Batiment | undefined;
@@ -740,6 +759,11 @@ function rendreMain(v: Vue): string {
   })).join('') || '<p class="meta">Aucune carte.</p>'}</div></div>`;
 }
 
+/** Pion de la vue, y compris un pion abrité dans une Tour de siège. */
+function pionVue(v: Vue, uid: string): VuePion | undefined {
+  return v.pions.find((x) => x.uid === uid) ?? (v.pions.find((x) => x.passager?.uid === uid)?.passager as VuePion | undefined);
+}
+
 // ---------------------------------------------------------------- interactions
 
 function cliquerCase(x: number, y: number): void {
@@ -752,8 +776,12 @@ function cliquerCase(x: number, y: number): void {
     if (i !== undefined) envoyer({ type: 'choisir', option: i });
     return;
   }
-  if (v.joueurActif !== moi) return;
+  if (v.joueurActif !== moi && !v.controle) return;
   const ici = (l: Case[]) => l.some((c) => c.x === x && c.y === y);
+  if (selection?.type === 'pion' && ici(ind.ciblesCases)) {
+    envoyer({ type: 'attaquer', pion: selection.uid, cible: { case: { x, y } } });
+    return;
+  }
   if (v.phase === 'placement') {
     if (!ici(ind.poses)) return;
     if (!placementVrai) { placementVrai = { x, y }; rendre(); return; }
@@ -794,6 +822,11 @@ function cliquerPion(uid: string): void {
     return;
   }
   const p = v.pions.find((x) => x.uid === uid);
+  if (selection?.type === 'pion' && p && indications(v).deplacements.some((c) => c.x === p.x && c.y === p.y)) {
+    // Entrer dans une Tour de siège alliée : la case de destination est celle de la Tour.
+    envoyer({ type: 'deplacer', pion: selection.uid, vers: { x: p.x, y: p.y } });
+    return;
+  }
   if (selection?.type === 'carte' && p) {
     // Un clic sur un pion pendant la pose : traiter comme un clic sur sa case.
     cliquerCase(p.x, p.y);

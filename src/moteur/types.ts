@@ -136,7 +136,15 @@ export interface Pion {
   cumuls: Record<string, number>;
   /** Dernier pion qui lui a infligé des dégâts (pour « quand il élimine »). */
   blessePar: string | null;
+  /** Attaques et déplacements gagnés ce tour par un effet (Meerymah), en plus des règles normales. */
+  attaquesBonus?: number;
+  deplacementsBonus?: number;
+  /** Pion allié abrité dans ce pion (Tour de siège) : il n'est plus sur le plateau et suit la Tour. */
+  passager?: Pion | null;
 }
+
+/** Rail (Renanda) : cases d'une rangée où les pions de son propriétaire glissent librement. */
+export interface Rail { joueur: IdJoueur; y: number; x: number; longueur: number }
 
 export interface Batiment {
   uid: string;
@@ -172,7 +180,11 @@ export type EffetTemporaire =
   | { genre: 'capacite'; capacite: Capacite; restants: number | null }
   | { genre: 'imposer_deck'; deck: Deck }
   | { genre: 'interdire_deck'; deck: Deck }
-  | { genre: 'reduction'; carte: string | null; prochaine: boolean; valeur: number | 'gratuit'; monnaie: 'faveurs' | 'toutes'; deck?: string };
+  | { genre: 'reduction'; carte: string | null; prochaine: boolean; valeur: number | 'gratuit'; monnaie: 'faveurs' | 'toutes'; deck?: string }
+  /** Ni dégâts (tous, ou seulement ceux des cases infectées), ni déplacement forcé. */
+  | { genre: 'immunite'; degats: 'tout' | 'cases_infectees' | null; deplacementForce: boolean }
+  /** Rouage sacré : la prochaine carte (pion ou sort) jouée ce tour est jouée deux fois. */
+  | { genre: 'rouage' };
 
 /** Effet temporaire ou rattaché à un objet (Fièvre, Silence, mot-clé jusqu'à votre prochain tour…). */
 export interface Modificateur {
@@ -333,6 +345,11 @@ export interface Etat {
   limites: Record<string, number>;
   /** Choix attendu d'un joueur : plus aucune autre action n'est possible avant sa réponse. */
   decision: Decision | null;
+  /** Empereurs dont l'identité a été révélée à l'adversaire (Vérité nue). */
+  empereurRevele?: [boolean, boolean];
+  rails?: Rail[];
+  /** Marionnettes de chair : pendant ce tour, le lanceur fait les déplacements du joueur actif. */
+  marionnettes?: { lanceur: IdJoueur; tour: number; fini: boolean } | null;
   resultat: Resultat | null;
   prochainUid: number;
   /** Toutes les actions appliquées depuis la création : avec la graine et les options, elles suffisent à rejouer la partie. */
@@ -351,7 +368,7 @@ export type Action =
   | { type: 'jouer_carte'; joueur: IdJoueur; carte: string; case?: Case; colonne?: number; x?: number }
   | { type: 'ameliorer'; joueur: IdJoueur; batiment: string }
   | { type: 'deplacer'; joueur: IdJoueur; pion: string; vers: Case }
-  | { type: 'attaquer'; joueur: IdJoueur; pion: string; cible: CibleAttaque }
+  | { type: 'attaquer'; joueur: IdJoueur; pion: string; cible: CibleAttaque | { case: Case } }
   | { type: 'activer'; joueur: IdJoueur; source: string; capacite?: number }
   | { type: 'choisir'; joueur: IdJoueur; option: number }
   | { type: 'passer'; joueur: IdJoueur }
@@ -395,7 +412,14 @@ export type Evenement =
   | { type: 'amelioration'; joueur: IdJoueur; batiment: string; niveau: number }
   | { type: 'deplacement'; pion: string; de: Case; vers: Case }
   | { type: 'attaque'; pion: string; cible: CibleAttaque }
-  | { type: 'degats'; victime: string; montant: number; source: string; raison: 'attaque' | 'explosion' | 'riposte' | 'effet' | 'piege'; annule?: 'Bouclier'; reduit?: 'Blindé'; redirige?: string }
+  | { type: 'case_detruite'; pion: string; case: Case }
+  | { type: 'empereur_revele'; joueur: IdJoueur; pion: string }
+  | { type: 'rail_pose'; joueur: IdJoueur; cases: Case[] }
+  | { type: 'piege_deplace'; joueur: IdJoueur; proprietaire: IdJoueur; de: Case | null; vers: Case | null }
+  | { type: 'abri'; pion: string; tour: string; entre: boolean }
+  | { type: 'controle'; joueur: IdJoueur; tour: number }
+  | { type: 'eveil'; batiment: string; pion: string }
+  | { type: 'degats'; victime: string; montant: number; source: string; raison: 'attaque' | 'explosion' | 'riposte' | 'effet' | 'piege'; annule?: 'Bouclier' | 'Immunité'; reduit?: 'Blindé'; redirige?: string }
   | { type: 'elimination'; victime: string; modele: string; proprietaire: IdJoueur; batiment?: boolean }
   | { type: 'defausse'; joueur: IdJoueur; cartes: Carte[] }
   | { type: 'fin_tour'; joueur: IdJoueur }

@@ -7,7 +7,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MODELES, NOMS_DECKS, toutesLesBriques } from '../src/moteur/cartes.ts';
-import { BRIQUES_IMPLEMENTEES, DECLENCHEURS_IMPLEMENTES } from '../src/moteur/implementees.ts';
+import { BRIQUES_IMPLEMENTEES, DECLENCHEURS_IMPLEMENTES, GESTIONNAIRES_IMPLEMENTES } from '../src/moteur/implementees.ts';
 import type { Deck, Modele } from '../src/moteur/types.ts';
 
 const racine = join(import.meta.dirname, '..');
@@ -37,7 +37,9 @@ function manquants(m: Modele): string[] {
   const liste = new Set<string>();
   for (const cap of m.capacites) {
     if (!DECLENCHEURS_IMPLEMENTES.has(cap.declencheur)) liste.add(`déclencheur ${cap.declencheur}`);
-    for (const b of toutesLesBriques(cap.effets)) if (!BRIQUES_IMPLEMENTEES.has(b.brique)) liste.add(b.brique);
+    for (const b of toutesLesBriques(cap.effets)) {
+      if (b.brique === 'special') { if (!GESTIONNAIRES_IMPLEMENTES.has(String(b.gestionnaire))) liste.add(`spécial ${String(b.gestionnaire)}`); } else if (!BRIQUES_IMPLEMENTEES.has(b.brique)) liste.add(b.brique);
+    }
   }
   return [...liste];
 }

@@ -3,9 +3,10 @@
 // choix en cours de l'adversaire et graine restent cachés.
 
 import { auras } from './derive.ts';
+import { marionnettesActives } from './partie.ts';
 import type {
   Batiment, Carte, Case, Deck, Decision, Etat, Evenement, IdJoueur, Modificateur, OptionsRegles, Phase, Piege, Pion,
-  ProductionEnAttente, Resultat,
+  ProductionEnAttente, Rail, Resultat,
 } from './types.ts';
 
 export interface VuePion extends Omit<Pion, 'empereur'> {
@@ -48,6 +49,10 @@ export interface Vue {
   modificateurs: Modificateur[];
   /** Choix demandé à ce joueur. */
   decision: Decision | null;
+  /** Rails posés (Renanda). */
+  rails: Rail[];
+  /** Marionnettes de chair : ce joueur fait en ce moment les déplacements du joueur actif. */
+  controle: boolean;
   /** Un choix est attendu de l'autre joueur. */
   attente: { joueur: IdJoueur; modele: string } | null;
   resultat: Resultat | null;
@@ -83,7 +88,7 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
     productionEnAttente: e.productionEnAttente,
     pions: e.pions.map((p) => ({
       ...p,
-      empereur: p.empereur && (p.proprietaire === moi || finie ? p.empereur : 'inconnu'),
+      empereur: p.empereur && (p.proprietaire === moi || finie || e.empereurRevele?.[p.proprietaire] ? p.empereur : 'inconnu'),
     })),
     batiments: e.batiments,
     joueurs: e.joueurs.map((j, i) => ({
@@ -96,6 +101,8 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
     casesInfectees: e.casesInfectees,
     pieges: e.pieges.filter((p) => p.proprietaire === moi || voit || finie),
     modificateurs: e.modificateurs.filter((m) => !('joueur' in m.cible) || m.cible.joueur === moi || m.effet.genre !== 'reduction'),
+    rails: e.rails ?? [],
+    controle: moi !== null && marionnettesActives(e) && e.marionnettes!.lanceur === moi,
     decision: e.decision && e.decision.joueur === moi ? e.decision : null,
     attente: e.decision && e.decision.joueur !== moi ? { joueur: e.decision.joueur, modele: e.decision.modele } : null,
     resultat: e.resultat,
@@ -111,6 +118,7 @@ export function evenementsPour(evenements: Evenement[], moi: IdJoueur | null): E
     if (ev.type === 'carte_gardee' && ev.joueur !== moi) return { ...ev, carte: CACHEE };
     if (ev.type === 'pioche_effet' && ev.joueur !== moi) return { ...ev, carte: CACHEE };
     if (ev.type === 'piege_pose' && ev.joueur !== moi) return { ...ev, case: null };
+    if (ev.type === 'piege_deplace' && ev.joueur !== moi && ev.proprietaire !== moi) return { ...ev, de: null, vers: null };
     if (ev.type === 'choix' && ev.joueur !== moi && ev.option && 'carte' in ev.option) return { ...ev, option: null };
     if (ev.type === 'echange_cartes' && moi === null) return { ...ev, donnee: CACHEE, recue: CACHEE };
     return ev;
@@ -131,7 +139,8 @@ export function etatPourIndices(v: Vue): Etat {
     batiments: v.batiments,
     joueurs: v.joueurs.map((j, i) => ({ main: i === v.moi ? v.main : [], cimetiere: j.cimetiere, dollars: j.dollars, faveurs: j.faveurs })) as Etat['joueurs'],
     pionsDeplaces: v.pionsDeplaces, casesDetruites: v.casesDetruites, casesInfectees: v.casesInfectees, resultat: v.resultat,
-    pieges: v.pieges, modificateurs: v.modificateurs, file: [], limites: {}, decision: v.decision,
+    pieges: v.pieges, modificateurs: v.modificateurs, file: [], limites: {}, decision: v.decision, rails: v.rails,
+    marionnettes: v.controle && v.moi !== null ? { lanceur: v.moi, tour: v.tour, fini: false } : null,
     prochainUid: 0, historique: [],
   };
 }

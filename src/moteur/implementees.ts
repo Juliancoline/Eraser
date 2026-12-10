@@ -10,6 +10,14 @@ export const BRIQUES_IMPLEMENTEES: ReadonlySet<string> = new Set([
   'echanger_mains', 'echanger_carte_main', 'invoquer', 'deplacer', 'repousser', 'attirer', 'echanger_position',
   'teleporter', 'infecter', 'desinfecter', 'poser_piege', 'voir_pieges', 'detruire_case', 'largeur',
   'bloquer_rayon_x', 'zone_deploiement', 'ameliorer_batiment', 'detruire_batiment', 'declencher_actif', 'lancer_de',
+  'immunite', 'copier_capacites', 'invoquer_du_cimetiere', 'jouer_gratuitement', 'reveler_empereur', 'deplacer_piege',
+  'attaques_supplementaires', 'avancer',
+]);
+
+/** Effets spéciaux (brique « special ») qui ont leur gestionnaire dans effets.ts et partie.ts, par id de carte. */
+export const GESTIONNAIRES_IMPLEMENTES: ReadonlySet<string> = new Set([
+  'khim-tay-vigie-de-l-empire', 'hera-marionnettes-de-chair', 'hera-usurpation', 'hera-eveil-des-pierres', 'hera-echange-des-ames',
+  'filitus-compagnon-d-airain', 'filitus-tour-de-siege', 'renanda-rail', 'renanda-rouage-sacre',
 ]);
 
 export const DECLENCHEURS_IMPLEMENTES: ReadonlySet<string> = new Set([
