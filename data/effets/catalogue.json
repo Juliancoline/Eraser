@@ -1,0 +1,684 @@
+{
+  "version": 1,
+  "description": "Vocabulaire des effets structurés. Le moteur et l'outil de vérification lisent ce fichier ; docs/briques.md l'explique.",
+  "declencheurs": {
+    "jeu": "Le sort est joué (seul déclencheur d'un Sort).",
+    "arrivee": "Le pion arrive sur le plateau (posé depuis la main, invoqué, réinvoqué).",
+    "mort": "Ce pion meurt.",
+    "debut_tour": "Au début du tour de son propriétaire (phase 2).",
+    "actif": "Actif, activé en phase 5 (au plus un par pion et par bâtiment et par tour).",
+    "aura": "Effet continu tant que la carte est en jeu (pion sur le plateau, bâtiment posé).",
+    "elimine": "Ce pion élimine un pion ou un bâtiment (filtre possible via condition).",
+    "apres_attaque": "Après chacune des attaques de ce pion.",
+    "inflige_degats": "Ce pion inflige des dégâts à un pion (attaque ou Riposte).",
+    "apres_deplacement": "Après chacun des déplacements de ce pion (phase 4 ou effet).",
+    "entre_sur_case": "Ce pion entre sur une case (chaque case parcourue).",
+    "deplace_par_effet": "Ce pion est déplacé par un effet (repousser, attirer, échanger, téléporter).",
+    "pion_meurt": "Un pion meurt (n'importe lequel, filtré par condition).",
+    "allie_meurt": "Un pion allié (autre que celui-ci) meurt.",
+    "allie_soigne": "Un pion allié est soigné.",
+    "allie_attaque": "Un autre pion allié attaque.",
+    "pioche": "Son propriétaire pioche une carte.",
+    "piege_declenche": "Un pion adverse déclenche un piège."
+  },
+  "mots_cles": [
+    "Rapide",
+    "Riposte",
+    "Bouclier",
+    "Camouflage",
+    "Vol",
+    "Explosif",
+    "Double attaque",
+    "Scan",
+    "Rayon X",
+    "Ancré",
+    "Blindé",
+    "Magnétique"
+  ],
+  "selecteur": {
+    "qui": [
+      "soi",
+      "choix",
+      "tous",
+      "aleatoire",
+      "evenement",
+      "cible_attaque",
+      "cible_precedente"
+    ],
+    "objet": [
+      "pion",
+      "empereur",
+      "pion_ou_empereur",
+      "batiment",
+      "batiment_ou_pion_batiment",
+      "case",
+      "piege",
+      "jeton"
+    ],
+    "camp": [
+      "allie",
+      "adverse",
+      "tous"
+    ],
+    "zone": [
+      "plateau",
+      "portee",
+      "adjacent",
+      "adjacent_8",
+      "ligne_droite",
+      "distance",
+      "colonne_batiment",
+      "zone_deploiement",
+      "moitie_alliee",
+      "hors_deploiement",
+      "case_de_soi"
+    ],
+    "champs": [
+      "qui",
+      "objet",
+      "camp",
+      "zone",
+      "distance",
+      "nombre",
+      "filtre"
+    ],
+    "filtres": [
+      "type",
+      "sans_type",
+      "sauf_soi",
+      "sauf_empereurs",
+      "jeton",
+      "infectee",
+      "vide",
+      "pas_pion_batiment",
+      "categorie",
+      "cout_max",
+      "rarete_de_soi"
+    ]
+  },
+  "joueurs": [
+    "soi",
+    "adversaire",
+    "tous"
+  ],
+  "durees": [
+    "ce_tour",
+    "jusqu_a_votre_prochain_tour",
+    "fin_de_son_prochain_tour",
+    "prochain_tour_adverse",
+    "tant_que_en_jeu",
+    "partie"
+  ],
+  "compteurs": [
+    "niveau_batiment",
+    "x_choisi",
+    "cases_infectees",
+    "cartes_cimetiere_allie",
+    "pions_cimetiere_allie",
+    "batiments_allies",
+    "types_faveurs_possedes",
+    "cases_retirees",
+    "pv_cible",
+    "pv_restants_sacrifie",
+    "max_pv_plateau",
+    "atk_max_pv_plateau"
+  ],
+  "briques": {
+    "infliger": {
+      "requis": [
+        "cible",
+        "valeur"
+      ],
+      "options": [
+        "zone_autour",
+        "source"
+      ],
+      "description": "Inflige des dégâts (Bouclier et Blindé s'appliquent)."
+    },
+    "perdre_pv": {
+      "requis": [
+        "cible",
+        "valeur"
+      ],
+      "options": [],
+      "description": "Fait perdre des PV sans que ce soient des dégâts d'attaque (infection, Fièvre). Voir question G2."
+    },
+    "soigner": {
+      "requis": [
+        "cible",
+        "valeur"
+      ],
+      "options": [],
+      "description": "Rend des PV, sans dépasser le maximum. valeur \"complet\" = soin total."
+    },
+    "eliminer": {
+      "requis": [
+        "cible"
+      ],
+      "options": [],
+      "description": "Élimine directement."
+    },
+    "sacrifier": {
+      "requis": [
+        "cible"
+      ],
+      "options": [],
+      "description": "Le propriétaire élimine son propre pion (déclenche « à la mort »)."
+    },
+    "modifier_stats": {
+      "requis": [
+        "cible"
+      ],
+      "options": [
+        "atk",
+        "pv",
+        "deplacement",
+        "duree",
+        "max_cumul",
+        "non_cumulable"
+      ],
+      "description": "Ajoute (ou retire) ATK, PV, déplacement. En aura : bonus continu."
+    },
+    "fixer_stats": {
+      "requis": [
+        "cible"
+      ],
+      "options": [
+        "atk",
+        "pv"
+      ],
+      "description": "Fixe ATK et PV à une valeur (nombre ou compteur)."
+    },
+    "multiplier_stats": {
+      "requis": [
+        "cible",
+        "facteur"
+      ],
+      "options": [],
+      "description": "Multiplie ATK et PV."
+    },
+    "donner_mot_cle": {
+      "requis": [
+        "cible",
+        "mot_cle"
+      ],
+      "options": [
+        "duree"
+      ],
+      "description": "Donne un mot-clé (rend aussi un Bouclier perdu)."
+    },
+    "retirer_mot_cle": {
+      "requis": [
+        "cible",
+        "mot_cle"
+      ],
+      "options": [
+        "duree"
+      ],
+      "description": "Retire un mot-clé."
+    },
+    "mot_cle_aleatoire": {
+      "requis": [
+        "cible"
+      ],
+      "options": [
+        "si_deja",
+        "devient_type"
+      ],
+      "description": "Lance 1d12 (table de CLAUDE.md) et donne le mot-clé ; si_deja : effets si déjà acquis."
+    },
+    "changer_types": {
+      "requis": [
+        "cible",
+        "types"
+      ],
+      "options": [
+        "remplacer"
+      ],
+      "description": "Ajoute des types, ou les remplace si remplacer = true."
+    },
+    "retirer_capacites": {
+      "requis": [
+        "cible"
+      ],
+      "options": [
+        "duree"
+      ],
+      "description": "La cible perd ses passifs et ses actifs."
+    },
+    "copier_capacites": {
+      "requis": [
+        "source"
+      ],
+      "options": [],
+      "description": "Ce pion gagne les passifs et l'actif de la source."
+    },
+    "bonus_degats": {
+      "requis": [
+        "contre"
+      ],
+      "options": [
+        "valeur",
+        "facteur"
+      ],
+      "description": "Aura : dégâts supplémentaires (ou multipliés) contre une catégorie de cibles (empereur, batiment)."
+    },
+    "rediriger_degats": {
+      "requis": [
+        "de",
+        "vers"
+      ],
+      "options": [
+        "duree"
+      ],
+      "description": "Les dégâts subis par « de » sont subis par « vers » à sa place."
+    },
+    "immunite": {
+      "requis": [
+        "cible"
+      ],
+      "options": [
+        "degats",
+        "deplacement_force",
+        "duree"
+      ],
+      "description": "La cible ne subit pas de dégâts et/ou ne peut pas être déplacée."
+    },
+    "interdire": {
+      "requis": [
+        "cible",
+        "actions"
+      ],
+      "options": [
+        "duree",
+        "condition"
+      ],
+      "description": "Interdit des actions : deplacer, attaquer, actif, jouer_sort, piocher_deck."
+    },
+    "donner_capacite": {
+      "requis": [
+        "cible",
+        "capacite"
+      ],
+      "options": [
+        "duree"
+      ],
+      "description": "Donne à la cible une capacité temporaire (par exemple perdre 1 PV au début de chacun de ses tours). capacite : une capacité complète."
+    },
+    "limiter_deplacement": {
+      "requis": [
+        "cible",
+        "cases"
+      ],
+      "options": [
+        "duree"
+      ],
+      "description": "Le déplacement de la cible est limité à N cases."
+    },
+    "deplacement_special": {
+      "requis": [
+        "cible",
+        "mode"
+      ],
+      "options": [
+        "duree"
+      ],
+      "description": "Change la façon de se déplacer : sauter (par-dessus les pions), apres_attaque (1 case après avoir attaqué)."
+    },
+    "attaques_supplementaires": {
+      "requis": [
+        "cible",
+        "nombre"
+      ],
+      "options": [
+        "deplacement",
+        "limite_par_tour"
+      ],
+      "description": "Attaques (et déplacements) en plus ce tour."
+    },
+    "gagner": {
+      "requis": [
+        "ressource",
+        "valeur"
+      ],
+      "options": [
+        "deck",
+        "joueur"
+      ],
+      "description": "Gagne des dollars ou des faveurs. deck : un deck, une liste au choix, \"choix\", \"aleatoire_d4\" ou \"tous\"."
+    },
+    "modifier_cout": {
+      "requis": [
+        "cartes",
+        "valeur"
+      ],
+      "options": [
+        "joueur",
+        "duree",
+        "portee",
+        "minimum",
+        "monnaie"
+      ],
+      "description": "Change le coût en faveurs. valeur \"gratuit\" = coût 0. portee : prochaine_carte, toutes, une_carte_main."
+    },
+    "jouer_gratuitement": {
+      "requis": [
+        "source",
+        "filtre"
+      ],
+      "options": [
+        "destination",
+        "choix",
+        "duree"
+      ],
+      "description": "Pose ou joue une carte sans payer : depuis la main, le cimetière ou une pioche."
+    },
+    "piocher": {
+      "requis": [
+        "nombre"
+      ],
+      "options": [
+        "deck",
+        "joueur",
+        "condition"
+      ],
+      "description": "Pioche des cartes (carte du dessus, voir question G1). deck : \"choix\", \"aleatoire\", \"tous\" (une par deck) ou un deck."
+    },
+    "chercher": {
+      "requis": [
+        "filtre"
+      ],
+      "options": [
+        "deck",
+        "destination"
+      ],
+      "description": "Prend dans un deck la première carte qui correspond au filtre."
+    },
+    "defausser": {
+      "requis": [
+        "joueur",
+        "nombre"
+      ],
+      "options": [
+        "choix"
+      ],
+      "description": "Défausse. nombre \"tout\" = toute la main. choix : proprietaire, aleatoire."
+    },
+    "regarder_main": {
+      "requis": [
+        "joueur"
+      ],
+      "options": [],
+      "description": "Regarde la main d'un joueur."
+    },
+    "reveler_main": {
+      "requis": [
+        "joueur"
+      ],
+      "options": [
+        "duree"
+      ],
+      "description": "Aura : le joueur joue main révélée."
+    },
+    "regarder_deck": {
+      "requis": [
+        "nombre"
+      ],
+      "options": [
+        "deck",
+        "reordonner"
+      ],
+      "description": "Regarde les N premières cartes d'un deck et peut les remettre dans l'ordre choisi."
+    },
+    "imposer_deck": {
+      "requis": [
+        "joueur",
+        "deck"
+      ],
+      "options": [
+        "duree",
+        "pioches"
+      ],
+      "description": "Le joueur doit piocher dans ce deck."
+    },
+    "interdire_deck": {
+      "requis": [
+        "joueur",
+        "deck"
+      ],
+      "options": [
+        "duree"
+      ],
+      "description": "Le joueur ne peut plus piocher dans ce deck."
+    },
+    "reprendre_en_main": {
+      "requis": [
+        "source"
+      ],
+      "options": [
+        "filtre",
+        "choix",
+        "modifier_cout"
+      ],
+      "description": "Une carte revient en main : du cimetière (au choix, au hasard, la dernière) ou un pion en jeu."
+    },
+    "invoquer_du_cimetiere": {
+      "requis": [
+        "filtre"
+      ],
+      "options": [
+        "choix",
+        "destination",
+        "gratuit"
+      ],
+      "description": "Remet en jeu un pion du cimetière."
+    },
+    "echanger_mains": {
+      "requis": [],
+      "options": [],
+      "description": "Les deux joueurs échangent leurs mains."
+    },
+    "echanger_carte_main": {
+      "requis": [],
+      "options": [],
+      "description": "Échange une carte de votre main contre une carte au hasard de la main adverse."
+    },
+    "invoquer": {
+      "requis": [
+        "quoi",
+        "nombre"
+      ],
+      "options": [
+        "ou"
+      ],
+      "description": "Invoque un jeton (id de jetons.json) ou une copie. ou : zone_deploiement, colonne_batiment, moitie_alliee, case_de_soi."
+    },
+    "deplacer": {
+      "requis": [
+        "cible",
+        "cases"
+      ],
+      "options": [
+        "direction",
+        "gratuit"
+      ],
+      "description": "Déplace un pion sans utiliser un des 3 déplacements du tour."
+    },
+    "repousser": {
+      "requis": [
+        "cible",
+        "cases"
+      ],
+      "options": [
+        "direction",
+        "degats_par_case_bloquee"
+      ],
+      "description": "Repousse (direction : loin_de_source, vers_son_camp, au_choix)."
+    },
+    "attirer": {
+      "requis": [
+        "cible",
+        "cases"
+      ],
+      "options": [
+        "vers"
+      ],
+      "description": "Attire vers une source (par défaut ce pion ou ce bâtiment)."
+    },
+    "echanger_position": {
+      "requis": [
+        "a",
+        "b"
+      ],
+      "options": [],
+      "description": "Deux pions échangent leurs cases."
+    },
+    "teleporter": {
+      "requis": [
+        "cible",
+        "destination"
+      ],
+      "options": [],
+      "description": "Place la cible sur une autre case, sans parcours."
+    },
+    "avancer": {
+      "requis": [
+        "cible",
+        "cases"
+      ],
+      "options": [],
+      "description": "Fait avancer vers le camp adverse."
+    },
+    "infecter": {
+      "requis": [
+        "cases"
+      ],
+      "options": [],
+      "description": "Infecte des cases (jamais dans les zones de déploiement)."
+    },
+    "desinfecter": {
+      "requis": [
+        "cases"
+      ],
+      "options": [
+        "compter"
+      ],
+      "description": "Retire l'infection. compter : mémorise le nombre (compteur cases_retirees)."
+    },
+    "poser_piege": {
+      "requis": [
+        "piege",
+        "ou"
+      ],
+      "options": [
+        "nombre"
+      ],
+      "description": "Pose un piège face cachée (bombe : 3 dégâts ; baril : 2 dégâts + infection)."
+    },
+    "deplacer_piege": {
+      "requis": [
+        "cases"
+      ],
+      "options": [],
+      "description": "Déplace un piège posé."
+    },
+    "voir_pieges": {
+      "requis": [
+        "joueur"
+      ],
+      "options": [],
+      "description": "Aura : voit les pièges adverses."
+    },
+    "detruire_case": {
+      "requis": [
+        "cases"
+      ],
+      "options": [],
+      "description": "La case devient détruite."
+    },
+    "largeur": {
+      "requis": [
+        "cases"
+      ],
+      "options": [],
+      "description": "Aura : le pion occupe N cases en largeur."
+    },
+    "bloquer_rayon_x": {
+      "requis": [],
+      "options": [],
+      "description": "Aura : arrête les tirs Rayon X adverses."
+    },
+    "zone_deploiement": {
+      "requis": [
+        "cases"
+      ],
+      "options": [],
+      "description": "Aura : cases supplémentaires de déploiement pour vos pions (adjacent_soi, cases_infectees, rangee_3)."
+    },
+    "ameliorer_batiment": {
+      "requis": [
+        "cible"
+      ],
+      "options": [
+        "niveaux"
+      ],
+      "description": "Améliore gratuitement un bâtiment."
+    },
+    "detruire_batiment": {
+      "requis": [
+        "cible"
+      ],
+      "options": [],
+      "description": "Détruit un bâtiment."
+    },
+    "reveler_empereur": {
+      "requis": [
+        "joueur"
+      ],
+      "options": [],
+      "description": "Le joueur révèle lequel de ses Empereurs est le vrai."
+    },
+    "declencher_actif": {
+      "requis": [
+        "cible"
+      ],
+      "options": [
+        "payer_cout"
+      ],
+      "description": "Réutilise ou déclenche l'actif d'un autre pion ou bâtiment."
+    },
+    "lancer_de": {
+      "requis": [
+        "faces",
+        "resultats"
+      ],
+      "options": [],
+      "description": "Lance un dé (hasard à graine) ; resultats : tableau d'effets par face."
+    },
+    "special": {
+      "requis": [
+        "gestionnaire"
+      ],
+      "options": [
+        "resume"
+      ],
+      "description": "Effet trop particulier : gestionnaire dédié nommé par l'id de la carte."
+    }
+  },
+  "conditions": [
+    "objet",
+    "sur_case_infectee",
+    "x_min",
+    "atk_min",
+    "pv_min",
+    "cible_zone",
+    "deja_acquis"
+  ],
+  "questions_generales": {
+    "G1": "« Piochez une carte » sans autre précision : prend-on la carte du dessus d'un deck au choix (proposition), ou fait-on une pioche normale (regarder 3, garder 1) ?",
+    "G2": "« Perd X PV » (cases infectées, Fièvre, Molosse) : est-ce une perte de PV qui ignore Bouclier et Blindé (proposition), ou des dégâts ordinaires ?",
+    "G3": "Dans le texte des cartes, « pion » exclut-il les Empereurs (proposition, puisque beaucoup de cartes écrivent « pion ou Empereur ») ? Fil du destin précise « hors Empereurs », ce qui laisse penser le contraire.",
+    "G4": "« Gagne +X PV » sans durée : bonus permanent qui augmente aussi les PV maximum (proposition) ?",
+    "G5": "Invocation sur la zone de déploiement quand toutes ses cases sont occupées : l'invocation est perdue (proposition) ?"
+  }
+}

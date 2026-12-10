@@ -16,6 +16,11 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : on constru
 | `docs/feuille-de-route.md` | Les étapes de construction, avec ce qui marque la fin de chacune. |
 | `data/cartes/*.json` | Les 224 modèles de cartes : un fichier par deck, les universelles, les jetons. |
 | `data/toutes-les-cartes.csv` | Les mêmes cartes en un seul tableau (séparateur `;`, UTF-8). |
+| `data/effets/catalogue.json` | Le vocabulaire des effets : déclencheurs, briques, sélecteurs, durées, compteurs. |
+| `data/effets/<deck>.json` | La traduction de chaque carte en déclencheurs et briques, indexée par `id`. |
+| `docs/briques.md` | Le format des effets structurés et les conventions d'interprétation. |
+| `docs/relecture-effets.md` | Produit par l'outil : avancement, questions pour Julian, effets spéciaux. |
+| `outils/verifier-effets.mjs` | Vérifie les traductions (`node outils/verifier-effets.mjs --rapport`). |
 | `reference/plateau-de-test.html` | Premier prototype jouable (plateau 8×8, 13 types de pions, survol des zones). Il suit d'anciennes interprétations, voir « Points à surveiller en test ». |
 
 La source de vérité des cartes est le tableur de Julian (onglets Khim Tay, Héra, Filitus, Renanda, Universelles, Synthèse, Règles). Les fichiers de `data/` en sont l'export. Quand une carte change dans le tableur, on régénère `data/` ; le code ne doit jamais contenir de texte ou de statistique de carte en dur.
@@ -176,6 +181,12 @@ Chaque fichier de `data/cartes/` est un tableau d'objets :
 | `statut`, `note` | Historique de conception, utile pour comprendre une carte. |
 
 `data/cartes/jetons.json` décrit les 5 jetons et les cartes qui les invoquent.
+
+### Effets structurés
+
+Le texte `effet` sert à l'affichage ; le moteur lit la traduction de `data/effets/<deck>.json`, décrite dans `docs/briques.md`. Ces fichiers sont séparés de l'export pour survivre à sa régénération. Chaque traduction garde l'empreinte du texte qu'elle traduit : quand une carte change dans le tableur, `node outils/verifier-effets.mjs` signale les traductions à revoir.
+
+Après toute modification d'une traduction : lancer `node outils/verifier-effets.mjs --rapport` (aucune erreur attendue) et, si le texte traduit a changé, `--empreintes`.
 
 ## Architecture technique
 
