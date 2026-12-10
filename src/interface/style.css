@@ -138,3 +138,21 @@ input.x { width: 4rem; background: var(--fond); color: var(--texte); border: 1px
 .case.cible-case { box-shadow: inset 0 0 0 3px var(--cible); cursor: crosshair; }
 .case.rail { background-image: repeating-linear-gradient(90deg, transparent 0 8px, rgba(216, 178, 90, 0.25) 8px 10px); }
 .accueil .version { margin: 1.2rem 0 0; font-size: 0.8rem; text-align: right; }
+.meta { font-size: 0.8rem; color: var(--doux); }
+.accueil .option { display: flex; align-items: center; gap: 0.4rem; color: var(--doux); font-size: 0.85rem; }
+.accueil input[type="checkbox"] { flex: none; }
+.accueil h3 { font-size: 0.85rem; color: var(--or); margin-top: 1rem; }
+.points { list-style: none; margin-top: 0.4rem; display: grid; gap: 0.3rem; }
+.points li { display: flex; align-items: center; gap: 0.4rem; }
+.points li > span:first-child { flex: 1; }
+label.bouton { display: inline-block; }
+.bac .ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.4rem; }
+.bac select, .outils-bac select { background: var(--fond); color: var(--texte); border: 1px solid var(--bord); border-radius: 4px; padding: 0.3rem; font: inherit; max-width: 100%; }
+.bac .ligne > select { flex: 1; }
+.outils-bac { margin-top: 0.6rem; padding-top: 0.5rem; border-top: 1px dashed var(--bord); }
+.outils-bac h3 { font-size: 0.8rem; color: var(--doux); }
+/* Survol d'un pion : déplacements (cercle bleu) et portée (hachures rouges). */
+.case.survol-deplacement { box-shadow: inset 0 0 0 3px rgba(90, 150, 230, 0.8); }
+.case.survol-portee { background-image: repeating-linear-gradient(45deg, rgba(194, 91, 85, 0.35) 0 5px, transparent 5px 10px); }
+.pion.survol-portee { outline: 2px dashed var(--lui); outline-offset: 1px; }
+.pion.survol-deplacement { outline: 2px solid rgba(90, 150, 230, 0.8); }

@@ -307,6 +307,8 @@ export interface OptionsRegles {
   rangeesDeploiement: number;
   coutAmelioration: { 2: number; 3: number };
   empereur: { atk: number; pv: number; deplacement: string; portee: string };
+  /** Bac à sable (étape 5) : chaque joueur peut poser des cartes, se donner des ressources, etc. */
+  bacASable: boolean;
   /** Premier joueur imposé ; null = tiré au sort avec la graine. */
   premierJoueur: IdJoueur | null;
   /**
@@ -383,7 +385,18 @@ export type Action =
   | { type: 'choisir'; joueur: IdJoueur; option: number }
   | { type: 'passer'; joueur: IdJoueur }
   | { type: 'defausser'; joueur: IdJoueur; cartes: string[] }
-  | { type: 'abandonner'; joueur: IdJoueur };
+  | { type: 'abandonner'; joueur: IdJoueur }
+  /** Bac à sable (option bacASable) : ordre de test, permis à tout moment et à chaque joueur. */
+  | { type: 'bac_a_sable'; joueur: IdJoueur; ordre: OrdreBacASable };
+
+/** Ordres du bac à sable : poser une carte ou un jeton, donner une carte, des ressources, retirer, fixer des PV ou un niveau. */
+export type OrdreBacASable =
+  | { op: 'poser'; modele: string; pour: IdJoueur; case?: Case; colonne?: number; arrivee?: boolean }
+  | { op: 'main'; modele: string; pour: IdJoueur }
+  | { op: 'ressources'; pour: IdJoueur; dollars?: number; faveurs?: Partial<Record<Deck, number>> }
+  | { op: 'retirer'; cible: string }
+  | { op: 'pv'; cible: string; pv: number }
+  | { op: 'niveau'; batiment: string; niveau: 1 | 2 | 3 };
 
 // ---------------------------------------------------------------- événements
 
@@ -433,7 +446,8 @@ export type Evenement =
   | { type: 'elimination'; victime: string; modele: string; proprietaire: IdJoueur; batiment?: boolean }
   | { type: 'defausse'; joueur: IdJoueur; cartes: Carte[] }
   | { type: 'fin_tour'; joueur: IdJoueur }
-  | { type: 'fin_partie'; resultat: Resultat };
+  | { type: 'fin_partie'; resultat: Resultat }
+  | { type: 'bac_a_sable'; joueur: IdJoueur; ordre: OrdreBacASable };
 
 export class ErreurRegle extends Error {
   constructor(message: string) {

@@ -1,6 +1,7 @@
 // Moteur de règles : création d'une partie et application des actions.
 // appliquer() est une fonction pure : elle ne modifie pas l'état reçu et renvoie un nouvel état et les événements.
 
+import { bacASable } from './bac-a-sable.ts';
 import { resoudreAttaque } from './combat.ts';
 import { compositionDeck, JETONS, modele } from './cartes.ts';
 import { capacitesDe, recalculer } from './derive.ts';
@@ -88,7 +89,8 @@ export function appliquer(etat: Etat, action: Action): Resolution {
   if (action.type !== 'abandonner') {
     if (etat.decision && action.type !== 'choisir') throw new ErreurRegle('Un choix est en attente : répondez-y d\'abord.');
     if (!etat.decision && action.type === 'choisir') throw new ErreurRegle('Aucun choix en attente.');
-    if (action.joueur !== joueurAttendu(etat)) throw new ErreurRegle(etat.decision ? 'Ce choix revient à l\'autre joueur.' : "Ce n'est pas votre tour.");
+    // Le bac à sable est permis à chaque joueur, même hors de son tour.
+    if (action.type !== 'bac_a_sable' && action.joueur !== joueurAttendu(etat)) throw new ErreurRegle(etat.decision ? 'Ce choix revient à l\'autre joueur.' : "Ce n'est pas votre tour.");
   }
   const e = structuredClone(etat);
   const evenements = executer(e, action);
@@ -122,6 +124,7 @@ function executer(e: Etat, a: Action): Evenement[] {
     case 'activer': return activer(e, a.joueur, a.source, a.capacite ?? 0);
     case 'choisir': { const ev: Evenement[] = []; repondre(e, a.joueur, a.option, ev); return ev; }
     case 'passer': return passer(e);
+    case 'bac_a_sable': return bacASable(e, a.joueur, a.ordre);
     case 'defausser': return defausser(e, a.joueur, a.cartes);
     case 'abandonner': {
       e.resultat = { vainqueur: adversaire(a.joueur), raison: 'Abandon.' };

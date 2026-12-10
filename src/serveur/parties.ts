@@ -138,6 +138,31 @@ export class Parties {
     }
   }
 
+  /**
+   * Bac à sable : annule la dernière action de la partie (de l'un ou l'autre joueur) en la rejouant depuis sa graine.
+   * Chaque abonné reçoit un message initial : son journal est reconstruit.
+   */
+  annuler(code: string, jeton: string): void {
+    const p = this.partie(code);
+    if (this.joueurDe(code, jeton) === null) throw new ErreurAcces(403, 'Jeton requis.');
+    if (!p.etat.options.bacASable) throw new ErreurAcces(403, 'L\'annulation n\'est permise que dans une partie en bac à sable.');
+    if (!p.etat.historique.length) throw new ErreurAcces(400, 'Rien à annuler.');
+    let etat = creerPartie({ graine: p.etat.graine, options: p.etat.options });
+    const evenements: Evenement[] = [];
+    const noms: Record<string, string> = {};
+    for (const a of p.etat.historique.slice(0, -1)) {
+      const r = appliquer(etat, a);
+      etat = r.etat;
+      evenements.push(...r.evenements);
+      for (const pion of etat.pions) noms[pion.uid] = pion.nom;
+    }
+    p.etat = etat;
+    p.evenements = evenements.slice(-EVENEMENTS_GARDES);
+    p.noms = noms;
+    this.sauver(p);
+    for (const a of p.abonnes) a.envoyer({ ...this.message(p, a.joueur, evenementsPour(p.evenements, a.joueur)), initial: true, noms: p.noms });
+  }
+
   private partie(code: string): Partie {
     const p = this.parties.get(String(code).toUpperCase());
     if (!p) throw new ErreurAcces(404, 'Partie introuvable.');

@@ -121,6 +121,8 @@ export function evenementsPour(evenements: Evenement[], moi: IdJoueur | null): E
     if (ev.type === 'piege_deplace' && ev.joueur !== moi && ev.proprietaire !== moi) return { ...ev, de: null, vers: null };
     if (ev.type === 'choix' && ev.joueur !== moi && ev.option && 'carte' in ev.option) return { ...ev, option: null };
     if (ev.type === 'echange_cartes' && moi === null) return { ...ev, donnee: CACHEE, recue: CACHEE };
+    // Bac à sable : la carte donnée en main reste cachée aux autres.
+    if (ev.type === 'bac_a_sable' && ev.ordre.op === 'main' && ev.ordre.pour !== moi) return { ...ev, ordre: { ...ev.ordre, modele: '?' } };
     return ev;
   });
 }

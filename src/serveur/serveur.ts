@@ -96,6 +96,13 @@ const serveur = createServer(async (req, res) => {
       if (req.method === 'POST' && morceaux[3] === 'rejoindre') return repondre(res, 200, parties.rejoindre(code));
       // GET /api/parties/:code/flux?jeton=…
       if (req.method === 'GET' && morceaux[3] === 'flux') return flux(req, res, code, url.searchParams.get('jeton'));
+      // POST /api/parties/:code/annuler { jeton } (bac à sable)
+      if (req.method === 'POST' && morceaux[3] === 'annuler') {
+        const corps = await lireCorps(req);
+        if (typeof corps.jeton !== 'string') throw new ErreurAcces(400, 'Jeton requis.');
+        parties.annuler(code, corps.jeton);
+        return repondre(res, 200, { ok: true });
+      }
       // POST /api/parties/:code/actions { jeton, action }
       if (req.method === 'POST' && morceaux[3] === 'actions') {
         const corps = await lireCorps(req);

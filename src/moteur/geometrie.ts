@@ -119,6 +119,30 @@ export function ciblesPions(etat: Etat, p: Pion): Pion[] {
 }
 
 /**
+ * Cases que ce pion peut atteindre par une attaque depuis sa position (survol de l'interface) : la ligne de tir
+ * s'arrête à la première case occupée, sauf Rayon X ; la case occupée est comprise.
+ */
+export function casesPortee(etat: Etat, p: Pion): Case[] {
+  const resultat: Case[] = [];
+  const m = p.portee;
+  if (m.cases === 0 || m.saut) return resultat;
+  for (const origine of casesDu(p)) {
+    for (const [dx, dy] of m.directions) {
+      for (let i = 1; i <= m.cases; i++) {
+        const x = origine.x + dx * i, y = origine.y + dy * i;
+        if (!dansPlateau(x, y)) break;
+        if (etat.options.caseDetruiteBloqueTir && estDetruite(etat, x, y)) break;
+        const q = pionEn(etat, x, y);
+        if (q === p) continue;
+        if (!resultat.some((c) => c.x === x && c.y === y)) resultat.push({ x, y });
+        if (q && (!aMotCle(p, 'Rayon X') || (q.proprietaire !== p.proprietaire && bloqueRayonX(q)))) break;
+      }
+    }
+  }
+  return resultat;
+}
+
+/**
  * Bâtiments adverses attaquables : un pion sur la dernière rangée du plateau côté adverse attaque le bâtiment
  * de sa colonne, s'il a une portée verticale (interprétation de « avec sa portée normale »).
  */

@@ -42,8 +42,8 @@ Fin de l'étape : toutes les cartes sont jouables et testées. Terminée le 10/1
 
 ## Étape 5 — Outils de test
 
-- [ ] Mode bac à sable : poser n'importe quelle carte n'importe où, se donner des ressources, rejouer depuis un état sauvegardé.
-- [ ] Annulation, journal lisible, survol des zones de déplacement et de dégâts. (Fait en partie : journal en français, cases de déplacement et cibles en surbrillance, annulation en mode « sur cet écran ».)
+- [x] Mode bac à sable : poser n'importe quelle carte n'importe où, se donner des ressources, rejouer depuis un état sauvegardé. (10/12/2026 : panneau « Bac à sable », toujours actif en « Jouer seul », case à cocher à la création d'une partie en ligne ; points de sauvegarde, export et import d'un fichier.)
+- [x] Annulation, journal lisible, survol des zones de déplacement et de dégâts. (10/12/2026 : annulation aussi en ligne dans une partie en bac à sable ; survol d'un pion = ses déplacements et sa portée.)
 - [ ] Simulations automatiques de duels et de petites armées, avec taux de victoire. (Duels faits : `npm run duels` ; petites armées à faire.)
 
 ## Étape 6 — En ligne

@@ -227,6 +227,12 @@ Un joueur crée la partie et envoie le code ou le lien à l'autre ; chacun joue 
 
 Le menu d'accueil propose deux choix : « Jouer à deux » (en ligne, créer ou rejoindre une partie) et « Jouer seul (test) ». Un bouton « Menu » y ramène pendant une partie. Un lien vers une partie que le serveur a oubliée (redémarrage) ramène au menu avec un message.
 
+Outils de test (étape 5) :
+
+- Bac à sable (option de règle `bacASable`, `src/moteur/bac-a-sable.ts`) : poser n'importe quelle carte ou jeton sur une case libre ou un emplacement, pour l'un ou l'autre joueur (effet « à son arrivée » déclenché sur demande), mettre une carte en main, ajouter ou retirer des dollars et des faveurs, fixer les PV, retirer un pion (pas un Empereur) ou un bâtiment, changer le niveau d'un bâtiment. Ces ordres sont des actions du moteur : enregistrés dans l'historique, rejoués et annulables. Chaque joueur peut les donner, même hors de son tour, mais pas pendant un choix en attente. Toujours actif en « Jouer seul » ; en ligne, case à cocher à la création de la partie, qui permet aussi aux deux joueurs d'annuler la dernière action (`POST /api/parties/:code/annuler`, la partie est rejouée depuis sa graine).
+- Survol d'un pion : cadre bleu sur les cases où il peut aller, hachures rouges sur les cases à sa portée (ligne de tir arrêtée au premier pion, sauf Rayon X).
+- Sauvegardes du mode « Jouer seul » : points de sauvegarde nommés (gardés dans le navigateur, listés au menu), export et import d'un fichier JSON `{graine, options, actions}`.
+
 Mode « Jouer seul (test) », sur cet écran : pour essayer seul, une personne joue les deux camps dans la même fenêtre. Le moteur tourne alors dans le navigateur, sans serveur ; la vue suit le joueur actif (le vrai Empereur adverse reste caché). La partie est gardée dans le navigateur (graine et liste des actions) et un bouton annule la dernière action en rejouant la partie depuis le début.
 
 ### Interprétations prises dans le moteur
