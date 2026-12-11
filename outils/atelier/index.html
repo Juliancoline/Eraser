@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ERASER · Atelier des cartes</title>
-  <meta name="claude:search" content="Atelier des cartes du jeu ERASER : les 224 cartes et les 5 jetons dessinés comme en jeu, à trier et filtrer par deck, rareté, catégorie et statistiques. Un clic ouvre la fiche d'une carte, dont chaque champ se modifie avec un aperçu en direct ; les cartes modifiées portent l'étiquette « Modifiée » jusqu'à leur report dans le jeu. Sorte d'éditeur de cartes ou de base de cartes d'un jeu de cartes à collectionner.">
+  <meta name="claude:search" content="Atelier des cartes du jeu ERASER : les 224 cartes et les jetons dessinés comme en jeu, à trier et filtrer par deck, rareté, catégorie et statistiques. Un clic ouvre la fiche d'une carte, dont chaque champ se modifie avec un aperçu en direct ; on y crée aussi de nouvelles cartes, des jetons et des cartes Récompense, et l'onglet Quêtes sert à écrire les quêtes (cartes à jouer, récompense). Les cartes modifiées ou créées gardent leur étiquette jusqu'à leur report dans le jeu. Sorte d'éditeur de cartes ou de base de cartes d'un jeu de cartes à collectionner.">
   <link rel="stylesheet" href="../../src/interface/style.css">
   <link rel="stylesheet" href="./atelier.css">
 </head>
-<body>
+<body data-onglet="cartes">
   <claude-header class="tete">
     <div class="titre">
       <span class="logo">ERASER</span>
@@ -16,6 +16,10 @@
     </div>
     <p class="etat" id="etat">Chargement des cartes…</p>
   </claude-header>
+  <nav class="onglets" role="tablist" aria-label="Parties de l'atelier">
+    <button role="tab" data-action="onglet" data-onglet-vers="cartes" aria-selected="true">Cartes</button>
+    <button role="tab" data-action="onglet" data-onglet-vers="quetes" aria-selected="false">Quêtes <b id="nb-quetes">0</b></button>
+  </nav>
   <section class="outils" aria-label="Tri et filtres">
     <input id="recherche" type="search" placeholder="Rechercher : nom, effet, type, id…" aria-label="Rechercher">
     <div class="groupe" id="filtre-deck" role="group" aria-label="Deck"></div>
@@ -35,13 +39,17 @@
     </label>
     <button class="puce bascule" id="seulement-modifiees" aria-pressed="false"><svg class="icone-trait" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.5 2.5C8.6 2.6 5.1 5.5 4.2 9.8l2 2c4.3-.9 7.2-4.4 7.3-9.3ZM2.5 13.5l6-6"/></svg> Modifiées <b id="nb-modifiees">0</b></button>
     <button class="bouton" id="ouvrir-resume">Résumé des modifications</button>
+    <button class="bouton principal" id="nouvelle-carte" disabled><svg class="icone-trait" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3v10M3 8h10"/></svg> Nouvelle carte</button>
     <label class="choix taille">Taille <input id="taille" type="range" min="8" max="16" step="0.5" value="10.5" aria-label="Taille des cartes"></label>
   </section>
   <p class="compte" id="compte"></p>
   <main id="grille" class="grille-cartes" aria-live="polite"></main>
+  <section id="vue-quetes" class="vue-quetes" aria-label="Quêtes"></section>
 
   <aside id="editeur" class="editeur" hidden aria-label="Fiche de la carte"></aside>
+  <aside id="editeur-quete" class="editeur" hidden aria-label="Fiche de la quête"></aside>
   <div id="resume" class="resume" hidden role="dialog" aria-label="Résumé des modifications"></div>
+  <div id="creation" class="resume" hidden role="dialog" aria-label="Nouvelle carte"></div>
   <div id="notification" role="status" aria-live="polite"></div>
   <script type="module" src="./atelier.ts"></script>
 </body>

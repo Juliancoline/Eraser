@@ -1,13 +1,18 @@
 // Reporte dans le jeu les modifications faites dans l'atelier des cartes.
 //
-//   node --experimental-strip-types outils/atelier/appliquer.ts modifs.json   applique les modifications
-//   node --experimental-strip-types outils/atelier/appliquer.ts --csv         réécrit seulement le CSV
+//   node --experimental-strip-types outils/atelier/appliquer.ts modifs.json            applique les modifications
+//   node --experimental-strip-types outils/atelier/appliquer.ts --quetes quetes.json   copie les quêtes dans data/quetes.json
+//   node --experimental-strip-types outils/atelier/appliquer.ts --csv                  réécrit seulement le CSV
 //
 // modifs.json : un tableau de { id, champs } (les documents de la collection « modifs » de l'atelier), cartes et jetons.
+// Un document { id, nouvelle: true, genre, champs } est une carte créée dans l'atelier : « carte » va dans le fichier de
+// son deck, « jeton » dans jetons.json, « recompense » dans data/cartes/recompenses.json (créé au besoin ; le jeu ne le
+// lit pas encore, et il n'est pas dans le CSV).
 // Les fichiers data/cartes/*.json sont mis à jour, puis data/toutes-les-cartes.csv est réécrit à partir d'eux.
-// Le rapport liste les cartes dont l'effet a changé : leur traduction (data/effets) est à revoir à la main.
+// Le rapport liste les cartes dont l'effet a changé et les cartes ajoutées : leur traduction (data/effets) est à écrire
+// ou à revoir à la main.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const racine = fileURLToPath(new URL('../../', import.meta.url));
@@ -20,7 +25,13 @@ const CHAMPS_PERMIS = new Set(['nom', 'deck', 'rarete', 'categorie', 'cout_dolla
 
 const CHAMPS_JETON = new Set(['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'invoque_par']);
 
+/** Champs d'une carte, dans l'ordre des fichiers de data/cartes. */
+const ORDRE = ['nom', 'deck', 'rarete', 'categorie', 'cout_dollars', 'cout_faveurs', 'cout_faveurs_texte', 'atk', 'pv', 'deplacement', 'portee',
+  'effet', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note'];
+const ORDRE_JETON = ['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'invoque_par'];
+
 type Carte = Record<string, unknown> & { id: string };
+interface Modif { id: string; champs: Record<string, unknown>; nouvelle?: boolean; genre?: 'carte' | 'recompense' | 'jeton' }
 const chemin = (f: string) => `${racine}data/cartes/${f}.json`;
 const lire = (f: string) => JSON.parse(readFileSync(chemin(f), 'utf8')) as Carte[];
 const ecrire = (f: string, cartes: Carte[]) => writeFileSync(chemin(f), JSON.stringify(cartes, null, 2));
@@ -37,12 +48,42 @@ export function ecrireCsv(): void {
   writeFileSync(`${racine}data/toutes-les-cartes.csv`, `\uFEFF${[colonnes.join(';'), ...lignes].join('\r\n')}\r\n`);
 }
 
-function appliquer(modifs: { id: string; champs: Record<string, unknown> }[]): void {
+function appliquer(modifs: Modif[]): void {
   const fichiers = Object.fromEntries(FICHIERS.map((f) => [f, lire(f)])) as Record<string, Carte[]>;
   const jetons = lire('jetons');
+  // Cartes « Récompense » : un fichier à part, créé à la première récompense.
+  const recompenses = existsSync(chemin('recompenses')) ? lire('recompenses') : [];
   const effetsChanges: string[] = [];
   const nomsChanges: string[] = [];
+  const ajoutees: string[] = [];
+  const existe = (id: string) => jetons.some((j) => j.id === id) || recompenses.some((c) => c.id === id) || FICHIERS.some((f) => fichiers[f].some((c) => c.id === id));
   for (const m of modifs) {
+    // Carte créée dans l'atelier : ajoutée telle quelle, avec les seuls champs connus, dans l'ordre des fichiers.
+    if (m.nouvelle && !existe(m.id)) {
+      const genre = m.genre ?? 'carte';
+      const inconnus = Object.keys(m.champs).filter((k) => !(genre === 'jeton' ? CHAMPS_JETON : CHAMPS_PERMIS).has(k));
+      const carte: Carte = { id: m.id };
+      for (const k of genre === 'jeton' ? ORDRE_JETON : ORDRE) if (k in m.champs) carte[k] = m.champs[k];
+      const cible = genre === 'jeton' ? 'jetons' : genre === 'recompense' ? 'recompenses' : FICHIER_DU_DECK[String(carte.deck)];
+      if (!cible) { console.log(`✗ ${m.id} : deck inconnu « ${carte.deck} », carte ignorée.`); continue; }
+      (genre === 'jeton' ? jetons : genre === 'recompense' ? recompenses : fichiers[cible]).push(carte);
+      if (genre === 'carte') ajoutees.push(m.id);
+      console.log(`+ ${carte.nom} (${m.id}) : ${genre === 'jeton' ? 'nouveau jeton' : genre === 'recompense' ? 'nouvelle carte Récompense' : 'nouvelle carte'}, ajoutée à data/cartes/${cible}.json`
+        + (inconnus.length ? `\n  ? champ(s) inconnu(s) ignoré(s) : ${inconnus.join(', ')}` : ''));
+      continue;
+    }
+    // Carte Récompense déjà dans son fichier : mêmes champs qu'une carte, sans traduction ni CSV.
+    const recompense = recompenses.find((c) => c.id === m.id);
+    if (recompense) {
+      const lignes: string[] = [];
+      for (const [k, v] of Object.entries(m.champs)) {
+        if (!CHAMPS_PERMIS.has(k)) { lignes.push(`  ? champ inconnu « ${k} » ignoré`); continue; }
+        lignes.push(`  ${k} : ${JSON.stringify(recompense[k])} → ${JSON.stringify(v)}`);
+        recompense[k] = v;
+      }
+      console.log(`✓ récompense ${recompense.nom} (${m.id})\n${lignes.join('\n')}`);
+      continue;
+    }
     // Jeton : son propre fichier, ses propres champs, et il n'est pas dans le CSV.
     const jeton = jetons.find((j) => j.id === m.id);
     if (jeton) {
@@ -77,13 +118,26 @@ function appliquer(modifs: { id: string; champs: Record<string, unknown> }[]): v
   }
   for (const f of FICHIERS) ecrire(f, fichiers[f]);
   ecrire('jetons', jetons);
+  if (recompenses.length) ecrire('recompenses', recompenses);
   ecrireCsv();
   console.log(`\n${modifs.length} carte(s) traitée(s) ; data/cartes et data/toutes-les-cartes.csv mis à jour.`);
   if (nomsChanges.length) console.log(`Jeton renommé (${nomsChanges.join(' ; ')}) : revoir le texte des cartes qui le citent et leur champ invoque_par.`);
   if (effetsChanges.length) console.log(`Effet changé, traduction à revoir dans data/effets : ${effetsChanges.join(', ')}`);
+  if (ajoutees.length) {
+    console.log(`Carte ajoutée à un deck : ${ajoutees.join(', ')}. Le jeu la lit dès maintenant : écrire sa traduction dans data/effets et son test dans tests/cartes/,`
+      + ' et revoir ce qui compte les cartes (224 modèles, 52 par deck, 130 cartes par deck en partie : tests, CLAUDE.md, livret).');
+  }
+}
+
+/** Copie les quêtes de l'atelier dans data/quetes.json, triées par id. Le jeu ne lit pas ce fichier : le système de quêtes n'existe pas encore. */
+function ecrireQuetes(quetes: { id: string }[]): void {
+  const tri = [...quetes].sort((a, b) => a.id.localeCompare(b.id));
+  writeFileSync(`${racine}data/quetes.json`, `${JSON.stringify(tri, null, 2)}\n`);
+  console.log(`data/quetes.json : ${tri.length} quête(s).`);
 }
 
 const arg = process.argv[2];
 if (arg === '--csv') { ecrireCsv(); console.log('data/toutes-les-cartes.csv réécrit.'); }
+else if (arg === '--quetes' && process.argv[3]) ecrireQuetes(JSON.parse(readFileSync(process.argv[3], 'utf8')));
 else if (arg) appliquer(JSON.parse(readFileSync(arg, 'utf8')));
-else console.log('Usage : appliquer.ts modifs.json | --csv');
+else console.log('Usage : appliquer.ts modifs.json | --quetes quetes.json | --csv');

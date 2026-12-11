@@ -1,7 +1,8 @@
-// Écrit dist-atelier/cartes.json : les 224 cartes et les 5 jetons tels que l'export du tableur les donne (data/cartes), avec ce que
-// l'atelier lit dans les traductions pour les dessiner comme en jeu (largeur des pions bâtiments, mots-clés).
+// Écrit dist-atelier/cartes.json : les 224 cartes et les jetons tels que l'export du tableur les donne (data/cartes), avec ce que
+// l'atelier lit dans les traductions pour les dessiner comme en jeu (largeur des pions bâtiments, mots-clés), puis les cartes
+// « Récompense » de data/cartes/recompenses.json s'il existe (cartes obtenues par les quêtes, que le jeu ne lit pas encore).
 import { execSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const racine = fileURLToPath(new URL('../../', import.meta.url));
@@ -28,8 +29,13 @@ const jetons = (lire('data/cartes/jetons.json') as Record<string, unknown>[]).ma
   ...j, categorie: 'Jeton', _jeton: true, _fichier: 'jetons', _famille: FAMILLE_DU_DECK[j.deck as string] ?? 'universelles', _largeur: 1, _mots_cles: [],
 }));
 
+// Les cartes « Récompense » : sans traduction, l'atelier lit leurs mots-clés dans leur texte.
+const recompenses = (existsSync(racine + 'data/cartes/recompenses.json') ? lire('data/cartes/recompenses.json') as Record<string, unknown>[] : []).map((c) => ({
+  ...c, _recompense: true, _fichier: 'recompenses', _famille: FAMILLE_DU_DECK[c.deck as string] ?? 'universelles', _largeur: 1, _mots_cles: [],
+}));
+
 let commit = 'inconnu';
 try { commit = execSync('git rev-parse --short HEAD', { cwd: racine, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { /* hors dépôt */ }
-const sortie = { genere_le: new Date().toISOString(), commit, cartes: [...cartes, ...jetons] };
+const sortie = { genere_le: new Date().toISOString(), commit, cartes: [...cartes, ...recompenses, ...jetons] };
 writeFileSync(racine + 'dist-atelier/cartes.json', JSON.stringify(sortie));
-console.log(`dist-atelier/cartes.json : ${cartes.length} cartes et ${jetons.length} jetons (commit ${commit}).`);
+console.log(`dist-atelier/cartes.json : ${cartes.length} cartes, ${recompenses.length} récompense(s) et ${jetons.length} jetons (commit ${commit}).`);

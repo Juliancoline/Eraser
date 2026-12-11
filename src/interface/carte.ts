@@ -58,7 +58,7 @@ export function notation(m: Mouvement): string {
   if (m.cases === 0) return '0';
   const a = (dx: number, dy: number) => m.directions.some(([x, y]) => x === dx && y === dy);
   const lettres = [a(1, 0) ? 'H' : '', a(0, 1) ? 'V' : '', a(1, 1) ? 'D' : ''].filter(Boolean).join(' ');
-  return `${m.cases} ${lettres}`;
+  return `${m.min && m.min > 1 ? `${m.min}-${m.cases}` : m.cases} ${lettres}`;
 }
 
 // ---------------------------------------------------------------- texte de règles
@@ -192,8 +192,10 @@ const CHIFFRES_ROMAINS = ['', 'I', 'II', 'III'];
 function motif(m: Mouvement): { marquee: (dx: number, dy: number) => boolean; fleches: readonly (readonly [number, number])[]; nombre: string } {
   const cases = new Set<string>();
   if (m.saut) for (const [dx, dy] of m.directions) cases.add(`${dx},${dy}`);
-  else for (const [dx, dy] of m.directions) for (let i = 1; i <= Math.min(m.cases, 3); i++) cases.add(`${dx * i},${dy * i}`);
-  return { marquee: (dx, dy) => cases.has(`${dx},${dy}`), fleches: !m.saut && m.cases > 3 ? m.directions : [], nombre: m.saut ? 'L' : String(m.cases) };
+  else for (const [dx, dy] of m.directions) for (let i = m.min ?? 1; i <= Math.min(m.cases, 3); i++) cases.add(`${dx * i},${dy * i}`);
+  // Distance « de 2 à 4 » : les cases trop proches restent vides, et le nombre s'écrit « 2-4 ».
+  const nombre = m.saut ? 'L' : m.min && m.min > 1 ? `${m.min}-${m.cases}` : String(m.cases);
+  return { marquee: (dx, dy) => cases.has(`${dx},${dy}`), fleches: !m.saut && m.cases > 3 ? m.directions : [], nombre };
 }
 
 function illustration(trace: string, cle: string, motifFond: string): string {

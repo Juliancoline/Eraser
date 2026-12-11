@@ -74,11 +74,13 @@ export function destinations(etat: Etat, p: Pion, m = p.deplacement): Case[] {
     for (const [dx, dy] of m.directions) if (peutSArreter(etat, p, p.x + dx, p.y + dy)) resultat.push({ x: p.x + dx, y: p.y + dy });
     return resultat;
   }
+  // Distance minimale (« 2-4 H V ») : les cases plus proches se traversent sans pouvoir s'y arrêter.
+  const min = m.min ?? 1;
   for (const [dx, dy] of m.directions) {
     for (let i = 1; i <= m.cases; i++) {
       const x = p.x + dx * i, y = p.y + dy * i;
       if (!casesDu({ x, y, largeur: p.largeur }).every((c) => dansPlateau(c.x, c.y))) break;
-      if (peutSArreter(etat, p, x, y)) { resultat.push({ x, y }); continue; }
+      if (peutSArreter(etat, p, x, y)) { if (i >= min) resultat.push({ x, y }); continue; }
       if (aMotCle(p, 'Vol')) continue; // Vol passe au-dessus des pions et des cases détruites
       const bloqueParPion = casesDu({ x, y, largeur: p.largeur }).some((c) => { const o = pionEn(etat, c.x, c.y); return o && o !== p; });
       if (!(passeAuDessus(p) && bloqueParPion && !casesDu({ x, y, largeur: p.largeur }).some((c) => estDetruite(etat, c.x, c.y)))) break;
@@ -109,7 +111,8 @@ export function ciblesPions(etat: Etat, p: Pion): Pion[] {
         if (etat.options.caseDetruiteBloqueTir && estDetruite(etat, x, y)) break;
         const q = pionEn(etat, x, y);
         if (!q || q === p) continue;
-        if (q.proprietaire !== p.proprietaire) resultat.add(q);
+        // Portée minimale (« 2-4 H V ») : un pion trop proche n'est pas une cible, mais il arrête la ligne de tir.
+        if (q.proprietaire !== p.proprietaire && i >= (m.min ?? 1)) resultat.add(q);
         if (!aMotCle(p, 'Rayon X') || (q.proprietaire !== p.proprietaire && bloqueRayonX(q))) break;
       }
     }
@@ -134,7 +137,7 @@ export function casesPortee(etat: Etat, p: Pion): Case[] {
         if (etat.options.caseDetruiteBloqueTir && estDetruite(etat, x, y)) break;
         const q = pionEn(etat, x, y);
         if (q === p) continue;
-        if (!resultat.some((c) => c.x === x && c.y === y)) resultat.push({ x, y });
+        if (i >= (m.min ?? 1) && !resultat.some((c) => c.x === x && c.y === y)) resultat.push({ x, y });
         if (q && (!aMotCle(p, 'Rayon X') || (q.proprietaire !== p.proprietaire && bloqueRayonX(q)))) break;
       }
     }

@@ -2,13 +2,16 @@
 // Les modifications ne touchent pas le jeu : elles sont enregistrées dans la base de l'artefact (collection « modifs »,
 // un document par carte : champs changés, valeurs d'avant, date), et la carte porte l'étiquette « Modifiée ». Claude
 // les lit ensuite et les reporte dans data/cartes (voir outils/atelier/LISEZMOI.md).
+// On y crée aussi des cartes (cartes de deck, cartes « Récompense » obtenues par les quêtes, jetons) : document marqué
+// « nouvelle », qui porte tous les champs. L'onglet « Quêtes » est dans quetes.ts.
 
 import { ajusterTextes, carteHtml, echapper, type Famille, type Fiche } from '../../src/interface/carte.ts';
-import { iconeDivinite, iconeRarete, iconeRessource, installerDessins, logoSvg, PARCHEMIN_CLAIR, TEINTES } from '../../src/interface/dessin.ts';
+import { iconeDivinite, iconeRarete, iconeRessource, installerDessins, logoSvg, MOTS_CLES, PARCHEMIN_CLAIR, TEINTES } from '../../src/interface/dessin.ts';
 import { installerInfobulles } from '../../src/interface/zoom.ts';
 import { IMMOBILE, lireMouvement } from '../../src/moteur/notation.ts';
 import { REGLES_PAR_DEFAUT } from '../../src/moteur/regles.ts';
 import type { Deck, Mouvement } from '../../src/moteur/types.ts';
+import { installerQuetes, type Base } from './quetes.ts';
 
 type Couts = Record<string, number | string>;
 interface Carte {
@@ -20,25 +23,36 @@ interface Carte {
   /** Jetons (data/cartes/jetons.json) : cartes qui les invoquent. */
   invoque_par?: string[];
   _fichier: string; _famille: Famille; _largeur: number; _mots_cles: string[]; _jeton?: boolean;
+  /** Carte « Récompense » (data/cartes/recompenses.json) : obtenue par une quête, jamais piochée. */
+  _recompense?: boolean;
+  /** Carte créée dans l'atelier, pas encore dans le jeu. */
+  _nouvelle?: boolean;
   [champ: string]: unknown;
 }
-interface Modif { id: string; nom: string; champs: Record<string, unknown>; avant: Record<string, unknown>; modifie_le: string }
-interface Base {
-  collection(chemin: string): {
-    doc(id: string): { set(v: unknown): Promise<void>; delete(): Promise<void> };
-    onSnapshot(ok: (s: { docs: { id: string; data(): unknown }[] }) => void, erreur?: (e: unknown) => void): () => void;
-  };
+/** Ce qu'on crée : une carte d'un deck, une carte « Récompense », un jeton. */
+type Genre = 'carte' | 'recompense' | 'jeton';
+interface Modif {
+  id: string; nom: string; champs: Record<string, unknown>; avant: Record<string, unknown>; modifie_le: string;
+  /** Carte créée dans l'atelier : « champs » porte alors tous ses champs. */
+  nouvelle?: boolean; genre?: Genre;
 }
 
 // ------------------------------------------------------------------ données de référence
 
 const DECKS = [
-  { nom: 'Khim Tay', famille: 'khim_tay', court: 'KHI' }, { nom: 'Héra', famille: 'hera', court: 'HÉR' },
-  { nom: 'Filitus', famille: 'filitus', court: 'FIL' }, { nom: 'Renanda', famille: 'renanda', court: 'REN' },
-  { nom: 'Universelles', famille: 'universelles', court: 'UNI' },
+  { nom: 'Khim Tay', famille: 'khim_tay', court: 'KHI', fichier: 'khim-tay' }, { nom: 'Héra', famille: 'hera', court: 'HÉR', fichier: 'hera' },
+  { nom: 'Filitus', famille: 'filitus', court: 'FIL', fichier: 'filitus' }, { nom: 'Renanda', famille: 'renanda', court: 'REN', fichier: 'renanda' },
+  { nom: 'Universelles', famille: 'universelles', court: 'UNI', fichier: 'universelles' },
 ] as const;
 const RARETES = ['Commun', 'Rare', 'Épique'];
-const CATEGORIES = ['Pion', 'Sort', 'Bâtiment', 'Jeton'];
+/** Puces du filtre. « Jeton » et « Récompense » ne sont pas des natures de carte : une récompense reste un pion, un sort ou un bâtiment. */
+const CATEGORIES = ['Pion', 'Sort', 'Bâtiment', 'Jeton', 'Récompense'];
+const NATURES = ['Pion', 'Sort', 'Bâtiment'];
+const GENRES: { genre: Genre; libelle: string; aide: string }[] = [
+  { genre: 'carte', libelle: 'Carte d\'un deck', aide: 'Une carte ordinaire, piochée dans son deck.' },
+  { genre: 'recompense', libelle: 'Carte Récompense', aide: 'Une carte qu\'on n\'obtient que par une quête : elle n\'est dans aucun deck.' },
+  { genre: 'jeton', libelle: 'Jeton', aide: 'Un pion invoqué par un effet : ni coût, ni rareté, ni texte.' },
+];
 const FAVEURS = DECKS.slice(0, 4);
 
 /** Petits dessins au trait, à la couleur du texte : la police de la charte n'a ni plume, ni flèche, ni croix. */
@@ -47,6 +61,8 @@ const ICONES = {
   plume: trait('M13.5 2.5C8.6 2.6 5.1 5.5 4.2 9.8l2 2c4.3-.9 7.2-4.4 7.3-9.3ZM2.5 13.5l6-6'),
   precedente: trait('M10 3 5 8l5 5'),
   suivante: trait('M6 3l5 5-5 5'),
+  plus: trait('M8 3v10M3 8h10'),
+  etoile: trait('M8 2.2l1.7 3.7 4 .5-3 2.8.8 4L8 11.2l-3.5 2 .8-4-3-2.8 4-.5Z'),
   fermer: trait('M4 4l8 8M12 4l-8 8'),
   devient: trait('M2.5 8H13M9.5 4.5 13 8l-3.5 3.5'),
 };
@@ -59,15 +75,15 @@ const CHAMPS: Champ[] = [
   { cle: 'nom', libelle: 'Nom', genre: 'texte', large: true },
   { cle: 'deck', libelle: 'Deck', genre: 'choix', options: DECKS.map((d) => d.nom) },
   { cle: 'rarete', libelle: 'Rareté', genre: 'choix', options: RARETES },
-  { cle: 'categorie', libelle: 'Catégorie', genre: 'choix', options: CATEGORIES.filter((c) => c !== 'Jeton') },
+  { cle: 'categorie', libelle: 'Catégorie', genre: 'choix', options: NATURES },
   { cle: 'cout_dollars', libelle: 'Coût en dollars', genre: 'nombre' },
   { cle: 'cout_faveurs', libelle: 'Coût en faveurs (nombre ou X)', genre: 'faveurs', large: true },
   { cle: 'cout_faveurs_texte', libelle: 'Coût en faveurs, texte du tableur', genre: 'texte' },
   { cle: 'exemplaires', libelle: 'Exemplaires', genre: 'nombre' },
   { cle: 'atk', libelle: 'ATK (nombre ou formule)', genre: 'texte' },
   { cle: 'pv', libelle: 'PV (nombre ou formule)', genre: 'texte' },
-  { cle: 'deplacement', libelle: 'Déplacement (ex. 3 H V, 1 D, L)', genre: 'mouvement' },
-  { cle: 'portee', libelle: 'Portée (ex. 4 H V)', genre: 'mouvement' },
+  { cle: 'deplacement', libelle: 'Déplacement (ex. 3 H V, 1 D, L, 2-4 H V)', genre: 'mouvement' },
+  { cle: 'portee', libelle: 'Portée (ex. 4 H V, 2-4 H V)', genre: 'mouvement' },
   { cle: 'effet', libelle: 'Effet (une ligne par Passif / Actif)', genre: 'long', large: true },
   { cle: 'types', libelle: 'Types (séparés par des virgules)', genre: 'liste', large: true },
   { cle: 'archetype', libelle: 'Archétype', genre: 'texte' },
@@ -83,8 +99,8 @@ const CHAMPS_JETON: Champ[] = [
   { cle: 'types', libelle: 'Types (séparés par des virgules)', genre: 'liste' },
   { cle: 'atk', libelle: 'ATK', genre: 'nombre' },
   { cle: 'pv', libelle: 'PV', genre: 'nombre' },
-  { cle: 'deplacement', libelle: 'Déplacement (ex. 3 H V, 1 D, L, 0)', genre: 'mouvement' },
-  { cle: 'portee', libelle: 'Portée (ex. 4 H V)', genre: 'mouvement' },
+  { cle: 'deplacement', libelle: 'Déplacement (ex. 3 H V, 1 D, L, 0, 2-4 H V)', genre: 'mouvement' },
+  { cle: 'portee', libelle: 'Portée (ex. 4 H V, 2-4 H V)', genre: 'mouvement' },
   { cle: 'invoque_par', libelle: 'Invoqué par (une carte par ligne)', genre: 'long', large: true },
 ];
 const champsDe = (c: Carte) => (c._jeton ? CHAMPS_JETON : CHAMPS);
@@ -92,6 +108,8 @@ const libelleDe = (k: string) => CHAMPS.find((f) => f.cle === k)?.libelle ?? CHA
 
 // ------------------------------------------------------------------ état
 
+/** Les cartes et les jetons du jeu (cartes.json), puis celles créées dans l'atelier, pas encore dans le jeu. */
+let exportees: Carte[] = [];
 let cartes: Carte[] = [];
 let infoDonnees = { commit: '', genere_le: '' };
 let modifs = new Map<string, Modif>();
@@ -103,6 +121,8 @@ let brouillon: Carte | null = null;
 let enregistrement = false;
 let confirmerRetablir = false;
 let alerteNonEnregistre = false;
+/** Dialogue « Nouvelle carte » : ce qui est saisi, ou null s'il est fermé. */
+let creation: { genre: Genre; nom: string; deck: string; categorie: string; enCours: boolean } | null = null;
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const json = (v: unknown) => JSON.stringify(v ?? null);
@@ -113,12 +133,93 @@ function effective(c: Carte): Carte {
   const m = modifs.get(c.id);
   const e = { ...c, ...(m ? copie(m.champs) : {}) } as Carte;
   e._famille = (DECKS.find((d) => d.nom === e.deck)?.famille ?? c._famille) as Famille;
+  if (e._nouvelle || e._recompense) completer(e);
   return e;
+}
+
+// ------------------------------------------------------------------ cartes créées dans l'atelier
+
+/** Mots-clés d'une carte créée ici, lus dans les lignes « Passif : Riposte, Explosif. » (une carte du jeu les tient de sa traduction). */
+function motsClesDuTexte(effet: string): string[] {
+  const trouves = new Set<string>();
+  for (const ligne of effet.split('\n')) {
+    const m = /^\s*Passif\s*:\s*(.+?)\.?\s*$/i.exec(ligne);
+    if (!m) continue;
+    const morceaux = m[1]!.split(/\s*,\s*|\s+et\s+/).map((x) => (MOTS_CLES as string[]).find((k) => k.toLowerCase() === x.trim().toLowerCase()));
+    if (morceaux.every(Boolean)) morceaux.forEach((k) => trouves.add(k!));
+  }
+  return [...trouves];
+}
+
+/**
+ * Ce qu'une carte sans traduction tient d'elle-même (carte créée ici, carte Récompense) : son fichier de destination
+ * et ses mots-clés.
+ */
+function completer(c: Carte): void {
+  c._fichier = c._jeton ? 'jetons' : c._recompense ? 'recompenses' : DECKS.find((d) => d.famille === c._famille)?.fichier ?? c._fichier;
+  c._mots_cles = c._jeton ? [] : motsClesDuTexte(String(c.effet ?? ''));
+}
+
+/** Carte de départ d'une création : les valeurs les plus courantes, que la fiche modifie ensuite. */
+function gabarit(id: string, genre: Genre, nom = '', deck = 'Universelles', categorie = 'Pion'): Carte {
+  const famille = (DECKS.find((d) => d.nom === deck)?.famille ?? 'universelles') as Famille;
+  const pion = genre === 'jeton' || categorie === 'Pion';
+  const c: Carte = {
+    id, nom, deck, rarete: genre === 'jeton' ? '' : genre === 'recompense' ? 'Épique' : 'Commun', categorie: genre === 'jeton' ? 'Jeton' : categorie,
+    cout_dollars: 0, cout_faveurs: {}, cout_faveurs_texte: '',
+    // Bâtiment : les PV d'un bâtiment du jeu de même rareté.
+    atk: pion ? 1 : null, pv: pion ? 1 : categorie === 'Bâtiment' ? exportees.find((x) => x.categorie === 'Bâtiment' && x.rarete === (genre === 'recompense' ? 'Épique' : 'Commun'))?.pv ?? 1 : null,
+    deplacement: pion ? '1 H V' : null, portee: pion ? '1 H V' : null,
+    effet: '', types: [], archetype: null, decks: genre !== 'jeton' && FAVEURS.some((d) => d.nom === deck) ? [deck] : [],
+    exemplaires: genre === 'carte' ? 3 : 0, statut: genre === 'jeton' ? '' : 'Nouvelle', note: '',
+    _fichier: '', _famille: famille, _largeur: 1, _mots_cles: [], _nouvelle: true,
+    ...(genre === 'jeton' ? { invoque_par: [], _jeton: true } : {}), ...(genre === 'recompense' ? { _recompense: true } : {}),
+  };
+  completer(c);
+  return c;
+}
+
+/** « Dalpha, enfant de la destruction » → « dalpha-enfant-de-la-destruction ». */
+const versId = (texte: string) => texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+/** Identifiant d'une carte créée : préfixe du deck (ou « jeton », « recompense »), puis le nom ; il ne change plus ensuite. */
+function identifiant(genre: Genre, deck: string, nom: string): string {
+  const prefixe = genre === 'jeton' ? 'jeton' : genre === 'recompense' ? 'recompense' : DECKS.find((d) => d.nom === deck)?.fichier ?? 'universelles';
+  const racine = `${prefixe}-${versId(nom)}`;
+  let id = racine;
+  for (let n = 2; cartes.some((c) => c.id === id); n++) id = `${racine}-${n}`;
+  return id;
+}
+
+/** Liste complète : les cartes du jeu, puis celles créées ici (une par document « nouvelle »). */
+function reconstruire(): void {
+  const creees = [...modifs.values()].filter((m) => m.nouvelle && !exportees.some((c) => c.id === m.id)).map((m) => gabarit(m.id, m.genre ?? 'carte'));
+  cartes = [...exportees, ...creees];
 }
 
 /** Champs qui diffèrent de l'export d'origine. */
 function differences(origine: Carte, c: Carte): string[] {
   return champsDe(origine).map((f) => f.cle).filter((k) => json(origine[k]) !== json(c[k]));
+}
+
+/** La distance et les directions d'un déplacement ou d'une portée, en toutes lettres. */
+function enClair(cle: string, m: Mouvement): string {
+  const deplacement = cle === 'deplacement';
+  if (m.saut) return deplacement ? 'Saute en L, comme le cavalier des échecs, par-dessus les pions.' : 'Portée en L : le jeu ne sait pas attaquer en L.';
+  if (m.cases === 0) return deplacement ? 'Immobile.' : 'N\'attaque pas.';
+  const a = (dx: number, dy: number) => m.directions.some(([x, y]) => x === dx && y === dy);
+  const h = a(1, 0), v = a(0, 1), d = a(1, 1);
+  const sens = h && v && d ? 'dans les 8 directions'
+    : [h ? 'à l\'horizontale' : '', v ? 'à la verticale' : '', d ? 'en diagonale' : ''].filter(Boolean).join(' et ');
+  const min = m.min ?? 1;
+  if (min > 1) {
+    const distance = min === m.cases ? `exactement ${m.cases} cases` : `${min} à ${m.cases} cases`;
+    return deplacement
+      ? `Se déplace de ${distance}, ${sens} : il ne peut pas s'arrêter plus près (un pion sur son chemin le bloque).`
+      : `Attaque à ${min === m.cases ? distance : `une distance de ${distance}`}, ${sens} : il ne peut pas viser un pion plus proche (qui arrête quand même sa ligne de tir).`;
+  }
+  const distance = m.cases === 1 ? '1 case' : `jusqu'à ${m.cases} cases`;
+  return deplacement ? `Se déplace ${m.cases === 1 ? 'de ' : ''}${distance}, ${sens}.` : `Attaque ${m.cases === 1 ? 'à ' : ''}${distance}, ${sens}.`;
 }
 
 // ------------------------------------------------------------------ dessin d'une carte
@@ -175,10 +276,11 @@ function retenue(c: Carte): boolean {
   if (filtres.seulementModifiees && !modifs.has(c.id)) return false;
   if (filtres.deck.size && !filtres.deck.has(c._famille)) return false;
   if (filtres.rarete.size && !filtres.rarete.has(c.rarete)) return false;
-  if (filtres.categorie.size && !filtres.categorie.has(c.categorie)) return false;
+  if (filtres.categorie.size && !filtres.categorie.has(c.categorie) && !(c._recompense && filtres.categorie.has('Récompense'))) return false;
   const t = filtres.texte.trim().toLowerCase();
   if (!t) return true;
-  return [c.id, c.nom, c.effet ?? '', c.deck, (c.types ?? []).join(' '), c.archetype ?? '', c.note ?? '', c.statut ?? '', c._jeton ? `jeton token ${(c.invoque_par ?? []).join(' ')}` : '']
+  return [c.id, c.nom, c.effet ?? '', c.deck, (c.types ?? []).join(' '), c.archetype ?? '', c.note ?? '', c.statut ?? '', c._jeton ? `jeton token ${(c.invoque_par ?? []).join(' ')}` : '',
+    c._recompense ? 'récompense recompense quête' : '', c._nouvelle ? 'nouvelle' : '']
     .join(' ').toLowerCase().includes(t);
 }
 
@@ -186,15 +288,17 @@ function rendreGrille(): void {
   const liste = trier(cartes.map(effective).filter(retenue));
   $('grille').innerHTML = liste.length ? liste.map((c) => {
     const m = modifs.get(c.id);
-    const exemplaires = c._jeton ? 'jeton' : c.exemplaires ? `×${c.exemplaires}` : '';
-    return `<article class="tuile${m ? ' modifiee' : ''}${c.id === ouverte ? ' ouverte' : ''}" data-id="${echapper(c.id)}">
+    const exemplaires = c._jeton ? 'jeton' : c._recompense ? 'récompense' : c.exemplaires ? `×${c.exemplaires}` : '';
+    const ruban = !m ? '' : m.nouvelle ? `<span class="ruban nouvelle" title="Créée dans l'atelier, pas encore dans le jeu (${echapper(dateLisible(m.modifie_le))})">${ICONES.plus} Nouvelle</span>`
+      : `<span class="ruban" title="Modifiée le ${echapper(dateLisible(m.modifie_le))}">${ICONES.plume} Modifiée</span>`;
+    return `<article class="tuile${m ? ' modifiee' : ''}${c._recompense ? ' recompense' : ''}${c.id === ouverte ? ' ouverte' : ''}" data-id="${echapper(c.id)}">
       ${carteHtml(fiche(c), { action: 'ouvrir', donnees: { id: c.id }, titre: `Ouvrir la fiche de ${c.nom}` })}
-      ${m ? `<span class="ruban" title="Modifiée le ${echapper(dateLisible(m.modifie_le))}">${ICONES.plume} Modifiée</span>` : ''}
+      ${ruban}${c._recompense ? `<span class="sceau-recompense" title="Carte Récompense : obtenue par une quête">${ICONES.etoile}</span>` : ''}
       <span class="pied-tuile"><span>${echapper(c.id)}</span><span>${exemplaires}</span></span>
     </article>`;
   }).join('') : '<p class="vide">Aucune carte ne correspond à ces filtres.</p>';
   ajusterTextes($('grille'));
-  $('compte').textContent = `${liste.length} affichée${liste.length > 1 ? 's' : ''} sur ${cartes.length} (cartes et jetons)`;
+  $('compte').textContent = `${liste.length} affichée${liste.length > 1 ? 's' : ''} sur ${cartes.length} (cartes, récompenses et jetons)`;
   $('nb-modifiees').textContent = String(modifs.size);
   majEtat();
 }
@@ -208,7 +312,7 @@ function rendrePuces(): void {
     : (active: boolean) => iconeDivinite(f as Deck, active ? PARCHEMIN_CLAIR : TEINTES[f as Deck].clair, active ? TEINTES[f as Deck].base : FOND_PUCE));
   puces('filtre-deck', DECKS.map((d) => ({ valeur: d.famille, libelle: d.nom, classe: `deck-${d.famille}`, icone: divinite(d.famille) })), filtres.deck);
   puces('filtre-rarete', RARETES.map((r) => ({ valeur: r, libelle: r, icone: () => iconeRarete(r) })), filtres.rarete);
-  puces('filtre-categorie', CATEGORIES.map((r) => ({ valeur: r, libelle: r })), filtres.categorie);
+  puces('filtre-categorie', CATEGORIES.map((r) => ({ valeur: r, libelle: r, icone: r === 'Récompense' ? () => ICONES.etoile : undefined })), filtres.categorie);
   $('seulement-modifiees').setAttribute('aria-pressed', String(filtres.seulementModifiees));
 }
 
@@ -224,9 +328,13 @@ function majEtat(): void {
     absente: 'enregistrement indisponible : ouvrez la page sur claude.ai, connecté',
     erreur: 'enregistrement en erreur : rechargez la page',
   }[etatBase];
-  $('etat').textContent = cartes.length
-    ? `${cartes.filter((c) => !c._jeton).length} cartes et ${cartes.filter((c) => c._jeton).length} jetons · données du jeu au commit ${infoDonnees.commit} · ${modifs.size} modifiée${modifs.size > 1 ? 's' : ''} à reporter · ${enreg}`
+  const nouvelles = [...modifs.values()].filter((m) => m.nouvelle).length, modifiees = modifs.size - nouvelles, nbQuetes = quetes.liste().length;
+  const s = (n: number) => (n > 1 ? 's' : '');
+  $('etat').textContent = exportees.length
+    ? `${exportees.filter((c) => !c._jeton).length} cartes et ${exportees.filter((c) => c._jeton).length} jetons dans le jeu (commit ${infoDonnees.commit}) · ${modifiees} modifiée${s(modifiees)}, ${nouvelles} nouvelle${s(nouvelles)}, ${nbQuetes} quête${s(nbQuetes)} à reporter · ${enreg}`
     : $('etat').textContent;
+  $('nb-quetes').textContent = String(nbQuetes);
+  ($('nouvelle-carte') as HTMLButtonElement).disabled = etatBase !== 'ok';
   $('etat').className = `etat ${etatBase}`;
 }
 
@@ -303,7 +411,7 @@ function champHtml(f: Champ, c: Carte): string {
   }
   return `<div class="champ${f.large ? ' large' : ''}" data-cle="${f.cle}">
     <label class="etiquette" for="${id}">${f.libelle}</label>${saisie}
-    <span class="avant"></span><span class="erreur"></span></div>`;
+    ${f.genre === 'mouvement' ? '<span class="lecture"></span>' : ''}<span class="avant"></span><span class="erreur"></span></div>`;
 }
 
 function listesDeSuggestions(): string {
@@ -319,13 +427,14 @@ function rendreEditeur(): void {
   ed.hidden = false;
   ed.innerHTML = `<div class="tete-editeur">
       <button class="nav" data-action="precedente" aria-label="Carte précédente" title="Carte précédente (←)">${ICONES.precedente}</button>
-      <div class="titre-fiche"><h2 id="titre-fiche"></h2><span class="meta">id <code>${echapper(c.id)}</code> · fichier <code>data/cartes/${echapper(c._fichier)}.json</code></span></div>
+      <div class="titre-fiche"><h2 id="titre-fiche"></h2><span class="meta">${c._recompense ? `<b class="marque-recompense">${ICONES.etoile} Récompense</b> · ` : ''}id <code>${echapper(c.id)}</code> · fichier <code id="fichier-fiche"></code></span></div>
       <button class="nav" data-action="suivante" aria-label="Carte suivante" title="Carte suivante (→)">${ICONES.suivante}</button>
       <button class="nav" data-action="fermer" aria-label="Fermer" title="Fermer (Échap)">${ICONES.fermer}</button>
     </div>
     <div class="defile">
       <div class="apercus" id="apercus"></div>
-      ${m ? `<p class="deja">${ICONES.plume}<span>Modifiée le ${echapper(dateLisible(m.modifie_le))} : ${Object.keys(m.champs).length} champ(s), pas encore reportée${Object.keys(m.champs).length > 1 ? 's' : ''} dans le jeu.</span></p>` : ''}
+      ${!m ? '' : m.nouvelle ? `<p class="deja">${ICONES.plus}<span>${c._jeton ? 'Jeton créé' : 'Carte créée'} dans l'atelier le ${echapper(dateLisible(m.modifie_le))}, pas encore dans le jeu.${c._recompense ? ' Carte Récompense : elle s\'obtient par une quête (onglet « Quêtes »).' : c._jeton ? '' : ' Son effet sera traduit pour le moteur quand elle y sera ajoutée.'}</span></p>`
+    : `<p class="deja">${ICONES.plume}<span>Modifiée le ${echapper(dateLisible(m.modifie_le))} : ${Object.keys(m.champs).length} champ(s), pas encore reportée${Object.keys(m.champs).length > 1 ? 's' : ''} dans le jeu.</span></p>`}
       <form class="formulaire" id="formulaire" autocomplete="off">${champsDe(c).map((f) => champHtml(f, c)).join('')}</form>
       ${listesDeSuggestions()}
     </div>
@@ -337,7 +446,8 @@ function rendreEditeur(): void {
       <div class="actions">
         <button class="bouton principal" data-action="enregistrer" id="bouton-enregistrer">Enregistrer</button>
         <button class="bouton" data-action="annuler-saisie" id="bouton-annuler">Annuler la saisie</button>
-        ${m ? `<button class="bouton danger" data-action="retablir">${confirmerRetablir ? 'Confirmer : revenir à la carte du jeu' : 'Revenir à la carte du jeu'}</button>` : ''}
+        ${!m ? '' : m.nouvelle ? `<button class="bouton danger" data-action="retablir">${confirmerRetablir ? `Confirmer : supprimer ${c._jeton ? 'ce jeton' : 'cette carte'}` : `Supprimer ${c._jeton ? 'ce jeton' : 'cette carte'}`}</button>`
+    : `<button class="bouton danger" data-action="retablir">${confirmerRetablir ? 'Confirmer : revenir à la carte du jeu' : 'Revenir à la carte du jeu'}</button>`}
       </div>
     </div>`;
   // Valeurs posées par propriété : jamais de texte de la base dans le HTML.
@@ -352,9 +462,12 @@ function majFiche(): void {
   const o = origine(c.id);
   const e = effective(o);
   $('titre-fiche').textContent = c.nom || '(sans nom)';
-  const changes = new Set(differences(o, c));
+  $('fichier-fiche').textContent = `data/cartes/${c._fichier}.json`;
+  // Une carte créée ici n'a pas de version « dans le jeu » à laquelle la comparer.
+  const nouvelle = !!o._nouvelle;
+  const changes = new Set(nouvelle ? [] : differences(o, c));
   const avant = changes.size ? `<figure><figcaption>Dans le jeu</figcaption>${carteHtml(fiche(o), { classes: ['grande'], largeur: '11rem' })}</figure>` : '';
-  $('apercus').innerHTML = `${avant}<figure><figcaption>${changes.size ? 'Modifiée' : 'Dans le jeu'}</figcaption>${carteHtml(fiche(c), { classes: ['grande'], largeur: changes.size ? '13rem' : '15rem' })}</figure>`;
+  $('apercus').innerHTML = `${avant}<figure><figcaption>${nouvelle ? (c._jeton ? 'Nouveau jeton' : c._recompense ? 'Nouvelle carte Récompense' : 'Nouvelle carte') : changes.size ? 'Modifiée' : 'Dans le jeu'}</figcaption>${carteHtml(fiche(c), { classes: ['grande'], largeur: changes.size ? '13rem' : '15rem' })}</figure>`;
   ajusterTextes($('apercus'));
   const erreurs = erreursDe(c);
   for (const champ of document.querySelectorAll<HTMLElement>('#formulaire .champ')) {
@@ -363,10 +476,13 @@ function majFiche(): void {
     champ.classList.toggle('change', change);
     champ.querySelector('.avant')!.textContent = change ? `Dans le jeu : ${texteChamp(k, o[k]) || '(vide)'}` : '';
     champ.querySelector('.erreur')!.textContent = erreurs[k] ?? '';
+    const lecture = champ.querySelector('.lecture');
+    if (lecture) { const l = mouvement(c[k]); lecture.textContent = l.erreur || c.categorie === 'Sort' || c.categorie === 'Bâtiment' ? '' : enClair(k, l.m); }
   }
   const nonEnregistre = json(c) !== json(e);
   const nbErreurs = Object.keys(erreurs).length;
   $('statut-fiche').textContent = nbErreurs ? `${nbErreurs} champ(s) à corriger avant d'enregistrer.`
+    : nouvelle ? (nonEnregistre ? 'Changements non enregistrés.' : `${c._jeton ? 'Nouveau jeton enregistré' : 'Nouvelle carte enregistrée'}, à ajouter au jeu.`)
     : nonEnregistre ? `Changements non enregistrés (${changes.size} champ${changes.size > 1 ? 's' : ''} différent${changes.size > 1 ? 's' : ''} du jeu).`
       : changes.size ? `Enregistrée : ${changes.size} champ${changes.size > 1 ? 's' : ''} différent${changes.size > 1 ? 's' : ''} du jeu, à reporter.` : 'Identique à la carte du jeu.';
   ($('bouton-enregistrer') as HTMLButtonElement).disabled = !nonEnregistre || nbErreurs > 0 || enregistrement || etatBase !== 'ok';
@@ -417,6 +533,7 @@ function saisir(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement):
   } else {
     brouillon[k] = lireChamp(k, el.value, e[k]);
     if (k === 'deck') brouillon._famille = (DECKS.find((d) => d.nom === el.value)?.famille ?? brouillon._famille) as Famille;
+    if (brouillon._nouvelle || brouillon._recompense) completer(brouillon);
   }
   majFiche();
 }
@@ -426,7 +543,9 @@ async function enregistrer(): Promise<void> {
   const c = brouillon;
   const o = origine(c.id);
   if (Object.keys(erreursDe(c)).length) return;
-  const champs = differences(o, c);
+  // Une carte créée ici garde tous ses champs dans son document ; une carte du jeu, seulement ceux qui changent.
+  const nouvelle = !!o._nouvelle;
+  const champs = nouvelle ? champsDe(o).map((f) => f.cle) : differences(o, c);
   enregistrement = true;
   majFiche();
   try {
@@ -434,16 +553,17 @@ async function enregistrer(): Promise<void> {
     if (!champs.length) await doc.delete();
     else {
       const m: Modif = {
-        id: c.id, nom: o.nom,
-        champs: Object.fromEntries(champs.map((k) => [k, c[k]])),
-        avant: Object.fromEntries(champs.map((k) => [k, o[k] ?? null])),
+        id: c.id, nom: nouvelle ? c.nom : o.nom,
+        champs: Object.fromEntries(champs.map((k) => [k, c[k] ?? null])),
+        avant: nouvelle ? {} : Object.fromEntries(champs.map((k) => [k, o[k] ?? null])),
         modifie_le: new Date().toISOString(),
+        ...(nouvelle ? { nouvelle: true, genre: modifs.get(c.id)?.genre ?? (c._jeton ? 'jeton' : c._recompense ? 'recompense' : 'carte') } : {}),
       };
       await doc.set(m);
       modifs.set(c.id, m);
     }
     if (!champs.length) modifs.delete(c.id);
-    notifier(champs.length ? `« ${c.nom} » enregistrée : ${champs.length} champ(s) modifié(s).` : `« ${o.nom} » est revenue à la carte du jeu.`);
+    notifier(nouvelle ? `« ${c.nom} » enregistrée.` : champs.length ? `« ${c.nom} » enregistrée : ${champs.length} champ(s) modifié(s).` : `« ${o.nom} » est revenue à la carte du jeu.`);
     alerteNonEnregistre = false;
     brouillon = effective(o);
     rendreGrille();
@@ -462,6 +582,18 @@ async function retablir(): Promise<void> {
   const o = origine(brouillon.id);
   try {
     await base.collection('modifs').doc(o.id).delete();
+    if (o._nouvelle) {
+      // Carte créée ici : elle disparaît de l'atelier avec son document.
+      const nom = brouillon.nom;
+      modifs.delete(o.id);
+      reconstruire();
+      confirmerRetablir = false;
+      fermer(true);
+      notifier(`« ${nom} » est supprimée.`);
+      rendreGrille();
+      quetes.rafraichir();
+      return;
+    }
     modifs.delete(o.id);
     brouillon = effective(o);
     confirmerRetablir = false;
@@ -477,26 +609,130 @@ async function retablir(): Promise<void> {
 
 function texteResume(): string {
   const liste = [...modifs.values()].sort((a, b) => a.id.localeCompare(b.id));
-  if (!liste.length) return 'Aucune carte modifiée.';
-  return liste.map((m) => `${m.nom} (${m.id}), modifiée le ${dateLisible(m.modifie_le)} :\n${Object.keys(m.champs).map((k) =>
-    `  - ${libelleDe(k)} : ${texteChamp(k, m.avant[k]) || '(vide)'} → ${texteChamp(k, m.champs[k]) || '(vide)'}`).join('\n')}`).join('\n\n');
+  const cartesTexte = liste.map((m) => (m.nouvelle
+    ? `${m.nom} (${m.id}), ${libelleGenre(m)} du ${dateLisible(m.modifie_le)} :\n${champsRemplis(m).map((k) => `  - ${libelleDe(k)} : ${texteChamp(k, m.champs[k])}`).join('\n')}`
+    : `${m.nom} (${m.id}), modifiée le ${dateLisible(m.modifie_le)} :\n${Object.keys(m.champs).map((k) =>
+      `  - ${libelleDe(k)} : ${texteChamp(k, m.avant[k]) || '(vide)'} → ${texteChamp(k, m.champs[k]) || '(vide)'}`).join('\n')}`));
+  const quetesTexte = quetes.liste().map((q) => `Quête « ${q.nom} » (${q.id}) :\n${quetes.lignes(q).map((l) => `  - ${l}`).join('\n')}`);
+  return [...cartesTexte, ...quetesTexte].join('\n\n') || 'Aucune carte modifiée, aucune quête.';
 }
+
+const libelleGenre = (m: Modif) => (m.genre === 'jeton' ? 'nouveau jeton' : m.genre === 'recompense' ? 'nouvelle carte Récompense' : 'nouvelle carte');
+/** Champs d'une carte créée qui ont une valeur (le résumé ne liste pas les champs vides). */
+const champsRemplis = (m: Modif) => Object.keys(m.champs).filter((k) => texteChamp(k, m.champs[k]) !== '' && json(m.champs[k]) !== '{}' && k !== 'nom');
 
 function rendreResume(): void {
   const r = $('resume');
   const liste = [...modifs.values()].sort((a, b) => (b.modifie_le ?? '').localeCompare(a.modifie_le ?? ''));
+  const listeQuetes = quetes.liste();
+  const section = (m: Modif) => `<section>
+      <h3><button class="lien" data-action="ouvrir-depuis-resume" data-id="${echapper(m.id)}">${echapper(m.nom)}</button> <span class="meta">${m.nouvelle ? `${libelleGenre(m)} · ` : ''}${echapper(m.id)} · ${echapper(dateLisible(m.modifie_le))}</span></h3>
+      <table><tbody>${(m.nouvelle ? champsRemplis(m) : Object.keys(m.champs)).map((k) => `<tr><th>${echapper(libelleDe(k))}</th>${m.nouvelle ? `<td class="nouveau" colspan="3">${echapper(texteChamp(k, m.champs[k]))}</td>`
+    : `<td class="ancien">${echapper(texteChamp(k, m.avant[k]) || '(vide)')}</td><td class="fleche">${ICONES.devient}</td><td class="nouveau">${echapper(texteChamp(k, m.champs[k]) || '(vide)')}</td>`}</tr>`).join('')}</tbody></table>
+    </section>`;
+  const sectionQuete = (q: ReturnType<typeof quetes.liste>[number]) => `<section>
+      <h3><button class="lien" data-action="ouvrir-quete-depuis-resume" data-id="${echapper(q.id)}">${echapper(q.nom)}</button> <span class="meta">quête · ${echapper(q.id)} · ${echapper(dateLisible(q.modifie_le))}</span></h3>
+      <ul class="lignes-quete">${quetes.lignes(q).map((l) => `<li>${echapper(l)}</li>`).join('')}</ul>
+    </section>`;
+  const total = liste.length + listeQuetes.length;
   r.innerHTML = `<div class="boite">
-    <div class="tete-resume"><h2>Résumé des modifications (${liste.length})</h2><button class="nav" data-action="fermer-resume" aria-label="Fermer">${ICONES.fermer}</button></div>
-    <p class="meta">Ce que Claude reportera dans le jeu quand vous le lui demanderez. Chaque ligne : valeur dans le jeu ${ICONES.devient} nouvelle valeur.</p>
-    <div class="liste-resume">${liste.length ? liste.map((m) => `<section>
-      <h3><button class="lien" data-action="ouvrir-depuis-resume" data-id="${echapper(m.id)}">${echapper(m.nom)}</button> <span class="meta">${echapper(m.id)} · ${echapper(dateLisible(m.modifie_le))}</span></h3>
-      <table><tbody>${Object.keys(m.champs).map((k) => `<tr><th>${echapper(libelleDe(k))}</th>
-        <td class="ancien">${echapper(texteChamp(k, m.avant[k]) || '(vide)')}</td><td class="fleche">${ICONES.devient}</td><td class="nouveau">${echapper(texteChamp(k, m.champs[k]) || '(vide)')}</td></tr>`).join('')}</tbody></table>
-    </section>`).join('') : '<p class="vide">Aucune carte modifiée pour l\'instant.</p>'}</div>
-    <div class="actions"><button class="bouton principal" data-action="copier-resume"${liste.length ? '' : ' disabled'}>Copier le résumé</button></div>
+    <div class="tete-resume"><h2>Résumé des modifications (${total})</h2><button class="nav" data-action="fermer-resume" aria-label="Fermer">${ICONES.fermer}</button></div>
+    <p class="meta">Ce que Claude reportera dans le jeu quand vous le lui demanderez. Carte modifiée : valeur dans le jeu ${ICONES.devient} nouvelle valeur. Carte créée et quête : tout ce qui est écrit.</p>
+    <div class="liste-resume">${total ? liste.map(section).join('') + listeQuetes.map(sectionQuete).join('') : '<p class="vide">Aucune carte modifiée ni créée, aucune quête pour l\'instant.</p>'}</div>
+    <div class="actions"><button class="bouton principal" data-action="copier-resume"${total ? '' : ' disabled'}>Copier le résumé</button></div>
   </div>`;
   r.hidden = false;
 }
+
+// ------------------------------------------------------------------ nouvelle carte
+
+function ouvrirCreation(genre: Genre = 'carte'): void {
+  if (sale()) { alerteNonEnregistre = true; rendreEditeur(); return; }
+  const deck = DECKS.find((d) => filtres.deck.size === 1 && filtres.deck.has(d.famille))?.nom ?? 'Universelles';
+  creation = { genre, nom: '', deck, categorie: 'Pion', enCours: false };
+  const r = $('creation');
+  r.innerHTML = `<form class="boite etroite" id="formulaire-creation" autocomplete="off">
+    <div class="tete-resume"><h2>Nouvelle carte</h2><button type="button" class="nav" data-action="fermer-creation" aria-label="Fermer">${ICONES.fermer}</button></div>
+    <div class="genres" role="radiogroup" aria-label="Ce que vous créez">${GENRES.map((g) => `<label class="genre"><input type="radio" name="genre" value="${g.genre}"${g.genre === genre ? ' checked' : ''}>
+      <span><b>${g.genre === 'recompense' ? `${ICONES.etoile} ` : ''}${g.libelle}</b><small>${g.aide}</small></span></label>`).join('')}</div>
+    <div class="formulaire">
+      <div class="champ large"><label class="etiquette" for="creation-nom">Nom</label><input id="creation-nom" name="nom" maxlength="80" required></div>
+      <div class="champ"><label class="etiquette" for="creation-deck">Deck (couleur de la carte)</label><select id="creation-deck" name="deck">${DECKS.map((d) => `<option${d.nom === deck ? ' selected' : ''}>${d.nom}</option>`).join('')}</select></div>
+      <div class="champ" id="creation-nature"><label class="etiquette" for="creation-categorie">Catégorie</label><select id="creation-categorie" name="categorie">${NATURES.map((n) => `<option>${n}</option>`).join('')}</select></div>
+    </div>
+    <p class="meta" id="creation-id"></p>
+    <div class="actions"><button class="bouton principal" id="creation-valider">Créer et ouvrir la fiche</button><button type="button" class="bouton" data-action="fermer-creation">Annuler</button></div>
+  </form>`;
+  r.hidden = false;
+  majCreation();
+  $('creation-nom').focus();
+}
+
+/** Après chaque saisie du dialogue : l'identifiant que la carte portera, et le bouton. */
+function majCreation(): void {
+  if (!creation) return;
+  const f = $('formulaire-creation') as HTMLFormElement;
+  const d = new FormData(f);
+  creation.genre = String(d.get('genre')) as Genre;
+  creation.nom = String(d.get('nom') ?? '').trim();
+  creation.deck = String(d.get('deck'));
+  creation.categorie = String(d.get('categorie'));
+  $('creation-nature').hidden = creation.genre === 'jeton';
+  const pret = versId(creation.nom) !== '';
+  $('creation-id').textContent = pret
+    ? `Identifiant : ${identifiant(creation.genre, creation.deck, creation.nom)} (il ne changera plus, même si vous renommez la carte). Tout le reste se règle dans la fiche.`
+    : 'Donnez un nom : il sert à former l\'identifiant de la carte. Tout le reste se règle dans la fiche.';
+  ($('creation-valider') as HTMLButtonElement).disabled = !pret || creation.enCours || etatBase !== 'ok';
+}
+
+async function creer(): Promise<void> {
+  if (!creation || !base || creation.enCours || versId(creation.nom) === '') return;
+  const { genre, nom, deck, categorie } = creation;
+  const id = identifiant(genre, deck, nom);
+  const g = gabarit(id, genre, nom, deck, categorie);
+  const m: Modif = { id, nom, nouvelle: true, genre, champs: Object.fromEntries(champsDe(g).map((f) => [f.cle, g[f.cle] ?? null])), avant: {}, modifie_le: new Date().toISOString() };
+  creation.enCours = true;
+  majCreation();
+  try {
+    await base.collection('modifs').doc(id).set(m);
+    modifs.set(id, m);
+    reconstruire();
+    creation = null;
+    $('creation').hidden = true;
+    // La carte créée doit être visible : les filtres qui la cacheraient sont levés.
+    if (!retenue(effective(origine(id)))) { filtres.texte = ''; ($('recherche') as HTMLInputElement).value = ''; filtres.deck.clear(); filtres.rarete.clear(); filtres.categorie.clear(); rendrePuces(); retenir(); }
+    rendreGrille();
+    ouvrir(id);
+    document.querySelector(`.tuile[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'center' });
+    notifier(`« ${nom} » est créée : complétez sa fiche.`);
+  } catch (e) {
+    if (creation) creation.enCours = false;
+    majCreation();
+    notifier(`Création refusée : ${(e as Error).message ?? e}`);
+  }
+}
+
+// ------------------------------------------------------------------ onglets et quêtes
+
+type Onglet = 'cartes' | 'quetes';
+function montrerOnglet(o: Onglet): void {
+  if (o === 'quetes' && sale()) { alerteNonEnregistre = true; rendreEditeur(); return; }
+  if (o === 'quetes' && ouverte) fermer(true);
+  if (o === 'cartes' && !quetes.fermer()) return;
+  document.body.dataset.onglet = o;
+  for (const b of document.querySelectorAll<HTMLElement>('[data-onglet-vers]')) b.setAttribute('aria-selected', String(b.dataset.ongletVers === o));
+  if (o === 'quetes') quetes.rafraichir(); else ajusterTextes($('grille'));
+  try { sessionStorage.setItem('atelier-onglet', o); } catch { /* stockage indisponible */ }
+  window.scrollTo({ top: 0 });
+}
+
+const quetes = installerQuetes({
+  cartes: () => cartes.map(effective).map((c) => ({ id: c.id, nom: c.nom, deck: c.deck, famille: c._famille, categorie: c.categorie, recompense: !!c._recompense, jeton: !!c._jeton })),
+  dessin: (id, largeur) => { const c = cartes.find((x) => x.id === id); return c ? carteHtml(fiche(effective(c)), { largeur }) : ''; },
+  notifier,
+  apresChangement: () => { majEtat(); if (!$('resume').hidden) rendreResume(); },
+  creerRecompense: () => { montrerOnglet('cartes'); if (document.body.dataset.onglet === 'cartes') ouvrirCreation('recompense'); },
+});
 
 // ------------------------------------------------------------------ événements
 
@@ -504,6 +740,7 @@ document.addEventListener('click', (ev) => {
   const el = (ev.target as HTMLElement).closest<HTMLElement>('[data-action], [data-filtre]');
   if (!el) {
     if ((ev.target as HTMLElement).id === 'resume') $('resume').hidden = true;
+    if ((ev.target as HTMLElement).id === 'creation') { $('creation').hidden = true; creation = null; }
     return;
   }
   if (el.dataset.filtre) {
@@ -530,7 +767,10 @@ document.addEventListener('click', (ev) => {
     case 'annuler-saisie': if (brouillon) { brouillon = effective(origine(brouillon.id)); alerteNonEnregistre = false; rendreEditeur(); } break;
     case 'retablir': void retablir(); break;
     case 'fermer-resume': $('resume').hidden = true; break;
-    case 'ouvrir-depuis-resume': $('resume').hidden = true; ouvrir(el.dataset.id!); break;
+    case 'ouvrir-depuis-resume': $('resume').hidden = true; montrerOnglet('cartes'); if (document.body.dataset.onglet === 'cartes') ouvrir(el.dataset.id!); break;
+    case 'ouvrir-quete-depuis-resume': $('resume').hidden = true; montrerOnglet('quetes'); if (document.body.dataset.onglet === 'quetes') quetes.ouvrir(el.dataset.id!); break;
+    case 'fermer-creation': $('creation').hidden = true; creation = null; break;
+    case 'onglet': montrerOnglet(el.dataset.ongletVers as Onglet); break;
     case 'copier-resume':
       navigator.clipboard.writeText(texteResume()).then(() => notifier('Résumé copié.'), () => notifier('Copie refusée par le navigateur.'));
       break;
@@ -540,7 +780,10 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('keydown', (ev) => {
   const el = ev.target as HTMLElement;
   if (ev.key === 'Enter' && el.dataset.action === 'ouvrir') { ouvrir(el.dataset.id!); return; }
-  if (ev.key === 'Escape') { if (!$('resume').hidden) $('resume').hidden = true; else if (ouverte) fermer(); return; }
+  if (ev.key === 'Escape') {
+    if (!$('creation').hidden) { $('creation').hidden = true; creation = null; } else if (!$('resume').hidden) $('resume').hidden = true; else if (ouverte) fermer(); else quetes.fermer();
+    return;
+  }
   const enSaisie = ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName);
   if (ouverte && !enSaisie && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) voisine(ev.key === 'ArrowLeft' ? -1 : 1);
   if (ouverte && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') { ev.preventDefault(); void enregistrer(); }
@@ -551,6 +794,9 @@ $('editeur').addEventListener('input', (ev) => {
   if (el.dataset.champ) saisir(el);
 });
 $('editeur').addEventListener('submit', (ev) => ev.preventDefault());
+$('creation').addEventListener('input', majCreation);
+$('creation').addEventListener('submit', (ev) => { ev.preventDefault(); void creer(); });
+$('nouvelle-carte').addEventListener('click', () => ouvrirCreation());
 $('recherche').addEventListener('input', (ev) => { filtres.texte = (ev.target as HTMLInputElement).value; rendreGrille(); });
 $('tri').addEventListener('change', (ev) => { filtres.tri = (ev.target as HTMLSelectElement).value; rendreGrille(); retenir(); });
 $('seulement-modifiees').addEventListener('click', () => { filtres.seulementModifiees = !filtres.seulementModifiees; rendrePuces(); rendreGrille(); retenir(); });
@@ -598,14 +844,20 @@ async function brancherBase(): Promise<void> {
   base.collection('modifs').onSnapshot((snap) => {
     clearTimeout(delai);
     etatBase = 'ok';
+    const intact = !sale();
+    // Un document vaut pour une carte du jeu, ou pour une carte créée ici (marquée « nouvelle ») ; les autres sont ignorés.
     modifs = new Map(snap.docs.map((d) => {
       const m = d.data() as Modif;
-      return [d.id, { ...m, id: d.id, champs: m.champs ?? {}, avant: m.avant ?? {} }];
-    }).filter(([id]) => cartes.some((c) => c.id === id)) as [string, Modif][]);
+      return [d.id, { ...m, id: d.id, champs: m.champs ?? {}, avant: m.avant ?? {}, nouvelle: m.nouvelle === true }] as [string, Modif];
+    }).filter(([id, m]) => exportees.some((c) => c.id === id) || m.nouvelle));
+    reconstruire();
+    if (brouillon && !cartes.some((c) => c.id === brouillon!.id)) fermer(true);
     rendreGrille();
-    if (brouillon && !sale()) { brouillon = effective(origine(brouillon.id)); rendreEditeur(); } else majFiche();
+    if (brouillon && intact) { brouillon = effective(origine(brouillon.id)); rendreEditeur(); } else majFiche();
     if (!$('resume').hidden) rendreResume();
+    quetes.rafraichir();
   }, () => { clearTimeout(delai); etatBase = 'erreur'; majEtat(); });
+  quetes.brancher(base);
 }
 
 async function demarrer(): Promise<void> {
@@ -620,13 +872,17 @@ async function demarrer(): Promise<void> {
     const r = await fetch('./cartes.json');
     if (!r.ok) throw new Error(`réponse ${r.status}`);
     const donnees = await r.json() as { commit: string; genere_le: string; cartes: Carte[] };
-    cartes = donnees.cartes;
+    exportees = donnees.cartes;
+    reconstruire();
     infoDonnees = { commit: donnees.commit, genere_le: donnees.genere_le };
   } catch (e) {
     $('etat').textContent = `Impossible de lire les cartes (${(e as Error).message}).`;
     return;
   }
   rendreGrille();
+  let onglet: Onglet = 'cartes';
+  try { if (sessionStorage.getItem('atelier-onglet') === 'quetes') onglet = 'quetes'; } catch { /* stockage indisponible */ }
+  montrerOnglet(onglet);
   void brancherBase();
 }
 

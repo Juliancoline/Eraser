@@ -1,4 +1,5 @@
-// Lecture de la notation des déplacements et portées : « 3 H V », « 1 D », « 4 H V D », « L », « 2 V », « 0 ».
+// Lecture de la notation des déplacements et portées : « 3 H V », « 1 D », « 4 H V D », « L », « 2 V », « 0 »,
+// et « 2-4 H V » (ou « 2 à 4 H V ») pour une distance de 2 à 4 cases.
 
 import type { Direction, Mouvement } from './types.ts';
 
@@ -19,9 +20,13 @@ export function lireMouvement(notation: string | number | null | undefined): Mou
   const texte = String(notation).trim();
   if (texte === '' || texte === '0') return IMMOBILE;
   if (texte === 'L') return { cases: 1, directions: [...SAUTS_L], saut: true };
-  const morceaux = texte.split(/\s+/);
-  const cases = Number(morceaux[0]);
+  // « 2-4 », « 2 – 4 », « 2 à 4 », « de 2 à 4 » : un seul morceau « 2-4 ».
+  const morceaux = texte.replace(/^de\s+/i, '').replace(/^(\d+)\s*(?:-|–|à|a)\s*(\d+)/i, '$1-$2').split(/\s+/);
+  const intervalle = /^(\d+)-(\d+)$/.exec(morceaux[0]!);
+  const cases = Number(intervalle ? intervalle[2] : morceaux[0]);
+  const min = intervalle ? Number(intervalle[1]) : 1;
   if (!Number.isInteger(cases) || cases < 0) throw new Error(`Notation de mouvement illisible : « ${texte} »`);
+  if (intervalle && (min < 1 || min > cases)) throw new Error(`Distance illisible dans « ${texte} » : le minimum va de 1 au maximum (ex. 2-4 H V)`);
   const directions: Direction[] = [];
   for (const lettre of morceaux.slice(1)) {
     if (lettre === 'H') directions.push(...H);
@@ -30,7 +35,7 @@ export function lireMouvement(notation: string | number | null | undefined): Mou
     else throw new Error(`Direction inconnue « ${lettre} » dans « ${texte} »`);
   }
   if (directions.length === 0) throw new Error(`Notation sans direction : « ${texte} »`);
-  return { cases, directions, saut: false };
+  return min > 1 ? { cases, min, directions, saut: false } : { cases, directions, saut: false };
 }
 
 /** Vrai si le mouvement comprend une direction verticale. */

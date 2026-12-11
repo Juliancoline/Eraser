@@ -86,7 +86,7 @@ function casesPortee(e: Etat, o: Origine): Case[] {
   const resultat: Case[] = [];
   for (const c of casesDu(s)) {
     for (const [dx, dy] of m.directions) {
-      for (let i = 1; i <= (m.saut ? 1 : m.cases); i++) {
+      for (let i = m.saut ? 1 : m.min ?? 1; i <= (m.saut ? 1 : m.cases); i++) {
         const v = { x: c.x + dx * i, y: c.y + dy * i };
         if (dansPlateau(v.x, v.y)) resultat.push(v);
       }

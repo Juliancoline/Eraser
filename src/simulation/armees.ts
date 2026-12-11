@@ -164,7 +164,7 @@ function carteDesMenaces(e: Etat, transparent: Pion, positionsAdverses: Map<Pion
             const x = origine.x + dx * i, y = origine.y + dy * i;
             if (!dansPlateau(x, y)) break;
             if (e.options.caseDetruiteBloqueTir && estDetruite(e, x, y)) break;
-            touchees.add(y * TAILLE + x);
+            if (i >= (m.min ?? 1)) touchees.add(y * TAILLE + x);
             if (occupe(x, y, q) && !aMotCle(q, 'Rayon X')) break;
           }
         }

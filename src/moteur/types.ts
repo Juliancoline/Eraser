@@ -17,7 +17,10 @@ export type Direction = readonly [number, number];
 
 /** Déplacement ou portée, lu depuis la notation des cartes (« 3 H V », « L », « 0 »…). */
 export interface Mouvement {
+  /** Distance maximale, en cases. */
   cases: number;
+  /** Distance minimale (notation « 2-4 H V » : de 2 à 4 cases). Absente : dès la première case. */
+  min?: number;
   directions: Direction[];
   /** Saut du cavalier (notation « L ») : par-dessus les pions. */
   saut: boolean;

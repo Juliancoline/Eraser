@@ -29,7 +29,7 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : on constru
 | `docs/direction-artistique/` | La direction artistique validée (charte, maquettes, couleurs, polices, éléments graphiques, sources). Voir « Direction artistique ». |
 | `src/simulation/`, `outils/duels.ts`, `outils/armees.ts` | Duels et batailles de petites armées entre IA, taux de victoire (`npm run duels`, `npm run armees`). |
 | `tests/` | Tests automatisés (Vitest) : moteur, triangle de base, batailles d'armées, serveur, un test par carte dans `tests/cartes/`, et un test de fumée qui joue chacune des 224 cartes (`tests/fumee.test.ts`), et des parties complètes jouées au hasard (`tests/parties-aleatoires.test.ts`, `PARTIES_ALEATOIRES=200` pour en jouer plus). |
-| `outils/atelier/` | Atelier des cartes : page publiée hors du jeu (artefact claude.ai) où Julian modifie les cartes, et l'outil qui reporte ses modifications dans `data/` (`LISEZMOI.md`). |
+| `outils/atelier/` | Atelier des cartes : page publiée hors du jeu (artefact claude.ai) où Julian modifie et crée les cartes et écrit les quêtes, et l'outil qui reporte ses modifications dans `data/` (`LISEZMOI.md`). |
 | `reference/plateau-de-test.html` | Premier prototype jouable (plateau 8×8, 13 types de pions, survol des zones). Il suit d'anciennes interprétations, voir « Points à surveiller en test ». |
 
 La source de vérité des cartes est le tableur de Julian (onglets Khim Tay, Héra, Filitus, Renanda, Universelles, Synthèse, Règles). Les fichiers de `data/` en sont l'export. Quand une carte change dans le tableur, on régénère `data/` ; le code ne doit jamais contenir de texte ou de statistique de carte en dur.
@@ -69,7 +69,7 @@ Cartes universelles : 16 modèles, 1 exemplaire de chaque dans chacun des 4 deck
 - Plateau de 8 × 8 cases. Rangées numérotées 1 à 8 du point de vue de chaque joueur.
 - Zone de déploiement : les 2 premières rangées de chaque camp.
 - Rangée de bâtiments : hors du plateau, derrière la rangée 1 de chaque camp, 8 emplacements (un par colonne).
-- Notation des déplacements et portées : `H V` = horizontal et vertical, `D` = diagonale, `H V D` = les 8 directions, `L` = saut du cavalier aux échecs (2 cases puis 1 de côté, par-dessus les pions), `V` seul = vertical seulement, `H` seul = horizontal seulement. Le chiffre est le nombre maximum de cases.
+- Notation des déplacements et portées : `H V` = horizontal et vertical, `D` = diagonale, `H V D` = les 8 directions, `L` = saut du cavalier aux échecs (2 cases puis 1 de côté, par-dessus les pions), `V` seul = vertical seulement, `H` seul = horizontal seulement. Le chiffre est le nombre maximum de cases. `2-4 H V` (ou `2 à 4 H V`) donne aussi un minimum : de 2 à 4 cases (demande de Julian du 11/12/2026 ; aucune carte ne s'en sert encore).
 
 ### Les Empereurs
 
@@ -209,6 +209,13 @@ Le texte `effet` sert à l'affichage ; le moteur lit la traduction de `data/effe
 
 Décision de Julian du 10/12/2026 : les cartes se modifient dans l'« Atelier des cartes », une page publiée à part (artefact claude.ai, https://claude.ai/artifact/5PCiV8D1kNXG8QNN9Vm1Mw, slug `237e232a-41f3-435c-aab2-b39efb33071e`). Les cartes y sont dessinées comme en jeu, avec tri, filtres et recherche ; tous les champs se modifient. Les 5 jetons y sont aussi (catégorie « Jeton », demande du 11/12/2026) : nom, deck, types, ATK, PV, déplacement, portée et cartes qui les invoquent. Une carte enregistrée porte l'étiquette « ✎ Modifiée » (un document par carte dans la collection `modifs` de la base de l'artefact). Quand Julian le demande, Claude lit ces documents, les reporte avec `outils/atelier/appliquer.ts` (JSON et CSV), revoit les traductions des effets changés, teste, republie l'atelier et efface les documents appliqués. Marche à suivre complète : `outils/atelier/LISEZMOI.md`. `npm run atelier` construit la page dans `dist-atelier/`.
 
+Ajouts du 11/12/2026 au soir (demande de Julian), tous dans l'atelier :
+
+- « Nouvelle carte » crée une carte d'un deck, une carte « Récompense » ou un jeton (document `modifs` marqué `nouvelle: true`, avec son `genre` et tous ses champs ; étiquette « + Nouvelle »). Au report, une carte de deck va dans le fichier de son deck (le jeu la lit aussitôt : traduction, test et comptages à revoir), un jeton dans `jetons.json`, une récompense dans `data/cartes/recompenses.json`, que le jeu ne lit pas.
+- Catégorie « Récompense » : les cartes qu'on n'obtient que par une quête. Une récompense garde sa nature (Pion, Sort ou Bâtiment) ; étoile d'or au coin de la tuile, aspect provisoire.
+- Onglet « Quêtes » : Julian y écrit ses quêtes (nom, cartes à jouer au cours de la partie, autre condition, carte obtenue). Collection `quetes` de la base, un document par quête. **Le système de quêtes n'est pas dans le jeu** : rien dans `src/` ne lit les quêtes. Idée de Julian : une quête reste cachée jusqu'à ce qu'une de ses cartes soit jouée, apparaît alors aux deux joueurs avec ce qu'il reste à jouer, et donne une carte très puissante une fois terminée (exemple : « Les enfants de la prophétie », jouer Dalpha, Lila et Rosariel invoque Erarerias).
+- Distances « de 2 à 4 cases » : notation `2-4 H V`, lue en clair sous le champ, dessinée sur la grille de la carte, appliquée par le moteur.
+
 Après toute modification d'une traduction : lancer `node outils/verifier-effets.mjs --rapport` (aucune erreur attendue) et, si le texte traduit a changé, `--empreintes`.
 
 ## Architecture technique
@@ -282,6 +289,8 @@ Choix faits pour coder des points que les règles ne précisent pas ; à confirm
 - Attaquer un bâtiment : depuis la dernière rangée adverse, dans la colonne du bâtiment, si la portée a une composante verticale.
 - Explosif touche les 4 cases en croix autour de chaque case de la cible ; seule la cible principale riposte.
 - Si un bâtiment produit des faveurs « au choix », le joueur choisit le deck au début de son tour.
+
+- Distance minimale (`2-4 H V`) : un pion ne peut pas s'arrêter sur une case plus proche que le minimum, ni viser un pion plus proche ; un pion plus proche arrête quand même son déplacement et sa ligne de tir (sauf Vol et Rayon X). « À sa portée » ne couvre que les cases entre le minimum et le maximum. Le déplacement d'une case après une attaque (Danseuse mécanique) ignore le minimum.
 
 Ajoutées avec les effets des cartes (étape 4), isolées dans `src/moteur/effets.ts` et `selection.ts` ; les deux premières sont des options de règles :
 
@@ -364,7 +373,7 @@ Règles qui ne se discutent pas :
 - Actif utilisable : halo doré léger ; on l'active en cliquant l'icône de l'actif de la grande carte à gauche ; une fois utilisé, il est grisé.
 - Si une donnée du jeu n'entre pas dans la maquette (nom très long, plus de 4 coûts, texte trop long), le signaler à Julian plutôt que d'improviser. Au 11/12/2026, une seule carte est dans ce cas : le nom « Dalpha, enfant de la destruction » descend à 11 au lieu de 12. Écart voulu par Julian le même jour : le texte des cartes est plus grand et plus gras que sur la maquette (voir « Lisibilité » plus haut).
 
-Ce que la charte ne prévoyait pas et qui a été ajouté dans son esprit, à valider par Julian : la pastille de relance (étain et flèche), la carte de l'Empereur et celles des jetons, les pions larges, les repères du plateau, le dos de la main adverse par deck d'origine, l'entrée « Jouer seul (test) » du menu, les marques des Empereurs (étoile, masque, rubans « Vrai » et « Leurre »), les flèches et les cercles de l'historique et du glisser-déposer (vert des cases de déplacement, rouge des cibles, or de l'interface). La musique et le choix de la langue des maquettes d'options n'existent pas.
+Ce que la charte ne prévoyait pas et qui a été ajouté dans son esprit, à valider par Julian : l'étoile d'or des cartes « Récompense » et les plaques des quêtes (atelier seulement), la grille d'une distance « 2-4 » (cases proches vides), la pastille de relance (étain et flèche), la carte de l'Empereur et celles des jetons, les pions larges, les repères du plateau, le dos de la main adverse par deck d'origine, l'entrée « Jouer seul (test) » du menu, les marques des Empereurs (étoile, masque, rubans « Vrai » et « Leurre »), les flèches et les cercles de l'historique et du glisser-déposer (vert des cases de déplacement, rouge des cibles, or de l'interface). La musique et le choix de la langue des maquettes d'options n'existent pas.
 
 
 ## Avant une diffusion publique

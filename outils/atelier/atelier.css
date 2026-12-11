@@ -2,7 +2,8 @@
   Atelier des cartes — habillage « encre et parchemin » (docs/direction-artistique/CHARTE.md).
   Le socle vient de src/interface/style.css : couleurs, polices, .bouton, .puce, champs, #notification, cartes.
   Ce fichier pose la mise en page de l'atelier et ses plaques de pierre bordées d'or : barre de filtres collante,
-  grille fluide, fiche d'édition à droite (plein écran sous 700 px), résumé des modifications.
+  grille fluide, fiche d'édition à droite (plein écran sous 700 px), résumé des modifications, dialogue « Nouvelle carte »,
+  onglet « Quêtes » (plaques des quêtes et fiche d'une quête).
   Couleurs : uniquement les variables de la charte (et leurs mélanges). Polices : les deux de la charte.
 */
 :root {
@@ -34,6 +35,19 @@ claude-header.tete, .tete { display: flex; flex-wrap: wrap; align-items: flex-en
 .etat.ok::before { background: var(--filitus-clair); box-shadow: 0 0 .5em var(--filitus-clair); }
 .etat.absente::before, .etat.erreur::before { background: var(--hera-clair); }
 .etat.connexion::before { background: var(--ui-or); }
+
+/* ------------------------------------------------------------------ onglets */
+.onglets { display: flex; gap: .3rem; padding: 0 var(--marge); border-bottom: 1px solid var(--filet); }
+.onglets button {
+  position: relative; bottom: -1px; display: inline-flex; align-items: center; gap: .5em; min-height: 2.6rem; padding: .45rem 1.3rem .4rem;
+  font-family: var(--police-titre); font-size: 1.12rem; letter-spacing: .09em; color: var(--ui-texte-secondaire);
+  background: transparent; border: 1px solid transparent; border-bottom: none; border-radius: 5px 5px 0 0; cursor: pointer;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+.onglets button:hover { color: var(--ui-or-clair); border-color: var(--filet-doux); }
+.onglets button[aria-selected="true"] { color: var(--ui-or-clair); background: var(--pierre); border-color: var(--filet); box-shadow: inset 0 2px 0 var(--ui-or); }
+.onglets b { min-width: 1.55em; padding: 0 .4em; border-radius: 999px; font-family: var(--police-texte); font-size: .9rem; font-feature-settings: 'lnum'; text-align: center; background: var(--ui-puce); color: var(--ui-or-clair); border: 1px solid var(--filet-doux); }
+body[data-onglet="quetes"] :is(.outils, .compte, .grille-cartes), body[data-onglet="cartes"] .vue-quetes { display: none; }
 
 /* ------------------------------------------------------------------ barre de filtres */
 .outils {
@@ -91,6 +105,15 @@ button.puce[class*="deck-"][aria-pressed="true"] {
   font-family: var(--police-titre); font-size: .84rem; letter-spacing: .07em; line-height: 1.15; white-space: nowrap;
   color: var(--ui-or-clair); background: var(--ui-pierre); border: 1px solid var(--ui-or); border-radius: 3px; box-shadow: 0 .2rem .55rem var(--ombre), 0 0 .8rem var(--lueur-douce);
 }
+/* Carte créée dans l'atelier : la même plaque, pleine. */
+.ruban.nouvelle { color: var(--ui-texte-sur-bronze); background: var(--bronze); border-color: var(--ui-or-clair); }
+/* Carte Récompense : une étoile d'or au coin de la tuile (la charte ne prévoit pas d'aspect propre à ces cartes). */
+.sceau-recompense {
+  position: absolute; top: -.6rem; left: -.45rem; z-index: 2; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; font-size: 1rem;
+  color: var(--encre); background: var(--or-bijou); border: 1px solid var(--ui-or-clair); border-radius: 50%; box-shadow: 0 .2rem .55rem var(--ombre), 0 0 .8rem var(--lueur-douce);
+}
+.sceau-recompense .icone-trait, .marque-recompense .icone-trait, .marque-quete .icone-trait { fill: currentColor; stroke-width: .6; }
+.marque-recompense { font-family: var(--police-titre); font-weight: 400; letter-spacing: .06em; color: var(--ui-or-clair); }
 .pied-tuile { display: flex; justify-content: space-between; gap: .5rem; width: var(--taille-carte); font-size: .8rem; color: var(--ui-texte-secondaire); }
 .pied-tuile span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pied-tuile span:last-child { flex: none; font-weight: 700; color: var(--ui-or); }
@@ -135,6 +158,9 @@ button.puce[class*="deck-"][aria-pressed="true"] {
 .champ textarea { resize: vertical; line-height: 1.4; }
 .champ.change .etiquette { color: var(--ui-or-clair); font-weight: 700; }
 .champ.change :is(input:not([type=checkbox]), select, textarea) { border-color: var(--ui-or); box-shadow: 0 0 0 1px var(--ui-or), 0 0 .7rem var(--lueur-douce); }
+/* Lecture en clair d'un déplacement ou d'une portée, sous son champ. */
+.lecture { font-size: .9rem; color: var(--ui-texte); line-height: 1.3; }
+.lecture:empty { display: none; }
 .avant { font-size: .86rem; font-style: italic; color: var(--ui-texte-secondaire); white-space: pre-wrap; }
 .avant:empty, .erreur:empty { display: none; }
 .erreur { padding: .2rem .6rem; border-left: 2px solid var(--hera-clair); border-radius: 0 3px 3px 0; font-size: .95rem; color: var(--parchemin-clair); background: color-mix(in srgb, var(--hera) 38%, transparent); }
@@ -185,13 +211,94 @@ button.puce[class*="deck-"][aria-pressed="true"] {
 .liste-resume .nouveau { color: var(--parchemin-clair); }
 .liste-resume .fleche { width: 1.8rem; padding-inline: 0; text-align: center; color: var(--ui-or); }
 
+.lignes-quete { margin: 0; padding-left: 1.2rem; font-size: .98rem; color: var(--parchemin-clair); }
+.lignes-quete li { padding: .15rem 0; overflow-wrap: anywhere; }
+
+/* ------------------------------------------------------------------ nouvelle carte */
+.resume .boite.etroite { width: min(600px, 100%); overflow-y: auto; }
+.genres { display: grid; gap: .45rem; }
+.genre { display: flex; align-items: flex-start; gap: .7rem; padding: .55rem .8rem; background: var(--ui-puce); border: 1px solid var(--filet-doux); border-radius: 4px; cursor: pointer; transition: border-color .16s ease, background-color .16s ease; }
+.genre:hover { border-color: var(--filet); }
+.genre:has(input:checked) { border-color: var(--ui-or); background: var(--ui-pierre); box-shadow: 0 0 .8rem var(--lueur-douce); }
+.genre input { width: 1.1rem; height: 1.1rem; margin: .25rem 0 0; accent-color: var(--ui-or); }
+.genre b { display: block; font-family: var(--police-titre); font-weight: 400; font-size: 1.08rem; letter-spacing: .06em; color: var(--ui-or-clair); }
+.genre small { display: block; font-size: .93rem; color: var(--ui-texte-secondaire); }
+.resume :is(input:not([type=radio]), select) {
+  min-height: 2.35rem; padding: .4rem .65rem; font-family: var(--police-texte); font-size: max(16px, 1rem); color: var(--ui-texte); background: var(--ui-puce); border: 1px solid var(--filet); border-radius: 4px;
+}
+.resume :is(input:not([type=radio]), select):focus { border-color: var(--ui-or); }
+.resume [hidden] { display: none; }
+.resume .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* ------------------------------------------------------------------ quêtes */
+.vue-quetes { padding: 1rem var(--marge); }
+.tete-quetes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 2rem; margin-bottom: 1.2rem; }
+.tete-quetes .meta { flex: 1 1 26rem; max-width: 52rem; margin: 0; font-size: 1rem; font-style: italic; color: var(--ui-texte-secondaire); }
+.liste-quetes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); gap: 1.2rem; align-items: start; }
+/* Une quête : une plaque de pierre bordée d'or, ce qu'il faut jouer à gauche, ce qu'on obtient à droite. */
+.quete {
+  display: flex; flex-direction: column; gap: .7rem; padding: 1rem 1.1rem 1.1rem; text-align: left; cursor: pointer;
+  background: var(--pierre); border: 1px solid var(--filet); border-radius: 5px;
+  box-shadow: inset 0 0 0 3px var(--ui-pierre), inset 0 0 0 4px var(--filet-doux), 0 .5rem 1.4rem var(--ombre);
+  transition: transform .22s var(--aisance), box-shadow .22s ease, border-color .16s ease;
+}
+.liste-quetes .quete:hover, .liste-quetes .quete:focus-visible { transform: translateY(-.2rem); border-color: var(--ui-or); box-shadow: inset 0 0 0 3px var(--ui-pierre), inset 0 0 0 4px var(--filet-doux), 0 .9rem 1.8rem var(--ombre), 0 0 1.4rem var(--lueur-douce); }
+.quete.ouverte { border-color: var(--ui-or-clair); }
+.quete.grande { width: 100%; cursor: default; box-shadow: none; background: none; border: none; padding: 0; }
+.quete header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .8rem; padding-bottom: .5rem; border-bottom: 1px solid var(--filet-doux); }
+.quete h3 { margin: 0; font-size: 1.35rem; line-height: 1.15; color: var(--parchemin-clair); overflow-wrap: anywhere; }
+.marque-quete { font-family: var(--police-titre); font-size: .9rem; letter-spacing: .12em; color: var(--ui-or); white-space: nowrap; }
+.texte-quete { margin: 0; font-style: italic; color: var(--ui-texte); white-space: pre-wrap; overflow-wrap: anywhere; }
+.corps-quete { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem; }
+.objectif, .gain { display: flex; flex-direction: column; gap: .45rem; min-width: 0; }
+.objectif { flex: 1 1 12rem; }
+.gain { flex: 0 1 auto; padding: .6rem .7rem .7rem; background: var(--ui-puce); border: 1px solid var(--filet); border-radius: 4px; box-shadow: 0 0 1rem var(--lueur-douce); }
+.vers { flex: none; font-size: 1.5rem; color: var(--ui-or); }
+.libelle { font-family: var(--police-titre); font-size: .92rem; letter-spacing: .1em; color: var(--ui-texte-secondaire); }
+.gain .libelle { color: var(--ui-or-clair); }
+.rangee-cartes { display: flex; flex-wrap: wrap; gap: .6rem .5rem; }
+.vignette { margin: 0; display: flex; flex-direction: column; align-items: center; gap: .3rem; }
+.vignette .carte-jeu { pointer-events: none; }
+.quete .vignette figcaption { max-width: 7.5rem; font-family: var(--police-texte); font-size: .9rem; letter-spacing: 0; line-height: 1.15; text-align: center; color: var(--deck-clair); overflow-wrap: anywhere; }
+.quete.grande .vignette figcaption { max-width: 9rem; }
+.quete .vignette.absente figcaption { color: var(--hera-clair); text-decoration: line-through; }
+.carte-absente { display: grid; place-items: center; width: var(--l); aspect-ratio: 320 / 448; padding: .3rem; font-size: .8rem; font-style: italic; text-align: center; color: var(--ui-texte-desactive); border: 1px dashed var(--filet); border-radius: 4px; }
+.revele { margin-right: .25em; color: var(--ui-or-clair); }
+.condition { margin: 0; color: var(--ui-texte); white-space: pre-wrap; overflow-wrap: anywhere; }
+.vide-quete { font-style: italic; color: var(--ui-texte-desactive); }
+/* Couleur du deck d'une carte citée. */
+.ref-carte { --deck: var(--universelles); --deck-clair: var(--universelles-clair); }
+.ref-carte.deck-khim_tay { --deck: var(--khim-tay); --deck-clair: var(--khim-tay-clair); }
+.ref-carte.deck-hera { --deck: var(--hera); --deck-clair: var(--hera-clair); }
+.ref-carte.deck-filitus { --deck: var(--filitus); --deck-clair: var(--filitus-clair); }
+.ref-carte.deck-renanda { --deck: var(--renanda); --deck-clair: var(--renanda-clair); }
+/* Fiche d'une quête : les cartes choisies, et le champ qui en propose. */
+.citees { display: flex; flex-direction: column; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+.citees li.ref-carte { display: flex; align-items: center; gap: .6rem; padding: .3rem .4rem .3rem .7rem; background: var(--ui-puce); border: 1px solid var(--filet-doux); border-left: 3px solid var(--deck-clair); border-radius: 4px; }
+.citees .aucune, .propositions .aucune { font-style: italic; color: var(--ui-texte-desactive); }
+.nom-cite { color: var(--parchemin-clair); overflow-wrap: anywhere; }
+.citees .meta, .propositions .meta { flex: 1; font-size: .86rem; font-style: italic; color: var(--ui-texte-secondaire); }
+.citees li.absente .nom-cite { color: var(--hera-clair); text-decoration: line-through; }
+.revele-case { display: inline-flex; align-items: center; gap: .3rem; min-height: 2rem; padding: 0 .3rem; color: var(--ui-texte-desactive); cursor: pointer; }
+.revele-case:has(input:checked) { color: var(--ui-or-clair); }
+.revele-case input { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--ui-or); }
+.nav.petit { min-width: 2rem; min-height: 2rem; font-size: .9rem; }
+.chercheur { display: flex; flex-direction: column; gap: .3rem; }
+.propositions { display: flex; flex-direction: column; gap: .2rem; }
+.propositions button {
+  display: flex; align-items: baseline; gap: .6rem; padding: .35rem .7rem; text-align: left; font-family: var(--police-texte); font-size: 1rem; cursor: pointer;
+  color: var(--ui-texte); background: var(--ui-pierre); border: 1px solid var(--filet-doux); border-left: 3px solid var(--deck-clair); border-radius: 4px; transition: border-color .16s ease, background-color .16s ease;
+}
+.propositions button:hover, .propositions button:focus-visible { background: var(--ui-pierre-survol); border-color: var(--ui-or); border-left-color: var(--deck-clair); }
+.champ .lien { font-size: 1em; }
+
 /* ------------------------------------------------------------------ notification */
 #notification {
   background: var(--pierre); color: var(--ui-or-clair); border-color: var(--ui-or); font-size: 1.02rem;
   box-shadow: inset 0 0 0 3px var(--ui-pierre), inset 0 0 0 4px var(--filet-doux), 0 .6rem 2rem var(--ombre);
 }
 /* Fiche ouverte à droite : la notification se centre sur la grille, sans couvrir les boutons de la fiche. */
-@media (min-width: 701px) { body:has(#editeur:not([hidden])) #notification { left: max(50vw - 320px, 12rem); max-width: min(40rem, 100vw - 640px - 2rem); } }
+@media (min-width: 701px) { body:has(.editeur:not([hidden])) #notification { left: max(50vw - 320px, 12rem); max-width: min(40rem, 100vw - 640px - 2rem); } }
 
 @media (max-width: 700px) {
   .tete h1 { font-size: 1.35rem; }
@@ -201,9 +308,12 @@ button.puce[class*="deck-"][aria-pressed="true"] {
   .formulaire { grid-template-columns: minmax(0, 1fr); }
   .faveurs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .resume .boite { padding: 1rem 1rem 1.1rem; }
+  .onglets button { padding-inline: .9rem; }
+  .vers { transform: rotate(90deg); margin-inline: auto; }
+  .corps-quete { flex-direction: column; align-items: stretch; }
   .liste-resume th { width: 34%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .editeur, .resume { animation: none; }
-  .tuile .carte-jeu:hover, .tuile .carte-jeu:focus-visible { transform: none; }
+  .tuile .carte-jeu:hover, .tuile .carte-jeu:focus-visible, .liste-quetes .quete:hover, .liste-quetes .quete:focus-visible { transform: none; }
 }

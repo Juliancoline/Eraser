@@ -588,7 +588,7 @@ function destinationsDu(e: Etat, p: Pion): Case[] {
 
 function destinationsNormales(e: Etat, p: Pion): Case[] {
   if (deplacementBonus(p)) return destinations(e, p);
-  if (deplacementApresAttaque(p)) return destinations(e, p, { ...p.deplacement, cases: Math.min(1, p.deplacement.cases), saut: false, directions: p.deplacement.saut ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : p.deplacement.directions });
+  if (deplacementApresAttaque(p)) return destinations(e, p, { ...p.deplacement, cases: Math.min(1, p.deplacement.cases), min: 1, saut: false, directions: p.deplacement.saut ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : p.deplacement.directions });
   return destinations(e, p);
 }
 
@@ -656,7 +656,7 @@ function ciblesCases(e: Etat, p: Pion): Case[] {
       const x = p.x + dx * i, y = p.y + dy * i;
       if (!dansPlateau(x, y)) break;
       if (pionEn(e, x, y)) { if (aMotCle(p, 'Rayon X')) continue; break; }
-      if (!estDetruite(e, x, y)) resultat.push({ x, y });
+      if (i >= (p.portee.min ?? 1) && !estDetruite(e, x, y)) resultat.push({ x, y });
     }
   }
   return resultat;

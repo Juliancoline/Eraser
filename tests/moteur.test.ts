@@ -29,6 +29,33 @@ describe('Données et notation', () => {
     expect(() => lireMouvement('3 Z')).toThrow();
   });
 
+  it('lit une distance « de 2 à 4 cases »', () => {
+    expect(lireMouvement('2-4 H V')).toMatchObject({ cases: 4, min: 2, saut: false });
+    expect(lireMouvement('2 à 4 H V')).toMatchObject({ cases: 4, min: 2 });
+    expect(lireMouvement('de 2 à 4 D').directions).toHaveLength(4);
+    expect(lireMouvement('1-3 H')).toEqual(lireMouvement('3 H'));
+    expect(() => lireMouvement('4-2 H V')).toThrow();
+    expect(() => lireMouvement('0-2 H V')).toThrow();
+  });
+
+  it('applique la distance minimale au déplacement et à la portée', () => {
+    const e = positionVide('combat');
+    const p = poser(e, 'filitus-archer', 0, 3, 3);
+    p.base.deplacement = p.deplacement = lireMouvement('2-3 H V');
+    p.base.portee = p.portee = lireMouvement('2-4 H V');
+    const proche = poser(e, 'hera-guerrier', 1, 3, 4);
+    const loin = poser(e, 'hera-guerrier', 1, 6, 3);
+    // Déplacement : pas d'arrêt à 1 case ; vers le haut, le pion voisin bloque tout.
+    expect(cases(deplacementsPossibles(e, p.uid))).toEqual(cases([{ x: 5, y: 3 }, { x: 1, y: 3 }, { x: 0, y: 3 }, { x: 3, y: 1 }, { x: 3, y: 0 }]));
+    // Portée : le pion à 1 case n'est pas une cible, celui à 3 cases l'est.
+    expect(ciblesPossibles(e, p.uid).pions).toEqual([loin.uid]);
+    // Un pion à 1 case arrête la ligne de tir vers ceux qui sont derrière lui.
+    const derriere = poser(e, 'hera-guerrier', 1, 3, 6);
+    expect(ciblesPossibles(e, p.uid).pions).toEqual([loin.uid]);
+    expect(proche.pv).toBeGreaterThan(0);
+    expect(derriere.pv).toBeGreaterThan(0);
+  });
+
   it('lit la largeur, les mots-clés et la production depuis les traductions', () => {
     expect(modele('khim-tay-mur').largeur).toBe(3);
     expect(modele('khim-tay-geolier').motsCles).toEqual(expect.arrayContaining(['Magnétique', 'Riposte']));
