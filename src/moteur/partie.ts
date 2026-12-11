@@ -66,7 +66,8 @@ export function creerPartie(params: { graine: number; options?: Partial<OptionsR
     historique: [],
   };
   for (const deck of DECKS) {
-    etat.decks[deck] = compositionDeck(deck).map((id) => ({ uid: uid(etat, 'c'), modele: id }));
+    // Chaque carte garde le deck où elle se trouve (origine) : il donne le dos de la carte une fois en main.
+    etat.decks[deck] = compositionDeck(deck).map((id) => ({ uid: uid(etat, 'c'), modele: id, origine: deck }));
     melanger(etat, etat.decks[deck]);
   }
   etat.premierJoueur = options.premierJoueur ?? (entier(etat, 2) as IdJoueur);

@@ -4,6 +4,8 @@ import { randomBytes, randomInt } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { bilanVide, compterBilan } from '../moteur/bilan.ts';
+import type { Bilan } from '../moteur/bilan.ts';
 import { appliquer, creerPartie } from '../moteur/partie.ts';
 import { optionsSauvegardees, regles } from '../moteur/regles.ts';
 import { evenementsPour, vuePour } from '../moteur/vue.ts';
@@ -22,7 +24,17 @@ export interface Message {
   /** Premier message d'une connexion : evenements contient alors l'historique récent, et noms les pions déjà vus. */
   initial?: boolean;
   noms?: Record<string, string>;
+  /** Bilan de la partie depuis son début (pions éliminés, cartes jouées), tenu à jour à chaque action. */
+  bilan: Bilan;
+  /** Code de la partie de revanche, dès qu'un des deux joueurs l'a demandée (la partie est alors terminée). */
+  revanche?: string;
 }
+
+/** Siège d'un joueur : ce que renvoient creer, rejoindre et revanche. */
+export interface Siege { code: string; jeton: string; joueur: IdJoueur }
+
+/** Options qu'un créateur peut régler avant la première action (les autres se fixent à la création). */
+export type OptionsReglables = Partial<Pick<OptionsRegles, 'chronoSecondes' | 'bacASable'>>;
 
 export interface Abonne { joueur: IdJoueur | null; envoyer: (m: Message) => void }
 
@@ -35,9 +47,27 @@ interface Partie {
   /** Événements récents (non filtrés) et noms des pions, pour qu'un joueur qui se reconnecte retrouve le journal. */
   evenements: Evenement[];
   noms: Record<string, string>;
+  /** Bilan de toute la partie (les événements gardés ne remontent pas forcément au début). */
+  bilan: Bilan;
+  /** Revanche demandée : code de la nouvelle partie et siège qu'y a pris chaque joueur de celle-ci (par ancien siège). */
+  revanche: { code: string; sieges: [Siege | null, Siege | null] } | null;
 }
 
 const EVENEMENTS_GARDES = 400;
+const CHRONO_MIN = 10;
+const CHRONO_MAX = 600;
+
+/** Bilan d'une partie rejouée depuis sa graine, ses options et son historique. */
+function bilanRejoue(etat: Etat): Bilan {
+  let rejoue = creerPartie({ graine: etat.graine, options: etat.options });
+  let bilan = bilanVide();
+  for (const a of etat.historique) {
+    const r = appliquer(rejoue, a);
+    rejoue = r.etat;
+    bilan = compterBilan(bilan, r.evenements);
+  }
+  return bilan;
+}
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sans I, O, 0, 1 : codes faciles à dicter
 
@@ -64,7 +94,19 @@ export class Parties {
           d.etat.options = regles(optionsSauvegardees(d.etat.options));
           for (const j of d.etat.joueurs) j.rerolls ??= 0;
           d.etat.actifsDuTour ??= { pions: 0, batiments: 0 };
-          this.parties.set(d.code, { code: d.code, etat: d.etat, jetons: d.jetons, creeeLe: d.creeeLe, abonnes: new Set(), evenements: d.evenements ?? [], noms: d.noms ?? {} });
+          const evenements: Evenement[] = d.evenements ?? [];
+          // Le bilan est recalculé en rejouant la partie. Si elle ne se rejoue plus (règles changées depuis), on garde
+          // le bilan sauvegardé, ou à défaut celui des événements gardés.
+          let bilan: Bilan;
+          try {
+            bilan = bilanRejoue(d.etat);
+          } catch {
+            bilan = d.bilan ?? compterBilan(bilanVide(), evenements);
+          }
+          this.parties.set(d.code, {
+            code: d.code, etat: d.etat, jetons: d.jetons, creeeLe: d.creeeLe, abonnes: new Set(), evenements, noms: d.noms ?? {},
+            bilan, revanche: d.revanche ?? null,
+          });
         } catch (err) {
           console.error(`Partie illisible ignorée : ${f}`, err);
         }
@@ -74,7 +116,7 @@ export class Parties {
 
   get nombre(): number { return this.parties.size; }
 
-  creer(options: Partial<OptionsRegles> = {}): { code: string; jeton: string; joueur: IdJoueur } {
+  creer(options: Partial<OptionsRegles> = {}): Siege {
     let code: string;
     do code = Array.from({ length: 6 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
     while (this.parties.has(code));
@@ -87,13 +129,15 @@ export class Parties {
       abonnes: new Set(),
       evenements: [],
       noms: {},
+      bilan: bilanVide(),
+      revanche: null,
     };
     this.parties.set(code, partie);
     this.sauver(partie);
     return { code, jeton, joueur: 0 };
   }
 
-  rejoindre(code: string): { code: string; jeton: string; joueur: IdJoueur } {
+  rejoindre(code: string): Siege {
     const p = this.partie(code);
     if (p.jetons[1]) throw new ErreurAcces(409, 'Cette partie a déjà deux joueurs.');
     const jeton = randomBytes(24).toString('hex');
@@ -134,6 +178,7 @@ export class Parties {
       p.etat = r.etat;
       for (const pion of p.etat.pions) p.noms[pion.uid] = pion.nom;
       p.evenements.push(...r.evenements);
+      p.bilan = compterBilan(p.bilan, r.evenements);
       if (p.evenements.length > EVENEMENTS_GARDES) p.evenements.splice(0, p.evenements.length - EVENEMENTS_GARDES);
       this.sauver(p);
       this.diffuser(p, r.evenements);
@@ -162,10 +207,64 @@ export class Parties {
       for (const pion of etat.pions) noms[pion.uid] = pion.nom;
     }
     p.etat = etat;
+    p.bilan = compterBilan(bilanVide(), evenements); // tous les événements du rejeu, avant de n'en garder que les derniers
     p.evenements = evenements.slice(-EVENEMENTS_GARDES);
     p.noms = noms;
     this.sauver(p);
     for (const a of p.abonnes) a.envoyer({ ...this.message(p, a.joueur, evenementsPour(p.evenements, a.joueur)), initial: true, noms: p.noms });
+  }
+
+  /**
+   * Réglages d'avant-partie : le créateur (siège 0) change le chrono ou le bac à sable tant qu'aucune action n'a été
+   * jouée. La partie est recréée avec la même graine et les options fusionnées, puis envoyée à tous les abonnés.
+   */
+  regler(code: string, jeton: string, options: unknown): void {
+    const p = this.partie(code);
+    if (this.joueurDe(code, jeton) !== 0) throw new ErreurAcces(403, 'Seul le créateur de la partie peut en régler les options.');
+    if (p.etat.historique.length) throw new ErreurAcces(400, 'La partie a commencé : ses options ne peuvent plus changer.');
+    if (typeof options !== 'object' || options === null || Array.isArray(options)) throw new ErreurAcces(400, 'Options requises.');
+    const reglees: OptionsReglables = {};
+    for (const [cle, valeur] of Object.entries(options)) {
+      if (cle === 'chronoSecondes') {
+        if (valeur !== null && !(typeof valeur === 'number' && Number.isInteger(valeur) && valeur >= CHRONO_MIN && valeur <= CHRONO_MAX)) {
+          throw new ErreurAcces(400, `Chrono invalide : un nombre entier de secondes de ${CHRONO_MIN} à ${CHRONO_MAX}, ou aucun chrono.`);
+        }
+        reglees.chronoSecondes = valeur;
+      } else if (cle === 'bacASable') {
+        if (typeof valeur !== 'boolean') throw new ErreurAcces(400, 'Bac à sable invalide : vrai ou faux attendu.');
+        reglees.bacASable = valeur;
+      } else throw new ErreurAcces(400, `Option non réglable : « ${cle} ».`);
+    }
+    p.etat = creerPartie({ graine: p.etat.graine, options: { ...p.etat.options, ...reglees } });
+    p.evenements = [];
+    p.noms = {};
+    p.bilan = bilanVide();
+    this.sauver(p);
+    this.diffuser(p, []);
+  }
+
+  /**
+   * Revanche, une fois la partie terminée. Le premier joueur qui la demande crée une nouvelle partie (mêmes options,
+   * nouvelle graine) où il prend le siège 0 ; l'autre joueur, en la demandant à son tour, y prend le siège 1. Un joueur
+   * qui la redemande retrouve son siège. Les abonnés de l'ancienne partie reçoivent le code dans le champ revanche.
+   */
+  revanche(code: string, jeton: string | null): Siege {
+    const p = this.partie(code);
+    const joueur = this.joueurDe(code, jeton);
+    if (joueur === null) throw new ErreurAcces(403, 'Seuls les deux joueurs de cette partie peuvent demander une revanche.');
+    if (!p.etat.resultat) throw new ErreurAcces(400, 'La partie n\'est pas terminée.');
+    const deja = p.revanche?.sieges[joueur];
+    if (deja) return deja;
+    if (!p.revanche) {
+      const siege = this.creer(p.etat.options);
+      p.revanche = { code: siege.code, sieges: [null, null] };
+      p.revanche.sieges[joueur] = siege;
+    } else {
+      p.revanche.sieges[joueur] = this.rejoindre(p.revanche.code);
+    }
+    this.sauver(p);
+    this.diffuser(p, []);
+    return p.revanche.sieges[joueur]!;
   }
 
   private partie(code: string): Partie {
@@ -177,7 +276,10 @@ export class Parties {
   private message(p: Partie, joueur: IdJoueur | null, evenements: Evenement[]): Message {
     const connectes: [boolean, boolean] = [false, false];
     for (const a of p.abonnes) if (a.joueur !== null) connectes[a.joueur] = true;
-    return { vue: vuePour(p.etat, joueur), evenements, sieges: [p.jetons[0] !== null, p.jetons[1] !== null], connectes, code: p.code };
+    return {
+      vue: vuePour(p.etat, joueur), evenements, sieges: [p.jetons[0] !== null, p.jetons[1] !== null], connectes, code: p.code,
+      bilan: p.bilan, ...(p.revanche ? { revanche: p.revanche.code } : {}),
+    };
   }
 
   private diffuser(p: Partie, evenements: Evenement[]): void {
@@ -188,7 +290,9 @@ export class Parties {
     if (!this.dossier) return;
     const chemin = join(this.dossier, `${p.code}.json`);
     const temporaire = `${chemin}.tmp`;
-    writeFileSync(temporaire, JSON.stringify({ code: p.code, creeeLe: p.creeeLe, jetons: p.jetons, etat: p.etat, evenements: p.evenements, noms: p.noms }));
+    writeFileSync(temporaire, JSON.stringify({
+      code: p.code, creeeLe: p.creeeLe, jetons: p.jetons, etat: p.etat, evenements: p.evenements, noms: p.noms, bilan: p.bilan, revanche: p.revanche,
+    }));
     renameSync(temporaire, chemin);
   }
 }

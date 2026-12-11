@@ -1,0 +1,41 @@
+// Réglages du joueur, gardés dans le navigateur : son, confirmation de fin de tour, aides au survol, vitesse des
+// animations. (La taille des cartes lues est dans zoom.ts.)
+
+export interface Reglages {
+  /** Bruitages synthétisés (mort d'un pion). */
+  son: boolean;
+  /** Demander confirmation avant de finir le tour s'il reste des actions possibles. */
+  confirmerFinTour: boolean;
+  /** Au survol d'un pion : cases où il peut aller, cases à sa portée, prévision des dégâts. */
+  aidesSurvol: boolean;
+  /** Multiplicateur de la durée des animations : 0 les coupe, 0.6 rapide, 1 normale, 1.5 lente. */
+  vitesseAnimations: number;
+}
+
+const CLE = 'eraser:reglages';
+const DEFAUT: Reglages = { son: true, confirmerFinTour: false, aidesSurvol: true, vitesseAnimations: 1 };
+
+function lire(): Reglages {
+  try {
+    const d = JSON.parse(localStorage.getItem(CLE) ?? 'null') as Partial<Reglages> | null;
+    // Ancien réglage du son (avant l'écran des options).
+    const son = d?.son ?? localStorage.getItem('eraser:son') !== 'non';
+    return { ...DEFAUT, ...(d ?? {}), son };
+  } catch {
+    return { ...DEFAUT };
+  }
+}
+
+let actuels = typeof localStorage === 'undefined' ? { ...DEFAUT } : lire();
+
+export const reglages = (): Readonly<Reglages> => actuels;
+
+export function regler<K extends keyof Reglages>(cle: K, valeur: Reglages[K]): void {
+  actuels = { ...actuels, [cle]: valeur };
+  try { localStorage.setItem(CLE, JSON.stringify(actuels)); } catch { /* navigation privée : le réglage vaut pour cette visite */ }
+}
+
+/** Vitesses proposées dans l'écran des options. */
+export const VITESSES: { valeur: number; libelle: string }[] = [
+  { valeur: 0, libelle: 'Coupées' }, { valeur: 0.6, libelle: 'Rapides' }, { valeur: 1, libelle: 'Normales' }, { valeur: 1.5, libelle: 'Lentes' },
+];

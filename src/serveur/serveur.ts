@@ -4,6 +4,18 @@
 //
 // Variables d'environnement : PORT (3000 par défaut), DOSSIER_PARTIES (donnees/parties par défaut ; « aucun » pour
 // ne rien écrire sur disque).
+//
+// Routes (JSON ; une erreur répond { erreur } avec son code) :
+//   POST /api/parties                 { options? }          → 201 { code, jeton, joueur: 0 }
+//   GET  /api/parties/:code?jeton=…                         → { code, joueur } (joueur null : spectateur)
+//   POST /api/parties/:code/rejoindre                       → { code, jeton, joueur: 1 }
+//   GET  /api/parties/:code/flux?jeton=…                    → flux d'évènements (un Message par changement)
+//   POST /api/parties/:code/actions   { jeton, action }     → { ok: true }
+//   POST /api/parties/:code/annuler   { jeton }             → { ok: true } (bac à sable)
+//   POST /api/parties/:code/options   { jeton, options }    → { ok: true } (créateur, avant la première action ;
+//                                                             options : chronoSecondes et bacASable seulement)
+//   POST /api/parties/:code/revanche  { jeton }             → { code, jeton, joueur } dans la nouvelle partie
+//                                                             (joueurs de la partie, une fois celle-ci terminée)
 
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -102,6 +114,18 @@ const serveur = createServer(async (req, res) => {
         if (typeof corps.jeton !== 'string') throw new ErreurAcces(400, 'Jeton requis.');
         parties.annuler(code, corps.jeton);
         return repondre(res, 200, { ok: true });
+      }
+      // POST /api/parties/:code/options { jeton, options } (créateur, avant la première action)
+      if (req.method === 'POST' && morceaux[3] === 'options') {
+        const corps = await lireCorps(req);
+        if (typeof corps.jeton !== 'string') throw new ErreurAcces(400, 'Jeton requis.');
+        parties.regler(code, corps.jeton, corps.options);
+        return repondre(res, 200, { ok: true });
+      }
+      // POST /api/parties/:code/revanche { jeton } (partie terminée) : siège dans la nouvelle partie
+      if (req.method === 'POST' && morceaux[3] === 'revanche') {
+        const corps = await lireCorps(req);
+        return repondre(res, 200, parties.revanche(code, typeof corps.jeton === 'string' ? corps.jeton : null));
       }
       // POST /api/parties/:code/actions { jeton, action }
       if (req.method === 'POST' && morceaux[3] === 'actions') {

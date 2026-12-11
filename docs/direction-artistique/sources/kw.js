@@ -1,0 +1,39 @@
+// icônes de mots-clés — 100x100, une encre (c), fond (bg)
+const KW={
+rapide:(c,bg)=>`<path d="M14 22 L46 50 L14 78 L14 62 L28 50 L14 38Z M44 22 L76 50 L44 78 L44 62 L58 50 L44 38Z" fill="${c}"/><path d="M74 22 L90 50 L74 78 L74 66 L82 50 L74 34Z" fill="${c}" opacity=".55"/>`,
+riposte:(c,bg)=>`<path d="M30 78 L70 38 L80 30 L72 42 L36 84Z" fill="${c}"/><path d="M24 72 L42 90" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M30 84 L18 96" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M86 52 C92 30 78 12 56 12 C42 12 30 20 26 32" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/><path d="M12 28 L36 24 L28 46Z" fill="${c}"/>`,
+bouclier:(c,bg)=>`<path d="M50 8 L86 20 V44 C86 68 70 84 50 94 C30 84 14 68 14 44 V20Z" fill="${c}"/><path d="M50 18 L76 27 V44 C76 62 65 75 50 83Z" fill="${bg}" opacity=".35"/>`,
+camouflage:(c,bg)=>`<path d="M10 48 C28 72 72 72 90 48" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M22 62 L14 74 M38 69 L34 83 M62 69 L66 83 M78 62 L86 74" stroke="${c}" stroke-width="6" stroke-linecap="round"/><path d="M14 30 L86 30" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".5" stroke-dasharray="8 7"/>`,
+vol:(c,bg)=>`<path d="M10 70 C20 40 44 22 90 14 C80 24 74 30 70 34 C78 34 84 34 88 36 C80 42 72 46 64 48 C70 50 76 52 80 54 C70 60 58 62 48 62 C40 70 28 76 10 70Z" fill="${c}"/><path d="M24 64 C38 54 52 46 76 26" stroke="${bg}" stroke-width="2" fill="none" opacity=".5"/>`,
+explosif:(c,bg)=>`<circle cx="44" cy="58" r="30" fill="${c}"/><rect x="50" y="22" width="16" height="12" rx="2" transform="rotate(35 58 28)" fill="${c}"/><path d="M64 22 C68 14 74 12 80 14" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/><path d="M84 4 L86 12 L94 12 L88 17 L91 25 L84 20 L77 25 L80 17 L74 12 L82 12Z" fill="${c}"/><ellipse cx="34" cy="48" rx="8" ry="5" fill="${bg}" opacity=".4" transform="rotate(-35 34 48)"/>`,
+double:(c,bg)=>{const sw=(a)=>`<g transform="translate(50 54) rotate(${a})"><path d="M-6.5 12 L-6.5 -34 L0 -46 L6.5 -34 L6.5 12Z" fill="${c}"/><path d="M-18 11 H18 V19 H-18Z" fill="${c}"/><rect x="-4" y="19" width="8" height="13" fill="${c}"/><circle cx="0" cy="36" r="6" fill="${c}"/></g>`;return sw(-35)+sw(35);},
+scan:(c,bg)=>`<path d="M6 50 C24 22 76 22 94 50 C76 78 24 78 6 50Z" fill="${c}"/><circle cx="50" cy="50" r="17" fill="${bg}"/><circle cx="50" cy="50" r="10" fill="${c}"/><circle cx="45" cy="45" r="3.5" fill="${bg}"/>`,
+rayonx:(c,bg)=>`<path d="M6 50 C18 32 38 26 50 26 C62 26 82 32 94 50 C82 68 62 74 50 74 C38 74 18 68 6 50Z" fill="${c}"/><circle cx="50" cy="50" r="13" fill="${bg}"/><circle cx="50" cy="50" r="6" fill="${c}"/><path d="M50 4 V18 M50 82 V96 M18 12 L26 24 M82 12 L74 24 M18 88 L26 76 M82 88 L74 76" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`,
+ancre:(c,bg)=>`<circle cx="50" cy="16" r="8" fill="none" stroke="${c}" stroke-width="6"/><rect x="46" y="24" width="8" height="58" fill="${c}"/><rect x="30" y="34" width="40" height="7" rx="2" fill="${c}"/><path d="M14 58 L24 52 L26 62 C28 76 38 84 50 84 C62 84 72 76 74 62 L76 52 L86 58 L82 64 C78 82 66 94 50 94 C34 94 22 82 18 64Z" fill="${c}"/>`,
+blinde:(c,bg)=>`<path d="M18 12 H82 L90 24 V76 L82 88 H18 L10 76 V24Z" fill="${c}"/><path d="M22 44 H78 M22 58 H78" stroke="${bg}" stroke-width="3" opacity=".55"/>`+[[22,22],[78,22],[22,78],[78,78],[50,22],[50,78]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.5" fill="${bg}" opacity=".75"/>`).join(''),
+magnetique:(c,bg)=>`<path d="M20 12 H40 V52 C40 58 44 62 50 62 C56 62 60 58 60 52 V12 H80 V52 C80 70 66 84 50 84 C34 84 20 70 20 52Z" fill="${c}"/><rect x="20" y="12" width="20" height="12" fill="${bg}" opacity=".55"/><rect x="60" y="12" width="20" height="12" fill="${bg}" opacity=".55"/><path d="M8 92 L16 84 M92 92 L84 84 M50 98 V90" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`};
+const KWN={rapide:'Rapide',riposte:'Riposte',bouclier:'Bouclier',camouflage:'Camouflage',vol:'Vol',explosif:'Explosif',double:'Double attaque',scan:'Scan',rayonx:'Rayon X',ancre:'Ancré',blinde:'Blindé',magnetique:'Magnétique'};
+const kwIc=(k,x,y,sz,c,bg)=>`<g transform="translate(${x-sz/2} ${y-sz/2}) scale(${sz/100})">${KW[k](c,bg)}</g>`;
+function kwLayout(list,c,bg){const n=list.length;if(!n)return '';
+if(n===1)return kwIc(list[0],50,50,38,c,bg);
+if(n===2)return kwIc(list[0],38,50,25,c,bg)+kwIc(list[1],62,50,25,c,bg);
+if(n===3)return kwIc(list[0],50,37,22,c,bg)+kwIc(list[1],38,60,22,c,bg)+kwIc(list[2],62,60,22,c,bg);
+return [[39,39],[61,39],[39,61],[61,61]].map(([x,y],i)=>list[i]?kwIc(list[i],x,y,19,c,bg):'').join('');}
+function JK(m,dk,a,p,kws,o={}){const d=KD[dk],inner=m==='i'?'kIv':'kEb',st=m==='i'?'#4a3a24':'#000',c=m==='i'?'#2a2018':'#e4d6b6',bg=m==='i'?'#efe5cc':'#33281f';
+let s=shadowK+`<circle cx="50" cy="50" r="45" fill="${o.crown?'url(#kGol)':d.b}" stroke="${INKK}" stroke-width="1.4"/><circle cx="50" cy="50" r="45" fill="url(#kSh)"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width=".9"/>`;
+s+=`<circle cx="50" cy="50" r="35.5" fill="${INKK}"/><circle cx="50" cy="50" r="34" fill="url(#${inner})"/><circle cx="50" cy="50" r="34" fill="none" stroke="${st}" stroke-width="1"/>`;
+s+=o.crown?crownC(50,51,36):kwLayout(kws,c,bg);
+if(o.mark)s+=star(50,10,o.mark,m);
+return s+(a!=null?atkMed(11,50,11.5,a,false)+pvMed(89,50,11.5,p):'');}
+// bâtiments carrés
+const BDEF=`<defs><linearGradient id="kBrz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c08a52"/><stop offset=".55" stop-color="#7a4b22"/><stop offset="1" stop-color="#3e2208"/></linearGradient><linearGradient id="kShL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient><linearGradient id="kIvL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#e8dbbb"/><stop offset="1" stop-color="#b9a370"/></linearGradient><linearGradient id="kEbL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a5648"/><stop offset=".6" stop-color="#33281f"/><stop offset="1" stop-color="#0c0807"/></linearGradient></defs>`;
+function lvlMed(cx,cy,r,lv){let s=`<circle cx="${cx}" cy="${cy}" r="${r+1.2}" fill="${INKK}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#kBrz)" stroke="#e4d6b6" stroke-width="1.3"/>`;
+return s+`<text x="${cx}" y="${cy+r*.38}" text-anchor="middle" style="font-family:'IM Fell English SC',serif;font-size:${r*(lv===3?.95:1.15)}px;fill:#efe5cc">${['','I','II','III'][lv]}</text>`;}
+function JB(m,dk,lv,pv,kws,variant='med'){const d=KD[dk],inner=m==='i'?'kIvL':'kEbL',st=m==='i'?'#4a3a24':'#000',c=m==='i'?'#2a2018':'#e4d6b6',bg=m==='i'?'#efe5cc':'#33281f';
+let s=`<rect x="7.5" y="9" width="88" height="88" rx="11" fill="#000" opacity=".3"/><rect x="5" y="5" width="90" height="90" rx="11" fill="${d.b}" stroke="${INKK}" stroke-width="1.4"/><rect x="5" y="5" width="90" height="90" rx="11" fill="url(#kShL)"/><rect x="8.5" y="8.5" width="83" height="83" rx="8.5" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width=".9"/>`;
+s+=`<rect x="15.5" y="15.5" width="69" height="69" rx="5" fill="${INKK}"/><rect x="17" y="17" width="66" height="66" rx="4" fill="url(#${inner})"/>`;
+s+=`<path d="M17 21 V17 H21 M79 17 H83 V21 M83 79 V83 H79 M21 83 H17 V79" fill="none" stroke="${m==='i'?'#a8935f':'#6a5648'}" stroke-width="1"/>`;
+s+=kwLayout(kws,c,bg);
+if(variant==='med')s+=lvlMed(9,50,11.5,lv)+pvMed(91,50,11.5,pv);
+else{for(let i=0;i<3;i++){const x=38+i*12,on=i<lv;s+=`<path d="M${x} 1.5 L${x+4.5} 6 L${x} 10.5 L${x-4.5} 6Z" fill="${on?'url(#kBrz)':'#efe5cc'}" fill-opacity="${on?1:.35}" stroke="${INKK}" stroke-width="1"/>`;}s+=pvMed(91,50,11.5,pv);}
+return s;}

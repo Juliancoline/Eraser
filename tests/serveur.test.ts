@@ -1,9 +1,10 @@
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ErreurAcces, Parties } from '../src/serveur/parties.ts';
-import type { Message } from '../src/serveur/parties.ts';
+import type { Message, Siege } from '../src/serveur/parties.ts';
+import type { OptionsRegles } from '../src/moteur/types.ts';
 
 function partieADeux(dossier: string | null = null) {
   const parties = new Parties(dossier);
@@ -66,5 +67,308 @@ describe('Serveur arbitre', () => {
     relancee.abonner(a.code, { joueur: 1, envoyer: (m) => recus.push(m) });
     expect(recus[0].vue.pions).toHaveLength(2);
     expect(recus[0].evenements.some((e) => e.type === 'empereurs_places')).toBe(true);
+  });
+});
+
+// ---------------------------------------------------------------- outils des tests qui suivent
+
+/** Code de l'erreur d'accès levée par cet appel (0 s'il ne lève rien). */
+function statut(appel: () => unknown): number {
+  try { appel(); } catch (err) { if (err instanceof ErreurAcces) return err.statut; throw err; }
+  return 0;
+}
+
+/**
+ * Partie à deux avec trois abonnés (les deux joueurs et un spectateur), mise en place faite : Empereurs placés, mains
+ * de départ piochées dans Khim Tay, puis pioche du tour 1 du joueur 0 dans Héra. Le joueur 0 peut jouer.
+ */
+function partieEnCours(options: Partial<OptionsRegles> = {}, dossier: string | null = null) {
+  const parties = new Parties(dossier);
+  const a = parties.creer({ premierJoueur: 0, ...options });
+  const b = parties.rejoindre(a.code);
+  const recus: { a: Message[]; b: Message[]; spectateur: Message[] } = { a: [], b: [], spectateur: [] };
+  parties.abonner(a.code, { joueur: 0, envoyer: (m) => recus.a.push(m) });
+  parties.abonner(a.code, { joueur: 1, envoyer: (m) => recus.b.push(m) });
+  parties.abonner(a.code, { joueur: null, envoyer: (m) => recus.spectateur.push(m) });
+  const jetons = [a.jeton, b.jeton];
+  parties.agir(a.code, a.jeton, { type: 'placer_empereurs', joueur: 0, vrai: { x: 0, y: 0 }, faux: { x: 1, y: 0 } });
+  parties.agir(a.code, b.jeton, { type: 'placer_empereurs', joueur: 1, vrai: { x: 0, y: 7 }, faux: { x: 1, y: 7 } });
+  while (recus.a.at(-1)!.vue.phase === 'pioche_depart') {
+    const j = recus.a.at(-1)!.vue.joueurActif;
+    parties.agir(a.code, jetons[j], { type: 'choisir_deck', joueur: j, deck: 'khim_tay' });
+    parties.agir(a.code, jetons[j], { type: 'garder_carte', joueur: j, index: 0 });
+  }
+  parties.agir(a.code, a.jeton, { type: 'choisir_deck', joueur: 0, deck: 'hera' });
+  parties.agir(a.code, a.jeton, { type: 'garder_carte', joueur: 0, index: 0 });
+  return { parties, a, b, recus, code: a.code };
+}
+
+describe('Serveur : dos de la main adverse', () => {
+  it('envoie à chacun, spectateur compris, le dos trié des deux mains', () => {
+    const { recus } = partieEnCours();
+    for (const m of [recus.a.at(-1)!, recus.b.at(-1)!, recus.spectateur.at(-1)!]) {
+      expect(m.vue.joueurs[0].dosMain).toEqual(['khim_tay', 'khim_tay', 'khim_tay', 'hera']);
+      expect(m.vue.joueurs[1].dosMain).toEqual(['khim_tay', 'khim_tay', 'khim_tay']);
+      for (const j of [0, 1] as const) expect(m.vue.joueurs[j].dosMain).toHaveLength(m.vue.joueurs[j].tailleMain);
+    }
+    expect(recus.spectateur.at(-1)!.vue.main).toEqual([]);
+    expect(recus.a.at(-1)!.vue.main.map((c) => c.origine)).toEqual(['khim_tay', 'khim_tay', 'khim_tay', 'hera']);
+  });
+
+  it("ne laisse passer ni l'origine ni le modèle d'une carte gardée par l'adversaire", () => {
+    const { recus } = partieEnCours();
+    const main = recus.a.at(-1)!.vue.main;
+    for (const m of [...recus.b, ...recus.spectateur]) {
+      for (const ev of m.evenements) if (ev.type === 'carte_gardee' && ev.joueur === 0) expect(ev.carte).toEqual({ uid: '?', modele: '?' });
+      const texte = JSON.stringify(m);
+      for (const c of main) expect(texte).not.toContain(`"${c.uid}"`);
+    }
+  });
+});
+
+describe('Serveur : bilan de la partie', () => {
+  /** Joue un Guerrier de Filitus (carte du bac à sable), puis lui fait éliminer une Goule posée devant lui. */
+  function jouerEtEliminer(p: ReturnType<typeof partieEnCours>) {
+    const { parties, a, code, recus } = p;
+    parties.agir(code, a.jeton, { type: 'bac_a_sable', joueur: 0, ordre: { op: 'main', modele: 'filitus-guerrier', pour: 0 } });
+    const carte = recus.a.at(-1)!.vue.main.find((c) => c.modele === 'filitus-guerrier')!;
+    parties.agir(code, a.jeton, { type: 'jouer_carte', joueur: 0, carte: carte.uid, case: { x: 5, y: 1 } });
+    parties.agir(code, a.jeton, { type: 'bac_a_sable', joueur: 0, ordre: { op: 'poser', modele: 'jeton-goule', pour: 1, case: { x: 5, y: 2 } } });
+    const pions = recus.a.at(-1)!.vue.pions;
+    const guerrier = pions.find((x) => x.modele === 'filitus-guerrier')!, goule = pions.find((x) => x.modele === 'jeton-goule')!;
+    parties.agir(code, a.jeton, { type: 'attaquer', joueur: 0, pion: guerrier.uid, cible: { pion: goule.uid } });
+  }
+
+  it('compte les cartes jouées et les pions éliminés, et le donne à chaque abonné', () => {
+    const p = partieEnCours({ bacASable: true });
+    expect(p.recus.a[0].bilan).toEqual({ pionsElimines: 0, cartesJouees: 0 });
+    expect(p.recus.b.at(-1)!.bilan).toEqual({ pionsElimines: 0, cartesJouees: 0 });
+    jouerEtEliminer(p);
+    for (const m of [p.recus.a.at(-1)!, p.recus.b.at(-1)!, p.recus.spectateur.at(-1)!]) expect(m.bilan).toEqual({ pionsElimines: 1, cartesJouees: 1 });
+    // Un nouvel abonné le reçoit dans son message initial.
+    const tardif: Message[] = [];
+    p.parties.abonner(p.code, { joueur: null, envoyer: (m) => tardif.push(m) });
+    expect(tardif[0].initial).toBe(true);
+    expect(tardif[0].bilan).toEqual({ pionsElimines: 1, cartesJouees: 1 });
+  });
+
+  it('est recalculé quand une action est annulée', () => {
+    const p = partieEnCours({ bacASable: true });
+    jouerEtEliminer(p);
+    p.parties.annuler(p.code, p.b.jeton); // l'attaque
+    expect(p.recus.a.at(-1)!.bilan).toEqual({ pionsElimines: 0, cartesJouees: 1 });
+    p.parties.annuler(p.code, p.a.jeton); // la Goule posée
+    p.parties.annuler(p.code, p.a.jeton); // le Guerrier joué
+    expect(p.recus.b.at(-1)!.bilan).toEqual({ pionsElimines: 0, cartesJouees: 0 });
+    jouerEtEliminer(p);
+    expect(p.recus.spectateur.at(-1)!.bilan).toEqual({ pionsElimines: 1, cartesJouees: 1 });
+  });
+
+  it("est recalculé au rechargement d'une partie sauvegardée, même sans bilan dans le fichier", () => {
+    const dossier = mkdtempSync(join(tmpdir(), 'lqd-'));
+    const p = partieEnCours({ bacASable: true }, dossier);
+    jouerEtEliminer(p);
+    // Sauvegarde d'avant le bilan et l'origine des cartes : ni l'un ni l'autre dans le fichier.
+    const chemin = join(dossier, `${p.code}.json`);
+    const sauvegarde = JSON.parse(readFileSync(chemin, 'utf8'));
+    expect(sauvegarde.bilan).toEqual({ pionsElimines: 1, cartesJouees: 1 });
+    delete sauvegarde.bilan;
+    delete sauvegarde.revanche;
+    writeFileSync(chemin, JSON.stringify(sauvegarde, (cle, valeur) => (cle === 'origine' ? undefined : valeur)));
+    const relancee = new Parties(dossier);
+    const recus: Message[] = [];
+    relancee.abonner(p.code, { joueur: 1, envoyer: (m) => recus.push(m) });
+    expect(recus[0].bilan).toEqual({ pionsElimines: 1, cartesJouees: 1 });
+    expect(recus[0].revanche).toBeUndefined();
+    // Cartes sans origine : dos « universelles », et la partie continue.
+    expect(recus[0].vue.joueurs[0].dosMain).toEqual(['universelles', 'universelles', 'universelles', 'universelles']);
+    relancee.agir(p.code, p.a.jeton, { type: 'passer', joueur: 0 });
+    expect(recus.at(-1)!.vue.joueurActif).toBe(1);
+    expect(recus.at(-1)!.bilan).toEqual({ pionsElimines: 1, cartesJouees: 1 });
+  });
+});
+
+describe('Serveur : régler les options avant le début', () => {
+  it('le créateur change le chrono et le bac à sable ; la partie est recréée avec la même graine et diffusée', () => {
+    const dossier = mkdtempSync(join(tmpdir(), 'lqd-'));
+    const { parties, a } = partieADeux(dossier);
+    const lire = () => JSON.parse(readFileSync(join(dossier, `${a.code}.json`), 'utf8')).etat;
+    const avant = lire();
+    const recus: Message[][] = [[], [], []];
+    ([0, 1, null] as const).forEach((joueur, i) => parties.abonner(a.code, { joueur, envoyer: (m) => recus[i].push(m) }));
+    expect(recus[0].at(-1)!.vue.options).toMatchObject({ chronoSecondes: null, bacASable: false });
+    const nombres = recus.map((r) => r.length);
+
+    parties.regler(a.code, a.jeton, { chronoSecondes: 60, bacASable: true });
+    recus.forEach((r, i) => {
+      expect(r.length).toBe(nombres[i] + 1);
+      expect(r.at(-1)!.vue.options).toMatchObject({ chronoSecondes: 60, bacASable: true, premierJoueur: 0 });
+      expect(r.at(-1)!.vue.nombreActions).toBe(0);
+    });
+    const apres = lire();
+    expect(apres.graine).toBe(avant.graine);
+    expect(apres.decks).toEqual(avant.decks);
+    expect(apres.options).toEqual({ ...avant.options, chronoSecondes: 60, bacASable: true });
+
+    // Une seule option à la fois : l'autre garde sa valeur ; null retire le chrono.
+    parties.regler(a.code, a.jeton, { chronoSecondes: null });
+    expect(recus[1].at(-1)!.vue.options).toMatchObject({ chronoSecondes: null, bacASable: true });
+    parties.regler(a.code, a.jeton, { chronoSecondes: 600 });
+    parties.regler(a.code, a.jeton, { chronoSecondes: 10, bacASable: false });
+    expect(recus[2].at(-1)!.vue.options).toMatchObject({ chronoSecondes: 10, bacASable: false });
+    // Le bac à sable réglé ainsi vaut pour la partie.
+    parties.regler(a.code, a.jeton, { bacASable: true });
+    parties.agir(a.code, a.jeton, { type: 'bac_a_sable', joueur: 0, ordre: { op: 'ressources', pour: 0, dollars: 3 } });
+    expect(recus[0].at(-1)!.vue.joueurs[0].dollars).toBe(5);
+  });
+
+  it("est permis avant l'arrivée du second joueur", () => {
+    const parties = new Parties(null);
+    const a = parties.creer();
+    parties.regler(a.code, a.jeton, { chronoSecondes: 90 });
+    const recus: Message[] = [];
+    parties.abonner(a.code, { joueur: 0, envoyer: (m) => recus.push(m) });
+    expect(recus[0].vue.options.chronoSecondes).toBe(90);
+  });
+
+  it('refuse tout autre que le créateur (403)', () => {
+    const { parties, a, b } = partieADeux();
+    expect(statut(() => parties.regler(a.code, b.jeton, { bacASable: true }))).toBe(403);
+    expect(statut(() => parties.regler(a.code, 'faux-jeton', { bacASable: true }))).toBe(403);
+    expect(statut(() => parties.regler(a.code, '', { bacASable: true }))).toBe(403);
+    expect(() => parties.regler(a.code, b.jeton, { bacASable: true })).toThrow(/créateur/);
+    expect(statut(() => parties.regler('ZZZZZZ', a.jeton, { bacASable: true }))).toBe(404);
+  });
+
+  it('refuse dès que la première action est jouée (400)', () => {
+    const { parties, a } = partieADeux();
+    parties.agir(a.code, a.jeton, { type: 'placer_empereurs', joueur: 0, vrai: { x: 0, y: 0 }, faux: { x: 1, y: 0 } });
+    expect(statut(() => parties.regler(a.code, a.jeton, { chronoSecondes: 60 }))).toBe(400);
+    expect(() => parties.regler(a.code, a.jeton, { chronoSecondes: 60 })).toThrow(/commencé/);
+  });
+
+  it('refuse les valeurs invalides et les autres options (400), sans rien changer', () => {
+    const { parties, a } = partieADeux();
+    const recus: Message[] = [];
+    parties.abonner(a.code, { joueur: 1, envoyer: (m) => recus.push(m) });
+    const nombre = recus.length;
+    const invalides: unknown[] = [
+      { chronoSecondes: 9 }, { chronoSecondes: 601 }, { chronoSecondes: 12.5 }, { chronoSecondes: '60' }, { chronoSecondes: Number.NaN },
+      { chronoSecondes: true }, { bacASable: 'oui' }, { bacASable: 1 }, { bacASable: null },
+      { premierJoueur: 1 }, { chronoSecondes: 60, empereur: { atk: 9, pv: 1, deplacement: '1 H V', portee: '1 H V' } },
+      // Une option valide accompagnée d'une invalide : rien n'est appliqué.
+      { bacASable: true, chronoSecondes: 5 },
+      null, undefined, 'bacASable', [], 12,
+    ];
+    for (const options of invalides) expect(statut(() => parties.regler(a.code, a.jeton, options)), JSON.stringify(options)).toBe(400);
+    expect(recus.length).toBe(nombre);
+    parties.regler(a.code, a.jeton, {});
+    expect(recus.at(-1)!.vue.options).toMatchObject({ chronoSecondes: null, bacASable: false, premierJoueur: 0 });
+  });
+});
+
+describe('Serveur : revanche', () => {
+  /** Partie terminée par l'abandon du joueur 0, avec ses trois abonnés. */
+  function partieTerminee(options: Partial<OptionsRegles> = {}, dossier: string | null = null) {
+    const p = partieEnCours(options, dossier);
+    p.parties.agir(p.code, p.a.jeton, { type: 'abandonner', joueur: 0 });
+    expect(p.recus.a.at(-1)!.vue.resultat).toMatchObject({ vainqueur: 1 });
+    return p;
+  }
+
+  it('réunit les deux joueurs dans la même nouvelle partie, aux mêmes options', () => {
+    const p = partieTerminee({ chronoSecondes: 45, bacASable: true });
+    expect(p.recus.a.at(-1)!.revanche).toBeUndefined();
+    const nombres = [p.recus.a.length, p.recus.b.length, p.recus.spectateur.length];
+
+    // Le perdant (ancien siège 0) la demande en premier : nouvelle partie, il y prend le siège 0.
+    const ra = p.parties.revanche(p.code, p.a.jeton);
+    expect(ra.joueur).toBe(0);
+    expect(ra.code).toMatch(/^[A-Z2-9]{6}$/);
+    expect(ra.code).not.toBe(p.code);
+    expect(ra.jeton).not.toBe(p.a.jeton);
+    expect(p.parties.nombre).toBe(2);
+    // Tous les abonnés de l'ancienne partie reçoivent le code.
+    [p.recus.a, p.recus.b, p.recus.spectateur].forEach((r, i) => {
+      expect(r.length).toBe(nombres[i] + 1);
+      expect(r.at(-1)!.revanche).toBe(ra.code);
+      expect(r.at(-1)!.code).toBe(p.code);
+    });
+
+    // L'autre joueur la rejoint.
+    const rb = p.parties.revanche(p.code, p.b.jeton);
+    expect(rb).toMatchObject({ code: ra.code, joueur: 1 });
+    expect(rb.jeton).not.toBe(ra.jeton);
+    expect(p.parties.nombre).toBe(2);
+    expect(p.parties.joueurDe(ra.code, ra.jeton)).toBe(0);
+    expect(p.parties.joueurDe(ra.code, rb.jeton)).toBe(1);
+
+    // Nouvelle partie : neuve, mêmes options, et elle se joue.
+    const nouveaux: Message[] = [];
+    p.parties.abonner(ra.code, { joueur: 0, envoyer: (m) => nouveaux.push(m) });
+    expect(nouveaux[0].vue.options).toEqual(p.recus.a.at(-1)!.vue.options);
+    expect(nouveaux[0].vue.options).toMatchObject({ chronoSecondes: 45, bacASable: true });
+    expect(nouveaux[0]).toMatchObject({ sieges: [true, true], bilan: { pionsElimines: 0, cartesJouees: 0 } });
+    expect(nouveaux[0].vue.resultat).toBeNull();
+    expect(nouveaux[0].vue.nombreActions).toBe(0);
+    expect(nouveaux[0].revanche).toBeUndefined();
+    p.parties.agir(ra.code, ra.jeton, { type: 'placer_empereurs', joueur: 0, vrai: { x: 0, y: 0 }, faux: { x: 1, y: 0 } });
+    expect(nouveaux.at(-1)!.vue.empereursPlaces).toEqual([true, false]);
+  });
+
+  it('rend son siège au joueur qui la redemande, sans créer de troisième partie', () => {
+    const p = partieTerminee();
+    const ra = p.parties.revanche(p.code, p.a.jeton);
+    expect(p.parties.revanche(p.code, p.a.jeton)).toEqual(ra);
+    const rb = p.parties.revanche(p.code, p.b.jeton);
+    expect(p.parties.revanche(p.code, p.b.jeton)).toEqual(rb);
+    expect(p.parties.revanche(p.code, p.a.jeton)).toEqual(ra);
+    expect(p.parties.nombre).toBe(2);
+  });
+
+  it("donne le siège 0 à celui qui la demande en premier, quel que soit son ancien siège", () => {
+    const p = partieTerminee();
+    const rb = p.parties.revanche(p.code, p.b.jeton);
+    const ra = p.parties.revanche(p.code, p.a.jeton);
+    expect(rb.joueur).toBe(0);
+    expect(ra).toMatchObject({ code: rb.code, joueur: 1 });
+  });
+
+  it("garde le champ revanche dans les messages suivants, message initial d'un nouvel abonné compris", () => {
+    const dossier = mkdtempSync(join(tmpdir(), 'lqd-'));
+    const p = partieTerminee({}, dossier);
+    const ra = p.parties.revanche(p.code, p.a.jeton);
+    const tardif: Message[] = [];
+    const quitter = p.parties.abonner(p.code, { joueur: null, envoyer: (m) => tardif.push(m) });
+    expect(tardif[0]).toMatchObject({ initial: true, revanche: ra.code });
+    quitter(); // un départ diffuse la présence : ce message aussi porte le code
+    expect(p.recus.b.at(-1)!.revanche).toBe(ra.code);
+    // Après un redémarrage du serveur : le code et les sièges sont retrouvés.
+    const relancee = new Parties(dossier);
+    const recus: Message[] = [];
+    relancee.abonner(p.code, { joueur: 1, envoyer: (m) => recus.push(m) });
+    expect(recus[0].revanche).toBe(ra.code);
+    expect(relancee.revanche(p.code, p.a.jeton)).toEqual(ra);
+    const rb: Siege = relancee.revanche(p.code, p.b.jeton);
+    expect(rb).toMatchObject({ code: ra.code, joueur: 1 });
+    expect(relancee.nombre).toBe(2);
+  });
+
+  it("est refusée tant que la partie n'est pas finie (400)", () => {
+    const p = partieEnCours();
+    expect(statut(() => p.parties.revanche(p.code, p.a.jeton))).toBe(400);
+    expect(() => p.parties.revanche(p.code, p.b.jeton)).toThrow(/pas terminée/);
+    expect(p.parties.nombre).toBe(1);
+    expect(p.recus.a.at(-1)!.revanche).toBeUndefined();
+  });
+
+  it('est refusée à un spectateur et à un jeton inconnu (403)', () => {
+    const p = partieTerminee();
+    expect(statut(() => p.parties.revanche(p.code, null))).toBe(403);
+    expect(statut(() => p.parties.revanche(p.code, ''))).toBe(403);
+    expect(statut(() => p.parties.revanche(p.code, 'faux-jeton'))).toBe(403);
+    expect(statut(() => p.parties.revanche('ZZZZZZ', p.a.jeton))).toBe(404);
+    expect(p.parties.nombre).toBe(1);
+    expect(p.recus.spectateur.at(-1)!.revanche).toBeUndefined();
   });
 });

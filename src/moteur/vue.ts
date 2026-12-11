@@ -23,6 +23,13 @@ export interface VueJoueurPublic {
   rerolls: number;
   /** Main révélée par un effet (Révélation permanente…), sinon null. */
   mainRevelee: Carte[] | null;
+  /**
+   * Dos des cartes de la main : pour chaque carte, le deck où elle a été piochée (l'adversaire a vu ce deck), ou
+   * « universelles » si elle ne vient d'aucun deck (bac à sable, carte créée par un effet, ancienne sauvegarde).
+   * Une carte universelle piochée dans le deck Héra a donc « hera ». La liste est triée (ordre de DECKS, puis
+   * « universelles ») : elle ne dit pas où se trouve chaque carte dans la main. Sa longueur vaut tailleMain.
+   */
+  dosMain: (Deck | 'universelles')[];
 }
 
 export interface Vue {
@@ -73,6 +80,15 @@ function mainRevelee(e: Etat, j: IdJoueur): boolean {
   return auras(e, 'reveler_main').some((a) => (a.b.joueur === 'adversaire' ? a.porteur.proprietaire !== j : a.porteur.proprietaire === j));
 }
 
+const ORDRE_DOS: readonly (Deck | 'universelles')[] = [...DECKS, 'universelles'];
+
+/** Dos des cartes d'une main, triés pour ne pas révéler leur position (voir VueJoueurPublic.dosMain). */
+function dosMain(main: readonly Carte[]): (Deck | 'universelles')[] {
+  return main
+    .map((c) => (c.origine !== undefined && DECKS.includes(c.origine) ? c.origine : 'universelles'))
+    .sort((a, b) => ORDRE_DOS.indexOf(a) - ORDRE_DOS.indexOf(b));
+}
+
 export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
   const finie = e.resultat !== null;
   const voit = moi !== null && voitPieges(e, moi);
@@ -100,6 +116,7 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
     joueurs: e.joueurs.map((j, i) => ({
       tailleMain: j.main.length, cimetiere: j.cimetiere, dollars: j.dollars, faveurs: j.faveurs, rerolls: j.rerolls ?? 0,
       mainRevelee: i !== moi && mainRevelee(e, i as IdJoueur) ? j.main : null,
+      dosMain: dosMain(j.main),
     })) as [VueJoueurPublic, VueJoueurPublic],
     main: moi === null ? [] : e.joueurs[moi].main,
     pionsDeplaces: e.pionsDeplaces,

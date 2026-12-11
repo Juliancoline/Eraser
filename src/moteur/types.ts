@@ -82,8 +82,14 @@ export interface ModeleJeton {
   types: string[];
 }
 
-/** Un exemplaire de carte (dans un deck, une main ou un cimetière). */
-export interface Carte { uid: string; modele: string }
+/**
+ * Un exemplaire de carte (dans un deck, une main ou un cimetière).
+ * origine : le deck où la carte a été mise à la création de la partie, donc celui où elle sera piochée (une carte ne
+ * change jamais de deck). Pour une carte universelle, c'est le deck qui la contient. Absente pour une carte qui ne
+ * vient d'aucun deck (bac à sable, tests) et dans les parties sauvegardées avant ce champ. Elle ne dit rien de plus
+ * que ce deck, que l'adversaire a vu au moment de la pioche : elle sert au dos des cartes de la main (vue.ts).
+ */
+export interface Carte { uid: string; modele: string; origine?: Deck }
 
 /** Caractéristiques propres d'un pion, effets permanents compris ; les auras et effets temporaires s'y ajoutent. */
 export interface StatsBase {

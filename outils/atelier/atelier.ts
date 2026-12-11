@@ -4,10 +4,11 @@
 // les lit ensuite et les reporte dans data/cartes (voir outils/atelier/LISEZMOI.md).
 
 import { ajusterTextes, carteHtml, echapper, type Famille, type Fiche } from '../../src/interface/carte.ts';
+import { iconeDivinite, iconeRarete, iconeRessource, installerDessins, logoSvg, PARCHEMIN_CLAIR, TEINTES } from '../../src/interface/dessin.ts';
 import { installerInfobulles } from '../../src/interface/zoom.ts';
 import { IMMOBILE, lireMouvement } from '../../src/moteur/notation.ts';
 import { REGLES_PAR_DEFAUT } from '../../src/moteur/regles.ts';
-import type { Mouvement } from '../../src/moteur/types.ts';
+import type { Deck, Mouvement } from '../../src/moteur/types.ts';
 
 type Couts = Record<string, number | string>;
 interface Carte {
@@ -39,6 +40,18 @@ const DECKS = [
 const RARETES = ['Commun', 'Rare', 'Épique'];
 const CATEGORIES = ['Pion', 'Sort', 'Bâtiment', 'Jeton'];
 const FAVEURS = DECKS.slice(0, 4);
+
+/** Petits dessins au trait, à la couleur du texte : la police de la charte n'a ni plume, ni flèche, ni croix. */
+const trait = (chemin: string) => `<svg class="icone-trait" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="${chemin}"/></svg>`;
+const ICONES = {
+  plume: trait('M13.5 2.5C8.6 2.6 5.1 5.5 4.2 9.8l2 2c4.3-.9 7.2-4.4 7.3-9.3ZM2.5 13.5l6-6'),
+  precedente: trait('M10 3 5 8l5 5'),
+  suivante: trait('M6 3l5 5-5 5'),
+  fermer: trait('M4 4l8 8M12 4l-8 8'),
+  devient: trait('M2.5 8H13M9.5 4.5 13 8l-3.5 3.5'),
+};
+/** Fond des puces de la charte (--ui-puce) : les découpes des icônes de divinité se dessinent dans la couleur du fond. */
+const FOND_PUCE = '#1a1714';
 
 /** Champs de la fiche, dans l'ordre affiché. Tous se modifient, sauf l'id qui relie la carte au moteur. */
 type Champ = { cle: string; libelle: string; genre: 'texte' | 'long' | 'nombre' | 'choix' | 'liste' | 'faveurs' | 'decks' | 'mouvement'; options?: string[]; large?: boolean };
@@ -176,7 +189,7 @@ function rendreGrille(): void {
     const exemplaires = c._jeton ? 'jeton' : c.exemplaires ? `×${c.exemplaires}` : '';
     return `<article class="tuile${m ? ' modifiee' : ''}${c.id === ouverte ? ' ouverte' : ''}" data-id="${echapper(c.id)}">
       ${carteHtml(fiche(c), { action: 'ouvrir', donnees: { id: c.id }, titre: `Ouvrir la fiche de ${c.nom}` })}
-      ${m ? `<span class="ruban" title="Modifiée le ${echapper(dateLisible(m.modifie_le))}">✎ Modifiée</span>` : ''}
+      ${m ? `<span class="ruban" title="Modifiée le ${echapper(dateLisible(m.modifie_le))}">${ICONES.plume} Modifiée</span>` : ''}
       <span class="pied-tuile"><span>${echapper(c.id)}</span><span>${exemplaires}</span></span>
     </article>`;
   }).join('') : '<p class="vide">Aucune carte ne correspond à ces filtres.</p>';
@@ -187,11 +200,14 @@ function rendreGrille(): void {
 }
 
 function rendrePuces(): void {
-  const puces = (id: string, valeurs: { valeur: string; libelle: string; classe?: string }[], ensemble: Set<string>) => {
-    $(id).innerHTML = valeurs.map((v) => `<button class="puce ${v.classe ?? ''}" data-filtre="${id}" data-valeur="${echapper(v.valeur)}" aria-pressed="${ensemble.has(v.valeur)}">${echapper(v.libelle)}</button>`).join('');
+  const puces = (id: string, valeurs: { valeur: string; libelle: string; classe?: string; icone?: (active: boolean) => string }[], ensemble: Set<string>) => {
+    $(id).innerHTML = valeurs.map((v) => `<button class="puce ${v.classe ?? ''}" data-filtre="${id}" data-valeur="${echapper(v.valeur)}" aria-pressed="${ensemble.has(v.valeur)}">${v.icone?.(ensemble.has(v.valeur)) ?? ''}${echapper(v.libelle)}</button>`).join('');
   };
-  puces('filtre-deck', DECKS.map((d) => ({ valeur: d.famille, libelle: d.nom, classe: `deck-${d.famille}` })), filtres.deck);
-  puces('filtre-rarete', RARETES.map((r) => ({ valeur: r, libelle: r })), filtres.rarete);
+  // Icône de la divinité (les universelles n'en ont pas) : claire sur la puce sombre, parchemin sur la puce active.
+  const divinite = (f: string) => (f === 'universelles' ? undefined
+    : (active: boolean) => iconeDivinite(f as Deck, active ? PARCHEMIN_CLAIR : TEINTES[f as Deck].clair, active ? TEINTES[f as Deck].base : FOND_PUCE));
+  puces('filtre-deck', DECKS.map((d) => ({ valeur: d.famille, libelle: d.nom, classe: `deck-${d.famille}`, icone: divinite(d.famille) })), filtres.deck);
+  puces('filtre-rarete', RARETES.map((r) => ({ valeur: r, libelle: r, icone: () => iconeRarete(r) })), filtres.rarete);
   puces('filtre-categorie', CATEGORIES.map((r) => ({ valeur: r, libelle: r })), filtres.categorie);
   $('seulement-modifiees').setAttribute('aria-pressed', String(filtres.seulementModifiees));
 }
@@ -277,7 +293,7 @@ function champHtml(f: Champ, c: Carte): string {
     saisie = `<textarea id="${id}" data-champ="${f.cle}" rows="${f.cle === 'effet' ? 5 : 3}"></textarea>`;
   } else if (f.genre === 'faveurs') {
     const couts = (v ?? {}) as Couts;
-    saisie = `<span class="faveurs">${FAVEURS.map((d) => `<label class="faveur deck-${d.famille}"><span>${d.court}</span><input data-champ="cout_faveurs" data-deck="${d.famille}" inputmode="numeric" value="${echapper(texteDe(couts[d.famille]))}" aria-label="Faveurs ${d.nom}"></label>`).join('')}</span>`;
+    saisie = `<span class="faveurs">${FAVEURS.map((d) => `<label class="faveur deck-${d.famille}">${iconeRessource(d.famille as Deck)}<span>${d.court}</span><input data-champ="cout_faveurs" data-deck="${d.famille}" inputmode="numeric" value="${echapper(texteDe(couts[d.famille]))}" aria-label="Faveurs ${d.nom}"></label>`).join('')}</span>`;
   } else if (f.genre === 'decks') {
     const liste = (v ?? []) as string[];
     saisie = `<span class="cases-decks">${FAVEURS.map((d) => `<label class="deck-${d.famille}"><input type="checkbox" data-champ="decks" data-deck="${echapper(d.nom)}"${liste.includes(d.nom) ? ' checked' : ''}> ${d.nom}</label>`).join('')}</span>`;
@@ -302,14 +318,14 @@ function rendreEditeur(): void {
   const m = modifs.get(c.id);
   ed.hidden = false;
   ed.innerHTML = `<div class="tete-editeur">
-      <button class="nav" data-action="precedente" aria-label="Carte précédente" title="Carte précédente (←)">◀</button>
+      <button class="nav" data-action="precedente" aria-label="Carte précédente" title="Carte précédente (←)">${ICONES.precedente}</button>
       <div class="titre-fiche"><h2 id="titre-fiche"></h2><span class="meta">id <code>${echapper(c.id)}</code> · fichier <code>data/cartes/${echapper(c._fichier)}.json</code></span></div>
-      <button class="nav" data-action="suivante" aria-label="Carte suivante" title="Carte suivante (→)">▶</button>
-      <button class="nav" data-action="fermer" aria-label="Fermer" title="Fermer (Échap)">✕</button>
+      <button class="nav" data-action="suivante" aria-label="Carte suivante" title="Carte suivante (→)">${ICONES.suivante}</button>
+      <button class="nav" data-action="fermer" aria-label="Fermer" title="Fermer (Échap)">${ICONES.fermer}</button>
     </div>
     <div class="defile">
       <div class="apercus" id="apercus"></div>
-      ${m ? `<p class="deja">✎ Modifiée le ${echapper(dateLisible(m.modifie_le))} : ${Object.keys(m.champs).length} champ(s), pas encore reportée${Object.keys(m.champs).length > 1 ? 's' : ''} dans le jeu.</p>` : ''}
+      ${m ? `<p class="deja">${ICONES.plume}<span>Modifiée le ${echapper(dateLisible(m.modifie_le))} : ${Object.keys(m.champs).length} champ(s), pas encore reportée${Object.keys(m.champs).length > 1 ? 's' : ''} dans le jeu.</span></p>` : ''}
       <form class="formulaire" id="formulaire" autocomplete="off">${champsDe(c).map((f) => champHtml(f, c)).join('')}</form>
       ${listesDeSuggestions()}
     </div>
@@ -470,12 +486,12 @@ function rendreResume(): void {
   const r = $('resume');
   const liste = [...modifs.values()].sort((a, b) => (b.modifie_le ?? '').localeCompare(a.modifie_le ?? ''));
   r.innerHTML = `<div class="boite">
-    <div class="tete-resume"><h2>Résumé des modifications (${liste.length})</h2><button class="nav" data-action="fermer-resume" aria-label="Fermer">✕</button></div>
-    <p class="meta">Ce que Claude reportera dans le jeu quand vous le lui demanderez. Chaque ligne : valeur dans le jeu → nouvelle valeur.</p>
+    <div class="tete-resume"><h2>Résumé des modifications (${liste.length})</h2><button class="nav" data-action="fermer-resume" aria-label="Fermer">${ICONES.fermer}</button></div>
+    <p class="meta">Ce que Claude reportera dans le jeu quand vous le lui demanderez. Chaque ligne : valeur dans le jeu ${ICONES.devient} nouvelle valeur.</p>
     <div class="liste-resume">${liste.length ? liste.map((m) => `<section>
       <h3><button class="lien" data-action="ouvrir-depuis-resume" data-id="${echapper(m.id)}">${echapper(m.nom)}</button> <span class="meta">${echapper(m.id)} · ${echapper(dateLisible(m.modifie_le))}</span></h3>
       <table><tbody>${Object.keys(m.champs).map((k) => `<tr><th>${echapper(libelleDe(k))}</th>
-        <td class="ancien">${echapper(texteChamp(k, m.avant[k]) || '(vide)')}</td><td class="fleche">→</td><td class="nouveau">${echapper(texteChamp(k, m.champs[k]) || '(vide)')}</td></tr>`).join('')}</tbody></table>
+        <td class="ancien">${echapper(texteChamp(k, m.avant[k]) || '(vide)')}</td><td class="fleche">${ICONES.devient}</td><td class="nouveau">${echapper(texteChamp(k, m.champs[k]) || '(vide)')}</td></tr>`).join('')}</tbody></table>
     </section>`).join('') : '<p class="vide">Aucune carte modifiée pour l\'instant.</p>'}</div>
     <div class="actions"><button class="bouton principal" data-action="copier-resume"${liste.length ? '' : ' disabled'}>Copier le résumé</button></div>
   </div>`;
@@ -593,6 +609,10 @@ async function brancherBase(): Promise<void> {
 }
 
 async function demarrer(): Promise<void> {
+  // Dégradés et grain partagés par les dessins (gemmes, sceaux, icônes des puces), puis le logo de la charte.
+  installerDessins();
+  const logo = document.querySelector<HTMLElement>('.tete .logo');
+  if (logo) logo.innerHTML = logoSvg(PARCHEMIN_CLAIR);
   installerInfobulles();
   relire();
   rendrePuces();

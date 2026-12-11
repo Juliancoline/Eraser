@@ -14,12 +14,19 @@ import type {
   OptionsRegles, OrdreBacASable, Phase, Pion,
 } from '../moteur/types.ts';
 import { etatPourIndices, vuePour } from '../moteur/vue.ts';
-import { optionsSauvegardees } from '../moteur/regles.ts';
-import { abreviation, ajusterTextes, carteHtml, dosHtml, echapper, EMBLEMES, ficheModele, fichePion, infoMotCle, SYMBOLES_MOTS_CLES, THEMES } from './carte.ts';
+import jetonsBruts from '../../data/cartes/jetons.json' with { type: 'json' };
+import { bilanVide, compterBilan } from '../moteur/bilan.ts';
+import type { Bilan } from '../moteur/bilan.ts';
+import { optionsSauvegardees, REGLES_PAR_DEFAUT } from '../moteur/regles.ts';
+import { ajusterTextes, carteHtml, dosHtml, echapper, famillesCadre, ficheModele, fichePion, THEMES } from './carte.ts';
 import { animerChangements, prendreInstantane } from './animations.ts';
 import type { Instantane } from './animations.ts';
-import { appliquerZoom, cacherInfobulle, changerZoom, controleZoom, installerInfobulles, tailleZoomee } from './zoom.ts';
-import type { OptionsCarte } from './carte.ts';
+import { iconeDivinite, iconeRessource, imageDeFond, installerDessins, jetonBatiment, jetonPion, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
+import { allerA, apresRenduEcran, clicEcran, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran } from './ecrans.ts';
+import type { ContexteEcrans, DonneesFin, DonneesSalon } from './ecrans.ts';
+import { reglages } from './options.ts';
+import { appliquerZoom, cacherInfobulle, changerZoom, installerInfobulles, tailleZoomee } from './zoom.ts';
+import type { EtatActif, Famille, OptionsCarte } from './carte.ts';
 import type { Vue, VuePion } from '../moteur/vue.ts';
 import type { Message } from '../serveur/parties.ts';
 
@@ -50,6 +57,18 @@ let bacPose = false;
 let bacOuvert = false;
 let journalOuvert = false;
 const noms = new Map<string, string>();
+/** Salon d'attente affiché au créateur d'une partie en ligne, jusqu'à ce qu'il la lance. */
+let salonOuvert = false;
+/** Panneau ouvert par-dessus la partie : règles, options, ou liste de cartes (cimetière, main révélée). */
+let panneau: { genre: 'regles' } | { genre: 'options' } | { genre: 'cimetiere' | 'main'; joueur: IdJoueur } | null = null;
+/** Bilan de la partie sur cet écran (en ligne, le serveur l'envoie). */
+let bilanLocal: Bilan = bilanVide();
+/** Début du tour en cours, pour le chrono affiché (le temps écoulé ne force pas la fin du tour). */
+let chrono = { cle: '', debut: Date.now() };
+
+/** Deck de chaque jeton (data/cartes/jetons.json), pour la bordure de son pion. */
+const FAMILLES_JETONS = new Map<string, Famille>((jetonsBruts as { id: string; deck: string }[])
+  .map((j) => [j.id, (Object.entries(NOMS_DECKS).find(([, nom]) => nom === j.deck)?.[0] ?? 'universelles') as Famille]));
 
 const app = document.getElementById('app')!;
 const notification = document.getElementById('notification')!;
@@ -159,7 +178,9 @@ function recevoir(m: Message): void {
   noterNoms(m.vue.pions, m.vue.batiments);
   noterEvenements(m.evenements);
   if (loupe.dataset.agit && !m.initial) fermerLoupe();
-  if (!m.initial && message && m.vue.nombreActions !== message.vue.nombreActions) menuAction = null;
+  if (m.revanche && m.revanche !== message?.revanche && m.vue.resultat) notifier('Une revanche est proposée : cliquez « Revanche » pour la rejoindre.');
+  const cleTour = `${m.code}:${m.vue.tour}:${m.vue.joueurActif}`;
+  if (chrono.cle !== cleTour) chrono = { cle: cleTour, debut: Date.now() };
   const morts = m.initial ? [] : saisirMorts(m.evenements);
   const precedent = message?.vue;
   const avant: Instantane | null = m.initial || !precedent ? null : prendreInstantane(app, precedent, pointDeVueRendu);
@@ -175,6 +196,7 @@ function recevoir(m: Message): void {
   rendre();
   // Ce que fait l'adversaire se joue plus lentement (en partie sur cet écran, chacun joue ses propres actions).
   outilsAnimation.ralenti = !session?.local && (session?.joueur === null || session?.joueur === undefined || m.vue.joueurActif !== session.joueur);
+  outilsAnimation.vitesse = reglages().vitesseAnimations;
   const delaiMorts = avant ? animerChangements(app, avant, m.vue, m.evenements, pointDeVueRendu, outilsAnimation) : 0;
   animerMorts(morts, delaiMorts);
 }
@@ -184,6 +206,7 @@ let pointDeVueRendu: IdJoueur | null = null;
 
 const outilsAnimation = {
   ralenti: false,
+  vitesse: 1,
   legende: (j: IdJoueur, categorie: string) => `${echapper(nomJoueur(j))} joue ${categorie === 'Sort' ? 'un sort' : categorie === 'Bâtiment' ? 'un bâtiment' : 'un pion'}`,
   carteHtml: (c: Carte) => {
     const m = MODELES.get(c.modele);
@@ -199,7 +222,7 @@ const outilsAnimation = {
 
 // ---------------------------------------------------------------- mort d'un pion : son et animation
 
-interface Mort { html: string; rect: DOMRect; table: DOMRect; largeur: number; batiment: boolean }
+interface Mort { html: string; rect: DOMRect; batiment: boolean }
 
 /** Avant le rendu : forme et place à l'écran des pions et bâtiments éliminés, pour les faire mourir sur place. */
 function saisirMorts(evenements: Evenement[]): Mort[] {
@@ -207,12 +230,8 @@ function saisirMorts(evenements: Evenement[]): Mort[] {
   for (const ev of evenements) {
     if (ev.type !== 'elimination') continue;
     const el = app.querySelector<HTMLElement>(`.pion[data-uid="${ev.victime}"], .emplacement[data-uid="${ev.victime}"]`);
-    const table = app.querySelector<HTMLElement>('.table');
-    if (!el || !table) continue;
-    // Largeur du contenu de la table : celle qui sert aux tailles en cqi.
-    const style = getComputedStyle(table);
-    const largeur = table.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-    morts.push({ html: el.outerHTML, rect: el.getBoundingClientRect(), table: table.getBoundingClientRect(), largeur, batiment: el.classList.contains('emplacement') });
+    if (!el) continue;
+    morts.push({ html: el.innerHTML, rect: el.getBoundingClientRect(), batiment: el.classList.contains('emplacement') });
   }
   return morts;
 }
@@ -221,33 +240,29 @@ const ECLATS = 10;
 
 /** Le pion tremble, rougit, se brise en éclats et s'efface ; un crâne s'élève. */
 function animerMorts(morts: Mort[], delai = 0): void {
-  if (!morts.length) return;
+  if (!morts.length || reglages().vitesseAnimations === 0) return;
   setTimeout(jouerSonMort, delai);
   for (const m of morts) {
-    // Le fantôme a la largeur de la table : les tailles du pion (en cqi) restent les mêmes.
     const f = document.createElement('div');
     f.className = `mort${m.batiment ? ' batiment' : ''}`;
     f.style.setProperty('--delai', `${delai}ms`);
-    Object.assign(f.style, { left: `${m.table.left}px`, top: `${m.table.top}px`, width: `${m.largeur}px` });
-    const place = `left:${m.rect.left - m.table.left}px;top:${m.rect.top - m.table.top}px;width:${m.rect.width}px;height:${m.rect.height}px`;
+    Object.assign(f.style, { left: `${m.rect.left}px`, top: `${m.rect.top}px`, width: `${m.rect.width}px`, height: `${m.rect.height}px` });
     const eclats = Array.from({ length: ECLATS }, (_, i) => {
       const angle = (i / ECLATS) * 2 * Math.PI + Math.random() * 0.5;
       const distance = 0.8 + Math.random() * 0.9;
       return `<i class="eclat" style="--dx:${(Math.cos(angle) * distance).toFixed(2)};--dy:${(Math.sin(angle) * distance).toFixed(2)};--r:${Math.round(Math.random() * 540 - 270)}deg"></i>`;
     }).join('');
-    f.innerHTML = `<div class="lieu-mort" style="${place}"><div class="corps-mort">${m.html}</div>${eclats}<span class="crane">☠</span></div>`;
+    f.innerHTML = `<div class="corps-mort">${m.html}</div>${eclats}<span class="crane">${iconeDivinite('khim_tay', PARCHEMIN_CLAIR, '#1e1712', 'crane-dessin')}</span>`;
     document.body.appendChild(f);
     setTimeout(() => f.remove(), 1700 + delai);
   }
 }
 
-const CLE_SON = 'eraser:son';
-let sonActif = localStorage.getItem(CLE_SON) !== 'non';
 let contexteAudio: AudioContext | null = null;
 
 /** Bruit de mort, synthétisé (aucun fichier son) : craquement qui s'étouffe et grondement grave qui descend. */
 function jouerSonMort(): void {
-  if (!sonActif) return;
+  if (!reglages().son) return;
   try {
     contexteAudio ??= new AudioContext();
     const a = contexteAudio;
@@ -298,7 +313,7 @@ function sauvegardeLocale(): SauvegardeLocale | null {
 
 /** Message identique à celui du serveur, vu par le joueur qui doit agir (le vrai Empereur adverse reste caché). */
 function messageLocal(e: Etat, evenements: Evenement[]): Message {
-  return { vue: vuePour(e, joueurAttendu(e)), evenements, sieges: [true, true], connectes: [true, true], code: 'LOCAL' };
+  return { vue: vuePour(e, joueurAttendu(e)), evenements, sieges: [true, true], connectes: [true, true], code: 'LOCAL', bilan: bilanLocal };
 }
 
 function noterEtat(e: Etat): void {
@@ -309,6 +324,8 @@ function noterEtat(e: Etat): void {
 function demarrerLocal(s: SauvegardeLocale): void {
   source?.close();
   journal.length = 0;
+  bilanLocal = bilanVide();
+  panneau = null;
   noms.clear();
   selection = null;
   bacPose = false;
@@ -326,6 +343,7 @@ function demarrerLocal(s: SauvegardeLocale): void {
       e = r.etat;
       noterEtat(e);
       noterEvenements(r.evenements);
+      bilanLocal = compterBilan(bilanLocal, r.evenements);
     }
   } catch (err) {
     notifier(`Sauvegarde illisible : ${(err as Error).message}`);
@@ -344,6 +362,7 @@ function envoyerLocal(action: Intention): void {
     noterEtat(e);
     const r = appliquer(e, { ...action, joueur: joueurAttendu(e) } as Action);
     etatLocal = r.etat;
+    bilanLocal = compterBilan(bilanLocal, r.evenements);
     localStorage.setItem(CLE_LOCALE, JSON.stringify({ graine: r.etat.graine, options: r.etat.options, actions: r.etat.historique }));
     session!.joueur = joueurAttendu(r.etat);
     recevoir(messageLocal(r.etat, r.evenements));
@@ -577,25 +596,27 @@ function jouable(e: Etat, moi: IdJoueur, c: Carte, m: Modele): boolean {
   try { return peutPayer(e, moi, coutCarte(e, moi, c, aX ? valeurX : undefined)); } catch { return false; }
 }
 
-/** Textes des actifs d'une carte (lignes « Actif : … »), dans l'ordre de ses capacités. */
-function textesActifs(m: Modele | undefined): string[] {
-  return (m?.effet ?? '').split('\n').map((l) => l.trim()).filter((l) => /^actif/i.test(l));
+/** Coût d'un actif, en clair : « 2 $ + 1 Filitus ». */
+function coutEnClair(cout: { dollars?: number; faveurs?: Partial<Record<Deck, number>> } | undefined): string {
+  return [cout?.dollars ? `${cout.dollars} $` : '', ...Object.entries(cout?.faveurs ?? {}).map(([d, n]) => `${n} ${NOMS_DECKS[d as Deck]}`)].filter(Boolean).join(' + ');
 }
 
-/** Boutons d'activation : un par actif de la source. */
-function boutonsActifs(e: Etat, uid: string, m: Modele | undefined): string {
+/**
+ * État de chaque actif d'un pion ou d'un bâtiment pour sa carte lue en grand : disponible (cliquable), déjà
+ * utilisé, ou refusé avec la raison. Vide si ce n'est pas au joueur d'agir avec cette source.
+ */
+function etatsActifs(v: Vue, uid: string): EtatActif[] {
+  const moi = session!.joueur;
+  const e = etatVue(v);
   const o = e.pions.find((x) => x.uid === uid) ?? e.batiments.find((x) => x.uid === uid);
-  if (!o) return '';
+  if (!o || moi === null || o.proprietaire !== moi || v.joueurActif !== moi || v.resultat || v.decision || v.attente || v.controle) return [];
   const actifs = capacitesDe(e, o).filter((c) => c.declencheur === 'actif');
-  const raison = raisonNePeutPasActiver(e, uid);
-  if (!actifs.length) return raison ? `<p class="meta">${echapper(raison)}</p>` : '';
-  const textes = textesActifs(m);
-  const boutons = actifs.map((cap, i) => {
-    const cout = [cap.cout?.dollars ? `${cap.cout.dollars} $` : '', ...Object.entries(cap.cout?.faveurs ?? {}).map(([d, n]) => `${n} ${NOMS_DECKS[d as Deck]}`)].filter(Boolean).join(' + ');
-    const libelle = actifs.length > 1 ? (textes[i] ?? `Actif ${i + 1}`) : 'Activer';
-    return `<button class="bouton" data-action="activer" data-uid="${uid}" data-index="${i}" ${raison ? 'disabled' : ''}>${echapper(libelle)}${cout ? ` (${echapper(cout)})` : ''}</button>`;
+  const raison = bloqueParPioche(v) ? 'Piochez d\'abord.' : raisonNePeutPasActiver(e, uid);
+  return actifs.map((cap, i) => {
+    const cout = coutEnClair(cap.cout);
+    if (!raison) return { etat: 'disponible' as const, action: 'activer', donnees: { uid, index: i }, mention: cout ? `Coût : ${cout}` : undefined };
+    return { etat: /déjà/i.test(raison) ? 'utilise' as const : 'refuse' as const, mention: /déjà utilisé ce tour/i.test(raison) ? 'déjà utilisé ce tour' : raison };
   });
-  return `<div class="actions">${boutons.join('')}</div>${raison ? `<p class="meta">${echapper(raison)}</p>` : ''}`;
 }
 
 /** Coordonnées d'affichage : chaque joueur voit son camp en bas. */
@@ -606,38 +627,40 @@ function versEcran(x: number, y: number): { ligne: number; colonne: number } {
 // ---------------------------------------------------------------- rendu
 
 function rendre(): void {
-  if (!session) return rendreAccueil();
+  if (!session) {
+    app.innerHTML = rendreEcran(contexteEcrans());
+    apresRenduEcran(app);
+    return;
+  }
   if (!message) {
     app.innerHTML = `<p class="chargement">Connexion à la partie ${echapper(session.code)}…</p>`;
     return;
   }
   const v = message.vue;
+  if (salonOuvert && !session.local) {
+    if (v.nombreActions > 0 || v.resultat) salonOuvert = false;
+    else {
+      app.innerHTML = rendreSalon(donneesSalon(v));
+      return;
+    }
+  }
   const ind = indications(v);
   const bas: IdJoueur = session.joueur ?? 0;
   pointDeVueRendu = session.joueur;
+  const monTour = !v.resultat && session.joueur !== null && (v.decision ? v.decision.joueur : v.joueurActif) === session.joueur;
   app.innerHTML = `
-    ${rendreEntete(v)}
-    <main class="table-jeu">
-      <aside class="cote gauche">
-        ${rendreJoueur(v, autre(bas))}
-        ${rendrePiles(v)}
-        ${rendreJoueur(v, bas)}
-      </aside>
-      <section class="centre">
-        ${rendreMainAdverse(v, autre(bas))}
-        <div class="table">${rendreTable(v, ind)}</div>
-      </section>
-      <aside class="cote droite">
-        ${rendreTour(v)}
-        ${rendreDetail(v)}
-        ${rendreJournal()}
-        ${rendreBacASable(v)}
-      </aside>
-    </main>
-    ${rendreMain(v)}
-    ${rendreMenuAction(v)}
+    <div class="partie${monTour ? ' mon-tour' : ''}${bacPose ? ' pose-bac' : ''}">
+      <header class="barre-adverse">${rendreJoueur(v, autre(bas))}${rendreEtat(v)}${rendreOutils(v)}</header>
+      ${rendreMainAdverse(v, autre(bas))}
+      <aside class="colonne gauche${journalOuvert ? ' journal-ouvert' : ''}">${rendreDetail(v)}${rendreDernieresActions()}</aside>
+      <section class="centre"><div class="table">${rendreTable(v, ind)}</div></section>
+      <aside class="colonne droite">${rendrePiles(v)}${rendreCimetieres(v)}</aside>
+      <footer class="barre-joueur">${rendreJoueur(v, bas)}${rendreMain(v)}${rendreTour(v)}</footer>
+    </div>
+    ${rendreBacASable(v)}
     ${rendreSurcouche(v)}
-    ${rendreBandeau(v)}`;
+    ${rendreBandeau(v)}
+    ${rendrePanneau(v)}`;
   apresRendu();
 }
 
@@ -645,79 +668,66 @@ declare const __VERSION__: string;
 /** Commit et date de construction de la page (vite.config.ts), pour vérifier qu'un déploiement est bien en ligne. */
 const VERSION = typeof __VERSION__ === 'string' ? __VERSION__ : 'de développement';
 
-function rendreAccueil(): void {
-  const enCours = sauvegardeLocale()?.actions.length;
-  app.innerHTML = `
-    <div class="accueil">
-      <div class="titre-jeu"><span class="emblemes">${DECKS.map((d) => `<span class="deck-${d}">${EMBLEMES[d]}</span>`).join('')}</span><h1 class="logo">ERASER</h1><span class="sous-titre">Game card</span></div>
-      <p>Menu : choisissez comment jouer.</p>
-      <div class="modes">
-        <section class="mode">
-          <h2>Jouer à deux</h2>
-          <p>En ligne : chaque joueur joue depuis son ordinateur. Créez une partie et envoyez le lien ou le code à votre adversaire.</p>
-          <div class="ligne"><button class="bouton principal" data-action="creer">Créer une partie</button>
-            <label class="option"><input type="checkbox" id="option-bac"> Bac à sable (outils de test et annulation pour les deux joueurs)</label></div>
-          <form class="ligne" data-action="rejoindre-form">
-            <input name="code" placeholder="CODE" maxlength="6" aria-label="Code de la partie" autocomplete="off">
-            <button class="bouton" type="submit">Rejoindre</button>
-          </form>
-        </section>
-        <section class="mode">
-          <h2>Jouer seul (test)</h2>
-          <p>Sur cet écran : vous jouez les deux camps à tour de rôle dans cette fenêtre, sans adversaire. Bac à sable compris : poser n'importe quelle carte, se donner des ressources, annuler, sauvegarder.</p>
-          <div class="ligne"><button class="bouton principal" data-action="local">Nouvelle partie seul</button></div>
-          ${enCours ? '<div class="ligne"><button class="bouton" data-action="reprendre-local">Reprendre la partie en cours</button></div>' : ''}
-          <div class="ligne"><label class="bouton">Charger un fichier de sauvegarde<input type="file" accept=".json,application/json" data-action="importer" hidden></label></div>
-          ${rendrePointsSauvegarde()}
-        </section>
-      </div>
-      <p class="version">Version ${echapper(VERSION)}</p>
-    </div>`;
+/** Ce que les écrans hors partie (menu, jouer seul, bibliothèque, règles, options) ont besoin de savoir. */
+function contexteEcrans(): ContexteEcrans {
+  return {
+    version: VERSION,
+    partieLocaleEnCours: !!sauvegardeLocale()?.actions.length,
+    pointsSauvegarde: pointsSauvegarde().map((p) => ({ nom: p.nom, date: p.date, actions: p.partie.actions.length })),
+    optionsRegles: REGLES_PAR_DEFAUT,
+  };
 }
 
-function rendreEntete(v: Vue): string {
-  const tour = v.resultat ? 'Partie terminée' : `${v.tour ? `Tour ${v.tour}` : 'Mise en place'}`;
-  if (session!.local) {
-    return `
-    <header class="entete">
-      <h1 class="logo">ERASER</h1><span class="sous-titre">Game card</span>
-      <span class="etat">Partie sur cet écran · ${tour}</span>
-      <span class="outils">
-        ${controleZoom()}
-        ${boutonSon()}
-        <button class="bouton petit" data-action="annuler-local" ${etatLocal?.historique.length ? '' : 'disabled'}>↶ Annuler</button>
-        <details class="menu-deroulant"><summary class="bouton petit">Sauvegarde ▾</summary><div class="menu">
-          <button class="bouton petit" data-action="sauver-point">Point de sauvegarde</button>
-          <button class="bouton petit" data-action="exporter">Exporter un fichier</button>
-          <label class="bouton petit">Charger un fichier<input type="file" accept=".json,application/json" data-action="importer" hidden></label>
-        </div></details>
-        <button class="bouton petit" data-action="quitter-local">Menu</button>
-      </span>
-    </header>`;
-  }
+/** Salon d'une partie en ligne : code, joueurs présents, réglages du créateur. */
+function donneesSalon(v: Vue): DonneesSalon {
   const m = message!;
-  const moi = session!.joueur;
-  const lien = `${location.origin}${location.pathname}?partie=${session!.code}`;
-  const adv = moi === null ? null : autre(moi);
-  const presence = adv === null ? 'Spectateur' : !m.sieges[adv]
-    ? 'En attente de votre adversaire : envoyez-lui le lien.'
-    : `<span class="pastille${m.connectes[adv] ? ' on' : ''}"></span>Adversaire ${m.connectes[adv] ? 'connecté' : 'déconnecté'}`;
-  return `
-    <header class="entete">
-      <h1 class="logo">ERASER</h1><span class="sous-titre">Game card</span>
-      <span class="etat">Partie <span class="code">${echapper(session!.code)}</span> · ${tour}</span>
-      <span class="etat">${presence}</span>
-      <span class="outils">
-        ${controleZoom()}
-        ${boutonSon()}
-        ${v.options.bacASable && moi !== null ? '<button class="bouton petit" data-action="annuler-en-ligne">↶ Annuler</button>' : ''}
-        <button class="bouton petit" data-action="copier" data-lien="${echapper(lien)}">Copier le lien</button>
-        <button class="bouton petit" data-action="menu-en-ligne">Menu</button>
-      </span>
-    </header>`;
+  return {
+    code: session!.code, lien: `${location.origin}${location.pathname}?partie=${session!.code}`, moi: session!.joueur,
+    sieges: m.sieges, connectes: m.connectes, chronoSecondes: v.options.chronoSecondes ?? null, bacASable: !!v.options.bacASable,
+    peutRegler: session!.joueur === 0 && v.nombreActions === 0,
+  };
 }
 
-const boutonSon = () => `<button class="bouton petit" data-action="son" title="${sonActif ? 'Couper le son' : 'Rétablir le son'}">${sonActif ? '🔊' : '🔇'}</button>`;
+/** Milieu de la barre du haut : tour en cours et à qui de jouer, présence de l'adversaire. */
+function rendreEtat(v: Vue): string {
+  const moi = session!.joueur;
+  const tour = v.resultat ? 'Partie terminée' : v.tour ? `Tour ${v.tour}` : 'Mise en place';
+  const actif = v.decision?.joueur ?? v.joueurActif;
+  const qui = v.resultat ? '' : session!.local || moi === null ? `Joueur ${actif + 1}` : actif === moi ? 'À vous de jouer' : "Tour de l'adversaire";
+  let presence = '';
+  if (!session!.local) {
+    const adv = moi === null ? null : autre(moi);
+    const lien = `${location.origin}${location.pathname}?partie=${session!.code}`;
+    presence = adv === null ? '<span class="presence">Spectateur</span>'
+      : !message!.sieges[adv] ? `<button class="presence attente" data-action="copier" data-lien="${echapper(lien)}" data-info="Votre adversaire n'a pas encore rejoint la partie : cliquez pour copier le lien à lui envoyer.">En attente de l'adversaire · code ${echapper(session!.code)}</button>`
+        : message!.connectes[adv] ? '' : '<span class="presence absent">Adversaire déconnecté</span>';
+  }
+  return `<div class="etat-partie"><span class="tour-courant">${tour}</span>${qui ? `<span class="a-qui${actif === moi && !session!.local ? ' a-moi' : ''}">${qui}</span>` : ''}${presence}</div>`;
+}
+
+const ICONE_LOUPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15 L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+
+/** Outils discrets, en haut à droite : annulation et menu (journal, bac à sable, règles, options, sauvegarde, retour au menu). */
+function rendreOutils(v: Vue): string {
+  const moi = session!.joueur;
+  const local = !!session!.local;
+  const lien = `${location.origin}${location.pathname}?partie=${session!.code}`;
+  const annuler = local ? `<button class="bouton petit discret" data-action="annuler-local" ${etatLocal?.historique.length ? '' : 'disabled'} data-info="Annule la dernière action (la partie est rejouée depuis le début).">↶ Annuler</button>`
+    : v.options.bacASable && moi !== null ? '<button class="bouton petit discret" data-action="annuler-en-ligne" data-info="Annule la dernière action (bac à sable).">↶ Annuler</button>' : '';
+  const entrees = [
+    `<button class="bouton petit" data-action="basculer-journal">Journal</button>`,
+    bacActif(v) ? `<button class="bouton petit" data-action="basculer-bac">Bac à sable</button>` : '',
+    `<button class="bouton petit" data-action="panneau" data-panneau="regles">Règles du jeu</button>`,
+    `<button class="bouton petit" data-action="panneau" data-panneau="options">Options</button>`,
+    local ? `<button class="bouton petit" data-action="sauver-point">Point de sauvegarde</button>
+      <button class="bouton petit" data-action="exporter">Exporter un fichier</button>
+      <label class="bouton petit">Charger un fichier<input type="file" accept=".json,application/json" data-action="importer" hidden></label>`
+      : `<button class="bouton petit" data-action="copier" data-lien="${echapper(lien)}">Copier le lien · ${echapper(session!.code)}</button>`,
+    `<button class="bouton petit" data-action="${local ? 'quitter-local' : 'menu-en-ligne'}">Menu principal</button>`,
+  ].filter(Boolean).join('');
+  return `<div class="outils-partie">${annuler}
+    <details class="menu-deroulant"><summary class="bouton petit discret" aria-label="Menu de la partie">☰ Menu</summary><div class="menu plaque">${entrees}</div></details></div>`;
+}
 
 /** Nom d'un camp vu de l'écran : « Vous », « Adversaire », ou « Joueur n » (sur cet écran ou en spectateur). */
 function nomCamp(j: IdJoueur): string {
@@ -728,37 +738,52 @@ function campDe(j: IdJoueur): 'moi' | 'lui' {
   return j === (session!.joueur ?? 0) ? 'moi' : 'lui';
 }
 
-/** Portrait d'un joueur, de son côté du plateau : ressources bien visibles, taille de main, effets en cours, cimetière. */
+/** Matière des pions d'un joueur, comme aux échecs : ivoire pour le joueur 1, ébène pour le joueur 2 (charte, section 7). */
+const matiere = (j: IdJoueur): 'ivoire' | 'ebene' => (j === 0 ? 'ivoire' : 'ebene');
+
+/** Un joueur sur une ligne : nom, or, faveurs, relances ; pour l'adversaire, sa main ; effets en cours. */
 function rendreJoueur(v: Vue, j: IdJoueur): string {
   const r = v.joueurs[j];
   const actif = !v.resultat && v.joueurActif === j && v.phase !== 'placement';
+  const ressource = (cle: Deck | 'dollars' | 'rerolls', n: number, info: string) =>
+    `<span class="ressource res-${cle}${n ? '' : ' vide'}" data-res="${cle}" data-info="${info}">${iconeRessource(cle, n)}</span>`;
+  const effets = v.modificateurs.filter((m) => 'joueur' in m.cible && m.cible.joueur === j).length;
   return `<section class="portrait ${campDe(j)}${actif ? ' actif' : ''}" data-joueur="${j}">
-    <div class="tete"><strong>${nomCamp(j)}</strong>${actif ? '<span class="a-son-tour">À son tour</span>' : ''}
-      <span class="meta">${v.premierJoueur === j ? '1er joueur · ' : ''}${r.tailleMain} carte${r.tailleMain > 1 ? 's' : ''} en main</span></div>
-    <div class="ressources">
-      <span class="ressource dollar" data-res="dollars" data-info="Dollars : monnaie commune, +1 $ au début de chaque tour ; paient les bâtiments et les cartes universelles."><span class="valeur">${r.dollars}</span><span class="libelle">$</span></span>
-      ${DECKS.map((d) => `<span class="ressource deck-${d}${r.faveurs[d] ? '' : ' vide'}" data-res="${d}" data-info="Faveurs ${NOMS_DECKS[d]} : paient les cartes du deck ${NOMS_DECKS[d]} ; +1 à chaque pioche dans ce deck."><span class="valeur">${r.faveurs[d]}</span><span class="libelle">${abreviation(d)}</span></span>`).join('')}
-      <span class="ressource reroll${r.rerolls ? '' : ' vide'}" data-res="rerolls" data-info="Relances (reroll) : à la pioche, renvoient les cartes regardées sous le deck et en tirent autant de nouvelles."><span class="valeur">${r.rerolls}</span><span class="libelle">↻</span></span>
-    </div>
-    ${rendreModificateurs(v, { joueur: j })}
-    ${r.mainRevelee && j !== session!.joueur ? `<details class="cimetiere"><summary>Main révélée (${r.mainRevelee.length})</summary><ul>${r.mainRevelee.map((c) => `<li data-apercu="${c.modele}">${echapper(nomModele(c.modele))}</li>`).join('')}</ul></details>` : ''}
-    <details class="cimetiere"><summary>Cimetière (${r.cimetiere.length})</summary><ul>${r.cimetiere.slice().reverse().map((c) => `<li data-apercu="${c.modele}">${echapper(nomModele(c.modele))}</li>`).join('')}</ul></details>
+    <span class="identite"><i class="matiere ${matiere(j)}" data-info="${nomCamp(j)} : pions à l'intérieur ${j === 0 ? "d'ivoire" : "d'ébène"}."></i><strong>${nomCamp(j)}</strong>${v.premierJoueur === j && v.tour ? '<span class="meta">1er joueur</span>' : ''}</span>
+    <span class="ressources">
+      ${ressource('dollars', r.dollars, "Pièces d'or ($) : +1 au début de chaque tour ; paient les bâtiments et les cartes universelles.")}
+      ${DECKS.map((d) => ressource(d, r.faveurs[d], `Faveurs ${NOMS_DECKS[d]} : paient les cartes de ${NOMS_DECKS[d]} ; +1 à chaque pioche dans ce deck.`)).join('')}
+      ${ressource('rerolls', r.rerolls, 'Relances : à la pioche, renvoient les cartes regardées sous le deck et en tirent autant de nouvelles.')}
+    </span>
+    ${campDe(j) === 'lui' || session!.joueur === null ? `<span class="compte-main" data-info="Cartes en main.">${r.tailleMain} carte${r.tailleMain > 1 ? 's' : ''}</span>` : ''}
+    ${effets ? `<span class="puce effets" data-info="${echapper(texteModificateurs(v, { joueur: j }))}">${effets} effet${effets > 1 ? 's' : ''} en cours</span>` : ''}
+    ${r.mainRevelee && j !== session!.joueur ? `<button class="puce" data-action="liste" data-liste="main" data-joueur="${j}">Main révélée · ${r.mainRevelee.length}</button>` : ''}
   </section>`;
 }
 
-/** Les quatre decks partagés ; ceux où l'on peut piocher maintenant s'agrandissent et brillent. */
+/** Les quatre pioches partagées, avec leur nombre de cartes ; celles où l'on peut piocher maintenant s'illuminent. */
 function rendrePiles(v: Vue): string {
   const choix = doitChoisirDeck(v);
   const possibles = choix ? decksPiochables(v) : [];
   const enCours = v.pioche?.deck;
-  return `<section class="piles${choix ? ' pioche-possible' : ''}">
-    ${choix ? `<p class="appel">${v.phase === 'pioche_depart' ? 'Main de départ : ' : ''}piochez dans un deck</p>` : ''}
+  return `<section class="pioches${choix ? ' pioche-possible' : ''}"><h2 class="titre-colonne">Pioches</h2><div class="piles">
     ${DECKS.map((d) => {
       const ok = possibles.includes(d);
-      return `<button class="pile deck-${d}${ok ? ' choisissable' : ''}${enCours === d ? ' en-cours' : ''}" data-action="deck" data-deck="${d}" ${ok ? '' : 'disabled'} title="${NOMS_DECKS[d]} : ${THEMES[d]}">
-      ${dosHtml(d, { largeur: ok ? '5.6rem' : '2.6rem' })}<span class="pile-nom">${NOMS_DECKS[d]}</span><span class="pile-taille">${v.tailleDecks[d]} cartes</span>${ok ? `<span class="pile-theme">${THEMES[d]}</span>` : ''}
+      return `<button class="pile deck-${d}${ok ? ' choisissable' : ''}${enCours === d ? ' en-cours' : ''}${v.tailleDecks[d] ? '' : ' vide'}" data-action="deck" data-deck="${d}" ${ok ? '' : 'disabled'} data-info="${NOMS_DECKS[d]} : ${THEMES[d]}. ${v.tailleDecks[d]} cartes.">
+      ${dosHtml(d, { largeur: '100%' })}<span class="pile-taille">${v.tailleDecks[d]}</span>
     </button>`;
-    }).join('')}</section>`;
+    }).join('')}</div></section>`;
+}
+
+/** Les deux cimetières, en deux lignes discrètes ; un clic ouvre la liste des cartes. */
+function rendreCimetieres(v: Vue): string {
+  const bas = session!.joueur ?? 0;
+  const ligne = (j: IdJoueur) => {
+    const n = v.joueurs[j].cimetiere.length;
+    return `<button class="cimetiere ${campDe(j)}" data-action="liste" data-liste="cimetiere" data-joueur="${j}" ${n ? '' : 'disabled'} data-info="Cimetière : pions éliminés, sorts joués, bâtiments détruits et cartes défaussées. Cliquez pour les voir.">
+      ${iconeDivinite('khim_tay', '#8a7f70', '#15110e', 'icone-crane')}<span>Cimetière : <b>${n}</b> (${nomCamp(j).toLowerCase()})</span></button>`;
+  };
+  return `<section class="cimetieres">${ligne(bas)}${ligne(autre(bas))}</section>`;
 }
 
 /** Decks où le joueur actif peut piocher (non vides, sans effet qui l'en empêche). */
@@ -773,15 +798,17 @@ function doitChoisirDeck(v: Vue): boolean {
   return v.phase === 'pioche' || v.phase === 'pioche_depart' || piocheARester(etatVue(v));
 }
 
-/** Main adverse, face cachée, au-dessus du plateau. */
+/** Main adverse : le dos de ses cartes dépasse du bord haut de l'écran, chacune au dos du deck où elle a été piochée. */
 function rendreMainAdverse(v: Vue, j: IdJoueur): string {
-  const n = v.joueurs[j].tailleMain;
-  const montrees = Math.min(n, 12);
+  const r = v.joueurs[j];
+  const n = r.tailleMain;
+  const montrees = Math.min(n, 14);
+  const dosDe = (i: number) => (r.dosMain?.[i] ?? 'universelles') as Famille;
   const dos = Array.from({ length: montrees }, (_, i) => {
-    const r = i - (montrees - 1) / 2;
-    return `<span class="place-dos" style="--a:${(-r * 3).toFixed(1)}deg;--y:${(r * r * 0.04).toFixed(2)}rem">${dosHtml(null, { largeur: '2.1rem' })}</span>`;
+    const k = i - (montrees - 1) / 2;
+    return `<span class="place-dos" style="--a:${(-k * 2.4).toFixed(1)}deg;--y:${(-k * k * 0.035).toFixed(2)}rem">${dosHtml(dosDe(i), { largeur: '100%' })}</span>`;
   }).join('');
-  return `<div class="main-adverse ${campDe(j)}" title="${nomCamp(j)} : ${n} carte(s) en main">${dos}<span class="compte">${nomCamp(j)} · ${n} carte${n > 1 ? 's' : ''} en main</span></div>`;
+  return `<div class="main-adverse ${campDe(j)}" data-info="${nomCamp(j)} : ${n} carte${n > 1 ? 's' : ''} en main.">${dos}</div>`;
 }
 
 /** Ce qui reste à faire au joueur actif dans son tour, calculé sur l'état visible. */
@@ -800,11 +827,7 @@ interface Restant {
   cartesJouables: number;
 }
 
-/** Icône animée d'une action restante (la même dans le panneau du tour et sur le plateau). */
-const ICONES = {
-  pioche: '🂠', deplacement: '➜', attaque: '⚔', 'actif-pion': '✦', 'actif-bat': '⚙', ameliorer: '⬆', carte: '▤', fait: '✔', relance: '↻',
-} as const;
-const icone = (genre: keyof typeof ICONES, titre = '') => `<span class="ic ic-${genre}"${titre ? ` title="${titre}"` : ''}>${ICONES[genre]}</span>`;
+const losange = (plein: boolean) => `<i class="losange${plein ? ' on' : ''}"></i>`;
 
 /** Pioche avant tout (option piocheAvantTout) : tant qu'elle n'est pas faite, rien d'autre n'est possible au joueur actif. */
 function bloqueParPioche(v: Vue): boolean {
@@ -849,146 +872,106 @@ function restant(v: Vue): Restant | null {
   return r;
 }
 
-/** Panneau du tour : à qui de jouer, actions restantes (icônes animées), choix en attente, bouton de fin de tour. */
+/** Bouton du tour quand il n'y a pas d'action libre à faire : ce qu'on attend, et le retour à un choix masqué. */
+function boutonAttente(v: Vue): string {
+  const moi = session!.joueur;
+  const d = v.decision;
+  let libelle = 'Tour adverse';
+  let action = '';
+  if (v.resultat) { libelle = 'Résultat'; action = 'montrer-surcouche'; }
+  else if (moi !== null && (d ? d.joueur : v.joueurActif) === moi) {
+    libelle = d ? 'Choix en cours' : v.phase === 'placement' ? 'Placement' : v.phase === 'defausse' ? 'Défausse' : v.phase === 'production' ? 'Production' : v.controle ? 'Marionnettes' : 'Pioche';
+    if (surcoucheMasquee && cleSurcouche) action = 'montrer-surcouche';
+  }
+  return `<button class="bouton-tour attente" ${action ? `data-action="${action}"` : 'disabled'}>${libelle}</button>`;
+}
+
+/** Coin bas droit : déplacements restants (losanges), actifs restants, chrono, bouton « Piocher » ou « Fin du tour ». */
 function rendreTour(v: Vue): string {
   const moi = session!.joueur;
-  const qui = session!.local && !v.resultat ? `Joueur ${(v.decision?.joueur ?? v.joueurActif) + 1}`
-    : moi === null ? `Joueur ${v.joueurActif + 1}` : v.joueurActif === moi ? 'Votre tour' : 'Tour adverse';
-  const titre = v.resultat ? 'Partie terminée' : v.phase === 'placement' || v.phase === 'pioche_depart' ? 'Mise en place' : qui;
   const r = restant(v);
   const camp = campDe(v.decision?.joueur ?? v.joueurActif);
+  const limite = v.options.chronoSecondes;
+  const chronoHtml = limite && !v.resultat && v.tour ? `<span class="chrono" data-limite="${limite}" data-debut="${chrono.debut}" data-info="Temps par tour : ${limite} secondes. Le temps écoulé est signalé, il ne met pas fin au tour."><span class="temps"></span></span>` : '';
   if (!r) {
-    // Pas à vous d'agir : l'état de la partie, sans bouton (les choix à faire s'affichent en grand ailleurs).
+    // Pas à vous d'agir : l'état de la partie, sans bouton actif (les choix à faire s'affichent en grand ailleurs).
     const info = moi === null || v.joueurActif !== moi || v.attente || !message!.sieges[1] ? consigne(v) : '';
-    return `<section class="bloc tour ${camp}"><div class="tete-tour"><span class="qui">${titre}</span>${v.tour ? `<span class="meta">Tour ${v.tour}</span>` : ''}</div>
-      <button class="bouton-tour attente" disabled>${v.resultat ? 'Terminée' : v.joueurActif === moi ? '…' : 'Tour adverse'}</button>
+    return `<section class="tour ${camp}"><div class="indicateurs-tour">${chronoHtml}</div>
+      ${boutonAttente(v)}
       ${info ? `<div class="consigne">${info}</div>` : ''}</section>`;
   }
   const e = etatVue(v);
   const bloque = r.pioche === 'a_faire';
   const suivant: Partial<Record<Phase, string>> = { jeu: 'Au combat', combat: 'Aux actifs', actifs: 'Fin du tour' };
   const libelle = v.options.tourLibre ? 'Fin du tour' : suivant[v.phase] ?? 'Suite';
-  // Ce qui reste du tour, d'un coup d'œil : déplacements, actif de pion, actif de bâtiment.
-  const pips = Array.from({ length: v.options.deplacementsParTour }, (_, i) => `<i class="${i < r.deplacementsRestants ? 'on' : ''}"></i>`).join('');
-  const reste = (limite: number | null | undefined, utilises: number) => (limite === null || limite === undefined ? null : Math.max(0, limite - utilises));
+  const reste = (lim: number | null | undefined, utilises: number) => (lim === null || lim === undefined ? null : Math.max(0, lim - utilises));
   const restePions = reste(v.options.actifsPionsParTour, v.actifsDuTour?.pions ?? 0);
   const resteBat = reste(v.options.actifsBatimentsParTour, v.actifsDuTour?.batiments ?? 0);
-  const jeton = (genre: 'actif-pion' | 'actif-bat', n: number | null, possible: boolean, titreInfo: string) =>
-    `<span class="jeton-tour ${genre}${possible ? ' dispo' : ''}${n === 0 ? ' epuise' : ''}" data-info="${titreInfo}">${ICONES[genre]}<b>${n === null ? '∞' : n}</b></span>`;
-  const indicateurs = bloque ? '' : `<div class="indicateurs-tour">
-      <span class="jeton-tour deplacements${r.deplacementsRestants && r.pionsActifs.size ? ' dispo' : ''}" data-info="Déplacements : ${r.deplacementsRestants} sur ${v.options.deplacementsParTour} restants ce tour.">${ICONES.deplacement}<span class="pips">${pips}</span></span>
-      ${jeton('actif-pion', restePions, [...r.actifs].some((u) => e.pions.some((p) => p.uid === u)), `Actif de pion : ${restePions === null ? 'un par pion' : `${restePions} restant ce tour (un seul par tour)`}. Cliquez l'icône ✦ d'un pion pour l'utiliser.`)}
-      ${jeton('actif-bat', resteBat, [...r.actifs].some((u) => e.batiments.some((b) => b.uid === u)), `Actif de bâtiment : ${resteBat === null ? 'un par bâtiment' : `${resteBat} restant ce tour (un seul par tour)`}. Cliquez un bâtiment qui brille pour l'utiliser.`)}
-    </div>`;
+  const jeton = (genre: 'pion' | 'batiment', n: number | null, possible: boolean) =>
+    `<span class="jeton-tour${possible ? ' dispo' : ''}${n === 0 ? ' epuise' : ''}" data-info="Actif de ${genre === 'pion' ? 'pion' : 'bâtiment'} : ${n === null ? `un par ${genre === 'pion' ? 'pion' : 'bâtiment'}` : `${n} restant ce tour`}. Sélectionnez ${genre === 'pion' ? 'un pion' : 'un bâtiment'} entouré d'un halo doré, puis cliquez son actif sur sa carte.">${pastille('actif', n === 0 ? 'utilise' : possible ? 'disponible' : 'neutre')}<b>${genre === 'pion' ? 'Pion' : 'Bât.'}</b></span>`;
+  const indicateurs = bloque ? '' : `<span class="losanges${r.deplacementsRestants && r.pionsActifs.size ? ' dispo' : ''}" data-info="Déplacements : ${r.deplacementsRestants} sur ${v.options.deplacementsParTour} restants ce tour.">${Array.from({ length: v.options.deplacementsParTour }, (_, i) => losange(i < r.deplacementsRestants)).join('')}</span>
+      ${jeton('pion', restePions, [...r.actifs].some((u) => e.pions.some((p) => p.uid === u)))}
+      ${jeton('batiment', resteBat, [...r.actifs].some((u) => e.batiments.some((b) => b.uid === u)))}`;
   const bouton = bloque
-    ? `<button class="bouton-tour pioche" data-action="ouvrir-pioche"><span class="ic-tour">${ICONES.pioche}</span>Piocher</button>`
-    : `<button class="bouton-tour${r.pionsActifs.size || r.actifs.size || r.cartesJouables ? '' : ' plus-rien'}" data-action="passer">${libelle}</button>`;
-  return `<section class="bloc tour ${camp} a-moi"><div class="tete-tour"><span class="qui">${titre}</span>${v.tour ? `<span class="meta">Tour ${v.tour}</span>` : ''}</div>
-    ${bouton}${indicateurs}</section>`;
+    ? '<button class="bouton-tour pioche" data-action="ouvrir-pioche">Piocher</button>'
+    : `<button class="bouton-tour${r.pionsActifs.size || r.actifs.size || r.cartesJouables ? '' : ' plus-rien'}${finAConfirmer ? ' a-confirmer' : ''}" data-action="passer">${finAConfirmer ? 'Confirmer ?' : libelle}</button>`;
+  return `<section class="tour ${camp} a-moi"><div class="indicateurs-tour">${indicateurs}${chronoHtml}</div>${bouton}</section>`;
+}
+
+/** Repères du plateau, très discrets dans la marge : ils servent à lire le journal (« A1 → A3 »). */
+function rendreReperes(): string {
+  const lettres = Array.from({ length: 8 }, (_, i) => `<span>${COLONNES[session?.joueur === 1 ? 7 - i : i]}</span>`).join('');
+  const chiffres = Array.from({ length: 8 }, (_, i) => `<span>${session?.joueur === 1 ? i + 1 : 8 - i}</span>`).join('');
+  return `<div class="reperes lettres" aria-hidden="true">${lettres}</div><div class="reperes chiffres" aria-hidden="true">${chiffres}</div>`;
 }
 
 function rendreTable(v: Vue, ind: Indications): string {
   const bas = session!.joueur ?? 0;
-  return `${rendreRangee(v, ind, autre(bas))}${rendrePlateau(v, ind)}${rendreRangee(v, ind, bas)}`;
+  return `${rendreRangee(v, ind, autre(bas), 'haut')}${rendrePlateau(v, ind)}${rendreRangee(v, ind, bas, 'bas')}${rendreReperes()}`;
 }
 
-function rendreRangee(v: Vue, ind: Indications, j: IdJoueur): string {
-  const cellules: string[] = [`<span class="etiquette-rangee" title="Bâtiments : ${nomCamp(j)}">⌂</span>`];
+/** Les 8 niches d'un camp : un bâtiment y est un jeton carré (niveau en losanges, PV à droite). */
+function rendreRangee(v: Vue, ind: Indications, j: IdJoueur, cote: 'haut' | 'bas'): string {
+  const cellules: string[] = [];
+  const r = restant(v);
   for (let ecran = 0; ecran < 8; ecran++) {
     const x = session?.joueur === 1 ? 7 - ecran : ecran;
     const b = v.batiments.find((z) => z.proprietaire === j && z.colonne === x);
     const classes = ['emplacement', campDe(j)];
     const m = b ? MODELES.get(b.modele) : undefined;
-    if (b) classes.push('occupe', `deck-${m?.deck ?? 'neutre'}`);
+    if (b) classes.push('occupe');
     if (j === ind.rangeePose && ind.emplacements.includes(x)) classes.push('pose');
     if (b && ind.ciblesBatiments.has(b.uid)) classes.push('cible');
     if (b && ind.choix.has(`b:${b.uid}`)) classes.push('option');
     if (b && selection?.type === 'batiment' && selection.uid === b.uid) classes.push('selection');
-    const r = restant(v);
-    const marques = b && r ? `${r.actifs.has(b.uid) ? marqueActif(r, b.uid, 'actif-bat') : ''}${r.ameliorables.has(b.uid) ? `<span class="marque-action ameliorer" data-action="ameliorer" data-uid="${b.uid}" title="Améliorer ce bâtiment (${v.options.coutAmelioration[(b.niveau + 1) as 2 | 3]} $)">⬆</span>` : ''}` : '';
     if (b && r?.ameliorables.has(b.uid)) classes.push('ameliorable');
     if (b && r?.actifs.has(b.uid)) classes.push('a-un-actif');
-    const contenu = b ? `${marques}<span class="nom">${echapper(nomModele(b.modele))}</span>
-      <span class="niveau">${[1, 2, 3].map((n) => (n <= b.niveau ? '●' : '○')).join('')}</span>
-      <span class="barre-pv"><i style="width:${Math.max(0, Math.min(100, (100 * b.pv) / b.pvMax))}%"></i></span><span class="pv">${b.pv}/${b.pvMax}</span>` : '';
-    cellules.push(`<button class="${classes.join(' ')}" data-action="emplacement" data-joueur="${j}" data-colonne="${x}"${b ? ` data-uid="${b.uid}" data-apercu="${b.modele}"` : ''} aria-label="Emplacement ${COLONNES[x]}">${contenu}</button>`);
+    const jeton = b ? jetonBatiment({
+      camp: matiere(j), familles: m ? famillesCadre({ famille: m.deck, coutFaveurs: m.coutFaveurs }) : ['universelles'], niveau: b.niveau, pv: b.pv,
+      motsCles: m?.motsCles ?? [], couleurPv: b.pv < b.pvMax ? '#e8b4a8' : undefined,
+    }) : '';
+    cellules.push(`<button class="${classes.join(' ')}" data-action="emplacement" data-joueur="${j}" data-colonne="${x}"${b ? ` data-uid="${b.uid}" data-apercu="${b.modele}"` : ''} aria-label="${b ? echapper(nomModele(b.modele)) : `Emplacement ${COLONNES[x]}`}">${jeton}</button>`);
   }
-  return `<div class="rangee-batiments">${cellules.join('')}</div>`;
+  return `<div class="rangee-batiments ${cote}">${cellules.join('')}</div>`;
 }
 
-/** Icône animée d'un actif disponible, sur le plateau ; un clic l'utilise (ou ouvre le choix s'il y en a plusieurs). */
-function marqueActif(_r: Restant, uid: string, genre: 'actif-pion' | 'actif-bat'): string {
-  return `<span class="marque-action ${genre}" data-action="menu-action" data-uid="${uid}" data-info="${genre === 'actif-bat' ? 'Actif du bâtiment' : 'Actif du pion'} : cliquez pour le lire et l'utiliser.">${ICONES[genre]}</span>`;
-}
 
-// ---------------------------------------------------------------- menu d'action d'un pion ou d'un bâtiment
-
-/** Pion ou bâtiment dont le menu d'action est ouvert (clic sur un de ses bâtiments, ou sur l'icône ✦ d'un pion). */
-let menuAction: string | null = null;
-
-/** Menu posé au-dessus du pion ou du bâtiment : le texte de ses actifs, « Activer », « Améliorer ». */
-function rendreMenuAction(v: Vue): string {
-  if (!menuAction) return '';
-  const moi = session!.joueur;
-  const e = etatVue(v);
-  const p = e.pions.find((x) => x.uid === menuAction);
-  const b = e.batiments.find((x) => x.uid === menuAction);
-  const o = p ?? b;
-  if (!o || moi === null || o.proprietaire !== moi || v.joueurActif !== moi || v.decision || v.attente || v.resultat || bloqueParPioche(v)) {
-    menuAction = null;
-    return '';
-  }
-  const m = MODELES.get(o.modele);
-  const actifs = capacitesDe(e, o).filter((c) => c.declencheur === 'actif');
-  const raison = actifs.length ? raisonNePeutPasActiver(e, o.uid) : null;
-  const textes = textesActifs(m);
-  const lignes = actifs.map((cap, i) => {
-    const cout = [cap.cout?.dollars ? `${cap.cout.dollars} $` : '', ...Object.entries(cap.cout?.faveurs ?? {}).map(([k, n]) => `${n} ${abreviation(k as Deck)}`)].filter(Boolean).join(' + ');
-    const texte = (textes[i] ?? 'Actif').replace(/^actif\s*:\s*/i, '');
-    return `<div class="ligne-action"><p><span class="etiq-actif">Actif</span> ${echapper(texte)}</p>
-      <button class="bouton principal" data-action="activer" data-uid="${o.uid}" data-index="${i}" ${raison ? 'disabled' : ''}>${ICONES[p ? 'actif-pion' : 'actif-bat']} Activer${cout ? ` · ${echapper(cout)}` : ''}</button></div>`;
-  });
-  if (b && enPhase(v, 'jeu') && b.niveau < 3) {
-    const cout = v.options.coutAmelioration[(b.niveau + 1) as 2 | 3];
-    const assez = v.joueurs[moi].dollars >= cout;
-    lignes.push(`<div class="ligne-action"><p><span class="etiq-amelio">Niveau ${b.niveau} → ${b.niveau + 1}</span> production ${b.niveau} → ${b.niveau + 1}.</p>
-      <button class="bouton" data-action="ameliorer" data-uid="${b.uid}" ${assez ? '' : 'disabled'}>${ICONES.ameliorer} Améliorer · ${cout} $</button></div>`);
-  }
-  if (!lignes.length) lignes.push('<p class="meta">Aucune action possible.</p>');
-  return `<div class="menu-action ${p ? 'pour-pion' : 'pour-batiment'}" data-pour="${o.uid}" role="dialog">
-    <div class="tete-menu"><strong>${echapper(nomObjet(v, o.uid))}</strong><button class="fermer-menu" data-action="fermer-menu" aria-label="Fermer">✕</button></div>
-    ${lignes.join('')}${raison ? `<p class="raison">${echapper(raison)}</p>` : ''}</div>`;
-}
-
-/** Le menu se place au-dessus de son pion ou bâtiment (en dessous s'il n'y a pas la place). */
-function placerMenuAction(): void {
-  const menu = app.querySelector<HTMLElement>('.menu-action');
-  if (!menu) return;
-  const cible = app.querySelector<HTMLElement>(`.pion[data-uid="${menu.dataset.pour}"], .emplacement[data-uid="${menu.dataset.pour}"]`);
-  if (!cible) return;
-  const r = cible.getBoundingClientRect();
-  const l = menu.offsetWidth, h = menu.offsetHeight;
-  let haut = r.top - h - 10;
-  if (haut < 8) haut = r.bottom + 10;
-  menu.style.left = `${Math.max(8, Math.min(innerWidth - l - 8, r.left + r.width / 2 - l / 2))}px`;
-  menu.style.top = `${Math.max(8, Math.min(innerHeight - h - 8, haut))}px`;
-}
+const MARQUE_INFECTION = '<svg class="marque-infection" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="6.4" r="3.6"/><circle cx="6.2" cy="12.6" r="3.6"/><circle cx="13.8" cy="12.6" r="3.6"/></g><circle cx="10" cy="10.6" r="1.6" fill="currentColor"/></svg>';
+const MARQUE_PIEGE = '<svg class="marque-piege" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 L12 7.2 L18 5 L14.4 10 L18 15 L12 12.8 L10 18.5 L8 12.8 L2 15 L5.6 10 L2 5 L8 7.2Z" fill="currentColor"/></svg>';
 
 function rendrePlateau(v: Vue, ind: Indications): string {
   const moi = session!.joueur;
   const e = etatPourIndices(v);
   const morceaux: string[] = [];
   for (let y = 0; y < 8; y++) {
-    const { ligne } = versEcran(0, y);
-    morceaux.push(`<span class="etiquette" style="grid-row:${ligne};grid-column:1">${y + 1}</span>`);
     for (let x = 0; x < 8; x++) {
-      const { colonne } = versEcran(x, y);
+      const { ligne, colonne } = versEcran(x, y);
       const classes = ['case'];
-      if ((x + y) % 2 === 1) classes.push('sombre');
       if (dansZoneDeploiement(e, 0, y)) classes.push(moi === 1 ? 'zone-lui' : 'zone-moi');
       if (dansZoneDeploiement(e, 1, y)) classes.push(moi === 1 ? 'zone-moi' : 'zone-lui');
+      const infectee = v.casesInfectees.some((c) => c.x === x && c.y === y);
       if (v.casesDetruites.some((c) => c.x === x && c.y === y)) classes.push('detruite');
-      if (v.casesInfectees.some((c) => c.x === x && c.y === y)) classes.push('infectee');
+      if (infectee) classes.push('infectee');
       if (ind.deplacements.some((c) => c.x === x && c.y === y)) classes.push('deplacement');
       if (ancrePose(ind, x, y)) classes.push('pose');
       if (placementVrai && placementVrai.x === x && placementVrai.y === y) classes.push('choisie');
@@ -997,25 +980,29 @@ function rendrePlateau(v: Vue, ind: Indications): string {
       if (v.rails.some((r) => r.y === y && x >= r.x && x < r.x + r.longueur)) classes.push('rail');
       const piege = v.pieges.find((z) => z.x === x && z.y === y);
       if (piege) classes.push('piege');
-      const titre = piege ? ` title="Piège (${echapper(piege.type)}) de ${echapper(nomJoueur(piege.proprietaire, false))}"` : '';
-      morceaux.push(`<button class="${classes.join(' ')}" style="grid-row:${ligne};grid-column:${colonne + 1}" data-action="case" data-x="${x}" data-y="${y}" aria-label="Case ${nomCase({ x, y })}"${titre}>${piege ? '<span class="marque-piege">✶</span>' : ''}</button>`);
+      const info = piege ? ` data-info="Piège (${echapper(piege.type)}) de ${echapper(nomJoueur(piege.proprietaire, false))}."` : infectee ? ' data-info="Case infectée : un pion non Corrompu qui y entre perd 1 PV."' : '';
+      morceaux.push(`<button class="${classes.join(' ')}" style="grid-row:${ligne};grid-column:${colonne}" data-action="case" data-x="${x}" data-y="${y}" aria-label="Case ${nomCase({ x, y })}"${info}>${infectee ? MARQUE_INFECTION : ''}${piege ? MARQUE_PIEGE : ''}</button>`);
     }
-  }
-  for (let x = 0; x < 8; x++) {
-    const { colonne } = versEcran(x, 0);
-    morceaux.push(`<span class="etiquette" style="grid-row:9;grid-column:${colonne + 1}">${COLONNES[x]}</span>`);
   }
   for (const p of v.pions) morceaux.push(rendrePion(v, p, ind));
   return `<div class="plateau">${morceaux.join('')}</div>`;
 }
 
+/** Familles de la bordure d'un pion : la divinité de sa carte (partagée pour un hybride), celle de son jeton, or pour un Empereur. */
+function famillesPion(p: VuePion): Famille[] {
+  if (p.empereur) return ['neutre'];
+  const m = MODELES.get(p.modele);
+  return m ? famillesCadre({ famille: m.deck, coutFaveurs: m.coutFaveurs }) : [FAMILLES_JETONS.get(p.modele) ?? 'universelles'];
+}
+
+/** Un pion : jeton rond vu du dessus, sans nom (sa carte s'affiche à gauche au survol et à la sélection). */
 function rendrePion(v: Vue, p: VuePion, ind: Indications): string {
   const debut = versEcran(p.x, p.y), fin = versEcran(p.x + p.largeur - 1, p.y);
-  const colonne = Math.min(debut.colonne, fin.colonne) + 1;
+  const colonne = Math.min(debut.colonne, fin.colonne);
   const m = MODELES.get(p.modele);
-  const famille = p.empereur ? 'neutre' : m?.deck ?? 'neutre';
-  const classes = ['pion', campDe(p.proprietaire), `deck-${famille}`];
+  const classes = ['pion', campDe(p.proprietaire)];
   if (p.empereur) classes.push('empereur');
+  if (p.largeur > 1) classes.push('large');
   if (selection?.type === 'pion' && selection.uid === p.uid) classes.push('selection');
   if (ind.ciblesPions.has(p.uid)) classes.push('cible');
   if (ind.choix.has(`p:${p.uid}`)) classes.push('option');
@@ -1023,20 +1010,17 @@ function rendrePion(v: Vue, p: VuePion, ind: Indications): string {
   if (r && p.proprietaire === v.joueurActif) {
     if (r.pionsActifs.has(p.uid)) classes.push('peut-agir');
     else if (!r.actifs.has(p.uid)) classes.push('fatigue');
+    if (r.actifs.has(p.uid)) classes.push('a-un-actif');
   }
   if (deplacable(v, p)) classes.push('deplacable');
   const atkBase = typeof m?.atk === 'number' ? m.atk : p.atk;
-  const marque = p.empereur === 'vrai' ? 'vrai' : p.empereur === 'faux' ? 'faux' : p.empereur === 'inconnu' ? '?' : '';
-  const mots = p.motsCles.map((k) => `<i data-info="${echapper(infoMotCle(k))}">${SYMBOLES_MOTS_CLES[k] ?? echapper(k)}</i>`).join('');
+  const jeton = jetonPion({
+    camp: matiere(p.proprietaire), familles: famillesPion(p), atk: p.atk, pv: p.pv, motsCles: p.motsCles, cases: p.largeur,
+    couronne: !!p.empereur, etoile: p.empereur === 'vrai' ? 'vrai' : p.empereur === 'faux' ? 'leurre' : null,
+    couleurAtk: p.atk > atkBase ? '#f4dd96' : p.atk < atkBase ? '#c9a196' : undefined, couleurPv: p.pv < p.pvMax ? '#e8b4a8' : undefined,
+  });
   return `<button class="${classes.join(' ')}" style="grid-row:${debut.ligne};grid-column:${colonne} / span ${p.largeur}" data-action="pion" data-uid="${p.uid}" aria-label="${echapper(p.nom)}">
-    <span class="medaillon"><span class="embleme">${EMBLEMES[famille]}</span></span>
-    <span class="nom">${echapper(p.nom)}</span>
-    ${marque ? `<span class="marque">${marque}</span>` : ''}
-    ${mots ? `<span class="mots">${mots}</span>` : ''}
-    <span class="atk${p.atk > atkBase ? ' plus' : p.atk < atkBase ? ' moins' : ''}">${p.atk}</span>
-    <span class="pv${p.pv < p.pvMax ? ' blesse' : ''}">${p.pv}</span>
-    ${p.passager ? '<span class="passager" title="Abrite un pion">⌂</span>' : ''}
-    ${r?.actifs.has(p.uid) ? marqueActif(r, p.uid, 'actif-pion') : ''}
+    ${jeton}${p.passager ? '<span class="passager" data-info="Abrite un pion.">⌂</span>' : ''}
   </button>`;
 }
 
@@ -1049,41 +1033,18 @@ function deplacable(v: Vue, p: VuePion): boolean {
 }
 
 
+/** Ce qu'on attend, en une phrase, quand ce n'est pas à vous d'agir. */
 function consigne(v: Vue): string {
   const moi = session!.joueur;
-  if (v.resultat) return '<h2>Partie terminée</h2>';
-  if (moi === null) return `<h2>Spectateur</h2><p>Phase : ${LIBELLES_PHASES[v.phase]}.</p>`;
-  if (!message!.sieges[1]) return `<h2>En attente</h2><p>Envoyez le lien ou le code <strong>${echapper(session!.code)}</strong> à votre adversaire.</p>`;
-  if (v.decision) return rendreDecision(v.decision);
-  if (v.controle) {
-    return `<h2>Marionnettes de chair</h2><p>Vous faites les déplacements de ${echapper(nomJoueur(v.joueurActif, false))} ce tour : glissez un de ses pions sur une case marquée (jusqu'à ${v.options.deplacementsParTour} pions). Il gardera ses attaques.</p><button class="bouton principal fin-tour" data-action="passer">Rendre la main ▸</button>`;
-  }
-  if (v.attente) return `<h2>En attente</h2><p>${echapper(nomJoueur(v.attente.joueur))} doit faire un choix (${echapper(nomModele(v.attente.modele))}).</p>`;
+  if (v.resultat) return '';
+  if (!message!.sieges[1]) return "En attente de l'adversaire.";
+  if (v.attente) return `${echapper(nomJoueur(v.attente.joueur))} doit faire un choix (${echapper(nomModele(v.attente.modele))}).`;
+  if (moi === null) return `Phase : ${LIBELLES_PHASES[v.phase]}.`;
   if (v.joueurActif !== moi) {
     const p = v.pioche;
-    const detail = p ? `Il regarde ${p.nombre} cartes du deck ${NOMS_DECKS[p.deck]}.` : v.options.tourLibre ? 'Il joue son tour.' : `Phase : ${LIBELLES_PHASES[v.phase]}.`;
-    return `<p>${detail}</p><p class="meta">Survolez un pion pour voir où il peut aller et ce qu'il peut toucher.</p>`;
+    return p ? `Il regarde ${p.nombre} cartes du deck ${NOMS_DECKS[p.deck]}.` : v.options.tourLibre ? '' : `Phase : ${LIBELLES_PHASES[v.phase]}.`;
   }
-  switch (v.phase) {
-    case 'placement':
-      return `<h2>Placez vos Empereurs</h2><p>Cliquez une case de votre zone de déploiement pour votre <strong>vrai Empereur</strong>, puis une autre pour le <strong>Faux-Empereur</strong>. Seul vous saurez lequel est le vrai.</p>${placementVrai ? `<p>Vrai Empereur : ${nomCase(placementVrai)}. Choisissez la case du Faux-Empereur.</p><div class="actions"><button class="bouton petit" data-action="annuler-placement">Changer</button></div>` : ''}`;
-    case 'pioche_depart':
-    case 'pioche':
-      return `<h2>${v.phase === 'pioche' ? 'Pioche' : `Main de départ · pioche ${v.options.cartesDepart - v.piochesDepartRestantes[moi] + 1} / ${v.options.cartesDepart}`}</h2><p>${v.pioche?.cartes ? 'Gardez une des cartes révélées.' : 'Cliquez un des decks à gauche : vous regarderez ses premières cartes et en garderez une.'}</p>${surcoucheMasquee ? '<div class="actions"><button class="bouton principal" data-action="montrer-surcouche">Revenir au choix</button></div>' : ''}`;
-    case 'production':
-      return `<h2>Production</h2><p>Choisissez les faveurs produites par chaque bâtiment.</p>${v.productionEnAttente.map((p) => `
-        <p>${echapper(nomModele((v.batiments.find((b) => b.uid === p.batiment) ?? v.pions.find((q) => q.uid === p.batiment))?.modele ?? ''))} : ${p.valeur} faveur(s)</p>
-        <div class="actions">${p.decks.map((d) => `<button class="bouton gemme-bouton deck-${d}" data-action="production" data-batiment="${p.batiment}" data-deck="${d}">${EMBLEMES[d]} ${NOMS_DECKS[d]}</button>`).join('')}</div>`).join('')}`;
-    case 'jeu':
-    case 'combat':
-    case 'actifs':
-      return v.pioche?.cartes ? `<p>Gardez une des cartes révélées.</p>${surcoucheMasquee ? '<div class="actions"><button class="bouton principal" data-action="montrer-surcouche">Revenir au choix</button></div>' : ''}` : '';
-    case 'defausse': {
-      const n = v.main.length - v.options.tailleMainMax;
-      return `<h2>Défausse</h2><p>Votre main dépasse ${v.options.tailleMainMax} cartes : cliquez ${n} carte(s) de votre main à défausser.</p><div class="actions"><button class="bouton principal" data-action="defausser" ${aDefausser.size === n ? '' : 'disabled'}>Défausser ${aDefausser.size} / ${n}</button></div>`;
-    }
-    default: return '';
-  }
+  return '';
 }
 
 /** Le choix se fait-il sur des cartes (affiché en grand, par-dessus le plateau) ? */
@@ -1099,15 +1060,6 @@ function boutonsDecision(d: Decision): string {
   return boutons.join('');
 }
 
-function rendreDecision(d: Decision): string {
-  const plateau = d.options.some((o) => 'pion' in o || 'batiment' in o || 'case' in o);
-  if (decisionEnCartes(d)) {
-    return `<h2>${echapper(nomModele(d.modele))}</h2><p>${echapper(d.consigne)}</p>${surcoucheMasquee ? '<div class="actions"><button class="bouton principal" data-action="montrer-surcouche">Revenir au choix</button></div>' : ''}`;
-  }
-  return `<h2>${echapper(nomModele(d.modele))}</h2><p>${echapper(d.consigne)}</p>
-    ${plateau ? '<p class="meta">Cliquez sur le plateau un des éléments entourés d\'or, ou choisissez ci-dessous.</p>' : ''}
-    <div class="actions">${boutonsDecision(d)}</div>`;
-}
 
 /** Surcouche plein écran : choix à faire avant tout le reste (deck, cartes de la pioche, choix d'un effet), fin de partie. */
 let surcoucheMasquee = false;
@@ -1133,21 +1085,20 @@ function choixDuDeck(v: Vue, moi: IdJoueur): string {
   const faveur = faveursDePioche(v) > 0;
   const n = v.options.cartesRegardees;
   const rerolls = v.joueurs[moi].rerolls;
-  const decks = DECKS.map((d) => {
+  const decks = DECKS.map((d, i) => {
     const ok = possibles.includes(d);
-    return `<button class="grand-deck deck-${d}" data-action="deck" data-deck="${d}" ${ok ? '' : 'disabled'}>
-      ${dosHtml(d, { largeur: '9.5rem' })}
-      <span class="nom-deck">${NOMS_DECKS[d]}</span>
+    return `<button class="grand-deck deck-${d}" style="--i:${i}" data-action="deck" data-deck="${d}" ${ok ? '' : 'disabled'}>
+      ${dosHtml(d, { largeur: '100%' })}
       <span class="theme-deck">${THEMES[d]}</span>
       <span class="taille-deck">${v.tailleDecks[d]} cartes</span>
-      ${faveur && ok ? `<span class="bonus-deck">+${v.options.faveurALaPioche} faveur ${abreviation(d)}</span>` : ''}
+      ${faveur && ok ? `<span class="bonus-deck">${iconeRessource(d, `+${v.options.faveurALaPioche}`)}</span>` : ''}
     </button>`;
   }).join('');
   return `<div class="draft choix-deck"><span class="sur-titre">${titrePioche(v, moi)}</span><h2>Piochez dans un deck</h2>
     <p>Vous regarderez ses ${n} premières cartes et en garderez une${faveur ? ` ; vous gagnerez aussi ${v.options.faveurALaPioche} faveur de ce deck` : ''}.</p>
     <div class="decks-grands">${decks}</div>
-    <p class="info-relances">${icone('relance')} ${rerolls} relance${rerolls > 1 ? 's' : ''} : une fois les cartes révélées, vous pourrez les renvoyer sous le deck et en tirer ${n} nouvelles.</p>
-    <div class="actions"><button class="bouton petit" data-action="masquer-surcouche">Voir le plateau</button></div></div>`;
+    <p class="info-relances">${iconeRessource('rerolls', rerolls)} <span>${rerolls} relance${rerolls > 1 ? 's' : ''} : une fois les cartes révélées, vous pourrez les renvoyer sous le deck et en tirer ${n} nouvelles.</span></p>
+    <div class="actions"><button class="bouton petit discret" data-action="masquer-surcouche">Voir le plateau</button></div></div>`;
 }
 
 /** Les cartes de la pioche, à garder, avec le bouton de relance. */
@@ -1157,11 +1108,30 @@ function draftPioche(v: Vue, moi: IdJoueur): string {
   const faveur = faveursDePioche(v) > 0;
   return `<div class="draft"><span class="sur-titre">${titrePioche(v, moi)} · deck ${NOMS_DECKS[p.deck]}</span><h2>Gardez une carte</h2>
     <p>Les autres retournent sous le deck.${faveur ? ` Vous gagnez ${v.options.faveurALaPioche} faveur ${NOMS_DECKS[p.deck]}.` : ''}</p>
-    <div class="cartes-draft">${p.cartes!.map((c, i) => avecLoupe(carteDe(c, { action: 'garder', donnees: { index: i }, largeur: tailleZoomee('15rem', 22, 52), classes: ['a-choisir', 'grande'] }))).join('')}</div>
+    <div class="cartes-draft">${p.cartes!.map((c, i) => avecLoupe(carteDe(c, { action: 'garder', donnees: { index: i }, largeur: tailleZoomee('15rem', 22, 52), classes: ['a-choisir', 'grande'] }), i)).join('')}</div>
     <div class="actions">
-      <button class="bouton relance deck-${p.deck}" data-action="relancer" ${rerolls ? '' : 'disabled'} title="Les ${p.nombre} cartes retournent sous le deck et ${p.nombre} nouvelles sont tirées.">${icone('relance')} Relancer <span class="reste">${rerolls} restante${rerolls > 1 ? 's' : ''}</span></button>
-      <button class="bouton petit" data-action="masquer-surcouche">Voir le plateau</button>
+      <button class="bouton relance" data-action="relancer" ${rerolls ? '' : 'disabled'} data-info="Relancer : les ${p.nombre} cartes retournent sous le deck et ${p.nombre} nouvelles sont tirées.">${iconeRessource('rerolls', rerolls)} Relancer</button>
+      <button class="bouton petit discret" data-action="masquer-surcouche">Voir le plateau</button>
     </div></div>`;
+}
+
+/** Fin de partie : issue, phrase, trois chiffres. */
+function donneesFin(v: Vue): DonneesFin {
+  const r = v.resultat!;
+  const moi = session!.joueur;
+  const neutre = session!.local || moi === null;
+  // La phrase de la charte quand un vrai Empereur est tombé ; sinon la raison donnée par le moteur (abandon, nulle).
+  const efface = r.vainqueur !== null && /vrai Empereur adverse/.test(r.raison);
+  const texte = !efface ? r.raison : neutre ? `Le véritable Empereur du joueur ${autre(r.vainqueur!) + 1} a été effacé.`
+    : r.vainqueur === moi ? 'Le véritable Empereur adverse a été effacé.' : 'Votre véritable Empereur a été effacé.';
+  return {
+    issue: r.vainqueur === null ? 'nulle' : neutre ? 'neutre' : r.vainqueur === moi ? 'victoire' : 'defaite',
+    titre: r.vainqueur === null ? 'Partie nulle' : neutre ? `Joueur ${r.vainqueur + 1} l'emporte` : r.vainqueur === moi ? 'Victoire' : 'Défaite',
+    texte, tours: v.tour, pionsElimines: message!.bilan.pionsElimines, cartesJouees: message!.bilan.cartesJouees,
+    revanche: moi !== null,
+    // L'Empereur barré est celui du camp vaincu, dans sa matière (les deux pour une partie nulle).
+    vaincus: r.vainqueur === null ? [matiere(0), matiere(1)] : [matiere(autre(r.vainqueur))],
+  };
 }
 
 function rendreSurcouche(v: Vue): string {
@@ -1170,31 +1140,28 @@ function rendreSurcouche(v: Vue): string {
   let contenu = '';
   const d = v.decision;
   if (v.resultat) {
-    const r = v.resultat;
-    const titre = r.vainqueur === null ? 'Partie nulle' : session!.local || moi === null ? `Victoire du joueur ${r.vainqueur + 1}` : r.vainqueur === moi ? 'Victoire' : 'Défaite';
     cle = 'fin';
-    contenu = `<div class="fin ${r.vainqueur === moi ? 'victoire' : r.vainqueur === null ? '' : 'defaite'}"><span class="couronne">♔</span><h2>${titre}</h2><p>${echapper(r.raison)}</p>
-      <div class="actions"><button class="bouton principal" data-action="nouvelle">Nouvelle partie</button><button class="bouton" data-action="masquer-surcouche">Voir le plateau</button></div></div>`;
+    contenu = rendreFinDePartie(donneesFin(v));
   } else if (d && moi !== null && decisionEnCartes(d)) {
     const enCartes = d.options.every((o) => 'carte' in o);
     const cartes = enCartes
-      ? d.options.map((o, i) => avecLoupe(carteDe((o as { carte: Carte }).carte, { action: 'choisir', donnees: { index: i }, largeur: tailleZoomee('14rem', 22, 52), classes: ['a-choisir', 'grande'] })))
-      : (d.cartes ?? []).map((c) => avecLoupe(carteDe(c, { largeur: tailleZoomee('14rem', 22, 52), classes: ['grande'] })));
+      ? d.options.map((o, i) => avecLoupe(carteDe((o as { carte: Carte }).carte, { action: 'choisir', donnees: { index: i }, largeur: tailleZoomee('14rem', 22, 52), classes: ['a-choisir', 'grande'] }), i))
+      : (d.cartes ?? []).map((c, i) => avecLoupe(carteDe(c, { largeur: tailleZoomee('14rem', 22, 52), classes: ['grande'] }), i));
     cle = `decision:${v.nombreActions}`;
     contenu = `<div class="draft"><span class="sur-titre">Choix à faire</span><h2>${echapper(nomModele(d.modele))}</h2><p>${echapper(d.consigne)}</p>
       <div class="cartes-draft">${cartes.join('')}</div>
-      <div class="actions grands-choix">${boutonsDecision(d)}<button class="bouton petit" data-action="masquer-surcouche">Voir le plateau</button></div></div>`;
+      <div class="actions grands-choix">${boutonsDecision(d)}<button class="bouton petit discret" data-action="masquer-surcouche">Voir le plateau</button></div></div>`;
   } else if (d && moi !== null && !decisionSurPlateau(d)) {
     // Choix sans carte ni élément du plateau (un nombre, une option, un deck) : en grand aussi.
     cle = `decision:${v.nombreActions}`;
     contenu = `<div class="draft choix-simple"><span class="sur-titre">Choix à faire</span><h2>${echapper(nomModele(d.modele))}</h2><p>${echapper(d.consigne)}</p>
       <div class="actions grands-choix">${boutonsDecision(d)}</div>
-      <div class="actions"><button class="bouton petit" data-action="masquer-surcouche">Voir le plateau</button></div></div>`;
+      <div class="actions"><button class="bouton petit discret" data-action="masquer-surcouche">Voir le plateau</button></div></div>`;
   } else if (moi !== null && !d && v.phase === 'production' && v.joueurActif === moi) {
     cle = `production:${v.nombreActions}`;
     contenu = `<div class="draft choix-simple"><span class="sur-titre">Tour ${v.tour} · début du tour</span><h2>Production</h2><p>Choisissez les faveurs produites par chaque bâtiment.</p>
       ${v.productionEnAttente.map((p) => `<div class="production-ligne"><strong>${echapper(nomModele((v.batiments.find((b) => b.uid === p.batiment) ?? v.pions.find((q) => q.uid === p.batiment))?.modele ?? ''))}</strong> : ${p.valeur} faveur${p.valeur > 1 ? 's' : ''}
-        <div class="actions grands-choix">${p.decks.map((k) => `<button class="bouton gemme-bouton deck-${k}" data-action="production" data-batiment="${p.batiment}" data-deck="${k}">${EMBLEMES[k]} ${NOMS_DECKS[k]}</button>`).join('')}</div></div>`).join('')}</div>`;
+        <div class="actions grands-choix">${p.decks.map((k) => `<button class="bouton bouton-faveur deck-${k}" data-action="production" data-batiment="${p.batiment}" data-deck="${k}">${iconeRessource(k, p.valeur)} ${NOMS_DECKS[k]}</button>`).join('')}</div></div>`).join('')}</div>`;
   } else if (moi !== null && !d && v.pioche?.cartes && v.pioche.joueur === moi) {
     cle = `pioche:${v.nombreActions}`;
     contenu = draftPioche(v, moi);
@@ -1204,7 +1171,7 @@ function rendreSurcouche(v: Vue): string {
   }
   if (cle !== cleSurcouche) { cleSurcouche = cle; surcoucheMasquee = false; }
   if (!contenu || surcoucheMasquee) return '';
-  return `<div class="surcouche">${contenu}</div>`;
+  return `<div class="surcouche${cle === 'fin' ? ' surcouche-fin' : ''}">${contenu}</div>`;
 }
 
 /** Le choix porte-t-il sur des éléments du plateau (pions, bâtiments, cases) ? */
@@ -1248,8 +1215,8 @@ function rendreBandeau(v: Vue): string {
   return '';
 }
 
-/** Carte à choisir, avec un bouton 🔍 pour la voir en grand avant de la prendre. */
-const avecLoupe = (carte: string) => `<div class="porte-carte">${carte}<button class="bouton-loupe" data-action="loupe" data-info="Voir en grand : la carte s'affiche en très grand (clic droit aussi).">🔍</button></div>`;
+/** Carte à choisir, avec un bouton loupe pour la voir en grand avant de la prendre. */
+const avecLoupe = (carte: string, rang = 0) => `<div class="porte-carte" style="--i:${rang}">${carte}<button class="bouton-loupe" data-action="loupe" aria-label="Voir en grand" data-info="Voir en grand : la carte s'affiche en très grand (clic droit aussi).">${ICONE_LOUPE}</button></div>`;
 
 /** Carte d'une main, d'une pioche ou d'un choix. */
 function carteDe(c: Carte, o: OptionsCarte = {}): string {
@@ -1258,73 +1225,96 @@ function carteDe(c: Carte, o: OptionsCarte = {}): string {
   return carteHtml(ficheModele(m), { ...o, donnees: { uid: c.uid, ...(o.donnees ?? {}) }, classes: [...(o.classes ?? []), ...(m.implemente ? [] : ['non-implemente'])] });
 }
 
+/**
+ * Colonne de gauche : la carte du pion ou du bâtiment sélectionné, en grand. C'est là qu'on clique un actif
+ * (« Activer » au survol) ou le niveau suivant d'un bâtiment (« Améliorer »). Au survol d'un autre pion, sa carte
+ * s'y affiche le temps du survol.
+ */
 function rendreDetail(v: Vue): string {
-  const e = etatPourIndices(v);
+  const e = etatVue(v);
   const moi = session!.joueur;
   const monTour = moi !== null && v.joueurActif === moi && !v.resultat && !v.decision && !v.attente;
+  let carte = '', sous = '';
   if (selection?.type === 'pion') {
     const p = pionVue(v, selection.uid);
-    if (!p) return '';
-    const m = MODELES.get(p.modele);
-    let boutons = '';
-    if (monTour && p.proprietaire === moi) {
-      if (enPhase(v, 'combat')) {
+    if (p) {
+      const m = MODELES.get(p.modele);
+      carte = carteHtml(fichePion(p, m, JETONS.get(p.modele)?.nom, FAMILLES_JETONS.get(p.modele)), { largeur: '100%', classes: ['lue'], actifs: etatsActifs(v, p.uid) });
+      let raison = '';
+      if (monTour && p.proprietaire === moi && enPhase(v, 'combat') && !p.aBouge) {
         const reel = e.pions.find((x) => x.uid === p.uid) ?? e.pions.find((x) => x.passager?.uid === p.uid)?.passager;
-        const raison = reel ? raisonNePeutPasBouger(e, reel) : null;
-        if (raison && !p.aBouge) boutons += `<p class="meta">${echapper(raison)}</p>`;
+        raison = (reel && raisonNePeutPasBouger(e, reel)) || '';
       }
-      if (enPhase(v, 'actifs')) boutons += boutonsActifs(e, p.uid, m);
+      sous = `<p class="origine"><strong>${nomCamp(p.proprietaire)}</strong> · case ${nomCase(p)}${p.empereur ? ` · ${p.empereur === 'inconnu' ? 'vrai ou faux ?' : p.empereur === 'vrai' ? 'vrai Empereur' : 'Faux-Empereur'}` : ''}</p>
+        ${raison ? `<p class="meta">${echapper(raison)}</p>` : ''}${rendreModificateurs(v, { pion: p.uid })}
+        ${p.passager ? `<p>Abrite : <button class="bouton petit" data-action="pion" data-uid="${p.passager.uid}">${echapper(p.passager.nom)}</button></p>` : ''}
+        ${outilsBac(v, p.uid, p.pv, !!p.empereur)}`;
     }
-    return `<div class="bloc detail"><div class="detail-carte">${carteHtml(fichePion(p, m, JETONS.get(p.modele)?.nom), { largeur: '11.5rem' })}
-      <div class="detail-infos"><strong>${nomCamp(p.proprietaire)}</strong><span class="meta">Case ${nomCase(p)}${p.empereur ? ` · ${p.empereur === 'inconnu' ? 'vrai ou faux ?' : `${p.empereur} Empereur`}` : ''}</span>
-      ${rendreModificateurs(v, { pion: p.uid })}
-      ${p.passager ? `<p>Abrite : <button class="bouton petit" data-action="pion" data-uid="${p.passager.uid}">${echapper(p.passager.nom)}</button> (cliquez pour le faire sortir)</p>` : ''}</div></div>
-      ${boutons}${outilsBac(v, p.uid, p.pv, !!p.empereur)}</div>`;
-  }
-  if (selection?.type === 'batiment') {
+  } else if (selection?.type === 'batiment') {
     const b = v.batiments.find((x) => x.uid === selection!.uid) as Batiment | undefined;
-    if (!b) return '';
-    const m = MODELES.get(b.modele)!;
-    let boutons = '';
-    if (monTour && b.proprietaire === moi) {
-      if (enPhase(v, 'jeu') && b.niveau < 3) {
+    const m = b && MODELES.get(b.modele);
+    if (b && m) {
+      let amelioration: OptionsCarte['amelioration'];
+      if (monTour && b.proprietaire === moi && enPhase(v, 'jeu') && b.niveau < 3 && !bloqueParPioche(v) && !v.controle) {
         const cout = v.options.coutAmelioration[(b.niveau + 1) as 2 | 3];
-        boutons += `<div class="actions"><button class="bouton" data-action="ameliorer" data-uid="${b.uid}" ${v.joueurs[moi].dollars >= cout ? '' : 'disabled'}>Améliorer au niveau ${b.niveau + 1} (${cout} $)</button></div>`;
+        amelioration = v.joueurs[moi!].dollars >= cout ? { etat: 'disponible', action: 'ameliorer', donnees: { uid: b.uid } }
+          : { etat: 'refuse', mention: `Amélioration : il faut ${cout} $.` };
       }
-      if (enPhase(v, 'actifs')) boutons += boutonsActifs(e, b.uid, m);
+      const fiche = { ...ficheModele(m, v.options.coutAmelioration), pv: b.pv, pvMax: b.pvMax, niveau: b.niveau };
+      carte = carteHtml(fiche, { largeur: '100%', classes: ['lue'], actifs: etatsActifs(v, b.uid), amelioration });
+      sous = `<p class="origine"><strong>${nomCamp(b.proprietaire)}</strong> · niveau ${b.niveau} · colonne ${COLONNES[b.colonne]}</p>
+        ${rendreModificateurs(v, { batiment: b.uid })}${outilsBac(v, b.uid, b.pv, false, b.niveau)}`;
     }
-    const fiche = { ...ficheModele(m, v.options.coutAmelioration), pv: b.pv, pvMax: b.pvMax, niveau: b.niveau };
-    return `<div class="bloc detail"><div class="detail-carte">${carteHtml(fiche, { largeur: '11.5rem' })}
-      <div class="detail-infos"><strong>${nomCamp(b.proprietaire)}</strong><span class="meta">Niveau ${b.niveau} · colonne ${COLONNES[b.colonne]}</span>
-      ${rendreModificateurs(v, { batiment: b.uid })}</div></div>${boutons}${outilsBac(v, b.uid, b.pv, false, b.niveau)}</div>`;
-  }
-  if (selection?.type === 'carte' && monTour && enPhase(v, 'jeu')) {
+  } else if (selection?.type === 'carte' && monTour && enPhase(v, 'jeu')) {
     const c = v.main.find((x) => x.uid === selection!.uid);
     const m = c && MODELES.get(c.modele);
-    if (!c || !m) return '';
-    const injouable = raisonCarteInjouable(m);
-    const aX = Object.values(m.coutFaveurs).includes('X');
-    const payable = jouable(e, moi!, c, m);
-    const texte = injouable ?? (!payable ? 'Ressources insuffisantes.'
-      : m.categorie === 'Pion' ? 'Glissez-la, ou cliquez une case en surbrillance, pour poser ce pion.'
-        : m.categorie === 'Bâtiment' ? 'Glissez-la, ou cliquez un emplacement libre de votre rangée de bâtiments.' : 'Glissez-la sur le plateau, ou cliquez « Jouer ce sort ».');
-    return `<div class="bloc detail"><h2>${echapper(m.nom)}</h2>
-      ${aX ? `<p>Valeur de X : <input class="x" type="number" min="0" value="${valeurX}" data-action="x"></p>` : ''}
-      <p>${echapper(texte)}</p>
-      ${m.categorie === 'Sort' && !injouable ? `<div class="actions"><button class="bouton principal" data-action="jouer-sort" ${payable ? '' : 'disabled'}>Jouer ce sort</button></div>` : ''}</div>`;
+    if (c && m) {
+      const injouable = raisonCarteInjouable(m);
+      const aX = Object.values(m.coutFaveurs).includes('X');
+      const payable = jouable(e, moi!, c, m);
+      const texte = injouable ?? (!payable ? 'Ressources insuffisantes.'
+        : m.categorie === 'Pion' ? 'Glissez-la, ou cliquez une case en surbrillance, pour poser ce pion.'
+          : m.categorie === 'Bâtiment' ? 'Glissez-la, ou cliquez une niche libre de votre rangée de bâtiments.' : 'Glissez-la sur le plateau, ou cliquez « Jouer ce sort ».');
+      carte = carteDe(c, { largeur: '100%', classes: ['lue'] });
+      sous = `${aX ? `<p>Valeur de X : <input class="champ x" type="number" min="0" value="${valeurX}" data-action="x"></p>` : ''}
+        <p class="meta">${echapper(texte)}</p>
+        <div class="actions">${m.categorie === 'Sort' && !injouable ? `<button class="bouton principal petit" data-action="jouer-sort" ${payable ? '' : 'disabled'}>Jouer ce sort</button>` : ''}
+          <button class="bouton petit discret" data-action="deselectionner">Annuler</button></div>`;
+    }
   }
-  return '';
+  return `<section class="fente-carte${carte ? ' pleine' : ''}">
+    <div class="fente">${carte || '<div class="fente-vide"><span>Carte sélectionnée</span><small>Survolez ou cliquez un pion ou un bâtiment pour lire sa carte.</small></div>'}<div class="fente-apercu"></div></div>
+    ${sous ? `<div class="sous-carte">${sous}</div>` : ''}</section>`;
 }
 
-/** Journal replié : la dernière ligne reste visible ; déplié, tout l'historique. */
-function rendreJournal(): string {
-  const lignes = journal.slice().reverse();
-  const html = (l: { texte: string; tour?: boolean }) => `<p${l.tour ? ' class="tour"' : ''}>${echapper(l.texte)}</p>`;
-  if (!journalOuvert) {
-    const dernier = lignes.find((l) => !l.tour);
-    return `<div class="bloc journal-bloc ferme"><h2 data-action="basculer-journal" role="button">Journal ▸</h2>${dernier ? `<div class="journal">${html(dernier)}</div>` : ''}</div>`;
+/** Sous la carte : les 3 dernières actions, discrètes ; dépliées, tout le journal. */
+function rendreDernieresActions(): string {
+  const html = (l: { texte: string; tour?: boolean }, classe = '') => `<p class="${l.tour ? 'tour' : classe}">${echapper(l.texte)}</p>`;
+  if (journalOuvert) {
+    return `<section class="dernieres-actions ouvert"><h2 class="titre-colonne">Journal <button class="lien" data-action="basculer-journal">Replier</button></h2>
+      <div class="journal">${journal.slice().reverse().map((l) => html(l)).join('')}</div></section>`;
   }
-  return `<div class="bloc journal-bloc"><h2 data-action="basculer-journal" role="button">Journal ▾</h2><div class="journal">${lignes.map(html).join('')}</div></div>`;
+  const lignes = journal.filter((l) => !l.tour).slice(-3);
+  return `<section class="dernieres-actions"><h2 class="titre-colonne">Dernières actions <button class="lien" data-action="basculer-journal">Tout voir</button></h2>
+    <div class="journal">${lignes.length ? lignes.map((l, i) => html(l, i === lignes.length - 1 ? 'recente' : '')).join('') : '<p class="meta">La partie commence.</p>'}</div></section>`;
+}
+
+/** Panneau par-dessus la partie : règles, options, ou cartes d'un cimetière ou d'une main révélée. */
+function rendrePanneau(v: Vue): string {
+  if (!panneau) return '';
+  let titre = '', contenu = '';
+  if (panneau.genre === 'regles') { titre = 'Règles du jeu'; contenu = rendreLivret(v.options); }
+  else if (panneau.genre === 'options') { titre = 'Options'; contenu = rendrePanneauOptions(); }
+  else {
+    const j = panneau.joueur;
+    const cimetiere = panneau.genre === 'cimetiere';
+    const cartes = cimetiere ? v.joueurs[j].cimetiere.slice().reverse() : v.joueurs[j].mainRevelee ?? [];
+    titre = `${cimetiere ? 'Cimetière' : 'Main révélée'} · ${nomCamp(j)} · ${cartes.length} carte${cartes.length > 1 ? 's' : ''}`;
+    contenu = cartes.length ? `<div class="liste-cartes">${cartes.map((c) => carteDe(c, { action: 'lire-carte', largeur: '11rem' })).join('')}</div>` : '<p class="meta">Aucune carte.</p>';
+  }
+  return `<div class="panneau-partie" data-action="fermer-panneau"><section class="plaque panneau genre-${panneau.genre}" role="dialog" aria-label="${echapper(titre)}">
+    <header><h2>${echapper(titre)}</h2><button class="bouton petit discret" data-action="fermer-panneau" aria-label="Fermer">✕</button></header>
+    <div class="corps-panneau">${contenu}</div></section></div>`;
 }
 
 // ---------------------------------------------------------------- bac à sable
@@ -1346,40 +1336,40 @@ function optionsModeles(): string {
   return listeModeles;
 }
 
+/** Bac à sable : tiroir à droite de l'écran, ouvert depuis le menu de la partie. */
 function rendreBacASable(v: Vue): string {
-  if (!bacActif(v)) return '';
-  if (!bac.modele) bac.modele = [...MODELES.keys()][0];
+  if (!bacActif(v) || !bacOuvert) return '';
+  if (!bac.modele) bac.modele = [...MODELES.keys()][0]!;
   const m = MODELES.get(bac.modele);
   const estSort = m?.categorie === 'Sort';
   const estJeton = JETONS.has(bac.modele);
-  const joueurs = ([0, 1] as IdJoueur[]).map((j) => `<option value="${j}" ${bac.pour === j ? 'selected' : ''}>${session!.local || session!.joueur === null ? `Joueur ${j + 1}` : j === session!.joueur ? 'Vous' : 'Adversaire'}</option>`).join('');
-  const consigne = bacPose ? `<p class="meta">${m?.categorie === 'Bâtiment' ? 'Cliquez un emplacement libre de la rangée visée.' : 'Cliquez une case libre du plateau.'} Cliquez « Arrêter la pose » pour finir.</p>` : '';
+  const joueurs = ([0, 1] as IdJoueur[]).map((j) => `<option value="${j}" ${bac.pour === j ? 'selected' : ''}>${nomCamp(j)}</option>`).join('');
+  const aide = bacPose ? `<p class="meta">${m?.categorie === 'Bâtiment' ? 'Cliquez une niche libre de la rangée visée.' : 'Cliquez une case libre du plateau.'} Cliquez « Arrêter la pose » pour finir.</p>` : '';
   const bloque = v.decision ? '<p class="meta">Un choix est en attente : répondez-y d\'abord.</p>' : '';
-  if (!bacOuvert) return '<div class="bloc bac ferme"><h2 data-action="basculer-bac" role="button">Bac à sable ▸</h2></div>';
-  return `<div class="bloc bac"><h2 data-action="basculer-bac" role="button">Bac à sable ▾</h2>${bloque}
-    <div class="ligne"><select data-champ="bac-modele" aria-label="Carte ou jeton">${optionsModeles().replace(`value="${bac.modele}"`, `value="${bac.modele}" selected`)}</select></div>
-    <div class="ligne"><label>Pour <select data-champ="bac-pour">${joueurs}</select></label>
+  return `<aside class="tiroir bac plaque"><header><h2>Bac à sable</h2><button class="bouton petit discret" data-action="basculer-bac" aria-label="Fermer">✕</button></header>${bloque}
+    <div class="ligne"><select class="champ" data-champ="bac-modele" aria-label="Carte ou jeton">${optionsModeles().replace(`value="${bac.modele}"`, `value="${bac.modele}" selected`)}</select></div>
+    <div class="ligne"><label>Pour <select class="champ" data-champ="bac-pour">${joueurs}</select></label>
       <label><input type="checkbox" data-champ="bac-arrivee" ${bac.arrivee ? 'checked' : ''}> Déclencher « à son arrivée »</label></div>
     <div class="actions">
-      <button class="bouton${bacPose ? ' principal' : ''}" data-action="bac-poser" ${estSort ? 'disabled' : ''}>${bacPose ? 'Arrêter la pose' : 'Poser sur le plateau'}</button>
-      <button class="bouton" data-action="bac-main" ${estJeton ? 'disabled' : ''}>Mettre en main</button>
-    </div>${consigne}
-    <div class="ligne"><label>Quantité <input class="x" type="number" value="${bac.quantite}" data-champ="bac-quantite"></label><span class="meta">(négative pour retirer)</span></div>
-    <div class="actions">
-      <button class="bouton petit" data-action="bac-ressource" data-ressource="dollars">$</button>
-      ${DECKS.map((d) => `<button class="bouton petit" data-action="bac-ressource" data-ressource="${d}">${NOMS_DECKS[d]}</button>`).join('')}
-      <button class="bouton petit" data-action="bac-ressource" data-ressource="toutes">Toutes les faveurs</button>
-      <button class="bouton petit" data-action="bac-ressource" data-ressource="rerolls">↻ Relances</button>
+      <button class="bouton petit${bacPose ? ' principal' : ''}" data-action="bac-poser" ${estSort ? 'disabled' : ''}>${bacPose ? 'Arrêter la pose' : 'Poser sur le plateau'}</button>
+      <button class="bouton petit" data-action="bac-main" ${estJeton ? 'disabled' : ''}>Mettre en main</button>
+    </div>${aide}
+    <div class="ligne"><label>Quantité <input class="champ x" type="number" value="${bac.quantite}" data-champ="bac-quantite"></label><span class="meta">(négative pour retirer)</span></div>
+    <div class="actions ressources-bac">
+      <button class="bouton petit" data-action="bac-ressource" data-ressource="dollars">${iconeRessource('dollars')}</button>
+      ${DECKS.map((d) => `<button class="bouton petit" data-action="bac-ressource" data-ressource="${d}" aria-label="${NOMS_DECKS[d]}">${iconeRessource(d)}</button>`).join('')}
+      <button class="bouton petit" data-action="bac-ressource" data-ressource="toutes">Toutes</button>
+      <button class="bouton petit" data-action="bac-ressource" data-ressource="rerolls" aria-label="Relances">${iconeRessource('rerolls')}</button>
     </div>
-    <p class="meta">Sélectionnez un pion ou un bâtiment pour le retirer ou changer ses PV.</p></div>`;
+    <p class="meta">Sélectionnez un pion ou un bâtiment pour le retirer ou changer ses PV (sous sa carte, à gauche).</p></aside>`;
 }
 
 /** Outils du bac à sable dans le détail d'un pion ou d'un bâtiment. */
 function outilsBac(v: Vue, uid: string, pv: number, empereur: boolean, niveau?: number): string {
   if (!bacActif(v)) return '';
   return `<div class="outils-bac"><h3>Bac à sable</h3><div class="actions">
-    <input class="x" type="number" min="1" value="${pv}" data-champ="bac-pv" aria-label="PV"><button class="bouton petit" data-action="bac-pv" data-uid="${uid}">Fixer les PV</button>
-    ${empereur ? '' : `<button class="bouton petit" data-action="bac-retirer" data-uid="${uid}">Retirer du jeu</button>`}
+    <input class="champ x" type="number" min="1" value="${pv}" data-champ="bac-pv" aria-label="PV"><button class="bouton petit" data-action="bac-pv" data-uid="${uid}">Fixer les PV</button>
+    ${empereur ? '' : `<button class="bouton petit" data-action="bac-retirer" data-uid="${uid}">Retirer</button>`}
     ${niveau ? [1, 2, 3].map((n) => `<button class="bouton petit${n === niveau ? ' principal' : ''}" data-action="bac-niveau" data-uid="${uid}" data-niveau="${n}">Niv. ${n}</button>`).join('') : ''}
   </div></div>`;
 }
@@ -1388,32 +1378,36 @@ function ordreBac(ordre: OrdreBacASable): void {
   void envoyer({ type: 'bac_a_sable', ordre });
 }
 
-/** Effets temporaires en cours sur un pion, un bâtiment ou un joueur. */
-function rendreModificateurs(v: Vue, cible: CibleModificateur): string {
+/** Effets temporaires en cours sur un pion, un bâtiment ou un joueur, une ligne par effet. */
+function lignesModificateurs(v: Vue, cible: CibleModificateur): string[] {
   const cle = JSON.stringify(cible);
-  const liste = v.modificateurs.filter((m) => JSON.stringify(m.cible) === cle);
-  if (!liste.length) return '';
-  return `<ul class="modificateurs">${liste.map((m) => {
+  return v.modificateurs.filter((m) => JSON.stringify(m.cible) === cle).map((m) => {
     const f = m.effet;
     const detail = f.genre === 'stats' ? [f.atk ? `${f.atk > 0 ? '+' : ''}${f.atk} ATK` : '', f.pv ? `${f.pv > 0 ? '+' : ''}${f.pv} PV` : '', f.deplacement ? `${f.deplacement > 0 ? '+' : ''}${f.deplacement} dépl.` : ''].filter(Boolean).join(', ')
       : f.genre === 'mot_cle' || f.genre === 'retirer_mot_cle' ? f.mot
         : f.genre === 'imposer_deck' || f.genre === 'interdire_deck' ? NOMS_DECKS[f.deck]
           : f.genre === 'interdire' ? f.actions.join(', ') : '';
     const fin = m.expire ? ('debutTour' in m.expire ? ` jusqu'au tour ${m.expire.debutTour}` : ` jusqu'à la fin du tour ${m.expire.finTour}`) : '';
-    return `<li>${echapper(nomModele(m.source))} : ${echapper(LIBELLES_MODIFICATEURS[f.genre] ?? f.genre)}${detail ? ` (${echapper(detail)})` : ''}${fin}</li>`;
-  }).join('')}</ul>`;
+    return `${nomModele(m.source)} : ${LIBELLES_MODIFICATEURS[f.genre] ?? f.genre}${detail ? ` (${detail})` : ''}${fin}`;
+  });
 }
+
+function rendreModificateurs(v: Vue, cible: CibleModificateur): string {
+  const lignes = lignesModificateurs(v, cible);
+  return lignes.length ? `<ul class="modificateurs">${lignes.map((l) => `<li>${echapper(l)}</li>`).join('')}</ul>` : '';
+}
+
+const texteModificateurs = (v: Vue, cible: CibleModificateur) => `Effets en cours : ${lignesModificateurs(v, cible).join(' ; ')}`;
 
 /** La main, en éventail au bas de l'écran ; une carte survolée se lève et grandit pour être lue. */
 function rendreMain(v: Vue): string {
   const moi = session!.joueur;
-  if (moi === null) return '';
+  if (moi === null) return '<div class="main-joueur"></div>';
   const n = v.main.length;
   const defausse = v.phase === 'defausse' && v.joueurActif === moi;
   const action = defausse ? 'marquer' : 'carte';
   const e = enPhase(v, 'jeu') && v.joueurActif === moi && !v.decision && !bloqueParPioche(v) ? etatVue(v) : null;
-  const pas = Math.min(4, 26 / Math.max(n, 1));
-  const chevauchement = Math.min(-0.6, 62 / Math.max(n, 1) - 9.6);
+  const pas = Math.min(2.6, 15 / Math.max(n, 1));
   const cartes = v.main.map((c, i) => {
     const m = MODELES.get(c.modele);
     const r = i - (n - 1) / 2;
@@ -1421,12 +1415,9 @@ function rendreMain(v: Vue): string {
     if (e && m && jouable(e, moi, c, m)) classes.push('jouable');
     if (selection?.type === 'carte' && selection.uid === c.uid) classes.push('selection');
     if (aDefausser.has(c.uid)) classes.push('marquee');
-    return `<div class="place-main" style="--a:${(r * pas).toFixed(2)}deg;--y:${(r * r * 0.12).toFixed(2)}rem;--m:${i ? chevauchement.toFixed(2) : 0}rem;z-index:${i + 1}">${carteDe(c, { action, classes, largeur: '9.6rem' })}</div>`;
+    return `<div class="place-main" style="--a:${(r * pas).toFixed(2)}deg;--y:${(r * r * 0.07).toFixed(2)}rem;z-index:${i + 1}">${carteDe(c, { action, classes, largeur: '8.6rem' })}</div>`;
   }).join('');
-  return `<footer class="main-joueur${defausse ? ' defausse' : ''}">
-    <span class="titre-main">${session!.local ? `Main du joueur ${moi + 1}` : 'Votre main'} · ${n}</span>
-    <div class="eventail">${cartes || '<p class="meta">Aucune carte en main.</p>'}</div>
-  </footer>`;
+  return `<div class="main-joueur${defausse ? ' defausse' : ''}"><div class="eventail" style="--n:${Math.max(n, 2)}">${cartes}</div></div>`;
 }
 
 /** Pion de la vue, y compris un pion abrité dans une Tour de siège. */
@@ -1530,21 +1521,41 @@ function cliquerEmplacement(j: IdJoueur, colonne: number): void {
     return;
   }
   selection = b ? { type: 'batiment', uid: b.uid } : null;
-  // Son bâtiment, pendant son tour : le menu d'action s'ouvre (actif, amélioration), comme dans un jeu de cartes.
-  menuAction = b && b.proprietaire === session!.joueur && restant(v) && menuAction !== b.uid ? b.uid : null;
   rendre();
 }
 
 app.addEventListener('click', (ev) => {
   if (ignorerClic) { ignorerClic = false; return; }
   const t = ev.target as HTMLElement;
-  // Un clic ailleurs ferme le menu d'action.
-  if (menuAction && !t.closest('.menu-action, .marque-action') && !t.closest(`.emplacement[data-uid="${menuAction}"]`)) { menuAction = null; if (!t.closest('[data-action]')) rendre(); }
-  // Carte du panneau de détail, d'un cimetière ou d'une main révélée : en grand.
-  const lue = t.closest<HTMLElement>('.detail .carte-jeu, [data-apercu]:not([data-action])');
+  // Écrans hors partie, livret des règles et options : ils traitent leurs propres actions.
+  if (clicEcran(t, rendre)) return;
+  // Le menu de la partie se referme dès qu'on clique ailleurs que sur son bouton.
+  const menu = app.querySelector<HTMLDetailsElement>('.menu-deroulant[open]');
+  if (menu && !t.closest('.menu-deroulant summary')) menu.open = false;
+  // Carte lue à gauche : un clic hors d'un actif ou d'un niveau l'affiche en très grand.
+  const lue = t.closest<HTMLElement>('.fente-carte .carte-jeu');
   if (lue && !t.closest('[data-action]')) return ouvrirLoupe(lue);
   void traiterClic(ev);
 });
+
+/** Fin de tour demandée une première fois (réglage « confirmer la fin du tour ») : le bouton attend un second clic. */
+let finAConfirmer = false;
+
+/** Quitte la partie affichée et revient au menu principal. */
+function quitterPartie(): void {
+  source?.close(); source = null;
+  session = null; message = null; etatLocal = null; journal.length = 0;
+  salonOuvert = false; panneau = null; selection = null; bacPose = false;
+  history.replaceState(null, '', location.pathname);
+  allerA('menu');
+  rendre();
+}
+
+/** Réglage d'une partie en ligne par son créateur, avant la première action (salon d'attente). */
+async function reglerPartie(options: { chronoSecondes?: number | null; bacASable?: boolean }): Promise<void> {
+  if (!session?.jeton) return;
+  try { await requete(`/api/parties/${session.code}/options`, { jeton: session.jeton, options }); } catch (err) { notifier((err as Error).message); }
+}
 
 async function traiterClic(ev: MouseEvent): Promise<void> {
   const cible = (ev.target as HTMLElement).closest<HTMLElement>('[data-action]');
@@ -1553,9 +1564,23 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
   switch (d.action) {
     case 'creer': {
       try {
-        const avecBac = (document.getElementById('option-bac') as HTMLInputElement | null)?.checked;
-        const r = await requete<{ code: string; jeton: string; joueur: IdJoueur }>('/api/parties', avecBac ? { options: { bacASable: true } } : {});
+        const r = await requete<{ code: string; jeton: string; joueur: IdJoueur }>('/api/parties', {});
         memoriser(r);
+        salonOuvert = true;
+        connecter(r);
+      } catch (err) { notifier((err as Error).message); }
+      return;
+    }
+    case 'regler-chrono': return reglerPartie({ chronoSecondes: d.secondes ? Number(d.secondes) : null });
+    case 'regler-bac': return reglerPartie({ bacASable: !message?.vue.options.bacASable });
+    case 'lancer-partie': salonOuvert = false; rendre(); return;
+    case 'revanche': {
+      if (session?.local) return demarrerLocal({ graine: Math.floor(Math.random() * 2 ** 32), options: etatLocal?.options ?? { bacASable: true }, actions: [] });
+      if (!session?.jeton) return;
+      try {
+        const r = await requete<{ code: string; jeton: string; joueur: IdJoueur }>(`/api/parties/${session.code}/revanche`, { jeton: session.jeton });
+        memoriser(r);
+        journal.length = 0;
         connecter(r);
       } catch (err) { notifier((err as Error).message); }
       return;
@@ -1572,18 +1597,20 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
       return;
     }
     case 'annuler-local': return annulerLocal();
-    case 'menu-en-ligne': return retourMenu('Vous avez quitté la partie ; vous pourrez la reprendre avec son code.');
-    case 'quitter-local':
-      session = null; message = null; etatLocal = null; journal.length = 0;
-      history.replaceState(null, '', location.pathname);
-      rendre();
-      return;
+    case 'menu-en-ligne': quitterPartie(); notifier('Vous avez quitté la partie ; vous pourrez la reprendre avec son code.'); return;
+    case 'quitter-local': return quitterPartie();
+    case 'menu-principal':
     case 'nouvelle':
-      if (session?.local) localStorage.removeItem(CLE_LOCALE);
-      source?.close(); session = null; message = null; etatLocal = null; journal.length = 0;
-      history.replaceState(null, '', location.pathname);
-      rendre();
-      return;
+      if (session?.local && message?.vue.resultat) localStorage.removeItem(CLE_LOCALE);
+      return quitterPartie();
+    case 'panneau': panneau = d.panneau === 'options' ? { genre: 'options' } : { genre: 'regles' }; rendre(); return;
+    case 'liste': panneau = { genre: d.liste === 'main' ? 'main' : 'cimetiere', joueur: Number(d.joueur) as IdJoueur }; rendre(); return;
+    case 'fermer-panneau':
+      // Le fond ferme le panneau ; un clic à l'intérieur ne le ferme pas.
+      if (cible.classList.contains('panneau-partie') && ev.target !== cible) return;
+      panneau = null; rendre(); return;
+    case 'lire-carte': return ouvrirLoupe(cible);
+    case 'deselectionner': selection = null; rendre(); return;
     case 'case': return cliquerCase(Number(d.x), Number(d.y));
     case 'pion': return cliquerPion(d.uid!);
     case 'emplacement': return cliquerEmplacement(Number(d.joueur) as IdJoueur, Number(d.colonne));
@@ -1591,14 +1618,21 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
     case 'deck': return void envoyer({ type: 'choisir_deck', deck: d.deck as Deck });
     case 'garder': return void envoyer({ type: 'garder_carte', index: Number(d.index) });
     case 'relancer': return void envoyer({ type: 'relancer' });
-    case 'son':
-      sonActif = !sonActif;
-      localStorage.setItem(CLE_SON, sonActif ? 'oui' : 'non');
-      if (sonActif) jouerSonMort();
-      rendre();
-      return;
     case 'production': return void envoyer({ type: 'choisir_production', batiment: d.batiment!, deck: d.deck as Deck });
-    case 'passer': selection = null; return void envoyer({ type: 'passer' });
+    case 'passer': {
+      const v = message?.vue;
+      const r = v ? restant(v) : null;
+      // Réglage « confirmer la fin du tour » : s'il reste des actions possibles, le bouton demande un second clic.
+      if (reglages().confirmerFinTour && v?.options.tourLibre && r && (r.pionsActifs.size || r.actifs.size || r.cartesJouables) && !finAConfirmer) {
+        finAConfirmer = true;
+        rendre();
+        setTimeout(() => { if (finAConfirmer) { finAConfirmer = false; rendre(); } }, 4000);
+        return;
+      }
+      finAConfirmer = false;
+      selection = null;
+      return void envoyer({ type: 'passer' });
+    }
     case 'carte': return ouvrirLoupe(cible);
     case 'choisir-carte':
       selection = { type: 'carte', uid: d.uid! };
@@ -1626,9 +1660,7 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
       if (selection?.type === 'carte') envoyer({ type: 'jouer_carte', carte: selection.uid, ...xSiBesoin(selection.uid) });
       return;
     case 'ameliorer': return void envoyer({ type: 'ameliorer', batiment: d.uid! });
-    case 'menu-action': ev.stopPropagation(); menuAction = menuAction === d.uid ? null : d.uid!; rendre(); return;
-    case 'fermer-menu': menuAction = null; rendre(); return;
-    case 'activer': ev.stopPropagation(); menuAction = null; return void envoyer({ type: 'activer', source: d.uid!, capacite: Number(d.index ?? 0) });
+    case 'activer': return void envoyer({ type: 'activer', source: d.uid!, capacite: Number(d.index ?? 0) });
     case 'choisir': return void envoyer({ type: 'choisir', option: Number(d.index) });
     case 'selectionner': {
       const v = message!.vue;
@@ -1677,6 +1709,7 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
 }
 
 app.addEventListener('change', (ev) => {
+  if (saisieEcran(ev, rendre)) return;
   const el = ev.target as HTMLInputElement;
   if (el.dataset.action === 'x') { valeurX = Math.max(0, Math.floor(Number(el.value) || 0)); rendre(); }
   if (el.dataset.action === 'importer' && el.files?.[0]) void importer(el.files[0]);
@@ -1689,14 +1722,16 @@ app.addEventListener('change', (ev) => {
 });
 
 app.addEventListener('input', (ev) => {
+  if (saisieEcran(ev, rendre)) return;
   const el = ev.target as HTMLInputElement;
   if (el.dataset.champ === 'bac-pv') bac.pv = Math.max(1, Math.trunc(Number(el.value) || 1));
   if (el.dataset.champ === 'bac-quantite') bac.quantite = Math.trunc(Number(el.value) || 0);
 });
 
+app.addEventListener('keydown', (ev) => { saisieEcran(ev, rendre); });
+
 // ---------------------------------------------------------------- survol, aperçu et glisser-déposer
 
-const apercu = document.getElementById('apercu')!;
 const prevision = document.getElementById('prevision')!;
 
 /** État reconstruit à partir de la vue, gardé tant que la vue ne change pas (survols successifs). */
@@ -1725,7 +1760,7 @@ function marquerCase(c: Case, classe: string, e: Etat, sauf?: Pion): void {
  */
 function montrerSurvol(uid: string): void {
   const v = message?.vue;
-  if (!v || survole === uid || glisse?.actif) return;
+  if (!v || survole === uid || glisse?.actif || !reglages().aidesSurvol) return;
   effacerSurvol();
   survole = uid;
   const e = etatVue(v);
@@ -1746,46 +1781,38 @@ function montrerSurvol(uid: string): void {
   for (const c of casesPortee(e, p)) marquerCase(c, 'survol-portee', e, p);
 }
 
-/** Carte agrandie près du pointeur : pion du plateau, bâtiment, carte d'un cimetière. */
-function montrerApercu(el: HTMLElement, x: number, y: number): void {
+/** Au survol d'un pion ou d'un bâtiment, sa carte s'affiche à gauche, par-dessus la carte sélectionnée. */
+function montrerApercu(el: HTMLElement): void {
   const v = message?.vue;
+  const fente = app.querySelector<HTMLElement>('.fente-apercu');
+  if (!v || !fente) return;
+  const cle = el.dataset.uid ?? el.dataset.apercu ?? '';
+  if (selection && selection.type !== 'carte' && selection.uid === cle) return cacherApercu();
+  if (fente.dataset.pour === cle) return;
   let html = '';
-  if (el.classList.contains('pion') && v) {
+  if (el.classList.contains('pion')) {
     const p = v.pions.find((q) => q.uid === el.dataset.uid);
-    if (p) html = carteHtml(fichePion(p, MODELES.get(p.modele), JETONS.get(p.modele)?.nom), { largeur: tailleZoomee('15rem', 40, 64), classes: ['grande'] });
+    if (p) html = carteHtml(fichePion(p, MODELES.get(p.modele), JETONS.get(p.modele)?.nom, FAMILLES_JETONS.get(p.modele)), { largeur: '100%', classes: ['lue'] });
   } else if (el.dataset.apercu) {
     const m = MODELES.get(el.dataset.apercu);
-    const b = v?.batiments.find((z) => z.uid === el.dataset.uid);
+    const b = v.batiments.find((z) => z.uid === el.dataset.uid);
     if (m) {
-      const fiche = ficheModele(m, v?.options.coutAmelioration);
-      html = carteHtml(b ? { ...fiche, pv: b.pv, pvMax: b.pvMax, niveau: b.niveau } : fiche, { largeur: tailleZoomee('15rem', 40, 64), classes: ['grande'] });
+      const fiche = ficheModele(m, v.options.coutAmelioration);
+      html = carteHtml(b ? { ...fiche, pv: b.pv, pvMax: b.pvMax, niveau: b.niveau } : fiche, { largeur: '100%', classes: ['lue'] });
     }
   }
   if (!html) return cacherApercu();
-  if (apercu.dataset.pour !== (el.dataset.uid ?? el.dataset.apercu)) {
-    apercu.innerHTML = html;
-    apercu.dataset.pour = el.dataset.uid ?? el.dataset.apercu ?? '';
-    ajusterTextes(apercu);
-  }
-  placerApercu(x, y);
-  apercu.classList.add('visible');
-}
-
-/** L'aperçu d'un objet du plateau se met à côté du plateau, pour ne pas cacher les cases voisines. */
-function placerApercu(x: number, y: number): void {
-  const table = app.querySelector('.table')?.getBoundingClientRect();
-  const l = apercu.offsetWidth || 224, h = apercu.offsetHeight || 314;
-  const surPlateau = table && x >= table.left && x <= table.right && y >= table.top && y <= table.bottom;
-  if (!table || !surPlateau) return placer(apercu, x, y, 24);
-  const gauche = table.left - l - 14 >= 0 ? table.left - l - 14 : table.right + l + 14 <= innerWidth ? table.right + 14 : null;
-  if (gauche === null) return placer(apercu, x, y, 24);
-  apercu.style.left = `${gauche}px`;
-  apercu.style.top = `${Math.max(4, Math.min(innerHeight - h - 4, y - h / 2))}px`;
+  fente.innerHTML = html;
+  fente.dataset.pour = cle;
+  ajusterTextes(fente);
+  fente.classList.add('visible');
 }
 
 function cacherApercu(): void {
-  apercu.classList.remove('visible');
-  apercu.dataset.pour = '';
+  const fente = app.querySelector<HTMLElement>('.fente-apercu');
+  if (!fente) return;
+  fente.classList.remove('visible');
+  fente.dataset.pour = '';
 }
 
 // ---------------------------------------------------------------- loupe : une carte en très grand
@@ -1802,13 +1829,13 @@ function carteEnGrand(el: HTMLElement): string {
   const pion = el.closest<HTMLElement>('.pion[data-uid]');
   if (pion && v) {
     const p = pionVue(v, pion.dataset.uid!);
-    return p ? carteHtml(fichePion(p, MODELES.get(p.modele), JETONS.get(p.modele)?.nom), { largeur, classes: ['grande'] }) : '';
+    return p ? carteHtml(fichePion(p, MODELES.get(p.modele), JETONS.get(p.modele)?.nom, FAMILLES_JETONS.get(p.modele)), { largeur, classes: ['grande'] }) : '';
   }
   const carte = el.closest<HTMLElement>('.carte-jeu');
   if (carte) {
     const copie = carte.cloneNode(true) as HTMLElement;
     for (const a of ['data-action', 'role', 'tabindex', 'title']) copie.removeAttribute(a);
-    copie.classList.remove('en-main', 'selection', 'jouable', 'a-choisir', 'marquee');
+    copie.classList.remove('en-main', 'selection', 'jouable', 'a-choisir', 'marquee', 'lue');
     copie.classList.add('grande');
     copie.style.setProperty('--l', largeur);
     copie.querySelectorAll<HTMLElement>('.texte').forEach((t) => t.style.removeProperty('--ajuste'));
@@ -1906,7 +1933,9 @@ document.addEventListener('keydown', (ev) => {
   const t = ev.target as HTMLElement;
   if (t.closest('input, textarea, select') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   if (ev.key === 'Escape' && !loupe.hidden) { fermerLoupe(); return; }
-  if (ev.key === 'Escape' && menuAction) { menuAction = null; rendre(); return; }
+  if (ev.key === 'Escape' && panneau) { panneau = null; rendre(); return; }
+  if (ev.key === 'Escape' && selection && session && !glisse?.actif) { selection = null; rendre(); return; }
+  if (!session) return;
   if (ev.key === '+' || ev.key === '=') zoomer(1);
   else if (ev.key === '-' || ev.key === '_') zoomer(-1);
 });
@@ -2078,7 +2107,7 @@ app.addEventListener('mouseover', (ev) => {
   const pion = t.closest<HTMLElement>('.pion[data-uid]');
   if (pion) montrerSurvol(pion.dataset.uid!);
   const objet = pion ?? t.closest<HTMLElement>('[data-apercu]');
-  if (objet && !t.closest('.surcouche')) montrerApercu(objet, ev.clientX, ev.clientY);
+  if (objet) montrerApercu(objet);
   const cible = t.closest<HTMLElement>('[data-action="case"], [data-action="pion"], [data-action="emplacement"]');
   montrerPrevision(cible, ev.clientX, ev.clientY);
   montrerEmpreinte(t.closest<HTMLElement>('.case'));
@@ -2086,7 +2115,6 @@ app.addEventListener('mouseover', (ev) => {
 
 app.addEventListener('mousemove', (ev) => {
   if (glisse?.actif) return;
-  if (apercu.classList.contains('visible')) placerApercu(ev.clientX, ev.clientY);
   if (prevision.classList.contains('visible')) placer(prevision, ev.clientX, ev.clientY, 18);
 });
 
@@ -2101,16 +2129,31 @@ app.addEventListener('mouseout', (ev) => {
   if (cible && !cible.contains(vers) && !glisse?.actif) { prevision.classList.remove('visible'); cible.classList.remove('survol-depot'); }
 });
 
-/** Après chaque rendu : le survol en cours est retracé, les éléments flottants disparaissent s'ils n'ont plus d'objet. */
+/** Après chaque rendu : textes des cartes ajustés, survol en cours retracé, chrono remis à l'heure. */
 function apresRendu(): void {
   ajusterTextes(app);
-  placerMenuAction();
   const s = survole;
   survole = null;
+  const sous = app.querySelector<HTMLElement>('.pion:hover, [data-apercu]:hover');
   if (s && app.querySelector(`.pion[data-uid="${s}"]:hover`)) montrerSurvol(s);
-  if (!app.querySelector('.pion:hover, [data-apercu]:hover')) cacherApercu();
+  if (sous) montrerApercu(sous);
   if (!glisse?.actif) prevision.classList.remove('visible');
+  battreChrono();
 }
+
+/** Chrono du tour : temps restant, anneau qui se vide ; à zéro, il le signale sans finir le tour. */
+function battreChrono(): void {
+  const el = app.querySelector<HTMLElement>('.chrono');
+  if (!el) return;
+  const limite = Number(el.dataset.limite), debut = Number(el.dataset.debut);
+  const reste = Math.max(0, limite - (Date.now() - debut) / 1000);
+  el.style.setProperty('--part', String(reste / limite));
+  el.classList.toggle('presse', reste > 0 && reste <= 15);
+  el.classList.toggle('ecoule', reste === 0);
+  const s = Math.ceil(reste);
+  el.querySelector('.temps')!.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+setInterval(battreChrono, 500);
 
 // ---------------------------------------------------------------- sauvegardes (partie sur cet écran)
 
@@ -2121,13 +2164,6 @@ function pointsSauvegarde(): PointSauvegarde[] {
   try { return JSON.parse(localStorage.getItem(CLE_POINTS) ?? '[]'); } catch { return []; }
 }
 
-function rendrePointsSauvegarde(): string {
-  const liste = pointsSauvegarde();
-  if (!liste.length) return '';
-  return `<h3>Points de sauvegarde</h3><ul class="points">${liste.map((p, i) => `<li><span>${echapper(p.nom)} <span class="meta">(${echapper(p.date)}, ${p.partie.actions.length} actions)</span></span>
-    <button class="bouton petit" data-action="charger-point" data-index="${i}">Charger</button>
-    <button class="bouton petit" data-action="supprimer-point" data-index="${i}">Supprimer</button></li>`).join('')}</ul>`;
-}
 
 function partieLocale(): SauvegardeLocale | null {
   return etatLocal ? { graine: etatLocal.graine, options: etatLocal.options, actions: etatLocal.historique } : null;
@@ -2190,10 +2226,7 @@ async function verifierPartie(s: Session): Promise<void> {
 
 /** Revient au menu d'accueil (partie introuvable, quitter une partie en ligne). */
 function retourMenu(texte?: string): void {
-  source?.close(); source = null;
-  session = null; message = null; etatLocal = null; journal.length = 0;
-  history.replaceState(null, '', location.pathname);
-  rendre();
+  quitterPartie();
   if (texte) notifier(texte);
 }
 
@@ -2226,6 +2259,9 @@ async function ouvrir(code: string): Promise<void> {
 
 appliquerZoom();
 installerInfobulles();
+installerDessins();
+// Le plateau de pierre gravée (charte, section 10) est dessiné une fois et sert de fond à la table.
+document.documentElement.style.setProperty('--plateau', imageDeFond(plateauSvg()));
 
 const parametres = new URLSearchParams(location.search);
 const codeUrl = parametres.get('partie');

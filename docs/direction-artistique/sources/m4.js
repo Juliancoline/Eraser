@@ -1,0 +1,97 @@
+const SEP='#7a4b22',INK='#1e1712';
+let rs=7;const rnd=()=>{rs=rs*16807%2147483647;return (rs-1)/2147483646;};
+const BD=`<defs>
+<filter id="pgr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .28 0"/></filter>
+<filter id="stn" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="4" seed="9"/><feColorMatrix values="0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .06 0 0 0 .45 0"/></filter>
+<filter id="felt" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .12 0"/></filter>
+<radialGradient id="vig2" cx=".5" cy=".5" r=".72"><stop offset=".55" stop-color="#5a3c14" stop-opacity="0"/><stop offset="1" stop-color="#5a3c14" stop-opacity=".35"/></radialGradient>
+<radialGradient id="hol" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#0d0805"/><stop offset=".75" stop-color="#2a1b10"/><stop offset="1" stop-color="#6b4a2e"/></radialGradient>
+<radialGradient id="holR" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#0d0805"/><stop offset=".75" stop-color="#2a1b10"/><stop offset="1" stop-color="#b08a3a"/></radialGradient>
+<pattern id="wood2" width="400" height="20" patternUnits="userSpaceOnUse"><rect width="400" height="20" fill="#3d2a19"/><path d="M0 5 Q100 2 200 6 T400 5 M0 14 Q120 17 240 12 T400 15" stroke="#2c1d10" stroke-width="2" fill="none"/></pattern>
+<pattern id="hatchW" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="${SEP}" stroke-width=".9" stroke-opacity=".28"/></pattern>
+</defs>`;
+const c=36,m=20,bh=34,W=8*c,FW=W+2*m,FH=W+2*m+2*bh+8;
+function pieces(bx,by,oy){let s='';
+[[3,7,'i','u',3,5,null,'vrai'],[5,6,'i','u',3,5,null,'faux'],[1,6,'i','k',2,4,['riposte']],[6,7,'i','f',1,5,['bouclier','vol']],[2,4,'i','r',4,2,['ancre']],[4,0,'e','u',3,5,null],[1,1,'e','u',3,5,null],[3,1,'e','h',4,2,['double','explosif']],[6,0,'e','k',3,2,[]],[5,3,'e','h',2,3,['rapide']]].forEach(([i,j,mm,dk,a,p,kw,mk])=>{s+=tok(bx+i*c+c/2,by+j*c+c/2,c*.9,kw?JK(mm,dk,a,p,kw):JK(mm,dk,a,p,[],{crown:1,mark:mk||null}));});
+[[2,'b','i','f',2,10,['bouclier']],[4,'b','i','k',1,5,[]],[5,'t','e','h',3,15,['explosif']],[1,'t','e','r',1,5,['ancre']]].forEach(([i,r,mm,dk,lv,pv,kw])=>{const y=r==='t'?oy+m+bh/2-4:by+W+8+bh/2;s+=tok(bx+i*c+c/2,y,c*.86,JB(mm,dk,lv,pv,kw,'pips'));});
+return s;}
+function slots(bx,y,fn){let s='';for(let i=0;i<8;i++)s+=fn(bx+i*c+3,y,c-6,bh-6);return s;}
+function carte(ox,oy){const bx=ox+m,by=oy+m+bh+4;let s=`<rect x="${ox}" y="${oy}" width="${FW}" height="${FH}" fill="#e4d6b6"/><rect x="${ox}" y="${oy}" width="${FW}" height="${FH}" filter="url(#pgr)"/>`;
+for(let k=0;k<9;k++){let d=`M${ox} ${oy+40+k*42}`;for(let x=0;x<=FW-40;x+=40)d+=` Q${ox+x+20} ${oy+40+k*42+(rnd()*24-12)} ${ox+x+40} ${oy+40+k*42+(rnd()*16-8)}`;s+=`<path d="${d}" fill="none" stroke="${SEP}" stroke-opacity=".14" stroke-width="1"/>`;}
+s+=`<rect x="${ox}" y="${oy}" width="${FW}" height="${FH}" fill="url(#vig2)"/><rect x="${ox+4}" y="${oy+4}" width="${FW-8}" height="${FH-8}" fill="none" stroke="${SEP}" stroke-width="1.2"/><rect x="${ox+8}" y="${oy+8}" width="${FW-16}" height="${FH-16}" fill="none" stroke="${SEP}" stroke-width=".5"/>`;
+s+=`<rect x="${bx}" y="${by}" width="${W}" height="${2*c}" fill="url(#hatchW)"/><rect x="${bx}" y="${by+6*c}" width="${W}" height="${2*c}" fill="${SEP}" opacity=".08"/>`;
+for(let k=0;k<=8;k++){s+=`<line x1="${bx+k*c}" y1="${by}" x2="${bx+k*c}" y2="${by+W}" stroke="${SEP}" stroke-width="${k%8?.5:1.4}" stroke-dasharray="${k%8?'2 3':'0'}"/><line x1="${bx}" y1="${by+k*c}" x2="${bx+W}" y2="${by+k*c}" stroke="${SEP}" stroke-width="${k%8?.5:1.4}" stroke-dasharray="${k%8?'2 3':'0'}"/>`;}
+for(let j=1;j<8;j++)for(let i=1;i<8;i++)s+=`<path d="M${bx+i*c-3} ${by+j*c} h6 M${bx+i*c} ${by+j*c-3} v6" stroke="${INK}" stroke-width=".9" opacity=".55"/>`;
+s+=`<line x1="${bx}" y1="${by+2*c}" x2="${bx+W}" y2="${by+2*c}" stroke="${INK}" stroke-width="1.4"/><line x1="${bx}" y1="${by+6*c}" x2="${bx+W}" y2="${by+6*c}" stroke="${INK}" stroke-width="1.4"/>`;
+s+=slots(bx,oy+m-2,(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${SEP}" stroke-width=".9" stroke-dasharray="3 2"/>`)+slots(bx,by+W+10,(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${SEP}" stroke-width=".9" stroke-dasharray="3 2"/>`);
+const rose=(x,y)=>`<g transform="translate(${x} ${y})" fill="${SEP}" opacity=".7"><path d="M0 -12 L3 0 L0 12 L-3 0Z"/><path d="M-12 0 L0 -3 L12 0 L0 3Z" opacity=".6"/><circle r="2" fill="#e4d6b6" stroke="${SEP}"/></g>`;
+return s+rose(ox+FW-22,oy+FH-22)+pieces(bx,by,oy);}
+function dalles(ox,oy){const bx=ox+m,by=oy+m+bh+4;let s=`<rect x="${ox}" y="${oy}" width="${FW}" height="${FH}" rx="6" fill="#26221e"/>`;
+for(let j=0;j<8;j++)for(let i=0;i<8;i++){const t=rnd(),base=[[109,102,92],[122,114,102],[98,92,84],[116,106,92],[104,98,90]][Math.floor(t*5)],dz=j<2?-14:j>5?14:0;const col=`rgb(${base[0]+dz},${base[1]+dz},${base[2]+dz-4})`;const rot=(rnd()-.5)*2.4,ins=1.6+rnd()*1.2;
+s+=`<g transform="rotate(${rot.toFixed(2)} ${bx+i*c+c/2} ${by+j*c+c/2})"><rect x="${bx+i*c+ins}" y="${by+j*c+ins}" width="${c-2*ins}" height="${c-2*ins}" rx="${2+rnd()*3}" fill="${col}"/><path d="M${bx+i*c+ins} ${by+j*c+c-ins-3} V${by+j*c+ins+3} Q${bx+i*c+ins} ${by+j*c+ins} ${bx+i*c+ins+3} ${by+j*c+ins} H${bx+i*c+c-ins-3}" stroke="#fff" stroke-opacity=".14" fill="none"/></g>`;}
+s+=`<rect x="${bx}" y="${by}" width="${W}" height="${W}" filter="url(#stn)"/>`;
+s+=`<path d="M${bx-2} ${by+2*c} H${bx+W+2} M${bx-2} ${by+6*c} H${bx+W+2}" stroke="#c9b78f" stroke-width="1.6" stroke-dasharray="1 4" stroke-linecap="round"/>`;
+const al=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#1a1714" stroke="#5a544b" stroke-width="1.2"/>`;
+s+=`<rect x="${ox}" y="${oy}" width="${FW}" height="${FH}" rx="6" fill="none" stroke="#5a544b" stroke-width="3"/>`+slots(bx,oy+m-2,al)+slots(bx,by+W+10,al);
+return s+pieces(bx,by,oy);}
+function alveoles(ox,oy){const bx=ox+m,by=oy+m+bh+4;let s=`<rect x="${ox}" y="${oy}" width="${FW}" height="${FH}" rx="10" fill="url(#wood2)"/><rect x="${ox+6}" y="${oy+6}" width="${FW-12}" height="${FH-12}" rx="7" fill="none" stroke="#1d130a" stroke-width="2"/><rect x="${ox+9}" y="${oy+9}" width="${FW-18}" height="${FH-18}" rx="5" fill="none" stroke="#6b4a2e" stroke-width=".8"/>`;
+for(let j=0;j<8;j++)for(let i=0;i<8;i++){const cx=bx+i*c+c/2,cy=by+j*c+c/2,zone=j<2||j>5;s+=`<circle cx="${cx}" cy="${cy}" r="${c*.44}" fill="url(#${zone?'holR':'hol'})"/><circle cx="${cx}" cy="${cy}" r="${c*.44}" fill="none" stroke="${zone?'#b08a3a':'#7a5a3a'}" stroke-width="${zone?1.2:.7}"/>`;}
+for(let k=1;k<8;k++)for(let j=1;j<8;j++)s+=`<circle cx="${bx+k*c}" cy="${by+j*c}" r="1.3" fill="#7a5a3a"/>`;
+const sq=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#120b06" stroke="#b08a3a" stroke-width="1"/>`;
+s+=slots(bx,oy+m-2,sq)+slots(bx,by+W+10,sq);
+return s+pieces(bx,by,oy);}
+function tapis(ox,oy){const bx=ox+m,by=oy+m+bh+4,G='#b08a3a';let s=`<rect x="${ox}" y="${oy}" width="${FW}" height="${FH}" rx="4" fill="#1f1a16"/><rect x="${ox}" y="${oy}" width="${FW}" height="${FH}" rx="4" filter="url(#felt)"/>`;
+s+=`<rect x="${ox+7}" y="${oy+7}" width="${FW-14}" height="${FH-14}" fill="none" stroke="${G}" stroke-width="1.2" stroke-dasharray="4 2"/><rect x="${ox+11}" y="${oy+11}" width="${FW-22}" height="${FH-22}" fill="none" stroke="${G}" stroke-width=".5" stroke-opacity=".6"/>`;
+for(let k=0;k<=8;k++)s+=`<line x1="${bx+k*c}" y1="${by}" x2="${bx+k*c}" y2="${by+W}" stroke="${G}" stroke-width="${k%8?.9:1.6}" stroke-dasharray="${k%8?'3 2.5':'5 2'}" stroke-opacity="${k%8?.6:1}"/><line x1="${bx}" y1="${by+k*c}" x2="${bx+W}" y2="${by+k*c}" stroke="${G}" stroke-width="${k%8?.9:1.6}" stroke-dasharray="${k%8?'3 2.5':'5 2'}" stroke-opacity="${k%8?.6:1}"/>`;
+s+=`<rect x="${bx}" y="${by}" width="${W}" height="${2*c}" fill="#000" opacity=".25"/><rect x="${bx}" y="${by+6*c}" width="${W}" height="${2*c}" fill="#e4d6b6" opacity=".06"/>`;
+const fl=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})" fill="none" stroke="${G}" stroke-width="1"><path d="M0 0 Q10 -2 14 -10 M0 0 Q-2 10 -10 14 M0 0 L8 8"/><circle cx="8" cy="8" r="2" fill="${G}"/></g>`;
+s+=fl(ox+14,oy+14,0)+fl(ox+FW-14,oy+14,90)+fl(ox+FW-14,oy+FH-14,180)+fl(ox+14,oy+FH-14,270);
+const em=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="none" stroke="${G}" stroke-width="1" stroke-dasharray="2.5 2"/>`;
+s+=slots(bx,oy+m-2,em)+slots(bx,by+W+10,em);
+return s+pieces(bx,by,oy);}
+
+const rose=(x,y,col,op=.7)=>`<g transform="translate(${x} ${y})" fill="${col}" opacity="${op}"><path d="M0 -13 L3.2 0 L0 13 L-3.2 0Z"/><path d="M-13 0 L0 -3.2 L13 0 L0 3.2Z" opacity=".6"/><circle r="2.2" fill="none" stroke="${col}"/></g>`;
+const contours=(ox,oy,w,h,col,op)=>{let s='';for(let k=0;k<Math.floor(h/42);k++){let d=`M${ox} ${oy+30+k*42}`;for(let x=0;x<=w-40;x+=40)d+=` Q${ox+x+20} ${oy+30+k*42+(rnd()*24-12)} ${ox+x+40} ${oy+30+k*42+(rnd()*16-8)}`;s+=`<path d="${d}" fill="none" stroke="${col}" stroke-opacity="${op}" stroke-width="1"/>`;}return s;};
+function slab(x,y,w,h,col,hl){const rot=(rnd()-.5)*2.2,ins=1.6+rnd()*1.2;return `<g transform="rotate(${rot.toFixed(2)} ${x+w/2} ${y+h/2})"><rect x="${x+ins}" y="${y+ins}" width="${w-2*ins}" height="${h-2*ins}" rx="${2+rnd()*3}" fill="${col}"/><path d="M${x+ins} ${y+h-ins-3} V${y+ins+3} Q${x+ins} ${y+ins} ${x+ins+3} ${y+ins} H${x+w-ins-3}" stroke="${hl}" stroke-opacity=".25" fill="none"/></g>`;}
+// M1 — dalles de grès gravées
+function gres(ox,oy){const bx=ox+m,by=oy+m+bh+4;let s=`<rect x="${ox}" y="${oy}" width="${FW}" height="${FH}" rx="6" fill="#5e4e3a"/>`;
+for(let j=0;j<8;j++)for(let i=0;i<8;i++){const t=rnd(),b=[[214,199,164],[204,188,152],[222,208,176],[196,180,146],[210,194,158]][Math.floor(t*5)];s+=slab(bx+i*c,by+j*c,c,c,`rgb(${b[0]},${b[1]},${b[2]})`,'#fff');}
+s+=`<rect x="${bx}" y="${by}" width="${W}" height="${W}" filter="url(#pgr)"/><rect x="${bx}" y="${by}" width="${W}" height="${2*c}" fill="url(#hatchW)"/><rect x="${bx}" y="${by+6*c}" width="${W}" height="${2*c}" fill="${SEP}" opacity=".1"/>`;
+s+=contours(bx,by,W,W,SEP,.18);
+for(let j=1;j<8;j++)for(let i=1;i<8;i++)s+=`<path d="M${bx+i*c-3} ${by+j*c} h6 M${bx+i*c} ${by+j*c-3} v6" stroke="${INK}" stroke-width="1" opacity=".5"/>`;
+s+=`<path d="M${bx} ${by+2*c} H${bx+W} M${bx} ${by+6*c} H${bx+W}" stroke="${INK}" stroke-width="1.5"/>`;
+const al=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#3a2f22" stroke="#a8936a" stroke-width="1"/>`;
+s+=`<rect x="${ox}" y="${oy}" width="${FW}" height="${FH}" rx="6" fill="none" stroke="#2e251a" stroke-width="3"/>`+slots(bx,oy+m-2,al)+slots(bx,by+W+10,al)+rose(ox+FW-18,oy+FH-17,'#e4d6b6',.6);
+return s+pieces(bx,by,oy);}
+// M2 — carte posée sur la table de pierre
+function carteSurPierre(ox,oy){const bx=ox+m,by=oy+m+bh+4;let s=`<rect x="${ox}" y="${oy}" width="${FW}" height="${FH}" rx="6" fill="#26221e"/>`;
+s+=`<defs><clipPath id="cps"><rect x="${ox}" y="${oy}" width="${FW}" height="${FH}" rx="6"/></clipPath></defs><g clip-path="url(#cps)">`;const sw=FW/6;for(let j=0;j<Math.ceil(FH/38);j++)for(let i=0;i<6;i++){const t=rnd(),v=88+Math.floor(t*30);s+=slab(ox+i*sw,oy+j*38,sw,38,`rgb(${v},${v-6},${v-14})`,'#fff');}s+=`</g>`;
+s+=`<rect x="${ox}" y="${oy}" width="${FW}" height="${FH}" filter="url(#stn)"/>`;
+s+=`<rect x="${bx-8}" y="${by-8}" width="${W+16}" height="${W+16}" fill="#000" opacity=".35" transform="translate(3 4)"/><rect x="${bx-8}" y="${by-8}" width="${W+16}" height="${W+16}" fill="#e4d6b6"/><rect x="${bx-8}" y="${by-8}" width="${W+16}" height="${W+16}" filter="url(#pgr)"/><rect x="${bx-8}" y="${by-8}" width="${W+16}" height="${W+16}" fill="url(#vig2)"/>`;
+s+=contours(bx-8,by-8,W+16,W+16,SEP,.14);
+s+=`<rect x="${bx}" y="${by}" width="${W}" height="${2*c}" fill="url(#hatchW)"/><rect x="${bx}" y="${by+6*c}" width="${W}" height="${2*c}" fill="${SEP}" opacity=".08"/>`;
+for(let k=0;k<=8;k++)s+=`<line x1="${bx+k*c}" y1="${by}" x2="${bx+k*c}" y2="${by+W}" stroke="${SEP}" stroke-width="${k%8?.5:1.3}" stroke-dasharray="${k%8?'2 3':'0'}"/><line x1="${bx}" y1="${by+k*c}" x2="${bx+W}" y2="${by+k*c}" stroke="${SEP}" stroke-width="${k%8?.5:1.3}" stroke-dasharray="${k%8?'2 3':'0'}"/>`;
+s+=`<path d="M${bx} ${by+2*c} H${bx+W} M${bx} ${by+6*c} H${bx+W}" stroke="${INK}" stroke-width="1.4"/>`;
+[[bx-8,by-8],[bx+W+8,by-8],[bx-8,by+W+8],[bx+W+8,by+W+8]].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="5.5" fill="#7d1f28" stroke="#431015"/><circle cx="${x}" cy="${y}" r="3" fill="none" stroke="#c9a196" stroke-opacity=".6" stroke-width=".7"/>`);
+const al=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#161310" stroke="#5a544b" stroke-width="1.2"/>`;
+s+=slots(bx,oy+m-2,al)+slots(bx,by+W+10,al)+rose(bx+W-14,by+W-14,SEP,.55);
+return s+pieces(bx,by,oy);}
+// M3 — pavés de parchemin sur mortier sombre
+function paves(ox,oy){const bx=ox+m,by=oy+m+bh+4;let s=`<rect x="${ox}" y="${oy}" width="${FW}" height="${FH}" rx="6" fill="#2a221b"/><rect x="${ox}" y="${oy}" width="${FW}" height="${FH}" rx="6" filter="url(#stn)"/>`;
+for(let j=0;j<8;j++)for(let i=0;i<8;i++){const t=rnd(),b=[[233,220,189],[226,212,178],[220,205,170],[230,216,184]][Math.floor(t*4)];s+=slab(bx+i*c,by+j*c,c,c,`rgb(${b[0]},${b[1]},${b[2]})`,'#fff');}
+s+=`<rect x="${bx}" y="${by}" width="${W}" height="${W}" filter="url(#pgr)"/><rect x="${bx}" y="${by}" width="${W}" height="${2*c}" fill="url(#hatchW)"/><rect x="${bx}" y="${by+6*c}" width="${W}" height="${2*c}" fill="${SEP}" opacity=".1"/>`;
+s+=`<path d="M${bx-3} ${by+2*c} H${bx+W+3} M${bx-3} ${by+6*c} H${bx+W+3}" stroke="#c9a14a" stroke-width="1.8" stroke-dasharray="1 4" stroke-linecap="round"/>`;
+const al=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#e4d6b6" fill-opacity=".15" stroke="#b9a57c" stroke-width="1" stroke-dasharray="3 2"/>`;
+s+=`<rect x="${ox}" y="${oy}" width="${FW}" height="${FH}" rx="6" fill="none" stroke="#5a4a3a" stroke-width="3"/>`+slots(bx,oy+m-2,al)+slots(bx,by+W+10,al);
+return s+pieces(bx,by,oy);}
+// M4 — dalles sombres gravées d'une carte
+function dallesGravees(ox,oy){const bx=ox+m,by=oy+m+bh+4,G='#c9a96a';let s=`<rect x="${ox}" y="${oy}" width="${FW}" height="${FH}" rx="6" fill="#1e1b18"/>`;
+for(let j=0;j<8;j++)for(let i=0;i<8;i++){const t=rnd(),v=[78,86,72,82,90][Math.floor(t*5)],dz=j<2?-8:j>5?8:0;s+=slab(bx+i*c,by+j*c,c,c,`rgb(${v+dz},${v-4+dz},${v-10+dz})`,'#fff');}
+s+=`<rect x="${bx}" y="${by}" width="${W}" height="${W}" filter="url(#stn)"/>`+contours(bx,by,W,W,G,.22);
+for(let j=1;j<8;j++)for(let i=1;i<8;i++)s+=`<path d="M${bx+i*c-3} ${by+j*c} h6 M${bx+i*c} ${by+j*c-3} v6" stroke="${G}" stroke-width="1" opacity=".6"/>`;
+s+=`<path d="M${bx-2} ${by+2*c} H${bx+W+2} M${bx-2} ${by+6*c} H${bx+W+2}" stroke="${G}" stroke-width="1.4" stroke-dasharray="6 3"/>`;
+const al=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#141210" stroke="${G}" stroke-opacity=".7" stroke-width="1"/>`;
+s+=`<rect x="${ox}" y="${oy}" width="${FW}" height="${FH}" rx="6" fill="none" stroke="#4a4038" stroke-width="3"/><rect x="${ox+6}" y="${oy+6}" width="${FW-12}" height="${FH-12}" rx="4" fill="none" stroke="${G}" stroke-opacity=".4" stroke-width=".8"/>`+slots(bx,oy+m-2,al)+slots(bx,by+W+10,al)+rose(ox+FW-18,oy+FH-17,G,.7);
+return s+pieces(bx,by,oy);}
+let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${FW+20}" height="${FH+20}" viewBox="0 0 ${FW+20} ${FH+20}">${KDEFS}${BDEF}${BD}<rect width="${FW+20}" height="${FH+20}" fill="#fff"/>`;
+s+=dallesGravees(10,10);s+=`</svg>`;

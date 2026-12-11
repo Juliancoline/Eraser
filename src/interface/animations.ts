@@ -26,6 +26,8 @@ export interface OutilsAnimation {
   ralenti: boolean;
   /** Légende de la carte jouée par l'adversaire, montrée au-dessus d'elle. */
   legende: (joueur: IdJoueur, categorie: string) => string;
+  /** Réglage du joueur : multiplicateur de la durée des animations ; 0 les coupe. */
+  vitesse?: number;
 }
 
 /** Facteur de durée des animations en cours : 1 pour ses propres actions, plus lent pour celles de l'adversaire. */
@@ -116,10 +118,10 @@ function anneau(r: DOMRect, genre: string): void {
 function secousse(el: HTMLElement | null, genre: 'degats' | 'bouclier' | 'soin'): void {
   if (!el) return;
   if (genre === 'soin') {
-    el.animate([{ filter: 'none' }, { filter: 'brightness(1.5) drop-shadow(0 0 0.6rem #5fe39a)' }, { filter: 'none' }], { duration: d(650), easing: 'ease-out' });
+    el.animate([{ filter: 'none' }, { filter: 'brightness(1.5) drop-shadow(0 0 0.6rem #b2b48e)' }, { filter: 'none' }], { duration: d(650), easing: 'ease-out' });
     return;
   }
-  const filtre = genre === 'bouclier' ? 'brightness(1.6) drop-shadow(0 0 0.6rem #7ec8ff)' : 'brightness(1.6) sepia(1) saturate(6) hue-rotate(-35deg)';
+  const filtre = genre === 'bouclier' ? 'brightness(1.6) drop-shadow(0 0 0.6rem #f2f4f5)' : 'brightness(1.6) sepia(1) saturate(6) hue-rotate(-35deg)';
   el.animate([
     { translate: '0 0', filter: 'none' },
     { translate: '-4px 1px', filter: filtre, offset: 0.15 },
@@ -148,8 +150,8 @@ const signe = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
  * pour qu'un pion meure après le coup qui l'achève.
  */
 export function animerChangements(app: HTMLElement, avant: Instantane | null, vue: Vue, evenements: Evenement[], pointDeVue: IdJoueur | null, outils: OutilsAnimation): number {
-  if (mouvementReduit()) return 0;
-  lent = outils.ralenti ? RALENTI : 1;
+  if (mouvementReduit() || outils.vitesse === 0) return 0;
+  lent = (outils.ralenti ? RALENTI : 1) * (outils.vitesse ?? 1);
   const memeEcran = !!avant && avant.pointDeVue === pointDeVue;
   const plan: { t: number; f: () => void }[] = [];
   const a = (t: number, f: () => void) => plan.push({ t, f });
@@ -273,7 +275,7 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
         a(t, () => {
           for (const c of cases) {
             app.querySelector<HTMLElement>(`.case[data-x="${c.x}"][data-y="${c.y}"]`)?.animate(
-              [{ boxShadow: 'inset 0 0 0 100vmax rgba(150, 230, 90, 0.75)' }, { boxShadow: 'inset 0 0 0 100vmax rgba(150, 230, 90, 0)' }], { duration: 900, easing: 'ease-out' });
+              [{ boxShadow: 'inset 0 0 0 100vmax rgba(176, 64, 74, 0.8)' }, { boxShadow: 'inset 0 0 0 100vmax rgba(176, 64, 74, 0)' }], { duration: 900, easing: 'ease-out' });
           }
         });
         t += d(150);
@@ -372,7 +374,7 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
           };
           const de = src && n > 0 ? rectDe(app, src, avant) : null;
           if (de) {
-            const piece = calque(`piece res-${cle}`, cle === 'dollars' ? '$' : cle === 'rerolls' ? '↻' : '✦', 900);
+            const piece = calque(`piece res-${cle}`, '', 900);
             const a1 = centre(de), b1 = centre(pastille.getBoundingClientRect());
             Object.assign(piece.style, { left: `${a1.x}px`, top: `${a1.y}px` });
             piece.animate([
@@ -446,7 +448,7 @@ function carteJouee(app: HTMLElement, avant: Instantane | null, ev: Extract<Even
       { translate: '-50% -50%', scale: 0.6, opacity: 0.6, rotate: '0deg', filter: 'none' },
       { translate: aller(c), scale: echelle, opacity: 1, rotate: '-2deg', filter: 'none', offset: 0.15 },
       { translate: aller(c), scale: echelle, opacity: 1, rotate: '0deg', filter: 'none', offset: 0.72 },
-      { translate: aller(c), scale: echelle * 1.08, opacity: 1, rotate: '0deg', filter: 'brightness(1.8) drop-shadow(0 0 2rem #f0c34a)', offset: 0.82 },
+      { translate: aller(c), scale: echelle * 1.08, opacity: 1, rotate: '0deg', filter: 'brightness(1.8) drop-shadow(0 0 2rem #f4dd96)', offset: 0.82 },
       { translate: aller(c), scale: echelle * 1.25, opacity: 0, rotate: '0deg', filter: 'brightness(2.5) blur(4px)' },
     ], { duration: duree, easing: 'ease-out' });
     return;

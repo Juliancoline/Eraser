@@ -1,0 +1,39 @@
+/* ERASER — jetons de design validés (charte du 11/12/2026) */
+:root{
+  /* Socle */
+  --parchemin:#E4D6B6; --parchemin-clair:#EFE5CC; --parchemin-fonce:#D9C8A2;
+  --papier-use:#B9A57C; --sepia:#7A4B22; --encre:#1E1712;
+
+  /* Divinités : clair / base / foncé */
+  --khim-tay-clair:#B9A9B4; --khim-tay:#4E3570; --khim-tay-fonce:#2A1C3E;
+  --hera-clair:#C9A196;     --hera:#7D1F28;     --hera-fonce:#431015;
+  --filitus-clair:#B2B48E;  --filitus:#42612A;  --filitus-fonce:#233517;
+  --renanda-clair:#A9B4A2;  --renanda:#1F5A5E;  --renanda-fonce:#0F3033;
+  --universelles-clair:#C7AE8E; --universelles:#6B4A2E; --universelles-fonce:#3A2817;
+
+  /* Fonctionnelles */
+  --grille-deplacement:#42612A; --grille-portee:#7D1F28;
+  --or-piece: radial-gradient(circle at 35% 30%, #ECD08A 0%, #B08A3A 60%, #6E4F18 100%);
+  --or-bijou: linear-gradient(135deg, #F4DD96 0%, #C49A3E 50%, #6E4F18 100%);
+  --bronze:   linear-gradient(135deg, #C08A52 0%, #7A4B22 55%, #3E2208 100%);
+  --fer:      linear-gradient(135deg, #6E6A62 0%, #2A2622 100%);
+  --rouge-pv: linear-gradient(135deg, #B0404A 0%, #4A0E14 100%);
+  --etain:    linear-gradient(135deg, #B4AEA4 0%, #7F786E 50%, #4F4A43 100%);
+  --argent:   linear-gradient(135deg, #F2F4F5 0%, #B9C1C7 50%, #6F7A82 100%);
+  --acier-lame: linear-gradient(90deg, #8F897D 0%, #ECE7DA 45%, #7A7468 100%);
+
+  /* Pions : intérieur selon le joueur */
+  --pion-ivoire: radial-gradient(circle at 38% 32%, #FFFAF0 0%, #E8DBBB 55%, #A8935F 100%); /* joueur 1 */
+  --pion-ebene:  radial-gradient(circle at 38% 32%, #7A6556 0%, #33281F 55%, #0C0807 100%); /* joueur 2 */
+  --icone-sur-ivoire:#2A2018; --icone-sur-ebene:#E4D6B6;
+
+  /* Interface sombre (menu, écrans, partie) */
+  --ui-fond:#15110E; --ui-or:#C9A96A; --ui-or-clair:#F4DD96; --ui-pierre:#2E2925; --ui-pierre-survol:#4A4038; --ui-puce:#1A1714;
+  --ui-texte:#D9CDB4; --ui-texte-secondaire:#A8936A; --ui-texte-desactive:#6E6458; --ui-texte-sur-bronze:#FFF4DC;
+  --halo-actif: radial-gradient(circle, rgba(244,221,150,.75) 0%, rgba(244,221,150,.25) 60%, rgba(244,221,150,0) 100%);
+  --actif-utilise:#8A7F70;
+
+  /* Typographies */
+  --police-titre:'IM Fell English SC', serif;  /* logo, titres, noms de cartes, libellés */
+  --police-texte:'EB Garamond', serif;         /* texte 400, italique 400, chiffres 700 lining */
+}
