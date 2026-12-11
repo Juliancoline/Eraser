@@ -28,6 +28,8 @@ export interface OutilsAnimation {
   legende: (joueur: IdJoueur, categorie: string) => string;
   /** Réglage du joueur : multiplicateur de la durée des animations ; 0 les coupe. */
   vitesse?: number;
+  /** Cartes posées en les glissant sur le plateau : leur jeton est déjà à sa place, la carte ne vole pas. */
+  posees?: Set<string>;
 }
 
 /** Facteur de durée des animations en cours : 1 pour ses propres actions, plus lent pour celles de l'adversaire. */
@@ -150,7 +152,7 @@ const signe = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
  * pour qu'un pion meure après le coup qui l'achève.
  */
 export function animerChangements(app: HTMLElement, avant: Instantane | null, vue: Vue, evenements: Evenement[], pointDeVue: IdJoueur | null, outils: OutilsAnimation): number {
-  if (mouvementReduit() || outils.vitesse === 0) return 0;
+  if (mouvementReduit() || outils.vitesse === 0) { outils.posees?.clear(); return 0; }
   lent = (outils.ralenti ? RALENTI : 1) * (outils.vitesse ?? 1);
   const memeEcran = !!avant && avant.pointDeVue === pointDeVue;
   const plan: { t: number; f: () => void }[] = [];
@@ -189,6 +191,12 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
       case 'carte_gardee': case 'pioche_effet': origineCarte.set(ev.carte.uid, ev.deck); break;
       case 'carte_jouee': {
         const depart = t;
+        if (ev.categorie !== 'Sort' && outils.posees?.delete(ev.carte.uid)) {
+          // Posée en la glissant : rien à montrer, son jeton est déjà sur sa case.
+          source = ev.pion ?? ev.batiment ?? null;
+          for (const k of ['dollars', ...DECKS]) if (!delaiRessource.has(`${ev.joueur}:${k}`)) delaiRessource.set(`${ev.joueur}:${k}`, depart);
+          break;
+        }
         // Sa propre carte file vers sa case (ou le plateau, pour un sort) ; celle de l'adversaire se montre d'abord en grand.
         const mode: ModeCarte = memeEcran && avant!.main.has(ev.carte.uid) ? (ev.categorie === 'Sort' ? 'sort' : 'directe')
           : ev.categorie === 'Sort' ? 'sort_montre' : 'montree';

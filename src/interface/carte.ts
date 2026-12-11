@@ -304,7 +304,8 @@ export function ajusterTextes(racine: ParentNode): void {
   for (const t of racine.querySelectorAll<HTMLElement>('.carte-jeu .texte:not([data-ajuste])')) {
     const interieur = t.firstElementChild as HTMLElement | null;
     if (!interieur || !t.clientHeight) continue;
-    let taille = t.closest('.gabarit-sort') ? 15 : 14;
+    // Le texte part d'une taille confortable et ne se réduit que s'il ne tient pas dans son cadre.
+    let taille = t.closest('.gabarit-sort') ? 21 : 19;
     t.style.setProperty('--taille', String(taille));
     while (interieur.offsetHeight > t.clientHeight + 0.5 && taille > 7) t.style.setProperty('--taille', String(taille -= 0.5));
     t.dataset.ajuste = '1';

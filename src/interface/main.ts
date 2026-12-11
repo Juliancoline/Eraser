@@ -50,7 +50,23 @@ let valeurX = 0;
 let source: EventSource | null = null;
 /** État complet de la partie sur cet écran (mode local uniquement). */
 let etatLocal: Etat | null = null;
-const journal: { texte: string; tour?: boolean }[] = [];
+/** Lieu du plateau figé au moment d'un événement : une case (et la largeur du pion) ou une niche de bâtiment. */
+type Lieu = { x: number; y: number; l?: number } | { joueur: IdJoueur; colonne: number };
+type GenreTrait = 'deplacement' | 'attaque' | 'effet' | 'soin';
+interface RefCarte { modele: string; uid?: string }
+/** Une ligne du journal, avec de quoi la montrer au survol : les cartes en jeu, les flèches et les marques sur le plateau. */
+interface LigneJournal {
+  texte: string;
+  tour?: boolean;
+  cartes?: RefCarte[];
+  traits?: { de: Lieu; vers: Lieu; genre: GenreTrait }[];
+  marques?: { ou: Lieu; genre: GenreTrait | 'mort' }[];
+}
+const journal: LigneJournal[] = [];
+/** Ce qu'on sait de chaque pion et bâtiment vu pendant la partie : son modèle, son dernier lieu, son dernier état. */
+const modelesVus = new Map<string, string>();
+const lieuxVus = new Map<string, Lieu>();
+const pionsVus = new Map<string, VuePion>();
 /** Bac à sable : réglages du panneau, et pose en cours (clic sur une case ou un emplacement). */
 const bac = { modele: '', pour: 0 as IdJoueur, arrivee: true, quantite: 1, pv: 1 };
 let bacPose = false;
@@ -147,13 +163,16 @@ function connecter(s: Session): void {
 /** Action sans le champ joueur : le serveur le déduit du jeton. */
 type Intention = Action extends infer A ? (A extends Action ? Omit<A, 'joueur'> : never) : never;
 
-async function envoyer(action: Intention): Promise<void> {
+/** Envoie une intention ; répond faux si elle est refusée (le refus est affiché). */
+async function envoyer(action: Intention): Promise<boolean> {
   if (session?.local) return envoyerLocal(action);
-  if (!session?.jeton) return;
+  if (!session?.jeton) return false;
   try {
     await requete(`/api/parties/${session.code}/actions`, { jeton: session.jeton, action: { ...action, joueur: session.joueur } });
+    return true;
   } catch (err) {
     notifier((err as Error).message);
+    return false;
   }
 }
 
@@ -162,10 +181,194 @@ function noterNoms(pions: { uid: string; nom: string }[], batiments: Batiment[])
   for (const b of batiments) noms.set(b.uid, nomModele(b.modele));
 }
 
-function noterEvenements(evenements: Evenement[]): void {
+/** Ce qu'il faut d'un pion ou d'un bâtiment pour le situer sur le plateau. */
+interface Situes {
+  pions: { uid: string; modele: string; x: number; y: number; largeur: number; passager?: { uid: string; modele: string } | null }[];
+  batiments: { uid: string; modele: string; proprietaire: IdJoueur; colonne: number }[];
+}
+
+function noterLieux(s: Situes): void {
+  for (const p of s.pions) {
+    modelesVus.set(p.uid, p.modele);
+    lieuxVus.set(p.uid, { x: p.x, y: p.y, l: p.largeur });
+    if (p.passager) { modelesVus.set(p.passager.uid, p.passager.modele); lieuxVus.set(p.passager.uid, { x: p.x, y: p.y, l: p.largeur }); }
+  }
+  for (const b of s.batiments) {
+    modelesVus.set(b.uid, b.modele);
+    lieuxVus.set(b.uid, { joueur: b.proprietaire, colonne: b.colonne });
+  }
+}
+
+/** Carte ou pouvoir en cours de résolution : la source des soins, bonus, malus et dégâts d'effet qui suivent. */
+let contexteJournal: (RefCarte & { lieu?: Lieu }) | null = null;
+
+/**
+ * Ajoute les événements au journal. `apres` : le plateau après ces événements, pour situer ce qui vient d'y arriver ;
+ * absent quand on reconstruit un journal ancien (rechargement), où seuls les lieux portés par les événements sont sûrs.
+ */
+function noterEvenements(evenements: Evenement[], apres?: Situes): void {
+  const lieu = (uid: string | null | undefined): Lieu | undefined => {
+    if (!uid) return undefined;
+    const connu = lieuxVus.get(uid);
+    if (connu) return connu;
+    const p = apres?.pions.find((q) => q.uid === uid || q.passager?.uid === uid);
+    if (p) return { x: p.x, y: p.y, l: p.largeur };
+    const b = apres?.batiments.find((q) => q.uid === uid);
+    return b ? { joueur: b.proprietaire, colonne: b.colonne } : undefined;
+  };
+  const modele = (uid: string): string | undefined => modelesVus.get(uid)
+    ?? apres?.pions.find((q) => q.uid === uid)?.modele ?? apres?.batiments.find((q) => q.uid === uid)?.modele;
+  const ref = (uid: string | null | undefined): RefCarte[] => {
+    const m = uid ? modele(uid) : undefined;
+    return m ? [{ modele: m, uid: uid! }] : [];
+  };
+  const carte = (id: string): RefCarte[] => (id && id !== '?' && (MODELES.has(id) || JETONS.has(id)) ? [{ modele: id }] : []);
+  const largeurDe = (uid: string): number => { const l = lieuxVus.get(uid); return l && 'x' in l ? l.l ?? 1 : 1; };
+
   for (const ev of evenements) {
+    const ligne: LigneJournal = { texte: '' };
+    const cartes: RefCarte[] = [];
+    const traits: NonNullable<LigneJournal['traits']> = [];
+    const marques: NonNullable<LigneJournal['marques']> = [];
+    const ctx = contexteJournal;
+    /** Effet du pouvoir en cours sur une cible : la carte source, la cible, et une flèche de l'une à l'autre. */
+    const effetSur = (cible: string, genre: GenreTrait) => {
+      const vers = lieu(cible);
+      if (ctx && ctx.uid !== cible) cartes.push({ modele: ctx.modele, uid: ctx.uid });
+      cartes.push(...ref(cible));
+      if (ctx?.lieu && vers && ctx.uid !== cible) traits.push({ de: ctx.lieu, vers, genre });
+      else if (vers) marques.push({ ou: vers, genre });
+    };
+    switch (ev.type) {
+      case 'debut_tour': contexteJournal = null; break;
+      case 'carte_jouee': {
+        const uid = ev.pion ?? ev.batiment;
+        const ou = lieu(uid);
+        cartes.push({ modele: ev.carte.modele, uid });
+        if (ou) marques.push({ ou, genre: 'effet' });
+        contexteJournal = { modele: ev.carte.modele, uid, lieu: ou };
+        break;
+      }
+      case 'capacite': {
+        const ou = lieu(ev.source);
+        cartes.push({ modele: ev.modele, uid: ev.source ?? undefined });
+        if (ou) marques.push({ ou, genre: 'effet' });
+        contexteJournal = { modele: ev.modele, uid: ev.source ?? undefined, lieu: ou };
+        break;
+      }
+      case 'attaque': {
+        const cible = 'pion' in ev.cible ? ev.cible.pion : ev.cible.batiment;
+        const de = lieu(ev.pion), vers = lieu(cible);
+        cartes.push(...ref(ev.pion), ...ref(cible));
+        if (de && vers) traits.push({ de, vers, genre: 'attaque' });
+        contexteJournal = { modele: modele(ev.pion) ?? '', uid: ev.pion, lieu: de };
+        break;
+      }
+      case 'degats': {
+        const vers = lieu(ev.victime);
+        const source = modele(ev.source) ? ev.source : ctx?.uid;
+        const de = ev.raison === 'infection' || ev.raison === 'piege' ? undefined : lieu(source) ?? ctx?.lieu;
+        if (source && source !== ev.victime) cartes.push(...ref(source));
+        else if (ctx && !source && ev.raison === 'effet') cartes.push({ modele: ctx.modele });
+        cartes.push(...ref(ev.victime));
+        if (de && vers && source !== ev.victime) traits.push({ de, vers, genre: 'attaque' });
+        else if (vers) marques.push({ ou: vers, genre: 'attaque' });
+        break;
+      }
+      case 'soin': effetSur(ev.cible, 'soin'); break;
+      case 'perte_pv': if (ev.raison === 'infection') { cartes.push(...ref(ev.cible)); const ou = lieu(ev.cible); if (ou) marques.push({ ou, genre: 'attaque' }); } else effetSur(ev.cible, 'attaque'); break;
+      case 'stats': effetSur(ev.cible, (ev.atk ?? 0) < 0 || (ev.pv ?? 0) < 0 || (ev.deplacement ?? 0) < 0 ? 'attaque' : 'effet'); break;
+      case 'mot_cle': effetSur(ev.cible, ev.retire ? 'attaque' : 'effet'); break;
+      case 'types': effetSur(ev.cible, 'effet'); break;
+      case 'deplacement': case 'deplacement_force': {
+        const l = largeurDe(ev.pion);
+        if (ev.type === 'deplacement_force' && ctx && ctx.uid !== ev.pion) cartes.push({ modele: ctx.modele, uid: ctx.uid });
+        cartes.push(...ref(ev.pion));
+        traits.push({ de: { ...ev.de, l }, vers: { ...ev.vers, l }, genre: 'deplacement' });
+        lieuxVus.set(ev.pion, { ...ev.vers, l });
+        break;
+      }
+      case 'echange_position': {
+        const a = lieu(ev.a), b = lieu(ev.b);
+        cartes.push(...ref(ev.a), ...ref(ev.b));
+        if (a && b) {
+          traits.push({ de: a, vers: b, genre: 'deplacement' }, { de: b, vers: a, genre: 'deplacement' });
+          lieuxVus.set(ev.a, b); lieuxVus.set(ev.b, a);
+        }
+        break;
+      }
+      case 'invocation': {
+        const ou: Lieu = { ...ev.case };
+        modelesVus.set(ev.pion, ev.modele);
+        lieuxVus.set(ev.pion, ou);
+        if (ctx) cartes.push({ modele: ctx.modele, uid: ctx.uid });
+        cartes.push({ modele: ev.modele, uid: ev.pion });
+        if (ctx?.lieu) traits.push({ de: ctx.lieu, vers: ou, genre: 'effet' });
+        else marques.push({ ou, genre: 'effet' });
+        break;
+      }
+      case 'elimination': {
+        const ou = lieu(ev.victime);
+        cartes.push({ modele: ev.modele, uid: ev.victime });
+        if (ou) marques.push({ ou, genre: 'mort' });
+        break;
+      }
+      case 'infection': case 'desinfection':
+        if (ctx) cartes.push({ modele: ctx.modele, uid: ctx.uid });
+        for (const c of ev.cases) marques.push({ ou: { ...c }, genre: ev.type === 'infection' ? 'attaque' : 'soin' });
+        break;
+      case 'piege_pose':
+        if (ctx) cartes.push({ modele: ctx.modele, uid: ctx.uid });
+        if (ev.case) marques.push({ ou: { ...ev.case }, genre: 'effet' });
+        break;
+      case 'piege_declenche': cartes.push(...ref(ev.pion)); marques.push({ ou: { ...ev.case }, genre: 'attaque' }); break;
+      case 'piege_deplace':
+        if (ev.de && ev.vers) traits.push({ de: { ...ev.de }, vers: { ...ev.vers }, genre: 'deplacement' });
+        break;
+      case 'case_detruite': {
+        const de = lieu(ev.pion);
+        cartes.push(...ref(ev.pion));
+        if (de) traits.push({ de, vers: { ...ev.case }, genre: 'attaque' });
+        else marques.push({ ou: { ...ev.case }, genre: 'attaque' });
+        break;
+      }
+      case 'rail_pose':
+        if (ctx) cartes.push({ modele: ctx.modele, uid: ctx.uid });
+        for (const c of ev.cases) marques.push({ ou: { ...c }, genre: 'effet' });
+        break;
+      case 'amelioration': case 'eveil': {
+        const ou = lieu(ev.batiment);
+        cartes.push(...ref(ev.batiment));
+        if (ou) marques.push({ ou, genre: 'effet' });
+        break;
+      }
+      case 'abri': {
+        const de = lieu(ev.pion), vers = lieu(ev.tour);
+        cartes.push(...ref(ev.pion), ...ref(ev.tour));
+        if (vers) marques.push({ ou: vers, genre: 'effet' });
+        if (ev.entre && vers) lieuxVus.set(ev.pion, vers);
+        else if (!ev.entre && de) lieuxVus.delete(ev.pion);
+        break;
+      }
+      case 'empereur_revele': { const ou = lieu(ev.pion); cartes.push(...ref(ev.pion)); if (ou) marques.push({ ou, genre: 'effet' }); break; }
+      case 'gain': if (ev.source) { cartes.push(...ref(ev.source)); const ou = lieu(ev.source); if (ou) marques.push({ ou, genre: 'effet' }); } break;
+      case 'carte_gardee': case 'pioche_effet': case 'carte_reprise': cartes.push(...carte(ev.carte.modele)); break;
+      case 'choix': case 'sans_cible': case 'effet_non_implemente': case 'sans_effet_utile': case 'modificateur': cartes.push(...carte(ev.modele)); break;
+      case 'defausse': for (const c of ev.cartes.slice(0, 3)) cartes.push(...carte(c.modele)); break;
+      case 'echange_cartes': cartes.push(...carte(ev.donnee.modele), ...carte(ev.recue.modele)); break;
+      default: break;
+    }
     const texte = decrire(ev);
-    if (texte) journal.push({ texte, tour: ev.type === 'debut_tour' });
+    if (!texte) continue;
+    ligne.texte = texte;
+    if (ev.type === 'debut_tour') ligne.tour = true;
+    // Une même carte n'est montrée qu'une fois ; trois cartes au plus (source, puis cibles).
+    const vues = new Set<string>();
+    const uniques = cartes.filter((c) => { const k = c.uid ?? c.modele; if (!c.modele || vues.has(k)) return false; vues.add(k); return true; }).slice(0, 3);
+    if (uniques.length) ligne.cartes = uniques;
+    if (traits.length) ligne.traits = traits;
+    if (marques.length) ligne.marques = marques;
+    journal.push(ligne);
   }
   if (journal.length > 300) journal.splice(0, journal.length - 300);
 }
@@ -173,10 +376,13 @@ function noterEvenements(evenements: Evenement[]): void {
 function recevoir(m: Message): void {
   if (m.initial) {
     journal.length = 0;
+    oublierLieux();
     for (const [uid, nom] of Object.entries(m.noms ?? {})) noms.set(uid, nom);
   }
   noterNoms(m.vue.pions, m.vue.batiments);
-  noterEvenements(m.evenements);
+  noterEvenements(m.evenements, m.initial ? undefined : m.vue);
+  noterLieux(m.vue);
+  for (const p of m.vue.pions) pionsVus.set(p.uid, p);
   if (loupe.dataset.agit && !m.initial) fermerLoupe();
   if (m.revanche && m.revanche !== message?.revanche && m.vue.resultat) notifier('Une revanche est proposée : cliquez « Revanche » pour la rejoindre.');
   const cleTour = `${m.code}:${m.vue.tour}:${m.vue.joueurActif}`;
@@ -184,6 +390,7 @@ function recevoir(m: Message): void {
   const morts = m.initial ? [] : saisirMorts(m.evenements);
   const precedent = message?.vue;
   const avant: Instantane | null = m.initial || !precedent ? null : prendreInstantane(app, precedent, pointDeVueRendu);
+  if (avant) reprendreDepot(avant, m.evenements);
   message = m;
   if (precedent && (precedent.phase !== m.vue.phase || precedent.joueurActif !== m.vue.joueurActif)) {
     selection = selection?.type === 'pion' || selection?.type === 'batiment' ? selection : null;
@@ -194,6 +401,7 @@ function recevoir(m: Message): void {
   if (selection?.type === 'pion' && !pionVue(m.vue, selection.uid)) selection = null;
   if (selection?.type === 'batiment' && !m.vue.batiments.some((b) => b.uid === selection!.uid)) selection = null;
   rendre();
+  retirerDepot();
   // Ce que fait l'adversaire se joue plus lentement (en partie sur cet écran, chacun joue ses propres actions).
   outilsAnimation.ralenti = !session?.local && (session?.joueur === null || session?.joueur === undefined || m.vue.joueurActif !== session.joueur);
   outilsAnimation.vitesse = reglages().vitesseAnimations;
@@ -207,6 +415,8 @@ let pointDeVueRendu: IdJoueur | null = null;
 const outilsAnimation = {
   ralenti: false,
   vitesse: 1,
+  /** Cartes posées en les glissant : leur jeton est déjà sur sa case, la carte ne vole pas de la main au plateau. */
+  posees: new Set<string>(),
   legende: (j: IdJoueur, categorie: string) => `${echapper(nomJoueur(j))} joue ${categorie === 'Sort' ? 'un sort' : categorie === 'Bâtiment' ? 'un bâtiment' : 'un pion'}`,
   carteHtml: (c: Carte) => {
     const m = MODELES.get(c.modele);
@@ -318,12 +528,21 @@ function messageLocal(e: Etat, evenements: Evenement[]): Message {
 
 function noterEtat(e: Etat): void {
   noterNoms(e.pions as Pion[], e.batiments);
+  noterLieux(e);
+}
+
+function oublierLieux(): void {
+  modelesVus.clear();
+  lieuxVus.clear();
+  pionsVus.clear();
+  contexteJournal = null;
 }
 
 /** Rejoue la partie action par action pour retrouver l'état et reconstruire le journal. */
 function demarrerLocal(s: SauvegardeLocale): void {
   source?.close();
   journal.length = 0;
+  oublierLieux();
   bilanLocal = bilanVide();
   panneau = null;
   noms.clear();
@@ -341,8 +560,9 @@ function demarrerLocal(s: SauvegardeLocale): void {
       noterEtat(e);
       const r = appliquer(e, a);
       e = r.etat;
-      noterEtat(e);
-      noterEvenements(r.evenements);
+      noterNoms(e.pions as Pion[], e.batiments);
+      noterEvenements(r.evenements, e);
+      noterLieux(e);
       bilanLocal = compterBilan(bilanLocal, r.evenements);
     }
   } catch (err) {
@@ -356,7 +576,7 @@ function demarrerLocal(s: SauvegardeLocale): void {
   recevoir(messageLocal(e, []));
 }
 
-function envoyerLocal(action: Intention): void {
+function envoyerLocal(action: Intention): boolean {
   const e = etatLocal!;
   try {
     noterEtat(e);
@@ -366,8 +586,10 @@ function envoyerLocal(action: Intention): void {
     localStorage.setItem(CLE_LOCALE, JSON.stringify({ graine: r.etat.graine, options: r.etat.options, actions: r.etat.historique }));
     session!.joueur = joueurAttendu(r.etat);
     recevoir(messageLocal(r.etat, r.evenements));
+    return true;
   } catch (err) {
     notifier((err as Error).message);
+    return false;
   }
 }
 
@@ -1001,7 +1223,7 @@ function rendrePion(v: Vue, p: VuePion, ind: Indications): string {
   const colonne = Math.min(debut.colonne, fin.colonne);
   const m = MODELES.get(p.modele);
   const classes = ['pion', campDe(p.proprietaire)];
-  if (p.empereur) classes.push('empereur');
+  if (p.empereur) classes.push('empereur', p.empereur === 'vrai' ? 'vrai' : p.empereur === 'faux' ? 'leurre' : 'inconnu');
   if (p.largeur > 1) classes.push('large');
   if (selection?.type === 'pion' && selection.uid === p.uid) classes.push('selection');
   if (ind.ciblesPions.has(p.uid)) classes.push('cible');
@@ -1019,8 +1241,8 @@ function rendrePion(v: Vue, p: VuePion, ind: Indications): string {
     couronne: !!p.empereur, etoile: p.empereur === 'vrai' ? 'vrai' : p.empereur === 'faux' ? 'leurre' : null,
     couleurAtk: p.atk > atkBase ? '#f4dd96' : p.atk < atkBase ? '#c9a196' : undefined, couleurPv: p.pv < p.pvMax ? '#e8b4a8' : undefined,
   });
-  return `<button class="${classes.join(' ')}" style="grid-row:${debut.ligne};grid-column:${colonne} / span ${p.largeur}" data-action="pion" data-uid="${p.uid}" aria-label="${echapper(p.nom)}">
-    ${jeton}${p.passager ? '<span class="passager" data-info="Abrite un pion.">⌂</span>' : ''}
+  return `<button class="${classes.join(' ')}" style="grid-row:${debut.ligne};grid-column:${colonne} / span ${p.largeur}" data-action="pion" data-uid="${p.uid}" aria-label="${echapper(p.nom)}${p.empereur === 'vrai' ? ' (votre vrai Empereur)' : p.empereur === 'faux' ? ' (votre Faux-Empereur, un leurre)' : ''}">
+    ${jeton}${p.passager ? '<span class="passager" data-info="Abrite un pion.">⌂</span>' : ''}${p.empereur === 'vrai' ? '<span class="ruban vrai">Vrai</span>' : p.empereur === 'faux' ? '<span class="ruban leurre">Leurre</span>' : ''}
   </button>`;
 }
 
@@ -1289,14 +1511,18 @@ function rendreDetail(v: Vue): string {
 
 /** Sous la carte : les 3 dernières actions, discrètes ; dépliées, tout le journal. */
 function rendreDernieresActions(): string {
-  const html = (l: { texte: string; tour?: boolean }, classe = '') => `<p class="${l.tour ? 'tour' : classe}">${echapper(l.texte)}</p>`;
+  // Une ligne qui a des cartes ou des lieux à montrer se survole : cartes au-dessus d'elle, flèches sur le plateau.
+  const html = (l: LigneJournal, i: number, classe = '') => {
+    const classes = [l.tour ? 'tour' : classe, l.cartes || l.traits || l.marques ? 'a-voir' : ''].filter(Boolean).join(' ');
+    return `<p class="${classes}" data-ligne="${i}">${echapper(l.texte)}</p>`;
+  };
   if (journalOuvert) {
     return `<section class="dernieres-actions ouvert"><h2 class="titre-colonne">Journal <button class="lien" data-action="basculer-journal">Replier</button></h2>
-      <div class="journal">${journal.slice().reverse().map((l) => html(l)).join('')}</div></section>`;
+      <div class="journal">${journal.map((l, i) => html(l, i)).reverse().join('')}</div></section>`;
   }
-  const lignes = journal.filter((l) => !l.tour).slice(-3);
+  const lignes = journal.map((l, i) => ({ l, i })).filter((z) => !z.l.tour).slice(-3);
   return `<section class="dernieres-actions"><h2 class="titre-colonne">Dernières actions <button class="lien" data-action="basculer-journal">Tout voir</button></h2>
-    <div class="journal">${lignes.length ? lignes.map((l, i) => html(l, i === lignes.length - 1 ? 'recente' : '')).join('') : '<p class="meta">La partie commence.</p>'}</div></section>`;
+    <div class="journal">${lignes.length ? lignes.map((z, k) => html(z.l, z.i, k === lignes.length - 1 ? 'recente' : '')).join('') : '<p class="meta">La partie commence.</p>'}</div></section>`;
 }
 
 /** Panneau par-dessus la partie : règles, options, ou cartes d'un cimetière ou d'une main révélée. */
@@ -1417,7 +1643,9 @@ function rendreMain(v: Vue): string {
     if (aDefausser.has(c.uid)) classes.push('marquee');
     return `<div class="place-main" style="--a:${(r * pas).toFixed(2)}deg;--y:${(r * r * 0.07).toFixed(2)}rem;z-index:${i + 1}">${carteDe(c, { action, classes, largeur: '8.6rem' })}</div>`;
   }).join('');
-  return `<div class="main-joueur${defausse ? ' defausse' : ''}"><div class="eventail" style="--n:${Math.max(n, 2)}">${cartes}</div></div>`;
+  // Une carte choisie pour être posée : la main s'abaisse et ne s'agrandit plus, pour laisser tout le plateau libre.
+  const pose = selection?.type === 'carte' && !defausse;
+  return `<div class="main-joueur${defausse ? ' defausse' : ''}${pose ? ' pose' : ''}"><div class="eventail" style="--n:${Math.max(n, 2)}">${cartes}</div></div>`;
 }
 
 /** Pion de la vue, y compris un pion abrité dans une Tour de siège. */
@@ -1934,7 +2162,8 @@ document.addEventListener('keydown', (ev) => {
   if (t.closest('input, textarea, select') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   if (ev.key === 'Escape' && !loupe.hidden) { fermerLoupe(); return; }
   if (ev.key === 'Escape' && panneau) { panneau = null; rendre(); return; }
-  if (ev.key === 'Escape' && selection && session && !glisse?.actif) { selection = null; rendre(); return; }
+  if (ev.key === 'Escape' && glisse?.actif) { lacherGlisse(null); return; }
+  if (ev.key === 'Escape' && selection && session) { selection = null; rendre(); return; }
   if (!session) return;
   if (ev.key === '+' || ev.key === '=') zoomer(1);
   else if (ev.key === '-' || ev.key === '_') zoomer(-1);
@@ -2024,13 +2253,166 @@ function montrerPrevision(cible: HTMLElement | null, x: number, y: number): void
   cible.classList.add('survol-depot');
   const lignes = i.action.type === 'jouer_carte' ? [] : prevoir(v, i.action);
   prevision.innerHTML = `<strong>${echapper(i.titre)}</strong>${lignes.map((l) => `<span>${l}</span>`).join('')}${i.action.type === 'attaquer' && !lignes.length ? '<span>Aucun dégât prévu.</span>' : ''}`;
-  placer(prevision, x, y, glisse?.actif ? 52 : 18);
+  placer(prevision, x, y, 18);
   prevision.classList.add('visible');
 }
 
-/** Glisser-déposer : un pion vers une case ou une cible, une carte de la main vers le plateau. */
-let glisse: { type: 'pion' | 'carte'; uid: string; x0: number; y0: number; actif: boolean; fantome?: HTMLElement } | null = null;
+// ---------------------------------------------------------------- flèches sur le plateau (historique, glisser-déposer)
+
+const fleches = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+fleches.id = 'fleches';
+fleches.setAttribute('aria-hidden', 'true');
+document.body.appendChild(fleches);
+
+interface Point { x: number; y: number }
+/** Un lieu à l'écran : son centre et le rayon du jeton qui s'y tient. */
+interface Zone extends Point { r: number }
+
+function zoneDe(l: Lieu): Zone | null {
+  if ('colonne' in l) {
+    const r = app.querySelector(`.emplacement[data-joueur="${l.joueur}"][data-colonne="${l.colonne}"]`)?.getBoundingClientRect();
+    return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.height / 2 } : null;
+  }
+  const a = app.querySelector(`.case[data-x="${l.x}"][data-y="${l.y}"]`)?.getBoundingClientRect();
+  const b = (l.l ?? 1) > 1 ? app.querySelector(`.case[data-x="${l.x + (l.l ?? 1) - 1}"][data-y="${l.y}"]`)?.getBoundingClientRect() : a;
+  if (!a || !b) return null;
+  return { x: (Math.min(a.left, b.left) + Math.max(a.right, b.right)) / 2, y: a.top + a.height / 2, r: a.height * 0.47 };
+}
+
+/** Une flèche légèrement courbe du bord d'un jeton à l'autre (jusqu'au cœur de la case pour un déplacement). */
+function flecheSvg(de: Zone, vers: Zone, genre: GenreTrait): string {
+  const dx = vers.x - de.x, dy = vers.y - de.y, d = Math.hypot(dx, dy);
+  if (d < 6) return '';
+  const ux = dx / d, uy = dy / d;
+  const e = Math.max(4.5, Math.min(10, de.r * 0.26));
+  const retrait = genre === 'deplacement' ? vers.r * 0.2 : vers.r * 0.86;
+  const a = { x: de.x + ux * Math.min(de.r * 0.5, d / 3), y: de.y + uy * Math.min(de.r * 0.5, d / 3) };
+  const b = { x: vers.x - ux * Math.min(retrait, d / 3), y: vers.y - uy * Math.min(retrait, d / 3) };
+  const bombe = Math.min(d * 0.1, de.r);
+  const c = { x: (a.x + b.x) / 2 - uy * bombe, y: (a.y + b.y) / 2 + ux * bombe };
+  const tl = Math.hypot(b.x - c.x, b.y - c.y) || 1;
+  const tx = (b.x - c.x) / tl, ty = (b.y - c.y) / tl;
+  const base = { x: b.x - tx * e * 2.5, y: b.y - ty * e * 2.5 };
+  const n = (z: number) => z.toFixed(1);
+  const chemin = `M${n(a.x)} ${n(a.y)} Q${n(c.x)} ${n(c.y)} ${n(base.x)} ${n(base.y)}`;
+  const pointe = `${n(b.x)},${n(b.y)} ${n(base.x - ty * e * 1.55)},${n(base.y + tx * e * 1.55)} ${n(base.x + ty * e * 1.55)},${n(base.y - tx * e * 1.55)}`;
+  return `<g class="fleche ${genre}"><path class="bord" d="${chemin}" stroke-width="${n(e + 3.5)}"/><path class="trait" d="${chemin}" stroke-width="${n(e)}" pathLength="1"/>`
+    + `<polygon points="${pointe}"/><circle cx="${n(a.x)}" cy="${n(a.y)}" r="${n(e * 0.8)}"/></g>`;
+}
+
+function marqueSvg(z: Zone, genre: string): string {
+  const n = (v: number) => v.toFixed(1);
+  const k = z.r * 0.42;
+  const croix = genre === 'mort' ? `<path d="M${n(z.x - k)} ${n(z.y - k)} L${n(z.x + k)} ${n(z.y + k)} M${n(z.x + k)} ${n(z.y - k)} L${n(z.x - k)} ${n(z.y + k)}"/>` : '';
+  return `<g class="marque ${genre}"><circle cx="${n(z.x)}" cy="${n(z.y)}" r="${n(z.r * 1.04)}"/>${croix}</g>`;
+}
+
+/** Trace des flèches et des marques par-dessus l'écran ; `vif` : sans le tracé progressif (pendant un glissement). */
+function tracer(traits: { de: Zone; vers: Zone; genre: GenreTrait }[], marques: { ou: Zone; genre: string }[] = [], vif = false): void {
+  fleches.setAttribute('class', vif ? 'vif' : '');
+  fleches.innerHTML = marques.map((m) => marqueSvg(m.ou, m.genre)).join('') + traits.map((t) => flecheSvg(t.de, t.vers, t.genre)).join('');
+}
+
+function effacerFleches(): void {
+  if (fleches.childElementCount) fleches.innerHTML = '';
+}
+
+// ---------------------------------------------------------------- historique : cartes et flèches au survol d'une ligne
+
+const histoire = document.createElement('div');
+histoire.id = 'histoire';
+document.body.appendChild(histoire);
+let ligneMontree = -1;
+
+/** Carte d'une ligne du journal : le pion tel qu'il est (ou tel qu'on l'a vu en dernier), sinon la carte du modèle. */
+function carteDeRef(v: Vue, r: RefCarte): string {
+  if (r.uid) {
+    const p = pionVue(v, r.uid) ?? pionsVus.get(r.uid);
+    if (p) return carteHtml(fichePion(p, MODELES.get(p.modele), JETONS.get(p.modele)?.nom, FAMILLES_JETONS.get(p.modele)), { largeur: '100%' });
+  }
+  const m = MODELES.get(r.modele);
+  if (!m) return '';
+  const b = r.uid ? v.batiments.find((z) => z.uid === r.uid) : undefined;
+  const fiche = ficheModele(m, v.options.coutAmelioration);
+  return carteHtml(b ? { ...fiche, pv: b.pv, pvMax: b.pvMax, niveau: b.niveau } : fiche, { largeur: '100%' });
+}
+
+function montrerLigne(el: HTMLElement, force = false): void {
+  const v = message?.vue;
+  const i = Number(el.dataset.ligne);
+  const l = journal[i];
+  if (!v || !l || glisse?.actif) return;
+  if (ligneMontree === i && !force) return;
+  ligneMontree = i;
+  app.querySelectorAll('.journal p.survolee').forEach((p) => p.classList.remove('survolee'));
+  el.classList.add('survolee');
+  const traits: { de: Zone; vers: Zone; genre: GenreTrait }[] = [];
+  const marques: { ou: Zone; genre: string }[] = [];
+  for (const m of l.marques ?? []) { const ou = zoneDe(m.ou); if (ou) marques.push({ ou, genre: m.genre }); }
+  // La cible de chaque flèche est cerclée, pour qu'on voie qui l'action touche.
+  for (const t of l.traits ?? []) {
+    const de = zoneDe(t.de), vers = zoneDe(t.vers);
+    if (de && vers) { traits.push({ de, vers, genre: t.genre }); marques.push({ ou: vers, genre: t.genre }); }
+  }
+  tracer(traits, marques);
+  const cartes = (l.cartes ?? []).map((c) => carteDeRef(v, c)).filter(Boolean);
+  if (!cartes.length) { histoire.classList.remove('visible'); return; }
+  const colonne = app.querySelector('.colonne.gauche')?.getBoundingClientRect();
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const marge = 0.6 * rem;
+  const dispo = (colonne?.width ?? 20 * rem) - 2 * marge;
+  // Une ou deux cartes tiennent dans la colonne de gauche, sans couvrir le plateau où sont les flèches.
+  const largeur = Math.min(13.5 * rem, cartes.length <= 2 ? (dispo - (cartes.length - 1) * marge) / cartes.length : 11 * rem);
+  histoire.innerHTML = cartes.map((c) => `<div class="carte-histoire" style="width:${largeur.toFixed(1)}px">${c}</div>`).join('');
+  ajusterTextes(histoire);
+  const r = el.getBoundingClientRect();
+  const h = largeur * 448 / 320;
+  // Sous la ligne quand il y a la place (dans le journal déplié, elle couvre alors des lignes plus anciennes), sinon au-dessus.
+  const dessous = r.bottom + marge;
+  histoire.style.left = `${(colonne?.left ?? 0) + marge}px`;
+  histoire.style.top = `${dessous + h <= innerHeight - 4 ? dessous : Math.max(4, r.top - marge - h)}px`;
+  histoire.classList.add('visible');
+}
+
+function cacherLigne(): void {
+  if (ligneMontree < 0) return;
+  ligneMontree = -1;
+  histoire.classList.remove('visible');
+  app.querySelectorAll('.journal p.survolee').forEach((p) => p.classList.remove('survolee'));
+  if (!glisse?.actif) effacerFleches();
+}
+
+// ---------------------------------------------------------------- glisser-déposer
+
+/**
+ * Glisser-déposer : un pion vers une case ou une cible, une carte de la main vers le plateau.
+ * Le jeton pris reste estompé à sa place ; son double suit le pointeur en douceur, se penche dans le mouvement et
+ * s'aimante sur la case visée ; une flèche relie l'origine à la cible. Lâché sur une case permise, il s'y pose et y
+ * reste jusqu'au rendu suivant ; lâché ailleurs, il revient à sa place. Une carte de pion ou de bâtiment se glisse
+ * sous la forme de son jeton, à la taille d'une case, pour ne rien cacher du plateau.
+ */
+interface Glisse {
+  type: 'pion' | 'carte';
+  uid: string;
+  pointeur: number;
+  x0: number; y0: number;
+  actif: boolean;
+  fantome?: HTMLElement;
+  /** Taille du double, place du pointeur, place affichée (lissée), inclinaison et échelle en cours. */
+  l: number; h: number; px: number; py: number; x: number; y: number; angle: number; echelle: number;
+  /** Centre du jeton à sa place d'origine (retour, départ de la flèche). */
+  origine: Zone | null;
+  /** Élément visé ; `undefined` : à recalculer (après un rendu). */
+  cible: HTMLElement | null | undefined;
+  aimant: Point | null;
+  /** Un sort se tient en petit à côté du pointeur, qui montre où il sera lâché. */
+  sort: boolean;
+  image: number;
+}
+let glisse: Glisse | null = null;
 let ignorerClic = false;
+/** Jeton lâché sur sa case, gardé à l'écran jusqu'à ce que le plateau soit à jour. */
+let depot: { type: 'pion' | 'carte'; uid: string; el: HTMLElement; rect: DOMRect; minuteur: number } | null = null;
 
 function cibleSous(x: number, y: number): HTMLElement | null {
   const el = document.elementFromPoint(x, y) as HTMLElement | null;
@@ -2038,67 +2420,254 @@ function cibleSous(x: number, y: number): HTMLElement | null {
 }
 
 app.addEventListener('pointerdown', (ev) => {
-  if (ev.button !== 0 || !message) return;
+  if (ev.button !== 0 || !message || glisse || depot) return;
   const v = message.vue;
   const el = ev.target as HTMLElement;
   const pion = el.closest<HTMLElement>('.pion[data-uid]');
   const carte = el.closest<HTMLElement>('.main-joueur .carte-jeu[data-uid]');
+  const base = { pointeur: ev.pointerId, x0: ev.clientX, y0: ev.clientY, actif: false, l: 0, h: 0, px: ev.clientX, py: ev.clientY, x: ev.clientX, y: ev.clientY, angle: 0, echelle: 1, origine: null, cible: undefined, aimant: null, sort: false, image: 0 };
   if (pion) {
     const p = v.pions.find((q) => q.uid === pion.dataset.uid);
-    if (p && deplacable(v, p)) glisse = { type: 'pion', uid: p.uid, x0: ev.clientX, y0: ev.clientY, actif: false };
+    if (p && deplacable(v, p)) glisse = { ...base, type: 'pion', uid: p.uid };
   } else if (carte && carte.dataset.action === 'carte' && enPhase(v, 'jeu') && v.joueurActif === session?.joueur && !v.decision && !v.pioche && !bloqueParPioche(v)) {
-    glisse = { type: 'carte', uid: carte.dataset.uid!, x0: ev.clientX, y0: ev.clientY, actif: false };
+    glisse = { ...base, type: 'carte', uid: carte.dataset.uid! };
   }
 });
+
+/** Le glissement commence : la chose prise devient la sélection, son double est créé et suit le pointeur. */
+function commencerGlisse(g: Glisse): void {
+  g.actif = true;
+  selection = { type: g.type, uid: g.uid };
+  effacerSurvol();
+  cacherApercu();
+  cacherLigne();
+  cacherInfobulle();
+  rendre();
+  const v = message!.vue;
+  const f = document.createElement('div');
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  if (g.type === 'pion') {
+    const el = app.querySelector<HTMLElement>(`.pion[data-uid="${g.uid}"]`);
+    const r = el?.getBoundingClientRect();
+    const copie = el?.cloneNode(true) as HTMLElement | undefined;
+    if (copie) {
+      for (const attribut of ['style', 'data-uid', 'data-action', 'aria-label']) copie.removeAttribute(attribut);
+      copie.className = `pion${copie.classList.contains('large') ? ' large' : ''}`;
+      f.append(copie);
+    }
+    f.className = 'fantome de-pion';
+    g.l = r?.width ?? 4 * rem; g.h = r?.height ?? 4 * rem;
+    if (r) g.origine = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.height / 2 };
+  } else {
+    const el = app.querySelector<HTMLElement>(`.main-joueur .carte-jeu[data-uid="${g.uid}"]`);
+    const r = el?.getBoundingClientRect();
+    const c = v.main.find((x) => x.uid === g.uid);
+    const m = c && MODELES.get(c.modele);
+    const moi = session?.joueur ?? 0;
+    const familles = m ? famillesCadre({ famille: m.deck, coutFaveurs: m.coutFaveurs }) : [];
+    const uneCase = app.querySelector('.case')?.getBoundingClientRect();
+    const niche = app.querySelector('.emplacement')?.getBoundingClientRect();
+    if (m?.categorie === 'Pion' && uneCase) {
+      f.className = 'fantome de-pion';
+      f.innerHTML = `<div class="pion${m.largeur > 1 ? ' large' : ''}">${jetonPion({ camp: matiere(moi), familles, atk: m.atk, pv: m.pv, motsCles: m.motsCles, cases: m.largeur })}</div>`;
+      g.l = uneCase.width * (m.largeur - 0.06); g.h = uneCase.height * 0.94;
+    } else if (m?.categorie === 'Bâtiment' && niche && m.pv !== null) {
+      f.className = 'fantome de-batiment';
+      f.innerHTML = jetonBatiment({ camp: matiere(moi), familles, niveau: 1, pv: m.pv, motsCles: m.motsCles });
+      g.l = g.h = niche.width;
+    } else {
+      f.className = 'fantome de-sort';
+      f.innerHTML = c ? carteDe(c, { largeur: '100%' }) : '';
+      g.l = 5.8 * rem; g.h = g.l * 448 / 320;
+      g.sort = true;
+    }
+    if (r) g.origine = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 };
+  }
+  Object.assign(f.style, { width: `${g.l}px`, height: `${g.h}px` });
+  // Hors du plateau, les tailles mesurées sur lui (rubans des Empereurs) n'ont plus leur repère : il est transmis au double.
+  f.style.setProperty('--cq', `${((app.querySelector('.table')?.getBoundingClientRect().width ?? 500) / 100).toFixed(2)}px`);
+  if (g.origine && g.type === 'pion') { g.x = g.origine.x; g.y = g.origine.y; }
+  document.body.append(f);
+  ajusterTextes(f);
+  document.body.classList.add('glisse-en-cours');
+  try { app.setPointerCapture(g.pointeur); } catch { /* pointeur déjà relâché */ }
+  g.fantome = f;
+  reprendreGlisse(g);
+  g.image = requestAnimationFrame(animerGlisse);
+}
+
+/** Après un rendu pendant un glissement : la chose prise est de nouveau estompée, la cible est à recalculer. */
+function reprendreGlisse(g: Glisse): void {
+  const el = g.type === 'pion' ? app.querySelector(`.pion[data-uid="${g.uid}"]`) : app.querySelector(`.main-joueur .carte-jeu[data-uid="${g.uid}"]`);
+  el?.classList.add('souleve');
+  g.cible = undefined;
+}
+
+const placeFantome = (g: Glisse, x: number, y: number, angle: number, echelle: number) =>
+  `translate(${(x - g.l / 2).toFixed(1)}px, ${(y - g.h / 2).toFixed(1)}px) rotate(${angle.toFixed(2)}deg) scale(${echelle.toFixed(3)})`;
+
+/** À chaque image : le double rejoint en douceur le pointeur ou la case qui l'aimante, et se penche dans le mouvement. */
+function animerGlisse(): void {
+  const g = glisse;
+  if (!g?.actif || !g.fantome) return;
+  if (g.cible === undefined) viserGlisse(g);
+  const but = g.aimant ?? (g.sort ? { x: g.px + g.l * 0.64, y: g.py + g.h * 0.64 } : { x: g.px, y: g.py });
+  const vif = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const k = vif ? 1 : g.aimant ? 0.3 : 0.45;
+  const dx = but.x - g.x;
+  g.x += dx * k;
+  g.y += (but.y - g.y) * k;
+  g.angle += ((vif ? 0 : Math.max(-13, Math.min(13, dx * 0.3))) - g.angle) * 0.22;
+  g.echelle += ((g.aimant ? 1.03 : g.sort ? 1 : 1.16) - g.echelle) * 0.28;
+  g.fantome.style.transform = placeFantome(g, g.x, g.y, g.angle, g.echelle);
+  g.fantome.classList.toggle('aimante', !!g.aimant);
+  g.image = requestAnimationFrame(animerGlisse);
+}
+
+/** Ce que vise le pointeur : la case ou la cible s'éclaire, le double s'y aimante, la flèche et la prévision suivent. */
+function viserGlisse(g: Glisse): void {
+  const v = message?.vue;
+  const sous = cibleSous(g.px, g.py);
+  if (sous === g.cible) return;
+  g.cible = sous;
+  g.aimant = null;
+  app.querySelectorAll('.survol-depot').forEach((el) => el.classList.remove('survol-depot'));
+  montrerEmpreinte(sous);
+  effacerFleches();
+  const i = v && sous ? intentionSur(v, sous) : null;
+  if (!v || !sous || !i) { prevision.classList.remove('visible'); return; }
+  sous.classList.add('survol-depot');
+  const a = i.action;
+  const r = sous.getBoundingClientRect();
+  let zone: Zone | null = null;
+  if (a.type === 'deplacer') zone = zoneDe({ ...a.vers, l: v.pions.find((p) => p.uid === g.uid)?.largeur ?? 1 });
+  else if (a.type === 'jouer_carte' && a.case) zone = zoneDe({ ...a.case, l: indications(v).largeurPose });
+  else if (a.type === 'jouer_carte' && a.colonne !== undefined && session?.joueur !== null && session?.joueur !== undefined) zone = zoneDe({ joueur: session.joueur, colonne: a.colonne });
+  const vers: Zone = zone ?? { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.height / 2 };
+  if (a.type === 'attaquer' && g.origine) {
+    // Une attaque ne déplace pas le pion : son double revient près de sa place, penché vers la cible qu'il laisse visible.
+    const d = Math.hypot(vers.x - g.origine.x, vers.y - g.origine.y) || 1;
+    const pas = Math.min(g.origine.r * 0.7, d * 0.3) / d;
+    g.aimant = { x: g.origine.x + (vers.x - g.origine.x) * pas, y: g.origine.y + (vers.y - g.origine.y) * pas };
+  } else if (zone) g.aimant = { x: zone.x, y: zone.y };
+  if (g.type === 'pion' && g.origine) tracer([{ de: g.origine, vers, genre: a.type === 'attaquer' ? 'attaque' : 'deplacement' }], [], true);
+  // La prévision se tient à côté de la cible, pas sous le pointeur ; un simple déplacement sans conséquence n'en a pas.
+  const lignes = a.type === 'jouer_carte' ? [] : prevoir(v, a);
+  if (!lignes.length && a.type !== 'attaquer') { prevision.classList.remove('visible'); return; }
+  prevision.innerHTML = `<strong>${echapper(i.titre)}</strong>${lignes.map((l) => `<span>${l}</span>`).join('')}${a.type === 'attaquer' && !lignes.length ? '<span>Aucun dégât prévu.</span>' : ''}`;
+  placer(prevision, vers.x, vers.y, vers.r + 14);
+  prevision.classList.add('visible');
+}
 
 document.addEventListener('pointermove', (ev) => {
-  if (!glisse) return;
-  if (!glisse.actif) {
-    if (Math.hypot(ev.clientX - glisse.x0, ev.clientY - glisse.y0) < 8) return;
-    glisse.actif = true;
-    selection = { type: glisse.type, uid: glisse.uid };
-    effacerSurvol();
-    cacherApercu();
-    rendre();
-    const f = document.createElement('div');
-    f.className = `fantome ${glisse.type}`;
-    const v = message!.vue;
-    if (glisse.type === 'pion') {
-      f.innerHTML = app.querySelector(`.pion[data-uid="${glisse.uid}"]`)?.outerHTML ?? '';
-    } else {
-      const c = v.main.find((x) => x.uid === glisse!.uid);
-      f.innerHTML = c ? carteDe(c, { largeur: '7rem' }) : '';
-    }
-    document.body.append(f);
-    document.body.classList.add('glisse-en-cours');
-    glisse.fantome = f;
+  const g = glisse;
+  if (!g || ev.pointerId !== g.pointeur) return;
+  if (!g.actif) {
+    if (Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) < 6) return;
+    commencerGlisse(g);
   }
-  glisse.fantome!.style.left = `${ev.clientX}px`;
-  glisse.fantome!.style.top = `${ev.clientY}px`;
-  const sous = cibleSous(ev.clientX, ev.clientY);
-  montrerPrevision(sous, ev.clientX, ev.clientY);
-  montrerEmpreinte(sous);
+  g.px = ev.clientX; g.py = ev.clientY;
+  viserGlisse(g);
 });
 
-document.addEventListener('pointerup', (ev) => {
+/** Fin du glissement. `ou` : le point où le pointeur est relâché ; null : annulé (Échap, pointeur perdu). */
+function lacherGlisse(ou: Point | null): void {
   const g = glisse;
   glisse = null;
-  if (!g?.actif) return;
-  g.fantome?.remove();
+  if (!g?.actif || !g.fantome) return;
+  cancelAnimationFrame(g.image);
+  try { app.releasePointerCapture(g.pointeur); } catch { /* déjà relâché */ }
   document.body.classList.remove('glisse-en-cours');
   prevision.classList.remove('visible');
+  effacerFleches();
+  app.querySelectorAll('.survol-depot, .empreinte').forEach((el) => el.classList.remove('survol-depot', 'empreinte'));
   ignorerClic = true;
   setTimeout(() => { ignorerClic = false; }, 60);
   const v = message?.vue;
-  const cible = cibleSous(ev.clientX, ev.clientY);
+  const cible = ou ? cibleSous(ou.x, ou.y) : null;
   const i = v && cible ? intentionSur(v, cible) : null;
-  if (i) { void envoyer(i.action); return; }
-  // Un sort lâché sur le plateau : il est joué (s'il demande une cible, le choix suit).
-  if (g.type === 'carte' && v && (document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null)?.closest('.table')) {
-    const c = v.main.find((x) => x.uid === g.uid);
-    if (c && MODELES.get(c.modele)?.categorie === 'Sort') { void envoyer({ type: 'jouer_carte', carte: g.uid, ...xSiBesoin(g.uid) }); return; }
+  if (i?.action.type === 'attaquer') {
+    // Le pion n'a pas bougé : son double s'efface, l'attaque part du vrai jeton.
+    const f = g.fantome;
+    f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 90, fill: 'forwards' }).onfinish = () => f.remove();
+    void envoyer(i.action);
+    return;
   }
-  rendre();
+  if (i) { poserFantome(g, i.action, g.aimant ?? { x: g.x, y: g.y }); return; }
+  // Un sort lâché sur le plateau : il est joué (s'il demande une cible, le choix suit).
+  if (g.sort && v && ou && (document.elementFromPoint(ou.x, ou.y) as HTMLElement | null)?.closest('.table')) {
+    poserFantome(g, { type: 'jouer_carte', carte: g.uid, ...xSiBesoin(g.uid) }, { x: g.x, y: g.y });
+    return;
+  }
+  revenirFantome(g);
+}
+
+/** Dépôt accepté : le double se pose à plat sur sa case, puis l'action part ; il reste là jusqu'au rendu suivant. */
+function poserFantome(g: Glisse, action: Intention, but: Point): void {
+  const f = g.fantome!;
+  f.classList.add('pose');
+  const fin = placeFantome(g, but.x, but.y, 0, 1);
+  const duree = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 110;
+  f.animate([{ transform: f.style.transform }, { transform: fin }], { duration: duree, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+  f.style.transform = fin;
+  depot = { type: g.type, uid: g.uid, el: f, rect: new DOMRect(but.x - g.l / 2, but.y - g.h / 2, g.l, g.h), minuteur: 0 };
+  const d = depot;
+  d.minuteur = window.setTimeout(async () => {
+    const accepte = await envoyer(action);
+    if (depot !== d) return;
+    // Refusé : le double disparaît et le plateau est redessiné. Accepté : il attend le message du serveur, pas plus de 3 s.
+    if (!accepte) { retirerDepot(); rendre(); return; }
+    d.minuteur = window.setTimeout(() => { if (depot === d) { retirerDepot(); rendre(); } }, 3000);
+  }, duree);
+}
+
+/** Avant le rendu qui suit un dépôt : le jeton posé part de l'endroit où il a été lâché, sans voler ni réapparaître. */
+function reprendreDepot(avant: Instantane, evenements: Evenement[]): void {
+  const d = depot;
+  if (!d) return;
+  if (d.type === 'pion') { avant.objets.set(d.uid, d.rect); return; }
+  const ev = evenements.find((e) => e.type === 'carte_jouee' && e.carte.uid === d.uid);
+  if (ev?.type !== 'carte_jouee') return;
+  const pose = ev.pion ?? ev.batiment;
+  const enMain = avant.main.get(d.uid);
+  if (pose) { avant.objets.set(pose, d.rect); outilsAnimation.posees.add(d.uid); }
+  else if (enMain) enMain.rect = d.rect;
+}
+
+function retirerDepot(): void {
+  if (!depot) return;
+  clearTimeout(depot.minuteur);
+  depot.el.remove();
+  depot = null;
+}
+
+/** Dépôt refusé ou annulé : le double revient à sa place, puis le plateau est redessiné. */
+function revenirFantome(g: Glisse): void {
+  const f = g.fantome!;
+  const fin = () => {
+    f.remove();
+    if (g.type === 'carte' && selection?.type === 'carte' && selection.uid === g.uid) selection = null;
+    if (!glisse) rendre();
+  };
+  const o = g.origine;
+  if (!o || matchMedia('(prefers-reduced-motion: reduce)').matches) { fin(); return; }
+  const d = Math.hypot(o.x - g.x, o.y - g.y);
+  const retour = f.animate([{ transform: f.style.transform, opacity: 1 }, { transform: placeFantome(g, o.x, o.y, 0, 1), opacity: g.type === 'carte' ? 0.4 : 1 }],
+    { duration: Math.min(320, 140 + d * 0.35), easing: 'cubic-bezier(.3, .9, .3, 1)', fill: 'forwards' });
+  retour.onfinish = fin;
+  retour.oncancel = fin;
+}
+
+document.addEventListener('pointerup', (ev) => {
+  if (!glisse || ev.pointerId !== glisse.pointeur) return;
+  if (!glisse.actif) { glisse = null; return; }
+  lacherGlisse({ x: ev.clientX, y: ev.clientY });
+});
+
+document.addEventListener('pointercancel', (ev) => {
+  if (!glisse || ev.pointerId !== glisse.pointeur) return;
+  if (!glisse.actif) { glisse = null; return; }
+  lacherGlisse(null);
 });
 
 app.addEventListener('mouseover', (ev) => {
@@ -2111,6 +2680,8 @@ app.addEventListener('mouseover', (ev) => {
   const cible = t.closest<HTMLElement>('[data-action="case"], [data-action="pion"], [data-action="emplacement"]');
   montrerPrevision(cible, ev.clientX, ev.clientY);
   montrerEmpreinte(t.closest<HTMLElement>('.case'));
+  const ligne = t.closest<HTMLElement>('.journal p[data-ligne]');
+  if (ligne) montrerLigne(ligne);
 });
 
 app.addEventListener('mousemove', (ev) => {
@@ -2127,17 +2698,56 @@ app.addEventListener('mouseout', (ev) => {
   if (objet && !objet.contains(vers)) cacherApercu();
   const cible = t.closest<HTMLElement>('[data-action="case"], [data-action="pion"], [data-action="emplacement"]');
   if (cible && !cible.contains(vers) && !glisse?.actif) { prevision.classList.remove('visible'); cible.classList.remove('survol-depot'); }
+  const ligne = t.closest<HTMLElement>('.journal p[data-ligne]');
+  if (ligne && !ligne.contains(vers)) cacherLigne();
 });
 
-/** Après chaque rendu : textes des cartes ajustés, survol en cours retracé, chrono remis à l'heure. */
+/**
+ * Le rendu réécrit toute la page : sans précaution, chaque animation d'entrée (écran qui apparaît, main distribuée,
+ * carte posée à gauche, surcouche) rejouerait à chaque clic, et l'écran clignoterait. Chaque élément animé a donc une
+ * clé ; s'il était déjà là au rendu précédent, son animation d'entrée est coupée.
+ */
+const ENTREES: [string, (el: HTMLElement) => string][] = [
+  ['.partie', () => session?.code ?? ''],
+  ['.fente > .carte-jeu', () => (selection ? `${selection.type}:${selection.uid}` : '')],
+  ['.place-main', (el) => el.querySelector<HTMLElement>('[data-uid]')?.dataset.uid ?? ''],
+  ['.surcouche, .draft', () => cleSurcouche],
+  ['.cartes-draft .porte-carte', (el) => `${cleSurcouche}:${el.querySelector<HTMLElement>('[data-uid]')?.dataset.uid ?? el.style.getPropertyValue('--i')}`],
+  ['.grand-deck', (el) => `${cleSurcouche}:${el.dataset.deck}`],
+  ['.bandeau-choix', (el) => el.querySelector('h2')?.textContent ?? ''],
+  ['.panneau-partie, .panneau', () => panneau?.genre ?? ''],
+  ['.tiroir', () => 'bac'],
+  ['.journal p.recente', () => String(journal.length)],
+  ['.main-joueur .eventail', (el) => (el.parentElement?.classList.contains('pose') ? 'pose' : 'repos')],
+];
+let dejaLa = new Set<string>();
+
+function calmerEntrees(): void {
+  const vus = new Set<string>();
+  ENTREES.forEach(([selecteur, cle], i) => {
+    for (const el of app.querySelectorAll<HTMLElement>(selecteur)) {
+      const k = `${i}|${el.classList[0]}|${cle(el)}`;
+      if (dejaLa.has(k)) el.classList.add('deja-la');
+      vus.add(k);
+    }
+  });
+  dejaLa = vus;
+}
+
+/** Après chaque rendu : animations d'entrée calmées, textes des cartes ajustés, survol en cours retracé, chrono remis à l'heure. */
 function apresRendu(): void {
+  calmerEntrees();
   ajusterTextes(app);
   const s = survole;
   survole = null;
   const sous = app.querySelector<HTMLElement>('.pion:hover, [data-apercu]:hover');
   if (s && app.querySelector(`.pion[data-uid="${s}"]:hover`)) montrerSurvol(s);
   if (sous) montrerApercu(sous);
-  if (!glisse?.actif) prevision.classList.remove('visible');
+  if (glisse?.actif) reprendreGlisse(glisse);
+  else prevision.classList.remove('visible');
+  const ligne = glisse?.actif ? null : app.querySelector<HTMLElement>('.journal p[data-ligne]:hover');
+  if (ligne) montrerLigne(ligne, true);
+  else cacherLigne();
   battreChrono();
 }
 

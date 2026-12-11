@@ -16,6 +16,8 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
   animation: entree-partie .7s ease both;
 }
 @keyframes entree-partie { from { opacity: 0; } }
+/* Déjà présent au rendu précédent (main.ts, calmerEntrees) : pas d'animation d'entrée rejouée. */
+.deja-la { animation: none !important; }
 /* Lumière de la table : une lueur chaude tombe sur le plateau, les bords de l'écran restent dans l'ombre. */
 .partie::before {
   content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
@@ -82,7 +84,7 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .colonne { grid-row: 2; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: clip; }
 .colonne.gauche { grid-column: 1; align-items: flex-start; gap: 1.3rem; padding: .6rem 1.6rem 0 2.6rem; }
 .colonne.droite { grid-column: 3; align-items: flex-end; gap: 1.6rem; padding: 1rem 2.6rem 0 1.6rem; }
-.fente-carte { --l-fente: min(17.5rem, 100%, calc((var(--h-table) - 9.5rem) * 320 / 448)); width: var(--l-fente); flex: none; display: flex; flex-direction: column; gap: .6rem; }
+.fente-carte { --l-fente: min(21rem, 100%, calc((var(--h-table) - 9.5rem) * 320 / 448)); width: var(--l-fente); flex: none; display: flex; flex-direction: column; gap: .6rem; }
 .fente { position: relative; width: 100%; aspect-ratio: 320 / 448; }
 .fente > .carte-jeu { animation: poser-carte .32s var(--aisance) both; cursor: zoom-in; box-shadow: 0 .3rem .7rem rgba(0, 0, 0, .6), 0 1rem 2.4rem rgba(0, 0, 0, .5), 0 0 2.6rem rgba(201, 169, 106, .12); }
 @keyframes poser-carte { from { opacity: 0; transform: translateY(.5rem) scale(.975); } }
@@ -101,10 +103,13 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .modificateurs { margin: 0; padding-left: 1.1rem; font-size: .9rem; font-style: italic; color: var(--ui-or); }
 .outils-bac { margin-top: .2rem; padding-top: .45rem; border-top: 1px dashed var(--filet-doux); }
 .outils-bac h3 { font-size: .8rem; letter-spacing: .14em; color: var(--ui-texte-desactive); margin-bottom: .3rem; }
-.dernieres-actions { width: min(17.5rem, 100%); flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding-bottom: .6rem; -webkit-mask-image: linear-gradient(#000 calc(100% - 1.6rem), transparent); mask-image: linear-gradient(#000 calc(100% - 1.6rem), transparent); }
+.dernieres-actions { width: min(21rem, 100%); flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding-bottom: .6rem; -webkit-mask-image: linear-gradient(#000 calc(100% - 1.6rem), transparent); mask-image: linear-gradient(#000 calc(100% - 1.6rem), transparent); }
 .dernieres-actions .journal { display: flex; flex-direction: column; gap: .28rem; min-height: 0; }
 .dernieres-actions .journal p { color: var(--ui-texte-desactive); line-height: 1.25; transition: color .4s ease; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: none; }
 .dernieres-actions .journal p.recente { color: var(--ui-texte); animation: nouvelle-ligne .45s var(--aisance) both; }
+/* Ligne qui a des cartes ou des lieux à montrer : au survol, ses cartes s'affichent et des flèches la situent sur le plateau. */
+.dernieres-actions .journal p.a-voir { cursor: help; border-left: 2px solid transparent; padding-left: .45rem; margin-left: -.55rem; transition: color .15s ease, border-color .15s ease, background-color .15s ease; }
+.dernieres-actions .journal p.a-voir:hover, .dernieres-actions .journal p.survolee { color: var(--ui-or-clair); border-left-color: var(--ui-or); background: rgba(201, 169, 106, .1); }
 @keyframes nouvelle-ligne { from { opacity: 0; transform: translateX(-.5rem); } }
 .dernieres-actions.ouvert .journal p { display: block; }
 /* Journal déplié : la carte se fait petite pour lui laisser la colonne. */
@@ -186,6 +191,14 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .pion.large::before, .pion.large::after { border-radius: 16cqw / 50%; }
 .pion:hover { transform: translateY(-3%) scale(1.05); filter: brightness(1.08); z-index: 3; }
 .pion.deplacable { cursor: grab; }
+/* Empereurs : le vrai porte une lueur d'or, le leurre reste terne (le dessin du jeton fait le reste : étoile ou masque à 12 h). */
+.pion.empereur.vrai .jeton { filter: drop-shadow(0 0 1.1cqw rgba(244, 221, 150, .95)) drop-shadow(0 .5cqw .8cqw rgba(0, 0, 0, .55)); }
+.pion.empereur.leurre .jeton { filter: saturate(.75) drop-shadow(0 .5cqw .8cqw rgba(0, 0, 0, .55)); }
+/* Et, pour son propriétaire seulement, un ruban sous le jeton : « Vrai » en or, « Leurre » en étain. */
+.pion .ruban { position: absolute; left: 50%; bottom: -11%; translate: -50% 0; z-index: 3; padding: 0 calc(1 * var(--cq, 1cqw)); font-family: var(--police-titre); font-size: calc(2.15 * var(--cq, 1cqw)); line-height: 1.4; letter-spacing: .08em; white-space: nowrap; color: var(--encre); border-radius: calc(.5 * var(--cq, 1cqw)); box-shadow: 0 0 0 1px rgba(30, 23, 18, .8), 0 calc(.3 * var(--cq, 1cqw)) calc(.7 * var(--cq, 1cqw)) rgba(0, 0, 0, .7); pointer-events: none; }
+.pion .ruban.vrai { background: var(--or-bijou); }
+.pion .ruban.leurre { background: var(--etain); }
+.fantome .passager { display: none; }
 .pion.fatigue .jeton { filter: brightness(.66) saturate(.7) drop-shadow(0 .5cqw .8cqw rgba(0, 0, 0, .55)); }
 /* Actif encore disponible ce tour : léger halo doré. */
 .pion.a-un-actif::before, .emplacement.a-un-actif::before, .emplacement.ameliorable::before { opacity: 1; background: var(--halo-actif); animation: halo-actif 2.6s ease-in-out infinite; }
@@ -226,7 +239,21 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .place-main { position: relative; pointer-events: auto; margin-left: var(--m, 0); transform: translateY(var(--y, 0)) rotate(var(--a, 0deg)); transform-origin: 50% 130%; transition: transform .26s var(--aisance), margin .26s var(--aisance); animation: distribuer .5s var(--aisance) both; }
 @keyframes distribuer { from { opacity: 0; transform: translateY(4rem) rotate(var(--a, 0deg)); } }
 .place-main .carte-jeu { transition: box-shadow .2s ease, filter .25s ease; }
-.place-main:hover, .place-main:has(.selection) { z-index: 60 !important; transform: translateY(calc(var(--h-main, var(--h-bas)) - 12.04rem - 1.1rem)) scale(1.62); transform-origin: 50% 100%; }
+.place-main:hover { z-index: 60 !important; transform: translateY(calc(var(--h-main, var(--h-bas)) - 12.04rem - 1.1rem)) scale(var(--zoom-main, 1.85)); transform-origin: 50% 100%; }
+@media (max-height: 800px) { .place-main { --zoom-main: 1.62; } }
+/*
+  Pose en cours (carte choisie ou glissée) : la main s'abaisse et ne s'agrandit plus, pour que rien ne couvre le
+  plateau. La carte choisie reste relevée et cerclée d'or ; elle se lit en grand dans la colonne de gauche.
+*/
+.main-joueur.pose .eventail { translate: -50% 2.6rem; animation: abaisser-main .28s var(--aisance) both; }
+@keyframes abaisser-main { from { translate: -50% 0; } }
+.main-joueur.pose .place-main:hover { z-index: auto !important; transform: translateY(calc(var(--y, 0rem) - .7rem)) rotate(var(--a, 0deg)); transform-origin: 50% 130%; }
+.main-joueur.pose .place-main:hover + .place-main { margin-left: var(--m, 0); }
+.main-joueur.pose .place-main:has(.selection) { z-index: 60 !important; transform: translateY(calc(var(--y, 0rem) - 1.5rem)) rotate(var(--a, 0deg)); transform-origin: 50% 130%; }
+.main-joueur.pose .carte-jeu:not(.selection) { filter: brightness(.58) saturate(.7) !important; }
+.main-joueur .carte-jeu.souleve { opacity: .32; }
+body.glisse-en-cours .place-main { pointer-events: none; }
+.pion.deplacable, .main-joueur .carte-jeu { touch-action: none; }
 .place-main:hover + .place-main { margin-left: calc(var(--m, 0rem) + 2.6rem); }
 .place-main:hover .carte-jeu { box-shadow: 0 .6rem 2.2rem #000, 0 0 2rem rgba(244, 221, 150, .2); }
 .mon-tour .main-joueur:not(.defausse) .carte-jeu:not(.jouable) { filter: brightness(.74) saturate(.8); }
@@ -356,10 +383,47 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 #prevision.visible { opacity: 1; }
 #prevision strong { font-family: var(--police-titre); font-weight: 400; letter-spacing: .05em; color: var(--ui-or-clair); }
 #prevision b { color: var(--hera-clair); }
-.fantome { position: fixed; z-index: 70; pointer-events: none; transform: translate(-50%, -50%) rotate(-4deg) scale(1.1); filter: drop-shadow(0 1rem 1.2rem #000); }
-.fantome.pion { width: 4.6rem; height: 4.6rem; }
-.fantome.pion .pion { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; transform: none; }
-.fantome.pion .pion::before, .fantome.pion .pion::after { display: none; }
+/*
+  Double de la chose glissée (main.ts, « glisser-déposer ») : il suit le pointeur par une transformation posée à
+  chaque image, soulevé au-dessus du plateau (ombre large), et se pose à plat quand une case l'aimante.
+*/
+.fantome { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; will-change: transform; filter: drop-shadow(0 1.1rem .9rem rgba(0, 0, 0, .7)); transition: filter .16s ease; }
+.fantome.aimante, .fantome.pose { filter: drop-shadow(0 .3rem .35rem rgba(0, 0, 0, .7)) drop-shadow(0 0 .7rem var(--lueur-or)); }
+.fantome.pose { filter: drop-shadow(0 .2rem .25rem rgba(0, 0, 0, .6)); }
+.fantome .jeton { filter: none; }
+.fantome.de-pion .pion { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; transform: none; cursor: grabbing; }
+.fantome.de-pion .pion::before, .fantome.de-pion .pion::after { display: none; }
+.fantome.de-batiment .jeton { width: 100%; height: 100%; }
+.fantome.de-sort { opacity: .95; }
+.fantome.de-sort .carte-jeu { box-shadow: 0 0 0 .1rem var(--ui-or-clair), 0 0 1.4rem var(--lueur-or); }
+/* La chose prise reste à sa place, estompée, tant que son double est en l'air. */
+.pion.souleve { opacity: .3; filter: grayscale(.7); transform: none !important; }
+.pion.souleve::before, .pion.souleve::after { display: none; }
+
+/* ------------------------------------------------------------------ flèches et marques sur le plateau, cartes de l'historique */
+#fleches { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 66; pointer-events: none; overflow: visible; }
+#fleches .fleche { color: var(--ui-or-clair); filter: drop-shadow(0 .12rem .25rem rgba(0, 0, 0, .7)); }
+#fleches .fleche.deplacement, #fleches .marque.deplacement { color: #8fb26a; }
+#fleches .fleche.soin, #fleches .marque.soin { color: var(--filitus-clair); }
+#fleches .fleche.attaque, #fleches .marque.attaque { color: #d46a6a; }
+#fleches .fleche path { fill: none; stroke-linecap: round; }
+#fleches .fleche .bord { stroke: rgba(21, 17, 14, .82); }
+#fleches .fleche .trait { stroke: currentColor; stroke-dasharray: 1; stroke-dashoffset: 0; animation: tracer-fleche .26s ease-out both; }
+#fleches .fleche polygon { fill: currentColor; stroke: rgba(21, 17, 14, .82); stroke-width: 1.5; stroke-linejoin: round; animation: pointer-fleche .26s ease-out both; }
+#fleches .fleche circle { fill: currentColor; stroke: rgba(21, 17, 14, .82); stroke-width: 1.5; }
+#fleches .marque { color: var(--ui-or-clair); }
+#fleches .marque.mort { color: var(--hera-clair); }
+#fleches .marque circle { fill: none; stroke: currentColor; stroke-width: 3; stroke-dasharray: 7 5; filter: drop-shadow(0 0 .3rem rgba(0, 0, 0, .9)); animation: cercler 6s linear infinite; transform-box: fill-box; transform-origin: center; }
+#fleches .marque path { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 .25rem #000); }
+#fleches.vif .trait, #fleches.vif polygon { animation: none; }
+@keyframes tracer-fleche { from { stroke-dashoffset: 1; } }
+@keyframes pointer-fleche { 0%, 55% { opacity: 0; } }
+@keyframes cercler { to { rotate: 360deg; } }
+#histoire { position: fixed; z-index: 67; display: flex; gap: .6rem; pointer-events: none; opacity: 0; translate: 0 .4rem; transition: opacity .12s ease, translate .2s var(--aisance); }
+#histoire.visible { opacity: 1; translate: 0 0; }
+#histoire .carte-histoire { flex: none; border-radius: 4.69% / 3.35%; box-shadow: 0 .4rem 1rem rgba(0, 0, 0, .75), 0 1.2rem 2.6rem rgba(0, 0, 0, .6), 0 0 0 1px var(--filet); }
+#histoire .carte-histoire + .carte-histoire { position: relative; }
+@media (prefers-reduced-motion: reduce) { #fleches .trait, #fleches polygon, #fleches .marque circle { animation: none; } }
 
 /* ------------------------------------------------------------------ mort d'un pion ou d'un bâtiment */
 .mort { position: fixed; z-index: 60; pointer-events: none; }

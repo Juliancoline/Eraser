@@ -8,6 +8,11 @@
 @font-face { font-family: 'EB Garamond'; src: url(./polices/eb-garamond-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'EB Garamond'; src: url(./polices/eb-garamond-latin-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: 'EB Garamond'; src: url(./polices/eb-garamond-latin-700-normal.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+/* Graisse 500 : le texte des cartes, plus lisible en petit que la 400. */
+@font-face { font-family: 'EB Garamond'; src: url(./polices/eb-garamond-latin-500-normal.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'EB Garamond'; src: url(./polices/eb-garamond-latin-500-italic.woff2) format('woff2'); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: 'EB Garamond'; src: url(./polices/eb-garamond-latin-ext-500-normal.woff2) format('woff2'); font-weight: 500; font-display: swap; unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'EB Garamond'; src: url(./polices/eb-garamond-latin-ext-500-italic.woff2) format('woff2'); font-weight: 500; font-style: italic; font-display: swap; unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'EB Garamond'; src: url(./polices/eb-garamond-latin-ext-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'EB Garamond'; src: url(./polices/eb-garamond-latin-ext-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'EB Garamond'; src: url(./polices/eb-garamond-latin-ext-700-normal.woff2) format('woff2'); font-weight: 700; font-display: swap; unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -159,12 +164,12 @@ input[type=number].x { width: 4.2em; }
 .carte-jeu .type {
   position: absolute; left: calc(64 * var(--u)); top: calc(51 * var(--u)); width: calc(204 * var(--u)); height: calc(17 * var(--u)); overflow: hidden;
   white-space: nowrap; text-overflow: ellipsis; text-align: center; pointer-events: none;
-  font-family: var(--police-texte); font-style: italic; font-size: calc(12.5 * var(--u)); line-height: calc(17 * var(--u)); color: #4a3826;
+  font-family: var(--police-texte); font-style: italic; font-weight: 500; font-size: calc(13.5 * var(--u)); line-height: calc(17 * var(--u)); color: #2e2114;
 }
 .carte-jeu .texte {
   position: absolute; left: calc(29 * var(--u)); width: calc(262 * var(--u)); top: calc(300 * var(--u)); height: calc(96 * var(--u));
   display: flex; flex-direction: column; justify-content: center;
-  font-family: var(--police-texte); font-size: calc(var(--taille, 14) * var(--u)); line-height: 1.24; color: var(--encre);
+  font-family: var(--police-texte); font-weight: 500; font-size: calc(var(--taille, 16) * var(--u)); line-height: 1.2; color: #120c07;
 }
 .carte-jeu.gabarit-sort .texte { top: calc(248 * var(--u)); height: calc(176 * var(--u)); }
 .carte-jeu.gabarit-batiment .texte { top: calc(248 * var(--u)); height: calc(148 * var(--u)); }
@@ -183,7 +188,7 @@ input[type=number].x { width: 4.2em; }
   background: var(--encre); color: var(--ui-or-clair); opacity: 0; translate: 0 .3em; transition: opacity .14s ease, translate .14s var(--aisance);
 }
 .carte-jeu .ligne.actif.etat-disponible:hover .bulle-activer, .carte-jeu .ligne.actif.etat-disponible:focus-visible .bulle-activer { opacity: 1; translate: 0 0; }
-.carte-jeu .ligne.actif.etat-utilise, .carte-jeu .ligne.actif.etat-refuse { color: #9a8c76; }
+.carte-jeu .ligne.actif.etat-utilise, .carte-jeu .ligne.actif.etat-refuse { color: #7d6f5a; }
 .carte-jeu .mention { display: block; text-align: right; font-style: italic; font-size: .85em; color: var(--sepia); }
 .carte-jeu .niveau.ameliorable { cursor: pointer; outline: none; }
 .carte-jeu .niveau.ameliorable .halo { animation: halo-pastille 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }

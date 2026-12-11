@@ -350,12 +350,28 @@ export function logoSvg(couleur: string = PARCHEMIN, sousTitre = false, classe =
 
 // ---------------------------------------------------------------- jetons du plateau
 
-const couronne = (cx: number, cy: number, w: number) => `<g transform="translate(${cx} ${cy}) scale(${w / 40})"><path d="M-17 10 L-19 -12 L-8.5 -2 L0 -16 L8.5 -2 L19 -12 L17 10 Q0 14 -17 10Z" fill="url(#e-or)" stroke="${ENCRE}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="0" cy="-16.5" r="2.6" fill="url(#e-or)" stroke="${ENCRE}"/><circle cx="-19" cy="-12.5" r="2.2" fill="url(#e-or)" stroke="${ENCRE}"/><circle cx="19" cy="-12.5" r="2.2" fill="url(#e-or)" stroke="${ENCRE}"/><rect x="-15" y="3" width="30" height="3.5" fill="${SEPIA}" opacity=".6"/></g>`;
+/** Couronne d'un Empereur. `creuse` : celle d'un leurre, réduite à son contour en pointillé. */
+function couronne(cx: number, cy: number, w: number, creuse: Camp | null = null): string {
+  const forme = 'M-17 10 L-19 -12 L-8.5 -2 L0 -16 L8.5 -2 L19 -12 L17 10 Q0 14 -17 10Z';
+  if (creuse) {
+    const trait = creuse === 'ivoire' ? ENCRE : PARCHEMIN;
+    return `<g transform="translate(${cx} ${cy}) scale(${w / 40})" opacity=".7"><path d="${forme}" fill="${trait}" fill-opacity=".1" stroke="${trait}" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="3.2 2.6"/></g>`;
+  }
+  return `<g transform="translate(${cx} ${cy}) scale(${w / 40})"><path d="${forme}" fill="url(#e-or)" stroke="${ENCRE}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="0" cy="-16.5" r="2.6" fill="url(#e-or)" stroke="${ENCRE}"/><circle cx="-19" cy="-12.5" r="2.2" fill="url(#e-or)" stroke="${ENCRE}"/><circle cx="19" cy="-12.5" r="2.2" fill="url(#e-or)" stroke="${ENCRE}"/><rect x="-15" y="3" width="30" height="3.5" fill="${SEPIA}" opacity=".6"/></g>`;
+}
 
-/** Étoile au sommet d'un Empereur, vue par son propriétaire seulement : pleine = le vrai, creuse = le leurre. */
-function etoile(cx: number, cy: number, genre: 'vrai' | 'leurre', camp: Camp): string {
-  const p = `<path transform="translate(${cx} ${cy}) scale(.9)" d="M0 -6 L2 -2 L6 -1.5 L3 1.5 L4 5.5 L0 3.5 L-4 5.5 L-3 1.5 L-6 -1.5 L-2 -2Z"`;
-  return genre === 'vrai' ? `${p} fill="url(#e-or)" stroke="${ENCRE}" stroke-width="1"/>` : `${p} fill="${camp === 'ivoire' ? PARCHEMIN_CLAIR : '#1a1410'}" stroke="${camp === 'ivoire' ? ENCRE : PARCHEMIN}" stroke-width="1.3"/>`;
+/**
+ * Pastille au sommet d'un Empereur, vue par son propriétaire seulement, de la taille des médaillons d'attaque et de PV :
+ * étoile d'or sur fond sombre pour le vrai, masque pâle pour le leurre.
+ */
+function marqueEmpereur(cx: number, cy: number, genre: 'vrai' | 'leurre'): string {
+  const fond = `<circle cx="${cx}" cy="${cy + 1}" r="11.5" fill="#000" opacity=".35"/><circle cx="${cx}" cy="${cy}" r="11.5" fill="${ENCRE}" stroke="${genre === 'vrai' ? OR_CLAIR : PARCHEMIN_FONCE}" stroke-width="1.5"/>`;
+  if (genre === 'vrai') {
+    return `${fond}<circle cx="${cx}" cy="${cy}" r="8.6" fill="none" stroke="${OR}" stroke-opacity=".55" stroke-width=".7"/>`
+      + `<path transform="translate(${cx} ${cy + 0.4}) scale(1.28)" d="M0 -6 L1.8 -1.9 L6 -1.5 L2.8 1.4 L3.8 5.6 L0 3.3 L-3.8 5.6 L-2.8 1.4 L-6 -1.5 L-1.8 -1.9Z" fill="url(#e-or)" stroke="${OR_CLAIR}" stroke-width=".5" stroke-linejoin="round"/>`;
+  }
+  return `${fond}<g transform="translate(${cx} ${cy + 0.2}) scale(1.12)"><path d="M-7 -1.6 Q-7 -4 -4.2 -4 Q-1.6 -4 0 -2.4 Q1.6 -4 4.2 -4 Q7 -4 7 -1.6 Q7 3 3.7 3 Q1.5 3 0 1 Q-1.5 3 -3.7 3 Q-7 3 -7 -1.6Z" fill="${PARCHEMIN_CLAIR}" stroke="${PARCHEMIN_FONCE}" stroke-width=".5"/>`
+    + `<ellipse cx="-3.5" cy="-.7" rx="1.9" ry="1.3" fill="${ENCRE}"/><ellipse cx="3.5" cy="-.7" rx="1.9" ry="1.3" fill="${ENCRE}"/></g>`;
 }
 
 /** Remplissage de la bordure d'un jeton : la teinte de base de sa divinité, partagée pour un hybride, or pour un Empereur. */
@@ -398,8 +414,8 @@ export function jetonPion(o: OptionsJeton): string {
       + `<rect x="14.5" y="14.5" width="${L - 29}" height="71" rx="8" fill="${ENCRE}"/><rect x="16" y="16" width="${L - 32}" height="68" rx="7" fill="url(#${interieur}-carre)"/>`;
     for (let i = 1; i < n; i++) s += `<line x1="${100 * i}" y1="20" x2="${100 * i}" y2="80" stroke="${filet}" stroke-opacity=".35" stroke-width="1" stroke-dasharray="3 4"/>`;
   }
-  s += o.couronne ? couronne(L / 2, 51, 36) : centreMotsCles(o.motsCles, o.camp, L / 2);
-  if (o.etoile) s += etoile(L / 2, 10, o.etoile, o.camp);
+  s += o.couronne ? couronne(L / 2, 51, 36, o.etoile === 'leurre' ? o.camp : null) : centreMotsCles(o.motsCles, o.camp, L / 2);
+  if (o.etoile) s += marqueEmpereur(L / 2, 11, o.etoile);
   if (o.atk !== null) s += medaillonAttaque(11, 50, 11.5, o.atk, false, o.couleurAtk);
   if (o.pv !== null) s += medaillonVie(L - 11, 50, 11.5, o.pv, o.couleurPv);
   return svg(`0 0 ${L} 100`, s, 'jeton jeton-pion');
