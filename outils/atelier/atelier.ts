@@ -16,7 +16,9 @@ interface Carte {
   atk: number | string | null; pv: number | string | null; deplacement: string | number | null; portee: string | number | null;
   effet: string; types: string[]; archetype: string | null; decks: string[]; exemplaires: number;
   statut: string; note: string;
-  _fichier: string; _famille: Famille; _largeur: number; _mots_cles: string[];
+  /** Jetons (data/cartes/jetons.json) : cartes qui les invoquent. */
+  invoque_par?: string[];
+  _fichier: string; _famille: Famille; _largeur: number; _mots_cles: string[]; _jeton?: boolean;
   [champ: string]: unknown;
 }
 interface Modif { id: string; nom: string; champs: Record<string, unknown>; avant: Record<string, unknown>; modifie_le: string }
@@ -35,15 +37,16 @@ const DECKS = [
   { nom: 'Universelles', famille: 'universelles', court: 'UNI' },
 ] as const;
 const RARETES = ['Commun', 'Rare', 'Épique'];
-const CATEGORIES = ['Pion', 'Sort', 'Bâtiment'];
+const CATEGORIES = ['Pion', 'Sort', 'Bâtiment', 'Jeton'];
 const FAVEURS = DECKS.slice(0, 4);
 
 /** Champs de la fiche, dans l'ordre affiché. Tous se modifient, sauf l'id qui relie la carte au moteur. */
-const CHAMPS: { cle: string; libelle: string; genre: 'texte' | 'long' | 'nombre' | 'choix' | 'liste' | 'faveurs' | 'decks' | 'mouvement'; options?: string[]; large?: boolean }[] = [
+type Champ = { cle: string; libelle: string; genre: 'texte' | 'long' | 'nombre' | 'choix' | 'liste' | 'faveurs' | 'decks' | 'mouvement'; options?: string[]; large?: boolean };
+const CHAMPS: Champ[] = [
   { cle: 'nom', libelle: 'Nom', genre: 'texte', large: true },
   { cle: 'deck', libelle: 'Deck', genre: 'choix', options: DECKS.map((d) => d.nom) },
   { cle: 'rarete', libelle: 'Rareté', genre: 'choix', options: RARETES },
-  { cle: 'categorie', libelle: 'Catégorie', genre: 'choix', options: CATEGORIES },
+  { cle: 'categorie', libelle: 'Catégorie', genre: 'choix', options: CATEGORIES.filter((c) => c !== 'Jeton') },
   { cle: 'cout_dollars', libelle: 'Coût en dollars', genre: 'nombre' },
   { cle: 'cout_faveurs', libelle: 'Coût en faveurs (nombre ou X)', genre: 'faveurs', large: true },
   { cle: 'cout_faveurs_texte', libelle: 'Coût en faveurs, texte du tableur', genre: 'texte' },
@@ -59,6 +62,20 @@ const CHAMPS: { cle: string; libelle: string; genre: 'texte' | 'long' | 'nombre'
   { cle: 'statut', libelle: 'Statut de conception', genre: 'texte' },
   { cle: 'note', libelle: 'Note de conception', genre: 'long', large: true },
 ];
+
+/** Champs d'un jeton (data/cartes/jetons.json) : ni coût, ni rareté, ni effet. */
+const CHAMPS_JETON: Champ[] = [
+  { cle: 'nom', libelle: 'Nom', genre: 'texte', large: true },
+  { cle: 'deck', libelle: 'Deck', genre: 'choix', options: DECKS.map((d) => d.nom) },
+  { cle: 'types', libelle: 'Types (séparés par des virgules)', genre: 'liste' },
+  { cle: 'atk', libelle: 'ATK', genre: 'nombre' },
+  { cle: 'pv', libelle: 'PV', genre: 'nombre' },
+  { cle: 'deplacement', libelle: 'Déplacement (ex. 3 H V, 1 D, L, 0)', genre: 'mouvement' },
+  { cle: 'portee', libelle: 'Portée (ex. 4 H V)', genre: 'mouvement' },
+  { cle: 'invoque_par', libelle: 'Invoqué par (une carte par ligne)', genre: 'long', large: true },
+];
+const champsDe = (c: Carte) => (c._jeton ? CHAMPS_JETON : CHAMPS);
+const libelleDe = (k: string) => CHAMPS.find((f) => f.cle === k)?.libelle ?? CHAMPS_JETON.find((f) => f.cle === k)?.libelle ?? k;
 
 // ------------------------------------------------------------------ état
 
@@ -88,7 +105,7 @@ function effective(c: Carte): Carte {
 
 /** Champs qui diffèrent de l'export d'origine. */
 function differences(origine: Carte, c: Carte): string[] {
-  return CHAMPS.map((f) => f.cle).filter((k) => json(origine[k]) !== json(c[k]));
+  return champsDe(origine).map((f) => f.cle).filter((k) => json(origine[k]) !== json(c[k]));
 }
 
 // ------------------------------------------------------------------ dessin d'une carte
@@ -98,6 +115,14 @@ function mouvement(v: unknown): { m: Mouvement; erreur: string | null } {
 }
 
 function fiche(c: Carte): Fiche {
+  // Un jeton se dessine comme sur le plateau du jeu : fiche neutre « Jeton », sans coût ni texte.
+  if (c._jeton) {
+    return {
+      nom: c.nom || '(sans nom)', famille: 'neutre', rarete: 'Jeton', categorie: 'Jeton', coutDollars: 0, coutFaveurs: {},
+      atk: c.atk, pv: c.pv, deplacement: mouvement(c.deplacement).m, portee: mouvement(c.portee).m,
+      types: c.types ?? [], motsCles: [], effet: '', largeur: 1,
+    };
+  }
   const pion = c.categorie === 'Pion';
   return {
     nom: c.nom || '(sans nom)', famille: c._famille, rarete: c.rarete, categorie: c.categorie,
@@ -116,12 +141,14 @@ const coutTotal = (c: Carte) => (Number(c.cout_dollars) || 0) + Object.values(c.
 const nombre = (v: unknown) => (typeof v === 'number' ? v : Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : -1);
 
 function trier(liste: Carte[]): Carte[] {
-  const parDefaut = (a: Carte, b: Carte) => ordreDeck(a) - ordreDeck(b) || RARETES.indexOf(a.rarete) - RARETES.indexOf(b.rarete)
+  // Les jetons, sans rareté, viennent après les cartes de leur deck.
+  const rangRarete = (c: Carte) => (c._jeton ? RARETES.length : RARETES.indexOf(c.rarete));
+  const parDefaut = (a: Carte, b: Carte) => ordreDeck(a) - ordreDeck(b) || rangRarete(a) - rangRarete(b)
     || CATEGORIES.indexOf(a.categorie) - CATEGORIES.indexOf(b.categorie) || a.nom.localeCompare(b.nom, 'fr');
   const cle: Record<string, (a: Carte, b: Carte) => number> = {
     deck: parDefaut,
     nom: (a, b) => a.nom.localeCompare(b.nom, 'fr'),
-    rarete: (a, b) => RARETES.indexOf(a.rarete) - RARETES.indexOf(b.rarete),
+    rarete: (a, b) => rangRarete(a) - rangRarete(b),
     categorie: (a, b) => CATEGORIES.indexOf(a.categorie) - CATEGORIES.indexOf(b.categorie),
     cout: (a, b) => coutTotal(a) - coutTotal(b),
     atk: (a, b) => nombre(b.atk) - nombre(a.atk),
@@ -138,14 +165,15 @@ function retenue(c: Carte): boolean {
   if (filtres.categorie.size && !filtres.categorie.has(c.categorie)) return false;
   const t = filtres.texte.trim().toLowerCase();
   if (!t) return true;
-  return [c.id, c.nom, c.effet, c.deck, (c.types ?? []).join(' '), c.archetype ?? '', c.note ?? '', c.statut ?? ''].join(' ').toLowerCase().includes(t);
+  return [c.id, c.nom, c.effet ?? '', c.deck, (c.types ?? []).join(' '), c.archetype ?? '', c.note ?? '', c.statut ?? '', c._jeton ? `jeton token ${(c.invoque_par ?? []).join(' ')}` : '']
+    .join(' ').toLowerCase().includes(t);
 }
 
 function rendreGrille(): void {
   const liste = trier(cartes.map(effective).filter(retenue));
   $('grille').innerHTML = liste.length ? liste.map((c) => {
     const m = modifs.get(c.id);
-    const exemplaires = c.exemplaires ? `×${c.exemplaires}` : '';
+    const exemplaires = c._jeton ? 'jeton' : c.exemplaires ? `×${c.exemplaires}` : '';
     return `<article class="tuile${m ? ' modifiee' : ''}${c.id === ouverte ? ' ouverte' : ''}" data-id="${echapper(c.id)}">
       ${carteHtml(fiche(c), { action: 'ouvrir', donnees: { id: c.id }, titre: `Ouvrir la fiche de ${c.nom}` })}
       ${m ? `<span class="ruban" title="Modifiée le ${echapper(dateLisible(m.modifie_le))}">✎ Modifiée</span>` : ''}
@@ -153,7 +181,7 @@ function rendreGrille(): void {
     </article>`;
   }).join('') : '<p class="vide">Aucune carte ne correspond à ces filtres.</p>';
   ajusterTextes($('grille'));
-  $('compte').textContent = `${liste.length} carte${liste.length > 1 ? 's' : ''} sur ${cartes.length}`;
+  $('compte').textContent = `${liste.length} affichée${liste.length > 1 ? 's' : ''} sur ${cartes.length} (cartes et jetons)`;
   $('nb-modifiees').textContent = String(modifs.size);
   majEtat();
 }
@@ -181,7 +209,7 @@ function majEtat(): void {
     erreur: 'enregistrement en erreur : rechargez la page',
   }[etatBase];
   $('etat').textContent = cartes.length
-    ? `${cartes.length} cartes · données du jeu au commit ${infoDonnees.commit} · ${modifs.size} modifiée${modifs.size > 1 ? 's' : ''} à reporter · ${enreg}`
+    ? `${cartes.filter((c) => !c._jeton).length} cartes et ${cartes.filter((c) => c._jeton).length} jetons · données du jeu au commit ${infoDonnees.commit} · ${modifs.size} modifiée${modifs.size > 1 ? 's' : ''} à reporter · ${enreg}`
     : $('etat').textContent;
   $('etat').className = `etat ${etatBase}`;
 }
@@ -206,6 +234,8 @@ const texteDe = (v: unknown): string => {
   }
   return String(v);
 };
+/** Texte d'un champ dans la fiche : « invoque_par » s'écrit une carte par ligne (des noms de cartes ont une virgule). */
+const texteChamp = (k: string, v: unknown) => (k === 'invoque_par' && Array.isArray(v) ? v.join('\n') : texteDe(v));
 const sale = () => !!brouillon && json(brouillon) !== json(effective(origine(brouillon.id)));
 
 function ouvrir(id: string): void {
@@ -236,7 +266,7 @@ function voisine(pas: number): void {
   }
 }
 
-function champHtml(f: (typeof CHAMPS)[number], c: Carte): string {
+function champHtml(f: Champ, c: Carte): string {
   const v = c[f.cle];
   const id = `champ-${f.cle}`;
   let saisie = '';
@@ -280,7 +310,7 @@ function rendreEditeur(): void {
     <div class="defile">
       <div class="apercus" id="apercus"></div>
       ${m ? `<p class="deja">✎ Modifiée le ${echapper(dateLisible(m.modifie_le))} : ${Object.keys(m.champs).length} champ(s), pas encore reportée${Object.keys(m.champs).length > 1 ? 's' : ''} dans le jeu.</p>` : ''}
-      <form class="formulaire" id="formulaire" autocomplete="off">${CHAMPS.map((f) => champHtml(f, c)).join('')}</form>
+      <form class="formulaire" id="formulaire" autocomplete="off">${champsDe(c).map((f) => champHtml(f, c)).join('')}</form>
       ${listesDeSuggestions()}
     </div>
     <div class="pied-editeur">
@@ -295,7 +325,7 @@ function rendreEditeur(): void {
       </div>
     </div>`;
   // Valeurs posées par propriété : jamais de texte de la base dans le HTML.
-  for (const el of ed.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[id^="champ-"], textarea[id^="champ-"]')) el.value = texteDe(c[el.dataset.champ!]);
+  for (const el of ed.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[id^="champ-"], textarea[id^="champ-"]')) el.value = texteChamp(el.dataset.champ!, c[el.dataset.champ!]);
   majFiche();
 }
 
@@ -315,7 +345,7 @@ function majFiche(): void {
     const k = champ.dataset.cle!;
     const change = changes.has(k);
     champ.classList.toggle('change', change);
-    champ.querySelector('.avant')!.textContent = change ? `Dans le jeu : ${texteDe(o[k]) || '(vide)'}` : '';
+    champ.querySelector('.avant')!.textContent = change ? `Dans le jeu : ${texteChamp(k, o[k]) || '(vide)'}` : '';
     champ.querySelector('.erreur')!.textContent = erreurs[k] ?? '';
   }
   const nonEnregistre = json(c) !== json(e);
@@ -330,7 +360,9 @@ function majFiche(): void {
 function erreursDe(c: Carte): Record<string, string> {
   const r: Record<string, string> = {};
   if (!String(c.nom ?? '').trim()) r.nom = 'Le nom ne peut pas être vide.';
-  for (const k of ['cout_dollars', 'exemplaires']) if (!Number.isInteger(c[k]) || (c[k] as number) < 0) r[k] = 'Un nombre entier, 0 ou plus.';
+  // Un jeton n'a pas de formule : le moteur lit son ATK et ses PV comme des nombres.
+  for (const k of c._jeton ? ['atk', 'pv'] : ['cout_dollars', 'exemplaires']) if (!Number.isInteger(c[k]) || (c[k] as number) < 0) r[k] = 'Un nombre entier, 0 ou plus.';
+  if (c._jeton && c.pv === 0) r.pv = 'Au moins 1 PV.';
   for (const [d, v] of Object.entries(c.cout_faveurs ?? {})) if (v !== 'X' && (!Number.isInteger(v) || (v as number) < 0)) r.cout_faveurs = `${d} : un nombre entier ou X.`;
   for (const k of ['deplacement', 'portee']) { const e = mouvement(c[k]).erreur; if (e) r[k] = e; }
   return r;
@@ -338,8 +370,9 @@ function erreursDe(c: Carte): Record<string, string> {
 
 /** Valeur d'un champ à partir de sa saisie ; une saisie inchangée garde exactement la valeur d'origine (et son type). */
 function lireChamp(k: string, texte: string, avant: unknown): unknown {
-  if (texte === texteDe(avant)) return avant;
+  if (texte === texteChamp(k, avant)) return avant;
   const t = texte.trim();
+  if (k === 'invoque_par') return t ? t.split('\n').map((x) => x.trim()).filter(Boolean) : [];
   if (k === 'types') return t ? t.split(',').map((x) => x.trim()).filter(Boolean) : [];
   if (['cout_dollars', 'exemplaires'].includes(k)) return t === '' ? 0 : /^-?\d+$/.test(t) ? Number(t) : t;
   if (['atk', 'pv', 'deplacement', 'portee', 'archetype'].includes(k)) {
@@ -430,7 +463,7 @@ function texteResume(): string {
   const liste = [...modifs.values()].sort((a, b) => a.id.localeCompare(b.id));
   if (!liste.length) return 'Aucune carte modifiée.';
   return liste.map((m) => `${m.nom} (${m.id}), modifiée le ${dateLisible(m.modifie_le)} :\n${Object.keys(m.champs).map((k) =>
-    `  - ${CHAMPS.find((f) => f.cle === k)?.libelle ?? k} : ${texteDe(m.avant[k]) || '(vide)'} → ${texteDe(m.champs[k]) || '(vide)'}`).join('\n')}`).join('\n\n');
+    `  - ${libelleDe(k)} : ${texteChamp(k, m.avant[k]) || '(vide)'} → ${texteChamp(k, m.champs[k]) || '(vide)'}`).join('\n')}`).join('\n\n');
 }
 
 function rendreResume(): void {
@@ -441,8 +474,8 @@ function rendreResume(): void {
     <p class="meta">Ce que Claude reportera dans le jeu quand vous le lui demanderez. Chaque ligne : valeur dans le jeu → nouvelle valeur.</p>
     <div class="liste-resume">${liste.length ? liste.map((m) => `<section>
       <h3><button class="lien" data-action="ouvrir-depuis-resume" data-id="${echapper(m.id)}">${echapper(m.nom)}</button> <span class="meta">${echapper(m.id)} · ${echapper(dateLisible(m.modifie_le))}</span></h3>
-      <table><tbody>${Object.keys(m.champs).map((k) => `<tr><th>${echapper(CHAMPS.find((f) => f.cle === k)?.libelle ?? k)}</th>
-        <td class="ancien">${echapper(texteDe(m.avant[k]) || '(vide)')}</td><td class="fleche">→</td><td class="nouveau">${echapper(texteDe(m.champs[k]) || '(vide)')}</td></tr>`).join('')}</tbody></table>
+      <table><tbody>${Object.keys(m.champs).map((k) => `<tr><th>${echapper(libelleDe(k))}</th>
+        <td class="ancien">${echapper(texteChamp(k, m.avant[k]) || '(vide)')}</td><td class="fleche">→</td><td class="nouveau">${echapper(texteChamp(k, m.champs[k]) || '(vide)')}</td></tr>`).join('')}</tbody></table>
     </section>`).join('') : '<p class="vide">Aucune carte modifiée pour l\'instant.</p>'}</div>
     <div class="actions"><button class="bouton principal" data-action="copier-resume"${liste.length ? '' : ' disabled'}>Copier le résumé</button></div>
   </div>`;

@@ -1,4 +1,4 @@
-// Écrit dist-atelier/cartes.json : les 224 cartes telles que l'export du tableur les donne (data/cartes), avec ce que
+// Écrit dist-atelier/cartes.json : les 224 cartes et les 5 jetons tels que l'export du tableur les donne (data/cartes), avec ce que
 // l'atelier lit dans les traductions pour les dessiner comme en jeu (largeur des pions bâtiments, mots-clés).
 import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -22,8 +22,14 @@ const cartes = Object.entries(FICHIERS).flatMap(([fichier, famille]) => {
   });
 });
 
+// Les jetons (data/cartes/jetons.json) : mêmes outils, mais leurs propres champs ; « categorie » ne sert qu'au tri.
+const FAMILLE_DU_DECK: Record<string, string> = { 'Khim Tay': 'khim_tay', Héra: 'hera', Filitus: 'filitus', Renanda: 'renanda', Universelles: 'universelles' };
+const jetons = (lire('data/cartes/jetons.json') as Record<string, unknown>[]).map((j) => ({
+  ...j, categorie: 'Jeton', _jeton: true, _fichier: 'jetons', _famille: FAMILLE_DU_DECK[j.deck as string] ?? 'universelles', _largeur: 1, _mots_cles: [],
+}));
+
 let commit = 'inconnu';
 try { commit = execSync('git rev-parse --short HEAD', { cwd: racine, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { /* hors dépôt */ }
-const sortie = { genere_le: new Date().toISOString(), commit, cartes };
+const sortie = { genere_le: new Date().toISOString(), commit, cartes: [...cartes, ...jetons] };
 writeFileSync(racine + 'dist-atelier/cartes.json', JSON.stringify(sortie));
-console.log(`dist-atelier/cartes.json : ${cartes.length} cartes (commit ${commit}).`);
+console.log(`dist-atelier/cartes.json : ${cartes.length} cartes et ${jetons.length} jetons (commit ${commit}).`);
