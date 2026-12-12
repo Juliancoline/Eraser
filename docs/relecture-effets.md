@@ -13,7 +13,7 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 | Universelles | 16 | 16 | 0 | 0 |
 | **Total** | **224** | **173** | **45** | **6** |
 
-Erreurs de vérification : 0. Textes modifiés depuis la traduction : 34.
+Erreurs de vérification : 0. Textes modifiés depuis la traduction : 0.
 
 ## Questions générales
 
@@ -126,7 +126,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 - **Mer des sirènes** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda ou Khim Tay. / Actif : attirez de 2 cases vers ce bâtiment un pion adverse de sa colonne ; il perd Camouflage. »  
   Un pion Camouflé ne peut pas être ciblé par les actifs adverses : l'actif du Phare ne pourrait donc jamais retirer Camouflage. Interprétation retenue : cet actif peut viser un pion Camouflé, et le pion perd Camouflage définitivement (jusqu'à ce qu'un effet le lui rende).
 - **Meerymah, tueuse de dieu** (Épique, Pion) — « Passif : Camouflage, Bouclier, Rapide / Passif : Si ce pion tue un pion adverse, il peut se déplacer et attaquer de nouveau »  
-  Le texte n'a plus de plafond (l'ancienne limite de 2 éliminations par tour a disparu). Interprétation retenue : chaque fois qu'elle élimine un pion adverse (pas un Empereur, pas un bâtiment), elle gagne ce tour un déplacement et une attaque de plus, sans limite ; ce déplacement ne compte pas dans la limite de pions déplacés. Sa portée L attaque à un saut de cavalier, par-dessus les pions (réponse du 12/12/2026).
+  Le texte n'a plus de plafond (l'ancienne limite de 2 éliminations par tour a disparu). Interprétation retenue : chaque fois qu'elle élimine un pion adverse (un Faux-Empereur compte, pas un bâtiment de la rangée), elle gagne ce tour un déplacement et une attaque de plus, sans limite ; ce déplacement ne compte pas dans la limite de pions déplacés. Sa portée L attaque à un saut de cavalier, par-dessus les pions (réponse du 12/12/2026).
 - **Désespoir** (Épique, Pion) — « Passif : Vous gagnez la partie au début de votre prochain tour. »  
   Interprétation retenue (choix par défaut annoncé) : son propriétaire gagne la partie au début de son prochain tour si Désespoir est encore sur le plateau à ce moment-là (et n'a pas été réduit au silence).
 - **Errol** (Rare, Pion) — « Passif : Peut utiliser son actif une fois supplémentaire. / Actif : pose un piège Bombe sur une case. »  

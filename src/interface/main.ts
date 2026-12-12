@@ -605,7 +605,9 @@ function annulerLocal(): void {
 const LIBELLES_MODIFICATEURS: Record<string, string> = {
   stats: 'caractéristiques modifiées', mot_cle: 'mot-clé gagné', retirer_mot_cle: 'mot-clé perdu', interdire: 'action interdite',
   limiter_deplacement: 'déplacement limité', silence: 'réduit au silence', capacite: 'capacité gagnée', imposer_deck: 'deck de pioche imposé',
-  interdire_deck: 'deck de pioche interdit', reduction: 'réduction de coût',
+  interdire_deck: 'deck de pioche interdit', reduction: 'réduction de coût', prise_de_controle: 'change de camp',
+  limite_deplacements: 'limite de déplacements relevée', immunite: 'immunité', redirection: 'dégâts redirigés',
+  retour_en_main: 'reviendra en main', rouage: 'prochain sort joué deux fois',
 };
 
 function texteOption(o: OptionDecision | null): string {

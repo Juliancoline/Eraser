@@ -1,7 +1,7 @@
 {
   "renanda-chevalier": {
     "statut": "traduite",
-    "empreinte": "f2dafda7",
+    "empreinte": "2832d8a5",
     "mots_cles": [
       "Rapide"
     ],
@@ -23,7 +23,7 @@
   },
   "renanda-guerrier": {
     "statut": "a_relire",
-    "empreinte": "1e3e3e7c",
+    "empreinte": "2784fb6a",
     "question": "« Sur sa case souhaitée » : interprétation retenue (choix par défaut annoncé) : à la mort du Roublard, son propriétaire pose un piège Bombe sur la case libre de son choix, hors des zones de déploiement (la case où il est mort comprise). Est-ce bien cela, ou seulement la case où il est mort ?",
     "mots_cles": [],
     "capacites": [
@@ -41,7 +41,7 @@
   },
   "renanda-archer": {
     "statut": "a_relire",
-    "empreinte": "eba9f151",
+    "empreinte": "c53a2280",
     "question": "Avec Double attaque, peut-il attaquer, se déplacer d'une case, puis attaquer de nouveau ? Interprétation retenue : oui ; il ne fait ce déplacement d'une case qu'une fois par tour, après l'une ou l'autre de ses attaques, et ce déplacement ne compte pas dans la limite de pions déplacés (confirmé le 10/12/2026).",
     "mots_cles": [
       "Double attaque"
@@ -62,7 +62,7 @@
   },
   "renanda-mecanicienne-de-bord": {
     "statut": "a_relire",
-    "empreinte": "3bc7c68f",
+    "empreinte": "ba457fec",
     "question": "Note de Julian : « sans limite de portée ». Interprétation retenue : l'actif déplace d'une case, en croix (haut, bas, gauche, droite), vers une case libre, n'importe lequel de vos pions ou de vos Empereurs où qu'il soit sur le plateau (elle-même comprise, pions immobiles compris). Faut-il aussi permettre la diagonale ?",
     "mots_cles": [],
     "capacites": [
@@ -84,7 +84,7 @@
   },
   "renanda-danseuse-mecanique": {
     "statut": "traduite",
-    "empreinte": "9b54f6fc",
+    "empreinte": "3fd31008",
     "question": "Portée « L » : comment attaque-t-elle ?",
     "mots_cles": [
       "Rapide"
@@ -105,7 +105,7 @@
   },
   "renanda-bombe-vivante": {
     "statut": "a_relire",
-    "empreinte": "3fe93964",
+    "empreinte": "93976da4",
     "question": "« Dans un carré d'une case autour » : interprétation retenue : les 8 cases qui l'entourent, alliés comme adversaires, Empereurs compris (le texte ne dit plus « pions »). Les Empereurs doivent-ils être touchés ?",
     "mots_cles": [],
     "capacites": [
@@ -145,7 +145,7 @@
   },
   "renanda-abordeur": {
     "statut": "traduite",
-    "empreinte": "3f353d36",
+    "empreinte": "d0ad9160",
     "mots_cles": [
       "Rapide"
     ],
@@ -167,7 +167,7 @@
   },
   "renanda-grappin": {
     "statut": "traduite",
-    "empreinte": "1ea3cf1d",
+    "empreinte": "0d13dd86",
     "mots_cles": [
       "Magnétique"
     ],
@@ -237,7 +237,7 @@
   },
   "renanda-poudre-noire": {
     "statut": "traduite",
-    "empreinte": "3775f4d4",
+    "empreinte": "01719049",
     "mots_cles": [],
     "capacites": [
       {
@@ -381,7 +381,7 @@
   },
   "renanda-baril-de-peste": {
     "statut": "a_relire",
-    "empreinte": "8cf9aa08",
+    "empreinte": "738136ff",
     "question": "Interprétation retenue : le sort vise n'importe quel pion ou Empereur (allié ou adverse). S'il a visé un Empereur, la carte va d'abord au cimetière puis revient dans la main de son joueur à la fin de ce tour (avant la défausse au-delà de 10 cartes), même si le dégât a été annulé par un Bouclier. Est-ce bien cela ?",
     "mots_cles": [],
     "capacites": [
@@ -407,7 +407,7 @@
   },
   "renanda-treuil-du-port": {
     "statut": "traduite",
-    "empreinte": "f074a0db",
+    "empreinte": "d781f2bf",
     "mots_cles": [],
     "capacites": [
       {
@@ -443,7 +443,7 @@
   },
   "renanda-batterie-cotiere": {
     "statut": "traduite",
-    "empreinte": "12d3b712",
+    "empreinte": "57addc86",
     "mots_cles": [],
     "capacites": [
       {
@@ -479,7 +479,7 @@
   },
   "renanda-arsenal-du-port": {
     "statut": "a_relire",
-    "empreinte": "b3e497e7",
+    "empreinte": "ba7bbac3",
     "question": "Le texte ne dit plus où va le piège. Interprétation retenue : sur une case libre au choix, hors des zones de déploiement (comme le sort Bombe), et non plus seulement dans la colonne du bâtiment.",
     "mots_cles": [],
     "capacites": [
@@ -549,7 +549,7 @@
   },
   "renanda-chantier-naval": {
     "statut": "traduite",
-    "empreinte": "093bb5ab",
+    "empreinte": "9f0c6081",
     "mots_cles": [],
     "capacites": [
       {
@@ -583,7 +583,7 @@
   },
   "renanda-belier-a-vapeur": {
     "statut": "traduite",
-    "empreinte": "1e762774",
+    "empreinte": "7b973458",
     "mots_cles": [
       "Double attaque",
       "Rapide"
@@ -592,7 +592,7 @@
   },
   "renanda-grenouille-mecanique": {
     "statut": "a_relire",
-    "empreinte": "c15125c0",
+    "empreinte": "6f6bfb61",
     "question": "« Se téléporte symétriquement au pion attaqué » : interprétation retenue (choix par défaut annoncé) : après chacune de ses attaques contre un pion ou un Empereur, il passe sur la case opposée, de l'autre côté de sa cible (symétrique par rapport à elle), si cette case est libre ; sinon il reste en place. Il le fait même si la cible est morte de l'attaque, et jamais après l'attaque d'un bâtiment de la rangée.",
     "mots_cles": [],
     "capacites": [
@@ -610,7 +610,7 @@
   },
   "renanda-ecureuil-mecanique": {
     "statut": "a_relire",
-    "empreinte": "00c2261c",
+    "empreinte": "9cfd975c",
     "question": "Réponses de Julian du 12/12/2026 appliquées : si le vrai meurt, le faux meurt aussi ; « le faux Leopold utilise le même principe que les Empereurs, le joueur adverse ne sait pas lequel est le vrai. Le faux Leopold disparaît instantanément aux premiers dégâts subis. Tant qu'il est sur le terrain, il peut infliger des dégâts et utiliser son actif comme le vrai. » Points que le texte ne dit pas, interprétation retenue : le faux arrive sur une case libre de la zone de déploiement, au choix ; le joueur désigne ensuite en secret lequel des deux pions est le vrai ; le faux a les statistiques de la carte, se déplace et attaque normalement et n'est pas une carte (il ne va pas au cimetière) ; des dégâts annulés par un Bouclier ne le font pas disparaître ; l'échange de place est visible de l'adversaire (qui ne sait toujours pas lequel est le vrai) ; sans double en jeu, l'actif est refusé ; sans case de déploiement libre, Leopold arrive seul. Est-ce bien cela ?",
     "mots_cles": [],
     "capacites": [
@@ -639,7 +639,7 @@
   },
   "renanda-ferrailleur": {
     "statut": "traduite",
-    "empreinte": "2a014b92",
+    "empreinte": "0943cdb5",
     "question": "Donnée à vérifier : le Ferrailleur est de type « Pion bâtiment » mais se déplace (1 H V) et n'a pas d'archétype. Interprétation retenue : il garde son déplacement et compte comme pion bâtiment (Baliste, Bélier, Titan d'airain). Est-ce voulu ?",
     "mots_cles": [
       "Blindé"
@@ -659,7 +659,7 @@
   },
   "renanda-navigatrice-des-brumes": {
     "statut": "traduite",
-    "empreinte": "8ed123e7",
+    "empreinte": "e717c544",
     "mots_cles": [
       "Double attaque",
       "Rapide"
@@ -679,7 +679,7 @@
   },
   "renanda-cavalier-mutagene": {
     "statut": "a_relire",
-    "empreinte": "5da5ad69",
+    "empreinte": "88c8e9c0",
     "question": "Deux actifs sur un pion : interprétation retenue (choix par défaut annoncé) : un seul des deux par tour. Le texte ne dit pas où : la case infectée et la case du piège sont au choix, n'importe où hors des zones de déploiement (le piège sur une case libre).",
     "mots_cles": [],
     "capacites": [
@@ -710,7 +710,7 @@
   },
   "renanda-scaphandrier": {
     "statut": "a_relire",
-    "empreinte": "24ff00b9",
+    "empreinte": "8dd12fff",
     "question": "Interprétation retenue (choix par défaut annoncé) : +15 ATK et +15 PV une seule fois dans la partie, quand il entre sur une case de la dernière rangée du plateau (la rangée 8 vue de son propriétaire, celle qui touche les bâtiments adverses), quel que soit le déplacement qui l'y amène (le sien ou un déplacement forcé).",
     "mots_cles": [],
     "capacites": [
@@ -733,7 +733,7 @@
   },
   "renanda-rail": {
     "statut": "a_relire",
-    "empreinte": "47166045",
+    "empreinte": "fb3c01f8",
     "question": "« Pioche cinq cartes de deck aléatoires » : interprétation retenue : chaque joueur défausse toute sa main (le sort lui-même est déjà au cimetière), puis pioche 5 cartes ; pour chaque carte, le deck est tiré au hasard parmi ceux où il a le droit de piocher, et il prend la carte du dessus. Le lanceur pioche d'abord. Est-ce bien cela ?",
     "mots_cles": [],
     "capacites": [
@@ -801,7 +801,7 @@
   },
   "renanda-abordage": {
     "statut": "a_relire",
-    "empreinte": "48876dac",
+    "empreinte": "e999c2c6",
     "question": "Interprétation retenue (choix par défaut annoncé) : le sort échange l'ATK et les PV actuels d'un pion (allié ou adverse, pas un Empereur), sans durée ; ses PV maximum deviennent ses nouveaux PV ; un pion dont les PV tombent à 0 meurt.",
     "mots_cles": [],
     "capacites": [
@@ -850,7 +850,7 @@
   },
   "renanda-chaudiere-centrale": {
     "statut": "a_relire",
-    "empreinte": "c4e0569d",
+    "empreinte": "0997318f",
     "question": "Interprétation retenue : l'adversaire perd 1 $ et vous gagnez 1 $ ; s'il n'a aucun dollar, l'actif ne peut pas être utilisé. Est-ce bien cela ?",
     "mots_cles": [],
     "capacites": [
@@ -880,7 +880,7 @@
   },
   "renanda-port-franc": {
     "statut": "traduite",
-    "empreinte": "1a99905c",
+    "empreinte": "49bac00b",
     "mots_cles": [],
     "capacites": [
       {
@@ -962,7 +962,7 @@
   },
   "renanda-cale-des-pestiferes": {
     "statut": "traduite",
-    "empreinte": "4f0a516d",
+    "empreinte": "78eccaca",
     "mots_cles": [],
     "capacites": [
       {
@@ -995,8 +995,8 @@
   },
   "renanda-meerymah-tueuse-de-dieu": {
     "statut": "a_relire",
-    "empreinte": "b9edda4b",
-    "question": "Le texte n'a plus de plafond (l'ancienne limite de 2 éliminations par tour a disparu). Interprétation retenue : chaque fois qu'elle élimine un pion adverse (pas un Empereur, pas un bâtiment), elle gagne ce tour un déplacement et une attaque de plus, sans limite ; ce déplacement ne compte pas dans la limite de pions déplacés. Sa portée L attaque à un saut de cavalier, par-dessus les pions (réponse du 12/12/2026).",
+    "empreinte": "85cef59c",
+    "question": "Le texte n'a plus de plafond (l'ancienne limite de 2 éliminations par tour a disparu). Interprétation retenue : chaque fois qu'elle élimine un pion adverse (un Faux-Empereur compte, pas un bâtiment de la rangée), elle gagne ce tour un déplacement et une attaque de plus, sans limite ; ce déplacement ne compte pas dans la limite de pions déplacés. Sa portée L attaque à un saut de cavalier, par-dessus les pions (réponse du 12/12/2026).",
     "mots_cles": [
       "Camouflage",
       "Bouclier",
@@ -1021,7 +1021,7 @@
   },
   "renanda-errol-capitaine-du-leviathan": {
     "statut": "a_relire",
-    "empreinte": "9b5785da",
+    "empreinte": "7fe7a3ba",
     "question": "Interprétation retenue (choix par défaut annoncé) : son propriétaire gagne la partie au début de son prochain tour si Désespoir est encore sur le plateau à ce moment-là (et n'a pas été réduit au silence).",
     "mots_cles": [],
     "capacites": [
@@ -1062,7 +1062,7 @@
   },
   "renanda-desespoir": {
     "statut": "traduite",
-    "empreinte": "df2ffb1d",
+    "empreinte": "8dbd9211",
     "question": "Qui choisit le pion ou l'Empereur adverse qui subit le dégât ?",
     "mots_cles": [],
     "capacites": [
@@ -1096,7 +1096,7 @@
   },
   "renanda-archiviste-chrono": {
     "statut": "traduite",
-    "empreinte": "45bf5f17",
+    "empreinte": "40de2c61",
     "question": "Quand les 30 dégâts s'appliquent-ils ?",
     "mots_cles": [
       "Blindé"
@@ -1123,7 +1123,7 @@
   },
   "renanda-leviathan-d-acier": {
     "statut": "traduite",
-    "empreinte": "bae70f2d",
+    "empreinte": "320897ef",
     "question": "Un seul actif, ou deux ?",
     "mots_cles": [],
     "capacites": [
@@ -1157,7 +1157,7 @@
   },
   "renanda-saboteuse": {
     "statut": "a_relire",
-    "empreinte": "d2499400",
+    "empreinte": "45362c01",
     "question": "« Peut utiliser son actif une fois supplémentaire » : interprétation retenue : Errol peut utiliser son actif deux fois par tour, et sa seconde utilisation ne compte pas dans la limite d'un actif de pion par tour. Le texte ne dit plus où va le piège : sur une case libre au choix, hors des zones de déploiement.",
     "mots_cles": [],
     "capacites": [
@@ -1195,7 +1195,7 @@
   },
   "renanda-bordee": {
     "statut": "traduite",
-    "empreinte": "ab0562ac",
+    "empreinte": "5b832891",
     "mots_cles": [],
     "capacites": [
       {
@@ -1297,7 +1297,7 @@
   },
   "renanda-horloge-du-monde": {
     "statut": "a_relire",
-    "empreinte": "ef5db9a9",
+    "empreinte": "b2a62eb4",
     "question": "Interprétation retenue : tant que La Bourde est en jeu, vous pouvez utiliser jusqu'à trois actifs de bâtiment par tour (au lieu d'un), chaque bâtiment une seule fois.",
     "mots_cles": [],
     "capacites": [

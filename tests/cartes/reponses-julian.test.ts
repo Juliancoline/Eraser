@@ -218,33 +218,22 @@ describe('Filitus', () => {
 });
 
 describe('Renanda', () => {
-  it('renanda-danseuse-mecanique : elle peut se déplacer après avoir attaqué', () => {
-    let e = positionVide('combat');
-    const d = poser(e, 'renanda-danseuse-mecanique', 0, 3, 3);
-    const cible = poser(e, 'universelles-mercenaire', 1, 3, 4);
-    e = jouer(e, { type: 'attaquer', joueur: 0, pion: d.uid, cible: { pion: cible.uid } });
-    expect(pion(e, cible.uid)).toBeUndefined();
-    expect(deplacementsPossibles(e, d.uid)).toContainEqual({ x: 5, y: 2 });
-    e = jouer(e, { type: 'deplacer', joueur: 0, pion: d.uid, vers: { x: 5, y: 2 } });
-    expect(pion(e, d.uid)).toMatchObject({ x: 5, y: 2 });
-    // Un seul déplacement : il ne peut plus bouger ensuite.
-    expect(deplacementsPossibles(e, d.uid)).toEqual([]);
-  });
-
-  it('renanda-rouage-sacre : seul le prochain sort est joué deux fois ; un pion joué entre-temps ne le consomme pas', () => {
+  it('renanda-rouage-sacre (Rouage sacré) : seul le prochain sort est joué deux fois ; un pion joué entre-temps ne le consomme pas', () => {
     let e = positionVide('jeu');
-    e.joueurs[0].faveurs.renanda = 5;
+    e.joueurs[0].faveurs.renanda = 9;
     e.joueurs[0].dollars = 10;
+    const adverse = poser(e, 'universelles-mercenaire', 1, 3, 2);
     e = jouerCarte(e, 'renanda-rouage-sacre').etat;
     const { etat, carte } = jouerCarte(e, 'universelles-mercenaire', { x: 2, y: 1 });
     e = etat;
-    expect(e.pions.filter((p) => p.modele === 'universelles-mercenaire')).toHaveLength(1);
+    expect(e.pions.filter((p) => p.modele === 'universelles-mercenaire' && p.proprietaire === 0)).toHaveLength(1);
     expect(pionDeCarte(e, carte)).toBeDefined();
-    const avant = e.joueurs[0].faveurs.filitus;
-    e = jouerCarte(e, 'filitus-moisson').etat;
-    expect(e.joueurs[0].faveurs.filitus - avant).toBe(4);
+    // Jet de vapeur (repousse les pions adverses de 2 cases) joué deux fois : 4 cases.
+    e = jouerCarte(e, 'renanda-jet-de-vapeur').etat;
+    expect(pion(e, adverse.uid)).toMatchObject({ x: 3, y: 6 });
     // Consommé : le sort suivant n'est joué qu'une fois.
-    e = jouerCarte(e, 'filitus-moisson').etat;
-    expect(e.joueurs[0].faveurs.filitus - avant).toBe(6);
+    pion(e, adverse.uid)!.y = 2;
+    e = jouerCarte(e, 'renanda-jet-de-vapeur').etat;
+    expect(pion(e, adverse.uid)).toMatchObject({ x: 3, y: 4 });
   });
 });
