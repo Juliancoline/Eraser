@@ -1,0 +1,141 @@
+{
+  "_lisezmoi": "Mots-clés et effets spéciaux du plateau (demande de Julian du 12/12/2026) : leur règle complète (livret « Règles du jeu », glossaire) et leur rappel court (infobulles). L'ordre des mots-clés est celui du d12. Les « valeurs » sont lues par le moteur : dégâts de la case infectée, des pièges Bombe et Baril, de la fatigue. « motif » sert à l'atelier pour trouver les cartes qui en parlent (expression régulière, sans tenir compte des majuscules). Se modifie dans l'atelier, onglet « Mots-clés et effets » ; reporté par outils/atelier/appliquer.ts --lexique.",
+  "mots_cles": [
+    {
+      "nom": "Rapide",
+      "regle": "Ce pion peut se déplacer sans consommer l'un des déplacements du tour.",
+      "rappel": "se déplace sans consommer un des déplacements du tour"
+    },
+    {
+      "nom": "Riposte",
+      "regle": "Quand ce pion reçoit une attaque, même à distance, il inflige son ATK à l'attaquant, même s'il meurt de cette attaque.",
+      "rappel": "quand il reçoit une attaque, même à distance, il inflige son ATK à l'attaquant"
+    },
+    {
+      "nom": "Bouclier",
+      "regle": "La première instance de dégâts reçue est annulée, puis le Bouclier disparaît jusqu'à ce qu'un effet le rende.",
+      "rappel": "la première instance de dégâts reçue est annulée"
+    },
+    {
+      "nom": "Camouflage",
+      "regle": "Ni les sorts ni les actifs adverses ne peuvent le cibler. Il peut être attaqué, et les effets de zone non ciblés le touchent.",
+      "rappel": "ne peut être ciblé ni par les sorts ni par les actifs adverses"
+    },
+    {
+      "nom": "Vol",
+      "regle": "Ce pion traverse les autres pions pendant son déplacement.",
+      "rappel": "traverse les autres pions pendant son déplacement"
+    },
+    {
+      "nom": "Explosif",
+      "regle": "Chaque attaque touche aussi les 4 cases en croix autour de la cible, alliés compris. L'attaquant n'est pas touché.",
+      "rappel": "chaque attaque touche aussi les 4 cases en croix autour de la cible"
+    },
+    {
+      "nom": "Double attaque",
+      "regle": "Ce pion peut attaquer deux fois par tour.",
+      "rappel": "peut attaquer deux fois par tour"
+    },
+    {
+      "nom": "Scan",
+      "regle": "À la pioche, vous regardez une carte de plus avant de choisir.",
+      "rappel": "à la pioche, regardez une carte de plus"
+    },
+    {
+      "nom": "Rayon X",
+      "regle": "Ses attaques traversent les pions interposés sur la ligne de tir.",
+      "rappel": "les attaques traversent les pions interposés"
+    },
+    {
+      "nom": "Ancré",
+      "regle": "Ce pion ne peut pas être déplacé, repoussé ou attiré par les effets adverses.",
+      "rappel": "ne peut pas être déplacé, repoussé ou attiré par les effets adverses"
+    },
+    {
+      "nom": "Blindé",
+      "regle": "Les dégâts reçus sont réduits de 1, avec un minimum de 1. Une attaque à 0 reste à 0.",
+      "rappel": "dégâts reçus réduits de 1 (minimum 1)"
+    },
+    {
+      "nom": "Magnétique",
+      "regle": "Les pions adverses adjacents à ce pion ne peuvent pas se déplacer. Les pions alliés ne sont pas affectés.",
+      "rappel": "les pions adverses adjacents ne peuvent pas se déplacer"
+    }
+  ],
+  "effets": [
+    {
+      "id": "case-infectee",
+      "nom": "Case infectée",
+      "famille": "Case",
+      "deck": "hera",
+      "regle": "Elle le reste jusqu'à la fin de la partie, sauf effet contraire. Un pion non Corrompu qui y entre perd 1 PV. Les zones de déploiement ne peuvent pas être infectées.",
+      "rappel": "un pion non Corrompu qui y entre perd 1 PV",
+      "valeurs": {
+        "degats": 1
+      },
+      "motif": "infect"
+    },
+    {
+      "id": "case-detruite",
+      "nom": "Case détruite",
+      "famille": "Case",
+      "regle": "Plus aucun pion ne peut y entrer, sauf avec Vol, qui la traverse et peut s'y arrêter.",
+      "rappel": "plus aucun pion ne peut y entrer, sauf avec Vol",
+      "motif": "case (?:est )?détruite|cases détruites|pour la détruire|détruisez"
+    },
+    {
+      "id": "piege",
+      "nom": "Piège",
+      "famille": "Piège",
+      "deck": "renanda",
+      "regle": "Posé face cachée, hors des zones de déploiement. Le premier pion qui entre sur sa case le déclenche, puis le piège disparaît.",
+      "rappel": "posé face cachée ; le premier pion qui entre sur sa case le déclenche",
+      "motif": "piège"
+    },
+    {
+      "id": "piege-bombe",
+      "nom": "Piège Bombe",
+      "famille": "Piège",
+      "deck": "renanda",
+      "regle": "Le premier pion qui entre sur sa case subit 3 dégâts.",
+      "rappel": "le premier pion qui entre sur sa case subit 3 dégâts",
+      "valeurs": {
+        "degats": 3
+      },
+      "motif": "bombe"
+    },
+    {
+      "id": "piege-baril",
+      "nom": "Piège Baril",
+      "famille": "Piège",
+      "deck": "renanda",
+      "regle": "Le premier pion qui entre sur sa case subit 2 dégâts, et la case devient infectée.",
+      "rappel": "le premier pion qui entre sur sa case subit 2 dégâts et la case devient infectée",
+      "valeurs": {
+        "degats": 2,
+        "infecter": true
+      },
+      "motif": "baril"
+    },
+    {
+      "id": "deplacement-force",
+      "nom": "Déplacement forcé",
+      "famille": "Déplacement",
+      "deck": "renanda",
+      "regle": "Repousser, attirer, échanger de place. Un pion Ancré résiste à ceux de l'adversaire. Un pion poussé contre un obstacle (bord, pion, case détruite) s'arrête devant, sauf si la carte dit autre chose.",
+      "rappel": "repousser, attirer ou échanger de place ; un pion Ancré y résiste",
+      "motif": "repouss|attir|échang\\w* de place|échangez"
+    },
+    {
+      "id": "fatigue",
+      "nom": "Fatigue",
+      "famille": "Mode « un deck par joueur »",
+      "regle": "Mode « un deck par joueur » : au début du tour d'un joueur dont le deck est vide, chacun de ses Empereurs subit 1 dégât.",
+      "rappel": "deck vide : chacun de ses Empereurs subit 1 dégât au début de son tour",
+      "valeurs": {
+        "degats": 1
+      },
+      "motif": ""
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 // répond, la brique est rejouée depuis le début avec les réponses déjà données (Tache.reponses).
 
 import catalogue from '../../data/effets/catalogue.json' with { type: 'json' };
+import { definitionPiege, valeurEffet } from './lexique.ts';
 import { infliger as infligerInstance } from './combat.ts';
 import { JETONS, MODELES } from './cartes.ts';
 import { auras, avecBonus, capacitesDe, ciblesAura, immunise, recalculer } from './derive.ts';
@@ -24,7 +25,6 @@ import type {
   ModeleJeton, MotCle, Mouvement, OptionDecision, Pion, Ref, Tache,
 } from './types.ts';
 
-const PIEGES = (catalogue as unknown as { pieges: Record<string, { degats: number; infecter?: boolean }> }).pieges;
 
 /** Ordre du d12 des mots-clés aléatoires (CLAUDE.md, « Mots-clés »), lu dans le catalogue. */
 const D12 = (catalogue as unknown as { mots_cles: MotCle[] }).mots_cles;
@@ -858,12 +858,12 @@ export function entrerCases(e: Etat, p: Pion, cases: Case[], ev: Evenement[]): v
     if (p.pv <= 0) return;
     // Réponse de Julian (G2) : « perd 1 PV » est une instance de dégâts ordinaire (Bouclier et Blindé s'appliquent).
     if (e.casesInfectees.some((i) => memeCase(i, c)) && !p.types.includes('Corrompu') && !immunise(e, p, 'infection')) {
-      ev.push(infligerInstance(e, { victime: p, montant: 1, source: 'infection', raison: 'infection' }));
+      ev.push(infligerInstance(e, { victime: p, montant: valeurEffet('case-infectee', 'degats', 1), source: 'infection', raison: 'infection' }));
     }
     const piege = e.pieges.find((x) => x.x === c.x && x.y === c.y);
     if (piege) {
       e.pieges = e.pieges.filter((x) => x !== piege);
-      const def = PIEGES[piege.type] ?? { degats: 0 };
+      const def = definitionPiege(piege.type);
       const bonus = auras(e, 'bonus_pieges').filter((a) => a.porteur.proprietaire === piege.proprietaire).reduce((s, a) => s + Number(a.b.valeur ?? 0), 0);
       ev.push({ type: 'piege_declenche', piege: piege.uid, type_piege: piege.type, pion: p.uid, case: { ...c } });
       ev.push(infligerInstance(e, { victime: p, montant: def.degats + bonus, source: piege.uid, raison: 'piege' }));

@@ -6,6 +6,7 @@
 // Tout vient des données des cartes : aucun texte ni statistique de carte n'est écrit ici.
 
 import { NOMS_DECKS } from '../moteur/cartes.ts';
+import { LEXIQUE_MOTS_CLES } from '../moteur/lexique.ts';
 import { REGLES_PAR_DEFAUT } from '../moteur/regles.ts';
 import { DECKS } from '../moteur/types.ts';
 import type { Deck, Modele, MotCle, Mouvement } from '../moteur/types.ts';
@@ -28,21 +29,8 @@ export const THEMES: Record<Deck, string> = {
   renanda: 'Déplacements · repousser, pièges, vapeur',
 };
 
-/** Rappel de règle des mots-clés (tableau « Mots-clés » de CLAUDE.md), affiché en infobulle. */
-export const RAPPELS_MOTS_CLES: Record<MotCle, string> = {
-  Rapide: 'se déplace sans consommer un des déplacements du tour',
-  Riposte: "quand il reçoit une attaque, même à distance, il inflige son ATK à l'attaquant",
-  Bouclier: 'la première instance de dégâts reçue est annulée',
-  Camouflage: 'ne peut être ciblé ni par les sorts ni par les actifs adverses',
-  Vol: 'traverse les autres pions pendant son déplacement',
-  Explosif: 'chaque attaque touche aussi les 4 cases en croix autour de la cible',
-  'Double attaque': 'peut attaquer deux fois par tour',
-  Scan: 'à la pioche, regardez une carte de plus',
-  'Rayon X': 'les attaques traversent les pions interposés',
-  Ancré: 'ne peut pas être déplacé, repoussé ou attiré par les effets adverses',
-  Blindé: 'dégâts reçus réduits de 1 (minimum 1)',
-  Magnétique: 'les pions adverses adjacents ne peuvent pas se déplacer',
-};
+/** Rappel de règle des mots-clés (data/lexique.json, modifiable dans l'atelier), affiché en infobulle. */
+export const RAPPELS_MOTS_CLES = Object.fromEntries(LEXIQUE_MOTS_CLES.map((m) => [m.nom, m.rappel])) as Record<MotCle, string>;
 
 /** Texte de l'infobulle d'un mot-clé : « Vol : traverse les autres pions… ». */
 export function infoMotCle(mot: string): string {

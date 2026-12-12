@@ -537,3 +537,10 @@ export function iconeRessource(genre: Deck | 'dollars' | 'rerolls', n: string | 
   const dessin = genre === 'dollars' ? piece(20, 20, 17, n ?? '') : genre === 'rerolls' ? relance(20, 20, 17, n) : sceau(20, 20, 17, genre, n ?? '');
   return svg('0 0 40 40', dessin, classe);
 }
+
+// ---------------------------------------------------------------- marques des cases du plateau
+
+/** Case infectée : trois cercles de spores (couleur donnée par la classe marque-infection). */
+export const MARQUE_INFECTION = '<svg class="marque-infection" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="6.4" r="3.6"/><circle cx="6.2" cy="12.6" r="3.6"/><circle cx="13.8" cy="12.6" r="3.6"/></g><circle cx="10" cy="10.6" r="1.6" fill="currentColor"/></svg>';
+/** Piège : une étoile à huit branches (classe marque-piege). */
+export const MARQUE_PIEGE = '<svg class="marque-piege" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 L12 7.2 L18 5 L14.4 10 L18 15 L12 12.8 L10 18.5 L8 12.8 L2 15 L5.6 10 L2 5 L8 7.2Z" fill="currentColor"/></svg>';

@@ -53,6 +53,7 @@ body[data-onglet="quetes"] :is(.outils, .compte, .grille-cartes), body[data-ongl
 body[data-onglet="stats"] :is(.compte, .grille-cartes, .vue-quetes, .outils .choix, #seulement-modifiees, #ouvrir-resume, #nouvelle-carte), body:not([data-onglet="stats"]) .vue-stats { display: none; }
 body[data-onglet="stats"] #a-revoir { display: none; }
 body[data-onglet="decks"] :is(.outils, .compte, .grille-cartes, .vue-quetes), body:not([data-onglet="decks"]) .vue-decks { display: none; }
+body[data-onglet="lexique"] :is(.outils, .compte, .grille-cartes, .vue-quetes), body:not([data-onglet="lexique"]) .vue-lexique { display: none; }
 
 /* ------------------------------------------------------------------ barre de filtres */
 .outils {
@@ -549,3 +550,69 @@ button.puce[class*="deck-"][aria-pressed="true"] {
 }
 #stat-bulle b { display: block; font-weight: 700; color: var(--ui-or-clair); font-feature-settings: 'lnum'; }
 #stat-bulle span:empty { display: none; }
+
+/* ------------------------------------------------------------------ mots-clés et effets spéciaux
+   Une plaque par mot-clé ou par effet, comme celles des decks : l'icône du mot-clé dans un médaillon de pierre, ou une
+   case du plateau avec sa marque (mêmes dégradés que le plateau de jeu) ; la règle, l'infobulle telle que le joueur la
+   lit, les valeurs du moteur et les cartes qui en parlent. Un clic ouvre la fiche dans une boîte. */
+.vue-lexique { padding: 1rem var(--marge); }
+.vue-lexique .attente { margin: -.4rem 0 1rem; font-style: italic; color: var(--ui-texte-secondaire); }
+.section-lexique + .section-lexique { margin-top: 2.2rem; padding-top: 1.2rem; border-top: 1px solid var(--filet); }
+.section-lexique h2 { display: flex; align-items: center; gap: .5rem; font-size: 1.45rem; color: var(--parchemin-clair); }
+.section-lexique h2 b { min-width: 1.55em; padding: 0 .4em; border-radius: 999px; font-family: var(--police-texte); font-size: 1rem; text-align: center; background: var(--ui-puce); color: var(--ui-or-clair); border: 1px solid var(--filet-doux); }
+.section-lexique .tete-quetes > div { flex: 1 1 26rem; }
+.section-lexique .tete-quetes .meta { display: block; margin-top: .3rem; max-width: 60rem; }
+.liste-lexique { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 1.2rem 1rem; align-items: start; }
+.plaque-lexique {
+  position: relative; display: flex; flex-direction: column; gap: .55rem; padding: .9rem 1rem 1rem; cursor: pointer;
+  background: var(--pierre); border: 1px solid var(--filet); border-radius: 5px;
+  box-shadow: inset 0 0 0 3px var(--ui-pierre), inset 0 0 0 4px var(--filet-doux), 0 .5rem 1.4rem var(--ombre);
+  transition: transform .22s var(--aisance), box-shadow .22s ease, border-color .16s ease;
+}
+.plaque-lexique:hover, .plaque-lexique:focus-visible { transform: translateY(-.2rem); border-color: var(--ui-or); box-shadow: inset 0 0 0 3px var(--ui-pierre), inset 0 0 0 4px var(--filet-doux), 0 .9rem 1.8rem var(--ombre), 0 0 1.4rem var(--lueur-douce); }
+.plaque-lexique.modifiee { border-color: var(--ui-or); }
+.plaque-lexique header { display: flex; align-items: center; gap: .8rem; padding-bottom: .5rem; border-bottom: 1px solid var(--filet-doux); }
+.plaque-lexique h3 { margin: 0; font-size: 1.35rem; line-height: 1.15; color: var(--parchemin-clair); overflow-wrap: anywhere; }
+.plaque-lexique header .meta { font-size: .92rem; font-style: italic; color: var(--ui-texte-secondaire); font-feature-settings: 'lnum'; }
+.regle-lexique { margin: 0; line-height: 1.4; color: var(--ui-texte); }
+.vignette-lexique { position: relative; flex: none; display: inline-grid; place-items: center; width: 2.9rem; height: 2.9rem; container-type: inline-size; }
+.vignette-lexique.medaillon { border-radius: 50%; background: var(--pion-ebene); border: 2px solid var(--ui-or); box-shadow: 0 .2rem .5rem var(--ombre); }
+.vignette-lexique.medaillon svg { width: 74%; height: 74%; }
+.vignette-lexique.medaillon b { font-family: var(--police-titre); font-weight: 400; font-size: 1.4rem; color: var(--ui-or-clair); }
+/* Une case du plateau : dalle de pierre sombre au filet d'or, comme sur le plateau de jeu. */
+.case-lexique { border-radius: 4px; background: var(--ui-pierre); border: 1px solid var(--filet); box-shadow: inset 0 0 0 2px var(--ui-fond), 0 .2rem .5rem var(--ombre); color: var(--ui-or-clair); }
+.case-lexique > .icone-trait { width: 62%; height: 62%; }
+.case-lexique.infectee { background: radial-gradient(ellipse at 50% 50%, rgba(125, 31, 40, .55) 20%, rgba(125, 31, 40, .25) 60%, var(--ui-pierre) 80%); }
+.case-lexique.detruite { background: radial-gradient(ellipse at 50% 55%, #000 30%, #0b0807 55%, var(--ui-pierre) 80%); }
+.case-lexique.detruite::after { content: ''; position: absolute; inset: 12%; border-radius: 14%; box-shadow: inset 0 0 .5rem .2rem #000; background: repeating-linear-gradient(118deg, transparent 0 .35rem, rgba(110, 100, 88, .22) .35rem .42rem); }
+.case-lexique .marque-infection, .case-lexique .marque-piege { position: static; width: 64%; height: 64%; }
+.case-lexique .marque-infection { color: var(--hera-clair); }
+.case-lexique .marque-piege { color: var(--universelles-clair); filter: drop-shadow(0 0 .2rem #000); }
+.bulle-lexique { display: flex; align-items: flex-start; gap: .45rem; margin: 0; padding: .4rem .6rem; font-size: .95rem; line-height: 1.35; color: var(--parchemin-clair); background: var(--ui-fond); border: 1px solid var(--filet-doux); border-radius: 4px; }
+.bulle-lexique .icone-trait { flex: none; width: 1rem; height: 1rem; margin-top: .15rem; color: var(--ui-or); }
+.valeurs-lexique { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: 0; font-size: .95rem; color: var(--ui-texte-secondaire); }
+.valeurs-lexique b { font-size: 1.1rem; color: var(--ui-or-clair); font-feature-settings: 'lnum'; }
+.avertissement-lexique { margin: 0; padding: .2rem .6rem; border-left: 2px solid var(--hera-clair); font-size: .92rem; color: var(--parchemin-clair); background: color-mix(in srgb, var(--hera) 30%, transparent); }
+.emplois-lexique { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: 0; }
+.emplois-lexique.meta, .emplois-lexique .meta { font-size: .9rem; font-style: italic; color: var(--ui-texte-secondaire); margin-right: .2rem; }
+.puce-carte {
+  padding: .12rem .5rem; font-family: var(--police-texte); font-size: .88rem; line-height: 1.3; color: var(--ui-texte); cursor: pointer;
+  background: var(--ui-puce); border: 1px solid var(--filet-doux); border-left: 3px solid var(--deck-clair, var(--filet)); border-radius: 3px; transition: border-color .16s ease, color .16s ease;
+}
+.puce-carte:hover, .puce-carte:focus-visible { color: var(--parchemin-clair); border-color: var(--ui-or); border-left-color: var(--deck-clair, var(--ui-or)); }
+/* La fiche d'une entrée, dans une boîte. */
+.fiche-lexique { overflow-y: auto; }
+.fiche-lexique h2 { display: flex; align-items: center; gap: .7rem; }
+.fiche-lexique textarea {
+  min-height: 2.35rem; padding: .4rem .65rem; font-family: var(--police-texte); font-size: max(16px, 1rem); color: var(--ui-texte); background: var(--ui-puce); border: 1px solid var(--filet); border-radius: 4px;
+}
+.fiche-lexique textarea:focus { border-color: var(--ui-or); }
+.fiche-lexique .aide { font-size: .88rem; font-style: italic; color: var(--ui-texte-secondaire); }
+.fiche-lexique .aide:empty { display: none; }
+.fiche-lexique .apercu-bulle { margin: 0; }
+.valeurs-saisie { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; }
+.valeurs-saisie .champ { min-width: 9rem; }
+.valeurs-saisie input[type=number] { width: 7rem; text-align: center; font-feature-settings: 'lnum'; }
+.case-a-cocher { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.35rem; color: var(--ui-texte); cursor: pointer; }
+.fiche-lexique .case-a-cocher input { width: 1.15rem; height: 1.15rem; min-height: 0; margin: 0; accent-color: var(--ui-or); }
+

@@ -3,6 +3,7 @@
 //   node --experimental-strip-types outils/atelier/appliquer.ts modifs.json            applique les modifications
 //   node --experimental-strip-types outils/atelier/appliquer.ts --quetes quetes.json   copie les quêtes dans data/quetes.json
 //   node --experimental-strip-types outils/atelier/appliquer.ts --decks decks.json     reporte les decks dans data/decks-depart.json
+//   node --experimental-strip-types outils/atelier/appliquer.ts --lexique lexique.json reporte les mots-clés et effets dans data/lexique.json
 //   node --experimental-strip-types outils/atelier/appliquer.ts --csv                  réécrit seulement le CSV
 //
 // modifs.json : un tableau de { id, champs, modifie_le } (les documents de la collection « modifs » de l'atelier), cartes
@@ -193,9 +194,48 @@ function ecrireDecks(docs: { id: string; nom?: string; divinite?: string; archet
   console.log(`${n} deck(s) reporté(s) dans data/decks-depart.json. Lancer npm test (tests/deck-par-joueur.test.ts vérifie les decks).`);
 }
 
+/**
+ * Mots-clés et effets spéciaux (onglet « Mots-clés et effets ») : chaque document remplace le texte et les valeurs de son
+ * entrée de data/lexique.json (repérée par « cle » : nom du mot-clé ou id de l'effet) ; une entrée créée dans l'atelier
+ * est ajoutée avec « a_implementer » (le jeu l'ignore tant que le moteur ne la joue pas). Les notes sont affichées, pas
+ * écrites : ce sont des demandes à Claude. Chaque document reporté est noté dans reportees.json sous « lexique/<id> ».
+ */
+function ecrireLexique(docs: { id: string; genre?: string; cle?: string; nom?: string; famille?: string; regle?: string; rappel?: string; valeurs?: Record<string, number | boolean>; motif?: string; note?: string; modifie_le?: string }[]): void {
+  const chemin = `${racine}data/lexique.json`;
+  const fichier = JSON.parse(readFileSync(chemin, 'utf8')) as { mots_cles: Record<string, unknown>[]; effets: Record<string, unknown>[] };
+  const reportees = lireReportees();
+  let n = 0;
+  for (const d of docs) {
+    if (d.modifie_le && reportees[`lexique/${d.id}`] === d.modifie_le) { console.log(`${d.id} : déjà reporté, sauté.`); continue; }
+    const nom = (d.nom ?? '').trim(), regle = (d.regle ?? '').trim(), rappel = (d.rappel ?? '').trim().replace(/\.$/, '');
+    if (d.genre === 'effet') {
+      const i = fichier.effets.findIndex((x) => x.id === d.cle);
+      const ancien = i >= 0 ? fichier.effets[i]! : { id: d.id.replace(/^effet-/, ''), a_implementer: true };
+      const propre: Record<string, unknown> = { ...ancien, nom, famille: (d.famille ?? '').trim() || ancien.famille || 'Plateau', regle, rappel };
+      if (d.valeurs && Object.keys(d.valeurs).length) propre.valeurs = { ...(ancien.valeurs as object ?? {}), ...d.valeurs };
+      if (d.motif !== undefined) propre.motif = d.motif.trim();
+      if (i >= 0) fichier.effets[i] = propre; else fichier.effets.push(propre);
+      console.log(`Effet ${propre.id} (${nom}) : ${i >= 0 ? 'remplacé' : 'ajouté, à implémenter'}.`);
+    } else {
+      const i = fichier.mots_cles.findIndex((x) => x.nom === d.cle);
+      const ancien = i >= 0 ? fichier.mots_cles[i]! : { a_implementer: true };
+      const propre = { ...ancien, nom, regle, rappel };
+      if (i >= 0) fichier.mots_cles[i] = propre; else fichier.mots_cles.push(propre);
+      console.log(`Mot-clé ${nom} : ${i >= 0 ? (d.cle !== nom ? `renommé (ancien nom ${d.cle} : réécrire les cartes, le type MotCle, dessin.ts et le d12 du catalogue)` : 'remplacé') : 'ajouté, à implémenter'}.`);
+    }
+    if ((d.note ?? '').trim()) console.log(`  Note de Julian : ${d.note!.trim()}`);
+    if (d.modifie_le) reportees[`lexique/${d.id}`] = d.modifie_le;
+    n++;
+  }
+  writeFileSync(chemin, `${JSON.stringify(fichier, null, 2)}\n`);
+  writeFileSync(CHEMIN_REPORTEES, `${JSON.stringify(Object.fromEntries(Object.entries(reportees).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`);
+  console.log(`${n} entrée(s) reportée(s) dans data/lexique.json. Revoir le moteur si une règle change de sens, puis npm test.`);
+}
+
 const arg = process.argv[2];
 if (arg === '--csv') { ecrireCsv(); console.log('data/toutes-les-cartes.csv réécrit.'); }
 else if (arg === '--quetes' && process.argv[3]) ecrireQuetes(JSON.parse(readFileSync(process.argv[3], 'utf8')));
 else if (arg === '--decks' && process.argv[3]) ecrireDecks(JSON.parse(readFileSync(process.argv[3], 'utf8')));
+else if (arg === '--lexique' && process.argv[3]) ecrireLexique(JSON.parse(readFileSync(process.argv[3], 'utf8')));
 else if (arg) appliquer(JSON.parse(readFileSync(arg, 'utf8')));
-else console.log('Usage : appliquer.ts modifs.json | --quetes quetes.json | --decks decks.json | --csv');
+else console.log('Usage : appliquer.ts modifs.json | --quetes quetes.json | --decks decks.json | --lexique lexique.json | --csv');

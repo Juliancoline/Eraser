@@ -1,6 +1,6 @@
 # Atelier des cartes
 
-Page à part, publiée hors du jeu comme artefact claude.ai, où Julian lit et modifie les cartes. Elle dessine chaque carte avec le code du jeu (`src/interface/carte.ts`, `style.css`) : tri, filtres, recherche, et une fiche où tous les champs de l'export se modifient, avec un aperçu « dans le jeu / modifiée ». On y crée aussi des cartes, des cartes « Récompense » et des jetons, l'onglet « Quêtes » sert à écrire les quêtes, l'onglet « Statistiques » montre les cartes en graphiques, et l'onglet « Decks de départ » présente les decks du mode « un deck par joueur » et les cartes à revoir pour ce mode.
+Page à part, publiée hors du jeu comme artefact claude.ai, où Julian lit et modifie les cartes. Elle dessine chaque carte avec le code du jeu (`src/interface/carte.ts`, `style.css`) : tri, filtres, recherche, et une fiche où tous les champs de l'export se modifient, avec un aperçu « dans le jeu / modifiée ». On y crée aussi des cartes, des cartes « Récompense » et des jetons, l'onglet « Quêtes » sert à écrire les quêtes, l'onglet « Statistiques » montre les cartes en graphiques, et l'onglet « Decks de départ » présente les decks du mode « un deck par joueur » et les cartes à revoir pour ce mode, et l'onglet « Mots-clés et effets » permet de modifier la règle des mots-clés et des effets spéciaux du plateau.
 
 Les modifications ne touchent pas le jeu. Elles sont enregistrées dans la base de l'artefact, collection `modifs`, un document par carte :
 
@@ -94,6 +94,17 @@ Cartes à revoir : chaque entrée de `data/mode-deck-a-revoir.json` donne une ca
 
 La base de l'artefact déclare la collection `decks` comme les deux autres (`{"path":"decks","read":"view","write":"admin"}`).
 
+## Mots-clés et effets spéciaux
+
+Onglet « Mots-clés et effets » (`lexique.ts`, demande de Julian du 12/12/2026) : les 12 mots-clés et les effets spéciaux du plateau (case infectée, case détruite, piège, pièges Bombe et Baril, déplacement forcé, fatigue), lus dans `data/lexique.json`, que le jeu lit aussi : règle complète (livret « Règles du jeu », chapitre « Mots-clés » et glossaire), rappel court (infobulle d'un mot-clé ou d'une case du plateau), valeurs appliquées par le moteur (dégâts de la case infectée, des pièges, de la fatigue ; le Baril infecte sa case). L'atelier lit le fichier à la construction (`src/moteur/lexique.ts`).
+
+- Chaque entrée est une plaque : icône du mot-clé (ou case du plateau avec sa marque), règle, infobulle telle que le joueur la lit, valeurs, et les cartes qui l'emploient (un clic ouvre la fiche de la carte). Les cartes d'un effet sont trouvées par son champ « motif » (expression régulière, sans tenir compte des majuscules), modifiable lui aussi.
+- Un clic ouvre la fiche : nom, famille (effets), règle, rappel (sans point final ; aperçu de l'infobulle), valeurs (nombre ou case à cocher, avec la valeur du jeu), mots qui le désignent, note pour Claude. Un champ changé est marqué en or ; un nombre des valeurs absent du texte est signalé.
+- « Nouveau mot-clé » et « Nouvel effet spécial » créent une entrée que le jeu ne connaît pas encore.
+- Un document par entrée dans la collection `lexique` (`mot-cle-<nom>`, `effet-<id>`), avec `cle` (nom du mot-clé ou id de l'effet dans `data/lexique.json`, vide pour une entrée créée) ; étiquette « Modifié » ou « Nouveau ». « Revenir au texte du jeu » efface le document d'une entrée du jeu, « Supprimer » celui d'une entrée créée.
+
+Pour les reporter : lire la collection `lexique` (`db_list`), l'enregistrer en tableau dans un fichier, puis `node --experimental-strip-types outils/atelier/appliquer.ts --lexique lexique.json`. L'outil remplace le texte et les valeurs de chaque entrée, ajoute une entrée créée avec `"a_implementer": true` (le jeu l'ignore tant que le moteur ne la joue pas), affiche les notes de Julian et note chaque document dans `reportees.json` sous `lexique/<id>`. Ensuite : si une règle change de sens (et pas seulement de mots), adapter le moteur ; un mot-clé renommé demande de réécrire les cartes qui l'emploient, le type `MotCle`, son icône (`dessin.ts`) et le d12 du catalogue ; un nouveau mot-clé, son icône et sa place dans le d12 (à demander à Julian). Puis `npm test` (`tests/lexique.test.ts` vérifie l'accord du fichier avec le moteur).
+
 ## Construire et publier
 
 ```bash
@@ -102,7 +113,7 @@ npm run atelier
 
 Construit `dist-atelier/` : `index.html`, `assets/`, et `cartes.json` (les cartes et les jetons de `data/cartes`, avec la largeur et les mots-clés lus dans `data/effets`, puis les cartes de `data/cartes/recompenses.json` s'il existe). On publie ces fichiers sur l'artefact existant (slug noté dans `docs/feuille-de-route.md`), en mode `replace` pour retirer les anciens `assets/`.
 
-La base de l'artefact déclare trois collections, `modifs`, `quetes` et `decks`, toutes lisibles par qui voit la page et modifiables par Julian seul (`{"path":"modifs","read":"view","write":"admin"}`, de même pour `quetes` et `decks`), plus la capacité `ui`. Avant de redéclarer les capacités, lire la déclaration en place et la reprendre en entier.
+La base de l'artefact déclare quatre collections, `modifs`, `quetes`, `decks` et `lexique`, toutes lisibles par qui voit la page et modifiables par Julian seul (`{"path":"modifs","read":"view","write":"admin"}`, de même pour `quetes`, `decks` et `lexique`), plus la capacité `ui`. Avant de redéclarer les capacités, lire la déclaration en place et la reprendre en entier.
 
 ## Reporter les modifications dans le jeu (quand Julian le demande)
 

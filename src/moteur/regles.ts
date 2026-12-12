@@ -1,6 +1,7 @@
 // Options de règles. Les valeurs par défaut sont les règles de CLAUDE.md et les décisions de l'étape 1 ;
 // chaque partie peut les changer à sa création, pour tester une autre interprétation.
 
+import { valeurEffet } from './lexique.ts';
 import type { DeckConstruit, OptionsRegles } from './types.ts';
 
 export const REGLES_PAR_DEFAUT: OptionsRegles = {
@@ -39,7 +40,8 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   tailleDeck: { min: 60, max: 80 },
   exemplairesParRarete: { Commun: 3, Rare: 2, 'Épique': 1 },
   faveurDiviniteParTour: 1,
-  fatigue: 1,
+  // Dégâts de la fatigue : data/lexique.json (onglet « Mots-clés et effets » de l'atelier).
+  fatigue: valeurEffet('fatigue', 'degats', 1),
 };
 
 /**

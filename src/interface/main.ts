@@ -9,6 +9,7 @@ import {
   faveursDePioche, peutPayer, piocheARester, piocheAvantTout, raisonCarteInjouable, raisonNePeutPasActiver, raisonNePeutPasBouger,
 } from '../moteur/partie.ts';
 import { QUETES } from '../moteur/quetes.ts';
+import { effetSpecial } from '../moteur/lexique.ts';
 import { DECKS, ErreurRegle } from '../moteur/types.ts';
 import type {
   Action, Batiment, Carte, Case, CibleModificateur, Deck, Decision, Etat, Evenement, IdJoueur, Modele, OptionDecision,
@@ -22,7 +23,7 @@ import { optionsSauvegardees, REGLES_PAR_DEFAUT } from '../moteur/regles.ts';
 import { ajusterTextes, carteHtml, dosHtml, echapper, famillesCadre, ficheModele, fichePion, THEMES } from './carte.ts';
 import { animerChangements, prendreInstantane } from './animations.ts';
 import type { Instantane } from './animations.ts';
-import { iconeDivinite, iconeQuete, iconeRessource, imageDeFond, installerDessins, jetonBatiment, jetonPion, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
+import { iconeDivinite, iconeQuete, MARQUE_INFECTION, MARQUE_PIEGE, iconeRessource, imageDeFond, installerDessins, jetonBatiment, jetonPion, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
 import { allerA, apresRenduEcran, clicEcran, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran } from './ecrans.ts';
 import type { ContexteEcrans, DonneesFin, DonneesSalon } from './ecrans.ts';
 import { reglages } from './options.ts';
@@ -1364,8 +1365,12 @@ function rendreRangee(v: Vue, ind: Indications, j: IdJoueur, cote: 'haut' | 'bas
 }
 
 
-const MARQUE_INFECTION = '<svg class="marque-infection" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="6.4" r="3.6"/><circle cx="6.2" cy="12.6" r="3.6"/><circle cx="13.8" cy="12.6" r="3.6"/></g><circle cx="10" cy="10.6" r="1.6" fill="currentColor"/></svg>';
-const MARQUE_PIEGE = '<svg class="marque-piege" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 L12 7.2 L18 5 L14.4 10 L18 15 L12 12.8 L10 18.5 L8 12.8 L2 15 L5.6 10 L2 5 L8 7.2Z" fill="currentColor"/></svg>';
+/** Infobulle d'un effet spécial du plateau : « Case infectée : un pion non Corrompu… » (data/lexique.json). */
+function infoEffet(id: string, repli: string): string {
+  const x = effetSpecial(id);
+  return x ? `${x.nom} : ${x.rappel.charAt(0).toUpperCase()}${x.rappel.slice(1)}.` : `${repli}.`;
+}
+
 
 function rendrePlateau(v: Vue, ind: Indications): string {
   const moi = session!.joueur;
@@ -1378,7 +1383,8 @@ function rendrePlateau(v: Vue, ind: Indications): string {
       if (dansZoneDeploiement(e, 0, y)) classes.push(moi === 1 ? 'zone-lui' : 'zone-moi');
       if (dansZoneDeploiement(e, 1, y)) classes.push(moi === 1 ? 'zone-moi' : 'zone-lui');
       const infectee = v.casesInfectees.some((c) => c.x === x && c.y === y);
-      if (v.casesDetruites.some((c) => c.x === x && c.y === y)) classes.push('detruite');
+      const detruite = v.casesDetruites.some((c) => c.x === x && c.y === y);
+      if (detruite) classes.push('detruite');
       if (infectee) classes.push('infectee');
       if (ind.deplacements.some((c) => c.x === x && c.y === y)) classes.push('deplacement');
       if (ancrePose(ind, x, y)) classes.push('pose');
@@ -1388,7 +1394,7 @@ function rendrePlateau(v: Vue, ind: Indications): string {
       if (v.rails.some((r) => r.y === y && x >= r.x && x < r.x + r.longueur)) classes.push('rail');
       const piege = v.pieges.find((z) => z.x === x && z.y === y);
       if (piege) classes.push('piege');
-      const info = piege ? ` data-info="Piège (${echapper(piege.type)}) de ${echapper(nomJoueur(piege.proprietaire, false))}."` : infectee ? ' data-info="Case infectée : un pion non Corrompu qui y entre perd 1 PV."' : '';
+      const info = piege ? ` data-info="${echapper(infoEffet(`piege-${piege.type}`, `Piège (${piege.type})`))} Posé par ${echapper(nomJoueur(piege.proprietaire, false))}."` : infectee ? ` data-info="${echapper(infoEffet('case-infectee', 'Case infectée'))}"` : detruite ? ` data-info="${echapper(infoEffet('case-detruite', 'Case détruite'))}"` : '';
       morceaux.push(`<button class="${classes.join(' ')}" style="grid-row:${ligne};grid-column:${colonne}" data-action="case" data-x="${x}" data-y="${y}" aria-label="Case ${nomCase({ x, y })}"${info}>${infectee ? MARQUE_INFECTION : ''}${piege ? MARQUE_PIEGE : ''}</button>`);
     }
   }

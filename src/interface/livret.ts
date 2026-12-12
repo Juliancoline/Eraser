@@ -3,6 +3,7 @@
 // Les textes ne contiennent que les balises <b> et <i>.
 
 import { NOMS_DECKS } from '../moteur/cartes.ts';
+import { effetSpecial, EFFETS_SPECIAUX, LEXIQUE_MOTS_CLES } from '../moteur/lexique.ts';
 import type { MotCle, OptionsRegles } from '../moteur/types.ts';
 
 export type BlocLivret =
@@ -15,21 +16,11 @@ export type BlocLivret =
 
 export interface ChapitreLivret { titre: string; sousTitre: string; blocs: BlocLivret[] }
 
-/** Règle complète de chaque mot-clé (tableau « Mots-clés » de CLAUDE.md), une phrase ou deux. */
-export const REGLES_MOTS_CLES: Record<MotCle, string> = {
-  Rapide: "Ce pion peut se déplacer sans consommer l'un des déplacements du tour.",
-  Riposte: "Quand ce pion reçoit une attaque, même à distance, il inflige son ATK à l'attaquant, même s'il meurt de cette attaque.",
-  Bouclier: "La première instance de dégâts reçue est annulée, puis le Bouclier disparaît jusqu'à ce qu'un effet le rende.",
-  Camouflage: 'Ni les sorts ni les actifs adverses ne peuvent le cibler. Il peut être attaqué, et les effets de zone non ciblés le touchent.',
-  Vol: 'Ce pion traverse les autres pions pendant son déplacement.',
-  Explosif: "Chaque attaque touche aussi les 4 cases en croix autour de la cible, alliés compris. L'attaquant n'est pas touché.",
-  'Double attaque': 'Ce pion peut attaquer deux fois par tour.',
-  Scan: 'À la pioche, vous regardez une carte de plus avant de choisir.',
-  'Rayon X': 'Ses attaques traversent les pions interposés sur la ligne de tir.',
-  Ancré: 'Ce pion ne peut pas être déplacé, repoussé ou attiré par les effets adverses.',
-  Blindé: 'Les dégâts reçus sont réduits de 1, avec un minimum de 1. Une attaque à 0 reste à 0.',
-  Magnétique: 'Les pions adverses adjacents à ce pion ne peuvent pas se déplacer. Les pions alliés ne sont pas affectés.',
-};
+/** Règle complète de chaque mot-clé (data/lexique.json, modifiable dans l'atelier), une phrase ou deux. */
+export const REGLES_MOTS_CLES = Object.fromEntries(LEXIQUE_MOTS_CLES.map((m) => [m.nom, m.regle])) as Record<MotCle, string>;
+
+/** Règle d'un effet spécial du plateau (data/lexique.json). */
+const regleEffet = (id: string): string => effetSpecial(id)?.regle ?? '';
 
 // ---------------------------------------------------------------- aides d'écriture
 
@@ -365,9 +356,9 @@ function motsCles(): ChapitreLivret {
     titre: 'Mots-clés',
     sousTitre: 'Capacités permanentes, toujours affichées sur le pion.',
     blocs: [
-      p('Un mot-clé résume une règle en un mot. Le jeu en compte douze.'),
+      p(`Un mot-clé résume une règle en un mot. Le jeu en compte ${LEXIQUE_MOTS_CLES.length}.`),
       { genre: 'mots-cles' },
-      note('Quand une carte donne un mot-clé au hasard, un dé à 12 faces le désigne : 1 Rapide, 2 Riposte, 3 Bouclier, 4 Camouflage, 5 Vol, 6 Explosif, 7 Double attaque, 8 Scan, 9 Rayon X, 10 Ancré, 11 Blindé, 12 Magnétique.'),
+      note(`Quand une carte donne un mot-clé au hasard, un dé à ${LEXIQUE_MOTS_CLES.length} faces le désigne : ${LEXIQUE_MOTS_CLES.map((m, i) => `${i + 1} ${m.nom}`).join(', ')}.`),
     ],
   };
 }
@@ -390,12 +381,11 @@ function glossaire(o: OptionsRegles): ChapitreLivret {
         ['Pion bâtiment', 'Pion posé sur le plateau, souvent immobile ; certains occupent plusieurs cases en largeur.'],
         ['Hybride', "Carte d'un seul deck, qui coûte des faveurs de chaque deck indiqué."],
         ['Universelle', 'Carte présente dans les quatre decks, payée uniquement en PO.'],
-        ['Case infectée', "Elle le reste jusqu'à la fin de la partie, sauf effet contraire. Un pion non Corrompu qui y entre perd 1 PV. Les zones de déploiement ne peuvent pas être infectées."],
+        ['Case infectée', regleEffet('case-infectee')],
         ['Perd X PV', "Dégâts ordinaires : Bouclier et Blindé s'appliquent."],
         ['Gain de PV', "Les PV gagnés n'ont pas de plafond."],
-        ['Case détruite', `Plus aucun pion ne peut y entrer, sauf avec Vol, qui la traverse et peut s'y arrêter. ${tir}`],
-        ['Piège', 'Posé face cachée, hors des zones de déploiement. Le premier pion qui entre sur sa case le déclenche, puis le piège disparaît.'],
-        ['Déplacement forcé', "Repousser, attirer, échanger de place. Un pion Ancré résiste à ceux de l'adversaire. Un pion poussé contre un obstacle (bord, pion, case détruite) s'arrête devant, sauf si la carte dit autre chose."]),
+        ['Case détruite', `${regleEffet('case-detruite')} ${tir}`],
+        ...EFFETS_SPECIAUX.filter((x) => !['case-infectee', 'case-detruite'].includes(x.id)).map((x) => [x.nom, x.regle])),
       titre('Lire les grilles'),
       tableau(['Notation', 'Directions'],
         ['H V', 'Horizontal et vertical'],
