@@ -8,6 +8,7 @@ import {
   appliquer, casesDePose, ciblesPossibles, colonnesLibres, coutCarte, creerPartie, decksAutorises, deplacementsPossibles, enPhase, joueurAttendu,
   faveursDePioche, peutPayer, piocheARester, piocheAvantTout, raisonCarteInjouable, raisonNePeutPasActiver, raisonNePeutPasBouger,
 } from '../moteur/partie.ts';
+import { QUETES } from '../moteur/quetes.ts';
 import { DECKS } from '../moteur/types.ts';
 import type {
   Action, Batiment, Carte, Case, CibleModificateur, Deck, Decision, Etat, Evenement, IdJoueur, Modele, OptionDecision,
@@ -21,13 +22,13 @@ import { optionsSauvegardees, REGLES_PAR_DEFAUT } from '../moteur/regles.ts';
 import { ajusterTextes, carteHtml, dosHtml, echapper, famillesCadre, ficheModele, fichePion, THEMES } from './carte.ts';
 import { animerChangements, prendreInstantane } from './animations.ts';
 import type { Instantane } from './animations.ts';
-import { iconeDivinite, iconeRessource, imageDeFond, installerDessins, jetonBatiment, jetonPion, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
+import { iconeDivinite, iconeQuete, iconeRessource, imageDeFond, installerDessins, jetonBatiment, jetonPion, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
 import { allerA, apresRenduEcran, clicEcran, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran } from './ecrans.ts';
 import type { ContexteEcrans, DonneesFin, DonneesSalon } from './ecrans.ts';
 import { reglages } from './options.ts';
 import { appliquerZoom, cacherInfobulle, changerZoom, installerInfobulles, tailleZoomee } from './zoom.ts';
 import type { EtatActif, Famille, OptionsCarte } from './carte.ts';
-import type { Vue, VuePion } from '../moteur/vue.ts';
+import type { Vue, VuePion, VueQuete } from '../moteur/vue.ts';
 import type { Message } from '../serveur/parties.ts';
 
 // ---------------------------------------------------------------- état de la page
@@ -76,7 +77,7 @@ const noms = new Map<string, string>();
 /** Salon d'attente affiché au créateur d'une partie en ligne, jusqu'à ce qu'il la lance. */
 let salonOuvert = false;
 /** Panneau ouvert par-dessus la partie : règles, options, ou liste de cartes (cimetière, main révélée). */
-let panneau: { genre: 'regles' } | { genre: 'options' } | { genre: 'cimetiere' | 'main'; joueur: IdJoueur } | null = null;
+let panneau: { genre: 'regles' } | { genre: 'options' } | { genre: 'quetes' } | { genre: 'cimetiere' | 'main'; joueur: IdJoueur } | null = null;
 /** Bilan de la partie sur cet écran (en ligne, le serveur l'envoie). */
 let bilanLocal: Bilan = bilanVide();
 /** Début du tour en cours, pour le chrono affiché (le temps écoulé ne force pas la fin du tour). */
@@ -111,6 +112,8 @@ function nomJoueur(j: IdJoueur, majuscule = true): string {
 function sujet(j: IdJoueur, troisieme: string, deuxieme: string): string {
   return session?.joueur === j && !session.local ? `Vous ${deuxieme}` : `${nomJoueur(j)} ${troisieme}`;
 }
+
+const nomQuete = (id: string): string => QUETES.get(id)?.nom ?? 'une quête';
 
 function nomModele(id: string): string {
   if (id === 'empereur') return 'Empereur';
@@ -249,6 +252,8 @@ function noterEvenements(evenements: Evenement[], apres?: Situes): void {
         contexteJournal = { modele: ev.carte.modele, uid, lieu: ou };
         break;
       }
+      case 'quete_avancee': cartes.push(...carte(ev.modele)); break;
+      case 'quete_terminee': for (const c of ev.cartes) cartes.push(...carte(c.modele)); break;
       case 'capacite': {
         const ou = lieu(ev.source);
         cartes.push({ modele: ev.modele, uid: ev.source ?? undefined });
@@ -424,6 +429,7 @@ const outilsAnimation = {
     const m = MODELES.get(c.modele);
     return m ? carteHtml(ficheModele(m), { largeur: '150px' }) : null;
   },
+  quete: (id: string, terminee: boolean) => (QUETES.has(id) ? `${terminee ? 'Quête accomplie' : 'Quête'} · ${echapper(nomQuete(id))}` : null),
   banniere: (j: IdJoueur, tour: number) => {
     const moi = session?.joueur ?? null;
     if (session?.local) return `Tour ${tour} · Joueur ${j + 1}`;
@@ -703,6 +709,9 @@ function decrire(ev: Evenement): string | null {
     case 'relance': return `${sujet(ev.joueur, 'utilise', 'utilisez')} 1 Prière (${NOMS_DECKS[ev.deck]}) : ${ev.nombre} nouvelles cartes.`;
     case 'phase': return null;
     case 'carte_jouee': return `${sujet(ev.joueur, 'joue', 'jouez')} ${nomModele(ev.carte.modele)}.`;
+    case 'quete_revelee': return `Une quête apparaît : « ${nomQuete(ev.quete)} ».`;
+    case 'quete_avancee': return `Quête « ${nomQuete(ev.quete)} » : ${sujet(ev.joueur, 'a joué', 'avez joué')} ${nomModele(ev.modele)}.`;
+    case 'quete_terminee': return `${sujet(ev.joueur, 'termine', 'terminez')} la quête « ${nomQuete(ev.quete)} » et ${session?.joueur === ev.joueur && !session.local ? 'recevez' : 'reçoit'} ${ev.cartes.map((c) => nomModele(c.modele)).join(', ')}.`;
     case 'effet_non_implemente': return `Effet de ${nomModele(ev.modele)} : pas encore implémenté${ev.brique ? ` (${ev.brique})` : ''}.`;
     case 'sans_effet_utile': return `${nomModele(ev.modele)} : cet effet « pour ce tour » arrive après la phase où il sert, il n'a pas d'effet utile (point à trancher en test).`;
     case 'capacite': return ev.declencheur === 'jeu' ? null : `Effet de ${nomModele(ev.modele)}${ev.source && noms.has(ev.source) && noms.get(ev.source) !== nomModele(ev.modele) ? ` (${nom(ev.source)})` : ''}.`;
@@ -938,7 +947,7 @@ function rendre(): void {
     <div class="partie${monTour ? ' mon-tour' : ''}${bacPose ? ' pose-bac' : ''}">
       <header class="barre-adverse">${rendreJoueur(v, autre(bas))}${rendreEtat(v)}${rendreOutils(v)}</header>
       ${rendreMainAdverse(v, autre(bas))}
-      <aside class="colonne gauche${journalOuvert ? ' journal-ouvert' : ''}">${rendreDetail(v)}${rendreDernieresActions()}</aside>
+      <aside class="colonne gauche${journalOuvert ? ' journal-ouvert' : ''}">${rendreDetail(v)}${rendreQuetes(v)}${rendreDernieresActions()}</aside>
       <section class="centre"><div class="cadre-table${vuePlateau.z > 1 ? ' zoome' : ''}"><div class="table"${vuePlateau.z > 1 ? ` style="transform:${transformPlateau()}"` : ''}>${rendreTable(v, ind)}</div>${rendreZoomPlateau()}</div></section>
       <aside class="colonne droite">${rendreBlocRessources(v, autre(bas))}<div class="milieu-droite">${rendrePiles(v)}${rendreCimetieres(v)}</div>${rendreBlocRessources(v, bas)}</aside>
       <footer class="barre-joueur">${rendreJoueur(v, bas)}${rendreMain(v)}${rendreTour(v)}</footer>
@@ -1003,6 +1012,7 @@ function rendreOutils(v: Vue): string {
   const entrees = [
     `<button class="bouton petit" data-action="basculer-journal">Journal</button>`,
     bacActif(v) ? `<button class="bouton petit" data-action="basculer-bac">Bac à sable</button>` : '',
+    quetesVues(v).length ? `<button class="bouton petit" data-action="quetes">Quêtes</button>` : '',
     `<button class="bouton petit" data-action="panneau" data-panneau="regles">Règles du jeu</button>`,
     `<button class="bouton petit" data-action="panneau" data-panneau="options">Options</button>`,
     local ? `<button class="bouton petit" data-action="sauver-point">Point de sauvegarde</button>
@@ -1646,12 +1656,65 @@ function rendreDernieresActions(): string {
     <div class="journal">${lignes.length ? lignes.map((z, k) => html(z.l, z.i, k === lignes.length - 1 ? 'recente' : '')).join('') : '<p class="meta">La partie commence.</p>'}</div></section>`;
 }
 
-/** Panneau par-dessus la partie : règles, options, ou cartes d'un cimetière ou d'une main révélée. */
+// ---------------------------------------------------------------- quêtes
+
+/** Les quêtes apparues que cette page connaît (data/quetes.json). */
+const quetesVues = (v: Vue): VueQuete[] => (v.quetes ?? []).filter((q) => QUETES.has(q.id));
+
+/** Cartes d'une quête qui comptent déjà pour ce joueur (quêtes communes : jouées par l'un ou l'autre). */
+const jouePourQuete = (v: Vue, q: VueQuete, j: IdJoueur): string[] => (v.options.quetes === 'commune' ? [...q.jouees[0], ...q.jouees[1]] : q.jouees[j]);
+
+/** Colonne de gauche : une plaque par quête apparue (nom, avancement du joueur du bas) ; un clic ouvre le détail. */
+function rendreQuetes(v: Vue): string {
+  const quetes = quetesVues(v);
+  if (!quetes.length) return '';
+  const bas: IdJoueur = session!.joueur ?? 0;
+  const commune = v.options.quetes === 'commune';
+  return `<section class="quetes">${quetes.map((q) => {
+    const m = QUETES.get(q.id)!;
+    const jouees = jouePourQuete(v, q, bas);
+    const faites = m.cartes.filter((c) => jouees.includes(c.modele)).length;
+    const finie = commune ? q.terminee.some(Boolean) : q.terminee[bas];
+    const info = `Quête « ${m.nom} » : ${finie ? 'accomplie' : `${faites} carte${faites > 1 ? 's' : ''} sur ${m.cartes.length}`}. Cliquez pour voir les cartes à jouer et la récompense.`;
+    return `<button class="quete${finie ? ' finie' : ''}" data-action="quetes" data-quete="${q.id}" data-info="${echapper(info)}">${iconeQuete()}<span class="nom-quete">${echapper(m.nom)}</span><span class="avance-quete">${finie ? 'Accomplie' : `${faites} / ${m.cartes.length}`}</span></button>`;
+  }).join('')}</section>`;
+}
+
+/** Panneau « Quêtes » : pour chaque quête apparue, les cartes à jouer (et qui les a jouées), puis la récompense. */
+function rendrePanneauQuetes(v: Vue): string {
+  const quetes = quetesVues(v);
+  if (!quetes.length) return '<p class="meta">Aucune quête n\'est apparue pour le moment.</p>';
+  const commune = v.options.quetes === 'commune';
+  const camps: IdJoueur[] = [session!.joueur ?? 0, autre(session!.joueur ?? 0)];
+  const vignette = (id: string, dessous = '', classe = '') => {
+    const m = MODELES.get(id);
+    return m ? `<div class="carte-quete ${classe}">${carteHtml(ficheModele(m), { action: 'lire-carte', donnees: { modele: m.id }, largeur: '100%' })}${dessous}</div>` : '';
+  };
+  const regle = commune
+    ? 'Les cartes jouées depuis la main par l\'un ou l\'autre joueur comptent ; celui qui joue la dernière reçoit la récompense dans sa main.'
+    : 'Chaque joueur avance pour lui-même : celui qui joue toutes ces cartes depuis sa main reçoit la récompense dans sa main.';
+  return `${quetes.map((q) => {
+    const m = QUETES.get(q.id)!;
+    const marques = (id: string) => `<div class="marques-quete">${camps.map((j) => `<span class="marque-quete${q.jouees[j].includes(id) ? ' faite' : ''}">${q.jouees[j].includes(id) ? '✓' : '○'} ${nomCamp(j)}</span>`).join('')}</div>`;
+    const gagnants = camps.filter((j) => q.terminee[j]);
+    const etat = gagnants.length ? `Accomplie · ${gagnants.map(nomCamp).join(' et ')}` : 'En cours';
+    return `<article class="fiche-quete${gagnants.length ? ' finie' : ''}">
+      <header>${iconeQuete()}<h3>${echapper(m.nom)}</h3><span class="etat-quete">${etat}</span></header>
+      ${m.texte ? `<p class="texte-quete">${echapper(m.texte)}</p>` : ''}
+      <div class="corps-quete">
+        <div class="volet-quete"><h4>À jouer depuis la main</h4><div class="cartes-quete">${m.cartes.map((c) => vignette(c.modele, marques(c.modele), jouePourQuete(v, q, camps[0]).includes(c.modele) ? 'jouee' : '')).join('')}</div></div>
+        <div class="volet-quete recompense"><h4>Récompense</h4><div class="cartes-quete">${m.recompenses.map((id) => vignette(id)).join('')}</div></div>
+      </div></article>`;
+  }).join('')}<p class="meta regle-quete">${regle}</p>`;
+}
+
+/** Panneau par-dessus la partie : règles, options, quêtes, ou cartes d'un cimetière ou d'une main révélée. */
 function rendrePanneau(v: Vue): string {
   if (!panneau) return '';
   let titre = '', contenu = '';
   if (panneau.genre === 'regles') { titre = 'Règles du jeu'; contenu = rendreLivret(v.options); }
   else if (panneau.genre === 'options') { titre = 'Options'; contenu = rendrePanneauOptions(); }
+  else if (panneau.genre === 'quetes') { titre = 'Quêtes'; contenu = rendrePanneauQuetes(v); }
   else {
     const j = panneau.joueur;
     const cimetiere = panneau.genre === 'cimetiere';
@@ -1673,8 +1736,9 @@ let listeModeles = '';
 function optionsModeles(): string {
   if (!listeModeles) {
     const groupes: [string, { id: string; nom: string; categorie: string }[]][] = [
-      ...DECKS.map((d) => [NOMS_DECKS[d], [...MODELES.values()].filter((m) => m.deck === d)] as [string, Modele[]]),
-      ['Universelles', [...MODELES.values()].filter((m) => m.deck === 'universelles')],
+      ...DECKS.map((d) => [NOMS_DECKS[d], [...MODELES.values()].filter((m) => m.deck === d && !m.recompense)] as [string, Modele[]]),
+      ['Universelles', [...MODELES.values()].filter((m) => m.deck === 'universelles' && !m.recompense)],
+      ['Récompenses', [...MODELES.values()].filter((m) => m.recompense)],
       ['Jetons', [...JETONS.values()].map((j) => ({ id: j.id, nom: j.nom, categorie: 'Jeton' }))],
     ];
     listeModeles = groupes.map(([titre, liste]) => `<optgroup label="${echapper(titre)}">${liste.slice().sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
@@ -1953,6 +2017,7 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
       if (session?.local && message?.vue.resultat) localStorage.removeItem(CLE_LOCALE);
       return quitterPartie();
     case 'panneau': panneau = d.panneau === 'options' ? { genre: 'options' } : { genre: 'regles' }; rendre(); return;
+    case 'quetes': panneau = { genre: 'quetes' }; rendre(); return;
     case 'liste': panneau = { genre: d.liste === 'main' ? 'main' : 'cimetiere', joueur: Number(d.joueur) as IdJoueur }; rendre(); return;
     case 'fermer-panneau':
       // Le fond ferme le panneau ; un clic à l'intérieur ne le ferme pas.
@@ -3054,6 +3119,8 @@ const ENTREES: [string, (el: HTMLElement) => string][] = [
   ['.panneau-partie, .panneau', () => panneau?.genre ?? ''],
   ['.tiroir', () => 'bac'],
   ['.journal p.recente', () => String(journal.length)],
+  ['.quete', (el) => `${el.dataset.quete}:${el.classList.contains('finie')}`],
+  ['.fiche-quete', (el) => el.querySelector('h3')?.textContent ?? ''],
   ['.main-joueur .eventail', (el) => (el.parentElement?.classList.contains('pose') ? 'pose' : 'repos')],
 ];
 let dejaLa = new Set<string>();

@@ -47,7 +47,9 @@ function manquants(m: Modele): string[] {
 const tests = lireTests();
 const VAGUE: Record<string, number> = { Commun: 1, Rare: 2, 'Épique': 3 };
 const vagueDe = (m: Modele) => (m.deck === 'universelles' ? 1 : VAGUE[m.rarete]);
-const modeles = [...MODELES.values()];
+// Les cartes des decks ; les cartes Récompense (obtenues par une quête) ont leur propre ligne et leur propre section.
+const modeles = [...MODELES.values()].filter((m) => !m.recompense);
+const recompenses = [...MODELES.values()].filter((m) => m.recompense);
 
 const lignesResume: string[] = [];
 for (const v of [1, 2, 3]) {
@@ -57,23 +59,25 @@ for (const v of [1, 2, 3]) {
   lignesResume.push(`| Vague ${v} | ${l.length} | ${impl} | ${ok} | ${l.filter((m) => tests.get(m.id) === 'à corriger').length} |`);
 }
 const total = `| Total | ${modeles.length} | ${modeles.filter((m) => m.implemente).length} | ${modeles.filter((m) => tests.get(m.id) === 'testée').length} | ${modeles.filter((m) => tests.get(m.id) === 'à corriger').length} |`;
-const resume = ['| | Cartes | Implémentées | Testées | Test en attente |', '| --- | --- | --- | --- | --- |', ...lignesResume, total].join('\n');
+const ligneRecompenses = `| Récompenses | ${recompenses.length} | ${recompenses.filter((m) => m.implemente).length} | ${recompenses.filter((m) => tests.get(m.id) === 'testée').length} | ${recompenses.filter((m) => tests.get(m.id) === 'à corriger').length} |`;
+const resume = ['| | Cartes | Implémentées | Testées | Test en attente |', '| --- | --- | --- | --- | --- |', ...lignesResume, total, ligneRecompenses].join('\n');
 
 console.log(resume);
 
 if (process.argv.includes('--rapport')) {
   const ordreDecks: (Deck | 'universelles')[] = ['universelles', 'khim_tay', 'hera', 'filitus', 'renanda'];
   const ordreRarete = ['Commun', 'Rare', 'Épique'];
-  const sections = ordreDecks.map((d) => {
-    const l = modeles.filter((m) => m.deck === d).sort((a, b) => ordreRarete.indexOf(a.rarete) - ordreRarete.indexOf(b.rarete) || a.nom.localeCompare(b.nom, 'fr'));
-    const titre = d === 'universelles' ? 'Universelles' : NOMS_DECKS[d];
+  const section = (titre: string, liste: Modele[]) => {
+    const l = liste.slice().sort((a, b) => ordreRarete.indexOf(a.rarete) - ordreRarete.indexOf(b.rarete) || a.nom.localeCompare(b.nom, 'fr'));
     const lignes = l.map((m) => {
       const manque = manquants(m);
       const impl = m.implemente ? 'oui' : `non (${manque.join(', ')})`;
-      return `| ${m.nom} | \`${m.id}\` | ${m.rarete} | ${m.categorie} | ${vagueDe(m)} | ${impl} | ${tests.get(m.id) ?? 'non testée'} |`;
+      return `| ${m.nom} | \`${m.id}\` | ${m.rarete} | ${m.categorie} | ${m.recompense ? '—' : vagueDe(m)} | ${impl} | ${tests.get(m.id) ?? 'non testée'} |`;
     });
     return `## ${titre}\n\n| Carte | Id | Rareté | Catégorie | Vague | Implémentée | Test |\n| --- | --- | --- | --- | --- | --- | --- |\n${lignes.join('\n')}`;
-  });
+  };
+  const sections = ordreDecks.map((d) => section(d === 'universelles' ? 'Universelles' : NOMS_DECKS[d], modeles.filter((m) => m.deck === d)));
+  if (recompenses.length) sections.push(section('Récompenses (obtenues par une quête)', recompenses));
   const texte = `# Suivi des cartes (étape 4)
 
 Produit par \`node outils/suivi-cartes.ts --rapport\` : ne pas modifier à la main.

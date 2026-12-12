@@ -100,7 +100,7 @@ function jetonsDuFond(): string {
   if (jetonsFond !== null) return jetonsFond;
   const pions = new Map<Deck, Modele>();
   for (const m of MODELES.values()) {
-    if (m.deck === 'universelles' || pions.has(m.deck)) continue;
+    if (m.deck === 'universelles' || m.recompense || pions.has(m.deck)) continue;
     if (m.categorie === 'Pion' && m.largeur === 1 && m.motsCles.length >= 1 && m.motsCles.length <= 2 && typeof m.atk === 'number' && typeof m.pv === 'number') pions.set(m.deck, m);
   }
   const places: [number, number, 'ivoire' | 'ebene', Deck | null][] = [
@@ -467,11 +467,14 @@ function comparerCartes(a: Modele, b: Modele): number {
   return ecart * sens || parNom;
 }
 
+/** La bibliothèque montre les cartes des decks ; les cartes Récompense ne se découvrent qu'en jeu, avec leur quête. */
+const CARTES_BIBLIO: Modele[] = [...MODELES.values()].filter((m) => !m.recompense);
+
 /** Les cartes qui passent la recherche et les filtres, triées. Dans un groupe, une valeur cochée suffit ; les mots-clés cochés doivent tous y être. */
 function resultatsBiblio(): Modele[] {
   const mots = sansAccents(biblio.recherche).split(/\s+/).filter(Boolean);
   const f = biblio.filtres;
-  return [...MODELES.values()].filter((m) => {
+  return CARTES_BIBLIO.filter((m) => {
     if (f.divinite.size && !famillesDe(m).some((d) => f.divinite.has(d))) return false;
     if (f.type.size && !f.type.has(m.categorie)) return false;
     if (f.rarete.size && !f.rarete.has(m.rarete)) return false;
@@ -487,7 +490,7 @@ const cartesBiblio = (liste: Modele[], debut: number, fin: number) => liste.slic
   .map((m) => carteHtml(ficheModele(m), { action: 'lire-carte', donnees: { modele: m.id }, largeur: '100%', classes: ['biblio-carte'] })).join('');
 
 const libelleSuite = (reste: number) => `Afficher la suite · ${pluriel(reste, 'carte')}`;
-const libelleCompte = (n: number) => `${pluriel(n, 'carte')} sur ${MODELES.size}`;
+const libelleCompte = (n: number) => `${pluriel(n, 'carte')} sur ${CARTES_BIBLIO.length}`;
 
 function grilleBiblio(liste: Modele[]): string {
   if (!liste.length) return '<p class="biblio-vide">Aucune carte ne correspond à cette recherche et à ces filtres.</p>';

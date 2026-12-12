@@ -16,6 +16,7 @@ import {
 } from './geometrie.ts';
 import { entier, melanger } from './hasard.ts';
 import { lireMouvement } from './notation.ts';
+import { avancerQuetes } from './quetes.ts';
 import { regles } from './regles.ts';
 import { DECKS, ErreurRegle } from './types.ts';
 import type { Action, Batiment, Capacite, Case, Deck, Etat, Evenement, IdJoueur, Modele, OptionsRegles, Phase, Pion } from './types.ts';
@@ -550,6 +551,8 @@ function jouerCarte(e: Etat, j: IdJoueur, id: string, a: { case?: Case; colonne?
   }
   consommerReductions(e, j, carte);
   jouerDeuxFois(e, j, m, carte.uid, a.x, evenements);
+  // Quêtes : seule une carte jouée depuis la main les fait avancer (pas une invocation, ni une pose du bac à sable).
+  avancerQuetes(e, j, m.id, evenements);
   return evenements;
 }
 

@@ -33,6 +33,7 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   entreeParCaseTraversee: true,
   distanceEffets: 'manhattan',
   batimentsAPortee: true,
+  quetes: 'joueur',
 };
 
 export function regles(options: Partial<OptionsRegles> = {}): OptionsRegles {
@@ -48,6 +49,8 @@ export const REGLES_AVANT_RELANCES: Partial<OptionsRegles> = {
   actifsPionsParTour: null, actifsBatimentsParTour: null, rangeesPionsBatiments: null,
   // Demande du 12/12/2026 : avant elle, un bâtiment ne s'attaquait que depuis la dernière rangée adverse.
   batimentsAPortee: false,
+  // Quêtes (12/12/2026) : une partie sauvegardée avant elles se rejoue sans.
+  quetes: null,
 };
 
 /** Options d'une partie sauvegardée : les règles ajoutées depuis reprennent leur ancienne valeur. */

@@ -8,15 +8,20 @@ import {
 import { evenementsPour, vuePour } from '../src/moteur/vue.ts';
 import { ErreurRegle } from '../src/moteur/types.ts';
 import type { Action, Etat } from '../src/moteur/types.ts';
-import { autre, donnerCarte, fixerStats, jouer, partieLancee, poser, poserBatiment, positionVide, REGLES_DES_TESTS } from './aide.ts';
+import { autre, donnerCarte, fixerStats, jouer, partieLancee, poser, poserBatiment, positionVide, REGLES_DES_TESTS, TEMOIN } from './aide.ts';
 
 const cases = (liste: { x: number; y: number }[]) => liste.map((c) => `${c.x},${c.y}`).sort();
 const erreur = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
 
 describe('Données et notation', () => {
-  it('charge les 224 modèles et compose des decks de 130 cartes', () => {
-    expect(MODELES.size).toBe(224);
-    for (const d of ['khim_tay', 'hera', 'filitus', 'renanda'] as const) expect(compositionDeck(d)).toHaveLength(130);
+  it('charge les 224 modèles des decks (et les cartes Récompense, hors des decks) et compose des decks de 130 cartes', () => {
+    const modeles = [...MODELES.values()];
+    expect(modeles.filter((m) => !m.recompense)).toHaveLength(224);
+    expect(modeles.filter((m) => m.recompense).length).toBeGreaterThan(0);
+    for (const d of ['khim_tay', 'hera', 'filitus', 'renanda'] as const) {
+      expect(compositionDeck(d)).toHaveLength(130);
+      expect(compositionDeck(d).some((id) => MODELES.get(id)!.recompense)).toBe(false);
+    }
   });
 
   it('lit la notation des déplacements et portées', () => {
@@ -287,7 +292,7 @@ describe('Tour et phases', () => {
   it("un actif s'utilise une fois, pas après avoir attaqué", () => {
     const e = positionVide('actifs');
     const mage = poser(e, 'khim-tay-mage-de-la-mort', 0, 0, 0);
-    const soldat = poser(e, 'universelles-mercenaire', 0, 1, 0);
+    const soldat = poser(e, TEMOIN, 0, 1, 0);
     expect(raisonNePeutPasActiver(e, soldat.uid)).toMatch(/pas d'actif/i);
     const apres = jouer(e, { type: 'activer', joueur: 0, source: mage.uid });
     expect(raisonNePeutPasActiver(apres, mage.uid)).toMatch(/déjà utilisé/);
@@ -320,7 +325,7 @@ describe('Déplacements', () => {
   it('Vol traverse les pions et les cases détruites', () => {
     const e = positionVide();
     const bete = poser(e, 'hera-la-bete-de-la-lande', 0, 0, 3); // 4 H V D, Vol
-    poser(e, 'universelles-mercenaire', 1, 1, 3);
+    poser(e, TEMOIN, 1, 1, 3);
     e.casesDetruites.push({ x: 0, y: 4 });
     const dest = cases(deplacementsPossibles(e, bete.uid));
     expect(dest).toContain('2,3');
@@ -334,7 +339,7 @@ describe('Déplacements', () => {
 
   it('limite à 3 pions déplacés par tour, chacun une fois ; Rapide ne compte pas', () => {
     let e = positionVide();
-    const p = [0, 1, 2, 3].map((x) => poser(e, 'universelles-mercenaire', 0, x, 1)); // 2 V
+    const p = [0, 1, 2, 3].map((x) => poser(e, TEMOIN, 0, x, 1)); // 2 V
     const rapide = poser(e, 'renanda-abordeur', 0, 5, 1); // Rapide, se déplace en H
     for (const pion of p.slice(0, 3)) e = jouer(e, { type: 'deplacer', joueur: 0, pion: pion.uid, vers: { x: pion.x, y: 2 } });
     erreur(e, { type: 'deplacer', joueur: 0, pion: p[0].uid, vers: { x: 0, y: 3 } });
@@ -364,7 +369,7 @@ describe('Attaques et ligne de tir', () => {
   it("la ligne de tir s'arrête au premier pion, allié compris", () => {
     const e = positionVide();
     const a = poser(e, 'filitus-archer', 0, 0, 0); // portée 4 H V
-    const allie = poser(e, 'universelles-mercenaire', 0, 0, 2);
+    const allie = poser(e, TEMOIN, 0, 0, 2);
     const loin = poser(e, 'hera-guerrier', 1, 0, 3);
     const cote = poser(e, 'hera-guerrier', 1, 3, 0);
     const horsPortee = poser(e, 'hera-guerrier', 1, 5, 0);
@@ -378,7 +383,7 @@ describe('Attaques et ligne de tir', () => {
   it('Rayon X traverse les pions interposés', () => {
     const e = positionVide();
     const a = poser(e, 'khim-tay-archer', 0, 0, 0);
-    poser(e, 'universelles-mercenaire', 0, 0, 1);
+    poser(e, TEMOIN, 0, 0, 1);
     const g = poser(e, 'hera-guerrier', 1, 0, 3);
     expect(ciblesPossibles(e, a.uid).pions).toEqual([g.uid]);
   });
@@ -434,7 +439,7 @@ describe('Attaques et ligne de tir', () => {
     const diag = poser(e, 'khim-tay-inquisiteur', 0, 5, 5);
     expect(ciblesPossibles(e, diag.uid).batiments).toEqual([bat.uid]);
     // Saut en L : depuis la dernière rangée, deux colonnes à côté ; depuis l'avant-dernière, une colonne à côté.
-    const cavalier = poser(e, 'universelles-mercenaire', 0, 4, 7);
+    const cavalier = poser(e, TEMOIN, 0, 4, 7);
     cavalier.portee = { cases: 1, directions: [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]], saut: true };
     expect(ciblesPossibles(e, cavalier.uid).batiments).toEqual([bat.uid]);
     cavalier.x = 3; cavalier.y = 6;
@@ -521,10 +526,10 @@ describe('Les 12 mots-clés', () => {
     let e = positionVide();
     const a = poser(e, 'hera-archer', 0, 3, 3); // 2 ATK, 1 PV, Explosif, adjacent à la cible
     const cible = poser(e, 'filitus-rempart', 1, 3, 4); // 2 cases de large : (3,4) et (4,4), 0 ATK, 8 PV, Blindé
-    const voisinAdverse = poser(e, 'universelles-mercenaire', 1, 2, 4);
-    const voisinAllie = poser(e, 'universelles-mercenaire', 0, 3, 5);
-    const voisinDeuxiemeCase = poser(e, 'universelles-mercenaire', 1, 4, 5);
-    const diagonale = poser(e, 'universelles-mercenaire', 1, 2, 5);
+    const voisinAdverse = poser(e, TEMOIN, 1, 2, 4);
+    const voisinAllie = poser(e, TEMOIN, 0, 3, 5);
+    const voisinDeuxiemeCase = poser(e, TEMOIN, 1, 4, 5);
+    const diagonale = poser(e, TEMOIN, 1, 2, 5);
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: a.uid, cible: { pion: cible.uid } });
     const pv = (uid: string) => e.pions.find((p) => p.uid === uid)?.pv;
     expect(pv(cible.uid)).toBe(7);
@@ -573,13 +578,13 @@ describe('Les 12 mots-clés', () => {
   it('Magnétique : les pions adverses adjacents ne peuvent pas se déplacer, les alliés oui', () => {
     const e = positionVide();
     poser(e, 'khim-tay-geolier', 1, 3, 4);
-    const colle = poser(e, 'universelles-mercenaire', 0, 3, 3);
-    const diagonale = poser(e, 'universelles-mercenaire', 0, 4, 3);
+    const colle = poser(e, TEMOIN, 0, 3, 3);
+    const diagonale = poser(e, TEMOIN, 0, 4, 3);
     expect(deplacementsPossibles(e, colle.uid)).toEqual([]);
     expect(deplacementsPossibles(e, diagonale.uid).length).toBeGreaterThan(0);
     const e2 = positionVide();
     poser(e2, 'khim-tay-geolier', 0, 3, 4);
-    const allie = poser(e2, 'universelles-mercenaire', 0, 3, 3);
+    const allie = poser(e2, TEMOIN, 0, 3, 3);
     expect(deplacementsPossibles(e2, allie.uid).length).toBeGreaterThan(0);
   });
 });

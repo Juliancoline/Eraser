@@ -29,21 +29,15 @@
   },
   "universelles-avant-poste": {
     "statut": "traduite",
-    "empreinte": "f009b55f",
+    "empreinte": "86284286",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "aura",
         "effets": [
           {
-            "brique": "retirer_mot_cle",
-            "cible": {
-              "qui": "tous",
-              "objet": "pion",
-              "camp": "adverse",
-              "zone": "portee"
-            },
-            "mot_cle": "Camouflage"
+            "brique": "zone_deploiement",
+            "cases": "adjacent_soi"
           }
         ]
       }
@@ -75,7 +69,7 @@
   },
   "universelles-assassin-royal": {
     "statut": "traduite",
-    "empreinte": "a8cdd7fb",
+    "empreinte": "6c4a6a6c",
     "mots_cles": [],
     "capacites": [
       {
@@ -84,15 +78,15 @@
           {
             "brique": "bonus_degats",
             "contre": "empereur",
-            "valeur": 5
+            "valeur": 9
           }
         ]
       }
     ]
   },
   "universelles-emissaire-des-quatre-cours": {
-    "statut": "traduite",
-    "empreinte": "5495b4e5",
+    "statut": "a_relire",
+    "empreinte": "a2d313a4",
     "mots_cles": [],
     "capacites": [
       {
@@ -101,12 +95,13 @@
           {
             "brique": "gagner",
             "ressource": "faveur",
-            "valeur": 1,
-            "deck": "aleatoire_d4"
+            "deck": "aleatoire",
+            "valeur": 4
           }
         ]
       }
-    ]
+    ],
+    "question": "« 4 faveurs aléatoires » : interprétation retenue, quatre tirages séparés parmi les 4 decks (on peut recevoir plusieurs faveurs du même deck), comme L'Humanité en marche."
   },
   "universelles-belier-de-siege": {
     "statut": "traduite",
@@ -128,26 +123,18 @@
     ]
   },
   "universelles-le-connetable": {
-    "statut": "traduite",
-    "empreinte": "88522417",
+    "statut": "a_relire",
+    "empreinte": "95595bb6",
     "mots_cles": [],
     "capacites": [
       {
-        "declencheur": "aura",
+        "declencheur": "actif",
         "effets": [
           {
-            "brique": "modifier_stats",
-            "cible": {
-              "qui": "tous",
-              "objet": "pion",
-              "camp": "allie",
-              "filtre": {
-                "type": "Humain",
-                "sauf_soi": true
-              }
-            },
-            "atk": 1,
-            "pv": 1
+            "brique": "gagner",
+            "ressource": "faveur",
+            "deck": "aleatoire_unique",
+            "valeur": 10
           }
         ]
       },
@@ -155,24 +142,18 @@
         "declencheur": "actif",
         "effets": [
           {
-            "brique": "donner_mot_cle",
-            "cible": {
-              "qui": "choix",
-              "objet": "pion",
-              "camp": "allie",
-              "zone": "adjacent"
-            },
-            "mot_cle": "Riposte",
-            "duree": "jusqu_a_votre_prochain_tour"
+            "brique": "piocher",
+            "nombre": 2,
+            "deck": "aleatoire"
           }
         ]
       }
-    ]
+    ],
+    "question": "Texte saisi : « gagne +10 d'une faveur aléatoire » et « pioche deux cartes de deck aléatoire ». Interprétation retenue : les 10 faveurs sont toutes du même deck, tiré au hasard ; pour la pioche, un deck est tiré pour chaque carte (comme Présage). Deux actifs : un seul des deux par tour. Est-ce bien cela ?"
   },
   "universelles-bandages-de-campagne": {
     "statut": "traduite",
-    "empreinte": "0f1e8249",
-    "question": "« Votre Empereur » : le joueur choisit lequel de ses deux Empereurs est soigné (interprétation retenue), ce qui ne révèle rien.",
+    "empreinte": "db7df684",
     "mots_cles": [],
     "capacites": [
       {
@@ -182,7 +163,7 @@
             "brique": "soigner",
             "cible": {
               "qui": "choix",
-              "objet": "empereur",
+              "objet": "pion_ou_empereur",
               "camp": "allie"
             },
             "valeur": 3
@@ -194,8 +175,7 @@
           }
         ]
       }
-    ],
-    "reponse": "Je confirme ton interprétation."
+    ]
   },
   "universelles-corvee-des-batisseurs": {
     "statut": "traduite",
@@ -249,7 +229,7 @@
   },
   "universelles-tribut-des-quatre-royaumes": {
     "statut": "traduite",
-    "empreinte": "181b6de0",
+    "empreinte": "b3b4491d",
     "mots_cles": [],
     "capacites": [
       {
@@ -258,7 +238,7 @@
           {
             "brique": "gagner",
             "ressource": "faveur",
-            "valeur": 1,
+            "valeur": 2,
             "deck": "tous"
           }
         ]
@@ -317,7 +297,7 @@
   },
   "universelles-marche-aux-armes": {
     "statut": "traduite",
-    "empreinte": "399d790b",
+    "empreinte": "e4e810ea",
     "mots_cles": [],
     "capacites": [
       {
@@ -334,15 +314,12 @@
       },
       {
         "declencheur": "actif",
-        "cout": {
-          "dollars": 2
-        },
         "effets": [
           {
             "brique": "gagner",
             "ressource": "faveur",
-            "valeur": 1,
-            "deck": "choix"
+            "deck": "aleatoire",
+            "valeur": 1
           }
         ]
       }
@@ -350,7 +327,7 @@
   },
   "universelles-place-d-armes": {
     "statut": "traduite",
-    "empreinte": "b34ac7d4",
+    "empreinte": "5efa7e9d",
     "mots_cles": [],
     "capacites": [
       {
@@ -362,20 +339,11 @@
             "valeur": {
               "compteur": "niveau_batiment"
             }
-          }
-        ]
-      },
-      {
-        "declencheur": "actif",
-        "effets": [
+          },
           {
-            "brique": "chercher",
-            "filtre": {
-              "categorie": "Pion",
-              "type": "Humain"
-            },
-            "deck": "choix",
-            "destination": "main"
+            "brique": "gagner",
+            "ressource": "reroll",
+            "valeur": 1
           }
         ]
       }

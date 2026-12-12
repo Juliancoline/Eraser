@@ -1,0 +1,56 @@
+[
+  {
+    "id": "recompense-isunis-la-darpha-perdue",
+    "nom": "Isunis - La Darpha perdue",
+    "deck": "Khim Tay",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "filitus": 1,
+      "khim_tay": 1
+    },
+    "cout_faveurs_texte": "1 Filitus + 1 Khim Tay",
+    "atk": 1,
+    "pv": 1,
+    "deplacement": "1 H V",
+    "portee": "1 H V",
+    "effet": "Passif : à son arrivée, un de vos Empereurs gagne +4 ATK, +4 PV, +4 déplacement et +4 portée.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay",
+      "Filitus"
+    ],
+    "exemplaires": 0,
+    "statut": "Nouvelle",
+    "note": ""
+  },
+  {
+    "id": "recompense-la-compagnie-de-la-rose-ardente",
+    "nom": "La compagnie de la Rose Ardente",
+    "deck": "Khim Tay",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 1,
+      "renanda": 1
+    },
+    "cout_faveurs_texte": "1 Khim Tay + 1 Renanda",
+    "atk": 1,
+    "pv": 1,
+    "deplacement": "1 H V",
+    "portee": "1 H V",
+    "effet": "Passif : à son arrivée, invoquez Errol, Sirius Brimstone, Umis Grise et Sieg Korvin sur votre zone de déploiement. Ils gagnent +3 ATK et +3 PV.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay",
+      "Renanda"
+    ],
+    "exemplaires": 0,
+    "statut": "Nouvelle",
+    "note": ""
+  }
+]

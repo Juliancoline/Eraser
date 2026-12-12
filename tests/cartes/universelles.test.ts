@@ -6,14 +6,8 @@ import { modele } from '../../src/moteur/cartes.ts';
 import { appliquer, ciblesPossibles, coutCarte, raisonNePeutPasActiver } from '../../src/moteur/partie.ts';
 import { recalculer } from '../../src/moteur/derive.ts';
 import { DECKS, ErreurRegle } from '../../src/moteur/types.ts';
-import type { Action, Carte, Etat, Evenement, MotCle } from '../../src/moteur/types.ts';
-import { donnerCarte, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
-
-/** Ajoute un mot-clé propre à un pion (comme s'il était inné) et recalcule les valeurs en vigueur. */
-function donnerMotCle(e: Etat, uid: string, mot: MotCle): void {
-  pion(e, uid)!.base.motsCles.push(mot);
-  recalculer(e);
-}
+import type { Action, Carte, Etat, Evenement } from '../../src/moteur/types.ts';
+import { donnerCarte, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide, TEMOIN } from '../aide.ts';
 
 /** Applique une action en accumulant les événements. */
 function avec(e: Etat, action: Action, evenements: Evenement[]): Etat {
@@ -39,10 +33,10 @@ function passerJusqua(e: Etat, phase: Etat['phase'], joueur: 0 | 1, evenements: 
 const carte = (uid: string, modele: string): Carte => ({ uid, modele });
 
 describe('Cartes universelles', () => {
-  it('universelles-mercenaire : pion sans effet (2 ATK, 2 PV, 2 V, 1 H V), posé en zone de déploiement pour 2 $', () => {
+  it('universelles-mercenaire : pion sans effet (4 ATK, 3 PV, 2 H V, 1 H V), posé en zone de déploiement pour 2 PO', () => {
     const m = modele('universelles-mercenaire');
-    expect(m).toMatchObject({ atk: 2, pv: 2, coutDollars: 2, coutFaveurs: {}, capacites: [], motsCles: [] });
-    expect(m.deplacement.directions).toEqual([[0, 1], [0, -1]]);
+    expect(m).toMatchObject({ atk: 4, pv: 3, coutDollars: 2, coutFaveurs: {}, capacites: [], motsCles: [] });
+    expect(m.deplacement.directions).toHaveLength(4);
     expect(m.deplacement.cases).toBe(2);
     expect(m.portee.cases).toBe(1);
     const e = positionVide('jeu');
@@ -51,10 +45,10 @@ describe('Cartes universelles', () => {
     expect(() => appliquer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 2, y: 3 } })).toThrow(ErreurRegle);
     const apres = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 2, y: 1 } });
     const p = apres.pions.find((q) => q.carte?.uid === uid)!;
-    expect(p).toMatchObject({ x: 2, y: 1, atk: 2, pv: 2, proprietaire: 0 });
+    expect(p).toMatchObject({ x: 2, y: 1, atk: 4, pv: 3, proprietaire: 0 });
     expect(p.types).toEqual(['Humain', 'Mercenaire']);
     expect(apres.joueurs[0].dollars).toBe(0);
-    // Sans assez de dollars, la carte ne se joue pas (aucune faveur ne la paie).
+    // Sans assez de PO, la carte ne se joue pas (aucune faveur ne la paie).
     const pauvre = structuredClone(e);
     pauvre.joueurs[0].dollars = 1;
     for (const d of DECKS) pauvre.joueurs[0].faveurs[d] = 5;
@@ -66,8 +60,8 @@ describe('Cartes universelles', () => {
     const vrai = poser(e, 'empereur', 1, 3, 7, 'vrai');
     const faux = poser(e, 'empereur', 1, 6, 7, 'faux');
     const garde = poser(e, 'universelles-garde-du-corps', 1, 2, 7);
-    const a = poser(e, 'universelles-mercenaire', 0, 3, 6);
-    const b = poser(e, 'universelles-mercenaire', 0, 6, 6);
+    const a = poser(e, TEMOIN, 0, 3, 6);
+    const b = poser(e, TEMOIN, 0, 6, 6);
     // Empereur gardé : le Garde du corps prend les 2 dégâts.
     const r = jouerAvec(e, { type: 'attaquer', joueur: 0, pion: a.uid, cible: { pion: vrai.uid } });
     expect(pion(r.etat, vrai.uid)!.pv).toBe(5);
@@ -79,25 +73,38 @@ describe('Cartes universelles', () => {
     expect(pion(r2.etat, garde.uid)!.pv).toBe(3);
   });
 
-  it('universelles-avant-poste : les pions adverses à sa portée perdent Camouflage', () => {
+  it('universelles-avant-poste : vos pions peuvent être déployés sur les cases adjacentes à ce pion', () => {
+    const m = modele('universelles-avant-poste');
+    expect(m.deplacement.cases).toBe(0);
+    expect(m.portee.cases).toBe(8);
+    expect(m.portee.directions).toHaveLength(8); // 8 H V D
     const e = positionVide('jeu');
-    poser(e, 'universelles-avant-poste', 0, 3, 1);
-    const vise = poser(e, 'universelles-mercenaire', 1, 3, 5); // même colonne : à portée (8 H V)
-    const loin = poser(e, 'universelles-mercenaire', 1, 5, 5); // hors de ses lignes
-    const allie = poser(e, 'universelles-mercenaire', 0, 0, 1); // même rangée, mais allié
-    for (const p of [vise, loin, allie]) donnerMotCle(e, p.uid, 'Camouflage');
-    expect(pion(e, vise.uid)!.motsCles).not.toContain('Camouflage');
-    expect(pion(e, loin.uid)!.motsCles).toContain('Camouflage');
-    expect(pion(e, allie.uid)!.motsCles).toContain('Camouflage');
-    expect(modele('universelles-avant-poste').deplacement.cases).toBe(0);
+    const poste = poser(e, 'universelles-avant-poste', 0, 3, 3);
+    poser(e, 'universelles-avant-poste', 1, 6, 4); // celui de l'adversaire n'ouvre aucune case
+    e.joueurs[0].dollars = 10;
+    const uid = donnerCarte(e, 0, 'universelles-mercenaire');
+    const poserEn = (x: number, y: number): Action => ({ type: 'jouer_carte', joueur: 0, carte: uid, case: { x, y } });
+    expect(() => appliquer(e, poserEn(4, 4))).toThrow(ErreurRegle); // en diagonale : pas adjacent
+    expect(() => appliquer(e, poserEn(6, 3))).toThrow(ErreurRegle); // à côté de l'Avant-poste adverse
+    for (const [x, y] of [[3, 4], [3, 2], [2, 3], [4, 3]]) {
+      const apres = jouer(e, poserEn(x, y));
+      expect(apres.pions.find((q) => q.carte?.uid === uid)).toMatchObject({ x, y, proprietaire: 0 });
+    }
+    // La zone de déploiement reste permise.
+    expect(jouer(e, poserEn(0, 1)).pions.some((q) => q.carte?.uid === uid)).toBe(true);
+    // L'Avant-poste disparu, ses cases ne sont plus permises.
+    const sans = structuredClone(e);
+    sans.pions = sans.pions.filter((p) => p.uid !== poste.uid);
+    recalculer(sans);
+    expect(() => appliquer(sans, poserEn(3, 4))).toThrow(ErreurRegle);
   });
 
-  it('universelles-catapulte : Explosif, et ne peut pas attaquer un pion adjacent', () => {
+  it('universelles-catapulte : Explosif, portée de 3 à 6 cases en vertical, ne peut pas attaquer un pion adjacent', () => {
     const e = positionVide('combat');
     const cata = poser(e, 'universelles-catapulte', 0, 3, 2);
-    const contact = poser(e, 'universelles-mercenaire', 1, 4, 2);
-    const cible = poser(e, 'universelles-mercenaire', 1, 3, 5);
-    const voisin = poser(e, 'universelles-mercenaire', 1, 2, 5);
+    const contact = poser(e, TEMOIN, 1, 4, 2);
+    const cible = poser(e, TEMOIN, 1, 3, 5);
+    const voisin = poser(e, TEMOIN, 1, 2, 5);
     const allie = poser(e, 'universelles-garde-du-corps', 0, 4, 5);
     expect(pion(e, cata.uid)!.motsCles).toContain('Explosif');
     const cibles = ciblesPossibles(e, cata.uid).pions;
@@ -109,16 +116,35 @@ describe('Cartes universelles', () => {
     expect(pion(apres, voisin.uid)).toBeUndefined(); // explosion
     expect(pion(apres, allie.uid)!.pv).toBe(3); // les alliés aussi
     expect(pion(apres, contact.uid)!.pv).toBe(2);
+    // Portée 3-6 V, déplacement 1 H : trop près à 2 cases, hors de ses lignes sur sa rangée, à portée jusqu'à 6 cases.
+    const m = modele('universelles-catapulte');
+    expect(m.portee).toMatchObject({ cases: 6, min: 3 });
+    expect(m.portee.directions).toHaveLength(2);
+    expect(m.deplacement.cases).toBe(1);
+    expect(m.deplacement.directions).toHaveLength(2);
+    const e2 = positionVide('combat');
+    const c2 = poser(e2, 'universelles-catapulte', 0, 3, 1);
+    poser(e2, TEMOIN, 1, 3, 3); // à 2 cases : trop près
+    poser(e2, TEMOIN, 1, 6, 1); // sur sa rangée
+    expect(ciblesPossibles(e2, c2.uid).pions).toEqual([]);
+    const e3 = positionVide('combat');
+    const c3 = poser(e3, 'universelles-catapulte', 0, 3, 1);
+    const a6 = poser(e3, TEMOIN, 1, 3, 7); // à 6 cases
+    expect(ciblesPossibles(e3, c3.uid).pions).toEqual([a6.uid]);
+    const e4 = positionVide('combat');
+    const c4 = poser(e4, 'universelles-catapulte', 0, 3, 0);
+    poser(e4, TEMOIN, 1, 3, 7); // à 7 cases : trop loin
+    expect(ciblesPossibles(e4, c4.uid).pions).toEqual([]);
   });
 
-  it('universelles-assassin-royal : inflige +5 dégâts aux Empereurs, et seulement à eux', () => {
+  it('universelles-assassin-royal : inflige +9 dégâts aux Empereurs, et seulement à eux', () => {
     const e = positionVide('combat');
     const assassin = poser(e, 'universelles-assassin-royal', 0, 3, 5);
     const faux = poser(e, 'empereur', 1, 3, 6, 'faux');
     poser(e, 'empereur', 1, 0, 7, 'vrai');
-    const merc = poser(e, 'universelles-mercenaire', 1, 4, 5);
+    const merc = poser(e, TEMOIN, 1, 4, 5);
     const r = jouerAvec(e, { type: 'attaquer', joueur: 0, pion: assassin.uid, cible: { pion: faux.uid } });
-    expect(r.evenements).toContainEqual(expect.objectContaining({ type: 'degats', victime: faux.uid, montant: 6 }));
+    expect(r.evenements).toContainEqual(expect.objectContaining({ type: 'degats', victime: faux.uid, montant: 10 }));
     expect(pion(r.etat, faux.uid)).toBeUndefined();
     expect(r.etat.resultat).toBeNull(); // c'était le Faux-Empereur
     // Contre un pion ordinaire : son ATK seule.
@@ -134,108 +160,132 @@ describe('Cartes universelles', () => {
     expect(fin.resultat?.vainqueur).toBe(0);
   });
 
-  it('universelles-emissaire-des-quatre-cours : actif, 1d4 donne 1 faveur du deck correspondant', () => {
-    const vus = new Set<number>();
+  it('universelles-emissaire-des-quatre-cours (Prière ouverte) : actif, 4 faveurs aléatoires, tirées une à une', () => {
+    expect(modele('universelles-emissaire-des-quatre-cours')).toMatchObject({ coutDollars: 2, atk: 2, pv: 2 });
+    const vus = new Set<string>();
+    let melange = false;
     for (let graine = 1; graine <= 40; graine++) {
       const e = positionVide('actifs');
-      e.hasard = graine;
+      e.hasard = graine * 7919;
       const em = poser(e, 'universelles-emissaire-des-quatre-cours', 0, 2, 1);
       const r = jouerAvec(e, { type: 'activer', joueur: 0, source: em.uid });
-      const de = r.evenements.find((ev) => ev.type === 'de') as Extract<Evenement, { type: 'de' }>;
-      expect(de).toMatchObject({ faces: 4 });
-      vus.add(de.resultat);
-      const ordre = ['khim_tay', 'hera', 'filitus', 'renanda'] as const; // 1 Khim Tay, 2 Héra, 3 Filitus, 4 Renanda
-      for (const d of ordre) {
-        expect(r.etat.joueurs[0].faveurs[d] - e.joueurs[0].faveurs[d]).toBe(d === ordre[de.resultat - 1] ? 1 : 0);
-      }
+      expect(r.etat.decision).toBeNull(); // aucun choix : tout est tiré
+      const gains = DECKS.map((d) => r.etat.joueurs[0].faveurs[d] - e.joueurs[0].faveurs[d]);
+      expect(gains.reduce((a, b) => a + b, 0)).toBe(4);
+      expect(gains.every((g) => g >= 0)).toBe(true);
+      if (gains.filter((g) => g > 0).length > 1) melange = true;
+      DECKS.forEach((d, i) => { if (gains[i]) vus.add(d); });
+      expect(DECKS.every((d) => r.etat.joueurs[1].faveurs[d] === e.joueurs[1].faveurs[d])).toBe(true);
       expect(raisonNePeutPasActiver(r.etat, em.uid)).not.toBeNull(); // une fois par tour
     }
-    expect([...vus].sort()).toEqual([1, 2, 3, 4]);
+    expect(melange).toBe(true); // quatre tirages séparés : pas toujours le même deck
+    expect([...vus].sort()).toEqual([...DECKS].sort());
   });
 
-  it('universelles-belier-de-siege : Blindé, et +4 dégâts aux bâtiments et aux pions bâtiments', () => {
+  it('universelles-belier-de-siege : Blindé, 3 V et portée 1 V, +4 dégâts aux bâtiments et aux pions bâtiments', () => {
+    const m = modele('universelles-belier-de-siege');
+    expect(m).toMatchObject({ atk: 2, pv: 5 });
+    expect(m.deplacement).toMatchObject({ cases: 3 });
+    expect(m.deplacement.directions).toHaveLength(2);
+    expect(m.portee).toMatchObject({ cases: 1 });
+    expect(m.portee.directions).toHaveLength(2);
     const e = positionVide('combat');
     const belier = poser(e, 'universelles-belier-de-siege', 0, 2, 7); // dernière rangée adverse
     const bat = poserBatiment(e, 'universelles-place-d-armes', 1, 2);
+    const pvBat = bat.pv;
     const r = jouerAvec(e, { type: 'attaquer', joueur: 0, pion: belier.uid, cible: { batiment: bat.uid } });
-    expect(r.etat.batiments.find((b) => b.uid === bat.uid)!.pv).toBe(10 - 7);
-    // Pion bâtiment (Avant-poste, 5 PV) : 3 + 4 = 7 dégâts.
+    expect(r.etat.batiments.find((b) => b.uid === bat.uid)!.pv).toBe(pvBat - 6); // 2 + 4
+    // Pion bâtiment (Avant-poste, 5 PV) : 2 + 4 = 6 dégâts.
     const e2 = positionVide('combat');
     const b2 = poser(e2, 'universelles-belier-de-siege', 0, 5, 4);
     const poste = poser(e2, 'universelles-avant-poste', 1, 5, 5);
-    const merc = poser(e2, 'universelles-mercenaire', 1, 4, 4);
+    const merc = poser(e2, TEMOIN, 1, 5, 3);
+    const cote = poser(e2, TEMOIN, 1, 4, 4);
     const r2 = jouerAvec(e2, { type: 'attaquer', joueur: 0, pion: b2.uid, cible: { pion: poste.uid } });
-    expect(r2.evenements).toContainEqual(expect.objectContaining({ type: 'degats', victime: poste.uid, montant: 7 }));
+    expect(r2.evenements).toContainEqual(expect.objectContaining({ type: 'degats', victime: poste.uid, montant: 6 }));
     expect(pion(r2.etat, poste.uid)).toBeUndefined();
-    // Contre un pion ordinaire : son ATK seule (3).
+    // Portée verticale seulement : le pion à côté de lui n'est pas une cible.
+    expect(ciblesPossibles(e2, b2.uid).pions.sort()).toEqual([poste.uid, merc.uid].sort());
+    expect(() => appliquer(e2, { type: 'attaquer', joueur: 0, pion: b2.uid, cible: { pion: cote.uid } })).toThrow(ErreurRegle);
+    // Contre un pion ordinaire : son ATK seule (2).
     const e3 = structuredClone(e2);
     const r3 = jouerAvec(e3, { type: 'attaquer', joueur: 0, pion: b2.uid, cible: { pion: merc.uid } });
-    expect(r3.evenements).toContainEqual(expect.objectContaining({ type: 'degats', victime: merc.uid, montant: 3 }));
-    // Blindé : les 2 dégâts du Mercenaire deviennent 1.
+    expect(r3.evenements).toContainEqual(expect.objectContaining({ type: 'degats', victime: merc.uid, montant: 2 }));
+    // Blindé : les 2 dégâts du pion témoin deviennent 1.
     const e4 = structuredClone(e2);
     e4.joueurActif = 1;
     const r4 = jouerAvec(e4, { type: 'attaquer', joueur: 1, pion: merc.uid, cible: { pion: b2.uid } });
-    expect(pion(r4.etat, b2.uid)!.pv).toBe(5);
+    expect(pion(r4.etat, b2.uid)!.pv).toBe(4);
     expect(r4.evenements).toContainEqual(expect.objectContaining({ type: 'degats', victime: b2.uid, montant: 1, reduit: 'Blindé' }));
   });
 
-  it('universelles-le-connetable : +1 ATK / +1 PV à vos autres Humains ; actif, Riposte à un allié adjacent jusqu\'à votre prochain tour', () => {
-    let e = positionVide('combat');
-    const conn = poser(e, 'universelles-le-connetable', 0, 3, 1);
-    const humain = poser(e, 'universelles-mercenaire', 0, 2, 1);
-    const machine = poser(e, 'universelles-catapulte', 0, 6, 0);
-    const empereur = poser(e, 'empereur', 0, 7, 0, 'vrai');
-    poser(e, 'empereur', 1, 7, 7, 'vrai');
-    const ennemi = poser(e, 'universelles-mercenaire', 1, 2, 2);
-    expect(pion(e, conn.uid)).toMatchObject({ atk: 4, pv: 6 });
-    expect(pion(e, humain.uid)).toMatchObject({ atk: 3, pv: 3, pvMax: 3 });
-    expect(pion(e, machine.uid)).toMatchObject({ atk: 2, pv: 3 });
-    expect(pion(e, empereur.uid)).toMatchObject({ atk: 1, pv: 5 });
-    expect(pion(e, ennemi.uid)).toMatchObject({ atk: 2, pv: 2 });
+  it("universelles-le-connetable (Père Saltim) : actif, 10 faveurs d'un deck aléatoire ; autre actif, 2 cartes de decks aléatoires ; un seul des deux par tour", () => {
+    expect(modele('universelles-le-connetable')).toMatchObject({ atk: 6, pv: 6, coutDollars: 10 });
+    const decksFaveurs = new Set<string>();
+    let deuxDecks = false;
+    for (let graine = 1; graine <= 30; graine++) {
+      // Premier actif : 10 faveurs, toutes du même deck, tiré au hasard.
+      const e = positionVide('actifs');
+      e.hasard = graine * 7919;
+      const pere = poser(e, 'universelles-le-connetable', 0, 3, 1);
+      const humain = poser(e, TEMOIN, 0, 2, 1);
+      expect(pion(e, humain.uid)).toMatchObject({ atk: 2, pv: 2 }); // plus de bonus aux autres Humains
+      const r = jouer(e, { type: 'activer', joueur: 0, source: pere.uid, capacite: 0 });
+      expect(r.decision).toBeNull();
+      const gains = DECKS.map((d) => r.joueurs[0].faveurs[d] - e.joueurs[0].faveurs[d]);
+      expect([...gains].sort((a, b) => a - b)).toEqual([0, 0, 0, 10]);
+      decksFaveurs.add(DECKS[gains.indexOf(10)]);
+      // Un seul des deux actifs par tour.
+      expect(() => appliquer(r, { type: 'activer', joueur: 0, source: pere.uid, capacite: 1 })).toThrow(ErreurRegle);
+      expect(raisonNePeutPasActiver(r, pere.uid, 1)).toMatch(/déjà utilisé/);
 
-    // Actif : le seul allié adjacent reçoit Riposte.
-    e = jouer(e, { type: 'passer', joueur: 0 }, { type: 'activer', joueur: 0, source: conn.uid });
-    expect(pion(e, humain.uid)!.motsCles).toContain('Riposte');
-    expect(pion(e, machine.uid)!.motsCles).not.toContain('Riposte');
-
-    // Tour adverse : la Riposte tient toujours.
-    e = passerJusqua(e, 'combat', 1);
-    e = jouer(e, { type: 'attaquer', joueur: 1, pion: ennemi.uid, cible: { pion: humain.uid } });
-    expect(pion(e, humain.uid)!.pv).toBe(1);
-    expect(pion(e, ennemi.uid)).toBeUndefined(); // 3 de Riposte sur 2 PV
-
-    // Au début de votre tour suivant, elle a disparu.
-    e = passerJusqua(e, 'jeu', 0);
-    expect(pion(e, humain.uid)!.motsCles).not.toContain('Riposte');
-
-    // Le Connétable mort, le bonus disparaît.
-    const sans = structuredClone(e);
-    sans.pions = sans.pions.filter((p) => p.uid !== conn.uid);
-    recalculer(sans);
-    expect(pion(sans, humain.uid)).toMatchObject({ atk: 2, pv: 1, pvMax: 2 });
+      // Second actif : 2 cartes, un deck tiré pour chacune, sans choix.
+      const f = positionVide('actifs');
+      f.hasard = graine * 104729;
+      const p2 = poser(f, 'universelles-le-connetable', 0, 3, 1);
+      const main = f.joueurs[0].main.length;
+      const total = DECKS.reduce((n, d) => n + f.decks[d].length, 0);
+      const s2 = jouer(f, { type: 'activer', joueur: 0, source: p2.uid, capacite: 1 });
+      expect(s2.decision).toBeNull();
+      expect(s2.joueurs[0].main).toHaveLength(main + 2);
+      expect(DECKS.reduce((n, d) => n + s2.decks[d].length, 0)).toBe(total - 2);
+      if (DECKS.filter((d) => s2.decks[d].length < f.decks[d].length).length === 2) deuxDecks = true;
+      expect(DECKS.every((d) => s2.joueurs[0].faveurs[d] === f.joueurs[0].faveurs[d])).toBe(true);
+    }
+    expect(decksFaveurs.size).toBeGreaterThan(1); // pas toujours le même deck
+    expect(deuxDecks).toBe(true); // les 2 cartes peuvent venir de 2 decks différents
   });
 
-  it('universelles-bandages-de-campagne : soigne 3 PV à l\'Empereur choisi puis pioche une carte', () => {
+  it('universelles-bandages-de-campagne (Bandages) : soigne de 3 PV un de vos pions ou Empereurs, puis pioche une carte', () => {
     const e = positionVide('jeu');
     const vrai = poser(e, 'empereur', 0, 3, 0, 'vrai');
     const faux = poser(e, 'empereur', 0, 4, 0, 'faux');
+    const garde = poser(e, 'universelles-garde-du-corps', 0, 0, 1);
+    const adverse = poser(e, 'universelles-garde-du-corps', 1, 0, 6);
     vrai.pv = 1;
     faux.pv = 4;
-    e.joueurs[0].dollars = 2;
+    garde.pv = 1;
+    adverse.pv = 1;
+    e.joueurs[0].dollars = 1;
     const uid = donnerCarte(e, 0, 'universelles-bandages-de-campagne');
     const dessus = e.decks.hera[0];
     const taille = e.joueurs[0].main.length;
     let apres = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    expect(apres.decision?.options).toHaveLength(2); // l'un ou l'autre Empereur
+    expect(apres.decision?.options).toHaveLength(3); // ses deux Empereurs et son pion, jamais un pion adverse
     apres = jouer(apres, { type: 'choisir', joueur: 0, option: option(apres, { pion: vrai.uid }) });
     apres = jouer(apres, { type: 'choisir', joueur: 0, option: option(apres, { deck: 'hera' }) });
     expect(apres.decision).toBeNull();
     expect(pion(apres, vrai.uid)!.pv).toBe(4);
     expect(pion(apres, faux.uid)!.pv).toBe(4);
+    expect(pion(apres, adverse.uid)!.pv).toBe(1);
     expect(apres.joueurs[0].main).toHaveLength(taille); // la carte jouée remplacée par la carte piochée
     expect(apres.joueurs[0].main.at(-1)).toEqual(dessus);
-    expect(apres.joueurs[0].dollars).toBe(0);
+    expect(apres.joueurs[0].dollars).toBe(0); // 1 PO
     expect(apres.joueurs[0].cimetiere.at(-1)?.uid).toBe(uid);
+    // Sur un pion allié.
+    let e3 = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
+    e3 = jouer(e3, { type: 'choisir', joueur: 0, option: option(e3, { pion: garde.uid }) }, { type: 'choisir', joueur: 0, option: 0 });
+    expect(pion(e3, garde.uid)!.pv).toBe(4);
     // Le soin ne dépasse pas les PV maximum.
     let e2 = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
     e2 = jouer(e2, { type: 'choisir', joueur: 0, option: option(e2, { pion: faux.uid }) }, { type: 'choisir', joueur: 0, option: 0 });
@@ -282,12 +332,12 @@ describe('Cartes universelles', () => {
     expect(coutCarte(plusTard, 0, piochee)).toEqual(coutNormal);
   });
 
-  it('universelles-tribut-des-quatre-royaumes : gagne 1 faveur de chacun des 4 decks', () => {
+  it('universelles-tribut-des-quatre-royaumes (Puissance divine) : gagne 2 faveurs de chacun des 4 decks, pour 2 PO', () => {
     const e = positionVide('jeu');
-    e.joueurs[0].dollars = 4;
+    e.joueurs[0].dollars = 2;
     const uid = donnerCarte(e, 0, 'universelles-tribut-des-quatre-royaumes');
     const apres = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    expect(apres.joueurs[0].faveurs).toEqual({ khim_tay: 1, hera: 1, filitus: 1, renanda: 1 });
+    expect(apres.joueurs[0].faveurs).toEqual({ khim_tay: 2, hera: 2, filitus: 2, renanda: 2 });
     expect(apres.joueurs[0].dollars).toBe(0);
     expect(apres.joueurs[1].faveurs).toEqual(e.joueurs[1].faveurs);
   });
@@ -335,7 +385,7 @@ describe('Cartes universelles', () => {
     expect(() => appliquer(pleine, { type: 'activer', joueur: 0, source: caserne.uid })).toThrow(ErreurRegle);
   });
 
-  it('universelles-marche-aux-armes : produit 1 / 2 / 3 $ ; actif, 2 $ pour 1 faveur du deck choisi', () => {
+  it('universelles-marche-aux-armes (Marché ambulant) : produit 1 / 2 / 3 PO ; actif gratuit, 1 faveur aléatoire', () => {
     let e = positionVide('actifs');
     e.joueurActif = 1;
     poserBatiment(e, 'universelles-marche-aux-armes', 0, 3, 3);
@@ -343,44 +393,39 @@ describe('Cartes universelles', () => {
     e = passerJusqua(e, 'jeu', 0);
     expect(e.joueurs[0].dollars).toBe(1 + 3);
 
-    const a = positionVide('actifs');
-    const marche = poserBatiment(a, 'universelles-marche-aux-armes', 0, 3, 1);
-    a.joueurs[0].dollars = 1;
-    expect(() => appliquer(a, { type: 'activer', joueur: 0, source: marche.uid })).toThrow(ErreurRegle);
-    a.joueurs[0].dollars = 3;
-    let apres = jouer(a, { type: 'activer', joueur: 0, source: marche.uid });
-    expect(apres.decision?.options).toHaveLength(4);
-    apres = jouer(apres, { type: 'choisir', joueur: 0, option: option(apres, { deck: 'renanda' }) });
-    expect(apres.joueurs[0].faveurs).toEqual({ khim_tay: 0, hera: 0, filitus: 0, renanda: 1 });
-    expect(apres.joueurs[0].dollars).toBe(1);
+    const vus = new Set<string>();
+    for (let graine = 1; graine <= 24; graine++) {
+      const a = positionVide('actifs');
+      a.hasard = graine * 7919;
+      const marche = poserBatiment(a, 'universelles-marche-aux-armes', 0, 3, 1);
+      a.joueurs[0].dollars = 0; // l'actif ne coûte rien
+      const apres = jouer(a, { type: 'activer', joueur: 0, source: marche.uid });
+      expect(apres.decision).toBeNull(); // le deck est tiré, pas choisi
+      const gains = DECKS.map((d) => apres.joueurs[0].faveurs[d] - a.joueurs[0].faveurs[d]);
+      expect([...gains].sort((x, y) => x - y)).toEqual([0, 0, 0, 1]);
+      vus.add(DECKS[gains.indexOf(1)]);
+      expect(apres.joueurs[0].dollars).toBe(0);
+      expect(raisonNePeutPasActiver(apres, marche.uid)).not.toBeNull(); // une fois par tour
+    }
+    expect(vus.size).toBeGreaterThan(1);
   });
 
-  it('universelles-place-d-armes : produit 1 / 2 / 3 $ ; actif, pioche le premier pion Humain du deck choisi', () => {
-    let e = positionVide('actifs');
-    e.joueurActif = 1;
-    poserBatiment(e, 'universelles-place-d-armes', 0, 5, 1);
-    e.joueurs[0].dollars = 0;
-    e = passerJusqua(e, 'jeu', 0);
-    expect(e.joueurs[0].dollars).toBe(1 + 1);
-
-    const a = positionVide('actifs');
-    const place = poserBatiment(a, 'universelles-place-d-armes', 0, 5, 1);
-    const dessus = [
-      carte('pa-sort', 'universelles-butin-de-guerre'), // sort
-      carte('pa-mur', 'universelles-avant-poste'), // pion bâtiment
-      carte('pa-engin', 'universelles-catapulte'), // pion Engin de siège, pas Humain
-      carte('pa-humain', 'universelles-garde-du-corps'), // premier pion Humain
-      carte('pa-autre', 'universelles-mercenaire'), // Humain aussi, mais plus bas dans le deck
-    ];
-    expect(dessus.map((c) => modele(c.modele).types.includes('Humain'))).toEqual([false, false, false, true, true]);
-    a.decks.khim_tay.unshift(...dessus);
-    const taille = a.decks.khim_tay.length;
-    let apres = jouer(a, { type: 'activer', joueur: 0, source: place.uid });
-    apres = jouer(apres, { type: 'choisir', joueur: 0, option: option(apres, { deck: 'khim_tay' }) });
-    expect(apres.joueurs[0].main.at(-1)?.uid).toBe('pa-humain');
-    expect(apres.decks.khim_tay).toHaveLength(taille - 1);
-    expect(apres.decks.khim_tay.slice(0, 4).map((c) => c.uid)).toEqual(['pa-sort', 'pa-mur', 'pa-engin', 'pa-autre']);
-    expect(apres.joueurs[0].dollars).toBe(a.joueurs[0].dollars); // actif gratuit
+  it('universelles-place-d-armes (Marché) : au début du tour, 1 / 2 / 3 PO et 1 Prière ; plus d\'actif', () => {
+    expect(modele('universelles-place-d-armes')).toMatchObject({ coutDollars: 3, pv: 10 });
+    for (const niveau of [1, 2, 3] as const) {
+      let e = positionVide('actifs');
+      e.joueurActif = 1;
+      const marche = poserBatiment(e, 'universelles-place-d-armes', 0, 5, niveau);
+      e.joueurs[0].dollars = 0;
+      const prieres = e.joueurs[0].rerolls;
+      const prieresAdverses = e.joueurs[1].rerolls;
+      e = passerJusqua(e, 'jeu', 0);
+      expect(e.joueurs[0].dollars).toBe(1 + niveau);
+      expect(e.joueurs[0].rerolls).toBe(prieres + 1); // 1 Prière quel que soit le niveau
+      expect(e.joueurs[1].rerolls).toBe(prieresAdverses);
+      expect(raisonNePeutPasActiver(e, marche.uid)).not.toBeNull();
+    }
   });
+
 });
 

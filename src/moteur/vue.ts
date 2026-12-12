@@ -72,8 +72,18 @@ export interface Vue {
   controle: boolean;
   /** Un choix est attendu de l'autre joueur. */
   attente: { joueur: IdJoueur; modele: string } | null;
+  /** Quêtes apparues (une quête encore cachée n'est envoyée à personne), avec l'avancement de chaque joueur. */
+  quetes: VueQuete[];
   resultat: Resultat | null;
   nombreActions: number;
+}
+
+/** Une quête visible : son modèle (nom, cartes, récompenses) se lit dans QUETES (src/moteur/quetes.ts). */
+export interface VueQuete {
+  id: string;
+  /** Modèles des cartes de la quête déjà joués, par joueur. */
+  jouees: [string[], string[]];
+  terminee: [boolean, boolean];
 }
 
 /** Le joueur voit-il les pièges adverses (aura voir_pieges) ? */
@@ -136,6 +146,7 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
     controle: moi !== null && marionnettesActives(e) && e.marionnettes!.lanceur === moi,
     decision: e.decision && e.decision.joueur === moi ? e.decision : null,
     attente: e.decision && e.decision.joueur !== moi ? { joueur: e.decision.joueur, modele: e.decision.modele } : null,
+    quetes: Object.entries(e.quetes ?? {}).filter(([, q]) => q.revelee).map(([id, q]) => ({ id, jouees: q.jouees, terminee: q.terminee })),
     resultat: e.resultat,
     nombreActions: e.historique.length,
   };
@@ -178,6 +189,7 @@ export function etatPourIndices(v: Vue): Etat {
     pionsDeplaces: v.pionsDeplaces, casesDetruites: v.casesDetruites, casesInfectees: v.casesInfectees, resultat: v.resultat,
     pieges: v.pieges, modificateurs: v.modificateurs, file: [], limites: {}, actifsDuTour: v.actifsDuTour ?? { pions: 0, batiments: 0 }, decision: v.decision, rails: v.rails,
     marionnettes: v.controle && v.moi !== null ? { lanceur: v.moi, tour: v.tour, fini: false } : null,
+    quetes: Object.fromEntries((v.quetes ?? []).map((q) => [q.id, { revelee: true, jouees: q.jouees, terminee: q.terminee }])),
     prochainUid: 0, historique: [],
   };
 }

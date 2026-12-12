@@ -520,6 +520,16 @@ export function dosSvg(famille: Famille, nom: string): string {
   return svg('0 0 320 448', s, 'dessin-dos');
 }
 
+// ---------------------------------------------------------------- quêtes
+
+/** Quête : un parchemin roulé marqué d'une étoile d'or (l'étoile du liseré des cartes épiques). */
+export function iconeQuete(classe = 'icone-quete'): string {
+  return svg('0 0 40 40',
+    `<path d="M9 7 H28 a4 4 0 0 1 4 4 V29 a4 4 0 0 1 -4 4 H12.5 a4 4 0 0 1 -4 -4 V12" fill="${PARCHEMIN}" stroke="${SEPIA}" stroke-width="1.6" stroke-linejoin="round"/>`
+    + `<path d="M9 7 a3.6 3.6 0 0 0 0 7.2 H12.6 V11 a4 4 0 0 0 -3.6 -4Z" fill="${PARCHEMIN_FONCE}" stroke="${SEPIA}" stroke-width="1.4" stroke-linejoin="round"/>`
+    + `<path d="M20.5 13 L22.5 18.6 L28.1 20.6 L22.5 22.6 L20.5 28.2 L18.5 22.6 L12.9 20.6 L18.5 18.6Z" fill="${OR}" stroke="${SEPIA}" stroke-width=".9" stroke-linejoin="round"/>`, classe);
+}
+
 // ---------------------------------------------------------------- pastilles des ressources
 
 /** Ressource en pastille (barre des joueurs, coûts dans un bouton) : sceau d'une divinité, Pièce d'Or ou Prière. */

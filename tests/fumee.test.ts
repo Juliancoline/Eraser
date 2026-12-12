@@ -7,7 +7,7 @@ import { MODELES } from '../src/moteur/cartes.ts';
 import { appliquer, casesDePose, ciblesPossibles, colonnesLibres, joueurAttendu } from '../src/moteur/partie.ts';
 import { DECKS, ErreurRegle } from '../src/moteur/types.ts';
 import type { Action, Etat, Evenement, Modele } from '../src/moteur/types.ts';
-import { donnerCarte, poser, poserBatiment, positionVide } from './aide.ts';
+import { donnerCarte, poser, poserBatiment, positionVide, TEMOIN } from './aide.ts';
 
 /** Position de départ : Empereurs, quelques pions blessés de chaque côté, bâtiments, cases infectées, cartes en main. */
 function position(): Etat {
@@ -21,7 +21,7 @@ function position(): Etat {
   poser(e, 'filitus-archer', 0, 5, 2);
   const ennemi = poser(e, 'hera-guerrier', 1, 2, 4);
   ennemi.pv = 2;
-  poser(e, 'universelles-mercenaire', 1, 5, 4);
+  poser(e, TEMOIN, 1, 5, 4);
   poser(e, 'filitus-archer', 1, 6, 6);
   poserBatiment(e, 'filitus-puits-benit', 0, 7);
   poserBatiment(e, 'filitus-puits-benit', 1, 7);

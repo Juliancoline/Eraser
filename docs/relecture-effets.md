@@ -10,8 +10,9 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 | Héra | 52 | 42 | 7 | 3 |
 | Filitus | 52 | 43 | 8 | 1 |
 | Renanda | 52 | 33 | 18 | 1 |
-| Universelles | 16 | 16 | 0 | 0 |
-| **Total** | **224** | **174** | **44** | **6** |
+| Universelles | 16 | 14 | 2 | 0 |
+| Récompenses | 2 | 0 | 2 | 0 |
+| **Total** | **226** | **172** | **48** | **6** |
 
 Erreurs de vérification : 0. Textes modifiés depuis la traduction : 0.
 
@@ -50,7 +51,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Un bâtiment adverse » : aussi les pions bâtiments (Mur, Tour, Muraille…) ? Interprétation retenue : non, seulement un bâtiment de la rangée de bâtiments adverse (Don de mort vise les pions, pions bâtiments compris).
 - **Saa Vie** (Épique, Pion) — « Passif : coûte 1 faveur de moins par carte dans votre cimetière. / Actif : invoquez gratuitement 1 pion aléatoire de votre cimetière. »  
   « Invoque une carte aléatoire du cimetière » : quelle carte, de quel cimetière, à quel prix ? Interprétation retenue : un pion tiré au hasard dans votre cimetière, posé gratuitement sur une case libre de votre zone de déploiement, au choix (son effet « à l'arrivée » a lieu). Les sorts et les bâtiments du cimetière ne sont pas tirés.
-- **Puissance de Darpha** (Épique, Sort) — « Un pion ou Empereur gagne +X ATK et +X PV. »  
+- **Œil de Khim Tay** (Épique, Sort) — « Un pion ou Empereur gagne +X ATK et +X PV. »  
   « À un pion ou empereur » : allié seulement ? Interprétation retenue : la cible est libre (alliée ou adverse). X est le nombre de faveurs Khim Tay payées ; le bonus (+X ATK et +X PV) est permanent.
 - **Possession** (Épique, Sort) — « Prenez le contrôle d'un pion adverse. »  
   « Prend le contrôle d'un pion adverse » : pour combien de temps, et quels pions ? Interprétation retenue : contrôle définitif d'un pion adverse (jeton ou pion bâtiment compris, pas un Empereur ; Camouflage protège). Le pion reste sur sa case et garde son état (PV, bonus, effets en cours) ; il peut agir dès ce tour comme un pion posé ; à sa mort, sa carte va au cimetière du joueur qui le contrôle.
@@ -131,6 +132,20 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Peut utiliser son actif une fois supplémentaire » : interprétation retenue : Errol peut utiliser son actif deux fois par tour, et sa seconde utilisation ne compte pas dans la limite d'un actif de pion par tour. Le texte ne dit plus où va le piège : sur une case libre au choix, hors des zones de déploiement.
 - **La Bourde** (Épique, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 PO. / Passif : vous pouvez utiliser 3 actifs de bâtiment par tour. »  
   Interprétation retenue : tant que La Bourde est en jeu, vous pouvez utiliser jusqu'à trois actifs de bâtiment par tour (au lieu d'un), chaque bâtiment une seule fois.
+
+### Universelles
+
+- **Prière ouverte** (Rare, Pion) — « Actif : gagnez 4 faveurs aléatoires. »  
+  « 4 faveurs aléatoires » : interprétation retenue, quatre tirages séparés parmi les 4 decks (on peut recevoir plusieurs faveurs du même deck), comme L'Humanité en marche.
+- **Père Saltim** (Épique, Pion) — « Actif : gagnez 10 faveurs d'un deck aléatoire. / Actif : piochez 2 cartes de decks aléatoires. »  
+  Texte saisi : « gagne +10 d'une faveur aléatoire » et « pioche deux cartes de deck aléatoire ». Interprétation retenue : les 10 faveurs sont toutes du même deck, tiré au hasard ; pour la pioche, un deck est tiré pour chaque carte (comme Présage). Deux actifs : un seul des deux par tour. Est-ce bien cela ?
+
+### Récompenses
+
+- **Isunis - La Darpha perdue** (Épique, Pion) — « Passif : à son arrivée, un de vos Empereurs gagne +4 ATK, +4 PV, +4 déplacement et +4 portée. »  
+  Carte saisie comme un pion 1 ATK / 1 PV (1 H V, portée 1 H V) avec le texte « Octroie +4 déplacement, +4 portée, +4ATK et +4PV à l'un de vos Empereurs ». Interprétation retenue : c'est bien un pion, et son effet a lieu à son arrivée ; le joueur choisit lequel de ses deux Empereurs (ce qui ne révèle rien) ; le bonus est définitif. Est-ce un pion, ou plutôt un sort ?
+- **La compagnie de la Rose Ardente** (Épique, Pion) — « Passif : à son arrivée, invoquez Errol, Sirius Brimstone, Umis Grise et Sieg Korvin sur votre zone de déploiement. Ils gagnent +3 ATK et +3 PV. »  
+  Carte saisie comme un pion 1 ATK / 1 PV avec le texte « Invoque Errol, Sirius Brimstone, Umis Gris et Sieg Korvin dans votre zone de déploiement. Ils gagnent tous +3ATK et +3PV. » Interprétation retenue : c'est bien un pion, et son effet a lieu à son arrivée ; les quatre pions invoqués sont neufs (ils ne viennent ni de la main, ni d'un deck, ni du cimetière) et ne sont pas des cartes : éliminés, ils disparaissent ; chacun arrive sur une case libre de la zone de déploiement, au choix ; s'il manque des cases, on invoque ceux qui tiennent, dans l'ordre du texte ; le bonus est définitif. Est-ce un pion, ou plutôt un sort ?
 
 ## Réponses de Julian
 
@@ -219,7 +234,7 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Colette du bois** (Épique, Pion) — « Passif : chaque fois qu'un autre pion allié gagne de l'ATK ou des PV, ce pion gagne +1 ATK et +1 PV. / Actif : transférez tous les bonus de ce pion à un pion allié adjacent. »  
   Qu'est-ce qui compte comme « gagner de l'attaque ou des PV » : les soins et les auras aussi ? Interprétation retenue pour l'actif : elle donne tout ce qu'elle a gagné de façon permanente (ses propres gains comme les bonus reçus d'autres cartes) et revient à 1 ATK / 1 PV ; ce transfert ne compte pas comme un nouveau bonus.
   **Réponse de Julian :** Seuls les bonus comptent (ni les soins ni les auras).
-- **Croissance** (Épique, Sort) — « Doublez l'ATK et les PV d'un de vos pions. »  
+- **Œil de Filitus** (Épique, Sort) — « Doublez l'ATK et les PV d'un de vos pions. »  
   Pour un pion blessé, doubler les PV double-t-il les PV actuels et le maximum (interprétation retenue), ou seulement le maximum ?
   **Réponse de Julian :** il double ses points de vie actuelle.
 - **Sanctuaire inviolable** (Épique, Sort) — « Doublez le nombre de vos jetons : les nouveaux sont invoqués sur votre zone de déploiement. »  
@@ -252,12 +267,6 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Rouage sacré** (Épique, Sort) — « Le prochain sort que vous jouez ce tour est joué 2 fois. »  
   Que signifie « jouée deux fois » pour un pion ? Interprétation retenue : le pion est posé, puis une copie exacte est invoquée sur une autre case libre de la zone de déploiement (la copie n'est pas une carte et ne va pas au cimetière) ; un sort applique deux fois tout son effet, avec de nouveaux choix de cibles.
   **Réponse de Julian :** effet uniquement pour les sorts.
-
-### Universelles
-
-- **Bandages de campagne** (Commun, Sort) — « Soignez un de vos Empereurs de 3 PV, puis piochez 1 carte. »  
-  « Votre Empereur » : le joueur choisit lequel de ses deux Empereurs est soigné (interprétation retenue), ce qui ne révèle rien.
-  **Réponse de Julian :** Je confirme ton interprétation.
 
 ## Effets spéciaux
 

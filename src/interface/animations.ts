@@ -22,6 +22,8 @@ export interface OutilsAnimation {
   carteHtml: (c: Carte) => string | null;
   /** Texte du bandeau de début de tour, ou null pour ne pas en montrer. */
   banniere: (joueur: IdJoueur, tour: number) => string | null;
+  /** Texte du bandeau d'une quête qui apparaît ou qui se termine, ou null pour ne pas en montrer. */
+  quete?: (id: string, terminee: boolean) => string | null;
   /** Ce que fait l'adversaire (ou ce que voit un spectateur) se joue plus lentement, pour qu'on le suive. */
   ralenti: boolean;
   /** Légende de la carte jouée par l'adversaire, montrée au-dessus d'elle. */
@@ -164,6 +166,7 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
   const sourceRessource = new Map<string, string>();
   let t = 0;
   let mort = 0;
+  let finBandeauQuete = 0;
   /** Origine du pouvoir en cours : un pion, un bâtiment, ou le centre du plateau pour un sort. */
   let source: string | null = null;
 
@@ -186,6 +189,16 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
         const texte = outils.banniere(ev.joueur, ev.tour);
         if (texte) a(t, () => banniere(texte));
         source = null;
+        break;
+      }
+      case 'quete_revelee': case 'quete_terminee': {
+        // Le bandeau passe après la carte qui vient d'être jouée ; deux bandeaux de suite ne se recouvrent pas.
+        const texte = outils.quete?.(ev.quete, ev.type === 'quete_terminee');
+        if (texte) {
+          const quand = Math.max(t, finBandeauQuete);
+          a(quand, () => banniere(texte));
+          finBandeauQuete = quand + 1700;
+        }
         break;
       }
       case 'carte_gardee': case 'pioche_effet': origineCarte.set(ev.carte.uid, ev.deck); break;

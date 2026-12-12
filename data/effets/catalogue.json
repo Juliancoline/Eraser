@@ -563,7 +563,7 @@
         "ou",
         "neuf"
       ],
-      "description": "Invoque un jeton (id de jetons.json, avec ses mots-clés innés), « soi » (réinvocation de ce pion) ou une copie d'un pion désigné par un sélecteur. ou : un emplacement du catalogue (zone_deploiement par défaut ; premieres_rangees pour un jeton « Pion bâtiment » : Arbre, Muraille). neuf : true, avec un sélecteur de jetons : pour chaque jeton désigné, nombre jetons neufs du même modèle (statistiques de base, pas une copie), autant qu'il y a de cases libres, chacune au choix."
+      "description": "Invoque un jeton (id de jetons.json, avec ses mots-clés innés), « soi » (réinvocation de ce pion) ou une copie d'un pion désigné par un sélecteur. ou : un emplacement du catalogue (zone_deploiement par défaut ; premieres_rangees pour un jeton « Pion bâtiment » : Arbre, Muraille). neuf : true, avec un sélecteur de jetons : pour chaque jeton désigné, nombre jetons neufs du même modèle (statistiques de base, pas une copie), autant qu'il y a de cases libres, chacune au choix. quoi : une liste d'ids de cartes de pions (La compagnie de la Rose Ardente) : un pion neuf de chaque carte, dans l'ordre, chacun sur une case libre au choix, autant qu'il y a de place ; ce ne sont pas des cartes (éliminés, ils disparaissent) et leurs effets « à son arrivée » se déclenchent ; nombre vaut alors 1."
     },
     "deplacer": {
       "requis": [

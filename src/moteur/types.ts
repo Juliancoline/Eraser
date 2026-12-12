@@ -67,6 +67,8 @@ export interface Modele {
   /** Texte d'ambiance, écrit en italique au bas de la carte ; sans effet sur le jeu. */
   ambiance: string;
   exemplaires: number;
+  /** Carte « Récompense » (data/cartes/recompenses.json) : dans aucun deck, obtenue en terminant une quête. */
+  recompense: boolean;
   /** Capacités « actif » présentes dans la traduction. */
   aUnActif: boolean;
   /** La traduction contient des effets autres que la largeur et la production (appliqués à l'étape 4). */
@@ -394,6 +396,22 @@ export interface OptionsRegles {
    * seulement depuis la dernière rangée adverse, dans la colonne du bâtiment.
    */
   batimentsAPortee: boolean;
+  /**
+   * Quêtes (data/quetes.json, demande de Julian du 12/12/2026) : « joueur » = chaque joueur avance pour lui-même et
+   * reçoit la récompense quand il a joué toutes les cartes de la quête ; « commune » = les cartes jouées par l'un ou
+   * l'autre comptent, et la récompense va à celui qui joue la dernière ; null = pas de quêtes.
+   */
+  quetes: 'joueur' | 'commune' | null;
+}
+
+/** Avancement d'une quête dans une partie (son modèle est dans src/moteur/quetes.ts). */
+export interface EtatQuete {
+  /** Visible des deux joueurs : une de ses cartes révélatrices a été jouée. */
+  revelee: boolean;
+  /** Modèles des cartes de la quête déjà joués depuis la main, par joueur. */
+  jouees: [string[], string[]];
+  /** Joueurs qui l'ont terminée (et reçu sa récompense). */
+  terminee: [boolean, boolean];
 }
 
 export interface Pioche { joueur: IdJoueur; deck: Deck; cartes: Carte[] }
@@ -449,6 +467,8 @@ export interface Etat {
   rails?: Rail[];
   /** Marionnettes de chair : pendant ce tour, le lanceur fait les déplacements du joueur actif. */
   marionnettes?: { lanceur: IdJoueur; tour: number; fini: boolean } | null;
+  /** Avancement des quêtes entamées, par id de quête (option quetes). */
+  quetes?: Record<string, EtatQuete>;
   resultat: Resultat | null;
   prochainUid: number;
   /** Toutes les actions appliquées depuis la création : avec la graine et les options, elles suffisent à rejouer la partie. */
@@ -498,6 +518,10 @@ export type Evenement =
   | { type: 'relance'; joueur: IdJoueur; deck: Deck; nombre: number }
   | { type: 'phase'; phase: Phase }
   | { type: 'carte_jouee'; joueur: IdJoueur; carte: Carte; categorie: Categorie; pion?: string; batiment?: string }
+  /** Quêtes : la quête apparaît aux deux joueurs ; une de ses cartes vient d'être jouée ; elle est terminée et ses cartes Récompense vont en main. */
+  | { type: 'quete_revelee'; joueur: IdJoueur; quete: string }
+  | { type: 'quete_avancee'; joueur: IdJoueur; quete: string; modele: string }
+  | { type: 'quete_terminee'; joueur: IdJoueur; quete: string; cartes: Carte[] }
   | { type: 'effet_non_implemente'; joueur: IdJoueur; source: string; modele: string; brique?: string }
   | { type: 'sans_effet_utile'; joueur: IdJoueur; modele: string }
   | { type: 'capacite'; joueur: IdJoueur; modele: string; source: string | null; declencheur: string }

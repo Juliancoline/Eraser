@@ -7,7 +7,7 @@ import { pionEn } from '../../src/moteur/geometrie.ts';
 import { appliquer, casesDePose, ciblesPossibles, decksAutorises } from '../../src/moteur/partie.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Case, Etat, IdJoueur, OptionDecision, Phase } from '../../src/moteur/types.ts';
-import { choisir, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
+import { choisir, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide, TEMOIN } from '../aide.ts';
 
 // ---------------------------------------------------------------- aides propres à ce fichier
 
@@ -66,7 +66,7 @@ describe('Cartes communes du deck Héra', () => {
     const e = positionVide('combat');
     const chef = poser(e, 'hera-chevalier', 0, 1, 3);
     const guerrier = poser(e, 'hera-guerrier', 0, 3, 3);
-    const humain = poser(e, 'universelles-mercenaire', 0, 5, 3);
+    const humain = poser(e, TEMOIN, 0, 5, 3);
     const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
     const adverse = poser(e, 'hera-guerrier', 1, 3, 5);
     const empereurAdverse = poser(e, 'empereur', 1, 3, 7, 'vrai');
@@ -96,7 +96,7 @@ describe('Cartes communes du deck Héra', () => {
     const e = positionVide('combat');
     const g = poser(e, 'hera-guerrier', 1, 3, 4);
     expect([g.atk, g.pv]).toEqual([4, 3]);
-    const tueur = poser(e, 'universelles-mercenaire', 0, 3, 3);
+    const tueur = poser(e, TEMOIN, 0, 3, 3);
     fixerStats(e, tueur, { atk: 5 });
     const s = jouer(e, { type: 'attaquer', joueur: 0, pion: tueur.uid, cible: { pion: g.uid } });
     expect(pion(s, g.uid)).toBeUndefined();
@@ -105,7 +105,7 @@ describe('Cartes communes du deck Héra', () => {
     // Mort dans une zone de déploiement : la case ne peut pas être infectée.
     const e2 = positionVide('combat');
     const g2 = poser(e2, 'hera-guerrier', 1, 3, 6);
-    const t2 = poser(e2, 'universelles-mercenaire', 0, 3, 5);
+    const t2 = poser(e2, TEMOIN, 0, 3, 5);
     fixerStats(e2, t2, { atk: 5 });
     const s2 = jouer(e2, { type: 'attaquer', joueur: 0, pion: t2.uid, cible: { pion: g2.uid } });
     expect(pion(s2, g2.uid)).toBeUndefined();
@@ -117,11 +117,11 @@ describe('Cartes communes du deck Héra', () => {
     const archer = poser(e, 'hera-archer', 0, 3, 1);
     expect(archer.motsCles).toContain('Explosif');
     expect([archer.atk, archer.pv, archer.portee.cases]).toEqual([2, 1, 4]);
-    const cible = poser(e, 'universelles-mercenaire', 1, 3, 5);
-    const gauche = poser(e, 'universelles-mercenaire', 1, 2, 5);
-    const allie = poser(e, 'universelles-mercenaire', 0, 4, 5);
-    const derriere = poser(e, 'universelles-mercenaire', 1, 3, 6);
-    const loin = poser(e, 'universelles-mercenaire', 1, 5, 5);
+    const cible = poser(e, TEMOIN, 1, 3, 5);
+    const gauche = poser(e, TEMOIN, 1, 2, 5);
+    const allie = poser(e, TEMOIN, 0, 4, 5);
+    const derriere = poser(e, TEMOIN, 1, 3, 6);
+    const loin = poser(e, TEMOIN, 1, 5, 5);
     for (const p of [cible, gauche, allie, derriere, loin]) fixerStats(e, p, { pv: 5 });
     const s = jouer(e, { type: 'attaquer', joueur: 0, pion: archer.uid, cible: { pion: cible.uid } });
     expect(pion(s, cible.uid)!.pv).toBe(3);
@@ -168,7 +168,7 @@ describe('Cartes communes du deck Héra', () => {
     // Au combat : il ne peut pas attaquer, mais riposte.
     const e2 = positionVide('combat');
     const m2 = poser(e2, 'hera-mur', 0, 3, 3);
-    const adverse = poser(e2, 'universelles-mercenaire', 1, 4, 4); // sous la 2e case du Mur
+    const adverse = poser(e2, TEMOIN, 1, 4, 4); // sous la 2e case du Mur
     fixerStats(e2, adverse, { pv: 5 });
     expect(ciblesPossibles(e2, m2.uid).pions).toEqual([]);
     refuse(e2, { type: 'attaquer', joueur: 0, pion: m2.uid, cible: { pion: adverse.uid } });
@@ -183,9 +183,9 @@ describe('Cartes communes du deck Héra', () => {
     const tour = poser(e, 'hera-tour', 0, 3, 2);
     expect(tour.motsCles).toEqual(expect.arrayContaining(['Riposte', 'Explosif']));
     expect(tour.deplacement.cases).toBe(0);
-    const cible = poser(e, 'universelles-mercenaire', 1, 6, 5); // diagonale, 3 cases
-    const voisinAdverse = poser(e, 'universelles-mercenaire', 1, 7, 5);
-    const voisinAllie = poser(e, 'universelles-mercenaire', 0, 6, 4);
+    const cible = poser(e, TEMOIN, 1, 6, 5); // diagonale, 3 cases
+    const voisinAdverse = poser(e, TEMOIN, 1, 7, 5);
+    const voisinAllie = poser(e, TEMOIN, 0, 6, 4);
     for (const p of [cible, voisinAdverse, voisinAllie]) fixerStats(e, p, { pv: 3 });
     let s = jouer(e, { type: 'attaquer', joueur: 0, pion: tour.uid, cible: { pion: cible.uid } });
     expect(pion(s, cible.uid)!.pv).toBe(2);
@@ -195,9 +195,9 @@ describe('Cartes communes du deck Héra', () => {
     // Riposte : l'attaquant prend 1 dégât, ses voisins rien (interprétation de la traduction).
     const e2 = positionVide('combat');
     const t2 = poser(e2, 'hera-tour', 0, 3, 2);
-    const attaquant = poser(e2, 'universelles-mercenaire', 1, 3, 3);
-    const derriere = poser(e2, 'universelles-mercenaire', 1, 3, 4);
-    const cote = poser(e2, 'universelles-mercenaire', 0, 2, 3);
+    const attaquant = poser(e2, TEMOIN, 1, 3, 3);
+    const derriere = poser(e2, TEMOIN, 1, 3, 4);
+    const cote = poser(e2, TEMOIN, 0, 2, 3);
     for (const p of [attaquant, derriere, cote]) fixerStats(e2, p, { pv: 3 });
     e2.joueurActif = 1;
     s = jouer(e2, { type: 'attaquer', joueur: 1, pion: attaquant.uid, cible: { pion: t2.uid } });
@@ -233,7 +233,7 @@ describe('Cartes communes du deck Héra', () => {
   it('hera-assassin-rouge : peut être déployé sur une case infectée libre ; Riposte', () => {
     const e = positionVide('jeu');
     e.casesInfectees.push({ x: 4, y: 4 }, { x: 5, y: 4 });
-    const occupant = poser(e, 'universelles-mercenaire', 1, 5, 4);
+    const occupant = poser(e, TEMOIN, 1, 5, 4);
     fixerStats(e, occupant, { pv: 5 });
     e.joueurs[0].faveurs.hera = 3;
     const poses = casesDePose(e, 0, modele('hera-assassin-rouge'));
@@ -259,7 +259,7 @@ describe('Cartes communes du deck Héra', () => {
     const e = positionVide('combat');
     const archer = poser(e, 'hera-mage-de-sang', 0, 3, 1);
     expect([archer.atk, archer.pv, archer.deplacement.cases, archer.portee.cases]).toEqual([3, 2, 1, 4]);
-    const victime = poser(e, 'universelles-mercenaire', 1, 3, 4);
+    const victime = poser(e, TEMOIN, 1, 3, 4);
     const s = jouer(e, { type: 'attaquer', joueur: 0, pion: archer.uid, cible: { pion: victime.uid } });
     expect(pion(s, victime.uid)).toBeUndefined();
     expect(s.casesInfectees).toEqual([{ x: 3, y: 4 }]); // la case de la victime, pas celle de l'Archer
@@ -267,7 +267,7 @@ describe('Cartes communes du deck Héra', () => {
     // Une attaque qui n'élimine pas n'infecte rien.
     const e2 = positionVide('combat');
     const a2 = poser(e2, 'hera-mage-de-sang', 0, 3, 1);
-    const solide = poser(e2, 'universelles-mercenaire', 1, 3, 4);
+    const solide = poser(e2, TEMOIN, 1, 3, 4);
     fixerStats(e2, solide, { pv: 5 });
     const s2 = jouer(e2, { type: 'attaquer', joueur: 0, pion: a2.uid, cible: { pion: solide.uid } });
     expect(pion(s2, solide.uid)!.pv).toBe(2);
@@ -276,7 +276,7 @@ describe('Cartes communes du deck Héra', () => {
     // Victime dans une zone de déploiement : la case ne peut pas être infectée.
     const e3 = positionVide('combat');
     const a3 = poser(e3, 'hera-mage-de-sang', 0, 3, 2);
-    const v3 = poser(e3, 'universelles-mercenaire', 1, 3, 6);
+    const v3 = poser(e3, TEMOIN, 1, 3, 6);
     const s3 = jouer(e3, { type: 'attaquer', joueur: 0, pion: a3.uid, cible: { pion: v3.uid } });
     expect(pion(s3, v3.uid)).toBeUndefined();
     expect(s3.casesInfectees).toEqual([]);
@@ -296,12 +296,12 @@ describe('Cartes communes du deck Héra', () => {
     const e2 = positionVide('actifs');
     const sac = poser(e2, 'hera-chair-recousue', 0, 0, 0);
     refuse(e2, { type: 'activer', joueur: 0, source: sac.uid }); // aucun autre pion allié : refusé, aucun dégât subi
-    const blesse = poser(e2, 'universelles-mercenaire', 0, 7, 5); // à l'autre bout du plateau
+    const blesse = poser(e2, TEMOIN, 0, 7, 5); // à l'autre bout du plateau
     fixerStats(e2, blesse, { pv: 5 });
     blesse.pv = 1;
     const autreAllie = poser(e2, 'hera-guerrier', 0, 4, 1);
     const empereur = poser(e2, 'empereur', 0, 3, 0, 'vrai');
-    const adverse = poser(e2, 'universelles-mercenaire', 1, 4, 5);
+    const adverse = poser(e2, TEMOIN, 1, 4, 5);
     let s = jouer(e2, { type: 'activer', joueur: 0, source: sac.uid });
     expect(pionsProposes(s).sort()).toEqual([blesse.uid, autreAllie.uid].sort());
     expect(pionsProposes(s)).not.toContain(sac.uid);
@@ -317,7 +317,7 @@ describe('Cartes communes du deck Héra', () => {
     const e3 = positionVide('actifs');
     const mourant = poser(e3, 'hera-chair-recousue', 0, 0, 0);
     mourant.pv = 2;
-    const b3 = poser(e3, 'universelles-mercenaire', 0, 5, 3);
+    const b3 = poser(e3, TEMOIN, 0, 5, 3);
     fixerStats(e3, b3, { pv: 5 });
     b3.pv = 1;
     const s3 = jouer(e3, { type: 'activer', joueur: 0, source: mourant.uid }); // seul pion allié : choisi d'office
@@ -328,11 +328,11 @@ describe('Cartes communes du deck Héra', () => {
   it('hera-saignee : 3 dégâts à un pion ou à un Empereur ; s\'il meurt, sa case devient infectée', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 4;
-    const cible = poser(e, 'universelles-mercenaire', 1, 3, 4);
+    const cible = poser(e, TEMOIN, 1, 3, 4);
     fixerStats(e, cible, { pv: 5 });
-    const fragile = poser(e, 'universelles-mercenaire', 1, 6, 4);
+    const fragile = poser(e, TEMOIN, 1, 6, 4);
     const corrompu = poser(e, 'hera-guerrier', 1, 5, 4);
-    const allie = poser(e, 'universelles-mercenaire', 0, 2, 3);
+    const allie = poser(e, TEMOIN, 0, 2, 3);
     const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
     const empereurAdverse = poser(e, 'empereur', 1, 3, 7, 'vrai');
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-saignee') });
@@ -358,7 +358,7 @@ describe('Cartes communes du deck Héra', () => {
     // Mort dans une zone de déploiement : la case ne peut pas être infectée.
     const e2 = positionVide('jeu');
     e2.joueurs[0].faveurs.hera = 2;
-    const v2 = poser(e2, 'universelles-mercenaire', 1, 3, 6);
+    const v2 = poser(e2, TEMOIN, 1, 3, 6);
     const s2 = jouer(e2, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e2, 0, 'hera-saignee') }); // seule cible : choisie d'office
     expect(pion(s2, v2.uid)).toBeUndefined();
     expect(s2.casesInfectees).toEqual([]);
@@ -368,7 +368,7 @@ describe('Cartes communes du deck Héra', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 1;
     e.casesInfectees.push({ x: 0, y: 2 });
-    const occupant = poser(e, 'universelles-mercenaire', 1, 3, 4);
+    const occupant = poser(e, TEMOIN, 1, 3, 4);
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-fievre') });
     expect(s.joueurs[0].faveurs.hera).toBe(0);
     const cases = casesProposees(s);
@@ -389,7 +389,7 @@ describe('Cartes communes du deck Héra', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 1;
     const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
-    const allies = [0, 1, 2].map((x) => poser(e, 'universelles-mercenaire', 0, x, 2));
+    const allies = [0, 1, 2].map((x) => poser(e, TEMOIN, 0, x, 2));
     const guerrier = poser(e, 'hera-guerrier', 0, 5, 1);
     const adverse = poser(e, 'hera-guerrier', 1, 4, 6);
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-rite-de-vigueur') });
@@ -407,7 +407,7 @@ describe('Cartes communes du deck Héra', () => {
     s = jouer(s, { type: 'deplacer', joueur: 0, pion: empereur.uid, vers: { x: 4, y: 1 } });
     expect(pion(s, empereur.uid)).toMatchObject({ x: 4, y: 1 });
     // Riposte : l'Empereur attaqué rend son ATK à l'attaquant.
-    const agresseur = poser(s, 'universelles-mercenaire', 1, 4, 2);
+    const agresseur = poser(s, TEMOIN, 1, 4, 2);
     s.joueurActif = 1;
     s = jouer(s, { type: 'attaquer', joueur: 1, pion: agresseur.uid, cible: { pion: empereur.uid } });
     expect(pion(s, empereur.uid)!.pv).toBe(3);
@@ -417,8 +417,8 @@ describe('Cartes communes du deck Héra', () => {
   it('hera-elixir-de-corruption : mot-clé aléatoire (d12), le pion devient Corrompu et perd ses autres types', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 4;
-    const cible = poser(e, 'universelles-mercenaire', 1, 3, 5);
-    const allie = poser(e, 'universelles-mercenaire', 0, 3, 3);
+    const cible = poser(e, TEMOIN, 1, 3, 5);
+    const allie = poser(e, TEMOIN, 0, 3, 3);
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-elixir-de-corruption') });
     expect(s.joueurs[0].faveurs.hera).toBe(2);
     expect(pionsProposes(s).sort()).toEqual([cible.uid, allie.uid].sort()); // n'importe quel pion
@@ -433,7 +433,7 @@ describe('Cartes communes du deck Héra', () => {
     expect([p.atk, p.pvMax]).toEqual([2, 2]);
 
     // S'il a déjà le mot-clé tiré : +1 ATK et +1 PV à la place (pion allié : Camouflage ne le protège pas de vos sorts).
-    const blinde = poser(s, 'universelles-mercenaire', 0, 5, 3);
+    const blinde = poser(s, TEMOIN, 0, 5, 3);
     blinde.base.motsCles = [...D12] as typeof blinde.base.motsCles;
     s = jouer(s, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(s, 0, 'hera-elixir-de-corruption') });
     s = choisir(s, option(s, { pion: blinde.uid }));
@@ -478,11 +478,11 @@ describe('Cartes communes du deck Héra', () => {
     e.joueurs[0].faveurs.hera = 2;
     const sacrifie = poser(e, 'hera-guerrier', 0, 3, 3);
     sacrifie.pv = 2;
-    const autreAllie = poser(e, 'universelles-mercenaire', 0, 5, 2);
+    const autreAllie = poser(e, TEMOIN, 0, 5, 2);
     const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
-    const cible = poser(e, 'universelles-mercenaire', 1, 3, 5);
+    const cible = poser(e, TEMOIN, 1, 3, 5);
     fixerStats(e, cible, { pv: 5 });
-    const autreAdverse = poser(e, 'universelles-mercenaire', 1, 4, 5);
+    const autreAdverse = poser(e, TEMOIN, 1, 4, 5);
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-offrande-sanglante') });
     expect(pionsProposes(s).sort()).toEqual([sacrifie.uid, autreAllie.uid].sort());
     expect(pionsProposes(s)).not.toContain(empereur.uid);
@@ -521,7 +521,7 @@ describe('Cartes communes du deck Héra', () => {
     e.joueurs[0].faveurs.hera = 1;
     e.joueurs[0].faveurs.khim_tay = 1;
     const guerrier = poser(e, 'hera-guerrier', 0, 2, 2);
-    const humain = poser(e, 'universelles-mercenaire', 0, 4, 2);
+    const humain = poser(e, TEMOIN, 0, 4, 2);
     humain.pv = 1; // blessé : il gagne 1 PV et 1 PV maximum
     const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
     const adverse = poser(e, 'hera-guerrier', 1, 2, 5);
@@ -567,7 +567,7 @@ describe('Cartes communes du deck Héra', () => {
     // Zone de déploiement pleine : l'actif est refusé (les faveurs ne sont pas perdues).
     const e2 = positionVide('actifs');
     const b2 = poserBatiment(e2, 'hera-chapelle-des-goules', 0, 2);
-    for (let x = 0; x < 8; x++) for (let y = 0; y < 2; y++) poser(e2, 'universelles-mercenaire', 0, x, y);
+    for (let x = 0; x < 8; x++) for (let y = 0; y < 2; y++) poser(e2, TEMOIN, 0, x, y);
     e2.joueurs[0].faveurs.hera = 2;
     refuse(e2, { type: 'activer', joueur: 0, source: b2.uid });
   });
@@ -578,7 +578,7 @@ describe('Cartes communes du deck Héra', () => {
     const b = poserBatiment(e, 'hera-fosse-aux-cadavres', 0, 3);
     const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
     refuse(e, { type: 'activer', joueur: 0, source: b.uid }); // aucun pion à sacrifier (les Empereurs ne sont pas des pions)
-    const sacrifie = poser(e, 'universelles-mercenaire', 0, 2, 2);
+    const sacrifie = poser(e, TEMOIN, 0, 2, 2);
     const main = e.joueurs[0].main.length;
     const r = jouerAvec(e, { type: 'activer', joueur: 0, source: b.uid }); // seul pion allié : choisi d'office
     const s = r.etat;
@@ -594,7 +594,7 @@ describe('Cartes communes du deck Héra', () => {
     // Le tirage se fait parmi les decks où l'on peut piocher : un seul deck non vide, c'est lui.
     const e2 = positionVide('actifs');
     const b2 = poserBatiment(e2, 'hera-fosse-aux-cadavres', 0, 3);
-    poser(e2, 'universelles-mercenaire', 0, 2, 2);
+    poser(e2, TEMOIN, 0, 2, 2);
     e2.decks.khim_tay = []; e2.decks.hera = []; e2.decks.filitus = [];
     const dessus = e2.decks.renanda[0];
     const s2 = jouer(e2, { type: 'activer', joueur: 0, source: b2.uid });

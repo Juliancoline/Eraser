@@ -3,6 +3,7 @@
 import { appliquer, creerPartie, poserPion } from '../src/moteur/partie.ts';
 import { modele } from '../src/moteur/cartes.ts';
 import { recalculer } from '../src/moteur/derive.ts';
+import { lireMouvement } from '../src/moteur/notation.ts';
 import { lancer, resoudre } from '../src/moteur/effets.ts';
 import type { Action, Batiment, Brique, Capacite, Etat, Evenement, IdJoueur, OptionsRegles, Phase, Pion } from '../src/moteur/types.ts';
 
@@ -52,8 +53,23 @@ export function positionVide(phase: Phase = 'combat', options: Partial<OptionsRe
   return e;
 }
 
+/**
+ * Pion témoin des tests : un pion sans effet aux caractéristiques fixes (2 ATK, 2 PV, déplacement 2 V, portée 1 H V),
+ * pour que les tests des autres cartes ne dépendent pas des statistiques d'une carte que Julian peut changer.
+ * Il garde le modèle du Mercenaire (Humain, Mercenaire, aucune capacité).
+ */
+export const TEMOIN = 'temoin';
+
 export function poser(e: Etat, modele: string, joueur: IdJoueur, x: number, y: number, empereur: 'vrai' | 'faux' | null = null) {
-  return poserPion(e, modele, joueur, { x, y }, empereur);
+  if (modele !== TEMOIN) return poserPion(e, modele, joueur, { x, y }, empereur);
+  const p = poserPion(e, 'universelles-mercenaire', joueur, { x, y });
+  p.base.atk = 2;
+  p.base.pvMax = 2;
+  p.pv = 2;
+  p.base.deplacement = lireMouvement('2 V');
+  p.base.portee = lireMouvement('1 H V');
+  recalculer(e);
+  return p;
 }
 
 /** Met une carte du modèle donné dans la main du joueur et renvoie son uid. */

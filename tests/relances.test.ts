@@ -8,7 +8,7 @@ import { optionsSauvegardees, REGLES_PAR_DEFAUT } from '../src/moteur/regles.ts'
 import { vuePour } from '../src/moteur/vue.ts';
 import { ErreurRegle } from '../src/moteur/types.ts';
 import type { Action, Etat } from '../src/moteur/types.ts';
-import { donnerCarte, jouer, poser, poserBatiment } from './aide.ts';
+import { donnerCarte, jouer, poser, poserBatiment, TEMOIN } from './aide.ts';
 
 const erreur = (etat: Etat, action: Action, message?: RegExp) => expect(() => appliquer(etat, action)).toThrow(message ?? ErreurRegle);
 
@@ -66,7 +66,7 @@ describe('Pioche du tour', () => {
 
   it('se fait avant toute autre action du tour', () => {
     let e = premierTour();
-    const merc = poser(e, 'universelles-mercenaire', 0, 0, 1);
+    const merc = poser(e, TEMOIN, 0, 0, 1);
     e.joueurs[0].dollars = 10;
     const carte = donnerCarte(e, 0, 'universelles-mercenaire');
     const caserne = poserBatiment(e, 'universelles-caserne', 0, 6);
@@ -97,8 +97,8 @@ describe('Pioche du tour', () => {
 
   it('Marionnettes de chair : le lanceur déplace d\'abord, puis l\'adversaire pioche avant le reste', () => {
     let e = premierTour();
-    const a = poser(e, 'universelles-mercenaire', 1, 2, 6);
-    const cible = poser(e, 'universelles-mercenaire', 0, 2, 4);
+    const a = poser(e, TEMOIN, 1, 2, 6);
+    const cible = poser(e, TEMOIN, 0, 2, 4);
     e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
     // La carte Marionnettes de chair a changé d'effet (vos pions avancent de 3 cases) : le contrôle des déplacements
     // adverses, gardé dans le moteur, est armé ici directement pour le prochain tour adverse.

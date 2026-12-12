@@ -8,7 +8,7 @@ import { infliger } from '../../src/moteur/combat.ts';
 import { recalculer } from '../../src/moteur/derive.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Etat, IdJoueur, Phase, Pion } from '../../src/moteur/types.ts';
-import { choisir, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
+import { choisir, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide, TEMOIN } from '../aide.ts';
 
 const refuse = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
 
@@ -82,9 +82,9 @@ describe('Khim Tay', () => {
       e.hasard = hasard * 7919;
       e.joueurs[0].faveurs.khim_tay = 4;
       poser(e, 'filitus-chevalier', 1, 2, 5); // 2 ATK, 4 PV
-      const m = poser(e, 'universelles-mercenaire', 1, 5, 5);
+      const m = poser(e, TEMOIN, 1, 5, 5);
       fixerStats(e, m, { atk: 5, pv: 4 });
-      poser(e, 'universelles-mercenaire', 1, 6, 5); // 2 PV : jamais retenu
+      poser(e, TEMOIN, 1, 6, 5); // 2 PV : jamais retenu
       const { etat, carte } = jouerCarte(e, 'khim-tay-premiere-epee-de-naa-dry', { x: 2, y: 1 });
       const p = pionDeCarte(etat, carte);
       expect(p.pv).toBe(4);
@@ -99,7 +99,7 @@ describe('Héra', () => {
   it('hera-resurrection-impie (Clonage) : la copie récupère aussi les effets temporaires du pion copié', () => {
     let e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 7;
-    const m = poser(e, 'universelles-mercenaire', 0, 3, 3);
+    const m = poser(e, TEMOIN, 0, 3, 3);
     e.modificateurs.push({ id: 'mtest', cible: { pion: m.uid }, effet: { genre: 'stats', atk: 3, pv: 2 }, source: 'test', joueur: 0, expire: { finTour: e.tour } });
     recalculer(e);
     pion(e, m.uid)!.pv = 3; // 2 PV + 2 de bonus, 1 dégât subi
@@ -222,7 +222,7 @@ describe('Renanda', () => {
     let e = positionVide('jeu');
     e.joueurs[0].faveurs.renanda = 9;
     e.joueurs[0].dollars = 10;
-    const adverse = poser(e, 'universelles-mercenaire', 1, 3, 2);
+    const adverse = poser(e, TEMOIN, 1, 3, 2);
     e = jouerCarte(e, 'renanda-rouage-sacre').etat;
     const { etat, carte } = jouerCarte(e, 'universelles-mercenaire', { x: 2, y: 1 });
     e = etat;

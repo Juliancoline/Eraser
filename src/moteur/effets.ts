@@ -72,6 +72,37 @@ export function pionDepuisJeton(jeton: ModeleJeton, proprietaire: IdJoueur, c: C
 }
 
 /**
+ * Invoque un pion neuf de chaque carte citée (La compagnie de la Rose Ardente), dans l'ordre, chacun sur une case
+ * libre au choix, autant qu'il y a de place. Ce ne sont pas des cartes : éliminés, ils disparaissent comme des jetons.
+ * Tous les choix sont faits avant de poser le premier pion (la brique est rejouée depuis le début à chaque réponse).
+ */
+function invoquerCartes(x: Exec, b: Brique, ids: string[]): Ref[] | null {
+  const { e, t, ev } = x;
+  const j = t.joueur;
+  const modeles = ids.map((id) => MODELES.get(id)).filter((m): m is Modele => !!m && m.categorie === 'Pion');
+  const prises: Case[] = [];
+  const poses: { m: Modele; c: Case }[] = [];
+  for (const m of modeles) {
+    const libres = casesEmplacement(x, b.ou).filter((c) => casesDu({ ...c, largeur: m.largeur })
+      .every((z) => caseLibre(e, z) && !prises.some((p) => memeCase(p, z))));
+    if (!libres.length) continue;
+    const [c] = choisirCases(x, libres, 1, `Choisissez la case de ${m.nom}`);
+    prises.push(...casesDu({ ...c, largeur: m.largeur }));
+    poses.push({ m, c });
+  }
+  if (!poses.length) { sansCible(x); return null; }
+  const pions = poses.map(({ m, c }) => {
+    const p = creerPion(e, pionDepuisModele(m, j, c, null));
+    ev.push({ type: 'invocation', joueur: j, pion: p.uid, modele: p.modele, case: { ...c } });
+    return p;
+  });
+  recalculer(e);
+  for (const p of pions) declencher(e, p, 'arrivee', ev);
+  if (poses.length < modeles.length) ev.push({ type: 'sans_cible', joueur: j, modele: t.modele });
+  return pions.map((p) => ({ pion: p.uid }));
+}
+
+/**
  * Copie exacte d'un pion (Résurrection impie) : son état actuel (caractéristiques de base, PV restants, mots-clés,
  * effets temporaires), posée sur une case libre. La copie n'est pas une carte : éliminée, elle disparaît comme un jeton.
  */
@@ -1576,6 +1607,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
     }
 
     case 'invoquer': {
+      if (Array.isArray(b.quoi)) return invoquerCartes(x, b, b.quoi.map(String));
       if (b.neuf && b.quoi && typeof b.quoi === 'object') return invoquerJetonsNeufs(x, b);
       if (b.quoi && typeof b.quoi === 'object') return invoquerCopie(x, b);
       if (b.quoi === 'soi') {

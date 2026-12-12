@@ -1,0 +1,66 @@
+[
+  {
+    "cartes": [
+      {
+        "id": "khim-tay-tisseuse-de-toile",
+        "nom": "Umis Grise, l'Oeil du Chaos",
+        "revele": true
+      },
+      {
+        "id": "renanda-navigatrice-des-brumes",
+        "nom": "Sieg Korvin",
+        "revele": true
+      },
+      {
+        "id": "khim-tay-colosse-de-l-oracle",
+        "nom": "Sirius Brimstone",
+        "revele": true
+      },
+      {
+        "id": "renanda-saboteuse",
+        "nom": "Errol",
+        "revele": true
+      }
+    ],
+    "condition": "",
+    "id": "quete-la-compagnie-de-la-rose-ardente",
+    "modifie_le": "2026-12-12T11:28:00.958Z",
+    "nom": "La compagnie de la Rose Ardente",
+    "note": "",
+    "recompense_texte": "",
+    "recompenses": [
+      {
+        "id": "recompense-la-compagnie-de-la-rose-ardente",
+        "nom": "La compagnie de la Rose Ardente"
+      }
+    ],
+    "texte": ""
+  },
+  {
+    "cartes": [
+      {
+        "id": "khim-tay-grand-oubli",
+        "nom": "Œil de Khim Tay",
+        "revele": true
+      },
+      {
+        "id": "filitus-perfection",
+        "nom": "Œil de Filitus",
+        "revele": true
+      }
+    ],
+    "condition": "",
+    "id": "quete-la-darpha-perdue",
+    "modifie_le": "2026-12-12T10:55:48.925Z",
+    "nom": "La Darpha perdue",
+    "note": "",
+    "recompense_texte": "",
+    "recompenses": [
+      {
+        "id": "recompense-isunis-la-darpha-perdue",
+        "nom": "Isunis - La Darpha perdue"
+      }
+    ],
+    "texte": ""
+  }
+]

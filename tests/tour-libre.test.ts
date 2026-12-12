@@ -6,7 +6,7 @@ import { appliquer, joueurAttendu, piocheARester, raisonNePeutPasActiver } from 
 import { vuePour } from '../src/moteur/vue.ts';
 import { ErreurRegle } from '../src/moteur/types.ts';
 import type { Action, Etat } from '../src/moteur/types.ts';
-import { donnerCarte, jouer, jouerAvec, partieLancee, poser, poserBatiment } from './aide.ts';
+import { donnerCarte, jouer, jouerAvec, partieLancee, poser, poserBatiment, TEMOIN } from './aide.ts';
 
 const erreur = (etat: Etat, action: Action, message?: RegExp) => expect(() => appliquer(etat, action)).toThrow(message ?? ErreurRegle);
 const pion = (e: Etat, uid: string) => e.pions.find((p) => p.uid === uid);
@@ -35,10 +35,10 @@ describe('Tour libre', () => {
     let e = partieLibre();
     e.joueurs[0].dollars = 10;
     e.joueurs[0].faveurs.khim_tay = 4;
-    const merc = poser(e, 'universelles-mercenaire', 0, 0, 1);
+    const merc = poser(e, TEMOIN, 0, 0, 1);
     const mage = poser(e, 'khim-tay-mage-de-la-mort', 0, 7, 0);
     const caserne = poserBatiment(e, 'universelles-caserne', 0, 6);
-    const ennemi = poser(e, 'universelles-mercenaire', 1, 0, 4);
+    const ennemi = poser(e, TEMOIN, 1, 0, 4);
     // Déplacement, puis carte, puis actif, puis pioche, puis attaque, puis amélioration.
     e = jouer(e, { type: 'deplacer', joueur: 0, pion: merc.uid, vers: { x: 0, y: 3 } });
     const carte = donnerCarte(e, 0, 'universelles-mercenaire');
@@ -98,7 +98,7 @@ describe('Tour libre', () => {
     let e = partieLibre();
     e.decks = { khim_tay: [], hera: [], filitus: [], renanda: [] };
     const tour = poser(e, 'khim-tay-tour', 0, 3, 1);
-    const cible = poser(e, 'universelles-mercenaire', 1, 3, 5);
+    const cible = poser(e, TEMOIN, 1, 3, 5);
     const r = jouerAvec(e, { type: 'activer', joueur: 0, source: tour.uid });
     expect(r.evenements).not.toContainEqual(expect.objectContaining({ type: 'sans_effet_utile' }));
     e = jouer(r.etat, { type: 'attaquer', joueur: 0, pion: tour.uid, cible: { pion: cible.uid } }, { type: 'attaquer', joueur: 0, pion: tour.uid, cible: { pion: cible.uid } });
@@ -117,9 +117,9 @@ describe('Tour libre', () => {
 
   it('Marionnettes de chair : au début du tour adverse, le lanceur fait les déplacements, puis rend la main', () => {
     let e = partieLibre();
-    const a = poser(e, 'universelles-mercenaire', 1, 2, 6);
-    const b = poser(e, 'universelles-mercenaire', 1, 5, 6);
-    const cible = poser(e, 'universelles-mercenaire', 0, 2, 4);
+    const a = poser(e, TEMOIN, 1, 2, 6);
+    const b = poser(e, TEMOIN, 1, 5, 6);
+    const cible = poser(e, TEMOIN, 0, 2, 4);
     // La carte Marionnettes de chair a changé d'effet (vos pions avancent de 3 cases) : le contrôle des déplacements
     // adverses, gardé dans le moteur, est armé ici directement pour le prochain tour adverse.
     e.marionnettes = { lanceur: 0, tour: e.tour + 1, fini: false };

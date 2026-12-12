@@ -18,12 +18,12 @@ import { bataille } from '../src/simulation/armees.ts';
 import { DECKS } from '../src/moteur/types.ts';
 import type { Brique, Capacite, Deck, Etat, MotCle, Pion } from '../src/moteur/types.ts';
 import {
-  appliquerEffets, choisir, donnerCapacite, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide,
+  appliquerEffets, choisir, donnerCapacite, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide, TEMOIN,
 } from './aide.ts';
 
-const SOLDAT = 'universelles-mercenaire'; // 2 / 2, déplacement 2 V, portée 1 H V, aucun effet
+const SOLDAT = 'universelles-mercenaire'; // la carte du Mercenaire, aucun effet
 const GARDE = 'universelles-garde-du-corps'; // 1 / 5, déplacement 1 H V, portée 1 H V
-const FORT = 'universelles-avant-poste'; // pion bâtiment immobile, portée 8 H V
+const FORT = 'universelles-avant-poste'; // pion bâtiment immobile, longue portée
 const BATIMENT = 'universelles-caserne';
 
 /** Change la portée ou le déplacement propres d'un pion (notation des cartes). */
@@ -70,7 +70,7 @@ describe('Attaque en L (portée « L »)', () => {
   /** Un pion à portée L du joueur 0 en (3, 3), entouré de pions qui ne le gênent pas. */
   function position() {
     const e = positionVide('combat');
-    const cavalier = poser(e, SOLDAT, 0, 3, 3);
+    const cavalier = poser(e, TEMOIN, 0, 3, 3);
     mouvoir(e, cavalier, 'portee', 'L');
     for (const [x, y] of [[3, 4], [4, 3], [4, 4], [2, 4]]) poser(e, GARDE, 1, x, y); // pions interposés, hors du saut
     return { e, cavalier };
@@ -78,10 +78,10 @@ describe('Attaque en L (portée « L »)', () => {
 
   it('vise les pions adverses à un saut de cavalier, par-dessus les pions, et pas les pions voisins', () => {
     const { e, cavalier } = position();
-    const loin = poser(e, SOLDAT, 1, 4, 5);
-    const cote = poser(e, SOLDAT, 1, 5, 2);
-    poser(e, SOLDAT, 0, 1, 2); // un allié à un saut : jamais une cible
-    poser(e, SOLDAT, 1, 3, 5); // en ligne droite à 2 cases : hors du saut
+    const loin = poser(e, TEMOIN, 1, 4, 5);
+    const cote = poser(e, TEMOIN, 1, 5, 2);
+    poser(e, TEMOIN, 0, 1, 2); // un allié à un saut : jamais une cible
+    poser(e, TEMOIN, 1, 3, 5); // en ligne droite à 2 cases : hors du saut
     expect(uids(ciblesPions(e, cavalier))).toEqual(uids([loin, cote]));
     expect(ciblesPossibles(e, cavalier.uid).pions.sort()).toEqual(uids([loin, cote]));
     const apres = jouer(e, { type: 'attaquer', joueur: 0, pion: cavalier.uid, cible: { pion: loin.uid } });
@@ -92,7 +92,7 @@ describe('Attaque en L (portée « L »)', () => {
   it('montre au survol les 8 cases du saut qui sont sur le plateau, occupées ou non', () => {
     const { e, cavalier } = position();
     expect(casesPortee(e, cavalier)).toHaveLength(8);
-    const coin = poser(e, SOLDAT, 0, 0, 0);
+    const coin = poser(e, TEMOIN, 0, 0, 0);
     mouvoir(e, coin, 'portee', 'L');
     expect(casesPortee(e, coin).map((c) => `${c.x},${c.y}`).sort()).toEqual(['1,2', '2,1']);
   });
@@ -108,7 +108,7 @@ describe('Attaque en L (portée « L »)', () => {
 
   it('avec Explosif, touche aussi les 4 cases en croix autour de la cible', () => {
     const e = positionVide('combat');
-    const cavalier = poser(e, SOLDAT, 0, 3, 3);
+    const cavalier = poser(e, TEMOIN, 0, 3, 3);
     mouvoir(e, cavalier, 'portee', 'L');
     donnerMotCle(e, cavalier, 'Explosif');
     const cible = poser(e, GARDE, 1, 4, 5);
@@ -120,7 +120,7 @@ describe('Attaque en L (portée « L »)', () => {
 
   it("n'atteint pas la rangée de bâtiments depuis la dernière rangée", () => {
     const e = positionVide('combat');
-    const cavalier = poser(e, SOLDAT, 0, 3, 7);
+    const cavalier = poser(e, TEMOIN, 0, 3, 7);
     poserBatiment(e, BATIMENT, 1, 3);
     expect(ciblesBatiments(e, cavalier)).toHaveLength(1); // portée 1 H V : le bâtiment de sa colonne
     mouvoir(e, cavalier, 'portee', 'L');
@@ -181,7 +181,7 @@ describe('Jetons : mots-clés innés et tir par-dessus la Muraille', () => {
     const j = jetons.find((x) => (x.mots_cles ?? []).includes('Bouclier'))!;
     const e = positionVide('combat');
     const jeton = poser(e, j.id, 1, 3, 4);
-    const soldat = poser(e, SOLDAT, 0, 3, 3);
+    const soldat = poser(e, TEMOIN, 0, 3, 3);
     const r = jouerAvec(e, { type: 'attaquer', joueur: 0, pion: soldat.uid, cible: { pion: jeton.uid } });
     expect(r.evenements).toContainEqual(expect.objectContaining({ type: 'degats', victime: jeton.uid, montant: 0, annule: 'Bouclier' }));
     expect(pion(r.etat, jeton.uid)!.motsCles).not.toContain('Bouclier');
@@ -192,10 +192,10 @@ describe('Jetons : mots-clés innés et tir par-dessus la Muraille', () => {
 
     function position() {
       const e = positionVide('combat');
-      const tireur = poser(e, SOLDAT, 0, 3, 1);
+      const tireur = poser(e, TEMOIN, 0, 3, 1);
       mouvoir(e, tireur, 'portee', '5 H V');
       const mur = poser(e, muraille.id, 0, 3, 2);
-      const adverse = poser(e, SOLDAT, 1, 3, 4);
+      const adverse = poser(e, TEMOIN, 1, 3, 4);
       mouvoir(e, adverse, 'portee', '5 H V');
       return { e, tireur, mur, adverse };
     }
@@ -248,7 +248,7 @@ describe('Emplacement « premieres_rangees » (jetons Pion bâtiment)', () => {
 
   it('propose au joueur les cases libres des 4 premières rangées de son camp', () => {
     const e = positionVide('jeu');
-    poser(e, SOLDAT, 0, 0, 3);
+    poser(e, TEMOIN, 0, 0, 3);
     let s = appliquerEffets(e, 0, invoquer).etat;
     const cases = s.decision!.options.map((o) => ('case' in o ? o.case : null)!);
     expect(cases).toHaveLength(4 * 8 - 1);
@@ -485,7 +485,7 @@ describe('Déclencheur « subit_degats »', () => {
     const e = positionVide('combat');
     const blesse = poser(e, GARDE, 1, 3, 4);
     donnerCapacite(e, blesse, prime);
-    const soldat = poser(e, SOLDAT, 0, 3, 3);
+    const soldat = poser(e, TEMOIN, 0, 3, 3);
     return { e, blesse, soldat, dollars: e.joueurs[1].dollars };
   }
 
@@ -535,7 +535,7 @@ describe('Déclencheur « subit_degats »', () => {
     const vrai = poser(e, 'empereur', 1, 3, 7, 'vrai');
     const faux = poser(e, 'empereur', 1, 4, 7, 'faux');
     poser(e, 'empereur', 0, 3, 0, 'vrai');
-    const soldat = poser(e, SOLDAT, 0, 4, 6);
+    const soldat = poser(e, TEMOIN, 0, 4, 6);
     let s = appliquerEffets(e, 1, [{
       brique: 'donner_capacite', cible: { qui: 'choix', objet: 'empereur', camp: 'allie' },
       capacite: { declencheur: 'subit_degats', effets: [{ brique: 'piocher', nombre: 1, deck: 'renanda' }] },
@@ -573,7 +573,7 @@ describe('Déclencheur « subit_degats »', () => {
 describe('Bonus de portée (modifier_stats « portee »)', () => {
   it('permanent, sur un pion : il attaque une case plus loin', () => {
     const e = positionVide('combat');
-    const soldat = poser(e, SOLDAT, 0, 3, 3);
+    const soldat = poser(e, TEMOIN, 0, 3, 3);
     const cible = poser(e, GARDE, 1, 3, 5);
     expect(ciblesPions(e, soldat)).toEqual([]);
     const r = appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: { qui: 'choix', objet: 'pion_ou_empereur', camp: 'allie' }, portee: 1 }]);
@@ -600,9 +600,9 @@ describe('Bonus de portée (modifier_stats « portee »)', () => {
 
   it('« tous vos pions gagnent +3 de portée ce tour » ; un pion sans portée n\'en gagne pas', () => {
     const e = positionVide('combat');
-    const a = poser(e, SOLDAT, 0, 1, 1), b = poser(e, GARDE, 0, 5, 1);
+    const a = poser(e, TEMOIN, 0, 1, 1), b = poser(e, GARDE, 0, 5, 1);
     const sansPortee = poser(e, [...JETONS.values()].find((j) => j.portee.cases === 0)!.id, 0, 6, 1);
-    const adverse = poser(e, SOLDAT, 1, 1, 6);
+    const adverse = poser(e, TEMOIN, 1, 1, 6);
     const s = appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: { qui: 'tous', objet: 'pion', camp: 'allie' }, portee: 3, duree: 'ce_tour' }]).etat;
     expect(pion(s, a.uid)!.portee.cases).toBe(a.portee.cases + 3);
     expect(pion(s, b.uid)!.portee.cases).toBe(b.portee.cases + 3);
@@ -617,12 +617,12 @@ describe('Bonus de portée (modifier_stats « portee »)', () => {
     const e = positionVide('combat');
     const chef = poser(e, GARDE, 0, 0, 0);
     donnerCapacite(e, chef, { declencheur: 'aura', effets: [{ brique: 'modifier_stats', cible: { qui: 'tous', objet: 'pion_ou_empereur', camp: 'allie', filtre: { sauf_soi: true } }, portee: 2 }] });
-    const soldat = poser(e, SOLDAT, 0, 3, 3);
+    const soldat = poser(e, TEMOIN, 0, 3, 3);
     const empereur = poser(e, 'empereur', 0, 5, 0, 'faux');
     expect(soldat.portee.cases).toBe(3);
     expect(empereur.portee.cases).toBe(3);
     expect(chef.portee.cases).toBe(1);
-    const s = appliquerEffets(e, 1, [{ brique: 'infliger', cible: { qui: 'tous', objet: 'pion', camp: 'adverse', zone: 'adjacent' }, valeur: 9 }], poser(e, SOLDAT, 1, 1, 0)).etat;
+    const s = appliquerEffets(e, 1, [{ brique: 'infliger', cible: { qui: 'tous', objet: 'pion', camp: 'adverse', zone: 'adjacent' }, valeur: 9 }], poser(e, TEMOIN, 1, 1, 0)).etat;
     expect(pion(s, chef.uid)).toBeUndefined();
     expect(pion(s, soldat.uid)!.portee.cases).toBe(1);
     expect(s.pions.find((p) => p.uid === empereur.uid)!.portee.cases).toBe(1);
@@ -634,9 +634,9 @@ describe('« +1 déplacement » en aura limitée à la colonne d\'un bâtiment',
     const e = positionVide('combat');
     const port = poserBatiment(e, BATIMENT, 0, 2);
     donnerCapacite(e, port, { declencheur: 'aura', effets: [{ brique: 'modifier_stats', cible: { qui: 'tous', objet: 'pion', camp: 'allie', zone: 'colonne_batiment' }, deplacement: 1 }] });
-    const dedans = poser(e, SOLDAT, 0, 2, 1);
-    const dehors = poser(e, SOLDAT, 0, 6, 1);
-    const adverse = poser(e, SOLDAT, 1, 2, 6);
+    const dedans = poser(e, TEMOIN, 0, 2, 1);
+    const dehors = poser(e, TEMOIN, 0, 6, 1);
+    const adverse = poser(e, TEMOIN, 1, 2, 6);
     const immobile = poser(e, FORT, 0, 2, 0);
     expect(dedans.deplacement.cases).toBe(dehors.deplacement.cases + 1);
     expect(adverse.deplacement.cases).toBe(dehors.deplacement.cases);
@@ -846,7 +846,7 @@ describe('Limite d\'actifs de bâtiment relevée par une aura (limite_actifs)', 
 describe('Limite de pions déplacés (limite_deplacements)', () => {
   function position() {
     const e = positionVide('combat');
-    const soldats = [0, 1, 2, 3, 4, 5, 6].map((x) => poser(e, SOLDAT, 0, x, 1));
+    const soldats = [0, 1, 2, 3, 4, 5, 6].map((x) => poser(e, TEMOIN, 0, x, 1));
     return { e, soldats };
   }
   const avancer = (e: Etat, p: Pion) => jouer(e, { type: 'deplacer', joueur: 0, pion: p.uid, vers: { x: p.x, y: p.y + 1 } });
@@ -889,7 +889,7 @@ describe('« Peut agir de nouveau » (agir_de_nouveau)', () => {
 
   it('se déplacer de nouveau : un second déplacement, qui ne compte pas dans les 3 du tour', () => {
     const e = positionVide('combat');
-    const p = poser(e, SOLDAT, 0, 3, 1);
+    const p = poser(e, TEMOIN, 0, 3, 1);
     let s = jouer(e, { type: 'deplacer', joueur: 0, pion: p.uid, vers: { x: 3, y: 3 } });
     expect(raisonNePeutPasBouger(s, pion(s, p.uid)!)).toMatch(/Déjà déplacé/);
     s = appliquerEffets(s, 0, encore({ deplacement: true }), pion(s, p.uid)).etat;
@@ -902,7 +902,7 @@ describe('« Peut agir de nouveau » (agir_de_nouveau)', () => {
 
   it('utilisé avant de bouger, il donne quand même deux déplacements ce tour', () => {
     const e = positionVide('combat');
-    const p = poser(e, SOLDAT, 0, 3, 1);
+    const p = poser(e, TEMOIN, 0, 3, 1);
     let s = appliquerEffets(e, 0, encore({ deplacement: true }), p).etat;
     s = jouer(s, { type: 'deplacer', joueur: 0, pion: p.uid, vers: { x: 3, y: 2 } }, { type: 'deplacer', joueur: 0, pion: p.uid, vers: { x: 3, y: 3 } });
     expect(pion(s, p.uid)).toMatchObject({ x: 3, y: 3 });
@@ -911,8 +911,8 @@ describe('« Peut agir de nouveau » (agir_de_nouveau)', () => {
 
   it('quand 3 autres pions ont déjà bougé, le déplacement gagné reste utilisable', () => {
     const e = positionVide('combat');
-    const autres = [0, 1, 2].map((x) => poser(e, SOLDAT, 0, x, 1));
-    const p = poser(e, SOLDAT, 0, 5, 1);
+    const autres = [0, 1, 2].map((x) => poser(e, TEMOIN, 0, x, 1));
+    const p = poser(e, TEMOIN, 0, 5, 1);
     let s = autres.reduce((etat, q) => jouer(etat, { type: 'deplacer', joueur: 0, pion: q.uid, vers: { x: q.x, y: 2 } }), e);
     expect(raisonNePeutPasBouger(s, pion(s, p.uid)!)).toMatch(/3 pions déjà déplacés/);
     s = appliquerEffets(s, 0, encore({ deplacement: true }), pion(s, p.uid)).etat;
@@ -923,10 +923,10 @@ describe('« Peut agir de nouveau » (agir_de_nouveau)', () => {
 
   it('se déplacer et attaquer de nouveau après une élimination (capacité « elimine »)', () => {
     const e = positionVide('combat');
-    const tueuse = poser(e, SOLDAT, 0, 3, 1);
+    const tueuse = poser(e, TEMOIN, 0, 3, 1);
     mouvoir(e, tueuse, 'deplacement', '2 H V');
     donnerCapacite(e, tueuse, { declencheur: 'elimine', condition: { objet: 'pion' }, effets: encore({ deplacement: true, attaque: true }) });
-    const a = poser(e, SOLDAT, 1, 3, 4), b = poser(e, SOLDAT, 1, 5, 4), c = poser(e, GARDE, 1, 5, 6);
+    const a = poser(e, TEMOIN, 1, 3, 4), b = poser(e, TEMOIN, 1, 5, 4), c = poser(e, GARDE, 1, 5, 6);
     let s = jouer(e,
       { type: 'deplacer', joueur: 0, pion: tueuse.uid, vers: { x: 3, y: 3 } },
       { type: 'attaquer', joueur: 0, pion: tueuse.uid, cible: { pion: a.uid } });
@@ -948,7 +948,7 @@ describe('« Peut agir de nouveau » (agir_de_nouveau)', () => {
 
   it('attaquer de nouveau : une attaque de plus, pas de déplacement', () => {
     const e = positionVide('combat');
-    const p = poser(e, SOLDAT, 0, 3, 3);
+    const p = poser(e, TEMOIN, 0, 3, 3);
     const cible = poser(e, GARDE, 1, 3, 4);
     let s = jouer(e, { type: 'attaquer', joueur: 0, pion: p.uid, cible: { pion: cible.uid } });
     expect(ciblesPossibles(s, p.uid).pions).toEqual([]);

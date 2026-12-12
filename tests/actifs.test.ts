@@ -6,7 +6,7 @@ import { appliquer, raisonNePeutPasActiver } from '../src/moteur/partie.ts';
 import { REGLES_PAR_DEFAUT } from '../src/moteur/regles.ts';
 import { vuePour } from '../src/moteur/vue.ts';
 import type { Etat } from '../src/moteur/types.ts';
-import { donnerCarte, jouer, partieLancee, poser, poserBatiment } from './aide.ts';
+import { donnerCarte, jouer, partieLancee, poser, poserBatiment, TEMOIN } from './aide.ts';
 
 const partie = () => partieLancee(1, { tourLibre: true, actifsPionsParTour: 1, actifsBatimentsParTour: 1 });
 const activer = (e: Etat, source: string) => {
@@ -63,7 +63,7 @@ describe('Actifs par tour', () => {
     let e = partie();
     e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
     e.joueurs[0].dollars = 20;
-    poser(e, 'universelles-mercenaire', 0, 0, 1);
+    poser(e, TEMOIN, 0, 0, 1);
     for (let i = 0; i < 3; i++) {
       const c = donnerCarte(e, 0, 'universelles-butin-de-guerre');
       e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: c });

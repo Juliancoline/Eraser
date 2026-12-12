@@ -1,0 +1,60 @@
+{
+  "recompense-isunis-la-darpha-perdue": {
+    "statut": "a_relire",
+    "empreinte": "d5308c35",
+    "question": "Carte saisie comme un pion 1 ATK / 1 PV (1 H V, portée 1 H V) avec le texte « Octroie +4 déplacement, +4 portée, +4ATK et +4PV à l'un de vos Empereurs ». Interprétation retenue : c'est bien un pion, et son effet a lieu à son arrivée ; le joueur choisit lequel de ses deux Empereurs (ce qui ne révèle rien) ; le bonus est définitif. Est-ce un pion, ou plutôt un sort ?",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "arrivee",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "choix",
+              "objet": "empereur",
+              "camp": "allie"
+            },
+            "atk": 4,
+            "pv": 4,
+            "deplacement": 4,
+            "portee": 4
+          }
+        ]
+      }
+    ]
+  },
+  "recompense-la-compagnie-de-la-rose-ardente": {
+    "statut": "a_relire",
+    "empreinte": "0e1b3f61",
+    "question": "Carte saisie comme un pion 1 ATK / 1 PV avec le texte « Invoque Errol, Sirius Brimstone, Umis Gris et Sieg Korvin dans votre zone de déploiement. Ils gagnent tous +3ATK et +3PV. » Interprétation retenue : c'est bien un pion, et son effet a lieu à son arrivée ; les quatre pions invoqués sont neufs (ils ne viennent ni de la main, ni d'un deck, ni du cimetière) et ne sont pas des cartes : éliminés, ils disparaissent ; chacun arrive sur une case libre de la zone de déploiement, au choix ; s'il manque des cases, on invoque ceux qui tiennent, dans l'ordre du texte ; le bonus est définitif. Est-ce un pion, ou plutôt un sort ?",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "arrivee",
+        "effets": [
+          {
+            "brique": "invoquer",
+            "quoi": [
+              "renanda-saboteuse",
+              "khim-tay-colosse-de-l-oracle",
+              "khim-tay-tisseuse-de-toile",
+              "renanda-navigatrice-des-brumes"
+            ],
+            "nombre": 1,
+            "ou": "zone_deploiement"
+          },
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "cible_precedente",
+              "objet": "pion"
+            },
+            "atk": 3,
+            "pv": 3
+          }
+        ]
+      }
+    ]
+  }
+}

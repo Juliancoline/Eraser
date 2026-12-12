@@ -14,7 +14,8 @@ const racine = join(dirname(fileURLToPath(import.meta.url)), '..');
 const lire = (chemin) => JSON.parse(readFileSync(join(racine, chemin), 'utf8'));
 const args = new Set(process.argv.slice(2));
 
-const DECKS = ['khim-tay', 'hera', 'filitus', 'renanda', 'universelles'];
+// Fichiers de cartes : les 4 decks, les universelles, et les cartes Récompense (obtenues par une quête).
+const DECKS = ['khim-tay', 'hera', 'filitus', 'renanda', 'universelles', 'recompenses'];
 const catalogue = lire('data/effets/catalogue.json');
 const jetons = new Set(lire('data/cartes/jetons.json').map((j) => j.id));
 const SELECTEURS = new Set(['cible', 'a', 'b', 'de', 'vers', 'source', 'cases', 'ou', 'destination', 'quoi']);
@@ -29,6 +30,8 @@ const empreinte = (texte) => createHash('sha256').update(texte ?? '').digest('he
 
 const erreurs = [];
 const avertissements = [];
+const cartes = new Map();
+const traductions = new Map();
 
 function verifierValeur(v, ou) {
   if (typeof v === 'number' || typeof v === 'boolean') return;
@@ -79,7 +82,11 @@ function verifierBrique(e, ou, specials) {
     if (!def.requis.includes(k) && !def.options.includes(k)) { erreurs.push(`${ou} : paramètre inconnu « ${k} »`); continue; }
     if (SELECTEURS.has(k) && v && typeof v === 'object' && !Array.isArray(v) && !('compteur' in v)) verifierSelecteur(v, `${ou} › ${k}`);
     else if (EMPLACEMENTS.has(k) && !catalogue.emplacements.includes(v)) erreurs.push(`${ou} : emplacement inconnu « ${v} »`);
-    else if (k === 'quoi' && v !== 'soi' && !jetons.has(v)) erreurs.push(`${ou} : « quoi » doit être un jeton, « soi » ou un sélecteur`);
+    else if (k === 'quoi' && Array.isArray(v)) {
+      // Liste de cartes de pions à invoquer (La compagnie de la Rose Ardente).
+      for (const id of v) if (cartes.get(id)?.categorie !== 'Pion') erreurs.push(`${ou} : « quoi » cite « ${id} », qui n'est pas une carte de pion`);
+    }
+    else if (k === 'quoi' && v !== 'soi' && !jetons.has(v)) erreurs.push(`${ou} : « quoi » doit être un jeton, « soi », une liste de cartes de pions ou un sélecteur`);
     else if (k === 'cartes' && typeof v === 'string' && !catalogue.cartes_visees.includes(v)) erreurs.push(`${ou} : cartes visées inconnues « ${v} »`);
     else if (k === 'zone_autour') {
       if (!['adjacent', 'adjacent_8'].includes(v?.zone)) erreurs.push(`${ou} : zone_autour.zone doit être adjacent ou adjacent_8`);
@@ -123,8 +130,6 @@ function verifierCapacite(cap, ou, specials) {
 }
 
 // ---------------------------------------------------------------- vérification
-const cartes = new Map();
-const traductions = new Map();
 for (const deck of DECKS) {
   for (const c of lire(`data/cartes/${deck}.json`)) cartes.set(c.id, { ...c, fichier: deck });
   const chemin = `data/effets/${deck}.json`;
@@ -155,6 +160,26 @@ for (const [id, t] of traductions) {
 }
 for (const id of cartes.keys()) if (!traductions.has(id)) erreurs.push(`${id} : pas encore traduite`);
 
+// ---------------------------------------------------------------- quêtes
+// data/quetes.json : le jeu ignore une quête qu'il ne sait pas suivre ; on le signale ici.
+const quetes = existsSync(join(racine, 'data/quetes.json')) ? lire('data/quetes.json') : [];
+for (const q of quetes) {
+  const ou = `quête « ${q.nom ?? q.id} »`;
+  if (!q.id) erreurs.push(`${ou} : sans id`);
+  if (!(q.cartes ?? []).length) avertissements.push(`${ou} : aucune carte à jouer, le jeu l'ignore`);
+  if (!(q.recompenses ?? []).length) avertissements.push(`${ou} : aucune carte Récompense, le jeu l'ignore`);
+  if ((q.condition ?? '').trim()) avertissements.push(`${ou} : condition en texte libre (« ${q.condition.trim()} »), que le jeu ne sait pas vérifier ; il ignore cette quête`);
+  if ((q.cartes ?? []).length && !(q.cartes ?? []).some((c) => c.revele !== false)) avertissements.push(`${ou} : aucune carte ne la fait apparaître`);
+  for (const c of q.cartes ?? []) {
+    const carte = cartes.get(c.id);
+    if (!carte) erreurs.push(`${ou} : carte inconnue « ${c.id} »`);
+    else if (carte.fichier === 'recompenses') erreurs.push(`${ou} : « ${c.id} » est une carte Récompense, elle ne peut pas être une carte à jouer`);
+  }
+  for (const r of q.recompenses ?? []) {
+    if (cartes.get(r.id)?.fichier !== 'recompenses') erreurs.push(`${ou} : « ${r.id} » n'est pas une carte Récompense`);
+  }
+}
+
 // ---------------------------------------------------------------- empreintes
 if (args.has('--empreintes')) {
   for (const deck of DECKS) {
@@ -173,7 +198,7 @@ if (args.has('--empreintes')) {
 }
 
 // ---------------------------------------------------------------- rapport
-const NOMS_DECKS = { 'khim-tay': 'Khim Tay', hera: 'Héra', filitus: 'Filitus', renanda: 'Renanda', universelles: 'Universelles' };
+const NOMS_DECKS = { 'khim-tay': 'Khim Tay', hera: 'Héra', filitus: 'Filitus', renanda: 'Renanda', universelles: 'Universelles', recompenses: 'Récompenses' };
 const LIBELLES = { traduite: 'Traduites', a_relire: 'À relire', effet_special: 'Effets spéciaux' };
 
 if (args.has('--rapport')) {
@@ -253,7 +278,8 @@ if (args.has('--rapport')) {
 
 // ---------------------------------------------------------------- bilan
 const compte = (s) => [...traductions.values()].filter((t) => t.statut === s).length;
-console.log(`${cartes.size} cartes, ${traductions.size} traduites : ${compte('traduite')} sans ambiguïté, ${compte('a_relire')} à relire, ${compte('effet_special')} avec effet spécial.`);
+const nRecompenses = [...cartes.values()].filter((c) => c.fichier === 'recompenses').length;
+console.log(`${cartes.size - nRecompenses} cartes et ${nRecompenses} récompenses, ${traductions.size} traduites : ${compte('traduite')} sans ambiguïté, ${compte('a_relire')} à relire, ${compte('effet_special')} avec effet spécial.`);
 for (const a of avertissements) console.log(`Avertissement : ${a}`);
 for (const e of erreurs) console.log(`Erreur : ${e}`);
 process.exit(erreurs.filter((e) => !e.endsWith('pas encore traduite')).length || (args.has('--strict') && erreurs.length) ? 1 : 0);

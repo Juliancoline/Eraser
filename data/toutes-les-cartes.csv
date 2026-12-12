@@ -66,7 +66,7 @@ khim-tay-servitrice-de-khim-tay;Khim Tay;Kalvan - La justice et le crime;Épique
 khim-tay-vigie-de-l-empire;Khim Tay;Amrar'Ga;Épique;Pion;0;6;4;1;1 H V;6 H V;"Passif : Rayon X.
 Passif : peut attaquer une case vide pour la détruire.";Dieu;Tireur d'élite;Khim Tay;1;Modifié;Modifié par Julian dans le tableur : l'actif de révélation d'Empereur est remplacé par la destruction de case.;
 khim-tay-verite-nue;Khim Tay;Vérité;Épique;Sort;0;10;;;;;Votre adversaire révèle lequel de ses Empereurs est le vrai.;;;Khim Tay;1;Nouveau;;
-khim-tay-grand-oubli;Khim Tay;Puissance de Darpha;Épique;Sort;0;X;;;;;Un pion ou Empereur gagne +X ATK et +X PV.;;;Khim Tay;1;Nouveau;;
+khim-tay-grand-oubli;Khim Tay;Œil de Khim Tay;Épique;Sort;0;X;;;;;Un pion ou Empereur gagne +X ATK et +X PV.;;;Khim Tay;1;Nouveau;;
 khim-tay-eclipse;Khim Tay;Éclipse;Épique;Sort;0;2 Khim + 2 Héra + 2 Ren;;;;;Choisissez un deck : plus personne ne peut y piocher jusqu'à la fin de la partie.;;;Khim Tay + Héra + Renanda;1;Nouveau;;
 khim-tay-pacte-des-trois;Khim Tay;Possession;Épique;Sort;0;1 Khim + 1 Héra + 1 Fil;;;;;Prenez le contrôle d'un pion adverse.;;;Khim Tay + Héra + Filitus;1;Nouveau;;
 khim-tay-trone-de-khim-tay;Khim Tay;Les trois cœurs d'Animenor;Épique;Bâtiment;5;5;;15;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.
@@ -218,7 +218,7 @@ Actif : gagnez 1 ou 2 faveurs (aléatoire) de chacun des 4 decks.";Humain;;Filit
 filitus-paladin-de-l-aube;Filitus;Ahvaïn;Épique;Pion;0;5;4;6;3 H V;1 H V;"Passif : Bouclier, Rapide.
 Passif : quand ce pion élimine un pion, il se soigne entièrement.";Demi-dieu;Chevalier;Filitus;1;Nouveau;;
 filitus-couronne-d-airain;Filitus;L'épée Vie;Épique;Sort;0;6;;;;;Un de vos Empereurs gagne +3 ATK et +6 PV et devient de type Dieu.;;;Filitus;1;Modifié;Ancien Néo empereur (+10 PV / +4 ATK → +6 / +3), pour désamorcer le combo avec la Citadelle.;
-filitus-perfection;Filitus;Croissance;Épique;Sort;0;5;;;;;Doublez l'ATK et les PV d'un de vos pions.;;;Filitus;1;Nouveau;Ancien Nouvel élément.;
+filitus-perfection;Filitus;Œil de Filitus;Épique;Sort;0;5;;;;;Doublez l'ATK et les PV d'un de vos pions.;;;Filitus;1;Nouveau;Ancien Nouvel élément.;
 filitus-concile-des-trois;Filitus;Souffle de vie;Épique;Sort;0;1 Fil + 1 Khim + 1 Ren;;;;;Soignez entièrement vos pions et Empereurs.;;;Filitus + Khim Tay + Renanda;1;Nouveau;;
 filitus-sanctuaire-inviolable;Filitus;Sanctuaire inviolable;Épique;Sort;0;2 Fil + 2 Khim + 2 Héra;;;;;Doublez le nombre de vos jetons : les nouveaux sont invoqués sur votre zone de déploiement.;;;Filitus + Khim Tay + Héra;1;Nouveau;;
 filitus-soleil-des-cloitres;Filitus;Filitu'Hoi;Épique;Bâtiment;5;5;;15;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.
@@ -304,25 +304,25 @@ renanda-docks-avances;Renanda;Hodora;Épique;Bâtiment;5;5;;15;;;"Passif : au d�
 Passif : votre 3e rangée est aussi une zone de déploiement pour vos pions.";;;Renanda;1;Modifié;Ancien bâtiment épique Steam (2e rangée → 3e rangée, la 2e étant déjà une zone de déploiement).;
 renanda-horloge-du-monde;Renanda;La Bourde;Épique;Bâtiment;5;5;;15;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.
 Passif : vous pouvez utiliser 3 actifs de bâtiment par tour.";;;Renanda;1;Modifié;Ancien bâtiment quadruple Steam, rendu jouable avec l'actif en phase 5.;
-universelles-mercenaire;Universelles;Mercenaire;Commun;Pion;2;0;2;2;2 V;1 H V;Aucun effet.;Humain, Mercenaire;Guerrier;;1;Repris;Brouillon de la feuille d'intro.;
-universelles-garde-du-corps;Universelles;Garde du corps;Commun;Pion;3;0;1;5;1 H V;1 H V;Passif : subit à leur place les dégâts infligés à vos Empereurs adjacents.;Humain;Gardien;;1;Repris;Peut garder le Faux-Empereur pour bluffer.;
-universelles-avant-poste;Universelles;Avant-poste;Commun;Pion;3;0;1;5;0;8 H V;Passif : les pions adverses à sa portée perdent Camouflage.;Pion bâtiment;Tireur d'élite;;1;Complété;Contre universel du Camouflage.;
-universelles-catapulte;Universelles;Catapulte;Commun;Pion;3;0;2;3;1 H V;5 H V;"Passif : Explosif.
+universelles-mercenaire;Universelles;Mercenaire;Commun;Pion;2;0;4;3;2 H V;1 H V;Aucun effet.;Humain, Mercenaire;Guerrier;;1;Repris;Brouillon de la feuille d'intro.;
+universelles-garde-du-corps;Universelles;Garde du corps;Commun;Pion;3;0;1;5;2 H V;1 H V;Passif : subit à leur place les dégâts infligés à vos Empereurs adjacents.;Humain;Gardien;;1;Repris;Peut garder le Faux-Empereur pour bluffer.;
+universelles-avant-poste;Universelles;Avant-poste;Commun;Pion;3;0;1;5;0;8 H V D;Passif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.;Pion bâtiment;Tireur d'élite;;1;Complété;Contre universel du Camouflage.;
+universelles-catapulte;Universelles;Catapulte;Commun;Pion;3;0;2;3;1 H;3-6 V;"Passif : Explosif.
 Passif : ne peut pas attaquer un pion adjacent.";Engin de siège;Bombardier;;1;Nouveau;;
-universelles-assassin-royal;Universelles;Assassin royal;Rare;Pion;4;0;1;1;L;1 H V;Passif : inflige +5 dégâts aux Empereurs.;Humain, Assassin;Cavalier;;1;Repris;Tue un Empereur en un coup : encore faut-il trouver le vrai.;
-universelles-emissaire-des-quatre-cours;Universelles;Émissaire des quatre cours;Rare;Pion;4;0;2;2;1 H V;1 H V;Actif : gagnez 1 faveur aléatoire.;Humain;;;1;Nommé;;
-universelles-belier-de-siege;Universelles;Bélier de siège;Rare;Pion;4;0;3;6;1 H V;1 H V;"Passif : Blindé.
+universelles-assassin-royal;Universelles;Assassin royal;Rare;Pion;4;0;1;1;L;1 H V;Passif : inflige +9 dégâts aux Empereurs.;Humain, Assassin;Cavalier;;1;Repris;Tue un Empereur en un coup : encore faut-il trouver le vrai.;
+universelles-emissaire-des-quatre-cours;Universelles;Prière ouverte;Rare;Pion;2;0;2;2;1 H V;1 H V;Actif : gagnez 4 faveurs aléatoires.;Humain;;;1;Nommé;;
+universelles-belier-de-siege;Universelles;Bélier de siège;Rare;Pion;4;0;2;5;3 V;1 V;"Passif : Blindé.
 Passif : inflige +4 dégâts aux bâtiments et aux pions bâtiments.";Engin de siège;Colosse;;1;Nouveau;;
-universelles-le-connetable;Universelles;Le Connétable;Épique;Pion;6;0;4;6;2 H V;1 H V;"Passif : vos autres pions Humains ont +1 ATK et +1 PV.
-Actif : un pion allié adjacent gagne Riposte jusqu'à votre prochain tour.";Humain, Chevalier;Chevalier;;1;Complété;;
-universelles-bandages-de-campagne;Universelles;Bandages de campagne;Commun;Sort;2;0;;;;;Soignez un de vos Empereurs de 3 PV, puis piochez 1 carte.;;;;1;Nommé;;
+universelles-le-connetable;Universelles;Père Saltim;Épique;Pion;10;0;6;6;2 H V;1 H V;"Actif : gagnez 10 faveurs d'un deck aléatoire.
+Actif : piochez 2 cartes de decks aléatoires.";Humain, Chevalier;Chevalier;;1;Complété;;
+universelles-bandages-de-campagne;Universelles;Bandages;Commun;Sort;1;0;;;;;Soignez un de vos pions ou Empereurs de 3 PV, puis piochez 1 carte.;;;;1;Nommé;;
 universelles-corvee-des-batisseurs;Universelles;Corvée des bâtisseurs;Rare;Sort;1;0;;;;;Améliorez gratuitement un de vos bâtiments de 1 niveau, puis piochez 1 carte.;;;;1;Modifié;0 → 1 $.;
 universelles-butin-de-guerre;Universelles;Butin de guerre;Rare;Sort;5;0;;;;;"Piochez 1 carte d'un deck aléatoire ; vous pouvez la jouer gratuitement ce tour.";;;;1;Précisé;;
-universelles-tribut-des-quatre-royaumes;Universelles;Tribut des quatre royaumes;Rare;Sort;4;0;;;;;Gagnez 1 faveur de chacun des 4 decks.;;;;1;Nommé;;
+universelles-tribut-des-quatre-royaumes;Universelles;Puissance divine;Rare;Sort;2;0;;;;;Gagnez 2 faveurs de chacun des 4 decks.;;;;1;Nommé;;
 universelles-conseil-de-guerre;Universelles;Conseil de guerre;Épique;Sort;4;0;;;;;Piochez 1 carte de chacun des 4 decks.;;;;1;Nommé;;
 universelles-caserne;Universelles;Caserne;Commun;Bâtiment;1;0;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.
 Actif : payez 2 PO pour invoquer 1 jeton Milicien sur votre zone de déploiement.";;;;1;Complété;;
-universelles-marche-aux-armes;Universelles;Marché aux armes;Commun;Bâtiment;1;0;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.
-Actif : payez 2 PO pour gagner 1 faveur de votre choix.";;;;1;Complété;Passerelle entre dollars et faveurs.;
-universelles-place-d-armes;Universelles;Place d'armes;Rare;Bâtiment;6;0;;10;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.
-Actif : piochez le premier pion Humain du deck de votre choix.";;;;1;Modifié;8 → 6 $.;
+universelles-marche-aux-armes;Universelles;Marché ambulant;Commun;Bâtiment;1;0;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.
+Actif : gagnez 1 faveur aléatoire.";;;;1;Complété;Passerelle entre dollars et faveurs.;
+universelles-place-d-armes;Universelles;Marché;Rare;Bâtiment;3;0;;10;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.
+Passif : au début de votre tour, gagnez 1 Prière.";;;;1;Modifié;8 → 6 $.;

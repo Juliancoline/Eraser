@@ -12,27 +12,28 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Vague 2 | 64 | 64 | 64 | 0 |
 | Vague 3 | 52 | 52 | 52 | 0 |
 | Total | 224 | 224 | 224 | 0 |
+| Récompenses | 2 | 2 | 2 | 0 |
 
 ## Universelles
 
 | Carte | Id | Rareté | Catégorie | Vague | Implémentée | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | Avant-poste | `universelles-avant-poste` | Commun | Pion | 1 | oui | testée |
-| Bandages de campagne | `universelles-bandages-de-campagne` | Commun | Sort | 1 | oui | testée |
+| Bandages | `universelles-bandages-de-campagne` | Commun | Sort | 1 | oui | testée |
 | Caserne | `universelles-caserne` | Commun | Bâtiment | 1 | oui | testée |
 | Catapulte | `universelles-catapulte` | Commun | Pion | 1 | oui | testée |
 | Garde du corps | `universelles-garde-du-corps` | Commun | Pion | 1 | oui | testée |
-| Marché aux armes | `universelles-marche-aux-armes` | Commun | Bâtiment | 1 | oui | testée |
+| Marché ambulant | `universelles-marche-aux-armes` | Commun | Bâtiment | 1 | oui | testée |
 | Mercenaire | `universelles-mercenaire` | Commun | Pion | 1 | oui | testée |
 | Assassin royal | `universelles-assassin-royal` | Rare | Pion | 1 | oui | testée |
 | Bélier de siège | `universelles-belier-de-siege` | Rare | Pion | 1 | oui | testée |
 | Butin de guerre | `universelles-butin-de-guerre` | Rare | Sort | 1 | oui | testée |
 | Corvée des bâtisseurs | `universelles-corvee-des-batisseurs` | Rare | Sort | 1 | oui | testée |
-| Émissaire des quatre cours | `universelles-emissaire-des-quatre-cours` | Rare | Pion | 1 | oui | testée |
-| Place d'armes | `universelles-place-d-armes` | Rare | Bâtiment | 1 | oui | testée |
-| Tribut des quatre royaumes | `universelles-tribut-des-quatre-royaumes` | Rare | Sort | 1 | oui | testée |
+| Marché | `universelles-place-d-armes` | Rare | Bâtiment | 1 | oui | testée |
+| Prière ouverte | `universelles-emissaire-des-quatre-cours` | Rare | Pion | 1 | oui | testée |
+| Puissance divine | `universelles-tribut-des-quatre-royaumes` | Rare | Sort | 1 | oui | testée |
 | Conseil de guerre | `universelles-conseil-de-guerre` | Épique | Sort | 1 | oui | testée |
-| Le Connétable | `universelles-le-connetable` | Épique | Pion | 1 | oui | testée |
+| Père Saltim | `universelles-le-connetable` | Épique | Pion | 1 | oui | testée |
 
 ## Khim Tay
 
@@ -85,8 +86,8 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Kalvan - La justice et le crime | `khim-tay-servitrice-de-khim-tay` | Épique | Pion | 3 | oui | testée |
 | Les trois cœurs d'Animenor | `khim-tay-trone-de-khim-tay` | Épique | Bâtiment | 3 | oui | testée |
 | Lila, l'enfant perdue | `khim-tay-lila-l-enfant-perdue` | Épique | Pion | 3 | oui | testée |
+| Œil de Khim Tay | `khim-tay-grand-oubli` | Épique | Sort | 3 | oui | testée |
 | Possession | `khim-tay-pacte-des-trois` | Épique | Sort | 3 | oui | testée |
-| Puissance de Darpha | `khim-tay-grand-oubli` | Épique | Sort | 3 | oui | testée |
 | Saa Vie | `khim-tay-saa-vie` | Épique | Pion | 3 | oui | testée |
 | Sarar | `khim-tay-sarar` | Épique | Pion | 3 | oui | testée |
 | Vérité | `khim-tay-verite-nue` | Épique | Sort | 3 | oui | testée |
@@ -195,12 +196,12 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Ahvaïn | `filitus-paladin-de-l-aube` | Épique | Pion | 3 | oui | testée |
 | Colette du bois | `filitus-compagnon-d-airain` | Épique | Pion | 3 | oui | testée |
 | Constante Desäng | `filitus-reliquaire-vivant` | Épique | Pion | 3 | oui | testée |
-| Croissance | `filitus-perfection` | Épique | Sort | 3 | oui | testée |
 | Eraserias - Père des Gardiens | `filitus-l-elue` | Épique | Pion | 3 | oui | testée |
 | Filitu'Hoi | `filitus-soleil-des-cloitres` | Épique | Bâtiment | 3 | oui | testée |
 | L'épée Vie | `filitus-couronne-d-airain` | Épique | Sort | 3 | oui | testée |
 | L'Humanité | `filitus-tour-de-siege` | Épique | Pion | 3 | oui | testée |
 | Mélène - Mère des Natures. | `filitus-hal-go-le-batisseur` | Épique | Pion | 3 | oui | testée |
+| Œil de Filitus | `filitus-perfection` | Épique | Sort | 3 | oui | testée |
 | Rodrygue IV Roi des hommes | `filitus-le-moissonneur-d-airain` | Épique | Pion | 3 | oui | testée |
 | Sanctuaire inviolable | `filitus-sanctuaire-inviolable` | Épique | Sort | 3 | oui | testée |
 | Souffle de vie | `filitus-concile-des-trois` | Épique | Sort | 3 | oui | testée |
@@ -261,3 +262,10 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Rotas Qhat | `renanda-rotas-qhat` | Épique | Pion | 3 | oui | testée |
 | Rouage sacré | `renanda-rouage-sacre` | Épique | Sort | 3 | oui | testée |
 | Savoir multiple | `renanda-savoir-multiple` | Épique | Sort | 3 | oui | testée |
+
+## Récompenses (obtenues par une quête)
+
+| Carte | Id | Rareté | Catégorie | Vague | Implémentée | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| Isunis - La Darpha perdue | `recompense-isunis-la-darpha-perdue` | Épique | Pion | — | oui | testée |
+| La compagnie de la Rose Ardente | `recompense-la-compagnie-de-la-rose-ardente` | Épique | Pion | — | oui | testée |
