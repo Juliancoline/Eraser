@@ -566,9 +566,11 @@ describe('Khim Tay : cartes épiques', () => {
       g = jouer(g, { type: 'activer', joueur: 0, source: pionSaa.uid });
       // Le joueur ne choisit que la case, pas la carte.
       expect(g.decision!.options.every((o) => 'case' in o && o.case.y <= 1)).toBe(true);
+      const annonce = g.decision!.consigne;
       g = choisir(g, option(g, { case: { x: 5, y: 0 } }));
       const invoque = g.pions.find((p) => p.x === 5 && p.y === 0)!;
       expect(['cim2', 'cim3']).toContain(invoque.carte!.uid); // un pion, jamais le sort ni une carte adverse
+      expect(annonce).toContain(invoque.nom); // le pion tiré avant le choix de la case est bien celui qui arrive
       expect(invoque.proprietaire).toBe(0);
       expect(g.joueurs[0].cimetiere.map((x) => x.uid)).not.toContain(invoque.carte!.uid);
       expect({ dollars: g.joueurs[0].dollars, faveurs: g.joueurs[0].faveurs }).toEqual(ressources);

@@ -3,7 +3,7 @@
 // un document par carte : champs changés, valeurs d'avant, date), et la carte porte l'étiquette « Modifiée ». Claude
 // les lit ensuite et les reporte dans data/cartes (voir outils/atelier/LISEZMOI.md).
 // On y crée aussi des cartes (cartes de deck, cartes « Récompense » obtenues par les quêtes, jetons) : document marqué
-// « nouvelle », qui porte tous les champs. L'onglet « Quêtes » est dans quetes.ts.
+// « nouvelle », qui porte tous les champs. L'onglet « Quêtes » est dans quetes.ts, l'onglet « Statistiques » dans statistiques.ts.
 
 import { ajusterTextes, carteHtml, echapper, type Famille, type Fiche } from '../../src/interface/carte.ts';
 import { iconeDivinite, iconeRarete, iconeRessource, installerDessins, logoSvg, MOTS_CLES, PARCHEMIN_CLAIR, TEINTES } from '../../src/interface/dessin.ts';
@@ -12,6 +12,7 @@ import { IMMOBILE, lireMouvement } from '../../src/moteur/notation.ts';
 import { REGLES_PAR_DEFAUT } from '../../src/moteur/regles.ts';
 import type { Deck, Mouvement } from '../../src/moteur/types.ts';
 import { installerQuetes, type Base } from './quetes.ts';
+import { installerStatistiques, type CarteStat } from './statistiques.ts';
 
 type Couts = Record<string, number | string>;
 interface Carte {
@@ -310,6 +311,7 @@ function rendreGrille(): void {
   $('compte').textContent = `${liste.length} affichée${liste.length > 1 ? 's' : ''} sur ${cartes.length} (cartes, récompenses et jetons)`;
   $('nb-modifiees').textContent = String(modifs.size);
   majEtat();
+  if (document.body.dataset.onglet === 'stats') stats.rafraichir();
 }
 
 function rendrePuces(): void {
@@ -725,17 +727,36 @@ async function creer(): Promise<void> {
 
 // ------------------------------------------------------------------ onglets et quêtes
 
-type Onglet = 'cartes' | 'quetes';
+type Onglet = 'cartes' | 'quetes' | 'stats';
 function montrerOnglet(o: Onglet): void {
-  if (o === 'quetes' && sale()) { alerteNonEnregistre = true; rendreEditeur(); return; }
-  if (o === 'quetes' && ouverte) fermer(true);
-  if (o === 'cartes' && !quetes.fermer()) return;
+  if (o !== 'cartes' && sale()) { alerteNonEnregistre = true; rendreEditeur(); return; }
+  if (o !== 'cartes' && ouverte) fermer(true);
+  if (o !== 'quetes' && !quetes.fermer()) return;
   document.body.dataset.onglet = o;
   for (const b of document.querySelectorAll<HTMLElement>('[data-onglet-vers]')) b.setAttribute('aria-selected', String(b.dataset.ongletVers === o));
-  if (o === 'quetes') quetes.rafraichir(); else ajusterTextes($('grille'));
+  if (o === 'quetes') quetes.rafraichir(); else if (o === 'stats') stats.rafraichir(); else ajusterTextes($('grille'));
   try { sessionStorage.setItem('atelier-onglet', o); } catch { /* stockage indisponible */ }
   window.scrollTo({ top: 0 });
 }
+
+/** Une carte vue par l'onglet « Statistiques » : ses grandeurs chiffrées. */
+function versStat(c: Carte): CarteStat {
+  const chiffre = (v: unknown) => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : null);
+  const pion = c.categorie === 'Pion';
+  const lu = (v: unknown) => { const r = mouvement(v); return r.erreur ? null : r.m; };
+  return {
+    id: c.id, nom: c.nom || '(sans nom)', deck: c.deck, famille: c._famille, rarete: c.rarete, categorie: c.categorie,
+    cout: coutTotal(c), po: Number(c.cout_dollars) || 0,
+    atk: pion ? chiffre(c.atk) : null, pv: pion ? chiffre(c.pv) : null,
+    deplacement: pion ? lu(c.deplacement) : null, portee: pion ? lu(c.portee) : null,
+    types: c.types ?? [], archetype: c.archetype || null, motsCles: c._mots_cles ?? [], exemplaires: Number(c.exemplaires) || 0,
+    decksDuCout: Object.values(c.cout_faveurs ?? {}).filter((v) => v === 'X' || Number(v) > 0).length,
+  };
+}
+const stats = installerStatistiques({
+  cartes: () => cartes.map(effective).filter((c) => !c._jeton && !c._recompense && retenue(c)).map(versStat),
+  ouvrir: (id) => { montrerOnglet('cartes'); if (document.body.dataset.onglet === 'cartes') ouvrir(id); },
+});
 
 const quetes = installerQuetes({
   cartes: () => cartes.map(effective).map((c) => ({ id: c.id, nom: c.nom, deck: c.deck, famille: c._famille, categorie: c.categorie, recompense: !!c._recompense, jeton: !!c._jeton })),
@@ -896,7 +917,7 @@ async function demarrer(): Promise<void> {
   }
   rendreGrille();
   let onglet: Onglet = 'cartes';
-  try { if (sessionStorage.getItem('atelier-onglet') === 'quetes') onglet = 'quetes'; } catch { /* stockage indisponible */ }
+  try { const garde = sessionStorage.getItem('atelier-onglet'); if (garde === 'quetes' || garde === 'stats') onglet = garde; } catch { /* stockage indisponible */ }
   montrerOnglet(onglet);
   void brancherBase();
 }

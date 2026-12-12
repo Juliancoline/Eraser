@@ -63,6 +63,18 @@ Chaque quête est un document de la collection `quetes` de la base de l'artefact
 
 Les documents `quetes` restent dans la base : c'est là que Julian les relit et les corrige. Pour les reporter dans le jeu : lire la collection (`db_list`), l'enregistrer en tableau dans un fichier, puis `node --experimental-strip-types outils/atelier/appliquer.ts --quetes quetes.json` écrit `data/quetes.json`. Le jeu ne suit qu'une quête qu'il sait vérifier (au moins une carte à jouer et une carte Récompense, des `id` connus, pas de `condition` en texte libre) : `node outils/verifier-effets.mjs` signale les autres. Une carte Récompense créée ou changée demande sa traduction dans `data/effets/recompenses.json` et son test dans `tests/cartes/recompenses.test.ts`. Ne jamais supprimer un document `quetes` sans que Julian le demande.
 
+## Statistiques
+
+Onglet « Statistiques » (`statistiques.ts`, demande de Julian du 12/12/2026) : une vue d'ensemble des cartes en graphiques, dessinée à partir des cartes telles qu'elles sont dans l'atelier (modifications en attente comprises). Les filtres de l'onglet « Cartes » (recherche, deck, rareté, catégorie) y restent affichés et portent sur tous les graphiques ; jetons et cartes Récompense ne sont pas comptés.
+
+- Six chiffres en tête : modèles et exemplaires, pions, sorts et bâtiments, coût moyen, ATK et PV moyens d'un pion, cartes hybrides.
+- « Répartition » : modèles par deck, nature et rareté. « Moyennes par deck et par rareté » : coût, ATK et PV.
+- « Courbe de coût » : nombre de cartes à chaque coût total (PO et faveurs additionnées ; un coût « X » compte pour 0), un petit graphique par deck, à la même échelle.
+- « Force des pions selon leur coût » : un point par pion (coût total en abscisse, ATK + PV en ordonnée), un graphique par deck ; le trait pointillé est la médiane des pions affichés, coût par coût. Un clic sur un point ouvre la fiche du pion. Dessous, les pions les plus forts et les plus faibles pour leur coût (écart à cette médiane) : c'est une mesure brute, qui ne compte ni les mots-clés ni les effets.
+- « Statistiques des pions » : combien de pions ont chaque valeur d'ATK, de PV, de déplacement et de portée. « Mots-clés » par deck, « Types », « Archétypes ».
+
+Chaque graphique a ses chiffres en tableau (« Voir les chiffres ») et une bulle au survol ou au clavier. Les couleurs sont celles de la charte : parchemin, encre et sépia, et la couleur de chaque deck pour ses marques. Ces cinq couleurs sont proches (le contrôle de la palette le confirme, surtout pour un œil daltonien) : un deck est donc toujours nommé à côté de sa couleur, jamais reconnu à elle seule.
+
 ## Construire et publier
 
 ```bash

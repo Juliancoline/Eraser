@@ -3,7 +3,7 @@
   Le socle vient de src/interface/style.css : couleurs, polices, .bouton, .puce, champs, #notification, cartes.
   Ce fichier pose la mise en page de l'atelier et ses plaques de pierre bordées d'or : barre de filtres collante,
   grille fluide, fiche d'édition à droite (plein écran sous 700 px), résumé des modifications, dialogue « Nouvelle carte »,
-  onglet « Quêtes » (plaques des quêtes et fiche d'une quête).
+  onglet « Quêtes » (plaques des quêtes et fiche d'une quête), onglet « Statistiques » (feuilles de parchemin, graphiques).
   Couleurs : uniquement les variables de la charte (et leurs mélanges). Polices : les deux de la charte.
 */
 :root {
@@ -48,6 +48,8 @@ claude-header.tete, .tete { display: flex; flex-wrap: wrap; align-items: flex-en
 .onglets button[aria-selected="true"] { color: var(--ui-or-clair); background: var(--pierre); border-color: var(--filet); box-shadow: inset 0 2px 0 var(--ui-or); }
 .onglets b { min-width: 1.55em; padding: 0 .4em; border-radius: 999px; font-family: var(--police-texte); font-size: .9rem; font-feature-settings: 'lnum'; text-align: center; background: var(--ui-puce); color: var(--ui-or-clair); border: 1px solid var(--filet-doux); }
 body[data-onglet="quetes"] :is(.outils, .compte, .grille-cartes), body[data-onglet="cartes"] .vue-quetes { display: none; }
+/* Statistiques : les filtres restent (ils portent sur les graphiques), le tri, la taille et les boutons d'édition non. */
+body[data-onglet="stats"] :is(.compte, .grille-cartes, .vue-quetes, .outils .choix, #seulement-modifiees, #ouvrir-resume, #nouvelle-carte), body:not([data-onglet="stats"]) .vue-stats { display: none; }
 
 /* ------------------------------------------------------------------ barre de filtres */
 .outils {
@@ -317,3 +319,95 @@ button.puce[class*="deck-"][aria-pressed="true"] {
   .editeur, .resume { animation: none; }
   .tuile .carte-jeu:hover, .tuile .carte-jeu:focus-visible, .liste-quetes .quete:hover, .liste-quetes .quete:focus-visible { transform: none; }
 }
+
+/* ------------------------------------------------------------------ onglet « Statistiques »
+   Des feuilles de parchemin posées sur la pierre : l'encre et le sépia pour les chiffres, la couleur d'un deck pour ses
+   marques (toujours accompagnée de son nom). Grille et axes : un ton au-dessus du parchemin, en filets pleins. */
+.vue-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr)); align-items: start; gap: 1rem; padding: 1rem var(--marge); }
+.vue-stats > :is(.stat-tuiles, .stat-plaque.large, .pied, .vide) { grid-column: 1 / -1; }
+.d-khim_tay { --c: var(--khim-tay); } .d-hera { --c: var(--hera); } .d-filitus { --c: var(--filitus); } .d-renanda { --c: var(--renanda); } .d-universelles { --c: var(--universelles); }
+
+.stat-tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: .8rem; }
+.stat-tuile, .stat-plaque {
+  color: var(--encre); background: var(--parchemin-clair); border: 1px solid var(--papier-use); border-radius: 5px;
+  box-shadow: 0 .4rem 1.1rem var(--ombre), inset 0 0 0 3px var(--parchemin-clair), inset 0 0 0 4px color-mix(in srgb, var(--sepia) 28%, transparent);
+}
+.stat-tuile { display: grid; gap: .1rem; padding: .8rem 1rem .7rem; }
+.stat-tuile .nom { font-family: var(--police-titre); font-size: .95rem; letter-spacing: .05em; color: var(--sepia); }
+.stat-tuile b { font-size: 2.3rem; font-weight: 700; line-height: 1.05; font-feature-settings: 'lnum'; }
+.stat-tuile .note { font-size: .92rem; color: var(--sepia); font-feature-settings: 'lnum'; }
+
+.stat-plaque { min-width: 0; padding: 1rem 1.2rem 1.1rem; overflow-x: auto; }
+.stat-plaque > header { margin-bottom: .8rem; padding-bottom: .5rem; border-bottom: 1px solid var(--parchemin-fonce); }
+.stat-plaque h2 { font-family: var(--police-titre); font-size: 1.3rem; font-weight: 400; letter-spacing: .06em; color: var(--encre); }
+.stat-plaque header p, .stat-note { font-size: .98rem; font-style: italic; color: var(--sepia); }
+.stat-plaque h3 { margin: 0 0 .35rem; font-family: var(--police-titre); font-size: 1.05rem; font-weight: 400; letter-spacing: .05em; color: var(--encre); }
+.stat-note { margin-top: .7rem; max-width: 70rem; }
+.vue-stats > .stat-note.pied { margin: 0; color: var(--ui-texte-secondaire); }
+
+/* Nom d'un deck, précédé d'une pastille à sa couleur. */
+.stat-deck { display: inline-flex; align-items: center; gap: .4em; white-space: nowrap; }
+.stat-deck i { flex: none; width: .72em; height: .72em; border-radius: 50%; background: var(--c); }
+
+/* Tableaux : chiffres alignés, valeur soulignée par un lavis sépia plus ou moins dense. */
+.stat-grille { width: 100%; border-collapse: collapse; font-size: 1rem; font-feature-settings: 'lnum', 'tnum'; }
+.stat-grille :is(th, td) { padding: .32rem .6rem; border-bottom: 1px solid var(--parchemin-fonce); text-align: center; }
+.stat-grille thead th { font-family: var(--police-titre); font-size: .9rem; font-weight: 400; letter-spacing: .04em; color: var(--sepia); border-bottom-color: var(--papier-use); vertical-align: bottom; white-space: nowrap; }
+.stat-grille :is(tbody th, thead th:first-child) { text-align: left; font-weight: 500; }
+.stat-grille td[style] { background: color-mix(in oklab, var(--sepia) calc(var(--force) * .42), transparent); }
+.stat-grille td.somme, .stat-grille tr.total :is(th, td) { font-weight: 700; }
+.stat-grille tr.total :is(th, td) { border-top: 1px solid var(--papier-use); border-bottom: none; }
+.stat-grille .debut { border-left: 1px solid var(--papier-use); }
+.stat-grille td[data-bulle] { cursor: help; }
+.stat-grille td:focus-visible, .stat-grille.cliquable tr:focus-visible, .stat-barres li:focus-visible { outline: 2px solid var(--encre); outline-offset: -2px; }
+.stat-grille.cliquable tbody tr { cursor: pointer; }
+.stat-grille.cliquable tbody tr:hover { background: color-mix(in srgb, var(--sepia) 14%, transparent); }
+.stat-deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 1rem 2rem; margin-top: 1rem; }
+
+/* Petits graphiques côte à côte : un par deck, ou un par grandeur, à la même échelle. */
+/* Un graphique ne s'étire pas au-delà de 20rem : seul sur sa ligne (un deck filtré), il garderait des marques trop grosses. */
+.stat-multiples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr)); gap: .8rem 1.4rem; }
+.stat-multiples figure { margin: 0; min-width: 0; max-width: 21rem; }
+.stat-multiples figcaption { display: flex; align-items: baseline; gap: .6em; margin-bottom: .15rem; font-family: var(--police-titre); font-size: 1.05rem; letter-spacing: .05em; }
+.stat-multiples figcaption small { font-family: var(--police-texte); font-size: .9rem; font-style: italic; letter-spacing: 0; color: var(--sepia); }
+.stat-svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--police-texte); font-feature-settings: 'lnum'; }
+.stat-svg .grille { stroke: var(--parchemin-fonce); stroke-width: 1; }
+.stat-svg .base { stroke: var(--papier-use); stroke-width: 1; }
+.stat-svg .axe { font-size: 12px; fill: var(--sepia); }
+.stat-svg .titre-axe { font-size: 12px; font-style: italic; fill: var(--sepia); }
+.stat-svg .valeur { font-size: 13px; font-weight: 700; fill: var(--encre); }
+.stat-svg .zone { fill: transparent; }
+.stat-svg .barre { fill: var(--c, var(--sepia)); transition: opacity .12s ease; }
+.stat-svg .rond { fill: var(--c, var(--sepia)); stroke: var(--parchemin-clair); stroke-width: 2; transition: r .12s ease; }
+.stat-svg .marque { outline: none; }
+.stat-svg .marque:is(:hover, :focus-visible) .barre { opacity: .72; }
+.stat-svg .marque:focus-visible .zone { stroke: var(--encre); stroke-width: 1; }
+.stat-svg .point { cursor: pointer; }
+.stat-svg .point:hover .rond { r: 5.6; stroke: var(--encre); stroke-width: 1.5; }
+.stat-svg .reference { fill: none; stroke: var(--sepia); stroke-width: 1.5; stroke-dasharray: 6 4; stroke-linejoin: round; }
+.stat-svg .note-reference { font-size: 11.5px; font-style: italic; fill: var(--sepia); }
+
+/* Barres classées : une teinte, bout arrondi, la valeur au bout. */
+.stat-barres { display: grid; gap: .32rem; margin: 0; padding: 0; list-style: none; }
+.stat-barres li { display: grid; grid-template-columns: minmax(6.5rem, 10rem) 1fr 2rem; align-items: center; gap: .7rem; }
+.stat-barres .nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stat-barres .piste { display: block; height: .8rem; }
+.stat-barres .piste i { display: block; height: 100%; min-width: 3px; background: var(--sepia); border-radius: 0 4px 4px 0; }
+.stat-barres li:is(:hover, :focus-visible) .piste i { opacity: .72; }
+.stat-barres b { font-weight: 700; font-feature-settings: 'lnum', 'tnum'; }
+
+/* Les chiffres d'un graphique, repliés sous lui. */
+.stat-chiffres { margin-top: .6rem; }
+.stat-rangee { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 2rem; }
+.stat-rangee .stat-chiffres[open] { flex-basis: 100%; }
+.stat-chiffres summary { width: fit-content; font-size: .95rem; color: var(--sepia); cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
+.stat-chiffres summary:hover { color: var(--encre); }
+.stat-chiffres .defile { max-height: 22rem; margin-top: .5rem; overflow: auto; }
+
+/* Bulle des graphiques : la valeur d'abord, puis les cartes concernées. */
+#stat-bulle {
+  position: fixed; z-index: 60; max-width: 19rem; padding: .45rem .75rem .5rem; font-size: .98rem; line-height: 1.3; pointer-events: none; white-space: pre-line;
+  color: var(--ui-texte); background: var(--ui-puce); border: 1px solid var(--filet); border-radius: 4px; box-shadow: 0 .4rem 1.2rem var(--ombre);
+}
+#stat-bulle b { display: block; font-weight: 700; color: var(--ui-or-clair); font-feature-settings: 'lnum'; }
+#stat-bulle span:empty { display: none; }

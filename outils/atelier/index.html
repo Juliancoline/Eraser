@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ERASER · Atelier des cartes</title>
-  <meta name="claude:search" content="Atelier des cartes du jeu ERASER : les 224 cartes et les jetons dessinés comme en jeu, à trier et filtrer par deck, rareté, catégorie et statistiques. Un clic ouvre la fiche d'une carte, dont chaque champ se modifie avec un aperçu en direct ; on y crée aussi de nouvelles cartes, des jetons et des cartes Récompense, et l'onglet Quêtes sert à écrire les quêtes (cartes à jouer, récompense). Les cartes modifiées ou créées gardent leur étiquette jusqu'à leur report dans le jeu. Sorte d'éditeur de cartes ou de base de cartes d'un jeu de cartes à collectionner.">
+  <meta name="claude:search" content="Atelier des cartes du jeu ERASER : les 224 cartes et les jetons dessinés comme en jeu, à trier et filtrer par deck, rareté, catégorie et statistiques. Un clic ouvre la fiche d'une carte, dont chaque champ se modifie avec un aperçu en direct ; on y crée aussi de nouvelles cartes, des jetons et des cartes Récompense, l'onglet Quêtes sert à écrire les quêtes (cartes à jouer, récompense), et l'onglet Statistiques montre en graphiques la répartition des cartes, leurs coûts et leurs valeurs par deck et par rareté. Les cartes modifiées ou créées gardent leur étiquette jusqu'à leur report dans le jeu. Sorte d'éditeur de cartes ou de base de cartes d'un jeu de cartes à collectionner.">
   <link rel="stylesheet" href="../../src/interface/style.css">
   <link rel="stylesheet" href="./atelier.css">
 </head>
@@ -19,6 +19,7 @@
   <nav class="onglets" role="tablist" aria-label="Parties de l'atelier">
     <button role="tab" data-action="onglet" data-onglet-vers="cartes" aria-selected="true">Cartes</button>
     <button role="tab" data-action="onglet" data-onglet-vers="quetes" aria-selected="false">Quêtes <b id="nb-quetes">0</b></button>
+    <button role="tab" data-action="onglet" data-onglet-vers="stats" aria-selected="false">Statistiques</button>
   </nav>
   <section class="outils" aria-label="Tri et filtres">
     <input id="recherche" type="search" placeholder="Rechercher : nom, effet, type, id…" aria-label="Rechercher">
@@ -45,6 +46,7 @@
   <p class="compte" id="compte"></p>
   <main id="grille" class="grille-cartes" aria-live="polite"></main>
   <section id="vue-quetes" class="vue-quetes" aria-label="Quêtes"></section>
+  <section id="vue-stats" class="vue-stats" aria-label="Statistiques des cartes"></section>
 
   <aside id="editeur" class="editeur" hidden aria-label="Fiche de la carte"></aside>
   <aside id="editeur-quete" class="editeur" hidden aria-label="Fiche de la quête"></aside>

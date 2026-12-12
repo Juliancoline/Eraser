@@ -497,7 +497,7 @@ function designer(x: Exec, selBrut: unknown, consigne: string, opt: OptionsCible
     // Personne à tirer : comme pour un choix, un sort ou un actif qui n'a encore rien fait est refusé.
     if (!liste.length) return opt.cible === false ? [] : sansCible(x);
     const tires: Ref[] = [];
-    for (let i = 0; i < nombre && liste.length; i++) tires.push(liste.splice(entier(e, liste.length), 1)[0]);
+    for (let i = 0; i < nombre && liste.length; i++) tires.push(liste.splice(tirerUneFois(x, liste.length), 1)[0]);
     return tires;
   }
   // choix
@@ -520,7 +520,7 @@ function valeur(x: Exec, v: unknown): number {
   // Valeur tirée au hasard entre deux bornes comprises ({"hasard": [1, 2]}), avec le générateur à graine de la partie.
   if (v && typeof v === 'object' && 'hasard' in v) {
     const [min, max] = (v as { hasard: [number, number] }).hasard;
-    return min + entier(x.e, Math.max(0, max - min) + 1);
+    return min + tirerUneFois(x, Math.max(0, max - min) + 1);
   }
   if (v && typeof v === 'object' && 'compteur' in v) {
     const c = v as { compteur: string; facteur?: number; plus?: number; max?: number };
@@ -1014,7 +1014,7 @@ function invoquerCarte(x: Exec, b: Brique): Ref[] | null {
   const possibles = pile.filter(posable);
   if (!possibles.length) { sansCible(x); return null; }
   const carte = b.choix === 'aleatoire'
-    ? possibles[entier(e, possibles.length)]
+    ? possibles[tirerUneFois(x, possibles.length)] // tiré une seule fois : le choix de la case rejoue la brique
     : possibles[demander(x, { consigne: `Choisissez le pion ${depuisMain ? 'de votre main' : 'de votre cimetière'} à poser.`, options: possibles.map((c) => ({ carte: c })) })];
   const m = MODELES.get(carte.modele)!;
   const cases = casesEmplacement(x, b.destination).filter((d) => casesDu({ ...d, largeur: m.largeur }).every((z) => caseLibre(e, z)));
