@@ -381,6 +381,8 @@ function recevoir(m: Message): void {
   }
   noterNoms(m.vue.pions, m.vue.batiments);
   noterEvenements(m.evenements, m.initial ? undefined : m.vue);
+  // Une Prière ne rouvre pas le paquet (demande de Julian du 12/12/2026) : la pioche qui suit est notée comme déjà ouverte.
+  if (m.evenements.some((ev) => ev.type === 'relance')) paquetOuvert = `pioche:${m.vue.nombreActions}`;
   noterLieux(m.vue);
   for (const p of m.vue.pions) pionsVus.set(p.uid, p);
   if (loupe.dataset.agit && !m.initial) fermerLoupe();
@@ -513,8 +515,9 @@ function jouerSonMort(): void {
 }
 
 /**
- * Ouverture d'un paquet à la pioche, synthétisée : le papier qui se déchire, puis une note claire pour une carte rare,
- * trois notes montantes pour une épique. `rang` : 0 commune, 1 rare, 2 épique (la meilleure carte du paquet).
+ * Ouverture d'un paquet à la pioche, synthétisée : le paquet qui explose (souffle grave et coup sourd), puis une note
+ * claire pour une carte rare, trois notes montantes pour une épique. `rang` : 0 commune, 1 rare, 2 épique (la meilleure
+ * carte du paquet).
  */
 function jouerSonPaquet(rang: number): void {
   if (!reglages().son) return;
@@ -522,22 +525,34 @@ function jouerSonPaquet(rang: number): void {
     contexteAudio ??= new AudioContext();
     const a = contexteAudio;
     if (a.state === 'suspended') void a.resume();
-    const t = a.currentTime + 0.56;
-    const duree = 0.22;
+    const t = a.currentTime + 0.6;
+    // Le souffle : un bruit qui s'assourdit très vite.
+    const duree = 0.55;
     const tampon = a.createBuffer(1, Math.floor(a.sampleRate * duree), a.sampleRate);
     const donnees = tampon.getChannelData(0);
-    for (let i = 0; i < donnees.length; i++) donnees[i] = (Math.random() * 2 - 1) * (1 - i / donnees.length) ** 1.5;
+    for (let i = 0; i < donnees.length; i++) donnees[i] = (Math.random() * 2 - 1) * (1 - i / donnees.length) ** 2;
     const bruit = a.createBufferSource();
     bruit.buffer = tampon;
     const filtre = a.createBiquadFilter();
-    filtre.type = 'bandpass';
-    filtre.frequency.setValueAtTime(1800, t);
-    filtre.frequency.exponentialRampToValueAtTime(5200, t + duree);
+    filtre.type = 'lowpass';
+    filtre.frequency.setValueAtTime(2400, t);
+    filtre.frequency.exponentialRampToValueAtTime(140, t + duree);
     const volume = a.createGain();
-    volume.gain.setValueAtTime(0.22, t);
+    volume.gain.setValueAtTime(0.34, t);
     volume.gain.exponentialRampToValueAtTime(0.001, t + duree);
     bruit.connect(filtre).connect(volume).connect(a.destination);
     bruit.start(t);
+    // Le coup sourd qui l'accompagne.
+    const coup = a.createOscillator();
+    coup.type = 'sine';
+    coup.frequency.setValueAtTime(120, t);
+    coup.frequency.exponentialRampToValueAtTime(36, t + 0.32);
+    const force = a.createGain();
+    force.gain.setValueAtTime(0.4, t);
+    force.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+    coup.connect(force).connect(a.destination);
+    coup.start(t);
+    coup.stop(t + 0.4);
     const notes = rang === 2 ? [880, 1174.7, 1760] : rang === 1 ? [1318.5] : [];
     notes.forEach((frequence, i) => {
       const debut = t + 0.36 + i * 0.11;
@@ -1395,13 +1410,35 @@ function choixDuDeck(v: Vue, moi: IdJoueur): string {
 /** Pioche dont le paquet a déjà été ouvert à l'écran, et celle dont le son a été joué : l'ouverture ne se rejoue pas. */
 let paquetOuvert = '';
 let paquetSonne = '';
+
+/**
+ * Les éclats du paquet qui explose : le dos du deck découpé en 9 morceaux irréguliers (grille de 4 × 4 points, en % du
+ * paquet), chacun projeté loin du centre en tournant. Puis les étincelles, réparties autour du centre.
+ */
+const POINTS_ECLATS: [number, number][][] = [
+  [[0, 0], [33, 0], [70, 0], [100, 0]],
+  [[0, 34], [38, 28], [64, 35], [100, 29]],
+  [[0, 63], [31, 68], [69, 62], [100, 67]],
+  [[0, 100], [36, 100], [66, 100], [100, 100]],
+];
+const ROTATIONS_ECLATS = [-64, 22, 71, -38, 14, 49, 58, -27, -76];
+const ECLATS_PAQUET: string[] = [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => {
+  const coins = [POINTS_ECLATS[r]![c]!, POINTS_ECLATS[r]![c + 1]!, POINTS_ECLATS[r + 1]![c + 1]!, POINTS_ECLATS[r + 1]![c]!];
+  const cx = coins.reduce((t, p) => t + p[0], 0) / 4 - 50, cy = coins.reduce((t, p) => t + p[1], 0) / 4 - 50;
+  // Le morceau du milieu part vers le haut ; les autres s'éloignent du centre, les coins plus loin que les bords.
+  const milieu = r === 1 && c === 1;
+  const dx = milieu ? 6 : cx * 4.6, dy = milieu ? -150 : cy * 3.3;
+  return `clip-path:polygon(${coins.map((p) => `${p[0]}% ${p[1]}%`).join(',')});--dx:${Math.round(dx)}%;--dy:${Math.round(dy)}%;--rot:${ROTATIONS_ECLATS[r * 3 + c]}deg`;
+}));
+const ETINCELLES_PAQUET: string[] = Array.from({ length: 16 }, (_, i) => `--a:${Math.round(i * 22.5 + (i % 2 ? 9 : -6))}deg;--d:${[13, 19, 15, 22][i % 4]}rem;--t:${[1, 0.7, 1.25, 0.85][i % 4]}`);
 const RANG_RARETE: Record<string, number> = { Commun: 0, Rare: 1, Épique: 2 };
 const CLASSE_RARETE = ['commun', 'rare', 'epique'];
 
 /**
- * Les cartes de la pioche, à garder, avec le bouton de relance. À leur arrivée (demande de Julian du 12/12/2026), un
- * paquet au dos du deck se déchire et les cartes en sortent ; une carte rare porte un halo d'argent et un reflet, une
- * épique des rayons d'or. Le paquet ne s'ouvre qu'une fois par pioche (pas au retour de « Voir le plateau »).
+ * Les cartes de la pioche, à garder, avec le bouton « Prier ». À leur arrivée (demandes de Julian du 12/12/2026), un
+ * paquet au dos du deck explose et les cartes en sortent ; une carte rare porte un halo d'argent et un reflet, une
+ * épique des rayons d'or. Le paquet ne s'ouvre qu'une fois par pioche : ni au retour de « Voir le plateau », ni
+ * après une Prière (voir `recevoir`), où les nouvelles cartes se retournent simplement.
  */
 function draftPioche(v: Vue, moi: IdJoueur, cle: string): string {
   const p = v.pioche!;
@@ -1411,7 +1448,7 @@ function draftPioche(v: Vue, moi: IdJoueur, cle: string): string {
   const neuf = paquetOuvert !== cle && reglages().vitesseAnimations > 0;
   paquetOuvert = cle;
   const dos = dosHtml(p.deck, { largeur: '100%' });
-  const paquet = neuf ? `<div class="paquet deck-${p.deck} tirage-${CLASSE_RARETE[Math.max(...rangs)]}" data-cle="${cle}" aria-hidden="true"><i class="eclat-paquet"></i><span class="moitie haut">${dos}</span><span class="moitie bas">${dos}</span></div>` : '';
+  const paquet = neuf ? `<div class="paquet deck-${p.deck} tirage-${CLASSE_RARETE[Math.max(...rangs)]}" data-cle="${cle}" aria-hidden="true"><i class="eclat-paquet"></i><i class="onde-paquet"></i><span class="corps">${dos}</span>${ECLATS_PAQUET.map((style) => `<span class="fragment" style="${style}">${dos}</span>`).join('')}${ETINCELLES_PAQUET.map((style) => `<i class="etincelle" style="${style}"></i>`).join('')}</div>` : '';
   return `<div class="draft draft-pioche${neuf ? '' : ' deja-vu'}"><span class="sur-titre">${titrePioche(v, moi)} · deck ${NOMS_DECKS[p.deck]}</span><h2>Gardez une carte</h2>
     <p>Les autres retournent sous le deck.${faveur ? ` Vous gagnez ${v.options.faveurALaPioche} faveur ${NOMS_DECKS[p.deck]}.` : ''}</p>
     <div class="scene-pioche">${paquet}<div class="cartes-draft" style="--n:${p.cartes!.length}">${p.cartes!.map((c, i) => avecLoupe(carteDe(c, { action: 'garder', donnees: { index: i }, largeur: tailleZoomee('15rem', 22, 52), classes: ['a-choisir', 'grande'] }), i, rangs[i] ? `tirage-${CLASSE_RARETE[rangs[i]!]}` : '')).join('')}</div></div>
@@ -3012,7 +3049,7 @@ const ENTREES: [string, (el: HTMLElement) => string][] = [
   ['.surcouche, .draft', () => cleSurcouche],
   ['.cartes-draft .porte-carte', (el) => `${cleSurcouche}:${el.querySelector<HTMLElement>('[data-uid]')?.dataset.uid ?? el.style.getPropertyValue('--i')}`],
   ['.grand-deck', (el) => `${cleSurcouche}:${el.dataset.deck}`],
-  ['.paquet, .paquet .moitie, .paquet .eclat-paquet', () => cleSurcouche],
+  ['.paquet, .paquet > *', () => cleSurcouche],
   ['.bandeau-choix', (el) => el.querySelector('h2')?.textContent ?? ''],
   ['.panneau-partie, .panneau', () => panneau?.genre ?? ''],
   ['.tiroir', () => 'bac'],

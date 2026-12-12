@@ -345,22 +345,28 @@ body.glisse-en-cours .place-main { pointer-events: none; }
 @keyframes retourner { from { opacity: 0; transform: translateY(2rem) rotateY(70deg) scale(.9); } }
 .cartes-draft .porte-carte:has(.a-choisir):hover { transform: translateY(-.6rem); }
 /*
-  Ouverture du paquet à la pioche (main.ts, draftPioche) : le paquet, au dos du deck, arrive et tremble, se déchire en
-  deux dans un éclat, puis les cartes en sortent une à une. Rien ne reste du paquet une fois l'animation finie (état de
-  base invisible) : un rendu suivant, qui coupe les animations d'entrée, ne le fait pas réapparaître.
+  Ouverture du paquet à la pioche (main.ts, draftPioche) : le paquet, au dos du deck, arrive, tremble de plus en plus
+  fort et chauffe, puis explose : un éclair, une onde, ses morceaux projetés en tournant, des étincelles ; les cartes
+  en sortent une à une. Rien ne reste du paquet une fois l'animation finie (état de base invisible) : un rendu suivant,
+  qui coupe les animations d'entrée, ne le fait pas réapparaître. Après une Prière, le paquet n'est pas rejoué.
 */
 .scene-pioche { position: relative; }
 .paquet { position: absolute; left: 50%; top: 50%; z-index: 5; width: min(12.5rem, 34vh); aspect-ratio: 320 / 448; translate: -50% -50%; pointer-events: none; animation: paquet-trembler 1.15s ease-in-out both; }
-.paquet .moitie { position: absolute; inset: 0; opacity: 0; filter: drop-shadow(0 1rem 1.6rem #000); }
-.paquet .moitie.haut { clip-path: polygon(0 0, 100% 0, 100% 41%, 88% 37%, 75% 43%, 62% 38%, 50% 44%, 38% 39%, 25% 45%, 12% 40%, 0 44%); animation: paquet-haut 1.15s cubic-bezier(.5, 0, .7, .4) both; }
-.paquet .moitie.bas { clip-path: polygon(0 44%, 12% 40%, 25% 45%, 38% 39%, 50% 44%, 62% 38%, 75% 43%, 88% 37%, 100% 41%, 100% 100%, 0 100%); animation: paquet-bas 1.15s cubic-bezier(.5, 0, .7, .4) both; }
-.paquet .eclat-paquet { position: absolute; left: 50%; top: 42%; width: 260%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0; background: radial-gradient(circle, #fff4dc 0, rgba(244, 221, 150, .7) 16%, rgba(201, 169, 106, .22) 40%, transparent 64%); animation: paquet-eclat 1.15s ease-out both; }
-.paquet.tirage-rare .eclat-paquet { background: radial-gradient(circle, #fff 0, rgba(242, 244, 245, .8) 18%, rgba(185, 193, 199, .3) 42%, transparent 66%); }
-.paquet.tirage-epique .eclat-paquet { width: 340%; background: radial-gradient(circle, #fff 0, rgba(244, 221, 150, .95) 20%, rgba(196, 154, 62, .4) 46%, transparent 68%); }
-@keyframes paquet-trembler { 0% { transform: scale(.55) rotate(-5deg); } 16% { transform: scale(1.04); } 26% { transform: rotate(-3.5deg); } 34% { transform: rotate(3.5deg) scale(1.05); } 42% { transform: rotate(-3deg) scale(1.07); } 50% { transform: rotate(2deg) scale(1.1); } 56%, 100% { transform: scale(1.1); } }
-@keyframes paquet-haut { 0% { opacity: 0; } 12%, 56% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(-22%, -70%) rotate(-19deg); } }
-@keyframes paquet-bas { 0% { opacity: 0; } 12%, 56% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(14%, 46%) rotate(11deg); } }
-@keyframes paquet-eclat { 0%, 50% { opacity: 0; scale: .15; } 62% { opacity: 1; scale: .75; } 100% { opacity: 0; scale: 1.5; } }
+.paquet .corps { position: absolute; inset: 0; opacity: 0; filter: drop-shadow(0 1rem 1.6rem #000); animation: paquet-corps 1.15s ease-in both; }
+.paquet .fragment { position: absolute; inset: 0; opacity: 0; animation: paquet-fragment 1.15s cubic-bezier(.12, .7, .3, 1) both; }
+.paquet .eclat-paquet { position: absolute; left: 50%; top: 50%; width: 300%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0; background: radial-gradient(circle, #fff 0, #fff4dc 10%, rgba(244, 221, 150, .8) 22%, rgba(201, 169, 106, .28) 44%, transparent 66%); animation: paquet-eclat 1.15s ease-out both; }
+.paquet.tirage-rare .eclat-paquet { background: radial-gradient(circle, #fff 0, rgba(242, 244, 245, .9) 20%, rgba(185, 193, 199, .34) 44%, transparent 66%); }
+.paquet.tirage-epique .eclat-paquet { width: 400%; background: radial-gradient(circle, #fff 0, rgba(244, 221, 150, .98) 22%, rgba(196, 154, 62, .45) 48%, transparent 68%); }
+.paquet .onde-paquet { position: absolute; left: 50%; top: 50%; width: 100%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0; border: .28rem solid var(--ui-or-clair); box-shadow: 0 0 1.4rem rgba(244, 221, 150, .7), inset 0 0 1.4rem rgba(244, 221, 150, .5); animation: paquet-onde 1.15s cubic-bezier(.1, .7, .3, 1) both; }
+.paquet.tirage-rare .onde-paquet { border-color: #f2f4f5; box-shadow: 0 0 1.4rem rgba(242, 244, 245, .7), inset 0 0 1.4rem rgba(242, 244, 245, .5); }
+.paquet .etincelle { position: absolute; left: 50%; top: 50%; width: .5rem; height: 1.5rem; margin: -.75rem 0 0 -.25rem; border-radius: 50%; opacity: 0; rotate: var(--a); background: linear-gradient(#fff, var(--ui-or-clair) 45%, transparent); animation: paquet-etincelle 1.15s cubic-bezier(.1, .7, .3, 1) both; }
+.paquet.tirage-rare .etincelle { background: linear-gradient(#fff, #b9c1c7 55%, transparent); }
+@keyframes paquet-trembler { 0% { transform: scale(.55) rotate(-5deg); } 14% { transform: scale(1.04); } 22% { transform: rotate(-3deg); } 28% { transform: rotate(3.5deg) scale(1.04); } 34% { transform: rotate(-4.5deg) scale(1.07); } 40% { transform: rotate(5deg) scale(1.1); } 45% { transform: rotate(-5.5deg) scale(1.13); } 49% { transform: rotate(4deg) scale(1.16); } 53%, 100% { transform: scale(1.2); } }
+@keyframes paquet-corps { 0% { opacity: 0; } 12% { opacity: 1; filter: drop-shadow(0 1rem 1.6rem #000) brightness(1); } 40% { opacity: 1; filter: drop-shadow(0 0 1.2rem rgba(244, 221, 150, .6)) brightness(1.25); } 53% { opacity: 1; filter: drop-shadow(0 0 2.4rem #fff4dc) brightness(2.6); } 54%, 100% { opacity: 0; } }
+@keyframes paquet-fragment { 0%, 53% { opacity: 0; transform: none; filter: brightness(2.2); } 54% { opacity: 1; transform: none; filter: brightness(2.2); } 80% { opacity: 1; filter: brightness(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(.6); filter: brightness(1); } }
+@keyframes paquet-eclat { 0%, 51% { opacity: 0; scale: .12; } 57% { opacity: 1; scale: .8; } 100% { opacity: 0; scale: 1.6; } }
+@keyframes paquet-onde { 0%, 53% { opacity: 0; scale: .3; } 56% { opacity: .95; } 100% { opacity: 0; scale: 4.2; } }
+@keyframes paquet-etincelle { 0%, 53% { opacity: 0; transform: none; } 56% { opacity: 1; } 100% { opacity: 0; transform: translateY(calc(-1 * var(--d))) scaleY(calc(.4 * var(--t))); } }
 .draft-pioche:not(.deja-vu) .cartes-draft .porte-carte { animation: sortir-du-paquet .62s var(--aisance) both; animation-delay: calc(.68s + var(--i, 0) * 120ms); }
 @keyframes sortir-du-paquet { from { opacity: 0; transform: translateX(calc(((var(--n, 3) - 1) / 2 - var(--i, 0)) * 108%)) translateY(-3%) scale(.45) rotateY(75deg); } 55% { opacity: 1; } }
 /*
