@@ -269,6 +269,8 @@ function deplacerEtAttaquer(o: OptionsRegles): ChapitreLivret {
       liste(
         'Un pion attaque un pion adverse situé à sa portée, en ligne droite. Un effet qui blesse un allié le dit explicitement.',
         "La ligne de tir s'arrête au premier pion rencontré, allié ou adverse, sauf Rayon X.",
+        "Une portée en L vise un pion adverse situé à un saut de cavalier, par-dessus les pions ; elle n'atteint pas les bâtiments.",
+        'Une distance « 2-4 » a un minimum : le pion ne vise pas plus près.',
         "L'attaque inflige des dégâts égaux à l'<b>ATK</b> de l'attaquant. Un pion à 0 PV ou moins est éliminé.",
         'Chaque pion attaque une fois par tour, deux avec Double attaque. Seuls les déplacements sont limités en nombre de pions.',
       ),

@@ -267,9 +267,9 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
       }
       case 'stats': {
         const v = ev.cible;
-        const parts = [ev.atk ? `${signe(ev.atk)} ATK` : '', ev.pv ? `${signe(ev.pv)} PV` : '', ev.deplacement ? `${signe(ev.deplacement)} dépl.` : ''].filter(Boolean);
+        const parts = [ev.atk ? `${signe(ev.atk)} ATK` : '', ev.pv ? `${signe(ev.pv)} PV` : '', ev.deplacement ? `${signe(ev.deplacement)} dépl.` : '', ev.portee ? `${signe(ev.portee)} portée` : ''].filter(Boolean);
         if (!parts.length) break;
-        const negatif = (ev.atk ?? 0) + (ev.pv ?? 0) + (ev.deplacement ?? 0) < 0;
+        const negatif = (ev.atk ?? 0) + (ev.pv ?? 0) + (ev.deplacement ?? 0) + (ev.portee ?? 0) < 0;
         viser(v, negatif ? 'malus' : 'pouvoir', () => { const r = rectDe(app, v, avant); if (r) { anneau(r, negatif ? 'malus' : 'bonus'); texteFlottant(r, parts.join(' '), negatif ? 'malus' : 'bonus'); } });
         break;
       }

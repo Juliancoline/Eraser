@@ -3,7 +3,7 @@
 
 import { JETONS, MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
 import { casesDeploiement, casesDu, casesPortee, dansPlateau, dansZoneDeploiement, destinations, estDetruite, pionEn } from '../moteur/geometrie.ts';
-import { capacitesDe } from '../moteur/derive.ts';
+import { capacitesDe, deplacementsMax, limiteActifs } from '../moteur/derive.ts';
 import {
   appliquer, casesDePose, ciblesPossibles, colonnesLibres, coutCarte, creerPartie, decksAutorises, deplacementsPossibles, enPhase, joueurAttendu,
   faveursDePioche, peutPayer, piocheARester, piocheAvantTout, raisonCarteInjouable, raisonNePeutPasActiver, raisonNePeutPasBouger,
@@ -277,7 +277,7 @@ function noterEvenements(evenements: Evenement[], apres?: Situes): void {
       }
       case 'soin': effetSur(ev.cible, 'soin'); break;
       case 'perte_pv': if (ev.raison === 'infection') { cartes.push(...ref(ev.cible)); const ou = lieu(ev.cible); if (ou) marques.push({ ou, genre: 'attaque' }); } else effetSur(ev.cible, 'attaque'); break;
-      case 'stats': effetSur(ev.cible, (ev.atk ?? 0) < 0 || (ev.pv ?? 0) < 0 || (ev.deplacement ?? 0) < 0 ? 'attaque' : 'effet'); break;
+      case 'stats': effetSur(ev.cible, (ev.atk ?? 0) < 0 || (ev.pv ?? 0) < 0 || (ev.deplacement ?? 0) < 0 || (ev.portee ?? 0) < 0 ? 'attaque' : 'effet'); break;
       case 'mot_cle': effetSur(ev.cible, ev.retire ? 'attaque' : 'effet'); break;
       case 'types': effetSur(ev.cible, 'effet'); break;
       case 'deplacement': case 'deplacement_force': {
@@ -658,7 +658,7 @@ function decrire(ev: Evenement): string | null {
     case 'deplacement_force': return `${nom(ev.pion)} est déplacé : ${nomCase(ev.de)} → ${nomCase(ev.vers)}.`;
     case 'echange_position': return `${nom(ev.a)} et ${nom(ev.b)} échangent leurs places.`;
     case 'stats': {
-      const parts = [ev.atk ? `${signe(ev.atk)} ATK` : '', ev.pv ? `${signe(ev.pv)} PV` : '', ev.deplacement ? `${signe(ev.deplacement)} déplacement` : ''].filter(Boolean);
+      const parts = [ev.atk ? `${signe(ev.atk)} ATK` : '', ev.pv ? `${signe(ev.pv)} PV` : '', ev.deplacement ? `${signe(ev.deplacement)} déplacement` : '', ev.portee ? `${signe(ev.portee)} portée` : ''].filter(Boolean);
       return parts.length ? `${nom(ev.cible)} : ${parts.join(', ')}.` : null;
     }
     case 'mot_cle': return `${nom(ev.cible)} ${ev.retire ? 'perd' : 'gagne'} ${ev.mot}.`;
@@ -833,8 +833,9 @@ function etatsActifs(v: Vue, uid: string): EtatActif[] {
   const o = e.pions.find((x) => x.uid === uid) ?? e.batiments.find((x) => x.uid === uid);
   if (!o || moi === null || o.proprietaire !== moi || v.joueurActif !== moi || v.resultat || v.decision || v.attente || v.controle) return [];
   const actifs = capacitesDe(e, o).filter((c) => c.declencheur === 'actif');
-  const raison = bloqueParPioche(v) ? 'Piochez d\'abord.' : raisonNePeutPasActiver(e, uid);
   return actifs.map((cap, i) => {
+    // Chaque actif a sa propre raison : une carte à deux actifs peut en avoir un seul d'utilisable (condition, utilisations).
+    const raison = bloqueParPioche(v) ? 'Piochez d\'abord.' : raisonNePeutPasActiver(e, uid, i);
     const cout = coutEnClair(cap.cout);
     if (!raison) return { etat: 'disponible' as const, action: 'activer', donnees: { uid, index: i }, mention: cout ? `Coût : ${cout}` : undefined };
     return { etat: /déjà/i.test(raison) ? 'utilise' as const : 'refuse' as const, mention: /déjà utilisé ce tour/i.test(raison) ? 'déjà utilisé ce tour' : raison };
@@ -1069,7 +1070,7 @@ function restant(v: Vue): Restant | null {
     const mesPions = [...e.pions, ...e.pions.flatMap((t) => (t.passager ? [t.passager] : []))].filter((p) => p.proprietaire === moi);
     r = {
       pioche: piocheARester(e) ? 'a_faire' : v.options.tourLibre && v.piocheFaite ? 'faite' : 'impossible',
-      deplacementsRestants: Math.max(0, v.options.deplacementsParTour - v.pionsDeplaces.length),
+      deplacementsRestants: Math.max(0, deplacementsMax(e, moi) - v.pionsDeplaces.length),
       pionsActifs: new Set(), attaquants: new Set(), actifs: new Set(), ameliorables: new Set(), nbActifs: new Map(), cartesJouables: 0,
     };
     const bloque = bloqueParPioche(v);
@@ -1127,11 +1128,13 @@ function rendreTour(v: Vue): string {
   const suivant: Partial<Record<Phase, string>> = { jeu: 'Au combat', combat: 'Aux actifs', actifs: 'Fin du tour' };
   const libelle = v.options.tourLibre ? 'Fin du tour' : suivant[v.phase] ?? 'Suite';
   const reste = (lim: number | null | undefined, utilises: number) => (lim === null || lim === undefined ? null : Math.max(0, lim - utilises));
-  const restePions = reste(v.options.actifsPionsParTour, v.actifsDuTour?.pions ?? 0);
-  const resteBat = reste(v.options.actifsBatimentsParTour, v.actifsDuTour?.batiments ?? 0);
+  // Les limites du tour suivent les effets qui les relèvent (La Bourde : trois actifs de bâtiment ; Silence : six déplacements).
+  const restePions = reste(limiteActifs(e, v.joueurActif, 'pions'), v.actifsDuTour?.pions ?? 0);
+  const resteBat = reste(limiteActifs(e, v.joueurActif, 'batiments'), v.actifsDuTour?.batiments ?? 0);
+  const deplMax = deplacementsMax(e, v.joueurActif);
   const jeton = (genre: 'pion' | 'batiment', n: number | null, possible: boolean) =>
     `<span class="jeton-tour${possible ? ' dispo' : ''}${n === 0 ? ' epuise' : ''}" data-info="Actif de ${genre === 'pion' ? 'pion' : 'bâtiment'} : ${n === null ? `un par ${genre === 'pion' ? 'pion' : 'bâtiment'}` : `${n} restant ce tour`}. Sélectionnez ${genre === 'pion' ? 'un pion' : 'un bâtiment'} entouré d'un halo doré, puis cliquez son actif sur sa carte.">${pastille('actif', n === 0 ? 'utilise' : possible ? 'disponible' : 'neutre')}<b>${genre === 'pion' ? 'Pion' : 'Bât.'}</b></span>`;
-  const indicateurs = bloque ? '' : `<span class="losanges${r.deplacementsRestants && r.pionsActifs.size ? ' dispo' : ''}" data-info="Déplacements : ${r.deplacementsRestants} sur ${v.options.deplacementsParTour} restants ce tour.">${Array.from({ length: v.options.deplacementsParTour }, (_, i) => losange(i < r.deplacementsRestants)).join('')}</span>
+  const indicateurs = bloque ? '' : `<span class="losanges${r.deplacementsRestants && r.pionsActifs.size ? ' dispo' : ''}" data-info="Déplacements : ${r.deplacementsRestants} sur ${deplMax} restants ce tour.">${Array.from({ length: deplMax }, (_, i) => losange(i < r.deplacementsRestants)).join('')}</span>
       ${jeton('pion', restePions, [...r.actifs].some((u) => e.pions.some((p) => p.uid === u)))}
       ${jeton('batiment', resteBat, [...r.actifs].some((u) => e.batiments.some((b) => b.uid === u)))}`;
   const bouton = bloque
@@ -1609,7 +1612,7 @@ function lignesModificateurs(v: Vue, cible: CibleModificateur): string[] {
   const cle = JSON.stringify(cible);
   return v.modificateurs.filter((m) => JSON.stringify(m.cible) === cle).map((m) => {
     const f = m.effet;
-    const detail = f.genre === 'stats' ? [f.atk ? `${f.atk > 0 ? '+' : ''}${f.atk} ATK` : '', f.pv ? `${f.pv > 0 ? '+' : ''}${f.pv} PV` : '', f.deplacement ? `${f.deplacement > 0 ? '+' : ''}${f.deplacement} dépl.` : ''].filter(Boolean).join(', ')
+    const detail = f.genre === 'stats' ? [f.atk ? `${f.atk > 0 ? '+' : ''}${f.atk} ATK` : '', f.pv ? `${f.pv > 0 ? '+' : ''}${f.pv} PV` : '', f.deplacement ? `${f.deplacement > 0 ? '+' : ''}${f.deplacement} dépl.` : '', f.portee ? `${f.portee > 0 ? '+' : ''}${f.portee} portée` : ''].filter(Boolean).join(', ')
       : f.genre === 'mot_cle' || f.genre === 'retirer_mot_cle' ? f.mot
         : f.genre === 'imposer_deck' || f.genre === 'interdire_deck' ? NOMS_DECKS[f.deck]
           : f.genre === 'interdire' ? f.actions.join(', ') : '';
