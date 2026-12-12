@@ -69,6 +69,10 @@ describe('Khim Tay', () => {
     // Sans durée écrite sur la carte : la perte est définitive.
     const t = avancer(s, 'jeu', 0);
     expect(pion(t, cible.uid)!.motsCles).toEqual([]);
+    // Sans aucun pion à viser, le sort est refusé.
+    const vide = positionVide('jeu');
+    vide.joueurs[0].faveurs.khim_tay = 3;
+    refuse(vide, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(vide, 0, 'khim-tay-silence') });
   });
 
   it('khim-tay-premiere-epee-de-naa-dry (Ruth) : en cas d\'égalité de PV, l\'ATK est prise au hasard parmi les ex æquo', () => {
@@ -92,30 +96,9 @@ describe('Khim Tay', () => {
 });
 
 describe('Héra', () => {
-  it('hera-molosse-pestilent : la perte de PV au début du tour suivant est un dégât ordinaire (Bouclier)', () => {
-    let e = positionVide('combat');
-    const molosse = poser(e, 'hera-molosse-pestilent', 0, 3, 3);
-    const cible = poser(e, 'filitus-chevalier', 1, 3, 4);
-    // Sans Bouclier, la perte de PV a bien lieu (1 dégât).
-    let t = positionVide('combat');
-    const m2 = poser(t, 'hera-molosse-pestilent', 0, 3, 3);
-    const c2 = poser(t, 'filitus-chevalier', 1, 3, 4);
-    t = jouer(t, { type: 'attaquer', joueur: 0, pion: m2.uid, cible: { pion: c2.uid } });
-    t = avancer(t, 'jeu', 1);
-    expect(pion(t, c2.uid)!.pv).toBe(1);
-    e = jouer(e, { type: 'attaquer', joueur: 0, pion: molosse.uid, cible: { pion: cible.uid } });
-    expect(pion(e, cible.uid)!.pv).toBe(2);
-    // La cible reçoit un Bouclier avant son tour : il absorbe la perte de PV.
-    pion(e, cible.uid)!.base.motsCles.push('Bouclier');
-    recalculer(e);
-    e = avancer(e, 'jeu', 1);
-    expect(pion(e, cible.uid)!.pv).toBe(2);
-    expect(pion(e, cible.uid)!.motsCles).not.toContain('Bouclier');
-  });
-
-  it('hera-resurrection-impie : la copie récupère aussi les effets temporaires du pion copié', () => {
+  it('hera-resurrection-impie (Clonage) : la copie récupère aussi les effets temporaires du pion copié', () => {
     let e = positionVide('jeu');
-    e.joueurs[0].faveurs.hera = 5;
+    e.joueurs[0].faveurs.hera = 7;
     const m = poser(e, 'universelles-mercenaire', 0, 3, 3);
     e.modificateurs.push({ id: 'mtest', cible: { pion: m.uid }, effet: { genre: 'stats', atk: 3, pv: 2 }, source: 'test', joueur: 0, expire: { finTour: e.tour } });
     recalculer(e);
@@ -133,7 +116,7 @@ describe('Héra', () => {
 
   it('hera-pacte-de-sang : on choisit un de ses Empereurs et un Empereur adverse, qui subit ses dégâts ce tour', () => {
     let e = positionVide('jeu');
-    e.joueurs[0].faveurs.hera = 6;
+    e.joueurs[0].faveurs.hera = 8;
     const vrai0 = poser(e, 'empereur', 0, 3, 0, 'vrai');
     const faux0 = poser(e, 'empereur', 0, 4, 0, 'faux');
     const vrai1 = poser(e, 'empereur', 1, 3, 7, 'vrai');
@@ -156,19 +139,27 @@ describe('Héra', () => {
     expect([pion(e, faux0.uid)!.pv, pion(e, vrai1.uid)!.pv]).toEqual([3, 5]);
   });
 
-  it('hera-amalgame-des-damnes : ATK et PV fixés à son arrivée, sans mise à jour ensuite', () => {
+  it('hera-amalgame-des-damnes (Cauchemar) : Ancré ; ATK et PV égaux au nombre de pions des deux cimetières, fixés à son arrivée', () => {
     const e = positionVide('jeu');
-    e.joueurs[0].faveurs.hera = 5;
     e.joueurs[0].cimetiere = [
       { uid: 'k1', modele: 'hera-guerrier' }, { uid: 'k2', modele: 'universelles-mercenaire' },
-      { uid: 'k3', modele: 'filitus-chevalier' }, { uid: 'k4', modele: 'hera-fievre' },
+      { uid: 'k3', modele: 'filitus-chevalier' }, { uid: 'k4', modele: 'hera-fievre' }, // un sort ne compte pas
     ];
+    // Le cimetière adverse compte aussi, et il n'y a pas de plafond.
+    e.joueurs[1].cimetiere = [
+      ...[1, 2, 3, 4, 5, 6, 7].map((n) => ({ uid: `a${n}`, modele: 'hera-guerrier' })),
+      { uid: 'a8', modele: 'hera-cuves-de-sang' }, // un bâtiment ne compte pas
+    ];
+    e.joueurs[0].faveurs.hera = 7;
+    refuse(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-amalgame-des-damnes'), case: { x: 2, y: 1 } }); // coûte 8 faveurs Héra
+    e.joueurs[0].faveurs.hera = 8;
     let { etat, carte } = jouerCarte(e, 'hera-amalgame-des-damnes', { x: 2, y: 1 });
-    expect([pionDeCarte(etat, carte).atk, pionDeCarte(etat, carte).pv]).toEqual([3, 3]);
-    expect(pionDeCarte(etat, carte).motsCles).toContain('Camouflage');
+    expect(etat.joueurs[0].faveurs.hera).toBe(0);
+    expect([pionDeCarte(etat, carte).atk, pionDeCarte(etat, carte).pv]).toEqual([10, 10]);
+    expect(pionDeCarte(etat, carte).motsCles).toEqual(['Ancré']); // plus de Camouflage
     etat.joueurs[0].cimetiere.push({ uid: 'k5', modele: 'hera-guerrier' }, { uid: 'k6', modele: 'hera-guerrier' });
     etat = avancer(etat, 'jeu', 1);
-    expect([pionDeCarte(etat, carte).atk, pionDeCarte(etat, carte).pv]).toEqual([3, 3]);
+    expect([pionDeCarte(etat, carte).atk, pionDeCarte(etat, carte).pv]).toEqual([10, 10]);
   });
 
   it('hera-eveil-des-pierres : les bâtiments deviennent des pions mobiles (comme un Guerrier) qui gardent production et actif', () => {
@@ -198,62 +189,31 @@ describe('Héra', () => {
 });
 
 describe('Filitus', () => {
-  it('filitus-titan-d-airain : X fixé à son arrivée (bâtiments et pions bâtiments), sans mise à jour ensuite', () => {
-    const e = positionVide('jeu');
-    e.joueurs[0].faveurs.filitus = 4;
-    poserBatiment(e, 'renanda-salle-des-machines', 0, 0);
-    poser(e, 'filitus-rempart', 0, 6, 1);
-    let { etat, carte } = jouerCarte(e, 'filitus-titan-d-airain', { x: 2, y: 1 });
-    expect([pionDeCarte(etat, carte).atk, pionDeCarte(etat, carte).pv]).toEqual([2, 4]);
-    poserBatiment(etat, 'renanda-salle-des-machines', 0, 5);
-    etat = avancer(etat, 'jeu', 1);
-    expect([pionDeCarte(etat, carte).atk, pionDeCarte(etat, carte).pv]).toEqual([2, 4]);
-  });
-
-  it('filitus-trebuchet : ses dégâts sont doublés contre les bâtiments et les pions bâtiments', () => {
+  it('filitus-trebuchet (Trébuchet) : ses dégâts sont doublés contre les bâtiments et les pions bâtiments', () => {
     let e = positionVide('combat');
-    const t = poser(e, 'filitus-trebuchet', 0, 3, 1);
-    const muraille = poser(e, 'filitus-muraille', 1, 3, 6);
+    const t = poser(e, 'filitus-trebuchet', 0, 3, 0);
+    const muraille = poser(e, 'filitus-muraille', 1, 2, 7); // à 7 cases (portée de 7 à 8)
 
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: t.uid, cible: { pion: muraille.uid } });
-    // 4 ATK doublés = 8, moins 1 pour Blindé (la Muraille est Blindée).
+    // 2 ATK doublés = 4, moins 1 pour Blindé (la Muraille est Blindée).
     expect(pion(e, muraille.uid)!.motsCles).toContain('Blindé');
-    expect(pion(e, muraille.uid)!.pv).toBe(12 - 7);
+    expect(pion(e, muraille.uid)!.pv).toBe(12 - 3);
     // Contre un pion ordinaire, pas de doublement.
     let f = positionVide('combat');
-    const t2 = poser(f, 'filitus-trebuchet', 0, 5, 1);
-    const merc = poser(f, 'filitus-chevalier', 1, 5, 6);
+    const t2 = poser(f, 'filitus-trebuchet', 0, 5, 0);
+    const merc = poser(f, 'filitus-chevalier', 1, 5, 7);
     fixerStats(f, merc, { pv: 10 });
     f = jouer(f, { type: 'attaquer', joueur: 0, pion: t2.uid, cible: { pion: merc.uid } });
-    expect(pion(f, merc.uid)!.pv).toBe(10 - 4);
+    expect(pion(f, merc.uid)!.pv).toBe(10 - 2);
   });
 
-  it('filitus-percepteur-de-la-dime : les cartes adverses coûtent 1 $ de plus', () => {
+  it('filitus-percepteur-de-la-dime (Erik De Fontaine) : les cartes adverses coûtent 1 $ de plus (et non 1 faveur)', () => {
     const e = positionVide('jeu');
     poser(e, 'filitus-percepteur-de-la-dime', 1, 3, 6);
-    expect(coutCarte(e, 0, { uid: 'x1', modele: 'universelles-mercenaire' })).toEqual({ dollars: 3, faveurs: {} });
-    expect(coutCarte(e, 0, { uid: 'x2', modele: 'hera-molosse-pestilent' })).toEqual({ dollars: 1, faveurs: { hera: 2 } });
+    expect(coutCarte(e, 0, { uid: 'x1', modele: 'filitus-forge-sacree' })).toEqual({ dollars: 2, faveurs: {} });
+    expect(coutCarte(e, 0, { uid: 'x2', modele: 'filitus-chevalier' })).toEqual({ dollars: 1, faveurs: { filitus: 1 } });
     // Les cartes de son propriétaire ne changent pas.
-    expect(coutCarte(e, 1, { uid: 'x3', modele: 'hera-molosse-pestilent' })).toEqual({ dollars: 0, faveurs: { hera: 2 } });
-  });
-
-  it('filitus-compagnon-d-airain : ses bonus n\'ont plus de plafond, et son actif les transfère tous', () => {
-    let e = positionVide('jeu');
-    e.joueurs[0].faveurs.filitus = 10;
-    const comp = poser(e, 'filitus-compagnon-d-airain', 0, 3, 1);
-    const voisin = poser(e, 'universelles-mercenaire', 0, 3, 0);
-    const blesses = [voisin];
-    for (const [x, y] of [[0, 0], [1, 0], [2, 0], [4, 0], [5, 0], [6, 0], [7, 0], [0, 1], [7, 1]]) blesses.push(poser(e, 'universelles-mercenaire', 0, x, y));
-    for (const b of blesses) pion(e, b.uid)!.pv = 1;
-    e = jouerCarte(e, 'filitus-grace-collective').etat;
-    while (e.decision) e = choisir(e, 0);
-    // 10 pions alliés soignés : +10 / +10, au-delà de l'ancien plafond de +8.
-    expect([pion(e, comp.uid)!.atk, pion(e, comp.uid)!.pvMax]).toEqual([11, 11]);
-    e = avancer(e, 'actifs', 0);
-    e = jouer(e, { type: 'activer', joueur: 0, source: comp.uid });
-    if (e.decision) e = choisir(e, option(e, { pion: voisin.uid }));
-    expect([pion(e, voisin.uid)!.atk, pion(e, voisin.uid)!.pvMax]).toEqual([12, 12]);
-    expect([pion(e, comp.uid)!.atk, pion(e, comp.uid)!.pvMax]).toEqual([1, 1]);
+    expect(coutCarte(e, 1, { uid: 'x3', modele: 'filitus-chevalier' })).toEqual({ dollars: 0, faveurs: { filitus: 1 } });
   });
 });
 

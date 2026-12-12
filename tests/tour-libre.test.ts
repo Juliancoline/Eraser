@@ -117,13 +117,13 @@ describe('Tour libre', () => {
 
   it('Marionnettes de chair : au début du tour adverse, le lanceur fait les déplacements, puis rend la main', () => {
     let e = partieLibre();
-    e.joueurs[0].faveurs.hera = 2;
-    e.joueurs[0].faveurs.renanda = 2;
     const a = poser(e, 'universelles-mercenaire', 1, 2, 6);
     const b = poser(e, 'universelles-mercenaire', 1, 5, 6);
     const cible = poser(e, 'universelles-mercenaire', 0, 2, 4);
+    // La carte Marionnettes de chair a changé d'effet (vos pions avancent de 3 cases) : le contrôle des déplacements
+    // adverses, gardé dans le moteur, est armé ici directement pour le prochain tour adverse.
+    e.marionnettes = { lanceur: 0, tour: e.tour + 1, fini: false };
     e = jouer(e,
-      { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-marionnettes-de-chair') },
       { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 },
       { type: 'passer', joueur: 0 });
     // Tour du joueur 1 : le lanceur joue d'abord.

@@ -13,7 +13,7 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 | Universelles | 16 | 16 | 0 | 0 |
 | **Total** | **224** | **173** | **45** | **6** |
 
-Erreurs de vérification : 0. Textes modifiés depuis la traduction : 65.
+Erreurs de vérification : 0. Textes modifiés depuis la traduction : 34.
 
 ## Questions générales
 

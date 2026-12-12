@@ -87,7 +87,7 @@ describe('Pioche du tour', () => {
 
   it('les bâtiments produisent avant la pioche : une relance produite sert dès ce tour', () => {
     let e = premierTour();
-    poserBatiment(e, 'khim-tay-ossuaire', 1, 0);
+    poserBatiment(e, 'khim-tay-comptoir-des-augures', 1, 0);
     e.joueurs[1].rerolls = 0;
     e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 }, { type: 'passer', joueur: 0 });
     expect(e.joueurs[1].rerolls).toBe(1);
@@ -97,12 +97,13 @@ describe('Pioche du tour', () => {
 
   it('Marionnettes de chair : le lanceur déplace d\'abord, puis l\'adversaire pioche avant le reste', () => {
     let e = premierTour();
-    e.joueurs[0].faveurs.hera = 2;
-    e.joueurs[0].faveurs.renanda = 2;
     const a = poser(e, 'universelles-mercenaire', 1, 2, 6);
     const cible = poser(e, 'universelles-mercenaire', 0, 2, 4);
     e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
-    e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-marionnettes-de-chair') }, { type: 'passer', joueur: 0 });
+    // La carte Marionnettes de chair a changé d'effet (vos pions avancent de 3 cases) : le contrôle des déplacements
+    // adverses, gardé dans le moteur, est armé ici directement pour le prochain tour adverse.
+    e.marionnettes = { lanceur: 0, tour: e.tour + 1, fini: false };
+    e = jouer(e, { type: 'passer', joueur: 0 });
     expect(joueurAttendu(e)).toBe(0);
     e = jouer(e, { type: 'deplacer', joueur: 0, pion: a.uid, vers: { x: 2, y: 5 } }, { type: 'passer', joueur: 0 });
     expect(joueurAttendu(e)).toBe(1);

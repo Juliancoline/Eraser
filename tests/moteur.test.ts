@@ -58,7 +58,7 @@ describe('Données et notation', () => {
 
   it('lit la largeur, les mots-clés et la production depuis les traductions', () => {
     expect(modele('khim-tay-mur').largeur).toBe(3);
-    expect(modele('khim-tay-geolier').motsCles).toEqual(expect.arrayContaining(['Magnétique', 'Riposte']));
+    expect(modele('khim-tay-geolier').motsCles).toEqual(['Magnétique']);
     expect(modele('khim-tay-temple-de-khim-tay').production).toEqual({ ressource: 'faveur', decks: ['khim_tay'] });
     expect(modele('universelles-caserne').production).toEqual({ ressource: 'dollars', decks: [] });
     expect(modele('khim-tay-sanctuaire-des-voiles').production?.decks).toEqual(['khim_tay', 'filitus']);
@@ -319,7 +319,7 @@ describe('Déplacements', () => {
 
   it('Vol traverse les pions et les cases détruites', () => {
     const e = positionVide();
-    const bete = poser(e, 'hera-la-bete-de-la-lande', 0, 0, 3); // 2 H V, Vol
+    const bete = poser(e, 'hera-la-bete-de-la-lande', 0, 0, 3); // 4 H V D, Vol
     poser(e, 'universelles-mercenaire', 1, 1, 3);
     e.casesDetruites.push({ x: 0, y: 4 });
     const dest = cases(deplacementsPossibles(e, bete.uid));
@@ -409,8 +409,8 @@ describe('Attaques et ligne de tir', () => {
   it("un pion éliminé part au cimetière de son propriétaire", () => {
     let e = positionVide();
     const g = poser(e, 'hera-guerrier', 0, 3, 3);
-    const c = poser(e, 'khim-tay-chevalier', 1, 3, 4);
-    c.carte = { uid: 'carteC', modele: 'khim-tay-chevalier' };
+    const c = poser(e, 'khim-tay-archer', 1, 3, 4); // sans effet à sa mort
+    c.carte = { uid: 'carteC', modele: 'khim-tay-archer' };
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: g.uid, cible: { pion: c.uid } });
     expect(e.pions.map((p) => p.uid)).toEqual([g.uid]);
     expect(e.joueurs[1].cimetiere.map((x) => x.uid)).toEqual(['carteC']);

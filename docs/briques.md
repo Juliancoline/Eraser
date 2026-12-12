@@ -66,6 +66,7 @@ Le coût de pose de la carte (dollars, faveurs) n'est pas ici : il reste dans l'
 | `zone` | `plateau` (par défaut), `portee` (la portée de ce pion), `adjacent` (4 cases en croix), `adjacent_8`, `ligne_droite` et `distance` (avec `distance`), `colonne_batiment`, `zone_deploiement`, `moitie_alliee`, `hors_deploiement`, `case_de_soi`. |
 | `nombre` | Par défaut 1 (sauf `qui: tous`). |
 | `adjacente_a` | Un autre sélecteur : seulement les cases ou pions adjacents à ce qu'il désigne (par exemple les 4 cases autour d'un pion adverse choisi). |
+| `autour_de` | Comme `adjacente_a`, mais sur les 8 cases qui entourent ce que l'autre sélecteur désigne (Mélène : les pions et Empereurs adverses autour de vos Arbres). |
 | `filtre` | `type`, `sans_type`, `sauf_soi`, `sauf_empereurs`, `sauf_cible_precedente`, `jeton` (id), `infectee`, `vide`, `pas_pion_batiment`, `categorie`, `cout_max`, `rarete_de_soi`, `meme_rarete_que`. |
 
 Un sélecteur peut se réduire à `"soi"`.
@@ -92,7 +93,7 @@ Une valeur (`valeur`, `atk`, `pv`, `nombre`, `cases`…) est :
 
 ## Conditions
 
-Clés possibles : `objet` (l'objet de l'événement : `pion`, `batiment`…), `sur_case_infectee`, `x_min`, `atk_min`, `pv_min`, `cible_zone` (par exemple `adjacent`), `deja_acquis`.
+Clés possibles : `objet` (l'objet de l'événement : `pion`, `batiment`…), `sur_case_infectee`, `x_min`, `atk_min`, `pv_min`, `cible_zone` (par exemple `adjacent`), `deja_acquis`, `cible_precedente_morte` (sur la brique `infecter`).
 
 ## Mécaniques communes
 
@@ -131,6 +132,37 @@ Une portée `L` (comme le déplacement du cavalier) vise les pions adverses situ
 
 - `limite_deplacements` : `{"brique": "limite_deplacements", "valeur": 6}` porte à 6 le nombre de pions que le joueur peut déplacer, ce tour par défaut (`duree`), ou tant que la carte est en jeu si la brique est dans une aura. Elle ne fait que relever la règle.
 - `agir_de_nouveau` : `{"brique": "agir_de_nouveau", "cible": …, "deplacement": true, "attaque": true}` donne ce tour un déplacement et/ou une attaque de plus (un nombre est accepté). Le déplacement gagné sert quand le pion n'a plus son déplacement normal (il s'est déjà déplacé, il a déjà attaqué, ou la limite du tour est atteinte) et ne compte pas dans la limite de pions déplacés. Donné avant que le pion ait bougé, il lui permet deux déplacements.
+
+### Prise de contrôle, copie d'actif, mot-clé manquant (deck Khim Tay)
+
+Ajoutées le 12/12/2026 avec la retraduction du deck Khim Tay ; testées dans `tests/cartes/khim-tay-rares-epiques.test.ts`.
+
+- `prendre_controle` (Possession) : `{"brique": "prendre_controle", "cible": {"qui": "choix", "objet": "pion", "camp": "adverse"}}`. Le pion change de propriétaire, sans durée. Il reste sur sa case et garde son état (PV, bonus, mots-clés, effets en cours) ; il peut se déplacer, attaquer et utiliser son actif dès ce tour, comme un pion qui vient d'être posé. Tout ce qui lit le propriétaire suit : ses auras et ses passifs profitent à celui qui le contrôle, les comptages et les sélecteurs « allié » et « adverse » le rangent dans son nouveau camp, et à sa mort sa carte va au cimetière de celui qui le contrôle. Un Empereur ne peut pas être pris, même si le sélecteur le permet. La vue de chaque joueur montre le pion à son nouveau propriétaire. L'événement émis est un `modificateur` de genre `prise_de_controle`.
+- `declencher_actif` avec `"comme_soi": true` (Cité des corbeaux) : l'actif visé est copié au lieu d'être rejoué par son propriétaire. Il se résout comme si la source de la brique l'avait : son propriétaire choisit et reçoit les effets, « sa colonne » et « son niveau » sont ceux de la source, et avec `"payer_cout": true` c'est lui qui paie le coût de l'actif copié. La cible ne perd rien : son actif reste utilisable. Seuls les actifs que le joueur peut payer sont proposés ; un actif qui copie lui-même un actif ne se copie pas (deux Cités face à face). Si la cible a plusieurs actifs, le joueur choisit lequel.
+- `mot_cle_aleatoire` avec `"parmi_absents": true` (Âpreté) : pas de d12 ; le mot-clé est tiré parmi ceux des 12 que le pion n'a pas en ce moment, et il est permanent. Si le pion les a tous, l'effet n'a pas de cible (un actif est alors refusé).
+- `retirer_capacites` sans `duree` (Privation) : le pion est réduit au silence pour de bon. Tant qu'il l'est, il n'a aucun passif, aucun actif ni aucun mot-clé, y compris ceux qu'une autre carte lui donnerait ensuite. Les capacités copiées par `copier_capacites` (Kalvan) sont devenues les siennes : il les perd aussi. Une capacité donnée par `donner_capacite` (effet d'une autre carte posé sur lui) reste.
+- `eliminer` et `detruire_batiment` : l'élimination est créditée à la source de l'effet. Si c'est un pion (actif, passif), ses capacités « quand il élimine » se déclenchent ; si c'est un sort ou un bâtiment, aucun pion n'est crédité, même s'il avait blessé la cible plus tôt.
+
+### Ajouts du deck Héra
+
+Ajoutés le 12/12/2026 avec la retraduction du deck Héra ; testés dans `tests/cartes/hera-communes.test.ts` et `tests/cartes/hera-rares-epiques.test.ts`.
+
+- `avancer` : `"immobiles": true` fait aussi avancer les pions immobiles, pions bâtiments compris (Marionnettes de chair) ; `"vers": "cible_attaque"` fait avancer vers la cible de l'attaque au lieu du camp adverse, ou vers la case qu'elle occupait si elle en est morte (Traqueur de la meute, dans une capacité `apres_attaque`). Le pion s'arrête au premier obstacle ; les cases traversées comptent comme des cases où il entre.
+- `infecter` : `"condition": {"cible_precedente_morte": true}` n'infecte que si la cible de la brique précédente a été éliminée (Saignée : « s'il meurt, sa case devient infectée »). Avec `"cases": {"qui": "cible_precedente", "objet": "case"}`, c'est la case qu'elle occupait.
+- Compteurs `pions_allies` (vos pions en jeu, jetons et pions bâtiments compris, Empereurs exclus : Framansia) et `pions_cimetieres` (cartes de pion des deux cimetières : Cauchemar).
+- `"qui": "aleatoire"` est un tirage, pas un ciblage : Camouflage n'en protège pas (Rosariel, l'enfant maudit). S'il n'y a personne à tirer, un sort ou un actif qui n'a encore rien fait est refusé, comme pour un choix sans cible.
+- `chercher` avec `"deck": "aleatoire"` et `"destination": "pose_gratuite"` : le deck est tiré une seule fois, avant le choix de la case (Portail de Rasdanar) ; sans case de déploiement libre, l'actif est refusé avant d'être payé.
+
+### Ajouts du deck Filitus
+
+Ajoutés le 12/12/2026 avec la retraduction du deck Filitus ; testés dans `tests/cartes/filitus-communes.test.ts` et `tests/cartes/filitus-rares-epiques.test.ts`.
+
+- Déclencheur `allie_renforce` (Colette du bois) : un autre pion allié, pas un Empereur, reçoit un bonus d'ATK ou de PV, c'est-à-dire une brique `modifier_stats` positive, permanente ou temporaire, ou `multiplier_stats`. Ni un soin ni une aura ne comptent (réponse de Julian du 12/12/2026). Il se déclenche une fois par bonus reçu, même si le bonus donne ATK et PV. Le bonus qu'un pion gagne par ce déclencheur ne le relance pas (deux Colette ne se répondent pas sans fin). Le pion renforcé est l'objet de l'événement (`"qui": "evenement"`).
+- Sélecteur `autour_de` : `{"qui": "tous", "objet": "pion_ou_empereur", "camp": "adverse", "autour_de": {"qui": "tous", "objet": "pion", "camp": "allie", "filtre": {"jeton": "jeton-arbre-gardien"}}}` désigne les pions et Empereurs adverses situés sur les 8 cases autour de vos Arbres (Mélène). Un pion voisin de plusieurs Arbres n'est désigné qu'une fois.
+- `invoquer` avec `"neuf": true` et un sélecteur de jetons dans `quoi` (Sanctuaire inviolable : « doublez vos jetons ») : pour chaque jeton désigné, `nombre` jetons neufs du même modèle (statistiques de base et mots-clés de `jetons.json`, pas une copie), chacun sur une case libre de `ou`, au choix du joueur. S'il manque de la place, il en pose autant que possible ; sans jeton ou sans case libre, le sort est refusé avant d'être payé.
+- `modifier_cout` avec `"monnaie": "dollars"` hors d'une aura (Inflation) : la hausse en dollars vaut aussi pour un effet joué avec une durée (`"joueur": "adversaire"`, `"duree": "jusqu_a_votre_prochain_tour"`), sur toutes les cartes du joueur visé, bâtiments et universelles compris. Elle s'ajoute aux hausses des auras (Erik De Fontaine).
+- Coût en effets avec un choix (Mer des Hommes) : `"cout": {"effets": [{"brique": "defausser", "joueur": "soi", "nombre": 1, "choix": "proprietaire"}]}` ; sans carte en main, l'actif est refusé.
+- Aura `zone_deploiement` avec `"cases": "adjacent_soi"` (L'Humanité, comme Le Sinathesïa) : les 4 cases en croix autour du pion sont des cases de pose pour son propriétaire, et suivent le pion quand il se déplace.
 
 ## Effets spéciaux
 

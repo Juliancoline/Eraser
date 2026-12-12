@@ -1,7 +1,8 @@
 // Un test par carte commune du deck Renanda : l'effet traduit (data/effets/renanda.json) fait ce que dit le texte.
 
 import { describe, expect, it } from 'vitest';
-import { appliquer, deplacementsPossibles, raisonNePeutPasActiver } from '../../src/moteur/partie.ts';
+import { estImmobilise } from '../../src/moteur/geometrie.ts';
+import { appliquer, ciblesPossibles, deplacementsPossibles, raisonNePeutPasActiver } from '../../src/moteur/partie.ts';
 import { DECKS, ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Etat, IdJoueur, Phase } from '../../src/moteur/types.ts';
 import { choisir, donnerCarte, fixerStats, jouer, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
@@ -47,11 +48,15 @@ function production(id: string, niveau: 1 | 2 | 3): { dollars: number; renanda: 
 const refus = (e: Etat, a: Action) => expect(() => appliquer(e, a)).toThrow(ErreurRegle);
 
 describe('Renanda : cartes communes', () => {
-  it('renanda-chevalier : après avoir attaqué, repousse sa cible d\'une case (pas un pion Ancré adverse)', () => {
-    const e = positionVide('combat');
-    const chevalier = poser(e, 'renanda-chevalier', 0, 3, 3);
+  it('renanda-chevalier (Pirate de la Baie) : Rapide ; après avoir attaqué, repousse sa cible d\'une case (pas un pion Ancré adverse)', () => {
+    let e = positionVide('combat');
+    const chevalier = poser(e, 'renanda-chevalier', 0, 3, 1);
+    expect(chevalier).toMatchObject({ atk: 2, pv: 4, motsCles: ['Rapide'] });
     const cible = poser(e, 'universelles-mercenaire', 1, 3, 4);
     fixerStats(e, cible, { pv: 5 });
+    // Rapide : son déplacement ne compte pas dans la limite du tour.
+    e = jouer(e, { type: 'deplacer', joueur: 0, pion: chevalier.uid, vers: { x: 3, y: 3 } });
+    expect(e.pionsDeplaces).not.toContain(chevalier.uid);
     let r = jouer(e, { type: 'attaquer', joueur: 0, pion: chevalier.uid, cible: { pion: cible.uid } });
     expect(pion(r, cible.uid)).toMatchObject({ x: 3, y: 5, pv: 3 });
 
@@ -74,113 +79,165 @@ describe('Renanda : cartes communes', () => {
     expect(pion(r, v3.uid)).toMatchObject({ x: 3, y: 4, pv: 3 });
   });
 
-  it('renanda-guerrier : à sa mort, un piège Bombe est posé sur sa case', () => {
+  it('renanda-guerrier (Roublard) : à sa mort, son propriétaire pose un piège Bombe sur la case de son choix', () => {
     let e = positionVide('combat');
     const attaquant = poser(e, 'renanda-chevalier', 0, 3, 3);
     fixerStats(e, attaquant, { atk: 5 });
     const guerrier = poser(e, 'renanda-guerrier', 1, 3, 4);
     expect(guerrier).toMatchObject({ atk: 4, pv: 3 });
-    const passant = poser(e, 'renanda-chevalier', 0, 1, 4);
+    const passant = poser(e, 'universelles-mercenaire', 0, 1, 2);
+    fixerStats(e, passant, { pv: 5 });
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: attaquant.uid, cible: { pion: guerrier.uid } });
     expect(pion(e, guerrier.uid)).toBeUndefined();
-    expect(e.pieges).toEqual([expect.objectContaining({ x: 3, y: 4, type: 'bombe', proprietaire: 1 })]);
+    // Le propriétaire du Roublard choisit : toute case libre hors des zones de déploiement, la sienne comprise.
+    expect(e.decision).toMatchObject({ joueur: 1 });
+    expect(e.decision!.options).toHaveLength(32 - 2);
+    option(e, { case: { x: 3, y: 4 } });
+    e = choisir(e, option(e, { case: { x: 1, y: 3 } }));
+    expect(e.pieges).toEqual([expect.objectContaining({ x: 1, y: 3, type: 'bombe', proprietaire: 1 })]);
     // Le premier pion qui y entre subit 3 dégâts et le piège disparaît.
-    e = jouer(e, { type: 'deplacer', joueur: 0, pion: passant.uid, vers: { x: 3, y: 4 } });
-    expect(pion(e, passant.uid)!.pv).toBe(1);
+    e = jouer(e, { type: 'deplacer', joueur: 0, pion: passant.uid, vers: { x: 1, y: 3 } });
+    expect(pion(e, passant.uid)!.pv).toBe(2);
     expect(e.pieges).toEqual([]);
   });
 
-  it('renanda-archer : peut se déplacer d\'une case après avoir attaqué, sans compter dans les 3 déplacements', () => {
+  it('renanda-archer (Arquebusier de la Baie) : Double attaque ; peut se déplacer d\'une case après avoir attaqué, sans compter dans les 3 déplacements', () => {
     let e = positionVide('combat');
     const archer = poser(e, 'renanda-archer', 0, 3, 2);
-    expect(archer).toMatchObject({ atk: 2, pv: 1 });
+    expect(archer).toMatchObject({ atk: 2, pv: 1, motsCles: ['Double attaque'] });
     const cible = poser(e, 'universelles-mercenaire', 1, 3, 6);
-    fixerStats(e, cible, { pv: 5 });
-    const autres = [0, 1, 2].map((x) => poser(e, 'renanda-chevalier', 0, x, 0));
+    fixerStats(e, cible, { pv: 10 });
+    const autres = [0, 1, 2].map((x) => poser(e, 'universelles-mercenaire', 0, x, 0));
     for (const p of autres) e = jouer(e, { type: 'deplacer', joueur: 0, pion: p.uid, vers: { x: p.x, y: 1 } });
     expect(deplacementsPossibles(e, archer.uid)).toEqual([]); // 3 pions déjà déplacés
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: archer.uid, cible: { pion: cible.uid } });
-    expect(pion(e, cible.uid)!.pv).toBe(3);
+    expect(pion(e, cible.uid)!.pv).toBe(8);
     // Après l'attaque : une case, pas plus.
     refus(e, { type: 'deplacer', joueur: 0, pion: archer.uid, vers: { x: 3, y: 4 } });
-    e = jouer(e, { type: 'deplacer', joueur: 0, pion: archer.uid, vers: { x: 4, y: 2 } });
-    expect(pion(e, archer.uid)).toMatchObject({ x: 4, y: 2 });
+    e = jouer(e, { type: 'deplacer', joueur: 0, pion: archer.uid, vers: { x: 3, y: 3 } });
+    expect(pion(e, archer.uid)).toMatchObject({ x: 3, y: 3 });
     expect(e.pionsDeplaces).toHaveLength(3);
     // Une seule fois par tour.
-    refus(e, { type: 'deplacer', joueur: 0, pion: archer.uid, vers: { x: 5, y: 2 } });
+    refus(e, { type: 'deplacer', joueur: 0, pion: archer.uid, vers: { x: 3, y: 4 } });
+    // Double attaque : sa seconde attaque reste possible après ce déplacement.
+    e = jouer(e, { type: 'attaquer', joueur: 0, pion: archer.uid, cible: { pion: cible.uid } });
+    expect(pion(e, cible.uid)!.pv).toBe(6);
+    refus(e, { type: 'attaquer', joueur: 0, pion: archer.uid, cible: { pion: cible.uid } });
+    refus(e, { type: 'deplacer', joueur: 0, pion: archer.uid, vers: { x: 3, y: 4 } });
   });
 
-  it('renanda-mecanicienne-de-bord : actif, déplace un pion allié adjacent d\'une case', () => {
+  it('renanda-mecanicienne-de-bord (Mécanicienne de bord) : actif, déplace d\'une case un pion ou un Empereur allié, où qu\'il soit', () => {
     let e = positionVide('actifs');
     const meca = poser(e, 'renanda-mecanicienne-de-bord', 0, 3, 3);
-    const allie = poser(e, 'universelles-mercenaire', 0, 4, 3);
-    poser(e, 'universelles-mercenaire', 1, 3, 4); // adverse adjacent : pas proposé
-    poser(e, 'universelles-mercenaire', 0, 4, 4); // allié en diagonale : pas adjacent
+    expect(meca).toMatchObject({ atk: 1, pv: 1 });
+    const allie = poser(e, 'universelles-mercenaire', 0, 6, 5); // loin : pas de limite de portée
+    const empereur = poser(e, 'empereur', 0, 0, 0, 'vrai');
+    const adverse = poser(e, 'universelles-mercenaire', 1, 3, 4);
     e = jouer(e, { type: 'activer', joueur: 0, source: meca.uid });
-    // Un seul allié adjacent : choisi d'office ; reste le choix de la case (pas (4,4), occupée).
-    expect(e.decision?.options).toHaveLength(2);
-    e = choisir(e, option(e, { case: { x: 5, y: 3 } }));
-    expect(pion(e, allie.uid)).toMatchObject({ x: 5, y: 3 });
+    const proposes = e.decision!.options.map((o) => ('pion' in o ? o.pion : ''));
+    expect(proposes.sort()).toEqual([meca.uid, allie.uid, empereur.uid].sort());
+    expect(proposes).not.toContain(adverse.uid);
+    e = choisir(e, option(e, { pion: allie.uid }));
+    expect(e.decision!.options).toHaveLength(4); // les 4 cases en croix
+    e = choisir(e, option(e, { case: { x: 7, y: 5 } }));
+    expect(pion(e, allie.uid)).toMatchObject({ x: 7, y: 5 });
+
+    // Un Empereur allié se déplace aussi.
+    let e2 = positionVide('actifs');
+    const m2 = poser(e2, 'renanda-mecanicienne-de-bord', 0, 3, 3);
+    const emp = poser(e2, 'empereur', 0, 0, 0, 'faux');
+    e2 = jouer(e2, { type: 'activer', joueur: 0, source: m2.uid });
+    e2 = choisir(e2, option(e2, { pion: emp.uid }));
+    e2 = choisir(e2, option(e2, { case: { x: 1, y: 0 } }));
+    expect(pion(e2, emp.uid)).toMatchObject({ x: 1, y: 0 });
   });
 
-  it('renanda-danseuse-mecanique : saute en L par-dessus les pions', () => {
-    const e = positionVide('combat');
+  it('renanda-danseuse-mecanique (Danseuse mécanique) : Rapide ; saute et attaque en L par-dessus les pions ; peut se déplacer après avoir attaqué', () => {
+    let e = positionVide('combat');
     const danseuse = poser(e, 'renanda-danseuse-mecanique', 0, 3, 1);
-    expect(danseuse).toMatchObject({ atk: 3, pv: 2 });
-    for (const [x, y] of [[3, 2], [2, 1], [4, 1], [3, 0], [4, 2], [2, 2]]) poser(e, 'universelles-mercenaire', 0, x, y);
+    expect(danseuse).toMatchObject({ atk: 3, pv: 2, motsCles: ['Rapide'] });
+    for (const [x, y] of [[2, 1], [4, 1], [3, 0], [4, 2], [2, 2]]) poser(e, 'universelles-mercenaire', 0, x, y);
+    const voisin = poser(e, 'universelles-mercenaire', 1, 3, 2); // au contact : hors de sa portée en L
+    const cible = poser(e, 'universelles-mercenaire', 1, 4, 3); // à un saut de cavalier, derrière des pions
+    fixerStats(e, cible, { pv: 10 });
     const arrivees = deplacementsPossibles(e, danseuse.uid).map((c) => `${c.x},${c.y}`).sort();
-    expect(arrivees).toEqual(['1,0', '1,2', '2,3', '4,3', '5,0', '5,2']);
+    expect(arrivees).toEqual(['1,0', '1,2', '2,3', '5,0', '5,2']);
+    expect(ciblesPossibles(e, danseuse.uid).pions).toEqual([cible.uid]);
+    expect(ciblesPossibles(e, danseuse.uid).pions).not.toContain(voisin.uid);
+    e = jouer(e, { type: 'attaquer', joueur: 0, pion: danseuse.uid, cible: { pion: cible.uid } });
+    expect(pion(e, cible.uid)!.pv).toBe(7);
+    // Elle a attaqué et peut encore se déplacer, sans compter dans la limite du tour (Rapide).
+    e = jouer(e, { type: 'deplacer', joueur: 0, pion: danseuse.uid, vers: { x: 2, y: 3 } });
+    expect(pion(e, danseuse.uid)).toMatchObject({ x: 2, y: 3 });
+    expect(e.pionsDeplaces).not.toContain(danseuse.uid);
   });
 
-  it('renanda-bombe-vivante : actif, se détruit et inflige 2 dégâts aux pions des 8 cases autour', () => {
+  it('renanda-bombe-vivante (Bombe vivante) : actif, se détruit ; à sa mort, 3 dégâts sur les 8 cases autour, Empereurs compris', () => {
     let e = positionVide('actifs');
     const bombe = poser(e, 'renanda-bombe-vivante', 0, 3, 3);
     expect(bombe).toMatchObject({ atk: 1, pv: 1 });
     const diag = poser(e, 'universelles-mercenaire', 1, 4, 4);
     const allie = poser(e, 'universelles-mercenaire', 0, 3, 2);
     const loin = poser(e, 'universelles-mercenaire', 1, 3, 5);
+    const empereur = poser(e, 'empereur', 1, 2, 3, 'faux');
     for (const p of [diag, allie, loin]) fixerStats(e, p, { pv: 5 });
     e = jouer(e, { type: 'activer', joueur: 0, source: bombe.uid });
     expect(pion(e, bombe.uid)).toBeUndefined();
-    expect(pion(e, diag.uid)!.pv).toBe(3);
-    expect(pion(e, allie.uid)!.pv).toBe(3);
+    expect(pion(e, diag.uid)!.pv).toBe(2);
+    expect(pion(e, allie.uid)!.pv).toBe(2);
     expect(pion(e, loin.uid)!.pv).toBe(5);
+    expect(pion(e, empereur.uid)!.pv).toBe(2);
   });
 
-  it('renanda-tourelle : pion bâtiment Explosif (4 ATK, portée 4 V)', () => {
+  it('renanda-tourelle (Canon de guerre) : Explosif, 4 ATK, 1 case de côté, portée 4 V ; ce n\'est plus un pion bâtiment', () => {
     let e = positionVide('combat');
     const tourelle = poser(e, 'renanda-tourelle', 0, 3, 1);
     expect(tourelle).toMatchObject({ atk: 4, pv: 2, motsCles: ['Explosif'] });
-    expect(tourelle.types).toContain('Pion bâtiment');
-    const cible = poser(e, 'universelles-mercenaire', 1, 3, 4);
-    const voisin = poser(e, 'universelles-mercenaire', 1, 2, 4);
-    const allie = poser(e, 'universelles-mercenaire', 0, 4, 4);
+    expect(tourelle.types).not.toContain('Pion bâtiment');
+    expect(deplacementsPossibles(e, tourelle.uid).map((c) => `${c.x},${c.y}`).sort()).toEqual(['2,1', '4,1']);
+    const cible = poser(e, 'universelles-mercenaire', 1, 3, 5);
+    const voisin = poser(e, 'universelles-mercenaire', 1, 2, 5);
+    const allie = poser(e, 'universelles-mercenaire', 0, 4, 5);
     for (const p of [cible, voisin, allie]) fixerStats(e, p, { pv: 10 });
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: tourelle.uid, cible: { pion: cible.uid } });
     expect([cible, voisin, allie].map((p) => pion(e, p.uid)!.pv)).toEqual([6, 6, 6]);
   });
 
-  it('renanda-abordeur : Rapide, se déplace sans consommer l\'un des 3 déplacements', () => {
+  it('renanda-abordeur (Abordeur) : Rapide ; chacune de ses attaques repousse sa cible de 3 cases', () => {
     let e = positionVide('combat');
     const abordeur = poser(e, 'renanda-abordeur', 0, 6, 1);
-    expect(abordeur).toMatchObject({ atk: 3, pv: 2, motsCles: ['Rapide'] });
-    for (const x of [0, 1, 2]) e = jouer(e, { type: 'deplacer', joueur: 0, pion: poser(e, 'renanda-chevalier', 0, x, 0).uid, vers: { x, y: 2 } });
-    e = jouer(e, { type: 'deplacer', joueur: 0, pion: abordeur.uid, vers: { x: 6, y: 3 } });
-    expect(pion(e, abordeur.uid)).toMatchObject({ x: 6, y: 3 });
+    expect(abordeur).toMatchObject({ atk: 1, pv: 6, motsCles: ['Rapide'] });
+    for (const x of [0, 1, 2]) e = jouer(e, { type: 'deplacer', joueur: 0, pion: poser(e, 'universelles-mercenaire', 0, x, 0).uid, vers: { x, y: 1 } });
+    // Rapide : il se déplace encore (3 cases de côté), hors de la limite du tour.
+    e = jouer(e, { type: 'deplacer', joueur: 0, pion: abordeur.uid, vers: { x: 3, y: 1 } });
+    expect(pion(e, abordeur.uid)).toMatchObject({ x: 3, y: 1 });
     expect(e.pionsDeplaces).not.toContain(abordeur.uid);
+    const cible = poser(e, 'universelles-mercenaire', 1, 3, 3);
+    fixerStats(e, cible, { pv: 5 });
+    const r = jouer(e, { type: 'attaquer', joueur: 0, pion: abordeur.uid, cible: { pion: cible.uid } });
+    expect(pion(r, cible.uid)).toMatchObject({ x: 3, y: 6, pv: 4 });
+
+    // Arrêtée devant un obstacle.
+    poser(e, 'universelles-mercenaire', 1, 3, 5);
+    const r2 = jouer(e, { type: 'attaquer', joueur: 0, pion: abordeur.uid, cible: { pion: cible.uid } });
+    expect(pion(r2, cible.uid)).toMatchObject({ x: 3, y: 4, pv: 4 });
   });
 
-  it('renanda-grappin : actif, attire vers lui un pion adverse en ligne droite à 3 cases ou moins', () => {
+  it('renanda-grappin (Sirène de l\'Océan Nash) : Magnétique ; actif, attire vers elle un pion adverse en ligne droite à 3 cases ou moins', () => {
     let e = positionVide('actifs');
     const grappin = poser(e, 'renanda-grappin', 0, 3, 2);
+    expect(grappin).toMatchObject({ atk: 1, pv: 3, motsCles: ['Magnétique'] });
     const proie = poser(e, 'universelles-mercenaire', 1, 3, 5);
     const cote = poser(e, 'universelles-mercenaire', 1, 6, 2);
     poser(e, 'universelles-mercenaire', 1, 0, 5); // hors ligne
+    expect(estImmobilise(e, pion(e, proie.uid)!)).toBe(false);
     e = jouer(e, { type: 'activer', joueur: 0, source: grappin.uid });
     expect(e.decision?.options).toHaveLength(2);
     e = choisir(e, option(e, { pion: proie.uid }));
     expect(pion(e, proie.uid)).toMatchObject({ x: 3, y: 3 });
     expect(pion(e, cote.uid)).toMatchObject({ x: 6, y: 2 });
+    // Magnétique : le pion adverse amené à son contact ne peut plus se déplacer.
+    expect(estImmobilise(e, pion(e, proie.uid)!)).toBe(true);
 
     // À 4 cases, hors d'atteinte : actif refusé.
     const e2 = positionVide('actifs');
@@ -189,7 +246,7 @@ describe('Renanda : cartes communes', () => {
     refus(e2, { type: 'activer', joueur: 0, source: g2.uid });
   });
 
-  it('renanda-contrebandiere : Camouflage ; actif, échange une carte de sa main contre une carte au hasard de la main adverse', () => {
+  it('renanda-contrebandiere (Contrebandière) : Camouflage ; actif, échange une carte de sa main contre une carte au hasard de la main adverse', () => {
     let e = positionVide('actifs');
     const contre = poser(e, 'renanda-contrebandiere', 0, 3, 3);
     expect(contre.motsCles).toContain('Camouflage');
@@ -209,7 +266,7 @@ describe('Renanda : cartes communes', () => {
     expect(pion(e2, cachee.uid)!.interdits).not.toContain('deplacer');
   });
 
-  it('renanda-chaine-d-ancre : le pion ciblé ne peut plus du tout se déplacer jusqu\'à la fin de son prochain tour (réponse de Julian)', () => {
+  it('renanda-chaine-d-ancre (Chaîne d\'ancre) : le pion ciblé ne peut plus du tout se déplacer jusqu\'à la fin de son prochain tour (réponse de Julian)', () => {
     let e = positionVide('jeu');
     const cible = poser(e, 'renanda-chevalier', 1, 3, 4);
     e = jouerCarte(e, 'renanda-chaine-d-ancre');
@@ -223,7 +280,7 @@ describe('Renanda : cartes communes', () => {
     expect(pion(e, cible.uid)!.deplacement.cases).toBe(3);
   });
 
-  it('renanda-poudre-noire : un pion allié gagne +1 ATK, puis piochez une carte', () => {
+  it('renanda-poudre-noire (Poudre noire) : un pion allié gagne +2 ATK, puis piochez une carte', () => {
     let e = positionVide('jeu');
     const allie = poser(e, 'universelles-mercenaire', 0, 3, 1);
     poser(e, 'universelles-mercenaire', 1, 3, 6);
@@ -231,13 +288,13 @@ describe('Renanda : cartes communes', () => {
     const main = e.joueurs[0].main.length;
     e = jouerCarte(e, 'renanda-poudre-noire');
     e = choisir(e, option(e, { deck: 'hera' }));
-    expect(pion(e, allie.uid)!.atk).toBe(3);
-    expect(pion(e, allie.uid)!.base.atk).toBe(3); // permanent
+    expect(pion(e, allie.uid)!.atk).toBe(4);
+    expect(pion(e, allie.uid)!.base.atk).toBe(4); // permanent
     expect(e.joueurs[0].main).toHaveLength(main + 1); // une carte piochée (la Poudre noire, donnée puis jouée, ne compte pas)
     expect(e.joueurs[0].main.at(-1)).toEqual(dessus);
   });
 
-  it('renanda-bombe : piège Bombe hors des zones de déploiement, 3 dégâts au premier pion qui y entre', () => {
+  it('renanda-bombe (Bombe) : piège Bombe hors des zones de déploiement, 3 dégâts au premier pion qui y entre', () => {
     let e = positionVide('jeu');
     e = jouerCarte(e, 'renanda-bombe');
     expect(e.decision!.options).toHaveLength(32); // rangées 3 à 6 seulement
@@ -251,7 +308,7 @@ describe('Renanda : cartes communes', () => {
     expect(e.pieges).toEqual([]);
   });
 
-  it('renanda-jet-de-vapeur : repousse tous les pions adverses de 2 cases vers leur camp', () => {
+  it('renanda-jet-de-vapeur (Jet de vapeur) : repousse tous les pions adverses de 2 cases vers leur camp', () => {
     let e = positionVide('jeu');
     const a = poser(e, 'universelles-mercenaire', 1, 3, 4);
     const b = poser(e, 'universelles-mercenaire', 1, 3, 5);
@@ -267,7 +324,7 @@ describe('Renanda : cartes communes', () => {
     expect(pion(e, allie.uid)).toMatchObject({ x: 5, y: 3 });
   });
 
-  it('renanda-telepherique : échange la position de vos deux Empereurs', () => {
+  it('renanda-telepherique (Téléphérique) : échange la position de vos deux Empereurs', () => {
     let e = positionVide('jeu');
     const vrai = poser(e, 'empereur', 0, 3, 0, 'vrai');
     const faux = poser(e, 'empereur', 0, 6, 1, 'faux');
@@ -279,7 +336,7 @@ describe('Renanda : cartes communes', () => {
     expect(pion(e, faux.uid)).toMatchObject({ x: 3, y: 0 });
   });
 
-  it('renanda-harnais-volant : un pion allié gagne Vol et +1 déplacement, puis piochez une carte', () => {
+  it('renanda-harnais-volant (Harnais volant) : un pion allié gagne Vol et +1 déplacement, puis piochez une carte', () => {
     let e = positionVide('jeu');
     const allie = poser(e, 'universelles-mercenaire', 0, 3, 1); // déplacement 2 V
     poser(e, 'universelles-mercenaire', 0, 3, 2);
@@ -294,7 +351,7 @@ describe('Renanda : cartes communes', () => {
     expect(deplacementsPossibles(e, allie.uid)).toContainEqual({ x: 3, y: 4 }); // par-dessus le pion en (3,2)
   });
 
-  it('renanda-dynamite : inflige 5 dégâts à un bâtiment adverse', () => {
+  it('renanda-dynamite (Dynamite) : inflige 5 dégâts à un bâtiment adverse', () => {
     let e = positionVide('jeu');
     const adverse = poserBatiment(e, 'renanda-port-franc', 1, 2);
     const allie = poserBatiment(e, 'renanda-port-franc', 0, 2);
@@ -304,20 +361,33 @@ describe('Renanda : cartes communes', () => {
     expect(e.batiments.find((b) => b.uid === allie.uid)!.pv).toBe(10);
   });
 
-  it('renanda-baril-de-peste : piège, 2 dégâts au premier pion qui y entre et sa case devient infectée', () => {
-    let e = positionVide('jeu');
-    e = jouerCarte(e, 'renanda-baril-de-peste');
-    e = choisir(e, option(e, { case: { x: 2, y: 4 } }));
-    expect(e.pieges).toEqual([expect.objectContaining({ x: 2, y: 4, type: 'baril' })]);
-    const passant = poser(e, 'renanda-chevalier', 1, 2, 5);
-    e = jusqua(e, 'combat', 1);
-    e = jouer(e, { type: 'deplacer', joueur: 1, pion: passant.uid, vers: { x: 2, y: 4 } });
-    expect(pion(e, passant.uid)!.pv).toBe(2);
-    expect(e.casesInfectees).toContainEqual({ x: 2, y: 4 });
-    expect(e.pieges).toEqual([]);
+  it('renanda-baril-de-peste (Poison) : 1 dégât à un pion ou à un Empereur ; s\'il a visé un Empereur, le sort revient en main à la fin du tour', () => {
+    const depart = positionVide('jeu');
+    const soldat = poser(depart, 'universelles-mercenaire', 1, 3, 5);
+    const empereur = poser(depart, 'empereur', 1, 4, 7, 'vrai');
+    const poisons = (e: Etat, ou: 'main' | 'cimetiere') => e.joueurs[0][ou].filter((c) => c.modele === 'renanda-baril-de-peste').length;
+
+    // Sur un pion : le sort reste au cimetière.
+    let e = jouerCarte(structuredClone(depart), 'renanda-baril-de-peste');
+    expect(e.decision!.options).toHaveLength(2);
+    e = choisir(e, option(e, { pion: soldat.uid }));
+    expect(pion(e, soldat.uid)!.pv).toBe(1);
+    e = jusqua(e, 'pioche', 1);
+    expect([poisons(e, 'main'), poisons(e, 'cimetiere')]).toEqual([0, 1]);
+
+    // Sur un Empereur : au cimetière pendant le tour, de retour en main à la fin du tour.
+    e = jouerCarte(structuredClone(depart), 'renanda-baril-de-peste');
+    e = choisir(e, option(e, { pion: empereur.uid }));
+    expect(pion(e, empereur.uid)!.pv).toBe(4);
+    expect([poisons(e, 'main'), poisons(e, 'cimetiere')]).toEqual([0, 1]);
+    e = jusqua(e, 'pioche', 1);
+    expect([poisons(e, 'main'), poisons(e, 'cimetiere')]).toEqual([1, 0]);
+    // Il se rejoue au tour suivant, et ne revient qu'une fois par lancer.
+    e = jusqua(e, 'pioche', 0);
+    expect([poisons(e, 'main'), poisons(e, 'cimetiere')]).toEqual([1, 0]);
   });
 
-  it('renanda-treuil-du-port : production 1 / 2 / 3 faveurs Renanda ; actif, attire ou repousse de 2 cases un pion de sa colonne', () => {
+  it('renanda-treuil-du-port (Kraken) : production 1 / 2 / 3 faveurs Renanda ; actif, attire ou repousse de 2 cases un pion de sa colonne', () => {
     expect(production('renanda-treuil-du-port', 1)).toEqual({ dollars: 0, renanda: 1 });
     expect(production('renanda-treuil-du-port', 3)).toEqual({ dollars: 0, renanda: 3 });
     let e = positionVide('actifs');
@@ -334,19 +404,25 @@ describe('Renanda : cartes communes', () => {
     expect(pion(e, cible.uid)).toMatchObject({ x: 2, y: 2 });
   });
 
-  it('renanda-batterie-cotiere : production 1 / 2 / 3 faveurs Renanda ; actif, 1 dégât à tous les pions adverses de sa colonne', () => {
+  it('renanda-batterie-cotiere (Bateau pirate) : production 1 / 2 / 3 faveurs Renanda ; actif, 1 dégât au premier pion adverse de sa colonne', () => {
     expect(production('renanda-batterie-cotiere', 2)).toEqual({ dollars: 0, renanda: 2 });
     let e = positionVide('actifs');
     const batterie = poserBatiment(e, 'renanda-batterie-cotiere', 0, 2);
-    const a = poser(e, 'universelles-mercenaire', 1, 2, 3);
-    const b = poser(e, 'universelles-mercenaire', 1, 2, 6);
-    const ailleurs = poser(e, 'universelles-mercenaire', 1, 3, 3);
     const allie = poser(e, 'universelles-mercenaire', 0, 2, 1);
+    const premier = poser(e, 'universelles-mercenaire', 1, 2, 3);
+    const second = poser(e, 'universelles-mercenaire', 1, 2, 6);
+    const ailleurs = poser(e, 'universelles-mercenaire', 1, 3, 2);
     e = jouer(e, { type: 'activer', joueur: 0, source: batterie.uid });
-    expect([a, b, ailleurs, allie].map((p) => pion(e, p.uid)!.pv)).toEqual([1, 1, 2, 2]);
+    expect([allie, premier, second, ailleurs].map((p) => pion(e, p.uid)!.pv)).toEqual([2, 1, 2, 2]);
+
+    // Aucun pion adverse dans la colonne : actif refusé.
+    const e2 = positionVide('actifs');
+    const b2 = poserBatiment(e2, 'renanda-batterie-cotiere', 0, 2);
+    poser(e2, 'universelles-mercenaire', 1, 3, 3);
+    refus(e2, { type: 'activer', joueur: 0, source: b2.uid });
   });
 
-  it('renanda-arsenal-du-port : production 1 / 2 / 3 faveurs Renanda ; actif, payez 2 faveurs Renanda pour poser une Bombe dans sa colonne', () => {
+  it('renanda-arsenal-du-port (Poi) : production 1 / 2 / 3 faveurs Renanda ; actif, payez 2 faveurs Renanda pour poser un piège Bombe', () => {
     expect(production('renanda-arsenal-du-port', 1)).toEqual({ dollars: 0, renanda: 1 });
     let e = positionVide('actifs');
     const arsenal = poserBatiment(e, 'renanda-arsenal-du-port', 0, 5);
@@ -355,12 +431,12 @@ describe('Renanda : cartes communes', () => {
     e.joueurs[0].faveurs.renanda = 3;
     e = jouer(e, { type: 'activer', joueur: 0, source: arsenal.uid });
     expect(e.joueurs[0].faveurs.renanda).toBe(1);
-    expect(e.decision!.options.map((o) => ('case' in o ? `${o.case.x},${o.case.y}` : ''))).toEqual(['5,2', '5,3', '5,4', '5,5']);
-    e = choisir(e, option(e, { case: { x: 5, y: 4 } }));
-    expect(e.pieges).toEqual([expect.objectContaining({ x: 5, y: 4, type: 'bombe', proprietaire: 0 })]);
+    expect(e.decision!.options).toHaveLength(32); // toute case libre hors des zones de déploiement
+    e = choisir(e, option(e, { case: { x: 1, y: 4 } }));
+    expect(e.pieges).toEqual([expect.objectContaining({ x: 1, y: 4, type: 'bombe', proprietaire: 0 })]);
   });
 
-  it('renanda-salle-des-machines : 1 reroll au début du tour ; actif, un pion allié utilise son actif une seconde fois', () => {
+  it('renanda-salle-des-machines (Baie des confédérés) : 1 reroll au début du tour ; actif, un pion allié utilise son actif une seconde fois', () => {
     expect(production('renanda-salle-des-machines', 3)).toEqual({ dollars: 0, renanda: 0, rerolls: 1 });
     let e = positionVide('actifs');
     const salle = poserBatiment(e, 'renanda-salle-des-machines', 0, 0);
@@ -372,20 +448,25 @@ describe('Renanda : cartes communes', () => {
     e = choisir(e, option(e, { case: { x: 5, y: 3 } }));
     expect(raisonNePeutPasActiver(e, meca.uid)).not.toBeNull(); // actif déjà utilisé
     e = jouer(e, { type: 'activer', joueur: 0, source: salle.uid });
-    // Seule la Mécanicienne a un actif, et seul b lui est encore adjacent : choisis d'office. Reste la case.
+    // Seule la Mécanicienne a un actif : choisie d'office. Restent le pion à déplacer et sa case.
+    e = choisir(e, option(e, { pion: b.uid }));
     e = choisir(e, option(e, { case: { x: 1, y: 3 } }));
     expect(pion(e, b.uid)).toMatchObject({ x: 1, y: 3 });
     expect(pion(e, a.uid)).toMatchObject({ x: 5, y: 3 });
   });
 
-  it('renanda-chantier-naval : 1 reroll au début du tour ; actif, un pion allié de sa colonne gagne Vol jusqu\'à votre prochain tour', () => {
-    expect(production('renanda-chantier-naval', 2)).toEqual({ dollars: 0, renanda: 0, rerolls: 1 });
+  it('renanda-chantier-naval (Citadelle des Nuages) : production 1 / 2 / 3 $ ; actif, un pion allié gagne Vol jusqu\'à votre prochain tour', () => {
+    expect(production('renanda-chantier-naval', 2)).toEqual({ dollars: 2, renanda: 0 });
     let e = positionVide('actifs');
     const chantier = poserBatiment(e, 'renanda-chantier-naval', 0, 4);
-    const allie = poser(e, 'universelles-mercenaire', 0, 4, 2);
-    poser(e, 'universelles-mercenaire', 0, 5, 2); // autre colonne
+    const allie = poser(e, 'universelles-mercenaire', 0, 0, 2); // hors de la colonne du bâtiment : n'importe quel pion allié
+    const autre = poser(e, 'universelles-mercenaire', 0, 5, 2);
+    poser(e, 'universelles-mercenaire', 1, 4, 5);
     e = jouer(e, { type: 'activer', joueur: 0, source: chantier.uid });
+    expect(e.decision!.options).toHaveLength(2); // vos pions seulement
+    e = choisir(e, option(e, { pion: allie.uid }));
     expect(pion(e, allie.uid)!.motsCles).toContain('Vol');
+    expect(pion(e, autre.uid)!.motsCles).not.toContain('Vol');
     e = jusqua(e, 'combat', 1);
     expect(pion(e, allie.uid)!.motsCles).toContain('Vol');
     e = jusqua(e, 'jeu', 0);
