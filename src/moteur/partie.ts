@@ -7,7 +7,7 @@ import { compositionDeck, JETONS, modele } from './cartes.ts';
 import { capacitesDe, deplacementsMax, limiteActifs, recalculer } from './derive.ts';
 import {
   apresPioche, casesTraversees, consommerReductions, coutCarte, coutDe, creerPion, declencher, decksAutorises, entrerCases,
-  expirer, lancer, payer, peutPayer, pionDepuisJeton, pionDepuisModele, repondre, resoudre, uid,
+  expirer, lancer, payer, peutPayer, pionDepuisJeton, pionDepuisModele, repondre, resoudre, retoursEnMain, uid,
 } from './effets.ts';
 import type { Cout } from './effets.ts';
 import {
@@ -417,11 +417,14 @@ function finTourOuDefausse(e: Etat): Evenement[] {
 /** Après les capacités « à la fin du tour » : défausse si la main dépasse la limite, sinon tour suivant. */
 function suiteFinTour(e: Etat): Evenement[] {
   delete e.finTourEnCours;
+  // Les sorts qui reviennent en main à la fin du tour (Poison) reviennent avant la défausse au-delà de la limite.
+  const evenements: Evenement[] = [];
+  retoursEnMain(e, evenements);
   if (e.joueurs[e.joueurActif].main.length > e.options.tailleMainMax) {
     e.phase = 'defausse';
-    return [{ type: 'phase', phase: 'defausse' }];
+    return [...evenements, { type: 'phase', phase: 'defausse' }];
   }
-  return finTour(e);
+  return [...evenements, ...finTour(e)];
 }
 
 function defausser(e: Etat, j: IdJoueur, uids: string[]): Evenement[] {
@@ -699,8 +702,8 @@ export function raisonNePeutPasAttaquer(e: Etat, p: Pion): string | null {
   if (!enPhase(e, 'combat')) return 'Les attaques se font en phase de combat.';
   if (p.proprietaire !== e.joueurActif) return 'Pion adverse.';
   if (p.interdits.includes('attaquer')) return 'Ce pion ne peut pas attaquer.';
+  // Le déplacement d'une case après une attaque (Arquebusier de la Baie) n'empêche pas une seconde attaque (Double attaque).
   if (p.attaques >= attaquesMax(p)) return 'Plus d\'attaque disponible ce tour.';
-  if (p.deplaceApresAttaque) return 'Il s\'est déplacé après avoir attaqué.';
   return null;
 }
 
@@ -774,6 +777,9 @@ function attaquer(e: Etat, j: IdJoueur, id: string, cibleBrute: { pion: string }
   const cible = cibleBrute;
   const valide = 'pion' in cible ? possibles.pions.includes(cible.pion) : possibles.batiments.includes(cible.batiment);
   if (!valide) throw new ErreurRegle('Cible hors de portée ou hors de la ligne de tir.');
+  // Cases de la cible au moment du coup : gardées pour « après l'attaque », même si elle en meurt (Traqueur de la meute).
+  const visee = 'pion' in cible ? e.pions.find((q) => q.uid === cible.pion) : undefined;
+  const casesCibleAttaque = visee ? casesDu(visee) : [];
   const evenements = resoudreAttaque(e, p, cible);
   // Déclencheurs : après l'attaque, dégâts infligés, attaque d'un allié.
   for (const ev of evenements) {
@@ -781,7 +787,7 @@ function attaquer(e: Etat, j: IdJoueur, id: string, cibleBrute: { pion: string }
     const auteur = e.pions.find((q) => q.uid === ev.source && q.pv > 0);
     if (auteur) declencher(e, auteur, 'inflige_degats', evenements, { contexte: { evenement: { pion: ev.victime } } });
   }
-  if (p.pv > 0) declencher(e, p, 'apres_attaque', evenements, { contexte: { cibleAttaque: cible } });
+  if (p.pv > 0) declencher(e, p, 'apres_attaque', evenements, { contexte: { cibleAttaque: cible, casesCibleAttaque } });
   for (const q of e.pions) if (q.proprietaire === j && q !== p) declencher(e, q, 'allie_attaque', evenements, { contexte: { evenement: { pion: p.uid } } });
   return evenements;
 }

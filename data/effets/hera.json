@@ -1,7 +1,7 @@
 {
   "hera-chevalier": {
     "statut": "traduite",
-    "empreinte": "73fe6e59",
+    "empreinte": "d7d74949",
     "mots_cles": [],
     "capacites": [
       {
@@ -11,17 +11,16 @@
             "brique": "modifier_stats",
             "cible": {
               "qui": "tous",
-              "objet": "pion",
+              "objet": "pion_ou_empereur",
               "camp": "allie",
               "filtre": {
-                "type": "Corrompu",
                 "sauf_soi": true
               }
             },
-            "atk": 1,
-            "non_cumulable": true
+            "atk": 1
           }
-        ]
+        ],
+        "note": "Le texte ne limite plus le bonus aux Corrompus ni à un seul Chef de guerre : deux Chefs de guerre donnent +2."
       }
     ]
   },
@@ -55,7 +54,7 @@
   },
   "hera-repandeur-de-peste": {
     "statut": "traduite",
-    "empreinte": "acb0ff8a",
+    "empreinte": "0af149f0",
     "mots_cles": [],
     "capacites": [
       {
@@ -112,7 +111,7 @@
   },
   "hera-arpenteur-de-la-fange": {
     "statut": "traduite",
-    "empreinte": "8a16734f",
+    "empreinte": "b0b3b309",
     "mots_cles": [],
     "capacites": [
       {
@@ -124,9 +123,7 @@
           {
             "brique": "modifier_stats",
             "cible": "soi",
-            "atk": 1,
-            "pv": 1,
-            "max_cumul": 4
+            "pv": 1
           }
         ]
       }
@@ -153,24 +150,35 @@
   },
   "hera-mage-de-sang": {
     "statut": "traduite",
-    "empreinte": "25c02745",
+    "empreinte": "a142aea9",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "elimine",
+        "condition": {
+          "objet": "pion"
+        },
+        "effets": [
+          {
+            "brique": "infecter",
+            "cases": {
+              "qui": "cible_precedente",
+              "objet": "case"
+            }
+          }
+        ],
+        "note": "« Sa case » : la case du pion éliminé."
+      }
+    ]
+  },
+  "hera-chair-recousue": {
+    "statut": "traduite",
+    "empreinte": "8ff51ba5",
+    "question": "Le texte saisi disait « Passif » : est-ce un actif, et le pion soigné doit-il être proche ?",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "actif",
-        "cout": {
-          "effets": [
-            {
-              "brique": "infliger",
-              "cible": {
-                "qui": "choix",
-                "objet": "pion",
-                "camp": "allie"
-              },
-              "valeur": 3
-            }
-          ]
-        },
         "effets": [
           {
             "brique": "soigner",
@@ -179,37 +187,26 @@
               "objet": "pion",
               "camp": "allie",
               "filtre": {
-                "sauf_cible_precedente": true
+                "sauf_soi": true
               }
             },
-            "valeur": 3
-          }
-        ]
-      }
-    ]
-  },
-  "hera-chair-recousue": {
-    "statut": "traduite",
-    "empreinte": "1dcfca16",
-    "mots_cles": [
-      "Riposte"
-    ],
-    "capacites": [
-      {
-        "declencheur": "debut_tour",
-        "effets": [
+            "valeur": 2
+          },
           {
-            "brique": "soigner",
+            "brique": "infliger",
             "cible": "soi",
-            "valeur": 1
+            "valeur": 2
           }
-        ]
+        ],
+        "note": "Réponse de Julian : un actif, sur n'importe quel pion allié, sans limite de distance. Le pion à soigner est choisi d'abord (sans autre pion allié, l'actif est refusé), puis le Sac de chair subit ses 2 dégâts."
       }
-    ]
+    ],
+    "reponse": "C'est un Actif, sur n'importe quel pion allié (pas de limite de distance)."
   },
   "hera-saignee": {
-    "statut": "traduite",
-    "empreinte": "16e24cb8",
+    "statut": "a_relire",
+    "empreinte": "feb68cdd",
+    "question": "La cible est-elle libre ? Interprétation retenue : n'importe quel pion ou Empereur, allié ou adverse (Corrompus compris) ; la case n'est infectée que si la cible meurt de ces dégâts, et jamais dans une zone de déploiement.",
     "mots_cles": [],
     "capacites": [
       {
@@ -219,11 +216,8 @@
             "brique": "infliger",
             "cible": {
               "qui": "choix",
-              "objet": "pion",
-              "camp": "tous",
-              "filtre": {
-                "sans_type": "Corrompu"
-              }
+              "objet": "pion_ou_empereur",
+              "camp": "tous"
             },
             "valeur": 3
           },
@@ -231,8 +225,10 @@
             "brique": "infecter",
             "cases": {
               "qui": "cible_precedente",
-              "objet": "case",
-              "zone": "case_de_soi"
+              "objet": "case"
+            },
+            "condition": {
+              "cible_precedente_morte": true
             }
           }
         ]
@@ -240,32 +236,20 @@
     ]
   },
   "hera-fievre": {
-    "statut": "traduite",
-    "empreinte": "65a43992",
+    "statut": "a_relire",
+    "empreinte": "d3c2a7e4",
+    "question": "Quelles cases ? Interprétation retenue : trois cases au choix du joueur, n'importe où sur le plateau hors des zones de déploiement (occupées ou non), sans condition de distance.",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "donner_capacite",
-            "cible": {
+            "brique": "infecter",
+            "cases": {
               "qui": "choix",
-              "objet": "pion",
-              "camp": "adverse"
-            },
-            "capacite": {
-              "declencheur": "debut_tour",
-              "effets": [
-                {
-                  "brique": "perdre_pv",
-                  "cible": "soi",
-                  "valeur": 1
-                }
-              ]
-            },
-            "duree": {
-              "tours_adverses": 3
+              "objet": "case",
+              "nombre": 3
             }
           }
         ]
@@ -274,7 +258,7 @@
   },
   "hera-rite-de-vigueur": {
     "statut": "traduite",
-    "empreinte": "fe37cd53",
+    "empreinte": "0bab0b7b",
     "mots_cles": [],
     "capacites": [
       {
@@ -288,6 +272,14 @@
               "camp": "allie"
             },
             "mot_cle": "Rapide"
+          },
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "cible_precedente",
+              "objet": "pion_ou_empereur"
+            },
+            "mot_cle": "Riposte"
           }
         ]
       }
@@ -295,7 +287,7 @@
   },
   "hera-elixir-de-corruption": {
     "statut": "traduite",
-    "empreinte": "705e7a5d",
+    "empreinte": "87309347",
     "mots_cles": [],
     "capacites": [
       {
@@ -391,7 +383,7 @@
   },
   "hera-maree-de-goules": {
     "statut": "traduite",
-    "empreinte": "3f3e7144",
+    "empreinte": "b278839a",
     "mots_cles": [],
     "capacites": [
       {
@@ -409,35 +401,30 @@
   },
   "hera-charnier": {
     "statut": "traduite",
-    "empreinte": "d21f26d7",
+    "empreinte": "fbb88afa",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "reprendre_en_main",
-            "source": "cimetiere",
-            "filtre": {
-              "categorie": "Pion",
-              "type": "Corrompu"
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion_ou_empereur",
+              "camp": "allie"
             },
-            "choix": "joueur"
-          },
-          {
-            "brique": "infecter",
-            "cases": {
-              "qui": "choix",
-              "objet": "case"
-            }
+            "atk": 1,
+            "pv": 1
           }
-        ]
+        ],
+        "note": "« Octroie » : bonus permanent, pour les pions et Empereurs en jeu au moment du sort."
       }
     ]
   },
   "hera-chapelle-des-goules": {
     "statut": "traduite",
-    "empreinte": "582b5f07",
+    "empreinte": "009d4be1",
     "mots_cles": [],
     "capacites": [
       {
@@ -473,7 +460,7 @@
   },
   "hera-fosse-aux-cadavres": {
     "statut": "traduite",
-    "empreinte": "ddd552d8",
+    "empreinte": "463315ba",
     "mots_cles": [],
     "capacites": [
       {
@@ -507,9 +494,10 @@
           {
             "brique": "piocher",
             "nombre": 1,
-            "deck": "choix"
+            "deck": "aleatoire"
           }
-        ]
+        ],
+        "note": "Deck tiré parmi ceux où le joueur a le droit de piocher ; il prend la carte du dessus."
       }
     ]
   },
@@ -548,7 +536,7 @@
   },
   "hera-cuves-de-sang": {
     "statut": "traduite",
-    "empreinte": "bb01c3a5",
+    "empreinte": "a49da75f",
     "mots_cles": [],
     "capacites": [
       {
@@ -556,11 +544,12 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "reroll",
-            "valeur": 1
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
           }
-        ],
-        "note": "Demande de Julian du 10/12/2026 : 1 reroll au lieu de la production de dollars, quel que soit le niveau."
+        ]
       },
       {
         "declencheur": "actif",
@@ -580,7 +569,7 @@
   },
   "hera-autel-du-sacrifice": {
     "statut": "traduite",
-    "empreinte": "3149630f",
+    "empreinte": "202f6a93",
     "mots_cles": [],
     "capacites": [
       {
@@ -603,7 +592,7 @@
               "cible": {
                 "qui": "choix",
                 "objet": "empereur",
-                "camp": "tous"
+                "camp": "allie"
               },
               "valeur": 1
             }
@@ -613,17 +602,20 @@
           {
             "brique": "gagner",
             "ressource": "faveur",
-            "deck": "hera",
+            "deck": "aleatoire",
             "valeur": 2
           }
-        ]
+        ],
+        "note": "Un de vos Empereurs au choix (bluff possible). Deux faveurs, chacune tirée séparément parmi les 4 decks."
       }
     ]
   },
   "hera-porteur-d-hepo": {
     "statut": "traduite",
-    "empreinte": "e7947618",
-    "mots_cles": [],
+    "empreinte": "93af9a4e",
+    "mots_cles": [
+      "Vol"
+    ],
     "capacites": [
       {
         "declencheur": "entre_sur_case",
@@ -641,32 +633,21 @@
     ]
   },
   "hera-molosse-pestilent": {
-    "statut": "traduite",
-    "empreinte": "710c76b9",
-    "mots_cles": [],
+    "statut": "a_relire",
+    "empreinte": "8ac7244f",
+    "question": "« Peut se déplacer de nouveau » : interprétation retenue : l'actif donne à la Bête un déplacement de plus ce tour (deux déplacements en tout), qu'elle l'utilise avant ou après son premier déplacement ; comme pour tout actif, elle ne peut plus l'utiliser une fois qu'elle a attaqué.",
+    "mots_cles": [
+      "Rapide",
+      "Vol"
+    ],
     "capacites": [
       {
-        "declencheur": "inflige_degats",
+        "declencheur": "actif",
         "effets": [
           {
-            "brique": "donner_capacite",
-            "cible": {
-              "qui": "evenement",
-              "objet": "pion"
-            },
-            "capacite": {
-              "declencheur": "debut_tour",
-              "effets": [
-                {
-                  "brique": "perdre_pv",
-                  "cible": "soi",
-                  "valeur": 1
-                }
-              ]
-            },
-            "duree": {
-              "tours_adverses": 1
-            }
+            "brique": "agir_de_nouveau",
+            "cible": "soi",
+            "deplacement": true
           }
         ]
       }
@@ -674,7 +655,7 @@
   },
   "hera-enfant-de-la-fange": {
     "statut": "traduite",
-    "empreinte": "b5d39915",
+    "empreinte": "4e9b96f9",
     "mots_cles": [],
     "capacites": [
       {
@@ -684,21 +665,20 @@
             "brique": "fixer_stats",
             "cible": "soi",
             "atk": {
-              "compteur": "cases_infectees",
-              "max": 8
+              "compteur": "cases_infectees"
             },
             "pv": {
-              "compteur": "cases_infectees",
-              "max": 8
+              "compteur": "cases_infectees"
             }
           }
-        ]
+        ],
+        "note": "Fixé à l'arrivée seulement, sans plafond. Sans case infectée : 0 PV, il meurt aussitôt."
       }
     ]
   },
   "hera-flagellant": {
     "statut": "traduite",
-    "empreinte": "7d565d48",
+    "empreinte": "7eeac888",
     "mots_cles": [],
     "capacites": [
       {
@@ -712,7 +692,7 @@
                 "objet": "empereur",
                 "camp": "allie"
               },
-              "valeur": 2
+              "valeur": 3
             }
           ]
         },
@@ -723,7 +703,8 @@
             "atk": 3,
             "pv": 3
           }
-        ]
+        ],
+        "note": "« Votre Empereur » : un de vos Empereurs, au choix (bluff possible), comme le Pacte de sang."
       }
     ]
   },
@@ -744,8 +725,9 @@
     ]
   },
   "hera-traqueur-de-la-meute": {
-    "statut": "traduite",
-    "empreinte": "d94f9df0",
+    "statut": "a_relire",
+    "empreinte": "a05f3671",
+    "question": "Dans quel sens le Traqueur avance-t-il ? Interprétation retenue : après chaque attaque, la cible est repoussée d'une case (si rien ne la bloque et si elle n'est pas Ancrée), puis le Traqueur avance d'une case vers elle si cette case est libre ; si la cible est morte, il avance sur la case qu'elle occupait.",
     "mots_cles": [
       "Double attaque"
     ],
@@ -761,6 +743,12 @@
             },
             "cases": 1,
             "direction": "loin_de_source"
+          },
+          {
+            "brique": "avancer",
+            "cible": "soi",
+            "cases": 1,
+            "vers": "cible_attaque"
           }
         ]
       }
@@ -768,44 +756,48 @@
   },
   "hera-augure-des-charognes": {
     "statut": "traduite",
-    "empreinte": "daef82cc",
+    "empreinte": "379bd56f",
     "mots_cles": [],
     "capacites": [
       {
-        "declencheur": "pion_meurt",
-        "condition": {
-          "sur_case_infectee": true
-        },
-        "limite_par_tour": 1,
+        "declencheur": "actif",
         "effets": [
           {
-            "brique": "piocher",
+            "brique": "invoquer",
+            "quoi": "jeton-goule",
             "nombre": 1,
-            "deck": "choix"
+            "ou": "zone_deploiement"
           }
         ]
       }
     ]
   },
   "hera-peste-noire": {
-    "statut": "traduite",
-    "empreinte": "7f54441f",
+    "statut": "a_relire",
+    "empreinte": "33d6a1a2",
+    "question": "« Votre Empereur », « pioche une carte » : interprétation retenue : vous choisissez un de vos Empereurs (bluff possible) ; il garde ce passif jusqu'à la fin de la partie ; chaque fois qu'il subit des dégâts (même mortels, pas ceux qu'un Bouclier annule), vous prenez la carte du dessus d'un deck de votre choix. Joué deux fois sur le même Empereur : deux cartes par blessure.",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "infliger",
+            "brique": "donner_capacite",
             "cible": {
-              "qui": "tous",
-              "objet": "pion",
-              "camp": "tous",
-              "filtre": {
-                "sans_type": "Corrompu"
-              }
+              "qui": "choix",
+              "objet": "empereur",
+              "camp": "allie"
             },
-            "valeur": 2
+            "capacite": {
+              "declencheur": "subit_degats",
+              "effets": [
+                {
+                  "brique": "piocher",
+                  "nombre": 1,
+                  "deck": "choix"
+                }
+              ]
+            }
           }
         ]
       }
@@ -889,27 +881,33 @@
     "reponse": "Non, il faut choisir un empereur et un empereur adverse. Tu peux bluffer."
   },
   "hera-marionnettes-de-chair": {
-    "statut": "effet_special",
-    "empreinte": "2517f16c",
+    "statut": "traduite",
+    "empreinte": "51336b4e",
+    "question": "Les pions immobiles et les pions bâtiments avancent-ils aussi ?",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "special",
-            "gestionnaire": "hera-marionnettes-de-chair",
-            "resume": "Pendant le prochain tour adverse, c'est vous qui effectuez la phase de déplacements de l'adversaire."
+            "brique": "avancer",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie"
+            },
+            "cases": 3,
+            "immobiles": true
           }
-        ]
+        ],
+        "note": "Réponse de Julian : tous vos pions, même immobiles (pions bâtiments compris), avancent de 3 cases et s'arrêtent au premier obstacle. Les Empereurs ne sont pas des pions : ils ne bougent pas."
       }
     ],
-    "question": "La prise de contrôle couvre-t-elle seulement les déplacements de la phase 4, ou aussi les attaques ? Interprétation retenue : seulement les déplacements (jusqu'à 3 pions adverses, Empereurs compris) ; l'adversaire garde ses attaques.",
-    "reponse": "Je confirme ton interprétation."
+    "reponse": "Tous vos pions, même immobiles (pions bâtiments compris), avancent de 3 cases et s'arrêtent au premier obstacle. L'ancien effet (jouer les déplacements adverses) disparaît."
   },
   "hera-puits-des-engeances": {
     "statut": "traduite",
-    "empreinte": "b4978cbd",
+    "empreinte": "d9c3a9e4",
     "mots_cles": [],
     "capacites": [
       {
@@ -940,7 +938,7 @@
   },
   "hera-ossuaire-d-hera": {
     "statut": "traduite",
-    "empreinte": "1fea216b",
+    "empreinte": "702a3d7e",
     "mots_cles": [],
     "capacites": [
       {
@@ -960,26 +958,26 @@
         "declencheur": "actif",
         "cout": {
           "faveurs": {
-            "hera": 3
+            "hera": 8
           }
         },
         "effets": [
           {
             "brique": "chercher",
+            "deck": "aleatoire",
             "filtre": {
-              "categorie": "Pion",
-              "type": "Corrompu"
+              "categorie": "Pion"
             },
-            "deck": "hera",
-            "destination": "main"
+            "destination": "pose_gratuite"
           }
-        ]
+        ],
+        "note": "Deck tiré parmi ceux où le joueur a le droit de piocher ; son premier pion est posé sur une case libre de votre zone de déploiement, au choix, et son effet « à l'arrivée » a lieu. Sans case libre, l'actif est refusé ; si le deck tiré n'a plus de pion, les faveurs sont perdues."
       }
     ]
   },
   "hera-scriptorium-pestifere": {
     "statut": "traduite",
-    "empreinte": "6fc09f7c",
+    "empreinte": "b7658571",
     "mots_cles": [],
     "capacites": [
       {
@@ -1005,10 +1003,9 @@
             "brique": "reprendre_en_main",
             "source": "cimetiere",
             "filtre": {
-              "categorie": "Pion",
-              "type": "Corrompu"
+              "categorie": "Pion"
             },
-            "choix": "joueur",
+            "choix": "aleatoire",
             "modifier_cout": 1
           }
         ]
@@ -1016,8 +1013,9 @@
     ]
   },
   "hera-hospice-des-lepreux": {
-    "statut": "traduite",
-    "empreinte": "b5a72669",
+    "statut": "a_relire",
+    "empreinte": "4ee3cb9f",
+    "question": "Qui peut être soigné, et que vaut X ? Interprétation retenue : un pion ou un Empereur allié ; X = nombre de vos pions en jeu (jetons et pions bâtiments compris, Empereurs non comptés) ; le soin ne dépasse pas les PV maximum.",
     "mots_cles": [],
     "capacites": [
       {
@@ -1043,13 +1041,12 @@
             "brique": "soigner",
             "cible": {
               "qui": "choix",
-              "objet": "pion",
-              "camp": "allie",
-              "filtre": {
-                "type": "Corrompu"
-              }
+              "objet": "pion_ou_empereur",
+              "camp": "allie"
             },
-            "valeur": 2
+            "valeur": {
+              "compteur": "pions_allies"
+            }
           }
         ]
       }
@@ -1140,7 +1137,7 @@
   },
   "hera-rosariel-mere-des-goules": {
     "statut": "traduite",
-    "empreinte": "369ce02f",
+    "empreinte": "5fdc9aad",
     "mots_cles": [],
     "capacites": [
       {
@@ -1176,10 +1173,10 @@
   },
   "hera-amalgame-des-damnes": {
     "statut": "traduite",
-    "empreinte": "6d959fc5",
-    "question": "ATK et PV recalculés en continu : que deviennent les dégâts reçus, et s'il n'y a aucun pion dans le cimetière ? Interprétation retenue : ATK et PV maximum suivent le nombre de pions de votre cimetière (max 10), les dégâts reçus restent déduits ; à 0 pion, il meurt aussitôt.",
+    "empreinte": "31325702",
+    "question": "ATK et PV recalculés en continu, ou fixés à l'arrivée ?",
     "mots_cles": [
-      "Camouflage"
+      "Ancré"
     ],
     "capacites": [
       {
@@ -1189,62 +1186,44 @@
             "brique": "fixer_stats",
             "cible": "soi",
             "atk": {
-              "compteur": "pions_cimetiere_allie",
-              "max": 10
+              "compteur": "pions_cimetieres"
             },
             "pv": {
-              "compteur": "pions_cimetiere_allie",
-              "max": 10
+              "compteur": "pions_cimetieres"
             }
           }
         ],
-        "note": "Réponse de Julian : ATK et PV fixés à l'arrivée seulement, sans mise à jour ensuite."
+        "note": "Réponse de Julian : ATK et PV fixés à l'arrivée seulement, sans mise à jour ensuite. Les pions des deux cimetières comptent, sans plafond ; s'il n'y en a aucun, il meurt aussitôt."
       }
     ],
     "reponse": "Uniquement lors de l'arrivé en jeu. Si de nouvelle carte arrivent dans le cimétière, son attaque et sa vie ne pas mise à jour."
   },
   "hera-la-bete-de-la-lande": {
     "statut": "traduite",
-    "empreinte": "6182ee24",
+    "empreinte": "60e273db",
     "mots_cles": [
       "Rapide",
-      "Vol"
+      "Vol",
+      "Riposte"
     ],
-    "capacites": [
-      {
-        "declencheur": "entre_sur_case",
-        "effets": [
-          {
-            "brique": "infecter",
-            "cases": {
-              "qui": "soi",
-              "objet": "case",
-              "zone": "case_de_soi"
-            }
-          }
-        ]
-      }
-    ]
+    "capacites": []
   },
   "hera-elu-d-hera": {
-    "statut": "traduite",
-    "empreinte": "a1e77da8",
+    "statut": "a_relire",
+    "empreinte": "030f5efb",
+    "question": "« Peut utiliser son actif une fois supplémentaire », « une case sur le plateau » : interprétation retenue : Umburz peut utiliser son actif deux fois par tour (la seconde ne compte pas dans la limite d'un actif de pion par tour) ; il infecte une case au choix, n'importe où hors des zones de déploiement.",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "actif",
+        "utilisations_par_tour": 2,
         "effets": [
           {
-            "brique": "mot_cle_aleatoire",
-            "cible": "soi",
-            "si_deja": [
-              {
-                "brique": "modifier_stats",
-                "cible": "soi",
-                "atk": 1,
-                "pv": 1
-              }
-            ]
+            "brique": "infecter",
+            "cases": {
+              "qui": "choix",
+              "objet": "case"
+            }
           }
         ]
       }
@@ -1402,40 +1381,26 @@
   },
   "khim-tay-za-lelelele": {
     "statut": "traduite",
-    "empreinte": "d1cea6b0",
+    "empreinte": "61d5cf0d",
     "mots_cles": [],
     "capacites": [
-      {
-        "declencheur": "aura",
-        "effets": [
-          {
-            "brique": "immunite",
-            "cible": {
-              "qui": "tous",
-              "objet": "pion",
-              "camp": "allie"
-            },
-            "degats": "cases_infectees"
-          }
-        ]
-      },
       {
         "declencheur": "actif",
         "effets": [
           {
-            "brique": "infecter",
-            "cases": {
-              "qui": "tous",
-              "objet": "case",
-              "adjacente_a": {
-                "qui": "choix",
-                "objet": "pion",
-                "camp": "adverse",
-                "zone": "portee"
+            "brique": "infliger",
+            "cible": {
+              "qui": "aleatoire",
+              "objet": "pion_ou_empereur",
+              "camp": "tous",
+              "filtre": {
+                "sauf_soi": true
               }
-            }
+            },
+            "valeur": 3
           }
-        ]
+        ],
+        "note": "Cible tirée parmi tous les pions et Empereurs des deux camps, sauf elle. Un tirage n'est pas un ciblage : Camouflage n'en protège pas."
       }
     ]
   }

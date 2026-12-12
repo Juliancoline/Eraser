@@ -12,7 +12,7 @@ export function capacitesDe(e: Etat, o: Pion | Batiment): Capacite[] {
   // Un bâtiment devenu pion (Éveil des pierres) garde sa production et son actif (réponse de Julian).
   const propres = silence ? [] : (MODELES.get(o.modele)?.capacites ?? []);
   const donnees = e.modificateurs
-    .filter((m) => m.effet.genre === 'capacite' && (('pion' in m.cible && m.cible.pion === o.uid) || ('batiment' in m.cible && m.cible.batiment === o.uid)))
+    .filter((m) => m.effet.genre === 'capacite' && !(silence && m.effet.propre) && (('pion' in m.cible && m.cible.pion === o.uid) || ('batiment' in m.cible && m.cible.batiment === o.uid)))
     .map((m) => (m.effet as { capacite: Capacite }).capacite);
   return [...propres, ...donnees];
 }

@@ -62,24 +62,34 @@ const D12 = ['Rapide', 'Riposte', 'Bouclier', 'Camouflage', 'Vol', 'Explosif', '
 // ---------------------------------------------------------------- tests
 
 describe('Cartes communes du deck Héra', () => {
-  it('hera-chevalier : vos autres pions Corrompus ont +1 ATK, sans cumul entre Chevaliers d\'Héra', () => {
+  it('hera-chevalier (Chef de guerre) : vos autres pions et Empereurs ont +1 ATK', () => {
     const e = positionVide('combat');
-    const chevalier = poser(e, 'hera-chevalier', 0, 1, 3);
+    const chef = poser(e, 'hera-chevalier', 0, 1, 3);
     const guerrier = poser(e, 'hera-guerrier', 0, 3, 3);
     const humain = poser(e, 'universelles-mercenaire', 0, 5, 3);
+    const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
     const adverse = poser(e, 'hera-guerrier', 1, 3, 5);
-    expect(chevalier.atk).toBe(2); // pas de bonus pour lui-même
+    const empereurAdverse = poser(e, 'empereur', 1, 3, 7, 'vrai');
+    expect(chef.atk).toBe(2); // pas de bonus pour lui-même
     expect(guerrier.atk).toBe(5);
-    expect(humain.atk).toBe(2); // pas Corrompu
+    expect(humain.atk).toBe(3); // plus seulement les Corrompus
+    expect(empereur.atk).toBe(2); // les Empereurs aussi
     expect(adverse.atk).toBe(4); // pion adverse
+    expect(empereurAdverse.atk).toBe(1);
+    // Le texte n'interdit plus le cumul : un second Chef de guerre ajoute son bonus.
     const second = poser(e, 'hera-chevalier', 0, 1, 4);
-    expect(guerrier.atk).toBe(5); // le bonus ne se cumule pas
-    expect(chevalier.atk).toBe(3); // chaque Chevalier renforce l'autre
-    expect(second.atk).toBe(3);
+    expect(guerrier.atk).toBe(6);
+    expect([chef.atk, second.atk]).toEqual([3, 3]); // chacun renforce l'autre
     // Le bonus sert en attaque.
     adverse.y = 4;
-    const s = jouer(e, { type: 'attaquer', joueur: 0, pion: guerrier.uid, cible: { pion: adverse.uid } });
+    fixerStats(e, adverse, { pv: 6 });
+    let s = jouer(e, { type: 'attaquer', joueur: 0, pion: guerrier.uid, cible: { pion: adverse.uid } });
     expect(pion(s, adverse.uid)).toBeUndefined();
+    // Le Chef de guerre mort, le bonus disparaît.
+    pion(s, chef.uid)!.pv = 0;
+    pion(s, second.uid)!.pv = 0;
+    s = jouer(s, { type: 'passer', joueur: 0 });
+    expect([pion(s, guerrier.uid)!.atk, pion(s, empereur.uid)!.atk]).toEqual([4, 1]);
   });
 
   it('hera-guerrier : à sa mort, sa case devient infectée (hors zone de déploiement)', () => {
@@ -197,27 +207,27 @@ describe('Cartes communes du deck Héra', () => {
     expect(pion(s, cote.uid)!.pv).toBe(3);
   });
 
-  it('hera-arpenteur-de-la-fange : +1 ATK et +1 PV par case infectée où il entre, au plus +4', () => {
+  it('hera-arpenteur-de-la-fange (Guerrier Zal\'Dry) : +1 PV chaque fois qu\'il entre sur une case infectée, sans plafond', () => {
     const e = positionVide('combat');
     const a = poser(e, 'hera-arpenteur-de-la-fange', 0, 0, 2);
-    expect([a.atk, a.pv]).toEqual([3, 2]);
+    expect([a.atk, a.pv]).toEqual([4, 2]);
     e.casesInfectees.push({ x: 1, y: 2 }, { x: 2, y: 3 }, { x: 2, y: 4 }, { x: 3, y: 4 }, { x: 4, y: 4 });
     const nouveauTour = (s: Etat) => { for (const p of s.pions) p.aBouge = false; s.pionsDeplaces = []; };
 
     let s = jouer(e, { type: 'deplacer', joueur: 0, pion: a.uid, vers: { x: 1, y: 2 } });
     let p = pion(s, a.uid)!;
-    expect([p.atk, p.pv, p.pvMax]).toEqual([4, 3, 3]); // Corrompu : pas de perte de PV
+    expect([p.atk, p.pv, p.pvMax]).toEqual([4, 3, 3]); // Corrompu : pas de perte de PV ; plus de bonus d'ATK
     nouveauTour(s);
     s = jouer(s, { type: 'deplacer', joueur: 0, pion: a.uid, vers: { x: 2, y: 2 } }); // case saine
-    expect(pion(s, a.uid)!.atk).toBe(4);
+    expect(pion(s, a.uid)!.pv).toBe(3);
     nouveauTour(s);
     s = jouer(s, { type: 'deplacer', joueur: 0, pion: a.uid, vers: { x: 2, y: 4 } }); // traverse 2 cases infectées
     p = pion(s, a.uid)!;
-    expect([p.atk, p.pv, p.pvMax]).toEqual([6, 5, 5]);
+    expect([p.atk, p.pv, p.pvMax]).toEqual([4, 5, 5]);
     nouveauTour(s);
-    s = jouer(s, { type: 'deplacer', joueur: 0, pion: a.uid, vers: { x: 4, y: 4 } }); // 2 de plus : plafond à +4
+    s = jouer(s, { type: 'deplacer', joueur: 0, pion: a.uid, vers: { x: 4, y: 4 } }); // 2 de plus : il n'y a plus de plafond
     p = pion(s, a.uid)!;
-    expect([p.atk, p.pv, p.pvMax]).toEqual([7, 6, 6]);
+    expect([p.atk, p.pv, p.pvMax]).toEqual([4, 7, 7]);
   });
 
   it('hera-assassin-rouge : peut être déployé sur une case infectée libre ; Riposte', () => {
@@ -245,94 +255,137 @@ describe('Cartes communes du deck Héra', () => {
     expect(pion(s, occupant.uid)!.pv).toBe(2);
   });
 
-  it('hera-mage-de-sang : actif, 3 dégâts à un pion allié pour soigner 3 PV à un autre pion allié', () => {
-    const e = positionVide('actifs');
-    const mage = poser(e, 'hera-mage-de-sang', 0, 2, 2);
-    const donneur = poser(e, 'universelles-mercenaire', 0, 4, 3);
-    fixerStats(e, donneur, { pv: 6 });
-    const blesse = poser(e, 'universelles-mercenaire', 0, 5, 3);
-    fixerStats(e, blesse, { pv: 5 });
-    blesse.pv = 1;
-    const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
-    const adverse = poser(e, 'universelles-mercenaire', 1, 4, 5);
-    let s = jouer(e, { type: 'activer', joueur: 0, source: mage.uid });
-    expect(pionsProposes(s).sort()).toEqual([mage.uid, donneur.uid, blesse.uid].sort());
-    expect(pionsProposes(s)).not.toContain(empereur.uid);
-    expect(pionsProposes(s)).not.toContain(adverse.uid);
-    s = choisir(s, option(s, { pion: donneur.uid }));
-    expect(pion(s, donneur.uid)!.pv).toBe(3);
-    expect(pionsProposes(s)).not.toContain(donneur.uid); // un autre pion allié
-    s = choisir(s, option(s, { pion: blesse.uid }));
-    expect(pion(s, blesse.uid)!.pv).toBe(4);
-    expect(s.decision).toBeNull();
+  it('hera-mage-de-sang (Archer de sang) : quand il élimine un pion adverse, la case de ce pion devient infectée', () => {
+    const e = positionVide('combat');
+    const archer = poser(e, 'hera-mage-de-sang', 0, 3, 1);
+    expect([archer.atk, archer.pv, archer.deplacement.cases, archer.portee.cases]).toEqual([3, 2, 1, 4]);
+    const victime = poser(e, 'universelles-mercenaire', 1, 3, 4);
+    const s = jouer(e, { type: 'attaquer', joueur: 0, pion: archer.uid, cible: { pion: victime.uid } });
+    expect(pion(s, victime.uid)).toBeUndefined();
+    expect(s.casesInfectees).toEqual([{ x: 3, y: 4 }]); // la case de la victime, pas celle de l'Archer
+
+    // Une attaque qui n'élimine pas n'infecte rien.
+    const e2 = positionVide('combat');
+    const a2 = poser(e2, 'hera-mage-de-sang', 0, 3, 1);
+    const solide = poser(e2, 'universelles-mercenaire', 1, 3, 4);
+    fixerStats(e2, solide, { pv: 5 });
+    const s2 = jouer(e2, { type: 'attaquer', joueur: 0, pion: a2.uid, cible: { pion: solide.uid } });
+    expect(pion(s2, solide.uid)!.pv).toBe(2);
+    expect(s2.casesInfectees).toEqual([]);
+
+    // Victime dans une zone de déploiement : la case ne peut pas être infectée.
+    const e3 = positionVide('combat');
+    const a3 = poser(e3, 'hera-mage-de-sang', 0, 3, 2);
+    const v3 = poser(e3, 'universelles-mercenaire', 1, 3, 6);
+    const s3 = jouer(e3, { type: 'attaquer', joueur: 0, pion: a3.uid, cible: { pion: v3.uid } });
+    expect(pion(s3, v3.uid)).toBeUndefined();
+    expect(s3.casesInfectees).toEqual([]);
   });
 
-  it('hera-chair-recousue : Riposte ; se soigne de 1 PV au début de votre tour', () => {
+  it('hera-chair-recousue (Sac de chair) : actif, s\'inflige 2 dégâts pour soigner 2 PV à un pion allié, à n\'importe quelle distance', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 1;
     e.joueurs[0].faveurs.filitus = 1;
     const uid = donnerCarte(e, 0, 'hera-chair-recousue');
-    let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 2, y: 1 } });
-    expect(s.joueurs[0].faveurs).toMatchObject({ hera: 0, filitus: 0 });
-    const c = s.pions.find((p) => p.carte?.uid === uid)!;
-    expect([c.atk, c.pvMax]).toEqual([2, 3]);
-    expect(c.motsCles).toContain('Riposte');
-    c.pv = 1;
-    s = avancer(s, 'jeu', 1);
-    expect(pion(s, c.uid)!.pv).toBe(1); // pas au tour adverse
-    s = avancer(s, 'jeu', 0);
-    expect(pion(s, c.uid)!.pv).toBe(2);
-    s = avancer(s, 'jeu', 0);
-    expect(pion(s, c.uid)!.pv).toBe(3);
-    s = avancer(s, 'jeu', 0);
-    expect(pion(s, c.uid)!.pv).toBe(3); // pas au-delà du maximum
+    const pose = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 2, y: 1 } });
+    expect(pose.joueurs[0].faveurs).toMatchObject({ hera: 0, filitus: 0 });
+    const c = pose.pions.find((p) => p.carte?.uid === uid)!;
+    expect([c.atk, c.pv, c.pvMax, c.deplacement.cases]).toEqual([0, 10, 10, 1]);
+    expect(c.motsCles).toEqual([]); // plus de Riposte
+
+    const e2 = positionVide('actifs');
+    const sac = poser(e2, 'hera-chair-recousue', 0, 0, 0);
+    refuse(e2, { type: 'activer', joueur: 0, source: sac.uid }); // aucun autre pion allié : refusé, aucun dégât subi
+    const blesse = poser(e2, 'universelles-mercenaire', 0, 7, 5); // à l'autre bout du plateau
+    fixerStats(e2, blesse, { pv: 5 });
+    blesse.pv = 1;
+    const autreAllie = poser(e2, 'hera-guerrier', 0, 4, 1);
+    const empereur = poser(e2, 'empereur', 0, 3, 0, 'vrai');
+    const adverse = poser(e2, 'universelles-mercenaire', 1, 4, 5);
+    let s = jouer(e2, { type: 'activer', joueur: 0, source: sac.uid });
+    expect(pionsProposes(s).sort()).toEqual([blesse.uid, autreAllie.uid].sort());
+    expect(pionsProposes(s)).not.toContain(sac.uid);
+    expect(pionsProposes(s)).not.toContain(empereur.uid); // un Empereur n'est pas un pion
+    expect(pionsProposes(s)).not.toContain(adverse.uid);
+    s = choisir(s, option(s, { pion: blesse.uid }));
+    expect(pion(s, blesse.uid)!.pv).toBe(3);
+    expect(pion(s, sac.uid)!.pv).toBe(8);
+    expect(s.decision).toBeNull();
+    refuse(s, { type: 'activer', joueur: 0, source: sac.uid }); // un actif par tour
+
+    // À 2 PV ou moins, il soigne encore, puis meurt de ses propres dégâts.
+    const e3 = positionVide('actifs');
+    const mourant = poser(e3, 'hera-chair-recousue', 0, 0, 0);
+    mourant.pv = 2;
+    const b3 = poser(e3, 'universelles-mercenaire', 0, 5, 3);
+    fixerStats(e3, b3, { pv: 5 });
+    b3.pv = 1;
+    const s3 = jouer(e3, { type: 'activer', joueur: 0, source: mourant.uid }); // seul pion allié : choisi d'office
+    expect(pion(s3, b3.uid)!.pv).toBe(3);
+    expect(pion(s3, mourant.uid)).toBeUndefined();
   });
 
-  it('hera-saignee : 3 dégâts à un pion non Corrompu, et sa case devient infectée', () => {
+  it('hera-saignee : 3 dégâts à un pion ou à un Empereur ; s\'il meurt, sa case devient infectée', () => {
     const e = positionVide('jeu');
-    e.joueurs[0].faveurs.hera = 2;
+    e.joueurs[0].faveurs.hera = 4;
     const cible = poser(e, 'universelles-mercenaire', 1, 3, 4);
     fixerStats(e, cible, { pv: 5 });
     const fragile = poser(e, 'universelles-mercenaire', 1, 6, 4);
     const corrompu = poser(e, 'hera-guerrier', 1, 5, 4);
-    const allieHumain = poser(e, 'universelles-mercenaire', 0, 2, 3);
-    const allieCorrompu = poser(e, 'hera-guerrier', 0, 6, 3);
+    const allie = poser(e, 'universelles-mercenaire', 0, 2, 3);
+    const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
+    const empereurAdverse = poser(e, 'empereur', 1, 3, 7, 'vrai');
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-saignee') });
-    expect(s.joueurs[0].faveurs.hera).toBe(1);
-    expect(pionsProposes(s).sort()).toEqual([cible.uid, fragile.uid, allieHumain.uid].sort());
-    expect(pionsProposes(s)).not.toContain(corrompu.uid);
-    expect(pionsProposes(s)).not.toContain(allieCorrompu.uid);
+    expect(s.joueurs[0].faveurs.hera).toBe(2); // coûte 2 faveurs Héra
+    // N'importe quel pion ou Empereur, allié ou adverse, Corrompu ou non.
+    expect(pionsProposes(s).sort()).toEqual([cible, fragile, corrompu, allie, empereur, empereurAdverse].map((p) => p.uid).sort());
     s = choisir(s, option(s, { pion: cible.uid }));
     expect(pion(s, cible.uid)!.pv).toBe(2);
-    expect(s.casesInfectees).toContainEqual({ x: 3, y: 4 });
+    expect(s.casesInfectees).toEqual([]); // la cible a survécu : sa case reste saine
 
-    // Un pion tué par la Saignée laisse aussi sa case infectée.
+    // La cible meurt : sa case devient infectée.
     s = jouer(s, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(s, 0, 'hera-saignee') });
     s = choisir(s, option(s, { pion: fragile.uid }));
     expect(pion(s, fragile.uid)).toBeUndefined();
-    expect(s.casesInfectees).toContainEqual({ x: 6, y: 4 });
+    expect(s.casesInfectees).toEqual([{ x: 6, y: 4 }]);
+
+    // Sur un Empereur : 3 dégâts.
+    s.joueurs[0].faveurs.hera = 2;
+    s = jouer(s, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(s, 0, 'hera-saignee') });
+    s = choisir(s, option(s, { pion: empereurAdverse.uid }));
+    expect(pion(s, empereurAdverse.uid)!.pv).toBe(2);
+
+    // Mort dans une zone de déploiement : la case ne peut pas être infectée.
+    const e2 = positionVide('jeu');
+    e2.joueurs[0].faveurs.hera = 2;
+    const v2 = poser(e2, 'universelles-mercenaire', 1, 3, 6);
+    const s2 = jouer(e2, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e2, 0, 'hera-saignee') }); // seule cible : choisie d'office
+    expect(pion(s2, v2.uid)).toBeUndefined();
+    expect(s2.casesInfectees).toEqual([]);
   });
 
-  it('hera-fievre : le pion adverse perd 1 PV au début de chacun de ses 3 prochains tours', () => {
+  it('hera-fievre (Pandémie) : infecte trois cases au choix, hors des zones de déploiement', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 1;
-    const cible = poser(e, 'universelles-mercenaire', 1, 3, 5);
-    fixerStats(e, cible, { pv: 6 });
-    const allie = poser(e, 'universelles-mercenaire', 0, 3, 3);
-    let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-fievre') }); // seule cible : choisie d'office
-    expect(pion(s, cible.uid)!.pv).toBe(6);
-    const releves: number[] = [];
-    for (let i = 0; i < 4; i++) {
-      s = avancer(s, 'jeu', 1);
-      releves.push(pion(s, cible.uid)!.pv);
-      s = avancer(s, 'jeu', 0);
-      expect(pion(s, cible.uid)!.pv).toBe(releves.at(-1)); // rien au tour du lanceur
-    }
-    expect(releves).toEqual([5, 4, 3, 3]);
-    expect(pion(s, allie.uid)!.pv).toBe(2);
+    e.casesInfectees.push({ x: 0, y: 2 });
+    const occupant = poser(e, 'universelles-mercenaire', 1, 3, 4);
+    let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-fievre') });
+    expect(s.joueurs[0].faveurs.hera).toBe(0);
+    const cases = casesProposees(s);
+    expect(cases).toHaveLength(31); // les 4 rangées du milieu, moins la case déjà infectée
+    expect(cases.every((c) => c.y >= 2 && c.y <= 5)).toBe(true);
+    expect(cases).not.toContainEqual({ x: 0, y: 2 });
+    s = choisir(s, option(s, { case: { x: 3, y: 4 } })); // une case occupée peut être infectée
+    expect(casesProposees(s)).not.toContainEqual({ x: 3, y: 4 });
+    s = choisir(s, option(s, { case: { x: 1, y: 3 } }));
+    expect(s.decision).not.toBeNull();
+    s = choisir(s, option(s, { case: { x: 7, y: 5 } }));
+    expect(s.decision).toBeNull();
+    expect(s.casesInfectees).toEqual([{ x: 0, y: 2 }, { x: 3, y: 4 }, { x: 1, y: 3 }, { x: 7, y: 5 }]);
+    expect(pion(s, occupant.uid)!.pv).toBe(2); // l'infection d'une case n'affecte pas le pion qui y est déjà
   });
 
-  it('hera-rite-de-vigueur : un pion ou Empereur allié gagne Rapide', () => {
+  it('hera-rite-de-vigueur : un pion ou Empereur allié gagne Rapide et Riposte', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 1;
     const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
@@ -344,16 +397,24 @@ describe('Cartes communes du deck Héra', () => {
     expect(pionsProposes(s)).toContain(guerrier.uid);
     expect(pionsProposes(s)).not.toContain(adverse.uid);
     s = choisir(s, option(s, { pion: empereur.uid }));
-    expect(pion(s, empereur.uid)!.motsCles).toContain('Rapide');
+    expect(s.decision).toBeNull(); // les deux mots-clés vont à la même cible
+    expect(pion(s, empereur.uid)!.motsCles).toEqual(expect.arrayContaining(['Rapide', 'Riposte']));
+    expect(pion(s, guerrier.uid)!.motsCles).toEqual([]);
     // Rapide : l'Empereur bouge sans consommer l'un des 3 déplacements du tour.
     s = jouer(s, { type: 'passer', joueur: 0 });
     for (const a of allies) s = jouer(s, { type: 'deplacer', joueur: 0, pion: a.uid, vers: { x: a.x, y: 3 } });
     refuse(s, { type: 'deplacer', joueur: 0, pion: guerrier.uid, vers: { x: 5, y: 2 } });
     s = jouer(s, { type: 'deplacer', joueur: 0, pion: empereur.uid, vers: { x: 4, y: 1 } });
     expect(pion(s, empereur.uid)).toMatchObject({ x: 4, y: 1 });
+    // Riposte : l'Empereur attaqué rend son ATK à l'attaquant.
+    const agresseur = poser(s, 'universelles-mercenaire', 1, 4, 2);
+    s.joueurActif = 1;
+    s = jouer(s, { type: 'attaquer', joueur: 1, pion: agresseur.uid, cible: { pion: empereur.uid } });
+    expect(pion(s, empereur.uid)!.pv).toBe(3);
+    expect(pion(s, agresseur.uid)!.pv).toBe(1);
   });
 
-  it('hera-elixir-de-corruption : mot-clé du d12, le pion devient Corrompu et perd ses autres types', () => {
+  it('hera-elixir-de-corruption : mot-clé aléatoire (d12), le pion devient Corrompu et perd ses autres types', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 4;
     const cible = poser(e, 'universelles-mercenaire', 1, 3, 5);
@@ -381,7 +442,7 @@ describe('Cartes communes du deck Héra', () => {
     expect(q.types).toEqual(['Corrompu']);
   });
 
-  it('hera-edit-d-hera : pendant 2 tours globaux (4 tours de joueur), les joueurs doivent piocher dans le deck Héra', () => {
+  it('hera-edit-d-hera (L\'ère d\'Héra) : pendant 2 tours globaux (4 tours de joueur), les joueurs doivent piocher dans le deck Héra', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 2;
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-edit-d-hera') });
@@ -434,7 +495,7 @@ describe('Cartes communes du deck Héra', () => {
     expect(s.casesInfectees).toContainEqual({ x: 3, y: 3 }); // la mort du Guerrier d'Héra se déclenche
   });
 
-  it('hera-maree-de-goules : invoque 2 jetons Goule sur votre zone de déploiement', () => {
+  it('hera-maree-de-goules (Renfort Zal\'Dry) : invoque 2 jetons Zal\'Dry sur votre zone de déploiement', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 2;
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-maree-de-goules') });
@@ -444,41 +505,45 @@ describe('Cartes communes du deck Héra', () => {
     s = choisir(s, option(s, { case: { x: 0, y: 0 } }));
     expect(casesProposees(s)).not.toContainEqual({ x: 0, y: 0 });
     s = choisir(s, option(s, { case: { x: 7, y: 1 } }));
-    const goules = s.pions.filter((p) => p.modele === 'jeton-goule');
-    expect(goules).toHaveLength(2);
-    for (const g of goules) {
+    const jetons = s.pions.filter((p) => p.modele === 'jeton-goule');
+    expect(jetons).toHaveLength(2);
+    for (const g of jetons) {
       expect(g.proprietaire).toBe(0);
+      expect(g.nom).toBe(modele('hera-maree-de-goules').nom.replace('Renfort ', ''));
       expect(g.types).toContain('Corrompu');
-      expect([g.atk, g.pv]).toEqual([1, 1]);
+      expect([g.atk, g.pv]).toEqual([2, 1]);
     }
-    expect(goules.map((g) => [g.x, g.y])).toEqual([[0, 0], [7, 1]]);
+    expect(jetons.map((g) => [g.x, g.y])).toEqual([[0, 0], [7, 1]]);
   });
 
-  it('hera-charnier : reprenez en main un pion Corrompu de votre cimetière, puis infectez une case', () => {
+  it('hera-charnier : octroie +1 ATK et +1 PV à tous vos pions et Empereurs', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 1;
     e.joueurs[0].faveurs.khim_tay = 1;
-    e.joueurs[0].cimetiere.push(
-      { uid: 'cim-guerrier', modele: 'hera-guerrier' },
-      { uid: 'cim-archer', modele: 'hera-archer' },
-      { uid: 'cim-humain', modele: 'universelles-mercenaire' },
-      { uid: 'cim-sort', modele: 'hera-saignee' },
-    );
-    e.joueurs[1].cimetiere.push({ uid: 'cim-adverse', modele: 'hera-chevalier' });
+    const guerrier = poser(e, 'hera-guerrier', 0, 2, 2);
+    const humain = poser(e, 'universelles-mercenaire', 0, 4, 2);
+    humain.pv = 1; // blessé : il gagne 1 PV et 1 PV maximum
+    const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
+    const adverse = poser(e, 'hera-guerrier', 1, 2, 5);
+    const empereurAdverse = poser(e, 'empereur', 1, 3, 7, 'vrai');
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-charnier') });
     expect(s.joueurs[0].faveurs).toMatchObject({ hera: 0, khim_tay: 0 });
-    const proposees = (s.decision?.options ?? []).flatMap((o) => ('carte' in o ? [o.carte.uid] : []));
-    expect(proposees.sort()).toEqual(['cim-archer', 'cim-guerrier']);
-    s = choisir(s, option(s, { carte: 'cim-archer' }));
-    expect(s.joueurs[0].main.map((c) => c.uid)).toContain('cim-archer');
-    expect(s.joueurs[0].cimetiere.map((c) => c.uid)).not.toContain('cim-archer');
-    const cases = casesProposees(s);
-    expect(cases.every((c) => c.y >= 2 && c.y <= 5)).toBe(true);
-    s = choisir(s, option(s, { case: { x: 2, y: 4 } }));
-    expect(s.casesInfectees).toContainEqual({ x: 2, y: 4 });
+    expect(s.decision).toBeNull();
+    const stats = (uid: string) => { const p = pion(s, uid)!; return [p.atk, p.pv, p.pvMax]; };
+    expect(stats(guerrier.uid)).toEqual([5, 4, 4]);
+    expect(stats(humain.uid)).toEqual([3, 2, 3]);
+    expect(stats(empereur.uid)).toEqual([2, 6, 6]);
+    expect(stats(adverse.uid)).toEqual([4, 3, 3]);
+    expect(stats(empereurAdverse.uid)).toEqual([1, 5, 5]);
+    // « Octroie » : permanent ; un pion arrivé après le sort n'en profite pas.
+    const tardif = poser(s, 'hera-guerrier', 0, 6, 1);
+    s = avancer(s, 'jeu', 0);
+    expect(stats(guerrier.uid)).toEqual([5, 4, 4]);
+    expect(stats(empereur.uid)).toEqual([2, 6, 6]);
+    expect(stats(tardif.uid)).toEqual([4, 3, 3]);
   });
 
-  it('hera-chapelle-des-goules : produit 1 / 2 / 3 faveurs Héra ; actif, 2 faveurs Héra pour une Goule', () => {
+  it('hera-chapelle-des-goules (Terreur) : produit 1 / 2 / 3 faveurs Héra ; actif, 2 faveurs Héra pour un jeton Zal\'Dry', () => {
     const e = positionVide('jeu');
     e.joueurs[0].dollars = 1;
     const uid = donnerCarte(e, 0, 'hera-chapelle-des-goules');
@@ -507,7 +572,7 @@ describe('Cartes communes du deck Héra', () => {
     refuse(e2, { type: 'activer', joueur: 0, source: b2.uid });
   });
 
-  it('hera-fosse-aux-cadavres : produit des faveurs Héra ; actif, sacrifiez un pion pour piocher dans le deck choisi', () => {
+  it('hera-fosse-aux-cadavres : produit des faveurs Héra ; actif, sacrifiez un pion pour piocher dans un deck aléatoire', () => {
     expect(gainProduction('hera-fosse-aux-cadavres', 'hera')).toBe(3);
     const e = positionVide('actifs');
     const b = poserBatiment(e, 'hera-fosse-aux-cadavres', 0, 3);
@@ -515,14 +580,25 @@ describe('Cartes communes du deck Héra', () => {
     refuse(e, { type: 'activer', joueur: 0, source: b.uid }); // aucun pion à sacrifier (les Empereurs ne sont pas des pions)
     const sacrifie = poser(e, 'universelles-mercenaire', 0, 2, 2);
     const main = e.joueurs[0].main.length;
-    const dessus = e.decks.renanda[0];
-    let s = jouer(e, { type: 'activer', joueur: 0, source: b.uid }); // seul pion allié : choisi d'office
+    const r = jouerAvec(e, { type: 'activer', joueur: 0, source: b.uid }); // seul pion allié : choisi d'office
+    const s = r.etat;
     expect(pion(s, sacrifie.uid)).toBeUndefined();
     expect(pion(s, empereur.uid)).toBeDefined();
-    s = choisir(s, option(s, { deck: 'renanda' }));
+    expect(s.decision).toBeNull(); // le deck n'est plus choisi : il est tiré au hasard
+    const pioche = r.evenements.find((ev) => ev.type === 'pioche_effet') as { deck: 'khim_tay' | 'hera' | 'filitus' | 'renanda'; carte: { uid: string } };
+    expect(pioche).toBeDefined();
     expect(s.joueurs[0].main).toHaveLength(main + 1);
-    expect(s.joueurs[0].main.at(-1)).toEqual(dessus);
-    expect(s.decks.renanda).toHaveLength(e.decks.renanda.length - 1);
+    expect(s.joueurs[0].main.at(-1)).toEqual(e.decks[pioche.deck][0]); // la carte du dessus du deck tiré
+    expect(s.decks[pioche.deck]).toHaveLength(e.decks[pioche.deck].length - 1);
+
+    // Le tirage se fait parmi les decks où l'on peut piocher : un seul deck non vide, c'est lui.
+    const e2 = positionVide('actifs');
+    const b2 = poserBatiment(e2, 'hera-fosse-aux-cadavres', 0, 3);
+    poser(e2, 'universelles-mercenaire', 0, 2, 2);
+    e2.decks.khim_tay = []; e2.decks.hera = []; e2.decks.filitus = [];
+    const dessus = e2.decks.renanda[0];
+    const s2 = jouer(e2, { type: 'activer', joueur: 0, source: b2.uid });
+    expect(s2.joueurs[0].main.at(-1)).toEqual(dessus);
   });
 
   it('hera-champ-pestifere : produit des faveurs Héra ; actif, infecte une case de sa colonne', () => {
@@ -536,9 +612,9 @@ describe('Cartes communes du deck Héra', () => {
     expect(s.casesInfectees).toEqual([{ x: 5, y: 4 }]);
   });
 
-  it('hera-cuves-de-sang : 1 reroll au début du tour ; actif, un pion ou Empereur allié gagne +1 ATK', () => {
-    expect(gainProduction('hera-cuves-de-sang', 'dollars')).toBe(0);
-    expect(gainProduction('hera-cuves-de-sang', 'rerolls')).toBe(1);
+  it('hera-cuves-de-sang : produit 1 / 2 / 3 $ ; actif, un pion ou Empereur allié gagne +1 ATK', () => {
+    expect(gainProduction('hera-cuves-de-sang', 'dollars')).toBe(3);
+    expect(gainProduction('hera-cuves-de-sang', 'rerolls')).toBe(0);
     const e = positionVide('actifs');
     const b = poserBatiment(e, 'hera-cuves-de-sang', 0, 1);
     const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
@@ -553,22 +629,34 @@ describe('Cartes communes du deck Héra', () => {
     expect(pion(s, empereur.uid)!.atk).toBe(2);
   });
 
-  it('hera-autel-du-sacrifice : 1 reroll au début du tour ; actif, 1 dégât à un Empereur au choix pour 2 faveurs Héra', () => {
+  it('hera-autel-du-sacrifice : 1 reroll au début du tour ; actif, 1 dégât à l\'un de vos Empereurs pour 2 faveurs aléatoires', () => {
     expect(gainProduction('hera-autel-du-sacrifice', 'dollars')).toBe(0);
     expect(gainProduction('hera-autel-du-sacrifice', 'rerolls')).toBe(1);
-    const e = positionVide('actifs');
-    const b = poserBatiment(e, 'hera-autel-du-sacrifice', 0, 0);
-    const empereurs = [
-      poser(e, 'empereur', 0, 3, 0, 'vrai'), poser(e, 'empereur', 0, 4, 0, 'faux'),
-      poser(e, 'empereur', 1, 3, 7, 'vrai'), poser(e, 'empereur', 1, 4, 7, 'faux'),
-    ];
-    const g = poser(e, 'hera-guerrier', 1, 2, 5);
-    e.joueurs[0].faveurs.hera = 0;
-    let s = jouer(e, { type: 'activer', joueur: 0, source: b.uid });
-    expect(pionsProposes(s).sort()).toEqual(empereurs.map((p) => p.uid).sort());
-    expect(pionsProposes(s)).not.toContain(g.uid);
-    s = choisir(s, option(s, { pion: empereurs[3].uid }));
-    expect(pion(s, empereurs[3].uid)!.pv).toBe(4);
-    expect(s.joueurs[0].faveurs.hera).toBe(2);
+    const total = (s: Etat) => Object.values(s.joueurs[0].faveurs).reduce((a, n) => a + n, 0);
+    const decksVus = new Set<string>();
+    for (let hasard = 1; hasard <= 12; hasard++) {
+      const e = positionVide('actifs');
+      e.hasard = hasard * 7919;
+      const b = poserBatiment(e, 'hera-autel-du-sacrifice', 0, 0);
+      const vrai0 = poser(e, 'empereur', 0, 3, 0, 'vrai'), faux0 = poser(e, 'empereur', 0, 4, 0, 'faux');
+      const vrai1 = poser(e, 'empereur', 1, 3, 7, 'vrai');
+      poser(e, 'hera-guerrier', 0, 2, 2);
+      e.joueurs[0].faveurs = { khim_tay: 0, hera: 0, filitus: 0, renanda: 0 };
+      let s = jouer(e, { type: 'activer', joueur: 0, source: b.uid });
+      expect(pionsProposes(s).sort()).toEqual([vrai0.uid, faux0.uid].sort()); // seulement vos Empereurs
+      const r = jouerAvec(s, { type: 'choisir', joueur: 0, option: option(s, { pion: faux0.uid }) });
+      s = r.etat;
+      expect(pion(s, faux0.uid)!.pv).toBe(4);
+      expect([pion(s, vrai0.uid)!.pv, pion(s, vrai1.uid)!.pv]).toEqual([5, 5]);
+      expect(total(s)).toBe(2); // deux faveurs, chacune tirée parmi les 4 decks
+      for (const ev of r.evenements) if (ev.type === 'gain') decksVus.add(String(ev.ressource));
+    }
+    expect(decksVus.size).toBeGreaterThan(1); // plus seulement des faveurs Héra
+
+    // Sans Empereur allié, le coût ne peut pas être payé : l'actif est refusé.
+    const e2 = positionVide('actifs');
+    const b2 = poserBatiment(e2, 'hera-autel-du-sacrifice', 0, 0);
+    poser(e2, 'empereur', 1, 3, 7, 'vrai');
+    refuse(e2, { type: 'activer', joueur: 0, source: b2.uid });
   });
 });

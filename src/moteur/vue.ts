@@ -10,9 +10,14 @@ import type {
   ProductionEnAttente, Rail, Resultat,
 } from './types.ts';
 
-export interface VuePion extends Omit<Pion, 'empereur'> {
+export interface VuePion extends Omit<Pion, 'empereur' | 'leurre'> {
   /** « inconnu » pour un Empereur adverse : seul son propriétaire sait lequel est le vrai. */
   empereur: 'vrai' | 'faux' | 'inconnu' | null;
+  /**
+   * Paire vrai / faux (Leopold De Ponce) : « inconnu » pour qui n'en est pas le propriétaire, tant que les deux pions
+   * sont en jeu ; leur carte est alors cachée aussi (carte: null pour les deux). Le propriétaire voit true sur le faux.
+   */
+  leurre?: boolean | 'inconnu';
 }
 
 export interface VueJoueurPublic {
@@ -111,6 +116,8 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
     pions: e.pions.map((p) => ({
       ...p,
       empereur: p.empereur && (p.proprietaire === moi || finie || e.empereurRevele?.[p.proprietaire] ? p.empereur : 'inconnu'),
+      // Le vrai et le faux Leopold sont identiques pour l'adversaire et les spectateurs : ni marque, ni carte.
+      ...(p.double && p.proprietaire !== moi && !finie ? { leurre: 'inconnu' as const, carte: null } : {}),
     })),
     batiments: e.batiments,
     joueurs: e.joueurs.map((j, i) => ({
@@ -144,6 +151,8 @@ export function evenementsPour(evenements: Evenement[], moi: IdJoueur | null): E
     if (ev.type === 'piege_pose' && ev.joueur !== moi) return { ...ev, case: null };
     if (ev.type === 'piege_deplace' && ev.joueur !== moi && ev.proprietaire !== moi) return { ...ev, de: null, vers: null };
     if (ev.type === 'choix' && ev.joueur !== moi && ev.option && 'carte' in ev.option) return { ...ev, option: null };
+    // Choix secret (où est le vrai Leopold) : la réponse n'est montrée qu'à celui qui a choisi.
+    if (ev.type === 'choix' && ev.joueur !== moi && ev.secret) return { ...ev, option: null };
     if (ev.type === 'echange_cartes' && moi === null) return { ...ev, donnee: CACHEE, recue: CACHEE };
     // Bac à sable : la carte donnée en main reste cachée aux autres.
     if (ev.type === 'bac_a_sable' && ev.ordre.op === 'main' && ev.ordre.pour !== moi) return { ...ev, ordre: { ...ev.ordre, modele: '?' } };
@@ -163,7 +172,7 @@ export function etatPourIndices(v: Vue): Etat {
     version: 1, options: v.options, graine: 0, hasard: 0, tour: v.tour, joueurActif: v.joueurActif, premierJoueur: v.premierJoueur,
     phase: v.phase, decks, pioche: null, piocheFaite: v.piocheFaite, piochesDepartRestantes: v.piochesDepartRestantes, empereursPlaces: v.empereursPlaces,
     productionEnAttente: v.productionEnAttente,
-    pions: v.pions.map((p) => ({ ...p, empereur: p.empereur === 'inconnu' ? 'faux' : p.empereur })),
+    pions: v.pions.map((p) => ({ ...p, empereur: p.empereur === 'inconnu' ? 'faux' : p.empereur, leurre: p.leurre === 'inconnu' ? false : p.leurre })),
     batiments: v.batiments,
     joueurs: v.joueurs.map((j, i) => ({ main: i === v.moi ? v.main : [], cimetiere: j.cimetiere, dollars: j.dollars, faveurs: j.faveurs, rerolls: j.rerolls })) as Etat['joueurs'],
     pionsDeplaces: v.pionsDeplaces, casesDetruites: v.casesDetruites, casesInfectees: v.casesInfectees, resultat: v.resultat,

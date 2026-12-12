@@ -18,6 +18,7 @@
     "pion_meurt": "Un pion meurt (n'importe lequel, filtré par condition).",
     "allie_meurt": "Un pion allié (autre que celui-ci) meurt.",
     "allie_soigne": "Un pion allié est soigné.",
+    "allie_renforce": "Un autre pion allié (pas un Empereur) reçoit un bonus d'ATK ou de PV : modifier_stats positive, permanente ou temporaire, ou multiplier_stats. Ni un soin ni une aura ; une fois par bonus, même s'il donne ATK et PV ; le bonus gagné par ce déclencheur ne le relance pas. Le pion renforcé est l'objet de l'événement (qui : evenement).",
     "allie_attaque": "Un autre pion allié attaque.",
     "pioche": "Son propriétaire pioche une carte.",
     "piege_declenche": "Un pion adverse déclenche un piège.",
@@ -46,7 +47,9 @@
       "aleatoire",
       "evenement",
       "cible_attaque",
-      "cible_precedente"
+      "cible_precedente",
+      "premier",
+      "double"
     ],
     "objet": [
       "pion",
@@ -85,7 +88,8 @@
       "distance",
       "nombre",
       "filtre",
-      "adjacente_a"
+      "adjacente_a",
+      "autour_de"
     ],
     "filtres": [
       "type",
@@ -123,6 +127,8 @@
     "cases_infectees",
     "cartes_cimetiere_allie",
     "pions_cimetiere_allie",
+    "pions_cimetieres",
+    "pions_allies",
     "batiments_allies",
     "types_faveurs_possedes",
     "cases_retirees",
@@ -251,9 +257,10 @@
       ],
       "options": [
         "si_deja",
-        "devient_type"
+        "devient_type",
+        "parmi_absents"
       ],
-      "description": "Lance 1d12 (table de CLAUDE.md) et donne le mot-clé ; si_deja : effets si déjà acquis."
+      "description": "Lance 1d12 (table de CLAUDE.md) et donne le mot-clé ; si_deja : effets si déjà acquis. parmi_absents : true = pas de dé, le mot-clé est tiré parmi ceux que la cible n'a pas (Âpreté) ; si elle les a tous, rien n'a lieu."
     },
     "changer_types": {
       "requis": [
@@ -553,9 +560,10 @@
         "nombre"
       ],
       "options": [
-        "ou"
+        "ou",
+        "neuf"
       ],
-      "description": "Invoque un jeton (id de jetons.json, avec ses mots-clés innés), « soi » (réinvocation de ce pion) ou une copie d'un pion désigné par un sélecteur. ou : un emplacement du catalogue (zone_deploiement par défaut ; premieres_rangees pour un jeton « Pion bâtiment » : Arbre, Muraille)."
+      "description": "Invoque un jeton (id de jetons.json, avec ses mots-clés innés), « soi » (réinvocation de ce pion) ou une copie d'un pion désigné par un sélecteur. ou : un emplacement du catalogue (zone_deploiement par défaut ; premieres_rangees pour un jeton « Pion bâtiment » : Arbre, Muraille). neuf : true, avec un sélecteur de jetons : pour chaque jeton désigné, nombre jetons neufs du même modèle (statistiques de base, pas une copie), autant qu'il y a de cases libres, chacune au choix."
     },
     "deplacer": {
       "requis": [
@@ -610,15 +618,20 @@
         "cible",
         "cases"
       ],
-      "options": [],
-      "description": "Fait avancer vers le camp adverse."
+      "options": [
+        "immobiles",
+        "vers"
+      ],
+      "description": "Fait avancer vers le camp adverse, d'une à N cases, jusqu'au premier obstacle. immobiles: true : les pions immobiles (pions bâtiments compris) avancent aussi. vers: \"cible_attaque\" : le pion avance vers la cible de l'attaque en cours (ou vers la case qu'elle occupait si elle en est morte) au lieu du camp adverse."
     },
     "infecter": {
       "requis": [
         "cases"
       ],
-      "options": [],
-      "description": "Infecte des cases (jamais dans les zones de déploiement)."
+      "options": [
+        "condition"
+      ],
+      "description": "Infecte des cases (jamais dans les zones de déploiement). condition {\"cible_precedente_morte\": true} : seulement si la cible de la brique précédente est morte (« s'il meurt, sa case devient infectée »)."
     },
     "desinfecter": {
       "requis": [
@@ -709,9 +722,59 @@
         "cible"
       ],
       "options": [
-        "payer_cout"
+        "payer_cout",
+        "comme_soi"
       ],
-      "description": "Réutilise ou déclenche l'actif d'un autre pion ou bâtiment."
+      "description": "Réutilise ou déclenche l'actif d'un autre pion ou bâtiment. comme_soi : true = l'actif est copié (Cité des corbeaux) : il se résout comme si la source de cette brique l'avait (son propriétaire, sa colonne, son niveau), et son coût (payer_cout) est payé par ce joueur."
+    },
+    "prendre_controle": {
+      "requis": [
+        "cible"
+      ],
+      "options": [],
+      "description": "Le joueur prend le contrôle de la cible (un pion adverse), sans durée : le pion change de propriétaire, reste sur sa case et garde son état ; à sa mort, sa carte va au cimetière de celui qui le contrôle."
+    },
+    "voler": {
+      "requis": [
+        "ressource",
+        "valeur"
+      ],
+      "options": [],
+      "description": "Prend à l'adversaire jusqu'à « valeur » de cette ressource (dollars) et la donne au joueur. Si l'adversaire n'en a pas, un actif qui n'a encore rien fait est refusé."
+    },
+    "victoire": {
+      "requis": [],
+      "options": [],
+      "description": "Le propriétaire de la carte gagne la partie aussitôt (Désespoir : au début de son tour, si le pion est encore en jeu)."
+    },
+    "inverser_stats": {
+      "requis": [
+        "cible"
+      ],
+      "options": [],
+      "description": "Échange l'ATK et les PV actuels de la cible, sans durée : son ATK devient ses PV, ses PV (et son maximum) deviennent son ATK. Un pion dont les PV tombent ainsi à 0 est éliminé."
+    },
+    "retour_en_main": {
+      "requis": [],
+      "options": [
+        "si_cible"
+      ],
+      "description": "Le sort joué revient du cimetière dans la main de son joueur à la fin du tour. si_cible \"empereur\" : seulement si la cible de la brique précédente est un Empereur (Poison)."
+    },
+    "invoquer_double": {
+      "requis": [],
+      "options": [
+        "ou"
+      ],
+      "description": "Pose un faux exemplaire du pion source sur une case libre (ou : zone de déploiement par défaut), puis le joueur choisit en secret lequel des deux est le vrai. L'adversaire voit deux pions identiques. Le faux attaque et utilise son actif comme le vrai, disparaît aux premiers dégâts subis et si le vrai meurt ; ce n'est pas une carte. Sélecteur « double » : l'autre pion de la paire."
+    },
+    "degats_continus": {
+      "requis": [
+        "cible",
+        "valeur"
+      ],
+      "options": [],
+      "description": "Aura : les pions désignés subissent ces dégâts dès qu'ils s'y trouvent et tant qu'ils y restent (à la pose du porteur, à l'arrivée d'un pion par déplacement, pose ou déplacement forcé). Bouclier, Blindé et les immunités s'appliquent."
     },
     "lancer_de": {
       "requis": [
@@ -734,6 +797,8 @@
   "conditions": [
     "objet",
     "sur_case_infectee",
+    "derniere_rangee",
+    "cible_precedente_morte",
     "x_min",
     "atk_min",
     "pv_min",
@@ -761,7 +826,8 @@
     "rangee_3",
     "main",
     "pose_gratuite",
-    "cases_infectees"
+    "cases_infectees",
+    "oppose_a_la_cible"
   ],
   "cartes_visees": [
     "main",

@@ -89,6 +89,8 @@ export function infliger(e: Etat, instance: Instance): Evenement {
     reduit = 'Blindé';
   }
   victime.pv -= montant;
+  // Le faux d'une paire (Leopold De Ponce) disparaît aux premiers dégâts réellement subis.
+  if (montant > 0 && estPion(victime) && victime.leurre) victime.pv = Math.min(victime.pv, 0);
   if (montant > 0 && e.pions.some((p) => p.uid === source)) victime.blessePar = source;
   // Déclencheur « subit_degats » : lancé par resoudre() (effets.ts), pour les dégâts supérieurs à 0 seulement.
   if (montant > 0) (e.degatsATraiter ??= []).push({ victime: victime.uid, source });

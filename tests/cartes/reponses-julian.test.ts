@@ -56,9 +56,9 @@ describe('Règles générales (réponses de Julian)', () => {
 });
 
 describe('Khim Tay', () => {
-  it('khim-tay-silence : le pion perd tous ses mots-clés, y compris ceux donnés par d\'autres cartes', () => {
+  it('khim-tay-silence (Privation) : le pion perd tous ses mots-clés, y compris ceux donnés par d\'autres cartes', () => {
     const e = positionVide('jeu');
-    e.joueurs[0].faveurs.khim_tay = 2;
+    e.joueurs[0].faveurs.khim_tay = 3;
     const cible = poser(e, 'filitus-chevalier', 1, 3, 4);
     cible.base.motsCles.push('Riposte');
     e.modificateurs.push({ id: 'mtest', cible: { pion: cible.uid }, effet: { genre: 'mot_cle', mot: 'Bouclier' }, source: 'test', joueur: 1, expire: null });
@@ -66,12 +66,12 @@ describe('Khim Tay', () => {
     expect(pion(e, cible.uid)!.motsCles.sort()).toEqual(['Bouclier', 'Riposte']);
     const s = jouerCarte(e, 'khim-tay-silence').etat;
     expect(pion(s, cible.uid)!.motsCles).toEqual([]);
-    // Jusqu'à votre prochain tour seulement.
+    // Sans durée écrite sur la carte : la perte est définitive.
     const t = avancer(s, 'jeu', 0);
-    expect(pion(t, cible.uid)!.motsCles.sort()).toEqual(['Bouclier', 'Riposte']);
+    expect(pion(t, cible.uid)!.motsCles).toEqual([]);
   });
 
-  it('khim-tay-premiere-epee-de-naa-dry : en cas d\'égalité de PV, l\'ATK est prise au hasard parmi les ex æquo', () => {
+  it('khim-tay-premiere-epee-de-naa-dry (Ruth) : en cas d\'égalité de PV, l\'ATK est prise au hasard parmi les ex æquo', () => {
     const atks = new Set<number>();
     for (let hasard = 1; hasard <= 12; hasard++) {
       const e = positionVide('jeu');
@@ -88,20 +88,6 @@ describe('Khim Tay', () => {
       atks.add(p.atk);
     }
     expect([...atks].sort()).toEqual([2, 5]);
-  });
-
-  it('khim-tay-pacte-des-trois : seulement les cartes en main au moment du sort coûtent 0 faveur ce tour', () => {
-    const e = positionVide('jeu');
-    e.joueurs[0].faveurs = { khim_tay: 2, hera: 2, filitus: 2, renanda: 0 };
-    const avant = donnerCarte(e, 0, 'hera-molosse-pestilent');
-    const s = jouerCarte(e, 'khim-tay-pacte-des-trois').etat;
-    expect(coutCarte(s, 0, { uid: avant, modele: 'hera-molosse-pestilent' }).faveurs).toEqual({});
-    // Une carte arrivée en main après le sort garde son coût.
-    const apres = donnerCarte(s, 0, 'hera-molosse-pestilent');
-    expect(coutCarte(s, 0, { uid: apres, modele: 'hera-molosse-pestilent' }).faveurs).toEqual({ hera: 2 });
-    const t = jouer(s, { type: 'jouer_carte', joueur: 0, carte: avant, case: { x: 2, y: 1 } });
-    expect(t.joueurs[0].faveurs.hera).toBe(0);
-    refuse(t, { type: 'jouer_carte', joueur: 0, carte: apres, case: { x: 3, y: 1 } });
   });
 });
 

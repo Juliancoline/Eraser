@@ -167,6 +167,10 @@ export interface Pion {
   niveau?: 1 | 2 | 3;
   /** Pion allié abrité dans ce pion (Tour de siège) : il n'est plus sur le plateau et suit la Tour. */
   passager?: Pion | null;
+  /** Leopold De Ponce : uid de son double (le vrai et le faux se désignent l'un l'autre) ; l'adversaire ne sait pas lequel est le vrai (vue.ts). */
+  double?: string | null;
+  /** Ce pion est le faux d'une paire (brique invoquer_double) : il disparaît aux premiers dégâts subis, et si le vrai meurt. */
+  leurre?: boolean;
 }
 
 /** Rail (Renanda) : cases d'une rangée où les pions de son propriétaire glissent librement. */
@@ -206,10 +210,10 @@ export type EffetTemporaire =
   | { genre: 'interdire'; actions: string[] }
   | { genre: 'limiter_deplacement'; cases: number }
   | { genre: 'silence' }
-  | { genre: 'capacite'; capacite: Capacite; restants: number | null }
+  | { genre: 'capacite'; capacite: Capacite; restants: number | null; /** Capacité copiée devenue celle du pion : perdue comme celles de sa carte s'il est réduit au silence. */ propre?: boolean }
   | { genre: 'imposer_deck'; deck: Deck }
   | { genre: 'interdire_deck'; deck: Deck }
-  | { genre: 'reduction'; carte: string | null; prochaine: boolean; valeur: number | 'gratuit'; monnaie: 'faveurs' | 'toutes'; deck?: string }
+  | { genre: 'reduction'; carte: string | null; prochaine: boolean; valeur: number | 'gratuit'; monnaie: 'faveurs' | 'toutes' | 'dollars'; deck?: string }
   /** Pacte de sang : les dégâts que subit ce pion sont subis à sa place par le pion « vers ». */
   | { genre: 'redirection'; vers: string }
   /** Ni dégâts (tous, ou seulement ceux des cases infectées), ni déplacement forcé. */
@@ -217,7 +221,9 @@ export type EffetTemporaire =
   /** Rouage sacré : le prochain sort joué ce tour est joué deux fois. */
   | { genre: 'rouage' }
   /** Limite de pions déplacés par tour portée à cette valeur pour le joueur visé (brique limite_deplacements). */
-  | { genre: 'limite_deplacements'; valeur: number };
+  | { genre: 'limite_deplacements'; valeur: number }
+  /** Poison : à la fin du tour, cette carte (uid) revient du cimetière dans la main du joueur visé (brique retour_en_main). */
+  | { genre: 'retour_en_main'; carte: string };
 
 /** Effet temporaire ou rattaché à un objet (Fièvre, Silence, mot-clé jusqu'à votre prochain tour…). */
 export interface Modificateur {
@@ -240,6 +246,8 @@ export interface Contexte {
   /** Position de la source quand elle a quitté le plateau (effet « à la mort »). */
   position?: { x: number; y: number; largeur: number };
   cibleAttaque?: Ref;
+  /** Cases de la cible de l'attaque au moment du coup, gardées même si elle en meurt (Traqueur de la meute : « avance vers elle »). */
+  casesCibleAttaque?: Case[];
   evenement?: Ref;
   x?: number;
   pvSacrifie?: number;
@@ -292,6 +300,8 @@ export interface Decision {
   cartes?: Carte[];
   /** Le joueur peut refuser (index -1). */
   facultatif: boolean;
+  /** Choix secret (où est le vrai Leopold) : ni la question ni la réponse ne sont montrées à l'adversaire (vue.ts). */
+  secret?: boolean;
 }
 
 export interface EtatJoueur {
@@ -482,7 +492,7 @@ export type Evenement =
   | { type: 'sans_effet_utile'; joueur: IdJoueur; modele: string }
   | { type: 'capacite'; joueur: IdJoueur; modele: string; source: string | null; declencheur: string }
   | { type: 'sans_cible'; joueur: IdJoueur; modele: string }
-  | { type: 'choix'; joueur: IdJoueur; modele: string; option: OptionDecision | null }
+  | { type: 'choix'; joueur: IdJoueur; modele: string; option: OptionDecision | null; secret?: boolean }
   | { type: 'soin'; cible: string; montant: number }
   | { type: 'perte_pv'; cible: string; montant: number; raison: 'effet' | 'infection' }
   | { type: 'pioche_effet'; joueur: IdJoueur; deck: Deck; carte: Carte }

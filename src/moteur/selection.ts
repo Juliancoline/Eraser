@@ -23,6 +23,8 @@ export interface Selecteur {
   nombre?: number;
   filtre?: Record<string, unknown>;
   adjacente_a?: Selecteur;
+  /** Comme adjacente_a, mais sur les 8 cases qui entourent ce que désigne l'autre sélecteur (Mélène : autour de vos Arbres). */
+  autour_de?: Selecteur;
 }
 
 export const refPion = (p: Pion): Ref => ({ pion: p.uid });
@@ -159,6 +161,10 @@ function filtreCases(e: Etat, o: Origine, cases: Case[], sel: Selecteur): Case[]
     const proches = voisines(autour, ORTHOGONALES);
     resultat = resultat.filter((c) => proches.some((p) => memeCase(p, c)));
   }
+  if (sel.autour_de) {
+    const proches = voisines(candidats(e, o, sel.autour_de).flatMap((r) => casesDeRef(e, r)), HUIT_DIRECTIONS);
+    resultat = resultat.filter((c) => proches.some((p) => memeCase(p, c)));
+  }
   return resultat;
 }
 
@@ -235,6 +241,11 @@ export function candidats(e: Etat, o: Origine, selBrut: unknown): Ref[] {
   }
   if (sel.adjacente_a) {
     const autour = voisines(candidats(e, o, sel.adjacente_a).flatMap((r) => casesDeRef(e, r)), ORTHOGONALES);
+    pions = pions.filter((p) => casesDu(p).some((c) => autour.some((a) => memeCase(a, c))));
+  }
+  if (sel.autour_de) {
+    // Les 8 cases qui entourent ce que désigne l'autre sélecteur (« à 1 case autour de vos jetons Arbre »).
+    const autour = voisines(candidats(e, o, sel.autour_de).flatMap((r) => casesDeRef(e, r)), HUIT_DIRECTIONS);
     pions = pions.filter((p) => casesDu(p).some((c) => autour.some((a) => memeCase(a, c))));
   }
   return [...refs, ...pions.map(refPion)];
