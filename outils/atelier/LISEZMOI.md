@@ -73,9 +73,19 @@ La base de l'artefact déclare deux collections, `modifs` et `quetes`, toutes de
 
 ## Reporter les modifications dans le jeu (quand Julian le demande)
 
-1. Lire la collection `modifs` de l'artefact (outil `db_list`), et l'enregistrer en tableau `[{ id, champs }]` dans un fichier (garder `nouvelle` et `genre` pour les cartes créées).
+1. Lire la collection `modifs` de l'artefact (outil `db_list`), et l'enregistrer en tableau `[{ id, champs, modifie_le }]` dans un fichier (garder `nouvelle` et `genre` pour les cartes créées, et `modifie_le` pour noter le document comme reporté).
 2. `node --experimental-strip-types outils/atelier/appliquer.ts modifs.json` : met à jour `data/cartes/*.json` (dont `jetons.json` et `recompenses.json`), ajoute les cartes créées, réécrit `data/toutes-les-cartes.csv` (qui ne contient ni les jetons ni les récompenses), et liste les cartes dont l'effet a changé, les cartes ajoutées à un deck et les jetons renommés.
 3. Pour chaque effet changé : revoir la traduction dans `data/effets/<deck>.json`, puis `node outils/verifier-effets.mjs --rapport` et `--empreintes` ; adapter ou compléter le test de la carte dans `tests/cartes/`. Pour chaque carte ajoutée à un deck : écrire sa traduction et son test, et revoir ce qui compte les cartes (224 modèles, 52 par deck, 130 cartes par deck en partie : tests, `CLAUDE.md`, livret des règles). Un jeton créé ne sert au jeu que lorsqu'une carte l'invoque par son `id` dans sa traduction. Une carte Récompense attend le système de quêtes.
 4. `npm test`, `npm run suivi`, commit et push.
-5. Reconstruire et republier l'atelier (`npm run atelier`), puis supprimer les documents `modifs` appliqués : les cartes perdent leur étiquette « Modifiée ».
+5. Reconstruire et republier l'atelier (`npm run atelier`) : les cartes reportées perdent leur étiquette « Modifiée » (voir « Documents déjà reportés »).
 6. Rappeler à Julian de reporter les changements dans son tableur, qui reste la source de vérité.
+
+## Documents déjà reportés
+
+Depuis que l'atelier est public, une session de Claude ne peut plus effacer de document de sa base (constaté le 12/12/2026 : la suppression est irréversible, le service la refuse ; ne pas réessayer, ne pas vider les documents à la place). Les documents reportés restent donc dans la collection `modifs`, et c'est le dépôt qui dit lesquels sont déjà dans le jeu :
+
+- `outils/atelier/reportees.json` : `{ "<id>": "<modifie_le>" }`, un couple par document reporté. `appliquer.ts` y note chaque document qu'il applique et saute, à la lecture suivante, un document déjà noté avec la même date.
+- `npm run atelier` copie cette liste dans `cartes.json` ; la page ignore un document dont la date est celle de la liste : la carte se lit telle qu'elle est dans le jeu, sans étiquette « Modifiée ». Dès que Julian modifie de nouveau la carte, son document est réécrit avec une nouvelle date et compte de nouveau.
+- Conséquence : ne jamais retirer une ligne de `reportees.json` sans raison, sinon l'ancien document réapparaît comme une modification en attente (avec les valeurs d'avant les corrections faites au report).
+
+Julian, lui, peut toujours effacer un document depuis la page (« Revenir à la carte du jeu », « Supprimer cette carte »).

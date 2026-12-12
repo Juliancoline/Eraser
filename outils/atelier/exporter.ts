@@ -36,6 +36,9 @@ const recompenses = (existsSync(racine + 'data/cartes/recompenses.json') ? lire(
 
 let commit = 'inconnu';
 try { commit = execSync('git rev-parse --short HEAD', { cwd: racine, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { /* hors dépôt */ }
-const sortie = { genere_le: new Date().toISOString(), commit, cartes: [...cartes, ...recompenses, ...jetons] };
+// Les documents « modifs » déjà reportés dans le jeu (id → date du document) : la page les ignore au lieu de les montrer
+// comme des modifications en attente (ils ne peuvent pas toujours être effacés de la base, voir LISEZMOI.md).
+const reportees = existsSync(racine + 'outils/atelier/reportees.json') ? lire('outils/atelier/reportees.json') as Record<string, string> : {};
+const sortie = { genere_le: new Date().toISOString(), commit, cartes: [...cartes, ...recompenses, ...jetons], reportees };
 writeFileSync(racine + 'dist-atelier/cartes.json', JSON.stringify(sortie));
-console.log(`dist-atelier/cartes.json : ${cartes.length} cartes, ${recompenses.length} récompense(s) et ${jetons.length} jetons (commit ${commit}).`);
+console.log(`dist-atelier/cartes.json : ${cartes.length} cartes, ${recompenses.length} récompense(s) et ${jetons.length} jetons, ${Object.keys(reportees).length} document(s) déjà reporté(s) (commit ${commit}).`);

@@ -4,7 +4,9 @@
 //   node --experimental-strip-types outils/atelier/appliquer.ts --quetes quetes.json   copie les quêtes dans data/quetes.json
 //   node --experimental-strip-types outils/atelier/appliquer.ts --csv                  réécrit seulement le CSV
 //
-// modifs.json : un tableau de { id, champs } (les documents de la collection « modifs » de l'atelier), cartes et jetons.
+// modifs.json : un tableau de { id, champs, modifie_le } (les documents de la collection « modifs » de l'atelier), cartes
+// et jetons. Chaque document appliqué est noté dans outils/atelier/reportees.json (id → modifie_le) : un document déjà
+// noté avec la même date est sauté, et la page de l'atelier ne le montre plus comme une modification en attente.
 // Un document { id, nouvelle: true, genre, champs } est une carte créée dans l'atelier : « carte » va dans le fichier de
 // son deck, « jeton » dans jetons.json, « recompense » dans data/cartes/recompenses.json (créé au besoin ; le jeu ne le
 // lit pas encore, et il n'est pas dans le CSV).
@@ -31,7 +33,10 @@ const ORDRE = ['nom', 'deck', 'rarete', 'categorie', 'cout_dollars', 'cout_faveu
 const ORDRE_JETON = ['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'mots_cles', 'invoque_par'];
 
 type Carte = Record<string, unknown> & { id: string };
-interface Modif { id: string; champs: Record<string, unknown>; nouvelle?: boolean; genre?: 'carte' | 'recompense' | 'jeton' }
+interface Modif { id: string; champs: Record<string, unknown>; nouvelle?: boolean; genre?: 'carte' | 'recompense' | 'jeton'; modifie_le?: string }
+const CHEMIN_REPORTEES = `${racine}outils/atelier/reportees.json`;
+/** Les documents déjà reportés dans le jeu : id → date (« modifie_le ») du document reporté. */
+const lireReportees = () => (existsSync(CHEMIN_REPORTEES) ? JSON.parse(readFileSync(CHEMIN_REPORTEES, 'utf8')) : {}) as Record<string, string>;
 const chemin = (f: string) => `${racine}data/cartes/${f}.json`;
 const lire = (f: string) => JSON.parse(readFileSync(chemin(f), 'utf8')) as Carte[];
 const ecrire = (f: string, cartes: Carte[]) => writeFileSync(chemin(f), JSON.stringify(cartes, null, 2));
@@ -48,7 +53,10 @@ export function ecrireCsv(): void {
   writeFileSync(`${racine}data/toutes-les-cartes.csv`, `\uFEFF${[colonnes.join(';'), ...lignes].join('\r\n')}\r\n`);
 }
 
-function appliquer(modifs: Modif[]): void {
+function appliquer(tous: Modif[]): void {
+  const reportees = lireReportees();
+  const modifs = tous.filter((m) => !(m.modifie_le && reportees[m.id] === m.modifie_le));
+  if (modifs.length < tous.length) console.log(`${tous.length - modifs.length} document(s) déjà reporté(s) (outils/atelier/reportees.json), sauté(s).\n`);
   const fichiers = Object.fromEntries(FICHIERS.map((f) => [f, lire(f)])) as Record<string, Carte[]>;
   const jetons = lire('jetons');
   // Cartes « Récompense » : un fichier à part, créé à la première récompense.
@@ -120,7 +128,9 @@ function appliquer(modifs: Modif[]): void {
   ecrire('jetons', jetons);
   if (recompenses.length) ecrire('recompenses', recompenses);
   ecrireCsv();
-  console.log(`\n${modifs.length} carte(s) traitée(s) ; data/cartes et data/toutes-les-cartes.csv mis à jour.`);
+  for (const m of modifs) if (m.modifie_le) reportees[m.id] = m.modifie_le;
+  writeFileSync(CHEMIN_REPORTEES, `${JSON.stringify(Object.fromEntries(Object.entries(reportees).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`);
+  console.log(`\n${modifs.length} carte(s) traitée(s) ; data/cartes, data/toutes-les-cartes.csv et outils/atelier/reportees.json mis à jour.`);
   if (nomsChanges.length) console.log(`Jeton renommé (${nomsChanges.join(' ; ')}) : revoir le texte des cartes qui le citent et leur champ invoque_par.`);
   if (effetsChanges.length) console.log(`Effet changé, traduction à revoir dans data/effets : ${effetsChanges.join(', ')}`);
   if (ajoutees.length) {

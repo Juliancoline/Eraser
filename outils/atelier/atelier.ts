@@ -115,6 +115,8 @@ const libelleDe = (k: string) => CHAMPS.find((f) => f.cle === k)?.libelle ?? CHA
 let exportees: Carte[] = [];
 let cartes: Carte[] = [];
 let infoDonnees = { commit: '', genere_le: '' };
+/** Documents « modifs » déjà reportés dans le jeu (id → date du document reporté) : la page les ignore, voir LISEZMOI.md. */
+let reportees: Record<string, string> = {};
 let modifs = new Map<string, Modif>();
 let base: Base | null = null;
 let etatBase: 'connexion' | 'ok' | 'absente' | 'erreur' = 'connexion';
@@ -854,7 +856,10 @@ async function brancherBase(): Promise<void> {
     modifs = new Map(snap.docs.map((d) => {
       const m = d.data() as Modif;
       return [d.id, { ...m, id: d.id, champs: m.champs ?? {}, avant: m.avant ?? {}, nouvelle: m.nouvelle === true }] as [string, Modif];
-    }).filter(([id, m]) => exportees.some((c) => c.id === id) || m.nouvelle));
+    }).filter(([id, m]) => (exportees.some((c) => c.id === id) || m.nouvelle)
+      // Un document déjà reporté dans le jeu ne compte plus : la carte du jeu porte déjà ses changements. Il recompte dès
+      // que Julian modifie de nouveau la carte (sa date change).
+      && !(m.modifie_le && reportees[id] === m.modifie_le)));
     reconstruire();
     if (brouillon && !cartes.some((c) => c.id === brouillon!.id)) fermer(true);
     rendreGrille();
@@ -876,8 +881,9 @@ async function demarrer(): Promise<void> {
   try {
     const r = await fetch('./cartes.json');
     if (!r.ok) throw new Error(`réponse ${r.status}`);
-    const donnees = await r.json() as { commit: string; genere_le: string; cartes: Carte[] };
+    const donnees = await r.json() as { commit: string; genere_le: string; cartes: Carte[]; reportees?: Record<string, string> };
     exportees = donnees.cartes;
+    reportees = donnees.reportees ?? {};
     reconstruire();
     infoDonnees = { commit: donnees.commit, genere_le: donnees.genere_le };
   } catch (e) {
