@@ -306,6 +306,11 @@ export interface Decision {
   cartes?: Carte[];
   /** Le joueur peut refuser (index -1). */
   facultatif: boolean;
+  /**
+   * Ce que ce même effet a déjà placé et que le plateau ne montre pas encore (les cases d'une invocation de plusieurs
+   * pions sont toutes choisies avant qu'aucun n'arrive) : `modele` est une carte, un jeton, ou « piege ».
+   */
+  poses?: { case: Case; modele: string }[];
   /** Choix secret (où est le vrai Leopold) : ni la question ni la réponse ne sont montrées à l'adversaire (vue.ts). */
   secret?: boolean;
 }

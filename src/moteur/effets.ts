@@ -86,7 +86,7 @@ function invoquerCartes(x: Exec, b: Brique, ids: string[]): Ref[] | null {
     const libres = casesEmplacement(x, b.ou).filter((c) => casesDu({ ...c, largeur: m.largeur })
       .every((z) => caseLibre(e, z) && !prises.some((p) => memeCase(p, z))));
     if (!libres.length) continue;
-    const [c] = choisirCases(x, libres, 1, `Choisissez la case de ${m.nom}`);
+    const [c] = choisirCases(x, libres, 1, `Choisissez la case de ${m.nom}`, m.id, poses.map((z) => ({ case: z.c, modele: z.m.id })));
     prises.push(...casesDu({ ...c, largeur: m.largeur }));
     poses.push({ m, c });
   }
@@ -149,7 +149,7 @@ function invoquerJetonsNeufs(x: Exec, b: Brique): Ref[] | null {
   for (const [i, jeton] of aPoser.entries()) {
     const restantes = libres.filter((c) => !cases.some((d) => memeCase(c, d)));
     if (!restantes.length) break;
-    cases.push(restantes[demander(x, { consigne: `Choisissez la case du jeton ${jeton.nom} (${i + 1} / ${aPoser.length}).`, options: restantes.map((c) => ({ case: c })) })]);
+    cases.push(restantes[demander(x, { consigne: `Choisissez la case du jeton ${jeton.nom} (${i + 1} / ${aPoser.length}).`, options: restantes.map((c) => ({ case: c })), poses: cases.map((c, k) => ({ case: c, modele: aPoser[k].id })) })]);
   }
   const refs: Ref[] = [];
   cases.forEach((c, i) => {
@@ -389,7 +389,7 @@ export function repondre(e: Etat, j: IdJoueur, option: number, ev: Evenement[]):
   resoudre(e, ev);
 }
 
-interface Demande { consigne: string; options: OptionDecision[]; cartes?: Carte[]; facultatif?: boolean; joueur?: IdJoueur; secret?: boolean }
+interface Demande { consigne: string; options: OptionDecision[]; cartes?: Carte[]; facultatif?: boolean; joueur?: IdJoueur; secret?: boolean; poses?: Decision['poses'] }
 
 /** Pose une question au joueur ; renvoie l'index choisi (ou -1) quand la réponse est connue. Un choix unique est automatique. */
 function demander(x: Exec, d: Demande): number {
@@ -399,6 +399,7 @@ function demander(x: Exec, d: Demande): number {
   throw new Suspension({
     joueur: d.joueur ?? x.t.joueur, modele: x.t.modele, consigne: d.consigne, options: d.options,
     ...(d.cartes ? { cartes: d.cartes } : {}), facultatif: !!d.facultatif, ...(d.secret ? { secret: true } : {}),
+    ...(d.poses?.length ? { poses: d.poses } : {}),
   });
 }
 
@@ -955,12 +956,18 @@ function casesEmplacement(x: Exec, ou: unknown): Case[] {
 const caseLibre = (e: Etat, c: Case) => dansPlateau(c.x, c.y) && !pionEn(e, c.x, c.y) && !estDetruite(e, c.x, c.y);
 
 /** Choisit des cases distinctes parmi une liste. */
-function choisirCases(x: Exec, cases: Case[], nombre: number, consigne: string): Case[] {
+/**
+ * `modele` : ce qui sera posé sur les cases choisies (carte, jeton, ou « piege »). Les cases déjà choisies ne sont pas
+ * encore sur le plateau (la brique est rejouée à chaque réponse) : elles accompagnent la question suivante (`poses`),
+ * pour que l'interface les montre.
+ */
+function choisirCases(x: Exec, cases: Case[], nombre: number, consigne: string, modele?: string, deja: NonNullable<Decision['poses']> = []): Case[] {
   const choisies: Case[] = [];
   for (let i = 0; i < nombre; i++) {
     const restantes = cases.filter((c) => !choisies.some((d) => memeCase(c, d)));
     if (!restantes.length) break;
-    choisies.push(restantes[demander(x, { consigne: `${consigne}${nombre > 1 ? ` (${i + 1} / ${nombre})` : ''}.`, options: restantes.map((c) => ({ case: c })) })]);
+    const poses = modele ? [...deja, ...choisies.map((c) => ({ case: c, modele }))] : deja;
+    choisies.push(restantes[demander(x, { consigne: `${consigne}${nombre > 1 ? ` (${i + 1} / ${nombre})` : ''}.`, options: restantes.map((c) => ({ case: c })), poses })]);
   }
   return choisies;
 }
@@ -1635,7 +1642,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       const n = valeur(x, b.nombre ?? 1);
       // Dans la colonne d'un bâtiment : sur la zone de déploiement du joueur (Puits des engeances).
       const emplacement = casesEmplacement(x, b.ou).filter((c) => b.ou !== 'colonne_batiment' || dansZoneDeploiement(e, j, c.y));
-      const cases = choisirCases(x, emplacement.filter((c) => caseLibre(e, c)), n, `Choisissez la case du jeton ${jeton.nom}`);
+      const cases = choisirCases(x, emplacement.filter((c) => caseLibre(e, c)), n, `Choisissez la case du jeton ${jeton.nom}`, jeton.id);
       const refs: Ref[] = [];
       for (const c of cases) {
         const p = creerPion(e, pionDepuisJeton(jeton, j, c));
@@ -1791,7 +1798,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       const n = valeur(x, b.nombre ?? 1);
       const possibles = casesEmplacement(x, b.ou).filter((c) => !dansUneZoneDeploiement(e, c.y) && caseLibre(e, c) && !e.pieges.some((p) => p.x === c.x && p.y === c.y));
       if (!possibles.length) { sansCible(x); return null; }
-      for (const c of choisirCases(x, possibles, n, 'Choisissez la case du piège')) {
+      for (const c of choisirCases(x, possibles, n, 'Choisissez la case du piège', 'piege')) {
         const piege = { uid: uid(e, 'g'), proprietaire: j, x: c.x, y: c.y, type: String(b.piege), source: t.modele };
         e.pieges.push(piege);
         ev.push({ type: 'piege_pose', joueur: j, piege: piege.uid, case: { ...c } });

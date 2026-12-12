@@ -55,6 +55,15 @@ describe('Cartes Récompense', () => {
     const cimetiere = e.joueurs[0].cimetiere.length;
     let apres = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 0, y: 0 } });
     expect(apres.decision?.consigne).toContain(modele(invoques[0]).nom); // une case au choix pour chacun, dans l'ordre du texte
+    // Les cases sont toutes choisies avant qu'aucun pion n'arrive : chaque question rappelle les pions déjà placés
+    // (`poses`), pour que l'interface les montre sur le plateau.
+    expect(apres.decision?.poses ?? []).toEqual([]);
+    const premiere = apres.decision!.options[0] as { case: { x: number; y: number } };
+    const suite = jouer(apres, { type: 'choisir', joueur: 0, option: 0 });
+    expect(suite.decision?.consigne).toContain(modele(invoques[1]).nom);
+    expect(suite.decision?.poses).toEqual([{ case: premiere.case, modele: invoques[0] }]);
+    expect(suite.pions.some((p) => p.modele === invoques[0])).toBe(false);
+    expect(suite.decision!.options.some((o) => 'case' in o && o.case.x === premiere.case.x && o.case.y === premiere.case.y)).toBe(false);
     apres = premieresCases(apres);
     for (const id of invoques) {
       const p = apres.pions.find((q) => q.modele === id)!;

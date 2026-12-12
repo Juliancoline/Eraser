@@ -128,7 +128,12 @@ Une portée `L` (comme le déplacement du cavalier) vise les pions adverses situ
 
 - `utilisations_par_tour` (champ de la capacité) : l'actif sert ce nombre de fois dans le tour. La limite « un actif de pion (ou de bâtiment) par tour » compte les pions et les bâtiments qui ont servi, pas les utilisations : la deuxième utilisation du même pion n'y compte pas, comme un actif rejoué par `declencher_actif`.
 - Deux capacités `actif` sur une carte : le joueur choisit l'une des deux (action `activer`, champ `capacite` : rang de l'actif parmi les actifs de la carte, 0 par défaut), une seule par tour ; le coût et la condition sont ceux de l'actif choisi.
+- Coût : `raisonNePeutPasActiver` refuse aussi un actif dont le coût ne peut pas être payé (« Ressources insuffisantes. »). L'interface s'en sert pour le halo des pions et des bâtiments : il ne signale qu'un actif utilisable maintenant.
 - Aura `limite_actifs` : `{"brique": "limite_actifs", "batiments": 3}` (ou `pions`) porte la limite du propriétaire à ce nombre ; chaque bâtiment reste limité à ses propres utilisations.
+
+### Poses en plusieurs temps
+
+Un effet qui pose plusieurs pions, jetons ou pièges demande toutes les cases avant d'en poser un seul (`choisirCases` de `src/moteur/effets.ts`). Chaque question porte, dans `decision.poses`, les cases déjà choisies et ce qui y arrivera (`{ case, modele }` ; `modele` est l'`id` d'une carte ou d'un jeton, ou `piege`) : ces cases ne sont plus proposées, et l'interface y dessine un jeton provisoire. Une suite d'invocations d'une même brique (`invoquerCartes`, La compagnie de la Rose Ardente) rappelle de la même façon les pions des invocations précédentes.
 
 ### Déplacements
 

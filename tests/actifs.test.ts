@@ -98,6 +98,17 @@ describe('Pions bâtiments', () => {
     }
   });
 
+  it('un actif dont on ne peut pas payer le coût n\'est pas utilisable (l\'interface ne le fait pas briller)', () => {
+    let e = partie();
+    const caserne = poserBatiment(e, 'universelles-caserne', 0, 0); // actif : 2 PO
+    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
+    e.joueurs[0].dollars = 1;
+    expect(raisonNePeutPasActiver(e, caserne.uid)).toMatch(/Ressources insuffisantes/);
+    expect(() => appliquer(e, { type: 'activer', joueur: 0, source: caserne.uid })).toThrow(/Ressources insuffisantes/);
+    e.joueurs[0].dollars = 2;
+    expect(raisonNePeutPasActiver(e, caserne.uid)).toBeNull();
+  });
+
   it('une partie sauvegardée avant ces règles les garde (pas de limite d\'actifs, pions bâtiments en zone de déploiement)', async () => {
     const { optionsSauvegardees } = await import('../src/moteur/regles.ts');
     expect(optionsSauvegardees({ tourLibre: true })).toMatchObject({ actifsPionsParTour: null, actifsBatimentsParTour: null, rangeesPionsBatiments: null });

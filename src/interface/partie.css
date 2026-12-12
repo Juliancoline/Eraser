@@ -96,7 +96,7 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .bloc-ressources .ressources { display: inline-flex; align-items: center; gap: clamp(.3rem, .6vw, .6rem); height: 100%; }
 .bloc-ressources .ressource .icone-ressource { --t: clamp(1.7rem, calc(var(--h-rangee) * .86), 3rem); width: var(--t); height: var(--t); }
 .bloc-ressources.lui .ressource .icone-ressource { --t: clamp(1.6rem, calc(var(--h-rangee) * .74), 2.5rem); }
-.milieu-droite { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: clamp(.5rem, 2.5cqh, 1.4rem); padding: .4rem 0 .4rem 1.6rem; container-type: size; }
+.milieu-droite { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: clamp(.5rem, 2.5cqh, 1.4rem); padding: .4rem 0 .4rem 1.6rem; container-type: size; }
 .fente-carte { --l-fente: min(21rem, 100%, calc((var(--h-table) - 9.5rem) * 320 / 448)); width: var(--l-fente); flex: none; display: flex; flex-direction: column; gap: .6rem; }
 .fente { position: relative; width: 100%; aspect-ratio: 320 / 448; }
 .fente > .carte-jeu { animation: poser-carte .32s var(--aisance) both; cursor: zoom-in; box-shadow: 0 .3rem .7rem rgba(0, 0, 0, .6), 0 1rem 2.4rem rgba(0, 0, 0, .5), 0 0 2.6rem rgba(201, 169, 106, .12); }
@@ -157,11 +157,19 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 
 /* ------------------------------------------------------------------ la table : plateau gravé et niches des bâtiments */
 .centre { grid-column: 2; grid-row: 2; display: grid; place-items: center; min-width: 0; min-height: 0; }
-/* Cadre de la table : agrandie à la molette, la table y glisse comme derrière une fenêtre (main.ts, « zoom du plateau »). */
+/*
+  Cadre de la table : agrandie, la table y glisse comme derrière une fenêtre (main.ts, « zoom du plateau »). Un filet
+  d'or et une ombre intérieure adoucissent les bords, pour que le plateau ne soit pas coupé net.
+*/
 .cadre-table { position: relative; width: var(--l-table); height: var(--h-table); border-radius: 1.8%; }
 .cadre-table.zoome { overflow: clip; box-shadow: 0 0 0 1px #0b0807, 0 0 0 2px var(--filet), 0 0 3.2rem rgba(201, 169, 106, .16), 0 1.4rem 3rem rgba(0, 0, 0, .75); }
+.cadre-table::after { content: ''; position: absolute; inset: 0; z-index: 7; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .24s ease; box-shadow: inset 0 0 0 1px var(--filet), inset 0 0 1.1rem .25rem rgba(11, 8, 7, .9), inset 0 0 3.2rem .4rem rgba(11, 8, 7, .55); }
+.cadre-table.zoome::after { opacity: 1; }
+.cadre-table.doux .table { transition: transform .24s var(--aisance), box-shadow .8s ease; }
+.cadre-table.zoome .table { box-shadow: none; }
 .cadre-table.zoome .case:not(.deplacement, .pose, .option, .cible-case) { cursor: grab; }
-.zoom-plateau { position: absolute; right: .5rem; top: .5rem; z-index: 8; display: flex; align-items: center; gap: .6rem; padding: .25rem .35rem .25rem .8rem; border-radius: 4px; font-weight: 700; font-feature-settings: 'lnum'; color: var(--ui-or-clair); background: rgba(26, 23, 20, .94); border: 1px solid var(--filet); box-shadow: 0 .3rem .9rem #000; }
+/* Pastille du grossissement : seulement sur les écrans étroits, où le rail de droite n'existe pas. */
+.zoom-plateau { display: none; position: absolute; right: .5rem; top: .5rem; z-index: 8; align-items: center; gap: .6rem; padding: .25rem .35rem .25rem .8rem; border-radius: 4px; font-weight: 700; font-feature-settings: 'lnum'; color: var(--ui-or-clair); background: rgba(26, 23, 20, .94); border: 1px solid var(--filet); box-shadow: 0 .3rem .9rem #000; }
 .zoom-plateau span { cursor: help; }
 .table {
   position: relative; width: 100%; height: 100%; border-radius: 1.8%; container-type: size; transform-origin: 0 0;
@@ -220,8 +228,8 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .pion .ruban.leurre { background: var(--etain); }
 .fantome .passager { display: none; }
 .pion.fatigue .jeton { filter: brightness(.66) saturate(.7) drop-shadow(0 .5cqw .8cqw rgba(0, 0, 0, .55)); }
-/* Actif encore disponible ce tour : léger halo doré. */
-.pion.a-un-actif::before, .emplacement.a-un-actif::before, .emplacement.ameliorable::before { opacity: 1; background: var(--halo-actif); animation: halo-actif 2.6s ease-in-out infinite; }
+/* Actif utilisable maintenant (pas déjà utilisé, coût payable) : léger halo doré. */
+.pion.a-un-actif::before, .emplacement.a-un-actif::before { opacity: 1; background: var(--halo-actif); animation: halo-actif 2.6s ease-in-out infinite; }
 @keyframes halo-actif { 0%, 100% { opacity: .5; transform: scale(.92); } 50% { opacity: .95; transform: scale(1.06); } }
 /* Sélection : anneau doré. */
 .pion.selection { z-index: 4; transform: scale(1.06); }
@@ -257,7 +265,7 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 /* ------------------------------------------------------------------ barre du bas : vous, la main, le tour */
 .barre-joueur { grid-column: 1 / -1; grid-row: 3; display: grid; grid-template-columns: minmax(0, 1fr) var(--l-table) minmax(0, 1fr); z-index: 7; pointer-events: none; }
 .barre-joueur > * { pointer-events: auto; }
-.main-joueur { position: relative; pointer-events: none; }
+.main-joueur { position: relative; z-index: 2; pointer-events: none; }
 /* Les cartes (8,6 rem) se chevauchent pour tenir entre le portrait et le bouton du tour. */
 .main-joueur .eventail { --l-main: clamp(20rem, 100vw - 49rem, 42rem); --m: min(-.5rem, (var(--l-main) - 8.6rem) / (var(--n, 2) - 1) - 8.6rem); position: absolute; left: 50%; top: .2rem; translate: -50% 0; display: flex; justify-content: center; width: max-content; pointer-events: none; }
 .place-main:first-child { --m: 0rem; }
@@ -421,13 +429,14 @@ body.glisse-en-cours .place-main { pointer-events: none; }
 /* Bandeau des choix qui se font sur le plateau : une ligne en haut de l'écran, pour ne rien cacher du plateau. */
 .bandeau-choix {
   position: fixed; top: .45rem; left: 50%; translate: -50% 0; z-index: 70; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2rem 1.1rem;
-  width: max-content; max-width: min(64rem, calc(100vw - 2rem)); padding: .5rem 1.4rem; text-align: center; background: rgba(26, 23, 20, .97); border: 1px solid var(--ui-or); border-radius: 5px;
+  width: max-content; max-width: min(64rem, calc(100vw - 2rem), max(26rem, 40vw)); padding: .5rem 1.4rem; text-align: center; background: rgba(26, 23, 20, .97); border: 1px solid var(--ui-or); border-radius: 5px;
   box-shadow: inset 0 0 0 3px rgba(26, 23, 20, .97), inset 0 0 0 4px var(--filet-doux), 0 .6rem 1.8rem #000, 0 0 2.4rem rgba(244, 221, 150, .18); animation: descendre .3s var(--aisance) both;
 }
 .bandeau-choix .sur-titre { display: none; }
 .bandeau-choix h2 { font-size: 1.15rem; white-space: nowrap; }
 .bandeau-choix p { font-size: .98rem; line-height: 1.25; max-width: 44rem; text-wrap: balance; }
 .bandeau-choix em { color: var(--ui-texte-secondaire); }
+.etape-bandeau { display: inline-block; margin-right: .35rem; padding: 0 .5em; border-radius: 3px; font-weight: 700; font-feature-settings: 'lnum'; color: var(--encre); background: var(--or-bijou); }
 .bandeau-choix .actions { justify-content: center; }
 .bandeau-choix .bouton { font-size: .86rem; padding: .3em .8em; min-height: 1.9em; }
 
@@ -442,22 +451,158 @@ body.glisse-en-cours .place-main { pointer-events: none; }
 .liste-cartes .carte-jeu { cursor: zoom-in; transition: transform .2s var(--aisance); }
 .liste-cartes .carte-jeu:hover { transform: translateY(-.3rem); }
 
-/* Quêtes : plaques de la colonne de gauche, puis leur panneau (cartes à jouer, récompense). */
-.quetes { width: min(21rem, 100%); flex: none; display: flex; flex-direction: column; gap: .35rem; margin-top: -.5rem; }
-.quete {
-  display: flex; align-items: center; gap: .55rem; width: 100%; padding: .32rem .7rem .32rem .45rem; text-align: left; color: var(--ui-texte);
-  background: var(--ui-pierre); border: 1px solid var(--filet); border-radius: 4px; box-shadow: inset 0 0 0 2px var(--ui-pierre), inset 0 0 0 3px var(--filet-doux), 0 .2rem .5rem rgba(0, 0, 0, .4);
-  transition: background-color .18s ease, color .18s ease, transform .18s var(--aisance); animation: quete-apparait .7s var(--aisance) both;
+/* ------------------------------------------------------------------ rail entre le plateau et les pioches */
+/*
+  Rail (main.ts, rendreRail) : en haut une pastille par quête apparue, en bas les commandes du zoom du plateau.
+  Il est posé contre le plateau, dans la marge gauche de la colonne de droite.
+*/
+.rail { position: absolute; left: .55rem; top: .4rem; bottom: .4rem; z-index: 6; width: 3.5rem; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: .6rem; pointer-events: none; }
+.rail > * { pointer-events: auto; }
+.rail-quetes { display: flex; flex-direction: column; align-items: center; gap: .55rem; }
+.rail-zoom { display: flex; flex-direction: column; align-items: center; gap: .45rem; }
+
+/* Quête : une pastille (anneau d'avancement, parchemin à l'étoile, « 1/4 ») qui grandit au survol et déplie la quête. */
+.quete-rail { position: relative; animation: quete-apparait 1.1s var(--aisance) both; }
+.quete-rail.deja-la { animation: none; }
+.pastille-quete {
+  position: relative; display: grid; place-items: center; width: 3.1rem; height: 3.1rem; padding: 0; border-radius: 50%; color: var(--ui-or-clair);
+  background: radial-gradient(circle at 38% 30%, var(--ui-pierre-survol), var(--ui-puce) 78%); border: 1px solid var(--encre);
+  box-shadow: 0 0 0 1px var(--filet), 0 .25rem .7rem rgba(0, 0, 0, .65); transition: transform .22s var(--aisance), box-shadow .22s ease;
 }
-.quete:hover { background: var(--ui-pierre-survol); color: var(--ui-or-clair); transform: translateY(-1px); }
-.quete .icone-quete { width: 1.7rem; height: 1.7rem; flex: none; }
-.quete .nom-quete { flex: 1 1 auto; min-width: 0; font-family: var(--police-titre); font-size: .98rem; letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.quete .avance-quete { flex: none; font-weight: 700; font-feature-settings: 'lnum'; color: var(--ui-or); }
-.quete.finie { border-color: var(--ui-or); }
-.quete.finie .avance-quete { font-family: var(--police-titre); font-weight: 400; font-size: .85rem; letter-spacing: .08em; color: var(--ui-or-clair); }
-.quete.deja-la { animation: none; }
-@keyframes quete-apparait { from { opacity: 0; transform: translateX(-.8rem); box-shadow: 0 0 1.6rem rgba(244, 221, 150, .55); } 60% { box-shadow: 0 0 1.6rem rgba(244, 221, 150, .45); } }
-.colonne.gauche.journal-ouvert .quetes { display: none; }
+.pastille-quete .anneau-quete { position: absolute; inset: -.2rem; width: calc(100% + .4rem); height: calc(100% + .4rem); fill: none; pointer-events: none; }
+.anneau-quete .fond { stroke: var(--filet-doux); stroke-width: 2.4; }
+.anneau-quete .avance { stroke: var(--ui-or-clair); stroke-width: 2.6; stroke-linecap: round; filter: drop-shadow(0 0 .2rem var(--lueur-or)); transition: stroke-dasharray .6s var(--aisance); }
+.pastille-quete .icone-quete { width: 1.75rem; height: 1.75rem; }
+.compte-quete {
+  position: absolute; right: -.45rem; bottom: -.3rem; min-width: 1.5rem; padding: 0 .28rem; border-radius: .7rem; font-size: .74rem; line-height: 1.45; font-weight: 700; font-feature-settings: 'lnum';
+  color: var(--encre); background: var(--or-bijou); box-shadow: 0 0 0 1px var(--encre), 0 .12rem .3rem rgba(0, 0, 0, .7);
+}
+.quete-rail:hover .pastille-quete, .pastille-quete:focus-visible { transform: scale(1.22); box-shadow: 0 0 0 1px var(--ui-or), 0 0 1.3rem var(--lueur-or), 0 .3rem .8rem rgba(0, 0, 0, .7); }
+.quete-rail:hover, .quete-rail:focus-within { z-index: 3; }
+.quete-rail.finie .pastille-quete { box-shadow: 0 0 0 1px var(--ui-or), 0 0 .9rem rgba(244, 221, 150, .35), 0 .25rem .7rem rgba(0, 0, 0, .65); }
+.quete-rail.finie .anneau-quete .avance { stroke: var(--ui-or); }
+/* La bulle : la quête dépliée, à droite de la pastille (elle recouvre les pioches le temps du survol). */
+.bulle-quete {
+  position: absolute; left: calc(100% + 1rem); top: -.5rem; z-index: 40; width: min(19.5rem, calc(100cqw - 5.2rem)); padding: .8rem 1rem .85rem; text-align: left; color: var(--ui-texte);
+  background: rgba(26, 23, 20, .98); border: 1px solid var(--ui-or); border-radius: 5px;
+  box-shadow: inset 0 0 0 3px rgba(26, 23, 20, .98), inset 0 0 0 4px var(--filet-doux), 0 .7rem 2rem #000, 0 0 2.2rem rgba(244, 221, 150, .16);
+  opacity: 0; visibility: hidden; transform: translateX(-.5rem) scale(.96); transform-origin: 0 1.6rem; transition: opacity .16s ease, transform .22s var(--aisance), visibility 0s linear .22s; pointer-events: none;
+}
+.quete-rail:hover .bulle-quete, .quete-rail:focus-within .bulle-quete { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.bulle-quete h3 { margin: .1rem 0 .3rem; font-size: 1.12rem; line-height: 1.2; color: var(--ui-or-clair); }
+.bulle-quete .sur-titre { font-size: .78rem; }
+.bulle-quete p { margin: 0; }
+.avance-bulle { font-size: .92rem; color: var(--ui-texte-secondaire); }
+.avance-bulle b { color: var(--ui-texte); font-feature-settings: 'lnum'; }
+.cartes-bulle { list-style: none; margin: .5rem 0; padding: .45rem 0; display: flex; flex-direction: column; gap: .32rem; border-block: 1px solid var(--filet-doux); }
+.cartes-bulle li { display: grid; grid-template-columns: 1.55rem minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: .5rem; align-items: center; }
+.cartes-bulle .icone-ressource { grid-row: 1 / 3; width: 1.55rem; height: 1.55rem; }
+.cartes-bulle .nom { grid-column: 2; font-family: var(--police-titre); font-size: .95rem; letter-spacing: .04em; line-height: 1.15; }
+.cartes-bulle small { grid-column: 2; grid-row: 2; font-size: .8rem; font-style: italic; line-height: 1.1; color: var(--ui-texte-secondaire); }
+.cartes-bulle .etat { grid-column: 3; grid-row: 1 / 3; display: flex; flex-direction: column; align-items: flex-end; font-weight: 700; color: var(--ui-or-clair); }
+.cartes-bulle .etat i { font-size: .74rem; font-weight: 400; color: var(--ui-texte-desactive); }
+.cartes-bulle li.faite .nom { color: var(--ui-texte-secondaire); text-decoration: line-through; text-decoration-color: var(--filet); }
+.recompense-bulle { font-family: var(--police-titre); font-size: .95rem; letter-spacing: .04em; color: var(--ui-or-clair); }
+.recompense-bulle span { display: block; font-size: .74rem; letter-spacing: .14em; color: var(--ui-texte-secondaire); }
+.bulle-quete .meta { margin-top: .4rem; font-size: .82rem; }
+@keyframes quete-apparait {
+  0% { opacity: 0; transform: scale(.2) rotate(-40deg); filter: drop-shadow(0 0 1.4rem var(--ui-or-clair)); }
+  45% { opacity: 1; transform: scale(1.35) rotate(6deg); filter: drop-shadow(0 0 1.4rem var(--ui-or-clair)); }
+  70% { transform: scale(.94); }
+  100% { transform: none; filter: drop-shadow(0 0 0 transparent); }
+}
+
+/* Zoom du plateau : agrandir, réduire, vue d'ensemble ; plateau agrandi, un mini-plan pour déplacer la vue. */
+.boutons-zoom { display: flex; flex-direction: column; align-items: stretch; width: 2.3rem; border-radius: 1.15rem; overflow: hidden; background: rgba(26, 23, 20, .92); border: 1px solid var(--filet-doux); box-shadow: 0 .2rem .6rem rgba(0, 0, 0, .55); transition: border-color .2s ease, box-shadow .2s ease; }
+.boutons-zoom.actif { border-color: var(--ui-or); box-shadow: 0 0 .9rem rgba(244, 221, 150, .22), 0 .2rem .6rem rgba(0, 0, 0, .55); }
+.bouton-zoom { display: grid; place-items: center; height: 2.05rem; padding: 0; border: 0; background: none; font-size: 1.35rem; line-height: 1; font-weight: 700; color: var(--ui-or); transition: background-color .15s ease, color .15s ease; }
+.bouton-zoom svg { width: 1.1rem; height: 1.1rem; }
+.bouton-zoom:hover:not(:disabled) { background: var(--ui-pierre-survol); color: var(--ui-or-clair); }
+.bouton-zoom:disabled { color: var(--ui-texte-desactive); opacity: .55; cursor: default; }
+.bouton-zoom.entier { border-top: 1px solid var(--filet-doux); }
+.niveau-zoom { display: grid; place-items: center; height: 1.6rem; font-size: .8rem; font-weight: 700; font-feature-settings: 'lnum'; white-space: nowrap; color: var(--ui-texte-secondaire); border-block: 1px solid var(--filet-doux); cursor: help; }
+.boutons-zoom.actif .niveau-zoom { color: var(--ui-or-clair); }
+.niveau-zoom svg { width: .95rem; height: .95rem; }
+.mini-plan {
+  position: relative; width: 3.5rem; aspect-ratio: 328 / 420; border-radius: 3px; cursor: grab; touch-action: none; overflow: hidden;
+  background: var(--plateau) center / 100% 100% no-repeat, var(--ui-pierre); box-shadow: 0 0 0 1px var(--encre), 0 0 0 2px var(--filet), 0 .25rem .7rem rgba(0, 0, 0, .65);
+}
+.mini-plan:active { cursor: grabbing; }
+.mini-plan i { position: absolute; width: 9%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 1px rgba(11, 8, 7, .8); }
+.mini-plan i.ivoire { background: var(--parchemin-clair); }
+.mini-plan i.ebene { background: var(--encre); box-shadow: 0 0 0 1px var(--papier-use); }
+.mini-plan i.empereur { box-shadow: 0 0 0 1px var(--ui-or-clair), 0 0 .25rem var(--lueur-or); }
+.mini-plan .fenetre { position: absolute; border-radius: 2px; pointer-events: none; box-shadow: 0 0 0 1.5px var(--ui-or-clair), 0 0 0 100rem rgba(11, 8, 7, .55); }
+
+/* ------------------------------------------------------------------ boutons sous la carte lue : activer, améliorer */
+.bouton-carte {
+  position: relative; display: flex; align-items: center; gap: .65rem; width: 100%; padding: .42rem .8rem .46rem .6rem; text-align: left; border-radius: 5px; color: var(--ui-texte-sur-bronze);
+  background: var(--bronze); border: 1px solid var(--encre); box-shadow: inset 0 0 0 1px rgba(255, 244, 220, .3), 0 .25rem .7rem rgba(0, 0, 0, .5);
+  transition: filter .18s ease, transform .18s var(--aisance), box-shadow .18s ease;
+}
+button.bouton-carte { cursor: pointer; animation: appel-bouton 2.4s ease-in-out infinite; }
+button.bouton-carte:hover { filter: brightness(1.16); transform: translateY(-1px); box-shadow: inset 0 0 0 1px rgba(255, 244, 220, .5), 0 .4rem 1rem rgba(0, 0, 0, .55), 0 0 1.3rem rgba(244, 221, 150, .35); animation: none; }
+button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95); }
+.bouton-carte > .pastille, .bouton-carte > .icone-ameliorer { flex: none; width: 1.75rem; height: 1.75rem; overflow: visible; }
+.bouton-carte > .icone-ameliorer { padding: .28rem; border-radius: 50%; color: var(--encre); background: var(--or-bijou); box-shadow: 0 0 0 1px var(--encre); }
+.bouton-carte .libelle { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; min-width: 0; }
+.bouton-carte strong { font-family: var(--police-titre); font-weight: 400; font-size: 1.12rem; letter-spacing: .07em; line-height: 1.2; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
+.bouton-carte small { font-size: .9rem; font-weight: 700; font-feature-settings: 'lnum'; line-height: 1.2; color: var(--ui-or-clair); }
+.bouton-carte .quoi { flex: 1 1 100%; font-size: .84rem; font-style: italic; line-height: 1.2; color: var(--ui-texte-sur-bronze); opacity: .88; }
+.bouton-carte.inactif { color: var(--ui-texte-desactive); background: rgba(26, 23, 20, .6); border: 1px dashed var(--filet-doux); box-shadow: none; }
+.bouton-carte.inactif strong { text-shadow: none; }
+.bouton-carte.inactif small { font-weight: 400; font-style: italic; color: var(--ui-texte-secondaire); }
+.bouton-carte.inactif .quoi { color: var(--ui-texte-desactive); }
+.bouton-carte.inactif > .pastille, .bouton-carte.inactif > .icone-ameliorer { opacity: .5; filter: grayscale(1); }
+@keyframes appel-bouton { 50% { box-shadow: inset 0 0 0 1px rgba(255, 244, 220, .5), 0 .25rem .7rem rgba(0, 0, 0, .5), 0 0 1.1rem rgba(244, 221, 150, .4); } }
+.refus-carte { color: var(--hera-clair); }
+/* Bâtiment qu'on peut améliorer : une petite flèche d'or au coin, sans halo (le halo dit « actif utilisable »). */
+.marque-amelioration { position: absolute; right: -9%; top: -9%; z-index: 3; display: grid; place-items: center; width: 36%; aspect-ratio: 1; border-radius: 50%; color: var(--encre); background: var(--or-bijou); box-shadow: 0 0 0 1px var(--encre), 0 .2cqw .6cqw rgba(0, 0, 0, .7); animation: monter-marque 1.8s ease-in-out infinite; }
+.marque-amelioration svg { width: 68%; height: 68%; }
+@keyframes monter-marque { 50% { translate: 0 -12%; } }
+
+/* ------------------------------------------------------------------ poses en cours : jetons provisoires et consignes */
+/* Pion déjà placé par le choix en cours, qui n'arrivera qu'avec les autres : estompé, cerclé de pointillés. */
+.pion.provisoire { pointer-events: none; cursor: default; animation: provisoire 1.8s ease-in-out infinite; }
+.pion.provisoire .jeton { opacity: .82; }
+.pion.provisoire::after { opacity: 1; inset: -3%; box-shadow: none; outline: .45cqw dashed var(--ui-or-clair); outline-offset: .2cqw; }
+.pion.provisoire.large::after { border-radius: 12cqw; }
+.rang-pose { position: absolute; left: 50%; top: -9%; translate: -50% 0; z-index: 3; display: grid; place-items: center; width: 30%; aspect-ratio: 1; border-radius: 50%; font-size: 2.3cqw; font-weight: 700; font-feature-settings: 'lnum'; line-height: 1; color: var(--encre); background: var(--or-bijou); box-shadow: 0 0 0 1px var(--encre), 0 .3cqw .7cqw rgba(0, 0, 0, .7); }
+.pion.provisoire.large .rang-pose { width: auto; height: 30%; }
+.provisoire.de-piege { position: relative; z-index: 2; pointer-events: none; }
+.provisoire.de-piege::after { content: ''; position: absolute; inset: 8%; border-radius: 9%; outline: .45cqw dashed var(--ui-or-clair); outline-offset: -.3cqw; }
+.provisoire.de-piege .marque-piege { left: 50%; right: auto; top: 50%; translate: -50% -50%; width: 46%; height: 46%; color: var(--ui-or-clair); }
+@keyframes provisoire { 50% { filter: brightness(1.18) drop-shadow(0 0 1.4cqw var(--lueur-or)); } }
+
+/* Colonne de gauche pendant un placement ou un choix sur le plateau : quoi faire, écrit en clair. */
+.consigne-placement, .consigne-choix {
+  display: flex; flex-direction: column; gap: .55rem; padding: .9rem 1rem 1rem; background: rgba(26, 23, 20, .92); border: 1px solid var(--ui-or); border-radius: 5px;
+  box-shadow: inset 0 0 0 3px rgba(26, 23, 20, .92), inset 0 0 0 4px var(--filet-doux), 0 .5rem 1.4rem rgba(0, 0, 0, .55), 0 0 2rem rgba(244, 221, 150, .12);
+}
+.consigne-placement { animation: poser-carte .32s var(--aisance) both; }
+.consigne-placement.deja-la { animation: none; }
+.consigne-placement h2 { font-size: 1.35rem; line-height: 1.15; color: var(--ui-or-clair); }
+.consigne-placement p, .consigne-choix p { margin: 0; }
+.etapes { list-style: none; margin: .2rem 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.etape { display: flex; align-items: center; gap: .75rem; padding: .5rem .65rem; border-radius: 5px; border: 1px solid var(--filet-doux); background: rgba(21, 17, 14, .5); transition: opacity .25s ease, border-color .25s ease, background-color .25s ease; }
+.etape.courante { border-color: var(--ui-or-clair); background: rgba(201, 169, 106, .14); animation: souffle 2.2s ease-in-out infinite; }
+.etape.a-venir { opacity: .5; }
+.etape.faite { border-style: dashed; }
+.etape.faite .texte-etape strong::after { content: ' ✓'; color: var(--ui-or-clair); }
+.jeton-etape.pion { flex: none; width: 3.5rem; height: 3.5rem; margin: 0; cursor: default; --cq: .26rem; }
+.jeton-etape.pion::before, .jeton-etape.pion::after { display: none; }
+.jeton-etape .jeton { display: block; width: 100%; height: 100%; filter: drop-shadow(0 .15rem .3rem rgba(0, 0, 0, .6)); }
+.texte-etape { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.texte-etape strong { font-family: var(--police-titre); font-weight: 400; font-size: 1.05rem; letter-spacing: .06em; color: var(--ui-texte); }
+.etape.courante .texte-etape strong { color: var(--ui-or-clair); }
+.texte-etape small { font-size: .92rem; line-height: 1.25; color: var(--ui-texte-secondaire); }
+.etape.courante .texte-etape small { color: var(--ui-texte); }
+.fleche-consigne { display: inline-block; width: 1.05em; height: 1.05em; margin-right: .15em; vertical-align: -.16em; color: var(--ui-or-clair); animation: pousser 1.1s ease-in-out infinite; }
+@keyframes pousser { 50% { transform: translateX(.22em); } }
+.consigne-choix .quoi { font-size: 1.08rem; line-height: 1.3; color: var(--ui-or-clair); }
+.consigne-choix .comment { font-size: .95rem; line-height: 1.3; }
+.fente-carte.en-choix .fente > .carte-jeu { box-shadow: 0 0 0 2px var(--ui-or), 0 0 1.6rem var(--lueur-or), 0 1rem 2.4rem rgba(0, 0, 0, .5); }
+.colonne.gauche.journal-ouvert .consigne-placement .meta, .colonne.gauche.journal-ouvert .consigne-choix .comment { display: none; }
 .panneau.genre-quetes { width: min(70rem, 100%); }
 .fiche-quete { padding: .2rem 0 1.2rem; animation: monter .3s var(--aisance) both; }
 .fiche-quete.deja-la { animation: none; }
@@ -616,4 +761,6 @@ body.glisse-en-cours .place-main { pointer-events: none; }
   .barre-joueur > .tour { grid-column: 2; grid-row: 2; flex-direction: row; align-items: center; gap: 1rem; padding: 0 1rem .6rem; }
   .main-joueur .eventail { --l-main: clamp(18rem, 100vw - 12rem, 42rem); }
   .tour .consigne { display: none; }
+  .cadre-table.zoome .zoom-plateau { display: flex; }
+  .bandeau-choix { max-width: calc(100vw - 2rem); }
 }

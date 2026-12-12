@@ -839,7 +839,10 @@ export function raisonNePeutPasActiver(e: Etat, source: string, index?: number):
       return limite === 1 ? `Vous avez déjà utilisé l'actif d'un ${p ? 'pion' : 'bâtiment'} ce tour (un seul par tour).` : `${limite} actifs de ${p ? 'pions' : 'bâtiments'} déjà utilisés ce tour.`;
     }
   }
-  if (!restants.some((c) => conditionActif(o, c))) return 'La condition de cet actif n\'est pas remplie.';
+  const permis = restants.filter((c) => conditionActif(o, c));
+  if (!permis.length) return 'La condition de cet actif n\'est pas remplie.';
+  // Le coût : un actif qu'on ne peut pas payer n'est pas utilisable (l'interface ne le propose pas).
+  if (!permis.some((c) => peutPayer(e, o.proprietaire, { dollars: c.cout?.dollars ?? 0, faveurs: c.cout?.faveurs ?? {} }))) return 'Ressources insuffisantes.';
   return null;
 }
 

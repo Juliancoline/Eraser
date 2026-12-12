@@ -9,7 +9,7 @@ import {
   faveursDePioche, peutPayer, piocheARester, piocheAvantTout, raisonCarteInjouable, raisonNePeutPasActiver, raisonNePeutPasBouger,
 } from '../moteur/partie.ts';
 import { QUETES } from '../moteur/quetes.ts';
-import { DECKS } from '../moteur/types.ts';
+import { DECKS, ErreurRegle } from '../moteur/types.ts';
 import type {
   Action, Batiment, Carte, Case, CibleModificateur, Deck, Decision, Etat, Evenement, IdJoueur, Modele, OptionDecision,
   OptionsRegles, OrdreBacASable, Phase, Pion,
@@ -883,16 +883,79 @@ function indications(v: Vue): Indications {
   return vides;
 }
 
-/** La carte peut-elle être jouée maintenant (statistiques connues, coût payable) ? */
-function jouable(e: Etat, moi: IdJoueur, c: Carte, m: Modele): boolean {
-  if (raisonCarteInjouable(m)) return false;
+/** Un effet dont le résultat dépend de ce que la vue ne montre pas (decks, main adverse, hasard) : son essai ne prouve rien. */
+const DEPEND_DU_CACHE = /deck|main|pioch|defauss|aleatoire|hasard|revel/i;
+
+const raisonsCartes = new WeakMap<Etat, Map<string, string | null>>();
+
+/**
+ * Pourquoi cette carte de la main ne peut pas être jouée maintenant (null : elle peut l'être). Au coût s'ajoutent les
+ * autres refus du moteur, pour qu'une carte entourée d'or soit vraiment jouable : aucune case libre pour un pion,
+ * rangée de bâtiments pleine, sort interdit ou sans aucune cible (essayé sur une copie de l'état visible).
+ */
+function raisonCarte(e: Etat, moi: IdJoueur, c: Carte, m: Modele): string | null {
+  let connues = raisonsCartes.get(e);
+  if (!connues) raisonsCartes.set(e, connues = new Map());
   const aX = Object.values(m.coutFaveurs).includes('X');
-  try { return peutPayer(e, moi, coutCarte(e, moi, c, aX ? valeurX : undefined)); } catch { return false; }
+  const cle = `${c.uid}:${aX ? valeurX : ''}`;
+  if (connues.has(cle)) return connues.get(cle)!;
+  const raison = ((): string | null => {
+    const injouable = raisonCarteInjouable(m);
+    if (injouable) return injouable;
+    try { if (!peutPayer(e, moi, coutCarte(e, moi, c, aX ? valeurX : undefined))) return 'Ressources insuffisantes.'; } catch { return 'Ressources insuffisantes.'; }
+    if (m.categorie === 'Pion') return casesDePose(e, moi, m).length ? null : 'Aucune case libre où poser ce pion.';
+    if (m.categorie === 'Bâtiment') return colonnesLibres(e, moi).length ? null : 'Votre rangée de bâtiments est pleine.';
+    try { appliquer(e, { type: 'jouer_carte', joueur: moi, carte: c.uid, ...(aX ? { x: valeurX } : {}) }); }
+    catch (err) {
+      if (!(err instanceof ErreurRegle)) return null;
+      if (/empêche de jouer des sorts/.test(err.message)) return err.message;
+      if (/Aucune cible/.test(err.message) && !DEPEND_DU_CACHE.test(JSON.stringify(m.capacites))) return 'Aucune cible possible pour ce sort en ce moment.';
+    }
+    return null;
+  })();
+  connues.set(cle, raison);
+  return raison;
+}
+
+/** La carte peut-elle être jouée maintenant ? */
+function jouable(e: Etat, moi: IdJoueur, c: Carte, m: Modele): boolean {
+  return !raisonCarte(e, moi, c, m);
 }
 
 /** Coût d'un actif, en clair : « 2 PO + 1 Filitus ». */
 function coutEnClair(cout: { dollars?: number; faveurs?: Partial<Record<Deck, number>> } | undefined): string {
   return [cout?.dollars ? `${cout.dollars} PO` : '', ...Object.entries(cout?.faveurs ?? {}).map(([d, n]) => `${n} ${NOMS_DECKS[d as Deck]}`)].filter(Boolean).join(' + ');
+}
+
+/**
+ * Pourquoi cet actif n'est pas utilisable maintenant (null : il l'est). Aux refus du moteur (déjà utilisé, limite du
+ * tour, coût, condition) s'ajoute l'essai de l'actif sur une copie de l'état visible : un actif sans cible possible
+ * n'est pas proposé. Ce que la vue ne sait pas (cartes des decks, hasard) ne compte pas comme un refus.
+ */
+const raisonsActifs = new WeakMap<Etat, Map<string, string | null>>();
+function raisonActif(e: Etat, uid: string, i: number): string | null {
+  let connues = raisonsActifs.get(e);
+  if (!connues) raisonsActifs.set(e, connues = new Map());
+  const cle = `${uid}:${i}`;
+  if (connues.has(cle)) return connues.get(cle)!;
+  let raison = raisonNePeutPasActiver(e, uid, i);
+  if (!raison) {
+    const o = e.pions.find((x) => x.uid === uid) ?? e.batiments.find((x) => x.uid === uid);
+    const cap = o ? capacitesDe(e, o).filter((c) => c.declencheur === 'actif')[i] : undefined;
+    try { appliquer(e, { type: 'activer', joueur: e.joueurActif, source: uid, capacite: i }); }
+    catch (err) {
+      if (err instanceof ErreurRegle && (!/Aucune cible/.test(err.message) || !DEPEND_DU_CACHE.test(JSON.stringify(cap?.effets ?? [])))) raison = err.message;
+    }
+  }
+  connues.set(cle, raison);
+  return raison;
+}
+
+/** Ce pion ou ce bâtiment a-t-il un actif utilisable maintenant (payable, pas encore utilisé, avec une cible) ? */
+function aUnActifUtilisable(e: Etat, uid: string): boolean {
+  const o = e.pions.find((x) => x.uid === uid) ?? e.batiments.find((x) => x.uid === uid);
+  if (!o || raisonNePeutPasActiver(e, uid)) return false;
+  return capacitesDe(e, o).filter((c) => c.declencheur === 'actif').some((_, i) => !raisonActif(e, uid, i));
 }
 
 /**
@@ -907,11 +970,39 @@ function etatsActifs(v: Vue, uid: string): EtatActif[] {
   const actifs = capacitesDe(e, o).filter((c) => c.declencheur === 'actif');
   return actifs.map((cap, i) => {
     // Chaque actif a sa propre raison : une carte à deux actifs peut en avoir un seul d'utilisable (condition, utilisations).
-    const raison = bloqueParPioche(v) ? 'Piochez d\'abord.' : raisonNePeutPasActiver(e, uid, i);
+    const raison = bloqueParPioche(v) ? 'Piochez d\'abord.' : raisonActif(e, uid, i);
     const cout = coutEnClair(cap.cout);
     if (!raison) return { etat: 'disponible' as const, action: 'activer', donnees: { uid, index: i }, mention: cout ? `Coût : ${cout}` : undefined };
-    return { etat: /déjà/i.test(raison) ? 'utilise' as const : 'refuse' as const, mention: /déjà utilisé ce tour/i.test(raison) ? 'déjà utilisé ce tour' : raison };
+    const mention = /déjà utilisé ce tour/i.test(raison) ? 'déjà utilisé ce tour' : /^Ressources insuffisantes/.test(raison) && cout ? `Il faut ${cout}.` : raison;
+    return { etat: /déjà/i.test(raison) ? 'utilise' as const : 'refuse' as const, mention };
   });
+}
+
+const ICONE_AMELIORER = '<svg class="icone-ameliorer" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 L20 12 H15.4 V20.5 H8.6 V12 H4Z" fill="currentColor"/></svg>';
+
+/**
+ * Sous la carte lue d'un de ses pions ou bâtiments : un bouton par actif, en clair (« Activer », son coût, ce qu'il
+ * fait), ou la raison pour laquelle il ne peut pas servir. L'icône de l'actif sur la carte reste cliquable.
+ */
+function boutonsActifs(v: Vue, uid: string, m: Modele | undefined): string {
+  const etats = etatsActifs(v, uid);
+  if (!etats.length) return '';
+  const lignes = (m?.effet ?? '').split('\n').filter((l) => /^Actif\s*:/.test(l)).map((l) => l.replace(/^Actif\s*:\s*/, ''));
+  return etats.map((a, i) => {
+    const texte = lignes[i] && etats.length > 1 ? `<span class="quoi">${echapper(lignes[i].charAt(0).toUpperCase() + lignes[i].slice(1))}</span>` : '';
+    if (a.etat === 'disponible') {
+      return `<button class="bouton-carte actif" data-action="activer" data-uid="${uid}" data-index="${i}">${pastille('actif', 'disponible')}<span class="libelle"><strong>Activer</strong><small>${echapper(a.mention ?? 'Sans coût')}</small>${texte}</span></button>`;
+    }
+    return `<div class="bouton-carte actif inactif">${pastille('actif', 'utilise')}<span class="libelle"><strong>${a.etat === 'utilise' ? 'Actif utilisé' : 'Actif indisponible'}</strong><small>${echapper(a.mention ?? '')}</small>${texte}</span></div>`;
+  }).join('');
+}
+
+/** Sous la carte lue d'un de ses bâtiments : le bouton « Améliorer » en clair, avec son coût (ou ce qui manque). */
+function boutonAmelioration(am: OptionsCarte['amelioration'], uid: string, niveau: number, cout: number): string {
+  if (!am) return '';
+  const titre = `Améliorer au niveau ${['I', 'II', 'III'][niveau]}`;
+  if (am.etat === 'disponible') return `<button class="bouton-carte amelioration" data-action="ameliorer" data-uid="${uid}">${ICONE_AMELIORER}<span class="libelle"><strong>${titre}</strong><small>Coût : ${cout} PO</small></span></button>`;
+  return `<div class="bouton-carte amelioration inactif">${ICONE_AMELIORER}<span class="libelle"><strong>${titre}</strong><small>Il faut ${cout} PO.</small></span></div>`;
 }
 
 /** Coordonnées d'affichage : chaque joueur voit son camp en bas. */
@@ -947,9 +1038,9 @@ function rendre(): void {
     <div class="partie${monTour ? ' mon-tour' : ''}${bacPose ? ' pose-bac' : ''}">
       <header class="barre-adverse">${rendreJoueur(v, autre(bas))}${rendreEtat(v)}${rendreOutils(v)}</header>
       ${rendreMainAdverse(v, autre(bas))}
-      <aside class="colonne gauche${journalOuvert ? ' journal-ouvert' : ''}">${rendreDetail(v)}${rendreQuetes(v)}${rendreDernieresActions()}</aside>
+      <aside class="colonne gauche${journalOuvert ? ' journal-ouvert' : ''}">${rendreDetail(v)}${rendreDernieresActions()}</aside>
       <section class="centre"><div class="cadre-table${vuePlateau.z > 1 ? ' zoome' : ''}"><div class="table"${vuePlateau.z > 1 ? ` style="transform:${transformPlateau()}"` : ''}>${rendreTable(v, ind)}</div>${rendreZoomPlateau()}</div></section>
-      <aside class="colonne droite">${rendreBlocRessources(v, autre(bas))}<div class="milieu-droite">${rendrePiles(v)}${rendreCimetieres(v)}</div>${rendreBlocRessources(v, bas)}</aside>
+      <aside class="colonne droite">${rendreBlocRessources(v, autre(bas))}<div class="milieu-droite">${rendreRail(v)}${rendrePiles(v)}${rendreCimetieres(v)}</div>${rendreBlocRessources(v, bas)}</aside>
       <footer class="barre-joueur">${rendreJoueur(v, bas)}${rendreMain(v)}${rendreTour(v)}</footer>
     </div>
     ${rendreBacASable(v)}
@@ -1170,10 +1261,10 @@ function restant(v: Vue): Restant | null {
       const attaque = cibles.pions.length + cibles.batiments.length + cibles.cases.length > 0;
       if (attaque) r.attaquants.add(p.uid);
       if (attaque || deplacementsPossibles(e, p.uid).length) r.pionsActifs.add(p.uid);
-      if (!raisonNePeutPasActiver(e, p.uid)) { r.actifs.add(p.uid); compterActifs(p.uid); }
+      if (aUnActifUtilisable(e, p.uid)) { r.actifs.add(p.uid); compterActifs(p.uid); }
     }
     for (const b of bloque ? [] : e.batiments.filter((x) => x.proprietaire === moi)) {
-      if (!raisonNePeutPasActiver(e, b.uid)) { r.actifs.add(b.uid); compterActifs(b.uid); }
+      if (aUnActifUtilisable(e, b.uid)) { r.actifs.add(b.uid); compterActifs(b.uid); }
       if (enPhase(v, 'jeu') && b.niveau < 3 && v.joueurs[moi].dollars >= v.options.coutAmelioration[(b.niveau + 1) as 2 | 3]) r.ameliorables.add(b.uid);
     }
     if (enPhase(v, 'jeu') && !bloque) r.cartesJouables = v.main.filter((c) => { const m = MODELES.get(c.modele); return m && jouable(e, moi, c, m); }).length;
@@ -1262,7 +1353,8 @@ function rendreRangee(v: Vue, ind: Indications, j: IdJoueur, cote: 'haut' | 'bas
       camp: matiere(j), familles: m ? famillesCadre({ famille: m.deck, coutFaveurs: m.coutFaveurs }) : ['universelles'], niveau: b.niveau, pv: b.pv,
       motsCles: m?.motsCles ?? [], couleurPv: b.pv < b.pvMax ? '#e8b4a8' : undefined,
     }) : '';
-    cellules.push(`<button class="${classes.join(' ')}" data-action="emplacement" data-joueur="${j}" data-colonne="${x}"${b ? ` data-uid="${b.uid}" data-apercu="${b.modele}"` : ''} aria-label="${b ? echapper(nomModele(b.modele)) : `Emplacement ${COLONNES[x]}`}">${jeton}</button>`);
+    const marque = b && r?.ameliorables.has(b.uid) ? `<i class="marque-amelioration" data-info="Amélioration possible : ${v.options.coutAmelioration[(b.niveau + 1) as 2 | 3]} PO. Cliquez le bâtiment, puis « Améliorer ».">${ICONE_AMELIORER}</i>` : '';
+    cellules.push(`<button class="${classes.join(' ')}" data-action="emplacement" data-joueur="${j}" data-colonne="${x}"${b ? ` data-uid="${b.uid}" data-apercu="${b.modele}"` : ''} aria-label="${b ? echapper(nomModele(b.modele)) : `Emplacement ${COLONNES[x]}`}">${jeton}${marque}</button>`);
   }
   return `<div class="rangee-batiments ${cote}">${cellules.join('')}</div>`;
 }
@@ -1297,7 +1389,38 @@ function rendrePlateau(v: Vue, ind: Indications): string {
     }
   }
   for (const p of v.pions) morceaux.push(rendrePion(v, p, ind));
+  provisoires(v).forEach((pr, i) => morceaux.push(rendreProvisoire(v, pr, i + 1)));
   return `<div class="plateau">${morceaux.join('')}</div>`;
+}
+
+/**
+ * Ce que le joueur a déjà choisi et que le plateau ne montre pas encore : son vrai Empereur pendant le placement (les
+ * deux Empereurs partent ensemble), et les pions ou pièges d'un effet qui en pose plusieurs (toutes les cases sont
+ * choisies avant qu'aucun n'arrive : la question suivante les rappelle, `decision.poses`).
+ */
+function provisoires(v: Vue): { case: Case; modele: string }[] {
+  if (v.phase === 'placement' && placementVrai) return [{ case: placementVrai, modele: 'empereur' }];
+  return v.decision?.poses ?? [];
+}
+
+/** Jeton provisoire : le pion tel qu'il arrivera, cerclé de pointillés, avec son rang dans la pose. */
+function rendreProvisoire(v: Vue, pr: { case: Case; modele: string }, rang: number): string {
+  const j: IdJoueur = v.decision?.joueur ?? session!.joueur ?? 0;
+  const m = MODELES.get(pr.modele);
+  const jeton = JETONS.get(pr.modele);
+  const largeur = m?.largeur ?? 1;
+  const debut = versEcran(pr.case.x, pr.case.y), fin = versEcran(pr.case.x + largeur - 1, pr.case.y);
+  const place = `grid-row:${debut.ligne};grid-column:${Math.min(debut.colonne, fin.colonne)} / span ${largeur}`;
+  if (pr.modele === 'piege') return `<span class="provisoire de-piege" style="${place}" aria-label="Piège posé en ${nomCase(pr.case)}">${MARQUE_PIEGE}</span>`;
+  const empereur = pr.modele === 'empereur';
+  const dessin = empereur
+    ? jetonPion({ camp: matiere(j), familles: ['neutre'], atk: v.options.empereur.atk, pv: v.options.empereur.pv, motsCles: [], couronne: true, etoile: 'vrai' })
+    : m ? jetonPion({ camp: matiere(j), familles: famillesCadre({ famille: m.deck, coutFaveurs: m.coutFaveurs }), atk: m.atk, pv: m.pv, motsCles: m.motsCles, cases: largeur })
+      : jeton ? jetonPion({ camp: matiere(j), familles: [FAMILLES_JETONS.get(pr.modele) ?? 'universelles'], atk: jeton.atk, pv: jeton.pv, motsCles: jeton.motsCles }) : '';
+  if (!dessin) return '';
+  const nom = empereur ? 'Vrai Empereur' : m?.nom ?? jeton?.nom ?? '';
+  return `<div class="pion provisoire ${campDe(j)}${empereur ? ' empereur vrai' : ''}${largeur > 1 ? ' large' : ''}" style="${place}" data-info="${echapper(nom)} : déjà placé en ${nomCase(pr.case)}, il arrivera avec les autres.">
+    ${dessin}${empereur ? '<span class="ruban vrai">Vrai</span>' : `<span class="rang-pose">${rang}</span>`}</div>`;
 }
 
 /** Familles de la bordure d'un pion : la divinité de sa carte (partagée pour un hybride), celle de son jeton, or pour un Empereur. */
@@ -1556,8 +1679,8 @@ function rendreBandeau(v: Vue): string {
   }
   if (v.phase === 'placement') {
     return bandeau('Placez vos Empereurs', placementVrai
-      ? `Vrai Empereur en ${nomCase(placementVrai)}. Cliquez maintenant la case du <strong>Faux-Empereur</strong>.`
-      : 'Cliquez une case de votre zone de déploiement pour votre <strong>vrai Empereur</strong>, puis une autre pour le <strong>Faux-Empereur</strong>. Seul vous saurez lequel est le vrai.',
+      ? `<b class="etape-bandeau">2 / 2</b> Vrai Empereur en ${nomCase(placementVrai)}. Cliquez une autre case dorée pour le <strong>Faux-Empereur</strong>, son leurre.`
+      : '<b class="etape-bandeau">1 / 2</b> Cliquez une case dorée de votre zone de déploiement pour votre <strong>vrai Empereur</strong>.',
     placementVrai ? '<button class="bouton petit" data-action="annuler-placement">Changer</button>' : '');
   }
   if (v.phase === 'defausse') {
@@ -1578,6 +1701,29 @@ function carteDe(c: Carte, o: OptionsCarte = {}): string {
   return carteHtml(ficheModele(m), { ...o, donnees: { uid: c.uid, ...(o.donnees ?? {}) }, classes: [...(o.classes ?? []), ...(m.implemente ? [] : ['non-implemente'])] });
 }
 
+const FLECHE_CONSIGNE = '<svg class="fleche-consigne" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 H17 M12 6 L18.5 12 L12 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/**
+ * Placement des Empereurs, à la place de la carte lue : les deux étapes, celle en cours mise en avant, le jeton de
+ * chacun dessiné comme il sera sur le plateau (étoile et « Vrai », masque et « Leurre »).
+ */
+function rendreConsignePlacement(v: Vue, moi: IdJoueur): string {
+  const stats = { camp: matiere(moi), familles: ['neutre'] as Famille[], atk: v.options.empereur.atk, pv: v.options.empereur.pv, motsCles: [], couronne: true };
+  const etape = (n: number, etoile: 'vrai' | 'leurre', titre: string, texte: string, etat: 'faite' | 'courante' | 'a-venir') => `<li class="etape ${etat}">
+    <span class="jeton-etape pion">${jetonPion({ ...stats, etoile })}</span>
+    <span class="texte-etape"><strong>${n} · ${titre}</strong><small>${texte}</small></span></li>`;
+  const vrai = placementVrai;
+  return `<section class="fente-carte pleine en-choix"><div class="consigne-placement">
+    <span class="sur-titre">Avant de commencer</span><h2>Placez vos Empereurs</h2>
+    <ol class="etapes">
+      ${etape(1, 'vrai', 'Vrai Empereur', vrai ? `Placé en ${nomCase(vrai)}.` : `${FLECHE_CONSIGNE} Cliquez une case dorée de votre zone de déploiement.`, vrai ? 'faite' : 'courante')}
+      ${etape(2, 'leurre', 'Faux-Empereur', vrai ? `${FLECHE_CONSIGNE} Cliquez une autre case dorée : ce leurre ressemble en tout au vrai.` : 'Un leurre, à placer ensuite.', vrai ? 'courante' : 'a-venir')}
+    </ol>
+    <p class="meta">Seul vous savez lequel est le vrai. Votre adversaire gagne s'il l'élimine.</p>
+    ${vrai ? '<div class="actions"><button class="bouton petit" data-action="annuler-placement">Changer la case du vrai Empereur</button></div>' : ''}
+  </div></section>`;
+}
+
 /**
  * Colonne de gauche : la carte du pion ou du bâtiment sélectionné, en grand. C'est là qu'on clique un actif
  * (« Activer » au survol) ou le niveau suivant d'un bâtiment (« Améliorer »). Au survol d'un autre pion, sa carte
@@ -1588,6 +1734,22 @@ function rendreDetail(v: Vue): string {
   const moi = session!.joueur;
   const monTour = moi !== null && v.joueurActif === moi && !v.resultat && !v.decision && !v.attente;
   let carte = '', sous = '';
+  const d = v.decision;
+  if (moi !== null && !v.resultat && !d && v.joueurActif === moi && v.phase === 'placement') return rendreConsignePlacement(v, moi);
+  if (moi !== null && !v.resultat && d && decisionSurPlateau(d) && !decisionEnCartes(d) && !surcoucheMasquee) {
+    // Un choix à faire sur le plateau : la carte qui le demande se lit ici, avec la consigne, tant qu'il n'est pas fait.
+    const m = MODELES.get(d.modele);
+    const autres = d.options.map((o, i) => ({ o, i })).filter(({ o }) => !('pion' in o || 'batiment' in o || 'case' in o || 'carte' in o))
+      .map(({ o, i }) => `<button class="bouton petit" data-action="choisir" data-index="${i}">${echapper(texteOption(o))}</button>`);
+    if (d.facultatif) autres.push('<button class="bouton petit" data-action="choisir" data-index="-1">Refuser</button>');
+    const places = d.poses?.length ? `<p class="meta">Déjà placé${d.poses.length > 1 ? 's' : ''} : ${d.poses.map((z) => nomCase(z.case)).join(', ')}.</p>` : '';
+    if (m) carte = carteHtml(ficheModele(m), { largeur: '100%', classes: ['lue'] });
+    sous = `<div class="consigne-choix"><span class="sur-titre">Choix à faire${m ? '' : ` · ${echapper(nomModele(d.modele))}`}</span>
+      <p class="quoi">${echapper(d.consigne)}</p><p class="comment">${FLECHE_CONSIGNE} Cliquez sur le plateau un des éléments entourés d'or.</p>${places}
+      ${autres.length ? `<div class="actions">${autres.join('')}</div>` : ''}</div>`;
+    return `<section class="fente-carte pleine en-choix">
+      <div class="fente">${carte || '<div class="fente-vide"><span>Choix à faire</span></div>'}<div class="fente-apercu"></div></div><div class="sous-carte">${sous}</div></section>`;
+  }
   if (selection?.type === 'pion') {
     const p = pionVue(v, selection.uid);
     if (p) {
@@ -1599,7 +1761,7 @@ function rendreDetail(v: Vue): string {
         raison = (reel && raisonNePeutPasBouger(e, reel)) || '';
       }
       sous = `<p class="origine"><strong>${nomCamp(p.proprietaire)}</strong> · case ${nomCase(p)}${p.empereur ? ` · ${p.empereur === 'inconnu' ? 'vrai ou faux ?' : p.empereur === 'vrai' ? 'vrai Empereur' : 'Faux-Empereur'}` : ''}</p>
-        ${raison ? `<p class="meta">${echapper(raison)}</p>` : ''}${rendreModificateurs(v, { pion: p.uid })}
+        ${boutonsActifs(v, p.uid, m)}${raison ? `<p class="meta">${echapper(raison)}</p>` : ''}${rendreModificateurs(v, { pion: p.uid })}
         ${p.passager ? `<p>Abrite : <button class="bouton petit" data-action="pion" data-uid="${p.passager.uid}">${echapper(p.passager.nom)}</button></p>` : ''}
         ${outilsBac(v, p.uid, p.pv, !!p.empereur)}`;
     }
@@ -1608,15 +1770,15 @@ function rendreDetail(v: Vue): string {
     const m = b && MODELES.get(b.modele);
     if (b && m) {
       let amelioration: OptionsCarte['amelioration'];
+      const cout = b.niveau < 3 ? v.options.coutAmelioration[(b.niveau + 1) as 2 | 3] : 0;
       if (monTour && b.proprietaire === moi && enPhase(v, 'jeu') && b.niveau < 3 && !bloqueParPioche(v) && !v.controle) {
-        const cout = v.options.coutAmelioration[(b.niveau + 1) as 2 | 3];
         amelioration = v.joueurs[moi!].dollars >= cout ? { etat: 'disponible', action: 'ameliorer', donnees: { uid: b.uid } }
           : { etat: 'refuse', mention: `Amélioration : il faut ${cout} PO.` };
       }
       const fiche = { ...ficheModele(m, v.options.coutAmelioration), pv: b.pv, pvMax: b.pvMax, niveau: b.niveau };
       carte = carteHtml(fiche, { largeur: '100%', classes: ['lue'], actifs: etatsActifs(v, b.uid), amelioration });
       sous = `<p class="origine"><strong>${nomCamp(b.proprietaire)}</strong> · niveau ${b.niveau} · colonne ${COLONNES[b.colonne]}</p>
-        ${rendreModificateurs(v, { batiment: b.uid })}${outilsBac(v, b.uid, b.pv, false, b.niveau)}`;
+        ${boutonsActifs(v, b.uid, m)}${boutonAmelioration(amelioration, b.uid, b.niveau, cout)}${rendreModificateurs(v, { batiment: b.uid })}${outilsBac(v, b.uid, b.pv, false, b.niveau)}`;
     }
   } else if (selection?.type === 'carte' && monTour && enPhase(v, 'jeu')) {
     const c = v.main.find((x) => x.uid === selection!.uid);
@@ -1624,9 +1786,9 @@ function rendreDetail(v: Vue): string {
     if (c && m) {
       const injouable = raisonCarteInjouable(m);
       const aX = Object.values(m.coutFaveurs).includes('X');
-      const payable = jouable(e, moi!, c, m);
-      const texte = injouable ?? (!payable ? 'Ressources insuffisantes.'
-        : m.categorie === 'Pion' ? 'Glissez-la, ou cliquez une case en surbrillance, pour poser ce pion.'
+      const refus = raisonCarte(e, moi!, c, m);
+      const payable = !refus;
+      const texte = refus ?? (m.categorie === 'Pion' ? 'Glissez-la, ou cliquez une case en surbrillance, pour poser ce pion.'
           : m.categorie === 'Bâtiment' ? 'Glissez-la, ou cliquez une niche libre de votre rangée de bâtiments.' : 'Glissez-la sur le plateau, ou cliquez « Jouer ce sort ».');
       carte = carteDe(c, { largeur: '100%', classes: ['lue'] });
       sous = `${aX ? `<p>Valeur de X : <input class="champ x" type="number" min="0" value="${valeurX}" data-action="x"></p>` : ''}
@@ -1669,15 +1831,47 @@ function rendreQuetes(v: Vue): string {
   const quetes = quetesVues(v);
   if (!quetes.length) return '';
   const bas: IdJoueur = session!.joueur ?? 0;
+  const haut = autre(bas);
   const commune = v.options.quetes === 'commune';
-  return `<section class="quetes">${quetes.map((q) => {
+  return quetes.map((q) => {
     const m = QUETES.get(q.id)!;
     const jouees = jouePourQuete(v, q, bas);
     const faites = m.cartes.filter((c) => jouees.includes(c.modele)).length;
+    const total = m.cartes.length;
     const finie = commune ? q.terminee.some(Boolean) : q.terminee[bas];
-    const info = `Quête « ${m.nom} » : ${finie ? 'accomplie' : `${faites} carte${faites > 1 ? 's' : ''} sur ${m.cartes.length}`}. Cliquez pour voir les cartes à jouer et la récompense.`;
-    return `<button class="quete${finie ? ' finie' : ''}" data-action="quetes" data-quete="${q.id}" data-info="${echapper(info)}">${iconeQuete()}<span class="nom-quete">${echapper(m.nom)}</span><span class="avance-quete">${finie ? 'Accomplie' : `${faites} / ${m.cartes.length}`}</span></button>`;
-  }).join('')}</section>`;
+    const adverses = m.cartes.filter((c) => q.jouees[haut].includes(c.modele)).length;
+    const tour = 2 * Math.PI * 19;
+    const lignes = m.cartes.map((c) => {
+      const carte = MODELES.get(c.modele);
+      if (!carte) return '';
+      const deck = carte.deck === 'universelles' ? 'dans les 4 decks' : `deck ${NOMS_DECKS[carte.deck]}`;
+      const faite = jouees.includes(c.modele);
+      const parLui = !commune && q.jouees[haut].includes(c.modele);
+      return `<li class="${faite ? 'faite' : ''}">${iconeRessource(carte.deck === 'universelles' ? 'dollars' : carte.deck)}<span class="nom">${echapper(carte.nom)}</span><small>${deck}</small>
+        <span class="etat">${faite ? '✓' : ''}${parLui ? '<i data-info="Jouée par votre adversaire.">adv.</i>' : ''}</span></li>`;
+    }).join('');
+    const recompenses = m.recompenses.map((id) => echapper(nomModele(id))).join(', ');
+    return `<div class="quete-rail${finie ? ' finie' : ''}" data-quete="${q.id}" data-avance="${faites}">
+      <button class="pastille-quete" data-action="quetes" aria-label="Quête ${echapper(m.nom)} : ${finie ? 'accomplie' : `${faites} sur ${total}`}">
+        <svg class="anneau-quete" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" class="fond"/><circle cx="22" cy="22" r="19" class="avance" stroke-dasharray="${(tour * faites / Math.max(1, total)).toFixed(2)} ${tour.toFixed(2)}" transform="rotate(-90 22 22)"/></svg>
+        ${iconeQuete()}<span class="compte-quete">${finie ? '✓' : `${faites}/${total}`}</span>
+      </button>
+      <div class="bulle-quete">
+        <span class="sur-titre">Quête${finie ? ' accomplie' : ''}</span><h3>${echapper(m.nom)}</h3>
+        <p class="avance-bulle">${commune ? `${faites} carte${faites > 1 ? 's' : ''} jouée${faites > 1 ? 's' : ''} sur ${total}` : `Vous : <b>${faites} / ${total}</b> · Adversaire : <b>${adverses} / ${total}</b>`}</p>
+        <ul class="cartes-bulle">${lignes}</ul>
+        <p class="recompense-bulle"><span>Récompense</span> ${recompenses}</p>
+        <p class="meta">${finie ? 'Accomplie : la carte Récompense a été donnée. Cliquez pour lire les cartes.' : 'Jouez ces cartes depuis votre main. Cliquez pour les lire.'}</p>
+      </div></div>`;
+  }).join('');
+}
+
+/**
+ * Rail entre le plateau et les pioches : en haut les quêtes apparues (une pastille par quête, qui s'agrandit au survol
+ * et déplie la quête : cartes à jouer, deck où les trouver, récompense), en bas le zoom du plateau.
+ */
+function rendreRail(v: Vue): string {
+  return `<div class="rail"><div class="rail-quetes">${rendreQuetes(v)}</div><div class="rail-zoom">${rendreRailZoom()}</div></div>`;
 }
 
 /** Panneau « Quêtes » : pour chaque quête apparue, les cartes à jouer (et qui les a jouées), puis la récompense. */
@@ -2059,7 +2253,13 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
       return;
     }
     case 'zoom': return zoomer(Number(d.pas));
-    case 'zoom-plateau-fin': vuePlateau = { z: 1, fx: 0, fy: 0 }; return appliquerVuePlateau();
+    case 'zoom-plateau-fin': vuePlateau = { z: 1, fx: 0, fy: 0 }; return appliquerVuePlateau(true);
+    case 'zoom-plateau': {
+      // Boutons + et − du rail : le plateau grossit autour de son centre visible.
+      const cadre = app.querySelector<HTMLElement>('.cadre-table')?.getBoundingClientRect();
+      if (cadre) zoomerPlateau(Number(d.pas) > 0 ? 1.4 : 1 / 1.4, cadre.left + cadre.width / 2, cadre.top + cadre.height / 2);
+      return;
+    }
     case 'marquer':
       if (aDefausser.has(d.uid!)) aDefausser.delete(d.uid!);
       else {
@@ -2281,9 +2481,8 @@ function actionsLoupe(el: HTMLElement): string {
       const m = c && MODELES.get(c.modele);
       const e = enPhase(v, 'jeu') && v.joueurActif === moi && !v.decision && !v.attente && !bloqueParPioche(v) ? etatVue(v) : null;
       if (c && m && e) {
-        const injouable = raisonCarteInjouable(m);
-        if (injouable) boutons.push(`<p class="meta">${echapper(injouable)}</p>`);
-        else if (!jouable(e, moi, c, m)) boutons.push('<p class="meta">Ressources insuffisantes.</p>');
+        const refus = raisonCarte(e, moi, c, m);
+        if (refus) boutons.push(`<p class="meta refus-carte">${echapper(refus)}</p>`);
         else if (m.categorie === 'Sort' && !Object.values(m.coutFaveurs).includes('X')) boutons.push(`<button class="bouton principal" data-action="jouer-carte" data-uid="${c.uid}">Jouer ce sort</button>`);
         else {
           const libelle = m.categorie === 'Pion' ? 'Poser ce pion : choisir une case' : m.categorie === 'Bâtiment' ? 'Poser ce bâtiment : choisir un emplacement' : 'Choisir X, puis jouer ce sort';
@@ -2645,21 +2844,68 @@ let panoramique: { pointeur: number; x0: number; y0: number; fx0: number; fy0: n
 
 const transformPlateau = () => `translate(${(vuePlateau.fx * 100).toFixed(3)}%, ${(vuePlateau.fy * 100).toFixed(3)}%) scale(${vuePlateau.z.toFixed(3)})`;
 
+/** Écrans étroits (colonnes masquées) : la pastille du grossissement, posée sur le plateau agrandi. */
 function rendreZoomPlateau(): string {
   if (vuePlateau.z <= 1) return '';
   return `<div class="zoom-plateau"><span data-info="Zoom du plateau : molette pour agrandir ou réduire, tirez une case vide pour déplacer la vue.">× ${vuePlateau.z.toFixed(1).replace('.', ',')}</span><button class="bouton petit" data-action="zoom-plateau-fin">Vue d'ensemble</button></div>`;
 }
 
-/** Pose le zoom sur la table déjà à l'écran, sans redessiner la page. */
-function appliquerVuePlateau(): void {
+const ICONE_VUE_ENTIERE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 V4 H9 M15 4 H20 V9 M20 15 V20 H15 M9 20 H4 V15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/** Partie du plateau visible dans le cadre, en fractions de la table (origine en haut à gauche). */
+const fenetrePlateau = () => ({ x: -vuePlateau.fx / vuePlateau.z, y: -vuePlateau.fy / vuePlateau.z, t: 1 / vuePlateau.z });
+
+/**
+ * Commandes du zoom, dans le rail à droite du plateau : agrandir, réduire, vue d'ensemble, et, plateau agrandi, un
+ * mini-plan (les pions en points, la partie visible encadrée d'or) qu'on clique ou qu'on tire pour déplacer la vue.
+ */
+function rendreRailZoom(): string {
+  const z = vuePlateau.z, zoome = z > 1;
+  let plan = '';
+  if (zoome) {
+    const f = fenetrePlateau();
+    const points = (message?.vue.pions ?? []).map((p) => {
+      const { ligne, colonne } = versEcran(p.x, p.y);
+      return `<i class="${matiere(p.proprietaire)}${p.empereur ? ' empereur' : ''}" style="left:${(6.0976 + (colonne - .5) * 87.805 / 8).toFixed(2)}%;top:${(15.714 + (ligne - .5) * 68.571 / 8).toFixed(2)}%"></i>`;
+    }).join('');
+    plan = `<div class="mini-plan" data-info="Mini-plan : cliquez ou tirez pour déplacer la vue.">${points}<b class="fenetre" style="left:${(f.x * 100).toFixed(2)}%;top:${(f.y * 100).toFixed(2)}%;width:${(f.t * 100).toFixed(2)}%;height:${(f.t * 100).toFixed(2)}%"></b></div>`;
+  }
+  const aide = 'Molette sur le plateau pour agrandir ou réduire ; plateau agrandi, tirez une case vide pour déplacer la vue.';
+  return `${plan}<div class="boutons-zoom${zoome ? ' actif' : ''}" data-info="${aide}">
+    <button class="bouton-zoom" data-action="zoom-plateau" data-pas="1" aria-label="Agrandir le plateau"${z >= ZOOM_PLATEAU_MAX ? ' disabled' : ''}>+</button>
+    <span class="niveau-zoom">${zoome ? `× ${z.toFixed(1).replace('.', ',')}` : ICONE_LOUPE}</span>
+    <button class="bouton-zoom" data-action="zoom-plateau" data-pas="-1" aria-label="Réduire le plateau"${zoome ? '' : ' disabled'}>−</button>
+    <button class="bouton-zoom entier" data-action="zoom-plateau-fin" aria-label="Vue d'ensemble"${zoome ? '' : ' disabled'}>${ICONE_VUE_ENTIERE}</button>
+  </div>`;
+}
+
+/** Met à jour les commandes du zoom sans les recréer pendant qu'on tire le mini-plan. */
+function majRailZoom(): void {
+  const rail = app.querySelector<HTMLElement>('.rail-zoom');
+  if (!rail) return;
+  const fenetre = rail.querySelector<HTMLElement>('.mini-plan .fenetre');
+  if (!fenetre || vuePlateau.z <= 1 || !planTire) { rail.innerHTML = rendreRailZoom(); return; }
+  const f = fenetrePlateau();
+  Object.assign(fenetre.style, { left: `${(f.x * 100).toFixed(2)}%`, top: `${(f.y * 100).toFixed(2)}%`, width: `${(f.t * 100).toFixed(2)}%`, height: `${(f.t * 100).toFixed(2)}%` });
+}
+
+let finZoom = 0;
+
+/** Pose le zoom sur la table déjà à l'écran, sans redessiner la page. `doux` : la table glisse vers sa nouvelle échelle. */
+function appliquerVuePlateau(doux = false): void {
   const cadre = app.querySelector<HTMLElement>('.cadre-table');
   const table = cadre?.querySelector<HTMLElement>('.table');
   if (!cadre || !table) return;
   const zoome = vuePlateau.z > 1;
-  cadre.classList.toggle('zoome', zoome);
+  clearTimeout(finZoom);
+  cadre.classList.toggle('doux', doux);
+  // Retour à la vue d'ensemble : le cadre reste une fenêtre le temps que la table reprenne sa taille.
+  if (zoome || !doux) cadre.classList.toggle('zoome', zoome);
+  else finZoom = window.setTimeout(() => { if (vuePlateau.z <= 1) app.querySelector('.cadre-table')?.classList.remove('zoome', 'doux'); }, 240);
   table.style.transform = zoome ? transformPlateau() : '';
   cadre.querySelector('.zoom-plateau')?.remove();
   if (zoome) cadre.insertAdjacentHTML('beforeend', rendreZoomPlateau());
+  majRailZoom();
   effacerFleches();
   prevision.classList.remove('visible');
 }
@@ -2673,7 +2919,7 @@ function bornerVuePlateau(): void {
 }
 
 /** Change l'échelle en gardant sous le pointeur le point du plateau qui s'y trouve. */
-function zoomerPlateau(facteur: number, x: number, y: number): void {
+function zoomerPlateau(facteur: number, x: number, y: number, doux = true): void {
   const cadre = app.querySelector<HTMLElement>('.cadre-table')?.getBoundingClientRect();
   if (!cadre?.width) return;
   const v = vuePlateau;
@@ -2684,14 +2930,38 @@ function zoomerPlateau(facteur: number, x: number, y: number): void {
   v.fy = my - (my - v.fy) * z / v.z;
   v.z = z;
   bornerVuePlateau();
+  appliquerVuePlateau(doux);
+}
+
+/** Le mini-plan est tiré : la vue se centre sur le point visé. */
+let planTire: { pointeur: number } | null = null;
+function viserPlan(ev: PointerEvent): void {
+  const plan = app.querySelector<HTMLElement>('.mini-plan')?.getBoundingClientRect();
+  if (!plan?.width) return;
+  const v = vuePlateau;
+  v.fx = .5 - (ev.clientX - plan.left) / plan.width * v.z;
+  v.fy = .5 - (ev.clientY - plan.top) / plan.height * v.z;
+  bornerVuePlateau();
   appliquerVuePlateau();
 }
+app.addEventListener('pointerdown', (ev) => {
+  const plan = (ev.target as HTMLElement).closest<HTMLElement>('.mini-plan');
+  if (!plan || ev.button !== 0 || vuePlateau.z <= 1) return;
+  ev.preventDefault();
+  planTire = { pointeur: ev.pointerId };
+  try { plan.setPointerCapture(ev.pointerId); } catch { /* pointeur déjà relâché */ }
+  viserPlan(ev);
+});
+document.addEventListener('pointermove', (ev) => { if (planTire && ev.pointerId === planTire.pointeur) viserPlan(ev); });
+const finPlan = (ev: PointerEvent) => { if (planTire && ev.pointerId === planTire.pointeur) { planTire = null; majRailZoom(); } };
+document.addEventListener('pointerup', finPlan);
+document.addEventListener('pointercancel', finPlan);
 
 app.addEventListener('wheel', (ev) => {
   if (!(ev.target as HTMLElement).closest('.cadre-table') || glisse?.actif || ev.ctrlKey) return;
   ev.preventDefault();
   // Un cran de molette vaut environ 100 ; un pavé tactile envoie beaucoup de petits pas.
-  zoomerPlateau(Math.exp(-Math.max(-120, Math.min(120, ev.deltaY)) * 0.0018), ev.clientX, ev.clientY);
+  zoomerPlateau(Math.exp(-Math.max(-120, Math.min(120, ev.deltaY)) * 0.0018), ev.clientX, ev.clientY, Math.abs(ev.deltaY) >= 40);
 }, { passive: false });
 
 document.addEventListener('pointermove', (ev) => {
@@ -3000,7 +3270,7 @@ function poserFantome(g: Glisse, action: Intention, but: Point, puis?: Intention
     if (accepte && puis) void enchainer(puis);
     if (depot !== d) return;
     // Refusé : le double disparaît et le plateau est redessiné. Accepté : il attend le message du serveur, pas plus de 3 s.
-    if (!accepte) { retirerDepot(); rendre(); return; }
+    if (!accepte) { if (d.type === 'carte' && selection?.type === 'carte' && selection.uid === d.uid) selection = null; retirerDepot(); rendre(); return; }
     d.minuteur = window.setTimeout(() => { if (depot === d) { retirerDepot(); rendre(); } }, 3000);
   }, duree);
 }
@@ -3109,7 +3379,8 @@ app.addEventListener('mouseout', (ev) => {
  */
 const ENTREES: [string, (el: HTMLElement) => string][] = [
   ['.partie', () => session?.code ?? ''],
-  ['.fente > .carte-jeu', () => (selection ? `${selection.type}:${selection.uid}` : '')],
+  ['.fente > .carte-jeu', () => (selection ? `${selection.type}:${selection.uid}` : `choix:${message?.vue.decision?.modele ?? ''}`)],
+  ['.consigne-placement', () => 'placement'],
   ['.place-main', (el) => el.querySelector<HTMLElement>('[data-uid]')?.dataset.uid ?? ''],
   ['.surcouche, .draft', () => cleSurcouche],
   ['.cartes-draft .porte-carte', (el) => `${cleSurcouche}:${el.querySelector<HTMLElement>('[data-uid]')?.dataset.uid ?? el.style.getPropertyValue('--i')}`],
@@ -3119,7 +3390,7 @@ const ENTREES: [string, (el: HTMLElement) => string][] = [
   ['.panneau-partie, .panneau', () => panneau?.genre ?? ''],
   ['.tiroir', () => 'bac'],
   ['.journal p.recente', () => String(journal.length)],
-  ['.quete', (el) => `${el.dataset.quete}:${el.classList.contains('finie')}`],
+  ['.quete-rail', (el) => `${el.dataset.quete}:${el.dataset.avance}:${el.classList.contains('finie')}`],
   ['.fiche-quete', (el) => el.querySelector('h3')?.textContent ?? ''],
   ['.main-joueur .eventail', (el) => (el.parentElement?.classList.contains('pose') ? 'pose' : 'repos')],
 ];
