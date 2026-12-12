@@ -272,8 +272,8 @@ export function faveursDePioche(e: Pick<Etat, 'phase' | 'options'>): number {
 /** Relance : les cartes regardées retournent sous le deck, puis autant de nouvelles sont tirées du dessus. */
 function relancer(e: Etat, j: IdJoueur): Evenement[] {
   const p = e.pioche;
-  if (!p || p.joueur !== j) throw new ErreurRegle('Aucune pioche en cours à relancer.');
-  if (e.joueurs[j].rerolls < 1) throw new ErreurRegle('Vous n\'avez plus de relance.');
+  if (!p || p.joueur !== j) throw new ErreurRegle('Aucune pioche en cours : la Prière ne sert qu\'à la pioche.');
+  if (e.joueurs[j].rerolls < 1) throw new ErreurRegle('Vous n\'avez plus de Prière.');
   e.joueurs[j].rerolls -= 1;
   const nombre = p.cartes.length;
   e.decks[p.deck].push(...p.cartes);

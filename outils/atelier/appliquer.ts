@@ -23,14 +23,21 @@ const FICHIER_DU_DECK: Record<string, (typeof FICHIERS)[number]> = {
   'Khim Tay': 'khim-tay', Héra: 'hera', Filitus: 'filitus', Renanda: 'renanda', Universelles: 'universelles',
 };
 const CHAMPS_PERMIS = new Set(['nom', 'deck', 'rarete', 'categorie', 'cout_dollars', 'cout_faveurs', 'cout_faveurs_texte', 'atk', 'pv',
-  'deplacement', 'portee', 'effet', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note']);
+  'deplacement', 'portee', 'effet', 'ambiance', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note']);
 
-const CHAMPS_JETON = new Set(['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'mots_cles', 'invoque_par']);
+const CHAMPS_JETON = new Set(['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'mots_cles', 'invoque_par', 'ambiance']);
 
 /** Champs d'une carte, dans l'ordre des fichiers de data/cartes. */
 const ORDRE = ['nom', 'deck', 'rarete', 'categorie', 'cout_dollars', 'cout_faveurs', 'cout_faveurs_texte', 'atk', 'pv', 'deplacement', 'portee',
-  'effet', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note'];
-const ORDRE_JETON = ['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'mots_cles', 'invoque_par'];
+  'effet', 'ambiance', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note'];
+const ORDRE_JETON = ['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'mots_cles', 'invoque_par', 'ambiance'];
+
+/** Texte d'ambiance : champ facultatif, absent du fichier quand il est vide. */
+function poser(carte: Carte, k: string, v: unknown): void {
+  if (k !== 'ambiance') carte[k] = v;
+  else if (String(v ?? '').trim()) carte[k] = String(v).trim();
+  else delete carte[k];
+}
 
 type Carte = Record<string, unknown> & { id: string };
 interface Modif { id: string; champs: Record<string, unknown>; nouvelle?: boolean; genre?: 'carte' | 'recompense' | 'jeton'; modifie_le?: string }
@@ -44,7 +51,7 @@ const ecrire = (f: string, cartes: Carte[]) => writeFileSync(chemin(f), JSON.str
 /** Réécrit data/toutes-les-cartes.csv à partir des fichiers JSON (même format que l'export : « ; », UTF-8 avec BOM, lignes terminées par CRLF). */
 export function ecrireCsv(): void {
   const colonnes = ['id', 'deck', 'nom', 'rarete', 'categorie', 'cout_dollars', 'cout_faveurs', 'atk', 'pv', 'deplacement', 'portee',
-    'effet', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note'];
+    'effet', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note', 'ambiance'];
   const cellule = (v: unknown, k: string) => {
     const t = v === null || v === undefined ? '' : Array.isArray(v) ? v.join(k === 'decks' ? ' + ' : ', ') : String(v);
     return /[;"\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
@@ -71,7 +78,7 @@ function appliquer(tous: Modif[]): void {
       const genre = m.genre ?? 'carte';
       const inconnus = Object.keys(m.champs).filter((k) => !(genre === 'jeton' ? CHAMPS_JETON : CHAMPS_PERMIS).has(k));
       const carte: Carte = { id: m.id };
-      for (const k of genre === 'jeton' ? ORDRE_JETON : ORDRE) if (k in m.champs) carte[k] = m.champs[k];
+      for (const k of genre === 'jeton' ? ORDRE_JETON : ORDRE) if (k in m.champs) poser(carte, k, m.champs[k]);
       const cible = genre === 'jeton' ? 'jetons' : genre === 'recompense' ? 'recompenses' : FICHIER_DU_DECK[String(carte.deck)];
       if (!cible) { console.log(`✗ ${m.id} : deck inconnu « ${carte.deck} », carte ignorée.`); continue; }
       (genre === 'jeton' ? jetons : genre === 'recompense' ? recompenses : fichiers[cible]).push(carte);
@@ -87,7 +94,7 @@ function appliquer(tous: Modif[]): void {
       for (const [k, v] of Object.entries(m.champs)) {
         if (!CHAMPS_PERMIS.has(k)) { lignes.push(`  ? champ inconnu « ${k} » ignoré`); continue; }
         lignes.push(`  ${k} : ${JSON.stringify(recompense[k])} → ${JSON.stringify(v)}`);
-        recompense[k] = v;
+        poser(recompense, k, v);
       }
       console.log(`✓ récompense ${recompense.nom} (${m.id})\n${lignes.join('\n')}`);
       continue;
@@ -100,7 +107,7 @@ function appliquer(tous: Modif[]): void {
         if (!CHAMPS_JETON.has(k)) { lignes.push(`  ? champ inconnu « ${k} » ignoré`); continue; }
         lignes.push(`  ${k} : ${JSON.stringify(jeton[k])} → ${JSON.stringify(v)}`);
         if (k === 'nom') nomsChanges.push(`${jeton[k]} → ${v}`);
-        jeton[k] = v;
+        poser(jeton, k, v);
       }
       console.log(`✓ jeton ${jeton.nom} (${m.id})\n${lignes.join('\n')}`);
       continue;
@@ -112,7 +119,7 @@ function appliquer(tous: Modif[]): void {
     for (const [k, v] of Object.entries(m.champs)) {
       if (!CHAMPS_PERMIS.has(k)) { lignes.push(`  ? champ inconnu « ${k} » ignoré`); continue; }
       lignes.push(`  ${k} : ${JSON.stringify(carte[k])} → ${JSON.stringify(v)}`);
-      carte[k] = v;
+      poser(carte, k, v);
       if (k === 'effet') effetsChanges.push(m.id);
     }
     // Changement de deck : la carte passe dans le fichier de son nouveau deck (son id ne change pas).

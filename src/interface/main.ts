@@ -682,10 +682,10 @@ function decrire(ev: Evenement): string | null {
     case 'debut_tour': return `Tour ${ev.tour} : ${nomJoueur(ev.joueur, false)}`;
     case 'gain': {
       const r = ev.ressource;
-      const quoi = r === 'dollars' ? '$' : r === 'reroll' ? `relance${ev.valeur > 1 ? 's' : ''} (reroll)` : `faveur${ev.valeur > 1 ? 's' : ''} ${NOMS_DECKS[r]}`;
+      const quoi = r === 'dollars' ? 'PO' : r === 'reroll' ? `Prière${ev.valeur > 1 ? 's' : ''}` : `faveur${ev.valeur > 1 ? 's' : ''} ${NOMS_DECKS[r]}`;
       return `${nomJoueur(ev.joueur)} : +${ev.valeur} ${quoi}${ev.source ? ` (${nom(ev.source)})` : ''}.`;
     }
-    case 'relance': return `${sujet(ev.joueur, 'relance', 'relancez')} la pioche (${NOMS_DECKS[ev.deck]}) : ${ev.nombre} nouvelles cartes.`;
+    case 'relance': return `${sujet(ev.joueur, 'utilise', 'utilisez')} 1 Prière (${NOMS_DECKS[ev.deck]}) : ${ev.nombre} nouvelles cartes.`;
     case 'phase': return null;
     case 'carte_jouee': return `${sujet(ev.joueur, 'joue', 'jouez')} ${nomModele(ev.carte.modele)}.`;
     case 'effet_non_implemente': return `Effet de ${nomModele(ev.modele)} : pas encore implémenté${ev.brique ? ` (${ev.brique})` : ''}.`;
@@ -749,7 +749,7 @@ function texteOrdre(o: OrdreBacASable): string {
     case 'poser': return `${nomCarteOuJeton(o.modele)} posé${o.case ? ` en ${nomCase(o.case)}` : ` (emplacement ${COLONNES[o.colonne ?? 0]})`} pour ${nomJoueur(o.pour, false)}${o.arrivee ? ', effet d\'arrivée déclenché' : ''}.`;
     case 'main': return `${nomCarteOuJeton(o.modele)} ajouté à la main de ${nomJoueur(o.pour, false)}.`;
     case 'ressources': {
-      const parts = [o.dollars ? `${o.dollars > 0 ? '+' : ''}${o.dollars} $` : '',
+      const parts = [o.dollars ? `${o.dollars > 0 ? '+' : ''}${o.dollars} PO` : '',
         ...Object.entries(o.faveurs ?? {}).filter(([, n]) => n).map(([d, n]) => `${n! > 0 ? '+' : ''}${n} ${NOMS_DECKS[d as Deck]}`)];
       return `${parts.join(', ')} pour ${nomJoueur(o.pour, false)}.`;
     }
@@ -866,9 +866,9 @@ function jouable(e: Etat, moi: IdJoueur, c: Carte, m: Modele): boolean {
   try { return peutPayer(e, moi, coutCarte(e, moi, c, aX ? valeurX : undefined)); } catch { return false; }
 }
 
-/** Coût d'un actif, en clair : « 2 $ + 1 Filitus ». */
+/** Coût d'un actif, en clair : « 2 PO + 1 Filitus ». */
 function coutEnClair(cout: { dollars?: number; faveurs?: Partial<Record<Deck, number>> } | undefined): string {
-  return [cout?.dollars ? `${cout.dollars} $` : '', ...Object.entries(cout?.faveurs ?? {}).map(([d, n]) => `${n} ${NOMS_DECKS[d as Deck]}`)].filter(Boolean).join(' + ');
+  return [cout?.dollars ? `${cout.dollars} PO` : '', ...Object.entries(cout?.faveurs ?? {}).map(([d, n]) => `${n} ${NOMS_DECKS[d as Deck]}`)].filter(Boolean).join(' + ');
 }
 
 /**
@@ -1012,15 +1012,15 @@ function campDe(j: IdJoueur): 'moi' | 'lui' {
 /** Matière des pions d'un joueur, comme aux échecs : ivoire pour le joueur 1, ébène pour le joueur 2 (charte, section 7). */
 const matiere = (j: IdJoueur): 'ivoire' | 'ebene' => (j === 0 ? 'ivoire' : 'ebene');
 
-/** Les ressources d'un joueur : or, faveurs des quatre decks, relances. */
+/** Les ressources d'un joueur : Pièces d'Or, faveurs des quatre decks, Prières. */
 function rendreRessources(v: Vue, j: IdJoueur): string {
   const r = v.joueurs[j];
   const ressource = (cle: Deck | 'dollars' | 'rerolls', n: number, info: string) =>
     `<span class="ressource res-${cle}${n ? '' : ' vide'}" data-res="${cle}" data-info="${info}">${iconeRessource(cle, n)}</span>`;
   return `<span class="ressources">
-      ${ressource('dollars', r.dollars, "Pièces d'or ($) : +1 au début de chaque tour ; paient les bâtiments et les cartes universelles.")}
+      ${ressource('dollars', r.dollars, "Pièces d'Or (PO) : +1 au début de chaque tour ; paient les bâtiments et les cartes universelles.")}
       ${DECKS.map((d) => ressource(d, r.faveurs[d], `Faveurs ${NOMS_DECKS[d]} : paient les cartes de ${NOMS_DECKS[d]} ; +1 à chaque pioche dans ce deck.`)).join('')}
-      ${ressource('rerolls', r.rerolls, 'Relances : à la pioche, renvoient les cartes regardées sous le deck et en tirent autant de nouvelles.')}
+      ${ressource('rerolls', r.rerolls, 'Prières : à la pioche, 1 Prière renvoie les cartes regardées sous le deck et en tire autant de nouvelles.')}
     </span>`;
 }
 
@@ -1388,7 +1388,7 @@ function choixDuDeck(v: Vue, moi: IdJoueur): string {
   return `<div class="draft choix-deck"><span class="sur-titre">${titrePioche(v, moi)}</span><h2>Piochez dans un deck</h2>
     <p>Vous regarderez ses ${n} premières cartes et en garderez une${faveur ? ` ; vous gagnerez aussi ${v.options.faveurALaPioche} faveur de ce deck` : ''}.</p>
     <div class="decks-grands">${decks}</div>
-    <p class="info-relances">${iconeRessource('rerolls', rerolls)} <span>${rerolls} relance${rerolls > 1 ? 's' : ''} : une fois les cartes révélées, vous pourrez les renvoyer sous le deck et en tirer ${n} nouvelles.</span></p>
+    <p class="info-relances">${iconeRessource('rerolls', rerolls)} <span>${rerolls} Prière${rerolls > 1 ? 's' : ''} : une fois les cartes révélées, 1 Prière les renvoie sous le deck et en tire ${n} nouvelles.</span></p>
     <div class="actions"><button class="bouton petit discret" data-action="masquer-surcouche">Voir le plateau</button></div></div>`;
 }
 
@@ -1416,7 +1416,7 @@ function draftPioche(v: Vue, moi: IdJoueur, cle: string): string {
     <p>Les autres retournent sous le deck.${faveur ? ` Vous gagnez ${v.options.faveurALaPioche} faveur ${NOMS_DECKS[p.deck]}.` : ''}</p>
     <div class="scene-pioche">${paquet}<div class="cartes-draft" style="--n:${p.cartes!.length}">${p.cartes!.map((c, i) => avecLoupe(carteDe(c, { action: 'garder', donnees: { index: i }, largeur: tailleZoomee('15rem', 22, 52), classes: ['a-choisir', 'grande'] }), i, rangs[i] ? `tirage-${CLASSE_RARETE[rangs[i]!]}` : '')).join('')}</div></div>
     <div class="actions">
-      <button class="bouton relance" data-action="relancer" ${rerolls ? '' : 'disabled'} data-info="Relancer : les ${p.nombre} cartes retournent sous le deck et ${p.nombre} nouvelles sont tirées.">${iconeRessource('rerolls', rerolls)} Relancer</button>
+      <button class="bouton relance" data-action="relancer" ${rerolls ? '' : 'disabled'} data-info="Prier (1 Prière) : les ${p.nombre} cartes retournent sous le deck et ${p.nombre} nouvelles sont tirées.">${iconeRessource('rerolls', rerolls)} Prier</button>
       <button class="bouton petit discret" data-action="masquer-surcouche">Voir le plateau</button>
     </div></div>`;
 }
@@ -1545,7 +1545,7 @@ function rendreDetail(v: Vue): string {
     const p = pionVue(v, selection.uid);
     if (p) {
       const m = MODELES.get(p.modele);
-      carte = carteHtml(fichePion(p, m, JETONS.get(p.modele)?.nom, FAMILLES_JETONS.get(p.modele)), { largeur: '100%', classes: ['lue'], actifs: etatsActifs(v, p.uid) });
+      carte = carteHtml(fichePion(p, m, JETONS.get(p.modele)?.nom, FAMILLES_JETONS.get(p.modele), JETONS.get(p.modele)?.ambiance), { largeur: '100%', classes: ['lue'], actifs: etatsActifs(v, p.uid) });
       let raison = '';
       if (monTour && p.proprietaire === moi && enPhase(v, 'combat') && !p.aBouge) {
         const reel = e.pions.find((x) => x.uid === p.uid) ?? e.pions.find((x) => x.passager?.uid === p.uid)?.passager;
@@ -1564,7 +1564,7 @@ function rendreDetail(v: Vue): string {
       if (monTour && b.proprietaire === moi && enPhase(v, 'jeu') && b.niveau < 3 && !bloqueParPioche(v) && !v.controle) {
         const cout = v.options.coutAmelioration[(b.niveau + 1) as 2 | 3];
         amelioration = v.joueurs[moi!].dollars >= cout ? { etat: 'disponible', action: 'ameliorer', donnees: { uid: b.uid } }
-          : { etat: 'refuse', mention: `Amélioration : il faut ${cout} $.` };
+          : { etat: 'refuse', mention: `Amélioration : il faut ${cout} PO.` };
       }
       const fiche = { ...ficheModele(m, v.options.coutAmelioration), pv: b.pv, pvMax: b.pvMax, niveau: b.niveau };
       carte = carteHtml(fiche, { largeur: '100%', classes: ['lue'], actifs: etatsActifs(v, b.uid), amelioration });
@@ -1666,10 +1666,10 @@ function rendreBacASable(v: Vue): string {
     </div>${aide}
     <div class="ligne"><label>Quantité <input class="champ x" type="number" value="${bac.quantite}" data-champ="bac-quantite"></label><span class="meta">(négative pour retirer)</span></div>
     <div class="actions ressources-bac">
-      <button class="bouton petit" data-action="bac-ressource" data-ressource="dollars">${iconeRessource('dollars')}</button>
+      <button class="bouton petit" data-action="bac-ressource" data-ressource="dollars" aria-label="Pièces d'Or">${iconeRessource('dollars')}</button>
       ${DECKS.map((d) => `<button class="bouton petit" data-action="bac-ressource" data-ressource="${d}" aria-label="${NOMS_DECKS[d]}">${iconeRessource(d)}</button>`).join('')}
       <button class="bouton petit" data-action="bac-ressource" data-ressource="toutes">Toutes</button>
-      <button class="bouton petit" data-action="bac-ressource" data-ressource="rerolls" aria-label="Relances">${iconeRessource('rerolls')}</button>
+      <button class="bouton petit" data-action="bac-ressource" data-ressource="rerolls" aria-label="Prières">${iconeRessource('rerolls')}</button>
     </div>
     <p class="meta">Sélectionnez un pion ou un bâtiment pour le retirer ou changer ses PV (sous sa carte, à gauche).</p></aside>`;
 }
@@ -2109,7 +2109,7 @@ function montrerApercu(el: HTMLElement): void {
   let html = '';
   if (el.classList.contains('pion')) {
     const p = v.pions.find((q) => q.uid === el.dataset.uid);
-    if (p) html = carteHtml(fichePion(p, MODELES.get(p.modele), JETONS.get(p.modele)?.nom, FAMILLES_JETONS.get(p.modele)), { largeur: '100%', classes: ['lue'] });
+    if (p) html = carteHtml(fichePion(p, MODELES.get(p.modele), JETONS.get(p.modele)?.nom, FAMILLES_JETONS.get(p.modele), JETONS.get(p.modele)?.ambiance), { largeur: '100%', classes: ['lue'] });
   } else if (el.dataset.apercu) {
     const m = MODELES.get(el.dataset.apercu);
     const b = v.batiments.find((z) => z.uid === el.dataset.uid);
@@ -2146,7 +2146,7 @@ function carteEnGrand(el: HTMLElement): string {
   const pion = el.closest<HTMLElement>('.pion[data-uid]');
   if (pion && v) {
     const p = pionVue(v, pion.dataset.uid!);
-    return p ? carteHtml(fichePion(p, MODELES.get(p.modele), JETONS.get(p.modele)?.nom, FAMILLES_JETONS.get(p.modele)), { largeur, classes: ['grande'] }) : '';
+    return p ? carteHtml(fichePion(p, MODELES.get(p.modele), JETONS.get(p.modele)?.nom, FAMILLES_JETONS.get(p.modele), JETONS.get(p.modele)?.ambiance), { largeur, classes: ['grande'] }) : '';
   }
   const carte = el.closest<HTMLElement>('.carte-jeu');
   if (carte) {
@@ -2476,7 +2476,7 @@ let ligneMontree = -1;
 function carteDeRef(v: Vue, r: RefCarte): string {
   if (r.uid) {
     const p = pionVue(v, r.uid) ?? pionsVus.get(r.uid);
-    if (p) return carteHtml(fichePion(p, MODELES.get(p.modele), JETONS.get(p.modele)?.nom, FAMILLES_JETONS.get(p.modele)), { largeur: '100%' });
+    if (p) return carteHtml(fichePion(p, MODELES.get(p.modele), JETONS.get(p.modele)?.nom, FAMILLES_JETONS.get(p.modele), JETONS.get(p.modele)?.ambiance), { largeur: '100%' });
   }
   const m = MODELES.get(r.modele);
   if (!m) return '';

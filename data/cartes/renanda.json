@@ -14,7 +14,7 @@
     "pv": 4,
     "deplacement": "3 H V",
     "portee": "1 H V",
-    "effet": "Passif : Rapide.\nPassif : après avoir attaqué, repousse sa cible d'une case.",
+    "effet": "Passif : Rapide.\nPassif : après avoir attaqué, repousse sa cible de 1 case.",
     "types": [
       "Humain",
       "Chevalier"
@@ -42,7 +42,7 @@
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : lorsque ce pion meurt, posez un piège Bombe sur sa case souhaité.",
+    "effet": "Passif : à sa mort, posez 1 piège Bombe sur la case de votre choix.",
     "types": [
       "Humain",
       "Guerrier"
@@ -70,7 +70,7 @@
     "pv": 1,
     "deplacement": "1 H V",
     "portee": "4 H V",
-    "effet": "Passif : Double attaque\nPassif : peut se déplacer d'une case après avoir attaqué.",
+    "effet": "Passif : Double attaque.\nPassif : peut se déplacer de 1 case après avoir attaqué.",
     "types": [
       "Pirate",
       "Archer"
@@ -98,7 +98,7 @@
     "pv": 1,
     "deplacement": "1 D",
     "portee": "1 D",
-    "effet": "Actif : déplacez un pion ou Empereur alliée d'une case.",
+    "effet": "Actif : déplacez un pion ou Empereur allié de 1 case.",
     "types": [
       "Humain"
     ],
@@ -152,7 +152,7 @@
     "pv": 1,
     "deplacement": "3 H V D",
     "portee": "1 H V",
-    "effet": "Passif : lorsque ce pion meurt, il inflige 3 dégâts dans un carré d'une case autour.\nActif : se détruit.",
+    "effet": "Passif : à sa mort, infligez 3 dégâts dans les 8 cases autour de ce pion.\nActif : sacrifiez ce pion.",
     "types": [
       "Automate"
     ],
@@ -206,7 +206,7 @@
     "pv": 6,
     "deplacement": "3 H",
     "portee": "4 V",
-    "effet": "Passif : Rapide.\nPassif : les attaques de ce pion repousse de 3 cases.",
+    "effet": "Passif : Rapide.\nPassif : après avoir attaqué, repousse sa cible de 3 cases.",
     "types": [
       "Engin de siège"
     ],
@@ -233,7 +233,7 @@
     "pv": 3,
     "deplacement": "1 H V",
     "portee": "3 H V",
-    "effet": "Passif : Magnétique.\nActif : attirez à son contact un pion adverse situé en ligne droite à 3 cases ou moins.",
+    "effet": "Passif : Magnétique.\nActif : attirez jusqu'à ce pion un pion adverse situé en ligne droite à 3 cases ou moins.",
     "types": [
       "Sirène"
     ],
@@ -261,7 +261,7 @@
     "pv": 2,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : Camouflage.\nActif : échangez une carte de votre main avec une carte au hasard de la main adverse.",
+    "effet": "Passif : Camouflage.\nActif : échangez 1 carte de votre main avec 1 carte aléatoire de la main adverse.",
     "types": [
       "Pirate"
     ],
@@ -289,7 +289,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Jusqu'à la fin de son prochain tour, le pion ciblé ne peut plus se déplacer.",
+    "effet": "Un pion ne peut pas se déplacer jusqu'à la fin de son prochain tour.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -314,7 +314,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un pion allié gagne +2 ATK, puis piochez une carte.",
+    "effet": "Un pion allié gagne +2 ATK, puis piochez 1 carte.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -339,7 +339,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Posez un piège Bombe sur une case hors des zones de déploiement : le premier pion qui y entre subit 3 dégâts.",
+    "effet": "Posez 1 piège Bombe sur une case hors des zones de déploiement : le premier pion qui y entre subit 3 dégâts.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -389,7 +389,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Échangez la position de vos deux Empereurs.",
+    "effet": "Échangez la position de vos 2 Empereurs.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -414,7 +414,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un pion allié gagne Vol et +1 déplacement, puis piochez une carte.",
+    "effet": "Un pion allié gagne Vol et +1 déplacement, puis piochez 1 carte.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -465,7 +465,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Inflige 1 points de dégâts à un pion ou empereur. Si ce sort cible un empereur, il revient dans votre main à la fin du tour.",
+    "effet": "Infligez 1 dégât à un pion ou Empereur. Si la cible est un Empereur, ce sort revient dans votre main à la fin du tour.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -489,7 +489,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : attire ou repousse de 2 cases un pion situé dans la colonne de ce bâtiment.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : attirez ou repoussez de 2 cases un pion de la colonne de ce bâtiment.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -512,7 +512,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : infligez 1 dégât au premier pion adverse dans la colonne de ce bâtiment.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : infligez 1 dégât au premier pion adverse de la colonne de ce bâtiment.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -535,7 +535,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : payez 2 faveurs Renanda pour poser un piège Bombe.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : payez 2 faveurs Renanda pour poser 1 piège Bombe.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -558,7 +558,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 reroll.\nActif : un pion allié utilise son actif une seconde fois ce tour.",
+    "effet": "Passif : au début de votre tour, gagnez 1 Prière.\nActif : un pion allié utilise son actif une seconde fois ce tour.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -581,7 +581,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : un pion allié gagne Vol jusqu'à votre prochain tour.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : un pion allié gagne Vol jusqu'à votre prochain tour.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -633,7 +633,7 @@
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V D",
-    "effet": "Passif : se téléporte symétriquement au pion attaqué.",
+    "effet": "Passif : après avoir attaqué, se téléporte de l'autre côté de sa cible.",
     "types": [
       "Automate"
     ],
@@ -660,7 +660,7 @@
     "pv": 3,
     "deplacement": "2 H V D",
     "portee": "2 H V D",
-    "effet": "Passif : lorsque Leopold De Ponce arrive sur le plateau invoque un faux Leopold.\nActif : échangez de place avec votre double.",
+    "effet": "Passif : à son arrivée, invoquez un faux Leopold.\nActif : échangez la position de ce pion et de son double.",
     "types": [
       "Automate"
     ],
@@ -687,7 +687,7 @@
     "pv": 5,
     "deplacement": "1 H V",
     "portee": "2 H V",
-    "effet": "Passif : Blindé\nPassif : vos pions peuvent être déployés sur les cases adjacentes au Sinathesïa.",
+    "effet": "Passif : Blindé.\nPassif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.",
     "types": [
       "Pion bâtiment",
       "Véhicule"
@@ -746,7 +746,7 @@
     "pv": 3,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Actif : Infecte une case.\nActif : Pose un piège Bombe.",
+    "effet": "Actif : infectez 1 case.\nActif : posez 1 piège Bombe.",
     "types": [
       "Vampire",
       "Corrompu"
@@ -776,7 +776,7 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : si ce pion arrive sur la dernière ligne, il gagne immédiatement +15 ATK et +15PV.",
+    "effet": "Passif : quand ce pion entre sur la dernière rangée, il gagne +15 ATK et +15 PV.",
     "types": [
       "Huvry'Or"
     ],
@@ -804,7 +804,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Chaque joueur se défausse de sa main et pioche cinq cartes de deck aléatoires.",
+    "effet": "Chaque joueur défausse sa main, puis pioche 5 cartes de decks aléatoires.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -854,7 +854,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Infligez X dégâts à un pion. Si X vaut 5 ou plus, les 4 cases voisines de la cible subissent aussi X dégâts.",
+    "effet": "Infligez X dégâts à un pion. Si X vaut 5 ou plus, les 4 cases adjacentes à la cible subissent aussi X dégâts.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -879,7 +879,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Inverse l'attaque et la vie d'un pion.",
+    "effet": "Échangez l'ATK et les PV d'un pion.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -931,7 +931,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : vole 1$ à votre adversaire.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : volez 1 PO à votre adversaire.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -956,7 +956,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nPassif : vos pions situés dans la colonne de ce batiment ont +1 déplacement",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nPassif : vos pions situés dans la colonne de ce bâtiment ont +1 déplacement.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1009,7 +1009,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda ou Héra.\nActif : Votre limite de déplacement est de 6 pendant ce tour.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda ou Héra.\nActif : ce tour, vous pouvez déplacer jusqu'à 6 pions.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1035,7 +1035,7 @@
     "pv": 3,
     "deplacement": "L",
     "portee": "L",
-    "effet": "Passif : Camouflage, Bouclier, Rapide\nPassif : Si ce pion tue un pion adverse, il peut se déplacer et attaquer de nouveau",
+    "effet": "Passif : Camouflage, Bouclier, Rapide.\nPassif : quand ce pion élimine un pion adverse, il peut se déplacer et attaquer de nouveau.",
     "types": [
       "Humain",
       "Assassin"
@@ -1063,7 +1063,7 @@
     "pv": 30,
     "deplacement": "2 H V",
     "portee": "2 H V",
-    "effet": "Passif : Vous gagnez la partie au début de votre prochain tour.",
+    "effet": "Passif : vous gagnez la partie au début de votre prochain tour.",
     "types": [
       "Nim'Or"
     ],
@@ -1091,7 +1091,7 @@
     "pv": 8,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : Blindé.\nPassif : après chacun de ses déplacements, repousse d'une case les pions adverses adjacents.",
+    "effet": "Passif : Blindé.\nPassif : après s'être déplacé, repousse de 1 case les pions adverses adjacents.",
     "types": [
       "Demi-dieu",
       "Automate"
@@ -1122,7 +1122,7 @@
     "pv": 3,
     "deplacement": "L",
     "portee": "1 H V",
-    "effet": "Passif : Inflige un dégâts à un pion ou empereur adverse lorsque vous piochez une carte.\nActif : Pioche une carte d'un deck aléatoire.",
+    "effet": "Passif : chaque fois que vous piochez 1 carte, infligez 1 dégât à un pion ou Empereur adverse.\nActif : piochez 1 carte d'un deck aléatoire.",
     "types": [
       "Naä Dry"
     ],
@@ -1151,7 +1151,7 @@
     "pv": 8,
     "deplacement": 0,
     "portee": 0,
-    "effet": "Passif : Blindé.\nPassif : les pions adverses adjacents à ce pion subissent 30 points de dégâts.",
+    "effet": "Passif : Blindé.\nPassif : les pions adverses adjacents à ce pion subissent 30 dégâts.",
     "types": [
       "Pion bâtiment"
     ],
@@ -1178,7 +1178,7 @@
     "pv": 6,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Actif : tous vos pions avancent d'une case et tous les pions adverses reculent d'une case.",
+    "effet": "Actif : tous vos pions avancent de 1 case et tous les pions adverses reculent de 1 case.",
     "types": [
       "Titan"
     ],
@@ -1205,7 +1205,7 @@
     "pv": 4,
     "deplacement": "2 H V",
     "portee": "2 H V",
-    "effet": "Passif : Peut utiliser son actif une fois supplémentaire.\nActif : pose un piège Bombe sur une case.",
+    "effet": "Passif : peut utiliser son actif 2 fois par tour.\nActif : posez 1 piège Bombe.",
     "types": [
       "Humain"
     ],
@@ -1232,7 +1232,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Le prochain sort que vous jouez ce tour est joué deux fois.",
+    "effet": "Le prochain sort que vous jouez ce tour est joué 2 fois.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1257,7 +1257,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Tous vos pions gagnent +3 de portée ce tour.",
+    "effet": "Ce tour, tous vos pions ont +3 portée.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1284,7 +1284,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Piochez une carte pour chaque type de faveur que vous possédez (4 au maximum).",
+    "effet": "Piochez 1 carte par type de faveur que vous possédez.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1313,7 +1313,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Repoussez tous les pions adverses de 3 cases vers leur camp, puis faites avancer tous vos pions de 2 cases.",
+    "effet": "Repoussez tous les pions adverses de 3 cases vers leur camp, puis tous vos pions avancent de 2 cases.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1340,7 +1340,7 @@
     "pv": 15,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nPassif : la 3e rangée de votre côté devient aussi une zone de déploiement pour vos pions.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nPassif : votre 3e rangée est aussi une zone de déploiement pour vos pions.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1365,7 +1365,7 @@
     "pv": 15,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nPassif : vous pouvez déclencher jusqu'à trois de vos actifs de bâtiment.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nPassif : vous pouvez utiliser 3 actifs de bâtiment par tour.",
     "types": [],
     "archetype": null,
     "decks": [

@@ -243,12 +243,12 @@ export function sceau(cx: number, cy: number, r: number, d: Deck, n: string | nu
   return `<path d="M${cx} ${cy - r} C${n2(cx + r * 0.6)} ${n2(cy - r * 1.02)} ${n2(cx + r * 1.05)} ${n2(cy - r * 0.5)} ${cx + r} ${n2(cy + r * 0.05)} C${n2(cx + r * 1.02)} ${n2(cy + r * 0.6)} ${n2(cx + r * 0.5)} ${n2(cy + r * 1.02)} ${n2(cx - r * 0.05)} ${cy + r} C${n2(cx - r * 0.62)} ${n2(cy + r * 1.02)} ${n2(cx - r * 1.02)} ${n2(cy + r * 0.55)} ${cx - r} ${cy} C${n2(cx - r * 1.03)} ${n2(cy - r * 0.55)} ${n2(cx - r * 0.55)} ${n2(cy - r * 0.98)} ${cx} ${cy - r}Z" fill="${p.base}" stroke="${ENCRE}"/><circle cx="${cx}" cy="${cy}" r="${n2(r * 0.68)}" fill="none" stroke="${p.clair}" stroke-opacity=".6" stroke-width=".7"/>${chiffre(cx, cy, n, r * 1.05)}`;
 }
 
-/** Pièce d'or à bord crénelé, avec le nombre de dollars. */
+/** Pièce d'Or (PO) à bord crénelé, avec son nombre. */
 export function piece(cx: number, cy: number, r: number, n: string | number): string {
   return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#e-piece)" stroke="#5a3e12"/><circle cx="${cx}" cy="${cy}" r="${n2(r * 0.78)}" fill="none" stroke="#f3dc9a" stroke-opacity=".7" stroke-width=".8" stroke-dasharray="1.2 1.4"/>${chiffre(cx, cy, n, r * 1.05, '#3a2508')}`;
 }
 
-/** Jeton de relance : médaillon d'étain et flèche circulaire (absent de la charte, composé avec ses matières). */
+/** Jeton de Prière (ex-relance) : médaillon d'étain et flèche circulaire (absent de la charte, composé avec ses matières). */
 export function relance(cx: number, cy: number, r: number, n: string | number | null = null): string {
   const k = r / 16;
   const fleche = `<g transform="translate(${cx} ${cy}) scale(${n2(k)})" opacity="${n === null ? 1 : 0.4}"><path d="M0 -9.5 A9.5 9.5 0 1 1 -8.2 -4.8" fill="none" stroke="${ENCRE}" stroke-width="2.6" stroke-linecap="round"/><path d="M-12.6 -7.6 L-5.6 -8.6 L-7 -1.4Z" fill="${ENCRE}"/></g>`;
@@ -522,7 +522,7 @@ export function dosSvg(famille: Famille, nom: string): string {
 
 // ---------------------------------------------------------------- pastilles des ressources
 
-/** Ressource en pastille (barre des joueurs, coûts dans un bouton) : sceau d'une divinité, pièce d'or ou relance. */
+/** Ressource en pastille (barre des joueurs, coûts dans un bouton) : sceau d'une divinité, Pièce d'Or ou Prière. */
 export function iconeRessource(genre: Deck | 'dollars' | 'rerolls', n: string | number | null = null, classe = 'icone-ressource'): string {
   const dessin = genre === 'dollars' ? piece(20, 20, 17, n ?? '') : genre === 'rerolls' ? relance(20, 20, 17, n) : sceau(20, 20, 17, genre, n ?? '');
   return svg('0 0 40 40', dessin, classe);

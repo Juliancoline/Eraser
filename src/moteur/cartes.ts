@@ -24,6 +24,8 @@ interface CarteExport {
   atk: number | string | null; pv: number | string | null;
   deplacement: string | number | null; portee: string | number | null;
   effet: string; types: string[]; exemplaires?: number;
+  /** Texte d'ambiance, écrit en italique au bas de la carte ; sans effet sur le jeu. */
+  ambiance?: string;
 }
 
 interface Traduction { mots_cles?: string[]; capacites?: Capacite[] }
@@ -107,6 +109,7 @@ function construireModele(c: CarteExport, deck: Deck | 'universelles'): Modele {
     largeur: lireLargeur(traduction),
     types: c.types ?? [],
     effet: c.effet,
+    ambiance: (c.ambiance ?? '').trim(),
     exemplaires: c.exemplaires ?? 1,
     aUnActif: (traduction?.capacites ?? []).some((cap) => cap.declencheur === 'actif'),
     aDesEffets: (traduction?.capacites ?? []).some((cap) => !cap.effets.every((e) =>
@@ -125,12 +128,12 @@ export const MODELES: ReadonlyMap<string, Modele> = new Map(
 export const JETONS: ReadonlyMap<string, ModeleJeton> = new Map(
   (jetons as unknown as {
     id: string; nom: string; atk: number; pv: number; deplacement: string | number; portee: string | number; types: string[];
-    mots_cles?: string[]; tir_allie_par_dessus?: boolean;
+    mots_cles?: string[]; tir_allie_par_dessus?: boolean; ambiance?: string;
   }[])
     .map((j) => [j.id, {
       id: j.id, nom: j.nom, atk: j.atk, pv: j.pv,
       deplacement: lireMouvement(j.deplacement), portee: lireMouvement(j.portee), types: j.types,
-      motsCles: (j.mots_cles ?? []) as MotCle[], tirAllieParDessus: j.tir_allie_par_dessus === true,
+      motsCles: (j.mots_cles ?? []) as MotCle[], tirAllieParDessus: j.tir_allie_par_dessus === true, ambiance: (j.ambiance ?? '').trim(),
     }]),
 );
 

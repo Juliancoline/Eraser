@@ -173,6 +173,20 @@ input[type=number].x { width: 4.2em; }
 }
 .carte-jeu.gabarit-sort .texte { top: calc(248 * var(--u)); height: calc(176 * var(--u)); }
 .carte-jeu.gabarit-batiment .texte { top: calc(248 * var(--u)); height: calc(148 * var(--u)); }
+/* Texte d'ambiance (demande du 12/12/2026) : en italique au bas de la carte, entre les médaillons d'un pion, à gauche
+   des PV d'un bâtiment, sous le texte d'un sort (dont la zone se raccourcit, avec un petit filet de séparation). */
+.carte-jeu .ambiance {
+  position: absolute; left: calc(60 * var(--u)); width: calc(200 * var(--u)); top: calc(401 * var(--u)); height: calc(29 * var(--u));
+  display: flex; align-items: center; justify-content: center; overflow: hidden; text-align: center; pointer-events: none;
+  font-family: var(--police-texte); font-style: italic; font-weight: 500; font-size: calc(var(--taille, 13) * var(--u)); line-height: 1.1; color: #4a3826;
+}
+.carte-jeu .ambiance > span { display: block; }
+.carte-jeu.gabarit-batiment .ambiance { left: calc(29 * var(--u)); width: calc(232 * var(--u)); }
+.carte-jeu.gabarit-sort .ambiance { left: calc(34 * var(--u)); width: calc(252 * var(--u)); top: calc(390 * var(--u)); height: calc(38 * var(--u)); padding-top: calc(5 * var(--u)); box-sizing: border-box; }
+.carte-jeu.gabarit-sort.avec-ambiance .texte { height: calc(134 * var(--u)); }
+.carte-jeu.gabarit-sort .ambiance::before {
+  content: ''; position: absolute; left: 34%; right: 34%; top: 0; height: 1px; background: var(--sepia); opacity: .55;
+}
 .carte-jeu .lignes { display: block; }
 .carte-jeu .ligne { position: relative; margin: 0 0 .3em; }
 .carte-jeu .ligne:last-child { margin-bottom: 0; }

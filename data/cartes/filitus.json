@@ -14,7 +14,7 @@
     "pv": 4,
     "deplacement": "3 H V",
     "portee": "1 H V",
-    "effet": "Passif : lorsque ce pion meurt invoque à son emplacement un token arbre.",
+    "effet": "Passif : à sa mort, invoquez 1 jeton Arbre sur sa case.",
     "types": [
       "Humain",
       "Chevalier"
@@ -42,7 +42,7 @@
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : Blindé",
+    "effet": "Passif : Blindé.",
     "types": [
       "Humain",
       "Guerrier"
@@ -70,7 +70,7 @@
     "pv": 1,
     "deplacement": "1 H V",
     "portee": "4 H V",
-    "effet": "Actif : soigne 1 PV à un pion ou empereur allié.",
+    "effet": "Actif : soignez un pion ou Empereur allié de 1 PV.",
     "types": [
       "Humain",
       "Archer"
@@ -98,7 +98,7 @@
     "pv": 2,
     "deplacement": "1 D",
     "portee": "1 D",
-    "effet": "Actif : soignez 2 PV à un pion ou Empereur allié adjacent.",
+    "effet": "Actif : soignez un pion ou Empereur allié adjacent de 2 PV.",
     "types": [
       "Humain",
       "Mage"
@@ -234,7 +234,7 @@
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : vos autres pions et empereurs ont +2 PV.",
+    "effet": "Passif : vos autres pions et Empereurs ont +2 PV.",
     "types": [
       "Humain"
     ],
@@ -262,7 +262,7 @@
     "pv": 1,
     "deplacement": "1 D",
     "portee": "1 D",
-    "effet": "Passif : gagne +1ATK et +1PV pour chaque pion alliée qui meurt.",
+    "effet": "Passif : ce pion gagne +1 ATK et +1 PV chaque fois qu'un pion allié meurt.",
     "types": [
       "Huvry'Or"
     ],
@@ -315,7 +315,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Invoque deux jeton arbres.",
+    "effet": "Invoquez 2 jetons Arbre.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -340,7 +340,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Le pion ciblé ne peut ni se déplacer, ni attaquer, ni utiliser son actif pendant son prochain tour.",
+    "effet": "Un pion ne peut ni se déplacer, ni attaquer, ni utiliser son actif pendant son prochain tour.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -365,7 +365,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Gagne 4 faveurs aléatoires.",
+    "effet": "Gagnez 4 faveurs aléatoires.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -415,7 +415,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Soignez 2 PV à tous vos pions, bâtiments et empereur, puis piochez une carte.",
+    "effet": "Soignez vos pions, bâtiments et Empereurs de 2 PV, puis piochez 1 carte.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -440,7 +440,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un pion ou Empereur allié gagne Blindé, Magnétique.",
+    "effet": "Un pion ou Empereur allié gagne Blindé et Magnétique.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -466,7 +466,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Les cartes de votre adversaire coute +2$ jusqu'au prochain tour.",
+    "effet": "Jusqu'à votre prochain tour, les cartes de votre adversaire coûtent 2 PO de plus.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -490,7 +490,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez X faveurs Filitus pour soigner X PV à un pion ou empereur allié.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez X faveurs Filitus pour soigner un pion ou Empereur allié de X PV.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -513,7 +513,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 2 faveurs Filitus pour piocher une carte.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 2 faveurs Filitus pour piocher 1 carte.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -536,7 +536,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payer 1, 2 ou 3 pour obtenir autant d'une faveurs aléatoire autre que Filitus.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 1, 2 ou 3 faveurs Filitus pour gagner autant de faveurs d'un autre deck aléatoire.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -559,7 +559,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : octroie à un pion ou Empereur allié +1 ATK et +1 PV.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : un pion ou Empereur allié gagne +1 ATK et +1 PV.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -582,7 +582,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 reroll.\nPassif : au début de votre tour, soigne tous vos bâtiments de 2 PV.",
+    "effet": "Passif : au début de votre tour, gagnez 1 Prière.\nPassif : au début de votre tour, soignez vos bâtiments de 2 PV.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -634,7 +634,7 @@
     "pv": 2,
     "deplacement": "1 H V D",
     "portee": "1 H V D",
-    "effet": "Passif : vos tokens arbres ont +3PV\nActif : invoque un token arbre.",
+    "effet": "Passif : vos jetons Arbre ont +3 PV.\nActif : invoquez 1 jeton Arbre.",
     "types": [
       "Humain"
     ],
@@ -661,7 +661,7 @@
     "pv": 1,
     "deplacement": "1 H",
     "portee": "7-8 H V",
-    "effet": "Passif : Rayon X.\nPassif : ses dégâts aux bâtiments sont doublés.",
+    "effet": "Passif : Rayon X.\nPassif : inflige des dégâts doublés aux bâtiments et aux pions bâtiments.",
     "types": [
       "Engin de siège"
     ],
@@ -688,7 +688,7 @@
     "pv": 5,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : une fois par tour, quand un pion allié est soigné, piochez une carte.",
+    "effet": "Passif : une fois par tour, quand un pion allié est soigné, piochez 1 carte.",
     "types": [
       "Humain",
       "Mage"
@@ -717,7 +717,7 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "3 D",
-    "effet": "Passif : les cartes de votre adversaire coûtent 1 $ de plus.",
+    "effet": "Passif : les cartes de votre adversaire coûtent 1 PO de plus.",
     "types": [
       "Humain"
     ],
@@ -746,7 +746,7 @@
     "pv": 6,
     "deplacement": "2 H V D",
     "portee": "1 H V",
-    "effet": "Passif : les dégâts subis par les pions alliés adjacents sont subis par ce pion à leur place.",
+    "effet": "Passif : subit à leur place les dégâts infligés aux pions alliés adjacents.",
     "types": [
       "Humain"
     ],
@@ -775,7 +775,7 @@
     "pv": 5,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : Magnétique.\nActif : attirez un pion jusqu'à 5 cases en ligne droite.",
+    "effet": "Passif : Magnétique.\nActif : attirez jusqu'à ce pion un pion situé en ligne droite à 5 cases ou moins.",
     "types": [
       "Nash'Lir"
     ],
@@ -828,7 +828,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Invoquez gratuitement un pion aléatoire de votre cimetière.",
+    "effet": "Invoquez gratuitement 1 pion aléatoire de votre cimetière.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -853,7 +853,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Détruisez un de vos bâtiments, puis prenez dans le deck de votre choix le premier bâtiment de même rareté et posez-le gratuitement.",
+    "effet": "Détruisez un de vos bâtiments, puis posez gratuitement le premier bâtiment de même rareté du deck de votre choix.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -930,7 +930,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 3 faveurs Filitus pour invoquer un jeton Arbre sur votre moitié du plateau.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 3 faveurs Filitus pour invoquer 1 jeton Arbre.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -955,7 +955,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : payez 3 $ pour piocher le premier bâtiment du deck de votre choix.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : payez 3 PO pour piocher le premier bâtiment du deck de votre choix.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -981,7 +981,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus ou Khim Tay.\nActif : défausse une carte de votre main pour défausser une carte aléatoire de votre adversaire.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus ou Khim Tay.\nActif : défaussez 1 carte pour que votre adversaire défausse 1 carte aléatoire.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1008,7 +1008,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus ou Héra.\nActif : sacrifiez un pion allié pour soigner 2 PV à tous vos autres pions.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus ou Héra.\nActif : sacrifiez un pion allié pour soigner vos autres pions de 2 PV.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1034,7 +1034,7 @@
     "pv": 6,
     "deplacement": "1 H V D",
     "portee": "1 H V D",
-    "effet": "Passif : Riposte, Bouclier, Blindé.\nActif : regagne Bouclier.",
+    "effet": "Passif : Riposte, Bouclier, Blindé.\nActif : ce pion regagne Bouclier.",
     "types": [
       "Humain",
       "Paladin"
@@ -1062,7 +1062,7 @@
     "pv": 1,
     "deplacement": "1 H V D",
     "portee": "1 H V D",
-    "effet": "Passif : Dès qu'un autre pion allié gagne de l'attaque ou des PV, ce pion pagne +1ATK et +1PV.\nActif : transfère tous ses bonus à un pion allié adjacent.",
+    "effet": "Passif : chaque fois qu'un autre pion allié gagne de l'ATK ou des PV, ce pion gagne +1 ATK et +1 PV.\nActif : transférez tous les bonus de ce pion à un pion allié adjacent.",
     "types": [
       "Humain",
       "Sorcière"
@@ -1090,7 +1090,7 @@
     "pv": 1,
     "deplacement": 0,
     "portee": 0,
-    "effet": "Passif : ne peut ni attaquer ni se déplacer.\nPassif : +1 PV chaque fois qu'un pion ou empereur allié est soigné.\nActif : si elle a au moins 20 PV, éliminez l'Empereur ciblé, puis tuez Eraserias",
+    "effet": "Passif : ne peut ni attaquer ni se déplacer.\nPassif : ce pion gagne +1 PV chaque fois qu'un pion ou Empereur allié est soigné.\nActif : si ce pion a au moins 20 PV, éliminez un Empereur, puis ce pion.",
     "types": [
       "Noc'Sautra"
     ],
@@ -1117,7 +1117,7 @@
     "pv": 8,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Actif : Invoque deux token arbre.\nActif : inflige 3 points de dégâts aux pions et Empereurs adverses situés à 1 case autour de vos jetons Arbre.",
+    "effet": "Actif : invoquez 2 jetons Arbre.\nActif : infligez 3 dégâts aux pions et Empereurs adverses dans les 8 cases autour de vos jetons Arbre.",
     "types": [
       "Titan"
     ],
@@ -1145,7 +1145,7 @@
     "pv": 12,
     "deplacement": "4 H V D",
     "portee": "2 H V",
-    "effet": "Passif : Blindé, Vol.\nPassif : les cases adjacentes à ce pion sont considérés pour vous comme des zones de déploiements.",
+    "effet": "Passif : Blindé, Vol.\nPassif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.",
     "types": [
       "Pion bâtiment",
       "Véhicule"
@@ -1176,7 +1176,7 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : Camouflage.\nActif : gagnez de 1 à 2 de faveur de chacun des 4 decks.",
+    "effet": "Passif : Camouflage.\nActif : gagnez 1 ou 2 faveurs (aléatoire) de chacun des 4 decks.",
     "types": [
       "Humain"
     ],
@@ -1205,7 +1205,7 @@
     "pv": 6,
     "deplacement": "3 H V",
     "portee": "1 H V",
-    "effet": "Passif : Bouclier, Rapide.\nPassif : se soigne entièrement chaque fois qu'il élimine un pion.",
+    "effet": "Passif : Bouclier, Rapide.\nPassif : quand ce pion élimine un pion, il se soigne entièrement.",
     "types": [
       "Demi-dieu"
     ],
@@ -1232,7 +1232,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Votre Empereur gagne +6 PV et +3 ATK et devient de type Dieu.",
+    "effet": "Un de vos Empereurs gagne +3 ATK et +6 PV et devient de type Dieu.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1257,7 +1257,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Doublez les ATK et les PV d'un de vos pions.",
+    "effet": "Doublez l'ATK et les PV d'un de vos pions.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1284,7 +1284,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Soignez entièrement tous vos pions et Empereurs.",
+    "effet": "Soignez entièrement vos pions et Empereurs.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1313,7 +1313,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Double le nombre de vos tokens, vous les invoquer sur votre zone de déploiement.",
+    "effet": "Doublez le nombre de vos jetons : les nouveaux sont invoqués sur votre zone de déploiement.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1340,7 +1340,7 @@
     "pv": 15,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nPassif : au début de votre tour, donne +2PV à vos empereurs.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nPassif : au début de votre tour, vos Empereurs gagnent +2 PV.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1365,7 +1365,7 @@
     "pv": 15,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus, Héra ou Khim Tay.\nActif : jusqu'à votre prochain tour, tous vos pions gagnent Bouclier (1 faveurs Filitus), Riposte (1 faveurs Héra) ou Camouflage (1 faveurs Khim Tay).",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus, Héra ou Khim Tay.\nActif : jusqu'à votre prochain tour, tous vos pions gagnent Bouclier (1 faveur Filitus), Riposte (1 faveur Héra) ou Camouflage (1 faveur Khim Tay).",
     "types": [],
     "archetype": null,
     "decks": [

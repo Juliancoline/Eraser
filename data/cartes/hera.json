@@ -14,7 +14,7 @@
     "pv": 4,
     "deplacement": "3 H V",
     "portee": "1 H V",
-    "effet": "Passif : vos autres pions ou empereurs +1 ATK.",
+    "effet": "Passif : vos autres pions et Empereurs ont +1 ATK.",
     "types": [
       "Corrompu",
       "Chevalier"
@@ -42,7 +42,7 @@
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : lorsque ce pion meurt, sa case devient infectée.",
+    "effet": "Passif : à sa mort, sa case devient infectée.",
     "types": [
       "Corrompu",
       "Guerrier"
@@ -98,7 +98,7 @@
     "pv": 1,
     "deplacement": "1 D",
     "portee": "1 D",
-    "effet": "Actif : infecte une case située à 3 cases ou moins de ce pion.",
+    "effet": "Actif : infectez 1 case située à 3 cases ou moins de ce pion.",
     "types": [
       "Corrompu",
       "Mage"
@@ -180,7 +180,7 @@
     "pv": 2,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : gagne +1 PV chaque fois qu'il entre sur une case infectée.",
+    "effet": "Passif : ce pion gagne +1 PV chaque fois qu'il entre sur une case infectée.",
     "types": [
       "Corrompu",
       "Guerrier"
@@ -236,7 +236,7 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "4 H V",
-    "effet": "Passif : lorsque ce pion élimine un pion adverse, sa case devient infecté.",
+    "effet": "Passif : quand ce pion élimine un pion adverse, la case de ce pion adverse devient infectée.",
     "types": [
       "Corrompu",
       "Mage"
@@ -265,7 +265,7 @@
     "pv": 10,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Actif : s'inflige 2 dégâts pour soigner un pion allié de 2 PV.",
+    "effet": "Actif : infligez 2 dégâts à ce pion pour soigner un autre pion allié de 2 PV.",
     "types": [
       "Corrompu"
     ],
@@ -293,7 +293,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Infligez 3 dégâts à un pion ou empereur. S'il meurt, la case devient infecté.",
+    "effet": "Infligez 3 dégâts à un pion ou Empereur. S'il meurt, sa case devient infectée.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -318,7 +318,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Infecte trois cases.",
+    "effet": "Infectez 3 cases.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -368,7 +368,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Octroie un mot-clé aléatoire à un pion ; s'il l'a déjà, il gagne +1 ATK et +1 PV.\nIl devient Corrompu et perd ses autres types.",
+    "effet": "Un pion gagne 1 mot-clé aléatoire ; s'il l'a déjà, il gagne +1 ATK et +1 PV.\nIl devient Corrompu et perd ses autres types.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -418,7 +418,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Sacrifiez un pion allié : infligez ses PV restants en dégâts à un pion adverse.",
+    "effet": "Sacrifiez un pion allié pour infliger ses PV en dégâts à un pion adverse.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -443,7 +443,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Invoque 2 jetons Zal'Dry sur votre zone de déploiement.",
+    "effet": "Invoquez 2 jetons Zal'Dry sur votre zone de déploiement.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -469,7 +469,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Octroie +1ATK et +1PV à tous vos pions et empereurs.",
+    "effet": "Vos pions et Empereurs gagnent +1 ATK et +1 PV.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -493,7 +493,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : payez 2 faveurs Héra pour invoquer un jeton Zal'Dry.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : payez 2 faveurs Héra pour invoquer 1 jeton Zal'Dry sur votre zone de déploiement.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -516,7 +516,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : sacrifiez un de vos pions pour piocher une carte d'un deck aléatoire",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : sacrifiez un pion allié pour piocher 1 carte d'un deck aléatoire.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -539,7 +539,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : infectez une case sur la colonne de ce bâtiment.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : infectez 1 case de la colonne de ce bâtiment.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -562,7 +562,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : un pion ou Empereur allié gagne +1 ATK.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : un pion ou Empereur allié gagne +1 ATK.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -585,7 +585,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 reroll.\nActif : infligez 1 dégât à l'un de vos Empereurs pour gagner 2 faveurs aléatoires.",
+    "effet": "Passif : au début de votre tour, gagnez 1 Prière.\nActif : infligez 1 dégât à un de vos Empereurs pour gagner 2 faveurs aléatoires.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -610,7 +610,7 @@
     "pv": 3,
     "deplacement": "4 H V D",
     "portee": "1 H V",
-    "effet": "Passif : les cases par lesquelles ce pion passe deviennent infectées pour le reste de la partie.\nPassif : Vol.",
+    "effet": "Passif : les cases où ce pion entre deviennent infectées.\nPassif : Vol.",
     "types": [
       "Corrompu",
       "Bête"
@@ -638,7 +638,7 @@
     "pv": 4,
     "deplacement": "3 H V",
     "portee": "1 H V",
-    "effet": "Passif : Rapide, Vol\nActif : Peut se déplacer de nouveau.",
+    "effet": "Passif : Rapide, Vol.\nActif : ce pion peut se déplacer de nouveau.",
     "types": [
       "Corrompu",
       "Bête"
@@ -666,7 +666,7 @@
     "pv": "X",
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : à son arrivée, son ATK et PV deviennent égaux aux nombres de cases infectées sur le plateau.",
+    "effet": "Passif : à son arrivée, son ATK et ses PV deviennent égaux au nombre de cases infectées.",
     "types": [
       "Corrompu",
       "Aberration"
@@ -694,7 +694,7 @@
     "pv": 1,
     "deplacement": "2 D",
     "portee": "3 D",
-    "effet": "Actif : infligez 3 dégâts à votre Empereur pour que ce pion gagne +3 ATK et +3 PV.",
+    "effet": "Actif : infligez 3 dégâts à un de vos Empereurs pour que ce pion gagne +3 ATK et +3 PV.",
     "types": [
       "Corrompu",
       "Bête"
@@ -723,7 +723,7 @@
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : lorsque ce pion meurt, il retourne dans votre main.",
+    "effet": "Passif : à sa mort, ce pion retourne dans votre main.",
     "types": [
       "Corrompu",
       "Aberration"
@@ -753,7 +753,7 @@
     "pv": 2,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : Double attaque.\nPassif : chaque attaque repousse la cible d'une case et fait avancer ce pion d'une case.",
+    "effet": "Passif : Double attaque.\nPassif : après avoir attaqué, repousse sa cible de 1 case, puis avance de 1 case.",
     "types": [
       "Corrompu",
       "Bête"
@@ -783,7 +783,7 @@
     "pv": 3,
     "deplacement": "1 D",
     "portee": "3 D",
-    "effet": "Actif : Invoque un jeton Zal'Dry dans votre zone de déploiement.",
+    "effet": "Actif : invoquez 1 jeton Zal'Dry sur votre zone de déploiement.",
     "types": [
       "Corrompu",
       "Zal'Dry"
@@ -812,7 +812,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Octroie le passif suivant à votre empereur :\n\"à chaque fois que ce pion subit des dégâts, pioche une carte\".",
+    "effet": "Un de vos Empereurs gagne : « Chaque fois qu'il subit des dégâts, piochez 1 carte. »",
     "types": [],
     "archetype": null,
     "decks": [
@@ -837,7 +837,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Invoquez une copie exacte d'un de vos pions en jeu (hors pions bâtiments).",
+    "effet": "Invoquez une copie exacte d'un de vos pions (hors pions bâtiments).",
     "types": [],
     "archetype": null,
     "decks": [
@@ -887,7 +887,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Jusqu'à la fin de ce tour, les dégâts que subit votre Empereur sont subis à sa place par l'Empereur adverse de votre choix.",
+    "effet": "Ce tour, les dégâts infligés à un de vos Empereurs sont subis à sa place par un Empereur adverse.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -939,7 +939,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : invoque un jeton Être du néant sur votre zone de déploiement, dans la colonne de ce bâtiment. L'Être du néant est une 4/3 avec Vol et Bouclier.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : invoquez 1 jeton Être du néant (4 ATK, 3 PV, Vol, Bouclier) sur votre zone de déploiement, dans la colonne de ce bâtiment.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -964,7 +964,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : payez 8 faveurs Héra pour piocher le premier pion d'un deck aléatoire et l'invoquer gratuitement dans votre zone de déploiement.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : payez 8 faveurs Héra pour piocher le premier pion d'un deck aléatoire et l'invoquer gratuitement sur votre zone de déploiement.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -990,7 +990,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra ou Khim Tay.\nActif : reprenez en main un pion aléatoire de votre cimetière ; il coûte 1 faveur de plus.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra ou Khim Tay.\nActif : reprenez en main 1 pion aléatoire de votre cimetière ; il coûte 1 faveur de plus.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1017,7 +1017,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra ou Filitus.\nActif : soigne un pion ou empereur d'autant que vous avez de pion.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra ou Filitus.\nActif : soignez un pion ou Empereur d'autant de PV que vous avez de pions.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1043,7 +1043,7 @@
     "pv": 6,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : à son arrivée, sacrifie votre Faux-Empereur pour gagner +6 ATK et +6 PV.",
+    "effet": "Passif : à son arrivée, sacrifiez votre Faux-Empereur pour que ce pion gagne +6 ATK et +6 PV.",
     "types": [
       "Humain",
       "Corrompu"
@@ -1071,7 +1071,7 @@
     "pv": 6,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : à son arrivée, retire toutes les cases infectées du plateau et les compte.\nPassif : à sa mort, inflige 1 dégât par case retirée à tous les pions non Corrompus.\nActif : se sacrifie.",
+    "effet": "Passif : à son arrivée, retirez toutes les cases infectées et comptez-les.\nPassif : à sa mort, infligez 1 dégât par case retirée à tous les pions non Corrompus.\nActif : sacrifiez ce pion.",
     "types": [
       "Demi-dieu",
       "Corrompu"
@@ -1100,7 +1100,7 @@
     "pv": 7,
     "deplacement": "2 D",
     "portee": "1 H V",
-    "effet": "Passif : vos jetons Zal'Dry ont +1 ATK et +1 PV.\nActif : invoque 2 jetons Zal'Dry.",
+    "effet": "Passif : vos jetons Zal'Dry ont +1 ATK et +1 PV.\nActif : invoquez 2 jetons Zal'Dry sur votre zone de déploiement.",
     "types": [
       "Naä Dry",
       "Mage"
@@ -1129,7 +1129,7 @@
     "pv": "X",
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : à son arrivée, ses ATK et PV deviennent égaux au nombre de pions dans les cimetières (le votre et celui de votre adversaire).\nPassif : Ancré.",
+    "effet": "Passif : à son arrivée, son ATK et ses PV deviennent égaux au nombre de pions dans les 2 cimetières.\nPassif : Ancré.",
     "types": [
       "Corrompu",
       "Dieu"
@@ -1189,7 +1189,7 @@
     "pv": 6,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : Peut utiliser son actif une fois supplémentaire.\nActif : Infecte une case sur le plateau.",
+    "effet": "Passif : peut utiliser son actif 2 fois par tour.\nActif : infectez 1 case.",
     "types": [
       "Corrompu"
     ],
@@ -1216,7 +1216,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Infligez 4 dégâts à tous les pions et Empereurs du plateau.",
+    "effet": "Infligez 4 dégâts à tous les pions et Empereurs.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1241,7 +1241,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Invoquez un Faux-Empereur, puis mélangez tous vos Empereurs face cachée.",
+    "effet": "Invoquez 1 Faux-Empereur, puis mélangez tous vos Empereurs face cachée.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1268,7 +1268,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Tous vos bâtiments deviennent des pions bâtiments : ils avancent de 2 cases, gagnent autant d'ATK que de PV, gardent production et actif et se déplacent comme un Guerrier (2 H V, portée 1 H V).",
+    "effet": "Vos bâtiments deviennent des pions bâtiments : ils avancent de 2 cases, gagnent autant d'ATK que de PV, gardent production et actif et se déplacent comme un Guerrier (2 H V, portée 1 H V).",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1349,7 +1349,7 @@
     "pv": 15,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : infligez 2 dégâts à un Empereur.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : infligez 2 dégâts à un Empereur.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1374,7 +1374,7 @@
     "pv": 2,
     "deplacement": "2 H V",
     "portee": "2 H V",
-    "effet": "Actif : inflige 3 points de dégâts à un pion ou empereur (vous compris) aléatoire sauf ce pion.",
+    "effet": "Actif : infligez 3 dégâts à un autre pion ou Empereur aléatoire, allié ou adverse.",
     "types": [
       "Demi-dieu",
       "Mage"

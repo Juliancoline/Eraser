@@ -1,7 +1,7 @@
 {
   "hera-chevalier": {
     "statut": "traduite",
-    "empreinte": "d7d74949",
+    "empreinte": "f44439b3",
     "mots_cles": [],
     "capacites": [
       {
@@ -26,7 +26,7 @@
   },
   "hera-guerrier": {
     "statut": "traduite",
-    "empreinte": "bae4d4d4",
+    "empreinte": "28649f0f",
     "mots_cles": [],
     "capacites": [
       {
@@ -54,7 +54,7 @@
   },
   "hera-repandeur-de-peste": {
     "statut": "traduite",
-    "empreinte": "0af149f0",
+    "empreinte": "726a01df",
     "mots_cles": [],
     "capacites": [
       {
@@ -111,7 +111,7 @@
   },
   "hera-arpenteur-de-la-fange": {
     "statut": "traduite",
-    "empreinte": "b0b3b309",
+    "empreinte": "ba47f402",
     "mots_cles": [],
     "capacites": [
       {
@@ -150,7 +150,7 @@
   },
   "hera-mage-de-sang": {
     "statut": "traduite",
-    "empreinte": "a142aea9",
+    "empreinte": "188ad7fb",
     "mots_cles": [],
     "capacites": [
       {
@@ -173,7 +173,7 @@
   },
   "hera-chair-recousue": {
     "statut": "traduite",
-    "empreinte": "8ff51ba5",
+    "empreinte": "d94e3f27",
     "question": "Le texte saisi disait « Passif » : est-ce un actif, et le pion soigné doit-il être proche ?",
     "mots_cles": [],
     "capacites": [
@@ -205,7 +205,7 @@
   },
   "hera-saignee": {
     "statut": "a_relire",
-    "empreinte": "feb68cdd",
+    "empreinte": "94898ab5",
     "question": "La cible est-elle libre ? Interprétation retenue : n'importe quel pion ou Empereur, allié ou adverse (Corrompus compris) ; la case n'est infectée que si la cible meurt de ces dégâts, et jamais dans une zone de déploiement.",
     "mots_cles": [],
     "capacites": [
@@ -237,7 +237,7 @@
   },
   "hera-fievre": {
     "statut": "a_relire",
-    "empreinte": "d3c2a7e4",
+    "empreinte": "98ce8f8a",
     "question": "Quelles cases ? Interprétation retenue : trois cases au choix du joueur, n'importe où sur le plateau hors des zones de déploiement (occupées ou non), sans condition de distance.",
     "mots_cles": [],
     "capacites": [
@@ -287,7 +287,7 @@
   },
   "hera-elixir-de-corruption": {
     "statut": "traduite",
-    "empreinte": "87309347",
+    "empreinte": "bab35dbf",
     "mots_cles": [],
     "capacites": [
       {
@@ -352,7 +352,7 @@
   },
   "hera-offrande-sanglante": {
     "statut": "traduite",
-    "empreinte": "c2d0e117",
+    "empreinte": "e84f4151",
     "mots_cles": [],
     "capacites": [
       {
@@ -383,7 +383,7 @@
   },
   "hera-maree-de-goules": {
     "statut": "traduite",
-    "empreinte": "b278839a",
+    "empreinte": "5db60ae6",
     "mots_cles": [],
     "capacites": [
       {
@@ -401,7 +401,7 @@
   },
   "hera-charnier": {
     "statut": "traduite",
-    "empreinte": "fbb88afa",
+    "empreinte": "4263d20f",
     "mots_cles": [],
     "capacites": [
       {
@@ -424,7 +424,7 @@
   },
   "hera-chapelle-des-goules": {
     "statut": "traduite",
-    "empreinte": "009d4be1",
+    "empreinte": "c10844c6",
     "mots_cles": [],
     "capacites": [
       {
@@ -460,7 +460,7 @@
   },
   "hera-fosse-aux-cadavres": {
     "statut": "traduite",
-    "empreinte": "463315ba",
+    "empreinte": "fb943c6f",
     "mots_cles": [],
     "capacites": [
       {
@@ -503,7 +503,7 @@
   },
   "hera-champ-pestifere": {
     "statut": "traduite",
-    "empreinte": "14c595e3",
+    "empreinte": "88a2d89a",
     "mots_cles": [],
     "capacites": [
       {
@@ -536,7 +536,7 @@
   },
   "hera-cuves-de-sang": {
     "statut": "traduite",
-    "empreinte": "a49da75f",
+    "empreinte": "b350f747",
     "mots_cles": [],
     "capacites": [
       {
@@ -569,7 +569,7 @@
   },
   "hera-autel-du-sacrifice": {
     "statut": "traduite",
-    "empreinte": "202f6a93",
+    "empreinte": "4116ed91",
     "mots_cles": [],
     "capacites": [
       {
@@ -612,7 +612,7 @@
   },
   "hera-porteur-d-hepo": {
     "statut": "traduite",
-    "empreinte": "93af9a4e",
+    "empreinte": "d10e2463",
     "mots_cles": [
       "Vol"
     ],
@@ -634,7 +634,7 @@
   },
   "hera-molosse-pestilent": {
     "statut": "a_relire",
-    "empreinte": "8ac7244f",
+    "empreinte": "6d9de264",
     "question": "« Peut se déplacer de nouveau » : interprétation retenue : l'actif donne à la Bête un déplacement de plus ce tour (deux déplacements en tout), qu'elle l'utilise avant ou après son premier déplacement ; comme pour tout actif, elle ne peut plus l'utiliser une fois qu'elle a attaqué.",
     "mots_cles": [
       "Rapide",
@@ -655,7 +655,7 @@
   },
   "hera-enfant-de-la-fange": {
     "statut": "traduite",
-    "empreinte": "4e9b96f9",
+    "empreinte": "53e0c9a9",
     "mots_cles": [],
     "capacites": [
       {
@@ -678,7 +678,7 @@
   },
   "hera-flagellant": {
     "statut": "traduite",
-    "empreinte": "7eeac888",
+    "empreinte": "c73dd846",
     "mots_cles": [],
     "capacites": [
       {
@@ -710,7 +710,7 @@
   },
   "hera-revenant": {
     "statut": "traduite",
-    "empreinte": "68360395",
+    "empreinte": "a3cbcdf2",
     "mots_cles": [],
     "capacites": [
       {
@@ -726,7 +726,7 @@
   },
   "hera-traqueur-de-la-meute": {
     "statut": "a_relire",
-    "empreinte": "a05f3671",
+    "empreinte": "24e894a8",
     "question": "Dans quel sens le Traqueur avance-t-il ? Interprétation retenue : après chaque attaque, la cible est repoussée d'une case (si rien ne la bloque et si elle n'est pas Ancrée), puis le Traqueur avance d'une case vers elle si cette case est libre ; si la cible est morte, il avance sur la case qu'elle occupait.",
     "mots_cles": [
       "Double attaque"
@@ -756,7 +756,7 @@
   },
   "hera-augure-des-charognes": {
     "statut": "traduite",
-    "empreinte": "379bd56f",
+    "empreinte": "45a59d03",
     "mots_cles": [],
     "capacites": [
       {
@@ -774,7 +774,7 @@
   },
   "hera-peste-noire": {
     "statut": "a_relire",
-    "empreinte": "33d6a1a2",
+    "empreinte": "3b9f1294",
     "question": "« Votre Empereur », « pioche une carte » : interprétation retenue : vous choisissez un de vos Empereurs (bluff possible) ; il garde ce passif jusqu'à la fin de la partie ; chaque fois qu'il subit des dégâts (même mortels, pas ceux qu'un Bouclier annule), vous prenez la carte du dessus d'un deck de votre choix. Joué deux fois sur le même Empereur : deux cartes par blessure.",
     "mots_cles": [],
     "capacites": [
@@ -805,7 +805,7 @@
   },
   "hera-resurrection-impie": {
     "statut": "traduite",
-    "empreinte": "a5e34219",
+    "empreinte": "de373265",
     "question": "« Copie exacte » : copie-t-on l'état actuel du pion (PV restants, bonus et mots-clés acquis) ou la carte d'origine ? Interprétation retenue : l'état actuel, posé sur votre zone de déploiement ; la copie d'un jeton est un jeton.",
     "mots_cles": [],
     "capacites": [
@@ -853,7 +853,7 @@
   },
   "hera-pacte-de-sang": {
     "statut": "traduite",
-    "empreinte": "cd3c3401",
+    "empreinte": "b5ba3557",
     "question": "« Votre Empereur » : un seul de vos Empereurs, choisi, ou les deux ? Interprétation retenue : les dégâts subis par vos deux Empereurs ce tour sont subis par l'Empereur adverse choisi (choisir un seul Empereur révélerait lequel vous protégez).",
     "mots_cles": [],
     "capacites": [
@@ -907,7 +907,7 @@
   },
   "hera-puits-des-engeances": {
     "statut": "traduite",
-    "empreinte": "d9c3a9e4",
+    "empreinte": "f84a97bd",
     "mots_cles": [],
     "capacites": [
       {
@@ -938,7 +938,7 @@
   },
   "hera-ossuaire-d-hera": {
     "statut": "traduite",
-    "empreinte": "702a3d7e",
+    "empreinte": "9517444f",
     "mots_cles": [],
     "capacites": [
       {
@@ -977,7 +977,7 @@
   },
   "hera-scriptorium-pestifere": {
     "statut": "traduite",
-    "empreinte": "b7658571",
+    "empreinte": "d134b938",
     "mots_cles": [],
     "capacites": [
       {
@@ -1014,7 +1014,7 @@
   },
   "hera-hospice-des-lepreux": {
     "statut": "a_relire",
-    "empreinte": "4ee3cb9f",
+    "empreinte": "64ab7ec8",
     "question": "Qui peut être soigné, et que vaut X ? Interprétation retenue : un pion ou un Empereur allié ; X = nombre de vos pions en jeu (jetons et pions bâtiments compris, Empereurs non comptés) ; le soin ne dépasse pas les PV maximum.",
     "mots_cles": [],
     "capacites": [
@@ -1054,7 +1054,7 @@
   },
   "hera-zajaex-us": {
     "statut": "traduite",
-    "empreinte": "c5a2351f",
+    "empreinte": "bed7d1e5",
     "question": "Si votre Faux-Empereur est déjà mort, que se passe-t-il ? Interprétation retenue : pas de bonus, Zajaex'us reste 6/6. Le sacrifice révèle à l'adversaire lequel de vos Empereurs est le vrai.",
     "mots_cles": [],
     "capacites": [
@@ -1086,7 +1086,7 @@
   },
   "hera-lisvall-ba-la-peste-vivante": {
     "statut": "traduite",
-    "empreinte": "20b3f105",
+    "empreinte": "fefa86b5",
     "mots_cles": [],
     "capacites": [
       {
@@ -1137,7 +1137,7 @@
   },
   "hera-rosariel-mere-des-goules": {
     "statut": "traduite",
-    "empreinte": "5fdc9aad",
+    "empreinte": "32d86ff6",
     "mots_cles": [],
     "capacites": [
       {
@@ -1173,7 +1173,7 @@
   },
   "hera-amalgame-des-damnes": {
     "statut": "traduite",
-    "empreinte": "31325702",
+    "empreinte": "e2b2989d",
     "question": "ATK et PV recalculés en continu, ou fixés à l'arrivée ?",
     "mots_cles": [
       "Ancré"
@@ -1210,7 +1210,7 @@
   },
   "hera-elu-d-hera": {
     "statut": "a_relire",
-    "empreinte": "030f5efb",
+    "empreinte": "df8f33bc",
     "question": "« Peut utiliser son actif une fois supplémentaire », « une case sur le plateau » : interprétation retenue : Umburz peut utiliser son actif deux fois par tour (la seconde ne compte pas dans la limite d'un actif de pion par tour) ; il infecte une case au choix, n'importe où hors des zones de déploiement.",
     "mots_cles": [],
     "capacites": [
@@ -1231,7 +1231,7 @@
   },
   "hera-grande-peste": {
     "statut": "traduite",
-    "empreinte": "651656fa",
+    "empreinte": "c0cb510d",
     "mots_cles": [],
     "capacites": [
       {
@@ -1252,7 +1252,7 @@
   },
   "hera-usurpation": {
     "statut": "effet_special",
-    "empreinte": "d3f77192",
+    "empreinte": "dc1d5de7",
     "question": "Où pose-t-on le nouveau Faux-Empereur, et le joueur sait-il encore lequel est le vrai après le mélange ? Interprétation retenue : il est posé sur une case libre de votre zone de déploiement ; le joueur sait toujours lequel est le vrai, seul l'adversaire perd l'information (même après Vérité nue).",
     "mots_cles": [],
     "capacites": [
@@ -1271,7 +1271,7 @@
   },
   "hera-eveil-des-pierres": {
     "statut": "effet_special",
-    "empreinte": "75a17df4",
+    "empreinte": "35b0f479",
     "question": "Où arrivent les bâtiments et gardent-ils leur production ? Interprétation retenue : chaque bâtiment quitte sa rangée et entre sur le plateau dans sa colonne, en rangée 2 (ou s'arrête devant un obstacle) ; ATK = PV actuels ; il perd production et actif et devient un pion bâtiment immobile.",
     "mots_cles": [],
     "capacites": [
@@ -1348,7 +1348,7 @@
   },
   "hera-gibet-des-rois": {
     "statut": "traduite",
-    "empreinte": "749ea748",
+    "empreinte": "66cc05d7",
     "mots_cles": [],
     "capacites": [
       {
@@ -1381,7 +1381,7 @@
   },
   "khim-tay-za-lelelele": {
     "statut": "traduite",
-    "empreinte": "61d5cf0d",
+    "empreinte": "9055b9b6",
     "mots_cles": [],
     "capacites": [
       {

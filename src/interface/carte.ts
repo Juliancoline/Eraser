@@ -1,7 +1,8 @@
 // Dessin des cartes selon la direction artistique « encre et parchemin » (docs/direction-artistique, maquettes 07 à
 // 09) : cadre à la couleur de la divinité (partagé pour les hybrides), cartouche du nom, type et gemme de rareté,
 // colonne des coûts (sceaux puis pièce), illustration provisoire en aplat, grilles de déplacement et de portée,
-// bande des niveaux d'un bâtiment, texte avec pastilles Passif et Actif, médaillons d'attaque et de points de vie.
+// bande des niveaux d'un bâtiment, texte avec pastilles Passif et Actif, médaillons d'attaque et de points de vie,
+// texte d'ambiance en italique au bas de la carte (demande de Julian du 12/12/2026).
 // Tout vient des données des cartes : aucun texte ni statistique de carte n'est écrit ici.
 
 import { NOMS_DECKS } from '../moteur/cartes.ts';
@@ -124,6 +125,8 @@ export interface Fiche {
   types: string[];
   motsCles: string[];
   effet: string;
+  /** Texte d'ambiance, en italique au bas de la carte (vide ou absent : rien). */
+  ambiance?: string;
   largeur: number;
   /** Écart avec la carte d'origine (pion du plateau) : +1 ou −1. */
   ecartAtk?: number;
@@ -137,13 +140,13 @@ export function ficheModele(m: Modele, coutAmelioration = REGLES_PAR_DEFAUT.cout
     nom: m.nom, famille: m.deck, rarete: m.rarete, categorie: m.categorie, coutDollars: m.coutDollars, coutFaveurs: m.coutFaveurs,
     atk: m.categorie === 'Pion' ? m.atk : null, pv: m.categorie === 'Sort' ? null : m.pv,
     deplacement: m.categorie === 'Pion' ? m.deplacement : undefined, portee: m.categorie === 'Pion' ? m.portee : undefined,
-    types: m.types, motsCles: m.motsCles, effet: m.effet, largeur: m.largeur,
+    types: m.types, motsCles: m.motsCles, effet: m.effet, ambiance: m.ambiance, largeur: m.largeur,
     ...(m.categorie === 'Bâtiment' ? { coutAmelioration } : {}),
   };
 }
 
-/** Fiche d'un pion du plateau : valeurs actuelles, effet de sa carte s'il en a une. `familleJeton` : deck d'un jeton. */
-export function fichePion(p: VuePion, m: Modele | undefined, nomJeton?: string, familleJeton?: Famille): Fiche {
+/** Fiche d'un pion du plateau : valeurs actuelles, effet de sa carte s'il en a une. `familleJeton`, `ambianceJeton` : deck et texte d'ambiance d'un jeton. */
+export function fichePion(p: VuePion, m: Modele | undefined, nomJeton?: string, familleJeton?: Famille, ambianceJeton?: string): Fiche {
   const base = m ? ficheModele(m) : null;
   const atkBase = typeof m?.atk === 'number' ? m.atk : p.atk;
   let effet = base?.effet ?? (p.empereur ? 'Si votre vrai Empereur est éliminé, vous perdez la partie.' : '');
@@ -154,7 +157,7 @@ export function fichePion(p: VuePion, m: Modele | undefined, nomJeton?: string, 
     nom: p.nom || nomJeton || 'Pion', famille: p.empereur ? 'neutre' : base?.famille ?? familleJeton ?? 'universelles', rarete: base?.rarete ?? (p.empereur ? 'Empereur' : 'Jeton'),
     categorie: p.empereur ? 'Empereur' : base ? 'Pion' : 'Jeton', coutDollars: base?.coutDollars ?? 0, coutFaveurs: base?.coutFaveurs ?? {},
     atk: p.atk, pv: p.pv, pvMax: p.pvMax, deplacement: p.deplacement, portee: p.portee, types: p.types, motsCles: p.motsCles,
-    effet, largeur: p.largeur, ecartAtk: Math.sign(p.atk - atkBase),
+    effet, ambiance: base?.ambiance ?? ambianceJeton, largeur: p.largeur, ecartAtk: Math.sign(p.atk - atkBase),
   };
 }
 
@@ -253,7 +256,7 @@ function dessinCarte(f: Fiche, o: OptionsCarte): string {
     const n = f.coutFaveurs[d];
     if (n !== undefined) s += `<g data-info="${n} faveur${n === 1 ? '' : 's'} ${NOMS_DECKS[d]}.">${sceau(30, 32 + rang++ * 36, 16, d, n)}</g>`;
   }
-  if (f.coutDollars) s += `<g data-info="${f.coutDollars} $ (pièces d'or).">${piece(30, 32 + rang * 36, 16, f.coutDollars)}</g>`;
+  if (f.coutDollars) s += `<g data-info="${f.coutDollars} PO (Pièces d'Or).">${piece(30, 32 + rang * 36, 16, f.coutDollars)}</g>`;
   s += lisereRarete(f.rarete);
   return svg('0 0 320 448', s, 'dessin-carte');
 }
@@ -261,31 +264,38 @@ function dessinCarte(f: Fiche, o: OptionsCarte): string {
 /** Tailles déjà ajustées (en unités de la maquette), par nom et par texte : évite de remesurer à chaque rendu. */
 const taillesNoms = new Map<string, number>();
 const taillesTextes = new Map<string, number>();
+const taillesAmbiances = new Map<string, number>();
 const cleTexte = (f: Fiche, html: string) => `${classeSimple(f.categorie)}|${html.replace(/<svg.*?<\/svg>/g, '').replace(/<[^>]+>/g, '')}`;
 
 /** Une carte complète, dessinée dans un repère de 320 × 448 : elle garde ses proportions à n'importe quelle taille. */
 export function carteHtml(f: Fiche, o: OptionsCarte = {}): string {
   installerDessins();
   const categorie = f.categorie === 'Sort' ? 'sort' : f.categorie === 'Bâtiment' ? 'batiment' : 'pion';
-  const classes = ['carte-jeu', `deck-${f.famille}`, `rarete-${classeSimple(f.rarete)}`, `categorie-${classeSimple(f.categorie)}`, `gabarit-${categorie}`, ...(o.classes ?? [])];
+  const ambiance = (f.ambiance ?? '').trim();
+  const classes = ['carte-jeu', `deck-${f.famille}`, `rarete-${classeSimple(f.rarete)}`, `categorie-${classeSimple(f.categorie)}`, `gabarit-${categorie}`, ...(ambiance ? ['avec-ambiance'] : []), ...(o.classes ?? [])];
   const action = o.action ? ` data-action="${o.action}" role="button" tabindex="0"` : '';
   const style = o.largeur ? ` style="--l:${o.largeur}"` : '';
   const types = f.types.filter((t) => t !== f.categorie);
   const type = [f.categorie, types.join(', '), f.largeur > 1 ? `${f.largeur} cases` : ''].filter(Boolean).join(' · ');
   const texte = texteRegles(f.effet, f.categorie, o.actifs);
-  const cle = cleTexte(f, texte);
-  const tNom = taillesNoms.get(f.nom), tTexte = taillesTextes.get(cle);
+  // La zone du texte d'un sort est plus courte quand la carte a un texte d'ambiance : la taille retenue en dépend.
+  const cle = cleTexte(f, texte) + (ambiance ? '|ambiance' : '');
+  const tNom = taillesNoms.get(f.nom), tTexte = taillesTextes.get(cle), tAmbiance = taillesAmbiances.get(`${categorie}|${ambiance}`);
   return `<div class="${classes.join(' ')}"${action}${attributs(o.donnees)}${style}${o.titre ? ` title="${echapper(o.titre)}"` : ''}>
     ${dessinCarte(f, o)}<span class="grain"></span>
     <span class="nom"${tNom ? ` style="--taille:${tNom}" data-ajuste="1"` : ''}><span>${echapper(f.nom)}</span></span>
     <span class="type">${echapper(type)}</span>
-    <span class="texte"${tTexte ? ` style="--taille:${tTexte}" data-ajuste="1"` : ''} data-cle="${echapper(cle)}"><span class="lignes">${texte}</span></span>
+    <span class="texte"${tTexte ? ` style="--taille:${tTexte}" data-ajuste="1"` : ''} data-cle="${echapper(cle)}"><span class="lignes">${texte}</span></span>${ambiance ? `
+    <span class="ambiance"${tAmbiance ? ` style="--taille:${tAmbiance}" data-ajuste="1"` : ''} data-cle="${echapper(`${categorie}|${ambiance}`)}"><span>${echapper(ambiance).replace(/\n/g, '<br>')}</span></span>` : ''}
   </div>`;
 }
 
 /** Taille minimale du nom et du texte d'après la charte ; en dessous, la carte est signalée (attribut data-serre). */
 export const TAILLE_MIN_NOM = 12;
 export const TAILLE_MIN_TEXTE = 11.5;
+/** Texte d'ambiance : taille de départ, et taille sous laquelle il est signalé comme trop long. */
+export const TAILLE_AMBIANCE = 13;
+export const TAILLE_MIN_AMBIANCE = 10;
 
 /**
  * Réduit le nom et le texte des cartes qui débordent jusqu'à ce qu'ils tiennent : le nom de 18 à 12, le texte de 14
@@ -314,6 +324,16 @@ export function ajusterTextes(racine: ParentNode): void {
     t.dataset.ajuste = '1';
     if (taille < TAILLE_MIN_TEXTE) t.dataset.serre = '1';
     if (pretes && t.dataset.cle) taillesTextes.set(t.dataset.cle, taille);
+  }
+  for (const a of racine.querySelectorAll<HTMLElement>('.carte-jeu .ambiance:not([data-ajuste])')) {
+    const interieur = a.firstElementChild as HTMLElement | null;
+    if (!interieur || !a.clientHeight) continue;
+    let taille = TAILLE_AMBIANCE;
+    a.style.setProperty('--taille', String(taille));
+    while (interieur.offsetHeight > a.clientHeight + 0.5 && taille > 7) a.style.setProperty('--taille', String(taille -= 0.5));
+    a.dataset.ajuste = '1';
+    if (taille < TAILLE_MIN_AMBIANCE) a.dataset.serre = '1';
+    if (pretes && a.dataset.cle) taillesAmbiances.set(a.dataset.cle, taille);
   }
 }
 

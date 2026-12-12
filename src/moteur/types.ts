@@ -64,6 +64,8 @@ export interface Modele {
   largeur: number;
   types: string[];
   effet: string;
+  /** Texte d'ambiance, écrit en italique au bas de la carte ; sans effet sur le jeu. */
+  ambiance: string;
   exemplaires: number;
   /** Capacités « actif » présentes dans la traduction. */
   aUnActif: boolean;
@@ -93,6 +95,8 @@ export interface ModeleJeton {
    * de jetons.json : Muraille). Il arrête toujours les tirs adverses et tous les déplacements.
    */
   tirAllieParDessus: boolean;
+  /** Texte d'ambiance du jeton (champ ambiance de jetons.json), sans effet sur le jeu. */
+  ambiance: string;
 }
 
 /**

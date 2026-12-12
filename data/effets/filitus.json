@@ -1,7 +1,7 @@
 {
   "filitus-chevalier": {
     "statut": "traduite",
-    "empreinte": "a93ab917",
+    "empreinte": "257fbfbd",
     "mots_cles": [],
     "capacites": [
       {
@@ -21,7 +21,7 @@
   },
   "filitus-guerrier": {
     "statut": "traduite",
-    "empreinte": "9c3f4717",
+    "empreinte": "a17f2b0e",
     "mots_cles": [
       "Blindé"
     ],
@@ -29,7 +29,7 @@
   },
   "filitus-archer": {
     "statut": "a_relire",
-    "empreinte": "0ceecba8",
+    "empreinte": "fcce95fe",
     "mots_cles": [],
     "capacites": [
       {
@@ -51,7 +51,7 @@
   },
   "filitus-frere-soigneur": {
     "statut": "traduite",
-    "empreinte": "b038c4c5",
+    "empreinte": "1ad95752",
     "mots_cles": [],
     "capacites": [
       {
@@ -126,7 +126,7 @@
   },
   "filitus-porte-etendard": {
     "statut": "a_relire",
-    "empreinte": "2a57ff6f",
+    "empreinte": "e12c811b",
     "mots_cles": [],
     "capacites": [
       {
@@ -151,7 +151,7 @@
   },
   "filitus-medecin-de-peste": {
     "statut": "traduite",
-    "empreinte": "22c203cd",
+    "empreinte": "2c4c58d9",
     "mots_cles": [],
     "capacites": [
       {
@@ -197,7 +197,7 @@
   },
   "filitus-priere-de-guerison": {
     "statut": "traduite",
-    "empreinte": "8374a81f",
+    "empreinte": "1fce4f28",
     "mots_cles": [],
     "capacites": [
       {
@@ -217,7 +217,7 @@
   },
   "filitus-veille-sacree": {
     "statut": "traduite",
-    "empreinte": "19a0a90c",
+    "empreinte": "12124d26",
     "mots_cles": [],
     "capacites": [
       {
@@ -243,7 +243,7 @@
   },
   "filitus-moisson": {
     "statut": "a_relire",
-    "empreinte": "e2663c35",
+    "empreinte": "f89f6e2e",
     "mots_cles": [],
     "capacites": [
       {
@@ -285,7 +285,7 @@
   },
   "filitus-grace-collective": {
     "statut": "a_relire",
-    "empreinte": "667ebdb7",
+    "empreinte": "2215934b",
     "mots_cles": [],
     "capacites": [
       {
@@ -321,7 +321,7 @@
   },
   "filitus-sceau-de-garde": {
     "statut": "traduite",
-    "empreinte": "4f7cd2ab",
+    "empreinte": "9a35d1d3",
     "mots_cles": [],
     "capacites": [
       {
@@ -349,7 +349,7 @@
   },
   "filitus-vu-de-silence": {
     "statut": "a_relire",
-    "empreinte": "cb959fc5",
+    "empreinte": "fde71cc2",
     "mots_cles": [],
     "capacites": [
       {
@@ -370,7 +370,7 @@
   },
   "filitus-hospice-de-filitus": {
     "statut": "traduite",
-    "empreinte": "f443f83b",
+    "empreinte": "2a50ed56",
     "mots_cles": [],
     "capacites": [
       {
@@ -409,7 +409,7 @@
   },
   "filitus-jardin-du-cloitre": {
     "statut": "traduite",
-    "empreinte": "5fde46e8",
+    "empreinte": "d686df00",
     "mots_cles": [],
     "capacites": [
       {
@@ -444,7 +444,7 @@
   },
   "filitus-puits-benit": {
     "statut": "a_relire",
-    "empreinte": "9ef91bc7",
+    "empreinte": "146da66e",
     "mots_cles": [],
     "capacites": [
       {
@@ -486,7 +486,7 @@
   },
   "filitus-forge-sacree": {
     "statut": "traduite",
-    "empreinte": "b1d0b137",
+    "empreinte": "d619268a",
     "mots_cles": [],
     "capacites": [
       {
@@ -520,7 +520,7 @@
   },
   "filitus-remparts-de-la-cite": {
     "statut": "traduite",
-    "empreinte": "fc99d77f",
+    "empreinte": "7bb5e217",
     "mots_cles": [],
     "capacites": [
       {
@@ -570,7 +570,7 @@
   },
   "filitus-titan-d-airain": {
     "statut": "traduite",
-    "empreinte": "5a50771d",
+    "empreinte": "076de5d7",
     "mots_cles": [],
     "capacites": [
       {
@@ -607,7 +607,7 @@
   },
   "filitus-trebuchet": {
     "statut": "traduite",
-    "empreinte": "25750828",
+    "empreinte": "d8a94ba3",
     "mots_cles": [
       "Rayon X"
     ],
@@ -628,7 +628,7 @@
   },
   "filitus-abbesse-de-filitus": {
     "statut": "traduite",
-    "empreinte": "0d400c5b",
+    "empreinte": "dd37d35e",
     "mots_cles": [],
     "capacites": [
       {
@@ -646,7 +646,7 @@
   },
   "filitus-percepteur-de-la-dime": {
     "statut": "traduite",
-    "empreinte": "3582ab7f",
+    "empreinte": "a38661ea",
     "mots_cles": [],
     "capacites": [
       {
@@ -668,7 +668,7 @@
   },
   "filitus-martyr": {
     "statut": "traduite",
-    "empreinte": "20dc9890",
+    "empreinte": "dea681e8",
     "mots_cles": [],
     "capacites": [
       {
@@ -690,7 +690,7 @@
   },
   "filitus-colosse-aux-chaines": {
     "statut": "traduite",
-    "empreinte": "9beca12c",
+    "empreinte": "d34d4822",
     "mots_cles": [
       "Magnétique"
     ],
@@ -737,7 +737,7 @@
   },
   "filitus-resurrection": {
     "statut": "traduite",
-    "empreinte": "7c775882",
+    "empreinte": "aeeaa34c",
     "mots_cles": [],
     "capacites": [
       {
@@ -758,7 +758,7 @@
   },
   "filitus-reconstruction": {
     "statut": "traduite",
-    "empreinte": "6b67c69f",
+    "empreinte": "164bb489",
     "mots_cles": [],
     "capacites": [
       {
@@ -843,7 +843,7 @@
   },
   "filitus-bosquet-sacre": {
     "statut": "traduite",
-    "empreinte": "d400f4e3",
+    "empreinte": "04edfd76",
     "mots_cles": [],
     "capacites": [
       {
@@ -880,7 +880,7 @@
   },
   "filitus-maison-des-batisseurs": {
     "statut": "traduite",
-    "empreinte": "5babec8c",
+    "empreinte": "1d3cc9e2",
     "mots_cles": [],
     "capacites": [
       {
@@ -915,7 +915,7 @@
   },
   "filitus-archives-du-cloitre": {
     "statut": "traduite",
-    "empreinte": "c4491d74",
+    "empreinte": "877e502a",
     "mots_cles": [],
     "capacites": [
       {
@@ -959,7 +959,7 @@
   },
   "filitus-sanatorium-des-fievres": {
     "statut": "traduite",
-    "empreinte": "a52a304d",
+    "empreinte": "5953d128",
     "mots_cles": [],
     "capacites": [
       {
@@ -1008,7 +1008,7 @@
   },
   "filitus-le-moissonneur-d-airain": {
     "statut": "traduite",
-    "empreinte": "bf899a95",
+    "empreinte": "ce345900",
     "mots_cles": [
       "Riposte",
       "Bouclier",
@@ -1029,7 +1029,7 @@
   },
   "filitus-compagnon-d-airain": {
     "statut": "effet_special",
-    "empreinte": "f4509db9",
+    "empreinte": "13a887e9",
     "mots_cles": [],
     "capacites": [
       {
@@ -1060,7 +1060,7 @@
   },
   "filitus-l-elue": {
     "statut": "traduite",
-    "empreinte": "bf8fdc7b",
+    "empreinte": "7c29901a",
     "mots_cles": [],
     "capacites": [
       {
@@ -1110,7 +1110,7 @@
   },
   "filitus-hal-go-le-batisseur": {
     "statut": "a_relire",
-    "empreinte": "f22b9fa0",
+    "empreinte": "70844a84",
     "mots_cles": [],
     "capacites": [
       {
@@ -1153,7 +1153,7 @@
   },
   "filitus-tour-de-siege": {
     "statut": "traduite",
-    "empreinte": "3ea7c524",
+    "empreinte": "5d66e0c4",
     "mots_cles": [
       "Blindé",
       "Vol"
@@ -1172,7 +1172,7 @@
   },
   "filitus-reliquaire-vivant": {
     "statut": "traduite",
-    "empreinte": "4c54c6b1",
+    "empreinte": "a00f6632",
     "mots_cles": [
       "Camouflage"
     ],
@@ -1231,7 +1231,7 @@
   },
   "filitus-paladin-de-l-aube": {
     "statut": "traduite",
-    "empreinte": "69df95fe",
+    "empreinte": "5cc84d9c",
     "mots_cles": [
       "Bouclier",
       "Rapide"
@@ -1254,7 +1254,7 @@
   },
   "filitus-couronne-d-airain": {
     "statut": "traduite",
-    "empreinte": "3a12ed35",
+    "empreinte": "c0286527",
     "mots_cles": [],
     "capacites": [
       {
@@ -1286,7 +1286,7 @@
   },
   "filitus-perfection": {
     "statut": "traduite",
-    "empreinte": "882cbded",
+    "empreinte": "1d07209b",
     "mots_cles": [],
     "capacites": [
       {
@@ -1309,7 +1309,7 @@
   },
   "filitus-concile-des-trois": {
     "statut": "traduite",
-    "empreinte": "d7615947",
+    "empreinte": "a9d48194",
     "mots_cles": [],
     "capacites": [
       {
@@ -1330,7 +1330,7 @@
   },
   "filitus-sanctuaire-inviolable": {
     "statut": "traduite",
-    "empreinte": "7b9dab5d",
+    "empreinte": "8ae0f1d1",
     "mots_cles": [],
     "capacites": [
       {
@@ -1356,7 +1356,7 @@
   },
   "filitus-soleil-des-cloitres": {
     "statut": "a_relire",
-    "empreinte": "4f2dc5fd",
+    "empreinte": "48490d56",
     "mots_cles": [],
     "capacites": [
       {
@@ -1391,7 +1391,7 @@
   },
   "filitus-citadelle-de-filitus": {
     "statut": "traduite",
-    "empreinte": "24b40dc9",
+    "empreinte": "c69e5c79",
     "mots_cles": [],
     "capacites": [
       {

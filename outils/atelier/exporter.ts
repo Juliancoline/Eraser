@@ -19,19 +19,19 @@ const cartes = Object.entries(FICHIERS).flatMap(([fichier, famille]) => {
     const t = traductions[c.id as string];
     const largeur = (t?.capacites ?? []).flatMap((cap) => (cap.declencheur === 'aura' ? cap.effets : []))
       .find((e) => e.brique === 'largeur' && typeof e.cases === 'number')?.cases ?? 1;
-    return { ...c, _fichier: fichier, _famille: famille, _largeur: largeur, _mots_cles: t?.mots_cles ?? [] };
+    return { ...c, ambiance: c.ambiance ?? '', _fichier: fichier, _famille: famille, _largeur: largeur, _mots_cles: t?.mots_cles ?? [] };
   });
 });
 
 // Les jetons (data/cartes/jetons.json) : mêmes outils, mais leurs propres champs ; « categorie » ne sert qu'au tri.
 const FAMILLE_DU_DECK: Record<string, string> = { 'Khim Tay': 'khim_tay', Héra: 'hera', Filitus: 'filitus', Renanda: 'renanda', Universelles: 'universelles' };
 const jetons = (lire('data/cartes/jetons.json') as Record<string, unknown>[]).map((j) => ({
-  ...j, categorie: 'Jeton', _jeton: true, _fichier: 'jetons', _famille: FAMILLE_DU_DECK[j.deck as string] ?? 'universelles', _largeur: 1, _mots_cles: [],
+  ...j, ambiance: j.ambiance ?? '', categorie: 'Jeton', _jeton: true, _fichier: 'jetons', _famille: FAMILLE_DU_DECK[j.deck as string] ?? 'universelles', _largeur: 1, _mots_cles: [],
 }));
 
 // Les cartes « Récompense » : sans traduction, l'atelier lit leurs mots-clés dans leur texte.
 const recompenses = (existsSync(racine + 'data/cartes/recompenses.json') ? lire('data/cartes/recompenses.json') as Record<string, unknown>[] : []).map((c) => ({
-  ...c, _recompense: true, _fichier: 'recompenses', _famille: FAMILLE_DU_DECK[c.deck as string] ?? 'universelles', _largeur: 1, _mots_cles: [],
+  ...c, ambiance: c.ambiance ?? '', _recompense: true, _fichier: 'recompenses', _famille: FAMILLE_DU_DECK[c.deck as string] ?? 'universelles', _largeur: 1, _mots_cles: [],
 }));
 
 let commit = 'inconnu';

@@ -509,7 +509,7 @@ function filtresBiblio(): string {
   return `<h2 class="sur-titre">Divinité</h2><div class="biblio-groupe biblio-divinites">${divinites}</div>
     <h2 class="sur-titre">Type</h2><div class="biblio-groupe">${types}</div>
     <h2 class="sur-titre">Rareté</h2><div class="biblio-groupe biblio-raretes">${raretes}</div>
-    <h2 class="sur-titre" data-info="Coût : pièces d'or et faveurs additionnées.">Coût</h2><div class="biblio-groupe biblio-couts">${couts}</div>
+    <h2 class="sur-titre" data-info="Coût : Pièces d'Or (PO) et faveurs additionnées.">Coût</h2><div class="biblio-groupe biblio-couts">${couts}</div>
     <h2 class="sur-titre" data-info="Mots-clés : les cartes affichées ont tous les mots-clés cochés.">Mots-clés</h2><div class="biblio-groupe biblio-mots-cles">${mots}</div>
     <button type="button" class="biblio-reinitialiser" data-action="biblio-reinitialiser">Réinitialiser les filtres</button>`;
 }

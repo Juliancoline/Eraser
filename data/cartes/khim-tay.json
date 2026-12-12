@@ -14,7 +14,7 @@
     "pv": 4,
     "deplacement": "3 H V",
     "portee": "1 H V",
-    "effet": "Passif : lorsque ce pion meurt, invoque un jeton Araignée à l'emplacement de ce pion.",
+    "effet": "Passif : à sa mort, invoquez 1 jeton Araignée sur sa case.",
     "types": [
       "Humain",
       "Chevalier"
@@ -42,7 +42,7 @@
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : lorsque ce pion élimine un pion, bâtiment ou empereur, vous gagnez 2 faveurs de votre choix.",
+    "effet": "Passif : quand ce pion élimine un pion, un bâtiment ou un Empereur, gagnez 2 faveurs de votre choix.",
     "types": [
       "Humain",
       "Guerrier"
@@ -98,7 +98,7 @@
     "pv": 1,
     "deplacement": "1 D",
     "portee": "1 D",
-    "effet": "Passif : Scan.\nActif : défaussez une carte de votre main pour en piocher une.",
+    "effet": "Passif : Scan.\nActif : défaussez 1 carte pour piocher 1 carte.",
     "types": [
       "Humain",
       "Mage"
@@ -126,7 +126,7 @@
     "pv": 10,
     "deplacement": 0,
     "portee": 0,
-    "effet": "Passif : occupe 3 cases en largeur.\nPassif : Se soigne de 1 pv à la fin du tour.",
+    "effet": "Passif : occupe 3 cases en largeur.\nPassif : à la fin de votre tour, se soigne de 1 PV.",
     "types": [
       "Pion bâtiment"
     ],
@@ -153,7 +153,7 @@
     "pv": 5,
     "deplacement": 0,
     "portee": "8 H V D",
-    "effet": "Passif : Rayon X.\nActif : gagne Double attaque pour ce tour.",
+    "effet": "Passif : Rayon X.\nActif : ce pion gagne Double attaque ce tour.",
     "types": [
       "Pion bâtiment"
     ],
@@ -180,7 +180,7 @@
     "pv": 3,
     "deplacement": "1 D",
     "portee": "3 D",
-    "effet": "Actif : invoque un jeton Araignée sur votre zone de déploiement.",
+    "effet": "Actif : invoquez 1 jeton Araignée sur votre zone de déploiement.",
     "types": [
       "Humain",
       "Mage"
@@ -208,7 +208,7 @@
     "pv": 2,
     "deplacement": "2 D",
     "portee": "4 D",
-    "effet": "Passif : lorsque ce pion élimine un pion, bâtiment ou empereur, vous gagnez 3 $.",
+    "effet": "Passif : quand ce pion élimine un pion, un bâtiment ou un Empereur, gagnez 3 PO.",
     "types": [
       "Humain",
       "Mage"
@@ -236,7 +236,7 @@
     "pv": 2,
     "deplacement": "2 D",
     "portee": "4 D",
-    "effet": "Passif : lorsque ce pion élimine un pion, bâtiment ou empereur, vous piochez 1 carte.",
+    "effet": "Passif : quand ce pion élimine un pion, un bâtiment ou un Empereur, piochez 1 carte.",
     "types": [
       "Humain",
       "Mage"
@@ -318,7 +318,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Votre adversaire défausse une carte aléatoire.",
+    "effet": "Votre adversaire défausse 1 carte aléatoire.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -343,7 +343,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Octroie +1 de portée à un pion ou empereur allié.",
+    "effet": "Un pion ou Empereur allié gagne +1 portée.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -368,7 +368,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Reprenez en main une carte aléatoire de votre cimetière.",
+    "effet": "Reprenez en main 1 carte aléatoire de votre cimetière.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -393,7 +393,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Pioche deux cartes de deck aléatoires.",
+    "effet": "Piochez 2 cartes de decks aléatoires.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -418,7 +418,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Invoque 2 jetons Araignée sur votre zone de déploiement.",
+    "effet": "Invoquez 2 jetons Araignée sur votre zone de déploiement.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -443,7 +443,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Le pion ciblé perd ses passifs et ses actifs.",
+    "effet": "Un pion perd ses passifs et ses actifs.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -469,7 +469,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Échangez la position de deux pions adverses (hors Empereurs).",
+    "effet": "Échangez la position de 2 pions adverses.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -493,7 +493,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : Gagne 1 d'une faveur aléatoire.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : gagnez 1 faveur aléatoire.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -539,7 +539,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 2 faveurs Khim Tay pour invoquer un jeton Araignée.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 2 faveurs Khim Tay pour invoquer 1 jeton Araignée sur votre zone de déploiement.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -562,7 +562,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : payez 2 $ pour reprendre en main un pion aléatoire de votre cimetière.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : payez 2 PO pour reprendre en main 1 pion aléatoire de votre cimetière.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -585,7 +585,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 reroll.\nActif : défaussez une carte de votre main pour en piocher une.",
+    "effet": "Passif : au début de votre tour, gagnez 1 Prière.\nActif : défaussez 1 carte pour piocher 1 carte.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -610,7 +610,7 @@
     "pv": "X",
     "deplacement": "2 H V D",
     "portee": "1 H V",
-    "effet": "Passif : à son arrivée, ses ATK et PV deviennent ceux du pion ayant le plus de PV sur le plateau (Empereurs exclus).",
+    "effet": "Passif : à son arrivée, son ATK et ses PV deviennent ceux du pion qui a le plus de PV.",
     "types": [
       "Naä Dry",
       "Guerrier"
@@ -638,7 +638,7 @@
     "pv": 3,
     "deplacement": "1 D",
     "portee": "3 D",
-    "effet": "Actif : Gagne 1 d'une faveur aléatoire.\nActif : Octroie un bonus de +1 ATK et +1 PV à un pion ou empereur allié aléatoire.",
+    "effet": "Actif : gagnez 1 faveur aléatoire.\nActif : un pion ou Empereur allié aléatoire gagne +1 ATK et +1 PV.",
     "types": [
       "Zal'Dry",
       "Mage"
@@ -666,7 +666,7 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "3 H V D",
-    "effet": "Passif : gagne +1 ATK pour chaque carte que vous piochez.\nActif : Pioche une carte d'un deck aléatoire.",
+    "effet": "Passif : ce pion gagne +1 ATK pour chaque carte que vous piochez.\nActif : piochez 1 carte d'un deck aléatoire.",
     "types": [
       "Humain",
       "Mage"
@@ -694,7 +694,7 @@
     "pv": 4,
     "deplacement": "3 H V",
     "portee": "1 H V",
-    "effet": "Passif : lorsque ce pion meurt, la case où il se trouve est détruite (aucun pion ne peut plus y entrer, sauf Vol).",
+    "effet": "Passif : à sa mort, sa case est détruite.",
     "types": [
       "Naä Dry",
       "Chevalier"
@@ -723,7 +723,7 @@
     "pv": 2,
     "deplacement": "L",
     "portee": "L",
-    "effet": "Passif : gagne +1 ATK chaque fois qu'un pion allié meurt.\nActif : sacrifiez un pion allié.",
+    "effet": "Passif : ce pion gagne +1 ATK chaque fois qu'un pion allié meurt.\nActif : sacrifiez un pion allié.",
     "types": [
       "Humain",
       "Mage"
@@ -752,7 +752,7 @@
     "pv": 8,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : Blindé, Ancré.\nPassif : Se soigne de 2 pv à la fin du tour",
+    "effet": "Passif : Blindé, Ancré.\nPassif : à la fin de votre tour, se soigne de 2 PV.",
     "types": [
       "Humain",
       "Paladin Obscure"
@@ -781,7 +781,7 @@
     "pv": 2,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : Scan\nActif : Chaque joueur pioche une carte d'un deck aléatoire.",
+    "effet": "Passif : Scan.\nActif : chaque joueur pioche 1 carte d'un deck aléatoire.",
     "types": [
       "Humain",
       "Demi-dieu"
@@ -835,7 +835,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Octroie : Double attaque et Explosif à un pion ou empereur allié.",
+    "effet": "Un pion ou Empereur allié gagne Double attaque et Explosif.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -860,7 +860,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Tue un pion adverse.",
+    "effet": "Éliminez un pion adverse.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -885,7 +885,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Détruit un bâtiment adverse.",
+    "effet": "Détruisez un bâtiment adverse.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -911,7 +911,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Invoque 4 jetons Araignée sur votre zone de déploiement.",
+    "effet": "Invoquez 4 jetons Araignée sur votre zone de déploiement.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -937,7 +937,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 3 faveurs Khim Tay pour invoquer un jeton Muraille (pion bâtiment de 5 PV) : vos pions peuvent attaquer par-dessus la Muraille comme s'ils avaient Rayon X.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 3 faveurs Khim Tay pour invoquer 1 jeton Muraille (pion bâtiment de 5 PV). Vos pions attaquent par-dessus la Muraille.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -962,7 +962,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : copie l'actif d'un bâtiment adverse.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : utilisez l'actif d'un bâtiment adverse en payant son coût.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -988,7 +988,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay ou Filitus.\nActif : octroie Bouclier à un pion ou empereur allié.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay ou Filitus.\nActif : un pion ou Empereur allié gagne Bouclier.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1015,7 +1015,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay ou Renanda.\nActif : octroie \"Rayon X\" à un pion ou empereur alliée.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay ou Renanda.\nActif : un pion ou Empereur allié gagne Rayon X.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1068,7 +1068,7 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : vos pions Araignée ont +2 ATK.\nActif : invoque 3 jetons Araignée sur votre zone de déploiement.",
+    "effet": "Passif : vos jetons Araignée ont +2 ATK.\nActif : invoquez 3 jetons Araignée sur votre zone de déploiement.",
     "types": [
       "Demi-dieu"
     ],
@@ -1095,7 +1095,7 @@
     "pv": 6,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : coûte 1 faveur de moins pour chaque carte dans votre cimetière.\nActif : invoque une carte aléatoire du cimetière",
+    "effet": "Passif : coûte 1 faveur de moins par carte dans votre cimetière.\nActif : invoquez gratuitement 1 pion aléatoire de votre cimetière.",
     "types": [
       "Naä Dry"
     ],
@@ -1124,7 +1124,7 @@
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : Camouflage.\nActif : la prochaine carte que vous jouez de votre main ce tour est gratuite.",
+    "effet": "Passif : Camouflage.\nActif : la prochaine carte que vous jouez ce tour est gratuite.",
     "types": [
       "Humain"
     ],
@@ -1153,7 +1153,7 @@
     "pv": 1,
     "deplacement": "L",
     "portee": "L",
-    "effet": "Passif : à son arrivée, gagne le passif et l'actif d'un pion allié ou adverse.",
+    "effet": "Passif : à son arrivée, copie les passifs et les actifs d'un autre pion.",
     "types": [
       "Humain",
       "Assassin"
@@ -1181,7 +1181,7 @@
     "pv": 1,
     "deplacement": "1 H V",
     "portee": "6 H V",
-    "effet": "Passif : Rayon X.\nPassif : peut cibler une case vide ; la case est alors détruite.",
+    "effet": "Passif : Rayon X.\nPassif : peut attaquer une case vide pour la détruire.",
     "types": [
       "Dieu"
     ],
@@ -1233,7 +1233,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Octroie X PV et ATK à une pion ou empereur.",
+    "effet": "Un pion ou Empereur gagne +X ATK et +X PV.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1289,7 +1289,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Prend le contrôle d'un pion adverse.",
+    "effet": "Prenez le contrôle d'un pion adverse.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1316,7 +1316,7 @@
     "pv": 15,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : inflige 2 dégâts à tous les pions et Empereurs adverses situés dans votre moitié du plateau.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : infligez 2 dégâts aux pions et Empereurs adverses situés dans votre moitié du plateau.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1341,7 +1341,7 @@
     "pv": 15,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : invoquez gratuitement un pion aléatoire de votre cimetière.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : invoquez gratuitement 1 pion aléatoire de votre cimetière.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1367,7 +1367,7 @@
     "pv": 8,
     "deplacement": "3 H V",
     "portee": "1 D",
-    "effet": "Actif : Gagne indéfiniment un mot clé aléatoire.",
+    "effet": "Actif : ce pion gagne 1 mot-clé aléatoire.",
     "types": [
       "Nim'Or"
     ],

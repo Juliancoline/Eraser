@@ -135,7 +135,7 @@ describe('Relances (reroll)', () => {
     erreur(e, { type: 'relancer', joueur: 0 }, /Aucune pioche/);
     e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'renanda' }, { type: 'relancer', joueur: 0 }, { type: 'relancer', joueur: 0 });
     expect(e.joueurs[0].rerolls).toBe(0);
-    erreur(e, { type: 'relancer', joueur: 0 }, /plus de relance/);
+    erreur(e, { type: 'relancer', joueur: 0 }, /plus de Prière/);
     erreur(e, { type: 'relancer', joueur: 1 });
     // Garder une carte après une relance donne toujours la faveur du deck.
     const avant = e.joueurs[0].faveurs.renanda;

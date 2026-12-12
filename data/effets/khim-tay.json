@@ -1,7 +1,7 @@
 {
   "khim-tay-chevalier": {
     "statut": "traduite",
-    "empreinte": "1372230d",
+    "empreinte": "39a4ce2b",
     "mots_cles": [],
     "capacites": [
       {
@@ -19,7 +19,7 @@
   },
   "khim-tay-guerrier": {
     "statut": "a_relire",
-    "empreinte": "e9aa008d",
+    "empreinte": "74be097b",
     "question": "« 2 faveurs de votre choix » : deux faveurs du même deck, ou le deck de chacune au choix ? Interprétation retenue : le joueur choisit le deck de chaque faveur (deux choix, qui peuvent désigner le même deck).",
     "mots_cles": [],
     "capacites": [
@@ -52,7 +52,7 @@
   },
   "khim-tay-oracle-de-l-empire": {
     "statut": "traduite",
-    "empreinte": "3c971fd5",
+    "empreinte": "dce8daff",
     "mots_cles": [
       "Scan"
     ],
@@ -81,7 +81,7 @@
   },
   "khim-tay-mur": {
     "statut": "a_relire",
-    "empreinte": "8ed0882f",
+    "empreinte": "0d8f04e8",
     "question": "« À la fin du tour » : à la fin de chaque tour, ou seulement du tour de son propriétaire ? Interprétation retenue : à la fin du tour de son propriétaire seulement. Le soin ne dépasse pas ses PV maximum.",
     "mots_cles": [],
     "capacites": [
@@ -108,7 +108,7 @@
   },
   "khim-tay-tour": {
     "statut": "traduite",
-    "empreinte": "93f4d4e5",
+    "empreinte": "3e9cbea2",
     "mots_cles": [
       "Rayon X"
     ],
@@ -129,7 +129,7 @@
   },
   "khim-tay-mage-de-la-mort": {
     "statut": "traduite",
-    "empreinte": "3c82ddf0",
+    "empreinte": "1e667dc9",
     "mots_cles": [],
     "capacites": [
       {
@@ -147,7 +147,7 @@
   },
   "khim-tay-inquisiteur": {
     "statut": "traduite",
-    "empreinte": "d95dfa39",
+    "empreinte": "f3e4ca37",
     "mots_cles": [],
     "capacites": [
       {
@@ -164,7 +164,7 @@
   },
   "khim-tay-chroniqueur": {
     "statut": "traduite",
-    "empreinte": "85ecbd94",
+    "empreinte": "888a322a",
     "mots_cles": [],
     "capacites": [
       {
@@ -205,7 +205,7 @@
   },
   "khim-tay-oubli": {
     "statut": "traduite",
-    "empreinte": "412842ab",
+    "empreinte": "1542e13b",
     "mots_cles": [],
     "capacites": [
       {
@@ -223,7 +223,7 @@
   },
   "khim-tay-tribut": {
     "statut": "a_relire",
-    "empreinte": "77d128c0",
+    "empreinte": "65ac2995",
     "question": "« Octroie +1 de portée » : bonus permanent ? Interprétation retenue : oui, +1 case de portée jusqu'à la fin de la partie. Il ne change rien à une portée en L (Etel, Kalvan) ni à un pion sans portée (Mur) : le sort peut les viser, sans effet.",
     "mots_cles": [],
     "capacites": [
@@ -245,7 +245,7 @@
   },
   "khim-tay-exhumation": {
     "statut": "traduite",
-    "empreinte": "d21a2250",
+    "empreinte": "a20017f7",
     "mots_cles": [],
     "capacites": [
       {
@@ -262,7 +262,7 @@
   },
   "khim-tay-presage": {
     "statut": "traduite",
-    "empreinte": "edad59ff",
+    "empreinte": "8990cb5b",
     "mots_cles": [],
     "capacites": [
       {
@@ -279,7 +279,7 @@
   },
   "khim-tay-toile": {
     "statut": "traduite",
-    "empreinte": "a0c6eed9",
+    "empreinte": "762d5af1",
     "mots_cles": [],
     "capacites": [
       {
@@ -297,7 +297,7 @@
   },
   "khim-tay-silence": {
     "statut": "a_relire",
-    "empreinte": "4d3b1170",
+    "empreinte": "a0ca0ae3",
     "question": "La perte est maintenant définitive (plus de « jusqu'à votre prochain tour »). Interprétation retenue : le pion reste privé jusqu'à la fin de la partie : il perd ses passifs, ses actifs et tous ses mots-clés (réponse du 10/12/2026), y compris les capacités qu'il a copiées (Kalvan), et il ne peut plus recevoir de mot-clé ensuite. Les effets posés sur lui par d'autres cartes (Fièvre…) restent.",
     "mots_cles": [],
     "capacites": [
@@ -319,7 +319,7 @@
   },
   "khim-tay-fil-du-destin": {
     "statut": "traduite",
-    "empreinte": "61a1088e",
+    "empreinte": "8f02c506",
     "mots_cles": [],
     "capacites": [
       {
@@ -350,7 +350,7 @@
   },
   "khim-tay-temple-de-khim-tay": {
     "statut": "traduite",
-    "empreinte": "b03fb5a4",
+    "empreinte": "2af2a796",
     "mots_cles": [],
     "capacites": [
       {
@@ -403,7 +403,7 @@
   },
   "khim-tay-nid-d-araignees": {
     "statut": "traduite",
-    "empreinte": "a037525c",
+    "empreinte": "69fd52ee",
     "mots_cles": [],
     "capacites": [
       {
@@ -439,7 +439,7 @@
   },
   "khim-tay-ossuaire": {
     "statut": "traduite",
-    "empreinte": "75c794cf",
+    "empreinte": "ddf6367e",
     "mots_cles": [],
     "capacites": [
       {
@@ -474,7 +474,7 @@
   },
   "khim-tay-comptoir-des-augures": {
     "statut": "traduite",
-    "empreinte": "aec97f0d",
+    "empreinte": "fb0608c4",
     "mots_cles": [],
     "capacites": [
       {
@@ -512,7 +512,7 @@
   },
   "khim-tay-premiere-epee-de-naa-dry": {
     "statut": "traduite",
-    "empreinte": "e68fe3a0",
+    "empreinte": "f8e05925",
     "question": "Si plusieurs pions ont le plus de PV, de qui prend-elle l'ATK ? Interprétation retenue : le joueur choisit parmi eux. Les PV pris sont-ils les PV actuels ou maximum ? Retenu : actuels. Sans autre pion sur le plateau : 0 / 0, elle meurt.",
     "mots_cles": [],
     "capacites": [
@@ -536,7 +536,7 @@
   },
   "khim-tay-douaniere-de-naa-dry": {
     "statut": "a_relire",
-    "empreinte": "945f39d7",
+    "empreinte": "1b94e950",
     "question": "Deux actifs : interprétation retenue = un seul des deux par tour. « Un pion ou empereur allié aléatoire » : Kal'Go peut-il se tirer lui-même ? Interprétation retenue : oui, le tirage se fait parmi tous vos pions et vos Empereurs, lui compris ; le bonus est permanent.",
     "mots_cles": [],
     "capacites": [
@@ -570,7 +570,7 @@
   },
   "khim-tay-lame-furtive": {
     "statut": "traduite",
-    "empreinte": "cb42cf22",
+    "empreinte": "23071df4",
     "question": "La pioche de phase 1 (regarder 3, garder 1) compte-t-elle pour 1 carte piochée ? Interprétation retenue : oui, 1 carte gardée = +1 ATK ; les cartes seulement regardées ne comptent pas. Pas de plafond (point à surveiller). La carte piochée par son actif compte aussi.",
     "mots_cles": [],
     "capacites": [
@@ -599,7 +599,7 @@
   },
   "khim-tay-chevalier-des-ombres": {
     "statut": "traduite",
-    "empreinte": "dcb4c814",
+    "empreinte": "aca8234a",
     "mots_cles": [],
     "capacites": [
       {
@@ -619,7 +619,7 @@
   },
   "khim-tay-mage-des-cendres": {
     "statut": "traduite",
-    "empreinte": "618e0267",
+    "empreinte": "e2213701",
     "mots_cles": [],
     "capacites": [
       {
@@ -653,7 +653,7 @@
   },
   "khim-tay-colosse-de-l-oracle": {
     "statut": "a_relire",
-    "empreinte": "b3b1dd97",
+    "empreinte": "14ff6f2f",
     "question": "« À la fin du tour » : à la fin de chaque tour, ou seulement du tour de son propriétaire ? Interprétation retenue : à la fin du tour de son propriétaire seulement. Le soin ne dépasse pas ses PV maximum.",
     "mots_cles": [
       "Blindé",
@@ -674,7 +674,7 @@
   },
   "khim-tay-tisseuse-de-toile": {
     "statut": "traduite",
-    "empreinte": "dcc673d2",
+    "empreinte": "92614271",
     "mots_cles": [
       "Scan"
     ],
@@ -714,7 +714,7 @@
   },
   "khim-tay-effacement": {
     "statut": "traduite",
-    "empreinte": "7be5b61d",
+    "empreinte": "e8ff06a9",
     "mots_cles": [],
     "capacites": [
       {
@@ -743,7 +743,7 @@
   },
   "khim-tay-grand-tribut": {
     "statut": "traduite",
-    "empreinte": "6d9f4205",
+    "empreinte": "3d8495fb",
     "mots_cles": [],
     "capacites": [
       {
@@ -763,7 +763,7 @@
   },
   "khim-tay-resurrection-noire": {
     "statut": "a_relire",
-    "empreinte": "64adbd68",
+    "empreinte": "533e0909",
     "question": "« Un bâtiment adverse » : aussi les pions bâtiments (Mur, Tour, Muraille…) ? Interprétation retenue : non, seulement un bâtiment de la rangée de bâtiments adverse (Don de mort vise les pions, pions bâtiments compris).",
     "mots_cles": [],
     "capacites": [
@@ -784,7 +784,7 @@
   },
   "khim-tay-couvee": {
     "statut": "traduite",
-    "empreinte": "ab28fb56",
+    "empreinte": "dbdf6b8f",
     "mots_cles": [],
     "capacites": [
       {
@@ -802,7 +802,7 @@
   },
   "khim-tay-observatoire-de-khim-tay": {
     "statut": "traduite",
-    "empreinte": "eb66216c",
+    "empreinte": "ece0c1a4",
     "question": "Passif ou actif ? Où se pose la Muraille ?",
     "mots_cles": [],
     "capacites": [
@@ -840,7 +840,7 @@
   },
   "khim-tay-archives-de-naa-dry": {
     "statut": "traduite",
-    "empreinte": "1a3a4fa9",
+    "empreinte": "a1ed3fc6",
     "question": "« Copie l'actif d'un bâtiment adverse » : comment ?",
     "mots_cles": [],
     "capacites": [
@@ -876,7 +876,7 @@
   },
   "khim-tay-sanctuaire-des-voiles": {
     "statut": "traduite",
-    "empreinte": "0cf5d802",
+    "empreinte": "edeeb4e6",
     "mots_cles": [],
     "capacites": [
       {
@@ -914,7 +914,7 @@
   },
   "khim-tay-carrefour-des-destins": {
     "statut": "traduite",
-    "empreinte": "9a0141c1",
+    "empreinte": "5360fae3",
     "mots_cles": [],
     "capacites": [
       {
@@ -962,7 +962,7 @@
   },
   "khim-tay-lila-l-enfant-perdue": {
     "statut": "traduite",
-    "empreinte": "7089c6b3",
+    "empreinte": "01f19d90",
     "mots_cles": [],
     "capacites": [
       {
@@ -997,7 +997,7 @@
   },
   "khim-tay-saa-vie": {
     "statut": "a_relire",
-    "empreinte": "100305ca",
+    "empreinte": "e1531fe3",
     "question": "« Invoque une carte aléatoire du cimetière » : quelle carte, de quel cimetière, à quel prix ? Interprétation retenue : un pion tiré au hasard dans votre cimetière, posé gratuitement sur une case libre de votre zone de déploiement, au choix (son effet « à l'arrivée » a lieu). Les sorts et les bâtiments du cimetière ne sont pas tirés.",
     "mots_cles": [],
     "capacites": [
@@ -1035,7 +1035,7 @@
   },
   "khim-tay-sarar": {
     "statut": "traduite",
-    "empreinte": "90c9f427",
+    "empreinte": "adc589ad",
     "mots_cles": [
       "Camouflage"
     ],
@@ -1058,7 +1058,7 @@
   },
   "khim-tay-servitrice-de-khim-tay": {
     "statut": "traduite",
-    "empreinte": "7a9bdfc5",
+    "empreinte": "464e5bb0",
     "question": "« Le passif et l'actif » d'un pion qui a plusieurs passifs ou des mots-clés : les copie-t-elle tous ? Interprétation retenue : elle copie tous ses passifs (mots-clés innés compris) et son actif, de façon permanente.",
     "mots_cles": [],
     "capacites": [
@@ -1083,7 +1083,7 @@
   },
   "khim-tay-vigie-de-l-empire": {
     "statut": "effet_special",
-    "empreinte": "967d45f3",
+    "empreinte": "56829519",
     "mots_cles": [
       "Rayon X"
     ],
@@ -1118,7 +1118,7 @@
   },
   "khim-tay-grand-oubli": {
     "statut": "a_relire",
-    "empreinte": "3631098c",
+    "empreinte": "e56e3518",
     "question": "« À un pion ou empereur » : allié seulement ? Interprétation retenue : la cible est libre (alliée ou adverse). X est le nombre de faveurs Khim Tay payées ; le bonus (+X ATK et +X PV) est permanent.",
     "mots_cles": [],
     "capacites": [
@@ -1163,7 +1163,7 @@
   },
   "khim-tay-pacte-des-trois": {
     "statut": "a_relire",
-    "empreinte": "37e95b8d",
+    "empreinte": "23e71de5",
     "question": "« Prend le contrôle d'un pion adverse » : pour combien de temps, et quels pions ? Interprétation retenue : contrôle définitif d'un pion adverse (jeton ou pion bâtiment compris, pas un Empereur ; Camouflage protège). Le pion reste sur sa case et garde son état (PV, bonus, effets en cours) ; il peut agir dès ce tour comme un pion posé ; à sa mort, sa carte va au cimetière du joueur qui le contrôle.",
     "mots_cles": [],
     "capacites": [
@@ -1184,7 +1184,7 @@
   },
   "khim-tay-trone-de-khim-tay": {
     "statut": "traduite",
-    "empreinte": "7611fa32",
+    "empreinte": "97d304e0",
     "question": "« Votre première partie du plateau » : quelle zone ?",
     "mots_cles": [],
     "capacites": [
@@ -1221,7 +1221,7 @@
   },
   "khim-tay-pantheon-des-cendres": {
     "statut": "traduite",
-    "empreinte": "2df1de8d",
+    "empreinte": "7d6bfc68",
     "mots_cles": [],
     "capacites": [
       {
@@ -1254,7 +1254,7 @@
   },
   "hera-cauchemar": {
     "statut": "a_relire",
-    "empreinte": "a265470a",
+    "empreinte": "7f8e31e8",
     "question": "« Gagne indéfiniment un mot-clé aléatoire » : parmi les 12, ou parmi ceux qu'elle n'a pas ? Interprétation retenue : le mot-clé est tiré parmi ceux qu'elle n'a pas à ce moment, et il est permanent. Selon la note de Julian, un Bouclier consommé est perdu comme tout Bouclier : il peut être tiré de nouveau. Avec les 12 mots-clés, l'actif ne peut plus être utilisé.",
     "mots_cles": [],
     "capacites": [

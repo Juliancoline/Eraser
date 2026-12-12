@@ -33,11 +33,11 @@ export const REGLES_MOTS_CLES: Record<MotCle, string> = {
 
 // ---------------------------------------------------------------- aides d'écriture
 
-/** « 1 relance », « 2 relances ». */
+/** « 1 Prière », « 2 Prières ». */
 const pl = (n: number, mot: string, pluriel = `${mot}s`): string => `${n} ${n > 1 ? pluriel : mot}`;
 
-/** « 2 $ ». */
-const dollars = (n: number): string => `${n} $`;
+/** « 2 PO » (Pièces d'Or). */
+const dollars = (n: number): string => `${n} PO`;
 
 const majuscule = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
 
@@ -105,7 +105,7 @@ function butDuJeu(o: OptionsRegles): ChapitreLivret {
         [NOMS_DECKS.hera, 'Agressif : cases infectées, sacrifices'],
         [NOMS_DECKS.filitus, 'Défensif : soins, Bouclier, bâtiments'],
         [NOMS_DECKS.renanda, 'Déplacements : repousser, attirer, pièges']),
-      p('Chaque deck contient aussi des cartes <b>universelles</b> : soldats, mercenaires et engins de siège, payés en dollars.'),
+      p('Chaque deck contient aussi des cartes <b>universelles</b> : soldats, mercenaires et engins de siège, payés en Pièces d\'Or (PO).'),
       titre('Trois sortes de cartes'),
       liste(
         '<b>Pion</b> : une pièce posée sur le plateau, qui se déplace et attaque.',
@@ -119,7 +119,7 @@ function butDuJeu(o: OptionsRegles): ChapitreLivret {
 
 function miseEnPlace(o: OptionsRegles): ChapitreLivret {
   const faveur = o.faveurMainDepart && o.faveurALaPioche > 0 ? ` Chaque pioche rapporte ${pl(o.faveurALaPioche, 'faveur')} du deck choisi.` : '';
-  const relances = o.rerollsDepart > 0 ? ' Les relances servent dès ce moment.' : '';
+  const relances = o.rerollsDepart > 0 ? ' Les Prières servent dès ce moment.' : '';
   const main = o.piocheDepart === 'normale'
     ? `Chaque joueur fait ensuite ${pl(o.cartesDepart, 'pioche normale', 'pioches normales')} : choisir un deck, regarder ses ${pl(o.cartesRegardees, 'première carte', 'premières cartes')}, en garder 1 et remettre les autres sous ce deck.${faveur}${relances}`
     : `Chaque joueur prend ensuite ${pl(o.cartesDepart, 'carte')}, une à la fois : il choisit un deck et prend la carte du dessus.`;
@@ -138,7 +138,7 @@ function miseEnPlace(o: OptionsRegles): ChapitreLivret {
         '<b>Rangée de bâtiments</b> : hors du plateau, derrière votre rangée 1. Elle compte 8 emplacements, un par colonne.',
       ),
       titre('Ressources de départ'),
-      p(`Chaque joueur commence avec <b>${dollars(o.dollarsDepart)}</b> et <b>${pl(o.rerollsDepart, 'relance')}</b>, sans faveur ni bâtiment.`),
+      p(`Chaque joueur commence avec <b>${dollars(o.dollarsDepart)}</b> et <b>${pl(o.rerollsDepart, 'Prière')}</b>, sans faveur ni bâtiment.`),
       titre('Placer les Empereurs'),
       p('Chaque joueur place ses deux Empereurs où il veut dans sa zone de déploiement. Seul lui sait lequel est le vrai.'),
       titre('Main de départ'),
@@ -161,7 +161,7 @@ function deroulement(o: OptionsRegles): ChapitreLivret {
       titre('Début du tour'),
       liste(
         `Vous gagnez <b>${dollars(o.gainParTour)}</b>.`,
-        'Les passifs « au début de votre tour » se déclenchent : production des bâtiments, relances, etc.',
+        'Les passifs « au début de votre tour » se déclenchent : production des bâtiments, Prières, etc.',
       ),
       titre('La pioche'),
       p(`${pioche} Elle est décrite au chapitre « Pioche et ressources ».`),
@@ -175,7 +175,7 @@ function deroulement(o: OptionsRegles): ChapitreLivret {
       note('Un pion posé pendant le tour peut se déplacer et attaquer aussitôt.'),
       titre('Fin du tour'),
       p(`Vous déclarez la fin de votre tour. Si votre main dépasse ${pl(o.tailleMainMax, 'carte')}, vous défaussez jusqu'à ${o.tailleMainMax}. La main passe alors à l'adversaire.`),
-      note("Les dollars, les faveurs et les relances non dépensés se conservent d'un tour à l'autre."),
+      note("Les PO, les faveurs et les Prières non dépensées se conservent d'un tour à l'autre."),
     ],
   };
 }
@@ -190,20 +190,20 @@ function piocheEtRessources(o: OptionsRegles): ChapitreLivret {
   const gainFaveurs = o.faveurALaPioche > 0 ? `+${o.faveurALaPioche} du deck choisi à la pioche du tour ; bâtiments` : 'Bâtiments';
   return {
     titre: 'Pioche et ressources',
-    sousTitre: 'Dollars, faveurs et relances : ce qui paie vos cartes.',
+    sousTitre: 'Pièces d\'Or, faveurs et Prières : ce qui paie vos cartes.',
     blocs: [
       titre('La pioche du tour'),
       liste(...etapes),
-      titre('Relances'),
-      p(`Pendant que vous regardez les cartes d'une pioche, une relance renvoie ces cartes sous le deck et en tire autant de nouvelles. Chaque joueur commence avec ${pl(o.rerollsDepart, 'relance')} ; certains bâtiments en donnent au début du tour.`),
-      note('Le mot-clé <b>Scan</b> fait regarder 1 carte de plus, relance comprise.'),
+      titre('Prières'),
+      p(`Pendant que vous regardez les cartes d'une pioche, une Prière renvoie ces cartes sous le deck et en tire autant de nouvelles. Chaque joueur commence avec ${pl(o.rerollsDepart, 'Prière')} ; certains bâtiments en donnent au début du tour.`),
+      note('Le mot-clé <b>Scan</b> fait regarder 1 carte de plus, Prière comprise.'),
       titre('Les trois ressources'),
       tableau(['Ressource', 'Vous en gagnez', 'Elle paie'],
-        ['Dollars ($)', `+${o.gainParTour} au début de chaque tour ; bâtiments`, 'Bâtiments, améliorations, cartes universelles'],
+        ['Pièces d\'Or (PO)', `+${o.gainParTour} au début de chaque tour ; bâtiments`, 'Bâtiments, améliorations, cartes universelles'],
         ['Faveurs', gainFaveurs, 'Cartes des quatre decks'],
-        ['Relances', `${o.rerollsDepart} au départ ; certains bâtiments`, 'De nouvelles cartes à la pioche']),
+        ['Prières', `${o.rerollsDepart} au départ ; certains bâtiments`, 'De nouvelles cartes à la pioche']),
       p(`Il existe une sorte de faveurs par deck : faveurs ${NOMS_DECKS.khim_tay}, ${NOMS_DECKS.hera}, ${NOMS_DECKS.filitus} et ${NOMS_DECKS.renanda}. Une carte d'un deck se paie avec les faveurs de ce deck.`),
-      p("Les dollars, les faveurs et les relances non dépensés se conservent d'un tour à l'autre, sans plafond."),
+      p("Les PO, les faveurs et les Prières non dépensées se conservent d'un tour à l'autre, sans plafond."),
       titre('Piocher par un effet'),
       p("Quand un effet vous fait « piocher une carte », vous prenez la carte du dessus d'un deck au choix, sans en regarder plusieurs. Un deck vide ne peut plus être pioché, ni choisi par un effet de pioche."),
     ],
@@ -222,8 +222,8 @@ function jouerDesCartes(o: OptionsRegles): ChapitreLivret {
       tableau(['Carte', 'Coût'],
         ["Carte d'un deck", 'Faveurs de ce deck'],
         ['Carte hybride', 'Faveurs de chaque deck indiqué'],
-        ['Carte universelle', 'Dollars seulement'],
-        ["Bâtiment d'un deck", 'Dollars ; Rare ou Épique : dollars et faveurs']),
+        ['Carte universelle', 'PO seulement'],
+        ["Bâtiment d'un deck", 'PO ; Rare ou Épique : PO et faveurs']),
       note('Un coût « X » est choisi par le joueur.'),
       titre('Pions'),
       liste(
@@ -304,17 +304,17 @@ function actifsEtBatiments(o: OptionsRegles): ChapitreLivret {
       titre('Poser un bâtiment'),
       p('Un bâtiment se pose pendant votre tour sur un emplacement libre de votre rangée de bâtiments. Il arrive au niveau 1.'),
       tableau(['Rareté', 'Coût de pose', 'PV'],
-        ['Commun', '1 $', '5'],
-        ['Rare', '2 $ + faveurs', '10'],
-        ['Épique', '3 $ + faveurs', '15']),
-      note("Ce sont les coûts des bâtiments des quatre decks. Un bâtiment universel ne se paie qu'en dollars : son coût est sur la carte."),
+        ['Commun', '1 PO', '5'],
+        ['Rare', '3 ou 4 PO + 1 ou 2 faveurs', '10'],
+        ['Épique', '5 PO + 5 faveurs', '15']),
+      note("Ce sont les coûts des bâtiments des quatre decks. Un bâtiment universel ne se paie qu'en PO : son coût est sur la carte."),
       titre('Produire et améliorer'),
       tableau(['Niveau', 'Production', 'Amélioration'],
         ['1', '1', '—'],
         ['2', '2', dollars(o.coutAmelioration[2])],
         ['3', '3', dollars(o.coutAmelioration[3])]),
-      p('La production a lieu au début de votre tour, avant la pioche : une relance produite sert dès ce tour. Si un bâtiment produit des faveurs « au choix », vous choisissez le deck à ce moment.'),
-      note('Un bâtiment qui donne une relance en donne 1 par tour, quel que soit son niveau.'),
+      p('La production a lieu au début de votre tour, avant la pioche : une Prière produite sert dès ce tour. Si un bâtiment produit des faveurs « au choix », vous choisissez le deck à ce moment.'),
+      note('Un bâtiment qui donne une Prière en donne 1 par tour, quel que soit son niveau.'),
       titre('Détruire un bâtiment'),
       p(`${o.batimentsAPortee ? 'Un pion peut attaquer un bâtiment adverse à sa portée : la rangée de bâtiments compte comme une rangée de plus.' : 'Un pion placé sur la dernière rangée du plateau, côté adverse, peut attaquer le bâtiment adverse de sa colonne.'} Les sorts et les effets peuvent aussi cibler les bâtiments. Détruit, un bâtiment va au cimetière de son propriétaire.`),
     ],
@@ -379,7 +379,7 @@ function glossaire(o: OptionsRegles): ChapitreLivret {
         ['Jeton', "Pion invoqué par un effet. Ce n'est pas une carte : éliminé, il disparaît. Il compte comme un pion dans tous les comptages."],
         ['Pion bâtiment', 'Pion posé sur le plateau, souvent immobile ; certains occupent plusieurs cases en largeur.'],
         ['Hybride', "Carte d'un seul deck, qui coûte des faveurs de chaque deck indiqué."],
-        ['Universelle', 'Carte présente dans les quatre decks, payée uniquement en dollars.'],
+        ['Universelle', 'Carte présente dans les quatre decks, payée uniquement en PO.'],
         ['Case infectée', "Elle le reste jusqu'à la fin de la partie, sauf effet contraire. Un pion non Corrompu qui y entre perd 1 PV. Les zones de déploiement ne peuvent pas être infectées."],
         ['Perd X PV', "Dégâts ordinaires : Bouclier et Blindé s'appliquent."],
         ['Gain de PV', "Les PV gagnés n'ont pas de plafond."],

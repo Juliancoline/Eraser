@@ -20,6 +20,8 @@ interface Carte {
   atk: number | string | null; pv: number | string | null; deplacement: string | number | null; portee: string | number | null;
   effet: string; types: string[]; archetype: string | null; decks: string[]; exemplaires: number;
   statut: string; note: string;
+  /** Texte d'ambiance, en italique au bas de la carte (vide : rien). */
+  ambiance: string;
   /** Jetons (data/cartes/jetons.json) : cartes qui les invoquent. */
   invoque_par?: string[];
   /** Mots-clés d'un jeton (les cartes tiennent les leurs de leur traduction, ou de leur texte). */
@@ -78,7 +80,7 @@ const CHAMPS: Champ[] = [
   { cle: 'deck', libelle: 'Deck', genre: 'choix', options: DECKS.map((d) => d.nom) },
   { cle: 'rarete', libelle: 'Rareté', genre: 'choix', options: RARETES },
   { cle: 'categorie', libelle: 'Catégorie', genre: 'choix', options: NATURES },
-  { cle: 'cout_dollars', libelle: 'Coût en dollars', genre: 'nombre' },
+  { cle: 'cout_dollars', libelle: 'Coût en PO (Pièces d\'Or)', genre: 'nombre' },
   { cle: 'cout_faveurs', libelle: 'Coût en faveurs (nombre ou X)', genre: 'faveurs', large: true },
   { cle: 'cout_faveurs_texte', libelle: 'Coût en faveurs, texte du tableur', genre: 'texte' },
   { cle: 'exemplaires', libelle: 'Exemplaires', genre: 'nombre' },
@@ -87,6 +89,7 @@ const CHAMPS: Champ[] = [
   { cle: 'deplacement', libelle: 'Déplacement (ex. 3 H V, 1 D, L, 2-4 H V)', genre: 'mouvement' },
   { cle: 'portee', libelle: 'Portée (ex. 4 H V, 2-4 H V)', genre: 'mouvement' },
   { cle: 'effet', libelle: 'Effet (une ligne par Passif / Actif)', genre: 'long', large: true },
+  { cle: 'ambiance', libelle: "Texte d'ambiance (en italique au bas de la carte, sans effet sur le jeu)", genre: 'long', large: true },
   { cle: 'types', libelle: 'Types (séparés par des virgules)', genre: 'liste', large: true },
   { cle: 'archetype', libelle: 'Archétype', genre: 'texte' },
   { cle: 'decks', libelle: 'Decks dont il faut des faveurs', genre: 'decks', large: true },
@@ -94,7 +97,7 @@ const CHAMPS: Champ[] = [
   { cle: 'note', libelle: 'Note de conception', genre: 'long', large: true },
 ];
 
-/** Champs d'un jeton (data/cartes/jetons.json) : ni coût, ni rareté, ni effet. */
+/** Champs d'un jeton (data/cartes/jetons.json) : ni coût, ni rareté, ni effet ; un texte d'ambiance si on veut. */
 const CHAMPS_JETON: Champ[] = [
   { cle: 'nom', libelle: 'Nom', genre: 'texte', large: true },
   { cle: 'deck', libelle: 'Deck', genre: 'choix', options: DECKS.map((d) => d.nom) },
@@ -105,6 +108,7 @@ const CHAMPS_JETON: Champ[] = [
   { cle: 'portee', libelle: 'Portée (ex. 4 H V, 2-4 H V)', genre: 'mouvement' },
   { cle: 'mots_cles', libelle: 'Mots-clés (séparés par des virgules)', genre: 'liste', large: true },
   { cle: 'invoque_par', libelle: 'Invoqué par (une carte par ligne)', genre: 'long', large: true },
+  { cle: 'ambiance', libelle: "Texte d'ambiance (en italique au bas de la carte, sans effet sur le jeu)", genre: 'long', large: true },
 ];
 const champsDe = (c: Carte) => (c._jeton ? CHAMPS_JETON : CHAMPS);
 const libelleDe = (k: string) => CHAMPS.find((f) => f.cle === k)?.libelle ?? CHAMPS_JETON.find((f) => f.cle === k)?.libelle ?? k;
@@ -175,7 +179,7 @@ function gabarit(id: string, genre: Genre, nom = '', deck = 'Universelles', cate
     // Bâtiment : les PV d'un bâtiment du jeu de même rareté.
     atk: pion ? 1 : null, pv: pion ? 1 : categorie === 'Bâtiment' ? exportees.find((x) => x.categorie === 'Bâtiment' && x.rarete === (genre === 'recompense' ? 'Épique' : 'Commun'))?.pv ?? 1 : null,
     deplacement: pion ? '1 H V' : null, portee: pion ? '1 H V' : null,
-    effet: '', types: [], archetype: null, decks: genre !== 'jeton' && FAVEURS.some((d) => d.nom === deck) ? [deck] : [],
+    effet: '', ambiance: '', types: [], archetype: null, decks: genre !== 'jeton' && FAVEURS.some((d) => d.nom === deck) ? [deck] : [],
     exemplaires: genre === 'carte' ? 3 : 0, statut: genre === 'jeton' ? '' : 'Nouvelle', note: '',
     _fichier: '', _famille: famille, _largeur: 1, _mots_cles: [], _nouvelle: true,
     ...(genre === 'jeton' ? { invoque_par: [], mots_cles: [], _jeton: true } : {}), ...(genre === 'recompense' ? { _recompense: true } : {}),
@@ -239,7 +243,7 @@ function fiche(c: Carte): Fiche {
     return {
       nom: c.nom || '(sans nom)', famille: 'neutre', rarete: 'Jeton', categorie: 'Jeton', coutDollars: 0, coutFaveurs: {},
       atk: c.atk, pv: c.pv, deplacement: mouvement(c.deplacement).m, portee: mouvement(c.portee).m,
-      types: c.types ?? [], motsCles: (c.mots_cles ?? []).filter((k) => (MOTS_CLES as string[]).includes(k)), effet: '', largeur: 1,
+      types: c.types ?? [], motsCles: (c.mots_cles ?? []).filter((k) => (MOTS_CLES as string[]).includes(k)), effet: '', ambiance: c.ambiance ?? '', largeur: 1,
     };
   }
   const pion = c.categorie === 'Pion';
@@ -248,7 +252,7 @@ function fiche(c: Carte): Fiche {
     coutDollars: Number(c.cout_dollars) || 0, coutFaveurs: c.cout_faveurs as Fiche['coutFaveurs'],
     atk: pion ? c.atk : null, pv: c.categorie === 'Sort' ? null : c.pv,
     deplacement: pion ? mouvement(c.deplacement).m : undefined, portee: pion ? mouvement(c.portee).m : undefined,
-    types: c.types ?? [], motsCles: c._mots_cles, effet: c.effet ?? '', largeur: c._largeur,
+    types: c.types ?? [], motsCles: c._mots_cles, effet: c.effet ?? '', ambiance: c.ambiance ?? '', largeur: c._largeur,
     ...(c.categorie === 'Bâtiment' ? { coutAmelioration: REGLES_PAR_DEFAUT.coutAmelioration } : {}),
   };
 }

@@ -1,13 +1,13 @@
 {
   "universelles-mercenaire": {
     "statut": "traduite",
-    "empreinte": "f43704a8",
+    "empreinte": "00478f0f",
     "mots_cles": [],
     "capacites": []
   },
   "universelles-garde-du-corps": {
     "statut": "traduite",
-    "empreinte": "4fbb0684",
+    "empreinte": "55a86104",
     "mots_cles": [],
     "capacites": [
       {
@@ -92,7 +92,7 @@
   },
   "universelles-emissaire-des-quatre-cours": {
     "statut": "traduite",
-    "empreinte": "94d43a37",
+    "empreinte": "5495b4e5",
     "mots_cles": [],
     "capacites": [
       {
@@ -171,7 +171,7 @@
   },
   "universelles-bandages-de-campagne": {
     "statut": "traduite",
-    "empreinte": "cbcb4791",
+    "empreinte": "0f1e8249",
     "question": "« Votre Empereur » : le joueur choisit lequel de ses deux Empereurs est soigné (interprétation retenue), ce qui ne révèle rien.",
     "mots_cles": [],
     "capacites": [
@@ -199,7 +199,7 @@
   },
   "universelles-corvee-des-batisseurs": {
     "statut": "traduite",
-    "empreinte": "56804e3f",
+    "empreinte": "8b7ce3b8",
     "mots_cles": [],
     "capacites": [
       {
@@ -225,7 +225,7 @@
   },
   "universelles-butin-de-guerre": {
     "statut": "traduite",
-    "empreinte": "e5f71a7d",
+    "empreinte": "da490413",
     "mots_cles": [],
     "capacites": [
       {
@@ -267,7 +267,7 @@
   },
   "universelles-conseil-de-guerre": {
     "statut": "traduite",
-    "empreinte": "98bcf7ba",
+    "empreinte": "1696f5bc",
     "mots_cles": [],
     "capacites": [
       {
@@ -284,7 +284,7 @@
   },
   "universelles-caserne": {
     "statut": "traduite",
-    "empreinte": "bd2b659f",
+    "empreinte": "7bd3a799",
     "mots_cles": [],
     "capacites": [
       {
@@ -317,7 +317,7 @@
   },
   "universelles-marche-aux-armes": {
     "statut": "traduite",
-    "empreinte": "95cfd9a1",
+    "empreinte": "399d790b",
     "mots_cles": [],
     "capacites": [
       {
@@ -350,7 +350,7 @@
   },
   "universelles-place-d-armes": {
     "statut": "traduite",
-    "empreinte": "6ac56cd7",
+    "empreinte": "b34ac7d4",
     "mots_cles": [],
     "capacites": [
       {
