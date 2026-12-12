@@ -22,8 +22,8 @@ export const echapper = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&am
 /** Identité des decks (CLAUDE.md, « Univers et identité des decks »), affichée sous les pioches. */
 export const THEMES: Record<Deck, string> = {
   khim_tay: 'Contrôle · vision, défausse, cimetière',
-  hera: 'Agressif · infection, sacrifices, Goules',
-  filitus: 'Défensif · soins, Bouclier, golems',
+  hera: 'Agressif · infection, sacrifices, Zal\'Dry',
+  filitus: 'Défensif · soins, Bouclier, Arbres',
   renanda: 'Déplacements · repousser, pièges, vapeur',
 };
 
@@ -242,7 +242,7 @@ function dessinCarte(f: Fiche, o: OptionsCarte): string {
     s += illustration('M24 74 H296 V190 H24Z', cle, `e-hachures-${premiere}`);
     s += `<rect x="24" y="196" width="272" height="100" fill="${PARCHEMIN_FONCE}" opacity=".7"/><path d="M24 296 V196 H296" fill="none" stroke="#8a744c"/><path d="M24 296 H296 V196" fill="none" stroke="#f3ead3"/><line x1="160" y1="203" x2="160" y2="290" stroke="${SEPIA}" stroke-width=".5"/>`;
     s += `<text x="92" y="207" text-anchor="middle" style="${TITRE}font-size:11.5px;letter-spacing:.8px;fill:#4a3826">Déplacement <tspan style="${TEXTE}font-weight:700;font-size:14px;fill:${VERT}">${dep.nombre}</tspan></text><text x="228" y="207" text-anchor="middle" style="${TITRE}font-size:11.5px;letter-spacing:.8px;fill:#4a3826">Portée <tspan style="${TEXTE}font-weight:700;font-size:14px;fill:${ROUGE}">${por.nombre}</tspan></text>`;
-    s += `<g data-info="Déplacement : ${notation(f.deplacement)} (H V = horizontal et vertical, D = diagonale, L = saut du cavalier).">${grille(57, 219, 10, dep.marquee, VERT, dep.fleches)}</g><g data-info="Portée : ${notation(f.portee)} (la ligne de tir s'arrête au premier pion).">${grille(193, 219, 10, por.marquee, ROUGE, por.fleches)}</g>`;
+    s += `<g data-info="Déplacement : ${notation(f.deplacement)} (H V = horizontal et vertical, D = diagonale, L = saut du cavalier).">${grille(57, 219, 10, dep.marquee, VERT, dep.fleches)}</g><g data-info="Portée : ${notation(f.portee)} (${f.portee?.saut ? 'saut du cavalier, par-dessus les pions' : "la ligne de tir s'arrête au premier pion"}).">${grille(193, 219, 10, por.marquee, ROUGE, por.fleches)}</g>`;
     const couleurAtk = f.ecartAtk ? (f.ecartAtk > 0 ? OR_CLAIR : '#c9a196') : undefined;
     s += `<g data-info="Attaque : dégâts infligés par chaque attaque.">${medaillonAttaque(34, 425, 19.5, echapper(String(f.atk)), true, couleurAtk)}</g>${vie}`;
   } else {

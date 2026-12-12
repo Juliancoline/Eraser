@@ -23,12 +23,12 @@ const FICHIER_DU_DECK: Record<string, (typeof FICHIERS)[number]> = {
 const CHAMPS_PERMIS = new Set(['nom', 'deck', 'rarete', 'categorie', 'cout_dollars', 'cout_faveurs', 'cout_faveurs_texte', 'atk', 'pv',
   'deplacement', 'portee', 'effet', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note']);
 
-const CHAMPS_JETON = new Set(['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'invoque_par']);
+const CHAMPS_JETON = new Set(['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'mots_cles', 'invoque_par']);
 
 /** Champs d'une carte, dans l'ordre des fichiers de data/cartes. */
 const ORDRE = ['nom', 'deck', 'rarete', 'categorie', 'cout_dollars', 'cout_faveurs', 'cout_faveurs_texte', 'atk', 'pv', 'deplacement', 'portee',
   'effet', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note'];
-const ORDRE_JETON = ['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'invoque_par'];
+const ORDRE_JETON = ['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'mots_cles', 'invoque_par'];
 
 type Carte = Record<string, unknown> & { id: string };
 interface Modif { id: string; champs: Record<string, unknown>; nouvelle?: boolean; genre?: 'carte' | 'recompense' | 'jeton' }

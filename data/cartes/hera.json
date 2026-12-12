@@ -1,18 +1,20 @@
 [
   {
     "id": "hera-chevalier",
-    "nom": "Chevalier",
+    "nom": "Chef de guerre",
     "deck": "Héra",
     "rarete": "Commun",
     "categorie": "Pion",
     "cout_dollars": 0,
-    "cout_faveurs": {},
-    "cout_faveurs_texte": "0",
+    "cout_faveurs": {
+      "hera": 1
+    },
+    "cout_faveurs_texte": "1",
     "atk": 2,
     "pv": 4,
     "deplacement": "3 H V",
     "portee": "1 H V",
-    "effet": "Passif : vos autres pions Corrompus ont +1 ATK. Ce bonus ne se cumule pas avec celui d'un autre Chevalier d'Héra.",
+    "effet": "Passif : vos autres pions ou empereurs +1 ATK.",
     "types": [
       "Corrompu",
       "Chevalier"
@@ -23,7 +25,7 @@
     ],
     "exemplaires": 3,
     "statut": "Précisé",
-    "note": "Non cumulable : trois Chevaliers donnaient +3 ATK à toute l'armée (même souci que l'ancien Clone guerrier)."
+    "note": ""
   },
   {
     "id": "hera-guerrier",
@@ -32,8 +34,10 @@
     "rarete": "Commun",
     "categorie": "Pion",
     "cout_dollars": 0,
-    "cout_faveurs": {},
-    "cout_faveurs_texte": "0",
+    "cout_faveurs": {
+      "hera": 1
+    },
+    "cout_faveurs_texte": "1",
     "atk": 4,
     "pv": 3,
     "deplacement": "2 H V",
@@ -58,8 +62,10 @@
     "rarete": "Commun",
     "categorie": "Pion",
     "cout_dollars": 0,
-    "cout_faveurs": {},
-    "cout_faveurs_texte": "0",
+    "cout_faveurs": {
+      "hera": 1
+    },
+    "cout_faveurs_texte": "1",
     "atk": 2,
     "pv": 1,
     "deplacement": "1 H V",
@@ -92,7 +98,7 @@
     "pv": 1,
     "deplacement": "1 D",
     "portee": "1 D",
-    "effet": "Actif : infectez une case située à 3 cases ou moins de ce pion.",
+    "effet": "Actif : infecte une case située à 3 cases ou moins de ce pion.",
     "types": [
       "Corrompu",
       "Mage"
@@ -161,7 +167,7 @@
   },
   {
     "id": "hera-arpenteur-de-la-fange",
-    "nom": "Arpenteur de la fange",
+    "nom": "Guerrier Zal'Dry",
     "deck": "Héra",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -170,11 +176,11 @@
       "hera": 3
     },
     "cout_faveurs_texte": "3",
-    "atk": 3,
+    "atk": 4,
     "pv": 2,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : gagne +1 ATK et +1 PV chaque fois qu'il entre sur une case infectée (maximum +4).",
+    "effet": "Passif : gagne +1 PV chaque fois qu'il entre sur une case infectée.",
     "types": [
       "Corrompu",
       "Guerrier"
@@ -185,7 +191,7 @@
     ],
     "exemplaires": 3,
     "statut": "Nommé",
-    "note": "Deuxième « Guerrier » de ta feuille, renommé. Plafond +4 ajouté."
+    "note": ""
   },
   {
     "id": "hera-assassin-rouge",
@@ -217,7 +223,7 @@
   },
   {
     "id": "hera-mage-de-sang",
-    "nom": "Mage de sang",
+    "nom": "Archer de sang",
     "deck": "Héra",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -228,14 +234,14 @@
     "cout_faveurs_texte": "3",
     "atk": 3,
     "pv": 2,
-    "deplacement": "3 D",
-    "portee": "3 D",
-    "effet": "Actif : infligez 3 dégâts à un pion allié pour soigner 3 PV à un autre pion allié.",
+    "deplacement": "1 H V",
+    "portee": "4 H V",
+    "effet": "Passif : lorsque ce pion élimine un pion adverse, sa case devient infecté.",
     "types": [
       "Corrompu",
       "Mage"
     ],
-    "archetype": "Renard",
+    "archetype": "Archer",
     "decks": [
       "Héra"
     ],
@@ -245,7 +251,7 @@
   },
   {
     "id": "hera-chair-recousue",
-    "nom": "Chair recousue",
+    "nom": "Sac de chair",
     "deck": "Héra",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -255,11 +261,11 @@
       "filitus": 1
     },
     "cout_faveurs_texte": "1 Héra + 1 Fil",
-    "atk": 2,
-    "pv": 3,
-    "deplacement": "2 H V",
+    "atk": 0,
+    "pv": 10,
+    "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : Riposte.\nPassif : au début de votre tour, se soigne de 1 PV.",
+    "effet": "Actif : s'inflige 2 dégâts pour soigner un pion allié de 2 PV.",
     "types": [
       "Corrompu"
     ],
@@ -280,14 +286,14 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 1
+      "hera": 2
     },
-    "cout_faveurs_texte": "1",
+    "cout_faveurs_texte": "2",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Infligez 3 dégâts à un pion non Corrompu ; sa case devient infectée.",
+    "effet": "Infligez 3 dégâts à un pion ou empereur. S'il meurt, la case devient infecté.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -299,7 +305,7 @@
   },
   {
     "id": "hera-fievre",
-    "nom": "Fièvre",
+    "nom": "Pandémie",
     "deck": "Héra",
     "rarete": "Commun",
     "categorie": "Sort",
@@ -312,7 +318,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Le pion adverse ciblé perd 1 PV au début de chacun de ses 3 prochains tours.",
+    "effet": "Infecte trois cases.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -337,7 +343,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un pion ou Empereur allié gagne Rapide.",
+    "effet": "Un pion ou Empereur allié gagne Rapide et Riposte.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -362,7 +368,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Lancez 1d12 : le pion ciblé gagne le mot-clé correspondant ; s'il l'a déjà, il gagne +1 ATK et +1 PV. Il devient Corrompu et perd ses autres types.\n1 Rapide / 2 Riposte / 3 Bouclier / 4 Camouflage / 5 Vol / 6 Explosif / 7 Double attaque / 8 Scan / 9 Rayon X / 10 Ancré / 11 Blindé / 12 Magnétique",
+    "effet": "Octroie un mot-clé aléatoire à un pion ; s'il l'a déjà, il gagne +1 ATK et +1 PV.\nIl devient Corrompu et perd ses autres types.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -374,7 +380,7 @@
   },
   {
     "id": "hera-edit-d-hera",
-    "nom": "Édit d'Héra",
+    "nom": "L'ère d'Héra",
     "deck": "Héra",
     "rarete": "Commun",
     "categorie": "Sort",
@@ -424,7 +430,7 @@
   },
   {
     "id": "hera-maree-de-goules",
-    "nom": "Marée de goules",
+    "nom": "Renfort Zal'Dry",
     "deck": "Héra",
     "rarete": "Commun",
     "categorie": "Sort",
@@ -437,7 +443,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Invoque 2 jetons Goule sur votre zone de déploiement.",
+    "effet": "Invoque 2 jetons Zal'Dry sur votre zone de déploiement.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -463,7 +469,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Reprenez en main un pion Corrompu de votre cimetière, puis infectez une case.",
+    "effet": "Octroie +1ATK et +1PV à tous vos pions et empereurs.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -476,7 +482,7 @@
   },
   {
     "id": "hera-chapelle-des-goules",
-    "nom": "Chapelle des goules",
+    "nom": "Terreur",
     "deck": "Héra",
     "rarete": "Commun",
     "categorie": "Bâtiment",
@@ -487,7 +493,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : payez 2 faveurs Héra pour invoquer un jeton Goule.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : payez 2 faveurs Héra pour invoquer un jeton Zal'Dry.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -510,7 +516,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : sacrifiez un de vos pions pour piocher une carte du deck de votre choix.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : sacrifiez un de vos pions pour piocher une carte d'un deck aléatoire",
     "types": [],
     "archetype": null,
     "decks": [
@@ -556,7 +562,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 reroll.\nActif : un pion ou Empereur allié gagne +1 ATK.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : un pion ou Empereur allié gagne +1 ATK.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -579,7 +585,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 reroll.\nActif : infligez 1 dégât à un Empereur de votre choix pour gagner 2 faveurs Héra.",
+    "effet": "Passif : au début de votre tour, gagnez 1 reroll.\nActif : infligez 1 dégât à l'un de vos Empereurs pour gagner 2 faveurs aléatoires.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -597,14 +603,14 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 5
+      "hera": 6
     },
-    "cout_faveurs_texte": "5",
+    "cout_faveurs_texte": "6",
     "atk": 1,
     "pv": 3,
     "deplacement": "4 H V D",
     "portee": "1 H V",
-    "effet": "Passif : les cases par lesquelles ce pion passe deviennent infectées pour le reste de la partie.",
+    "effet": "Passif : les cases par lesquelles ce pion passe deviennent infectées pour le reste de la partie.\nPassif : Vol.",
     "types": [
       "Corrompu",
       "Bête"
@@ -619,7 +625,7 @@
   },
   {
     "id": "hera-molosse-pestilent",
-    "nom": "Molosse pestilent",
+    "nom": "Bête d'Hépo",
     "deck": "Héra",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -632,7 +638,7 @@
     "pv": 4,
     "deplacement": "3 H V",
     "portee": "1 H V",
-    "effet": "Passif : un pion blessé par le Molosse perd aussi 1 PV au début de son prochain tour.",
+    "effet": "Passif : Rapide, Vol\nActif : Peut se déplacer de nouveau.",
     "types": [
       "Corrompu",
       "Bête"
@@ -647,7 +653,7 @@
   },
   {
     "id": "hera-enfant-de-la-fange",
-    "nom": "Enfant de la fange",
+    "nom": "Le fléau - Maladie vivante",
     "deck": "Héra",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -660,22 +666,22 @@
     "pv": "X",
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : à son arrivée, ses ATK et PV deviennent égaux au nombre de cases infectées sur le plateau (maximum 8).",
+    "effet": "Passif : à son arrivée, son ATK et PV deviennent égaux aux nombres de cases infectées sur le plateau.",
     "types": [
       "Corrompu",
-      "Guerrier"
+      "Aberration"
     ],
     "archetype": "Guerrier",
     "decks": [
       "Héra"
     ],
     "exemplaires": 2,
-    "statut": "Plafonné",
-    "note": "Plafond 8 ajouté."
+    "statut": "",
+    "note": ""
   },
   {
     "id": "hera-flagellant",
-    "nom": "Flagellant",
+    "nom": "Amélia Rasdera",
     "deck": "Héra",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -685,13 +691,13 @@
     },
     "cout_faveurs_texte": "3",
     "atk": 1,
-    "pv": 3,
-    "deplacement": "3 D",
+    "pv": 1,
+    "deplacement": "2 D",
     "portee": "3 D",
-    "effet": "Actif : infligez 2 dégâts à votre Empereur pour que ce pion gagne +3 ATK et +3 PV.",
+    "effet": "Actif : infligez 3 dégâts à votre Empereur pour que ce pion gagne +3 ATK et +3 PV.",
     "types": [
       "Corrompu",
-      "Mage"
+      "Bête"
     ],
     "archetype": "Renard",
     "decks": [
@@ -703,7 +709,7 @@
   },
   {
     "id": "hera-revenant",
-    "nom": "Revenant",
+    "nom": "Recousue",
     "deck": "Héra",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -720,7 +726,7 @@
     "effet": "Passif : lorsque ce pion meurt, il retourne dans votre main.",
     "types": [
       "Corrompu",
-      "Guerrier"
+      "Aberration"
     ],
     "archetype": "Guerrier",
     "decks": [
@@ -747,7 +753,7 @@
     "pv": 2,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : Double attaque.\nPassif : chaque attaque repousse la cible d'une case.",
+    "effet": "Passif : Double attaque.\nPassif : chaque attaque repousse la cible d'une case et fait avancer ce pion d'une case.",
     "types": [
       "Corrompu",
       "Bête"
@@ -763,7 +769,7 @@
   },
   {
     "id": "hera-augure-des-charognes",
-    "nom": "Augure des charognes",
+    "nom": "Ba'Hal, lieutenant Zal'Dry",
     "deck": "Héra",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -777,10 +783,10 @@
     "pv": 3,
     "deplacement": "1 D",
     "portee": "3 D",
-    "effet": "Passif : une fois par tour, quand un pion meurt sur une case infectée, piochez une carte.",
+    "effet": "Actif : Invoque un jeton Zal'Dry dans votre zone de déploiement.",
     "types": [
       "Corrompu",
-      "Mage"
+      "Zal'Dry"
     ],
     "archetype": "Renard",
     "decks": [
@@ -793,20 +799,20 @@
   },
   {
     "id": "hera-peste-noire",
-    "nom": "Peste noire",
+    "nom": "Scarification",
     "deck": "Héra",
     "rarete": "Rare",
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 4
+      "hera": 3
     },
-    "cout_faveurs_texte": "4",
+    "cout_faveurs_texte": "3",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Infligez 2 dégâts à tous les pions non Corrompus du plateau.",
+    "effet": "Octroie le passif suivant à votre empereur :\n\"à chaque fois que ce pion subit des dégâts, pioche une carte\".",
     "types": [],
     "archetype": null,
     "decks": [
@@ -818,15 +824,15 @@
   },
   {
     "id": "hera-resurrection-impie",
-    "nom": "Résurrection impie",
+    "nom": "Clonage",
     "deck": "Héra",
     "rarete": "Rare",
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 5
+      "hera": 7
     },
-    "cout_faveurs_texte": "5",
+    "cout_faveurs_texte": "7",
     "atk": null,
     "pv": null,
     "deplacement": null,
@@ -874,9 +880,9 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 6
+      "hera": 8
     },
-    "cout_faveurs_texte": "6",
+    "cout_faveurs_texte": "8",
     "atk": null,
     "pv": null,
     "deplacement": null,
@@ -907,7 +913,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Pendant le prochain tour de votre adversaire, c'est vous qui effectuez ses déplacements.",
+    "effet": "Tous vos pions avancent de 3 cases.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -920,20 +926,20 @@
   },
   {
     "id": "hera-puits-des-engeances",
-    "nom": "Puits des engeances",
+    "nom": "Portail de Morgul",
     "deck": "Héra",
     "rarete": "Rare",
     "categorie": "Bâtiment",
-    "cout_dollars": 2,
+    "cout_dollars": 4,
     "cout_faveurs": {
-      "hera": 3
+      "hera": 1
     },
-    "cout_faveurs_texte": "3",
+    "cout_faveurs_texte": "1",
     "atk": null,
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : invoque un jeton Engeance sur votre zone de déploiement, dans la colonne de ce bâtiment.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : invoque un jeton Être du néant sur votre zone de déploiement, dans la colonne de ce bâtiment. L'Être du néant est une 4/3 avec Vol et Bouclier.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -945,20 +951,20 @@
   },
   {
     "id": "hera-ossuaire-d-hera",
-    "nom": "Ossuaire d'Héra",
+    "nom": "Portail de Rasdanar",
     "deck": "Héra",
     "rarete": "Rare",
     "categorie": "Bâtiment",
-    "cout_dollars": 2,
+    "cout_dollars": 4,
     "cout_faveurs": {
-      "hera": 2
+      "hera": 1
     },
-    "cout_faveurs_texte": "2",
+    "cout_faveurs_texte": "1",
     "atk": null,
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : payez 3 faveurs Héra pour piocher le premier pion Corrompu du deck Héra.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : payez 8 faveurs Héra pour piocher le premier pion d'un deck aléatoire et l'invoquer gratuitement dans votre zone de déploiement.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -970,11 +976,11 @@
   },
   {
     "id": "hera-scriptorium-pestifere",
-    "nom": "Scriptorium pestiféré",
+    "nom": "Cité Rouge",
     "deck": "Héra",
     "rarete": "Rare",
     "categorie": "Bâtiment",
-    "cout_dollars": 2,
+    "cout_dollars": 3,
     "cout_faveurs": {
       "hera": 1,
       "khim_tay": 1
@@ -984,7 +990,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra ou Khim Tay.\nActif : reprenez en main un pion Corrompu de votre cimetière ; il coûte 1 faveur de plus.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra ou Khim Tay.\nActif : reprenez en main un pion aléatoire de votre cimetière ; il coûte 1 faveur de plus.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -997,11 +1003,11 @@
   },
   {
     "id": "hera-hospice-des-lepreux",
-    "nom": "Hospice des lépreux",
+    "nom": "Framansia",
     "deck": "Héra",
     "rarete": "Rare",
     "categorie": "Bâtiment",
-    "cout_dollars": 2,
+    "cout_dollars": 3,
     "cout_faveurs": {
       "hera": 1,
       "filitus": 1
@@ -1011,7 +1017,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra ou Filitus.\nActif : soignez 2 PV à un pion Corrompu allié.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra ou Filitus.\nActif : soigne un pion ou empereur d'autant que vous avez de pion.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1080,27 +1086,29 @@
   },
   {
     "id": "hera-rosariel-mere-des-goules",
-    "nom": "Rosariel, mère des goules",
+    "nom": "Za'Lelelele",
     "deck": "Héra",
     "rarete": "Épique",
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 6
+      "hera": 4,
+      "khim_tay": 4
     },
-    "cout_faveurs_texte": "6",
-    "atk": 2,
-    "pv": 5,
-    "deplacement": "2 H V",
+    "cout_faveurs_texte": "4 Héra + 4 Khim",
+    "atk": 1,
+    "pv": 7,
+    "deplacement": "2 D",
     "portee": "1 H V",
-    "effet": "Passif : vos jetons Goule ont +1 ATK et +1 PV.\nActif : invoque 2 jetons Goule.",
+    "effet": "Passif : vos jetons Zal'Dry ont +1 ATK et +1 PV.\nActif : invoque 2 jetons Zal'Dry.",
     "types": [
-      "Demi-dieu",
-      "Corrompu"
+      "Naä Dry",
+      "Mage"
     ],
-    "archetype": null,
+    "archetype": "Renard",
     "decks": [
-      "Héra"
+      "Héra",
+      "Khim Tay"
     ],
     "exemplaires": 1,
     "statut": "Complété",
@@ -1108,23 +1116,23 @@
   },
   {
     "id": "hera-amalgame-des-damnes",
-    "nom": "Amalgame des damnés",
+    "nom": "Cauchemar",
     "deck": "Héra",
     "rarete": "Épique",
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 5
+      "hera": 8
     },
-    "cout_faveurs_texte": "5",
+    "cout_faveurs_texte": "8",
     "atk": "X",
     "pv": "X",
-    "deplacement": "2 H V",
+    "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : à son arrivée, ses ATK et PV deviennent égaux au nombre de pions dans votre cimetière (maximum 10).\nPassif : Camouflage.",
+    "effet": "Passif : à son arrivée, ses ATK et PV deviennent égaux au nombre de pions dans les cimetières (le votre et celui de votre adversaire).\nPassif : Ancré.",
     "types": [
       "Corrompu",
-      "Bête"
+      "Dieu"
     ],
     "archetype": "Colosse",
     "decks": [
@@ -1136,28 +1144,30 @@
   },
   {
     "id": "hera-la-bete-de-la-lande",
-    "nom": "La Bête de la lande",
+    "nom": "Ymrid - Roi de l'ancien Empire Huvry'Or",
     "deck": "Héra",
     "rarete": "Épique",
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 3,
-      "renanda": 3
+      "filitus": 1,
+      "hera": 1,
+      "renanda": 1
     },
-    "cout_faveurs_texte": "3 Héra + 3 Ren",
-    "atk": 5,
+    "cout_faveurs_texte": "1 Héra + 1 Fil + 1 Ren",
+    "atk": 4,
     "pv": 3,
-    "deplacement": "4 H V",
+    "deplacement": "4 H V D",
     "portee": "1 H V",
-    "effet": "Passif : Rapide, Vol.\nPassif : les cases qu'elle traverse deviennent infectées.",
+    "effet": "Passif : Rapide, Vol, Riposte.",
     "types": [
       "Corrompu",
-      "Bête"
+      "Huvry'Or"
     ],
     "archetype": "Berserker",
     "decks": [
       "Héra",
+      "Filitus",
       "Renanda"
     ],
     "exemplaires": 1,
@@ -1165,40 +1175,8 @@
     "note": "Inspirée de la Bête immonde."
   },
   {
-    "id": "hera-cauchemar",
-    "nom": "Cauchemar",
-    "deck": "Héra",
-    "rarete": "Épique",
-    "categorie": "Pion",
-    "cout_dollars": 0,
-    "cout_faveurs": {
-      "hera": 2,
-      "khim_tay": 2,
-      "renanda": 2
-    },
-    "cout_faveurs_texte": "2 Héra + 2 Khim + 2 Ren",
-    "atk": 4,
-    "pv": 4,
-    "deplacement": "L",
-    "portee": "1 H V",
-    "effet": "Passif : Camouflage.\nActif : échangez de place avec un pion adverse situé sur une case infectée.",
-    "types": [
-      "Demi-dieu",
-      "Corrompu"
-    ],
-    "archetype": "Cavalier",
-    "decks": [
-      "Héra",
-      "Khim Tay",
-      "Renanda"
-    ],
-    "exemplaires": 1,
-    "statut": "Complété",
-    "note": "Nom de ta feuille, effet ajouté."
-  },
-  {
     "id": "hera-elu-d-hera",
-    "nom": "Élu d'Héra",
+    "nom": "Umburz, la contagion",
     "deck": "Héra",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1207,11 +1185,11 @@
       "hera": 4
     },
     "cout_faveurs_texte": "4",
-    "atk": 2,
+    "atk": 3,
     "pv": 6,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Actif : lancez 1d12 et gagnez le mot-clé correspondant (table de l'Élixir de corruption) ; s'il est déjà acquis, +1 ATK et +1 PV.",
+    "effet": "Passif : Peut utiliser son actif une fois supplémentaire.\nActif : Infecte une case sur le plateau.",
     "types": [
       "Corrompu"
     ],
@@ -1333,11 +1311,11 @@
   },
   {
     "id": "hera-cathedrale-d-hera",
-    "nom": "Cathédrale d'Héra",
+    "nom": "Lune rouge",
     "deck": "Héra",
     "rarete": "Épique",
     "categorie": "Bâtiment",
-    "cout_dollars": 3,
+    "cout_dollars": 5,
     "cout_faveurs": {
       "hera": 5
     },
@@ -1358,11 +1336,11 @@
   },
   {
     "id": "hera-gibet-des-rois",
-    "nom": "Gibet des rois",
+    "nom": "Cité de Sang",
     "deck": "Héra",
     "rarete": "Épique",
     "categorie": "Bâtiment",
-    "cout_dollars": 3,
+    "cout_dollars": 5,
     "cout_faveurs": {
       "hera": 5
     },
@@ -1380,5 +1358,33 @@
     "exemplaires": 1,
     "statut": "Nouveau",
     "note": "Ancienne Invention finale (3 → 2 dégâts)."
+  },
+  {
+    "id": "khim-tay-za-lelelele",
+    "nom": "Rosariel, l'enfant maudit",
+    "deck": "Héra",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "hera": 4
+    },
+    "cout_faveurs_texte": "4",
+    "atk": 5,
+    "pv": 2,
+    "deplacement": "2 H V",
+    "portee": "2 H V",
+    "effet": "Actif : inflige 3 points de dégâts à un pion ou empereur (vous compris) aléatoire sauf ce pion.",
+    "types": [
+      "Demi-dieu",
+      "Mage"
+    ],
+    "archetype": null,
+    "decks": [
+      "Héra"
+    ],
+    "exemplaires": 1,
+    "statut": "Complété",
+    "note": ""
   }
 ]

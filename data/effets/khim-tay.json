@@ -980,45 +980,6 @@
       }
     ]
   },
-  "khim-tay-za-lelelele": {
-    "statut": "traduite",
-    "empreinte": "d1cea6b0",
-    "mots_cles": [],
-    "capacites": [
-      {
-        "declencheur": "aura",
-        "effets": [
-          {
-            "brique": "immunite",
-            "cible": {
-              "qui": "tous",
-              "objet": "pion",
-              "camp": "allie"
-            },
-            "degats": "cases_infectees"
-          }
-        ]
-      },
-      {
-        "declencheur": "actif",
-        "effets": [
-          {
-            "brique": "infecter",
-            "cases": {
-              "qui": "tous",
-              "objet": "case",
-              "adjacente_a": {
-                "qui": "choix",
-                "objet": "pion",
-                "camp": "adverse",
-                "zone": "portee"
-              }
-            }
-          }
-        ]
-      }
-    ]
-  },
   "khim-tay-sarar": {
     "statut": "traduite",
     "empreinte": "90c9f427",
@@ -1240,5 +1201,31 @@
       }
     ],
     "reponse": "Je confirme ton interprétation."
+  },
+  "hera-cauchemar": {
+    "statut": "traduite",
+    "empreinte": "066048e8",
+    "mots_cles": [
+      "Camouflage"
+    ],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "echanger_position",
+            "a": "soi",
+            "b": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "adverse",
+              "filtre": {
+                "infectee": true
+              }
+            }
+          }
+        ]
+      }
+    ]
   }
 }

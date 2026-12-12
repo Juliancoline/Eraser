@@ -6,13 +6,15 @@
     "rarete": "Commun",
     "categorie": "Pion",
     "cout_dollars": 0,
-    "cout_faveurs": {},
-    "cout_faveurs_texte": "0",
+    "cout_faveurs": {
+      "filitus": 1
+    },
+    "cout_faveurs_texte": "1",
     "atk": 2,
     "pv": 4,
     "deplacement": "3 H V",
     "portee": "1 H V",
-    "effet": "Passif : se soigne de 2 PV chaque fois qu'il élimine un pion.",
+    "effet": "Passif : lorsque ce pion meurt invoque à son emplacement un token arbre.",
     "types": [
       "Humain",
       "Chevalier"
@@ -32,13 +34,15 @@
     "rarete": "Commun",
     "categorie": "Pion",
     "cout_dollars": 0,
-    "cout_faveurs": {},
-    "cout_faveurs_texte": "0",
+    "cout_faveurs": {
+      "filitus": 1
+    },
+    "cout_faveurs_texte": "1",
     "atk": 4,
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : lorsque ce pion meurt, soignez 2 PV à un pion allié adjacent.",
+    "effet": "Passif : Blindé",
     "types": [
       "Humain",
       "Guerrier"
@@ -58,13 +62,15 @@
     "rarete": "Commun",
     "categorie": "Pion",
     "cout_dollars": 0,
-    "cout_faveurs": {},
-    "cout_faveurs_texte": "0",
+    "cout_faveurs": {
+      "filitus": 1
+    },
+    "cout_faveurs_texte": "1",
     "atk": 2,
     "pv": 1,
     "deplacement": "1 H V",
     "portee": "4 H V",
-    "effet": "Actif : soignez 1 PV à un pion allié à portée.",
+    "effet": "Actif : soigne 1 PV à un pion ou empereur allié.",
     "types": [
       "Humain",
       "Archer"
@@ -143,25 +149,25 @@
       "filitus": 2
     },
     "cout_faveurs_texte": "2",
-    "atk": 3,
-    "pv": 3,
+    "atk": 0,
+    "pv": 8,
     "deplacement": 0,
-    "portee": "6 H V",
-    "effet": "Passif : inflige +2 dégâts aux bâtiments et aux pions bâtiments.",
+    "portee": 0,
+    "effet": "Passif : Magnétique.",
     "types": [
       "Pion bâtiment"
     ],
-    "archetype": "Tireur d'élite",
+    "archetype": null,
     "decks": [
       "Filitus"
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": "Arme de siège (Feuille 4)."
+    "note": ""
   },
   {
     "id": "filitus-golem-de-pierre",
-    "nom": "Golem de pierre",
+    "nom": "Paladin de lumière",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -201,7 +207,7 @@
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : Riposte.",
+    "effet": "Passif : Bouclier.",
     "types": [
       "Humain"
     ],
@@ -228,7 +234,7 @@
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : vos autres pions ont +1 PV. Ce bonus ne se cumule pas avec celui d'un autre Porte-étendard.",
+    "effet": "Passif : vos autres pions et empereurs ont +2 PV.",
     "types": [
       "Humain"
     ],
@@ -242,24 +248,23 @@
   },
   {
     "id": "filitus-medecin-de-peste",
-    "nom": "Médecin de peste",
+    "nom": "Nouveau Huvry'Or",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 1,
+      "filitus": 2,
       "hera": 1
     },
-    "cout_faveurs_texte": "1 Fil + 1 Héra",
+    "cout_faveurs_texte": "2 Fil + 1 Héra",
     "atk": 1,
-    "pv": 3,
+    "pv": 1,
     "deplacement": "1 D",
     "portee": "1 D",
-    "effet": "Actif : retirez l'infection d'une case adjacente et soignez 2 PV à un pion allié.",
+    "effet": "Passif : gagne +1ATK et +1PV pour chaque pion alliée qui meurt.",
     "types": [
-      "Humain",
-      "Mage"
+      "Huvry'Or"
     ],
     "archetype": "Renard",
     "decks": [
@@ -268,7 +273,7 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": "Contre naturel des cases infectées d'Héra."
+    "note": ""
   },
   {
     "id": "filitus-benediction",
@@ -297,20 +302,20 @@
   },
   {
     "id": "filitus-priere-de-guerison",
-    "nom": "Prière de guérison",
+    "nom": "Forêt",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 1
+      "filitus": 2
     },
-    "cout_faveurs_texte": "1",
+    "cout_faveurs_texte": "2",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Soignez 3 PV à un pion ou Empereur allié.",
+    "effet": "Invoque deux jeton arbres.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -347,18 +352,20 @@
   },
   {
     "id": "filitus-moisson",
-    "nom": "Moisson",
+    "nom": "Floraison",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Sort",
     "cout_dollars": 0,
-    "cout_faveurs": {},
-    "cout_faveurs_texte": "0",
+    "cout_faveurs": {
+      "filitus": 2
+    },
+    "cout_faveurs_texte": "2",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Gagnez 2 faveurs Filitus.",
+    "effet": "Gagne 4 faveurs aléatoires.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -370,9 +377,9 @@
   },
   {
     "id": "filitus-paix-de-filitus",
-    "nom": "Paix de Filitus",
+    "nom": "L'ère de Filitus",
     "deck": "Filitus",
-    "rarete": "Commun",
+    "rarete": "Rare",
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
@@ -389,7 +396,7 @@
     "decks": [
       "Filitus"
     ],
-    "exemplaires": 3,
+    "exemplaires": 2,
     "statut": "Nouveau",
     "note": "Ancienne Utopie."
   },
@@ -408,7 +415,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Soignez 2 PV à tous vos pions et bâtiments, puis piochez une carte.",
+    "effet": "Soignez 2 PV à tous vos pions, bâtiments et empereur, puis piochez une carte.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -433,7 +440,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un pion ou Empereur allié gagne Camouflage.",
+    "effet": "Un pion ou Empereur allié gagne Blindé, Magnétique.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -445,7 +452,7 @@
   },
   {
     "id": "filitus-vu-de-silence",
-    "nom": "Vœu de silence",
+    "nom": "Inflation",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Sort",
@@ -459,7 +466,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Regardez la main de votre adversaire ; un de vos pions gagne Bouclier.",
+    "effet": "Les cartes de votre adversaire coute +2$ jusqu'au prochain tour.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -472,7 +479,7 @@
   },
   {
     "id": "filitus-hospice-de-filitus",
-    "nom": "Hospice de Filitus",
+    "nom": "Arfia",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Bâtiment",
@@ -483,7 +490,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez X faveurs Filitus pour soigner X PV à un pion allié.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez X faveurs Filitus pour soigner X PV à un pion ou empereur allié.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -495,7 +502,7 @@
   },
   {
     "id": "filitus-jardin-du-cloitre",
-    "nom": "Jardin du cloître",
+    "nom": "Staria",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Bâtiment",
@@ -506,7 +513,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 3 faveurs Filitus pour piocher une carte.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 2 faveurs Filitus pour piocher une carte.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -518,7 +525,7 @@
   },
   {
     "id": "filitus-puits-benit",
-    "nom": "Puits bénit",
+    "nom": "Temple des Dix",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Bâtiment",
@@ -529,7 +536,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : soignez 1 PV à votre Empereur.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payer 1, 2 ou 3 pour obtenir autant d'une faveurs aléatoire autre que Filitus.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -541,7 +548,7 @@
   },
   {
     "id": "filitus-forge-sacree",
-    "nom": "Forge sacrée",
+    "nom": "Honneur",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Bâtiment",
@@ -552,7 +559,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 reroll.\nActif : un pion ou Empereur allié gagne +1 ATK et +1 PV.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 $.\nActif : octroie à un pion ou Empereur allié +1 ATK et +1 PV.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -575,7 +582,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 reroll.\nPassif : vos bâtiments ont +3 PV.",
+    "effet": "Passif : au début de votre tour, gagnez 1 reroll.\nPassif : au début de votre tour, soigne tous vos bâtiments de 2 PV.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -614,7 +621,7 @@
   },
   {
     "id": "filitus-titan-d-airain",
-    "nom": "Titan d'airain",
+    "nom": "Moxya des larmes",
     "deck": "Filitus",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -623,21 +630,21 @@
       "filitus": 4
     },
     "cout_faveurs_texte": "4",
-    "atk": "X",
-    "pv": "2X",
-    "deplacement": "1 H V",
-    "portee": "1 H V",
-    "effet": "Passif : à son arrivée, X devient égal au nombre de bâtiments et de pions bâtiments que vous contrôlez.",
+    "atk": 2,
+    "pv": 2,
+    "deplacement": "1 H V D",
+    "portee": "1 H V D",
+    "effet": "Passif : vos tokens arbres ont +3PV\nActif : invoque un token arbre.",
     "types": [
-      "Golem"
+      "Humain"
     ],
-    "archetype": "Colosse",
+    "archetype": null,
     "decks": [
       "Filitus"
     ],
     "exemplaires": 2,
     "statut": "Modifié",
-    "note": "Ancien Titan mécanique. PV doublés (2X) pour qu'il tienne son rôle de mur."
+    "note": "Le token arbre est un pion bâtiment. "
   },
   {
     "id": "filitus-trebuchet",
@@ -650,13 +657,13 @@
       "filitus": 4
     },
     "cout_faveurs_texte": "4",
-    "atk": 4,
-    "pv": 4,
-    "deplacement": 0,
-    "portee": "7 H V",
+    "atk": 2,
+    "pv": 1,
+    "deplacement": "1 H",
+    "portee": "7-8 H V",
     "effet": "Passif : Rayon X.\nPassif : ses dégâts aux bâtiments sont doublés.",
     "types": [
-      "Pion bâtiment"
+      "Engin de siège"
     ],
     "archetype": "Tireur d'élite",
     "decks": [
@@ -668,7 +675,7 @@
   },
   {
     "id": "filitus-abbesse-de-filitus",
-    "nom": "Abbesse de Filitus",
+    "nom": "Tehual - Messager des dieux",
     "deck": "Filitus",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -696,7 +703,7 @@
   },
   {
     "id": "filitus-percepteur-de-la-dime",
-    "nom": "Percepteur de la dîme",
+    "nom": "Erik De Fontaine",
     "deck": "Filitus",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -725,21 +732,21 @@
   },
   {
     "id": "filitus-martyr",
-    "nom": "Martyr",
+    "nom": "Grâce",
     "deck": "Filitus",
     "rarete": "Rare",
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
       "filitus": 2,
-      "hera": 1
+      "hera": 2
     },
-    "cout_faveurs_texte": "2 Fil + 1 Héra",
+    "cout_faveurs_texte": "2 Fil + 2 Héra",
     "atk": 1,
     "pv": 6,
-    "deplacement": "1 H V",
+    "deplacement": "2 H V D",
     "portee": "1 H V",
-    "effet": "Passif : les dégâts subis par les pions alliés adjacents sont subis par le Martyr à leur place.",
+    "effet": "Passif : les dégâts subis par les pions alliés adjacents sont subis par ce pion à leur place.",
     "types": [
       "Humain"
     ],
@@ -754,7 +761,7 @@
   },
   {
     "id": "filitus-colosse-aux-chaines",
-    "nom": "Colosse aux chaînes",
+    "nom": "Capitaine Kraes Miakrevi",
     "deck": "Filitus",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -764,15 +771,15 @@
       "renanda": 2
     },
     "cout_faveurs_texte": "2 Fil + 2 Ren",
-    "atk": 1,
+    "atk": 2,
     "pv": 5,
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Magnétique.\nActif : attirez un pion jusqu'à 5 cases en ligne droite.",
     "types": [
-      "Golem"
+      "Nash'Lir"
     ],
-    "archetype": "Gardien",
+    "archetype": null,
     "decks": [
       "Filitus",
       "Renanda"
@@ -783,7 +790,7 @@
   },
   {
     "id": "filitus-treve-sacree",
-    "nom": "Trêve sacrée",
+    "nom": "Trêve",
     "deck": "Filitus",
     "rarete": "Rare",
     "categorie": "Sort",
@@ -835,13 +842,13 @@
     "id": "filitus-reconstruction",
     "nom": "Reconstruction",
     "deck": "Filitus",
-    "rarete": "Rare",
+    "rarete": "Commun",
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 2
+      "filitus": 4
     },
-    "cout_faveurs_texte": "2",
+    "cout_faveurs_texte": "4",
     "atk": null,
     "pv": null,
     "deplacement": null,
@@ -852,7 +859,7 @@
     "decks": [
       "Filitus"
     ],
-    "exemplaires": 2,
+    "exemplaires": 3,
     "statut": "Nouveau",
     "note": "Ancienne Terra formation."
   },
@@ -910,20 +917,20 @@
   },
   {
     "id": "filitus-bosquet-sacre",
-    "nom": "Bosquet sacré",
+    "nom": "Premier Arbre",
     "deck": "Filitus",
     "rarete": "Rare",
     "categorie": "Bâtiment",
-    "cout_dollars": 2,
+    "cout_dollars": 4,
     "cout_faveurs": {
-      "filitus": 2
+      "filitus": 1
     },
-    "cout_faveurs_texte": "2",
+    "cout_faveurs_texte": "1",
     "atk": null,
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 3 faveurs Filitus pour invoquer un jeton Arbre-gardien sur votre moitié du plateau.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 3 faveurs Filitus pour invoquer un jeton Arbre sur votre moitié du plateau.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -935,15 +942,15 @@
   },
   {
     "id": "filitus-maison-des-batisseurs",
-    "nom": "Maison des bâtisseurs",
+    "nom": "Belleville",
     "deck": "Filitus",
     "rarete": "Rare",
     "categorie": "Bâtiment",
-    "cout_dollars": 2,
+    "cout_dollars": 4,
     "cout_faveurs": {
-      "filitus": 2
+      "filitus": 1
     },
-    "cout_faveurs_texte": "2",
+    "cout_faveurs_texte": "1",
     "atk": null,
     "pv": 10,
     "deplacement": null,
@@ -960,11 +967,11 @@
   },
   {
     "id": "filitus-archives-du-cloitre",
-    "nom": "Archives du cloître",
+    "nom": "Mer des Hommes",
     "deck": "Filitus",
     "rarete": "Rare",
     "categorie": "Bâtiment",
-    "cout_dollars": 2,
+    "cout_dollars": 3,
     "cout_faveurs": {
       "filitus": 1,
       "khim_tay": 1
@@ -974,7 +981,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus ou Khim Tay.\nActif : regardez les 3 premières cartes d'un deck et remettez-les dans l'ordre de votre choix.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus ou Khim Tay.\nActif : défausse une carte de votre main pour défausser une carte aléatoire de votre adversaire.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -987,11 +994,11 @@
   },
   {
     "id": "filitus-sanatorium-des-fievres",
-    "nom": "Sanatorium des fièvres",
+    "nom": "SangRoyal",
     "deck": "Filitus",
     "rarete": "Rare",
     "categorie": "Bâtiment",
-    "cout_dollars": 2,
+    "cout_dollars": 3,
     "cout_faveurs": {
       "filitus": 1,
       "hera": 1
@@ -1014,7 +1021,7 @@
   },
   {
     "id": "filitus-le-moissonneur-d-airain",
-    "nom": "Le Moissonneur d'airain",
+    "nom": "Rodrygue IV Roi des hommes",
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1029,7 +1036,8 @@
     "portee": "1 H V D",
     "effet": "Passif : Riposte, Bouclier, Blindé.\nActif : regagne Bouclier.",
     "types": [
-      "Golem"
+      "Humain",
+      "Paladin"
     ],
     "archetype": "Colosse",
     "decks": [
@@ -1041,7 +1049,7 @@
   },
   {
     "id": "filitus-compagnon-d-airain",
-    "nom": "Compagnon d'airain",
+    "nom": "Colette du bois",
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1054,9 +1062,10 @@
     "pv": 1,
     "deplacement": "1 H V D",
     "portee": "1 H V D",
-    "effet": "Passif : chaque fois qu'un autre pion allié est soigné ou attaque, gagne +1 ATK et +1 PV.\nActif : transfère tous ses bonus à un pion allié adjacent.",
+    "effet": "Passif : Dès qu'un autre pion allié gagne de l'attaque ou des PV, ce pion pagne +1ATK et +1PV.\nActif : transfère tous ses bonus à un pion allié adjacent.",
     "types": [
-      "Golem"
+      "Humain",
+      "Sorcière"
     ],
     "archetype": null,
     "decks": [
@@ -1068,7 +1077,7 @@
   },
   {
     "id": "filitus-l-elue",
-    "nom": "L'Élue",
+    "nom": "Eraserias - Père des Gardiens",
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1081,9 +1090,9 @@
     "pv": 1,
     "deplacement": 0,
     "portee": 0,
-    "effet": "Passif : ne peut ni attaquer ni se déplacer.\nPassif : gagne +1 ATK et +1 PV chaque fois qu'un pion allié est soigné.\nActif : si elle a au moins 20 ATK et 20 PV, éliminez l'Empereur ciblé.",
+    "effet": "Passif : ne peut ni attaquer ni se déplacer.\nPassif : +1 PV chaque fois qu'un pion ou empereur allié est soigné.\nActif : si elle a au moins 20 PV, éliminez l'Empereur ciblé, puis tuez Eraserias",
     "types": [
-      "Demi-dieu"
+      "Noc'Sautra"
     ],
     "archetype": null,
     "decks": [
@@ -1095,7 +1104,7 @@
   },
   {
     "id": "filitus-hal-go-le-batisseur",
-    "nom": "Hal'Go, le bâtisseur",
+    "nom": "Mélène - Mère des Natures.",
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1108,9 +1117,9 @@
     "pv": 8,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : vos bâtiments ont +5 PV et Blindé.\nActif : améliorez gratuitement un de vos bâtiments d'un niveau.",
+    "effet": "Actif : Invoque deux token arbre.\nActif : inflige 3 points de dégâts aux pions et Empereurs adverses situés à 1 case autour de vos jetons Arbre.",
     "types": [
-      "Demi-dieu"
+      "Titan"
     ],
     "archetype": null,
     "decks": [
@@ -1118,27 +1127,28 @@
     ],
     "exemplaires": 1,
     "statut": "Nouveau",
-    "note": "Nom tiré de ta liste de personnages."
+    "note": "la porté des arbres est donc de 1 H V D "
   },
   {
     "id": "filitus-tour-de-siege",
-    "nom": "Tour de siège",
+    "nom": "L'Humanité",
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Pion",
-    "cout_dollars": 0,
+    "cout_dollars": 5,
     "cout_faveurs": {
-      "filitus": 3,
-      "renanda": 3
+      "filitus": 5,
+      "renanda": 5
     },
-    "cout_faveurs_texte": "3 Fil + 3 Ren",
-    "atk": 4,
+    "cout_faveurs_texte": "5 Fil + 5 Ren",
+    "atk": 0,
     "pv": 12,
-    "deplacement": "1 H V",
+    "deplacement": "4 H V D",
     "portee": "2 H V",
-    "effet": "Passif : Blindé.\nPassif : un pion allié peut s'y abriter : il ne subit aucun dégât et se déplace avec la Tour.",
+    "effet": "Passif : Blindé, Vol.\nPassif : les cases adjacentes à ce pion sont considérés pour vous comme des zones de déploiements.",
     "types": [
-      "Pion bâtiment"
+      "Pion bâtiment",
+      "Véhicule"
     ],
     "archetype": null,
     "decks": [
@@ -1151,7 +1161,7 @@
   },
   {
     "id": "filitus-reliquaire-vivant",
-    "nom": "Reliquaire vivant",
+    "nom": "Constante Desäng",
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1166,9 +1176,9 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : Camouflage.\nActif : gagnez 1 faveur de chacun des 4 decks.",
+    "effet": "Passif : Camouflage.\nActif : gagnez de 1 à 2 de faveur de chacun des 4 decks.",
     "types": [
-      "Golem"
+      "Humain"
     ],
     "archetype": null,
     "decks": [
@@ -1178,11 +1188,11 @@
     ],
     "exemplaires": 1,
     "statut": "Nouveau",
-    "note": "Ancien Nexus vivant."
+    "note": "Aléatoire pour chaqu'un des 4 deck (ils tirées 1 ou 2 pour chacun des 4 deck). "
   },
   {
     "id": "filitus-paladin-de-l-aube",
-    "nom": "Paladin de l'Aube",
+    "nom": "Ahvaïn",
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1195,10 +1205,9 @@
     "pv": 6,
     "deplacement": "3 H V",
     "portee": "1 H V",
-    "effet": "Passif : Bouclier.\nPassif : se soigne entièrement chaque fois qu'il élimine un pion.",
+    "effet": "Passif : Bouclier, Rapide.\nPassif : se soigne entièrement chaque fois qu'il élimine un pion.",
     "types": [
-      "Humain",
-      "Chevalier"
+      "Demi-dieu"
     ],
     "archetype": "Chevalier",
     "decks": [
@@ -1210,7 +1219,7 @@
   },
   {
     "id": "filitus-couronne-d-airain",
-    "nom": "Couronne d'airain",
+    "nom": "L'épée Vie",
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Sort",
@@ -1223,7 +1232,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Votre Empereur gagne +6 PV et +3 ATK et devient Golem.",
+    "effet": "Votre Empereur gagne +6 PV et +3 ATK et devient de type Dieu.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1235,7 +1244,7 @@
   },
   {
     "id": "filitus-perfection",
-    "nom": "Perfection",
+    "nom": "Croissance",
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Sort",
@@ -1260,28 +1269,28 @@
   },
   {
     "id": "filitus-concile-des-trois",
-    "nom": "Concile des trois",
+    "nom": "Souffle de vie",
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 2,
-      "khim_tay": 2,
-      "hera": 2
+      "filitus": 1,
+      "khim_tay": 1,
+      "renanda": 1
     },
-    "cout_faveurs_texte": "2 Fil + 2 Khim + 2 Héra",
+    "cout_faveurs_texte": "1 Fil + 1 Khim + 1 Ren",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Soignez entièrement tous vos pions et Empereurs ; votre adversaire défausse une carte.",
+    "effet": "Soignez entièrement tous vos pions et Empereurs.",
     "types": [],
     "archetype": null,
     "decks": [
       "Filitus",
       "Khim Tay",
-      "Héra"
+      "Renanda"
     ],
     "exemplaires": 1,
     "statut": "Nouveau",
@@ -1296,21 +1305,21 @@
     "cout_dollars": 0,
     "cout_faveurs": {
       "filitus": 2,
-      "khim_tay": 2,
-      "renanda": 2
+      "hera": 2,
+      "khim_tay": 2
     },
-    "cout_faveurs_texte": "2 Fil + 2 Khim + 2 Ren",
+    "cout_faveurs_texte": "2 Fil + 2 Khim + 2 Héra",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Jusqu'à votre prochain tour, vos pions et Empereurs ne peuvent ni subir de dégâts ni être déplacés.",
+    "effet": "Double le nombre de vos tokens, vous les invoquer sur votre zone de déploiement.",
     "types": [],
     "archetype": null,
     "decks": [
       "Filitus",
       "Khim Tay",
-      "Renanda"
+      "Héra"
     ],
     "exemplaires": 1,
     "statut": "Nouveau",
@@ -1318,11 +1327,11 @@
   },
   {
     "id": "filitus-soleil-des-cloitres",
-    "nom": "Soleil des cloîtres",
+    "nom": "Filitu'Hoi",
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Bâtiment",
-    "cout_dollars": 3,
+    "cout_dollars": 5,
     "cout_faveurs": {
       "filitus": 5
     },
@@ -1331,7 +1340,7 @@
     "pv": 15,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : invoquez gratuitement un pion de votre main coûtant 4 faveurs ou moins.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nPassif : au début de votre tour, donne +2PV à vos empereurs.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1343,11 +1352,11 @@
   },
   {
     "id": "filitus-citadelle-de-filitus",
-    "nom": "Citadelle de Filitus",
+    "nom": "Agiastiada",
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Bâtiment",
-    "cout_dollars": 3,
+    "cout_dollars": 5,
     "cout_faveurs": {
       "filitus": 5
     },
@@ -1356,7 +1365,7 @@
     "pv": 15,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus, Héra ou Khim Tay.\nActif : jusqu'à votre prochain tour, tous vos pions gagnent Bouclier (3 faveurs Filitus), Riposte (3 faveurs Héra) ou Camouflage (3 faveurs Khim Tay).",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus, Héra ou Khim Tay.\nActif : jusqu'à votre prochain tour, tous vos pions gagnent Bouclier (1 faveurs Filitus), Riposte (1 faveurs Héra) ou Camouflage (1 faveurs Khim Tay).",
     "types": [],
     "archetype": null,
     "decks": [

@@ -22,6 +22,8 @@ interface Carte {
   statut: string; note: string;
   /** Jetons (data/cartes/jetons.json) : cartes qui les invoquent. */
   invoque_par?: string[];
+  /** Mots-clés d'un jeton (les cartes tiennent les leurs de leur traduction, ou de leur texte). */
+  mots_cles?: string[];
   _fichier: string; _famille: Famille; _largeur: number; _mots_cles: string[]; _jeton?: boolean;
   /** Carte « Récompense » (data/cartes/recompenses.json) : obtenue par une quête, jamais piochée. */
   _recompense?: boolean;
@@ -101,6 +103,7 @@ const CHAMPS_JETON: Champ[] = [
   { cle: 'pv', libelle: 'PV', genre: 'nombre' },
   { cle: 'deplacement', libelle: 'Déplacement (ex. 3 H V, 1 D, L, 0, 2-4 H V)', genre: 'mouvement' },
   { cle: 'portee', libelle: 'Portée (ex. 4 H V, 2-4 H V)', genre: 'mouvement' },
+  { cle: 'mots_cles', libelle: 'Mots-clés (séparés par des virgules)', genre: 'liste', large: true },
   { cle: 'invoque_par', libelle: 'Invoqué par (une carte par ligne)', genre: 'long', large: true },
 ];
 const champsDe = (c: Carte) => (c._jeton ? CHAMPS_JETON : CHAMPS);
@@ -173,7 +176,7 @@ function gabarit(id: string, genre: Genre, nom = '', deck = 'Universelles', cate
     effet: '', types: [], archetype: null, decks: genre !== 'jeton' && FAVEURS.some((d) => d.nom === deck) ? [deck] : [],
     exemplaires: genre === 'carte' ? 3 : 0, statut: genre === 'jeton' ? '' : 'Nouvelle', note: '',
     _fichier: '', _famille: famille, _largeur: 1, _mots_cles: [], _nouvelle: true,
-    ...(genre === 'jeton' ? { invoque_par: [], _jeton: true } : {}), ...(genre === 'recompense' ? { _recompense: true } : {}),
+    ...(genre === 'jeton' ? { invoque_par: [], mots_cles: [], _jeton: true } : {}), ...(genre === 'recompense' ? { _recompense: true } : {}),
   };
   completer(c);
   return c;
@@ -234,7 +237,7 @@ function fiche(c: Carte): Fiche {
     return {
       nom: c.nom || '(sans nom)', famille: 'neutre', rarete: 'Jeton', categorie: 'Jeton', coutDollars: 0, coutFaveurs: {},
       atk: c.atk, pv: c.pv, deplacement: mouvement(c.deplacement).m, portee: mouvement(c.portee).m,
-      types: c.types ?? [], motsCles: [], effet: '', largeur: 1,
+      types: c.types ?? [], motsCles: (c.mots_cles ?? []).filter((k) => (MOTS_CLES as string[]).includes(k)), effet: '', largeur: 1,
     };
   }
   const pion = c.categorie === 'Pion';
@@ -495,6 +498,8 @@ function erreursDe(c: Carte): Record<string, string> {
   // Un jeton n'a pas de formule : le moteur lit son ATK et ses PV comme des nombres.
   for (const k of c._jeton ? ['atk', 'pv'] : ['cout_dollars', 'exemplaires']) if (!Number.isInteger(c[k]) || (c[k] as number) < 0) r[k] = 'Un nombre entier, 0 ou plus.';
   if (c._jeton && c.pv === 0) r.pv = 'Au moins 1 PV.';
+  const inconnus = c._jeton ? (c.mots_cles ?? []).filter((k) => !(MOTS_CLES as string[]).includes(k)) : [];
+  if (inconnus.length) r.mots_cles = `Mot-clé inconnu : ${inconnus.join(', ')}. Les 12 mots-clés : ${MOTS_CLES.join(', ')}.`;
   for (const [d, v] of Object.entries(c.cout_faveurs ?? {})) if (v !== 'X' && (!Number.isInteger(v) || (v as number) < 0)) r.cout_faveurs = `${d} : un nombre entier ou X.`;
   for (const k of ['deplacement', 'portee']) { const e = mouvement(c[k]).erreur; if (e) r[k] = e; }
   return r;
@@ -505,7 +510,7 @@ function lireChamp(k: string, texte: string, avant: unknown): unknown {
   if (texte === texteChamp(k, avant)) return avant;
   const t = texte.trim();
   if (k === 'invoque_par') return t ? t.split('\n').map((x) => x.trim()).filter(Boolean) : [];
-  if (k === 'types') return t ? t.split(',').map((x) => x.trim()).filter(Boolean) : [];
+  if (k === 'types' || k === 'mots_cles') return t ? t.split(',').map((x) => x.trim()).filter(Boolean) : [];
   if (['cout_dollars', 'exemplaires'].includes(k)) return t === '' ? 0 : /^-?\d+$/.test(t) ? Number(t) : t;
   if (['atk', 'pv', 'deplacement', 'portee', 'archetype'].includes(k)) {
     if (t === '') return null;

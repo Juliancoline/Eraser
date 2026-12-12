@@ -12,9 +12,9 @@ Une carte qui a un document porte l'étiquette « ✎ Modifiée ». « Revenir �
 
 ## Jetons
 
-Les 5 jetons de `data/cartes/jetons.json` (Araignée, Goule, Engeance, Arbre-gardien, Milicien) sont aussi dans l'atelier : puce « Jeton » du filtre des catégories, ou recherche « jeton » / « token ». Ils sont dessinés comme sur le plateau (sans coût ni texte) et rangés après les cartes de leur deck. Leur fiche propose les champs d'un jeton : nom, deck, types, ATK, PV, déplacement, portée et « Invoqué par » (une carte par ligne, car des noms de cartes contiennent une virgule). Leur document dans `modifs` a la même forme que celui d'une carte, avec l'`id` du jeton (`jeton-goule`).
+Les 6 jetons de `data/cartes/jetons.json` (Araignée, Zal'Dry, Être du néant, Arbre, Milicien, Muraille) sont aussi dans l'atelier : puce « Jeton » du filtre des catégories, ou recherche « jeton » / « token ». Ils sont dessinés comme sur le plateau (sans coût ni texte) et rangés après les cartes de leur deck. Leur fiche propose les champs d'un jeton : nom, deck, types, ATK, PV, déplacement, portée, mots-clés (champ `mots_cles`, ajouté le 12/12/2026 : l'Être du néant a Vol et Bouclier) et « Invoqué par » (une carte par ligne, car des noms de cartes contiennent une virgule). Leur document dans `modifs` a la même forme que celui d'une carte, avec l'`id` du jeton (`jeton-goule`).
 
-Le jeu lit, pour un jeton, son nom, ses statistiques et ses types. Les cartes désignent leur jeton par son `id` dans leurs traductions : renommer un jeton ne casse donc aucun effet, mais le texte des cartes qui le citent (et leur champ `invoque_par`) est à revoir ; `appliquer.ts` le signale.
+Le jeu lit, pour un jeton, son nom, ses statistiques, ses types et ses mots-clés. Le champ `tir_allie_par_dessus` de la Muraille (les pions de son propriétaire tirent par-dessus) ne se modifie pas dans l'atelier. Les cartes désignent leur jeton par son `id` dans leurs traductions : renommer un jeton ne casse donc aucun effet, mais le texte des cartes qui le citent (et leur champ `invoque_par`) est à revoir ; `appliquer.ts` le signale.
 
 ## Créer une carte, une carte Récompense ou un jeton
 
