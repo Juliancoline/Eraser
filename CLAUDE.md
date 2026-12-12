@@ -22,6 +22,7 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : on constru
 | `docs/briques.md` | Le format des effets structurés et les conventions d'interprétation. |
 | `docs/relecture-effets.md` | Produit par l'outil : avancement, questions pour Julian, effets spéciaux. |
 | `docs/suivi-cartes.md` | Produit par `npm run suivi` : chaque carte implémentée et testée ou non. |
+| `docs/mode-deck-par-joueur.md` | Mode « un deck par joueur » (12/12/2026) : ses règles, les questions pour Julian, les cartes à revoir. |
 | `docs/reecriture-cartes.md` | Réécriture des textes du 12/12/2026 : ancien et nouveau texte de chaque carte, points à confirmer par Julian. |
 | `outils/suivi-cartes.ts` | Écrit ce suivi à partir du moteur et des tests de `tests/cartes/`. |
 | `outils/verifier-effets.mjs` | Vérifie les traductions (`node outils/verifier-effets.mjs --rapport`). |
@@ -32,7 +33,7 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : on constru
 | `src/simulation/`, `outils/duels.ts`, `outils/armees.ts` | Duels et batailles de petites armées entre IA, taux de victoire (`npm run duels`, `npm run armees`). |
 | `src/simulation/partie.ts`, `outils/tournoi.ts` | Parties complètes jouées par une IA (pioche, cartes, actifs, déplacements, attaques) et tournoi entre decks (`npm run tournoi`). |
 | `docs/simulations-decks.md` | Produit par `npm run tournoi -- … --rapport` : classement des decks, premier et second joueur, fins de partie, cartes. |
-| `tests/` | Tests automatisés (Vitest) : moteur, triangle de base, batailles d'armées, serveur, un test par carte dans `tests/cartes/`, les quêtes (`tests/quetes.test.ts`), les mécaniques communes des effets (`tests/mecaniques-communes.test.ts`), et un test de fumée qui joue chacune des 224 cartes et des cartes Récompense (`tests/fumee.test.ts`), et des parties complètes jouées au hasard (`tests/parties-aleatoires.test.ts`, `PARTIES_ALEATOIRES=200` pour en jouer plus) ou par l'IA du tournoi (`tests/simulation-parties.test.ts`). |
+| `tests/` | Tests automatisés (Vitest) : moteur, mode « un deck par joueur » (`tests/deck-par-joueur.test.ts`), triangle de base, batailles d'armées, serveur, un test par carte dans `tests/cartes/`, les quêtes (`tests/quetes.test.ts`), les mécaniques communes des effets (`tests/mecaniques-communes.test.ts`), et un test de fumée qui joue chacune des 224 cartes et des cartes Récompense (`tests/fumee.test.ts`), et des parties complètes jouées au hasard (`tests/parties-aleatoires.test.ts`, `PARTIES_ALEATOIRES=200` pour en jouer plus) ou par l'IA du tournoi (`tests/simulation-parties.test.ts`). |
 | `outils/atelier/` | Atelier des cartes : page publiée hors du jeu (artefact claude.ai) où Julian modifie et crée les cartes, écrit les quêtes et lit les statistiques des cartes en graphiques, et l'outil qui reporte ses modifications dans `data/` (`LISEZMOI.md`). |
 | `reference/plateau-de-test.html` | Premier prototype jouable (plateau 8×8, 13 types de pions, survol des zones). Il suit d'anciennes interprétations, voir « Points à surveiller en test ». |
 
@@ -182,6 +183,10 @@ Demande de Julian du 12/12/2026 (« intègre les quêtes ») ; les quêtes s'éc
 - Les deux quêtes du 12/12/2026 : « La compagnie de la Rose Ardente » (jouer Umis Grise, Sieg Korvin, Sirius Brimstone et Errol donne la carte du même nom) et « La Darpha perdue » (jouer Œil de Khim Tay et Œil de Filitus donne Isunis - La Darpha perdue).
 
 Tout cela est une interprétation de l'idée de Julian, à confirmer : avancement par joueur plutôt que commun (avec des decks partagés, les deux Épiques de « La Darpha perdue » n'existent qu'en un exemplaire : si chaque joueur en joue une, personne ne la termine), récompense mise en main plutôt que jouée d'office.
+
+### Mode « un deck par joueur » (en préparation)
+
+Demande de Julian du 12/12/2026 : à côté du jeu à 4 decks partagés, qui ne change pas, un mode où chaque joueur construit son deck et ne pioche que dans le sien (option `decksConstruits`, réglages d'un coup avec `reglesDecksConstruits` de `src/moteur/regles.ts`). Main de départ de 5 cartes et un mulligan (cartes au choix, remises dans le deck mélangé) ; pioche du tour d'1 carte, sans choix ; chaque carte gardée rapporte 1 faveur de sa divinité (1 PO pour une universelle) ; une Prière remplace la carte piochée, Scan fait regarder 2 cartes ; « un deck au choix », « aléatoire » ou « chacun des 4 decks » désignent toujours le deck du joueur. Le moteur, la vue et l'IA des simulations le gèrent ; l'interface pas encore (le choix des decks viendra avec les six decks de départ). Détail, questions pour Julian et les 34 cartes à revoir (4 sans effet, 12 textes à réécrire, 10 affaiblies, 8 au sens changé) : `docs/mode-deck-par-joueur.md`.
 
 ### Victoire
 

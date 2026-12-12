@@ -34,7 +34,17 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   distanceEffets: 'manhattan',
   batimentsAPortee: true,
   quetes: 'joueur',
+  decksConstruits: null,
+  mulligan: true,
 };
+
+/**
+ * Mode « un deck par joueur » (demande de Julian du 12/12/2026) : chaque joueur a son deck, pioche 5 cartes au départ
+ * avec un mulligan, puis 1 carte par tour (la pioche n'est plus un choix de 3 cartes). Les autres règles ne changent pas.
+ */
+export function reglesDecksConstruits(decks: [string[], string[]], options: Partial<OptionsRegles> = {}): Partial<OptionsRegles> {
+  return { decksConstruits: decks, cartesDepart: 5, cartesRegardees: 1, mulligan: true, ...options };
+}
 
 export function regles(options: Partial<OptionsRegles> = {}): OptionsRegles {
   return { ...REGLES_PAR_DEFAUT, ...options };

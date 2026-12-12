@@ -571,9 +571,26 @@ function joueursVises(t: Tache, qui: unknown): IdJoueur[] {
 
 // ---------------------------------------------------------------- decks
 
+/**
+ * Pile où ce joueur pioche « dans ce deck ». En mode « un deck par joueur » (option decksConstruits), c'est toujours
+ * son propre deck, quel que soit le deck nommé par la carte ou l'action.
+ */
+export function pileDe(e: Etat, j: IdJoueur, deck: Deck): Carte[] {
+  return e.construits ? e.construits.piles[j] : e.decks[deck];
+}
+
+/**
+ * Decks non vides où ce joueur peut piocher ou chercher. En mode « un deck par joueur », son seul deck, nommé par sa
+ * divinité principale : un choix de deck n'a alors qu'une option, prise d'office.
+ */
+export function decksNonVides(e: Etat, j: IdJoueur): Deck[] {
+  if (e.construits) return e.construits.piles[j].length ? [e.construits.divinites[j]] : [];
+  return DECKS.filter((d) => e.decks[d].length > 0);
+}
+
 /** Decks dans lesquels un joueur peut piocher (non vides, deck imposé ou interdit par un effet). */
 export function decksAutorises(e: Etat, j: IdJoueur): Deck[] {
-  const nonVides = DECKS.filter((d) => e.decks[d].length > 0);
+  const nonVides = decksNonVides(e, j);
   const surJoueur = e.modificateurs.filter((m) => 'joueur' in m.cible && m.cible.joueur === j);
   const impose = surJoueur.map((m) => m.effet).find((f) => f.genre === 'imposer_deck') as { deck: Deck } | undefined;
   if (impose && nonVides.includes(impose.deck)) return [impose.deck];
@@ -588,7 +605,7 @@ function choisirDeck(x: Exec, decks: Deck[], consigne: string, joueur?: IdJoueur
 }
 
 function piocherDessus(e: Etat, j: IdJoueur, deck: Deck, ev: Evenement[], contexte?: Contexte): Carte | null {
-  const carte = e.decks[deck].shift();
+  const carte = pileDe(e, j, deck).shift();
   if (!carte) return null;
   e.joueurs[j].main.push(carte);
   ev.push({ type: 'pioche_effet', joueur: j, deck, carte });
@@ -1391,7 +1408,8 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       for (const q of joueursVises(t, b.joueur)) {
         const d = b.deck ?? 'choix';
         let decks: Deck[] = [];
-        if (d === 'tous') decks = DECKS.filter((k) => e.decks[k].length > 0);
+        // « 1 carte de chacun des 4 decks » : en mode « un deck par joueur », 4 cartes de son deck.
+        if (d === 'tous') decks = e.construits ? DECKS.map(() => e.construits!.divinites[q]) : decksNonVides(e, q);
         else if (d === 'aleatoire') decks = [];
         else if (d === 'choix') {
           for (let i = 0; i < n; i++) {
@@ -1412,9 +1430,10 @@ function executer(x: Exec, b: Brique): Ref[] | null {
     case 'chercher': {
       const d = b.deck ?? 'choix';
       const autorises = decksAutorises(e, j);
-      const deck = d === 'choix' ? choisirDeck(x, DECKS.filter((k) => e.decks[k].length > 0), 'Choisissez le deck où chercher')
+      const deck = d === 'choix' ? choisirDeck(x, decksNonVides(e, j), 'Choisissez le deck où chercher')
         : d === 'aleatoire' ? (autorises.length ? autorises[tirerUneFois(x, autorises.length)] : null) : d as Deck;
       if (!deck) return null;
+      const pile = pileDe(e, j, deck);
       const filtre = { ...(b.filtre as Record<string, unknown> ?? {}) };
       if (filtre.meme_rarete_que === 'cible_precedente') {
         // Reconstruction : même rareté que le bâtiment détruit par la brique précédente.
@@ -1423,35 +1442,35 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         if (!rarete) { ev.push({ type: 'sans_cible', joueur: j, modele: t.modele }); return null; }
         filtre.rarete = rarete;
       }
-      const i = e.decks[deck].findIndex((c) => carteCorrespond(c, filtre));
+      const i = pile.findIndex((c) => carteCorrespond(c, filtre));
       if (i < 0) { ev.push({ type: 'sans_cible', joueur: j, modele: t.modele }); return null; }
-      if (b.destination === 'pose_gratuite' && MODELES.get(e.decks[deck][i].modele)?.categorie === 'Bâtiment') {
+      if (b.destination === 'pose_gratuite' && MODELES.get(pile[i].modele)?.categorie === 'Bâtiment') {
         // Pose gratuite d'un bâtiment sur un emplacement libre de la rangée, au choix.
         const libres = [0, 1, 2, 3, 4, 5, 6, 7].filter((c) => !e.batiments.some((z) => z.proprietaire === j && z.colonne === c));
         if (!libres.length) { ev.push({ type: 'sans_cible', joueur: j, modele: t.modele }); return null; }
         const col = libres[demander(x, { consigne: 'Choisissez l\'emplacement du bâtiment.', options: libres.map((c) => ({ choix: String(c), libelle: `Colonne ${'ABCDEFGH'[c]}` })) })];
-        const [carte] = e.decks[deck].splice(i, 1);
+        const [carte] = pile.splice(i, 1);
         const pv = Number(MODELES.get(carte.modele)!.pv);
         const bat: Batiment = { uid: uid(e, 'b'), modele: carte.modele, proprietaire: j, colonne: col, niveau: 1, pv, pvMax: pv, pvMaxBase: pv, bonusPv: 0, blessePar: null, carte, actifUtilise: false };
         e.batiments.push(bat);
         ev.push({ type: 'carte_jouee', joueur: j, carte, categorie: 'Bâtiment', batiment: bat.uid });
         return [{ batiment: bat.uid }];
       }
-      const trouvee = MODELES.get(e.decks[deck][i].modele);
+      const trouvee = MODELES.get(pile[i].modele);
       if (b.destination === 'pose_gratuite' && trouvee?.categorie === 'Pion') {
         // Pose gratuite d'un pion : sur une case libre de la zone de déploiement, au choix ; ses effets « à l'arrivée » ont lieu.
         const cases = casesEmplacement(x, 'zone_deploiement').filter((c) => casesDu({ ...c, largeur: trouvee.largeur }).every((z) => caseLibre(e, z)));
         // Sans case de déploiement libre, un actif qui n'a encore rien fait est refusé avant d'être payé (Portail de Rasdanar).
         if (!cases.length) { sansCible(x); return null; }
         const [c] = choisirCases(x, cases, 1, `Choisissez la case de ${trouvee.nom}`);
-        const [carte] = e.decks[deck].splice(i, 1);
+        const [carte] = pile.splice(i, 1);
         const p = creerPion(e, pionDepuisModele(trouvee, j, c, carte));
         ev.push({ type: 'carte_jouee', joueur: j, carte, categorie: 'Pion', pion: p.uid });
         recalculer(e);
         declencher(e, p, 'arrivee', ev);
         return [{ pion: p.uid }];
       }
-      const [carte] = e.decks[deck].splice(i, 1);
+      const [carte] = pile.splice(i, 1);
       e.joueurs[j].main.push(carte);
       ev.push({ type: 'pioche_effet', joueur: j, deck, carte });
       t.contexte.cartesPiochees = [...(t.contexte.cartesPiochees ?? []), carte.uid];
@@ -1491,10 +1510,10 @@ function executer(x: Exec, b: Brique): Ref[] | null {
     }
     case 'regarder_deck': {
       const d = b.deck ?? 'choix';
-      const deck = d === 'choix' ? choisirDeck(x, DECKS.filter((k) => e.decks[k].length > 0), 'Choisissez le deck à regarder') : d as Deck;
+      const deck = d === 'choix' ? choisirDeck(x, decksNonVides(e, j), 'Choisissez le deck à regarder') : d as Deck;
       if (!deck) return null;
-      const n = Math.min(valeur(x, b.nombre ?? 1), e.decks[deck].length);
-      const dessus = e.decks[deck].slice(0, n);
+      const n = Math.min(valeur(x, b.nombre ?? 1), pileDe(e, j, deck).length);
+      const dessus = pileDe(e, j, deck).slice(0, n);
       if (!b.reordonner) {
         demander(x, { consigne: `Les ${n} premières cartes du deck.`, options: [{ choix: 'ok', libelle: 'Continuer' }], cartes: dessus });
         return null;
@@ -1506,14 +1525,15 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         ordre.push(reste[k]);
       }
       ordre.push(...dessus.filter((c) => !ordre.includes(c)));
-      e.decks[deck].splice(0, n, ...ordre);
+      pileDe(e, j, deck).splice(0, n, ...ordre);
       ev.push({ type: 'deck_reordonne', joueur: j, deck, nombre: n });
       return null;
     }
     case 'imposer_deck':
     case 'interdire_deck': {
       // « Choisissez un deck » (Douanière, Interdit, Éclipse) : le lanceur choisit parmi les decks non vides.
-      const deck = b.deck === 'choix' ? choisirDeck(x, DECKS.filter((k) => e.decks[k].length > 0), 'Choisissez le deck') : b.deck as Deck;
+      // Mode « un deck par joueur » : sans effet (decksAutorises ignore un deck imposé ou interdit autre que le sien).
+      const deck = b.deck === 'choix' ? choisirDeck(x, decksNonVides(e, j), 'Choisissez le deck') : b.deck as Deck;
       if (!deck) return sansCible(x);
       for (const q of joueursVises(t, b.joueur)) {
         // « Sa prochaine pioche » (pioches : 1) : jusqu'à la fin du prochain tour de ce joueur.

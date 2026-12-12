@@ -757,6 +757,10 @@ function decrire(ev: Evenement): string | null {
     }
     case 'elimination': return `${nomModele(ev.modele)} (${nomJoueur(ev.proprietaire, false)}) est éliminé.`;
     case 'defausse': return `${sujet(ev.joueur, 'défausse', 'défaussez')} ${ev.cartes.length} carte(s).`;
+    case 'main_depart': return `${sujet(ev.joueur, 'pioche', 'piochez')} ${ev.cartes.length} cartes : main de départ.`;
+    case 'mulligan': return ev.rendues.length
+      ? `Mulligan : ${sujet(ev.joueur, 'remplace', 'remplacez')} ${ev.rendues.length} carte${ev.rendues.length > 1 ? 's' : ''}.`
+      : `${sujet(ev.joueur, 'garde', 'gardez')} sa main de départ.`;
     case 'fin_tour': return null;
     case 'fin_partie': return ev.resultat.raison;
     case 'bac_a_sable': return `Bac à sable (${nomJoueur(ev.joueur, false)}) : ${texteOrdre(ev.ordre)}`;

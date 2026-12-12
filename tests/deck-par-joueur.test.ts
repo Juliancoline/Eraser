@@ -1,0 +1,185 @@
+// Mode « un deck par joueur » (demande de Julian du 12/12/2026, à côté des 4 decks partagés) : chaque joueur a son
+// deck, pioche 5 cartes au départ avec un mulligan, puis 1 carte par tour, toujours dans son propre deck.
+
+import { describe, expect, it } from 'vitest';
+import { appliquer, creerPartie, piocheARester } from '../src/moteur/partie.ts';
+import { reglesDecksConstruits } from '../src/moteur/regles.ts';
+import { evenementsPour, vuePour } from '../src/moteur/vue.ts';
+import { ErreurRegle } from '../src/moteur/types.ts';
+import type { Action, Etat, OptionsRegles } from '../src/moteur/types.ts';
+import { jouerPartieIA } from '../src/simulation/partie.ts';
+import { donnerCarte, jouer, jouerAvec } from './aide.ts';
+
+const fois = (n: number, id: string) => Array.from({ length: n }, () => id);
+/** Deck du joueur 1 : surtout Khim Tay, un peu d'Héra et 2 cartes universelles. Deck du joueur 2 : Héra seul. */
+const DECK_A = [...fois(12, 'khim-tay-chevalier'), ...fois(6, 'hera-guerrier'), ...fois(2, 'universelles-mercenaire')];
+const DECK_B = fois(20, 'hera-chevalier');
+
+const erreur = (etat: Etat, action: Action, message?: RegExp) => expect(() => appliquer(etat, action)).toThrow(message ?? ErreurRegle);
+
+function nouvelle(options: Partial<OptionsRegles> = {}, graine = 3): Etat {
+  return creerPartie({ graine, options: reglesDecksConstruits([DECK_A, DECK_B], { premierJoueur: 0, ...options }) });
+}
+
+/** Empereurs placés : la main de départ est distribuée, le mulligan est attendu. */
+function apresPlacement(options: Partial<OptionsRegles> = {}): Etat {
+  return jouer(nouvelle(options),
+    { type: 'placer_empereurs', joueur: 0, vrai: { x: 3, y: 0 }, faux: { x: 4, y: 0 } },
+    { type: 'placer_empereurs', joueur: 1, vrai: { x: 3, y: 7 }, faux: { x: 4, y: 7 } });
+}
+
+/** Les deux joueurs gardent leur main : le tour 1 du joueur 1 commence. */
+const partieCommencee = (options: Partial<OptionsRegles> = {}) => jouer(apresPlacement(options),
+  { type: 'mulligan', joueur: 0, cartes: [] }, { type: 'mulligan', joueur: 1, cartes: [] });
+
+describe('Mode « un deck par joueur »', () => {
+  it('crée un deck mélangé par joueur, nommé par sa divinité principale, sans decks partagés', () => {
+    const e = nouvelle();
+    expect(e.construits!.piles[0]).toHaveLength(20);
+    expect(e.construits!.piles[1].every((c) => c.modele === 'hera-chevalier')).toBe(true);
+    expect([...e.construits!.piles[0].map((c) => c.modele)].sort()).toEqual([...DECK_A].sort());
+    expect(e.construits!.divinites).toEqual(['khim_tay', 'hera']);
+    expect(Object.values(e.decks).every((d) => d.length === 0)).toBe(true);
+    // Le mélange dépend de la graine.
+    expect(nouvelle({}, 3).construits!.piles[0].map((c) => c.modele)).toEqual(e.construits!.piles[0].map((c) => c.modele));
+  });
+
+  it('refuse une carte inconnue ou une carte Récompense', () => {
+    expect(() => creerPartie({ graine: 1, options: reglesDecksConstruits([['inconnue'], DECK_B]) })).toThrow(/inconnue/);
+    expect(() => creerPartie({ graine: 1, options: reglesDecksConstruits([[], DECK_B]) })).toThrow(/vide/);
+  });
+
+  it('distribue 5 cartes à chacun après le placement des Empereurs, puis attend le mulligan du premier joueur', () => {
+    const e = apresPlacement();
+    expect(e.phase).toBe('pioche_depart');
+    expect(e.joueurs[0].main).toHaveLength(5);
+    expect(e.joueurs[1].main).toHaveLength(5);
+    expect(e.construits!.piles[0]).toHaveLength(15);
+    expect(e.construits!.mulligan).toEqual([true, true]);
+    expect(e.joueurActif).toBe(0);
+    erreur(e, { type: 'mulligan', joueur: 1, cartes: [] }, /pas votre tour/);
+    erreur(e, { type: 'choisir_deck', joueur: 0, deck: 'khim_tay' }, /mulligan/);
+  });
+
+  it('mulligan : les cartes choisies retournent dans le deck, mélangé, et autant de nouvelles arrivent', () => {
+    let e = apresPlacement();
+    const rendues = e.joueurs[0].main.slice(0, 2).map((c) => c.uid);
+    const { etat, evenements } = jouerAvec(e, { type: 'mulligan', joueur: 0, cartes: rendues });
+    e = etat;
+    expect(e.joueurs[0].main).toHaveLength(5);
+    expect(evenements.find((ev) => ev.type === 'mulligan')).toMatchObject({ rendues: [{ uid: rendues[0] }, { uid: rendues[1] }] });
+    expect(e.construits!.piles[0]).toHaveLength(15);
+    expect(e.construits!.mulligan).toEqual([false, true]);
+    expect(e.joueurActif).toBe(1);
+    // L'adversaire voit le nombre de cartes, pas lesquelles.
+    const vu = evenementsPour(evenements, 1).find((ev) => ev.type === 'mulligan');
+    expect(vu).toMatchObject({ rendues: [{ modele: '?' }, { modele: '?' }], recues: [{ modele: '?' }, { modele: '?' }] });
+    // Un seul mulligan, et seulement avec ses propres cartes.
+    erreur(e, { type: 'mulligan', joueur: 1, cartes: [rendues[0]] }, /pas dans votre main/);
+  });
+
+  it('chaque carte de la main de départ rapporte 1 faveur de sa divinité, ou 1 PO pour une carte universelle', () => {
+    const e = partieCommencee();
+    expect(e).toMatchObject({ phase: 'jeu', tour: 1, joueurActif: 0 });
+    const main = e.joueurs[0].main.map((c) => c.modele);
+    const compte = (id: string) => main.filter((m) => m === id).length;
+    expect(e.joueurs[0].faveurs.khim_tay).toBe(compte('khim-tay-chevalier'));
+    expect(e.joueurs[0].faveurs.hera).toBe(compte('hera-guerrier'));
+    expect(e.joueurs[0].dollars).toBe(2 + 1 + compte('universelles-mercenaire'));
+    expect(e.joueurs[1].faveurs.hera).toBe(5);
+    // Sans l'option, la main de départ ne rapporte rien.
+    expect(partieCommencee({ faveurMainDepart: false }).joueurs[1].faveurs.hera).toBe(0);
+  });
+
+  it('sans mulligan, le premier tour commence dès la distribution', () => {
+    const e = apresPlacement({ mulligan: false });
+    expect(e).toMatchObject({ phase: 'jeu', tour: 1 });
+    expect(e.joueurs[0].main).toHaveLength(5);
+  });
+
+  it('la pioche du tour prend 1 carte de son propre deck, quel que soit le deck demandé', () => {
+    let e = partieCommencee();
+    expect(piocheARester(e)).toBe(true);
+    const dessus = e.construits!.piles[0][0];
+    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'renanda' });
+    expect(e.pioche).toMatchObject({ joueur: 0, deck: 'khim_tay', cartes: [dessus] });
+    const faveurs = { ...e.joueurs[0].faveurs };
+    e = jouer(e, { type: 'garder_carte', joueur: 0, index: 0 });
+    expect(e.joueurs[0].main.at(-1)).toEqual(dessus);
+    expect(e.construits!.piles[0]).toHaveLength(14);
+    expect(e.construits!.piles[1]).toHaveLength(15);
+    const divinite = dessus.modele.startsWith('khim') ? 'khim_tay' : dessus.modele.startsWith('hera') ? 'hera' : null;
+    if (divinite) expect(e.joueurs[0].faveurs[divinite]).toBe(faveurs[divinite] + 1);
+  });
+
+  it('une Prière remplace la carte piochée par la suivante', () => {
+    let e = jouer(partieCommencee(), { type: 'choisir_deck', joueur: 0, deck: 'khim_tay' });
+    const [premiere, seconde] = [e.pioche!.cartes[0], e.construits!.piles[0][0]];
+    e = jouer(e, { type: 'relancer', joueur: 0 });
+    expect(e.pioche!.cartes).toEqual([seconde]);
+    expect(e.construits!.piles[0].at(-1)).toEqual(premiere);
+    expect(e.joueurs[0].rerolls).toBe(1);
+  });
+
+  it('un deck vide ne se pioche plus : le tour peut finir sans pioche', () => {
+    const e = partieCommencee();
+    e.construits!.piles[0] = [];
+    expect(piocheARester(e)).toBe(false);
+    expect(jouer(e, { type: 'passer', joueur: 0 }).joueurActif).toBe(1);
+  });
+
+  it('« piochez 2 cartes de decks aléatoires » (Moisson) pioche dans son propre deck', () => {
+    let e = jouer(partieCommencee(), { type: 'choisir_deck', joueur: 0, deck: 'khim_tay' }, { type: 'garder_carte', joueur: 0, index: 0 });
+    e.joueurs[0].faveurs.khim_tay = 10;
+    const carte = donnerCarte(e, 0, 'khim-tay-presage');
+    const [a, b] = e.construits!.piles[0];
+    e = jouer(e, { type: 'jouer_carte', joueur: 0, carte });
+    expect(e.joueurs[0].main.slice(-2)).toEqual([a, b]);
+    expect(e.construits!.piles[0]).toHaveLength(12);
+    expect(e.construits!.piles[1]).toHaveLength(15);
+  });
+
+  it('« 1 carte de chacun des 4 decks » (Conseil de guerre) devient 4 cartes de son deck', () => {
+    let e = jouer(partieCommencee(), { type: 'choisir_deck', joueur: 0, deck: 'khim_tay' }, { type: 'garder_carte', joueur: 0, index: 0 });
+    e.joueurs[0].dollars = 20;
+    const carte = donnerCarte(e, 0, 'universelles-conseil-de-guerre');
+    e = jouer(e, { type: 'jouer_carte', joueur: 0, carte });
+    expect(e.construits!.piles[0]).toHaveLength(10);
+  });
+
+  it('un deck imposé ou interdit (Interdit) est sans effet : on pioche toujours dans son deck', () => {
+    let e = jouer(partieCommencee(), { type: 'choisir_deck', joueur: 0, deck: 'khim_tay' }, { type: 'garder_carte', joueur: 0, index: 0 });
+    e.joueurs[0].faveurs.khim_tay = 10;
+    const carte = donnerCarte(e, 0, 'khim-tay-interdit');
+    e = jouer(e, { type: 'jouer_carte', joueur: 0, carte });
+    e.joueurs[0].main = []; // pas de défausse de fin de tour
+    e = jouer(e, { type: 'passer', joueur: 0 });
+    expect(e.joueurActif).toBe(1);
+    expect(piocheARester(e)).toBe(true);
+    e = jouer(e, { type: 'choisir_deck', joueur: 1, deck: 'hera' });
+    expect(e.pioche!.cartes[0].modele).toBe('hera-chevalier');
+  });
+
+  it('la vue donne la taille des deux decks et le dos des mains, sans rien révéler', () => {
+    const e = apresPlacement();
+    const v = vuePour(e, 1);
+    expect(v.construits).toEqual({ piles: [15, 15], divinites: ['khim_tay', 'hera'], mulligan: [true, true] });
+    expect(v.joueurs[0].dosMain).toEqual(fois(5, 'khim_tay'));
+    expect(v.main).toHaveLength(5);
+    expect(JSON.stringify(v)).not.toContain(e.joueurs[0].main[0].uid);
+  });
+
+  it('la partie se rejoue à l\'identique depuis sa graine et ses actions', () => {
+    const e = jouer(partieCommencee(), { type: 'choisir_deck', joueur: 0, deck: 'khim_tay' }, { type: 'garder_carte', joueur: 0, index: 0 });
+    let r = creerPartie({ graine: e.graine, options: e.options });
+    for (const a of e.historique) r = appliquer(r, a).etat;
+    expect(r).toEqual(e);
+  });
+
+  it('l\'IA des simulations joue une partie avec deux decks construits, mulligan compris', () => {
+    const r = jouerPartieIA({ graine: 5, decks: [['khim_tay', 'hera'], ['hera']], decksConstruits: [[...DECK_A, ...DECK_A], [...DECK_B, ...DECK_B]], toursMax: 12, etatFinal: true });
+    expect(r.etat!.historique.filter((a) => a.type === 'mulligan')).toHaveLength(2);
+    expect(r.etat!.construits!.piles[0].length).toBeLessThan(35);
+    expect(r.jouees[0].length + r.jouees[1].length).toBeGreaterThan(0);
+  });
+});

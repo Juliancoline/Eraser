@@ -3,11 +3,11 @@
 
 import { bacASable } from './bac-a-sable.ts';
 import { resoudreAttaque } from './combat.ts';
-import { compositionDeck, JETONS, modele } from './cartes.ts';
+import { compositionDeck, JETONS, MODELES, modele } from './cartes.ts';
 import { capacitesDe, deplacementsMax, limiteActifs, recalculer } from './derive.ts';
 import {
   apresPioche, casesTraversees, consommerReductions, coutCarte, coutDe, creerPion, declencher, decksAutorises, entrerCases,
-  expirer, lancer, payer, peutPayer, pionDepuisJeton, pionDepuisModele, repondre, resoudre, retoursEnMain, uid,
+  expirer, lancer, payer, peutPayer, pileDe, pionDepuisJeton, pionDepuisModele, repondre, resoudre, retoursEnMain, uid,
 } from './effets.ts';
 import type { Cout } from './effets.ts';
 import {
@@ -19,7 +19,7 @@ import { lireMouvement } from './notation.ts';
 import { avancerQuetes } from './quetes.ts';
 import { regles } from './regles.ts';
 import { DECKS, ErreurRegle } from './types.ts';
-import type { Action, Batiment, Capacite, Case, Deck, Etat, Evenement, IdJoueur, Modele, OptionsRegles, Phase, Pion } from './types.ts';
+import type { Action, Batiment, Capacite, Carte, Case, Deck, Etat, Evenement, IdJoueur, Modele, OptionsRegles, Phase, Pion } from './types.ts';
 
 export { coutCarte, coutDe, decksAutorises, deplacementsMax, limiteActifs, peutPayer };
 export type { Cout };
@@ -66,7 +66,8 @@ export function creerPartie(params: { graine: number; options?: Partial<OptionsR
     prochainUid: 1,
     historique: [],
   };
-  for (const deck of DECKS) {
+  if (options.decksConstruits) creerDecksConstruits(etat, options.decksConstruits);
+  else for (const deck of DECKS) {
     // Chaque carte garde le deck où elle se trouve (origine) : il donne le dos de la carte une fois en main.
     etat.decks[deck] = compositionDeck(deck).map((id) => ({ uid: uid(etat, 'c'), modele: id, origine: deck }));
     melanger(etat, etat.decks[deck]);
@@ -74,6 +75,37 @@ export function creerPartie(params: { graine: number; options?: Partial<OptionsR
   etat.premierJoueur = options.premierJoueur ?? (entier(etat, 2) as IdJoueur);
   etat.joueurActif = etat.premierJoueur;
   return etat;
+}
+
+/** Divinité d'une carte (son deck), ou null pour une carte universelle. */
+function diviniteDe(id: string): Deck | null {
+  const d = modele(id).deck;
+  return d === 'universelles' ? null : d;
+}
+
+/**
+ * Mode « un deck par joueur » : les deux decks sont créés et mélangés dans l'ordre des joueurs. Une carte n'y a pas
+ * d'origine : son dos est celui de la divinité principale du deck de son joueur (vue.ts).
+ */
+function creerDecksConstruits(etat: Etat, decks: [string[], string[]]): void {
+  if (!Array.isArray(decks) || decks.length !== 2) throw new ErreurRegle('Il faut un deck pour chacun des deux joueurs.');
+  const piles = decks.map((ids, j) => {
+    if (!Array.isArray(ids) || ids.length === 0) throw new ErreurRegle(`Le deck du joueur ${j + 1} est vide.`);
+    if (ids.length > 200) throw new ErreurRegle(`Le deck du joueur ${j + 1} a plus de 200 cartes.`);
+    for (const id of ids) {
+      const m = MODELES.get(id);
+      if (!m) throw new ErreurRegle(`Carte inconnue dans le deck du joueur ${j + 1} : ${id}.`);
+      if (m.recompense) throw new ErreurRegle(`${m.nom} est une carte Récompense : elle ne va dans aucun deck.`);
+    }
+    const pile: Carte[] = ids.map((id) => ({ uid: uid(etat, 'c'), modele: id }));
+    melanger(etat, pile);
+    return pile;
+  }) as [Carte[], Carte[]];
+  const divinites = decks.map((ids) => {
+    const compte = (d: Deck) => ids.filter((id) => diviniteDe(id) === d).length;
+    return DECKS.reduce((meilleur, d) => (compte(d) > compte(meilleur) ? d : meilleur), DECKS[0]);
+  }) as [Deck, Deck];
+  etat.construits = { piles, divinites, mulligan: [false, false] };
 }
 
 // ---------------------------------------------------------------- application
@@ -167,6 +199,7 @@ function executer(e: Etat, a: Action): Evenement[] {
     case 'passer': return passer(e);
     case 'bac_a_sable': return bacASable(e, a.joueur, a.ordre);
     case 'defausser': return defausser(e, a.joueur, a.cartes);
+    case 'mulligan': return mulligan(e, a.joueur, a.cartes);
     case 'abandonner': {
       e.resultat = { vainqueur: adversaire(a.joueur), raison: 'Abandon.' };
       e.phase = 'terminee';
@@ -206,6 +239,7 @@ function placerEmpereurs(e: Etat, j: IdJoueur, vrai: Case, faux: Case): Evenemen
     e.phase = 'pioche_depart';
     e.joueurActif = e.premierJoueur;
     evenements.push({ type: 'phase', phase: 'pioche_depart' });
+    if (e.construits) evenements.push(...distribuerMains(e));
   }
   return evenements;
 }
@@ -218,6 +252,66 @@ export function aScan(e: Etat, j: IdJoueur): boolean {
 }
 
 export const decksDisponibles = (e: Etat): Deck[] => DECKS.filter((d) => e.decks[d].length > 0);
+
+// ---------------------------------------------------------------- main de départ, mode « un deck par joueur »
+
+/** Chaque joueur pioche sa main de départ ; le mulligan suit, premier joueur d'abord (option mulligan). */
+function distribuerMains(e: Etat): Evenement[] {
+  const c = e.construits!;
+  const evenements: Evenement[] = [];
+  for (const j of [e.premierJoueur, adversaire(e.premierJoueur)]) {
+    const cartes = c.piles[j].splice(0, e.options.cartesDepart);
+    e.joueurs[j].main.push(...cartes);
+    evenements.push({ type: 'main_depart', joueur: j, cartes });
+  }
+  e.piochesDepartRestantes = [0, 0];
+  if (!e.options.mulligan) return [...evenements, ...finirMainDepart(e)];
+  c.mulligan = [true, true];
+  return evenements;
+}
+
+/** Mulligan : les cartes choisies retournent dans le deck, qui est mélangé, puis le joueur en pioche autant. */
+function mulligan(e: Etat, j: IdJoueur, uids: string[]): Evenement[] {
+  const c = e.construits;
+  if (!c || e.phase !== 'pioche_depart' || !c.mulligan[j]) throw new ErreurRegle('Le mulligan n\'a lieu qu\'à la main de départ.');
+  if (!Array.isArray(uids) || new Set(uids).size !== uids.length) throw new ErreurRegle('Cartes en double.');
+  const main = e.joueurs[j].main;
+  const rendues = uids.map((u) => {
+    const carte = main.find((k) => k.uid === u);
+    if (!carte) throw new ErreurRegle('Cette carte n\'est pas dans votre main.');
+    return carte;
+  });
+  e.joueurs[j].main = main.filter((k) => !rendues.includes(k));
+  c.piles[j].push(...rendues);
+  if (rendues.length) melanger(e, c.piles[j]);
+  const recues = c.piles[j].splice(0, rendues.length);
+  e.joueurs[j].main.push(...recues);
+  c.mulligan[j] = false;
+  const evenements: Evenement[] = [{ type: 'mulligan', joueur: j, rendues, recues }];
+  if (c.mulligan[adversaire(j)]) { e.joueurActif = adversaire(j); return evenements; }
+  return [...evenements, ...finirMainDepart(e)];
+}
+
+/** Fin de la main de départ : chaque carte gardée rapporte sa faveur (option faveurMainDepart), puis le premier tour commence. */
+function finirMainDepart(e: Etat): Evenement[] {
+  const evenements: Evenement[] = [];
+  if (e.options.faveurMainDepart) for (const j of [0, 1] as IdJoueur[]) {
+    for (const carte of e.joueurs[j].main) evenements.push(...gainDePioche(e, j, carte, e.options.faveurALaPioche));
+  }
+  return [...evenements, ...debutTour(e, e.premierJoueur)];
+}
+
+/**
+ * Faveurs gagnées en gardant une carte piochée. Avec les 4 decks partagés : faveurs du deck choisi. En mode « un deck
+ * par joueur » : faveurs de la divinité de la carte, ou autant de PO pour une carte universelle.
+ */
+function gainDePioche(e: Etat, j: IdJoueur, carte: Carte, valeur: number, deckChoisi?: Deck): Evenement[] {
+  if (valeur <= 0) return [];
+  const ressource = e.construits ? diviniteDe(carte.modele) ?? 'dollars' : deckChoisi!;
+  if (ressource === 'dollars') e.joueurs[j].dollars += valeur;
+  else e.joueurs[j].faveurs[ressource] += valeur;
+  return [{ type: 'gain', joueur: j, ressource, valeur }];
+}
 
 /** La pioche est-elle permise maintenant (phase de pioche, main de départ, ou à tout moment du tour libre) ? */
 function exigerPioche(e: Etat): void {
@@ -232,16 +326,21 @@ function exigerPioche(e: Etat): void {
 function choisirDeck(e: Etat, j: IdJoueur, deck: Deck): Evenement[] {
   exigerPioche(e);
   if (e.pioche) throw new ErreurRegle('Une pioche est déjà en cours : gardez une carte.');
+  if (e.construits) {
+    // Mode « un deck par joueur » : on pioche toujours dans son deck, quel que soit le deck demandé.
+    if (e.phase === 'pioche_depart') throw new ErreurRegle('Main de départ : gardez votre main ou faites votre mulligan.');
+    deck = e.construits.divinites[j];
+  }
   if (!DECKS.includes(deck)) throw new ErreurRegle('Deck inconnu.');
-  if (e.decks[deck].length === 0) throw new ErreurRegle('Ce deck est vide.');
+  if (pileDe(e, j, deck).length === 0) throw new ErreurRegle('Ce deck est vide.');
   if (!decksAutorises(e, j).includes(deck)) throw new ErreurRegle('Un effet vous empêche de piocher dans ce deck.');
   if (e.phase === 'pioche_depart' && e.options.piocheDepart === 'dessus') {
-    const carte = e.decks[deck].shift()!;
+    const carte = pileDe(e, j, deck).shift()!;
     e.joueurs[j].main.push(carte);
     return [{ type: 'carte_gardee', joueur: j, deck, carte }, ...finirPioche(e, j)];
   }
   const nombre = e.options.cartesRegardees + (aScan(e, j) ? 1 : 0);
-  e.pioche = { joueur: j, deck, cartes: e.decks[deck].splice(0, nombre) };
+  e.pioche = { joueur: j, deck, cartes: pileDe(e, j, deck).splice(0, nombre) };
   return [{ type: 'cartes_regardees', joueur: j, deck, nombre: e.pioche.cartes.length }];
 }
 
@@ -252,14 +351,11 @@ function garderCarte(e: Etat, j: IdJoueur, index: number): Evenement[] {
   if (!Number.isInteger(index) || index < 0 || index >= p.cartes.length) throw new ErreurRegle('Carte introuvable.');
   const [carte] = p.cartes.splice(index, 1);
   e.joueurs[j].main.push(carte);
-  e.decks[p.deck].push(...p.cartes); // les autres retournent sous le deck
+  pileDe(e, j, p.deck).push(...p.cartes); // les autres retournent sous le deck
   e.pioche = null;
   const evenements: Evenement[] = [{ type: 'carte_gardee', joueur: j, deck: p.deck, carte }];
   // Le joueur gagne aussi des faveurs du deck choisi (à la main de départ aussi, option faveurMainDepart).
-  if (faveursDePioche(e) > 0) {
-    e.joueurs[j].faveurs[p.deck] += e.options.faveurALaPioche;
-    evenements.push({ type: 'gain', joueur: j, ressource: p.deck, valeur: e.options.faveurALaPioche });
-  }
+  evenements.push(...gainDePioche(e, j, carte, faveursDePioche(e), p.deck));
   if (e.phase !== 'pioche_depart') apresPioche(e, j, evenements);
   return [...evenements, ...finirPioche(e, j)];
 }
@@ -277,8 +373,8 @@ function relancer(e: Etat, j: IdJoueur): Evenement[] {
   if (e.joueurs[j].rerolls < 1) throw new ErreurRegle('Vous n\'avez plus de Prière.');
   e.joueurs[j].rerolls -= 1;
   const nombre = p.cartes.length;
-  e.decks[p.deck].push(...p.cartes);
-  p.cartes = e.decks[p.deck].splice(0, nombre);
+  pileDe(e, j, p.deck).push(...p.cartes);
+  p.cartes = pileDe(e, j, p.deck).splice(0, nombre);
   return [{ type: 'relance', joueur: j, deck: p.deck, nombre }];
 }
 

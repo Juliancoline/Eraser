@@ -46,6 +46,11 @@ export interface Vue {
   premierJoueur: IdJoueur;
   phase: Phase;
   tailleDecks: Record<Deck, number>;
+  /**
+   * Mode « un deck par joueur » : nombre de cartes du deck de chaque joueur, sa divinité principale, et les joueurs
+   * qui n'ont pas encore fait leur mulligan. null avec les 4 decks partagés.
+   */
+  construits: { piles: [number, number]; divinites: [Deck, Deck]; mulligan: [boolean, boolean] } | null;
   /** Pioche en cours : les cartes ne sont visibles que de celui qui pioche. */
   pioche: { joueur: IdJoueur; deck: Deck; nombre: number; cartes: Carte[] | null } | null;
   piocheFaite: boolean;
@@ -115,6 +120,9 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
     premierJoueur: e.premierJoueur,
     phase: e.phase,
     tailleDecks: { khim_tay: e.decks.khim_tay.length, hera: e.decks.hera.length, filitus: e.decks.filitus.length, renanda: e.decks.renanda.length },
+    construits: e.construits ? {
+      piles: [e.construits.piles[0].length, e.construits.piles[1].length], divinites: e.construits.divinites, mulligan: e.construits.mulligan,
+    } : null,
     pioche: e.pioche && {
       joueur: e.pioche.joueur, deck: e.pioche.deck, nombre: e.pioche.cartes.length,
       cartes: e.pioche.joueur === moi ? e.pioche.cartes : null,
@@ -133,7 +141,8 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
     joueurs: e.joueurs.map((j, i) => ({
       tailleMain: j.main.length, cimetiere: j.cimetiere, dollars: j.dollars, faveurs: j.faveurs, rerolls: j.rerolls ?? 0,
       mainRevelee: i !== moi && mainRevelee(e, i as IdJoueur) ? j.main : null,
-      dosMain: dosMain(j.main),
+      // Mode « un deck par joueur » : toutes les cartes ont le dos du deck de leur joueur.
+      dosMain: e.construits ? j.main.map(() => e.construits!.divinites[i]) : dosMain(j.main),
     })) as [VueJoueurPublic, VueJoueurPublic],
     main: moi === null ? [] : e.joueurs[moi].main,
     pionsDeplaces: e.pionsDeplaces,
@@ -159,6 +168,8 @@ export function evenementsPour(evenements: Evenement[], moi: IdJoueur | null): E
   return evenements.map((ev) => {
     if (ev.type === 'carte_gardee' && ev.joueur !== moi) return { ...ev, carte: CACHEE };
     if (ev.type === 'pioche_effet' && ev.joueur !== moi) return { ...ev, carte: CACHEE };
+    if (ev.type === 'main_depart' && ev.joueur !== moi) return { ...ev, cartes: ev.cartes.map(() => CACHEE) };
+    if (ev.type === 'mulligan' && ev.joueur !== moi) return { ...ev, rendues: ev.rendues.map(() => CACHEE), recues: ev.recues.map(() => CACHEE) };
     if (ev.type === 'piege_pose' && ev.joueur !== moi) return { ...ev, case: null };
     if (ev.type === 'piege_deplace' && ev.joueur !== moi && ev.proprietaire !== moi) return { ...ev, de: null, vers: null };
     if (ev.type === 'choix' && ev.joueur !== moi && ev.option && 'carte' in ev.option) return { ...ev, option: null };
@@ -191,5 +202,9 @@ export function etatPourIndices(v: Vue): Etat {
     marionnettes: v.controle && v.moi !== null ? { lanceur: v.moi, tour: v.tour, fini: false } : null,
     quetes: Object.fromEntries((v.quetes ?? []).map((q) => [q.id, { revelee: true, jouees: q.jouees, terminee: q.terminee }])),
     prochainUid: 0, historique: [],
+    ...(v.construits ? { construits: {
+      piles: [0, 1].map((j) => Array.from({ length: v.construits!.piles[j] }, (_, i) => ({ uid: `?${j}-${i}`, modele: '?' }))) as [Carte[], Carte[]],
+      divinites: v.construits.divinites, mulligan: v.construits.mulligan,
+    } } : {}),
   };
 }

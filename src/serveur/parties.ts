@@ -121,9 +121,17 @@ export class Parties {
     do code = Array.from({ length: 6 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
     while (this.parties.has(code));
     const jeton = randomBytes(24).toString('hex');
+    let etat: Etat;
+    try {
+      etat = creerPartie({ graine: randomInt(2 ** 32), options });
+    } catch (err) {
+      // Options refusées par le moteur (par exemple un deck invalide en mode « un deck par joueur »).
+      if (err instanceof ErreurRegle) throw new ErreurAcces(400, err.message);
+      throw err;
+    }
     const partie: Partie = {
       code,
-      etat: creerPartie({ graine: randomInt(2 ** 32), options }),
+      etat,
       jetons: [jeton, null],
       creeeLe: new Date().toISOString(),
       abonnes: new Set(),

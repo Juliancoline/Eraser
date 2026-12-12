@@ -407,6 +407,14 @@ export interface OptionsRegles {
    * l'autre comptent, et la récompense va à celui qui joue la dernière ; null = pas de quêtes.
    */
   quetes: 'joueur' | 'commune' | null;
+  /**
+   * Mode « un deck par joueur » (demande de Julian du 12/12/2026, à côté des 4 decks partagés) : la composition du deck
+   * de chaque joueur, un id de modèle par exemplaire. Chacun ne pioche que dans le sien ; « un deck au choix »,
+   * « un deck aléatoire » ou « le deck Héra » désignent alors toujours son propre deck. null = les 4 decks partagés.
+   */
+  decksConstruits: [string[], string[]] | null;
+  /** Mode « un deck par joueur » : chaque joueur peut une fois remplacer les cartes de sa main de départ qu'il veut. */
+  mulligan: boolean;
 }
 
 /** Avancement d'une quête dans une partie (son modèle est dans src/moteur/quetes.ts). */
@@ -418,6 +426,13 @@ export interface EtatQuete {
   /** Joueurs qui l'ont terminée (et reçu sa récompense). */
   terminee: [boolean, boolean];
 }
+
+/**
+ * Mode « un deck par joueur » : piles (index 0 = carte du dessus), divinité principale de chaque deck (celle qui a le
+ * plus de cartes : elle nomme le deck dans les pioches et les événements, et donne le dos de ses cartes) et joueurs qui
+ * n'ont pas encore décidé de leur mulligan.
+ */
+export interface EtatDecksConstruits { piles: [Carte[], Carte[]]; divinites: [Deck, Deck]; mulligan: [boolean, boolean] }
 
 export interface Pioche { joueur: IdJoueur; deck: Deck; cartes: Carte[] }
 
@@ -474,6 +489,8 @@ export interface Etat {
   marionnettes?: { lanceur: IdJoueur; tour: number; fini: boolean } | null;
   /** Avancement des quêtes entamées, par id de quête (option quetes). */
   quetes?: Record<string, EtatQuete>;
+  /** Mode « un deck par joueur » (option decksConstruits) ; absent avec les 4 decks partagés. */
+  construits?: EtatDecksConstruits;
   resultat: Resultat | null;
   prochainUid: number;
   /** Toutes les actions appliquées depuis la création : avec la graine et les options, elles suffisent à rejouer la partie. */
@@ -499,6 +516,8 @@ export type Action =
   | { type: 'choisir'; joueur: IdJoueur; option: number }
   | { type: 'passer'; joueur: IdJoueur }
   | { type: 'defausser'; joueur: IdJoueur; cartes: string[] }
+  /** Mode « un deck par joueur » : les cartes de la main de départ à remplacer (aucune : garder sa main). */
+  | { type: 'mulligan'; joueur: IdJoueur; cartes: string[] }
   | { type: 'abandonner'; joueur: IdJoueur }
   /** Bac à sable (option bacASable) : ordre de test, permis à tout moment et à chaque joueur. */
   | { type: 'bac_a_sable'; joueur: IdJoueur; ordre: OrdreBacASable };
@@ -564,6 +583,9 @@ export type Evenement =
   | { type: 'degats'; victime: string; montant: number; source: string; raison: 'attaque' | 'explosion' | 'riposte' | 'effet' | 'piege' | 'infection'; annule?: 'Bouclier' | 'Immunité'; reduit?: 'Blindé'; redirige?: string }
   | { type: 'elimination'; victime: string; modele: string; proprietaire: IdJoueur; batiment?: boolean }
   | { type: 'defausse'; joueur: IdJoueur; cartes: Carte[] }
+  /** Mode « un deck par joueur » : main de départ distribuée, puis mulligan (cartes rendues et reçues). */
+  | { type: 'main_depart'; joueur: IdJoueur; cartes: Carte[] }
+  | { type: 'mulligan'; joueur: IdJoueur; rendues: Carte[]; recues: Carte[] }
   | { type: 'fin_tour'; joueur: IdJoueur }
   | { type: 'fin_partie'; resultat: Resultat }
   | { type: 'bac_a_sable'; joueur: IdJoueur; ordre: OrdreBacASable };

@@ -22,12 +22,18 @@ import {
 } from '../moteur/partie.ts';
 import { DECKS, ErreurRegle } from '../moteur/types.ts';
 import type { Action, Batiment, Case, Deck, Etat, IdJoueur, Modele, Pion } from '../moteur/types.ts';
+import { reglesDecksConstruits } from '../moteur/regles.ts';
 import { creerAlea } from './duel.ts';
 
 export interface OptionsPartieIA {
   graine: number;
   /** Decks où pioche chaque joueur (un ou plusieurs ; avec plusieurs, le deck de chaque pioche est tiré au sort). */
   decks: [Deck[], Deck[]];
+  /**
+   * Mode « un deck par joueur » : la composition du deck de chaque joueur (ids de modèles, un par exemplaire). Les
+   * decks de `decks` disent alors seulement quelles faveurs chaque joueur préfère.
+   */
+  decksConstruits?: [string[], string[]];
   /** Joueur qui commence ; tiré par la graine si absent. */
   premier?: IdJoueur;
   /** Nombre maximum de tours de joueur avant la partie nulle (80 par défaut : 40 chacun). */
@@ -317,6 +323,11 @@ function prochaineAction(e: Etat, j: IdJoueur, ctx: Contexte): Action {
     const tri = [...r.main].sort((a, b) => interetCarte(e, j, MODELES.get(a.modele)!, mesDecks) - interetCarte(e, j, MODELES.get(b.modele)!, mesDecks));
     return { type: 'defausser', joueur: j, cartes: tri.slice(0, Math.max(0, r.main.length - e.options.tailleMainMax)).map((c) => c.uid) };
   }
+  if (e.construits?.mulligan[j]) {
+    // Mulligan : les cartes trop chères pour les premiers tours (plus de 4 en tout) retournent dans le deck.
+    const chere = (id: string) => { const m = MODELES.get(id)!; return m.coutDollars + Object.values(m.coutFaveurs).reduce<number>((t, v) => t + (typeof v === 'number' ? v : 2), 0) > 4; };
+    return { type: 'mulligan', joueur: j, cartes: r.main.filter((c) => chere(c.modele)).map((c) => c.uid) };
+  }
   if (e.phase === 'pioche_depart' || piocheARester(e)) {
     const permis = decksAutorises(e, j);
     const miens = permis.filter((d) => mesDecks.includes(d));
@@ -339,7 +350,8 @@ function prochaineAction(e: Etat, j: IdJoueur, ctx: Contexte): Action {
 export function jouerPartieIA(o: OptionsPartieIA): ResultatPartieIA {
   const toursMax = o.toursMax ?? TOURS_MAX;
   const ctx: Contexte = { decks: o.decks, alea: creerAlea(o.graine * 7919 + 101), essais: 0 };
-  let e = creerPartie({ graine: o.graine, options: o.premier === undefined ? {} : { premierJoueur: o.premier } });
+  const premier = o.premier === undefined ? {} : { premierJoueur: o.premier };
+  let e = creerPartie({ graine: o.graine, options: o.decksConstruits ? reglesDecksConstruits(o.decksConstruits, premier) : premier });
   const jouees: [string[], string[]] = [[], []];
   let tour = e.tour, actif = e.joueurActif, refus = 0;
   for (let pas = 0; !e.resultat && e.tour <= toursMax && pas < 6000; pas++) {
