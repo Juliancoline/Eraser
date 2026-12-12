@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ErreurAcces, Parties } from '../src/serveur/parties.ts';
 import type { Message, Siege } from '../src/serveur/parties.ts';
+import { modele } from '../src/moteur/cartes.ts';
 import type { OptionsRegles } from '../src/moteur/types.ts';
 
 function partieADeux(dossier: string | null = null) {
@@ -127,11 +128,13 @@ describe('Serveur : dos de la main adverse', () => {
 });
 
 describe('Serveur : bilan de la partie', () => {
-  /** Joue un Guerrier de Filitus (carte du bac à sable), puis lui fait éliminer une Goule posée devant lui. */
+  /** Joue un Guerrier de Filitus (carte et faveurs du bac à sable), puis lui fait éliminer une Goule posée devant lui. */
   function jouerEtEliminer(p: ReturnType<typeof partieEnCours>) {
     const { parties, a, code, recus } = p;
     parties.agir(code, a.jeton, { type: 'bac_a_sable', joueur: 0, ordre: { op: 'main', modele: 'filitus-guerrier', pour: 0 } });
     const carte = recus.a.at(-1)!.vue.main.find((c) => c.modele === 'filitus-guerrier')!;
+    const faveurs = Object.fromEntries(Object.entries(modele('filitus-guerrier').coutFaveurs).map(([deck, n]) => [deck, Number(n)]));
+    parties.agir(code, a.jeton, { type: 'bac_a_sable', joueur: 0, ordre: { op: 'ressources', pour: 0, faveurs } });
     parties.agir(code, a.jeton, { type: 'jouer_carte', joueur: 0, carte: carte.uid, case: { x: 5, y: 1 } });
     parties.agir(code, a.jeton, { type: 'bac_a_sable', joueur: 0, ordre: { op: 'poser', modele: 'jeton-goule', pour: 1, case: { x: 5, y: 2 } } });
     const pions = recus.a.at(-1)!.vue.pions;

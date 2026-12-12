@@ -138,6 +138,7 @@ describe('Bilan de fin de partie', () => {
   it('suit les évènements du moteur : un pion joué, puis éliminé avec un bâtiment', () => {
     const e = positionVide('jeu');
     const carte = donnerCarte(e, 0, 'filitus-guerrier');
+    for (const [deck, n] of Object.entries(modele('filitus-guerrier').coutFaveurs)) e.joueurs[0].faveurs[deck as Deck] = Number(n);
     const pose = jouerAvec(e, { type: 'jouer_carte', joueur: 0, carte, case: { x: 0, y: 0 } });
     let bilan = compterBilan(bilanVide(), pose.evenements);
     expect(bilan).toEqual({ pionsElimines: 0, cartesJouees: 1 });

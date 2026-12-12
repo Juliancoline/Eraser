@@ -7,7 +7,7 @@
 import catalogue from '../../data/effets/catalogue.json' with { type: 'json' };
 import { infliger as infligerInstance } from './combat.ts';
 import { JETONS, MODELES } from './cartes.ts';
-import { auras, capacitesDe, immunise, recalculer } from './derive.ts';
+import { auras, avecBonus, capacitesDe, immunise, recalculer } from './derive.ts';
 import {
   adversaire, casesDu, dansPlateau, dansZoneDeploiement, estDetruite, memeCase, pionEn, rangeeAbsolue, TAILLE,
 } from './geometrie.ts';
@@ -21,7 +21,7 @@ import type { Origine } from './selection.ts';
 import { DECKS, ErreurRegle } from './types.ts';
 import type {
   Batiment, Brique, Capacite, Carte, Case, Contexte, Decision, Deck, Etat, Evenement, Expiration, IdJoueur, Modele,
-  MotCle, Mouvement, OptionDecision, Pion, Ref, Tache,
+  ModeleJeton, MotCle, Mouvement, OptionDecision, Pion, Ref, Tache,
 } from './types.ts';
 
 const PIEGES = (catalogue as unknown as { pieges: Record<string, { degats: number; infecter?: boolean }> }).pieges;
@@ -60,6 +60,14 @@ export function pionDepuisModele(m: Modele, proprietaire: IdJoueur, c: Case, car
     modele: m.id, nom: m.nom, proprietaire, x: c.x, y: c.y, largeur: m.largeur,
     atk: typeof m.atk === 'number' ? m.atk : 0, pv: typeof m.pv === 'number' ? m.pv : 1,
     deplacement: m.deplacement, portee: m.portee, motsCles: m.motsCles, types: m.types, carte, empereur: null,
+  };
+}
+
+/** Un jeton neuf (data/cartes/jetons.json) : ses statistiques de base et ses mots-clés innés ; ce n'est pas une carte. */
+export function pionDepuisJeton(jeton: ModeleJeton, proprietaire: IdJoueur, c: Case): NouveauPion {
+  return {
+    modele: jeton.id, nom: jeton.nom, proprietaire, x: c.x, y: c.y, largeur: 1, atk: jeton.atk, pv: jeton.pv,
+    deplacement: jeton.deplacement, portee: jeton.portee, motsCles: jeton.motsCles, types: jeton.types, carte: null, empereur: null,
   };
 }
 
@@ -163,7 +171,7 @@ export function lancer(e: Etat, l: Lancement, ev: Evenement[]): void {
     if (!peutPayer(e, l.joueur, ressources)) return;
     effets.unshift({ brique: '_payer', ...ressources });
   }
-  if (cap.cout?.faveurs_x) effets.unshift({ brique: '_payer_x', deck: cap.cout.faveurs_x });
+  if (cap.cout?.faveurs_x) effets.unshift({ brique: '_payer_x', deck: cap.cout.faveurs_x, min: cap.cout.x_min ?? 0, ...(cap.cout.x_max !== undefined ? { max: cap.cout.x_max } : {}) });
   if (cap.optionnel) effets.unshift({ brique: '_confirmer' });
   const tache: Tache = {
     joueur: l.joueur, modele: l.modele, source: l.source, effets, index: 0, reponses: [],
@@ -212,9 +220,27 @@ class Suspension {
 
 interface Exec { e: Etat; t: Tache; ev: Evenement[]; k: number; o: Origine }
 
+/**
+ * Déclencheur « subit_degats » : lance les capacités des pions et des bâtiments qui ont subi des dégâts (plus de 0)
+ * depuis le dernier passage, y compris celles données par un effet (donner_capacite). Appelé avant de retirer les
+ * morts : un pion que ces dégâts éliminent déclenche encore sa capacité. L'auteur des dégâts, si c'est un pion, est
+ * l'objet de l'événement (sélecteur « evenement »).
+ */
+function signalerDegats(e: Etat, ev: Evenement[]): void {
+  const liste = e.degatsATraiter;
+  delete e.degatsATraiter;
+  for (const d of liste ?? []) {
+    const o = e.pions.find((p) => p.uid === d.victime) ?? e.batiments.find((b) => b.uid === d.victime);
+    if (!o) continue;
+    const auteur = e.pions.find((p) => p.uid === d.source);
+    declencher(e, o, 'subit_degats', ev, { objet: 'x' in o ? 'pion' : 'batiment', contexte: auteur ? { evenement: { pion: auteur.uid } } : {} });
+  }
+}
+
 /** Résout la file des capacités jusqu'à ce qu'elle soit vide ou qu'un joueur doive choisir. */
 export function resoudre(e: Etat, ev: Evenement[]): void {
   recalculer(e);
+  signalerDegats(e, ev);
   retirerMorts(e, ev);
   while (!e.resultat && !e.decision && e.file.length > 0) {
     const t = e.file[0];
@@ -236,9 +262,11 @@ export function resoudre(e: Etat, ev: Evenement[]): void {
       throw err;
     }
     recalculer(e);
+    signalerDegats(e, ev);
     retirerMorts(e, ev);
   }
   if (e.resultat) { e.file = []; e.decision = null; }
+  delete e.degatsATraiter;
 }
 
 /** Réponse d'un joueur au choix en attente (index d'une option, ou -1 pour refuser un choix facultatif). */
@@ -355,6 +383,11 @@ function designer(x: Exec, selBrut: unknown, consigne: string, opt: OptionsCible
 function valeur(x: Exec, v: unknown): number {
   if (typeof v === 'number') return v;
   if (v === 'complet') return Infinity;
+  // Valeur tirée au hasard entre deux bornes comprises ({"hasard": [1, 2]}), avec le générateur à graine de la partie.
+  if (v && typeof v === 'object' && 'hasard' in v) {
+    const [min, max] = (v as { hasard: [number, number] }).hasard;
+    return min + entier(x.e, Math.max(0, max - min) + 1);
+  }
   if (v && typeof v === 'object' && 'compteur' in v) {
     const c = v as { compteur: string; facteur?: number; plus?: number; max?: number };
     let n = compteur(x, c.compteur) * (c.facteur ?? 1) + (c.plus ?? 0);
@@ -725,6 +758,11 @@ function casesEmplacement(x: Exec, ou: unknown): Case[] {
     && base.some((b) => dirs.some(([dx, dy]) => b.x + dx === c.x && b.y + dy === c.y)));
   switch (ou ?? 'zone_deploiement') {
     case 'zone_deploiement': return toutes.filter((c) => dansZoneDeploiement(e, t.joueur, c.y));
+    // Là où se posent les pions bâtiments : les N premières rangées du camp (option rangeesPionsBatiments).
+    case 'premieres_rangees': {
+      const n = e.options.rangeesPionsBatiments ?? e.options.rangeesDeploiement;
+      return toutes.filter((c) => (t.joueur === 0 ? c.y < n : c.y >= TAILLE - n));
+    }
     case 'hors_deploiement': return toutes.filter((c) => !dansUneZoneDeploiement(e, c.y));
     case 'colonne_batiment': { const col = colonneSource(e, o); return toutes.filter((c) => c.x === col); }
     case 'case_de_soi': return casesSource(e, o);
@@ -927,8 +965,15 @@ function executer(x: Exec, b: Brique): Ref[] | null {
     }
     case '_payer_x': {
       const deck = b.deck as Deck;
-      const max = e.joueurs[j].faveurs[deck];
-      const n = demander(x, { consigne: 'Choisissez X (faveurs payées)', options: Array.from({ length: max + 1 }, (_, i) => ({ nombre: i })) });
+      // Bornes de X (coût x_min, x_max : « payez 1, 2 ou 3 ») ; sans assez de faveurs pour le minimum, rien n'a lieu.
+      const min = Number(b.min ?? 0);
+      const max = Math.min(e.joueurs[j].faveurs[deck], b.max === undefined ? Infinity : Number(b.max));
+      if (max < min) {
+        if (!t.engage) throw new ErreurRegle('Ressources insuffisantes.');
+        t.index = t.effets.length;
+        return null;
+      }
+      const n = min + demander(x, { consigne: 'Choisissez X (faveurs payées)', options: Array.from({ length: max - min + 1 }, (_, i) => ({ nombre: min + i })) });
       e.joueurs[j].faveurs[deck] -= n;
       t.contexte.x = n;
       return null;
@@ -996,27 +1041,29 @@ function executer(x: Exec, b: Brique): Ref[] | null {
 
     case 'modifier_stats': {
       const cibles = designer(x, b.cible, 'Choisissez qui renforcer');
-      const atk = valeur(x, b.atk ?? 0), pv = valeur(x, b.pv ?? 0), dep = valeur(x, b.deplacement ?? 0);
+      const atk = valeur(x, b.atk ?? 0), pv = valeur(x, b.pv ?? 0), dep = valeur(x, b.deplacement ?? 0), por = valeur(x, b.portee ?? 0);
       for (const r of cibles) {
         const o = objetDe(e, r);
         if (!o) continue;
-        if (b.duree) { ajouterModificateur(x, r, { genre: 'stats', atk, pv, deplacement: dep }, b.duree); continue; }
+        if (b.duree) { ajouterModificateur(x, r, { genre: 'stats', atk, pv, deplacement: dep, portee: por }, b.duree); continue; }
         if ('x' in o) {
           // Bonus cumulé par carte d'origine : plafond éventuel (« +2 ATK, maximum +6 » : trois fois) et transfert
           // du Compagnon d'airain.
           const n = o.cumuls[t.modele] ?? 0;
-          const pas = Math.max(Math.abs(atk), Math.abs(pv), Math.abs(dep)) || 1;
+          const pas = Math.max(Math.abs(atk), Math.abs(pv), Math.abs(dep), Math.abs(por)) || 1;
           if (typeof b.max_cumul === 'number' && n + pas > b.max_cumul) continue;
           o.cumuls[t.modele] = n + pas;
           o.base.atk += atk;
           o.base.pvMax += pv;
           o.pv += pv;
-          o.base.deplacement = { ...o.base.deplacement, cases: Math.max(0, o.base.deplacement.cases + dep) };
+          // Un bonus de déplacement ou de portée ne change rien à un saut en L ni à un pion immobile ou sans portée.
+          o.base.deplacement = avecBonus(o.base.deplacement, dep);
+          o.base.portee = avecBonus(o.base.portee, por);
         } else {
           o.pvMaxBase += pv;
           o.pv += pv;
         }
-        ev.push({ type: 'stats', cible: o.uid, ...(atk ? { atk } : {}), ...(pv ? { pv } : {}), ...(dep ? { deplacement: dep } : {}) });
+        ev.push({ type: 'stats', cible: o.uid, ...(atk ? { atk } : {}), ...(pv ? { pv } : {}), ...(dep ? { deplacement: dep } : {}), ...(por ? { portee: por } : {}) });
       }
       return cibles;
     }
@@ -1119,6 +1166,24 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         return null;
       }
       const d = b.deck;
+      if (d === 'aleatoire' || d === 'aleatoire_unique') {
+        // Faveurs tirées au hasard : chaque faveur séparément (« aleatoire »), ou un seul deck pour toute la valeur
+        // (« aleatoire_unique »), parmi les 4 decks moins ceux de sauf_decks.
+        const tirables = DECKS.filter((k) => !((b.sauf_decks as Deck[] | undefined) ?? []).includes(k));
+        if (!tirables.length) return null;
+        for (const q of joueurs) {
+          const gains = new Map<Deck, number>();
+          if (d === 'aleatoire_unique') gains.set(tirables[entier(e, tirables.length)], v);
+          else for (let i = 0; i < v; i++) { const k = tirables[entier(e, tirables.length)]; gains.set(k, (gains.get(k) ?? 0) + 1); }
+          for (const deck of DECKS) {
+            const n = gains.get(deck) ?? 0;
+            if (n <= 0) continue;
+            e.joueurs[q].faveurs[deck] += n;
+            ev.push({ type: 'gain', joueur: q, ressource: deck, valeur: n });
+          }
+        }
+        return null;
+      }
       let decks: Deck[];
       if (d === 'tous') decks = [...DECKS];
       else if (d === 'choix' || Array.isArray(d)) decks = [choisirDeck(x, Array.isArray(d) ? d as Deck[] : [...DECKS], 'Choisissez le deck des faveurs gagnées')!];
@@ -1147,8 +1212,9 @@ function executer(x: Exec, b: Brique): Ref[] | null {
           }
         } else decks = Array.from({ length: n }, () => d as Deck);
         if (d === 'aleatoire') {
+          // Deck tiré pour chaque carte, parmi ceux où ce joueur a le droit de piocher (non vides, ni interdits).
           for (let i = 0; i < n; i++) {
-            const possibles = DECKS.filter((k) => e.decks[k].length > 0);
+            const possibles = decksAutorises(e, q);
             if (possibles.length) piocherDessus(e, q, possibles[entier(e, possibles.length)], ev, t.contexte);
           }
         } else for (const deck of decks) piocherDessus(e, q, deck, ev, t.contexte);
@@ -1157,7 +1223,9 @@ function executer(x: Exec, b: Brique): Ref[] | null {
     }
     case 'chercher': {
       const d = b.deck ?? 'choix';
-      const deck = d === 'choix' ? choisirDeck(x, DECKS.filter((k) => e.decks[k].length > 0), 'Choisissez le deck où chercher') : d as Deck;
+      const autorises = decksAutorises(e, j);
+      const deck = d === 'choix' ? choisirDeck(x, DECKS.filter((k) => e.decks[k].length > 0), 'Choisissez le deck où chercher')
+        : d === 'aleatoire' ? (autorises.length ? autorises[entier(e, autorises.length)] : null) : d as Deck;
       if (!deck) return null;
       const filtre = { ...(b.filtre as Record<string, unknown> ?? {}) };
       if (filtre.meme_rarete_que === 'cible_precedente') {
@@ -1180,6 +1248,19 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         e.batiments.push(bat);
         ev.push({ type: 'carte_jouee', joueur: j, carte, categorie: 'Bâtiment', batiment: bat.uid });
         return [{ batiment: bat.uid }];
+      }
+      const trouvee = MODELES.get(e.decks[deck][i].modele);
+      if (b.destination === 'pose_gratuite' && trouvee?.categorie === 'Pion') {
+        // Pose gratuite d'un pion : sur une case libre de la zone de déploiement, au choix ; ses effets « à l'arrivée » ont lieu.
+        const cases = casesEmplacement(x, 'zone_deploiement').filter((c) => casesDu({ ...c, largeur: trouvee.largeur }).every((z) => caseLibre(e, z)));
+        if (!cases.length) { ev.push({ type: 'sans_cible', joueur: j, modele: t.modele }); return null; }
+        const [c] = choisirCases(x, cases, 1, `Choisissez la case de ${trouvee.nom}`);
+        const [carte] = e.decks[deck].splice(i, 1);
+        const p = creerPion(e, pionDepuisModele(trouvee, j, c, carte));
+        ev.push({ type: 'carte_jouee', joueur: j, carte, categorie: 'Pion', pion: p.uid });
+        recalculer(e);
+        declencher(e, p, 'arrivee', ev);
+        return [{ pion: p.uid }];
       }
       const [carte] = e.decks[deck].splice(i, 1);
       e.joueurs[j].main.push(carte);
@@ -1372,10 +1453,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       const cases = choisirCases(x, emplacement.filter((c) => caseLibre(e, c)), n, `Choisissez la case du jeton ${jeton.nom}`);
       const refs: Ref[] = [];
       for (const c of cases) {
-        const p = creerPion(e, {
-          modele: jeton.id, nom: jeton.nom, proprietaire: j, x: c.x, y: c.y, largeur: 1, atk: jeton.atk, pv: jeton.pv,
-          deplacement: jeton.deplacement, portee: jeton.portee, motsCles: [], types: jeton.types, carte: null, empereur: null,
-        });
+        const p = creerPion(e, pionDepuisJeton(jeton, j, c));
         ev.push({ type: 'invocation', joueur: j, pion: p.uid, modele: p.modele, case: { ...c } });
         refs.push({ pion: p.uid });
       }
@@ -1620,15 +1698,29 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       ev.push({ type: 'piege_deplace', joueur: j, proprietaire: g.proprietaire, de: de0, vers: { ...vers } });
       return null;
     }
-    case 'attaques_supplementaires': {
+    case 'attaques_supplementaires':
+    case 'agir_de_nouveau': {
+      // « Peut se déplacer / attaquer de nouveau » : une attaque ou un déplacement de plus ce tour (true = 1). Le
+      // déplacement gagné ne compte pas dans la limite de pions déplacés (voir partie.ts, deplacementBonus).
       const cibles = designer(x, b.cible ?? 'soi', 'Choisissez le pion');
+      const nombre = (v: unknown) => (v === true ? 1 : v === false || v === undefined ? 0 : valeur(x, v));
+      const attaques = b.brique === 'agir_de_nouveau' ? nombre(b.attaque) : valeur(x, b.nombre ?? 1);
+      const deplacements = nombre(b.deplacement);
       for (const r of cibles) {
         const p = pionDe(e, r);
         if (!p) continue;
-        p.attaquesBonus = (p.attaquesBonus ?? 0) + valeur(x, b.nombre ?? 1);
-        p.deplacementsBonus = (p.deplacementsBonus ?? 0) + valeur(x, b.deplacement ?? 0);
+        p.attaquesBonus = (p.attaquesBonus ?? 0) + attaques;
+        p.deplacementsBonus = (p.deplacementsBonus ?? 0) + deplacements;
       }
       return cibles;
+    }
+    case 'limite_deplacements': {
+      // Jouée par un sort ou un actif (Silence) : la limite de pions déplacés du joueur passe à cette valeur, pour la
+      // durée donnée (ce tour par défaut). En aura, lue en continu par derive.ts (deplacementsMax).
+      const duree = b.duree ?? 'ce_tour';
+      for (const q of joueursVises(t, b.joueur)) ajouterModificateur(x, { joueur: q }, { genre: 'limite_deplacements', valeur: valeur(x, b.valeur) }, duree);
+      if (duree === 'ce_tour' && e.phase === 'actifs') ev.push({ type: 'sans_effet_utile', joueur: j, modele: t.modele });
+      return null;
     }
     case 'avancer': {
       // Vers le camp adverse, en commençant par les pions les plus avancés pour qu'ils ne bloquent pas les autres.
@@ -1662,7 +1754,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
 
     // Briques d'aura : appliquées en continu par derive.ts, combat.ts, geometrie.ts et partie.ts.
     case 'largeur': case 'bonus_degats': case 'bonus_pieges': case 'bloquer_rayon_x':
-    case 'zone_deploiement': case 'voir_pieges': case 'reveler_main': case 'deplacement_special':
+    case 'zone_deploiement': case 'voir_pieges': case 'reveler_main': case 'deplacement_special': case 'limite_actifs':
       return null;
 
     default:

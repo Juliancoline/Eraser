@@ -20,7 +20,9 @@
     "allie_soigne": "Un pion allié est soigné.",
     "allie_attaque": "Un autre pion allié attaque.",
     "pioche": "Son propriétaire pioche une carte.",
-    "piege_declenche": "Un pion adverse déclenche un piège."
+    "piege_declenche": "Un pion adverse déclenche un piège.",
+    "fin_tour": "À la fin du tour de son propriétaire (pion ou bâtiment), quand il déclare la fin du tour : avant la défausse et avant que les effets « ce tour » ne tombent.",
+    "subit_degats": "Ce pion, cet Empereur ou ce bâtiment subit des dégâts supérieurs à 0 (attaque, Riposte, effet, piège, case infectée), même s'il en meurt. Un Bouclier ou une immunité qui annule les dégâts ne déclenche rien. L'auteur des dégâts, si c'est un pion, est l'objet de l'événement (qui : evenement)."
   },
   "mots_cles": [
     "Rapide",
@@ -129,6 +131,25 @@
     "max_pv_plateau",
     "atk_max_pv_plateau"
   ],
+  "valeurs_aleatoires": "Partout où une valeur est acceptée : {\"hasard\": [min, max]} tire un entier entre min et max compris, avec le générateur à graine de la partie. À ne pas utiliser dans une aura ni dans une capacité « en_main » (la valeur serait retirée à chaque calcul).",
+  "champs_capacite": [
+    "declencheur",
+    "effets",
+    "cout",
+    "condition",
+    "limite_par_tour",
+    "utilisations_par_tour",
+    "optionnel",
+    "note"
+  ],
+  "champs_cout": [
+    "dollars",
+    "faveurs",
+    "faveurs_x",
+    "x_min",
+    "x_max",
+    "effets"
+  ],
   "briques": {
     "infliger": {
       "requis": [
@@ -179,11 +200,12 @@
         "atk",
         "pv",
         "deplacement",
+        "portee",
         "duree",
         "max_cumul",
         "non_cumulable"
       ],
-      "description": "Ajoute (ou retire) ATK, PV, déplacement. En aura : bonus continu."
+      "description": "Ajoute (ou retire) ATK, PV, déplacement, portée (en cases). En aura : bonus continu. Un bonus de déplacement ou de portée ne change rien à un saut en L, ni à un pion immobile ou sans portée."
     },
     "fixer_stats": {
       "requis": [
@@ -347,7 +369,35 @@
         "deplacement",
         "limite_par_tour"
       ],
-      "description": "Attaques (et déplacements) en plus ce tour."
+      "description": "Attaques (et déplacements) en plus ce tour. Voir agir_de_nouveau, qui fait la même chose avec des noms plus clairs."
+    },
+    "agir_de_nouveau": {
+      "requis": [
+        "cible"
+      ],
+      "options": [
+        "deplacement",
+        "attaque"
+      ],
+      "description": "« Peut se déplacer / attaquer de nouveau » : la cible gagne ce tour un déplacement (deplacement: true, ou un nombre) et/ou une attaque (attaque: true, ou un nombre) en plus. Le déplacement gagné sert quand le pion n'a plus son déplacement normal (déjà déplacé, a déjà attaqué, ou limite du tour atteinte) et ne compte pas dans la limite de pions déplacés."
+    },
+    "limite_deplacements": {
+      "requis": [
+        "valeur"
+      ],
+      "options": [
+        "joueur",
+        "duree"
+      ],
+      "description": "La limite de pions déplacés par tour du joueur passe à cette valeur (si elle est plus haute que la règle). Jouée par un sort ou un actif : durée « ce_tour » par défaut. En aura : tant que la carte est en jeu, pour son propriétaire."
+    },
+    "limite_actifs": {
+      "requis": [],
+      "options": [
+        "pions",
+        "batiments"
+      ],
+      "description": "Aura : le propriétaire peut utiliser par tour ce nombre d'actifs de pions et/ou de bâtiments (au lieu de l'option de règle, si elle est plus basse). Chaque pion et chaque bâtiment reste limité à ses propres utilisations."
     },
     "gagner": {
       "requis": [
@@ -356,9 +406,10 @@
       ],
       "options": [
         "deck",
-        "joueur"
+        "joueur",
+        "sauf_decks"
       ],
-      "description": "Gagne des dollars, des faveurs ou des relances (ressource \"reroll\"). deck : un deck, une liste au choix, \"choix\", \"aleatoire_d4\" ou \"tous\"."
+      "description": "Gagne des dollars, des faveurs ou des relances (ressource \"reroll\"). deck : un deck, une liste au choix, \"choix\", \"tous\", \"aleatoire\" (chaque faveur tirée séparément parmi les 4 decks), \"aleatoire_unique\" (un seul deck tiré pour toute la valeur) ou \"aleatoire_d4\" (un seul deck, au d4). sauf_decks : decks exclus du tirage (aleatoire, aleatoire_unique)."
     },
     "modifier_cout": {
       "requis": [
@@ -395,7 +446,7 @@
         "joueur",
         "condition"
       ],
-      "description": "Pioche des cartes (carte du dessus, voir question G1). deck : \"choix\", \"aleatoire\", \"tous\" (une par deck) ou un deck."
+      "description": "Pioche des cartes (carte du dessus, voir question G1). deck : \"choix\", \"aleatoire\" (un deck tiré pour chaque carte, parmi ceux où le joueur a le droit de piocher), \"tous\" (une par deck) ou un deck. joueur : soi, adversaire, tous."
     },
     "chercher": {
       "requis": [
@@ -405,7 +456,7 @@
         "deck",
         "destination"
       ],
-      "description": "Prend dans un deck la première carte qui correspond au filtre."
+      "description": "Prend dans un deck la première carte qui correspond au filtre. deck : \"choix\" (par défaut), \"aleatoire\" (tiré parmi ceux où le joueur a le droit de piocher) ou un deck. destination \"pose_gratuite\" : un bâtiment est posé sur un emplacement libre, un pion sur une case libre de la zone de déploiement (effets « à l'arrivée » compris) ; sinon la carte va en main."
     },
     "defausser": {
       "requis": [
@@ -504,7 +555,7 @@
       "options": [
         "ou"
       ],
-      "description": "Invoque un jeton (id de jetons.json), « soi » (réinvocation de ce pion) ou une copie d'un pion désigné par un sélecteur. ou : un emplacement du catalogue."
+      "description": "Invoque un jeton (id de jetons.json, avec ses mots-clés innés), « soi » (réinvocation de ce pion) ou une copie d'un pion désigné par un sélecteur. ou : un emplacement du catalogue (zone_deploiement par défaut ; premieres_rangees pour un jeton « Pion bâtiment » : Arbre, Muraille)."
     },
     "deplacer": {
       "requis": [
@@ -698,6 +749,7 @@
   },
   "emplacements": [
     "zone_deploiement",
+    "premieres_rangees",
     "colonne_batiment",
     "moitie_alliee",
     "hors_deploiement",

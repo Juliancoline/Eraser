@@ -109,6 +109,7 @@
     "invoque_par": [
       "Muraille noire"
     ],
-    "mots_cles": []
+    "mots_cles": [],
+    "tir_allie_par_dessus": true
   }
 ]

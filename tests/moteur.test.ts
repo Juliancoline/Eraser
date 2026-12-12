@@ -157,14 +157,15 @@ describe('Ressources, cartes et bâtiments', () => {
   it('pose un pion dans la zone de déploiement en payant ses faveurs', () => {
     const e = positionVide('jeu');
     const uid = donnerCarte(e, 0, 'khim-tay-geolier');
-    const cout = modele('khim-tay-geolier').coutFaveurs; // hybride : 1 Khim Tay + 1 Filitus
+    const m = modele('khim-tay-geolier');
+    const cout = m.coutFaveurs; // hybride : des faveurs de Khim Tay et de Filitus
     erreur(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 2, y: 1 } }); // pas de faveurs
     e.joueurs[0].faveurs.khim_tay = (cout.khim_tay as number) + 1;
     erreur(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 2, y: 1 } }); // il manque la faveur Filitus
     e.joueurs[0].faveurs.filitus = cout.filitus as number;
     erreur(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 2, y: 4 } }); // hors zone
     const apres = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 2, y: 1 } });
-    expect(apres.pions.find((p) => p.modele === 'khim-tay-geolier')).toMatchObject({ x: 2, y: 1, atk: 1, pv: 5 });
+    expect(apres.pions.find((p) => p.modele === 'khim-tay-geolier')).toMatchObject({ x: 2, y: 1, atk: m.atk, pv: m.pv });
     expect(apres.joueurs[0].faveurs).toMatchObject({ khim_tay: 1, filitus: 0 });
     expect(apres.joueurs[0].main.some((c) => c.uid === uid)).toBe(false);
   });
@@ -183,14 +184,18 @@ describe('Ressources, cartes et bâtiments', () => {
 
   it('un sort payé applique son effet puis va au cimetière ; sans cible, il est refusé', () => {
     const e = positionVide('jeu');
-    const uid = donnerCarte(e, 0, 'filitus-priere-de-guerison');
-    e.joueurs[0].faveurs.filitus = 1;
+    // Corvée des bâtisseurs : améliore un de vos bâtiments, puis fait piocher une carte.
+    const uid = donnerCarte(e, 0, 'universelles-corvee-des-batisseurs');
+    e.joueurs[0].dollars = modele('universelles-corvee-des-batisseurs').coutDollars;
+    poserBatiment(e, 'universelles-caserne', 1, 0); // un bâtiment adverse n'est pas une cible
     erreur(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    const blesse = poser(e, 'hera-guerrier', 0, 3, 3);
-    blesse.pv = 1;
+    expect(e.joueurs[0].main.map((c) => c.uid)).toContain(uid); // refusé avant d'être payé
+    const bat = poserBatiment(e, 'universelles-caserne', 0, 0);
     const r = appliquer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
+    expect(r.etat.joueurs[0].dollars).toBe(0);
+    expect(r.etat.joueurs[0].main.map((c) => c.uid)).not.toContain(uid);
     expect(r.etat.joueurs[0].cimetiere.map((c) => c.uid)).toContain(uid);
-    expect(r.etat.pions.find((p) => p.uid === blesse.uid)!.pv).toBeGreaterThan(1);
+    expect(r.etat.batiments.find((b) => b.uid === bat.uid)!.niveau).toBe(2);
   });
 
   it('un pion aux statistiques variables (X) suit son compteur : Titan d\'airain = bâtiments', () => {
@@ -330,11 +335,11 @@ describe('Déplacements', () => {
   it('limite à 3 pions déplacés par tour, chacun une fois ; Rapide ne compte pas', () => {
     let e = positionVide();
     const p = [0, 1, 2, 3].map((x) => poser(e, 'universelles-mercenaire', 0, x, 1)); // 2 V
-    const rapide = poser(e, 'renanda-abordeur', 0, 5, 1);
+    const rapide = poser(e, 'renanda-abordeur', 0, 5, 1); // Rapide, se déplace en H
     for (const pion of p.slice(0, 3)) e = jouer(e, { type: 'deplacer', joueur: 0, pion: pion.uid, vers: { x: pion.x, y: 2 } });
     erreur(e, { type: 'deplacer', joueur: 0, pion: p[0].uid, vers: { x: 0, y: 3 } });
     erreur(e, { type: 'deplacer', joueur: 0, pion: p[3].uid, vers: { x: 3, y: 2 } });
-    e = jouer(e, { type: 'deplacer', joueur: 0, pion: rapide.uid, vers: { x: 5, y: 2 } });
+    e = jouer(e, { type: 'deplacer', joueur: 0, pion: rapide.uid, vers: { x: 6, y: 1 } });
     expect(e.pionsDeplaces).toHaveLength(3);
   });
 
@@ -415,8 +420,9 @@ describe('Attaques et ligne de tir', () => {
 describe('Les 12 mots-clés', () => {
   it('Rapide : se déplace sans consommer de déplacement', () => {
     let e = positionVide();
-    const r = poser(e, 'renanda-abordeur', 0, 0, 1);
-    e = jouer(e, { type: 'deplacer', joueur: 0, pion: r.uid, vers: { x: 0, y: 2 } });
+    const r = poser(e, 'renanda-abordeur', 0, 0, 1); // se déplace en H
+    expect(r.motsCles).toContain('Rapide');
+    e = jouer(e, { type: 'deplacer', joueur: 0, pion: r.uid, vers: { x: 1, y: 1 } });
     expect(e.pionsDeplaces).toEqual([]);
   });
 

@@ -4,7 +4,7 @@
 import { MODELES } from './cartes.ts';
 import { candidats, lireSelecteur, pionDe, batimentDe } from './selection.ts';
 import type { Origine } from './selection.ts';
-import type { Batiment, Brique, Capacite, Etat, IdJoueur, MotCle, Pion } from './types.ts';
+import type { Batiment, Brique, Capacite, Etat, IdJoueur, MotCle, Mouvement, Pion } from './types.ts';
 
 /** Capacités en vigueur d'un pion ou d'un bâtiment : celles de sa carte (sauf Silence) et celles données par un effet. */
 export function capacitesDe(e: Etat, o: Pion | Batiment): Capacite[] {
@@ -42,6 +42,35 @@ export function ciblesAura(e: Etat, a: { b: Brique; origine: Origine }, cle = 'c
   return candidats(e, a.origine, sel).map((r) => pionDe(e, r) ?? batimentDe(e, r)).filter((x): x is Pion | Batiment => !!x);
 }
 
+/**
+ * Nombre de pions qu'un joueur peut déplacer pendant son tour : l'option de règle deplacementsParTour, relevée par
+ * la brique limite_deplacements (jouée : effet temporaire sur le joueur ; en aura : tant que la carte est en jeu).
+ */
+export function deplacementsMax(e: Etat, j: IdJoueur): number {
+  let max = e.options.deplacementsParTour;
+  for (const m of e.modificateurs) {
+    if (m.effet.genre === 'limite_deplacements' && 'joueur' in m.cible && m.cible.joueur === j) max = Math.max(max, m.effet.valeur);
+  }
+  for (const a of auras(e, 'limite_deplacements')) if (a.porteur.proprietaire === j) max = Math.max(max, Number(a.b.valeur) || 0);
+  return max;
+}
+
+/**
+ * Nombre d'actifs de pions ou de bâtiments qu'un joueur peut utiliser par tour (null : pas de limite) : l'option de
+ * règle, relevée par l'aura limite_actifs (La Bourde : 3 actifs de bâtiment). Chaque pion ou bâtiment reste limité
+ * par ses propres utilisations (voir partie.ts, raisonNePeutPasActiver).
+ */
+export function limiteActifs(e: Etat, j: IdJoueur, genre: 'pions' | 'batiments'): number | null {
+  const base = genre === 'pions' ? e.options.actifsPionsParTour : e.options.actifsBatimentsParTour;
+  if (base === null || base === undefined) return null;
+  let max = base;
+  for (const a of auras(e, 'limite_actifs')) {
+    const v = a.b[genre];
+    if (a.porteur.proprietaire === j && typeof v === 'number') max = Math.max(max, v);
+  }
+  return max;
+}
+
 const visePion = (cible: { pion: string } | { batiment: string } | { joueur: IdJoueur }, uid: string) => 'pion' in cible && cible.pion === uid;
 
 export function recalculer(e: Etat): void {
@@ -49,10 +78,10 @@ export function recalculer(e: Etat): void {
     p.silence = e.modificateurs.some((m) => m.effet.genre === 'silence' && visePion(m.cible, p.uid));
   }
   statistiquesVariables(e);
-  const bonus = new Map<string, { atk: number; pv: number; deplacement: number; ajout: Set<MotCle>; retrait: Set<MotCle>; interdits: Set<string>; modes: Set<string>; limite: number | null }>();
+  const bonus = new Map<string, { atk: number; pv: number; deplacement: number; portee: number; ajout: Set<MotCle>; retrait: Set<MotCle>; interdits: Set<string>; modes: Set<string>; limite: number | null }>();
   const de = (uid: string) => {
     let b = bonus.get(uid);
-    if (!b) bonus.set(uid, b = { atk: 0, pv: 0, deplacement: 0, ajout: new Set(), retrait: new Set(), interdits: new Set(), modes: new Set(), limite: null });
+    if (!b) bonus.set(uid, b = { atk: 0, pv: 0, deplacement: 0, portee: 0, ajout: new Set(), retrait: new Set(), interdits: new Set(), modes: new Set(), limite: null });
     return b;
   };
 
@@ -61,7 +90,7 @@ export function recalculer(e: Etat): void {
     const uid = 'pion' in m.cible ? m.cible.pion : m.cible.batiment;
     const b = de(uid);
     const f = m.effet;
-    if (f.genre === 'stats') { b.atk += f.atk ?? 0; b.pv += f.pv ?? 0; b.deplacement += f.deplacement ?? 0; }
+    if (f.genre === 'stats') { b.atk += f.atk ?? 0; b.pv += f.pv ?? 0; b.deplacement += f.deplacement ?? 0; b.portee += f.portee ?? 0; }
     if (f.genre === 'mot_cle') b.ajout.add(f.mot);
     if (f.genre === 'retirer_mot_cle') b.retrait.add(f.mot);
     if (f.genre === 'interdire') f.actions.forEach((a) => b.interdits.add(a));
@@ -78,7 +107,7 @@ export function recalculer(e: Etat): void {
         if (b.non_cumulable && dejaCompte.has(cle)) continue;
         dejaCompte.add(cle);
         const x = de(c.uid);
-        x.atk += Number(b.atk ?? 0); x.pv += Number(b.pv ?? 0); x.deplacement += Number(b.deplacement ?? 0);
+        x.atk += Number(b.atk ?? 0); x.pv += Number(b.pv ?? 0); x.deplacement += Number(b.deplacement ?? 0); x.portee += Number(b.portee ?? 0);
       }
     } else if (b.brique === 'donner_mot_cle') {
       for (const c of ciblesAura(e, a)) de(c.uid).ajout.add(b.mot_cle as MotCle);
@@ -105,15 +134,24 @@ export function recalculer(e: Etat): void {
     b?.retrait.forEach((m) => mots.delete(m));
     p.motsCles = [...mots];
     p.atk = Math.max(0, base.atk + (b?.atk ?? 0));
-    const cases = Math.max(0, base.deplacement.cases + (b?.deplacement ?? 0));
+    const cases = avecBonus(base.deplacement, b?.deplacement ?? 0).cases;
     p.deplacement = { ...base.deplacement, cases: b?.limite !== null && b?.limite !== undefined ? Math.min(cases, b.limite) : cases };
-    p.portee = base.portee;
+    p.portee = avecBonus(base.portee, b?.portee ?? 0);
     p.types = [...base.types];
     p.interdits = b ? [...b.interdits] : [];
     p.modes = b ? [...b.modes] : [];
     appliquerBonusPv(p, b?.pv ?? 0, base.pvMax);
   }
   for (const bat of e.batiments) appliquerBonusPv(bat, bonus.get(bat.uid)?.pv ?? 0, bat.pvMaxBase);
+}
+
+/**
+ * Déplacement ou portée avec un bonus (ou un malus) de cases. Un bonus ne change rien à un saut en L, ni à un pion
+ * immobile ou sans portée (aucune direction).
+ */
+export function avecBonus(m: Mouvement, bonus: number): Mouvement {
+  if (!bonus || m.saut || m.cases === 0 || m.directions.length === 0) return m;
+  return { ...m, cases: Math.max(0, m.cases + bonus) };
 }
 
 /** Un bonus de PV qui apparaît ajoute aussi des PV ; s'il disparaît, les PV sont ramenés au nouveau maximum. */

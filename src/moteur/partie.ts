@@ -4,23 +4,23 @@
 import { bacASable } from './bac-a-sable.ts';
 import { resoudreAttaque } from './combat.ts';
 import { compositionDeck, JETONS, modele } from './cartes.ts';
-import { capacitesDe, recalculer } from './derive.ts';
+import { capacitesDe, deplacementsMax, limiteActifs, recalculer } from './derive.ts';
 import {
   apresPioche, casesTraversees, consommerReductions, coutCarte, coutDe, creerPion, declencher, decksAutorises, entrerCases,
-  expirer, lancer, payer, peutPayer, pionDepuisModele, repondre, resoudre, uid,
+  expirer, lancer, payer, peutPayer, pionDepuisJeton, pionDepuisModele, repondre, resoudre, uid,
 } from './effets.ts';
 import type { Cout } from './effets.ts';
 import {
-  adversaire, aMotCle, casesDeploiement, casesDu, ciblesBatiments, ciblesPions, dansPlateau, dansZoneDeploiement,
+  adversaire, aMotCle, arreteLeTir, casesDeploiement, casesDu, ciblesBatiments, ciblesPions, dansPlateau, dansZoneDeploiement,
   destinations, estDetruite, estImmobilise, memeCase, pionEn, rangeeAbsolue,
 } from './geometrie.ts';
 import { entier, melanger } from './hasard.ts';
 import { lireMouvement } from './notation.ts';
 import { regles } from './regles.ts';
 import { DECKS, ErreurRegle } from './types.ts';
-import type { Action, Capacite, Case, Deck, Etat, Evenement, IdJoueur, Modele, OptionsRegles, Phase, Pion } from './types.ts';
+import type { Action, Batiment, Capacite, Case, Deck, Etat, Evenement, IdJoueur, Modele, OptionsRegles, Phase, Pion } from './types.ts';
 
-export { coutCarte, coutDe, decksAutorises, peutPayer };
+export { coutCarte, coutDe, decksAutorises, deplacementsMax, limiteActifs, peutPayer };
 export type { Cout };
 
 // ---------------------------------------------------------------- création
@@ -128,6 +128,12 @@ export function appliquer(etat: Etat, action: Action): Resolution {
   const e = structuredClone(etat);
   const evenements = executer(e, action);
   if (action.type !== 'choisir' && action.type !== 'abandonner') resoudre(e, evenements);
+  // Fin de tour suspendue par le choix d'une capacité « à la fin du tour » : elle reprend une fois ce choix fait.
+  if (e.finTourEnCours && !e.decision && !e.resultat && e.file.length === 0) {
+    evenements.push(...suiteFinTour(e));
+    resoudre(e, evenements);
+  }
+  if (e.resultat) delete e.finTourEnCours;
   recalculer(e);
   e.historique.push(action);
   return { etat: e, evenements };
@@ -299,11 +305,11 @@ function debutTour(e: Etat, j: IdJoueur): Evenement[] {
   expirer(e, 'debut', e.tour);
   // Les pions abrités dans une Tour de siège retrouvent aussi leur déplacement.
   for (const p of [...e.pions, ...e.pions.flatMap((t) => (t.passager ? [t.passager] : []))]) {
-    p.aBouge = false; p.attaques = 0; p.actifUtilise = false; p.deplaceApresAttaque = false; p.attaquesBonus = 0; p.deplacementsBonus = 0;
+    p.aBouge = false; p.attaques = 0; p.actifUtilise = false; p.actifsUtilises = 0; p.deplaceApresAttaque = false; p.attaquesBonus = 0; p.deplacementsBonus = 0;
     if (p.proprietaire === j) p.caseDebutTour = { x: p.x, y: p.y };
   }
   if (e.marionnettes && e.marionnettes.tour < e.tour) e.marionnettes = null;
-  for (const b of e.batiments) b.actifUtilise = false;
+  for (const b of e.batiments) { b.actifUtilise = false; b.actifsUtilises = 0; }
   e.pionsDeplaces = [];
   e.limites = {};
   e.actifsDuTour = { pions: 0, batiments: 0 };
@@ -390,7 +396,27 @@ function passer(e: Etat): Evenement[] {
   }
 }
 
+/**
+ * Le joueur actif déclare la fin de son tour. Les capacités « à la fin du tour » (déclencheur fin_tour) de ses pions
+ * et de ses bâtiments sont résolues d'abord, pendant que c'est encore son tour ; si l'une d'elles demande un choix,
+ * la fin du tour attend la réponse (voir appliquer). Viennent ensuite la défausse au-delà de la limite, puis le
+ * tour suivant.
+ */
 function finTourOuDefausse(e: Etat): Evenement[] {
+  const j = e.joueurActif;
+  const evenements: Evenement[] = [];
+  for (const o of [...e.pions, ...e.batiments]) if (o.proprietaire === j) declencher(e, o, 'fin_tour', evenements);
+  if (e.file.length > 0) {
+    e.finTourEnCours = true;
+    resoudre(e, evenements);
+    if (e.decision || e.resultat) return evenements;
+  }
+  return [...evenements, ...suiteFinTour(e)];
+}
+
+/** Après les capacités « à la fin du tour » : défausse si la main dépasse la limite, sinon tour suivant. */
+function suiteFinTour(e: Etat): Evenement[] {
+  delete e.finTourEnCours;
   if (e.joueurs[e.joueurActif].main.length > e.options.tailleMainMax) {
     e.phase = 'defausse';
     return [{ type: 'phase', phase: 'defausse' }];
@@ -558,8 +584,16 @@ function pionDu(e: Etat, j: IdJoueur, id: string): Pion {
 /** Le pion peut-il encore faire son déplacement d'une case après avoir attaqué (Archer de Renanda) ? */
 const deplacementApresAttaque = (p: Pion) => p.modes.includes('apres_attaque') && p.attaques > 0 && !p.deplaceApresAttaque;
 
-/** Déplacement gagné par un effet (Meerymah) : utilisé quand le pion a déjà bougé ou attaqué ; il ne compte pas dans la limite. */
-const deplacementBonus = (p: Pion) => (p.deplacementsBonus ?? 0) > 0 && (p.attaques > 0 || p.aBouge);
+/** La limite de pions déplacés du tour est atteinte, et ce pion n'en fait pas partie (Rapide ne compte pas). */
+const limiteAtteinte = (e: Etat, p: Pion) => !aMotCle(p, 'Rapide') && !e.pionsDeplaces.includes(p.uid)
+  && e.pionsDeplaces.length >= deplacementsMax(e, p.proprietaire);
+
+/**
+ * Déplacement gagné par un effet (briques agir_de_nouveau et attaques_supplementaires : Bête d'Hépo, Meerymah) : il
+ * sert quand le pion n'a plus son déplacement normal (il a déjà bougé ou attaqué, ou la limite du tour est atteinte)
+ * et ne compte pas dans la limite de pions déplacés.
+ */
+const deplacementBonus = (e: Etat, p: Pion) => (p.deplacementsBonus ?? 0) > 0 && (p.attaques > 0 || p.aBouge || limiteAtteinte(e, p));
 
 /** Raison pour laquelle un pion ne peut pas se déplacer maintenant, ou null. */
 export function raisonNePeutPasBouger(e: Etat, p: Pion): string | null {
@@ -567,16 +601,14 @@ export function raisonNePeutPasBouger(e: Etat, p: Pion): string | null {
   if (p.proprietaire !== e.joueurActif) return 'Pion adverse.';
   if (marionnettesDuTour(e) && !marionnettesActives(e)) return 'Ce tour, vos déplacements ont été faits par l\'adversaire (Marionnettes de chair).';
   if (p.interdits.includes('deplacer')) return 'Un effet l\'empêche de se déplacer.';
-  const apresAttaque = deplacementApresAttaque(p) || deplacementBonus(p);
+  const apresAttaque = deplacementApresAttaque(p) || deplacementBonus(e, p);
   // Danseuse mécanique : son déplacement normal peut venir après son attaque.
   if (p.attaques > 0 && !apresAttaque && !p.modes.includes('deplacer_apres_attaque')) return 'A déjà attaqué ce tour.';
   if (p.aBouge && !apresAttaque) return 'Déjà déplacé ce tour.';
   if (p.deplacement.cases === 0) return 'Immobile.';
   if (estImmobilise(e, p)) return 'Immobilisé par un pion Magnétique.';
   // Le déplacement après l'attaque (Archer de Renanda) est supplémentaire : il ne compte pas dans la limite du tour.
-  if (!apresAttaque && !aMotCle(p, 'Rapide') && !e.pionsDeplaces.includes(p.uid) && e.pionsDeplaces.length >= e.options.deplacementsParTour) {
-    return `${e.options.deplacementsParTour} pions déjà déplacés ce tour.`;
-  }
+  if (!apresAttaque && limiteAtteinte(e, p)) return `${deplacementsMax(e, p.proprietaire)} pions déjà déplacés ce tour.`;
   return null;
 }
 
@@ -587,7 +619,7 @@ function destinationsDu(e: Etat, p: Pion): Case[] {
 }
 
 function destinationsNormales(e: Etat, p: Pion): Case[] {
-  if (deplacementBonus(p)) return destinations(e, p);
+  if (deplacementBonus(e, p)) return destinations(e, p);
   if (deplacementApresAttaque(p)) return destinations(e, p, { ...p.deplacement, cases: Math.min(1, p.deplacement.cases), min: 1, saut: false, directions: p.deplacement.saut ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : p.deplacement.directions });
   return destinations(e, p);
 }
@@ -655,7 +687,8 @@ function ciblesCases(e: Etat, p: Pion): Case[] {
     for (let i = 1; i <= p.portee.cases; i++) {
       const x = p.x + dx * i, y = p.y + dy * i;
       if (!dansPlateau(x, y)) break;
-      if (pionEn(e, x, y)) { if (aMotCle(p, 'Rayon X')) continue; break; }
+      const q = pionEn(e, x, y);
+      if (q) { if (arreteLeTir(p, q)) break; continue; }
       if (i >= (p.portee.min ?? 1) && !estDetruite(e, x, y)) resultat.push({ x, y });
     }
   }
@@ -695,7 +728,7 @@ function deplacer(e: Etat, j: IdJoueur, id: string, vers: Case): Evenement[] {
   if (raison) throw new ErreurRegle(raison);
   const possibles = destinationsDu(e, p);
   if (!possibles.some((c) => memeCase(c, vers))) throw new ErreurRegle('Case hors de portée de déplacement.');
-  const bonus = deplacementBonus(p);
+  const bonus = deplacementBonus(e, p);
   const apresAttaque = !bonus && deplacementApresAttaque(p);
   if (bonus) p.deplacementsBonus = (p.deplacementsBonus ?? 0) - 1;
   if (apresAttaque) p.deplaceApresAttaque = true;
@@ -755,23 +788,46 @@ function attaquer(e: Etat, j: IdJoueur, id: string, cibleBrute: { pion: string }
 
 // ---------------------------------------------------------------- actifs
 
-export function raisonNePeutPasActiver(e: Etat, source: string): string | null {
+/** Nombre de fois que cet actif peut être utilisé par tour par son pion ou son bâtiment (champ utilisations_par_tour). */
+const utilisationsMax = (cap: Capacite) => cap.utilisations_par_tour ?? 1;
+
+/** Actifs déjà utilisés ce tour par ce pion ou ce bâtiment. */
+const actifsUtilises = (o: Pion | Batiment) => o.actifsUtilises ?? (o.actifUtilise ? 1 : 0);
+
+/**
+ * Raison pour laquelle ce pion ou ce bâtiment ne peut pas utiliser un actif maintenant, ou null. Avec index, la
+ * réponse vaut pour cet actif précis (une carte peut en avoir plusieurs : un seul par tour) ; sans index, pour
+ * l'un au moins de ses actifs.
+ *
+ * Un pion ou un bâtiment utilise un actif par tour ; une capacité qui porte utilisations_par_tour: 2 peut l'être
+ * deux fois (Umburz, Errol). La limite du tour (options actifsPionsParTour et actifsBatimentsParTour, relevée par
+ * l'aura limite_actifs) compte les pions ou les bâtiments qui ont utilisé un actif : la seconde utilisation d'un même
+ * pion n'y compte pas.
+ */
+export function raisonNePeutPasActiver(e: Etat, source: string, index?: number): string | null {
   if (!enPhase(e, 'actifs')) return 'Les actifs se jouent en phase des actifs.';
   const p = e.pions.find((x) => x.uid === source);
   const b = e.batiments.find((x) => x.uid === source);
   const o = p ?? b;
   if (!o) return 'Source introuvable.';
   if (o.proprietaire !== e.joueurActif) return p ? 'Pion adverse.' : 'Bâtiment adverse.';
-  if (!capacitesDe(e, o).some((c) => c.declencheur === 'actif')) return p?.silence ? 'Réduit au silence : pas d\'actif.' : "Pas d'actif.";
+  const actifs = capacitesDe(e, o).filter((c) => c.declencheur === 'actif');
+  if (!actifs.length) return p?.silence ? 'Réduit au silence : pas d\'actif.' : "Pas d'actif.";
+  if (index !== undefined && !actifs[index]) return 'Actif inconnu.';
+  const vises = index === undefined ? actifs : [actifs[index]];
   if (p?.interdits.includes('actif')) return 'Un effet l\'empêche d\'utiliser son actif.';
   if (p && p.attaques > 0) return 'Un pion qui a attaqué ce tour ne peut pas utiliser son actif.';
-  if (o.actifUtilise) return 'Actif déjà utilisé ce tour.';
-  const limite = p ? e.options.actifsPionsParTour : e.options.actifsBatimentsParTour;
-  const utilises = (p ? e.actifsDuTour?.pions : e.actifsDuTour?.batiments) ?? 0;
-  if (limite !== null && limite !== undefined && utilises >= limite) {
-    return limite === 1 ? `Vous avez déjà utilisé l'actif d'un ${p ? 'pion' : 'bâtiment'} ce tour (un seul par tour).` : `${limite} actifs de ${p ? 'pions' : 'bâtiments'} déjà utilisés ce tour.`;
+  const utilises = actifsUtilises(o);
+  const restants = vises.filter((c) => utilises < utilisationsMax(c));
+  if (!restants.length) return 'Actif déjà utilisé ce tour.';
+  if (utilises === 0) {
+    const limite = limiteActifs(e, o.proprietaire, p ? 'pions' : 'batiments');
+    const duTour = (p ? e.actifsDuTour?.pions : e.actifsDuTour?.batiments) ?? 0;
+    if (limite !== null && duTour >= limite) {
+      return limite === 1 ? `Vous avez déjà utilisé l'actif d'un ${p ? 'pion' : 'bâtiment'} ce tour (un seul par tour).` : `${limite} actifs de ${p ? 'pions' : 'bâtiments'} déjà utilisés ce tour.`;
+    }
   }
-  if (!capacitesDe(e, o).some((c) => c.declencheur === 'actif' && conditionActif(o, c))) return 'La condition de cet actif n\'est pas remplie.';
+  if (!restants.some((c) => conditionActif(o, c))) return 'La condition de cet actif n\'est pas remplie.';
   return null;
 }
 
@@ -784,17 +840,20 @@ function conditionActif(o: { atk?: number; pv: number }, cap: Capacite): boolean
 }
 
 function activer(e: Etat, j: IdJoueur, source: string, index: number): Evenement[] {
-  const raison = raisonNePeutPasActiver(e, source);
+  const raison = raisonNePeutPasActiver(e, source, index);
   if (raison) throw new ErreurRegle(raison);
   const o = (e.pions.find((x) => x.uid === source) ?? e.batiments.find((x) => x.uid === source))!;
   const actifs = capacitesDe(e, o).filter((c) => c.declencheur === 'actif');
   const cap = actifs[index];
   if (!cap) throw new ErreurRegle('Actif inconnu.');
-  if (!conditionActif(o, cap)) throw new ErreurRegle('La condition de cet actif n\'est pas remplie.');
+  // Le coût est celui de l'actif choisi (une carte peut en avoir plusieurs).
   if (cap.cout?.dollars || cap.cout?.faveurs) payer(e, j, { dollars: cap.cout.dollars ?? 0, faveurs: cap.cout.faveurs ?? {} });
-  o.actifUtilise = true;
+  const utilises = actifsUtilises(o);
+  o.actifsUtilises = utilises + 1;
+  o.actifUtilise = !actifs.some((c) => utilises + 1 < utilisationsMax(c));
   e.actifsDuTour = e.actifsDuTour ?? { pions: 0, batiments: 0 };
-  if (e.pions.includes(o as Pion)) e.actifsDuTour.pions += 1; else e.actifsDuTour.batiments += 1;
+  // Seule la première utilisation de ce pion ou de ce bâtiment compte dans la limite d'actifs du tour.
+  if (utilises === 0) { if (e.pions.includes(o as Pion)) e.actifsDuTour.pions += 1; else e.actifsDuTour.batiments += 1; }
   const evenements: Evenement[] = [];
   lancer(e, { joueur: j, modele: o.modele, source: o.uid, capacite: cap, declencheur: 'actif', engage: false }, evenements);
   return evenements;
@@ -806,13 +865,8 @@ function activer(e: Etat, j: IdJoueur, source: string, index: number): Evenement
 export function poserPion(e: Etat, idModele: string, joueur: IdJoueur, c: Case, empereur: 'vrai' | 'faux' | null = null): Pion {
   let p: Pion;
   if (idModele === 'empereur') p = pionEmpereur(e, joueur, c, empereur ?? 'faux');
-  else if (JETONS.has(idModele)) {
-    const t = JETONS.get(idModele)!;
-    p = creerPion(e, {
-      modele: t.id, nom: t.nom, proprietaire: joueur, x: c.x, y: c.y, largeur: 1, atk: t.atk, pv: t.pv,
-      deplacement: t.deplacement, portee: t.portee, motsCles: [], types: t.types, carte: null, empereur: null,
-    });
-  } else p = creerPion(e, pionDepuisModele(modele(idModele), joueur, c, null));
+  else if (JETONS.has(idModele)) p = creerPion(e, pionDepuisJeton(JETONS.get(idModele)!, joueur, c));
+  else p = creerPion(e, pionDepuisModele(modele(idModele), joueur, c, null));
   recalculer(e);
   return p;
 }

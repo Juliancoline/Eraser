@@ -42,11 +42,12 @@ Les traductions sont dans des fichiers séparés de l'export : régénérer `dat
 
 | Champ | Contenu |
 | --- | --- |
-| `declencheur` | Un des déclencheurs du catalogue (`jeu`, `arrivee`, `mort`, `debut_tour`, `actif`, `aura`, `en_main`, `elimine`…). Une carte qui a plusieurs capacités `actif` offre des options : une seule par tour, comme tout actif. |
+| `declencheur` | Un des déclencheurs du catalogue (`jeu`, `arrivee`, `mort`, `debut_tour`, `fin_tour`, `actif`, `aura`, `en_main`, `elimine`, `subit_degats`…). Une carte qui a plusieurs capacités `actif` offre des options : une seule par tour, comme tout actif ; le coût et la condition sont ceux de l'actif choisi. |
 | `effets` | Briques appliquées dans l'ordre (« puis » = ordre de la liste). |
-| `cout` | Facultatif. `{"dollars": 2}`, `{"faveurs": {"hera": 2}}`, `{"faveurs_x": "filitus"}` (X choisi), ou `{"effets": [...]}` quand le coût est une action (défausser, sacrifier, s'infliger des dégâts). Le coût est payé en entier avant les effets ; s'il ne peut pas l'être, la capacité ne peut pas être utilisée. |
+| `cout` | Facultatif. `{"dollars": 2}`, `{"faveurs": {"hera": 2}}`, `{"faveurs_x": "filitus"}` (X choisi ; `x_min` et `x_max` le bornent : `{"faveurs_x": "filitus", "x_min": 1, "x_max": 3}` pour « payez 1, 2 ou 3 »), ou `{"effets": [...]}` quand le coût est une action (défausser, sacrifier, s'infliger des dégâts). Le coût est payé en entier avant les effets ; s'il ne peut pas l'être, la capacité ne peut pas être utilisée. |
 | `condition` | Facultatif. Condition pour que le déclencheur agisse (voir plus bas). |
 | `limite_par_tour` | Facultatif. « Une fois par tour » = 1. |
+| `utilisations_par_tour` | Facultatif, pour un `actif` seulement : nombre de fois où cet actif peut servir dans le tour (1 par défaut). « Peut utiliser son actif deux fois par tour » = 2. Voir « Actifs » plus bas. |
 | `optionnel` | Facultatif, `true` si le joueur « peut » appliquer l'effet. |
 
 Le coût de pose de la carte (dollars, faveurs) n'est pas ici : il reste dans l'export.
@@ -71,7 +72,7 @@ Un sélecteur peut se réduire à `"soi"`.
 
 ## Emplacements et cartes visées
 
-- Les paramètres `ou` et `destination` prennent un sélecteur de case ou un emplacement nommé : `zone_deploiement`, `colonne_batiment`, `moitie_alliee`, `hors_deploiement`, `case_de_soi`, `case_de_la_cible`, `case_au_debut_du_tour`, `adjacent_soi`, `adjacente_a_pion_adverse`, `cases_infectees`, `rangee_3`, `main`, `pose_gratuite`.
+- Les paramètres `ou` et `destination` prennent un sélecteur de case ou un emplacement nommé : `zone_deploiement`, `colonne_batiment`, `moitie_alliee`, `hors_deploiement`, `case_de_soi`, `case_de_la_cible`, `case_au_debut_du_tour`, `adjacent_soi`, `adjacente_a_pion_adverse`, `cases_infectees`, `rangee_3`, `main`, `pose_gratuite`, et `premieres_rangees` : les cases libres des premières rangées du camp, là où se posent les pions bâtiments (4 rangées, option `rangeesPionsBatiments`), pour invoquer un jeton « Pion bâtiment » (Arbre, Muraille) quand la carte ne dit pas « zone de déploiement ».
 - Le paramètre `cartes` de `modifier_cout` prend `main`, `cette_carte`, `toutes`, `deck_choisi`, `carte_piochee` ou `{"deck": "khim_tay"}`.
 
 Pour le joueur concerné par une brique de cartes (`joueur`) : `soi`, `adversaire`, `tous`.
@@ -82,7 +83,8 @@ Une valeur (`valeur`, `atk`, `pv`, `nombre`, `cases`…) est :
 
 - un entier ;
 - `"complet"` (soin total) ou `"gratuit"` (coût 0) quand la brique l'accepte ;
-- un compteur : `{"compteur": "cases_infectees", "max": 8}`, avec `facteur` et `plus` facultatifs. Compteurs : voir `catalogue.json` (`niveau_batiment` pour la production 1 / 2 / 3, `x_choisi` pour un X payé, etc.).
+- un compteur : `{"compteur": "cases_infectees", "max": 8}`, avec `facteur` et `plus` facultatifs. Compteurs : voir `catalogue.json` (`niveau_batiment` pour la production 1 / 2 / 3, `x_choisi` pour un X payé, etc.) ;
+- un tirage : `{"hasard": [1, 2]}` donne un entier entre les deux bornes comprises, tiré avec le générateur à graine de la partie (« gagnez 1 ou 2 faveurs au hasard »). À ne pas mettre dans une aura ni dans une capacité `en_main` : ces capacités sont relues en continu et la valeur changerait à chaque lecture.
 
 ## Durées
 
@@ -91,6 +93,44 @@ Une valeur (`valeur`, `atk`, `pv`, `nombre`, `cases`…) est :
 ## Conditions
 
 Clés possibles : `objet` (l'objet de l'événement : `pion`, `batiment`…), `sur_case_infectee`, `x_min`, `atk_min`, `pv_min`, `cible_zone` (par exemple `adjacent`), `deja_acquis`.
+
+## Mécaniques communes
+
+Ajoutées le 12/12/2026 pour les cartes modifiées par Julian. Chacune a ses tests dans `tests/mecaniques-communes.test.ts`.
+
+### Attaque en L
+
+Une portée `L` (comme le déplacement du cavalier) vise les pions adverses situés à un saut de cavalier, par-dessus les pions : il n'y a pas de ligne de tir, donc ni pion interposé ni Muraille ne la gêne. Rien à écrire dans la traduction : le moteur lit la portée de la carte. Riposte et Explosif s'appliquent comme pour toute attaque. « À sa portée » (`zone: "portee"`) désigne alors les 8 cases du saut. Une portée en L ne permet pas d'attaquer la rangée de bâtiments, et un bonus de portée ne la change pas.
+
+### Jetons
+
+`data/cartes/jetons.json` donne à chaque jeton ses `mots_cles` innés : le pion invoqué les reçoit (brique `invoquer` et bac à sable). Le champ `"tir_allie_par_dessus": true` (jeton Muraille) laisse les pions de son propriétaire tirer par-dessus ce jeton, comme avec Rayon X ; il arrête toujours la ligne de tir adverse et tous les déplacements. Réduit au silence, le jeton perd cette propriété.
+
+### Déclencheurs `fin_tour` et `subit_degats`
+
+- `fin_tour` : à la fin du tour du propriétaire (pion ou bâtiment), quand il déclare la fin du tour. Les capacités se résolvent pendant que c'est encore son tour, avant la défausse et avant que les effets « ce tour » ne tombent ; un choix à faire suspend la fin du tour.
+- `subit_degats` : chaque fois que le pion, l'Empereur ou le bâtiment subit des dégâts supérieurs à 0 (attaque, Riposte, effet, piège, case infectée), même s'il en meurt. Des dégâts annulés (Bouclier, immunité) ne déclenchent rien. L'auteur des dégâts, quand c'est un pion, est l'objet de l'événement (`"qui": "evenement"`). Le déclencheur vaut aussi pour une capacité donnée par `donner_capacite` (« chaque fois qu'il subit des dégâts, piochez une carte »).
+
+### Hasard
+
+- `gagner` des faveurs : `"deck": "aleatoire"` tire chaque faveur séparément ; `"deck": "aleatoire_unique"` tire un seul deck pour toute la valeur ; `"sauf_decks": ["filitus"]` retire des decks du tirage.
+- `piocher` et `chercher` : `"deck": "aleatoire"` tire le deck (pour chaque carte piochée) parmi ceux où le joueur a le droit de piocher.
+- Valeur tirée : `{"hasard": [min, max]}`, voir « Valeurs ».
+
+### Bonus de portée et de déplacement
+
+`modifier_stats` accepte `portee` comme `deplacement` : permanent sans `duree`, temporaire avec, continu en aura, sur un pion ou un Empereur. Un bonus ne change rien à un saut en L, ni à un pion immobile ou sans portée.
+
+### Actifs
+
+- `utilisations_par_tour` (champ de la capacité) : l'actif sert ce nombre de fois dans le tour. La limite « un actif de pion (ou de bâtiment) par tour » compte les pions et les bâtiments qui ont servi, pas les utilisations : la deuxième utilisation du même pion n'y compte pas, comme un actif rejoué par `declencher_actif`.
+- Deux capacités `actif` sur une carte : le joueur choisit l'une des deux (action `activer`, champ `capacite` : rang de l'actif parmi les actifs de la carte, 0 par défaut), une seule par tour ; le coût et la condition sont ceux de l'actif choisi.
+- Aura `limite_actifs` : `{"brique": "limite_actifs", "batiments": 3}` (ou `pions`) porte la limite du propriétaire à ce nombre ; chaque bâtiment reste limité à ses propres utilisations.
+
+### Déplacements
+
+- `limite_deplacements` : `{"brique": "limite_deplacements", "valeur": 6}` porte à 6 le nombre de pions que le joueur peut déplacer, ce tour par défaut (`duree`), ou tant que la carte est en jeu si la brique est dans une aura. Elle ne fait que relever la règle.
+- `agir_de_nouveau` : `{"brique": "agir_de_nouveau", "cible": …, "deplacement": true, "attaque": true}` donne ce tour un déplacement et/ou une attaque de plus (un nombre est accepté). Le déplacement gagné sert quand le pion n'a plus son déplacement normal (il s'est déjà déplacé, il a déjà attaqué, ou la limite du tour est atteinte) et ne compte pas dans la limite de pions déplacés. Donné avant que le pion ait bougé, il lui permet deux déplacements.
 
 ## Effets spéciaux
 
@@ -111,3 +151,5 @@ Ces conventions s'appliquent à toutes les traductions. Les questions G1 à G5 d
 3. « Pion » exclut les Empereurs, sauf mention « pion ou Empereur » (G3).
 4. « Gagne +X ATK / +X PV » sans durée est permanent ; les PV gagnés augmentent aussi le maximum (G4).
 5. Les invocations sur la zone de déploiement se font sur une case libre au choix ; s'il n'y en a pas, l'invocation est perdue (G5).
+6. Un jeton « Pion bâtiment » (Arbre, Muraille) invoqué sans lieu écrit se pose comme un pion bâtiment : `"ou": "premieres_rangees"`. Si la carte écrit un lieu (« dans votre zone de déploiement », « sur une case adjacente »), on garde ce lieu.
+7. « À la fin de votre tour » : `fin_tour`, pendant que c'est encore le tour du joueur. « Peut agir de nouveau » : un déplacement et une attaque de plus (`agir_de_nouveau`), pas une remise à zéro du pion.

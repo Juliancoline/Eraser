@@ -3,7 +3,8 @@
 import { appliquer, creerPartie, poserPion } from '../src/moteur/partie.ts';
 import { modele } from '../src/moteur/cartes.ts';
 import { recalculer } from '../src/moteur/derive.ts';
-import type { Action, Batiment, Etat, Evenement, IdJoueur, OptionsRegles, Phase, Pion } from '../src/moteur/types.ts';
+import { lancer, resoudre } from '../src/moteur/effets.ts';
+import type { Action, Batiment, Brique, Capacite, Etat, Evenement, IdJoueur, OptionsRegles, Phase, Pion } from '../src/moteur/types.ts';
 
 export const autre = (j: IdJoueur): IdJoueur => (j === 0 ? 1 : 0);
 
@@ -112,4 +113,30 @@ export function option(etat: Etat, quoi: { pion?: string; batiment?: string; cas
 /** Pion par uid dans l'état courant (les états sont copiés à chaque action). */
 export function pion(etat: Etat, uid: string): Pion | undefined {
   return etat.pions.find((p) => p.uid === uid);
+}
+
+/**
+ * Donne une capacité à un pion ou à un bâtiment, comme le fait la brique donner_capacite (sans durée) : pour tester
+ * un déclencheur, un actif ou une aura sans carte qui les porte.
+ */
+export function donnerCapacite(e: Etat, cible: Pion | Batiment, capacite: Capacite): void {
+  e.modificateurs.push({
+    id: `mt${e.prochainUid++}`, cible: 'x' in cible ? { pion: cible.uid } : { batiment: cible.uid },
+    effet: { genre: 'capacite', capacite, restants: null }, source: 'test', joueur: cible.proprietaire, expire: null,
+  });
+  recalculer(e);
+}
+
+/**
+ * Applique des briques comme l'effet d'un sort joué par ce joueur, sans carte ni coût (ou comme une capacité du pion
+ * ou du bâtiment « source »). L'état reçu n'est pas modifié. Si une brique demande un choix, l'état renvoyé l'attend :
+ * y répondre avec choisir().
+ */
+export function appliquerEffets(etat: Etat, joueur: IdJoueur, effets: Brique[], source: Pion | Batiment | null = null): { etat: Etat; evenements: Evenement[] } {
+  const e = structuredClone(etat);
+  const evenements: Evenement[] = [];
+  lancer(e, { joueur, modele: source?.modele ?? 'test', source: source?.uid ?? null, capacite: { declencheur: 'jeu', effets }, declencheur: 'jeu' }, evenements);
+  resoudre(e, evenements);
+  recalculer(e);
+  return { etat: e, evenements };
 }

@@ -36,9 +36,12 @@ export interface Brique { brique: string; [cle: string]: unknown }
 export interface Capacite {
   declencheur: string;
   effets: Brique[];
-  cout?: { dollars?: number; faveurs?: Partial<Record<Deck, number>>; faveurs_x?: Deck; effets?: Brique[] };
+  /** faveurs_x : X faveurs de ce deck au choix du joueur, entre x_min (0 par défaut) et x_max (sans plafond par défaut). */
+  cout?: { dollars?: number; faveurs?: Partial<Record<Deck, number>>; faveurs_x?: Deck; x_min?: number; x_max?: number; effets?: Brique[] };
   condition?: Record<string, unknown>;
   limite_par_tour?: number;
+  /** Actif : nombre d'utilisations par tour pour ce pion ou ce bâtiment (1 par défaut ; 2 = « une fois supplémentaire »). */
+  utilisations_par_tour?: number;
   optionnel?: boolean;
   note?: string;
 }
@@ -83,6 +86,13 @@ export interface ModeleJeton {
   deplacement: Mouvement;
   portee: Mouvement;
   types: string[];
+  /** Mots-clés innés du jeton (champ mots_cles de jetons.json). */
+  motsCles: MotCle[];
+  /**
+   * Les pions de son propriétaire tirent par-dessus ce pion comme s'ils avaient Rayon X (champ tir_allie_par_dessus
+   * de jetons.json : Muraille). Il arrête toujours les tirs adverses et tous les déplacements.
+   */
+  tirAllieParDessus: boolean;
 }
 
 /**
@@ -129,7 +139,10 @@ export interface Pion {
   empereur: 'vrai' | 'faux' | null;
   aBouge: boolean;
   attaques: number;
+  /** Plus aucun actif de ce pion n'est utilisable ce tour (voir actifsUtilises). */
   actifUtilise: boolean;
+  /** Nombre d'actifs utilisés ce tour par ce pion (une capacité peut en permettre plusieurs : utilisations_par_tour). */
+  actifsUtilises?: number;
   base: StatsBase;
   /** Bonus de PV des auras et effets temporaires actuellement compté dans pv et pvMax. */
   bonusPv: number;
@@ -145,7 +158,7 @@ export interface Pion {
   cumuls: Record<string, number>;
   /** Dernier pion qui lui a infligé des dégâts (pour « quand il élimine »). */
   blessePar: string | null;
-  /** Attaques et déplacements gagnés ce tour par un effet (Meerymah), en plus des règles normales. */
+  /** Attaques et déplacements gagnés ce tour par un effet (briques agir_de_nouveau et attaques_supplementaires), en plus des règles normales. */
   attaquesBonus?: number;
   deplacementsBonus?: number;
   /** Case où il se trouvait au début du dernier tour de son propriétaire (Archiviste chrono). */
@@ -168,7 +181,10 @@ export interface Batiment {
   pv: number;
   pvMax: number;
   carte: Carte;
+  /** Plus aucun actif de ce bâtiment n'est utilisable ce tour (voir actifsUtilises). */
   actifUtilise: boolean;
+  /** Nombre d'actifs utilisés ce tour par ce bâtiment. */
+  actifsUtilises?: number;
   /** PV maximum propres ; les auras s'y ajoutent (bonusPv). */
   pvMaxBase: number;
   bonusPv: number;
@@ -184,7 +200,7 @@ export type Expiration = { debutTour: number } | { finTour: number };
 export type CibleModificateur = { pion: string } | { batiment: string } | { joueur: IdJoueur };
 
 export type EffetTemporaire =
-  | { genre: 'stats'; atk?: number; pv?: number; deplacement?: number }
+  | { genre: 'stats'; atk?: number; pv?: number; deplacement?: number; portee?: number }
   | { genre: 'mot_cle'; mot: MotCle }
   | { genre: 'retirer_mot_cle'; mot: MotCle }
   | { genre: 'interdire'; actions: string[] }
@@ -199,7 +215,9 @@ export type EffetTemporaire =
   /** Ni dégâts (tous, ou seulement ceux des cases infectées), ni déplacement forcé. */
   | { genre: 'immunite'; degats: 'tout' | 'cases_infectees' | null; deplacementForce: boolean }
   /** Rouage sacré : le prochain sort joué ce tour est joué deux fois. */
-  | { genre: 'rouage' };
+  | { genre: 'rouage' }
+  /** Limite de pions déplacés par tour portée à cette valeur pour le joueur visé (brique limite_deplacements). */
+  | { genre: 'limite_deplacements'; valeur: number };
 
 /** Effet temporaire ou rattaché à un objet (Fièvre, Silence, mot-clé jusqu'à votre prochain tour…). */
 export interface Modificateur {
@@ -399,6 +417,13 @@ export interface Etat {
   actifsDuTour: { pions: number; batiments: number };
   /** Choix attendu d'un joueur : plus aucune autre action n'est possible avant sa réponse. */
   decision: Decision | null;
+  /**
+   * Dégâts subis pas encore signalés aux capacités « subit_degats » : remplie par combat.ts, vidée par resoudre().
+   * Toujours vide entre deux actions.
+   */
+  degatsATraiter?: { victime: string; source: string }[];
+  /** Les capacités « à la fin du tour » sont en cours de résolution (un choix peut les suspendre) ; le tour finit ensuite. */
+  finTourEnCours?: boolean;
   /** Empereurs dont l'identité a été révélée à l'adversaire (Vérité nue). */
   empereurRevele?: [boolean, boolean];
   rails?: Rail[];
@@ -469,7 +494,7 @@ export type Evenement =
   | { type: 'piege_declenche'; piege: string; type_piege: string; pion: string; case: Case }
   | { type: 'deplacement_force'; pion: string; de: Case; vers: Case }
   | { type: 'echange_position'; a: string; b: string }
-  | { type: 'stats'; cible: string; atk?: number; pv?: number; deplacement?: number }
+  | { type: 'stats'; cible: string; atk?: number; pv?: number; deplacement?: number; portee?: number }
   | { type: 'mot_cle'; cible: string; mot: MotCle; retire?: boolean }
   | { type: 'types'; cible: string; types: string[] }
   | { type: 'de'; joueur: IdJoueur; faces: number; resultat: number }

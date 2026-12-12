@@ -264,6 +264,8 @@ describe('Cartes universelles', () => {
     e.joueurs[0].dollars = 5;
     for (const d of DECKS) e.decks[d].unshift(carte(`butin-${d}`, 'khim-tay-geolier'));
     const autre = donnerCarte(e, 0, 'khim-tay-geolier');
+    const coutNormal = { dollars: 0, faveurs: modele('khim-tay-geolier').coutFaveurs }; // carte payée en faveurs
+    expect(Object.keys(coutNormal.faveurs).length).toBeGreaterThan(0);
     const uid = donnerCarte(e, 0, 'universelles-butin-de-guerre');
     const r = jouerAvec(e, { type: 'jouer_carte', joueur: 0, carte: uid });
     const piochee = r.etat.joueurs[0].main.at(-1)!;
@@ -272,12 +274,12 @@ describe('Cartes universelles', () => {
     expect(r.etat.joueurs[0].dollars).toBe(0);
     // Gratuite, elle seule : l'autre exemplaire garde son coût.
     expect(coutCarte(r.etat, 0, piochee)).toEqual({ dollars: 0, faveurs: {} });
-    expect(coutCarte(r.etat, 0, { uid: autre, modele: 'khim-tay-geolier' })).toEqual({ dollars: 0, faveurs: { khim_tay: 1, filitus: 1 } });
+    expect(coutCarte(r.etat, 0, { uid: autre, modele: 'khim-tay-geolier' })).toEqual(coutNormal);
     const posee = jouer(r.etat, { type: 'jouer_carte', joueur: 0, carte: piochee.uid, case: { x: 0, y: 0 } });
     expect(posee.pions.some((p) => p.carte?.uid === piochee.uid)).toBe(true);
     // Pas jouée ce tour : elle retrouve son coût au tour suivant.
     const plusTard = passerJusqua(r.etat, 'jeu', 1);
-    expect(coutCarte(plusTard, 0, piochee)).toEqual({ dollars: 0, faveurs: { khim_tay: 1, filitus: 1 } });
+    expect(coutCarte(plusTard, 0, piochee)).toEqual(coutNormal);
   });
 
   it('universelles-tribut-des-quatre-royaumes : gagne 1 faveur de chacun des 4 decks', () => {
@@ -364,19 +366,20 @@ describe('Cartes universelles', () => {
     const a = positionVide('actifs');
     const place = poserBatiment(a, 'universelles-place-d-armes', 0, 5, 1);
     const dessus = [
-      carte('pa-sort', 'khim-tay-revelation'), // sort
-      carte('pa-mur', 'khim-tay-mur'), // pion bâtiment
-      carte('pa-lame', 'khim-tay-lame-furtive'), // pion Assassin, pas Humain
-      carte('pa-geolier', 'khim-tay-geolier'), // premier pion Humain
-      carte('pa-chevalier', 'khim-tay-chevalier'),
+      carte('pa-sort', 'universelles-butin-de-guerre'), // sort
+      carte('pa-mur', 'universelles-avant-poste'), // pion bâtiment
+      carte('pa-engin', 'universelles-catapulte'), // pion Engin de siège, pas Humain
+      carte('pa-humain', 'universelles-garde-du-corps'), // premier pion Humain
+      carte('pa-autre', 'universelles-mercenaire'), // Humain aussi, mais plus bas dans le deck
     ];
+    expect(dessus.map((c) => modele(c.modele).types.includes('Humain'))).toEqual([false, false, false, true, true]);
     a.decks.khim_tay.unshift(...dessus);
     const taille = a.decks.khim_tay.length;
     let apres = jouer(a, { type: 'activer', joueur: 0, source: place.uid });
     apres = jouer(apres, { type: 'choisir', joueur: 0, option: option(apres, { deck: 'khim_tay' }) });
-    expect(apres.joueurs[0].main.at(-1)?.uid).toBe('pa-geolier');
+    expect(apres.joueurs[0].main.at(-1)?.uid).toBe('pa-humain');
     expect(apres.decks.khim_tay).toHaveLength(taille - 1);
-    expect(apres.decks.khim_tay.slice(0, 4).map((c) => c.uid)).toEqual(['pa-sort', 'pa-mur', 'pa-lame', 'pa-chevalier']);
+    expect(apres.decks.khim_tay.slice(0, 4).map((c) => c.uid)).toEqual(['pa-sort', 'pa-mur', 'pa-engin', 'pa-autre']);
     expect(apres.joueurs[0].dollars).toBe(a.joueurs[0].dollars); // actif gratuit
   });
 });

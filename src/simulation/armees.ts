@@ -18,7 +18,7 @@
 // - l'approche : se rapprocher des pions adverses jusqu'à sa portée.
 
 import { MODELES, JETONS } from '../moteur/cartes.ts';
-import { adversaire, aMotCle, casesAutour, casesDeploiement, casesDu, dansPlateau, destinations, estDetruite, estImmobilise, pionEn, TAILLE } from '../moteur/geometrie.ts';
+import { adversaire, aMotCle, arreteLeTir, casesAutour, casesDeploiement, casesDu, dansPlateau, destinations, estDetruite, estImmobilise, pionEn, TAILLE } from '../moteur/geometrie.ts';
 import { appliquer, attaquesMax, ciblesPossibles, deplacementsPossibles, poserPion } from '../moteur/partie.ts';
 import type { Action, Case, Etat, IdJoueur, Pion } from '../moteur/types.ts';
 import { creerAlea, partieDeSimulation } from './duel.ts';
@@ -147,6 +147,7 @@ interface Menace { pion: Pion; coups: number }
 /**
  * Cases que les pions adverses pourraient attaquer à leur prochain tour (après un déplacement éventuel),
  * le pion « transparent » mis de côté : la case qu'il quitte ne bloque plus les tirs. Index = y * TAILLE + x.
+ * Une portée « L » menace les cases à un saut de cavalier, sans ligne de tir (ses 8 directions, une seule « case »).
  */
 function carteDesMenaces(e: Etat, transparent: Pion, positionsAdverses: Map<Pion, Case[]>): Menace[][] {
   const carte: Menace[][] = Array.from({ length: TAILLE * TAILLE }, () => []);
@@ -165,7 +166,8 @@ function carteDesMenaces(e: Etat, transparent: Pion, positionsAdverses: Map<Pion
             if (!dansPlateau(x, y)) break;
             if (e.options.caseDetruiteBloqueTir && estDetruite(e, x, y)) break;
             if (i >= (m.min ?? 1)) touchees.add(y * TAILLE + x);
-            if (occupe(x, y, q) && !aMotCle(q, 'Rayon X')) break;
+            const o = occupe(x, y, q);
+            if (o && !m.saut && arreteLeTir(q, o)) break;
           }
         }
       }
@@ -179,7 +181,7 @@ function carteDesMenaces(e: Etat, transparent: Pion, positionsAdverses: Map<Pion
 function positionsDesAdversaires(e: Etat, j: IdJoueur): Map<Pion, Case[]> {
   const resultat = new Map<Pion, Case[]>();
   for (const q of e.pions) {
-    if (q.proprietaire === j || q.atk <= 0 || q.interdits.includes('attaquer') || q.portee.cases === 0 || q.portee.saut) continue;
+    if (q.proprietaire === j || q.atk <= 0 || q.interdits.includes('attaquer') || q.portee.cases === 0) continue;
     const bouge = !q.interdits.includes('deplacer') && !estImmobilise(e, q);
     resultat.set(q, [{ x: q.x, y: q.y }, ...(bouge ? destinations(e, q) : [])]);
   }
@@ -204,7 +206,8 @@ function interetCase(c: Contexte, p: Pion, pos: Case, eliminees: Set<string>): n
   let approche = 0;
   if (p.portee.cases > 0 && p.atk > 0) {
     const adverses = c.e.pions.filter((q) => q.proprietaire !== c.j && !eliminees.has(q.uid));
-    if (adverses.length) approche = -Math.max(0, Math.min(...adverses.map((q) => distance(pos, q))) - p.portee.cases);
+    // Une portée « L » frappe à 3 pas (2 puis 1 de côté).
+    if (adverses.length) approche = -Math.max(0, Math.min(...adverses.map((q) => distance(pos, q))) - (p.portee.saut ? 3 : p.portee.cases));
   }
   return -c.prudence * risque + approche;
 }

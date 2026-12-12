@@ -4,7 +4,7 @@
 
 import { JETONS, MODELES, modele } from './cartes.ts';
 import { recalculer } from './derive.ts';
-import { creerPion, declencher, pionDepuisModele, uid } from './effets.ts';
+import { creerPion, declencher, pionDepuisJeton, pionDepuisModele, uid } from './effets.ts';
 import { casesDu, dansPlateau, estDetruite, pionEn, TAILLE } from './geometrie.ts';
 import { DECKS, ErreurRegle } from './types.ts';
 import type { Etat, Evenement, IdJoueur, OrdreBacASable, Pion } from './types.ts';
@@ -37,12 +37,8 @@ export function bacASable(e: Etat, j: IdJoueur, ordre: OrdreBacASable): Evenemen
       const largeur = m?.largeur ?? 1;
       if (!c || !casesDu({ x: c.x, y: c.y, largeur }).every((d) => caseLibre(e, d.x, d.y))) throw new ErreurRegle('Choisissez une case libre du plateau.');
       let pion: Pion;
-      if (jeton) {
-        pion = creerPion(e, {
-          modele: jeton.id, nom: jeton.nom, proprietaire: ordre.pour, x: c.x, y: c.y, largeur: 1, atk: jeton.atk, pv: jeton.pv,
-          deplacement: jeton.deplacement, portee: jeton.portee, motsCles: [], types: jeton.types, carte: null, empereur: null,
-        });
-      } else {
+      if (jeton) pion = creerPion(e, pionDepuisJeton(jeton, ordre.pour, c));
+      else {
         const carte = { uid: uid(e, 'c'), modele: m!.id };
         pion = creerPion(e, pionDepuisModele(modele(m!.id), ordre.pour, c, carte));
       }

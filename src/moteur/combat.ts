@@ -64,7 +64,10 @@ function batimentBlinde(e: Etat, b: Batiment): boolean {
   return auras(e, 'donner_mot_cle').some((a) => a.b.mot_cle === 'Blindé' && ciblesAura(e, a).includes(b));
 }
 
-/** Applique une instance de dégâts : redirection, Bouclier (annule), Blindé (−1, minimum 1 ; une attaque à 0 reste à 0). */
+/**
+ * Applique une instance de dégâts : redirection, Bouclier (annule), Blindé (−1, minimum 1 ; une attaque à 0 reste à 0).
+ * Les dégâts réellement subis (plus de 0) sont notés dans e.degatsATraiter pour le déclencheur « subit_degats ».
+ */
 export function infliger(e: Etat, instance: Instance): Evenement {
   const { source, raison } = instance;
   const garde = redirection(e, instance.victime);
@@ -87,6 +90,8 @@ export function infliger(e: Etat, instance: Instance): Evenement {
   }
   victime.pv -= montant;
   if (montant > 0 && e.pions.some((p) => p.uid === source)) victime.blessePar = source;
+  // Déclencheur « subit_degats » : lancé par resoudre() (effets.ts), pour les dégâts supérieurs à 0 seulement.
+  if (montant > 0) (e.degatsATraiter ??= []).push({ victime: victime.uid, source });
   return { type: 'degats', victime: victime.uid, montant, source, raison, ...(reduit ? { reduit } : {}), ...redirige };
 }
 

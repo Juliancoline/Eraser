@@ -19,8 +19,8 @@ const catalogue = lire('data/effets/catalogue.json');
 const jetons = new Set(lire('data/cartes/jetons.json').map((j) => j.id));
 const SELECTEURS = new Set(['cible', 'a', 'b', 'de', 'vers', 'source', 'cases', 'ou', 'destination', 'quoi']);
 const EMPLACEMENTS = new Set(['ou', 'destination']);
-const CHAMPS_COUT = new Set(['dollars', 'faveurs', 'faveurs_x', 'effets']);
-const CHAMPS_CAPACITE = new Set(['declencheur', 'effets', 'cout', 'condition', 'limite_par_tour', 'optionnel', 'note']);
+const CHAMPS_COUT = new Set(catalogue.champs_cout ?? ['dollars', 'faveurs', 'faveurs_x', 'effets']);
+const CHAMPS_CAPACITE = new Set(catalogue.champs_capacite ?? ['declencheur', 'effets', 'cout', 'condition', 'limite_par_tour', 'optionnel', 'note']);
 const CHAMPS_CARTE = new Set(['statut', 'empreinte', 'mots_cles', 'capacites', 'question', 'reponse']);
 const STATUTS = new Set(['traduite', 'a_relire', 'effet_special']);
 const DECKS_FAVEURS = new Set(['khim_tay', 'hera', 'filitus', 'renanda']);
@@ -37,6 +37,12 @@ function verifierValeur(v, ou) {
   if (v && typeof v === 'object' && 'compteur' in v) {
     if (!catalogue.compteurs.includes(v.compteur)) erreurs.push(`${ou} : compteur inconnu « ${v.compteur} »`);
     for (const k of Object.keys(v)) if (!['compteur', 'facteur', 'max', 'plus'].includes(k)) erreurs.push(`${ou} : champ de compteur inconnu « ${k} »`);
+  } else if (v && typeof v === 'object' && 'hasard' in v) {
+    // Valeur tirée au hasard : {"hasard": [min, max]}, deux entiers, min ≤ max.
+    const h = v.hasard;
+    if (Object.keys(v).length !== 1 || !Array.isArray(h) || h.length !== 2 || !h.every(Number.isInteger) || h[0] > h[1]) {
+      erreurs.push(`${ou} : valeur au hasard invalide (attendu {"hasard": [min, max]})`);
+    }
   }
 }
 
@@ -81,6 +87,7 @@ function verifierBrique(e, ou, specials) {
     }
     else if (k === 'duree') verifierDuree(v, ou);
     else if (k === 'mot_cle' && !catalogue.mots_cles.includes(v)) erreurs.push(`${ou} : mot-clé inconnu « ${v} »`);
+    else if (k === 'sauf_decks') { if (!Array.isArray(v) || !v.every((d) => DECKS_FAVEURS.has(d))) erreurs.push(`${ou} : sauf_decks doit être une liste de decks`); }
     else if (k === 'si_deja') verifierEffets(v, `${ou} › si_deja`, specials);
     else if (k === 'capacite') verifierCapacite(v, `${ou} › capacite`, specials);
     else if (k === 'resultats') {
@@ -99,10 +106,15 @@ function verifierCondition(c, ou) {
 function verifierCapacite(cap, ou, specials) {
   for (const k of Object.keys(cap)) if (!CHAMPS_CAPACITE.has(k)) erreurs.push(`${ou} : champ de capacité inconnu « ${k} »`);
   if (!(cap.declencheur in catalogue.declencheurs)) erreurs.push(`${ou} : déclencheur inconnu « ${cap.declencheur} »`);
+  if (cap.utilisations_par_tour !== undefined) {
+    if (cap.declencheur !== 'actif') erreurs.push(`${ou} : utilisations_par_tour ne vaut que pour un actif`);
+    if (!Number.isInteger(cap.utilisations_par_tour) || cap.utilisations_par_tour < 1) erreurs.push(`${ou} : utilisations_par_tour doit être un entier d'au moins 1`);
+  }
   if (cap.cout) {
     for (const [k, v] of Object.entries(cap.cout)) {
       if (!CHAMPS_COUT.has(k)) erreurs.push(`${ou} › coût : champ inconnu « ${k} »`);
       if (k === 'faveurs') for (const d of Object.keys(v)) if (!DECKS_FAVEURS.has(d)) erreurs.push(`${ou} › coût : deck inconnu « ${d} »`);
+      if ((k === 'x_min' || k === 'x_max') && (!cap.cout.faveurs_x || !Number.isInteger(v) || v < 0)) erreurs.push(`${ou} › coût : ${k} demande faveurs_x et un entier positif`);
       if (k === 'effets') verifierEffets(v, `${ou} › coût`, specials);
     }
   }

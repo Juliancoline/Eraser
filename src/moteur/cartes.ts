@@ -123,10 +123,14 @@ export const MODELES: ReadonlyMap<string, Modele> = new Map(
 );
 
 export const JETONS: ReadonlyMap<string, ModeleJeton> = new Map(
-  (jetons as unknown as { id: string; nom: string; atk: number; pv: number; deplacement: string; portee: string; types: string[] }[])
+  (jetons as unknown as {
+    id: string; nom: string; atk: number; pv: number; deplacement: string | number; portee: string | number; types: string[];
+    mots_cles?: string[]; tir_allie_par_dessus?: boolean;
+  }[])
     .map((j) => [j.id, {
       id: j.id, nom: j.nom, atk: j.atk, pv: j.pv,
       deplacement: lireMouvement(j.deplacement), portee: lireMouvement(j.portee), types: j.types,
+      motsCles: (j.mots_cles ?? []) as MotCle[], tirAllieParDessus: j.tir_allie_par_dessus === true,
     }]),
 );
 

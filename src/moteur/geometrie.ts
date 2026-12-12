@@ -1,6 +1,6 @@
 // Géométrie du plateau : occupation, déplacements, lignes de tir, zones.
 
-import { MODELES } from './cartes.ts';
+import { JETONS, MODELES } from './cartes.ts';
 import { aDirectionVerticale, ORTHOGONALES } from './notation.ts';
 import type { Batiment, Case, Etat, IdJoueur, Pion } from './types.ts';
 
@@ -94,15 +94,52 @@ function bloqueRayonX(q: Pion): boolean {
   return !q.silence && (MODELES.get(q.modele)?.capacites ?? []).some((c) => c.declencheur === 'aura' && c.effets.some((b) => b.brique === 'bloquer_rayon_x'));
 }
 
+/** Les pions de son propriétaire tirent par-dessus ce pion (jeton Muraille : champ tir_allie_par_dessus de jetons.json). */
+function laisseTirerAllies(q: Pion): boolean {
+  return !q.silence && JETONS.get(q.modele)?.tirAllieParDessus === true;
+}
+
 /**
- * Pions adverses que ce pion peut attaquer (ligne droite, arrêtée au premier pion sauf Rayon X ; un pion qui bloque
- * le Rayon X arrête quand même le tir adverse).
+ * Le pion q, rencontré sur la ligne de tir du pion p, arrête-t-il ce tir ? Non si p a Rayon X (sauf si q est un pion
+ * adverse qui bloque le Rayon X), ni si q est un pion allié par-dessus lequel on tire (Muraille).
+ */
+export function arreteLeTir(p: Pion, q: Pion): boolean {
+  const allie = q.proprietaire === p.proprietaire;
+  if (allie && laisseTirerAllies(q)) return false;
+  if (!aMotCle(p, 'Rayon X')) return true;
+  return !allie && bloqueRayonX(q);
+}
+
+/** Cases du plateau à un saut de cavalier de l'une des cases du pion (portée « L » : aucune ligne de tir). */
+function casesEnL(p: Pion): Case[] {
+  const propres = casesDu(p);
+  const resultat: Case[] = [];
+  for (const origine of propres) {
+    for (const [dx, dy] of p.portee.directions) {
+      const c = { x: origine.x + dx, y: origine.y + dy };
+      if (dansPlateau(c.x, c.y) && !propres.some((o) => memeCase(o, c)) && !resultat.some((o) => memeCase(o, c))) resultat.push(c);
+    }
+  }
+  return resultat;
+}
+
+/**
+ * Pions adverses que ce pion peut attaquer : en ligne droite, arrêtée au premier pion (sauf Rayon X, et sauf un pion
+ * allié par-dessus lequel on tire ; un pion qui bloque le Rayon X arrête quand même le tir adverse). Avec une portée
+ * « L », les pions adverses situés à un saut de cavalier, par-dessus les pions.
  */
 export function ciblesPions(etat: Etat, p: Pion): Pion[] {
   if (p.interdits.includes('attaquer')) return [];
   const resultat = new Set<Pion>();
   const m = p.portee;
-  if (m.cases === 0 || m.saut) return [];
+  if (m.cases === 0) return [];
+  if (m.saut) {
+    for (const c of casesEnL(p)) {
+      const q = pionEn(etat, c.x, c.y);
+      if (q && q.proprietaire !== p.proprietaire) resultat.add(q);
+    }
+    return [...resultat];
+  }
   for (const origine of casesDu(p)) {
     for (const [dx, dy] of m.directions) {
       for (let i = 1; i <= m.cases; i++) {
@@ -113,7 +150,7 @@ export function ciblesPions(etat: Etat, p: Pion): Pion[] {
         if (!q || q === p) continue;
         // Portée minimale (« 2-4 H V ») : un pion trop proche n'est pas une cible, mais il arrête la ligne de tir.
         if (q.proprietaire !== p.proprietaire && i >= (m.min ?? 1)) resultat.add(q);
-        if (!aMotCle(p, 'Rayon X') || (q.proprietaire !== p.proprietaire && bloqueRayonX(q))) break;
+        if (arreteLeTir(p, q)) break;
       }
     }
   }
@@ -123,12 +160,14 @@ export function ciblesPions(etat: Etat, p: Pion): Pion[] {
 
 /**
  * Cases que ce pion peut atteindre par une attaque depuis sa position (survol de l'interface) : la ligne de tir
- * s'arrête à la première case occupée, sauf Rayon X ; la case occupée est comprise.
+ * s'arrête à la première case occupée, sauf Rayon X ; la case occupée est comprise. Portée « L » : les cases à un
+ * saut de cavalier, occupées ou non.
  */
 export function casesPortee(etat: Etat, p: Pion): Case[] {
   const resultat: Case[] = [];
   const m = p.portee;
-  if (m.cases === 0 || m.saut) return resultat;
+  if (m.cases === 0) return resultat;
+  if (m.saut) return casesEnL(p);
   for (const origine of casesDu(p)) {
     for (const [dx, dy] of m.directions) {
       for (let i = 1; i <= m.cases; i++) {
@@ -138,7 +177,7 @@ export function casesPortee(etat: Etat, p: Pion): Case[] {
         const q = pionEn(etat, x, y);
         if (q === p) continue;
         if (i >= (m.min ?? 1) && !resultat.some((c) => c.x === x && c.y === y)) resultat.push({ x, y });
-        if (q && (!aMotCle(p, 'Rayon X') || (q.proprietaire !== p.proprietaire && bloqueRayonX(q)))) break;
+        if (q && arreteLeTir(p, q)) break;
       }
     }
   }
@@ -147,7 +186,8 @@ export function casesPortee(etat: Etat, p: Pion): Case[] {
 
 /**
  * Bâtiments adverses attaquables : un pion sur la dernière rangée du plateau côté adverse attaque le bâtiment
- * de sa colonne, s'il a une portée verticale (interprétation de « avec sa portée normale »).
+ * de sa colonne, s'il a une portée verticale (interprétation de « avec sa portée normale »). Une portée « L » n'a
+ * pas de composante verticale : elle n'atteint pas la rangée de bâtiments.
  */
 export function ciblesBatiments(etat: Etat, p: Pion): Batiment[] {
   if (p.interdits.includes('attaquer')) return [];
