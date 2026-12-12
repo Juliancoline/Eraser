@@ -429,7 +429,7 @@ const outilsAnimation = {
     const m = MODELES.get(c.modele);
     return m ? carteHtml(ficheModele(m), { largeur: '150px' }) : null;
   },
-  quete: (id: string, terminee: boolean) => (QUETES.has(id) ? `${terminee ? 'Quête accomplie' : 'Quête'} · ${echapper(nomQuete(id))}` : null),
+  quete: (id: string, terminee: boolean) => (QUETES.has(id) ? `<small>${terminee ? 'Quête accomplie' : 'Une quête apparaît'}</small>${echapper(nomQuete(id))}` : null),
   banniere: (j: IdJoueur, tour: number) => {
     const moi = session?.joueur ?? null;
     if (session?.local) return `Tour ${tour} · Joueur ${j + 1}`;

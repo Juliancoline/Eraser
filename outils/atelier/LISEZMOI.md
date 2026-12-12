@@ -42,7 +42,7 @@ Un déplacement ou une portée peut avoir un minimum : `2-4 H V` (on peut aussi 
 
 ## Quêtes
 
-Onglet « Quêtes » (`quetes.ts`) : Julian y écrit ses quêtes. Le système de quêtes n'existe pas dans le jeu ; l'onglet ne sert qu'à les écrire. Idée de Julian (11/12/2026) : une quête reste cachée jusqu'à ce qu'une de ses cartes soit jouée, elle apparaît alors aux deux joueurs avec ce qu'il reste à jouer, et donne sa récompense (un pion, un sort ou un bâtiment puissant) une fois terminée.
+Onglet « Quêtes » (`quetes.ts`) : Julian y écrit ses quêtes. Depuis le 12/12/2026, le jeu les joue : il lit `data/quetes.json` (`src/moteur/quetes.ts`) et les cartes Récompense de `data/cartes/recompenses.json` (traduites dans `data/effets/recompenses.json`). Une quête modifiée dans l'atelier n'entre dans le jeu qu'après son report (ci-dessous). Idée de Julian (11/12/2026) : une quête reste cachée jusqu'à ce qu'une de ses cartes soit jouée, elle apparaît alors aux deux joueurs avec ce qu'il reste à jouer, et donne sa récompense (un pion, un sort ou un bâtiment puissant) une fois terminée.
 
 Chaque quête est un document de la collection `quetes` de la base de l'artefact (document complet, réécrit à chaque enregistrement) :
 
@@ -61,7 +61,7 @@ Chaque quête est un document de la collection `quetes` de la base de l'artefact
 
 `cartes` : les cartes à jouer au cours de la partie ; `revele` : jouer cette carte fait apparaître la quête (coché par défaut). `condition` : texte libre, pour une quête qui demande autre chose qu'une liste de cartes. `recompenses` : les cartes obtenues (une carte Récompense, ou n'importe quelle carte ou jeton) ; `recompense_texte` : précisions en texte libre. Les cartes sont citées par leur `id` ; le nom enregistré sert à lire la quête si la carte disparaît.
 
-Les documents `quetes` restent dans la base : c'est là que Julian les relit et les corrige. Pour en garder une copie dans le dépôt : lire la collection (`db_list`), l'enregistrer en tableau dans un fichier, puis `node --experimental-strip-types outils/atelier/appliquer.ts --quetes quetes.json` écrit `data/quetes.json`. Ne jamais supprimer un document `quetes` sans que Julian le demande.
+Les documents `quetes` restent dans la base : c'est là que Julian les relit et les corrige. Pour les reporter dans le jeu : lire la collection (`db_list`), l'enregistrer en tableau dans un fichier, puis `node --experimental-strip-types outils/atelier/appliquer.ts --quetes quetes.json` écrit `data/quetes.json`. Le jeu ne suit qu'une quête qu'il sait vérifier (au moins une carte à jouer et une carte Récompense, des `id` connus, pas de `condition` en texte libre) : `node outils/verifier-effets.mjs` signale les autres. Une carte Récompense créée ou changée demande sa traduction dans `data/effets/recompenses.json` et son test dans `tests/cartes/recompenses.test.ts`. Ne jamais supprimer un document `quetes` sans que Julian le demande.
 
 ## Construire et publier
 

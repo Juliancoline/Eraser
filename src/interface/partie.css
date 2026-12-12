@@ -596,6 +596,10 @@ body.glisse-en-cours .place-main { pointer-events: none; }
   border-block: 1px solid transparent; border-image: linear-gradient(90deg, transparent, var(--ui-or), transparent) 1; text-shadow: 0 0 1.4rem rgba(244, 221, 150, .5), 0 .15rem .3rem #000;
 }
 
+/* Bandeau d'une quête : son nom, sous une petite ligne qui dit ce qui lui arrive. */
+.anim.banniere span:has(small) { font-size: clamp(1.3rem, 2.7vw, 2.3rem); letter-spacing: .1em; text-align: center; padding-block: .9rem 1rem; max-width: 100%; }
+.anim.banniere small { display: block; margin-bottom: .25rem; font-size: .46em; letter-spacing: .34em; color: var(--ui-or); text-shadow: 0 .1rem .2rem #000; }
+
 /* ------------------------------------------------------------------ écrans étroits */
 /* Fenêtre étroite (format portrait) : plus de colonnes ; la main passe au-dessus du portrait et du bouton du tour. */
 @media (max-aspect-ratio: 5 / 4) {

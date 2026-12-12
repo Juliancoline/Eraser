@@ -8,8 +8,8 @@
 // et jetons. Chaque document appliqué est noté dans outils/atelier/reportees.json (id → modifie_le) : un document déjà
 // noté avec la même date est sauté, et la page de l'atelier ne le montre plus comme une modification en attente.
 // Un document { id, nouvelle: true, genre, champs } est une carte créée dans l'atelier : « carte » va dans le fichier de
-// son deck, « jeton » dans jetons.json, « recompense » dans data/cartes/recompenses.json (créé au besoin ; le jeu ne le
-// lit pas encore, et il n'est pas dans le CSV).
+// son deck, « jeton » dans jetons.json, « recompense » dans data/cartes/recompenses.json (créé au besoin ; le jeu le lit
+// depuis le 12/12/2026 : sa traduction va dans data/effets/recompenses.json ; il n'est pas dans le CSV).
 // Les fichiers data/cartes/*.json sont mis à jour, puis data/toutes-les-cartes.csv est réécrit à partir d'eux.
 // Le rapport liste les cartes dont l'effet a changé et les cartes ajoutées : leur traduction (data/effets) est à écrire
 // ou à revoir à la main.
@@ -71,6 +71,7 @@ function appliquer(tous: Modif[]): void {
   const effetsChanges: string[] = [];
   const nomsChanges: string[] = [];
   const ajoutees: string[] = [];
+  const recompensesARevoir: string[] = [];
   const existe = (id: string) => jetons.some((j) => j.id === id) || recompenses.some((c) => c.id === id) || FICHIERS.some((f) => fichiers[f].some((c) => c.id === id));
   for (const m of modifs) {
     // Carte créée dans l'atelier : ajoutée telle quelle, avec les seuls champs connus, dans l'ordre des fichiers.
@@ -83,17 +84,19 @@ function appliquer(tous: Modif[]): void {
       if (!cible) { console.log(`✗ ${m.id} : deck inconnu « ${carte.deck} », carte ignorée.`); continue; }
       (genre === 'jeton' ? jetons : genre === 'recompense' ? recompenses : fichiers[cible]).push(carte);
       if (genre === 'carte') ajoutees.push(m.id);
+      if (genre === 'recompense') recompensesARevoir.push(m.id);
       console.log(`+ ${carte.nom} (${m.id}) : ${genre === 'jeton' ? 'nouveau jeton' : genre === 'recompense' ? 'nouvelle carte Récompense' : 'nouvelle carte'}, ajoutée à data/cartes/${cible}.json`
         + (inconnus.length ? `\n  ? champ(s) inconnu(s) ignoré(s) : ${inconnus.join(', ')}` : ''));
       continue;
     }
-    // Carte Récompense déjà dans son fichier : mêmes champs qu'une carte, sans traduction ni CSV.
+    // Carte Récompense déjà dans son fichier : mêmes champs qu'une carte ; elle n'est pas dans le CSV.
     const recompense = recompenses.find((c) => c.id === m.id);
     if (recompense) {
       const lignes: string[] = [];
       for (const [k, v] of Object.entries(m.champs)) {
         if (!CHAMPS_PERMIS.has(k)) { lignes.push(`  ? champ inconnu « ${k} » ignoré`); continue; }
         lignes.push(`  ${k} : ${JSON.stringify(recompense[k])} → ${JSON.stringify(v)}`);
+        if (k === 'effet' && recompense[k] !== v) recompensesARevoir.push(m.id);
         poser(recompense, k, v);
       }
       console.log(`✓ récompense ${recompense.nom} (${m.id})\n${lignes.join('\n')}`);
@@ -140,13 +143,20 @@ function appliquer(tous: Modif[]): void {
   console.log(`\n${modifs.length} carte(s) traitée(s) ; data/cartes, data/toutes-les-cartes.csv et outils/atelier/reportees.json mis à jour.`);
   if (nomsChanges.length) console.log(`Jeton renommé (${nomsChanges.join(' ; ')}) : revoir le texte des cartes qui le citent et leur champ invoque_par.`);
   if (effetsChanges.length) console.log(`Effet changé, traduction à revoir dans data/effets : ${effetsChanges.join(', ')}`);
+  if (recompensesARevoir.length) {
+    console.log(`Carte Récompense créée ou changée : ${[...new Set(recompensesARevoir)].join(', ')}. Le jeu la lit : écrire ou revoir sa traduction dans`
+      + ' data/effets/recompenses.json (texte selon « Rédaction des cartes ») et son test dans tests/cartes/recompenses.test.ts.');
+  }
   if (ajoutees.length) {
     console.log(`Carte ajoutée à un deck : ${ajoutees.join(', ')}. Le jeu la lit dès maintenant : écrire sa traduction dans data/effets et son test dans tests/cartes/,`
       + ' et revoir ce qui compte les cartes (224 modèles, 52 par deck, 130 cartes par deck en partie : tests, CLAUDE.md, livret).');
   }
 }
 
-/** Copie les quêtes de l'atelier dans data/quetes.json, triées par id. Le jeu ne lit pas ce fichier : le système de quêtes n'existe pas encore. */
+/**
+ * Copie les quêtes de l'atelier dans data/quetes.json, triées par id. Le jeu lit ce fichier (src/moteur/quetes.ts) ;
+ * `node outils/verifier-effets.mjs` signale une quête qu'il ne sait pas suivre (carte inconnue, condition en texte libre).
+ */
 function ecrireQuetes(quetes: { id: string }[]): void {
   const tri = [...quetes].sort((a, b) => a.id.localeCompare(b.id));
   writeFileSync(`${racine}data/quetes.json`, `${JSON.stringify(tri, null, 2)}\n`);

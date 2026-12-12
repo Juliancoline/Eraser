@@ -244,6 +244,16 @@ function jouerDesCartes(o: OptionsRegles): ChapitreLivret {
         'Certains effets invoquent des <b>jetons</b> : des pions qui ne sont pas des cartes. Sans case de déploiement libre, une carte qui invoque ne peut pas être jouée.',
         "Chaque joueur a son cimetière : ses pions éliminés, ses sorts joués, ses bâtiments détruits et ses cartes défaussées. Les jetons n'y vont pas : éliminés, ils disparaissent.",
       ),
+      ...(o.quetes ? [
+        titre('Quêtes'),
+        liste(
+          "Certaines cartes font partie d'une <b>quête</b>. Une quête reste cachée jusqu'à ce qu'une de ses cartes soit jouée depuis la main ; elle apparaît alors aux deux joueurs, avec les cartes qu'il reste à jouer.",
+          o.quetes === 'commune'
+            ? "Les cartes jouées par l'un ou l'autre joueur comptent. Celui qui joue la dernière carte de la quête reçoit sa carte <b>Récompense</b> dans sa main."
+            : "Chaque joueur avance pour lui-même. Celui qui a joué toutes les cartes de la quête reçoit sa carte <b>Récompense</b> dans sa main ; l'adversaire peut encore la terminer de son côté.",
+          "Seules les cartes jouées depuis la main comptent, pas les pions invoqués par un effet. Une carte Récompense n'est dans aucun deck ; elle se joue comme une autre carte, en payant son coût.",
+        ),
+      ] : []),
     ],
   };
 }
