@@ -3,7 +3,8 @@
 // un document par carte : champs changés, valeurs d'avant, date), et la carte porte l'étiquette « Modifiée ». Claude
 // les lit ensuite et les reporte dans data/cartes (voir outils/atelier/LISEZMOI.md).
 // On y crée aussi des cartes (cartes de deck, cartes « Récompense » obtenues par les quêtes, jetons) : document marqué
-// « nouvelle », qui porte tous les champs. L'onglet « Quêtes » est dans quetes.ts, l'onglet « Statistiques » dans statistiques.ts.
+// « nouvelle », qui porte tous les champs. L'onglet « Quêtes » est dans quetes.ts, l'onglet « Statistiques » dans statistiques.ts,
+// l'onglet « Decks » (decks de départ du mode « un deck par joueur », cartes à revoir pour ce mode) dans decks.ts.
 
 import { ajusterTextes, carteHtml, echapper, type Famille, type Fiche } from '../../src/interface/carte.ts';
 import { iconeDivinite, iconeRarete, iconeRessource, installerDessins, logoSvg, MOTS_CLES, PARCHEMIN_CLAIR, TEINTES } from '../../src/interface/dessin.ts';
@@ -11,6 +12,7 @@ import { installerInfobulles } from '../../src/interface/zoom.ts';
 import { IMMOBILE, lireMouvement } from '../../src/moteur/notation.ts';
 import { REGLES_PAR_DEFAUT } from '../../src/moteur/regles.ts';
 import type { Deck, Mouvement } from '../../src/moteur/types.ts';
+import { installerDecks, type Revoir } from './decks.ts';
 import { installerQuetes, type Base } from './quetes.ts';
 import { installerStatistiques, type CarteStat } from './statistiques.ts';
 
@@ -70,6 +72,7 @@ const ICONES = {
   etoile: trait('M8 2.2l1.7 3.7 4 .5-3 2.8.8 4L8 11.2l-3.5 2 .8-4-3-2.8 4-.5Z'),
   fermer: trait('M4 4l8 8M12 4l-8 8'),
   devient: trait('M2.5 8H13M9.5 4.5 13 8l-3.5 3.5'),
+  drapeau: trait('M4 14.5V2.5M4 3h8l-2 2.8L12 8.6H4'),
 };
 /** Fond des puces de la charte (--ui-puce) : les découpes des icônes de divinité se dessinent dans la couleur du fond. */
 const FOND_PUCE = '#1a1714';
@@ -125,7 +128,13 @@ let reportees: Record<string, string> = {};
 let modifs = new Map<string, Modif>();
 let base: Base | null = null;
 let etatBase: 'connexion' | 'ok' | 'absente' | 'erreur' = 'connexion';
-const filtres = { texte: '', deck: new Set<string>(), rarete: new Set<string>(), categorie: new Set<string>(), seulementModifiees: false, tri: 'deck' };
+const filtres = { texte: '', deck: new Set<string>(), rarete: new Set<string>(), categorie: new Set<string>(), seulementModifiees: false, aRevoir: false, tri: 'deck' };
+/** Cartes à revoir pour le mode « un deck par joueur » (data/mode-deck-a-revoir.json). */
+let revoir: Revoir = { groupes: [], cartes: [] };
+const raisonsRevoir = (id: string) => revoir.cartes.filter((r) => r.id === id);
+const titreGroupe = (g: string) => revoir.groupes.find((x) => x.id === g)?.titre ?? g;
+/** L'onglet « Decks », installé une fois les données lues. */
+let decks: ReturnType<typeof installerDecks> | null = null;
 let ouverte: string | null = null;
 let brouillon: Carte | null = null;
 let enregistrement = false;
@@ -284,6 +293,7 @@ function trier(liste: Carte[]): Carte[] {
 
 function retenue(c: Carte): boolean {
   if (filtres.seulementModifiees && !modifs.has(c.id)) return false;
+  if (filtres.aRevoir && !raisonsRevoir(c.id).length) return false;
   if (filtres.deck.size && !filtres.deck.has(c._famille)) return false;
   if (filtres.rarete.size && !filtres.rarete.has(c.rarete)) return false;
   if (filtres.categorie.size && !filtres.categorie.has(c.categorie) && !(c._recompense && filtres.categorie.has('Récompense'))) return false;
@@ -304,6 +314,7 @@ function rendreGrille(): void {
     return `<article class="tuile${m ? ' modifiee' : ''}${c._recompense ? ' recompense' : ''}${c.id === ouverte ? ' ouverte' : ''}" data-id="${echapper(c.id)}">
       ${carteHtml(fiche(c), { action: 'ouvrir', donnees: { id: c.id }, titre: `Ouvrir la fiche de ${c.nom}` })}
       ${ruban}${c._recompense ? `<span class="sceau-recompense" title="Carte Récompense : obtenue par une quête">${ICONES.etoile}</span>` : ''}
+      ${raisonsRevoir(c.id).length ? `<span class="marque-revoir tuile-revoir" title="${echapper(`À revoir pour le mode « un deck par joueur » : ${raisonsRevoir(c.id).map((r) => titreGroupe(r.groupe)).join(', ')}.`)}">${ICONES.drapeau}<span>à revoir</span></span>` : ''}
       <span class="pied-tuile"><span>${echapper(c.id)}</span><span>${exemplaires}</span></span>
     </article>`;
   }).join('') : '<p class="vide">Aucune carte ne correspond à ces filtres.</p>';
@@ -325,6 +336,7 @@ function rendrePuces(): void {
   puces('filtre-rarete', RARETES.map((r) => ({ valeur: r, libelle: r, icone: () => iconeRarete(r) })), filtres.rarete);
   puces('filtre-categorie', CATEGORIES.map((r) => ({ valeur: r, libelle: r, icone: r === 'Récompense' ? () => ICONES.etoile : undefined })), filtres.categorie);
   $('seulement-modifiees').setAttribute('aria-pressed', String(filtres.seulementModifiees));
+  $('a-revoir').setAttribute('aria-pressed', String(filtres.aRevoir));
 }
 
 function dateLisible(iso: string): string {
@@ -339,12 +351,13 @@ function majEtat(): void {
     absente: 'enregistrement indisponible : ouvrez la page sur claude.ai, connecté',
     erreur: 'enregistrement en erreur : rechargez la page',
   }[etatBase];
-  const nouvelles = [...modifs.values()].filter((m) => m.nouvelle).length, modifiees = modifs.size - nouvelles, nbQuetes = quetes.liste().length;
+  const nouvelles = [...modifs.values()].filter((m) => m.nouvelle).length, modifiees = modifs.size - nouvelles, nbQuetes = quetes.liste().length, nbDecks = decks?.modifies().length ?? 0;
   const s = (n: number) => (n > 1 ? 's' : '');
   $('etat').textContent = exportees.length
-    ? `${exportees.filter((c) => !c._jeton).length} cartes et ${exportees.filter((c) => c._jeton).length} jetons dans le jeu (commit ${infoDonnees.commit}) · ${modifiees} modifiée${s(modifiees)}, ${nouvelles} nouvelle${s(nouvelles)}, ${nbQuetes} quête${s(nbQuetes)} à reporter · ${enreg}`
+    ? `${exportees.filter((c) => !c._jeton).length} cartes et ${exportees.filter((c) => c._jeton).length} jetons dans le jeu (commit ${infoDonnees.commit}) · ${modifiees} modifiée${s(modifiees)}, ${nouvelles} nouvelle${s(nouvelles)}, ${nbQuetes} quête${s(nbQuetes)}, ${nbDecks} deck${s(nbDecks)} à reporter · ${enreg}`
     : $('etat').textContent;
   $('nb-quetes').textContent = String(nbQuetes);
+  $('nb-a-revoir').textContent = String(new Set(revoir.cartes.map((r) => r.id)).size);
   ($('nouvelle-carte') as HTMLButtonElement).disabled = etatBase !== 'ok';
   $('etat').className = `etat ${etatBase}`;
 }
@@ -446,6 +459,7 @@ function rendreEditeur(): void {
       <div class="apercus" id="apercus"></div>
       ${!m ? '' : m.nouvelle ? `<p class="deja">${ICONES.plus}<span>${c._jeton ? 'Jeton créé' : 'Carte créée'} dans l'atelier le ${echapper(dateLisible(m.modifie_le))}, pas encore dans le jeu.${c._recompense ? ' Carte Récompense : elle s\'obtient par une quête (onglet « Quêtes »).' : c._jeton ? '' : ' Son effet sera traduit pour le moteur quand elle y sera ajoutée.'}</span></p>`
     : `<p class="deja">${ICONES.plume}<span>Modifiée le ${echapper(dateLisible(m.modifie_le))} : ${Object.keys(m.champs).length} champ(s), pas encore reportée${Object.keys(m.champs).length > 1 ? 's' : ''} dans le jeu.</span></p>`}
+      ${raisonsRevoir(c.id).length ? `<div class="deja revoir-fiche">${ICONES.drapeau}<div><b>À revoir pour le mode « un deck par joueur »</b>${raisonsRevoir(c.id).map((r) => `<p><b>${echapper(titreGroupe(r.groupe))}.</b> ${echapper(r.raison)}</p><p class="piste"><span>Piste :</span> ${echapper(r.piste)}</p>`).join('')}</div></div>` : ''}
       <form class="formulaire" id="formulaire" autocomplete="off">${champsDe(c).map((f) => champHtml(f, c)).join('')}</form>
       ${listesDeSuggestions()}
     </div>
@@ -605,6 +619,7 @@ async function retablir(): Promise<void> {
       notifier(`« ${nom} » est supprimée.`);
       rendreGrille();
       quetes.rafraichir();
+      if (document.body.dataset.onglet === 'decks') decks?.rafraichir();
       return;
     }
     modifs.delete(o.id);
@@ -627,7 +642,8 @@ function texteResume(): string {
     : `${m.nom} (${m.id}), modifiée le ${dateLisible(m.modifie_le)} :\n${Object.keys(m.champs).map((k) =>
       `  - ${libelleDe(k)} : ${texteChamp(k, m.avant[k]) || '(vide)'} → ${texteChamp(k, m.champs[k]) || '(vide)'}`).join('\n')}`));
   const quetesTexte = quetes.liste().map((q) => `Quête « ${q.nom} » (${q.id}) :\n${quetes.lignes(q).map((l) => `  - ${l}`).join('\n')}`);
-  return [...cartesTexte, ...quetesTexte].join('\n\n') || 'Aucune carte modifiée, aucune quête.';
+  const decksTexte = (decks?.modifies() ?? []).map((d) => `Deck « ${d.nom} » (${d.id}) :\n${decks!.lignes(d).map((l) => `  - ${l}`).join('\n')}`);
+  return [...cartesTexte, ...quetesTexte, ...decksTexte].join('\n\n') || 'Aucune carte modifiée, aucune quête, aucun deck.';
 }
 
 const libelleGenre = (m: Modif) => (m.genre === 'jeton' ? 'nouveau jeton' : m.genre === 'recompense' ? 'nouvelle carte Récompense' : 'nouvelle carte');
@@ -647,11 +663,16 @@ function rendreResume(): void {
       <h3><button class="lien" data-action="ouvrir-quete-depuis-resume" data-id="${echapper(q.id)}">${echapper(q.nom)}</button> <span class="meta">quête · ${echapper(q.id)} · ${echapper(dateLisible(q.modifie_le))}</span></h3>
       <ul class="lignes-quete">${quetes.lignes(q).map((l) => `<li>${echapper(l)}</li>`).join('')}</ul>
     </section>`;
-  const total = liste.length + listeQuetes.length;
+  const listeDecks = decks?.modifies() ?? [];
+  const sectionDeck = (d: (typeof listeDecks)[number]) => `<section>
+      <h3><button class="lien" data-action="ouvrir-deck-depuis-resume" data-id="${echapper(d.id)}">${echapper(d.nom)}</button> <span class="meta">deck · ${echapper(d.id)} · ${echapper(dateLisible(d.modifie_le))}</span></h3>
+      <ul class="lignes-quete">${decks!.lignes(d).map((l) => `<li>${echapper(l)}</li>`).join('')}</ul>
+    </section>`;
+  const total = liste.length + listeQuetes.length + listeDecks.length;
   r.innerHTML = `<div class="boite">
     <div class="tete-resume"><h2>Résumé des modifications (${total})</h2><button class="nav" data-action="fermer-resume" aria-label="Fermer">${ICONES.fermer}</button></div>
-    <p class="meta">Ce que Claude reportera dans le jeu quand vous le lui demanderez. Carte modifiée : valeur dans le jeu ${ICONES.devient} nouvelle valeur. Carte créée et quête : tout ce qui est écrit.</p>
-    <div class="liste-resume">${total ? liste.map(section).join('') + listeQuetes.map(sectionQuete).join('') : '<p class="vide">Aucune carte modifiée ni créée, aucune quête pour l\'instant.</p>'}</div>
+    <p class="meta">Ce que Claude reportera dans le jeu quand vous le lui demanderez. Carte modifiée : valeur dans le jeu ${ICONES.devient} nouvelle valeur. Carte créée et quête : tout ce qui est écrit. Deck : ce qui change par rapport au deck proposé.</p>
+    <div class="liste-resume">${total ? liste.map(section).join('') + listeQuetes.map(sectionQuete).join('') + listeDecks.map(sectionDeck).join('') : '<p class="vide">Aucune carte modifiée ni créée, aucune quête, aucun deck pour l\'instant.</p>'}</div>
     <div class="actions"><button class="bouton principal" data-action="copier-resume"${total ? '' : ' disabled'}>Copier le résumé</button></div>
   </div>`;
   r.hidden = false;
@@ -727,14 +748,15 @@ async function creer(): Promise<void> {
 
 // ------------------------------------------------------------------ onglets et quêtes
 
-type Onglet = 'cartes' | 'quetes' | 'stats';
+type Onglet = 'cartes' | 'quetes' | 'stats' | 'decks';
 function montrerOnglet(o: Onglet): void {
   if (o !== 'cartes' && sale()) { alerteNonEnregistre = true; rendreEditeur(); return; }
   if (o !== 'cartes' && ouverte) fermer(true);
   if (o !== 'quetes' && !quetes.fermer()) return;
+  if (o !== 'decks' && decks && !decks.fermer()) return;
   document.body.dataset.onglet = o;
   for (const b of document.querySelectorAll<HTMLElement>('[data-onglet-vers]')) b.setAttribute('aria-selected', String(b.dataset.ongletVers === o));
-  if (o === 'quetes') quetes.rafraichir(); else if (o === 'stats') stats.rafraichir(); else ajusterTextes($('grille'));
+  if (o === 'quetes') quetes.rafraichir(); else if (o === 'stats') stats.rafraichir(); else if (o === 'decks') decks?.rafraichir(); else ajusterTextes($('grille'));
   try { sessionStorage.setItem('atelier-onglet', o); } catch { /* stockage indisponible */ }
   window.scrollTo({ top: 0 });
 }
@@ -800,6 +822,7 @@ document.addEventListener('click', (ev) => {
     case 'retablir': void retablir(); break;
     case 'fermer-resume': $('resume').hidden = true; break;
     case 'ouvrir-depuis-resume': $('resume').hidden = true; montrerOnglet('cartes'); if (document.body.dataset.onglet === 'cartes') ouvrir(el.dataset.id!); break;
+    case 'ouvrir-deck-depuis-resume': $('resume').hidden = true; montrerOnglet('decks'); if (document.body.dataset.onglet === 'decks') decks?.ouvrir(el.dataset.id!); break;
     case 'ouvrir-quete-depuis-resume': $('resume').hidden = true; montrerOnglet('quetes'); if (document.body.dataset.onglet === 'quetes') quetes.ouvrir(el.dataset.id!); break;
     case 'fermer-creation': $('creation').hidden = true; creation = null; break;
     case 'onglet': montrerOnglet(el.dataset.ongletVers as Onglet); break;
@@ -813,6 +836,7 @@ document.addEventListener('keydown', (ev) => {
   const el = ev.target as HTMLElement;
   if (ev.key === 'Enter' && el.dataset.action === 'ouvrir') { ouvrir(el.dataset.id!); return; }
   if (ev.key === 'Escape') {
+    if (decks?.fermerLoupe()) return;
     if (!$('creation').hidden) { $('creation').hidden = true; creation = null; } else if (!$('resume').hidden) $('resume').hidden = true; else if (ouverte) fermer(); else quetes.fermer();
     return;
   }
@@ -832,6 +856,7 @@ $('nouvelle-carte').addEventListener('click', () => ouvrirCreation());
 $('recherche').addEventListener('input', (ev) => { filtres.texte = (ev.target as HTMLInputElement).value; rendreGrille(); });
 $('tri').addEventListener('change', (ev) => { filtres.tri = (ev.target as HTMLSelectElement).value; rendreGrille(); retenir(); });
 $('seulement-modifiees').addEventListener('click', () => { filtres.seulementModifiees = !filtres.seulementModifiees; rendrePuces(); rendreGrille(); retenir(); });
+$('a-revoir').addEventListener('click', () => { filtres.aRevoir = !filtres.aRevoir; rendrePuces(); rendreGrille(); retenir(); });
 $('ouvrir-resume').addEventListener('click', rendreResume);
 $('taille').addEventListener('input', (ev) => {
   document.documentElement.style.setProperty('--taille-carte', `${(ev.target as HTMLInputElement).value}rem`);
@@ -844,7 +869,7 @@ function retenir(): void {
   try {
     localStorage.setItem('atelier-cartes', JSON.stringify({
       deck: [...filtres.deck], rarete: [...filtres.rarete], categorie: [...filtres.categorie],
-      tri: filtres.tri, modifiees: filtres.seulementModifiees, taille: ($('taille') as HTMLInputElement).value,
+      tri: filtres.tri, modifiees: filtres.seulementModifiees, aRevoir: filtres.aRevoir, taille: ($('taille') as HTMLInputElement).value,
     }));
   } catch { /* stockage indisponible */ }
 }
@@ -855,6 +880,7 @@ function relire(): void {
     for (const k of ['deck', 'rarete', 'categorie'] as const) (r[k] ?? []).forEach((v: string) => filtres[k].add(v));
     if (r.tri) filtres.tri = r.tri;
     filtres.seulementModifiees = !!r.modifiees;
+    filtres.aRevoir = !!r.aRevoir;
     if (r.taille) { ($('taille') as HTMLInputElement).value = r.taille; document.documentElement.style.setProperty('--taille-carte', `${r.taille}rem`); }
     ($('tri') as HTMLSelectElement).value = filtres.tri;
   } catch { /* rien */ }
@@ -891,8 +917,10 @@ async function brancherBase(): Promise<void> {
     if (brouillon && intact) { brouillon = effective(origine(brouillon.id)); rendreEditeur(); } else majFiche();
     if (!$('resume').hidden) rendreResume();
     quetes.rafraichir();
+    if (document.body.dataset.onglet === 'decks') decks?.rafraichir();
   }, () => { clearTimeout(delai); etatBase = 'erreur'; majEtat(); });
   quetes.brancher(base);
+  decks?.brancher(base);
 }
 
 async function demarrer(): Promise<void> {
@@ -906,9 +934,21 @@ async function demarrer(): Promise<void> {
   try {
     const r = await fetch('./cartes.json');
     if (!r.ok) throw new Error(`réponse ${r.status}`);
-    const donnees = await r.json() as { commit: string; genere_le: string; cartes: Carte[]; reportees?: Record<string, string> };
+    const donnees = await r.json() as { commit: string; genere_le: string; cartes: Carte[]; reportees?: Record<string, string>; decks_depart?: unknown[]; a_revoir?: Revoir };
     exportees = donnees.cartes;
     reportees = donnees.reportees ?? {};
+    revoir = donnees.a_revoir ?? revoir;
+    decks = installerDecks({
+      cartes: () => cartes.map(effective).map((c) => ({
+        id: c.id, nom: c.nom || '(sans nom)', deck: c.deck, famille: c._famille, categorie: c.categorie, rarete: c.rarete,
+        cout: coutTotal(c), faveurs: c.cout_faveurs ?? {}, po: Number(c.cout_dollars) || 0, effet: String(c.effet ?? ''), recompense: !!c._recompense, jeton: !!c._jeton,
+      })),
+      dessin: (id, largeur) => { const c = cartes.find((x) => x.id === id); return c ? carteHtml(fiche(effective(c)), { largeur }) : ''; },
+      ouvrirCarte: (id) => { montrerOnglet('cartes'); if (document.body.dataset.onglet === 'cartes') ouvrir(id); },
+      notifier,
+      apresChangement: () => { majEtat(); if (!$('resume').hidden) rendreResume(); },
+      regles: { tailleDeck: REGLES_PAR_DEFAUT.tailleDeck, exemplairesParRarete: REGLES_PAR_DEFAUT.exemplairesParRarete },
+    }, { decks: donnees.decks_depart ?? [], revoir, reportees });
     reconstruire();
     infoDonnees = { commit: donnees.commit, genere_le: donnees.genere_le };
   } catch (e) {
@@ -917,7 +957,7 @@ async function demarrer(): Promise<void> {
   }
   rendreGrille();
   let onglet: Onglet = 'cartes';
-  try { const garde = sessionStorage.getItem('atelier-onglet'); if (garde === 'quetes' || garde === 'stats') onglet = garde; } catch { /* stockage indisponible */ }
+  try { const garde = sessionStorage.getItem('atelier-onglet'); if (garde === 'quetes' || garde === 'stats' || garde === 'decks') onglet = garde; } catch { /* stockage indisponible */ }
   montrerOnglet(onglet);
   void brancherBase();
 }

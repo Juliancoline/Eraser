@@ -1,6 +1,6 @@
 # Atelier des cartes
 
-Page à part, publiée hors du jeu comme artefact claude.ai, où Julian lit et modifie les cartes. Elle dessine chaque carte avec le code du jeu (`src/interface/carte.ts`, `style.css`) : tri, filtres, recherche, et une fiche où tous les champs de l'export se modifient, avec un aperçu « dans le jeu / modifiée ». On y crée aussi des cartes, des cartes « Récompense » et des jetons, et l'onglet « Quêtes » sert à écrire les quêtes.
+Page à part, publiée hors du jeu comme artefact claude.ai, où Julian lit et modifie les cartes. Elle dessine chaque carte avec le code du jeu (`src/interface/carte.ts`, `style.css`) : tri, filtres, recherche, et une fiche où tous les champs de l'export se modifient, avec un aperçu « dans le jeu / modifiée ». On y crée aussi des cartes, des cartes « Récompense » et des jetons, l'onglet « Quêtes » sert à écrire les quêtes, l'onglet « Statistiques » montre les cartes en graphiques, et l'onglet « Decks de départ » présente les decks du mode « un deck par joueur » et les cartes à revoir pour ce mode.
 
 Les modifications ne touchent pas le jeu. Elles sont enregistrées dans la base de l'artefact, collection `modifs`, un document par carte :
 
@@ -75,6 +75,25 @@ Onglet « Statistiques » (`statistiques.ts`, demande de Julian du 12/12/2026) :
 
 Chaque graphique a ses chiffres en tableau (« Voir les chiffres ») et une bulle au survol ou au clavier. Les couleurs sont celles de la charte : parchemin, encre et sépia, et la couleur de chaque deck pour ses marques. Ces cinq couleurs sont proches (le contrôle de la palette le confirme, surtout pour un œil daltonien) : un deck est donc toujours nommé à côté de sa couleur, jamais reconnu à elle seule.
 
+## Decks de départ et cartes à revoir
+
+Onglet « Decks de départ » (`decks.ts`, demande de Julian du 12/12/2026) : les six decks de départ du mode « un deck par joueur » (`data/decks-depart.json`, voir `docs/mode-deck-par-joueur.md`), puis la liste des cartes à revoir pour ce mode (`data/mode-deck-a-revoir.json`). `npm run atelier` copie les deux fichiers dans `cartes.json` (`decks_depart`, `a_revoir`).
+
+- La liste montre chaque deck en plaque : sa divinité, son archétype, ses cartes vedettes (épiques puis rares), sa composition, s'il respecte les règles de construction et combien de ses cartes sont à revoir.
+- Un deck ouvert montre ses cartes par nature (pions, sorts, bâtiments), triées par coût, chacune avec son nombre d'exemplaires, « − » et « + » (le « + » s'arrête à la limite de la rareté : 3 / 2 / 1), un clic pour la voir en grand et la marque « à revoir ». Le champ « Ajouter une carte » cherche dans le nom, l'id, le deck et la catégorie (Entrée ajoute la première). À droite : nom, divinité, archétype, description, plan de jeu, note, puis le bilan (nombre de cartes de 60 à 80, exemplaires de trop, composition, courbe de coût, faveurs demandées par divinité et bâtiments qui les produisent). Ces règles viennent de `REGLES_PAR_DEFAUT` du moteur (`tailleDeck`, `exemplairesParRarete`).
+- Un deck enregistré est un document de la collection `decks` (document complet, réécrit à chaque enregistrement) ; il porte l'étiquette « Modifié » (ou « Nouveau » pour un deck créé ici, avec « Nouveau deck » ou « Partir de ce deck pour un nouveau »). Un deck peut être enregistré même s'il ne respecte pas encore les règles. « Revenir au deck proposé » efface le document d'un deck de départ, « Supprimer ce deck » celui d'un deck créé.
+
+```json
+{ "id": "depart-hera", "nom": "La Peste rouge", "divinite": "hera", "archetype": "…", "description": "…", "plan": "…", "note": "",
+  "cartes": [{ "id": "hera-chevalier", "n": 3, "nom": "Chef de guerre" }, "…"], "modifie_le": "2026-12-12T21:00:00.000Z", "nouveau": false }
+```
+
+Pour les reporter dans le jeu : lire la collection `decks` (`db_list`), l'enregistrer en tableau dans un fichier, puis `node --experimental-strip-types outils/atelier/appliquer.ts --decks decks.json` remplace les decks de `data/decks-depart.json` (ou ajoute les nouveaux) et note chaque document dans `reportees.json` sous la clé `decks/<id>` (la page ignore alors ce document, comme pour les cartes). Ensuite `npm test` (`tests/deck-par-joueur.test.ts` vérifie chaque deck par le moteur) et, si on veut des chiffres, `npm run decks-depart` (les decks joués entre eux par l'IA ; `-- 10 1 --deck <id>` pour un seul deck).
+
+Cartes à revoir : chaque entrée de `data/mode-deck-a-revoir.json` donne une carte, son groupe (sans effet, texte à réécrire, affaiblie, Scan et Prière, coût de trois divinités, plus forte dans un deck construit), la raison et une piste. Une carte peut être dans plusieurs groupes. L'onglet les montre par groupe (un clic ouvre la fiche) ; l'onglet « Cartes » a un filtre « À revoir » et une marque « à revoir » sur ces cartes, et la fiche d'une carte rappelle la raison et la piste. Cette liste est écrite par Claude, pas dans l'atelier : quand Julian a traité une carte, la retirer du fichier.
+
+La base de l'artefact déclare la collection `decks` comme les deux autres (`{"path":"decks","read":"view","write":"admin"}`).
+
 ## Construire et publier
 
 ```bash
@@ -83,7 +102,7 @@ npm run atelier
 
 Construit `dist-atelier/` : `index.html`, `assets/`, et `cartes.json` (les cartes et les jetons de `data/cartes`, avec la largeur et les mots-clés lus dans `data/effets`, puis les cartes de `data/cartes/recompenses.json` s'il existe). On publie ces fichiers sur l'artefact existant (slug noté dans `docs/feuille-de-route.md`), en mode `replace` pour retirer les anciens `assets/`.
 
-La base de l'artefact déclare deux collections, `modifs` et `quetes`, toutes deux lisibles par qui voit la page et modifiables par Julian seul (`{"path":"modifs","read":"view","write":"admin"}`, `{"path":"quetes","read":"view","write":"admin"}`), plus la capacité `ui`. Avant de redéclarer les capacités, lire la déclaration en place et la reprendre en entier.
+La base de l'artefact déclare trois collections, `modifs`, `quetes` et `decks`, toutes lisibles par qui voit la page et modifiables par Julian seul (`{"path":"modifs","read":"view","write":"admin"}`, de même pour `quetes` et `decks`), plus la capacité `ui`. Avant de redéclarer les capacités, lire la déclaration en place et la reprendre en entier.
 
 ## Reporter les modifications dans le jeu (quand Julian le demande)
 

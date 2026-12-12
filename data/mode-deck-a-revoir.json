@@ -1,0 +1,385 @@
+{
+  "_lisezmoi": "Cartes à revoir pour le mode « un deck par joueur » (docs/mode-deck-par-joueur.md), 12/12/2026 : pour chaque carte, le groupe, la raison et une piste. Une carte peut être dans plusieurs groupes. Rien n'est changé dans les cartes : c'est la liste de travail de Julian, montrée par l'atelier (onglet « Decks » et filtre « À revoir » de l'onglet « Cartes »).",
+  "groupes": [
+    {
+      "id": "sans-effet",
+      "titre": "Sans effet dans ce mode",
+      "explication": "Elles agissent sur le choix du deck à la pioche, qui n'existe plus : elles se jouent encore, mais ne font rien. Il faut leur donner un autre effet, ou les réserver au mode à 4 decks."
+    },
+    {
+      "id": "texte",
+      "titre": "Texte à réécrire",
+      "explication": "« Deck au choix », « deck aléatoire », « chacun des 4 decks » : le moteur les fait déjà piocher dans le deck du joueur, seul le texte doit changer."
+    },
+    {
+      "id": "affaiblie",
+      "titre": "Affaiblies : faveurs aléatoires",
+      "explication": "Une partie des faveurs tombe dans des divinités qu'on ne joue pas. Réécriture possible : « faveurs de la divinité de votre choix ». Ce sont aussi, avec les bâtiments à deux divinités, les seuls moyens de payer un deck à plusieurs divinités."
+    },
+    {
+      "id": "sens-change",
+      "titre": "Scan et Prière : moins utiles",
+      "explication": "Avec la pioche d'une seule carte, Scan fait regarder 2 cartes et une Prière remplace la carte piochée : ces cartes rapportent moins qu'avec la pioche de 3 cartes."
+    },
+    {
+      "id": "plusieurs-divinites",
+      "titre": "Coût de trois divinités",
+      "explication": "Avec 1 faveur par tour de la seule divinité choisie, une carte qui demande trois sortes de faveurs ne se paie qu'avec des bâtiments à deux divinités ou des faveurs aléatoires : elle sort très tard, ou jamais."
+    },
+    {
+      "id": "plus-fortes",
+      "titre": "Plus fortes dans un deck construit",
+      "explication": "Le joueur choisit ses cartes et en met jusqu'à 3 (commune), 2 (rare) ou 1 (épique), universelles comprises : une carte trop forte sort à coup sûr, plusieurs fois, et l'adversaire ne peut plus la lui « voler » dans un deck partagé."
+    }
+  ],
+  "cartes": [
+    {
+      "id": "filitus-paix-de-filitus",
+      "groupe": "sans-effet",
+      "raison": "Fait piocher les deux joueurs dans le deck Filitus : il n'y a plus de deck à choisir.",
+      "piste": "Nouvel effet, par exemple : « Pendant 2 tours, les cartes Filitus coûtent 1 faveur de moins. »"
+    },
+    {
+      "id": "hera-edit-d-hera",
+      "groupe": "sans-effet",
+      "raison": "Fait piocher les deux joueurs dans le deck Héra : il n'y a plus de deck à choisir.",
+      "piste": "Nouvel effet sur le même modèle que L'ère de Filitus."
+    },
+    {
+      "id": "khim-tay-interdit",
+      "groupe": "sans-effet",
+      "raison": "Interdit un deck à l'adversaire : il n'en a qu'un.",
+      "piste": "Par exemple : « Votre adversaire ne pioche pas à son prochain tour. »"
+    },
+    {
+      "id": "khim-tay-eclipse",
+      "groupe": "sans-effet",
+      "raison": "Interdit un deck à tout le monde : chaque joueur n'en a qu'un.",
+      "piste": "Par exemple : « Chaque joueur met les 5 premières cartes de son deck au cimetière. »"
+    },
+    {
+      "id": "filitus-maison-des-batisseurs",
+      "groupe": "texte",
+      "raison": "« Le premier bâtiment du deck de votre choix » : le joueur sait quel bâtiment sortira de son deck.",
+      "piste": "« Piochez le premier bâtiment de votre deck. » L'effet devient plus fort : le coût de 3 PO est peut-être à relever."
+    },
+    {
+      "id": "filitus-reconstruction",
+      "groupe": "texte",
+      "raison": "« Le premier bâtiment de même rareté du deck de votre choix ».",
+      "piste": "« … de votre deck. » Même remarque que Belleville."
+    },
+    {
+      "id": "hera-ossuaire-d-hera",
+      "groupe": "texte",
+      "raison": "« Le premier pion d'un deck aléatoire » : il ne tire plus au hasard parmi 4 decks, le joueur connaît les pions de son deck.",
+      "piste": "« Le premier pion de votre deck. »"
+    },
+    {
+      "id": "hera-fosse-aux-cadavres",
+      "groupe": "texte",
+      "raison": "« Piocher 1 carte d'un deck aléatoire ».",
+      "piste": "« Piochez 1 carte. »"
+    },
+    {
+      "id": "khim-tay-lame-furtive",
+      "groupe": "texte",
+      "raison": "« Piochez 1 carte d'un deck aléatoire ».",
+      "piste": "« Piochez 1 carte. »"
+    },
+    {
+      "id": "khim-tay-presage",
+      "groupe": "texte",
+      "raison": "« Piochez 2 cartes de decks aléatoires ». Voir aussi « Plus fortes ».",
+      "piste": "« Piochez 2 cartes. »"
+    },
+    {
+      "id": "khim-tay-tisseuse-de-toile",
+      "groupe": "texte",
+      "raison": "« Chaque joueur pioche 1 carte d'un deck aléatoire » : chacun pioche dans son deck.",
+      "piste": "« Chaque joueur pioche 1 carte. »"
+    },
+    {
+      "id": "renanda-desespoir",
+      "groupe": "texte",
+      "raison": "« Piochez 1 carte d'un deck aléatoire ».",
+      "piste": "« Piochez 1 carte. »"
+    },
+    {
+      "id": "renanda-rail",
+      "groupe": "texte",
+      "raison": "« Pioche 5 cartes de decks aléatoires » : chacun pioche dans son deck, ce qui peut vider un petit deck très vite.",
+      "piste": "« Chaque joueur défausse sa main, puis pioche 5 cartes. »"
+    },
+    {
+      "id": "universelles-butin-de-guerre",
+      "groupe": "texte",
+      "raison": "« Piochez 1 carte d'un deck aléatoire ».",
+      "piste": "« Piochez 1 carte ; vous pouvez la jouer gratuitement ce tour. »"
+    },
+    {
+      "id": "universelles-conseil-de-guerre",
+      "groupe": "texte",
+      "raison": "« Piochez 1 carte de chacun des 4 decks » : donne 4 cartes de son deck.",
+      "piste": "« Piochez 4 cartes. » 4 cartes pour 4 PO : à revoir peut-être."
+    },
+    {
+      "id": "universelles-le-connetable",
+      "groupe": "texte",
+      "raison": "Second actif : « piochez 2 cartes de decks aléatoires ». Son premier actif est dans « Affaiblies ».",
+      "piste": "« Piochez 2 cartes. »"
+    },
+    {
+      "id": "filitus-moisson",
+      "groupe": "affaiblie",
+      "raison": "« Gagnez 4 faveurs aléatoires ».",
+      "piste": "« Gagnez 4 faveurs de la divinité de votre choix » (ou 3)."
+    },
+    {
+      "id": "filitus-puits-benit",
+      "groupe": "affaiblie",
+      "raison": "« Autant de faveurs d'un autre deck aléatoire ».",
+      "piste": "« … d'un autre deck de votre choix » : en fait le convertisseur des decks à deux divinités."
+    },
+    {
+      "id": "filitus-reliquaire-vivant",
+      "groupe": "affaiblie",
+      "raison": "« 1 ou 2 faveurs (aléatoire) de chacun des 4 decks » : deux ou trois sortes sont perdues dans un deck à une ou deux divinités.",
+      "piste": "« Gagnez 3 faveurs de la divinité de votre choix. »"
+    },
+    {
+      "id": "hera-autel-du-sacrifice",
+      "groupe": "affaiblie",
+      "raison": "« 2 faveurs aléatoires ». Sa Prière est aussi dans « Scan et Prière ».",
+      "piste": "« 2 faveurs de la divinité de votre choix. »"
+    },
+    {
+      "id": "khim-tay-douaniere-de-naa-dry",
+      "groupe": "affaiblie",
+      "raison": "« Gagnez 1 faveur aléatoire ».",
+      "piste": "« 1 faveur de la divinité de votre choix. »"
+    },
+    {
+      "id": "khim-tay-temple-de-khim-tay",
+      "groupe": "affaiblie",
+      "raison": "Actif : « gagnez 1 faveur aléatoire ».",
+      "piste": "« 1 faveur de la divinité de votre choix. »"
+    },
+    {
+      "id": "universelles-emissaire-des-quatre-cours",
+      "groupe": "affaiblie",
+      "raison": "« 4 faveurs aléatoires » : dans un deck à une divinité, 1 sur 4 en moyenne sert.",
+      "piste": "« 2 faveurs de la divinité de votre choix » (4 serait trop pour 2 PO)."
+    },
+    {
+      "id": "universelles-le-connetable",
+      "groupe": "affaiblie",
+      "raison": "Premier actif : « 10 faveurs d'un deck aléatoire » : 1 chance sur 4 de tomber sur sa divinité.",
+      "piste": "« 10 faveurs de la divinité de votre choix » (ou moins)."
+    },
+    {
+      "id": "universelles-marche-aux-armes",
+      "groupe": "affaiblie",
+      "raison": "Actif : « gagnez 1 faveur aléatoire ».",
+      "piste": "« 1 faveur de la divinité de votre choix. »"
+    },
+    {
+      "id": "universelles-tribut-des-quatre-royaumes",
+      "groupe": "affaiblie",
+      "raison": "« 2 faveurs de chacun des 4 decks » : 6 des 8 faveurs sont perdues dans un deck à une divinité.",
+      "piste": "« 4 faveurs de la divinité de votre choix » ; ou la garder telle quelle pour les decks à plusieurs divinités."
+    },
+    {
+      "id": "renanda-savoir-multiple",
+      "groupe": "affaiblie",
+      "raison": "« 1 carte par type de faveur que vous possédez » : faible dans un deck à une divinité, et son coût demande déjà trois divinités.",
+      "piste": "À revoir avec les cartes à trois divinités."
+    },
+    {
+      "id": "khim-tay-bibliotheque-interdite",
+      "groupe": "sens-change",
+      "raison": "Scan : regarder 2 cartes au lieu d'1.",
+      "piste": "Garder, ou remplacer Scan par « au début de votre tour, regardez la première carte de votre deck ; vous pouvez la mettre dessous »."
+    },
+    {
+      "id": "khim-tay-oracle-de-l-empire",
+      "groupe": "sens-change",
+      "raison": "Scan, et un actif qui échange une carte de la main contre une carte du deck.",
+      "piste": "Garder."
+    },
+    {
+      "id": "khim-tay-tisseuse-de-toile",
+      "groupe": "sens-change",
+      "raison": "Scan.",
+      "piste": "Garder (voir aussi son texte)."
+    },
+    {
+      "id": "filitus-remparts-de-la-cite",
+      "groupe": "sens-change",
+      "raison": "1 Prière par tour.",
+      "piste": "Une Prière ne remplace qu'une carte : 1 Prière tous les 2 tours suffirait, ou une autre production."
+    },
+    {
+      "id": "hera-autel-du-sacrifice",
+      "groupe": "sens-change",
+      "raison": "1 Prière par tour.",
+      "piste": "Idem."
+    },
+    {
+      "id": "khim-tay-comptoir-des-augures",
+      "groupe": "sens-change",
+      "raison": "1 Prière par tour.",
+      "piste": "Idem."
+    },
+    {
+      "id": "renanda-salle-des-machines",
+      "groupe": "sens-change",
+      "raison": "1 Prière par tour.",
+      "piste": "Idem."
+    },
+    {
+      "id": "universelles-place-d-armes",
+      "groupe": "sens-change",
+      "raison": "1 Prière par tour, avec ses PO.",
+      "piste": "Garder : il reste le meilleur des bâtiments à Prière."
+    },
+    {
+      "id": "khim-tay-sarar",
+      "groupe": "plusieurs-divinites",
+      "raison": "3 faveurs de trois divinités (9 en tout).",
+      "piste": "Coût de deux divinités, ou baisser à 2 + 2 + 2."
+    },
+    {
+      "id": "khim-tay-pacte-des-trois",
+      "groupe": "plusieurs-divinites",
+      "raison": "1 faveur Filitus, Héra et Khim Tay : bon marché, mais trois sortes. Voir aussi « Plus fortes ».",
+      "piste": "Coût de deux divinités, à relever."
+    },
+    {
+      "id": "hera-echange-des-ames",
+      "groupe": "plusieurs-divinites",
+      "raison": "2 faveurs Héra, Khim Tay et Filitus.",
+      "piste": "Coût de deux divinités."
+    },
+    {
+      "id": "hera-eveil-des-pierres",
+      "groupe": "plusieurs-divinites",
+      "raison": "2 faveurs Héra, Filitus et Renanda.",
+      "piste": "Coût de deux divinités."
+    },
+    {
+      "id": "hera-la-bete-de-la-lande",
+      "groupe": "plusieurs-divinites",
+      "raison": "1 faveur Filitus, Héra et Renanda.",
+      "piste": "Coût de deux divinités."
+    },
+    {
+      "id": "filitus-sanctuaire-inviolable",
+      "groupe": "plusieurs-divinites",
+      "raison": "2 faveurs Filitus, Héra et Khim Tay.",
+      "piste": "Coût de deux divinités."
+    },
+    {
+      "id": "filitus-concile-des-trois",
+      "groupe": "plusieurs-divinites",
+      "raison": "1 faveur Filitus, Khim Tay et Renanda.",
+      "piste": "Coût de deux divinités."
+    },
+    {
+      "id": "filitus-tour-de-siege",
+      "groupe": "plusieurs-divinites",
+      "raison": "5 PO, 5 faveurs Filitus et 5 Renanda : très cher, mais seulement deux divinités (elle est dans « La Batterie de la Baie »).",
+      "piste": "À observer."
+    },
+    {
+      "id": "renanda-grande-maree",
+      "groupe": "plusieurs-divinites",
+      "raison": "2 faveurs Renanda, Héra et Filitus.",
+      "piste": "Coût de deux divinités."
+    },
+    {
+      "id": "renanda-desespoir",
+      "groupe": "plusieurs-divinites",
+      "raison": "1 faveur Héra, Khim Tay et Renanda.",
+      "piste": "Coût de deux divinités."
+    },
+    {
+      "id": "renanda-errol-capitaine-du-leviathan",
+      "groupe": "plus-fortes",
+      "raison": "Désespoir (30 faveurs Renanda, victoire au tour suivant) est à coup sûr dans un deck Renanda, qui ne fait qu'accumuler ses faveurs ; l'adversaire a très peu de réponses et ne peut plus la piocher avant lui.",
+      "piste": "Condition plus dure (survivre 2 tours), ou la sortir des decks construits ; elle n'est pas dans « Les Pirates de la Baie »."
+    },
+    {
+      "id": "universelles-assassin-royal",
+      "groupe": "plus-fortes",
+      "raison": "2 exemplaires possibles dans n'importe quel deck (1 seul par deck partagé auparavant) ; 10 dégâts à un Empereur à 10 PV, en sautant par-dessus les pions.",
+      "piste": "+4 ou +5 dégâts aux Empereurs au lieu de +9, ou Épique (1 exemplaire)."
+    },
+    {
+      "id": "khim-tay-grand-tribut",
+      "groupe": "plus-fortes",
+      "raison": "Don de mort : 2 exemplaires garantis, une élimination sans condition pour 4 faveurs.",
+      "piste": "Coût 5 ou 6, ou « un pion adverse de 4 PV ou moins »."
+    },
+    {
+      "id": "khim-tay-pacte-des-trois",
+      "groupe": "plus-fortes",
+      "raison": "Possession : prendre n'importe quel pion pour 3 faveurs, plus forte que Don de mort.",
+      "piste": "Coût plus élevé, ou pions de 5 PV ou moins."
+    },
+    {
+      "id": "hera-chevalier",
+      "groupe": "plus-fortes",
+      "raison": "Chef de guerre : 3 exemplaires garantis à 1 faveur, cumulables (+3 ATK à tous les autres pions et aux Empereurs).",
+      "piste": "« Ne se cumule pas », ou Rare."
+    },
+    {
+      "id": "hera-puits-des-engeances",
+      "groupe": "plus-fortes",
+      "raison": "Portail de Morgul : 2 exemplaires, un Être du néant (4/3, Vol, Bouclier) gratuit par tour.",
+      "piste": "Faire payer l'actif (2 ou 3 faveurs Héra), comme le Nid d'araignées."
+    },
+    {
+      "id": "hera-gibet-des-rois",
+      "groupe": "plus-fortes",
+      "raison": "Cité de Sang : 2 dégâts gratuits par tour à un Empereur, à coup sûr dans un deck Héra.",
+      "piste": "Faire payer l'actif, ou 1 dégât."
+    },
+    {
+      "id": "khim-tay-presage",
+      "groupe": "plus-fortes",
+      "raison": "Moisson : 3 exemplaires, 2 cartes pour 1 faveur ; avec une pioche d'1 carte par tour, la pioche supplémentaire vaut beaucoup plus.",
+      "piste": "Coût 2, ou Rare."
+    },
+    {
+      "id": "renanda-archer",
+      "groupe": "plus-fortes",
+      "raison": "Arquebusier de la Baie : le meilleur des quatre Archers communs (Double attaque et repli), 3 exemplaires garantis.",
+      "piste": "Retirer le repli, ou coût 2."
+    },
+    {
+      "id": "khim-tay-resurrection-noire",
+      "groupe": "plus-fortes",
+      "raison": "Destruction : les bâtiments sont maintenant presque la seule source de faveurs ; en détruire un retarde tout le deck adverse.",
+      "piste": "Coût 5, ou bâtiment de niveau 1 seulement."
+    },
+    {
+      "id": "renanda-dynamite",
+      "groupe": "plus-fortes",
+      "raison": "Dynamite : 5 dégâts tuent un bâtiment commun (5 PV), et les bâtiments sont presque la seule source de faveurs.",
+      "piste": "3 ou 4 dégâts."
+    },
+    {
+      "id": "recompense-isunis-la-darpha-perdue",
+      "groupe": "plus-fortes",
+      "raison": "La quête « La Darpha perdue » (Œil de Khim Tay et Œil de Filitus) se prépare dans un seul deck Khim Tay et Filitus : la récompense devient sûre.",
+      "piste": "À observer avec les quêtes."
+    },
+    {
+      "id": "recompense-la-compagnie-de-la-rose-ardente",
+      "groupe": "plus-fortes",
+      "raison": "La quête « La compagnie de la Rose Ardente » (Umis Grise, Sieg Korvin, Sirius Brimstone, Errol) tient dans un deck Khim Tay et Renanda.",
+      "piste": "À observer avec les quêtes."
+    }
+  ]
+}

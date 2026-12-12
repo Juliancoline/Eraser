@@ -2,6 +2,7 @@
 //
 //   node --experimental-strip-types outils/atelier/appliquer.ts modifs.json            applique les modifications
 //   node --experimental-strip-types outils/atelier/appliquer.ts --quetes quetes.json   copie les quêtes dans data/quetes.json
+//   node --experimental-strip-types outils/atelier/appliquer.ts --decks decks.json     reporte les decks dans data/decks-depart.json
 //   node --experimental-strip-types outils/atelier/appliquer.ts --csv                  réécrit seulement le CSV
 //
 // modifs.json : un tableau de { id, champs, modifie_le } (les documents de la collection « modifs » de l'atelier), cartes
@@ -163,8 +164,38 @@ function ecrireQuetes(quetes: { id: string }[]): void {
   console.log(`data/quetes.json : ${tri.length} quête(s).`);
 }
 
+/**
+ * Reporte les decks de l'atelier (documents de la collection « decks ») dans data/decks-depart.json : un deck proposé est
+ * remplacé, un deck créé est ajouté à la fin. Chaque document reporté est noté dans reportees.json sous « decks/<id> »,
+ * comme les cartes. Les decks sont ensuite vérifiés par tests/deck-par-joueur.test.ts (taille, exemplaires, ids).
+ */
+function ecrireDecks(docs: { id: string; nom?: string; divinite?: string; archetype?: string; description?: string; plan?: string; note?: string; cartes?: { id: string; n: number }[]; modifie_le?: string }[]): void {
+  const chemin = `${racine}data/decks-depart.json`;
+  const fichier = JSON.parse(readFileSync(chemin, 'utf8')) as { decks: Record<string, unknown>[] };
+  const reportees = lireReportees();
+  let n = 0;
+  for (const d of docs) {
+    if (d.modifie_le && reportees[`decks/${d.id}`] === d.modifie_le) { console.log(`Deck ${d.id} : déjà reporté, sauté.`); continue; }
+    const propre = {
+      id: d.id, nom: (d.nom ?? '').trim(), divinite: d.divinite, archetype: (d.archetype ?? '').trim(), description: (d.description ?? '').trim(), plan: (d.plan ?? '').trim(),
+      ...((d.note ?? '').trim() ? { note: d.note!.trim() } : {}),
+      cartes: (d.cartes ?? []).filter((c) => c.n > 0).map((c) => ({ id: c.id, n: c.n })),
+    };
+    const i = fichier.decks.findIndex((x) => x.id === d.id);
+    if (i >= 0) fichier.decks[i] = propre; else fichier.decks.push(propre);
+    console.log(`Deck ${d.id} (${propre.nom}) : ${i >= 0 ? 'remplacé' : 'ajouté'}, ${propre.cartes.reduce((t, c) => t + c.n, 0)} cartes.`);
+    if (d.modifie_le) reportees[`decks/${d.id}`] = d.modifie_le;
+    n++;
+  }
+  const texte = JSON.stringify(fichier, null, 2).replace(/\{\s+"id": ("[^"]+"),\s+"n": (\d+)\s+\}/g, '{ "id": $1, "n": $2 }');
+  writeFileSync(chemin, `${texte}\n`);
+  writeFileSync(CHEMIN_REPORTEES, `${JSON.stringify(Object.fromEntries(Object.entries(reportees).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`);
+  console.log(`${n} deck(s) reporté(s) dans data/decks-depart.json. Lancer npm test (tests/deck-par-joueur.test.ts vérifie les decks).`);
+}
+
 const arg = process.argv[2];
 if (arg === '--csv') { ecrireCsv(); console.log('data/toutes-les-cartes.csv réécrit.'); }
 else if (arg === '--quetes' && process.argv[3]) ecrireQuetes(JSON.parse(readFileSync(process.argv[3], 'utf8')));
+else if (arg === '--decks' && process.argv[3]) ecrireDecks(JSON.parse(readFileSync(process.argv[3], 'utf8')));
 else if (arg) appliquer(JSON.parse(readFileSync(arg, 'utf8')));
-else console.log('Usage : appliquer.ts modifs.json | --quetes quetes.json | --csv');
+else console.log('Usage : appliquer.ts modifs.json | --quetes quetes.json | --decks decks.json | --csv');

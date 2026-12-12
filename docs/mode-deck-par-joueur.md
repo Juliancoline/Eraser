@@ -22,7 +22,7 @@ Règles de la demande de Julian et de ses réponses du 12/12/2026.
 
 `reglesDecksConstruits([{ cartes, divinite }, { cartes, divinite }])` (`src/moteur/regles.ts`) donne ces réglages d'un coup. L'IA des simulations sait jouer ce mode : `jouerPartieIA({ …, decksConstruits })`. Tests : `tests/deck-par-joueur.test.ts`.
 
-L'interface ne propose pas encore ce mode : le choix des decks dans le salon viendra avec les six decks de départ.
+L'interface ne propose pas encore ce mode : le choix des decks dans le salon viendra avec les six decks de départ (ci-dessous).
 
 ## Réponses de Julian (12/12/2026)
 
@@ -33,7 +33,46 @@ L'interface ne propose pas encore ce mode : le choix des decks dans le salon vie
 5. Deck vide : fatigue, les Empereurs perdent 1 PV au début du tour.
 6. Le nouveau sens des Prières et de Scan convient.
 
+## Six decks de départ (12/12/2026)
+
+Demande de Julian : un deck par divinité et deux decks à deux divinités, construits autour des archétypes qui se prêtent le mieux à un deck, avec une bonne répartition de pions, de sorts et de bâtiments. Ils sont dans `data/decks-depart.json` et dans l'atelier (onglet « Decks de départ »), où Julian les ajuste carte par carte ; `tests/deck-par-joueur.test.ts` les fait vérifier par le moteur.
+
+| Deck | Divinité | Archétype | Pions / sorts / bâtiments | Épiques |
+| --- | --- | --- | --- | --- |
+| La Toile de Khim Tay | Khim Tay | Araignées et contrôle | 28 / 19 / 13 | Lila, Dalpha, Amrar'Ga, Kalvan, Œil de Khim Tay, Les trois cœurs d'Animenor |
+| La Peste rouge | Héra | Cases infectées et Corrompus | 30 / 18 / 12 | Umburz, Lisvall'Ba, Zajaex'us, Rosariel l'enfant maudit, Grande peste, Lune rouge |
+| Le Bosquet sacré | Filitus | Arbres et soins | 29 / 19 / 12 | Mélène, Eraserias, Ahvaïn, Rodrygue IV, L'épée Vie, Œil de Filitus |
+| Les Pirates de la Baie | Renanda | Déplacements forcés et pièges | 29 / 18 / 13 | Leopold De Ponce, Meerymah, Ödos, Piston de mort, Hodora |
+| L'Essaim de la nuit | Héra (faveurs Héra et Khim Tay) | Jetons Zal'Dry et Araignée, sacrifices | 25 / 21 / 14 | Za'Lelelele, Lila, Âpreté, Rosariel l'enfant maudit |
+| La Batterie de la Baie | Filitus (faveurs Filitus et Renanda) | Forteresse et artillerie : Magnétique, attirer, engins de siège | 31 / 16 / 13 | L'Humanité, Piston de mort |
+
+Choix communs aux six :
+
+- 60 cartes, le minimum : chaque carte a plus de chances de sortir.
+- 12 à 14 bâtiments, presque tous communs à 1 PO : avec 1 faveur par tour de la divinité, ce sont eux qui paient le reste. Chaque deck a des bâtiments à faveurs de ses divinités et 2 ou 3 bâtiments à PO.
+- Les duos sont pris là où les cartes hybrides font un deck : Héra et Khim Tay partagent les jetons (Ba'Hal, Couvée, Charnier, Za'Lelelele, Cité Rouge) ; Filitus et Renanda, la défense et les déplacements (Capitaine Kraes Miakrevi, Repli ordonné, Repêchage, L'Humanité). La divinité d'un duo est celle qui a le moins de bâtiments à faveurs dans le deck.
+- Quelques cartes universelles dans chacun : Bandages, Corvée des bâtisseurs, et selon le deck Garde du corps, Mercenaire, Marché, Catapulte, Bélier de siège.
+- Laissées de côté exprès : les cartes « sans effet » de la liste ci-dessous, Désespoir, Assassin royal, Cité de Sang et Possession (les plus fortes de la liste « Plus fortes »), et les cartes à trois divinités.
+
+Les six decks joués entre eux par l'IA (`npm run decks-depart -- 10 1` : 10 parties par affiche, 210 parties, 31 tours par joueur en moyenne, 46 % arrêtées à la limite de 40 tours chacun ; à 10 parties par affiche, un pourcentage peut se tromper de 30 points) :
+
+| Deck | Victoires - défaites |
+| --- | --- |
+| La Toile de Khim Tay | 25 - 9 |
+| Les Pirates de la Baie | 15 - 17 |
+| L'Essaim de la nuit | 13 - 16 |
+| La Batterie de la Baie | 12 - 9 |
+| Le Bosquet sacré | 7 - 3 (il ne perd presque jamais, mais 9 miroirs sur 10 vont à la limite) |
+| La Peste rouge | 6 - 24 |
+
+Le premier joueur gagne 49 % des parties conclues. La Peste rouge est la plus faible face à l'IA, qui ne tire pas parti des cases infectées ; une version plus directe (sans Lisvall'Ba, Grande peste, Fléau des rois ni Élixir, avec plus de Tours, d'Archers de sang et de Portails de Morgul) n'a pas fait mieux (7 - 28), elle est donc restée telle quelle. C'est le premier deck à essayer entre joueurs. Le Bosquet sacré garde le défaut de Filitus dans le mode à 4 decks : il tient, mais gagne peu.
+
 ## Cartes à revoir
+
+La liste de travail est dans `data/mode-deck-a-revoir.json` (58 entrées, 52 cartes), montrée dans l'atelier (onglet « Decks de départ », filtre « À revoir » de l'onglet « Cartes », rappel dans la fiche de chaque carte) avec une piste pour chacune. Elle reprend les quatre groupes ci-dessous et en ajoute deux :
+
+- Coût de trois divinités (10) : Sarar, Possession, Échange des âmes, Éveil des pierres, Ymrid Roi de l'ancien Empire, Sanctuaire inviolable, Souffle de vie, L'Humanité (deux divinités, mais 5 + 5 + 5 PO), Grande marée, Neona Raxh. Avec 1 faveur par tour de la seule divinité choisie, elles ne se paient qu'avec des bâtiments à deux divinités ou des faveurs aléatoires.
+- Plus fortes dans un deck construit (13) : Désespoir, Assassin royal (2 exemplaires possibles dans n'importe quel deck), Don de mort, Possession, Chef de guerre, Portail de Morgul, Cité de Sang, Moisson, Arquebusier de la Baie, Destruction et Dynamite (les bâtiments sont presque la seule source de faveurs), et les deux cartes Récompense, dont la quête tient maintenant dans un seul deck.
 
 Lecture des 224 cartes et de leurs traductions. Les cartes qui piochent simplement (« piochez 1 carte ») ou qui gagnent des faveurs de leur divinité restent telles quelles.
 

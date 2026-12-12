@@ -3,6 +3,7 @@
 // tour ; 5 cartes au départ avec un mulligan, puis 1 carte par tour, toujours dans son propre deck ; deck vide :
 // fatigue.
 
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { appliquer, creerPartie, piocheARester } from '../src/moteur/partie.ts';
 import { MODELES } from '../src/moteur/cartes.ts';
@@ -232,5 +233,46 @@ describe('Mode « un deck par joueur »', () => {
     expect(r.etat!.historique.filter((a) => a.type === 'mulligan')).toHaveLength(2);
     expect(r.etat!.construits!.piles[0].length).toBeLessThan(55);
     expect(r.jouees[0].length + r.jouees[1].length).toBeGreaterThan(0);
+  });
+});
+
+// Les six decks de départ proposés le 12/12/2026 (data/decks-depart.json), que Julian ajuste dans l'atelier, et la
+// liste des cartes à revoir pour ce mode (data/mode-deck-a-revoir.json).
+describe('decks de départ et cartes à revoir', () => {
+  const lire = (chemin: string) => JSON.parse(readFileSync(new URL(`../${chemin}`, import.meta.url), 'utf8'));
+  const decks = (lire('data/decks-depart.json') as { decks: { id: string; nom: string; divinite: DeckConstruit['divinite']; cartes: { id: string; n: number }[] }[] }).decks;
+  const construit = (d: (typeof decks)[number]): DeckConstruit => ({ divinite: d.divinite, cartes: d.cartes.flatMap((c) => fois(c.n, c.id)) });
+
+  it('six decks : un par divinité, deux à deux divinités, aux noms et aux ids distincts', () => {
+    expect(decks).toHaveLength(6);
+    expect(new Set(decks.map((d) => d.id)).size).toBe(6);
+    expect(new Set(decks.map((d) => d.nom)).size).toBe(6);
+    const divinitesDu = (d: (typeof decks)[number]) => new Set(d.cartes.flatMap((c) => Object.keys(MODELES.get(c.id)!.coutFaveurs)));
+    expect(decks.filter((d) => divinitesDu(d).size === 1)).toHaveLength(4);
+    expect(new Set(decks.filter((d) => divinitesDu(d).size === 1).map((d) => d.divinite)).size).toBe(4);
+    expect(decks.filter((d) => divinitesDu(d).size === 2)).toHaveLength(2);
+  });
+
+  it.each(decks.map((d) => [d.nom, d] as const))('%s : accepté par le moteur, avec des pions, des sorts et des bâtiments', (_, d) => {
+    const e = creerPartie({ graine: 3, options: reglesDecksConstruits([construit(d), construit(d)]) });
+    expect(e.construits!.piles[0]).toHaveLength(d.cartes.reduce((t, c) => t + c.n, 0));
+    const nombre = (cat: string) => d.cartes.filter((c) => MODELES.get(c.id)!.categorie === cat).reduce((t, c) => t + c.n, 0);
+    expect(nombre('Pion')).toBeGreaterThanOrEqual(20);
+    expect(nombre('Sort')).toBeGreaterThanOrEqual(10);
+    expect(nombre('Bâtiment')).toBeGreaterThanOrEqual(10);
+  });
+
+  it('la liste des cartes à revoir ne cite que des cartes et des groupes connus', () => {
+    const revoir = lire('data/mode-deck-a-revoir.json') as { groupes: { id: string }[]; cartes: { id: string; groupe: string; raison: string; piste: string }[] };
+    const groupes = new Set(revoir.groupes.map((g) => g.id));
+    for (const r of revoir.cartes) {
+      expect(MODELES.has(r.id), r.id).toBe(true);
+      expect(groupes.has(r.groupe), r.groupe).toBe(true);
+      expect(r.raison.length).toBeGreaterThan(0);
+    }
+    // Les 34 cartes de docs/mode-deck-par-joueur.md (4 sans effet, 12 textes, 10 affaiblies, 8 au sens changé) y sont.
+    const compte = (g: string) => revoir.cartes.filter((r) => r.groupe === g).length;
+    expect([compte('sans-effet'), compte('texte'), compte('sens-change')]).toEqual([4, 12, 8]);
+    expect(compte('affaiblie')).toBeGreaterThanOrEqual(10);
   });
 });

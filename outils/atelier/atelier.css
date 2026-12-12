@@ -3,7 +3,8 @@
   Le socle vient de src/interface/style.css : couleurs, polices, .bouton, .puce, champs, #notification, cartes.
   Ce fichier pose la mise en page de l'atelier et ses plaques de pierre bordées d'or : barre de filtres collante,
   grille fluide, fiche d'édition à droite (plein écran sous 700 px), résumé des modifications, dialogue « Nouvelle carte »,
-  onglet « Quêtes » (plaques des quêtes et fiche d'une quête), onglet « Statistiques » (feuilles de parchemin, graphiques).
+  onglet « Quêtes » (plaques des quêtes et fiche d'une quête), onglet « Statistiques » (feuilles de parchemin, graphiques),
+  onglet « Decks de départ » (plaques des decks, un deck ouvert avec ses cartes et son bilan, cartes à revoir).
   Couleurs : uniquement les variables de la charte (et leurs mélanges). Polices : les deux de la charte.
 */
 :root {
@@ -50,6 +51,8 @@ claude-header.tete, .tete { display: flex; flex-wrap: wrap; align-items: flex-en
 body[data-onglet="quetes"] :is(.outils, .compte, .grille-cartes), body[data-onglet="cartes"] .vue-quetes { display: none; }
 /* Statistiques : les filtres restent (ils portent sur les graphiques), le tri, la taille et les boutons d'édition non. */
 body[data-onglet="stats"] :is(.compte, .grille-cartes, .vue-quetes, .outils .choix, #seulement-modifiees, #ouvrir-resume, #nouvelle-carte), body:not([data-onglet="stats"]) .vue-stats { display: none; }
+body[data-onglet="stats"] #a-revoir { display: none; }
+body[data-onglet="decks"] :is(.outils, .compte, .grille-cartes, .vue-quetes), body:not([data-onglet="decks"]) .vue-decks { display: none; }
 
 /* ------------------------------------------------------------------ barre de filtres */
 .outils {
@@ -293,6 +296,141 @@ button.puce[class*="deck-"][aria-pressed="true"] {
 }
 .propositions button:hover, .propositions button:focus-visible { background: var(--ui-pierre-survol); border-color: var(--ui-or); border-left-color: var(--deck-clair); }
 .champ .lien { font-size: 1em; }
+
+/* ------------------------------------------------------------------ decks de départ
+   Les plaques des decks comme celles des quêtes ; un deck ouvert : ses cartes à gauche, son bilan à droite.
+   « À revoir » : une petite plaque au liseré rouge (couleur d'Héra), posée sur la carte. */
+.vue-decks { padding: 1rem var(--marge); }
+.vue-decks .attente { margin: -.4rem 0 1rem; font-style: italic; color: var(--ui-texte-secondaire); }
+.liste-decks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); gap: 1.4rem 1.2rem; align-items: start; }
+.plaque-deck {
+  position: relative; display: flex; flex-direction: column; gap: .6rem; padding: 1rem 1.1rem 1rem; cursor: pointer;
+  background: var(--pierre); border: 1px solid var(--filet); border-radius: 5px;
+  box-shadow: inset 0 0 0 3px var(--ui-pierre), inset 0 0 0 4px var(--filet-doux), 0 .5rem 1.4rem var(--ombre);
+  transition: transform .22s var(--aisance), box-shadow .22s ease, border-color .16s ease;
+}
+.plaque-deck:hover, .plaque-deck:focus-visible { transform: translateY(-.2rem); border-color: var(--ui-or); box-shadow: inset 0 0 0 3px var(--ui-pierre), inset 0 0 0 4px var(--filet-doux), 0 .9rem 1.8rem var(--ombre), 0 0 1.4rem var(--lueur-douce); }
+.plaque-deck.modifiee { border-color: var(--ui-or); }
+.plaque-deck header { display: flex; align-items: center; gap: .8rem; padding-bottom: .5rem; border-bottom: 1px solid var(--filet-doux); }
+.sceau-deck .icone-ressource { width: 2.6rem; height: 2.6rem; vertical-align: 0; }
+.plaque-deck h3 { margin: 0; font-size: 1.4rem; line-height: 1.15; color: var(--parchemin-clair); overflow-wrap: anywhere; }
+.plaque-deck header .meta { font-size: .95rem; font-style: italic; color: var(--ui-texte-secondaire); }
+.vedettes { display: flex; justify-content: center; padding: .3rem 0 .1rem; }
+.vedette { margin-left: -1.1rem; filter: drop-shadow(0 .25rem .45rem var(--ombre)); }
+.vedette:first-child { margin-left: 0; }
+.vedette .carte-jeu { pointer-events: none; }
+.compte-deck { margin: 0; color: var(--ui-texte); font-feature-settings: 'lnum'; }
+.compte-deck b { font-size: 1.25rem; color: var(--ui-or-clair); }
+.validite { margin: 0; font-size: .95rem; font-style: italic; }
+.validite.oui { color: var(--filitus-clair); }
+.validite.non { color: var(--hera-clair); }
+.nb-revoir { white-space: nowrap; font-style: normal; color: var(--ui-texte-secondaire); }
+
+.marque-revoir {
+  display: inline-flex; align-items: center; gap: .3em; padding: .1rem .45rem .08rem; font-family: var(--police-titre); font-size: .8rem; letter-spacing: .06em; line-height: 1.2; white-space: nowrap;
+  color: var(--hera-clair); background: var(--ui-pierre); border: 1px solid var(--hera); border-radius: 3px; box-shadow: 0 .15rem .4rem var(--ombre);
+}
+.tuile-revoir { position: absolute; top: -.65rem; left: -.4rem; z-index: 2; }
+.tuile.recompense .tuile-revoir { left: 1.5rem; }
+.exemplaire .marque-revoir { padding-inline: .3rem; }
+.exemplaire .marque-revoir span { display: none; }
+.propositions .marque-revoir { flex: none; }
+
+/* La liste des cartes à revoir. */
+.revoir { margin-top: 2.4rem; padding-top: 1.2rem; border-top: 1px solid var(--filet); }
+.revoir h2 { display: flex; align-items: center; gap: .5rem; font-size: 1.45rem; color: var(--parchemin-clair); }
+.revoir h2 b { min-width: 1.55em; padding: 0 .4em; border-radius: 999px; font-family: var(--police-texte); font-size: 1rem; text-align: center; background: var(--ui-puce); color: var(--ui-or-clair); border: 1px solid var(--filet-doux); }
+.revoir > .meta { max-width: 60rem; margin: .4rem 0 1rem; font-style: italic; color: var(--ui-texte-secondaire); }
+.groupe-revoir { margin-bottom: 1.6rem; }
+.groupe-revoir h3 { display: flex; align-items: baseline; gap: .7rem; margin: 0 0 .2rem; font-size: 1.2rem; color: var(--ui-or-clair); }
+.groupe-revoir h3 .meta { font-family: var(--police-texte); font-size: .95rem; font-style: italic; letter-spacing: 0; color: var(--ui-texte-secondaire); }
+.explication { max-width: 62rem; margin: 0 0 .7rem; color: var(--ui-texte); }
+.groupe-revoir ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 27rem), 1fr)); gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.groupe-revoir li { display: flex; gap: .8rem; padding: .55rem .7rem; background: var(--ui-puce); border: 1px solid var(--filet-doux); border-left: 3px solid var(--deck-clair); border-radius: 4px; }
+.groupe-revoir li > div > p { margin: .25rem 0 0; font-size: .98rem; line-height: 1.35; }
+.groupe-revoir li > div > .meta { font-size: .86rem; font-style: italic; color: var(--ui-texte-secondaire); }
+.piste { color: var(--ui-texte-secondaire); }
+.piste span { font-family: var(--police-titre); letter-spacing: .05em; color: var(--ui-or-clair); }
+.vignette-revoir, .vignette-deck { flex: none; align-self: flex-start; padding: 0; background: none; border: none; cursor: pointer; border-radius: 4px; transition: transform .18s var(--aisance); }
+:is(.vignette-revoir, .vignette-deck) .carte-jeu { pointer-events: none; }
+:is(.vignette-revoir, .vignette-deck):hover, :is(.vignette-revoir, .vignette-deck):focus-visible { transform: translateY(-.2rem); }
+:is(.vignette-revoir, .vignette-deck):focus-visible { outline: 2px solid var(--ui-or); outline-offset: 3px; }
+
+/* Un deck ouvert. */
+.editeur-deck { display: flex; flex-direction: column; gap: 1rem; }
+.tete-deck { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; padding-bottom: .7rem; border-bottom: 1px solid var(--filet); }
+.tete-deck .titre-fiche h2 { font-size: 1.6rem; color: var(--parchemin-clair); }
+.corps-deck { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 27rem); gap: 1.4rem; align-items: start; }
+.cartes-deck { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.cartes-deck input[type=search] { width: 100%; }
+.nature-deck h3 { display: flex; align-items: baseline; gap: .6rem; margin: 0 0 .5rem; padding-bottom: .3rem; font-size: 1.2rem; color: var(--ui-or-clair); border-bottom: 1px solid var(--filet-doux); }
+.nature-deck h3 b { font-family: var(--police-texte); font-size: 1rem; color: var(--ui-texte); }
+.rangee-deck { display: flex; flex-wrap: wrap; gap: 1.1rem .8rem; }
+.exemplaire { position: relative; display: flex; flex-direction: column; align-items: center; gap: .35rem; margin: 0; }
+.exemplaire .nombre {
+  position: absolute; top: -.5rem; right: -.45rem; z-index: 2; min-width: 2rem; padding: .1rem .4rem; font-size: 1.05rem; text-align: center; font-feature-settings: 'lnum';
+  color: var(--ui-texte-sur-bronze); background: var(--bronze); border: 1px solid var(--ui-or-clair); border-radius: 999px; box-shadow: 0 .2rem .5rem var(--ombre);
+}
+.exemplaire.trop .nombre { color: var(--parchemin-clair); background: var(--hera-fonce); border-color: var(--hera-clair); }
+.exemplaire.trop .vignette-deck .carte-jeu { box-shadow: 0 0 0 .18em var(--hera-clair); }
+.exemplaire figcaption { display: flex; align-items: center; gap: .4rem; font-size: .9rem; font-feature-settings: 'lnum'; color: var(--ui-texte-secondaire); }
+.exemplaire .nav.petit:disabled { opacity: .4; cursor: default; }
+.bilan-deck { position: sticky; top: .8rem; display: flex; flex-direction: column; gap: .9rem; max-height: calc(100vh - 1.6rem); overflow-y: auto; padding: 1rem 1rem 1.1rem;
+  background: var(--pierre); border: 1px solid var(--filet); border-radius: 5px; box-shadow: inset 0 0 0 3px var(--ui-pierre), inset 0 0 0 4px var(--filet-doux), 0 .5rem 1.4rem var(--ombre); }
+.bilan-deck .formulaire { grid-template-columns: minmax(0, 1fr); }
+.vue-decks :is(input:not([type=checkbox]):not([type=radio]), select, textarea) {
+  min-height: 2.35rem; padding: .4rem .65rem; font-family: var(--police-texte); font-size: max(16px, 1rem); letter-spacing: 0;
+  color: var(--ui-texte); background: var(--ui-puce); border: 1px solid var(--filet-doux); border-radius: 4px;
+  transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+.vue-decks :is(input:not([type=checkbox]):not([type=radio]), select, textarea):hover { border-color: var(--filet); }
+.vue-decks :is(input:not([type=checkbox]):not([type=radio]), select, textarea):focus { border-color: var(--ui-or); }
+.vue-decks ::placeholder { color: var(--ui-texte-secondaire); font-style: italic; opacity: .85; }
+.vue-decks .cases-decks input[type=radio] { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--deck-clair); }
+.validite-deck { padding: .6rem .8rem; border-radius: 4px; border: 1px solid; }
+.validite-deck.oui { border-color: var(--filitus); background: color-mix(in srgb, var(--filitus) 22%, var(--ui-puce)); }
+.validite-deck.non { border-color: var(--hera); background: color-mix(in srgb, var(--hera) 26%, var(--ui-puce)); }
+.validite-deck p, .validite-deck ul { margin: .2rem 0 0; color: var(--parchemin-clair); }
+.validite-deck ul { padding-left: 1.1rem; }
+.validite-deck .total { margin: 0; font-feature-settings: 'lnum'; }
+.validite-deck .total b { font-size: 1.6rem; }
+.validite-deck .total span { font-style: italic; color: var(--ui-texte-secondaire); }
+.avis-deck { margin: 0; padding-left: 1.1rem; font-size: .96rem; color: var(--ui-texte); }
+.avis-deck li { padding: .1rem 0; }
+.bloc-bilan h3 { margin: 0 0 .45rem; font-size: 1.1rem; color: var(--ui-or-clair); }
+.bloc-bilan h3 small { font-family: var(--police-texte); font-size: .86rem; font-style: italic; letter-spacing: 0; color: var(--ui-texte-secondaire); }
+.barres-deck { display: grid; gap: .25rem; margin: 0 0 .6rem; padding: 0; list-style: none; }
+.barres-deck li { display: grid; grid-template-columns: 6.5rem 1fr 2.2rem; align-items: center; gap: .6rem; }
+.barres-deck .piste { display: block; height: .7rem; background: var(--ui-puce); border-radius: 0 4px 4px 0; }
+.barres-deck .piste i { display: block; height: 100%; min-width: 2px; background: var(--ui-or); border-radius: 0 4px 4px 0; }
+.barres-deck b { text-align: right; font-feature-settings: 'lnum', 'tnum'; color: var(--parchemin-clair); }
+.courbe-deck { display: grid; grid-template-columns: repeat(8, 1fr); align-items: end; gap: .35rem; height: 7.5rem; padding-bottom: 1.3rem; border-bottom: 1px solid var(--filet-doux); }
+.courbe-deck span { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+.courbe-deck i { display: block; width: 100%; min-height: 1px; background: var(--ui-or); border-radius: 3px 3px 0 0; }
+.courbe-deck b { font-size: .9rem; font-feature-settings: 'lnum'; color: var(--parchemin-clair); }
+.courbe-deck small { position: absolute; bottom: -1.3rem; font-size: .86rem; color: var(--ui-texte-secondaire); font-feature-settings: 'lnum'; }
+.faveurs-deck { width: 100%; border-collapse: collapse; font-size: .93rem; font-feature-settings: 'lnum', 'tnum'; }
+.faveurs-deck :is(th, td) { padding: .3rem .35rem; border-bottom: 1px solid var(--filet-doux); text-align: center; }
+.faveurs-deck thead th { font-weight: 400; font-style: italic; color: var(--ui-texte-secondaire); vertical-align: bottom; }
+.faveurs-deck tbody th { text-align: left; font-weight: 500; white-space: nowrap; color: var(--deck-clair); }
+.faveurs-deck tbody th small { font-style: italic; font-weight: 400; color: var(--ui-texte-secondaire); }
+.faveurs-deck .icone-ressource { width: 1.3rem; height: 1.3rem; vertical-align: -.3em; }
+.faveurs-deck td.manque { color: var(--hera-clair); font-weight: 700; }
+.bloc-bilan .meta { margin: .4rem 0 0; font-size: .9rem; font-style: italic; color: var(--ui-texte-secondaire); }
+.pied-deck { position: sticky; bottom: 0; z-index: 5; padding: .8rem 1rem .9rem; background: var(--pierre); border: 1px solid var(--filet); border-radius: 5px 5px 0 0; box-shadow: 0 -.5rem 1.4rem var(--ombre); }
+.pied-deck .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+/* Une carte en grand, depuis un deck. */
+.boite.loupe .loupe-corps { display: flex; flex-wrap: wrap; gap: 1.2rem; justify-content: center; align-items: flex-start; overflow-y: auto; }
+.revoir-loupe { flex: 1 1 16rem; max-width: 26rem; }
+.revoir-loupe h3, .revoir-fiche b:first-child { color: var(--hera-clair); }
+.revoir-loupe p { margin: .35rem 0 0; }
+.revoir-fiche { border-left-color: var(--hera-clair); color: var(--ui-texte); }
+.revoir-fiche > .icone-trait { color: var(--hera-clair); align-self: flex-start; margin-top: .2rem; }
+.revoir-fiche p { margin: .3rem 0 0; }
+@media (max-width: 960px) {
+  .corps-deck { grid-template-columns: minmax(0, 1fr); }
+  .bilan-deck { position: static; max-height: none; }
+}
 
 /* ------------------------------------------------------------------ notification */
 #notification {
