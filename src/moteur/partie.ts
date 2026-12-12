@@ -193,8 +193,11 @@ function placerEmpereurs(e: Etat, j: IdJoueur, vrai: Case, faux: Case): Evenemen
     if (!dansPlateau(c.x, c.y) || !dansZoneDeploiement(e, j, c.y)) throw new ErreurRegle('Les Empereurs se placent dans votre zone de déploiement.');
     if (pionEn(e, c.x, c.y)) throw new ErreurRegle('Case occupée.');
   }
-  pionEmpereur(e, j, vrai, 'vrai');
-  pionEmpereur(e, j, faux, 'faux');
+  // Les deux Empereurs sont créés dans l'ordre de leurs cases, pas « le vrai d'abord » : leurs identifiants, que
+  // l'adversaire reçoit, ne doivent rien dire de celui qui est le vrai.
+  const places: { c: Case; genre: 'vrai' | 'faux' }[] = [{ c: vrai, genre: 'vrai' }, { c: faux, genre: 'faux' }];
+  places.sort((a, b) => a.c.y - b.c.y || a.c.x - b.c.x);
+  for (const p of places) pionEmpereur(e, j, p.c, p.genre);
   e.empereursPlaces[j] = true;
   const evenements: Evenement[] = [{ type: 'empereurs_places', joueur: j }];
   if (!e.empereursPlaces[adversaire(j)]) e.joueurActif = adversaire(j);

@@ -647,7 +647,8 @@ function decrire(ev: Evenement): string | null {
     case 'sans_effet_utile': return `${nomModele(ev.modele)} : cet effet « pour ce tour » arrive après la phase où il sert, il n'a pas d'effet utile (point à trancher en test).`;
     case 'capacite': return ev.declencheur === 'jeu' ? null : `Effet de ${nomModele(ev.modele)}${ev.source && noms.has(ev.source) && noms.get(ev.source) !== nomModele(ev.modele) ? ` (${nom(ev.source)})` : ''}.`;
     case 'sans_cible': return `${nomModele(ev.modele)} : aucune cible, effet sans suite.`;
-    case 'choix': return `${sujet(ev.joueur, 'choisit', 'choisissez')} : ${texteOption(ev.option)} (${nomModele(ev.modele)}).`;
+    case 'choix': return ev.secret && ev.option === null ? `${sujet(ev.joueur, 'fait', 'faites')} un choix secret (${nomModele(ev.modele)}).`
+      : `${sujet(ev.joueur, 'choisit', 'choisissez')} : ${texteOption(ev.option)} (${nomModele(ev.modele)}).`;
     case 'soin': return `${nom(ev.cible)} récupère ${ev.montant} PV.`;
     case 'perte_pv': return `${nom(ev.cible)} perd ${ev.montant} PV${ev.raison === 'infection' ? ' (case infectée)' : ''}.`;
     case 'pioche_effet': return `${sujet(ev.joueur, 'pioche', 'piochez')} ${ev.carte.modele === '?' ? 'une carte' : nomModele(ev.carte.modele)} (${NOMS_DECKS[ev.deck]}).`;
@@ -1241,13 +1242,17 @@ function rendrePion(v: Vue, p: VuePion, ind: Indications): string {
   }
   if (deplacable(v, p)) classes.push('deplacable');
   const atkBase = typeof m?.atk === 'number' ? m.atk : p.atk;
+  // Pion et son double (Leopold De Ponce) : comme pour les Empereurs, seul leur propriétaire sait lequel est le vrai
+  // (la vue donne « inconnu » à l'adversaire et aux spectateurs).
+  const fauxDouble = !!p.double && p.leurre === true;
+  const vraiDouble = !!p.double && !p.leurre && p.proprietaire === session?.joueur;
   const jeton = jetonPion({
     camp: matiere(p.proprietaire), familles: famillesPion(p), atk: p.atk, pv: p.pv, motsCles: p.motsCles, cases: p.largeur,
     couronne: !!p.empereur, etoile: p.empereur === 'vrai' ? 'vrai' : p.empereur === 'faux' ? 'leurre' : null,
     couleurAtk: p.atk > atkBase ? '#f4dd96' : p.atk < atkBase ? '#c9a196' : undefined, couleurPv: p.pv < p.pvMax ? '#e8b4a8' : undefined,
   });
-  return `<button class="${classes.join(' ')}" style="grid-row:${debut.ligne};grid-column:${colonne} / span ${p.largeur}" data-action="pion" data-uid="${p.uid}" aria-label="${echapper(p.nom)}${p.empereur === 'vrai' ? ' (votre vrai Empereur)' : p.empereur === 'faux' ? ' (votre Faux-Empereur, un leurre)' : ''}">
-    ${jeton}${p.passager ? '<span class="passager" data-info="Abrite un pion.">⌂</span>' : ''}${p.empereur === 'vrai' ? '<span class="ruban vrai">Vrai</span>' : p.empereur === 'faux' ? '<span class="ruban leurre">Leurre</span>' : ''}
+  return `<button class="${classes.join(' ')}" style="grid-row:${debut.ligne};grid-column:${colonne} / span ${p.largeur}" data-action="pion" data-uid="${p.uid}" aria-label="${echapper(p.nom)}${p.empereur === 'vrai' ? ' (votre vrai Empereur)' : p.empereur === 'faux' ? ' (votre Faux-Empereur, un leurre)' : vraiDouble ? ' (le vrai)' : fauxDouble ? ' (le faux, un leurre)' : ''}">
+    ${jeton}${p.passager ? '<span class="passager" data-info="Abrite un pion.">⌂</span>' : ''}${p.empereur === 'vrai' || vraiDouble ? '<span class="ruban vrai">Vrai</span>' : p.empereur === 'faux' || fauxDouble ? '<span class="ruban leurre">Leurre</span>' : ''}
   </button>`;
 }
 

@@ -28,7 +28,7 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : on constru
 | `src/interface/` | La page du navigateur : écran de partie (`main.ts`, `partie.css`), menu principal et écrans hors partie (`ecrans.ts`, `ecrans.css`), livret des règles (`livret.ts`), réglages gardés dans le navigateur (`options.ts`), dessin des cartes (`carte.ts`), éléments graphiques de la charte (`dessin.ts` : sceaux, médaillons, icônes, pions, bâtiments, plateau, dos, logo), zoom et infobulles (`zoom.ts`), animations (`animations.ts`), socle de style partagé avec l'atelier (`style.css`), polices (`polices/`). |
 | `docs/direction-artistique/` | La direction artistique validée (charte, maquettes, couleurs, polices, éléments graphiques, sources). Voir « Direction artistique ». |
 | `src/simulation/`, `outils/duels.ts`, `outils/armees.ts` | Duels et batailles de petites armées entre IA, taux de victoire (`npm run duels`, `npm run armees`). |
-| `tests/` | Tests automatisés (Vitest) : moteur, triangle de base, batailles d'armées, serveur, un test par carte dans `tests/cartes/`, et un test de fumée qui joue chacune des 224 cartes (`tests/fumee.test.ts`), et des parties complètes jouées au hasard (`tests/parties-aleatoires.test.ts`, `PARTIES_ALEATOIRES=200` pour en jouer plus). |
+| `tests/` | Tests automatisés (Vitest) : moteur, triangle de base, batailles d'armées, serveur, un test par carte dans `tests/cartes/`, les mécaniques communes des effets (`tests/mecaniques-communes.test.ts`), et un test de fumée qui joue chacune des 224 cartes (`tests/fumee.test.ts`), et des parties complètes jouées au hasard (`tests/parties-aleatoires.test.ts`, `PARTIES_ALEATOIRES=200` pour en jouer plus). |
 | `outils/atelier/` | Atelier des cartes : page publiée hors du jeu (artefact claude.ai) où Julian modifie et crée les cartes et écrit les quêtes, et l'outil qui reporte ses modifications dans `data/` (`LISEZMOI.md`). |
 | `reference/plateau-de-test.html` | Premier prototype jouable (plateau 8×8, 13 types de pions, survol des zones). Il suit d'anciennes interprétations, voir « Points à surveiller en test ». |
 
@@ -40,13 +40,13 @@ Dark fantasy médiévale. Les quatre decks sont publics et partagés : à chaque
 
 | Deck | Thème | Style de jeu | Archétypes dominants | Types de pions propres |
 | --- | --- | --- | --- | --- |
-| Khim Tay | Empire de la vision, Naä Dry | Contrôle : vision, défausse, cimetière, réduction de coût, jetons Araignée | Renard (mages en diagonale), Cavalier (assassins), Tireur d'élite | Humain, Naä Dry, Créature, Demi-dieu |
-| Héra | Culte de la peste | Agressif : cases infectées, sacrifices, jetons Goule | Bombardier, Berserker, Duelliste | Corrompu, Bête |
-| Filitus | Ordre de défense | Défensif : soins, Bouclier, Blindé, golems, armes de siège, bâtiments cumulatifs | Colosse, Duelliste, Gardien, Tireur d'élite | Golem, Humain |
+| Khim Tay | Empire de la vision, Naä Dry | Contrôle : vision, défausse, cimetière, pioches et faveurs au hasard, jetons Araignée, jeton Muraille | Renard (mages en diagonale), Cavalier (assassins), Tireur d'élite | Humain, Naä Dry, Créature, Demi-dieu |
+| Héra | Culte de la peste | Agressif : cases infectées, sacrifices, jetons Zal'Dry et Être du néant | Bombardier, Berserker, Duelliste | Corrompu, Bête, Zal'Dry |
+| Filitus | Ordre de défense | Défensif : soins, Bouclier, Blindé, jetons Arbre (pions bâtiments), armes de siège | Colosse, Duelliste, Gardien, Tireur d'élite | Humain, Golem, Huvry'Or |
 | Renanda | Pirates et technologie à vapeur | Déplacements : repousser, attirer, échanger, pièges, coups de grâce | Cavalier, Renard, Bombardier | Pirate, Automate |
 | Universelles | Guerre médiévale | Soldats, mercenaires, engins de siège ; payées en dollars | — | Humain, Mercenaire, Engin de siège |
 
-Correspondances avec les anciens decks (pour lire les notes des cartes) : Héra ← Bio (Mutant devient Corrompu, clones deviennent Goules), Filitus ← Solar (Robot devient Golem), Renanda ← Steam (Robot devient Automate), Khim Tay ← Cyber.
+Correspondances avec les anciens decks (pour lire les notes des cartes) : Héra ← Bio (Mutant devient Corrompu, clones deviennent Goules), Filitus ← Solar (Robot devient Golem), Renanda ← Steam (Robot devient Automate), Khim Tay ← Cyber. Depuis les modifications de Julian du 12/12/2026, beaucoup de cartes ont un nouveau nom (personnages et lieux de son univers : Zal'Dry, Huvry'Or, Naä Dry, Nim'Or…) ; leur `id` n'a pas changé et garde l'ancien nom (`filitus-titan-d-airain` est « Moxya des larmes »). Deux cartes ont changé de deck en gardant leur `id` : `hera-cauchemar` (« Âpreté ») est dans le deck Khim Tay, `khim-tay-za-lelelele` (« Rosariel, l'enfant maudit ») dans le deck Héra.
 
 ## Composition
 
@@ -91,8 +91,8 @@ Cartes universelles : 16 modèles, 1 exemplaire de chaque dans chacun des 4 deck
 - Faveurs : une monnaie par deck (faveurs Khim Tay, Héra, Filitus, Renanda), produites par les bâtiments, et +1 faveur du deck choisi à chaque pioche, main de départ comprise.
 - Relances (« reroll », nom provisoire) : pendant qu'on regarde les cartes d'une pioche, une relance renvoie ces cartes sous le deck et en tire autant de nouvelles (Scan compris). 2 au départ ; certains bâtiments en donnent au début du tour.
 - Les dollars, les faveurs et les relances non dépensés se conservent d'un tour à l'autre, sans plafond.
-- Cartes des 4 decks : payées uniquement en faveurs (hybrides : les faveurs de chaque deck indiqué).
-- Bâtiments : posés en dollars (Commun 1 $, Rare 2 $ + faveurs, Épique 3 $ + faveurs).
+- Cartes des 4 decks : payées uniquement en faveurs (hybrides : les faveurs de chaque deck indiqué). Seule exception depuis le 12/12/2026 : L'Humanité (pion de Filitus) coûte aussi 5 $.
+- Bâtiments : posés en dollars (depuis le 12/12/2026 : Commun 1 $, Rare 3 ou 4 $ + 1 ou 2 faveurs, Épique 5 $ + 5 faveurs ; le coût exact est sur chaque carte).
 - Cartes universelles : payées uniquement en dollars.
 
 ### Déroulement d'un tour
@@ -125,7 +125,7 @@ Un pion posé pendant le tour peut se déplacer et attaquer aussitôt. L'ancien 
 - Une attaque inflige des dégâts égaux à l'ATK de l'attaquant. Un pion à 0 PV ou moins est éliminé.
 - « Adjacent » désigne les 4 cases en croix (haut, bas, gauche, droite), sauf si la carte précise « les 8 cases qui l'entourent ».
 - Pions bâtiments : des pions posés sur le plateau, souvent immobiles ; certains occupent plusieurs cases en largeur.
-- Jetons (Araignée, Goule, Engeance, Arbre-gardien, Milicien) : des pions invoqués par des effets. Ce ne sont pas des cartes ; éliminés, ils disparaissent. Ils comptent comme des pions pour tous les comptages (« X = nombre de pions », etc.).
+- Jetons (Araignée, Zal'Dry, Être du néant, Arbre, Milicien, Muraille) : des pions invoqués par des effets. L'Arbre et la Muraille sont des pions bâtiments immobiles : ils apparaissent sur une case libre des 4 premières rangées de leur camp, sauf si la carte donne un autre lieu ; les pions du propriétaire d'une Muraille tirent par-dessus elle. L'Être du néant a Vol et Bouclier. Ce ne sont pas des cartes ; éliminés, ils disparaissent. Ils comptent comme des pions pour tous les comptages (« X = nombre de pions », etc.).
 
 ### Bâtiments
 
@@ -155,14 +155,14 @@ Un pion posé pendant le tour peut se déplacer et attaquer aussitôt. L'ancien 
 | Blindé | Les dégâts reçus sont réduits de 1, avec un minimum de 1 (une attaque à 0 reste à 0). |
 | Magnétique | Les pions adverses adjacents à ce pion ne peuvent pas se déplacer. Les pions alliés ne sont pas affectés. |
 
-Le d12 des cartes à mot-clé aléatoire (Élixir de corruption, Élu d'Héra) suit cet ordre : 1 Rapide, 2 Riposte, 3 Bouclier, 4 Camouflage, 5 Vol, 6 Explosif, 7 Double attaque, 8 Scan, 9 Rayon X, 10 Ancré, 11 Blindé, 12 Magnétique.
+Le d12 des cartes à mot-clé aléatoire (Élixir de corruption) suit cet ordre : 1 Rapide, 2 Riposte, 3 Bouclier, 4 Camouflage, 5 Vol, 6 Explosif, 7 Double attaque, 8 Scan, 9 Rayon X, 10 Ancré, 11 Blindé, 12 Magnétique.
 
 ### Règles d'état du plateau
 
 - Cases infectées (Héra) : elles restent infectées jusqu'à la fin de la partie, sauf effet contraire. Un pion non Corrompu qui entre sur une case infectée perd 1 PV. Les cases des zones de déploiement ne peuvent pas être infectées.
 - Pièges (Renanda) : posés face cachée, hors des zones de déploiement. Le premier pion qui entre sur la case déclenche le piège, qui disparaît. En ligne, le serveur cache les pièges à l'adversaire.
 - Déplacements forcés (repousser, attirer, échanger de place) : un pion Ancré n'est pas affecté. Un pion poussé contre un obstacle (bord, pion, case détruite) s'arrête devant, sauf si la carte dit autre chose (le Bélier à vapeur inflige 1 dégât par case non parcourue).
-- Cases détruites (Chevalier des ombres, Vigie de l'Empire) : plus aucun pion ne peut y entrer, sauf avec Vol. Elles ne bloquent pas la ligne de tir.
+- Cases détruites (Amon Akar, Amrar'Ga) : plus aucun pion ne peut y entrer, sauf avec Vol. Elles ne bloquent pas la ligne de tir.
 
 ### Victoire
 
@@ -199,7 +199,7 @@ Chaque fichier de `data/cartes/` est un tableau d'objets :
 | `exemplaires` | Par deck (universelles : `exemplaires_par: "deck"`). |
 | `statut`, `note` | Historique de conception, utile pour comprendre une carte. |
 
-`data/cartes/jetons.json` décrit les 5 jetons et les cartes qui les invoquent.
+`data/cartes/jetons.json` décrit les 6 jetons, leurs mots-clés (`mots_cles`) et les cartes qui les invoquent.
 
 ### Effets structurés
 
@@ -207,7 +207,7 @@ Le texte `effet` sert à l'affichage ; le moteur lit la traduction de `data/effe
 
 ### Mise à jour des cartes : l'atelier
 
-Décision de Julian du 10/12/2026 : les cartes se modifient dans l'« Atelier des cartes », une page publiée à part (artefact claude.ai, https://claude.ai/artifact/5PCiV8D1kNXG8QNN9Vm1Mw, slug `237e232a-41f3-435c-aab2-b39efb33071e`). Les cartes y sont dessinées comme en jeu, avec tri, filtres et recherche ; tous les champs se modifient. Les 5 jetons y sont aussi (catégorie « Jeton », demande du 11/12/2026) : nom, deck, types, ATK, PV, déplacement, portée et cartes qui les invoquent. Une carte enregistrée porte l'étiquette « ✎ Modifiée » (un document par carte dans la collection `modifs` de la base de l'artefact). Quand Julian le demande, Claude lit ces documents, les reporte avec `outils/atelier/appliquer.ts` (JSON et CSV), revoit les traductions des effets changés, teste, republie l'atelier et efface les documents appliqués. Marche à suivre complète : `outils/atelier/LISEZMOI.md`. `npm run atelier` construit la page dans `dist-atelier/`.
+Décision de Julian du 10/12/2026 : les cartes se modifient dans l'« Atelier des cartes », une page publiée à part (artefact claude.ai, https://claude.ai/artifact/5PCiV8D1kNXG8QNN9Vm1Mw, slug `237e232a-41f3-435c-aab2-b39efb33071e`). Les cartes y sont dessinées comme en jeu, avec tri, filtres et recherche ; tous les champs se modifient. Les 6 jetons y sont aussi (catégorie « Jeton », demande du 11/12/2026) : nom, deck, types, ATK, PV, déplacement, portée, mots-clés et cartes qui les invoquent. Une carte enregistrée porte l'étiquette « ✎ Modifiée » (un document par carte dans la collection `modifs` de la base de l'artefact). Quand Julian le demande, Claude lit ces documents, les reporte avec `outils/atelier/appliquer.ts` (JSON et CSV), revoit les traductions des effets changés, teste, republie l'atelier et efface les documents appliqués. Marche à suivre complète : `outils/atelier/LISEZMOI.md`. `npm run atelier` construit la page dans `dist-atelier/`.
 
 Ajouts du 11/12/2026 au soir (demande de Julian), tous dans l'atelier :
 
@@ -254,7 +254,7 @@ Menu principal (maquette 14) : « Créer une partie », « Rejoindre une partie 
 Interface de jeu, refaite le 11/12/2026 selon la direction artistique « encre et parchemin » (voir « Direction artistique » ; elle remplace l'interface du 10/12/2026) :
 
 - Cartes dessinées à partir des données sur le gabarit de la charte (`carte.ts`) : cadre à la couleur du deck (deux ou trois couleurs pour un hybride), coûts en colonne en haut à gauche (sceau par divinité, pièce pour les dollars), bandeau du nom, illustration en aplat provisoire, grilles « Déplacement » et « Portée », texte avec une icône par passif, actif ou effet, attaque en bas à gauche (médaillon de fer), PV en bas à droite (médaillon rouge), gemme de rareté ; un bâtiment montre ses trois niveaux. Lisibilité (demande de Julian du 11/12/2026, qui prime sur les tailles de la maquette) : le texte de règles est en EB Garamond 500, encre presque noire, et part de 19 (21 pour un sort) sur une carte de 320 de large ; il ne se réduit que s'il ne tient pas, sans descendre sous les tailles minimales de la charte (nom 12, texte 11,5). Dos de carte par deck.
-- Couleurs des decks : Khim Tay violet, Héra rouge, Filitus vert, Renanda bleu sarcelle ; universelles étain ; Empereurs or. Pions : jetons ronds vus du dessus, bordure à la couleur du deck, intérieur ivoire pour le joueur 1 et ébène pour le joueur 2 (et non plus « clair pour soi »), icônes des mots-clés au centre (au-delà de 4 : 3 icônes et « +n »), attaque à 9 h, PV à 3 h ; un pion large est une plaque étirée. Empereurs, pour leur propriétaire seulement (demande du 11/12/2026) : le vrai a une couronne d'or pleine, une étoile à 12 h, une lueur dorée et un ruban « Vrai » ; le leurre a une couronne en pointillé, un masque à 12 h et un ruban « Leurre » ; l'adversaire voit deux Empereurs identiques, sans marque. Bâtiments : même jeton en carré arrondi, niveau en 3 losanges, PV à droite.
+- Couleurs des decks : Khim Tay violet, Héra rouge, Filitus vert, Renanda bleu sarcelle ; universelles étain ; Empereurs or. Pions : jetons ronds vus du dessus, bordure à la couleur du deck, intérieur ivoire pour le joueur 1 et ébène pour le joueur 2 (et non plus « clair pour soi »), icônes des mots-clés au centre (au-delà de 4 : 3 icônes et « +n »), attaque à 9 h, PV à 3 h ; un pion large est une plaque étirée. Empereurs, pour leur propriétaire seulement (demande du 11/12/2026) : le vrai a une couronne d'or pleine, une étoile à 12 h, une lueur dorée et un ruban « Vrai » ; le leurre a une couronne en pointillé, un masque à 12 h et un ruban « Leurre » ; l'adversaire voit deux Empereurs identiques, sans marque (et leurs identifiants ne disent rien : ils sont créés dans l'ordre de leurs cases). Leopold De Ponce et son double portent les mêmes rubans, pour leur propriétaire seulement. Bâtiments : même jeton en carré arrondi, niveau en 3 losanges, PV à droite.
 - Plateau M4 en 2D (`plateauSvg()` de `dessin.ts`) : dalles de pierre sombre gravées d'or, sans damier, zones de déploiement marquées d'un filet pointillé, niches des bâtiments en haut et en bas, repères A à H et 1 à 8 très discrets.
 - Disposition (maquette 13) : l'adversaire en haut (matière, ressources, nombre de cartes, main face cachée au dos des decks d'origine), le tour, « Annuler » et le menu en haut à droite ; à gauche la grande carte du pion ou du bâtiment survolé ou sélectionné, puis les dernières actions (« Tout voir » déplie le journal) ; survoler une ligne de l'historique affiche les cartes en jeu (la source, puis la cible ; un pion disparu tel qu'on l'a vu en dernier) et trace l'action sur le plateau : flèche verte pour un déplacement, rouge pour une attaque ou des dégâts, or pour un effet, cercle sur les cases et les pions touchés, croix sur un pion éliminé (lieux figés au moment de l'action ; après un rechargement en ligne, seules les lignes dont le lieu est sûr ont leur flèche) ; à droite les quatre pioches avec leur nombre de cartes et les deux cimetières ; en bas le joueur avec ses ressources en grand, sa main en éventail, et le bouton du tour.
 - Pas d'indicateur d'étapes du tour. Bouton du tour : « Piocher » tant que la pioche est à faire, puis « Fin du tour » (il s'illumine quand il ne reste rien à faire ; une confirmation en deux clics peut être demandée dans les options) ; au-dessus, les trois losanges des déplacements restants et les pastilles de l'actif de pion et de l'actif de bâtiment.
@@ -300,8 +300,8 @@ Ajoutées avec les effets des cartes (étape 4), isolées dans `src/moteur/effet
 - Pièges : la bombe inflige 3 dégâts ; le baril inflige 2 dégâts et infecte sa case (valeurs dans `data/effets/catalogue.json`, section `pieges`).
 - Un sort ou un actif sans aucune cible possible est refusé avant d'être payé ; si la cible disparaît en cours de résolution, l'effet s'arrête sans rien rembourser.
 - Quand un effet demande un choix (cible, case, deck, carte), la partie attend la réponse du joueur concerné, même hors de son tour. S'il n'y a qu'une option, elle est choisie d'office.
-- La copie d'un pion (Résurrection impie) reprend son état actuel, effets temporaires compris ; ce n'est pas une carte : éliminée, elle disparaît comme un jeton.
-- Effets spéciaux (vague 3), selon les interprétations notées dans leurs traductions : la Vigie de l'Empire attaque une case vide de sa ligne de tir pour la détruire ; Marionnettes de chair : au prochain tour adverse, juste après son début (en tour par phases : en phase de combat), le lanceur fait d'abord les déplacements adverses puis rend la main, l'adversaire garde ses attaques ; Tour de siège : un pion allié y entre en se déplaçant sur sa case depuis une case voisine en croix, ne subit plus rien, ne peut pas attaquer, suit la Tour et en sort par un déplacement normal ; Rail : vos pions qui sont dessus y glissent librement, sans compter dans les 3 déplacements ; Éveil des pierres : les bâtiments entrent dans leur colonne (rangée 2, ou rangée 1 si la 2 est occupée), ATK = PV, gardent leur niveau, leur production et leur actif, et se déplacent comme un Guerrier (2 H V, portée 1 H V).
+- La copie d'un pion (Clonage) reprend son état actuel, effets temporaires compris ; ce n'est pas une carte : éliminée, elle disparaît comme un jeton.
+- Effets spéciaux, selon les interprétations notées dans leurs traductions : Amrar'Ga (ex-Vigie de l'Empire) attaque une case vide de sa ligne de tir pour la détruire ; Éveil des pierres : les bâtiments entrent dans leur colonne (rangée 2, ou rangée 1 si la 2 est occupée), ATK = PV, gardent leur niveau, leur production et leur actif, et se déplacent comme un Guerrier (2 H V, portée 1 H V) ; Usurpation, Échange des âmes, Rouage sacré ; Colette du bois (transfert de ses bonus). Les anciens effets des Marionnettes de chair (jouer les déplacements adverses), de la Tour de siège (pion abrité) et du Rail n'ont plus de carte depuis le 12/12/2026 : leur code est resté en sommeil dans le moteur et l'interface (`marionnettes`, `passager`, `rails`), à retirer quand Julian confirmera qu'il n'y revient pas.
 - Pions à statistiques X : posés provisoirement à 0 ATK / 1 PV, puis fixés aussitôt par leur capacité ; s'ils tombent à 0 PV, ils sont éliminés.
 
 ### Réponses de Julian du 10/12/2026
@@ -309,14 +309,44 @@ Ajoutées avec les effets des cartes (étape 4), isolées dans `src/moteur/effet
 Reportées dans les traductions (champ `reponse`, section « Réponses de Julian » de `docs/relecture-effets.md`) et testées dans `tests/cartes/reponses-julian.test.ts` :
 
 - « Piocher une carte » prend la carte du dessus d'un deck au choix ; regarder 3 cartes n'a lieu qu'à la pioche du début de tour.
-- « Perd X PV » (cases infectées, Fièvre, Molosse pestilent) inflige des dégâts ordinaires : Bouclier et Blindé s'appliquent.
+- « Perd X PV » (cases infectées) inflige des dégâts ordinaires : Bouclier et Blindé s'appliquent.
 - « Pion » exclut les Empereurs : un effet ne les vise que s'il dit « pion ou Empereur ». Les PV gagnés n'ont pas de plafond. Sans case de déploiement libre, une carte qui invoque ne peut pas être jouée.
-- « Pendant 2 tours » (Édit d'Héra, Paix de Filitus) : 2 tours globaux, soit 4 tours de joueur.
-- Silence retire tous les mots-clés, y compris ceux donnés par d'autres cartes. Première épée : à égalité de PV, l'ATK est tirée au hasard. Pacte des trois : seulement les cartes en main au moment du sort. Pacte de sang : on choisit un de ses Empereurs (bluff possible) et un Empereur adverse.
-- Statistiques fixées à l'arrivée seulement : Amalgame des damnés, Titan d'airain. Trébuchet : doublement aussi contre les pions bâtiments.
-- Cartes changées (texte mis à jour dans `data/cartes/` et `data/toutes-les-cartes.csv`, à reporter dans le tableur) : Percepteur de la dîme (+1 $), Compagnon d'airain (sans plafond), Danseuse mécanique (peut se déplacer après avoir attaqué), Chaîne d'ancre (ne peut plus se déplacer), Rouage sacré (sorts seulement), Amalgame des damnés et Titan d'airain (à l'arrivée), Éveil des pierres (voir plus haut).
-- Demande du 10/12/2026 au soir : dans chaque deck, les deux bâtiments communs qui produisaient des dollars donnent à la place « Passif : au début de votre tour, gagnez 1 reroll. » (Forge sacrée, Remparts de la cité, Cuves de sang, Autel du sacrifice, Ossuaire, Comptoir des augures, Salle des machines, Chantier naval ; à reporter dans le tableur). Les deux bâtiments universels à dollars (Caserne, Marché aux armes) sont inchangés.
-- Questions restées sans réponse (interprétation proposée appliquée) : Trône de Khim Tay, Rail, Chaudière centrale, Phare des naufrageurs.
+- « Pendant 2 tours » (L'ère d'Héra, L'ère de Filitus) : 2 tours globaux, soit 4 tours de joueur.
+- Privation (ex-Silence) retire tous les mots-clés, y compris ceux donnés par d'autres cartes. Ruth (ex-Première épée) : à égalité de PV, l'ATK est tirée au hasard. Pacte de sang : on choisit un de ses Empereurs (bluff possible) et un Empereur adverse.
+- Statistiques fixées à l'arrivée seulement : Cauchemar (ex-Amalgame des damnés), Le fléau. Trébuchet : doublement aussi contre les pions bâtiments.
+- Plusieurs de ces réponses portaient sur des cartes que Julian a refaites le 12/12/2026 (Percepteur de la dîme, Compagnon d'airain, Titan d'airain, Pacte des trois, Rail…) : elles sont sans objet et leurs tests ont été retirés.
+- Bâtiments à relance (« Passif : au début de votre tour, gagnez 1 reroll. ») : depuis le 12/12/2026 il en reste un par deck (Remparts de la cité, Autel du sacrifice, Cité des exilés, Baie des confédérés) ; Honneur, Cuves de sang, Pâturage éternel et Citadelle des Nuages redonnent 1 / 2 / 3 $.
+- Question restée sans réponse (interprétation proposée appliquée) : Mer des sirènes (ex-Phare des naufrageurs).
+
+### Modifications et réponses de Julian du 12/12/2026
+
+Julian a refait 170 cartes dans l'atelier (noms, coûts, statistiques, textes, types) et créé le jeton Muraille. Tout est reporté dans `data/`, retraduit et testé (224 cartes implémentées, un test par carte). Ses réponses, reportées dans les traductions (champ `reponse`) :
+
+1. Piston de mort : 30 dégâts à tout pion adverse adjacent (4 cases en croix), en continu, dès qu'il s'y trouve (aura `degats_continus`, vérifiée après chaque action ; les Empereurs ne sont pas des pions).
+2. Ödos : un seul actif, vos pions avancent d'une case et les pions adverses reculent d'une case.
+3. Leopold De Ponce : à son arrivée, un faux Leopold apparaît sur une case libre de la zone de déploiement et le joueur désigne en secret lequel est le vrai ; l'adversaire voit deux pions identiques (`vue.ts`). Le faux attaque et utilise l'actif (échange de place) comme le vrai, disparaît aux premiers dégâts subis et meurt si le vrai meurt.
+4. Être du néant : 4 ATK, 3 PV, Vol et Bouclier.
+5. Muraille noire : actif (3 faveurs Khim Tay) qui pose un jeton Muraille comme un pion bâtiment.
+6. Les trois cœurs d'Animenor : « première partie du plateau » = votre moitié (4 rangées).
+7. Tous les jetons Arbre apparaissent comme des pions bâtiments (sauf celui du Chevalier de Filitus, sur sa case, à sa mort).
+8. Mélène : les 3 dégâts autour des Arbres (8 cases autour de chacun) ne touchent que les pions et Empereurs adverses.
+9. Portée L (Etel, Kalvan, Danseuse mécanique, Meerymah) : le pion attaque à un saut de cavalier, par-dessus les pions ; il n'atteint pas la rangée de bâtiments.
+10. Marionnettes de chair : tous vos pions, même immobiles, avancent de 3 cases et s'arrêtent au premier obstacle.
+11. Sac de chair : actif, sur n'importe quel pion allié.
+12. Colette du bois : seuls les bonus comptent (ni les soins ni les auras).
+13. Neona Raxh : la cible du dégât est au choix du joueur.
+14. Sanctuaire inviolable : des jetons neufs, autant qu'il y a de place.
+15. Cité des corbeaux : on déclenche l'actif d'un bâtiment adverse en payant son coût, comme s'il était à soi.
+16. Coûts retenus : Vérité 10, Don de mort 4, Rosariel l'enfant maudit 4. Type « Naä Dry » (et non « Naä'Dry ») ; « Darpha », « La Bourde » et « Eraserias » sont voulus.
+
+Règles nouvelles que ces cartes ont amenées (détail dans `docs/briques.md`, section « Mécaniques communes » et ajouts par deck) : faveurs et decks tirés au hasard ; déclencheurs « à la fin de votre tour » et « quand ce pion subit des dégâts » ; bonus de portée ; actif utilisable deux fois par tour (Umburz, Errol) ; trois actifs de bâtiment par tour avec La Bourde ; six déplacements par tour avec l'actif de Silence ; « peut agir de nouveau » (Bête d'Hépo, Meerymah) ; deux actifs sur un pion (Mélène, Kal'Go, Vasile Davorin : un seul des deux par tour) ; prise de contrôle d'un pion (Possession) ; victoire par effet (Désespoir) ; sort qui revient en main (Poison) ; surcoût en dollars des cartes adverses (Inflation, Erik De Fontaine).
+
+Interprétations appliquées sans réponse de Julian (45 traductions `a_relire`, listées avec leur question dans `docs/relecture-effets.md`), dont : « à la fin du tour » = la fin de son propre tour (Mur, Sirius Brimstone) ; Désespoir fait gagner au début du prochain tour de son propriétaire s'il est encore en jeu ; Le pirate aux fleurs passe derrière sa cible si la case est libre ; Âpreté tire un mot-clé qu'elle n'a pas ; Temple des Dix donne autant de faveurs d'un seul autre deck ; Saa Vie invoque un pion au hasard du cimetière ; Scarification vise un de ses Empereurs au choix ; Inflation dure jusqu'à son prochain tour ; Ymrid, premier Huvry'Or ne gagne +15/+15 qu'une fois ; Inversement échange ATK et PV actuels ; Privation est définitive ; Possession est définitive et ne vise pas un Empereur ; « votre Empereur » = un de vos Empereurs au choix.
+
+Deux constats à trancher avec Julian :
+
+- Trébuchet (déplacement `1 H`, portée `7-8 H V`) : il ne quitte pas sa rangée et, avec la règle actuelle (attaquer un bâtiment depuis la dernière rangée adverse), il ne peut jamais viser un bâtiment, alors que ses dégâts aux bâtiments sont doublés. Julian veut sans doute que la rangée de bâtiments compte comme une rangée de plus (à 8 cases depuis sa rangée 1, à 7 depuis sa rangée 2) : règle générale à décider, elle toucherait tous les pions à longue portée.
+- Triangle de base de Filitus : le Guerrier est maintenant Blindé, l'Archer (2 ATK) ne le bat plus (0 % en duel). Les tests `tests/triangle.test.ts` et `tests/armees.test.ts` le constatent.
 
 ## Choix pour la première version en ligne
 
@@ -343,15 +373,15 @@ Le code doit garder ces choix faciles à changer (options de règles), pour pouv
 ## Points à surveiller en test
 
 1. Actifs « pour ce tour » (Tour, Sarar et Temple de Khim Tay) : avec le tour libre, ils servent de nouveau (activer la Tour, puis attaquer deux fois). En tour par phases, ils tombent après la phase où ils servent et le jeu le signale.
-2. Lame furtive et Mage des cendres (Khim Tay) n'ont plus de plafond depuis les modifications de Julian.
+2. Loup Le Baud (ex-Lame furtive) et Etel Lefeuvre-Lelenya (ex-Mage des cendres) n'ont pas de plafond à leur gain d'ATK.
 3. Sarar apparaissait aussi dans l'ancien onglet Renanda ; elle n'existe que dans Khim Tay.
 4. Le prototype `reference/plateau-de-test.html` suit d'anciennes interprétations (Riposte au contact seulement, adjacence sur 8 cases, Magnétique sur 8 cases) : il ne fait pas foi pour ces règles.
 5. Triangle de base contre une IA prudente : avec l'IA « agressive » (qui fonce), les duels retrouvent la simulation (Guerrier bat Chevalier et Chevalier bat Archer à 100 %, Archer bat Guerrier à 85 %). Avec une IA qui évite les lignes de tir, le Guerrier bat l'Archer 93 % du temps : il reste hors de portée puis frappe. À observer avec de vrais joueurs.
 
-6. Batailles de petites armées (`npm run armees`) : l'IA n'utilise pas les actifs, ne déclenche pas les effets « à l'arrivée » et ne regarde qu'un coup en avant. Le triangle de Filitus, dont l'Archer soigne par un actif, y perd contre ceux des autres decks (32 à 43 % de victoires). Les chiffres servent à comparer des compositions, pas à juger seuls une carte.
+6. Batailles de petites armées (`npm run armees`) : l'IA n'utilise pas les actifs, ne déclenche pas les effets « à l'arrivée » et ne regarde qu'un coup en avant. Depuis le 12/12/2026, les pions du triangle de chaque deck ont tous un effet (mort, élimination, mots-clés) que l'IA n'exploite pas toujours : les triangles ne s'y retrouvent plus proprement. Les chiffres servent à comparer des compositions, pas à juger seuls une carte.
 7. Relances (10/12/2026 au soir), interprétations à confirmer : les bâtiments à relance en donnent 1 quel que soit leur niveau (les améliorer ne sert donc plus à rien) ; la production (dont les relances) a lieu avant la pioche, si bien qu'une relance produite sert dès ce tour.
 
-Cartes à tester en priorité : Pacte des trois et Pacte de sang avec Flagellant et Autel du sacrifice, Bordée, Rouage sacré, L'Élue avec l'Abbesse et le Compagnon d'airain, Zajaex'us, l'Archer de Khim Tay (Rayon X gratuit), la Tour de Khim Tay.
+Cartes à tester en priorité (12/12/2026) : Désespoir (victoire à 30 faveurs), Piston de mort, Leopold De Ponce et son double, Possession (3 faveurs pour prendre n'importe quel pion), Don de mort, Meerymah (rejoue après chaque élimination), Ymrid, premier Huvry'Or (+15/+15), Sanctuaire inviolable avec les Arbres, Eraserias avec les soins, Pacte de sang avec Amélia Rasdera et l'Autel du sacrifice, Rouage sacré, Zajaex'us, la Tour de Khim Tay.
 
 ## Direction artistique
 
@@ -373,7 +403,7 @@ Règles qui ne se discutent pas :
 - Actif utilisable : halo doré léger ; on l'active en cliquant l'icône de l'actif de la grande carte à gauche ; une fois utilisé, il est grisé.
 - Si une donnée du jeu n'entre pas dans la maquette (nom très long, plus de 4 coûts, texte trop long), le signaler à Julian plutôt que d'improviser. Au 11/12/2026, une seule carte est dans ce cas : le nom « Dalpha, enfant de la destruction » descend à 11 au lieu de 12. Écart voulu par Julian le même jour : le texte des cartes est plus grand et plus gras que sur la maquette (voir « Lisibilité » plus haut).
 
-Ce que la charte ne prévoyait pas et qui a été ajouté dans son esprit, à valider par Julian : l'étoile d'or des cartes « Récompense » et les plaques des quêtes (atelier seulement), la grille d'une distance « 2-4 » (cases proches vides), la pastille de relance (étain et flèche), la carte de l'Empereur et celles des jetons, les pions larges, les repères du plateau, le dos de la main adverse par deck d'origine, l'entrée « Jouer seul (test) » du menu, les marques des Empereurs (étoile, masque, rubans « Vrai » et « Leurre »), les flèches et les cercles de l'historique et du glisser-déposer (vert des cases de déplacement, rouge des cibles, or de l'interface). La musique et le choix de la langue des maquettes d'options n'existent pas.
+Ce que la charte ne prévoyait pas et qui a été ajouté dans son esprit, à valider par Julian : l'étoile d'or des cartes « Récompense » et les plaques des quêtes (atelier seulement), la grille d'une distance « 2-4 » (cases proches vides), la pastille de relance (étain et flèche), la carte de l'Empereur et celles des jetons, les pions larges, les repères du plateau, le dos de la main adverse par deck d'origine, l'entrée « Jouer seul (test) » du menu, les marques des Empereurs (étoile, masque, rubans « Vrai » et « Leurre »), les mêmes rubans sur Leopold De Ponce et son double (pour leur propriétaire seulement), les flèches et les cercles de l'historique et du glisser-déposer (vert des cases de déplacement, rouge des cibles, or de l'interface). La musique et le choix de la langue des maquettes d'options n'existent pas.
 
 
 ## Avant une diffusion publique
