@@ -198,21 +198,20 @@ describe('Ressources, cartes et bâtiments', () => {
     expect(r.etat.batiments.find((b) => b.uid === bat.uid)!.niveau).toBe(2);
   });
 
-  it('un pion aux statistiques variables (X) suit son compteur : Titan d\'airain = bâtiments', () => {
+  it('un pion aux statistiques variables (X) suit son compteur : Le fléau = cases infectées', () => {
     const e = positionVide('jeu');
-    poserBatiment(e, 'filitus-puits-benit', 0, 0);
-    poserBatiment(e, 'filitus-puits-benit', 0, 1);
-    const uid = donnerCarte(e, 0, 'filitus-titan-d-airain');
-    e.joueurs[0].faveurs.filitus = 10;
+    e.casesInfectees.push({ x: 0, y: 3 }, { x: 1, y: 3 });
+    const uid = donnerCarte(e, 0, 'hera-enfant-de-la-fange');
+    e.joueurs[0].faveurs.hera = 10;
     const apres = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 0, y: 0 } });
-    const titan = apres.pions.find((p) => p.modele === 'filitus-titan-d-airain')!;
-    expect([titan.atk, titan.pv, titan.pvMax]).toEqual([2, 4, 4]);
-    // Sans bâtiment, X = 0 : il est éliminé dès son arrivée.
+    const fleau = apres.pions.find((p) => p.modele === 'hera-enfant-de-la-fange')!;
+    expect([fleau.atk, fleau.pv, fleau.pvMax]).toEqual([2, 2, 2]);
+    // Sans case infectée, X = 0 : il est éliminé dès son arrivée.
     const e2 = positionVide('jeu');
-    const uid2 = donnerCarte(e2, 0, 'filitus-titan-d-airain');
-    e2.joueurs[0].faveurs.filitus = 10;
+    const uid2 = donnerCarte(e2, 0, 'hera-enfant-de-la-fange');
+    e2.joueurs[0].faveurs.hera = 10;
     const apres2 = jouer(e2, { type: 'jouer_carte', joueur: 0, carte: uid2, case: { x: 0, y: 0 } });
-    expect(apres2.pions.some((p) => p.modele === 'filitus-titan-d-airain')).toBe(false);
+    expect(apres2.pions.some((p) => p.modele === 'hera-enfant-de-la-fange')).toBe(false);
   });
 
   it('pose, améliore et fait produire un bâtiment', () => {
@@ -429,14 +428,13 @@ describe('Les 12 mots-clés', () => {
   it('Riposte : renvoie son ATK, même à distance et même si le défenseur meurt', () => {
     let e = positionVide();
     const a = poser(e, 'filitus-archer', 0, 0, 0); // 2 ATK, 1 PV
-    const m = poser(e, 'filitus-maitre-d-armes', 1, 0, 3); // Riposte, 2 ATK, 3 PV
-    m.pv = 2;
+    const m = poser(e, 'hera-assassin-rouge', 1, 0, 3); // Riposte, 3 ATK, 1 PV
+    expect(m.motsCles).toContain('Riposte');
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: a.uid, cible: { pion: m.uid } });
     expect(e.pions).toEqual([]); // les deux meurent
     let sansMort = positionVide('combat', { riposteSiMort: false });
     const a2 = poser(sansMort, 'filitus-archer', 0, 0, 0);
-    const m2 = poser(sansMort, 'filitus-maitre-d-armes', 1, 0, 3);
-    m2.pv = 2;
+    const m2 = poser(sansMort, 'hera-assassin-rouge', 1, 0, 3);
     sansMort = jouer(sansMort, { type: 'attaquer', joueur: 0, pion: a2.uid, cible: { pion: m2.uid } });
     expect(sansMort.pions.map((p) => p.uid)).toEqual([a2.uid]);
   });
@@ -502,7 +500,8 @@ describe('Les 12 mots-clés', () => {
 
   it('Ancré : ne peut être déplacé par les effets adverses', () => {
     const e = positionVide();
-    const s = poser(e, 'renanda-scaphandrier', 1, 0, 5);
+    const s = poser(e, 'khim-tay-colosse-de-l-oracle', 1, 0, 5);
+    expect(s.motsCles).toContain('Ancré');
     expect(peutEtreDeplaceParEffet(s, 0)).toBe(false);
     expect(peutEtreDeplaceParEffet(s, 1)).toBe(true);
   });

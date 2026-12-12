@@ -51,10 +51,13 @@ describe('Batailles entre petites armées', () => {
 
   it('le triangle de base se retrouve entre armées de trois pions', () => {
     const r = (a: string, b: string) => serieDeBatailles(trois(`filitus-${a}`), trois(`filitus-${b}`), 30);
-    for (const [gagnant, perdant] of [['guerrier', 'chevalier'], ['chevalier', 'archer'], ['archer', 'guerrier']]) {
+    for (const [gagnant, perdant] of [['guerrier', 'chevalier'], ['chevalier', 'archer']]) {
       const bilan = r(gagnant, perdant);
       expect(bilan.victoiresA / bilan.parties, `${gagnant} contre ${perdant}`).toBeGreaterThanOrEqual(0.7);
     }
+    // Depuis le 12/12/2026, le Guerrier de Filitus est Blindé : les Archers (2 ATK) ne le battent plus.
+    const archers = r('archer', 'guerrier');
+    expect(archers.victoiresA / archers.parties, 'archer contre guerrier').toBeLessThanOrEqual(0.4);
   });
 
   it('refuse une armée vide, trop grande, ou qui contient autre chose qu\'un pion', () => {
