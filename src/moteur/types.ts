@@ -384,6 +384,12 @@ export interface OptionsRegles {
   entreeParCaseTraversee: boolean;
   /** Mesure de « à N cases ou moins » : manhattan (pas en croix) ou roi (les 8 directions). */
   distanceEffets: 'manhattan' | 'roi';
+  /**
+   * Un pion attaque un bâtiment adverse dès qu'il est à sa portée (demande de Julian du 12/12/2026) : la rangée de
+   * bâtiments compte comme une rangée de plus, derrière la dernière rangée du plateau. À false, l'ancienne règle :
+   * seulement depuis la dernière rangée adverse, dans la colonne du bâtiment.
+   */
+  batimentsAPortee: boolean;
 }
 
 export interface Pioche { joueur: IdJoueur; deck: Deck; cartes: Carte[] }

@@ -272,14 +272,15 @@ describe('Tour et phases', () => {
     expect(e.joueurs[1].dollars).toBe(dollars + 1);
   });
 
-  it('impose de défausser jusqu’à 10 cartes en fin de tour', () => {
+  it('impose de défausser jusqu’à 5 cartes en fin de tour', () => {
     let e = positionVide('actifs');
-    while (e.joueurs[0].main.length < 12) donnerCarte(e, 0, 'hera-saignee');
+    expect(e.options.tailleMainMax).toBe(5);
+    while (e.joueurs[0].main.length < 7) donnerCarte(e, 0, 'hera-saignee');
     e = jouer(e, { type: 'passer', joueur: 0 });
     expect(e.phase).toBe('defausse');
     erreur(e, { type: 'defausser', joueur: 0, cartes: [e.joueurs[0].main[0].uid] });
     e = jouer(e, { type: 'defausser', joueur: 0, cartes: e.joueurs[0].main.slice(0, 2).map((c) => c.uid) });
-    expect(e.joueurs[0].main).toHaveLength(10);
+    expect(e.joueurs[0].main).toHaveLength(5);
     expect(e.joueurActif).toBe(1);
   });
 
@@ -403,6 +404,56 @@ describe('Attaques et ligne de tir', () => {
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: g.uid, cible: { batiment: bat.uid } });
     expect(e.batiments).toEqual([]);
     expect(e.joueurs[1].cimetiere.map((c) => c.modele)).toContain('hera-chapelle-des-goules');
+  });
+
+  it('attaque un bâtiment à sa portée : la rangée de bâtiments compte comme une rangée de plus', () => {
+    const e = positionVide();
+    const bat = poserBatiment(e, 'hera-chapelle-des-goules', 1, 2);
+    // Archer (portée 4 H V) : à 4 rangées du bâtiment (rangée 5), dans sa colonne ; trop loin d'une rangée plus bas.
+    const archer = poser(e, 'filitus-archer', 0, 2, 4);
+    expect(ciblesPossibles(e, archer.uid).batiments).toEqual([bat.uid]);
+    const loin = poser(e, 'filitus-archer', 0, 2, 3);
+    expect(ciblesPossibles(e, loin.uid).batiments).toEqual([]);
+    // Un pion sur la ligne de tir l'arrête (ici l'autre archer, qui est devant).
+    const derriere = structuredClone(e);
+    derriere.pions.find((p) => p.uid === loin.uid)!.portee.cases = 5;
+    expect(ciblesPossibles(derriere, loin.uid).batiments).toEqual([]);
+    // Une autre colonne n'est pas à portée d'un tir vertical.
+    const cote = poser(e, 'filitus-archer', 0, 3, 7);
+    expect(ciblesPossibles(e, cote.uid).batiments).toEqual([]);
+    // Ancienne règle (option à false) : seulement depuis la dernière rangée adverse.
+    const ancienne = { ...e, options: { ...e.options, batimentsAPortee: false } };
+    expect(ciblesPossibles(ancienne, archer.uid).batiments).toEqual([]);
+  });
+
+  it('atteint un bâtiment en diagonale, par un saut en L et à distance minimale, dans les deux sens du plateau', () => {
+    const e = positionVide();
+    const bat = poserBatiment(e, 'hera-chapelle-des-goules', 1, 2);
+    const mien = poserBatiment(e, 'hera-chapelle-des-goules', 0, 5);
+    // Diagonale : le Chasseur de prime (4 D) en D5 atteint la niche de la colonne C, 3 rangées plus haut... et 3 colonnes à côté.
+    const diag = poser(e, 'khim-tay-inquisiteur', 0, 5, 5);
+    expect(ciblesPossibles(e, diag.uid).batiments).toEqual([bat.uid]);
+    // Saut en L : depuis la dernière rangée, deux colonnes à côté ; depuis l'avant-dernière, une colonne à côté.
+    const cavalier = poser(e, 'universelles-mercenaire', 0, 4, 7);
+    cavalier.portee = { cases: 1, directions: [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]], saut: true };
+    expect(ciblesPossibles(e, cavalier.uid).batiments).toEqual([bat.uid]);
+    cavalier.x = 3; cavalier.y = 6;
+    expect(ciblesPossibles(e, cavalier.uid).batiments).toEqual([bat.uid]);
+    cavalier.x = 6;
+    expect(ciblesPossibles(e, cavalier.uid).batiments).toEqual([]);
+    // Trébuchet (7-8 H V, Rayon X) : depuis ses rangées 1 et 2, par-dessus les pions ; plus près, le bâtiment est trop proche.
+    const treb = poser(e, 'filitus-trebuchet', 0, 2, 0);
+    expect(ciblesPossibles(e, treb.uid).batiments).toEqual([bat.uid]);
+    treb.y = 1;
+    expect(ciblesPossibles(e, treb.uid).batiments).toEqual([bat.uid]);
+    treb.y = 2;
+    expect(ciblesPossibles(e, treb.uid).batiments).toEqual([]);
+    // Le joueur 2 attaque vers le bas du plateau : sa rangée de bâtiments adverse est derrière la rangée 1 du joueur 1.
+    const adverse = poser(e, 'filitus-archer', 1, 5, 3);
+    e.joueurActif = 1;
+    expect(ciblesPossibles(e, adverse.uid).batiments).toEqual([mien.uid]);
+    adverse.y = 4;
+    expect(ciblesPossibles(e, adverse.uid).batiments).toEqual([]);
   });
 
   it("un pion éliminé part au cimetière de son propriétaire", () => {

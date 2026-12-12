@@ -105,10 +105,10 @@ describe('Tour libre', () => {
     expect(pion(e, cible.uid)).toBeUndefined();
   });
 
-  it('impose la défausse au-delà de 10 cartes quand le joueur finit son tour', () => {
+  it('impose la défausse au-delà de 5 cartes quand le joueur finit son tour', () => {
     let e = partieLibre();
     e.decks = { khim_tay: [], hera: [], filitus: [], renanda: [] };
-    while (e.joueurs[0].main.length < 12) donnerCarte(e, 0, 'hera-saignee');
+    while (e.joueurs[0].main.length < 7) donnerCarte(e, 0, 'hera-saignee');
     e = jouer(e, { type: 'passer', joueur: 0 });
     expect(e.phase).toBe('defausse');
     e = jouer(e, { type: 'defausser', joueur: 0, cartes: e.joueurs[0].main.slice(0, 2).map((c) => c.uid) });

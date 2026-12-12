@@ -373,7 +373,8 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
         const delai = delaiRessource.get(k) ?? 0;
         const src = sourceRessource.get(k);
         a(delai, () => {
-          const pastille = app.querySelector<HTMLElement>(`.portrait[data-joueur="${j}"] .ressource[data-res="${cle}"]`);
+          // Les ressources sont affichées à droite du plateau, ou dans le portrait sur un écran étroit : celle qui est visible.
+          const pastille = [...app.querySelectorAll<HTMLElement>(`[data-joueur="${j}"] .ressource[data-res="${cle}"]`)].find((el) => el.offsetParent !== null);
           if (!pastille) return;
           const arrivee = () => {
             const r = pastille.getBoundingClientRect();

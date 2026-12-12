@@ -262,6 +262,26 @@ const GEMMES: Record<string, string> = {
 };
 
 /** Gemme de rareté dans une carte : étain rond (Commun), losange d'argent (Rare), étoile d'or (Épique). */
+/**
+ * Liseré de rareté d'une carte, dans l'épaisseur de son cadre (demande de Julian du 12/12/2026 : lire la rareté d'un
+ * coup d'œil) : rien pour une carte commune, un filet d'argent pour une rare, un double filet d'or et quatre étoiles
+ * aux coins pour une épique. Les métaux sont ceux des gemmes de rareté (charte, section 6).
+ */
+export function lisereRarete(rarete: string): string {
+  if (rarete === 'Rare') {
+    return `<g class="lisere rare"><rect x="5" y="5" width="310" height="438" rx="10.5" fill="none" stroke="${ENCRE}" stroke-opacity=".55" stroke-width="4.8"/>`
+      + `<rect x="5" y="5" width="310" height="438" rx="10.5" fill="none" stroke="url(#e-argent)" stroke-width="3.2"/></g>`;
+  }
+  if (rarete === 'Épique') {
+    const etoile = (x: number, y: number) => `<path transform="translate(${x} ${y})" d="M0 -8.5 L2.3 -2.3 L8.5 0 L2.3 2.3 L0 8.5 L-2.3 2.3 L-8.5 0 L-2.3 -2.3Z" fill="url(#e-or)" stroke="${ENCRE}" stroke-width=".9" stroke-linejoin="round"/>`;
+    return `<g class="lisere epique"><rect x="5" y="5" width="310" height="438" rx="10.5" fill="none" stroke="${ENCRE}" stroke-opacity=".6" stroke-width="8"/>`
+      + `<rect x="3.1" y="3.1" width="313.8" height="441.8" rx="12.4" fill="none" stroke="url(#e-or)" stroke-width="2.6"/>`
+      + `<rect x="7.4" y="7.4" width="305.2" height="433.2" rx="8.2" fill="none" stroke="url(#e-or)" stroke-width="1.8"/>`
+      + etoile(9.5, 9.5) + etoile(310.5, 9.5) + etoile(9.5, 438.5) + etoile(310.5, 438.5) + '</g>';
+  }
+  return '';
+}
+
 export const gemme = (x: number, y: number, rarete: string) => (GEMMES[rarete] ? `<g transform="translate(${x - 8} ${y - 8}) scale(.4)">${GEMMES[rarete]}</g>` : '');
 
 /** Gemme de rareté seule (filtres, légendes). */

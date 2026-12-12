@@ -606,7 +606,7 @@
     "reponse": "Tous les jetons Arbre apparaissent comme des pions bâtiments : case libre au choix des 4 premières rangées de leur camp. Exception : le Chevalier de Filitus, dont l'Arbre apparaît sur sa case, à sa mort."
   },
   "filitus-trebuchet": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "25750828",
     "mots_cles": [
       "Rayon X"
@@ -624,7 +624,7 @@
         "note": "Réponse de Julian du 10/12/2026 : le doublement touche aussi les pions bâtiments."
       }
     ],
-    "question": "Avec un déplacement « 1 H », le Trébuchet ne quitte pas sa rangée : il n'atteint la dernière rangée adverse, la seule d'où un pion attaque un bâtiment, que si un effet l'y porte (Repli ordonné). Son doublement ne sert donc presque que contre les pions bâtiments, à 7 ou 8 cases. Doit-il pouvoir viser le bâtiment adverse de sa colonne depuis ses rangées 1 et 2 (la rangée de bâtiments comptant comme une rangée de plus, à 8 et 7 cases) ? Interprétation retenue en attendant : non, la règle d'attaque des bâtiments n'est pas changée."
+    "reponse": "Réponse de Julian du 12/12/2026 : tous les pions doivent pouvoir infliger des dégâts aux bâtiments s'ils sont à portée. La rangée de bâtiments compte comme une rangée de plus : le Trébuchet vise le bâtiment adverse de sa colonne à 8 cases depuis sa rangée 1 et à 7 depuis sa rangée 2, et ses dégâts y sont doublés."
   },
   "filitus-abbesse-de-filitus": {
     "statut": "traduite",

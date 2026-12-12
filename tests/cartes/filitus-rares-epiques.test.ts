@@ -128,16 +128,23 @@ describe('Cartes rares de Filitus', () => {
     const bat = poserBatiment(f, 'filitus-soleil-des-cloitres', 1, 5);
     expect(deplacementsPossibles(f, t2.uid)).toEqual(expect.arrayContaining([{ x: 4, y: 0 }, { x: 6, y: 0 }]));
     expect(deplacementsPossibles(f, t2.uid)).toHaveLength(2);
-    expect(ciblesPossibles(f, t2.uid).batiments).toEqual([]); // un bâtiment ne s'attaque que depuis la dernière rangée adverse
+    // La rangée de bâtiments compte comme une rangée de plus : depuis sa rangée 1, le bâtiment de sa colonne est à 8 cases.
+    expect(ciblesPossibles(f, t2.uid).batiments).toEqual([bat.uid]);
     f = jouer(f, { type: 'attaquer', joueur: 0, pion: t2.uid, cible: { pion: c.uid } });
     expect(pion(f, c.uid)!.pv).toBe(2);
     expect(batiment(f, bat.uid)!.pv).toBe(15);
-    // Porté sur la dernière rangée adverse par un effet, il double ses dégâts contre le bâtiment de sa colonne.
+    // Depuis sa rangée 2 (à 7 cases), il double ses dégâts contre le bâtiment de sa colonne, par-dessus les pions.
     let g = positionVide('combat');
-    const t3 = poser(g, 'filitus-trebuchet', 0, 2, 7);
+    const t3 = poser(g, 'filitus-trebuchet', 0, 2, 1);
+    poser(g, 'filitus-chevalier', 1, 2, 5);
     const bat2 = poserBatiment(g, 'filitus-soleil-des-cloitres', 1, 2);
     g = jouer(g, { type: 'attaquer', joueur: 0, pion: t3.uid, cible: { batiment: bat2.uid } });
     expect(batiment(g, bat2.uid)!.pv).toBe(15 - 4);
+    // Porté sur la dernière rangée adverse par un effet, il est trop près du bâtiment (portée de 7 à 8 cases).
+    const h = positionVide('combat');
+    const t4 = poser(h, 'filitus-trebuchet', 0, 2, 7);
+    poserBatiment(h, 'filitus-soleil-des-cloitres', 1, 2);
+    expect(ciblesPossibles(h, t4.uid).batiments).toEqual([]);
   });
 
   it('filitus-abbesse-de-filitus (Tehual - Messager des dieux) : une fois par tour, quand un pion allié est soigné, piochez une carte', () => {

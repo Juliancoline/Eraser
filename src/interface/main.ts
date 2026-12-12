@@ -2,7 +2,7 @@
 // Mode « sur cet écran » : pour essayer seul, le moteur tourne dans le navigateur et les deux camps jouent à tour de rôle.
 
 import { JETONS, MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
-import { casesDeploiement, casesDu, casesPortee, dansPlateau, dansZoneDeploiement, destinations, estDetruite, pionEn } from '../moteur/geometrie.ts';
+import { adversaire, casesDeploiement, casesDu, casesPortee, colonnesBatimentsAPortee, dansPlateau, dansZoneDeploiement, destinations, estDetruite, pionEn } from '../moteur/geometrie.ts';
 import { capacitesDe, deplacementsMax, limiteActifs } from '../moteur/derive.ts';
 import {
   appliquer, casesDePose, ciblesPossibles, colonnesLibres, coutCarte, creerPartie, decksAutorises, deplacementsPossibles, enPhase, joueurAttendu,
@@ -512,6 +512,51 @@ function jouerSonMort(): void {
   }
 }
 
+/**
+ * Ouverture d'un paquet à la pioche, synthétisée : le papier qui se déchire, puis une note claire pour une carte rare,
+ * trois notes montantes pour une épique. `rang` : 0 commune, 1 rare, 2 épique (la meilleure carte du paquet).
+ */
+function jouerSonPaquet(rang: number): void {
+  if (!reglages().son) return;
+  try {
+    contexteAudio ??= new AudioContext();
+    const a = contexteAudio;
+    if (a.state === 'suspended') void a.resume();
+    const t = a.currentTime + 0.56;
+    const duree = 0.22;
+    const tampon = a.createBuffer(1, Math.floor(a.sampleRate * duree), a.sampleRate);
+    const donnees = tampon.getChannelData(0);
+    for (let i = 0; i < donnees.length; i++) donnees[i] = (Math.random() * 2 - 1) * (1 - i / donnees.length) ** 1.5;
+    const bruit = a.createBufferSource();
+    bruit.buffer = tampon;
+    const filtre = a.createBiquadFilter();
+    filtre.type = 'bandpass';
+    filtre.frequency.setValueAtTime(1800, t);
+    filtre.frequency.exponentialRampToValueAtTime(5200, t + duree);
+    const volume = a.createGain();
+    volume.gain.setValueAtTime(0.22, t);
+    volume.gain.exponentialRampToValueAtTime(0.001, t + duree);
+    bruit.connect(filtre).connect(volume).connect(a.destination);
+    bruit.start(t);
+    const notes = rang === 2 ? [880, 1174.7, 1760] : rang === 1 ? [1318.5] : [];
+    notes.forEach((frequence, i) => {
+      const debut = t + 0.36 + i * 0.11;
+      const note = a.createOscillator();
+      note.type = 'sine';
+      note.frequency.value = frequence;
+      const enveloppe = a.createGain();
+      enveloppe.gain.setValueAtTime(0.0001, debut);
+      enveloppe.gain.exponentialRampToValueAtTime(0.11, debut + 0.015);
+      enveloppe.gain.exponentialRampToValueAtTime(0.001, debut + (rang === 2 ? 0.9 : 0.6));
+      note.connect(enveloppe).connect(a.destination);
+      note.start(debut);
+      note.stop(debut + 1);
+    });
+  } catch {
+    // Pas de son possible dans ce navigateur : l'animation suffit.
+  }
+}
+
 // ---------------------------------------------------------------- partie sur cet écran
 
 const CLE_LOCALE = 'lqd:local';
@@ -879,8 +924,8 @@ function rendre(): void {
       <header class="barre-adverse">${rendreJoueur(v, autre(bas))}${rendreEtat(v)}${rendreOutils(v)}</header>
       ${rendreMainAdverse(v, autre(bas))}
       <aside class="colonne gauche${journalOuvert ? ' journal-ouvert' : ''}">${rendreDetail(v)}${rendreDernieresActions()}</aside>
-      <section class="centre"><div class="table">${rendreTable(v, ind)}</div></section>
-      <aside class="colonne droite">${rendrePiles(v)}${rendreCimetieres(v)}</aside>
+      <section class="centre"><div class="cadre-table${vuePlateau.z > 1 ? ' zoome' : ''}"><div class="table"${vuePlateau.z > 1 ? ` style="transform:${transformPlateau()}"` : ''}>${rendreTable(v, ind)}</div>${rendreZoomPlateau()}</div></section>
+      <aside class="colonne droite">${rendreBlocRessources(v, autre(bas))}<div class="milieu-droite">${rendrePiles(v)}${rendreCimetieres(v)}</div>${rendreBlocRessources(v, bas)}</aside>
       <footer class="barre-joueur">${rendreJoueur(v, bas)}${rendreMain(v)}${rendreTour(v)}</footer>
     </div>
     ${rendreBacASable(v)}
@@ -967,20 +1012,34 @@ function campDe(j: IdJoueur): 'moi' | 'lui' {
 /** Matière des pions d'un joueur, comme aux échecs : ivoire pour le joueur 1, ébène pour le joueur 2 (charte, section 7). */
 const matiere = (j: IdJoueur): 'ivoire' | 'ebene' => (j === 0 ? 'ivoire' : 'ebene');
 
-/** Un joueur sur une ligne : nom, or, faveurs, relances ; pour l'adversaire, sa main ; effets en cours. */
-function rendreJoueur(v: Vue, j: IdJoueur): string {
+/** Les ressources d'un joueur : or, faveurs des quatre decks, relances. */
+function rendreRessources(v: Vue, j: IdJoueur): string {
   const r = v.joueurs[j];
-  const actif = !v.resultat && v.joueurActif === j && v.phase !== 'placement';
   const ressource = (cle: Deck | 'dollars' | 'rerolls', n: number, info: string) =>
     `<span class="ressource res-${cle}${n ? '' : ' vide'}" data-res="${cle}" data-info="${info}">${iconeRessource(cle, n)}</span>`;
-  const effets = v.modificateurs.filter((m) => 'joueur' in m.cible && m.cible.joueur === j).length;
-  return `<section class="portrait ${campDe(j)}${actif ? ' actif' : ''}" data-joueur="${j}">
-    <span class="identite"><i class="matiere ${matiere(j)}" data-info="${nomCamp(j)} : pions à l'intérieur ${j === 0 ? "d'ivoire" : "d'ébène"}."></i><strong>${nomCamp(j)}</strong>${v.premierJoueur === j && v.tour ? '<span class="meta">1er joueur</span>' : ''}</span>
-    <span class="ressources">
+  return `<span class="ressources">
       ${ressource('dollars', r.dollars, "Pièces d'or ($) : +1 au début de chaque tour ; paient les bâtiments et les cartes universelles.")}
       ${DECKS.map((d) => ressource(d, r.faveurs[d], `Faveurs ${NOMS_DECKS[d]} : paient les cartes de ${NOMS_DECKS[d]} ; +1 à chaque pioche dans ce deck.`)).join('')}
       ${ressource('rerolls', r.rerolls, 'Relances : à la pioche, renvoient les cartes regardées sous le deck et en tirent autant de nouvelles.')}
-    </span>
+    </span>`;
+}
+
+/**
+ * Les ressources d'un joueur, à droite du plateau, à la hauteur de sa rangée de bâtiments (demande de Julian du
+ * 12/12/2026) : celles de l'adversaire en haut, les vôtres en bas.
+ */
+function rendreBlocRessources(v: Vue, j: IdJoueur): string {
+  return `<section class="bloc-ressources ${campDe(j)}" data-joueur="${j}"><i class="matiere ${matiere(j)}" data-info="Ressources ${j === (session!.joueur ?? 0) && !session!.local && session!.joueur !== null ? 'à vous' : `de ${nomCamp(j).toLowerCase()}`}."></i>${rendreRessources(v, j)}</section>`;
+}
+
+/** Un joueur sur une ligne : nom ; pour l'adversaire, sa main ; effets en cours. Sur un écran étroit, ses ressources aussi. */
+function rendreJoueur(v: Vue, j: IdJoueur): string {
+  const r = v.joueurs[j];
+  const actif = !v.resultat && v.joueurActif === j && v.phase !== 'placement';
+  const effets = v.modificateurs.filter((m) => 'joueur' in m.cible && m.cible.joueur === j).length;
+  return `<section class="portrait ${campDe(j)}${actif ? ' actif' : ''}" data-joueur="${j}">
+    <span class="identite"><i class="matiere ${matiere(j)}" data-info="${nomCamp(j)} : pions à l'intérieur ${j === 0 ? "d'ivoire" : "d'ébène"}."></i><strong>${nomCamp(j)}</strong>${v.premierJoueur === j && v.tour ? '<span class="meta">1er joueur</span>' : ''}</span>
+    ${rendreRessources(v, j)}
     ${campDe(j) === 'lui' || session!.joueur === null ? `<span class="compte-main" data-info="Cartes en main.">${r.tailleMain} carte${r.tailleMain > 1 ? 's' : ''}</span>` : ''}
     ${effets ? `<span class="puce effets" data-info="${echapper(texteModificateurs(v, { joueur: j }))}">${effets} effet${effets > 1 ? 's' : ''} en cours</span>` : ''}
     ${r.mainRevelee && j !== session!.joueur ? `<button class="puce" data-action="liste" data-liste="main" data-joueur="${j}">Main révélée · ${r.mainRevelee.length}</button>` : ''}
@@ -1333,14 +1392,29 @@ function choixDuDeck(v: Vue, moi: IdJoueur): string {
     <div class="actions"><button class="bouton petit discret" data-action="masquer-surcouche">Voir le plateau</button></div></div>`;
 }
 
-/** Les cartes de la pioche, à garder, avec le bouton de relance. */
-function draftPioche(v: Vue, moi: IdJoueur): string {
+/** Pioche dont le paquet a déjà été ouvert à l'écran, et celle dont le son a été joué : l'ouverture ne se rejoue pas. */
+let paquetOuvert = '';
+let paquetSonne = '';
+const RANG_RARETE: Record<string, number> = { Commun: 0, Rare: 1, Épique: 2 };
+const CLASSE_RARETE = ['commun', 'rare', 'epique'];
+
+/**
+ * Les cartes de la pioche, à garder, avec le bouton de relance. À leur arrivée (demande de Julian du 12/12/2026), un
+ * paquet au dos du deck se déchire et les cartes en sortent ; une carte rare porte un halo d'argent et un reflet, une
+ * épique des rayons d'or. Le paquet ne s'ouvre qu'une fois par pioche (pas au retour de « Voir le plateau »).
+ */
+function draftPioche(v: Vue, moi: IdJoueur, cle: string): string {
   const p = v.pioche!;
   const rerolls = v.joueurs[moi].rerolls;
   const faveur = faveursDePioche(v) > 0;
-  return `<div class="draft"><span class="sur-titre">${titrePioche(v, moi)} · deck ${NOMS_DECKS[p.deck]}</span><h2>Gardez une carte</h2>
+  const rangs = p.cartes!.map((c) => RANG_RARETE[MODELES.get(c.modele)?.rarete ?? ''] ?? 0);
+  const neuf = paquetOuvert !== cle && reglages().vitesseAnimations > 0;
+  paquetOuvert = cle;
+  const dos = dosHtml(p.deck, { largeur: '100%' });
+  const paquet = neuf ? `<div class="paquet deck-${p.deck} tirage-${CLASSE_RARETE[Math.max(...rangs)]}" data-cle="${cle}" aria-hidden="true"><i class="eclat-paquet"></i><span class="moitie haut">${dos}</span><span class="moitie bas">${dos}</span></div>` : '';
+  return `<div class="draft draft-pioche${neuf ? '' : ' deja-vu'}"><span class="sur-titre">${titrePioche(v, moi)} · deck ${NOMS_DECKS[p.deck]}</span><h2>Gardez une carte</h2>
     <p>Les autres retournent sous le deck.${faveur ? ` Vous gagnez ${v.options.faveurALaPioche} faveur ${NOMS_DECKS[p.deck]}.` : ''}</p>
-    <div class="cartes-draft">${p.cartes!.map((c, i) => avecLoupe(carteDe(c, { action: 'garder', donnees: { index: i }, largeur: tailleZoomee('15rem', 22, 52), classes: ['a-choisir', 'grande'] }), i)).join('')}</div>
+    <div class="scene-pioche">${paquet}<div class="cartes-draft" style="--n:${p.cartes!.length}">${p.cartes!.map((c, i) => avecLoupe(carteDe(c, { action: 'garder', donnees: { index: i }, largeur: tailleZoomee('15rem', 22, 52), classes: ['a-choisir', 'grande'] }), i, rangs[i] ? `tirage-${CLASSE_RARETE[rangs[i]!]}` : '')).join('')}</div></div>
     <div class="actions">
       <button class="bouton relance" data-action="relancer" ${rerolls ? '' : 'disabled'} data-info="Relancer : les ${p.nombre} cartes retournent sous le deck et ${p.nombre} nouvelles sont tirées.">${iconeRessource('rerolls', rerolls)} Relancer</button>
       <button class="bouton petit discret" data-action="masquer-surcouche">Voir le plateau</button>
@@ -1396,7 +1470,7 @@ function rendreSurcouche(v: Vue): string {
         <div class="actions grands-choix">${p.decks.map((k) => `<button class="bouton bouton-faveur deck-${k}" data-action="production" data-batiment="${p.batiment}" data-deck="${k}">${iconeRessource(k, p.valeur)} ${NOMS_DECKS[k]}</button>`).join('')}</div></div>`).join('')}</div>`;
   } else if (moi !== null && !d && v.pioche?.cartes && v.pioche.joueur === moi) {
     cle = `pioche:${v.nombreActions}`;
-    contenu = draftPioche(v, moi);
+    contenu = draftPioche(v, moi, cle);
   } else if (moi !== null && !d && piocheImmediate(v)) {
     cle = `deck:${v.nombreActions}`;
     contenu = choixDuDeck(v, moi);
@@ -1448,7 +1522,7 @@ function rendreBandeau(v: Vue): string {
 }
 
 /** Carte à choisir, avec un bouton loupe pour la voir en grand avant de la prendre. */
-const avecLoupe = (carte: string, rang = 0) => `<div class="porte-carte" style="--i:${rang}">${carte}<button class="bouton-loupe" data-action="loupe" aria-label="Voir en grand" data-info="Voir en grand : la carte s'affiche en très grand (clic droit aussi).">${ICONE_LOUPE}</button></div>`;
+const avecLoupe = (carte: string, rang = 0, classe = '') => `<div class="porte-carte${classe ? ` ${classe}` : ''}" style="--i:${rang}">${carte}<button class="bouton-loupe" data-action="loupe" aria-label="Voir en grand" data-info="Voir en grand : la carte s'affiche en très grand (clic droit aussi).">${ICONE_LOUPE}</button></div>`;
 
 /** Carte d'une main, d'une pioche ou d'un choix. */
 function carteDe(c: Carte, o: OptionsCarte = {}): string {
@@ -1883,6 +1957,7 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
       return;
     }
     case 'zoom': return zoomer(Number(d.pas));
+    case 'zoom-plateau-fin': vuePlateau = { z: 1, fx: 0, fy: 0 }; return appliquerVuePlateau();
     case 'marquer':
       if (aDefausser.has(d.uid!)) aDefausser.delete(d.uid!);
       else {
@@ -2017,6 +2092,10 @@ function montrerSurvol(uid: string): void {
   }
   for (const c of destinations(e, p)) marquerCase(c, 'survol-deplacement', e, p);
   for (const c of casesPortee(e, p)) marquerCase(c, 'survol-portee', e, p);
+  // La rangée de bâtiments adverse compte comme une rangée de plus : les niches à sa portée sont menacées aussi.
+  if (e.options.batimentsAPortee) {
+    for (const c of colonnesBatimentsAPortee(e, p)) app.querySelector(`.emplacement[data-joueur="${adversaire(p.proprietaire)}"][data-colonne="${c}"]`)?.classList.add('survol-portee');
+  }
 }
 
 /** Au survol d'un pion ou d'un bâtiment, sa carte s'affiche à gauche, par-dessus la carte sélectionnée. */
@@ -2207,12 +2286,14 @@ function nomObjet(v: Vue, uid: string): string {
  * Prévision d'une action, calculée en la jouant sur une copie de l'état visible : dégâts, Riposte, Bouclier,
  * éliminations. Les informations cachées (vrai Empereur, pièges adverses, hasard) peuvent changer le résultat réel.
  */
-function prevoir(v: Vue, action: Intention): string[] {
+function prevoir(v: Vue, action: Intention, puis?: Intention): string[] {
   try {
     const joueur = joueurAttendu(etatVue(v));
     const r = appliquer(etatVue(v), { ...action, joueur } as Action);
+    const evenements = [...r.evenements];
+    if (puis) evenements.push(...appliquer(r.etat, { ...puis, joueur } as Action).evenements);
     const lignes: string[] = [];
-    for (const ev of r.evenements) {
+    for (const ev of evenements) {
       if (ev.type === 'degats') {
         const raison = ev.raison === 'riposte' ? ' (Riposte)' : ev.raison === 'explosion' ? ' (Explosif)' : ev.raison === 'infection' ? ' (case infectée)' : ev.raison === 'piege' ? ' (piège)' : '';
         lignes.push(ev.annule ? `${nomObjet(v, ev.victime)} : ${ev.annule} annule les dégâts${raison}` : `${nomObjet(v, ev.victime)} : −${ev.montant} PV${raison}`);
@@ -2228,14 +2309,71 @@ function prevoir(v: Vue, action: Intention): string[] {
   }
 }
 
-/** Ce que ferait un dépôt (ou un clic) sur cet élément, avec la sélection actuelle ; null si rien. */
-function intentionSur(v: Vue, cible: HTMLElement): { action: Intention; titre: string } | null {
+/**
+ * Avancer et attaquer d'un seul geste (demande de Julian du 12/12/2026) : pour chaque pion ou bâtiment adverse que ce
+ * pion ne peut pas attaquer d'où il est, les cases où il peut aller et d'où il pourrait l'attaquer. Chaque déplacement
+ * est joué sur une copie de l'état visible (pièges adverses et hasard restent inconnus : le serveur tranche).
+ */
+let approchesCache: { vue: Vue; pion: string; cibles: Map<string, Case[]> } | null = null;
+function approches(v: Vue, pion: string): Map<string, Case[]> {
+  if (approchesCache?.vue === v && approchesCache.pion === pion) return approchesCache.cibles;
+  const cibles = new Map<string, Case[]>();
+  approchesCache = { vue: v, pion, cibles };
+  const e = etatVue(v);
+  if (v.decision || v.controle || !v.pions.some((p) => p.uid === pion)) return cibles;
+  const directes = ciblesPossibles(e, pion);
+  const deja = new Set([...directes.pions, ...directes.batiments]);
+  const joueur = joueurAttendu(e);
+  for (const vers of deplacementsPossibles(e, pion)) {
+    try {
+      const apres = appliquer(e, { type: 'deplacer', joueur, pion, vers }).etat;
+      if (apres.decision || apres.resultat || !apres.pions.some((p) => p.uid === pion)) continue;
+      const c = ciblesPossibles(apres, pion);
+      for (const uid of [...c.pions, ...c.batiments]) {
+        if (deja.has(uid)) continue;
+        if (!cibles.has(uid)) cibles.set(uid, []);
+        cibles.get(uid)!.push(vers);
+      }
+    } catch { /* déplacement refusé sur la copie : pas une approche */ }
+  }
+  return cibles;
+}
+
+/** Parmi les cases d'où ce pion peut attaquer la cible visée, la plus proche du pointeur : on choisit son côté en approchant. */
+function caseApproche(v: Vue, pion: string, cible: HTMLElement, point: Point): Case | null {
+  const uid = cible.dataset.action === 'pion' || cible.dataset.action === 'emplacement' ? cible.dataset.uid : undefined;
+  const cases = uid ? approches(v, pion).get(uid) : undefined;
+  if (!cases?.length) return null;
+  const l = v.pions.find((p) => p.uid === pion)?.largeur ?? 1;
+  let meilleure: Case | null = null, distance = Infinity;
+  for (const c of cases) {
+    const z = zoneDe({ ...c, l });
+    const d = z ? Math.hypot(z.x - point.x, z.y - point.y) : Infinity;
+    if (d < distance) { distance = d; meilleure = c; }
+  }
+  return meilleure ?? cases[0]!;
+}
+
+interface IntentionVisee { action: Intention; titre: string; /** Action envoyée ensuite (avancer, puis attaquer). */ puis?: Intention }
+
+/**
+ * Ce que ferait un dépôt (ou un clic) sur cet élément, avec la sélection actuelle ; null si rien. `point` (pendant un
+ * glissement) : un pion glissé sur une cible hors de portée avance d'abord sur la case d'où il peut l'attaquer.
+ */
+function intentionSur(v: Vue, cible: HTMLElement, point?: Point): IntentionVisee | null {
   const ind = indications(v);
   const d = cible.dataset;
   if (selection?.type === 'pion') {
     const pion = selection.uid;
     if (d.action === 'pion' && ind.ciblesPions.has(d.uid!)) return { action: { type: 'attaquer', pion, cible: { pion: d.uid! } }, titre: `Attaquer ${nomObjet(v, d.uid!)}` };
     if (d.action === 'emplacement' && d.uid && ind.ciblesBatiments.has(d.uid)) return { action: { type: 'attaquer', pion, cible: { batiment: d.uid } }, titre: `Attaquer ${nomObjet(v, d.uid)}` };
+    const par = point ? caseApproche(v, pion, cible, point) : null;
+    if (par && d.uid) {
+      return {
+        action: { type: 'deplacer', pion, vers: par }, puis: { type: 'attaquer', pion, cible: d.action === 'pion' ? { pion: d.uid } : { batiment: d.uid } },
+        titre: `Aller en ${nomCase(par)} et attaquer ${nomObjet(v, d.uid)}`,
+      };
+    }
     const caseVisee = d.action === 'case' ? { x: Number(d.x), y: Number(d.y) } : d.action === 'pion' ? v.pions.find((q) => q.uid === d.uid) : undefined;
     if (caseVisee) {
       const ici = (l: Case[]) => l.some((c) => c.x === caseVisee.x && c.y === caseVisee.y);
@@ -2392,6 +2530,98 @@ function cacherLigne(): void {
   if (!glisse?.actif) effacerFleches();
 }
 
+// ---------------------------------------------------------------- zoom du plateau (molette)
+
+/**
+ * Zoom du plateau (demande de Julian du 12/12/2026) : la molette, pointeur sur le plateau, l'agrandit autour du point
+ * visé ; il reste dans son cadre, qui devient une fenêtre sur le plateau. Agrandi, on le fait glisser en tirant une
+ * case vide (ou avec le bouton du milieu). `fx` et `fy` : décalage en fractions de la taille de la table.
+ */
+const ZOOM_PLATEAU_MAX = 2.6;
+let vuePlateau = { z: 1, fx: 0, fy: 0 };
+let panoramique: { pointeur: number; x0: number; y0: number; fx0: number; fy0: number; actif: boolean } | null = null;
+
+const transformPlateau = () => `translate(${(vuePlateau.fx * 100).toFixed(3)}%, ${(vuePlateau.fy * 100).toFixed(3)}%) scale(${vuePlateau.z.toFixed(3)})`;
+
+function rendreZoomPlateau(): string {
+  if (vuePlateau.z <= 1) return '';
+  return `<div class="zoom-plateau"><span data-info="Zoom du plateau : molette pour agrandir ou réduire, tirez une case vide pour déplacer la vue.">× ${vuePlateau.z.toFixed(1).replace('.', ',')}</span><button class="bouton petit" data-action="zoom-plateau-fin">Vue d'ensemble</button></div>`;
+}
+
+/** Pose le zoom sur la table déjà à l'écran, sans redessiner la page. */
+function appliquerVuePlateau(): void {
+  const cadre = app.querySelector<HTMLElement>('.cadre-table');
+  const table = cadre?.querySelector<HTMLElement>('.table');
+  if (!cadre || !table) return;
+  const zoome = vuePlateau.z > 1;
+  cadre.classList.toggle('zoome', zoome);
+  table.style.transform = zoome ? transformPlateau() : '';
+  cadre.querySelector('.zoom-plateau')?.remove();
+  if (zoome) cadre.insertAdjacentHTML('beforeend', rendreZoomPlateau());
+  effacerFleches();
+  prevision.classList.remove('visible');
+}
+
+/** Garde le plateau dans son cadre : à l'échelle z, le décalage va de 1 − z (bord opposé) à 0. */
+function bornerVuePlateau(): void {
+  const v = vuePlateau;
+  if (v.z <= 1.02) { v.z = 1; v.fx = 0; v.fy = 0; return; }
+  v.fx = Math.min(0, Math.max(1 - v.z, v.fx));
+  v.fy = Math.min(0, Math.max(1 - v.z, v.fy));
+}
+
+/** Change l'échelle en gardant sous le pointeur le point du plateau qui s'y trouve. */
+function zoomerPlateau(facteur: number, x: number, y: number): void {
+  const cadre = app.querySelector<HTMLElement>('.cadre-table')?.getBoundingClientRect();
+  if (!cadre?.width) return;
+  const v = vuePlateau;
+  const z = Math.min(ZOOM_PLATEAU_MAX, Math.max(1, v.z * facteur));
+  if (z === v.z) return;
+  const mx = (x - cadre.left) / cadre.width, my = (y - cadre.top) / cadre.height;
+  v.fx = mx - (mx - v.fx) * z / v.z;
+  v.fy = my - (my - v.fy) * z / v.z;
+  v.z = z;
+  bornerVuePlateau();
+  appliquerVuePlateau();
+}
+
+app.addEventListener('wheel', (ev) => {
+  if (!(ev.target as HTMLElement).closest('.cadre-table') || glisse?.actif || ev.ctrlKey) return;
+  ev.preventDefault();
+  // Un cran de molette vaut environ 100 ; un pavé tactile envoie beaucoup de petits pas.
+  zoomerPlateau(Math.exp(-Math.max(-120, Math.min(120, ev.deltaY)) * 0.0018), ev.clientX, ev.clientY);
+}, { passive: false });
+
+document.addEventListener('pointermove', (ev) => {
+  const p = panoramique;
+  if (!p || ev.pointerId !== p.pointeur) return;
+  const cadre = app.querySelector<HTMLElement>('.cadre-table')?.getBoundingClientRect();
+  if (!cadre?.width) return;
+  if (!p.actif) {
+    if (Math.hypot(ev.clientX - p.x0, ev.clientY - p.y0) < 6) return;
+    p.actif = true;
+    document.body.classList.add('glisse-en-cours');
+    cacherInfobulle();
+  }
+  vuePlateau.fx = p.fx0 + (ev.clientX - p.x0) / cadre.width;
+  vuePlateau.fy = p.fy0 + (ev.clientY - p.y0) / cadre.height;
+  bornerVuePlateau();
+  appliquerVuePlateau();
+});
+
+function finPanoramique(ev: PointerEvent): void {
+  const p = panoramique;
+  if (!p || ev.pointerId !== p.pointeur) return;
+  panoramique = null;
+  if (!p.actif) return;
+  document.body.classList.remove('glisse-en-cours');
+  // Le clic qui suit le relâchement ne doit pas jouer la case sous le pointeur.
+  ignorerClic = true;
+  setTimeout(() => { ignorerClic = false; }, 60);
+}
+document.addEventListener('pointerup', finPanoramique);
+document.addEventListener('pointercancel', finPanoramique);
+
 // ---------------------------------------------------------------- glisser-déposer
 
 /**
@@ -2414,6 +2644,8 @@ interface Glisse {
   origine: Zone | null;
   /** Élément visé ; `undefined` : à recalculer (après un rendu). */
   cible: HTMLElement | null | undefined;
+  /** Case d'approche retenue quand on vise une cible hors de portée (« x,y »), pour ne recalculer que si elle change. */
+  approche: string;
   aimant: Point | null;
   /** Un sort se tient en petit à côté du pointeur, qui montre où il sera lâché. */
   sort: boolean;
@@ -2435,13 +2667,24 @@ app.addEventListener('pointerdown', (ev) => {
   const el = ev.target as HTMLElement;
   const pion = el.closest<HTMLElement>('.pion[data-uid]');
   const carte = el.closest<HTMLElement>('.main-joueur .carte-jeu[data-uid]');
-  const base = { pointeur: ev.pointerId, x0: ev.clientX, y0: ev.clientY, actif: false, l: 0, h: 0, px: ev.clientX, py: ev.clientY, x: ev.clientX, y: ev.clientY, angle: 0, echelle: 1, origine: null, cible: undefined, aimant: null, sort: false, image: 0 };
+  const base = { pointeur: ev.pointerId, x0: ev.clientX, y0: ev.clientY, actif: false, l: 0, h: 0, px: ev.clientX, py: ev.clientY, x: ev.clientX, y: ev.clientY, angle: 0, echelle: 1, origine: null, cible: undefined, approche: '', aimant: null, sort: false, image: 0 };
   if (pion) {
     const p = v.pions.find((q) => q.uid === pion.dataset.uid);
     if (p && deplacable(v, p)) glisse = { ...base, type: 'pion', uid: p.uid };
   } else if (carte && carte.dataset.action === 'carte' && enPhase(v, 'jeu') && v.joueurActif === session?.joueur && !v.decision && !v.pioche && !bloqueParPioche(v)) {
     glisse = { ...base, type: 'carte', uid: carte.dataset.uid! };
   }
+  // Plateau agrandi : tirer autre chose qu'un pion à déplacer fait glisser la vue.
+  if (!glisse && vuePlateau.z > 1 && el.closest('.cadre-table') && !el.closest('.zoom-plateau')) {
+    panoramique = { pointeur: ev.pointerId, x0: ev.clientX, y0: ev.clientY, fx0: vuePlateau.fx, fy0: vuePlateau.fy, actif: false };
+  }
+});
+
+/** Bouton du milieu sur le plateau agrandi : glisser la vue, même en partant d'un pion. */
+app.addEventListener('pointerdown', (ev) => {
+  if (ev.button !== 1 || vuePlateau.z <= 1 || !(ev.target as HTMLElement).closest('.cadre-table')) return;
+  ev.preventDefault();
+  panoramique = { pointeur: ev.pointerId, x0: ev.clientX, y0: ev.clientY, fx0: vuePlateau.fx, fy0: vuePlateau.fy, actif: false };
 });
 
 /** Le glissement commence : la chose prise devient la sélection, son double est créé et suit le pointeur. */
@@ -2511,6 +2754,11 @@ function reprendreGlisse(g: Glisse): void {
   const el = g.type === 'pion' ? app.querySelector(`.pion[data-uid="${g.uid}"]`) : app.querySelector(`.main-joueur .carte-jeu[data-uid="${g.uid}"]`);
   el?.classList.add('souleve');
   g.cible = undefined;
+  g.approche = '';
+  // Les pions et bâtiments adverses qu'il peut attaquer en avançant d'abord : on peut le lâcher directement dessus.
+  if (g.type === 'pion' && message) {
+    for (const uid of approches(message.vue, g.uid).keys()) app.querySelector(`.pion[data-uid="${uid}"], .emplacement[data-uid="${uid}"]`)?.classList.add('atteignable');
+  }
 }
 
 const placeFantome = (g: Glisse, x: number, y: number, angle: number, echelle: number) =>
@@ -2538,17 +2786,37 @@ function animerGlisse(): void {
 function viserGlisse(g: Glisse): void {
   const v = message?.vue;
   const sous = cibleSous(g.px, g.py);
-  if (sous === g.cible) return;
+  const point = { x: g.px, y: g.py };
+  // Cible hors de portée : la case d'approche suit le pointeur à l'intérieur de la cible.
+  const par = v && sous && g.type === 'pion' ? caseApproche(v, g.uid, sous, point) : null;
+  const approche = par ? `${par.x},${par.y}` : '';
+  if (sous === g.cible && approche === g.approche) return;
   g.cible = sous;
+  g.approche = approche;
   g.aimant = null;
   app.querySelectorAll('.survol-depot').forEach((el) => el.classList.remove('survol-depot'));
   montrerEmpreinte(sous);
   effacerFleches();
-  const i = v && sous ? intentionSur(v, sous) : null;
+  const i = v && sous ? intentionSur(v, sous, point) : null;
   if (!v || !sous || !i) { prevision.classList.remove('visible'); return; }
   sous.classList.add('survol-depot');
   const a = i.action;
   const r = sous.getBoundingClientRect();
+  if (i.puis && a.type === 'deplacer' && g.origine) {
+    // Avancer puis attaquer : le double se pose sur la case d'approche, une flèche verte y mène, une rouge en repart.
+    const etape = zoneDe({ ...a.vers, l: v.pions.find((p) => p.uid === g.uid)?.largeur ?? 1 });
+    const but: Zone = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.height / 2 };
+    if (etape) {
+      g.aimant = { x: etape.x, y: etape.y };
+      app.querySelector(`.case[data-x="${a.vers.x}"][data-y="${a.vers.y}"]`)?.classList.add('survol-depot');
+      tracer([{ de: g.origine, vers: etape, genre: 'deplacement' }, { de: etape, vers: but, genre: 'attaque' }], [], true);
+    }
+    const prevues = prevoir(v, a, i.puis);
+    prevision.innerHTML = `<strong>${echapper(i.titre)}</strong>${prevues.map((l) => `<span>${l}</span>`).join('')}${prevues.length ? '' : '<span>Aucun dégât prévu.</span>'}`;
+    placer(prevision, but.x, but.y, but.r + 14);
+    prevision.classList.add('visible');
+    return;
+  }
   let zone: Zone | null = null;
   if (a.type === 'deplacer') zone = zoneDe({ ...a.vers, l: v.pions.find((p) => p.uid === g.uid)?.largeur ?? 1 });
   else if (a.type === 'jouer_carte' && a.case) zone = zoneDe({ ...a.case, l: indications(v).largeurPose });
@@ -2590,12 +2858,12 @@ function lacherGlisse(ou: Point | null): void {
   document.body.classList.remove('glisse-en-cours');
   prevision.classList.remove('visible');
   effacerFleches();
-  app.querySelectorAll('.survol-depot, .empreinte').forEach((el) => el.classList.remove('survol-depot', 'empreinte'));
+  app.querySelectorAll('.survol-depot, .empreinte, .atteignable').forEach((el) => el.classList.remove('survol-depot', 'empreinte', 'atteignable'));
   ignorerClic = true;
   setTimeout(() => { ignorerClic = false; }, 60);
   const v = message?.vue;
   const cible = ou ? cibleSous(ou.x, ou.y) : null;
-  const i = v && cible ? intentionSur(v, cible) : null;
+  const i = v && cible ? intentionSur(v, cible, g.type === 'pion' && ou ? ou : undefined) : null;
   if (i?.action.type === 'attaquer') {
     // Le pion n'a pas bougé : son double s'efface, l'attaque part du vrai jeton.
     const f = g.fantome;
@@ -2603,7 +2871,7 @@ function lacherGlisse(ou: Point | null): void {
     void envoyer(i.action);
     return;
   }
-  if (i) { poserFantome(g, i.action, g.aimant ?? { x: g.x, y: g.y }); return; }
+  if (i) { poserFantome(g, i.action, g.aimant ?? { x: g.x, y: g.y }, i.puis); return; }
   // Un sort lâché sur le plateau : il est joué (s'il demande une cible, le choix suit).
   if (g.sort && v && ou && (document.elementFromPoint(ou.x, ou.y) as HTMLElement | null)?.closest('.table')) {
     poserFantome(g, { type: 'jouer_carte', carte: g.uid, ...xSiBesoin(g.uid) }, { x: g.x, y: g.y });
@@ -2612,8 +2880,11 @@ function lacherGlisse(ou: Point | null): void {
   revenirFantome(g);
 }
 
-/** Dépôt accepté : le double se pose à plat sur sa case, puis l'action part ; il reste là jusqu'au rendu suivant. */
-function poserFantome(g: Glisse, action: Intention, but: Point): void {
+/**
+ * Dépôt accepté : le double se pose à plat sur sa case, puis l'action part ; il reste là jusqu'au rendu suivant.
+ * `puis` : action envoyée ensuite si la première est acceptée (attaque après le déplacement).
+ */
+function poserFantome(g: Glisse, action: Intention, but: Point, puis?: Intention): void {
   const f = g.fantome!;
   f.classList.add('pose');
   const fin = placeFantome(g, but.x, but.y, 0, 1);
@@ -2624,11 +2895,28 @@ function poserFantome(g: Glisse, action: Intention, but: Point): void {
   const d = depot;
   d.minuteur = window.setTimeout(async () => {
     const accepte = await envoyer(action);
+    if (accepte && puis) void enchainer(puis);
     if (depot !== d) return;
     // Refusé : le double disparaît et le plateau est redessiné. Accepté : il attend le message du serveur, pas plus de 3 s.
     if (!accepte) { retirerDepot(); rendre(); return; }
     d.minuteur = window.setTimeout(() => { if (depot === d) { retirerDepot(); rendre(); } }, 3000);
   }, duree);
+}
+
+/**
+ * Seconde action d'un geste « avancer et attaquer » : elle part un instant après le déplacement, s'il s'est passé comme
+ * prévu (pas de choix à faire, le pion est toujours là et sa cible aussi, toujours à sa portée).
+ */
+async function enchainer(action: Intention): Promise<void> {
+  await new Promise((r) => setTimeout(r, session?.local ? 220 : 120));
+  // En ligne, l'état d'après le déplacement arrive par le flux : on l'attend un peu avant de vérifier.
+  for (let i = 0; i < 20 && depot; i++) await new Promise((r) => setTimeout(r, 50));
+  const v = message?.vue;
+  if (!v || v.resultat || v.decision || action.type !== 'attaquer') return;
+  const possibles = ciblesPossibles(etatVue(v), action.pion);
+  const ok = 'pion' in action.cible ? possibles.pions.includes(action.cible.pion) : 'batiment' in action.cible ? possibles.batiments.includes(action.cible.batiment) : false;
+  if (ok) void envoyer(action);
+  else notifier("L'attaque n'est plus possible après ce déplacement.");
 }
 
 /** Avant le rendu qui suit un dépôt : le jeton posé part de l'endroit où il a été lâché, sans voler ni réapparaître. */
@@ -2724,6 +3012,7 @@ const ENTREES: [string, (el: HTMLElement) => string][] = [
   ['.surcouche, .draft', () => cleSurcouche],
   ['.cartes-draft .porte-carte', (el) => `${cleSurcouche}:${el.querySelector<HTMLElement>('[data-uid]')?.dataset.uid ?? el.style.getPropertyValue('--i')}`],
   ['.grand-deck', (el) => `${cleSurcouche}:${el.dataset.deck}`],
+  ['.paquet, .paquet .moitie, .paquet .eclat-paquet', () => cleSurcouche],
   ['.bandeau-choix', (el) => el.querySelector('h2')?.textContent ?? ''],
   ['.panneau-partie, .panneau', () => panneau?.genre ?? ''],
   ['.tiroir', () => 'bac'],
@@ -2747,6 +3036,11 @@ function calmerEntrees(): void {
 /** Après chaque rendu : animations d'entrée calmées, textes des cartes ajustés, survol en cours retracé, chrono remis à l'heure. */
 function apresRendu(): void {
   calmerEntrees();
+  const paquet = app.querySelector<HTMLElement>('.paquet:not(.deja-la)');
+  if (paquet && paquet.dataset.cle !== paquetSonne) {
+    paquetSonne = paquet.dataset.cle ?? '';
+    jouerSonPaquet(paquet.classList.contains('tirage-epique') ? 2 : paquet.classList.contains('tirage-rare') ? 1 : 0);
+  }
   ajusterTextes(app);
   const s = survole;
   survole = null;

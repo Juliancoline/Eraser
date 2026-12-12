@@ -184,16 +184,60 @@ export function casesPortee(etat: Etat, p: Pion): Case[] {
   return resultat;
 }
 
+/** Rangée (hors plateau) où se trouvent les bâtiments d'un joueur : une rangée de plus, derrière sa rangée 1. */
+export const rangeeBatiments = (joueur: IdJoueur) => (joueur === 0 ? -1 : TAILLE);
+
 /**
- * Bâtiments adverses attaquables : un pion sur la dernière rangée du plateau côté adverse attaque le bâtiment
- * de sa colonne, s'il a une portée verticale (interprétation de « avec sa portée normale »). Une portée « L » n'a
- * pas de composante verticale : elle n'atteint pas la rangée de bâtiments.
+ * Colonnes de la rangée de bâtiments adverse que ce pion atteint par une attaque (option batimentsAPortee) : la
+ * rangée de bâtiments compte comme une rangée de plus du plateau. Mêmes règles que pour un pion : ligne droite arrêtée
+ * au premier pion (sauf Rayon X, et sauf un pion allié par-dessus lequel on tire), distance minimale, saut en L.
+ */
+export function colonnesBatimentsAPortee(etat: Etat, p: Pion): number[] {
+  const m = p.portee;
+  if (m.cases === 0) return [];
+  const yBat = rangeeBatiments(adversaire(p.proprietaire));
+  const colonnes = new Set<number>();
+  for (const origine of casesDu(p)) {
+    for (const [dx, dy] of m.directions) {
+      if (m.saut) {
+        if (origine.y + dy === yBat && origine.x + dx >= 0 && origine.x + dx < TAILLE) colonnes.add(origine.x + dx);
+        continue;
+      }
+      // Seules les directions qui vont vers la rangée de bâtiments l'atteignent, au bout de n pas.
+      const n = (yBat - origine.y) / dy;
+      if (dy === 0 || n < 1 || n > m.cases || n < (m.min ?? 1)) continue;
+      const colonne = origine.x + dx * n;
+      if (colonne < 0 || colonne >= TAILLE) continue;
+      let libre = true;
+      for (let i = 1; i < n && libre; i++) {
+        const x = origine.x + dx * i, y = origine.y + dy * i;
+        if (etat.options.caseDetruiteBloqueTir && estDetruite(etat, x, y)) libre = false;
+        const q = pionEn(etat, x, y);
+        if (q && q !== p && arreteLeTir(p, q)) libre = false;
+      }
+      if (libre) colonnes.add(colonne);
+    }
+  }
+  return [...colonnes];
+}
+
+/**
+ * Bâtiments adverses attaquables. Règle en vigueur (option batimentsAPortee, demande de Julian du 12/12/2026) : tout
+ * bâtiment à portée du pion, la rangée de bâtiments comptant comme une rangée de plus derrière la dernière rangée du
+ * plateau. Ancienne règle (option à false) : un pion sur la dernière rangée adverse attaque le bâtiment de sa colonne,
+ * s'il a une portée verticale.
  */
 export function ciblesBatiments(etat: Etat, p: Pion): Batiment[] {
   if (p.interdits.includes('attaquer')) return [];
+  const adverses = etat.batiments.filter((b) => b.proprietaire !== p.proprietaire);
+  if (!adverses.length) return [];
+  if (etat.options.batimentsAPortee) {
+    const colonnes = colonnesBatimentsAPortee(etat, p);
+    return adverses.filter((b) => colonnes.includes(b.colonne));
+  }
   if (p.y !== rangeeAbsolue(p.proprietaire, TAILLE) || p.portee.cases < 1 || !aDirectionVerticale(p.portee)) return [];
   const colonnes = casesDu(p).map((c) => c.x);
-  return etat.batiments.filter((b) => b.proprietaire !== p.proprietaire && colonnes.includes(b.colonne));
+  return adverses.filter((b) => colonnes.includes(b.colonne));
 }
 
 /** Les 4 cases en croix autour d'un pion (hors ses propres cases). */

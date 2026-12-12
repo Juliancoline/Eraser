@@ -10,7 +10,7 @@ import { DECKS } from '../moteur/types.ts';
 import type { Deck, Modele, MotCle, Mouvement } from '../moteur/types.ts';
 import type { VuePion } from '../moteur/vue.ts';
 import {
-  cleFamilles, dosSvg, ENCRE, gemme, grille, iconeMotCle, installerDessins, medaillonAttaque, medaillonVie, MOTS_CLES, OR_CLAIR, ornement,
+  cleFamilles, dosSvg, ENCRE, gemme, grille, iconeMotCle, installerDessins, lisereRarete, medaillonAttaque, medaillonVie, MOTS_CLES, OR_CLAIR, ornement,
   PARCHEMIN, PARCHEMIN_CLAIR, PARCHEMIN_FONCE, pastille, piece, ROUGE, sceau, SEPIA, svg, VERT,
 } from './dessin.ts';
 import type { Famille } from './dessin.ts';
@@ -254,6 +254,7 @@ function dessinCarte(f: Fiche, o: OptionsCarte): string {
     if (n !== undefined) s += `<g data-info="${n} faveur${n === 1 ? '' : 's'} ${NOMS_DECKS[d]}.">${sceau(30, 32 + rang++ * 36, 16, d, n)}</g>`;
   }
   if (f.coutDollars) s += `<g data-info="${f.coutDollars} $ (pièces d'or).">${piece(30, 32 + rang * 36, 16, f.coutDollars)}</g>`;
+  s += lisereRarete(f.rarete);
   return svg('0 0 320 448', s, 'dessin-carte');
 }
 

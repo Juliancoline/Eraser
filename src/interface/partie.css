@@ -43,12 +43,13 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .portrait.actif .matiere { box-shadow: 0 0 0 1px var(--ui-or-clair), 0 0 .9rem var(--lueur-or); animation: souffle 2.6s ease-in-out infinite; }
 .portrait.actif .identite { color: var(--ui-or-clair); }
 @keyframes souffle { 50% { box-shadow: 0 0 0 1px var(--ui-or-clair), 0 0 1.5rem var(--lueur-or); } }
-.portrait .ressources { display: inline-flex; align-items: center; gap: .45rem; }
-.portrait .ressource { display: inline-grid; place-items: center; transition: opacity .3s ease, filter .3s ease; }
-.portrait .ressource .icone-ressource { width: 1.75rem; height: 1.75rem; vertical-align: 0; filter: drop-shadow(0 .12rem .2rem rgba(0, 0, 0, .7)); }
-.portrait .ressource.vide { opacity: .42; filter: saturate(.6); }
-.portrait .ressource.res-dollars { margin-right: .45rem; }
-.portrait .ressource.res-rerolls { margin-left: .45rem; }
+/* Les ressources sont à droite du plateau (.bloc-ressources) ; dans le portrait seulement sur un écran étroit. */
+.portrait .ressources { display: none; align-items: center; gap: .45rem; }
+.ressource { display: inline-grid; place-items: center; transition: opacity .3s ease, filter .3s ease; }
+.ressource .icone-ressource { width: 1.75rem; height: 1.75rem; vertical-align: 0; filter: drop-shadow(0 .12rem .2rem rgba(0, 0, 0, .7)); }
+.ressource.vide { opacity: .42; filter: saturate(.6); }
+.ressource.res-dollars { margin-right: .45rem; }
+.ressource.res-rerolls { margin-left: .45rem; }
 .portrait .compte-main { font-style: italic; color: var(--ui-texte-secondaire); font-size: .95rem; white-space: nowrap; }
 .portrait .puce { font-size: .82rem; }
 .portrait .puce.effets { color: var(--ui-or); cursor: help; }
@@ -56,8 +57,6 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .portrait.moi, .barre-joueur > .portrait { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: .7rem; padding: 0 0 1.5rem 2.6rem; flex-wrap: wrap; align-content: flex-start; }
 .barre-joueur > .portrait .identite { font-size: 1.55rem; }
 .barre-joueur > .portrait .matiere { width: 1.8rem; height: 1.8rem; }
-.barre-joueur > .portrait .ressource .icone-ressource { width: 2.3rem; height: 2.3rem; }
-.barre-joueur > .portrait .ressources { gap: .55rem; }
 
 .etat-partie { display: flex; align-items: baseline; gap: .9rem; margin-left: auto; white-space: nowrap; }
 .etat-partie .tour-courant { font-family: var(--police-titre); font-size: 1.05rem; letter-spacing: .14em; color: var(--ui-texte-secondaire); }
@@ -83,7 +82,21 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 /* ------------------------------------------------------------------ colonne de gauche : carte sélectionnée, dernières actions */
 .colonne { grid-row: 2; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: clip; }
 .colonne.gauche { grid-column: 1; align-items: flex-start; gap: 1.3rem; padding: .6rem 1.6rem 0 2.6rem; }
-.colonne.droite { grid-column: 3; align-items: flex-end; gap: 1.6rem; padding: 1rem 2.6rem 0 1.6rem; }
+.colonne.droite { grid-column: 3; align-self: center; height: var(--h-table); align-items: stretch; gap: 0; padding: 0 2.6rem 0 0; overflow: visible; }
+/*
+  Ressources de chaque joueur, contre le plateau, à la hauteur de sa rangée de bâtiments (mêmes proportions que
+  .rangee-batiments : 8,571 % de la hauteur de la table, à 4,29 % du haut et à 86,67 %).
+*/
+.bloc-ressources { --h-rangee: calc(var(--h-table) * .08571); flex: none; height: var(--h-rangee); display: flex; align-items: center; gap: .7rem; padding-left: 1.1rem; }
+.bloc-ressources.lui { margin-top: calc(var(--h-table) * .042857); }
+.bloc-ressources.moi { margin-bottom: calc(var(--h-table) * .04762); }
+.bloc-ressources .matiere { width: 1.05rem; height: 1.05rem; border-radius: 50%; flex: none; border: 1px solid var(--encre); box-shadow: 0 0 0 1px var(--filet), 0 .15rem .4rem #000; cursor: help; }
+.bloc-ressources .matiere.ivoire { background: var(--pion-ivoire); }
+.bloc-ressources .matiere.ebene { background: var(--pion-ebene); }
+.bloc-ressources .ressources { display: inline-flex; align-items: center; gap: clamp(.3rem, .6vw, .6rem); height: 100%; }
+.bloc-ressources .ressource .icone-ressource { --t: clamp(1.7rem, calc(var(--h-rangee) * .86), 3rem); width: var(--t); height: var(--t); }
+.bloc-ressources.lui .ressource .icone-ressource { --t: clamp(1.6rem, calc(var(--h-rangee) * .74), 2.5rem); }
+.milieu-droite { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: clamp(.5rem, 2.5cqh, 1.4rem); padding: .4rem 0 .4rem 1.6rem; container-type: size; }
 .fente-carte { --l-fente: min(21rem, 100%, calc((var(--h-table) - 9.5rem) * 320 / 448)); width: var(--l-fente); flex: none; display: flex; flex-direction: column; gap: .6rem; }
 .fente { position: relative; width: 100%; aspect-ratio: 320 / 448; }
 .fente > .carte-jeu { animation: poser-carte .32s var(--aisance) both; cursor: zoom-in; box-shadow: 0 .3rem .7rem rgba(0, 0, 0, .6), 0 1rem 2.4rem rgba(0, 0, 0, .5), 0 0 2.6rem rgba(201, 169, 106, .12); }
@@ -120,7 +133,8 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .dernieres-actions .journal p.tour { margin-top: .35rem; font-family: var(--police-titre); letter-spacing: .1em; color: var(--ui-or); font-size: .88rem; }
 
 /* ------------------------------------------------------------------ colonne de droite : pioches, cimetières */
-.pioches, .cimetieres { width: min(15.5rem, 100%); }
+/* Entre les deux blocs de ressources, les piles se réduisent si la hauteur manque (2 rangées de piles + le reste ≈ 11 rem). */
+.pioches, .cimetieres { width: min(15.5rem, 100%, max(9rem, (100cqh - 11.5rem) / 1.4 + 2.9rem)); }
 .pioches .piles { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2.1rem; padding: .3rem .6rem 0 .2rem; }
 .pile { position: relative; padding: 0; border: 0; background: none; display: block; transition: transform .22s var(--aisance), filter .22s ease; }
 .pile .dos-carte { box-shadow: .14rem .14rem 0 #0b0807, .3rem .3rem 0 rgba(11, 8, 7, .85), .46rem .46rem 0 rgba(11, 8, 7, .6), .3rem .6rem 1.2rem rgba(0, 0, 0, .6); }
@@ -134,7 +148,7 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .pile.choisissable:hover { transform: translateY(-.3rem) scale(1.04); filter: brightness(1.12); }
 .pile.en-cours { filter: brightness(1.15) drop-shadow(0 0 .8rem var(--lueur-or)); }
 @keyframes appel-pile { 50% { filter: drop-shadow(0 0 .7rem var(--lueur-or)); } }
-.cimetieres { display: flex; flex-direction: column; gap: .5rem; padding-top: 1.1rem; border-top: 1px solid var(--filet-doux); }
+.cimetieres { display: flex; flex-direction: column; gap: .3rem; padding-top: .6rem; border-top: 1px solid var(--filet-doux); }
 .cimetiere { display: flex; align-items: center; gap: .6rem; padding: .15rem 0; background: none; border: 0; text-align: left; font-size: 1.05rem; color: var(--ui-texte); transition: color .15s ease, transform .2s var(--aisance); }
 .cimetiere b { font-weight: 700; }
 .cimetiere .icone-crane { width: 1.35rem; height: 1.35rem; flex: none; }
@@ -143,8 +157,14 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 
 /* ------------------------------------------------------------------ la table : plateau gravé et niches des bâtiments */
 .centre { grid-column: 2; grid-row: 2; display: grid; place-items: center; min-width: 0; min-height: 0; }
+/* Cadre de la table : agrandie à la molette, la table y glisse comme derrière une fenêtre (main.ts, « zoom du plateau »). */
+.cadre-table { position: relative; width: var(--l-table); height: var(--h-table); border-radius: 1.8%; }
+.cadre-table.zoome { overflow: clip; box-shadow: 0 0 0 1px #0b0807, 0 0 0 2px var(--filet), 0 0 3.2rem rgba(201, 169, 106, .16), 0 1.4rem 3rem rgba(0, 0, 0, .75); }
+.cadre-table.zoome .case:not(.deplacement, .pose, .option, .cible-case) { cursor: grab; }
+.zoom-plateau { position: absolute; right: .5rem; top: .5rem; z-index: 8; display: flex; align-items: center; gap: .6rem; padding: .25rem .35rem .25rem .8rem; border-radius: 4px; font-weight: 700; font-feature-settings: 'lnum'; color: var(--ui-or-clair); background: rgba(26, 23, 20, .94); border: 1px solid var(--filet); box-shadow: 0 .3rem .9rem #000; }
+.zoom-plateau span { cursor: help; }
 .table {
-  position: relative; width: var(--l-table); height: var(--h-table); border-radius: 1.8%; container-type: size;
+  position: relative; width: 100%; height: 100%; border-radius: 1.8%; container-type: size; transform-origin: 0 0;
   background: var(--plateau) center / 100% 100% no-repeat, #1e1b18;
   box-shadow: 0 0 0 1px #0b0807, 0 0 3.2rem rgba(201, 169, 106, .16), 0 0 9rem rgba(201, 169, 106, .09), 0 1.4rem 3rem rgba(0, 0, 0, .75);
   transition: box-shadow .8s ease;
@@ -211,7 +231,12 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 @keyframes viser { 50% { box-shadow: 0 0 0 .9cqw #e8b4a8, 0 0 4cqw 1.4cqw rgba(176, 64, 74, .95); } }
 .pion.option::after, .emplacement.option::after { opacity: 1; box-shadow: 0 0 0 .65cqw var(--ui-or-clair), 0 0 3cqw 1cqw var(--lueur-or); animation: choisir 1.4s ease-in-out infinite; }
 @keyframes choisir { 50% { box-shadow: 0 0 0 .95cqw #fff4dc, 0 0 4.4cqw 1.6cqw var(--lueur-or); } }
-.pion.survol-portee::after { opacity: 1; box-shadow: 0 0 0 .4cqw rgba(176, 64, 74, .85); }
+.pion.survol-portee::after, .emplacement.survol-portee::after { opacity: 1; box-shadow: 0 0 0 .4cqw rgba(176, 64, 74, .85); }
+.emplacement.survol-portee:not(.occupe) { background: repeating-linear-gradient(45deg, rgba(176, 64, 74, .5) 0 .5cqw, transparent .5cqw 1.5cqw); box-shadow: inset 0 0 0 .3cqw rgba(176, 64, 74, .75); }
+/* Pendant un glissement : cible qu'on peut attaquer en avançant d'abord (on lâche le pion directement dessus). */
+.pion.atteignable, .emplacement.atteignable { cursor: crosshair; }
+.pion.atteignable::after, .emplacement.atteignable::after { opacity: 1; box-shadow: 0 0 0 .45cqw rgba(212, 106, 106, .7); outline: .35cqw dashed #e8b4a8; outline-offset: .5cqw; animation: viser 1.6s ease-in-out infinite; }
+.pion.atteignable.survol-depot::after, .emplacement.atteignable.survol-depot::after { box-shadow: 0 0 0 .9cqw #e8b4a8, 0 0 4cqw 1.4cqw rgba(176, 64, 74, .95); outline: none; animation: none; }
 .pion.survol-deplacement::after { opacity: 1; box-shadow: 0 0 0 .5cqw rgba(143, 178, 106, .95); }
 .pion.survol-depot::after, .emplacement.survol-depot::after { opacity: 1; box-shadow: 0 0 0 .9cqw #fff4dc, 0 0 4.4cqw 1.6cqw var(--lueur-or); }
 .pion .passager { position: absolute; right: -2%; top: -6%; z-index: 3; width: 34%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; font-size: 3cqw; background: var(--ui-puce); color: var(--ui-or-clair); border: 1px solid var(--filet); }
@@ -319,6 +344,53 @@ body.glisse-en-cours .place-main { pointer-events: none; }
 .cartes-draft .porte-carte { animation: retourner .55s var(--aisance) both; animation-delay: calc(var(--i, 0) * 90ms); transition: transform .22s var(--aisance); }
 @keyframes retourner { from { opacity: 0; transform: translateY(2rem) rotateY(70deg) scale(.9); } }
 .cartes-draft .porte-carte:has(.a-choisir):hover { transform: translateY(-.6rem); }
+/*
+  Ouverture du paquet à la pioche (main.ts, draftPioche) : le paquet, au dos du deck, arrive et tremble, se déchire en
+  deux dans un éclat, puis les cartes en sortent une à une. Rien ne reste du paquet une fois l'animation finie (état de
+  base invisible) : un rendu suivant, qui coupe les animations d'entrée, ne le fait pas réapparaître.
+*/
+.scene-pioche { position: relative; }
+.paquet { position: absolute; left: 50%; top: 50%; z-index: 5; width: min(12.5rem, 34vh); aspect-ratio: 320 / 448; translate: -50% -50%; pointer-events: none; animation: paquet-trembler 1.15s ease-in-out both; }
+.paquet .moitie { position: absolute; inset: 0; opacity: 0; filter: drop-shadow(0 1rem 1.6rem #000); }
+.paquet .moitie.haut { clip-path: polygon(0 0, 100% 0, 100% 41%, 88% 37%, 75% 43%, 62% 38%, 50% 44%, 38% 39%, 25% 45%, 12% 40%, 0 44%); animation: paquet-haut 1.15s cubic-bezier(.5, 0, .7, .4) both; }
+.paquet .moitie.bas { clip-path: polygon(0 44%, 12% 40%, 25% 45%, 38% 39%, 50% 44%, 62% 38%, 75% 43%, 88% 37%, 100% 41%, 100% 100%, 0 100%); animation: paquet-bas 1.15s cubic-bezier(.5, 0, .7, .4) both; }
+.paquet .eclat-paquet { position: absolute; left: 50%; top: 42%; width: 260%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0; background: radial-gradient(circle, #fff4dc 0, rgba(244, 221, 150, .7) 16%, rgba(201, 169, 106, .22) 40%, transparent 64%); animation: paquet-eclat 1.15s ease-out both; }
+.paquet.tirage-rare .eclat-paquet { background: radial-gradient(circle, #fff 0, rgba(242, 244, 245, .8) 18%, rgba(185, 193, 199, .3) 42%, transparent 66%); }
+.paquet.tirage-epique .eclat-paquet { width: 340%; background: radial-gradient(circle, #fff 0, rgba(244, 221, 150, .95) 20%, rgba(196, 154, 62, .4) 46%, transparent 68%); }
+@keyframes paquet-trembler { 0% { transform: scale(.55) rotate(-5deg); } 16% { transform: scale(1.04); } 26% { transform: rotate(-3.5deg); } 34% { transform: rotate(3.5deg) scale(1.05); } 42% { transform: rotate(-3deg) scale(1.07); } 50% { transform: rotate(2deg) scale(1.1); } 56%, 100% { transform: scale(1.1); } }
+@keyframes paquet-haut { 0% { opacity: 0; } 12%, 56% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(-22%, -70%) rotate(-19deg); } }
+@keyframes paquet-bas { 0% { opacity: 0; } 12%, 56% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(14%, 46%) rotate(11deg); } }
+@keyframes paquet-eclat { 0%, 50% { opacity: 0; scale: .15; } 62% { opacity: 1; scale: .75; } 100% { opacity: 0; scale: 1.5; } }
+.draft-pioche:not(.deja-vu) .cartes-draft .porte-carte { animation: sortir-du-paquet .62s var(--aisance) both; animation-delay: calc(.68s + var(--i, 0) * 120ms); }
+@keyframes sortir-du-paquet { from { opacity: 0; transform: translateX(calc(((var(--n, 3) - 1) / 2 - var(--i, 0)) * 108%)) translateY(-3%) scale(.45) rotateY(75deg); } 55% { opacity: 1; } }
+/*
+  Carte rare ou épique tirée : un halo derrière la carte (argent, ou rayons d'or qui tournent) et un reflet qui la
+  traverse quand elle sort du paquet ; le halo reste ensuite, plus doux.
+*/
+.draft-pioche .porte-carte { isolation: isolate; }
+.porte-carte.tirage-rare::before, .porte-carte.tirage-epique::before { content: ''; position: absolute; z-index: -1; pointer-events: none; animation: halo-tirage 1.5s ease-out both; animation-delay: calc(.95s + var(--i, 0) * 120ms); }
+.porte-carte.tirage-rare::before { inset: -7% -9%; border-radius: 14%; opacity: .6; background: radial-gradient(ellipse at 50% 50%, rgba(242, 244, 245, .75), rgba(185, 193, 199, .34) 52%, transparent 72%); }
+.porte-carte.tirage-epique::before {
+  left: 50%; top: 50%; width: 175%; aspect-ratio: 1; margin: -87.5% 0 0 -87.5%; border-radius: 50%; opacity: .8;
+  background: repeating-conic-gradient(from 0deg, rgba(244, 221, 150, .5) 0 5deg, rgba(196, 154, 62, 0) 5deg 15deg), radial-gradient(circle, rgba(244, 221, 150, .55), transparent 62%);
+  -webkit-mask-image: radial-gradient(circle, #000 34%, transparent 70%); mask-image: radial-gradient(circle, #000 34%, transparent 70%);
+  animation: halo-tirage 1.5s ease-out both, rayons-tirage 28s linear infinite; animation-delay: calc(.95s + var(--i, 0) * 120ms), 0s;
+}
+.porte-carte.tirage-rare::after, .porte-carte.tirage-epique::after {
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: 4.69% / 3.35%; opacity: 0;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .7) 50%, transparent 62%) 130% 0 / 250% 100% no-repeat;
+  animation: reflet-tirage .95s ease-out both; animation-delay: calc(1.15s + var(--i, 0) * 120ms);
+}
+.porte-carte.tirage-epique::after { background-image: linear-gradient(105deg, transparent 34%, rgba(255, 244, 220, .85) 50%, transparent 66%); animation-iteration-count: 2; }
+@keyframes halo-tirage { 0% { opacity: 0; scale: .55; } 35% { opacity: 1; scale: 1.22; } }
+@keyframes rayons-tirage { to { rotate: 360deg; } }
+@keyframes reflet-tirage { 0% { opacity: 1; background-position: 130% 0; } 90% { opacity: 1; } 100% { opacity: 0; background-position: -60% 0; } }
+/* Carte déjà à l'écran au rendu précédent, ou paquet déjà ouvert : ni halo qui repart, ni reflet. */
+.porte-carte.deja-la::before, .porte-carte.deja-la::after, .draft-pioche.deja-vu .porte-carte::before, .draft-pioche.deja-vu .porte-carte::after { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .paquet { display: none; }
+  .draft-pioche .cartes-draft .porte-carte, .porte-carte.tirage-rare::before, .porte-carte.tirage-epique::before, .porte-carte.tirage-rare::after, .porte-carte.tirage-epique::after { animation: none !important; }
+}
 .carte-jeu.a-choisir { transition: box-shadow .2s ease; }
 .porte-carte:hover .carte-jeu.a-choisir { box-shadow: 0 0 0 .14rem var(--ui-or-clair), 0 0 2.4rem var(--lueur-or), 0 1rem 2.4rem #000; }
 .decks-grands { display: grid; grid-template-columns: repeat(4, minmax(0, 11rem)); gap: 2.2rem; padding: 1.2rem 0 .4rem; }
@@ -483,6 +555,9 @@ body.glisse-en-cours .place-main { pointer-events: none; }
 @media (max-aspect-ratio: 5 / 4) {
   .partie { --h-bas: 19.5rem; --h-main: 13rem; --h-table: min(calc(100vh - var(--h-haut) - var(--h-bas)), calc((100vw - 2rem) * 1.2805)); }
   .colonne, .main-adverse { display: none; }
+  .portrait .ressources { display: inline-flex; }
+  .barre-joueur > .portrait .ressource .icone-ressource { width: 2.3rem; height: 2.3rem; }
+  .barre-joueur > .portrait .ressources { gap: .55rem; }
   .barre-adverse { padding: 0 1rem; gap: .8rem; }
   .barre-adverse .portrait { flex-wrap: nowrap; white-space: nowrap; }
   .barre-joueur { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: var(--h-main) minmax(0, 1fr); }

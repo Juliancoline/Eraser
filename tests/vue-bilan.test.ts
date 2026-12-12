@@ -71,7 +71,7 @@ describe('Vue : dos de la main (dosMain)', () => {
   });
 
   it('est triée dans l’ordre des decks, puis les cartes d’origine inconnue (« universelles »)', () => {
-    let e = partieLancee(1, { bacASable: true });
+    let e = partieLancee(1, { bacASable: true, tailleMainMax: 10 });
     // Carte du bac à sable d'abord, puis pioches dans Renanda, Héra et Filitus, sur trois tours du joueur 0.
     e = jouer(e, bac(0, { op: 'main', modele: 'hera-guerrier', pour: 0 }));
     for (const deck of ['renanda', 'hera', 'filitus'] as const) {

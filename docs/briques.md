@@ -101,7 +101,7 @@ Ajoutées le 12/12/2026 pour les cartes modifiées par Julian. Chacune a ses tes
 
 ### Attaque en L
 
-Une portée `L` (comme le déplacement du cavalier) vise les pions adverses situés à un saut de cavalier, par-dessus les pions : il n'y a pas de ligne de tir, donc ni pion interposé ni Muraille ne la gêne. Rien à écrire dans la traduction : le moteur lit la portée de la carte. Riposte et Explosif s'appliquent comme pour toute attaque. « À sa portée » (`zone: "portee"`) désigne alors les 8 cases du saut. Une portée en L ne permet pas d'attaquer la rangée de bâtiments, et un bonus de portée ne la change pas.
+Une portée `L` (comme le déplacement du cavalier) vise les pions adverses situés à un saut de cavalier, par-dessus les pions : il n'y a pas de ligne de tir, donc ni pion interposé ni Muraille ne la gêne. Rien à écrire dans la traduction : le moteur lit la portée de la carte. Riposte et Explosif s'appliquent comme pour toute attaque. « À sa portée » (`zone: "portee"`) désigne alors les 8 cases du saut. Depuis la règle des bâtiments à portée (12/12/2026, option `batimentsAPortee`), un saut en L qui aboutit dans la rangée de bâtiments adverse permet d'attaquer le bâtiment de cette colonne ; un bonus de portée ne change pas une portée en L.
 
 ### Jetons
 

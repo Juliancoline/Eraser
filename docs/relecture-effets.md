@@ -8,10 +8,10 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 | --- | --- | --- | --- | --- |
 | Khim Tay | 52 | 40 | 11 | 1 |
 | Héra | 52 | 42 | 7 | 3 |
-| Filitus | 52 | 42 | 9 | 1 |
+| Filitus | 52 | 43 | 8 | 1 |
 | Renanda | 52 | 33 | 18 | 1 |
 | Universelles | 16 | 16 | 0 | 0 |
-| **Total** | **224** | **173** | **45** | **6** |
+| **Total** | **224** | **174** | **44** | **6** |
 
 Erreurs de vérification : 0. Textes modifiés depuis la traduction : 0.
 
@@ -88,8 +88,6 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Jusqu'au prochain tour » : interprétation retenue, jusqu'au début de votre prochain tour (donc pendant tout le tour adverse). Toutes les cartes adverses coûtent 2 $ de plus, comme le +1 $ d'Erik De Fontaine, avec lequel le surcoût se cumule.
 - **Temple des Dix** (Commun, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus. / Actif : payer 1, 2 ou 3 pour obtenir autant d'une faveurs aléatoire autre que Filitus. »  
   « Payer 1, 2 ou 3 » : interprétation retenue, on paie 1, 2 ou 3 faveurs Filitus et on reçoit autant de faveurs d'un seul autre deck, tiré au hasard parmi Khim Tay, Héra et Renanda.
-- **Trébuchet** (Rare, Pion) — « Passif : Rayon X. / Passif : ses dégâts aux bâtiments sont doublés. »  
-  Avec un déplacement « 1 H », le Trébuchet ne quitte pas sa rangée : il n'atteint la dernière rangée adverse, la seule d'où un pion attaque un bâtiment, que si un effet l'y porte (Repli ordonné). Son doublement ne sert donc presque que contre les pions bâtiments, à 7 ou 8 cases. Doit-il pouvoir viser le bâtiment adverse de sa colonne depuis ses rangées 1 et 2 (la rangée de bâtiments comptant comme une rangée de plus, à 8 et 7 cases) ? Interprétation retenue en attendant : non, la règle d'attaque des bâtiments n'est pas changée.
 - **Mélène - Mère des Natures.** (Épique, Pion) — « Actif : Invoque deux token arbre. / Actif : inflige 3 points de dégâts aux pions et Empereurs adverses situés à 1 case autour de vos jetons Arbre. »  
   Mélène a deux actifs. Interprétation retenue : un seul des deux par tour (comme tout pion, un actif par tour).
 - **Filitu'Hoi** (Épique, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus. / Passif : au début de votre tour, donne +2PV à vos empereurs. »  

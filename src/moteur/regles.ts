@@ -14,7 +14,7 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   dollarsDepart: 2,
   gainParTour: 1,
   deplacementsParTour: 3,
-  tailleMainMax: 10,
+  tailleMainMax: 5,
   cartesRegardees: 3,
   rangeesDeploiement: 2,
   coutAmelioration: { 2: 2, 3: 4 },
@@ -32,6 +32,7 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   bacASable: false,
   entreeParCaseTraversee: true,
   distanceEffets: 'manhattan',
+  batimentsAPortee: true,
 };
 
 export function regles(options: Partial<OptionsRegles> = {}): OptionsRegles {
@@ -45,6 +46,8 @@ export function regles(options: Partial<OptionsRegles> = {}): OptionsRegles {
 export const REGLES_AVANT_RELANCES: Partial<OptionsRegles> = {
   piocheAvantTout: false, faveurALaPioche: 0, faveurMainDepart: false, rerollsDepart: 0, piocheDepartALaSuite: false,
   actifsPionsParTour: null, actifsBatimentsParTour: null, rangeesPionsBatiments: null,
+  // Demande du 12/12/2026 : avant elle, un bâtiment ne s'attaquait que depuis la dernière rangée adverse.
+  batimentsAPortee: false,
 };
 
 /** Options d'une partie sauvegardée : les règles ajoutées depuis reprennent leur ancienne valeur. */
