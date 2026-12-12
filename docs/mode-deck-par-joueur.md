@@ -8,7 +8,7 @@ Règles de la demande de Julian et de ses réponses du 12/12/2026.
 
 | Point | Règle | Option |
 | --- | --- | --- |
-| Construction | Chaque joueur construit son deck : 3 exemplaires au plus d'une même carte commune, 2 d'une rare, 1 d'une épique. Aucune autre limite : nombre de cartes, de divinités, d'épiques ou de cartes universelles libres. | `decksConstruits`, `exemplairesParRarete` |
+| Construction | Chaque joueur construit son deck : de 60 à 80 cartes, 3 exemplaires au plus d'une même carte commune, 2 d'une rare, 1 d'une épique. Aucune autre limite : nombre de divinités, d'épiques ou de cartes universelles libres. | `decksConstruits`, `tailleDeck`, `exemplairesParRarete` |
 | Divinité | À la création du deck, le joueur choisit une divinité. Il gagne 1 faveur de cette divinité au début de chacun de ses tours. Elle donne aussi le dos de ses cartes. | `faveurDiviniteParTour` |
 | Faveurs à la pioche | Aucune : ni à la pioche du tour, ni à la main de départ. Les autres faveurs viennent des bâtiments et des effets des cartes. | `faveurALaPioche: 0`, `faveurMainDepart: false` |
 | Decks | Chaque joueur ne pioche que dans son deck, mélangé au début de la partie. | — |
@@ -26,14 +26,12 @@ L'interface ne propose pas encore ce mode : le choix des decks dans le salon vie
 
 ## Réponses de Julian (12/12/2026)
 
-1. Construction : seulement 3 exemplaires au plus d'une commune, 2 d'une rare, 1 d'une épique. Rien n'empêche un deck plein d'épiques ou de divinités.
+1. Construction : de 60 à 80 cartes ; 3 exemplaires au plus d'une commune, 2 d'une rare, 1 d'une épique. Rien n'empêche un deck plein d'épiques ou de divinités.
 2. Pas de faveur à la pioche. Le joueur choisit une divinité en créant son deck et en gagne 1 faveur au début de chaque tour.
 3. Mulligan libre : chaque carte peut être remplacée une seule fois.
 4. Le premier joueur pioche à son premier tour.
 5. Deck vide : fatigue, les Empereurs perdent 1 PV au début du tour.
 6. Le nouveau sens des Prières et de Scan convient.
-
-Reste à préciser : la taille du deck n'a pas de limite. Faut-il un minimum (par exemple 40 cartes), pour qu'un deck très court ne mette pas l'adversaire en fatigue plus tard que soi ? Un deck court pioche ses meilleures cartes plus souvent, mais tombe en fatigue plus tôt.
 
 ## Cartes à revoir
 

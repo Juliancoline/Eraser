@@ -79,7 +79,7 @@ export function creerPartie(params: { graine: number; options?: Partial<OptionsR
 
 /**
  * Mode « un deck par joueur » : les deux decks sont vérifiés (cartes connues, pas de carte Récompense, exemplaires
- * permis par rareté), créés et mélangés dans l'ordre des joueurs. Une carte n'y a pas d'origine : son dos est celui de
+ * permis par rareté, nombre de cartes), créés et mélangés dans l'ordre des joueurs. Une carte n'y a pas d'origine : son dos est celui de
  * la divinité du deck (vue.ts).
  */
 function creerDecksConstruits(etat: Etat, decks: [DeckConstruit, DeckConstruit]): void {
@@ -88,7 +88,7 @@ function creerDecksConstruits(etat: Etat, decks: [DeckConstruit, DeckConstruit])
     const nom = `Le deck du joueur ${j + 1}`;
     const ids = deck?.cartes;
     if (!Array.isArray(ids) || ids.length === 0) throw new ErreurRegle(`${nom} est vide.`);
-    if (ids.length > 200) throw new ErreurRegle(`${nom} a plus de 200 cartes.`);
+    if (ids.length > 500) throw new ErreurRegle(`${nom} a plus de 500 cartes.`);
     if (!DECKS.includes(deck.divinite)) throw new ErreurRegle(`${nom} n'a pas de divinité.`);
     const compte = new Map<string, number>();
     for (const id of ids) {
@@ -100,6 +100,8 @@ function creerDecksConstruits(etat: Etat, decks: [DeckConstruit, DeckConstruit])
       if (n > max) throw new ErreurRegle(`${nom} a plus de ${max} exemplaire${max > 1 ? 's' : ''} de ${m.nom} (${m.rarete.toLowerCase()}).`);
       compte.set(id, n);
     }
+    const { min, max } = etat.options.tailleDeck;
+    if (ids.length < min || ids.length > max) throw new ErreurRegle(`${nom} a ${ids.length} cartes : il en faut de ${min} à ${max}.`);
     const pile: Carte[] = ids.map((id) => ({ uid: uid(etat, 'c'), modele: id }));
     melanger(etat, pile);
     return pile;

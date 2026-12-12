@@ -416,6 +416,8 @@ export interface OptionsRegles {
   decksConstruits: [DeckConstruit, DeckConstruit] | null;
   /** Mode « un deck par joueur » : chaque joueur peut une fois remplacer les cartes de sa main de départ qu'il veut. */
   mulligan: boolean;
+  /** Mode « un deck par joueur » : nombre de cartes d'un deck, au moins et au plus (60 à 80, demande de Julian du 12/12/2026). */
+  tailleDeck: { min: number; max: number };
   /** Mode « un deck par joueur » : exemplaires d'une même carte permis dans un deck, selon sa rareté. */
   exemplairesParRarete: Record<string, number>;
   /** Mode « un deck par joueur » : faveurs de la divinité du deck gagnées au début de chaque tour. */
