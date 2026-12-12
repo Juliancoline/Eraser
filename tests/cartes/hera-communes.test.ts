@@ -442,37 +442,6 @@ describe('Cartes communes du deck Héra', () => {
     expect(q.types).toEqual(['Corrompu']);
   });
 
-  it('hera-edit-d-hera (L\'ère d\'Héra) : pendant 2 tours globaux (4 tours de joueur), les joueurs doivent piocher dans le deck Héra', () => {
-    const e = positionVide('jeu');
-    e.joueurs[0].faveurs.hera = 2;
-    let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-edit-d-hera') });
-    expect(decksAutorises(s, 0)).toEqual(['hera']);
-    expect(decksAutorises(s, 1)).toEqual(['hera']);
-    s = jouer(s, { type: 'passer', joueur: 0 }, { type: 'passer', joueur: 0 }, { type: 'passer', joueur: 0 });
-    // Tour adverse : pioche imposée.
-    expect([s.phase, s.joueurActif]).toEqual(['pioche', 1]);
-    refuse(s, { type: 'choisir_deck', joueur: 1, deck: 'khim_tay' });
-    s = jouer(s, { type: 'choisir_deck', joueur: 1, deck: 'hera' }, { type: 'garder_carte', joueur: 1, index: 0 });
-    s = jouer(s, { type: 'passer', joueur: 1 }, { type: 'passer', joueur: 1 }, { type: 'passer', joueur: 1 });
-    // Tour suivant du lanceur : pioche imposée aussi.
-    expect([s.phase, s.joueurActif]).toEqual(['pioche', 0]);
-    refuse(s, { type: 'choisir_deck', joueur: 0, deck: 'renanda' });
-    s = jouer(s, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
-    s = jouer(s, { type: 'passer', joueur: 0 }, { type: 'passer', joueur: 0 }, { type: 'passer', joueur: 0 });
-    // Réponse de Julian : un tour est un tour global (vous + l'adversaire) ; deuxième tour global, encore imposé.
-    for (const j of [1, 0] as const) {
-      expect([s.phase, s.joueurActif]).toEqual(['pioche', j]);
-      expect(decksAutorises(s, j)).toEqual(['hera']);
-      s = jouer(s, { type: 'choisir_deck', joueur: j, deck: 'hera' }, { type: 'garder_carte', joueur: j, index: 0 });
-      s = jouer(s, { type: 'passer', joueur: j }, { type: 'passer', joueur: j }, { type: 'passer', joueur: j });
-    }
-    // Ensuite, libre.
-    expect([s.phase, s.joueurActif]).toEqual(['pioche', 1]);
-    expect(decksAutorises(s, 1)).toHaveLength(4);
-    s = jouer(s, { type: 'choisir_deck', joueur: 1, deck: 'khim_tay' });
-    expect(s.pioche?.deck).toBe('khim_tay');
-  });
-
   it('hera-offrande-sanglante : sacrifiez un pion allié, ses PV restants en dégâts à un pion adverse', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 2;
@@ -572,35 +541,6 @@ describe('Cartes communes du deck Héra', () => {
     refuse(e2, { type: 'activer', joueur: 0, source: b2.uid });
   });
 
-  it('hera-fosse-aux-cadavres : produit des faveurs Héra ; actif, sacrifiez un pion pour piocher dans un deck aléatoire', () => {
-    expect(gainProduction('hera-fosse-aux-cadavres', 'hera')).toBe(3);
-    const e = positionVide('actifs');
-    const b = poserBatiment(e, 'hera-fosse-aux-cadavres', 0, 3);
-    const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
-    refuse(e, { type: 'activer', joueur: 0, source: b.uid }); // aucun pion à sacrifier (les Empereurs ne sont pas des pions)
-    const sacrifie = poser(e, TEMOIN, 0, 2, 2);
-    const main = e.joueurs[0].main.length;
-    const r = jouerAvec(e, { type: 'activer', joueur: 0, source: b.uid }); // seul pion allié : choisi d'office
-    const s = r.etat;
-    expect(pion(s, sacrifie.uid)).toBeUndefined();
-    expect(pion(s, empereur.uid)).toBeDefined();
-    expect(s.decision).toBeNull(); // le deck n'est plus choisi : il est tiré au hasard
-    const pioche = r.evenements.find((ev) => ev.type === 'pioche_effet') as { deck: 'khim_tay' | 'hera' | 'filitus' | 'renanda'; carte: { uid: string } };
-    expect(pioche).toBeDefined();
-    expect(s.joueurs[0].main).toHaveLength(main + 1);
-    expect(s.joueurs[0].main.at(-1)).toEqual(e.decks[pioche.deck][0]); // la carte du dessus du deck tiré
-    expect(s.decks[pioche.deck]).toHaveLength(e.decks[pioche.deck].length - 1);
-
-    // Le tirage se fait parmi les decks où l'on peut piocher : un seul deck non vide, c'est lui.
-    const e2 = positionVide('actifs');
-    const b2 = poserBatiment(e2, 'hera-fosse-aux-cadavres', 0, 3);
-    poser(e2, TEMOIN, 0, 2, 2);
-    e2.decks.khim_tay = []; e2.decks.hera = []; e2.decks.filitus = [];
-    const dessus = e2.decks.renanda[0];
-    const s2 = jouer(e2, { type: 'activer', joueur: 0, source: b2.uid });
-    expect(s2.joueurs[0].main.at(-1)).toEqual(dessus);
-  });
-
   it('hera-champ-pestifere : produit des faveurs Héra ; actif, infecte une case de sa colonne', () => {
     expect(gainProduction('hera-champ-pestifere', 'hera')).toBe(3);
     const e = positionVide('actifs');
@@ -629,34 +569,4 @@ describe('Cartes communes du deck Héra', () => {
     expect(pion(s, empereur.uid)!.atk).toBe(2);
   });
 
-  it('hera-autel-du-sacrifice : 1 reroll au début du tour ; actif, 1 dégât à l\'un de vos Empereurs pour 2 faveurs aléatoires', () => {
-    expect(gainProduction('hera-autel-du-sacrifice', 'dollars')).toBe(0);
-    expect(gainProduction('hera-autel-du-sacrifice', 'rerolls')).toBe(1);
-    const total = (s: Etat) => Object.values(s.joueurs[0].faveurs).reduce((a, n) => a + n, 0);
-    const decksVus = new Set<string>();
-    for (let hasard = 1; hasard <= 12; hasard++) {
-      const e = positionVide('actifs');
-      e.hasard = hasard * 7919;
-      const b = poserBatiment(e, 'hera-autel-du-sacrifice', 0, 0);
-      const vrai0 = poser(e, 'empereur', 0, 3, 0, 'vrai'), faux0 = poser(e, 'empereur', 0, 4, 0, 'faux');
-      const vrai1 = poser(e, 'empereur', 1, 3, 7, 'vrai');
-      poser(e, 'hera-guerrier', 0, 2, 2);
-      e.joueurs[0].faveurs = { khim_tay: 0, hera: 0, filitus: 0, renanda: 0 };
-      let s = jouer(e, { type: 'activer', joueur: 0, source: b.uid });
-      expect(pionsProposes(s).sort()).toEqual([vrai0.uid, faux0.uid].sort()); // seulement vos Empereurs
-      const r = jouerAvec(s, { type: 'choisir', joueur: 0, option: option(s, { pion: faux0.uid }) });
-      s = r.etat;
-      expect(pion(s, faux0.uid)!.pv).toBe(4);
-      expect([pion(s, vrai0.uid)!.pv, pion(s, vrai1.uid)!.pv]).toEqual([5, 5]);
-      expect(total(s)).toBe(2); // deux faveurs, chacune tirée parmi les 4 decks
-      for (const ev of r.evenements) if (ev.type === 'gain') decksVus.add(String(ev.ressource));
-    }
-    expect(decksVus.size).toBeGreaterThan(1); // plus seulement des faveurs Héra
-
-    // Sans Empereur allié, le coût ne peut pas être payé : l'actif est refusé.
-    const e2 = positionVide('actifs');
-    const b2 = poserBatiment(e2, 'hera-autel-du-sacrifice', 0, 0);
-    poser(e2, 'empereur', 1, 3, 7, 'vrai');
-    refuse(e2, { type: 'activer', joueur: 0, source: b2.uid });
-  });
 });

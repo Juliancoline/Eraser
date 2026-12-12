@@ -5,7 +5,7 @@ import { JETONS, MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
 import { adversaire, casesDeploiement, casesDu, casesPortee, colonnesBatimentsAPortee, dansPlateau, dansZoneDeploiement, destinations, estDetruite, pionEn } from '../moteur/geometrie.ts';
 import { capacitesDe, deplacementsMax, limiteActifs } from '../moteur/derive.ts';
 import {
-  appliquer, casesDePose, ciblesPossibles, colonnesLibres, coutCarte, creerPartie, decksAutorises, deplacementsPossibles, enPhase, joueurAttendu,
+  appliquer, casesDePose, ciblesPossibles, colonnesLibres, coutCapacite, coutCarte, creerPartie, decksAutorises, deplacementsPossibles, enPhase, joueurAttendu,
   faveursDePioche, peutPayer, piocheARester, piocheAvantTout, raisonCarteInjouable, raisonNePeutPasActiver, raisonNePeutPasBouger,
 } from '../moteur/partie.ts';
 import { QUETES } from '../moteur/quetes.ts';
@@ -976,7 +976,7 @@ function etatsActifs(v: Vue, uid: string): EtatActif[] {
   return actifs.map((cap, i) => {
     // Chaque actif a sa propre raison : une carte à deux actifs peut en avoir un seul d'utilisable (condition, utilisations).
     const raison = bloqueParPioche(v) ? 'Piochez d\'abord.' : raisonActif(e, uid, i);
-    const cout = coutEnClair(cap.cout);
+    const cout = coutEnClair(coutCapacite(cap, o));
     if (!raison) return { etat: 'disponible' as const, action: 'activer', donnees: { uid, index: i }, mention: cout ? `Coût : ${cout}` : undefined };
     const mention = /déjà utilisé ce tour/i.test(raison) ? 'déjà utilisé ce tour' : /^Ressources insuffisantes/.test(raison) && cout ? `Il faut ${cout}.` : raison;
     return { etat: /déjà/i.test(raison) ? 'utilise' as const : 'refuse' as const, mention };

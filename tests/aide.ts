@@ -5,7 +5,9 @@ import { modele } from '../src/moteur/cartes.ts';
 import { recalculer } from '../src/moteur/derive.ts';
 import { lireMouvement } from '../src/moteur/notation.ts';
 import { lancer, resoudre } from '../src/moteur/effets.ts';
-import type { Action, Batiment, Brique, Capacite, Etat, Evenement, IdJoueur, OptionsRegles, Phase, Pion } from '../src/moteur/types.ts';
+import decksDepart from '../data/decks-depart.json' with { type: 'json' };
+import { reglesDecksConstruits } from '../src/moteur/regles.ts';
+import type { Action, Batiment, Brique, Capacite, DeckConstruit, Etat, Evenement, IdJoueur, OptionsRegles, Phase, Pion } from '../src/moteur/types.ts';
 
 export const autre = (j: IdJoueur): IdJoueur => (j === 0 ? 1 : 0);
 
@@ -156,3 +158,45 @@ export function appliquerEffets(etat: Etat, joueur: IdJoueur, effets: Brique[], 
   recalculer(e);
   return { etat: e, evenements };
 }
+
+// ---------------------------------------------------------------- mode « un deck par joueur »
+
+
+/** Deck de départ (data/decks-depart.json) en deck construit. */
+export function deckDeDepart(id: string): DeckConstruit {
+  const d = (decksDepart as unknown as { decks: { id: string; divinite: DeckConstruit['divinite']; cartes: { id: string; n: number }[] }[] }).decks.find((x) => x.id === id);
+  if (!d) throw new Error(`Deck de départ inconnu : ${id}`);
+  return { divinite: d.divinite, cartes: d.cartes.flatMap((c) => Array.from({ length: c.n }, () => c.id)) };
+}
+
+/**
+ * Position de test en mode « un deck par joueur » (decks de départ Khim Tay et Héra) : plateau vide, joueur 0 actif
+ * dans la phase demandée, mains vides. Les decks se fixent ensuite avec fixerDeck().
+ */
+export function positionConstruite(phase: Phase = 'combat', options: Partial<OptionsRegles> = {}): Etat {
+  let e = creerPartie({ graine: 1, options: reglesDecksConstruits([deckDeDepart('depart-khim-tay'), deckDeDepart('depart-hera')], { ...REGLES_DES_TESTS, ...options }) });
+  e = jouer(e,
+    { type: 'placer_empereurs', joueur: 0, vrai: { x: 3, y: 0 }, faux: { x: 4, y: 0 } },
+    { type: 'placer_empereurs', joueur: 1, vrai: { x: 3, y: 7 }, faux: { x: 4, y: 7 } },
+    { type: 'mulligan', joueur: 0, cartes: [] }, { type: 'mulligan', joueur: 1, cartes: [] });
+  e = structuredClone(e);
+  e.pions = [];
+  e.batiments = [];
+  e.phase = phase;
+  e.joueurActif = 0;
+  e.pionsDeplaces = [];
+  for (const q of e.joueurs) { q.main = []; q.dollars = 0; q.faveurs = { khim_tay: 0, hera: 0, filitus: 0, renanda: 0 }; }
+  return e;
+}
+
+/** Remplace le deck d'un joueur par ces cartes, dans cet ordre (la première est sur le dessus). Renvoie leurs uid. */
+export function fixerDeck(e: Etat, joueur: IdJoueur, modeles: string[]): string[] {
+  const cartes = modeles.map((modele) => ({ uid: `d${e.prochainUid++}`, modele }));
+  e.construits!.piles[joueur] = cartes;
+  return cartes.map((c) => c.uid);
+}
+
+/** Modèles du deck d'un joueur, du dessus vers le dessous. */
+export const deckDe = (e: Etat, joueur: IdJoueur): string[] => e.construits!.piles[joueur].map((c) => c.modele);
+/** Modèles de la main d'un joueur. */
+export const mainDe = (e: Etat, joueur: IdJoueur): string[] => e.joueurs[joueur].main.map((c) => c.modele);

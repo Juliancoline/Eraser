@@ -37,7 +37,11 @@ export interface Capacite {
   declencheur: string;
   effets: Brique[];
   /** faveurs_x : X faveurs de ce deck au choix du joueur, entre x_min (0 par défaut) et x_max (sans plafond par défaut). */
-  cout?: { dollars?: number; faveurs?: Partial<Record<Deck, number>>; faveurs_x?: Deck; x_min?: number; x_max?: number; effets?: Brique[] };
+  cout?: {
+    dollars?: number; faveurs?: Partial<Record<Deck, number>>; faveurs_x?: Deck; x_min?: number; x_max?: number; effets?: Brique[];
+    /** Coût en PO d'un actif de bâtiment selon son niveau (Marché : « payez 5 / 4 / 2 PO »), à la place de dollars. */
+    dollars_par_niveau?: number[];
+  };
   condition?: Record<string, unknown>;
   limite_par_tour?: number;
   /** Actif : nombre d'utilisations par tour pour ce pion ou ce bâtiment (1 par défaut ; 2 = « une fois supplémentaire »). */
@@ -169,6 +173,8 @@ export interface Pion {
   deplacementsBonus?: number;
   /** Case où il se trouvait au début du dernier tour de son propriétaire (Archiviste chrono). */
   caseDebutTour?: Case | null;
+  /** Tour (compté par tour de joueur) où il est arrivé en jeu : condition « tours_depuis_arrivee_min » (Désespoir). */
+  arriveTour?: number;
   /** Bâtiment devenu pion (Éveil des pierres) : son niveau, pour sa production et ses capacités. */
   niveau?: 1 | 2 | 3;
   /** Pion allié abrité dans ce pion (Tour de siège) : il n'est plus sur le plateau et suit la Tour. */
@@ -219,6 +225,8 @@ export type EffetTemporaire =
   | { genre: 'capacite'; capacite: Capacite; restants: number | null; /** Capacité copiée devenue celle du pion : perdue comme celles de sa carte s'il est réduit au silence. */ propre?: boolean }
   | { genre: 'imposer_deck'; deck: Deck }
   | { genre: 'interdire_deck'; deck: Deck }
+  /** Interdit : ce joueur ne fait pas la pioche de son tour. */
+  | { genre: 'sans_pioche' }
   | { genre: 'reduction'; carte: string | null; prochaine: boolean; valeur: number | 'gratuit'; monnaie: 'faveurs' | 'toutes' | 'dollars'; deck?: string }
   /** Pacte de sang : les dégâts que subit ce pion sont subis à sa place par le pion « vers ». */
   | { genre: 'redirection'; vers: string }

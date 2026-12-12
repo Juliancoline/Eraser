@@ -362,6 +362,7 @@ function majEtat(): void {
     : $('etat').textContent;
   $('nb-quetes').textContent = String(nbQuetes);
   $('nb-a-revoir').textContent = String(new Set(revoir.cartes.map((r) => r.id)).size);
+  $('a-revoir').hidden = revoir.cartes.length === 0 && !filtres.aRevoir;
   ($('nouvelle-carte') as HTMLButtonElement).disabled = etatBase !== 'ok';
   $('etat').className = `etat ${etatBase}`;
 }

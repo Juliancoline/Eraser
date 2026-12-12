@@ -365,7 +365,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Gagnez 4 faveurs aléatoires.",
+    "effet": "Gagnez 4 faveurs de votre choix.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -383,14 +383,14 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 2
+      "filitus": 6
     },
     "cout_faveurs_texte": "2",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Pendant 2 tours, les joueurs doivent piocher dans le deck Filitus.",
+    "effet": "Piochez les 2 premières cartes épiques Filitus de votre deck.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -536,7 +536,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 1, 2 ou 3 faveurs Filitus pour gagner autant de faveurs d'un autre deck aléatoire.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 1, 2 ou 3 faveurs Filitus pour gagner autant de faveurs de votre choix.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -582,7 +582,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 Prière.\nPassif : au début de votre tour, soignez vos bâtiments de 2 PV.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nPassif : au début de votre tour, soignez vos bâtiments de 2 PV.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -853,7 +853,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Détruisez un de vos bâtiments, puis posez gratuitement le premier bâtiment de même rareté du deck de votre choix.",
+    "effet": "Détruisez un de vos bâtiments, puis posez gratuitement le premier bâtiment de votre deck.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -861,7 +861,7 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": "Ancienne Terra formation."
+    "note": "Plus de limite de rareté. L'intérêt est de détruire un bâtiment de rareté basse pour espérer construire un bâtiment d'une valeur importante sans payer son cout. "
   },
   {
     "id": "filitus-egide",
@@ -955,7 +955,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : payez 3 PO pour piocher le premier bâtiment du deck de votre choix.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : payez 3 PO pour piocher le premier bâtiment de votre deck.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1167,16 +1167,17 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 2,
-      "hera": 2,
-      "renanda": 2
+      "filitus": 1,
+      "hera": 1,
+      "khim_tay": 1,
+      "renanda": 1
     },
     "cout_faveurs_texte": "2 Fil + 2 Héra + 2 Ren",
     "atk": 2,
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : Camouflage.\nActif : gagnez 1 ou 2 faveurs (aléatoire) de chacun des 4 decks.",
+    "effet": "Passif : Camouflage.\nActif : gagnez 1 à 4 faveurs (aléatoire) de chacune des 4 divinités.",
     "types": [
       "Humain"
     ],

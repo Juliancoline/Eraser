@@ -191,15 +191,19 @@ describe('Mode « un deck par joueur »', () => {
     expect(e.construits!.piles[1]).toHaveLength(55);
   });
 
-  it('« 1 carte de chacun des 4 decks » (Conseil de guerre) devient 4 cartes de son deck', () => {
+  it('Conseil de guerre prend le premier pion, le premier sort et le premier bâtiment de son deck', () => {
     let e = jouer(partieCommencee(), { type: 'choisir_deck', joueur: 0, deck: 'khim_tay' }, { type: 'garder_carte', joueur: 0, index: 0 });
     e.joueurs[0].dollars = 20;
+    const avant = e.construits!.piles[0].length;
     const carte = donnerCarte(e, 0, 'universelles-conseil-de-guerre');
+    const main = e.joueurs[0].main.length - 1;
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte });
-    expect(e.construits!.piles[0]).toHaveLength(50);
+    expect(e.construits!.piles[0]).toHaveLength(avant - 3);
+    const nouvelles = e.joueurs[0].main.slice(main).map((c) => MODELES.get(c.modele)!.categorie);
+    expect(nouvelles).toEqual(['Pion', 'Sort', 'Bâtiment']);
   });
 
-  it('un deck imposé ou interdit (Interdit) est sans effet : on pioche toujours dans son deck', () => {
+  it('Interdit : l\'adversaire ne fait pas la pioche de son prochain tour, puis pioche de nouveau', () => {
     let e = jouer(partieCommencee(), { type: 'choisir_deck', joueur: 0, deck: 'khim_tay' }, { type: 'garder_carte', joueur: 0, index: 0 });
     e.joueurs[0].faveurs.khim_tay = 10;
     const carte = donnerCarte(e, 0, 'khim-tay-interdit');
@@ -207,9 +211,13 @@ describe('Mode « un deck par joueur »', () => {
     e.joueurs[0].main = []; // pas de défausse de fin de tour
     e = jouer(e, { type: 'passer', joueur: 0 });
     expect(e.joueurActif).toBe(1);
+    expect(piocheARester(e)).toBe(false);
+    erreur(e, { type: 'choisir_deck', joueur: 1, deck: 'hera' }, /empêche de piocher/);
+    e.joueurs[1].main = [];
+    e = jouer(e, { type: 'passer', joueur: 1 }, { type: 'choisir_deck', joueur: 0, deck: 'khim_tay' }, { type: 'garder_carte', joueur: 0, index: 0 });
+    e.joueurs[0].main = [];
+    e = jouer(e, { type: 'passer', joueur: 0 });
     expect(piocheARester(e)).toBe(true);
-    e = jouer(e, { type: 'choisir_deck', joueur: 1, deck: 'hera' });
-    expect(CARTES_B).toContain(e.pioche!.cartes[0].modele);
   });
 
   it('la vue donne la taille des deux decks et le dos des mains, sans rien révéler', () => {
@@ -270,9 +278,7 @@ describe('decks de départ et cartes à revoir', () => {
       expect(groupes.has(r.groupe), r.groupe).toBe(true);
       expect(r.raison.length).toBeGreaterThan(0);
     }
-    // Les 34 cartes de docs/mode-deck-par-joueur.md (4 sans effet, 12 textes, 10 affaiblies, 8 au sens changé) y sont.
-    const compte = (g: string) => revoir.cartes.filter((r) => r.groupe === g).length;
-    expect([compte('sans-effet'), compte('texte'), compte('sens-change')]).toEqual([4, 12, 8]);
-    expect(compte('affaiblie')).toBeGreaterThanOrEqual(10);
+    // Liste vide depuis le 12/12/2026 au soir : Julian a revu toutes les cartes.
+    expect(revoir.cartes).toEqual([]);
   });
 });

@@ -7,7 +7,7 @@ import {
   appliquer, ciblesPossibles, coutCarte, decksAutorises, deplacementsPossibles, joueurAttendu, raisonNePeutPasActiver,
 } from '../../src/moteur/partie.ts';
 import { vuePour } from '../../src/moteur/vue.ts';
-import { DECKS, ErreurRegle } from '../../src/moteur/types.ts';
+import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Carte, Deck, Etat, Evenement, IdJoueur, MotCle, Phase } from '../../src/moteur/types.ts';
 import { choisir, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
 
@@ -59,8 +59,6 @@ function premieresOptions(e: Etat): Etat {
 const stats = (id: string) => { const m = modele(id); return { atk: m.atk, pv: m.pv, dep: m.deplacement, portee: m.portee }; };
 const pionsDe = (e: Etat, id: string, j?: IdJoueur) => e.pions.filter((p) => p.modele === id && (j === undefined || p.proprietaire === j));
 const carte = (uid: string, id: string): Carte => ({ uid, modele: id });
-const totalFaveurs = (e: Etat, j: IdJoueur) => DECKS.reduce((s, d) => s + e.joueurs[j].faveurs[d], 0);
-const tailleDecks = (e: Etat) => DECKS.reduce((s, d) => s + e.decks[d].length, 0);
 const pionsVises = (e: Etat) => e.decision!.options.map((o) => ('pion' in o ? o.pion : null)).sort();
 /** Mène la partie jusqu'au tour suivant du joueur 0, au même moment du tour (un tour complet de chaque joueur). */
 const tourSuivant = (e: Etat, phase: Phase): Etat => passerJusqua(passerJusqua(e, 'pioche', 1), phase, 0);
@@ -83,65 +81,6 @@ describe('Khim Tay : cartes rares', () => {
     etat.pions = etat.pions.filter((p) => p.uid !== sirius.uid);
     recalculer(etat);
     expect(pionsDe(etat, 'khim-tay-premiere-epee-de-naa-dry', 0)).toEqual([expect.objectContaining({ atk: sirius.atk, pv: sirius.pv })]);
-  });
-
-  it("khim-tay-douaniere-de-naa-dry (Kal'Go) : deux actifs, un seul par tour : 1 faveur au hasard, ou +1 ATK et +1 PV à un allié au hasard", () => {
-    expect(stats('khim-tay-douaniere-de-naa-dry')).toMatchObject({ atk: 1, pv: 3 });
-    // Premier actif : une faveur d'une divinité tirée au hasard.
-    const e = positionVide('actifs');
-    const kalgo = poser(e, 'khim-tay-douaniere-de-naa-dry', 0, 2, 1);
-    const r = jouer(e, { type: 'activer', joueur: 0, source: kalgo.uid, capacite: 0 });
-    expect(r.decision).toBeNull();
-    expect(totalFaveurs(r, 0)).toBe(totalFaveurs(e, 0) + 1);
-    // Un seul des deux actifs par tour.
-    refus(r, { type: 'activer', joueur: 0, source: kalgo.uid, capacite: 1 });
-    expect(raisonNePeutPasActiver(r, kalgo.uid, 1)).toMatch(/déjà utilisé/);
-
-    // Second actif : +1 ATK et +1 PV à un pion ou Empereur allié tiré au hasard (elle-même comprise), jamais à un adverse.
-    const gagnants = new Set<string>();
-    for (let hasard = 1; hasard <= 16; hasard++) {
-      const f = positionVide('actifs');
-      f.hasard = hasard * 7919;
-      const k2 = poser(f, 'khim-tay-douaniere-de-naa-dry', 0, 2, 1);
-      const allie = poser(f, 'jeton-araignee', 0, 5, 1);
-      const empereur = poser(f, 'empereur', 0, 3, 0, 'vrai');
-      const adverse = poser(f, 'jeton-araignee', 1, 5, 6);
-      const s = jouer(f, { type: 'activer', joueur: 0, source: k2.uid, capacite: 1 });
-      expect(s.decision).toBeNull();
-      const renforces = [k2, allie, empereur].filter((p) => pion(s, p.uid)!.atk === p.atk + 1 && pion(s, p.uid)!.pv === p.pv + 1);
-      expect(renforces).toHaveLength(1);
-      expect(pion(s, adverse.uid)).toMatchObject({ atk: adverse.atk, pv: adverse.pv });
-      gagnants.add(renforces[0].modele);
-      // Le bonus reste au tour suivant, où elle peut de nouveau utiliser un actif.
-      const t = tourSuivant(s, 'actifs');
-      expect(pion(t, renforces[0].uid)!.atk).toBe(renforces[0].atk + 1);
-      expect(raisonNePeutPasActiver(t, k2.uid, 0)).toBeNull();
-    }
-    expect(gagnants.size).toBeGreaterThan(1); // pas toujours le même
-  });
-
-  it('khim-tay-lame-furtive (Loup Le Baud) : +1 ATK par carte que vous piochez ; actif : pioche une carte dans un deck au hasard', () => {
-    expect(stats('khim-tay-lame-furtive')).toMatchObject({ atk: 3, pv: 2 });
-    let e = positionVide('pioche');
-    const loup = poser(e, 'khim-tay-lame-furtive', 0, 2, 1);
-    const loupAdverse = poser(e, 'khim-tay-lame-furtive', 1, 2, 6);
-    // Pioche du tour : une carte gardée = +1 ATK (les cartes seulement regardées ne comptent pas).
-    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
-    expect(pion(e, loup.uid)!.atk).toBe(4);
-    // Actif : une carte du dessus d'un deck tiré au hasard, sans choix ; elle compte aussi pour son passif.
-    e = passerJusqua(e, 'actifs', 0);
-    const main = e.joueurs[0].main.length;
-    const decks = tailleDecks(e);
-    e = jouer(e, { type: 'activer', joueur: 0, source: loup.uid });
-    expect(e.decision).toBeNull();
-    expect(e.joueurs[0].main).toHaveLength(main + 1);
-    expect(tailleDecks(e)).toBe(decks - 1);
-    expect(pion(e, loup.uid)!.atk).toBe(5);
-    expect(pion(e, loupAdverse.uid)!.atk).toBe(3);
-    // Les pioches adverses ne comptent que pour le Loup adverse.
-    e = passerJusqua(e, 'jeu', 1);
-    expect(pion(e, loup.uid)!.atk).toBe(5);
-    expect(pion(e, loupAdverse.uid)!.atk).toBe(4);
   });
 
   it('khim-tay-chevalier-des-ombres (Amon Akar) : à sa mort, sa case est détruite (bloque les déplacements, pas les tirs)', () => {
@@ -229,41 +168,6 @@ describe('Khim Tay : cartes rares', () => {
     expect(pionsVises(etat)).toEqual([a.uid, b.uid].sort());
   });
 
-  it("khim-tay-tisseuse-de-toile (Umis Grise, l'Oeil du Chaos) : Scan ; actif : chaque joueur pioche une carte dans un deck au hasard", () => {
-    expect(stats('khim-tay-tisseuse-de-toile')).toMatchObject({ atk: 3, pv: 2 });
-    // Scan : 4 cartes regardées au lieu de 3.
-    const p = positionVide('pioche');
-    poser(p, 'khim-tay-tisseuse-de-toile', 0, 1, 1);
-    expect(jouer(p, { type: 'choisir_deck', joueur: 0, deck: 'filitus' }).pioche?.cartes).toHaveLength(4);
-
-    let e = positionVide('actifs');
-    const umis = poser(e, 'khim-tay-tisseuse-de-toile', 0, 1, 1);
-    const mains = e.joueurs.map((j) => j.main.length);
-    const decks = tailleDecks(e);
-    e = jouer(e, { type: 'activer', joueur: 0, source: umis.uid });
-    expect(e.decision).toBeNull(); // personne ne choisit le deck
-    expect(e.joueurs.map((j) => j.main.length)).toEqual(mains.map((n) => n + 1));
-    expect(tailleDecks(e)).toBe(decks - 2);
-    expect(raisonNePeutPasActiver(e, umis.uid)).toMatch(/déjà utilisé/);
-  });
-
-  it("khim-tay-interdit (Interdit) : l'adversaire ne peut pas piocher dans le deck choisi pendant ses 2 prochains tours", () => {
-    let { etat: e } = jouerCarte(positionVide('jeu'), 'khim-tay-interdit');
-    expect(e.decision?.joueur).toBe(0);
-    e = choisir(e, option(e, { deck: 'hera' }));
-    expect(decksAutorises(e, 1)).not.toContain('hera');
-    expect(decksAutorises(e, 0)).toContain('hera');
-    e = passerJusqua(e, 'pioche', 1);
-    refus(e, { type: 'choisir_deck', joueur: 1, deck: 'hera' });
-    e = passerJusqua(e, 'pioche', 0);
-    expect(decksAutorises(e, 0)).toContain('hera');
-    e = passerJusqua(e, 'pioche', 1); // 2e tour adverse
-    refus(e, { type: 'choisir_deck', joueur: 1, deck: 'hera' });
-    e = passerJusqua(passerJusqua(e, 'pioche', 0), 'pioche', 1); // 3e tour adverse : de nouveau permis
-    expect(decksAutorises(e, 1)).toContain('hera');
-    jouer(e, { type: 'choisir_deck', joueur: 1, deck: 'hera' });
-  });
-
   it("khim-tay-effacement (Bénédiction Zal'Dry) : octroie Double attaque et Explosif à un pion ou Empereur allié, sans durée", () => {
     const e = positionVide('jeu');
     const guerrier = poser(e, 'khim-tay-guerrier', 0, 2, 1);
@@ -295,7 +199,7 @@ describe('Khim Tay : cartes rares', () => {
     const chasseur = poser(e, 'khim-tay-inquisiteur', 0, 1, 1);
     cible.blessePar = chasseur.uid; // blessé plus tôt par un pion qui gagne à éliminer
     let { etat } = jouerCarte(e, 'khim-tay-grand-tribut');
-    expect(etat.joueurs[0].faveurs.khim_tay).toBe(e.joueurs[0].faveurs.khim_tay - 4);
+    expect(etat.joueurs[0].faveurs.khim_tay).toBe(e.joueurs[0].faveurs.khim_tay - 8);
     expect(pionsVises(etat)).toEqual([cible.uid, autre.uid].sort());
     expect(etat.decision!.options).not.toContainEqual({ pion: empereur.uid });
     expect(etat.decision!.options).not.toContainEqual({ pion: camoufle.uid }); // Camouflage

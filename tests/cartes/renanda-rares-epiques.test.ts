@@ -188,29 +188,6 @@ describe('Renanda : cartes rares', () => {
     expect(pion(b, y2.uid)).toMatchObject({ atk: 17, pv: 17 });
   });
 
-  it('renanda-rail (Nouveau départ) : chaque joueur défausse sa main et pioche cinq cartes de decks tirés au hasard', () => {
-    let e = positionVide('jeu');
-    e.joueurs[0].main = [{ uid: 'a', modele: 'renanda-bombe' }, { uid: 'b', modele: 'renanda-dynamite' }];
-    e.joueurs[1].main = [{ uid: 'c', modele: 'renanda-telepherique' }];
-    e.joueurs[0].cimetiere = []; e.joueurs[1].cimetiere = [];
-    const cartes = DECKS.reduce((n, d) => n + e.decks[d].length, 0);
-    e = jouerCarte(e, 'renanda-rail');
-    expect(e.decision).toBeNull(); // aucun choix : les decks sont tirés au hasard
-    expect(e.joueurs[0].main).toHaveLength(5);
-    expect(e.joueurs[1].main).toHaveLength(5);
-    expect(e.joueurs[0].main.map((c) => c.uid)).not.toEqual(expect.arrayContaining(['a']));
-    expect(e.joueurs[0].cimetiere.map((c) => c.uid)).toEqual(expect.arrayContaining(['a', 'b']));
-    expect(e.joueurs[0].cimetiere).toHaveLength(3); // sa main et le sort lui-même
-    expect(e.joueurs[1].cimetiere.map((c) => c.uid)).toEqual(['c']);
-    expect(DECKS.reduce((n, d) => n + e.decks[d].length, 0)).toBe(cartes - 10);
-
-    // Une main vide n'empêche pas de jouer le sort.
-    let v = positionVide('jeu');
-    v.joueurs[0].main = []; v.joueurs[1].main = [];
-    v = jouerCarte(v, 'renanda-rail');
-    expect([v.joueurs[0].main.length, v.joueurs[1].main.length]).toEqual([5, 5]);
-  });
-
   it('renanda-dereglement (Dérèglement) : échange votre main avec celle de votre adversaire', () => {
     let e = positionVide('jeu');
     e.joueurs[0].main = [{ uid: 'a', modele: 'renanda-bombe' }, { uid: 'b', modele: 'renanda-dynamite' }];
@@ -491,19 +468,6 @@ describe('Renanda : Leopold De Ponce', () => {
 });
 
 describe('Renanda : cartes épiques', () => {
-  /** Avance comme jusqua(), mais s'arrête dès que la partie est finie. */
-  function jusquaFinOu(e: Etat, phase: Phase, joueur: IdJoueur): Etat {
-    for (let garde = 0; garde < 40 && !e.resultat; garde++) {
-      if (e.phase === phase && e.joueurActif === joueur && !e.decision) return e;
-      const j = e.joueurActif;
-      const a: Action = e.phase === 'pioche'
-        ? (e.pioche ? { type: 'garder_carte', joueur: j, index: 0 } : { type: 'choisir_deck', joueur: j, deck: DECKS.find((d) => e.decks[d].length)! })
-        : { type: 'passer', joueur: j };
-      e = appliquer(e, a).etat;
-    }
-    return e;
-  }
-
   it('renanda-meerymah-tueuse-de-dieu (Meerymah, tueuse de dieu) : Camouflage, Bouclier, Rapide ; chaque pion adverse tué lui rend un déplacement et une attaque', () => {
     let e = positionVide('combat');
     const m = poser(e, 'renanda-meerymah-tueuse-de-dieu', 0, 3, 3);
@@ -538,24 +502,6 @@ describe('Renanda : cartes épiques', () => {
     expect(raisonNePeutPasAttaquer(s, pion(s, m2.uid)!)).not.toBeNull();
   });
 
-  it('renanda-errol-capitaine-du-leviathan (Désespoir) : son propriétaire gagne la partie au début de son prochain tour, s\'il est encore en jeu', () => {
-    let e = positionVide('actifs');
-    const desespoir = poser(e, 'renanda-errol-capitaine-du-leviathan', 0, 3, 1);
-    expect(desespoir).toMatchObject({ atk: 30, pv: 30 });
-    expect(modele('renanda-errol-capitaine-du-leviathan').coutFaveurs).toEqual({ renanda: 30 });
-    e = jusqua(e, 'actifs', 1);
-    expect(e.resultat).toBeNull(); // rien pendant le tour adverse
-    const fin = jusquaFinOu(e, 'jeu', 0);
-    expect(fin.resultat).toMatchObject({ vainqueur: 0 });
-    expect(fin.phase).toBe('terminee');
-
-    // Éliminé avant son prochain tour : pas de victoire.
-    e.pions = e.pions.filter((p) => p.uid !== desespoir.uid);
-    const suite = jusquaFinOu(e, 'jeu', 0);
-    expect(suite.resultat).toBeNull();
-    expect(suite.phase).toBe('jeu');
-  });
-
   it('renanda-rotas-qhat (Rotas Qhat) : Blindé ; après chacun de ses déplacements, repousse d\'une case les pions adverses adjacents', () => {
     let e = positionVide('combat');
     const rotas = poser(e, 'renanda-rotas-qhat', 0, 3, 1);
@@ -577,32 +523,6 @@ describe('Renanda : cartes épiques', () => {
     b.joueurActif = 1;
     b = jouer(b, { type: 'attaquer', joueur: 1, pion: attaquant.uid, cible: { pion: r2.uid } });
     expect(pion(b, r2.uid)!.pv).toBe(7);
-  });
-
-  it('renanda-desespoir (Neona Raxh) : quand vous piochez, 1 dégât à un pion ou Empereur adverse de votre choix ; actif, pioche une carte d\'un deck aléatoire', () => {
-    let e = positionVide('actifs');
-    const neona = poser(e, 'renanda-desespoir', 0, 3, 1);
-    expect(neona).toMatchObject({ atk: 3, pv: 3, motsCles: [] });
-    const soldat = poser(e, TEMOIN, 1, 3, 5);
-    const empereur = poser(e, 'empereur', 1, 4, 7, 'vrai');
-    poser(e, TEMOIN, 0, 0, 0); // un allié n'est pas proposé
-    const main = e.joueurs[0].main.length;
-    const cartes = DECKS.reduce((n, d) => n + e.decks[d].length, 0);
-    e = jouer(e, { type: 'activer', joueur: 0, source: neona.uid });
-    // La carte est piochée sans choix de deck ; reste à choisir qui subit le dégât.
-    expect(e.joueurs[0].main).toHaveLength(main + 1);
-    expect(DECKS.reduce((n, d) => n + e.decks[d].length, 0)).toBe(cartes - 1);
-    expect(e.decision).toMatchObject({ joueur: 0 });
-    expect(e.decision!.options).toHaveLength(2);
-    e = choisir(e, option(e, { pion: empereur.uid }));
-    expect(pion(e, empereur.uid)!.pv).toBe(4);
-    expect(pion(e, soldat.uid)!.pv).toBe(2);
-
-    // La pioche du tour compte aussi.
-    e = jusqua(e, 'pioche', 0);
-    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
-    e = choisir(e, option(e, { pion: soldat.uid }));
-    expect(pion(e, soldat.uid)!.pv).toBe(1);
   });
 
   it('renanda-archiviste-chrono (Piston de mort) : Blindé, immobile ; 30 dégâts aux pions adverses adjacents, dès qu\'ils s\'y trouvent', () => {
@@ -701,24 +621,6 @@ describe('Renanda : cartes épiques', () => {
     expect(pion(e, cible.uid)!.pv).toBe(8);
     e = jusqua(e, 'combat', 1);
     expect(pion(e, a.uid)!.portee.cases).toBe(1);
-  });
-
-  it('renanda-savoir-multiple (Savoir multiple) : piochez une carte par type de faveur possédé (4 au maximum)', () => {
-    expect(modele('renanda-savoir-multiple').coutFaveurs).toEqual({ filitus: 1, khim_tay: 1, renanda: 1 });
-    const jouerAvec = (faveurs: Record<string, number>) => {
-      let e = positionVide('jeu');
-      Object.assign(e.joueurs[0].faveurs, faveurs);
-      const uid = donnerCarte(e, 0, 'renanda-savoir-multiple');
-      const main = e.joueurs[0].main.length - 1;
-      e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-      let pioches = 0;
-      while (e.decision) { e = choisir(e, option(e, { deck: 'hera' })); pioches++; }
-      return { pioches, main: e.joueurs[0].main.length - main };
-    };
-    // Faveurs après paiement (1 Renanda, 1 Khim Tay, 1 Filitus) : comptées une fois la carte payée.
-    expect(jouerAvec({ renanda: 1, khim_tay: 1, filitus: 1, hera: 0 })).toEqual({ pioches: 0, main: 0 });
-    expect(jouerAvec({ renanda: 2, khim_tay: 1, filitus: 1, hera: 0 })).toEqual({ pioches: 1, main: 1 });
-    expect(jouerAvec({ renanda: 2, khim_tay: 2, filitus: 2, hera: 5 })).toEqual({ pioches: 4, main: 4 });
   });
 
   it('renanda-grande-maree (Grande marée) : repousse tous les pions adverses de 3 cases vers leur camp, puis vos pions avancent de 2 cases', () => {

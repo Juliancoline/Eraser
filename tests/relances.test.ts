@@ -8,7 +8,7 @@ import { optionsSauvegardees, REGLES_PAR_DEFAUT } from '../src/moteur/regles.ts'
 import { vuePour } from '../src/moteur/vue.ts';
 import { ErreurRegle } from '../src/moteur/types.ts';
 import type { Action, Etat } from '../src/moteur/types.ts';
-import { donnerCarte, jouer, poser, poserBatiment, TEMOIN } from './aide.ts';
+import { donnerCapacite, donnerCarte, jouer, poser, poserBatiment, TEMOIN } from './aide.ts';
 
 const erreur = (etat: Etat, action: Action, message?: RegExp) => expect(() => appliquer(etat, action)).toThrow(message ?? ErreurRegle);
 
@@ -87,7 +87,8 @@ describe('Pioche du tour', () => {
 
   it('les bâtiments produisent avant la pioche : une relance produite sert dès ce tour', () => {
     let e = premierTour();
-    poserBatiment(e, 'khim-tay-comptoir-des-augures', 1, 0);
+    const b = poserBatiment(e, 'khim-tay-comptoir-des-augures', 1, 0);
+    donnerCapacite(e, b, { declencheur: 'debut_tour', effets: [{ brique: 'gagner', ressource: 'reroll', valeur: 1 }] });
     e.joueurs[1].rerolls = 0;
     e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 }, { type: 'passer', joueur: 0 });
     expect(e.joueurs[1].rerolls).toBe(1);

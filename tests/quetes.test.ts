@@ -182,7 +182,7 @@ describe('Quêtes', () => {
  */
 describe('Récompenses de quête : pion, sort ou bâtiment, mises dans la main, jouées en payant leur coût', () => {
   const modeles = MODELES as Map<string, Modele>;
-  const NATURES = [['Pion', RECOMPENSE], ['Sort', 'khim-tay-presage'], ['Bâtiment', 'filitus-forge-sacree']] as const;
+  const NATURES = [['Pion', 'khim-tay-geolier'], ['Sort', 'khim-tay-presage'], ['Bâtiment', 'filitus-forge-sacree']] as const;
 
   it.each(NATURES)('récompense « %s »', (nature, base) => {
     const id = `recompense-de-test-${nature.toLowerCase()}`;

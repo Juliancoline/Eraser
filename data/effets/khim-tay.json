@@ -262,7 +262,7 @@
   },
   "khim-tay-presage": {
     "statut": "traduite",
-    "empreinte": "8990cb5b",
+    "empreinte": "4455d30c",
     "mots_cles": [],
     "capacites": [
       {
@@ -271,7 +271,7 @@
           {
             "brique": "piocher",
             "nombre": 2,
-            "deck": "aleatoire"
+            "deck": "choix"
           }
         ]
       }
@@ -350,7 +350,7 @@
   },
   "khim-tay-temple-de-khim-tay": {
     "statut": "traduite",
-    "empreinte": "2af2a796",
+    "empreinte": "348eea53",
     "mots_cles": [],
     "capacites": [
       {
@@ -372,7 +372,7 @@
           {
             "brique": "gagner",
             "ressource": "faveur",
-            "deck": "aleatoire",
+            "deck": "choix",
             "valeur": 1
           }
         ]
@@ -474,7 +474,7 @@
   },
   "khim-tay-comptoir-des-augures": {
     "statut": "traduite",
-    "empreinte": "fb0608c4",
+    "empreinte": "38dcf51a",
     "mots_cles": [],
     "capacites": [
       {
@@ -482,11 +482,12 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "reroll",
-            "valeur": 1
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
           }
-        ],
-        "note": "Demande de Julian du 10/12/2026 : 1 reroll au lieu de la production de dollars, quel que soit le niveau."
+        ]
       },
       {
         "declencheur": "actif",
@@ -536,9 +537,9 @@
   },
   "khim-tay-douaniere-de-naa-dry": {
     "statut": "a_relire",
-    "empreinte": "1b94e950",
-    "question": "Deux actifs : interprétation retenue = un seul des deux par tour. « Un pion ou empereur allié aléatoire » : Kal'Go peut-il se tirer lui-même ? Interprétation retenue : oui, le tirage se fait parmi tous vos pions et vos Empereurs, lui compris ; le bonus est permanent.",
+    "empreinte": "da2e6ec0",
     "mots_cles": [],
+    "question": "Deux actifs : interprétation retenue = un seul des deux par tour. « Un pion ou empereur allié aléatoire » : Kal'Go peut-il se tirer lui-même ? Interprétation retenue : oui, le tirage se fait parmi tous vos pions et vos Empereurs, lui compris ; le bonus est permanent.",
     "capacites": [
       {
         "declencheur": "actif",
@@ -546,7 +547,7 @@
           {
             "brique": "gagner",
             "ressource": "faveur",
-            "deck": "aleatoire",
+            "deck": "choix",
             "valeur": 1
           }
         ]
@@ -570,9 +571,9 @@
   },
   "khim-tay-lame-furtive": {
     "statut": "traduite",
-    "empreinte": "23071df4",
-    "question": "La pioche de phase 1 (regarder 3, garder 1) compte-t-elle pour 1 carte piochée ? Interprétation retenue : oui, 1 carte gardée = +1 ATK ; les cartes seulement regardées ne comptent pas. Pas de plafond (point à surveiller). La carte piochée par son actif compte aussi.",
+    "empreinte": "c7db3706",
     "mots_cles": [],
+    "reponse": "Je confirme ton interprétation.",
     "capacites": [
       {
         "declencheur": "pioche",
@@ -590,12 +591,11 @@
           {
             "brique": "piocher",
             "nombre": 1,
-            "deck": "aleatoire"
+            "deck": "choix"
           }
         ]
       }
-    ],
-    "reponse": "Je confirme ton interprétation."
+    ]
   },
   "khim-tay-chevalier-des-ombres": {
     "statut": "traduite",
@@ -674,7 +674,7 @@
   },
   "khim-tay-tisseuse-de-toile": {
     "statut": "traduite",
-    "empreinte": "92614271",
+    "empreinte": "809a84e2",
     "mots_cles": [
       "Scan"
     ],
@@ -684,9 +684,8 @@
         "effets": [
           {
             "brique": "piocher",
-            "nombre": 1,
-            "deck": "aleatoire",
-            "joueur": "tous"
+            "nombre": 2,
+            "deck": "choix"
           }
         ]
       }
@@ -694,19 +693,16 @@
   },
   "khim-tay-interdit": {
     "statut": "traduite",
-    "empreinte": "20bc656c",
+    "empreinte": "b7578c7c",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "interdire_deck",
+            "brique": "interdire_pioche",
             "joueur": "adversaire",
-            "deck": "choix",
-            "duree": {
-              "tours_adverses": 2
-            }
+            "duree": "prochain_tour_adverse"
           }
         ]
       }

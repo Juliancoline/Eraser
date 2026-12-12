@@ -85,8 +85,8 @@
     ]
   },
   "universelles-emissaire-des-quatre-cours": {
-    "statut": "a_relire",
-    "empreinte": "a2d313a4",
+    "statut": "traduite",
+    "empreinte": "d9c8611d",
     "mots_cles": [],
     "capacites": [
       {
@@ -95,13 +95,12 @@
           {
             "brique": "gagner",
             "ressource": "faveur",
-            "deck": "aleatoire",
+            "deck": "choix",
             "valeur": 4
           }
         ]
       }
-    ],
-    "question": "« 4 faveurs aléatoires » : interprétation retenue, quatre tirages séparés parmi les 4 decks (on peut recevoir plusieurs faveurs du même deck), comme L'Humanité en marche."
+    ]
   },
   "universelles-belier-de-siege": {
     "statut": "traduite",
@@ -124,8 +123,9 @@
   },
   "universelles-le-connetable": {
     "statut": "a_relire",
-    "empreinte": "95595bb6",
+    "empreinte": "720f6de0",
     "mots_cles": [],
+    "question": "Deux actifs : interprétation retenue, un seul des deux par tour (comme les autres pions à deux actifs).",
     "capacites": [
       {
         "declencheur": "actif",
@@ -133,7 +133,7 @@
           {
             "brique": "gagner",
             "ressource": "faveur",
-            "deck": "aleatoire_unique",
+            "deck": "choix",
             "valeur": 10
           }
         ]
@@ -144,12 +144,11 @@
           {
             "brique": "piocher",
             "nombre": 2,
-            "deck": "aleatoire"
+            "deck": "choix"
           }
         ]
       }
-    ],
-    "question": "Texte saisi : « gagne +10 d'une faveur aléatoire » et « pioche deux cartes de deck aléatoire ». Interprétation retenue : les 10 faveurs sont toutes du même deck, tiré au hasard ; pour la pioche, un deck est tiré pour chaque carte (comme Présage). Deux actifs : un seul des deux par tour. Est-ce bien cela ?"
+    ]
   },
   "universelles-bandages-de-campagne": {
     "statut": "traduite",
@@ -179,25 +178,19 @@
   },
   "universelles-corvee-des-batisseurs": {
     "statut": "traduite",
-    "empreinte": "8b7ce3b8",
+    "empreinte": "014aaf53",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "ameliorer_batiment",
-            "cible": {
-              "qui": "choix",
-              "objet": "batiment",
-              "camp": "allie"
+            "brique": "chercher",
+            "filtre": {
+              "categorie": "Bâtiment"
             },
-            "niveaux": 1
-          },
-          {
-            "brique": "piocher",
-            "nombre": 1,
-            "deck": "choix"
+            "deck": "choix",
+            "destination": "main"
           }
         ]
       }
@@ -205,7 +198,7 @@
   },
   "universelles-butin-de-guerre": {
     "statut": "traduite",
-    "empreinte": "da490413",
+    "empreinte": "58da3f8c",
     "mots_cles": [],
     "capacites": [
       {
@@ -214,7 +207,7 @@
           {
             "brique": "piocher",
             "nombre": 1,
-            "deck": "aleatoire"
+            "deck": "choix"
           },
           {
             "brique": "modifier_cout",
@@ -228,18 +221,20 @@
     ]
   },
   "universelles-tribut-des-quatre-royaumes": {
-    "statut": "traduite",
-    "empreinte": "b3b4491d",
+    "statut": "a_relire",
+    "empreinte": "1416efdb",
     "mots_cles": [],
+    "question": "Coût saisi : X faveurs de chacune des 4 divinités (4 sceaux « X »), effet « gagnez autant de PO que X ». Interprétation retenue, celle du coût tel qu'il est écrit : le joueur choisit X, paie X faveurs de chaque divinité (4 × X en tout) et gagne X PO ; dans un deck d'une seule divinité, X vaut donc 0. Ne voulais-tu pas plutôt « payez X faveurs, de n'importe quelles divinités, pour gagner X PO » ?",
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "faveur",
-            "valeur": 2,
-            "deck": "tous"
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "x_choisi"
+            }
           }
         ]
       }
@@ -247,16 +242,35 @@
   },
   "universelles-conseil-de-guerre": {
     "statut": "traduite",
-    "empreinte": "1696f5bc",
+    "empreinte": "9a674814",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "piocher",
-            "nombre": 1,
-            "deck": "tous"
+            "brique": "chercher",
+            "filtre": {
+              "categorie": "Pion"
+            },
+            "deck": "choix",
+            "destination": "main"
+          },
+          {
+            "brique": "chercher",
+            "filtre": {
+              "categorie": "Sort"
+            },
+            "deck": "choix",
+            "destination": "main"
+          },
+          {
+            "brique": "chercher",
+            "filtre": {
+              "categorie": "Bâtiment"
+            },
+            "deck": "choix",
+            "destination": "main"
           }
         ]
       }
@@ -297,7 +311,7 @@
   },
   "universelles-marche-aux-armes": {
     "statut": "traduite",
-    "empreinte": "e4e810ea",
+    "empreinte": "6401b985",
     "mots_cles": [],
     "capacites": [
       {
@@ -318,7 +332,7 @@
           {
             "brique": "gagner",
             "ressource": "faveur",
-            "deck": "aleatoire",
+            "deck": "choix",
             "valeur": 1
           }
         ]
@@ -326,24 +340,68 @@
     ]
   },
   "universelles-place-d-armes": {
-    "statut": "traduite",
-    "empreinte": "5efa7e9d",
+    "statut": "a_relire",
+    "empreinte": "805abd11",
     "mots_cles": [],
+    "question": "Note de Julian : « en augmentant de niveau ce bâtiment, réduit de 1 PO au niveau 2, et réduit de 3 PO au niveau 3 le coût de ses actifs ». Interprétation retenue : 3 PO de moins au niveau 3 en tout (5 / 4 / 2, 10 / 9 / 7, 15 / 14 / 12), et non 1 + 3 = 4. Le Marché ne produit plus de PO. Un seul actif de bâtiment par tour, comme les autres.",
     "capacites": [
       {
-        "declencheur": "debut_tour",
+        "declencheur": "actif",
+        "cout": {
+          "dollars_par_niveau": [
+            5,
+            4,
+            2
+          ]
+        },
         "effets": [
           {
-            "brique": "gagner",
-            "ressource": "dollars",
-            "valeur": {
-              "compteur": "niveau_batiment"
-            }
-          },
+            "brique": "chercher",
+            "filtre": {
+              "rarete": "Commun"
+            },
+            "deck": "choix",
+            "destination": "main"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "cout": {
+          "dollars_par_niveau": [
+            10,
+            9,
+            7
+          ]
+        },
+        "effets": [
           {
-            "brique": "gagner",
-            "ressource": "reroll",
-            "valeur": 1
+            "brique": "chercher",
+            "filtre": {
+              "rarete": "Rare"
+            },
+            "deck": "choix",
+            "destination": "main"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "cout": {
+          "dollars_par_niveau": [
+            15,
+            14,
+            12
+          ]
+        },
+        "effets": [
+          {
+            "brique": "chercher",
+            "filtre": {
+              "rarete": "Épique"
+            },
+            "deck": "choix",
+            "destination": "main"
           }
         ]
       }

@@ -55,8 +55,6 @@ function jouerCarte(e: Etat, id: string, extra: { case?: { x: number; y: number 
 }
 
 const stats = (id: string) => { const m = modele(id); return { atk: m.atk, pv: m.pv, dep: m.deplacement, portee: m.portee }; };
-const totalFaveurs = (e: Etat, j: IdJoueur) => DECKS.reduce((s, d) => s + e.joueurs[j].faveurs[d], 0);
-const tailleDecks = (e: Etat) => DECKS.reduce((s, d) => s + e.decks[d].length, 0);
 const pionsVises = (e: Etat) => e.decision!.options.map((o) => ('pion' in o ? o.pion : null)).sort();
 
 describe('Khim Tay : cartes communes', () => {
@@ -365,23 +363,6 @@ describe('Khim Tay : cartes communes', () => {
     refus(vide, { type: 'jouer_carte', joueur: 0, carte: uid });
   });
 
-  it('khim-tay-presage (Moisson) : pioche 2 cartes, chacune dans un deck tiré au hasard', () => {
-    const e = positionVide('jeu');
-    const main = e.joueurs[0].main.length;
-    const { etat } = jouerCarte(e, 'khim-tay-presage');
-    expect(etat.decision).toBeNull(); // personne ne choisit le deck
-    expect(etat.joueurs[0].main).toHaveLength(main + 2);
-    expect(tailleDecks(etat)).toBe(tailleDecks(e) - 2);
-    // Un deck vide n'est jamais tiré.
-    const f = positionVide('jeu');
-    f.decks.hera = [];
-    f.decks.filitus = [];
-    f.decks.renanda = [];
-    const dessus = f.decks.khim_tay.slice(0, 2);
-    const r = jouerCarte(f, 'khim-tay-presage').etat;
-    expect(r.joueurs[0].main.slice(-2)).toEqual(dessus);
-  });
-
   it('khim-tay-toile (Toile) : invoque 2 Araignées sur votre zone de déploiement', () => {
     const e = positionVide('jeu');
     let { etat } = jouerCarte(e, 'khim-tay-toile');
@@ -452,26 +433,6 @@ describe('Khim Tay : cartes communes', () => {
     refus(seul, { type: 'jouer_carte', joueur: 0, carte: uid });
   });
 
-  it('khim-tay-temple-de-khim-tay (Temple de Khim Tay) : produit 1 / 2 / 3 faveurs Khim Tay ; actif : 1 faveur tirée au hasard', () => {
-    for (const niveau of [1, 2, 3] as const) {
-      const e = positionVide('jeu');
-      poserBatiment(e, 'khim-tay-temple-de-khim-tay', 0, 2, niveau);
-      expect(production(e)).toMatchObject({ khim_tay: niveau, dollars: 0 });
-    }
-    const gagnees = new Set<string>();
-    for (let hasard = 1; hasard <= 16; hasard++) {
-      const e = positionVide('actifs');
-      e.hasard = hasard * 7919;
-      const temple = poserBatiment(e, 'khim-tay-temple-de-khim-tay', 0, 2);
-      const r = jouer(e, { type: 'activer', joueur: 0, source: temple.uid });
-      expect(r.decision).toBeNull(); // personne ne choisit
-      expect(totalFaveurs(r, 0)).toBe(totalFaveurs(e, 0) + 1);
-      expect(raisonNePeutPasActiver(r, temple.uid)).toMatch(/déjà utilisé/);
-      gagnees.add(DECKS.find((d) => r.joueurs[0].faveurs[d] > e.joueurs[0].faveurs[d])!);
-    }
-    expect(gagnees.size).toBeGreaterThan(1); // pas toujours la même divinité
-  });
-
   it('khim-tay-bibliotheque-interdite (Bibliothèque interdite) : produit 1 / 2 / 3 faveurs Khim Tay et donne Scan à son propriétaire', () => {
     const e = positionVide('jeu');
     poserBatiment(e, 'khim-tay-bibliotheque-interdite', 0, 4, 2);
@@ -528,20 +489,4 @@ describe('Khim Tay : cartes communes', () => {
     refus(g, { type: 'activer', joueur: 0, source: p2.uid });
   });
 
-  it('khim-tay-comptoir-des-augures (Cité des exilés) : 1 reroll au début du tour, quel que soit le niveau ; actif : défausser une carte pour en piocher une', () => {
-    const e = positionVide('jeu');
-    poserBatiment(e, 'khim-tay-comptoir-des-augures', 0, 1, 3);
-    expect(production(e)).toMatchObject({ dollars: 0, khim_tay: 0, rerolls: 1 });
-
-    const f = positionVide('actifs');
-    const cite = poserBatiment(f, 'khim-tay-comptoir-des-augures', 0, 1);
-    f.joueurs[0].main = [];
-    refus(f, { type: 'activer', joueur: 0, source: cite.uid });
-    const carte = donnerCarte(f, 0, 'khim-tay-toile');
-    const dessus = f.decks.khim_tay[0];
-    let r = jouer(f, { type: 'activer', joueur: 0, source: cite.uid }); // une seule carte : défaussée d'office
-    r = choisir(r, option(r, { deck: 'khim_tay' }));
-    expect(r.joueurs[0].main).toEqual([dessus]);
-    expect(r.joueurs[0].cimetiere.map((c) => c.uid)).toContain(carte);
-  });
 });

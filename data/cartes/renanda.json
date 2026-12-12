@@ -432,7 +432,7 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "renanda": 2
+      "renanda": 5
     },
     "cout_faveurs_texte": "2",
     "atk": null,
@@ -558,7 +558,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 Prière.\nActif : un pion allié utilise son actif une seconde fois ce tour.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : un pion allié utilise son actif une seconde fois ce tour.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -804,7 +804,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Chaque joueur défausse sa main, puis pioche 5 cartes de decks aléatoires.",
+    "effet": "Chaque joueur défausse sa main, puis pioche 5 cartes.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1059,11 +1059,11 @@
       "renanda": 30
     },
     "cout_faveurs_texte": "30",
-    "atk": 30,
-    "pv": 30,
-    "deplacement": "2 H V",
+    "atk": 10,
+    "pv": 10,
+    "deplacement": 0,
     "portee": "2 H V",
-    "effet": "Passif : vous gagnez la partie au début de votre prochain tour.",
+    "effet": "Passif : vous gagnez la partie au début de votre deuxième prochain tour.",
     "types": [
       "Nim'Or"
     ],
@@ -1119,10 +1119,10 @@
     },
     "cout_faveurs_texte": "1 Ren + 1 Khim + 1 Héra",
     "atk": 3,
-    "pv": 3,
+    "pv": 2,
     "deplacement": "L",
     "portee": "1 H V",
-    "effet": "Passif : chaque fois que vous piochez 1 carte, infligez 1 dégât à un pion ou Empereur adverse.\nActif : piochez 1 carte d'un deck aléatoire.",
+    "effet": "Passif : chaque fois que vous piochez 1 carte, infligez 1 dégât à un pion ou Empereur adverse.\nActif : piochez 1 carte.",
     "types": [
       "Naä Dry"
     ],
@@ -1269,22 +1269,22 @@
   },
   {
     "id": "renanda-savoir-multiple",
-    "nom": "Savoir multiple",
+    "nom": "Polythéiste",
     "deck": "Renanda",
     "rarete": "Épique",
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 1,
-      "khim_tay": 1,
-      "renanda": 1
+      "filitus": 2,
+      "khim_tay": 2,
+      "renanda": 2
     },
     "cout_faveurs_texte": "1 Ren + 1 Khim + 1 Fil",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Piochez 1 carte par type de faveur que vous possédez.",
+    "effet": "Piochez 1 carte de chaque divinité de votre deck.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1304,9 +1304,9 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "renanda": 2,
-      "hera": 2,
-      "filitus": 2
+      "filitus": 1,
+      "hera": 1,
+      "renanda": 1
     },
     "cout_faveurs_texte": "2 Ren + 2 Héra + 2 Fil",
     "atk": null,

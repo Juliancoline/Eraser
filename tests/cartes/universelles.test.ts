@@ -3,10 +3,10 @@
 
 import { describe, expect, it } from 'vitest';
 import { modele } from '../../src/moteur/cartes.ts';
-import { appliquer, ciblesPossibles, coutCarte, raisonNePeutPasActiver } from '../../src/moteur/partie.ts';
+import { appliquer, ciblesPossibles, raisonNePeutPasActiver } from '../../src/moteur/partie.ts';
 import { recalculer } from '../../src/moteur/derive.ts';
 import { DECKS, ErreurRegle } from '../../src/moteur/types.ts';
-import type { Action, Carte, Etat, Evenement } from '../../src/moteur/types.ts';
+import type { Action, Etat, Evenement } from '../../src/moteur/types.ts';
 import { donnerCarte, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide, TEMOIN } from '../aide.ts';
 
 /** Applique une action en accumulant les événements. */
@@ -30,7 +30,6 @@ function passerJusqua(e: Etat, phase: Etat['phase'], joueur: 0 | 1, evenements: 
   return e;
 }
 
-const carte = (uid: string, modele: string): Carte => ({ uid, modele });
 
 describe('Cartes universelles', () => {
   it('universelles-mercenaire : pion sans effet (4 ATK, 3 PV, 2 H V, 1 H V), posé en zone de déploiement pour 2 PO', () => {
@@ -160,28 +159,6 @@ describe('Cartes universelles', () => {
     expect(fin.resultat?.vainqueur).toBe(0);
   });
 
-  it('universelles-emissaire-des-quatre-cours (Prière ouverte) : actif, 4 faveurs aléatoires, tirées une à une', () => {
-    expect(modele('universelles-emissaire-des-quatre-cours')).toMatchObject({ coutDollars: 2, atk: 2, pv: 2 });
-    const vus = new Set<string>();
-    let melange = false;
-    for (let graine = 1; graine <= 40; graine++) {
-      const e = positionVide('actifs');
-      e.hasard = graine * 7919;
-      const em = poser(e, 'universelles-emissaire-des-quatre-cours', 0, 2, 1);
-      const r = jouerAvec(e, { type: 'activer', joueur: 0, source: em.uid });
-      expect(r.etat.decision).toBeNull(); // aucun choix : tout est tiré
-      const gains = DECKS.map((d) => r.etat.joueurs[0].faveurs[d] - e.joueurs[0].faveurs[d]);
-      expect(gains.reduce((a, b) => a + b, 0)).toBe(4);
-      expect(gains.every((g) => g >= 0)).toBe(true);
-      if (gains.filter((g) => g > 0).length > 1) melange = true;
-      DECKS.forEach((d, i) => { if (gains[i]) vus.add(d); });
-      expect(DECKS.every((d) => r.etat.joueurs[1].faveurs[d] === e.joueurs[1].faveurs[d])).toBe(true);
-      expect(raisonNePeutPasActiver(r.etat, em.uid)).not.toBeNull(); // une fois par tour
-    }
-    expect(melange).toBe(true); // quatre tirages séparés : pas toujours le même deck
-    expect([...vus].sort()).toEqual([...DECKS].sort());
-  });
-
   it('universelles-belier-de-siege : Blindé, 3 V et portée 1 V, +4 dégâts aux bâtiments et aux pions bâtiments', () => {
     const m = modele('universelles-belier-de-siege');
     expect(m).toMatchObject({ atk: 2, pv: 5 });
@@ -217,43 +194,6 @@ describe('Cartes universelles', () => {
     const r4 = jouerAvec(e4, { type: 'attaquer', joueur: 1, pion: merc.uid, cible: { pion: b2.uid } });
     expect(pion(r4.etat, b2.uid)!.pv).toBe(4);
     expect(r4.evenements).toContainEqual(expect.objectContaining({ type: 'degats', victime: b2.uid, montant: 1, reduit: 'Blindé' }));
-  });
-
-  it("universelles-le-connetable (Père Saltim) : actif, 10 faveurs d'un deck aléatoire ; autre actif, 2 cartes de decks aléatoires ; un seul des deux par tour", () => {
-    expect(modele('universelles-le-connetable')).toMatchObject({ atk: 6, pv: 6, coutDollars: 10 });
-    const decksFaveurs = new Set<string>();
-    let deuxDecks = false;
-    for (let graine = 1; graine <= 30; graine++) {
-      // Premier actif : 10 faveurs, toutes du même deck, tiré au hasard.
-      const e = positionVide('actifs');
-      e.hasard = graine * 7919;
-      const pere = poser(e, 'universelles-le-connetable', 0, 3, 1);
-      const humain = poser(e, TEMOIN, 0, 2, 1);
-      expect(pion(e, humain.uid)).toMatchObject({ atk: 2, pv: 2 }); // plus de bonus aux autres Humains
-      const r = jouer(e, { type: 'activer', joueur: 0, source: pere.uid, capacite: 0 });
-      expect(r.decision).toBeNull();
-      const gains = DECKS.map((d) => r.joueurs[0].faveurs[d] - e.joueurs[0].faveurs[d]);
-      expect([...gains].sort((a, b) => a - b)).toEqual([0, 0, 0, 10]);
-      decksFaveurs.add(DECKS[gains.indexOf(10)]);
-      // Un seul des deux actifs par tour.
-      expect(() => appliquer(r, { type: 'activer', joueur: 0, source: pere.uid, capacite: 1 })).toThrow(ErreurRegle);
-      expect(raisonNePeutPasActiver(r, pere.uid, 1)).toMatch(/déjà utilisé/);
-
-      // Second actif : 2 cartes, un deck tiré pour chacune, sans choix.
-      const f = positionVide('actifs');
-      f.hasard = graine * 104729;
-      const p2 = poser(f, 'universelles-le-connetable', 0, 3, 1);
-      const main = f.joueurs[0].main.length;
-      const total = DECKS.reduce((n, d) => n + f.decks[d].length, 0);
-      const s2 = jouer(f, { type: 'activer', joueur: 0, source: p2.uid, capacite: 1 });
-      expect(s2.decision).toBeNull();
-      expect(s2.joueurs[0].main).toHaveLength(main + 2);
-      expect(DECKS.reduce((n, d) => n + s2.decks[d].length, 0)).toBe(total - 2);
-      if (DECKS.filter((d) => s2.decks[d].length < f.decks[d].length).length === 2) deuxDecks = true;
-      expect(DECKS.every((d) => s2.joueurs[0].faveurs[d] === f.joueurs[0].faveurs[d])).toBe(true);
-    }
-    expect(decksFaveurs.size).toBeGreaterThan(1); // pas toujours le même deck
-    expect(deuxDecks).toBe(true); // les 2 cartes peuvent venir de 2 decks différents
   });
 
   it('universelles-bandages-de-campagne (Bandages) : soigne de 3 PV un de vos pions ou Empereurs, puis pioche une carte', () => {
@@ -292,67 +232,6 @@ describe('Cartes universelles', () => {
     expect(pion(e2, faux.uid)!.pv).toBe(5);
   });
 
-  it('universelles-corvee-des-batisseurs : améliore gratuitement un bâtiment d\'un niveau, puis pioche une carte', () => {
-    const e = positionVide('jeu');
-    const bat = poserBatiment(e, 'universelles-caserne', 0, 0, 1);
-    poserBatiment(e, 'universelles-caserne', 1, 0, 1); // bâtiment adverse : pas une cible
-    e.joueurs[0].dollars = 1;
-    const uid = donnerCarte(e, 0, 'universelles-corvee-des-batisseurs');
-    const dessus = e.decks.filitus[0];
-    let apres = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    // Un seul bâtiment allié : choisi d'office ; reste le deck de la pioche.
-    expect(apres.decision?.options.every((o) => 'deck' in o)).toBe(true);
-    apres = jouer(apres, { type: 'choisir', joueur: 0, option: option(apres, { deck: 'filitus' }) });
-    expect(apres.batiments.find((b) => b.uid === bat.uid)!.niveau).toBe(2);
-    expect(apres.batiments.find((b) => b.uid !== bat.uid)!.niveau).toBe(1);
-    expect(apres.joueurs[0].main.at(-1)).toEqual(dessus);
-    expect(apres.joueurs[0].dollars).toBe(0); // 1 $ pour la carte, rien pour l'amélioration
-  });
-
-  it('universelles-butin-de-guerre : pioche une carte d\'un deck aléatoire, jouable gratuitement ce tour', () => {
-    const e = positionVide('jeu');
-    e.joueurs[0].dollars = 5;
-    for (const d of DECKS) e.decks[d].unshift(carte(`butin-${d}`, 'khim-tay-geolier'));
-    const autre = donnerCarte(e, 0, 'khim-tay-geolier');
-    const coutNormal = { dollars: 0, faveurs: modele('khim-tay-geolier').coutFaveurs }; // carte payée en faveurs
-    expect(Object.keys(coutNormal.faveurs).length).toBeGreaterThan(0);
-    const uid = donnerCarte(e, 0, 'universelles-butin-de-guerre');
-    const r = jouerAvec(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    const piochee = r.etat.joueurs[0].main.at(-1)!;
-    expect(piochee.uid).toMatch(/^butin-/);
-    expect(r.evenements).toContainEqual(expect.objectContaining({ type: 'pioche_effet', joueur: 0, carte: piochee }));
-    expect(r.etat.joueurs[0].dollars).toBe(0);
-    // Gratuite, elle seule : l'autre exemplaire garde son coût.
-    expect(coutCarte(r.etat, 0, piochee)).toEqual({ dollars: 0, faveurs: {} });
-    expect(coutCarte(r.etat, 0, { uid: autre, modele: 'khim-tay-geolier' })).toEqual(coutNormal);
-    const posee = jouer(r.etat, { type: 'jouer_carte', joueur: 0, carte: piochee.uid, case: { x: 0, y: 0 } });
-    expect(posee.pions.some((p) => p.carte?.uid === piochee.uid)).toBe(true);
-    // Pas jouée ce tour : elle retrouve son coût au tour suivant.
-    const plusTard = passerJusqua(r.etat, 'jeu', 1);
-    expect(coutCarte(plusTard, 0, piochee)).toEqual(coutNormal);
-  });
-
-  it('universelles-tribut-des-quatre-royaumes (Puissance divine) : gagne 2 faveurs de chacun des 4 decks, pour 2 PO', () => {
-    const e = positionVide('jeu');
-    e.joueurs[0].dollars = 2;
-    const uid = donnerCarte(e, 0, 'universelles-tribut-des-quatre-royaumes');
-    const apres = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    expect(apres.joueurs[0].faveurs).toEqual({ khim_tay: 2, hera: 2, filitus: 2, renanda: 2 });
-    expect(apres.joueurs[0].dollars).toBe(0);
-    expect(apres.joueurs[1].faveurs).toEqual(e.joueurs[1].faveurs);
-  });
-
-  it('universelles-conseil-de-guerre : pioche une carte de chacun des 4 decks', () => {
-    const e = positionVide('jeu');
-    e.joueurs[0].dollars = 4;
-    const uid = donnerCarte(e, 0, 'universelles-conseil-de-guerre');
-    const dessus = DECKS.map((d) => e.decks[d][0]);
-    const apres = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    expect(apres.joueurs[0].main.slice(-4)).toEqual(dessus);
-    for (const d of DECKS) expect(apres.decks[d]).toHaveLength(e.decks[d].length - 1);
-    expect(apres.joueurs[0].dollars).toBe(0);
-  });
-
   it('universelles-caserne : produit 1 / 2 / 3 $ au début du tour ; actif, 2 $ pour un Milicien en zone de déploiement', () => {
     // Production au niveau 2 : +1 $ de gain du tour, +2 $ de la Caserne.
     let e = positionVide('actifs');
@@ -383,48 +262,6 @@ describe('Cartes universelles', () => {
     const pleine = structuredClone(a);
     for (let x = 0; x < 8; x++) for (let y = 0; y < 2; y++) poser(pleine, 'jeton-milicien', 0, x, y);
     expect(() => appliquer(pleine, { type: 'activer', joueur: 0, source: caserne.uid })).toThrow(ErreurRegle);
-  });
-
-  it('universelles-marche-aux-armes (Marché ambulant) : produit 1 / 2 / 3 PO ; actif gratuit, 1 faveur aléatoire', () => {
-    let e = positionVide('actifs');
-    e.joueurActif = 1;
-    poserBatiment(e, 'universelles-marche-aux-armes', 0, 3, 3);
-    e.joueurs[0].dollars = 0;
-    e = passerJusqua(e, 'jeu', 0);
-    expect(e.joueurs[0].dollars).toBe(1 + 3);
-
-    const vus = new Set<string>();
-    for (let graine = 1; graine <= 24; graine++) {
-      const a = positionVide('actifs');
-      a.hasard = graine * 7919;
-      const marche = poserBatiment(a, 'universelles-marche-aux-armes', 0, 3, 1);
-      a.joueurs[0].dollars = 0; // l'actif ne coûte rien
-      const apres = jouer(a, { type: 'activer', joueur: 0, source: marche.uid });
-      expect(apres.decision).toBeNull(); // le deck est tiré, pas choisi
-      const gains = DECKS.map((d) => apres.joueurs[0].faveurs[d] - a.joueurs[0].faveurs[d]);
-      expect([...gains].sort((x, y) => x - y)).toEqual([0, 0, 0, 1]);
-      vus.add(DECKS[gains.indexOf(1)]);
-      expect(apres.joueurs[0].dollars).toBe(0);
-      expect(raisonNePeutPasActiver(apres, marche.uid)).not.toBeNull(); // une fois par tour
-    }
-    expect(vus.size).toBeGreaterThan(1);
-  });
-
-  it('universelles-place-d-armes (Marché) : au début du tour, 1 / 2 / 3 PO et 1 Prière ; plus d\'actif', () => {
-    expect(modele('universelles-place-d-armes')).toMatchObject({ coutDollars: 3, pv: 10 });
-    for (const niveau of [1, 2, 3] as const) {
-      let e = positionVide('actifs');
-      e.joueurActif = 1;
-      const marche = poserBatiment(e, 'universelles-place-d-armes', 0, 5, niveau);
-      e.joueurs[0].dollars = 0;
-      const prieres = e.joueurs[0].rerolls;
-      const prieresAdverses = e.joueurs[1].rerolls;
-      e = passerJusqua(e, 'jeu', 0);
-      expect(e.joueurs[0].dollars).toBe(1 + niveau);
-      expect(e.joueurs[0].rerolls).toBe(prieres + 1); // 1 Prière quel que soit le niveau
-      expect(e.joueurs[1].rerolls).toBe(prieresAdverses);
-      expect(raisonNePeutPasActiver(e, marche.uid)).not.toBeNull();
-    }
   });
 
 });

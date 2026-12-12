@@ -75,8 +75,9 @@ Fin de l'étape : toutes les cartes sont jouables et testées. Terminée le 10/1
 - [x] Mode « un deck par joueur », réponses de Julian (12/12/2026) : decks de 60 à 80 cartes, limites d'exemplaires par rareté, divinité choisie qui donne 1 faveur par tour (plus de faveur à la pioche), mulligan libre, fatigue quand le deck est vide.
 - [x] Mode « un deck par joueur », six decks de départ (12/12/2026) : quatre à une divinité et deux à deux divinités, dans `data/decks-depart.json` et dans l'atelier (onglet « Decks de départ », modifiables par Julian), joués entre eux par l'IA (`npm run decks-depart`) ; liste des cartes à revoir pour ce mode dans `data/mode-deck-a-revoir.json` et dans l'atelier.
 - [x] Atelier, onglet « Mots-clés et effets » (12/12/2026) : règle, rappel et valeurs des 12 mots-clés et des effets spéciaux du plateau, dans `data/lexique.json`, que le jeu lit (livret, infobulles, moteur) ; modifiables par Julian.
-- [ ] Mode « un deck par joueur », suite : choix du deck dans le salon et pioche à une pile dans l'interface, réécriture et rééquilibrage des cartes à revoir (décisions de Julian).
+- [x] Report des modifications de Julian du 12/12/2026 au soir : 45 cartes revues pour le mode « un deck par joueur » (pioches dans son deck, faveurs au choix, Marché, Interdit, Désespoir, récompenses en sorts), nouvelle règle de Scan, liste des cartes à revoir vidée.
+- [ ] Mode « un deck par joueur », suite : choix du deck dans le salon et pioche à une pile dans l'interface.
 - [ ] À trancher avec Julian : les points d'équilibrage relevés le 12/12/2026 (`CLAUDE.md`, « Équilibrage : constats du 12/12/2026 »).
-- [ ] À confirmer par Julian : les règles des quêtes (avancement par joueur ; la récompense en main, payée à son coût, est confirmée le 12/12/2026), la nature des deux cartes Récompense (saisies comme des pions 1 / 1), et les interprétations des cartes universelles (Prière ouverte, Père Saltim). Voir `CLAUDE.md`, « Quêtes ».
+- [ ] À confirmer par Julian : les règles des quêtes (avancement par joueur ; la récompense en main, payée à son coût, est confirmée le 12/12/2026), et les interprétations des cartes modifiées le 12/12/2026 au soir (Athéisme, Floraison, Cité de Sang, Marché…). Voir `CLAUDE.md`, « Quêtes ».
 
 Fin de l'étape : les testeurs de Julian jouent en ligne et renvoient leurs retours.

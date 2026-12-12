@@ -7,7 +7,7 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 1
+      "hera": 4
     },
     "cout_faveurs_texte": "1",
     "atk": 2,
@@ -382,24 +382,24 @@
     "id": "hera-edit-d-hera",
     "nom": "L'ère d'Héra",
     "deck": "Héra",
-    "rarete": "Commun",
+    "rarete": "Rare",
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 2
+      "hera": 6
     },
     "cout_faveurs_texte": "2",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Pendant 2 tours, les joueurs doivent piocher dans le deck Héra.",
+    "effet": "Piochez les 2 premières cartes épiques Héra de votre deck.",
     "types": [],
     "archetype": null,
     "decks": [
       "Héra"
     ],
-    "exemplaires": 3,
+    "exemplaires": 2,
     "statut": "Nouveau",
     "note": "Inspiré de Dictature."
   },
@@ -516,7 +516,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : sacrifiez un pion allié pour piocher 1 carte d'un deck aléatoire.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : sacrifiez un pion allié pour piocher 1 carte.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -585,7 +585,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 Prière.\nActif : infligez 1 dégât à un de vos Empereurs pour gagner 2 faveurs aléatoires.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : infligez 1 dégât à un de vos Empereurs pour gagner 2 faveurs d'une divinité de votre choix.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -939,7 +939,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : invoquez 1 jeton Être du néant (4 ATK, 3 PV, Vol, Bouclier) sur votre zone de déploiement, dans la colonne de ce bâtiment.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : payez 3 faveurs Héra pour invoquer 1 jeton Être du néant (4 ATK, 3 PV, Vol, Bouclier) sur votre zone de déploiement, dans la colonne de ce bâtiment.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -964,7 +964,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : payez 8 faveurs Héra pour piocher le premier pion d'un deck aléatoire et l'invoquer gratuitement sur votre zone de déploiement.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : payez 8 faveurs Héra pour piocher le premier pion de votre deck et l'invoquer gratuitement sur votre zone de déploiement.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1268,7 +1268,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Vos bâtiments deviennent des pions bâtiments : ils avancent de 2 cases, gagnent autant d'ATK que de PV, gardent production et actif et se déplacent comme un Guerrier (2 H V, portée 1 H V).",
+    "effet": "Vos bâtiments deviennent des pions bâtiments : ils gagnent autant d'ATK que de PV, gardent production et actif et se déplacent de 2 H V, portée 1 H V.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1349,7 +1349,7 @@
     "pv": 15,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : infligez 2 dégâts à un Empereur.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : infligez 5 dégâts à un pion ou Empereur de la colonne de ce bâtiment.",
     "types": [],
     "archetype": null,
     "decks": [

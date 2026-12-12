@@ -420,89 +420,6 @@ describe('Cartes rares du deck Héra', () => {
     expect(pion(s2, bord.uid)).toMatchObject({ x: 5, y: 0 }); // arrêté par le bord du plateau
   });
 
-  it('hera-puits-des-engeances (Portail de Morgul) : produit 1 / 2 / 3 $ ; actif, un Être du néant 4/3 avec Vol et Bouclier, dans sa colonne', () => {
-    expect(gainProduction('hera-puits-des-engeances', 'dollars')).toBe(3);
-    const e = positionVide('actifs');
-    const b = poserBatiment(e, 'hera-puits-des-engeances', 0, 5);
-    let s = jouer(e, { type: 'activer', joueur: 0, source: b.uid });
-    expect(casesProposees(s).sort((p, q) => p.y - q.y)).toEqual([{ x: 5, y: 0 }, { x: 5, y: 1 }]);
-    s = choisir(s, option(s, { case: { x: 5, y: 1 } }));
-    const etre = pionEn(s, 5, 1)!;
-    expect(etre).toMatchObject({ modele: 'jeton-engeance', proprietaire: 0, atk: 4, pv: 3 });
-    expect(etre.motsCles).toEqual(expect.arrayContaining(['Vol', 'Bouclier']));
-    refuse(s, { type: 'activer', joueur: 0, source: b.uid }); // un actif par tour
-    // Bouclier : la première attaque reçue est annulée, la suivante porte.
-    const a1 = poser(s, TEMOIN, 1, 5, 2);
-    const a2 = poser(s, TEMOIN, 1, 4, 1);
-    s.phase = 'combat';
-    s.joueurActif = 1;
-    s = jouer(s, { type: 'attaquer', joueur: 1, pion: a1.uid, cible: { pion: etre.uid } });
-    expect(pion(s, etre.uid)!.pv).toBe(3);
-    s = jouer(s, { type: 'attaquer', joueur: 1, pion: a2.uid, cible: { pion: etre.uid } });
-    expect(pion(s, etre.uid)!.pv).toBe(1);
-
-    // Les deux cases de la colonne sont occupées : l'actif est refusé.
-    const e2 = positionVide('actifs');
-    const b2 = poserBatiment(e2, 'hera-puits-des-engeances', 0, 5);
-    poser(e2, TEMOIN, 0, 5, 0);
-    poser(e2, TEMOIN, 0, 5, 1);
-    refuse(e2, { type: 'activer', joueur: 0, source: b2.uid });
-  });
-
-  it('hera-ossuaire-d-hera (Portail de Rasdanar) : produit des faveurs Héra ; actif, 8 faveurs Héra pour invoquer gratuitement le premier pion d\'un deck aléatoire', () => {
-    expect(gainProduction('hera-ossuaire-d-hera', 'hera')).toBe(3);
-    const e = positionVide('actifs');
-    const b = poserBatiment(e, 'hera-ossuaire-d-hera', 0, 2);
-    e.decks = {
-      khim_tay: [], filitus: [], renanda: [],
-      hera: [{ uid: 'd-sort', modele: 'hera-saignee' }, { uid: 'd-fleau', modele: 'hera-enfant-de-la-fange' }, { uid: 'd-archer', modele: 'hera-archer' }],
-    };
-    e.casesInfectees.push({ x: 0, y: 3 }, { x: 1, y: 3 }, { x: 2, y: 4 });
-    e.joueurs[0].faveurs.hera = 7;
-    refuse(e, { type: 'activer', joueur: 0, source: b.uid }); // pas assez de faveurs
-    e.joueurs[0].faveurs.hera = 8;
-    let s = jouer(e, { type: 'activer', joueur: 0, source: b.uid });
-    expect(s.joueurs[0].faveurs.hera).toBe(0);
-    const cases = casesProposees(s);
-    expect(cases).toHaveLength(16);
-    expect(cases.every((c) => c.y <= 1)).toBe(true);
-    s = choisir(s, option(s, { case: { x: 6, y: 1 } }));
-    // Le premier pion du deck (pas le sort du dessus), posé sans payer son coût ; son effet « à l'arrivée » a lieu.
-    expect(pionEn(s, 6, 1)).toMatchObject({ modele: 'hera-enfant-de-la-fange', proprietaire: 0, atk: 3, pv: 3, carte: { uid: 'd-fleau' } });
-    expect(s.decks.hera.map((c) => c.uid)).toEqual(['d-sort', 'd-archer']);
-    expect(s.joueurs[0].main).toHaveLength(e.joueurs[0].main.length);
-
-    // Le deck est tiré au hasard parmi ceux où l'on peut piocher, et le pion annoncé est bien celui qui est posé.
-    const decksVus = new Set<string>();
-    const premiers = { khim_tay: 'khim-tay-guerrier', hera: 'hera-guerrier', filitus: 'filitus-guerrier', renanda: 'renanda-guerrier' } as const;
-    for (let hasard = 1; hasard <= 16; hasard++) {
-      const e2 = positionVide('actifs');
-      e2.hasard = hasard * 7919;
-      const b2 = poserBatiment(e2, 'hera-ossuaire-d-hera', 0, 2);
-      e2.joueurs[0].faveurs.hera = 8;
-      e2.decks = {
-        khim_tay: [{ uid: 'k', modele: premiers.khim_tay }], hera: [{ uid: 'h', modele: premiers.hera }],
-        filitus: [{ uid: 'f', modele: premiers.filitus }], renanda: [{ uid: 'r', modele: premiers.renanda }],
-      };
-      let s2 = jouer(e2, { type: 'activer', joueur: 0, source: b2.uid });
-      const consigne = s2.decision!.consigne;
-      s2 = choisir(s2, option(s2, { case: { x: 0, y: 0 } }));
-      const pose = pionEn(s2, 0, 0)!;
-      expect(consigne).toContain(pose.nom);
-      const deck = (Object.keys(premiers) as (keyof typeof premiers)[]).find((d) => premiers[d] === pose.modele)!;
-      expect(s2.decks[deck]).toEqual([]);
-      decksVus.add(deck);
-    }
-    expect(decksVus.size).toBeGreaterThan(1);
-
-    // Zone de déploiement pleine : l'actif est refusé, les faveurs ne sont pas dépensées.
-    const e3 = positionVide('actifs');
-    const b3 = poserBatiment(e3, 'hera-ossuaire-d-hera', 0, 2);
-    e3.joueurs[0].faveurs.hera = 8;
-    for (let x = 0; x < 8; x++) for (let y = 0; y < 2; y++) poser(e3, TEMOIN, 0, x, y);
-    refuse(e3, { type: 'activer', joueur: 0, source: b3.uid });
-  });
-
   it('hera-scriptorium-pestifere (Cité Rouge) : produit des faveurs Héra ou Khim Tay ; actif, un pion aléatoire du cimetière revient en main et coûte 1 faveur de plus', () => {
     const e = positionVide('actifs');
     const b = poserBatiment(e, 'hera-scriptorium-pestifere', 0, 2, 2);
@@ -881,17 +798,4 @@ describe('Cartes épiques du deck Héra', () => {
     expect(jouer(e2, { type: 'deplacer', joueur: 0, pion: g2.uid, vers: { x: 2, y: 4 } }).pions.find((q) => q.uid === g2.uid)).toMatchObject({ x: 2, y: 4 });
   });
 
-  it('hera-gibet-des-rois (Cité de Sang) : produit 1 / 2 / 3 $ ; actif, 2 dégâts à un Empereur au choix', () => {
-    expect(gainProduction('hera-gibet-des-rois', 'dollars')).toBe(3);
-    const e = positionVide('actifs');
-    const b = poserBatiment(e, 'hera-gibet-des-rois', 0, 0);
-    const emp = empereurs(e);
-    const g = poser(e, 'hera-guerrier', 1, 2, 5);
-    let s = jouer(e, { type: 'activer', joueur: 0, source: b.uid });
-    expect(pionsProposes(s).sort()).toEqual(Object.values(emp).map((p) => p.uid).sort());
-    expect(pionsProposes(s)).not.toContain(g.uid);
-    s = choisir(s, option(s, { pion: emp.faux1.uid }));
-    expect(pion(s, emp.faux1.uid)!.pv).toBe(3);
-    refuse(s, { type: 'activer', joueur: 0, source: b.uid });
-  });
 });

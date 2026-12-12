@@ -176,10 +176,10 @@ describe('Héra', () => {
     e = jouer(e, { type: 'passer', joueur: 0 });
     expect(deplacementsPossibles(e, p.uid)).toContainEqual({ x: 2, y: 3 });
     e = jouer(e, { type: 'deplacer', joueur: 0, pion: p.uid, vers: { x: 2, y: 3 } });
-    // Production au début de votre tour : 1 reroll.
-    const avant = e.joueurs[0].rerolls;
+    // Production au début de votre tour : 2 PO au niveau 2 (en plus du gain du tour).
+    const avant = e.joueurs[0].dollars;
     e = avancer(e, 'jeu', 0);
-    expect(e.joueurs[0].rerolls - avant).toBe(1);
+    expect(e.joueurs[0].dollars - avant).toBe(e.options.gainParTour + 2);
     // Il garde son actif.
     e = avancer(e, 'actifs', 0);
     const allie = poser(e, 'renanda-contrebandiere', 0, 5, 1);

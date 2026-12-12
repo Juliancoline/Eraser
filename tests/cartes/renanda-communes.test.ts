@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { estImmobilise } from '../../src/moteur/geometrie.ts';
-import { appliquer, ciblesPossibles, deplacementsPossibles, raisonNePeutPasActiver } from '../../src/moteur/partie.ts';
+import { appliquer, ciblesPossibles, deplacementsPossibles } from '../../src/moteur/partie.ts';
 import { DECKS, ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Etat, IdJoueur, Phase } from '../../src/moteur/types.ts';
 import { choisir, donnerCarte, fixerStats, jouer, option, pion, poser, poserBatiment, positionVide, TEMOIN } from '../aide.ts';
@@ -434,25 +434,6 @@ describe('Renanda : cartes communes', () => {
     expect(e.decision!.options).toHaveLength(32); // toute case libre hors des zones de déploiement
     e = choisir(e, option(e, { case: { x: 1, y: 4 } }));
     expect(e.pieges).toEqual([expect.objectContaining({ x: 1, y: 4, type: 'bombe', proprietaire: 0 })]);
-  });
-
-  it('renanda-salle-des-machines (Baie des confédérés) : 1 reroll au début du tour ; actif, un pion allié utilise son actif une seconde fois', () => {
-    expect(production('renanda-salle-des-machines', 3)).toEqual({ dollars: 0, renanda: 0, rerolls: 1 });
-    let e = positionVide('actifs');
-    const salle = poserBatiment(e, 'renanda-salle-des-machines', 0, 0);
-    const meca = poser(e, 'renanda-mecanicienne-de-bord', 0, 3, 3);
-    const a = poser(e, TEMOIN, 0, 4, 3);
-    const b = poser(e, TEMOIN, 0, 2, 3);
-    e = jouer(e, { type: 'activer', joueur: 0, source: meca.uid });
-    e = choisir(e, option(e, { pion: a.uid }));
-    e = choisir(e, option(e, { case: { x: 5, y: 3 } }));
-    expect(raisonNePeutPasActiver(e, meca.uid)).not.toBeNull(); // actif déjà utilisé
-    e = jouer(e, { type: 'activer', joueur: 0, source: salle.uid });
-    // Seule la Mécanicienne a un actif : choisie d'office. Restent le pion à déplacer et sa case.
-    e = choisir(e, option(e, { pion: b.uid }));
-    e = choisir(e, option(e, { case: { x: 1, y: 3 } }));
-    expect(pion(e, b.uid)).toMatchObject({ x: 1, y: 3 });
-    expect(pion(e, a.uid)).toMatchObject({ x: 5, y: 3 });
   });
 
   it('renanda-chantier-naval (Citadelle des Nuages) : production 1 / 2 / 3 $ ; actif, un pion allié gagne Vol jusqu\'à votre prochain tour', () => {

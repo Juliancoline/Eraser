@@ -12,7 +12,7 @@ export const BRIQUES_IMPLEMENTEES: ReadonlySet<string> = new Set([
   'bloquer_rayon_x', 'zone_deploiement', 'ameliorer_batiment', 'detruire_batiment', 'declencher_actif', 'lancer_de',
   'immunite', 'copier_capacites', 'invoquer_du_cimetiere', 'jouer_gratuitement', 'reveler_empereur', 'deplacer_piege',
   'attaques_supplementaires', 'avancer', 'agir_de_nouveau', 'limite_deplacements', 'limite_actifs', 'prendre_controle',
-  'voler', 'victoire', 'inverser_stats', 'retour_en_main', 'invoquer_double', 'degats_continus',
+  'voler', 'victoire', 'inverser_stats', 'retour_en_main', 'invoquer_double', 'degats_continus', 'interdire_pioche',
 ]);
 
 /** Effets spéciaux (brique « special ») qui ont leur gestionnaire dans effets.ts et partie.ts, par id de carte. */

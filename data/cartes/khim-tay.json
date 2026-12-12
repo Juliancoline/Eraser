@@ -386,14 +386,14 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 1
+      "khim_tay": 3
     },
     "cout_faveurs_texte": "1",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Piochez 2 cartes de decks aléatoires.",
+    "effet": "Piochez 2 cartes.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -493,7 +493,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : gagnez 1 faveur aléatoire.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : gagnez 1 faveur de la divinité de votre choix.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -585,7 +585,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 Prière.\nActif : défaussez 1 carte pour piocher 1 carte.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : défaussez 1 carte pour piocher 1 carte.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -638,7 +638,7 @@
     "pv": 3,
     "deplacement": "1 D",
     "portee": "3 D",
-    "effet": "Actif : gagnez 1 faveur aléatoire.\nActif : un pion ou Empereur allié aléatoire gagne +1 ATK et +1 PV.",
+    "effet": "Actif : gagnez 1 faveur de la divinité de votre choix.\nActif : un pion ou Empereur allié aléatoire gagne +1 ATK et +1 PV.",
     "types": [
       "Zal'Dry",
       "Mage"
@@ -666,7 +666,7 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "3 H V D",
-    "effet": "Passif : ce pion gagne +1 ATK pour chaque carte que vous piochez.\nActif : piochez 1 carte d'un deck aléatoire.",
+    "effet": "Passif : ce pion gagne +1 ATK pour chaque carte que vous piochez.\nActif : piochez 1 carte.",
     "types": [
       "Humain",
       "Mage"
@@ -773,15 +773,15 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 1,
-      "renanda": 1
+      "khim_tay": 2,
+      "renanda": 2
     },
     "cout_faveurs_texte": "1 Khim + 1 Ren",
     "atk": 3,
     "pv": 2,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : Scan.\nActif : chaque joueur pioche 1 carte d'un deck aléatoire.",
+    "effet": "Passif : Scan.\nActif : piochez 2 cartes.",
     "types": [
       "Humain",
       "Demi-dieu"
@@ -810,7 +810,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Choisissez un deck : votre adversaire ne peut pas y piocher pendant ses 2 prochains tours.",
+    "effet": "Votre adversaire ne pioche pas à son prochain tour.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -853,7 +853,7 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 4
+      "khim_tay": 8
     },
     "cout_faveurs_texte": "4",
     "atk": null,
@@ -878,7 +878,7 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 4
+      "khim_tay": 8
     },
     "cout_faveurs_texte": "4",
     "atk": null,
@@ -1155,8 +1155,7 @@
     "portee": "L",
     "effet": "Passif : à son arrivée, copie les passifs et les actifs d'un autre pion.",
     "types": [
-      "Humain",
-      "Assassin"
+      "Dieu"
     ],
     "archetype": "Cavalier",
     "decks": [
@@ -1191,7 +1190,8 @@
     ],
     "exemplaires": 1,
     "statut": "Modifié",
-    "note": "Modifié par Julian dans le tableur : l'actif de révélation d'Empereur est remplacé par la destruction de case."
+    "note": "Modifié par Julian dans le tableur : l'actif de révélation d'Empereur est remplacé par la destruction de case.",
+    "ambiance": "Fils de Khym Tay"
   },
   {
     "id": "khim-tay-verite-nue",
@@ -1280,9 +1280,9 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 1,
-      "hera": 1,
-      "khim_tay": 1
+      "filitus": 3,
+      "hera": 3,
+      "khim_tay": 3
     },
     "cout_faveurs_texte": "1 Khim + 1 Héra + 1 Fil",
     "atk": null,

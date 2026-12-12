@@ -154,7 +154,8 @@
     "faveurs_x",
     "x_min",
     "x_max",
-    "effets"
+    "effets",
+    "dollars_par_niveau"
   ],
   "briques": {
     "infliger": {
@@ -792,6 +793,15 @@
         "resume"
       ],
       "description": "Effet trop particulier : gestionnaire dédié nommé par l'id de la carte."
+    },
+    "interdire_pioche": {
+      "requis": [
+        "joueur"
+      ],
+      "options": [
+        "duree"
+      ],
+      "description": "Le joueur ne fait pas la pioche de son prochain tour (Interdit). Les cartes piochées par un effet restent permises."
     }
   },
   "conditions": [
@@ -803,7 +813,8 @@
     "atk_min",
     "pv_min",
     "cible_zone",
-    "deja_acquis"
+    "deja_acquis",
+    "tours_depuis_arrivee_min"
   ],
   "questions_generales": {
     "G1": "« Piochez une carte » sans autre précision : prend-on la carte du dessus d'un deck au choix (proposition), ou fait-on une pioche normale (regarder 3, garder 1) ?",

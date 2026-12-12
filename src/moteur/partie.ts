@@ -6,7 +6,7 @@ import { infliger, resoudreAttaque } from './combat.ts';
 import { compositionDeck, JETONS, MODELES, modele } from './cartes.ts';
 import { capacitesDe, deplacementsMax, limiteActifs, recalculer } from './derive.ts';
 import {
-  apresPioche, casesTraversees, consommerReductions, coutCarte, coutDe, creerPion, declencher, decksAutorises, entrerCases,
+  apresPioche, aUnCoutRessources, casesTraversees, consommerReductions, coutCapacite, coutCarte, coutDe, creerPion, declencher, decksAutorises, entrerCases,
   expirer, lancer, payer, peutPayer, pileDe, pionDepuisJeton, pionDepuisModele, repondre, resoudre, retoursEnMain, uid,
 } from './effets.ts';
 import type { Cout } from './effets.ts';
@@ -21,7 +21,7 @@ import { regles } from './regles.ts';
 import { DECKS, ErreurRegle } from './types.ts';
 import type { Action, Batiment, Capacite, Carte, Case, Deck, DeckConstruit, Etat, Evenement, IdJoueur, Modele, OptionsRegles, Phase, Pion } from './types.ts';
 
-export { coutCarte, coutDe, decksAutorises, deplacementsMax, limiteActifs, peutPayer };
+export { coutCapacite, coutCarte, coutDe, decksAutorises, deplacementsMax, limiteActifs, peutPayer };
 export type { Cout };
 
 // ---------------------------------------------------------------- création
@@ -134,8 +134,15 @@ export function enPhase(e: Pick<Etat, 'phase' | 'options'>, phase: Phase): boole
 
 /** Tour libre : la pioche du tour reste à faire (elle est obligatoire tant qu'un deck peut être choisi). */
 export function piocheARester(e: Etat): boolean {
-  return e.options.tourLibre && enPhase(e, 'jeu') && !e.piocheFaite && decksAutorises(e, e.joueurActif).length > 0;
+  return e.options.tourLibre && enPhase(e, 'jeu') && !e.piocheFaite && peutFairePioche(e, e.joueurActif);
 }
+
+/** Interdit : un effet prive ce joueur de la pioche de son tour. */
+export const sansPioche = (e: Pick<Etat, 'modificateurs'>, j: IdJoueur): boolean =>
+  e.modificateurs.some((m) => m.effet.genre === 'sans_pioche' && 'joueur' in m.cible && m.cible.joueur === j);
+
+/** Le joueur peut-il faire la pioche de son tour (un deck où piocher, aucun effet qui l'en prive) ? */
+const peutFairePioche = (e: Etat, j: IdJoueur): boolean => !sansPioche(e, j) && decksAutorises(e, j).length > 0;
 
 /** Tour libre : la pioche doit être faite avant toute autre action du joueur actif (option piocheAvantTout). */
 export function piocheAvantTout(e: Etat): boolean {
@@ -248,8 +255,23 @@ function placerEmpereurs(e: Etat, j: IdJoueur, vrai: Case, faux: Case): Evenemen
 // ---------------------------------------------------------------- pioche
 
 export function aScan(e: Etat, j: IdJoueur): boolean {
-  return e.pions.some((p) => p.proprietaire === j && aMotCle(p, 'Scan'))
-    || e.batiments.some((b) => b.proprietaire === j && modele(b.modele).motsCles.includes('Scan'));
+  return sourcesScan(e, j) > 0;
+}
+
+/** Nombre de pions et de bâtiments de ce joueur qui ont Scan (en mode « un deck par joueur », chacun ajoute une carte au choix). */
+export function sourcesScan(e: Pick<Etat, 'pions' | 'batiments'>, j: IdJoueur): number {
+  return e.pions.filter((p) => p.proprietaire === j && aMotCle(p, 'Scan')).length
+    + e.batiments.filter((b) => b.proprietaire === j && modele(b.modele).motsCles.includes('Scan')).length;
+}
+
+/**
+ * Cartes regardées à la pioche du tour. Mode « un deck par joueur » (règle de Julian du 12/12/2026) : Scan change la
+ * pioche en choix parmi 3 cartes, plus 1 par autre source de Scan (2 Scan : 4 cartes). Jeu à 4 decks : 1 carte de plus.
+ */
+export function cartesAPiocher(e: Pick<Etat, 'pions' | 'batiments' | 'options' | 'construits'>, j: IdJoueur): number {
+  const n = sourcesScan(e, j);
+  if (e.construits) return e.options.cartesRegardees + (n > 0 ? n + 1 : 0);
+  return e.options.cartesRegardees + (n > 0 ? 1 : 0);
 }
 
 export const decksDisponibles = (e: Etat): Deck[] => DECKS.filter((d) => e.decks[d].length > 0);
@@ -326,13 +348,14 @@ function choisirDeck(e: Etat, j: IdJoueur, deck: Deck): Evenement[] {
   }
   if (!DECKS.includes(deck)) throw new ErreurRegle('Deck inconnu.');
   if (pileDe(e, j, deck).length === 0) throw new ErreurRegle('Ce deck est vide.');
+  if (e.phase !== 'pioche_depart' && sansPioche(e, j)) throw new ErreurRegle('Un effet vous empêche de piocher ce tour.');
   if (!decksAutorises(e, j).includes(deck)) throw new ErreurRegle('Un effet vous empêche de piocher dans ce deck.');
   if (e.phase === 'pioche_depart' && e.options.piocheDepart === 'dessus') {
     const carte = pileDe(e, j, deck).shift()!;
     e.joueurs[j].main.push(carte);
     return [{ type: 'carte_gardee', joueur: j, deck, carte }, ...finirPioche(e, j)];
   }
-  const nombre = e.options.cartesRegardees + (aScan(e, j) ? 1 : 0);
+  const nombre = cartesAPiocher(e, j);
   e.pioche = { joueur: j, deck, cartes: pileDe(e, j, deck).splice(0, nombre) };
   return [{ type: 'cartes_regardees', joueur: j, deck, nombre: e.pioche.cartes.length }];
 }
@@ -417,7 +440,7 @@ function debutTour(e: Etat, j: IdJoueur): Evenement[] {
   // Tour libre : la production a lieu tout de suite ; la pioche se fera quand le joueur le voudra.
   if (e.options.tourLibre) return [...evenements, ...phaseProduction(e)];
   e.phase = 'pioche';
-  if (decksAutorises(e, j).length === 0) return [...evenements, ...phaseProduction(e)];
+  if (!peutFairePioche(e, j)) return [...evenements, ...phaseProduction(e)];
   return [...evenements, { type: 'phase', phase: 'pioche' }];
 }
 
@@ -952,7 +975,7 @@ export function raisonNePeutPasActiver(e: Etat, source: string, index?: number):
   const permis = restants.filter((c) => conditionActif(o, c));
   if (!permis.length) return 'La condition de cet actif n\'est pas remplie.';
   // Le coût : un actif qu'on ne peut pas payer n'est pas utilisable (l'interface ne le propose pas).
-  if (!permis.some((c) => peutPayer(e, o.proprietaire, { dollars: c.cout?.dollars ?? 0, faveurs: c.cout?.faveurs ?? {} }))) return 'Ressources insuffisantes.';
+  if (!permis.some((c) => peutPayer(e, o.proprietaire, coutCapacite(c, o)))) return 'Ressources insuffisantes.';
   return null;
 }
 
@@ -972,7 +995,7 @@ function activer(e: Etat, j: IdJoueur, source: string, index: number): Evenement
   const cap = actifs[index];
   if (!cap) throw new ErreurRegle('Actif inconnu.');
   // Le coût est celui de l'actif choisi (une carte peut en avoir plusieurs).
-  if (cap.cout?.dollars || cap.cout?.faveurs) payer(e, j, { dollars: cap.cout.dollars ?? 0, faveurs: cap.cout.faveurs ?? {} });
+  if (aUnCoutRessources(cap)) payer(e, j, coutCapacite(cap, o));
   const utilises = actifsUtilises(o);
   o.actifsUtilises = utilises + 1;
   o.actifUtilise = !actifs.some((c) => utilises + 1 < utilisationsMax(c));

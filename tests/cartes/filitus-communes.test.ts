@@ -41,7 +41,6 @@ const batiment = (e: Etat, uid: string) => e.batiments.find((b) => b.uid === uid
 const carte = (uid: string, id: string): Carte => ({ uid, modele: id });
 const ARBRE = 'jeton-arbre-gardien';
 const arbres = (e: Etat, j: IdJoueur) => e.pions.filter((p) => p.modele === ARBRE && p.proprietaire === j);
-const total = (f: Record<string, number>) => Object.values(f).reduce((s, v) => s + v, 0);
 
 describe('Cartes communes de Filitus', () => {
   // ------------------------------------------------------------------ pions
@@ -309,23 +308,6 @@ describe('Cartes communes de Filitus', () => {
     expect(pion(e, appat.uid)!.pv).toBe(1);
   });
 
-  it('filitus-moisson (Floraison) : gagnez 4 faveurs aléatoires', () => {
-    expect(modele('filitus-moisson').coutFaveurs).toEqual({ filitus: 2 });
-    const tirages = new Set<string>();
-    for (const hasard of [1, 2, 3, 4, 5, 6]) {
-      let e = positionVide('jeu');
-      e.hasard = hasard;
-      const uid = donnerCarte(e, 0, 'filitus-moisson');
-      e.joueurs[0].faveurs = { khim_tay: 0, hera: 0, filitus: 2, renanda: 0 };
-      e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-      expect(e.decision).toBeNull();
-      // Les 2 faveurs Filitus sont payées, puis 4 faveurs sont tirées, chacune séparément parmi les 4 decks.
-      expect(total(e.joueurs[0].faveurs)).toBe(4);
-      tirages.add(JSON.stringify(e.joueurs[0].faveurs));
-    }
-    expect(tirages.size).toBeGreaterThan(1); // le tirage dépend du hasard de la partie
-  });
-
   it('filitus-grace-collective (Grâce collective) : soigne 2 PV à vos pions, bâtiments et Empereurs, puis pioche une carte', () => {
     let e = positionVide('jeu');
     const a = poser(e, 'filitus-chevalier', 0, 0, 1);
@@ -420,37 +402,6 @@ describe('Cartes communes de Filitus', () => {
     expect(coutCarte(e, 1, chevalier)).toEqual({ dollars: 1, faveurs: { filitus: 1 } });
   });
 
-  it('filitus-reconstruction (Reconstruction) : détruit un de vos bâtiments puis pose gratuitement le premier bâtiment de même rareté du deck choisi', () => {
-    let e = positionVide('jeu');
-    const vieux = poserBatiment(e, 'filitus-bosquet-sacre', 0, 2, 2); // Rare
-    const autre = poserBatiment(e, 'filitus-puits-benit', 0, 5); // Commun
-    poserBatiment(e, 'filitus-puits-benit', 1, 2); // bâtiment adverse : pas une cible
-    // Deck choisi : un pion, un bâtiment commun, puis un bâtiment rare (le premier de la rareté du bâtiment détruit).
-    e.decks.filitus = [
-      carte('f1', 'filitus-chevalier'), carte('f2', 'filitus-hospice-de-filitus'), carte('f3', 'filitus-maison-des-batisseurs'), carte('f4', 'filitus-archives-du-cloitre'),
-    ];
-    expect(modele('filitus-reconstruction').coutFaveurs).toEqual({ filitus: 4 });
-    const uid = donnerCarte(e, 0, 'filitus-reconstruction');
-    e.joueurs[0].faveurs.filitus = 4;
-    const dollars = e.joueurs[0].dollars;
-    e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    expect(e.decision?.options).toEqual(expect.arrayContaining([{ batiment: vieux.uid }, { batiment: autre.uid }]));
-    expect(e.decision?.options).toHaveLength(2);
-    e = repondre(e, { batiment: vieux.uid });
-    expect(batiment(e, vieux.uid)).toBeUndefined();
-    expect(e.joueurs[0].cimetiere.map((c) => c.modele)).toContain('filitus-bosquet-sacre');
-    e = repondre(e, { deck: 'filitus' });
-    // Emplacement du nouveau bâtiment : une colonne libre au choix.
-    if (e.decision) e = jouer(e, { type: 'choisir', joueur: 0, option: e.decision.options.findIndex((o) => 'choix' in o && o.choix === '2') });
-    expect(e.decision).toBeNull();
-    const nouveau = e.batiments.find((b) => b.modele === 'filitus-maison-des-batisseurs');
-    expect(nouveau).toMatchObject({ proprietaire: 0, colonne: 2, niveau: 1, pv: 10 });
-    expect(e.decks.filitus.map((c) => c.uid)).toEqual(['f1', 'f2', 'f4']);
-    expect(e.joueurs[0].main.some((c) => c.uid === 'f3')).toBe(false);
-    expect(e.joueurs[0].dollars).toBe(dollars); // pose gratuite
-    expect(e.joueurs[0].faveurs.filitus).toBe(0);
-  });
-
   // ------------------------------------------------------------------ bâtiments
 
   it('filitus-hospice-de-filitus (Arfia) : produit 1 / 2 / 3 faveurs Filitus ; actif, payez X faveurs pour soigner X PV à un pion ou Empereur allié', () => {
@@ -496,36 +447,6 @@ describe('Cartes communes de Filitus', () => {
     expect(e.joueurs[0].main.at(-1)).toEqual(dessus);
   });
 
-  it("filitus-puits-benit (Temple des Dix) : produit 1 / 2 / 3 faveurs Filitus ; actif, payez 1, 2 ou 3 faveurs Filitus pour autant de faveurs d'un autre deck au hasard", () => {
-    let e = positionVide('jeu');
-    const p = poserBatiment(e, 'filitus-puits-benit', 0, 0, 1);
-    const avant = e.joueurs[0].faveurs.filitus;
-    e = passerJusqua(passerJusqua(e, 'jeu', 1), 'jeu', 0);
-    expect(e.joueurs[0].faveurs.filitus).toBe(avant + 1);
-    e = passerJusqua(e, 'actifs', 0);
-    // Sans faveur Filitus, l'actif est refusé.
-    e.joueurs[0].faveurs = { khim_tay: 0, hera: 0, filitus: 0, renanda: 0 };
-    erreur(e, { type: 'activer', joueur: 0, source: p.uid });
-    // Interprétation à confirmer : on paie 1, 2 ou 3 faveurs Filitus et on reçoit autant de faveurs d'un seul autre deck.
-    e.joueurs[0].faveurs.filitus = 5;
-    e = jouer(e, { type: 'activer', joueur: 0, source: p.uid });
-    expect(e.decision!.options).toEqual([{ nombre: 1 }, { nombre: 2 }, { nombre: 3 }]);
-    e = repondre(e, { nombre: 3 });
-    expect(e.decision).toBeNull();
-    const f = e.joueurs[0].faveurs;
-    expect(f.filitus).toBe(2);
-    expect([f.khim_tay, f.hera, f.renanda].sort()).toEqual([0, 0, 3]);
-    // Avec 2 faveurs Filitus, on ne peut en payer que 1 ou 2.
-    let g = positionVide('actifs');
-    const p2 = poserBatiment(g, 'filitus-puits-benit', 0, 0, 1);
-    g.joueurs[0].faveurs = { khim_tay: 0, hera: 0, filitus: 2, renanda: 0 };
-    g = jouer(g, { type: 'activer', joueur: 0, source: p2.uid });
-    expect(g.decision!.options).toEqual([{ nombre: 1 }, { nombre: 2 }]);
-    g = repondre(g, { nombre: 1 });
-    expect(g.joueurs[0].faveurs.filitus).toBe(1);
-    expect(total(g.joueurs[0].faveurs)).toBe(2);
-  });
-
   it('filitus-forge-sacree (Honneur) : produit 1 / 2 / 3 $ ; actif, un pion ou Empereur allié gagne +1 ATK et +1 PV', () => {
     let e = positionVide('jeu');
     const f = poserBatiment(e, 'filitus-forge-sacree', 0, 0, 2);
@@ -545,28 +466,4 @@ describe('Cartes communes de Filitus', () => {
     expect(pion(e, emp.uid)).toMatchObject({ atk: 2, pvMax: 6 });
   });
 
-  it('filitus-remparts-de-la-cite (Remparts de la cité) : au début de votre tour, 1 reroll, et vos bâtiments sont soignés de 2 PV', () => {
-    let e = positionVide('jeu');
-    const autre = poserBatiment(e, 'filitus-puits-benit', 0, 1);
-    const ennemi = poserBatiment(e, 'filitus-puits-benit', 1, 1);
-    e.joueurs[0].dollars = 1;
-    const uid = donnerCarte(e, 0, 'filitus-remparts-de-la-cite');
-    e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, colonne: 0 });
-    const r = e.batiments.find((b) => b.modele === 'filitus-remparts-de-la-cite')!;
-    expect(r).toMatchObject({ pv: 5, pvMax: 5 });
-    expect(batiment(e, autre.uid)).toMatchObject({ pv: 5, pvMax: 5 }); // plus de bonus de PV
-    batiment(e, autre.uid)!.pv = 1;
-    batiment(e, ennemi.uid)!.pv = 1;
-    batiment(e, r.uid)!.pv = 4;
-    const avant = e.joueurs[0].dollars;
-    const rerolls = e.joueurs[0].rerolls;
-    e = passerJusqua(e, 'jeu', 1);
-    expect(batiment(e, autre.uid)!.pv).toBe(1); // rien au tour adverse
-    e = passerJusqua(e, 'jeu', 0);
-    expect(e.joueurs[0].dollars).toBe(avant + 1);
-    expect(e.joueurs[0].rerolls).toBe(rerolls + 1);
-    expect(batiment(e, autre.uid)!.pv).toBe(3);
-    expect(batiment(e, r.uid)!.pv).toBe(5); // soin plafonné au maximum
-    expect(batiment(e, ennemi.uid)!.pv).toBe(1);
-  });
 });

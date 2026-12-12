@@ -16,7 +16,7 @@ Règles de la demande de Julian et de ses réponses du 12/12/2026.
 | Mulligan | Libre, une fois : le joueur choisit les cartes de sa main à remplacer (aucune, certaines ou toutes). Elles retournent dans le deck, qui est mélangé, puis il en pioche autant. Chaque carte ne se remplace qu'une fois. Le premier joueur décide d'abord, puis le second. | `mulligan` |
 | Pioche du tour | 1 carte, prise sur le dessus de son deck, à chaque tour, premier tour du premier joueur compris. | `cartesRegardees: 1` |
 | Prière | Pendant la pioche, une Prière met la carte piochée sous le deck et la remplace par la suivante. | — |
-| Scan | Le joueur regarde 2 cartes au lieu d'1, en garde une et met l'autre sous son deck. | — |
+| Scan | Règle de Julian du 12/12/2026 au soir : chaque carte piochée (pioche du tour ou effet) est choisie parmi 3 cartes du dessus du deck, plus 1 par autre source de Scan ; les autres passent sous le deck. (D'abord : 2 cartes au lieu d'1.) | — |
 | Deck vide | Fatigue : au début de chacun de ses tours, chacun de ses Empereurs subit 1 dégât (dégât ordinaire : Bouclier et Blindé s'appliquent, comme pour « perd 1 PV »). La fatigue peut faire perdre la partie. | `fatigue` |
 | Effets de pioche | « Un deck au choix », « un deck aléatoire », « le deck Héra » ou « chacun des 4 decks » désignent toujours le deck du joueur. « 1 carte de chacun des 4 decks » donne 4 cartes. | — |
 
@@ -69,7 +69,9 @@ Le premier joueur gagne 49 % des parties conclues. La Peste rouge est la plus fa
 
 ## Cartes à revoir
 
-La liste de travail est dans `data/mode-deck-a-revoir.json` (58 entrées, 52 cartes), montrée dans l'atelier (onglet « Decks de départ », filtre « À revoir » de l'onglet « Cartes », rappel dans la fiche de chaque carte) avec une piste pour chacune. Elle reprend les quatre groupes ci-dessous et en ajoute deux :
+Mise à jour du 12/12/2026 au soir : Julian a revu toutes les cartes dans l'atelier (45 modifications reportées, voir `CLAUDE.md`, « Modifications de Julian du 12/12/2026 au soir ») et la liste est vide. Ce qui suit est l'état d'avant, gardé pour mémoire.
+
+La liste de travail était dans `data/mode-deck-a-revoir.json` (58 entrées, 52 cartes), montrée dans l'atelier (onglet « Decks de départ », filtre « À revoir » de l'onglet « Cartes », rappel dans la fiche de chaque carte) avec une piste pour chacune. Elle reprend les quatre groupes ci-dessous et en ajoute deux :
 
 - Coût de trois divinités (10) : Sarar, Possession, Échange des âmes, Éveil des pierres, Ymrid Roi de l'ancien Empire, Sanctuaire inviolable, Souffle de vie, L'Humanité (deux divinités, mais 5 + 5 + 5 PO), Grande marée, Neona Raxh. Avec 1 faveur par tour de la seule divinité choisie, elles ne se paient qu'avec des bâtiments à deux divinités ou des faveurs aléatoires.
 - Plus fortes dans un deck construit (13) : Désespoir, Assassin royal (2 exemplaires possibles dans n'importe quel deck), Don de mort, Possession, Chef de guerre, Portail de Morgul, Cité de Sang, Moisson, Arquebusier de la Baie, Destruction et Dynamite (les bâtiments sont presque la seule source de faveurs), et les deux cartes Récompense, dont la quête tient maintenant dans un seul deck.

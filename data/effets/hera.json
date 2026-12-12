@@ -328,27 +328,36 @@
     ]
   },
   "hera-edit-d-hera": {
-    "statut": "traduite",
-    "empreinte": "ff73c4ad",
-    "question": "« Pendant 2 tours » : combien de pioches sont imposées ? Interprétation retenue : les 2 prochains tours de jeu (celui de l'adversaire puis le vôtre), donc une pioche imposée par joueur.",
+    "statut": "a_relire",
+    "empreinte": "a9d4a7df",
     "mots_cles": [],
+    "question": "« Pioche deux cartes épiques de la divinité d'Héra » : interprétation retenue, le joueur prend dans son deck les 2 premières cartes épiques du deck Héra ; s'il n'y en a qu'une ou aucune, il prend ce qu'il trouve.",
+    "reponse": "Non, 1 tours de jeu est un tour globale : toi + adversaire.",
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "imposer_deck",
-            "joueur": "tous",
+            "brique": "chercher",
+            "filtre": {
+              "deck": "hera",
+              "rarete": "Épique"
+            },
             "deck": "hera",
-            "duree": {
-              "tours": 4
-            }
+            "destination": "main"
+          },
+          {
+            "brique": "chercher",
+            "filtre": {
+              "deck": "hera",
+              "rarete": "Épique"
+            },
+            "deck": "hera",
+            "destination": "main"
           }
-        ],
-        "note": "Réponse de Julian : un tour de jeu est un tour global (vous et l'adversaire) ; 2 tours = 4 tours de joueur."
+        ]
       }
-    ],
-    "reponse": "Non, 1 tours de jeu est un tour globale : toi + adversaire."
+    ]
   },
   "hera-offrande-sanglante": {
     "statut": "traduite",
@@ -460,7 +469,7 @@
   },
   "hera-fosse-aux-cadavres": {
     "statut": "traduite",
-    "empreinte": "fb943c6f",
+    "empreinte": "3ef12529",
     "mots_cles": [],
     "capacites": [
       {
@@ -494,10 +503,9 @@
           {
             "brique": "piocher",
             "nombre": 1,
-            "deck": "aleatoire"
+            "deck": "choix"
           }
-        ],
-        "note": "Deck tiré parmi ceux où le joueur a le droit de piocher ; il prend la carte du dessus."
+        ]
       }
     ]
   },
@@ -569,7 +577,7 @@
   },
   "hera-autel-du-sacrifice": {
     "statut": "traduite",
-    "empreinte": "4116ed91",
+    "empreinte": "8be078c5",
     "mots_cles": [],
     "capacites": [
       {
@@ -577,11 +585,12 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "reroll",
-            "valeur": 1
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
           }
-        ],
-        "note": "Demande de Julian du 10/12/2026 : 1 reroll au lieu de la production de dollars, quel que soit le niveau."
+        ]
       },
       {
         "declencheur": "actif",
@@ -602,11 +611,11 @@
           {
             "brique": "gagner",
             "ressource": "faveur",
-            "deck": "aleatoire",
+            "deck": "choix",
             "valeur": 2
           }
         ],
-        "note": "Un de vos Empereurs au choix (bluff possible). Deux faveurs, chacune tirée séparément parmi les 4 decks."
+        "note": "Un de vos Empereurs au choix (bluff possible) ; les 2 faveurs sont de la divinité choisie."
       }
     ]
   },
@@ -907,7 +916,7 @@
   },
   "hera-puits-des-engeances": {
     "statut": "traduite",
-    "empreinte": "f84a97bd",
+    "empreinte": "d8898c99",
     "mots_cles": [],
     "capacites": [
       {
@@ -924,6 +933,11 @@
       },
       {
         "declencheur": "actif",
+        "cout": {
+          "faveurs": {
+            "hera": 3
+          }
+        },
         "effets": [
           {
             "brique": "invoquer",
@@ -938,7 +952,7 @@
   },
   "hera-ossuaire-d-hera": {
     "statut": "traduite",
-    "empreinte": "9517444f",
+    "empreinte": "4f6d0cce",
     "mots_cles": [],
     "capacites": [
       {
@@ -964,14 +978,14 @@
         "effets": [
           {
             "brique": "chercher",
-            "deck": "aleatoire",
             "filtre": {
               "categorie": "Pion"
             },
+            "deck": "choix",
             "destination": "pose_gratuite"
           }
         ],
-        "note": "Deck tiré parmi ceux où le joueur a le droit de piocher ; son premier pion est posé sur une case libre de votre zone de déploiement, au choix, et son effet « à l'arrivée » a lieu. Sans case libre, l'actif est refusé ; si le deck tiré n'a plus de pion, les faveurs sont perdues."
+        "note": "Le premier pion de votre deck est posé sur une case libre de votre zone de déploiement, au choix, et son effet « à l'arrivée » a lieu. Sans case libre, l'actif est refusé ; si le deck n'a plus de pion, les faveurs sont perdues."
       }
     ]
   },
@@ -1271,8 +1285,8 @@
   },
   "hera-eveil-des-pierres": {
     "statut": "effet_special",
-    "empreinte": "35b0f479",
-    "question": "Où arrivent les bâtiments et gardent-ils leur production ? Interprétation retenue : chaque bâtiment quitte sa rangée et entre sur le plateau dans sa colonne, en rangée 2 (ou s'arrête devant un obstacle) ; ATK = PV actuels ; il perd production et actif et devient un pion bâtiment immobile.",
+    "empreinte": "d29dba12",
+    "question": "Modification de Julian du 12/12/2026 : le texte ne dit plus « ils avancent de 2 cases ». Interprétation retenue, inchangée : chaque bâtiment entre sur le plateau dans sa colonne, en rangée 2 (rangée 1 si la 2 est occupée ; il reste dans sa rangée de bâtiments si la 1 l'est aussi). Ou doivent-ils arriver ailleurs (rangée 1, case au choix) ?",
     "mots_cles": [],
     "capacites": [
       {
@@ -1281,7 +1295,7 @@
           {
             "brique": "special",
             "gestionnaire": "hera-eveil-des-pierres",
-            "resume": "Tous vos bâtiments deviennent des pions bâtiments sur le plateau : ils avancent de 2 cases depuis la rangée de bâtiments et leur ATK devient égale à leurs PV."
+            "resume": "Tous vos bâtiments deviennent des pions bâtiments sur le plateau, dans leur colonne : leur ATK devient égale à leurs PV, ils gardent production et actif et se déplacent de 2 H V, portée 1 H V."
           }
         ]
       }
@@ -1347,9 +1361,10 @@
     ]
   },
   "hera-gibet-des-rois": {
-    "statut": "traduite",
-    "empreinte": "66cc05d7",
+    "statut": "a_relire",
+    "empreinte": "af45f6f9",
     "mots_cles": [],
+    "question": "« Un pion ou Empereur dans la ligne de ce bâtiment » : interprétation retenue, n'importe quel pion ou Empereur (adverse ou allié, comme « un Empereur » auparavant) d'une case de la colonne de ce bâtiment, au choix, même si d'autres pions sont devant (ce n'est pas une attaque). Faut-il viser seulement l'adversaire, ou seulement le premier pion de la colonne ?",
     "capacites": [
       {
         "declencheur": "debut_tour",
@@ -1370,10 +1385,11 @@
             "brique": "infliger",
             "cible": {
               "qui": "choix",
-              "objet": "empereur",
-              "camp": "tous"
+              "objet": "pion_ou_empereur",
+              "camp": "tous",
+              "zone": "colonne_batiment"
             },
-            "valeur": 2
+            "valeur": 5
           }
         ]
       }

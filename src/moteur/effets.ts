@@ -48,7 +48,7 @@ export function creerPion(e: Etat, n: NouveauPion): Pion {
     types: [...n.types], carte: n.carte, empereur: n.empereur, aBouge: false, attaques: 0, actifUtilise: false,
     base: { atk: n.atk, pvMax: n.pv, deplacement: n.deplacement, portee: n.portee, motsCles: [...n.motsCles], types: [...n.types] },
     bonusPv: 0, silence: false, interdits: [], modes: [], deplaceApresAttaque: false, cumuls: {}, blessePar: null,
-    attaquesBonus: 0, deplacementsBonus: 0, passager: null,
+    attaquesBonus: 0, deplacementsBonus: 0, passager: null, arriveTour: e.tour,
   };
   e.pions.push(p);
   return p;
@@ -228,8 +228,8 @@ export function lancer(e: Etat, l: Lancement, ev: Evenement[]): void {
     e.limites[cle] = (e.limites[cle] ?? 0) + 1;
   }
   // Coût en ressources d'un effet déclenché (Léviathan d'acier : payer 6 $) ; un actif paie le sien avant d'être lancé.
-  const ressources = { dollars: cap.cout?.dollars ?? 0, faveurs: cap.cout?.faveurs ?? {} };
-  if ((ressources.dollars || cap.cout?.faveurs) && l.declencheur !== 'actif') {
+  const ressources = coutCapacite(cap, l.source ? (e.batiments.find((z) => z.uid === l.source) ?? e.pions.find((z) => z.uid === l.source)) : null);
+  if (aUnCoutRessources(cap) && l.declencheur !== 'actif') {
     if (!peutPayer(e, l.joueur, ressources)) return;
     effets.unshift({ brique: '_payer', ...ressources });
   }
@@ -250,8 +250,13 @@ interface InfoDeclenchement {
   contexte?: Partial<Contexte>;
 }
 
-function conditionRemplie(e: Etat, cond: Record<string, unknown> | undefined, info: InfoDeclenchement, proprietaire?: IdJoueur): boolean {
+function conditionRemplie(e: Etat, cond: Record<string, unknown> | undefined, info: InfoDeclenchement, proprietaire?: IdJoueur, objet?: Pion | Batiment): boolean {
   if (!cond) return true;
+  // Désespoir : « au début de votre deuxième prochain tour » = au moins 3 tours de joueur depuis son arrivée.
+  if (typeof cond.tours_depuis_arrivee_min === 'number') {
+    const arrive = objet && 'arriveTour' in objet ? objet.arriveTour : undefined;
+    if (arrive === undefined || e.tour - arrive < cond.tours_depuis_arrivee_min) return false;
+  }
   if (cond.objet !== undefined && cond.objet !== info.objet) return false;
   // Ymrid : la case où il entre est sur la dernière rangée du plateau, vue de son propriétaire (rangée 8).
   if (cond.derniere_rangee !== undefined) {
@@ -268,7 +273,7 @@ function conditionRemplie(e: Etat, cond: Record<string, unknown> | undefined, in
 /** Lance les capacités d'un objet (pion ou bâtiment) qui ont ce déclencheur. */
 export function declencher(e: Etat, objet: Pion | Batiment, declencheur: string, ev: Evenement[], info: InfoDeclenchement = {}): void {
   for (const cap of capacitesDe(e, objet)) {
-    if (cap.declencheur !== declencheur || !conditionRemplie(e, cap.condition, info, objet.proprietaire)) continue;
+    if (cap.declencheur !== declencheur || !conditionRemplie(e, cap.condition, info, objet.proprietaire, objet)) continue;
     lancer(e, { joueur: objet.proprietaire, modele: objet.modele, source: objet.uid, capacite: cap, declencheur, contexte: info.contexte }, ev);
   }
 }
@@ -604,6 +609,51 @@ function choisirDeck(x: Exec, decks: Deck[], consigne: string, joueur?: IdJoueur
   return decks[demander(x, { consigne, options: decks.map((deck) => ({ deck })), joueur })];
 }
 
+/**
+ * Pioche d'effet en mode « un deck par joueur ». Scan (règle de Julian du 12/12/2026) s'applique à chaque carte piochée :
+ * le joueur regarde 3 cartes du dessus de son deck (plus 1 par autre source de Scan), en garde 1, et les autres passent
+ * sous le deck. Tous les choix sont demandés sur une copie des decks avant de rien changer : une brique qui attend une
+ * réponse est rejouée depuis le début.
+ */
+function piocherConstruit(x: Exec, joueurs: IdJoueur[], n: number): void {
+  const { e, ev, t } = x;
+  const choix = new Map<IdJoueur, { k: number; regardees: number }[]>();
+  for (const q of joueurs) {
+    const scan = sourcesScanJoueur(e, q);
+    const pile = [...e.construits!.piles[q]];
+    const tirages: { k: number; regardees: number }[] = [];
+    for (let i = 0; i < n && pile.length; i++) {
+      const dessus = pile.slice(0, 1 + (scan > 0 ? scan + 1 : 0));
+      const k = dessus.length > 1
+        ? demander(x, { consigne: `Scan : choisissez la carte à garder${n > 1 ? ` (${i + 1} / ${n})` : ''} ; les autres passent sous votre deck.`, options: dessus.map((carte) => ({ carte })), cartes: dessus, joueur: q })
+        : 0;
+      tirages.push({ k, regardees: dessus.length });
+      pile.splice(k, 1);
+      pile.push(...pile.splice(0, dessus.length - 1));
+    }
+    choix.set(q, tirages);
+  }
+  for (const q of joueurs) {
+    const pile = e.construits!.piles[q];
+    const deck = e.construits!.divinites[q];
+    for (const { k, regardees } of choix.get(q) ?? []) {
+      const [carte] = pile.splice(k, 1);
+      if (!carte) break;
+      pile.push(...pile.splice(0, regardees - 1));
+      e.joueurs[q].main.push(carte);
+      ev.push({ type: 'pioche_effet', joueur: q, deck, carte });
+      t.contexte.cartesPiochees = [...(t.contexte.cartesPiochees ?? []), carte.uid];
+      apresPioche(e, q, ev);
+    }
+  }
+}
+
+/** Sources de Scan d'un joueur (pions et bâtiments). */
+function sourcesScanJoueur(e: Etat, j: IdJoueur): number {
+  return e.pions.filter((p) => p.proprietaire === j && p.motsCles.includes('Scan')).length
+    + e.batiments.filter((b) => b.proprietaire === j && (MODELES.get(b.modele)?.motsCles ?? []).includes('Scan')).length;
+}
+
 function piocherDessus(e: Etat, j: IdJoueur, deck: Deck, ev: Evenement[], contexte?: Contexte): Carte | null {
   const carte = pileDe(e, j, deck).shift();
   if (!carte) return null;
@@ -747,6 +797,20 @@ export function consommerReductions(e: Etat, j: IdJoueur, carte: Carte): void {
   e.modificateurs = e.modificateurs.filter((mod) => !('joueur' in mod.cible && mod.cible.joueur === j && mod.effet.genre === 'reduction'
     && (mod.effet.carte === carte.uid || mod.effet.prochaine)));
 }
+
+/**
+ * Coût en ressources d'un actif (ou d'une capacité payante) : PO et faveurs. Un actif de bâtiment peut coûter moins
+ * cher selon le niveau (dollars_par_niveau, Marché : « payez 5 / 4 / 2 PO »).
+ */
+export function coutCapacite(cap: Capacite, o?: { niveau?: number } | null): Cout {
+  const parNiveau = cap.cout?.dollars_par_niveau;
+  const niveau = Math.max(1, Math.min(3, o?.niveau ?? 1));
+  const dollars = parNiveau?.length ? parNiveau[Math.min(niveau, parNiveau.length) - 1] : cap.cout?.dollars ?? 0;
+  return { dollars, faveurs: { ...(cap.cout?.faveurs ?? {}) } };
+}
+
+/** L'actif ou la capacité a-t-il un coût en PO ou en faveurs ? */
+export const aUnCoutRessources = (cap: Capacite): boolean => !!(cap.cout?.dollars || cap.cout?.faveurs || cap.cout?.dollars_par_niveau?.length);
 
 export function peutPayer(e: Etat, j: IdJoueur, cout: Cout): boolean {
   const r = e.joueurs[j];
@@ -1405,6 +1469,8 @@ function executer(x: Exec, b: Brique): Ref[] | null {
     }
     case 'piocher': {
       const n = valeur(x, b.nombre ?? 1);
+      // Mode « un deck par joueur » : avec Scan, chaque carte piochée par un effet est choisie parmi plusieurs.
+      if (e.construits) { piocherConstruit(x, joueursVises(t, b.joueur), n); return null; }
       for (const q of joueursVises(t, b.joueur)) {
         const d = b.deck ?? 'choix';
         let decks: Deck[] = [];
@@ -1540,6 +1606,11 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         const duree = b.duree ?? (b.pioches ? 'fin_de_son_prochain_tour' : undefined);
         ajouterModificateur(x, { joueur: q }, b.brique === 'imposer_deck' ? { genre: 'imposer_deck', deck } : { genre: 'interdire_deck', deck }, duree);
       }
+      return null;
+    }
+    case 'interdire_pioche': {
+      // Interdit : le joueur visé ne fait pas la pioche de son prochain tour (les cartes piochées par un effet restent permises).
+      for (const q of joueursVises(t, b.joueur)) ajouterModificateur(x, { joueur: q }, { genre: 'sans_pioche' }, b.duree ?? (q === j ? 'fin_de_votre_prochain_tour' : 'prochain_tour_adverse'));
       return null;
     }
     case 'modifier_cout': {
@@ -1854,8 +1925,8 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       if (!o) return cibles;
       const actifs = actifsDe(o);
       const cap = actifs[actifs.length > 1 ? demander(x, { consigne: 'Choisissez l\'actif.', options: actifs.map((_, i) => ({ choix: String(i), libelle: `Actif ${i + 1}` })) }) : 0];
-      if (b.payer_cout && (cap.cout?.dollars || cap.cout?.faveurs)) {
-        const cout = { dollars: cap.cout.dollars ?? 0, faveurs: cap.cout.faveurs ?? {} };
+      if (b.payer_cout && aUnCoutRessources(cap)) {
+        const cout = coutCapacite(cap, o);
         if (!peutPayer(e, j, cout)) { if (!t.engage) throw new ErreurRegle('Ressources insuffisantes pour cet actif.'); return cibles; }
         payer(e, j, cout);
       }

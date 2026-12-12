@@ -8,8 +8,8 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 
 | | Cartes | Implémentées | Testées | Test en attente |
 | --- | --- | --- | --- | --- |
-| Vague 1 | 108 | 108 | 108 | 0 |
-| Vague 2 | 64 | 64 | 64 | 0 |
+| Vague 1 | 107 | 107 | 107 | 0 |
+| Vague 2 | 65 | 65 | 65 | 0 |
 | Vague 3 | 52 | 52 | 52 | 0 |
 | Total | 224 | 224 | 224 | 0 |
 | Récompenses | 2 | 2 | 2 | 0 |
@@ -27,11 +27,11 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Mercenaire | `universelles-mercenaire` | Commun | Pion | 1 | oui | testée |
 | Assassin royal | `universelles-assassin-royal` | Rare | Pion | 1 | oui | testée |
 | Bélier de siège | `universelles-belier-de-siege` | Rare | Pion | 1 | oui | testée |
-| Butin de guerre | `universelles-butin-de-guerre` | Rare | Sort | 1 | oui | testée |
-| Corvée des bâtisseurs | `universelles-corvee-des-batisseurs` | Rare | Sort | 1 | oui | testée |
 | Marché | `universelles-place-d-armes` | Rare | Bâtiment | 1 | oui | testée |
+| Plan de la ville | `universelles-corvee-des-batisseurs` | Rare | Sort | 1 | oui | testée |
 | Prière ouverte | `universelles-emissaire-des-quatre-cours` | Rare | Pion | 1 | oui | testée |
-| Puissance divine | `universelles-tribut-des-quatre-royaumes` | Rare | Sort | 1 | oui | testée |
+| Athéisme | `universelles-tribut-des-quatre-royaumes` | Épique | Sort | 1 | oui | testée |
+| Butin de guerre | `universelles-butin-de-guerre` | Épique | Sort | 1 | oui | testée |
 | Conseil de guerre | `universelles-conseil-de-guerre` | Épique | Sort | 1 | oui | testée |
 | Père Saltim | `universelles-le-connetable` | Épique | Pion | 1 | oui | testée |
 
@@ -108,7 +108,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Fosse aux cadavres | `hera-fosse-aux-cadavres` | Commun | Bâtiment | 1 | oui | testée |
 | Guerrier | `hera-guerrier` | Commun | Pion | 1 | oui | testée |
 | Guerrier Zal'Dry | `hera-arpenteur-de-la-fange` | Commun | Pion | 1 | oui | testée |
-| L'ère d'Héra | `hera-edit-d-hera` | Commun | Sort | 1 | oui | testée |
 | Mur | `hera-mur` | Commun | Pion | 1 | oui | testée |
 | Offrande sanglante | `hera-offrande-sanglante` | Commun | Sort | 1 | oui | testée |
 | Pandémie | `hera-fievre` | Commun | Sort | 1 | oui | testée |
@@ -126,6 +125,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Clonage | `hera-resurrection-impie` | Rare | Sort | 2 | oui | testée |
 | Fléau des rois | `hera-fleau-des-rois` | Rare | Sort | 2 | oui | testée |
 | Framansia | `hera-hospice-des-lepreux` | Rare | Bâtiment | 2 | oui | testée |
+| L'ère d'Héra | `hera-edit-d-hera` | Rare | Sort | 2 | oui | testée |
 | Le fléau - Maladie vivante | `hera-enfant-de-la-fange` | Rare | Pion | 2 | oui | testée |
 | Marionnettes de chair | `hera-marionnettes-de-chair` | Rare | Sort | 2 | oui | testée |
 | Pacte de sang | `hera-pacte-de-sang` | Rare | Sort | 2 | oui | testée |
@@ -259,13 +259,13 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Neona Raxh | `renanda-desespoir` | Épique | Pion | 3 | oui | testée |
 | Ödos - Père des titans | `renanda-leviathan-d-acier` | Épique | Pion | 3 | oui | testée |
 | Piston de mort | `renanda-archiviste-chrono` | Épique | Pion | 3 | oui | testée |
+| Polythéiste | `renanda-savoir-multiple` | Épique | Sort | 3 | oui | testée |
 | Rotas Qhat | `renanda-rotas-qhat` | Épique | Pion | 3 | oui | testée |
 | Rouage sacré | `renanda-rouage-sacre` | Épique | Sort | 3 | oui | testée |
-| Savoir multiple | `renanda-savoir-multiple` | Épique | Sort | 3 | oui | testée |
 
 ## Récompenses (obtenues par une quête)
 
 | Carte | Id | Rareté | Catégorie | Vague | Implémentée | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| Isunis - La Darpha perdue | `recompense-isunis-la-darpha-perdue` | Épique | Pion | — | oui | testée |
-| La compagnie de la Rose Ardente | `recompense-la-compagnie-de-la-rose-ardente` | Épique | Pion | — | oui | testée |
+| Isunis - La Darpha perdue | `recompense-isunis-la-darpha-perdue` | Épique | Sort | — | oui | testée |
+| La compagnie de la Rose Ardente | `recompense-la-compagnie-de-la-rose-ardente` | Épique | Sort | — | oui | testée |

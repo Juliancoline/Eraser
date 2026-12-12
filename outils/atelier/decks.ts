@@ -212,6 +212,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
   }
 
   function rendreRevoir(): string {
+    if (!revoir.cartes.length) return ''; // liste vide : Julian a revu toutes les cartes (12/12/2026)
     return `<section class="revoir" aria-labelledby="titre-revoir">
       <h2 id="titre-revoir">${ICONES.drapeau} Cartes à revoir pour ce mode <b>${new Set(revoir.cartes.map((r) => r.id)).size}</b></h2>
       <p class="meta">Ce que le passage à un deck par joueur change pour chaque carte, avec une piste. Rien n'est encore changé dans les cartes : un clic ouvre la fiche, où la carte se modifie comme les autres. Le filtre « À revoir » de l'onglet « Cartes » montre les mêmes cartes.</p>

@@ -243,8 +243,9 @@
   },
   "filitus-moisson": {
     "statut": "a_relire",
-    "empreinte": "f89f6e2e",
+    "empreinte": "3c003d68",
     "mots_cles": [],
+    "question": "« 4 faveurs de votre choix » : interprétation retenue, le joueur choisit une divinité et reçoit les 4 faveurs de cette divinité (comme Prière ouverte). Ou faut-il choisir la divinité de chaque faveur séparément ?",
     "capacites": [
       {
         "declencheur": "jeu",
@@ -252,36 +253,44 @@
           {
             "brique": "gagner",
             "ressource": "faveur",
-            "deck": "aleatoire",
+            "deck": "choix",
             "valeur": 4
           }
         ]
       }
-    ],
-    "question": "« 4 faveurs aléatoires » : interprétation retenue, quatre tirages séparés parmi les 4 decks (on peut recevoir plusieurs faveurs du même deck)."
+    ]
   },
   "filitus-paix-de-filitus": {
-    "statut": "traduite",
-    "empreinte": "d569705b",
+    "statut": "a_relire",
+    "empreinte": "c6d39922",
     "mots_cles": [],
+    "question": "« Pioche deux cartes épiques de la divinité de Filitus » : interprétation retenue, le joueur prend dans son deck les 2 premières cartes épiques du deck Filitus (une hybride compte si elle appartient au deck Filitus) ; s'il n'y en a qu'une ou aucune, il prend ce qu'il trouve. Le deck n'est pas mélangé ensuite.",
+    "reponse": "Non, 1 tours de jeu est un tour globale : toi + adversaire.",
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "imposer_deck",
-            "joueur": "tous",
+            "brique": "chercher",
+            "filtre": {
+              "deck": "filitus",
+              "rarete": "Épique"
+            },
             "deck": "filitus",
-            "duree": {
-              "tours": 4
-            }
+            "destination": "main"
+          },
+          {
+            "brique": "chercher",
+            "filtre": {
+              "deck": "filitus",
+              "rarete": "Épique"
+            },
+            "deck": "filitus",
+            "destination": "main"
           }
-        ],
-        "note": "Réponse de Julian : un tour de jeu est un tour global (vous et l'adversaire) ; 2 tours = 4 tours de joueur."
+        ]
       }
-    ],
-    "question": "« Pendant 2 tours » : le sort se joue après la pioche du tour. Interprétation retenue : les 2 tours suivants (celui de l'adversaire puis le vôtre), soit une pioche imposée pour chaque joueur. Ou bien 2 tours de chaque joueur ?",
-    "reponse": "Non, 1 tours de jeu est un tour globale : toi + adversaire."
+    ]
   },
   "filitus-grace-collective": {
     "statut": "a_relire",
@@ -443,8 +452,8 @@
     ]
   },
   "filitus-puits-benit": {
-    "statut": "a_relire",
-    "empreinte": "146da66e",
+    "statut": "traduite",
+    "empreinte": "1feba0e7",
     "mots_cles": [],
     "capacites": [
       {
@@ -471,18 +480,14 @@
           {
             "brique": "gagner",
             "ressource": "faveur",
-            "deck": "aleatoire_unique",
+            "deck": "choix",
             "valeur": {
               "compteur": "x_choisi"
-            },
-            "sauf_decks": [
-              "filitus"
-            ]
+            }
           }
         ]
       }
-    ],
-    "question": "« Payer 1, 2 ou 3 » : interprétation retenue, on paie 1, 2 ou 3 faveurs Filitus et on reçoit autant de faveurs d'un seul autre deck, tiré au hasard parmi Khim Tay, Héra et Renanda."
+    ]
   },
   "filitus-forge-sacree": {
     "statut": "traduite",
@@ -520,7 +525,7 @@
   },
   "filitus-remparts-de-la-cite": {
     "statut": "traduite",
-    "empreinte": "7bb5e217",
+    "empreinte": "fe8c7f52",
     "mots_cles": [],
     "capacites": [
       {
@@ -528,11 +533,12 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "reroll",
-            "valeur": 1
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
           }
-        ],
-        "note": "Demande de Julian du 10/12/2026 : 1 reroll au lieu de la production de dollars, quel que soit le niveau."
+        ]
       },
       {
         "declencheur": "debut_tour",
@@ -758,7 +764,7 @@
   },
   "filitus-reconstruction": {
     "statut": "traduite",
-    "empreinte": "164bb489",
+    "empreinte": "1a6e3ab2",
     "mots_cles": [],
     "capacites": [
       {
@@ -775,8 +781,7 @@
           {
             "brique": "chercher",
             "filtre": {
-              "categorie": "Bâtiment",
-              "meme_rarete_que": "cible_precedente"
+              "categorie": "Bâtiment"
             },
             "deck": "choix",
             "destination": "pose_gratuite"
@@ -880,7 +885,7 @@
   },
   "filitus-maison-des-batisseurs": {
     "statut": "traduite",
-    "empreinte": "1d3cc9e2",
+    "empreinte": "e1e919a6",
     "mots_cles": [],
     "capacites": [
       {
@@ -1172,7 +1177,7 @@
   },
   "filitus-reliquaire-vivant": {
     "statut": "traduite",
-    "empreinte": "a00f6632",
+    "empreinte": "827426ea",
     "mots_cles": [
       "Camouflage"
     ],
@@ -1187,7 +1192,7 @@
             "valeur": {
               "hasard": [
                 1,
-                2
+                4
               ]
             }
           },
@@ -1198,7 +1203,7 @@
             "valeur": {
               "hasard": [
                 1,
-                2
+                4
               ]
             }
           },
@@ -1209,7 +1214,7 @@
             "valeur": {
               "hasard": [
                 1,
-                2
+                4
               ]
             }
           },
@@ -1220,12 +1225,12 @@
             "valeur": {
               "hasard": [
                 1,
-                2
+                4
               ]
             }
           }
         ],
-        "note": "Note de Julian : aléatoire pour chacun des 4 decks (1 ou 2 est tiré pour chacun)."
+        "note": "Modification de Julian du 12/12/2026 : de 1 à 4 faveurs, tirées pour chacune des 4 divinités."
       }
     ]
   },

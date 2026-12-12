@@ -515,7 +515,7 @@
   },
   "renanda-salle-des-machines": {
     "statut": "traduite",
-    "empreinte": "1a4c02ce",
+    "empreinte": "dce50462",
     "question": "Le pion doit-il avoir déjà utilisé son actif ce tour ? Interprétation retenue : oui, il l'utilise une seconde fois (en payant de nouveau son coût éventuel) ; un pion qui a attaqué ce tour ne peut toujours pas utiliser son actif.",
     "mots_cles": [],
     "capacites": [
@@ -524,11 +524,12 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "reroll",
-            "valeur": 1
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
           }
-        ],
-        "note": "Demande de Julian du 10/12/2026 : 1 reroll au lieu de la production de dollars, quel que soit le niveau."
+        ]
       },
       {
         "declencheur": "actif",
@@ -732,9 +733,8 @@
     ]
   },
   "renanda-rail": {
-    "statut": "a_relire",
-    "empreinte": "5b45e3a9",
-    "question": "« Pioche cinq cartes de deck aléatoires » : interprétation retenue : chaque joueur défausse toute sa main (le sort lui-même est déjà au cimetière), puis pioche 5 cartes ; pour chaque carte, le deck est tiré au hasard parmi ceux où il a le droit de piocher, et il prend la carte du dessus. Le lanceur pioche d'abord. Est-ce bien cela ?",
+    "statut": "traduite",
+    "empreinte": "22e0f8b5",
     "mots_cles": [],
     "capacites": [
       {
@@ -748,7 +748,7 @@
           {
             "brique": "piocher",
             "nombre": 5,
-            "deck": "aleatoire",
+            "deck": "choix",
             "joueur": "tous"
           }
         ]
@@ -1021,17 +1021,21 @@
   },
   "renanda-errol-capitaine-du-leviathan": {
     "statut": "a_relire",
-    "empreinte": "133968ed",
-    "question": "Interprétation retenue (choix par défaut annoncé) : son propriétaire gagne la partie au début de son prochain tour si Désespoir est encore sur le plateau à ce moment-là (et n'a pas été réduit au silence).",
+    "empreinte": "cc47d946",
     "mots_cles": [],
+    "question": "« Au début de votre deuxième prochain tour » : interprétation retenue, son propriétaire gagne au début du deuxième de ses tours qui suivent l'arrivée de Désespoir (pas le prochain, celui d'après), si Désespoir est encore sur le plateau et n'a pas été réduit au silence. L'adversaire a donc deux tours pour l'éliminer.",
     "capacites": [
       {
         "declencheur": "debut_tour",
+        "condition": {
+          "tours_depuis_arrivee_min": 3
+        },
         "effets": [
           {
             "brique": "victoire"
           }
-        ]
+        ],
+        "note": "« Votre deuxième prochain tour » : le tour de son propriétaire qui suit le prochain. Les tours sont comptés par tour de joueur : au moins 3 depuis son arrivée (posé pendant votre tour T, il fait gagner au début de votre tour T + 4)."
       }
     ]
   },
@@ -1062,9 +1066,9 @@
   },
   "renanda-desespoir": {
     "statut": "traduite",
-    "empreinte": "e0e52d8e",
-    "question": "Qui choisit le pion ou l'Empereur adverse qui subit le dégât ?",
+    "empreinte": "0ec7cd11",
     "mots_cles": [],
+    "reponse": "Réponse de Julian du 12/12/2026 : la cible du dégât est au choix du joueur.",
     "capacites": [
       {
         "declencheur": "pioche",
@@ -1087,12 +1091,11 @@
           {
             "brique": "piocher",
             "nombre": 1,
-            "deck": "aleatoire"
+            "deck": "choix"
           }
         ]
       }
-    ],
-    "reponse": "Réponse de Julian du 12/12/2026 : la cible du dégât est au choix du joueur."
+    ]
   },
   "renanda-archiviste-chrono": {
     "statut": "traduite",
@@ -1216,20 +1219,45 @@
     ]
   },
   "renanda-savoir-multiple": {
-    "statut": "traduite",
-    "empreinte": "2cba836c",
+    "statut": "a_relire",
+    "empreinte": "78f49273",
     "mots_cles": [],
+    "question": "« Piochez 1 carte de chaque divinité de votre deck » : interprétation retenue, pour chacune des 4 divinités dont votre deck contient encore une carte, vous prenez la première carte de cette divinité (la carte appartient au deck de cette divinité ; une universelle ne compte pour aucune). Le deck n'est pas mélangé ensuite.",
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "piocher",
-            "nombre": {
-              "compteur": "types_faveurs_possedes",
-              "max": 4
+            "brique": "chercher",
+            "filtre": {
+              "deck": "khim_tay"
             },
-            "deck": "choix"
+            "deck": "khim_tay",
+            "destination": "main"
+          },
+          {
+            "brique": "chercher",
+            "filtre": {
+              "deck": "hera"
+            },
+            "deck": "hera",
+            "destination": "main"
+          },
+          {
+            "brique": "chercher",
+            "filtre": {
+              "deck": "filitus"
+            },
+            "deck": "filitus",
+            "destination": "main"
+          },
+          {
+            "brique": "chercher",
+            "filtre": {
+              "deck": "renanda"
+            },
+            "deck": "renanda",
+            "destination": "main"
           }
         ]
       }

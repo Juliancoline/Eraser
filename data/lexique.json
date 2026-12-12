@@ -38,8 +38,8 @@
     },
     {
       "nom": "Scan",
-      "regle": "À la pioche, vous regardez une carte de plus avant de choisir.",
-      "rappel": "à la pioche, regardez une carte de plus"
+      "regle": "Chaque fois que vous piochez une carte (pioche du tour ou effet), vous regardez 2 cartes de plus du dessus de votre deck et gardez celle de votre choix ; les autres passent sous votre deck. Chaque autre pion ou bâtiment Scan que vous avez en jeu fait regarder 1 carte de plus (2 Scan : choix parmi 4 cartes).",
+      "rappel": "chaque carte piochée est choisie parmi 3 cartes de votre deck (1 de plus par autre Scan)"
     },
     {
       "nom": "Rayon X",

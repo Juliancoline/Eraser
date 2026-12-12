@@ -14,12 +14,14 @@ const cases = (liste: { x: number; y: number }[]) => liste.map((c) => `${c.x},${
 const erreur = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
 
 describe('Données et notation', () => {
-  it('charge les 224 modèles des decks (et les cartes Récompense, hors des decks) et compose des decks de 130 cartes', () => {
+  it('charge les 224 modèles des decks (et les cartes Récompense, hors des decks) et compose les decks partagés selon les exemplaires', () => {
     const modeles = [...MODELES.values()];
     expect(modeles.filter((m) => !m.recompense)).toHaveLength(224);
     expect(modeles.filter((m) => m.recompense).length).toBeGreaterThan(0);
     for (const d of ['khim_tay', 'hera', 'filitus', 'renanda'] as const) {
-      expect(compositionDeck(d)).toHaveLength(130);
+      // Exemplaires de chaque carte du deck (3 / 2 / 1 selon la rareté) et 1 de chaque universelle.
+      const attendu = modeles.filter((m) => !m.recompense && (m.deck === d || m.deck === 'universelles')).reduce((n, m) => n + (m.deck === d ? m.exemplaires : 1), 0);
+      expect(compositionDeck(d)).toHaveLength(attendu);
       expect(compositionDeck(d).some((id) => MODELES.get(id)!.recompense)).toBe(false);
     }
   });
@@ -189,18 +191,19 @@ describe('Ressources, cartes et bâtiments', () => {
 
   it('un sort payé applique son effet puis va au cimetière ; sans cible, il est refusé', () => {
     const e = positionVide('jeu');
-    // Corvée des bâtisseurs : améliore un de vos bâtiments, puis fait piocher une carte.
-    const uid = donnerCarte(e, 0, 'universelles-corvee-des-batisseurs');
-    e.joueurs[0].dollars = modele('universelles-corvee-des-batisseurs').coutDollars;
-    poserBatiment(e, 'universelles-caserne', 1, 0); // un bâtiment adverse n'est pas une cible
+    // Don de mort : tue un pion adverse (un Empereur n'est pas un pion).
+    const uid = donnerCarte(e, 0, 'khim-tay-grand-tribut');
+    e.joueurs[0].faveurs.khim_tay = 8;
+    poser(e, 'empereur', 1, 3, 7, 'vrai');
+    poser(e, TEMOIN, 0, 2, 2); // un pion allié n'est pas une cible
     erreur(e, { type: 'jouer_carte', joueur: 0, carte: uid });
     expect(e.joueurs[0].main.map((c) => c.uid)).toContain(uid); // refusé avant d'être payé
-    const bat = poserBatiment(e, 'universelles-caserne', 0, 0);
+    const cible = poser(e, TEMOIN, 1, 2, 5);
     const r = appliquer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    expect(r.etat.joueurs[0].dollars).toBe(0);
+    expect(r.etat.joueurs[0].faveurs.khim_tay).toBe(0);
     expect(r.etat.joueurs[0].main.map((c) => c.uid)).not.toContain(uid);
     expect(r.etat.joueurs[0].cimetiere.map((c) => c.uid)).toContain(uid);
-    expect(r.etat.batiments.find((b) => b.uid === bat.uid)!.niveau).toBe(2);
+    expect(r.etat.pions.some((p) => p.uid === cible.uid)).toBe(false);
   });
 
   it('un pion aux statistiques variables (X) suit son compteur : Le fléau = cases infectées', () => {
