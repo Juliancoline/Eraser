@@ -59,7 +59,7 @@ const CATEGORIES = ['Pion', 'Sort', 'Bâtiment', 'Jeton', 'Récompense'];
 const NATURES = ['Pion', 'Sort', 'Bâtiment'];
 const GENRES: { genre: Genre; libelle: string; aide: string }[] = [
   { genre: 'carte', libelle: 'Carte d\'un deck', aide: 'Une carte ordinaire, piochée dans son deck.' },
-  { genre: 'recompense', libelle: 'Carte Récompense', aide: 'Une carte qu\'on n\'obtient que par une quête : elle n\'est dans aucun deck.' },
+  { genre: 'recompense', libelle: 'Carte Récompense', aide: 'Un pion, un sort ou un bâtiment qu\'on n\'obtient que par une quête : il va dans la main de celui qui la termine, qui le joue en payant son coût. Dans aucun deck.' },
   { genre: 'jeton', libelle: 'Jeton', aide: 'Un pion invoqué par un effet : ni coût, ni rareté, ni texte.' },
 ];
 const FAVEURS = DECKS.slice(0, 4);

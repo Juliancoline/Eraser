@@ -242,7 +242,7 @@ function jouerDesCartes(o: OptionsRegles): ChapitreLivret {
           o.quetes === 'commune'
             ? "Les cartes jouées par l'un ou l'autre joueur comptent. Celui qui joue la dernière carte de la quête reçoit sa carte <b>Récompense</b> dans sa main."
             : "Chaque joueur avance pour lui-même. Celui qui a joué toutes les cartes de la quête reçoit sa carte <b>Récompense</b> dans sa main ; l'adversaire peut encore la terminer de son côté.",
-          "Seules les cartes jouées depuis la main comptent, pas les pions invoqués par un effet. Une carte Récompense n'est dans aucun deck ; elle se joue comme une autre carte, en payant son coût.",
+          "Seules les cartes jouées depuis la main comptent, pas les pions invoqués par un effet. Une carte Récompense (un pion, un sort ou un bâtiment) n'est dans aucun deck. Elle n'est pas gratuite : on la joue ensuite comme une autre carte, en payant son coût.",
         ),
       ] : []),
     ],

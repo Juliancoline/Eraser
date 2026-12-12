@@ -1,6 +1,8 @@
 // Onglet « Quêtes » de l'atelier : Julian y écrit ses quêtes (un nom, les cartes à jouer au cours de la partie, la
-// récompense). Rien de tout cela n'est dans le jeu : chaque quête est un document de la collection « quetes » de la
-// base de l'artefact, que Claude lira quand le système de quêtes sera construit (voir outils/atelier/LISEZMOI.md).
+// récompense). Chaque quête est un document de la collection « quetes » de la base de l'artefact, que Claude reporte
+// dans data/quetes.json, lu par le jeu (outils/atelier/LISEZMOI.md). Règle de Julian du 12/12/2026 : la récompense est
+// une carte Récompense (pion, sort ou bâtiment) qui va dans la main de celui qui termine la quête ; elle n'est pas
+// gratuite, il la joue plus tard en payant son coût.
 
 import { ajusterTextes, echapper } from '../../src/interface/carte.ts';
 
@@ -25,7 +27,7 @@ export interface Quete {
   cartes: (Citee & { revele: boolean })[];
   /** Autre condition, en texte libre (une quête n'est pas toujours une liste de cartes). */
   condition: string;
-  /** Cartes obtenues : un pion à invoquer, un sort, un bâtiment. */
+  /** Cartes Récompense mises dans la main de celui qui termine la quête : pions, sorts ou bâtiments, à jouer en payant leur coût. */
   recompenses: Citee[];
   /** Précisions sur la récompense, en texte libre. */
   recompense_texte: string;
@@ -96,11 +98,10 @@ export function installerQuetes(ctx: Contexte) {
   const carteDe = (c: Citee) => ctx.cartes().find((x) => x.id === c.id);
   const nomDe = (c: Citee) => carteDe(c)?.nom ?? (c.nom || c.id);
 
-  /** « Invoque » quand la récompense est un pion (ou un jeton), « Récompense » sinon. */
-  function verbe(q: Quete): string {
-    const natures = q.recompenses.map((r) => carteDe(r)).filter(Boolean).map((c) => (c!.jeton ? 'Pion' : c!.categorie));
-    return natures.length > 0 && natures.every((n) => n === 'Pion') ? 'Invoque' : 'Récompense';
-  }
+  /** Libellé de la récompense : elle n'est jamais jouée d'office, elle va dans la main (règle du 12/12/2026). */
+  const verbe = (_q: Quete) => 'Récompense en main';
+  /** Une récompense doit être une carte Récompense : une carte d'un deck ou un jeton n'irait pas dans la main. */
+  const pasRecompense = (q: Quete) => q.recompenses.filter((r) => { const c = carteDe(r); return c && (!c.recompense || c.jeton); });
 
   /** La quête en lignes de texte (résumé des modifications). */
   function lignes(q: Quete): string[] {
@@ -112,7 +113,7 @@ export function installerQuetes(ctx: Contexte) {
       if (toutes) l.push('La quête apparaît dès qu\'une de ces cartes est jouée.');
     }
     if (q.condition.trim()) l.push(`Autre condition : ${q.condition.trim()}`);
-    if (q.recompenses.length) l.push(`${verbe(q)} : ${q.recompenses.map(nomDe).join(', ')}`);
+    if (q.recompenses.length) l.push(`Récompense (mise dans la main, jouée en payant son coût) : ${q.recompenses.map(nomDe).join(', ')}`);
     if (q.recompense_texte.trim()) l.push(`Précisions sur la récompense : ${q.recompense_texte.trim()}`);
     if (q.note.trim()) l.push(`Note : ${q.note.trim()}`);
     return l;
@@ -139,7 +140,7 @@ export function installerQuetes(ctx: Contexte) {
       </div>` : '<div class="objectif"><p class="condition vide-quete">Aucune carte à jouer pour l\'instant.</p></div>';
     const gain = q.recompenses.length || q.recompense_texte.trim() ? `<div class="gain">
         <span class="libelle">${verbe(q)}</span>
-        ${q.recompenses.length ? `<div class="rangee-cartes">${q.recompenses.map((c) => vignette(c, lGain)).join('')}</div>` : ''}
+        ${q.recompenses.length ? `<div class="rangee-cartes">${q.recompenses.map((c) => vignette(c, lGain)).join('')}</div><p class="condition">Va dans la main de celui qui termine la quête ; il la joue en payant son coût.</p>` : ''}
         ${q.recompense_texte.trim() ? `<p class="condition">${echapper(q.recompense_texte.trim())}</p>` : ''}
       </div>` : '<div class="gain"><span class="libelle">Récompense</span><p class="condition vide-quete">À choisir.</p></div>';
     return `<header><span class="marque-quete">${ICONES.etoile} Quête</span><h3>${echapper(q.nom.trim() || '(sans nom)')}</h3></header>
@@ -152,7 +153,7 @@ export function installerQuetes(ctx: Contexte) {
     const l = liste();
     vue.innerHTML = `<div class="tete-quetes">
         <p class="meta">Une quête reste cachée jusqu'à ce qu'une de ses cartes soit jouée ; elle apparaît alors aux deux joueurs, avec ce qu'il reste à jouer et ce qu'elle donne.
-          Les quêtes s'écrivent ici : elles ne sont pas encore dans le jeu.</p>
+          Celui qui joue toutes ses cartes reçoit la carte Récompense dans sa main : un pion, un sort ou un bâtiment, qu'il joue ensuite en payant son coût. Une quête reportée est jouée par le jeu.</p>
         <button class="bouton principal" data-action="quete-nouvelle"${pret ? '' : ' disabled'}>${ICONES.plus} Nouvelle quête</button>
       </div>
       <div class="liste-quetes">${l.length ? l.map((q) => `<article class="quete${q.id === ouverte ? ' ouverte' : ''}" data-action="quete-ouvrir" data-id="${echapper(q.id)}" role="button" tabindex="0" title="Ouvrir la quête">${plaque(q, false)}</article>`).join('')
@@ -172,7 +173,7 @@ export function installerQuetes(ctx: Contexte) {
       <div class="propositions" id="q-propositions-${l}"></div></div>`;
     ed.hidden = false;
     ed.innerHTML = `<div class="tete-editeur">
-        <div class="titre-fiche"><h2 id="titre-quete"></h2><span class="meta">${q.id ? `id <code>${echapper(q.id)}</code> · ` : ''}quête, pas encore dans le jeu</span></div>
+        <div class="titre-fiche"><h2 id="titre-quete"></h2><span class="meta">${q.id ? `id <code>${echapper(q.id)}</code> · ` : ''}quête</span></div>
         <button class="nav" data-action="quete-fermer" aria-label="Fermer" title="Fermer (Échap)">${ICONES.fermer}</button>
       </div>
       <div class="defile">
@@ -183,10 +184,10 @@ export function installerQuetes(ctx: Contexte) {
             <ul class="citees" id="q-liste-cartes"></ul>${chercheur('cartes', 'Ajouter une carte : tapez son nom')}
             <span class="lecture">L'œil coché : jouer cette carte fait apparaître la quête.</span></div>
           ${champ('condition', 'Autre condition (facultatif)', 2, 'Si la quête demande autre chose qu\'une liste de cartes à jouer.')}
-          <div class="champ large"><span class="etiquette">Récompense : la carte obtenue</span>
-            <ul class="citees" id="q-liste-recompenses"></ul>${chercheur('recompenses', 'Choisir la carte : tapez son nom')}
-            <span class="lecture">La carte n'existe pas encore ? <button type="button" class="lien" data-action="quete-creer-recompense">Créer une carte Récompense</button>, puis revenez la choisir.</span></div>
-          ${champ('recompense_texte', 'Récompense, précisions (facultatif)', 2, 'Où le pion est invoqué, ce que fait le sort, autre récompense…')}
+          <div class="champ large"><span class="etiquette">Récompense : la carte mise dans la main (pion, sort ou bâtiment)</span>
+            <ul class="citees" id="q-liste-recompenses"></ul>${chercheur('recompenses', 'Choisir la carte Récompense : tapez son nom')}
+            <span class="lecture">Elle n'est pas gratuite : le joueur la joue plus tard, en payant son coût. La carte n'existe pas encore ? <button type="button" class="lien" data-action="quete-creer-recompense">Créer une carte Récompense</button> (pion, sort ou bâtiment), puis revenez la choisir.</span></div>
+          ${champ('recompense_texte', 'Récompense, précisions (facultatif)', 2, 'Quand la jouer, ce qu\'elle apporte…')}
           ${champ('texte', 'Texte affiché avec la quête (facultatif)', 2)}
           ${champ('note', 'Note de conception', 2)}
         </form>
@@ -228,7 +229,9 @@ export function installerQuetes(ctx: Contexte) {
     if (!versId(q.nom)) e.push('donnez un nom à la quête');
     if (!q.cartes.length && !q.condition.trim()) e.push('choisissez au moins une carte à jouer, ou écrivez une condition');
     if (q.cartes.length && !q.cartes.some((c) => c.revele)) e.push('au moins une carte doit faire apparaître la quête');
-    if (!q.recompenses.length && !q.recompense_texte.trim()) e.push('choisissez la carte obtenue, ou décrivez la récompense');
+    if (!q.recompenses.length && !q.recompense_texte.trim()) e.push('choisissez la carte Récompense, ou décrivez la récompense');
+    const autres = pasRecompense(q);
+    if (autres.length) e.push(`${autres.map(nomDe).join(', ')} : pas une carte Récompense (seule une carte Récompense va dans la main)`);
     return e;
   }
 
@@ -241,7 +244,7 @@ export function installerQuetes(ctx: Contexte) {
     ajusterTextes($('apercu-quete'));
     const e = erreurs(q), modifiee = sale();
     $('statut-quete').textContent = e.length ? `Avant d'enregistrer : ${e.join(' ; ')}.`
-      : modifiee ? 'Changements non enregistrés.' : 'Quête enregistrée. Elle n\'est pas encore dans le jeu.';
+      : modifiee ? 'Changements non enregistrés.' : 'Quête enregistrée. Elle joue dans le jeu une fois reportée par Claude.';
     ($('bouton-enregistrer-quete') as HTMLButtonElement).disabled = !modifiee || e.length > 0 || enregistrement || !pret;
     ($('bouton-annuler-quete') as HTMLButtonElement).disabled = !modifiee;
   }
@@ -252,7 +255,7 @@ export function installerQuetes(ctx: Contexte) {
     const t = sansAccent(saisie.trim());
     const prises = new Set(brouillon[l].map((c) => c.id));
     // On ne « joue » pas un jeton : il ne peut être qu'une récompense.
-    const candidates = ctx.cartes().filter((c) => !prises.has(c.id) && (l === 'recompenses' || !c.jeton));
+    const candidates = ctx.cartes().filter((c) => !prises.has(c.id) && !c.jeton && (l === 'recompenses' ? c.recompense : !c.recompense));
     if (!t) return l === 'recompenses' ? candidates.filter((c) => c.recompense).slice(0, 8) : [];
     const rang = (c: CarteRef) => (l === 'recompenses' && c.recompense ? 0 : 2) + (sansAccent(c.nom).startsWith(t) ? 0 : 1);
     return candidates.filter((c) => sansAccent(`${c.nom} ${c.id}`).includes(t)).sort((a, b) => rang(a) - rang(b) || a.nom.localeCompare(b.nom, 'fr')).slice(0, 8);

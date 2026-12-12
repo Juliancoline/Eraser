@@ -77,6 +77,6 @@ Fin de l'étape : toutes les cartes sont jouables et testées. Terminée le 10/1
 - [x] Atelier, onglet « Mots-clés et effets » (12/12/2026) : règle, rappel et valeurs des 12 mots-clés et des effets spéciaux du plateau, dans `data/lexique.json`, que le jeu lit (livret, infobulles, moteur) ; modifiables par Julian.
 - [ ] Mode « un deck par joueur », suite : choix du deck dans le salon et pioche à une pile dans l'interface, réécriture et rééquilibrage des cartes à revoir (décisions de Julian).
 - [ ] À trancher avec Julian : les points d'équilibrage relevés le 12/12/2026 (`CLAUDE.md`, « Équilibrage : constats du 12/12/2026 »).
-- [ ] À confirmer par Julian : les règles des quêtes (avancement par joueur, récompense en main, payée à son coût), la nature des deux cartes Récompense (saisies comme des pions 1 / 1), et les interprétations des cartes universelles (Prière ouverte, Père Saltim). Voir `CLAUDE.md`, « Quêtes ».
+- [ ] À confirmer par Julian : les règles des quêtes (avancement par joueur ; la récompense en main, payée à son coût, est confirmée le 12/12/2026), la nature des deux cartes Récompense (saisies comme des pions 1 / 1), et les interprétations des cartes universelles (Prière ouverte, Père Saltim). Voir `CLAUDE.md`, « Quêtes ».
 
 Fin de l'étape : les testeurs de Julian jouent en ligne et renvoient leurs retours.

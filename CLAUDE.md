@@ -180,11 +180,11 @@ Demande de Julian du 12/12/2026 (« intègre les quêtes ») ; les quêtes s'éc
 - Une quête demande de jouer certaines cartes au cours de la partie. Elle reste cachée jusqu'à ce qu'une de ses cartes (marquée « fait apparaître la quête ») soit jouée ; elle apparaît alors aux deux joueurs, avec les cartes à jouer, qui les a jouées, et la carte Récompense.
 - Seule une carte jouée depuis la main compte : ni un pion invoqué par un effet, ni une pose du bac à sable.
 - Chaque joueur avance pour lui-même (option `quetes: 'joueur'`). Celui qui a joué toutes les cartes de la quête reçoit sa ou ses cartes Récompense dans sa main, une seule fois ; l'adversaire peut encore la terminer de son côté. Avec `quetes: 'commune'`, les cartes des deux joueurs comptent, la récompense va à celui qui joue la dernière, et la quête ne se termine qu'une fois. `quetes: null` : pas de quêtes (valeur gardée par les parties sauvegardées avant).
-- Une carte Récompense n'est dans aucun deck. Elle se joue comme une autre carte, en payant son coût ; elle compte dans la main (limite de 5 à la fin du tour).
+- Une carte Récompense n'est dans aucun deck. Ce peut être un pion, un sort ou un bâtiment. Elle n'est pas gratuite et n'est jamais jouée d'office : elle va dans la main, puis se joue comme une autre carte, en payant son coût ; elle compte dans la main (limite de 5 à la fin du tour). Règle confirmée par Julian le 12/12/2026 (tests dans `tests/quetes.test.ts`, une récompense de chaque nature).
 - Le jeu ne suit qu'une quête faite d'une liste de cartes : une quête qui porte une condition en texte libre est ignorée (`node outils/verifier-effets.mjs` le signale).
 - Les deux quêtes du 12/12/2026 : « La compagnie de la Rose Ardente » (jouer Umis Grise, Sieg Korvin, Sirius Brimstone et Errol donne la carte du même nom) et « La Darpha perdue » (jouer Œil de Khim Tay et Œil de Filitus donne Isunis - La Darpha perdue).
 
-Tout cela est une interprétation de l'idée de Julian, à confirmer : avancement par joueur plutôt que commun (avec des decks partagés, les deux Épiques de « La Darpha perdue » n'existent qu'en un exemplaire : si chaque joueur en joue une, personne ne la termine), récompense mise en main plutôt que jouée d'office.
+Reste une interprétation, à confirmer : l'avancement par joueur plutôt que commun (avec des decks partagés, les deux Épiques de « La Darpha perdue » n'existent qu'en un exemplaire : si chaque joueur en joue une, personne ne la termine).
 
 ### Mode « un deck par joueur » (en préparation)
 

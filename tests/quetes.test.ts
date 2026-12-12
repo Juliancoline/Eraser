@@ -8,8 +8,8 @@ import { appliquer, casesDePose, colonnesLibres } from '../src/moteur/partie.ts'
 import { QUETES } from '../src/moteur/quetes.ts';
 import type { ModeleQuete } from '../src/moteur/quetes.ts';
 import { optionsSauvegardees, REGLES_PAR_DEFAUT } from '../src/moteur/regles.ts';
-import { DECKS } from '../src/moteur/types.ts';
-import type { Etat, Evenement, IdJoueur, OptionsRegles } from '../src/moteur/types.ts';
+import { DECKS, ErreurRegle } from '../src/moteur/types.ts';
+import type { Action, Etat, Evenement, IdJoueur, Modele, OptionsRegles } from '../src/moteur/types.ts';
 import { evenementsPour, vuePour } from '../src/moteur/vue.ts';
 import { donnerCarte, poser, positionVide, TEMOIN } from './aide.ts';
 
@@ -174,3 +174,59 @@ describe('Quêtes', () => {
     expect(optionsSauvegardees({ quetes: 'joueur' }).quetes).toBe('joueur');
   });
 });
+
+/**
+ * Règle de Julian du 12/12/2026 : la récompense d'une quête va dans la main de celui qui la termine ; elle n'est pas
+ * gratuite, il la joue ensuite en payant son coût ; ce peut être un pion, un sort ou un bâtiment. Les cartes Récompense
+ * de test reprennent une carte d'un deck (Moisson pour le sort, Honneur pour le bâtiment), marquée Récompense.
+ */
+describe('Récompenses de quête : pion, sort ou bâtiment, mises dans la main, jouées en payant leur coût', () => {
+  const modeles = MODELES as Map<string, Modele>;
+  const NATURES = [['Pion', RECOMPENSE], ['Sort', 'khim-tay-presage'], ['Bâtiment', 'filitus-forge-sacree']] as const;
+
+  it.each(NATURES)('récompense « %s »', (nature, base) => {
+    const id = `recompense-de-test-${nature.toLowerCase()}`;
+    const m: Modele = { ...MODELES.get(base)!, id, nom: `Récompense de test (${nature})`, recompense: true, exemplaires: 0 };
+    expect(m.categorie).toBe(nature);
+    modeles.set(id, m);
+    registre.set(QUETE_TEST.id, { ...QUETE_TEST, recompenses: [id] });
+    try {
+      const s: Suite = { etat: position(), evenements: [] };
+      for (const c of QUETE_TEST.cartes) jouerDepuisLaMain(s, 0, c.modele);
+      // En main, et rien d'autre : ni posée, ni lancée, ni payée.
+      expect(recompensesEnMain(s.etat, 0)).toEqual([id]);
+      expect(s.etat.pions.some((p) => p.modele === id)).toBe(false);
+      expect(s.etat.batiments.some((b) => b.modele === id)).toBe(false);
+      expect(s.evenements.some((x) => x.type === 'carte_jouee' && x.carte.modele === id)).toBe(false);
+
+      // Elle se joue comme une autre carte, au prix de son coût : avec exactement ce coût, elle passe ; avec moins, non.
+      const e = structuredClone(s.etat);
+      e.joueurActif = 0;
+      e.phase = 'jeu';
+      const carte = e.joueurs[0].main.find((c) => c.modele === id)!.uid;
+      const cout = Object.entries(m.coutFaveurs).filter(([, v]) => typeof v === 'number') as [keyof Etat['joueurs'][0]['faveurs'], number][];
+      expect(m.coutDollars + cout.reduce((t, [, v]) => t + v, 0)).toBeGreaterThan(0);
+      e.joueurs[0].dollars = m.coutDollars;
+      for (const d of DECKS) e.joueurs[0].faveurs[d] = 0;
+      for (const [d, v] of cout) e.joueurs[0].faveurs[d] = v;
+      const lieu = nature === 'Pion' ? { case: casesDePose(e, 0, m)[0] } : nature === 'Bâtiment' ? { colonne: colonnesLibres(e, 0)[0] } : {};
+      const action = { type: 'jouer_carte', joueur: 0, carte, ...lieu } as Action;
+
+      const pauvre = structuredClone(e);
+      if (m.coutDollars > 0) pauvre.joueurs[0].dollars -= 1; else pauvre.joueurs[0].faveurs[cout[0]![0]] -= 1;
+      expect(() => appliquer(pauvre, action)).toThrow(ErreurRegle);
+
+      let r = appliquer(e, action);
+      for (let garde = 0; r.etat.decision && garde < 20; garde++) r = appliquer(r.etat, { type: 'choisir', joueur: r.etat.decision.joueur, option: 0 });
+      expect(r.etat.joueurs[0].dollars).toBe(0);
+      for (const [d] of cout) expect(r.etat.joueurs[0].faveurs[d]).toBe(0);
+      expect(recompensesEnMain(r.etat, 0)).toEqual([]);
+      if (nature === 'Pion') expect(r.etat.pions.some((p) => p.modele === id)).toBe(true);
+      if (nature === 'Bâtiment') expect(r.etat.batiments.some((b) => b.modele === id)).toBe(true);
+      if (nature === 'Sort') expect(r.etat.joueurs[0].cimetiere.some((c) => c.modele === id)).toBe(true);
+    } finally {
+      modeles.delete(id);
+    }
+  });
+});
+
