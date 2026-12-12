@@ -1,19 +1,29 @@
-// Mode « un deck par joueur » (demande de Julian du 12/12/2026, à côté des 4 decks partagés) : chaque joueur a son
-// deck, pioche 5 cartes au départ avec un mulligan, puis 1 carte par tour, toujours dans son propre deck.
+// Mode « un deck par joueur » (demande de Julian du 12/12/2026, à côté des 4 decks partagés, et ses réponses du même
+// jour) : chaque joueur a son deck (3 / 2 / 1 exemplaires selon la rareté) et sa divinité, qui lui donne 1 faveur par
+// tour ; 5 cartes au départ avec un mulligan, puis 1 carte par tour, toujours dans son propre deck ; deck vide :
+// fatigue.
 
 import { describe, expect, it } from 'vitest';
 import { appliquer, creerPartie, piocheARester } from '../src/moteur/partie.ts';
 import { reglesDecksConstruits } from '../src/moteur/regles.ts';
 import { evenementsPour, vuePour } from '../src/moteur/vue.ts';
 import { ErreurRegle } from '../src/moteur/types.ts';
-import type { Action, Etat, OptionsRegles } from '../src/moteur/types.ts';
+import type { Action, DeckConstruit, Etat, OptionsRegles } from '../src/moteur/types.ts';
 import { jouerPartieIA } from '../src/simulation/partie.ts';
 import { donnerCarte, jouer, jouerAvec } from './aide.ts';
 
 const fois = (n: number, id: string) => Array.from({ length: n }, () => id);
 /** Deck du joueur 1 : surtout Khim Tay, un peu d'Héra et 2 cartes universelles. Deck du joueur 2 : Héra seul. */
-const DECK_A = [...fois(12, 'khim-tay-chevalier'), ...fois(6, 'hera-guerrier'), ...fois(2, 'universelles-mercenaire')];
-const DECK_B = fois(20, 'hera-chevalier');
+const CARTES_A = [
+  ...['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-archer', 'khim-tay-mur', 'hera-guerrier', 'hera-archer'].flatMap((id) => fois(3, id)),
+  ...fois(2, 'universelles-mercenaire'),
+];
+const CARTES_B = [
+  ...['hera-chevalier', 'hera-guerrier', 'hera-archer', 'hera-repandeur-de-peste', 'hera-mur', 'hera-tour'].flatMap((id) => fois(3, id)),
+  ...fois(2, 'hera-chair-recousue'),
+];
+const DECK_A: DeckConstruit = { cartes: CARTES_A, divinite: 'khim_tay' };
+const DECK_B: DeckConstruit = { cartes: CARTES_B, divinite: 'hera' };
 
 const erreur = (etat: Etat, action: Action, message?: RegExp) => expect(() => appliquer(etat, action)).toThrow(message ?? ErreurRegle);
 
@@ -36,17 +46,28 @@ describe('Mode « un deck par joueur »', () => {
   it('crée un deck mélangé par joueur, nommé par sa divinité principale, sans decks partagés', () => {
     const e = nouvelle();
     expect(e.construits!.piles[0]).toHaveLength(20);
-    expect(e.construits!.piles[1].every((c) => c.modele === 'hera-chevalier')).toBe(true);
-    expect([...e.construits!.piles[0].map((c) => c.modele)].sort()).toEqual([...DECK_A].sort());
+    expect([...e.construits!.piles[1].map((c) => c.modele)].sort()).toEqual([...CARTES_B].sort());
+    expect([...e.construits!.piles[0].map((c) => c.modele)].sort()).toEqual([...CARTES_A].sort());
     expect(e.construits!.divinites).toEqual(['khim_tay', 'hera']);
     expect(Object.values(e.decks).every((d) => d.length === 0)).toBe(true);
     // Le mélange dépend de la graine.
     expect(nouvelle({}, 3).construits!.piles[0].map((c) => c.modele)).toEqual(e.construits!.piles[0].map((c) => c.modele));
   });
 
-  it('refuse une carte inconnue ou une carte Récompense', () => {
-    expect(() => creerPartie({ graine: 1, options: reglesDecksConstruits([['inconnue'], DECK_B]) })).toThrow(/inconnue/);
-    expect(() => creerPartie({ graine: 1, options: reglesDecksConstruits([[], DECK_B]) })).toThrow(/vide/);
+  it('refuse une carte inconnue, un deck vide ou sans divinité', () => {
+    const avec = (a: DeckConstruit) => () => creerPartie({ graine: 1, options: reglesDecksConstruits([a, DECK_B]) });
+    expect(avec({ cartes: ['inconnue'], divinite: 'hera' })).toThrow(/inconnue/);
+    expect(avec({ cartes: [], divinite: 'hera' })).toThrow(/vide/);
+    expect(avec({ cartes: CARTES_A, divinite: 'universelles' as never })).toThrow(/divinité/);
+  });
+
+  it('au plus 3 exemplaires d\'une carte commune, 2 d\'une rare, 1 d\'une épique ; aucune autre limite', () => {
+    const avec = (cartes: string[]) => () => creerPartie({ graine: 1, options: reglesDecksConstruits([{ cartes, divinite: 'renanda' }, DECK_B]) });
+    expect(avec(fois(4, 'khim-tay-chevalier'))).toThrow(/plus de 3 exemplaires/);
+    expect(avec(fois(3, 'khim-tay-interdit'))).toThrow(/plus de 2 exemplaires/);
+    expect(avec(fois(2, 'universelles-conseil-de-guerre'))).toThrow(/plus de 1 exemplaire/);
+    // Des épiques de toutes les divinités, chacune en un exemplaire, et une divinité qui n'est pas celle des cartes.
+    expect(avec(['khim-tay-dalpha-enfant-de-la-destruction', 'khim-tay-saa-vie', 'universelles-conseil-de-guerre', ...fois(2, 'khim-tay-interdit')])).not.toThrow();
   });
 
   it('distribue 5 cartes à chacun après le placement des Empereurs, puis attend le mulligan du premier joueur', () => {
@@ -78,17 +99,32 @@ describe('Mode « un deck par joueur »', () => {
     erreur(e, { type: 'mulligan', joueur: 1, cartes: [rendues[0]] }, /pas dans votre main/);
   });
 
-  it('chaque carte de la main de départ rapporte 1 faveur de sa divinité, ou 1 PO pour une carte universelle', () => {
-    const e = partieCommencee();
+  it('la divinité du deck donne 1 faveur au début de chaque tour ; la pioche n\'en donne plus', () => {
+    let e = partieCommencee();
     expect(e).toMatchObject({ phase: 'jeu', tour: 1, joueurActif: 0 });
-    const main = e.joueurs[0].main.map((c) => c.modele);
-    const compte = (id: string) => main.filter((m) => m === id).length;
-    expect(e.joueurs[0].faveurs.khim_tay).toBe(compte('khim-tay-chevalier'));
-    expect(e.joueurs[0].faveurs.hera).toBe(compte('hera-guerrier'));
-    expect(e.joueurs[0].dollars).toBe(2 + 1 + compte('universelles-mercenaire'));
-    expect(e.joueurs[1].faveurs.hera).toBe(5);
-    // Sans l'option, la main de départ ne rapporte rien.
-    expect(partieCommencee({ faveurMainDepart: false }).joueurs[1].faveurs.hera).toBe(0);
+    expect(e.joueurs[0].faveurs).toEqual({ khim_tay: 1, hera: 0, filitus: 0, renanda: 0 });
+    expect(e.joueurs[0].dollars).toBe(3);
+    expect(e.joueurs[1].faveurs.hera).toBe(0);
+    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'khim_tay' }, { type: 'garder_carte', joueur: 0, index: 0 });
+    expect(e.joueurs[0].faveurs).toEqual({ khim_tay: 1, hera: 0, filitus: 0, renanda: 0 });
+    e.joueurs[0].main = [];
+    e = jouer(e, { type: 'passer', joueur: 0 });
+    expect(e.joueurs[1].faveurs.hera).toBe(1);
+  });
+
+  it('deck vide : fatigue, chacun de ses Empereurs subit 1 dégât au début de son tour', () => {
+    let e = jouer(partieCommencee(), { type: 'choisir_deck', joueur: 0, deck: 'khim_tay' }, { type: 'garder_carte', joueur: 0, index: 0 });
+    e.joueurs[0].main = [];
+    e.construits!.piles[1] = [];
+    const { etat, evenements } = jouerAvec(e, { type: 'passer', joueur: 0 });
+    const empereurs = (j: number) => etat.pions.filter((p) => p.empereur && p.proprietaire === j).map((p) => p.pv);
+    expect(empereurs(1)).toEqual([9, 9]);
+    expect(empereurs(0)).toEqual([10, 10]);
+    expect(evenements.filter((ev) => ev.type === 'degats' && ev.raison === 'fatigue')).toHaveLength(2);
+    // La fatigue peut faire perdre la partie.
+    const fin = structuredClone(e);
+    for (const p of fin.pions.filter((x) => x.proprietaire === 1 && x.empereur)) p.pv = 1;
+    expect(jouer(fin, { type: 'passer', joueur: 0 }).resultat?.vainqueur).toBe(0);
   });
 
   it('sans mulligan, le premier tour commence dès la distribution', () => {
@@ -108,8 +144,7 @@ describe('Mode « un deck par joueur »', () => {
     expect(e.joueurs[0].main.at(-1)).toEqual(dessus);
     expect(e.construits!.piles[0]).toHaveLength(14);
     expect(e.construits!.piles[1]).toHaveLength(15);
-    const divinite = dessus.modele.startsWith('khim') ? 'khim_tay' : dessus.modele.startsWith('hera') ? 'hera' : null;
-    if (divinite) expect(e.joueurs[0].faveurs[divinite]).toBe(faveurs[divinite] + 1);
+    expect(e.joueurs[0].faveurs).toEqual(faveurs);
   });
 
   it('une Prière remplace la carte piochée par la suivante', () => {
@@ -157,7 +192,7 @@ describe('Mode « un deck par joueur »', () => {
     expect(e.joueurActif).toBe(1);
     expect(piocheARester(e)).toBe(true);
     e = jouer(e, { type: 'choisir_deck', joueur: 1, deck: 'hera' });
-    expect(e.pioche!.cartes[0].modele).toBe('hera-chevalier');
+    expect(CARTES_B).toContain(e.pioche!.cartes[0].modele);
   });
 
   it('la vue donne la taille des deux decks et le dos des mains, sans rien révéler', () => {
@@ -177,9 +212,9 @@ describe('Mode « un deck par joueur »', () => {
   });
 
   it('l\'IA des simulations joue une partie avec deux decks construits, mulligan compris', () => {
-    const r = jouerPartieIA({ graine: 5, decks: [['khim_tay', 'hera'], ['hera']], decksConstruits: [[...DECK_A, ...DECK_A], [...DECK_B, ...DECK_B]], toursMax: 12, etatFinal: true });
+    const r = jouerPartieIA({ graine: 5, decks: [['khim_tay', 'hera'], ['hera']], decksConstruits: [DECK_A, DECK_B], toursMax: 12, etatFinal: true });
     expect(r.etat!.historique.filter((a) => a.type === 'mulligan')).toHaveLength(2);
-    expect(r.etat!.construits!.piles[0].length).toBeLessThan(35);
+    expect(r.etat!.construits!.piles[0].length).toBeLessThan(15);
     expect(r.jouees[0].length + r.jouees[1].length).toBeGreaterThan(0);
   });
 });

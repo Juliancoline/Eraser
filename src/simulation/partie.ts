@@ -21,7 +21,7 @@ import {
   joueurAttendu, peutPayer, piocheARester, raisonNePeutPasActiver,
 } from '../moteur/partie.ts';
 import { DECKS, ErreurRegle } from '../moteur/types.ts';
-import type { Action, Batiment, Case, Deck, Etat, IdJoueur, Modele, Pion } from '../moteur/types.ts';
+import type { Action, Batiment, Case, Deck, DeckConstruit, Etat, IdJoueur, Modele, Pion } from '../moteur/types.ts';
 import { reglesDecksConstruits } from '../moteur/regles.ts';
 import { creerAlea } from './duel.ts';
 
@@ -33,7 +33,7 @@ export interface OptionsPartieIA {
    * Mode « un deck par joueur » : la composition du deck de chaque joueur (ids de modèles, un par exemplaire). Les
    * decks de `decks` disent alors seulement quelles faveurs chaque joueur préfère.
    */
-  decksConstruits?: [string[], string[]];
+  decksConstruits?: [DeckConstruit, DeckConstruit];
   /** Joueur qui commence ; tiré par la graine si absent. */
   premier?: IdJoueur;
   /** Nombre maximum de tours de joueur avant la partie nulle (80 par défaut : 40 chacun). */

@@ -1,7 +1,7 @@
 // Options de règles. Les valeurs par défaut sont les règles de CLAUDE.md et les décisions de l'étape 1 ;
 // chaque partie peut les changer à sa création, pour tester une autre interprétation.
 
-import type { OptionsRegles } from './types.ts';
+import type { DeckConstruit, OptionsRegles } from './types.ts';
 
 export const REGLES_PAR_DEFAUT: OptionsRegles = {
   riposteSiMort: true,
@@ -36,14 +36,20 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   quetes: 'joueur',
   decksConstruits: null,
   mulligan: true,
+  exemplairesParRarete: { Commun: 3, Rare: 2, 'Épique': 1 },
+  faveurDiviniteParTour: 1,
+  fatigue: 1,
 };
 
 /**
- * Mode « un deck par joueur » (demande de Julian du 12/12/2026) : chaque joueur a son deck, pioche 5 cartes au départ
- * avec un mulligan, puis 1 carte par tour (la pioche n'est plus un choix de 3 cartes). Les autres règles ne changent pas.
+ * Mode « un deck par joueur » (demande de Julian du 12/12/2026, réponses du même jour) : chaque joueur a son deck
+ * (3 exemplaires au plus d'une carte commune, 2 d'une rare, 1 d'une épique) et sa divinité, qui lui donne 1 faveur au
+ * début de chaque tour ; la pioche ne donne plus de faveur. Main de départ de 5 cartes avec un mulligan, puis 1 carte
+ * par tour (la pioche n'est plus un choix de 3 cartes). Deck vide : fatigue, 1 dégât à chacun de ses Empereurs au
+ * début de son tour. Les autres règles ne changent pas.
  */
-export function reglesDecksConstruits(decks: [string[], string[]], options: Partial<OptionsRegles> = {}): Partial<OptionsRegles> {
-  return { decksConstruits: decks, cartesDepart: 5, cartesRegardees: 1, mulligan: true, ...options };
+export function reglesDecksConstruits(decks: [DeckConstruit, DeckConstruit], options: Partial<OptionsRegles> = {}): Partial<OptionsRegles> {
+  return { decksConstruits: decks, cartesDepart: 5, cartesRegardees: 1, mulligan: true, faveurALaPioche: 0, faveurMainDepart: false, ...options };
 }
 
 export function regles(options: Partial<OptionsRegles> = {}): OptionsRegles {

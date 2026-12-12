@@ -4,31 +4,36 @@ Demande de Julian du 12/12/2026 : préparer, à côté du jeu actuel (4 decks pa
 
 ## Règles en place dans le moteur
 
+Règles de la demande de Julian et de ses réponses du 12/12/2026.
+
 | Point | Règle | Option |
 | --- | --- | --- |
-| Decks | Chaque joueur a son deck, mélangé au début de la partie. Il ne pioche jamais dans celui de l'adversaire. | `decksConstruits` : la liste des cartes de chaque deck |
+| Construction | Chaque joueur construit son deck : 3 exemplaires au plus d'une même carte commune, 2 d'une rare, 1 d'une épique. Aucune autre limite : nombre de cartes, de divinités, d'épiques ou de cartes universelles libres. | `decksConstruits`, `exemplairesParRarete` |
+| Divinité | À la création du deck, le joueur choisit une divinité. Il gagne 1 faveur de cette divinité au début de chacun de ses tours. Elle donne aussi le dos de ses cartes. | `faveurDiviniteParTour` |
+| Faveurs à la pioche | Aucune : ni à la pioche du tour, ni à la main de départ. Les autres faveurs viennent des bâtiments et des effets des cartes. | `faveurALaPioche: 0`, `faveurMainDepart: false` |
+| Decks | Chaque joueur ne pioche que dans son deck, mélangé au début de la partie. | — |
 | Main de départ | 5 cartes, piochées après le placement des Empereurs. | `cartesDepart: 5` |
-| Mulligan | Une fois : le joueur choisit les cartes de sa main à remplacer (aucune, certaines ou toutes). Elles retournent dans le deck, qui est mélangé, puis il en pioche autant. Le premier joueur décide d'abord, puis le second. | `mulligan` |
-| Pioche du tour | 1 carte, prise sur le dessus de son deck : la pioche n'est plus un choix de 3 cartes. | `cartesRegardees: 1` |
-| Faveurs | Chaque carte gardée à la pioche rapporte 1 faveur de sa divinité, ou 1 PO si c'est une carte universelle. Les 5 cartes de la main de départ rapportent aussi chacune la leur. | `faveurALaPioche`, `faveurMainDepart` |
+| Mulligan | Libre, une fois : le joueur choisit les cartes de sa main à remplacer (aucune, certaines ou toutes). Elles retournent dans le deck, qui est mélangé, puis il en pioche autant. Chaque carte ne se remplace qu'une fois. Le premier joueur décide d'abord, puis le second. | `mulligan` |
+| Pioche du tour | 1 carte, prise sur le dessus de son deck, à chaque tour, premier tour du premier joueur compris. | `cartesRegardees: 1` |
 | Prière | Pendant la pioche, une Prière met la carte piochée sous le deck et la remplace par la suivante. | — |
 | Scan | Le joueur regarde 2 cartes au lieu d'1, en garde une et met l'autre sous son deck. | — |
-| Deck vide | Le joueur ne pioche plus. Il n'y a pas d'autre pénalité. | — |
+| Deck vide | Fatigue : au début de chacun de ses tours, chacun de ses Empereurs subit 1 dégât (dégât ordinaire : Bouclier et Blindé s'appliquent, comme pour « perd 1 PV »). La fatigue peut faire perdre la partie. | `fatigue` |
 | Effets de pioche | « Un deck au choix », « un deck aléatoire », « le deck Héra » ou « chacun des 4 decks » désignent toujours le deck du joueur. « 1 carte de chacun des 4 decks » donne 4 cartes. | — |
-| Dos des cartes | L'adversaire voit le dos de la divinité principale du deck (celle qui a le plus de cartes), pour toutes les cartes de la main. | — |
 
-`reglesDecksConstruits(decks)` (`src/moteur/regles.ts`) donne ces réglages d'un coup. L'IA des simulations sait jouer ce mode : `jouerPartieIA({ …, decksConstruits })`. Tests : `tests/deck-par-joueur.test.ts`.
+`reglesDecksConstruits([{ cartes, divinite }, { cartes, divinite }])` (`src/moteur/regles.ts`) donne ces réglages d'un coup. L'IA des simulations sait jouer ce mode : `jouerPartieIA({ …, decksConstruits })`. Tests : `tests/deck-par-joueur.test.ts`.
 
 L'interface ne propose pas encore ce mode : le choix des decks dans le salon viendra avec les six decks de départ.
 
-## Questions pour Julian
+## Réponses de Julian (12/12/2026)
 
-1. **Construction** : combien de cartes par deck (60 ?), combien d'exemplaires au plus par carte (3 / 2 / 1 selon la rareté, comme aujourd'hui ?), combien de divinités au plus, et combien de cartes universelles ?
-2. **Faveurs** : est-ce bien 1 faveur de la divinité de chaque carte piochée, et 1 PO pour une universelle ? La main de départ rapporte alors 5 faveurs, au lieu de 3 aujourd'hui.
-3. **Mulligan** : un seul mulligan, avec les cartes au choix (règle en place), ou une main entière à rejeter, plusieurs fois s'il le faut, avec une carte de moins à chaque fois ?
-4. **Premier tour** : le premier joueur pioche-t-il à son premier tour ? Pour l'instant, oui.
-5. **Deck vide** : faut-il une pénalité (des dégâts à ses Empereurs à chaque pioche manquée, par exemple), pour que la partie se termine ?
-6. **Prières et Scan** : leur nouveau sens (remplacer la carte piochée ; regarder 2 cartes) vous convient-il ?
+1. Construction : seulement 3 exemplaires au plus d'une commune, 2 d'une rare, 1 d'une épique. Rien n'empêche un deck plein d'épiques ou de divinités.
+2. Pas de faveur à la pioche. Le joueur choisit une divinité en créant son deck et en gagne 1 faveur au début de chaque tour.
+3. Mulligan libre : chaque carte peut être remplacée une seule fois.
+4. Le premier joueur pioche à son premier tour.
+5. Deck vide : fatigue, les Empereurs perdent 1 PV au début du tour.
+6. Le nouveau sens des Prières et de Scan convient.
+
+Reste à préciser : la taille du deck n'a pas de limite. Faut-il un minimum (par exemple 40 cartes), pour qu'un deck très court ne mette pas l'adversaire en fatigue plus tard que soi ? Un deck court pioche ses meilleures cartes plus souvent, mais tombe en fatigue plus tôt.
 
 ## Cartes à revoir
 
@@ -69,6 +74,8 @@ Le moteur les fait déjà piocher dans le deck du joueur ; seul le texte doit ch
 ### Affaiblies : faveurs aléatoires ou de chacun des 4 decks (10)
 
 Elles fonctionnent, mais dans un deck à une ou deux divinités, une partie des faveurs tombe dans des divinités qu'on ne joue pas. Une réécriture possible : « faveurs de la divinité de votre choix » au lieu de « faveurs aléatoires ».
+
+Avec la nouvelle règle des faveurs (1 par tour, de la divinité choisie), ces cartes et les bâtiments qui produisent des faveurs d'autres divinités deviennent en revanche le seul moyen de payer un deck à plusieurs divinités.
 
 | Carte | Deck | Texte |
 | --- | --- | --- |

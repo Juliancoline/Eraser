@@ -408,13 +408,20 @@ export interface OptionsRegles {
    */
   quetes: 'joueur' | 'commune' | null;
   /**
-   * Mode « un deck par joueur » (demande de Julian du 12/12/2026, à côté des 4 decks partagés) : la composition du deck
-   * de chaque joueur, un id de modèle par exemplaire. Chacun ne pioche que dans le sien ; « un deck au choix »,
-   * « un deck aléatoire » ou « le deck Héra » désignent alors toujours son propre deck. null = les 4 decks partagés.
+   * Mode « un deck par joueur » (demande de Julian du 12/12/2026, à côté des 4 decks partagés) : le deck de chaque
+   * joueur (ses cartes, un id de modèle par exemplaire, et la divinité choisie à sa création). Chacun ne pioche que
+   * dans le sien ; « un deck au choix », « un deck aléatoire » ou « le deck Héra » désignent alors toujours son propre
+   * deck. null = les 4 decks partagés.
    */
-  decksConstruits: [string[], string[]] | null;
+  decksConstruits: [DeckConstruit, DeckConstruit] | null;
   /** Mode « un deck par joueur » : chaque joueur peut une fois remplacer les cartes de sa main de départ qu'il veut. */
   mulligan: boolean;
+  /** Mode « un deck par joueur » : exemplaires d'une même carte permis dans un deck, selon sa rareté. */
+  exemplairesParRarete: Record<string, number>;
+  /** Mode « un deck par joueur » : faveurs de la divinité du deck gagnées au début de chaque tour. */
+  faveurDiviniteParTour: number;
+  /** Mode « un deck par joueur » : dégâts infligés à chacun de ses Empereurs au début de son tour quand son deck est vide (0 = pas de fatigue). */
+  fatigue: number;
 }
 
 /** Avancement d'une quête dans une partie (son modèle est dans src/moteur/quetes.ts). */
@@ -428,10 +435,13 @@ export interface EtatQuete {
 }
 
 /**
- * Mode « un deck par joueur » : piles (index 0 = carte du dessus), divinité principale de chaque deck (celle qui a le
- * plus de cartes : elle nomme le deck dans les pioches et les événements, et donne le dos de ses cartes) et joueurs qui
+ * Mode « un deck par joueur » : piles (index 0 = carte du dessus), divinité choisie pour chaque deck (elle donne
+ * 1 faveur par tour, nomme le deck dans les pioches et les événements, et donne le dos de ses cartes) et joueurs qui
  * n'ont pas encore décidé de leur mulligan.
  */
+/** Un deck du mode « un deck par joueur » : ses cartes et la divinité choisie à sa création. */
+export interface DeckConstruit { cartes: string[]; divinite: Deck }
+
 export interface EtatDecksConstruits { piles: [Carte[], Carte[]]; divinites: [Deck, Deck]; mulligan: [boolean, boolean] }
 
 export interface Pioche { joueur: IdJoueur; deck: Deck; cartes: Carte[] }
@@ -580,7 +590,7 @@ export type Evenement =
   | { type: 'abri'; pion: string; tour: string; entre: boolean }
   | { type: 'controle'; joueur: IdJoueur; tour: number }
   | { type: 'eveil'; batiment: string; pion: string }
-  | { type: 'degats'; victime: string; montant: number; source: string; raison: 'attaque' | 'explosion' | 'riposte' | 'effet' | 'piege' | 'infection'; annule?: 'Bouclier' | 'Immunité'; reduit?: 'Blindé'; redirige?: string }
+  | { type: 'degats'; victime: string; montant: number; source: string; raison: 'attaque' | 'explosion' | 'riposte' | 'effet' | 'piege' | 'infection' | 'fatigue'; annule?: 'Bouclier' | 'Immunité'; reduit?: 'Blindé'; redirige?: string }
   | { type: 'elimination'; victime: string; modele: string; proprietaire: IdJoueur; batiment?: boolean }
   | { type: 'defausse'; joueur: IdJoueur; cartes: Carte[] }
   /** Mode « un deck par joueur » : main de départ distribuée, puis mulligan (cartes rendues et reçues). */

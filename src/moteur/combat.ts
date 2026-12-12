@@ -5,7 +5,7 @@ import { aMotCle, casesAutour, pionEn } from './geometrie.ts';
 import { estEmpereur, estPionBatiment } from './selection.ts';
 import type { Batiment, CibleAttaque, Etat, Evenement, Pion } from './types.ts';
 
-export type RaisonDegats = 'attaque' | 'explosion' | 'riposte' | 'effet' | 'piege' | 'infection';
+export type RaisonDegats = 'attaque' | 'explosion' | 'riposte' | 'effet' | 'piege' | 'infection' | 'fatigue';
 
 export interface Instance {
   victime: Pion | Batiment;

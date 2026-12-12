@@ -2,7 +2,7 @@
 // appliquer() est une fonction pure : elle ne modifie pas l'état reçu et renvoie un nouvel état et les événements.
 
 import { bacASable } from './bac-a-sable.ts';
-import { resoudreAttaque } from './combat.ts';
+import { infliger, resoudreAttaque } from './combat.ts';
 import { compositionDeck, JETONS, MODELES, modele } from './cartes.ts';
 import { capacitesDe, deplacementsMax, limiteActifs, recalculer } from './derive.ts';
 import {
@@ -19,7 +19,7 @@ import { lireMouvement } from './notation.ts';
 import { avancerQuetes } from './quetes.ts';
 import { regles } from './regles.ts';
 import { DECKS, ErreurRegle } from './types.ts';
-import type { Action, Batiment, Capacite, Carte, Case, Deck, Etat, Evenement, IdJoueur, Modele, OptionsRegles, Phase, Pion } from './types.ts';
+import type { Action, Batiment, Capacite, Carte, Case, Deck, DeckConstruit, Etat, Evenement, IdJoueur, Modele, OptionsRegles, Phase, Pion } from './types.ts';
 
 export { coutCarte, coutDe, decksAutorises, deplacementsMax, limiteActifs, peutPayer };
 export type { Cout };
@@ -77,35 +77,34 @@ export function creerPartie(params: { graine: number; options?: Partial<OptionsR
   return etat;
 }
 
-/** Divinité d'une carte (son deck), ou null pour une carte universelle. */
-function diviniteDe(id: string): Deck | null {
-  const d = modele(id).deck;
-  return d === 'universelles' ? null : d;
-}
-
 /**
- * Mode « un deck par joueur » : les deux decks sont créés et mélangés dans l'ordre des joueurs. Une carte n'y a pas
- * d'origine : son dos est celui de la divinité principale du deck de son joueur (vue.ts).
+ * Mode « un deck par joueur » : les deux decks sont vérifiés (cartes connues, pas de carte Récompense, exemplaires
+ * permis par rareté), créés et mélangés dans l'ordre des joueurs. Une carte n'y a pas d'origine : son dos est celui de
+ * la divinité du deck (vue.ts).
  */
-function creerDecksConstruits(etat: Etat, decks: [string[], string[]]): void {
+function creerDecksConstruits(etat: Etat, decks: [DeckConstruit, DeckConstruit]): void {
   if (!Array.isArray(decks) || decks.length !== 2) throw new ErreurRegle('Il faut un deck pour chacun des deux joueurs.');
-  const piles = decks.map((ids, j) => {
-    if (!Array.isArray(ids) || ids.length === 0) throw new ErreurRegle(`Le deck du joueur ${j + 1} est vide.`);
-    if (ids.length > 200) throw new ErreurRegle(`Le deck du joueur ${j + 1} a plus de 200 cartes.`);
+  const piles = decks.map((deck, j) => {
+    const nom = `Le deck du joueur ${j + 1}`;
+    const ids = deck?.cartes;
+    if (!Array.isArray(ids) || ids.length === 0) throw new ErreurRegle(`${nom} est vide.`);
+    if (ids.length > 200) throw new ErreurRegle(`${nom} a plus de 200 cartes.`);
+    if (!DECKS.includes(deck.divinite)) throw new ErreurRegle(`${nom} n'a pas de divinité.`);
+    const compte = new Map<string, number>();
     for (const id of ids) {
-      const m = MODELES.get(id);
-      if (!m) throw new ErreurRegle(`Carte inconnue dans le deck du joueur ${j + 1} : ${id}.`);
+      const m = typeof id === 'string' ? MODELES.get(id) : undefined;
+      if (!m) throw new ErreurRegle(`Carte inconnue dans ${nom.toLowerCase()} : ${id}.`);
       if (m.recompense) throw new ErreurRegle(`${m.nom} est une carte Récompense : elle ne va dans aucun deck.`);
+      const n = (compte.get(id) ?? 0) + 1;
+      const max = etat.options.exemplairesParRarete[m.rarete] ?? 1;
+      if (n > max) throw new ErreurRegle(`${nom} a plus de ${max} exemplaire${max > 1 ? 's' : ''} de ${m.nom} (${m.rarete.toLowerCase()}).`);
+      compte.set(id, n);
     }
     const pile: Carte[] = ids.map((id) => ({ uid: uid(etat, 'c'), modele: id }));
     melanger(etat, pile);
     return pile;
   }) as [Carte[], Carte[]];
-  const divinites = decks.map((ids) => {
-    const compte = (d: Deck) => ids.filter((id) => diviniteDe(id) === d).length;
-    return DECKS.reduce((meilleur, d) => (compte(d) > compte(meilleur) ? d : meilleur), DECKS[0]);
-  }) as [Deck, Deck];
-  etat.construits = { piles, divinites, mulligan: [false, false] };
+  etat.construits = { piles, divinites: [decks[0].divinite, decks[1].divinite], mulligan: [false, false] };
 }
 
 // ---------------------------------------------------------------- application
@@ -292,25 +291,17 @@ function mulligan(e: Etat, j: IdJoueur, uids: string[]): Evenement[] {
   return [...evenements, ...finirMainDepart(e)];
 }
 
-/** Fin de la main de départ : chaque carte gardée rapporte sa faveur (option faveurMainDepart), puis le premier tour commence. */
-function finirMainDepart(e: Etat): Evenement[] {
-  const evenements: Evenement[] = [];
-  if (e.options.faveurMainDepart) for (const j of [0, 1] as IdJoueur[]) {
-    for (const carte of e.joueurs[j].main) evenements.push(...gainDePioche(e, j, carte, e.options.faveurALaPioche));
-  }
-  return [...evenements, ...debutTour(e, e.premierJoueur)];
-}
+/** Fin de la main de départ : le premier tour commence. */
+const finirMainDepart = (e: Etat): Evenement[] => debutTour(e, e.premierJoueur);
 
 /**
- * Faveurs gagnées en gardant une carte piochée. Avec les 4 decks partagés : faveurs du deck choisi. En mode « un deck
- * par joueur » : faveurs de la divinité de la carte, ou autant de PO pour une carte universelle.
+ * Faveurs du deck choisi gagnées en gardant une carte piochée. Aucune en mode « un deck par joueur » : la divinité du
+ * deck en donne au début de chaque tour (debutTour).
  */
-function gainDePioche(e: Etat, j: IdJoueur, carte: Carte, valeur: number, deckChoisi?: Deck): Evenement[] {
-  if (valeur <= 0) return [];
-  const ressource = e.construits ? diviniteDe(carte.modele) ?? 'dollars' : deckChoisi!;
-  if (ressource === 'dollars') e.joueurs[j].dollars += valeur;
-  else e.joueurs[j].faveurs[ressource] += valeur;
-  return [{ type: 'gain', joueur: j, ressource, valeur }];
+function gainDePioche(e: Etat, j: IdJoueur, valeur: number, deck: Deck): Evenement[] {
+  if (valeur <= 0 || e.construits) return [];
+  e.joueurs[j].faveurs[deck] += valeur;
+  return [{ type: 'gain', joueur: j, ressource: deck, valeur }];
 }
 
 /** La pioche est-elle permise maintenant (phase de pioche, main de départ, ou à tout moment du tour libre) ? */
@@ -355,7 +346,7 @@ function garderCarte(e: Etat, j: IdJoueur, index: number): Evenement[] {
   e.pioche = null;
   const evenements: Evenement[] = [{ type: 'carte_gardee', joueur: j, deck: p.deck, carte }];
   // Le joueur gagne aussi des faveurs du deck choisi (à la main de départ aussi, option faveurMainDepart).
-  evenements.push(...gainDePioche(e, j, carte, faveursDePioche(e), p.deck));
+  evenements.push(...gainDePioche(e, j, faveursDePioche(e), p.deck));
   if (e.phase !== 'pioche_depart') apresPioche(e, j, evenements);
   return [...evenements, ...finirPioche(e, j)];
 }
@@ -418,6 +409,7 @@ function debutTour(e: Etat, j: IdJoueur): Evenement[] {
     { type: 'debut_tour', joueur: j, tour: e.tour },
     { type: 'gain', joueur: j, ressource: 'dollars', valeur: e.options.gainParTour },
   ];
+  if (e.construits) evenements.push(...debutTourDeckConstruit(e, j));
   e.piocheFaite = false;
   recalculer(e);
   // Tour libre : la production a lieu tout de suite ; la pioche se fera quand le joueur le voudra.
@@ -425,6 +417,26 @@ function debutTour(e: Etat, j: IdJoueur): Evenement[] {
   e.phase = 'pioche';
   if (decksAutorises(e, j).length === 0) return [...evenements, ...phaseProduction(e)];
   return [...evenements, { type: 'phase', phase: 'pioche' }];
+}
+
+/**
+ * Mode « un deck par joueur », au début du tour : faveurs de la divinité du deck, puis fatigue si le deck est vide
+ * (dégâts ordinaires à chacun de ses Empereurs : Bouclier et Blindé s'appliquent, comme pour « perd 1 PV »).
+ */
+function debutTourDeckConstruit(e: Etat, j: IdJoueur): Evenement[] {
+  const c = e.construits!;
+  const evenements: Evenement[] = [];
+  const n = e.options.faveurDiviniteParTour;
+  if (n > 0) {
+    e.joueurs[j].faveurs[c.divinites[j]] += n;
+    evenements.push({ type: 'gain', joueur: j, ressource: c.divinites[j], valeur: n });
+  }
+  if (c.piles[j].length === 0 && e.options.fatigue > 0) {
+    for (const p of e.pions.filter((x) => x.empereur && x.proprietaire === j)) {
+      evenements.push(infliger(e, { victime: p, montant: e.options.fatigue, source: 'fatigue', raison: 'fatigue' }));
+    }
+  }
+  return evenements;
 }
 
 /** Phase 2 : production des bâtiments et capacités « au début de votre tour ». */
