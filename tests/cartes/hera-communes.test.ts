@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { modele } from '../../src/moteur/cartes.ts';
 import { pionEn } from '../../src/moteur/geometrie.ts';
-import { appliquer, casesDePose, ciblesPossibles, decksAutorises } from '../../src/moteur/partie.ts';
+import { appliquer, casesDePose, ciblesPossibles } from '../../src/moteur/partie.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Case, Etat, IdJoueur, OptionDecision, Phase } from '../../src/moteur/types.ts';
 import { choisir, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide, TEMOIN } from '../aide.ts';
@@ -34,7 +34,7 @@ function avancer(etat: Etat, phase: Phase, joueur: IdJoueur): Etat {
     if (e.decision) throw new Error(`Choix inattendu : ${e.decision.consigne}`);
     const j = e.joueurActif;
     if (e.phase === 'pioche') {
-      e = jouer(e, e.pioche ? { type: 'garder_carte', joueur: j, index: 0 } : { type: 'choisir_deck', joueur: j, deck: decksAutorises(e, j)[0] });
+      e = jouer(e, e.pioche ? { type: 'garder_carte', joueur: j, index: 0 } : { type: 'piocher', joueur: j });
     } else if (e.phase === 'production') {
       const p = e.productionEnAttente[0];
       e = jouer(e, { type: 'choisir_production', joueur: j, batiment: p.batiment, deck: p.decks[0] });
@@ -47,10 +47,10 @@ function avancer(etat: Etat, phase: Phase, joueur: IdJoueur): Etat {
 }
 
 /** Production d'un bâtiment au niveau 3 : ce que le joueur 0 gagne entre la fin de son tour et le début du suivant. */
-function gainProduction(id: string, ressource: 'dollars' | 'hera' | 'rerolls'): number {
+function gainProduction(id: string, ressource: 'dollars' | 'hera'): number {
   const e = positionVide('actifs');
   poserBatiment(e, id, 0, 4, 3);
-  const lire = (s: Etat) => (ressource === 'dollars' ? s.joueurs[0].dollars : ressource === 'rerolls' ? s.joueurs[0].rerolls : s.joueurs[0].faveurs.hera);
+  const lire = (s: Etat) => (ressource === 'dollars' ? s.joueurs[0].dollars : s.joueurs[0].faveurs.hera);
   const avant = lire(e);
   const s = avancer(e, 'jeu', 0);
   return lire(s) - avant - (ressource === 'dollars' ? s.options.gainParTour : 0);
@@ -554,7 +554,6 @@ describe('Cartes communes du deck Héra', () => {
 
   it('hera-cuves-de-sang : produit 1 / 2 / 3 $ ; actif, un pion ou Empereur allié gagne +1 ATK', () => {
     expect(gainProduction('hera-cuves-de-sang', 'dollars')).toBe(3);
-    expect(gainProduction('hera-cuves-de-sang', 'rerolls')).toBe(0);
     const e = positionVide('actifs');
     const b = poserBatiment(e, 'hera-cuves-de-sang', 0, 1);
     const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');

@@ -21,7 +21,7 @@ import { MODELES, JETONS } from '../moteur/cartes.ts';
 import { adversaire, aMotCle, arreteLeTir, casesAutour, casesDeploiement, casesDu, dansPlateau, destinations, estDetruite, estImmobilise, pionEn, TAILLE } from '../moteur/geometrie.ts';
 import { appliquer, attaquesMax, ciblesPossibles, deplacementsPossibles, poserPion } from '../moteur/partie.ts';
 import type { Action, Case, Etat, IdJoueur, Pion } from '../moteur/types.ts';
-import { creerAlea, partieDeSimulation } from './duel.ts';
+import { creerAlea, partieDeSimulation } from './commun.ts';
 
 export interface OptionsBataille {
   /** Graine des positions de départ et des choix de l'IA. */

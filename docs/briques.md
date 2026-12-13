@@ -52,7 +52,7 @@ Les traductions sont dans des fichiers séparés de l'export : régénérer `dat
 
 Le coût de pose de la carte (dollars, faveurs) n'est pas ici : il reste dans l'export.
 
-Vocabulaire : depuis le 12/12/2026, les cartes et l'écran disent « PO » (Pièces d'Or) pour les dollars et « Prière » pour une relance. Les identifiants de ce format ne changent pas (`dollars`, `reroll`).
+Vocabulaire : depuis le 12/12/2026, les cartes et l'écran disent « PO » (Pièces d'Or) pour les dollars ; l'identifiant `dollars` ne change pas. Les Prières (relances, ressource `reroll`) n'existent plus depuis le 13/12/2026.
 
 ## Sélecteur (`cible`, `a`, `b`, `de`, `vers`, `source`)
 

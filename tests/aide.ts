@@ -5,8 +5,7 @@ import { modele } from '../src/moteur/cartes.ts';
 import { recalculer } from '../src/moteur/derive.ts';
 import { lireMouvement } from '../src/moteur/notation.ts';
 import { lancer, resoudre } from '../src/moteur/effets.ts';
-import decksDepart from '../data/decks-depart.json' with { type: 'json' };
-import { reglesDecksConstruits } from '../src/moteur/regles.ts';
+import { deckDepart } from '../src/moteur/decks-depart.ts';
 import type { Action, Batiment, Brique, Capacite, DeckConstruit, Etat, Evenement, IdJoueur, OptionsRegles, Phase, Pion } from '../src/moteur/types.ts';
 
 export const autre = (j: IdJoueur): IdJoueur => (j === 0 ? 1 : 0);
@@ -18,26 +17,38 @@ export function jouer(etat: Etat, ...actions: Action[]): Etat {
 }
 
 /**
- * Règles des tests des cartes : tour par phases, Empereurs à 5 PV, pioche sans faveur ni relance, main de départ à
- * tour de rôle. Ce que ces tests vérifient (l'effet de chaque carte) n'en dépend pas ; les règles en vigueur ont leurs
- * propres tests (tests/tour-libre.test.ts, tests/relances.test.ts).
+ * Règles des tests des cartes : tour par phases, Empereurs à 5 PV, pas de faveur de la divinité au début du tour.
+ * Ce que ces tests vérifient (l'effet de chaque carte) n'en dépend pas ; les règles en vigueur ont leurs propres
+ * tests (tests/tour-libre.test.ts, tests/deck-par-joueur.test.ts).
  */
 export const REGLES_DES_TESTS: Partial<OptionsRegles> = {
-  premierJoueur: 0, tourLibre: false, faveurALaPioche: 0, faveurMainDepart: false, rerollsDepart: 0, piocheDepartALaSuite: false, piocheAvantTout: false,
+  premierJoueur: 0, tourLibre: false, piocheAvantTout: false, faveurDiviniteParTour: 0,
   actifsPionsParTour: null, actifsBatimentsParTour: null,
   empereur: { atk: 1, pv: 5, deplacement: '1 H V D', portee: '1 H V D' },
 };
 
-/** Partie dont la mise en place est faite : Empereurs placés, mains de départ piochées, tour 1 en phase de pioche. */
+/** Decks des tests : les decks de départ Khim Tay (joueur 1) et Héra (joueur 2). */
+export const decksDesTests = (): [DeckConstruit, DeckConstruit] => [deckDepart('depart-khim-tay'), deckDepart('depart-hera')];
+
+/** Nouvelle partie avec les règles des tests et les decks des tests (ou ceux donnés). */
+export function nouvellePartie(graine = 1, options: Partial<OptionsRegles> = {}): Etat {
+  return creerPartie({ graine, options: { ...REGLES_DES_TESTS, decksConstruits: decksDesTests(), ...options } });
+}
+
+/** Partie dont la mise en place est faite : Empereurs placés, mains de départ gardées, tour 1 en phase de pioche. */
 export function partieLancee(graine = 1, options: Partial<OptionsRegles> = {}): Etat {
-  let e = creerPartie({ graine, options: { ...REGLES_DES_TESTS, ...options } });
-  e = jouer(e,
+  return jouer(nouvellePartie(graine, options),
     { type: 'placer_empereurs', joueur: 0, vrai: { x: 3, y: 0 }, faux: { x: 4, y: 0 } },
-    { type: 'placer_empereurs', joueur: 1, vrai: { x: 3, y: 7 }, faux: { x: 4, y: 7 } });
-  while (e.phase === 'pioche_depart') {
-    const j = e.joueurActif;
-    e = jouer(e, { type: 'choisir_deck', joueur: j, deck: 'khim_tay' }, { type: 'garder_carte', joueur: j, index: 0 });
-  }
+    { type: 'placer_empereurs', joueur: 1, vrai: { x: 3, y: 7 }, faux: { x: 4, y: 7 } },
+    { type: 'mulligan', joueur: 0, cartes: [] }, { type: 'mulligan', joueur: 1, cartes: [] });
+}
+
+/**
+ * Ramène chaque main à 3 cartes (les autres retournent sous le deck), comme avant le mode construit : les tests
+ * enchaînent ainsi des tours sans défausse.
+ */
+export function mainsDe3(e: Etat): Etat {
+  for (const j of [0, 1] as const) e.construits.piles[j].push(...e.joueurs[j].main.splice(3));
   return e;
 }
 
@@ -47,6 +58,7 @@ export function partieLancee(graine = 1, options: Partial<OptionsRegles> = {}): 
  */
 export function positionVide(phase: Phase = 'combat', options: Partial<OptionsRegles> = {}): Etat {
   const e = structuredClone(partieLancee(1, options));
+  mainsDe3(e);
   e.pions = [];
   e.batiments = [];
   e.phase = phase;
@@ -163,28 +175,14 @@ export function appliquerEffets(etat: Etat, joueur: IdJoueur, effets: Brique[], 
 
 
 /** Deck de départ (data/decks-depart.json) en deck construit. */
-export function deckDeDepart(id: string): DeckConstruit {
-  const d = (decksDepart as unknown as { decks: { id: string; divinite: DeckConstruit['divinite']; cartes: { id: string; n: number }[] }[] }).decks.find((x) => x.id === id);
-  if (!d) throw new Error(`Deck de départ inconnu : ${id}`);
-  return { divinite: d.divinite, cartes: d.cartes.flatMap((c) => Array.from({ length: c.n }, () => c.id)) };
-}
+export const deckDeDepart = deckDepart;
 
 /**
- * Position de test en mode « un deck par joueur » (decks de départ Khim Tay et Héra) : plateau vide, joueur 0 actif
- * dans la phase demandée, mains vides. Les decks se fixent ensuite avec fixerDeck().
+ * Position de test (decks de départ Khim Tay et Héra) : plateau vide, joueur 0 actif dans la phase demandée, mains
+ * vides, sans PO ni faveurs. Les decks se fixent ensuite avec fixerDeck().
  */
 export function positionConstruite(phase: Phase = 'combat', options: Partial<OptionsRegles> = {}): Etat {
-  let e = creerPartie({ graine: 1, options: reglesDecksConstruits([deckDeDepart('depart-khim-tay'), deckDeDepart('depart-hera')], { ...REGLES_DES_TESTS, ...options }) });
-  e = jouer(e,
-    { type: 'placer_empereurs', joueur: 0, vrai: { x: 3, y: 0 }, faux: { x: 4, y: 0 } },
-    { type: 'placer_empereurs', joueur: 1, vrai: { x: 3, y: 7 }, faux: { x: 4, y: 7 } },
-    { type: 'mulligan', joueur: 0, cartes: [] }, { type: 'mulligan', joueur: 1, cartes: [] });
-  e = structuredClone(e);
-  e.pions = [];
-  e.batiments = [];
-  e.phase = phase;
-  e.joueurActif = 0;
-  e.pionsDeplaces = [];
+  const e = positionVide(phase, options);
   for (const q of e.joueurs) { q.main = []; q.dollars = 0; q.faveurs = { khim_tay: 0, hera: 0, filitus: 0, renanda: 0 }; }
   return e;
 }
@@ -192,11 +190,11 @@ export function positionConstruite(phase: Phase = 'combat', options: Partial<Opt
 /** Remplace le deck d'un joueur par ces cartes, dans cet ordre (la première est sur le dessus). Renvoie leurs uid. */
 export function fixerDeck(e: Etat, joueur: IdJoueur, modeles: string[]): string[] {
   const cartes = modeles.map((modele) => ({ uid: `d${e.prochainUid++}`, modele }));
-  e.construits!.piles[joueur] = cartes;
+  e.construits.piles[joueur] = cartes;
   return cartes.map((c) => c.uid);
 }
 
 /** Modèles du deck d'un joueur, du dessus vers le dessous. */
-export const deckDe = (e: Etat, joueur: IdJoueur): string[] => e.construits!.piles[joueur].map((c) => c.modele);
+export const deckDe = (e: Etat, joueur: IdJoueur): string[] => e.construits.piles[joueur].map((c) => c.modele);
 /** Modèles de la main d'un joueur. */
 export const mainDe = (e: Etat, joueur: IdJoueur): string[] => e.joueurs[joueur].main.map((c) => c.modele);

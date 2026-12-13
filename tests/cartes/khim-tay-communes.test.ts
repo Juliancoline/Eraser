@@ -5,7 +5,7 @@ import { modele } from '../../src/moteur/cartes.ts';
 import {
   appliquer, ciblesPossibles, deplacementsPossibles, joueurAttendu, raisonNePeutPasActiver,
 } from '../../src/moteur/partie.ts';
-import { DECKS, ErreurRegle } from '../../src/moteur/types.ts';
+import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Deck, Etat, Evenement, IdJoueur, Phase } from '../../src/moteur/types.ts';
 import { choisir, donnerCarte, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
 
@@ -17,8 +17,7 @@ function passerJusqua(e: Etat, phase: Phase, joueur: IdJoueur): Etat {
     if (e.decision) throw new Error(`Choix inattendu : ${e.decision.consigne}`);
     const j = joueurAttendu(e);
     if (e.phase === 'pioche') {
-      const deck = DECKS.find((d) => e.decks[d].length)!;
-      e = jouer(e, e.pioche ? { type: 'garder_carte', joueur: j, index: 0 } : { type: 'choisir_deck', joueur: j, deck });
+      e = jouer(e, e.pioche ? { type: 'garder_carte', joueur: j, index: 0 } : { type: 'piocher', joueur: j });
     } else if (e.phase === 'production') {
       const p = e.productionEnAttente[0];
       e = jouer(e, { type: 'choisir_production', joueur: j, batiment: p.batiment, deck: p.decks[0] });
@@ -39,12 +38,13 @@ const tourSuivant = (e: Etat, phase: Phase): Etat => passerJusqua(passerJusqua(e
  * Production d'un bâtiment du joueur 0 : on mène la partie jusqu'à son prochain tour et on mesure ce que la phase
  * de production (après la pioche) lui rapporte.
  */
-function production(e: Etat): { dollars: number; khim_tay: number; rerolls: number; etat: Etat } {
+function production(e: Etat): { dollars: number; khim_tay: number; etat: Etat } {
   e = passerJusqua(e, 'pioche', 0);
   const avant = structuredClone(e.joueurs[0]);
-  e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
+  e = jouer(e, { type: 'piocher', joueur: 0 });
+  if (e.pioche) e = jouer(e, { type: 'garder_carte', joueur: 0, index: 0 }); // Scan
   expect(e.phase).toBe('jeu');
-  return { dollars: e.joueurs[0].dollars - avant.dollars, khim_tay: e.joueurs[0].faveurs.khim_tay - avant.faveurs.khim_tay, rerolls: e.joueurs[0].rerolls - avant.rerolls, etat: e };
+  return { dollars: e.joueurs[0].dollars - avant.dollars, khim_tay: e.joueurs[0].faveurs.khim_tay - avant.faveurs.khim_tay, etat: e };
 }
 
 /** Joue une carte de la main du joueur 0 (faveurs fournies) et renvoie l'état et les événements. */
@@ -132,10 +132,10 @@ describe('Khim Tay : cartes communes', () => {
   });
 
   it("khim-tay-oracle-de-l-empire (Oracle de l'Empire) : Scan à la pioche ; actif : défausser une carte pour en piocher une", () => {
-    // Scan : 4 cartes regardées au lieu de 3.
+    // Scan : la carte piochée se choisit parmi 3.
     let e = positionVide('pioche');
     poser(e, 'khim-tay-oracle-de-l-empire', 0, 5, 1);
-    expect(jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'filitus' }).pioche?.cartes).toHaveLength(4);
+    expect(jouer(e, { type: 'piocher', joueur: 0 }).pioche?.cartes).toHaveLength(3);
 
     // Actif.
     e = positionVide('actifs');
@@ -144,14 +144,14 @@ describe('Khim Tay : cartes communes', () => {
     refus(e, { type: 'activer', joueur: 0, source: oracle.uid }); // rien à défausser
     const a = donnerCarte(e, 0, 'khim-tay-toile');
     donnerCarte(e, 0, 'khim-tay-oubli');
-    const dessus = e.decks.renanda[0];
+    const dessus = e.construits.piles[0][0]!;
     let r = jouer(e, { type: 'activer', joueur: 0, source: oracle.uid });
     r = choisir(r, option(r, { carte: a }));
-    r = choisir(r, option(r, { deck: 'renanda' }));
+    r = choisir(r, option(r, { carte: dessus.uid })); // Scan : la carte piochée se choisit parmi 3
     expect(r.joueurs[0].main.map((c) => c.modele)).toEqual(['khim-tay-oubli', dessus.modele]);
     expect(r.joueurs[0].main[1]).toEqual(dessus);
     expect(r.joueurs[0].cimetiere.map((c) => c.uid)).toContain(a);
-    expect(r.decks.renanda[0]).not.toEqual(dessus);
+    expect(r.construits.piles[0][0]).not.toEqual(dessus);
   });
 
   it('khim-tay-mur (Mur) : occupe 3 cases et se soigne de 1 PV à la fin du tour de son propriétaire', () => {
@@ -250,10 +250,9 @@ describe('Khim Tay : cartes communes', () => {
     const tueur = poser(e, 'khim-tay-chroniqueur', 0, 3, 3);
     const cible = poser(e, 'jeton-araignee', 1, 1, 5);
     const main = e.joueurs[0].main.length;
-    const dessus = e.decks.filitus[0];
+    const dessus = e.construits.piles[0][0]!;
     let r = jouer(e, { type: 'attaquer', joueur: 0, pion: tueur.uid, cible: { pion: cible.uid } });
     expect(pion(r, cible.uid)).toBeUndefined();
-    r = choisir(r, option(r, { deck: 'filitus' }));
     expect(r.joueurs[0].main).toHaveLength(main + 1);
     expect(r.joueurs[0].main.at(-1)).toEqual(dessus);
     // Un Empereur aussi (ici le leurre).
@@ -262,7 +261,6 @@ describe('Khim Tay : cartes communes', () => {
     const leurre = poser(f, 'empereur', 1, 1, 5, 'faux');
     leurre.pv = 3;
     r = jouer(f, { type: 'attaquer', joueur: 0, pion: t2.uid, cible: { pion: leurre.uid } });
-    r = choisir(r, option(r, { deck: 'hera' }));
     expect(r.joueurs[0].main).toHaveLength(f.joueurs[0].main.length + 1);
   });
 
@@ -439,11 +437,14 @@ describe('Khim Tay : cartes communes', () => {
     expect(production(e)).toMatchObject({ khim_tay: 2, dollars: 0 });
     const p = positionVide('pioche');
     poserBatiment(p, 'khim-tay-bibliotheque-interdite', 0, 4);
-    expect(jouer(p, { type: 'choisir_deck', joueur: 0, deck: 'hera' }).pioche?.cartes).toHaveLength(4);
+    expect(jouer(p, { type: 'piocher', joueur: 0 }).pioche?.cartes).toHaveLength(3);
     // L'adversaire n'en profite pas.
     const q = positionVide('pioche');
     poserBatiment(q, 'khim-tay-bibliotheque-interdite', 1, 4);
-    expect(jouer(q, { type: 'choisir_deck', joueur: 0, deck: 'hera' }).pioche?.cartes).toHaveLength(3);
+    const main = q.joueurs[0].main.length;
+    const r = jouer(q, { type: 'piocher', joueur: 0 });
+    expect(r.pioche).toBeNull();
+    expect(r.joueurs[0].main).toHaveLength(main + 1);
   });
 
   it("khim-tay-nid-d-araignees (Nid d'araignées) : produit des faveurs Khim Tay ; actif : payer 2 faveurs Khim Tay pour une Araignée", () => {
@@ -466,7 +467,7 @@ describe('Khim Tay : cartes communes', () => {
     for (const niveau of [1, 2, 3] as const) {
       const e = positionVide('jeu');
       poserBatiment(e, 'khim-tay-ossuaire', 0, 6, niveau);
-      expect(production(e)).toMatchObject({ dollars: niveau, khim_tay: 0, rerolls: 0 });
+      expect(production(e)).toMatchObject({ dollars: niveau, khim_tay: 0 });
     }
 
     const f = positionVide('actifs');

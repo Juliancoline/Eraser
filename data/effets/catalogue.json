@@ -417,7 +417,7 @@
         "joueur",
         "sauf_decks"
       ],
-      "description": "Gagne des dollars, des faveurs ou des relances (ressource \"reroll\"). deck : un deck, une liste au choix, \"choix\", \"tous\", \"aleatoire\" (chaque faveur tirée séparément parmi les 4 decks), \"aleatoire_unique\" (un seul deck tiré pour toute la valeur) ou \"aleatoire_d4\" (un seul deck, au d4). sauf_decks : decks exclus du tirage (aleatoire, aleatoire_unique)."
+      "description": "Gagne des dollars (PO) ou des faveurs. deck : un deck, une liste au choix, \"choix\", \"tous\", \"aleatoire\" (chaque faveur tirée séparément parmi les 4 decks), \"aleatoire_unique\" (un seul deck tiré pour toute la valeur) ou \"aleatoire_d4\" (un seul deck, au d4). sauf_decks : decks exclus du tirage (aleatoire, aleatoire_unique)."
     },
     "modifier_cout": {
       "requis": [

@@ -12,6 +12,10 @@ import { ajusterTextes, carteHtml, echapper, ficheModele, infoMotCle } from './c
 import {
   iconeDivinite, iconeMotCle, iconeRarete, imageDeFond, installerDessins, jetonPion, logoSvg, MOTS_CLES, PARCHEMIN_CLAIR, PLATEAU, plateauSvg, TEINTES,
 } from './dessin.ts';
+import {
+  apresRenduChoixDeck, clicChoixDeck, decksSeul, rendreEditeurDeckLibre, saisieChoixDeck, selecteurDeck,
+} from './choix-deck.ts';
+import type { ChoixDeck } from './choix-deck.ts';
 import { chapitresLivret, REGLES_MOTS_CLES } from './livret.ts';
 import type { BlocLivret } from './livret.ts';
 import { reglages, regler, VITESSES } from './options.ts';
@@ -43,6 +47,12 @@ export interface DonneesSalon {
   bacASable: boolean;
   /** Vrai pour le créateur tant que la partie n'a pas commencé. */
   peutRegler: boolean;
+  /** Nom et divinité du deck de chaque joueur. */
+  decks: [{ nom: string; divinite: Deck } | null, { nom: string; divinite: Deck } | null];
+  /** Deck choisi par le joueur qui regarde (null : spectateur ou deck inconnu). */
+  monDeck: ChoixDeck | null;
+  /** Le joueur peut encore changer de deck (la partie n'a pas commencé). */
+  peutChoisirDeck: boolean;
 }
 
 export interface DonneesFin {
@@ -194,6 +204,10 @@ function ecranJouerSeul(ctx: ContexteEcrans): string {
     ${titreCentre('Jouer seul')}
     <section class="plaque ecran-panneau seul-panneau">
       <p class="seul-intro">Une seule personne joue les deux camps dans la même fenêtre, pour essayer les cartes et leurs interactions. Le bac à sable est toujours actif : poser n'importe quelle carte, se donner des ressources, annuler un coup.</p>
+      <h2 class="sur-titre">Deck du joueur 1 (ivoire)</h2>
+      ${selecteurDeck({ cle: 'seul-0', actuel: decksSeul()[0] })}
+      <h2 class="sur-titre">Deck du joueur 2 (ébène)</h2>
+      ${selecteurDeck({ cle: 'seul-1', actuel: decksSeul()[1] })}
       <div class="seul-actions">
         ${ctx.partieLocaleEnCours ? plaqueBouton('Reprendre la partie en cours', 'reprendre-local', { principal: true }) : ''}
         ${plaqueBouton('Nouvelle partie', 'local', { principal: !ctx.partieLocaleEnCours })}
@@ -204,7 +218,7 @@ function ecranJouerSeul(ctx: ContexteEcrans): string {
       ${liste}
     </section>
     <div class="ecran-pied seul-pied">${boutonRetour()}</div>
-  </main>`);
+  </main>${rendreEditeurDeckLibre()}`);
 }
 
 // ---------------------------------------------------------------- rejoindre une partie (maquette 18)
@@ -308,7 +322,9 @@ function ligneJoueur(d: DonneesSalon, siege: 0 | 1): string {
     return `<li class="salon-joueur attente">${pastilleCamp(siege, false)}<span class="salon-attente">En attente ${d.moi === null ? `du joueur ${siege + 1}` : "d'un adversaire"}…</span></li>`;
   }
   const etat = d.connectes[siege] ? '<span class="salon-etat pret">prêt</span>' : '<span class="salon-etat absent">déconnecté</span>';
-  return `<li class="salon-joueur">${pastilleCamp(siege, true)}<span class="salon-nom">${nom} <span class="salon-couleur">· ${camp}</span></span>${etat}</li>`;
+  const deck = d.decks[siege];
+  const deckHtml = deck ? `<span class="salon-deck deck-${deck.divinite}">${iconeDivinite(deck.divinite, undefined, undefined, 'choix-deck-sceau')}${echapper(deck.nom)}</span>` : '';
+  return `<li class="salon-joueur">${pastilleCamp(siege, true)}<span class="salon-nom">${nom} <span class="salon-couleur">· ${camp}</span></span>${deckHtml}${etat}</li>`;
 }
 
 /** Écran « Créer une partie » : code à transmettre, joueurs présents, temps par tour, bac à sable, lancement. */
@@ -320,7 +336,10 @@ export function rendreSalon(d: DonneesSalon): string {
   const consigne = complet ? 'Les deux joueurs sont là.' : d.moi === null ? 'La partie attend encore un joueur.' : 'Envoyez ce code ou ce lien à votre adversaire pour qu\'il vous rejoigne.';
   const lancement = d.peutRegler
     ? plaqueBouton('Lancer la partie', 'lancer-partie', { principal: complet, desactive: !complet })
-    : `<p class="salon-patience">${d.moi === null ? 'Vous regardez cette partie : elle commencera quand son créateur la lancera.' : 'Le créateur de la partie la lancera quand tout sera prêt.'}</p>`;
+    : d.moi === null
+      ? '<p class="salon-patience">Vous regardez cette partie : elle commencera quand son créateur la lancera.</p>'
+      // Le joueur qui a rejoint choisit son deck, puis va au plateau (il peut avoir à placer ses Empereurs le premier).
+      : `<p class="salon-patience">Choisissez votre deck, puis allez au plateau : le premier joueur y place ses Empereurs.</p>${plaqueBouton('Aller au plateau', 'lancer-partie', { principal: complet, desactive: !complet })}`;
   return cadre('salon', `<main class="ecran-contenu salon">
     ${titreCentre(titre)}
     <section class="plaque ecran-panneau salon-panneau">
@@ -336,6 +355,9 @@ export function rendreSalon(d: DonneesSalon): string {
       <hr class="ecran-separateur">
       <h2 class="sur-titre">Joueurs</h2>
       <ul class="salon-joueurs">${ligneJoueur(d, 0)}${ligneJoueur(d, 1)}</ul>
+      ${d.moi === null ? '' : `<hr class="ecran-separateur">
+      <h2 class="sur-titre">Votre deck</h2>
+      ${selecteurDeck({ cle: 'salon', actuel: d.monDeck, desactive: !d.peutChoisirDeck })}`}
       <hr class="ecran-separateur">
       <div class="salon-reglage">
         <span class="sur-titre" id="salon-chrono">Temps par tour</span>
@@ -352,7 +374,7 @@ export function rendreSalon(d: DonneesSalon): string {
       ${plaqueBouton('Retour', 'menu-en-ligne')}
       ${lancement}
     </div>
-  </main>`);
+  </main>${rendreEditeurDeckLibre()}`);
 }
 
 // ---------------------------------------------------------------- fin de partie (maquette 19)
@@ -892,6 +914,7 @@ export function apresRenduEcran(racine: HTMLElement): void {
     }
   }
   if (racine.querySelector('.livret')) mesurerLivret();
+  apresRenduChoixDeck(racine);
   const cases = racine.querySelector<HTMLElement>('.rejoindre-cases');
   if (cases && !cases.contains(document.activeElement)) {
     const liste = [...cases.querySelectorAll<HTMLInputElement>('.rejoindre-case')];
@@ -907,6 +930,7 @@ export function clicEcran(cible: HTMLElement, rerendre: () => void): boolean {
   const el = cible.closest<HTMLElement>('[data-action]');
   if (!el) return false;
   if (!(el instanceof HTMLInputElement)) biblio.curseur = null;
+  if (clicChoixDeck(el, cible, rerendre)) return true;
   switch (el.dataset.action) {
     case 'ecran': {
       const vers = ECRANS.find((e) => e === el.dataset.ecran);
@@ -926,9 +950,10 @@ export function clicEcran(cible: HTMLElement, rerendre: () => void): boolean {
 const estChampDeTexte = (el: HTMLElement) => el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement || el.isContentEditable;
 
 /** Évènements input, change et keydown venant de #app : renvoie true si l'évènement concernait ces écrans et a été traité. */
-export function saisieEcran(ev: Event, _rerendre: () => void): boolean {
+export function saisieEcran(ev: Event, rerendre: () => void): boolean {
   const cible = ev.target;
   if (!(cible instanceof HTMLElement)) return false;
+  if (saisieChoixDeck(ev, rerendre)) return true;
   if (cible instanceof HTMLInputElement && cible.classList.contains('rejoindre-case')) return saisieCode(ev, cible);
   if (cible instanceof HTMLInputElement && cible.dataset.champ === 'biblio-recherche') {
     const racine = cible.closest<HTMLElement>('.biblio');

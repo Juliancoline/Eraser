@@ -76,8 +76,20 @@ Fin de l'étape : toutes les cartes sont jouables et testées. Terminée le 10/1
 - [x] Mode « un deck par joueur », six decks de départ (12/12/2026) : quatre à une divinité et deux à deux divinités, dans `data/decks-depart.json` et dans l'atelier (onglet « Decks de départ », modifiables par Julian), joués entre eux par l'IA (`npm run decks-depart`) ; liste des cartes à revoir pour ce mode dans `data/mode-deck-a-revoir.json` et dans l'atelier.
 - [x] Atelier, onglet « Mots-clés et effets » (12/12/2026) : règle, rappel et valeurs des 12 mots-clés et des effets spéciaux du plateau, dans `data/lexique.json`, que le jeu lit (livret, infobulles, moteur) ; modifiables par Julian.
 - [x] Report des modifications de Julian du 12/12/2026 au soir : 45 cartes revues pour le mode « un deck par joueur » (pioches dans son deck, faveurs au choix, Marché, Interdit, Désespoir, récompenses en sorts), nouvelle règle de Scan, liste des cartes à revoir vidée.
-- [ ] Mode « un deck par joueur », suite : choix du deck dans le salon et pioche à une pile dans l'interface.
+- [x] Un seul mode de jeu (13/12/2026, étape 2 ci-dessous) : choix du deck dans le salon et dans « Jouer seul », deck libre, écran du mulligan, pioche à une pile.
 - [ ] À trancher avec Julian : les points d'équilibrage relevés le 12/12/2026 (`CLAUDE.md`, « Équilibrage : constats du 12/12/2026 »).
 - [ ] À confirmer par Julian : les règles des quêtes (avancement par joueur ; la récompense en main, payée à son coût, est confirmée le 12/12/2026), et les interprétations des cartes modifiées le 12/12/2026 au soir (Athéisme, Floraison, Cité de Sang, Marché…). Voir `CLAUDE.md`, « Quêtes ».
 
 Fin de l'étape : les testeurs de Julian jouent en ligne et renvoient leurs retours.
+
+## Étape 7 — Jeu de cartes à collectionner
+
+Décision de Julian du 12/12/2026 au soir : abandonner le jeu à 4 decks partagés et les Prières, puis passer à un jeu de cartes à collectionner (comptes, collection, paquets, decks construits). Plan accepté par Julian, à suivre dans l'ordre :
+
+- [x] 1. Reporter les modifications de l'atelier (12/12/2026 au soir) : 45 cartes revues pour un deck par joueur, règle de Scan.
+- [x] 2. Un seul mode de jeu, sans Prière (13/12/2026) : chaque joueur joue son deck (six decks de départ, ou un deck libre composé dans le navigateur), choisi dans le salon ou dans « Jouer seul » ; main de 5 cartes et mulligan ; pioche d'1 carte de son deck (choix parmi 3 avec Scan) ; faveur de sa divinité au début du tour ; fatigue. Le jeu à 4 decks, les Prières, l'outil de duels et les anciennes sauvegardes sont retirés ; tests, simulations, tournoi (`npm run tournoi`), livret et documentation convertis. Éclipse reste sans effet, à refaire.
+- [ ] 3. Comptes et base de données persistante. Réponses de Julian : connexion par pseudo, mot de passe et e-mail avec confirmation ; le choix de la base reste ouvert. Il faudra un service d'envoi d'e-mails et un hébergement qui garde les données (l'offre gratuite de Render les perd à chaque redémarrage).
+- [ ] 4. La Collection (la bibliothèque devient la collection du joueur). Collection de départ : un des six decks au choix, toutes ses cartes offertes, puis plusieurs paquets offerts.
+- [ ] 5. Éditeur de decks à la manière des grands jeux de cartes en ligne, à partir de sa collection (le deck libre de l'étape 2 en est l'ébauche).
+- [ ] 6. Paquets et économie. Réponses de Julian : paquets mélangés de 5 cartes sans rare garantie ; paquets spéciaux par divinité ; paquets à rare garantie et paquets épiques à épique garantie ; taux de tirage par rareté, et des versions « full art » et holographiques, à définir (nouveaux visuels des cartes à venir).
+- [ ] 7. Mise en relation des joueurs (matchmaking).

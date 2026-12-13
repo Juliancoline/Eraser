@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { modele } from '../../src/moteur/cartes.ts';
 import { pionEn } from '../../src/moteur/geometrie.ts';
 import {
-  appliquer, casesDePose, ciblesPossibles, coutCarte, decksAutorises, deplacementsPossibles, joueurAttendu, raisonNePeutPasActiver,
+  appliquer, casesDePose, ciblesPossibles, coutCarte, deplacementsPossibles, joueurAttendu, raisonNePeutPasActiver,
 } from '../../src/moteur/partie.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Carte, Etat, IdJoueur } from '../../src/moteur/types.ts';
@@ -25,7 +25,7 @@ function passerJusqua(e: Etat, phase: Etat['phase'], joueur: IdJoueur): Etat {
     const j = joueurAttendu(e);
     if (e.decision) throw new Error(`Choix inattendu : ${e.decision.consigne}`);
     if (e.phase === 'pioche') {
-      if (!e.pioche) e = jouer(e, { type: 'choisir_deck', joueur: j, deck: decksAutorises(e, j)[0] });
+      if (!e.pioche) e = jouer(e, { type: 'piocher', joueur: j });
       else e = jouer(e, { type: 'garder_carte', joueur: j, index: 0 });
     } else if (e.phase === 'defausse') {
       const n = e.joueurs[j].main.length - e.options.tailleMainMax;
@@ -325,10 +325,9 @@ describe('Cartes communes de Filitus', () => {
     batEnnemi.pv = 2;
     const uid = donnerCarte(e, 0, 'filitus-grace-collective');
     e.joueurs[0].faveurs.filitus = 3;
-    const dessus = e.decks.renanda[0];
+    const dessus = e.construits.piles[0][0]!;
     const taille = e.joueurs[0].main.length;
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    e = repondre(e, { deck: 'renanda' });
     expect(e.decision).toBeNull();
     expect(pion(e, a.uid)!.pv).toBe(3);
     expect(pion(e, b.uid)!.pv).toBe(6);
@@ -439,9 +438,8 @@ describe('Cartes communes de Filitus', () => {
     erreur(e, { type: 'activer', joueur: 0, source: j.uid }); // pas assez de faveurs
     e.joueurs[0].faveurs.filitus = 3;
     const taille = e.joueurs[0].main.length;
-    const dessus = e.decks.hera[0];
+    const dessus = e.construits.piles[0][0]!;
     e = jouer(e, { type: 'activer', joueur: 0, source: j.uid });
-    e = repondre(e, { deck: 'hera' });
     expect(e.joueurs[0].faveurs.filitus).toBe(1);
     expect(e.joueurs[0].main).toHaveLength(taille + 1);
     expect(e.joueurs[0].main.at(-1)).toEqual(dessus);
@@ -451,10 +449,8 @@ describe('Cartes communes de Filitus', () => {
     let e = positionVide('jeu');
     const f = poserBatiment(e, 'filitus-forge-sacree', 0, 0, 2);
     const avant = e.joueurs[0].dollars;
-    const rerolls = e.joueurs[0].rerolls;
     e = passerJusqua(passerJusqua(e, 'jeu', 1), 'jeu', 0);
     expect(e.joueurs[0].dollars).toBe(avant + 1 + 2); // gain du tour, plus 2 $ au niveau 2
-    expect(e.joueurs[0].rerolls).toBe(rerolls);
     e = passerJusqua(e, 'actifs', 0);
     const emp = poser(e, 'empereur', 0, 3, 0, 'vrai');
     poser(e, 'filitus-chevalier', 0, 4, 1);

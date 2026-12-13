@@ -8,7 +8,7 @@ import {
 import { evenementsPour, vuePour } from '../src/moteur/vue.ts';
 import { ErreurRegle } from '../src/moteur/types.ts';
 import type { Action, Etat } from '../src/moteur/types.ts';
-import { autre, donnerCarte, fixerStats, jouer, partieLancee, poser, poserBatiment, positionVide, REGLES_DES_TESTS, TEMOIN } from './aide.ts';
+import { autre, decksDesTests, donnerCarte, fixerStats, jouer, mainsDe3, nouvellePartie, partieLancee, poser, poserBatiment, positionVide, REGLES_DES_TESTS, TEMOIN } from './aide.ts';
 
 const cases = (liste: { x: number; y: number }[]) => liste.map((c) => `${c.x},${c.y}`).sort();
 const erreur = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
@@ -74,7 +74,7 @@ describe('Données et notation', () => {
 
 describe('Mise en place', () => {
   it('place les Empereurs dans la zone de déploiement, le premier joueur commençant', () => {
-    let e = creerPartie({ graine: 5, options: { premierJoueur: 1, tourLibre: false } });
+    let e = nouvellePartie(5, { premierJoueur: 1 });
     expect(e.phase).toBe('placement');
     expect(e.joueurActif).toBe(1);
     erreur(e, { type: 'placer_empereurs', joueur: 1, vrai: { x: 0, y: 3 }, faux: { x: 1, y: 7 } });
@@ -87,76 +87,51 @@ describe('Mise en place', () => {
     expect(e.pions.filter((p) => p.empereur === 'vrai')).toHaveLength(2);
   });
 
-  it('fait 3 pioches normales par joueur, le premier joueur toutes les siennes d\'abord, puis lance le tour 1', () => {
-    let e = creerPartie({ graine: 5, options: { premierJoueur: 0, tourLibre: false } });
-    e = jouer(e,
-      { type: 'placer_empereurs', joueur: 0, vrai: { x: 0, y: 0 }, faux: { x: 1, y: 0 } },
-      { type: 'placer_empereurs', joueur: 1, vrai: { x: 0, y: 7 }, faux: { x: 1, y: 7 } });
-    const ordre: number[] = [];
-    while (e.phase === 'pioche_depart') {
-      ordre.push(e.joueurActif);
-      e = jouer(e, { type: 'choisir_deck', joueur: e.joueurActif, deck: 'hera' }, { type: 'garder_carte', joueur: e.joueurActif, index: 0 });
-    }
-    expect(ordre).toEqual([0, 0, 0, 1, 1, 1]);
-    expect(e.joueurs.map((j) => j.main.length)).toEqual([3, 3]);
-    // Chaque pioche de la main de départ donne 1 faveur du deck choisi.
-    expect(e.joueurs.map((j) => j.faveurs.hera)).toEqual([3, 3]);
+  it('refuse une partie sans deck pour chacun des deux joueurs', () => {
+    expect(() => creerPartie({ graine: 1, options: { premierJoueur: 0 } })).toThrow(/Choisissez un deck/);
   });
 
-  it('option « à tour de rôle » : 3 pioches normales par joueur, alternées, puis lance le tour 1', () => {
-    let e = creerPartie({ graine: 5, options: { premierJoueur: 0, tourLibre: false, piocheDepartALaSuite: false } });
-    e = jouer(e,
+  it('main de départ : 5 cartes du dessus de son deck, puis le mulligan, puis le tour 1', () => {
+    let e = jouer(nouvellePartie(5),
       { type: 'placer_empereurs', joueur: 0, vrai: { x: 0, y: 0 }, faux: { x: 1, y: 0 } },
       { type: 'placer_empereurs', joueur: 1, vrai: { x: 0, y: 7 }, faux: { x: 1, y: 7 } });
-    const ordre: number[] = [];
-    while (e.phase === 'pioche_depart') {
-      ordre.push(e.joueurActif);
-      e = jouer(e, { type: 'choisir_deck', joueur: e.joueurActif, deck: 'hera' });
-      expect(e.pioche?.cartes).toHaveLength(3);
-      e = jouer(e, { type: 'garder_carte', joueur: e.joueurActif, index: 2 });
-    }
-    expect(ordre).toEqual([0, 1, 0, 1, 0, 1]);
-    expect(e.joueurs.map((j) => j.main.length)).toEqual([3, 3]);
-    expect(e.phase).toBe('pioche');
-    expect(e.tour).toBe(1);
-    expect(e.joueurs[0].dollars).toBe(3); // 2 $ de départ + 1 $ de gain
+    expect(e.joueurs.map((j) => j.main.length)).toEqual([5, 5]);
+    e = jouer(e, { type: 'mulligan', joueur: 0, cartes: [] }, { type: 'mulligan', joueur: 1, cartes: [] });
+    expect(e).toMatchObject({ phase: 'pioche', tour: 1, joueurActif: 0 });
+    expect(e.joueurs[0].dollars).toBe(3); // 2 PO de départ + 1 PO de gain
     expect(e.joueurs[1].dollars).toBe(2);
-  });
-
-  it('option « dessus » : la main de départ prend la carte du dessus', () => {
-    let e = creerPartie({ graine: 5, options: { premierJoueur: 0, piocheDepart: 'dessus', tourLibre: false } });
-    e = jouer(e,
-      { type: 'placer_empereurs', joueur: 0, vrai: { x: 0, y: 0 }, faux: { x: 1, y: 0 } },
-      { type: 'placer_empereurs', joueur: 1, vrai: { x: 0, y: 7 }, faux: { x: 1, y: 7 } });
-    const dessus = e.decks.renanda[0];
-    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'renanda' });
-    expect(e.joueurs[0].main).toEqual([dessus]);
-    expect(e.pioche).toBeNull();
   });
 });
 
 describe('Pioche', () => {
-  it('regarde 3 cartes, en garde 1 et remet les 2 autres sous le deck', () => {
+  it('prend la carte du dessus de son deck', () => {
     let e = partieLancee();
-    const avant = e.decks.filitus.slice(0, 3);
-    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'filitus' }, { type: 'garder_carte', joueur: 0, index: 1 });
-    expect(e.joueurs[0].main.at(-1)).toEqual(avant[1]);
-    expect(e.decks.filitus.slice(-2)).toEqual([avant[0], avant[2]]);
+    const dessus = e.construits.piles[0][0];
+    e = jouer(e, { type: 'piocher', joueur: 0 });
+    expect(e.joueurs[0].main.at(-1)).toEqual(dessus);
+    expect(e.construits.piles[0][0]).not.toEqual(dessus);
+    expect(e.pioche).toBeNull();
     expect(e.phase).toBe('jeu');
   });
 
-  it('Scan fait regarder une carte de plus', () => {
+  it('Scan : la carte se choisit parmi 3, les 2 autres passent sous le deck', () => {
     let e = partieLancee();
     poser(e, 'khim-tay-oracle-de-l-empire', 0, 5, 1);
-    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' });
-    expect(e.pioche?.cartes).toHaveLength(4);
+    const avant = e.construits.piles[0].slice(0, 3);
+    e = jouer(e, { type: 'piocher', joueur: 0 });
+    expect(e.pioche?.cartes).toHaveLength(3);
+    e = jouer(e, { type: 'garder_carte', joueur: 0, index: 1 });
+    expect(e.joueurs[0].main.at(-1)).toEqual(avant[1]);
+    expect(e.construits.piles[0].slice(-2)).toEqual([avant[0], avant[2]]);
+    expect(e.phase).toBe('jeu');
   });
 
-  it("refuse un deck vide et l'action d'un joueur qui n'est pas actif", () => {
+  it("refuse un deck vide, une deuxième pioche et l'action d'un joueur qui n'est pas actif", () => {
     const e = structuredClone(partieLancee());
-    e.decks.hera = [];
-    erreur(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' });
-    erreur(e, { type: 'choisir_deck', joueur: 1, deck: 'filitus' });
+    erreur(e, { type: 'piocher', joueur: 1 });
+    erreur(jouer(e, { type: 'piocher', joueur: 0 }), { type: 'piocher', joueur: 0 });
+    e.construits.piles[0] = [];
+    erreur(e, { type: 'piocher', joueur: 0 });
   });
 });
 
@@ -237,10 +212,10 @@ describe('Ressources, cartes et bâtiments', () => {
     erreur(e, { type: 'ameliorer', joueur: 0, batiment: b.uid });
     // Fin du tour du joueur 0, tour du joueur 1, puis retour au joueur 0 : production de 3 faveurs Khim Tay.
     e = jouer(e, { type: 'passer', joueur: 0 }, { type: 'passer', joueur: 0 }, { type: 'passer', joueur: 0 });
-    e = jouer(e, { type: 'choisir_deck', joueur: 1, deck: 'hera' }, { type: 'garder_carte', joueur: 1, index: 0 },
+    e = jouer(e, { type: 'piocher', joueur: 1 },
       { type: 'passer', joueur: 1 }, { type: 'passer', joueur: 1 }, { type: 'passer', joueur: 1 });
     const faveurs = e.joueurs[0].faveurs.khim_tay;
-    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
+    e = jouer(e, { type: 'piocher', joueur: 0 });
     expect(e.joueurs[0].faveurs.khim_tay).toBe(faveurs + 3);
     expect(e.phase).toBe('jeu');
   });
@@ -253,9 +228,9 @@ describe('Ressources, cartes et bâtiments', () => {
     const uid = donnerCarte(e, 0, 'khim-tay-sanctuaire-des-voiles');
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, colonne: 0 });
     e = jouer(e, { type: 'passer', joueur: 0 }, { type: 'passer', joueur: 0 }, { type: 'passer', joueur: 0 });
-    e = jouer(e, { type: 'choisir_deck', joueur: 1, deck: 'hera' }, { type: 'garder_carte', joueur: 1, index: 0 },
+    e = jouer(e, { type: 'piocher', joueur: 1 },
       { type: 'passer', joueur: 1 }, { type: 'passer', joueur: 1 }, { type: 'passer', joueur: 1 });
-    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
+    e = jouer(e, { type: 'piocher', joueur: 0 });
     expect(e.phase).toBe('production');
     erreur(e, { type: 'passer', joueur: 0 });
     erreur(e, { type: 'choisir_production', joueur: 0, batiment: e.batiments[0].uid, deck: 'hera' });
@@ -268,7 +243,7 @@ describe('Ressources, cartes et bâtiments', () => {
 
 describe('Tour et phases', () => {
   it('enchaîne jeu, combat, actifs puis passe la main avec +1 $', () => {
-    let e = jouer(partieLancee(), { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
+    let e = jouer(mainsDe3(partieLancee()), { type: 'piocher', joueur: 0 });
     expect(e.phase).toBe('jeu');
     e = jouer(e, { type: 'passer', joueur: 0 });
     expect(e.phase).toBe('combat');
@@ -630,27 +605,31 @@ describe('Empereurs et victoire', () => {
 
 describe('Hasard reproductible et vue filtrée', () => {
   it('la même graine donne les mêmes decks ; une autre graine, d’autres decks', () => {
-    expect(creerPartie({ graine: 7 }).decks).toEqual(creerPartie({ graine: 7 }).decks);
-    expect(creerPartie({ graine: 7 }).decks.hera).not.toEqual(creerPartie({ graine: 8 }).decks.hera);
+    expect(nouvellePartie(7).construits.piles).toEqual(nouvellePartie(7).construits.piles);
+    expect(nouvellePartie(7).construits.piles[1]).not.toEqual(nouvellePartie(8).construits.piles[1]);
   });
 
   it("rejoue une partie à l'identique depuis la graine et l'historique", () => {
-    const e = jouer(partieLancee(3), { type: 'choisir_deck', joueur: 0, deck: 'renanda' }, { type: 'garder_carte', joueur: 0, index: 2 });
-    const copie = rejouer(3, REGLES_DES_TESTS, e.historique);
+    const e = jouer(partieLancee(3), { type: 'piocher', joueur: 0 }, { type: 'passer', joueur: 0 });
+    const copie = rejouer(3, { ...REGLES_DES_TESTS, decksConstruits: decksDesTests() }, e.historique);
     expect(copie).toEqual(e);
   });
 
   it("ne montre ni la main, ni le vrai Empereur, ni la pioche, ni les decks de l'adversaire", () => {
-    const e = jouer(partieLancee(), { type: 'choisir_deck', joueur: 0, deck: 'renanda' });
+    const depart = partieLancee();
+    poser(depart, 'khim-tay-oracle-de-l-empire', 0, 5, 1); // Scan : la pioche se choisit parmi 3 cartes
+    const e = jouer(depart, { type: 'piocher', joueur: 0 });
     const vue1 = vuePour(e, 1);
     expect(vue1.main).toEqual(e.joueurs[1].main);
     expect(vue1.joueurs[0].tailleMain).toBe(e.joueurs[0].main.length);
     expect(JSON.stringify(vue1)).not.toContain(e.joueurs[0].main[0].uid);
     expect(vue1.pioche?.cartes).toBeNull();
     expect(vuePour(e, 0).pioche?.cartes).toHaveLength(3);
-    expect(vue1.pions.filter((p) => p.proprietaire === 0).map((p) => p.empereur)).toEqual(['inconnu', 'inconnu']);
+    expect(vue1.pions.filter((p) => p.proprietaire === 0 && p.empereur).map((p) => p.empereur)).toEqual(['inconnu', 'inconnu']);
     expect(vue1.pions.filter((p) => p.proprietaire === 1).map((p) => p.empereur)).toEqual(['vrai', 'faux']);
     expect(vue1).not.toHaveProperty('decks');
+    expect(vue1.construits.piles).toEqual([e.construits.piles[0].length, e.construits.piles[1].length]);
+    expect(JSON.stringify(vue1)).not.toContain(e.construits.piles[0][0].uid);
     expect(vue1).not.toHaveProperty('hasard');
     expect(vue1).not.toHaveProperty('historique');
     const { evenements } = appliquer(e, { type: 'garder_carte', joueur: 0, index: 0 });

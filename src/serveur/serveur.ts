@@ -6,9 +6,11 @@
 // ne rien écrire sur disque).
 //
 // Routes (JSON ; une erreur répond { erreur } avec son code) :
-//   POST /api/parties                 { options? }          → 201 { code, jeton, joueur: 0 }
+//   POST /api/parties                 { options?, deck? }   → 201 { code, jeton, joueur: 0 }
+//                                                             (deck : { depart: id } ou { cartes, divinite, nom?, libre? })
 //   GET  /api/parties/:code?jeton=…                         → { code, joueur } (joueur null : spectateur)
-//   POST /api/parties/:code/rejoindre                       → { code, jeton, joueur: 1 }
+//   POST /api/parties/:code/rejoindre { deck? }             → { code, jeton, joueur: 1 }
+//   POST /api/parties/:code/deck      { jeton, deck }       → { ok: true } (salon, avant la première action)
 //   GET  /api/parties/:code/flux?jeton=…                    → flux d'évènements (un Message par changement)
 //   POST /api/parties/:code/actions   { jeton, action }     → { ok: true }
 //   POST /api/parties/:code/annuler   { jeton }             → { ok: true } (bac à sable)
@@ -95,7 +97,7 @@ const serveur = createServer(async (req, res) => {
     // POST /api/parties
     if (req.method === 'POST' && morceaux.length === 2 && morceaux[1] === 'parties') {
       const corps = await lireCorps(req);
-      return repondre(res, 201, parties.creer(typeof corps.options === 'object' && corps.options ? corps.options : {}));
+      return repondre(res, 201, parties.creer(typeof corps.options === 'object' && corps.options ? corps.options : {}, corps.deck));
     }
     // GET /api/parties/:code?jeton=… : la partie existe-t-elle encore, et ce jeton y a-t-il un siège ?
     if (req.method === 'GET' && morceaux[1] === 'parties' && morceaux.length === 3) {
@@ -105,7 +107,17 @@ const serveur = createServer(async (req, res) => {
     if (morceaux[1] === 'parties' && morceaux.length >= 4) {
       const code = morceaux[2].toUpperCase();
       // POST /api/parties/:code/rejoindre
-      if (req.method === 'POST' && morceaux[3] === 'rejoindre') return repondre(res, 200, parties.rejoindre(code));
+      if (req.method === 'POST' && morceaux[3] === 'rejoindre') {
+        const corps = await lireCorps(req);
+        return repondre(res, 200, parties.rejoindre(code, corps.deck));
+      }
+      // POST /api/parties/:code/deck { jeton, deck } (salon, avant la première action)
+      if (req.method === 'POST' && morceaux[3] === 'deck') {
+        const corps = await lireCorps(req);
+        if (typeof corps.jeton !== 'string') throw new ErreurAcces(400, 'Jeton requis.');
+        parties.choisirDeck(code, corps.jeton, corps.deck);
+        return repondre(res, 200, { ok: true });
+      }
       // GET /api/parties/:code/flux?jeton=…
       if (req.method === 'GET' && morceaux[3] === 'flux') return flux(req, res, code, url.searchParams.get('jeton'));
       // POST /api/parties/:code/annuler { jeton } (bac à sable)

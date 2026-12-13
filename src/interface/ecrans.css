@@ -404,3 +404,56 @@ input.biblio-champ::placeholder { font-style: italic; color: #7a6a56; opacity: 1
 @media (max-aspect-ratio: 3 / 2) {
   .biblio-tri { flex-wrap: wrap; row-gap: .5rem; }
 }
+
+/* ---------------------------------------------------------------- choix du deck (salon, « Jouer seul ») */
+
+.choix-deck-plaque.deck-khim_tay { --deck: var(--khim-tay); --deck-clair: var(--khim-tay-clair); }
+.choix-deck-plaque.deck-hera { --deck: var(--hera); --deck-clair: var(--hera-clair); }
+.choix-deck-plaque.deck-filitus { --deck: var(--filitus); --deck-clair: var(--filitus-clair); }
+.choix-deck-plaque.deck-renanda { --deck: var(--renanda); --deck-clair: var(--renanda-clair); }
+.choix-deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.2rem, 1fr)); gap: .5rem; margin: .55rem 0 1rem; }
+.choix-deck-plaque {
+  position: relative; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: .6rem;
+  padding: .45rem .7rem .45rem .5rem; text-align: left; cursor: pointer; border-radius: 4px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--deck) 38%, var(--ui-puce)) 0%, var(--ui-puce) 75%);
+  border: 1px solid var(--filet-doux); border-left: .28rem solid var(--deck);
+  transition: border-color .16s ease, filter .16s ease, transform .16s var(--aisance);
+}
+.choix-deck-plaque:hover:not(:disabled) { border-color: var(--filet); filter: brightness(1.12); transform: translateY(-1px); }
+.choix-deck-plaque[aria-pressed="true"] { border-color: var(--ui-or); box-shadow: 0 0 0 1px var(--ui-or), 0 0 .9rem rgba(244, 221, 150, .22); }
+.choix-deck-plaque[aria-pressed="true"]::after { content: '✓'; position: absolute; top: .2rem; right: .45rem; font-weight: 700; color: var(--ui-or-clair); }
+.choix-deck-plaque:disabled { cursor: default; filter: grayscale(.5) brightness(.75); }
+.choix-deck-plaque:disabled[aria-pressed="true"] { filter: none; }
+.choix-deck-sceau { grid-row: 1 / 3; width: 2.2rem; height: 2.2rem; }
+.choix-deck-nom { font-family: var(--police-titre); font-size: 1.08rem; line-height: 1.15; color: var(--parchemin-clair); padding-right: .9rem; }
+.choix-deck-detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; font-style: italic; color: var(--deck-clair, var(--ui-texte-secondaire)); }
+.choix-deck-editer { align-self: center; justify-self: start; }
+.salon-deck { display: inline-flex; align-items: center; gap: .35rem; margin-left: .6rem; font-style: italic; font-size: 1rem; color: var(--ui-texte-secondaire); }
+.salon-deck .choix-deck-sceau { width: 1.4rem; height: 1.4rem; }
+
+/* L'éditeur du deck libre : une fenêtre au-dessus de l'écran. */
+.deck-libre-fond { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 2vh 2vw; background: rgba(10, 8, 6, .78); }
+.deck-libre { display: flex; flex-direction: column; gap: .8rem; width: min(68rem, 96vw); height: min(46rem, 94vh); padding: 1.4rem 1.8rem 1.1rem; cursor: default; }
+.deck-libre-entete h2 { margin: 0; font-size: 1.7rem; }
+.deck-libre-entete .meta { margin: .2rem 0 .6rem; }
+.deck-libre-divinites { display: flex; flex-wrap: wrap; gap: .45rem; }
+.deck-libre-corps { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.4rem; }
+.deck-libre-colonne { min-height: 0; display: flex; flex-direction: column; gap: .5rem; }
+.deck-libre-champ { width: 100%; font-size: 1.05rem; }
+.deck-libre-total { display: flex; align-items: center; gap: .6rem; min-height: 2.15rem; }
+.deck-libre-total .sur-titre { margin-right: auto; }
+.deck-libre-depart { max-width: 15rem; font-size: .95rem; }
+.deck-libre-liste { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0 .3rem 0 0; display: flex; flex-direction: column; gap: .12rem; }
+.deck-libre-ligne { display: flex; align-items: center; gap: .55rem; padding: .22rem .2rem .22rem .5rem; border-left: .2rem solid var(--universelles); border-radius: 2px; }
+.deck-libre-ligne.deck-khim_tay { border-left-color: var(--khim-tay); }
+.deck-libre-ligne.deck-hera { border-left-color: var(--hera); }
+.deck-libre-ligne.deck-filitus { border-left-color: var(--filitus); }
+.deck-libre-ligne.deck-renanda { border-left-color: var(--renanda); }
+.deck-libre-ligne:hover { background: rgba(74, 64, 56, .45); }
+.deck-libre-ligne svg { flex: none; width: .95rem; height: .95rem; }
+.deck-libre-nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.05rem; color: var(--parchemin-clair); }
+.deck-libre-ligne .meta { margin-left: auto; white-space: nowrap; font-size: .88rem; }
+.deck-libre-ligne .puce { flex: none; justify-content: center; width: 1.9rem; padding: .1em 0; font-weight: 700; }
+.deck-libre-nombre { flex: none; min-width: 2rem; font-size: 1.05rem; color: var(--ui-or-clair); font-feature-settings: 'lnum'; }
+.deck-libre-pied { display: flex; justify-content: flex-end; }
+@media (max-width: 760px) { .deck-libre-corps { grid-template-columns: 1fr; } }

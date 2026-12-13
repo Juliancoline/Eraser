@@ -49,7 +49,6 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .ressource .icone-ressource { width: 1.75rem; height: 1.75rem; vertical-align: 0; filter: drop-shadow(0 .12rem .2rem rgba(0, 0, 0, .7)); }
 .ressource.vide { opacity: .42; filter: saturate(.6); }
 .ressource.res-dollars { margin-right: .45rem; }
-.ressource.res-rerolls { margin-left: .45rem; }
 .portrait .compte-main { font-style: italic; color: var(--ui-texte-secondaire); font-size: .95rem; white-space: nowrap; }
 .portrait .puce { font-size: .82rem; }
 .portrait .puce.effets { color: var(--ui-or); cursor: help; }
@@ -356,7 +355,7 @@ body.glisse-en-cours .place-main { pointer-events: none; }
   Ouverture du paquet à la pioche (main.ts, draftPioche) : le paquet, au dos du deck, arrive, tremble de plus en plus
   fort et chauffe, puis explose : un éclair, une onde, ses morceaux projetés en tournant, des étincelles ; les cartes
   en sortent une à une. Rien ne reste du paquet une fois l'animation finie (état de base invisible) : un rendu suivant,
-  qui coupe les animations d'entrée, ne le fait pas réapparaître. Après une Prière, le paquet n'est pas rejoué.
+  qui coupe les animations d'entrée, ne le fait pas réapparaître.
 */
 .scene-pioche { position: relative; }
 .paquet { position: absolute; left: 50%; top: 50%; z-index: 5; width: min(12.5rem, 34vh); aspect-ratio: 320 / 448; translate: -50% -50%; pointer-events: none; animation: paquet-trembler 1.15s ease-in-out both; }
@@ -417,9 +416,6 @@ body.glisse-en-cours .place-main { pointer-events: none; }
 .grand-deck .taille-deck { font-family: var(--police-titre); letter-spacing: .1em; font-size: .9rem; color: var(--ui-or); }
 .grand-deck .bonus-deck { position: absolute; right: -.9rem; top: -.9rem; }
 .grand-deck .bonus-deck .icone-ressource { width: 2.5rem; height: 2.5rem; filter: drop-shadow(0 .2rem .4rem #000); }
-.info-relances { display: flex; align-items: center; gap: .6rem; font-style: italic; color: var(--ui-texte-secondaire) !important; font-size: .95rem; }
-.info-relances .icone-ressource { width: 1.9rem; height: 1.9rem; }
-.bouton.relance .icone-ressource { width: 1.7rem; height: 1.7rem; vertical-align: 0; }
 .draft .actions { justify-content: center; }
 .grands-choix .bouton { font-size: 1.15rem; padding: .6em 1.5em; }
 .bouton-faveur .icone-ressource { width: 1.8rem; height: 1.8rem; vertical-align: 0; }
@@ -731,7 +727,6 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 .anim.piece.res-hera { background: radial-gradient(circle at 35% 30%, var(--hera-clair), var(--hera) 60%, var(--hera-fonce)); border-color: var(--encre); }
 .anim.piece.res-filitus { background: radial-gradient(circle at 35% 30%, var(--filitus-clair), var(--filitus) 60%, var(--filitus-fonce)); border-color: var(--encre); }
 .anim.piece.res-renanda { background: radial-gradient(circle at 35% 30%, var(--renanda-clair), var(--renanda) 60%, var(--renanda-fonce)); border-color: var(--encre); }
-.anim.piece.res-rerolls { background: var(--etain); border-color: var(--encre); box-shadow: 0 0 .8rem rgba(180, 174, 164, .7); }
 .anim.carte-volante { z-index: 66; filter: drop-shadow(0 1rem 1.5rem #000); }
 .anim.carte-volante .legende-carte { position: absolute; bottom: 100%; left: 50%; translate: -50% -.5rem; white-space: nowrap; padding: .2rem .8rem; border-radius: 4px; font-family: var(--police-titre); font-size: .95rem; letter-spacing: .08em; color: var(--ui-or-clair); background: rgba(26, 23, 20, .95); border: 1px solid var(--filet); }
 .anim.banniere { inset: 0; display: grid; place-items: center; z-index: 68; }
@@ -764,3 +759,16 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
   .cadre-table.zoome .zoom-plateau { display: flex; }
   .bandeau-choix { max-width: calc(100vw - 2rem); }
 }
+
+/* Un seul deck par joueur : la pioche du tour montre le sien, en grand. */
+.decks-grands.un-deck { grid-template-columns: minmax(0, 12.5rem); justify-content: center; }
+/* Mulligan : une carte marquée pour être remplacée s'assombrit et porte une flèche circulaire d'or. */
+.draft-mulligan .porte-carte { transition: transform .2s var(--aisance), filter .2s ease; }
+.draft-mulligan .porte-carte.a-remplacer { transform: translateY(.6rem); filter: grayscale(.65) brightness(.55); }
+.draft-mulligan .porte-carte.a-remplacer::after {
+  content: '⟲'; position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); pointer-events: none;
+  display: grid; place-items: center; width: 4.2rem; height: 4.2rem; border-radius: 50%; font-size: 2.6rem; line-height: 1;
+  color: var(--ui-or-clair); background: rgba(21, 17, 14, .82); border: .12rem solid var(--ui-or); box-shadow: 0 0 1.2rem rgba(0, 0, 0, .7);
+}
+/* Les deux decks des joueurs, l'adversaire en haut. */
+.pioches .piles.deux { grid-template-columns: minmax(0, 7.2rem); justify-content: center; gap: 1.6rem; }

@@ -577,32 +577,23 @@ function joueursVises(t: Tache, qui: unknown): IdJoueur[] {
 // ---------------------------------------------------------------- decks
 
 /**
- * Pile où ce joueur pioche « dans ce deck ». En mode « un deck par joueur » (option decksConstruits), c'est toujours
- * son propre deck, quel que soit le deck nommé par la carte ou l'action.
+ * Pile où ce joueur pioche : toujours son propre deck, quel que soit le deck nommé par la carte (« un deck au choix »,
+ * « aléatoire », « le deck Héra »), depuis que chaque joueur construit le sien.
  */
-export function pileDe(e: Etat, j: IdJoueur, deck: Deck): Carte[] {
-  return e.construits ? e.construits.piles[j] : e.decks[deck];
+export function pileDe(e: Etat, j: IdJoueur, _deck?: Deck): Carte[] {
+  return e.construits.piles[j];
 }
 
 /**
- * Decks non vides où ce joueur peut piocher ou chercher. En mode « un deck par joueur », son seul deck, nommé par sa
- * divinité principale : un choix de deck n'a alors qu'une option, prise d'office.
+ * Decks où ce joueur peut piocher ou chercher : son seul deck, nommé par sa divinité, s'il n'est pas vide. Un choix
+ * de deck n'a donc qu'une option, prise d'office. Les decks imposés ou interdits par un effet (Éclipse) n'y changent rien.
  */
 export function decksNonVides(e: Etat, j: IdJoueur): Deck[] {
-  if (e.construits) return e.construits.piles[j].length ? [e.construits.divinites[j]] : [];
-  return DECKS.filter((d) => e.decks[d].length > 0);
+  return e.construits.piles[j].length ? [e.construits.divinites[j]] : [];
 }
 
-/** Decks dans lesquels un joueur peut piocher (non vides, deck imposé ou interdit par un effet). */
-export function decksAutorises(e: Etat, j: IdJoueur): Deck[] {
-  const nonVides = decksNonVides(e, j);
-  const surJoueur = e.modificateurs.filter((m) => 'joueur' in m.cible && m.cible.joueur === j);
-  const impose = surJoueur.map((m) => m.effet).find((f) => f.genre === 'imposer_deck') as { deck: Deck } | undefined;
-  if (impose && nonVides.includes(impose.deck)) return [impose.deck];
-  const interdits = surJoueur.flatMap((m) => (m.effet.genre === 'interdire_deck' ? [m.effet.deck] : []));
-  const restants = nonVides.filter((d) => !interdits.includes(d));
-  return restants.length ? restants : nonVides;
-}
+/** Decks dans lesquels un joueur peut piocher (voir decksNonVides). */
+export const decksAutorises = decksNonVides;
 
 function choisirDeck(x: Exec, decks: Deck[], consigne: string, joueur?: IdJoueur): Deck | null {
   if (!decks.length) return null;
@@ -610,7 +601,7 @@ function choisirDeck(x: Exec, decks: Deck[], consigne: string, joueur?: IdJoueur
 }
 
 /**
- * Pioche d'effet en mode « un deck par joueur ». Scan (règle de Julian du 12/12/2026) s'applique à chaque carte piochée :
+ * Pioche d'effet. Scan (règle de Julian du 12/12/2026) s'applique à chaque carte piochée :
  * le joueur regarde 3 cartes du dessus de son deck (plus 1 par autre source de Scan), en garde 1, et les autres passent
  * sous le deck. Tous les choix sont demandés sur une copie des decks avant de rien changer : une brique qui attend une
  * réponse est rejouée depuis le début.
@@ -620,7 +611,7 @@ function piocherConstruit(x: Exec, joueurs: IdJoueur[], n: number): void {
   const choix = new Map<IdJoueur, { k: number; regardees: number }[]>();
   for (const q of joueurs) {
     const scan = sourcesScanJoueur(e, q);
-    const pile = [...e.construits!.piles[q]];
+    const pile = [...e.construits.piles[q]];
     const tirages: { k: number; regardees: number }[] = [];
     for (let i = 0; i < n && pile.length; i++) {
       const dessus = pile.slice(0, 1 + (scan > 0 ? scan + 1 : 0));
@@ -634,8 +625,8 @@ function piocherConstruit(x: Exec, joueurs: IdJoueur[], n: number): void {
     choix.set(q, tirages);
   }
   for (const q of joueurs) {
-    const pile = e.construits!.piles[q];
-    const deck = e.construits!.divinites[q];
+    const pile = e.construits.piles[q];
+    const deck = e.construits.divinites[q];
     for (const { k, regardees } of choix.get(q) ?? []) {
       const [carte] = pile.splice(k, 1);
       if (!carte) break;
@@ -652,16 +643,6 @@ function piocherConstruit(x: Exec, joueurs: IdJoueur[], n: number): void {
 function sourcesScanJoueur(e: Etat, j: IdJoueur): number {
   return e.pions.filter((p) => p.proprietaire === j && p.motsCles.includes('Scan')).length
     + e.batiments.filter((b) => b.proprietaire === j && (MODELES.get(b.modele)?.motsCles ?? []).includes('Scan')).length;
-}
-
-function piocherDessus(e: Etat, j: IdJoueur, deck: Deck, ev: Evenement[], contexte?: Contexte): Carte | null {
-  const carte = pileDe(e, j, deck).shift();
-  if (!carte) return null;
-  e.joueurs[j].main.push(carte);
-  ev.push({ type: 'pioche_effet', joueur: j, deck, carte });
-  if (contexte) contexte.cartesPiochees = [...(contexte.cartesPiochees ?? []), carte.uid];
-  apresPioche(e, j, ev);
-  return carte;
 }
 
 /**
@@ -1430,10 +1411,6 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         for (const q of joueurs) { e.joueurs[q].dollars += v; ev.push({ type: 'gain', joueur: q, ressource: 'dollars', valeur: v }); }
         return null;
       }
-      if (b.ressource === 'reroll') {
-        for (const q of joueurs) { e.joueurs[q].rerolls += v; ev.push({ type: 'gain', joueur: q, ressource: 'reroll', valeur: v }); }
-        return null;
-      }
       const d = b.deck;
       if (d === 'aleatoire' || d === 'aleatoire_unique') {
         // Faveurs tirées au hasard : chaque faveur séparément (« aleatoire »), ou un seul deck pour toute la valeur
@@ -1469,28 +1446,9 @@ function executer(x: Exec, b: Brique): Ref[] | null {
     }
     case 'piocher': {
       const n = valeur(x, b.nombre ?? 1);
-      // Mode « un deck par joueur » : avec Scan, chaque carte piochée par un effet est choisie parmi plusieurs.
-      if (e.construits) { piocherConstruit(x, joueursVises(t, b.joueur), n); return null; }
-      for (const q of joueursVises(t, b.joueur)) {
-        const d = b.deck ?? 'choix';
-        let decks: Deck[] = [];
-        // « 1 carte de chacun des 4 decks » : en mode « un deck par joueur », 4 cartes de son deck.
-        if (d === 'tous') decks = e.construits ? DECKS.map(() => e.construits!.divinites[q]) : decksNonVides(e, q);
-        else if (d === 'aleatoire') decks = [];
-        else if (d === 'choix') {
-          for (let i = 0; i < n; i++) {
-            const c = choisirDeck(x, decksAutorises(e, q), `Choisissez le deck où piocher${n > 1 ? ` (${i + 1} / ${n})` : ''}`, q);
-            if (c) decks.push(c);
-          }
-        } else decks = Array.from({ length: n }, () => d as Deck);
-        if (d === 'aleatoire') {
-          // Deck tiré pour chaque carte, parmi ceux où ce joueur a le droit de piocher (non vides, ni interdits).
-          for (let i = 0; i < n; i++) {
-            const possibles = decksAutorises(e, q);
-            if (possibles.length) piocherDessus(e, q, possibles[entier(e, possibles.length)], ev, t.contexte);
-          }
-        } else for (const deck of decks) piocherDessus(e, q, deck, ev, t.contexte);
-      }
+      // Toujours dans son deck (« 1 carte de chacun des 4 decks » : 4 cartes de son deck) ; avec Scan, chaque carte
+      // piochée par un effet est choisie parmi plusieurs.
+      piocherConstruit(x, joueursVises(t, b.joueur), b.deck === 'tous' ? DECKS.length * n : n);
       return null;
     }
     case 'chercher': {

@@ -73,8 +73,7 @@ function passerJusqua(t: Trace, phase: Etat['phase'], joueur: 0 | 1): void {
     const e = t.etat;
     const j = joueurAttendu(e);
     if (e.phase === 'pioche') {
-      const deck = DECKS.find((d) => e.decks[d].length) ?? 'khim_tay';
-      if (!e.pioche) essayer(t, { type: 'choisir_deck', joueur: j, deck });
+      if (!e.pioche) essayer(t, { type: 'piocher', joueur: j });
       else essayer(t, { type: 'garder_carte', joueur: j, index: 0 });
     } else if (e.phase === 'production' && e.productionEnAttente.length) {
       const p = e.productionEnAttente[0];

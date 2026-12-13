@@ -3,7 +3,7 @@
 // inflige des dégâts ordinaires).
 
 import { describe, expect, it } from 'vitest';
-import { appliquer, coutCarte, decksAutorises, deplacementsPossibles } from '../../src/moteur/partie.ts';
+import { appliquer, coutCarte, deplacementsPossibles } from '../../src/moteur/partie.ts';
 import { infliger } from '../../src/moteur/combat.ts';
 import { recalculer } from '../../src/moteur/derive.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
@@ -20,7 +20,7 @@ function avancer(etat: Etat, phase: Phase, joueur: IdJoueur): Etat {
     if (e.decision) throw new Error(`Choix inattendu : ${e.decision.consigne}`);
     const j = e.joueurActif;
     if (e.phase === 'pioche') {
-      e = jouer(e, e.pioche ? { type: 'garder_carte', joueur: j, index: 0 } : { type: 'choisir_deck', joueur: j, deck: decksAutorises(e, j)[0] });
+      e = jouer(e, e.pioche ? { type: 'garder_carte', joueur: j, index: 0 } : { type: 'piocher', joueur: j });
     } else if (e.phase === 'production') {
       const p = e.productionEnAttente[0];
       e = jouer(e, { type: 'choisir_production', joueur: j, batiment: p.batiment, deck: p.decks[0] });

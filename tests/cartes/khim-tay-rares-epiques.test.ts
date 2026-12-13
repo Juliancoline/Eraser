@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { modele } from '../../src/moteur/cartes.ts';
 import { recalculer } from '../../src/moteur/derive.ts';
 import {
-  appliquer, ciblesPossibles, coutCarte, decksAutorises, deplacementsPossibles, joueurAttendu, raisonNePeutPasActiver,
+  appliquer, ciblesPossibles, coutCarte, deplacementsPossibles, joueurAttendu, raisonNePeutPasActiver,
 } from '../../src/moteur/partie.ts';
 import { vuePour } from '../../src/moteur/vue.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
@@ -19,7 +19,7 @@ function passerJusqua(e: Etat, phase: Phase, joueur: IdJoueur): Etat {
     if (e.decision) throw new Error(`Choix inattendu : ${e.decision.consigne}`);
     const j = joueurAttendu(e);
     if (e.phase === 'pioche') {
-      e = jouer(e, e.pioche ? { type: 'garder_carte', joueur: j, index: 0 } : { type: 'choisir_deck', joueur: j, deck: decksAutorises(e, j)[0] });
+      e = jouer(e, e.pioche ? { type: 'garder_carte', joueur: j, index: 0 } : { type: 'piocher', joueur: j });
     } else if (e.phase === 'production') {
       const p = e.productionEnAttente[0];
       e = jouer(e, { type: 'choisir_production', joueur: j, batiment: p.batiment, deck: p.decks[0] });
@@ -37,7 +37,7 @@ function passerJusqua(e: Etat, phase: Phase, joueur: IdJoueur): Etat {
 function production(e: Etat): { dollars: number; khim_tay: number; etat: Etat } {
   e = passerJusqua(e, 'pioche', 0);
   const avant = structuredClone(e.joueurs[0]);
-  e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
+  e = jouer(e, { type: 'piocher', joueur: 0 });
   return { dollars: e.joueurs[0].dollars - avant.dollars, khim_tay: e.joueurs[0].faveurs.khim_tay - avant.faveurs.khim_tay, etat: e };
 }
 
@@ -330,7 +330,7 @@ describe('Khim Tay : cartes rares', () => {
     let e = positionVide('jeu');
     const slaviri = poserBatiment(e, 'khim-tay-sanctuaire-des-voiles', 0, 5, 2);
     e = passerJusqua(e, 'pioche', 0);
-    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
+    e = jouer(e, { type: 'piocher', joueur: 0 });
     expect(e.phase).toBe('production');
     expect(e.productionEnAttente).toEqual([{ batiment: slaviri.uid, valeur: 2, decks: ['khim_tay', 'filitus'] }]);
     const avant = e.joueurs[0].faveurs.filitus;
@@ -358,7 +358,7 @@ describe('Khim Tay : cartes rares', () => {
     let e = positionVide('jeu');
     const cite = poserBatiment(e, 'khim-tay-carrefour-des-destins', 0, 2, 3);
     e = passerJusqua(e, 'pioche', 0);
-    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
+    e = jouer(e, { type: 'piocher', joueur: 0 });
     expect(e.productionEnAttente).toEqual([{ batiment: cite.uid, valeur: 3, decks: ['khim_tay', 'renanda'] }]);
     const avant = e.joueurs[0].faveurs.renanda;
     e = jouer(e, { type: 'choisir_production', joueur: 0, batiment: cite.uid, deck: 'renanda' });
@@ -646,16 +646,19 @@ describe('Khim Tay : cartes épiques', () => {
     expect(pion(f, mien.uid)).toMatchObject({ atk: mien.atk + 2, pv: mien.pv + 2 });
   });
 
-  it("khim-tay-eclipse (Éclipse) : plus personne ne peut piocher dans le deck choisi, jusqu'à la fin de la partie", () => {
+  it("khim-tay-eclipse (Éclipse) : sans effet depuis que chaque joueur pioche dans son propre deck (question pour Julian)", () => {
     let { etat: e } = jouerCarte(positionVide('jeu'), 'khim-tay-eclipse'); // 2 Khim Tay + 2 Héra + 2 Renanda
     expect(e.joueurs[0].faveurs).toMatchObject({ khim_tay: 0, hera: 0, renanda: 0 });
-    e = choisir(e, option(e, { deck: 'filitus' }));
-    for (let i = 0; i < 3; i++) {
+    while (e.decision) e = choisir(e, 0);
+    for (let i = 0; i < 2; i++) {
       e = passerJusqua(e, 'pioche', 1);
-      refus(e, { type: 'choisir_deck', joueur: 1, deck: 'filitus' });
+      const main1 = e.joueurs[1].main.length;
+      e = jouer(e, { type: 'piocher', joueur: 1 });
+      expect(e.joueurs[1].main).toHaveLength(main1 + 1);
       e = passerJusqua(e, 'pioche', 0);
-      refus(e, { type: 'choisir_deck', joueur: 0, deck: 'filitus' });
-      expect(decksAutorises(e, 0)).toEqual(['khim_tay', 'hera', 'renanda']);
+      const main0 = e.joueurs[0].main.length;
+      e = jouer(e, { type: 'piocher', joueur: 0 });
+      expect(e.joueurs[0].main).toHaveLength(main0 + 1);
     }
   });
 

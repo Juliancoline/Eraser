@@ -1,4 +1,4 @@
-// Parties complètes jouées par une IA, pour mesurer l'équilibrage : chaque camp pioche dans le ou les decks qu'on lui
+// Parties complètes jouées par une IA, pour mesurer l'équilibrage : chaque camp pioche dans le deck qu'on lui
 // attribue, joue ses cartes, ses actifs, ses déplacements et ses attaques avec les règles par défaut (tour libre,
 // Empereurs, bâtiments, quêtes), jusqu'à la mort d'un vrai Empereur ou la limite de tours.
 //
@@ -17,23 +17,17 @@
 import { MODELES } from '../moteur/cartes.ts';
 import { ciblesBatiments, ciblesPions, destinations, estImmobilise } from '../moteur/geometrie.ts';
 import {
-  appliquer, attaquesMax, casesDePose, ciblesPossibles, colonnesLibres, coutCarte, creerPartie, decksAutorises, deplacementsPossibles,
+  appliquer, attaquesMax, casesDePose, ciblesPossibles, colonnesLibres, coutCarte, creerPartie, deplacementsPossibles,
   joueurAttendu, peutPayer, piocheARester, raisonNePeutPasActiver,
 } from '../moteur/partie.ts';
 import { DECKS, ErreurRegle } from '../moteur/types.ts';
 import type { Action, Batiment, Case, Deck, DeckConstruit, Etat, IdJoueur, Modele, Pion } from '../moteur/types.ts';
-import { reglesDecksConstruits } from '../moteur/regles.ts';
-import { creerAlea } from './duel.ts';
+import { creerAlea } from './commun.ts';
 
 export interface OptionsPartieIA {
   graine: number;
-  /** Decks où pioche chaque joueur (un ou plusieurs ; avec plusieurs, le deck de chaque pioche est tiré au sort). */
-  decks: [Deck[], Deck[]];
-  /**
-   * Mode « un deck par joueur » : la composition du deck de chaque joueur (ids de modèles, un par exemplaire). Les
-   * decks de `decks` disent alors seulement quelles faveurs chaque joueur préfère.
-   */
-  decksConstruits?: [DeckConstruit, DeckConstruit];
+  /** Le deck de chaque joueur (ids de modèles, un par exemplaire, et sa divinité). */
+  decks: [DeckConstruit, DeckConstruit];
   /** Joueur qui commence ; tiré par la graine si absent. */
   premier?: IdJoueur;
   /** Nombre maximum de tours de joueur avant la partie nulle (80 par défaut : 40 chacun). */
@@ -99,7 +93,7 @@ const valeurBatiment = (b: Batiment) => 2 + b.niveau * 2 + b.pv * 0.15;
 function valeurRessources(e: Etat, j: IdJoueur): number {
   const r = e.joueurs[j];
   const faveurs = DECKS.reduce((n, d) => n + Math.min(r.faveurs[d], 12), 0);
-  return Math.min(r.dollars, 15) * 0.5 + faveurs * 0.5 + r.rerolls * 0.3 + r.main.length * 0.8;
+  return Math.min(r.dollars, 15) * 0.5 + faveurs * 0.5 + r.main.length * 0.8;
 }
 
 /** Dégâts que les pions de `camp` pourraient infliger au prochain tour à chaque pion adverse (en se déplaçant d'abord). */
@@ -165,14 +159,14 @@ export function noter(e: Etat, j: IdJoueur): number {
 
 // ---------------------------------------------------------------- choix sans essai : pioche, défausse, placement
 
-/** Intérêt d'une carte pour un joueur qui pioche dans `mesDecks` : peut-il la payer un jour, combien de temps faut-il ? */
+/** Intérêt d'une carte pour un joueur dont le deck demande les faveurs de `mesDecks` : peut-il la payer un jour, combien de temps faut-il ? */
 function interetCarte(e: Etat, j: IdJoueur, m: Modele, mesDecks: Deck[]): number {
   const r = e.joueurs[j];
   let manque = Math.max(0, m.coutDollars - r.dollars);
   for (const [d, n] of Object.entries(m.coutFaveurs) as [Deck, number | 'X'][]) {
     const besoin = n === 'X' ? 1 : n;
     if (r.faveurs[d] >= besoin) continue;
-    if (!mesDecks.includes(d)) return -10; // des faveurs d'un deck où je ne pioche pas : injouable
+    if (!mesDecks.includes(d)) return -10; // des faveurs qu'aucune carte de mon deck ne demande : injouable
     manque += (besoin - r.faveurs[d]) * mesDecks.length;
   }
   const rarete = m.rarete === 'Épique' ? 3 : m.rarete === 'Rare' ? 2 : 1;
@@ -183,7 +177,15 @@ function interetCarte(e: Etat, j: IdJoueur, m: Modele, mesDecks: Deck[]): number
 
 // ---------------------------------------------------------------- essais
 
+/** decks : divinités dont chaque joueur cherche les faveurs (celle de son deck et celles que ses cartes demandent). */
 interface Contexte { decks: [Deck[], Deck[]]; alea: () => number; essais: number }
+
+/** Divinités dont les cartes de ce deck demandent des faveurs, celle du deck d'abord. */
+export function divinitesDuDeck(deck: DeckConstruit): Deck[] {
+  const vues = new Set<Deck>([deck.divinite]);
+  for (const id of deck.cartes) for (const d of Object.keys(MODELES.get(id)?.coutFaveurs ?? {}) as Deck[]) if (DECKS.includes(d)) vues.add(d);
+  return [...vues];
+}
 
 /** Copie de travail : sans l'historique (inutile aux essais) et avec un autre dé que celui de la partie. */
 const copieDEssai = (e: Etat): Etat => ({ ...e, historique: [], hasard: (e.hasard ^ 0x9e3779b9) >>> 0 });
@@ -302,11 +304,9 @@ function prochaineAction(e: Etat, j: IdJoueur, ctx: Contexte): Action {
   const r = e.joueurs[j];
   if (e.decision) return { type: 'choisir', joueur: j, option: e.decision.options.length > 1 ? meilleurChoix(copieDEssai(e), j, ctx, 1).option : 0 };
   if (e.pioche) {
+    // Scan : la carte la plus intéressante parmi celles regardées.
     const notes = e.pioche.cartes.map((c) => interetCarte(e, j, MODELES.get(c.modele)!, mesDecks));
-    const mieux = Math.max(...notes);
-    // Une Prière si aucune des cartes regardées n'est jouable avec mes decks.
-    if (mieux < 0 && r.rerolls > 0) return { type: 'relancer', joueur: j };
-    return { type: 'garder_carte', joueur: j, index: notes.indexOf(mieux) };
+    return { type: 'garder_carte', joueur: j, index: notes.indexOf(Math.max(...notes)) };
   }
   if (e.phase === 'placement') {
     // Les deux Empereurs sur la rangée du fond, à des colonnes tirées au sort.
@@ -323,17 +323,12 @@ function prochaineAction(e: Etat, j: IdJoueur, ctx: Contexte): Action {
     const tri = [...r.main].sort((a, b) => interetCarte(e, j, MODELES.get(a.modele)!, mesDecks) - interetCarte(e, j, MODELES.get(b.modele)!, mesDecks));
     return { type: 'defausser', joueur: j, cartes: tri.slice(0, Math.max(0, r.main.length - e.options.tailleMainMax)).map((c) => c.uid) };
   }
-  if (e.construits?.mulligan[j]) {
+  if (e.construits.mulligan[j]) {
     // Mulligan : les cartes trop chères pour les premiers tours (plus de 4 en tout) retournent dans le deck.
     const chere = (id: string) => { const m = MODELES.get(id)!; return m.coutDollars + Object.values(m.coutFaveurs).reduce<number>((t, v) => t + (typeof v === 'number' ? v : 2), 0) > 4; };
     return { type: 'mulligan', joueur: j, cartes: r.main.filter((c) => chere(c.modele)).map((c) => c.uid) };
   }
-  if (e.phase === 'pioche_depart' || piocheARester(e)) {
-    const permis = decksAutorises(e, j);
-    const miens = permis.filter((d) => mesDecks.includes(d));
-    const choix = miens.length ? miens : permis;
-    if (choix.length) return { type: 'choisir_deck', joueur: j, deck: choix[Math.floor(ctx.alea() * choix.length)] };
-  }
+  if (e.phase === 'pioche' || piocheARester(e)) return { type: 'piocher', joueur: j };
   if (ctx.essais >= ESSAIS_PAR_TOUR) return { type: 'passer', joueur: j };
   const base = copieDEssai(e);
   const depart = noter(e, j);
@@ -349,9 +344,9 @@ function prochaineAction(e: Etat, j: IdJoueur, ctx: Contexte): Action {
 
 export function jouerPartieIA(o: OptionsPartieIA): ResultatPartieIA {
   const toursMax = o.toursMax ?? TOURS_MAX;
-  const ctx: Contexte = { decks: o.decks, alea: creerAlea(o.graine * 7919 + 101), essais: 0 };
+  const ctx: Contexte = { decks: [divinitesDuDeck(o.decks[0]), divinitesDuDeck(o.decks[1])], alea: creerAlea(o.graine * 7919 + 101), essais: 0 };
   const premier = o.premier === undefined ? {} : { premierJoueur: o.premier };
-  let e = creerPartie({ graine: o.graine, options: o.decksConstruits ? reglesDecksConstruits(o.decksConstruits, premier) : premier });
+  let e = creerPartie({ graine: o.graine, options: { decksConstruits: o.decks, ...premier } });
   const jouees: [string[], string[]] = [[], []];
   let tour = e.tour, actif = e.joueurActif, refus = 0;
   for (let pas = 0; !e.resultat && e.tour <= toursMax && pas < 6000; pas++) {

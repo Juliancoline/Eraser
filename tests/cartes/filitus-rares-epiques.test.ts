@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { modele } from '../../src/moteur/cartes.ts';
 import { pionEn } from '../../src/moteur/geometrie.ts';
 import {
-  appliquer, casesDePose, ciblesPossibles, coutCarte, decksAutorises, deplacementsPossibles, joueurAttendu, raisonNePeutPasActiver,
+  appliquer, casesDePose, ciblesPossibles, coutCarte, deplacementsPossibles, joueurAttendu, raisonNePeutPasActiver,
 } from '../../src/moteur/partie.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Carte, Etat, IdJoueur } from '../../src/moteur/types.ts';
@@ -25,7 +25,7 @@ function passerJusqua(e: Etat, phase: Etat['phase'], joueur: IdJoueur): Etat {
     const j = joueurAttendu(e);
     if (e.decision) throw new Error(`Choix inattendu : ${e.decision.consigne}`);
     if (e.phase === 'pioche') {
-      if (!e.pioche) e = jouer(e, { type: 'choisir_deck', joueur: j, deck: decksAutorises(e, j)[0] });
+      if (!e.pioche) e = jouer(e, { type: 'piocher', joueur: j });
       else e = jouer(e, { type: 'garder_carte', joueur: j, index: 0 });
     } else if (e.phase === 'production') {
       const p = e.productionEnAttente[0];
@@ -45,7 +45,7 @@ function jusquaProduction(e: Etat): Etat {
   for (let garde = 0; garde < 40 && !(e.phase === 'production' && e.joueurActif === 0); garde++) {
     const j = joueurAttendu(e);
     if (e.phase === 'pioche') {
-      if (!e.pioche) e = jouer(e, { type: 'choisir_deck', joueur: j, deck: decksAutorises(e, j)[0] });
+      if (!e.pioche) e = jouer(e, { type: 'piocher', joueur: j });
       else e = jouer(e, { type: 'garder_carte', joueur: j, index: 0 });
     } else e = jouer(e, { type: 'passer', joueur: j });
   }
@@ -156,11 +156,9 @@ describe('Cartes rares de Filitus', () => {
     g1.pv = 2; g2.pv = 2; ennemi.pv = 2;
     expect(modele('filitus-abbesse-de-filitus')).toMatchObject({ atk: 1, pv: 5 });
     const taille = e.joueurs[0].main.length;
-    const dessus = e.decks.renanda[0];
+    const dessus = e.construits.piles[0][0]!;
     e = jouer(e, { type: 'activer', joueur: 0, source: g1.uid });
     expect(pion(e, g1.uid)!.pv).toBe(4);
-    expect(e.decision?.joueur).toBe(0); // choix du deck
-    e = repondre(e, { deck: 'renanda' });
     expect(e.joueurs[0].main).toHaveLength(taille + 1);
     expect(e.joueurs[0].main.at(-1)).toEqual(dessus);
     // Deuxième soin du même tour : pas de pioche.
@@ -399,15 +397,14 @@ describe('Cartes rares de Filitus', () => {
     e = passerJusqua(passerJusqua(e, 'jeu', 1), 'jeu', 0);
     expect(e.joueurs[0].dollars).toBe(avant + 1 + 3);
     e = passerJusqua(e, 'actifs', 0);
-    e.decks.filitus = [carte('f1', 'filitus-chevalier'), carte('f2', 'filitus-hospice-de-filitus'), carte('f3', 'filitus-jardin-du-cloitre')];
+    e.construits.piles[0] = [carte('f1', 'filitus-chevalier'), carte('f2', 'filitus-hospice-de-filitus'), carte('f3', 'filitus-jardin-du-cloitre')];
     e.joueurs[0].dollars = 2;
     erreur(e, { type: 'activer', joueur: 0, source: m.uid });
     e.joueurs[0].dollars = 4;
     e = jouer(e, { type: 'activer', joueur: 0, source: m.uid });
-    e = repondre(e, { deck: 'filitus' });
     expect(e.joueurs[0].dollars).toBe(1);
     expect(e.joueurs[0].main.at(-1)).toEqual(carte('f2', 'filitus-hospice-de-filitus'));
-    expect(e.decks.filitus.map((c) => c.uid)).toEqual(['f1', 'f3']);
+    expect(e.construits.piles[0].map((c) => c.uid)).toEqual(['f1', 'f3']);
   });
 
   it('filitus-archives-du-cloitre (Mer des Hommes) : produit 1 / 2 / 3 faveurs Filitus ou Khim Tay ; actif, défaussez une carte pour en faire défausser une au hasard à votre adversaire', () => {

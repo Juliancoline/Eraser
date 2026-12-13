@@ -21,8 +21,7 @@ function passerJusqua(e: Etat, phase: Etat['phase'], joueur: 0 | 1, evenements: 
   for (let garde = 0; garde < 40 && !(e.phase === phase && e.joueurActif === joueur); garde++) {
     const j = e.joueurActif;
     if (e.phase === 'pioche') {
-      const deck = DECKS.find((d) => e.decks[d].length)!;
-      e = avec(e, e.pioche ? { type: 'garder_carte', joueur: j, index: 0 } : { type: 'choisir_deck', joueur: j, deck }, evenements);
+      e = avec(e, e.pioche ? { type: 'garder_carte', joueur: j, index: 0 } : { type: 'piocher', joueur: j }, evenements);
     } else e = avec(e, { type: 'passer', joueur: j }, evenements);
   }
   expect(e.phase).toBe(phase);
@@ -208,12 +207,11 @@ describe('Cartes universelles', () => {
     adverse.pv = 1;
     e.joueurs[0].dollars = 1;
     const uid = donnerCarte(e, 0, 'universelles-bandages-de-campagne');
-    const dessus = e.decks.hera[0];
+    const dessus = e.construits.piles[0][0]!;
     const taille = e.joueurs[0].main.length;
     let apres = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
     expect(apres.decision?.options).toHaveLength(3); // ses deux Empereurs et son pion, jamais un pion adverse
     apres = jouer(apres, { type: 'choisir', joueur: 0, option: option(apres, { pion: vrai.uid }) });
-    apres = jouer(apres, { type: 'choisir', joueur: 0, option: option(apres, { deck: 'hera' }) });
     expect(apres.decision).toBeNull();
     expect(pion(apres, vrai.uid)!.pv).toBe(4);
     expect(pion(apres, faux.uid)!.pv).toBe(4);
@@ -224,11 +222,11 @@ describe('Cartes universelles', () => {
     expect(apres.joueurs[0].cimetiere.at(-1)?.uid).toBe(uid);
     // Sur un pion allié.
     let e3 = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    e3 = jouer(e3, { type: 'choisir', joueur: 0, option: option(e3, { pion: garde.uid }) }, { type: 'choisir', joueur: 0, option: 0 });
+    e3 = jouer(e3, { type: 'choisir', joueur: 0, option: option(e3, { pion: garde.uid }) });
     expect(pion(e3, garde.uid)!.pv).toBe(4);
     // Le soin ne dépasse pas les PV maximum.
     let e2 = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    e2 = jouer(e2, { type: 'choisir', joueur: 0, option: option(e2, { pion: faux.uid }) }, { type: 'choisir', joueur: 0, option: 0 });
+    e2 = jouer(e2, { type: 'choisir', joueur: 0, option: option(e2, { pion: faux.uid }) });
     expect(pion(e2, faux.uid)!.pv).toBe(5);
   });
 

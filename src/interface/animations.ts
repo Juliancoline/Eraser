@@ -316,14 +316,11 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
         break;
       }
       case 'gain': {
-        const k = `${ev.joueur}:${ev.ressource === 'reroll' ? 'rerolls' : ev.ressource}`;
+        const k = `${ev.joueur}:${ev.ressource}`;
         if (!delaiRessource.has(k)) delaiRessource.set(k, t);
         if (ev.source && !sourceRessource.has(k)) sourceRessource.set(k, ev.source);
         break;
       }
-      case 'relance':
-        delaiRessource.set(`${ev.joueur}:rerolls`, t);
-        break;
       case 'elimination':
         mort = Math.max(mort, t);
         t += d(120);
@@ -364,7 +361,8 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
         continue;
       }
       const deck = origineCarte.get(uid);
-      const pile = deck ? app.querySelector(`.pile.deck-${deck}`)?.getBoundingClientRect() : null;
+      // La carte vient du deck de son joueur (la pile « à moi » de la colonne de droite).
+      const pile = deck ? (app.querySelector('.pile.a-moi') ?? app.querySelector(`.pile.deck-${deck}`))?.getBoundingClientRect() : null;
       const de = pile ? centre(pile) : { x: r.left + r.width / 2, y: innerHeight + r.height };
       const c = centre(r);
       place.animate([
@@ -379,7 +377,7 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
   if (av) {
     for (const j of [0, 1] as IdJoueur[]) {
       const ra = av.joueurs[j], rb = vue.joueurs[j];
-      const diffs: [string, number][] = [['dollars', rb.dollars - ra.dollars], ...DECKS.map((d) => [d, rb.faveurs[d] - ra.faveurs[d]] as [string, number]), ['rerolls', rb.rerolls - ra.rerolls]];
+      const diffs: [string, number][] = [['dollars', rb.dollars - ra.dollars], ...DECKS.map((d) => [d, rb.faveurs[d] - ra.faveurs[d]] as [string, number])];
       for (const [cle, n] of diffs) {
         if (!n) continue;
         const k = `${j}:${cle}`;

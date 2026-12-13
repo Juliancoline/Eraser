@@ -24,7 +24,7 @@ const regleEffet = (id: string): string => effetSpecial(id)?.regle ?? '';
 
 // ---------------------------------------------------------------- aides d'écriture
 
-/** « 1 Prière », « 2 Prières ». */
+/** « 1 carte », « 2 cartes ». */
 const pl = (n: number, mot: string, pluriel = `${mot}s`): string => `${n} ${n > 1 ? pluriel : mot}`;
 
 /** « 2 PO » (Pièces d'Or). */
@@ -85,18 +85,20 @@ function butDuJeu(o: OptionsRegles): ChapitreLivret {
     titre: 'But du jeu',
     sousTitre: 'Éliminez le vrai Empereur adverse, caché derrière un leurre.',
     blocs: [
-      p('<b>ERASER</b> est un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs. Vous construisez votre armée pendant la partie, en piochant dans quatre decks partagés, et vous la menez sur un plateau de 8 × 8 cases.'),
+      p('<b>ERASER</b> est un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs. Chaque joueur apporte son deck, y pioche son armée pendant la partie et la mène sur un plateau de 8 × 8 cases.'),
       titre('Victoire'),
       p('Chaque joueur a deux Empereurs : le vrai et le <b>Faux-Empereur</b>, un leurre identique en tout. Vous seul savez lequel des vôtres est le vrai. Le joueur qui élimine le <b>vrai Empereur adverse</b> gagne la partie. Éliminer le Faux-Empereur ne change rien.'),
       note(phraseDoubleMort(o)),
-      titre('Les quatre decks'),
-      p('Les quatre decks sont publics et partagés : à chaque pioche, vous choisissez dans lequel piocher. Chacun est voué à une divinité et a son style de jeu.'),
-      tableau(['Deck', 'Style de jeu'],
+      titre('Votre deck'),
+      p(`Votre deck compte de ${o.tailleDeck.min} à ${o.tailleDeck.max} cartes, avec au plus ${pl(o.exemplairesParRarete.Commun ?? 3, 'exemplaire')} d'une carte commune, ${o.exemplairesParRarete.Rare ?? 2} d'une rare et ${o.exemplairesParRarete['Épique'] ?? 1} d'une épique. Vous choisissez aussi la <b>divinité</b> de votre deck : elle vous donne ${pl(o.faveurDiviniteParTour, 'faveur')} au début de chacun de vos tours.`),
+      p('Les cartes viennent de quatre divinités, chacune avec son style de jeu :'),
+      tableau(['Divinité', 'Style de jeu'],
         [NOMS_DECKS.khim_tay, 'Contrôle : vision, défausse, cimetière'],
         [NOMS_DECKS.hera, 'Agressif : cases infectées, sacrifices'],
         [NOMS_DECKS.filitus, 'Défensif : soins, Bouclier, bâtiments'],
         [NOMS_DECKS.renanda, 'Déplacements : repousser, attirer, pièges']),
-      p('Chaque deck contient aussi des cartes <b>universelles</b> : soldats, mercenaires et engins de siège, payés en Pièces d\'Or (PO).'),
+      p('Les cartes <b>universelles</b> (soldats, mercenaires et engins de siège) vont dans tous les decks et se paient en Pièces d\'Or (PO).'),
+      note('Six decks de départ sont proposés : un par divinité et deux duos. Vous pouvez aussi composer un deck libre.'),
       titre('Trois sortes de cartes'),
       liste(
         '<b>Pion</b> : une pièce posée sur le plateau, qui se déplace et attaque.',
@@ -109,14 +111,9 @@ function butDuJeu(o: OptionsRegles): ChapitreLivret {
 }
 
 function miseEnPlace(o: OptionsRegles): ChapitreLivret {
-  const faveur = o.faveurMainDepart && o.faveurALaPioche > 0 ? ` Chaque pioche rapporte ${pl(o.faveurALaPioche, 'faveur')} du deck choisi.` : '';
-  const relances = o.rerollsDepart > 0 ? ' Les Prières servent dès ce moment.' : '';
-  const main = o.piocheDepart === 'normale'
-    ? `Chaque joueur fait ensuite ${pl(o.cartesDepart, 'pioche normale', 'pioches normales')} : choisir un deck, regarder ses ${pl(o.cartesRegardees, 'première carte', 'premières cartes')}, en garder 1 et remettre les autres sous ce deck.${faveur}${relances}`
-    : `Chaque joueur prend ensuite ${pl(o.cartesDepart, 'carte')}, une à la fois : il choisit un deck et prend la carte du dessus.`;
-  const ordre = o.piocheDepartALaSuite
-    ? "Le premier joueur fait toutes ses pioches d'un coup, puis le second fait les siennes."
-    : 'Les joueurs piochent à tour de rôle, en commençant par le premier joueur.';
+  const mulligan = o.mulligan
+    ? ' Vous pouvez ensuite en remplacer autant que vous voulez, une seule fois chacune : les cartes écartées retournent dans votre deck, qui est mélangé, et vous en piochez autant.'
+    : '';
   const premier = o.premierJoueur === null ? 'Le premier joueur est tiré au sort. ' : '';
   return {
     titre: 'Mise en place',
@@ -129,12 +126,11 @@ function miseEnPlace(o: OptionsRegles): ChapitreLivret {
         '<b>Rangée de bâtiments</b> : hors du plateau, derrière votre rangée 1. Elle compte 8 emplacements, un par colonne.',
       ),
       titre('Ressources de départ'),
-      p(`Chaque joueur commence avec <b>${dollars(o.dollarsDepart)}</b> et <b>${pl(o.rerollsDepart, 'Prière')}</b>, sans faveur ni bâtiment.`),
+      p(`Chaque joueur commence avec <b>${dollars(o.dollarsDepart)}</b>, sans faveur ni bâtiment.`),
       titre('Placer les Empereurs'),
       p('Chaque joueur place ses deux Empereurs où il veut dans sa zone de déploiement. Seul lui sait lequel est le vrai.'),
       titre('Main de départ'),
-      p(main),
-      p(ordre),
+      p(`Chaque deck est mélangé, et chaque joueur en pioche ${pl(o.cartesDepart, 'carte')}.${mulligan}`),
       note(`${premier}Le joueur qui commence en second ne reçoit aucune compensation.`),
     ],
   };
@@ -142,8 +138,8 @@ function miseEnPlace(o: OptionsRegles): ChapitreLivret {
 
 function deroulement(o: OptionsRegles): ChapitreLivret {
   const pioche = o.piocheAvantTout
-    ? "Avant toute autre action, vous faites la pioche du tour : une seule par tour, tant qu'un deck peut être choisi."
-    : "Vous faites la pioche du tour au moment de votre choix : une seule par tour, tant qu'un deck peut être choisi.";
+    ? 'Avant toute autre action, vous piochez la carte du dessus de votre deck : une seule pioche par tour.'
+    : 'Au moment de votre choix, vous piochez la carte du dessus de votre deck : une seule pioche par tour.';
   return {
     titre: "Déroulement d'un tour",
     sousTitre: 'Un début automatique, la pioche, puis vos actions dans l\'ordre de votre choix.',
@@ -151,8 +147,8 @@ function deroulement(o: OptionsRegles): ChapitreLivret {
       p("Les joueurs jouent à tour de rôle. Un tour n'est pas découpé en étapes imposées : après son début et la pioche, vous enchaînez vos actions comme vous voulez."),
       titre('Début du tour'),
       liste(
-        `Vous gagnez <b>${dollars(o.gainParTour)}</b>.`,
-        'Les passifs « au début de votre tour » se déclenchent : production des bâtiments, Prières, etc.',
+        `Vous gagnez <b>${dollars(o.gainParTour)}</b> et <b>${pl(o.faveurDiviniteParTour, 'faveur')}</b> de la divinité de votre deck.`,
+        'Les passifs « au début de votre tour » se déclenchent : production des bâtiments, etc.',
       ),
       titre('La pioche'),
       p(`${pioche} Elle est décrite au chapitre « Pioche et ressources ».`),
@@ -166,37 +162,29 @@ function deroulement(o: OptionsRegles): ChapitreLivret {
       note('Un pion posé pendant le tour peut se déplacer et attaquer aussitôt.'),
       titre('Fin du tour'),
       p(`Vous déclarez la fin de votre tour. Si votre main dépasse ${pl(o.tailleMainMax, 'carte')}, vous défaussez jusqu'à ${o.tailleMainMax}. La main passe alors à l'adversaire.`),
-      note("Les PO, les faveurs et les Prières non dépensées se conservent d'un tour à l'autre."),
+      note("Les PO et les faveurs non dépensées se conservent d'un tour à l'autre."),
     ],
   };
 }
 
 function piocheEtRessources(o: OptionsRegles): ChapitreLivret {
-  const etapes = [
-    'Choisissez un des quatre decks. Un deck vide ne peut plus être choisi.',
-    `Regardez ses ${pl(o.cartesRegardees, 'première carte', 'premières cartes')}.`,
-    'Gardez-en 1 en main et remettez les autres sous ce deck.',
-  ];
-  if (o.faveurALaPioche > 0) etapes.push(`Vous gagnez <b>${pl(o.faveurALaPioche, 'faveur')}</b> du deck choisi.`);
-  const gainFaveurs = o.faveurALaPioche > 0 ? `+${o.faveurALaPioche} du deck choisi à la pioche du tour ; bâtiments` : 'Bâtiments';
   return {
     titre: 'Pioche et ressources',
-    sousTitre: 'Pièces d\'Or, faveurs et Prières : ce qui paie vos cartes.',
+    sousTitre: 'Pièces d\'Or et faveurs : ce qui paie vos cartes.',
     blocs: [
       titre('La pioche du tour'),
-      liste(...etapes),
-      titre('Prières'),
-      p(`Pendant que vous regardez les cartes d'une pioche, une Prière renvoie ces cartes sous le deck et en tire autant de nouvelles. Chaque joueur commence avec ${pl(o.rerollsDepart, 'Prière')} ; certains bâtiments en donnent au début du tour.`),
-      note('Le mot-clé <b>Scan</b> fait regarder 1 carte de plus, Prière comprise.'),
-      titre('Les trois ressources'),
+      p(`Chaque tour, vous piochez ${pl(o.cartesRegardees, 'carte')} du dessus de votre deck, sans choix.`),
+      note('Avec le mot-clé <b>Scan</b>, chaque carte piochée (pioche du tour ou effet) se choisit parmi 3 cartes du dessus de votre deck, plus 1 par autre source de Scan ; les autres passent sous le deck.'),
+      titre('Deck vide : la fatigue'),
+      p(`Quand votre deck est vide, vous ne piochez plus. Au début de chacun de vos tours, chacun de vos Empereurs subit alors ${pl(o.fatigue, 'dégât')}.`),
+      titre('Les deux ressources'),
       tableau(['Ressource', 'Vous en gagnez', 'Elle paie'],
         ['Pièces d\'Or (PO)', `+${o.gainParTour} au début de chaque tour ; bâtiments`, 'Bâtiments, améliorations, cartes universelles'],
-        ['Faveurs', gainFaveurs, 'Cartes des quatre decks'],
-        ['Prières', `${o.rerollsDepart} au départ ; certains bâtiments`, 'De nouvelles cartes à la pioche']),
-      p(`Il existe une sorte de faveurs par deck : faveurs ${NOMS_DECKS.khim_tay}, ${NOMS_DECKS.hera}, ${NOMS_DECKS.filitus} et ${NOMS_DECKS.renanda}. Une carte d'un deck se paie avec les faveurs de ce deck.`),
-      p("Les PO, les faveurs et les Prières non dépensées se conservent d'un tour à l'autre, sans plafond."),
+        ['Faveurs', `+${o.faveurDiviniteParTour} de la divinité de votre deck au début de chaque tour ; bâtiments`, 'Cartes des quatre divinités']),
+      p(`Il existe une sorte de faveurs par divinité : faveurs ${NOMS_DECKS.khim_tay}, ${NOMS_DECKS.hera}, ${NOMS_DECKS.filitus} et ${NOMS_DECKS.renanda}. Une carte se paie avec les faveurs de sa divinité ; une carte de plusieurs divinités, avec les faveurs de chacune.`),
+      p("Les PO et les faveurs non dépensées se conservent d'un tour à l'autre, sans plafond."),
       titre('Piocher par un effet'),
-      p("Quand un effet vous fait « piocher une carte », vous prenez la carte du dessus d'un deck au choix, sans en regarder plusieurs. Un deck vide ne peut plus être pioché, ni choisi par un effet de pioche."),
+      p("Quand un effet vous fait « piocher une carte », vous prenez la carte du dessus de votre deck. « Un deck au choix », « un deck aléatoire » ou « chacun des 4 decks » désignent toujours votre deck."),
     ],
   };
 }
@@ -211,10 +199,10 @@ function jouerDesCartes(o: OptionsRegles): ChapitreLivret {
     blocs: [
       titre('Ce que coûte une carte'),
       tableau(['Carte', 'Coût'],
-        ["Carte d'un deck", 'Faveurs de ce deck'],
-        ['Carte hybride', 'Faveurs de chaque deck indiqué'],
+        ["Carte d'une divinité", 'Faveurs de cette divinité'],
+        ['Carte de plusieurs divinités', 'Faveurs de chacune'],
         ['Carte universelle', 'PO seulement'],
-        ["Bâtiment d'un deck", 'PO ; Rare ou Épique : PO et faveurs']),
+        ['Bâtiment', 'PO ; Rare ou Épique : PO et faveurs']),
       note('Un coût « X » est choisi par le joueur.'),
       titre('Pions'),
       liste(
@@ -308,14 +296,13 @@ function actifsEtBatiments(o: OptionsRegles): ChapitreLivret {
         ['Commun', '1 PO', '5'],
         ['Rare', '3 ou 4 PO + 1 ou 2 faveurs', '10'],
         ['Épique', '5 PO + 5 faveurs', '15']),
-      note("Ce sont les coûts des bâtiments des quatre decks. Un bâtiment universel ne se paie qu'en PO : son coût est sur la carte."),
+      note("Ce sont les coûts des bâtiments des quatre divinités. Un bâtiment universel ne se paie qu'en PO : son coût est sur la carte."),
       titre('Produire et améliorer'),
       tableau(['Niveau', 'Production', 'Amélioration'],
         ['1', '1', '—'],
         ['2', '2', dollars(o.coutAmelioration[2])],
         ['3', '3', dollars(o.coutAmelioration[3])]),
-      p('La production a lieu au début de votre tour, avant la pioche : une Prière produite sert dès ce tour. Si un bâtiment produit des faveurs « au choix », vous choisissez le deck à ce moment.'),
-      note('Un bâtiment qui donne une Prière en donne 1 par tour, quel que soit son niveau.'),
+      p('La production a lieu au début de votre tour, avant la pioche. Si un bâtiment produit des faveurs « au choix », vous choisissez la divinité à ce moment.'),
       titre('Détruire un bâtiment'),
       p(`${o.batimentsAPortee ? 'Un pion peut attaquer un bâtiment adverse à sa portée : la rangée de bâtiments compte comme une rangée de plus.' : 'Un pion placé sur la dernière rangée du plateau, côté adverse, peut attaquer le bâtiment adverse de sa colonne.'} Les sorts et les effets peuvent aussi cibler les bâtiments. Détruit, un bâtiment va au cimetière de son propriétaire.`),
     ],
@@ -379,8 +366,8 @@ function glossaire(o: OptionsRegles): ChapitreLivret {
         ['Pion', 'Dans un effet, ce mot exclut les Empereurs, sauf mention « pion ou Empereur ».'],
         ['Jeton', "Pion invoqué par un effet. Ce n'est pas une carte : éliminé, il disparaît. Il compte comme un pion dans tous les comptages."],
         ['Pion bâtiment', 'Pion posé sur le plateau, souvent immobile ; certains occupent plusieurs cases en largeur.'],
-        ['Hybride', "Carte d'un seul deck, qui coûte des faveurs de chaque deck indiqué."],
-        ['Universelle', 'Carte présente dans les quatre decks, payée uniquement en PO.'],
+        ['Hybride', 'Carte de plusieurs divinités, qui coûte des faveurs de chacune.'],
+        ['Universelle', 'Carte sans divinité, qui peut aller dans tous les decks, payée uniquement en PO.'],
         ['Case infectée', regleEffet('case-infectee')],
         ['Perd X PV', "Dégâts ordinaires : Bouclier et Blindé s'appliquent."],
         ['Gain de PV', "Les PV gagnés n'ont pas de plafond."],

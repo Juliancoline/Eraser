@@ -11,7 +11,7 @@ import { deplacementsMax, limiteActifs, recalculer } from '../src/moteur/derive.
 import { casesPortee, ciblesBatiments, ciblesPions, destinations } from '../src/moteur/geometrie.ts';
 import { lireMouvement } from '../src/moteur/notation.ts';
 import {
-  appliquer, ciblesPossibles, decksAutorises, deplacementsPossibles, raisonNePeutPasActiver, raisonNePeutPasBouger,
+  appliquer, ciblesPossibles, deplacementsPossibles, raisonNePeutPasActiver, raisonNePeutPasBouger,
 } from '../src/moteur/partie.ts';
 import { etatPourIndices, vuePour } from '../src/moteur/vue.ts';
 import { bataille } from '../src/simulation/armees.ts';
@@ -43,7 +43,7 @@ function finirTour(etat: Etat): Etat {
   const j = e.joueurActif;
   const tour = e.tour;
   while (e.tour === tour && !e.decision && !e.resultat) {
-    if (e.phase === 'pioche') e = jouer(e, { type: 'choisir_deck', joueur: j, deck: decksAutorises(e, j)[0] }, { type: 'garder_carte', joueur: j, index: 0 });
+    if (e.phase === 'pioche') e = jouer(e, { type: 'piocher', joueur: j });
     else e = jouer(e, { type: 'passer', joueur: j });
   }
   return e;
@@ -54,7 +54,7 @@ function jusquA(etat: Etat, phase: Etat['phase']): Etat {
   let e = etat;
   const j = e.joueurActif;
   while (e.phase !== phase) {
-    if (e.phase === 'pioche') e = jouer(e, { type: 'choisir_deck', joueur: j, deck: decksAutorises(e, j)[0] }, { type: 'garder_carte', joueur: j, index: 0 });
+    if (e.phase === 'pioche') e = jouer(e, { type: 'piocher', joueur: j });
     else e = jouer(e, { type: 'passer', joueur: j });
     if (e.joueurActif !== j) throw new Error(`Phase « ${phase} » jamais atteinte.`);
   }
@@ -341,62 +341,51 @@ describe('Faveurs au hasard et valeurs au hasard', () => {
   });
 });
 
-// ---------------------------------------------------------------- 5. pioche dans un deck au hasard
+// ---------------------------------------------------------------- 5. pioche par un effet
 
-describe('Pioche dans un deck au hasard', () => {
-  it('un tirage par carte, parmi les decks où le joueur a le droit de piocher', () => {
+describe('Pioche par un effet : toujours dans son propre deck', () => {
+  it('« un deck aléatoire » : les cartes du dessus de son deck, sans choix', () => {
     const e = positionVide('jeu');
-    e.decks.renanda = [];
-    for (const deck of ['hera', 'filitus'] as const) {
-      e.modificateurs.push({ id: `interdit-${deck}`, cible: { joueur: 0 }, effet: { genre: 'interdire_deck', deck }, source: 'test', joueur: 1, expire: null });
-    }
+    const dessus = e.construits.piles[0].slice(0, 3);
     const r = appliquerEffets(e, 0, [{ brique: 'piocher', nombre: 3, deck: 'aleatoire' }]);
     const pioches = r.evenements.filter((ev) => ev.type === 'pioche_effet');
     expect(pioches).toHaveLength(3);
-    expect(pioches.every((ev) => ev.type === 'pioche_effet' && ev.deck === 'khim_tay' && ev.joueur === 0)).toBe(true);
-    expect(r.etat.joueurs[0].main).toHaveLength(e.joueurs[0].main.length + 3);
+    expect(pioches.every((ev) => ev.type === 'pioche_effet' && ev.joueur === 0)).toBe(true);
+    expect(r.etat.joueurs[0].main.slice(-3)).toEqual(dessus);
     expect(r.etat.decision).toBeNull(); // aucun choix de deck n'est demandé
   });
 
-  it('plusieurs cartes viennent de decks différents selon les tirages', () => {
-    const decks = new Set<string>();
-    for (let i = 0; i < 20; i++) {
-      const e = positionVide('jeu');
-      e.hasard = 500 + 104729 * i;
-      const r = appliquerEffets(e, 0, [{ brique: 'piocher', nombre: 2, deck: 'aleatoire' }]);
-      for (const ev of r.evenements) if (ev.type === 'pioche_effet') decks.add(ev.deck);
-    }
-    expect([...decks].sort()).toEqual([...DECKS].sort());
+  it('« chacun des 4 decks » : 4 cartes de son deck', () => {
+    const e = positionVide('jeu');
+    const r = appliquerEffets(e, 0, [{ brique: 'piocher', nombre: 1, deck: 'tous' }]);
+    expect(r.etat.joueurs[0].main).toHaveLength(e.joueurs[0].main.length + 4);
   });
 
-  it("joueur « adversaire » ou « tous » : chacun pioche, avec ses propres interdits", () => {
+  it("joueur « adversaire » ou « tous » : chacun pioche dans son deck", () => {
     const e = positionVide('jeu');
-    for (const deck of ['khim_tay', 'hera', 'filitus'] as const) {
-      e.modificateurs.push({ id: `interdit-${deck}`, cible: { joueur: 1 }, effet: { genre: 'interdire_deck', deck }, source: 'test', joueur: 0, expire: null });
-    }
     const tous = appliquerEffets(e, 0, [{ brique: 'piocher', nombre: 1, deck: 'aleatoire', joueur: 'tous' }]);
     expect(tous.etat.joueurs[0].main).toHaveLength(e.joueurs[0].main.length + 1);
     expect(tous.etat.joueurs[1].main).toHaveLength(e.joueurs[1].main.length + 1);
-    expect(tous.evenements).toContainEqual(expect.objectContaining({ type: 'pioche_effet', joueur: 1, deck: 'renanda' }));
+    expect(tous.etat.joueurs[1].main.at(-1)).toEqual(e.construits.piles[1][0]);
     const adv = appliquerEffets(e, 0, [{ brique: 'piocher', nombre: 2, deck: 'aleatoire', joueur: 'adversaire' }]);
     expect(adv.etat.joueurs[0].main).toHaveLength(e.joueurs[0].main.length);
     expect(adv.etat.joueurs[1].main).toHaveLength(e.joueurs[1].main.length + 2);
   });
 
-  it('sans deck où piocher, rien ne se passe', () => {
+  it('sans carte dans son deck, rien ne se passe', () => {
     const e = positionVide('jeu');
-    e.decks = { khim_tay: [], hera: [], filitus: [], renanda: [] };
+    e.construits.piles = [[], []];
     const r = appliquerEffets(e, 0, [{ brique: 'piocher', nombre: 2, deck: 'aleatoire' }]);
     expect(r.etat.joueurs[0].main).toHaveLength(e.joueurs[0].main.length);
   });
 
-  it('« chercher » dans un deck au hasard, et pose gratuite du pion trouvé', () => {
+  it('« chercher » dans son deck, et pose gratuite du pion trouvé', () => {
     const e = positionVide('jeu');
-    e.decks = { khim_tay: [], hera: [{ uid: 'c-sort', modele: 'universelles-bandages-de-campagne' }, { uid: 'c-pion', modele: SOLDAT }], filitus: [], renanda: [] };
+    e.construits.piles[0] = [{ uid: 'c-sort', modele: 'universelles-bandages-de-campagne' }, { uid: 'c-pion', modele: SOLDAT }];
     let s = appliquerEffets(e, 0, [{ brique: 'chercher', deck: 'aleatoire', filtre: { categorie: 'Pion' }, destination: 'pose_gratuite' }]).etat;
     s = choisir(s, option(s, { case: { x: 6, y: 1 } }));
     expect(s.pions.find((p) => p.modele === SOLDAT)).toMatchObject({ x: 6, y: 1, proprietaire: 0, carte: { uid: 'c-pion' } });
-    expect(s.decks.hera.map((c) => c.uid)).toEqual(['c-sort']);
+    expect(s.construits.piles[0].map((c) => c.uid)).toEqual(['c-sort']);
     expect(s.joueurs[0].main).toHaveLength(e.joueurs[0].main.length);
   });
 });
@@ -559,12 +548,12 @@ describe('Déclencheur « subit_degats »', () => {
     const duelliste = poser(e, GARDE, 1, 4, 7);
     donnerMotCle(e, duelliste, 'Riposte');
     const b = poserBatiment(e, BATIMENT, 1, 3);
-    donnerCapacite(e, b, { declencheur: 'subit_degats', effets: [{ brique: 'gagner', ressource: 'reroll', valeur: 1 }] });
-    const dollars = e.joueurs[0].dollars, relances = e.joueurs[1].rerolls;
+    donnerCapacite(e, b, { declencheur: 'subit_degats', effets: [{ brique: 'gagner', ressource: 'faveur', deck: 'renanda', valeur: 1 }] });
+    const dollars = e.joueurs[0].dollars, renanda = e.joueurs[1].faveurs.renanda;
     let s = jouer(e, { type: 'attaquer', joueur: 0, pion: attaquant.uid, cible: { pion: duelliste.uid } });
     expect(s.joueurs[0].dollars).toBe(dollars + 1);
     s = appliquerEffets(s, 0, [{ brique: 'infliger', cible: { qui: 'tous', objet: 'batiment', camp: 'adverse' }, valeur: 1 }]).etat;
-    expect(s.joueurs[1].rerolls).toBe(relances + 1);
+    expect(s.joueurs[1].faveurs.renanda).toBe(renanda + 1);
   });
 });
 
@@ -726,7 +715,7 @@ describe('Actif utilisable plusieurs fois par tour (utilisations_par_tour)', () 
 
 describe('Deux actifs sur un même pion', () => {
   const premier: Capacite = { declencheur: 'actif', cout: { dollars: 1 }, effets: [{ brique: 'gagner', ressource: 'faveur', deck: 'khim_tay', valeur: 1 }] };
-  const second: Capacite = { declencheur: 'actif', cout: { faveurs: { hera: 2 } }, condition: { atk_min: 5 }, effets: [{ brique: 'gagner', ressource: 'reroll', valeur: 1 }] };
+  const second: Capacite = { declencheur: 'actif', cout: { faveurs: { hera: 2 } }, condition: { atk_min: 5 }, effets: [{ brique: 'gagner', ressource: 'faveur', deck: 'renanda', valeur: 1 }] };
 
   function position() {
     const e = positionVide('actifs');
@@ -759,7 +748,7 @@ describe('Deux actifs sur un même pion', () => {
 
     fixerStats(e, p, { atk: 5 });
     s = jouer(e, { type: 'activer', joueur: 0, source: p.uid, capacite: 1 });
-    expect(s.joueurs[0]).toMatchObject({ dollars: 3, faveurs: { khim_tay: 0, hera: 0 }, rerolls: e.joueurs[0].rerolls + 1 });
+    expect(s.joueurs[0]).toMatchObject({ dollars: 3, faveurs: { khim_tay: 0, hera: 0, renanda: e.joueurs[0].faveurs.renanda + 1 } });
     expect(() => appliquer(s, { type: 'activer', joueur: 0, source: p.uid, capacite: 0 })).toThrow(/déjà utilisé/);
   });
 
@@ -799,7 +788,7 @@ describe('Coût « X faveurs » borné (x_min, x_max)', () => {
 });
 
 describe('Limite d\'actifs de bâtiment relevée par une aura (limite_actifs)', () => {
-  const actif: Capacite = { declencheur: 'actif', effets: [{ brique: 'gagner', ressource: 'reroll', valeur: 1 }] };
+  const actif: Capacite = { declencheur: 'actif', effets: [{ brique: 'gagner', ressource: 'faveur', deck: 'renanda', valeur: 1 }] };
 
   function position() {
     const e = positionVide('actifs', { actifsPionsParTour: 1, actifsBatimentsParTour: 1 });
@@ -821,7 +810,7 @@ describe('Limite d\'actifs de bâtiment relevée par une aura (limite_actifs)', 
     expect(raisonNePeutPasActiver(s, batiments[0].uid)).toMatch(/déjà utilisé/);
     s = activer(activer(s, batiments[1].uid), batiments[2].uid);
     expect(s.actifsDuTour.batiments).toBe(3);
-    expect(s.joueurs[0].rerolls).toBe(e.joueurs[0].rerolls + 3);
+    expect(s.joueurs[0].faveurs.renanda).toBe(e.joueurs[0].faveurs.renanda + 3);
     expect(raisonNePeutPasActiver(s, batiments[3].uid)).toMatch(/3 actifs de bâtiments déjà utilisés/);
     // Sans la carte, on retombe à un actif de bâtiment par tour.
     const sans = structuredClone(s);

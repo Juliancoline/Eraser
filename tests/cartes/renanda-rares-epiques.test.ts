@@ -18,7 +18,7 @@ function jusqua(e: Etat, phase: Phase, joueur: IdJoueur): Etat {
     const j = e.joueurActif;
     let a: Action;
     if (e.phase === 'pioche') {
-      a = e.pioche ? { type: 'garder_carte', joueur: j, index: 0 } : { type: 'choisir_deck', joueur: j, deck: DECKS.find((d) => e.decks[d].length)! };
+      a = e.pioche ? { type: 'garder_carte', joueur: j, index: 0 } : { type: 'piocher', joueur: j };
     } else if (e.phase === 'production') {
       const p = e.productionEnAttente[0];
       a = { type: 'choisir_production', joueur: j, batiment: p.batiment, deck: p.decks[0] };
@@ -596,13 +596,10 @@ describe('Renanda : cartes épiques', () => {
     e = jouerCarte(e, 'renanda-rouage-sacre');
     const main = e.joueurs[0].main.length;
     e = jouerCarte(e, 'renanda-poudre-noire'); // +2 ATK puis une pioche, deux fois
-    e = choisir(e, option(e, { deck: 'hera' }));
-    e = choisir(e, option(e, { deck: 'filitus' }));
     expect(pion(e, allie.uid)!.atk).toBe(6);
     expect(e.joueurs[0].main).toHaveLength(main + 2);
     // Le sort suivant n'est joué qu'une fois.
     e = jouerCarte(e, 'renanda-poudre-noire');
-    e = choisir(e, option(e, { deck: 'hera' }));
     expect(pion(e, allie.uid)!.atk).toBe(8);
   });
 

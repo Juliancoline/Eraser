@@ -7,7 +7,7 @@ import { MODELES } from '../src/moteur/cartes.ts';
 import { appliquer, casesDePose, colonnesLibres } from '../src/moteur/partie.ts';
 import { QUETES } from '../src/moteur/quetes.ts';
 import type { ModeleQuete } from '../src/moteur/quetes.ts';
-import { optionsSauvegardees, REGLES_PAR_DEFAUT } from '../src/moteur/regles.ts';
+import { REGLES_PAR_DEFAUT } from '../src/moteur/regles.ts';
 import { DECKS, ErreurRegle } from '../src/moteur/types.ts';
 import type { Action, Etat, Evenement, IdJoueur, Modele, OptionsRegles } from '../src/moteur/types.ts';
 import { evenementsPour, vuePour } from '../src/moteur/vue.ts';
@@ -75,7 +75,7 @@ describe('Quêtes', () => {
     }
     // Les cartes Récompense ne sont dans aucun deck.
     const e = position();
-    const dansLesDecks = DECKS.flatMap((d) => e.decks[d]).filter((c) => MODELES.get(c.modele)?.recompense);
+    const dansLesDecks = e.construits.piles.flat().filter((c) => MODELES.get(c.modele)?.recompense);
     expect(dansLesDecks).toEqual([]);
   });
 
@@ -162,7 +162,7 @@ describe('Quêtes', () => {
     expect(vuePour(r.etat, 0).quetes).toEqual([]);
   });
 
-  it('sans l\'option, aucune quête ; une partie sauvegardée avant les quêtes se rejoue sans', () => {
+  it('sans l\'option, aucune quête', () => {
     registre.set(QUETE_TEST.id, QUETE_TEST);
     const s: Suite = { etat: position({ quetes: null }), evenements: [] };
     for (const c of QUETE_TEST.cartes) jouerDepuisLaMain(s, 0, c.modele);
@@ -170,8 +170,6 @@ describe('Quêtes', () => {
     expect(recompensesEnMain(s.etat, 0)).toEqual([]);
     expect(s.etat.quetes).toBeUndefined();
     expect(REGLES_PAR_DEFAUT.quetes).toBe('joueur');
-    expect(optionsSauvegardees({}).quetes).toBeNull();
-    expect(optionsSauvegardees({ quetes: 'joueur' }).quetes).toBe('joueur');
   });
 });
 

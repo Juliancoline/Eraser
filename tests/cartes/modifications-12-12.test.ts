@@ -30,7 +30,7 @@ function avancer(e: Etat, phase: Phase, joueur: IdJoueur): Etat {
   for (let garde = 0; garde < 60 && !e.resultat && !(e.phase === phase && e.joueurActif === joueur && !e.decision); garde++) {
     if (e.decision) { e = choisir(e, 0); continue; }
     const j = e.joueurActif;
-    if (e.phase === 'pioche') e = jouer(e, e.pioche ? { type: 'garder_carte', joueur: j, index: 0 } : { type: 'choisir_deck', joueur: j, deck: e.construits!.divinites[j] });
+    if (e.phase === 'pioche') e = jouer(e, e.pioche ? { type: 'garder_carte', joueur: j, index: 0 } : { type: 'piocher', joueur: j });
     else e = jouer(e, { type: 'passer', joueur: j });
   }
   return e;
@@ -48,7 +48,7 @@ describe('Pioche et Scan en mode « un deck par joueur » (règle du 12/12/2026)
     poserBatiment(e, 'khim-tay-bibliotheque-interdite', 0, 1); // Scan aussi
     expect(cartesAPiocher(e, 0)).toBe(4);
     fixerDeck(e, 0, ['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-archer', 'khim-tay-mur', 'hera-guerrier', 'hera-archer']);
-    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'khim_tay' });
+    e = jouer(e, { type: 'piocher', joueur: 0 });
     expect(e.pioche!.cartes.map((c) => c.modele)).toEqual(['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-archer', 'khim-tay-mur']);
     e = jouer(e, { type: 'garder_carte', joueur: 0, index: 2 });
     expect(mainDe(e, 0)).toEqual(['khim-tay-archer']);
@@ -374,10 +374,9 @@ describe('Production des anciens bâtiments à Prière : 1 / 2 / 3 PO', () => {
     poser(e, 'empereur', 0, 3, 0, 'vrai'); poser(e, 'empereur', 1, 3, 7, 'vrai');
     poserBatiment(e, id, 0, 2, 2);
     e = avancer(e, 'jeu', 1);
-    const avant = { po: e.joueurs[0].dollars, prieres: e.joueurs[0].rerolls };
+    const avant = { po: e.joueurs[0].dollars };
     e = avancer(e, 'jeu', 0);
     expect(e.joueurs[0].dollars - avant.po).toBe(e.options.gainParTour + 2);
-    expect(e.joueurs[0].rerolls).toBe(avant.prieres);
   });
 
   it('filitus-remparts-de-la-cite : soigne aussi vos bâtiments de 2 PV au début du tour', () => {

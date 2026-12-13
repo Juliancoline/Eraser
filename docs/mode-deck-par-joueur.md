@@ -1,6 +1,8 @@
-# Mode « un deck par joueur »
+# Un deck par joueur
 
-Demande de Julian du 12/12/2026 : préparer, à côté du jeu actuel (4 decks partagés), un mode où chaque joueur construit son deck et ne pioche que dans le sien. Le mode actuel ne change pas ; le nouveau est une option de règle (`decksConstruits`).
+Demande de Julian du 12/12/2026 : préparer, à côté du jeu à 4 decks partagés, un mode où chaque joueur construit son deck et ne pioche que dans le sien (option de règle `decksConstruits`).
+
+Depuis le 13/12/2026 (étape 2 du passage au jeu de cartes à collectionner, décision de Julian du 12/12/2026 au soir), c'est le seul mode de jeu : le jeu à 4 decks partagés et les Prières ont été retirés du moteur, de l'interface, des simulations et des tests. Ce document en garde l'histoire : les sections « Cartes à revoir » décrivent l'état d'avant la révision de Julian.
 
 ## Règles en place dans le moteur
 
@@ -10,19 +12,18 @@ Règles de la demande de Julian et de ses réponses du 12/12/2026.
 | --- | --- | --- |
 | Construction | Chaque joueur construit son deck : de 60 à 80 cartes, 3 exemplaires au plus d'une même carte commune, 2 d'une rare, 1 d'une épique. Aucune autre limite : nombre de divinités, d'épiques ou de cartes universelles libres. | `decksConstruits`, `tailleDeck`, `exemplairesParRarete` |
 | Divinité | À la création du deck, le joueur choisit une divinité. Il gagne 1 faveur de cette divinité au début de chacun de ses tours. Elle donne aussi le dos de ses cartes. | `faveurDiviniteParTour` |
-| Faveurs à la pioche | Aucune : ni à la pioche du tour, ni à la main de départ. Les autres faveurs viennent des bâtiments et des effets des cartes. | `faveurALaPioche: 0`, `faveurMainDepart: false` |
+| Faveurs à la pioche | Aucune : ni à la pioche du tour, ni à la main de départ. Les autres faveurs viennent des bâtiments et des effets des cartes. | — |
 | Decks | Chaque joueur ne pioche que dans son deck, mélangé au début de la partie. | — |
 | Main de départ | 5 cartes, piochées après le placement des Empereurs. | `cartesDepart: 5` |
 | Mulligan | Libre, une fois : le joueur choisit les cartes de sa main à remplacer (aucune, certaines ou toutes). Elles retournent dans le deck, qui est mélangé, puis il en pioche autant. Chaque carte ne se remplace qu'une fois. Le premier joueur décide d'abord, puis le second. | `mulligan` |
 | Pioche du tour | 1 carte, prise sur le dessus de son deck, à chaque tour, premier tour du premier joueur compris. | `cartesRegardees: 1` |
-| Prière | Pendant la pioche, une Prière met la carte piochée sous le deck et la remplace par la suivante. | — |
 | Scan | Règle de Julian du 12/12/2026 au soir : chaque carte piochée (pioche du tour ou effet) est choisie parmi 3 cartes du dessus du deck, plus 1 par autre source de Scan ; les autres passent sous le deck. (D'abord : 2 cartes au lieu d'1.) | — |
 | Deck vide | Fatigue : au début de chacun de ses tours, chacun de ses Empereurs subit 1 dégât (dégât ordinaire : Bouclier et Blindé s'appliquent, comme pour « perd 1 PV »). La fatigue peut faire perdre la partie. | `fatigue` |
 | Effets de pioche | « Un deck au choix », « un deck aléatoire », « le deck Héra » ou « chacun des 4 decks » désignent toujours le deck du joueur. « 1 carte de chacun des 4 decks » donne 4 cartes. | — |
 
-`reglesDecksConstruits([{ cartes, divinite }, { cartes, divinite }])` (`src/moteur/regles.ts`) donne ces réglages d'un coup. L'IA des simulations sait jouer ce mode : `jouerPartieIA({ …, decksConstruits })`. Tests : `tests/deck-par-joueur.test.ts`.
+Ces règles sont les valeurs par défaut de `src/moteur/regles.ts` ; une partie se crée avec `creerPartie({ graine, options: { decksConstruits: [deckA, deckB] } })` (`deckDepart(id)` de `src/moteur/decks-depart.ts` donne un deck de départ). L'IA des simulations les joue : `jouerPartieIA({ graine, decks: [deckA, deckB] })`. Tests : `tests/deck-par-joueur.test.ts`.
 
-L'interface ne propose pas encore ce mode : le choix des decks dans le salon viendra avec les six decks de départ (ci-dessous).
+Interface (13/12/2026) : chaque joueur choisit son deck dans le salon (ou les deux decks pour « Jouer seul ») parmi les six decks de départ et un deck libre qu'il compose dans le navigateur ; écran du mulligan après le placement des Empereurs ; pioche du tour d'un clic sur son deck (choix parmi les cartes regardées avec Scan). Les Prières n'existent plus.
 
 ## Réponses de Julian (12/12/2026)
 
@@ -31,7 +32,7 @@ L'interface ne propose pas encore ce mode : le choix des decks dans le salon vie
 3. Mulligan libre : chaque carte peut être remplacée une seule fois.
 4. Le premier joueur pioche à son premier tour.
 5. Deck vide : fatigue, les Empereurs perdent 1 PV au début du tour.
-6. Le nouveau sens des Prières et de Scan convient.
+6. Le nouveau sens des Prières et de Scan convient. (Les Prières ont ensuite été retirées, le 12/12/2026 au soir.)
 
 ## Six decks de départ (12/12/2026)
 
@@ -54,7 +55,7 @@ Choix communs aux six :
 - Quelques cartes universelles dans chacun : Bandages, Corvée des bâtisseurs, et selon le deck Garde du corps, Mercenaire, Marché, Catapulte, Bélier de siège.
 - Laissées de côté exprès : les cartes « sans effet » de la liste ci-dessous, Désespoir, Assassin royal, Cité de Sang et Possession (les plus fortes de la liste « Plus fortes »), et les cartes à trois divinités.
 
-Les six decks joués entre eux par l'IA (`npm run decks-depart -- 10 1` : 10 parties par affiche, 210 parties, 31 tours par joueur en moyenne, 46 % arrêtées à la limite de 40 tours chacun ; à 10 parties par affiche, un pourcentage peut se tromper de 30 points) :
+Les six decks joués entre eux par l'IA le 12/12/2026 (avec l'ancien outil `npm run decks-depart -- 10 1`, remplacé depuis par `npm run tournoi`, dont le rapport est `docs/simulations-decks.md` : 10 parties par affiche, 210 parties, 31 tours par joueur en moyenne, 46 % arrêtées à la limite de 40 tours chacun ; à 10 parties par affiche, un pourcentage peut se tromper de 30 points) :
 
 | Deck | Victoires - défaites |
 | --- | --- |
@@ -89,7 +90,7 @@ Elles agissent sur le choix du deck à la pioche, qui n'existe plus. Elles se jo
 | Interdit | Khim Tay, Rare, sort | Choisissez un deck : votre adversaire ne peut pas y piocher pendant ses 2 prochains tours. |
 | Éclipse | Khim Tay, Épique, sort | Choisissez un deck : plus personne ne peut y piocher jusqu'à la fin de la partie. |
 
-Il faut leur donner un autre effet, ou les réserver au mode à 4 decks.
+Il faut leur donner un autre effet, ou les réserver au mode à 4 decks. Julian a refait L'ère de Filitus, L'ère d'Héra et Interdit le 12/12/2026 au soir ; Éclipse reste sans effet (13/12/2026).
 
 ### Texte à réécrire : « deck au choix », « deck aléatoire », « chacun des 4 decks » (12)
 
@@ -133,7 +134,7 @@ Savoir multiple (« piochez 1 carte par type de faveur que vous possédez ») fo
 
 ### Sens changé par la pioche d'une seule carte (8)
 
-Elles fonctionnent avec les règles « Prière » et « Scan » décrites plus haut, mais rapportent moins qu'avec la pioche de 3 cartes.
+Elles fonctionnent avec la règle « Scan » décrite plus haut, mais rapportent moins qu'avec la pioche de 3 cartes. Les Prières ont été retirées depuis, et les cinq bâtiments à Prière refaits par Julian (1 / 2 / 3 PO, Marché à actifs).
 
 | Carte | Deck | Ce qu'elle donne |
 | --- | --- | --- |

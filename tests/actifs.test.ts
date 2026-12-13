@@ -6,9 +6,9 @@ import { appliquer, raisonNePeutPasActiver } from '../src/moteur/partie.ts';
 import { REGLES_PAR_DEFAUT } from '../src/moteur/regles.ts';
 import { vuePour } from '../src/moteur/vue.ts';
 import type { Etat } from '../src/moteur/types.ts';
-import { donnerCarte, jouer, partieLancee, poser, poserBatiment, TEMOIN } from './aide.ts';
+import { donnerCarte, jouer, mainsDe3, partieLancee, poser, poserBatiment, TEMOIN } from './aide.ts';
 
-const partie = () => partieLancee(1, { tourLibre: true, actifsPionsParTour: 1, actifsBatimentsParTour: 1 });
+const partie = () => mainsDe3(partieLancee(1, { tourLibre: true, actifsPionsParTour: 1, actifsBatimentsParTour: 1 }));
 const activer = (e: Etat, source: string) => {
   let s = jouer(e, { type: 'activer', joueur: 0, source });
   while (s.decision) s = jouer(s, { type: 'choisir', joueur: s.decision.joueur, option: 0 });
@@ -28,7 +28,7 @@ describe('Actifs par tour', () => {
     const golem2 = poser(e, 'filitus-golem-de-pierre', 0, 1, 1);
     const caserne1 = poserBatiment(e, 'universelles-caserne', 0, 0);
     const caserne2 = poserBatiment(e, 'universelles-caserne', 0, 1);
-    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
+    e = jouer(e, { type: 'piocher', joueur: 0 });
     expect(raisonNePeutPasActiver(e, golem1.uid)).toBeNull();
     e = activer(e, golem1.uid);
     expect(e.actifsDuTour).toEqual({ pions: 1, batiments: 0 });
@@ -43,9 +43,9 @@ describe('Actifs par tour', () => {
     expect(vuePour(e, 0).actifsDuTour).toEqual({ pions: 1, batiments: 1 });
     // Au tour suivant du joueur 0, les compteurs repartent de zéro.
     e = jouer(e, { type: 'passer', joueur: 0 });
-    e = jouer(e, { type: 'choisir_deck', joueur: 1, deck: 'hera' }, { type: 'garder_carte', joueur: 1, index: 0 }, { type: 'passer', joueur: 1 });
+    e = jouer(e, { type: 'piocher', joueur: 1 }, { type: 'passer', joueur: 1 });
     expect(e.actifsDuTour).toEqual({ pions: 0, batiments: 0 });
-    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
+    e = jouer(e, { type: 'piocher', joueur: 0 });
     expect(raisonNePeutPasActiver(e, golem2.uid)).toBeNull();
     expect(raisonNePeutPasActiver(e, caserne2.uid)).toBeNull();
   });
@@ -54,14 +54,14 @@ describe('Actifs par tour', () => {
     let e = partieLancee(1, { tourLibre: true });
     const golem1 = poser(e, 'filitus-golem-de-pierre', 0, 0, 1);
     const golem2 = poser(e, 'filitus-golem-de-pierre', 0, 1, 1);
-    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
+    e = jouer(e, { type: 'piocher', joueur: 0 });
     e = activer(e, golem1.uid);
     expect(raisonNePeutPasActiver(e, golem2.uid)).toBeNull();
   });
 
   it('les sorts n\'ont pas de limite par tour', () => {
     let e = partie();
-    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
+    e = jouer(e, { type: 'piocher', joueur: 0 });
     e.joueurs[0].dollars = 20;
     poser(e, TEMOIN, 0, 0, 1);
     for (let i = 0; i < 3; i++) {
@@ -101,16 +101,11 @@ describe('Pions bâtiments', () => {
   it('un actif dont on ne peut pas payer le coût n\'est pas utilisable (l\'interface ne le fait pas briller)', () => {
     let e = partie();
     const caserne = poserBatiment(e, 'universelles-caserne', 0, 0); // actif : 2 PO
-    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 });
+    e = jouer(e, { type: 'piocher', joueur: 0 });
     e.joueurs[0].dollars = 1;
     expect(raisonNePeutPasActiver(e, caserne.uid)).toMatch(/Ressources insuffisantes/);
     expect(() => appliquer(e, { type: 'activer', joueur: 0, source: caserne.uid })).toThrow(/Ressources insuffisantes/);
     e.joueurs[0].dollars = 2;
     expect(raisonNePeutPasActiver(e, caserne.uid)).toBeNull();
-  });
-
-  it('une partie sauvegardée avant ces règles les garde (pas de limite d\'actifs, pions bâtiments en zone de déploiement)', async () => {
-    const { optionsSauvegardees } = await import('../src/moteur/regles.ts');
-    expect(optionsSauvegardees({ tourLibre: true })).toMatchObject({ actifsPionsParTour: null, actifsBatimentsParTour: null, rangeesPionsBatiments: null });
   });
 });

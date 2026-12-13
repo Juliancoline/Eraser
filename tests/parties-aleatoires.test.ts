@@ -6,8 +6,9 @@ import {
   appliquer, casesDePose, ciblesPossibles, colonnesLibres, creerPartie, deplacementsPossibles, joueurAttendu, rejouer,
 } from '../src/moteur/partie.ts';
 import { MODELES } from '../src/moteur/cartes.ts';
+import { DECKS_DEPART, deckDepart } from '../src/moteur/decks-depart.ts';
 import { DECKS, ErreurRegle, type Action, type Etat, type IdJoueur } from '../src/moteur/types.ts';
-import { creerAlea } from '../src/simulation/duel.ts';
+import { creerAlea } from '../src/simulation/commun.ts';
 
 function hasard(alea: () => number) {
   return {
@@ -23,7 +24,7 @@ function actionAuHasard(e: Etat, h: ReturnType<typeof hasard>, essais: number): 
     const n = e.decision.options.length;
     return { type: 'choisir', joueur: j, option: e.decision.facultatif && h.entier(5) === 0 ? -1 : h.entier(Math.max(1, n)) };
   }
-  if (e.pioche) return h.entier(6) === 0 && e.joueurs[j].rerolls ? { type: 'relancer', joueur: j } : { type: 'garder_carte', joueur: j, index: h.entier(e.pioche.cartes.length) };
+  if (e.pioche) return { type: 'garder_carte', joueur: j, index: h.entier(e.pioche.cartes.length) };
   if (e.phase === 'placement') {
     const rangees = j === 0 ? [0, 1] : [6, 7];
     const c = () => ({ x: h.entier(8), y: h.un(rangees)! });
@@ -33,7 +34,7 @@ function actionAuHasard(e: Etat, h: ReturnType<typeof hasard>, essais: number): 
     const prod = e.productionEnAttente[0];
     return { type: 'choisir_production', joueur: j, batiment: prod.batiment, deck: h.un(prod.decks)! };
   }
-  if (e.phase === 'pioche_depart') return { type: 'choisir_deck', joueur: j, deck: h.un(DECKS)! };
+  if (e.phase === 'pioche_depart') return { type: 'mulligan', joueur: j, cartes: e.joueurs[j].main.filter(() => h.entier(3) === 0).map((c) => c.uid) };
   if (e.phase === 'defausse') {
     const main = e.joueurs[j].main;
     return { type: 'defausser', joueur: j, cartes: main.slice(0, Math.max(0, main.length - e.options.tailleMainMax)).map((c) => c.uid) };
@@ -41,7 +42,7 @@ function actionAuHasard(e: Etat, h: ReturnType<typeof hasard>, essais: number): 
   if (essais > 60) return { type: 'passer', joueur: j };
   const mes = e.pions.filter((p) => p.proprietaire === j);
   switch (h.entier(9)) {
-    case 0: return { type: 'choisir_deck', joueur: j, deck: h.un(DECKS)! };
+    case 0: return { type: 'piocher', joueur: j };
     case 1: case 2: {
       const carte = h.un(e.joueurs[j].main);
       if (!carte) break;
@@ -76,13 +77,15 @@ function actionAuHasard(e: Etat, h: ReturnType<typeof hasard>, essais: number): 
       break;
     }
   }
-  return h.entier(25) === 0 ? { type: 'passer', joueur: j } : { type: 'choisir_deck', joueur: j, deck: h.un(DECKS)! };
+  return h.entier(25) === 0 ? { type: 'passer', joueur: j } : { type: 'piocher', joueur: j };
 }
 
 function partieAuHasard(graine: number, toursMax = 30): { etat: Etat; appliquees: number } {
   const alea = creerAlea(graine * 7919 + 13);
   const h = hasard(alea);
-  let e = creerPartie({ graine, options: { bacASable: true } });
+  // Deux decks de départ, différents selon la graine.
+  const decks = [deckDepart(DECKS_DEPART[graine % DECKS_DEPART.length]!.id), deckDepart(DECKS_DEPART[(graine * 5 + 1) % DECKS_DEPART.length]!.id)] as const;
+  let e = creerPartie({ graine, options: { bacASable: true, decksConstruits: [...decks] } });
   // Des ressources abondantes, pour que les cartes soient jouées souvent.
   const toutes = Object.fromEntries(DECKS.map((d) => [d, 25]));
   for (const pour of [0, 1] as const) e = appliquer(e, { type: 'bac_a_sable', joueur: pour, ordre: { op: 'ressources', pour, dollars: 25, faveurs: toutes } }).etat;

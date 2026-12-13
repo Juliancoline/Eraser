@@ -2,7 +2,7 @@
 // avec l'interprétation retenue dans le champ « question ») produit bien dans le moteur ce que la carte annonce.
 
 import { describe, expect, it } from 'vitest';
-import { appliquer, coutCarte, decksAutorises } from '../../src/moteur/partie.ts';
+import { appliquer, coutCarte } from '../../src/moteur/partie.ts';
 import { pionEn } from '../../src/moteur/geometrie.ts';
 import { vuePour } from '../../src/moteur/vue.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
@@ -34,7 +34,7 @@ function avancer(etat: Etat, phase: Phase, joueur: IdJoueur): Etat {
     if (e.decision) throw new Error(`Choix inattendu : ${e.decision.consigne}`);
     const j = e.joueurActif;
     if (e.phase === 'pioche') {
-      e = jouer(e, e.pioche ? { type: 'garder_carte', joueur: j, index: 0 } : { type: 'choisir_deck', joueur: j, deck: decksAutorises(e, j)[0] });
+      e = jouer(e, e.pioche ? { type: 'garder_carte', joueur: j, index: 0 } : { type: 'piocher', joueur: j });
     } else if (e.phase === 'production') {
       const p = e.productionEnAttente[0];
       e = jouer(e, { type: 'choisir_production', joueur: j, batiment: p.batiment, deck: p.decks[0] });
@@ -309,17 +309,13 @@ describe('Cartes rares du deck Héra', () => {
     s.phase = 'combat';
     s.joueurActif = 1;
     const main = s.joueurs[0].main.length;
-    const dessus = s.decks.renanda[0];
+    const dessus = s.construits.piles[0][0]!;
     s = jouer(s, { type: 'attaquer', joueur: 1, pion: a1.uid, cible: { pion: faux0.uid } });
     expect(pion(s, faux0.uid)!.pv).toBe(3);
-    expect(s.decision?.joueur).toBe(0);
-    s = choisir(s, option(s, { deck: 'renanda' }));
     expect(s.joueurs[0].main).toHaveLength(main + 1);
     expect(s.joueurs[0].main.at(-1)).toEqual(dessus);
     // Chaque blessure fait piocher : le passif est permanent et n'a pas de limite par tour.
     s = jouer(s, { type: 'attaquer', joueur: 1, pion: a2.uid, cible: { pion: faux0.uid } });
-    expect(s.decision?.joueur).toBe(0);
-    s = choisir(s, option(s, { deck: 'hera' }));
     expect(s.joueurs[0].main).toHaveLength(main + 2);
     // L'autre Empereur n'a pas reçu le passif.
     s = jouer(s, { type: 'attaquer', joueur: 1, pion: a3.uid, cible: { pion: vrai0.uid } });

@@ -6,13 +6,16 @@ import { appliquer, joueurAttendu, piocheARester, raisonNePeutPasActiver } from 
 import { vuePour } from '../src/moteur/vue.ts';
 import { ErreurRegle } from '../src/moteur/types.ts';
 import type { Action, Etat } from '../src/moteur/types.ts';
-import { donnerCarte, jouer, jouerAvec, partieLancee, poser, poserBatiment, TEMOIN } from './aide.ts';
+import { donnerCarte, jouer, jouerAvec, mainsDe3, partieLancee, poser, poserBatiment, TEMOIN } from './aide.ts';
 
 const erreur = (etat: Etat, action: Action, message?: RegExp) => expect(() => appliquer(etat, action)).toThrow(message ?? ErreurRegle);
 const pion = (e: Etat, uid: string) => e.pions.find((p) => p.uid === uid);
 
-/** Partie en tour libre, tour 1 du joueur 0 (pioche permise à tout moment : option piocheAvantTout désactivée, voir tests/relances.test.ts). */
-const partieLibre = () => partieLancee(1, { tourLibre: true });
+/**
+ * Partie en tour libre, tour 1 du joueur 0 (pioche permise à tout moment : option piocheAvantTout désactivée).
+ * Mains de 3 cartes, pour finir des tours sans défausse.
+ */
+const partieLibre = (): Etat => mainsDe3(partieLancee(1, { tourLibre: true }));
 
 describe('Tour libre', () => {
   it('commence le tour par le gain et la production, puis laisse la pioche à faire', () => {
@@ -26,7 +29,7 @@ describe('Tour libre', () => {
   it('la production des bâtiments a lieu au début du tour, avant la pioche', () => {
     let e = partieLibre();
     poserBatiment(e, 'universelles-caserne', 1, 2);
-    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 }, { type: 'passer', joueur: 0 });
+    e = jouer(e, { type: 'piocher', joueur: 0 }, { type: 'passer', joueur: 0 });
     expect(e).toMatchObject({ joueurActif: 1, phase: 'jeu', piocheFaite: false });
     expect(e.joueurs[1].dollars).toBe(2 + 1 + 1); // départ, gain, Caserne
   });
@@ -46,10 +49,8 @@ describe('Tour libre', () => {
     expect(e.pions.filter((p) => p.modele === 'universelles-mercenaire' && p.proprietaire === 0)).toHaveLength(2);
     e = jouer(e, { type: 'activer', joueur: 0, source: mage.uid });
     if (e.decision) e = jouer(e, { type: 'choisir', joueur: 0, option: 0 });
-    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'filitus' });
-    expect(e.pioche?.cartes).toHaveLength(3);
-    e = jouer(e, { type: 'garder_carte', joueur: 0, index: 0 });
-    expect(e).toMatchObject({ phase: 'jeu', piocheFaite: true });
+    e = jouer(e, { type: 'piocher', joueur: 0 });
+    expect(e).toMatchObject({ phase: 'jeu', piocheFaite: true, pioche: null });
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: merc.uid, cible: { pion: ennemi.uid } });
     expect(pion(e, ennemi.uid)).toBeUndefined();
     e = jouer(e, { type: 'ameliorer', joueur: 0, batiment: caserne.uid });
@@ -63,11 +64,13 @@ describe('Tour libre', () => {
   it('la pioche est obligatoire avant la fin du tour, et unique', () => {
     let e = partieLibre();
     erreur(e, { type: 'passer', joueur: 0 }, /Piochez/);
-    e = jouer(e, { type: 'choisir_deck', joueur: 0, deck: 'renanda' });
+    poser(e, 'khim-tay-oracle-de-l-empire', 0, 5, 1); // Scan : la carte se choisit parmi 3
+    e = jouer(e, { type: 'piocher', joueur: 0 });
+    expect(e.pioche?.cartes).toHaveLength(3);
     // Pendant la pioche, rien d'autre ne peut se faire.
     erreur(e, { type: 'passer', joueur: 0 }, /Gardez/);
     e = jouer(e, { type: 'garder_carte', joueur: 0, index: 2 });
-    erreur(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, /déjà pioché/);
+    erreur(e, { type: 'piocher', joueur: 0 }, /déjà pioché/);
     expect(piocheARester(e)).toBe(false);
     e = jouer(e, { type: 'passer', joueur: 0 });
     expect(e.joueurActif).toBe(1);
@@ -75,14 +78,14 @@ describe('Tour libre', () => {
 
   it('sans deck à piocher, le tour peut finir sans pioche', () => {
     const e = partieLibre();
-    e.decks = { khim_tay: [], hera: [], filitus: [], renanda: [] };
+    e.construits.piles = [[], []];
     expect(piocheARester(e)).toBe(false);
     expect(jouer(e, { type: 'passer', joueur: 0 }).joueurActif).toBe(1);
   });
 
   it('un pion qui a attaqué n\'utilise plus son actif, et inversement ; il peut se déplacer après son actif', () => {
     let e = partieLibre();
-    e.decks = { khim_tay: [], hera: [], filitus: [], renanda: [] };
+    e.construits.piles = [[], []];
     const mage = poser(e, 'khim-tay-mage-de-la-mort', 0, 7, 0);
     const autreMage = poser(e, 'khim-tay-mage-de-la-mort', 0, 5, 1);
     poser(e, 'jeton-araignee', 1, 6, 2);
@@ -96,7 +99,7 @@ describe('Tour libre', () => {
 
   it('les actifs « pour ce tour » deviennent utiles : la Tour attaque deux fois après son actif', () => {
     let e = partieLibre();
-    e.decks = { khim_tay: [], hera: [], filitus: [], renanda: [] };
+    e.construits.piles = [[], []];
     const tour = poser(e, 'khim-tay-tour', 0, 3, 1);
     const cible = poser(e, TEMOIN, 1, 3, 5);
     const r = jouerAvec(e, { type: 'activer', joueur: 0, source: tour.uid });
@@ -107,7 +110,7 @@ describe('Tour libre', () => {
 
   it('impose la défausse au-delà de 5 cartes quand le joueur finit son tour', () => {
     let e = partieLibre();
-    e.decks = { khim_tay: [], hera: [], filitus: [], renanda: [] };
+    e.construits.piles = [[], []];
     while (e.joueurs[0].main.length < 7) donnerCarte(e, 0, 'hera-saignee');
     e = jouer(e, { type: 'passer', joueur: 0 });
     expect(e.phase).toBe('defausse');
@@ -124,21 +127,21 @@ describe('Tour libre', () => {
     // adverses, gardé dans le moteur, est armé ici directement pour le prochain tour adverse.
     e.marionnettes = { lanceur: 0, tour: e.tour + 1, fini: false };
     e = jouer(e,
-      { type: 'choisir_deck', joueur: 0, deck: 'hera' }, { type: 'garder_carte', joueur: 0, index: 0 },
+      { type: 'piocher', joueur: 0 },
       { type: 'passer', joueur: 0 });
     // Tour du joueur 1 : le lanceur joue d'abord.
     expect(e).toMatchObject({ joueurActif: 1, phase: 'jeu' });
     expect(joueurAttendu(e)).toBe(0);
-    erreur(e, { type: 'choisir_deck', joueur: 0, deck: 'hera' }, /Marionnettes/);
+    erreur(e, { type: 'piocher', joueur: 0 }, /Marionnettes/);
     erreur(e, { type: 'jouer_carte', joueur: 0, carte: e.joueurs[0].main[0].uid }, /Marionnettes/);
-    erreur(e, { type: 'choisir_deck', joueur: 1, deck: 'hera' });
+    erreur(e, { type: 'piocher', joueur: 1 });
     e = jouer(e, { type: 'deplacer', joueur: 0, pion: a.uid, vers: { x: 2, y: 5 } });
     e = jouer(e, { type: 'passer', joueur: 0 });
     // L'adversaire reprend la main : il pioche, attaque, mais ne se déplace plus.
     expect(joueurAttendu(e)).toBe(1);
     erreur(e, { type: 'deplacer', joueur: 1, pion: b.uid, vers: { x: 5, y: 5 } });
     e = jouer(e, { type: 'attaquer', joueur: 1, pion: a.uid, cible: { pion: cible.uid } });
-    e = jouer(e, { type: 'choisir_deck', joueur: 1, deck: 'hera' }, { type: 'garder_carte', joueur: 1, index: 0 }, { type: 'passer', joueur: 1 });
+    e = jouer(e, { type: 'piocher', joueur: 1 }, { type: 'passer', joueur: 1 });
     expect(e.joueurActif).toBe(0);
   });
 });

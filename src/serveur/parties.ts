@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { bilanVide, compterBilan } from '../moteur/bilan.ts';
 import type { Bilan } from '../moteur/bilan.ts';
 import { appliquer, creerPartie } from '../moteur/partie.ts';
-import { optionsSauvegardees, regles } from '../moteur/regles.ts';
+import { decksParDefaut, lireDeck } from '../moteur/decks-depart.ts';
 import { evenementsPour, vuePour } from '../moteur/vue.ts';
 import { ErreurRegle } from '../moteur/types.ts';
 import type { Action, Etat, Evenement, IdJoueur, OptionsRegles } from '../moteur/types.ts';
@@ -90,10 +90,9 @@ export class Parties {
       for (const f of readdirSync(dossier).filter((x) => x.endsWith('.json'))) {
         try {
           const d = JSON.parse(readFileSync(join(dossier, f), 'utf8'));
-          // Partie sauvegardée avant les relances : les règles ajoutées depuis gardent leur ancienne valeur.
-          d.etat.options = regles(optionsSauvegardees(d.etat.options));
-          for (const j of d.etat.joueurs) j.rerolls ??= 0;
-          d.etat.actifsDuTour ??= { pions: 0, batiments: 0 };
+          // Les parties sauvegardées avant le jeu en decks construits seul (version 1) ne se rejouent plus (accord de
+          // Julian du 12/12/2026) : elles sont ignorées.
+          if (d.etat?.version !== 2) continue;
           const evenements: Evenement[] = d.evenements ?? [];
           // Le bilan est recalculé en rejouant la partie. Si elle ne se rejoue plus (règles changées depuis), on garde
           // le bilan sauvegardé, ou à défaut celui des événements gardés.
@@ -116,16 +115,22 @@ export class Parties {
 
   get nombre(): number { return this.parties.size; }
 
-  creer(options: Partial<OptionsRegles> = {}): Siege {
+  /**
+   * Crée une partie. Chaque joueur a un deck : celui que le créateur envoie (deck), sinon un deck de départ donné
+   * d'office ; chacun peut changer le sien dans le salon, tant que la partie n'a pas commencé (choisirDeck).
+   */
+  creer(options: Partial<OptionsRegles> = {}, deck?: unknown): Siege {
     let code: string;
     do code = Array.from({ length: 6 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
     while (this.parties.has(code));
     const jeton = randomBytes(24).toString('hex');
     let etat: Etat;
     try {
-      etat = creerPartie({ graine: randomInt(2 ** 32), options });
+      const decks = [...(options.decksConstruits ?? decksParDefaut())] as NonNullable<OptionsRegles['decksConstruits']>;
+      if (deck !== undefined) decks[0] = lireDeck(deck);
+      etat = creerPartie({ graine: randomInt(2 ** 32), options: { ...options, decksConstruits: decks } });
     } catch (err) {
-      // Options refusées par le moteur (par exemple un deck invalide en mode « un deck par joueur »).
+      // Options ou deck refusés par le moteur (deck invalide…).
       if (err instanceof ErreurRegle) throw new ErreurAcces(400, err.message);
       throw err;
     }
@@ -145,9 +150,10 @@ export class Parties {
     return { code, jeton, joueur: 0 };
   }
 
-  rejoindre(code: string): Siege {
+  rejoindre(code: string, deck?: unknown): Siege {
     const p = this.partie(code);
     if (p.jetons[1]) throw new ErreurAcces(409, 'Cette partie a déjà deux joueurs.');
+    if (deck !== undefined && !p.etat.historique.length) this.recreer(p, { decksConstruits: this.avecDeck(p, 1, deck) });
     const jeton = randomBytes(24).toString('hex');
     p.jetons[1] = jeton;
     this.sauver(p);
@@ -243,12 +249,48 @@ export class Parties {
         reglees.bacASable = valeur;
       } else throw new ErreurAcces(400, `Option non réglable : « ${cle} ».`);
     }
-    p.etat = creerPartie({ graine: p.etat.graine, options: { ...p.etat.options, ...reglees } });
+    this.recreer(p, reglees);
+    this.sauver(p);
+    this.diffuser(p, []);
+  }
+
+  /**
+   * Salon : un joueur choisit son deck (un deck de départ, { depart: id }, ou un deck complet) tant qu'aucune action
+   * n'a été jouée. La partie est recréée avec la même graine.
+   */
+  choisirDeck(code: string, jeton: string, deck: unknown): void {
+    const p = this.partie(code);
+    const joueur = this.joueurDe(code, jeton);
+    if (joueur === null) throw new ErreurAcces(403, 'Jeton requis.');
+    if (p.etat.historique.length) throw new ErreurAcces(400, 'La partie a commencé : les decks ne peuvent plus changer.');
+    this.recreer(p, { decksConstruits: this.avecDeck(p, joueur, deck) });
+    this.sauver(p);
+    this.diffuser(p, []);
+  }
+
+  /** Decks de la partie, celui du joueur remplacé par le deck envoyé (vérifié par lireDeck, puis par le moteur). */
+  private avecDeck(p: Partie, joueur: IdJoueur, deck: unknown): NonNullable<OptionsRegles['decksConstruits']> {
+    const decks = [...(p.etat.options.decksConstruits ?? decksParDefaut())] as NonNullable<OptionsRegles['decksConstruits']>;
+    try {
+      decks[joueur] = lireDeck(deck);
+    } catch (err) {
+      if (err instanceof ErreurRegle) throw new ErreurAcces(400, err.message);
+      throw err;
+    }
+    return decks;
+  }
+
+  /** Recrée une partie pas encore commencée avec la même graine et les options changées. */
+  private recreer(p: Partie, options: Partial<OptionsRegles>): void {
+    try {
+      p.etat = creerPartie({ graine: p.etat.graine, options: { ...p.etat.options, ...options } });
+    } catch (err) {
+      if (err instanceof ErreurRegle) throw new ErreurAcces(400, err.message);
+      throw err;
+    }
     p.evenements = [];
     p.noms = {};
     p.bilan = bilanVide();
-    this.sauver(p);
-    this.diffuser(p, []);
   }
 
   /**
@@ -264,7 +306,9 @@ export class Parties {
     const deja = p.revanche?.sieges[joueur];
     if (deja) return deja;
     if (!p.revanche) {
-      const siege = this.creer(p.etat.options);
+      // Chacun garde son deck : celui qui demande la revanche le premier prend le siège 0.
+      const anciens = p.etat.options.decksConstruits ?? decksParDefaut();
+      const siege = this.creer({ ...p.etat.options, decksConstruits: [anciens[joueur], anciens[joueur === 0 ? 1 : 0]] });
       p.revanche = { code: siege.code, sieges: [null, null] };
       p.revanche.sieges[joueur] = siege;
     } else {
