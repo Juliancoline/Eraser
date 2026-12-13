@@ -1,4 +1,5 @@
-// Base de données du serveur : comptes, sessions, jetons envoyés par e-mail et parties en cours.
+// Base de données du serveur : comptes, sessions, jetons envoyés par e-mail, parties en cours, collections, decks,
+// écus, paquets et gains.
 //
 // Une seule base, Postgres, de deux façons (étape 3, choix de Julian du 13/12/2026 : hébergement Railway) :
 //   - DATABASE_URL donnée (Railway, ou toute base Postgres) : le pilote pg ;
@@ -121,6 +122,34 @@ const MIGRATIONS: string[] = [
   // Version 4 (13/12/2026) : l'Empereur de chaque deck (une carte de data/cartes/empereurs.json). La divinité n'est
   // plus choisie : elle est déduite des cartes et ne sert plus qu'au dos des cartes.
   `ALTER TABLE decks ADD COLUMN empereur TEXT;`,
+  // Version 5 (13/12/2026, étape 6) : écus des joueurs, paquets achetés ou offerts (ouverts ou non, avec les cartes
+  // qu'ils ont données), gains des parties en ligne (un par compte et par partie, pour la limite du jour).
+  `ALTER TABLE comptes ADD COLUMN ecus INTEGER NOT NULL DEFAULT 0;
+   ALTER TABLE comptes ADD COLUMN cadeau_recu BOOLEAN NOT NULL DEFAULT FALSE;
+   CREATE TABLE paquets (
+     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+     compte_id INTEGER NOT NULL REFERENCES comptes(id) ON DELETE CASCADE,
+     type TEXT NOT NULL,
+     divinite TEXT,
+     origine TEXT NOT NULL,
+     recu_le TIMESTAMPTZ NOT NULL DEFAULT now(),
+     ouvert_le TIMESTAMPTZ,
+     cartes JSONB
+   );
+   CREATE INDEX paquets_compte ON paquets(compte_id);
+   CREATE TABLE gains (
+     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+     compte_id INTEGER NOT NULL REFERENCES comptes(id) ON DELETE CASCADE,
+     partie TEXT NOT NULL,
+     code TEXT NOT NULL,
+     jour TEXT NOT NULL,
+     issue TEXT NOT NULL,
+     montant INTEGER NOT NULL,
+     detail JSONB NOT NULL,
+     le TIMESTAMPTZ NOT NULL DEFAULT now(),
+     UNIQUE (compte_id, partie)
+   );
+   CREATE INDEX gains_jour ON gains(compte_id, jour);`,
 ];
 
 /** Applique les migrations qui manquent, dans l'ordre. */

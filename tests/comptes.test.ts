@@ -4,15 +4,18 @@
 import { createServer } from 'node:http';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { creerApplication } from '../src/serveur/application.ts';
 import { basePglite, migrer } from '../src/serveur/base.ts';
+import { Boutique } from '../src/serveur/boutique.ts';
+import type { FinDePartie } from '../src/serveur/boutique.ts';
+import { paquetsDuCadeau, REGLES_PAQUETS } from '../src/moteur/paquets.ts';
 import { Collections } from '../src/serveur/collection.ts';
 import { DecksJoueurs, Sauvegardes } from '../src/serveur/decks.ts';
 import { DECKS_MAX, TAILLE_DECK, codeDeck, etatDeck, lireCodeDeck, lireListe, maxDansDeck } from '../src/moteur/decks-joueur.ts';
 import { CARTES_COLLECTION, collectionComplete, limiteExemplaires } from '../src/moteur/collection.ts';
-import { EMPEREUR_PAR_DEFAUT } from '../src/moteur/cartes.ts';
+import { EMPEREUR_PAR_DEFAUT, MODELES } from '../src/moteur/cartes.ts';
 import { DECKS_DEPART } from '../src/moteur/decks-depart.ts';
 import type { Sql } from '../src/serveur/base.ts';
 import { Comptes, hacherMotDePasse, Limiteur, lirePseudo, verifierMotDePasse } from '../src/serveur/comptes.ts';
@@ -28,6 +31,7 @@ const courrier = expediteurMemoire();
 let parties: Parties;
 let comptes: Comptes;
 let collections: Collections;
+let boutique: Boutique;
 const CODE = 'code-des-testeurs-42';
 
 beforeAll(async () => {
@@ -36,8 +40,10 @@ beforeAll(async () => {
   parties = await Parties.ouvrir(new StockageBase(sql));
   comptes = new Comptes(sql, courrier, 'https://eraser.exemple');
   collections = new Collections(sql, CODE);
+  boutique = new Boutique(sql, collections);
+  parties.surFin = (fin) => boutique.recompenser(fin);
   serveur = createServer(creerApplication({
-    parties, comptes, collections, decks: new DecksJoueurs(sql, collections), sauvegardes: new Sauvegardes(sql),
+    parties, comptes, collections, decks: new DecksJoueurs(sql, collections), sauvegardes: new Sauvegardes(sql), boutique,
     dossierPage: '/nulle-part', cookieSecurise: false,
   }));
   await new Promise<void>((ok) => serveur.listen(0, '127.0.0.1', ok));
@@ -264,7 +270,7 @@ describe('Comptes dans les parties, et parties gardées dans la base', () => {
 
   it('applique le schéma une seule fois', async () => {
     await migrer(sql);
-    expect(await sql.requete('SELECT version FROM schema_version')).toEqual([{ version: 4 }]);
+    expect(await sql.requete('SELECT version FROM schema_version')).toEqual([{ version: 5 }]);
   });
 });
 
@@ -472,5 +478,105 @@ describe('Rien n\'est gardé dans le navigateur (étape 5)', () => {
     const { n } = await compteConfirme('regleur', DECKS_DEPART[0]!.id);
     expect((await n.appel('/api/parties', { options: { tailleDeck: { min: 1, max: 1 } } })).statut).toBe(400);
     expect((await n.appel('/api/parties', { options: { bacASable: true, chronoSecondes: 120 } })).statut).toBe(201);
+  });
+});
+
+describe('Boutique : écus, paquets, gains (étape 6)', () => {
+  const idDe = async (pseudo: string) => (await sql.requete<{ id: number }>('SELECT id FROM comptes WHERE pseudo = $1', [pseudo]))[0]!.id;
+
+  it('offre le cadeau de départ une seule fois, après le choix du deck de départ', async () => {
+    const { n } = await compteConfirme('cadeau');
+    expect((await n.appel('/api/boutique')).corps.aOuvrir).toEqual([]);
+    await n.appel('/api/collection/depart', { deck: DECKS_DEPART[0]!.id });
+    const b = (await n.appel('/api/boutique')).corps;
+    expect(b.aOuvrir).toHaveLength(paquetsDuCadeau().length);
+    expect(b.aOuvrir.every((p: { origine: string }) => p.origine === 'cadeau')).toBe(true);
+    expect((await n.appel('/api/boutique')).corps.aOuvrir).toHaveLength(paquetsDuCadeau().length);
+    expect(b.ecus).toBe(0);
+    expect(b.paquets.map((p: { id: string }) => p.id)).toEqual(REGLES_PAQUETS.paquets.map((p) => p.id));
+  });
+
+  it('refuse un achat sans assez d\'écus, débite le prix et crée les paquets', async () => {
+    const { n, pseudo } = await compteConfirme('acheteur', DECKS_DEPART[2]!.id);
+    const melange = REGLES_PAQUETS.paquets.find((p) => !p.divinite)!;
+    const divin = REGLES_PAQUETS.paquets.find((p) => p.divinite)!;
+    const refus = await n.appel('/api/boutique/acheter', { paquet: melange.id });
+    expect(refus.statut).toBe(402);
+    expect(refus.corps.raison).toBe('ecus_insuffisants');
+    await sql.requete('UPDATE comptes SET ecus = $2 WHERE id = $1', [await idDe(pseudo), melange.prix * 2 + divin.prix]);
+    expect((await n.appel('/api/boutique/acheter', { paquet: 'inconnu' })).statut).toBe(400);
+    expect((await n.appel('/api/boutique/acheter', { paquet: divin.id })).statut).toBe(400); // divinité manquante
+    expect((await n.appel('/api/boutique/acheter', { paquet: melange.id, nombre: 11 })).statut).toBe(400);
+    const r = await n.appel('/api/boutique/acheter', { paquet: melange.id, nombre: 2 });
+    expect(r.statut).toBe(200);
+    expect(r.corps.ecus).toBe(divin.prix);
+    const d = await n.appel('/api/boutique/acheter', { paquet: divin.id, divinite: 'hera' });
+    expect(d.corps.ecus).toBe(0);
+    const achetes = d.corps.aOuvrir.filter((p: { origine: string }) => p.origine === 'achat');
+    expect(achetes.map((p: { type: string }) => p.type)).toEqual([melange.id, melange.id, divin.id]);
+    expect(achetes[2].nom).toMatch(/Héra/);
+  });
+
+  it('ouvre un paquet une seule fois et ajoute ses cartes à la collection', async () => {
+    const { n } = await compteConfirme('ouvreur', DECKS_DEPART[3]!.id);
+    const avant = (await n.appel('/api/collection')).corps.cartes as Record<string, { normal: number }>;
+    const [paquet] = (await n.appel('/api/boutique')).corps.aOuvrir;
+    const r = await n.appel('/api/boutique/ouvrir', { id: paquet.id });
+    expect(r.statut).toBe(200);
+    const type = REGLES_PAQUETS.paquets.find((p) => p.id === paquet.type)!;
+    expect(r.corps.cartes).toHaveLength(type.cartes);
+    const apres = r.corps.collection.cartes as Record<string, { normal: number }>;
+    let gagnees = 0;
+    for (const c of r.corps.cartes) {
+      expect(MODELES.get(c.id)?.recompense).toBe(false);
+      gagnees += (apres[c.id]?.normal ?? 0) > (avant[c.id]?.normal ?? 0) ? 1 : 0;
+    }
+    expect(gagnees).toBeGreaterThan(0);
+    expect(r.corps.boutique.aOuvrir.some((p: { id: number }) => p.id === paquet.id)).toBe(false);
+    expect((await n.appel('/api/boutique/ouvrir', { id: paquet.id })).statut).toBe(404);
+    const autre = await compteConfirme('voleur', DECKS_DEPART[3]!.id);
+    const [sien] = (await autre.n.appel('/api/boutique')).corps.aOuvrir;
+    expect((await n.appel('/api/boutique/ouvrir', { id: sien.id })).statut).toBe(404);
+  });
+
+  it('donne les gains d\'une partie en ligne terminée, une seule fois, dans la limite du jour', async () => {
+    const a = await compteConfirme('gagnant', DECKS_DEPART[0]!.id);
+    const b = await compteConfirme('perdant', DECKS_DEPART[1]!.id);
+    const ia = await idDe(a.pseudo);
+    const ib = await idDe(b.pseudo);
+    const g = REGLES_PAQUETS.gains;
+    const fin = (n: number, o: Partial<FinDePartie> = {}): FinDePartie =>
+      ({ cle: `P${n}:x`, code: `P${n}`, comptes: [ia, ib], vainqueur: 0, tours: g.tours_minimum, bacASable: false, ...o });
+    await boutique.recompenser(fin(1));
+    await boutique.recompenser(fin(1)); // comptée une seule fois
+    const ga = (await a.n.appel('/api/boutique/gain?partie=P1')).corps;
+    expect(ga.gain.montant).toBe(g.victoire + g.premiere_victoire_du_jour);
+    expect(ga.ecus).toBe(g.victoire + g.premiere_victoire_du_jour);
+    expect((await b.n.appel('/api/boutique/gain?partie=p1')).corps.gain).toMatchObject({ issue: 'defaite', montant: g.defaite });
+    await boutique.recompenser(fin(2));
+    expect((await a.n.appel('/api/boutique/gain?partie=P2')).corps.gain.montant).toBe(g.victoire);
+    await boutique.recompenser(fin(3, { vainqueur: null }));
+    expect((await b.n.appel('/api/boutique/gain?partie=P3')).corps.gain).toMatchObject({ issue: 'nulle', montant: g.nulle });
+    await boutique.recompenser(fin(4, { tours: g.tours_minimum - 1 }));
+    expect((await a.n.appel('/api/boutique/gain?partie=P4')).corps.gain.montant).toBe(0);
+    await boutique.recompenser(fin(5, { bacASable: true }));
+    expect((await a.n.appel('/api/boutique/gain?partie=P5')).corps.gain.detail[0].raison).toMatch(/bac à sable/);
+    for (let i = 6; i < 6 + g.parties_par_jour; i++) await boutique.recompenser(fin(i));
+    const derniere = (await a.n.appel(`/api/boutique/gain?partie=P${5 + g.parties_par_jour}`)).corps.gain;
+    expect(derniere.montant).toBe(0);
+    expect(derniere.detail[0].raison).toMatch(/limite/);
+    expect((await a.n.appel('/api/boutique')).corps.jour).toEqual({ parties: g.parties_par_jour, victoire: true });
+  });
+
+  it('le serveur de parties signale la fin d\'une partie à la boutique', async () => {
+    const a = await compteConfirme('fin', DECKS_DEPART[0]!.id);
+    const b = await compteConfirme('fine', DECKS_DEPART[1]!.id);
+    const creee = await a.n.appel('/api/parties', {});
+    await b.n.appel(`/api/parties/${creee.corps.code}/rejoindre`, {});
+    const p = (parties as unknown as { parties: Map<string, { etat: { resultat: unknown; tour: number } }> }).parties.get(creee.corps.code)!;
+    p.etat = { ...p.etat, resultat: { vainqueur: 1, raison: 'test' }, tour: 40 };
+    (parties as unknown as { signalerFin(p: unknown): void }).signalerFin(p);
+    await vi.waitFor(async () => expect((await b.n.appel(`/api/boutique/gain?partie=${creee.corps.code}`)).corps.gain?.issue).toBe('victoire'));
+    expect((await a.n.appel(`/api/boutique/gain?partie=${creee.corps.code}`)).corps.gain.montant).toBe(REGLES_PAQUETS.gains.defaite);
   });
 });

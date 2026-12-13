@@ -513,6 +513,41 @@ export function dosSvg(famille: Famille, nom: string): string {
   return svg('0 0 320 448', s, 'dessin-dos');
 }
 
+// ---------------------------------------------------------------- paquets de la boutique (étape 6)
+
+/**
+ * Paquet de la boutique (320 × 448, la taille d'une carte) : un pli scellé aux bords dentelés, à la couleur de sa
+ * divinité (étain des universelles pour un paquet de toutes les divinités), barré d'une bande de parchemin, d'argent
+ * (rare garantie) ou d'or (épique garantie) qui porte son nom, et fermé d'un sceau de cire. Les métaux sont ceux des
+ * gemmes de rareté.
+ */
+export function paquetSvg(famille: Famille, metal: 'parchemin' | 'argent' | 'or', nom: string): string {
+  const d = TEINTES[famille === 'neutre' ? 'universelles' : famille], P = PARCHEMIN;
+  const decoupe = idUnique('e-paquet');
+  // Bords haut et bas dentelés, comme un sachet scellé à chaud.
+  const dents = (y: number, sens: number) => Array.from({ length: 21 }, (_, i) => `${n2(i * 16)} ${y + (i % 2 ? sens * 9 : 0)}`).join(' L');
+  const contour = `M0 0 L${dents(0, 1)} L320 0 L320 448 L${dents(448, -1).split(' L').reverse().join(' L')} L0 448Z`;
+  let s = `<defs><clipPath id="${decoupe}"><path d="${contour}"/></clipPath></defs><g clip-path="url(#${decoupe})">`
+    + `<rect width="320" height="448" fill="${d.base}"/><rect width="320" height="448" fill="url(#e-vig-dos)"/>`
+    + `<path d="M0 22 H320 M0 426 H320" stroke="${d.fonce}" stroke-width="10" stroke-opacity=".7"/>`
+    + `<path d="M0 32 H320 M0 416 H320" stroke="${P}" stroke-opacity=".55" stroke-width=".8"/>`
+    + `<path d="M40 40 L160 112 L280 40" fill="none" stroke="${d.fonce}" stroke-opacity=".55" stroke-width="2"/></g>`;
+  // Médaillon de la divinité, ou le logo pour un paquet de toutes les divinités.
+  s += `<circle cx="160" cy="150" r="62" fill="${d.fonce}"/><circle cx="160" cy="150" r="57" fill="${P}"/><circle cx="160" cy="150" r="57" fill="url(#e-vig)"/><circle cx="160" cy="150" r="51" fill="none" stroke="${d.base}"/>`;
+  if (famille !== 'universelles' && famille !== 'neutre') s += `<g transform="translate(122.5 112.5) scale(.75)">${TRACES_DIVINITES[famille](d.base, P)}</g>`;
+  else s += logo(160, 160, 17, d.base);
+  // La bande et son nom.
+  const bande = metal === 'or' ? 'url(#e-or)' : metal === 'argent' ? 'url(#e-argent)' : P;
+  s += `<rect x="-2" y="262" width="324" height="78" fill="${bande}" stroke="${ENCRE}" stroke-width="1.4"/><rect x="-2" y="262" width="324" height="78" fill="url(#e-vig)" opacity=".5"/>`
+    + `<path d="M0 270 H320 M0 332 H320" stroke="${ENCRE}" stroke-opacity=".35" stroke-width=".8"/>`
+    + `<text x="160" y="${nom.length > 18 ? 314 : 316}" text-anchor="middle" style="${TITRE}font-size:${nom.length > 18 ? 21 : 25}px;letter-spacing:1px;fill:${ENCRE}">${nom}</text>`;
+  // Le sceau de cire, à cheval sur le haut de la bande.
+  s += `<circle cx="160" cy="258" r="25" fill="${ROUGE}" stroke="${ENCRE}"/><circle cx="160" cy="258" r="18" fill="none" stroke="#e8b4a8" stroke-opacity=".6" stroke-width=".8"/>`
+    + `<g transform="translate(148 246) scale(.6)">${GEMMES[metal === 'or' ? 'Épique' : metal === 'argent' ? 'Rare' : 'Commun']}</g>`;
+  s += logo(160, 396, 20, P);
+  return svg('0 0 320 448', s, 'dessin-paquet');
+}
+
 // ---------------------------------------------------------------- quêtes
 
 /** Quête : un parchemin roulé marqué d'une étoile d'or (l'étoile du liseré des cartes épiques). */

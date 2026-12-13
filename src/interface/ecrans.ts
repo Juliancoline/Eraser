@@ -18,7 +18,8 @@ import type { ChoixDeck } from './choix-deck.ts';
 import { chapitresLivret, REGLES_MOTS_CLES } from './livret.ts';
 import type { BlocLivret } from './livret.ts';
 import { clicCompte, ECRANS_COMPTE, ecranImpose, lienMenuCompte, oublierNote, rendreEcranCompte, soumissionCompte } from './compte.ts';
-import { bilanCollection, partiesEnCours, possedees } from './ma-collection.ts';
+import { bilanCollection, collectionChargee, maBoutique, partiesEnCours, possedees } from './ma-collection.ts';
+import { clicBoutique, ecranBoutique, ecusTexte, entrerBoutique } from './boutique.ts';
 import { apresRenduMesDecks, clicMesDecks, ecranMesDecks, ouvrirMesDecks, quitterMesDecks, saisieMesDecks, soumissionMesDecks } from './mes-decks.ts';
 import type { EcranCompte } from './compte.ts';
 import { reglages, regler, VITESSES } from './options.ts';
@@ -26,7 +27,7 @@ import { ZOOM_MAX, ZOOM_MIN, zoomActuel } from './zoom.ts';
 
 // ---------------------------------------------------------------- contrat avec main.ts
 
-export type Ecran = 'menu' | 'jouer-seul' | 'rejoindre' | 'bibliotheque' | 'mes-decks' | 'regles' | 'options' | EcranCompte;
+export type Ecran = 'menu' | 'jouer-seul' | 'rejoindre' | 'bibliotheque' | 'mes-decks' | 'boutique' | 'regles' | 'options' | EcranCompte;
 
 export interface ContexteEcrans {
   /** Affichée discrètement en bas du menu (« Version … »). */
@@ -75,11 +76,13 @@ export interface DonneesFin {
   cartesJouees: number;
   /** Afficher le bouton « Revanche ». */
   revanche: boolean;
+  /** Écus gagnés par la partie en ligne (étape 6) : « +80 écus : victoire… », ou null tant qu'on ne le sait pas. */
+  gain?: string | null;
 }
 
 // ---------------------------------------------------------------- état des écrans
 
-const ECRANS: readonly Ecran[] = ['menu', 'jouer-seul', 'rejoindre', 'bibliotheque', 'mes-decks', 'regles', 'options'];
+const ECRANS: readonly Ecran[] = ['menu', 'jouer-seul', 'rejoindre', 'bibliotheque', 'mes-decks', 'boutique', 'regles', 'options'];
 const LONGUEUR_CODE = 6;
 
 let ecran: Ecran = 'menu';
@@ -188,10 +191,18 @@ const pluriel = (n: number, mot: string, pl = `${mot}s`) => `${n} ${n > 1 ? pl :
 
 // ---------------------------------------------------------------- menu principal (maquette 16)
 
+/** Entrée « Boutique » du menu : le nombre de paquets à ouvrir dans une pastille, et les écus en dessous. */
+function boutonMenuBoutique(): string {
+  const b = maBoutique();
+  if (!b) return 'Boutique';
+  const n = b.aOuvrir.length;
+  return `Boutique${n ? ` <span class="menu-pastille" aria-label="${n} paquet${n > 1 ? 's' : ''} à ouvrir">${n}</span>` : ''}<span class="menu-ecus">${ecusTexte(b.ecus, b)}</span>`;
+}
+
 function ecranMenu(ctx: ContexteEcrans): string {
   const entrees: [string, string, Ecran | null][] = [
     ['Créer une partie', 'creer', null], ['Rejoindre une partie', 'ecran', 'rejoindre'], ['Jouer seul (test)', 'ecran', 'jouer-seul'],
-    ['Mes decks', 'mes-decks', null], ['Collection', 'ecran', 'bibliotheque'], ['Règles du jeu', 'ecran', 'regles'], ['Options', 'ecran', 'options'],
+    ['Mes decks', 'mes-decks', null], ['Collection', 'ecran', 'bibliotheque'], [boutonMenuBoutique(), 'ecran', 'boutique'], ['Règles du jeu', 'ecran', 'regles'], ['Options', 'ecran', 'options'],
   ];
   const parties = partiesEnCours();
   const reprises = parties.length ? `<section class="plaque menu-parties" aria-label="Vos parties en cours">
@@ -431,6 +442,7 @@ export function rendreFinDePartie(d: DonneesFin): string {
     <h2 class="fin-titre${d.titre.length > 14 ? ' long' : ''}" id="fin-titre">${echapper(d.titre)}</h2>
     <p class="fin-texte">${echapper(d.texte)}</p>
     <dl class="plaque ecran-panneau fin-chiffres">${chiffres.map(([n, libelle]) => `<div><dt>${libelle}</dt><dd>${n}</dd></div>`).join('')}</dl>
+    ${d.gain ? `<p class="fin-gain">${echapper(d.gain)}</p>` : ''}
     <div class="fin-actions">
       ${plaqueBouton('Menu principal', 'menu-principal')}
       ${d.revanche ? plaqueBouton('Revanche', 'revanche', { principal: true }) : ''}
@@ -545,9 +557,12 @@ function resultatsBiblio(): Modele[] {
 /** Les cartes de la grille. Chacune porte le nombre d'exemplaires possédés (pastille dessinée en CSS) ; une carte qu'on n'a pas est éteinte. */
 const cartesBiblio = (liste: Modele[], debut: number, fin: number) => liste.slice(debut, fin).map((m) => {
   const n = possedees(m.id);
+  // Versions obtenues (étape 6) : notées à la suite du nombre, en attendant leur dessin.
+  const p = collectionChargee()?.cartes[m.id];
+  const versions = p ? [p.foil && 'foil', p.fullArt && 'full art', p.fullArtFoil && 'full art foil'].filter(Boolean).join(', ') : '';
   return carteHtml(ficheModele(m), {
-    action: 'lire-carte', donnees: { modele: m.id, possede: n ? `× ${n}` : 'Non possédée' }, largeur: '100%',
-    classes: ['biblio-carte', ...(n ? [] : ['absente'])], titre: n ? `Vous en possédez ${n}.` : 'Vous ne possédez pas cette carte.',
+    action: 'lire-carte', donnees: { modele: m.id, possede: n ? `× ${n}${versions ? ` · ${versions}` : ''}` : 'Non possédée' }, largeur: '100%',
+    classes: ['biblio-carte', ...(n ? [] : ['absente'])], titre: n ? `Vous en possédez ${n}${versions ? ` (et en ${versions})` : ''}.` : 'Vous ne possédez pas cette carte.',
   });
 }).join('');
 
@@ -949,6 +964,7 @@ export function rendreEcran(ctx: ContexteEcrans): string {
     case 'rejoindre': return ecranRejoindre();
     case 'bibliotheque': return ecranBibliotheque();
     case 'mes-decks': return ecranMesDecks();
+    case 'boutique': return ecranBoutique();
     case 'regles': return ecranRegles(ctx);
     case 'options': return ecranOptions();
     default: return rendreEcranCompte(ecran);
@@ -988,6 +1004,7 @@ export function clicEcran(cible: HTMLElement, rerendre: () => void): boolean {
   if (!(el instanceof HTMLInputElement)) biblio.curseur = null;
   if (clicChoixDeck(el, rerendre)) return true;
   if (ecran === 'mes-decks' && clicMesDecks(el, cible, rerendre)) return true;
+  if (ecran === 'boutique' && clicBoutique(el)) return true;
   switch (el.dataset.action) {
     case 'mes-decks': ouvrirMesDecks(); rerendre(); return true;
     case 'ecran': {
@@ -995,6 +1012,7 @@ export function clicEcran(cible: HTMLElement, rerendre: () => void): boolean {
       const vers = [...ECRANS, ...ECRANS_COMPTE].find((e) => e === el.dataset.ecran);
       if (vers) {
         allerA(vers);
+        if (vers === 'boutique') entrerBoutique(rerendre);
         rerendre();
       }
       return true;

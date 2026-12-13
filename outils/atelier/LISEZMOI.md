@@ -106,6 +106,16 @@ Onglet « Mots-clés et effets » (`lexique.ts`, demande de Julian du 12/12/2026
 
 Pour les reporter : lire la collection `lexique` (`db_list`), l'enregistrer en tableau dans un fichier, puis `node --experimental-strip-types outils/atelier/appliquer.ts --lexique lexique.json`. L'outil remplace le texte et les valeurs de chaque entrée, ajoute une entrée créée avec `"a_implementer": true` (le jeu l'ignore tant que le moteur ne la joue pas), affiche les notes de Julian et note chaque document dans `reportees.json` sous `lexique/<id>`. Ensuite : si une règle change de sens (et pas seulement de mots), adapter le moteur ; un mot-clé renommé demande de réécrire les cartes qui l'emploient, le type `MotCle`, son icône (`dessin.ts`) et le d12 du catalogue ; un nouveau mot-clé, son icône et sa place dans le d12 (à demander à Julian). Puis `npm test` (`tests/lexique.test.ts` vérifie l'accord du fichier avec le moteur).
 
+Onglet « Paquets » (`paquets.ts`, étape 6, 13/12/2026 : « laisse-moi définir d'après tes propositions le système de rareté ») : les règles de `data/paquets.json`, que le jeu lit aussi (`src/moteur/paquets.ts`, la boutique et le serveur), en une page.
+
+- En tête, collés en haut : l'état (règles du jeu, ou modifiées le … et pas encore reportées), « Enregistrer », « Annuler la saisie », « Revenir aux règles du jeu », et les erreurs (les mêmes que celles du jeu, `erreursPaquets` : des chances qui ne font pas 100 %, un identifiant en double…), qui empêchent d'enregistrer.
+- Types de paquets : une plaque par type, avec son dessin de la boutique (`paquetSvg`), nom, identifiant (fixe pour un type du jeu : les paquets achetés le gardent), description, prix, nombre de cartes, paquet de divinité, chances de chaque rareté (et leur somme), dernière carte à part (rareté garantie) ; dessous, ce que donne un paquet (raretés en moyenne, au moins une rare, au moins une épique, chance d'une carte précise, prix moyen d'une épique). « Nouveau type de paquet », « Retirer ce type de paquet ».
+- Versions foil, full art, full art foil (pourcentages) ; protection contre les doublons (toutes les raretés, épiques seulement, aucune) ; gains des parties (victoire, défaite, nulle, première victoire du jour, parties récompensées par jour, tours minimum), avec ce que gagne par jour un joueur qui remporte la moitié de ses parties ; monnaie ; cadeau de départ ; note pour Claude. Un champ qui diffère du jeu est cerné d'or.
+- Simulateur : il fait ouvrir le paquet choisi (et la divinité choisie) à 20, 100 ou 300 joueurs fictifs, qui partent d'un deck de départ et du cadeau, avec les règles saisies (même pas encore enregistrées) et le tirage du jeu (`tirerPaquet`), et donne le nombre de paquets pour réunir 50, 75, 90 % puis la totalité des exemplaires jouables des cartes que ce paquet peut donner (médiane, et 8 joueurs sur 10), en écus et en jours de jeu (« parties par jour » réglable). Hasard à graine : une simulation se rejoue à l'identique. « Ouvrir un paquet d'essai » tire un paquet et dessine ses cartes (un clic ouvre la fiche).
+- Un seul document, `regles`, dans la collection `paquets` : les règles entières, plus `note` et `modifie_le`. Enregistrer des règles identiques à celles du jeu (sans note) efface le document.
+
+Pour les reporter : lire le document (`db_get` de `paquets/regles`), l'enregistrer dans un fichier, puis `node --experimental-strip-types outils/atelier/appliquer.ts --paquets paquets.json`. L'outil vérifie les règles (rien n'est écrit si elles ne sont pas bonnes), réécrit `data/paquets.json` en gardant son texte d'explication, signale un type de paquet retiré (les paquets de ce type pas encore ouverts ne s'ouvriraient plus), affiche la note de Julian et note le document dans `reportees.json` sous `paquets/regles`. Puis `npm test` (`tests/paquets.test.ts`).
+
 ## Construire et publier
 
 ```bash
@@ -114,7 +124,7 @@ npm run atelier
 
 Construit `dist-atelier/` : `index.html`, `assets/`, et `cartes.json` (les cartes et les jetons de `data/cartes`, avec la largeur et les mots-clés lus dans `data/effets`, puis les cartes de `data/cartes/recompenses.json` s'il existe). On publie ces fichiers sur l'artefact existant (slug noté dans `docs/feuille-de-route.md`), en mode `replace` pour retirer les anciens `assets/`.
 
-La base de l'artefact déclare quatre collections, `modifs`, `quetes`, `decks` et `lexique`, toutes lisibles par qui voit la page et modifiables par Julian seul (`{"path":"modifs","read":"view","write":"admin"}`, de même pour `quetes`, `decks` et `lexique`), plus la capacité `ui`. Avant de redéclarer les capacités, lire la déclaration en place et la reprendre en entier.
+La base de l'artefact déclare cinq collections, `modifs`, `quetes`, `decks`, `lexique` et `paquets`, toutes lisibles par qui voit la page et modifiables par Julian seul (`{"path":"modifs","read":"view","write":"admin"}`, de même pour `quetes`, `decks`, `lexique` et `paquets`), plus la capacité `ui`. Avant de redéclarer les capacités, lire la déclaration en place et la reprendre en entier.
 
 ## Reporter les modifications dans le jeu (quand Julian le demande)
 

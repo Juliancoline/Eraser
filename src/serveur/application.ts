@@ -53,6 +53,13 @@
 //   GET  /api/seul/points/:id                               → { donnees }
 //   POST /api/seul/points/:id/supprimer                     → { ok: true }
 //
+// Boutique (boutique.ts, règles dans data/paquets.json et src/moteur/paquets.ts), joueur connecté :
+//   GET  /api/boutique                                      → { ecus, monnaie, paquets, versions, divinites, aOuvrir,
+//                                                             gains, jour } (donne d'abord le cadeau de départ, une fois)
+//   POST /api/boutique/acheter        { paquet, divinite?, nombre? } → la boutique (402 si les écus manquent)
+//   POST /api/boutique/ouvrir         { id }                → { cartes, nom, collection, boutique }
+//   GET  /api/boutique/gain?partie=CODE                     → { gain, ecus } (gain d'une partie en ligne terminée)
+//
 //   GET  /api/sante                                         → { ok: true } (vérification de Railway)
 
 import { createReadStream, existsSync, statSync } from 'node:fs';
@@ -60,6 +67,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 
 import type { Action } from '../moteur/types.ts';
+import type { Boutique } from './boutique.ts';
 import type { Collections } from './collection.ts';
 import { TAILLE_SAUVEGARDE_MAX } from './decks.ts';
 import type { DecksJoueurs, Sauvegardes } from './decks.ts';
@@ -74,6 +82,7 @@ export interface ContexteApplication {
   collections: Collections;
   decks: DecksJoueurs;
   sauvegardes: Sauvegardes;
+  boutique: Boutique;
   /** Dossier de la page construite (dist). */
   dossierPage: string;
   /** Cookie de session réservé au https (en ligne) ; faux en local, en http. */
@@ -126,7 +135,7 @@ function ipDe(req: IncomingMessage): string {
 }
 
 export function creerApplication(ctx: ContexteApplication): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
-  const { parties, comptes, collections, decks, sauvegardes } = ctx;
+  const { parties, comptes, collections, decks, sauvegardes, boutique } = ctx;
 
   const cookieSession = (valeur: string, ageSecondes: number) =>
     `${COOKIE}=${encodeURIComponent(valeur)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${ageSecondes}${ctx.cookieSecurise ? '; Secure' : ''}`;
@@ -151,8 +160,23 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
     if (req.method === 'GET' && !quoi) return repondre(res, 200, await collections.lire(c.id));
     if (req.method !== 'POST') return repondre(res, 404, { erreur: 'Adresse inconnue.' });
     const corps = await lireCorps(req);
-    if (quoi === 'depart') return repondre(res, 200, await collections.choisirDepart(c.id, corps.deck));
+    if (quoi === 'depart') {
+      const vue = await collections.choisirDepart(c.id, corps.deck);
+      await boutique.donnerCadeau(c.id);
+      return repondre(res, 200, vue);
+    }
     if (quoi === 'code') return repondre(res, 200, await collections.debloquer(c.id, corps.code, ipDe(req)));
+    return repondre(res, 404, { erreur: 'Adresse inconnue.' });
+  }
+
+  async function routeBoutique(req: IncomingMessage, res: ServerResponse, quoi: string | undefined, url: URL): Promise<void> {
+    const c = await exigerCompte(req);
+    if (req.method === 'GET' && !quoi) return repondre(res, 200, await boutique.lire(c.id));
+    if (req.method === 'GET' && quoi === 'gain') return repondre(res, 200, await boutique.gainDe(c.id, url.searchParams.get('partie')));
+    if (req.method !== 'POST') return repondre(res, 404, { erreur: 'Adresse inconnue.' });
+    const corps = await lireCorps(req);
+    if (quoi === 'acheter') return repondre(res, 200, await boutique.acheter(c.id, corps));
+    if (quoi === 'ouvrir') return repondre(res, 200, await boutique.ouvrir(c.id, corps.id));
     return repondre(res, 404, { erreur: 'Adresse inconnue.' });
   }
 
@@ -324,6 +348,7 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
       if (morceaux[1] === 'sante' && req.method === 'GET') return repondre(res, 200, { ok: true });
       if (morceaux[1] === 'compte' && morceaux.length <= 3) return await routeCompte(req, res, morceaux[2]);
       if (morceaux[1] === 'collection' && morceaux.length <= 3) return await routeCollection(req, res, morceaux[2]);
+      if (morceaux[1] === 'boutique' && morceaux.length <= 3) return await routeBoutique(req, res, morceaux[2], url);
       if (morceaux[1] === 'decks' && morceaux.length <= 4) return await routeDecks(req, res, morceaux);
       if (morceaux[1] === 'seul' && morceaux.length <= 5) return await routeSeul(req, res, morceaux);
       if (morceaux[1] === 'parties') return await routePartie(req, res, morceaux, url);

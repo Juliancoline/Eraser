@@ -4,6 +4,7 @@
 //   node --experimental-strip-types outils/atelier/appliquer.ts --quetes quetes.json   copie les quêtes dans data/quetes.json
 //   node --experimental-strip-types outils/atelier/appliquer.ts --decks decks.json     reporte les decks dans data/decks-depart.json
 //   node --experimental-strip-types outils/atelier/appliquer.ts --lexique lexique.json reporte les mots-clés et effets dans data/lexique.json
+//   node --experimental-strip-types outils/atelier/appliquer.ts --paquets paquets.json reporte les règles des paquets dans data/paquets.json
 //   node --experimental-strip-types outils/atelier/appliquer.ts --csv                  réécrit seulement le CSV
 //
 // modifs.json : un tableau de { id, champs, modifie_le } (les documents de la collection « modifs » de l'atelier), cartes
@@ -257,10 +258,38 @@ function ecrireLexique(docs: { id: string; genre?: string; cle?: string; nom?: s
   console.log(`${n} entrée(s) reportée(s) dans data/lexique.json. Revoir le moteur si une règle change de sens, puis npm test.`);
 }
 
+/**
+ * Règles des paquets (onglet « Paquets ») : le document « regles » de la collection « paquets » (seul, ou dans une
+ * liste) remplace data/paquets.json, qui garde son texte d'explication. Les règles sont d'abord vérifiées par
+ * erreursPaquets (src/moteur/paquets.ts) : rien n'est écrit si elles ne sont pas bonnes. Noté sous « paquets/regles ».
+ */
+async function ecrirePaquets(brut: unknown): Promise<void> {
+  const { erreursPaquets } = await import('../../src/moteur/paquets.ts');
+  const d = (Array.isArray(brut) ? brut.find((x) => (x as { id?: string })?.id === 'regles') ?? brut[0] : brut) as Record<string, unknown> | undefined;
+  if (!d) { console.log('Aucun document « regles ».'); return; }
+  const reportees = lireReportees();
+  const modifie = typeof d.modifie_le === 'string' ? d.modifie_le : '';
+  if (modifie && reportees['paquets/regles'] === modifie) { console.log('Règles des paquets : déjà reportées, sautées.'); return; }
+  const regles = { monnaie: d.monnaie, paquets: d.paquets, versions: d.versions, protection: d.protection, gains: d.gains, cadeau_depart: d.cadeau_depart };
+  const erreurs = erreursPaquets(regles);
+  if (erreurs.length) { console.log(`Règles des paquets refusées :\n  - ${erreurs.join('\n  - ')}`); process.exitCode = 1; return; }
+  const chemin = `${racine}data/paquets.json`;
+  const ancien = JSON.parse(readFileSync(chemin, 'utf8')) as { _lisezmoi?: string; paquets: { id: string }[] };
+  const ids = new Set((regles.paquets as { id: string }[]).map((p) => p.id));
+  const retires = ancien.paquets.filter((p) => !ids.has(p.id)).map((p) => p.id);
+  if (retires.length) console.log(`Attention : paquets retirés (${retires.join(', ')}) ; ceux que des joueurs ont déjà, pas encore ouverts, ne s'ouvriront plus.`);
+  writeFileSync(chemin, `${JSON.stringify({ _lisezmoi: ancien._lisezmoi, ...regles }, null, 2)}\n`);
+  if (typeof d.note === 'string' && d.note.trim()) console.log(`Note de Julian : ${d.note.trim()}`);
+  if (modifie) reportees['paquets/regles'] = modifie;
+  writeFileSync(CHEMIN_REPORTEES, `${JSON.stringify(Object.fromEntries(Object.entries(reportees).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`);
+  console.log('Règles des paquets reportées dans data/paquets.json. Lancer npm test (tests/paquets.test.ts), puis relire les textes de la boutique.');
+}
+
 const arg = process.argv[2];
 if (arg === '--csv') { ecrireCsv(); console.log('data/toutes-les-cartes.csv réécrit.'); }
 else if (arg === '--quetes' && process.argv[3]) ecrireQuetes(JSON.parse(readFileSync(process.argv[3], 'utf8')));
 else if (arg === '--decks' && process.argv[3]) ecrireDecks(JSON.parse(readFileSync(process.argv[3], 'utf8')));
 else if (arg === '--lexique' && process.argv[3]) ecrireLexique(JSON.parse(readFileSync(process.argv[3], 'utf8')));
+else if (arg === '--paquets' && process.argv[3]) await ecrirePaquets(JSON.parse(readFileSync(process.argv[3], 'utf8')));
 else if (arg) appliquer(JSON.parse(readFileSync(arg, 'utf8')));
-else console.log('Usage : appliquer.ts modifs.json | --quetes quetes.json | --decks decks.json | --lexique lexique.json | --csv');
+else console.log('Usage : appliquer.ts modifs.json | --quetes quetes.json | --decks decks.json | --lexique lexique.json | --paquets paquets.json | --csv');

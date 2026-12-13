@@ -54,6 +54,7 @@ body[data-onglet="stats"] :is(.compte, .grille-cartes, .vue-quetes, .outils .cho
 body[data-onglet="stats"] #a-revoir { display: none; }
 body[data-onglet="decks"] :is(.outils, .compte, .grille-cartes, .vue-quetes), body:not([data-onglet="decks"]) .vue-decks { display: none; }
 body[data-onglet="lexique"] :is(.outils, .compte, .grille-cartes, .vue-quetes), body:not([data-onglet="lexique"]) .vue-lexique { display: none; }
+body[data-onglet="paquets"] :is(.outils, .compte, .grille-cartes, .vue-quetes), body:not([data-onglet="paquets"]) .vue-paquets { display: none; }
 
 /* ------------------------------------------------------------------ barre de filtres */
 .outils {
@@ -616,3 +617,98 @@ button.puce[class*="deck-"][aria-pressed="true"] {
 .case-a-cocher { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.35rem; color: var(--ui-texte); cursor: pointer; }
 .fiche-lexique .case-a-cocher input { width: 1.15rem; height: 1.15rem; min-height: 0; margin: 0; accent-color: var(--ui-or); }
 
+
+/* ------------------------------------------------------------------ onglet « Paquets » (étape 6)
+   Les règles des paquets en une page : en tête l'état et l'enregistrement (collés en haut), puis une plaque par type de
+   paquet (son dessin de la boutique, ses champs, ce qu'il donne), les versions, la protection, les gains, la monnaie et
+   le cadeau, et le simulateur. Un champ qui diffère des règles du jeu est cerné d'or, comme dans la fiche d'une carte. */
+.vue-paquets { padding: 1rem var(--marge) 3rem; }
+.vue-paquets .attente { margin: -.4rem 0 1rem; font-style: italic; color: var(--ui-texte-secondaire); }
+.vue-paquets .meta { color: var(--ui-texte-secondaire); font-style: italic; font-size: .95rem; line-height: 1.4; }
+.vue-paquets :is(input:not([type=checkbox]):not([type=radio]), select, textarea) {
+  min-height: 2.35rem; padding: .35rem .6rem; font-family: var(--police-texte); font-size: max(16px, 1rem); color: var(--ui-texte);
+  background: var(--ui-puce); border: 1px solid var(--filet); border-radius: 4px; font-feature-settings: 'lnum';
+}
+.vue-paquets :is(input, select, textarea):focus { border-color: var(--ui-or); outline: none; }
+.vue-paquets input[readonly] { color: var(--ui-texte-secondaire); border-style: dashed; }
+.vue-paquets input[type=number] { width: 6.5rem; text-align: center; }
+.vue-paquets :is(input, textarea).change, .vue-paquets .change > :is(input, select) { border-color: var(--ui-or); box-shadow: 0 0 0 1px var(--ui-or), 0 0 .7rem var(--lueur-douce); }
+.vue-paquets .case-a-cocher input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--ui-or); }
+.tete-paquets {
+  position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .8rem 2rem;
+  margin: 0 calc(-1 * var(--marge)) 1.2rem; padding: .9rem var(--marge) .8rem; background: var(--voile); backdrop-filter: blur(4px); border-bottom: 1px solid var(--filet);
+}
+.tete-paquets > div:first-child { flex: 1 1 28rem; max-width: 60rem; }
+.tete-paquets h2 { display: flex; align-items: center; gap: .8rem; margin: 0 0 .3rem; font-size: 1.6rem; color: var(--parchemin-clair); }
+.tete-paquets h2 .ruban { position: static; }
+.barre-paquets { display: flex; flex-direction: column; align-items: flex-end; gap: .3rem; }
+.barre-paquets .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.barre-paquets .statut-fiche { margin: 0; }
+.erreurs-paquets { margin: 0; padding: 0; list-style: none; max-width: 34rem; }
+.erreurs-paquets li { margin-top: .25rem; padding: .2rem .6rem; border-left: 2px solid var(--hera-clair); font-size: .92rem; color: var(--parchemin-clair); background: color-mix(in srgb, var(--hera) 30%, transparent); }
+.section-paquets + .section-paquets { margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--filet); }
+.section-paquets h3 { display: flex; align-items: center; gap: .5rem; margin: 0 0 .4rem; font-size: 1.4rem; color: var(--parchemin-clair); }
+.section-paquets h3 b { min-width: 1.55em; padding: 0 .4em; border-radius: 999px; font-family: var(--police-texte); font-size: 1rem; text-align: center; background: var(--ui-puce); color: var(--ui-or-clair); border: 1px solid var(--filet-doux); }
+.section-paquets > .meta { max-width: 62rem; margin: 0 0 1rem; }
+.liste-paquets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 40rem), 1fr)); gap: 1.2rem; margin-bottom: 1rem; }
+.plaque-paquet {
+  display: flex; gap: 1.2rem; padding: 1rem 1.1rem 1.1rem; background: var(--pierre); border: 1px solid var(--filet); border-radius: 5px;
+  box-shadow: inset 0 0 0 3px var(--ui-pierre), inset 0 0 0 4px var(--filet-doux), 0 .5rem 1.4rem var(--ombre);
+}
+.plaque-paquet.nouveau { border-color: var(--ui-or); }
+.dessin-paquet { flex: none; width: 8.5rem; }
+.dessin-paquet svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 .4rem .8rem var(--ombre)); }
+.dessin-paquet.petit { width: 6rem; }
+.corps-paquet { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .8rem; }
+.corps-paquet .actions { display: flex; justify-content: flex-end; }
+.taux-saisie { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-top: .25rem; }
+.taux-champ { display: inline-flex; align-items: center; gap: .35rem; color: var(--ui-texte); }
+.taux-champ .icone-rarete { width: 1.3rem; height: 1.3rem; }
+.taux-champ input[type=number] { width: 5.2rem; }
+.taux-champ .unite { color: var(--ui-texte-secondaire); }
+.somme-taux { font-weight: 700; color: var(--filitus-clair); font-feature-settings: 'lnum'; }
+.somme-taux.faux { color: var(--hera-clair); }
+.analyse-paquet { padding: .7rem .9rem; background: var(--ui-fond); border: 1px solid var(--filet-doux); border-radius: 4px; }
+.analyse-paquet .meta { margin: .5rem 0 0; }
+.titre-analyse { margin: 0 0 .5rem; font-family: var(--police-titre); font-size: 1rem; letter-spacing: .07em; color: var(--ui-or-clair); }
+.chiffres-paquet { display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; margin: 0; }
+.chiffres-paquet div { display: flex; flex-direction: column; }
+.chiffres-paquet dt { display: inline-flex; align-items: center; gap: .3rem; font-size: .9rem; color: var(--ui-texte-secondaire); }
+.chiffres-paquet dt .icone-rarete { width: 1rem; height: 1rem; }
+.chiffres-paquet dd { margin: 0; color: var(--ui-texte); }
+.chiffres-paquet b, .tableau-gains b, .tableau-sim b { font-size: 1.15rem; color: var(--ui-or-clair); font-feature-settings: 'lnum'; }
+.saisie-gains { display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; margin-bottom: 1rem; }
+.champ-gain { display: flex; flex-direction: column; gap: .25rem; min-width: 11rem; max-width: 15rem; }
+.champ-gain .etiquette { font-size: .92rem; color: var(--ui-texte-secondaire); }
+.champ-gain.change .etiquette { color: var(--ui-or-clair); font-weight: 700; }
+.champ-gain .meta { font-size: .85rem; }
+.tableau-gains, .tableau-sim { border-collapse: collapse; font-feature-settings: 'lnum'; }
+.tableau-gains :is(th, td), .tableau-sim :is(th, td) { padding: .35rem .9rem .35rem 0; text-align: left; vertical-align: top; color: var(--ui-texte); }
+.tableau-gains th { font-weight: 400; color: var(--ui-texte-secondaire); }
+.tableau-gains thead th, .tableau-sim thead th { font-family: var(--police-titre); font-size: .95rem; letter-spacing: .06em; color: var(--ui-or-clair); border-bottom: 1px solid var(--filet-doux); }
+.tableau-sim td { min-width: 10rem; padding-right: 1.6rem; }
+.tableau-sim td > span { display: block; }
+.choix-protection { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: .8rem; }
+.option-protection { display: grid; grid-template-columns: auto 1fr; gap: .2rem .6rem; padding: .7rem .9rem; cursor: pointer; background: var(--ui-puce); border: 1px solid var(--filet-doux); border-radius: 4px; transition: border-color .16s ease; }
+.option-protection input { grid-row: span 2; margin: .2rem 0 0; accent-color: var(--ui-or); width: 1.1rem; height: 1.1rem; }
+.option-protection b { font-family: var(--police-titre); font-weight: 400; font-size: 1.1rem; letter-spacing: .05em; color: var(--parchemin-clair); }
+.option-protection:hover { border-color: var(--filet); }
+.option-protection.choisie { border-color: var(--ui-or); box-shadow: 0 0 .7rem var(--lueur-douce); }
+.liste-cadeau { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
+.ligne-cadeau { display: flex; align-items: center; gap: .6rem; color: var(--ui-texte); }
+.vue-paquets input.nombre-cadeau { width: 4.6rem; }
+.note-paquets { width: min(100%, 50rem); resize: vertical; line-height: 1.4; }
+.section-paquets.simulateur { margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--filet); }
+.reglages-sim { display: flex; flex-wrap: wrap; gap: .7rem 1.4rem; margin-bottom: .9rem; }
+.simulateur .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+#p-resultat { margin-bottom: 1.2rem; }
+.essai-paquet { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; }
+.cartes-essai { display: flex; flex-wrap: wrap; gap: .8rem; }
+.carte-essai { position: relative; padding: 0; background: none; border: none; cursor: pointer; transition: transform .2s var(--aisance); }
+.carte-essai:hover, .carte-essai:focus-visible { transform: translateY(-.3rem); }
+.version-essai { position: absolute; top: -.5rem; left: 50%; transform: translateX(-50%); padding: .1rem .5rem; font-family: var(--police-titre); font-size: .8rem; letter-spacing: .06em; white-space: nowrap; color: var(--encre); background: var(--argent); border-radius: 3px; box-shadow: 0 .2rem .4rem var(--ombre); }
+@media (max-width: 700px) {
+  .plaque-paquet { flex-direction: column; }
+  .dessin-paquet { width: 6rem; }
+  .barre-paquets { align-items: flex-start; }
+}

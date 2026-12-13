@@ -1,6 +1,6 @@
 // Ce que le compte du joueur connecté garde et que la page lit : sa collection (GET /api/collection), ses decks
 // (GET /api/decks), sa partie « Jouer seul » en cours et ses points de sauvegarde (GET /api/seul), ses parties en
-// ligne pas encore finies (GET /api/parties). compte.ts les charge à la connexion et les tient à jour ; la
+// ligne pas encore finies (GET /api/parties), ses écus et ses paquets à ouvrir (GET /api/boutique). compte.ts les charge à la connexion et les tient à jour ; la
 // Collection (ecrans.ts), le choix du deck (choix-deck.ts), l'éditeur de decks (mes-decks.ts) et main.ts les lisent.
 // Depuis l'étape 5 (demande de Julian du 13/12/2026), rien de tout cela n'est gardé dans le navigateur : seuls les
 // réglages d'affichage (options.ts, zoom.ts) y restent. Ce fichier n'importe aucun écran : il sert de point commun
@@ -11,6 +11,7 @@ import type { Collection } from '../moteur/collection.ts';
 import { deckDepart } from '../moteur/decks-depart.ts';
 import type { DeckJoueur } from '../moteur/decks-joueur.ts';
 import type { IdJoueur, OptionsRegles } from '../moteur/types.ts';
+import type { BoutiqueVue } from '../serveur/boutique.ts';
 
 /** Ce que le serveur envoie (CollectionVue de src/serveur/collection.ts). */
 export interface MaCollection { deckDepart: string | null; accesComplet: boolean; cartes: Collection }
@@ -27,11 +28,12 @@ let actuelle: MaCollection | null | undefined;
 let decks: DeckJoueur[] = [];
 let seul: { enCours: DonneesSeul | null; points: PointSeul[] } = { enCours: null, points: [] };
 let parties: PartieEnCours[] = [];
+let boutique: BoutiqueVue | null = null;
 
 export const collectionChargee = (): MaCollection | null | undefined => actuelle;
 export function retenirCollection(c: MaCollection | null | undefined): void {
   actuelle = c;
-  if (!c) { decks = []; seul = { enCours: null, points: [] }; parties = []; }
+  if (!c) { decks = []; seul = { enCours: null, points: [] }; parties = []; boutique = null; }
 }
 
 /** Exemplaires d'une carte que le joueur peut mettre dans un deck. */
@@ -69,3 +71,8 @@ export function retenirSeulEnCours(d: DonneesSeul | null): void { seul = { ...se
 
 export const partiesEnCours = (): readonly PartieEnCours[] => parties;
 export function retenirParties(liste: PartieEnCours[]): void { parties = liste; }
+
+// ---------------------------------------------------------------- boutique (étape 6) : écus et paquets à ouvrir
+
+export const maBoutique = (): BoutiqueVue | null => boutique;
+export function retenirBoutique(b: BoutiqueVue | null): void { boutique = b; }

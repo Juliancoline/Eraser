@@ -48,7 +48,7 @@ export class Collections {
   }
 
   /** Ajoute des cartes à la collection (un id par exemplaire) : ce que chacune est devenue (version, ou null si plus rien à gagner). */
-  async ajouter(compteId: number, ids: readonly string[]): Promise<{ id: string; version: Version | null }[]> {
+  async ajouter(compteId: number, ids: readonly (string | { id: string; version: Version })[]): Promise<{ id: string; version: Version | null; nouvelle: boolean }[]> {
     const lignes = await this.sql.requete<LigneCollection>('SELECT carte, normal, foil, full_art, full_art_foil FROM collection WHERE compte_id = $1', [compteId]);
     const actuelle: Collection = Object.fromEntries(lignes.map((l) => [l.carte, { normal: l.normal, foil: l.foil, fullArt: l.full_art, fullArtFoil: l.full_art_foil }]));
     const r = ajouterCartes(actuelle, ids);

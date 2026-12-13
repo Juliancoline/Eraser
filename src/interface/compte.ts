@@ -6,7 +6,7 @@
 // ne montre que la connexion et ses écrans voisins (ecranImpose). Une fois connecté, le joueur qui n'a pas encore de
 // deck de départ le choisit (il en reçoit toutes les cartes dans sa collection), ou donne le code des testeurs, qui
 // ouvre toutes les cartes. La collection, les decks du joueur, sa partie « Jouer seul » et ses parties en ligne sont
-// chargés ici à la connexion (GET /api/collection, /api/decks, /api/seul, /api/parties) et gardés dans ma-collection.ts.
+// chargés ici à la connexion (GET /api/collection, /api/decks, /api/seul, /api/parties, /api/boutique) et gardés dans ma-collection.ts.
 //
 // Ces écrans sont rendus par ecrans.ts (qui fournit le cadre commun : fond, titre, boutons) ; ce fichier tient leur
 // état et traite leurs formulaires. Une erreur s'écrit sur place, dans le formulaire, sans tout redessiner : ce qui a
@@ -18,7 +18,8 @@ import { echapper } from './carte.ts';
 import { iconeDivinite, logoSvg, PARCHEMIN_CLAIR } from './dessin.ts';
 import { allerA, boutonRetour, cadre, plaqueBouton, retourCoin, titreCentre } from './ecrans.ts';
 import type { DeckJoueur } from '../moteur/decks-joueur.ts';
-import { collectionChargee, retenirCollection, retenirDecks, retenirParties, retenirSeul } from './ma-collection.ts';
+import { collectionChargee, retenirBoutique, retenirCollection, retenirDecks, retenirParties, retenirSeul } from './ma-collection.ts';
+import type { BoutiqueVue } from '../serveur/boutique.ts';
 import type { DonneesSeul, MaCollection, PartieEnCours, PointSeul } from './ma-collection.ts';
 
 export interface CompteVu { pseudo: string; email: string; creeLe: string }
@@ -105,8 +106,10 @@ function chargerCollection(): Promise<void> {
     appeler<{ decks: DeckJoueur[] }>('/api/decks'),
     appeler<{ enCours: DonneesSeul | null; points: PointSeul[] }>('/api/seul'),
     appeler<{ parties: PartieEnCours[] }>('/api/parties'),
-  ]).then(([c, d, seul, p]) => {
+    appeler<BoutiqueVue>('/api/boutique'),
+  ]).then(([c, d, seul, p, b]) => {
     retenirCollection(c);
+    retenirBoutique(b);
     retenirDecks(d.decks);
     retenirSeul(seul);
     retenirParties(p.parties);
@@ -115,10 +118,17 @@ function chargerCollection(): Promise<void> {
   return chargementCollection;
 }
 
-/** Remet à jour la liste des parties en ligne du compte (retour au menu après une partie). */
+/** Remet à jour la liste des parties en ligne du compte et ses écus (retour au menu après une partie). */
 export function actualiserParties(): void {
   if (!etat.compte) return;
   void appeler<{ parties: PartieEnCours[] }>('/api/parties').then((p) => { retenirParties(p.parties); rerendre(); }, () => { /* la liste reste celle d'avant */ });
+  actualiserBoutique();
+}
+
+/** Remet à jour les écus et les paquets à ouvrir (cadeau de départ, gains d'une partie). */
+export function actualiserBoutique(): void {
+  if (!etat.compte) return;
+  void appeler<BoutiqueVue>('/api/boutique').then((b) => { retenirBoutique(b); rerendre(); }, () => { /* les écus restent ceux d'avant */ });
 }
 
 /** Code de la partie d'un lien d'invitation ouvert sans compte : envoyé avec l'inscription, il revient dans le lien de confirmation. */
@@ -450,6 +460,7 @@ export function clicCompte(el: HTMLElement): boolean {
     el.disabled = true;
     void appeler<MaCollection>('/api/collection/depart', { deck }).then((c) => {
       retenirCollection(c);
+      actualiserBoutique();
       etat.departVise = null;
       allerA('menu');
       rerendre();
@@ -569,6 +580,7 @@ export function soumissionCompte(form: HTMLFormElement): boolean {
         try {
           const c = await appeler<MaCollection>('/api/collection/code', { code: texte('code') });
           retenirCollection(c);
+          actualiserBoutique();
           allerA('menu');
           rerendre();
           annoncer('Code accepté : toutes les cartes sont dans votre collection.');

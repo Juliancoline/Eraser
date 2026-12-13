@@ -6,7 +6,8 @@
 // 2 d'une rare, 1 d'une épique : exemplairesParRarete). L'exemplaire suivant arrive en version foil, le suivant en
 // full art, le suivant en full art foil ; au-delà, la carte ne s'obtient plus. Julian l'a dit pour une commune (4e en
 // foil, 5e en full art, 6e en full art foil) ; la même suite vaut ici pour une rare et une épique, après leur limite
-// (interprétation à confirmer). Les versions n'ont pas encore de dessin : elles ne sont que comptées.
+// (interprétation à confirmer). Les versions n'ont pas encore de dessin : elles ne sont que comptées. Depuis l'étape 6,
+// une carte d'un paquet peut aussi sortir directement en foil ou en full art (taux de data/paquets.json).
 
 import { MODELES } from './cartes.ts';
 import { REGLES_PAR_DEFAUT } from './regles.ts';
@@ -30,9 +31,19 @@ export function limiteExemplaires(id: string, parRarete: Record<string, number> 
   return m ? parRarete[m.rarete] ?? 1 : 0;
 }
 
-/** Un exemplaire de plus : sa version, ou null si la carte ne s'obtient plus (toutes les versions sont là). */
-export function ajouterExemplaire(p: Possession, limite: number): { possession: Possession; version: Version | null } {
-  if (p.normal < limite) return { possession: { ...p, normal: p.normal + 1 }, version: 'normale' };
+const DRAPEAU: Record<Exclude<Version, 'normale'>, keyof Omit<Possession, 'normal'>> = { foil: 'foil', full_art: 'fullArt', full_art_foil: 'fullArtFoil' };
+
+/**
+ * Un exemplaire de plus, tiré dans la version voulue (étape 6 : un paquet peut donner une carte foil ou full art) :
+ * ce qu'il devient, ou null si la carte ne s'obtient plus (toutes les versions sont là).
+ * Sous la limite, l'exemplaire se joue, quelle que soit sa version (la version n'est qu'un ornement, notée en plus).
+ * Au-delà, il apporte sa version si on ne l'a pas encore, sinon la suivante qui manque (foil, full art, full art foil).
+ */
+export function ajouterExemplaire(p: Possession, limite: number, voulue: Version = 'normale'): { possession: Possession; version: Version | null } {
+  if (p.normal < limite) {
+    return { possession: { ...p, normal: p.normal + 1, ...(voulue !== 'normale' ? { [DRAPEAU[voulue]]: true } : {}) }, version: voulue };
+  }
+  if (voulue !== 'normale' && !p[DRAPEAU[voulue]]) return { possession: { ...p, [DRAPEAU[voulue]]: true }, version: voulue };
   if (!p.foil) return { possession: { ...p, foil: true }, version: 'foil' };
   if (!p.fullArt) return { possession: { ...p, fullArt: true }, version: 'full_art' };
   if (!p.fullArtFoil) return { possession: { ...p, fullArtFoil: true }, version: 'full_art_foil' };
@@ -40,19 +51,22 @@ export function ajouterExemplaire(p: Possession, limite: number): { possession: 
 }
 
 /**
- * Ajoute des cartes (un id par exemplaire, dans l'ordre) à une collection. Renvoie la nouvelle collection, ce que
- * chaque exemplaire est devenu, et les possessions changées (à écrire dans la base).
+ * Ajoute des cartes (un id par exemplaire, dans l'ordre, ou { id, version } pour une version tirée) à une collection.
+ * Renvoie la nouvelle collection, ce que chaque exemplaire est devenu (nouvelle : la première fois qu'on l'a), et
+ * les possessions changées (à écrire dans la base).
  */
-export function ajouterCartes(collection: Collection, ids: readonly string[], parRarete?: Record<string, number>): {
-  collection: Collection; obtenues: { id: string; version: Version | null }[]; changees: Record<string, Possession>;
+export function ajouterCartes(collection: Collection, cartes: readonly (string | { id: string; version: Version })[], parRarete?: Record<string, number>): {
+  collection: Collection; obtenues: { id: string; version: Version | null; nouvelle: boolean }[]; changees: Record<string, Possession>;
 } {
   const suite: Collection = { ...collection };
   const changees: Record<string, Possession> = {};
-  const obtenues = ids.map((id) => {
-    if (!MODELES.has(id)) return { id, version: null };
-    const r = ajouterExemplaire(suite[id] ?? AUCUNE, limiteExemplaires(id, parRarete));
+  const obtenues = cartes.map((c) => {
+    const { id, version } = typeof c === 'string' ? { id: c, version: 'normale' as Version } : c;
+    if (!MODELES.has(id)) return { id, version: null, nouvelle: false };
+    const avant = suite[id] ?? AUCUNE;
+    const r = ajouterExemplaire(avant, limiteExemplaires(id, parRarete), version);
     if (r.version) suite[id] = changees[id] = r.possession;
-    return { id, version: r.version };
+    return { id, version: r.version, nouvelle: avant.normal === 0 && r.possession.normal > 0 };
   });
   return { collection: suite, obtenues, changees };
 }

@@ -44,7 +44,7 @@ describe('Collection', () => {
     const r = ajouterCartes(avant, [...deckDepart(dep.id).cartes, 'inconnue']);
     expect(avant).toEqual({});
     expect(Object.keys(r.changees)).toHaveLength(dep.cartes.length);
-    expect(r.obtenues.at(-1)).toEqual({ id: 'inconnue', version: null });
+    expect(r.obtenues.at(-1)).toEqual({ id: 'inconnue', version: null, nouvelle: false });
     expect(cartesManquantes(r.collection, deckDepart(dep.id).cartes)).toEqual([]);
   });
 

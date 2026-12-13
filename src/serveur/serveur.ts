@@ -22,6 +22,7 @@ import { creerApplication } from './application.ts';
 import { ouvrirBase } from './base.ts';
 import { Collections } from './collection.ts';
 import { DecksJoueurs, Sauvegardes } from './decks.ts';
+import { Boutique } from './boutique.ts';
 import { Comptes } from './comptes.ts';
 import { expediteurJournal, expediteurResend } from './courriel.ts';
 import { Parties } from './parties.ts';
@@ -46,8 +47,10 @@ const comptes = new Comptes(sql, expediteur, adresse);
 const collections = new Collections(sql, env.CODE_TESTEUR);
 const decks = new DecksJoueurs(sql, collections);
 const sauvegardes = new Sauvegardes(sql);
+const boutique = new Boutique(sql, collections);
+parties.surFin = (fin) => boutique.recompenser(fin);
 
-const serveur = createServer(creerApplication({ parties, comptes, collections, decks, sauvegardes, dossierPage: join(racine, 'dist'), cookieSecurise: adresse.startsWith('https://') }));
+const serveur = createServer(creerApplication({ parties, comptes, collections, decks, sauvegardes, boutique, dossierPage: join(racine, 'dist'), cookieSecurise: adresse.startsWith('https://') }));
 
 serveur.listen(port, () => {
   console.log(`ERASER : serveur prêt sur le port ${port}, adresse ${adresse} (base ${sql.genre}, ${parties.nombre} partie(s) chargée(s), e-mails ${env.RESEND_API_KEY ? 'par Resend' : 'dans le journal'}).`);

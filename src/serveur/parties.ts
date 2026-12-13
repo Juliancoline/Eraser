@@ -13,6 +13,7 @@ import type { Action, Etat, Evenement, IdJoueur, OptionsRegles } from '../moteur
 import type { Vue } from '../moteur/vue.ts';
 import { StockageFichiers } from './stockage.ts';
 import type { StockageParties } from './stockage.ts';
+import type { FinDePartie } from './boutique.ts';
 
 /** Compte connecté qui occupe un siège (étape 3) : son pseudo est montré aux deux joueurs. */
 export interface JoueurCompte { id: number; pseudo: string }
@@ -257,8 +258,10 @@ export class Parties {
     if (joueur === null) throw new ErreurAcces(403, 'Jeton requis.');
     if (!p.jetons[1]) throw new ErreurAcces(409, "En attente du second joueur.");
     try {
+      const dejaFinie = p.etat.resultat !== null;
       const r = appliquer(p.etat, { ...action, joueur } as Action);
       p.etat = r.etat;
+      if (!dejaFinie && p.etat.resultat) this.signalerFin(p);
       for (const pion of p.etat.pions) p.noms[pion.uid] = pion.nom;
       p.evenements.push(...r.evenements);
       p.bilan = compterBilan(p.bilan, r.evenements);
@@ -375,6 +378,21 @@ export class Parties {
     this.sauver(p);
     this.diffuser(p, []);
     return p.revanche.sieges[joueur]!;
+  }
+
+  /**
+   * Prévenu quand une partie se termine (étape 6 : la boutique donne leurs gains aux joueurs). Une erreur de ce côté
+   * n'empêche pas la partie de continuer.
+   */
+  surFin: ((fin: FinDePartie) => Promise<void>) | null = null;
+
+  private signalerFin(p: Partie): void {
+    if (!this.surFin) return;
+    const fin: FinDePartie = {
+      cle: `${p.code}:${p.creeeLe}`, code: p.code, comptes: [p.comptes[0]?.id ?? null, p.comptes[1]?.id ?? null],
+      vainqueur: p.etat.resultat!.vainqueur, tours: p.etat.tour, bacASable: !!p.etat.options.bacASable,
+    };
+    this.surFin(fin).catch((err) => console.error('Gains de fin de partie :', err));
   }
 
   private partie(code: string): Partie {
