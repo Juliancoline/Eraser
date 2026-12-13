@@ -1,118 +1,86 @@
-# Simulations : decks, premier et second joueur
+# Simulations : decks de départ, premier et second joueur
 
-Produit par `npm run tournoi -- 30 160 1 --rapport` : 460 parties complètes jouées par l'IA de `src/simulation/partie.ts`, avec les règles par défaut.
+Produit par `npm run tournoi -- 10 1 --rapport` : 210 parties complètes jouées par l'IA de `src/simulation/partie.ts` entre les decks de départ (`data/decks-depart.json`), avec les règles par défaut.
 
 L'IA ne regarde qu'un coup en avant, ne bluffe pas et sous-joue les cartes dont l'intérêt est indirect : ces chiffres comparent les decks entre eux, ils ne remplacent pas des parties entre joueurs.
 
-## Un deck chacun
+## Decks
 
-300 parties, 30 par affiche ; 27.4 tours par joueur en moyenne ; 29 % de parties arrêtées à la limite de tours.
+10 parties par affiche ; 29.7 tours par joueur en moyenne ; 41 % de parties arrêtées à la limite de tours.
 
-Victoires du deck de la ligne contre celui de la colonne : pourcentage des parties, puis victoires et défaites (le reste : parties arrêtées à la limite de tours). « Aux points » ajoute les parties arrêtées où ce deck dominait nettement.
+Victoires du deck de la ligne contre celui de la colonne : pourcentage des parties, puis victoires et défaites (le reste : parties arrêtées à la limite de tours). « Aux points » compte les parties arrêtées où ce deck dominait nettement, avec les victoires.
 
-| | Khim Tay | Héra | Filitus | Renanda | Total | Aux points |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Khim Tay** | — | 53 % (16-9) | 37 % (11-1) | 33 % (10-15) | **41 %** (37-25) | 56 % |
-| **Héra** | 30 % (9-16) | — | 33 % (10-2) | 47 % (14-15) | **37 %** (33-33) | 40 % |
-| **Filitus** | 3 % (1-11) | 7 % (2-10) | — | 27 % (8-18) | **12 %** (11-39) | 44 % |
-| **Renanda** | 50 % (15-10) | 50 % (15-14) | 60 % (18-8) | — | **53 %** (48-32) | 54 % |
+| | La Toile de Khim Tay | La Peste rouge | Le Bosquet sacré | Les Pirates de la Baie | L'Essaim de la nuit | La Batterie de la Baie | Total | Aux points |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **La Toile de Khim Tay** | miroir : 6/10 conclues | 80 % (8-1) | 30 % (3-1) | 70 % (7-3) | 60 % (6-0) | 40 % (4-1) | **56 %** (28-6) | 76 % |
+| **La Peste rouge** | 10 % (1-8) | miroir : 9/10 conclues | 0 % (0-4) | 20 % (2-7) | 30 % (3-6) | 40 % (4-2) | **20 %** (10-27) | 22 % |
+| **Le Bosquet sacré** | 10 % (1-3) | 40 % (4-0) | miroir : 1/10 conclues | 20 % (2-2) | 20 % (2-2) | 10 % (1-0) | **20 %** (10-7) | 70 % |
+| **Les Pirates de la Baie** | 30 % (3-7) | 70 % (7-2) | 20 % (2-2) | miroir : 6/10 conclues | 10 % (1-6) | 20 % (2-4) | **30 %** (15-21) | 30 % |
+| **L'Essaim de la nuit** | 0 % (0-6) | 60 % (6-3) | 20 % (2-2) | 60 % (6-1) | miroir : 8/10 conclues | 20 % (2-2) | **32 %** (16-14) | 44 % |
+| **La Batterie de la Baie** | 10 % (1-4) | 20 % (2-4) | 0 % (0-1) | 40 % (4-2) | 20 % (2-2) | miroir : 5/10 conclues | **18 %** (9-13) | 40 % |
 
-Classement (victoires) : Renanda 53 %, Khim Tay 41 %, Héra 37 %, Filitus 12 %.
-
-Classement aux points : Khim Tay 56 %, Renanda 54 %, Filitus 44 %, Héra 40 %.
+Classement (victoires) : La Toile de Khim Tay 56 %, L'Essaim de la nuit 32 %, Les Pirates de la Baie 30 %, La Peste rouge 20 %, Le Bosquet sacré 20 %, La Batterie de la Baie 18 %.
 
 ## Premier et second joueur
 
-| Parties | Nombre | Le premier gagne | Le second gagne | Arrêtées à la limite | Premier, aux points | Second, aux points |
-| --- | --- | --- | --- | --- | --- | --- |
-| Toutes | 460 | 36 % | 35 % | 29 % | 47 % | 49 % |
-| Un deck chacun | 300 | 34 % | 37 % | 29 % | 47 % | 50 % |
-| Miroirs (même deck des deux côtés) | 120 | 33 % | 38 % | 29 % | 44 % | 53 % |
-| Deux decks chacun | 160 | 38 % | 32 % | 30 % | 46 % | 48 % |
-| Miroir Khim Tay | 30 | 40 % | 23 % | 37 % | 57 % | 37 % |
-| Miroir Héra | 30 | 40 % | 57 % | 3 % | 40 % | 60 % |
-| Miroir Filitus | 30 | 10 % | 13 % | 77 % | 40 % | 53 % |
-| Miroir Renanda | 30 | 40 % | 60 % | 0 % | 40 % | 60 % |
-
-Parties conclues en 20 tours par joueur ou moins (135) : le premier joueur en gagne 50 %.
+| Parties | Nombre | Le premier gagne | Le second gagne | Arrêtées à la limite |
+| --- | --- | --- | --- | --- |
+| Toutes | 210 | 30 % | 29 % | 41 % |
+| Miroirs (même deck des deux côtés) | 60 | 32 % | 27 % | 42 % |
 
 ## Fins de partie
 
-- Le vrai Empereur adverse est éliminé. : 284 (62 %).
-- limite de tours : 134 (29 %).
-- Désespoir : son propriétaire gagne la partie. : 42 (9 %).
+- Le vrai Empereur adverse est éliminé. : 123 (59 %).
+- limite de tours : 87 (41 %).
 
-Durée, en tours de joueur : 25 parties de 20 tours ou moins, 110 de 21 à 40, 121 de 41 à 60, 69 de 61 à 80, 135 arrêtées à la limite.
+Durée, en tours de joueur : 14 parties de 20 tours ou moins, 39 de 21 à 40, 44 de 41 à 60, 26 de 61 à 80, 87 arrêtées à la limite.
 
-Vrai Empereur du vainqueur : 12.0 PV restants en moyenne (10 au départ). Parties arrêtées : 22.2 PV en moyenne, 203 au plus haut.
+Vrai Empereur du vainqueur : 11.5 PV restants en moyenne (10 au départ). Parties arrêtées : 19.7 PV en moyenne, 102 au plus haut.
 
-Ressources non dépensées à la fin, par joueur : 63.2 PO et 97.0 faveurs en moyenne (parties de 40 tours ou moins : 15.2 PO et 27.1 faveurs).
-
-## Deux decks chacun
-
-160 parties ; 28.6 tours par joueur en moyenne ; 30 % de parties arrêtées à la limite.
-
-Taux de victoire d'un joueur selon les decks où il pioche (les parties où les deux joueurs ont le deck comptent des deux côtés) :
-
-| Deck | Parties | Victoires | Défaites | Arrêtées | Aux points |
-| --- | --- | --- | --- | --- | --- |
-| Khim Tay | 156 | 40 % | 34 % | 26 % | 50 % |
-| Héra | 168 | 35 % | 39 % | 26 % | 46 % |
-| Filitus | 156 | 29 % | 31 % | 40 % | 46 % |
-| Renanda | 160 | 36 % | 36 % | 28 % | 46 % |
+Ressources non dépensées à la fin, par joueur : 55.4 PO et 150.8 faveurs en moyenne.
 
 ## Cartes
 
-Taux de victoire du joueur qui a joué la carte au moins une fois dans la partie (parties arrêtées à la limite exclues ; cartes jouées dans 12 parties ou plus : 204 sur 209 jouées). La moyenne est de 50 % par construction. Une carte chère est jouée tard, donc plus souvent par le joueur qui a tenu : à lire avec prudence.
+Taux de victoire du joueur qui a joué la carte au moins une fois dans la partie (parties arrêtées à la limite exclues ; cartes jouées dans 8 parties ou plus : 129 sur 137 jouées). Une carte chère est jouée tard, donc plus souvent par le joueur qui a tenu : à lire avec prudence.
 
-### Les 20 plus hautes
+### Les 15 plus hautes
 
-| Carte | Deck | Nature | Parties | Victoires |
+| Carte | Divinité | Nature | Parties | Victoires |
 | --- | --- | --- | --- | --- |
-| Désespoir | Renanda | Épique pion | 46 | 93 % |
-| Don de portée | Khim Tay | Commun sort | 17 | 76 % |
-| Slaviri | Khim Tay | Rare bâtiment | 37 | 76 % |
-| Dalpha, enfant de la destruction | Khim Tay | Épique pion | 60 | 73 % |
-| Élixir de corruption | Héra | Commun sort | 31 | 71 % |
-| Cité de Sang | Héra | Épique bâtiment | 43 | 70 % |
-| Crypte de la Cité Eternelle | Khim Tay | Épique bâtiment | 33 | 70 % |
-| Agiastiada | Filitus | Épique bâtiment | 26 | 69 % |
-| Marionnettes de chair | Héra | Rare sort | 29 | 69 % |
-| Neona Raxh | Renanda | Épique pion | 44 | 68 % |
-| Portail de Morgul | Héra | Rare bâtiment | 61 | 67 % |
-| Âpreté | Khim Tay | Épique pion | 27 | 67 % |
-| Privation | Khim Tay | Commun sort | 27 | 67 % |
-| L'Humanité | Filitus | Épique pion | 15 | 67 % |
-| Amrar'Ga | Khim Tay | Épique pion | 72 | 65 % |
-| Bibliothèque interdite | Khim Tay | Commun bâtiment | 92 | 65 % |
-| Saignée | Héra | Commun sort | 46 | 65 % |
-| Dérèglement | Renanda | Rare sort | 55 | 64 % |
-| Bateau pirate | Renanda | Commun bâtiment | 106 | 63 % |
-| Meerymah, tueuse de dieu | Renanda | Épique pion | 76 | 63 % |
+| Ruth | Khim Tay | Rare pion | 28 | 86 % |
+| Tour | Khim Tay | Commun pion | 35 | 83 % |
+| Œil de Khim Tay | Khim Tay | Épique sort | 34 | 82 % |
+| Privation | Khim Tay | Commun sort | 11 | 82 % |
+| Dalpha, enfant de la destruction | Khim Tay | Épique pion | 27 | 81 % |
+| Oracle de l'Empire | Khim Tay | Commun pion | 32 | 81 % |
+| Moisson | Khim Tay | Commun sort | 21 | 81 % |
+| Loup Le Baud | Khim Tay | Rare pion | 31 | 81 % |
+| Chasseur de prime | Khim Tay | Commun pion | 30 | 80 % |
+| Destruction | Khim Tay | Rare sort | 20 | 80 % |
+| Amrar'Ga | Khim Tay | Épique pion | 35 | 80 % |
+| Bibliothèque interdite | Khim Tay | Commun bâtiment | 38 | 79 % |
+| Amon Akar | Khim Tay | Rare pion | 41 | 78 % |
+| Porte-étendard | Filitus | Commun pion | 13 | 77 % |
+| Kalvan - La justice et le crime | Khim Tay | Épique pion | 29 | 76 % |
 
-### Les 20 plus basses
+### Les 15 plus basses
 
-| Carte | Deck | Nature | Parties | Victoires |
+| Carte | Divinité | Nature | Parties | Victoires |
 | --- | --- | --- | --- | --- |
-| Floraison | Filitus | Commun sort | 29 | 28 % |
-| Premier Arbre | Filitus | Rare bâtiment | 29 | 28 % |
-| Nouveau Huvry'Or | Filitus | Commun pion | 21 | 29 % |
-| Résurrection | Filitus | Rare sort | 34 | 32 % |
-| Souffle de vie | Filitus | Épique sort | 21 | 33 % |
-| Belleville | Filitus | Rare bâtiment | 37 | 35 % |
-| Moxya des larmes | Filitus | Rare pion | 74 | 35 % |
-| Paladin de lumière | Filitus | Commun pion | 71 | 35 % |
-| Trébuchet | Filitus | Rare pion | 71 | 35 % |
-| Remparts de la cité | Filitus | Commun bâtiment | 68 | 35 % |
-| Muraille | Filitus | Rare pion | 73 | 36 % |
-| Mélène - Mère des Natures. | Filitus | Épique pion | 36 | 36 % |
-| Mer des Hommes | Filitus | Rare bâtiment | 22 | 36 % |
-| Sceau de garde | Filitus | Commun sort | 19 | 37 % |
-| Porte-étendard | Filitus | Commun pion | 76 | 37 % |
-| Savoir multiple | Renanda | Épique sort | 27 | 37 % |
-| Arfia | Filitus | Commun bâtiment | 54 | 37 % |
-| Tehual - Messager des dieux | Filitus | Rare pion | 75 | 37 % |
-| Œil de Filitus | Filitus | Épique sort | 45 | 38 % |
-| Caserne | Universelles | Commun bâtiment | 154 | 40 % |
+| Port des bandits | Renanda | Rare bâtiment | 20 | 25 % |
+| Zajaex'us | Héra | Épique pion | 14 | 29 % |
+| Inversement | Renanda | Rare sort | 17 | 29 % |
+| Jet de vapeur | Renanda | Commun sort | 27 | 30 % |
+| Bombe vivante | Renanda | Commun pion | 20 | 30 % |
+| Hodora | Renanda | Épique bâtiment | 23 | 30 % |
+| Le Sinathesïa | Renanda | Rare pion | 13 | 31 % |
+| Harnais volant | Renanda | Commun sort | 30 | 33 % |
+| Danseuse mécanique | Renanda | Commun pion | 39 | 33 % |
+| Port des aventuriers | Renanda | Rare bâtiment | 32 | 34 % |
+| Archer | Héra | Commun pion | 43 | 35 % |
+| Dynamite | Renanda | Commun sort | 37 | 35 % |
+| Baliste | Filitus | Commun pion | 25 | 36 % |
+| Umburz, la contagion | Héra | Épique pion | 22 | 36 % |
+| Guerrier Zal'Dry | Héra | Commun pion | 41 | 37 % |
 
-Cartes jamais jouées par l'IA dans une partie décidée (17) : Révélation, Oubli, Nécromancie, Interdit, Vérité, Éclipse, Pandémie, L'ère d'Héra, Scarification, Pacte de sang, L'ère de Filitus, Inflation, Trêve, Reconstruction, Chaîne d'ancre, Bombe, Rouage sacré.
+Cartes des decks de départ jamais jouées par l'IA dans une partie décidée (7) : Oubli, Nécromancie, Pandémie, Scarification, Trêve, Bombe, Chaîne d'ancre.

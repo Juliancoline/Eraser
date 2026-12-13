@@ -103,7 +103,7 @@ function bilan(parties: Partie[]): string {
   for (const p of parties) raisons.set(p.raison, (raisons.get(p.raison) ?? 0) + 1);
   const tranches = [[0, 20], [21, 40], [41, 60], [61, 80], [81, 999]].map(([a, b]) => parties.filter((p) => p.tours >= a! && p.tours <= b!).length);
   lignes.push('## Fins de partie', '',
-    ...[...raisons].sort((a, b) => b[1] - a[1]).map(([r, n]) => `- ${r} : ${n} (${pc(n, parties.length)}).`), '',
+    ...[...raisons].sort((a, b) => b[1] - a[1]).map(([r, n]) => `- ${r.replace(/\.$/, '')} : ${n} (${pc(n, parties.length)}).`), '',
     `Durée, en tours de joueur : ${tranches[0]} parties de 20 tours ou moins, ${tranches[1]} de 21 à 40, ${tranches[2]} de 41 à 60, ${tranches[3]} de 61 à 80, ${tranches[4]} arrêtées à la limite.`, '',
     `Vrai Empereur du vainqueur : ${moyenne(conclues.map((p) => p.pv[p.vainqueur!]))} PV restants en moyenne (10 au départ). Parties arrêtées : ${moyenne(parties.filter((p) => p.vainqueur === null).flatMap((p) => p.pv))} PV en moyenne, ${Math.max(0, ...parties.flatMap((p) => p.pv))} au plus haut.`, '',
     `Ressources non dépensées à la fin, par joueur : ${moyenne(parties.flatMap((p) => p.reserve.map((r) => r.po)))} PO et ${moyenne(parties.flatMap((p) => p.reserve.map((r) => r.faveurs)))} faveurs en moyenne.`, '');
