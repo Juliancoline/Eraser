@@ -96,6 +96,28 @@ const MIGRATIONS: string[] = [
      full_art_foil BOOLEAN NOT NULL DEFAULT FALSE,
      PRIMARY KEY (compte_id, carte)
    );`,
+  // Version 3 (13/12/2026, étape 5) : decks des joueurs (6 au plus) et parties « Jouer seul » gardées sur le compte
+  // (la partie en cours, nom NULL, et les points de sauvegarde nommés). Plus rien du joueur n'est gardé par le navigateur.
+  `CREATE TABLE decks (
+     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+     compte_id INTEGER NOT NULL REFERENCES comptes(id) ON DELETE CASCADE,
+     nom TEXT NOT NULL,
+     divinite TEXT NOT NULL,
+     cartes JSONB NOT NULL,
+     cree_le TIMESTAMPTZ NOT NULL DEFAULT now(),
+     modifie_le TIMESTAMPTZ NOT NULL DEFAULT now()
+   );
+   CREATE INDEX decks_compte ON decks(compte_id);
+   CREATE TABLE sauvegardes (
+     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+     compte_id INTEGER NOT NULL REFERENCES comptes(id) ON DELETE CASCADE,
+     nom TEXT,
+     donnees JSONB NOT NULL,
+     actions INTEGER NOT NULL DEFAULT 0,
+     modifie_le TIMESTAMPTZ NOT NULL DEFAULT now()
+   );
+   CREATE INDEX sauvegardes_compte ON sauvegardes(compte_id);
+   CREATE UNIQUE INDEX sauvegardes_en_cours ON sauvegardes(compte_id) WHERE nom IS NULL;`,
 ];
 
 /** Applique les migrations qui manquent, dans l'ordre. */

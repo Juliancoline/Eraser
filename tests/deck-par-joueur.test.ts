@@ -67,11 +67,13 @@ describe('Decks construits', () => {
     expect(avec({ cartes: CARTES_A, divinite: 'universelles' as never })).toThrow(/divinité/);
   });
 
-  it('de 60 à 80 cartes', () => {
+  it('60 cartes exactement (décision de Julian du 13/12/2026)', () => {
     const avec = (cartes: string[]) => () => creerPartie({ graine: 1, options: { decksConstruits: [{ cartes, divinite: 'khim_tay' }, DECK_B] } });
-    expect(avec(CARTES_A.slice(0, 59))).toThrow(/59 cartes : il en faut de 60 à 80/);
-    expect(avec([...CARTES_A, ...completer([], 'renanda').slice(0, 21)])).toThrow(/81 cartes : il en faut de 60 à 80/);
+    expect(avec(CARTES_A.slice(0, 59))).toThrow(/59 cartes : il en faut 60\./);
+    expect(avec([...CARTES_A, ...completer([], 'renanda').slice(0, 1)])).toThrow(/61 cartes : il en faut 60\./);
     expect(avec(CARTES_A)).not.toThrow();
+    // L'option garde une fourchette, pour revenir à « de 60 à 80 » si Julian le décide.
+    expect(() => creerPartie({ graine: 1, options: { decksConstruits: [{ cartes: CARTES_A.slice(0, 59), divinite: 'khim_tay' }, DECK_B], tailleDeck: { min: 60, max: 80 } } })).toThrow(/il en faut de 60 à 80/);
   });
 
   it('au plus 3 exemplaires d\'une carte commune, 2 d\'une rare, 1 d\'une épique ; aucune autre limite', () => {
@@ -84,7 +86,7 @@ describe('Decks construits', () => {
     expect(avec(['khim-tay-dalpha-enfant-de-la-destruction', 'khim-tay-saa-vie', 'universelles-conseil-de-guerre', ...fois(2, 'khim-tay-interdit')])).not.toThrow();
   });
 
-  it('un deck libre (salon, « Jouer seul ») échappe aux limites de taille et d\'exemplaires, pas aux cartes inconnues', () => {
+  it('un deck libre (parties sauvegardées avant l\'étape 5) échappe aux limites de taille et d\'exemplaires, pas aux cartes inconnues', () => {
     const libre = (cartes: string[]): DeckConstruit => ({ cartes, divinite: 'hera', nom: 'Essai', libre: true });
     const e = creerPartie({ graine: 1, options: { decksConstruits: [libre(fois(5, 'hera-guerrier')), DECK_B] } });
     expect(e.construits.piles[0]).toHaveLength(5);

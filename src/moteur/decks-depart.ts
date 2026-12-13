@@ -28,8 +28,9 @@ export function deckDepart(id: string): DeckConstruit {
 export const decksParDefaut = (): [DeckConstruit, DeckConstruit] => [deckDepart(DECKS_DEPART[0]!.id), deckDepart(DECKS_DEPART[1]!.id)];
 
 /**
- * Lit un deck envoyé par un joueur : { depart: id } pour un deck de départ, sinon un deck complet (cartes, divinité,
- * nom, libre). Le moteur le vérifie ensuite à la création de la partie.
+ * Lit un deck donné au serveur de parties : { depart: id } pour un deck de départ, sinon un deck complet (cartes,
+ * divinité, nom, ref). Le moteur le vérifie ensuite à la création de la partie. Depuis l'étape 5, la page n'envoie
+ * plus de liste de cartes : le serveur la tire du compte (src/serveur/decks.ts) ; un deck libre n'est plus accepté.
  */
 export function lireDeck(brut: unknown): DeckConstruit {
   if (typeof brut !== 'object' || brut === null) throw new ErreurRegle('Deck requis.');
@@ -37,5 +38,6 @@ export function lireDeck(brut: unknown): DeckConstruit {
   if (typeof d.depart === 'string') return deckDepart(d.depart);
   if (!Array.isArray(d.cartes) || !d.cartes.every((c) => typeof c === 'string')) throw new ErreurRegle('Les cartes du deck sont une liste d\'ids.');
   const nom = typeof d.nom === 'string' ? d.nom.slice(0, 60) : undefined;
-  return { cartes: d.cartes as string[], divinite: d.divinite as Deck, ...(nom ? { nom } : {}), ...(d.libre === true ? { libre: true } : {}) };
+  const ref = typeof d.ref === 'string' ? d.ref.slice(0, 40) : undefined;
+  return { cartes: d.cartes as string[], divinite: d.divinite as Deck, ...(nom ? { nom } : {}), ...(ref ? { ref } : {}) };
 }

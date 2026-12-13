@@ -97,7 +97,7 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
     options: {
       ...e.options,
       decksConstruits: e.options.decksConstruits
-        ? e.options.decksConstruits.map((d, i) => (i === moi ? d : { ...d, cartes: [] })) as [DeckConstruit, DeckConstruit]
+        ? e.options.decksConstruits.map((d, i) => (i === moi ? d : { divinite: d.divinite, cartes: [], ...(d.nom ? { nom: d.nom } : {}) })) as [DeckConstruit, DeckConstruit]
         : null,
     },
     tour: e.tour,

@@ -4,10 +4,13 @@
 // application/json : un formulaire d'un autre site ne peut donc pas agir à la place du joueur.
 //
 // Parties :
+//   GET  /api/parties                                       → { parties } : les parties en cours du compte, avec le
+//                                                             jeton de son siège (reprise depuis n'importe quel appareil)
 //   POST /api/parties                 { options?, deck? }   → 201 { code, jeton, joueur: 0 }
-//                                                             (deck : { depart: id } ou { cartes, divinite, nom?, libre? })
+//                                                             (deck : { mien: id } un de ses decks, { depart: id })
 //   GET  /api/parties/:code?jeton=…                         → { code, joueur } (joueur null : spectateur)
-//   POST /api/parties/:code/rejoindre { deck? }             → { code, jeton, joueur: 1 }
+//   POST /api/parties/:code/rejoindre { deck? }             → { code, jeton, joueur } (siège libre, ou celui que le
+//                                                             compte occupe déjà dans cette partie)
 //   POST /api/parties/:code/deck      { jeton, deck }       → { ok: true } (salon, avant la première action)
 //   GET  /api/parties/:code/flux?jeton=…                    → flux d'évènements (un Message par changement)
 //   POST /api/parties/:code/actions   { jeton, action }     → { ok: true }
@@ -16,8 +19,9 @@
 //                                                             options : chronoSecondes et bacASable seulement)
 //   POST /api/parties/:code/revanche  { jeton }             → { code, jeton, joueur } dans la nouvelle partie
 // Créer, rejoindre une partie ou y changer de deck demande d'être connecté (décision de Julian du 13/12/2026 : sans
-// compte, on ne joue pas) ; le joueur y est inscrit sous son pseudo. Le deck doit être fait de cartes de sa collection ;
-// sans deck envoyé, c'est son deck de départ.
+// compte, on ne joue pas) ; le joueur y est inscrit sous son pseudo. Le deck est un de ses decks (60 cartes) ou un deck
+// de départ, fait de cartes de sa collection ; sans deck envoyé, c'est son deck de départ. Le navigateur n'envoie plus
+// de liste de cartes (le deck libre a été retiré à l'étape 5).
 //
 // Comptes (comptes.ts) ; la session est un cookie HttpOnly « eraser_session » :
 //   GET  /api/compte                                        → { compte } (null : pas connecté)
@@ -36,24 +40,40 @@
 //   POST /api/collection/depart       { deck }              → la collection (une fois : le deck de départ et ses cartes)
 //   POST /api/collection/code         { code }              → la collection (code testeur : toutes les cartes)
 //
+// Decks du joueur (decks.ts, règles dans src/moteur/decks-joueur.ts), joueur connecté :
+//   GET  /api/decks                                         → { decks }
+//   POST /api/decks                   { nom, divinite, cartes } → 201 le deck (6 au plus : 409 sinon)
+//   POST /api/decks/:id               { nom, divinite, cartes } → le deck
+//   POST /api/decks/:id/supprimer                           → { ok: true }
+//
+// « Jouer seul » (decks.ts, Sauvegardes) : la partie en cours et les points de sauvegarde, sur le compte :
+//   GET  /api/seul                                          → { enCours, points } (enCours : { graine, options, actions } ou null)
+//   POST /api/seul/en-cours           { donnees }           → { ok: true } (donnees null : plus de partie en cours)
+//   POST /api/seul/points             { nom, donnees }      → 201 le point
+//   GET  /api/seul/points/:id                               → { donnees }
+//   POST /api/seul/points/:id/supprimer                     → { ok: true }
+//
 //   GET  /api/sante                                         → { ok: true } (vérification de Railway)
 
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 
-import { lireDeck } from '../moteur/decks-depart.ts';
 import type { Action } from '../moteur/types.ts';
 import type { Collections } from './collection.ts';
+import { TAILLE_SAUVEGARDE_MAX } from './decks.ts';
+import type { DecksJoueurs, Sauvegardes } from './decks.ts';
 import { DUREE_SESSION_JOURS } from './comptes.ts';
 import type { CompteConnecte, Comptes, Connexion } from './comptes.ts';
-import { ErreurAcces } from './parties.ts';
+import { ErreurAcces, lireOptionsReglables } from './parties.ts';
 import type { JoueurCompte, Parties } from './parties.ts';
 
 export interface ContexteApplication {
   parties: Parties;
   comptes: Comptes;
   collections: Collections;
+  decks: DecksJoueurs;
+  sauvegardes: Sauvegardes;
   /** Dossier de la page construite (dist). */
   dossierPage: string;
   /** Cookie de session réservé au https (en ligne) ; faux en local, en http. */
@@ -73,12 +93,12 @@ function repondre(res: ServerResponse, statut: number, corps: unknown, entetes: 
   res.end(JSON.stringify(corps));
 }
 
-async function lireCorps(req: IncomingMessage): Promise<Record<string, unknown>> {
+async function lireCorps(req: IncomingMessage, tailleMax = 100_000): Promise<Record<string, unknown>> {
   if (!String(req.headers['content-type'] ?? '').startsWith('application/json')) throw new ErreurAcces(415, 'Requête JSON attendue.');
   let texte = '';
   for await (const morceau of req) {
     texte += morceau;
-    if (texte.length > 100_000) throw new ErreurAcces(413, 'Requête trop grande.');
+    if (texte.length > tailleMax) throw new ErreurAcces(413, 'Requête trop grande.');
   }
   if (!texte) return {};
   try {
@@ -106,7 +126,7 @@ function ipDe(req: IncomingMessage): string {
 }
 
 export function creerApplication(ctx: ContexteApplication): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
-  const { parties, comptes, collections } = ctx;
+  const { parties, comptes, collections, decks, sauvegardes } = ctx;
 
   const cookieSession = (valeur: string, ageSecondes: number) =>
     `${COOKIE}=${encodeURIComponent(valeur)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${ageSecondes}${ctx.cookieSecurise ? '; Secure' : ''}`;
@@ -122,14 +142,8 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
     return c;
   }
 
-  /** Le deck qu'un joueur apporte : celui qu'il envoie, sinon son deck de départ ; refusé s'il lui manque des cartes. */
-  async function deckDuJoueur(c: CompteConnecte, brut: unknown): Promise<unknown> {
-    const deck = brut === undefined || brut === null ? await collections.deckParDefaut(c.id) : brut;
-    let lu;
-    try { lu = lireDeck(deck); } catch (err) { throw new ErreurAcces(400, (err as Error).message); }
-    await collections.verifierDeck(c.id, lu);
-    return deck;
-  }
+  /** Le deck qu'un joueur apporte : un de ses decks ou un deck de départ, sinon son deck de départ ; refusé s'il lui manque des cartes. */
+  const deckDuJoueur = (c: CompteConnecte, brut: unknown) => decks.pourPartie(c.id, brut);
   const joueur = (c: CompteConnecte): JoueurCompte => ({ id: c.id, pseudo: c.pseudo });
 
   async function routeCollection(req: IncomingMessage, res: ServerResponse, quoi: string | undefined): Promise<void> {
@@ -139,6 +153,40 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
     const corps = await lireCorps(req);
     if (quoi === 'depart') return repondre(res, 200, await collections.choisirDepart(c.id, corps.deck));
     if (quoi === 'code') return repondre(res, 200, await collections.debloquer(c.id, corps.code, ipDe(req)));
+    return repondre(res, 404, { erreur: 'Adresse inconnue.' });
+  }
+
+  async function routeDecks(req: IncomingMessage, res: ServerResponse, morceaux: string[]): Promise<void> {
+    const c = await exigerCompte(req);
+    const id = Number(morceaux[2]);
+    if (req.method === 'GET' && morceaux.length === 2) return repondre(res, 200, { decks: await decks.lister(c.id) });
+    if (req.method !== 'POST') return repondre(res, 404, { erreur: 'Adresse inconnue.' });
+    const corps = await lireCorps(req);
+    if (morceaux.length === 2) return repondre(res, 201, await decks.creer(c.id, corps));
+    if (!Number.isInteger(id)) return repondre(res, 404, { erreur: 'Adresse inconnue.' });
+    if (morceaux.length === 3) return repondre(res, 200, await decks.modifier(c.id, id, corps));
+    if (morceaux.length === 4 && morceaux[3] === 'supprimer') { await decks.supprimer(c.id, id); return repondre(res, 200, { ok: true }); }
+    return repondre(res, 404, { erreur: 'Adresse inconnue.' });
+  }
+
+  async function routeSeul(req: IncomingMessage, res: ServerResponse, morceaux: string[]): Promise<void> {
+    const c = await exigerCompte(req);
+    const [, , quoi, idBrut, suite] = morceaux;
+    const id = Number(idBrut);
+    if (req.method === 'GET') {
+      if (!quoi) return repondre(res, 200, { enCours: await sauvegardes.enCours(c.id), points: await sauvegardes.points(c.id) });
+      if (quoi === 'points' && Number.isInteger(id) && !suite) return repondre(res, 200, { donnees: await sauvegardes.lirePoint(c.id, id) });
+      return repondre(res, 404, { erreur: 'Adresse inconnue.' });
+    }
+    if (req.method !== 'POST') return repondre(res, 404, { erreur: 'Adresse inconnue.' });
+    const corps = await lireCorps(req, TAILLE_SAUVEGARDE_MAX);
+    if (quoi === 'en-cours' && !idBrut) {
+      if (corps.donnees === null) await sauvegardes.effacerEnCours(c.id);
+      else await sauvegardes.ecrireEnCours(c.id, corps.donnees);
+      return repondre(res, 200, { ok: true });
+    }
+    if (quoi === 'points' && !idBrut) return repondre(res, 201, await sauvegardes.creerPoint(c.id, corps.nom, corps.donnees));
+    if (quoi === 'points' && Number.isInteger(id) && suite === 'supprimer') { await sauvegardes.supprimerPoint(c.id, id); return repondre(res, 200, { ok: true }); }
     return repondre(res, 404, { erreur: 'Adresse inconnue.' });
   }
 
@@ -222,11 +270,13 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
   }
 
   async function routePartie(req: IncomingMessage, res: ServerResponse, morceaux: string[], url: URL): Promise<void> {
+    // GET /api/parties : les parties en cours du compte.
+    if (req.method === 'GET' && morceaux.length === 2) return repondre(res, 200, { parties: parties.miennes((await exigerCompte(req)).id) });
     // POST /api/parties
     if (req.method === 'POST' && morceaux.length === 2) {
       const corps = await lireCorps(req);
       const c = await exigerCompte(req);
-      return repondre(res, 201, parties.creer(typeof corps.options === 'object' && corps.options ? corps.options : {}, await deckDuJoueur(c, corps.deck), joueur(c)));
+      return repondre(res, 201, parties.creer(lireOptionsReglables(corps.options), await deckDuJoueur(c, corps.deck), joueur(c)));
     }
     const code = (morceaux[2] ?? '').toUpperCase();
     // GET /api/parties/:code?jeton=… : la partie existe-t-elle encore, et ce jeton y a-t-il un siège ?
@@ -274,6 +324,8 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
       if (morceaux[1] === 'sante' && req.method === 'GET') return repondre(res, 200, { ok: true });
       if (morceaux[1] === 'compte' && morceaux.length <= 3) return await routeCompte(req, res, morceaux[2]);
       if (morceaux[1] === 'collection' && morceaux.length <= 3) return await routeCollection(req, res, morceaux[2]);
+      if (morceaux[1] === 'decks' && morceaux.length <= 4) return await routeDecks(req, res, morceaux);
+      if (morceaux[1] === 'seul' && morceaux.length <= 5) return await routeSeul(req, res, morceaux);
       if (morceaux[1] === 'parties') return await routePartie(req, res, morceaux, url);
       repondre(res, 404, { erreur: 'Adresse inconnue.' });
     } catch (err) {

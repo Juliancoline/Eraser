@@ -36,6 +36,9 @@ export interface Message {
   pseudos: [string | null, string | null];
 }
 
+/** Une partie en cours d'un compte, pour la reprendre de n'importe quel appareil. */
+export interface PartieDuCompte extends Siege { adversaire: string | null; commencee: boolean; tour: number; creeeLe: string }
+
 /** Siège d'un joueur : ce que renvoient creer, rejoindre et revanche. */
 export interface Siege { code: string; jeton: string; joueur: IdJoueur }
 
@@ -88,6 +91,27 @@ export class ErreurAcces extends Error {
     this.statut = statut;
     if (raison) this.raison = raison;
   }
+}
+
+/**
+ * Les options qu'un joueur règle depuis la page (création, salon) : le chrono et le bac à sable, rien d'autre ; les
+ * règles du jeu et les decks ne viennent jamais de la page.
+ */
+export function lireOptionsReglables(options: unknown): OptionsReglables {
+  const reglees: OptionsReglables = {};
+  if (typeof options !== 'object' || options === null || Array.isArray(options)) return reglees;
+  for (const [cle, valeur] of Object.entries(options)) {
+    if (cle === 'chronoSecondes') {
+      if (valeur !== null && !(typeof valeur === 'number' && Number.isInteger(valeur) && valeur >= CHRONO_MIN && valeur <= CHRONO_MAX)) {
+        throw new ErreurAcces(400, `Chrono invalide : un nombre entier de secondes de ${CHRONO_MIN} à ${CHRONO_MAX}, ou aucun chrono.`);
+      }
+      reglees.chronoSecondes = valeur;
+    } else if (cle === 'bacASable') {
+      if (typeof valeur !== 'boolean') throw new ErreurAcces(400, 'Bac à sable invalide : vrai ou faux attendu.');
+      reglees.bacASable = valeur;
+    } else throw new ErreurAcces(400, `Option non réglable : « ${cle} ».`);
+  }
+  return reglees;
 }
 
 export class Parties {
@@ -178,6 +202,10 @@ export class Parties {
 
   rejoindre(code: string, deck?: unknown, compte: JoueurCompte | null = null): Siege {
     const p = this.partie(code);
+    // Un compte qui a déjà un siège dans cette partie le retrouve (autre appareil, page rechargée) : le navigateur ne
+    // garde plus les jetons des sièges (étape 5).
+    const sien = compte ? p.comptes.findIndex((c) => c?.id === compte.id) : -1;
+    if (sien >= 0 && p.jetons[sien]) return { code: p.code, jeton: p.jetons[sien]!, joueur: sien as IdJoueur };
     if (p.jetons[1]) throw new ErreurAcces(409, 'Cette partie a déjà deux joueurs.');
     if (deck !== undefined && !p.etat.historique.length) this.recreer(p, { decksConstruits: this.avecDeck(p, 1, deck) });
     const jeton = randomBytes(24).toString('hex');
@@ -186,6 +214,20 @@ export class Parties {
     this.sauver(p);
     this.diffuser(p, []);
     return { code: p.code, jeton, joueur: 1 };
+  }
+
+  /** Les parties pas encore terminées où ce compte a un siège, les plus récentes d'abord (menu « Reprendre »). */
+  miennes(compteId: number): PartieDuCompte[] {
+    const liste: PartieDuCompte[] = [];
+    for (const p of this.parties.values()) {
+      const joueur = p.comptes.findIndex((c) => c?.id === compteId);
+      if (joueur < 0 || !p.jetons[joueur] || p.etat.resultat) continue;
+      liste.push({
+        code: p.code, jeton: p.jetons[joueur]!, joueur: joueur as IdJoueur, adversaire: p.comptes[joueur === 0 ? 1 : 0]?.pseudo ?? null,
+        commencee: p.etat.historique.length > 0, tour: p.etat.tour, creeeLe: p.creeeLe,
+      });
+    }
+    return liste.sort((a, b) => b.creeeLe.localeCompare(a.creeeLe));
   }
 
   /** Joueur correspondant au jeton (null pour un spectateur sans jeton). */
@@ -264,19 +306,7 @@ export class Parties {
     if (this.joueurDe(code, jeton) !== 0) throw new ErreurAcces(403, 'Seul le créateur de la partie peut en régler les options.');
     if (p.etat.historique.length) throw new ErreurAcces(400, 'La partie a commencé : ses options ne peuvent plus changer.');
     if (typeof options !== 'object' || options === null || Array.isArray(options)) throw new ErreurAcces(400, 'Options requises.');
-    const reglees: OptionsReglables = {};
-    for (const [cle, valeur] of Object.entries(options)) {
-      if (cle === 'chronoSecondes') {
-        if (valeur !== null && !(typeof valeur === 'number' && Number.isInteger(valeur) && valeur >= CHRONO_MIN && valeur <= CHRONO_MAX)) {
-          throw new ErreurAcces(400, `Chrono invalide : un nombre entier de secondes de ${CHRONO_MIN} à ${CHRONO_MAX}, ou aucun chrono.`);
-        }
-        reglees.chronoSecondes = valeur;
-      } else if (cle === 'bacASable') {
-        if (typeof valeur !== 'boolean') throw new ErreurAcces(400, 'Bac à sable invalide : vrai ou faux attendu.');
-        reglees.bacASable = valeur;
-      } else throw new ErreurAcces(400, `Option non réglable : « ${cle} ».`);
-    }
-    this.recreer(p, reglees);
+    this.recreer(p, lireOptionsReglables(options));
     this.sauver(p);
     this.diffuser(p, []);
   }

@@ -140,7 +140,7 @@ export class Comptes {
    * Crée un compte non confirmé et envoie le lien de confirmation. Renvoie faux si l'e-mail n'a pas pu partir (le
    * compte existe : « Renvoyer l'e-mail » le réessaie).
    */
-  async inscrire(entree: { pseudo?: unknown; email?: unknown; motDePasse?: unknown }, ip: string): Promise<{ courrielEnvoye: boolean }> {
+  async inscrire(entree: { pseudo?: unknown; email?: unknown; motDePasse?: unknown; partie?: unknown }, ip: string): Promise<{ courrielEnvoye: boolean }> {
     const { pseudo, cle: pseudoCle } = lirePseudo(entree.pseudo);
     const { email, cle: emailCle } = lireEmail(entree.email);
     const mdp = lireMotDePasse(entree.motDePasse);
@@ -159,7 +159,9 @@ export class Comptes {
       const [pris] = await this.sql.requete('SELECT 1 FROM comptes WHERE pseudo_cle = $1', [pseudoCle]);
       throw new ErreurAcces(409, pris ? 'Ce pseudo est déjà pris.' : 'Cette adresse e-mail a déjà un compte. Mot de passe oublié ? Vous pouvez en choisir un nouveau.');
     }
-    return { courrielEnvoye: await this.envoyerConfirmation(id, pseudo, email) };
+    // Inscription depuis un lien d'invitation : le lien de l'e-mail ramène à la partie (rien n'est gardé dans le navigateur).
+    const partie = typeof entree.partie === 'string' && /^[A-Z0-9]{6}$/.test(entree.partie.toUpperCase()) ? entree.partie.toUpperCase() : null;
+    return { courrielEnvoye: await this.envoyerConfirmation(id, pseudo, email, partie) };
   }
 
   /** Lien de confirmation reçu par e-mail : confirme l'adresse et connecte. */
@@ -286,13 +288,13 @@ export class Comptes {
     return c ?? null;
   }
 
-  private async envoyerConfirmation(id: number, pseudo: string, email: string): Promise<boolean> {
+  private async envoyerConfirmation(id: number, pseudo: string, email: string, partie: string | null = null): Promise<boolean> {
     const jeton = await this.creerJeton(id, 'confirmation', HEURES_CONFIRMATION);
     return this.envoyer({
       a: email,
       sujet: 'ERASER : confirmez votre adresse e-mail',
       texte: `Bonjour ${pseudo},\n\nBienvenue dans ERASER. Pour activer votre compte, confirmez votre adresse e-mail en suivant le lien ci-dessous. Il est valable ${HEURES_CONFIRMATION} heures.\n\nSi vous n'avez pas créé de compte, ignorez ce message : sans confirmation, il sera effacé dans ${JOURS_SANS_CONFIRMATION} jours.`,
-      lien: { libelle: 'Confirmer mon adresse', url: `${this.adresse}/?confirmer=${jeton}` },
+      lien: { libelle: 'Confirmer mon adresse', url: `${this.adresse}/?confirmer=${jeton}${partie ? `&partie=${partie}` : ''}` },
     });
   }
 

@@ -35,7 +35,8 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   quetes: 'joueur',
   decksConstruits: null,
   mulligan: true,
-  tailleDeck: { min: 60, max: 80 },
+  // 60 cartes exactement (décision de Julian du 13/12/2026, étape 5) ; de 60 à 80 auparavant.
+  tailleDeck: { min: 60, max: 60 },
   exemplairesParRarete: { Commun: 3, Rare: 2, 'Épique': 1 },
   faveurDiviniteParTour: 1,
   // Dégâts de la fatigue : data/lexique.json (onglet « Mots-clés et effets » de l'atelier).

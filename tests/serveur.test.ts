@@ -203,9 +203,8 @@ describe('Serveur : decks des joueurs', () => {
     // Le deck adverse : son nom et sa divinité, pas ses cartes.
     expect(vue.options.decksConstruits![0].cartes).toEqual([]);
     expect(vue.construits.divinites).toEqual([DECKS_DEPART[0]!.divinite, 'renanda']);
-    // Un deck libre, sans limite de taille ni d'exemplaires ; un deck invalide est refusé.
-    parties.choisirDeck(a.code, a.jeton, { cartes: Array(4).fill('hera-guerrier'), divinite: 'hera', nom: 'Essai', libre: true });
-    expect(recus.at(-1)!.vue.construits.piles[0]).toBe(4);
+    // Un deck libre n'est plus accepté (étape 5) ; un deck invalide est refusé.
+    expect(statut(() => parties.choisirDeck(a.code, a.jeton, { cartes: Array(4).fill('hera-guerrier'), divinite: 'hera', nom: 'Essai', libre: true }))).toBe(400);
     expect(statut(() => parties.choisirDeck(a.code, a.jeton, { cartes: Array(4).fill('hera-guerrier'), divinite: 'hera' }))).toBe(400);
     expect(statut(() => parties.choisirDeck(a.code, a.jeton, { depart: 'inconnu' }))).toBe(400);
     expect(statut(() => parties.choisirDeck(a.code, 'faux-jeton', { depart: 'depart-hera' }))).toBe(403);

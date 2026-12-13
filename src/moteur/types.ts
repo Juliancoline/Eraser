@@ -429,10 +429,15 @@ export interface EtatQuete {
 }
 
 /**
- * Le deck d'un joueur : ses cartes et la divinité choisie à sa création. Un deck libre (outil de test, accepté par
- * Julian le 12/12/2026) échappe aux limites de taille et d'exemplaires ; il reste sans carte Récompense.
+ * Le deck d'un joueur : ses cartes et la divinité choisie à sa création. Un deck libre (outil de test du 12/12/2026,
+ * retiré de la page à l'étape 5) échappe aux limites de taille et d'exemplaires ; le moteur l'accepte encore pour
+ * rouvrir les parties sauvegardées avant, mais le serveur n'en reçoit plus.
  */
-export interface DeckConstruit { cartes: string[]; divinite: Deck; nom?: string; libre?: boolean }
+export interface DeckConstruit {
+  cartes: string[]; divinite: Deck; nom?: string; libre?: boolean;
+  /** D'où vient le deck, pour que la page le retrouve dans son sélecteur : « depart:<id> » ou « mien:<id> » (étape 5). */
+  ref?: string;
+}
 
 /**
  * Decks en jeu : piles (index 0 = carte du dessus), divinité choisie pour chaque deck (elle donne 1 faveur par tour,

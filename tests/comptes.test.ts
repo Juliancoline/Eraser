@@ -1,4 +1,4 @@
-// Comptes, base de données et collection (étapes 3 et 4) : les routes HTTP réelles, sur une base Postgres en mémoire (PGlite), avec un
+// Comptes, base de données, collection, decks et sauvegardes (étapes 3 à 5) : les routes HTTP réelles, sur une base Postgres en mémoire (PGlite), avec un
 // expéditeur d'e-mails qui garde les messages au lieu de les envoyer.
 
 import { createServer } from 'node:http';
@@ -9,8 +9,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { creerApplication } from '../src/serveur/application.ts';
 import { basePglite, migrer } from '../src/serveur/base.ts';
 import { Collections } from '../src/serveur/collection.ts';
+import { DecksJoueurs, Sauvegardes } from '../src/serveur/decks.ts';
+import { DECKS_MAX, TAILLE_DECK, codeDeck, etatDeck, lireCodeDeck, lireListe, maxDansDeck } from '../src/moteur/decks-joueur.ts';
 import { CARTES_COLLECTION, limiteExemplaires } from '../src/moteur/collection.ts';
-import { DECKS_DEPART, deckDepart } from '../src/moteur/decks-depart.ts';
+import { DECKS_DEPART } from '../src/moteur/decks-depart.ts';
 import type { Sql } from '../src/serveur/base.ts';
 import { Comptes, hacherMotDePasse, Limiteur, lirePseudo, verifierMotDePasse } from '../src/serveur/comptes.ts';
 import { expediteurMemoire, mettreEnPage } from '../src/serveur/courriel.ts';
@@ -33,7 +35,10 @@ beforeAll(async () => {
   parties = await Parties.ouvrir(new StockageBase(sql));
   comptes = new Comptes(sql, courrier, 'https://eraser.exemple');
   collections = new Collections(sql, CODE);
-  serveur = createServer(creerApplication({ parties, comptes, collections, dossierPage: '/nulle-part', cookieSecurise: false }));
+  serveur = createServer(creerApplication({
+    parties, comptes, collections, decks: new DecksJoueurs(sql, collections), sauvegardes: new Sauvegardes(sql),
+    dossierPage: '/nulle-part', cookieSecurise: false,
+  }));
   await new Promise<void>((ok) => serveur.listen(0, '127.0.0.1', ok));
   adresse = `http://127.0.0.1:${(serveur.address() as AddressInfo).port}`;
 });
@@ -258,7 +263,7 @@ describe('Comptes dans les parties, et parties gardées dans la base', () => {
 
   it('applique le schéma une seule fois', async () => {
     await migrer(sql);
-    expect(await sql.requete('SELECT version FROM schema_version')).toEqual([{ version: 2 }]);
+    expect(await sql.requete('SELECT version FROM schema_version')).toEqual([{ version: 3 }]);
   });
 });
 
@@ -285,12 +290,13 @@ describe('Collection des joueurs', () => {
     expect(refus.statut).toBe(403);
     expect(refus.corps.raison).toBe('cartes_manquantes');
     expect(refus.corps.erreur).toMatch(/Il vous manque \d+ × /);
-    // Un deck libre fait de ses cartes passe ; une carte de trop est refusée.
-    const siens = deckDepart(dep.id).cartes.slice(0, 20);
-    expect((await n.appel('/api/parties', { deck: { cartes: siens, divinite: dep.divinite, libre: true } })).statut).toBe(201);
-    const premiere = dep.cartes[0]!;
-    const deTrop = [...siens, ...Array<string>(premiere.n + 1).fill(premiere.id)];
-    expect((await n.appel('/api/parties', { deck: { cartes: deTrop, divinite: dep.divinite, libre: true } })).statut).toBe(403);
+    // Une liste de cartes envoyée par la page n'est plus lue : c'est le deck de départ du joueur qui est pris.
+    const libre = await n.appel('/api/parties', { deck: { cartes: ['hera-guerrier'], divinite: 'hera', libre: true } });
+    expect(libre.statut).toBe(201);
+    const recus: Message[] = [];
+    parties.abonner(libre.corps.code, { joueur: 0, envoyer: (m) => recus.push(m) })();
+    expect(recus[0]!.vue.options.decksConstruits![0]).toMatchObject({ nom: dep.nom, ref: `depart:${dep.id}` });
+    expect(recus[0]!.vue.construits.piles[0]).toBe(TAILLE_DECK);
     // Au salon aussi.
     const creee = await n.appel('/api/parties', {});
     expect((await n.appel(`/api/parties/${creee.corps.code}/deck`, { jeton: creee.corps.jeton, deck: { depart: autre.id } })).statut).toBe(403);
@@ -321,5 +327,144 @@ describe('Collection des joueurs', () => {
     const versions = (await collections.ajouter(id!, [commune, commune, commune, commune])).map((x) => x.version);
     expect(versions).toEqual(['foil', 'full_art', 'full_art_foil', null]);
     expect((await n.appel('/api/collection')).corps.cartes[commune]).toEqual({ normal: 3, foil: true, fullArt: true, fullArtFoil: true });
+  });
+});
+
+describe('Decks du joueur (étape 5)', () => {
+  /** Une liste de 60 cartes tirée d'un deck de départ. */
+  const listeDe = (i: number) => {
+    const d = DECKS_DEPART[i]!;
+    return { nom: `Copie de ${d.nom}`, divinite: d.divinite, cartes: Object.fromEntries(d.cartes.map((c) => [c.id, c.n])) };
+  };
+
+  it('garde 6 decks au plus sur le compte, les modifie et les supprime ; un autre compte ne les voit pas', async () => {
+    expect((await navigateur('10.11.0.9').appel('/api/decks')).statut).toBe(401);
+    const { n } = await compteConfirme('deckeur', DECKS_DEPART[0]!.id);
+    expect((await n.appel('/api/decks')).corps).toEqual({ decks: [] });
+    const ids: number[] = [];
+    for (let i = 0; i < DECKS_MAX; i++) {
+      const r = await n.appel('/api/decks', { nom: `Deck ${i}`, divinite: 'hera', cartes: {} });
+      expect(r.statut).toBe(201);
+      ids.push(r.corps.id);
+    }
+    const septieme = await n.appel('/api/decks', { nom: 'De trop', divinite: 'hera', cartes: {} });
+    expect(septieme.statut).toBe(409);
+    expect(septieme.corps.raison).toBe('decks_max');
+    const modifie = await n.appel(`/api/decks/${ids[0]}`, listeDe(0));
+    expect(modifie.statut).toBe(200);
+    expect(modifie.corps).toMatchObject(listeDe(0));
+    expect((await n.appel(`/api/decks/${ids[1]}/supprimer`, {})).statut).toBe(200);
+    const { decks } = (await n.appel('/api/decks')).corps;
+    expect(decks).toHaveLength(DECKS_MAX - 1);
+    expect(decks[0]).toMatchObject({ id: ids[0], nom: listeDe(0).nom });
+    // Un autre compte ne peut ni lire ni modifier ces decks.
+    const { n: autre } = await compteConfirme('voisin', DECKS_DEPART[1]!.id);
+    expect((await autre.appel('/api/decks')).corps.decks).toEqual([]);
+    expect((await autre.appel(`/api/decks/${ids[0]}`, listeDe(1))).statut).toBe(404);
+    expect((await autre.appel('/api/parties', { deck: { mien: ids[0] } })).statut).toBe(404);
+  });
+
+  it('refuse une 61e carte, un exemplaire de trop, une carte inconnue ou Récompense', async () => {
+    const { n } = await compteConfirme('regles', DECKS_DEPART[0]!.id);
+    const l = listeDe(0);
+    const commune = Object.keys(l.cartes).find((id) => maxDansDeck(id) === 3 && l.cartes[id] === 3)!;
+    const autre = CARTES_COLLECTION.find((id) => !(id in l.cartes) && maxDansDeck(id) >= 1)!;
+    expect((await n.appel('/api/decks', { ...l, cartes: { ...l.cartes, [autre]: 1 } })).corps.erreur).toMatch(/60 cartes au plus/);
+    expect((await n.appel('/api/decks', { ...l, cartes: { ...l.cartes, [commune]: 4 } })).corps.erreur).toMatch(/3 exemplaires au plus/);
+    expect((await n.appel('/api/decks', { ...l, cartes: { inconnue: 1 } })).statut).toBe(400);
+    expect((await n.appel('/api/decks', { ...l, cartes: { 'recompense-isunis-la-darpha-perdue': 1 } })).statut).toBe(400);
+    expect((await n.appel('/api/decks', { ...l, divinite: 'universelles' })).statut).toBe(400);
+  });
+
+  it('enregistre un deck incomplet ou fait de cartes non possédées, mais ne le laisse pas jouer', async () => {
+    const { n } = await compteConfirme('joueurdeck', DECKS_DEPART[0]!.id);
+    // Le sien, complet : il se joue, et la partie garde d'où il vient.
+    const sien = (await n.appel('/api/decks', listeDe(0))).corps;
+    const creee = await n.appel('/api/parties', { deck: { mien: sien.id } });
+    expect(creee.statut).toBe(201);
+    const recus: Message[] = [];
+    parties.abonner(creee.corps.code, { joueur: 0, envoyer: (m) => recus.push(m) })();
+    expect(recus[0]!.vue.options.decksConstruits![0]).toMatchObject({ nom: sien.nom, ref: `mien:${sien.id}` });
+    // Incomplet : enregistré, refusé en partie.
+    const court = (await n.appel('/api/decks', { ...listeDe(0), cartes: { [Object.keys(listeDe(0).cartes)[0]!]: 1 } })).corps;
+    const refus = await n.appel('/api/parties', { deck: { mien: court.id } });
+    expect(refus.statut).toBe(400);
+    expect(refus.corps.raison).toBe('deck_incomplet');
+    expect(refus.corps.erreur).toMatch(/1 carte sur 60/);
+    // Copié sans en avoir les cartes : enregistré, refusé en partie (cartes manquantes), au salon aussi.
+    const autreDepart = DECKS_DEPART.findIndex((d) => d.cartes.some((c) => !DECKS_DEPART[0]!.cartes.some((x) => x.id === c.id)));
+    const copie = (await n.appel('/api/decks', listeDe(autreDepart))).corps;
+    expect(Object.keys(copie.cartes)).toHaveLength(DECKS_DEPART[autreDepart]!.cartes.length);
+    const manque = await n.appel('/api/parties', { deck: { mien: copie.id } });
+    expect(manque.statut).toBe(403);
+    expect(manque.corps.raison).toBe('cartes_manquantes');
+    expect((await n.appel(`/api/parties/${creee.corps.code}/deck`, { jeton: creee.corps.jeton, deck: { mien: copie.id } })).statut).toBe(403);
+  });
+
+  it('les règles des decks et les codes de deck (copier, coller une liste)', async () => {
+    const l = listeDe(2);
+    expect(etatDeck(l, null)).toMatchObject({ total: 60, jouable: true, raison: null });
+    expect(etatDeck({ ...l, cartes: {} }, null)).toMatchObject({ total: 0, jouable: false, raison: '0 carte sur 60' });
+    expect(etatDeck(l, {})).toMatchObject({ manque: 60, jouable: false, raison: 'il vous manque 60 cartes' });
+    const code = await codeDeck(l);
+    expect(code).toMatch(/^ERASER1[A-Za-z0-9_-]+$/);
+    expect(await lireCodeDeck(`  ${code.slice(0, 30)}\n${code.slice(30)} `)).toEqual({ liste: lireListe(l), ecartees: 0 });
+    await expect(lireCodeDeck('bonjour')).rejects.toThrow(/code de deck ERASER/);
+    await expect(lireCodeDeck('ERASER1abc')).rejects.toThrow(/abîmé/);
+    expect(TAILLE_DECK).toBe(60);
+  });
+});
+
+describe('Rien n\'est gardé dans le navigateur (étape 5)', () => {
+  it('« Jouer seul » : la partie en cours et les points de sauvegarde sont sur le compte', async () => {
+    expect((await navigateur('10.12.0.9').appel('/api/seul')).statut).toBe(401);
+    const { n } = await compteConfirme('solitaire', DECKS_DEPART[0]!.id);
+    expect((await n.appel('/api/seul')).corps).toEqual({ enCours: null, points: [] });
+    const donnees = { graine: 42, options: { bacASable: true }, actions: [{ type: 'finir_tour', joueur: 0 }] };
+    expect((await n.appel('/api/seul/en-cours', { donnees })).statut).toBe(200);
+    expect((await n.appel('/api/seul/en-cours', { donnees: { ...donnees, actions: [] } })).statut).toBe(200);
+    expect((await n.appel('/api/seul')).corps.enCours).toEqual({ ...donnees, actions: [] });
+    expect((await n.appel('/api/seul/en-cours', { donnees: { graine: 'x' } })).statut).toBe(400);
+    const point = await n.appel('/api/seul/points', { nom: 'Avant le combat', donnees });
+    expect(point.statut).toBe(201);
+    expect(point.corps).toMatchObject({ nom: 'Avant le combat', actions: 1 });
+    expect((await n.appel(`/api/seul/points/${point.corps.id}`)).corps).toEqual({ donnees });
+    const { n: autre } = await compteConfirme('curieux', DECKS_DEPART[0]!.id);
+    expect((await autre.appel(`/api/seul/points/${point.corps.id}`)).statut).toBe(404);
+    expect((await n.appel(`/api/seul/points/${point.corps.id}/supprimer`, {})).statut).toBe(200);
+    expect((await n.appel('/api/seul/en-cours', { donnees: null })).statut).toBe(200);
+    expect((await n.appel('/api/seul')).corps).toEqual({ enCours: null, points: [] });
+  });
+
+  it('les parties en cours du compte se retrouvent depuis un autre appareil, avec le même siège', async () => {
+    const a = await compteConfirme('nomade', DECKS_DEPART[0]!.id);
+    const b = await compteConfirme('hotesse', DECKS_DEPART[1]!.id);
+    const creee = (await b.n.appel('/api/parties', {})).corps;
+    const rejointe = (await a.n.appel(`/api/parties/${creee.code}/rejoindre`, {})).corps;
+    // Un deuxième appareil du même compte.
+    const ailleurs = navigateur('10.12.0.50');
+    expect((await ailleurs.appel('/api/compte/connexion', { identifiant: a.pseudo, motDePasse: 'motdepasse1' })).statut).toBe(200);
+    const { parties: liste } = (await ailleurs.appel('/api/parties')).corps;
+    expect(liste).toHaveLength(1);
+    expect(liste[0]).toMatchObject({ code: creee.code, jeton: rejointe.jeton, joueur: 1, adversaire: b.pseudo, commencee: false });
+    // Rejoindre de nouveau rend le même siège, sans prendre la place d'un spectateur.
+    expect((await ailleurs.appel(`/api/parties/${creee.code}/rejoindre`, {})).corps).toMatchObject({ jeton: rejointe.jeton, joueur: 1 });
+    expect((await b.n.appel('/api/parties')).corps.parties.map((p: { code: string }) => p.code)).toContain(creee.code);
+  });
+
+  it('le lien de confirmation d\'une inscription faite depuis une invitation ramène à la partie', async () => {
+    const n = navigateur('10.12.0.60');
+    expect((await n.appel('/api/compte/inscription', { pseudo: 'Invitee', email: 'invitee@exemple.fr', motDePasse: 'motdepasse1', partie: 'ab12cd' })).statut).toBe(201);
+    const c = [...courrier.envoyes].reverse().find((x) => x.a === 'invitee@exemple.fr')!;
+    expect(new URL(c.lien.url).searchParams.get('partie')).toBe('AB12CD');
+    expect((await navigateur('10.12.0.61').appel('/api/compte/inscription', { pseudo: 'Pirate', email: 'p@exemple.fr', motDePasse: 'motdepasse1', partie: '"><script>' })).statut).toBe(201);
+    const d = [...courrier.envoyes].reverse().find((x) => x.a === 'p@exemple.fr')!;
+    expect(new URL(d.lien.url).searchParams.get('partie')).toBeNull();
+  });
+
+  it('n\'accepte à la création d\'une partie que les options réglables', async () => {
+    const { n } = await compteConfirme('regleur', DECKS_DEPART[0]!.id);
+    expect((await n.appel('/api/parties', { options: { tailleDeck: { min: 1, max: 1 } } })).statut).toBe(400);
+    expect((await n.appel('/api/parties', { options: { bacASable: true, chronoSecondes: 120 } })).statut).toBe(201);
   });
 });
