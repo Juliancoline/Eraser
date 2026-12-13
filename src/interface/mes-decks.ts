@@ -106,7 +106,12 @@ const ed = {
   message: '',
   curseur: null as number | null,
   champ: '' as '' | 'recherche' | 'nom',
+  /** Ouvert depuis le choix du deck d'une partie (salon, « Jouer seul », « Trouver un adversaire ») : y revenir. */
+  retour: null as RetourEditeur | null,
 };
+
+/** Où revient l'éditeur ouvert par « Modifier » depuis le choix du deck d'une partie, et le nom de ce lieu. */
+export interface RetourEditeur { libelle: string; aller: (idDeck: number) => void }
 let minuterie: number | undefined;
 let envoiEnCours: Promise<void> | null = null;
 
@@ -152,10 +157,44 @@ async function terminer(): Promise<void> {
   await enregistrer();
   if (ed.enregistrement === 'erreur') { rerendreEcran(); return; }
   choisi = ed.id;
+  const retour = ed.retour, id = ed.id;
   ed.id = null;
   ed.liste = null;
   ed.message = '';
+  ed.retour = null;
+  cacherApercu();
+  // Ouvert depuis le choix du deck d'une partie : on y revient, avec ce deck.
+  if (retour && id !== null) { retour.aller(id); return; }
   rerendreEcran();
+}
+
+/**
+ * « Modifier » dans le choix du deck d'une partie : ouvre l'éditeur sur ce deck du joueur ; « Terminé » ramène au lieu
+ * donné. L'appelant passe ensuite à l'écran « Mes decks » et le rend.
+ */
+export function modifierDepuisPartie(id: number, retour: RetourEditeur): boolean {
+  const d = monDeck(id);
+  if (!d) return false;
+  editer(d);
+  ed.retour = retour;
+  return true;
+}
+
+/** Copie un deck de départ dans « Mes decks » (pour le modifier) : le deck créé, ou une erreur (six decks déjà…). */
+export async function copierDepart(idDepart: string): Promise<DeckJoueur> {
+  const dep = DECKS_DEPART.find((x) => x.id === idDepart);
+  if (!dep) throw new ErreurDeck('Deck de départ inconnu.');
+  if (mesDecks().length >= DECKS_MAX) throw new ErreurDeck(`Vous avez déjà ${DECKS_MAX} decks : supprimez-en un dans « Mes decks » pour copier ce deck de départ.`);
+  const d = await appeler<DeckJoueur>('/api/decks', { nom: dep.nom, empereur: dep.empereur ?? empereurParDefaut(dep.divinite), cartes: Object.fromEntries(dep.cartes.map((c) => [c.id, c.n])) });
+  retenirDeck(d);
+  return d;
+}
+
+/** La liste d'un deck en lecture (choix du deck d'une partie) : son Empereur, son état et ses cartes. */
+export function listeEnLecture(l: ListeDeck): string {
+  return `${empereurDuDeck(l)}
+    <div class="md-statut">${statutDeck(l)}</div>
+    <ul class="md-liste lecture">${lignesDe(l, false) || '<li class="md-liste-vide meta">Ce deck est vide.</li>'}</ul>`;
 }
 
 // ---------------------------------------------------------------- ajouter, retirer
@@ -540,7 +579,7 @@ function ecranEditeur(): string {
   const l = ed.liste!;
   return cadre('mes-decks-editeur', `<main class="md-editeur">
     <header class="md-entete">
-      <div class="md-titre-ligne">${retourCoin({ action: 'deck-terminer', libelle: 'Mes decks' })}<h1 class="ecran-titre-gauche">Éditeur de deck</h1></div>
+      <div class="md-titre-ligne">${retourCoin({ action: 'deck-terminer', libelle: ed.retour?.libelle ?? 'Mes decks' })}<h1 class="ecran-titre-gauche">Éditeur de deck</h1></div>
       ${ongletsEditeur()}
       ${filtresEditeur()}
     </header>
@@ -738,6 +777,7 @@ export function apresRenduMesDecks(racine: HTMLElement): void {
 /** Quitte « Mes decks » (Retour, déconnexion) : enregistre ce qui reste. */
 export function quitterMesDecks(): void {
   if (editeurDeckOuvert()) void enregistrer();
+  ed.retour = null;
   cacherApercu();
   messageListe = '';
   creation = false;
@@ -842,13 +882,7 @@ function installerGlisser(): void {
     ev.stopPropagation();
     ev.preventDefault();
   }, true);
-  // La carte au survol d'une ligne de liste, d'un Empereur ou d'une carte de quête.
-  document.addEventListener('mouseover', (ev) => {
-    if (glisse?.actif) return;
-    const el = (ev.target as HTMLElement).closest?.<HTMLElement>('.md [data-apercu], .md-editeur [data-apercu]');
-    if (el) montrerApercu(el); else cacherApercu();
-  });
-  document.addEventListener('scroll', cacherApercu, true);
+  installerApercu();
   // Retour sur l'onglet : ce qui attend part tout de suite. Fermeture de la page : on enregistre ce qu'on peut.
   addEventListener('pagehide', () => {
     if (!editeurDeckOuvert() || ed.enregistrement === 'a-jour' || !ed.liste) return;
@@ -859,8 +893,24 @@ function installerGlisser(): void {
 // ---------------------------------------------------------------- carte au survol
 
 let apercuDe: HTMLElement | null = null;
+let apercuInstalle = false;
 
-function cacherApercu(): void {
+/**
+ * La carte au survol d'une ligne de liste, d'un Empereur ou d'une carte de quête : dans « Mes decks », l'éditeur et
+ * la liste du choix du deck d'une partie (choix-deck.ts l'installe aussi).
+ */
+export function installerApercu(): void {
+  if (apercuInstalle) return;
+  apercuInstalle = true;
+  document.addEventListener('mouseover', (ev) => {
+    if (glisse?.actif) return;
+    const el = (ev.target as HTMLElement).closest?.<HTMLElement>('.md [data-apercu], .md-editeur [data-apercu], .choix-deck-liste [data-apercu]');
+    if (el) montrerApercu(el); else cacherApercu();
+  });
+  document.addEventListener('scroll', cacherApercu, true);
+}
+
+export function cacherApercu(): void {
   apercuDe = null;
   document.getElementById('md-apercu')?.remove();
 }
@@ -881,7 +931,7 @@ function montrerApercu(el: HTMLElement): void {
   boite.innerHTML = carteHtml(ficheModele(m));
   const largeur = Math.min(300, innerWidth * .32), hauteur = largeur * 448 / 320;
   boite.style.width = `${largeur}px`;
-  const panneau = el.closest<HTMLElement>('.md-deck, .md-detail');
+  const panneau = el.closest<HTMLElement>('.md-deck, .md-detail, .choix-deck-liste');
   const r = (panneau ?? el).getBoundingClientRect(), re = el.getBoundingClientRect();
   const marge = 14;
   let x = r.left - largeur - marge;

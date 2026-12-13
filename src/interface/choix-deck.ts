@@ -1,17 +1,23 @@
-// Choix du deck avant une partie (salon, « Jouer seul ») : un des decks du joueur (« Mes decks », 6 au plus, gardés
+// Choix du deck avant une partie (salon, « Jouer seul », « Trouver un adversaire ») : un des decks du joueur (« Mes decks », 6 au plus, gardés
 // sur son compte) ou un des six decks de départ. Un deck ne se choisit que s'il est jouable : 60 cartes, toutes dans
 // la collection du joueur (le serveur le vérifie aussi). Les autres sont grisés, avec la raison. Le deck libre de
 // l'étape 4 a été retiré à l'étape 5 (demande de Julian du 13/12/2026), et plus rien n'est gardé dans le navigateur :
 // les choix de « Jouer seul » ne durent que le temps de la visite.
+// Depuis le 13/12/2026 (demande de Julian), les decks y sont dessinés en piles de cartes, la liste du deck regardé est
+// à côté, et « Modifier » ouvre l'éditeur de « Mes decks », qui ramène au choix avec ce deck (« Copier et modifier »
+// pour un deck de départ, qui en fait d'abord une copie dans « Mes decks »).
 // Ce fichier rend le sélecteur et traite ses clics ; main.ts envoie au serveur le deck choisi dans le salon.
 
 import { MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
-import { DECKS_DEPART, deckDepart } from '../moteur/decks-depart.ts';
+import { DECKS_DEPART, deckDepart, empereurParDefaut } from '../moteur/decks-depart.ts';
 import { deckDeListe, diviniteDuDeck, etatDeck } from '../moteur/decks-joueur.ts';
+import type { ListeDeck } from '../moteur/decks-joueur.ts';
 import type { Deck, DeckConstruit } from '../moteur/types.ts';
 import { echapper } from './carte.ts';
-import { iconeDivinite } from './dessin.ts';
+import { jetonPion, pileSvg } from './dessin.ts';
+import { allerA } from './ecrans.ts';
 import { collectionChargee, manquesDepart, mesDecks, monDeck } from './ma-collection.ts';
+import { copierDepart, installerApercu, listeEnLecture, modifierDepuisPartie } from './mes-decks.ts';
 
 /** Valeur d'un choix : « mien:<id> » (un deck du joueur) ou « depart:<id> » (un deck de départ). */
 export type ChoixDeck = string;
@@ -68,40 +74,135 @@ export function choixDe(d: DeckConstruit | null | undefined): ChoixDeck | null {
 
 // ---------------------------------------------------------------- sélecteur
 
+/** Le deck regardé dans chaque sélecteur (sa liste est à droite), et le message de chacun. */
+const vus = new Map<string, ChoixDeck>();
+const messages = new Map<string, string>();
+
+/** La liste d'un choix : celle d'un deck du joueur, ou celle d'un deck de départ. */
+function listeDuChoix(choix: ChoixDeck): (ListeDeck & { divinite: Deck }) | null {
+  const mien = idMien(choix);
+  if (mien !== null) {
+    const d = monDeck(mien);
+    return d ? { nom: d.nom, empereur: d.empereur, cartes: { ...d.cartes }, divinite: diviniteDuDeck(d) } : null;
+  }
+  const dep = DECKS_DEPART.find((x) => x.id === idDepart(choix));
+  return dep ? { nom: dep.nom, empereur: dep.empereur ?? empereurParDefaut(dep.divinite), cartes: Object.fromEntries(dep.cartes.map((c) => [c.id, c.n])), divinite: dep.divinite } : null;
+}
+
 /**
- * Les decks proposés, en plaques : sceau de la divinité, nom, détail (archétype, nombre de cartes ou raison d'être
- * grisé). cle dit où le choix sert (« seul-0 », « seul-1 », « salon ») ; actuel est le choix en cours.
+ * Les decks proposés, dessinés en piles de cartes (le dos de leur divinité, leur Empereur posé dessus), et à droite la
+ * liste du deck regardé, avec « Modifier » (l'éditeur de « Mes decks », qui ramène ici avec ce deck). Un clic sur un
+ * deck jouable le choisit ; un deck grisé ne se choisit pas, mais sa liste se lit. cle dit où le choix sert
+ * (« seul-0 », « seul-1 », « salon », « file ») ; actuel est le choix en cours.
  */
 export function selecteurDeck(o: { cle: string; actuel: ChoixDeck | null; desactive?: boolean }): string {
-  const plaque = (choix: ChoixDeck, divinite: Deck, nom: string, detail: string, info: string) => {
+  installerApercu();
+  const vu = (() => {
+    const v = vus.get(o.cle);
+    return v && listeDuChoix(v) ? v : o.actuel && listeDuChoix(o.actuel) ? o.actuel : tousLesChoix()[0] ?? null;
+  })();
+  const pile = (choix: ChoixDeck, divinite: Deck, nom: string, detail: string, info: string, empereur: string | null) => {
     const raison = raisonChoix(choix);
-    return `<button type="button" class="choix-deck-plaque deck-${divinite}${raison ? ' incomplet' : ''}"
-      data-action="choisir-deck" data-cle="${o.cle}" data-deck="${choix}" aria-pressed="${o.actuel === choix}"${o.desactive || raison ? ' disabled' : ''}
-      title="${echapper(raison ? `${info}\n\nCe deck ne peut pas être joué : ${raison}.` : info)}">
-      ${iconeDivinite(divinite, undefined, undefined, 'choix-deck-sceau')}
-      <span class="choix-deck-nom">${echapper(nom)}</span><span class="choix-deck-detail">${echapper(raison ?? detail)}</span>
+    const choisissable = !o.desactive && !raison;
+    const m = empereur ? MODELES.get(empereur) : undefined;
+    return `<button type="button" class="choix-deck-pile deck-${divinite}${raison ? ' incomplet' : ''}${vu === choix ? ' vu' : ''}"
+      data-action="${choisissable ? 'choisir-deck' : 'voir-deck'}" data-cle="${o.cle}" data-deck="${choix}" aria-pressed="${o.actuel === choix}"
+      title="${echapper(`${info}${raison ? `\n\nCe deck ne peut pas être joué : ${raison}.` : ''}`)}">
+      <span class="choix-deck-dessin">${pileSvg(divinite, '', 5)}
+        ${m ? `<span class="choix-deck-empereur" title="${echapper(`Empereur : ${m.nom}`)}">${jetonPion({ camp: 'ivoire', familles: ['neutre'], atk: m.atk, pv: m.pv, motsCles: m.motsCles, couronne: true })}</span>` : ''}
+        ${o.actuel === choix ? '<span class="choix-deck-coche" aria-hidden="true">✓</span>' : ''}</span>
+      <span class="choix-deck-nom">${echapper(nom)}</span>
+      <span class="choix-deck-detail">${echapper(raison ? `Grisé : ${raison}` : detail)}</span>
     </button>`;
   };
   const miens = mesDecks().map((d) => {
     const empereur = MODELES.get(d.empereur ?? '')?.nom ?? 'sans Empereur';
-    return plaque(`mien:${d.id}`, diviniteDuDeck(d), d.nom, `${empereur} · mon deck`, `Votre deck « ${d.nom} » (Empereur : ${empereur}).`);
+    return pile(`mien:${d.id}`, diviniteDuDeck(d), d.nom, empereur, `Votre deck « ${d.nom} » (Empereur : ${empereur}).`, d.empereur);
   });
-  const departs = DECKS_DEPART.map((d) => plaque(`depart:${d.id}`, d.divinite, d.nom, d.archetype ?? NOMS_DECKS[d.divinite], `${d.description ?? ''}${d.plan ? `\n\n${d.plan}` : ''}`));
-  return `<div class="choix-deck" role="group">
-    ${miens.length ? `<span class="choix-deck-groupe sur-titre">Mes decks</span>${miens.join('')}` : ''}
-    <span class="choix-deck-groupe sur-titre">Decks de départ</span>${departs.join('')}
-    ${miens.length ? '' : '<p class="meta choix-deck-aide">Composez vos propres decks depuis « Mes decks », au menu principal.</p>'}
+  const departs = DECKS_DEPART.map((d) => pile(`depart:${d.id}`, d.divinite, d.nom, d.archetype ?? NOMS_DECKS[d.divinite],
+    `${d.description ?? ''}${d.plan ? `\n\n${d.plan}` : ''}`, d.empereur ?? empereurParDefaut(d.divinite)));
+  return `<div class="choix-deck-cadre">
+    <div class="choix-deck" role="group">
+      ${miens.length ? `<span class="choix-deck-groupe sur-titre">Mes decks</span>${miens.join('')}` : ''}
+      <span class="choix-deck-groupe sur-titre">Decks de départ</span>${departs.join('')}
+      ${miens.length ? '' : '<p class="meta choix-deck-aide">Composez vos propres decks depuis « Mes decks », au menu principal, ou copiez un deck de départ avec « Copier et modifier ».</p>'}
+    </div>
+    ${vu ? panneauListe(o.cle, vu, o.actuel, !!o.desactive) : ''}
   </div>`;
 }
 
+/** La liste du deck regardé, à droite des piles. */
+function panneauListe(cle: string, choix: ChoixDeck, actuel: ChoixDeck | null, desactive: boolean): string {
+  const l = listeDuChoix(choix)!;
+  const mien = idMien(choix) !== null;
+  const raison = raisonChoix(choix);
+  const choisir = choix === actuel
+    ? '<span class="choix-deck-etat meta">✓ Deck choisi</span>'
+    : !desactive && !raison ? `<button type="button" class="bouton petit principal" data-action="choisir-deck" data-cle="${cle}" data-deck="${choix}">Choisir ce deck</button>` : '';
+  const modifier = desactive ? '' : `<button type="button" class="bouton petit" data-action="modifier-deck" data-cle="${cle}" data-deck="${choix}"
+      title="${mien ? 'Ouvre ce deck dans l\'éditeur de « Mes decks » ; « Terminé » vous ramène ici.' : 'Copie ce deck de départ dans « Mes decks » et l\'ouvre dans l\'éditeur ; « Terminé » vous ramène ici avec la copie.'}">${mien ? 'Modifier' : 'Copier et modifier'}</button>`;
+  const message = messages.get(cle);
+  return `<aside class="choix-deck-liste plaque deck-${l.divinite}" aria-label="Liste du deck ${echapper(l.nom)}">
+    <div class="choix-deck-liste-tete">
+      <span class="sur-titre">${mien ? 'Mon deck' : 'Deck de départ'}</span>
+      <h3 class="choix-deck-liste-nom">${echapper(l.nom)}</h3>
+    </div>
+    ${listeEnLecture(l)}
+    <div class="choix-deck-liste-actions">${choisir}${modifier}</div>
+    ${message ? `<p class="choix-deck-message" role="status">${echapper(message)}</p>` : ''}
+  </aside>`;
+}
+
 /**
- * Clics du sélecteur. Renvoie true si le clic est traité ici (« Jouer seul » ; rerendre est alors appelé), false
- * pour un choix du salon, que main.ts envoie au serveur.
+ * Ouvre l'éditeur de « Mes decks » sur le deck de ce choix (un deck de départ est d'abord copié dans « Mes decks ») ;
+ * « Terminé » appelle apres avec l'id du deck. avant est appelé juste avant de quitter l'écran (le salon y quitte la
+ * partie). Une erreur (six decks déjà…) reste écrite sous la liste ; renvoie false dans ce cas.
+ */
+export async function modifierChoix(cle: string, choix: ChoixDeck, libelle: string, apres: (id: number) => void, avant?: () => void): Promise<boolean> {
+  messages.delete(cle);
+  let id = idMien(choix);
+  if (id === null) {
+    try { id = (await copierDepart(idDepart(choix) ?? '')).id; } catch (err) { messages.set(cle, (err as Error).message); return false; }
+  }
+  if (!monDeck(id)) { messages.set(cle, 'Ce deck n\'existe plus.'); return false; }
+  vus.set(cle, `mien:${id}`);
+  avant?.();
+  allerA('mes-decks');
+  modifierDepuisPartie(id, { libelle, aller: apres });
+  return true;
+}
+
+/**
+ * Clics du sélecteur. Renvoie true si le clic est traité ici (rerendre est alors appelé), false pour ce que d'autres
+ * traitent : le choix du salon (main.ts l'envoie au serveur), celui de « Trouver un adversaire » (mise-en-relation.ts),
+ * et « Modifier » dans le salon (main.ts quitte d'abord la partie) et dans « Trouver un adversaire ».
  */
 export function clicChoixDeck(el: HTMLElement, rerendre: () => void): boolean {
   const d = el.dataset;
-  if (d.action !== 'choisir-deck' || !(d.cle ?? '').startsWith('seul-')) return false;
-  seul[d.cle === 'seul-1' ? 1 : 0] = d.deck ?? null;
-  rerendre();
-  return true;
+  const cle = d.cle ?? '';
+  switch (d.action) {
+    case 'voir-deck':
+      if (d.deck) vus.set(cle, d.deck);
+      messages.delete(cle);
+      rerendre();
+      return true;
+    case 'choisir-deck':
+      if (d.deck) vus.set(cle, d.deck);
+      messages.delete(cle);
+      if (!cle.startsWith('seul-')) return false;
+      seul[cle === 'seul-1' ? 1 : 0] = d.deck ?? null;
+      rerendre();
+      return true;
+    case 'modifier-deck': {
+      if (!cle.startsWith('seul-') || !d.deck) return false;
+      const k = cle === 'seul-1' ? 1 : 0;
+      void modifierChoix(cle, d.deck, 'Jouer seul', (id) => {
+        seul[k] = `mien:${id}`;
+        allerA('jouer-seul');
+        rerendre();
+      }).then(rerendre);
+      return true;
+    }
+    default: return false;
+  }
 }

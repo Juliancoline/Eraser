@@ -12,11 +12,11 @@
 
 import { echapper, dosHtml } from './carte.ts';
 import { compteActuel } from './compte.ts';
-import { deckPourChoix, raisonChoix, selecteurDeck } from './choix-deck.ts';
+import { deckPourChoix, modifierChoix, raisonChoix, selecteurDeck } from './choix-deck.ts';
 import type { ChoixDeck } from './choix-deck.ts';
 import { mesDecks } from './ma-collection.ts';
 import { DECKS_DEPART } from '../moteur/decks-depart.ts';
-import { cadre, plaqueBouton, retourCoin, titreCentre } from './ecrans.ts';
+import { allerA, cadre, plaqueBouton, retourCoin, titreCentre } from './ecrans.ts';
 import { REGLES_EN_LIGNE } from '../moteur/en-ligne.ts';
 import type { IdJoueur } from '../moteur/types.ts';
 
@@ -223,6 +223,14 @@ export function clicTrouver(el: HTMLElement, retour: () => void): boolean {
       if (d.cle !== 'file') return false;
       choix = d.deck ?? null;
       rerendre();
+      return true;
+    case 'modifier-deck':
+      if (d.cle !== 'file' || !d.deck || recherche.statut !== 'choix') return false;
+      void modifierChoix('file', d.deck, 'Trouver un adversaire', (id) => {
+        allerA('trouver');
+        if (raisonChoix(`mien:${id}`) === null) choix = `mien:${id}`;
+        rerendre();
+      }).then(rerendre);
       return true;
     case 'file-type': return true;
     case 'file-chercher': void chercher(); return true;

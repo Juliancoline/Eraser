@@ -497,6 +497,24 @@ export function plateauSvg(): string {
 
 /** Dos d'une carte (320 × 448) : fond à la couleur de la divinité, médaillon de parchemin et son icône, nom, logo. */
 export function dosSvg(famille: Famille, nom: string): string {
+  return svg('0 0 320 448', dosContenu(famille, nom), 'dessin-dos');
+}
+
+/**
+ * Un deck vu de face, en pile (choix du deck avant une partie, 13/12/2026) : le dos de sa divinité sur le dessus, et
+ * sous lui la tranche des cartes, en parchemin filé d'encre, plus épaisse pour un deck plus fourni (1 à 6 tranches).
+ */
+export function pileSvg(famille: Famille, nom: string, epaisseur = 5): string {
+  const n = Math.max(1, Math.min(6, Math.round(epaisseur)));
+  let tranches = '';
+  for (let k = n; k >= 1; k--) {
+    tranches += `<rect x="${n2(k * 2.4)}" y="${n2(k * 3.4)}" width="320" height="448" rx="15" fill="${k % 2 ? PARCHEMIN_FONCE : PARCHEMIN}" stroke="${ENCRE}" stroke-opacity=".55" stroke-width="1.2"/>`;
+  }
+  const ombre = `<rect x="${n2(n * 2.4 + 4)}" y="${n2(n * 3.4 + 8)}" width="320" height="448" rx="15" fill="${ENCRE}" opacity=".45"/>`;
+  return svg(`0 0 ${n2(328 + n * 2.4)} ${n2(460 + n * 3.4)}`, `${ombre}${tranches}<g>${dosContenu(famille, nom)}</g>`, 'dessin-pile');
+}
+
+function dosContenu(famille: Famille, nom: string): string {
   const d = TEINTES[famille === 'neutre' ? 'universelles' : famille], P = PARCHEMIN;
   const decoupe = idUnique('e-dos');
   let s = `<defs><clipPath id="${decoupe}"><rect width="320" height="448" rx="15"/></clipPath></defs><g clip-path="url(#${decoupe})"><rect width="320" height="448" fill="${d.base}"/><rect width="320" height="448" fill="url(#e-vig-dos)"/></g>`;
@@ -510,7 +528,7 @@ export function dosSvg(famille: Famille, nom: string): string {
   if (famille !== 'universelles' && famille !== 'neutre') s += `<g transform="translate(108 144) scale(1.04)">${TRACES_DIVINITES[famille](d.base, P)}</g>`;
   else s += logo(160, 208, 23, d.base);
   s += `<path d="M110 312 H210" stroke="${P}" stroke-opacity=".7" stroke-width=".8"/><text x="160" y="342" text-anchor="middle" style="${TITRE}font-size:22px;letter-spacing:2px;fill:${PARCHEMIN_CLAIR}">${nom}</text>` + logo(160, 404, 22, P);
-  return svg('0 0 320 448', s, 'dessin-dos');
+  return s;
 }
 
 // ---------------------------------------------------------------- paquets de la boutique (étape 6)

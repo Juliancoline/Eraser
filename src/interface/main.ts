@@ -20,7 +20,7 @@ import jetonsBruts from '../../data/cartes/jetons.json' with { type: 'json' };
 import { bilanVide, compterBilan } from '../moteur/bilan.ts';
 import type { Bilan } from '../moteur/bilan.ts';
 import { REGLES_PAR_DEFAUT } from '../moteur/regles.ts';
-import { choixDe, deckComplet, deckPourChoix, decksSeul } from './choix-deck.ts';
+import { choixDe, deckComplet, deckPourChoix, decksSeul, modifierChoix, raisonChoix } from './choix-deck.ts';
 import { actionsLoupeDeck } from './mes-decks.ts';
 import { partiesEnCours, retenirSeul, retenirSeulEnCours, seulDuCompte } from './ma-collection.ts';
 import type { DonneesSeul, PointSeul } from './ma-collection.ts';
@@ -2341,6 +2341,22 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
       // Salon : le deck choisi est envoyé au serveur, qui recrée la partie (les choix de « Jouer seul » sont traités par les écrans).
       if (!session?.jeton || d.cle !== 'salon') return;
       try { await requete(`/api/parties/${session.code}/deck`, { jeton: session.jeton, deck: deckPourChoix(d.deck ?? '') }); } catch (err) { notifier((err as Error).message); }
+      return;
+    }
+    case 'modifier-deck': {
+      // Salon : « Modifier » quitte la partie (le siège reste au compte), ouvre l'éditeur ; « Terminé » rouvre le salon
+      // et y choisit le deck modifié, s'il est jouable.
+      if (!session || d.cle !== 'salon' || !d.deck) return;
+      const code = session.code;
+      const ouvert = await modifierChoix('salon', d.deck, 'Salon', (id) => {
+        allerA('menu');
+        void ouvrir(code).then(async () => {
+          if (!session?.jeton || session.code !== code || raisonChoix(`mien:${id}`) !== null) return;
+          try { await requete(`/api/parties/${code}/deck`, { jeton: session.jeton, deck: { mien: id } }); } catch (err) { notifier((err as Error).message); }
+        });
+      }, () => quitterPartie());
+      void ouvert;
+      rendre();
       return;
     }
     case 'reprendre-partie': if (d.code) await ouvrir(d.code); return;

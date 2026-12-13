@@ -141,7 +141,7 @@
 .ecran-menu.entree .menu-version { animation: ecran-fondu 1s .8s ease backwards; }
 
 /* ------------------------------------------------------------------ jouer seul */
-.seul { --largeur: 41.7rem; }
+.seul { --largeur: min(66rem, 96vw); }
 .seul-panneau { display: flex; flex-direction: column; padding: 1.8rem 2.6rem 1.5rem; }
 .seul-intro { margin-bottom: 1.3rem; font-size: 1.12rem; line-height: 1.4; color: var(--ui-texte); }
 .seul-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .83rem 1rem; }
@@ -249,7 +249,7 @@ input.compte-saisie:focus { outline: none; border-color: var(--ui-or-clair); box
 @media (max-width: 560px) { .depart-decks { grid-template-columns: minmax(0, 1fr); } }
 
 /* ------------------------------------------------------------------ salon d'une partie en ligne */
-.salon { --largeur: 41.7rem; gap: 1.35rem; }
+.salon { --largeur: min(66rem, 96vw); gap: 1.35rem; }
 .salon-panneau { display: flex; flex-direction: column; padding: 1.8rem 2.8rem 1.25rem; }
 .salon-code { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .salon-code-valeur { margin-top: .1rem; font-weight: 700; font-size: 3.2rem; line-height: 1.15; letter-spacing: .22em; color: var(--ui-or-clair); text-shadow: 0 0 1.5rem rgba(244, 221, 150, .2); }
@@ -496,7 +496,7 @@ input.biblio-champ::placeholder { font-style: italic; color: #7a6a56; opacity: 1
   .biblio-tri { flex-wrap: wrap; row-gap: .5rem; }
 }
 
-/* ---------------------------------------------------------------- choix du deck (salon, « Jouer seul ») */
+/* ---------------------------------------------------------------- choix du deck (salon, « Jouer seul », « Trouver un adversaire ») */
 
 .choix-deck-plaque.deck-khim_tay { --deck: var(--khim-tay); --deck-clair: var(--khim-tay-clair); }
 .choix-deck-plaque.deck-hera { --deck: var(--hera); --deck-clair: var(--hera-clair); }
@@ -525,6 +525,46 @@ input.biblio-champ::placeholder { font-style: italic; color: #7a6a56; opacity: 1
 
 .choix-deck-groupe { grid-column: 1 / -1; margin-top: .3rem; color: var(--ui-texte-secondaire); }
 .choix-deck-aide { grid-column: 1 / -1; margin: 0; font-size: .95rem; }
+
+/* Depuis le 13/12/2026 : les decks en piles de cartes, la liste du deck regardé à côté (demande de Julian). */
+.choix-deck-cadre { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem); gap: 1rem; align-items: start; margin: .55rem 0 1rem; }
+.choix-deck-cadre .choix-deck { grid-template-columns: repeat(auto-fill, minmax(7.6rem, 1fr)); gap: .9rem .7rem; margin: 0; }
+.choix-deck-pile.deck-khim_tay, .choix-deck-liste.deck-khim_tay { --deck: var(--khim-tay); --deck-clair: var(--khim-tay-clair); }
+.choix-deck-pile.deck-hera, .choix-deck-liste.deck-hera { --deck: var(--hera); --deck-clair: var(--hera-clair); }
+.choix-deck-pile.deck-filitus, .choix-deck-liste.deck-filitus { --deck: var(--filitus); --deck-clair: var(--filitus-clair); }
+.choix-deck-pile.deck-renanda, .choix-deck-liste.deck-renanda { --deck: var(--renanda); --deck-clair: var(--renanda-clair); }
+.choix-deck-pile {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: .18rem; padding: .45rem .35rem .5rem;
+  text-align: center; cursor: pointer; color: var(--ui-texte); background: none; border: 1px solid transparent; border-radius: 6px;
+  transition: border-color .16s ease, background-color .16s ease;
+}
+.choix-deck-dessin { position: relative; display: block; width: 100%; max-width: 7.4rem; transition: transform .2s var(--aisance), filter .2s ease; }
+.choix-deck-dessin .dessin-pile { display: block; width: 100%; height: auto; filter: drop-shadow(0 .35rem .5rem rgba(0, 0, 0, .45)); }
+.choix-deck-pile:hover .choix-deck-dessin, .choix-deck-pile:focus-visible .choix-deck-dessin { transform: translateY(-.3rem) rotate(-1.5deg); }
+.choix-deck-pile.vu { border-color: var(--filet); background: rgba(201, 169, 106, .07); }
+.choix-deck-pile[aria-pressed="true"] .choix-deck-dessin .dessin-pile { filter: drop-shadow(0 0 .45rem rgba(244, 221, 150, .55)) drop-shadow(0 .35rem .5rem rgba(0, 0, 0, .45)); }
+.choix-deck-pile[aria-pressed="true"] { border-color: var(--ui-or); }
+.choix-deck-pile.incomplet .choix-deck-dessin { filter: grayscale(.75) brightness(.62); }
+.choix-deck-pile.incomplet .choix-deck-detail { color: var(--ui-texte-secondaire); white-space: normal; }
+.choix-deck-empereur { position: absolute; left: 50%; bottom: 3%; width: 36%; translate: -50% 0; filter: drop-shadow(0 .15rem .25rem rgba(0, 0, 0, .55)); }
+.choix-deck-empereur svg { display: block; width: 100%; height: auto; }
+.choix-deck-coche { position: absolute; top: -.35rem; right: -.2rem; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--ui-or); color: var(--encre); font-weight: 700; box-shadow: 0 0 .5rem rgba(244, 221, 150, .5); }
+.choix-deck-pile .choix-deck-nom { padding: 0; font-size: 1rem; }
+.choix-deck-pile .choix-deck-detail { max-width: 100%; font-size: .85rem; }
+.choix-deck-liste { position: sticky; top: 1rem; display: flex; flex-direction: column; gap: .5rem; max-height: min(36rem, calc(100vh - 6rem)); min-height: 16rem;
+  padding: .8rem .9rem; border-top: .3rem solid var(--deck, var(--ui-or)); }
+.choix-deck-liste-tete { display: flex; flex-direction: column; gap: .1rem; border-bottom: 1px solid var(--filet); padding-bottom: .3rem; }
+.choix-deck-liste-nom { margin: 0; font-family: var(--police-titre); font-weight: 400; font-size: 1.3rem; line-height: 1.15; color: var(--parchemin-clair); overflow-wrap: anywhere; }
+.choix-deck-liste .md-liste { min-height: 6rem; }
+.choix-deck-liste-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.choix-deck-etat { color: var(--ui-or-clair); font-style: italic; }
+.choix-deck-message { margin: 0; font-size: .92rem; font-style: italic; color: var(--hera-clair); }
+@media (max-width: 900px) {
+  .choix-deck-cadre { grid-template-columns: minmax(0, 1fr); }
+  .choix-deck-liste { position: static; max-height: 28rem; }
+}
+@media (prefers-reduced-motion: reduce) { .choix-deck-dessin { transition: none; } }
 
 /* ---------------------------------------------------------------- menu : parties en cours du compte */
 
@@ -866,6 +906,7 @@ body.md-glisse, body.md-glisse * { cursor: grabbing !important; }
 
 /* ------------------------------------------------------------------ trouver un adversaire (étape 7) */
 .trouver .ecran-panneau { width: min(46rem, 94vw); padding: 1.6rem 2.4rem 1.3rem; }
+.trouver .file-panneau.choix { width: min(66rem, 96vw); }
 .file-types { display: flex; flex-wrap: wrap; gap: .6rem; margin: .55rem 0 .9rem; }
 .file-type { flex-direction: column; align-items: flex-start; gap: .1rem; padding: .5em 1.1em; border-radius: 8px; font-family: var(--police-titre); font-size: 1.05rem; letter-spacing: .05em; }
 .file-type .meta { font-family: var(--police-texte); font-size: .85rem; letter-spacing: 0; font-style: italic; }
