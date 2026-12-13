@@ -111,7 +111,8 @@
     "effet": "Passif : Rapide.\nPassif : les cases où cet Empereur entre deviennent infectées.",
     "types": [
       "Empereur",
-      "Dieu"
+      "Dieu",
+      "Corrompu"
     ],
     "archetype": null,
     "decks": [],

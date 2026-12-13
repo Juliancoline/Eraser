@@ -34,6 +34,28 @@ Interface (13/12/2026) : chaque joueur choisit son deck dans le salon (ou les de
 5. Deck vide : fatigue, les Empereurs perdent 1 PV au début du tour.
 6. Le nouveau sens des Prières et de Scan convient. (Les Prières ont ensuite été retirées, le 12/12/2026 au soir.)
 
+## Six decks refaits (13/12/2026)
+
+Demande de Julian (« Une fois les changements intégrés, retravaille tous les decks en les prenant en compte ») : les six decks ont été recomposés après le report de l'atelier du 13/12/2026 (8 cartes nouvelles, 12 Empereurs, plus de faveur de divinité au début du tour, main de 7, infections et pièges permis dans les zones de déploiement, retrait de l'Empereur témoin).
+
+| Deck | Empereur | Pions / sorts / bâtiments | Épiques | Nouvelles cartes |
+| --- | --- | --- | --- | --- |
+| La Toile de Khim Tay | Dirakäs - Mère des Araignées (ses Araignées ont Rapide) | 26 / 21 / 13 | Les trois cœurs d'Animenor, Amrar'Ga, Lila, Dalpha, Œil de Khim Tay | Araignée du Val'Helm ×3, Tireur d'élite ×2 |
+| La Peste rouge | Hastur - La perpétuation & L'extinction (Rapide, infecte les cases où il entre ; Corrompu depuis la correction de Julian du 13/12/2026) | 26 / 21 / 13 | Lune rouge, Umburz, Lisvall'Ba, Cauchemar, Usurpation | Mage de sang ×1 |
+| Le Bosquet sacré | Filitus, Vie Éternelle (actif : se soigne de 3 PV) | 26 / 21 / 13 | Mélène, Ahvaïn, Rodrygue IV, L'épée Vie, Œil de Filitus | Sorcière Cir'Hoi ×3 |
+| Les Pirates de la Baie | Renanda - Reine des Profondeurs (Ancré, portée 4, déplace sa cible) | 26 / 21 / 13 | Hodora, Meerymah, Leopold De Ponce | Assassin Hesh'Lir ×2, Tour à vapeur ×1 |
+| L'Essaim de la nuit | Héra, la Jouissance et la Souffrance (pioche 1 carte par dégât subi) | 26 / 21 / 13 | Za'Lelelele, Lila | Araignée du Val'Helm ×2, Mage de sang ×2 |
+| La Batterie de la Baie | Mazmur - la Paix et la Guerre (actif : 2 faveurs au choix) | 26 / 21 / 13 | Piston de mort, L'Humanité | — |
+
+Choix communs aux six :
+
+- 60 cartes, toujours 26 pions, 21 sorts et 13 bâtiments, dont 9 à 11 bâtiments communs à 1 PO qui produisent les faveurs du deck : sans la faveur de divinité, ce sont eux qui paient tout le reste, et une main de départ de 7 cartes en contient en moyenne une et demie.
+- Plus de cartes à 1 faveur au début de la courbe, pour avoir quelque chose à jouer au 2e tour.
+- Chaque Empereur va avec le plan du deck. Héra, la Jouissance et la Souffrance va à l'Essaim, où l'Autel du sacrifice et Amélia Rasdera la blessent exprès pour piocher.
+- Laissées de côté : Tour (Khim Tay), Mercenaire, Garde du corps, Marché, Bélier de siège, Grande peste et Fléau des rois en double (les deux frappent aussi ses propres Empereurs), Eraserias - Père des Gardiens (15 faveurs), Filitu'Hoi (PV des Empereurs sans fin), Zajaex'us, Désespoir, Assassin royal, Cité de Sang, Possession.
+
+Tournoi de l'IA (`npm run tournoi -- 10 1`, 210 parties, victoires sur l'ensemble) : avant la refonte, Toile 52 %, Pirates 42 %, Batterie 42 %, Essaim 24 %, Bosquet 20 %, Peste rouge 10 % ; après, Toile 46 %, Pirates 34 %, Essaim 34 %, Batterie 30 %, Bosquet 16 % (70 % « aux points » : il domine mais conclut rarement), Peste rouge 8 %. Les écarts entre les decks se resserrent. La Peste rouge restait la plus faible parce qu'Hastur (5 PV) n'était pas Corrompu et se blessait sur ses propres cases infectées : Julian a confirmé que c'était une erreur, Hastur est Corrompu depuis le 13/12/2026, et la Peste rouge a reçu deux Murs et une Tour rouge à la place des Assassins rouges. Elle n'a pas été rejouée depuis cette correction (demande de Julian).
+
 ## Six decks de départ (12/12/2026)
 
 Demande de Julian : un deck par divinité et deux decks à deux divinités, construits autour des archétypes qui se prêtent le mieux à un deck, avec une bonne répartition de pions, de sorts et de bâtiments. Ils sont dans `data/decks-depart.json` et dans l'atelier (onglet « Decks de départ »), où Julian les ajuste carte par carte ; `tests/deck-par-joueur.test.ts` les fait vérifier par le moteur.

@@ -199,14 +199,22 @@ describe('Empereurs du 13/12/2026', () => {
     expect(pion(e, f.uid)!.pv).toBe(5);
   });
 
-  it('empereur-hastur-la-perpetuation-l-extinction (Hastur) : Rapide ; infecte les cases où il entre', () => {
+  it('empereur-hastur-la-perpetuation-l-extinction (Hastur) : Rapide ; infecte les cases où il entre ; Corrompu, il n\'en souffre pas', () => {
     let e = positionVide('combat');
     const h = empereur(e, 0, 'empereur-hastur-la-perpetuation-l-extinction', 3, 1);
     expect(h).toMatchObject({ atk: 2, pv: 5 });
     expect(h.motsCles).toContain('Rapide');
+    // Correction de Julian du 13/12/2026 : Hastur est Corrompu.
+    expect(h.types).toContain('Corrompu');
     e = jouer(e, { type: 'deplacer', joueur: 0, pion: h.uid, vers: { x: 4, y: 2 } });
     expect(e.casesInfectees).toContainEqual({ x: 4, y: 2 });
     expect(e.casesInfectees).not.toContainEqual({ x: 3, y: 1 });
+    // Il entre sur une case déjà infectée sans perdre de PV.
+    let f = positionVide('combat');
+    const g = empereur(f, 0, 'empereur-hastur-la-perpetuation-l-extinction', 3, 1);
+    f.casesInfectees.push({ x: 3, y: 2 });
+    f = jouer(f, { type: 'deplacer', joueur: 0, pion: g.uid, vers: { x: 3, y: 2 } });
+    expect(pion(f, g.uid)!.pv).toBe(5);
   });
 
   it('empereur-hera (Héra) : chaque fois qu\'elle subit des dégâts, piochez 1 carte par dégât subi', () => {
