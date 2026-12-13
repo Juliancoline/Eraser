@@ -111,7 +111,7 @@
   },
   "hera-arpenteur-de-la-fange": {
     "statut": "traduite",
-    "empreinte": "ba47f402",
+    "empreinte": "ef5f33b3",
     "mots_cles": [],
     "capacites": [
       {
@@ -123,6 +123,7 @@
           {
             "brique": "modifier_stats",
             "cible": "soi",
+            "atk": 1,
             "pv": 1
           }
         ]
@@ -238,7 +239,7 @@
   "hera-fievre": {
     "statut": "a_relire",
     "empreinte": "98ce8f8a",
-    "question": "Quelles cases ? Interprétation retenue : trois cases au choix du joueur, n'importe où sur le plateau hors des zones de déploiement (occupées ou non), sans condition de distance.",
+    "question": "Quelles cases ? Interprétation retenue : trois cases au choix du joueur, n'importe où sur le plateau, zones de déploiement comprises depuis le 13/12/2026 (occupées ou non), sans condition de distance.",
     "mots_cles": [],
     "capacites": [
       {
@@ -511,7 +512,7 @@
   },
   "hera-champ-pestifere": {
     "statut": "traduite",
-    "empreinte": "88a2d89a",
+    "empreinte": "1423bf3b",
     "mots_cles": [],
     "capacites": [
       {
@@ -534,8 +535,7 @@
             "brique": "infecter",
             "cases": {
               "qui": "choix",
-              "objet": "case",
-              "zone": "colonne_batiment"
+              "objet": "case"
             }
           }
         ]
@@ -1225,7 +1225,7 @@
   "hera-elu-d-hera": {
     "statut": "a_relire",
     "empreinte": "df8f33bc",
-    "question": "« Peut utiliser son actif une fois supplémentaire », « une case sur le plateau » : interprétation retenue : Umburz peut utiliser son actif deux fois par tour (la seconde ne compte pas dans la limite d'un actif de pion par tour) ; il infecte une case au choix, n'importe où hors des zones de déploiement.",
+    "question": "« Peut utiliser son actif une fois supplémentaire », « une case sur le plateau » : interprétation retenue : Umburz peut utiliser son actif deux fois par tour (la seconde ne compte pas dans la limite d'un actif de pion par tour) ; il infecte une case au choix, n'importe où sur le plateau (zones de déploiement comprises depuis le 13/12/2026).",
     "mots_cles": [],
     "capacites": [
       {
@@ -1419,5 +1419,42 @@
         "note": "Cible tirée parmi tous les pions et Empereurs des deux camps, sauf elle. Un tirage n'est pas un ciblage : Camouflage n'en protège pas."
       }
     ]
+  },
+  "hera-mage-de-sang-2": {
+    "statut": "traduite",
+    "empreinte": "f20dc565",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "infliger",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "allie"
+            },
+            "valeur": 1
+          },
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "cible_precedente"
+            },
+            "atk": 1
+          }
+        ]
+      }
+    ]
+  },
+  "hera-vampire-des-beants": {
+    "statut": "traduite",
+    "empreinte": "7b973458",
+    "mots_cles": [
+      "Double attaque",
+      "Rapide"
+    ],
+    "capacites": []
   }
 }

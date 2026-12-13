@@ -82,8 +82,11 @@ export function destinations(etat: Etat, p: Pion, m = p.deplacement): Case[] {
       if (!casesDu({ x, y, largeur: p.largeur }).every((c) => dansPlateau(c.x, c.y))) break;
       if (peutSArreter(etat, p, x, y)) { if (i >= min) resultat.push({ x, y }); continue; }
       if (aMotCle(p, 'Vol')) continue; // Vol passe au-dessus des pions et des cases détruites
-      const bloqueParPion = casesDu({ x, y, largeur: p.largeur }).some((c) => { const o = pionEn(etat, c.x, c.y); return o && o !== p; });
-      if (!(passeAuDessus(p) && bloqueParPion && !casesDu({ x, y, largeur: p.largeur }).some((c) => estDetruite(etat, c.x, c.y)))) break;
+      const bloquants = casesDu({ x, y, largeur: p.largeur }).map((c) => pionEn(etat, c.x, c.y)).filter((o): o is Pion => !!o && o !== p);
+      const bloqueParPion = bloquants.length > 0;
+      // Ionde des jungles : traverse les jetons Arbre comme s'il avait Vol (mode « traverser:<jeton> »), pas les autres pions.
+      const traverse = passeAuDessus(p) || bloquants.every((o) => p.modes.includes(`traverser:${o.modele}`));
+      if (!(traverse && bloqueParPion && !casesDu({ x, y, largeur: p.largeur }).some((c) => estDetruite(etat, c.x, c.y)))) break;
     }
   }
   return resultat;
@@ -128,6 +131,12 @@ function casesEnL(p: Pion): Case[] {
  * allié par-dessus lequel on tire ; un pion qui bloque le Rayon X arrête quand même le tir adverse). Avec une portée
  * « L », les pions adverses situés à un saut de cavalier, par-dessus les pions.
  */
+/**
+ * Un pion allié blessé que ce pion peut viser pour le soigner (Khim Tay, la Vie et la Mort : « ses attaques soignent
+ * les pions alliés », mode soigne_allies) ; un Empereur n'est pas un pion.
+ */
+export const soignable = (p: Pion, q: Pion) => p.modes.includes('soigne_allies') && q !== p && q.proprietaire === p.proprietaire && !q.empereur && q.pv < q.pvMax;
+
 export function ciblesPions(etat: Etat, p: Pion): Pion[] {
   if (p.interdits.includes('attaquer')) return [];
   const resultat = new Set<Pion>();
@@ -136,7 +145,7 @@ export function ciblesPions(etat: Etat, p: Pion): Pion[] {
   if (m.saut) {
     for (const c of casesEnL(p)) {
       const q = pionEn(etat, c.x, c.y);
-      if (q && q.proprietaire !== p.proprietaire) resultat.add(q);
+      if (q && (q.proprietaire !== p.proprietaire || soignable(p, q))) resultat.add(q);
     }
     return [...resultat];
   }
@@ -149,7 +158,7 @@ export function ciblesPions(etat: Etat, p: Pion): Pion[] {
         const q = pionEn(etat, x, y);
         if (!q || q === p) continue;
         // Portée minimale (« 2-4 H V ») : un pion trop proche n'est pas une cible, mais il arrête la ligne de tir.
-        if (q.proprietaire !== p.proprietaire && i >= (m.min ?? 1)) resultat.add(q);
+        if ((q.proprietaire !== p.proprietaire || soignable(p, q)) && i >= (m.min ?? 1)) resultat.add(q);
         if (arreteLeTir(p, q)) break;
       }
     }

@@ -24,7 +24,7 @@
   "renanda-guerrier": {
     "statut": "a_relire",
     "empreinte": "b50eec6a",
-    "question": "« Sur sa case souhaitée » : interprétation retenue (choix par défaut annoncé) : à la mort du Roublard, son propriétaire pose un piège Bombe sur la case libre de son choix, hors des zones de déploiement (la case où il est mort comprise). Est-ce bien cela, ou seulement la case où il est mort ?",
+    "question": "« Sur sa case souhaitée » : interprétation retenue (choix par défaut annoncé) : à la mort du Roublard, son propriétaire pose un piège Bombe sur la case libre de son choix, n'importe où sur le plateau (la case où il est mort comprise ; zones de déploiement comprises depuis le 13/12/2026). Est-ce bien cela, ou seulement la case où il est mort ?",
     "mots_cles": [],
     "capacites": [
       {
@@ -33,7 +33,7 @@
           {
             "brique": "poser_piege",
             "piege": "bombe",
-            "ou": "hors_deploiement"
+            "ou": "plateau"
           }
         ]
       }
@@ -83,29 +83,29 @@
     ]
   },
   "renanda-danseuse-mecanique": {
-    "statut": "traduite",
-    "empreinte": "3fd31008",
-    "question": "Portée « L » : comment attaque-t-elle ?",
+    "statut": "a_relire",
+    "empreinte": "790098be",
+    "question": "« Se déplace une nouvelle fois après avoir attaqué » (avant : « peut se déplacer après avoir attaqué ») : interprétation retenue : après chaque attaque, le pion gagne un déplacement de plus, même s'il s'est déjà déplacé (se déplacer, attaquer, se déplacer). Il est facultatif et ne compte pas dans les 3 déplacements du tour. Est-ce bien cela ?",
+    "reponse": "Réponse de Julian du 12/12/2026 : le pion attaque à un saut de cavalier, par-dessus les pions.",
     "mots_cles": [
       "Rapide"
     ],
     "capacites": [
       {
-        "declencheur": "aura",
+        "declencheur": "apres_attaque",
         "effets": [
           {
-            "brique": "deplacement_special",
+            "brique": "agir_de_nouveau",
             "cible": "soi",
-            "mode": "deplacer_apres_attaque"
+            "deplacement": true
           }
         ]
       }
-    ],
-    "reponse": "Réponse de Julian du 12/12/2026 : le pion attaque à un saut de cavalier, par-dessus les pions."
+    ]
   },
   "renanda-bombe-vivante": {
     "statut": "a_relire",
-    "empreinte": "2096db1a",
+    "empreinte": "c2f39148",
     "question": "« Dans un carré d'une case autour » : interprétation retenue : les 8 cases qui l'entourent, alliés comme adversaires, Empereurs compris (le texte ne dit plus « pions »). Les Empereurs doivent-ils être touchés ?",
     "mots_cles": [],
     "capacites": [
@@ -167,24 +167,20 @@
   },
   "renanda-grappin": {
     "statut": "traduite",
-    "empreinte": "a1d41f78",
+    "empreinte": "17b22233",
     "mots_cles": [
       "Magnétique"
     ],
     "capacites": [
       {
-        "declencheur": "actif",
+        "declencheur": "apres_attaque",
         "effets": [
           {
             "brique": "attirer",
             "cible": {
-              "qui": "choix",
-              "objet": "pion",
-              "camp": "adverse",
-              "zone": "ligne_droite",
-              "distance": 3
+              "qui": "cible_attaque"
             },
-            "cases": 3,
+            "cases": 7,
             "vers": "soi"
           }
         ]
@@ -193,7 +189,7 @@
   },
   "renanda-contrebandiere": {
     "statut": "traduite",
-    "empreinte": "117e1013",
+    "empreinte": "99a98444",
     "mots_cles": [
       "Camouflage"
     ],
@@ -202,7 +198,10 @@
         "declencheur": "actif",
         "effets": [
           {
-            "brique": "echanger_carte_main"
+            "brique": "defausser",
+            "joueur": "tous",
+            "nombre": 3,
+            "depuis": "deck"
           }
         ]
       }
@@ -263,7 +262,7 @@
   },
   "renanda-bombe": {
     "statut": "traduite",
-    "empreinte": "edc3cc74",
+    "empreinte": "f16f3642",
     "mots_cles": [],
     "capacites": [
       {
@@ -272,7 +271,7 @@
           {
             "brique": "poser_piege",
             "piege": "bombe",
-            "ou": "hors_deploiement"
+            "ou": "plateau"
           }
         ]
       }
@@ -480,7 +479,7 @@
   "renanda-arsenal-du-port": {
     "statut": "a_relire",
     "empreinte": "c7d2f852",
-    "question": "Le texte ne dit plus où va le piège. Interprétation retenue : sur une case libre au choix, hors des zones de déploiement (comme le sort Bombe), et non plus seulement dans la colonne du bâtiment.",
+    "question": "Le texte ne dit plus où va le piège. Interprétation retenue : sur une case libre au choix, n'importe où sur le plateau (comme le sort Bombe ; zones de déploiement comprises depuis le 13/12/2026), et non plus seulement dans la colonne du bâtiment.",
     "mots_cles": [],
     "capacites": [
       {
@@ -507,7 +506,7 @@
           {
             "brique": "poser_piege",
             "piege": "bombe",
-            "ou": "hors_deploiement"
+            "ou": "plateau"
           }
         ]
       }
@@ -611,7 +610,7 @@
   },
   "renanda-ecureuil-mecanique": {
     "statut": "a_relire",
-    "empreinte": "23584383",
+    "empreinte": "a8ca5d4a",
     "question": "Réponses de Julian du 12/12/2026 appliquées : si le vrai meurt, le faux meurt aussi ; « le faux Leopold utilise le même principe que les Empereurs, le joueur adverse ne sait pas lequel est le vrai. Le faux Leopold disparaît instantanément aux premiers dégâts subis. Tant qu'il est sur le terrain, il peut infliger des dégâts et utiliser son actif comme le vrai. » Points que le texte ne dit pas, interprétation retenue : le faux arrive sur une case libre de la zone de déploiement, au choix ; le joueur désigne ensuite en secret lequel des deux pions est le vrai ; le faux a les statistiques de la carte, se déplace et attaque normalement et n'est pas une carte (il ne va pas au cimetière) ; des dégâts annulés par un Bouclier ne le font pas disparaître ; l'échange de place est visible de l'adversaire (qui ne sait toujours pas lequel est le vrai) ; sans double en jeu, l'actif est refusé ; sans case de déploiement libre, Leopold arrive seul. Est-ce bien cela ?",
     "mots_cles": [],
     "capacites": [
@@ -659,20 +658,21 @@
     "reponse": "Je confirme ton interprétation."
   },
   "renanda-navigatrice-des-brumes": {
-    "statut": "traduite",
-    "empreinte": "e717c544",
+    "statut": "a_relire",
+    "empreinte": "b1c36538",
+    "question": "Comme la Danseuse mécanique : après chaque attaque, Sieg Korvin gagne un déplacement de plus, même s'il s'est déjà déplacé ; avec Double attaque, il peut se déplacer, attaquer, se déplacer, attaquer, se déplacer. Est-ce bien cela ?",
     "mots_cles": [
       "Double attaque",
       "Rapide"
     ],
     "capacites": [
       {
-        "declencheur": "aura",
+        "declencheur": "apres_attaque",
         "effets": [
           {
-            "brique": "deplacement_special",
+            "brique": "agir_de_nouveau",
             "cible": "soi",
-            "mode": "deplacer_apres_attaque"
+            "deplacement": true
           }
         ]
       }
@@ -681,7 +681,7 @@
   "renanda-cavalier-mutagene": {
     "statut": "a_relire",
     "empreinte": "e726b8e0",
-    "question": "Deux actifs sur un pion : interprétation retenue (choix par défaut annoncé) : un seul des deux par tour. Le texte ne dit pas où : la case infectée et la case du piège sont au choix, n'importe où hors des zones de déploiement (le piège sur une case libre).",
+    "question": "Deux actifs sur un pion : interprétation retenue (choix par défaut annoncé) : un seul des deux par tour. Le texte ne dit pas où : la case infectée et la case du piège sont au choix, n'importe où sur le plateau, zones de déploiement comprises depuis le 13/12/2026 (le piège sur une case libre).",
     "mots_cles": [],
     "capacites": [
       {
@@ -691,8 +691,7 @@
             "brique": "infecter",
             "cases": {
               "qui": "choix",
-              "objet": "case",
-              "zone": "hors_deploiement"
+              "objet": "case"
             }
           }
         ]
@@ -703,7 +702,7 @@
           {
             "brique": "poser_piege",
             "piege": "bombe",
-            "ou": "hors_deploiement"
+            "ou": "plateau"
           }
         ]
       }
@@ -1040,25 +1039,21 @@
     ]
   },
   "renanda-rotas-qhat": {
-    "statut": "traduite",
-    "empreinte": "b0af736f",
+    "statut": "a_relire",
+    "empreinte": "ab07a499",
+    "question": "« Avance d'une case pour chaque déplacement des Empereurs adverses » : interprétation retenue : chaque fois qu'un Empereur adverse se déplace (par son joueur ou par un effet, même pendant votre tour), Rotas Qhat avance de 1 case vers lui, en ligne droite ou en diagonale, s'il n'est pas bloqué. Faut-il plutôt avancer vers le camp adverse ?",
     "mots_cles": [
       "Blindé"
     ],
     "capacites": [
       {
-        "declencheur": "apres_deplacement",
+        "declencheur": "empereur_adverse_deplace",
         "effets": [
           {
-            "brique": "repousser",
-            "cible": {
-              "qui": "tous",
-              "objet": "pion",
-              "camp": "adverse",
-              "zone": "adjacent"
-            },
+            "brique": "avancer",
+            "cible": "soi",
             "cases": 1,
-            "direction": "loin_de_source"
+            "vers": "evenement"
           }
         ]
       }
@@ -1161,7 +1156,7 @@
   "renanda-saboteuse": {
     "statut": "a_relire",
     "empreinte": "e60d8a85",
-    "question": "« Peut utiliser son actif une fois supplémentaire » : interprétation retenue : Errol peut utiliser son actif deux fois par tour, et sa seconde utilisation ne compte pas dans la limite d'un actif de pion par tour. Le texte ne dit plus où va le piège : sur une case libre au choix, hors des zones de déploiement.",
+    "question": "« Peut utiliser son actif une fois supplémentaire » : interprétation retenue : Errol peut utiliser son actif deux fois par tour, et sa seconde utilisation ne compte pas dans la limite d'un actif de pion par tour. Le texte ne dit plus où va le piège : sur une case libre au choix, n'importe où sur le plateau (zones de déploiement comprises depuis le 13/12/2026).",
     "mots_cles": [],
     "capacites": [
       {
@@ -1171,7 +1166,7 @@
           {
             "brique": "poser_piege",
             "piege": "bombe",
-            "ou": "hors_deploiement"
+            "ou": "plateau"
           }
         ]
       }
@@ -1347,6 +1342,67 @@
           {
             "brique": "limite_actifs",
             "batiments": 3
+          }
+        ]
+      }
+    ]
+  },
+  "renanda-assassin-hesh-lir": {
+    "statut": "traduite",
+    "empreinte": "3669d8e1",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "en_main",
+        "effets": [
+          {
+            "brique": "zone_deploiement",
+            "cases": "adjacent_allies",
+            "pour": "soi"
+          }
+        ]
+      }
+    ]
+  },
+  "renanda-tour-a-vapeur": {
+    "statut": "traduite",
+    "empreinte": "0469a391",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "apres_attaque",
+        "effets": [
+          {
+            "brique": "au_choix",
+            "consigne": "Repousser ou attirer la cible ?",
+            "options": [
+              {
+                "libelle": "Repousser de 1 case",
+                "effets": [
+                  {
+                    "brique": "repousser",
+                    "cible": {
+                      "qui": "cible_attaque"
+                    },
+                    "cases": 1,
+                    "direction": "loin_de_source"
+                  }
+                ]
+              },
+              {
+                "libelle": "Attirer de 1 case",
+                "effets": [
+                  {
+                    "brique": "attirer",
+                    "cible": {
+                      "qui": "cible_attaque"
+                    },
+                    "cases": 1,
+                    "vers": "soi"
+                  }
+                ]
+              }
+            ]
           }
         ]
       }

@@ -40,7 +40,7 @@ function verifierValeur(v, ou) {
   if (Array.isArray(v)) return;
   if (v && typeof v === 'object' && 'compteur' in v) {
     if (!catalogue.compteurs.includes(v.compteur)) erreurs.push(`${ou} : compteur inconnu « ${v.compteur} »`);
-    for (const k of Object.keys(v)) if (!['compteur', 'facteur', 'max', 'plus'].includes(k)) erreurs.push(`${ou} : champ de compteur inconnu « ${k} »`);
+    for (const k of Object.keys(v)) if (!['compteur', 'facteur', 'max', 'plus', 'jeton'].includes(k)) erreurs.push(`${ou} : champ de compteur inconnu « ${k} »`);
   } else if (v && typeof v === 'object' && 'hasard' in v) {
     // Valeur tirée au hasard : {"hasard": [min, max]}, deux entiers, min ≤ max.
     const h = v.hasard;
@@ -101,7 +101,11 @@ function verifierBrique(e, ou, specials) {
     else if (k === 'resultats') {
       if (typeof v !== 'object') erreurs.push(`${ou} : resultats invalide`);
       else for (const [face, eff] of Object.entries(v)) verifierEffets(eff, `${ou} › face ${face}`, specials);
-    } else if (k === 'condition') verifierCondition(v, ou);
+    } else if (k === 'options' && e.brique === 'au_choix') {
+      if (!Array.isArray(v) || !v.length) erreurs.push(`${ou} : options doit être une liste non vide`);
+      else v.forEach((o, i) => { if (typeof o?.libelle !== 'string') erreurs.push(`${ou} › option ${i + 1} : libelle manquant`); verifierEffets(o?.effets, `${ou} › option ${i + 1}`, specials); });
+    } else if (k === 'effets' && e.brique === 'seuil_pv') verifierEffets(v, `${ou} › effets`, specials);
+    else if (k === 'condition') verifierCondition(v, ou);
     else verifierValeur(v, `${ou} › ${k}`);
   }
   if (e.brique === 'special') specials.push(e);

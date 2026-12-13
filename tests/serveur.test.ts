@@ -50,7 +50,7 @@ describe('Serveur arbitre', () => {
     const vueA = recus.a.at(-1)!.vue, vueB = recus.b.at(-1)!.vue;
     expect(vueA.main).toHaveLength(7);
     expect(vueB.main).toHaveLength(7);
-    expect(JSON.stringify(vueB)).not.toContain(vueA.main[0].uid);
+    expect(JSON.stringify(vueB)).not.toContain(`"${vueA.main[0].uid}"`); // l'identifiant exact (« c8 » est dans « c88 »)
     expect(vueB.pions.filter((p) => p.proprietaire === 0).every((p) => p.empereur === 'inconnu')).toBe(true);
     expect(recus.b.at(-1)!.connectes).toEqual([true, true]);
     parties.agir(a.code, a.jeton, { type: 'mulligan', joueur: 0, cartes: [] });

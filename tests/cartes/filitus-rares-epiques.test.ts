@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { modele } from '../../src/moteur/cartes.ts';
 import { pionEn } from '../../src/moteur/geometrie.ts';
 import {
-  appliquer, casesDePose, ciblesPossibles, coutCarte, deplacementsPossibles, joueurAttendu, raisonNePeutPasActiver,
+  appliquer, casesDePose, ciblesPossibles, coutCarte, deplacementsPossibles, joueurAttendu,
 } from '../../src/moteur/partie.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Carte, Etat, IdJoueur } from '../../src/moteur/types.ts';
@@ -540,95 +540,53 @@ describe('Cartes épiques de Filitus', () => {
     const c1 = poser(f, 'filitus-compagnon-d-airain', 0, 0, 0);
     const c2 = poser(f, 'filitus-compagnon-d-airain', 0, 7, 0);
     const tiers = poser(f, 'filitus-chevalier', 0, 3, 3);
-    const g = appliquerEffets(f, 0, [{ brique: 'multiplier_stats', cible: { qui: 'choix', objet: 'pion', camp: 'allie', filtre: { type: 'Chevalier' } }, facteur: 2 }]).etat;
+    const g = appliquerEffets(f, 0, [{ brique: 'multiplier_stats', cible: { qui: 'choix', objet: 'pion', camp: 'allie', filtre: { type: 'Nymphes' } }, facteur: 2 }]).etat;
     expect(stats(g, tiers.uid)).toEqual([4, 8]);
     expect(stats(g, c1.uid)).toEqual([2, 2]);
     expect(stats(g, c2.uid)).toEqual([2, 2]);
   });
 
-  it("filitus-l-elue (Eraserias - Père des Gardiens) : ne bouge ni n'attaque ; +1 PV par soin d'un pion ou Empereur allié ; à 20 PV, élimine l'Empereur ciblé puis meurt", () => {
-    let e = positionVide('actifs');
-    const l = poser(e, 'filitus-l-elue', 0, 3, 1);
-    expect(l).toMatchObject({ atk: 0, pv: 1 });
-    const golem = poser(e, 'filitus-golem-de-pierre', 0, 5, 1);
-    const ennemi = poser(e, 'filitus-golem-de-pierre', 1, 5, 6);
-    const frere = poser(e, 'filitus-frere-soigneur', 0, 1, 0);
-    const emp = poser(e, 'empereur', 0, 0, 0, 'vrai');
-    golem.pv = 1; ennemi.pv = 1; emp.pv = 1;
-    const vrai = poser(e, 'empereur', 1, 3, 7, 'vrai');
-    const faux = poser(e, 'empereur', 1, 4, 7, 'faux');
-    // Un pion allié soigné : +1 PV, sans ATK.
-    e = jouer(e, { type: 'activer', joueur: 0, source: golem.uid });
-    expect(pion(e, l.uid)).toMatchObject({ atk: 0, pv: 2, pvMax: 2 });
-    // Un Empereur allié soigné : +1 PV aussi.
-    e = jouer(e, { type: 'activer', joueur: 0, source: frere.uid });
-    e = repondre(e, { pion: emp.uid });
-    expect(pion(e, emp.uid)!.pv).toBe(3);
-    expect(pion(e, l.uid)).toMatchObject({ atk: 0, pv: 3, pvMax: 3 });
-    // Sous 20 PV, l'actif ne peut pas être utilisé.
-    expect(raisonNePeutPasActiver(e, l.uid)).not.toBeNull();
-    erreur(e, { type: 'activer', joueur: 0, source: l.uid });
-    // Un soin adverse ne compte pas.
-    let f = passerJusqua(e, 'actifs', 1);
-    f = jouer(f, { type: 'activer', joueur: 1, source: ennemi.uid });
-    expect(pion(f, l.uid)).toMatchObject({ pv: 3 });
-    // Ne se déplace pas et n'attaque pas.
-    f = passerJusqua(f, 'combat', 0);
-    expect(deplacementsPossibles(f, l.uid)).toEqual([]);
-    expect(ciblesPossibles(f, l.uid).pions).toEqual([]);
-    // 19 PV : toujours refusé ; 20 PV, quelle que soit son ATK : un Empereur adverse au choix est éliminé, puis Eraserias meurt.
-    f = passerJusqua(f, 'actifs', 0);
-    fixerStats(f, pion(f, l.uid)!, { pv: 19 });
-    expect(raisonNePeutPasActiver(f, l.uid)).not.toBeNull();
-    fixerStats(f, pion(f, l.uid)!, { pv: 20 });
-    expect(raisonNePeutPasActiver(f, l.uid)).toBeNull();
-    f = jouer(f, { type: 'activer', joueur: 0, source: l.uid });
-    expect(f.decision?.options).toEqual(expect.arrayContaining([{ pion: vrai.uid }, { pion: faux.uid }]));
-    expect(f.decision?.options).toHaveLength(2);
-    // Le leurre : la partie continue, et Eraserias est morte.
-    const leurre = repondre(f, { pion: faux.uid });
-    expect(pion(leurre, faux.uid)).toBeUndefined();
-    expect(pion(leurre, l.uid)).toBeUndefined();
-    expect(leurre.resultat).toBeNull();
-    // Le vrai Empereur : la partie est gagnée.
-    const victoire = repondre(f, { pion: vrai.uid });
-    expect(victoire.resultat?.vainqueur).toBe(0);
+  it("filitus-l-elue (Eraserias - Père des Gardiens) : 15 ATK, 15 PV, Ancré, sans autre capacité", () => {
+    let e = positionVide('combat');
+    const l = poser(e, 'filitus-l-elue', 0, 3, 3);
+    expect(l).toMatchObject({ atk: 15, pv: 15 });
+    expect(l.motsCles).toEqual(['Ancré']);
+    // Il se déplace (1 H V) et attaque (1 H V) comme un pion ordinaire.
+    expect(deplacementsPossibles(e, l.uid)).toEqual(expect.arrayContaining([{ x: 3, y: 4 }, { x: 2, y: 3 }]));
+    const cible = poser(e, 'filitus-golem-de-pierre', 1, 3, 4);
+    e = jouer(e, { type: 'attaquer', joueur: 0, pion: l.uid, cible: { pion: cible.uid } });
+    expect(pion(e, cible.uid)).toBeUndefined();
+    // Ancré : un effet adverse ne le déplace pas.
+    const r = appliquerEffets(e, 1, [{ brique: 'repousser', cible: { qui: 'tous', objet: 'pion', camp: 'adverse' }, cases: 2, direction: 'vers_son_camp' }]);
+    expect(pion(r.etat, l.uid)).toMatchObject({ x: 3, y: 3 });
   });
 
-  it('filitus-hal-go-le-batisseur (Mélène - Mère des Natures.) : actif, invoque deux jetons Arbre ; actif, 3 dégâts aux pions et Empereurs adverses autour de vos Arbres', () => {
+  it('filitus-hal-go-le-batisseur (Mélène - Mère des Natures) : tant qu\'elle est en jeu, vos Arbres ont +5 ATK et Riposte ; actif, invoque deux jetons Arbre', () => {
     let e = positionVide('actifs');
     const m = poser(e, 'filitus-hal-go-le-batisseur', 0, 3, 1);
     expect(m).toMatchObject({ atk: 2, pv: 8 });
-    // Premier actif : deux Arbres, chacun sur une case libre des 4 premières rangées (réponse de Julian).
-    e = jouer(e, { type: 'activer', joueur: 0, source: m.uid, capacite: 0 });
+    // Actif : deux Arbres, chacun sur une case libre des 4 premières rangées (réponse de Julian).
+    e = jouer(e, { type: 'activer', joueur: 0, source: m.uid });
     expect(e.decision!.options.every((o) => 'case' in o && o.case.y <= 3)).toBe(true);
     e = repondre(e, { case: { x: 2, y: 3 } });
     e = repondre(e, { case: { x: 4, y: 3 } });
     expect(e.decision).toBeNull();
-    expect(jetons(e, ARBRE, 0).map((p) => `${p.x},${p.y}`).sort()).toEqual(['2,3', '4,3']);
-    // Interprétation à confirmer : un seul des deux actifs par tour.
-    erreur(e, { type: 'activer', joueur: 0, source: m.uid, capacite: 1 });
-    // Second actif, au tour suivant : les 8 cases autour de chaque Arbre, adversaires seulement.
-    e = passerJusqua(passerJusqua(e, 'jeu', 1), 'actifs', 0);
-    const entre = poser(e, 'filitus-chevalier', 1, 3, 4); // en diagonale des deux Arbres : touché une seule fois
-    const blinde = poser(e, 'filitus-golem-de-pierre', 1, 5, 4); // en diagonale d'un Arbre
-    const empAdverse = poser(e, 'empereur', 1, 1, 3, 'vrai'); // à côté d'un Arbre
-    const loin = poser(e, 'filitus-chevalier', 1, 6, 5); // à 2 cases
-    const allie = poser(e, 'filitus-chevalier', 0, 3, 3); // entre les deux Arbres
+    const arbres = jetons(e, ARBRE, 0);
+    expect(arbres.map((p) => `${p.x},${p.y}`).sort()).toEqual(['2,3', '4,3']);
+    // Aura : +5 ATK et Riposte à vos Arbres, pas à ceux de l'adversaire.
+    expect(arbres.every((p) => p.atk === 5 && p.motsCles.includes('Riposte'))).toBe(true);
     const arbreAdverse = poser(e, ARBRE, 1, 7, 6);
-    const presDeLAdverse = poser(e, 'filitus-chevalier', 1, 7, 5); // près d'un Arbre adverse seulement
-    const r = jouerAvec(e, { type: 'activer', joueur: 0, source: m.uid, capacite: 1 });
-    e = r.etat;
-    expect(e.decision).toBeNull();
-    expect(pion(e, entre.uid)!.pv).toBe(1);
-    expect(pion(e, blinde.uid)!.pv).toBe(4); // 3 − 1 (Blindé)
-    expect(pion(e, empAdverse.uid)!.pv).toBe(2);
-    expect(pion(e, loin.uid)!.pv).toBe(4);
-    expect(pion(e, allie.uid)!.pv).toBe(4);
-    expect(pion(e, presDeLAdverse.uid)!.pv).toBe(4);
-    expect(pion(e, arbreAdverse.uid)!.pv).toBe(5);
-    expect(jetons(e, ARBRE, 0).every((p) => p.pv === 5)).toBe(true);
-    expect(r.evenements.filter((ev) => ev.type === 'degats')).toHaveLength(3);
+    expect(pion(e, arbreAdverse.uid)).toMatchObject({ atk: 0 });
+    expect(pion(e, arbreAdverse.uid)!.motsCles).not.toContain('Riposte');
+    // Un pion qui attaque un de vos Arbres subit sa Riposte (5 dégâts).
+    e = passerJusqua(e, 'combat', 1);
+    const assaillant = poser(e, 'filitus-golem-de-pierre', 1, 2, 4);
+    e = jouer(e, { type: 'attaquer', joueur: 1, pion: assaillant.uid, cible: { pion: arbres[0].uid } });
+    expect(pion(e, assaillant.uid)!.pv).toBe(2); // 6 PV, 5 dégâts − 1 (Blindé)
+    // Mélène morte : les Arbres perdent le bonus.
+    e.pions = e.pions.filter((p) => p.uid !== m.uid);
+    const r = appliquerEffets(e, 0, []);
+    expect(jetons(r.etat, ARBRE, 0).every((p) => p.atk === 0 && !p.motsCles.includes('Riposte'))).toBe(true);
   });
 
   it("filitus-tour-de-siege (L'Humanité) : Blindé, Vol ; ses cases adjacentes sont pour vous des cases de déploiement", () => {
@@ -672,7 +630,7 @@ describe('Cartes épiques de Filitus', () => {
   it("filitus-paladin-de-l-aube (Ahvaïn) : Bouclier, Rapide ; se soigne entièrement chaque fois qu'il élimine un pion", () => {
     let e = positionVide('combat');
     const p = poser(e, 'filitus-paladin-de-l-aube', 0, 3, 2);
-    expect(p).toMatchObject({ atk: 4, pv: 6 });
+    expect(p).toMatchObject({ atk: 6, pv: 4 });
     expect(p.motsCles).toEqual(expect.arrayContaining(['Bouclier', 'Rapide']));
     p.pv = 2;
     const victime = poser(e, 'filitus-chevalier', 1, 3, 4);
@@ -682,19 +640,19 @@ describe('Cartes épiques de Filitus', () => {
     expect(e.pionsDeplaces).not.toContain(p.uid);
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: p.uid, cible: { pion: victime.uid } });
     expect(pion(e, victime.uid)).toBeUndefined();
-    expect(pion(e, p.uid)!.pv).toBe(6);
+    expect(pion(e, p.uid)!.pv).toBe(4);
     // Sans élimination, pas de soin.
     e = passerJusqua(passerJusqua(e, 'jeu', 1), 'combat', 0);
     e.pions.find((q) => q.uid === p.uid)!.pv = 2;
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: p.uid, cible: { pion: solide.uid } });
-    expect(pion(e, solide.uid)!.pv).toBe(3);
+    expect(pion(e, solide.uid)!.pv).toBe(1); // 6 dégâts − 1 (Blindé)
     expect(pion(e, p.uid)!.pv).toBe(2);
     // Le Bouclier annule la première attaque reçue.
     let f = positionVide('combat');
     const p2 = poser(f, 'filitus-paladin-de-l-aube', 1, 3, 4);
     const g = poser(f, 'filitus-guerrier', 0, 3, 3);
     f = jouer(f, { type: 'attaquer', joueur: 0, pion: g.uid, cible: { pion: p2.uid } });
-    expect(pion(f, p2.uid)!.pv).toBe(6);
+    expect(pion(f, p2.uid)!.pv).toBe(4);
     expect(pion(f, p2.uid)!.motsCles).not.toContain('Bouclier');
   });
 

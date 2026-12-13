@@ -88,9 +88,10 @@ describe('Renanda : cartes communes', () => {
     fixerStats(e, passant, { pv: 5 });
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: attaquant.uid, cible: { pion: guerrier.uid } });
     expect(pion(e, guerrier.uid)).toBeUndefined();
-    // Le propriétaire du Roublard choisit : toute case libre hors des zones de déploiement, la sienne comprise.
+    // Le propriétaire du Roublard choisit : toute case libre du plateau (zones de déploiement comprises depuis le
+    // 13/12/2026), la sienne comprise.
     expect(e.decision).toMatchObject({ joueur: 1 });
-    expect(e.decision!.options).toHaveLength(32 - 2);
+    expect(e.decision!.options).toHaveLength(64 - 2);
     option(e, { case: { x: 3, y: 4 } });
     e = choisir(e, option(e, { case: { x: 1, y: 3 } }));
     expect(e.pieges).toEqual([expect.objectContaining({ x: 1, y: 3, type: 'bombe', proprietaire: 1 })]);
@@ -222,39 +223,48 @@ describe('Renanda : cartes communes', () => {
     expect(pion(r2, cible.uid)).toMatchObject({ x: 3, y: 4, pv: 4 });
   });
 
-  it('renanda-grappin (Sirène de l\'Océan Nash) : Magnétique ; actif, attire vers elle un pion adverse en ligne droite à 3 cases ou moins', () => {
-    let e = positionVide('actifs');
+  it('renanda-grappin (Sirène de l\'Océan Nash) : Magnétique ; après avoir attaqué, attire sa cible jusqu\'à elle', () => {
+    let e = positionVide('combat');
     const grappin = poser(e, 'renanda-grappin', 0, 3, 2);
     expect(grappin).toMatchObject({ atk: 1, pv: 3, motsCles: ['Magnétique'] });
+    expect(grappin.portee.cases).toBe(3);
     const proie = poser(e, TEMOIN, 1, 3, 5);
-    const cote = poser(e, TEMOIN, 1, 6, 2);
-    poser(e, TEMOIN, 1, 0, 5); // hors ligne
     expect(estImmobilise(e, pion(e, proie.uid)!)).toBe(false);
-    e = jouer(e, { type: 'activer', joueur: 0, source: grappin.uid });
-    expect(e.decision?.options).toHaveLength(2);
-    e = choisir(e, option(e, { pion: proie.uid }));
-    expect(pion(e, proie.uid)).toMatchObject({ x: 3, y: 3 });
-    expect(pion(e, cote.uid)).toMatchObject({ x: 6, y: 2 });
+    e = jouer(e, { type: 'attaquer', joueur: 0, pion: grappin.uid, cible: { pion: proie.uid } });
+    expect(pion(e, proie.uid)).toMatchObject({ x: 3, y: 3, pv: 1 });
     // Magnétique : le pion adverse amené à son contact ne peut plus se déplacer.
     expect(estImmobilise(e, pion(e, proie.uid)!)).toBe(true);
 
-    // À 4 cases, hors d'atteinte : actif refusé.
-    const e2 = positionVide('actifs');
-    const g2 = poser(e2, 'renanda-grappin', 0, 3, 2);
-    poser(e2, TEMOIN, 1, 3, 6);
-    refus(e2, { type: 'activer', joueur: 0, source: g2.uid });
+    // Un pion Ancré adverse résiste.
+    let h = positionVide('combat');
+    const g3 = poser(h, 'renanda-grappin', 0, 3, 2);
+    const ancre = poser(h, TEMOIN, 1, 3, 5);
+    ancre.base.motsCles = ['Ancré'];
+    h = jouer(h, { type: 'attaquer', joueur: 0, pion: g3.uid, cible: { pion: ancre.uid } });
+    expect(pion(h, ancre.uid)).toMatchObject({ x: 3, y: 5 });
   });
 
-  it('renanda-contrebandiere (Contrebandière) : Camouflage ; actif, échange une carte de sa main contre une carte au hasard de la main adverse', () => {
+  it('renanda-contrebandiere (Contrebandière) : Camouflage ; actif, chaque joueur défausse les 3 cartes du dessus de son deck', () => {
     let e = positionVide('actifs');
     const contre = poser(e, 'renanda-contrebandiere', 0, 3, 3);
     expect(contre.motsCles).toContain('Camouflage');
-    e.joueurs[0].main = [{ uid: 'a', modele: 'renanda-bombe' }, { uid: 'b', modele: 'renanda-dynamite' }];
-    e.joueurs[1].main = [{ uid: 'c', modele: 'renanda-telepherique' }];
+    const dessus0 = e.construits.piles[0].slice(0, 3);
+    const dessus1 = e.construits.piles[1].slice(0, 3);
+    const tailles = [e.construits.piles[0].length, e.construits.piles[1].length];
+    const main = e.joueurs[0].main.length;
     e = jouer(e, { type: 'activer', joueur: 0, source: contre.uid });
-    e = choisir(e, option(e, { carte: 'a' }));
-    expect(e.joueurs[0].main.map((c) => c.uid).sort()).toEqual(['b', 'c']);
-    expect(e.joueurs[1].main.map((c) => c.uid)).toEqual(['a']);
+    expect(e.decision).toBeNull();
+    expect(e.construits.piles[0]).toHaveLength(tailles[0] - 3);
+    expect(e.construits.piles[1]).toHaveLength(tailles[1] - 3);
+    expect(e.joueurs[0].cimetiere.slice(-3)).toEqual(dessus0);
+    expect(e.joueurs[1].cimetiere.slice(-3)).toEqual(dessus1);
+    expect(e.joueurs[0].main).toHaveLength(main);
+    // Un deck presque vide : il défausse ce qu'il reste.
+    let f = positionVide('actifs');
+    const c2 = poser(f, 'renanda-contrebandiere', 0, 3, 3);
+    f.construits.piles[1] = f.construits.piles[1].slice(0, 1);
+    f = jouer(f, { type: 'activer', joueur: 0, source: c2.uid });
+    expect(f.construits.piles[1]).toEqual([]);
 
     // Camouflage : un sort adverse ne peut pas la cibler.
     let e2 = positionVide('jeu');
@@ -292,10 +302,10 @@ describe('Renanda : cartes communes', () => {
     expect(e.joueurs[0].main.at(-1)).toEqual(dessus);
   });
 
-  it('renanda-bombe (Bombe) : piège Bombe hors des zones de déploiement, 3 dégâts au premier pion qui y entre', () => {
+  it('renanda-bombe (Bombe) : piège Bombe sur la case de votre choix, 3 dégâts au premier pion qui y entre', () => {
     let e = positionVide('jeu');
     e = jouerCarte(e, 'renanda-bombe');
-    expect(e.decision!.options).toHaveLength(32); // rangées 3 à 6 seulement
+    expect(e.decision!.options).toHaveLength(64); // tout le plateau, zones de déploiement comprises
     e = choisir(e, option(e, { case: { x: 3, y: 4 } }));
     expect(e.pieges).toEqual([expect.objectContaining({ x: 3, y: 4, type: 'bombe', proprietaire: 0 })]);
     // Un pion adverse traverse la case : il la déclenche.
@@ -428,7 +438,7 @@ describe('Renanda : cartes communes', () => {
     e.joueurs[0].faveurs.renanda = 3;
     e = jouer(e, { type: 'activer', joueur: 0, source: arsenal.uid });
     expect(e.joueurs[0].faveurs.renanda).toBe(1);
-    expect(e.decision!.options).toHaveLength(32); // toute case libre hors des zones de déploiement
+    expect(e.decision!.options).toHaveLength(64); // toute case libre du plateau
     e = choisir(e, option(e, { case: { x: 1, y: 4 } }));
     expect(e.pieges).toEqual([expect.objectContaining({ x: 1, y: 4, type: 'bombe', proprietaire: 0 })]);
   });

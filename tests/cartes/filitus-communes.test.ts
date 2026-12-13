@@ -9,7 +9,7 @@ import {
 } from '../../src/moteur/partie.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Carte, Etat, IdJoueur } from '../../src/moteur/types.ts';
-import { donnerCarte, jouer, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
+import { TEMOIN, donnerCarte, jouer, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
 
 const erreur = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
 
@@ -108,15 +108,19 @@ describe('Cartes communes de Filitus', () => {
     expect(pion(f, emp2.uid)!.pv).toBe(2);
   });
 
-  it('filitus-frere-soigneur (Frère soigneur) : actif, soigne 2 PV à un pion ou Empereur allié adjacent', () => {
-    let e = positionVide('actifs');
-    const f = poser(e, 'filitus-frere-soigneur', 0, 3, 3);
-    expect(f).toMatchObject({ atk: 0, pv: 2 });
-    const emp = poser(e, 'empereur', 0, 3, 4, 'vrai');
-    emp.pv = 2;
-    e = jouer(e, { type: 'activer', joueur: 0, source: f.uid });
-    e = repondre(e, { pion: emp.uid });
-    expect(pion(e, emp.uid)!.pv).toBe(4);
+  it("filitus-frere-soigneur (Ionde des jungles) : traverse les jetons Arbre comme s'il avait Vol, pas les autres pions", () => {
+    const e = positionVide('combat');
+    const f = poser(e, 'filitus-frere-soigneur', 0, 3, 2);
+    expect(f).toMatchObject({ atk: 5, pv: 3 });
+    // Un Arbre (le sien ou celui de l'adversaire) se traverse ; il ne peut pas s'y arrêter.
+    poser(e, 'jeton-arbre-gardien', 0, 3, 3);
+    poser(e, 'jeton-arbre-gardien', 1, 2, 2);
+    const cases = deplacementsPossibles(e, f.uid);
+    expect(cases).toEqual(expect.arrayContaining([{ x: 3, y: 4 }, { x: 3, y: 5 }, { x: 1, y: 2 }, { x: 0, y: 2 }]));
+    expect(cases).not.toContainEqual({ x: 3, y: 3 });
+    // Un autre pion l'arrête.
+    poser(e, TEMOIN, 1, 4, 2);
+    expect(deplacementsPossibles(e, f.uid)).not.toContainEqual({ x: 5, y: 2 });
   });
 
   it('filitus-rempart (Rempart) : occupe 2 cases en largeur et a Blindé', () => {
@@ -162,7 +166,7 @@ describe('Cartes communes de Filitus', () => {
   it('filitus-golem-de-pierre (Paladin de lumière) : Blindé, et actif qui le soigne de 2 PV', () => {
     let e = positionVide('actifs');
     const g = poser(e, 'filitus-golem-de-pierre', 0, 3, 3);
-    expect(g).toMatchObject({ atk: 1, pv: 6 });
+    expect(g).toMatchObject({ atk: 2, pv: 6 });
     expect(g.motsCles).toContain('Blindé');
     g.pv = 2;
     e = jouer(e, { type: 'activer', joueur: 0, source: g.uid });
@@ -184,7 +188,7 @@ describe('Cartes communes de Filitus', () => {
   it("filitus-maitre-d-armes (Maître d'armes) : Bouclier", () => {
     let e = positionVide('combat');
     const m = poser(e, 'filitus-maitre-d-armes', 1, 3, 4);
-    expect(m).toMatchObject({ atk: 2, pv: 3 });
+    expect(m).toMatchObject({ atk: 3, pv: 3 });
     expect(m.motsCles).toEqual(['Bouclier']);
     const g1 = poser(e, 'filitus-guerrier', 0, 3, 3); // 4 ATK
     const g2 = poser(e, 'filitus-guerrier', 0, 2, 4);
@@ -201,7 +205,7 @@ describe('Cartes communes de Filitus', () => {
   it('filitus-porte-etendard (Porte-étendard) : vos autres pions et Empereurs ont +2 PV', () => {
     const e = positionVide('jeu');
     const pe = poser(e, 'filitus-porte-etendard', 0, 0, 0);
-    expect(pe).toMatchObject({ atk: 0, pv: 3, pvMax: 3 });
+    expect(pe).toMatchObject({ atk: 1, pv: 3, pvMax: 3 });
     const c = poser(e, 'filitus-chevalier', 0, 3, 3);
     const emp = poser(e, 'empereur', 0, 4, 0, 'vrai');
     const ennemi = poser(e, 'filitus-chevalier', 1, 3, 6);

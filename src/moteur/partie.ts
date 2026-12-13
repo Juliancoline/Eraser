@@ -4,10 +4,11 @@
 import { bacASable } from './bac-a-sable.ts';
 import { infliger, resoudreAttaque } from './combat.ts';
 import { EMPEREUR_PAR_DEFAUT, JETONS, MODELES, modele } from './cartes.ts';
-import { capacitesDe, deplacementsMax, limiteActifs, recalculer } from './derive.ts';
+import { capacitesDe, deplacementsMax, limiteActifs, recalculer, tailleMainMaxDe } from './derive.ts';
 import {
   apresPioche, aUnCoutRessources, casesTraversees, consommerReductions, coutCapacite, coutCarte, coutDe, creerPion, declencher, decksAutorises, entrerCases,
-  expirer, lancer, payer, peutPayer, pionDepuisJeton, pionDepuisModele, pionEmpereur, repondre, resoudre, retoursEnMain, uid,
+  expirer, lancer, payer, peutPayer, pionDepuisJeton, pionDepuisModele, pionEmpereur, repondre, resoudre, retoursEnMain, signalerDeplacementEmpereur,
+  soignerObjet, uid,
 } from './effets.ts';
 import type { Cout } from './effets.ts';
 import {
@@ -492,7 +493,7 @@ function suiteFinTour(e: Etat): Evenement[] {
   // Les sorts qui reviennent en main à la fin du tour (Poison) reviennent avant la défausse au-delà de la limite.
   const evenements: Evenement[] = [];
   retoursEnMain(e, evenements);
-  if (e.joueurs[e.joueurActif].main.length > e.options.tailleMainMax) {
+  if (e.joueurs[e.joueurActif].main.length > tailleMainMaxDe(e, e.joueurActif)) {
     e.phase = 'defausse';
     return [...evenements, { type: 'phase', phase: 'defausse' }];
   }
@@ -502,7 +503,7 @@ function suiteFinTour(e: Etat): Evenement[] {
 function defausser(e: Etat, j: IdJoueur, uids: string[]): Evenement[] {
   exigerPhase(e, 'defausse');
   const main = e.joueurs[j].main;
-  const aDefausser = main.length - e.options.tailleMainMax;
+  const aDefausser = main.length - tailleMainMaxDe(e, j);
   if (new Set(uids).size !== uids.length || uids.length !== aDefausser) throw new ErreurRegle(`Défaussez exactement ${aDefausser} carte(s).`);
   const cartes = uids.map((u) => {
     const c = main.find((x) => x.uid === u);
@@ -547,7 +548,7 @@ export function casesDePose(e: Etat, j: IdJoueur, m: Modele): Case[] {
   if (rangees) supplementaires.push('premieres_rangees');
   for (const cap of m.capacites) {
     if (cap.declencheur !== 'en_main') continue;
-    for (const b of cap.effets) if (b.brique === 'zone_deploiement') supplementaires.push(String(b.cases));
+    for (const b of cap.effets) if (b.brique === 'zone_deploiement') supplementaires.push(b.cases === 'adjacent_type' ? `adjacent_type|${b.type}` : String(b.cases));
   }
   for (const o of [...e.pions, ...e.batiments]) {
     if (o.proprietaire !== j) continue;
@@ -563,6 +564,15 @@ export function casesDePose(e: Etat, j: IdJoueur, m: Modele): Case[] {
     if (nom === 'cases_infectees') e.casesInfectees.forEach(ajouter);
     if (nom === 'rangee_3') for (let x = 0; x < 8; x++) ajouter({ x, y: j === 0 ? 2 : 5 });
     if (nom === 'premieres_rangees') for (let r = 1; r <= rangees!; r++) for (let x = 0; x < 8; x++) ajouter({ x, y: rangeeAbsolue(j, r) });
+    // Les 4 cases en croix autour de vos pions et de vos Empereurs (Assassin Hesh'Lir), ou de ceux d'un type (Araignée du
+    // Val'Helm : « adjacent à un pion de type Araignée » ; un Empereur de ce type compte, Dirakäs).
+    if (nom === 'adjacent_allies' || nom.startsWith('adjacent_type|')) {
+      const type = nom.startsWith('adjacent_type|') ? nom.slice('adjacent_type|'.length) : null;
+      for (const p of e.pions) {
+        if (p.proprietaire !== j || (type && !p.types.includes(type))) continue;
+        for (const c of casesDu(p)) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) ajouter({ x: c.x + dx, y: c.y + dy });
+      }
+    }
     if (nom === 'adjacent_soi' && source) {
       const p = e.pions.find((q) => q.uid === source);
       if (p) for (const c of casesDu(p)) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) ajouter({ x: c.x + dx, y: c.y + dy });
@@ -830,6 +840,7 @@ function deplacer(e: Etat, j: IdJoueur, id: string, vers: Case): Evenement[] {
   }
   entrerCases(e, p, casesTraversees(e, p, de, saut), evenements);
   declencher(e, p, 'apres_deplacement', evenements);
+  signalerDeplacementEmpereur(e, p, evenements);
   return evenements;
 }
 
@@ -855,6 +866,14 @@ function attaquer(e: Etat, j: IdJoueur, id: string, cibleBrute: { pion: string }
   // Cases de la cible au moment du coup : gardées pour « après l'attaque », même si elle en meurt (Traqueur de la meute).
   const visee = 'pion' in cible ? e.pions.find((q) => q.uid === cible.pion) : undefined;
   const casesCibleAttaque = visee ? casesDu(visee) : [];
+  // Khim Tay, la Vie et la Mort : l'attaque d'un pion allié le soigne de l'ATK de l'attaquant, sans Riposte ni dégâts.
+  if (visee && visee.proprietaire === j) {
+    p.attaques += 1;
+    const evenements: Evenement[] = [{ type: 'attaque', pion: p.uid, cible }];
+    soignerObjet(e, visee, p.atk, evenements);
+    for (const q of e.pions) if (q.proprietaire === j && q !== p) declencher(e, q, 'allie_attaque', evenements, { contexte: { evenement: { pion: p.uid } } });
+    return evenements;
+  }
   const evenements = resoudreAttaque(e, p, cible);
   // Déclencheurs : après l'attaque, dégâts infligés, attaque d'un allié.
   for (const ev of evenements) {

@@ -957,8 +957,9 @@
     "capacites": []
   },
   "khim-tay-lila-l-enfant-perdue": {
-    "statut": "traduite",
-    "empreinte": "01f19d90",
+    "statut": "a_relire",
+    "empreinte": "0b2841cf",
+    "question": "« Vos pions de type Araignée » : aucun pion n'avait ce type. Interprétation retenue : les jetons Araignée ont reçu le type Araignée (en plus de Créature), ils gagnent donc +2 ATK comme avant. L'Araignée du Val'Helm (type Bête) et le Chevaucheur d'araignée n'en profitent pas. Faut-il leur donner aussi le type Araignée ?",
     "mots_cles": [],
     "capacites": [
       {
@@ -971,7 +972,7 @@
               "objet": "pion",
               "camp": "allie",
               "filtre": {
-                "jeton": "jeton-araignee"
+                "type": "Araignée"
               }
             },
             "atk": 2
@@ -1265,5 +1266,32 @@
         ]
       }
     ]
+  },
+  "khim-tay-araignee-du-val-hemu": {
+    "statut": "a_relire",
+    "empreinte": "b7740263",
+    "question": "« Adjacente à un pion de type Araignée » : interprétation retenue : les 4 cases en croix autour d'un de vos pions ou Empereurs de type Araignée (jetons Araignée, et Dirakäs, Mère des Araignées, qui est un Empereur). Les pions de type Araignée de l'adversaire ne comptent pas. Est-ce bien cela ?",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "en_main",
+        "effets": [
+          {
+            "brique": "zone_deploiement",
+            "cases": "adjacent_type",
+            "type": "Araignée",
+            "pour": "soi"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-tireur-d-elite": {
+    "statut": "traduite",
+    "empreinte": "a35f392d",
+    "mots_cles": [
+      "Rayon X"
+    ],
+    "capacites": []
   }
 }

@@ -219,13 +219,13 @@ describe('Khim Tay : cartes communes', () => {
   });
 
   it('khim-tay-inquisiteur (Chasseur de prime) : gagne 3 $ quand il élimine un pion ou un Empereur', () => {
-    expect(stats('khim-tay-inquisiteur')).toMatchObject({ atk: 3, pv: 2 });
+    expect(stats('khim-tay-inquisiteur')).toMatchObject({ atk: 4, pv: 2 });
     // Blesser sans éliminer ne rapporte rien.
     const e = positionVide('combat');
     const chasseur = poser(e, 'khim-tay-inquisiteur', 0, 3, 3);
     const solide = poser(e, 'khim-tay-mur', 1, 0, 6); // case (0,6), en diagonale à 3 cases
     let r = jouer(e, { type: 'attaquer', joueur: 0, pion: chasseur.uid, cible: { pion: solide.uid } });
-    expect(pion(r, solide.uid)!.pv).toBe(7);
+    expect(pion(r, solide.uid)!.pv).toBe(6);
     expect(r.joueurs[0].dollars).toBe(e.joueurs[0].dollars);
     // Éliminer un pion rapporte 3 $.
     const f = positionVide('combat');
@@ -245,7 +245,7 @@ describe('Khim Tay : cartes communes', () => {
   });
 
   it('khim-tay-chroniqueur (Tueur à gage) : pioche une carte quand il élimine un pion ou un Empereur', () => {
-    expect(stats('khim-tay-chroniqueur')).toMatchObject({ atk: 3, pv: 2 });
+    expect(stats('khim-tay-chroniqueur')).toMatchObject({ atk: 4, pv: 2 });
     const e = positionVide('combat');
     const tueur = poser(e, 'khim-tay-chroniqueur', 0, 3, 3);
     const cible = poser(e, 'jeton-araignee', 1, 1, 5);
@@ -265,7 +265,7 @@ describe('Khim Tay : cartes communes', () => {
   });
 
   it('khim-tay-geolier (Ancien Agan) : Magnétique, les pions adverses adjacents ne bougent pas ; plus de Riposte', () => {
-    expect(stats('khim-tay-geolier')).toMatchObject({ atk: 0, pv: 8 });
+    expect(stats('khim-tay-geolier')).toMatchObject({ atk: 1, pv: 8 });
     const e = positionVide('combat');
     const agan = poser(e, 'khim-tay-geolier', 1, 3, 4);
     expect(agan.motsCles).toEqual(['Magnétique']);

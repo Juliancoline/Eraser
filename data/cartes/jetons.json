@@ -8,7 +8,8 @@
     "deplacement": "4 H V",
     "portee": "1 H V",
     "types": [
-      "Créature"
+      "Créature",
+      "Araignée"
     ],
     "invoque_par": [
       "Chevaucheur d'araignée",
@@ -37,7 +38,9 @@
       "Ba'Hal, lieutenant Zal'Dry",
       "Za'Lelelele"
     ],
-    "mots_cles": []
+    "mots_cles": [
+      "Rapide"
+    ]
   },
   {
     "id": "jeton-engeance",

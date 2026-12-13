@@ -102,14 +102,16 @@ describe('Cartes communes du deck Héra', () => {
     expect(pion(s, g.uid)).toBeUndefined();
     expect(s.casesInfectees).toContainEqual({ x: 3, y: 4 });
 
-    // Mort dans une zone de déploiement : la case ne peut pas être infectée.
-    const e2 = positionVide('combat');
-    const g2 = poser(e2, 'hera-guerrier', 1, 3, 6);
-    const t2 = poser(e2, TEMOIN, 0, 3, 5);
-    fixerStats(e2, t2, { atk: 5 });
-    const s2 = jouer(e2, { type: 'attaquer', joueur: 0, pion: t2.uid, cible: { pion: g2.uid } });
-    expect(pion(s2, g2.uid)).toBeUndefined();
-    expect(s2.casesInfectees).toEqual([]);
+    // Mort dans une zone de déploiement : la case est infectée aussi (règle du 13/12/2026), pas avec l'ancienne règle.
+    for (const [infectionZonesDeploiement, attendu] of [[true, [{ x: 3, y: 6 }]], [false, []]] as const) {
+      const e2 = positionVide('combat', { infectionZonesDeploiement });
+      const g2 = poser(e2, 'hera-guerrier', 1, 3, 6);
+      const t2 = poser(e2, TEMOIN, 0, 3, 5);
+      fixerStats(e2, t2, { atk: 5 });
+      const s2 = jouer(e2, { type: 'attaquer', joueur: 0, pion: t2.uid, cible: { pion: g2.uid } });
+      expect(pion(s2, g2.uid)).toBeUndefined();
+      expect(s2.casesInfectees).toEqual(attendu);
+    }
   });
 
   it('hera-archer : Explosif, l\'attaque touche aussi les 4 cases en croix autour de la cible, alliés compris', () => {
@@ -141,7 +143,6 @@ describe('Cartes communes du deck Héra', () => {
     expect(cases.length).toBeGreaterThan(0);
     for (const c of cases) {
       expect(Math.abs(c.x - 3) + Math.abs(c.y - 3)).toBeLessThanOrEqual(3);
-      expect(c.y >= 2 && c.y <= 5).toBe(true); // jamais dans une zone de déploiement
     }
     expect(cases).not.toContainEqual({ x: 3, y: 3 });
     expect(cases).not.toContainEqual({ x: 2, y: 3 }); // déjà infectée
@@ -207,7 +208,7 @@ describe('Cartes communes du deck Héra', () => {
     expect(pion(s, cote.uid)!.pv).toBe(3);
   });
 
-  it('hera-arpenteur-de-la-fange (Guerrier Zal\'Dry) : +1 PV chaque fois qu\'il entre sur une case infectée, sans plafond', () => {
+  it('hera-arpenteur-de-la-fange (Guerrier Zal\'Dry) : +1 ATK et +1 PV chaque fois qu\'il entre sur une case infectée, sans plafond', () => {
     const e = positionVide('combat');
     const a = poser(e, 'hera-arpenteur-de-la-fange', 0, 0, 2);
     expect([a.atk, a.pv]).toEqual([4, 2]);
@@ -216,18 +217,18 @@ describe('Cartes communes du deck Héra', () => {
 
     let s = jouer(e, { type: 'deplacer', joueur: 0, pion: a.uid, vers: { x: 1, y: 2 } });
     let p = pion(s, a.uid)!;
-    expect([p.atk, p.pv, p.pvMax]).toEqual([4, 3, 3]); // Corrompu : pas de perte de PV ; plus de bonus d'ATK
+    expect([p.atk, p.pv, p.pvMax]).toEqual([5, 3, 3]); // Corrompu : pas de perte de PV ; +1 ATK et +1 PV
     nouveauTour(s);
     s = jouer(s, { type: 'deplacer', joueur: 0, pion: a.uid, vers: { x: 2, y: 2 } }); // case saine
     expect(pion(s, a.uid)!.pv).toBe(3);
     nouveauTour(s);
     s = jouer(s, { type: 'deplacer', joueur: 0, pion: a.uid, vers: { x: 2, y: 4 } }); // traverse 2 cases infectées
     p = pion(s, a.uid)!;
-    expect([p.atk, p.pv, p.pvMax]).toEqual([4, 5, 5]);
+    expect([p.atk, p.pv, p.pvMax]).toEqual([7, 5, 5]);
     nouveauTour(s);
     s = jouer(s, { type: 'deplacer', joueur: 0, pion: a.uid, vers: { x: 4, y: 4 } }); // 2 de plus : il n'y a plus de plafond
     p = pion(s, a.uid)!;
-    expect([p.atk, p.pv, p.pvMax]).toEqual([4, 7, 7]);
+    expect([p.atk, p.pv, p.pvMax]).toEqual([9, 7, 7]);
   });
 
   it('hera-assassin-rouge : peut être déployé sur une case infectée libre ; Riposte', () => {
@@ -273,13 +274,13 @@ describe('Cartes communes du deck Héra', () => {
     expect(pion(s2, solide.uid)!.pv).toBe(2);
     expect(s2.casesInfectees).toEqual([]);
 
-    // Victime dans une zone de déploiement : la case ne peut pas être infectée.
+    // Victime dans une zone de déploiement : infectée aussi depuis la règle du 13/12/2026.
     const e3 = positionVide('combat');
     const a3 = poser(e3, 'hera-mage-de-sang', 0, 3, 2);
     const v3 = poser(e3, TEMOIN, 1, 3, 6);
     const s3 = jouer(e3, { type: 'attaquer', joueur: 0, pion: a3.uid, cible: { pion: v3.uid } });
     expect(pion(s3, v3.uid)).toBeUndefined();
-    expect(s3.casesInfectees).toEqual([]);
+    expect(s3.casesInfectees).toEqual([{ x: 3, y: 6 }]);
   });
 
   it('hera-chair-recousue (Sac de chair) : actif, s\'inflige 2 dégâts pour soigner 2 PV à un pion allié, à n\'importe quelle distance', () => {
@@ -355,16 +356,16 @@ describe('Cartes communes du deck Héra', () => {
     s = choisir(s, option(s, { pion: empereurAdverse.uid }));
     expect(pion(s, empereurAdverse.uid)!.pv).toBe(2);
 
-    // Mort dans une zone de déploiement : la case ne peut pas être infectée.
+    // Mort dans une zone de déploiement : sa case est infectée aussi (règle du 13/12/2026).
     const e2 = positionVide('jeu');
     e2.joueurs[0].faveurs.hera = 2;
     const v2 = poser(e2, TEMOIN, 1, 3, 6);
     const s2 = jouer(e2, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e2, 0, 'hera-saignee') }); // seule cible : choisie d'office
     expect(pion(s2, v2.uid)).toBeUndefined();
-    expect(s2.casesInfectees).toEqual([]);
+    expect(s2.casesInfectees).toEqual([{ x: 3, y: 6 }]);
   });
 
-  it('hera-fievre (Pandémie) : infecte trois cases au choix, hors des zones de déploiement', () => {
+  it('hera-fievre (Pandémie) : infecte trois cases au choix, zones de déploiement comprises', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 1;
     e.casesInfectees.push({ x: 0, y: 2 });
@@ -372,8 +373,8 @@ describe('Cartes communes du deck Héra', () => {
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-fievre') });
     expect(s.joueurs[0].faveurs.hera).toBe(0);
     const cases = casesProposees(s);
-    expect(cases).toHaveLength(31); // les 4 rangées du milieu, moins la case déjà infectée
-    expect(cases.every((c) => c.y >= 2 && c.y <= 5)).toBe(true);
+    expect(cases).toHaveLength(63); // tout le plateau, moins la case déjà infectée
+    expect(cases).toContainEqual({ x: 0, y: 7 });
     expect(cases).not.toContainEqual({ x: 0, y: 2 });
     s = choisir(s, option(s, { case: { x: 3, y: 4 } })); // une case occupée peut être infectée
     expect(casesProposees(s)).not.toContainEqual({ x: 3, y: 4 });
@@ -541,15 +542,15 @@ describe('Cartes communes du deck Héra', () => {
     refuse(e2, { type: 'activer', joueur: 0, source: b2.uid });
   });
 
-  it('hera-champ-pestifere : produit des faveurs Héra ; actif, infecte une case de sa colonne', () => {
+  it('hera-champ-pestifere : produit des faveurs Héra ; actif, infecte une case du plateau', () => {
     expect(gainProduction('hera-champ-pestifere', 'hera')).toBe(3);
     const e = positionVide('actifs');
     const b = poserBatiment(e, 'hera-champ-pestifere', 0, 5);
     let s = jouer(e, { type: 'activer', joueur: 0, source: b.uid });
     const cases = casesProposees(s);
-    expect(cases.map((c) => `${c.x},${c.y}`).sort()).toEqual(['5,2', '5,3', '5,4', '5,5']);
-    s = choisir(s, option(s, { case: { x: 5, y: 4 } }));
-    expect(s.casesInfectees).toEqual([{ x: 5, y: 4 }]);
+    expect(cases).toHaveLength(64);
+    s = choisir(s, option(s, { case: { x: 1, y: 6 } }));
+    expect(s.casesInfectees).toEqual([{ x: 1, y: 6 }]);
   });
 
   it('hera-cuves-de-sang : produit 1 / 2 / 3 $ ; actif, un pion ou Empereur allié gagne +1 ATK', () => {

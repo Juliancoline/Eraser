@@ -73,7 +73,7 @@ function empereurs(e: Etat) {
 // ---------------------------------------------------------------- rares
 
 describe('Cartes rares du deck Héra', () => {
-  it('hera-porteur-d-hepo (Porteur d\'hépo) : Vol ; les cases par lesquelles il passe deviennent infectées (hors zones de déploiement)', () => {
+  it('hera-porteur-d-hepo (Porteur d\'hépo) : Vol ; les cases par lesquelles il passe deviennent infectées (zones de déploiement comprises)', () => {
     const e = positionVide('combat');
     const p = poser(e, 'hera-porteur-d-hepo', 0, 2, 1);
     expect([p.atk, p.pv, p.deplacement.cases]).toEqual([1, 3, 4]);
@@ -87,8 +87,8 @@ describe('Cartes rares du deck Héra', () => {
     nouveauTour(s);
     s = jouer(s, { type: 'deplacer', joueur: 0, pion: p.uid, vers: { x: 5, y: 7 } }); // finit dans la zone adverse
     expect(s.casesInfectees).toContainEqual({ x: 5, y: 5 });
-    expect(s.casesInfectees).not.toContainEqual({ x: 5, y: 6 });
-    expect(s.casesInfectees).not.toContainEqual({ x: 5, y: 7 });
+    expect(s.casesInfectees).toContainEqual({ x: 5, y: 6 });
+    expect(s.casesInfectees).toContainEqual({ x: 5, y: 7 });
     expect(s.casesInfectees).not.toContainEqual({ x: 2, y: 1 }); // case de départ
   });
 
@@ -628,8 +628,7 @@ describe('Cartes épiques du deck Héra', () => {
     const occupant = poser(e, TEMOIN, 1, 4, 4);
     let s = jouer(e, { type: 'activer', joueur: 0, source: u.uid });
     const cases = casesProposees(s);
-    expect(cases).toHaveLength(31); // tout le plateau hors zones de déploiement, moins la case déjà infectée
-    expect(cases.every((c) => c.y >= 2 && c.y <= 5)).toBe(true);
+    expect(cases).toHaveLength(63); // tout le plateau, zones de déploiement comprises, moins la case déjà infectée
     s = choisir(s, option(s, { case: { x: 4, y: 4 } })); // à n'importe quelle distance, même sous un pion
     expect(s.casesInfectees).toEqual([{ x: 0, y: 2 }, { x: 4, y: 4 }]);
     expect(pion(s, occupant.uid)!.pv).toBe(2);

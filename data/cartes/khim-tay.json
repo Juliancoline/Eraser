@@ -29,7 +29,7 @@
   },
   {
     "id": "khim-tay-guerrier",
-    "nom": "Guerrier du Val'Helm",
+    "nom": "Soldat des cendres",
     "deck": "Khim Tay",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -91,9 +91,9 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 1
+      "khim_tay": 2
     },
-    "cout_faveurs_texte": "1",
+    "cout_faveurs_texte": "2",
     "atk": 1,
     "pv": 1,
     "deplacement": "1 D",
@@ -146,9 +146,9 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 3
+      "khim_tay": 5
     },
-    "cout_faveurs_texte": "3",
+    "cout_faveurs_texte": "5",
     "atk": 1,
     "pv": 5,
     "deplacement": 0,
@@ -201,10 +201,10 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 3
+      "khim_tay": 4
     },
-    "cout_faveurs_texte": "3",
-    "atk": 3,
+    "cout_faveurs_texte": "4",
+    "atk": 4,
     "pv": 2,
     "deplacement": "2 D",
     "portee": "4 D",
@@ -229,10 +229,10 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 3
+      "khim_tay": 4
     },
-    "cout_faveurs_texte": "3",
-    "atk": 3,
+    "cout_faveurs_texte": "4",
+    "atk": 4,
     "pv": 2,
     "deplacement": "2 D",
     "portee": "4 D",
@@ -261,7 +261,7 @@
       "khim_tay": 2
     },
     "cout_faveurs_texte": "2 Khim + 2 Fil",
-    "atk": 0,
+    "atk": 1,
     "pv": 8,
     "deplacement": "3 H V",
     "portee": "1 H V",
@@ -388,7 +388,7 @@
     "cout_faveurs": {
       "khim_tay": 3
     },
-    "cout_faveurs_texte": "1",
+    "cout_faveurs_texte": "3",
     "atk": null,
     "pv": null,
     "deplacement": null,
@@ -603,9 +603,9 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 4
+      "khim_tay": 6
     },
-    "cout_faveurs_texte": "4",
+    "cout_faveurs_texte": "6",
     "atk": "X",
     "pv": "X",
     "deplacement": "2 H V D",
@@ -631,9 +631,9 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 2
+      "khim_tay": 3
     },
-    "cout_faveurs_texte": "2",
+    "cout_faveurs_texte": "3",
     "atk": 1,
     "pv": 3,
     "deplacement": "1 D",
@@ -659,9 +659,9 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 3
+      "khim_tay": 4
     },
-    "cout_faveurs_texte": "3",
+    "cout_faveurs_texte": "4",
     "atk": 3,
     "pv": 2,
     "deplacement": "1 H V",
@@ -687,10 +687,10 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 2
+      "khim_tay": 4
     },
-    "cout_faveurs_texte": "2",
-    "atk": 2,
+    "cout_faveurs_texte": "4",
+    "atk": 4,
     "pv": 4,
     "deplacement": "3 H V",
     "portee": "1 H V",
@@ -715,10 +715,10 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 1,
-      "hera": 1
+      "hera": 2,
+      "khim_tay": 3
     },
-    "cout_faveurs_texte": "1 Khim + 1 Héra",
+    "cout_faveurs_texte": "3 Khim + 2 Héra",
     "atk": 3,
     "pv": 2,
     "deplacement": "L",
@@ -726,9 +726,9 @@
     "effet": "Passif : ce pion gagne +1 ATK chaque fois qu'un pion allié meurt.\nActif : sacrifiez un pion allié.",
     "types": [
       "Humain",
-      "Mage"
+      "Assassin"
     ],
-    "archetype": "Archer",
+    "archetype": "Assassin",
     "decks": [
       "Khim Tay",
       "Héra"
@@ -776,7 +776,7 @@
       "khim_tay": 2,
       "renanda": 2
     },
-    "cout_faveurs_texte": "1 Khim + 1 Ren",
+    "cout_faveurs_texte": "2 Khim + 2 Ren",
     "atk": 3,
     "pv": 2,
     "deplacement": "2 H V",
@@ -855,7 +855,7 @@
     "cout_faveurs": {
       "khim_tay": 8
     },
-    "cout_faveurs_texte": "4",
+    "cout_faveurs_texte": "8",
     "atk": null,
     "pv": null,
     "deplacement": null,
@@ -880,7 +880,7 @@
     "cout_faveurs": {
       "khim_tay": 8
     },
-    "cout_faveurs_texte": "4",
+    "cout_faveurs_texte": "8",
     "atk": null,
     "pv": null,
     "deplacement": null,
@@ -1068,7 +1068,7 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : vos jetons Araignée ont +2 ATK.\nActif : invoquez 3 jetons Araignée sur votre zone de déploiement.",
+    "effet": "Passif : vos pions de type Araignée gagnent +2 ATK.\nActif : invoquez 3 jetons Araignée sur votre zone de déploiement.",
     "types": [
       "Demi-dieu"
     ],
@@ -1088,11 +1088,11 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 8
+      "khim_tay": 10
     },
-    "cout_faveurs_texte": "8",
-    "atk": 5,
-    "pv": 6,
+    "cout_faveurs_texte": "10",
+    "atk": 8,
+    "pv": 8,
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : coûte 1 faveur de moins par carte dans votre cimetière.\nActif : invoquez gratuitement 1 pion aléatoire de votre cimetière.",
@@ -1115,11 +1115,11 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 3,
-      "khim_tay": 3,
-      "renanda": 3
+      "filitus": 4,
+      "khim_tay": 4,
+      "renanda": 4
     },
-    "cout_faveurs_texte": "3 Khim + 3 Fil + 3 Ren",
+    "cout_faveurs_texte": "4 Khim + 4 Fil + 4 Ren",
     "atk": 3,
     "pv": 3,
     "deplacement": "2 H V",
@@ -1140,7 +1140,7 @@
   },
   {
     "id": "khim-tay-servitrice-de-khim-tay",
-    "nom": "Kalvan - La justice et le crime",
+    "nom": "Aktiss Sombr'Hol",
     "deck": "Khim Tay",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1155,7 +1155,8 @@
     "portee": "L",
     "effet": "Passif : à son arrivée, copie les passifs et les actifs d'un autre pion.",
     "types": [
-      "Dieu"
+      "Humain",
+      "Assassin"
     ],
     "archetype": "Cavalier",
     "decks": [
@@ -1284,7 +1285,7 @@
       "hera": 3,
       "khim_tay": 3
     },
-    "cout_faveurs_texte": "1 Khim + 1 Héra + 1 Fil",
+    "cout_faveurs_texte": "3 Khim + 3 Fil + 3 Héra",
     "atk": null,
     "pv": null,
     "deplacement": null,
@@ -1366,7 +1367,7 @@
     "atk": 3,
     "pv": 8,
     "deplacement": "3 H V",
-    "portee": "1 D",
+    "portee": "1 H V D",
     "effet": "Actif : ce pion gagne 1 mot-clé aléatoire.",
     "types": [
       "Nim'Or"
@@ -1379,5 +1380,57 @@
     "exemplaires": 1,
     "statut": "Complété",
     "note": "Les effets peuvent se cumuler. Les effets temporaires comme bouclier ne sont pas définitif, ils suivent la règle du mot-clé"
+  },
+  {
+    "id": "khim-tay-araignee-du-val-hemu",
+    "nom": "Araignée du Val'Helm",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 3
+    },
+    "cout_faveurs_texte": "3",
+    "atk": 2,
+    "pv": 1,
+    "deplacement": "4 H V",
+    "portee": "1 H V",
+    "effet": "Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs de type Araignée.",
+    "types": [
+      "Bête"
+    ],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-tireur-d-elite",
+    "nom": "Tireur d'élite",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 5
+    },
+    "cout_faveurs_texte": "5",
+    "atk": 2,
+    "pv": 1,
+    "deplacement": "1 H V",
+    "portee": "6 H V",
+    "effet": "Passif : Rayon X.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": ""
   }
 ]

@@ -10,7 +10,7 @@
       "filitus": 5,
       "khim_tay": 5
     },
-    "cout_faveurs_texte": "1 Filitus + 1 Khim Tay",
+    "cout_faveurs_texte": "5 Khim + 5 Fil",
     "atk": null,
     "pv": null,
     "deplacement": null,
@@ -37,7 +37,7 @@
       "khim_tay": 1,
       "renanda": 1
     },
-    "cout_faveurs_texte": "1 Khim Tay + 1 Renanda",
+    "cout_faveurs_texte": "1 Khim + 1 Ren",
     "atk": null,
     "pv": null,
     "deplacement": null,

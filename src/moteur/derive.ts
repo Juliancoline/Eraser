@@ -80,6 +80,14 @@ export function limiteActifs(e: Etat, j: IdJoueur, genre: 'pions' | 'batiments')
   return max;
 }
 
+/**
+ * Taille de main au-delà de laquelle un joueur défausse à la fin de son tour : l'option tailleMainMax, ou aucune
+ * limite (Infinity) si une de ses cartes en jeu porte l'aura sans_limite_main (Naäs, Gardienne de la Lune).
+ */
+export function tailleMainMaxDe(e: Etat, j: IdJoueur): number {
+  return auras(e, 'sans_limite_main').some((a) => a.porteur.proprietaire === j) ? Infinity : e.options.tailleMainMax;
+}
+
 const visePion = (cible: { pion: string } | { batiment: string } | { joueur: IdJoueur }, uid: string) => 'pion' in cible && cible.pion === uid;
 
 export function recalculer(e: Etat): void {
@@ -116,7 +124,8 @@ export function recalculer(e: Etat): void {
         if (b.non_cumulable && dejaCompte.has(cle)) continue;
         dejaCompte.add(cle);
         const x = de(c.uid);
-        x.atk += Number(b.atk ?? 0); x.pv += Number(b.pv ?? 0); x.deplacement += Number(b.deplacement ?? 0); x.portee += Number(b.portee ?? 0);
+        const v = (z: unknown) => valeurAura(e, a.porteur.proprietaire, z);
+        x.atk += v(b.atk); x.pv += v(b.pv); x.deplacement += v(b.deplacement); x.portee += v(b.portee);
       }
     } else if (b.brique === 'donner_mot_cle') {
       for (const c of ciblesAura(e, a)) de(c.uid).ajout.add(b.mot_cle as MotCle);
@@ -128,7 +137,12 @@ export function recalculer(e: Etat): void {
         for (const action of b.actions as string[]) de(c.uid).interdits.add(condition?.cible_zone === 'adjacent' && action === 'attaquer' ? 'attaquer_adjacent' : action);
       }
     } else if (b.brique === 'deplacement_special') {
-      for (const c of ciblesAura(e, a)) de(c.uid).modes.add(String(b.mode));
+      // « traverser » (Ionde des jungles) : le pion traverse les jetons de ce modèle comme s'il avait Vol.
+      const mode = b.mode === 'traverser' ? `traverser:${b.jeton}` : String(b.mode);
+      for (const c of ciblesAura(e, a)) de(c.uid).modes.add(mode);
+    } else if (b.brique === 'attaque_soignante') {
+      // Khim Tay, la Vie et la Mort : ses attaques peuvent viser un pion allié blessé, qu'elles soignent (combat.ts).
+      for (const c of ciblesAura(e, a)) de(c.uid).modes.add('soigne_allies');
     } else if (b.brique === 'limiter_deplacement') {
       for (const c of ciblesAura(e, a)) { const x = de(c.uid); x.limite = Math.min(x.limite ?? Infinity, Number(b.cases)); }
     }
@@ -183,6 +197,21 @@ export function immunise(e: Etat, p: Pion, quoi: 'degats' | 'infection' | 'depla
     if (m.effet.genre === 'immunite' && visePion(m.cible, p.uid) && couvre(m.effet.degats, m.effet.deplacementForce)) return true;
   }
   return auras(e, 'immunite').some((a) => couvre(a.b.degats, a.b.deplacement_force) && ciblesAura(e, a).includes(p));
+}
+
+/**
+ * Valeur d'un bonus d'aura : un nombre, ou un compteur lu en continu (Sorcière Cir'Hoi : +1 ATK par jeton Arbre que
+ * vous contrôlez, compteur « jetons_allies » avec « jeton »).
+ */
+function valeurAura(e: Etat, j: IdJoueur, v: unknown): number {
+  if (v === undefined || v === null) return 0;
+  if (typeof v === 'number') return v;
+  if (typeof v !== 'object' || !('compteur' in v)) return Number(v) || 0;
+  const c = v as { compteur: string; jeton?: string; facteur?: number; max?: number };
+  let n = 0;
+  if (c.compteur === 'jetons_allies') n = e.pions.filter((p) => p.proprietaire === j && !p.carte && !p.empereur && (!c.jeton || p.modele === c.jeton)).length;
+  n *= c.facteur ?? 1;
+  return c.max !== undefined ? Math.min(n, c.max) : n;
 }
 
 /** Compteurs des statistiques « X » suivies en continu (Titan d'airain, Amalgame des damnés). */

@@ -80,7 +80,7 @@ describe('Khim Tay', () => {
     for (let hasard = 1; hasard <= 12; hasard++) {
       const e = positionVide('jeu');
       e.hasard = hasard * 7919;
-      e.joueurs[0].faveurs.khim_tay = 4;
+      e.joueurs[0].faveurs.khim_tay = 6;
       poser(e, 'filitus-chevalier', 1, 2, 5); // 2 ATK, 4 PV
       const m = poser(e, TEMOIN, 1, 5, 5);
       fixerStats(e, m, { atk: 5, pv: 4 });

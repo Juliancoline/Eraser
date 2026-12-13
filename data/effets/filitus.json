@@ -51,21 +51,17 @@
   },
   "filitus-frere-soigneur": {
     "statut": "traduite",
-    "empreinte": "1ad95752",
+    "empreinte": "dcfe2df6",
     "mots_cles": [],
     "capacites": [
       {
-        "declencheur": "actif",
+        "declencheur": "aura",
         "effets": [
           {
-            "brique": "soigner",
-            "cible": {
-              "qui": "choix",
-              "objet": "pion_ou_empereur",
-              "camp": "allie",
-              "zone": "adjacent"
-            },
-            "valeur": 2
+            "brique": "deplacement_special",
+            "cible": "soi",
+            "mode": "traverser",
+            "jeton": "jeton-arbre-gardien"
           }
         ]
       }
@@ -1065,59 +1061,47 @@
   },
   "filitus-l-elue": {
     "statut": "traduite",
-    "empreinte": "7c29901a",
+    "empreinte": "8117650f",
+    "mots_cles": [
+      "Ancré"
+    ],
+    "capacites": []
+  },
+  "filitus-hal-go-le-batisseur": {
+    "statut": "a_relire",
+    "empreinte": "a1668454",
+    "question": "Mélène donne +5 ATK et Riposte à vos jetons Arbre, mais un Arbre ne peut ni se déplacer ni attaquer (portée 0) : seule la Riposte se sert de cette ATK (un pion qui attaque un Arbre subit 5 dégâts). Est-ce voulu, ou les Arbres doivent-ils pouvoir attaquer tant que Mélène est en jeu (avec quelle portée) ?",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "aura",
         "effets": [
           {
-            "brique": "interdire",
-            "cible": "soi",
-            "actions": [
-              "attaquer",
-              "deplacer"
-            ]
-          }
-        ]
-      },
-      {
-        "declencheur": "allie_soigne",
-        "effets": [
-          {
             "brique": "modifier_stats",
-            "cible": "soi",
-            "pv": 1
-          }
-        ]
-      },
-      {
-        "declencheur": "actif",
-        "condition": {
-          "pv_min": 20
-        },
-        "effets": [
-          {
-            "brique": "eliminer",
             "cible": {
-              "qui": "choix",
-              "objet": "empereur",
-              "camp": "adverse"
-            }
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "jeton": "jeton-arbre-gardien"
+              }
+            },
+            "atk": 5
           },
           {
-            "brique": "eliminer",
-            "cible": "soi"
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "jeton": "jeton-arbre-gardien"
+              }
+            },
+            "mot_cle": "Riposte"
           }
         ]
-      }
-    ]
-  },
-  "filitus-hal-go-le-batisseur": {
-    "statut": "a_relire",
-    "empreinte": "70844a84",
-    "mots_cles": [],
-    "capacites": [
+      },
       {
         "declencheur": "actif",
         "effets": [
@@ -1128,33 +1112,9 @@
             "ou": "premieres_rangees"
           }
         ],
-        "note": "Réponse de Julian du 12/12/2026 : Tous les jetons Arbre apparaissent comme des pions bâtiments : case libre au choix des 4 premières rangées de leur camp. Exception : le Chevalier de Filitus, dont l'Arbre apparaît sur sa case, à sa mort."
-      },
-      {
-        "declencheur": "actif",
-        "effets": [
-          {
-            "brique": "infliger",
-            "cible": {
-              "qui": "tous",
-              "objet": "pion_ou_empereur",
-              "camp": "adverse",
-              "autour_de": {
-                "qui": "tous",
-                "objet": "pion",
-                "camp": "allie",
-                "filtre": {
-                  "jeton": "jeton-arbre-gardien"
-                }
-              }
-            },
-            "valeur": 3
-          }
-        ],
-        "note": "Réponse de Julian du 12/12/2026 : les 3 dégâts ne touchent que les pions et Empereurs adverses ; « la portée des arbres est donc de 1 H V D » : les 8 cases qui entourent chaque Arbre. Un pion voisin de plusieurs Arbres ne subit les 3 dégâts qu'une fois."
+        "note": "Réponse de Julian du 12/12/2026 : tous les jetons Arbre apparaissent comme des pions bâtiments : case libre au choix des 4 premières rangées de leur camp."
       }
-    ],
-    "question": "Mélène a deux actifs. Interprétation retenue : un seul des deux par tour (comme tout pion, un actif par tour)."
+    ]
   },
   "filitus-tour-de-siege": {
     "statut": "traduite",
@@ -1476,6 +1436,63 @@
             },
             "mot_cle": "Camouflage",
             "duree": "jusqu_a_votre_prochain_tour"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-sorciere-cir-hoi": {
+    "statut": "traduite",
+    "empreinte": "b008b323",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "atk": {
+              "compteur": "jetons_allies",
+              "jeton": "jeton-arbre-gardien"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-sorciere-du-dieu-sans-nom": {
+    "statut": "traduite",
+    "empreinte": "65bf266f",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "cout": {
+          "faveurs": {
+            "khim_tay": 5
+          }
+        },
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "atk": 5
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "cout": {
+          "faveurs": {
+            "filitus": 5
+          }
+        },
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "pv": 5
           }
         ]
       }

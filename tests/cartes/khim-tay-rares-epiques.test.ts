@@ -84,7 +84,7 @@ describe('Khim Tay : cartes rares', () => {
   });
 
   it('khim-tay-chevalier-des-ombres (Amon Akar) : à sa mort, sa case est détruite (bloque les déplacements, pas les tirs)', () => {
-    expect(stats('khim-tay-chevalier-des-ombres')).toMatchObject({ atk: 2, pv: 4 });
+    expect(stats('khim-tay-chevalier-des-ombres')).toMatchObject({ atk: 4, pv: 4 });
     let e = positionVide('combat');
     const amon = poser(e, 'khim-tay-chevalier-des-ombres', 1, 3, 4);
     amon.pv = 1;
@@ -416,6 +416,7 @@ describe('Khim Tay : cartes épiques', () => {
     let e = positionVide('actifs');
     const autreCreature = poser(e, 'jeton-araignee', 0, 7, 1);
     autreCreature.modele = 'jeton-milicien'; // une Créature qui n'est pas une Araignée
+    autreCreature.base.types = ['Créature'];
     const lila = poser(e, 'khim-tay-lila-l-enfant-perdue', 0, 2, 1);
     const allie = poser(e, 'jeton-araignee', 0, 5, 1);
     const adverse = poser(e, 'jeton-araignee', 1, 5, 6);
@@ -437,25 +438,25 @@ describe('Khim Tay : cartes épiques', () => {
   });
 
   it('khim-tay-saa-vie (Saa Vie) : coûte 1 faveur de moins par carte de votre cimetière ; actif : invoque un pion aléatoire de votre cimetière', () => {
-    expect(stats('khim-tay-saa-vie')).toMatchObject({ atk: 5, pv: 6 });
+    expect(stats('khim-tay-saa-vie')).toMatchObject({ atk: 8, pv: 8 });
     let e = positionVide('jeu');
     const saa = donnerCarte(e, 0, 'khim-tay-saa-vie');
     const c = carte(saa, 'khim-tay-saa-vie');
     e.joueurs[0].cimetiere = [];
-    expect(coutCarte(e, 0, c).faveurs).toEqual({ khim_tay: 8 });
+    expect(coutCarte(e, 0, c).faveurs).toEqual({ khim_tay: 10 });
     e.joueurs[0].cimetiere = [carte('cim1', 'khim-tay-toile'), carte('cim2', 'khim-tay-guerrier'), carte('cim3', 'khim-tay-archer')];
-    expect(coutCarte(e, 0, c).faveurs).toEqual({ khim_tay: 5 });
+    expect(coutCarte(e, 0, c).faveurs).toEqual({ khim_tay: 7 });
     // Le cimetière adverse ne compte pas.
     e.joueurs[1].cimetiere = [carte('adv1', 'khim-tay-toile')];
-    expect(coutCarte(e, 0, c).faveurs).toEqual({ khim_tay: 5 });
-    e.joueurs[0].faveurs.khim_tay = 4;
+    expect(coutCarte(e, 0, c).faveurs).toEqual({ khim_tay: 7 });
+    e.joueurs[0].faveurs.khim_tay = 6;
     refus(e, { type: 'jouer_carte', joueur: 0, carte: saa, case: { x: 2, y: 1 } });
-    e.joueurs[0].faveurs.khim_tay = 5;
+    e.joueurs[0].faveurs.khim_tay = 7;
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: saa, case: { x: 2, y: 1 } });
     expect(e.joueurs[0].faveurs.khim_tay).toBe(0);
     // Minimum 0.
     const f = positionVide('jeu');
-    f.joueurs[0].cimetiere = Array.from({ length: 10 }, (_, i) => carte(`cim${i}`, 'khim-tay-toile'));
+    f.joueurs[0].cimetiere = Array.from({ length: 12 }, (_, i) => carte(`cim${i}`, 'khim-tay-toile'));
     expect(coutCarte(f, 0, carte('x', 'khim-tay-saa-vie')).faveurs).toEqual({ khim_tay: 0 });
 
     // Actif : un pion du cimetière, tiré au hasard, posé gratuitement sur la zone de déploiement.

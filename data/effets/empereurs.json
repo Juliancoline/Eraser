@@ -4,5 +4,296 @@
     "empreinte": "00478f0f",
     "mots_cles": [],
     "capacites": []
+  },
+  "empereur-deonna-l-equilibre-et-le-chaos": {
+    "statut": "traduite",
+    "empreinte": "4cafbb80",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "allie_meurt",
+        "condition": {
+          "faux_empereur_mort": true
+        },
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "atk": 5,
+            "pv": 5,
+            "deplacement": 1,
+            "portee": 1
+          }
+        ]
+      }
+    ]
+  },
+  "empereur-dirakas-reine-des-chuchotements-mere-des-araignees": {
+    "statut": "traduite",
+    "empreinte": "ef368657",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "jeton": "jeton-araignee"
+              }
+            },
+            "mot_cle": "Rapide"
+          }
+        ]
+      }
+    ]
+  },
+  "empereur-eraserias-createur-de-monde": {
+    "statut": "a_relire",
+    "empreinte": "f621d6af",
+    "question": "« Inflige 100 PV à tous les autres pions ou Empereurs du plateau » : interprétation retenue : 100 dégâts (Bouclier et Blindé s'appliquent) à tous les pions des deux camps et aux deux Empereurs adverses, une seule fois par Empereur ; votre autre Empereur n'est pas touché (sinon un Faux-Empereur à 100 PV tuerait le vrai). Faut-il toucher aussi votre autre Empereur ?",
+    "mots_cles": [
+      "Blindé",
+      "Ancré"
+    ],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "interdire",
+            "cible": "soi",
+            "actions": [
+              "attaquer",
+              "deplacer"
+            ]
+          }
+        ]
+      },
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "seuil_pv",
+            "pv": 100,
+            "effets": [
+              {
+                "brique": "infliger",
+                "cible": {
+                  "qui": "tous",
+                  "objet": "pion",
+                  "camp": "tous"
+                },
+                "valeur": 100
+              },
+              {
+                "brique": "infliger",
+                "cible": {
+                  "qui": "tous",
+                  "objet": "empereur",
+                  "camp": "adverse"
+                },
+                "valeur": 100
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "empereur-filitus-vie-eternelle": {
+    "statut": "traduite",
+    "empreinte": "ae590023",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "soigner",
+            "cible": "soi",
+            "valeur": 3
+          }
+        ]
+      }
+    ]
+  },
+  "empereur-hastur-la-perpetuation-l-extinction": {
+    "statut": "traduite",
+    "empreinte": "e06aba47",
+    "mots_cles": [
+      "Rapide"
+    ],
+    "capacites": [
+      {
+        "declencheur": "entre_sur_case",
+        "effets": [
+          {
+            "brique": "infecter",
+            "cases": {
+              "qui": "soi",
+              "objet": "case",
+              "zone": "case_de_soi"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "empereur-hera": {
+    "statut": "a_relire",
+    "empreinte": "37cc3c6a",
+    "question": "« Pour chaque dégât subi, piochez une carte » : interprétation retenue : une carte par point de dégât réellement subi (3 dégâts : 3 cartes), après Bouclier et Blindé ; elles viennent de votre deck, avec Voyance s'il y en a une. Ou bien une seule carte par coup reçu ?",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "subit_degats",
+        "effets": [
+          {
+            "brique": "piocher",
+            "nombre": {
+              "compteur": "degats_subis"
+            },
+            "deck": "choix"
+          }
+        ]
+      }
+    ]
+  },
+  "empereur-khim-tay": {
+    "statut": "a_relire",
+    "empreinte": "eb47568f",
+    "question": "« Ses attaques soignent les pions alliés » : interprétation retenue : cet Empereur peut attaquer un de vos pions blessés à sa portée ; l'attaque le soigne d'autant que son ATK (sans dépasser ses PV maximum) au lieu de le blesser, sans Riposte. Un Empereur ne se soigne pas ainsi. Faut-il plutôt que chacune de ses attaques sur un adversaire soigne aussi vos pions (lesquels, de combien) ?",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "attaque_soignante",
+            "cible": "soi"
+          }
+        ]
+      }
+    ]
+  },
+  "empereur-mazmur-la-paix-et-la-guerre": {
+    "statut": "traduite",
+    "empreinte": "d64b04eb",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "deck": "choix",
+            "valeur": 2
+          }
+        ]
+      }
+    ]
+  },
+  "empereur-naas-gardienne-de-la-lune": {
+    "statut": "traduite",
+    "empreinte": "486eb3e1",
+    "mots_cles": [
+      "Voyance"
+    ],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "sans_limite_main"
+          }
+        ]
+      }
+    ]
+  },
+  "empereur-renanda-reine-des-profondeurs": {
+    "statut": "traduite",
+    "empreinte": "8210f194",
+    "mots_cles": [
+      "Ancré"
+    ],
+    "capacites": [
+      {
+        "declencheur": "apres_attaque",
+        "effets": [
+          {
+            "brique": "au_choix",
+            "consigne": "Repousser ou attirer la cible ?",
+            "options": [
+              {
+                "libelle": "Repousser de 1 case",
+                "effets": [
+                  {
+                    "brique": "repousser",
+                    "cible": {
+                      "qui": "cible_attaque"
+                    },
+                    "cases": 1,
+                    "direction": "loin_de_source"
+                  }
+                ]
+              },
+              {
+                "libelle": "Attirer de 1 case",
+                "effets": [
+                  {
+                    "brique": "attirer",
+                    "cible": {
+                      "qui": "cible_attaque"
+                    },
+                    "cases": 1,
+                    "vers": "soi"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "empereur-saalafaiil-la-chance-et-le-controle": {
+    "statut": "traduite",
+    "empreinte": "0cd3adda",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "echanger_position",
+            "a": "soi",
+            "b": {
+              "qui": "choix",
+              "objet": "pion_ou_empereur",
+              "camp": "allie",
+              "filtre": {
+                "sauf_soi": true
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "empereur-zemo-le-silence-ou-la-musique": {
+    "statut": "traduite",
+    "empreinte": "422aff81",
+    "mots_cles": [
+      "Rapide",
+      "Vol",
+      "Bouclier"
+    ],
+    "capacites": []
   }
 }

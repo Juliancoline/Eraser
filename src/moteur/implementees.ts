@@ -13,6 +13,7 @@ export const BRIQUES_IMPLEMENTEES: ReadonlySet<string> = new Set([
   'immunite', 'copier_capacites', 'invoquer_du_cimetiere', 'jouer_gratuitement', 'reveler_empereur', 'deplacer_piege',
   'attaques_supplementaires', 'avancer', 'agir_de_nouveau', 'limite_deplacements', 'limite_actifs', 'prendre_controle',
   'voler', 'victoire', 'inverser_stats', 'retour_en_main', 'invoquer_double', 'degats_continus', 'interdire_pioche',
+  'au_choix', 'attaque_soignante', 'sans_limite_main', 'seuil_pv',
 ]);
 
 /** Effets spéciaux (brique « special ») qui ont leur gestionnaire dans effets.ts et partie.ts, par id de carte. */
@@ -24,5 +25,5 @@ export const GESTIONNAIRES_IMPLEMENTES: ReadonlySet<string> = new Set([
 export const DECLENCHEURS_IMPLEMENTES: ReadonlySet<string> = new Set([
   'jeu', 'arrivee', 'mort', 'debut_tour', 'actif', 'en_main', 'aura', 'elimine', 'apres_attaque', 'inflige_degats',
   'apres_deplacement', 'entre_sur_case', 'deplace_par_effet', 'pion_meurt', 'allie_meurt', 'allie_soigne', 'allie_renforce',
-  'allie_attaque', 'pioche', 'piege_declenche', 'fin_tour', 'subit_degats',
+  'allie_attaque', 'pioche', 'piege_declenche', 'fin_tour', 'subit_degats', 'empereur_adverse_deplace',
 ]);

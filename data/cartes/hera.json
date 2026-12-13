@@ -1,7 +1,7 @@
 [
   {
     "id": "hera-chevalier",
-    "nom": "Chef de guerre",
+    "nom": "Cavalier Rouge",
     "deck": "Héra",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -9,7 +9,7 @@
     "cout_faveurs": {
       "hera": 4
     },
-    "cout_faveurs_texte": "1",
+    "cout_faveurs_texte": "4",
     "atk": 2,
     "pv": 4,
     "deplacement": "3 H V",
@@ -29,7 +29,7 @@
   },
   {
     "id": "hera-guerrier",
-    "nom": "Guerrier",
+    "nom": "Zal'Dry infecté",
     "deck": "Héra",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -44,6 +44,7 @@
     "portee": "1 H V",
     "effet": "Passif : à sa mort, sa case devient infectée.",
     "types": [
+      "Zal'Dry",
       "Corrompu",
       "Guerrier"
     ],
@@ -140,15 +141,15 @@
   },
   {
     "id": "hera-tour",
-    "nom": "Tour",
+    "nom": "Tour rouge",
     "deck": "Héra",
     "rarete": "Commun",
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 3
+      "hera": 5
     },
-    "cout_faveurs_texte": "3",
+    "cout_faveurs_texte": "5",
     "atk": 1,
     "pv": 5,
     "deplacement": 0,
@@ -180,8 +181,9 @@
     "pv": 2,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : ce pion gagne +1 PV chaque fois qu'il entre sur une case infectée.",
+    "effet": "Passif : chaque fois que ce pion entre sur une case infectée, il gagne +1 ATK et +1 PV.",
     "types": [
+      "Zal'Dry",
       "Corrompu",
       "Guerrier"
     ],
@@ -388,7 +390,7 @@
     "cout_faveurs": {
       "hera": 6
     },
-    "cout_faveurs_texte": "2",
+    "cout_faveurs_texte": "6",
     "atk": null,
     "pv": null,
     "deplacement": null,
@@ -539,7 +541,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : infectez 1 case de la colonne de ce bâtiment.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : infectez 1 case.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -631,9 +633,9 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 2
+      "hera": 4
     },
-    "cout_faveurs_texte": "2",
+    "cout_faveurs_texte": "4",
     "atk": 2,
     "pv": 4,
     "deplacement": "3 H V",
@@ -687,9 +689,9 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 3
+      "hera": 4
     },
-    "cout_faveurs_texte": "3",
+    "cout_faveurs_texte": "4",
     "atk": 1,
     "pv": 1,
     "deplacement": "2 D",
@@ -1385,6 +1387,60 @@
     ],
     "exemplaires": 1,
     "statut": "Complété",
+    "note": ""
+  },
+  {
+    "id": "hera-mage-de-sang-2",
+    "nom": "Mage de sang",
+    "deck": "Héra",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "hera": 3
+    },
+    "cout_faveurs_texte": "3",
+    "atk": 3,
+    "pv": 2,
+    "deplacement": "1 D",
+    "portee": "2 D",
+    "effet": "Actif : infligez 1 dégât à un de vos pions, qui gagne +1 ATK.",
+    "types": [
+      "Mage"
+    ],
+    "archetype": null,
+    "decks": [
+      "Héra"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": ""
+  },
+  {
+    "id": "hera-vampire-des-beants",
+    "nom": "Vampire des Béants",
+    "deck": "Héra",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "hera": 1,
+      "renanda": 1
+    },
+    "cout_faveurs_texte": "1 Héra + 1 Ren",
+    "atk": 2,
+    "pv": 1,
+    "deplacement": "3 H V D",
+    "portee": "1 H V",
+    "effet": "Passif : Double attaque, Rapide.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Héra",
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
     "note": ""
   }
 ]

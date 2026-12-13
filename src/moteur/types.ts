@@ -273,6 +273,8 @@ export interface Contexte {
   carteJouee?: string;
   /** Effet « à la mort » : la carte du pion mort, déjà au cimetière (Revenant). */
   carteMorte?: string;
+  /** Déclencheur « subit_degats » : les dégâts réellement subis (Héra, la Jouissance et la Souffrance : une carte par dégât). */
+  degatsSubis?: number;
 }
 
 /** Capacité en cours de résolution. Les briques s'appliquent dans l'ordre ; un choix de joueur suspend la tâche. */
@@ -393,6 +395,13 @@ export interface OptionsRegles {
    * sur une case ») ; sinon seulement sur sa case d'arrivée. Le saut en L n'entre que sur sa case d'arrivée.
    */
   entreeParCaseTraversee: boolean;
+  /**
+   * Les cases des zones de déploiement peuvent être infectées (demande de Julian du 13/12/2026) ; à false, l'ancienne
+   * règle : elles ne le peuvent pas. Absente d'une partie sauvegardée avant : l'ancienne règle.
+   */
+  infectionZonesDeploiement?: boolean;
+  /** Les pièges peuvent être posés dans les zones de déploiement, alliée comme adverse (demande de Julian du 13/12/2026). */
+  piegesZonesDeploiement?: boolean;
   /** Mesure de « à N cases ou moins » : manhattan (pas en croix) ou roi (les 8 directions). */
   distanceEffets: 'manhattan' | 'roi';
   /**
@@ -503,7 +512,7 @@ export interface Etat {
    * Dégâts subis pas encore signalés aux capacités « subit_degats » : remplie par combat.ts, vidée par resoudre().
    * Toujours vide entre deux actions.
    */
-  degatsATraiter?: { victime: string; source: string }[];
+  degatsATraiter?: { victime: string; source: string; montant?: number }[];
   /** Les capacités « à la fin du tour » sont en cours de résolution (un choix peut les suspendre) ; le tour finit ensuite. */
   finTourEnCours?: boolean;
   /** Empereurs dont l'identité a été révélée à l'adversaire (Vérité nue). */
@@ -606,7 +615,7 @@ export type Evenement =
   | { type: 'eveil'; batiment: string; pion: string }
   | { type: 'degats'; victime: string; montant: number; source: string; raison: 'attaque' | 'explosion' | 'riposte' | 'effet' | 'piege' | 'infection' | 'fatigue'; annule?: 'Bouclier' | 'Immunité'; reduit?: 'Blindé'; redirige?: string }
   | { type: 'elimination'; victime: string; modele: string; proprietaire: IdJoueur; batiment?: boolean }
-  | { type: 'defausse'; joueur: IdJoueur; cartes: Carte[] }
+  | { type: 'defausse'; joueur: IdJoueur; cartes: Carte[]; depuis?: 'deck' }
   /** Mode « un deck par joueur » : main de départ distribuée, puis mulligan (cartes rendues et reçues). */
   | { type: 'main_depart'; joueur: IdJoueur; cartes: Carte[] }
   | { type: 'mulligan'; joueur: IdJoueur; rendues: Carte[]; recues: Carte[] }

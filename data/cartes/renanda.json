@@ -72,6 +72,7 @@
     "portee": "4 H V",
     "effet": "Passif : Double attaque.\nPassif : peut se déplacer de 1 case après avoir attaqué.",
     "types": [
+      "Humain",
       "Pirate",
       "Archer"
     ],
@@ -85,7 +86,7 @@
   },
   {
     "id": "renanda-mecanicienne-de-bord",
-    "nom": "Mécanicienne de bord",
+    "nom": "Piston sur patte",
     "deck": "Renanda",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -100,7 +101,7 @@
     "portee": "1 D",
     "effet": "Actif : déplacez un pion ou Empereur allié de 1 case.",
     "types": [
-      "Humain"
+      "Automate"
     ],
     "archetype": "Renard",
     "decks": [
@@ -125,7 +126,7 @@
     "pv": 2,
     "deplacement": "L",
     "portee": "L",
-    "effet": "Passif : Rapide.\nPassif : peut se déplacer après avoir attaqué.",
+    "effet": "Passif : Rapide.\nPassif : après avoir attaqué, ce pion peut se déplacer de nouveau.",
     "types": [
       "Automate"
     ],
@@ -152,7 +153,7 @@
     "pv": 1,
     "deplacement": "3 H V D",
     "portee": "1 H V",
-    "effet": "Passif : à sa mort, infligez 3 dégâts dans les 8 cases autour de ce pion.\nActif : sacrifiez ce pion.",
+    "effet": "Passif : à sa mort, infligez 3 dégâts à chaque pion ou Empereur des 8 cases qui entourent ce pion.\nActif : sacrifiez ce pion.",
     "types": [
       "Automate"
     ],
@@ -226,14 +227,14 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "renanda": 2
+      "renanda": 4
     },
-    "cout_faveurs_texte": "2",
+    "cout_faveurs_texte": "4",
     "atk": 1,
     "pv": 3,
-    "deplacement": "1 H V",
+    "deplacement": "3 H V",
     "portee": "3 H V",
-    "effet": "Passif : Magnétique.\nActif : attirez jusqu'à ce pion un pion adverse situé en ligne droite à 3 cases ou moins.",
+    "effet": "Passif : Magnétique.\nPassif : après avoir attaqué, ce pion attire sa cible jusqu'à lui.",
     "types": [
       "Sirène"
     ],
@@ -261,7 +262,7 @@
     "pv": 2,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : Camouflage.\nActif : échangez 1 carte de votre main avec 1 carte aléatoire de la main adverse.",
+    "effet": "Passif : Camouflage.\nActif : chaque joueur défausse les 3 cartes du dessus de son deck.",
     "types": [
       "Pirate"
     ],
@@ -339,7 +340,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Posez 1 piège Bombe sur une case hors des zones de déploiement : le premier pion qui y entre subit 3 dégâts.",
+    "effet": "Posez 1 piège Bombe sur la case de votre choix : le premier pion qui y entre subit 3 dégâts.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -434,7 +435,7 @@
     "cout_faveurs": {
       "renanda": 5
     },
-    "cout_faveurs_texte": "2",
+    "cout_faveurs_texte": "5",
     "atk": null,
     "pv": null,
     "deplacement": null,
@@ -660,9 +661,10 @@
     "pv": 3,
     "deplacement": "2 H V D",
     "portee": "2 H V D",
-    "effet": "Passif : à son arrivée, invoquez un faux Leopold.\nActif : échangez la position de ce pion et de son double.",
+    "effet": "Passif : à son arrivée, invoquez un faux Leopold, puis mélangez les deux.\nActif : échangez la position de ce pion et de son double.",
     "types": [
-      "Automate"
+      "Humain",
+      "Demi-Dieu"
     ],
     "archetype": null,
     "decks": [
@@ -716,7 +718,7 @@
     "pv": 3,
     "deplacement": "3 D",
     "portee": "1 H V D",
-    "effet": "Passif : Double attaque, Rapide.\nPassif : peut se déplacer après avoir attaqué.",
+    "effet": "Passif : Double attaque, Rapide.\nPassif : après avoir attaqué, ce pion peut se déplacer de nouveau.",
     "types": [
       "Humain",
       "Samouraï"
@@ -1091,10 +1093,10 @@
     "pv": 8,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : Blindé.\nPassif : après s'être déplacé, repousse de 1 case les pions adverses adjacents.",
+    "effet": "Passif : Blindé.\nPassif : chaque fois qu'un Empereur adverse se déplace, ce pion avance de 1 case vers lui.",
     "types": [
-      "Demi-dieu",
-      "Automate"
+      "Naä Dry",
+      "Paladin"
     ],
     "archetype": "Colosse",
     "decks": [
@@ -1103,7 +1105,7 @@
     ],
     "exemplaires": 1,
     "statut": "Complété",
-    "note": "Nom de ta feuille, effet ajouté."
+    "note": "Le déplacement est automatique pour le rapproché de l'Empereur qui a avancer. S'il ne peut pas bouger, alors il ne bouge pas. "
   },
   {
     "id": "renanda-desespoir",
@@ -1279,7 +1281,7 @@
       "khim_tay": 2,
       "renanda": 2
     },
-    "cout_faveurs_texte": "1 Ren + 1 Khim + 1 Fil",
+    "cout_faveurs_texte": "2 Ren + 2 Fil + 2 Khim",
     "atk": null,
     "pv": null,
     "deplacement": null,
@@ -1308,7 +1310,7 @@
       "hera": 1,
       "renanda": 1
     },
-    "cout_faveurs_texte": "2 Ren + 2 Héra + 2 Fil",
+    "cout_faveurs_texte": "1 Ren + 1 Fil + 1 Héra",
     "atk": null,
     "pv": null,
     "deplacement": null,
@@ -1374,5 +1376,59 @@
     "exemplaires": 1,
     "statut": "Modifié",
     "note": "Ancien bâtiment quadruple Steam, rendu jouable avec l'actif en phase 5."
+  },
+  {
+    "id": "renanda-assassin-hesh-lir",
+    "nom": "Assassin Hesh'Lir",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 4
+    },
+    "cout_faveurs_texte": "4",
+    "atk": 3,
+    "pv": 1,
+    "deplacement": "L",
+    "portee": "1 H V",
+    "effet": "Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs.",
+    "types": [
+      "Hesh'Lir"
+    ],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": ""
+  },
+  {
+    "id": "renanda-tour-a-vapeur",
+    "nom": "Tour à vapeur",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 5
+    },
+    "cout_faveurs_texte": "5",
+    "atk": 1,
+    "pv": 5,
+    "deplacement": 0,
+    "portee": "8 H V D",
+    "effet": "Passif : après avoir attaqué, ce pion repousse ou attire sa cible de 1 case, au choix.",
+    "types": [
+      "Pion bâtiment"
+    ],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": ""
   }
 ]

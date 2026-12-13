@@ -150,7 +150,7 @@ describe('Renanda : cartes rares', () => {
     expect(vasile.types).toContain('Corrompu');
 
     let e = jouer(depart, { type: 'activer', joueur: 0, source: vasile.uid, capacite: 0 });
-    expect(e.decision!.options).toHaveLength(32); // toute case hors des zones de déploiement
+    expect(e.decision!.options).toHaveLength(64); // toute case, zones de déploiement comprises
     e = choisir(e, option(e, { case: { x: 4, y: 4 } }));
     expect(e.casesInfectees).toContainEqual({ x: 4, y: 4 });
     // Un seul des deux actifs par tour.
@@ -328,11 +328,11 @@ describe('Renanda : cartes rares', () => {
     const errol = poser(e, 'renanda-saboteuse', 0, 3, 1);
     expect(errol).toMatchObject({ atk: 3, pv: 4, motsCles: [] });
     e = jouer(e, { type: 'activer', joueur: 0, source: errol.uid });
-    expect(e.decision!.options).toHaveLength(32); // toute case libre hors des zones de déploiement
+    expect(e.decision!.options).toHaveLength(63); // toute case libre, zones de déploiement comprises
     e = choisir(e, option(e, { case: { x: 3, y: 5 } }));
     // Une fois supplémentaire, même avec la règle d'un seul actif de pion par tour.
     e = jouer(e, { type: 'activer', joueur: 0, source: errol.uid });
-    expect(e.decision!.options).toHaveLength(31);
+    expect(e.decision!.options).toHaveLength(62);
     e = choisir(e, option(e, { case: { x: 6, y: 2 } }));
     expect(e.pieges.map(cle).sort()).toEqual(['3,5', '6,2']);
     refus(e, { type: 'activer', joueur: 0, source: errol.uid });
@@ -502,19 +502,25 @@ describe('Renanda : cartes épiques', () => {
     expect(raisonNePeutPasAttaquer(s, pion(s, m2.uid)!)).not.toBeNull();
   });
 
-  it('renanda-rotas-qhat (Rotas Qhat) : Blindé ; après chacun de ses déplacements, repousse d\'une case les pions adverses adjacents', () => {
+  it('renanda-rotas-qhat (Rotas Qhat) : Blindé ; chaque fois qu\'un Empereur adverse se déplace, il avance de 1 case vers lui', () => {
     let e = positionVide('combat');
     const rotas = poser(e, 'renanda-rotas-qhat', 0, 3, 1);
     expect(rotas).toMatchObject({ atk: 5, pv: 8, motsCles: ['Blindé'] });
-    const devant = poser(e, TEMOIN, 1, 3, 4);
-    const gauche = poser(e, TEMOIN, 1, 2, 3);
-    const ancre = poser(e, TEMOIN, 1, 4, 3);
-    ancre.base.motsCles.push('Ancré');
-    fixerStats(e, ancre, {});
-    e = jouer(e, { type: 'deplacer', joueur: 0, pion: rotas.uid, vers: { x: 3, y: 3 } });
-    expect(pion(e, devant.uid)).toMatchObject({ x: 3, y: 5 });
-    expect(pion(e, gauche.uid)).toMatchObject({ x: 1, y: 3 });
-    expect(pion(e, ancre.uid)).toMatchObject({ x: 4, y: 3 });
+    const empereur = poser(e, 'empereur', 1, 3, 6, 'faux');
+    const soldat = poser(e, TEMOIN, 1, 6, 6);
+    e.joueurActif = 1;
+    // Un pion adverse qui se déplace ne le fait pas bouger.
+    e = jouer(e, { type: 'deplacer', joueur: 1, pion: soldat.uid, vers: { x: 6, y: 5 } });
+    expect(pion(e, rotas.uid)).toMatchObject({ x: 3, y: 1 });
+    // L'Empereur adverse se déplace : Rotas avance d'une case vers lui, même pendant le tour adverse.
+    e = jouer(e, { type: 'deplacer', joueur: 1, pion: empereur.uid, vers: { x: 3, y: 5 } });
+    expect(pion(e, rotas.uid)).toMatchObject({ x: 3, y: 2 });
+    // Ses propres Empereurs ne comptent pas.
+    let f = positionVide('combat');
+    const r3 = poser(f, 'renanda-rotas-qhat', 0, 3, 1);
+    const sien = poser(f, 'empereur', 0, 6, 1, 'faux');
+    f = jouer(f, { type: 'deplacer', joueur: 0, pion: sien.uid, vers: { x: 6, y: 2 } });
+    expect(pion(f, r3.uid)).toMatchObject({ x: 3, y: 1 });
 
     // Blindé : 2 dégâts réduits à 1.
     let b = positionVide('combat');

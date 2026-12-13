@@ -1,7 +1,7 @@
 [
   {
     "id": "filitus-chevalier",
-    "nom": "Chevalier",
+    "nom": "Dryades",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -16,8 +16,7 @@
     "portee": "1 H V",
     "effet": "Passif : à sa mort, invoquez 1 jeton Arbre sur sa case.",
     "types": [
-      "Humain",
-      "Chevalier"
+      "Nymphes"
     ],
     "archetype": "Chevalier",
     "decks": [
@@ -29,7 +28,7 @@
   },
   {
     "id": "filitus-guerrier",
-    "nom": "Guerrier",
+    "nom": "Soldat Haut-Homme",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -85,23 +84,22 @@
   },
   {
     "id": "filitus-frere-soigneur",
-    "nom": "Frère soigneur",
+    "nom": "Ionde des jungle",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 1
+      "filitus": 6
     },
-    "cout_faveurs_texte": "1",
-    "atk": 0,
-    "pv": 2,
-    "deplacement": "1 D",
-    "portee": "1 D",
-    "effet": "Actif : soignez un pion ou Empereur allié adjacent de 2 PV.",
+    "cout_faveurs_texte": "6",
+    "atk": 5,
+    "pv": 3,
+    "deplacement": "3 H V",
+    "portee": "1 H V",
+    "effet": "Passif : ce pion traverse les jetons Arbre comme s'il avait Vol.",
     "types": [
-      "Humain",
-      "Mage"
+      "Bête"
     ],
     "archetype": "Renard",
     "decks": [
@@ -140,7 +138,7 @@
   },
   {
     "id": "filitus-baliste",
-    "nom": "Baliste",
+    "nom": "Racine vivante",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -176,13 +174,14 @@
       "filitus": 3
     },
     "cout_faveurs_texte": "3",
-    "atk": 1,
+    "atk": 2,
     "pv": 6,
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Blindé.\nActif : se soigne de 2 PV.",
     "types": [
-      "Golem"
+      "Humain",
+      "Paladin"
     ],
     "archetype": "Colosse",
     "decks": [
@@ -200,10 +199,10 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 2
+      "filitus": 4
     },
-    "cout_faveurs_texte": "2",
-    "atk": 2,
+    "cout_faveurs_texte": "4",
+    "atk": 3,
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
@@ -230,7 +229,7 @@
       "filitus": 2
     },
     "cout_faveurs_texte": "2",
-    "atk": 0,
+    "atk": 1,
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
@@ -261,7 +260,7 @@
     "atk": 1,
     "pv": 1,
     "deplacement": "1 D",
-    "portee": "1 D",
+    "portee": "1 H V D",
     "effet": "Passif : ce pion gagne +1 ATK et +1 PV chaque fois qu'un pion allié meurt.",
     "types": [
       "Huvry'Or"
@@ -385,7 +384,7 @@
     "cout_faveurs": {
       "filitus": 6
     },
-    "cout_faveurs_texte": "2",
+    "cout_faveurs_texte": "6",
     "atk": null,
     "pv": null,
     "deplacement": null,
@@ -1083,14 +1082,14 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 5
+      "filitus": 15
     },
-    "cout_faveurs_texte": "5",
-    "atk": 0,
-    "pv": 1,
-    "deplacement": 0,
-    "portee": 0,
-    "effet": "Passif : ne peut ni attaquer ni se déplacer.\nPassif : ce pion gagne +1 PV chaque fois qu'un pion ou Empereur allié est soigné.\nActif : si ce pion a au moins 20 PV, éliminez un Empereur, puis ce pion.",
+    "cout_faveurs_texte": "15",
+    "atk": 15,
+    "pv": 15,
+    "deplacement": "1 H V",
+    "portee": "1 H V",
+    "effet": "Passif : Ancré.",
     "types": [
       "Noc'Sautra"
     ],
@@ -1104,7 +1103,7 @@
   },
   {
     "id": "filitus-hal-go-le-batisseur",
-    "nom": "Mélène - Mère des Natures.",
+    "nom": "Mélène - Mère des Natures",
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1117,7 +1116,7 @@
     "pv": 8,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Actif : invoquez 2 jetons Arbre.\nActif : infligez 3 dégâts aux pions et Empereurs adverses dans les 8 cases autour de vos jetons Arbre.",
+    "effet": "Passif : tant que ce pion est en jeu, vos jetons Arbre gagnent +5 ATK et Riposte.\nActif : invoquez 2 jetons Arbre.",
     "types": [
       "Titan"
     ],
@@ -1127,7 +1126,7 @@
     ],
     "exemplaires": 1,
     "statut": "Nouveau",
-    "note": "la porté des arbres est donc de 1 H V D "
+    "note": "Les arbres ne peuvent pas attaquer. L'attaque sert juste pour la Riposte."
   },
   {
     "id": "filitus-tour-de-siege",
@@ -1172,7 +1171,7 @@
       "khim_tay": 1,
       "renanda": 1
     },
-    "cout_faveurs_texte": "2 Fil + 2 Héra + 2 Ren",
+    "cout_faveurs_texte": "1 Fil + 1 Héra + 1 Khim + 1 Ren",
     "atk": 2,
     "pv": 2,
     "deplacement": "1 H V",
@@ -1202,8 +1201,8 @@
       "filitus": 5
     },
     "cout_faveurs_texte": "5",
-    "atk": 4,
-    "pv": 6,
+    "atk": 6,
+    "pv": 4,
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : Bouclier, Rapide.\nPassif : quand ce pion élimine un pion, il se soigne entièrement.",
@@ -1375,5 +1374,63 @@
     "exemplaires": 1,
     "statut": "Modifié",
     "note": "Ancienne Cité des nuages. Un seul mode par tour (un actif par bâtiment)."
+  },
+  {
+    "id": "filitus-sorciere-cir-hoi",
+    "nom": "Sorcière Cir'Hoi",
+    "deck": "Filitus",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "filitus": 3
+    },
+    "cout_faveurs_texte": "3",
+    "atk": 2,
+    "pv": 2,
+    "deplacement": "1 H V",
+    "portee": "2 D",
+    "effet": "Passif : ce pion gagne +1 ATK par jeton Arbre que vous contrôlez.",
+    "types": [
+      "Humain",
+      "Sorcière"
+    ],
+    "archetype": null,
+    "decks": [
+      "Filitus"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": "S'actualise en fonction des arbres sur le plateau."
+  },
+  {
+    "id": "filitus-sorciere-du-dieu-sans-nom",
+    "nom": "Sorcière Yül",
+    "deck": "Filitus",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "filitus": 3,
+      "khim_tay": 3
+    },
+    "cout_faveurs_texte": "3 Fil + 3 Khim",
+    "atk": 1,
+    "pv": 1,
+    "deplacement": "1 H V",
+    "portee": "3 D",
+    "effet": "Actif : payez 5 faveurs Khim Tay pour que ce pion gagne +5 ATK.\nActif : payez 5 faveurs Filitus pour que ce pion gagne +5 PV.",
+    "types": [
+      "Humain",
+      "Sorcière"
+    ],
+    "archetype": null,
+    "decks": [
+      "Filitus",
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": ""
   }
 ]

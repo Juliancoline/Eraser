@@ -31,6 +31,10 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   rangeesPionsBatiments: 4,
   bacASable: false,
   entreeParCaseTraversee: true,
+  // Cases infectées et pièges partout sur le plateau, zones de déploiement comprises (demande de Julian du 13/12/2026,
+  // onglet « Mots-clés et effets » de l'atelier) ; ils en étaient exclus auparavant.
+  infectionZonesDeploiement: true,
+  piegesZonesDeploiement: true,
   distanceEffets: 'manhattan',
   batimentsAPortee: true,
   quetes: 'joueur',

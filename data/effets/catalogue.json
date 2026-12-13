@@ -23,7 +23,8 @@
     "pioche": "Son propriétaire pioche une carte.",
     "piege_declenche": "Un pion adverse déclenche un piège.",
     "fin_tour": "À la fin du tour de son propriétaire (pion ou bâtiment), quand il déclare la fin du tour : avant la défausse et avant que les effets « ce tour » ne tombent.",
-    "subit_degats": "Ce pion, cet Empereur ou ce bâtiment subit des dégâts supérieurs à 0 (attaque, Riposte, effet, piège, case infectée), même s'il en meurt. Un Bouclier ou une immunité qui annule les dégâts ne déclenche rien. L'auteur des dégâts, si c'est un pion, est l'objet de l'événement (qui : evenement)."
+    "subit_degats": "Ce pion, cet Empereur ou ce bâtiment subit des dégâts supérieurs à 0 (attaque, Riposte, effet, piège, case infectée), même s'il en meurt. Un Bouclier ou une immunité qui annule les dégâts ne déclenche rien. L'auteur des dégâts, si c'est un pion, est l'objet de l'événement (qui : evenement).",
+    "empereur_adverse_deplace": "Un Empereur adverse se déplace (par son joueur ou par un effet). L'Empereur est l'objet de l'événement (Rotas Qhat)."
   },
   "mots_cles": [
     "Rapide",
@@ -135,7 +136,9 @@
     "pv_cible",
     "pv_restants_sacrifie",
     "max_pv_plateau",
-    "atk_max_pv_plateau"
+    "atk_max_pv_plateau",
+    "degats_subis",
+    "jetons_allies"
   ],
   "valeurs_aleatoires": "Partout où une valeur est acceptée : {\"hasard\": [min, max]} tire un entier entre min et max compris, avec le générateur à graine de la partie. À ne pas utiliser dans une aura ni dans une capacité « en_main » (la valeur serait retirée à chaque calcul).",
   "champs_capacite": [
@@ -364,9 +367,10 @@
         "mode"
       ],
       "options": [
-        "duree"
+        "duree",
+        "jeton"
       ],
-      "description": "Change la façon de se déplacer : sauter (par-dessus les pions), apres_attaque (1 case après avoir attaqué), deplacer_apres_attaque (son déplacement normal peut suivre son attaque)."
+      "description": "Change la façon de se déplacer : sauter (par-dessus les pions), apres_attaque (1 case après avoir attaqué), deplacer_apres_attaque (son déplacement normal peut suivre son attaque). traverser (avec jeton : un id de jetons.json) : traverse ces jetons comme avec Vol (Ionde des jungles)."
     },
     "attaques_supplementaires": {
       "requis": [
@@ -472,9 +476,10 @@
         "nombre"
       ],
       "options": [
-        "choix"
+        "choix",
+        "depuis"
       ],
-      "description": "Défausse. nombre \"tout\" = toute la main. choix : proprietaire, aleatoire."
+      "description": "Défausse. nombre \"tout\" = toute la main. choix : proprietaire, aleatoire. depuis \"deck\" : les N cartes du dessus du deck vont au cimetière (Contrebandière)."
     },
     "regarder_main": {
       "requis": [
@@ -623,7 +628,7 @@
         "immobiles",
         "vers"
       ],
-      "description": "Fait avancer vers le camp adverse, d'une à N cases, jusqu'au premier obstacle. immobiles: true : les pions immobiles (pions bâtiments compris) avancent aussi. vers: \"cible_attaque\" : le pion avance vers la cible de l'attaque en cours (ou vers la case qu'elle occupait si elle en est morte) au lieu du camp adverse."
+      "description": "Fait avancer vers le camp adverse, d'une à N cases, jusqu'au premier obstacle. immobiles: true : les pions immobiles (pions bâtiments compris) avancent aussi. vers: \"cible_attaque\" : le pion avance vers la cible de l'attaque en cours (ou vers la case qu'elle occupait si elle en est morte) au lieu du camp adverse. vers: \"evenement\" : vers l'objet de l'événement (Rotas Qhat : l'Empereur adverse qui s'est déplacé)."
     },
     "infecter": {
       "requis": [
@@ -632,7 +637,7 @@
       "options": [
         "condition"
       ],
-      "description": "Infecte des cases (jamais dans les zones de déploiement). condition {\"cible_precedente_morte\": true} : seulement si la cible de la brique précédente est morte (« s'il meurt, sa case devient infectée »)."
+      "description": "Infecte des cases (zones de déploiement comprises depuis le 13/12/2026, option infectionZonesDeploiement). condition {\"cible_precedente_morte\": true} : seulement si la cible de la brique précédente est morte (« s'il meurt, sa case devient infectée »)."
     },
     "desinfecter": {
       "requis": [
@@ -691,9 +696,10 @@
         "cases"
       ],
       "options": [
-        "pour"
+        "pour",
+        "type"
       ],
-      "description": "Cases de déploiement supplémentaires (adjacent_soi, cases_infectees, rangee_3). En aura : pour tous vos pions ; avec pour = \"soi\" (déclencheur en_main) : seulement pour cette carte."
+      "description": "Cases de déploiement supplémentaires (adjacent_soi, cases_infectees, rangee_3 ; en_main : adjacent_allies = les 4 cases autour de vos pions et Empereurs, adjacent_type avec type = autour de ceux de ce type). En aura : pour tous vos pions ; avec pour = \"soi\" (déclencheur en_main) : seulement pour cette carte."
     },
     "ameliorer_batiment": {
       "requis": [
@@ -802,6 +808,35 @@
         "duree"
       ],
       "description": "Le joueur ne fait pas la pioche de son prochain tour (Interdit). Les cartes piochées par un effet restent permises."
+    },
+    "au_choix": {
+      "requis": [
+        "options"
+      ],
+      "options": [
+        "consigne"
+      ],
+      "description": "Le joueur choisit une des options, puis ses briques s'appliquent. options : [{\"libelle\": ..., \"effets\": [...]}] (Tour à vapeur : repousser ou attirer sa cible)."
+    },
+    "attaque_soignante": {
+      "requis": [
+        "cible"
+      ],
+      "options": [],
+      "description": "Aura : les attaques de la cible peuvent viser un pion allié blessé, qu'elles soignent de son ATK au lieu de le blesser (pas de Riposte). Un Empereur n'est pas visé (Khim Tay, la Vie et la Mort)."
+    },
+    "sans_limite_main": {
+      "requis": [],
+      "options": [],
+      "description": "Aura : le propriétaire n'a plus de limite de cartes en main à la fin de son tour (Naäs, Gardienne de la Lune)."
+    },
+    "seuil_pv": {
+      "requis": [
+        "pv",
+        "effets"
+      ],
+      "options": [],
+      "description": "Aura : quand le porteur atteint « pv » PV, ses « effets » se lancent, une seule fois par pion (Eraserias, Créateur de monde)."
     }
   },
   "conditions": [
@@ -814,7 +849,8 @@
     "pv_min",
     "cible_zone",
     "deja_acquis",
-    "tours_depuis_arrivee_min"
+    "tours_depuis_arrivee_min",
+    "faux_empereur_mort"
   ],
   "questions_generales": {
     "G1": "« Piochez une carte » sans autre précision : prend-on la carte du dessus d'un deck au choix (proposition), ou fait-on une pioche normale (regarder 3, garder 1) ?",
@@ -824,6 +860,7 @@
     "G5": "Invocation sur la zone de déploiement quand toutes ses cases sont occupées : l'invocation est perdue (proposition) ?"
   },
   "emplacements": [
+    "plateau",
     "zone_deploiement",
     "premieres_rangees",
     "colonne_batiment",

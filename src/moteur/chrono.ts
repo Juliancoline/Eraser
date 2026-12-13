@@ -3,6 +3,7 @@
 // l'heure : c'est le serveur qui décide que le temps est écoulé, puis applique ces actions ordinaires, enregistrées
 // dans l'historique comme les autres (la partie se rejoue à l'identique).
 
+import { tailleMainMaxDe } from './derive.ts';
 import { TAILLE, dansPlateau, dansZoneDeploiement, pionEn } from './geometrie.ts';
 import { appliquer, joueurAttendu, marionnettesActives } from './partie.ts';
 import type { Resolution } from './partie.ts';
@@ -44,7 +45,7 @@ export function actionsForcees(e: Etat, hasard: (n: number) => number): Action[]
     }
     case 'defausse': {
       const main = e.joueurs[j].main;
-      const n = main.length - e.options.tailleMainMax;
+      const n = main.length - tailleMainMaxDe(e, j);
       return [{ type: 'defausser', joueur: j, cartes: main.slice(main.length - Math.max(0, n)).map((c) => c.uid) }];
     }
     default:

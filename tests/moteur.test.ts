@@ -14,9 +14,9 @@ const cases = (liste: { x: number; y: number }[]) => liste.map((c) => `${c.x},${
 const erreur = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
 
 describe('Données et notation', () => {
-  it('charge les 224 modèles des decks (et les cartes Récompense et les Empereurs, hors des decks) et compose les decks partagés selon les exemplaires', () => {
+  it('charge les 232 modèles des decks (et les cartes Récompense et les Empereurs, hors des decks) et compose les decks partagés selon les exemplaires', () => {
     const modeles = [...MODELES.values()].filter((m) => !m.empereur);
-    expect(modeles.filter((m) => !m.recompense)).toHaveLength(224);
+    expect(modeles.filter((m) => !m.recompense)).toHaveLength(232);
     expect([...MODELES.values()].filter((m) => m.empereur).every((m) => m.categorie === 'Empereur' && !m.recompense)).toBe(true);
     expect(modeles.filter((m) => m.recompense).length).toBeGreaterThan(0);
     for (const d of ['khim_tay', 'hera', 'filitus', 'renanda'] as const) {
@@ -478,14 +478,14 @@ describe('Les 12 mots-clés', () => {
     let e = positionVide();
     const g = poser(e, 'hera-guerrier', 0, 3, 3);
     const g2 = poser(e, 'hera-guerrier', 0, 4, 4);
-    const p = poser(e, 'filitus-paladin-de-l-aube', 1, 3, 4); // Bouclier, 6 PV
+    const p = poser(e, 'filitus-paladin-de-l-aube', 1, 3, 4); // Bouclier, 4 PV
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: g.uid, cible: { pion: p.uid } });
-    let paladin = e.pions.find((x) => x.uid === p.uid)!;
-    expect(paladin.pv).toBe(6);
+    const paladin = e.pions.find((x) => x.uid === p.uid)!;
+    expect(paladin.pv).toBe(4);
     expect(paladin.motsCles).not.toContain('Bouclier');
+    // Plus de Bouclier : la seconde attaque (4 ATK) l'élimine.
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: g2.uid, cible: { pion: p.uid } });
-    paladin = e.pions.find((x) => x.uid === p.uid)!;
-    expect(paladin.pv).toBe(2);
+    expect(e.pions.some((x) => x.uid === p.uid)).toBe(false);
   });
 
   it('Camouflage : ne peut être ciblé par les sorts et actifs adverses, mais peut être attaqué', () => {
