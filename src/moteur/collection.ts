@@ -1,6 +1,6 @@
 // Collection d'un joueur (étape 4 du passage au jeu de cartes à collectionner, réponses de Julian du 13/12/2026).
 // Fonctions pures, partagées par le serveur (qui garde les collections dans la base) et la page (qui les affiche et
-// limite le deck libre) : ajout d'un exemplaire, cartes manquantes à un deck.
+// grise les decks qui ne se jouent pas) : ajout d'un exemplaire, cartes manquantes à un deck.
 //
 // Règle de Julian : on possède au plus autant d'exemplaires normaux qu'un deck peut en contenir (3 d'une commune,
 // 2 d'une rare, 1 d'une épique : exemplairesParRarete). L'exemplaire suivant arrive en version foil, le suivant en

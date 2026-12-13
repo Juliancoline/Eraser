@@ -20,12 +20,15 @@ import jetonsBruts from '../../data/cartes/jetons.json' with { type: 'json' };
 import { bilanVide, compterBilan } from '../moteur/bilan.ts';
 import type { Bilan } from '../moteur/bilan.ts';
 import { REGLES_PAR_DEFAUT } from '../moteur/regles.ts';
-import { choixDe, deckComplet, deckPourChoix, decksSeul, quandEditeurFerme } from './choix-deck.ts';
+import { choixDe, deckComplet, deckPourChoix, decksSeul } from './choix-deck.ts';
+import { actionsLoupeDeck } from './mes-decks.ts';
+import { partiesEnCours, retenirSeul, retenirSeulEnCours, seulDuCompte } from './ma-collection.ts';
+import type { DonneesSeul, PointSeul } from './ma-collection.ts';
 import { ajusterTextes, carteHtml, dosHtml, echapper, famillesCadre, ficheModele, fichePion } from './carte.ts';
 import { animerChangements, prendreInstantane } from './animations.ts';
 import type { Instantane } from './animations.ts';
 import { iconeDivinite, iconeQuete, MARQUE_INFECTION, MARQUE_PIEGE, iconeRessource, imageDeFond, installerDessins, jetonBatiment, jetonPion, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
-import { demarrerComptes, sessionPerdue } from './compte.ts';
+import { actualiserParties, demarrerComptes, sessionPerdue } from './compte.ts';
 import { allerA, apresRenduEcran, clicEcran, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran, soumissionEcran } from './ecrans.ts';
 import type { ContexteEcrans, DonneesFin, DonneesSalon } from './ecrans.ts';
 import { reglages } from './options.ts';
@@ -145,17 +148,19 @@ async function requete<T>(chemin: string, corps: unknown = {}): Promise<T> {
   return donnees as T;
 }
 
-function memoriser(s: Session): void {
-  localStorage.setItem(`lqd:${s.code}`, JSON.stringify({ jeton: s.jeton, joueur: s.joueur }));
+/** Le siège du compte dans cette partie, s'il en a un (liste des parties du compte, GET /api/parties). */
+function retrouver(code: string): Session | null {
+  const p = partiesEnCours().find((x) => x.code === code);
+  return p ? { code, jeton: p.jeton, joueur: p.joueur } : null;
 }
 
-function retrouver(code: string): Session | null {
-  try {
-    const d = JSON.parse(localStorage.getItem(`lqd:${code}`) ?? 'null');
-    return d ? { code, jeton: d.jeton, joueur: d.joueur } : null;
-  } catch {
-    return null;
-  }
+/** Lecture sur le serveur (GET), avec la même gestion des erreurs que requete. */
+async function lire<T>(chemin: string): Promise<T> {
+  const r = await fetch(chemin);
+  const donnees = await r.json().catch(() => ({}));
+  if (r.status === 401) sessionPerdue();
+  if (!r.ok) throw new Error(donnees.erreur ?? `Erreur ${r.status}`);
+  return donnees as T;
 }
 
 function connecter(s: Session): void {
@@ -587,12 +592,35 @@ function jouerSonPaquet(rang: number): void {
 
 // ---------------------------------------------------------------- partie sur cet écran
 
-const CLE_LOCALE = 'lqd:local';
+// La partie « Jouer seul » en cours est gardée sur le compte du joueur (POST /api/seul/en-cours), pas dans le
+// navigateur : elle se reprend depuis n'importe quel appareil. Elle est envoyée un instant après chaque action.
 interface SauvegardeLocale { graine: number; options: Partial<OptionsRegles>; actions: Action[] }
 
 function sauvegardeLocale(): SauvegardeLocale | null {
-  try { return JSON.parse(localStorage.getItem(CLE_LOCALE) ?? 'null'); } catch { return null; }
+  return seulDuCompte().enCours as SauvegardeLocale | null;
 }
+
+let minuterieSeul: number | undefined;
+let seulAEnvoyer = false;
+/** Garde la partie « Jouer seul » sur le compte (null : plus de partie en cours). */
+function ecrireSeul(d: SauvegardeLocale | null, tout = false): void {
+  retenirSeulEnCours(d as DonneesSeul | null);
+  seulAEnvoyer = true;
+  clearTimeout(minuterieSeul);
+  minuterieSeul = window.setTimeout(envoyerSeul, tout ? 0 : 800);
+}
+function envoyerSeul(): void {
+  if (!seulAEnvoyer) return;
+  seulAEnvoyer = false;
+  clearTimeout(minuterieSeul);
+  requete('/api/seul/en-cours', { donnees: seulDuCompte().enCours }).catch((err) => notifier(`Partie non enregistrée sur votre compte : ${(err as Error).message}`));
+}
+// Fermeture de la page : ce qui attend part tout de suite.
+addEventListener('pagehide', () => {
+  if (!seulAEnvoyer) return;
+  seulAEnvoyer = false;
+  navigator.sendBeacon?.('/api/seul/en-cours', new Blob([JSON.stringify({ donnees: seulDuCompte().enCours })], { type: 'application/json' }));
+});
 
 /** Message identique à celui du serveur, vu par le joueur qui doit agir (le vrai Empereur adverse reste caché). */
 function messageLocal(e: Etat, evenements: Evenement[]): Message {
@@ -629,7 +657,7 @@ function demarrerLocal(s: SauvegardeLocale): void {
   try {
     e = creerPartie({ graine: s.graine, options });
   } catch (err) {
-    localStorage.removeItem(CLE_LOCALE);
+    ecrireSeul(null, true);
     notifier(s.options.decksConstruits ? `Partie illisible : ${(err as Error).message}` : 'Cette partie a été enregistrée avant le jeu en decks construits : elle ne peut plus être rejouée.');
     if (session) quitterPartie(); else rendre();
     return;
@@ -648,7 +676,7 @@ function demarrerLocal(s: SauvegardeLocale): void {
     notifier(`Sauvegarde illisible : ${(err as Error).message}`);
   }
   etatLocal = e;
-  localStorage.setItem(CLE_LOCALE, JSON.stringify({ graine: e.graine, options: e.options, actions: e.historique }));
+  ecrireSeul({ graine: e.graine, options: e.options, actions: e.historique }, true);
   session = { code: 'LOCAL', jeton: null, joueur: joueurAttendu(e), local: true };
   history.replaceState(null, '', '?local');
   message = null;
@@ -662,7 +690,7 @@ function envoyerLocal(action: Intention): boolean {
     const r = appliquer(e, { ...action, joueur: joueurAttendu(e) } as Action);
     etatLocal = r.etat;
     bilanLocal = compterBilan(bilanLocal, r.evenements);
-    localStorage.setItem(CLE_LOCALE, JSON.stringify({ graine: r.etat.graine, options: r.etat.options, actions: r.etat.historique }));
+    ecrireSeul({ graine: r.etat.graine, options: r.etat.options, actions: r.etat.historique });
     session!.joueur = joueurAttendu(r.etat);
     recevoir(messageLocal(r.etat, r.evenements));
     return true;
@@ -1076,7 +1104,7 @@ function contexteEcrans(): ContexteEcrans {
   return {
     version: VERSION,
     partieLocaleEnCours: !!sauvegardeLocale()?.actions.length,
-    pointsSauvegarde: pointsSauvegarde().map((p) => ({ nom: p.nom, date: p.date, actions: p.partie.actions.length })),
+    pointsSauvegarde: pointsSauvegarde().map((p) => ({ id: p.id, nom: p.nom, date: new Date(p.date).toLocaleString('fr-FR'), actions: p.actions })),
     optionsRegles: REGLES_PAR_DEFAUT,
   };
 }
@@ -2187,6 +2215,8 @@ function quitterPartie(): void {
   salonOuvert = false; salonAuRetour = false; panneau = null; selection = null; bacPose = false;
   history.replaceState(null, '', location.pathname);
   allerA('menu');
+  envoyerSeul();
+  actualiserParties();
   rendre();
 }
 
@@ -2204,7 +2234,6 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
     case 'creer': {
       try {
         const r = await requete<{ code: string; jeton: string; joueur: IdJoueur }>('/api/parties', {});
-        memoriser(r);
         salonOuvert = true;
         connecter(r);
       } catch (err) { notifier((err as Error).message); }
@@ -2218,7 +2247,6 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
       if (!session?.jeton) return;
       try {
         const r = await requete<{ code: string; jeton: string; joueur: IdJoueur }>(`/api/parties/${session.code}/revanche`, { jeton: session.jeton });
-        memoriser(r);
         journal.length = 0;
         connecter(r);
       } catch (err) { notifier((err as Error).message); }
@@ -2239,6 +2267,7 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
       try { await requete(`/api/parties/${session.code}/deck`, { jeton: session.jeton, deck: deckPourChoix(d.deck ?? '') }); } catch (err) { notifier((err as Error).message); }
       return;
     }
+    case 'reprendre-partie': if (d.code) await ouvrir(d.code); return;
     case 'reprendre-local': {
       const s = sauvegardeLocale();
       if (s) demarrerLocal(s);
@@ -2249,7 +2278,7 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
     case 'quitter-local': return quitterPartie();
     case 'menu-principal':
     case 'nouvelle':
-      if (session?.local && message?.vue.resultat) localStorage.removeItem(CLE_LOCALE);
+      if (session?.local && message?.vue.resultat) ecrireSeul(null, true);
       return quitterPartie();
     case 'panneau': panneau = d.panneau === 'options' ? { genre: 'options' } : { genre: 'regles' }; rendre(); return;
     case 'quetes': panneau = { genre: 'quetes' }; rendre(); return;
@@ -2355,16 +2384,20 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
     case 'sauver-point': return sauverPoint();
     case 'exporter': return exporter();
     case 'charger-point': {
-      const p = pointsSauvegarde()[Number(d.index)];
-      if (p) demarrerLocal(p.partie);
+      try {
+        const r = await lire<{ donnees: SauvegardeLocale }>(`/api/seul/points/${Number(d.id)}`);
+        if (etatLocal?.historique.length && !confirm('Remplacer la partie en cours sur cet écran ?')) return;
+        demarrerLocal(r.donnees);
+      } catch (err) { notifier((err as Error).message); }
       return;
     }
     case 'supprimer-point': {
-      const liste = pointsSauvegarde();
-      if (!confirm(`Supprimer le point de sauvegarde « ${liste[Number(d.index)]?.nom} » ?`)) return;
-      liste.splice(Number(d.index), 1);
-      localStorage.setItem(CLE_POINTS, JSON.stringify(liste));
-      rendre();
+      if (!confirm(`Supprimer le point de sauvegarde « ${d.nom ?? ''} » ?`)) return;
+      try {
+        await requete(`/api/seul/points/${Number(d.id)}/supprimer`);
+        retenirSeul({ ...seulDuCompte(), points: seulDuCompte().points.filter((p) => p.id !== Number(d.id)) });
+        rendre();
+      } catch (err) { notifier((err as Error).message); }
       return;
     }
   }
@@ -2392,13 +2425,6 @@ app.addEventListener('input', (ev) => {
 
 app.addEventListener('keydown', (ev) => { saisieEcran(ev, rendre); });
 
-// Salon : le deck libre modifié pendant qu'il est le deck choisi est renvoyé au serveur à la fermeture de l'éditeur.
-quandEditeurFerme(() => {
-  const moi = session?.joueur;
-  if (!salonOuvert || !session?.jeton || moi === null || moi === undefined || !message) return;
-  if (choixDe(message.vue.options.decksConstruits?.[moi]) !== 'libre') return;
-  requete(`/api/parties/${session.code}/deck`, { jeton: session.jeton, deck: deckPourChoix('libre') }).catch((err) => notifier((err as Error).message));
-});
 
 // ---------------------------------------------------------------- survol, aperçu et glisser-déposer
 
@@ -2548,8 +2574,17 @@ function actionsLoupe(el: HTMLElement): string {
       boutons.push(`<button class="bouton principal" data-action="${a}" data-index="${carte.dataset.index}">${a === 'garder' ? 'Garder cette carte' : 'Choisir cette carte'}</button>`);
     }
   }
+  // Éditeur de deck : ajouter cette carte au deck, ou l'en retirer.
+  const deck = actionsLoupeDeck(el.closest<HTMLElement>('[data-modele]')?.dataset.modele ?? el.closest<HTMLElement>('[data-apercu]')?.dataset.apercu);
+  if (deck) boutons.push(deck);
   boutons.push('<button class="bouton" data-action="fermer-loupe">Fermer</button>');
   return boutons.join('');
+}
+
+/** Le dos à montrer derrière la carte en grand : celui de sa divinité (la première, pour une carte hybride). */
+function dosDeLaCarte(html: string): string {
+  const f = /class="carte-jeu deck-([a-z_]+)/.exec(html)?.[1] ?? 'universelles';
+  return dosHtml((DECKS.includes(f as Deck) || f === 'universelles' ? f : 'universelles') as Famille, { classes: ['loupe-dos'] });
 }
 
 function ouvrirLoupe(el: HTMLElement): void {
@@ -2559,15 +2594,82 @@ function ouvrirLoupe(el: HTMLElement): void {
   cacherInfobulle();
   const actions = actionsLoupe(el);
   loupe.dataset.agit = actions.includes('bouton principal') ? 'oui' : '';
+  // La carte est posée dans une scène en 3D (demande de Julian du 13/12/2026) : elle s'incline vers le pointeur, et
+  // on la fait tourner en la tirant, jusqu'à voir son dos ; lâchée, elle revient de face.
   loupe.innerHTML = `<div class="loupe-fond" data-action="fermer-loupe"></div>
-    <div class="loupe-contenu">${html}<div class="actions">${actions}</div>
-      <p class="aide-loupe">Molette ou touches + et − : taille des cartes · Échap : fermer · survolez un mot-clé pour son effet</p></div>
+    <div class="loupe-contenu"><div class="loupe-scene"><div class="loupe-pivot">${html}${dosDeLaCarte(html)}<span class="loupe-reflet" aria-hidden="true"></span></div></div><div class="actions">${actions}</div>
+      <p class="aide-loupe">Tirez la carte pour la faire tourner · molette ou touches + et − : taille des cartes · Échap : fermer</p></div>
     <button class="loupe-fermer" data-action="fermer-loupe" aria-label="Fermer">✕</button>`;
   loupe.hidden = false;
   ajusterTextes(loupe);
   loupe.getBoundingClientRect();
   loupe.classList.add('ouverte');
+  tourner = { rx: 0, ry: 0, tire: null };
 }
+
+// ---------------------------------------------------------------- loupe en 3D
+
+/** Rotation de la carte en grand : inclinaison (degrés) et tirage en cours (pointeur, rotation au départ). */
+let tourner: { rx: number; ry: number; tire: { id: number; x: number; y: number; rx: number; ry: number; bouge: boolean } | null } = { rx: 0, ry: 0, tire: null };
+const mouvementReduit = () => reglages().vitesseAnimations === 0 || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function poserRotation(rx: number, ry: number, ressort: boolean): void {
+  const pivot = loupe.querySelector<HTMLElement>('.loupe-pivot');
+  if (!pivot) return;
+  pivot.classList.toggle('ressort', ressort && !mouvementReduit());
+  pivot.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+  pivot.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+  // Le reflet glisse à l'opposé de l'inclinaison, comme une lumière fixe sur une carte qui tourne.
+  const face = Math.cos((ry * Math.PI) / 180) >= 0;
+  pivot.style.setProperty('--reflet-x', `${50 - ry * 1.6}%`);
+  pivot.style.setProperty('--reflet-y', `${50 + rx * 1.8}%`);
+  pivot.classList.toggle('de-dos', !face);
+}
+
+loupe.addEventListener('pointermove', (ev) => {
+  const pivot = loupe.querySelector<HTMLElement>('.loupe-pivot');
+  if (!pivot) return;
+  const t = tourner.tire;
+  if (t && t.id === ev.pointerId) {
+    if (!t.bouge && Math.hypot(ev.clientX - t.x, ev.clientY - t.y) < 4) return;
+    t.bouge = true;
+    tourner.ry = t.ry + (ev.clientX - t.x) * 0.55;
+    tourner.rx = Math.max(-70, Math.min(70, t.rx - (ev.clientY - t.y) * 0.4));
+    poserRotation(tourner.rx, tourner.ry, false);
+    return;
+  }
+  if (t || mouvementReduit()) return;
+  // Au survol : la carte s'incline doucement vers le pointeur.
+  const r = pivot.getBoundingClientRect();
+  if (ev.clientX < r.left - 40 || ev.clientX > r.right + 40 || ev.clientY < r.top - 40 || ev.clientY > r.bottom + 40) return poserRotation(0, 0, true);
+  const px = (ev.clientX - r.left) / r.width - 0.5, py = (ev.clientY - r.top) / r.height - 0.5;
+  poserRotation(-py * 16, px * 20, true);
+});
+
+loupe.addEventListener('pointerdown', (ev) => {
+  const t = ev.target as HTMLElement;
+  if (ev.button !== 0 || !t.closest('.loupe-pivot') || t.closest('[data-action], button, a, input')) return;
+  tourner.tire = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, rx: tourner.rx, ry: tourner.ry, bouge: false };
+  loupe.querySelector<HTMLElement>('.loupe-pivot')?.setPointerCapture(ev.pointerId);
+  loupe.classList.add('tire');
+});
+
+function lacherCarte(ev: PointerEvent): void {
+  const t = tourner.tire;
+  if (!t || t.id !== ev.pointerId) return;
+  tourner.tire = null;
+  loupe.classList.remove('tire');
+  // Lâchée, elle revient de face par le chemin le plus court, avec un léger rebond.
+  const tours = Math.round(tourner.ry / 360);
+  tourner.ry = tours * 360;
+  tourner.rx = 0;
+  poserRotation(0, tourner.ry, true);
+  if (t.bouge) ignorerClicLoupe = true;
+}
+loupe.addEventListener('pointerup', lacherCarte);
+loupe.addEventListener('pointercancel', lacherCarte);
+/** Le clic qui termine une rotation ne ferme pas la loupe. */
+let ignorerClicLoupe = false;
 
 function fermerLoupe(): void {
   loupe.classList.remove('ouverte');
@@ -2587,14 +2689,17 @@ function zoomer(pas: number): void {
 }
 
 loupe.addEventListener('click', (ev) => {
+  if (ignorerClicLoupe) { ignorerClicLoupe = false; return; }
   const t = ev.target as HTMLElement;
   const a = t.closest<HTMLElement>('[data-action]');
   if (!a) {
-    if (!t.closest('.carte-jeu, .actions')) fermerLoupe();
+    if (!t.closest('.loupe-pivot, .actions')) fermerLoupe();
     return;
   }
   fermerLoupe();
-  if (a.dataset.action !== 'fermer-loupe') void traiterClic(ev);
+  if (a.dataset.action === 'fermer-loupe') return;
+  // Les actions des écrans (éditeur de deck) d'abord, puis celles de la partie.
+  if (!clicEcran(a, rendre)) void traiterClic(ev);
 });
 
 loupe.addEventListener('wheel', (ev) => {
@@ -3501,27 +3606,24 @@ setInterval(battreChrono, 500);
 
 // ---------------------------------------------------------------- sauvegardes (partie sur cet écran)
 
-const CLE_POINTS = 'lqd:sauvegardes';
-interface PointSauvegarde { nom: string; date: string; partie: SauvegardeLocale }
-
-function pointsSauvegarde(): PointSauvegarde[] {
-  try { return JSON.parse(localStorage.getItem(CLE_POINTS) ?? '[]'); } catch { return []; }
-}
+// Les points de sauvegarde de « Jouer seul » sont gardés sur le compte (30 au plus ; /api/seul/points).
+const pointsSauvegarde = (): PointSeul[] => seulDuCompte().points;
 
 
 function partieLocale(): SauvegardeLocale | null {
   return etatLocal ? { graine: etatLocal.graine, options: etatLocal.options, actions: etatLocal.historique } : null;
 }
 
-function sauverPoint(): void {
+async function sauverPoint(): Promise<void> {
   const partie = partieLocale();
   if (!partie) return;
   const nom = prompt('Nom du point de sauvegarde :', `Tour ${etatLocal!.tour} · ${partie.actions.length} actions`);
   if (!nom) return;
-  const liste = pointsSauvegarde();
-  liste.unshift({ nom, date: new Date().toLocaleString('fr-FR'), partie });
-  localStorage.setItem(CLE_POINTS, JSON.stringify(liste.slice(0, 30)));
-  notifier('Point de sauvegarde enregistré (menu « Jouer seul »).');
+  try {
+    const point = await requete<PointSeul>('/api/seul/points', { nom, donnees: partie });
+    retenirSeul({ ...seulDuCompte(), points: [point, ...seulDuCompte().points].slice(0, 30) });
+    notifier('Point de sauvegarde enregistré sur votre compte (menu « Jouer seul »).');
+  } catch (err) { notifier(`Point de sauvegarde refusé : ${(err as Error).message}`); }
 }
 
 function exporter(): void {
@@ -3561,7 +3663,6 @@ async function verifierPartie(s: Session): Promise<void> {
   try {
     const r = await fetch(`/api/parties/${s.code}${s.jeton ? `?jeton=${s.jeton}` : ''}`).catch(() => null);
     if (session === s && r && (r.status === 404 || r.status === 403)) {
-      localStorage.removeItem(`lqd:${s.code}`);
       retourMenu(`La partie ${s.code} n'existe plus (le serveur a redémarré). Créez-en une nouvelle.`);
     }
   } finally {
@@ -3575,14 +3676,16 @@ function retourMenu(texte?: string): void {
   if (texte) notifier(texte);
 }
 
-/** Ouvre une partie : reprend le siège mémorisé, sinon prend le siège libre, sinon regarde en spectateur. */
+/**
+ * Ouvre une partie : reprend le siège du compte (sa liste de parties, gardée sur le serveur), sinon prend le siège
+ * libre (le serveur rend aussi le siège que le compte tient déjà), sinon regarde en spectateur.
+ */
 async function ouvrir(code: string): Promise<void> {
   const connue = retrouver(code);
   if (connue) {
-    // Le serveur gratuit oublie les parties quand il redémarre : vérifier qu'elle existe encore.
+    // La partie a pu être effacée (30 jours sans mouvement) : vérifier qu'elle existe encore.
     const r = await fetch(`/api/parties/${code}${connue.jeton ? `?jeton=${connue.jeton}` : ''}`).catch(() => null);
     if (r && (r.status === 404 || r.status === 403)) {
-      localStorage.removeItem(`lqd:${code}`);
       return retourMenu(`La partie ${code} n'existe plus (le serveur a redémarré). Créez-en une nouvelle.`);
     }
     // Partie pas encore commencée : le premier message rouvre le salon (choix du deck, réglages).
@@ -3591,7 +3694,6 @@ async function ouvrir(code: string): Promise<void> {
   }
   try {
     const r = await requete<{ code: string; jeton: string; joueur: IdJoueur }>(`/api/parties/${code}/rejoindre`);
-    memoriser(r);
     // Le salon laisse au joueur qui arrive le temps de choisir son deck ; il se ferme quand la partie commence.
     salonOuvert = true;
     connecter(r);
@@ -3613,29 +3715,22 @@ installerDessins();
 document.documentElement.style.setProperty('--plateau', imageDeFond(plateauSvg()));
 
 const parametres = new URLSearchParams(location.search);
-// Lien d'invitation ouvert sans compte : il est gardé (un jour) le temps que l'invité crée son compte et confirme son
-// adresse, car le lien de l'e-mail de confirmation rouvre la page sans lui.
-const CLE_PARTIE_ATTENDUE = 'eraser:partie-attendue';
-if (parametres.get('partie')) localStorage.setItem(CLE_PARTIE_ATTENDUE, JSON.stringify({ code: parametres.get('partie'), le: Date.now() }));
-function partieAttendue(): string | null {
-  try {
-    const d = JSON.parse(localStorage.getItem(CLE_PARTIE_ATTENDUE) ?? 'null') as { code?: string; le?: number } | null;
-    return d?.code && Date.now() - (d.le ?? 0) < 24 * 3600_000 ? d.code : null;
-  } catch { return null; }
-}
-const codeUrl = partieAttendue();
-const sauvegarde = parametres.has('local') ? sauvegardeLocale() : null;
+// Lien d'invitation (?partie=CODE) : rien n'est gardé dans le navigateur. Un invité sans compte s'inscrit ; le code
+// part avec son inscription et revient dans le lien de l'e-mail de confirmation (?confirmer=…&partie=CODE).
+const codeUrl = /^[A-Za-z0-9]{6}$/.test(parametres.get('partie') ?? '') ? parametres.get('partie')!.toUpperCase() : null;
+const reprendreSeul = parametres.has('local');
 // Un compte est obligatoire pour jouer : la page montre d'abord la connexion (ou le chargement), et n'ouvre le lien
-// de partie reçu, ou la partie locale en cours, qu'une fois le joueur connecté et sa collection chargée. Les liens
-// reçus par e-mail (confirmation, nouveau mot de passe) sont suivis aussi ; une partie ouverte ne se redessine pas.
+// de partie reçu, ou la partie « Jouer seul » en cours (gardée sur le compte), qu'une fois le joueur connecté et ses
+// données chargées. Les liens reçus par e-mail (confirmation, nouveau mot de passe) sont suivis aussi ; une partie
+// ouverte ne se redessine pas.
 demarrerComptes(parametres, {
   rerendre: () => { if (!session) rendre(); },
   annoncer: notifier,
   quandPret: () => {
-    localStorage.removeItem(CLE_PARTIE_ATTENDUE);
     if (session) return;
+    const sauvegarde = reprendreSeul ? sauvegardeLocale() : null;
     if (sauvegarde) demarrerLocal(sauvegarde);
-    else if (codeUrl) void ouvrir(codeUrl.toUpperCase());
+    else if (codeUrl) void ouvrir(codeUrl);
   },
 });
 rendre();

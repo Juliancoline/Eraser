@@ -74,7 +74,7 @@ export function creerPartie(params: { graine: number; options?: Partial<OptionsR
 
 /**
  * Les deux decks sont vérifiés (cartes connues, pas de carte Récompense, exemplaires permis par rareté, nombre de
- * cartes ; un deck libre échappe à ces deux limites), créés et mélangés dans l'ordre des joueurs. Le dos d'une carte
+ * cartes ; un deck `libre`, gardé pour les anciennes parties et les simulations, échappe à ces deux limites), créés et mélangés dans l'ordre des joueurs. Le dos d'une carte
  * est celui de la divinité de son deck (vue.ts).
  */
 function creerDecksConstruits(etat: Etat, decks: [DeckConstruit, DeckConstruit]): void {

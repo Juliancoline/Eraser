@@ -13,28 +13,28 @@ import { ajusterTextes, carteHtml, echapper, ficheModele, infoMotCle } from './c
 import {
   iconeDivinite, iconeMotCle, iconeRarete, imageDeFond, installerDessins, jetonPion, logoSvg, MOTS_CLES, PARCHEMIN_CLAIR, PLATEAU, plateauSvg, TEINTES,
 } from './dessin.ts';
-import {
-  apresRenduChoixDeck, clicChoixDeck, decksSeul, rendreEditeurDeckLibre, saisieChoixDeck, selecteurDeck,
-} from './choix-deck.ts';
+import { clicChoixDeck, decksSeul, selecteurDeck } from './choix-deck.ts';
 import type { ChoixDeck } from './choix-deck.ts';
 import { chapitresLivret, REGLES_MOTS_CLES } from './livret.ts';
 import type { BlocLivret } from './livret.ts';
 import { clicCompte, ECRANS_COMPTE, ecranImpose, lienMenuCompte, oublierNote, rendreEcranCompte, soumissionCompte } from './compte.ts';
-import { bilanCollection, possedees } from './ma-collection.ts';
+import { bilanCollection, partiesEnCours, possedees } from './ma-collection.ts';
+import { apresRenduMesDecks, clicMesDecks, ecranMesDecks, ouvrirMesDecks, quitterMesDecks, saisieMesDecks, soumissionMesDecks } from './mes-decks.ts';
 import type { EcranCompte } from './compte.ts';
 import { reglages, regler, VITESSES } from './options.ts';
 import { ZOOM_MAX, ZOOM_MIN, zoomActuel } from './zoom.ts';
 
 // ---------------------------------------------------------------- contrat avec main.ts
 
-export type Ecran = 'menu' | 'jouer-seul' | 'rejoindre' | 'bibliotheque' | 'regles' | 'options' | EcranCompte;
+export type Ecran = 'menu' | 'jouer-seul' | 'rejoindre' | 'bibliotheque' | 'mes-decks' | 'regles' | 'options' | EcranCompte;
 
 export interface ContexteEcrans {
   /** Affichée discrètement en bas du menu (« Version … »). */
   version: string;
   /** Propose « Reprendre la partie en cours ». */
   partieLocaleEnCours: boolean;
-  pointsSauvegarde: { nom: string; date: string; actions: number }[];
+  /** Points de sauvegarde de « Jouer seul », gardés sur le compte. */
+  pointsSauvegarde: { id: number; nom: string; date: string; actions: number }[];
   /** Pour le livret de règles. */
   optionsRegles: OptionsRegles;
 }
@@ -79,7 +79,7 @@ export interface DonneesFin {
 
 // ---------------------------------------------------------------- état des écrans
 
-const ECRANS: readonly Ecran[] = ['menu', 'jouer-seul', 'rejoindre', 'bibliotheque', 'regles', 'options'];
+const ECRANS: readonly Ecran[] = ['menu', 'jouer-seul', 'rejoindre', 'bibliotheque', 'mes-decks', 'regles', 'options'];
 const LONGUEUR_CODE = 6;
 
 let ecran: Ecran = 'menu';
@@ -93,6 +93,7 @@ export const ecranCourant = (): Ecran => ecran;
 /** Change d'écran, sans rien rendre. */
 export function allerA(e: Ecran): void {
   if (e === ecran) return;
+  if (ecran === 'mes-decks') quitterMesDecks();
   if (e === 'rejoindre') codeSaisi = Array.from({ length: LONGUEUR_CODE }, () => '');
   biblio.curseur = null;
   oublierNote();
@@ -181,8 +182,15 @@ const pluriel = (n: number, mot: string, pl = `${mot}s`) => `${n} ${n > 1 ? pl :
 function ecranMenu(ctx: ContexteEcrans): string {
   const entrees: [string, string, Ecran | null][] = [
     ['Créer une partie', 'creer', null], ['Rejoindre une partie', 'ecran', 'rejoindre'], ['Jouer seul (test)', 'ecran', 'jouer-seul'],
-    ['Collection', 'ecran', 'bibliotheque'], ['Règles du jeu', 'ecran', 'regles'], ['Options', 'ecran', 'options'],
+    ['Mes decks', 'mes-decks', null], ['Collection', 'ecran', 'bibliotheque'], ['Règles du jeu', 'ecran', 'regles'], ['Options', 'ecran', 'options'],
   ];
+  const parties = partiesEnCours();
+  const reprises = parties.length ? `<section class="plaque menu-parties" aria-label="Vos parties en cours">
+      <h2 class="sur-titre">Vos parties en cours</h2>
+      <ul>${parties.slice(0, 4).map((p) => `<li><span class="menu-partie-code">${p.code}</span>
+        <span class="meta">${p.adversaire ? `contre ${echapper(p.adversaire)}` : 'en attente d\'un adversaire'} · ${p.commencee ? `tour ${p.tour}` : 'au salon'}</span>
+        <button type="button" class="bouton petit" data-action="reprendre-partie" data-code="${p.code}">Reprendre</button></li>`).join('')}</ul>
+    </section>` : '';
   return cadre('menu', `<main class="ecran-contenu menu">
     <header class="menu-entete">
       <span class="menu-lueur" aria-hidden="true"></span>
@@ -193,6 +201,7 @@ function ecranMenu(ctx: ContexteEcrans): string {
     <nav class="menu-entrees" aria-label="Menu principal">
       ${entrees.map(([libelle, action, vers], i) => plaqueBouton(libelle, action, { rang: i, donnees: vers ? { ecran: vers } : {} })).join('')}
     </nav>
+    ${reprises}
   </main>
   ${lienMenuCompte()}
   <p class="menu-version">Version ${echapper(ctx.version)}</p>`, { braises: true });
@@ -203,13 +212,13 @@ function ecranMenu(ctx: ContexteEcrans): string {
 function ecranJouerSeul(ctx: ContexteEcrans): string {
   const points = ctx.pointsSauvegarde;
   const liste = points.length
-    ? `<ul class="seul-points">${points.map((p, i) => `<li>
+    ? `<ul class="seul-points">${points.map((p) => `<li>
         <span class="seul-point-nom">${echapper(p.nom)}</span>
         <span class="meta">${echapper(p.date)} · ${pluriel(p.actions, 'action')}</span>
-        <button type="button" class="bouton petit" data-action="charger-point" data-index="${i}" aria-label="Charger le point « ${echapper(p.nom)} »">Charger</button>
-        <button type="button" class="bouton petit discret" data-action="supprimer-point" data-index="${i}" aria-label="Supprimer le point « ${echapper(p.nom)} »">Supprimer</button>
+        <button type="button" class="bouton petit" data-action="charger-point" data-id="${p.id}" aria-label="Charger le point « ${echapper(p.nom)} »">Charger</button>
+        <button type="button" class="bouton petit discret" data-action="supprimer-point" data-id="${p.id}" data-nom="${echapper(p.nom)}" aria-label="Supprimer le point « ${echapper(p.nom)} »">Supprimer</button>
       </li>`).join('')}</ul>`
-    : '<p class="meta seul-vide">Aucun point de sauvegarde dans ce navigateur. Pendant une partie, le menu « Sauvegarde » en crée.</p>';
+    : '<p class="meta seul-vide">Aucun point de sauvegarde. Pendant une partie, le menu « Sauvegarde » en crée ; ils sont gardés sur votre compte.</p>';
   return cadre('jouer-seul', `<main class="ecran-contenu seul">
     ${titreCentre('Jouer seul')}
     <section class="plaque ecran-panneau seul-panneau">
@@ -228,7 +237,7 @@ function ecranJouerSeul(ctx: ContexteEcrans): string {
       ${liste}
     </section>
     <div class="ecran-pied seul-pied">${boutonRetour()}</div>
-  </main>${rendreEditeurDeckLibre()}`);
+  </main>`);
 }
 
 // ---------------------------------------------------------------- rejoindre une partie (maquette 18)
@@ -387,7 +396,7 @@ export function rendreSalon(d: DonneesSalon): string {
       ${plaqueBouton('Retour', 'menu-en-ligne')}
       ${lancement}
     </div>
-  </main>${rendreEditeurDeckLibre()}`);
+  </main>`);
 }
 
 // ---------------------------------------------------------------- fin de partie (maquette 19)
@@ -930,6 +939,7 @@ export function rendreEcran(ctx: ContexteEcrans): string {
     case 'jouer-seul': return ecranJouerSeul(ctx);
     case 'rejoindre': return ecranRejoindre();
     case 'bibliotheque': return ecranBibliotheque();
+    case 'mes-decks': return ecranMesDecks();
     case 'regles': return ecranRegles(ctx);
     case 'options': return ecranOptions();
     default: return rendreEcranCompte(ecran);
@@ -951,7 +961,7 @@ export function apresRenduEcran(racine: HTMLElement): void {
     }
   }
   if (racine.querySelector('.livret')) mesurerLivret();
-  apresRenduChoixDeck(racine);
+  if (ecran === 'mes-decks') apresRenduMesDecks(racine);
   const cases = racine.querySelector<HTMLElement>('.rejoindre-cases');
   if (cases && !cases.contains(document.activeElement)) {
     const liste = [...cases.querySelectorAll<HTMLInputElement>('.rejoindre-case')];
@@ -967,8 +977,10 @@ export function clicEcran(cible: HTMLElement, rerendre: () => void): boolean {
   const el = cible.closest<HTMLElement>('[data-action]');
   if (!el) return false;
   if (!(el instanceof HTMLInputElement)) biblio.curseur = null;
-  if (clicChoixDeck(el, cible, rerendre)) return true;
+  if (clicChoixDeck(el, rerendre)) return true;
+  if (ecran === 'mes-decks' && clicMesDecks(el, cible, rerendre)) return true;
   switch (el.dataset.action) {
+    case 'mes-decks': ouvrirMesDecks(); rerendre(); return true;
     case 'ecran': {
       // ECRANS_COMPTE est lu ici, pas au chargement : compte.ts et ce fichier s'importent l'un l'autre.
       const vers = [...ECRANS, ...ECRANS_COMPTE].find((e) => e === el.dataset.ecran);
@@ -987,7 +999,7 @@ export function clicEcran(cible: HTMLElement, rerendre: () => void): boolean {
 }
 
 /** Envoi d'un formulaire de ces écrans (comptes) : vrai s'il a été traité. Le formulaire « Rejoindre » reste à main.ts. */
-export const soumissionEcran = (form: HTMLFormElement): boolean => soumissionCompte(form);
+export const soumissionEcran = (form: HTMLFormElement): boolean => soumissionCompte(form) || soumissionMesDecks(form);
 
 const estChampDeTexte = (el: HTMLElement) => el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement || el.isContentEditable;
 
@@ -995,7 +1007,7 @@ const estChampDeTexte = (el: HTMLElement) => el instanceof HTMLInputElement || e
 export function saisieEcran(ev: Event, rerendre: () => void): boolean {
   const cible = ev.target;
   if (!(cible instanceof HTMLElement)) return false;
-  if (saisieChoixDeck(ev, rerendre)) return true;
+  if (ecran === 'mes-decks' && saisieMesDecks(ev, rerendre)) return true;
   if (cible instanceof HTMLInputElement && cible.classList.contains('rejoindre-case')) return saisieCode(ev, cible);
   if (cible instanceof HTMLInputElement && cible.dataset.champ === 'biblio-recherche') {
     const racine = cible.closest<HTMLElement>('.biblio');

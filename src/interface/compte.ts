@@ -5,7 +5,8 @@
 // Un compte est obligatoire pour jouer (réponse de Julian du 13/12/2026) : tant que personne n'est connecté, la page
 // ne montre que la connexion et ses écrans voisins (ecranImpose). Une fois connecté, le joueur qui n'a pas encore de
 // deck de départ le choisit (il en reçoit toutes les cartes dans sa collection), ou donne le code des testeurs, qui
-// ouvre toutes les cartes. La collection est chargée ici (GET /api/collection) et gardée dans ma-collection.ts.
+// ouvre toutes les cartes. La collection, les decks du joueur, sa partie « Jouer seul » et ses parties en ligne sont
+// chargés ici à la connexion (GET /api/collection, /api/decks, /api/seul, /api/parties) et gardés dans ma-collection.ts.
 //
 // Ces écrans sont rendus par ecrans.ts (qui fournit le cadre commun : fond, titre, boutons) ; ce fichier tient leur
 // état et traite leurs formulaires. Une erreur s'écrit sur place, dans le formulaire, sans tout redessiner : ce qui a
@@ -16,8 +17,9 @@ import { DECKS_DEPART } from '../moteur/decks-depart.ts';
 import { echapper } from './carte.ts';
 import { iconeDivinite, logoSvg, PARCHEMIN_CLAIR } from './dessin.ts';
 import { allerA, boutonRetour, cadre, plaqueBouton, titreCentre } from './ecrans.ts';
-import { collectionChargee, retenirCollection } from './ma-collection.ts';
-import type { MaCollection } from './ma-collection.ts';
+import type { DeckJoueur } from '../moteur/decks-joueur.ts';
+import { collectionChargee, retenirCollection, retenirDecks, retenirParties, retenirSeul } from './ma-collection.ts';
+import type { DonneesSeul, MaCollection, PartieEnCours, PointSeul } from './ma-collection.ts';
 
 export interface CompteVu { pseudo: string; email: string; creeLe: string }
 
@@ -96,13 +98,31 @@ function signalerSiPret(): void {
 
 let chargementCollection: Promise<void> | null = null;
 
-/** Charge la collection du joueur connecté, puis redessine. */
+/** Charge ce que le compte garde (collection, decks, « Jouer seul », parties en cours), puis redessine. */
 function chargerCollection(): Promise<void> {
-  chargementCollection ??= appeler<MaCollection>('/api/collection')
-    .then((c) => retenirCollection(c), () => retenirCollection(etat.compte ? null : undefined))
+  chargementCollection ??= Promise.all([
+    appeler<MaCollection>('/api/collection'),
+    appeler<{ decks: DeckJoueur[] }>('/api/decks'),
+    appeler<{ enCours: DonneesSeul | null; points: PointSeul[] }>('/api/seul'),
+    appeler<{ parties: PartieEnCours[] }>('/api/parties'),
+  ]).then(([c, d, seul, p]) => {
+    retenirCollection(c);
+    retenirDecks(d.decks);
+    retenirSeul(seul);
+    retenirParties(p.parties);
+  }, () => retenirCollection(etat.compte ? null : undefined))
     .finally(() => { chargementCollection = null; rerendre(); signalerSiPret(); });
   return chargementCollection;
 }
+
+/** Remet à jour la liste des parties en ligne du compte (retour au menu après une partie). */
+export function actualiserParties(): void {
+  if (!etat.compte) return;
+  void appeler<{ parties: PartieEnCours[] }>('/api/parties').then((p) => { retenirParties(p.parties); rerendre(); }, () => { /* la liste reste celle d'avant */ });
+}
+
+/** Code de la partie d'un lien d'invitation ouvert sans compte : envoyé avec l'inscription, il revient dans le lien de confirmation. */
+let invitation: string | null = null;
 
 /** Un joueur vient de se connecter (connexion, confirmation de l'adresse, nouveau mot de passe). */
 function connecte(c: CompteVu): void {
@@ -129,6 +149,7 @@ export function demarrerComptes(parametres: URLSearchParams, o: { rerendre: () =
   rerendre = o.rerendre;
   annoncer = o.annoncer;
   quandPret = o.quandPret ?? null;
+  invitation = /^[A-Za-z0-9]{6}$/.test(parametres.get('partie') ?? '') ? parametres.get('partie')!.toUpperCase() : null;
   const confirmer = parametres.get('confirmer');
   const reinitialiser = parametres.get('reinitialiser');
   // Le jeton n'a rien à faire dans l'historique du navigateur ni dans une adresse copiée.
@@ -498,7 +519,7 @@ export function soumissionCompte(form: HTMLFormElement): boolean {
         const probleme = verifierMotsDePasse(d);
         if (probleme) return noterSurPlace(form, probleme, 'erreur');
         try {
-          await poster('inscription', { pseudo, email: texte('email'), motDePasse: brut('motDePasse') });
+          await poster('inscription', { pseudo, email: texte('email'), motDePasse: brut('motDePasse'), ...(invitation ? { partie: invitation } : {}) });
           etat.emailEnvoye = texte('email');
           allerA('courriel-envoye');
           rerendre();

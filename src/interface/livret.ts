@@ -90,7 +90,7 @@ function butDuJeu(o: OptionsRegles): ChapitreLivret {
       p('Chaque joueur a deux Empereurs : le vrai et le <b>Faux-Empereur</b>, un leurre identique en tout. Vous seul savez lequel des vôtres est le vrai. Le joueur qui élimine le <b>vrai Empereur adverse</b> gagne la partie. Éliminer le Faux-Empereur ne change rien.'),
       note(phraseDoubleMort(o)),
       titre('Votre deck'),
-      p(`Votre deck compte de ${o.tailleDeck.min} à ${o.tailleDeck.max} cartes, avec au plus ${pl(o.exemplairesParRarete.Commun ?? 3, 'exemplaire')} d'une carte commune, ${o.exemplairesParRarete.Rare ?? 2} d'une rare et ${o.exemplairesParRarete['Épique'] ?? 1} d'une épique. Vous choisissez aussi la <b>divinité</b> de votre deck : elle vous donne ${pl(o.faveurDiviniteParTour, 'faveur')} au début de chacun de vos tours.`),
+      p(`Votre deck compte ${o.tailleDeck.min === o.tailleDeck.max ? o.tailleDeck.min : `de ${o.tailleDeck.min} à ${o.tailleDeck.max}`} cartes, avec au plus ${pl(o.exemplairesParRarete.Commun ?? 3, 'exemplaire')} d'une carte commune, ${o.exemplairesParRarete.Rare ?? 2} d'une rare et ${o.exemplairesParRarete['Épique'] ?? 1} d'une épique. Vous choisissez aussi la <b>divinité</b> de votre deck : elle vous donne ${pl(o.faveurDiviniteParTour, 'faveur')} au début de chacun de vos tours.`),
       p('Les cartes viennent de quatre divinités, chacune avec son style de jeu :'),
       tableau(['Divinité', 'Style de jeu'],
         [NOMS_DECKS.khim_tay, 'Contrôle : vision, défausse, cimetière'],
@@ -98,7 +98,7 @@ function butDuJeu(o: OptionsRegles): ChapitreLivret {
         [NOMS_DECKS.filitus, 'Défensif : soins, Bouclier, bâtiments'],
         [NOMS_DECKS.renanda, 'Déplacements : repousser, attirer, pièges']),
       p('Les cartes <b>universelles</b> (soldats, mercenaires et engins de siège) vont dans tous les decks et se paient en Pièces d\'Or (PO).'),
-      note('Six decks de départ sont proposés : un par divinité et deux duos. Vous pouvez aussi composer un deck libre.'),
+      note('Six decks de départ sont proposés : un par divinité et deux duos. Vous composez aussi vos propres decks (six au plus) dans « Mes decks », avec les cartes de votre collection.'),
       titre('Trois sortes de cartes'),
       liste(
         '<b>Pion</b> : une pièce posée sur le plateau, qui se déplace et attaque.',

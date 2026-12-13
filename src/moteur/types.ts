@@ -408,7 +408,7 @@ export interface OptionsRegles {
   decksConstruits: [DeckConstruit, DeckConstruit] | null;
   /** Chaque joueur peut une fois remplacer les cartes de sa main de départ qu'il veut. */
   mulligan: boolean;
-  /** Nombre de cartes d'un deck, au moins et au plus (60 à 80, demande de Julian du 12/12/2026). */
+  /** Nombre de cartes d'un deck, au moins et au plus (60 exactement depuis le 13/12/2026 ; de 60 à 80 auparavant). */
   tailleDeck: { min: number; max: number };
   /** Exemplaires d'une même carte permis dans un deck, selon sa rareté. */
   exemplairesParRarete: Record<string, number>;

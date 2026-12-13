@@ -256,6 +256,22 @@ button[data-info], [data-action][data-info] { cursor: pointer; }
 #loupe .loupe-contenu { position: relative; display: flex; flex-direction: column; align-items: center; gap: .9rem; transform: scale(.88) translateY(1rem); opacity: 0; transition: transform .26s var(--aisance), opacity .18s ease; }
 #loupe.ouverte .loupe-contenu { transform: none; opacity: 1; }
 #loupe .carte-jeu { box-shadow: 0 1.5rem 4rem #000, 0 0 3rem rgba(244, 221, 150, .12); cursor: default; }
+/* La carte en grand en 3D (demande de Julian du 13/12/2026) : elle s'incline vers le pointeur, tourne quand on la tire,
+   montre au revers le dos de sa divinité, et revient de face avec un léger rebond. */
+#loupe .loupe-scene { perspective: 1700px; }
+#loupe .loupe-pivot { position: relative; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .14s ease-out; cursor: grab; touch-action: none; user-select: none; }
+#loupe .loupe-pivot.ressort { transition: transform .75s cubic-bezier(.2, 1.35, .35, 1); }
+#loupe.tire .loupe-pivot { transition: none; cursor: grabbing; }
+#loupe .loupe-pivot > .carte-jeu { backface-visibility: hidden; cursor: inherit; }
+#loupe .loupe-dos { --l: 100%; position: absolute; inset: 0; transform: rotateY(180deg); backface-visibility: hidden; box-shadow: 0 1.5rem 4rem #000; }
+#loupe .loupe-reflet {
+  position: absolute; inset: 0; pointer-events: none; border-radius: 4.69% / 3.35%; backface-visibility: hidden; transform: translateZ(1px);
+  background: radial-gradient(circle at var(--reflet-x, 50%) var(--reflet-y, 30%), rgba(239, 229, 204, .26) 0%, rgba(244, 221, 150, .08) 30%, rgba(244, 221, 150, 0) 58%);
+  mix-blend-mode: screen; opacity: 0; transition: opacity .3s ease;
+}
+#loupe .loupe-scene:hover .loupe-reflet, #loupe.tire .loupe-reflet { opacity: 1; }
+#loupe .loupe-pivot.de-dos .loupe-reflet { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { #loupe .loupe-pivot, #loupe .loupe-pivot.ressort { transition: none; } }
 #loupe .actions { justify-content: center; }
 #loupe .actions .meta { color: var(--hera-clair); }
 #loupe .aide-loupe { font-size: .85rem; font-style: italic; color: var(--ui-texte-secondaire); }

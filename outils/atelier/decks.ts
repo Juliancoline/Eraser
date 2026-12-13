@@ -129,7 +129,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
     const { min, max } = ctx.regles.tailleDeck;
     const t = total(d);
     const erreurs: string[] = [], avis: string[] = [];
-    if (t < min || t > max) erreurs.push(`${t} carte${s(t)} : il en faut de ${min} à ${max}`);
+    if (t < min || t > max) erreurs.push(`${t} carte${s(t)} : il en faut ${min === max ? min : `de ${min} à ${max}`}`);
     const parNature: Record<string, number> = { Pion: 0, Sort: 0, Bâtiment: 0 }, parRarete: Record<string, number> = { Commun: 0, Rare: 0, Épique: 0 };
     const courbe = Array<number>(COUT_MAX + 1).fill(0);
     const fav = new Map<string, { cartes: number; somme: number; producteurs: number }>(DIVINITES.map((x) => [x.famille, { cartes: 0, somme: 0, producteurs: 0 }]));
@@ -234,7 +234,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
     const vue = $('vue-decks');
     vue.innerHTML = `<div class="tete-quetes">
         <p class="meta">Les six decks de départ du mode « un deck par joueur » : un par divinité, deux à deux divinités. Chaque deck se modifie à la marge (cartes, nombre d'exemplaires, divinité, nom) ; un deck enregistré porte l'étiquette « Modifié » jusqu'à ce que Claude le reporte dans le jeu.
-          Règles de construction : de ${ctx.regles.tailleDeck.min} à ${ctx.regles.tailleDeck.max} cartes, ${ctx.regles.exemplairesParRarete['Commun']} exemplaires au plus d'une commune, ${ctx.regles.exemplairesParRarete['Rare']} d'une rare, ${ctx.regles.exemplairesParRarete['Épique']} d'une épique ; la divinité choisie donne 1 faveur au début de chaque tour.</p>
+          Règles de construction : ${ctx.regles.tailleDeck.min === ctx.regles.tailleDeck.max ? ctx.regles.tailleDeck.min : `de ${ctx.regles.tailleDeck.min} à ${ctx.regles.tailleDeck.max}`} cartes, ${ctx.regles.exemplairesParRarete['Commun']} exemplaires au plus d'une commune, ${ctx.regles.exemplairesParRarete['Rare']} d'une rare, ${ctx.regles.exemplairesParRarete['Épique']} d'une épique ; la divinité choisie donne 1 faveur au début de chaque tour.</p>
         <button class="bouton principal" data-action="deck-nouveau"${pret ? '' : ' disabled'}>${ICONES.plus} Nouveau deck</button>
       </div>
       ${pret ? '' : '<p class="meta attente">Les decks se lisent ici ; ils s\'enregistrent une fois la page ouverte sur claude.ai, connecté.</p>'}
@@ -329,7 +329,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
     const { min, max } = ctx.regles.tailleDeck;
     $('d-bilan').innerHTML = `
       <div class="validite-deck ${a.erreurs.length ? 'non' : 'oui'}">
-        <p class="total"><b>${a.total}</b> carte${s(a.total)} <span>(de ${min} à ${max})</span></p>
+        <p class="total"><b>${a.total}</b> carte${s(a.total)} <span>(${min === max ? `sur ${min}` : `de ${min} à ${max}`})</span></p>
         ${a.erreurs.length ? `<ul>${a.erreurs.map((e) => `<li>${echapper(e)}</li>`).join('')}</ul>` : '<p>Le deck respecte les règles de construction : il est jouable.</p>'}
       </div>
       ${a.avis.length || a.aRevoir ? `<ul class="avis-deck">${a.avis.map((x) => `<li>${echapper(x)}.</li>`).join('')}${a.aRevoir ? `<li>${ICONES.drapeau} ${a.aRevoir} carte${s(a.aRevoir)} du deck ${a.aRevoir > 1 ? 'sont' : 'est'} à revoir pour ce mode (marque « à revoir »).</li>` : ''}</ul>` : ''}

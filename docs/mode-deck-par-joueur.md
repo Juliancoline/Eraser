@@ -10,7 +10,7 @@ Règles de la demande de Julian et de ses réponses du 12/12/2026.
 
 | Point | Règle | Option |
 | --- | --- | --- |
-| Construction | Chaque joueur construit son deck : de 60 à 80 cartes, 3 exemplaires au plus d'une même carte commune, 2 d'une rare, 1 d'une épique. Aucune autre limite : nombre de divinités, d'épiques ou de cartes universelles libres. | `decksConstruits`, `tailleDeck`, `exemplairesParRarete` |
+| Construction | Chaque joueur construit son deck : 60 cartes (de 60 à 80 jusqu'à l'étape 5 du 13/12/2026), 3 exemplaires au plus d'une même carte commune, 2 d'une rare, 1 d'une épique. Aucune autre limite : nombre de divinités, d'épiques ou de cartes universelles libres. | `decksConstruits`, `tailleDeck`, `exemplairesParRarete` |
 | Divinité | À la création du deck, le joueur choisit une divinité. Il gagne 1 faveur de cette divinité au début de chacun de ses tours. Elle donne aussi le dos de ses cartes. | `faveurDiviniteParTour` |
 | Faveurs à la pioche | Aucune : ni à la pioche du tour, ni à la main de départ. Les autres faveurs viennent des bâtiments et des effets des cartes. | — |
 | Decks | Chaque joueur ne pioche que dans son deck, mélangé au début de la partie. | — |
@@ -23,11 +23,11 @@ Règles de la demande de Julian et de ses réponses du 12/12/2026.
 
 Ces règles sont les valeurs par défaut de `src/moteur/regles.ts` ; une partie se crée avec `creerPartie({ graine, options: { decksConstruits: [deckA, deckB] } })` (`deckDepart(id)` de `src/moteur/decks-depart.ts` donne un deck de départ). L'IA des simulations les joue : `jouerPartieIA({ graine, decks: [deckA, deckB] })`. Tests : `tests/deck-par-joueur.test.ts`.
 
-Interface (13/12/2026) : chaque joueur choisit son deck dans le salon (ou les deux decks pour « Jouer seul ») parmi les six decks de départ et un deck libre qu'il compose dans le navigateur ; écran du mulligan après le placement des Empereurs ; pioche du tour d'un clic sur son deck (choix parmi les cartes regardées avec Scan). Les Prières n'existent plus.
+Interface (13/12/2026) : chaque joueur choisit son deck dans le salon (ou les deux decks pour « Jouer seul ») parmi les six decks de départ et ses decks de « Mes decks » (enregistrés sur son compte depuis l'étape 5 ; le deck libre du navigateur est retiré) ; écran du mulligan après le placement des Empereurs ; pioche du tour d'un clic sur son deck (choix parmi les cartes regardées avec Scan). Les Prières n'existent plus.
 
 ## Réponses de Julian (12/12/2026)
 
-1. Construction : de 60 à 80 cartes ; 3 exemplaires au plus d'une commune, 2 d'une rare, 1 d'une épique. Rien n'empêche un deck plein d'épiques ou de divinités.
+1. Construction : de 60 à 80 cartes (60 exactement depuis le 13/12/2026) ; 3 exemplaires au plus d'une commune, 2 d'une rare, 1 d'une épique. Rien n'empêche un deck plein d'épiques ou de divinités.
 2. Pas de faveur à la pioche. Le joueur choisit une divinité en créant son deck et en gagne 1 faveur au début de chaque tour.
 3. Mulligan libre : chaque carte peut être remplacée une seule fois.
 4. Le premier joueur pioche à son premier tour.
