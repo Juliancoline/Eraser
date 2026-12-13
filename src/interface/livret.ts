@@ -1,7 +1,8 @@
-// Livret « Règles du jeu » : le texte des 10 chapitres, écrit à partir des options de règles de la partie.
+// Livret « Règles du jeu » : le texte des 10 chapitres (11 en mode « Beta test »), écrit à partir des options de règles de la partie.
 // Les règles viennent de CLAUDE.md ; les nombres réglables sont lus dans les options, jamais écrits en dur.
 // Les textes ne contiennent que les balises <b> et <i>.
 
+import { MODE_BETA } from '../moteur/beta.ts';
 import { NOMS_DECKS } from '../moteur/cartes.ts';
 import { effetSpecial, EFFETS_SPECIAUX, LEXIQUE_MOTS_CLES } from '../moteur/lexique.ts';
 import type { MotCle, OptionsRegles } from '../moteur/types.ts';
@@ -285,7 +286,7 @@ function actifsEtBatiments(o: ReglesLivret): ChapitreLivret {
     'Un pion peut se déplacer après avoir utilisé son actif.',
     "Un actif sans aucune cible possible est refusé avant d'être payé.",
   ];
-  if ((o.actifsPionsParTour ?? 1) > 1 || (o.actifsBatimentsParTour ?? 1) > 1) {
+  if (o.actifsPionsParTour === null || o.actifsBatimentsParTour === null || o.actifsPionsParTour > 1 || o.actifsBatimentsParTour > 1) {
     regles.splice(1, 0, "Un même pion ou un même bâtiment n'utilise son actif qu'une fois par tour.");
   }
   return {
@@ -393,7 +394,7 @@ function glossaire(o: ReglesLivret): ChapitreLivret {
   };
 }
 
-/** Les 10 chapitres, écrits avec les valeurs des options de règles données. */
+/** Les 10 chapitres (et « Beta test » dans une partie de ce mode), écrits avec les valeurs des options de règles données. */
 export function chapitresLivret(o: ReglesLivret): ChapitreLivret[] {
   return [
     butDuJeu(o),
@@ -406,5 +407,23 @@ export function chapitresLivret(o: ReglesLivret): ChapitreLivret[] {
     lesEmpereurs(o),
     motsCles(),
     glossaire(o),
+    ...(o.modeJeu === 'beta' ? [modeBeta()] : []),
   ];
+}
+
+const sansBalise = (t: string): string => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+/** Partie en mode « Beta test » : ce qui change (data/beta-test.json). Les autres chapitres suivent déjà ces règles. */
+function modeBeta(): ChapitreLivret {
+  return {
+    titre: MODE_BETA.nom,
+    sousTitre: 'Cette partie essaie des ajustements des règles.',
+    blocs: [
+      p(sansBalise(MODE_BETA.description)),
+      ...(MODE_BETA.changements.length
+        ? MODE_BETA.changements.flatMap((c) => [titre(sansBalise(c.titre)), p(sansBalise(c.texte))])
+        : [p('Aucun changement à l\'essai pour l\'instant.')]),
+      note('Les chapitres de ce livret suivent déjà les règles de cette partie.'),
+    ],
+  };
 }

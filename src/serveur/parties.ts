@@ -9,6 +9,7 @@ import type { GenreAttente } from '../moteur/chrono.ts';
 import { REGLES_EN_LIGNE } from '../moteur/en-ligne.ts';
 import type { ReglesEnLigne } from '../moteur/en-ligne.ts';
 import type { Bilan } from '../moteur/bilan.ts';
+import { MODE_BETA } from '../moteur/beta.ts';
 import { appliquer, creerPartie } from '../moteur/partie.ts';
 import { decksParDefaut, lireDeck } from '../moteur/decks-depart.ts';
 import { evenementsPour, vuePour } from '../moteur/vue.ts';
@@ -72,7 +73,7 @@ export interface PartieDuCompte extends Siege { adversaire: string | null; comme
 export interface Siege { code: string; jeton: string; joueur: IdJoueur }
 
 /** Options qu'un créateur peut régler avant la première action (les autres se fixent à la création). */
-export type OptionsReglables = Partial<Pick<OptionsRegles, 'chronoSecondes' | 'bacASable'>>;
+export type OptionsReglables = Partial<Pick<OptionsRegles, 'chronoSecondes' | 'bacASable'>> & { modeJeu?: 'beta' | null };
 
 export interface Abonne { joueur: IdJoueur | null; envoyer: (m: Message) => void }
 
@@ -134,7 +135,8 @@ export class ErreurAcces extends Error {
 }
 
 /**
- * Les options qu'un joueur règle depuis la page (création, salon) : le chrono et le bac à sable, rien d'autre ; les
+ * Les options qu'un joueur règle depuis la page (création, salon) : le chrono, le bac à sable et le mode « Beta
+ * test », rien d'autre ; les
  * règles du jeu et les decks ne viennent jamais de la page.
  */
 export function lireOptionsReglables(options: unknown): OptionsReglables {
@@ -149,9 +151,27 @@ export function lireOptionsReglables(options: unknown): OptionsReglables {
     } else if (cle === 'bacASable') {
       if (typeof valeur !== 'boolean') throw new ErreurAcces(400, 'Bac à sable invalide : vrai ou faux attendu.');
       reglees.bacASable = valeur;
+    } else if (cle === 'modeJeu') {
+      // Mode « Beta test » (13/12/2026) : 'beta', ou null pour le jeu normal.
+      if (valeur !== 'beta' && valeur !== null) throw new ErreurAcces(400, 'Mode de jeu invalide : « beta » ou aucun.');
+      reglees.modeJeu = valeur;
     } else throw new ErreurAcces(400, `Option non réglable : « ${cle} ».`);
   }
   return reglees;
+}
+
+/**
+ * Les options d'une partie recréée : les siennes, puis les nouvelles. Quand le mode de jeu change, les règles que le
+ * mode « Beta test » remplace reviennent à celles du jeu, pour que regles() les recalcule (src/moteur/beta.ts).
+ */
+function avecMode(anciennes: Partial<OptionsRegles>, nouvelles: OptionsReglables | Partial<OptionsRegles>): Partial<OptionsRegles> {
+  const { modeJeu, ...autres } = nouvelles as OptionsReglables;
+  const fusion: Partial<OptionsRegles> = { ...anciennes, ...(autres as Partial<OptionsRegles>) };
+  if (!('modeJeu' in nouvelles) || (modeJeu ?? undefined) === anciennes.modeJeu) return fusion;
+  for (const cle of Object.keys(MODE_BETA.regles)) delete (fusion as Record<string, unknown>)[cle];
+  if (modeJeu === 'beta') fusion.modeJeu = 'beta';
+  else delete fusion.modeJeu;
+  return fusion;
 }
 
 export class Parties {
@@ -211,7 +231,8 @@ export class Parties {
    * Crée une partie. Chaque joueur a un deck : celui que le créateur envoie (deck), sinon un deck de départ donné
    * d'office ; chacun peut changer le sien dans le salon, tant que la partie n'a pas commencé (choisirDeck).
    */
-  creer(options: Partial<OptionsRegles> = {}, deck?: unknown, compte: JoueurCompte | null = null, trouvee = false): Siege {
+  creer(reglees: OptionsReglables | Partial<OptionsRegles> = {}, deck?: unknown, compte: JoueurCompte | null = null, trouvee = false): Siege {
+    const options = avecMode({}, reglees);
     let code: string;
     do code = Array.from({ length: 6 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
     while (this.parties.has(code));
@@ -270,9 +291,10 @@ export class Parties {
    * imposé, sans bac à sable. Le premier joueur est tiré au hasard par le moteur (graine). Le chrono du placement
    * attend en plus le délai de l'écran « Adversaire trouvé ».
    */
-  creerTrouvee(joueurs: [{ compte: JoueurCompte; deck: DeckConstruit }, { compte: JoueurCompte; deck: DeckConstruit }]): [Siege, Siege] {
+  creerTrouvee(joueurs: [{ compte: JoueurCompte; deck: DeckConstruit }, { compte: JoueurCompte; deck: DeckConstruit }], beta = false): [Siege, Siege] {
     const options: Partial<OptionsRegles> = {
       chronoSecondes: this.reglesEnLigne.chrono.tour, bacASable: false, decksConstruits: [joueurs[0].deck, joueurs[1].deck],
+      ...(beta ? { modeJeu: 'beta' as const } : {}),
     };
     const premier = this.creer(options, undefined, joueurs[0].compte, true);
     const second = this.rejoindre(premier.code, undefined, joueurs[1].compte);
@@ -504,9 +526,9 @@ export class Parties {
   }
 
   /** Recrée une partie pas encore commencée avec la même graine et les options changées. */
-  private recreer(p: Partie, options: Partial<OptionsRegles>): void {
+  private recreer(p: Partie, options: OptionsReglables | Partial<OptionsRegles>): void {
     try {
-      p.etat = creerPartie({ graine: p.etat.graine, options: { ...p.etat.options, ...options } });
+      p.etat = creerPartie({ graine: p.etat.graine, options: avecMode(p.etat.options, options) });
     } catch (err) {
       if (err instanceof ErreurRegle) throw new ErreurAcces(400, err.message);
       throw err;

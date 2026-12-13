@@ -139,6 +139,13 @@
 .ecran-menu.entree .menu-entrees { animation: none; }
 .ecran-menu.entree .menu-entrees > * { animation: ecran-monte .5s var(--aisance) backwards; animation-delay: calc(.28s + var(--i, 0) * .06s); }
 .ecran-menu.entree .menu-version { animation: ecran-fondu 1s .8s ease backwards; }
+/* Dix entrées depuis le mode « Beta test » : sur un écran bas, le menu se resserre pour tenir sans défiler. */
+@media (max-height: 1000px) {
+  .menu-entrees { gap: .55rem; margin-top: 1.5rem; }
+  .menu-entrees .bouton.ecran-bouton { min-height: 3.05rem; }
+  .menu-filet { margin-top: .8rem; }
+  .menu-sous-titre { margin-top: .7rem; }
+}
 
 /* ------------------------------------------------------------------ jouer seul */
 .seul { --largeur: min(66rem, 96vw); }
@@ -152,6 +159,21 @@
 .seul-point-nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.14rem; color: var(--parchemin-clair); }
 .seul-vide { margin-top: .6rem; }
 .seul-pied { grid-auto-columns: minmax(0, 20rem); justify-content: center; }
+
+/* Interrupteur « Beta test » de « Jouer seul ». */
+.seul-beta { margin: .9rem 0 1.1rem; }
+
+/* ------------------------------------------------------------------ Beta test */
+.beta { --largeur: min(46rem, 96vw); }
+.beta-panneau { display: flex; flex-direction: column; gap: .5rem; padding: 1.8rem 2.6rem 1.5rem; }
+.beta-intro { margin-bottom: .6rem; font-size: 1.12rem; line-height: 1.4; color: var(--ui-texte); }
+.beta-changements { list-style: none; display: grid; gap: .7rem; margin: .3rem 0 .4rem; padding: 0; }
+.beta-changements li { display: flex; flex-direction: column; gap: .2rem; padding: .6rem .9rem; border-left: 2px solid var(--ui-or); background: rgba(74, 64, 56, .3); border-radius: 0 3px 3px 0; }
+.beta-changements strong { font-family: var(--police-titre); font-weight: 400; font-size: 1.1rem; letter-spacing: .04em; color: var(--parchemin-clair); }
+.beta-changements span { font-size: 1.02rem; line-height: 1.4; color: var(--ui-texte); }
+.beta-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .83rem 1rem; margin: .4rem 0 .6rem; }
+.beta-actions > :first-child { grid-column: 1 / -1; }
+@media (max-width: 640px) { .beta-actions { grid-template-columns: 1fr; } }
 
 /* ------------------------------------------------------------------ rejoindre une partie */
 .rejoindre { --largeur: 34.7rem; }

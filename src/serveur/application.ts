@@ -62,7 +62,7 @@
 //   GET  /api/boutique/gain?partie=CODE                     → { gain, ecus } (gain d'une partie en ligne terminée)
 //
 // File d'attente (file-attente.ts, étape 7 ; règles dans data/en-ligne.json), joueur connecté :
-//   POST /api/file/entrer             { deck, mode? }       → l'état de la recherche (mode « amicale » ; « classee » : 400)
+//   POST /api/file/entrer             { deck, mode? }       → l'état de la recherche (mode « amicale » ou « beta » ; « classee » : 400)
 //   POST /api/file/quitter                                  → { ok: true }
 //   GET  /api/file                                          → { statut: 'absent' } | { statut: 'recherche', attente }
 //                                                             | { statut: 'trouvee', code, jeton, joueur, adversaire, dans }

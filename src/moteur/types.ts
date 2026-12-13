@@ -388,6 +388,11 @@ export interface OptionsRegles {
   actifsBatimentsParTour: number | null;
   /** Bac à sable (étape 5) : chaque joueur peut poser des cartes, se donner des ressources, etc. */
   bacASable: boolean;
+  /**
+   * Mode de jeu (demande de Julian du 13/12/2026) : 'beta' = « Beta test », où s'essaient les ajustements de règles
+   * de data/beta-test.json (src/moteur/beta.ts) ; absent = le jeu normal.
+   */
+  modeJeu?: 'beta';
   /** Premier joueur imposé ; null = tiré au sort avec la graine. */
   premierJoueur: IdJoueur | null;
   /**

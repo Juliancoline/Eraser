@@ -1,0 +1,15 @@
+{
+  "_lisezmoi": "Mode « Beta test » (demande de Julian du 13/12/2026) : un mode de jeu à part où l'on essaie des ajustements de règles avant de les adopter. « regles » remplace des options de règles du jeu (src/moteur/types.ts, OptionsRegles) dans les parties de ce mode seulement ; « changements » les explique aux joueurs (écran « Beta test », livret). Lu par src/moteur/beta.ts. Une partie garde les règles du moment où elle a été créée.",
+  "nom": "Beta test",
+  "description": "Le mode où l'on essaie les ajustements des règles avant de les adopter. Les parties de ce mode suivent les règles du jeu, avec les changements ci-dessous.",
+  "regles": {
+    "actifsPionsParTour": null,
+    "actifsBatimentsParTour": null
+  },
+  "changements": [
+    {
+      "titre": "Actifs sans limite par tour",
+      "texte": "Plus de limite d'un actif de pion et d'un actif de bâtiment par tour : chaque pion et chaque bâtiment peut utiliser son actif une fois par tour (deux fois pour ceux dont la carte le dit). Un pion qui a attaqué ne peut toujours pas utiliser son actif, et inversement."
+    }
+  ]
+}

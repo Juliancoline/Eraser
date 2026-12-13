@@ -3,6 +3,7 @@
 // Depuis le 12/12/2026 au soir, il n'y a plus qu'un mode de jeu : chaque joueur a son deck (option decksConstruits,
 // obligatoire), en pioche 7 cartes au départ avec un mulligan, puis 1 par tour ; deck vide : fatigue. Les Prières n'existent plus.
 
+import { erreursBeta, MODE_BETA } from './beta.ts';
 import { valeurEffet } from './lexique.ts';
 import type { OptionsRegles } from './types.ts';
 
@@ -49,6 +50,16 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   fatigue: valeurEffet('fatigue', 'degats', 1),
 };
 
+{
+  const erreurs = erreursBeta(MODE_BETA, REGLES_PAR_DEFAUT);
+  if (erreurs.length) throw new Error(`data/beta-test.json : ${erreurs.join(' ')}`);
+}
+
+/**
+ * Les règles d'une partie : celles du jeu, puis, en mode « Beta test » (modeJeu: 'beta'), les changements de
+ * data/beta-test.json, puis les options données. La partie garde le résultat : la rejouer donne les mêmes règles.
+ */
 export function regles(options: Partial<OptionsRegles> = {}): OptionsRegles {
-  return { ...REGLES_PAR_DEFAUT, ...options };
+  const beta = options.modeJeu === 'beta' ? MODE_BETA.regles : {};
+  return { ...REGLES_PAR_DEFAUT, ...beta, ...options };
 }

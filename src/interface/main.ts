@@ -30,8 +30,9 @@ import type { Instantane } from './animations.ts';
 import { iconeDivinite, iconeQuete, MARQUE_INFECTION, MARQUE_PIEGE, iconeRessource, imageDeFond, installerDessins, jetonBatiment, jetonPion, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
 import { actualiserBoutique, actualiserParties, demarrerComptes, sessionPerdue } from './compte.ts';
 import { ecusTexte, toucheBoutique } from './boutique.ts';
-import { allerA, apresRenduEcran, clicEcran, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran, soumissionEcran } from './ecrans.ts';
+import { allerA, apresRenduEcran, clicEcran, jouerSeulBeta, titresBeta, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran, soumissionEcran } from './ecrans.ts';
 import type { ContexteEcrans, DonneesFin, DonneesSalon } from './ecrans.ts';
+import { MODE_BETA } from '../moteur/beta.ts';
 import { reglages } from './options.ts';
 import { contexteAudio, jouerSonPaquet, paquetQuiExplose } from './paquet.ts';
 import { appliquerZoom, cacherInfobulle, changerZoom, installerInfobulles, tailleZoomee } from './zoom.ts';
@@ -1091,6 +1092,7 @@ function donneesSalon(v: Vue): DonneesSalon {
   return {
     code: session!.code, lien: `${location.origin}${location.pathname}?partie=${session!.code}`, moi: session!.joueur,
     sieges: m.sieges, connectes: m.connectes, chronoSecondes: v.options.chronoSecondes ?? null, bacASable: !!v.options.bacASable,
+    beta: v.options.modeJeu === 'beta',
     peutRegler: session!.joueur === 0 && v.nombreActions === 0,
     pseudos: m.pseudos ?? [null, null],
     decks: [0, 1].map((j) => {
@@ -1117,7 +1119,9 @@ function rendreEtat(v: Vue): string {
       : !message!.sieges[adv] ? `<button class="presence attente" data-action="copier" data-lien="${echapper(lien)}" data-info="Votre adversaire n'a pas encore rejoint la partie : cliquez pour copier le lien à lui envoyer.">En attente de l'adversaire · code ${echapper(session!.code)}</button>`
         : message!.connectes[adv] ? '' : '<span class="presence absent">Adversaire déconnecté</span>';
   }
-  return `<div class="etat-partie"><span class="tour-courant">${tour}</span>${qui ? `<span class="a-qui${actif === moi && !session!.local ? ' a-moi' : ''}">${qui}</span>` : ''}${presence}</div>`;
+  // Mode « Beta test » : rappelé en permanence, avec ce qui change au survol.
+  const beta = v.options.modeJeu === 'beta' ? `<span class="presence beta" data-info="${echapper(`${MODE_BETA.nom} : ${titresBeta()}.`)}">${echapper(MODE_BETA.nom)}</span>` : '';
+  return `<div class="etat-partie"><span class="tour-courant">${tour}</span>${beta}${qui ? `<span class="a-qui${actif === moi && !session!.local ? ' a-moi' : ''}">${qui}</span>` : ''}${presence}</div>`;
 }
 
 const ICONE_LOUPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15 L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
@@ -2283,7 +2287,7 @@ function quitterPartie(): void {
 }
 
 /** Réglage d'une partie en ligne par son créateur, avant la première action (salon d'attente). */
-async function reglerPartie(options: { chronoSecondes?: number | null; bacASable?: boolean }): Promise<void> {
+async function reglerPartie(options: { chronoSecondes?: number | null; bacASable?: boolean; modeJeu?: 'beta' | null }): Promise<void> {
   if (!session?.jeton) return;
   try { await requete(`/api/parties/${session.code}/options`, { jeton: session.jeton, options }); } catch (err) { notifier((err as Error).message); }
 }
@@ -2295,7 +2299,8 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
   switch (d.action) {
     case 'creer': {
       try {
-        const r = await requete<{ code: string; jeton: string; joueur: IdJoueur }>('/api/parties', {});
+        // « Créer une partie » de l'écran Beta test : la partie suit les règles à l'essai (réglable ensuite au salon).
+        const r = await requete<{ code: string; jeton: string; joueur: IdJoueur }>('/api/parties', d.beta ? { options: { modeJeu: 'beta' } } : {});
         salonOuvert = true;
         connecter(r);
       } catch (err) { notifier((err as Error).message); }
@@ -2317,6 +2322,7 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
     case 'couper-discussion': discussionCoupee = !discussionCoupee; rendre(); return;
     case 'regler-chrono': return reglerPartie({ chronoSecondes: d.secondes ? Number(d.secondes) : null });
     case 'regler-bac': return reglerPartie({ bacASable: !message?.vue.options.bacASable });
+    case 'regler-beta': return reglerPartie({ modeJeu: message?.vue.options.modeJeu === 'beta' ? null : 'beta' });
     case 'lancer-partie': salonOuvert = false; rendre(); return;
     case 'revanche': {
       if (session?.local) return demarrerLocal({ graine: Math.floor(Math.random() * 2 ** 32), options: etatLocal?.options ?? { bacASable: true }, actions: [] });
@@ -2334,7 +2340,7 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
     case 'local': {
       if (sauvegardeLocale()?.actions.length && !confirm('Remplacer la partie en cours sur cet écran ?')) return;
       const [a, b] = decksSeul();
-      const options: Partial<OptionsRegles> = { bacASable: true, decksConstruits: [deckComplet(a), deckComplet(b)] };
+      const options: Partial<OptionsRegles> = { bacASable: true, decksConstruits: [deckComplet(a), deckComplet(b)], ...(jouerSeulBeta() ? { modeJeu: 'beta' as const } : {}) };
       return demarrerLocal({ graine: Math.floor(Math.random() * 2 ** 32), options, actions: [] });
     }
     case 'choisir-deck': {
