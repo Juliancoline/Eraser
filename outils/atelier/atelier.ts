@@ -17,6 +17,7 @@ import type { Deck, Mouvement } from '../../src/moteur/types.ts';
 import { installerDecks, type Revoir } from './decks.ts';
 import { installerLexique } from './lexique.ts';
 import { installerPaquets } from './paquets.ts';
+import { installerEnLigne } from './en-ligne.ts';
 import { installerQuetes, type Base } from './quetes.ts';
 import { installerStatistiques, type CarteStat } from './statistiques.ts';
 
@@ -146,6 +147,7 @@ let decks: ReturnType<typeof installerDecks> | null = null;
 let lexique: ReturnType<typeof installerLexique> | null = null;
 /** L'onglet « Paquets » (étape 6). */
 let paquets: ReturnType<typeof installerPaquets> | null = null;
+let enLigne: ReturnType<typeof installerEnLigne> | null = null;
 let ouverte: string | null = null;
 let brouillon: Carte | null = null;
 let enregistrement = false;
@@ -364,10 +366,10 @@ function majEtat(): void {
     absente: 'enregistrement indisponible : ouvrez la page sur claude.ai, connecté',
     erreur: 'enregistrement en erreur : rechargez la page',
   }[etatBase];
-  const nouvelles = [...modifs.values()].filter((m) => m.nouvelle).length, modifiees = modifs.size - nouvelles, nbQuetes = quetes.liste().length, nbDecks = decks?.modifies().length ?? 0, nbRegles = lexique?.modifies().length ?? 0, nbPaquets = paquets?.modifie() ? 1 : 0;
+  const nouvelles = [...modifs.values()].filter((m) => m.nouvelle).length, modifiees = modifs.size - nouvelles, nbQuetes = quetes.liste().length, nbDecks = decks?.modifies().length ?? 0, nbRegles = lexique?.modifies().length ?? 0, nbPaquets = paquets?.modifie() ? 1 : 0, nbEnLigne = enLigne?.modifie() ? 1 : 0;
   const s = (n: number) => (n > 1 ? 's' : '');
   $('etat').textContent = exportees.length
-    ? `${exportees.filter((c) => !c._jeton).length} cartes et ${exportees.filter((c) => c._jeton).length} jetons dans le jeu (commit ${infoDonnees.commit}) · ${modifiees} modifiée${s(modifiees)}, ${nouvelles} nouvelle${s(nouvelles)}, ${nbQuetes} quête${s(nbQuetes)}, ${nbDecks} deck${s(nbDecks)}, ${nbRegles} règle${s(nbRegles)}${nbPaquets ? ', les paquets' : ''} à reporter · ${enreg}`
+    ? `${exportees.filter((c) => !c._jeton).length} cartes et ${exportees.filter((c) => c._jeton).length} jetons dans le jeu (commit ${infoDonnees.commit}) · ${modifiees} modifiée${s(modifiees)}, ${nouvelles} nouvelle${s(nouvelles)}, ${nbQuetes} quête${s(nbQuetes)}, ${nbDecks} deck${s(nbDecks)}, ${nbRegles} règle${s(nbRegles)}${nbPaquets ? ', les paquets' : ''}${nbEnLigne ? ', les parties en ligne' : ''} à reporter · ${enreg}`
     : $('etat').textContent;
   $('nb-quetes').textContent = String(nbQuetes);
   $('nb-a-revoir').textContent = String(new Set(revoir.cartes.map((r) => r.id)).size);
@@ -660,7 +662,9 @@ function texteResume(): string {
   const reglesTexte = (lexique?.modifies() ?? []).map((e) => `${e.genre === 'mot-cle' ? 'Mot-clé' : 'Effet spécial'} « ${e.nom} » (${e.id}) :\n${lexique!.lignes(e).map((l) => `  - ${l}`).join('\n')}`);
   const p = paquets?.modifie();
   const paquetsTexte = p ? [`Paquets et économie, modifiés le ${dateLisible(p.modifie_le)} :\n${paquets!.lignes(p).map((l) => `  - ${l}`).join('\n')}`] : [];
-  return [...cartesTexte, ...quetesTexte, ...decksTexte, ...reglesTexte, ...paquetsTexte].join('\n\n') || 'Aucune carte modifiée, aucune quête, aucun deck, aucune règle.';
+  const el = enLigne?.modifie();
+  const enLigneTexte = el ? [`Parties en ligne, modifiées le ${dateLisible(el.modifie_le)} :\n${enLigne!.lignes(el).map((l) => `  - ${l}`).join('\n')}`] : [];
+  return [...cartesTexte, ...quetesTexte, ...decksTexte, ...reglesTexte, ...paquetsTexte, ...enLigneTexte].join('\n\n') || 'Aucune carte modifiée, aucune quête, aucun deck, aucune règle.';
 }
 
 const libelleGenre = (m: Modif) => (m.genre === 'jeton' ? 'nouveau jeton' : m.genre === 'recompense' ? 'nouvelle carte Récompense' : m.genre === 'empereur' ? 'nouvel Empereur' : 'nouvelle carte');
@@ -695,11 +699,16 @@ function rendreResume(): void {
       <h3><button class="lien" data-action="ouvrir-paquets-depuis-resume">Paquets et économie</button> <span class="meta">règles des paquets · ${echapper(dateLisible(reglesPaquets.modifie_le))}</span></h3>
       <ul class="lignes-quete">${paquets!.lignes(reglesPaquets).map((l) => `<li>${echapper(l)}</li>`).join('')}</ul>
     </section>` : '';
-  const total = liste.length + listeQuetes.length + listeDecks.length + listeRegles.length + (reglesPaquets ? 1 : 0);
+  const reglesEnLigne = enLigne?.modifie() ?? null;
+  const sectionEnLigne = reglesEnLigne ? `<section>
+      <h3><button class="lien" data-action="ouvrir-paquets-depuis-resume">Parties en ligne</button> <span class="meta">chrono, file et discussion · ${echapper(dateLisible(reglesEnLigne.modifie_le))}</span></h3>
+      <ul class="lignes-quete">${enLigne!.lignes(reglesEnLigne).map((l) => `<li>${echapper(l)}</li>`).join('')}</ul>
+    </section>` : '';
+  const total = liste.length + listeQuetes.length + listeDecks.length + listeRegles.length + (reglesPaquets ? 1 : 0) + (reglesEnLigne ? 1 : 0);
   r.innerHTML = `<div class="boite">
     <div class="tete-resume"><h2>Résumé des modifications (${total})</h2><button class="nav" data-action="fermer-resume" aria-label="Fermer">${ICONES.fermer}</button></div>
     <p class="meta">Ce que Claude reportera dans le jeu quand vous le lui demanderez. Carte modifiée : valeur dans le jeu ${ICONES.devient} nouvelle valeur. Carte créée et quête : tout ce qui est écrit. Deck, mot-clé et effet spécial : ce qui change par rapport au jeu.</p>
-    <div class="liste-resume">${total ? liste.map(section).join('') + listeQuetes.map(sectionQuete).join('') + listeDecks.map(sectionDeck).join('') + listeRegles.map(sectionRegle).join('') + sectionPaquets : '<p class="vide">Aucune carte modifiée ni créée, aucune quête, aucun deck, aucune règle pour l\'instant.</p>'}</div>
+    <div class="liste-resume">${total ? liste.map(section).join('') + listeQuetes.map(sectionQuete).join('') + listeDecks.map(sectionDeck).join('') + listeRegles.map(sectionRegle).join('') + sectionPaquets + sectionEnLigne : '<p class="vide">Aucune carte modifiée ni créée, aucune quête, aucun deck, aucune règle pour l\'instant.</p>'}</div>
     <div class="actions"><button class="bouton principal" data-action="copier-resume"${total ? '' : ' disabled'}>Copier le résumé</button></div>
   </div>`;
   r.hidden = false;
@@ -784,7 +793,7 @@ function montrerOnglet(o: Onglet): void {
   if (o !== 'lexique' && lexique && !lexique.fermer()) return;
   document.body.dataset.onglet = o;
   for (const b of document.querySelectorAll<HTMLElement>('[data-onglet-vers]')) b.setAttribute('aria-selected', String(b.dataset.ongletVers === o));
-  if (o === 'quetes') quetes.rafraichir(); else if (o === 'stats') stats.rafraichir(); else if (o === 'decks') decks?.rafraichir(); else if (o === 'lexique') lexique?.rafraichir(); else if (o === 'paquets') paquets?.rafraichir(); else ajusterTextes($('grille'));
+  if (o === 'quetes') quetes.rafraichir(); else if (o === 'stats') stats.rafraichir(); else if (o === 'decks') decks?.rafraichir(); else if (o === 'lexique') lexique?.rafraichir(); else if (o === 'paquets') { paquets?.rafraichir(); enLigne?.rafraichir(); } else ajusterTextes($('grille'));
   try { sessionStorage.setItem('atelier-onglet', o); } catch { /* stockage indisponible */ }
   window.scrollTo({ top: 0 });
 }
@@ -954,6 +963,7 @@ async function brancherBase(): Promise<void> {
   decks?.brancher(base);
   lexique?.brancher(base);
   paquets?.brancher(base);
+  enLigne?.brancher(base);
 }
 
 async function demarrer(): Promise<void> {
@@ -993,6 +1003,10 @@ async function demarrer(): Promise<void> {
     paquets = installerPaquets({
       dessin: (id, largeur) => { const c = cartes.find((x) => x.id === id); return c ? carteHtml(fiche(effective(c)), { largeur }) : ''; },
       ouvrirCarte: (id) => { montrerOnglet('cartes'); if (document.body.dataset.onglet === 'cartes') ouvrir(id); },
+      notifier,
+      apresChangement: () => { majEtat(); if (!$('resume').hidden) rendreResume(); },
+    }, { reportees });
+    enLigne = installerEnLigne({
       notifier,
       apresChangement: () => { majEtat(); if (!$('resume').hidden) rendreResume(); },
     }, { reportees });

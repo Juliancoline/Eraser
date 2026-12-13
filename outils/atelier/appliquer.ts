@@ -265,7 +265,7 @@ function ecrireLexique(docs: { id: string; genre?: string; cle?: string; nom?: s
  */
 async function ecrirePaquets(brut: unknown): Promise<void> {
   const { erreursPaquets } = await import('../../src/moteur/paquets.ts');
-  const d = (Array.isArray(brut) ? brut.find((x) => (x as { id?: string })?.id === 'regles') ?? brut[0] : brut) as Record<string, unknown> | undefined;
+  const d = (Array.isArray(brut) ? brut.find((x) => (x as { id?: string })?.id === 'regles') ?? brut.find((x) => (x as { id?: string })?.id !== 'en-ligne') : brut) as Record<string, unknown> | undefined;
   if (!d) { console.log('Aucun document « regles ».'); return; }
   const reportees = lireReportees();
   const modifie = typeof d.modifie_le === 'string' ? d.modifie_le : '';
@@ -285,11 +285,36 @@ async function ecrirePaquets(brut: unknown): Promise<void> {
   console.log('Règles des paquets reportées dans data/paquets.json. Lancer npm test (tests/paquets.test.ts), puis relire les textes de la boutique.');
 }
 
+/**
+ * Règles des parties en ligne (onglet « Paquets », section « Parties en ligne ») : le document « en-ligne » de la
+ * collection « paquets » (seul, ou dans une liste) remplace data/en-ligne.json, après vérification par erreursEnLigne
+ * (src/moteur/en-ligne.ts) : rien n'est écrit si elles ne sont pas bonnes. Noté sous « paquets/en-ligne ».
+ */
+async function ecrireEnLigne(brut: unknown): Promise<void> {
+  const { erreursEnLigne } = await import('../../src/moteur/en-ligne.ts');
+  const d = (Array.isArray(brut) ? brut.find((x) => (x as { id?: string })?.id === 'en-ligne') : brut) as Record<string, unknown> | undefined;
+  if (!d) { console.log('Aucun document « en-ligne ».'); return; }
+  const reportees = lireReportees();
+  const modifie = typeof d.modifie_le === 'string' ? d.modifie_le : '';
+  if (modifie && reportees['paquets/en-ligne'] === modifie) { console.log('Règles des parties en ligne : déjà reportées, sautées.'); return; }
+  const regles = { chrono: d.chrono, file: d.file, discussion: d.discussion };
+  const erreurs = erreursEnLigne(regles);
+  if (erreurs.length) { console.log(`Règles des parties en ligne refusées :\n  - ${erreurs.join('\n  - ')}`); process.exitCode = 1; return; }
+  const chemin = `${racine}data/en-ligne.json`;
+  const ancien = JSON.parse(readFileSync(chemin, 'utf8')) as { _lisezmoi?: string };
+  writeFileSync(chemin, `${JSON.stringify({ _lisezmoi: ancien._lisezmoi, ...regles }, null, 2)}\n`);
+  if (typeof d.note === 'string' && d.note.trim()) console.log(`Note de Julian : ${d.note.trim()}`);
+  if (modifie) reportees['paquets/en-ligne'] = modifie;
+  writeFileSync(CHEMIN_REPORTEES, `${JSON.stringify(Object.fromEntries(Object.entries(reportees).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`);
+  console.log('Règles des parties en ligne reportées dans data/en-ligne.json. Lancer npm test (tests/en-ligne.test.ts).');
+}
+
 const arg = process.argv[2];
 if (arg === '--csv') { ecrireCsv(); console.log('data/toutes-les-cartes.csv réécrit.'); }
 else if (arg === '--quetes' && process.argv[3]) ecrireQuetes(JSON.parse(readFileSync(process.argv[3], 'utf8')));
 else if (arg === '--decks' && process.argv[3]) ecrireDecks(JSON.parse(readFileSync(process.argv[3], 'utf8')));
 else if (arg === '--lexique' && process.argv[3]) ecrireLexique(JSON.parse(readFileSync(process.argv[3], 'utf8')));
 else if (arg === '--paquets' && process.argv[3]) await ecrirePaquets(JSON.parse(readFileSync(process.argv[3], 'utf8')));
+else if (arg === '--en-ligne' && process.argv[3]) await ecrireEnLigne(JSON.parse(readFileSync(process.argv[3], 'utf8')));
 else if (arg) appliquer(JSON.parse(readFileSync(arg, 'utf8')));
-else console.log('Usage : appliquer.ts modifs.json | --quetes quetes.json | --decks decks.json | --lexique lexique.json | --paquets paquets.json | --csv');
+else console.log('Usage : appliquer.ts modifs.json | --quetes quetes.json | --decks decks.json | --lexique lexique.json | --paquets paquets.json | --en-ligne en-ligne.json | --csv');

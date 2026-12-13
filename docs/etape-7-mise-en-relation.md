@@ -1,6 +1,28 @@
-# Étape 7 : mise en relation des joueurs (plan proposé, pas encore construit)
+# Étape 7 : mise en relation des joueurs
 
-Plan proposé à Julian le 13/12/2026, en attente de son accord et de ses réponses aux questions de la fin. Rien de ce qui suit n'est dans le jeu.
+Plan proposé à Julian le 13/12/2026, puis construit le même jour d'après ses réponses (ci-dessous). Le plan d'origine suit, pour mémoire : ce que les réponses ont changé est dit dans « Ce qui a été construit ».
+
+## Réponses de Julian (13/12/2026)
+
+1. « Fais que la file amicale pour l'instant ; tu peux faire le bouton "classé" mais grisé pour dire prochainement. »
+2. « Pars sur 90 secondes, on adaptera après les tests. »
+3. « On verra plus tard la ranked » : pas de classement ni de cote pour l'instant.
+4. « Il faut afficher pour tous les decks son pseudo, sa cote, son dos de carte ; on verra sur le plateau son Empereur mais on ne sait pas quelle couleur il joue. Si on clique sur son pseudo, on peut voir le nombre de parties et des informations génériques de son profil. En partie, il y a le chat aussi. »
+
+## Ce qui a été construit
+
+- Menu principal, en tête : « Trouver un adversaire ». L'écran propose le choix du deck (« Mes decks » jouables, puis les decks de départ complets), le type de partie (« Partie amicale », choisie ; « Partie classée » grisée, marquée « Prochainement ») et « Chercher un adversaire ».
+- Recherche : un sablier qui tourne, le temps écoulé, « Annuler la recherche ». Quitter l'écran fait sortir de la file ; une page fermée en sort seule au bout de 15 secondes.
+- « Adversaire trouvé » : les deux joueurs côte à côte, chacun avec le dos neutre « Game card » (on ne voit pas la divinité de l'adversaire), son pseudo (un clic ouvre son profil) et « Non classé » à la place de la cote. Un compte à rebours de 5 secondes, puis le plateau, sans passer par le salon.
+- La file ne met jamais un compte face à lui-même et évite de remettre face à face deux joueurs qui viennent de s'affronter, si un autre joueur attend.
+- Divinité cachée : jusqu'à la fin de la partie, l'adversaire ne voit ni la divinité du deck, ni son nom, ni le dos de la main d'origine des cartes (dos neutre) ; l'Empereur, lui, est sur le plateau. C'est vrai de toutes les parties en ligne, trouvées ou créées par un code. Le dos est révélé à l'écran de fin.
+- Chrono imposé dans les parties trouvées : 90 secondes par tour, 60 pour placer ses Empereurs, 45 pour le mulligan, 30 pour un choix demandé pendant le tour de l'adversaire (le chrono du tour s'arrête pendant ce temps). À zéro, le serveur joue à la place du joueur : Empereurs placés au hasard, main gardée, choix facultatif refusé (sinon la première option), première carte d'une Voyance, défausse des dernières cartes de la main, pioche du tour, fin du tour. Trois tours de suite finis par le chrono : le joueur perd par abandon. Un tour fini par le joueur remet le compte à zéro. Après un redémarrage du serveur, le chrono repart à plein.
+- « Abandonner » dans le menu ☰ de la partie, en deux clics (« Confirmer l'abandon ? »). L'écran de fin dit « Victoire par abandon : X a abandonné. » ou « … a laissé le chrono finir 3 tours de suite ».
+- Discussion : un onglet « Discussion » à côté de « Dernières actions », dans la colonne de gauche, avec un compteur des messages non lus ; 200 caractères par message, 10 messages par minute, les 100 derniers gardés avec la partie ; « Masquer les messages de l'adversaire ». Les spectateurs lisent sans écrire.
+- Profil : un clic sur un pseudo (adversaire trouvé, portrait en partie, salon, « Vos parties en cours ») ouvre une fiche : pseudo, inscrit depuis, parties jouées, victoires, défaites, nulles, parties trouvées par la file, dernière partie, « Non classé ». Jamais l'adresse e-mail. Les résultats sont comptés depuis le 13/12/2026 (table `resultats`, migration 6), hors bac à sable et hors parties contre soi-même.
+- Pas de bac à sable ni d'annulation dans une partie trouvée, et pas de salon : le deck et les réglages ne se changent pas. La revanche reste possible et garde le chrono imposé.
+- Réglages dans l'atelier seulement : `data/en-ligne.json`, onglet « Paquets », section « Parties en ligne » ; Claude les reporte avec `appliquer.ts --en-ligne`.
+- Reste pour plus tard : les parties classées (cote, classement), et ce que liste la section 8.
 
 ## Ce qui existe déjà
 

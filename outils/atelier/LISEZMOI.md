@@ -116,6 +116,10 @@ Onglet « Paquets » (`paquets.ts`, étape 6, 13/12/2026 : « laisse-moi défini
 
 Pour les reporter : lire le document (`db_get` de `paquets/regles`), l'enregistrer dans un fichier, puis `node --experimental-strip-types outils/atelier/appliquer.ts --paquets paquets.json`. L'outil vérifie les règles (rien n'est écrit si elles ne sont pas bonnes), réécrit `data/paquets.json` en gardant son texte d'explication, signale un type de paquet retiré (les paquets de ce type pas encore ouverts ne s'ouvriraient plus), affiche la note de Julian et note le document dans `reportees.json` sous `paquets/regles`. Puis `npm test` (`tests/paquets.test.ts`).
 
+Section « Parties en ligne » (`en-ligne.ts`, étape 7, 13/12/2026), sous le simulateur du même onglet : les règles de `data/en-ligne.json` (lues par `src/moteur/en-ligne.ts`, le serveur et la page du jeu). Chrono des parties trouvées par « Trouver un adversaire » (temps d'un tour, du placement des Empereurs, du mulligan, d'un choix pendant le tour adverse ; tours de suite finis par le chrono avant l'abandon), file d'attente (délai entre « Adversaire trouvé » et le plateau ; sortie de la file d'une page sans nouvelles), discussion (longueur d'un message, messages par minute, messages gardés). Chaque champ donne ses bornes (celles d'`erreursEnLigne`) et la valeur du jeu quand il en diffère ; une note pour Claude. Son propre bouton « Enregistrer les règles en ligne » : un document `en-ligne` dans la collection `paquets` (aucune collection à déclarer en plus).
+
+Pour les reporter : lire le document (`db_get` de `paquets/en-ligne`), l'enregistrer dans un fichier, puis `node --experimental-strip-types outils/atelier/appliquer.ts --en-ligne en-ligne.json`. L'outil vérifie les règles (rien n'est écrit si elles ne sont pas bonnes), réécrit `data/en-ligne.json` en gardant son texte d'explication, affiche la note de Julian et note le document sous `paquets/en-ligne`. Puis `npm test` (`tests/en-ligne.test.ts`).
+
 ## Construire et publier
 
 ```bash
