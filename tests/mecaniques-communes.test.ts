@@ -950,3 +950,28 @@ describe('« Peut agir de nouveau » (agir_de_nouveau)', () => {
     expect(pion(s, p.uid)).toMatchObject({ attaquesBonus: 0, deplacementsBonus: 0 });
   });
 });
+
+describe('Cases infectées et pièges dans les zones de déploiement (lexique du 13/12/2026)', () => {
+  const infecterTout: Brique[] = [{ brique: 'infecter', cases: { qui: 'tous', objet: 'case', zone: 'plateau' } } as unknown as Brique];
+
+  it('par défaut, les zones de déploiement peuvent être infectées et piégées', () => {
+    const e = positionVide('jeu');
+    expect(e.options.infectionZonesDeploiement).toBe(true);
+    expect(e.options.piegesZonesDeploiement).toBe(true);
+    const f = appliquerEffets(e, 0, infecterTout).etat;
+    expect(f.casesInfectees).toHaveLength(64);
+    let g = appliquerEffets(positionVide('jeu'), 0, [{ brique: 'poser_piege', piege: 'bombe', ou: 'plateau' } as unknown as Brique]).etat;
+    expect(g.decision!.options).toHaveLength(64);
+    g = choisir(g, option(g, { case: { x: 2, y: 0 } }));
+    expect(g.pieges.map((p) => ({ x: p.x, y: p.y }))).toContainEqual({ x: 2, y: 0 });
+  });
+
+  it('avec les options à false, l\'ancienne règle revient : ni infection ni piège dans les zones de déploiement', () => {
+    const e = positionVide('jeu', { infectionZonesDeploiement: false, piegesZonesDeploiement: false });
+    const f = appliquerEffets(e, 0, infecterTout).etat;
+    expect(f.casesInfectees).toHaveLength(32);
+    expect(f.casesInfectees.every((c) => c.y >= 2 && c.y <= 5)).toBe(true);
+    const g = appliquerEffets(e, 0, [{ brique: 'poser_piege', piege: 'bombe', ou: 'plateau' } as unknown as Brique]).etat;
+    expect(g.decision!.options).toHaveLength(32);
+  });
+});

@@ -150,13 +150,17 @@ function alea(graine: number): () => number {
   };
 }
 
-/** La collection d'un joueur qui vient de choisir ce deck de départ, puis d'ouvrir les paquets du cadeau. */
+/**
+ * La collection d'un joueur qui vient de choisir ce deck de départ, puis d'ouvrir les paquets du cadeau. Un paquet de
+ * divinité offert se choisit à l'ouverture : le simulateur prend la divinité du deck de départ.
+ */
 function collectionDeDepart(r: ReglesPaquets, deck: string, hasard: () => number): Collection {
   let c = ajouterCartes({}, deck ? deckDepart(deck).cartes : []).collection;
+  const sienne: Deck = DECKS_DEPART.find((d) => d.id === deck)?.divinite ?? DIVINITES_PAQUET[0]!;
   for (const cadeau of r.cadeau_depart) {
     const t = r.paquets.find((p) => p.id === cadeau.paquet);
-    if (!t || t.divinite) continue;
-    for (let i = 0; i < cadeau.nombre; i++) c = ajouterCartes(c, tirerPaquet(r, t.id, null, c, hasard)).collection;
+    if (!t) continue;
+    for (let i = 0; i < cadeau.nombre; i++) c = ajouterCartes(c, tirerPaquet(r, t.id, t.divinite ? sienne : null, c, hasard)).collection;
   }
   return c;
 }
@@ -253,7 +257,7 @@ export function installerPaquets(ctx: ContextePaquets, donnees: { reportees: Rec
   }
 
   function sectionCadeau(): string {
-    const options = (choisi: string) => brouillon.paquets.map((p) => `<option value="${echapper(p.id)}"${p.id === choisi ? ' selected' : ''}>${echapper(p.nom || p.id)}${p.divinite ? ' (divinité : non offert)' : ''}</option>`).join('');
+    const options = (choisi: string) => brouillon.paquets.map((p) => `<option value="${echapper(p.id)}"${p.id === choisi ? ' selected' : ''}>${echapper(p.nom || p.id)}${p.divinite ? ' (divinité choisie à l\'ouverture)' : ''}</option>`).join('');
     return `<div class="liste-cadeau">${brouillon.cadeau_depart.map((c, i) => `<div class="ligne-cadeau">
         ${champNombre(`data-cadeau="${i}" data-cle="nombre" aria-label="Nombre de paquets"`, c.nombre, false, { min: 1, max: 99, classe: 'nombre-cadeau' })}
         <span>×</span><select data-cadeau="${i}" data-cle="paquet" aria-label="Paquet offert">${options(c.paquet)}</select>

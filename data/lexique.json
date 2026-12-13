@@ -68,7 +68,7 @@
       "nom": "Case infectée",
       "famille": "Case",
       "deck": "hera",
-      "regle": "Elle le reste jusqu'à la fin de la partie, sauf effet contraire. Un pion non Corrompu qui y entre perd 1 PV. Les zones de déploiement ne peuvent pas être infectées.",
+      "regle": "Elle le reste jusqu'à la fin de la partie, sauf effet contraire. Un pion non Corrompu qui y entre perd 1 PV. Toute case du plateau peut être infectée, zones de déploiement comprises.",
       "rappel": "un pion non Corrompu qui y entre perd 1 PV",
       "valeurs": {
         "degats": 1
@@ -88,7 +88,7 @@
       "nom": "Piège",
       "famille": "Piège",
       "deck": "renanda",
-      "regle": "Posé face cachée, hors des zones de déploiement. Le premier pion qui entre sur sa case le déclenche, puis le piège disparaît.",
+      "regle": "Posé face cachée, sur n'importe quelle case du plateau, zones de déploiement comprises (la sienne comme celle de l'adversaire). Le premier pion qui entre sur sa case le déclenche, puis le piège disparaît.",
       "rappel": "posé face cachée ; le premier pion qui entre sur sa case le déclenche",
       "motif": "piège"
     },

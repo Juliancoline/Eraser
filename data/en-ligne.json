@@ -1,10 +1,10 @@
 {
   "_lisezmoi": "Parties en ligne (étape 7, 13/12/2026) : la file d'attente « Trouver un adversaire », le chrono imposé aux parties qu'elle trouve, la discussion en partie. Propositions de Claude (le chrono de 90 secondes est celui de Julian), réglées par Julian dans l'atelier (onglet « Paquets », section « Parties en ligne ») ; Claude reporte ses choix ici avec outils/atelier/appliquer.ts --en-ligne. Lu par src/moteur/en-ligne.ts. Toutes les durées sont en secondes.",
   "chrono": {
-    "tour": 90,
-    "placement": 60,
-    "mulligan": 45,
     "choix_adverse": 30,
+    "mulligan": 45,
+    "placement": 30,
+    "tour": 90,
     "tours_manques_abandon": 3
   },
   "file": {
@@ -13,7 +13,7 @@
   },
   "discussion": {
     "longueur_max": 200,
-    "messages_par_minute": 10,
-    "messages_gardes": 100
+    "messages_gardes": 100,
+    "messages_par_minute": 10
   }
 }

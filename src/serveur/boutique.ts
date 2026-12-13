@@ -63,13 +63,17 @@ export class Boutique {
     this.regles = regles;
   }
 
-  /** Paquets offerts une fois, dès que le joueur a choisi son deck de départ (ou qu'il est testeur). */
+  /**
+   * Paquets offerts une fois, dès que le joueur a choisi son deck de départ (ou qu'il est testeur). Un paquet de
+   * divinité offert n'a pas encore de divinité : le joueur la choisit en l'ouvrant (choix de Julian du 13/12/2026 :
+   * 5 paquets de divinité en cadeau).
+   */
   async donnerCadeau(compteId: number): Promise<void> {
     const pris = await this.sql.requete(
       'UPDATE comptes SET cadeau_recu = TRUE WHERE id = $1 AND NOT cadeau_recu AND (deck_depart IS NOT NULL OR acces_complet) RETURNING id', [compteId]);
     if (!pris.length) return;
     for (const type of paquetsDuCadeau(this.regles)) {
-      if (!typePaquet(this.regles, type) || typePaquet(this.regles, type)!.divinite) continue;
+      if (!typePaquet(this.regles, type)) continue;
       await this.sql.requete('INSERT INTO paquets (compte_id, type, origine) VALUES ($1, $2, \'cadeau\')', [compteId, type]);
     }
   }
@@ -119,8 +123,11 @@ export class Boutique {
     return this.lire(compteId);
   }
 
-  /** Ouvre un paquet : tire ses cartes pour la collection du joueur et les y ajoute. Un paquet ne s'ouvre qu'une fois. */
-  async ouvrir(compteId: number, idBrut: unknown): Promise<{ cartes: { id: string; version: Version | null; nouvelle: boolean }[]; nom: string; collection: CollectionVue; boutique: BoutiqueVue }> {
+  /**
+   * Ouvre un paquet : tire ses cartes pour la collection du joueur et les y ajoute. Un paquet ne s'ouvre qu'une fois.
+   * Un paquet de divinité sans divinité (offert) demande la divinité choisie (400 « divinite_a_choisir » sinon).
+   */
+  async ouvrir(compteId: number, idBrut: unknown, diviniteBrute?: unknown): Promise<{ cartes: { id: string; version: Version | null; nouvelle: boolean }[]; nom: string; collection: CollectionVue; boutique: BoutiqueVue }> {
     const id = Number(idBrut);
     if (!Number.isInteger(id)) throw new ErreurAcces(400, 'Paquet inconnu.');
     const [p] = await this.sql.requete<{ type: string; divinite: Deck | null }>(
@@ -128,13 +135,18 @@ export class Boutique {
     if (!p) throw new ErreurAcces(404, 'Ce paquet n\'existe pas ou a déjà été ouvert.');
     const type = typePaquet(this.regles, p.type);
     if (!type) throw new ErreurAcces(400, 'Ce type de paquet n\'existe plus.');
-    const tirees = tirerPaquet(this.regles, p.type, p.divinite, (await this.collections.lire(compteId)).cartes, alea);
+    let divinite = p.divinite;
+    if (type.divinite && !divinite) {
+      if (!DIVINITES_PAQUET.includes(diviniteBrute as Deck)) throw new ErreurAcces(400, 'Choisissez la divinité du paquet.', 'divinite_a_choisir');
+      divinite = diviniteBrute as Deck;
+    }
+    const tirees = tirerPaquet(this.regles, p.type, divinite, (await this.collections.lire(compteId)).cartes, alea);
     // La condition « pas encore ouvert » est dans la requête : deux clics rapprochés n'ouvrent pas deux fois le paquet.
-    const pris = await this.sql.requete('UPDATE paquets SET ouvert_le = now(), cartes = $3 WHERE id = $1 AND compte_id = $2 AND ouvert_le IS NULL RETURNING id',
-      [id, compteId, JSON.stringify(tirees)]);
+    const pris = await this.sql.requete('UPDATE paquets SET ouvert_le = now(), cartes = $3, divinite = $4 WHERE id = $1 AND compte_id = $2 AND ouvert_le IS NULL RETURNING id',
+      [id, compteId, JSON.stringify(tirees), divinite]);
     if (!pris.length) throw new ErreurAcces(409, 'Ce paquet a déjà été ouvert.');
     const cartes = await this.collections.ajouter(compteId, tirees);
-    return { cartes, nom: nomPaquet(type, p.divinite), collection: await this.collections.lire(compteId), boutique: await this.lire(compteId) };
+    return { cartes, nom: nomPaquet(type, divinite), collection: await this.collections.lire(compteId), boutique: await this.lire(compteId) };
   }
 
   /** Gain d'une partie pour ce compte (null : pas encore compté, ou pas de gain pour cette partie). */

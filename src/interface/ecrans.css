@@ -820,6 +820,11 @@ body.md-glisse, body.md-glisse * { cursor: grabbing !important; }
 .bq-divinite .icone-divinite { width: 1.6rem; height: 1.6rem; }
 .bq-divinite:hover, .bq-divinite:focus-visible { color: var(--ui-or-clair); border-color: rgba(244, 221, 150, .7); outline: none; }
 .bq-divinite[aria-pressed="true"] { color: var(--ui-or-clair); border-color: var(--ui-or-clair); box-shadow: 0 0 .7rem rgba(244, 221, 150, .25); }
+.bq-divinites.grandes { justify-content: center; gap: .7rem; margin: .4rem 0; }
+.bq-divinites.grandes .bq-divinite { padding: .45rem 1rem .45rem .5rem; font-size: 1.15rem; }
+.bq-divinites.grandes .icone-divinite { width: 2.2rem; height: 2.2rem; }
+.bq-choix-divinite .bq-paquet-dessin { width: 9rem; }
+.bq-choix-divinite > p { max-width: 34rem; margin: 0; }
 .bq-gains { padding: 1rem 1.3rem; }
 .bq-gains ul { margin: .4rem 0; padding-left: 1.2rem; }
 .bq-gains li { margin: .25rem 0; line-height: 1.4; }

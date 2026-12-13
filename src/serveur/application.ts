@@ -58,7 +58,7 @@
 //   GET  /api/boutique                                      → { ecus, monnaie, paquets, versions, divinites, aOuvrir,
 //                                                             gains, jour } (donne d'abord le cadeau de départ, une fois)
 //   POST /api/boutique/acheter        { paquet, divinite?, nombre? } → la boutique (402 si les écus manquent)
-//   POST /api/boutique/ouvrir         { id }                → { cartes, nom, collection, boutique }
+//   POST /api/boutique/ouvrir         { id, divinite? }     → { cartes, nom, collection, boutique } (divinite : paquet de divinité offert)
 //   GET  /api/boutique/gain?partie=CODE                     → { gain, ecus } (gain d'une partie en ligne terminée)
 //
 // File d'attente (file-attente.ts, étape 7 ; règles dans data/en-ligne.json), joueur connecté :
@@ -191,7 +191,7 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
     if (req.method !== 'POST') return repondre(res, 404, { erreur: 'Adresse inconnue.' });
     const corps = await lireCorps(req);
     if (quoi === 'acheter') return repondre(res, 200, await boutique.acheter(c.id, corps));
-    if (quoi === 'ouvrir') return repondre(res, 200, await boutique.ouvrir(c.id, corps.id));
+    if (quoi === 'ouvrir') return repondre(res, 200, await boutique.ouvrir(c.id, corps.id, corps.divinite));
     return repondre(res, 404, { erreur: 'Adresse inconnue.' });
   }
 

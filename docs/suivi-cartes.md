@@ -8,10 +8,10 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 
 | | Cartes | Implémentées | Testées | Test en attente |
 | --- | --- | --- | --- | --- |
-| Vague 1 | 108 | 108 | 107 | 0 |
+| Vague 1 | 116 | 116 | 107 | 0 |
 | Vague 2 | 65 | 65 | 65 | 0 |
-| Vague 3 | 52 | 52 | 52 | 0 |
-| Total | 225 | 225 | 224 | 0 |
+| Vague 3 | 64 | 64 | 52 | 0 |
+| Total | 245 | 245 | 224 | 0 |
 | Récompenses | 2 | 2 | 2 | 0 |
 
 ## Universelles
@@ -41,13 +41,13 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Carte | Id | Rareté | Catégorie | Vague | Implémentée | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | Ancien Agan | `khim-tay-geolier` | Commun | Pion | 1 | oui | testée |
+| Araignée du Val'Helm | `khim-tay-araignee-du-val-hemu` | Commun | Pion | 1 | oui | non testée |
 | Archer du Val'Helm | `khim-tay-archer` | Commun | Pion | 1 | oui | testée |
 | Bibliothèque interdite | `khim-tay-bibliotheque-interdite` | Commun | Bâtiment | 1 | oui | testée |
 | Chasseur de prime | `khim-tay-inquisiteur` | Commun | Pion | 1 | oui | testée |
 | Chevaucheur d'araignée | `khim-tay-chevalier` | Commun | Pion | 1 | oui | testée |
 | Cité des exilés | `khim-tay-comptoir-des-augures` | Commun | Bâtiment | 1 | oui | testée |
 | Don de portée | `khim-tay-tribut` | Commun | Sort | 1 | oui | testée |
-| Guerrier du Val'Helm | `khim-tay-guerrier` | Commun | Pion | 1 | oui | testée |
 | Mage de la Mort | `khim-tay-mage-de-la-mort` | Commun | Pion | 1 | oui | testée |
 | Moisson | `khim-tay-presage` | Commun | Sort | 1 | oui | testée |
 | Mur | `khim-tay-mur` | Commun | Pion | 1 | oui | testée |
@@ -58,7 +58,9 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Pâturage éternel | `khim-tay-ossuaire` | Commun | Bâtiment | 1 | oui | testée |
 | Privation | `khim-tay-silence` | Commun | Sort | 1 | oui | testée |
 | Révélation | `khim-tay-revelation` | Commun | Sort | 1 | oui | testée |
+| Soldat des cendres | `khim-tay-guerrier` | Commun | Pion | 1 | oui | testée |
 | Temple de Khim Tay | `khim-tay-temple-de-khim-tay` | Commun | Bâtiment | 1 | oui | testée |
+| Tireur d'élite | `khim-tay-tireur-d-elite` | Commun | Pion | 1 | oui | non testée |
 | Toile | `khim-tay-toile` | Commun | Sort | 1 | oui | testée |
 | Tour | `khim-tay-tour` | Commun | Pion | 1 | oui | testée |
 | Tour de passe-passe | `khim-tay-fil-du-destin` | Commun | Sort | 1 | oui | testée |
@@ -79,14 +81,17 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Sirius Brimstone | `khim-tay-colosse-de-l-oracle` | Rare | Pion | 2 | oui | testée |
 | Slaviri | `khim-tay-sanctuaire-des-voiles` | Rare | Bâtiment | 2 | oui | testée |
 | Umis Grise, l'Oeil du Chaos | `khim-tay-tisseuse-de-toile` | Rare | Pion | 2 | oui | testée |
+| Aktiss Sombr'Hol | `khim-tay-servitrice-de-khim-tay` | Épique | Pion | 3 | oui | testée |
 | Amrar'Ga | `khim-tay-vigie-de-l-empire` | Épique | Pion | 3 | oui | testée |
 | Âpreté | `hera-cauchemar` | Épique | Pion | 3 | oui | testée |
 | Crypte de la Cité Eternelle | `khim-tay-pantheon-des-cendres` | Épique | Bâtiment | 3 | oui | testée |
 | Dalpha, enfant de la destruction | `khim-tay-dalpha-enfant-de-la-destruction` | Épique | Pion | 3 | oui | testée |
+| Dirakäs - Mère des Araignées | `empereur-dirakas-reine-des-chuchotements-mere-des-araignees` | Épique | Empereur | 3 | oui | non testée |
 | Éclipse | `khim-tay-eclipse` | Épique | Sort | 3 | oui | testée |
-| Kalvan - La justice et le crime | `khim-tay-servitrice-de-khim-tay` | Épique | Pion | 3 | oui | testée |
+| Khim Tay, la Vie et la Mort | `empereur-khim-tay` | Épique | Empereur | 3 | oui | non testée |
 | Les trois cœurs d'Animenor | `khim-tay-trone-de-khim-tay` | Épique | Bâtiment | 3 | oui | testée |
 | Lila, l'enfant perdue | `khim-tay-lila-l-enfant-perdue` | Épique | Pion | 3 | oui | testée |
+| Naäs - Gardienne de la Lune | `empereur-naas-gardienne-de-la-lune` | Épique | Empereur | 3 | oui | non testée |
 | Œil de Khim Tay | `khim-tay-grand-oubli` | Épique | Sort | 3 | oui | testée |
 | Possession | `khim-tay-pacte-des-trois` | Épique | Sort | 3 | oui | testée |
 | Saa Vie | `khim-tay-saa-vie` | Épique | Pion | 3 | oui | testée |
@@ -101,14 +106,14 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Archer de sang | `hera-mage-de-sang` | Commun | Pion | 1 | oui | testée |
 | Assassin rouge | `hera-assassin-rouge` | Commun | Pion | 1 | oui | testée |
 | Autel du sacrifice | `hera-autel-du-sacrifice` | Commun | Bâtiment | 1 | oui | testée |
+| Cavalier Rouge | `hera-chevalier` | Commun | Pion | 1 | oui | testée |
 | Champ pestiféré | `hera-champ-pestifere` | Commun | Bâtiment | 1 | oui | testée |
 | Charnier | `hera-charnier` | Commun | Sort | 1 | oui | testée |
-| Chef de guerre | `hera-chevalier` | Commun | Pion | 1 | oui | testée |
 | Cuves de sang | `hera-cuves-de-sang` | Commun | Bâtiment | 1 | oui | testée |
 | Élixir de corruption | `hera-elixir-de-corruption` | Commun | Sort | 1 | oui | testée |
 | Fosse aux cadavres | `hera-fosse-aux-cadavres` | Commun | Bâtiment | 1 | oui | testée |
-| Guerrier | `hera-guerrier` | Commun | Pion | 1 | oui | testée |
 | Guerrier Zal'Dry | `hera-arpenteur-de-la-fange` | Commun | Pion | 1 | oui | testée |
+| Mage de sang | `hera-mage-de-sang-2` | Commun | Pion | 1 | oui | non testée |
 | Mur | `hera-mur` | Commun | Pion | 1 | oui | testée |
 | Offrande sanglante | `hera-offrande-sanglante` | Commun | Sort | 1 | oui | testée |
 | Pandémie | `hera-fievre` | Commun | Sort | 1 | oui | testée |
@@ -118,7 +123,9 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Sac de chair | `hera-chair-recousue` | Commun | Pion | 1 | oui | testée |
 | Saignée | `hera-saignee` | Commun | Sort | 1 | oui | testée |
 | Terreur | `hera-chapelle-des-goules` | Commun | Bâtiment | 1 | oui | testée |
-| Tour | `hera-tour` | Commun | Pion | 1 | oui | testée |
+| Tour rouge | `hera-tour` | Commun | Pion | 1 | oui | testée |
+| Vampire des Béants | `hera-vampire-des-beants` | Commun | Pion | 1 | oui | non testée |
+| Zal'Dry infecté | `hera-guerrier` | Commun | Pion | 1 | oui | testée |
 | Amélia Rasdera | `hera-flagellant` | Rare | Pion | 2 | oui | testée |
 | Ba'Hal, lieutenant Zal'Dry | `hera-augure-des-charognes` | Rare | Pion | 2 | oui | testée |
 | Bête d'Hépo | `hera-molosse-pestilent` | Rare | Pion | 2 | oui | testée |
@@ -138,9 +145,12 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Traqueur de la meute | `hera-traqueur-de-la-meute` | Rare | Pion | 2 | oui | testée |
 | Cauchemar | `hera-amalgame-des-damnes` | Épique | Pion | 3 | oui | testée |
 | Cité de Sang | `hera-gibet-des-rois` | Épique | Bâtiment | 3 | oui | testée |
+| Deonna - L'équilibre et le Chaos | `empereur-deonna-l-equilibre-et-le-chaos` | Épique | Empereur | 3 | oui | non testée |
 | Échange des âmes | `hera-echange-des-ames` | Épique | Sort | 3 | oui | testée |
 | Éveil des pierres | `hera-eveil-des-pierres` | Épique | Sort | 3 | oui | testée |
 | Grande peste | `hera-grande-peste` | Épique | Sort | 3 | oui | testée |
+| Hastur - La perpétuation & L'extinction | `empereur-hastur-la-perpetuation-l-extinction` | Épique | Empereur | 3 | oui | non testée |
+| Héra, la Jouissance et le Souffrance | `empereur-hera` | Épique | Empereur | 3 | oui | non testée |
 | Lisvall'Ba, la peste vivante | `hera-lisvall-ba-la-peste-vivante` | Épique | Pion | 3 | oui | testée |
 | Lune rouge | `hera-cathedrale-d-hera` | Épique | Bâtiment | 3 | oui | testée |
 | Rosariel, l'enfant maudit | `khim-tay-za-lelelele` | Épique | Pion | 3 | oui | testée |
@@ -156,24 +166,26 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | --- | --- | --- | --- | --- | --- | --- |
 | Archer | `filitus-archer` | Commun | Pion | 1 | oui | testée |
 | Arfia | `filitus-hospice-de-filitus` | Commun | Bâtiment | 1 | oui | testée |
-| Baliste | `filitus-baliste` | Commun | Pion | 1 | oui | testée |
 | Bénédiction | `filitus-benediction` | Commun | Sort | 1 | oui | testée |
-| Chevalier | `filitus-chevalier` | Commun | Pion | 1 | oui | testée |
+| Dryades | `filitus-chevalier` | Commun | Pion | 1 | oui | testée |
 | Floraison | `filitus-moisson` | Commun | Sort | 1 | oui | testée |
 | Forêt | `filitus-priere-de-guerison` | Commun | Sort | 1 | oui | testée |
-| Frère soigneur | `filitus-frere-soigneur` | Commun | Pion | 1 | oui | testée |
 | Grâce collective | `filitus-grace-collective` | Commun | Sort | 1 | oui | testée |
-| Guerrier | `filitus-guerrier` | Commun | Pion | 1 | oui | testée |
 | Honneur | `filitus-forge-sacree` | Commun | Bâtiment | 1 | oui | testée |
 | Inflation | `filitus-vu-de-silence` | Commun | Sort | 1 | oui | testée |
+| Ionde des jungle | `filitus-frere-soigneur` | Commun | Pion | 1 | oui | testée |
 | Maître d'armes | `filitus-maitre-d-armes` | Commun | Pion | 1 | oui | testée |
 | Nouveau Huvry'Or | `filitus-medecin-de-peste` | Commun | Pion | 1 | oui | testée |
 | Paladin de lumière | `filitus-golem-de-pierre` | Commun | Pion | 1 | oui | testée |
 | Porte-étendard | `filitus-porte-etendard` | Commun | Pion | 1 | oui | testée |
+| Racine vivante | `filitus-baliste` | Commun | Pion | 1 | oui | testée |
 | Reconstruction | `filitus-reconstruction` | Commun | Sort | 1 | oui | testée |
 | Rempart | `filitus-rempart` | Commun | Pion | 1 | oui | testée |
 | Remparts de la cité | `filitus-remparts-de-la-cite` | Commun | Bâtiment | 1 | oui | testée |
 | Sceau de garde | `filitus-sceau-de-garde` | Commun | Sort | 1 | oui | testée |
+| Soldat Haut-Homme | `filitus-guerrier` | Commun | Pion | 1 | oui | testée |
+| Sorcière Cir'Hoi | `filitus-sorciere-cir-hoi` | Commun | Pion | 1 | oui | non testée |
+| Sorcière Yül | `filitus-sorciere-du-dieu-sans-nom` | Commun | Pion | 1 | oui | non testée |
 | Staria | `filitus-jardin-du-cloitre` | Commun | Bâtiment | 1 | oui | testée |
 | Temple des Dix | `filitus-puits-benit` | Commun | Bâtiment | 1 | oui | testée |
 | Veille sacrée | `filitus-veille-sacree` | Commun | Sort | 1 | oui | testée |
@@ -197,11 +209,14 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Ahvaïn | `filitus-paladin-de-l-aube` | Épique | Pion | 3 | oui | testée |
 | Colette du bois | `filitus-compagnon-d-airain` | Épique | Pion | 3 | oui | testée |
 | Constante Desäng | `filitus-reliquaire-vivant` | Épique | Pion | 3 | oui | testée |
+| Eraserias - Créateur de monde | `empereur-eraserias-createur-de-monde` | Épique | Empereur | 3 | oui | non testée |
 | Eraserias - Père des Gardiens | `filitus-l-elue` | Épique | Pion | 3 | oui | testée |
 | Filitu'Hoi | `filitus-soleil-des-cloitres` | Épique | Bâtiment | 3 | oui | testée |
+| Filitus, Vie Eternelle | `empereur-filitus-vie-eternelle` | Épique | Empereur | 3 | oui | non testée |
 | L'épée Vie | `filitus-couronne-d-airain` | Épique | Sort | 3 | oui | testée |
 | L'Humanité | `filitus-tour-de-siege` | Épique | Pion | 3 | oui | testée |
-| Mélène - Mère des Natures. | `filitus-hal-go-le-batisseur` | Épique | Pion | 3 | oui | testée |
+| Mazmur - la Paix et la Guerre. | `empereur-mazmur-la-paix-et-la-guerre` | Épique | Empereur | 3 | oui | non testée |
+| Mélène - Mère des Natures | `filitus-hal-go-le-batisseur` | Épique | Pion | 3 | oui | testée |
 | Œil de Filitus | `filitus-perfection` | Épique | Sort | 3 | oui | testée |
 | Rodrygue IV Roi des hommes | `filitus-le-moissonneur-d-airain` | Épique | Pion | 3 | oui | testée |
 | Sanctuaire inviolable | `filitus-sanctuaire-inviolable` | Épique | Sort | 3 | oui | testée |
@@ -213,6 +228,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | --- | --- | --- | --- | --- | --- | --- |
 | Abordeur | `renanda-abordeur` | Commun | Pion | 1 | oui | testée |
 | Arquebusier de la Baie | `renanda-archer` | Commun | Pion | 1 | oui | testée |
+| Assassin Hesh'Lir | `renanda-assassin-hesh-lir` | Commun | Pion | 1 | oui | non testée |
 | Baie des confédérés | `renanda-salle-des-machines` | Commun | Bâtiment | 1 | oui | testée |
 | Bateau pirate | `renanda-batterie-cotiere` | Commun | Bâtiment | 1 | oui | testée |
 | Bombe | `renanda-bombe` | Commun | Sort | 1 | oui | testée |
@@ -226,14 +242,15 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Harnais volant | `renanda-harnais-volant` | Commun | Sort | 1 | oui | testée |
 | Jet de vapeur | `renanda-jet-de-vapeur` | Commun | Sort | 1 | oui | testée |
 | Kraken | `renanda-treuil-du-port` | Commun | Bâtiment | 1 | oui | testée |
-| Mécanicienne de bord | `renanda-mecanicienne-de-bord` | Commun | Pion | 1 | oui | testée |
 | Pirate de la Baie | `renanda-chevalier` | Commun | Pion | 1 | oui | testée |
+| Piston sur patte | `renanda-mecanicienne-de-bord` | Commun | Pion | 1 | oui | testée |
 | Poi | `renanda-arsenal-du-port` | Commun | Bâtiment | 1 | oui | testée |
 | Poison | `renanda-baril-de-peste` | Commun | Sort | 1 | oui | testée |
 | Poudre noire | `renanda-poudre-noire` | Commun | Sort | 1 | oui | testée |
 | Roublard | `renanda-guerrier` | Commun | Pion | 1 | oui | testée |
 | Sirène de l'Océan Nash | `renanda-grappin` | Commun | Pion | 1 | oui | testée |
 | Téléphérique | `renanda-telepherique` | Commun | Sort | 1 | oui | testée |
+| Tour à vapeur | `renanda-tour-a-vapeur` | Commun | Pion | 1 | oui | non testée |
 | Canon supérieur | `renanda-belier-a-vapeur` | Rare | Pion | 2 | oui | testée |
 | Dérèglement | `renanda-dereglement` | Rare | Sort | 2 | oui | testée |
 | Errol | `renanda-saboteuse` | Rare | Pion | 2 | oui | testée |
@@ -261,8 +278,11 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Ödos - Père des titans | `renanda-leviathan-d-acier` | Épique | Pion | 3 | oui | testée |
 | Piston de mort | `renanda-archiviste-chrono` | Épique | Pion | 3 | oui | testée |
 | Polythéiste | `renanda-savoir-multiple` | Épique | Sort | 3 | oui | testée |
+| Renanda - Reine des Profondeurs | `empereur-renanda-reine-des-profondeurs` | Épique | Empereur | 3 | oui | non testée |
 | Rotas Qhat | `renanda-rotas-qhat` | Épique | Pion | 3 | oui | testée |
 | Rouage sacré | `renanda-rouage-sacre` | Épique | Sort | 3 | oui | testée |
+| Saälafaiïl - La chance et le contrôle | `empereur-saalafaiil-la-chance-et-le-controle` | Épique | Empereur | 3 | oui | non testée |
+| Zemo - le Silence et la Musique | `empereur-zemo-le-silence-ou-la-musique` | Épique | Empereur | 3 | oui | non testée |
 
 ## Récompenses (obtenues par une quête)
 

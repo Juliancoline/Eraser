@@ -68,11 +68,28 @@ let occupe = false;
 interface Ouverture { cle: string; nom: string; famille: Famille; metal: 'parchemin' | 'argent' | 'or'; cartes: { id: string; version: Version | null; nouvelle: boolean }[] }
 let ouverture: Ouverture | null = null;
 let ouvertureVue = '';
+/** Paquet de divinité offert, sans divinité, dont le joueur choisit la divinité avant de l'ouvrir. */
+let aChoisir: number | null = null;
 
 export function entrerBoutique(rerendre: () => void): void {
   rerendreEcran = rerendre;
   message = null;
   ouverture = null;
+  aChoisir = null;
+}
+
+/** Choix de la divinité d'un paquet de divinité offert, juste avant de l'ouvrir. */
+function ecranChoixDivinite(p: PaquetAOuvrir, t: TypePaquet, b: BoutiqueVue): string {
+  return `<div class="bq-ouverture bq-choix-divinite" role="dialog" aria-modal="true" aria-labelledby="bq-choix-titre">
+    <span class="sur-titre">${p.origine === 'cadeau' ? 'Paquet offert' : 'Paquet à ouvrir'}</span>
+    <h2 id="bq-choix-titre">Choisissez la divinité de ce paquet</h2>
+    ${dessinPaquet(t, null, t.nom)}
+    <p>${echapper(t.description.replace(/,? ?choisie à l'achat/, ''))}</p>
+    <div class="bq-divinites grandes" role="group" aria-label="Divinité du paquet">${b.divinites.map((d) =>
+      `<button type="button" class="bq-divinite" data-action="bq-ouvrir" data-id="${p.id}" data-deck="${d.id}"${occupe ? ' disabled' : ''}>${iconeDivinite(d.id, undefined, PARCHEMIN_CLAIR)}<span>${echapper(d.nom)}</span></button>`).join('')}</div>
+    <p class="meta">Le choix est définitif : les 5 cartes viendront de cette divinité (ses Empereurs compris).</p>
+    <div class="actions">${plaqueBouton('Annuler', 'bq-fermer')}</div>
+  </div>`;
 }
 
 // ---------------------------------------------------------------- écran
@@ -99,7 +116,7 @@ function plaqueAOuvrir(pile: PaquetAOuvrir[], b: BoutiqueVue): string {
       ${pile.length > 1 ? `<span class="bq-nombre">× ${pile.length}</span>` : ''}
     </button>
     <span class="bq-a-ouvrir-nom">${echapper(p.nom)}</span>
-    <span class="meta">${origine}</span>
+    <span class="meta">${origine}${t.divinite && !p.divinite ? ' · divinité à choisir' : ''}</span>
   </li>`;
 }
 
@@ -214,7 +231,14 @@ export function ecranBoutique(): string {
     ${titreCentre('Boutique')}
     ${corps}
     <div class="ecran-actions">${boutonRetour()}</div>
-  </main>${ouverture ? ecranOuverture(ouverture, b) : ''}`, { voile: true, retour: ouverture ? '' : retourCoin() });
+  </main>${ouverture ? ecranOuverture(ouverture, b) : ''}${choixHtml(b)}`, { voile: true, retour: ouverture || aChoisir !== null ? '' : retourCoin() });
+}
+
+function choixHtml(b: BoutiqueVue | null): string {
+  if (aChoisir === null || ouverture || !b) return '';
+  const p = b.aOuvrir.find((x) => x.id === aChoisir);
+  const t = p ? b.paquets.find((x) => x.id === p.type) : undefined;
+  return p && t ? ecranChoixDivinite(p, t, b) : '';
 }
 
 // ---------------------------------------------------------------- clics
@@ -246,19 +270,30 @@ export function clicBoutique(el: HTMLElement): boolean {
       const p = b?.aOuvrir.find((x) => x.id === Number(el.dataset.id));
       const t = p ? b!.paquets.find((x) => x.id === p.type) : undefined;
       if (!b || !p || !t) return true;
+      // Paquet de divinité offert : on choisit d'abord sa divinité.
+      const choisie = el.dataset.deck as Deck | undefined;
+      if (t.divinite && !p.divinite && !choisie) {
+        aChoisir = p.id;
+        ouverture = null;
+        rerendreEcran();
+        return true;
+      }
+      const dv = p.divinite ?? choisie ?? null;
+      aChoisir = null;
       occupe = true;
       message = null;
       rerendreEcran();
-      void appeler<{ cartes: Ouverture['cartes']; nom: string; collection: MaCollection; boutique: BoutiqueVue }>('/api/boutique/ouvrir', { id: p.id }).then((r) => {
+      void appeler<{ cartes: Ouverture['cartes']; nom: string; collection: MaCollection; boutique: BoutiqueVue }>('/api/boutique/ouvrir', { id: p.id, ...(choisie ? { divinite: choisie } : {}) }).then((r) => {
         retenirCollection(r.collection);
         retenirBoutique(r.boutique);
-        ouverture = { cle: `paquet-${p.id}`, nom: r.nom, famille: t.divinite && p.divinite ? p.divinite : 'universelles', metal: metalPaquet(t), cartes: r.cartes };
+        ouverture = { cle: `paquet-${p.id}`, nom: r.nom, famille: t.divinite && dv ? dv : 'universelles', metal: metalPaquet(t), cartes: r.cartes };
       }).catch((err: Error) => { message = { texte: err.message, genre: 'erreur' }; ouverture = null; })
         .finally(() => { occupe = false; rerendreEcran(); });
       return true;
     }
     case 'bq-fermer':
       ouverture = null;
+      aChoisir = null;
       rerendreEcran();
       return true;
     default:
@@ -268,8 +303,9 @@ export function clicBoutique(el: HTMLElement): boolean {
 
 /** Échap ferme le paquet ouvert (main.ts ferme d'abord la loupe, si elle est ouverte). */
 export function toucheBoutique(ev: KeyboardEvent): boolean {
-  if (ev.key !== 'Escape' || !ouverture) return false;
+  if (ev.key !== 'Escape' || (!ouverture && aChoisir === null)) return false;
   ouverture = null;
+  aChoisir = null;
   rerendreEcran();
   return true;
 }

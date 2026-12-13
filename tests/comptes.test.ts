@@ -508,6 +508,23 @@ describe('Boutique : écus, paquets, gains (étape 6)', () => {
     expect(b.paquets.map((p: { id: string }) => p.id)).toEqual(REGLES_PAQUETS.paquets.map((p) => p.id));
   });
 
+  it('un paquet de divinité offert se choisit à l\'ouverture : sa divinité est demandée, puis toutes ses cartes en viennent', async () => {
+    const { n } = await compteConfirme('cadeau-divin', DECKS_DEPART[1]!.id);
+    const b = (await n.appel('/api/boutique')).corps;
+    const divins = REGLES_PAQUETS.paquets.filter((p) => p.divinite).map((p) => p.id);
+    const paquet = b.aOuvrir.find((p: { type: string; divinite: string | null }) => divins.includes(p.type) && !p.divinite);
+    if (!paquet) return; // le cadeau du moment n'a pas de paquet de divinité
+    const sans = await n.appel('/api/boutique/ouvrir', { id: paquet.id });
+    expect(sans.statut).toBe(400);
+    expect(sans.corps.raison).toBe('divinite_a_choisir');
+    expect((await n.appel('/api/boutique/ouvrir', { id: paquet.id, divinite: 'universelles' })).statut).toBe(400);
+    const r = await n.appel('/api/boutique/ouvrir', { id: paquet.id, divinite: 'renanda' });
+    expect(r.statut).toBe(200);
+    expect(r.corps.nom).toMatch(/Renanda/);
+    for (const c of r.corps.cartes) expect(MODELES.get(c.id)!.deck).toBe('renanda');
+    expect(r.corps.boutique.aOuvrir.some((p: { id: number }) => p.id === paquet.id)).toBe(false);
+  });
+
   it('refuse un achat sans assez d\'écus, débite le prix et crée les paquets', async () => {
     const { n, pseudo } = await compteConfirme('acheteur', DECKS_DEPART[2]!.id);
     const melange = REGLES_PAQUETS.paquets.find((p) => !p.divinite)!;
@@ -533,7 +550,7 @@ describe('Boutique : écus, paquets, gains (étape 6)', () => {
     const { n } = await compteConfirme('ouvreur', DECKS_DEPART[3]!.id);
     const avant = (await n.appel('/api/collection')).corps.cartes as Record<string, { normal: number }>;
     const [paquet] = (await n.appel('/api/boutique')).corps.aOuvrir;
-    const r = await n.appel('/api/boutique/ouvrir', { id: paquet.id });
+    const r = await n.appel('/api/boutique/ouvrir', { id: paquet.id, divinite: 'hera' }); // divinite : si c'est un paquet de divinité offert
     expect(r.statut).toBe(200);
     const type = REGLES_PAQUETS.paquets.find((p) => p.id === paquet.type)!;
     expect(r.corps.cartes).toHaveLength(type.cartes);
