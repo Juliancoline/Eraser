@@ -37,7 +37,9 @@ import { contexteAudio, jouerSonPaquet, paquetQuiExplose } from './paquet.ts';
 import { appliquerZoom, cacherInfobulle, changerZoom, installerInfobulles, tailleZoomee } from './zoom.ts';
 import type { EtatActif, Famille, OptionsCarte } from './carte.ts';
 import type { Vue, VuePion, VueQuete } from '../moteur/vue.ts';
-import type { Message } from '../serveur/parties.ts';
+import type { LigneChat, Message } from '../serveur/parties.ts';
+import { brancherMiseEnRelation } from './mise-en-relation.ts';
+import { REGLES_EN_LIGNE } from '../moteur/en-ligne.ts';
 
 // ---------------------------------------------------------------- état de la page
 
@@ -92,6 +94,17 @@ let panneau: { genre: 'regles' } | { genre: 'options' } | { genre: 'quetes' } | 
 let bilanLocal: Bilan = bilanVide();
 /** Début du tour en cours, pour le chrono affiché (le temps écoulé ne force pas la fin du tour). */
 let chrono = { cle: '', debut: Date.now() };
+/** Chrono imposé d'une partie trouvée (étape 7) : fin (heure de cette page) et limite donnés par le serveur. */
+let chronoImpose: { fin: number; limite: number; joueur: IdJoueur; genre: string; adverse: boolean } | null = null;
+/** Discussion de la partie en ligne (étape 7) : lignes reçues, onglet de la colonne de gauche, brouillon, messages non lus. */
+const discussion: LigneChat[] = [];
+let ongletGauche: 'actions' | 'discussion' = 'actions';
+let brouillon = '';
+let nonLus = 0;
+/** Messages de l'adversaire masqués (bouton du panneau de discussion), le temps de la partie. */
+let discussionCoupee = false;
+/** « Abandonner » cliqué une première fois : le second clic confirme. */
+let abandonAConfirmer = false;
 
 /** Deck de chaque jeton (data/cartes/jetons.json), pour la bordure de son pion. */
 const FAMILLES_JETONS = new Map<string, Famille>((jetonsBruts as { id: string; deck: string }[])
@@ -173,6 +186,8 @@ async function lire<T>(chemin: string): Promise<T> {
 }
 
 function connecter(s: Session): void {
+  if (session?.code !== s.code) { discussion.length = 0; nonLus = 0; brouillon = ''; ongletGauche = 'actions'; discussionCoupee = false; chronoImpose = null; }
+  abandonAConfirmer = false;
   session = s;
   bac.pour = s.joueur ?? 0;
   bacPose = false;
@@ -400,8 +415,10 @@ function noterEvenements(evenements: Evenement[], apres?: Situes): void {
 }
 
 function recevoir(m: Message): void {
+  chronoImpose = m.chrono ? { fin: Date.now() + m.chrono.restant, limite: m.chrono.limite, joueur: m.chrono.joueur, genre: m.chrono.genre, adverse: m.chrono.adverse } : null;
+  recevoirDiscussion(m);
   if (m.initial) {
-    if (salonAuRetour && m.vue.nombreActions === 0 && !m.vue.resultat) salonOuvert = true;
+    if (salonAuRetour && m.vue.nombreActions === 0 && !m.vue.resultat && !m.trouvee) salonOuvert = true;
     salonAuRetour = false;
     journal.length = 0;
     oublierLieux();
@@ -1016,6 +1033,7 @@ function rendre(): void {
     return;
   }
   const v = message.vue;
+  if (salonOuvert && message.trouvee) salonOuvert = false;
   if (salonOuvert && !session.local) {
     if (v.nombreActions > 0 || v.resultat) salonOuvert = false;
     else {
@@ -1027,12 +1045,15 @@ function rendre(): void {
   const ind = indications(v);
   const bas: IdJoueur = session.joueur ?? 0;
   pointDeVueRendu = session.joueur;
+  // Le champ de la discussion garde la main et le curseur malgré le rendu complet de la page.
+  const champ = document.activeElement instanceof HTMLInputElement && document.activeElement.classList.contains('chat-champ') ? document.activeElement : null;
+  const curseur = champ ? [champ.selectionStart ?? brouillon.length, champ.selectionEnd ?? brouillon.length] as const : null;
   const monTour = !v.resultat && session.joueur !== null && (v.decision ? v.decision.joueur : v.joueurActif) === session.joueur;
   app.innerHTML = `
     <div class="partie${monTour ? ' mon-tour' : ''}${bacPose ? ' pose-bac' : ''}">
       <header class="barre-adverse">${rendreJoueur(v, autre(bas))}${rendreEtat(v)}${rendreOutils(v)}</header>
       ${rendreMainAdverse(v, autre(bas))}
-      <aside class="colonne gauche${journalOuvert ? ' journal-ouvert' : ''}">${rendreDetail(v)}${rendreDernieresActions()}</aside>
+      <aside class="colonne gauche${journalOuvert ? ' journal-ouvert' : ''}${ongletGauche === 'discussion' && avecDiscussion() ? ' discussion-ouverte' : ''}">${rendreDetail(v)}${rendreColonneBas(v)}</aside>
       <section class="centre"><div class="cadre-table${vuePlateau.z > 1 ? ' zoome' : ''}"><div class="table"${vuePlateau.z > 1 ? ` style="transform:${transformPlateau()}"` : ''}>${rendreTable(v, ind)}</div>${rendreZoomPlateau()}</div></section>
       <aside class="colonne droite">${rendreBlocRessources(v, autre(bas))}<div class="milieu-droite">${rendreRail(v)}${rendrePiles(v)}${rendreCimetieres(v)}</div>${rendreBlocRessources(v, bas)}</aside>
       <footer class="barre-joueur">${rendreJoueur(v, bas)}${rendreMain(v)}${rendreTour(v)}</footer>
@@ -1042,6 +1063,12 @@ function rendre(): void {
     ${rendreBandeau(v)}
     ${rendrePanneau(v)}`;
   apresRendu();
+  const fil = app.querySelector<HTMLElement>('.chat-fil');
+  if (fil) fil.scrollTop = fil.scrollHeight;
+  if (curseur) {
+    const nouveau = app.querySelector<HTMLInputElement>('.chat-champ');
+    if (nouveau) { nouveau.focus({ preventScroll: true }); nouveau.setSelectionRange(curseur[0], curseur[1]); }
+  }
 }
 
 declare const __VERSION__: string;
@@ -1112,10 +1139,12 @@ function rendreOutils(v: Vue): string {
       <button class="bouton petit" data-action="exporter">Exporter un fichier</button>
       <label class="bouton petit">Charger un fichier<input type="file" accept=".json,application/json" data-action="importer" hidden></label>`
       : `<button class="bouton petit" data-action="copier" data-lien="${echapper(lien)}">Copier le lien · ${echapper(session!.code)}</button>`,
+    !local && moi !== null && !v.resultat && message!.sieges[1]
+      ? `<button class="bouton petit abandon${abandonAConfirmer ? ' a-confirmer' : ''}" data-action="abandonner" data-info="${abandonAConfirmer ? 'Cliquez encore pour abandonner : votre adversaire gagne la partie.' : 'Abandonner la partie : votre adversaire la gagne. Un second clic confirme.'}">${abandonAConfirmer ? 'Confirmer l\'abandon ?' : 'Abandonner'}</button>` : '',
     `<button class="bouton petit" data-action="${local ? 'quitter-local' : 'menu-en-ligne'}">Menu principal</button>`,
   ].filter(Boolean).join('');
   return `<div class="outils-partie">${annuler}
-    <details class="menu-deroulant"><summary class="bouton petit discret" aria-label="Menu de la partie">☰ Menu</summary><div class="menu plaque">${entrees}</div></details></div>`;
+    <details class="menu-deroulant"${abandonAConfirmer ? ' open' : ''}><summary class="bouton petit discret" aria-label="Menu de la partie">☰ Menu</summary><div class="menu plaque">${entrees}</div></details></div>`;
 }
 
 /** Nom d'un camp vu de l'écran : « Vous », « Adversaire », ou « Joueur n » (sur cet écran ou en spectateur). */
@@ -1158,7 +1187,8 @@ function rendreJoueur(v: Vue, j: IdJoueur): string {
   const actif = !v.resultat && v.joueurActif === j && v.phase !== 'placement';
   const effets = v.modificateurs.filter((m) => 'joueur' in m.cible && m.cible.joueur === j).length;
   return `<section class="portrait ${campDe(j)}${actif ? ' actif' : ''}" data-joueur="${j}">
-    <span class="identite"><i class="matiere ${matiere(j)}" data-info="${nomCamp(j)} : pions à l'intérieur ${j === 0 ? "d'ivoire" : "d'ébène"}."></i><strong>${pseudoDe(j) ? `${echapper(pseudoDe(j)!)}${j === session!.joueur ? ' <span class="meta">(vous)</span>' : ''}` : nomCamp(j)}</strong>${v.premierJoueur === j && v.tour ? '<span class="meta">1er joueur</span>' : ''}</span>
+    <span class="identite"><i class="matiere ${matiere(j)}" data-info="${nomCamp(j)} : pions à l'intérieur ${j === 0 ? "d'ivoire" : "d'ébène"}."></i><strong>${pseudoDe(j) ? j === session!.joueur ? `${echapper(pseudoDe(j)!)} <span class="meta">(vous)</span>`
+      : `<button type="button" class="lien pseudo" data-action="profil" data-pseudo="${echapper(pseudoDe(j)!)}" data-info="Voir le profil de ${echapper(pseudoDe(j)!)} : parties, victoires.">${echapper(pseudoDe(j)!)}</button>` : nomCamp(j)}</strong>${message?.trouvee && !session!.local ? '<span class="meta cote" data-info="Cote du classement : les parties classées arrivent prochainement.">Non classé</span>' : ''}${v.premierJoueur === j && v.tour ? '<span class="meta">1er joueur</span>' : ''}</span>
     ${rendreRessources(v, j)}
     ${campDe(j) === 'lui' || session!.joueur === null ? `<span class="compte-main" data-info="Cartes en main.">${r.tailleMain} carte${r.tailleMain > 1 ? 's' : ''}</span>` : ''}
     ${effets ? `<span class="puce effets" data-info="${echapper(texteModificateurs(v, { joueur: j }))}">${effets} effet${effets > 1 ? 's' : ''} en cours</span>` : ''}
@@ -1292,13 +1322,25 @@ function boutonAttente(v: Vue): string {
   return `<button class="bouton-tour attente" ${action ? `data-action="${action}"` : 'disabled'}>${libelle}</button>`;
 }
 
+/** Infobulle du chrono imposé : qui joue, combien de temps, ce qui arrive à zéro. */
+function texteChronoImpose(c: NonNullable<typeof chronoImpose>): string {
+  const moi = session?.joueur ?? null;
+  const qui = c.joueur === moi ? 'Votre temps' : `Temps de ${pseudoDe(c.joueur) ?? 'votre adversaire'}`;
+  const quoi = c.genre === 'placement' ? 'pour placer ses Empereurs' : c.genre === 'mulligan' ? 'pour garder sa main ou en changer' : c.adverse ? 'pour répondre au choix demandé' : 'pour ce tour';
+  const suite = c.genre === 'placement' ? 'les Empereurs sont placés d\'office' : c.genre === 'mulligan' ? 'la main est gardée' : c.adverse ? 'la première option est choisie' : `le tour se termine tout seul ; après ${REGLES_EN_LIGNE.chrono.tours_manques_abandon} tours de suite finis ainsi, la partie est perdue par abandon`;
+  return `${qui} ${quoi} : ${c.limite} secondes, imposé dans les parties trouvées. À zéro, ${suite}.`;
+}
+
 /** Coin bas droit : déplacements restants (losanges), actifs restants, chrono, bouton « Piocher » ou « Fin du tour ». */
 function rendreTour(v: Vue): string {
   const moi = session!.joueur;
   const r = restant(v);
   const camp = campDe(v.decision?.joueur ?? v.joueurActif);
   const limite = v.options.chronoSecondes;
-  const chronoHtml = limite && !v.resultat && v.tour ? `<span class="chrono" data-limite="${limite}" data-debut="${chrono.debut}" data-info="Temps par tour : ${limite} secondes. Le temps écoulé est signalé, il ne met pas fin au tour."><span class="temps"></span></span>` : '';
+  const ci = chronoImpose;
+  const chronoHtml = ci && !v.resultat
+    ? `<span class="chrono impose${ci.joueur === moi ? ' a-moi' : ''}" data-limite="${ci.limite}" data-debut="${ci.fin - ci.limite * 1000}" data-impose="1" data-info="${echapper(texteChronoImpose(ci))}"><span class="temps"></span></span>`
+    : limite && !v.resultat && v.tour ? `<span class="chrono" data-limite="${limite}" data-debut="${chrono.debut}" data-info="Temps par tour : ${limite} secondes. Le temps écoulé est signalé, il ne met pas fin au tour."><span class="temps"></span></span>` : '';
   if (!r) {
     // Pas à vous d'agir : l'état de la partie, sans bouton actif (les choix à faire s'affichent en grand ailleurs).
     const info = moi === null || v.joueurActif !== moi || v.attente || !message!.sieges[1] ? consigne(v) : '';
@@ -1612,7 +1654,15 @@ function donneesFin(v: Vue): DonneesFin {
   const neutre = session!.local || moi === null;
   // La phrase de la charte quand un vrai Empereur est tombé ; sinon la raison donnée par le moteur (abandon, nulle).
   const efface = r.vainqueur !== null && /vrai Empereur adverse/.test(r.raison);
-  const texte = !efface ? r.raison : neutre ? `Le véritable Empereur du joueur ${autre(r.vainqueur!) + 1} a été effacé.`
+  const abandon = r.vainqueur !== null && /^Abandon/.test(r.raison);
+  const parTemps = /chrono/.test(r.raison);
+  const perdant = r.vainqueur === null ? null : autre(r.vainqueur);
+  const nomPerdant = perdant === null ? '' : pseudoDe(perdant) ?? `le joueur ${perdant + 1}`;
+  const texte = abandon
+    ? neutre ? `Abandon de ${nomPerdant}${parTemps ? ' : trop de tours finis par le chrono' : ''}.`
+      : r.vainqueur === moi ? `Victoire par abandon : ${parTemps ? `${nomPerdant} a laissé le chrono finir ${REGLES_EN_LIGNE.chrono.tours_manques_abandon} tours de suite` : `${nomPerdant} a abandonné`}.`
+        : parTemps ? `Défaite par abandon : le chrono a fini ${REGLES_EN_LIGNE.chrono.tours_manques_abandon} de vos tours de suite.` : 'Vous avez abandonné la partie.'
+    : !efface ? r.raison : neutre ? `Le véritable Empereur du joueur ${autre(r.vainqueur!) + 1} a été effacé.`
     : r.vainqueur === moi ? 'Le véritable Empereur adverse a été effacé.' : 'Votre véritable Empereur a été effacé.';
   return {
     issue: r.vainqueur === null ? 'nulle' : neutre ? 'neutre' : r.vainqueur === moi ? 'victoire' : 'defaite',
@@ -1834,6 +1884,59 @@ function rendreDernieresActions(): string {
   const lignes = journal.map((l, i) => ({ l, i })).filter((z) => !z.l.tour).slice(-3);
   return `<section class="dernieres-actions"><h2 class="titre-colonne">Dernières actions <button class="lien" data-action="basculer-journal">Tout voir</button></h2>
     <div class="journal">${lignes.length ? lignes.map((z, k) => html(z.l, z.i, k === lignes.length - 1 ? 'recente' : '')).join('') : '<p class="meta">La partie commence.</p>'}</div></section>`;
+}
+
+// ---------------------------------------------------------------- discussion (étape 7)
+
+/** La discussion existe dans les parties en ligne (pas « Jouer seul »). */
+const avecDiscussion = () => !!session && !session.local;
+
+/** Lignes reçues : toutes dans un message initial, sinon les nouvelles ; une ligne de l'adversaire s'annonce. */
+function recevoirDiscussion(m: Message): void {
+  if (!m.chat) return;
+  if (m.initial) { discussion.splice(0, discussion.length, ...m.chat); return; }
+  for (const l of m.chat) {
+    discussion.push(l);
+    if (l.joueur === session?.joueur || discussionCoupee) continue;
+    if (ongletGauche !== 'discussion') {
+      nonLus++;
+      notifier(`${pseudoDe(l.joueur) ?? nomCamp(l.joueur)} : ${l.texte}`);
+    }
+  }
+  if (discussion.length > REGLES_EN_LIGNE.discussion.messages_gardes) discussion.splice(0, discussion.length - REGLES_EN_LIGNE.discussion.messages_gardes);
+}
+
+async function envoyerDiscussion(): Promise<void> {
+  const texte = brouillon.trim();
+  if (!texte || !session?.jeton) return;
+  try {
+    await requete(`/api/parties/${session.code}/chat`, { jeton: session.jeton, texte });
+    brouillon = '';
+    const champ = app.querySelector<HTMLInputElement>('.chat-champ');
+    if (champ) champ.value = '';
+  } catch (err) { notifier((err as Error).message); }
+}
+
+/** Bas de la colonne de gauche : les dernières actions, et en ligne un onglet « Discussion ». */
+function rendreColonneBas(v: Vue): string {
+  if (!avecDiscussion()) return rendreDernieresActions();
+  const onglets = `<nav class="onglets-gauche" role="tablist">
+    <button type="button" role="tab" class="onglet${ongletGauche === 'actions' ? ' actif' : ''}" aria-selected="${ongletGauche === 'actions'}" data-action="onglet-gauche" data-onglet="actions">Dernières actions</button>
+    <button type="button" role="tab" class="onglet${ongletGauche === 'discussion' ? ' actif' : ''}" aria-selected="${ongletGauche === 'discussion'}" data-action="onglet-gauche" data-onglet="discussion">Discussion${nonLus ? ` <span class="non-lus" aria-label="${nonLus} message${nonLus > 1 ? 's' : ''} non lu${nonLus > 1 ? 's' : ''}">${nonLus}</span>` : ''}</button>
+  </nav>`;
+  if (ongletGauche === 'actions') return `<div class="bas-gauche">${onglets}${rendreDernieresActions()}</div>`;
+  const moi = session!.joueur;
+  const lignes = discussion.filter((l) => !(discussionCoupee && l.joueur !== moi));
+  const qui = (j: IdJoueur) => echapper(j === moi ? 'Vous' : pseudoDe(j) ?? nomCamp(j));
+  const heure = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  const fil = lignes.length
+    ? lignes.map((l) => `<p class="ligne-chat ${l.joueur === moi ? 'moi' : 'lui'}"><b>${qui(l.joueur)}</b> <span class="meta">${heure(l.le)}</span><br>${echapper(l.texte)}</p>`).join('')
+    : `<p class="meta">${discussionCoupee ? 'Les messages de votre adversaire sont masqués.' : 'Aucun message pour l\'instant.'}</p>`;
+  const formulaire = moi === null ? '<p class="meta">Les spectateurs lisent la discussion sans y écrire.</p>'
+    : `<form class="chat-form" autocomplete="off"><input class="chat-champ" type="text" maxlength="${REGLES_EN_LIGNE.discussion.longueur_max}" placeholder="Écrire à ${echapper(pseudoDe(autre(moi)) ?? 'votre adversaire')}…" value="${echapper(brouillon)}" aria-label="Message"><button type="submit" class="bouton petit">Envoyer</button></form>
+      <button type="button" class="lien couper" data-action="couper-discussion">${discussionCoupee ? 'Afficher les messages de l\'adversaire' : 'Masquer les messages de l\'adversaire'}</button>`;
+  void v;
+  return `<div class="bas-gauche">${onglets}<section class="discussion" aria-label="Discussion"><div class="chat-fil" aria-live="polite">${fil}</div>${formulaire}</section></div>`;
 }
 
 // ---------------------------------------------------------------- quêtes
@@ -2155,7 +2258,8 @@ app.addEventListener('click', (ev) => {
   if (clicEcran(t, rendre)) return;
   // Le menu de la partie se referme dès qu'on clique ailleurs que sur son bouton.
   const menu = app.querySelector<HTMLDetailsElement>('.menu-deroulant[open]');
-  if (menu && !t.closest('.menu-deroulant summary')) menu.open = false;
+  if (menu && !t.closest('.menu-deroulant summary') && !t.closest('[data-action="abandonner"]')) menu.open = false;
+  if (abandonAConfirmer && !t.closest('[data-action="abandonner"]')) abandonAConfirmer = false;
   // Carte lue à gauche : un clic hors d'un actif ou d'un niveau l'affiche en très grand.
   const lue = t.closest<HTMLElement>('.fente-carte .carte-jeu');
   if (lue && !t.closest('[data-action]')) return ouvrirLoupe(lue);
@@ -2170,6 +2274,7 @@ function quitterPartie(): void {
   source?.close(); source = null;
   session = null; message = null; etatLocal = null; journal.length = 0;
   salonOuvert = false; salonAuRetour = false; panneau = null; selection = null; bacPose = false;
+  chronoImpose = null; abandonAConfirmer = false;
   history.replaceState(null, '', location.pathname);
   allerA('menu');
   envoyerSeul();
@@ -2196,6 +2301,20 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
       } catch (err) { notifier((err as Error).message); }
       return;
     }
+    case 'abandonner': {
+      if (!abandonAConfirmer) {
+        abandonAConfirmer = true;
+        rendre();
+        clearTimeout((traiterClic as unknown as { t?: number }).t);
+        (traiterClic as unknown as { t?: number }).t = window.setTimeout(() => { if (abandonAConfirmer) { abandonAConfirmer = false; if (session) rendre(); } }, 5000);
+        return;
+      }
+      abandonAConfirmer = false;
+      await envoyer({ type: 'abandonner' });
+      return;
+    }
+    case 'onglet-gauche': ongletGauche = d.onglet === 'discussion' ? 'discussion' : 'actions'; if (ongletGauche === 'discussion') nonLus = 0; rendre(); return;
+    case 'couper-discussion': discussionCoupee = !discussionCoupee; rendre(); return;
     case 'regler-chrono': return reglerPartie({ chronoSecondes: d.secondes ? Number(d.secondes) : null });
     case 'regler-bac': return reglerPartie({ bacASable: !message?.vue.options.bacASable });
     case 'lancer-partie': salonOuvert = false; rendre(); return;
@@ -2374,8 +2493,9 @@ app.addEventListener('change', (ev) => {
 });
 
 app.addEventListener('input', (ev) => {
-  if (saisieEcran(ev, rendre)) return;
   const el = ev.target as HTMLInputElement;
+  if (el.classList.contains('chat-champ')) { brouillon = el.value; return; }
+  if (saisieEcran(ev, rendre)) return;
   if (el.dataset.champ === 'bac-pv') bac.pv = Math.max(1, Math.trunc(Number(el.value) || 1));
   if (el.dataset.champ === 'bac-quantite') bac.quantite = Math.trunc(Number(el.value) || 0);
 });
@@ -3558,7 +3678,7 @@ function battreChrono(): void {
   el.classList.toggle('presse', reste > 0 && reste <= 15);
   el.classList.toggle('ecoule', reste === 0);
   const s = Math.ceil(reste);
-  el.querySelector('.temps')!.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  el.querySelector('.temps')!.textContent = reste === 0 && el.dataset.impose ? 'Temps écoulé' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 setInterval(battreChrono, 500);
 
@@ -3608,6 +3728,7 @@ async function importer(fichier: File): Promise<void> {
 app.addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const form = ev.target as HTMLFormElement;
+  if (form.classList.contains('chat-form')) return void envoyerDiscussion();
   if (soumissionEcran(form)) return;
   const code = String(new FormData(form).get('code') ?? '').trim().toUpperCase();
   if (code) await ouvrir(code);
@@ -3665,6 +3786,12 @@ async function ouvrir(code: string): Promise<void> {
     else retourMenu(texte);
   }
 }
+
+brancherMiseEnRelation({
+  rerendre: () => { if (!session) rendre(); },
+  // Partie trouvée : droit au plateau (placement des Empereurs), sans passer par le salon.
+  ouvrirPartie: (s) => { allerA('menu'); salonOuvert = false; salonAuRetour = false; journal.length = 0; actualiserParties(); connecter(s); },
+});
 
 appliquerZoom();
 installerInfobulles();

@@ -334,7 +334,7 @@ export function dosHtml(famille: Famille | null, o: { largeur?: string; classes?
   const style = o.largeur ? ` style="--l:${o.largeur}"` : '';
   const f = famille ?? 'universelles';
   // Le dos « neutre » est celui du joueur, sans couleur de divinité (deck et main de l'adversaire, étape 7).
-  const nom = f === 'neutre' ? 'ERASER' : f === 'universelles' ? 'Universelles' : NOMS_DECKS[f];
+  const nom = f === 'neutre' ? 'Game card' : f === 'universelles' ? 'Universelles' : NOMS_DECKS[f];
   return `<div class="dos-carte deck-${f} ${(o.classes ?? []).join(' ')}"${style}>${dosSvg(f, nom)}<span class="grain"></span></div>`;
 }
 

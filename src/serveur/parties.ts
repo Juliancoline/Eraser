@@ -326,7 +326,9 @@ export class Parties {
     if (!p.jetons[1]) throw new ErreurAcces(409, "En attente du second joueur.");
     let r: Resolution;
     try {
-      r = appliquer(p.etat, { ...action, joueur } as Action);
+      // Le motif « temps » d'un abandon n'est donné que par le chrono du serveur.
+      const { motif: _motif, ...sansMotif } = action as Action & { motif?: unknown };
+      r = appliquer(p.etat, { ...(action.type === 'abandonner' ? sansMotif : action), joueur } as Action);
     } catch (err) {
       if (err instanceof ErreurRegle) throw new ErreurAcces(400, err.message);
       throw err;

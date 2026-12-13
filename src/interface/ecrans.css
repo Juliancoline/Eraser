@@ -858,3 +858,47 @@ body.md-glisse, body.md-glisse * { cursor: grabbing !important; }
   .bq-type { grid-template-columns: 6rem 1fr; }
 }
 @keyframes bq-apparaitre { from { opacity: 0; } }
+
+/* ------------------------------------------------------------------ trouver un adversaire (étape 7) */
+.trouver .ecran-panneau { width: min(46rem, 94vw); padding: 1.6rem 2.4rem 1.3rem; }
+.file-types { display: flex; flex-wrap: wrap; gap: .6rem; margin: .55rem 0 .9rem; }
+.file-type { flex-direction: column; align-items: flex-start; gap: .1rem; padding: .5em 1.1em; border-radius: 8px; font-family: var(--police-titre); font-size: 1.05rem; letter-spacing: .05em; }
+.file-type .meta { font-family: var(--police-texte); font-size: .85rem; letter-spacing: 0; font-style: italic; }
+.file-type:disabled { color: var(--ui-texte-desactive); border-style: dashed; cursor: not-allowed; }
+.file-regles { margin: 0; }
+.file-panneau:not(.choix) { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .55rem; padding-block: 2rem; }
+.file-titre { margin: 0; font-family: var(--police-titre); font-size: 1.5rem; letter-spacing: .08em; color: var(--ui-or-clair); }
+.file-temps { margin: 0; font-size: 1.15rem; }
+.file-temps b { font-weight: 700; font-feature-settings: 'lnum'; font-variant-numeric: tabular-nums; color: var(--ui-or-clair); }
+/* Sablier : un anneau d'or qui tourne lentement. */
+.file-sablier { width: 3.4rem; height: 3.4rem; border-radius: 50%; border: 2px solid var(--filet-doux); border-top-color: var(--ui-or); border-right-color: var(--ui-or); animation: file-tourne 1.6s linear infinite; }
+@keyframes file-tourne { to { transform: rotate(360deg); } }
+.trouve-panneau { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .9rem; padding-block: 1.6rem; }
+.trouve-panneau > .sur-titre { font-size: 1.35rem; color: var(--ui-or-clair); }
+.trouve-duel { display: flex; align-items: center; justify-content: center; gap: 2.2rem; flex-wrap: wrap; }
+.trouve-joueur { display: flex; flex-direction: column; align-items: center; gap: .45rem; animation: trouve-arrive .6s var(--aisance) both; }
+.trouve-joueur:not(.soi) { animation-delay: .25s; }
+@keyframes trouve-arrive { from { opacity: 0; transform: translateY(.8rem) scale(.96); } }
+.trouve-nom { font-family: var(--police-titre); font-size: 1.3rem; letter-spacing: .06em; color: var(--ui-texte); }
+.trouve-nom .lien { font-family: var(--police-titre); font-style: normal; font-size: 1.3rem; letter-spacing: .06em; color: var(--ui-or-clair); text-decoration: underline dotted var(--filet); text-underline-offset: .2em; }
+.trouve-cote { font-size: .95rem; font-style: italic; color: var(--ui-texte-secondaire); }
+.trouve-contre { font-family: var(--police-titre); font-size: 1.1rem; letter-spacing: .2em; color: var(--ui-texte-secondaire); }
+.trouve-depart { margin: 0; font-size: 1.15rem; }
+.trouve-depart b { font-weight: 700; font-feature-settings: 'lnum'; color: var(--ui-or-clair); font-size: 1.4rem; }
+.menu-parties .lien { font-size: inherit; color: var(--ui-texte-secondaire); text-decoration: underline dotted var(--filet); text-underline-offset: .18em; }
+.salon-nom .lien { font-family: inherit; font-style: normal; font-size: inherit; letter-spacing: inherit; color: var(--ui-or-clair); text-decoration: underline dotted var(--filet); text-underline-offset: .2em; }
+
+/* ------------------------------------------------------------------ fiche du profil d'un joueur (étape 7) */
+.profil-voile { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(8, 6, 5, .72); animation: profil-voile .2s ease both; }
+@keyframes profil-voile { from { opacity: 0; } }
+.profil-fiche { width: min(24rem, 92vw); padding: 1.4rem 1.6rem 1.2rem; display: flex; flex-direction: column; gap: .8rem; animation: trouve-arrive .3s var(--aisance) both; }
+.profil-entete { display: flex; align-items: center; gap: 1rem; }
+.profil-pseudo { font-size: 1.6rem; letter-spacing: .06em; }
+.profil-cote { margin: .1rem 0 0; font-style: italic; color: var(--ui-texte-secondaire); }
+.profil-chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; margin: 0; text-align: center; }
+.profil-chiffres div { padding: .45rem .2rem; border: 1px solid var(--filet-doux); border-radius: 6px; background: rgba(0, 0, 0, .2); }
+.profil-chiffres dt { font-family: var(--police-titre); font-size: .78rem; letter-spacing: .08em; color: var(--ui-texte-secondaire); }
+.profil-chiffres dd { margin: .15rem 0 0; font-weight: 700; font-size: 1.35rem; font-feature-settings: 'lnum'; color: var(--ui-or-clair); }
+.profil-details { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: .15rem; }
+.profil-fiche > .meta { margin: 0; font-size: .85rem; }
+.profil-fiche > .bouton { align-self: flex-end; }

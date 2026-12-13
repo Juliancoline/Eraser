@@ -773,3 +773,30 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 }
 /* Les deux decks des joueurs, l'adversaire en haut. */
 .pioches .piles.deux { grid-template-columns: minmax(0, 7.2rem); justify-content: center; gap: 1.6rem; }
+
+/* ------------------------------------------------------------------ parties en ligne (étape 7) : discussion, abandon, chrono imposé */
+.bas-gauche { width: min(21rem, 100%); flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.bas-gauche .dernieres-actions { width: 100%; }
+.bas-gauche .dernieres-actions .titre-colonne { display: none; }
+.onglets-gauche { display: flex; gap: 1rem; margin: 0 0 .6rem; border-bottom: 1px solid var(--filet-doux); }
+.onglets-gauche .onglet { background: none; border: 0; padding: 0 0 .35rem; margin-bottom: -1px; border-bottom: 2px solid transparent; font-family: var(--police-titre); font-size: .95rem; letter-spacing: .14em; color: var(--ui-texte-desactive); transition: color .15s ease, border-color .15s ease; }
+.onglets-gauche .onglet:hover { color: var(--ui-texte); }
+.onglets-gauche .onglet.actif { color: var(--ui-texte-secondaire); border-bottom-color: var(--ui-or); }
+.non-lus { display: inline-grid; place-items: center; min-width: 1.2rem; height: 1.2rem; padding: 0 .3rem; margin-left: .3rem; border-radius: 999px; background: var(--hera); color: var(--ui-texte-sur-bronze); font-family: var(--police-texte); font-weight: 700; font-size: .78rem; letter-spacing: 0; animation: battre 1.4s ease-in-out 2; }
+.discussion { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: .5rem; }
+.chat-fil { flex: 1 1 0; min-height: 3rem; overflow-y: auto; display: flex; flex-direction: column; gap: .4rem; padding-right: .35rem; }
+.ligne-chat { margin: 0; padding: .3rem .55rem; border-radius: 6px; line-height: 1.25; font-size: .95rem; overflow-wrap: anywhere; background: rgba(0, 0, 0, .22); border-left: 2px solid var(--filet-doux); }
+.ligne-chat.moi { border-left-color: var(--ui-or); }
+.ligne-chat b { font-family: var(--police-titre); font-weight: 400; letter-spacing: .05em; color: var(--ui-or-clair); }
+.ligne-chat .meta { font-size: .78rem; }
+.chat-form { display: flex; gap: .4rem; }
+.chat-champ { flex: 1; min-width: 0; font-family: var(--police-texte); font-size: .95rem; }
+.discussion .couper { align-self: flex-start; font-size: .8rem; }
+.colonne.gauche.discussion-ouverte .fente-carte { --l-fente: min(11rem, 100%); }
+.portrait .identite .lien.pseudo { font-family: var(--police-titre); font-style: normal; font-size: inherit; letter-spacing: inherit; color: var(--ui-texte); text-decoration: underline dotted var(--filet); text-underline-offset: .22em; }
+.portrait .identite .lien.pseudo:hover { color: var(--ui-or-clair); }
+.portrait .identite .cote { font-style: italic; }
+.menu .bouton.abandon { color: var(--hera-clair); }
+.menu .bouton.abandon.a-confirmer { background: var(--hera-fonce); color: var(--ui-texte-sur-bronze); border-color: var(--hera-clair); }
+.chrono.impose .temps { font-size: 1.02rem; }
+.chrono.impose.ecoule .temps { font-size: .62rem; line-height: 1; text-align: center; padding: 0 .3rem; }
