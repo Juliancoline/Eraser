@@ -1022,7 +1022,7 @@
     "statut": "a_relire",
     "empreinte": "cc47d946",
     "mots_cles": [],
-    "question": "« Au début de votre deuxième prochain tour » : interprétation retenue, son propriétaire gagne au début du deuxième de ses tours qui suivent l'arrivée de Désespoir (pas le prochain, celui d'après), si Désespoir est encore sur le plateau et n'a pas été réduit au silence. L'adversaire a donc deux tours pour l'éliminer.",
+    "question": "« Au début de votre deuxième prochain tour » : interprétation retenue, son propriétaire gagne au début du deuxième de ses tours qui suivent l'arrivée de Désespoir (pas le prochain, celui d'après), si Désespoir est encore sur le plateau et n'a pas été réduit au silence. L'adversaire a donc deux tours pour l'éliminer. Pris par Possession, il compte ses tours depuis la prise (audit du 13/12/2026).",
     "capacites": [
       {
         "declencheur": "debut_tour",

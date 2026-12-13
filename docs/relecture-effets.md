@@ -12,8 +12,8 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 | Renanda | 54 | 32 | 21 | 1 |
 | Universelles | 16 | 13 | 3 | 0 |
 | Récompenses | 2 | 0 | 2 | 0 |
-| Empereurs | 13 | 10 | 3 | 0 |
-| **Total** | **247** | **182** | **59** | **6** |
+| Empereurs | 12 | 9 | 3 | 0 |
+| **Total** | **246** | **181** | **59** | **6** |
 
 Erreurs de vérification : 0. Textes modifiés depuis la traduction : 0.
 
@@ -132,7 +132,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 - **Meerymah, tueuse de dieu** (Épique, Pion) — « Passif : Camouflage, Bouclier, Rapide. / Passif : quand ce pion élimine un pion adverse, il peut se déplacer et attaquer de nouveau. »  
   Le texte n'a plus de plafond (l'ancienne limite de 2 éliminations par tour a disparu). Interprétation retenue : chaque fois qu'elle élimine un pion adverse (un Faux-Empereur compte, pas un bâtiment de la rangée), elle gagne ce tour un déplacement et une attaque de plus, sans limite ; ce déplacement ne compte pas dans la limite de pions déplacés. Sa portée L attaque à un saut de cavalier, par-dessus les pions (réponse du 12/12/2026).
 - **Désespoir** (Épique, Pion) — « Passif : vous gagnez la partie au début de votre deuxième prochain tour. »  
-  « Au début de votre deuxième prochain tour » : interprétation retenue, son propriétaire gagne au début du deuxième de ses tours qui suivent l'arrivée de Désespoir (pas le prochain, celui d'après), si Désespoir est encore sur le plateau et n'a pas été réduit au silence. L'adversaire a donc deux tours pour l'éliminer.
+  « Au début de votre deuxième prochain tour » : interprétation retenue, son propriétaire gagne au début du deuxième de ses tours qui suivent l'arrivée de Désespoir (pas le prochain, celui d'après), si Désespoir est encore sur le plateau et n'a pas été réduit au silence. L'adversaire a donc deux tours pour l'éliminer. Pris par Possession, il compte ses tours depuis la prise (audit du 13/12/2026).
 - **Rotas Qhat** (Épique, Pion) — « Passif : Blindé. / Passif : chaque fois qu'un Empereur adverse se déplace, ce pion avance de 1 case vers lui. »  
   « Avance d'une case pour chaque déplacement des Empereurs adverses » : interprétation retenue : chaque fois qu'un Empereur adverse se déplace (par son joueur ou par un effet, même pendant votre tour), Rotas Qhat avance de 1 case vers lui, en ligne droite ou en diagonale, s'il n'est pas bloqué. Faut-il plutôt avancer vers le camp adverse ?
 - **Errol** (Rare, Pion) — « Passif : peut utiliser son actif 2 fois par tour. / Actif : posez 1 piège Bombe. »  

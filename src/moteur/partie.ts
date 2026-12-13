@@ -255,9 +255,14 @@ export function aVoyance(e: Etat, j: IdJoueur): boolean {
   return sourcesVoyance(e, j) > 0;
 }
 
-/** Nombre de pions et de bâtiments de ce joueur qui ont Voyance (chacun ajoute une carte au choix). */
+/**
+ * Nombre de sources de Voyance de ce joueur (chacune ajoute une carte au choix) : ses pions et ses bâtiments qui ont
+ * Voyance, ses Empereurs comptant pour une seule source (Naäs donne Voyance à ses deux Empereurs : c'est une source,
+ * pas deux ; audit du 13/12/2026, à confirmer par Julian).
+ */
 export function sourcesVoyance(e: Pick<Etat, 'pions' | 'batiments'>, j: IdJoueur): number {
-  return e.pions.filter((p) => p.proprietaire === j && aMotCle(p, 'Voyance')).length
+  const pions = e.pions.filter((p) => p.proprietaire === j && aMotCle(p, 'Voyance'));
+  return pions.filter((p) => !p.empereur).length + (pions.some((p) => p.empereur) ? 1 : 0)
     + e.batiments.filter((b) => b.proprietaire === j && modele(b.modele).motsCles.includes('Voyance')).length;
 }
 

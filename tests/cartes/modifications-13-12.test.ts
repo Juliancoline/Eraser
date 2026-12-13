@@ -3,8 +3,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { modele } from '../../src/moteur/cartes.ts';
-import { tailleMainMaxDe } from '../../src/moteur/derive.ts';
-import { appliquer, casesDePose, ciblesPossibles, deplacementsPossibles, raisonNePeutPasAttaquer } from '../../src/moteur/partie.ts';
+import { recalculer as recalculerEtat, tailleMainMaxDe } from '../../src/moteur/derive.ts';
+import { appliquer, cartesAPiocher, casesDePose, ciblesPossibles, deplacementsPossibles, raisonNePeutPasAttaquer } from '../../src/moteur/partie.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Etat, IdJoueur } from '../../src/moteur/types.ts';
 import { appliquerEffets, choisir, donnerCarte, fixerStats, jouer, option, pion, poser, positionVide, TEMOIN } from '../aide.ts';
@@ -260,6 +260,14 @@ describe('Empereurs du 13/12/2026', () => {
     const n = empereur(e, 0, 'empereur-naas-gardienne-de-la-lune', 3, 1);
     expect(n).toMatchObject({ atk: 1, pv: 10 });
     expect(n.motsCles).toContain('Voyance');
+    // Ses deux Empereurs ne comptent que pour une source de Voyance : 3 cartes regardées, pas 4 (audit du 13/12/2026).
+    empereur(e, 0, 'empereur-naas-gardienne-de-la-lune', 5, 1, 'faux');
+    expect(cartesAPiocher(e, 0)).toBe(3);
+    const sentinelle = poser(e, TEMOIN, 0, 0, 1);
+    e.pions.find((p) => p.uid === sentinelle.uid)!.base.motsCles.push('Voyance');
+    recalculerEtat(e);
+    expect(cartesAPiocher(e, 0)).toBe(4); // une autre source s'ajoute
+    e.pions = e.pions.filter((p) => p.uid !== sentinelle.uid);
     expect(tailleMainMaxDe(e, 0)).toBe(Infinity);
     expect(tailleMainMaxDe(e, 1)).toBe(e.options.tailleMainMax);
     for (let i = 0; i < 12; i++) donnerCarte(e, 0, 'universelles-mercenaire');

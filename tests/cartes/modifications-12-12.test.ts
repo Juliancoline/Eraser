@@ -449,6 +449,23 @@ describe('Autres cartes modifiées', () => {
     e = avancer(e, 'jeu', 0); // deuxième prochain tour
     expect(e.resultat).toMatchObject({ vainqueur: 0 });
   });
+
+  it('Désespoir pris par Possession : ses tours se comptent depuis la prise (audit du 13/12/2026)', () => {
+    let e = positionConstruite('jeu');
+    poser(e, 'empereur', 0, 3, 0, 'vrai'); poser(e, 'empereur', 1, 3, 7, 'vrai');
+    fixerDeck(e, 0, neutre(10)); fixerDeck(e, 1, neutre(10));
+    const d = poser(e, 'renanda-errol-capitaine-du-leviathan', 1, 0, 6);
+    e.pions.find((p) => p.uid === d.uid)!.arriveTour = -10; // posé depuis longtemps par l'adversaire
+    e = jouerCarte(e, 'khim-tay-pacte-des-trois');
+    if (e.decision) e = choisir(e, option(e, { pion: d.uid }));
+    expect(pion(e, d.uid)!.proprietaire).toBe(0);
+    e = avancer(e, 'jeu', 1);
+    e = avancer(e, 'jeu', 0); // prochain tour du nouveau propriétaire : pas encore
+    expect(e.resultat).toBeNull();
+    e = avancer(e, 'jeu', 1);
+    e = avancer(e, 'jeu', 0);
+    expect(e.resultat).toMatchObject({ vainqueur: 0 });
+  });
 });
 
 /** Change les PV d'un pion posé (aide locale : les états sont copiés à chaque action). */

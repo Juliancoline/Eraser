@@ -708,9 +708,10 @@ function piocherConstruit(x: Exec, joueurs: IdJoueur[], n: number): void {
   }
 }
 
-/** Sources de Voyance d'un joueur (pions et bâtiments). */
+/** Sources de Voyance d'un joueur : comme sourcesVoyance (partie.ts), ses Empereurs comptent pour une seule source. */
 function sourcesVoyanceJoueur(e: Etat, j: IdJoueur): number {
-  return e.pions.filter((p) => p.proprietaire === j && p.motsCles.includes('Voyance')).length
+  const pions = e.pions.filter((p) => p.proprietaire === j && p.motsCles.includes('Voyance'));
+  return pions.filter((p) => !p.empereur).length + (pions.some((p) => p.empereur) ? 1 : 0)
     + e.batiments.filter((b) => b.proprietaire === j && (MODELES.get(b.modele)?.motsCles ?? []).includes('Voyance')).length;
 }
 
@@ -2022,6 +2023,9 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         p.aBouge = false; p.attaques = 0; p.actifUtilise = false; p.actifsUtilises = 0; p.deplaceApresAttaque = false;
         p.attaquesBonus = 0; p.deplacementsBonus = 0;
         p.caseDebutTour = { x: p.x, y: p.y };
+        // Ses tours se comptent depuis la prise de contrôle (Désespoir : « votre deuxième prochain tour » est celui
+        // de son nouveau propriétaire, pas le prochain tour de celui-ci ; audit du 13/12/2026).
+        p.arriveTour = e.tour;
         if (p.passager) p.passager.proprietaire = j;
         ev.push({ type: 'modificateur', joueur: j, modele: t.modele, cible: { pion: p.uid }, genre: 'prise_de_controle' });
       }

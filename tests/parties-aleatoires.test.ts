@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest';
 import {
   appliquer, casesDePose, ciblesPossibles, colonnesLibres, creerPartie, deplacementsPossibles, joueurAttendu, rejouer,
 } from '../src/moteur/partie.ts';
-import { MODELES } from '../src/moteur/cartes.ts';
+import { EMPEREURS, MODELES } from '../src/moteur/cartes.ts';
 import { DECKS_DEPART, deckDepart } from '../src/moteur/decks-depart.ts';
-import { DECKS, ErreurRegle, type Action, type Etat, type IdJoueur } from '../src/moteur/types.ts';
+import { DECKS, ErreurRegle, type Action, type DeckConstruit, type Etat, type IdJoueur } from '../src/moteur/types.ts';
 import { creerAlea } from '../src/simulation/commun.ts';
 
 function hasard(alea: () => number) {
@@ -80,11 +80,27 @@ function actionAuHasard(e: Etat, h: ReturnType<typeof hasard>, essais: number): 
   return h.entier(25) === 0 ? { type: 'passer', joueur: j } : { type: 'piocher', joueur: j };
 }
 
-function partieAuHasard(graine: number, toursMax = 30): { etat: Etat; appliquees: number } {
+/** Un deck de 60 cartes tirées parmi toutes celles des decks (limites de rareté respectées), avec un Empereur au hasard. */
+function deckAuHasard(h: ReturnType<typeof hasard>): DeckConstruit {
+  const jouables = [...MODELES.values()].filter((m) => !m.empereur && !m.recompense);
+  const limite: Record<string, number> = { Commun: 3, Rare: 2 };
+  const cartes: string[] = [];
+  const n = new Map<string, number>();
+  while (cartes.length < 60) {
+    const m = h.un(jouables)!;
+    if ((n.get(m.id) ?? 0) >= (limite[m.rarete] ?? 1)) continue;
+    n.set(m.id, (n.get(m.id) ?? 0) + 1);
+    cartes.push(m.id);
+  }
+  return { nom: 'Au hasard', divinite: 'khim_tay', empereur: h.un(EMPEREURS)!.id, cartes };
+}
+
+function partieAuHasard(graine: number, toursMax = 30, decksAuHasard = false): { etat: Etat; appliquees: number } {
   const alea = creerAlea(graine * 7919 + 13);
   const h = hasard(alea);
-  // Deux decks de départ, différents selon la graine.
-  const decks = [deckDepart(DECKS_DEPART[graine % DECKS_DEPART.length]!.id), deckDepart(DECKS_DEPART[(graine * 5 + 1) % DECKS_DEPART.length]!.id)] as const;
+  // Deux decks de départ, différents selon la graine ; ou deux decks et deux Empereurs tirés parmi toutes les cartes.
+  const decks = decksAuHasard ? [deckAuHasard(h), deckAuHasard(h)] as const
+    : [deckDepart(DECKS_DEPART[graine % DECKS_DEPART.length]!.id), deckDepart(DECKS_DEPART[(graine * 5 + 1) % DECKS_DEPART.length]!.id)] as const;
   let e = creerPartie({ graine, options: { bacASable: true, decksConstruits: [...decks] } });
   // Des ressources abondantes, pour que les cartes soient jouées souvent.
   const toutes = Object.fromEntries(DECKS.map((d) => [d, 25]));
@@ -108,10 +124,10 @@ function partieAuHasard(graine: number, toursMax = 30): { etat: Etat; appliquees
 describe('parties jouées au hasard (règles par défaut)', () => {
   // PARTIES_ALEATOIRES=200 npx vitest run tests/parties-aleatoires.test.ts : plus de parties.
   const nombre = Number(process.env.PARTIES_ALEATOIRES) || 8;
-  for (let graine = 1; graine <= nombre; graine++) {
-    it(`graine ${graine} : aucune erreur, partie rejouable`, () => {
+  for (const decksAuHasard of [false, true]) for (let graine = 1; graine <= nombre; graine++) {
+    it(`graine ${graine}${decksAuHasard ? ', decks et Empereurs tirés parmi toutes les cartes' : ''} : aucune erreur, partie rejouable`, () => {
       const t0 = Date.now();
-      const { etat, appliquees } = partieAuHasard(graine);
+      const { etat, appliquees } = partieAuHasard(graine, 30, decksAuHasard);
       const types = etat.historique.reduce((acc, a) => ((acc[a.type] = (acc[a.type] ?? 0) + 1), acc), {} as Record<string, number>);
       if (process.env.PARTIES_ALEATOIRES) console.log('STATS', graine, Date.now() - t0, 'ms', etat.tour, etat.resultat?.raison ?? '-', JSON.stringify(types));
       expect(appliquees).toBeGreaterThan(30);

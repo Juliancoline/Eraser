@@ -25,6 +25,7 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : chaque jou
 | `docs/briques.md` | Le format des effets structurés et les conventions d'interprétation. |
 | `docs/relecture-effets.md` | Produit par l'outil : avancement, questions pour Julian, effets spéciaux. |
 | `docs/suivi-cartes.md` | Produit par `npm run suivi` : chaque carte implémentée et testée ou non. |
+| `docs/audit-13-12.md` | Audit du 13/12/2026 : 2000 parties au hasard (aucun bug), bugs corrigés (Désespoir pris par Possession, Voyance de Naäs), interactions vérifiées, méta (Désespoir, Eraserias), questions pour Julian. |
 | `docs/etape-7-mise-en-relation.md` | L'étape 7 (trouver un adversaire, chrono imposé, abandon, discussion, profils) : réponses de Julian, ce qui a été construit le 13/12/2026, et le plan d'origine. |
 | `docs/mode-deck-par-joueur.md` | Le jeu à un deck par joueur (12/12/2026, seul mode depuis le 13/12/2026) : ses règles, les réponses de Julian, les six decks de départ, les cartes revues. |
 | `data/decks-depart.json`, `data/mode-deck-a-revoir.json` | Les six decks de départ (ajustés par Julian dans l'atelier ; lus par `src/moteur/decks-depart.ts`) et les cartes à revoir (groupe, raison, piste ; liste vide depuis le 12/12/2026 au soir). `npm run tournoi` les fait jouer entre eux par l'IA. |
@@ -38,7 +39,7 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : chaque jou
 | `src/simulation/armees.ts`, `src/simulation/commun.ts`, `outils/armees.ts` | Batailles de petites armées entre IA, taux de victoire (`npm run armees`) ; `commun.ts` : outils partagés des simulations. |
 | `src/simulation/partie.ts`, `outils/tournoi.ts` | Parties complètes jouées par une IA (mulligan, pioche, cartes, actifs, déplacements, attaques) et tournoi entre les decks de départ (`npm run tournoi`). |
 | `docs/simulations-decks.md` | Produit par `npm run tournoi -- … --rapport` : classement des decks, premier et second joueur, fins de partie, cartes. |
-| `tests/` | Tests automatisés (Vitest) : moteur, decks construits (`tests/deck-par-joueur.test.ts`), batailles d'armées, serveur, un test par carte dans `tests/cartes/`, les quêtes (`tests/quetes.test.ts`), les mécaniques communes des effets (`tests/mecaniques-communes.test.ts`), et un test de fumée qui joue chacune des 224 cartes et des cartes Récompense (`tests/fumee.test.ts`), et des parties complètes jouées au hasard (`tests/parties-aleatoires.test.ts`, `PARTIES_ALEATOIRES=200` pour en jouer plus) ou par l'IA du tournoi (`tests/simulation-parties.test.ts`), et les comptes et les collections, contre un vrai serveur et une base en mémoire (`tests/comptes.test.ts`), et les règles de la collection (`tests/collection.test.ts`), et les paquets (`tests/paquets.test.ts` ; la Boutique du serveur est dans `tests/comptes.test.ts`), et la mise en relation (`tests/en-ligne.test.ts` : file, chrono imposé, abandon ; la file, les profils et la discussion contre un vrai serveur sont dans `tests/comptes.test.ts`). |
+| `tests/` | Tests automatisés (Vitest) : moteur, decks construits (`tests/deck-par-joueur.test.ts`), batailles d'armées, serveur, un test par carte dans `tests/cartes/`, les quêtes (`tests/quetes.test.ts`), les mécaniques communes des effets (`tests/mecaniques-communes.test.ts`), et un test de fumée qui joue chacune des 224 cartes et des cartes Récompense (`tests/fumee.test.ts`), et des parties complètes jouées au hasard (`tests/parties-aleatoires.test.ts` : avec les decks de départ, et avec des decks et des Empereurs tirés parmi toutes les cartes ; `PARTIES_ALEATOIRES=200` pour en jouer plus) ou par l'IA du tournoi (`tests/simulation-parties.test.ts`), et les comptes et les collections, contre un vrai serveur et une base en mémoire (`tests/comptes.test.ts`), et les règles de la collection (`tests/collection.test.ts`), et les paquets (`tests/paquets.test.ts` ; la Boutique du serveur est dans `tests/comptes.test.ts`), et la mise en relation (`tests/en-ligne.test.ts` : file, chrono imposé, abandon ; la file, les profils et la discussion contre un vrai serveur sont dans `tests/comptes.test.ts`). |
 | `railway.json`, `docs/mise-en-ligne.md` | L'hébergement sur Railway (construction, démarrage, vérification `/api/sante`) et le guide pas à pas pour Julian : Railway, base Postgres, nom de domaine, Resend, variables. |
 | `outils/atelier/` | Atelier des cartes : page publiée hors du jeu (artefact claude.ai) où Julian modifie et crée les cartes, écrit les quêtes et lit les statistiques des cartes en graphiques, et l'outil qui reporte ses modifications dans `data/` (`LISEZMOI.md`). |
 | `reference/plateau-de-test.html` | Premier prototype jouable (plateau 8×8, 13 types de pions, survol des zones). Il suit d'anciennes interprétations, voir « Points à surveiller en test ». |
@@ -189,7 +190,7 @@ Le mot-clé Voyance s'appelait « Scan » jusqu'au 13/12/2026 (demande de Julian
 | Vol | Ce pion traverse les autres pions pendant son déplacement. |
 | Explosif | Chaque attaque touche aussi les 4 cases en croix autour de la cible, alliés compris (l'attaquant n'est pas touché). |
 | Double attaque | Ce pion peut attaquer deux fois par phase d'attaque. |
-| Voyance | Règle de Julian du 12/12/2026 au soir : chaque carte piochée (pioche du tour ou effet) est choisie parmi 3 cartes du dessus de son deck, plus 1 par autre source de Voyance (deux sources de Voyance : 4 cartes) ; les autres passent sous le deck. |
+| Voyance | Règle de Julian du 12/12/2026 au soir : chaque carte piochée (pioche du tour ou effet) est choisie parmi 3 cartes du dessus de son deck, plus 1 par autre source de Voyance (deux sources de Voyance : 4 cartes) ; les autres passent sous le deck. Les deux Empereurs d'un joueur ne font qu'une source (Naäs ; audit du 13/12/2026, à confirmer). |
 | Rayon X | Les attaques traversent les pions interposés sur la ligne de tir. |
 | Ancré | Ce pion ne peut pas être déplacé, repoussé ou attiré par les effets adverses. |
 | Blindé | Les dégâts reçus sont réduits de 1, avec un minimum de 1 (une attaque à 0 reste à 0). |
@@ -541,6 +542,21 @@ Le code doit garder ces choix faciles à changer (options de règles), pour pouv
 6. Batailles de petites armées (`npm run armees`) : l'IA n'utilise pas les actifs, ne déclenche pas les effets « à l'arrivée » et ne regarde qu'un coup en avant. Depuis le 12/12/2026, les pions du triangle de chaque deck ont tous un effet (mort, élimination, mots-clés) que l'IA n'exploite pas toujours : les triangles ne s'y retrouvent plus proprement. Les chiffres servent à comparer des compositions, pas à juger seuls une carte.
 
 Cartes à tester en priorité (12/12/2026) : Désespoir (victoire à 30 faveurs), Piston de mort, Leopold De Ponce et son double, Possession (3 faveurs pour prendre n'importe quel pion), Don de mort, Meerymah (rejoue après chaque élimination), Ymrid, premier Huvry'Or (+15/+15), Sanctuaire inviolable avec les Arbres, Eraserias avec les soins, Pacte de sang avec Amélia Rasdera et l'Autel du sacrifice, Rouage sacré, Zajaex'us, la Tour de Khim Tay.
+
+### Audit du 13/12/2026
+
+Détail dans `docs/audit-13-12.md`.
+
+- 2000 parties au hasard, avec des decks et des Empereurs tirés parmi toutes les cartes : aucun bug.
+- Deux bugs corrigés :
+  - Désespoir pris par Possession compte ses tours depuis la prise ; avant, il faisait gagner son nouveau propriétaire dès son prochain tour.
+  - Les deux Empereurs de Naäs ne font qu'une source de Voyance.
+- Méta :
+  - Désespoir fait passer les Pirates de 43 % à 75 % de victoires contre les decks de départ.
+  - Eraserias, Créateur de monde (deux Empereurs à 20 PV et Blindé) fait tomber les défaites de la Toile de 12 à 2 sur 60 parties.
+  - Rouage sacré, puis Œil de Khim Tay avec X = 40, sur Eraserias, gagne la partie en deux cartes.
+- Usurpation ne cache pas le vrai Empereur.
+- Questions posées à Julian.
 
 ### Équilibrage : constats du 12/12/2026
 
