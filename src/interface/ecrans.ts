@@ -1,6 +1,6 @@
 // Écrans hors partie, selon la direction artistique « encre et parchemin » (docs/direction-artistique, maquettes 16 à
 // 22) : menu principal, jouer seul, salon d'une partie en ligne, rejoindre, fin de partie, bibliothèque des cartes,
-// livret de règles, options. Ce fichier rend du HTML et tient l'état propre à ces écrans (écran courant, filtres de
+// livret de règles, options ; les écrans de compte (connexion, inscription…) viennent de compte.ts. Ce fichier rend du HTML et tient l'état propre à ces écrans (écran courant, filtres de
 // la bibliothèque, chapitre du livret, code en cours de saisie) ; main.ts l'insère dans la page et lui transmet les
 // clics et les saisies. Les actions qui touchent la partie (créer, rejoindre, charger…) sont seulement émises ici,
 // par un attribut data-action que main.ts traite. Style : ecrans.css.
@@ -18,12 +18,14 @@ import {
 import type { ChoixDeck } from './choix-deck.ts';
 import { chapitresLivret, REGLES_MOTS_CLES } from './livret.ts';
 import type { BlocLivret } from './livret.ts';
+import { clicCompte, ECRANS_COMPTE, lienMenuCompte, oublierNote, rendreEcranCompte, soumissionCompte } from './compte.ts';
+import type { EcranCompte } from './compte.ts';
 import { reglages, regler, VITESSES } from './options.ts';
 import { ZOOM_MAX, ZOOM_MIN, zoomActuel } from './zoom.ts';
 
 // ---------------------------------------------------------------- contrat avec main.ts
 
-export type Ecran = 'menu' | 'jouer-seul' | 'rejoindre' | 'bibliotheque' | 'regles' | 'options';
+export type Ecran = 'menu' | 'jouer-seul' | 'rejoindre' | 'bibliotheque' | 'regles' | 'options' | EcranCompte;
 
 export interface ContexteEcrans {
   /** Affichée discrètement en bas du menu (« Version … »). */
@@ -49,6 +51,8 @@ export interface DonneesSalon {
   peutRegler: boolean;
   /** Nom et divinité du deck de chaque joueur. */
   decks: [{ nom: string; divinite: Deck } | null, { nom: string; divinite: Deck } | null];
+  /** Pseudo de chaque joueur connecté à un compte (null : joueur sans compte ou siège libre). */
+  pseudos: [string | null, string | null];
   /** Deck choisi par le joueur qui regarde (null : spectateur ou deck inconnu). */
   monDeck: ChoixDeck | null;
   /** Le joueur peut encore changer de deck (la partie n'a pas commencé). */
@@ -89,6 +93,7 @@ export function allerA(e: Ecran): void {
   if (e === ecran) return;
   if (e === 'rejoindre') codeSaisi = Array.from({ length: LONGUEUR_CODE }, () => '');
   biblio.curseur = null;
+  oublierNote();
   ecran = e;
 }
 
@@ -140,8 +145,10 @@ function fond(o: { voile?: boolean; braises?: boolean } = {}): string {
   </div>`;
 }
 
+// cadre, titreCentre, plaqueBouton et boutonRetour servent aussi aux écrans de compte (compte.ts).
+
 /** Cadre d'un écran complet. L'animation d'entrée (classe « entree ») ne joue qu'au changement d'écran. */
-function cadre(cle: string, contenu: string, o: { voile?: boolean; braises?: boolean } = {}): string {
+export function cadre(cle: string, contenu: string, o: { voile?: boolean; braises?: boolean } = {}): string {
   const entree = cle !== dernierRendu;
   dernierRendu = cle;
   return `<div class="ecran ecran-${cle}${entree ? ' entree' : ''}">${fond(o)}${contenu}</div>`;
@@ -150,15 +157,15 @@ function cadre(cle: string, contenu: string, o: { voile?: boolean; braises?: boo
 // ---------------------------------------------------------------- briques communes
 
 /** Titre centré, souligné d'un filet doré à losange. */
-const titreCentre = (texte: string) => `<header class="ecran-titre"><h1>${texte}</h1><span class="ecran-filet" aria-hidden="true"><i></i></span></header>`;
+export const titreCentre = (texte: string) => `<header class="ecran-titre"><h1>${texte}</h1><span class="ecran-filet" aria-hidden="true"><i></i></span></header>`;
 
 /** Bouton en plaque de pierre bordée d'or. */
-function plaqueBouton(libelle: string, action: string, o: { principal?: boolean; desactive?: boolean; donnees?: Record<string, string | number>; rang?: number } = {}): string {
+export function plaqueBouton(libelle: string, action: string, o: { principal?: boolean; desactive?: boolean; donnees?: Record<string, string | number>; rang?: number } = {}): string {
   const donnees = Object.entries(o.donnees ?? {}).map(([k, v]) => ` data-${k}="${echapper(String(v))}"`).join('');
   return `<button type="button" class="bouton ecran-bouton${o.principal ? ' principal' : ''}" data-action="${action}"${donnees}${o.desactive ? ' disabled' : ''}${o.rang !== undefined ? ` style="--i:${o.rang}"` : ''}>${libelle}</button>`;
 }
 
-const boutonRetour = (versEcran: Ecran = 'menu') => plaqueBouton('Retour', 'ecran', { donnees: { ecran: versEcran } });
+export const boutonRetour = (versEcran: Ecran = 'menu') => plaqueBouton('Retour', 'ecran', { donnees: { ecran: versEcran } });
 
 /** Interrupteur : bronze et pastille dorée quand il est actif. */
 function bascule(active: boolean, libelle: string, action: string, donnees = '', desactive = false): string {
@@ -185,6 +192,7 @@ function ecranMenu(ctx: ContexteEcrans): string {
       ${entrees.map(([libelle, action, vers], i) => plaqueBouton(libelle, action, { rang: i, donnees: vers ? { ecran: vers } : {} })).join('')}
     </nav>
   </main>
+  ${lienMenuCompte()}
   <p class="menu-version">Version ${echapper(ctx.version)}</p>`, { braises: true });
 }
 
@@ -317,7 +325,10 @@ const pastilleCamp = (siege: 0 | 1, present: boolean) => `<span class="salon-cam
 
 function ligneJoueur(d: DonneesSalon, siege: 0 | 1): string {
   const camp = siege === 0 ? 'ivoire' : 'ébène';
-  const nom = d.moi === null ? `Joueur ${siege + 1}` : d.moi === siege ? 'Vous' : 'Adversaire';
+  const pseudo = d.pseudos[siege];
+  const nom = pseudo
+    ? `${echapper(pseudo)}${d.moi === siege ? ' <span class="salon-couleur">(vous)</span>' : ''}`
+    : d.moi === null ? `Joueur ${siege + 1}` : d.moi === siege ? 'Vous' : 'Adversaire';
   if (!d.sieges[siege]) {
     return `<li class="salon-joueur attente">${pastilleCamp(siege, false)}<span class="salon-attente">En attente ${d.moi === null ? `du joueur ${siege + 1}` : "d'un adversaire"}…</span></li>`;
   }
@@ -896,6 +907,7 @@ export function rendreEcran(ctx: ContexteEcrans): string {
     case 'bibliotheque': return ecranBibliotheque();
     case 'regles': return ecranRegles(ctx);
     case 'options': return ecranOptions();
+    default: return rendreEcranCompte(ecran);
   }
 }
 
@@ -933,7 +945,8 @@ export function clicEcran(cible: HTMLElement, rerendre: () => void): boolean {
   if (clicChoixDeck(el, cible, rerendre)) return true;
   switch (el.dataset.action) {
     case 'ecran': {
-      const vers = ECRANS.find((e) => e === el.dataset.ecran);
+      // ECRANS_COMPTE est lu ici, pas au chargement : compte.ts et ce fichier s'importent l'un l'autre.
+      const vers = [...ECRANS, ...ECRANS_COMPTE].find((e) => e === el.dataset.ecran);
       if (vers) {
         allerA(vers);
         rerendre();
@@ -943,9 +956,13 @@ export function clicEcran(cible: HTMLElement, rerendre: () => void): boolean {
     case 'option': case 'option-vitesse': case 'plein-ecran': return clicOptions(el);
     case 'biblio-filtre': case 'biblio-tri': case 'biblio-reinitialiser': case 'biblio-suite': return clicBiblio(el);
     case 'livret-chapitre': case 'livret-page': return clicLivret(el);
+    case 'compte-deconnexion': case 'compte-renvoi': return clicCompte(el);
     default: return false;
   }
 }
+
+/** Envoi d'un formulaire de ces écrans (comptes) : vrai s'il a été traité. Le formulaire « Rejoindre » reste à main.ts. */
+export const soumissionEcran = (form: HTMLFormElement): boolean => soumissionCompte(form);
 
 const estChampDeTexte = (el: HTMLElement) => el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement || el.isContentEditable;
 

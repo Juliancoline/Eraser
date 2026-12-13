@@ -1,4 +1,6 @@
-# Hébergement sur Render (render.com) : un seul service web, offre gratuite.
+# Hébergement sur Render (render.com) : un seul service web, offre gratuite. Depuis l'étape 3 (comptes), le jeu est
+# prévu pour Railway (railway.json, docs/mise-en-ligne.md) : sur Render gratuit, sans base Postgres, la base locale
+# (PGlite) est sur un disque effacé à chaque redémarrage, et les comptes comme les parties sont perdus.
 # Bouton de déploiement : https://render.com/deploy?repo=https://github.com/Juliancoline/Eraser
 services:
   - type: web
@@ -8,7 +10,7 @@ services:
     branch: claude/loving-cori-g1f42w
     buildCommand: npm ci && npm run build
     startCommand: npm start
-    healthCheckPath: /
+    healthCheckPath: /api/sante
     envVars:
       - key: NODE_VERSION
         value: "22.18.0"

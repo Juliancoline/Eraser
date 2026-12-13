@@ -1,8 +1,7 @@
-// Parties en cours : état complet côté serveur, sièges protégés par jeton, abonnés en direct, sauvegarde sur disque.
+// Parties en cours : état complet côté serveur, sièges protégés par jeton, abonnés en direct, sauvegarde dans la base
+// de données ou dans un dossier (stockage.ts).
 
 import { randomBytes, randomInt } from 'node:crypto';
-import { mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 
 import { bilanVide, compterBilan } from '../moteur/bilan.ts';
 import type { Bilan } from '../moteur/bilan.ts';
@@ -12,6 +11,11 @@ import { evenementsPour, vuePour } from '../moteur/vue.ts';
 import { ErreurRegle } from '../moteur/types.ts';
 import type { Action, Etat, Evenement, IdJoueur, OptionsRegles } from '../moteur/types.ts';
 import type { Vue } from '../moteur/vue.ts';
+import { StockageFichiers } from './stockage.ts';
+import type { StockageParties } from './stockage.ts';
+
+/** Compte connecté qui occupe un siège (étape 3) : son pseudo est montré aux deux joueurs. */
+export interface JoueurCompte { id: number; pseudo: string }
 
 /** Ce que reçoit un joueur à chaque changement. */
 export interface Message {
@@ -28,6 +32,8 @@ export interface Message {
   bilan: Bilan;
   /** Code de la partie de revanche, dès qu'un des deux joueurs l'a demandée (la partie est alors terminée). */
   revanche?: string;
+  /** Pseudo du compte de chaque siège (null : siège libre, ou joueur sans compte). */
+  pseudos: [string | null, string | null];
 }
 
 /** Siège d'un joueur : ce que renvoient creer, rejoindre et revanche. */
@@ -42,6 +48,8 @@ interface Partie {
   code: string;
   etat: Etat;
   jetons: [string | null, string | null];
+  /** Compte connecté de chaque siège, s'il y en a un. */
+  comptes: [JoueurCompte | null, JoueurCompte | null];
   creeeLe: string;
   abonnes: Set<Abonne>;
   /** Événements récents (non filtrés) et noms des pions, pour qu'un joueur qui se reconnecte retrouve le journal. */
@@ -73,43 +81,60 @@ const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sans I, O, 0, 1 : codes 
 
 export class ErreurAcces extends Error {
   readonly statut: number;
-  constructor(statut: number, message: string) {
+  /** Mot que l'interface reconnaît pour proposer une suite (email_non_confirme : « Renvoyer l'e-mail »). */
+  readonly raison?: string;
+  constructor(statut: number, message: string, raison?: string) {
     super(message);
     this.statut = statut;
+    if (raison) this.raison = raison;
   }
 }
 
 export class Parties {
   private readonly parties = new Map<string, Partie>();
-  private readonly dossier: string | null;
+  private readonly stockage: StockageParties | null;
 
-  constructor(dossier: string | null) {
-    this.dossier = dossier;
-    if (dossier) {
-      mkdirSync(dossier, { recursive: true });
-      for (const f of readdirSync(dossier).filter((x) => x.endsWith('.json'))) {
-        try {
-          const d = JSON.parse(readFileSync(join(dossier, f), 'utf8'));
-          // Les parties sauvegardées avant le jeu en decks construits seul (version 1) ne se rejouent plus (accord de
-          // Julian du 12/12/2026) : elles sont ignorées.
-          if (d.etat?.version !== 2) continue;
-          const evenements: Evenement[] = d.evenements ?? [];
-          // Le bilan est recalculé en rejouant la partie. Si elle ne se rejoue plus (règles changées depuis), on garde
-          // le bilan sauvegardé, ou à défaut celui des événements gardés.
-          let bilan: Bilan;
-          try {
-            bilan = bilanRejoue(d.etat);
-          } catch {
-            bilan = d.bilan ?? compterBilan(bilanVide(), evenements);
-          }
-          this.parties.set(d.code, {
-            code: d.code, etat: d.etat, jetons: d.jetons, creeeLe: d.creeeLe, abonnes: new Set(), evenements, noms: d.noms ?? {},
-            bilan, revanche: d.revanche ?? null,
-          });
-        } catch (err) {
-          console.error(`Partie illisible ignorée : ${f}`, err);
-        }
+  /**
+   * source : un dossier de fichiers (chemin), aucun stockage (null), ou un stockage avec les parties déjà lues
+   * (la base de données, voir Parties.ouvrir).
+   */
+  constructor(source: string | StockageParties | null = null, sauvees?: unknown[]) {
+    if (typeof source === 'string') {
+      const fichiers = new StockageFichiers(source);
+      this.stockage = fichiers;
+      sauvees = fichiers.lire();
+    } else this.stockage = source;
+    for (const d of (sauvees ?? []) as Record<string, any>[]) this.charger(d);
+  }
+
+  /** Parties gardées dans la base de données. */
+  static async ouvrir(stockage: StockageParties & { lire(): Promise<unknown[]> }): Promise<Parties> {
+    return new Parties(stockage, await stockage.lire());
+  }
+
+  /** Attend la fin des sauvegardes en cours (arrêt du serveur). */
+  vider(): Promise<void> { return this.stockage?.vider() ?? Promise.resolve(); }
+
+  private charger(d: Record<string, any>): void {
+    try {
+      // Les parties sauvegardées avant le jeu en decks construits seul (version 1) ne se rejouent plus (accord de
+      // Julian du 12/12/2026) : elles sont ignorées.
+      if (d.etat?.version !== 2) return;
+      const evenements: Evenement[] = d.evenements ?? [];
+      // Le bilan est recalculé en rejouant la partie. Si elle ne se rejoue plus (règles changées depuis), on garde
+      // le bilan sauvegardé, ou à défaut celui des événements gardés.
+      let bilan: Bilan;
+      try {
+        bilan = bilanRejoue(d.etat);
+      } catch {
+        bilan = d.bilan ?? compterBilan(bilanVide(), evenements);
       }
+      this.parties.set(d.code, {
+        code: d.code, etat: d.etat, jetons: d.jetons, comptes: d.comptes ?? [null, null], creeeLe: d.creeeLe, abonnes: new Set(), evenements,
+        noms: d.noms ?? {}, bilan, revanche: d.revanche ?? null,
+      });
+    } catch (err) {
+      console.error(`Partie illisible ignorée : ${d?.code}`, err);
     }
   }
 
@@ -119,7 +144,7 @@ export class Parties {
    * Crée une partie. Chaque joueur a un deck : celui que le créateur envoie (deck), sinon un deck de départ donné
    * d'office ; chacun peut changer le sien dans le salon, tant que la partie n'a pas commencé (choisirDeck).
    */
-  creer(options: Partial<OptionsRegles> = {}, deck?: unknown): Siege {
+  creer(options: Partial<OptionsRegles> = {}, deck?: unknown, compte: JoueurCompte | null = null): Siege {
     let code: string;
     do code = Array.from({ length: 6 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
     while (this.parties.has(code));
@@ -138,6 +163,7 @@ export class Parties {
       code,
       etat,
       jetons: [jeton, null],
+      comptes: [compte, null],
       creeeLe: new Date().toISOString(),
       abonnes: new Set(),
       evenements: [],
@@ -150,12 +176,13 @@ export class Parties {
     return { code, jeton, joueur: 0 };
   }
 
-  rejoindre(code: string, deck?: unknown): Siege {
+  rejoindre(code: string, deck?: unknown, compte: JoueurCompte | null = null): Siege {
     const p = this.partie(code);
     if (p.jetons[1]) throw new ErreurAcces(409, 'Cette partie a déjà deux joueurs.');
     if (deck !== undefined && !p.etat.historique.length) this.recreer(p, { decksConstruits: this.avecDeck(p, 1, deck) });
     const jeton = randomBytes(24).toString('hex');
     p.jetons[1] = jeton;
+    p.comptes[1] = compte;
     this.sauver(p);
     this.diffuser(p, []);
     return { code: p.code, jeton, joueur: 1 };
@@ -308,11 +335,12 @@ export class Parties {
     if (!p.revanche) {
       // Chacun garde son deck : celui qui demande la revanche le premier prend le siège 0.
       const anciens = p.etat.options.decksConstruits ?? decksParDefaut();
-      const siege = this.creer({ ...p.etat.options, decksConstruits: [anciens[joueur], anciens[joueur === 0 ? 1 : 0]] });
+      // Chaque siège garde aussi son compte.
+      const siege = this.creer({ ...p.etat.options, decksConstruits: [anciens[joueur], anciens[joueur === 0 ? 1 : 0]] }, undefined, p.comptes[joueur]);
       p.revanche = { code: siege.code, sieges: [null, null] };
       p.revanche.sieges[joueur] = siege;
     } else {
-      p.revanche.sieges[joueur] = this.rejoindre(p.revanche.code);
+      p.revanche.sieges[joueur] = this.rejoindre(p.revanche.code, undefined, p.comptes[joueur]);
     }
     this.sauver(p);
     this.diffuser(p, []);
@@ -331,6 +359,7 @@ export class Parties {
     return {
       vue: vuePour(p.etat, joueur), evenements, sieges: [p.jetons[0] !== null, p.jetons[1] !== null], connectes, code: p.code,
       bilan: p.bilan, ...(p.revanche ? { revanche: p.revanche.code } : {}),
+      pseudos: [p.comptes[0]?.pseudo ?? null, p.comptes[1]?.pseudo ?? null],
     };
   }
 
@@ -339,12 +368,9 @@ export class Parties {
   }
 
   private sauver(p: Partie): void {
-    if (!this.dossier) return;
-    const chemin = join(this.dossier, `${p.code}.json`);
-    const temporaire = `${chemin}.tmp`;
-    writeFileSync(temporaire, JSON.stringify({
-      code: p.code, creeeLe: p.creeeLe, jetons: p.jetons, etat: p.etat, evenements: p.evenements, noms: p.noms, bilan: p.bilan, revanche: p.revanche,
-    }));
-    renameSync(temporaire, chemin);
+    this.stockage?.ecrire(p.code, {
+      code: p.code, creeeLe: p.creeeLe, jetons: p.jetons, comptes: p.comptes, etat: p.etat, evenements: p.evenements, noms: p.noms, bilan: p.bilan,
+      revanche: p.revanche,
+    });
   }
 }

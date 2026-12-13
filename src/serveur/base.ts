@@ -1,0 +1,108 @@
+// Base de données du serveur : comptes, sessions, jetons envoyés par e-mail et parties en cours.
+//
+// Une seule base, Postgres, de deux façons (étape 3, choix de Julian du 13/12/2026 : hébergement Railway) :
+//   - DATABASE_URL donnée (Railway, ou toute base Postgres) : le pilote pg ;
+//   - sinon PGlite, Postgres compilé pour Node, sans serveur : dans le dossier DOSSIER_BASE (donnees/base par
+//     défaut) pour jouer en local, ou en mémoire (DOSSIER_BASE=memoire, et dans les tests).
+// Le même SQL sert partout : ce qui passe les tests passe sur Railway.
+
+import { mkdirSync } from 'node:fs';
+
+/** Ce que le serveur demande à la base : des requêtes à paramètres ($1, $2…) qui renvoient des lignes. */
+export interface Sql {
+  requete<T = Record<string, unknown>>(texte: string, valeurs?: unknown[]): Promise<T[]>;
+  /** Plusieurs instructions sans paramètre (le schéma). */
+  executer(texte: string): Promise<void>;
+  fermer(): Promise<void>;
+  /** « postgres » ou « pglite » : affiché au démarrage. */
+  readonly genre: string;
+}
+
+/** Erreur de contrainte d'unicité (code Postgres 23505), pour l'un ou l'autre pilote. */
+export const estDoublon = (err: unknown) => (err as { code?: string } | null)?.code === '23505';
+
+/** Base Postgres distante (Railway) : un réservoir de connexions. */
+export async function basePostgres(adresse: string): Promise<Sql> {
+  const { default: pg } = await import('pg');
+  const reservoir = new pg.Pool({ connectionString: adresse, max: 5 });
+  // Une connexion perdue (redémarrage de la base) ne doit pas arrêter le serveur.
+  reservoir.on('error', (err) => console.error('Base Postgres : connexion perdue', err.message));
+  return {
+    genre: 'postgres',
+    async requete(texte, valeurs = []) { return (await reservoir.query(texte, valeurs)).rows; },
+    async executer(texte) { await reservoir.query(texte); },
+    async fermer() { await reservoir.end(); },
+  };
+}
+
+/** Base PGlite : dans un dossier (gardée d'un lancement à l'autre) ou en mémoire (dossier null). */
+export async function basePglite(dossier: string | null): Promise<Sql> {
+  const { PGlite } = await import('@electric-sql/pglite');
+  if (dossier) mkdirSync(dossier, { recursive: true });
+  const db = dossier ? new PGlite(dossier) : new PGlite();
+  await db.waitReady;
+  return {
+    genre: 'pglite',
+    async requete(texte, valeurs = []) { return (await db.query(texte, valeurs)).rows as never[]; },
+    async executer(texte) { await db.exec(texte); },
+    async fermer() { await db.close(); },
+  };
+}
+
+/**
+ * Schéma de la base, créé au démarrage s'il manque. Une évolution du schéma ajoute une version à MIGRATIONS
+ * (jamais de modification d'une version déjà publiée : les bases de Railway l'ont déjà appliquée).
+ */
+const MIGRATIONS: string[] = [
+  // Version 1 (13/12/2026) : comptes, sessions, jetons envoyés par e-mail, parties en cours.
+  `CREATE TABLE comptes (
+     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+     pseudo TEXT NOT NULL,
+     pseudo_cle TEXT NOT NULL UNIQUE,
+     email TEXT NOT NULL,
+     email_cle TEXT NOT NULL UNIQUE,
+     mot_de_passe TEXT NOT NULL,
+     email_confirme BOOLEAN NOT NULL DEFAULT FALSE,
+     cree_le TIMESTAMPTZ NOT NULL DEFAULT now()
+   );
+   CREATE TABLE sessions (
+     jeton_hache TEXT PRIMARY KEY,
+     compte_id INTEGER NOT NULL REFERENCES comptes(id) ON DELETE CASCADE,
+     cree_le TIMESTAMPTZ NOT NULL DEFAULT now(),
+     expire_le TIMESTAMPTZ NOT NULL
+   );
+   CREATE INDEX sessions_compte ON sessions(compte_id);
+   CREATE TABLE jetons_courriel (
+     jeton_hache TEXT PRIMARY KEY,
+     compte_id INTEGER NOT NULL REFERENCES comptes(id) ON DELETE CASCADE,
+     genre TEXT NOT NULL,
+     expire_le TIMESTAMPTZ NOT NULL
+   );
+   CREATE INDEX jetons_courriel_compte ON jetons_courriel(compte_id);
+   CREATE TABLE parties (
+     code TEXT PRIMARY KEY,
+     donnees JSONB NOT NULL,
+     maj TIMESTAMPTZ NOT NULL DEFAULT now()
+   );`,
+];
+
+/** Applique les migrations qui manquent, dans l'ordre. */
+export async function migrer(sql: Sql): Promise<void> {
+  await sql.executer('CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL)');
+  const lignes = await sql.requete<{ version: number }>('SELECT version FROM schema_version');
+  let version = lignes[0]?.version ?? 0;
+  if (!lignes.length) await sql.requete('INSERT INTO schema_version (version) VALUES (0)');
+  for (; version < MIGRATIONS.length; version++) {
+    // Une seule requête à plusieurs instructions : Postgres l'exécute d'un bloc (tout ou rien).
+    await sql.executer(`${MIGRATIONS[version]} UPDATE schema_version SET version = ${version + 1};`);
+  }
+}
+
+/** Ouvre la base choisie par l'environnement et la met au dernier schéma. */
+export async function ouvrirBase(env: { DATABASE_URL?: string; DOSSIER_BASE?: string }, dossierParDefaut: string): Promise<Sql> {
+  const sql = env.DATABASE_URL
+    ? await basePostgres(env.DATABASE_URL)
+    : await basePglite(env.DOSSIER_BASE === 'memoire' ? null : env.DOSSIER_BASE ?? dossierParDefaut);
+  await migrer(sql);
+  return sql;
+}

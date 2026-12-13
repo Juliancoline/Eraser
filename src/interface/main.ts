@@ -25,7 +25,8 @@ import { ajusterTextes, carteHtml, dosHtml, echapper, famillesCadre, ficheModele
 import { animerChangements, prendreInstantane } from './animations.ts';
 import type { Instantane } from './animations.ts';
 import { iconeDivinite, iconeQuete, MARQUE_INFECTION, MARQUE_PIEGE, iconeRessource, imageDeFond, installerDessins, jetonBatiment, jetonPion, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
-import { allerA, apresRenduEcran, clicEcran, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran } from './ecrans.ts';
+import { demarrerComptes } from './compte.ts';
+import { allerA, apresRenduEcran, clicEcran, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran, soumissionEcran } from './ecrans.ts';
 import type { ContexteEcrans, DonneesFin, DonneesSalon } from './ecrans.ts';
 import { reglages } from './options.ts';
 import { appliquerZoom, cacherInfobulle, changerZoom, installerInfobulles, tailleZoomee } from './zoom.ts';
@@ -593,7 +594,7 @@ function sauvegardeLocale(): SauvegardeLocale | null {
 
 /** Message identique à celui du serveur, vu par le joueur qui doit agir (le vrai Empereur adverse reste caché). */
 function messageLocal(e: Etat, evenements: Evenement[]): Message {
-  return { vue: vuePour(e, joueurAttendu(e)), evenements, sieges: [true, true], connectes: [true, true], code: 'LOCAL', bilan: bilanLocal };
+  return { vue: vuePour(e, joueurAttendu(e)), evenements, sieges: [true, true], connectes: [true, true], code: 'LOCAL', bilan: bilanLocal, pseudos: [null, null] };
 }
 
 function noterEtat(e: Etat): void {
@@ -1085,6 +1086,7 @@ function donneesSalon(v: Vue): DonneesSalon {
     code: session!.code, lien: `${location.origin}${location.pathname}?partie=${session!.code}`, moi: session!.joueur,
     sieges: m.sieges, connectes: m.connectes, chronoSecondes: v.options.chronoSecondes ?? null, bacASable: !!v.options.bacASable,
     peutRegler: session!.joueur === 0 && v.nombreActions === 0,
+    pseudos: m.pseudos ?? [null, null],
     decks: [0, 1].map((j) => {
       const d = v.options.decksConstruits?.[j];
       return d ? { nom: d.nom ?? `Deck ${NOMS_DECKS[d.divinite]}`, divinite: d.divinite } : null;
@@ -1099,7 +1101,7 @@ function rendreEtat(v: Vue): string {
   const moi = session!.joueur;
   const tour = v.resultat ? 'Partie terminée' : v.tour ? `Tour ${v.tour}` : 'Mise en place';
   const actif = v.decision?.joueur ?? v.joueurActif;
-  const qui = v.resultat ? '' : session!.local || moi === null ? `Joueur ${actif + 1}` : actif === moi ? 'À vous de jouer' : "Tour de l'adversaire";
+  const qui = v.resultat ? '' : session!.local || moi === null ? `Joueur ${actif + 1}` : actif === moi ? 'À vous de jouer' : pseudoDe(actif) ? `Tour de ${echapper(pseudoDe(actif)!)}` : "Tour de l'adversaire";
   let presence = '';
   if (!session!.local) {
     const adv = moi === null ? null : autre(moi);
@@ -1141,6 +1143,9 @@ function nomCamp(j: IdJoueur): string {
   return session!.joueur === null || session!.local ? `Joueur ${j + 1}` : j === session!.joueur ? 'Vous' : 'Adversaire';
 }
 
+/** Pseudo du compte assis à ce siège en ligne (null : sans compte, ou partie sur cet écran). */
+const pseudoDe = (j: IdJoueur): string | null => (session?.local ? null : message?.pseudos?.[j] ?? null);
+
 function campDe(j: IdJoueur): 'moi' | 'lui' {
   return j === (session!.joueur ?? 0) ? 'moi' : 'lui';
 }
@@ -1173,7 +1178,7 @@ function rendreJoueur(v: Vue, j: IdJoueur): string {
   const actif = !v.resultat && v.joueurActif === j && v.phase !== 'placement';
   const effets = v.modificateurs.filter((m) => 'joueur' in m.cible && m.cible.joueur === j).length;
   return `<section class="portrait ${campDe(j)}${actif ? ' actif' : ''}" data-joueur="${j}">
-    <span class="identite"><i class="matiere ${matiere(j)}" data-info="${nomCamp(j)} : pions à l'intérieur ${j === 0 ? "d'ivoire" : "d'ébène"}."></i><strong>${nomCamp(j)}</strong>${v.premierJoueur === j && v.tour ? '<span class="meta">1er joueur</span>' : ''}</span>
+    <span class="identite"><i class="matiere ${matiere(j)}" data-info="${nomCamp(j)} : pions à l'intérieur ${j === 0 ? "d'ivoire" : "d'ébène"}."></i><strong>${pseudoDe(j) ? `${echapper(pseudoDe(j)!)}${j === session!.joueur ? ' <span class="meta">(vous)</span>' : ''}` : nomCamp(j)}</strong>${v.premierJoueur === j && v.tour ? '<span class="meta">1er joueur</span>' : ''}</span>
     ${rendreRessources(v, j)}
     ${campDe(j) === 'lui' || session!.joueur === null ? `<span class="compte-main" data-info="Cartes en main.">${r.tailleMain} carte${r.tailleMain > 1 ? 's' : ''}</span>` : ''}
     ${effets ? `<span class="puce effets" data-info="${echapper(texteModificateurs(v, { joueur: j }))}">${effets} effet${effets > 1 ? 's' : ''} en cours</span>` : ''}
@@ -3541,6 +3546,7 @@ async function importer(fichier: File): Promise<void> {
 app.addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const form = ev.target as HTMLFormElement;
+  if (soumissionEcran(form)) return;
   const code = String(new FormData(form).get('code') ?? '').trim().toUpperCase();
   if (code) await ouvrir(code);
 });
@@ -3605,6 +3611,8 @@ installerDessins();
 document.documentElement.style.setProperty('--plateau', imageDeFond(plateauSvg()));
 
 const parametres = new URLSearchParams(location.search);
+// Compte connecté, et liens reçus par e-mail (confirmation, nouveau mot de passe) ; une partie ouverte ne se redessine pas.
+demarrerComptes(parametres, { rerendre: () => { if (!session) rendre(); }, annoncer: notifier });
 const codeUrl = parametres.get('partie');
 const sauvegarde = parametres.has('local') ? sauvegardeLocale() : null;
 if (sauvegarde) demarrerLocal(sauvegarde);
