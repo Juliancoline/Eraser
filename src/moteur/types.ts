@@ -7,7 +7,7 @@ export const DECKS: readonly Deck[] = ['khim_tay', 'hera', 'filitus', 'renanda']
 
 export type MotCle =
   | 'Rapide' | 'Riposte' | 'Bouclier' | 'Camouflage' | 'Vol' | 'Explosif'
-  | 'Double attaque' | 'Scan' | 'Rayon X' | 'Ancré' | 'Blindé' | 'Magnétique';
+  | 'Double attaque' | 'Voyance' | 'Rayon X' | 'Ancré' | 'Blindé' | 'Magnétique';
 
 /** Une case du plateau. x : colonne 0 à 7 (A à H). y : rangée absolue 0 à 7 ; y = 0 est la rangée 1 du joueur 0. */
 export interface Case { x: number; y: number }
@@ -356,7 +356,7 @@ export interface OptionsRegles {
   gainParTour: number;
   deplacementsParTour: number;
   tailleMainMax: number;
-  /** Cartes piochées à la pioche du tour (1) ; Scan en fait regarder davantage (voir cartesAPiocher). */
+  /** Cartes piochées à la pioche du tour (1) ; Voyance en fait regarder davantage (voir cartesAPiocher). */
   cartesRegardees: number;
   rangeesDeploiement: number;
   coutAmelioration: { 2: number; 3: number };
@@ -476,7 +476,7 @@ export interface Etat {
   joueurActif: IdJoueur;
   premierJoueur: IdJoueur;
   phase: Phase;
-  /** Pioche en cours : avec Scan, cartes regardées parmi lesquelles le joueur garde celle de son choix. */
+  /** Pioche en cours : avec Voyance, cartes regardées parmi lesquelles le joueur garde celle de son choix. */
   pioche: Pioche | null;
   /** Tour libre : la pioche du tour a-t-elle été faite ? */
   piocheFaite: boolean;
@@ -527,7 +527,7 @@ export type CibleAttaque = { pion: string } | { batiment: string };
 
 export type Action =
   | { type: 'placer_empereurs'; joueur: IdJoueur; vrai: Case; faux: Case }
-  /** Pioche du tour, dans son deck : la carte va dans la main, ou, avec Scan, le joueur la choisit (garder_carte). */
+  /** Pioche du tour, dans son deck : la carte va dans la main, ou, avec Voyance, le joueur la choisit (garder_carte). */
   | { type: 'piocher'; joueur: IdJoueur }
   | { type: 'garder_carte'; joueur: IdJoueur; index: number }
   | { type: 'choisir_production'; joueur: IdJoueur; batiment: string; deck: Deck }

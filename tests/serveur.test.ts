@@ -48,8 +48,8 @@ describe('Serveur arbitre', () => {
     parties.agir(a.code, a.jeton, { type: 'placer_empereurs', joueur: 0, vrai: { x: 0, y: 0 }, faux: { x: 1, y: 0 } });
     parties.agir(a.code, b.jeton, { type: 'placer_empereurs', joueur: 1, vrai: { x: 0, y: 7 }, faux: { x: 1, y: 7 } });
     const vueA = recus.a.at(-1)!.vue, vueB = recus.b.at(-1)!.vue;
-    expect(vueA.main).toHaveLength(5);
-    expect(vueB.main).toHaveLength(5);
+    expect(vueA.main).toHaveLength(7);
+    expect(vueB.main).toHaveLength(7);
     expect(JSON.stringify(vueB)).not.toContain(vueA.main[0].uid);
     expect(vueB.pions.filter((p) => p.proprietaire === 0).every((p) => p.empereur === 'inconnu')).toBe(true);
     expect(recus.b.at(-1)!.connectes).toEqual([true, true]);
@@ -107,12 +107,12 @@ describe('Serveur : dos de la main adverse', () => {
   it('envoie à chacun, spectateur compris, le dos des deux mains, à la divinité de chaque deck', () => {
     const { recus } = partieEnCours();
     for (const m of [recus.a.at(-1)!, recus.b.at(-1)!, recus.spectateur.at(-1)!]) {
-      expect(m.vue.joueurs[0].dosMain).toEqual(Array(6).fill('khim_tay'));
-      expect(m.vue.joueurs[1].dosMain).toEqual(Array(5).fill('hera'));
+      expect(m.vue.joueurs[0].dosMain).toEqual(Array(8).fill('khim_tay'));
+      expect(m.vue.joueurs[1].dosMain).toEqual(Array(7).fill('hera'));
       for (const j of [0, 1] as const) expect(m.vue.joueurs[j].dosMain).toHaveLength(m.vue.joueurs[j].tailleMain);
     }
     expect(recus.spectateur.at(-1)!.vue.main).toEqual([]);
-    expect(recus.a.at(-1)!.vue.main).toHaveLength(6);
+    expect(recus.a.at(-1)!.vue.main).toHaveLength(8);
   });
 
   it("ne laisse passer ni le modèle d'une carte piochée par l'adversaire, ni sa main", () => {
@@ -182,8 +182,8 @@ describe('Serveur : bilan de la partie', () => {
     relancee.abonner(p.code, { joueur: 1, envoyer: (m) => recus.push(m) });
     expect(recus[0].bilan).toEqual({ pionsElimines: 1, cartesJouees: 1 });
     expect(recus[0].revanche).toBeUndefined();
-    expect(recus[0].vue.joueurs[0].dosMain).toEqual(Array(6).fill('khim_tay'));
-    // La partie continue : le joueur 0 finit son tour et défausse sa sixième carte.
+    expect(recus[0].vue.joueurs[0].dosMain).toEqual(Array(8).fill('khim_tay'));
+    // La partie continue : le joueur 0 finit son tour et défausse sa huitième carte.
     relancee.agir(p.code, p.a.jeton, { type: 'passer', joueur: 0 });
     expect(recus.at(-1)!.vue.phase).toBe('defausse');
     expect(recus.at(-1)!.bilan).toEqual({ pionsElimines: 1, cartesJouees: 1 });

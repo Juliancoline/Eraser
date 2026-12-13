@@ -1,8 +1,7 @@
 // Options de règles. Les valeurs par défaut sont les règles de CLAUDE.md et les décisions de Julian ;
 // chaque partie peut les changer à sa création, pour tester une autre interprétation.
 // Depuis le 12/12/2026 au soir, il n'y a plus qu'un mode de jeu : chaque joueur a son deck (option decksConstruits,
-// obligatoire), en pioche 5 cartes au départ avec un mulligan, puis 1 par tour ; sa divinité lui donne 1 faveur au
-// début de chaque tour ; deck vide : fatigue. Les Prières n'existent plus.
+// obligatoire), en pioche 7 cartes au départ avec un mulligan, puis 1 par tour ; deck vide : fatigue. Les Prières n'existent plus.
 
 import { valeurEffet } from './lexique.ts';
 import type { OptionsRegles } from './types.ts';
@@ -10,14 +9,15 @@ import type { OptionsRegles } from './types.ts';
 export const REGLES_PAR_DEFAUT: OptionsRegles = {
   riposteSiMort: true,
   caseDetruiteBloqueTir: false,
-  cartesDepart: 5,
+  // 7 cartes au départ et en main au plus (demande de Julian du 13/12/2026 ; 5 auparavant).
+  cartesDepart: 7,
   chronoSecondes: null,
   doubleMortEmpereurs: 'nul',
   magnetiqueAllies: false,
   dollarsDepart: 2,
   gainParTour: 1,
   deplacementsParTour: 3,
-  tailleMainMax: 5,
+  tailleMainMax: 7,
   cartesRegardees: 1,
   rangeesDeploiement: 2,
   coutAmelioration: { 2: 2, 3: 4 },

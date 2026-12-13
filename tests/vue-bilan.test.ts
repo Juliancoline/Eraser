@@ -12,11 +12,11 @@ const bac = (joueur: 0 | 1, ordre: OrdreBacASable): Action => ({ type: 'bac_a_sa
 
 describe('Vue : main et deck de chaque joueur', () => {
   it('le dos de chaque carte en main porte la divinité du deck de son propriétaire, pour tous', () => {
-    const e = partieLancee(); // decks de départ Khim Tay (joueur 1) et Héra (joueur 2), 5 cartes chacun
+    const e = partieLancee(); // decks de départ Khim Tay (joueur 1) et Héra (joueur 2), 7 cartes chacun
     for (const moi of [0, 1, null] as const) {
       const vue = vuePour(e, moi);
-      expect(vue.joueurs[0].dosMain).toEqual(Array(5).fill('khim_tay'));
-      expect(vue.joueurs[1].dosMain).toEqual(Array(5).fill('hera'));
+      expect(vue.joueurs[0].dosMain).toEqual(Array(7).fill('khim_tay'));
+      expect(vue.joueurs[1].dosMain).toEqual(Array(7).fill('hera'));
     }
   });
 

@@ -65,7 +65,7 @@ const tourSuivant = (e: Etat, phase: Phase): Etat => passerJusqua(passerJusqua(e
 /** Donne Riposte à un pion posé pour le test. */
 const avecRiposte = (e: Etat, uid: string) => { e.pions.find((p) => p.uid === uid)!.base.motsCles.push('Riposte'); recalculer(e); };
 /** Les 12 mots-clés du jeu (tableau « Mots-clés » des règles). */
-const MOTS_CLES: MotCle[] = ['Rapide', 'Riposte', 'Bouclier', 'Camouflage', 'Vol', 'Explosif', 'Double attaque', 'Scan', 'Rayon X', 'Ancré', 'Blindé', 'Magnétique'];
+const MOTS_CLES: MotCle[] = ['Rapide', 'Riposte', 'Bouclier', 'Camouflage', 'Vol', 'Explosif', 'Double attaque', 'Voyance', 'Rayon X', 'Ancré', 'Blindé', 'Magnétique'];
 
 describe('Khim Tay : cartes rares', () => {
   it("khim-tay-premiere-epee-de-naa-dry (Ruth) : à son arrivée, prend l'ATK et les PV du pion qui a le plus de PV, Empereurs exclus", () => {

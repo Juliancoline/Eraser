@@ -763,6 +763,7 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 /* Un seul deck par joueur : la pioche du tour montre le sien, en grand. */
 .decks-grands.un-deck { grid-template-columns: minmax(0, 12.5rem); justify-content: center; }
 /* Mulligan : une carte marquée pour être remplacée s'assombrit et porte une flèche circulaire d'or. */
+.draft-mulligan .cartes-draft { flex-wrap: nowrap; gap: 1.1rem; }
 .draft-mulligan .porte-carte { transition: transform .2s var(--aisance), filter .2s ease; }
 .draft-mulligan .porte-carte.a-remplacer { transform: translateY(.6rem); filter: grayscale(.65) brightness(.55); }
 .draft-mulligan .porte-carte.a-remplacer::after {

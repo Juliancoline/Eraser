@@ -623,8 +623,8 @@ function choisirDeck(x: Exec, decks: Deck[], consigne: string, joueur?: IdJoueur
 }
 
 /**
- * Pioche d'effet. Scan (règle de Julian du 12/12/2026) s'applique à chaque carte piochée :
- * le joueur regarde 3 cartes du dessus de son deck (plus 1 par autre source de Scan), en garde 1, et les autres passent
+ * Pioche d'effet. Voyance (règle de Julian du 12/12/2026) s'applique à chaque carte piochée :
+ * le joueur regarde 3 cartes du dessus de son deck (plus 1 par autre source de Voyance), en garde 1, et les autres passent
  * sous le deck. Tous les choix sont demandés sur une copie des decks avant de rien changer : une brique qui attend une
  * réponse est rejouée depuis le début.
  */
@@ -632,13 +632,13 @@ function piocherConstruit(x: Exec, joueurs: IdJoueur[], n: number): void {
   const { e, ev, t } = x;
   const choix = new Map<IdJoueur, { k: number; regardees: number }[]>();
   for (const q of joueurs) {
-    const scan = sourcesScanJoueur(e, q);
+    const voyance = sourcesVoyanceJoueur(e, q);
     const pile = [...e.construits.piles[q]];
     const tirages: { k: number; regardees: number }[] = [];
     for (let i = 0; i < n && pile.length; i++) {
-      const dessus = pile.slice(0, 1 + (scan > 0 ? scan + 1 : 0));
+      const dessus = pile.slice(0, 1 + (voyance > 0 ? voyance + 1 : 0));
       const k = dessus.length > 1
-        ? demander(x, { consigne: `Scan : choisissez la carte à garder${n > 1 ? ` (${i + 1} / ${n})` : ''} ; les autres passent sous votre deck.`, options: dessus.map((carte) => ({ carte })), cartes: dessus, joueur: q })
+        ? demander(x, { consigne: `Voyance : choisissez la carte à garder${n > 1 ? ` (${i + 1} / ${n})` : ''} ; les autres passent sous votre deck.`, options: dessus.map((carte) => ({ carte })), cartes: dessus, joueur: q })
         : 0;
       tirages.push({ k, regardees: dessus.length });
       pile.splice(k, 1);
@@ -661,10 +661,10 @@ function piocherConstruit(x: Exec, joueurs: IdJoueur[], n: number): void {
   }
 }
 
-/** Sources de Scan d'un joueur (pions et bâtiments). */
-function sourcesScanJoueur(e: Etat, j: IdJoueur): number {
-  return e.pions.filter((p) => p.proprietaire === j && p.motsCles.includes('Scan')).length
-    + e.batiments.filter((b) => b.proprietaire === j && (MODELES.get(b.modele)?.motsCles ?? []).includes('Scan')).length;
+/** Sources de Voyance d'un joueur (pions et bâtiments). */
+function sourcesVoyanceJoueur(e: Etat, j: IdJoueur): number {
+  return e.pions.filter((p) => p.proprietaire === j && p.motsCles.includes('Voyance')).length
+    + e.batiments.filter((b) => b.proprietaire === j && (MODELES.get(b.modele)?.motsCles ?? []).includes('Voyance')).length;
 }
 
 /**
@@ -1464,7 +1464,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
     }
     case 'piocher': {
       const n = valeur(x, b.nombre ?? 1);
-      // Toujours dans son deck (« 1 carte de chacun des 4 decks » : 4 cartes de son deck) ; avec Scan, chaque carte
+      // Toujours dans son deck (« 1 carte de chacun des 4 decks » : 4 cartes de son deck) ; avec Voyance, chaque carte
       // piochée par un effet est choisie parmi plusieurs.
       piocherConstruit(x, joueursVises(t, b.joueur), b.deck === 'tous' ? DECKS.length * n : n);
       return null;

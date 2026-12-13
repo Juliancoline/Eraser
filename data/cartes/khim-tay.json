@@ -98,7 +98,7 @@
     "pv": 1,
     "deplacement": "1 D",
     "portee": "1 D",
-    "effet": "Passif : Scan.\nActif : défaussez 1 carte pour piocher 1 carte.",
+    "effet": "Passif : Voyance.\nActif : défaussez 1 carte pour piocher 1 carte.",
     "types": [
       "Humain",
       "Mage"
@@ -109,7 +109,7 @@
     ],
     "exemplaires": 3,
     "statut": "Modifié",
-    "note": "« Vision » remplacé par le mot-clé Scan. Pioche gratuite chaque tour trop forte à 1 faveur : devient un filtrage (défausse puis pioche)."
+    "note": "« Vision » remplacé par le mot-clé Scan, renommé Voyance le 13/12/2026. Pioche gratuite chaque tour trop forte à 1 faveur : devient un filtrage (défausse puis pioche)."
   },
   {
     "id": "khim-tay-mur",
@@ -516,7 +516,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nPassif : Scan.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nPassif : Voyance.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -781,7 +781,7 @@
     "pv": 2,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : Scan.\nActif : piochez 2 cartes.",
+    "effet": "Passif : Voyance.\nActif : piochez 2 cartes.",
     "types": [
       "Humain",
       "Demi-dieu"

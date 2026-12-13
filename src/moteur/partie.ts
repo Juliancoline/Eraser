@@ -245,22 +245,22 @@ function placerEmpereurs(e: Etat, j: IdJoueur, vrai: Case, faux: Case): Evenemen
 
 // ---------------------------------------------------------------- pioche
 
-export function aScan(e: Etat, j: IdJoueur): boolean {
-  return sourcesScan(e, j) > 0;
+export function aVoyance(e: Etat, j: IdJoueur): boolean {
+  return sourcesVoyance(e, j) > 0;
 }
 
-/** Nombre de pions et de bâtiments de ce joueur qui ont Scan (chacun ajoute une carte au choix). */
-export function sourcesScan(e: Pick<Etat, 'pions' | 'batiments'>, j: IdJoueur): number {
-  return e.pions.filter((p) => p.proprietaire === j && aMotCle(p, 'Scan')).length
-    + e.batiments.filter((b) => b.proprietaire === j && modele(b.modele).motsCles.includes('Scan')).length;
+/** Nombre de pions et de bâtiments de ce joueur qui ont Voyance (chacun ajoute une carte au choix). */
+export function sourcesVoyance(e: Pick<Etat, 'pions' | 'batiments'>, j: IdJoueur): number {
+  return e.pions.filter((p) => p.proprietaire === j && aMotCle(p, 'Voyance')).length
+    + e.batiments.filter((b) => b.proprietaire === j && modele(b.modele).motsCles.includes('Voyance')).length;
 }
 
 /**
- * Cartes regardées à la pioche du tour (règle de Julian du 12/12/2026) : 1 carte, ou, avec Scan, un choix parmi 3
- * cartes, plus 1 par autre source de Scan (2 Scan : 4 cartes).
+ * Cartes regardées à la pioche du tour (règle de Julian du 12/12/2026) : 1 carte, ou, avec Voyance, un choix parmi 3
+ * cartes, plus 1 par autre source de Voyance (deux sources de Voyance : 4 cartes).
  */
 export function cartesAPiocher(e: Pick<Etat, 'pions' | 'batiments' | 'options'>, j: IdJoueur): number {
-  const n = sourcesScan(e, j);
+  const n = sourcesVoyance(e, j);
   return e.options.cartesRegardees + (n > 0 ? n + 1 : 0);
 }
 
@@ -306,7 +306,7 @@ function mulligan(e: Etat, j: IdJoueur, uids: string[]): Evenement[] {
 const finirMainDepart = (e: Etat): Evenement[] => debutTour(e, e.premierJoueur);
 
 /**
- * Pioche du tour, dans son deck : la carte du dessus va dans la main. Avec Scan, le joueur regarde plusieurs cartes
+ * Pioche du tour, dans son deck : la carte du dessus va dans la main. Avec Voyance, le joueur regarde plusieurs cartes
  * (cartesAPiocher), en garde une (garder_carte) et les autres passent sous son deck.
  */
 function piocher(e: Etat, j: IdJoueur): Evenement[] {

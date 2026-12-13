@@ -14,16 +14,16 @@ Règles de la demande de Julian et de ses réponses du 12/12/2026.
 | Divinité et Empereur | Jusqu'au 13/12/2026, le joueur choisissait une divinité et en gagnait 1 faveur au début de chacun de ses tours. Depuis (demande de Julian), cette faveur est retirée et chaque deck choisit une carte Empereur, hors de ses 60 cartes, dont les capacités la remplacent (voir CLAUDE.md, « La carte de l'Empereur ») ; la divinité se déduit du deck et ne donne plus que le dos des cartes. | `faveurDiviniteParTour: 0`, `DeckConstruit.empereur` |
 | Faveurs à la pioche | Aucune : ni à la pioche du tour, ni à la main de départ. Les autres faveurs viennent des bâtiments et des effets des cartes. | — |
 | Decks | Chaque joueur ne pioche que dans son deck, mélangé au début de la partie. | — |
-| Main de départ | 5 cartes, piochées après le placement des Empereurs. | `cartesDepart: 5` |
+| Main de départ | 7 cartes, piochées après le placement des Empereurs (5 jusqu'au 13/12/2026). Main limitée à 7 cartes à la fin du tour (5 jusqu'au 13/12/2026). | `cartesDepart: 7`, `tailleMainMax: 7` |
 | Mulligan | Libre, une fois : le joueur choisit les cartes de sa main à remplacer (aucune, certaines ou toutes). Elles retournent dans le deck, qui est mélangé, puis il en pioche autant. Chaque carte ne se remplace qu'une fois. Le premier joueur décide d'abord, puis le second. | `mulligan` |
 | Pioche du tour | 1 carte, prise sur le dessus de son deck, à chaque tour, premier tour du premier joueur compris. | `cartesRegardees: 1` |
-| Scan | Règle de Julian du 12/12/2026 au soir : chaque carte piochée (pioche du tour ou effet) est choisie parmi 3 cartes du dessus du deck, plus 1 par autre source de Scan ; les autres passent sous le deck. (D'abord : 2 cartes au lieu d'1.) | — |
+| Voyance (« Scan » jusqu'au 13/12/2026) | Règle de Julian du 12/12/2026 au soir : chaque carte piochée (pioche du tour ou effet) est choisie parmi 3 cartes du dessus du deck, plus 1 par autre source de Voyance ; les autres passent sous le deck. (D'abord : 2 cartes au lieu d'1.) | — |
 | Deck vide | Fatigue : au début de chacun de ses tours, chacun de ses Empereurs subit 1 dégât (dégât ordinaire : Bouclier et Blindé s'appliquent, comme pour « perd 1 PV »). La fatigue peut faire perdre la partie. | `fatigue` |
 | Effets de pioche | « Un deck au choix », « un deck aléatoire », « le deck Héra » ou « chacun des 4 decks » désignent toujours le deck du joueur. « 1 carte de chacun des 4 decks » donne 4 cartes. | — |
 
 Ces règles sont les valeurs par défaut de `src/moteur/regles.ts` ; une partie se crée avec `creerPartie({ graine, options: { decksConstruits: [deckA, deckB] } })` (`deckDepart(id)` de `src/moteur/decks-depart.ts` donne un deck de départ). L'IA des simulations les joue : `jouerPartieIA({ graine, decks: [deckA, deckB] })`. Tests : `tests/deck-par-joueur.test.ts`.
 
-Interface (13/12/2026) : chaque joueur choisit son deck dans le salon (ou les deux decks pour « Jouer seul ») parmi les six decks de départ et ses decks de « Mes decks » (enregistrés sur son compte depuis l'étape 5 ; le deck libre du navigateur est retiré) ; écran du mulligan après le placement des Empereurs ; pioche du tour d'un clic sur son deck (choix parmi les cartes regardées avec Scan). Les Prières n'existent plus.
+Interface (13/12/2026) : chaque joueur choisit son deck dans le salon (ou les deux decks pour « Jouer seul ») parmi les six decks de départ et ses decks de « Mes decks » (enregistrés sur son compte depuis l'étape 5 ; le deck libre du navigateur est retiré) ; écran du mulligan après le placement des Empereurs ; pioche du tour d'un clic sur son deck (choix parmi les cartes regardées avec Voyance). Les Prières n'existent plus.
 
 ## Réponses de Julian (12/12/2026)
 

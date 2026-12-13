@@ -64,7 +64,7 @@ describe('Tour libre', () => {
   it('la pioche est obligatoire avant la fin du tour, et unique', () => {
     let e = partieLibre();
     erreur(e, { type: 'passer', joueur: 0 }, /Piochez/);
-    poser(e, 'khim-tay-oracle-de-l-empire', 0, 5, 1); // Scan : la carte se choisit parmi 3
+    poser(e, 'khim-tay-oracle-de-l-empire', 0, 5, 1); // Voyance : la carte se choisit parmi 3
     e = jouer(e, { type: 'piocher', joueur: 0 });
     expect(e.pioche?.cartes).toHaveLength(3);
     // Pendant la pioche, rien d'autre ne peut se faire.
@@ -108,10 +108,10 @@ describe('Tour libre', () => {
     expect(pion(e, cible.uid)).toBeUndefined();
   });
 
-  it('impose la défausse au-delà de 5 cartes quand le joueur finit son tour', () => {
+  it('impose la défausse au-delà de 7 cartes quand le joueur finit son tour', () => {
     let e = partieLibre();
     e.construits.piles = [[], []];
-    while (e.joueurs[0].main.length < 7) donnerCarte(e, 0, 'hera-saignee');
+    while (e.joueurs[0].main.length < 9) donnerCarte(e, 0, 'hera-saignee');
     e = jouer(e, { type: 'passer', joueur: 0 });
     expect(e.phase).toBe('defausse');
     e = jouer(e, { type: 'defausser', joueur: 0, cartes: e.joueurs[0].main.slice(0, 2).map((c) => c.uid) });

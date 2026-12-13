@@ -12,7 +12,8 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 | Renanda | 52 | 33 | 18 | 1 |
 | Universelles | 16 | 13 | 3 | 0 |
 | Récompenses | 2 | 0 | 2 | 0 |
-| **Total** | **226** | **169** | **51** | **6** |
+| Empereurs | 1 | 1 | 0 | 0 |
+| **Total** | **227** | **170** | **51** | **6** |
 
 Erreurs de vérification : 0. Textes modifiés depuis la traduction : 0.
 

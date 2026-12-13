@@ -42,7 +42,7 @@ function production(e: Etat): { dollars: number; khim_tay: number; etat: Etat } 
   e = passerJusqua(e, 'pioche', 0);
   const avant = structuredClone(e.joueurs[0]);
   e = jouer(e, { type: 'piocher', joueur: 0 });
-  if (e.pioche) e = jouer(e, { type: 'garder_carte', joueur: 0, index: 0 }); // Scan
+  if (e.pioche) e = jouer(e, { type: 'garder_carte', joueur: 0, index: 0 }); // Voyance
   expect(e.phase).toBe('jeu');
   return { dollars: e.joueurs[0].dollars - avant.dollars, khim_tay: e.joueurs[0].faveurs.khim_tay - avant.faveurs.khim_tay, etat: e };
 }
@@ -131,8 +131,8 @@ describe('Khim Tay : cartes communes', () => {
     expect(pion(r, loin.uid)!.pv).toBe(1);
   });
 
-  it("khim-tay-oracle-de-l-empire (Oracle de l'Empire) : Scan à la pioche ; actif : défausser une carte pour en piocher une", () => {
-    // Scan : la carte piochée se choisit parmi 3.
+  it("khim-tay-oracle-de-l-empire (Oracle de l'Empire) : Voyance à la pioche ; actif : défausser une carte pour en piocher une", () => {
+    // Voyance : la carte piochée se choisit parmi 3.
     let e = positionVide('pioche');
     poser(e, 'khim-tay-oracle-de-l-empire', 0, 5, 1);
     expect(jouer(e, { type: 'piocher', joueur: 0 }).pioche?.cartes).toHaveLength(3);
@@ -147,7 +147,7 @@ describe('Khim Tay : cartes communes', () => {
     const dessus = e.construits.piles[0][0]!;
     let r = jouer(e, { type: 'activer', joueur: 0, source: oracle.uid });
     r = choisir(r, option(r, { carte: a }));
-    r = choisir(r, option(r, { carte: dessus.uid })); // Scan : la carte piochée se choisit parmi 3
+    r = choisir(r, option(r, { carte: dessus.uid })); // Voyance : la carte piochée se choisit parmi 3
     expect(r.joueurs[0].main.map((c) => c.modele)).toEqual(['khim-tay-oubli', dessus.modele]);
     expect(r.joueurs[0].main[1]).toEqual(dessus);
     expect(r.joueurs[0].cimetiere.map((c) => c.uid)).toContain(a);
@@ -431,7 +431,7 @@ describe('Khim Tay : cartes communes', () => {
     refus(seul, { type: 'jouer_carte', joueur: 0, carte: uid });
   });
 
-  it('khim-tay-bibliotheque-interdite (Bibliothèque interdite) : produit 1 / 2 / 3 faveurs Khim Tay et donne Scan à son propriétaire', () => {
+  it('khim-tay-bibliotheque-interdite (Bibliothèque interdite) : produit 1 / 2 / 3 faveurs Khim Tay et donne Voyance à son propriétaire', () => {
     const e = positionVide('jeu');
     poserBatiment(e, 'khim-tay-bibliotheque-interdite', 0, 4, 2);
     expect(production(e)).toMatchObject({ khim_tay: 2, dollars: 0 });

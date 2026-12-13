@@ -688,7 +688,7 @@ function decrire(ev: Evenement): string | null {
   const signe = (n: number) => (n > 0 ? `+${n}` : `${n}`);
   switch (ev.type) {
     case 'empereurs_places': return `${sujet(ev.joueur, 'place ses', 'placez vos')} Empereurs.`;
-    case 'cartes_regardees': return `Scan : ${sujet(ev.joueur, 'regarde', 'regardez')} ${ev.nombre} cartes du dessus du deck.`;
+    case 'cartes_regardees': return `Voyance : ${sujet(ev.joueur, 'regarde', 'regardez')} ${ev.nombre} cartes du dessus du deck.`;
     case 'carte_gardee': return `${sujet(ev.joueur, 'pioche', 'piochez')} ${ev.carte.modele === '?' ? 'une carte' : nomModele(ev.carte.modele)}.`;
     case 'debut_tour': return `Tour ${ev.tour} : ${nomJoueur(ev.joueur, false)}`;
     case 'gain': {
@@ -1490,7 +1490,7 @@ function consigne(v: Vue): string {
   if (v.joueurActif !== moi) {
     const p = v.pioche;
     if (v.phase === 'pioche_depart') return v.construits.mulligan[v.joueurActif] ? `${echapper(nomJoueur(v.joueurActif))} choisit les cartes de sa main de départ à remplacer.` : '';
-    return p ? `Scan : il regarde ${p.nombre} cartes de son deck.` : v.options.tourLibre ? '' : `Phase : ${LIBELLES_PHASES[v.phase]}.`;
+    return p ? `Voyance : il regarde ${p.nombre} cartes de son deck.` : v.options.tourLibre ? '' : `Phase : ${LIBELLES_PHASES[v.phase]}.`;
   }
   return '';
 }
@@ -1523,12 +1523,15 @@ const titrePioche = (v: Vue): string => `Tour ${v.tour} · pioche`;
 let aRemplacer = new Set<string>();
 
 /**
- * Main de départ : les 5 cartes en grand ; un clic marque celles à remplacer (elles retournent dans le deck, qui est
+ * Main de départ : les 7 cartes en grand ; un clic marque celles à remplacer (elles retournent dans le deck, qui est
  * mélangé, et le joueur en pioche autant), une seule fois.
  */
 function rendreMulligan(v: Vue): string {
   const n = aRemplacer.size;
-  const cartes = v.main.map((c, i) => avecLoupe(carteDe(c, { action: 'mulligan-carte', largeur: tailleZoomee('13rem', 20, 46), classes: ['a-choisir', 'grande'] }), i, aRemplacer.has(c.uid) ? 'a-remplacer' : ''));
+  // Toutes les cartes sur une rangée (7 depuis le 13/12/2026) : la largeur se partage celle de l'écran.
+  const nb = Math.max(1, v.main.length);
+  const largeur = `min(calc(13rem * var(--zoom-cartes, 1)), calc((94vw - ${nb - 1} * 1.1rem) / ${nb}), 46vh)`;
+  const cartes = v.main.map((c, i) => avecLoupe(carteDe(c, { action: 'mulligan-carte', largeur, classes: ['a-choisir', 'grande'] }), i, aRemplacer.has(c.uid) ? 'a-remplacer' : ''));
   const deck = v.options.decksConstruits?.[session!.joueur ?? 0]?.nom;
   return `<div class="draft draft-mulligan"><span class="sur-titre">Main de départ${deck ? ` · ${echapper(deck)}` : ''}</span><h2>Gardez ou remplacez</h2>
     <p>Cliquez les cartes à remplacer : elles retournent dans votre deck, qui est mélangé, et vous en piochez autant. Une seule fois.</p>
@@ -1544,7 +1547,7 @@ function choixPioche(v: Vue, moi: IdJoueur): string {
   const nom = v.options.decksConstruits?.[moi]?.nom ?? `Deck ${NOMS_DECKS[d]}`;
   const regardees = cartesAPiocher(etatVue(v), moi);
   return `<div class="draft draft-deck"><span class="sur-titre">${titrePioche(v)}</span><h2>Piochez votre carte</h2>
-    <p>${regardees > 1 ? `Scan : vous regarderez les ${regardees} premières cartes de votre deck et en garderez une ; les autres passeront sous le deck.` : 'La carte du dessus de votre deck va dans votre main.'}</p>
+    <p>${regardees > 1 ? `Voyance : vous regarderez les ${regardees} premières cartes de votre deck et en garderez une ; les autres passeront sous le deck.` : 'La carte du dessus de votre deck va dans votre main.'}</p>
     <div class="decks-grands un-deck"><button class="grand-deck deck-${d}" data-action="piocher">
       ${dosHtml(d, { largeur: '100%' })}
       <span class="theme-deck">${echapper(nom)}</span>
@@ -1561,7 +1564,7 @@ const RANG_RARETE: Record<string, number> = { Commun: 0, Rare: 1, Épique: 2 };
 const CLASSE_RARETE = ['commun', 'rare', 'epique'];
 
 /**
- * Scan : les cartes regardées, à garder. À leur arrivée (demandes de Julian du 12/12/2026), un paquet au dos du deck
+ * Voyance : les cartes regardées, à garder. À leur arrivée (demandes de Julian du 12/12/2026), un paquet au dos du deck
  * explose et les cartes en sortent ; une carte rare porte un halo d'argent et un reflet, une épique des rayons d'or.
  * Le paquet ne s'ouvre qu'une fois par pioche : pas au retour de « Voir le plateau ».
  */
@@ -1572,7 +1575,7 @@ function draftPioche(v: Vue, cle: string): string {
   paquetOuvert = cle;
   const dos = dosHtml(p.deck, { largeur: '100%' });
   const paquet = neuf ? paquetQuiExplose(dos, `deck-${p.deck} tirage-${CLASSE_RARETE[Math.max(...rangs)]}`, ` data-cle="${cle}"`) : '';
-  return `<div class="draft draft-pioche${neuf ? '' : ' deja-vu'}"><span class="sur-titre">${titrePioche(v)} · Scan</span><h2>Gardez une carte</h2>
+  return `<div class="draft draft-pioche${neuf ? '' : ' deja-vu'}"><span class="sur-titre">${titrePioche(v)} · Voyance</span><h2>Gardez une carte</h2>
     <p>Les autres passent sous votre deck.</p>
     <div class="scene-pioche">${paquet}<div class="cartes-draft" style="--n:${p.cartes!.length}">${p.cartes!.map((c, i) => avecLoupe(carteDe(c, { action: 'garder', donnees: { index: i }, largeur: tailleZoomee('15rem', 22, 52), classes: ['a-choisir', 'grande'] }), i, rangs[i] ? `tirage-${CLASSE_RARETE[rangs[i]!]}` : '')).join('')}</div></div>
     <div class="actions"><button class="bouton petit discret" data-action="masquer-surcouche">Voir le plateau</button></div></div>`;

@@ -37,9 +37,9 @@
       "rappel": "peut attaquer deux fois par tour"
     },
     {
-      "nom": "Scan",
-      "regle": "Chaque fois que vous piochez une carte (pioche du tour ou effet), vous regardez 2 cartes de plus du dessus de votre deck et gardez celle de votre choix ; les autres passent sous votre deck. Chaque autre pion ou bâtiment Scan que vous avez en jeu fait regarder 1 carte de plus (2 Scan : choix parmi 4 cartes).",
-      "rappel": "chaque carte piochée est choisie parmi 3 cartes de votre deck (1 de plus par autre Scan)"
+      "nom": "Voyance",
+      "regle": "Chaque fois que vous piochez une carte (pioche du tour ou effet), vous regardez 2 cartes de plus du dessus de votre deck et gardez celle de votre choix ; les autres passent sous votre deck. Chaque autre pion ou bâtiment à Voyance que vous avez en jeu fait regarder 1 carte de plus (deux sources de Voyance : choix parmi 4 cartes).",
+      "rappel": "chaque carte piochée est choisie parmi 3 cartes de votre deck (1 de plus par autre source de Voyance)"
     },
     {
       "nom": "Rayon X",

@@ -92,11 +92,11 @@ describe('Mise en place', () => {
     expect(() => creerPartie({ graine: 1, options: { premierJoueur: 0 } })).toThrow(/Choisissez un deck/);
   });
 
-  it('main de départ : 5 cartes du dessus de son deck, puis le mulligan, puis le tour 1', () => {
+  it('main de départ : 7 cartes du dessus de son deck, puis le mulligan, puis le tour 1', () => {
     let e = jouer(nouvellePartie(5),
       { type: 'placer_empereurs', joueur: 0, vrai: { x: 0, y: 0 }, faux: { x: 1, y: 0 } },
       { type: 'placer_empereurs', joueur: 1, vrai: { x: 0, y: 7 }, faux: { x: 1, y: 7 } });
-    expect(e.joueurs.map((j) => j.main.length)).toEqual([5, 5]);
+    expect(e.joueurs.map((j) => j.main.length)).toEqual([7, 7]);
     e = jouer(e, { type: 'mulligan', joueur: 0, cartes: [] }, { type: 'mulligan', joueur: 1, cartes: [] });
     expect(e).toMatchObject({ phase: 'pioche', tour: 1, joueurActif: 0 });
     expect(e.joueurs[0].dollars).toBe(3); // 2 PO de départ + 1 PO de gain
@@ -115,7 +115,7 @@ describe('Pioche', () => {
     expect(e.phase).toBe('jeu');
   });
 
-  it('Scan : la carte se choisit parmi 3, les 2 autres passent sous le deck', () => {
+  it('Voyance : la carte se choisit parmi 3, les 2 autres passent sous le deck', () => {
     let e = partieLancee();
     poser(e, 'khim-tay-oracle-de-l-empire', 0, 5, 1);
     const avant = e.construits.piles[0].slice(0, 3);
@@ -256,15 +256,15 @@ describe('Tour et phases', () => {
     expect(e.joueurs[1].dollars).toBe(dollars + 1);
   });
 
-  it('impose de défausser jusqu’à 5 cartes en fin de tour', () => {
+  it('impose de défausser jusqu’à 7 cartes en fin de tour', () => {
     let e = positionVide('actifs');
-    expect(e.options.tailleMainMax).toBe(5);
-    while (e.joueurs[0].main.length < 7) donnerCarte(e, 0, 'hera-saignee');
+    expect(e.options.tailleMainMax).toBe(7);
+    while (e.joueurs[0].main.length < 9) donnerCarte(e, 0, 'hera-saignee');
     e = jouer(e, { type: 'passer', joueur: 0 });
     expect(e.phase).toBe('defausse');
     erreur(e, { type: 'defausser', joueur: 0, cartes: [e.joueurs[0].main[0].uid] });
     e = jouer(e, { type: 'defausser', joueur: 0, cartes: e.joueurs[0].main.slice(0, 2).map((c) => c.uid) });
-    expect(e.joueurs[0].main).toHaveLength(5);
+    expect(e.joueurs[0].main).toHaveLength(7);
     expect(e.joueurActif).toBe(1);
   });
 
@@ -529,8 +529,8 @@ describe('Les 12 mots-clés', () => {
     erreur(e, { type: 'attaquer', joueur: 0, pion: t.uid, cible: { pion: c.uid } });
   });
 
-  it('Scan : voir la pioche', () => {
-    expect(modele('khim-tay-oracle-de-l-empire').motsCles).toContain('Scan');
+  it('Voyance : voir la pioche', () => {
+    expect(modele('khim-tay-oracle-de-l-empire').motsCles).toContain('Voyance');
   });
 
   it('Ancré : ne peut être déplacé par les effets adverses', () => {
@@ -618,7 +618,7 @@ describe('Hasard reproductible et vue filtrée', () => {
 
   it("ne montre ni la main, ni le vrai Empereur, ni la pioche, ni les decks de l'adversaire", () => {
     const depart = partieLancee();
-    poser(depart, 'khim-tay-oracle-de-l-empire', 0, 5, 1); // Scan : la pioche se choisit parmi 3 cartes
+    poser(depart, 'khim-tay-oracle-de-l-empire', 0, 5, 1); // Voyance : la pioche se choisit parmi 3 cartes
     const e = jouer(depart, { type: 'piocher', joueur: 0 });
     const vue1 = vuePour(e, 1);
     expect(vue1.main).toEqual(e.joueurs[1].main);

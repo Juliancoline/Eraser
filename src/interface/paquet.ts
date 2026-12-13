@@ -1,4 +1,4 @@
-// L'ouverture d'un paquet : à la pioche avec Scan (main.ts, demandes de Julian du 12/12/2026) et dans la boutique
+// L'ouverture d'un paquet : à la pioche avec Voyance (main.ts, demandes de Julian du 12/12/2026) et dans la boutique
 // (boutique.ts, étape 6). Le paquet, au dos d'un deck, tremble, chauffe et explose (styles .paquet de partie.css) ; un
 // son synthétisé l'accompagne. Aussi le contexte audio partagé par les sons du jeu (aucun fichier son).
 

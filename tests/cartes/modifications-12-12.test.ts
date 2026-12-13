@@ -39,13 +39,13 @@ function avancer(e: Etat, phase: Phase, joueur: IdJoueur): Etat {
 /** Deck neutre (des pions communs témoins) pour qu'une pioche ne tombe sur rien de particulier. */
 const neutre = (n: number) => Array.from({ length: n }, () => 'universelles-mercenaire');
 
-describe('Pioche et Scan en mode « un deck par joueur » (règle du 12/12/2026)', () => {
-  it('Scan : la pioche du tour se fait parmi 3 cartes, 4 avec deux sources de Scan ; les autres passent sous le deck', () => {
+describe('Pioche et Voyance en mode « un deck par joueur » (règle du 12/12/2026)', () => {
+  it('Voyance : la pioche du tour se fait parmi 3 cartes, 4 avec deux sources de Voyance ; les autres passent sous le deck', () => {
     let e = positionConstruite('pioche');
     expect(cartesAPiocher(e, 0)).toBe(1);
-    poser(e, 'khim-tay-oracle-de-l-empire', 0, 0, 1); // Scan
+    poser(e, 'khim-tay-oracle-de-l-empire', 0, 0, 1); // Voyance
     expect(cartesAPiocher(e, 0)).toBe(3);
-    poserBatiment(e, 'khim-tay-bibliotheque-interdite', 0, 1); // Scan aussi
+    poserBatiment(e, 'khim-tay-bibliotheque-interdite', 0, 1); // Voyance aussi
     expect(cartesAPiocher(e, 0)).toBe(4);
     fixerDeck(e, 0, ['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-archer', 'khim-tay-mur', 'hera-guerrier', 'hera-archer']);
     e = jouer(e, { type: 'piocher', joueur: 0 });
@@ -55,7 +55,7 @@ describe('Pioche et Scan en mode « un deck par joueur » (règle du 12/12/2026)
     expect(deckDe(e, 0)).toEqual(['hera-guerrier', 'hera-archer', 'khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-mur']);
   });
 
-  it('Scan s\'applique aussi à chaque carte piochée par un effet (Moisson : 2 choix parmi 3)', () => {
+  it('Voyance s\'applique aussi à chaque carte piochée par un effet (Moisson : 2 choix parmi 3)', () => {
     let e = positionConstruite('jeu');
     poser(e, 'khim-tay-oracle-de-l-empire', 0, 0, 1);
     fixerDeck(e, 0, ['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-archer', 'khim-tay-mur', 'hera-guerrier']);
@@ -89,7 +89,7 @@ describe('Pioches : la carte du dessus de son deck', () => {
     expect(pion(e, loup.uid)!.atk).toBe(loup.atk + 1);
   });
 
-  it('khim-tay-tisseuse-de-toile (Umis Grise) : Scan ; actif, piochez 2 cartes, chacune parmi 3 grâce à son Scan', () => {
+  it('khim-tay-tisseuse-de-toile (Umis Grise) : Voyance ; actif, piochez 2 cartes, chacune parmi 3 grâce à sa Voyance', () => {
     let e = positionConstruite('actifs');
     const umis = poser(e, 'khim-tay-tisseuse-de-toile', 0, 2, 1);
     expect(modele('khim-tay-tisseuse-de-toile').coutFaveurs).toEqual({ khim_tay: 2, renanda: 2 });

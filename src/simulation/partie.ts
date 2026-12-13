@@ -304,7 +304,7 @@ function prochaineAction(e: Etat, j: IdJoueur, ctx: Contexte): Action {
   const r = e.joueurs[j];
   if (e.decision) return { type: 'choisir', joueur: j, option: e.decision.options.length > 1 ? meilleurChoix(copieDEssai(e), j, ctx, 1).option : 0 };
   if (e.pioche) {
-    // Scan : la carte la plus intéressante parmi celles regardées.
+    // Voyance : la carte la plus intéressante parmi celles regardées.
     const notes = e.pioche.cartes.map((c) => interetCarte(e, j, MODELES.get(c.modele)!, mesDecks));
     return { type: 'garder_carte', joueur: j, index: notes.indexOf(Math.max(...notes)) };
   }

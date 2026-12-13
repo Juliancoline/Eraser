@@ -1,5 +1,5 @@
 // Decks construits (demande de Julian du 12/12/2026, seul mode de jeu depuis le même soir) : chaque joueur a son deck (3 / 2 / 1 exemplaires selon la rareté) et sa divinité, qui lui donne 1 faveur par
-// tour ; 5 cartes au départ avec un mulligan, puis 1 carte par tour, toujours dans son propre deck ; deck vide :
+// tour ; 7 cartes au départ avec un mulligan, puis 1 carte par tour, toujours dans son propre deck ; deck vide :
 // fatigue.
 
 import { readFileSync } from 'node:fs';
@@ -94,12 +94,12 @@ describe('Decks construits', () => {
     expect(() => creerPartie({ graine: 1, options: { decksConstruits: [libre([]), DECK_B] } })).toThrow(/vide/);
   });
 
-  it('distribue 5 cartes à chacun après le placement des Empereurs, puis attend le mulligan du premier joueur', () => {
+  it('distribue 7 cartes à chacun après le placement des Empereurs, puis attend le mulligan du premier joueur', () => {
     const e = apresPlacement();
     expect(e.phase).toBe('pioche_depart');
-    expect(e.joueurs[0].main).toHaveLength(5);
-    expect(e.joueurs[1].main).toHaveLength(5);
-    expect(e.construits.piles[0]).toHaveLength(55);
+    expect(e.joueurs[0].main).toHaveLength(7);
+    expect(e.joueurs[1].main).toHaveLength(7);
+    expect(e.construits.piles[0]).toHaveLength(53);
     expect(e.construits.mulligan).toEqual([true, true]);
     expect(e.joueurActif).toBe(0);
     erreur(e, { type: 'mulligan', joueur: 1, cartes: [] }, /pas votre tour/);
@@ -111,9 +111,9 @@ describe('Decks construits', () => {
     const rendues = e.joueurs[0].main.slice(0, 2).map((c) => c.uid);
     const { etat, evenements } = jouerAvec(e, { type: 'mulligan', joueur: 0, cartes: rendues });
     e = etat;
-    expect(e.joueurs[0].main).toHaveLength(5);
+    expect(e.joueurs[0].main).toHaveLength(7);
     expect(evenements.find((ev) => ev.type === 'mulligan')).toMatchObject({ rendues: [{ uid: rendues[0] }, { uid: rendues[1] }] });
-    expect(e.construits.piles[0]).toHaveLength(55);
+    expect(e.construits.piles[0]).toHaveLength(53);
     expect(e.construits.mulligan).toEqual([false, true]);
     expect(e.joueurActif).toBe(1);
     // L'adversaire voit le nombre de cartes, pas lesquelles.
@@ -161,7 +161,7 @@ describe('Decks construits', () => {
   it('sans mulligan, le premier tour commence dès la distribution', () => {
     const e = apresPlacement({ mulligan: false });
     expect(e).toMatchObject({ phase: 'jeu', tour: 1 });
-    expect(e.joueurs[0].main).toHaveLength(5);
+    expect(e.joueurs[0].main).toHaveLength(7);
   });
 
   it('la pioche du tour prend la carte du dessus de son propre deck, sans choix', () => {
@@ -172,8 +172,8 @@ describe('Decks construits', () => {
     e = jouer(e, { type: 'piocher', joueur: 0 });
     expect(e.pioche).toBeNull();
     expect(e.joueurs[0].main.at(-1)).toEqual(dessus);
-    expect(e.construits.piles[0]).toHaveLength(54);
-    expect(e.construits.piles[1]).toHaveLength(55);
+    expect(e.construits.piles[0]).toHaveLength(52);
+    expect(e.construits.piles[1]).toHaveLength(53);
     expect(e.joueurs[0].faveurs).toEqual(faveurs);
   });
 
@@ -191,8 +191,8 @@ describe('Decks construits', () => {
     const [a, b] = e.construits.piles[0];
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte });
     expect(e.joueurs[0].main.slice(-2)).toEqual([a, b]);
-    expect(e.construits.piles[0]).toHaveLength(52);
-    expect(e.construits.piles[1]).toHaveLength(55);
+    expect(e.construits.piles[0]).toHaveLength(50);
+    expect(e.construits.piles[1]).toHaveLength(53);
   });
 
   it('Conseil de guerre prend le premier pion, le premier sort et le premier bâtiment de son deck', () => {
@@ -227,9 +227,9 @@ describe('Decks construits', () => {
   it('la vue donne la taille des deux decks et le dos des mains, sans rien révéler', () => {
     const e = apresPlacement();
     const v = vuePour(e, 1);
-    expect(v.construits).toEqual({ piles: [55, 55], divinites: ['khim_tay', 'hera'], empereurs: [EMPEREUR_PAR_DEFAUT, EMPEREUR_PAR_DEFAUT], mulligan: [true, true] });
-    expect(v.joueurs[0].dosMain).toEqual(fois(5, 'khim_tay'));
-    expect(v.main).toHaveLength(5);
+    expect(v.construits).toEqual({ piles: [53, 53], divinites: ['khim_tay', 'hera'], empereurs: [EMPEREUR_PAR_DEFAUT, EMPEREUR_PAR_DEFAUT], mulligan: [true, true] });
+    expect(v.joueurs[0].dosMain).toEqual(fois(7, 'khim_tay'));
+    expect(v.main).toHaveLength(7);
     expect(JSON.stringify(v)).not.toContain(e.joueurs[0].main[0].uid);
   });
 

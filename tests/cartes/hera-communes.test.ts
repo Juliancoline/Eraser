@@ -57,7 +57,7 @@ function gainProduction(id: string, ressource: 'dollars' | 'hera'): number {
 }
 
 /** Ordre du d12 des mots-clés aléatoires (CLAUDE.md, « Mots-clés »). */
-const D12 = ['Rapide', 'Riposte', 'Bouclier', 'Camouflage', 'Vol', 'Explosif', 'Double attaque', 'Scan', 'Rayon X', 'Ancré', 'Blindé', 'Magnétique'];
+const D12 = ['Rapide', 'Riposte', 'Bouclier', 'Camouflage', 'Vol', 'Explosif', 'Double attaque', 'Voyance', 'Rayon X', 'Ancré', 'Blindé', 'Magnétique'];
 
 // ---------------------------------------------------------------- tests
 
