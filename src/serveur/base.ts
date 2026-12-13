@@ -8,6 +8,8 @@
 // Le même SQL sert partout : ce qui passe les tests passe sur Railway.
 
 import { mkdirSync } from 'node:fs';
+import { DECKS_DEPART, empereurParDefaut } from '../moteur/decks-depart.ts';
+import { DECKS } from '../moteur/types.ts';
 
 /** Ce que le serveur demande à la base : des requêtes à paramètres ($1, $2…) qui renvoient des lignes. */
 export interface Sql {
@@ -54,7 +56,7 @@ export async function basePglite(dossier: string | null): Promise<Sql> {
  * Schéma de la base, créé au démarrage s'il manque. Une évolution du schéma ajoute une version à MIGRATIONS
  * (jamais de modification d'une version déjà publiée : les bases de Railway l'ont déjà appliquée).
  */
-const MIGRATIONS: string[] = [
+export const MIGRATIONS: readonly string[] = [
   // Version 1 (13/12/2026) : comptes, sessions, jetons envoyés par e-mail, parties en cours.
   `CREATE TABLE comptes (
      id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -163,7 +165,33 @@ const MIGRATIONS: string[] = [
      UNIQUE (compte_id, partie)
    );
    CREATE INDEX resultats_compte ON resultats(compte_id);`,
+  // Version 7 (13/12/2026) : l'Empereur témoin, offert à tous, est retiré du jeu (demande de Julian). Chaque compte qui a
+  // choisi son deck de départ reçoit l'Empereur de ce deck ; un deck enregistré avec le témoin prend cet Empereur (celui
+  // de sa divinité pour un testeur sans deck de départ, qui possède tout). Les ids viennent de data/decks-depart.json.
+  `INSERT INTO collection (compte_id, carte, normal)
+     SELECT id, ${casDepart('deck_depart')}, 1 FROM comptes WHERE ${casDepart('deck_depart')} IS NOT NULL
+   ON CONFLICT (compte_id, carte) DO UPDATE SET normal = GREATEST(collection.normal, 1);
+   UPDATE decks SET empereur = COALESCE((SELECT ${casDepart('c.deck_depart')} FROM comptes c WHERE c.id = decks.compte_id), ${casDivinite('decks.divinite')})
+     WHERE empereur = 'empereur-temoin';
+   DELETE FROM collection WHERE carte = 'empereur-temoin';`,
 ];
+
+/** Texte SQL sûr d'un id de data/ (lettres, chiffres, tirets, soulignés). */
+function litteral(id: string): string {
+  if (!/^[a-z0-9_-]+$/.test(id)) throw new Error(`Id inattendu dans une migration : ${id}`);
+  return `'${id}'`;
+}
+
+/** CASE SQL : l'Empereur du deck de départ nommé par la colonne (NULL si aucun). */
+function casDepart(colonne: string): string {
+  const cas = DECKS_DEPART.filter((d) => d.empereur).map((d) => `WHEN ${litteral(d.id)} THEN ${litteral(d.empereur!)}`).join(' ');
+  return cas ? `(CASE ${colonne} ${cas} END)` : 'NULL';
+}
+
+/** CASE SQL : l'Empereur par défaut de la divinité nommée par la colonne. */
+function casDivinite(colonne: string): string {
+  return `(CASE ${colonne} ${DECKS.map((d) => `WHEN ${litteral(d)} THEN ${litteral(empereurParDefaut(d))}`).join(' ')} END)`;
+}
 
 /** Applique les migrations qui manquent, dans l'ordre. */
 export async function migrer(sql: Sql): Promise<void> {

@@ -334,7 +334,7 @@ export function installerPaquets(ctx: ContextePaquets, donnees: { reportees: Rec
       </div>
 
       <section class="section-paquets"><h3>Types de paquets <b>${r.paquets.length}</b></h3>
-        <p class="meta">Chaque carte d'un paquet tire d'abord sa rareté (ces chances), puis une carte de cette rareté parmi celles que le paquet peut donner, toutes à égalité (un Empereur compte comme une épique). Un paquet de divinité ne donne que les cartes et les Empereurs de la divinité choisie. Les cartes Récompense et l'Empereur témoin, offert à tous, ne sortent jamais.</p>
+        <p class="meta">Chaque carte d'un paquet tire d'abord sa rareté (ces chances), puis une carte de cette rareté parmi celles que le paquet peut donner, toutes à égalité (un Empereur compte comme une épique). Un paquet de divinité ne donne que les cartes et les Empereurs de la divinité choisie. Les cartes Récompense ne sortent jamais.</p>
         <div class="liste-paquets">${r.paquets.map(plaqueType).join('')}</div>
         <button type="button" class="bouton" data-action="paquets-ajouter">${ICONES.plus} Nouveau type de paquet</button>
       </section>

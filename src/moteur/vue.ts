@@ -2,7 +2,7 @@
 // main adverse, vrai Empereur adverse, ordre des decks, cartes regardées par l'adversaire, pièges adverses,
 // choix en cours de l'adversaire et graine restent cachés.
 
-import { EMPEREUR_PAR_DEFAUT } from './cartes.ts';
+import { empereurParDefaut } from './decks-depart.ts';
 import { auras } from './derive.ts';
 import { marionnettesActives } from './partie.ts';
 import type {
@@ -123,7 +123,7 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
     premierJoueur: e.premierJoueur,
     phase: e.phase,
     construits: {
-      piles: [e.construits.piles[0].length, e.construits.piles[1].length], divinites: [divinite(0), divinite(1)], empereurs: e.construits.empereurs ?? [EMPEREUR_PAR_DEFAUT, EMPEREUR_PAR_DEFAUT], mulligan: e.construits.mulligan,
+      piles: [e.construits.piles[0].length, e.construits.piles[1].length], divinites: [divinite(0), divinite(1)], empereurs: e.construits.empereurs ?? [empereurParDefaut(), empereurParDefaut()], mulligan: e.construits.mulligan,
     },
     pioche: e.pioche && {
       joueur: e.pioche.joueur, deck: connu(e.pioche.joueur) ? e.pioche.deck : null, nombre: e.pioche.cartes.length,

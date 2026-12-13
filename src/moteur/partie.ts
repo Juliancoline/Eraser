@@ -3,7 +3,8 @@
 
 import { bacASable } from './bac-a-sable.ts';
 import { infliger, resoudreAttaque } from './combat.ts';
-import { EMPEREUR_PAR_DEFAUT, JETONS, MODELES, modele } from './cartes.ts';
+import { JETONS, MODELES, modele } from './cartes.ts';
+import { empereurParDefaut } from './decks-depart.ts';
 import { capacitesDe, deplacementsMax, limiteActifs, recalculer, tailleMainMaxDe } from './derive.ts';
 import {
   apresPioche, aUnCoutRessources, casesTraversees, consommerReductions, coutCapacite, coutCarte, coutDe, creerPion, declencher, decksAutorises, entrerCases,
@@ -63,7 +64,7 @@ export function creerPartie(params: { graine: number; options?: Partial<OptionsR
     resultat: null,
     prochainUid: 1,
     historique: [],
-    construits: { piles: [[], []], divinites: ['khim_tay', 'khim_tay'], empereurs: [EMPEREUR_PAR_DEFAUT, EMPEREUR_PAR_DEFAUT], mulligan: [false, false] },
+    construits: { piles: [[], []], divinites: ['khim_tay', 'khim_tay'], empereurs: [empereurParDefaut(), empereurParDefaut()], mulligan: [false, false] },
   };
   if (!options.decksConstruits) throw new ErreurRegle('Choisissez un deck pour chacun des deux joueurs.');
   creerDecksConstruits(etat, options.decksConstruits);
@@ -103,12 +104,16 @@ function creerDecksConstruits(etat: Etat, decks: [DeckConstruit, DeckConstruit])
     return pile;
   }) as [Carte[], Carte[]];
   const empereurs = decks.map((deck, j) => {
-    if (deck.empereur === undefined || deck.empereur === null) return EMPEREUR_PAR_DEFAUT;
+    // Sans Empereur, ou avec l'Empereur témoin retiré le 13/12/2026 (deck ou partie d'avant) : celui de sa divinité.
+    if (deck.empereur === undefined || deck.empereur === null || deck.empereur === EMPEREUR_RETIRE) return empereurParDefaut(deck.divinite);
     if (!MODELES.get(deck.empereur)?.empereur) throw new ErreurRegle(`L'Empereur du deck du joueur ${j + 1} est inconnu.`);
     return deck.empereur;
   }) as [string, string];
   etat.construits = { piles, divinites: [decks[0].divinite, decks[1].divinite], empereurs, mulligan: [false, false] };
 }
+
+/** L'Empereur témoin, offert à tous jusqu'au 13/12/2026 puis retiré du jeu (demande de Julian). */
+const EMPEREUR_RETIRE = 'empereur-temoin';
 
 // ---------------------------------------------------------------- application
 

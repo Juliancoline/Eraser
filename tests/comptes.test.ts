@@ -7,7 +7,7 @@ import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { creerApplication } from '../src/serveur/application.ts';
-import { basePglite, migrer } from '../src/serveur/base.ts';
+import { basePglite, migrer, MIGRATIONS } from '../src/serveur/base.ts';
 import { Boutique } from '../src/serveur/boutique.ts';
 import type { FinDePartie } from '../src/serveur/boutique.ts';
 import { paquetsDuCadeau, REGLES_PAQUETS } from '../src/moteur/paquets.ts';
@@ -16,8 +16,8 @@ import { Collections } from '../src/serveur/collection.ts';
 import { DecksJoueurs, Sauvegardes } from '../src/serveur/decks.ts';
 import { DECKS_MAX, TAILLE_DECK, codeDeck, etatDeck, lireCodeDeck, lireListe, maxDansDeck } from '../src/moteur/decks-joueur.ts';
 import { CARTES_COLLECTION, collectionComplete, limiteExemplaires } from '../src/moteur/collection.ts';
-import { EMPEREUR_PAR_DEFAUT, MODELES } from '../src/moteur/cartes.ts';
-import { DECKS_DEPART } from '../src/moteur/decks-depart.ts';
+import { EMPEREURS, MODELES } from '../src/moteur/cartes.ts';
+import { DECKS_DEPART, empereurParDefaut } from '../src/moteur/decks-depart.ts';
 import type { Sql } from '../src/serveur/base.ts';
 import { Comptes, hacherMotDePasse, Limiteur, lirePseudo, verifierMotDePasse } from '../src/serveur/comptes.ts';
 import { expediteurMemoire, mettreEnPage } from '../src/serveur/courriel.ts';
@@ -280,9 +280,26 @@ describe('Comptes dans les parties, et parties gardées dans la base', () => {
     expect(relancees.joueurDe(creee.corps.code, creee.corps.jeton)).toBe(0);
   });
 
+  it('version 7 : l\'Empereur témoin retiré, chaque compte reçoit l\'Empereur de son deck de départ et ses decks le prennent', async () => {
+    const base = await basePglite(null);
+    await base.executer('CREATE TABLE schema_version (version INTEGER NOT NULL); INSERT INTO schema_version (version) VALUES (6);');
+    for (const m of MIGRATIONS.slice(0, 6)) await base.executer(m);
+    const dep = DECKS_DEPART[1]!;
+    const [a] = await base.requete<{ id: number }>('INSERT INTO comptes (pseudo, pseudo_cle, email, email_cle, mot_de_passe, deck_depart) VALUES (\'a\', \'a\', \'a@x\', \'a@x\', \'x\', $1) RETURNING id', [dep.id]);
+    const [t] = await base.requete<{ id: number }>('INSERT INTO comptes (pseudo, pseudo_cle, email, email_cle, mot_de_passe, acces_complet) VALUES (\'t\', \'t\', \'t@x\', \'t@x\', \'x\', TRUE) RETURNING id');
+    await base.requete('INSERT INTO collection (compte_id, carte, normal) VALUES ($1, \'empereur-temoin\', 1)', [a!.id]);
+    await base.requete('INSERT INTO decks (compte_id, nom, divinite, empereur, cartes) VALUES ($1, \'d\', \'renanda\', \'empereur-temoin\', \'{}\')', [a!.id]);
+    await base.requete('INSERT INTO decks (compte_id, nom, divinite, empereur, cartes) VALUES ($1, \'d\', \'renanda\', \'empereur-temoin\', \'{}\')', [t!.id]);
+    await migrer(base);
+    expect(await base.requete('SELECT version FROM schema_version')).toEqual([{ version: MIGRATIONS.length }]);
+    expect(await base.requete('SELECT compte_id, carte, normal FROM collection ORDER BY compte_id')).toEqual([{ compte_id: a!.id, carte: dep.empereur, normal: 1 }]);
+    expect(await base.requete('SELECT compte_id, empereur FROM decks ORDER BY compte_id')).toEqual([
+      { compte_id: a!.id, empereur: dep.empereur }, { compte_id: t!.id, empereur: empereurParDefaut('renanda') }]);
+  });
+
   it('applique le schéma une seule fois', async () => {
     await migrer(sql);
-    expect(await sql.requete('SELECT version FROM schema_version')).toEqual([{ version: 6 }]);
+    expect(await sql.requete('SELECT version FROM schema_version')).toEqual([{ version: MIGRATIONS.length }]);
   });
 });
 
@@ -297,7 +314,9 @@ describe('Collection des joueurs', () => {
     expect(r.statut).toBe(200);
     expect(r.corps.deckDepart).toBe(dep.id);
     for (const c of dep.cartes) expect(r.corps.cartes[c.id]).toEqual({ normal: c.n, foil: false, fullArt: false, fullArtFoil: false });
-    expect(Object.keys(r.corps.cartes)).toHaveLength(dep.cartes.length);
+    // Et l'Empereur du deck (plus d'Empereur offert à tous depuis le 13/12/2026).
+    expect(r.corps.cartes[dep.empereur!]).toEqual({ normal: 1, foil: false, fullArt: false, fullArtFoil: false });
+    expect(Object.keys(r.corps.cartes)).toHaveLength(dep.cartes.length + 1);
     expect((await n.appel('/api/collection/depart', { deck: DECKS_DEPART[2]!.id })).statut).toBe(409);
   });
 
@@ -353,7 +372,7 @@ describe('Decks du joueur (étape 5)', () => {
   /** Une liste de 60 cartes tirée d'un deck de départ. */
   const listeDe = (i: number) => {
     const d = DECKS_DEPART[i]!;
-    return { nom: `Copie de ${d.nom}`, empereur: d.empereur ?? EMPEREUR_PAR_DEFAUT, cartes: Object.fromEntries(d.cartes.map((c) => [c.id, c.n])) };
+    return { nom: `Copie de ${d.nom}`, empereur: d.empereur!, cartes: Object.fromEntries(d.cartes.map((c) => [c.id, c.n])) };
   };
 
   it('garde 6 decks au plus sur le compte, les modifie et les supprime ; un autre compte ne les voit pas', async () => {
@@ -393,7 +412,7 @@ describe('Decks du joueur (étape 5)', () => {
     expect((await n.appel('/api/decks', { ...l, cartes: { inconnue: 1 } })).statut).toBe(400);
     expect((await n.appel('/api/decks', { ...l, cartes: { 'recompense-isunis-la-darpha-perdue': 1 } })).statut).toBe(400);
     expect((await n.appel('/api/decks', { ...l, empereur: 'khim-tay-geolier' })).statut).toBe(400);
-    expect((await n.appel('/api/decks', { ...l, cartes: { [EMPEREUR_PAR_DEFAUT]: 1 } })).statut).toBe(400);
+    expect((await n.appel('/api/decks', { ...l, cartes: { [EMPEREURS[0]!.id]: 1 } })).statut).toBe(400);
   });
 
   it('enregistre un deck incomplet ou fait de cartes non possédées, mais ne le laisse pas jouer', async () => {
@@ -425,11 +444,13 @@ describe('Decks du joueur (étape 5)', () => {
     const l = listeDe(2);
     expect(etatDeck(l, null)).toMatchObject({ total: 60, jouable: true, raison: null });
     expect(etatDeck({ ...l, cartes: {} }, null)).toMatchObject({ total: 0, jouable: false, raison: '0 carte sur 60' });
-    expect(etatDeck(l, {})).toMatchObject({ manque: 60, jouable: false, raison: 'il vous manque 60 cartes' });
+    expect(etatDeck(l, {})).toMatchObject({ manque: 60, jouable: false, raison: 'il vous manque 60 cartes et son Empereur' });
     expect(etatDeck({ ...l, empereur: null }, null)).toMatchObject({ jouable: false, raison: 'choisissez son Empereur' });
-    // L'Empereur témoin est offert à tous : il ne manque jamais.
+    // Plus d'Empereur offert à tous : il faut le posséder.
     expect(etatDeck(l, collectionComplete())).toMatchObject({ jouable: true, empereurManquant: false });
-    expect(etatDeck(l, {}).empereurManquant).toBe(false);
+    expect(etatDeck(l, {}).empereurManquant).toBe(true);
+    const sansEmpereur = Object.fromEntries(Object.entries(collectionComplete()).filter(([id]) => id !== l.empereur));
+    expect(etatDeck(l, sansEmpereur)).toMatchObject({ jouable: false, raison: 'il vous manque son Empereur' });
     const code = await codeDeck(l);
     expect(code).toMatch(/^ERASER1[A-Za-z0-9_-]+$/);
     expect(await lireCodeDeck(`  ${code.slice(0, 30)}\n${code.slice(30)} `)).toEqual({ liste: lireListe(l), ecartees: 0 });

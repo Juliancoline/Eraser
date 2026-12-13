@@ -3,8 +3,8 @@
 // exact). Les capacités « au début de votre tour » et « à la fin de votre tour » ne jouent qu'une fois par tour.
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { EMPEREUR_PAR_DEFAUT, EMPEREURS, MODELES } from '../src/moteur/cartes.ts';
-import { deckDepart } from '../src/moteur/decks-depart.ts';
+import { EMPEREURS, MODELES } from '../src/moteur/cartes.ts';
+import { DECKS_DEPART, deckDepart, empereurParDefaut } from '../src/moteur/decks-depart.ts';
 import { creerPartie } from '../src/moteur/partie.ts';
 import { vuePour } from '../src/moteur/vue.ts';
 import { lireMouvement } from '../src/moteur/notation.ts';
@@ -15,7 +15,7 @@ import { jouer } from './aide.ts';
 // gagnez 1 faveur Héra ».
 const ESSAI = 'empereur-essai-des-tests';
 const modeleEssai: Modele = {
-  ...MODELES.get(EMPEREUR_PAR_DEFAUT)!, id: ESSAI, nom: 'Empereur d\'essai', atk: 3, pv: 7,
+  ...EMPEREURS[0]!, id: ESSAI, nom: 'Empereur d\'essai', atk: 3, pv: 7,
   deplacement: lireMouvement('2 H V'), portee: lireMouvement('2 H V'), motsCles: ['Vol'], offert: false,
   capacites: [{ declencheur: 'debut_tour', effets: [{ brique: 'gagner', ressource: 'faveur', valeur: 1, deck: 'hera' }] }],
 };
@@ -43,17 +43,32 @@ function finDeTour(e: Etat): Etat {
 }
 
 describe('Empereurs-cartes', () => {
-  it('l\'Empereur témoin : une carte Épique, 1 ATK, 10 PV, offerte à tous, hors des decks', () => {
-    const m = MODELES.get(EMPEREUR_PAR_DEFAUT)!;
-    expect(EMPEREURS.map((x) => x.id)).toContain(EMPEREUR_PAR_DEFAUT);
-    expect(m).toMatchObject({ categorie: 'Empereur', empereur: true, rarete: 'Épique', atk: 1, pv: 10, offert: true, recompense: false });
+  it('les Empereurs sont des cartes Épiques hors des decks ; l\'Empereur témoin est retiré, aucun n\'est offert à tous', () => {
+    expect(EMPEREURS.length).toBeGreaterThan(0);
+    for (const m of EMPEREURS) expect(m).toMatchObject({ categorie: 'Empereur', empereur: true, rarete: 'Épique', offert: false, recompense: false });
+    expect(MODELES.has('empereur-temoin')).toBe(false);
+    // Chaque deck de départ a son Empereur.
+    for (const d of DECKS_DEPART) expect(MODELES.get(d.empereur ?? '')?.empereur).toBe(true);
   });
 
-  it('sans Empereur nommé, le deck prend l\'Empereur témoin ; ses deux pions en sont des clones', () => {
+  it('sans Empereur nommé, ou avec l\'ancien Empereur témoin, le deck prend celui de son deck de départ ; ses deux pions en sont des clones', () => {
+    const attendu = empereurParDefaut('khim_tay');
+    expect(attendu).toBe(DECKS_DEPART.find((d) => d.divinite === 'khim_tay')!.empereur);
+    const m = MODELES.get(attendu)!;
+    for (const sansEmpereur of [{ ...deckDepart('depart-khim-tay'), empereur: undefined }, { ...deckDepart('depart-khim-tay'), empereur: 'empereur-temoin' }]) {
+      const e = commencee(creerPartie({ graine: 5, options: { decksConstruits: [sansEmpereur, deck('depart-hera')], premierJoueur: 0 } }));
+      const miens = e.pions.filter((p) => p.empereur && p.proprietaire === 0);
+      expect(miens).toHaveLength(2);
+      for (const p of miens) expect(p).toMatchObject({ modele: attendu, atk: m.atk, pv: m.pv, pvMax: m.pv });
+    }
+  });
+
+  it('une partie sauvegardée avec l\'Empereur témoin se lit encore : ses Empereurs n\'ont aucune capacité', () => {
     const e = commencee(partie());
-    const miens = e.pions.filter((p) => p.empereur && p.proprietaire === 0);
-    expect(miens).toHaveLength(2);
-    for (const p of miens) expect(p).toMatchObject({ modele: EMPEREUR_PAR_DEFAUT, atk: 1, pv: 10, pvMax: 10, motsCles: [] });
+    e.construits.empereurs = ['empereur-temoin', 'empereur-temoin'];
+    const f = finDeTour(e);
+    expect(f.pions.filter((p) => p.empereur)).toHaveLength(4);
+    expect(vuePour(f, 0).construits.empereurs).toEqual(['empereur-temoin', 'empereur-temoin']);
   });
 
   it('l\'Empereur du deck donne ses statistiques et ses mots-clés au vrai comme au faux', () => {
@@ -64,7 +79,7 @@ describe('Empereurs-cartes', () => {
     // L'adversaire voit deux Empereurs identiques, et la carte Empereur (publique).
     const v = vuePour(e, 1);
     expect(v.pions.filter((p) => p.proprietaire === 0 && p.empereur).map((p) => p.empereur)).toEqual(['inconnu', 'inconnu']);
-    expect(v.construits.empereurs).toEqual([ESSAI, EMPEREUR_PAR_DEFAUT]);
+    expect(v.construits.empereurs).toEqual([ESSAI, deckDepart('depart-hera').empereur]);
   });
 
   it('« au début de votre tour » ne joue qu\'une fois par tour pour les deux Empereurs', () => {
@@ -72,7 +87,7 @@ describe('Empereurs-cartes', () => {
     expect(e.joueurs[0].faveurs.hera).toBe(1);
     e = finDeTour(finDeTour(e));
     expect(e.joueurs[0].faveurs.hera).toBe(2);
-    // L'adversaire, avec l'Empereur témoin, ne gagne rien.
+    // L'adversaire, avec un autre Empereur, ne gagne rien.
     expect(e.joueurs[1].faveurs.hera).toBe(0);
   });
 
@@ -91,7 +106,7 @@ describe('Empereurs-cartes', () => {
 
   it('refuse un Empereur parmi les cartes du deck, et un Empereur inconnu', () => {
     const avecEmpereur = deck('depart-khim-tay');
-    avecEmpereur.cartes = [...avecEmpereur.cartes.slice(1), EMPEREUR_PAR_DEFAUT];
+    avecEmpereur.cartes = [...avecEmpereur.cartes.slice(1), EMPEREURS[0]!.id];
     expect(() => creerPartie({ graine: 1, options: { decksConstruits: [avecEmpereur, deck('depart-hera')] } })).toThrow(/Empereur/);
     expect(() => partie(['khim-tay-geolier'])).toThrow(/Empereur du deck du joueur 1 est inconnu/);
   });

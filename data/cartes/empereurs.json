@@ -1,28 +1,5 @@
 [
   {
-    "id": "empereur-temoin",
-    "nom": "Empereur",
-    "deck": "Universelles",
-    "rarete": "Épique",
-    "categorie": "Empereur",
-    "cout_dollars": 0,
-    "cout_faveurs": {},
-    "atk": 1,
-    "pv": 10,
-    "deplacement": "1 H V D",
-    "portee": "1 H V D",
-    "effet": "Aucun effet.",
-    "types": [
-      "Empereur"
-    ],
-    "archetype": null,
-    "decks": [],
-    "exemplaires": 0,
-    "offert_a_tous": true,
-    "statut": "Témoin",
-    "note": "Empereur témoin du 13/12/2026 : les statistiques des Empereurs d'avant les Empereurs-cartes (1 ATK, 10 PV, 1 H V D). Offert à tous les comptes en attendant les dix Empereurs de Julian."
-  },
-  {
     "id": "empereur-deonna-l-equilibre-et-le-chaos",
     "nom": "Deonna - L'équilibre et le Chaos",
     "deck": "Héra",

@@ -24,8 +24,8 @@
 //   « Ajouter les cartes au deck » y met d'un coup celles qui n'y sont pas, dans les limites du deck. Dans la partie,
 //   une quête reste cachée jusqu'à ce qu'une de ses cartes soit jouée.
 
-import { EMPEREUR_PAR_DEFAUT, EMPEREURS, MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
-import { DECKS_DEPART } from '../moteur/decks-depart.ts';
+import { EMPEREURS, MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
+import { DECKS_DEPART, empereurParDefaut } from '../moteur/decks-depart.ts';
 import { codeDeck, DECKS_MAX, diviniteDuDeck, etatDeck, lireCodeDeck, maxDansDeck, NOM_MAX, TAILLE_DECK, totalListe } from '../moteur/decks-joueur.ts';
 import type { DeckJoueur, ListeDeck } from '../moteur/decks-joueur.ts';
 import { QUETES } from '../moteur/quetes.ts';
@@ -593,7 +593,7 @@ export function clicMesDecks(el: HTMLElement, cible: EventTarget | null, rerendr
     }
     case 'deck-creer-depart': {
       const dep = DECKS_DEPART.find((x) => x.id === d.deck);
-      if (dep) void creer({ nom: dep.nom, empereur: dep.empereur ?? EMPEREUR_PAR_DEFAUT, cartes: Object.fromEntries(dep.cartes.map((c) => [c.id, c.n])) });
+      if (dep) void creer({ nom: dep.nom, empereur: dep.empereur ?? empereurParDefaut(dep.divinite), cartes: Object.fromEntries(dep.cartes.map((c) => [c.id, c.n])) });
       return true;
     }
     case 'deck-choisir': {

@@ -663,6 +663,9 @@ describe('Cartes épiques de Filitus', () => {
     const vrai = poser(e, 'empereur', 0, 3, 0, 'vrai');
     const faux = poser(e, 'empereur', 0, 4, 0, 'faux');
     const adverse = poser(e, 'empereur', 1, 3, 7, 'vrai');
+    vrai.base.types = ['Empereur'];
+    faux.base.types = ['Empereur'];
+    adverse.base.types = ['Empereur'];
     poser(e, 'filitus-chevalier', 0, 5, 1);
     const uid = donnerCarte(e, 0, 'filitus-couronne-d-airain');
     e.joueurs[0].faveurs.filitus = 6;

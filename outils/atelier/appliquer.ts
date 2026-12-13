@@ -204,7 +204,7 @@ function ecrireDecks(docs: { id: string; nom?: string; divinite?: string; empere
   for (const d of docs) {
     if (d.modifie_le && reportees[`decks/${d.id}`] === d.modifie_le) { console.log(`Deck ${d.id} : déjà reporté, sauté.`); continue; }
     const propre = {
-      id: d.id, nom: (d.nom ?? '').trim(), divinite: d.divinite, ...((d.empereur ?? '').trim() ? { empereur: d.empereur!.trim() } : { empereur: 'empereur-temoin' }), archetype: (d.archetype ?? '').trim(), description: (d.description ?? '').trim(), plan: (d.plan ?? '').trim(),
+      id: d.id, nom: (d.nom ?? '').trim(), divinite: d.divinite, ...((d.empereur ?? '').trim() ? { empereur: d.empereur!.trim() } : {}), archetype: (d.archetype ?? '').trim(), description: (d.description ?? '').trim(), plan: (d.plan ?? '').trim(),
       ...((d.note ?? '').trim() ? { note: d.note!.trim() } : {}),
       cartes: (d.cartes ?? []).filter((c) => c.n > 0).map((c) => ({ id: c.id, n: c.n })),
     };

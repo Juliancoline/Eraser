@@ -18,7 +18,7 @@ export interface CarteDeck {
 interface Ligne { id: string; n: number; nom?: string }
 export interface DeckAtelier {
   id: string; nom: string; divinite: string; archetype: string; description: string; plan: string; note: string;
-  /** L'Empereur du deck (id d'une carte de data/cartes/empereurs.json), hors des 60 cartes ; vide : l'Empereur témoin. */
+  /** L'Empereur du deck (id d'une carte de data/cartes/empereurs.json), hors des 60 cartes ; vide : le premier Empereur de sa divinité. */
   empereur: string;
   cartes: Ligne[]; modifie_le: string;
   /** Deck créé dans l'atelier (absent de data/decks-depart.json). */
@@ -120,7 +120,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
   const titreGroupe = (g: string) => revoir.groupes.find((x) => x.id === g)?.titre ?? g;
   const total = (d: DeckAtelier) => d.cartes.reduce((t, l) => t + l.n, 0);
   const empereurs = () => ctx.cartes().filter((c) => c.empereur);
-  const nomEmpereur = (d: DeckAtelier) => (d.empereur ? carte(d.empereur)?.nom ?? d.empereur : 'aucun (témoin)');
+  const nomEmpereur = (d: DeckAtelier) => (d.empereur ? carte(d.empereur)?.nom ?? d.empereur : 'aucun');
 
   // ---------------------------------------------------------------- analyse d'un deck
 
@@ -156,7 +156,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
       if (raisons(c.id).length) aRevoir += l.n;
     }
     if (d.empereur && !carte(d.empereur)?.empereur) erreurs.push(`Empereur « ${d.empereur} » introuvable`);
-    else if (!d.empereur) avis.push('pas d\'Empereur choisi : le jeu lui donne l\'Empereur témoin');
+    else if (!d.empereur) avis.push('pas d\'Empereur choisi : le jeu lui donne le premier Empereur de sa divinité, à choisir');
     // Depuis le 13/12/2026, la divinité ne donne plus de faveur : seuls les bâtiments, les cartes et l'Empereur en donnent.
     const faveurs = [...fav].map(([famille, v]) => ({ famille, ...v })).filter((f) => f.cartes > 0 || f.producteurs > 0);
     for (const f of faveurs) {
@@ -275,7 +275,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
           <form class="formulaire" id="formulaire-deck" autocomplete="off">
             ${champ('nom', 'Nom du deck', 1)}
             <div class="champ large"><label class="etiquette" for="d-empereur">Empereur (hors des 60 cartes ; le Faux-Empereur en est la copie)</label>
-              <select id="d-empereur" data-empereur-choix="1"><option value=""${d.empereur ? '' : ' selected'}>— à choisir (sinon l'Empereur témoin) —</option>${empereurs().map((c) => `<option value="${echapper(c.id)}"${d.empereur === c.id ? ' selected' : ''}>${echapper(c.nom)}</option>`).join('')}</select></div>
+              <select id="d-empereur" data-empereur-choix="1"><option value=""${d.empereur ? '' : ' selected'}>— à choisir —</option>${empereurs().map((c) => `<option value="${echapper(c.id)}"${d.empereur === c.id ? ' selected' : ''}>${echapper(c.nom)}</option>`).join('')}</select></div>
             <div class="champ large"><span class="etiquette">Divinité (couleur du deck et dos des cartes ; elle ne donne plus de faveur)</span>
               <span class="cases-decks">${DIVINITES.map((x) => `<label class="deck-${x.famille}"><input type="radio" name="divinite" data-divinite="${x.famille}"${d.divinite === x.famille ? ' checked' : ''}> ${x.nom}</label>`).join('')}</span></div>
             ${champ('archetype', 'Archétype', 1)}

@@ -32,7 +32,7 @@ interface CarteExport {
   deck?: string;
   /** Texte d'ambiance, écrit en italique au bas de la carte ; sans effet sur le jeu. */
   ambiance?: string;
-  /** Empereur : possédé par tous les comptes sans avoir à l'obtenir (l'Empereur témoin). */
+  /** Empereur : possédé par tous les comptes sans avoir à l'obtenir (aucun depuis le retrait de l'Empereur témoin, le 13/12/2026). */
   offert_a_tous?: boolean;
 }
 
@@ -160,8 +160,14 @@ export const MODELES: ReadonlyMap<string, Modele> = new Map([
  */
 export const EMPEREURS: readonly Modele[] = [...MODELES.values()].filter((m) => m.empereur);
 
-/** L'Empereur des decks qui n'en nomment pas (parties d'avant les Empereurs-cartes, tests, simulations) : le premier du fichier. */
-export const EMPEREUR_PAR_DEFAUT: string = EMPEREURS[0]!.id;
+/**
+ * La carte d'un Empereur qui n'est plus dans les données (l'Empereur témoin, retiré le 13/12/2026, dans une partie
+ * sauvegardée avant) : ses pions gardent leurs statistiques et leurs mots-clés ; ils n'ont aucune capacité, comme le
+ * témoin. Elle ne sert qu'à lire ces parties.
+ */
+export function empereurDisparu(id: string): Modele {
+  return { ...EMPEREURS[0]!, id, nom: 'Empereur', capacites: [], motsCles: [], offert: false };
+}
 
 export const JETONS: ReadonlyMap<string, ModeleJeton> = new Map(
   (jetons as unknown as {

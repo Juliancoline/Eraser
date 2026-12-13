@@ -7,7 +7,8 @@
 import catalogue from '../../data/effets/catalogue.json' with { type: 'json' };
 import { definitionPiege, valeurEffet } from './lexique.ts';
 import { infliger as infligerInstance } from './combat.ts';
-import { EMPEREUR_PAR_DEFAUT, JETONS, MODELES } from './cartes.ts';
+import { empereurDisparu, JETONS, MODELES } from './cartes.ts';
+import { empereurParDefaut } from './decks-depart.ts';
 import { auras, avecBonus, capacitesDe, ciblesAura, immunise, recalculer } from './derive.ts';
 import {
   adversaire, casesDu, dansPlateau, dansZoneDeploiement, estDetruite, memeCase, pionEn, rangeeAbsolue, TAILLE,
@@ -54,9 +55,10 @@ export function creerPion(e: Etat, n: NouveauPion): Pion {
   return p;
 }
 
-/** La carte Empereur d'un joueur : celle de son deck, sinon l'Empereur par défaut. */
+/** La carte Empereur d'un joueur : celle de son deck (un Empereur retiré des données : sans capacité). */
 export function carteEmpereur(e: Etat, j: IdJoueur): Modele {
-  return MODELES.get(e.construits?.empereurs?.[j] ?? '') ?? MODELES.get(EMPEREUR_PAR_DEFAUT)!;
+  const id = e.construits?.empereurs?.[j] ?? empereurParDefaut();
+  return MODELES.get(id) ?? empereurDisparu(id);
 }
 
 /**

@@ -137,7 +137,7 @@ export const DIVINITES_PAQUET: readonly Deck[] = DECKS;
 
 /**
  * Les cartes qu'un paquet peut donner, par rareté : toutes les cartes de la collection (decks, universelles,
- * Empereurs), sauf les cartes Récompense et les cartes offertes à tous (l'Empereur témoin) ; pour un paquet de
+ * Empereurs), sauf les cartes Récompense et les cartes offertes à tous (aucune depuis le 13/12/2026) ; pour un paquet de
  * divinité, seulement les cartes et les Empereurs de cette divinité.
  */
 export function cartesDuPaquet(type: TypePaquet, divinite: Deck | null): Record<Rarete, string[]> {

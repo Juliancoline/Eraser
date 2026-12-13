@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { appliquer, creerPartie, piocheARester } from '../src/moteur/partie.ts';
-import { EMPEREUR_PAR_DEFAUT, MODELES } from '../src/moteur/cartes.ts';
+import { MODELES } from '../src/moteur/cartes.ts';
 import { evenementsPour, vuePour } from '../src/moteur/vue.ts';
 import { ErreurRegle } from '../src/moteur/types.ts';
 import type { Action, DeckConstruit, Etat, OptionsRegles } from '../src/moteur/types.ts';
@@ -148,9 +148,9 @@ describe('Decks construits', () => {
     e.joueurs[0].main = [];
     e.construits.piles[1] = [];
     const { etat, evenements } = jouerAvec(e, { type: 'passer', joueur: 0 });
-    const empereurs = (j: number) => etat.pions.filter((p) => p.empereur && p.proprietaire === j).map((p) => p.pv);
-    expect(empereurs(1)).toEqual([9, 9]);
-    expect(empereurs(0)).toEqual([10, 10]);
+    const empereurs = (j: number) => etat.pions.filter((p) => p.empereur && p.proprietaire === j).map((p) => p.pvMax - p.pv);
+    expect(empereurs(1)).toEqual([1, 1]);
+    expect(empereurs(0)).toEqual([0, 0]);
     expect(evenements.filter((ev) => ev.type === 'degats' && ev.raison === 'fatigue')).toHaveLength(2);
     // La fatigue peut faire perdre la partie.
     const fin = structuredClone(e);
@@ -227,7 +227,7 @@ describe('Decks construits', () => {
   it('la vue donne la taille des deux decks et le dos des mains, sans rien révéler (ni la divinité adverse)', () => {
     const e = apresPlacement();
     const v = vuePour(e, 1);
-    expect(v.construits).toEqual({ piles: [53, 53], divinites: [null, 'hera'], empereurs: [EMPEREUR_PAR_DEFAUT, EMPEREUR_PAR_DEFAUT], mulligan: [true, true] });
+    expect(v.construits).toEqual({ piles: [53, 53], divinites: [null, 'hera'], empereurs: e.construits.empereurs, mulligan: [true, true] });
     expect(v.joueurs[0].dosMain).toEqual(fois(7, null));
     expect(v.joueurs[1].dosMain).toEqual(fois(7, 'hera'));
     expect(v.main).toHaveLength(7);

@@ -78,7 +78,7 @@ export function collectionComplete(parRarete?: Record<string, number>): Collecti
 
 /**
  * Exemplaires d'une carte qu'on peut mettre dans un deck (ou d'un Empereur qu'on peut choisir). Une carte « offerte à
- * tous » (l'Empereur témoin) est possédée par tout compte, sans être dans la base.
+ * tous » (aucune depuis le 13/12/2026) est possédée par tout compte, sans être dans la base.
  */
 export const jouables = (collection: Collection, id: string): number =>
   Math.max(collection[id]?.normal ?? 0, MODELES.get(id)?.offert ? limiteExemplaires(id) : 0);
