@@ -24,6 +24,7 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : chaque jou
 | `docs/briques.md` | Le format des effets structurés et les conventions d'interprétation. |
 | `docs/relecture-effets.md` | Produit par l'outil : avancement, questions pour Julian, effets spéciaux. |
 | `docs/suivi-cartes.md` | Produit par `npm run suivi` : chaque carte implémentée et testée ou non. |
+| `docs/etape-7-mise-en-relation.md` | Le plan de l'étape 7 (trouver un adversaire, chrono imposé, abandon, classement), proposé le 13/12/2026, pas encore construit. |
 | `docs/mode-deck-par-joueur.md` | Le jeu à un deck par joueur (12/12/2026, seul mode depuis le 13/12/2026) : ses règles, les réponses de Julian, les six decks de départ, les cartes revues. |
 | `data/decks-depart.json`, `data/mode-deck-a-revoir.json` | Les six decks de départ (ajustés par Julian dans l'atelier ; lus par `src/moteur/decks-depart.ts`) et les cartes à revoir (groupe, raison, piste ; liste vide depuis le 12/12/2026 au soir). `npm run tournoi` les fait jouer entre eux par l'IA. |
 | `docs/reecriture-cartes.md` | Réécriture des textes du 12/12/2026 : ancien et nouveau texte de chaque carte, points à confirmer par Julian. |
