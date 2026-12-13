@@ -8,10 +8,10 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 
 | | Cartes | Implémentées | Testées | Test en attente |
 | --- | --- | --- | --- | --- |
-| Vague 1 | 107 | 107 | 107 | 0 |
+| Vague 1 | 108 | 108 | 107 | 0 |
 | Vague 2 | 65 | 65 | 65 | 0 |
 | Vague 3 | 52 | 52 | 52 | 0 |
-| Total | 224 | 224 | 224 | 0 |
+| Total | 225 | 225 | 224 | 0 |
 | Récompenses | 2 | 2 | 2 | 0 |
 
 ## Universelles
@@ -33,6 +33,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Athéisme | `universelles-tribut-des-quatre-royaumes` | Épique | Sort | 1 | oui | testée |
 | Butin de guerre | `universelles-butin-de-guerre` | Épique | Sort | 1 | oui | testée |
 | Conseil de guerre | `universelles-conseil-de-guerre` | Épique | Sort | 1 | oui | testée |
+| Empereur | `empereur-temoin` | Épique | Empereur | 1 | oui | non testée |
 | Père Saltim | `universelles-le-connetable` | Épique | Pion | 1 | oui | testée |
 
 ## Khim Tay

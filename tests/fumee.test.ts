@@ -137,7 +137,8 @@ function jouerModele(m: Modele): Trace {
   return t;
 }
 
-const modeles = [...MODELES.values()];
+// Les Empereurs ne se jouent pas depuis la main : tests/empereurs.test.ts les couvre.
+const modeles = [...MODELES.values()].filter((m) => !m.empereur);
 
 describe('Fumée : chaque carte se joue sans erreur du moteur', () => {
   it.each(modeles.map((m) => [m.id, m] as const))('%s', (_id, m) => {

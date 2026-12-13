@@ -12,7 +12,7 @@ import { QUETES } from '../moteur/quetes.ts';
 import { effetSpecial } from '../moteur/lexique.ts';
 import { DECKS, ErreurRegle } from '../moteur/types.ts';
 import type {
-  Action, Batiment, Carte, Case, CibleModificateur, Deck, Decision, Etat, Evenement, IdJoueur, Modele, OptionDecision,
+  Action, Batiment, Carte, Case, CibleModificateur, Deck, Decision, Etat, Evenement, IdJoueur, Modele, MotCle, OptionDecision,
   OptionsRegles, OrdreBacASable, Phase, Pion,
 } from '../moteur/types.ts';
 import { etatPourIndices, vuePour } from '../moteur/vue.ts';
@@ -122,6 +122,13 @@ function sujet(j: IdJoueur, troisieme: string, deuxieme: string): string {
 }
 
 const nomQuete = (id: string): string => QUETES.get(id)?.nom ?? 'une quête';
+
+/** ATK, PV et mots-clés des Empereurs d'un joueur : ceux de sa carte Empereur (ou des règles, si elles en imposent). */
+function statsEmpereur(v: Vue, j: IdJoueur): { atk: number | string | null; pv: number | string | null; motsCles: MotCle[] } {
+  const o = v.options.empereur;
+  const m = MODELES.get(v.construits.empereurs?.[j] ?? '');
+  return o ? { atk: o.atk, pv: o.pv, motsCles: [] } : { atk: m?.atk ?? 1, pv: m?.pv ?? 10, motsCles: m?.motsCles ?? [] };
+}
 
 function nomModele(id: string): string {
   if (id === 'empereur') return 'Empereur';
@@ -1190,7 +1197,7 @@ function rendreRessources(v: Vue, j: IdJoueur): string {
     `<span class="ressource res-${cle}${n ? '' : ' vide'}" data-res="${cle}" data-info="${info}">${iconeRessource(cle, n)}</span>`;
   return `<span class="ressources">
       ${ressource('dollars', r.dollars, "Pièces d'Or (PO) : +1 au début de chaque tour ; paient les bâtiments et les cartes universelles.")}
-      ${DECKS.map((d) => ressource(d, r.faveurs[d], `Faveurs ${NOMS_DECKS[d]} : paient les cartes de ${NOMS_DECKS[d]}${v.construits.divinites[j] === d ? ` ; +${v.options.faveurDiviniteParTour} au début de chaque tour (divinité de ce deck)` : ''}.`)).join('')}
+      ${DECKS.map((d) => ressource(d, r.faveurs[d], `Faveurs ${NOMS_DECKS[d]} : paient les cartes de ${NOMS_DECKS[d]}${v.options.faveurDiviniteParTour && v.construits.divinites[j] === d ? ` ; +${v.options.faveurDiviniteParTour} au début de chaque tour (divinité de ce deck)` : ''}.`)).join('')}
     </span>`;
 }
 
@@ -1473,7 +1480,7 @@ function rendreProvisoire(v: Vue, pr: { case: Case; modele: string }, rang: numb
   if (pr.modele === 'piege') return `<span class="provisoire de-piege" style="${place}" aria-label="Piège posé en ${nomCase(pr.case)}">${MARQUE_PIEGE}</span>`;
   const empereur = pr.modele === 'empereur';
   const dessin = empereur
-    ? jetonPion({ camp: matiere(j), familles: ['neutre'], atk: v.options.empereur.atk, pv: v.options.empereur.pv, motsCles: [], couronne: true, etoile: 'vrai' })
+    ? jetonPion({ camp: matiere(j), familles: ['neutre'], ...statsEmpereur(v, j), couronne: true, etoile: 'vrai' })
     : m ? jetonPion({ camp: matiere(j), familles: famillesCadre({ famille: m.deck, coutFaveurs: m.coutFaveurs }), atk: m.atk, pv: m.pv, motsCles: m.motsCles, cases: largeur })
       : jeton ? jetonPion({ camp: matiere(j), familles: [FAMILLES_JETONS.get(pr.modele) ?? 'universelles'], atk: jeton.atk, pv: jeton.pv, motsCles: jeton.motsCles }) : '';
   if (!dessin) return '';
@@ -1769,7 +1776,7 @@ const FLECHE_CONSIGNE = '<svg class="fleche-consigne" viewBox="0 0 24 24" aria-h
  * chacun dessiné comme il sera sur le plateau (étoile et « Vrai », masque et « Leurre »).
  */
 function rendreConsignePlacement(v: Vue, moi: IdJoueur): string {
-  const stats = { camp: matiere(moi), familles: ['neutre'] as Famille[], atk: v.options.empereur.atk, pv: v.options.empereur.pv, motsCles: [], couronne: true };
+  const stats = { camp: matiere(moi), familles: ['neutre'] as Famille[], ...statsEmpereur(v, moi), couronne: true };
   const etape = (n: number, etoile: 'vrai' | 'leurre', titre: string, texte: string, etat: 'faite' | 'courante' | 'a-venir') => `<li class="etape ${etat}">
     <span class="jeton-etape pion">${jetonPion({ ...stats, etoile })}</span>
     <span class="texte-etape"><strong>${n} · ${titre}</strong><small>${texte}</small></span></li>`;
@@ -1978,7 +1985,7 @@ function rendrePanneau(v: Vue): string {
     contenu = cartes.length ? `<div class="liste-cartes">${cartes.map((c) => carteDe(c, { action: 'lire-carte', largeur: '11rem' })).join('')}</div>` : '<p class="meta">Aucune carte.</p>';
   }
   return `<div class="panneau-partie" data-action="fermer-panneau"><section class="plaque panneau genre-${panneau.genre}" role="dialog" aria-label="${echapper(titre)}">
-    <header><h2>${echapper(titre)}</h2><button class="bouton petit discret" data-action="fermer-panneau" aria-label="Fermer">✕</button></header>
+    <header><h2>${echapper(titre)}</h2><button class="bouton petit retour-partie" data-action="fermer-panneau">‹ Retour à la partie</button></header>
     <div class="corps-panneau">${contenu}</div></section></div>`;
 }
 
@@ -1991,8 +1998,8 @@ let listeModeles = '';
 function optionsModeles(): string {
   if (!listeModeles) {
     const groupes: [string, { id: string; nom: string; categorie: string }[]][] = [
-      ...DECKS.map((d) => [NOMS_DECKS[d], [...MODELES.values()].filter((m) => m.deck === d && !m.recompense)] as [string, Modele[]]),
-      ['Universelles', [...MODELES.values()].filter((m) => m.deck === 'universelles' && !m.recompense)],
+      ...DECKS.map((d) => [NOMS_DECKS[d], [...MODELES.values()].filter((m) => m.deck === d && !m.recompense && !m.empereur)] as [string, Modele[]]),
+      ['Universelles', [...MODELES.values()].filter((m) => m.deck === 'universelles' && !m.recompense && !m.empereur)],
       ['Récompenses', [...MODELES.values()].filter((m) => m.recompense)],
       ['Jetons', [...JETONS.values()].map((j) => ({ id: j.id, nom: j.nom, categorie: 'Jeton' }))],
     ];
@@ -2012,7 +2019,7 @@ function rendreBacASable(v: Vue): string {
   const joueurs = ([0, 1] as IdJoueur[]).map((j) => `<option value="${j}" ${bac.pour === j ? 'selected' : ''}>${nomCamp(j)}</option>`).join('');
   const aide = bacPose ? `<p class="meta">${m?.categorie === 'Bâtiment' ? 'Cliquez une niche libre de la rangée visée.' : 'Cliquez une case libre du plateau.'} Cliquez « Arrêter la pose » pour finir.</p>` : '';
   const bloque = v.decision ? '<p class="meta">Un choix est en attente : répondez-y d\'abord.</p>' : '';
-  return `<aside class="tiroir bac plaque"><header><h2>Bac à sable</h2><button class="bouton petit discret" data-action="basculer-bac" aria-label="Fermer">✕</button></header>${bloque}
+  return `<aside class="tiroir bac plaque"><header><h2>Bac à sable</h2><button class="bouton petit retour-partie" data-action="basculer-bac">‹ Retour à la partie</button></header>${bloque}
     <div class="ligne"><select class="champ" data-champ="bac-modele" aria-label="Carte ou jeton">${optionsModeles().replace(`value="${bac.modele}"`, `value="${bac.modele}" selected`)}</select></div>
     <div class="ligne"><label>Pour <select class="champ" data-champ="bac-pour">${joueurs}</select></label>
       <label><input type="checkbox" data-champ="bac-arrivee" ${bac.arrivee ? 'checked' : ''}> Déclencher « à son arrivée »</label></div>

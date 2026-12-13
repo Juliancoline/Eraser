@@ -26,7 +26,7 @@ export interface Mouvement {
   saut: boolean;
 }
 
-export type Categorie = 'Pion' | 'Sort' | 'Bâtiment';
+export type Categorie = 'Pion' | 'Sort' | 'Bâtiment' | 'Empereur';
 
 // ---------------------------------------------------------------- effets structurés (data/effets, docs/briques.md)
 
@@ -73,6 +73,10 @@ export interface Modele {
   exemplaires: number;
   /** Carte « Récompense » (data/cartes/recompenses.json) : dans aucun deck, obtenue en terminant une quête. */
   recompense: boolean;
+  /** Carte Empereur (data/cartes/empereurs.json) : une par deck, hors des 60 cartes ; elle fait les deux Empereurs du joueur. */
+  empereur: boolean;
+  /** Possédée par tous les comptes sans avoir à l'obtenir (champ offert_a_tous : l'Empereur témoin). */
+  offert: boolean;
   /** Capacités « actif » présentes dans la traduction. */
   aUnActif: boolean;
   /** La traduction contient des effets autres que la largeur et la production (appliqués à l'étape 4). */
@@ -356,7 +360,11 @@ export interface OptionsRegles {
   cartesRegardees: number;
   rangeesDeploiement: number;
   coutAmelioration: { 2: number; 3: number };
-  empereur: { atk: number; pv: number; deplacement: string; portee: string };
+  /**
+   * Statistiques imposées aux Empereurs, à la place de celles de la carte Empereur de chaque deck (tests). null depuis
+   * les Empereurs-cartes (13/12/2026) : chaque deck nomme son Empereur (DeckConstruit.empereur).
+   */
+  empereur: { atk: number; pv: number; deplacement: string; portee: string } | null;
   /**
    * Tour libre (demande de Julian du 10/12/2026) : après le gain et la production, la pioche, les cartes, les
    * déplacements, les attaques, les actifs et les améliorations se font dans l'ordre choisi par le joueur.
@@ -412,7 +420,10 @@ export interface OptionsRegles {
   tailleDeck: { min: number; max: number };
   /** Exemplaires d'une même carte permis dans un deck, selon sa rareté. */
   exemplairesParRarete: Record<string, number>;
-  /** Faveurs de la divinité du deck gagnées au début de chaque tour. */
+  /**
+   * Faveurs de la divinité du deck gagnées au début de chaque tour : 0 depuis le 13/12/2026 (demande de Julian, ce
+   * sont les Empereurs qui donneront des ressources) ; 1 auparavant, gardé par les parties sauvegardées avant.
+   */
   faveurDiviniteParTour: number;
   /** Dégâts infligés à chacun de ses Empereurs au début de son tour quand son deck est vide (0 = pas de fatigue). */
   fatigue: number;
@@ -435,16 +446,18 @@ export interface EtatQuete {
  */
 export interface DeckConstruit {
   cartes: string[]; divinite: Deck; nom?: string; libre?: boolean;
+  /** Carte Empereur du deck (data/cartes/empereurs.json), hors des cartes ; absente : l'Empereur par défaut (EMPEREUR_PAR_DEFAUT). */
+  empereur?: string;
   /** D'où vient le deck, pour que la page le retrouve dans son sélecteur : « depart:<id> » ou « mien:<id> » (étape 5). */
   ref?: string;
 }
 
 /**
- * Decks en jeu : piles (index 0 = carte du dessus), divinité choisie pour chaque deck (elle donne 1 faveur par tour,
- * nomme le deck dans les pioches et les événements, et donne le dos de ses cartes) et joueurs qui n'ont pas encore
- * décidé de leur mulligan.
+ * Decks en jeu : piles (index 0 = carte du dessus), divinité de chaque deck (elle nomme le deck dans les pioches et les
+ * événements et donne le dos de ses cartes ; elle ne donne plus de faveur depuis le 13/12/2026), carte Empereur de
+ * chaque joueur, et joueurs qui n'ont pas encore décidé de leur mulligan.
  */
-export interface EtatDecksConstruits { piles: [Carte[], Carte[]]; divinites: [Deck, Deck]; mulligan: [boolean, boolean] }
+export interface EtatDecksConstruits { piles: [Carte[], Carte[]]; divinites: [Deck, Deck]; empereurs?: [string, string]; mulligan: [boolean, boolean] }
 
 export interface Pioche { joueur: IdJoueur; deck: Deck; cartes: Carte[] }
 

@@ -7,7 +7,7 @@
 import catalogue from '../../data/effets/catalogue.json' with { type: 'json' };
 import { definitionPiege, valeurEffet } from './lexique.ts';
 import { infliger as infligerInstance } from './combat.ts';
-import { JETONS, MODELES } from './cartes.ts';
+import { EMPEREUR_PAR_DEFAUT, JETONS, MODELES } from './cartes.ts';
 import { auras, avecBonus, capacitesDe, ciblesAura, immunise, recalculer } from './derive.ts';
 import {
   adversaire, casesDu, dansPlateau, dansZoneDeploiement, estDetruite, memeCase, pionEn, rangeeAbsolue, TAILLE,
@@ -52,6 +52,27 @@ export function creerPion(e: Etat, n: NouveauPion): Pion {
   };
   e.pions.push(p);
   return p;
+}
+
+/** La carte Empereur d'un joueur : celle de son deck, sinon l'Empereur par défaut. */
+export function carteEmpereur(e: Etat, j: IdJoueur): Modele {
+  return MODELES.get(e.construits?.empereurs?.[j] ?? '') ?? MODELES.get(EMPEREUR_PAR_DEFAUT)!;
+}
+
+/**
+ * Un des deux Empereurs d'un joueur : un clone exact de sa carte Empereur (statistiques, mots-clés, types ; ses
+ * capacités sont lues sur la carte, voir capacitesDe), le vrai comme le Faux-Empereur. options.empereur, s'il est
+ * donné, impose d'autres statistiques (tests, parties d'avant les Empereurs-cartes).
+ */
+export function pionEmpereur(e: Etat, j: IdJoueur, c: Case, nature: 'vrai' | 'faux'): Pion {
+  const m = carteEmpereur(e, j);
+  const o = e.options.empereur;
+  return creerPion(e, {
+    modele: m.id, nom: m.nom, proprietaire: j, x: c.x, y: c.y, largeur: 1,
+    atk: o?.atk ?? (typeof m.atk === 'number' ? m.atk : 0), pv: o?.pv ?? (typeof m.pv === 'number' ? m.pv : 1),
+    deplacement: o ? lireMouvement(o.deplacement) : m.deplacement, portee: o ? lireMouvement(o.portee) : m.portee,
+    motsCles: o ? [] : m.motsCles, types: m.types.length ? m.types : ['Empereur'], carte: null, empereur: nature,
+  });
 }
 
 export function pionDepuisModele(m: Modele, proprietaire: IdJoueur, c: Case, carte: Carte | null): NouveauPion {
@@ -358,7 +379,8 @@ export function resoudre(e: Etat, ev: Evenement[]): void {
       if (refs) {
         t.contexte.precedentes = refs;
         t.contexte.casesPrecedentes = refs.flatMap((r) => casesDeRef(e, r));
-        t.contexte.modelesPrecedents = refs.flatMap((r) => { const o = pionDe(e, r) ?? batimentDe(e, r); return o ? [o.modele] : []; });
+        // Un Empereur y est noté « empereur » (Poison : « si la cible était un Empereur »), quelle que soit sa carte.
+        t.contexte.modelesPrecedents = refs.flatMap((r) => { const o = pionDe(e, r) ?? batimentDe(e, r); return o ? ['x' in o && o.empereur ? 'empereur' : o.modele] : []; });
       }
       // Coût impayable (rien à sacrifier, à blesser…) : le reste de la capacité n'a pas lieu.
       t.index = t.effets[t.index]?._cout && Array.isArray(refs) && refs.length === 0 ? t.effets.length : t.index + 1;
@@ -1103,12 +1125,8 @@ function executerSpecial(x: Exec, b: Brique): Ref[] | null {
       const cases = casesEmplacement(x, 'zone_deploiement').filter((c) => caseLibre(e, c));
       if (!cases.length) { sansCible(x); return null; }
       const [c] = choisirCases(x, cases, 1, 'Choisissez la case du nouveau Faux-Empereur');
-      const o = e.options.empereur;
-      const p = creerPion(e, {
-        modele: 'empereur', nom: 'Empereur', proprietaire: j, x: c.x, y: c.y, largeur: 1, atk: o.atk, pv: o.pv,
-        deplacement: lireMouvement(o.deplacement), portee: lireMouvement(o.portee), motsCles: [], types: ['Empereur'], carte: null, empereur: 'faux',
-      });
-      ev.push({ type: 'invocation', joueur: j, pion: p.uid, modele: 'empereur', case: { ...c } });
+      const p = pionEmpereur(e, j, c, 'faux');
+      ev.push({ type: 'invocation', joueur: j, pion: p.uid, modele: p.modele, case: { ...c } });
       // Mélange face cachée : l'adversaire ne sait plus lequel est le vrai, même après Vérité nue.
       e.empereurRevele ??= [false, false];
       e.empereurRevele[j] = false;

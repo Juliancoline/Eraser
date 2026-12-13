@@ -34,12 +34,14 @@ interface Carte {
   _fichier: string; _famille: Famille; _largeur: number; _mots_cles: string[]; _jeton?: boolean;
   /** Carte « Récompense » (data/cartes/recompenses.json) : obtenue par une quête, jamais piochée. */
   _recompense?: boolean;
+  /** Carte Empereur (data/cartes/empereurs.json) : chaque deck en choisit une, hors de ses 60 cartes. */
+  _empereur?: boolean;
   /** Carte créée dans l'atelier, pas encore dans le jeu. */
   _nouvelle?: boolean;
   [champ: string]: unknown;
 }
-/** Ce qu'on crée : une carte d'un deck, une carte « Récompense », un jeton. */
-type Genre = 'carte' | 'recompense' | 'jeton';
+/** Ce qu'on crée : une carte d'un deck, une carte « Récompense », un Empereur, un jeton. */
+type Genre = 'carte' | 'recompense' | 'empereur' | 'jeton';
 interface Modif {
   id: string; nom: string; champs: Record<string, unknown>; avant: Record<string, unknown>; modifie_le: string;
   /** Carte créée dans l'atelier : « champs » porte alors tous ses champs. */
@@ -55,11 +57,12 @@ const DECKS = [
 ] as const;
 const RARETES = ['Commun', 'Rare', 'Épique'];
 /** Puces du filtre. « Jeton » et « Récompense » ne sont pas des natures de carte : une récompense reste un pion, un sort ou un bâtiment. */
-const CATEGORIES = ['Pion', 'Sort', 'Bâtiment', 'Jeton', 'Récompense'];
+const CATEGORIES = ['Pion', 'Sort', 'Bâtiment', 'Empereur', 'Jeton', 'Récompense'];
 const NATURES = ['Pion', 'Sort', 'Bâtiment'];
 const GENRES: { genre: Genre; libelle: string; aide: string }[] = [
   { genre: 'carte', libelle: 'Carte d\'un deck', aide: 'Une carte ordinaire, piochée dans son deck.' },
   { genre: 'recompense', libelle: 'Carte Récompense', aide: 'Un pion, un sort ou un bâtiment qu\'on n\'obtient que par une quête : il va dans la main de celui qui la termine, qui le joue en payant son coût. Dans aucun deck.' },
+  { genre: 'empereur', libelle: 'Empereur', aide: 'Chaque deck choisit un Empereur, hors de ses 60 cartes ; le Faux-Empereur en est la copie exacte. Ses PV, son ATK, ses déplacements et ses capacités (« au début de votre tour, gagnez 1 faveur Héra »…) font le style du deck. Il s\'obtient comme une carte, au taux d\'une épique.' },
   { genre: 'jeton', libelle: 'Jeton', aide: 'Un pion invoqué par un effet : ni coût, ni rareté, ni texte.' },
 ];
 const FAVEURS = DECKS.slice(0, 4);
@@ -156,7 +159,7 @@ function effective(c: Carte): Carte {
   const m = modifs.get(c.id);
   const e = { ...c, ...(m ? copie(m.champs) : {}) } as Carte;
   e._famille = (DECKS.find((d) => d.nom === e.deck)?.famille ?? c._famille) as Famille;
-  if (e._nouvelle || e._recompense) completer(e);
+  if (e._nouvelle || e._recompense || e._empereur) completer(e);
   return e;
 }
 
@@ -179,24 +182,25 @@ function motsClesDuTexte(effet: string): string[] {
  * et ses mots-clés.
  */
 function completer(c: Carte): void {
-  c._fichier = c._jeton ? 'jetons' : c._recompense ? 'recompenses' : DECKS.find((d) => d.famille === c._famille)?.fichier ?? c._fichier;
+  c._fichier = c._jeton ? 'jetons' : c._recompense ? 'recompenses' : c._empereur ? 'empereurs' : DECKS.find((d) => d.famille === c._famille)?.fichier ?? c._fichier;
   c._mots_cles = c._jeton ? [] : motsClesDuTexte(String(c.effet ?? ''));
 }
 
 /** Carte de départ d'une création : les valeurs les plus courantes, que la fiche modifie ensuite. */
 function gabarit(id: string, genre: Genre, nom = '', deck = 'Universelles', categorie = 'Pion'): Carte {
   const famille = (DECKS.find((d) => d.nom === deck)?.famille ?? 'universelles') as Famille;
-  const pion = genre === 'jeton' || categorie === 'Pion';
+  const empereur = genre === 'empereur';
+  const pion = genre === 'jeton' || empereur || categorie === 'Pion';
   const c: Carte = {
-    id, nom, deck, rarete: genre === 'jeton' ? '' : genre === 'recompense' ? 'Épique' : 'Commun', categorie: genre === 'jeton' ? 'Jeton' : categorie,
+    id, nom, deck, rarete: genre === 'jeton' ? '' : genre === 'recompense' || empereur ? 'Épique' : 'Commun', categorie: genre === 'jeton' ? 'Jeton' : empereur ? 'Empereur' : categorie,
     cout_dollars: 0, cout_faveurs: {}, cout_faveurs_texte: '',
     // Bâtiment : les PV d'un bâtiment du jeu de même rareté.
-    atk: pion ? 1 : null, pv: pion ? 1 : categorie === 'Bâtiment' ? exportees.find((x) => x.categorie === 'Bâtiment' && x.rarete === (genre === 'recompense' ? 'Épique' : 'Commun'))?.pv ?? 1 : null,
-    deplacement: pion ? '1 H V' : null, portee: pion ? '1 H V' : null,
-    effet: '', ambiance: '', types: [], archetype: null, decks: genre !== 'jeton' && FAVEURS.some((d) => d.nom === deck) ? [deck] : [],
+    atk: pion ? 1 : null, pv: empereur ? 10 : pion ? 1 : categorie === 'Bâtiment' ? exportees.find((x) => x.categorie === 'Bâtiment' && x.rarete === (genre === 'recompense' ? 'Épique' : 'Commun'))?.pv ?? 1 : null,
+    deplacement: empereur ? '1 H V D' : pion ? '1 H V' : null, portee: empereur ? '1 H V D' : pion ? '1 H V' : null,
+    effet: empereur ? 'Aucun effet.' : '', ambiance: '', types: empereur ? ['Empereur'] : [], archetype: null, decks: genre !== 'jeton' && !empereur && FAVEURS.some((d) => d.nom === deck) ? [deck] : [],
     exemplaires: genre === 'carte' ? 3 : 0, statut: genre === 'jeton' ? '' : 'Nouvelle', note: '',
     _fichier: '', _famille: famille, _largeur: 1, _mots_cles: [], _nouvelle: true,
-    ...(genre === 'jeton' ? { invoque_par: [], mots_cles: [], _jeton: true } : {}), ...(genre === 'recompense' ? { _recompense: true } : {}),
+    ...(genre === 'jeton' ? { invoque_par: [], mots_cles: [], _jeton: true } : {}), ...(genre === 'recompense' ? { _recompense: true } : {}), ...(empereur ? { _empereur: true } : {}),
   };
   completer(c);
   return c;
@@ -207,8 +211,8 @@ const versId = (texte: string) => texte.normalize('NFD').replace(/[\u0300-\u036f
 
 /** Identifiant d'une carte créée : préfixe du deck (ou « jeton », « recompense »), puis le nom ; il ne change plus ensuite. */
 function identifiant(genre: Genre, deck: string, nom: string): string {
-  const prefixe = genre === 'jeton' ? 'jeton' : genre === 'recompense' ? 'recompense' : DECKS.find((d) => d.nom === deck)?.fichier ?? 'universelles';
-  const racine = `${prefixe}-${versId(nom)}`;
+  const prefixe = genre === 'jeton' ? 'jeton' : genre === 'recompense' ? 'recompense' : genre === 'empereur' ? 'empereur' : DECKS.find((d) => d.nom === deck)?.fichier ?? 'universelles';
+  const racine = versId(nom).startsWith(`${prefixe}-`) ? versId(nom) : `${prefixe}-${versId(nom)}`;
   let id = racine;
   for (let n = 2; cartes.some((c) => c.id === id); n++) id = `${racine}-${n}`;
   return id;
@@ -260,7 +264,8 @@ function fiche(c: Carte): Fiche {
       types: c.types ?? [], motsCles: (c.mots_cles ?? []).filter((k) => (MOTS_CLES as string[]).includes(k)), effet: '', ambiance: c.ambiance ?? '', largeur: 1,
     };
   }
-  const pion = c.categorie === 'Pion';
+  // Un Empereur se dessine comme un pion, coût vide.
+  const pion = c.categorie === 'Pion' || c.categorie === 'Empereur';
   return {
     nom: c.nom || '(sans nom)', famille: c._famille, rarete: c.rarete, categorie: c.categorie,
     coutDollars: Number(c.cout_dollars) || 0, coutFaveurs: c.cout_faveurs as Fiche['coutFaveurs'],
@@ -304,7 +309,7 @@ function retenue(c: Carte): boolean {
   const t = filtres.texte.trim().toLowerCase();
   if (!t) return true;
   return [c.id, c.nom, c.effet ?? '', c.deck, (c.types ?? []).join(' '), c.archetype ?? '', c.note ?? '', c.statut ?? '', c._jeton ? `jeton token ${(c.invoque_par ?? []).join(' ')}` : '',
-    c._recompense ? 'récompense recompense quête' : '', c._nouvelle ? 'nouvelle' : '']
+    c._recompense ? 'récompense recompense quête' : '', c._empereur ? 'empereur' : '', c._nouvelle ? 'nouvelle' : '']
     .join(' ').toLowerCase().includes(t);
 }
 
@@ -312,7 +317,7 @@ function rendreGrille(): void {
   const liste = trier(cartes.map(effective).filter(retenue));
   $('grille').innerHTML = liste.length ? liste.map((c) => {
     const m = modifs.get(c.id);
-    const exemplaires = c._jeton ? 'jeton' : c._recompense ? 'récompense' : c.exemplaires ? `×${c.exemplaires}` : '';
+    const exemplaires = c._jeton ? 'jeton' : c._recompense ? 'récompense' : c._empereur ? 'Empereur' : c.exemplaires ? `×${c.exemplaires}` : '';
     const ruban = !m ? '' : m.nouvelle ? `<span class="ruban nouvelle" title="Créée dans l'atelier, pas encore dans le jeu (${echapper(dateLisible(m.modifie_le))})">${ICONES.plus} Nouvelle</span>`
       : `<span class="ruban" title="Modifiée le ${echapper(dateLisible(m.modifie_le))}">${ICONES.plume} Modifiée</span>`;
     return `<article class="tuile${m ? ' modifiee' : ''}${c._recompense ? ' recompense' : ''}${c.id === ouverte ? ' ouverte' : ''}" data-id="${echapper(c.id)}">
@@ -462,7 +467,7 @@ function rendreEditeur(): void {
     </div>
     <div class="defile">
       <div class="apercus" id="apercus"></div>
-      ${!m ? '' : m.nouvelle ? `<p class="deja">${ICONES.plus}<span>${c._jeton ? 'Jeton créé' : 'Carte créée'} dans l'atelier le ${echapper(dateLisible(m.modifie_le))}, pas encore dans le jeu.${c._recompense ? ' Carte Récompense : elle s\'obtient par une quête (onglet « Quêtes »).' : c._jeton ? '' : ' Son effet sera traduit pour le moteur quand elle y sera ajoutée.'}</span></p>`
+      ${!m ? '' : m.nouvelle ? `<p class="deja">${ICONES.plus}<span>${c._jeton ? 'Jeton créé' : c._empereur ? 'Empereur créé' : 'Carte créée'} dans l'atelier le ${echapper(dateLisible(m.modifie_le))}, pas encore dans le jeu.${c._recompense ? ' Carte Récompense : elle s\'obtient par une quête (onglet « Quêtes »).' : c._jeton ? '' : c._empereur ? ' Ses capacités seront traduites pour le moteur quand il y sera ajouté.' : ' Son effet sera traduit pour le moteur quand elle y sera ajoutée.'}</span></p>`
     : `<p class="deja">${ICONES.plume}<span>Modifiée le ${echapper(dateLisible(m.modifie_le))} : ${Object.keys(m.champs).length} champ(s), pas encore reportée${Object.keys(m.champs).length > 1 ? 's' : ''} dans le jeu.</span></p>`}
       ${raisonsRevoir(c.id).length ? `<div class="deja revoir-fiche">${ICONES.drapeau}<div><b>À revoir pour le mode « un deck par joueur »</b>${raisonsRevoir(c.id).map((r) => `<p><b>${echapper(titreGroupe(r.groupe))}.</b> ${echapper(r.raison)}</p><p class="piste"><span>Piste :</span> ${echapper(r.piste)}</p>`).join('')}</div></div>` : ''}
       <form class="formulaire" id="formulaire" autocomplete="off">${champsDe(c).map((f) => champHtml(f, c)).join('')}</form>
@@ -497,7 +502,7 @@ function majFiche(): void {
   const nouvelle = !!o._nouvelle;
   const changes = new Set(nouvelle ? [] : differences(o, c));
   const avant = changes.size ? `<figure><figcaption>Dans le jeu</figcaption>${carteHtml(fiche(o), { classes: ['grande'], largeur: '11rem' })}</figure>` : '';
-  $('apercus').innerHTML = `${avant}<figure><figcaption>${nouvelle ? (c._jeton ? 'Nouveau jeton' : c._recompense ? 'Nouvelle carte Récompense' : 'Nouvelle carte') : changes.size ? 'Modifiée' : 'Dans le jeu'}</figcaption>${carteHtml(fiche(c), { classes: ['grande'], largeur: changes.size ? '13rem' : '15rem' })}</figure>`;
+  $('apercus').innerHTML = `${avant}<figure><figcaption>${nouvelle ? (c._jeton ? 'Nouveau jeton' : c._recompense ? 'Nouvelle carte Récompense' : c._empereur ? 'Nouvel Empereur' : 'Nouvelle carte') : changes.size ? 'Modifiée' : 'Dans le jeu'}</figcaption>${carteHtml(fiche(c), { classes: ['grande'], largeur: changes.size ? '13rem' : '15rem' })}</figure>`;
   ajusterTextes($('apercus'));
   const erreurs = erreursDe(c);
   for (const champ of document.querySelectorAll<HTMLElement>('#formulaire .champ')) {
@@ -565,7 +570,7 @@ function saisir(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement):
   } else {
     brouillon[k] = lireChamp(k, el.value, e[k]);
     if (k === 'deck') brouillon._famille = (DECKS.find((d) => d.nom === el.value)?.famille ?? brouillon._famille) as Famille;
-    if (brouillon._nouvelle || brouillon._recompense) completer(brouillon);
+    if (brouillon._nouvelle || brouillon._recompense || brouillon._empereur) completer(brouillon);
   }
   majFiche();
 }
@@ -589,7 +594,7 @@ async function enregistrer(): Promise<void> {
         champs: Object.fromEntries(champs.map((k) => [k, c[k] ?? null])),
         avant: nouvelle ? {} : Object.fromEntries(champs.map((k) => [k, o[k] ?? null])),
         modifie_le: new Date().toISOString(),
-        ...(nouvelle ? { nouvelle: true, genre: modifs.get(c.id)?.genre ?? (c._jeton ? 'jeton' : c._recompense ? 'recompense' : 'carte') } : {}),
+        ...(nouvelle ? { nouvelle: true, genre: modifs.get(c.id)?.genre ?? (c._jeton ? 'jeton' : c._recompense ? 'recompense' : c._empereur ? 'empereur' : 'carte') } : {}),
       };
       await doc.set(m);
       modifs.set(c.id, m);
@@ -652,7 +657,7 @@ function texteResume(): string {
   return [...cartesTexte, ...quetesTexte, ...decksTexte, ...reglesTexte].join('\n\n') || 'Aucune carte modifiée, aucune quête, aucun deck, aucune règle.';
 }
 
-const libelleGenre = (m: Modif) => (m.genre === 'jeton' ? 'nouveau jeton' : m.genre === 'recompense' ? 'nouvelle carte Récompense' : 'nouvelle carte');
+const libelleGenre = (m: Modif) => (m.genre === 'jeton' ? 'nouveau jeton' : m.genre === 'recompense' ? 'nouvelle carte Récompense' : m.genre === 'empereur' ? 'nouvel Empereur' : 'nouvelle carte');
 /** Champs d'une carte créée qui ont une valeur (le résumé ne liste pas les champs vides). */
 const champsRemplis = (m: Modif) => Object.keys(m.champs).filter((k) => texteChamp(k, m.champs[k]) !== '' && json(m.champs[k]) !== '{}' && k !== 'nom');
 
@@ -722,7 +727,7 @@ function majCreation(): void {
   creation.nom = String(d.get('nom') ?? '').trim();
   creation.deck = String(d.get('deck'));
   creation.categorie = String(d.get('categorie'));
-  $('creation-nature').hidden = creation.genre === 'jeton';
+  $('creation-nature').hidden = creation.genre === 'jeton' || creation.genre === 'empereur';
   const pret = versId(creation.nom) !== '';
   $('creation-id').textContent = pret
     ? `Identifiant : ${identifiant(creation.genre, creation.deck, creation.nom)} (il ne changera plus, même si vous renommez la carte). Tout le reste se règle dans la fiche.`
@@ -788,12 +793,12 @@ function versStat(c: Carte): CarteStat {
   };
 }
 const stats = installerStatistiques({
-  cartes: () => cartes.map(effective).filter((c) => !c._jeton && !c._recompense && retenue(c)).map(versStat),
+  cartes: () => cartes.map(effective).filter((c) => !c._jeton && !c._recompense && !c._empereur && retenue(c)).map(versStat),
   ouvrir: (id) => { montrerOnglet('cartes'); if (document.body.dataset.onglet === 'cartes') ouvrir(id); },
 });
 
 const quetes = installerQuetes({
-  cartes: () => cartes.map(effective).map((c) => ({ id: c.id, nom: c.nom, deck: c.deck, famille: c._famille, categorie: c.categorie, recompense: !!c._recompense, jeton: !!c._jeton })),
+  cartes: () => cartes.map(effective).map((c) => ({ id: c.id, nom: c.nom, deck: c.deck, famille: c._famille, categorie: c.categorie, recompense: !!c._recompense, jeton: !!c._jeton, empereur: !!c._empereur })),
   dessin: (id, largeur) => { const c = cartes.find((x) => x.id === id); return c ? carteHtml(fiche(effective(c)), { largeur }) : ''; },
   notifier,
   apresChangement: () => { majEtat(); if (!$('resume').hidden) rendreResume(); },
@@ -956,7 +961,7 @@ async function demarrer(): Promise<void> {
     decks = installerDecks({
       cartes: () => cartes.map(effective).map((c) => ({
         id: c.id, nom: c.nom || '(sans nom)', deck: c.deck, famille: c._famille, categorie: c.categorie, rarete: c.rarete,
-        cout: coutTotal(c), faveurs: c.cout_faveurs ?? {}, po: Number(c.cout_dollars) || 0, effet: String(c.effet ?? ''), recompense: !!c._recompense, jeton: !!c._jeton,
+        cout: coutTotal(c), faveurs: c.cout_faveurs ?? {}, po: Number(c.cout_dollars) || 0, effet: String(c.effet ?? ''), recompense: !!c._recompense, jeton: !!c._jeton, empereur: !!c._empereur,
       })),
       dessin: (id, largeur) => { const c = cartes.find((x) => x.id === id); return c ? carteHtml(fiche(effective(c)), { largeur }) : ''; },
       ouvrirCarte: (id) => { montrerOnglet('cartes'); if (document.body.dataset.onglet === 'cartes') ouvrir(id); },

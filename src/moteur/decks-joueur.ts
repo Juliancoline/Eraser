@@ -7,6 +7,9 @@
 // - Comme dans les grands jeux de cartes en ligne, on peut copier une liste (code de deck, deck de départ) même sans
 //   en posséder les cartes : celles qui manquent restent grisées jusqu'à ce qu'on les obtienne, et le deck ne se joue
 //   pas tant qu'il en manque. On peut les retirer et les remplacer.
+// - Empereur (13/12/2026) : chaque deck choisit une carte Empereur parmi celles du joueur, hors des 60 cartes. La
+//   divinité ne se choisit plus (plus de faveur de divinité au début du tour) : elle est déduite (diviniteDuDeck) et
+//   ne donne plus que le dos des cartes.
 
 import { cartesManquantes } from './collection.ts';
 import type { Collection } from './collection.ts';
@@ -19,8 +22,8 @@ export const DECKS_MAX = 6;
 export const TAILLE_DECK = REGLES_PAR_DEFAUT.tailleDeck.max;
 export const NOM_MAX = 40;
 
-/** Un deck tel qu'on le compose et qu'on le garde : nom, divinité, nombre d'exemplaires de chaque carte. */
-export interface ListeDeck { nom: string; divinite: Deck; cartes: Record<string, number> }
+/** Un deck tel qu'on le compose et qu'on le garde : nom, Empereur (null : pas encore choisi), exemplaires de chaque carte. */
+export interface ListeDeck { nom: string; empereur: string | null; cartes: Record<string, number> }
 
 /** Un deck enregistré sur le compte. */
 export interface DeckJoueur extends ListeDeck { id: number; modifieLe: string }
@@ -28,7 +31,7 @@ export interface DeckJoueur extends ListeDeck { id: number; modifieLe: string }
 /** Exemplaires qu'un deck peut contenir de cette carte (0 : carte inconnue ou Récompense). */
 export function maxDansDeck(id: string): number {
   const m = MODELES.get(id);
-  if (!m || m.recompense) return 0;
+  if (!m || m.recompense || m.empereur) return 0;
   return REGLES_PAR_DEFAUT.exemplairesParRarete[m.rarete] ?? 1;
 }
 
@@ -37,12 +40,30 @@ export const totalListe = (l: Pick<ListeDeck, 'cartes'>): number => Object.value
 /** Les cartes du deck, un id par exemplaire (pour le moteur). */
 export const cartesListe = (l: Pick<ListeDeck, 'cartes'>): string[] => Object.entries(l.cartes).flatMap(([id, n]) => Array<string>(n).fill(id));
 
-/** Lit et vérifie un deck envoyé (éditeur, code de deck) : nom, divinité, cartes connues, exemplaires, 60 au plus. */
+/** Est-ce une carte Empereur ? */
+export const estEmpereur = (id: unknown): id is string => typeof id === 'string' && MODELES.get(id)?.empereur === true;
+
+/**
+ * Divinité d'un deck, pour le dos de ses cartes et son nom dans les pioches : celle de son Empereur s'il en a une,
+ * sinon celle qui a le plus de cartes (à égalité, dans l'ordre Khim Tay, Héra, Filitus, Renanda).
+ */
+export function diviniteDuDeck(l: Pick<ListeDeck, 'empereur' | 'cartes'>): Deck {
+  const deEmpereur = l.empereur ? MODELES.get(l.empereur)?.deck : undefined;
+  if (deEmpereur && deEmpereur !== 'universelles') return deEmpereur;
+  const compte = new Map<Deck, number>(DECKS.map((d) => [d, 0]));
+  for (const [id, n] of Object.entries(l.cartes)) {
+    const d = MODELES.get(id)?.deck;
+    if (d && d !== 'universelles') compte.set(d, compte.get(d)! + n);
+  }
+  return DECKS.reduce((a, d) => (compte.get(d)! > compte.get(a)! ? d : a), DECKS[0]);
+}
+
+/** Lit et vérifie un deck envoyé (éditeur, code de deck) : nom, Empereur, cartes connues, exemplaires, 60 au plus. */
 export function lireListe(brut: unknown): ListeDeck {
   if (typeof brut !== 'object' || brut === null) throw new ErreurRegle('Deck attendu.');
   const d = brut as Record<string, unknown>;
   const nom = (typeof d.nom === 'string' ? d.nom.replace(/\s+/g, ' ').trim() : '').slice(0, NOM_MAX) || 'Nouveau deck';
-  if (!DECKS.includes(d.divinite as Deck)) throw new ErreurRegle('Choisissez la divinité du deck.');
+  if (d.empereur !== undefined && d.empereur !== null && !estEmpereur(d.empereur)) throw new ErreurRegle('Cet Empereur n\'existe pas.');
   if (typeof d.cartes !== 'object' || d.cartes === null || Array.isArray(d.cartes)) throw new ErreurRegle('Les cartes du deck sont attendues par id.');
   const cartes: Record<string, number> = {};
   for (const [id, n] of Object.entries(d.cartes as Record<string, unknown>)) {
@@ -54,22 +75,31 @@ export function lireListe(brut: unknown): ListeDeck {
   }
   const total = totalListe({ cartes });
   if (total > TAILLE_DECK) throw new ErreurRegle(`Un deck a ${TAILLE_DECK} cartes au plus (celui-ci en a ${total}).`);
-  return { nom, divinite: d.divinite as Deck, cartes };
+  return { nom, empereur: estEmpereur(d.empereur) ? d.empereur : null, cartes };
 }
 
-/** Ce qu'il faut savoir d'un deck pour le jouer : cartes, celles qui manquent à la collection, jouable ou non et pourquoi. */
-export function etatDeck(l: ListeDeck, collection: Collection | null): { total: number; manquantes: { id: string; manque: number }[]; manque: number; jouable: boolean; raison: string | null } {
+/**
+ * Ce qu'il faut savoir d'un deck pour le jouer : cartes, celles qui manquent à la collection (l'Empereur à part),
+ * jouable ou non et pourquoi.
+ */
+export function etatDeck(l: ListeDeck, collection: Collection | null): {
+  total: number; manquantes: { id: string; manque: number }[]; manque: number; empereurManquant: boolean; jouable: boolean; raison: string | null;
+} {
   const total = totalListe(l);
   const manquantes = collection ? cartesManquantes(collection, cartesListe(l)) : [];
   const manque = manquantes.reduce((s, x) => s + x.manque, 0);
-  const raison = total < TAILLE_DECK
-    ? `${total} carte${total > 1 ? 's' : ''} sur ${TAILLE_DECK}`
-    : manque ? `il vous manque ${manque} carte${manque > 1 ? 's' : ''}` : null;
-  return { total, manquantes, manque, jouable: raison === null, raison };
+  const empereurManquant = !!(collection && l.empereur && cartesManquantes(collection, [l.empereur]).length);
+  const raison = total < TAILLE_DECK ? `${total} carte${total > 1 ? 's' : ''} sur ${TAILLE_DECK}`
+    : !l.empereur ? 'choisissez son Empereur'
+      : manque ? `il vous manque ${manque} carte${manque > 1 ? 's' : ''}${empereurManquant ? ' et son Empereur' : ''}`
+        : empereurManquant ? 'il vous manque son Empereur' : null;
+  return { total, manquantes, manque, empereurManquant, jouable: raison === null, raison };
 }
 
 /** Le deck à donner au moteur. */
-export const deckDeListe = (l: ListeDeck, ref?: string): DeckConstruit => ({ nom: l.nom, divinite: l.divinite, cartes: cartesListe(l), ...(ref ? { ref } : {}) });
+export const deckDeListe = (l: ListeDeck, ref?: string): DeckConstruit => ({
+  nom: l.nom, divinite: diviniteDuDeck(l), cartes: cartesListe(l), ...(l.empereur ? { empereur: l.empereur } : {}), ...(ref ? { ref } : {}),
+});
 
 // ---------------------------------------------------------------- codes de deck
 
@@ -85,8 +115,10 @@ async function transformer(octets: Uint8Array<ArrayBuffer>, flux: CompressionStr
 const versBase64 = (o: Uint8Array) => btoa(String.fromCharCode(...o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const deBase64 = (t: string) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
+// Contenu : [nom, Empereur (ou ""), cartes]. Les codes d'avant les Empereurs portaient une divinité à cette place :
+// elle est ignorée, et le deck n'a pas d'Empereur.
 export async function codeDeck(l: ListeDeck): Promise<string> {
-  const texte = JSON.stringify([l.nom, l.divinite, Object.entries(l.cartes).map(([id, n]) => (n > 1 ? `${id}*${n}` : id)).join(',')]);
+  const texte = JSON.stringify([l.nom, l.empereur ?? '', Object.entries(l.cartes).map(([id, n]) => (n > 1 ? `${id}*${n}` : id)).join(',')]);
   return PREFIXE + versBase64(await transformer(new TextEncoder().encode(texte), new CompressionStream('deflate-raw')));
 }
 
@@ -113,7 +145,7 @@ export async function lireCodeDeck(code: string): Promise<{ liste: ListeDeck; ec
   // Au-delà de 60 cartes (règle changée depuis), on garde les 60 premières.
   let reste = TAILLE_DECK;
   for (const id of Object.keys(cartes)) { const n = Math.min(cartes[id]!, reste); reste -= n; if (n) cartes[id] = n; else delete cartes[id]; }
-  return { liste: lireListe({ nom: valeur[0], divinite: DECKS.includes(valeur[1]) ? valeur[1] : 'khim_tay', cartes }), ecartees };
+  return { liste: lireListe({ nom: valeur[0], empereur: estEmpereur(valeur[1]) ? valeur[1] : null, cartes }), ecartees };
 }
 
 export const nomDivinite = (d: Deck) => NOMS_DECKS[d];

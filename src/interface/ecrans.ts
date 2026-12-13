@@ -151,10 +151,19 @@ function fond(o: { voile?: boolean; braises?: boolean } = {}): string {
 // cadre, titreCentre, plaqueBouton et boutonRetour servent aussi aux écrans de compte (compte.ts).
 
 /** Cadre d'un écran complet. L'animation d'entrée (classe « entree ») ne joue qu'au changement d'écran. */
-export function cadre(cle: string, contenu: string, o: { voile?: boolean; braises?: boolean } = {}): string {
+export function cadre(cle: string, contenu: string, o: { voile?: boolean; braises?: boolean; retour?: string } = {}): string {
   const entree = cle !== dernierRendu;
   dernierRendu = cle;
-  return `<div class="ecran ecran-${cle}${entree ? ' entree' : ''}">${fond(o)}${contenu}</div>`;
+  return `<div class="ecran ecran-${cle}${entree ? ' entree' : ''}">${fond(o)}${contenu}${o.retour ?? ''}</div>`;
+}
+
+/**
+ * Retour toujours visible, en haut à gauche de l'écran (demande de Julian du 13/12/2026 : le bouton « Retour » du bas
+ * sortait de l'écran sur les pages longues). Vers un écran, ou une action (salon, éditeur de decks).
+ */
+export function retourCoin(vers: Ecran | { action: string; libelle?: string } = 'menu', libelle = 'Retour'): string {
+  const [action, donnees, texte] = typeof vers === 'string' ? ['ecran', ` data-ecran="${vers}"`, libelle] : [vers.action, '', vers.libelle ?? libelle];
+  return `<button type="button" class="ecran-coin-retour" data-action="${action}"${donnees} aria-label="${echapper(texte)}"><span aria-hidden="true">‹</span> ${echapper(texte)}</button>`;
 }
 
 // ---------------------------------------------------------------- briques communes
@@ -237,7 +246,7 @@ function ecranJouerSeul(ctx: ContexteEcrans): string {
       ${liste}
     </section>
     <div class="ecran-pied seul-pied">${boutonRetour()}</div>
-  </main>`);
+  </main>`, { retour: retourCoin() });
 }
 
 // ---------------------------------------------------------------- rejoindre une partie (maquette 18)
@@ -259,7 +268,7 @@ function ecranRejoindre(): string {
         <button type="submit" class="bouton ecran-bouton principal"${complet ? '' : ' disabled'}>Rejoindre</button>
       </div>
     </form>
-  </main>`);
+  </main>`, { retour: retourCoin() });
 }
 
 /** Garde les lettres et les chiffres, en majuscules. Un lien d'invitation collé donne son code. */
@@ -396,7 +405,7 @@ export function rendreSalon(d: DonneesSalon): string {
       ${plaqueBouton('Retour', 'menu-en-ligne')}
       ${lancement}
     </div>
-  </main>`);
+  </main>`, { retour: retourCoin({ action: 'menu-en-ligne' }) });
 }
 
 // ---------------------------------------------------------------- fin de partie (maquette 19)
@@ -896,7 +905,7 @@ function ecranOptions(): string {
     ${titreCentre('Options')}
     ${rendrePanneauOptions()}
     <div class="ecran-pied options-pied">${boutonRetour()}<p class="meta">Chaque réglage est enregistré aussitôt, dans ce navigateur.</p></div>
-  </main>`);
+  </main>`, { retour: retourCoin() });
 }
 
 function clicOptions(el: HTMLElement): boolean {

@@ -5,9 +5,9 @@
 // les choix de « Jouer seul » ne durent que le temps de la visite.
 // Ce fichier rend le sélecteur et traite ses clics ; main.ts envoie au serveur le deck choisi dans le salon.
 
-import { NOMS_DECKS } from '../moteur/cartes.ts';
+import { MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
 import { DECKS_DEPART, deckDepart } from '../moteur/decks-depart.ts';
-import { deckDeListe, etatDeck } from '../moteur/decks-joueur.ts';
+import { deckDeListe, diviniteDuDeck, etatDeck } from '../moteur/decks-joueur.ts';
 import type { Deck, DeckConstruit } from '../moteur/types.ts';
 import { echapper } from './carte.ts';
 import { iconeDivinite } from './dessin.ts';
@@ -82,7 +82,10 @@ export function selecteurDeck(o: { cle: string; actuel: ChoixDeck | null; desact
       <span class="choix-deck-nom">${echapper(nom)}</span><span class="choix-deck-detail">${echapper(raison ?? detail)}</span>
     </button>`;
   };
-  const miens = mesDecks().map((d) => plaque(`mien:${d.id}`, d.divinite, d.nom, `${NOMS_DECKS[d.divinite]} · mon deck`, `Votre deck « ${d.nom} » (${NOMS_DECKS[d.divinite]}).`));
+  const miens = mesDecks().map((d) => {
+    const empereur = MODELES.get(d.empereur ?? '')?.nom ?? 'sans Empereur';
+    return plaque(`mien:${d.id}`, diviniteDuDeck(d), d.nom, `${empereur} · mon deck`, `Votre deck « ${d.nom} » (Empereur : ${empereur}).`);
+  });
   const departs = DECKS_DEPART.map((d) => plaque(`depart:${d.id}`, d.divinite, d.nom, d.archetype ?? NOMS_DECKS[d.divinite], `${d.description ?? ''}${d.plan ? `\n\n${d.plan}` : ''}`));
   return `<div class="choix-deck" role="group">
     ${miens.length ? `<span class="choix-deck-groupe sur-titre">Mes decks</span>${miens.join('')}` : ''}

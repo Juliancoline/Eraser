@@ -10,7 +10,16 @@ import type { Batiment, Brique, Capacite, Etat, IdJoueur, MotCle, Mouvement, Pio
 export function capacitesDe(e: Etat, o: Pion | Batiment): Capacite[] {
   const silence = 'silence' in o && o.silence;
   // Un bâtiment devenu pion (Éveil des pierres) garde sa production et son actif (réponse de Julian).
-  const propres = silence ? [] : (MODELES.get(o.modele)?.capacites ?? []);
+  let propres = silence ? [] : (MODELES.get(o.modele)?.capacites ?? []);
+  // Empereurs (cartes Empereur, 13/12/2026) : les deux Empereurs d'un joueur ont toutes les capacités de sa carte,
+  // sauf celles « au début de votre tour » et « à la fin de votre tour », qui ne jouent qu'une fois par tour (sinon
+  // « gagnez 1 faveur » en donnerait 2) : elles sont portées par le premier de ses Empereurs encore en jeu et non
+  // réduit au silence. Ce premier est le plus proche de sa rangée 1 (ordre de création), vrai ou faux : rien ne trahit
+  // lequel est le vrai.
+  if ('empereur' in o && o.empereur && propres.length) {
+    const porteur = e.pions.find((p) => p.empereur && p.proprietaire === o.proprietaire && !p.silence);
+    if (porteur !== o) propres = propres.filter((c) => c.declencheur !== 'debut_tour' && c.declencheur !== 'fin_tour');
+  }
   const donnees = e.modificateurs
     .filter((m) => m.effet.genre === 'capacite' && !(silence && m.effet.propre) && (('pion' in m.cible && m.cible.pion === o.uid) || ('batiment' in m.cible && m.cible.batiment === o.uid)))
     .map((m) => (m.effet as { capacite: Capacite }).capacite);

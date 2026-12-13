@@ -21,7 +21,8 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   cartesRegardees: 1,
   rangeesDeploiement: 2,
   coutAmelioration: { 2: 2, 3: 4 },
-  empereur: { atk: 1, pv: 10, deplacement: '1 H V D', portee: '1 H V D' },
+  // Les Empereurs prennent les statistiques de la carte Empereur du deck (data/cartes/empereurs.json).
+  empereur: null,
   premierJoueur: null,
   tourLibre: true,
   piocheAvantTout: true,
@@ -38,7 +39,8 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   // 60 cartes exactement (décision de Julian du 13/12/2026, étape 5) ; de 60 à 80 auparavant.
   tailleDeck: { min: 60, max: 60 },
   exemplairesParRarete: { Commun: 3, Rare: 2, 'Épique': 1 },
-  faveurDiviniteParTour: 1,
+  // Plus de faveur de la divinité du deck (demande de Julian du 13/12/2026) : les Empereurs la remplaceront.
+  faveurDiviniteParTour: 0,
   // Dégâts de la fatigue : data/lexique.json (onglet « Mots-clés et effets » de l'atelier).
   fatigue: valeurEffet('fatigue', 'degats', 1),
 };

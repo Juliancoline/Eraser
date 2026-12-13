@@ -21,7 +21,7 @@ export type Collection = Record<string, Possession>;
 
 export const AUCUNE: Possession = Object.freeze({ normal: 0, foil: false, fullArt: false, fullArtFoil: false });
 
-/** Les cartes qu'on peut posséder : toutes celles des decks et les universelles, pas les cartes Récompense de quête. */
+/** Les cartes qu'on peut posséder : celles des decks, les universelles et les Empereurs, pas les cartes Récompense de quête. */
 export const CARTES_COLLECTION: readonly string[] = [...MODELES.values()].filter((m) => !m.recompense).map((m) => m.id);
 
 /** Nombre d'exemplaires normaux qu'on peut posséder d'une carte : celui qu'un deck peut contenir. */
@@ -62,8 +62,12 @@ export function collectionComplete(parRarete?: Record<string, number>): Collecti
   return Object.fromEntries(CARTES_COLLECTION.map((id) => [id, { ...AUCUNE, normal: limiteExemplaires(id, parRarete) }]));
 }
 
-/** Exemplaires d'une carte qu'on peut mettre dans un deck. */
-export const jouables = (collection: Collection, id: string): number => collection[id]?.normal ?? 0;
+/**
+ * Exemplaires d'une carte qu'on peut mettre dans un deck (ou d'un Empereur qu'on peut choisir). Une carte « offerte à
+ * tous » (l'Empereur témoin) est possédée par tout compte, sans être dans la base.
+ */
+export const jouables = (collection: Collection, id: string): number =>
+  Math.max(collection[id]?.normal ?? 0, MODELES.get(id)?.offert ? limiteExemplaires(id) : 0);
 
 /** Les cartes d'un deck (un id par exemplaire) qui manquent à la collection, avec le nombre qui manque. */
 export function cartesManquantes(collection: Collection, cartes: readonly string[]): { id: string; manque: number }[] {

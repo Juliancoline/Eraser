@@ -14,8 +14,9 @@ const racine = join(dirname(fileURLToPath(import.meta.url)), '..');
 const lire = (chemin) => JSON.parse(readFileSync(join(racine, chemin), 'utf8'));
 const args = new Set(process.argv.slice(2));
 
-// Fichiers de cartes : les 4 decks, les universelles, et les cartes Récompense (obtenues par une quête).
-const DECKS = ['khim-tay', 'hera', 'filitus', 'renanda', 'universelles', 'recompenses'];
+// Fichiers de cartes : les 4 decks, les universelles, les cartes Récompense (obtenues par une quête) et les Empereurs
+// (une carte par deck construit, qui donne ses statistiques et ses capacités aux deux Empereurs du joueur).
+const DECKS = ['khim-tay', 'hera', 'filitus', 'renanda', 'universelles', 'recompenses', 'empereurs'];
 const catalogue = lire('data/effets/catalogue.json');
 const jetons = new Set(lire('data/cartes/jetons.json').map((j) => j.id));
 const SELECTEURS = new Set(['cible', 'a', 'b', 'de', 'vers', 'source', 'cases', 'ou', 'destination', 'quoi']);
@@ -150,6 +151,7 @@ for (const [id, t] of traductions) {
   const specials = [];
   (t.capacites ?? []).forEach((cap, i) => verifierCapacite(cap, `${id} › capacité ${i + 1}`, specials));
   if (carte.categorie === 'Sort' && (t.capacites ?? []).some((c) => c.declencheur !== 'jeu')) erreurs.push(`${id} : un sort n'a que des capacités « jeu »`);
+  if (carte.categorie === 'Empereur' && carte.fichier !== 'empereurs') erreurs.push(`${id} : un Empereur va dans data/cartes/empereurs.json`);
   if (carte.categorie !== 'Sort' && (t.capacites ?? []).some((c) => c.declencheur === 'jeu')) erreurs.push(`${id} : « jeu » est réservé aux sorts`);
   if (specials.length && t.statut !== 'effet_special') erreurs.push(`${id} : contient un effet spécial, le statut doit être « effet_special »`);
   if (!specials.length && t.statut === 'effet_special') erreurs.push(`${id} : statut « effet_special » sans brique special`);
@@ -174,6 +176,7 @@ for (const q of quetes) {
     const carte = cartes.get(c.id);
     if (!carte) erreurs.push(`${ou} : carte inconnue « ${c.id} »`);
     else if (carte.fichier === 'recompenses') erreurs.push(`${ou} : « ${c.id} » est une carte Récompense, elle ne peut pas être une carte à jouer`);
+    else if (carte.fichier === 'empereurs') erreurs.push(`${ou} : « ${c.id} » est un Empereur, il ne se joue pas depuis la main`);
   }
   for (const r of q.recompenses ?? []) {
     if (cartes.get(r.id)?.fichier !== 'recompenses') erreurs.push(`${ou} : « ${r.id} » n'est pas une carte Récompense`);
@@ -198,7 +201,7 @@ if (args.has('--empreintes')) {
 }
 
 // ---------------------------------------------------------------- rapport
-const NOMS_DECKS = { 'khim-tay': 'Khim Tay', hera: 'Héra', filitus: 'Filitus', renanda: 'Renanda', universelles: 'Universelles', recompenses: 'Récompenses' };
+const NOMS_DECKS = { 'khim-tay': 'Khim Tay', hera: 'Héra', filitus: 'Filitus', renanda: 'Renanda', universelles: 'Universelles', recompenses: 'Récompenses', empereurs: 'Empereurs' };
 const LIBELLES = { traduite: 'Traduites', a_relire: 'À relire', effet_special: 'Effets spéciaux' };
 
 if (args.has('--rapport')) {
@@ -279,7 +282,8 @@ if (args.has('--rapport')) {
 // ---------------------------------------------------------------- bilan
 const compte = (s) => [...traductions.values()].filter((t) => t.statut === s).length;
 const nRecompenses = [...cartes.values()].filter((c) => c.fichier === 'recompenses').length;
-console.log(`${cartes.size - nRecompenses} cartes et ${nRecompenses} récompenses, ${traductions.size} traduites : ${compte('traduite')} sans ambiguïté, ${compte('a_relire')} à relire, ${compte('effet_special')} avec effet spécial.`);
+const nEmpereurs = [...cartes.values()].filter((c) => c.fichier === 'empereurs').length;
+console.log(`${cartes.size - nRecompenses - nEmpereurs} cartes, ${nRecompenses} récompenses et ${nEmpereurs} Empereur${nEmpereurs > 1 ? 's' : ''}, ${traductions.size} traduites : ${compte('traduite')} sans ambiguïté, ${compte('a_relire')} à relire, ${compte('effet_special')} avec effet spécial.`);
 for (const a of avertissements) console.log(`Avertissement : ${a}`);
 for (const e of erreurs) console.log(`Erreur : ${e}`);
 process.exit(erreurs.filter((e) => !e.endsWith('pas encore traduite')).length || (args.has('--strict') && erreurs.length) ? 1 : 0);

@@ -47,7 +47,9 @@
 }
 
 /* ------------------------------------------------------------------ mise en page et entrée des écrans */
-.ecran-contenu { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.55rem; padding: 1.5rem 2.3rem; }
+.ecran-contenu { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 1.55rem; padding: 1.5rem 2.3rem; overflow-y: auto; }
+/* Une page plus haute que l'écran défile (sans cela, son haut et son bas, avec « Retour », étaient coupés). */
+.ecran-contenu > * { flex-shrink: 0; }
 .ecran-contenu > .ecran-panneau, .ecran-pied { width: min(var(--largeur, 41.7rem), 100%); }
 .ecran-pied { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; gap: 1.4rem; }
 
@@ -535,7 +537,7 @@ input.biblio-champ::placeholder { font-style: italic; color: #7a6a56; opacity: 1
 
 /* ---------------------------------------------------------------- Mes decks : la liste (6 au plus) */
 
-.md { max-width: 62rem; }
+.md { max-width: 62rem; width: 100%; margin: 0 auto; }
 .md-panneau { padding: 1.3rem 1.6rem 1.5rem; }
 .md-panneau > .meta { margin: 0 0 1rem; }
 .md-tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .8rem; }
@@ -570,6 +572,85 @@ input.biblio-champ::placeholder { font-style: italic; color: #7a6a56; opacity: 1
 .md-fenetre .meta { margin: 0 0 .3rem; }
 .md-code { display: flex; gap: .7rem; align-items: stretch; margin-top: .4rem; }
 .md-code-champ { flex: 1; min-height: 3.2rem; resize: vertical; font-family: var(--police-texte); font-size: .95rem; color: var(--ui-texte); background: var(--ui-fond); border: 1px solid var(--filet); border-radius: 3px; padding: .45rem .6rem; word-break: break-all; }
+
+/* ---------------------------------------------------------------- Mes decks : la liste du deck choisi, l'Empereur, les quêtes */
+
+.md.md-accueil { max-width: 80rem; }
+.md-colonnes { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.2rem; align-items: start; }
+.md-colonnes .md-tuiles { grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); }
+.md-tuile[aria-pressed="true"] { border-color: var(--ui-or-clair); box-shadow: 0 0 0 1px var(--ui-or-clair), 0 0 1.2rem rgba(244, 221, 150, .22), 0 .3rem .9rem rgba(0, 0, 0, .45); }
+.md-tuile-indice { grid-column: 2; font-size: .82rem; font-style: italic; color: var(--ui-or-clair); }
+.md-colonnes .md-tuile-sceau { grid-row: 1 / 5; }
+.md-detail.deck-khim_tay, .md-tuile.deck-khim_tay { --deck: var(--khim-tay); --deck-clair: var(--khim-tay-clair); }
+.md-detail.deck-hera { --deck: var(--hera); --deck-clair: var(--hera-clair); }
+.md-detail.deck-filitus { --deck: var(--filitus); --deck-clair: var(--filitus-clair); }
+.md-detail.deck-renanda { --deck: var(--renanda); --deck-clair: var(--renanda-clair); }
+.md-detail { position: sticky; top: 1rem; display: flex; flex-direction: column; gap: .5rem; max-height: calc(100vh - 9rem); min-height: 18rem; padding: .9rem 1rem; border-top: .3rem solid var(--deck, var(--ui-or)); }
+.md-detail.vide { justify-content: center; text-align: center; font-style: italic; }
+.md-detail-nom { font-size: 1.4rem; line-height: 1.15; color: var(--parchemin-clair); border-bottom: 1px solid var(--filet); padding-bottom: .3rem; overflow-wrap: anywhere; }
+.md-liste.lecture .md-ligne { cursor: default; }
+.md-liste.lecture .md-ligne:hover { transform: none; }
+.md-quetes-deck { margin: 0; font-size: .92rem; }
+.md-detail > .ecran-bouton { width: 100%; }
+.md-accueil > .md-message { text-align: center; margin-top: .6rem; }
+
+.md-empereur { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .3rem .5rem .3rem .3rem; text-align: left; color: var(--ui-texte);
+  border: 1px solid var(--filet-doux); border-radius: 5px; background: linear-gradient(90deg, rgba(201, 169, 106, .16) 0%, var(--ui-puce) 75%); }
+button.md-empereur { cursor: pointer; transition: border-color .18s ease, filter .18s ease; }
+button.md-empereur:hover { border-color: var(--ui-or-clair); filter: brightness(1.12); }
+.md-empereur.vide { border-style: dashed; border-color: var(--hera-clair); background: var(--ui-puce); }
+.md-empereur-jeton { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; }
+.md-empereur-jeton svg { width: 100%; height: 100%; }
+.md-empereur-jeton.vide { border-radius: 50%; border: 1px dashed var(--filet); font-family: var(--police-titre); font-size: 1.5rem; color: var(--ui-or-clair); }
+.md-empereur-texte { display: flex; flex-direction: column; min-width: 0; }
+.md-empereur-nom { font-family: var(--police-titre); font-size: 1.1rem; line-height: 1.15; color: var(--ui-or-clair); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md-empereur-stats { font-size: .88rem; font-feature-settings: 'lnum'; }
+
+.md-onglets { display: flex; gap: .3rem; border-bottom: 1px solid var(--filet); }
+.md-onglet { padding: .35rem 1rem .3rem; margin-bottom: -1px; font-family: var(--police-titre); font-size: 1.1rem; letter-spacing: .03em; color: var(--ui-texte-secondaire); cursor: pointer;
+  background: transparent; border: 1px solid transparent; border-bottom: 0; border-radius: 5px 5px 0 0; transition: color .15s ease, background .15s ease; }
+.md-onglet small { font-family: var(--police-texte); font-weight: 700; font-feature-settings: 'lnum'; font-size: .8rem; color: var(--ui-or); }
+.md-onglet:hover { color: var(--ui-texte); background: var(--ui-puce); }
+.md-onglet[aria-pressed="true"] { color: var(--ui-or-clair); background: var(--ui-pierre); border-color: var(--filet); }
+.md-grille .md-carte-empereur.choisie { outline: 2px solid var(--ui-or-clair); outline-offset: 3px; border-radius: 6px; }
+
+.md-collection.md-quetes { display: flex; flex-direction: column; gap: .6rem; min-height: 0; overflow-y: auto; padding-right: .3rem; align-items: stretch; }
+.md-quetes-aide { margin: 0; font-size: .95rem; }
+.md-quetes-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: .8rem; }
+.md-quete { display: flex; flex-direction: column; gap: .45rem; padding: .8rem 1rem .9rem; border: 1px solid var(--filet-doux); border-left: .3rem solid var(--ui-or); border-radius: 5px; background: var(--ui-puce); box-shadow: 0 .3rem .9rem rgba(0, 0, 0, .4); }
+.md-quete.complete { border-left-color: var(--filitus-clair); }
+.md-quete-entete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem .8rem; }
+.md-quete-entete h3 { font-size: 1.25rem; color: var(--ui-or-clair); }
+.md-quete-bilan { font-size: .88rem; font-feature-settings: 'lnum'; }
+.md-quete-texte { margin: 0; font-style: italic; font-size: .95rem; }
+.md-quete-cartes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .2rem; }
+.md-quete-carte { display: flex; align-items: baseline; gap: .45rem; padding: .15rem .4rem; border-radius: 3px; cursor: zoom-in; border: 1px solid transparent; }
+.md-quete-carte:hover { border-color: var(--filet); background: var(--ui-pierre); }
+.md-quete-marque { flex: none; width: 1rem; text-align: center; font-weight: 700; }
+.md-quete-carte.dans .md-quete-marque, .md-quete-carte.dans .md-quete-carte-etat { color: var(--filitus-clair); }
+.md-quete-carte.possedee .md-quete-marque { color: var(--ui-or-clair); }
+.md-quete-carte.absente { opacity: .62; }
+.md-quete-carte.absente .md-quete-marque, .md-quete-carte.absente .md-quete-carte-etat { color: var(--hera-clair); }
+.md-quete-carte-nom { color: var(--parchemin-clair); }
+.md-quete-carte-deck { font-size: .85rem; }
+.md-quete-carte-etat { margin-left: auto; font-size: .85rem; font-style: italic; color: var(--ui-texte-secondaire); white-space: nowrap; }
+.md-quete-pied { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; }
+.md-quete-recompense { padding: .1rem .5rem; font: inherit; color: var(--ui-or-clair); cursor: zoom-in; background: transparent; border: 1px solid var(--filet); border-radius: 3px; }
+.md-quete-recompense:hover { background: var(--ui-pierre); }
+.md-quete-decks { margin: 0; font-size: .88rem; }
+.md-quete .bouton { align-self: flex-start; }
+
+/* La carte d'une ligne survolée. */
+#md-apercu { position: fixed; left: 0; top: 0; z-index: 110; pointer-events: none; filter: drop-shadow(0 1rem 1.8rem rgba(0, 0, 0, .75)); animation: md-apercu .14s var(--aisance); }
+#md-apercu .carte-jeu { --l: 100%; }
+@keyframes md-apercu { from { opacity: 0; transform: scale(.96); } }
+@media (prefers-reduced-motion: reduce) { #md-apercu { animation: none; } }
+.choix-deck-plaque.deck-vide { --deck: var(--ui-or); border-style: dashed; }
+
+@media (max-width: 900px) {
+  .md-colonnes { grid-template-columns: minmax(0, 1fr); }
+  .md-detail { position: static; max-height: none; }
+}
 
 /* ---------------------------------------------------------------- Mes decks : l'éditeur (collection à gauche, deck à droite) */
 
@@ -624,12 +705,6 @@ input.biblio-champ::placeholder { font-style: italic; color: #7a6a56; opacity: 1
 .md-deck.md-refus { box-shadow: 0 0 0 2px var(--hera-clair); }
 .md-nom { width: 100%; font-family: var(--police-titre); font-size: 1.35rem; color: var(--parchemin-clair); background: transparent; border: 0; border-bottom: 1px solid var(--filet); padding: .15rem .1rem .25rem; }
 .md-nom:focus { outline: none; border-bottom-color: var(--ui-or-clair); }
-.md-divinites { display: flex; align-items: center; gap: .35rem; }
-.md-divinite { padding: .1rem; border: 1px solid transparent; border-radius: 50%; background: none; cursor: pointer; opacity: .55; transition: opacity .18s ease, border-color .18s ease; }
-.md-divinite .choix-deck-sceau { display: block; width: 1.8rem; height: 1.8rem; }
-.md-divinite:hover { opacity: .9; }
-.md-divinite[aria-pressed="true"] { opacity: 1; border-color: var(--ui-or-clair); }
-.md-divinite-nom { margin-left: .3rem; font-style: italic; color: var(--deck-clair); }
 .md-statut { display: flex; align-items: baseline; gap: .7rem; }
 .md-total { font-family: var(--police-texte); font-weight: 700; font-feature-settings: 'lnum'; font-size: 1.35rem; color: var(--ui-texte); }
 .md-total.plein { color: var(--ui-or-clair); }
@@ -680,3 +755,16 @@ body.md-glisse, body.md-glisse * { cursor: grabbing !important; }
   .md-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); height: 60rem; }
 }
 
+
+/* ---------------------------------------------------------------- Retour toujours visible, en haut à gauche */
+
+.ecran-coin-retour {
+  position: fixed; top: .9rem; left: 1rem; z-index: 30; display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .9rem .3rem .65rem;
+  font-family: var(--police-titre); font-size: 1.05rem; letter-spacing: .04em; color: var(--ui-or-clair); cursor: pointer;
+  background: rgba(26, 23, 20, .88); border: 1px solid var(--filet); border-radius: 4px; box-shadow: 0 .3rem .8rem rgba(0, 0, 0, .5);
+  transition: background .15s ease, border-color .15s ease, transform .15s var(--aisance);
+}
+.ecran-coin-retour span { font-size: 1.5rem; line-height: .8; }
+.ecran-coin-retour:hover { background: var(--ui-pierre-survol); border-color: var(--ui-or-clair); transform: translateX(-2px); }
+.md-titre-ligne { display: flex; align-items: center; gap: 1rem; }
+.md-titre-ligne .ecran-coin-retour { position: static; box-shadow: none; }

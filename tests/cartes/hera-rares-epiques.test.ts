@@ -733,7 +733,7 @@ describe('Cartes épiques du deck Héra', () => {
     expect(cases).not.toContainEqual({ x: 3, y: 0 });
     s = choisir(s, option(s, { case: { x: 6, y: 1 } }));
     const nouveau = pionEn(s, 6, 1)!;
-    expect(nouveau).toMatchObject({ modele: 'empereur', proprietaire: 0, empereur: 'faux', atk: 1, pv: 5 });
+    expect(nouveau).toMatchObject({ modele: vrai0.modele, proprietaire: 0, empereur: 'faux', atk: 1, pv: 5 });
     const miens = s.pions.filter((p) => p.proprietaire === 0 && p.empereur);
     expect(miens.map((p) => p.uid).sort()).toEqual([vrai0.uid, faux0.uid, nouveau.uid].sort());
     // L'adversaire ne sait plus lequel est le vrai ; le lanceur, si.

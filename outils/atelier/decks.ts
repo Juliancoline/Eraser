@@ -13,11 +13,13 @@ export interface CarteDeck {
   id: string; nom: string; deck: string; famille: string; categorie: string; rarete: string;
   /** Coût total (PO et faveurs ; « X » compte pour 0), faveurs par divinité, PO. */
   cout: number; faveurs: Record<string, number | string>; po: number;
-  effet: string; recompense: boolean; jeton: boolean;
+  effet: string; recompense: boolean; jeton: boolean; empereur: boolean;
 }
 interface Ligne { id: string; n: number; nom?: string }
 export interface DeckAtelier {
   id: string; nom: string; divinite: string; archetype: string; description: string; plan: string; note: string;
+  /** L'Empereur du deck (id d'une carte de data/cartes/empereurs.json), hors des 60 cartes ; vide : l'Empereur témoin. */
+  empereur: string;
   cartes: Ligne[]; modifie_le: string;
   /** Deck créé dans l'atelier (absent de data/decks-depart.json). */
   nouveau: boolean;
@@ -66,7 +68,7 @@ const texte = (v: unknown) => (typeof v === 'string' ? v : '');
 const s = (n: number) => (n > 1 ? 's' : '');
 const nomDivinite = (f: string) => DIVINITES.find((d) => d.famille === f)?.nom ?? f;
 
-const vierge = (): DeckAtelier => ({ id: '', nom: '', divinite: 'khim_tay', archetype: '', description: '', plan: '', note: '', cartes: [], modifie_le: '', nouveau: true });
+const vierge = (): DeckAtelier => ({ id: '', nom: '', divinite: 'khim_tay', empereur: '', archetype: '', description: '', plan: '', note: '', cartes: [], modifie_le: '', nouveau: true });
 
 /** Un deck lu dans data/ ou dans la base, remis en forme : ce sont des données, jamais du code ni du HTML. */
 function normaliser(id: string, d: unknown, nouveau: boolean): DeckAtelier {
@@ -76,7 +78,7 @@ function normaliser(id: string, d: unknown, nouveau: boolean): DeckAtelier {
     .filter((l) => l.n > 0);
   return {
     id, nom: texte(o.nom), divinite: DIVINITES.some((x) => x.famille === o.divinite) ? o.divinite as string : 'khim_tay',
-    archetype: texte(o.archetype), description: texte(o.description), plan: texte(o.plan), note: texte(o.note),
+    empereur: texte(o.empereur), archetype: texte(o.archetype), description: texte(o.description), plan: texte(o.plan), note: texte(o.note),
     cartes: lignes, modifie_le: texte(o.modifie_le), nouveau,
   };
 }
@@ -117,6 +119,8 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
   const raisons = (id: string) => revoir.cartes.filter((r) => r.id === id);
   const titreGroupe = (g: string) => revoir.groupes.find((x) => x.id === g)?.titre ?? g;
   const total = (d: DeckAtelier) => d.cartes.reduce((t, l) => t + l.n, 0);
+  const empereurs = () => ctx.cartes().filter((c) => c.empereur);
+  const nomEmpereur = (d: DeckAtelier) => (d.empereur ? carte(d.empereur)?.nom ?? d.empereur : 'aucun (témoin)');
 
   // ---------------------------------------------------------------- analyse d'un deck
 
@@ -137,7 +141,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
     for (const l of d.cartes) {
       const c = carte(l.id);
       if (!c) { erreurs.push(`${nomDe(l)} : carte introuvable`); continue; }
-      if (c.recompense || c.jeton) { erreurs.push(`${c.nom} : une carte ${c.jeton ? 'jeton' : 'Récompense'} ne va pas dans un deck`); continue; }
+      if (c.recompense || c.jeton || c.empereur) { erreurs.push(`${c.nom} : ${c.empereur ? 'un Empereur se choisit à part, hors des 60 cartes' : `une carte ${c.jeton ? 'jeton' : 'Récompense'} ne va pas dans un deck`}`); continue; }
       const limite = ctx.regles.exemplairesParRarete[c.rarete];
       if (limite !== undefined && l.n > limite) erreurs.push(`${c.nom} : ${l.n} exemplaires, ${limite} au plus pour une carte ${c.rarete.toLowerCase()}`);
       parNature[c.categorie] = (parNature[c.categorie] ?? 0) + l.n;
@@ -151,13 +155,16 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
       if (aleatoire(c.effet)) aleatoires += l.n;
       if (raisons(c.id).length) aRevoir += l.n;
     }
-    const faveurs = [...fav].map(([famille, v]) => ({ famille, ...v })).filter((f) => f.cartes > 0 || f.famille === d.divinite || f.producteurs > 0);
+    if (d.empereur && !carte(d.empereur)?.empereur) erreurs.push(`Empereur « ${d.empereur} » introuvable`);
+    else if (!d.empereur) avis.push('pas d\'Empereur choisi : le jeu lui donne l\'Empereur témoin');
+    // Depuis le 13/12/2026, la divinité ne donne plus de faveur : seuls les bâtiments, les cartes et l'Empereur en donnent.
+    const faveurs = [...fav].map(([famille, v]) => ({ famille, ...v })).filter((f) => f.cartes > 0 || f.producteurs > 0);
     for (const f of faveurs) {
-      if (f.cartes > 0 && f.famille !== d.divinite && f.producteurs === 0) {
+      if (f.cartes > 0 && f.producteurs === 0) {
         avis.push(`${f.cartes} carte${s(f.cartes)} demande${f.cartes > 1 ? 'nt' : ''} des faveurs ${nomDivinite(f.famille)}, mais aucun bâtiment du deck n'en produit${aleatoires ? ' (seules les faveurs aléatoires en donneront)' : ''}`);
       }
     }
-    if (!(parNature['Bâtiment'] ?? 0)) avis.push('aucun bâtiment : la divinité ne donne qu\'1 faveur par tour');
+    if (!(parNature['Bâtiment'] ?? 0)) avis.push('aucun bâtiment : seules les cartes et l\'Empereur donneront des faveurs');
     return { total: t, erreurs, avis, parNature, parRarete, courbe, faveurs, aleatoires, aRevoir };
   }
 
@@ -166,11 +173,12 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
     const l: string[] = [];
     const avant = deDonnees(d.id);
     if (!avant) {
-      l.push(`Nouveau deck, divinité ${nomDivinite(d.divinite)}, ${total(d)} cartes.`);
+      l.push(`Nouveau deck, divinité ${nomDivinite(d.divinite)}, Empereur ${nomEmpereur(d)}, ${total(d)} cartes.`);
       if (d.archetype.trim()) l.push(`Archétype : ${d.archetype.trim()}`);
       l.push(`Cartes : ${d.cartes.map((x) => `${nomDe(x)} ×${x.n}`).join(', ')}`);
     } else {
       if (avant.divinite !== d.divinite) l.push(`Divinité : ${nomDivinite(avant.divinite)} → ${nomDivinite(d.divinite)}`);
+      if (avant.empereur !== d.empereur) l.push(`Empereur : ${nomEmpereur(avant)} → ${nomEmpereur(d)}`);
       for (const k of TEXTES) if (avant[k].trim() !== d[k].trim()) l.push(`${({ nom: 'Nom', archetype: 'Archétype', description: 'Description', plan: 'Plan de jeu', note: 'Note' } as const)[k]} : ${avant[k].trim() || '(vide)'} → ${d[k].trim() || '(vide)'}`);
       const n = (dk: DeckAtelier, id: string) => dk.cartes.find((x) => x.id === id)?.n ?? 0;
       const ids = [...new Set([...avant.cartes, ...d.cartes].map((x) => x.id))];
@@ -204,7 +212,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
     return `<article class="plaque-deck${doc ? ' modifiee' : ''}" data-action="deck-ouvrir" data-id="${echapper(d.id)}" role="button" tabindex="0" title="Ouvrir le deck">
       ${ruban}
       <header><span class="sceau-deck">${sceau(d.divinite)}</span><div><h3>${echapper(d.nom.trim() || '(sans nom)')}</h3>
-        <span class="meta">${echapper(d.archetype || 'Archétype à écrire')} · divinité ${echapper(nomDivinite(d.divinite))}${divs.length > 1 ? ` · faveurs ${divs.map(nomDivinite).join(' et ')}` : ''}</span></div></header>
+        <span class="meta">${echapper(d.archetype || 'Archétype à écrire')} · divinité ${echapper(nomDivinite(d.divinite))} · Empereur ${echapper(nomEmpereur(d))}${divs.length > 1 ? ` · faveurs ${divs.map(nomDivinite).join(' et ')}` : ''}</span></div></header>
       <div class="vedettes">${vedettes.map((x) => `<span class="vedette">${ctx.dessin(x.l.id, '4.4rem')}</span>`).join('')}</div>
       <p class="compte-deck"><b>${a.total}</b> cartes · ${a.parNature['Pion']} pions · ${a.parNature['Sort']} sorts · ${a.parNature['Bâtiment']} bâtiments</p>
       <p class="validite ${a.erreurs.length ? 'non' : 'oui'}">${a.erreurs.length ? `Pas encore jouable : ${echapper(a.erreurs[0]!)}${a.erreurs.length > 1 ? ` (et ${a.erreurs.length - 1} autre${s(a.erreurs.length - 1)})` : ''}.` : 'Jouable : il respecte les règles de construction.'}${a.aRevoir ? ` <span class="nb-revoir">${ICONES.drapeau} ${a.aRevoir} carte${s(a.aRevoir)} à revoir</span>` : ''}</p>
@@ -266,7 +274,9 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
         <aside class="bilan-deck">
           <form class="formulaire" id="formulaire-deck" autocomplete="off">
             ${champ('nom', 'Nom du deck', 1)}
-            <div class="champ large"><span class="etiquette">Divinité (1 faveur au début de chaque tour, dos des cartes)</span>
+            <div class="champ large"><label class="etiquette" for="d-empereur">Empereur (hors des 60 cartes ; le Faux-Empereur en est la copie)</label>
+              <select id="d-empereur" data-empereur-choix="1"><option value=""${d.empereur ? '' : ' selected'}>— à choisir (sinon l'Empereur témoin) —</option>${empereurs().map((c) => `<option value="${echapper(c.id)}"${d.empereur === c.id ? ' selected' : ''}>${echapper(c.nom)}</option>`).join('')}</select></div>
+            <div class="champ large"><span class="etiquette">Divinité (couleur du deck et dos des cartes ; elle ne donne plus de faveur)</span>
               <span class="cases-decks">${DIVINITES.map((x) => `<label class="deck-${x.famille}"><input type="radio" name="divinite" data-divinite="${x.famille}"${d.divinite === x.famille ? ' checked' : ''}> ${x.nom}</label>`).join('')}</span></div>
             ${champ('archetype', 'Archétype', 1)}
             ${champ('description', 'Description', 3)}
@@ -338,7 +348,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
         <div class="courbe-deck">${a.courbe.map((v, i) => `<span title="${v} carte${s(v)} de coût ${i === COUT_MAX ? `${COUT_MAX} ou plus` : i}"><b>${v || ''}</b><i style="height:${Math.round((100 * v) / maxCourbe)}%"></i><small>${i === COUT_MAX ? `${COUT_MAX}+` : i}</small></span>`).join('')}</div></div>
       <div class="bloc-bilan"><h3>Faveurs</h3>
         <table class="faveurs-deck"><thead><tr><th>Divinité</th><th>Cartes qui en coûtent</th><th>Total demandé</th><th>Bâtiments qui en produisent</th></tr></thead>
-        <tbody>${a.faveurs.map((f) => `<tr class="ref-carte deck-${f.famille}"><th>${sceau(f.famille)} ${nomDivinite(f.famille)}${f.famille === d.divinite ? ' <small>divinité</small>' : ''}</th><td>${f.cartes}</td><td>${f.somme}</td><td${f.cartes && !f.producteurs && f.famille !== d.divinite ? ' class="manque"' : ''}>${f.producteurs}</td></tr>`).join('')}</tbody></table>
+        <tbody>${a.faveurs.map((f) => `<tr class="ref-carte deck-${f.famille}"><th>${sceau(f.famille)} ${nomDivinite(f.famille)}${f.famille === d.divinite ? ' <small>divinité</small>' : ''}</th><td>${f.cartes}</td><td>${f.somme}</td><td${f.cartes && !f.producteurs ? ' class="manque"' : ''}>${f.producteurs}</td></tr>`).join('')}</tbody></table>
         ${a.aleatoires ? `<p class="meta">${a.aleatoires} carte${s(a.aleatoires)} donne${a.aleatoires > 1 ? 'nt' : ''} des faveurs aléatoires.</p>` : ''}</div>`;
     const e = !versId(d.nom) ? ['donnez un nom au deck'] : [];
     const modifie = sale();
@@ -354,7 +364,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
     const t = sansAccent(saisie.trim());
     if (!t) return [];
     const rang = (c: CarteDeck) => (sansAccent(c.nom).startsWith(t) ? 0 : 1);
-    return ctx.cartes().filter((c) => !c.recompense && !c.jeton && sansAccent(`${c.nom} ${c.id} ${c.deck} ${c.categorie}`).includes(t))
+    return ctx.cartes().filter((c) => !c.recompense && !c.jeton && !c.empereur && sansAccent(`${c.nom} ${c.id} ${c.deck} ${c.categorie}`).includes(t))
       .sort((a, b) => rang(a) - rang(b) || a.nom.localeCompare(b.nom, 'fr')).slice(0, 10);
   }
   function proposer(): void {
@@ -491,6 +501,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
     if (!brouillon) return;
     if (el.dataset.d) { brouillon[el.dataset.d as (typeof TEXTES)[number]] = el.value; majBilan(); }
     else if (el.dataset.divinite && el.checked) { brouillon.divinite = el.dataset.divinite; majBilan(); }
+    else if (el.dataset.empereurChoix) { brouillon.empereur = (el as unknown as HTMLSelectElement).value; majBilan(); }
     else if (el.id === 'd-chercher') proposer();
   });
   vue.addEventListener('submit', (ev) => ev.preventDefault());

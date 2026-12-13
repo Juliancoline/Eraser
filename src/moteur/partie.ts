@@ -3,11 +3,11 @@
 
 import { bacASable } from './bac-a-sable.ts';
 import { infliger, resoudreAttaque } from './combat.ts';
-import { JETONS, MODELES, modele } from './cartes.ts';
+import { EMPEREUR_PAR_DEFAUT, JETONS, MODELES, modele } from './cartes.ts';
 import { capacitesDe, deplacementsMax, limiteActifs, recalculer } from './derive.ts';
 import {
   apresPioche, aUnCoutRessources, casesTraversees, consommerReductions, coutCapacite, coutCarte, coutDe, creerPion, declencher, decksAutorises, entrerCases,
-  expirer, lancer, payer, peutPayer, pionDepuisJeton, pionDepuisModele, repondre, resoudre, retoursEnMain, uid,
+  expirer, lancer, payer, peutPayer, pionDepuisJeton, pionDepuisModele, pionEmpereur, repondre, resoudre, retoursEnMain, uid,
 } from './effets.ts';
 import type { Cout } from './effets.ts';
 import {
@@ -15,7 +15,6 @@ import {
   destinations, estDetruite, estImmobilise, memeCase, pionEn, rangeeAbsolue,
 } from './geometrie.ts';
 import { entier, melanger } from './hasard.ts';
-import { lireMouvement } from './notation.ts';
 import { avancerQuetes } from './quetes.ts';
 import { regles } from './regles.ts';
 import { DECKS, ErreurRegle } from './types.ts';
@@ -63,7 +62,7 @@ export function creerPartie(params: { graine: number; options?: Partial<OptionsR
     resultat: null,
     prochainUid: 1,
     historique: [],
-    construits: { piles: [[], []], divinites: ['khim_tay', 'khim_tay'], mulligan: [false, false] },
+    construits: { piles: [[], []], divinites: ['khim_tay', 'khim_tay'], empereurs: [EMPEREUR_PAR_DEFAUT, EMPEREUR_PAR_DEFAUT], mulligan: [false, false] },
   };
   if (!options.decksConstruits) throw new ErreurRegle('Choisissez un deck pour chacun des deux joueurs.');
   creerDecksConstruits(etat, options.decksConstruits);
@@ -90,6 +89,7 @@ function creerDecksConstruits(etat: Etat, decks: [DeckConstruit, DeckConstruit])
       const m = typeof id === 'string' ? MODELES.get(id) : undefined;
       if (!m) throw new ErreurRegle(`Carte inconnue dans ${nom.toLowerCase()} : ${id}.`);
       if (m.recompense) throw new ErreurRegle(`${m.nom} est une carte Récompense : elle ne va dans aucun deck.`);
+      if (m.empereur) throw new ErreurRegle(`${m.nom} est un Empereur : il se choisit à part, hors des cartes du deck.`);
       const n = (compte.get(id) ?? 0) + 1;
       const max = etat.options.exemplairesParRarete[m.rarete] ?? 1;
       if (n > max && !deck.libre) throw new ErreurRegle(`${nom} a plus de ${max} exemplaire${max > 1 ? 's' : ''} de ${m.nom} (${m.rarete.toLowerCase()}).`);
@@ -101,7 +101,12 @@ function creerDecksConstruits(etat: Etat, decks: [DeckConstruit, DeckConstruit])
     melanger(etat, pile);
     return pile;
   }) as [Carte[], Carte[]];
-  etat.construits = { piles, divinites: [decks[0].divinite, decks[1].divinite], mulligan: [false, false] };
+  const empereurs = decks.map((deck, j) => {
+    if (deck.empereur === undefined || deck.empereur === null) return EMPEREUR_PAR_DEFAUT;
+    if (!MODELES.get(deck.empereur)?.empereur) throw new ErreurRegle(`L'Empereur du deck du joueur ${j + 1} est inconnu.`);
+    return deck.empereur;
+  }) as [string, string];
+  etat.construits = { piles, divinites: [decks[0].divinite, decks[1].divinite], empereurs, mulligan: [false, false] };
 }
 
 // ---------------------------------------------------------------- application
@@ -213,14 +218,6 @@ function executer(e: Etat, a: Action): Evenement[] {
 }
 
 // ---------------------------------------------------------------- mise en place
-
-function pionEmpereur(e: Etat, j: IdJoueur, c: Case, nature: 'vrai' | 'faux'): Pion {
-  const o = e.options.empereur;
-  return creerPion(e, {
-    modele: 'empereur', nom: 'Empereur', proprietaire: j, x: c.x, y: c.y, largeur: 1, atk: o.atk, pv: o.pv,
-    deplacement: lireMouvement(o.deplacement), portee: lireMouvement(o.portee), motsCles: [], types: ['Empereur'], carte: null, empereur: nature,
-  });
-}
 
 function placerEmpereurs(e: Etat, j: IdJoueur, vrai: Case, faux: Case): Evenement[] {
   exigerPhase(e, 'placement');
@@ -527,6 +524,7 @@ function finTour(e: Etat): Evenement[] {
 
 /** Raison pour laquelle une carte ne peut pas être posée (statistiques variables pas encore gérées), ou null. */
 export function raisonCarteInjouable(m: Modele): string | null {
+  if (m.empereur) return 'Un Empereur ne se joue pas depuis la main : il se choisit avec le deck.';
   // Un pion « X / X » est jouable si une de ses capacités fixe ses statistiques (à l'arrivée ou en continu).
   const fixe = m.capacites.some((c) => c.effets.some((b) => b.brique === 'fixer_stats'));
   if (m.categorie === 'Pion' && (typeof m.atk !== 'number' || typeof m.pv !== 'number') && !fixe) {

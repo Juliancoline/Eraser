@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { appliquer, creerPartie, piocheARester } from '../src/moteur/partie.ts';
-import { MODELES } from '../src/moteur/cartes.ts';
+import { EMPEREUR_PAR_DEFAUT, MODELES } from '../src/moteur/cartes.ts';
 import { evenementsPour, vuePour } from '../src/moteur/vue.ts';
 import { ErreurRegle } from '../src/moteur/types.ts';
 import type { Action, DeckConstruit, Etat, OptionsRegles } from '../src/moteur/types.ts';
@@ -123,8 +123,15 @@ describe('Decks construits', () => {
     erreur(e, { type: 'mulligan', joueur: 1, cartes: [rendues[0]] }, /pas dans votre main/);
   });
 
-  it('la divinité du deck donne 1 faveur au début de chaque tour ; la pioche n\'en donne plus', () => {
-    let e = partieCommencee();
+  it('plus de faveur de la divinité au début du tour (13/12/2026) : seuls les PO arrivent', () => {
+    const e = partieCommencee();
+    expect(e).toMatchObject({ phase: 'jeu', tour: 1, joueurActif: 0 });
+    expect(e.joueurs[0].faveurs).toEqual({ khim_tay: 0, hera: 0, filitus: 0, renanda: 0 });
+    expect(e.joueurs[0].dollars).toBe(3);
+  });
+
+  it('option faveurDiviniteParTour (parties d\'avant le 13/12/2026) : la divinité du deck donne 1 faveur ; la pioche n\'en donne pas', () => {
+    let e = partieCommencee({ faveurDiviniteParTour: 1 });
     expect(e).toMatchObject({ phase: 'jeu', tour: 1, joueurActif: 0 });
     expect(e.joueurs[0].faveurs).toEqual({ khim_tay: 1, hera: 0, filitus: 0, renanda: 0 });
     expect(e.joueurs[0].dollars).toBe(3);
@@ -220,7 +227,7 @@ describe('Decks construits', () => {
   it('la vue donne la taille des deux decks et le dos des mains, sans rien révéler', () => {
     const e = apresPlacement();
     const v = vuePour(e, 1);
-    expect(v.construits).toEqual({ piles: [55, 55], divinites: ['khim_tay', 'hera'], mulligan: [true, true] });
+    expect(v.construits).toEqual({ piles: [55, 55], divinites: ['khim_tay', 'hera'], empereurs: [EMPEREUR_PAR_DEFAUT, EMPEREUR_PAR_DEFAUT], mulligan: [true, true] });
     expect(v.joueurs[0].dosMain).toEqual(fois(5, 'khim_tay'));
     expect(v.main).toHaveLength(5);
     expect(JSON.stringify(v)).not.toContain(e.joueurs[0].main[0].uid);

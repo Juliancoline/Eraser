@@ -2,6 +2,7 @@
 // main adverse, vrai Empereur adverse, ordre des decks, cartes regardées par l'adversaire, pièges adverses,
 // choix en cours de l'adversaire et graine restent cachés.
 
+import { EMPEREUR_PAR_DEFAUT } from './cartes.ts';
 import { auras } from './derive.ts';
 import { marionnettesActives } from './partie.ts';
 import type {
@@ -39,7 +40,8 @@ export interface Vue {
   premierJoueur: IdJoueur;
   phase: Phase;
   /** Nombre de cartes du deck de chaque joueur, sa divinité, et les joueurs qui n'ont pas encore fait leur mulligan. */
-  construits: { piles: [number, number]; divinites: [Deck, Deck]; mulligan: [boolean, boolean] };
+  /** Les cartes Empereur sont publiques : leurs deux pions sont sur le plateau. */
+  construits: { piles: [number, number]; divinites: [Deck, Deck]; empereurs: [string, string]; mulligan: [boolean, boolean] };
   /** Pioche en cours : les cartes ne sont visibles que de celui qui pioche. */
   pioche: { joueur: IdJoueur; deck: Deck; nombre: number; cartes: Carte[] | null } | null;
   piocheFaite: boolean;
@@ -97,7 +99,7 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
     options: {
       ...e.options,
       decksConstruits: e.options.decksConstruits
-        ? e.options.decksConstruits.map((d, i) => (i === moi ? d : { divinite: d.divinite, cartes: [], ...(d.nom ? { nom: d.nom } : {}) })) as [DeckConstruit, DeckConstruit]
+        ? e.options.decksConstruits.map((d, i) => (i === moi ? d : { divinite: d.divinite, cartes: [], ...(d.nom ? { nom: d.nom } : {}), ...(d.empereur ? { empereur: d.empereur } : {}) })) as [DeckConstruit, DeckConstruit]
         : null,
     },
     tour: e.tour,
@@ -105,7 +107,7 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
     premierJoueur: e.premierJoueur,
     phase: e.phase,
     construits: {
-      piles: [e.construits.piles[0].length, e.construits.piles[1].length], divinites: e.construits.divinites, mulligan: e.construits.mulligan,
+      piles: [e.construits.piles[0].length, e.construits.piles[1].length], divinites: e.construits.divinites, empereurs: e.construits.empereurs ?? [EMPEREUR_PAR_DEFAUT, EMPEREUR_PAR_DEFAUT], mulligan: e.construits.mulligan,
     },
     pioche: e.pioche && {
       joueur: e.pioche.joueur, deck: e.pioche.deck, nombre: e.pioche.cartes.length,
@@ -185,7 +187,7 @@ export function etatPourIndices(v: Vue): Etat {
     // Les decks ne contiennent que des cartes inconnues, en nombre exact (pour savoir si l'on peut piocher).
     construits: {
       piles: [0, 1].map((j) => Array.from({ length: v.construits.piles[j] }, (_, i) => ({ uid: `?${j}-${i}`, modele: '?' }))) as [Carte[], Carte[]],
-      divinites: v.construits.divinites, mulligan: v.construits.mulligan,
+      divinites: v.construits.divinites, empereurs: v.construits.empereurs, mulligan: v.construits.mulligan,
     },
   };
 }

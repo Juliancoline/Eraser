@@ -14,7 +14,7 @@ export interface Base {
 }
 
 /** Ce que l'onglet lit d'une carte de l'atelier. */
-export interface CarteRef { id: string; nom: string; deck: string; famille: string; categorie: string; recompense: boolean; jeton: boolean }
+export interface CarteRef { id: string; nom: string; deck: string; famille: string; categorie: string; recompense: boolean; jeton: boolean; empereur: boolean }
 
 /** Une carte citée par une quête : son id, et son nom au moment de l'enregistrement (lisible même si la carte disparaît). */
 interface Citee { id: string; nom: string }
@@ -255,7 +255,7 @@ export function installerQuetes(ctx: Contexte) {
     const t = sansAccent(saisie.trim());
     const prises = new Set(brouillon[l].map((c) => c.id));
     // On ne « joue » pas un jeton : il ne peut être qu'une récompense.
-    const candidates = ctx.cartes().filter((c) => !prises.has(c.id) && !c.jeton && (l === 'recompenses' ? c.recompense : !c.recompense));
+    const candidates = ctx.cartes().filter((c) => !prises.has(c.id) && !c.jeton && !c.empereur && (l === 'recompenses' ? c.recompense : !c.recompense));
     if (!t) return l === 'recompenses' ? candidates.filter((c) => c.recompense).slice(0, 8) : [];
     const rang = (c: CarteRef) => (l === 'recompenses' && c.recompense ? 0 : 2) + (sansAccent(c.nom).startsWith(t) ? 0 : 1);
     return candidates.filter((c) => sansAccent(`${c.nom} ${c.id}`).includes(t)).sort((a, b) => rang(a) - rang(b) || a.nom.localeCompare(b.nom, 'fr')).slice(0, 8);

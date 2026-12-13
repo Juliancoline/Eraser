@@ -21,6 +21,7 @@ export function bacASable(e: Etat, j: IdJoueur, ordre: OrdreBacASable): Evenemen
       const m = MODELES.get(ordre.modele);
       if (!jeton && !m) throw new ErreurRegle(`Carte inconnue : ${ordre.modele}.`);
       if (m?.categorie === 'Sort') throw new ErreurRegle('Un sort ne se pose pas : mettez-le en main.');
+      if (m?.empereur) throw new ErreurRegle('Un Empereur ne se pose pas : il se choisit avec le deck.');
       if (m?.categorie === 'Bâtiment') {
         const col = ordre.colonne;
         if (col === undefined || col < 0 || col >= TAILLE) throw new ErreurRegle('Choisissez un emplacement de bâtiment.');
@@ -49,6 +50,7 @@ export function bacASable(e: Etat, j: IdJoueur, ordre: OrdreBacASable): Evenemen
     }
     case 'main': {
       if (!MODELES.has(ordre.modele)) throw new ErreurRegle(`Carte inconnue : ${ordre.modele}.`);
+      if (MODELES.get(ordre.modele)!.empereur) throw new ErreurRegle('Un Empereur ne va pas en main : il se choisit avec le deck.');
       e.joueurs[ordre.pour].main.push({ uid: uid(e, 'c'), modele: ordre.modele });
       return ev;
     }

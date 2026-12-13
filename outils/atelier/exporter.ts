@@ -1,6 +1,7 @@
 // Écrit dist-atelier/cartes.json : les 224 cartes et les jetons tels que l'export du tableur les donne (data/cartes), avec ce que
 // l'atelier lit dans les traductions pour les dessiner comme en jeu (largeur des pions bâtiments, mots-clés), puis les cartes
-// « Récompense » de data/cartes/recompenses.json s'il existe (cartes obtenues par les quêtes), les decks de départ et les cartes à revoir.
+// « Récompense » de data/cartes/recompenses.json s'il existe (cartes obtenues par les quêtes), les Empereurs de
+// data/cartes/empereurs.json (13/12/2026), les decks de départ et les cartes à revoir.
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -34,6 +35,13 @@ const recompenses = (existsSync(racine + 'data/cartes/recompenses.json') ? lire(
   ...c, ambiance: c.ambiance ?? '', _recompense: true, _fichier: 'recompenses', _famille: FAMILLE_DU_DECK[c.deck as string] ?? 'universelles', _largeur: 1, _mots_cles: [],
 }));
 
+// Les Empereurs : leurs mots-clés viennent de leur traduction, comme pour une carte.
+const traductionsEmpereurs = existsSync(racine + 'data/effets/empereurs.json') ? lire('data/effets/empereurs.json') as Record<string, { mots_cles?: string[] }> : {};
+const empereurs = (existsSync(racine + 'data/cartes/empereurs.json') ? lire('data/cartes/empereurs.json') as Record<string, unknown>[] : []).map((c) => ({
+  ...c, ambiance: c.ambiance ?? '', _empereur: true, _fichier: 'empereurs', _famille: FAMILLE_DU_DECK[c.deck as string] ?? 'universelles', _largeur: 1,
+  _mots_cles: traductionsEmpereurs[c.id as string]?.mots_cles ?? [],
+}));
+
 let commit = 'inconnu';
 try { commit = execSync('git rev-parse --short HEAD', { cwd: racine, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { /* hors dépôt */ }
 // Les documents « modifs » déjà reportés dans le jeu (id → date du document) : la page les ignore au lieu de les montrer
@@ -42,6 +50,6 @@ const reportees = existsSync(racine + 'outils/atelier/reportees.json') ? lire('o
 // Les decks de départ du mode « un deck par joueur » et les cartes à revoir pour ce mode (onglet « Decks » de l'atelier).
 const decksDepart = existsSync(racine + 'data/decks-depart.json') ? (lire('data/decks-depart.json') as { decks: unknown[] }).decks : [];
 const aRevoir = existsSync(racine + 'data/mode-deck-a-revoir.json') ? lire('data/mode-deck-a-revoir.json') as { groupes: unknown[]; cartes: unknown[] } : { groupes: [], cartes: [] };
-const sortie = { genere_le: new Date().toISOString(), commit, cartes: [...cartes, ...recompenses, ...jetons], reportees, decks_depart: decksDepart, a_revoir: { groupes: aRevoir.groupes, cartes: aRevoir.cartes } };
+const sortie = { genere_le: new Date().toISOString(), commit, cartes: [...cartes, ...recompenses, ...empereurs, ...jetons], reportees, decks_depart: decksDepart, a_revoir: { groupes: aRevoir.groupes, cartes: aRevoir.cartes } };
 writeFileSync(racine + 'dist-atelier/cartes.json', JSON.stringify(sortie));
-console.log(`dist-atelier/cartes.json : ${cartes.length} cartes, ${recompenses.length} récompense(s) et ${jetons.length} jetons, ${decksDepart.length} decks de départ, ${aRevoir.cartes.length} cartes à revoir, ${Object.keys(reportees).length} document(s) déjà reporté(s) (commit ${commit}).`);
+console.log(`dist-atelier/cartes.json : ${cartes.length} cartes, ${recompenses.length} récompense(s), ${empereurs.length} Empereur(s) et ${jetons.length} jetons, ${decksDepart.length} decks de départ, ${aRevoir.cartes.length} cartes à revoir, ${Object.keys(reportees).length} document(s) déjà reporté(s) (commit ${commit}).`);

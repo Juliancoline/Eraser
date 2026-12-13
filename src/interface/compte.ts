@@ -16,7 +16,7 @@ import { NOMS_DECKS } from '../moteur/cartes.ts';
 import { DECKS_DEPART } from '../moteur/decks-depart.ts';
 import { echapper } from './carte.ts';
 import { iconeDivinite, logoSvg, PARCHEMIN_CLAIR } from './dessin.ts';
-import { allerA, boutonRetour, cadre, plaqueBouton, titreCentre } from './ecrans.ts';
+import { allerA, boutonRetour, cadre, plaqueBouton, retourCoin, titreCentre } from './ecrans.ts';
 import type { DeckJoueur } from '../moteur/decks-joueur.ts';
 import { collectionChargee, retenirCollection, retenirDecks, retenirParties, retenirSeul } from './ma-collection.ts';
 import type { DonneesSeul, MaCollection, PartieEnCours, PointSeul } from './ma-collection.ts';
@@ -204,13 +204,13 @@ function champ(o: { nom: string; libelle: string; type?: string; autocomplete: s
 const soumettre = (libelle: string, principal = true) => `<button type="submit" class="bouton ecran-bouton${principal ? ' principal' : ''}">${libelle}</button>`;
 const lien = (libelle: string, vers: EcranCompte) => `<button type="button" class="bouton discret compte-lien" data-action="ecran" data-ecran="${vers}">${libelle}</button>`;
 
-function ecranCompte(cle: string, titre: string, contenu: string, pied: string, o: { logo?: boolean; large?: boolean } = {}): string {
+function ecranCompte(cle: string, titre: string, contenu: string, pied: string, o: { logo?: boolean; large?: boolean; retour?: string } = {}): string {
   return cadre(cle, `<main class="ecran-contenu compte${o.large ? ' large' : ''}">
     ${o.logo ? `<p class="compte-logo" aria-label="ERASER">${logoSvg(PARCHEMIN_CLAIR)}</p>` : ''}
     ${titreCentre(titre)}
     ${contenu}
     ${pied ? `<div class="ecran-pied compte-pied">${pied}</div>` : ''}
-  </main>`);
+  </main>`, { retour: o.retour });
 }
 
 /** Le formulaire du code des testeurs (écran du deck de départ et « Mon compte »). */
@@ -242,7 +242,7 @@ function ecranInscription(): string {
       ${champ({ nom: 'motDePasse2', libelle: 'Mot de passe, encore une fois', type: 'password', autocomplete: 'new-password', min: MDP_MIN })}
       ${soumettre('Créer mon compte')}
       <div class="compte-liens">${lien("J'ai déjà un compte", 'connexion')}</div>
-    </form>`, '', { logo: true });
+    </form>`, '', { logo: true, retour: retourCoin('connexion') });
 }
 
 function ecranCourrielEnvoye(): string {
@@ -258,7 +258,7 @@ function ecranCourrielEnvoye(): string {
   return ecranCompte('courriel-envoye', 'Vérifiez vos e-mails', `<form class="plaque ecran-panneau compte-panneau" data-action="compte-renvoyer" novalidate>
       ${adresse}
       ${soumettre("Renvoyer l'e-mail", !etat.emailEnvoye)}
-    </form>`, plaqueBouton('Se connecter', 'ecran', { donnees: { ecran: 'connexion' } }));
+    </form>`, plaqueBouton('Se connecter', 'ecran', { donnees: { ecran: 'connexion' } }), { retour: retourCoin('connexion') });
 }
 
 function ecranOubli(): string {
@@ -267,7 +267,7 @@ function ecranOubli(): string {
       ${note()}
       ${champ({ nom: 'email', libelle: 'Adresse e-mail', type: 'email', autocomplete: 'email' })}
       ${soumettre('Recevoir le lien')}
-    </form>`, plaqueBouton('Retour', 'ecran', { donnees: { ecran: 'connexion' } }));
+    </form>`, plaqueBouton('Retour', 'ecran', { donnees: { ecran: 'connexion' } }), { retour: retourCoin('connexion') });
 }
 
 function ecranReinitialiser(): string {
@@ -276,7 +276,7 @@ function ecranReinitialiser(): string {
       ${champ({ nom: 'motDePasse', libelle: 'Nouveau mot de passe', type: 'password', autocomplete: 'new-password', min: MDP_MIN, aide: `${MDP_MIN} caractères au moins. Vos autres appareils seront déconnectés.` })}
       ${champ({ nom: 'motDePasse2', libelle: 'Encore une fois', type: 'password', autocomplete: 'new-password', min: MDP_MIN })}
       ${soumettre('Enregistrer et me connecter')}
-    </form>`, boutonRetour());
+    </form>`, boutonRetour(), { retour: retourCoin() });
 }
 
 function ecranConfirmer(): string {
@@ -322,7 +322,7 @@ function ecranMonCompte(): string {
           <button type="submit" class="bouton ecran-bouton compte-danger">Supprimer définitivement</button>
         </form>
       </details>
-    </section>`, `${boutonRetour()}${plaqueBouton('Se déconnecter', 'compte-deconnexion')}`);
+    </section>`, `${boutonRetour()}${plaqueBouton('Se déconnecter', 'compte-deconnexion')}`, { retour: retourCoin() });
 }
 
 /** La ligne « Collection » de « Mon compte » : deck de départ reçu, accès des testeurs. */

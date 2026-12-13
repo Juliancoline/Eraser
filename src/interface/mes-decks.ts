@@ -13,17 +13,29 @@
 //   depuis la collection que des cartes possédées, au nombre possédé.
 // - Chaque changement est enregistré sur le compte un instant après (POST /api/decks/:id) ; rien n'est gardé dans
 //   le navigateur. Pas de création de carte ni de poussière (réponse de Julian).
+//
+// Ajouts du 13/12/2026 (demandes de Julian) :
+// - « Mes decks » : un clic sur un deck montre sa liste à droite (la carte s'affiche au survol d'une ligne) ;
+//   « Modifier » ouvre l'éditeur.
+// - Empereur : chaque deck choisit une carte Empereur parmi celles du joueur (onglet « Empereurs » de l'éditeur, ou
+//   glissée sur le deck). La divinité ne se choisit plus.
+// - Quêtes (onglet « Quêtes ») : on les voit toutes, avec leurs cartes (possédées ou non, dans le deck ou non), leur
+//   récompense et les decks qui les contiennent ; on les trie (toutes mes cartes, cartes manquantes, dans ce deck) ;
+//   « Ajouter les cartes au deck » y met d'un coup celles qui n'y sont pas, dans les limites du deck. Dans la partie,
+//   une quête reste cachée jusqu'à ce qu'une de ses cartes soit jouée.
 
-import { MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
+import { EMPEREUR_PAR_DEFAUT, EMPEREURS, MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
 import { DECKS_DEPART } from '../moteur/decks-depart.ts';
-import { codeDeck, DECKS_MAX, etatDeck, lireCodeDeck, maxDansDeck, NOM_MAX, TAILLE_DECK, totalListe } from '../moteur/decks-joueur.ts';
+import { codeDeck, DECKS_MAX, diviniteDuDeck, etatDeck, lireCodeDeck, maxDansDeck, NOM_MAX, TAILLE_DECK, totalListe } from '../moteur/decks-joueur.ts';
 import type { DeckJoueur, ListeDeck } from '../moteur/decks-joueur.ts';
+import { QUETES } from '../moteur/quetes.ts';
+import type { ModeleQuete } from '../moteur/quetes.ts';
 import { DECKS } from '../moteur/types.ts';
 import type { Categorie, Deck, Modele } from '../moteur/types.ts';
 import { carteHtml, echapper, ficheModele } from './carte.ts';
-import { iconeDivinite, iconeRarete, PARCHEMIN_CLAIR, TEINTES } from './dessin.ts';
+import { iconeDivinite, iconeRarete, jetonPion, PARCHEMIN_CLAIR, TEINTES } from './dessin.ts';
 import { sessionPerdue } from './compte.ts';
-import { allerA, boutonRetour, cadre, plaqueBouton, titreCentre } from './ecrans.ts';
+import { allerA, boutonRetour, cadre, plaqueBouton, retourCoin, titreCentre } from './ecrans.ts';
 import { collectionChargee, mesDecks, monDeck, oublierDeck, possedees, retenirDeck } from './ma-collection.ts';
 
 // ---------------------------------------------------------------- outils
@@ -63,16 +75,25 @@ async function appeler<T>(chemin: string, corps?: unknown): Promise<T> {
 
 let rerendreEcran: () => void = () => {};
 
+/** Deck choisi sur l'écran « Mes decks » : sa liste s'affiche à droite. */
+let choisi: number | null = null;
+
 /** Fenêtre « Nouveau deck » ouverte (choix d'un deck vide, d'une copie, d'un code). */
 let creation = false;
 let codeColle = '';
 let messageCreation = '';
+/** Message de la page « Mes decks » (code copié, suppression refusée). */
+let messageListe = '';
 
 const ed = {
   /** Le deck en cours d'édition (null : la liste des decks). */
   id: null as number | null,
   liste: null as ListeDeck | null,
   page: 0,
+  /** Ce que montre la partie gauche de l'éditeur : les cartes, les Empereurs ou les quêtes. */
+  onglet: 'cartes' as 'cartes' | 'empereurs' | 'quetes',
+  /** Tri des quêtes : toutes, celles dont on possède toutes les cartes, celles où il en manque, celles du deck. */
+  filtreQuetes: 'toutes' as 'toutes' | 'possedees' | 'manquantes' | 'deck',
   recherche: '',
   familles: new Set<FamilleFiltre>(),
   categories: new Set<Categorie>(),
@@ -94,8 +115,9 @@ export const editeurDeckOuvert = (): boolean => ed.id !== null && ed.liste !== n
 /** Ouvre l'éditeur sur ce deck. */
 function editer(d: DeckJoueur): void {
   ed.id = d.id;
-  ed.liste = { nom: d.nom, divinite: d.divinite, cartes: { ...d.cartes } };
+  ed.liste = { nom: d.nom, empereur: d.empereur, cartes: { ...d.cartes } };
   ed.page = 0;
+  ed.onglet = d.empereur ? 'cartes' : 'empereurs';
   ed.enregistrement = 'a-jour';
   ed.message = '';
   creation = false;
@@ -129,6 +151,7 @@ async function enregistrer(): Promise<void> {
 async function terminer(): Promise<void> {
   await enregistrer();
   if (ed.enregistrement === 'erreur') { rerendreEcran(); return; }
+  choisi = ed.id;
   ed.id = null;
   ed.liste = null;
   ed.message = '';
@@ -169,9 +192,50 @@ function retirer(id: string): boolean {
   return true;
 }
 
-/** Sous la carte en grand (loupe de main.ts), pendant l'édition d'un deck : ajouter ou retirer cette carte. */
+/** Pourquoi cet Empereur ne peut pas devenir celui du deck (null : il peut). */
+function refusEmpereur(id: string): string | null {
+  if (!ed.liste || !MODELES.get(id)?.empereur) return 'Ce n\'est pas un Empereur.';
+  if (ed.liste.empereur === id) return 'C\'est déjà l\'Empereur de ce deck.';
+  if (!possedees(id)) return 'Vous ne possédez pas cet Empereur.';
+  return null;
+}
+
+function choisirEmpereur(id: string): boolean {
+  const refus = refusEmpereur(id);
+  if (refus) { ed.message = refus; return false; }
+  ed.liste!.empereur = id;
+  ed.message = `${MODELES.get(id)!.nom} devient l'Empereur du deck.`;
+  enregistrerBientot();
+  return true;
+}
+
+/**
+ * « Ajouter les cartes au deck » d'une quête : un exemplaire de chacune de ses cartes qui n'y est pas, dans les
+ * limites du deck (60 cartes). Comme une liste copiée, une carte qu'on ne possède pas entre grisée.
+ */
+function ajouterQuete(q: ModeleQuete): void {
+  if (!ed.liste) return;
+  let ajoutees = 0, absentes = 0, plein = 0;
+  for (const { modele: id } of q.cartes) {
+    if (dansDeck(id) || !maxDansDeck(id)) continue;
+    if (totalListe(ed.liste) >= TAILLE_DECK) { plein++; continue; }
+    ed.liste.cartes[id] = 1;
+    ajoutees++;
+    if (!possedees(id)) absentes++;
+  }
+  ed.message = !ajoutees && !plein ? `Toutes les cartes de « ${q.nom} » sont déjà dans le deck.`
+    : `${ajoutees ? `${pluriel(ajoutees, 'carte ajoutée', 'cartes ajoutées')}` : 'Aucune carte ajoutée'}${absentes ? ` (${absentes} que vous ne possédez pas : grisée${absentes > 1 ? 's' : ''})` : ''}.${plein ? ` Le deck est plein : ${pluriel(plein, 'carte n\'a pas pu entrer', 'cartes n\'ont pas pu entrer')}.` : ''}`;
+  if (ajoutees) enregistrerBientot();
+}
+
+/** Sous la carte en grand (loupe de main.ts), pendant l'édition d'un deck : ajouter ou retirer cette carte, ou choisir cet Empereur. */
 export function actionsLoupeDeck(id: string | undefined): string {
   if (!editeurDeckOuvert() || !id || !MODELES.has(id)) return '';
+  if (MODELES.get(id)!.empereur) {
+    const refus = refusEmpereur(id);
+    return refus ? `<p class="meta refus-carte">${echapper(refus)}</p>` : `<button class="bouton principal" data-action="deck-empereur" data-id="${id}">Choisir comme Empereur du deck</button>`;
+  }
+  if (MODELES.get(id)!.recompense) return '<p class="meta">Carte Récompense : elle ne va dans aucun deck ; on l\'obtient en terminant sa quête.</p>';
   const refus = refusAjout(id);
   const n = dansDeck(id);
   return `${refus ? `<p class="meta refus-carte">${echapper(refus)}</p>` : `<button class="bouton principal" data-action="deck-ajouter" data-id="${id}">Ajouter au deck</button>`}
@@ -180,27 +244,73 @@ export function actionsLoupeDeck(id: string | undefined): string {
 
 // ---------------------------------------------------------------- liste des decks
 
+/** Quêtes dont toutes les cartes sont dans ce deck. */
+const quetesDuDeck = (l: Pick<ListeDeck, 'cartes'>): ModeleQuete[] => [...QUETES.values()].filter((q) => q.cartes.every((c) => (l.cartes[c.modele] ?? 0) > 0));
+
+/** Le jeton de l'Empereur d'un deck (couronne d'or), et son nom et ses statistiques. */
+function empereurDuDeck(l: Pick<ListeDeck, 'empereur'>, action?: string): string {
+  const m = l.empereur ? MODELES.get(l.empereur) : undefined;
+  const contenu = m
+    ? `<span class="md-empereur-jeton">${jetonPion({ camp: 'ivoire', familles: ['neutre'], atk: m.atk, pv: m.pv, motsCles: m.motsCles, couronne: true })}</span>
+      <span class="md-empereur-texte"><span class="md-empereur-nom">${echapper(m.nom)}</span><span class="md-empereur-stats meta">Empereur · ${m.atk} ATK · ${m.pv} PV</span></span>`
+    : `<span class="md-empereur-jeton vide" aria-hidden="true">?</span><span class="md-empereur-texte"><span class="md-empereur-nom">Choisir un Empereur</span><span class="md-empereur-stats meta">Le deck n'est pas jouable sans Empereur.</span></span>`;
+  return action
+    ? `<button type="button" class="md-empereur${m ? '' : ' vide'}" data-action="${action}" data-onglet="empereurs"${m ? ` data-apercu="${m.id}"` : ''} title="Choisir l'Empereur du deck">${contenu}</button>`
+    : `<div class="md-empereur${m ? '' : ' vide'}"${m ? ` data-apercu="${m.id}"` : ''}>${contenu}</div>`;
+}
+
 function tuileDeck(d: DeckJoueur): string {
   const e = etatDeck(d, collectionChargee()?.cartes ?? null);
-  return `<button type="button" class="md-tuile deck-${d.divinite}${e.jouable ? '' : ' incomplet'}" data-action="deck-ouvrir" data-id="${d.id}">
-    ${iconeDivinite(d.divinite, undefined, undefined, 'md-tuile-sceau')}
+  const divinite = diviniteDuDeck(d);
+  const empereur = MODELES.get(d.empereur ?? '')?.nom ?? 'sans Empereur';
+  return `<button type="button" class="md-tuile deck-${divinite}${e.jouable ? '' : ' incomplet'}" data-action="deck-choisir" data-id="${d.id}" aria-pressed="${choisi === d.id}"
+      title="Un clic : voir sa liste ; « Modifier » ouvre l'éditeur.">
+    ${iconeDivinite(divinite, undefined, undefined, 'md-tuile-sceau')}
     <span class="md-tuile-nom">${echapper(d.nom)}</span>
-    <span class="md-tuile-detail">${NOMS_DECKS[d.divinite]} · ${e.total}/${TAILLE_DECK}</span>
+    <span class="md-tuile-detail">${echapper(empereur)} · ${e.total}/${TAILLE_DECK}</span>
     <span class="md-tuile-etat">${e.jouable ? 'Jouable' : `Grisé : ${echapper(e.raison ?? '')}`}</span>
+    ${choisi === d.id ? '<span class="md-tuile-indice">Cliquez de nouveau pour le modifier</span>' : ''}
   </button>`;
+}
+
+/** Les lignes d'une liste de deck, rangées par coût, nature et nom. */
+function lignesDe(l: ListeDeck, interactives: boolean): string {
+  const e = etatDeck(l, collectionChargee()?.cartes ?? null);
+  const manque = new Map(e.manquantes.map((x) => [x.id, x.manque]));
+  return Object.entries(l.cartes).sort(([a], [b]) => {
+    const ma = MODELES.get(a)!, mb = MODELES.get(b)!;
+    return coutTotal(ma) - coutTotal(mb) || RANG_CATEGORIE[ma.categorie]! - RANG_CATEGORIE[mb.categorie]! || ma.nom.localeCompare(mb.nom, 'fr');
+  }).map(([id, n]) => ligneDeck(id, n, manque.get(id) ?? 0, interactives)).join('');
+}
+
+/** À droite de « Mes decks » : la liste du deck choisi, sa carte au survol, et « Modifier ». */
+function detailDeck(): string {
+  const d = choisi !== null ? monDeck(choisi) : undefined;
+  if (!d) return `<aside class="plaque ecran-panneau md-detail vide"><p class="meta">Cliquez un deck pour voir sa liste ici. Survolez une carte de la liste pour la voir en grand.</p></aside>`;
+  const quetes = quetesDuDeck(d);
+  return `<aside class="plaque ecran-panneau md-detail md-deck-lu deck-${diviniteDuDeck(d)}" aria-label="Liste du deck ${echapper(d.nom)}">
+    <h2 class="md-detail-nom">${echapper(d.nom)}</h2>
+    ${empereurDuDeck(d)}
+    <div class="md-statut">${statutDeck(d)}</div>
+    <ul class="md-liste lecture">${lignesDe(d, false) || '<li class="md-liste-vide meta">Ce deck est vide.</li>'}</ul>
+    ${quetes.length ? `<p class="md-quetes-deck meta">Quête${quetes.length > 1 ? 's' : ''} : ${quetes.map((q) => echapper(q.nom)).join(', ')}</p>` : ''}
+    <div class="md-actions">
+      <button type="button" class="bouton petit" data-action="deck-copier-code" data-id="${d.id}">Copier le code</button>
+      <button type="button" class="bouton petit discret" data-action="deck-supprimer" data-id="${d.id}">Supprimer</button>
+    </div>
+    ${plaqueBouton('Modifier', 'deck-ouvrir', { principal: true, donnees: { id: String(d.id) } })}
+  </aside>`;
 }
 
 function fenetreCreation(): string {
   if (!creation) return '';
-  const divinites = DECKS.map((d) => `<button type="button" class="choix-deck-plaque deck-${d}" data-action="deck-creer-vide" data-deck="${d}">
-      ${iconeDivinite(d, undefined, undefined, 'choix-deck-sceau')}<span class="choix-deck-nom">${NOMS_DECKS[d]}</span><span class="choix-deck-detail">deck vide</span></button>`).join('');
   const departs = DECKS_DEPART.map((d) => `<button type="button" class="choix-deck-plaque deck-${d.divinite}" data-action="deck-creer-depart" data-deck="${d.id}">
       ${iconeDivinite(d.divinite, undefined, undefined, 'choix-deck-sceau')}<span class="choix-deck-nom">${echapper(d.nom)}</span><span class="choix-deck-detail">${echapper(d.archetype ?? NOMS_DECKS[d.divinite])}</span></button>`).join('');
   return `<div class="md-fenetre-fond" data-action="deck-creation-fermer"><section class="plaque ecran-panneau md-fenetre" role="dialog" aria-label="Nouveau deck">
     <h2>Nouveau deck</h2>
-    <h3 class="sur-titre">Partir de rien : choisissez sa divinité</h3>
-    <p class="meta">La divinité donne 1 faveur au début de chaque tour, et le dos des cartes. Les cartes de toutes les divinités peuvent entrer dans le deck.</p>
-    <div class="choix-deck">${divinites}</div>
+    <h3 class="sur-titre">Partir de rien</h3>
+    <p class="meta">Un deck vide, avec votre premier Empereur ; vous le changerez dans l'éditeur. Les cartes de toutes les divinités peuvent y entrer.</p>
+    <div class="choix-deck"><button type="button" class="choix-deck-plaque deck-vide" data-action="deck-creer-vide"><span class="md-plus" aria-hidden="true">+</span><span class="choix-deck-nom">Deck vide</span><span class="choix-deck-detail">0 / ${TAILLE_DECK} cartes</span></button></div>
     <h3 class="sur-titre">Copier un deck de départ</h3>
     <p class="meta">La liste est copiée même si vous n'en possédez pas toutes les cartes : celles qui vous manquent restent grisées, et le deck ne se joue pas tant qu'il en manque.</p>
     <div class="choix-deck">${departs}</div>
@@ -216,21 +326,27 @@ function fenetreCreation(): string {
 
 function ecranListe(): string {
   const decks = mesDecks();
+  if (choisi !== null && !monDeck(choisi)) choisi = null;
+  if (choisi === null && decks.length) choisi = decks[0]!.id;
   const plein = decks.length >= DECKS_MAX;
   const vides = Array.from({ length: Math.max(0, DECKS_MAX - decks.length - 1) }, () => '<span class="md-tuile vide" aria-hidden="true"></span>').join('');
-  return cadre('mes-decks', `<main class="ecran-contenu md">
+  return cadre('mes-decks', `<main class="ecran-contenu md md-accueil">
     ${titreCentre('Mes decks')}
-    <section class="plaque ecran-panneau md-panneau">
-      <p class="meta">${pluriel(decks.length, 'deck')} sur ${DECKS_MAX}. Un deck a ${TAILLE_DECK} cartes pour être jouable ; un deck incomplet, ou qui contient des cartes que vous ne possédez pas, reste enregistré mais grisé. Les decks sont gardés sur votre compte.</p>
-      <div class="md-tuiles">
-        ${decks.map(tuileDeck).join('')}
-        ${plein ? '' : `<button type="button" class="md-tuile nouveau" data-action="deck-creation"><span class="md-plus" aria-hidden="true">+</span><span class="md-tuile-nom">Nouveau deck</span></button>`}
-        ${vides}
-      </div>
-      ${plein ? `<p class="meta">Vous avez ${DECKS_MAX} decks : supprimez-en un (dans son éditeur) pour en créer un autre.</p>` : ''}
-    </section>
+    <div class="md-colonnes">
+      <section class="plaque ecran-panneau md-panneau">
+        <p class="meta">${pluriel(decks.length, 'deck')} sur ${DECKS_MAX}. Un deck a ${TAILLE_DECK} cartes et un Empereur pour être jouable ; un deck incomplet, ou qui contient des cartes que vous ne possédez pas, reste enregistré mais grisé. Les decks sont gardés sur votre compte.</p>
+        <div class="md-tuiles">
+          ${decks.map(tuileDeck).join('')}
+          ${plein ? '' : `<button type="button" class="md-tuile nouveau" data-action="deck-creation"><span class="md-plus" aria-hidden="true">+</span><span class="md-tuile-nom">Nouveau deck</span></button>`}
+          ${vides}
+        </div>
+        ${plein ? `<p class="meta">Vous avez ${DECKS_MAX} decks : supprimez-en un pour en créer un autre.</p>` : ''}
+      </section>
+      ${detailDeck()}
+    </div>
+    ${messageListe ? `<p class="md-message" role="status">${echapper(messageListe)}</p>` : ''}
     <div class="ecran-pied">${boutonRetour()}</div>
-  </main>${fenetreCreation()}`);
+  </main>${fenetreCreation()}`, { retour: retourCoin() });
 }
 
 async function creer(liste: ListeDeck): Promise<void> {
@@ -260,7 +376,21 @@ function cartesFiltrees(): Modele[] {
   });
 }
 
+/** Les Empereurs montrés dans l'onglet « Empereurs » : ceux qu'on possède (tous, avec « non possédés »). */
+const empereursFiltres = (): Modele[] => EMPEREURS
+  .filter((m) => ed.toutes || possedees(m.id) > 0 || ed.liste?.empereur === m.id)
+  .filter((m) => !ed.recherche.trim() || normaliser(`${m.nom} ${m.types.join(' ')} ${m.motsCles.join(' ')} ${m.effet}`).includes(normaliser(ed.recherche.trim())))
+  .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+
 function carteCollection(m: Modele): string {
+  if (m.empereur) {
+    const possede = possedees(m.id) > 0, actuel = ed.liste?.empereur === m.id;
+    return carteHtml(ficheModele(m), {
+      action: 'lire-carte', donnees: { modele: m.id, possede: actuel ? 'Empereur du deck' : possede ? 'Possédé' : 'Non possédé' },
+      classes: ['md-carte', 'biblio-carte', 'md-carte-empereur', ...(possede ? [] : ['absente']), ...(actuel ? ['choisie'] : [])],
+      titre: possede ? 'Cliquez pour le voir en grand ; glissez-le sur le deck pour en faire son Empereur.' : 'Vous ne possédez pas cet Empereur.',
+    });
+  }
   const reste = Math.max(0, possedees(m.id) - dansDeck(m.id));
   const possede = possedees(m.id);
   const pastille = !possede ? 'Non possédée' : reste ? `× ${reste}` : 'Toutes dans le deck';
@@ -271,42 +401,107 @@ function carteCollection(m: Modele): string {
   });
 }
 
+function ongletsEditeur(): string {
+  const onglet = (cle: typeof ed.onglet, libelle: string, detail = '') => `<button type="button" class="md-onglet" data-action="deck-onglet" data-onglet="${cle}" aria-pressed="${ed.onglet === cle}">${libelle}${detail ? ` <small>${detail}</small>` : ''}</button>`;
+  return `<nav class="md-onglets" aria-label="Ce que montre l'éditeur">
+    ${onglet('cartes', 'Cartes')}${onglet('empereurs', 'Empereurs', String(EMPEREURS.filter((m) => possedees(m.id) > 0).length))}${onglet('quetes', 'Quêtes', String(QUETES.size))}
+  </nav>`;
+}
+
+const rechercheEditeur = (aide: string) => `<label class="biblio-recherche md-recherche">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15 l6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <input type="search" class="biblio-champ" data-champ="deck-recherche" placeholder="${aide}" aria-label="Rechercher" autocomplete="off" spellcheck="false" value="${echapper(ed.recherche)}">
+    </label>`;
+const caseToutes = (libelle: string) => `<label class="md-toutes"><input type="checkbox" data-champ="deck-toutes"${ed.toutes ? ' checked' : ''}> ${libelle}</label>`;
+
 function filtresEditeur(): string {
+  if (ed.onglet === 'empereurs') return `<div class="md-filtres">${rechercheEditeur('Rechercher un Empereur…')}${caseToutes('Empereurs non possédés')}</div>`;
+  if (ed.onglet === 'quetes') {
+    const tri = (cle: typeof ed.filtreQuetes, libelle: string) => `<button type="button" class="puce" data-action="deck-filtre-quetes" data-valeur="${cle}" aria-pressed="${ed.filtreQuetes === cle}">${libelle}</button>`;
+    return `<div class="md-filtres">${rechercheEditeur('Rechercher une quête, une carte…')}
+      <span class="md-groupe" role="group" aria-label="Trier les quêtes">${tri('toutes', 'Toutes')}${tri('possedees', 'J\'ai toutes les cartes')}${tri('manquantes', 'Cartes manquantes')}${tri('deck', 'Dans ce deck')}</span></div>`;
+  }
   const familles = FAMILLES.map((f) => `<button type="button" class="biblio-sceau" style="--teinte:${TEINTES[f].base}" data-action="deck-filtre-famille" data-valeur="${f}" aria-pressed="${ed.familles.has(f)}" aria-label="${nomFamille(f)}" data-info="${nomFamille(f)}">${f === 'universelles' ? 'U' : iconeDivinite(f, PARCHEMIN_CLAIR, TEINTES[f].base)}</button>`).join('');
   const categories = CATEGORIES.map((c) => `<button type="button" class="puce" data-action="deck-filtre-categorie" data-valeur="${c}" aria-pressed="${ed.categories.has(c)}">${c}</button>`).join('');
   const couts = Array.from({ length: COUT_MAX + 1 }, (_, n) => `<button type="button" class="puce md-cout-filtre" data-action="deck-filtre-cout" data-valeur="${n}" aria-pressed="${ed.cout === n}" aria-label="Coût ${n}${n === COUT_MAX ? ' ou plus' : ''}">${n === COUT_MAX ? `${n}+` : n}</button>`).join('');
   return `<div class="md-filtres">
-    <label class="biblio-recherche md-recherche">
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15 l6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-      <input type="search" class="biblio-champ" data-champ="deck-recherche" placeholder="Rechercher une carte, un mot-clé…" aria-label="Rechercher une carte" autocomplete="off" spellcheck="false" value="${echapper(ed.recherche)}">
-    </label>
+    ${rechercheEditeur('Rechercher une carte, un mot-clé…')}
     <span class="md-groupe">${familles}</span>
     <span class="md-groupe">${categories}</span>
     <span class="md-groupe md-couts" role="group" aria-label="Coût">${couts}</span>
-    <label class="md-toutes"><input type="checkbox" data-champ="deck-toutes"${ed.toutes ? ' checked' : ''}> Cartes non possédées</label>
+    ${caseToutes('Cartes non possédées')}
   </div>`;
 }
 
 function grilleEditeur(): string {
-  const liste = cartesFiltrees();
+  if (ed.onglet === 'quetes') return listeQuetes();
+  const liste = ed.onglet === 'empereurs' ? empereursFiltres() : cartesFiltrees();
   const pages = Math.max(1, Math.ceil(liste.length / PAR_PAGE));
   ed.page = Math.min(ed.page, pages - 1);
   const visibles = liste.slice(ed.page * PAR_PAGE, (ed.page + 1) * PAR_PAGE);
   const fleche = (sens: -1 | 1, actif: boolean) => `<button type="button" class="md-page ${sens < 0 ? 'precedente' : 'suivante'}" data-action="deck-page" data-sens="${sens}"${actif ? '' : ' disabled'} aria-label="Page ${sens < 0 ? 'précédente' : 'suivante'}">${sens < 0 ? '‹' : '›'}</button>`;
+  const vide = ed.onglet === 'empereurs' ? 'Aucun Empereur ne correspond.' : ed.toutes ? 'Aucune carte ne correspond.' : 'Aucune carte de votre collection ne correspond.';
   return `<div class="md-collection" data-zone="collection">
     ${fleche(-1, ed.page > 0)}
-    <div class="md-grille">${visibles.map(carteCollection).join('') || `<p class="biblio-vide">${ed.toutes ? 'Aucune carte ne correspond.' : 'Aucune carte de votre collection ne correspond.'}</p>`}</div>
+    <div class="md-grille">${visibles.map(carteCollection).join('') || `<p class="biblio-vide">${vide}</p>`}</div>
     ${fleche(1, ed.page < pages - 1)}
-    <p class="md-pagination meta">Page ${ed.page + 1} sur ${pages} · ${pluriel(liste.length, 'carte')}</p>
+    <p class="md-pagination meta">${ed.onglet === 'empereurs' ? 'Cliquez un Empereur puis « Choisir comme Empereur du deck », ou glissez-le sur le deck. · ' : ''}Page ${ed.page + 1} sur ${pages} · ${pluriel(liste.length, ed.onglet === 'empereurs' ? 'Empereur' : 'carte')}</p>
+  </div>`;
+}
+
+/** Une quête dans l'éditeur : ses cartes (possédées ou non, dans le deck ou non), sa récompense, les decks qui la contiennent. */
+function plaqueQuete(q: ModeleQuete): string {
+  const l = ed.liste!;
+  const dans = q.cartes.filter((c) => dansDeck(c.modele)).length;
+  const possedes = q.cartes.filter((c) => possedees(c.modele) > 0).length;
+  const decks = mesDecks().filter((d) => q.cartes.every((c) => (d.id === ed.id ? l.cartes : d.cartes)[c.modele]));
+  const cartes = q.cartes.map(({ modele: id }) => {
+    const m = MODELES.get(id)!;
+    const etat = dansDeck(id) ? 'dans' : possedees(id) ? 'possedee' : 'absente';
+    const libelle = etat === 'dans' ? 'dans le deck' : etat === 'possedee' ? 'possédée' : 'non possédée';
+    return `<li class="md-quete-carte ${etat} deck-${m.deck}" data-action="lire-carte" data-modele="${id}" data-apercu="${id}" title="Cliquez pour la voir en grand.">
+      <span class="md-quete-marque" aria-hidden="true">${etat === 'dans' ? '✓' : etat === 'possedee' ? '•' : '✕'}</span>
+      <span class="md-quete-carte-nom">${echapper(m.nom)}</span><span class="md-quete-carte-deck meta">${m.deck === 'universelles' ? 'universelle' : NOMS_DECKS[m.deck]}</span>
+      <span class="md-quete-carte-etat">${libelle}</span></li>`;
+  }).join('');
+  const recompenses = q.recompenses.map((id) => `<button type="button" class="md-quete-recompense" data-action="lire-carte" data-modele="${id}" data-apercu="${id}">★ ${echapper(MODELES.get(id)?.nom ?? id)}</button>`).join(' ');
+  const complete = dans === q.cartes.length;
+  return `<article class="md-quete${complete ? ' complete' : ''}">
+    <header class="md-quete-entete">
+      <h3>${echapper(q.nom)}</h3>
+      <span class="md-quete-bilan meta">${dans}/${q.cartes.length} dans ce deck · ${possedes}/${q.cartes.length} possédées</span>
+    </header>
+    ${q.texte ? `<p class="md-quete-texte meta">${echapper(q.texte)}</p>` : ''}
+    <ul class="md-quete-cartes">${cartes}</ul>
+    <p class="md-quete-pied"><span class="sur-titre">Récompense</span> ${recompenses}</p>
+    <p class="md-quete-decks meta">${decks.length ? `Dans vos decks : ${decks.map((d) => echapper(d.id === ed.id ? l.nom : d.nom)).join(', ')}` : 'Dans aucun de vos decks.'}</p>
+    <button type="button" class="bouton petit${complete ? '' : ' principal'}" data-action="deck-quete-ajouter" data-id="${q.id}"${complete ? ' disabled' : ''}>${complete ? 'Toutes ses cartes sont dans le deck' : 'Ajouter les cartes au deck'}</button>
+  </article>`;
+}
+
+function listeQuetes(): string {
+  const recherche = normaliser(ed.recherche.trim());
+  const quetes = [...QUETES.values()].filter((q) => {
+    const toutesPossedees = q.cartes.every((c) => possedees(c.modele) > 0);
+    if (ed.filtreQuetes === 'possedees' && !toutesPossedees) return false;
+    if (ed.filtreQuetes === 'manquantes' && toutesPossedees) return false;
+    if (ed.filtreQuetes === 'deck' && !q.cartes.some((c) => dansDeck(c.modele))) return false;
+    if (recherche && !normaliser(`${q.nom} ${q.texte} ${q.cartes.map((c) => MODELES.get(c.modele)?.nom ?? '').join(' ')} ${q.recompenses.map((id) => MODELES.get(id)?.nom ?? '').join(' ')}`).includes(recherche)) return false;
+    return true;
+  });
+  return `<div class="md-collection md-quetes" data-zone="collection">
+    <p class="meta md-quetes-aide">Une quête demande de jouer ses cartes au cours de la partie ; elle reste cachée jusqu'à ce qu'une d'elles soit jouée, puis celui qui les a toutes jouées reçoit sa carte Récompense en main. Mettez dans votre deck autant de quêtes que vous voulez, dans les limites du deck. Votre adversaire peut suivre les mêmes.</p>
+    <div class="md-quetes-liste">${quetes.map(plaqueQuete).join('') || '<p class="biblio-vide">Aucune quête ne correspond.</p>'}</div>
   </div>`;
 }
 
 const RANG_CATEGORIE: Record<string, number> = { Pion: 0, Sort: 1, 'Bâtiment': 2 };
 
-function ligneDeck(id: string, n: number, manque: number): string {
+function ligneDeck(id: string, n: number, manque: number, interactive = true): string {
   const m = MODELES.get(id)!;
-  return `<li class="md-ligne deck-${m.deck}${manque ? ' manquante' : ''}" data-action="deck-ligne" data-id="${id}" data-apercu="${id}"
-      role="button" tabindex="0" title="${echapper(manque ? `Il vous manque ${pluriel(manque, 'exemplaire')} de cette carte. ` : '')}Clic : retirer un exemplaire ; glisser hors de la liste : le retirer ; clic droit : la carte en grand.">
+  const aide = interactive ? 'Clic : retirer un exemplaire ; glisser hors de la liste : le retirer ; clic droit : la carte en grand.' : 'Clic droit : la carte en grand.';
+  return `<li class="md-ligne deck-${m.deck}${manque ? ' manquante' : ''}"${interactive ? ` data-action="deck-ligne" role="button" tabindex="0"` : ''} data-id="${id}" data-apercu="${id}"
+      title="${echapper(manque ? `Il vous manque ${pluriel(manque, 'exemplaire')} de cette carte. ` : '')}${aide}">
     <span class="md-ligne-cout">${Object.values(m.coutFaveurs).includes('X') ? 'X' : coutTotal(m)}</span>${iconeRarete(m.rarete, 'md-ligne-rarete')}
     <span class="md-ligne-nom">${echapper(m.nom)}</span>
     ${manque ? `<span class="md-ligne-manque">manque ${manque}</span>` : ''}
@@ -343,24 +538,18 @@ function statutDeck(l: ListeDeck): string {
 
 function ecranEditeur(): string {
   const l = ed.liste!;
-  const e = etatDeck(l, collectionChargee()?.cartes ?? null);
-  const manque = new Map(e.manquantes.map((x) => [x.id, x.manque]));
-  const lignes = Object.entries(l.cartes).sort(([a], [b]) => {
-    const ma = MODELES.get(a)!, mb = MODELES.get(b)!;
-    return coutTotal(ma) - coutTotal(mb) || RANG_CATEGORIE[ma.categorie]! - RANG_CATEGORIE[mb.categorie]! || ma.nom.localeCompare(mb.nom, 'fr');
-  });
-  const divinites = DECKS.map((d) => `<button type="button" class="md-divinite deck-${d}" data-action="deck-divinite" data-deck="${d}" aria-pressed="${l.divinite === d}" aria-label="${NOMS_DECKS[d]}" data-info="Divinité : ${NOMS_DECKS[d]} (1 faveur ${NOMS_DECKS[d]} au début de chaque tour, dos des cartes)">${iconeDivinite(d, undefined, undefined, 'choix-deck-sceau')}</button>`).join('');
   return cadre('mes-decks-editeur', `<main class="md-editeur">
     <header class="md-entete">
-      <h1 class="ecran-titre-gauche">Éditeur de deck</h1>
+      <div class="md-titre-ligne">${retourCoin({ action: 'deck-terminer', libelle: 'Mes decks' })}<h1 class="ecran-titre-gauche">Éditeur de deck</h1></div>
+      ${ongletsEditeur()}
       ${filtresEditeur()}
     </header>
     ${grilleEditeur()}
-    <aside class="plaque ecran-panneau md-deck deck-${l.divinite}" data-zone="deck" aria-label="Le deck">
+    <aside class="plaque ecran-panneau md-deck deck-${diviniteDuDeck(l)}" data-zone="deck" aria-label="Le deck">
       <input class="md-nom" type="text" maxlength="${NOM_MAX}" value="${echapper(l.nom)}" data-champ="deck-nom" aria-label="Nom du deck" spellcheck="false">
-      <div class="md-divinites" role="group" aria-label="Divinité du deck">${divinites}<span class="md-divinite-nom">${NOMS_DECKS[l.divinite]}</span></div>
+      ${empereurDuDeck(l, 'deck-onglet')}
       <div class="md-statut">${statutDeck(l)}</div>
-      <ul class="md-liste">${lignes.map(([id, n]) => ligneDeck(id, n, manque.get(id) ?? 0)).join('') || `<li class="md-liste-vide meta">Glissez ici des cartes de votre collection${totalListe(l) ? '' : ', ou cliquez une carte puis « Ajouter au deck »'}.</li>`}</ul>
+      <ul class="md-liste">${lignesDe(l, true) || `<li class="md-liste-vide meta">Glissez ici des cartes de votre collection${totalListe(l) ? '' : ', ou cliquez une carte puis « Ajouter au deck »'}.</li>`}</ul>
       ${courbe(l)}
       <p class="md-message" role="status" aria-live="polite">${echapper(ed.message)}</p>
       <div class="md-actions">
@@ -397,19 +586,44 @@ export function clicMesDecks(el: HTMLElement, cible: EventTarget | null, rerendr
     case 'deck-creation-fermer':
       if (el.classList.contains('md-fenetre-fond') && cible !== el) return true;
       creation = false; messageCreation = ''; rerendre(); return true;
-    case 'deck-creer-vide':
-      if (DECKS.includes(d.deck as Deck)) void creer({ nom: `Deck ${NOMS_DECKS[d.deck as Deck]}`, divinite: d.deck as Deck, cartes: {} });
+    case 'deck-creer-vide': {
+      const empereur = EMPEREURS.find((m) => possedees(m.id) > 0)?.id ?? null;
+      void creer({ nom: 'Nouveau deck', empereur, cartes: {} });
       return true;
+    }
     case 'deck-creer-depart': {
       const dep = DECKS_DEPART.find((x) => x.id === d.deck);
-      if (dep) void creer({ nom: dep.nom, divinite: dep.divinite, cartes: Object.fromEntries(dep.cartes.map((c) => [c.id, c.n])) });
+      if (dep) void creer({ nom: dep.nom, empereur: dep.empereur ?? EMPEREUR_PAR_DEFAUT, cartes: Object.fromEntries(dep.cartes.map((c) => [c.id, c.n])) });
       return true;
+    }
+    case 'deck-choisir': {
+      // Premier clic : sa liste s'affiche à droite ; un second clic sur le même deck ouvre l'éditeur.
+      const id = Number(d.id);
+      const deck = monDeck(id);
+      if (!deck) return true;
+      if (choisi === id) editer(deck); else choisi = id;
+      cacherApercu();
+      rerendre(); return true;
     }
     case 'deck-ouvrir': {
       const deck = monDeck(Number(d.id));
-      if (deck) { editer(deck); rerendre(); }
+      if (deck) { editer(deck); cacherApercu(); rerendre(); }
       return true;
     }
+    case 'deck-onglet':
+      if (d.onglet === 'cartes' || d.onglet === 'empereurs' || d.onglet === 'quetes') {
+        if (ed.onglet !== d.onglet) { ed.onglet = d.onglet; ed.page = 0; ed.recherche = ''; }
+      }
+      cacherApercu(); rerendre(); return true;
+    case 'deck-empereur': if (d.id) choisirEmpereur(d.id); rerendre(); return true;
+    case 'deck-quete-ajouter': {
+      const q = QUETES.get(d.id ?? '');
+      if (q) ajouterQuete(q);
+      rerendre(); return true;
+    }
+    case 'deck-filtre-quetes':
+      if (['toutes', 'possedees', 'manquantes', 'deck'].includes(d.valeur ?? '')) ed.filtreQuetes = d.valeur as typeof ed.filtreQuetes;
+      rerendre(); return true;
     case 'deck-terminer': void terminer(); return true;
     case 'deck-page': ed.page = Math.max(0, ed.page + Number(d.sens)); rerendre(); return true;
     case 'deck-filtre-famille': case 'deck-filtre-categorie': {
@@ -422,28 +636,31 @@ export function clicMesDecks(el: HTMLElement, cible: EventTarget | null, rerendr
       ed.cout = ed.cout === n ? null : n;
       ed.page = 0; rerendre(); return true;
     }
-    case 'deck-divinite':
-      if (ed.liste && DECKS.includes(d.deck as Deck) && ed.liste.divinite !== d.deck) { ed.liste.divinite = d.deck as Deck; enregistrerBientot(); }
-      rerendre(); return true;
     case 'deck-ajouter': if (d.id) ajouter(d.id); rerendre(); return true;
     case 'deck-retirer': case 'deck-ligne': if (d.id) retirer(d.id); rerendre(); return true;
     case 'deck-copier-code': {
-      if (!ed.liste) return true;
-      void codeDeck(ed.liste).then((code) => navigator.clipboard?.writeText(code).then(() => {
-        ed.message = 'Code du deck copié : collez-le pour le partager.'; majStatut();
-      }, () => { prompt('Code du deck, à copier :', code); }) ?? prompt('Code du deck, à copier :', code));
+      const l = d.id ? monDeck(Number(d.id)) : ed.liste;
+      if (!l) return true;
+      const dire = (texte: string) => { if (editeurDeckOuvert()) { ed.message = texte; majStatut(); } else { messageListe = texte; rerendre(); } };
+      void codeDeck({ nom: l.nom, empereur: l.empereur, cartes: l.cartes }).then((code) => navigator.clipboard?.writeText(code).then(
+        () => dire('Code du deck copié : collez-le pour le partager.'),
+        () => { prompt('Code du deck, à copier :', code); }) ?? prompt('Code du deck, à copier :', code));
       return true;
     }
     case 'deck-supprimer': {
-      if (ed.id === null || !ed.liste) return true;
-      if (!confirm(`Supprimer le deck « ${ed.liste.nom} » ? Ses cartes restent dans votre collection.`)) return true;
-      const id = ed.id;
-      clearTimeout(minuterie);
+      const id = d.id ? Number(d.id) : ed.id;
+      const deck = id === null ? undefined : monDeck(id);
+      if (id === null || !deck) return true;
+      const nom = editeurDeckOuvert() && ed.liste ? ed.liste.nom : deck.nom;
+      if (!confirm(`Supprimer le deck « ${nom} » ? Ses cartes restent dans votre collection.`)) return true;
+      if (ed.id === id) clearTimeout(minuterie);
       void appeler(`/api/decks/${id}/supprimer`, {}).then(() => {
         oublierDeck(id);
-        ed.id = null; ed.liste = null; ed.message = '';
+        if (ed.id === id) { ed.id = null; ed.liste = null; ed.message = ''; }
+        if (choisi === id) choisi = null;
+        messageListe = '';
         rerendre();
-      }, (err: Error) => { ed.message = err.message; majStatut(); });
+      }, (err: Error) => { if (editeurDeckOuvert()) { ed.message = err.message; majStatut(); } else { messageListe = err.message; rerendre(); } });
       return true;
     }
     default: return false;
@@ -505,6 +722,7 @@ export function soumissionMesDecks(form: HTMLFormElement): boolean {
 /** Après un rendu : rend la main au champ qui l'avait. */
 export function apresRenduMesDecks(racine: HTMLElement): void {
   installerGlisser();
+  if (apercuDe && !apercuDe.isConnected) cacherApercu();
   if (ed.champ === 'recherche' && ed.curseur !== null) {
     const champ = racine.querySelector<HTMLInputElement>('[data-champ="deck-recherche"]');
     if (champ) {
@@ -520,6 +738,8 @@ export function apresRenduMesDecks(racine: HTMLElement): void {
 /** Quitte « Mes decks » (Retour, déconnexion) : enregistre ce qui reste. */
 export function quitterMesDecks(): void {
   if (editeurDeckOuvert()) void enregistrer();
+  cacherApercu();
+  messageListe = '';
   creation = false;
 }
 
@@ -544,6 +764,7 @@ const dansZone = (z: HTMLElement | null, x: number, y: number) => {
 
 function commencer(g: Glisse, ev: PointerEvent): void {
   g.actif = true;
+  cacherApercu();
   const double = document.createElement('div');
   double.className = `md-double ${g.genre}`;
   if (g.genre === 'carte') {
@@ -563,8 +784,9 @@ function deplacer(g: Glisse, ev: PointerEvent): void {
   g.double.style.translate = `${ev.clientX}px ${ev.clientY}px`;
   const dedans = dansZone(zoneDeck(), ev.clientX, ev.clientY);
   const vise = g.genre === 'carte' ? dedans : !dedans;
-  zoneDeck()?.classList.toggle('md-cible', g.genre === 'carte' && dedans && refusAjout(g.id) === null);
-  zoneDeck()?.classList.toggle('md-refus', g.genre === 'carte' && dedans && refusAjout(g.id) !== null);
+  const refus = MODELES.get(g.id)?.empereur ? refusEmpereur(g.id) : refusAjout(g.id);
+  zoneDeck()?.classList.toggle('md-cible', g.genre === 'carte' && dedans && refus === null);
+  zoneDeck()?.classList.toggle('md-refus', g.genre === 'carte' && dedans && refus !== null);
   g.double.classList.toggle('retrait', g.genre === 'ligne' && vise);
 }
 
@@ -581,7 +803,7 @@ function finir(ev: PointerEvent | null): void {
   setTimeout(() => { ignorerClic = false; }, 0);
   if (!ev) return;
   const dedans = dansZone(zoneDeck(), ev.clientX, ev.clientY);
-  if (g.genre === 'carte' && dedans) ajouter(g.id);
+  if (g.genre === 'carte' && dedans) { if (MODELES.get(g.id)?.empereur) choisirEmpereur(g.id); else ajouter(g.id); }
   else if (g.genre === 'ligne' && !dedans) retirer(g.id);
   else return;
   rerendreEcran();
@@ -620,11 +842,52 @@ function installerGlisser(): void {
     ev.stopPropagation();
     ev.preventDefault();
   }, true);
+  // La carte au survol d'une ligne de liste, d'un Empereur ou d'une carte de quête.
+  document.addEventListener('mouseover', (ev) => {
+    if (glisse?.actif) return;
+    const el = (ev.target as HTMLElement).closest?.<HTMLElement>('.md [data-apercu], .md-editeur [data-apercu]');
+    if (el) montrerApercu(el); else cacherApercu();
+  });
+  document.addEventListener('scroll', cacherApercu, true);
   // Retour sur l'onglet : ce qui attend part tout de suite. Fermeture de la page : on enregistre ce qu'on peut.
   addEventListener('pagehide', () => {
     if (!editeurDeckOuvert() || ed.enregistrement === 'a-jour' || !ed.liste) return;
     navigator.sendBeacon?.(`/api/decks/${ed.id}`, new Blob([JSON.stringify(ed.liste)], { type: 'application/json' }));
   });
+}
+
+// ---------------------------------------------------------------- carte au survol
+
+let apercuDe: HTMLElement | null = null;
+
+function cacherApercu(): void {
+  apercuDe = null;
+  document.getElementById('md-apercu')?.remove();
+}
+
+/** La carte d'une ligne survolée, en grand à côté : à gauche de la liste du deck, sinon du côté où elle tient. */
+function montrerApercu(el: HTMLElement): void {
+  if (apercuDe === el && document.getElementById('md-apercu')) return;
+  const m = MODELES.get(el.dataset.apercu ?? '');
+  if (!m) { cacherApercu(); return; }
+  apercuDe = el;
+  let boite = document.getElementById('md-apercu');
+  if (!boite) {
+    boite = document.createElement('div');
+    boite.id = 'md-apercu';
+    boite.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(boite);
+  }
+  boite.innerHTML = carteHtml(ficheModele(m));
+  const largeur = Math.min(300, innerWidth * .32), hauteur = largeur * 448 / 320;
+  boite.style.width = `${largeur}px`;
+  const panneau = el.closest<HTMLElement>('.md-deck, .md-detail');
+  const r = (panneau ?? el).getBoundingClientRect(), re = el.getBoundingClientRect();
+  const marge = 14;
+  let x = r.left - largeur - marge;
+  if (x < 8) x = Math.min(innerWidth - largeur - 8, r.right + marge);
+  const y = Math.max(8, Math.min(innerHeight - hauteur - 8, re.top + re.height / 2 - hauteur / 2));
+  boite.style.translate = `${Math.round(x)}px ${Math.round(y)}px`;
 }
 
 /** Ouvre « Mes decks » (menu principal). */

@@ -118,6 +118,9 @@ const MIGRATIONS: string[] = [
    );
    CREATE INDEX sauvegardes_compte ON sauvegardes(compte_id);
    CREATE UNIQUE INDEX sauvegardes_en_cours ON sauvegardes(compte_id) WHERE nom IS NULL;`,
+  // Version 4 (13/12/2026) : l'Empereur de chaque deck (une carte de data/cartes/empereurs.json). La divinité n'est
+  // plus choisie : elle est déduite des cartes et ne sert plus qu'au dos des cartes.
+  `ALTER TABLE decks ADD COLUMN empereur TEXT;`,
 ];
 
 /** Applique les migrations qui manquent, dans l'ordre. */

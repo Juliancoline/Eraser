@@ -1,6 +1,6 @@
 # Atelier des cartes
 
-Page à part, publiée hors du jeu comme artefact claude.ai, où Julian lit et modifie les cartes. Elle dessine chaque carte avec le code du jeu (`src/interface/carte.ts`, `style.css`) : tri, filtres, recherche, et une fiche où tous les champs de l'export se modifient, avec un aperçu « dans le jeu / modifiée ». On y crée aussi des cartes, des cartes « Récompense » et des jetons, l'onglet « Quêtes » sert à écrire les quêtes, l'onglet « Statistiques » montre les cartes en graphiques, et l'onglet « Decks de départ » présente les decks du mode « un deck par joueur » et les cartes à revoir pour ce mode, et l'onglet « Mots-clés et effets » permet de modifier la règle des mots-clés et des effets spéciaux du plateau.
+Page à part, publiée hors du jeu comme artefact claude.ai, où Julian lit et modifie les cartes. Elle dessine chaque carte avec le code du jeu (`src/interface/carte.ts`, `style.css`) : tri, filtres, recherche, et une fiche où tous les champs de l'export se modifient, avec un aperçu « dans le jeu / modifiée ». On y crée aussi des cartes, des cartes « Récompense », des Empereurs et des jetons, l'onglet « Quêtes » sert à écrire les quêtes, l'onglet « Statistiques » montre les cartes en graphiques, et l'onglet « Decks de départ » présente les decks du mode « un deck par joueur » et les cartes à revoir pour ce mode, et l'onglet « Mots-clés et effets » permet de modifier la règle des mots-clés et des effets spéciaux du plateau.
 
 Les modifications ne touchent pas le jeu. Elles sont enregistrées dans la base de l'artefact, collection `modifs`, un document par carte :
 
@@ -18,14 +18,15 @@ Les 6 jetons de `data/cartes/jetons.json` (Araignée, Zal'Dry, Être du néant, 
 
 Le jeu lit, pour un jeton, son nom, ses statistiques, ses types et ses mots-clés. Le champ `tir_allie_par_dessus` de la Muraille (les pions de son propriétaire tirent par-dessus) ne se modifie pas dans l'atelier. Les cartes désignent leur jeton par son `id` dans leurs traductions : renommer un jeton ne casse donc aucun effet, mais le texte des cartes qui le citent (et leur champ `invoque_par`) est à revoir ; `appliquer.ts` le signale.
 
-## Créer une carte, une carte Récompense ou un jeton
+## Créer une carte, une carte Récompense, un Empereur ou un jeton
 
-Bouton « Nouvelle carte » (demande de Julian du 11/12/2026) : on choisit ce qu'on crée, un nom, un deck (la couleur de la carte) et, sauf pour un jeton, la catégorie (Pion, Sort, Bâtiment). La fiche s'ouvre ensuite comme pour une carte du jeu. La carte porte l'étiquette « + Nouvelle » ; « Supprimer cette carte » efface son document.
+Bouton « Nouvelle carte » (demande de Julian du 11/12/2026) : on choisit ce qu'on crée, un nom, un deck (la couleur de la carte) et, sauf pour un jeton ou un Empereur, la catégorie (Pion, Sort, Bâtiment). La fiche s'ouvre ensuite comme pour une carte du jeu. La carte porte l'étiquette « + Nouvelle » ; « Supprimer cette carte » efface son document.
 
 | Genre | `id` | Destination au report |
 | --- | --- | --- |
 | Carte d'un deck (`carte`) | `<deck>-<nom>` | `data/cartes/<deck>.json` : le jeu la lit aussitôt. |
-| Carte Récompense (`recompense`) | `recompense-<nom>` | `data/cartes/recompenses.json` (créé au besoin) : le jeu ne le lit pas encore, et il n'est pas dans le CSV. |
+| Carte Récompense (`recompense`) | `recompense-<nom>` | `data/cartes/recompenses.json` (créé au besoin ; le jeu le lit depuis le 12/12/2026 : traduction dans `data/effets/recompenses.json`). Pas dans le CSV. |
+| Empereur (`empereur`, 13/12/2026) | `empereur-<nom>` (sans doubler « empereur » si le nom le contient déjà) | `data/cartes/empereurs.json` : le jeu le lit (traduction dans `data/effets/empereurs.json`, tests dans `tests/empereurs.test.ts`). Pas dans le CSV. Il part de l'Empereur témoin : Épique, 1 ATK, 10 PV, `1 H V D`, « Aucun effet. ». Une capacité « au début de votre tour » d'un Empereur ne joue qu'une fois par tour (voir `CLAUDE.md`, « La carte de l'Empereur »). |
 | Jeton (`jeton`) | `jeton-<nom>` | `data/cartes/jetons.json`. |
 
 L'`id` est formé une fois, à la création, et ne change plus quand on renomme la carte. Le document d'une carte créée porte `nouvelle: true`, son `genre` et tous ses champs (pas seulement ceux qui changent) :
@@ -65,7 +66,7 @@ Les documents `quetes` restent dans la base : c'est là que Julian les relit et 
 
 ## Statistiques
 
-Onglet « Statistiques » (`statistiques.ts`, demande de Julian du 12/12/2026) : une vue d'ensemble des cartes en graphiques, dessinée à partir des cartes telles qu'elles sont dans l'atelier (modifications en attente comprises). Les filtres de l'onglet « Cartes » (recherche, deck, rareté, catégorie) y restent affichés et portent sur tous les graphiques ; jetons et cartes Récompense ne sont pas comptés.
+Onglet « Statistiques » (`statistiques.ts`, demande de Julian du 12/12/2026) : une vue d'ensemble des cartes en graphiques, dessinée à partir des cartes telles qu'elles sont dans l'atelier (modifications en attente comprises). Les filtres de l'onglet « Cartes » (recherche, deck, rareté, catégorie) y restent affichés et portent sur tous les graphiques ; jetons, cartes Récompense et Empereurs ne sont pas comptés.
 
 - Six chiffres en tête : modèles et exemplaires, pions, sorts et bâtiments, coût moyen, ATK et PV moyens d'un pion, cartes hybrides.
 - « Répartition » : modèles par deck, nature et rareté. « Moyennes par deck et par rareté » : coût, ATK et PV.
@@ -77,7 +78,7 @@ Chaque graphique a ses chiffres en tableau (« Voir les chiffres ») et une bull
 
 ## Decks de départ et cartes à revoir
 
-Onglet « Decks de départ » (`decks.ts`, demande de Julian du 12/12/2026) : les six decks de départ du mode « un deck par joueur » (`data/decks-depart.json`, voir `docs/mode-deck-par-joueur.md`), puis la liste des cartes à revoir pour ce mode (`data/mode-deck-a-revoir.json`). `npm run atelier` copie les deux fichiers dans `cartes.json` (`decks_depart`, `a_revoir`).
+Onglet « Decks de départ » (`decks.ts`, demande de Julian du 12/12/2026 ; Empereur de chaque deck depuis le 13/12/2026, champ `empereur`, liste déroulante de la fiche du deck) : les six decks de départ du mode « un deck par joueur » (`data/decks-depart.json`, voir `docs/mode-deck-par-joueur.md`), puis la liste des cartes à revoir pour ce mode (`data/mode-deck-a-revoir.json`). `npm run atelier` copie les deux fichiers dans `cartes.json` (`decks_depart`, `a_revoir`).
 
 - La liste montre chaque deck en plaque : sa divinité, son archétype, ses cartes vedettes (épiques puis rares), sa composition, s'il respecte les règles de construction et combien de ses cartes sont à revoir.
 - Un deck ouvert montre ses cartes par nature (pions, sorts, bâtiments), triées par coût, chacune avec son nombre d'exemplaires, « − » et « + » (le « + » s'arrête à la limite de la rareté : 3 / 2 / 1), un clic pour la voir en grand et la marque « à revoir ». Le champ « Ajouter une carte » cherche dans le nom, l'id, le deck et la catégorie (Entrée ajoute la première). À droite : nom, divinité, archétype, description, plan de jeu, note, puis le bilan (nombre de cartes, 60, exemplaires de trop, composition, courbe de coût, faveurs demandées par divinité et bâtiments qui les produisent). Ces règles viennent de `REGLES_PAR_DEFAUT` du moteur (`tailleDeck`, `exemplairesParRarete`).

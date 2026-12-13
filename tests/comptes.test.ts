@@ -11,7 +11,8 @@ import { basePglite, migrer } from '../src/serveur/base.ts';
 import { Collections } from '../src/serveur/collection.ts';
 import { DecksJoueurs, Sauvegardes } from '../src/serveur/decks.ts';
 import { DECKS_MAX, TAILLE_DECK, codeDeck, etatDeck, lireCodeDeck, lireListe, maxDansDeck } from '../src/moteur/decks-joueur.ts';
-import { CARTES_COLLECTION, limiteExemplaires } from '../src/moteur/collection.ts';
+import { CARTES_COLLECTION, collectionComplete, limiteExemplaires } from '../src/moteur/collection.ts';
+import { EMPEREUR_PAR_DEFAUT } from '../src/moteur/cartes.ts';
 import { DECKS_DEPART } from '../src/moteur/decks-depart.ts';
 import type { Sql } from '../src/serveur/base.ts';
 import { Comptes, hacherMotDePasse, Limiteur, lirePseudo, verifierMotDePasse } from '../src/serveur/comptes.ts';
@@ -263,7 +264,7 @@ describe('Comptes dans les parties, et parties gardées dans la base', () => {
 
   it('applique le schéma une seule fois', async () => {
     await migrer(sql);
-    expect(await sql.requete('SELECT version FROM schema_version')).toEqual([{ version: 3 }]);
+    expect(await sql.requete('SELECT version FROM schema_version')).toEqual([{ version: 4 }]);
   });
 });
 
@@ -334,7 +335,7 @@ describe('Decks du joueur (étape 5)', () => {
   /** Une liste de 60 cartes tirée d'un deck de départ. */
   const listeDe = (i: number) => {
     const d = DECKS_DEPART[i]!;
-    return { nom: `Copie de ${d.nom}`, divinite: d.divinite, cartes: Object.fromEntries(d.cartes.map((c) => [c.id, c.n])) };
+    return { nom: `Copie de ${d.nom}`, empereur: d.empereur ?? EMPEREUR_PAR_DEFAUT, cartes: Object.fromEntries(d.cartes.map((c) => [c.id, c.n])) };
   };
 
   it('garde 6 decks au plus sur le compte, les modifie et les supprime ; un autre compte ne les voit pas', async () => {
@@ -343,11 +344,11 @@ describe('Decks du joueur (étape 5)', () => {
     expect((await n.appel('/api/decks')).corps).toEqual({ decks: [] });
     const ids: number[] = [];
     for (let i = 0; i < DECKS_MAX; i++) {
-      const r = await n.appel('/api/decks', { nom: `Deck ${i}`, divinite: 'hera', cartes: {} });
+      const r = await n.appel('/api/decks', { nom: `Deck ${i}`, empereur: null, cartes: {} });
       expect(r.statut).toBe(201);
       ids.push(r.corps.id);
     }
-    const septieme = await n.appel('/api/decks', { nom: 'De trop', divinite: 'hera', cartes: {} });
+    const septieme = await n.appel('/api/decks', { nom: 'De trop', empereur: null, cartes: {} });
     expect(septieme.statut).toBe(409);
     expect(septieme.corps.raison).toBe('decks_max');
     const modifie = await n.appel(`/api/decks/${ids[0]}`, listeDe(0));
@@ -373,7 +374,8 @@ describe('Decks du joueur (étape 5)', () => {
     expect((await n.appel('/api/decks', { ...l, cartes: { ...l.cartes, [commune]: 4 } })).corps.erreur).toMatch(/3 exemplaires au plus/);
     expect((await n.appel('/api/decks', { ...l, cartes: { inconnue: 1 } })).statut).toBe(400);
     expect((await n.appel('/api/decks', { ...l, cartes: { 'recompense-isunis-la-darpha-perdue': 1 } })).statut).toBe(400);
-    expect((await n.appel('/api/decks', { ...l, divinite: 'universelles' })).statut).toBe(400);
+    expect((await n.appel('/api/decks', { ...l, empereur: 'khim-tay-geolier' })).statut).toBe(400);
+    expect((await n.appel('/api/decks', { ...l, cartes: { [EMPEREUR_PAR_DEFAUT]: 1 } })).statut).toBe(400);
   });
 
   it('enregistre un deck incomplet ou fait de cartes non possédées, mais ne le laisse pas jouer', async () => {
@@ -406,6 +408,10 @@ describe('Decks du joueur (étape 5)', () => {
     expect(etatDeck(l, null)).toMatchObject({ total: 60, jouable: true, raison: null });
     expect(etatDeck({ ...l, cartes: {} }, null)).toMatchObject({ total: 0, jouable: false, raison: '0 carte sur 60' });
     expect(etatDeck(l, {})).toMatchObject({ manque: 60, jouable: false, raison: 'il vous manque 60 cartes' });
+    expect(etatDeck({ ...l, empereur: null }, null)).toMatchObject({ jouable: false, raison: 'choisissez son Empereur' });
+    // L'Empereur témoin est offert à tous : il ne manque jamais.
+    expect(etatDeck(l, collectionComplete())).toMatchObject({ jouable: true, empereurManquant: false });
+    expect(etatDeck(l, {}).empereurManquant).toBe(false);
     const code = await codeDeck(l);
     expect(code).toMatch(/^ERASER1[A-Za-z0-9_-]+$/);
     expect(await lireCodeDeck(`  ${code.slice(0, 30)}\n${code.slice(30)} `)).toEqual({ liste: lireListe(l), ecartees: 0 });

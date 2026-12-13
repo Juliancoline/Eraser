@@ -16,7 +16,7 @@ import { creerPartie } from '../src/moteur/partie.ts';
 import type { Deck, DeckConstruit, IdJoueur } from '../src/moteur/types.ts';
 import { jouerPartieIA } from '../src/simulation/partie.ts';
 
-interface DeckDepart { id: string; nom: string; divinite: Deck; cartes: { id: string; n: number }[] }
+interface DeckDepart { id: string; nom: string; divinite: Deck; empereur?: string; cartes: { id: string; n: number }[] }
 interface Partie {
   a: number; b: number; premier: IdJoueur; vainqueur: IdJoueur | null; tours: number; raison: string; avantage: IdJoueur | null;
   jouees: [string[], string[]]; pv: [number, number]; reserve: [{ po: number; faveurs: number }, { po: number; faveurs: number }];
@@ -25,7 +25,7 @@ interface Partie {
 const DEPART = (JSON.parse(readFileSync(fileURLToPath(new URL('../data/decks-depart.json', import.meta.url)), 'utf8')) as { decks: DeckDepart[] }).decks;
 
 /** Le deck tel que le moteur le reçoit : un id par exemplaire. */
-export const construit = (d: DeckDepart): DeckConstruit => ({ divinite: d.divinite, nom: d.nom, cartes: d.cartes.flatMap((c) => Array<string>(c.n).fill(c.id)) });
+export const construit = (d: DeckDepart): DeckConstruit => ({ divinite: d.divinite, nom: d.nom, ...(d.empereur ? { empereur: d.empereur } : {}), cartes: d.cartes.flatMap((c) => Array<string>(c.n).fill(c.id)) });
 
 const args = process.argv.slice(2);
 const nombres = args.filter((a) => /^\d+$/.test(a)).map(Number);

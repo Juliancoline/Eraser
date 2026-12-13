@@ -8,12 +8,14 @@ import renanda from '../../data/cartes/renanda.json' with { type: 'json' };
 import universelles from '../../data/cartes/universelles.json' with { type: 'json' };
 import recompenses from '../../data/cartes/recompenses.json' with { type: 'json' };
 import jetons from '../../data/cartes/jetons.json' with { type: 'json' };
+import empereurs from '../../data/cartes/empereurs.json' with { type: 'json' };
 import effetsKhimTay from '../../data/effets/khim-tay.json' with { type: 'json' };
 import effetsHera from '../../data/effets/hera.json' with { type: 'json' };
 import effetsFilitus from '../../data/effets/filitus.json' with { type: 'json' };
 import effetsRenanda from '../../data/effets/renanda.json' with { type: 'json' };
 import effetsUniverselles from '../../data/effets/universelles.json' with { type: 'json' };
 import effetsRecompenses from '../../data/effets/recompenses.json' with { type: 'json' };
+import effetsEmpereurs from '../../data/effets/empereurs.json' with { type: 'json' };
 
 import { BRIQUES_IMPLEMENTEES, DECLENCHEURS_IMPLEMENTES, GESTIONNAIRES_IMPLEMENTES } from './implementees.ts';
 import { lireMouvement } from './notation.ts';
@@ -30,6 +32,8 @@ interface CarteExport {
   deck?: string;
   /** Texte d'ambiance, écrit en italique au bas de la carte ; sans effet sur le jeu. */
   ambiance?: string;
+  /** Empereur : possédé par tous les comptes sans avoir à l'obtenir (l'Empereur témoin). */
+  offert_a_tous?: boolean;
 }
 
 interface Traduction { mots_cles?: string[]; capacites?: Capacite[] }
@@ -70,6 +74,7 @@ const TRADUCTIONS: Record<string, Traduction> = {
   ...(effetsRenanda as unknown as Record<string, Traduction>),
   ...(effetsUniverselles as unknown as Record<string, Traduction>),
   ...(effetsRecompenses as unknown as Record<string, Traduction>),
+  ...(effetsEmpereurs as unknown as Record<string, Traduction>),
 };
 
 function lireProduction(traduction: Traduction | undefined): Modele['production'] {
@@ -94,7 +99,7 @@ function lireLargeur(traduction: Traduction | undefined): number {
   return 1;
 }
 
-function construireModele(c: CarteExport, deck: Deck | 'universelles', recompense = false): Modele {
+function construireModele(c: CarteExport, deck: Deck | 'universelles', recompense = false, empereur = false): Modele {
   const traduction = TRADUCTIONS[c.id];
   const coutFaveurs: Modele['coutFaveurs'] = {};
   for (const [d, v] of Object.entries(c.cout_faveurs ?? {})) coutFaveurs[d as Deck] = v === 'X' ? 'X' : Number(v);
@@ -117,6 +122,8 @@ function construireModele(c: CarteExport, deck: Deck | 'universelles', recompens
     ambiance: (c.ambiance ?? '').trim(),
     exemplaires: c.exemplaires ?? (recompense ? 0 : 1),
     recompense,
+    empereur,
+    offert: c.offert_a_tous === true,
     aUnActif: (traduction?.capacites ?? []).some((cap) => cap.declencheur === 'actif'),
     aDesEffets: (traduction?.capacites ?? []).some((cap) => !cap.effets.every((e) =>
       e.brique === 'largeur' || (cap.declencheur === 'debut_tour' && e.brique === 'gagner'))),
@@ -129,20 +136,32 @@ function construireModele(c: CarteExport, deck: Deck | 'universelles', recompens
 
 export const NOMS_DECKS: Record<Deck, string> = { khim_tay: 'Khim Tay', hera: 'Héra', filitus: 'Filitus', renanda: 'Renanda' };
 
-/** Deck d'une carte Récompense, d'après le nom écrit dans son champ « deck » (sinon : universelles). */
+/** Deck d'une carte Récompense ou d'un Empereur, d'après le nom écrit dans son champ « deck » (sinon : universelles). */
 function deckDeRecompense(c: CarteExport): Deck | 'universelles' {
   return DECKS.find((d) => NOMS_DECKS[d] === c.deck) ?? 'universelles';
 }
 
 /**
- * Toutes les cartes jouables : les 224 cartes des decks, puis les cartes Récompense (drapeau « recompense »), qui ne
- * sont dans aucun deck et qu'on n'obtient qu'en terminant une quête (src/moteur/quetes.ts).
+ * Toutes les cartes : les 224 cartes des decks, puis les cartes Récompense (drapeau « recompense »), qui ne
+ * sont dans aucun deck et qu'on n'obtient qu'en terminant une quête (src/moteur/quetes.ts), puis les Empereurs
+ * (drapeau « empereur », catégorie « Empereur »).
  */
 export const MODELES: ReadonlyMap<string, Modele> = new Map([
   ...(Object.keys(EXPORT) as (Deck | 'universelles')[]).flatMap((deck) =>
     EXPORT[deck].map((c) => [c.id, construireModele(c, deck)] as const)),
   ...(recompenses as unknown as CarteExport[]).map((c) => [c.id, construireModele(c, deckDeRecompense(c), true)] as const),
+  ...(empereurs as unknown as CarteExport[]).map((c) => [c.id, construireModele(c, deckDeRecompense(c), false, true)] as const),
 ]);
+
+/**
+ * Les cartes Empereur (data/cartes/empereurs.json, demande de Julian du 13/12/2026) : chaque deck en choisit une,
+ * qui donne ses statistiques, ses mots-clés et ses capacités à ses deux Empereurs (le vrai et le Faux-Empereur, clone
+ * exact). Un Empereur n'est pas dans les 60 cartes du deck et ne se joue pas depuis la main.
+ */
+export const EMPEREURS: readonly Modele[] = [...MODELES.values()].filter((m) => m.empereur);
+
+/** L'Empereur des decks qui n'en nomment pas (parties d'avant les Empereurs-cartes, tests, simulations) : le premier du fichier. */
+export const EMPEREUR_PAR_DEFAUT: string = EMPEREURS[0]!.id;
 
 export const JETONS: ReadonlyMap<string, ModeleJeton> = new Map(
   (jetons as unknown as {

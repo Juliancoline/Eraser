@@ -11,7 +11,7 @@ Règles de la demande de Julian et de ses réponses du 12/12/2026.
 | Point | Règle | Option |
 | --- | --- | --- |
 | Construction | Chaque joueur construit son deck : 60 cartes (de 60 à 80 jusqu'à l'étape 5 du 13/12/2026), 3 exemplaires au plus d'une même carte commune, 2 d'une rare, 1 d'une épique. Aucune autre limite : nombre de divinités, d'épiques ou de cartes universelles libres. | `decksConstruits`, `tailleDeck`, `exemplairesParRarete` |
-| Divinité | À la création du deck, le joueur choisit une divinité. Il gagne 1 faveur de cette divinité au début de chacun de ses tours. Elle donne aussi le dos de ses cartes. | `faveurDiviniteParTour` |
+| Divinité et Empereur | Jusqu'au 13/12/2026, le joueur choisissait une divinité et en gagnait 1 faveur au début de chacun de ses tours. Depuis (demande de Julian), cette faveur est retirée et chaque deck choisit une carte Empereur, hors de ses 60 cartes, dont les capacités la remplacent (voir CLAUDE.md, « La carte de l'Empereur ») ; la divinité se déduit du deck et ne donne plus que le dos des cartes. | `faveurDiviniteParTour: 0`, `DeckConstruit.empereur` |
 | Faveurs à la pioche | Aucune : ni à la pioche du tour, ni à la main de départ. Les autres faveurs viennent des bâtiments et des effets des cartes. | — |
 | Decks | Chaque joueur ne pioche que dans son deck, mélangé au début de la partie. | — |
 | Main de départ | 5 cartes, piochées après le placement des Empereurs. | `cartesDepart: 5` |
@@ -28,7 +28,7 @@ Interface (13/12/2026) : chaque joueur choisit son deck dans le salon (ou les de
 ## Réponses de Julian (12/12/2026)
 
 1. Construction : de 60 à 80 cartes (60 exactement depuis le 13/12/2026) ; 3 exemplaires au plus d'une commune, 2 d'une rare, 1 d'une épique. Rien n'empêche un deck plein d'épiques ou de divinités.
-2. Pas de faveur à la pioche. Le joueur choisit une divinité en créant son deck et en gagne 1 faveur au début de chaque tour.
+2. Pas de faveur à la pioche. Le joueur choisit une divinité en créant son deck et en gagne 1 faveur au début de chaque tour. (Retiré le 13/12/2026 : les Empereurs-cartes remplacent cette faveur.)
 3. Mulligan libre : chaque carte peut être remplacée une seule fois.
 4. Le premier joueur pioche à son premier tour.
 5. Deck vide : fatigue, les Empereurs perdent 1 PV au début du tour.

@@ -124,10 +124,12 @@ export interface Fiche {
 }
 
 export function ficheModele(m: Modele, coutAmelioration = REGLES_PAR_DEFAUT.coutAmelioration): Fiche {
+  // Un Empereur se dessine comme un pion ; un Empereur sans divinité a le cadre d'or des Empereurs.
+  const pion = m.categorie === 'Pion' || m.empereur;
   return {
-    nom: m.nom, famille: m.deck, rarete: m.rarete, categorie: m.categorie, coutDollars: m.coutDollars, coutFaveurs: m.coutFaveurs,
-    atk: m.categorie === 'Pion' ? m.atk : null, pv: m.categorie === 'Sort' ? null : m.pv,
-    deplacement: m.categorie === 'Pion' ? m.deplacement : undefined, portee: m.categorie === 'Pion' ? m.portee : undefined,
+    nom: m.nom, famille: m.empereur && m.deck === 'universelles' ? 'neutre' : m.deck, rarete: m.rarete, categorie: m.categorie, coutDollars: m.coutDollars, coutFaveurs: m.coutFaveurs,
+    atk: pion ? m.atk : null, pv: m.categorie === 'Sort' ? null : m.pv,
+    deplacement: pion ? m.deplacement : undefined, portee: pion ? m.portee : undefined,
     types: m.types, motsCles: m.motsCles, effet: m.effet, ambiance: m.ambiance, largeur: m.largeur,
     ...(m.categorie === 'Bâtiment' ? { coutAmelioration } : {}),
   };
@@ -137,7 +139,8 @@ export function ficheModele(m: Modele, coutAmelioration = REGLES_PAR_DEFAUT.cout
 export function fichePion(p: VuePion, m: Modele | undefined, nomJeton?: string, familleJeton?: Famille, ambianceJeton?: string): Fiche {
   const base = m ? ficheModele(m) : null;
   const atkBase = typeof m?.atk === 'number' ? m.atk : p.atk;
-  let effet = base?.effet ?? (p.empereur ? 'Si votre vrai Empereur est éliminé, vous perdez la partie.' : '');
+  const rappelEmpereur = 'Si votre vrai Empereur est éliminé, vous perdez la partie.';
+  let effet = p.empereur && (!base || /^Aucun effet/.test(base.effet)) ? rappelEmpereur : base?.effet ?? '';
   // Mots-clés gagnés en jeu, absents du texte de la carte.
   const gagnes = p.motsCles.filter((k) => !effet.includes(k));
   if (gagnes.length) effet += `${effet ? '\n' : ''}Passif : ${gagnes.join(', ')}.`;

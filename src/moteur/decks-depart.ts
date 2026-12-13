@@ -9,6 +9,8 @@ export interface DeckDepart {
   id: string;
   nom: string;
   divinite: Deck;
+  /** Carte Empereur du deck (data/cartes/empereurs.json). */
+  empereur?: string;
   archetype?: string;
   description?: string;
   plan?: string;
@@ -21,7 +23,7 @@ export const DECKS_DEPART: readonly DeckDepart[] = (donnees as { decks: DeckDepa
 export function deckDepart(id: string): DeckConstruit {
   const d = DECKS_DEPART.find((x) => x.id === id);
   if (!d) throw new ErreurRegle(`Deck de départ inconnu : ${id}.`);
-  return { nom: d.nom, divinite: d.divinite, cartes: d.cartes.flatMap((c) => Array<string>(c.n).fill(c.id)) };
+  return { nom: d.nom, divinite: d.divinite, cartes: d.cartes.flatMap((c) => Array<string>(c.n).fill(c.id)), ...(d.empereur ? { empereur: d.empereur } : {}) };
 }
 
 /** Decks donnés d'office tant qu'un joueur n'a pas choisi le sien : le premier pour le joueur 1, le deuxième pour le joueur 2. */
@@ -39,5 +41,6 @@ export function lireDeck(brut: unknown): DeckConstruit {
   if (!Array.isArray(d.cartes) || !d.cartes.every((c) => typeof c === 'string')) throw new ErreurRegle('Les cartes du deck sont une liste d\'ids.');
   const nom = typeof d.nom === 'string' ? d.nom.slice(0, 60) : undefined;
   const ref = typeof d.ref === 'string' ? d.ref.slice(0, 40) : undefined;
-  return { cartes: d.cartes as string[], divinite: d.divinite as Deck, ...(nom ? { nom } : {}), ...(ref ? { ref } : {}) };
+  const empereur = typeof d.empereur === 'string' ? d.empereur : undefined;
+  return { cartes: d.cartes as string[], divinite: d.divinite as Deck, ...(nom ? { nom } : {}), ...(ref ? { ref } : {}), ...(empereur ? { empereur } : {}) };
 }

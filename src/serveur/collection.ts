@@ -7,6 +7,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 
 import { ajouterCartes, cartesManquantes, collectionComplete, phraseManquantes } from '../moteur/collection.ts';
 import type { Collection, Possession, Version } from '../moteur/collection.ts';
+import { MODELES } from '../moteur/cartes.ts';
 import { DECKS_DEPART, deckDepart } from '../moteur/decks-depart.ts';
 import type { DeckConstruit } from '../moteur/types.ts';
 import type { Sql } from './base.ts';
@@ -93,7 +94,11 @@ export class Collections {
 
   /** Refuse un deck dont le joueur ne possède pas toutes les cartes, en disant lesquelles manquent. */
   async verifierDeck(compteId: number, deck: DeckConstruit): Promise<void> {
-    const manquantes = cartesManquantes((await this.lire(compteId)).cartes, deck.cartes);
+    const cartes = (await this.lire(compteId)).cartes;
+    const manquantes = cartesManquantes(cartes, deck.cartes);
     if (manquantes.length) throw new ErreurAcces(403, `Ce deck contient des cartes que vous ne possédez pas. ${phraseManquantes(manquantes)}`, 'cartes_manquantes');
+    if (deck.empereur && cartesManquantes(cartes, [deck.empereur]).length) {
+      throw new ErreurAcces(403, `Vous ne possédez pas l'Empereur de ce deck (${MODELES.get(deck.empereur)?.nom ?? deck.empereur}).`, 'cartes_manquantes');
+    }
   }
 }

@@ -14,9 +14,10 @@ const cases = (liste: { x: number; y: number }[]) => liste.map((c) => `${c.x},${
 const erreur = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
 
 describe('Données et notation', () => {
-  it('charge les 224 modèles des decks (et les cartes Récompense, hors des decks) et compose les decks partagés selon les exemplaires', () => {
-    const modeles = [...MODELES.values()];
+  it('charge les 224 modèles des decks (et les cartes Récompense et les Empereurs, hors des decks) et compose les decks partagés selon les exemplaires', () => {
+    const modeles = [...MODELES.values()].filter((m) => !m.empereur);
     expect(modeles.filter((m) => !m.recompense)).toHaveLength(224);
+    expect([...MODELES.values()].filter((m) => m.empereur).every((m) => m.categorie === 'Empereur' && !m.recompense)).toBe(true);
     expect(modeles.filter((m) => m.recompense).length).toBeGreaterThan(0);
     for (const d of ['khim_tay', 'hera', 'filitus', 'renanda'] as const) {
       // Exemplaires de chaque carte du deck (3 / 2 / 1 selon la rareté) et 1 de chaque universelle.

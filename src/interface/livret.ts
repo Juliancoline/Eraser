@@ -90,7 +90,7 @@ function butDuJeu(o: OptionsRegles): ChapitreLivret {
       p('Chaque joueur a deux Empereurs : le vrai et le <b>Faux-Empereur</b>, un leurre identique en tout. Vous seul savez lequel des vôtres est le vrai. Le joueur qui élimine le <b>vrai Empereur adverse</b> gagne la partie. Éliminer le Faux-Empereur ne change rien.'),
       note(phraseDoubleMort(o)),
       titre('Votre deck'),
-      p(`Votre deck compte ${o.tailleDeck.min === o.tailleDeck.max ? o.tailleDeck.min : `de ${o.tailleDeck.min} à ${o.tailleDeck.max}`} cartes, avec au plus ${pl(o.exemplairesParRarete.Commun ?? 3, 'exemplaire')} d'une carte commune, ${o.exemplairesParRarete.Rare ?? 2} d'une rare et ${o.exemplairesParRarete['Épique'] ?? 1} d'une épique. Vous choisissez aussi la <b>divinité</b> de votre deck : elle vous donne ${pl(o.faveurDiviniteParTour, 'faveur')} au début de chacun de vos tours.`),
+      p(`Votre deck compte ${o.tailleDeck.min === o.tailleDeck.max ? o.tailleDeck.min : `de ${o.tailleDeck.min} à ${o.tailleDeck.max}`} cartes, avec au plus ${pl(o.exemplairesParRarete.Commun ?? 3, 'exemplaire')} d'une carte commune, ${o.exemplairesParRarete.Rare ?? 2} d'une rare et ${o.exemplairesParRarete['Épique'] ?? 1} d'une épique.${o.faveurDiviniteParTour ? ` La <b>divinité</b> de votre deck vous donne ${pl(o.faveurDiviniteParTour, 'faveur')} au début de chacun de vos tours.` : ''} Vous choisissez aussi l'<b>Empereur</b> de votre deck, parmi ceux que vous possédez : une carte à part, hors des ${o.tailleDeck.max} cartes (voir « Les Empereurs »).`),
       p('Les cartes viennent de quatre divinités, chacune avec son style de jeu :'),
       tableau(['Divinité', 'Style de jeu'],
         [NOMS_DECKS.khim_tay, 'Contrôle : vision, défausse, cimetière'],
@@ -147,8 +147,10 @@ function deroulement(o: OptionsRegles): ChapitreLivret {
       p("Les joueurs jouent à tour de rôle. Un tour n'est pas découpé en étapes imposées : après son début et la pioche, vous enchaînez vos actions comme vous voulez."),
       titre('Début du tour'),
       liste(
-        `Vous gagnez <b>${dollars(o.gainParTour)}</b> et <b>${pl(o.faveurDiviniteParTour, 'faveur')}</b> de la divinité de votre deck.`,
-        'Les passifs « au début de votre tour » se déclenchent : production des bâtiments, etc.',
+        o.faveurDiviniteParTour
+          ? `Vous gagnez <b>${dollars(o.gainParTour)}</b> et <b>${pl(o.faveurDiviniteParTour, 'faveur')}</b> de la divinité de votre deck.`
+          : `Vous gagnez <b>${dollars(o.gainParTour)}</b>.`,
+        'Les passifs « au début de votre tour » se déclenchent : production des bâtiments, capacité de votre Empereur, etc.',
       ),
       titre('La pioche'),
       p(`${pioche} Elle est décrite au chapitre « Pioche et ressources ».`),
@@ -180,7 +182,7 @@ function piocheEtRessources(o: OptionsRegles): ChapitreLivret {
       titre('Les deux ressources'),
       tableau(['Ressource', 'Vous en gagnez', 'Elle paie'],
         ['Pièces d\'Or (PO)', `+${o.gainParTour} au début de chaque tour ; bâtiments`, 'Bâtiments, améliorations, cartes universelles'],
-        ['Faveurs', `+${o.faveurDiviniteParTour} de la divinité de votre deck au début de chaque tour ; bâtiments`, 'Cartes des quatre divinités']),
+        ['Faveurs', o.faveurDiviniteParTour ? `+${o.faveurDiviniteParTour} de la divinité de votre deck au début de chaque tour ; bâtiments` : 'Bâtiments, certains Empereurs, effets des cartes', 'Cartes des quatre divinités']),
       p(`Il existe une sorte de faveurs par divinité : faveurs ${NOMS_DECKS.khim_tay}, ${NOMS_DECKS.hera}, ${NOMS_DECKS.filitus} et ${NOMS_DECKS.renanda}. Une carte se paie avec les faveurs de sa divinité ; une carte de plusieurs divinités, avec les faveurs de chacune.`),
       p("Les PO et les faveurs non dépensées se conservent d'un tour à l'autre, sans plafond."),
       titre('Piocher par un effet'),
@@ -315,11 +317,14 @@ function lesEmpereurs(o: OptionsRegles): ChapitreLivret {
     sousTitre: 'Deux par joueur, identiques : le vrai et son leurre.',
     blocs: [
       p('Chaque joueur a deux Empereurs : le vrai et le <b>Faux-Empereur</b>. Ils sont identiques en tout.'),
-      tableau(['Caractéristique', 'Valeur'],
+      titre("La carte de l'Empereur"),
+      p(`Chaque deck a un <b>Empereur</b>, une carte que vous choisissez dans l'éditeur parmi celles que vous possédez. Elle n'est pas dans les ${o.tailleDeck.max} cartes du deck et ne se pioche pas : elle donne ses caractéristiques (ATK, PV, déplacement, portée, mots-clés) et ses capacités à vos deux Empereurs. Les Empereurs s'obtiennent comme les autres cartes, à la rareté épique.`),
+      ...(o.empereur ? [tableau(['Caractéristique', 'Valeur'],
         ['ATK', String(o.empereur.atk)],
         ['PV', String(o.empereur.pv)],
         ['Déplacement', majuscule(mouvementEnClair(o.empereur.deplacement))],
-        ['Portée', majuscule(mouvementEnClair(o.empereur.portee))]),
+        ['Portée', majuscule(mouvementEnClair(o.empereur.portee))])] : []),
+      note('Le Faux-Empereur est un clone exact du vrai, capacités comprises. Une capacité « au début de votre tour » ou « à la fin de votre tour » ne joue qu\'une fois par tour, pas une fois par Empereur.'),
       titre('Le vrai et le faux'),
       liste(
         'Au début de la partie, vous placez vos deux Empereurs où vous voulez dans votre zone de déploiement.',

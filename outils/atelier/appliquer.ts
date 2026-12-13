@@ -11,7 +11,8 @@
 // noté avec la même date est sauté, et la page de l'atelier ne le montre plus comme une modification en attente.
 // Un document { id, nouvelle: true, genre, champs } est une carte créée dans l'atelier : « carte » va dans le fichier de
 // son deck, « jeton » dans jetons.json, « recompense » dans data/cartes/recompenses.json (créé au besoin ; le jeu le lit
-// depuis le 12/12/2026 : sa traduction va dans data/effets/recompenses.json ; il n'est pas dans le CSV).
+// depuis le 12/12/2026 : sa traduction va dans data/effets/recompenses.json ; il n'est pas dans le CSV), « empereur » dans
+// data/cartes/empereurs.json (13/12/2026 ; traduction dans data/effets/empereurs.json ; pas dans le CSV non plus).
 // Les fichiers data/cartes/*.json sont mis à jour, puis data/toutes-les-cartes.csv est réécrit à partir d'eux.
 // Le rapport liste les cartes dont l'effet a changé et les cartes ajoutées : leur traduction (data/effets) est à écrire
 // ou à revoir à la main.
@@ -42,7 +43,7 @@ function poser(carte: Carte, k: string, v: unknown): void {
 }
 
 type Carte = Record<string, unknown> & { id: string };
-interface Modif { id: string; champs: Record<string, unknown>; nouvelle?: boolean; genre?: 'carte' | 'recompense' | 'jeton'; modifie_le?: string }
+interface Modif { id: string; champs: Record<string, unknown>; nouvelle?: boolean; genre?: 'carte' | 'recompense' | 'empereur' | 'jeton'; modifie_le?: string }
 const CHEMIN_REPORTEES = `${racine}outils/atelier/reportees.json`;
 /** Les documents déjà reportés dans le jeu : id → date (« modifie_le ») du document reporté. */
 const lireReportees = () => (existsSync(CHEMIN_REPORTEES) ? JSON.parse(readFileSync(CHEMIN_REPORTEES, 'utf8')) : {}) as Record<string, string>;
@@ -70,11 +71,14 @@ function appliquer(tous: Modif[]): void {
   const jetons = lire('jetons');
   // Cartes « Récompense » : un fichier à part, créé à la première récompense.
   const recompenses = existsSync(chemin('recompenses')) ? lire('recompenses') : [];
+  // Cartes Empereur (13/12/2026) : un fichier à part, data/cartes/empereurs.json.
+  const empereurs = existsSync(chemin('empereurs')) ? lire('empereurs') : [];
   const effetsChanges: string[] = [];
   const nomsChanges: string[] = [];
   const ajoutees: string[] = [];
   const recompensesARevoir: string[] = [];
-  const existe = (id: string) => jetons.some((j) => j.id === id) || recompenses.some((c) => c.id === id) || FICHIERS.some((f) => fichiers[f].some((c) => c.id === id));
+  const empereursARevoir: string[] = [];
+  const existe = (id: string) => jetons.some((j) => j.id === id) || recompenses.some((c) => c.id === id) || empereurs.some((c) => c.id === id) || FICHIERS.some((f) => fichiers[f].some((c) => c.id === id));
   for (const m of modifs) {
     // Carte créée dans l'atelier : ajoutée telle quelle, avec les seuls champs connus, dans l'ordre des fichiers.
     if (m.nouvelle && !existe(m.id)) {
@@ -82,12 +86,14 @@ function appliquer(tous: Modif[]): void {
       const inconnus = Object.keys(m.champs).filter((k) => !(genre === 'jeton' ? CHAMPS_JETON : CHAMPS_PERMIS).has(k));
       const carte: Carte = { id: m.id };
       for (const k of genre === 'jeton' ? ORDRE_JETON : ORDRE) if (k in m.champs) poser(carte, k, m.champs[k]);
-      const cible = genre === 'jeton' ? 'jetons' : genre === 'recompense' ? 'recompenses' : FICHIER_DU_DECK[String(carte.deck)];
+      const cible = genre === 'jeton' ? 'jetons' : genre === 'recompense' ? 'recompenses' : genre === 'empereur' ? 'empereurs' : FICHIER_DU_DECK[String(carte.deck)];
       if (!cible) { console.log(`✗ ${m.id} : deck inconnu « ${carte.deck} », carte ignorée.`); continue; }
-      (genre === 'jeton' ? jetons : genre === 'recompense' ? recompenses : fichiers[cible]).push(carte);
+      if (genre === 'empereur') { carte.categorie = 'Empereur'; carte.exemplaires = 0; }
+      (genre === 'jeton' ? jetons : genre === 'recompense' ? recompenses : genre === 'empereur' ? empereurs : fichiers[cible]).push(carte);
       if (genre === 'carte') ajoutees.push(m.id);
       if (genre === 'recompense') recompensesARevoir.push(m.id);
-      console.log(`+ ${carte.nom} (${m.id}) : ${genre === 'jeton' ? 'nouveau jeton' : genre === 'recompense' ? 'nouvelle carte Récompense' : 'nouvelle carte'}, ajoutée à data/cartes/${cible}.json`
+      if (genre === 'empereur') empereursARevoir.push(m.id);
+      console.log(`+ ${carte.nom} (${m.id}) : ${genre === 'jeton' ? 'nouveau jeton' : genre === 'recompense' ? 'nouvelle carte Récompense' : genre === 'empereur' ? 'nouvel Empereur' : 'nouvelle carte'}, ajoutée à data/cartes/${cible}.json`
         + (inconnus.length ? `\n  ? champ(s) inconnu(s) ignoré(s) : ${inconnus.join(', ')}` : ''));
       continue;
     }
@@ -102,6 +108,20 @@ function appliquer(tous: Modif[]): void {
         poser(recompense, k, v);
       }
       console.log(`✓ récompense ${recompense.nom} (${m.id})\n${lignes.join('\n')}`);
+      continue;
+    }
+    // Empereur déjà dans son fichier : mêmes champs qu'une carte ; il n'est pas dans le CSV.
+    const empereur = empereurs.find((c) => c.id === m.id);
+    if (empereur) {
+      const lignes: string[] = [];
+      for (const [k, v] of Object.entries(m.champs)) {
+        if (!CHAMPS_PERMIS.has(k)) { lignes.push(`  ? champ inconnu « ${k} » ignoré`); continue; }
+        if (k === 'categorie' && v !== 'Empereur') { lignes.push(`  ? catégorie « ${String(v)} » ignorée : un Empereur reste un Empereur`); continue; }
+        lignes.push(`  ${k} : ${JSON.stringify(empereur[k])} → ${JSON.stringify(v)}`);
+        if (k === 'effet' && empereur[k] !== v) empereursARevoir.push(m.id);
+        poser(empereur, k, v);
+      }
+      console.log(`✓ Empereur ${empereur.nom} (${m.id})\n${lignes.join('\n')}`);
       continue;
     }
     // Jeton : son propre fichier, ses propres champs, et il n'est pas dans le CSV.
@@ -139,12 +159,17 @@ function appliquer(tous: Modif[]): void {
   for (const f of FICHIERS) ecrire(f, fichiers[f]);
   ecrire('jetons', jetons);
   if (recompenses.length) ecrire('recompenses', recompenses);
+  if (empereurs.length) ecrire('empereurs', empereurs);
   ecrireCsv();
   for (const m of modifs) if (m.modifie_le) reportees[m.id] = m.modifie_le;
   writeFileSync(CHEMIN_REPORTEES, `${JSON.stringify(Object.fromEntries(Object.entries(reportees).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`);
   console.log(`\n${modifs.length} carte(s) traitée(s) ; data/cartes, data/toutes-les-cartes.csv et outils/atelier/reportees.json mis à jour.`);
   if (nomsChanges.length) console.log(`Jeton renommé (${nomsChanges.join(' ; ')}) : revoir le texte des cartes qui le citent et leur champ invoque_par.`);
   if (effetsChanges.length) console.log(`Effet changé, traduction à revoir dans data/effets : ${effetsChanges.join(', ')}`);
+  if (empereursARevoir.length) {
+    console.log(`Empereur créé ou changé : ${[...new Set(empereursARevoir)].join(', ')}. Le jeu le lit : écrire ou revoir sa traduction dans`
+      + ' data/effets/empereurs.json (« au début de votre tour » ne joue qu\'une fois par tour, voir derive.ts) et ses tests dans tests/empereurs.test.ts.');
+  }
   if (recompensesARevoir.length) {
     console.log(`Carte Récompense créée ou changée : ${[...new Set(recompensesARevoir)].join(', ')}. Le jeu la lit : écrire ou revoir sa traduction dans`
       + ' data/effets/recompenses.json (texte selon « Rédaction des cartes ») et son test dans tests/cartes/recompenses.test.ts.');
@@ -170,7 +195,7 @@ function ecrireQuetes(quetes: { id: string }[]): void {
  * remplacé, un deck créé est ajouté à la fin. Chaque document reporté est noté dans reportees.json sous « decks/<id> »,
  * comme les cartes. Les decks sont ensuite vérifiés par tests/deck-par-joueur.test.ts (taille, exemplaires, ids).
  */
-function ecrireDecks(docs: { id: string; nom?: string; divinite?: string; archetype?: string; description?: string; plan?: string; note?: string; cartes?: { id: string; n: number }[]; modifie_le?: string }[]): void {
+function ecrireDecks(docs: { id: string; nom?: string; divinite?: string; empereur?: string; archetype?: string; description?: string; plan?: string; note?: string; cartes?: { id: string; n: number }[]; modifie_le?: string }[]): void {
   const chemin = `${racine}data/decks-depart.json`;
   const fichier = JSON.parse(readFileSync(chemin, 'utf8')) as { decks: Record<string, unknown>[] };
   const reportees = lireReportees();
@@ -178,7 +203,7 @@ function ecrireDecks(docs: { id: string; nom?: string; divinite?: string; archet
   for (const d of docs) {
     if (d.modifie_le && reportees[`decks/${d.id}`] === d.modifie_le) { console.log(`Deck ${d.id} : déjà reporté, sauté.`); continue; }
     const propre = {
-      id: d.id, nom: (d.nom ?? '').trim(), divinite: d.divinite, archetype: (d.archetype ?? '').trim(), description: (d.description ?? '').trim(), plan: (d.plan ?? '').trim(),
+      id: d.id, nom: (d.nom ?? '').trim(), divinite: d.divinite, ...((d.empereur ?? '').trim() ? { empereur: d.empereur!.trim() } : { empereur: 'empereur-temoin' }), archetype: (d.archetype ?? '').trim(), description: (d.description ?? '').trim(), plan: (d.plan ?? '').trim(),
       ...((d.note ?? '').trim() ? { note: d.note!.trim() } : {}),
       cartes: (d.cartes ?? []).filter((c) => c.n > 0).map((c) => ({ id: c.id, n: c.n })),
     };

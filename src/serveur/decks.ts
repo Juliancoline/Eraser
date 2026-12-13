@@ -6,7 +6,7 @@
 // - Sauvegardes : ses parties « Jouer seul » (graine, options, actions) : celle en cours, et ses points de sauvegarde.
 
 import { DECKS_DEPART, deckDepart } from '../moteur/decks-depart.ts';
-import { DECKS_MAX, deckDeListe, etatDeck, lireListe } from '../moteur/decks-joueur.ts';
+import { DECKS_MAX, deckDeListe, diviniteDuDeck, estEmpereur, etatDeck, lireListe } from '../moteur/decks-joueur.ts';
 import type { DeckJoueur, ListeDeck } from '../moteur/decks-joueur.ts';
 import { ErreurRegle } from '../moteur/types.ts';
 import type { DeckConstruit } from '../moteur/types.ts';
@@ -14,7 +14,7 @@ import type { Sql } from './base.ts';
 import type { Collections } from './collection.ts';
 import { ErreurAcces } from './parties.ts';
 
-interface LigneDeck { id: number; nom: string; divinite: string; cartes: unknown; modifie_le: Date | string }
+interface LigneDeck { id: number; nom: string; empereur: string | null; cartes: unknown; modifie_le: Date | string }
 
 const json = (v: unknown) => (typeof v === 'string' ? JSON.parse(v) : v);
 const date = (v: Date | string) => (v instanceof Date ? v.toISOString() : String(v));
@@ -37,8 +37,9 @@ export class DecksJoueurs {
   }
 
   async lister(compteId: number): Promise<DeckJoueur[]> {
-    const lignes = await this.sql.requete<LigneDeck>('SELECT id, nom, divinite, cartes, modifie_le FROM decks WHERE compte_id = $1 ORDER BY id', [compteId]);
-    return lignes.map((l) => ({ id: l.id, nom: l.nom, divinite: l.divinite, cartes: json(l.cartes), modifieLe: date(l.modifie_le) }) as DeckJoueur);
+    const lignes = await this.sql.requete<LigneDeck>('SELECT id, nom, empereur, cartes, modifie_le FROM decks WHERE compte_id = $1 ORDER BY id', [compteId]);
+    // Un Empereur retiré du jeu depuis : le deck n'en a plus (il est grisé jusqu'à ce qu'on en choisisse un).
+    return lignes.map((l) => ({ id: l.id, nom: l.nom, empereur: estEmpereur(l.empereur) ? l.empereur : null, cartes: json(l.cartes), modifieLe: date(l.modifie_le) }));
   }
 
   /** Un nouveau deck (vide, copie d'un deck de départ ou d'un code), dans la limite de 6. */
@@ -46,10 +47,10 @@ export class DecksJoueurs {
     const l = lire(brut);
     // La limite est dans la requête : deux créations rapprochées ne font pas un 7e deck.
     const [ligne] = await this.sql.requete<LigneDeck>(
-      `INSERT INTO decks (compte_id, nom, divinite, cartes)
-       SELECT $1, $2, $3, $4 WHERE (SELECT count(*) FROM decks WHERE compte_id = $1) < ${DECKS_MAX}
-       RETURNING id, nom, divinite, cartes, modifie_le`,
-      [compteId, l.nom, l.divinite, JSON.stringify(l.cartes)],
+      `INSERT INTO decks (compte_id, nom, divinite, empereur, cartes)
+       SELECT $1, $2, $3, $4, $5 WHERE (SELECT count(*) FROM decks WHERE compte_id = $1) < ${DECKS_MAX}
+       RETURNING id, nom, empereur, cartes, modifie_le`,
+      [compteId, l.nom, diviniteDuDeck(l), l.empereur, JSON.stringify(l.cartes)],
     );
     if (!ligne) throw new ErreurAcces(409, `Vous avez déjà ${DECKS_MAX} decks : supprimez-en un pour en créer un autre.`, 'decks_max');
     return { id: ligne.id, ...l, modifieLe: date(ligne.modifie_le) };
@@ -58,9 +59,9 @@ export class DecksJoueurs {
   async modifier(compteId: number, id: number, brut: unknown): Promise<DeckJoueur> {
     const l = lire(brut);
     const [ligne] = await this.sql.requete<LigneDeck>(
-      `UPDATE decks SET nom = $3, divinite = $4, cartes = $5, modifie_le = now() WHERE id = $2 AND compte_id = $1
+      `UPDATE decks SET nom = $3, divinite = $4, empereur = $5, cartes = $6, modifie_le = now() WHERE id = $2 AND compte_id = $1
        RETURNING id, modifie_le`,
-      [compteId, id, l.nom, l.divinite, JSON.stringify(l.cartes)],
+      [compteId, id, l.nom, diviniteDuDeck(l), l.empereur, JSON.stringify(l.cartes)],
     );
     if (!ligne) throw new ErreurAcces(404, 'Ce deck n\'existe plus.');
     return { id, ...l, modifieLe: date(ligne.modifie_le) };
