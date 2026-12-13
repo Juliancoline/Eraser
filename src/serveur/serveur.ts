@@ -12,6 +12,7 @@
 //                      Sans elle : le domaine donné par Railway (RAILWAY_PUBLIC_DOMAIN) ou Render, sinon localhost.
 //   RESEND_API_KEY     clé de Resend ; sans elle, les e-mails sont écrits dans le journal au lieu de partir
 //   COURRIEL_EXPEDITEUR  expéditeur des e-mails, par exemple « ERASER <ne-pas-repondre@mon-domaine.fr> »
+//   CODE_TESTEUR       code secret qui donne toutes les cartes à un compte (« Mon compte ») ; sans lui, aucun code ne marche
 
 import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
@@ -19,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 import { creerApplication } from './application.ts';
 import { ouvrirBase } from './base.ts';
+import { Collections } from './collection.ts';
 import { Comptes } from './comptes.ts';
 import { expediteurJournal, expediteurResend } from './courriel.ts';
 import { Parties } from './parties.ts';
@@ -40,8 +42,9 @@ const expediteur = env.RESEND_API_KEY
   ? expediteurResend(env.RESEND_API_KEY, env.COURRIEL_EXPEDITEUR ?? 'ERASER <onboarding@resend.dev>')
   : expediteurJournal;
 const comptes = new Comptes(sql, expediteur, adresse);
+const collections = new Collections(sql, env.CODE_TESTEUR);
 
-const serveur = createServer(creerApplication({ parties, comptes, dossierPage: join(racine, 'dist'), cookieSecurise: adresse.startsWith('https://') }));
+const serveur = createServer(creerApplication({ parties, comptes, collections, dossierPage: join(racine, 'dist'), cookieSecurise: adresse.startsWith('https://') }));
 
 serveur.listen(port, () => {
   console.log(`ERASER : serveur prêt sur le port ${port}, adresse ${adresse} (base ${sql.genre}, ${parties.nombre} partie(s) chargée(s), e-mails ${env.RESEND_API_KEY ? 'par Resend' : 'dans le journal'}).`);

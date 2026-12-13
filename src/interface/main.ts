@@ -25,7 +25,7 @@ import { ajusterTextes, carteHtml, dosHtml, echapper, famillesCadre, ficheModele
 import { animerChangements, prendreInstantane } from './animations.ts';
 import type { Instantane } from './animations.ts';
 import { iconeDivinite, iconeQuete, MARQUE_INFECTION, MARQUE_PIEGE, iconeRessource, imageDeFond, installerDessins, jetonBatiment, jetonPion, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
-import { demarrerComptes } from './compte.ts';
+import { demarrerComptes, sessionPerdue } from './compte.ts';
 import { allerA, apresRenduEcran, clicEcran, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran, soumissionEcran } from './ecrans.ts';
 import type { ContexteEcrans, DonneesFin, DonneesSalon } from './ecrans.ts';
 import { reglages } from './options.ts';
@@ -139,6 +139,8 @@ function notifier(texte: string): void {
 async function requete<T>(chemin: string, corps: unknown = {}): Promise<T> {
   const r = await fetch(chemin, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
   const donnees = await r.json().catch(() => ({}));
+  // Session close (expirée, ou fermée depuis un autre appareil) : retour à la connexion, hors d'une partie en cours.
+  if (r.status === 401 && !session) sessionPerdue();
   if (!r.ok) throw new Error(donnees.erreur ?? `Erreur ${r.status}`);
   return donnees as T;
 }
@@ -3611,10 +3613,29 @@ installerDessins();
 document.documentElement.style.setProperty('--plateau', imageDeFond(plateauSvg()));
 
 const parametres = new URLSearchParams(location.search);
-// Compte connecté, et liens reçus par e-mail (confirmation, nouveau mot de passe) ; une partie ouverte ne se redessine pas.
-demarrerComptes(parametres, { rerendre: () => { if (!session) rendre(); }, annoncer: notifier });
-const codeUrl = parametres.get('partie');
+// Lien d'invitation ouvert sans compte : il est gardé (un jour) le temps que l'invité crée son compte et confirme son
+// adresse, car le lien de l'e-mail de confirmation rouvre la page sans lui.
+const CLE_PARTIE_ATTENDUE = 'eraser:partie-attendue';
+if (parametres.get('partie')) localStorage.setItem(CLE_PARTIE_ATTENDUE, JSON.stringify({ code: parametres.get('partie'), le: Date.now() }));
+function partieAttendue(): string | null {
+  try {
+    const d = JSON.parse(localStorage.getItem(CLE_PARTIE_ATTENDUE) ?? 'null') as { code?: string; le?: number } | null;
+    return d?.code && Date.now() - (d.le ?? 0) < 24 * 3600_000 ? d.code : null;
+  } catch { return null; }
+}
+const codeUrl = partieAttendue();
 const sauvegarde = parametres.has('local') ? sauvegardeLocale() : null;
-if (sauvegarde) demarrerLocal(sauvegarde);
-else if (codeUrl) ouvrir(codeUrl.toUpperCase());
-else rendre();
+// Un compte est obligatoire pour jouer : la page montre d'abord la connexion (ou le chargement), et n'ouvre le lien
+// de partie reçu, ou la partie locale en cours, qu'une fois le joueur connecté et sa collection chargée. Les liens
+// reçus par e-mail (confirmation, nouveau mot de passe) sont suivis aussi ; une partie ouverte ne se redessine pas.
+demarrerComptes(parametres, {
+  rerendre: () => { if (!session) rendre(); },
+  annoncer: notifier,
+  quandPret: () => {
+    localStorage.removeItem(CLE_PARTIE_ATTENDUE);
+    if (session) return;
+    if (sauvegarde) demarrerLocal(sauvegarde);
+    else if (codeUrl) void ouvrir(codeUrl.toUpperCase());
+  },
+});
+rendre();

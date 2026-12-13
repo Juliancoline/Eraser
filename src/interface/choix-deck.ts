@@ -1,6 +1,8 @@
 // Choix du deck avant une partie (étape 2 du passage au jeu en decks construits, accord de Julian du 12/12/2026) :
-// un des six decks de départ, ou le « deck libre », outil de test où l'on met n'importe quelles cartes, sans limite de
-// taille ni d'exemplaires. Le deck libre et les choix de « Jouer seul » sont gardés dans le navigateur.
+// un des six decks de départ, ou le « deck libre », outil de test sans limite de taille. Depuis la Collection
+// (étape 4, 13/12/2026), on ne joue que les cartes qu'on possède : un deck de départ dont il manque des cartes est
+// grisé, et le deck libre ne prend que les cartes de la collection, au nombre possédé (ma-collection.ts ; le serveur
+// le vérifie aussi). Le deck libre et les choix de « Jouer seul » sont gardés dans le navigateur.
 // Ce fichier rend le sélecteur (salon, « Jouer seul ») et l'éditeur du deck libre, et traite leurs clics et saisies ;
 // main.ts envoie au serveur le deck choisi dans le salon.
 
@@ -10,6 +12,7 @@ import { DECKS } from '../moteur/types.ts';
 import type { Deck, DeckConstruit, Modele } from '../moteur/types.ts';
 import { echapper } from './carte.ts';
 import { iconeDivinite, iconeRarete } from './dessin.ts';
+import { collectionChargee, manquesDepart, possedees } from './ma-collection.ts';
 
 /** Valeur d'un choix : l'id d'un deck de départ, ou « libre ». */
 export type ChoixDeck = string;
@@ -35,12 +38,32 @@ if (!Array.isArray(seul) || seul.length !== 2) seul = parDefaut;
 
 const sauverLibre = () => localStorage.setItem(CLE_LIBRE, JSON.stringify(libre));
 
+/** Ramène le deck libre aux cartes de la collection, au nombre possédé (rien à faire tant qu'elle n'est pas chargée). */
+function limiterLibre(): void {
+  if (!collectionChargee()) return;
+  let change = false;
+  for (const [id, n] of Object.entries(libre.cartes)) {
+    const max = possedees(id);
+    if (n <= max) continue;
+    if (max) libre.cartes[id] = max; else delete libre.cartes[id];
+    change = true;
+  }
+  if (change) sauverLibre();
+}
+
+/** Un choix jouable avec la collection : le deck libre, ou un deck de départ dont on a toutes les cartes. */
+const disponible = (choix: ChoixDeck): boolean => choix === LIBRE || (DECKS_DEPART.some((d) => d.id === choix) && manquesDepart(choix) === 0);
+
+/** Le premier deck de départ jouable (celui que le joueur a reçu), sinon le deck libre. */
+const premierDisponible = (): ChoixDeck => DECKS_DEPART.find((d) => disponible(d.id))?.id ?? LIBRE;
+
 /** Nombre de cartes du deck libre. */
-export const tailleLibre = (): number => Object.values(libre.cartes).reduce((s, n) => s + n, 0);
+export const tailleLibre = (): number => { limiterLibre(); return Object.values(libre.cartes).reduce((s, n) => s + n, 0); };
 
 /** Le deck à envoyer au moteur pour ce choix. */
 export function deckPourChoix(choix: ChoixDeck): DeckConstruit | { depart: string } {
   if (choix !== LIBRE) return { depart: choix };
+  limiterLibre();
   return { nom: NOM_LIBRE, divinite: libre.divinite, libre: true, cartes: Object.entries(libre.cartes).flatMap(([id, n]) => Array<string>(n).fill(id)) };
 }
 
@@ -53,7 +76,7 @@ export function deckComplet(choix: ChoixDeck): DeckConstruit {
 }
 
 /** Choix des deux decks de « Jouer seul » (gardé dans le navigateur). */
-export const decksSeul = (): [ChoixDeck, ChoixDeck] => [...seul] as [ChoixDeck, ChoixDeck];
+export const decksSeul = (): [ChoixDeck, ChoixDeck] => seul.map((c) => (disponible(c) ? c : premierDisponible())) as [ChoixDeck, ChoixDeck];
 
 /** Le choix qui correspond à un deck d'une partie (par son nom ou sa nature). */
 export function choixDe(d: DeckConstruit | null | undefined): ChoixDeck | null {
@@ -69,15 +92,21 @@ export function choixDe(d: DeckConstruit | null | undefined): ChoixDeck | null {
  * « seul-1 », « salon ») ; actuel est le choix en cours.
  */
 export function selecteurDeck(o: { cle: string; actuel: ChoixDeck | null; desactive?: boolean }): string {
-  const plaque = (id: ChoixDeck, divinite: Deck, nom: string, detail: string, info: string) => `<button type="button" class="choix-deck-plaque deck-${divinite}"
-      data-action="choisir-deck" data-cle="${o.cle}" data-deck="${id}" aria-pressed="${o.actuel === id}"${o.desactive ? ' disabled' : ''} title="${echapper(info)}">
+  const plaque = (id: ChoixDeck, divinite: Deck, nom: string, detail: string, info: string, manque = 0) => `<button type="button" class="choix-deck-plaque deck-${divinite}${manque ? ' incomplet' : ''}"
+      data-action="choisir-deck" data-cle="${o.cle}" data-deck="${id}" aria-pressed="${o.actuel === id}"${o.desactive || manque ? ' disabled' : ''} title="${echapper(info)}">
       ${iconeDivinite(divinite, undefined, undefined, 'choix-deck-sceau')}
       <span class="choix-deck-nom">${echapper(nom)}</span><span class="choix-deck-detail">${echapper(detail)}</span>
     </button>`;
-  const departs = DECKS_DEPART.map((d) => plaque(d.id, d.divinite, d.nom, d.archetype ?? NOMS_DECKS[d.divinite], `${d.description ?? ''}${d.plan ? `\n\n${d.plan}` : ''}`));
+  const departs = DECKS_DEPART.map((d) => {
+    const manque = manquesDepart(d.id);
+    const info = `${d.description ?? ''}${d.plan ? `\n\n${d.plan}` : ''}`;
+    return manque
+      ? plaque(d.id, d.divinite, d.nom, `manque ${manque} carte${manque > 1 ? 's' : ''}`, `${info}\n\nCe deck contient des cartes que vous ne possédez pas : ${manque} exemplaire${manque > 1 ? 's' : ''} vous manque${manque > 1 ? 'nt' : ''}.`, manque)
+      : plaque(d.id, d.divinite, d.nom, d.archetype ?? NOMS_DECKS[d.divinite], info);
+  });
   const n = tailleLibre();
   const libreHtml = plaque(LIBRE, libre.divinite, NOM_LIBRE, n ? `${n} carte${n > 1 ? 's' : ''} · test` : 'vide : ouvrez-le pour le remplir',
-    'Outil de test : n\'importe quelles cartes, sans limite de taille ni d\'exemplaires.');
+    'Outil de test : les cartes de votre collection, sans limite de taille.');
   return `<div class="choix-deck" role="group">${departs.join('')}${libreHtml}
     <button type="button" class="puce choix-deck-editer" data-action="ouvrir-deck-libre"${o.desactive ? ' disabled' : ''}>Modifier le deck libre</button></div>`;
 }
@@ -110,7 +139,8 @@ const normaliser = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLo
 
 function resultats(): Modele[] {
   const q = normaliser(recherche.trim());
-  const toutes = [...MODELES.values()].filter((m) => !m.recompense);
+  // Seulement les cartes de la collection.
+  const toutes = [...MODELES.values()].filter((m) => !m.recompense && possedees(m.id) > 0);
   const trouvees = q ? toutes.filter((m) => normaliser(`${m.nom} ${famille(m)} ${m.categorie} ${m.rarete} ${m.types.join(' ')}`).includes(q)) : toutes;
   return trouvees.sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).slice(0, 80);
 }
@@ -118,27 +148,33 @@ function resultats(): Modele[] {
 /** L'éditeur du deck libre, par-dessus l'écran : divinité, recherche et ajout des cartes, liste du deck. */
 export function rendreEditeurDeckLibre(): string {
   if (!editeurOuvert) return '';
+  limiterLibre();
+  /** « + » : grisé quand tous les exemplaires possédés sont déjà dans le deck. */
+  const ajouter = (m: Modele, libelle: string) => {
+    const plein = (libre.cartes[m.id] ?? 0) >= possedees(m.id);
+    return `<button type="button" class="puce" data-action="deck-libre-ajouter" data-id="${m.id}" aria-label="${libelle}"${plein ? ' disabled title="Tous vos exemplaires sont dans le deck."' : ''}>+</button>`;
+  };
   const ligneResultat = (m: Modele) => `<li class="deck-libre-ligne deck-${m.deck}">
       ${iconeRarete(m.rarete)}<span class="deck-libre-nom">${echapper(m.nom)}</span>
-      <span class="meta">${famille(m)} · ${m.categorie.toLowerCase()} · ${coutCourt(m)}</span>
-      <button type="button" class="puce" data-action="deck-libre-ajouter" data-id="${m.id}" aria-label="Ajouter ${echapper(m.nom)}">+</button></li>`;
+      <span class="meta">${famille(m)} · ${m.categorie.toLowerCase()} · ${coutCourt(m)} · ${libre.cartes[m.id] ?? 0}/${possedees(m.id)}</span>
+      ${ajouter(m, `Ajouter ${echapper(m.nom)}`)}</li>`;
   const contenu = Object.entries(libre.cartes).map(([id, n]) => ({ m: MODELES.get(id)!, n }))
     .sort((a, b) => a.m.categorie.localeCompare(b.m.categorie, 'fr') || RANG_RARETE[a.m.rarete]! - RANG_RARETE[b.m.rarete]! || a.m.nom.localeCompare(b.m.nom, 'fr'));
   const ligneDeck = ({ m, n }: { m: Modele; n: number }) => `<li class="deck-libre-ligne deck-${m.deck}">
       <b class="deck-libre-nombre">${n}×</b><span class="deck-libre-nom">${echapper(m.nom)}</span><span class="meta">${m.categorie.toLowerCase()}</span>
       <button type="button" class="puce" data-action="deck-libre-retirer" data-id="${m.id}" aria-label="Retirer un exemplaire de ${echapper(m.nom)}">−</button>
-      <button type="button" class="puce" data-action="deck-libre-ajouter" data-id="${m.id}" aria-label="Ajouter un exemplaire de ${echapper(m.nom)}">+</button></li>`;
+      ${ajouter(m, `Ajouter un exemplaire de ${echapper(m.nom)}`)}</li>`;
   const n = tailleLibre();
   return `<div class="deck-libre-fond" data-action="fermer-deck-libre"><section class="plaque deck-libre" role="dialog" aria-label="${NOM_LIBRE}">
     <header class="deck-libre-entete">
       <h2>${NOM_LIBRE}</h2>
-      <p class="meta">Outil de test : n'importe quelles cartes, en n'importe quel nombre. La divinité donne 1 faveur au début de chaque tour et le dos des cartes.</p>
+      <p class="meta">Outil de test : les cartes de votre collection, sans limite de taille, jusqu'au nombre d'exemplaires que vous possédez (le « n/m » de chaque carte). La divinité donne 1 faveur au début de chaque tour et le dos des cartes.</p>
       <div class="deck-libre-divinites" role="group" aria-label="Divinité du deck">${DECKS.map((d) => `<button type="button" class="puce deck-${d}" data-action="deck-libre-divinite" data-deck="${d}" aria-pressed="${libre.divinite === d}">${iconeDivinite(d, undefined, undefined, 'choix-deck-sceau')} ${NOMS_DECKS[d]}</button>`).join('')}</div>
     </header>
     <div class="deck-libre-corps">
       <div class="deck-libre-colonne">
         <input class="deck-libre-champ" type="search" placeholder="Chercher une carte (nom, divinité, type…)" value="${echapper(recherche)}" data-champ="deck-libre-recherche" aria-label="Chercher une carte">
-        <ul class="deck-libre-liste">${resultats().map(ligneResultat).join('') || '<li class="meta">Aucune carte trouvée.</li>'}</ul>
+        <ul class="deck-libre-liste">${resultats().map(ligneResultat).join('') || '<li class="meta">Aucune carte de votre collection ne correspond.</li>'}</ul>
       </div>
       <div class="deck-libre-colonne">
         <div class="deck-libre-total"><span class="sur-titre">Dans le deck : ${n} carte${n > 1 ? 's' : ''}</span>
@@ -181,7 +217,7 @@ export function clicChoixDeck(el: HTMLElement, cible: EventTarget | null, rerend
       if (DECKS.includes(d.deck as Deck)) { libre.divinite = d.deck as Deck; sauverLibre(); }
       curseur = null; rerendre(); return true;
     case 'deck-libre-ajouter':
-      if (d.id && MODELES.has(d.id)) { libre.cartes[d.id] = (libre.cartes[d.id] ?? 0) + 1; sauverLibre(); }
+      if (d.id && MODELES.has(d.id) && (libre.cartes[d.id] ?? 0) < possedees(d.id)) { libre.cartes[d.id] = (libre.cartes[d.id] ?? 0) + 1; sauverLibre(); }
       curseur = null; rerendre(); return true;
     case 'deck-libre-retirer':
       if (d.id && libre.cartes[d.id]) { libre.cartes[d.id]! -= 1; if (!libre.cartes[d.id]) delete libre.cartes[d.id]; sauverLibre(); }
@@ -206,7 +242,9 @@ export function saisieChoixDeck(ev: Event, rerendre: () => void): boolean {
   if (cible instanceof HTMLSelectElement && cible.dataset.champ === 'deck-libre-depart' && ev.type === 'change') {
     const dep = DECKS_DEPART.find((x) => x.id === cible.value);
     if (dep) {
+      // Copie limitée à ce que le joueur possède.
       libre = { divinite: dep.divinite, cartes: Object.fromEntries(dep.cartes.map((c) => [c.id, c.n])) };
+      limiterLibre();
       sauverLibre();
     }
     curseur = null;

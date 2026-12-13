@@ -1,6 +1,7 @@
 // Écrans hors partie, selon la direction artistique « encre et parchemin » (docs/direction-artistique, maquettes 16 à
-// 22) : menu principal, jouer seul, salon d'une partie en ligne, rejoindre, fin de partie, bibliothèque des cartes,
-// livret de règles, options ; les écrans de compte (connexion, inscription…) viennent de compte.ts. Ce fichier rend du HTML et tient l'état propre à ces écrans (écran courant, filtres de
+// 22) : menu principal, jouer seul, salon d'une partie en ligne, rejoindre, fin de partie, Collection (l'ancienne
+// bibliothèque des cartes, avec ce que le joueur possède), livret de règles, options ; les écrans de compte
+// (connexion, inscription, choix du deck de départ…) viennent de compte.ts, qui impose la connexion avant tout. Ce fichier rend du HTML et tient l'état propre à ces écrans (écran courant, filtres de
 // la bibliothèque, chapitre du livret, code en cours de saisie) ; main.ts l'insère dans la page et lui transmet les
 // clics et les saisies. Les actions qui touchent la partie (créer, rejoindre, charger…) sont seulement émises ici,
 // par un attribut data-action que main.ts traite. Style : ecrans.css.
@@ -18,7 +19,8 @@ import {
 import type { ChoixDeck } from './choix-deck.ts';
 import { chapitresLivret, REGLES_MOTS_CLES } from './livret.ts';
 import type { BlocLivret } from './livret.ts';
-import { clicCompte, ECRANS_COMPTE, lienMenuCompte, oublierNote, rendreEcranCompte, soumissionCompte } from './compte.ts';
+import { clicCompte, ECRANS_COMPTE, ecranImpose, lienMenuCompte, oublierNote, rendreEcranCompte, soumissionCompte } from './compte.ts';
+import { bilanCollection, possedees } from './ma-collection.ts';
 import type { EcranCompte } from './compte.ts';
 import { reglages, regler, VITESSES } from './options.ts';
 import { ZOOM_MAX, ZOOM_MIN, zoomActuel } from './zoom.ts';
@@ -179,7 +181,7 @@ const pluriel = (n: number, mot: string, pl = `${mot}s`) => `${n} ${n > 1 ? pl :
 function ecranMenu(ctx: ContexteEcrans): string {
   const entrees: [string, string, Ecran | null][] = [
     ['Créer une partie', 'creer', null], ['Rejoindre une partie', 'ecran', 'rejoindre'], ['Jouer seul (test)', 'ecran', 'jouer-seul'],
-    ['Bibliothèque des cartes', 'ecran', 'bibliotheque'], ['Règles du jeu', 'ecran', 'regles'], ['Options', 'ecran', 'options'],
+    ['Collection', 'ecran', 'bibliotheque'], ['Règles du jeu', 'ecran', 'regles'], ['Options', 'ecran', 'options'],
   ];
   return cadre('menu', `<main class="ecran-contenu menu">
     <header class="menu-entete">
@@ -448,6 +450,8 @@ const biblio = {
   croissant: true,
   visibles: LOT,
   defilement: 0,
+  /** Case « Seulement mes cartes » : ne montrer que les cartes possédées. */
+  miennes: false,
 };
 
 const nomFamille = (f: FamilleCarte) => (f === 'universelles' ? 'Universelles' : NOMS_DECKS[f]);
@@ -508,6 +512,7 @@ function resultatsBiblio(): Modele[] {
   const mots = sansAccents(biblio.recherche).split(/\s+/).filter(Boolean);
   const f = biblio.filtres;
   return CARTES_BIBLIO.filter((m) => {
+    if (biblio.miennes && !possedees(m.id)) return false;
     if (f.divinite.size && !famillesDe(m).some((d) => f.divinite.has(d))) return false;
     if (f.type.size && !f.type.has(m.categorie)) return false;
     if (f.rarete.size && !f.rarete.has(m.rarete)) return false;
@@ -519,14 +524,26 @@ function resultatsBiblio(): Modele[] {
   }).sort(comparerCartes);
 }
 
-const cartesBiblio = (liste: Modele[], debut: number, fin: number) => liste.slice(debut, fin)
-  .map((m) => carteHtml(ficheModele(m), { action: 'lire-carte', donnees: { modele: m.id }, largeur: '100%', classes: ['biblio-carte'] })).join('');
+/** Les cartes de la grille. Chacune porte le nombre d'exemplaires possédés (pastille dessinée en CSS) ; une carte qu'on n'a pas est éteinte. */
+const cartesBiblio = (liste: Modele[], debut: number, fin: number) => liste.slice(debut, fin).map((m) => {
+  const n = possedees(m.id);
+  return carteHtml(ficheModele(m), {
+    action: 'lire-carte', donnees: { modele: m.id, possede: n ? `× ${n}` : 'Non possédée' }, largeur: '100%',
+    classes: ['biblio-carte', ...(n ? [] : ['absente'])], titre: n ? `Vous en possédez ${n}.` : 'Vous ne possédez pas cette carte.',
+  });
+}).join('');
 
 const libelleSuite = (reste: number) => `Afficher la suite · ${pluriel(reste, 'carte')}`;
 const libelleCompte = (n: number) => `${pluriel(n, 'carte')} sur ${CARTES_BIBLIO.length}`;
 
+/** Ce que le joueur possède, sous le titre de la Collection. */
+function resumeCollection(): string {
+  const { modeles, exemplaires } = bilanCollection();
+  return `Vous possédez ${pluriel(modeles, 'carte')} sur ${CARTES_BIBLIO.length}, ${pluriel(exemplaires, 'exemplaire')} en tout.`;
+}
+
 function grilleBiblio(liste: Modele[]): string {
-  if (!liste.length) return '<p class="biblio-vide">Aucune carte ne correspond à cette recherche et à ces filtres.</p>';
+  if (!liste.length) return `<p class="biblio-vide">${biblio.miennes ? 'Aucune carte de votre collection ne correspond à cette recherche et à ces filtres.' : 'Aucune carte ne correspond à cette recherche et à ces filtres.'}</p>`;
   const visibles = Math.min(biblio.visibles, liste.length);
   return cartesBiblio(liste, 0, visibles) + (visibles < liste.length ? `<button type="button" class="bouton biblio-suite" data-action="biblio-suite">${libelleSuite(liste.length - visibles)}</button>` : '');
 }
@@ -542,7 +559,8 @@ function filtresBiblio(): string {
   const couts = Array.from({ length: COUT_MAX + 1 }, (_, n) => boutonFiltre('cout', String(n), 'puce biblio-cout', n === COUT_MAX ? `${n}+` : String(n),
     ` aria-label="Coût ${n}${n === COUT_MAX ? ' ou plus' : ''}"`)).join('');
   const mots = MOTS_CLES.map((k) => boutonFiltre('mot', k, 'biblio-mot-cle', iconeMotCle(k, 'ebene'), ` aria-label="${k}" data-info="${echapper(infoMotCle(k))}"`)).join('');
-  return `<h2 class="sur-titre">Divinité</h2><div class="biblio-groupe biblio-divinites">${divinites}</div>
+  return `<div class="biblio-miennes"><span class="sur-titre" id="biblio-miennes">Seulement mes cartes</span>${bascule(biblio.miennes, 'Seulement mes cartes', 'biblio-miennes')}</div>
+    <h2 class="sur-titre">Divinité</h2><div class="biblio-groupe biblio-divinites">${divinites}</div>
     <h2 class="sur-titre">Type</h2><div class="biblio-groupe">${types}</div>
     <h2 class="sur-titre">Rareté</h2><div class="biblio-groupe biblio-raretes">${raretes}</div>
     <h2 class="sur-titre" data-info="Coût : Pièces d'Or (PO) et faveurs additionnées.">Coût</h2><div class="biblio-groupe biblio-couts">${couts}</div>
@@ -562,7 +580,7 @@ function ecranBibliotheque(): string {
   const liste = resultatsBiblio();
   return cadre('bibliotheque', `<main class="biblio">
     <header class="biblio-entete">
-      <h1 class="ecran-titre-gauche">Bibliothèque des cartes</h1>
+      <div class="biblio-titre"><h1 class="ecran-titre-gauche">Collection</h1><p class="meta biblio-resume">${resumeCollection()}</p></div>
       <label class="biblio-recherche">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15 l6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
         <input type="search" class="biblio-champ" data-champ="biblio-recherche" placeholder="Rechercher une carte, un mot-clé…" aria-label="Rechercher une carte par son nom, son texte, son type ou un mot-clé" autocomplete="off" spellcheck="false" value="${echapper(biblio.recherche)}">
@@ -651,6 +669,11 @@ function clicBiblio(el: HTMLElement): boolean {
         tris.innerHTML = trisBiblio();
         tris.querySelector<HTMLElement>(`[data-tri="${tri.cle}"]`)?.focus({ preventScroll: true });
       }
+      break;
+    }
+    case 'biblio-miennes': {
+      biblio.miennes = !biblio.miennes;
+      el.setAttribute('aria-pressed', String(biblio.miennes));
       break;
     }
     case 'biblio-reinitialiser': {
@@ -900,6 +923,8 @@ function clicOptions(el: HTMLElement): boolean {
 
 /** HTML complet de l'écran courant, à mettre dans #app. */
 export function rendreEcran(ctx: ContexteEcrans): string {
+  const impose = ecranImpose(ecran);
+  if (impose !== null) return impose;
   switch (ecran) {
     case 'menu': return ecranMenu(ctx);
     case 'jouer-seul': return ecranJouerSeul(ctx);
@@ -954,9 +979,9 @@ export function clicEcran(cible: HTMLElement, rerendre: () => void): boolean {
       return true;
     }
     case 'option': case 'option-vitesse': case 'plein-ecran': return clicOptions(el);
-    case 'biblio-filtre': case 'biblio-tri': case 'biblio-reinitialiser': case 'biblio-suite': return clicBiblio(el);
+    case 'biblio-filtre': case 'biblio-tri': case 'biblio-miennes': case 'biblio-reinitialiser': case 'biblio-suite': return clicBiblio(el);
     case 'livret-chapitre': case 'livret-page': return clicLivret(el);
-    case 'compte-deconnexion': case 'compte-renvoi': return clicCompte(el);
+    case 'compte-deconnexion': case 'compte-renvoi': case 'compte-depart-viser': case 'compte-depart-recevoir': case 'compte-recharger': return clicCompte(el);
     default: return false;
   }
 }

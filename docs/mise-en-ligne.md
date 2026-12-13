@@ -190,12 +190,32 @@ Ces enregistrements ne touchent pas à ceux de Railway : ils portent d'autres no
 
 Si la clé est perdue ou a été montrée par erreur : dans Resend, « API Keys », supprimez-la et créez-en une autre ; dans Railway, remplacez la valeur de `RESEND_API_KEY`.
 
+## Partie 3 bis : le code des testeurs (5 minutes)
+
+Depuis la Collection (13/12/2026), chaque joueur ne joue que les cartes qu'il possède : à son premier passage, il choisit un deck de départ et en reçoit les cartes. Le code des testeurs ouvre d'un coup toutes les cartes du jeu, pour essayer n'importe quel deck. Vous choisissez ce code vous-même et le donnez à vos testeurs.
+
+1. Inventez un code difficile à deviner : au moins 12 caractères, par exemple trois mots et un nombre (`lanterne-corbeau-sel-482`). Évitez les accents, plus pénibles à taper. Notez-le dans un endroit sûr à vous.
+2. Railway, cliquez le service du jeu (« les-quatre-decks »), puis l'onglet « Variables ».
+3. « + New Variable » :
+   - nom : `CODE_TESTEUR` (en majuscules, avec le trait bas) ;
+   - valeur : votre code.
+   Puis « Add ».
+4. Railway propose de redéployer (bandeau en haut, « Deploy ») : cliquez. Une minute plus tard, le code fonctionne.
+5. Donnez le code à vos testeurs de vive voix ou par message privé, jamais dans un endroit public. Ils le tapent :
+   - à leur premier passage, sur l'écran « Choisissez votre deck de départ », en ouvrant « Vous êtes testeur ? » en bas ;
+   - ou plus tard, dans « Mon compte » (leur pseudo, en haut à droite du menu), champ « Code des testeurs ».
+   « Débloquer toutes les cartes » : leur collection contient alors chaque carte au nombre qu'un deck peut en contenir (3 d'une commune, 2 d'une rare, 1 d'une épique).
+
+Le code ne se dit jamais dans le chat de Claude ni dans un fichier du dépôt : seulement dans Railway et à vos testeurs. Pour le changer (s'il a circulé trop loin), remplacez sa valeur dans « Variables » ; les comptes déjà débloqués le restent. Sans la variable, aucun code n'est accepté. Les essais sont limités (5 par compte et 10 par connexion toutes les 15 minutes).
+
 ## Partie 4 : tout vérifier (5 minutes)
 
-1. Ouvrez `https://jouer.mon-domaine.fr`, cliquez « Se connecter » en haut à droite du menu, puis « Créer un compte ».
+1. Ouvrez `https://jouer.mon-domaine.fr` : la page s'ouvre sur « Se connecter ». Cliquez « Créer un compte ».
 2. Tapez un pseudo, votre adresse e-mail et un mot de passe (8 caractères au moins), puis « Créer mon compte ».
-3. L'e-mail « Confirmez votre adresse » arrive en moins d'une minute ; sinon, regardez dans les indésirables. Cliquez son bouton : le jeu s'ouvre, votre compte est confirmé et vous êtes connecté (votre pseudo s'affiche en haut à droite du menu).
-4. Créez une partie : votre pseudo apparaît dans le salon. Un ami qui la rejoint en étant connecté y apparaît sous le sien.
+3. L'e-mail « Confirmez votre adresse » arrive en moins d'une minute ; sinon, regardez dans les indésirables. Cliquez son bouton : le jeu s'ouvre, votre compte est confirmé et vous êtes connecté.
+4. L'écran « Choisissez votre deck de départ » s'affiche : choisissez un deck et « Recevoir », ou tapez le code des testeurs sous « Vous êtes testeur ? ».
+5. Ouvrez « Collection » : les cartes possédées portent leur nombre d'exemplaires, les autres sont éteintes ; « Seulement mes cartes » cache les autres.
+6. Créez une partie : votre pseudo apparaît dans le salon. Un ami qui ouvre le lien de la partie se connecte (ou crée son compte), choisit son deck de départ, et arrive au salon sous son pseudo.
 5. Déconnectez-vous (« Mon compte », « Se déconnecter »), puis essayez « Mot de passe oublié » sur l'écran de connexion.
 
 ## Récapitulatif des variables du service du jeu
@@ -206,12 +226,13 @@ Si la clé est perdue ou a été montrée par erreur : dans Resend, « API Keys 
 | `ADRESSE_PUBLIQUE` | `https://jouer.mon-domaine.fr` | 2.5 |
 | `RESEND_API_KEY` | la clé `re_…` de Resend | 3.5 |
 | `COURRIEL_EXPEDITEUR` | `ERASER <ne-pas-repondre@mon-domaine.fr>` | 3.5 |
+| `CODE_TESTEUR` | le code des testeurs, choisi par vous | 3 bis |
 
 `PORT` est donné par Railway : ne le créez pas.
 
 ## Ensuite
 
-- Chaque envoi de Claude sur la branche `claude/loving-cori-g1f42w` est construit et mis en ligne par Railway, sans « Manual Deploy ». Pendant le redémarrage (une minute environ), les joueurs en partie voient « connexion perdue », puis reprennent là où ils en étaient : le serveur enregistre les parties dans la base avant de s'arrêter.
+- Chaque envoi de Claude sur la branche `claude/loving-cori-g1f42w` est construit et mis en ligne par Railway, sans « Manual Deploy ». Au démarrage, le serveur met la base à jour tout seul (par exemple, le 13/12/2026, pour ajouter la Collection) : rien à faire dans Railway. Pendant le redémarrage (une minute environ), les joueurs en partie voient « connexion perdue », puis reprennent là où ils en étaient : le serveur enregistre les parties dans la base avant de s'arrêter.
 - Les parties sans activité depuis 30 jours sont effacées au démarrage du serveur ; les comptes jamais confirmés, au bout de 7 jours.
 - Un joueur peut supprimer son compte lui-même (« Mon compte », en bas). Avant une ouverture au public, il faudra une page de confidentialité (RGPD) qui dise quelles données sont gardées (pseudo, adresse e-mail, empreinte du mot de passe), pourquoi et combien de temps.
 - Render (`render.yaml`) reste utilisable pour un essai, mais sans base de données durable : comptes et parties y disparaissent à chaque redémarrage. Une fois Railway en marche, le service Render peut être supprimé.

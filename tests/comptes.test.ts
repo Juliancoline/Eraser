@@ -1,4 +1,4 @@
-// Comptes et base de données (étape 3) : les routes HTTP réelles, sur une base Postgres en mémoire (PGlite), avec un
+// Comptes, base de données et collection (étapes 3 et 4) : les routes HTTP réelles, sur une base Postgres en mémoire (PGlite), avec un
 // expéditeur d'e-mails qui garde les messages au lieu de les envoyer.
 
 import { createServer } from 'node:http';
@@ -8,6 +8,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { creerApplication } from '../src/serveur/application.ts';
 import { basePglite, migrer } from '../src/serveur/base.ts';
+import { Collections } from '../src/serveur/collection.ts';
+import { CARTES_COLLECTION, limiteExemplaires } from '../src/moteur/collection.ts';
+import { DECKS_DEPART, deckDepart } from '../src/moteur/decks-depart.ts';
 import type { Sql } from '../src/serveur/base.ts';
 import { Comptes, hacherMotDePasse, Limiteur, lirePseudo, verifierMotDePasse } from '../src/serveur/comptes.ts';
 import { expediteurMemoire, mettreEnPage } from '../src/serveur/courriel.ts';
@@ -21,13 +24,16 @@ let adresse: string;
 const courrier = expediteurMemoire();
 let parties: Parties;
 let comptes: Comptes;
+let collections: Collections;
+const CODE = 'code-des-testeurs-42';
 
 beforeAll(async () => {
   sql = await basePglite(null);
   await migrer(sql);
   parties = await Parties.ouvrir(new StockageBase(sql));
   comptes = new Comptes(sql, courrier, 'https://eraser.exemple');
-  serveur = createServer(creerApplication({ parties, comptes, dossierPage: '/nulle-part', cookieSecurise: false }));
+  collections = new Collections(sql, CODE);
+  serveur = createServer(creerApplication({ parties, comptes, collections, dossierPage: '/nulle-part', cookieSecurise: false }));
   await new Promise<void>((ok) => serveur.listen(0, '127.0.0.1', ok));
   adresse = `http://127.0.0.1:${(serveur.address() as AddressInfo).port}`;
 });
@@ -64,14 +70,15 @@ function dernierJeton(email: string, genre: 'confirmer' | 'reinitialiser'): stri
 }
 
 let numero = 0;
-/** Crée et confirme un compte ; renvoie le navigateur connecté. */
-async function compteConfirme(prefixe = 'joueur') {
+/** Crée et confirme un compte ; renvoie le navigateur connecté. Avec depart, le joueur prend ce deck de départ. */
+async function compteConfirme(prefixe = 'joueur', depart?: string) {
   numero++;
   const n = navigateur(`10.1.0.${numero}`);
   const pseudo = `${prefixe}${numero}`;
   const email = `${pseudo}@exemple.fr`;
   expect((await n.appel('/api/compte/inscription', { pseudo, email, motDePasse: 'motdepasse1' })).statut).toBe(201);
   expect((await n.appel('/api/compte/confirmer', { jeton: dernierJeton(email, 'confirmer') })).statut).toBe(200);
+  if (depart) expect((await n.appel('/api/collection/depart', { deck: depart })).statut).toBe(200);
   return { n, pseudo, email };
 }
 
@@ -209,23 +216,37 @@ describe('Comptes : inscription, confirmation, connexion', () => {
 });
 
 describe('Comptes dans les parties, et parties gardées dans la base', () => {
-  it('inscrit le pseudo des joueurs connectés et le montre dans les messages', async () => {
-    const a = await compteConfirme('ivoire');
-    const invite = navigateur('10.7.0.1');
+  it('refuse de créer ou de rejoindre une partie sans compte, ou sans deck de départ', async () => {
+    const visiteur = navigateur('10.7.0.9');
+    expect((await visiteur.appel('/api/parties', {})).statut).toBe(401);
+    const a = await compteConfirme('pressee');
+    const refus = await a.n.appel('/api/parties', {});
+    expect(refus.statut).toBe(403);
+    expect(refus.corps.raison).toBe('deck_depart_requis');
+    const b = await compteConfirme('hote', DECKS_DEPART[2]!.id);
+    const creee = await b.n.appel('/api/parties', {});
+    expect((await visiteur.appel(`/api/parties/${creee.corps.code}/rejoindre`, {})).statut).toBe(401);
+  });
+
+  it('inscrit le pseudo des joueurs connectés, chacun avec son deck de départ, et le montre dans les messages', async () => {
+    const a = await compteConfirme('ivoire', DECKS_DEPART[3]!.id);
+    const b = await compteConfirme('ebene', DECKS_DEPART[4]!.id);
     const creee = await a.n.appel('/api/parties', {});
     expect(creee.statut).toBe(201);
-    const rejointe = await invite.appel(`/api/parties/${creee.corps.code}/rejoindre`, {});
+    const rejointe = await b.n.appel(`/api/parties/${creee.corps.code}/rejoindre`, {});
     expect(rejointe.statut).toBe(200);
     const recus: Message[] = [];
     const fin = parties.abonner(creee.corps.code, { joueur: 1, envoyer: (m) => recus.push(m) });
     fin();
-    expect(recus[0]!.pseudos).toEqual([a.pseudo, null]);
+    expect(recus[0]!.pseudos).toEqual([a.pseudo, b.pseudo]);
+    expect(recus[0]!.vue.options.decksConstruits!.map((d) => d.nom)).toEqual([DECKS_DEPART[3]!.nom, DECKS_DEPART[4]!.nom]);
   });
 
   it('retrouve les parties après un redémarrage (base Postgres)', async () => {
-    const a = await compteConfirme('redemarre');
+    const a = await compteConfirme('redemarre', DECKS_DEPART[0]!.id);
+    const b = await compteConfirme('revient', DECKS_DEPART[1]!.id);
     const creee = await a.n.appel('/api/parties', {});
-    await navigateur('10.8.0.1').appel(`/api/parties/${creee.corps.code}/rejoindre`, {});
+    expect((await b.n.appel(`/api/parties/${creee.corps.code}/rejoindre`, {})).statut).toBe(200);
     await parties.vider();
     const relancees = await Parties.ouvrir(new StockageBase(sql));
     const recus: Message[] = [];
@@ -237,6 +258,68 @@ describe('Comptes dans les parties, et parties gardées dans la base', () => {
 
   it('applique le schéma une seule fois', async () => {
     await migrer(sql);
-    expect(await sql.requete('SELECT version FROM schema_version')).toEqual([{ version: 1 }]);
+    expect(await sql.requete('SELECT version FROM schema_version')).toEqual([{ version: 2 }]);
+  });
+});
+
+describe('Collection des joueurs', () => {
+  it('est vide avant le choix du deck de départ, puis reçoit toutes ses cartes, une seule fois', async () => {
+    expect((await navigateur('10.9.0.9').appel('/api/collection')).statut).toBe(401);
+    const { n } = await compteConfirme('collection');
+    expect((await n.appel('/api/collection')).corps).toEqual({ deckDepart: null, accesComplet: false, cartes: {} });
+    expect((await n.appel('/api/collection/depart', { deck: 'inconnu' })).statut).toBe(400);
+    const dep = DECKS_DEPART[1]!;
+    const r = await n.appel('/api/collection/depart', { deck: dep.id });
+    expect(r.statut).toBe(200);
+    expect(r.corps.deckDepart).toBe(dep.id);
+    for (const c of dep.cartes) expect(r.corps.cartes[c.id]).toEqual({ normal: c.n, foil: false, fullArt: false, fullArtFoil: false });
+    expect(Object.keys(r.corps.cartes)).toHaveLength(dep.cartes.length);
+    expect((await n.appel('/api/collection/depart', { deck: DECKS_DEPART[2]!.id })).statut).toBe(409);
+  });
+
+  it('ne laisse jouer que les cartes possédées', async () => {
+    const dep = DECKS_DEPART[0]!;
+    const { n } = await compteConfirme('limite', dep.id);
+    const autre = DECKS_DEPART.find((d) => d.cartes.some((c) => !dep.cartes.some((x) => x.id === c.id)))!;
+    const refus = await n.appel('/api/parties', { deck: { depart: autre.id } });
+    expect(refus.statut).toBe(403);
+    expect(refus.corps.raison).toBe('cartes_manquantes');
+    expect(refus.corps.erreur).toMatch(/Il vous manque \d+ × /);
+    // Un deck libre fait de ses cartes passe ; une carte de trop est refusée.
+    const siens = deckDepart(dep.id).cartes.slice(0, 20);
+    expect((await n.appel('/api/parties', { deck: { cartes: siens, divinite: dep.divinite, libre: true } })).statut).toBe(201);
+    const premiere = dep.cartes[0]!;
+    const deTrop = [...siens, ...Array<string>(premiere.n + 1).fill(premiere.id)];
+    expect((await n.appel('/api/parties', { deck: { cartes: deTrop, divinite: dep.divinite, libre: true } })).statut).toBe(403);
+    // Au salon aussi.
+    const creee = await n.appel('/api/parties', {});
+    expect((await n.appel(`/api/parties/${creee.corps.code}/deck`, { jeton: creee.corps.jeton, deck: { depart: autre.id } })).statut).toBe(403);
+  });
+
+  it('le code testeur donne toutes les cartes ; un mauvais code est refusé, et les essais sont limités', async () => {
+    const { n } = await compteConfirme('testeur');
+    expect((await n.appel('/api/collection/code', { code: 'mauvais' })).statut).toBe(403);
+    const r = await n.appel('/api/collection/code', { code: ` ${CODE} ` });
+    expect(r.statut).toBe(200);
+    expect(r.corps.accesComplet).toBe(true);
+    expect(Object.keys(r.corps.cartes)).toHaveLength(CARTES_COLLECTION.length);
+    for (const id of CARTES_COLLECTION) expect(r.corps.cartes[id].normal).toBe(limiteExemplaires(id));
+    // Sans deck de départ, un testeur joue le premier ; il peut prendre n'importe lequel.
+    expect((await n.appel('/api/parties', {})).statut).toBe(201);
+    expect((await n.appel('/api/parties', { deck: { depart: DECKS_DEPART[5]!.id } })).statut).toBe(201);
+    const { n: m } = await compteConfirme('devine');
+    const statuts: number[] = [];
+    for (let i = 0; i < 6; i++) statuts.push((await m.appel('/api/collection/code', { code: `essai-${i}` })).statut);
+    expect(statuts.slice(0, 5)).toEqual([403, 403, 403, 403, 403]);
+    expect(statuts[5]).toBe(429);
+  });
+
+  it('un exemplaire au-delà de la limite arrive en foil, puis full art, puis full art foil, puis plus rien', async () => {
+    const { n, pseudo } = await compteConfirme('foil', DECKS_DEPART[0]!.id);
+    const [{ id }] = await sql.requete<{ id: number }>('SELECT id FROM comptes WHERE pseudo = $1', [pseudo]);
+    const commune = DECKS_DEPART[0]!.cartes.find((c) => limiteExemplaires(c.id) === 3 && c.n === 3)!.id;
+    const versions = (await collections.ajouter(id!, [commune, commune, commune, commune])).map((x) => x.version);
+    expect(versions).toEqual(['foil', 'full_art', 'full_art_foil', null]);
+    expect((await n.appel('/api/collection')).corps.cartes[commune]).toEqual({ normal: 3, foil: true, fullArt: true, fullArtFoil: true });
   });
 });

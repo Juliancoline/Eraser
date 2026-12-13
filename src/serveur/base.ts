@@ -84,6 +84,18 @@ const MIGRATIONS: string[] = [
      donnees JSONB NOT NULL,
      maj TIMESTAMPTZ NOT NULL DEFAULT now()
    );`,
+  // Version 2 (13/12/2026, étape 4) : collection des joueurs, deck de départ choisi, accès complet des testeurs.
+  `ALTER TABLE comptes ADD COLUMN deck_depart TEXT;
+   ALTER TABLE comptes ADD COLUMN acces_complet BOOLEAN NOT NULL DEFAULT FALSE;
+   CREATE TABLE collection (
+     compte_id INTEGER NOT NULL REFERENCES comptes(id) ON DELETE CASCADE,
+     carte TEXT NOT NULL,
+     normal INTEGER NOT NULL DEFAULT 0,
+     foil BOOLEAN NOT NULL DEFAULT FALSE,
+     full_art BOOLEAN NOT NULL DEFAULT FALSE,
+     full_art_foil BOOLEAN NOT NULL DEFAULT FALSE,
+     PRIMARY KEY (compte_id, carte)
+   );`,
 ];
 
 /** Applique les migrations qui manquent, dans l'ordre. */
