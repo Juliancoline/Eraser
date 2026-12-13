@@ -6,6 +6,9 @@ import { NOMS_DECKS } from '../moteur/cartes.ts';
 import { effetSpecial, EFFETS_SPECIAUX, LEXIQUE_MOTS_CLES } from '../moteur/lexique.ts';
 import type { MotCle, OptionsRegles } from '../moteur/types.ts';
 
+/** Les règles que lit le livret : celles de la partie, sans les decks (la vue d'une partie cache celui de l'adversaire). */
+export type ReglesLivret = Omit<OptionsRegles, 'decksConstruits'>;
+
 export type BlocLivret =
   | { genre: 'p'; texte: string }
   | { genre: 'titre'; texte: string }
@@ -66,13 +69,13 @@ function limiteActifs(n: number | null, quoi: 'pion' | 'bâtiment'): string {
 }
 
 /** « un seul actif de pion et un seul actif de bâtiment par tour ». */
-function phraseActifs(o: OptionsRegles): string {
+function phraseActifs(o: ReglesLivret): string {
   const pions = o.actifsPionsParTour, batiments = o.actifsBatimentsParTour;
   if (pions === null && batiments === null) return 'un actif par pion et par bâtiment, à chaque tour';
   return `${limiteActifs(pions, 'pion')} et ${limiteActifs(batiments, 'bâtiment')} par tour`;
 }
 
-function phraseDoubleMort(o: OptionsRegles): string {
+function phraseDoubleMort(o: ReglesLivret): string {
   return o.doubleMortEmpereurs === 'nul'
     ? 'Si les deux vrais Empereurs sont éliminés en même temps, la partie est nulle.'
     : 'Si les deux vrais Empereurs sont éliminés en même temps, le joueur dont c\'est le tour gagne.';
@@ -80,7 +83,7 @@ function phraseDoubleMort(o: OptionsRegles): string {
 
 // ---------------------------------------------------------------- chapitres
 
-function butDuJeu(o: OptionsRegles): ChapitreLivret {
+function butDuJeu(o: ReglesLivret): ChapitreLivret {
   return {
     titre: 'But du jeu',
     sousTitre: 'Éliminez le vrai Empereur adverse, caché derrière un leurre.',
@@ -110,7 +113,7 @@ function butDuJeu(o: OptionsRegles): ChapitreLivret {
   };
 }
 
-function miseEnPlace(o: OptionsRegles): ChapitreLivret {
+function miseEnPlace(o: ReglesLivret): ChapitreLivret {
   const mulligan = o.mulligan
     ? ' Vous pouvez ensuite en remplacer autant que vous voulez, une seule fois chacune : les cartes écartées retournent dans votre deck, qui est mélangé, et vous en piochez autant.'
     : '';
@@ -136,7 +139,7 @@ function miseEnPlace(o: OptionsRegles): ChapitreLivret {
   };
 }
 
-function deroulement(o: OptionsRegles): ChapitreLivret {
+function deroulement(o: ReglesLivret): ChapitreLivret {
   const pioche = o.piocheAvantTout
     ? 'Avant toute autre action, vous piochez la carte du dessus de votre deck : une seule pioche par tour.'
     : 'Au moment de votre choix, vous piochez la carte du dessus de votre deck : une seule pioche par tour.';
@@ -169,7 +172,7 @@ function deroulement(o: OptionsRegles): ChapitreLivret {
   };
 }
 
-function piocheEtRessources(o: OptionsRegles): ChapitreLivret {
+function piocheEtRessources(o: ReglesLivret): ChapitreLivret {
   return {
     titre: 'Pioche et ressources',
     sousTitre: 'Pièces d\'Or et faveurs : ce qui paie vos cartes.',
@@ -191,7 +194,7 @@ function piocheEtRessources(o: OptionsRegles): ChapitreLivret {
   };
 }
 
-function jouerDesCartes(o: OptionsRegles): ChapitreLivret {
+function jouerDesCartes(o: ReglesLivret): ChapitreLivret {
   const pionBatiment = o.rangeesPionsBatiments === null
     ? 'Un <b>pion bâtiment</b> (muraille, tour…) se pose comme les autres pions, dans votre zone de déploiement.'
     : `Un <b>pion bâtiment</b> (muraille, tour…) se pose sur n'importe quelle case libre de vos ${pl(o.rangeesPionsBatiments, 'première rangée', 'premières rangées')}, toutes ses cases comprises.`;
@@ -239,7 +242,7 @@ function jouerDesCartes(o: OptionsRegles): ChapitreLivret {
   };
 }
 
-function deplacerEtAttaquer(o: OptionsRegles): ChapitreLivret {
+function deplacerEtAttaquer(o: ReglesLivret): ChapitreLivret {
   const entree = o.entreeParCaseTraversee
     ? "Cases infectées, pièges et effets « quand un pion entre sur cette case » s'appliquent à chaque case traversée pendant un déplacement. Le saut en L n'entre que sur sa case d'arrivée."
     : "Cases infectées, pièges et effets « quand un pion entre sur cette case » ne s'appliquent qu'à la case d'arrivée d'un déplacement.";
@@ -275,7 +278,7 @@ function deplacerEtAttaquer(o: OptionsRegles): ChapitreLivret {
   };
 }
 
-function actifsEtBatiments(o: OptionsRegles): ChapitreLivret {
+function actifsEtBatiments(o: ReglesLivret): ChapitreLivret {
   const regles = [
     `${majuscule(phraseActifs(o))}. Les sorts, eux, ne sont pas limités.`,
     'Un pion qui a attaqué ce tour ne peut plus utiliser son actif.',
@@ -311,7 +314,7 @@ function actifsEtBatiments(o: OptionsRegles): ChapitreLivret {
   };
 }
 
-function lesEmpereurs(o: OptionsRegles): ChapitreLivret {
+function lesEmpereurs(o: ReglesLivret): ChapitreLivret {
   return {
     titre: 'Les Empereurs',
     sousTitre: 'Deux par joueur, identiques : le vrai et son leurre.',
@@ -355,7 +358,7 @@ function motsCles(): ChapitreLivret {
   };
 }
 
-function glossaire(o: OptionsRegles): ChapitreLivret {
+function glossaire(o: ReglesLivret): ChapitreLivret {
   const distance = o.distanceEffets === 'manhattan'
     ? 'Distance comptée en pas horizontaux et verticaux, sans diagonale.'
     : 'Distance comptée en pas dans les 8 directions.';
@@ -391,7 +394,7 @@ function glossaire(o: OptionsRegles): ChapitreLivret {
 }
 
 /** Les 10 chapitres, écrits avec les valeurs des options de règles données. */
-export function chapitresLivret(o: OptionsRegles): ChapitreLivret[] {
+export function chapitresLivret(o: ReglesLivret): ChapitreLivret[] {
   return [
     butDuJeu(o),
     miseEnPlace(o),

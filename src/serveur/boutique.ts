@@ -45,6 +45,8 @@ export interface FinDePartie {
   vainqueur: 0 | 1 | null;
   tours: number;
   bacASable: boolean;
+  /** Partie trouvée par la file d'attente (étape 7). */
+  trouvee: boolean;
 }
 
 const ACHAT_MAX = 10;

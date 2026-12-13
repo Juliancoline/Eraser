@@ -161,7 +161,8 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
   const a = (t: number, f: () => void) => plan.push({ t, f });
   /** Délai propre à un pion ou un bâtiment : il se déplace ou apparaît au moment de son événement. */
   const delaiObjet = new Map<string, number>();
-  const origineCarte = new Map<string, Deck>();
+  /** Deck d'où vient une carte piochée (null : celui de l'adversaire, dont la divinité est cachée). */
+  const origineCarte = new Map<string, Deck | null>();
   const delaiRessource = new Map<string, number>();
   const sourceRessource = new Map<string, string>();
   let t = 0;
@@ -362,7 +363,7 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
       }
       const deck = origineCarte.get(uid);
       // La carte vient du deck de son joueur (la pile « à moi » de la colonne de droite).
-      const pile = deck ? (app.querySelector('.pile.a-moi') ?? app.querySelector(`.pile.deck-${deck}`))?.getBoundingClientRect() : null;
+      const pile = origineCarte.has(uid) ? (app.querySelector('.pile.a-moi') ?? app.querySelector(`.pile.deck-${deck}`))?.getBoundingClientRect() : null;
       const de = pile ? centre(pile) : { x: r.left + r.width / 2, y: innerHeight + r.height };
       const c = centre(r);
       place.animate([

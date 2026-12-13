@@ -104,11 +104,15 @@ function partieEnCours(options: Partial<OptionsRegles> = {}, dossier: string | n
 }
 
 describe('Serveur : dos de la main adverse', () => {
-  it('envoie à chacun, spectateur compris, le dos des deux mains, à la divinité de chaque deck', () => {
+  it('envoie à chacun le dos des deux mains : la divinité de son propre deck, le dos sans couleur pour celui des autres', () => {
     const { recus } = partieEnCours();
-    for (const m of [recus.a.at(-1)!, recus.b.at(-1)!, recus.spectateur.at(-1)!]) {
-      expect(m.vue.joueurs[0].dosMain).toEqual(Array(8).fill('khim_tay'));
-      expect(m.vue.joueurs[1].dosMain).toEqual(Array(7).fill('hera'));
+    const [a, b, spectateur] = [recus.a.at(-1)!, recus.b.at(-1)!, recus.spectateur.at(-1)!];
+    expect(a.vue.joueurs[0].dosMain).toEqual(Array(8).fill('khim_tay'));
+    expect(a.vue.joueurs[1].dosMain).toEqual(Array(7).fill(null));
+    expect(b.vue.joueurs[0].dosMain).toEqual(Array(8).fill(null));
+    expect(b.vue.joueurs[1].dosMain).toEqual(Array(7).fill('hera'));
+    expect(spectateur.vue.joueurs.map((j) => j.dosMain)).toEqual([Array(8).fill(null), Array(7).fill(null)]);
+    for (const m of [a, b, spectateur]) {
       for (const j of [0, 1] as const) expect(m.vue.joueurs[j].dosMain).toHaveLength(m.vue.joueurs[j].tailleMain);
     }
     expect(recus.spectateur.at(-1)!.vue.main).toEqual([]);
@@ -182,7 +186,7 @@ describe('Serveur : bilan de la partie', () => {
     relancee.abonner(p.code, { joueur: 1, envoyer: (m) => recus.push(m) });
     expect(recus[0].bilan).toEqual({ pionsElimines: 1, cartesJouees: 1 });
     expect(recus[0].revanche).toBeUndefined();
-    expect(recus[0].vue.joueurs[0].dosMain).toEqual(Array(8).fill('khim_tay'));
+    expect(recus[0].vue.joueurs[0].dosMain).toEqual(Array(8).fill(null));
     // La partie continue : le joueur 0 finit son tour et défausse sa huitième carte.
     relancee.agir(p.code, p.a.jeton, { type: 'passer', joueur: 0 });
     expect(recus.at(-1)!.vue.phase).toBe('defausse');
@@ -195,14 +199,15 @@ describe('Serveur : decks des joueurs', () => {
     const { parties, a, b } = partieADeux();
     const recus: Message[] = [];
     parties.abonner(a.code, { joueur: 1, envoyer: (m) => recus.push(m) });
-    expect(recus.at(-1)!.vue.options.decksConstruits!.map((d) => d.divinite)).toEqual([DECKS_DEPART[0]!.divinite, DECKS_DEPART[1]!.divinite]);
+    // Le joueur 2 voit la divinité de son deck, pas celle de l'adversaire (étape 7).
+    expect(recus.at(-1)!.vue.options.decksConstruits!.map((d) => d.divinite)).toEqual([null, DECKS_DEPART[1]!.divinite]);
     parties.choisirDeck(a.code, b.jeton, { depart: 'depart-renanda' });
     const vue = recus.at(-1)!.vue;
     expect(vue.options.decksConstruits![1]).toMatchObject({ divinite: 'renanda', nom: deckDepart('depart-renanda').nom });
     expect(vue.options.decksConstruits![1].cartes).toHaveLength(deckDepart('depart-renanda').cartes.length);
-    // Le deck adverse : son nom et sa divinité, pas ses cartes.
-    expect(vue.options.decksConstruits![0].cartes).toEqual([]);
-    expect(vue.construits.divinites).toEqual([DECKS_DEPART[0]!.divinite, 'renanda']);
+    // Le deck adverse : ni ses cartes, ni son nom, ni sa divinité.
+    expect(vue.options.decksConstruits![0]).toEqual({ cartes: [], divinite: null, empereur: vue.options.decksConstruits![0].empereur });
+    expect(vue.construits.divinites).toEqual([null, 'renanda']);
     // Un deck libre n'est plus accepté (étape 5) ; un deck invalide est refusé.
     expect(statut(() => parties.choisirDeck(a.code, a.jeton, { cartes: Array(4).fill('hera-guerrier'), divinite: 'hera', nom: 'Essai', libre: true }))).toBe(400);
     expect(statut(() => parties.choisirDeck(a.code, a.jeton, { cartes: Array(4).fill('hera-guerrier'), divinite: 'hera' }))).toBe(400);
@@ -217,9 +222,12 @@ describe('Serveur : decks des joueurs', () => {
     const parties = new Parties(null);
     const a = parties.creer({ premierJoueur: 0 }, { depart: 'depart-filitus' });
     parties.rejoindre(a.code, { depart: 'depart-filitus-renanda' });
-    const recus: Message[] = [];
-    parties.abonner(a.code, { joueur: 0, envoyer: (m) => recus.push(m) });
-    expect(recus[0].vue.construits.divinites).toEqual(['filitus', deckDepart('depart-filitus-renanda').divinite]);
+    const divinites = ([0, 1] as const).map((j) => {
+      const recus: Message[] = [];
+      parties.abonner(a.code, { joueur: j, envoyer: (m) => recus.push(m) })();
+      return recus[0].vue.construits.divinites[j];
+    });
+    expect(divinites).toEqual(['filitus', deckDepart('depart-filitus-renanda').divinite]);
     expect(statut(() => parties.creer({}, { depart: 'inconnu' }))).toBe(400);
   });
 
@@ -352,7 +360,9 @@ describe('Serveur : revanche', () => {
     // Nouvelle partie : neuve, mêmes options, et elle se joue.
     const nouveaux: Message[] = [];
     p.parties.abonner(ra.code, { joueur: 0, envoyer: (m) => nouveaux.push(m) });
-    expect(nouveaux[0].vue.options).toEqual(p.recus.a.at(-1)!.vue.options);
+    // Mêmes options ; les decks diffèrent seulement en ce que l'ancienne partie, terminée, montre celui de l'adversaire.
+    const sansDecks = (o: Message['vue']['options']) => ({ ...o, decksConstruits: null });
+    expect(sansDecks(nouveaux[0].vue.options)).toEqual(sansDecks(p.recus.a.at(-1)!.vue.options));
     expect(nouveaux[0].vue.options).toMatchObject({ chronoSecondes: 45, bacASable: true });
     expect(nouveaux[0]).toMatchObject({ sieges: [true, true], bilan: { pionsElimines: 0, cartesJouees: 0 } });
     expect(nouveaux[0].vue.resultat).toBeNull();
@@ -379,9 +389,12 @@ describe('Serveur : revanche', () => {
     expect(rb.joueur).toBe(0);
     expect(ra).toMatchObject({ code: rb.code, joueur: 1 });
     // Chacun garde son deck : l'ancien joueur 2 (Héra) a maintenant le siège 0.
-    const nouveaux: Message[] = [];
-    p.parties.abonner(rb.code, { joueur: 0, envoyer: (m) => nouveaux.push(m) });
-    expect(nouveaux[0].vue.construits.divinites).toEqual([DECKS_DEPART[1]!.divinite, DECKS_DEPART[0]!.divinite]);
+    const divinites = ([0, 1] as const).map((j) => {
+      const nouveaux: Message[] = [];
+      p.parties.abonner(rb.code, { joueur: j, envoyer: (m) => nouveaux.push(m) })();
+      return nouveaux[0].vue.construits.divinites[j];
+    });
+    expect(divinites).toEqual([DECKS_DEPART[1]!.divinite, DECKS_DEPART[0]!.divinite]);
   });
 
   it("garde le champ revanche dans les messages suivants, message initial d'un nouvel abonné compris", () => {

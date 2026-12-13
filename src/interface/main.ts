@@ -13,7 +13,7 @@ import { effetSpecial } from '../moteur/lexique.ts';
 import { DECKS, ErreurRegle } from '../moteur/types.ts';
 import type {
   Action, Batiment, Carte, Case, CibleModificateur, Deck, Decision, Etat, Evenement, IdJoueur, Modele, MotCle, OptionDecision,
-  OptionsRegles, OrdreBacASable, Phase, Pion,
+  DeckConstruit, OptionsRegles, OrdreBacASable, Phase, Pion,
 } from '../moteur/types.ts';
 import { etatPourIndices, vuePour } from '../moteur/vue.ts';
 import jetonsBruts from '../../data/cartes/jetons.json' with { type: 'json' };
@@ -709,7 +709,7 @@ function decrire(ev: Evenement): string | null {
       : `${sujet(ev.joueur, 'choisit', 'choisissez')} : ${texteOption(ev.option)} (${nomModele(ev.modele)}).`;
     case 'soin': return `${nom(ev.cible)} récupère ${ev.montant} PV.`;
     case 'perte_pv': return `${nom(ev.cible)} perd ${ev.montant} PV${ev.raison === 'infection' ? ' (case infectée)' : ''}.`;
-    case 'pioche_effet': return `${sujet(ev.joueur, 'pioche', 'piochez')} ${ev.carte.modele === '?' ? 'une carte' : nomModele(ev.carte.modele)} (${NOMS_DECKS[ev.deck]}).`;
+    case 'pioche_effet': return `${sujet(ev.joueur, 'pioche', 'piochez')} ${ev.carte.modele === '?' ? 'une carte' : nomModele(ev.carte.modele)} ${ev.deck ? ` (${NOMS_DECKS[ev.deck]})` : ''}.`;
     case 'carte_reprise': return `${sujet(ev.joueur, 'reprend', 'reprenez')} ${ev.carte.modele === '?' ? 'une carte' : nomModele(ev.carte.modele)} en main.`;
     case 'invocation': return `${nomModele(ev.modele)} apparaît en ${nomCase(ev.case)} (${nomJoueur(ev.joueur, false)}).`;
     case 'infection': return `Case${ev.cases.length > 1 ? 's' : ''} infectée${ev.cases.length > 1 ? 's' : ''} : ${ev.cases.map(nomCase).join(', ')}.`;
@@ -735,7 +735,7 @@ function decrire(ev: Evenement): string | null {
     case 'abri': return `${nom(ev.pion)} ${ev.entre ? 'entre dans' : 'sort de'} ${nom(ev.tour)}.`;
     case 'controle': return `${sujet(ev.joueur, 'fera', 'ferez')} les déplacements du prochain tour adverse (Marionnettes de chair).`;
     case 'eveil': return `${nom(ev.batiment)} devient un pion bâtiment.`;
-    case 'deck_reordonne': return `${sujet(ev.joueur, 'réordonne', 'réordonnez')} ${ev.nombre} cartes du deck ${NOMS_DECKS[ev.deck]}.`;
+    case 'deck_reordonne': return `${sujet(ev.joueur, 'réordonne', 'réordonnez')} ${ev.nombre} cartes ${ev.deck ? `du deck ${NOMS_DECKS[ev.deck]}` : 'de son deck'}.`;
     case 'amelioration': return `${sujet(ev.joueur, 'améliore', 'améliorez')} ${nom(ev.batiment)} au niveau ${ev.niveau}.`;
     case 'deplacement': return `${nom(ev.pion)} : ${nomCase(ev.de)} → ${nomCase(ev.vers)}.`;
     case 'attaque': return `${nom(ev.pion)} attaque ${'pion' in ev.cible ? nom(ev.cible.pion) : nom(ev.cible.batiment)}.`;
@@ -1068,9 +1068,10 @@ function donneesSalon(v: Vue): DonneesSalon {
     pseudos: m.pseudos ?? [null, null],
     decks: [0, 1].map((j) => {
       const d = v.options.decksConstruits?.[j];
-      return d ? { nom: d.nom ?? `Deck ${NOMS_DECKS[d.divinite]}`, divinite: d.divinite } : null;
+      // Le deck de l'adversaire est caché (ni nom ni divinité) : le salon dit seulement qu'il est choisi.
+      return d ? { nom: d.divinite ? d.nom ?? `Deck ${NOMS_DECKS[d.divinite]}` : 'Deck choisi', divinite: d.divinite } : null;
     }) as DonneesSalon['decks'],
-    monDeck: session!.joueur === null ? null : choixDe(v.options.decksConstruits?.[session!.joueur]),
+    monDeck: session!.joueur === null ? null : choixDe(v.options.decksConstruits?.[session!.joueur] as DeckConstruit | undefined),
     peutChoisirDeck: session!.joueur !== null && v.nombreActions === 0,
   };
 }
@@ -1173,9 +1174,10 @@ function rendrePiles(v: Vue): string {
   const bas = session!.joueur ?? 0;
   const peut = doitPiocher(v);
   const pile = (j: IdJoueur) => {
-    const d = v.construits.divinites[j];
+    // Le deck adverse montre le dos du joueur, sans couleur : on ne sait pas quelle divinité il joue.
+    const d = v.construits.divinites[j] ?? 'neutre';
     const n = v.construits.piles[j];
-    const nom = v.options.decksConstruits?.[j]?.nom ?? `Deck ${NOMS_DECKS[d]}`;
+    const nom = v.options.decksConstruits?.[j]?.nom ?? (d === 'neutre' ? `Deck ${j === v.moi ? 'du joueur' : 'adverse'}` : `Deck ${NOMS_DECKS[d]}`);
     const ok = peut && j === v.joueurActif;
     const info = `${nom} (${nomCamp(j).toLowerCase()}) : ${n} carte${n > 1 ? 's' : ''}.${n ? '' : ` Deck vide : au début de chaque tour, ${v.options.fatigue} dégât${v.options.fatigue > 1 ? 's' : ''} à chaque Empereur.`}${ok ? ' Cliquez pour piocher.' : ''}`;
     return `<button class="pile deck-${d}${j === bas ? ' a-moi' : ' a-lui'}${ok ? ' choisissable' : ''}${v.pioche?.joueur === j ? ' en-cours' : ''}${n ? '' : ' vide'}" data-action="piocher" ${ok ? '' : 'disabled'} data-info="${echapper(info)}">
@@ -1207,7 +1209,7 @@ function rendreMainAdverse(v: Vue, j: IdJoueur): string {
   const r = v.joueurs[j];
   const n = r.tailleMain;
   const montrees = Math.min(n, 14);
-  const dosDe = (i: number) => (r.dosMain?.[i] ?? 'universelles') as Famille;
+  const dosDe = (i: number) => (r.dosMain?.[i] ?? 'neutre') as Famille;
   const dos = Array.from({ length: montrees }, (_, i) => {
     const k = i - (montrees - 1) / 2;
     return `<span class="place-dos" style="--a:${(-k * 2.4).toFixed(1)}deg;--y:${(-k * k * 0.035).toFixed(2)}rem">${dosHtml(dosDe(i), { largeur: '100%' })}</span>`;
@@ -1542,9 +1544,9 @@ function rendreMulligan(v: Vue): string {
 
 /** Pioche du tour, en grand au milieu de l'écran : le deck du joueur, qu'un clic pioche. */
 function choixPioche(v: Vue, moi: IdJoueur): string {
-  const d = v.construits.divinites[moi];
+  const d = v.construits.divinites[moi] ?? 'neutre';
   const n = v.construits.piles[moi];
-  const nom = v.options.decksConstruits?.[moi]?.nom ?? `Deck ${NOMS_DECKS[d]}`;
+  const nom = v.options.decksConstruits?.[moi]?.nom ?? (d === 'neutre' ? 'Votre deck' : `Deck ${NOMS_DECKS[d]}`);
   const regardees = cartesAPiocher(etatVue(v), moi);
   return `<div class="draft draft-deck"><span class="sur-titre">${titrePioche(v)}</span><h2>Piochez votre carte</h2>
     <p>${regardees > 1 ? `Voyance : vous regarderez les ${regardees} premières cartes de votre deck et en garderez une ; les autres passeront sous le deck.` : 'La carte du dessus de votre deck va dans votre main.'}</p>

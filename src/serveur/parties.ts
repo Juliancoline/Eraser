@@ -4,12 +4,17 @@
 import { randomBytes, randomInt } from 'node:crypto';
 
 import { bilanVide, compterBilan } from '../moteur/bilan.ts';
+import { attente, forcer } from '../moteur/chrono.ts';
+import type { GenreAttente } from '../moteur/chrono.ts';
+import { REGLES_EN_LIGNE } from '../moteur/en-ligne.ts';
+import type { ReglesEnLigne } from '../moteur/en-ligne.ts';
 import type { Bilan } from '../moteur/bilan.ts';
 import { appliquer, creerPartie } from '../moteur/partie.ts';
 import { decksParDefaut, lireDeck } from '../moteur/decks-depart.ts';
 import { evenementsPour, vuePour } from '../moteur/vue.ts';
 import { ErreurRegle } from '../moteur/types.ts';
-import type { Action, Etat, Evenement, IdJoueur, OptionsRegles } from '../moteur/types.ts';
+import type { Action, DeckConstruit, Etat, Evenement, IdJoueur, OptionsRegles } from '../moteur/types.ts';
+import type { Resolution } from '../moteur/partie.ts';
 import type { Vue } from '../moteur/vue.ts';
 import { StockageFichiers } from './stockage.ts';
 import type { StockageParties } from './stockage.ts';
@@ -35,6 +40,29 @@ export interface Message {
   revanche?: string;
   /** Pseudo du compte de chaque siège (null : siège libre, ou joueur sans compte). */
   pseudos: [string | null, string | null];
+  /** Partie trouvée par la file d'attente (étape 7) : chrono imposé, ni salon, ni bac à sable, ni annulation. */
+  trouvee?: true;
+  /** Chrono imposé en cours : temps restant (ms) du joueur attendu, sur une limite de limite secondes. */
+  chrono?: ChronoMessage;
+  /** Discussion : toutes les lignes gardées dans un message initial, sinon les lignes nouvelles seulement. */
+  chat?: LigneChat[];
+}
+
+/** Une ligne de la discussion d'une partie. */
+export interface LigneChat { joueur: IdJoueur; texte: string; le: string }
+
+export interface ChronoMessage { restant: number; limite: number; joueur: IdJoueur; genre: GenreAttente; adverse: boolean }
+
+/** Le chrono imposé d'une partie trouvée : fin est une heure (ms depuis 1970). */
+interface ChronoPartie {
+  cle: string;
+  joueur: IdJoueur;
+  genre: GenreAttente;
+  adverse: boolean;
+  limite: number;
+  fin: number;
+  /** Le temps du tour, mis de côté pendant un choix demandé à l'adversaire. */
+  suspendu?: { cle: string; joueur: IdJoueur; limite: number; restant: number };
 }
 
 /** Une partie en cours d'un compte, pour la reprendre de n'importe quel appareil. */
@@ -63,6 +91,17 @@ interface Partie {
   bilan: Bilan;
   /** Revanche demandée : code de la nouvelle partie et siège qu'y a pris chaque joueur de celle-ci (par ancien siège). */
   revanche: { code: string; sieges: [Siege | null, Siege | null] } | null;
+  /** Partie trouvée par la file d'attente (étape 7). */
+  trouvee: boolean;
+  /** Discussion entre les joueurs (les dernières lignes). */
+  chat: LigneChat[];
+  /** Chrono imposé (parties trouvées seulement). */
+  chrono: ChronoPartie | null;
+  /** Tours de suite que chaque joueur a laissé finir par le chrono. */
+  manques: [number, number];
+  /** Pas sauvegardés : la minuterie du chrono, et l'heure des derniers messages de chaque joueur (limite par minute). */
+  minuterie?: ReturnType<typeof setTimeout>;
+  envois: [number[], number[]];
 }
 
 const EVENEMENTS_GARDES = 400;
@@ -156,8 +195,11 @@ export class Parties {
       }
       this.parties.set(d.code, {
         code: d.code, etat: d.etat, jetons: d.jetons, comptes: d.comptes ?? [null, null], creeeLe: d.creeeLe, abonnes: new Set(), evenements,
-        noms: d.noms ?? {}, bilan, revanche: d.revanche ?? null,
+        noms: d.noms ?? {}, bilan, revanche: d.revanche ?? null, trouvee: !!d.trouvee, chat: d.chat ?? [],
+        // Après un redémarrage, le joueur attendu repart d'un temps plein (il a pu perdre la connexion).
+        chrono: null, manques: d.manques ?? [0, 0], envois: [[], []],
       });
+      this.armer(this.parties.get(d.code)!);
     } catch (err) {
       console.error(`Partie illisible ignorée : ${d?.code}`, err);
     }
@@ -169,7 +211,7 @@ export class Parties {
    * Crée une partie. Chaque joueur a un deck : celui que le créateur envoie (deck), sinon un deck de départ donné
    * d'office ; chacun peut changer le sien dans le salon, tant que la partie n'a pas commencé (choisirDeck).
    */
-  creer(options: Partial<OptionsRegles> = {}, deck?: unknown, compte: JoueurCompte | null = null): Siege {
+  creer(options: Partial<OptionsRegles> = {}, deck?: unknown, compte: JoueurCompte | null = null, trouvee = false): Siege {
     let code: string;
     do code = Array.from({ length: 6 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
     while (this.parties.has(code));
@@ -195,6 +237,11 @@ export class Parties {
       noms: {},
       bilan: bilanVide(),
       revanche: null,
+      trouvee,
+      chat: [],
+      chrono: null,
+      manques: [0, 0],
+      envois: [[], []],
     };
     this.parties.set(code, partie);
     this.sauver(partie);
@@ -212,9 +259,29 @@ export class Parties {
     const jeton = randomBytes(24).toString('hex');
     p.jetons[1] = jeton;
     p.comptes[1] = compte;
+    this.armer(p);
     this.sauver(p);
     this.diffuser(p, []);
     return { code: p.code, jeton, joueur: 1 };
+  }
+
+  /**
+   * Partie trouvée par la file d'attente (étape 7) : les deux joueurs, chacun avec son deck, assis d'office ; chrono
+   * imposé, sans bac à sable. Le premier joueur est tiré au hasard par le moteur (graine). Le chrono du placement
+   * attend en plus le délai de l'écran « Adversaire trouvé ».
+   */
+  creerTrouvee(joueurs: [{ compte: JoueurCompte; deck: DeckConstruit }, { compte: JoueurCompte; deck: DeckConstruit }]): [Siege, Siege] {
+    const options: Partial<OptionsRegles> = {
+      chronoSecondes: this.reglesEnLigne.chrono.tour, bacASable: false, decksConstruits: [joueurs[0].deck, joueurs[1].deck],
+    };
+    const premier = this.creer(options, undefined, joueurs[0].compte, true);
+    const second = this.rejoindre(premier.code, undefined, joueurs[1].compte);
+    const p = this.partie(premier.code);
+    if (p.chrono) {
+      p.chrono.fin += this.reglesEnLigne.file.delai_depart * 1000;
+      this.armer(p);
+    }
+    return [premier, second];
   }
 
   /** Les parties pas encore terminées où ce compte a un siège, les plus récentes d'abord (menu « Reprendre »). */
@@ -225,7 +292,7 @@ export class Parties {
       if (joueur < 0 || !p.jetons[joueur] || p.etat.resultat) continue;
       liste.push({
         code: p.code, jeton: p.jetons[joueur]!, joueur: joueur as IdJoueur, adversaire: p.comptes[joueur === 0 ? 1 : 0]?.pseudo ?? null,
-        commencee: p.etat.historique.length > 0, tour: p.etat.tour, creeeLe: p.creeeLe,
+        commencee: p.etat.historique.length > 0 || p.trouvee, tour: p.etat.tour, creeeLe: p.creeeLe,
       });
     }
     return liste.sort((a, b) => b.creeeLe.localeCompare(a.creeeLe));
@@ -242,7 +309,7 @@ export class Parties {
 
   abonner(code: string, abonne: Abonne): () => void {
     const p = this.partie(code);
-    abonne.envoyer({ ...this.message(p, abonne.joueur, evenementsPour(p.evenements, abonne.joueur)), initial: true, noms: p.noms });
+    abonne.envoyer({ ...this.message(p, abonne.joueur, evenementsPour(p.evenements, abonne.joueur)), initial: true, noms: p.noms, chat: p.chat });
     p.abonnes.add(abonne);
     this.diffuser(p, []);
     return () => {
@@ -257,21 +324,113 @@ export class Parties {
     const joueur = this.joueurDe(code, jeton);
     if (joueur === null) throw new ErreurAcces(403, 'Jeton requis.');
     if (!p.jetons[1]) throw new ErreurAcces(409, "En attente du second joueur.");
+    let r: Resolution;
     try {
-      const dejaFinie = p.etat.resultat !== null;
-      const r = appliquer(p.etat, { ...action, joueur } as Action);
-      p.etat = r.etat;
-      if (!dejaFinie && p.etat.resultat) this.signalerFin(p);
-      for (const pion of p.etat.pions) p.noms[pion.uid] = pion.nom;
-      p.evenements.push(...r.evenements);
-      p.bilan = compterBilan(p.bilan, r.evenements);
-      if (p.evenements.length > EVENEMENTS_GARDES) p.evenements.splice(0, p.evenements.length - EVENEMENTS_GARDES);
-      this.sauver(p);
-      this.diffuser(p, r.evenements);
+      r = appliquer(p.etat, { ...action, joueur } as Action);
     } catch (err) {
       if (err instanceof ErreurRegle) throw new ErreurAcces(400, err.message);
       throw err;
     }
+    // Un joueur qui finit lui-même son tour remet à zéro ses tours manqués.
+    if (p.etat.phase !== 'placement' && p.etat.joueurActif === joueur && r.etat.joueurActif !== joueur) p.manques[joueur] = 0;
+    this.enregistrer(p, r);
+  }
+
+  /** Une action acceptée par le moteur (d'un joueur, ou forcée par le chrono) : état, journal, bilan, envoi. */
+  private enregistrer(p: Partie, r: Resolution): void {
+    const dejaFinie = p.etat.resultat !== null;
+    p.etat = r.etat;
+    if (!dejaFinie && p.etat.resultat) this.signalerFin(p);
+    for (const pion of p.etat.pions) p.noms[pion.uid] = pion.nom;
+    p.evenements.push(...r.evenements);
+    p.bilan = compterBilan(p.bilan, r.evenements);
+    if (p.evenements.length > EVENEMENTS_GARDES) p.evenements.splice(0, p.evenements.length - EVENEMENTS_GARDES);
+    this.armer(p);
+    this.sauver(p);
+    this.diffuser(p, r.evenements);
+  }
+
+  /** Règles de la file, du chrono et de la discussion (data/en-ligne.json ; remplaçables dans les tests). */
+  reglesEnLigne: ReglesEnLigne = REGLES_EN_LIGNE;
+
+  /**
+   * Chrono imposé (parties trouvées) : repart d'un temps plein à chaque nouvelle attente (placement, mulligan, tour,
+   * choix demandé à l'adversaire), et programme l'expiration. Le temps d'un tour est mis de côté pendant un choix de
+   * l'adversaire, puis repris.
+   */
+  private armer(p: Partie): void {
+    if (p.minuterie) clearTimeout(p.minuterie);
+    p.minuterie = undefined;
+    const a = p.trouvee && p.jetons[1] ? attente(p.etat) : null;
+    if (!a) { p.chrono = null; return; }
+    const maintenant = Date.now();
+    const c = this.reglesEnLigne.chrono;
+    const ancien = p.chrono;
+    if (ancien?.cle !== a.cle) {
+      const limite = a.genre === 'placement' ? c.placement : a.genre === 'mulligan' ? c.mulligan : a.adverse ? c.choix_adverse : c.tour;
+      let fin = maintenant + limite * 1000;
+      let suspendu: ChronoPartie['suspendu'];
+      if (a.adverse && ancien) {
+        // Le tour en cours (ou un tour déjà mis de côté) attend la réponse de l'adversaire.
+        suspendu = ancien.suspendu ?? (ancien.adverse ? undefined : { cle: ancien.cle, joueur: ancien.joueur, limite: ancien.limite, restant: ancien.fin - maintenant });
+      } else if (ancien?.suspendu?.cle === a.cle) fin = maintenant + ancien.suspendu.restant;
+      p.chrono = { cle: a.cle, joueur: a.joueur, genre: a.genre, adverse: a.adverse, limite, fin, ...(suspendu ? { suspendu } : {}) };
+      if (ancien?.suspendu?.cle === a.cle) p.chrono.limite = ancien.suspendu.limite;
+    }
+    const t = setTimeout(() => this.expirer(p), Math.max(0, p.chrono!.fin - maintenant));
+    (t as { unref?: () => void }).unref?.();
+    p.minuterie = t;
+  }
+
+  /**
+   * Temps écoulé : le serveur joue pour le joueur attendu les actions qui font avancer la partie sans rien décider pour
+   * lui (src/moteur/chrono.ts), jusqu'à la fin de son attente. Un tour fini ainsi compte comme manqué ; après
+   * tours_manques_abandon tours manqués de suite, le joueur perd par abandon.
+   */
+  private expirer(p: Partie): void {
+    p.minuterie = undefined;
+    if (this.parties.get(p.code) !== p) return;
+    const a = attente(p.etat);
+    if (!a || !p.chrono || p.chrono.cle !== a.cle || Date.now() < p.chrono.fin) { this.armer(p); return; }
+    const finDeTour = a.genre === 'tour' && !a.adverse;
+    const tour = p.etat.tour;
+    for (let i = 0; i < 200; i++) {
+      const b = attente(p.etat);
+      if (!b || b.joueur !== a.joueur || b.genre !== a.genre || b.adverse !== a.adverse) break;
+      if (b.adverse && b.cle !== a.cle) break;
+      const r = forcer(p.etat, (n) => randomInt(n));
+      if (!r) break;
+      this.enregistrer(p, r);
+    }
+    if (finDeTour && !p.etat.resultat && (p.etat.joueurActif !== a.joueur || p.etat.tour !== tour)) {
+      p.manques[a.joueur] += 1;
+      if (p.manques[a.joueur] >= this.reglesEnLigne.chrono.tours_manques_abandon) {
+        this.enregistrer(p, appliquer(p.etat, { type: 'abandonner', joueur: a.joueur, motif: 'temps' }));
+      } else this.sauver(p);
+    }
+    if (!p.minuterie) this.armer(p);
+  }
+
+  /** Discussion : un joueur (pas un spectateur) écrit une ligne, envoyée à tous ceux qui regardent la partie. */
+  discuter(code: string, jeton: string, texte: unknown): void {
+    const p = this.partie(code);
+    const joueur = this.joueurDe(code, jeton);
+    if (joueur === null) throw new ErreurAcces(403, 'Seuls les deux joueurs peuvent écrire.');
+    const r = this.reglesEnLigne.discussion;
+    if (typeof texte !== 'string') throw new ErreurAcces(400, 'Message requis.');
+    // eslint-disable-next-line no-control-regex
+    const propre = texte.normalize('NFC').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!propre) throw new ErreurAcces(400, 'Message vide.');
+    if ([...propre].length > r.longueur_max) throw new ErreurAcces(400, `Message trop long : ${r.longueur_max} caractères au plus.`);
+    const maintenant = Date.now();
+    const recents = p.envois[joueur] = p.envois[joueur].filter((t) => t > maintenant - 60_000);
+    if (recents.length >= r.messages_par_minute) throw new ErreurAcces(429, 'Trop de messages : attendez un peu.');
+    recents.push(maintenant);
+    const ligne: LigneChat = { joueur, texte: propre, le: new Date(maintenant).toISOString() };
+    p.chat.push(ligne);
+    if (p.chat.length > r.messages_gardes) p.chat.splice(0, p.chat.length - r.messages_gardes);
+    this.sauver(p);
+    for (const a of p.abonnes) a.envoyer({ ...this.message(p, a.joueur, []), chat: [ligne] });
   }
 
   /**
@@ -307,6 +466,7 @@ export class Parties {
   regler(code: string, jeton: string, options: unknown): void {
     const p = this.partie(code);
     if (this.joueurDe(code, jeton) !== 0) throw new ErreurAcces(403, 'Seul le créateur de la partie peut en régler les options.');
+    if (p.trouvee) throw new ErreurAcces(403, 'Les options d\'une partie trouvée par la file d\'attente sont fixes.');
     if (p.etat.historique.length) throw new ErreurAcces(400, 'La partie a commencé : ses options ne peuvent plus changer.');
     if (typeof options !== 'object' || options === null || Array.isArray(options)) throw new ErreurAcces(400, 'Options requises.');
     this.recreer(p, lireOptionsReglables(options));
@@ -322,6 +482,7 @@ export class Parties {
     const p = this.partie(code);
     const joueur = this.joueurDe(code, jeton);
     if (joueur === null) throw new ErreurAcces(403, 'Jeton requis.');
+    if (p.trouvee) throw new ErreurAcces(403, 'Les decks d\'une partie trouvée par la file d\'attente sont fixes.');
     if (p.etat.historique.length) throw new ErreurAcces(400, 'La partie a commencé : les decks ne peuvent plus changer.');
     this.recreer(p, { decksConstruits: this.avecDeck(p, joueur, deck) });
     this.sauver(p);
@@ -369,7 +530,7 @@ export class Parties {
       // Chacun garde son deck : celui qui demande la revanche le premier prend le siège 0.
       const anciens = p.etat.options.decksConstruits ?? decksParDefaut();
       // Chaque siège garde aussi son compte.
-      const siege = this.creer({ ...p.etat.options, decksConstruits: [anciens[joueur], anciens[joueur === 0 ? 1 : 0]] }, undefined, p.comptes[joueur]);
+      const siege = this.creer({ ...p.etat.options, decksConstruits: [anciens[joueur], anciens[joueur === 0 ? 1 : 0]] }, undefined, p.comptes[joueur], p.trouvee);
       p.revanche = { code: siege.code, sieges: [null, null] };
       p.revanche.sieges[joueur] = siege;
     } else {
@@ -390,7 +551,7 @@ export class Parties {
     if (!this.surFin) return;
     const fin: FinDePartie = {
       cle: `${p.code}:${p.creeeLe}`, code: p.code, comptes: [p.comptes[0]?.id ?? null, p.comptes[1]?.id ?? null],
-      vainqueur: p.etat.resultat!.vainqueur, tours: p.etat.tour, bacASable: !!p.etat.options.bacASable,
+      vainqueur: p.etat.resultat!.vainqueur, tours: p.etat.tour, bacASable: !!p.etat.options.bacASable, trouvee: p.trouvee,
     };
     this.surFin(fin).catch((err) => console.error('Gains de fin de partie :', err));
   }
@@ -408,6 +569,10 @@ export class Parties {
       vue: vuePour(p.etat, joueur), evenements, sieges: [p.jetons[0] !== null, p.jetons[1] !== null], connectes, code: p.code,
       bilan: p.bilan, ...(p.revanche ? { revanche: p.revanche.code } : {}),
       pseudos: [p.comptes[0]?.pseudo ?? null, p.comptes[1]?.pseudo ?? null],
+      ...(p.trouvee ? { trouvee: true as const } : {}),
+      ...(p.chrono ? { chrono: {
+        restant: Math.max(0, p.chrono.fin - Date.now()), limite: p.chrono.limite, joueur: p.chrono.joueur, genre: p.chrono.genre, adverse: p.chrono.adverse,
+      } } : {}),
     };
   }
 
@@ -418,7 +583,7 @@ export class Parties {
   private sauver(p: Partie): void {
     this.stockage?.ecrire(p.code, {
       code: p.code, creeeLe: p.creeeLe, jetons: p.jetons, comptes: p.comptes, etat: p.etat, evenements: p.evenements, noms: p.noms, bilan: p.bilan,
-      revanche: p.revanche,
+      revanche: p.revanche, trouvee: p.trouvee, chat: p.chat, manques: p.manques,
     });
   }
 }

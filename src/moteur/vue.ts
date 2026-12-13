@@ -27,23 +27,33 @@ export interface VueJoueurPublic {
   faveurs: Record<Deck, number>;
   /** Main révélée par un effet (Révélation permanente…), sinon null. */
   mainRevelee: Carte[] | null;
-  /** Dos des cartes de la main : celui de la divinité du deck du joueur, pour chaque carte. Sa longueur vaut tailleMain. */
-  dosMain: Deck[];
+  /**
+   * Dos des cartes de la main, une entrée par carte (sa longueur vaut tailleMain) : la divinité du deck pour son
+   * propriétaire ; null (le dos du joueur, sans couleur) pour l'adversaire et les spectateurs (étape 7 : on ne sait pas
+   * quelle couleur joue l'adversaire).
+   */
+  dosMain: (Deck | null)[];
 }
+
+/** Deck d'un joueur dans la vue : pour l'adversaire, ni ses cartes, ni son nom, ni sa divinité (null), seulement son Empereur. */
+export type VueDeck = Omit<DeckConstruit, 'divinite'> & { divinite: Deck | null };
 
 export interface Vue {
   /** Joueur à qui la vue est destinée (null : spectateur). */
   moi: IdJoueur | null;
-  options: OptionsRegles;
+  options: Omit<OptionsRegles, 'decksConstruits'> & { decksConstruits: [VueDeck, VueDeck] | null };
   tour: number;
   joueurActif: IdJoueur;
   premierJoueur: IdJoueur;
   phase: Phase;
-  /** Nombre de cartes du deck de chaque joueur, sa divinité, et les joueurs qui n'ont pas encore fait leur mulligan. */
-  /** Les cartes Empereur sont publiques : leurs deux pions sont sur le plateau. */
-  construits: { piles: [number, number]; divinites: [Deck, Deck]; empereurs: [string, string]; mulligan: [boolean, boolean] };
-  /** Pioche en cours : les cartes ne sont visibles que de celui qui pioche. */
-  pioche: { joueur: IdJoueur; deck: Deck; nombre: number; cartes: Carte[] | null } | null;
+  /**
+   * Nombre de cartes du deck de chaque joueur, sa divinité (null pour celle de l'adversaire jusqu'à la fin de la
+   * partie), et les joueurs qui n'ont pas encore fait leur mulligan. Les cartes Empereur sont publiques : leurs deux
+   * pions sont sur le plateau.
+   */
+  construits: { piles: [number, number]; divinites: [Deck | null, Deck | null]; empereurs: [string, string]; mulligan: [boolean, boolean] };
+  /** Pioche en cours : les cartes ne sont visibles que de celui qui pioche (et sa divinité aussi). */
+  pioche: { joueur: IdJoueur; deck: Deck | null; nombre: number; cartes: Carte[] | null } | null;
   piocheFaite: boolean;
   empereursPlaces: [boolean, boolean];
   productionEnAttente: ProductionEnAttente[];
@@ -93,13 +103,19 @@ function mainRevelee(e: Etat, j: IdJoueur): boolean {
 export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
   const finie = e.resultat !== null;
   const voit = moi !== null && voitPieges(e, moi);
+  // Étape 7 (demande de Julian) : on ne sait pas quelle couleur joue l'adversaire. Ni la divinité de son deck, ni son
+  // nom (« La Peste rouge » la dirait), ni le dos de ses cartes ; ils se révèlent à la fin de la partie.
+  const connu = (i: number) => i === moi || finie;
+  const divinite = (i: number): Deck | null => (connu(i) ? e.construits.divinites[i] : null);
   return {
     moi,
-    // Le contenu du deck adverse reste caché : seuls son nom, sa divinité et sa nature (deck libre) sont montrés.
+    // Le contenu du deck adverse reste caché : seul son Empereur, public, est montré.
     options: {
       ...e.options,
       decksConstruits: e.options.decksConstruits
-        ? e.options.decksConstruits.map((d, i) => (i === moi ? d : { divinite: d.divinite, cartes: [], ...(d.nom ? { nom: d.nom } : {}), ...(d.empereur ? { empereur: d.empereur } : {}) })) as [DeckConstruit, DeckConstruit]
+        ? e.options.decksConstruits.map((d, i) => (i === moi ? d : {
+          divinite: connu(i) ? d.divinite : null, cartes: [], ...(d.nom && connu(i) ? { nom: d.nom } : {}), ...(d.empereur ? { empereur: d.empereur } : {}),
+        })) as [VueDeck, VueDeck]
         : null,
     },
     tour: e.tour,
@@ -107,10 +123,10 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
     premierJoueur: e.premierJoueur,
     phase: e.phase,
     construits: {
-      piles: [e.construits.piles[0].length, e.construits.piles[1].length], divinites: e.construits.divinites, empereurs: e.construits.empereurs ?? [EMPEREUR_PAR_DEFAUT, EMPEREUR_PAR_DEFAUT], mulligan: e.construits.mulligan,
+      piles: [e.construits.piles[0].length, e.construits.piles[1].length], divinites: [divinite(0), divinite(1)], empereurs: e.construits.empereurs ?? [EMPEREUR_PAR_DEFAUT, EMPEREUR_PAR_DEFAUT], mulligan: e.construits.mulligan,
     },
     pioche: e.pioche && {
-      joueur: e.pioche.joueur, deck: e.pioche.deck, nombre: e.pioche.cartes.length,
+      joueur: e.pioche.joueur, deck: connu(e.pioche.joueur) ? e.pioche.deck : null, nombre: e.pioche.cartes.length,
       cartes: e.pioche.joueur === moi ? e.pioche.cartes : null,
     },
     piocheFaite: e.piocheFaite,
@@ -126,7 +142,7 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
     joueurs: e.joueurs.map((j, i) => ({
       tailleMain: j.main.length, cimetiere: j.cimetiere, dollars: j.dollars, faveurs: j.faveurs,
       mainRevelee: i !== moi && mainRevelee(e, i as IdJoueur) ? j.main : null,
-      dosMain: j.main.map(() => e.construits.divinites[i]),
+      dosMain: j.main.map(() => divinite(i)),
     })) as [VueJoueurPublic, VueJoueurPublic],
     main: moi === null ? [] : e.joueurs[moi].main,
     pionsDeplaces: e.pionsDeplaces,
@@ -150,8 +166,9 @@ const CACHEE: Carte = { uid: '?', modele: '?' };
 /** Retire des événements ce que le joueur ne doit pas voir (cartes piochées ou gardées par l'adversaire, pièges adverses). */
 export function evenementsPour(evenements: Evenement[], moi: IdJoueur | null): Evenement[] {
   return evenements.map((ev) => {
-    if (ev.type === 'carte_gardee' && ev.joueur !== moi) return { ...ev, carte: CACHEE };
-    if (ev.type === 'pioche_effet' && ev.joueur !== moi) return { ...ev, carte: CACHEE };
+    if (ev.type === 'carte_gardee' && ev.joueur !== moi) return { ...ev, deck: null, carte: CACHEE };
+    if (ev.type === 'pioche_effet' && ev.joueur !== moi) return { ...ev, deck: null, carte: CACHEE };
+    if ((ev.type === 'cartes_regardees' || ev.type === 'deck_reordonne') && ev.joueur !== moi) return { ...ev, deck: null };
     if (ev.type === 'main_depart' && ev.joueur !== moi) return { ...ev, cartes: ev.cartes.map(() => CACHEE) };
     if (ev.type === 'mulligan' && ev.joueur !== moi) return { ...ev, rendues: ev.rendues.map(() => CACHEE), recues: ev.recues.map(() => CACHEE) };
     if (ev.type === 'piege_pose' && ev.joueur !== moi) return { ...ev, case: null };
@@ -172,8 +189,14 @@ export function evenementsPour(evenements: Evenement[], moi: IdJoueur | null): E
  * seul juge des actions.
  */
 export function etatPourIndices(v: Vue): Etat {
+  // Une divinité cachée (celle de l'adversaire) n'a pas d'usage pour ces indications : une valeur quelconque suffit.
+  const divinite = (d: Deck | null): Deck => d ?? 'khim_tay';
+  const options: OptionsRegles = {
+    ...v.options,
+    decksConstruits: v.options.decksConstruits ? v.options.decksConstruits.map((d) => ({ ...d, divinite: divinite(d.divinite) })) as [DeckConstruit, DeckConstruit] : null,
+  };
   return {
-    version: 2, options: v.options, graine: 0, hasard: 0, tour: v.tour, joueurActif: v.joueurActif, premierJoueur: v.premierJoueur,
+    version: 2, options, graine: 0, hasard: 0, tour: v.tour, joueurActif: v.joueurActif, premierJoueur: v.premierJoueur,
     phase: v.phase, pioche: null, piocheFaite: v.piocheFaite, empereursPlaces: v.empereursPlaces,
     productionEnAttente: v.productionEnAttente,
     pions: v.pions.map((p) => ({ ...p, empereur: p.empereur === 'inconnu' ? 'faux' : p.empereur, leurre: p.leurre === 'inconnu' ? false : p.leurre })),
@@ -187,7 +210,7 @@ export function etatPourIndices(v: Vue): Etat {
     // Les decks ne contiennent que des cartes inconnues, en nombre exact (pour savoir si l'on peut piocher).
     construits: {
       piles: [0, 1].map((j) => Array.from({ length: v.construits.piles[j] }, (_, i) => ({ uid: `?${j}-${i}`, modele: '?' }))) as [Carte[], Carte[]],
-      divinites: v.construits.divinites, empereurs: v.construits.empereurs, mulligan: v.construits.mulligan,
+      divinites: [divinite(v.construits.divinites[0]), divinite(v.construits.divinites[1])], empereurs: v.construits.empereurs, mulligan: v.construits.mulligan,
     },
   };
 }

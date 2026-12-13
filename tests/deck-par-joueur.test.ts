@@ -12,7 +12,7 @@ import type { Action, DeckConstruit, Etat, OptionsRegles } from '../src/moteur/t
 import { jouerPartieIA } from '../src/simulation/partie.ts';
 import { donnerCarte, jouer, jouerAvec } from './aide.ts';
 
-const fois = (n: number, id: string) => Array.from({ length: n }, () => id);
+const fois = <T,>(n: number, id: T): T[] => Array.from({ length: n }, () => id);
 /** Deck du joueur 1 : surtout Khim Tay, un peu d'Héra et 2 cartes universelles. Deck du joueur 2 : Héra seul. */
 /** Complète un deck jusqu'à 60 cartes avec 3 exemplaires des cartes communes de ce deck qu'il n'a pas encore. */
 function completer(debut: string[], deck: string): string[] {
@@ -224,11 +224,12 @@ describe('Decks construits', () => {
     expect(piocheARester(e)).toBe(true);
   });
 
-  it('la vue donne la taille des deux decks et le dos des mains, sans rien révéler', () => {
+  it('la vue donne la taille des deux decks et le dos des mains, sans rien révéler (ni la divinité adverse)', () => {
     const e = apresPlacement();
     const v = vuePour(e, 1);
-    expect(v.construits).toEqual({ piles: [53, 53], divinites: ['khim_tay', 'hera'], empereurs: [EMPEREUR_PAR_DEFAUT, EMPEREUR_PAR_DEFAUT], mulligan: [true, true] });
-    expect(v.joueurs[0].dosMain).toEqual(fois(7, 'khim_tay'));
+    expect(v.construits).toEqual({ piles: [53, 53], divinites: [null, 'hera'], empereurs: [EMPEREUR_PAR_DEFAUT, EMPEREUR_PAR_DEFAUT], mulligan: [true, true] });
+    expect(v.joueurs[0].dosMain).toEqual(fois(7, null));
+    expect(v.joueurs[1].dosMain).toEqual(fois(7, 'hera'));
     expect(v.main).toHaveLength(7);
     expect(JSON.stringify(v)).not.toContain(e.joueurs[0].main[0].uid);
   });

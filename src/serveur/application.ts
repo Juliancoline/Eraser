@@ -18,6 +18,7 @@
 //   POST /api/parties/:code/options   { jeton, options }    → { ok: true } (créateur, avant la première action ;
 //                                                             options : chronoSecondes et bacASable seulement)
 //   POST /api/parties/:code/revanche  { jeton }             → { code, jeton, joueur } dans la nouvelle partie
+//   POST /api/parties/:code/chat      { jeton, texte }      → { ok: true } (discussion ; les deux joueurs seulement)
 // Créer, rejoindre une partie ou y changer de deck demande d'être connecté (décision de Julian du 13/12/2026 : sans
 // compte, on ne joue pas) ; le joueur y est inscrit sous son pseudo. Le deck est un de ses decks (60 cartes) ou un deck
 // de départ, fait de cartes de sa collection ; sans deck envoyé, c'est son deck de départ. Le navigateur n'envoie plus
@@ -60,6 +61,16 @@
 //   POST /api/boutique/ouvrir         { id }                → { cartes, nom, collection, boutique }
 //   GET  /api/boutique/gain?partie=CODE                     → { gain, ecus } (gain d'une partie en ligne terminée)
 //
+// File d'attente (file-attente.ts, étape 7 ; règles dans data/en-ligne.json), joueur connecté :
+//   POST /api/file/entrer             { deck, mode? }       → l'état de la recherche (mode « amicale » ; « classee » : 400)
+//   POST /api/file/quitter                                  → { ok: true }
+//   GET  /api/file                                          → { statut: 'absent' } | { statut: 'recherche', attente }
+//                                                             | { statut: 'trouvee', code, jeton, joueur, adversaire, dans }
+//
+// Profils (profils.ts, étape 7), joueur connecté :
+//   GET  /api/profil?pseudo=…                               → { pseudo, inscritLe, parties, victoires, defaites, nulles,
+//                                                             trouvees, derniereLe, cote } (jamais l'adresse e-mail)
+//
 //   GET  /api/sante                                         → { ok: true } (vérification de Railway)
 
 import { createReadStream, existsSync, statSync } from 'node:fs';
@@ -71,6 +82,8 @@ import type { Boutique } from './boutique.ts';
 import type { Collections } from './collection.ts';
 import { TAILLE_SAUVEGARDE_MAX } from './decks.ts';
 import type { DecksJoueurs, Sauvegardes } from './decks.ts';
+import type { FileAttente } from './file-attente.ts';
+import type { Profils } from './profils.ts';
 import { DUREE_SESSION_JOURS } from './comptes.ts';
 import type { CompteConnecte, Comptes, Connexion } from './comptes.ts';
 import { ErreurAcces, lireOptionsReglables } from './parties.ts';
@@ -83,6 +96,8 @@ export interface ContexteApplication {
   decks: DecksJoueurs;
   sauvegardes: Sauvegardes;
   boutique: Boutique;
+  file: FileAttente;
+  profils: Profils;
   /** Dossier de la page construite (dist). */
   dossierPage: string;
   /** Cookie de session réservé au https (en ligne) ; faux en local, en http. */
@@ -135,7 +150,7 @@ function ipDe(req: IncomingMessage): string {
 }
 
 export function creerApplication(ctx: ContexteApplication): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
-  const { parties, comptes, collections, decks, sauvegardes, boutique } = ctx;
+  const { parties, comptes, collections, decks, sauvegardes, boutique, file, profils } = ctx;
 
   const cookieSession = (valeur: string, ageSecondes: number) =>
     `${COOKIE}=${encodeURIComponent(valeur)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${ageSecondes}${ctx.cookieSecurise ? '; Secure' : ''}`;
@@ -177,6 +192,19 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
     const corps = await lireCorps(req);
     if (quoi === 'acheter') return repondre(res, 200, await boutique.acheter(c.id, corps));
     if (quoi === 'ouvrir') return repondre(res, 200, await boutique.ouvrir(c.id, corps.id));
+    return repondre(res, 404, { erreur: 'Adresse inconnue.' });
+  }
+
+  async function routeFile(req: IncomingMessage, res: ServerResponse, quoi: string | undefined): Promise<void> {
+    const c = await exigerCompte(req);
+    if (req.method === 'GET' && !quoi) return repondre(res, 200, file.etat(c.id));
+    if (req.method !== 'POST') return repondre(res, 404, { erreur: 'Adresse inconnue.' });
+    const corps = await lireCorps(req);
+    if (quoi === 'entrer') {
+      if (corps.mode === 'classee') throw new ErreurAcces(400, 'Les parties classées arrivent prochainement.');
+      return repondre(res, 200, file.entrer(joueur(c), await deckDuJoueur(c, corps.deck), corps.mode));
+    }
+    if (quoi === 'quitter') { file.quitter(c.id); return repondre(res, 200, { ok: true }); }
     return repondre(res, 404, { erreur: 'Adresse inconnue.' });
   }
 
@@ -329,6 +357,9 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
         return repondre(res, 200, { ok: true });
       case 'revanche':
         return repondre(res, 200, parties.revanche(code, jeton));
+      case 'chat':
+        parties.discuter(code, exigerJeton(), corps.texte);
+        return repondre(res, 200, { ok: true });
       case 'actions':
         if (typeof corps.action !== 'object' || !corps.action) throw new ErreurAcces(400, 'Jeton et action requis.');
         parties.agir(code, exigerJeton(), corps.action as Action);
@@ -349,6 +380,11 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
       if (morceaux[1] === 'compte' && morceaux.length <= 3) return await routeCompte(req, res, morceaux[2]);
       if (morceaux[1] === 'collection' && morceaux.length <= 3) return await routeCollection(req, res, morceaux[2]);
       if (morceaux[1] === 'boutique' && morceaux.length <= 3) return await routeBoutique(req, res, morceaux[2], url);
+      if (morceaux[1] === 'file' && morceaux.length <= 3) return await routeFile(req, res, morceaux[2]);
+      if (morceaux[1] === 'profil' && morceaux.length === 2 && req.method === 'GET') {
+        await exigerCompte(req);
+        return repondre(res, 200, await profils.lire(url.searchParams.get('pseudo')));
+      }
       if (morceaux[1] === 'decks' && morceaux.length <= 4) return await routeDecks(req, res, morceaux);
       if (morceaux[1] === 'seul' && morceaux.length <= 5) return await routeSeul(req, res, morceaux);
       if (morceaux[1] === 'parties') return await routePartie(req, res, morceaux, url);

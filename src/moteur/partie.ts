@@ -127,7 +127,7 @@ const PHASES_DU_TOUR: Phase[] = ['jeu', 'combat', 'actifs'];
  * L'action de cette phase est-elle permise maintenant ? En tour libre, le jeu des cartes, le combat et les actifs
  * forment une seule phase : chacune de ces actions se fait à tout moment, dans l'ordre choisi.
  */
-export function enPhase(e: Pick<Etat, 'phase' | 'options'>, phase: Phase): boolean {
+export function enPhase(e: { phase: Phase; options: Pick<OptionsRegles, 'tourLibre'> }, phase: Phase): boolean {
   if (e.phase === phase) return true;
   return e.options.tourLibre && PHASES_DU_TOUR.includes(phase) && PHASES_DU_TOUR.includes(e.phase);
 }
@@ -208,7 +208,7 @@ function executer(e: Etat, a: Action): Evenement[] {
     case 'defausser': return defausser(e, a.joueur, a.cartes);
     case 'mulligan': return mulligan(e, a.joueur, a.cartes);
     case 'abandonner': {
-      e.resultat = { vainqueur: adversaire(a.joueur), raison: 'Abandon.' };
+      e.resultat = { vainqueur: adversaire(a.joueur), raison: a.motif === 'temps' ? 'Abandon : trop de tours finis par le chrono.' : 'Abandon.' };
       e.phase = 'terminee';
       e.file = [];
       e.decision = null;

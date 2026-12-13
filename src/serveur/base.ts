@@ -1,5 +1,5 @@
 // Base de données du serveur : comptes, sessions, jetons envoyés par e-mail, parties en cours, collections, decks,
-// écus, paquets et gains.
+// écus, paquets, gains et résultats des parties.
 //
 // Une seule base, Postgres, de deux façons (étape 3, choix de Julian du 13/12/2026 : hébergement Railway) :
 //   - DATABASE_URL donnée (Railway, ou toute base Postgres) : le pilote pg ;
@@ -150,6 +150,19 @@ const MIGRATIONS: string[] = [
      UNIQUE (compte_id, partie)
    );
    CREATE INDEX gains_jour ON gains(compte_id, jour);`,
+  // Version 6 (13/12/2026, étape 7) : résultat de chaque partie en ligne pour chaque compte (profil du joueur : parties,
+  // victoires, défaites, nulles). Une ligne par compte et par partie ; l'adversaire supprimé devient NULL.
+  `CREATE TABLE resultats (
+     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+     compte_id INTEGER NOT NULL REFERENCES comptes(id) ON DELETE CASCADE,
+     partie TEXT NOT NULL,
+     issue TEXT NOT NULL,
+     adversaire_id INTEGER REFERENCES comptes(id) ON DELETE SET NULL,
+     trouvee BOOLEAN NOT NULL DEFAULT FALSE,
+     le TIMESTAMPTZ NOT NULL DEFAULT now(),
+     UNIQUE (compte_id, partie)
+   );
+   CREATE INDEX resultats_compte ON resultats(compte_id);`,
 ];
 
 /** Applique les migrations qui manquent, dans l'ordre. */

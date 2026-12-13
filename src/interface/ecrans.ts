@@ -53,7 +53,8 @@ export interface DonneesSalon {
   /** Vrai pour le créateur tant que la partie n'a pas commencé. */
   peutRegler: boolean;
   /** Nom et divinité du deck de chaque joueur. */
-  decks: [{ nom: string; divinite: Deck } | null, { nom: string; divinite: Deck } | null];
+  /** Deck de chaque siège ; divinite null : celui de l'adversaire, caché (« Deck choisi »). */
+  decks: [{ nom: string; divinite: Deck | null } | null, { nom: string; divinite: Deck | null } | null];
   /** Pseudo de chaque joueur connecté à un compte (null : joueur sans compte ou siège libre). */
   pseudos: [string | null, string | null];
   /** Deck choisi par le joueur qui regarde (null : spectateur ou deck inconnu). */
@@ -365,7 +366,9 @@ function ligneJoueur(d: DonneesSalon, siege: 0 | 1): string {
   }
   const etat = d.connectes[siege] ? '<span class="salon-etat pret">prêt</span>' : '<span class="salon-etat absent">déconnecté</span>';
   const deck = d.decks[siege];
-  const deckHtml = deck ? `<span class="salon-deck deck-${deck.divinite}">${iconeDivinite(deck.divinite, undefined, undefined, 'choix-deck-sceau')}${echapper(deck.nom)}</span>` : '';
+  const deckHtml = !deck ? '' : deck.divinite
+    ? `<span class="salon-deck deck-${deck.divinite}">${iconeDivinite(deck.divinite, undefined, undefined, 'choix-deck-sceau')}${echapper(deck.nom)}</span>`
+    : `<span class="salon-deck deck-cache">${echapper(deck.nom)}</span>`;
   return `<li class="salon-joueur">${pastilleCamp(siege, true)}<span class="salon-nom">${nom} <span class="salon-couleur">· ${camp}</span></span>${deckHtml}${etat}</li>`;
 }
 
@@ -727,7 +730,7 @@ function clicBiblio(el: HTMLElement): boolean {
 
 // ---------------------------------------------------------------- livret de règles (maquette 21)
 
-const livret = { chapitre: 0, page: 0, pages: 1, chapitres: 1, options: null as OptionsRegles | null };
+const livret = { chapitre: 0, page: 0, pages: 1, chapitres: 1, options: null as Omit<OptionsRegles, 'decksConstruits'> | null };
 let livretSuivi = false;
 
 const ORNEMENT = '<path d="M0 14 L0 0 L14 0 M3 10 Q3 3 10 3 M0 0 L5 5" fill="none" stroke="currentColor"/><circle cx="6.5" cy="6.5" r="1.3" fill="currentColor"/>';
@@ -753,7 +756,7 @@ function blocLivret(b: BlocLivret): string {
  * Le livret : sommaire à gauche, chapitre ouvert sur une double page de parchemin. Le texte coule en colonnes ; un
  * chapitre plus long que la double page se feuillette (« Suivant »), puis on passe au chapitre suivant.
  */
-export function rendreLivret(o: OptionsRegles): string {
+export function rendreLivret(o: Omit<OptionsRegles, 'decksConstruits'>): string {
   livret.options = o;
   const chapitres = chapitresLivret(o);
   livret.chapitres = chapitres.length;

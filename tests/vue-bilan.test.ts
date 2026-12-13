@@ -11,13 +11,20 @@ import { decksDesTests, donnerCarte, jouer, jouerAvec, nouvellePartie, partieLan
 const bac = (joueur: 0 | 1, ordre: OrdreBacASable): Action => ({ type: 'bac_a_sable', joueur, ordre });
 
 describe('Vue : main et deck de chaque joueur', () => {
-  it('le dos de chaque carte en main porte la divinité du deck de son propriétaire, pour tous', () => {
+  it('le dos de chaque carte en main porte la divinité de son deck pour son propriétaire, et aucune couleur pour les autres', () => {
     const e = partieLancee(); // decks de départ Khim Tay (joueur 1) et Héra (joueur 2), 7 cartes chacun
+    const divinites = ['khim_tay', 'hera'] as const;
     for (const moi of [0, 1, null] as const) {
       const vue = vuePour(e, moi);
-      expect(vue.joueurs[0].dosMain).toEqual(Array(7).fill('khim_tay'));
-      expect(vue.joueurs[1].dosMain).toEqual(Array(7).fill('hera'));
+      for (const j of [0, 1] as const) {
+        expect(vue.joueurs[j].dosMain).toEqual(Array(7).fill(j === moi ? divinites[j] : null));
+        expect(vue.construits.divinites[j]).toBe(j === moi ? divinites[j] : null);
+      }
     }
+    // La partie finie, tout se révèle.
+    const finie = vuePour(jouer(e, { type: 'abandonner', joueur: 0 }), 1);
+    expect(finie.construits.divinites).toEqual(['khim_tay', 'hera']);
+    expect(finie.options.decksConstruits![0].nom).toBeTruthy();
   });
 
   it('se rejoue à l’identique : même graine et mêmes actions, même état', () => {
@@ -31,7 +38,7 @@ describe('Vue : main et deck de chaque joueur', () => {
     const { evenements } = jouerAvec(partieLancee(), { type: 'piocher', joueur: 0 });
     for (const moi of [1, null] as const) {
       const garde = evenementsPour(evenements, moi).find((ev) => ev.type === 'carte_gardee');
-      expect(garde).toEqual({ type: 'carte_gardee', joueur: 0, deck: 'khim_tay', carte: { uid: '?', modele: '?' } });
+      expect(garde).toEqual({ type: 'carte_gardee', joueur: 0, deck: null, carte: { uid: '?', modele: '?' } });
     }
     expect(evenementsPour(evenements, 0).find((ev) => ev.type === 'carte_gardee')).not.toMatchObject({ carte: { modele: '?' } });
   });
@@ -47,8 +54,9 @@ describe('Vue : main et deck de chaque joueur', () => {
     const tout = JSON.stringify(vue);
     for (const c of e.construits.piles[0].slice(0, 10)) expect(tout).not.toContain(`"${c.uid}"`);
     expect(vue.construits.piles).toEqual([e.construits.piles[0].length, e.construits.piles[1].length]);
-    // La liste des cartes du deck adverse n'est pas donnée ; son nom et sa divinité, si.
-    expect(vue.options.decksConstruits![0]).toMatchObject({ cartes: [], divinite: 'khim_tay' });
+    // Ni la liste des cartes du deck adverse, ni son nom, ni sa divinité (étape 7).
+    expect(vue.options.decksConstruits![0]).toMatchObject({ cartes: [], divinite: null });
+    expect(vue.options.decksConstruits![0].nom).toBeUndefined();
     expect(vue.options.decksConstruits![1].cartes.length).toBeGreaterThan(0);
   });
 

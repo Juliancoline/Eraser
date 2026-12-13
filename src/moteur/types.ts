@@ -541,7 +541,8 @@ export type Action =
   | { type: 'defausser'; joueur: IdJoueur; cartes: string[] }
   /** Mode « un deck par joueur » : les cartes de la main de départ à remplacer (aucune : garder sa main). */
   | { type: 'mulligan'; joueur: IdJoueur; cartes: string[] }
-  | { type: 'abandonner'; joueur: IdJoueur }
+  /** motif « temps » : le serveur l'applique après trop de tours finis par le chrono imposé (étape 7). */
+  | { type: 'abandonner'; joueur: IdJoueur; motif?: 'temps' }
   /** Bac à sable (option bacASable) : ordre de test, permis à tout moment et à chaque joueur. */
   | { type: 'bac_a_sable'; joueur: IdJoueur; ordre: OrdreBacASable };
 
@@ -558,8 +559,9 @@ export type OrdreBacASable =
 
 export type Evenement =
   | { type: 'empereurs_places'; joueur: IdJoueur }
-  | { type: 'cartes_regardees'; joueur: IdJoueur; deck: Deck; nombre: number }
-  | { type: 'carte_gardee'; joueur: IdJoueur; deck: Deck; carte: Carte }
+  // deck : la divinité du deck où l'on pioche ; null dans la vue de l'adversaire, qui ne sait pas quelle couleur on joue.
+  | { type: 'cartes_regardees'; joueur: IdJoueur; deck: Deck | null; nombre: number }
+  | { type: 'carte_gardee'; joueur: IdJoueur; deck: Deck | null; carte: Carte }
   | { type: 'debut_tour'; joueur: IdJoueur; tour: number }
   | { type: 'gain'; joueur: IdJoueur; ressource: 'dollars' | Deck; valeur: number; source?: string }
   | { type: 'phase'; phase: Phase }
@@ -575,7 +577,7 @@ export type Evenement =
   | { type: 'choix'; joueur: IdJoueur; modele: string; option: OptionDecision | null; secret?: boolean }
   | { type: 'soin'; cible: string; montant: number }
   | { type: 'perte_pv'; cible: string; montant: number; raison: 'effet' | 'infection' }
-  | { type: 'pioche_effet'; joueur: IdJoueur; deck: Deck; carte: Carte }
+  | { type: 'pioche_effet'; joueur: IdJoueur; deck: Deck | null; carte: Carte }
   | { type: 'carte_reprise'; joueur: IdJoueur; carte: Carte }
   | { type: 'invocation'; joueur: IdJoueur; pion: string; modele: string; case: Case }
   | { type: 'infection'; cases: Case[] }
@@ -591,7 +593,7 @@ export type Evenement =
   | { type: 'modificateur'; joueur: IdJoueur; modele: string; cible: CibleModificateur; genre: string }
   | { type: 'main_regardee'; joueur: IdJoueur; cible: IdJoueur }
   | { type: 'echange_cartes'; joueur: IdJoueur; donnee: Carte; recue: Carte }
-  | { type: 'deck_reordonne'; joueur: IdJoueur; deck: Deck; nombre: number }
+  | { type: 'deck_reordonne'; joueur: IdJoueur; deck: Deck | null; nombre: number }
   | { type: 'amelioration'; joueur: IdJoueur; batiment: string; niveau: number }
   | { type: 'deplacement'; pion: string; de: Case; vers: Case }
   | { type: 'attaque'; pion: string; cible: CibleAttaque }

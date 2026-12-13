@@ -11,6 +11,7 @@ import { basePglite, migrer } from '../src/serveur/base.ts';
 import { Boutique } from '../src/serveur/boutique.ts';
 import type { FinDePartie } from '../src/serveur/boutique.ts';
 import { paquetsDuCadeau, REGLES_PAQUETS } from '../src/moteur/paquets.ts';
+import { REGLES_EN_LIGNE } from '../src/moteur/en-ligne.ts';
 import { Collections } from '../src/serveur/collection.ts';
 import { DecksJoueurs, Sauvegardes } from '../src/serveur/decks.ts';
 import { DECKS_MAX, TAILLE_DECK, codeDeck, etatDeck, lireCodeDeck, lireListe, maxDansDeck } from '../src/moteur/decks-joueur.ts';
@@ -21,6 +22,8 @@ import type { Sql } from '../src/serveur/base.ts';
 import { Comptes, hacherMotDePasse, Limiteur, lirePseudo, verifierMotDePasse } from '../src/serveur/comptes.ts';
 import { expediteurMemoire, mettreEnPage } from '../src/serveur/courriel.ts';
 import { Parties } from '../src/serveur/parties.ts';
+import { FileAttente } from '../src/serveur/file-attente.ts';
+import { Profils } from '../src/serveur/profils.ts';
 import type { Message } from '../src/serveur/parties.ts';
 import { StockageBase } from '../src/serveur/stockage.ts';
 
@@ -32,6 +35,8 @@ let parties: Parties;
 let comptes: Comptes;
 let collections: Collections;
 let boutique: Boutique;
+let file: FileAttente;
+let profils: Profils;
 const CODE = 'code-des-testeurs-42';
 
 beforeAll(async () => {
@@ -41,9 +46,11 @@ beforeAll(async () => {
   comptes = new Comptes(sql, courrier, 'https://eraser.exemple');
   collections = new Collections(sql, CODE);
   boutique = new Boutique(sql, collections);
-  parties.surFin = (fin) => boutique.recompenser(fin);
+  profils = new Profils(sql);
+  file = new FileAttente(parties);
+  parties.surFin = async (fin) => { await profils.enregistrer(fin); await boutique.recompenser(fin); };
   serveur = createServer(creerApplication({
-    parties, comptes, collections, decks: new DecksJoueurs(sql, collections), sauvegardes: new Sauvegardes(sql), boutique,
+    parties, comptes, collections, decks: new DecksJoueurs(sql, collections), sauvegardes: new Sauvegardes(sql), boutique, file, profils,
     dossierPage: '/nulle-part', cookieSecurise: false,
   }));
   await new Promise<void>((ok) => serveur.listen(0, '127.0.0.1', ok));
@@ -247,11 +254,16 @@ describe('Comptes dans les parties, et parties gardées dans la base', () => {
     expect(creee.statut).toBe(201);
     const rejointe = await b.n.appel(`/api/parties/${creee.corps.code}/rejoindre`, {});
     expect(rejointe.statut).toBe(200);
-    const recus: Message[] = [];
-    const fin = parties.abonner(creee.corps.code, { joueur: 1, envoyer: (m) => recus.push(m) });
-    fin();
-    expect(recus[0]!.pseudos).toEqual([a.pseudo, b.pseudo]);
-    expect(recus[0]!.vue.options.decksConstruits!.map((d) => d.nom)).toEqual([DECKS_DEPART[3]!.nom, DECKS_DEPART[4]!.nom]);
+    // Chacun voit le nom de son deck ; celui de l'adversaire est caché (étape 7).
+    const noms = ([0, 1] as const).map((j) => {
+      const recus: Message[] = [];
+      parties.abonner(creee.corps.code, { joueur: j, envoyer: (m) => recus.push(m) })();
+      expect(recus[0]!.pseudos).toEqual([a.pseudo, b.pseudo]);
+      expect(recus[0]!.vue.options.decksConstruits![1 - j]).toMatchObject({ divinite: null, cartes: [] });
+      expect(recus[0]!.vue.options.decksConstruits![1 - j]!.nom).toBeUndefined();
+      return recus[0]!.vue.options.decksConstruits![j]!.nom;
+    });
+    expect(noms).toEqual([DECKS_DEPART[3]!.nom, DECKS_DEPART[4]!.nom]);
   });
 
   it('retrouve les parties après un redémarrage (base Postgres)', async () => {
@@ -270,7 +282,7 @@ describe('Comptes dans les parties, et parties gardées dans la base', () => {
 
   it('applique le schéma une seule fois', async () => {
     await migrer(sql);
-    expect(await sql.requete('SELECT version FROM schema_version')).toEqual([{ version: 5 }]);
+    expect(await sql.requete('SELECT version FROM schema_version')).toEqual([{ version: 6 }]);
   });
 });
 
@@ -546,7 +558,7 @@ describe('Boutique : écus, paquets, gains (étape 6)', () => {
     const ib = await idDe(b.pseudo);
     const g = REGLES_PAQUETS.gains;
     const fin = (n: number, o: Partial<FinDePartie> = {}): FinDePartie =>
-      ({ cle: `P${n}:x`, code: `P${n}`, comptes: [ia, ib], vainqueur: 0, tours: g.tours_minimum, bacASable: false, ...o });
+      ({ cle: `P${n}:x`, code: `P${n}`, comptes: [ia, ib], vainqueur: 0, tours: g.tours_minimum, bacASable: false, trouvee: false, ...o });
     await boutique.recompenser(fin(1));
     await boutique.recompenser(fin(1)); // comptée une seule fois
     const ga = (await a.n.appel('/api/boutique/gain?partie=P1')).corps;
@@ -578,5 +590,77 @@ describe('Boutique : écus, paquets, gains (étape 6)', () => {
     (parties as unknown as { signalerFin(p: unknown): void }).signalerFin(p);
     await vi.waitFor(async () => expect((await b.n.appel(`/api/boutique/gain?partie=${creee.corps.code}`)).corps.gain?.issue).toBe('victoire'));
     expect((await a.n.appel(`/api/boutique/gain?partie=${creee.corps.code}`)).corps.gain.montant).toBe(REGLES_PAQUETS.gains.defaite);
+  });
+});
+
+describe('Mise en relation (étape 7) : file amicale, profils, discussion', () => {
+  const PARTIES = () => (parties as unknown as { parties: Map<string, { etat: { resultat: unknown; tour: number; options: { chronoSecondes: number | null; bacASable?: boolean } }; trouvee: boolean }> }).parties;
+
+  it('forme une partie entre deux joueurs de la file, avec chrono imposé et sans bac à sable', async () => {
+    const a = await compteConfirme('file', DECKS_DEPART[0]!.id);
+    const b = await compteConfirme('fila', DECKS_DEPART[1]!.id);
+    expect((await a.n.appel('/api/file')).corps).toEqual({ statut: 'absent' });
+    expect((await a.n.appel('/api/file/entrer', { deck: { depart: DECKS_DEPART[0]!.id }, mode: 'classee' })).statut).toBe(400);
+    const ea = await a.n.appel('/api/file/entrer', { deck: { depart: DECKS_DEPART[0]!.id }, mode: 'amicale' });
+    expect(ea.corps.statut).toBe('recherche');
+    // Un compte seul dans la file attend : jamais contre lui-même, même s'il entre deux fois.
+    expect((await a.n.appel('/api/file/entrer', { deck: { depart: DECKS_DEPART[0]!.id } })).corps.statut).toBe('recherche');
+    expect(file.taille).toBe(1);
+    const eb = await b.n.appel('/api/file/entrer', { deck: { depart: DECKS_DEPART[1]!.id } });
+    expect(eb.corps).toMatchObject({ statut: 'trouvee', adversaire: { pseudo: a.pseudo, cote: null }, joueur: 1 });
+    const ta = (await a.n.appel('/api/file')).corps;
+    expect(ta).toMatchObject({ statut: 'trouvee', code: eb.corps.code, joueur: 0, adversaire: { pseudo: b.pseudo, cote: null } });
+    expect(ta.dans).toBeGreaterThan(0);
+    const p = PARTIES().get(ta.code)!;
+    expect(p.trouvee).toBe(true);
+    expect(p.etat.options.chronoSecondes).toBe(REGLES_EN_LIGNE.chrono.tour);
+    expect(p.etat.options.bacASable).toBe(false);
+    // Ni réglages, ni changement de deck, ni annulation.
+    expect((await a.n.appel(`/api/parties/${ta.code}/options`, { jeton: ta.jeton, options: { bacASable: true } })).statut).toBe(403);
+    expect((await a.n.appel(`/api/parties/${ta.code}/deck`, { jeton: ta.jeton, deck: { depart: DECKS_DEPART[0]!.id } })).statut).toBe(403);
+    expect((await a.n.appel(`/api/parties/${ta.code}/annuler`, { jeton: ta.jeton })).statut).toBe(403);
+    // La partie est dans « Vos parties en cours » des deux comptes.
+    expect((await b.n.appel('/api/parties')).corps.parties.map((x: { code: string }) => x.code)).toContain(ta.code);
+    // Quitter la file après coup n'annule pas la partie trouvée.
+    await a.n.appel('/api/file/quitter', {});
+    expect((await a.n.appel('/api/file')).corps.statut).toBe('trouvee');
+  });
+
+  it('un joueur qui quitte la file ou ne donne plus de nouvelles en sort ; le deck est vérifié', async () => {
+    const a = await compteConfirme('sortie', DECKS_DEPART[0]!.id);
+    expect((await a.n.appel('/api/file/entrer', { deck: { depart: DECKS_DEPART[1]!.id } })).statut).toBe(403);
+    await a.n.appel('/api/file/entrer', { deck: { depart: DECKS_DEPART[0]!.id } });
+    await a.n.appel('/api/file/quitter', {});
+    expect((await a.n.appel('/api/file')).corps.statut).toBe('absent');
+    const anonyme = navigateur('10.9.9.9');
+    expect((await anonyme.appel('/api/file')).statut).toBe(401);
+  });
+
+  it('profil d\'un joueur : parties, victoires, défaites, sans adresse e-mail ; la discussion de la partie', async () => {
+    const a = await compteConfirme('profil', DECKS_DEPART[0]!.id);
+    const b = await compteConfirme('profile', DECKS_DEPART[1]!.id);
+    const creee = await a.n.appel('/api/parties', {});
+    const rejoint = await b.n.appel(`/api/parties/${creee.corps.code}/rejoindre`, {});
+    // Discussion : les deux joueurs écrivent, un spectateur non ; texte nettoyé, longueur limitée.
+    expect((await a.n.appel(`/api/parties/${creee.corps.code}/chat`, { jeton: creee.corps.jeton, texte: '  Bonne   partie !\u0007 ' })).statut).toBe(200);
+    expect((await b.n.appel(`/api/parties/${creee.corps.code}/chat`, { jeton: rejoint.corps.jeton, texte: 'x'.repeat(REGLES_EN_LIGNE.discussion.longueur_max + 1) })).statut).toBe(400);
+    expect((await b.n.appel(`/api/parties/${creee.corps.code}/chat`, { jeton: rejoint.corps.jeton, texte: '   ' })).statut).toBe(400);
+    expect((await b.n.appel(`/api/parties/${creee.corps.code}/chat`, { texte: 'spectateur' })).statut).toBe(400);
+    const recus: Message[] = [];
+    const fin = parties.abonner(creee.corps.code, { joueur: null, envoyer: (m) => recus.push(m) });
+    expect(recus[0]!.chat).toEqual([expect.objectContaining({ joueur: 0, texte: 'Bonne partie !' })]);
+    expect((await b.n.appel(`/api/parties/${creee.corps.code}/chat`, { jeton: rejoint.corps.jeton, texte: 'Merci' })).statut).toBe(200);
+    expect(recus.at(-1)!.chat).toEqual([expect.objectContaining({ joueur: 1, texte: 'Merci' })]);
+    fin();
+    // Fin de partie : le résultat va au profil des deux joueurs.
+    const p = (parties as unknown as { parties: Map<string, { etat: { resultat: unknown; tour: number } }> }).parties.get(creee.corps.code)!;
+    p.etat = { ...p.etat, resultat: { vainqueur: 0, raison: 'test' }, tour: 40 };
+    (parties as unknown as { signalerFin(p: unknown): void }).signalerFin(p);
+    await vi.waitFor(async () => expect((await b.n.appel(`/api/profil?pseudo=${a.pseudo.toUpperCase()}`)).corps.victoires).toBe(1));
+    const pb = (await a.n.appel(`/api/profil?pseudo=${encodeURIComponent(b.pseudo)}`)).corps;
+    expect(pb).toMatchObject({ pseudo: b.pseudo, parties: 1, victoires: 0, defaites: 1, nulles: 0, trouvees: 0, cote: null });
+    expect(JSON.stringify(pb)).not.toContain('@');
+    expect((await a.n.appel('/api/profil?pseudo=personne-ici')).statut).toBe(404);
+    expect((await navigateur('10.9.9.8').appel(`/api/profil?pseudo=${a.pseudo}`)).statut).toBe(401);
   });
 });
