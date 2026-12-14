@@ -597,12 +597,8 @@ input.biblio-champ::placeholder { font-style: italic; color: #7a6a56; opacity: 1
 .menu-partie-code { font-family: var(--police-texte); font-weight: 700; font-feature-settings: 'lnum'; letter-spacing: .12em; color: var(--ui-or-clair); }
 .menu-parties .meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; }
 
-/* ---------------------------------------------------------------- Mes decks : la liste (6 au plus) */
+/* ---------------------------------------------------------------- Collection et decks : les tuiles des decks (6 au plus) */
 
-.md { max-width: 62rem; width: 100%; margin: 0 auto; }
-.md-panneau { padding: 1.3rem 1.6rem 1.5rem; }
-.md-panneau > .meta { margin: 0 0 1rem; }
-.md-tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .8rem; }
 .md-tuile.deck-khim_tay { --deck: var(--khim-tay); --deck-clair: var(--khim-tay-clair); }
 .md-tuile.deck-hera { --deck: var(--hera); --deck-clair: var(--hera-clair); }
 .md-tuile.deck-filitus { --deck: var(--filitus); --deck-clair: var(--filitus-clair); }
@@ -637,24 +633,11 @@ input.biblio-champ::placeholder { font-style: italic; color: #7a6a56; opacity: 1
 
 /* ---------------------------------------------------------------- Mes decks : la liste du deck choisi, l'Empereur, les quêtes */
 
-.md.md-accueil { max-width: 80rem; }
-.md-colonnes { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.2rem; align-items: start; }
-.md-colonnes .md-tuiles { grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); }
 .md-tuile[aria-pressed="true"] { border-color: var(--ui-or-clair); box-shadow: 0 0 0 1px var(--ui-or-clair), 0 0 1.2rem rgba(244, 221, 150, .22), 0 .3rem .9rem rgba(0, 0, 0, .45); }
-.md-tuile-indice { grid-column: 2; font-size: .82rem; font-style: italic; color: var(--ui-or-clair); }
-.md-colonnes .md-tuile-sceau { grid-row: 1 / 5; }
-.md-detail.deck-khim_tay, .md-tuile.deck-khim_tay { --deck: var(--khim-tay); --deck-clair: var(--khim-tay-clair); }
-.md-detail.deck-hera { --deck: var(--hera); --deck-clair: var(--hera-clair); }
-.md-detail.deck-filitus { --deck: var(--filitus); --deck-clair: var(--filitus-clair); }
-.md-detail.deck-renanda { --deck: var(--renanda); --deck-clair: var(--renanda-clair); }
-.md-detail { position: sticky; top: 1rem; display: flex; flex-direction: column; gap: .5rem; max-height: calc(100vh - 9rem); min-height: 18rem; padding: .9rem 1rem; border-top: .3rem solid var(--deck, var(--ui-or)); }
-.md-detail.vide { justify-content: center; text-align: center; font-style: italic; }
-.md-detail-nom { font-size: 1.4rem; line-height: 1.15; color: var(--parchemin-clair); border-bottom: 1px solid var(--filet); padding-bottom: .3rem; overflow-wrap: anywhere; }
+.md-tuile.deck-khim_tay { --deck: var(--khim-tay); --deck-clair: var(--khim-tay-clair); }
 .md-liste.lecture .md-ligne { cursor: default; }
 .md-liste.lecture .md-ligne:hover { transform: none; }
 .md-quetes-deck { margin: 0; font-size: .92rem; }
-.md-detail > .ecran-bouton { width: 100%; }
-.md-accueil > .md-message { text-align: center; margin-top: .6rem; }
 
 .md-empereur { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .3rem .5rem .3rem .3rem; text-align: left; color: var(--ui-texte);
   border: 1px solid var(--filet-doux); border-radius: 5px; background: linear-gradient(90deg, rgba(201, 169, 106, .16) 0%, var(--ui-puce) 75%); }
@@ -676,7 +659,6 @@ button.md-empereur:hover { border-color: var(--ui-or-clair); filter: brightness(
 .md-onglet[aria-pressed="true"] { color: var(--ui-or-clair); background: var(--ui-pierre); border-color: var(--filet); }
 .md-grille .md-carte-empereur.choisie { outline: 2px solid var(--ui-or-clair); outline-offset: 3px; border-radius: 6px; }
 
-.md-collection.md-quetes { display: flex; flex-direction: column; gap: .6rem; min-height: 0; overflow-y: auto; padding-right: .3rem; align-items: stretch; }
 .md-quetes-aide { margin: 0; font-size: .95rem; }
 .md-quetes-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: .8rem; }
 .md-quete { display: flex; flex-direction: column; gap: .45rem; padding: .8rem 1rem .9rem; border: 1px solid var(--filet-doux); border-left: .3rem solid var(--ui-or); border-radius: 5px; background: var(--ui-puce); box-shadow: 0 .3rem .9rem rgba(0, 0, 0, .4); }
@@ -709,45 +691,48 @@ button.md-empereur:hover { border-color: var(--ui-or-clair); filter: brightness(
 @media (prefers-reduced-motion: reduce) { #md-apercu { animation: none; } }
 .choix-deck-plaque.deck-vide { --deck: var(--ui-or); border-style: dashed; }
 
-@media (max-width: 900px) {
-  .md-colonnes { grid-template-columns: minmax(0, 1fr); }
-  .md-detail { position: static; max-height: none; }
-}
 
 /* ---------------------------------------------------------------- Mes decks : l'éditeur (collection à gauche, deck à droite) */
 
 .md-editeur {
-  position: relative; z-index: 1; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 22rem; grid-template-rows: auto minmax(0, 1fr);
-  gap: .7rem 1.4rem; padding: 1.1rem 1.4rem 1rem 1.6rem;
+  position: relative; z-index: 1; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 23rem; grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: .6rem 1.4rem; padding: 1.1rem 1.4rem 1rem 1.6rem;
 }
-.md-entete { grid-column: 1; display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+.md-entete { grid-column: 1; display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
+.md-titre-ligne { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.2rem; }
+.md-titre-ligne .ecran-coin-retour { position: static; align-self: center; }
 .md-entete .ecran-titre-gauche { font-size: 1.8rem; padding-bottom: .35rem; }
+.md-resume { margin: 0; font-size: 1rem; }
 .md-filtres { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1.1rem; }
 .md-recherche { flex: 1 1 16rem; max-width: 24rem; }
 .md-groupe { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .md-groupe .biblio-sceau { width: 2rem; height: 2rem; }
 .md-groupe .biblio-sceau .icone-divinite { width: 1.4rem; height: 1.4rem; }
+.ecran .md-raretes .puce.biblio-rarete { padding: 0 .45em; }
 .ecran .puce.md-cout-filtre { min-width: 1.9rem; justify-content: center; padding: 0 .35em; font-weight: 700; font-feature-settings: 'lnum'; }
+.md-mots-cles { display: grid; grid-template-columns: repeat(12, 2.4rem); gap: .4rem; }
 .md-toutes { display: inline-flex; align-items: center; gap: .4rem; font-size: .98rem; color: var(--ui-texte-secondaire); cursor: pointer; }
 .md-toutes input { accent-color: var(--ui-or); }
+.md-tri { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.1rem; }
+.md-tri .sur-titre { font-size: 1rem; }
+.md-aide { grid-column: 1; grid-row: 3; margin: 0; font-size: .93rem; font-style: italic; }
 
-.md-collection { grid-column: 1; grid-row: 2; position: relative; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) 2.6rem; grid-template-rows: minmax(0, 1fr) auto; align-items: center; min-height: 0; }
-.md-grille {
-  grid-column: 2; grid-row: 1; height: 100%; min-height: 0; container-type: size;
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 1.3rem 1rem; place-items: center;
+/* La collection : toutes les cartes, qu'on fait défiler. */
+.md-editeur .md-grille.biblio-grille {
+  grid-column: 1; grid-row: 2; grid-template-columns: repeat(auto-fill, minmax(10.6rem, 1fr)); gap: 1.3rem .9rem; padding: .5rem .8rem 3.4rem .3rem;
 }
-.md-grille .md-carte { --l: min(100%, calc((100cqh - 1.3rem) / 2 * 320 / 448)); cursor: grab; touch-action: none; transition: transform .18s var(--aisance), filter .18s ease; }
-.md-grille .md-carte:hover { transform: translateY(-.3rem) scale(1.03); z-index: 2; }
+.md-editeur .md-grille .md-carte { cursor: zoom-in; touch-action: none; }
+.md-editeur.construction .md-grille .md-carte { cursor: copy; }
+.md-editeur.construction .md-grille .md-carte.absente, .md-editeur.construction .md-grille .md-carte.epuisee { cursor: not-allowed; }
 .md-grille .md-carte.epuisee > * { filter: brightness(.6); }
-.md-grille .md-carte.absente { cursor: zoom-in; }
 .md-grille .md-carte.md-source { opacity: .35; transform: none; }
-.md-grille .biblio-vide { grid-column: 1 / -1; grid-row: 1 / -1; }
-.md-page { grid-row: 1; width: 2.4rem; height: 4.4rem; padding: 0; border-radius: 4px; border: 1px solid var(--filet); background: var(--ui-puce); color: var(--ui-or-clair); font-size: 2.2rem; line-height: 1; cursor: pointer; transition: background-color .18s ease, transform .18s var(--aisance); }
-.md-page.precedente { grid-column: 1; }
-.md-page.suivante { grid-column: 3; }
-.md-page:hover:not(:disabled) { background: var(--ui-pierre-survol); transform: scale(1.06); }
-.md-page:disabled { opacity: .3; cursor: default; }
-.md-pagination { grid-column: 2; grid-row: 2; margin: .5rem 0 0; text-align: center; font-size: .95rem; }
+.md-grille .md-carte.deja { animation: none; }
+.md-grille .md-carte.pulsee { animation: md-pulse .5s var(--aisance); }
+.md-grille .md-carte.refusee { animation: md-refus .38s ease-in-out; }
+@keyframes md-pulse { 40% { transform: scale(1.06); box-shadow: 0 0 0 .16rem var(--ui-or-clair), 0 0 2rem rgba(244, 221, 150, .45); } }
+@keyframes md-refus { 20%, 60% { transform: translateX(-.35rem); } 40%, 80% { transform: translateX(.35rem); } }
+.md-grille.md-quetes { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: .6rem; min-height: 0; overflow-y: auto; padding-right: .3rem; }
+
 /* Pastille « × n » ou « Non possédée » au pied des cartes, comme dans la Collection. */
 .md-grille .biblio-carte::after {
   content: attr(data-possede); position: absolute; left: 50%; bottom: -.55rem; translate: -50% 0; z-index: 2; padding: .05rem .55rem; white-space: nowrap; pointer-events: none;
@@ -762,7 +747,7 @@ button.md-empereur:hover { border-color: var(--ui-or-clair); filter: brightness(
 .md-deck.deck-hera { --deck: var(--hera); --deck-clair: var(--hera-clair); }
 .md-deck.deck-filitus { --deck: var(--filitus); --deck-clair: var(--filitus-clair); }
 .md-deck.deck-renanda { --deck: var(--renanda); --deck-clair: var(--renanda-clair); }
-.md-deck { grid-column: 2; grid-row: 1 / 3; min-height: 0; display: flex; flex-direction: column; gap: .45rem; padding: .9rem 1rem .9rem; border-top: .3rem solid var(--deck); transition: box-shadow .2s ease, border-color .2s ease; }
+.md-deck { grid-column: 2; grid-row: 1 / -1; min-height: 0; display: flex; flex-direction: column; gap: .45rem; padding: .9rem 1rem .9rem; border-top: .3rem solid var(--deck, var(--ui-or)); transition: box-shadow .2s ease, border-color .2s ease; }
 .md-deck.md-cible { box-shadow: 0 0 0 2px var(--ui-or-clair), 0 0 1.6rem rgba(244, 221, 150, .35); }
 .md-deck.md-refus { box-shadow: 0 0 0 2px var(--hera-clair); }
 .md-nom { width: 100%; font-family: var(--police-titre); font-size: 1.35rem; color: var(--parchemin-clair); background: transparent; border: 0; border-bottom: 1px solid var(--filet); padding: .15rem .1rem .25rem; }
@@ -797,7 +782,27 @@ button.md-empereur:hover { border-color: var(--ui-or-clair); filter: brightness(
 .md-barre b { font-size: .75rem; font-weight: 700; font-feature-settings: 'lnum'; color: var(--ui-texte-secondaire); }
 .md-barre i { width: 70%; height: calc(var(--h) * 2.3rem); min-height: 1px; background: var(--or-bijou); border-radius: 2px 2px 0 0; }
 .md-barre em { font-style: normal; font-size: .8rem; font-feature-settings: 'lnum'; color: var(--ui-texte-secondaire); }
-.md-repartition { margin: 0; text-align: center; font-size: .9rem; }
+.md-natures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem; }
+.md-nature { display: flex; flex-direction: column; align-items: center; padding: .25rem .1rem .2rem; border-radius: 4px; background: var(--ui-puce); border: 1px solid var(--filet-doux); }
+.md-nature b { font-family: var(--police-texte); font-weight: 700; font-feature-settings: 'lnum'; font-size: 1.6rem; line-height: 1.05; color: var(--ui-or-clair); }
+.md-nature small { font-family: var(--police-titre); font-size: .9rem; letter-spacing: .03em; color: var(--ui-texte-secondaire); }
+.md-nature.empereur { border-color: var(--filet); }
+.md-nature.zero b { color: var(--ui-texte-desactive); }
+.md-liste-titre { position: sticky; top: 0; z-index: 1; display: flex; align-items: baseline; justify-content: space-between; margin: .35rem 0 .05rem; padding: .1rem .2rem .15rem;
+  font-family: var(--police-titre); font-size: 1.05rem; letter-spacing: .05em; color: var(--ui-or); background: var(--ui-pierre); border-bottom: 1px solid var(--filet); list-style: none; }
+.md-liste-titre:first-child { margin-top: 0; }
+.md-liste-titre b { font-family: var(--police-texte); font-weight: 700; font-feature-settings: 'lnum'; font-size: 1.1rem; color: var(--ui-or-clair); }
+p.md-liste-titre { position: static; margin: .2rem 0 0; }
+.md-ligne.arrivee { animation: md-ligne-arrivee .6s var(--aisance); }
+.md-ligne.touchee { animation: md-ligne-touchee .35s ease-out; }
+@keyframes md-ligne-arrivee { from { filter: brightness(2); transform: translateX(-.6rem); } }
+@keyframes md-ligne-touchee { 50% { filter: brightness(.6); } }
+.md-mes-decks .md-panneau-titre { display: flex; align-items: baseline; justify-content: space-between; font-size: 1.5rem; color: var(--ui-or-clair); border-bottom: 1px solid var(--filet); padding-bottom: .3rem; }
+.md-panneau-titre small { font-family: var(--police-texte); font-weight: 700; font-feature-settings: 'lnum'; font-size: 1rem; color: var(--ui-texte-secondaire); }
+.md-tuiles-liste { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: .55rem; padding-right: .2rem; }
+.md-tuiles-liste .md-tuile { flex: none; }
+.md-aide-decks { margin: 0; font-size: .92rem; }
+@media (prefers-reduced-motion: reduce) { .md-grille .md-carte.pulsee, .md-grille .md-carte.refusee, .md-ligne.arrivee, .md-ligne.touchee { animation: none; } }
 .md-message { min-height: 1.2em; margin: 0; font-size: .92rem; font-style: italic; color: var(--hera-clair); }
 .md-actions { display: flex; justify-content: space-between; gap: .5rem; }
 .md-enregistrement { margin: 0; text-align: center; font-size: .85rem; }
@@ -812,9 +817,9 @@ button.md-empereur:hover { border-color: var(--ui-or-clair); filter: brightness(
 body.md-glisse, body.md-glisse * { cursor: grabbing !important; }
 
 @media (max-width: 900px) {
-  .md-editeur { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(22rem, 1fr) auto; height: auto; min-height: 100%; }
-  .md-deck { grid-column: 1; grid-row: 3; }
-  .md-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); height: 60rem; }
+  .md-editeur { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto; height: auto; min-height: 100%; }
+  .md-deck { grid-column: 1; grid-row: 4; max-height: 40rem; }
+  .md-editeur .md-grille.biblio-grille { height: 60vh; }
 }
 
 

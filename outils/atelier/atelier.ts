@@ -30,6 +30,8 @@ interface Carte {
   statut: string; note: string;
   /** Texte d'ambiance, en italique au bas de la carte (vide : rien). */
   ambiance: string;
+  /** Histoire de la carte (lore), lue dans le jeu à côté de la carte en grand (vide : « pas encore écrite »). */
+  lore?: string;
   /** Jetons (data/cartes/jetons.json) : cartes qui les invoquent. */
   invoque_par?: string[];
   /** Mots-clés d'un jeton (les cartes tiennent les leurs de leur traduction, ou de leur texte). */
@@ -102,6 +104,7 @@ const CHAMPS: Champ[] = [
   { cle: 'portee', libelle: 'Portée (ex. 4 H V, 2-4 H V)', genre: 'mouvement' },
   { cle: 'effet', libelle: 'Effet (une ligne par Passif / Actif)', genre: 'long', large: true },
   { cle: 'ambiance', libelle: "Texte d'ambiance (en italique au bas de la carte, sans effet sur le jeu)", genre: 'long', large: true },
+  { cle: 'lore', libelle: "Histoire de la carte (lore : lue dans le jeu à côté de la carte en grand, au clic droit)", genre: 'long', large: true },
   { cle: 'types', libelle: 'Types (séparés par des virgules)', genre: 'liste', large: true },
   { cle: 'archetype', libelle: 'Archétype', genre: 'texte' },
   { cle: 'decks', libelle: 'Decks dont il faut des faveurs', genre: 'decks', large: true },
@@ -203,7 +206,7 @@ function gabarit(id: string, genre: Genre, nom = '', deck = 'Universelles', cate
     // Bâtiment : les PV d'un bâtiment du jeu de même rareté.
     atk: pion ? 1 : null, pv: empereur ? 10 : pion ? 1 : categorie === 'Bâtiment' ? exportees.find((x) => x.categorie === 'Bâtiment' && x.rarete === (genre === 'recompense' ? 'Épique' : 'Commun'))?.pv ?? 1 : null,
     deplacement: empereur ? '1 H V D' : pion ? '1 H V' : null, portee: empereur ? '1 H V D' : pion ? '1 H V' : null,
-    effet: empereur ? 'Aucun effet.' : '', ambiance: '', types: empereur ? ['Empereur'] : [], archetype: null, decks: genre !== 'jeton' && !empereur && FAVEURS.some((d) => d.nom === deck) ? [deck] : [],
+    effet: empereur ? 'Aucun effet.' : '', ambiance: '', lore: '', types: empereur ? ['Empereur'] : [], archetype: null, decks: genre !== 'jeton' && !empereur && FAVEURS.some((d) => d.nom === deck) ? [deck] : [],
     exemplaires: genre === 'carte' ? 3 : 0, statut: genre === 'jeton' ? '' : 'Nouvelle', note: '',
     _fichier: '', _famille: famille, _largeur: 1, _mots_cles: [], _nouvelle: true,
     ...(genre === 'jeton' ? { invoque_par: [], mots_cles: [], _jeton: true } : {}), ...(genre === 'recompense' ? { _recompense: true } : {}), ...(empereur ? { _empereur: true } : {}),

@@ -394,7 +394,7 @@ function noterEvenements(evenements: Evenement[], apres?: Situes): void {
       }
       case 'empereur_revele': { const ou = lieu(ev.pion); cartes.push(...ref(ev.pion)); if (ou) marques.push({ ou, genre: 'effet' }); break; }
       case 'gain': if (ev.source) { cartes.push(...ref(ev.source)); const ou = lieu(ev.source); if (ou) marques.push({ ou, genre: 'effet' }); } break;
-      case 'carte_gardee': case 'pioche_effet': case 'carte_reprise': cartes.push(...carte(ev.carte.modele)); break;
+      case 'carte_gardee': case 'pioche_effet': case 'carte_reprise': case 'carte_detruite': cartes.push(...carte(ev.carte.modele)); break;
       case 'choix': case 'sans_cible': case 'effet_non_implemente': case 'sans_effet_utile': case 'modificateur': cartes.push(...carte(ev.modele)); break;
       case 'defausse': for (const c of ev.cartes.slice(0, 3)) cartes.push(...carte(c.modele)); break;
       case 'echange_cartes': cartes.push(...carte(ev.donnee.modele), ...carte(ev.recue.modele)); break;
@@ -463,6 +463,7 @@ const outilsAnimation = {
   vitesse: 1,
   /** Cartes posées en les glissant : leur jeton est déjà sur sa case, la carte ne vole pas de la main au plateau. */
   posees: new Set<string>(),
+  legendeDetruite: (j: IdJoueur) => `Main pleine · carte détruite (${echapper(nomJoueur(j, false))})`,
   legende: (j: IdJoueur, categorie: string) => `${echapper(nomJoueur(j))} joue ${categorie === 'Sort' ? 'un sort' : categorie === 'Bâtiment' ? 'un bâtiment' : 'un pion'}`,
   carteHtml: (c: Carte) => {
     const m = MODELES.get(c.modele);
@@ -729,6 +730,7 @@ function decrire(ev: Evenement): string | null {
     case 'perte_pv': return `${nom(ev.cible)} perd ${ev.montant} PV${ev.raison === 'infection' ? ' (case infectée)' : ''}.`;
     case 'pioche_effet': return `${sujet(ev.joueur, 'pioche', 'piochez')} ${ev.carte.modele === '?' ? 'une carte' : nomModele(ev.carte.modele)} ${ev.deck ? ` (${NOMS_DECKS[ev.deck]})` : ''}.`;
     case 'carte_reprise': return `${sujet(ev.joueur, 'reprend', 'reprenez')} ${ev.carte.modele === '?' ? 'une carte' : nomModele(ev.carte.modele)} en main.`;
+    case 'carte_detruite': return `Main pleine : ${nomModele(ev.carte.modele)} ${ev.origine === 'pioche' ? 'piochée' : ev.origine === 'quete' ? 'reçue' : 'reprise'} par ${nomJoueur(ev.joueur, false)} est détruite.`;
     case 'invocation': return `${nomModele(ev.modele)} apparaît en ${nomCase(ev.case)} (${nomJoueur(ev.joueur, false)}).`;
     case 'infection': return `Case${ev.cases.length > 1 ? 's' : ''} infectée${ev.cases.length > 1 ? 's' : ''} : ${ev.cases.map(nomCase).join(', ')}.`;
     case 'desinfection': return `Case${ev.cases.length > 1 ? 's' : ''} purifiée${ev.cases.length > 1 ? 's' : ''} : ${ev.cases.map(nomCase).join(', ')}.`;
@@ -1264,7 +1266,8 @@ function rendreMainAdverse(v: Vue, j: IdJoueur): string {
     const k = i - (montrees - 1) / 2;
     return `<span class="place-dos" style="--a:${(-k * 2.4).toFixed(1)}deg;--y:${(-k * k * 0.035).toFixed(2)}rem">${dosHtml(dosDe(i), { largeur: '100%' })}</span>`;
   }).join('');
-  return `<div class="main-adverse ${campDe(j)}" data-info="${nomCamp(j)} : ${n} carte${n > 1 ? 's' : ''} en main.">${dos}</div>`;
+  const pleine = v.options.mainPleineDetruite && n >= v.options.tailleMainMax ? ` Main pleine : la prochaine carte qui y arrive sera détruite.` : '';
+  return `<div class="main-adverse ${campDe(j)}" data-info="${nomCamp(j)} : ${n} carte${n > 1 ? 's' : ''} en main.${pleine}">${dos}</div>`;
 }
 
 /** Ce qui reste à faire au joueur actif dans son tour, calculé sur l'état visible. */
@@ -2697,6 +2700,38 @@ function actionsLoupe(el: HTMLElement): string {
   return boutons.join('');
 }
 
+/** Modèle de la carte montrée en grand, s'il est connu : pion du plateau, carte de la main, de la Collection, d'un aperçu. */
+function modeleDeLoupe(el: HTMLElement): Modele | undefined {
+  const v = message?.vue;
+  const pion = el.closest<HTMLElement>('.pion[data-uid]');
+  if (pion) return v ? MODELES.get(pionVue(v, pion.dataset.uid!)?.modele ?? '') : undefined;
+  const id = el.closest<HTMLElement>('[data-modele]')?.dataset.modele ?? el.closest<HTMLElement>('[data-apercu]')?.dataset.apercu;
+  if (id) return MODELES.get(id);
+  const uid = el.closest<HTMLElement>('.carte-jeu')?.dataset.uid;
+  const c = uid && v ? [...v.main, ...v.joueurs.flatMap((j) => j.cimetiere ?? [])].find((x) => x.uid === uid) : undefined;
+  return c ? MODELES.get(c.modele) : undefined;
+}
+
+/** À côté de la carte en grand : son histoire (demande de Julian du 14/12/2026, « prévois un espace lore »). */
+function histoireLoupe(m: Modele | undefined): string {
+  if (!m) return '';
+  const divinite = m.empereur && m.deck === 'universelles' ? '' : m.deck === 'universelles' ? 'Universelle' : NOMS_DECKS[m.deck as Deck] ?? '';
+  const nature = [m.empereur ? 'Empereur' : m.categorie, divinite, m.recompense ? 'Récompense' : m.rarete].filter(Boolean).join(' · ');
+  const types = m.types.filter((t) => t !== 'Empereur').join(', ');
+  const paragraphes = m.lore.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const histoire = paragraphes.length
+    ? paragraphes.map((p) => `<p>${echapper(p).replace(/\n/g, '<br>')}</p>`).join('')
+    : '<p class="loupe-lore-vide">L\'histoire de cette carte n\'est pas encore écrite.</p>';
+  return `<aside class="loupe-lore deck-${m.deck}" aria-label="Histoire de la carte">
+    <h2>${echapper(m.nom)}</h2>
+    <p class="loupe-lore-nature">${echapper(nature)}</p>
+    ${types ? `<p class="loupe-lore-types">${echapper(types)}</p>` : ''}
+    ${m.ambiance ? `<blockquote>${echapper(m.ambiance)}</blockquote>` : ''}
+    <h3>Histoire</h3>
+    <div class="loupe-lore-texte">${histoire}</div>
+  </aside>`;
+}
+
 /** Le dos à montrer derrière la carte en grand : celui de sa divinité (la première, pour une carte hybride). */
 function dosDeLaCarte(html: string): string {
   const f = /class="carte-jeu deck-([a-z_]+)/.exec(html)?.[1] ?? 'universelles';
@@ -2712,9 +2747,10 @@ function ouvrirLoupe(el: HTMLElement): void {
   loupe.dataset.agit = actions.includes('bouton principal') ? 'oui' : '';
   // La carte est posée dans une scène en 3D (demande de Julian du 13/12/2026) : elle s'incline vers le pointeur, et
   // on la fait tourner en la tirant, jusqu'à voir son dos ; lâchée, elle revient de face.
+  const histoire = histoireLoupe(modeleDeLoupe(el));
   loupe.innerHTML = `<div class="loupe-fond" data-action="fermer-loupe"></div>
-    <div class="loupe-contenu"><div class="loupe-scene"><div class="loupe-pivot">${html}${dosDeLaCarte(html)}<span class="loupe-reflet" aria-hidden="true"></span></div></div><div class="actions">${actions}</div>
-      <p class="aide-loupe">Tirez la carte pour la faire tourner · molette ou touches + et − : taille des cartes · Échap : fermer</p></div>
+    <div class="loupe-contenu${histoire ? ' avec-lore' : ''}"><div class="loupe-colonne"><div class="loupe-scene"><div class="loupe-pivot">${html}${dosDeLaCarte(html)}<span class="loupe-reflet" aria-hidden="true"></span></div></div><div class="actions">${actions}</div>
+      <p class="aide-loupe">Tirez la carte pour la faire tourner · molette ou touches + et − : taille des cartes · Échap : fermer</p></div>${histoire}</div>
     <button class="loupe-fermer" data-action="fermer-loupe" aria-label="Fermer">✕</button>`;
   loupe.hidden = false;
   ajusterTextes(loupe);

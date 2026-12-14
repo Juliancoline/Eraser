@@ -32,6 +32,8 @@ interface CarteExport {
   deck?: string;
   /** Texte d'ambiance, écrit en italique au bas de la carte ; sans effet sur le jeu. */
   ambiance?: string;
+  /** Histoire de la carte (lore), lue à côté de la carte en grand ; sans effet sur le jeu. */
+  lore?: string;
   /** Empereur : possédé par tous les comptes sans avoir à l'obtenir (aucun depuis le retrait de l'Empereur témoin, le 13/12/2026). */
   offert_a_tous?: boolean;
 }
@@ -120,6 +122,7 @@ function construireModele(c: CarteExport, deck: Deck | 'universelles', recompens
     types: c.types ?? [],
     effet: c.effet,
     ambiance: (c.ambiance ?? '').trim(),
+    lore: (c.lore ?? '').trim(),
     exemplaires: c.exemplaires ?? (recompense ? 0 : 1),
     recompense,
     empereur,

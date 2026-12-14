@@ -20,7 +20,7 @@ const cartes = Object.entries(FICHIERS).flatMap(([fichier, famille]) => {
     const t = traductions[c.id as string];
     const largeur = (t?.capacites ?? []).flatMap((cap) => (cap.declencheur === 'aura' ? cap.effets : []))
       .find((e) => e.brique === 'largeur' && typeof e.cases === 'number')?.cases ?? 1;
-    return { ...c, ambiance: c.ambiance ?? '', _fichier: fichier, _famille: famille, _largeur: largeur, _mots_cles: t?.mots_cles ?? [] };
+    return { ...c, ambiance: c.ambiance ?? '', lore: c.lore ?? '', _fichier: fichier, _famille: famille, _largeur: largeur, _mots_cles: t?.mots_cles ?? [] };
   });
 });
 
@@ -32,13 +32,13 @@ const jetons = (lire('data/cartes/jetons.json') as Record<string, unknown>[]).ma
 
 // Les cartes « Récompense » : sans traduction, l'atelier lit leurs mots-clés dans leur texte.
 const recompenses = (existsSync(racine + 'data/cartes/recompenses.json') ? lire('data/cartes/recompenses.json') as Record<string, unknown>[] : []).map((c) => ({
-  ...c, ambiance: c.ambiance ?? '', _recompense: true, _fichier: 'recompenses', _famille: FAMILLE_DU_DECK[c.deck as string] ?? 'universelles', _largeur: 1, _mots_cles: [],
+  ...c, ambiance: c.ambiance ?? '', lore: c.lore ?? '', _recompense: true, _fichier: 'recompenses', _famille: FAMILLE_DU_DECK[c.deck as string] ?? 'universelles', _largeur: 1, _mots_cles: [],
 }));
 
 // Les Empereurs : leurs mots-clés viennent de leur traduction, comme pour une carte.
 const traductionsEmpereurs = existsSync(racine + 'data/effets/empereurs.json') ? lire('data/effets/empereurs.json') as Record<string, { mots_cles?: string[] }> : {};
 const empereurs = (existsSync(racine + 'data/cartes/empereurs.json') ? lire('data/cartes/empereurs.json') as Record<string, unknown>[] : []).map((c) => ({
-  ...c, ambiance: c.ambiance ?? '', _empereur: true, _fichier: 'empereurs', _famille: FAMILLE_DU_DECK[c.deck as string] ?? 'universelles', _largeur: 1,
+  ...c, ambiance: c.ambiance ?? '', lore: c.lore ?? '', _empereur: true, _fichier: 'empereurs', _famille: FAMILLE_DU_DECK[c.deck as string] ?? 'universelles', _largeur: 1,
   _mots_cles: traductionsEmpereurs[c.id as string]?.mots_cles ?? [],
 }));
 

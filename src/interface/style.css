@@ -278,6 +278,28 @@ button[data-info], [data-action][data-info] { cursor: pointer; }
 #loupe .loupe-scene:hover .loupe-reflet, #loupe.tire .loupe-reflet { opacity: 1; }
 #loupe .loupe-pivot.de-dos .loupe-reflet { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { #loupe .loupe-pivot, #loupe .loupe-pivot.ressort { transition: none; } }
+#loupe .loupe-colonne { display: flex; flex-direction: column; align-items: center; gap: .9rem; }
+/* L'histoire de la carte (lore), à côté de la carte en grand (demande de Julian du 14/12/2026). */
+#loupe .loupe-contenu.avec-lore { flex-direction: row; align-items: center; gap: 2.2rem; }
+#loupe .loupe-lore {
+  width: min(24rem, 34vw); max-height: min(36rem, 82vh); overflow-y: auto; padding: 1.4rem 1.5rem 1.6rem; border-radius: .5rem;
+  background: var(--ui-puce); border: 1px solid var(--filet); border-top: 3px solid var(--deck, var(--ui-or));
+  box-shadow: 0 1.2rem 3rem #000; color: var(--ui-texte); text-align: left;
+}
+#loupe .loupe-lore.deck-khim_tay { --deck: var(--khim-tay); } #loupe .loupe-lore.deck-hera { --deck: var(--hera); }
+#loupe .loupe-lore.deck-filitus { --deck: var(--filitus); } #loupe .loupe-lore.deck-renanda { --deck: var(--renanda); }
+#loupe .loupe-lore.deck-universelles { --deck: var(--universelles, var(--ui-or)); }
+#loupe .loupe-lore h2 { margin: 0; font-family: var(--police-titre); font-size: 1.45rem; font-weight: 400; color: var(--ui-or-clair); line-height: 1.15; }
+#loupe .loupe-lore-nature { margin: .35rem 0 0; font-family: var(--police-titre); font-size: .95rem; color: var(--ui-texte-secondaire); }
+#loupe .loupe-lore-types { margin: .15rem 0 0; font-size: .92rem; font-style: italic; color: var(--ui-texte-secondaire); }
+#loupe .loupe-lore blockquote { margin: 1rem 0 0; padding: .1rem 0 .1rem .9rem; border-left: 2px solid var(--ui-or); font-style: italic; font-size: 1.05rem; line-height: 1.45; color: var(--ui-texte); }
+#loupe .loupe-lore h3 { margin: 1.3rem 0 .5rem; padding-bottom: .3rem; border-bottom: 1px solid var(--filet); font-family: var(--police-titre); font-size: 1.1rem; font-weight: 400; letter-spacing: .04em; color: var(--ui-or); }
+#loupe .loupe-lore-texte p { margin: 0 0 .7rem; font-size: 1.05rem; line-height: 1.55; }
+#loupe .loupe-lore-texte .loupe-lore-vide { font-style: italic; color: var(--ui-texte-secondaire); }
+@media (max-width: 900px) {
+  #loupe .loupe-contenu.avec-lore { flex-direction: column; gap: 1rem; max-height: 100vh; overflow-y: auto; padding: 1rem 0; }
+  #loupe .loupe-lore { width: min(30rem, 92vw); max-height: none; }
+}
 #loupe .actions { justify-content: center; }
 #loupe .actions .meta { color: var(--hera-clair); }
 #loupe .aide-loupe { font-size: .85rem; font-style: italic; color: var(--ui-texte-secondaire); }

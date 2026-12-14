@@ -27,18 +27,18 @@ const FICHIER_DU_DECK: Record<string, (typeof FICHIERS)[number]> = {
   'Khim Tay': 'khim-tay', Héra: 'hera', Filitus: 'filitus', Renanda: 'renanda', Universelles: 'universelles',
 };
 const CHAMPS_PERMIS = new Set(['nom', 'deck', 'rarete', 'categorie', 'cout_dollars', 'cout_faveurs', 'cout_faveurs_texte', 'atk', 'pv',
-  'deplacement', 'portee', 'effet', 'ambiance', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note']);
+  'deplacement', 'portee', 'effet', 'ambiance', 'lore', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note']);
 
 const CHAMPS_JETON = new Set(['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'mots_cles', 'invoque_par', 'ambiance']);
 
 /** Champs d'une carte, dans l'ordre des fichiers de data/cartes. */
 const ORDRE = ['nom', 'deck', 'rarete', 'categorie', 'cout_dollars', 'cout_faveurs', 'cout_faveurs_texte', 'atk', 'pv', 'deplacement', 'portee',
-  'effet', 'ambiance', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note'];
+  'effet', 'ambiance', 'lore', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note'];
 const ORDRE_JETON = ['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'mots_cles', 'invoque_par', 'ambiance'];
 
-/** Texte d'ambiance : champ facultatif, absent du fichier quand il est vide. */
+/** Texte d'ambiance et histoire (lore) : champs facultatifs, absents du fichier quand ils sont vides. */
 function poser(carte: Carte, k: string, v: unknown): void {
-  if (k !== 'ambiance') carte[k] = v;
+  if (k !== 'ambiance' && k !== 'lore') carte[k] = v;
   else if (String(v ?? '').trim()) carte[k] = String(v).trim();
   else delete carte[k];
 }
@@ -55,7 +55,7 @@ const ecrire = (f: string, cartes: Carte[]) => writeFileSync(chemin(f), JSON.str
 /** Réécrit data/toutes-les-cartes.csv à partir des fichiers JSON (même format que l'export : « ; », UTF-8 avec BOM, lignes terminées par CRLF). */
 export function ecrireCsv(): void {
   const colonnes = ['id', 'deck', 'nom', 'rarete', 'categorie', 'cout_dollars', 'cout_faveurs', 'atk', 'pv', 'deplacement', 'portee',
-    'effet', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note', 'ambiance'];
+    'effet', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note', 'ambiance', 'lore'];
   const cellule = (v: unknown, k: string) => {
     const t = v === null || v === undefined ? '' : Array.isArray(v) ? v.join(k === 'decks' ? ' + ' : ', ') : String(v);
     return /[;"\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;

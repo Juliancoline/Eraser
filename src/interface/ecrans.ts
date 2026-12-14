@@ -1,24 +1,23 @@
 // Écrans hors partie, selon la direction artistique « encre et parchemin » (docs/direction-artistique, maquettes 16 à
-// 22) : menu principal, jouer seul, salon d'une partie en ligne, rejoindre, fin de partie, Collection (l'ancienne
-// bibliothèque des cartes, avec ce que le joueur possède), livret de règles, options ; les écrans de compte
-// (connexion, inscription, choix du deck de départ…) viennent de compte.ts, qui impose la connexion avant tout. Ce fichier rend du HTML et tient l'état propre à ces écrans (écran courant, filtres de
-// la bibliothèque, chapitre du livret, code en cours de saisie) ; main.ts l'insère dans la page et lui transmet les
+// 22) : menu principal, jouer seul, salon d'une partie en ligne, rejoindre, fin de partie, livret de règles, options
+// (la Collection et les decks sont dans mes-decks.ts) ; les écrans de compte
+// (connexion, inscription, choix du deck de départ…) viennent de compte.ts, qui impose la connexion avant tout. Ce fichier rend du HTML et tient l'état propre à ces écrans (écran courant, chapitre
+// du livret, code en cours de saisie) ; main.ts l'insère dans la page et lui transmet les
 // clics et les saisies. Les actions qui touchent la partie (créer, rejoindre, charger…) sont seulement émises ici,
 // par un attribut data-action que main.ts traite. Style : ecrans.css.
 
-import { MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
-import { DECKS } from '../moteur/types.ts';
-import type { Categorie, Deck, Modele, MotCle, OptionsRegles } from '../moteur/types.ts';
-import { ajusterTextes, carteHtml, echapper, ficheModele, infoMotCle } from './carte.ts';
+import { MODELES } from '../moteur/cartes.ts';
+import type { Deck, Modele, OptionsRegles } from '../moteur/types.ts';
+import { ajusterTextes, echapper } from './carte.ts';
 import {
-  iconeDivinite, iconeMotCle, iconeRarete, imageDeFond, installerDessins, jetonPion, logoSvg, MOTS_CLES, PARCHEMIN_CLAIR, PLATEAU, plateauSvg, TEINTES,
+  iconeDivinite, iconeMotCle, imageDeFond, installerDessins, jetonPion, logoSvg, MOTS_CLES, PARCHEMIN_CLAIR, PLATEAU, plateauSvg,
 } from './dessin.ts';
 import { clicChoixDeck, decksSeul, selecteurDeck } from './choix-deck.ts';
 import type { ChoixDeck } from './choix-deck.ts';
 import { chapitresLivret, REGLES_MOTS_CLES } from './livret.ts';
 import type { BlocLivret } from './livret.ts';
 import { clicCompte, ECRANS_COMPTE, ecranImpose, lienMenuCompte, oublierNote, rendreEcranCompte, soumissionCompte } from './compte.ts';
-import { bilanCollection, collectionChargee, maBoutique, partiesEnCours, possedees } from './ma-collection.ts';
+import { maBoutique, partiesEnCours } from './ma-collection.ts';
 import { clicBoutique, ecranBoutique, ecusTexte, entrerBoutique } from './boutique.ts';
 import { apresRenduMesDecks, clicMesDecks, ecranMesDecks, ouvrirMesDecks, quitterMesDecks, saisieMesDecks, soumissionMesDecks } from './mes-decks.ts';
 import type { EcranCompte } from './compte.ts';
@@ -29,7 +28,7 @@ import { ZOOM_MAX, ZOOM_MIN, zoomActuel } from './zoom.ts';
 
 // ---------------------------------------------------------------- contrat avec main.ts
 
-export type Ecran = 'menu' | 'trouver' | 'beta' | 'jouer-seul' | 'rejoindre' | 'bibliotheque' | 'mes-decks' | 'boutique' | 'regles' | 'options' | EcranCompte;
+export type Ecran = 'menu' | 'trouver' | 'beta' | 'jouer-seul' | 'rejoindre' | 'mes-decks' | 'boutique' | 'regles' | 'options' | EcranCompte;
 
 export interface ContexteEcrans {
   /** Affichée discrètement en bas du menu (« Version … »). */
@@ -87,7 +86,7 @@ export interface DonneesFin {
 
 // ---------------------------------------------------------------- état des écrans
 
-const ECRANS: readonly Ecran[] = ['menu', 'trouver', 'beta', 'jouer-seul', 'rejoindre', 'bibliotheque', 'mes-decks', 'boutique', 'regles', 'options'];
+const ECRANS: readonly Ecran[] = ['menu', 'trouver', 'beta', 'jouer-seul', 'rejoindre', 'mes-decks', 'boutique', 'regles', 'options'];
 const LONGUEUR_CODE = 6;
 
 let ecran: Ecran = 'menu';
@@ -104,7 +103,6 @@ export function allerA(e: Ecran): void {
   if (ecran === 'mes-decks') quitterMesDecks();
   if (ecran === 'trouver') quitterTrouver();
   if (e === 'rejoindre') codeSaisi = Array.from({ length: LONGUEUR_CODE }, () => '');
-  biblio.curseur = null;
   oublierNote();
   ecran = e;
   if (e === 'trouver') entrerTrouver();
@@ -149,7 +147,7 @@ function jetonsDuFond(): string {
   return jetonsFond;
 }
 
-/** Fond d'un écran : le plateau incliné de 8°, assombri vers les bords ; `voile` l'assombrit encore (bibliothèque, règles). */
+/** Fond d'un écran : le plateau incliné de 8°, assombri vers les bords ; `voile` l'assombrit encore (Collection, règles). */
 function fond(o: { voile?: boolean; braises?: boolean } = {}): string {
   installerFond();
   return `<div class="ecran-fond${o.voile ? ' voile' : ''}" aria-hidden="true">
@@ -209,7 +207,7 @@ function boutonMenuBoutique(): string {
 function ecranMenu(ctx: ContexteEcrans): string {
   const entrees: [string, string, Ecran | null][] = [
     ['Trouver un adversaire', 'ecran', 'trouver'], ['Créer une partie', 'creer', null], ['Rejoindre une partie', 'ecran', 'rejoindre'], ['Jouer seul (test)', 'ecran', 'jouer-seul'],
-    [MODE_BETA.nom, 'ecran', 'beta'], ['Mes decks', 'mes-decks', null], ['Collection', 'ecran', 'bibliotheque'], [boutonMenuBoutique(), 'ecran', 'boutique'], ['Règles du jeu', 'ecran', 'regles'], ['Options', 'ecran', 'options'],
+    [MODE_BETA.nom, 'ecran', 'beta'], ['Collection', 'mes-decks', null], [boutonMenuBoutique(), 'ecran', 'boutique'], ['Règles du jeu', 'ecran', 'regles'], ['Options', 'ecran', 'options'],
   ];
   const parties = partiesEnCours();
   const reprises = parties.length ? `<section class="plaque menu-parties" aria-label="Vos parties en cours">
@@ -509,280 +507,6 @@ export function rendreFinDePartie(d: DonneesFin): string {
   </section>`;
 }
 
-// ---------------------------------------------------------------- bibliothèque des cartes (maquette 20)
-
-type GroupeFiltre = 'divinite' | 'type' | 'rarete' | 'cout' | 'mot';
-type CleTri = 'cout' | 'nom' | 'attaque' | 'pv' | 'rarete' | 'divinite';
-type FamilleCarte = Deck | 'universelles';
-
-const GROUPES: readonly GroupeFiltre[] = ['divinite', 'type', 'rarete', 'cout', 'mot'];
-const FAMILLES: readonly FamilleCarte[] = [...DECKS, 'universelles'];
-const CATEGORIES: readonly Categorie[] = ['Pion', 'Sort', 'Bâtiment'];
-const RARETES: readonly string[] = ['Commun', 'Rare', 'Épique'];
-const COUT_MAX = 6;
-const TRIS: readonly { cle: CleTri; libelle: string }[] = [
-  { cle: 'cout', libelle: 'Coût' }, { cle: 'nom', libelle: 'Nom' }, { cle: 'attaque', libelle: 'Attaque' },
-  { cle: 'pv', libelle: 'PV' }, { cle: 'rarete', libelle: 'Rareté' }, { cle: 'divinite', libelle: 'Divinité' },
-];
-/** Cartes rendues d'un coup : quatre rangées de six ; la suite vient en faisant défiler la grille. */
-const LOT = 24;
-
-const filtresVides = (): Record<GroupeFiltre, Set<string>> => ({ divinite: new Set(), type: new Set(), rarete: new Set(), cout: new Set(), mot: new Set() });
-
-const biblio = {
-  recherche: '',
-  /** Position du curseur dans la recherche, pour la retrouver après un rendu complet ; null : le champ n'a pas la main. */
-  curseur: null as number | null,
-  filtres: filtresVides(),
-  tri: 'cout' as CleTri,
-  croissant: true,
-  visibles: LOT,
-  defilement: 0,
-  /** Case « Seulement mes cartes » : ne montrer que les cartes possédées. */
-  miennes: false,
-};
-
-const nomFamille = (f: FamilleCarte) => (f === 'universelles' ? 'Universelles' : NOMS_DECKS[f]);
-const sansAccents = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-
-/** Coût total d'une carte : pièces d'or et faveurs additionnées (un coût « X » compte pour 0). */
-function coutTotal(m: Modele): number {
-  let total = m.coutDollars;
-  for (const v of Object.values(m.coutFaveurs)) if (typeof v === 'number') total += v;
-  return total;
-}
-
-/** Divinités d'une carte : son deck et, pour une hybride, celles dont elle coûte des faveurs. */
-function famillesDe(m: Modele): FamilleCarte[] {
-  if (m.deck === 'universelles') return ['universelles'];
-  return DECKS.filter((d) => d === m.deck || m.coutFaveurs[d] !== undefined);
-}
-
-const attaqueDe = (m: Modele) => (m.categorie === 'Pion' && typeof m.atk === 'number' ? m.atk : null);
-const vieDe = (m: Modele) => (m.categorie !== 'Sort' && typeof m.pv === 'number' ? m.pv : null);
-
-const textesRecherche = new Map<string, string>();
-/** Ce que la recherche parcourt : nom, effet, types, catégorie, rareté, divinités et mots-clés de la carte. */
-function texteRecherche(m: Modele): string {
-  let t = textesRecherche.get(m.id);
-  if (t === undefined) {
-    t = sansAccents([m.nom, m.effet, m.types.join(' '), m.categorie, m.rarete, famillesDe(m).map(nomFamille).join(' '), m.motsCles.join(' ')].join(' '));
-    textesRecherche.set(m.id, t);
-  }
-  return t;
-}
-
-function comparerCartes(a: Modele, b: Modele): number {
-  const sens = biblio.croissant ? 1 : -1;
-  const parNom = a.nom.localeCompare(b.nom, 'fr');
-  let ecart = 0;
-  switch (biblio.tri) {
-    case 'nom': return parNom * sens;
-    case 'cout': ecart = coutTotal(a) - coutTotal(b); break;
-    case 'attaque': case 'pv': {
-      // Les cartes sans cette statistique (sorts, valeurs « X ») vont à la fin, dans les deux sens du tri.
-      const va = biblio.tri === 'attaque' ? attaqueDe(a) : vieDe(a), vb = biblio.tri === 'attaque' ? attaqueDe(b) : vieDe(b);
-      if (va === null || vb === null) return va === vb ? parNom : va === null ? 1 : -1;
-      ecart = va - vb;
-      break;
-    }
-    case 'rarete': ecart = RARETES.indexOf(a.rarete) - RARETES.indexOf(b.rarete); break;
-    case 'divinite': ecart = FAMILLES.indexOf(a.deck) - FAMILLES.indexOf(b.deck); break;
-  }
-  return ecart * sens || parNom;
-}
-
-/** La bibliothèque montre les cartes des decks ; les cartes Récompense ne se découvrent qu'en jeu, avec leur quête. */
-const CARTES_BIBLIO: Modele[] = [...MODELES.values()].filter((m) => !m.recompense);
-
-/** Les cartes qui passent la recherche et les filtres, triées. Dans un groupe, une valeur cochée suffit ; les mots-clés cochés doivent tous y être. */
-function resultatsBiblio(): Modele[] {
-  const mots = sansAccents(biblio.recherche).split(/\s+/).filter(Boolean);
-  const f = biblio.filtres;
-  return CARTES_BIBLIO.filter((m) => {
-    if (biblio.miennes && !possedees(m.id)) return false;
-    if (f.divinite.size && !famillesDe(m).some((d) => f.divinite.has(d))) return false;
-    if (f.type.size && !f.type.has(m.categorie)) return false;
-    if (f.rarete.size && !f.rarete.has(m.rarete)) return false;
-    if (f.cout.size && !f.cout.has(String(Math.min(coutTotal(m), COUT_MAX)))) return false;
-    if (f.mot.size && ![...f.mot].every((k) => m.motsCles.includes(k as MotCle))) return false;
-    if (!mots.length) return true;
-    const texte = texteRecherche(m);
-    return mots.every((mot) => texte.includes(mot));
-  }).sort(comparerCartes);
-}
-
-/** Les cartes de la grille. Chacune porte le nombre d'exemplaires possédés (pastille dessinée en CSS) ; une carte qu'on n'a pas est éteinte. */
-const cartesBiblio = (liste: Modele[], debut: number, fin: number) => liste.slice(debut, fin).map((m) => {
-  const n = possedees(m.id);
-  // Versions obtenues (étape 6) : notées à la suite du nombre, en attendant leur dessin.
-  const p = collectionChargee()?.cartes[m.id];
-  const versions = p ? [p.foil && 'foil', p.fullArt && 'full art', p.fullArtFoil && 'full art foil'].filter(Boolean).join(', ') : '';
-  return carteHtml(ficheModele(m), {
-    action: 'lire-carte', donnees: { modele: m.id, possede: n ? `× ${n}${versions ? ` · ${versions}` : ''}` : 'Non possédée' }, largeur: '100%',
-    classes: ['biblio-carte', ...(n ? [] : ['absente'])], titre: n ? `Vous en possédez ${n}${versions ? ` (et en ${versions})` : ''}.` : 'Vous ne possédez pas cette carte.',
-  });
-}).join('');
-
-const libelleSuite = (reste: number) => `Afficher la suite · ${pluriel(reste, 'carte')}`;
-const libelleCompte = (n: number) => `${pluriel(n, 'carte')} sur ${CARTES_BIBLIO.length}`;
-
-/** Ce que le joueur possède, sous le titre de la Collection. */
-function resumeCollection(): string {
-  const { modeles, exemplaires } = bilanCollection();
-  return `Vous possédez ${pluriel(modeles, 'carte')} sur ${CARTES_BIBLIO.length}, ${pluriel(exemplaires, 'exemplaire')} en tout.`;
-}
-
-function grilleBiblio(liste: Modele[]): string {
-  if (!liste.length) return `<p class="biblio-vide">${biblio.miennes ? 'Aucune carte de votre collection ne correspond à cette recherche et à ces filtres.' : 'Aucune carte ne correspond à cette recherche et à ces filtres.'}</p>`;
-  const visibles = Math.min(biblio.visibles, liste.length);
-  return cartesBiblio(liste, 0, visibles) + (visibles < liste.length ? `<button type="button" class="bouton biblio-suite" data-action="biblio-suite">${libelleSuite(liste.length - visibles)}</button>` : '');
-}
-
-const boutonFiltre = (groupe: GroupeFiltre, valeur: string, classe: string, contenu: string, attributs = '') =>
-  `<button type="button" class="${classe}" data-action="biblio-filtre" data-groupe="${groupe}" data-valeur="${echapper(valeur)}" aria-pressed="${biblio.filtres[groupe].has(valeur)}"${attributs}>${contenu}</button>`;
-
-function filtresBiblio(): string {
-  const divinites = FAMILLES.map((f) => boutonFiltre('divinite', f, 'biblio-sceau', f === 'universelles' ? 'U' : iconeDivinite(f, PARCHEMIN_CLAIR, TEINTES[f].base),
-    ` style="--teinte:${TEINTES[f].base}" aria-label="${nomFamille(f)}" data-info="${nomFamille(f)}"`)).join('');
-  const types = CATEGORIES.map((c) => boutonFiltre('type', c, 'puce', c)).join('');
-  const raretes = RARETES.map((r) => boutonFiltre('rarete', r, 'puce biblio-rarete', `${iconeRarete(r)}${r}`)).join('');
-  const couts = Array.from({ length: COUT_MAX + 1 }, (_, n) => boutonFiltre('cout', String(n), 'puce biblio-cout', n === COUT_MAX ? `${n}+` : String(n),
-    ` aria-label="Coût ${n}${n === COUT_MAX ? ' ou plus' : ''}"`)).join('');
-  const mots = MOTS_CLES.map((k) => boutonFiltre('mot', k, 'biblio-mot-cle', iconeMotCle(k, 'ebene'), ` aria-label="${k}" data-info="${echapper(infoMotCle(k))}"`)).join('');
-  return `<div class="biblio-miennes"><span class="sur-titre" id="biblio-miennes">Seulement mes cartes</span>${bascule(biblio.miennes, 'Seulement mes cartes', 'biblio-miennes')}</div>
-    <h2 class="sur-titre">Divinité</h2><div class="biblio-groupe biblio-divinites">${divinites}</div>
-    <h2 class="sur-titre">Type</h2><div class="biblio-groupe">${types}</div>
-    <h2 class="sur-titre">Rareté</h2><div class="biblio-groupe biblio-raretes">${raretes}</div>
-    <h2 class="sur-titre" data-info="Coût : Pièces d'Or (PO) et faveurs additionnées.">Coût</h2><div class="biblio-groupe biblio-couts">${couts}</div>
-    <h2 class="sur-titre" data-info="Mots-clés : les cartes affichées ont tous les mots-clés cochés.">Mots-clés</h2><div class="biblio-groupe biblio-mots-cles">${mots}</div>
-    <button type="button" class="biblio-reinitialiser" data-action="biblio-reinitialiser">Réinitialiser les filtres</button>`;
-}
-
-function trisBiblio(): string {
-  return TRIS.map(({ cle, libelle }) => {
-    const actif = cle === biblio.tri;
-    const ordre = actif ? (biblio.croissant ? 'croissant' : 'décroissant') : '';
-    return `<button type="button" class="puce" data-action="biblio-tri" data-tri="${cle}" aria-pressed="${actif}"${actif ? ` aria-label="${libelle}, ordre ${ordre} : cliquer pour l'inverser"` : ''}>${libelle}${actif ? `<svg class="biblio-fleche${biblio.croissant ? '' : ' bas'}" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 1 L9.5 9 H.5Z" fill="currentColor"/></svg>` : ''}</button>`;
-  }).join('');
-}
-
-function ecranBibliotheque(): string {
-  const liste = resultatsBiblio();
-  return cadre('bibliotheque', `<main class="biblio">
-    <header class="biblio-entete">
-      <div class="biblio-titre"><h1 class="ecran-titre-gauche">Collection</h1><p class="meta biblio-resume">${resumeCollection()}</p></div>
-      <label class="biblio-recherche">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15 l6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-        <input type="search" class="biblio-champ" data-champ="biblio-recherche" placeholder="Rechercher une carte, un mot-clé…" aria-label="Rechercher une carte par son nom, son texte, son type ou un mot-clé" autocomplete="off" spellcheck="false" value="${echapper(biblio.recherche)}">
-      </label>
-    </header>
-    <aside class="plaque ecran-panneau biblio-filtres" aria-label="Filtres">${filtresBiblio()}</aside>
-    <div class="biblio-tri"><span class="sur-titre">Trier par</span><span class="biblio-tris" role="group" aria-label="Trier par">${trisBiblio()}</span><span class="biblio-compte" role="status">${libelleCompte(liste.length)}</span></div>
-    <div class="biblio-grille" tabindex="-1">${grilleBiblio(liste)}</div>
-    <footer class="biblio-pied">${boutonRetour()}<p class="meta">Cliquez sur une carte pour l'afficher en grand.</p></footer>
-  </main>`, { voile: true });
-}
-
-let observateurSuite: IntersectionObserver | null = null;
-
-/** Ajoute à la grille le lot de cartes suivant, sans la rendre de nouveau. */
-function chargerSuite(grille: HTMLElement): void {
-  const liste = resultatsBiblio(), debut = Math.min(biblio.visibles, liste.length);
-  const bouton = grille.querySelector<HTMLElement>('.biblio-suite');
-  if (debut >= liste.length) return bouton?.remove();
-  biblio.visibles = Math.min(liste.length, debut + LOT);
-  const html = cartesBiblio(liste, debut, biblio.visibles);
-  if (bouton) bouton.insertAdjacentHTML('beforebegin', html);
-  else grille.insertAdjacentHTML('beforeend', html);
-  ajusterTextes(grille);
-  if (!bouton) return;
-  if (biblio.visibles >= liste.length) bouton.remove();
-  else {
-    bouton.textContent = libelleSuite(liste.length - biblio.visibles);
-    // Observé de nouveau : si le bouton est encore en vue, le lot suivant vient aussitôt.
-    observateurSuite?.unobserve(bouton);
-    observateurSuite?.observe(bouton);
-  }
-}
-
-/** Suit le défilement de la grille (pour le retrouver après un rendu) et charge la suite quand on approche du bas. */
-function brancherGrille(grille: HTMLElement): void {
-  observateurSuite?.disconnect();
-  observateurSuite = null;
-  if (!grille.dataset.branchee) {
-    grille.dataset.branchee = '1';
-    grille.addEventListener('scroll', () => { biblio.defilement = grille.scrollTop; }, { passive: true });
-  }
-  const bouton = grille.querySelector('.biblio-suite');
-  if (!bouton || typeof IntersectionObserver === 'undefined') return;
-  observateurSuite = new IntersectionObserver((entrees) => {
-    if (entrees.some((e) => e.isIntersecting)) chargerSuite(grille);
-  }, { root: grille, rootMargin: '0px 0px 600px 0px' });
-  observateurSuite.observe(bouton);
-}
-
-/** Rend de nouveau la grille et le compteur, sans toucher au reste de l'écran (la recherche garde la main). */
-function majGrille(racine: HTMLElement): void {
-  const grille = racine.querySelector<HTMLElement>('.biblio-grille');
-  if (!grille) return;
-  const liste = resultatsBiblio();
-  biblio.visibles = LOT;
-  biblio.defilement = 0;
-  grille.innerHTML = grilleBiblio(liste);
-  grille.scrollTop = 0;
-  const compte = racine.querySelector('.biblio-compte');
-  if (compte) compte.textContent = libelleCompte(liste.length);
-  ajusterTextes(grille);
-  brancherGrille(grille);
-}
-
-function clicBiblio(el: HTMLElement): boolean {
-  const racine = el.closest<HTMLElement>('.biblio');
-  if (!racine) return false;
-  const d = el.dataset;
-  switch (d.action) {
-    case 'biblio-filtre': {
-      const groupe = GROUPES.find((g) => g === d.groupe), valeur = d.valeur ?? '';
-      if (!groupe) return true;
-      const coches = biblio.filtres[groupe];
-      if (!coches.delete(valeur)) coches.add(valeur);
-      el.setAttribute('aria-pressed', String(coches.has(valeur)));
-      break;
-    }
-    case 'biblio-tri': {
-      const tri = TRIS.find((t) => t.cle === d.tri);
-      if (!tri) return true;
-      if (tri.cle === biblio.tri) biblio.croissant = !biblio.croissant;
-      else { biblio.tri = tri.cle; biblio.croissant = true; }
-      const tris = racine.querySelector<HTMLElement>('.biblio-tris');
-      if (tris) {
-        tris.innerHTML = trisBiblio();
-        tris.querySelector<HTMLElement>(`[data-tri="${tri.cle}"]`)?.focus({ preventScroll: true });
-      }
-      break;
-    }
-    case 'biblio-miennes': {
-      biblio.miennes = !biblio.miennes;
-      el.setAttribute('aria-pressed', String(biblio.miennes));
-      break;
-    }
-    case 'biblio-reinitialiser': {
-      biblio.filtres = filtresVides();
-      for (const b of racine.querySelectorAll('[data-action="biblio-filtre"]')) b.setAttribute('aria-pressed', 'false');
-      break;
-    }
-    case 'biblio-suite': {
-      const grille = racine.querySelector<HTMLElement>('.biblio-grille');
-      if (grille) chargerSuite(grille);
-      return true;
-    }
-    default: return false;
-  }
-  majGrille(racine);
-  return true;
-}
-
 // ---------------------------------------------------------------- livret de règles (maquette 21)
 
 const livret = { chapitre: 0, page: 0, pages: 1, chapitres: 1, options: null as Omit<OptionsRegles, 'decksConstruits'> | null };
@@ -1022,7 +746,6 @@ export function rendreEcran(ctx: ContexteEcrans): string {
     case 'beta': return ecranBeta();
     case 'jouer-seul': return ecranJouerSeul(ctx);
     case 'rejoindre': return ecranRejoindre();
-    case 'bibliotheque': return ecranBibliotheque();
     case 'mes-decks': return ecranMesDecks();
     case 'boutique': return ecranBoutique();
     case 'regles': return ecranRegles(ctx);
@@ -1034,17 +757,6 @@ export function rendreEcran(ctx: ContexteEcrans): string {
 /** À appeler une fois l'écran dans la page : ajuste les cartes, retrouve le défilement et la main des champs. */
 export function apresRenduEcran(racine: HTMLElement): void {
   ajusterTextes(racine);
-  const grille = racine.querySelector<HTMLElement>('.biblio-grille');
-  if (grille) {
-    grille.scrollTop = biblio.defilement;
-    brancherGrille(grille);
-    const champ = racine.querySelector<HTMLInputElement>('.biblio-champ');
-    if (champ && biblio.curseur !== null) {
-      champ.focus({ preventScroll: true });
-      const c = Math.min(biblio.curseur, champ.value.length);
-      champ.setSelectionRange(c, c);
-    }
-  }
   if (racine.querySelector('.livret')) mesurerLivret();
   if (ecran === 'mes-decks') apresRenduMesDecks(racine);
   const cases = racine.querySelector<HTMLElement>('.rejoindre-cases');
@@ -1061,7 +773,6 @@ export function apresRenduEcran(racine: HTMLElement): void {
 export function clicEcran(cible: HTMLElement, rerendre: () => void): boolean {
   const el = cible.closest<HTMLElement>('[data-action]');
   if (!el) return false;
-  if (!(el instanceof HTMLInputElement)) biblio.curseur = null;
   if (clicChoixDeck(el, rerendre)) return true;
   if (ecran === 'mes-decks' && clicMesDecks(el, cible, rerendre)) return true;
   if (ecran === 'boutique' && clicBoutique(el)) return true;
@@ -1083,7 +794,6 @@ export function clicEcran(cible: HTMLElement, rerendre: () => void): boolean {
       return true;
     }
     case 'option': case 'option-vitesse': case 'plein-ecran': return clicOptions(el);
-    case 'biblio-filtre': case 'biblio-tri': case 'biblio-miennes': case 'biblio-reinitialiser': case 'biblio-suite': return clicBiblio(el);
     case 'livret-chapitre': case 'livret-page': return clicLivret(el);
     case 'compte-deconnexion': case 'compte-renvoi': case 'compte-depart-viser': case 'compte-depart-recevoir': case 'compte-recharger': return clicCompte(el);
     default: return false;
@@ -1101,25 +811,6 @@ export function saisieEcran(ev: Event, rerendre: () => void): boolean {
   if (!(cible instanceof HTMLElement)) return false;
   if (ecran === 'mes-decks' && saisieMesDecks(ev, rerendre)) return true;
   if (cible instanceof HTMLInputElement && cible.classList.contains('rejoindre-case')) return saisieCode(ev, cible);
-  if (cible instanceof HTMLInputElement && cible.dataset.champ === 'biblio-recherche') {
-    const racine = cible.closest<HTMLElement>('.biblio');
-    if (!racine) return false;
-    if (ev.type === 'keydown') {
-      const touche = (ev as KeyboardEvent).key;
-      if (touche === 'Tab') { biblio.curseur = null; return false; }
-      if (touche !== 'Escape') return true;
-      // Échap vide la recherche ; sur un champ déjà vide, la touche revient à la page.
-      if (!cible.value) return false;
-      cible.value = '';
-    }
-    if (cible.value !== biblio.recherche) {
-      biblio.recherche = cible.value;
-      majGrille(racine);
-    }
-    // Un évènement change vient quand le champ perd la main : il ne faut pas la lui rendre au prochain rendu.
-    biblio.curseur = ev.type === 'change' ? null : cible.selectionStart ?? cible.value.length;
-    return true;
-  }
   if (ev.type !== 'keydown') return false;
   const touche = ev as KeyboardEvent;
   if (touche.altKey || touche.ctrlKey || touche.metaKey) return false;
