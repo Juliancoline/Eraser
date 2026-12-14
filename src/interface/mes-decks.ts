@@ -32,7 +32,7 @@ import { QUETES } from '../moteur/quetes.ts';
 import type { ModeleQuete } from '../moteur/quetes.ts';
 import { DECKS } from '../moteur/types.ts';
 import type { Categorie, Deck, Modele } from '../moteur/types.ts';
-import { carteHtml, echapper, ficheModele } from './carte.ts';
+import { carteHtml, COUT_FILTRE_MAX, echapper, ficheModele } from './carte.ts';
 import { iconeDivinite, iconeRarete, jetonPion, PARCHEMIN_CLAIR, TEINTES } from './dessin.ts';
 import { sessionPerdue } from './compte.ts';
 import { allerA, boutonRetour, cadre, plaqueBouton, retourCoin, titreCentre } from './ecrans.ts';
@@ -41,7 +41,7 @@ import { collectionChargee, mesDecks, monDeck, oublierDeck, possedees, retenirDe
 // ---------------------------------------------------------------- outils
 
 const PAR_PAGE = 8;
-const COUT_MAX = 7;
+const COUT_MAX = COUT_FILTRE_MAX;
 const FAMILLES = [...DECKS, 'universelles'] as const;
 type FamilleFiltre = (typeof FAMILLES)[number];
 const CATEGORIES: Categorie[] = ['Pion', 'Sort', 'Bâtiment'];

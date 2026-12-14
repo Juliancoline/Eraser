@@ -72,6 +72,10 @@ body[data-onglet="paquets"] :is(.outils, .compte, .grille-cartes, .vue-quetes), 
 .outils input[type=search] { flex: 1 1 15rem; min-width: 12rem; border-color: var(--filet); }
 :is(.outils, .editeur) ::placeholder { color: var(--ui-texte-secondaire); font-style: italic; opacity: .85; }
 .groupe { display: flex; flex-wrap: wrap; gap: .3rem; }
+/* Filtre de coût : les boutons « 0 » à « 7+ » de l'éditeur de decks du jeu. */
+.groupe-cout { align-items: center; }
+.groupe-cout .libelle-groupe { margin-right: .15rem; font-family: var(--police-titre); font-size: .95rem; letter-spacing: .05em; color: var(--ui-texte-secondaire); }
+.puce.cout-filtre { min-width: 1.9rem; justify-content: center; padding-inline: .35em; font-weight: 700; font-feature-settings: 'lnum'; }
 .outils .puce { min-height: 2.2rem; white-space: nowrap; }
 .outils .puce :is(.icone-divinite, .icone-rarete) { width: 1.2em; height: 1.2em; vertical-align: 0; }
 /* Puces des decks : la teinte claire en liseré, la teinte de base une fois active. */

@@ -8,7 +8,7 @@
 // l'onglet « Mots-clés et effets » (règles des mots-clés et des effets spéciaux du plateau) dans lexique.ts, l'onglet
 // « Paquets » (types de paquets, taux, versions, gains, cadeau, simulateur ; étape 6) dans paquets.ts.
 
-import { ajusterTextes, carteHtml, echapper, type Famille, type Fiche } from '../../src/interface/carte.ts';
+import { ajusterTextes, carteHtml, COUT_FILTRE_MAX, echapper, type Famille, type Fiche } from '../../src/interface/carte.ts';
 import { iconeDivinite, iconeRarete, iconeRessource, installerDessins, logoSvg, MOTS_CLES, PARCHEMIN_CLAIR, TEINTES } from '../../src/interface/dessin.ts';
 import { installerInfobulles } from '../../src/interface/zoom.ts';
 import { IMMOBILE, lireMouvement } from '../../src/moteur/notation.ts';
@@ -136,7 +136,7 @@ let reportees: Record<string, string> = {};
 let modifs = new Map<string, Modif>();
 let base: Base | null = null;
 let etatBase: 'connexion' | 'ok' | 'absente' | 'erreur' = 'connexion';
-const filtres = { texte: '', deck: new Set<string>(), rarete: new Set<string>(), categorie: new Set<string>(), seulementModifiees: false, aRevoir: false, tri: 'deck' };
+const filtres = { texte: '', deck: new Set<string>(), rarete: new Set<string>(), categorie: new Set<string>(), cout: new Set<string>(), seulementModifiees: false, aRevoir: false, tri: 'deck' };
 /** Cartes à revoir pour le mode « un deck par joueur » (data/mode-deck-a-revoir.json). */
 let revoir: Revoir = { groupes: [], cartes: [] };
 const raisonsRevoir = (id: string) => revoir.cartes.filter((r) => r.id === id);
@@ -286,6 +286,8 @@ function fiche(c: Carte): Fiche {
 
 const ordreDeck = (c: Carte) => DECKS.findIndex((d) => d.famille === c._famille);
 const coutTotal = (c: Carte) => (Number(c.cout_dollars) || 0) + Object.values(c.cout_faveurs ?? {}).reduce<number>((s, v) => s + (Number(v) || 0), 0);
+/** Colonne du filtre de coût, comme dans l'éditeur de decks du jeu : « 0 » à « 6 », puis « 7 » pour 7 et plus. */
+const colonneCout = (c: Carte) => String(Math.min(COUT_FILTRE_MAX, coutTotal(c)));
 const nombre = (v: unknown) => (typeof v === 'number' ? v : Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : -1);
 
 function trier(liste: Carte[]): Carte[] {
@@ -298,7 +300,8 @@ function trier(liste: Carte[]): Carte[] {
     nom: (a, b) => a.nom.localeCompare(b.nom, 'fr'),
     rarete: (a, b) => rangRarete(a) - rangRarete(b),
     categorie: (a, b) => CATEGORIES.indexOf(a.categorie) - CATEGORIES.indexOf(b.categorie),
-    cout: (a, b) => coutTotal(a) - coutTotal(b),
+    // Comme dans l'éditeur de decks du jeu : par coût, puis par nom.
+    cout: (a, b) => coutTotal(a) - coutTotal(b) || a.nom.localeCompare(b.nom, 'fr'),
     atk: (a, b) => nombre(b.atk) - nombre(a.atk),
     pv: (a, b) => nombre(b.pv) - nombre(a.pv),
     modif: (a, b) => Number(modifs.has(b.id)) - Number(modifs.has(a.id)),
@@ -312,6 +315,8 @@ function retenue(c: Carte): boolean {
   if (filtres.deck.size && !filtres.deck.has(c._famille)) return false;
   if (filtres.rarete.size && !filtres.rarete.has(c.rarete)) return false;
   if (filtres.categorie.size && !filtres.categorie.has(c.categorie) && !(c._recompense && filtres.categorie.has('Récompense'))) return false;
+  // Jetons et Empereurs ne se paient pas : un filtre de coût les écarte.
+  if (filtres.cout.size && (c._jeton || c._empereur || !filtres.cout.has(colonneCout(c)))) return false;
   const t = filtres.texte.trim().toLowerCase();
   if (!t) return true;
   return [c.id, c.nom, c.effet ?? '', c.deck, (c.types ?? []).join(' '), c.archetype ?? '', c.note ?? '', c.statut ?? '', c._jeton ? `jeton token ${(c.invoque_par ?? []).join(' ')}` : '',
@@ -350,6 +355,11 @@ function rendrePuces(): void {
   puces('filtre-deck', DECKS.map((d) => ({ valeur: d.famille, libelle: d.nom, classe: `deck-${d.famille}`, icone: divinite(d.famille) })), filtres.deck);
   puces('filtre-rarete', RARETES.map((r) => ({ valeur: r, libelle: r, icone: () => iconeRarete(r) })), filtres.rarete);
   puces('filtre-categorie', CATEGORIES.map((r) => ({ valeur: r, libelle: r, icone: r === 'Récompense' ? () => ICONES.etoile : undefined })), filtres.categorie);
+  // Coût : les mêmes boutons que l'éditeur de decks du jeu, de 0 à « 7+ ».
+  $('filtre-cout').innerHTML = `<span class="libelle-groupe">Coût</span>${Array.from({ length: COUT_FILTRE_MAX + 1 }, (_, n) => {
+    const v = String(n), actif = filtres.cout.has(v);
+    return `<button class="puce cout-filtre" data-filtre="filtre-cout" data-valeur="${v}" aria-pressed="${actif}" aria-label="Coût ${n}${n === COUT_FILTRE_MAX ? ' ou plus' : ''}" title="Cartes de coût ${n}${n === COUT_FILTRE_MAX ? ' ou plus' : ''} (PO et faveurs additionnées ; X compte pour 0)">${n === COUT_FILTRE_MAX ? `${n}+` : n}</button>`;
+  }).join('')}`;
   $('seulement-modifiees').setAttribute('aria-pressed', String(filtres.seulementModifiees));
   $('a-revoir').setAttribute('aria-pressed', String(filtres.aRevoir));
 }
@@ -770,7 +780,7 @@ async function creer(): Promise<void> {
     creation = null;
     $('creation').hidden = true;
     // La carte créée doit être visible : les filtres qui la cacheraient sont levés.
-    if (!retenue(effective(origine(id)))) { filtres.texte = ''; ($('recherche') as HTMLInputElement).value = ''; filtres.deck.clear(); filtres.rarete.clear(); filtres.categorie.clear(); rendrePuces(); retenir(); }
+    if (!retenue(effective(origine(id)))) { filtres.texte = ''; ($('recherche') as HTMLInputElement).value = ''; filtres.deck.clear(); filtres.rarete.clear(); filtres.categorie.clear(); filtres.cout.clear(); rendrePuces(); retenir(); }
     rendreGrille();
     ouvrir(id);
     document.querySelector(`.tuile[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'center' });
@@ -835,7 +845,7 @@ document.addEventListener('click', (ev) => {
     return;
   }
   if (el.dataset.filtre) {
-    const ens = { 'filtre-deck': filtres.deck, 'filtre-rarete': filtres.rarete, 'filtre-categorie': filtres.categorie }[el.dataset.filtre]!;
+    const ens = { 'filtre-deck': filtres.deck, 'filtre-rarete': filtres.rarete, 'filtre-categorie': filtres.categorie, 'filtre-cout': filtres.cout }[el.dataset.filtre]!;
     const v = el.dataset.valeur!;
     if (ens.has(v)) ens.delete(v); else ens.add(v);
     rendrePuces(); rendreGrille(); retenir();
@@ -908,7 +918,7 @@ $('taille').addEventListener('input', (ev) => {
 function retenir(): void {
   try {
     localStorage.setItem('atelier-cartes', JSON.stringify({
-      deck: [...filtres.deck], rarete: [...filtres.rarete], categorie: [...filtres.categorie],
+      deck: [...filtres.deck], rarete: [...filtres.rarete], categorie: [...filtres.categorie], cout: [...filtres.cout],
       tri: filtres.tri, modifiees: filtres.seulementModifiees, aRevoir: filtres.aRevoir, taille: ($('taille') as HTMLInputElement).value,
     }));
   } catch { /* stockage indisponible */ }
@@ -917,7 +927,7 @@ function relire(): void {
   try {
     const r = JSON.parse(localStorage.getItem('atelier-cartes') ?? 'null');
     if (!r) return;
-    for (const k of ['deck', 'rarete', 'categorie'] as const) (r[k] ?? []).forEach((v: string) => filtres[k].add(v));
+    for (const k of ['deck', 'rarete', 'categorie', 'cout'] as const) (r[k] ?? []).forEach((v: string) => filtres[k].add(v));
     if (r.tri) filtres.tri = r.tri;
     filtres.seulementModifiees = !!r.modifiees;
     filtres.aRevoir = !!r.aRevoir;

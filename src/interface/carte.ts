@@ -282,6 +282,12 @@ export function carteHtml(f: Fiche, o: OptionsCarte = {}): string {
 }
 
 /** Taille minimale du nom et du texte d'après la charte ; en dessous, la carte est signalée (attribut data-serre). */
+/**
+ * Filtre de coût des listes de cartes (éditeur de decks, atelier) : un bouton par coût de 0 à 6, puis « 7+ ». Le coût
+ * d'une carte y est ses PO et ses faveurs additionnées, un coût « X » comptant pour 0.
+ */
+export const COUT_FILTRE_MAX = 7;
+
 export const TAILLE_MIN_NOM = 12;
 export const TAILLE_MIN_TEXTE = 11.5;
 /** Texte d'ambiance : taille de départ, et taille sous laquelle il est signalé comme trop long. */

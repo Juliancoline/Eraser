@@ -99,4 +99,5 @@ Décision de Julian du 12/12/2026 au soir : abandonner le jeu à 4 decks partag�
 - [ ] Parties classées : cote, classement, file « Classée » (plus tard, demande de Julian).
 - [ ] Chrono des parties trouvées : Julian ajuste les durées après les tests (atelier, section « Parties en ligne »).
 - [x] Mode « Beta test » (13/12/2026, demande de Julian) : un mode de jeu à part pour essayer les ajustements de règles (`data/beta-test.json`, `src/moteur/beta.ts`) ; entrée du menu, écran qui liste les règles à l'essai, type de partie de « Trouver un adversaire » (file à part), interrupteur du salon et de « Jouer seul », étiquette en partie, chapitre du livret. Premier essai : plus de limite d'actif de pion ni de bâtiment par tour. Détail : `CLAUDE.md`, « Mode Beta test ».
+- [x] Atelier : filtre de coût « 0 » à « 7+ » comme dans le jeu, dans « Cartes » et « Statistiques » (14/12/2026, demande de Julian).
 - [ ] Mode Beta test : Julian confirme les interprétations (écus et profil comme une partie amicale) et dit s'il veut régler les règles du mode dans l'atelier.

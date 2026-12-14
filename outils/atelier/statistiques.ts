@@ -1,6 +1,6 @@
 // Onglet « Statistiques » de l'atelier : une vue d'ensemble des cartes (demande de Julian du 12/12/2026).
 // Les graphiques sont dessinés à partir des cartes telles qu'elles sont dans l'atelier (modifications en attente
-// comprises) et suivent les filtres de l'onglet « Cartes » (recherche, deck, rareté, catégorie). Jetons et cartes
+// comprises) et suivent les filtres de l'onglet « Cartes » (recherche, deck, rareté, catégorie, coût). Jetons et cartes
 // Récompense ne sont pas comptés.
 //
 // Choix de dessin : chaque deck a sa couleur de la charte, mais ces cinq couleurs sont proches les unes des autres
