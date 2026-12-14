@@ -5,8 +5,8 @@
 // texte d'ambiance en italique au bas de la carte (demande de Julian du 12/12/2026).
 // Tout vient des données des cartes : aucun texte ni statistique de carte n'est écrit ici.
 
-import { NOMS_DECKS } from '../moteur/cartes.ts';
-import { LEXIQUE_MOTS_CLES } from '../moteur/lexique.ts';
+import { JETONS, NOMS_DECKS } from '../moteur/cartes.ts';
+import { effetSpecial, LEXIQUE_MOTS_CLES } from '../moteur/lexique.ts';
 import { REGLES_PAR_DEFAUT } from '../moteur/regles.ts';
 import { DECKS } from '../moteur/types.ts';
 import type { Deck, Modele, MotCle, Mouvement } from '../moteur/types.ts';
@@ -52,8 +52,84 @@ export function notation(m: Mouvement): string {
 
 // ---------------------------------------------------------------- texte de règles
 
-const MOTIF_MOTS_CLES = new RegExp(`\\b(${MOTS_CLES.map((m) => m.replace(' ', '\\s')).join('|')})(?![\\wÀ-ÿ])`, 'g');
 const estMotCle = (t: string) => (MOTS_CLES as string[]).includes(t.replace(/\s+/g, ' ').trim());
+
+/**
+ * Termes du texte des cartes qui portent une infobulle (demande de Julian du 14/12/2026, « le même principe que pour
+ * les mots-clés ») : les mots-clés, les jetons (« jeton Araignée » : ATK, PV, mots-clés, grilles de déplacement et de
+ * portée) et les effets spéciaux du plateau de data/lexique.json (case infectée, case détruite, pièges, déplacement
+ * forcé, fatigue), avec leur rappel. L'initiale de chaque terme accepte la majuscule (début de phrase).
+ */
+const initiale = (mot: string) => `[${mot[0]!.toLowerCase()}${mot[0]!.toUpperCase()}]${mot.slice(1)}`;
+const TERMES_LEXIQUE: readonly [string, string][] = [
+  ['piege-bombe', `${initiale('pièges?')} [Bb]ombe`],
+  ['piege-baril', `${initiale('pièges?')} [Bb]aril`],
+  ['piege', initiale('pièges?')],
+  ['case-infectee', `${initiale('infect')}[a-zéè]*`],
+  ['case-detruite', `${initiale('cases?')} (?:est |sont )?détruites?|la détruire`],
+  ['deplacement-force', `${initiale('repouss')}[a-zéè]*|${initiale('attir')}[a-zéè]*|${initiale('échang')}[a-zéè]* (?:la position|de place)`],
+  ['fatigue', initiale('fatigue')],
+];
+const echapperMotif = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Noms des jetons, les plus longs d'abord (« Être du néant » avant un nom plus court qu'il contiendrait). */
+const NOMS_JETONS = [...JETONS.values()].map((j) => j.nom).sort((a, b) => b.length - a.length);
+const MOTIF_TERMES = new RegExp(`(?<![\\wÀ-ÿ])(?:${[
+  `(?<jeton>${initiale('jetons?')} (?:${NOMS_JETONS.map(echapperMotif).join('|')}))`,
+  `(?<motcle>${MOTS_CLES.map((m) => m.replace(' ', '\\s')).join('|')})`,
+  ...TERMES_LEXIQUE.map(([id, motif]) => `(?<${id.replace(/-/g, '_')}>${motif})`),
+].join('|')})(?![\\wÀ-ÿ])`, 'g');
+
+/** Infobulle d'un effet spécial du plateau : « Case infectée : un pion non Corrompu… » (data/lexique.json). */
+export function infoEffetSpecial(id: string): string | null {
+  const x = effetSpecial(id);
+  return x ? `${x.nom} : ${x.rappel.charAt(0).toUpperCase()}${x.rappel.slice(1).replace(/\.$/, '')}.` : null;
+}
+
+/** Ligne de statistiques d'un jeton : « Jeton · 1 ATK · 1 PV · Vol, Bouclier ». */
+function statsJeton(id: string): string {
+  const j = JETONS.get(id)!;
+  return [`${j.atk} ATK`, `${j.pv} PV`, ...(j.motsCles.length ? [j.motsCles.join(', ')] : [])].join(' · ');
+}
+
+/** Infobulle d'un jeton, en texte (repli) : « Araignée : jeton, 1 ATK · 1 PV ; déplacement 4 H V, portée 1 H V. » */
+export function infoJeton(id: string): string {
+  const j = JETONS.get(id)!;
+  const mouvement = (m: Mouvement, rien: string) => (m.cases === 0 && !m.saut ? rien : notation(m));
+  return `${j.nom} : jeton, ${statsJeton(id)} ; déplacement ${mouvement(j.deplacement, 'aucun')}, portée ${mouvement(j.portee, 'aucune')}.`;
+}
+
+/** Infobulle d'un jeton, dessinée : son nom, ses statistiques, et ses grilles de déplacement et de portée. */
+export function apercuJeton(id: string): string {
+  const j = JETONS.get(id)!;
+  const dep = motif(j.deplacement), por = motif(j.portee);
+  const titre = (x: number, libelle: string, m: Mouvement, valeur: string, couleur: string) =>
+    `<text x="${x}" y="11" text-anchor="middle" style="font-family:var(--police-titre);font-size:10px;letter-spacing:.6px;fill:currentColor">${libelle} <tspan style="font-family:var(--police-texte);font-weight:700;font-size:11.5px;fill:${couleur}">${m.cases === 0 && !m.saut ? '0' : valeur}</tspan></text>`;
+  const grilles = `<svg class="grilles-jeton" viewBox="0 0 172 96" aria-hidden="true">${titre(43, 'Déplacement', j.deplacement, dep.nombre, 'var(--filitus-clair)')}${titre(129, 'Portée', j.portee, por.nombre, 'var(--hera-clair)')}`
+    + `<g transform="translate(8 22)">${grille(0, 0, 10, dep.marquee, VERT, dep.fleches)}</g><g transform="translate(94 22)">${grille(0, 0, 10, por.marquee, ROUGE, por.fleches)}</g></svg>`;
+  return `<b>${echapper(j.nom)}</b> jeton<span class="stats-jeton">${echapper(statsJeton(id))}</span>${grilles}`;
+}
+
+const ID_JETON = new Map([...JETONS.values()].map((j) => [j.nom, j.id]));
+
+/** Texte d'une ligne de carte, échappé, ses termes balisés avec leur infobulle. */
+export function texteEnrichi(texte: string): string {
+  let html = '', i = 0;
+  for (const m of texte.matchAll(MOTIF_TERMES)) {
+    html += echapper(texte.slice(i, m.index));
+    i = m.index! + m[0].length;
+    const g = Object.entries(m.groups ?? {}).find(([, v]) => v !== undefined)!;
+    const mot = echapper(m[0]);
+    if (g[0] === 'motcle') { html += `<b class="mot-cle" data-info="${echapper(infoMotCle(m[0]))}">${mot}</b>`; continue; }
+    if (g[0] === 'jeton') {
+      const id = ID_JETON.get(NOMS_JETONS.find((n) => m[0].endsWith(n))!)!;
+      html += `<span class="terme terme-jeton" data-info="${echapper(infoJeton(id))}" data-info-html="${echapper(apercuJeton(id))}">${mot}</span>`;
+      continue;
+    }
+    const info = infoEffetSpecial(g[0].replace(/_/g, '-'));
+    html += info ? `<span class="terme" data-info="${echapper(info)}">${mot}</span>` : mot;
+  }
+  return html + echapper(texte.slice(i));
+}
 
 /** État d'un actif sur une carte lue en grand : disponible (cliquable), déjà utilisé, ou refusé avec sa raison. */
 export interface EtatActif {
@@ -81,7 +157,7 @@ export function texteRegles(effet: string, _categorie = '', actifs: readonly Eta
     const gras = (mot: string, suffixe = '') => `<b class="mot-cle" data-info="${echapper(infoMotCle(mot))}">${mot}${suffixe}</b>`;
     if (genre === 'passif' && mots.length && mots.every(estMotCle)) return `<p class="ligne mots-cles">${mots.map((m) => gras(echapper(m), '.')).join(' ')}</p>`;
     const propre = corps.charAt(0).toUpperCase() + corps.slice(1);
-    const html = echapper(propre).replace(MOTIF_MOTS_CLES, (mot: string) => gras(mot));
+    const html = texteEnrichi(propre);
     if (genre === 'passif') return `<p class="ligne passif">${pastille('passif')}${html}</p>`;
     if (genre === 'actif') {
       const e = actifs[rangActif++];

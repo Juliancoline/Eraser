@@ -239,6 +239,12 @@ button[data-info], [data-action][data-info] { cursor: pointer; }
 }
 #infobulle.visible { opacity: 1; transform: none; }
 #infobulle b { color: var(--ui-or-clair); font-family: var(--police-titre); font-weight: 400; letter-spacing: .04em; margin-right: .25em; }
+/* Aperçu d'un jeton (nom survolé dans le texte d'une carte) : statistiques, grilles de déplacement et de portée. */
+#infobulle .stats-jeton { display: block; margin-top: .15rem; font-weight: 700; font-feature-settings: 'lnum'; color: var(--ui-texte-secondaire); }
+#infobulle .grilles-jeton { display: block; width: 12.5rem; margin-top: .35rem; color: var(--ui-texte-secondaire); }
+/* Termes du texte des cartes qui ont une infobulle (effets du plateau, jetons) : soulignés d'un pointillé discret. */
+.carte-jeu .terme { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: .16em; cursor: help; }
+.carte-jeu .terme:hover { color: var(--sepia); }
 
 .porte-carte { position: relative; }
 .bouton-loupe {

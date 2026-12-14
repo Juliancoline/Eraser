@@ -77,7 +77,9 @@ export function installerInfobulles(): void {
     if (el === porteur) return;
     porteur = el;
     const [titre, ...reste] = el.dataset.info!.split(' : ');
-    infobulle!.innerHTML = reste.length ? `<b>${echapper(titre)}</b> ${echapper(reste.join(' : '))}` : echapper(titre);
+    // Infobulle dessinée (aperçu d'un jeton : ses grilles de déplacement et de portée), produite par carte.ts.
+    infobulle!.innerHTML = el.dataset.infoHtml ?? (reste.length ? `<b>${echapper(titre)}</b> ${echapper(reste.join(' : '))}` : echapper(titre));
+    infobulle!.classList.toggle('dessinee', !!el.dataset.infoHtml);
     infobulle!.classList.add('visible');
     placerInfobulle(ev.clientX, ev.clientY);
   });
