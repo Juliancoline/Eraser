@@ -18,7 +18,7 @@
 // - l'approche : se rapprocher des pions adverses jusqu'à sa portée.
 
 import { MODELES, JETONS } from '../moteur/cartes.ts';
-import { adversaire, aMotCle, arreteLeTir, casesAutour, casesDeploiement, casesDu, dansPlateau, destinations, estDetruite, estImmobilise, pionEn, TAILLE } from '../moteur/geometrie.ts';
+import { adversaire, aMotCle, arreteLeTir, casesAutour, casesDeploiement, casesDu, dansPlateau, destinations, estDetruite, estImmobilise, hauteur, LARGEUR, pionEn } from '../moteur/geometrie.ts';
 import { appliquer, attaquesMax, ciblesPossibles, deplacementsPossibles, poserPion } from '../moteur/partie.ts';
 import type { Action, Case, Etat, IdJoueur, Pion } from '../moteur/types.ts';
 import { creerAlea, partieDeSimulation } from './commun.ts';
@@ -95,7 +95,7 @@ function deployer(e: Etat, armees: [readonly string[], readonly string[]], alea:
   const ordre: [string[], string[]] = [ordonner(armees[0]), ordonner(armees[1])];
   const tirer = (cases: Case[], largeur: number) => {
     // Un pion large se colle à un bord quand il le peut, pour laisser la place aux suivants.
-    const auBord = largeur > 1 ? cases.filter((c) => c.x === 0 || c.x + largeur === TAILLE) : [];
+    const auBord = largeur > 1 ? cases.filter((c) => c.x === 0 || c.x + largeur === LARGEUR) : [];
     const choix = auBord.length ? auBord : cases;
     return choix[Math.floor(alea() * choix.length)];
   };
@@ -110,7 +110,7 @@ function deployer(e: Etat, armees: [readonly string[], readonly string[]], alea:
     if (i < ordre[1].length) {
       const libres = casesDeploiement(e, 1, largeurDu(ordre[1][i]));
       if (!libres.length) throw new Error('Plus de place dans la zone de déploiement du joueur 1.');
-      const miroir = posee ? libres.find((c) => c.x === posee!.x && c.y === TAILLE - 1 - posee!.y) : undefined;
+      const miroir = posee ? libres.find((c) => c.x === posee!.x && c.y === hauteur(e) - 1 - posee!.y) : undefined;
       poserPion(e, ordre[1][i], 1, miroir ?? tirer(libres, largeurDu(ordre[1][i])));
     }
   }
@@ -146,11 +146,11 @@ interface Menace { pion: Pion; coups: number }
 
 /**
  * Cases que les pions adverses pourraient attaquer à leur prochain tour (après un déplacement éventuel),
- * le pion « transparent » mis de côté : la case qu'il quitte ne bloque plus les tirs. Index = y * TAILLE + x.
+ * le pion « transparent » mis de côté : la case qu'il quitte ne bloque plus les tirs. Index = y * LARGEUR + x.
  * Une portée « L » menace les cases à un saut de cavalier, sans ligne de tir (ses 8 directions, une seule « case »).
  */
 function carteDesMenaces(e: Etat, transparent: Pion, positionsAdverses: Map<Pion, Case[]>): Menace[][] {
-  const carte: Menace[][] = Array.from({ length: TAILLE * TAILLE }, () => []);
+  const carte: Menace[][] = Array.from({ length: LARGEUR * hauteur(e) }, () => []);
   const occupe = (x: number, y: number, tireur: Pion) => {
     const o = pionEn(e, x, y);
     return o && o !== transparent && o !== tireur ? o : undefined;
@@ -163,9 +163,9 @@ function carteDesMenaces(e: Etat, transparent: Pion, positionsAdverses: Map<Pion
         for (const [dx, dy] of m.directions) {
           for (let i = 1; i <= m.cases; i++) {
             const x = origine.x + dx * i, y = origine.y + dy * i;
-            if (!dansPlateau(x, y)) break;
+            if (!dansPlateau(e, x, y)) break;
             if (e.options.caseDetruiteBloqueTir && estDetruite(e, x, y)) break;
-            if (i >= (m.min ?? 1)) touchees.add(y * TAILLE + x);
+            if (i >= (m.min ?? 1)) touchees.add(y * LARGEUR + x);
             const o = occupe(x, y, q);
             if (o && !m.saut && arreteLeTir(q, o)) break;
           }
@@ -199,7 +199,7 @@ interface Contexte {
 
 /** Intérêt d'une case pour le pion p : danger (pondéré par la prudence) et approche des pions adverses. */
 function interetCase(c: Contexte, p: Pion, pos: Case, eliminees: Set<string>): number {
-  const coups = c.menaces[pos.y * TAILLE + pos.x]
+  const coups = c.menaces[pos.y * LARGEUR + pos.x]
     .filter((m) => !eliminees.has(m.pion.uid))
     .flatMap((m) => Array.from({ length: m.coups }, () => m.pion.atk));
   const risque = gainDegats(p, degatsEstimes(p, coups));
@@ -219,7 +219,7 @@ function valeurAttaque(c: Contexte, p: Pion, q: Pion): { valeur: number; elimine
   let total = gainDegats(q, d);
   if (d >= q.pv) eliminees.add(q.uid);
   if (aMotCle(p, 'Explosif')) {
-    for (const cs of casesAutour(q)) {
+    for (const cs of casesAutour(c.e, q)) {
       const v = pionEn(c.e, cs.x, cs.y);
       if (!v || v === p || v === q) continue;
       const dv = degatsEstimes(v, [p.atk]);

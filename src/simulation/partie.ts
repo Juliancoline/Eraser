@@ -15,7 +15,7 @@
 // des parties entre joueurs.
 
 import { MODELES } from '../moteur/cartes.ts';
-import { ciblesBatiments, ciblesPions, destinations, estImmobilise } from '../moteur/geometrie.ts';
+import { ciblesBatiments, ciblesPions, destinations, estImmobilise, rangeeAbsolue } from '../moteur/geometrie.ts';
 import {
   appliquer, attaquesMax, casesDePose, ciblesPossibles, colonnesLibres, coutCarte, creerPartie, deplacementsPossibles,
   joueurAttendu, peutPayer, piocheARester, raisonNePeutPasActiver,
@@ -310,7 +310,7 @@ function prochaineAction(e: Etat, j: IdJoueur, ctx: Contexte): Action {
   }
   if (e.phase === 'placement') {
     // Les deux Empereurs sur la rangée du fond, à des colonnes tirées au sort.
-    const y = j === 0 ? 0 : 7;
+    const y = rangeeAbsolue(e, j, 1);
     const x1 = Math.floor(ctx.alea() * 8);
     const x2 = (x1 + 1 + Math.floor(ctx.alea() * 7)) % 8;
     return { type: 'placer_empereurs', joueur: j, vrai: { x: x1, y }, faux: { x: x2, y } };

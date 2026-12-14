@@ -2,7 +2,7 @@
 // Mode « sur cet écran » : pour essayer seul, le moteur tourne dans le navigateur et les deux camps jouent à tour de rôle.
 
 import { JETONS, MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
-import { adversaire, casesDeploiement, casesDu, casesPortee, colonnesBatimentsAPortee, dansPlateau, dansZoneDeploiement, destinations, estDetruite, pionEn } from '../moteur/geometrie.ts';
+import { adversaire, casesDeploiement, casesDu, casesPortee, colonnesBatimentsAPortee, dansPlateau, dansZoneDeploiement, destinations, estDetruite, LARGEUR, pionEn, TAILLE } from '../moteur/geometrie.ts';
 import { capacitesDe, deplacementsMax, limiteActifs } from '../moteur/derive.ts';
 import {
   appliquer, casesDePose, ciblesPossibles, colonnesLibres, coutCapacite, coutCarte, creerPartie, deplacementsPossibles, enPhase, joueurAttendu,
@@ -27,7 +27,7 @@ import type { DonneesSeul, PointSeul } from './ma-collection.ts';
 import { ajusterTextes, carteHtml, dosHtml, echapper, famillesCadre, ficheModele, fichePion } from './carte.ts';
 import { animerChangements, prendreInstantane } from './animations.ts';
 import type { Instantane } from './animations.ts';
-import { iconeDivinite, iconeQuete, MARQUE_INFECTION, MARQUE_PIEGE, iconeRessource, imageDeFond, installerDessins, jetonBatiment, jetonPion, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
+import { iconeDivinite, iconeQuete, MARQUE_INFECTION, MARQUE_PIEGE, iconeRessource, imageDeFond, installerDessins, jetonBatiment, jetonPion, mesuresPlateau, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
 import { actualiserBoutique, actualiserParties, demarrerComptes, sessionPerdue } from './compte.ts';
 import { ecusTexte, toucheBoutique } from './boutique.ts';
 import { allerA, apresRenduEcran, clicEcran, jouerSeulBeta, titresBeta, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran, soumissionEcran } from './ecrans.ts';
@@ -858,12 +858,12 @@ function indications(v: Vue): Indications {
     const m = MODELES.get(bac.modele);
     if (m?.categorie === 'Bâtiment') {
       vides.rangeePose = bac.pour;
-      vides.emplacements = [0, 1, 2, 3, 4, 5, 6, 7].filter((x) => !v.batiments.some((b) => b.proprietaire === bac.pour && b.colonne === x));
+      vides.emplacements = Array.from({ length: LARGEUR }, (_, x) => x).filter((x) => !v.batiments.some((b) => b.proprietaire === bac.pour && b.colonne === x));
     } else {
       const largeur = m?.largeur ?? 1;
       vides.largeurPose = largeur;
-      for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
-        if (casesDu({ x, y, largeur }).every((c) => dansPlateau(c.x, c.y) && !pionEn(e, c.x, c.y) && !estDetruite(e, c.x, c.y))) vides.poses.push({ x, y });
+      for (let y = 0; y < rangees(); y++) for (let x = 0; x < LARGEUR; x++) {
+        if (casesDu({ x, y, largeur }).every((c) => dansPlateau(e, c.x, c.y) && !pionEn(e, c.x, c.y) && !estDetruite(e, c.x, c.y))) vides.poses.push({ x, y });
       }
     }
     return vides;
@@ -1016,9 +1016,24 @@ function boutonAmelioration(am: OptionsCarte['amelioration'], uid: string, nivea
   return `<div class="bouton-carte amelioration inactif">${ICONE_AMELIORER}<span class="libelle"><strong>${titre}</strong><small>Il faut ${cout} PO.</small></span></div>`;
 }
 
+/** Nombre de rangées du plateau de la partie affichée : 8, ou 9 en Beta test (option rangeesPlateau). */
+const rangees = (): number => message?.vue.options.rangeesPlateau ?? TAILLE;
+
+/** Rangées du plateau dessiné en fond de la table : il est redessiné quand une partie en a un autre nombre. */
+let rangeesDessinees = 0;
+function dessinerPlateau(n: number): void {
+  if (n === rangeesDessinees) return;
+  rangeesDessinees = n;
+  const racine = document.documentElement.style;
+  racine.setProperty('--plateau', imageDeFond(plateauSvg(n)));
+  // Mesures de la table (partie.css) : rangées et hauteur du dessin, dans ses unités (420 pour 8 rangées).
+  racine.setProperty('--rangees', String(n));
+  racine.setProperty('--hp', String(mesuresPlateau(n).hauteur));
+}
+
 /** Coordonnées d'affichage : chaque joueur voit son camp en bas. */
 function versEcran(x: number, y: number): { ligne: number; colonne: number } {
-  return session?.joueur === 1 ? { ligne: y + 1, colonne: 8 - x } : { ligne: 8 - y, colonne: x + 1 };
+  return session?.joueur === 1 ? { ligne: y + 1, colonne: LARGEUR - x } : { ligne: rangees() - y, colonne: x + 1 };
 }
 
 // ---------------------------------------------------------------- rendu
@@ -1034,6 +1049,7 @@ function rendre(): void {
     return;
   }
   const v = message.vue;
+  dessinerPlateau(rangees());
   if (salonOuvert && message.trouvee) salonOuvert = false;
   if (salonOuvert && !session.local) {
     if (v.nombreActions > 0 || v.resultat) salonOuvert = false;
@@ -1374,8 +1390,9 @@ function rendreTour(v: Vue): string {
 
 /** Repères du plateau, très discrets dans la marge : ils servent à lire le journal (« A1 → A3 »). */
 function rendreReperes(): string {
-  const lettres = Array.from({ length: 8 }, (_, i) => `<span>${COLONNES[session?.joueur === 1 ? 7 - i : i]}</span>`).join('');
-  const chiffres = Array.from({ length: 8 }, (_, i) => `<span>${session?.joueur === 1 ? i + 1 : 8 - i}</span>`).join('');
+  const n = rangees();
+  const lettres = Array.from({ length: LARGEUR }, (_, i) => `<span>${COLONNES[session?.joueur === 1 ? LARGEUR - 1 - i : i]}</span>`).join('');
+  const chiffres = Array.from({ length: n }, (_, i) => `<span>${session?.joueur === 1 ? i + 1 : n - i}</span>`).join('');
   return `<div class="reperes lettres" aria-hidden="true">${lettres}</div><div class="reperes chiffres" aria-hidden="true">${chiffres}</div>`;
 }
 
@@ -1388,8 +1405,8 @@ function rendreTable(v: Vue, ind: Indications): string {
 function rendreRangee(v: Vue, ind: Indications, j: IdJoueur, cote: 'haut' | 'bas'): string {
   const cellules: string[] = [];
   const r = restant(v);
-  for (let ecran = 0; ecran < 8; ecran++) {
-    const x = session?.joueur === 1 ? 7 - ecran : ecran;
+  for (let ecran = 0; ecran < LARGEUR; ecran++) {
+    const x = session?.joueur === 1 ? LARGEUR - 1 - ecran : ecran;
     const b = v.batiments.find((z) => z.proprietaire === j && z.colonne === x);
     const classes = ['emplacement', campDe(j)];
     const m = b ? MODELES.get(b.modele) : undefined;
@@ -1422,8 +1439,8 @@ function rendrePlateau(v: Vue, ind: Indications): string {
   const moi = session!.joueur;
   const e = etatPourIndices(v);
   const morceaux: string[] = [];
-  for (let y = 0; y < 8; y++) {
-    for (let x = 0; x < 8; x++) {
+  for (let y = 0; y < rangees(); y++) {
+    for (let x = 0; x < LARGEUR; x++) {
       const { ligne, colonne } = versEcran(x, y);
       const classes = ['case'];
       if (dansZoneDeploiement(e, 0, y)) classes.push(moi === 1 ? 'zone-lui' : 'zone-moi');
@@ -3126,7 +3143,9 @@ function rendreRailZoom(): string {
     const f = fenetrePlateau();
     const points = (message?.vue.pions ?? []).map((p) => {
       const { ligne, colonne } = versEcran(p.x, p.y);
-      return `<i class="${matiere(p.proprietaire)}${p.empereur ? ' empereur' : ''}" style="left:${(6.0976 + (colonne - .5) * 87.805 / 8).toFixed(2)}%;top:${(15.714 + (ligne - .5) * 68.571 / 8).toFixed(2)}%"></i>`;
+      const m = mesuresPlateau(rangees());
+      const gauche = (m.x + (colonne - .5) * m.c) / m.largeur * 100, haut = (m.y + (ligne - .5) * m.c) / m.hauteur * 100;
+      return `<i class="${matiere(p.proprietaire)}${p.empereur ? ' empereur' : ''}" style="left:${gauche.toFixed(2)}%;top:${haut.toFixed(2)}%"></i>`;
     }).join('');
     plan = `<div class="mini-plan" data-info="Mini-plan : cliquez ou tirez pour déplacer la vue.">${points}<b class="fenetre" style="left:${(f.x * 100).toFixed(2)}%;top:${(f.y * 100).toFixed(2)}%;width:${(f.t * 100).toFixed(2)}%;height:${(f.t * 100).toFixed(2)}%"></b></div>`;
   }
@@ -3818,8 +3837,8 @@ brancherMiseEnRelation({
 appliquerZoom();
 installerInfobulles();
 installerDessins();
-// Le plateau de pierre gravée (charte, section 10) est dessiné une fois et sert de fond à la table.
-document.documentElement.style.setProperty('--plateau', imageDeFond(plateauSvg()));
+// Le plateau de pierre gravée (charte, section 10) sert de fond à la table ; redessiné si une partie a 9 rangées.
+dessinerPlateau(TAILLE);
 
 const parametres = new URLSearchParams(location.search);
 // Lien d'invitation (?partie=CODE) : rien n'est gardé dans le navigateur. Un invité sans compte s'inscrit ; le code

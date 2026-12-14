@@ -4,7 +4,7 @@
 // dans l'historique comme les autres (la partie se rejoue à l'identique).
 
 import { tailleMainMaxDe } from './derive.ts';
-import { TAILLE, dansPlateau, dansZoneDeploiement, pionEn } from './geometrie.ts';
+import { dansPlateau, dansZoneDeploiement, pionEn, toutesLesCases } from './geometrie.ts';
 import { appliquer, joueurAttendu, marionnettesActives, piocheARester } from './partie.ts';
 import type { Resolution } from './partie.ts';
 import { ErreurRegle } from './types.ts';
@@ -29,10 +29,7 @@ export function actionsForcees(e: Etat, hasard: (n: number) => number): Action[]
   if (e.pioche) return [{ type: 'garder_carte', joueur: e.pioche.joueur, index: 0 }];
   switch (e.phase) {
     case 'placement': {
-      const libres: Case[] = [];
-      for (let y = 0; y < TAILLE; y++) {
-        for (let x = 0; x < TAILLE; x++) if (dansPlateau(x, y) && dansZoneDeploiement(e, j, y) && !pionEn(e, x, y)) libres.push({ x, y });
-      }
+      const libres: Case[] = toutesLesCases(e).filter((c) => dansPlateau(e, c.x, c.y) && dansZoneDeploiement(e, j, c.y) && !pionEn(e, c.x, c.y));
       if (libres.length < 2) return [];
       const a = libres.splice(hasard(libres.length), 1)[0];
       const b = libres.splice(hasard(libres.length), 1)[0];

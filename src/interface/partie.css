@@ -5,11 +5,17 @@
   et les animations posées par-dessus (src/interface/animations.ts).
 */
 body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user-select: none; }
+/*
+  Mesures de la table, dans les unités du dessin du plateau (dessin.ts, mesuresPlateau) : 328 de large, --hp de haut
+  (420 pour 8 rangées, 456 pour les 9 rangées du mode Beta test). main.ts met --rangees et --hp à jour.
+  Plateau : marge 20, case 36, haut des cases à 66 ; niches des bâtiments de 36 de haut, à 18 et à 76 + 36 × rangées.
+*/
+:root { --rangees: 8; --hp: 420; }
 
 .partie {
   --h-haut: 4.4rem; --h-bas: clamp(8rem, 19.5vh, 12.5rem);
-  --h-table: min(calc(100vh - var(--h-haut) - var(--h-bas)), calc((100vw - 31rem) * 1.2805));
-  --l-table: calc(var(--h-table) * 328 / 420);
+  --h-table: min(calc(100vh - var(--h-haut) - var(--h-bas)), calc((100vw - 31rem) * var(--hp) / 328));
+  --l-table: calc(var(--h-table) * 328 / var(--hp));
   position: fixed; inset: 0; overflow: clip; display: grid; user-select: none;
   grid-template-columns: minmax(0, 1fr) var(--l-table) minmax(0, 1fr);
   grid-template-rows: var(--h-haut) minmax(0, 1fr) var(--h-bas);
@@ -86,11 +92,11 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .colonne.droite { grid-column: 3; align-self: center; height: var(--h-table); align-items: stretch; gap: 0; padding: 0 2.6rem 0 0; overflow: visible; }
 /*
   Ressources de chaque joueur, contre le plateau, à la hauteur de sa rangée de bâtiments (mêmes proportions que
-  .rangee-batiments : 8,571 % de la hauteur de la table, à 4,29 % du haut et à 86,67 %).
+  .rangee-batiments : 36 unités de haut, à 18 du haut et à 20 du bas, sur --hp).
 */
-.bloc-ressources { --h-rangee: calc(var(--h-table) * .08571); flex: none; height: var(--h-rangee); display: flex; align-items: center; gap: .7rem; padding-left: 1.1rem; }
-.bloc-ressources.lui { margin-top: calc(var(--h-table) * .042857); }
-.bloc-ressources.moi { margin-bottom: calc(var(--h-table) * .04762); }
+.bloc-ressources { --h-rangee: calc(var(--h-table) * 36 / var(--hp)); flex: none; height: var(--h-rangee); display: flex; align-items: center; gap: .7rem; padding-left: 1.1rem; }
+.bloc-ressources.lui { margin-top: calc(var(--h-table) * 18 / var(--hp)); }
+.bloc-ressources.moi { margin-bottom: calc(var(--h-table) * 20 / var(--hp)); }
 .bloc-ressources .matiere { width: 1.05rem; height: 1.05rem; border-radius: 50%; flex: none; border: 1px solid var(--encre); box-shadow: 0 0 0 1px var(--filet), 0 .15rem .4rem #000; cursor: help; }
 .bloc-ressources .matiere.ivoire { background: var(--pion-ivoire); }
 .bloc-ressources .matiere.ebene { background: var(--pion-ebene); }
@@ -179,11 +185,11 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
   transition: box-shadow .8s ease;
 }
 .mon-tour .table { box-shadow: 0 0 0 1px #0b0807, 0 0 3.6rem rgba(244, 221, 150, .22), 0 0 10rem rgba(201, 169, 106, .13), 0 1.4rem 3rem rgba(0, 0, 0, .75); }
-.plateau { position: absolute; left: 6.0976%; top: 15.714%; width: 87.805%; height: 68.571%; display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr); }
+.plateau { position: absolute; left: 6.0976%; top: calc(6600% / var(--hp)); width: 87.805%; height: calc(3600% * var(--rangees) / var(--hp)); display: grid; grid-template: repeat(var(--rangees), 1fr) / repeat(8, 1fr); }
 .reperes { position: absolute; display: flex; pointer-events: none; font-family: var(--police-titre); font-size: 2.1cqh; line-height: 1; color: var(--ui-or); opacity: .34; }
 .reperes span { flex: 1; display: grid; place-items: center; }
-.reperes.lettres { left: 6.0976%; width: 87.805%; top: 12.95%; height: 2.7%; }
-.reperes.chiffres { flex-direction: column; left: 1.9%; width: 4%; top: 15.714%; height: 68.571%; }
+.reperes.lettres { left: 6.0976%; width: 87.805%; top: calc(5439% / var(--hp)); height: calc(1134% / var(--hp)); }
+.reperes.chiffres { flex-direction: column; left: 1.9%; width: 4%; top: calc(6600% / var(--hp)); height: calc(3600% * var(--rangees) / var(--hp)); }
 
 .case { position: relative; padding: 0; border: 0; background: none; cursor: default; min-width: 0; min-height: 0; }
 .case::before { content: ''; position: absolute; inset: 5.5%; border-radius: 9%; pointer-events: none; opacity: 0; transition: opacity .16s ease, background-color .16s ease, box-shadow .16s ease; }
@@ -251,9 +257,9 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .pion .passager { position: absolute; right: -2%; top: -6%; z-index: 3; width: 34%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; font-size: 3cqw; background: var(--ui-puce); color: var(--ui-or-clair); border: 1px solid var(--filet); }
 
 /* Niches des bâtiments, derrière chaque camp. */
-.rangee-batiments { position: absolute; left: 6.0976%; width: 87.805%; height: 8.571%; display: grid; grid-template-columns: repeat(8, 1fr); }
-.rangee-batiments.haut { top: 4.2857%; }
-.rangee-batiments.bas { top: 86.667%; }
+.rangee-batiments { position: absolute; left: 6.0976%; width: 87.805%; height: calc(3600% / var(--hp)); display: grid; grid-template-columns: repeat(8, 1fr); }
+.rangee-batiments.haut { top: calc(1800% / var(--hp)); }
+.rangee-batiments.bas { top: calc((7600% + 3600% * var(--rangees)) / var(--hp)); }
 .emplacement { position: relative; margin: 0 8.333%; padding: 0; border: 0; background: none; border-radius: 10%; display: grid; place-items: center; cursor: default; min-width: 0; transition: transform .2s var(--aisance), box-shadow .2s ease, background-color .2s ease; }
 .emplacement .jeton { position: relative; z-index: 1; width: 100%; height: auto; aspect-ratio: 1; pointer-events: none; filter: drop-shadow(0 .4cqw .7cqw rgba(0, 0, 0, .6)); }
 .emplacement.occupe { cursor: pointer; }
@@ -522,7 +528,7 @@ body.glisse-en-cours .place-main { pointer-events: none; }
 .boutons-zoom.actif .niveau-zoom { color: var(--ui-or-clair); }
 .niveau-zoom svg { width: .95rem; height: .95rem; }
 .mini-plan {
-  position: relative; width: 3.5rem; aspect-ratio: 328 / 420; border-radius: 3px; cursor: grab; touch-action: none; overflow: hidden;
+  position: relative; width: 3.5rem; aspect-ratio: 328 / var(--hp); border-radius: 3px; cursor: grab; touch-action: none; overflow: hidden;
   background: var(--plateau) center / 100% 100% no-repeat, var(--ui-pierre); box-shadow: 0 0 0 1px var(--encre), 0 0 0 2px var(--filet), 0 .25rem .7rem rgba(0, 0, 0, .65);
 }
 .mini-plan:active { cursor: grabbing; }
@@ -745,7 +751,7 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 /* ------------------------------------------------------------------ écrans étroits */
 /* Fenêtre étroite (format portrait) : plus de colonnes ; la main passe au-dessus du portrait et du bouton du tour. */
 @media (max-aspect-ratio: 5 / 4) {
-  .partie { --h-bas: 19.5rem; --h-main: 13rem; --h-table: min(calc(100vh - var(--h-haut) - var(--h-bas)), calc((100vw - 2rem) * 1.2805)); }
+  .partie { --h-bas: 19.5rem; --h-main: 13rem; --h-table: min(calc(100vh - var(--h-haut) - var(--h-bas)), calc((100vw - 2rem) * var(--hp) / 328)); }
   .colonne, .main-adverse { display: none; }
   .portrait .ressources { display: inline-flex; }
   .barre-joueur > .portrait .ressource .icone-ressource { width: 2.3rem; height: 2.3rem; }

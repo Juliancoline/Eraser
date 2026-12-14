@@ -5,11 +5,11 @@
 import { JETONS, MODELES, modele } from './cartes.ts';
 import { recalculer } from './derive.ts';
 import { creerPion, declencher, pionDepuisJeton, pionDepuisModele, uid } from './effets.ts';
-import { casesDu, dansPlateau, estDetruite, pionEn, TAILLE } from './geometrie.ts';
+import { casesDu, dansPlateau, estDetruite, LARGEUR, pionEn } from './geometrie.ts';
 import { DECKS, ErreurRegle } from './types.ts';
 import type { Etat, Evenement, IdJoueur, OrdreBacASable, Pion } from './types.ts';
 
-const caseLibre = (e: Etat, x: number, y: number) => dansPlateau(x, y) && !pionEn(e, x, y) && !estDetruite(e, x, y);
+const caseLibre = (e: Etat, x: number, y: number) => dansPlateau(e, x, y) && !pionEn(e, x, y) && !estDetruite(e, x, y);
 
 export function bacASable(e: Etat, j: IdJoueur, ordre: OrdreBacASable): Evenement[] {
   if (!e.options.bacASable) throw new ErreurRegle('Le bac à sable n\'est pas activé pour cette partie.');
@@ -24,7 +24,7 @@ export function bacASable(e: Etat, j: IdJoueur, ordre: OrdreBacASable): Evenemen
       if (m?.empereur) throw new ErreurRegle('Un Empereur ne se pose pas : il se choisit avec le deck.');
       if (m?.categorie === 'Bâtiment') {
         const col = ordre.colonne;
-        if (col === undefined || col < 0 || col >= TAILLE) throw new ErreurRegle('Choisissez un emplacement de bâtiment.');
+        if (col === undefined || col < 0 || col >= LARGEUR) throw new ErreurRegle('Choisissez un emplacement de bâtiment.');
         if (e.batiments.some((b) => b.proprietaire === ordre.pour && b.colonne === col)) throw new ErreurRegle('Cet emplacement est occupé.');
         const pv = Number(m.pv);
         const b = {

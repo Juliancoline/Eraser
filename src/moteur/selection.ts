@@ -2,7 +2,7 @@
 // vus depuis l'objet qui produit l'effet (son origine).
 
 import { JETONS, MODELES } from './cartes.ts';
-import { casesDu, dansPlateau, dansZoneDeploiement, estDetruite, memeCase, pionEn, TAILLE } from './geometrie.ts';
+import { casesDu, dansPlateau, dansZoneDeploiement, estDetruite, hauteur, memeCase, pionEn, toutesLesCases, type AvecOptions } from './geometrie.ts';
 import { HUIT_DIRECTIONS, ORTHOGONALES } from './notation.ts';
 import type { Batiment, Carte, Case, Contexte, Etat, IdJoueur, Pion, Ref } from './types.ts';
 
@@ -71,14 +71,15 @@ export function distance(e: Etat, a: Case, b: Case): number {
   return e.options.distanceEffets === 'roi' ? Math.max(dx, dy) : dx + dy;
 }
 
-const toutesLesCases = (): Case[] => Array.from({ length: TAILLE * TAILLE }, (_, i) => ({ x: i % TAILLE, y: Math.floor(i / TAILLE) }));
-
 export function dansUneZoneDeploiement(e: Etat, y: number): boolean {
   return dansZoneDeploiement(e, 0, y) || dansZoneDeploiement(e, 1, y);
 }
 
-/** Moitié du plateau d'un joueur (ses 4 premières rangées). */
-export const dansMoitie = (j: IdJoueur, y: number) => (j === 0 ? y < TAILLE / 2 : y >= TAILLE / 2);
+/**
+ * Moitié du plateau d'un joueur (ses 4 premières rangées). Sur un plateau de 9 rangées (Beta test), la rangée du milieu
+ * n'est à personne.
+ */
+export const dansMoitie = (e: AvecOptions, j: IdJoueur, y: number) => (j === 0 ? y < Math.floor(hauteur(e) / 2) : y >= Math.ceil(hauteur(e) / 2));
 
 /** Cases que la portée de la source couvre (sans tenir compte des pions interposés). */
 function casesPortee(e: Etat, o: Origine): Case[] {
@@ -90,19 +91,19 @@ function casesPortee(e: Etat, o: Origine): Case[] {
     for (const [dx, dy] of m.directions) {
       for (let i = m.saut ? 1 : m.min ?? 1; i <= (m.saut ? 1 : m.cases); i++) {
         const v = { x: c.x + dx * i, y: c.y + dy * i };
-        if (dansPlateau(v.x, v.y)) resultat.push(v);
+        if (dansPlateau(e, v.x, v.y)) resultat.push(v);
       }
     }
   }
   return resultat;
 }
 
-function voisines(cases: Case[], directions: readonly (readonly [number, number])[]): Case[] {
+function voisines(e: Etat, cases: Case[], directions: readonly (readonly [number, number])[]): Case[] {
   const resultat: Case[] = [];
   for (const c of cases) {
     for (const [dx, dy] of directions) {
       const v = { x: c.x + dx, y: c.y + dy };
-      if (dansPlateau(v.x, v.y) && !cases.some((o) => memeCase(o, v)) && !resultat.some((o) => memeCase(o, v))) resultat.push(v);
+      if (dansPlateau(e, v.x, v.y) && !cases.some((o) => memeCase(o, v)) && !resultat.some((o) => memeCase(o, v))) resultat.push(v);
     }
   }
   return resultat;
@@ -116,7 +117,7 @@ function pionsEnLigne(e: Etat, o: Origine, n: number): Pion[] {
     for (const [dx, dy] of ORTHOGONALES) {
       for (let i = 1; i <= n; i++) {
         const x = c.x + dx * i, y = c.y + dy * i;
-        if (!dansPlateau(x, y)) break;
+        if (!dansPlateau(e, x, y)) break;
         const q = pionEn(e, x, y);
         if (q && q !== s) { resultat.add(q); break; }
       }
@@ -132,19 +133,19 @@ function casesDeZone(e: Etat, o: Origine, sel: Selecteur): Case[] | null {
   switch (zone) {
     case 'plateau': return null;
     case 'portee': return casesPortee(e, o);
-    case 'adjacent': return voisines(src, ORTHOGONALES);
-    case 'adjacent_8': return voisines(src, HUIT_DIRECTIONS);
+    case 'adjacent': return voisines(e, src, ORTHOGONALES);
+    case 'adjacent_8': return voisines(e, src, HUIT_DIRECTIONS);
     case 'distance': {
       const n = sel.distance ?? 1;
-      return toutesLesCases().filter((c) => !src.some((s) => memeCase(s, c)) && src.some((s) => distance(e, s, c) <= n));
+      return toutesLesCases(e).filter((c) => !src.some((s) => memeCase(s, c)) && src.some((s) => distance(e, s, c) <= n));
     }
     case 'colonne_batiment': {
       const col = colonneSource(e, o);
-      return col === null ? [] : toutesLesCases().filter((c) => c.x === col);
+      return col === null ? [] : toutesLesCases(e).filter((c) => c.x === col);
     }
-    case 'zone_deploiement': return toutesLesCases().filter((c) => dansZoneDeploiement(e, o.joueur, c.y));
-    case 'moitie_alliee': return toutesLesCases().filter((c) => dansMoitie(o.joueur, c.y));
-    case 'hors_deploiement': return toutesLesCases().filter((c) => !dansUneZoneDeploiement(e, c.y));
+    case 'zone_deploiement': return toutesLesCases(e).filter((c) => dansZoneDeploiement(e, o.joueur, c.y));
+    case 'moitie_alliee': return toutesLesCases(e).filter((c) => dansMoitie(e, o.joueur, c.y));
+    case 'hors_deploiement': return toutesLesCases(e).filter((c) => !dansUneZoneDeploiement(e, c.y));
     case 'case_de_soi': return src;
     default: return null;
   }
@@ -158,11 +159,11 @@ function filtreCases(e: Etat, o: Origine, cases: Case[], sel: Selecteur): Case[]
   if (f.vide) resultat = resultat.filter((c) => !pionEn(e, c.x, c.y) && !estDetruite(e, c.x, c.y));
   if (sel.adjacente_a) {
     const autour = candidats(e, o, sel.adjacente_a).flatMap((r) => casesDeRef(e, r));
-    const proches = voisines(autour, ORTHOGONALES);
+    const proches = voisines(e, autour, ORTHOGONALES);
     resultat = resultat.filter((c) => proches.some((p) => memeCase(p, c)));
   }
   if (sel.autour_de) {
-    const proches = voisines(candidats(e, o, sel.autour_de).flatMap((r) => casesDeRef(e, r)), HUIT_DIRECTIONS);
+    const proches = voisines(e, candidats(e, o, sel.autour_de).flatMap((r) => casesDeRef(e, r)), HUIT_DIRECTIONS);
     resultat = resultat.filter((c) => proches.some((p) => memeCase(p, c)));
   }
   return resultat;
@@ -214,7 +215,7 @@ export function candidats(e: Etat, o: Origine, selBrut: unknown): Ref[] {
   const sel = lireSelecteur(selBrut);
   const objet = sel.objet ?? 'pion';
   if (objet === 'case') {
-    const zone = casesDeZone(e, o, sel) ?? toutesLesCases();
+    const zone = casesDeZone(e, o, sel) ?? toutesLesCases(e);
     return filtreCases(e, o, zone, sel).map((c) => ({ case: c }));
   }
   const refs: Ref[] = [];
@@ -233,19 +234,19 @@ export function candidats(e: Etat, o: Origine, selBrut: unknown): Ref[] {
   const infectee = sel.filtre?.infectee;
   if (typeof infectee === 'boolean') pions = pions.filter((p) => casesDu(p).some((c) => e.casesInfectees.some((i) => memeCase(i, c))) === infectee);
   if (sel.zone === 'ligne_droite') {
-    const enLigne = pionsEnLigne(e, o, sel.distance ?? TAILLE);
+    const enLigne = pionsEnLigne(e, o, sel.distance ?? hauteur(e));
     pions = pions.filter((p) => enLigne.includes(p));
   } else {
     const zone = casesDeZone(e, o, sel);
     if (zone) pions = pions.filter((p) => casesDu(p).some((c) => zone.some((z) => memeCase(z, c))));
   }
   if (sel.adjacente_a) {
-    const autour = voisines(candidats(e, o, sel.adjacente_a).flatMap((r) => casesDeRef(e, r)), ORTHOGONALES);
+    const autour = voisines(e, candidats(e, o, sel.adjacente_a).flatMap((r) => casesDeRef(e, r)), ORTHOGONALES);
     pions = pions.filter((p) => casesDu(p).some((c) => autour.some((a) => memeCase(a, c))));
   }
   if (sel.autour_de) {
     // Les 8 cases qui entourent ce que désigne l'autre sélecteur (« à 1 case autour de vos jetons Arbre »).
-    const autour = voisines(candidats(e, o, sel.autour_de).flatMap((r) => casesDeRef(e, r)), HUIT_DIRECTIONS);
+    const autour = voisines(e, candidats(e, o, sel.autour_de).flatMap((r) => casesDeRef(e, r)), HUIT_DIRECTIONS);
     pions = pions.filter((p) => casesDu(p).some((c) => autour.some((a) => memeCase(a, c))));
   }
   return [...refs, ...pions.map(refPion)];

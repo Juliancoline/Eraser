@@ -361,6 +361,11 @@ export interface OptionsRegles {
   /** Cartes piochées à la pioche du tour (1) ; Voyance en fait regarder davantage (voir cartesAPiocher). */
   cartesRegardees: number;
   rangeesDeploiement: number;
+  /**
+   * Nombre de rangées du plateau (8 par défaut ; 9 dans le mode Beta test, demande de Julian du 14/12/2026). Absent
+   * des parties d'avant : 8. La rangée du milieu d'un plateau de 9 n'est la moitié de personne.
+   */
+  rangeesPlateau?: number;
   coutAmelioration: { 2: number; 3: number };
   /**
    * Statistiques imposées aux Empereurs, à la place de celles de la carte Empereur de chaque deck (tests). null depuis

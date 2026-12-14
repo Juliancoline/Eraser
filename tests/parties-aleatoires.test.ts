@@ -7,8 +7,9 @@ import {
 } from '../src/moteur/partie.ts';
 import { EMPEREURS, MODELES } from '../src/moteur/cartes.ts';
 import { DECKS_DEPART, deckDepart } from '../src/moteur/decks-depart.ts';
-import { DECKS, ErreurRegle, type Action, type DeckConstruit, type Etat, type IdJoueur } from '../src/moteur/types.ts';
+import { DECKS, ErreurRegle, type Action, type DeckConstruit, type Etat, type IdJoueur, type OptionsRegles } from '../src/moteur/types.ts';
 import { creerAlea } from '../src/simulation/commun.ts';
+import { hauteur } from '../src/moteur/geometrie.ts';
 
 function hasard(alea: () => number) {
   return {
@@ -26,7 +27,7 @@ function actionAuHasard(e: Etat, h: ReturnType<typeof hasard>, essais: number): 
   }
   if (e.pioche) return { type: 'garder_carte', joueur: j, index: h.entier(e.pioche.cartes.length) };
   if (e.phase === 'placement') {
-    const rangees = j === 0 ? [0, 1] : [6, 7];
+    const rangees = j === 0 ? [0, 1] : [hauteur(e) - 2, hauteur(e) - 1];
     const c = () => ({ x: h.entier(8), y: h.un(rangees)! });
     return { type: 'placer_empereurs', joueur: j, vrai: c(), faux: c() };
   }
@@ -95,13 +96,13 @@ function deckAuHasard(h: ReturnType<typeof hasard>): DeckConstruit {
   return { nom: 'Au hasard', divinite: 'khim_tay', empereur: h.un(EMPEREURS)!.id, cartes };
 }
 
-function partieAuHasard(graine: number, toursMax = 30, decksAuHasard = false): { etat: Etat; appliquees: number } {
+function partieAuHasard(graine: number, toursMax = 30, decksAuHasard = false, options: Partial<OptionsRegles> = {}): { etat: Etat; appliquees: number } {
   const alea = creerAlea(graine * 7919 + 13);
   const h = hasard(alea);
   // Deux decks de départ, différents selon la graine ; ou deux decks et deux Empereurs tirés parmi toutes les cartes.
   const decks = decksAuHasard ? [deckAuHasard(h), deckAuHasard(h)] as const
     : [deckDepart(DECKS_DEPART[graine % DECKS_DEPART.length]!.id), deckDepart(DECKS_DEPART[(graine * 5 + 1) % DECKS_DEPART.length]!.id)] as const;
-  let e = creerPartie({ graine, options: { bacASable: true, decksConstruits: [...decks] } });
+  let e = creerPartie({ graine, options: { bacASable: true, decksConstruits: [...decks], ...options } });
   // Des ressources abondantes, pour que les cartes soient jouées souvent.
   const toutes = Object.fromEntries(DECKS.map((d) => [d, 25]));
   for (const pour of [0, 1] as const) e = appliquer(e, { type: 'bac_a_sable', joueur: pour, ordre: { op: 'ressources', pour, dollars: 25, faveurs: toutes } }).etat;
@@ -141,6 +142,21 @@ describe('parties jouées au hasard (règles par défaut)', () => {
       expect(etat.actifsDuTour.batiments).toBeLessThanOrEqual(1);
       const rejouee = rejouer(graine, etat.options, etat.historique);
       expect(JSON.stringify(rejouee)).toBe(JSON.stringify(etat));
+    }, 120_000);
+  }
+});
+
+describe('parties jouées au hasard sur un plateau de 9 rangées (mode Beta test)', () => {
+  for (let graine = 1; graine <= 4; graine++) {
+    it(`graine ${graine} : aucune erreur, aucun pion hors du plateau, partie rejouable`, () => {
+      const { etat, appliquees } = partieAuHasard(graine, 30, graine % 2 === 0, { rangeesPlateau: 9 });
+      expect(appliquees).toBeGreaterThan(30);
+      expect(etat.resultat !== null || etat.tour > 30).toBe(true);
+      for (const p of etat.pions) {
+        expect(p.pv).toBeGreaterThan(0);
+        expect(p.y >= 0 && p.y < 9 && p.x >= 0 && p.x + (p.largeur ?? 1) <= 8).toBe(true);
+      }
+      expect(JSON.stringify(rejouer(graine, etat.options, etat.historique))).toBe(JSON.stringify(etat));
     }, 120_000);
   }
 });

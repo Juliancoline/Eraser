@@ -2,11 +2,27 @@
 
 import { JETONS, MODELES } from './cartes.ts';
 import { aDirectionVerticale, ORTHOGONALES } from './notation.ts';
-import type { Batiment, Case, Etat, IdJoueur, Pion } from './types.ts';
+import type { Batiment, Case, Etat, IdJoueur, OptionsRegles, Pion } from './types.ts';
 
+/** Largeur du plateau : 8 colonnes. */
+export const LARGEUR = 8;
+/** Nombre de rangées du plateau par défaut (8 × 8). */
 export const TAILLE = 8;
 
-export const dansPlateau = (x: number, y: number) => x >= 0 && x < TAILLE && y >= 0 && y < TAILLE;
+/** Ce dont la géométrie a besoin de l'état : ses options (nombre de rangées). */
+export type AvecOptions = { options: Pick<OptionsRegles, 'rangeesPlateau'> };
+
+/**
+ * Nombre de rangées du plateau : 8, ou 9 dans le mode Beta test (option rangeesPlateau, demande de Julian du
+ * 14/12/2026). Une partie d'avant, sans l'option, garde 8 rangées.
+ */
+export const hauteur = (e: AvecOptions) => e.options.rangeesPlateau ?? TAILLE;
+
+export const dansPlateau = (e: AvecOptions, x: number, y: number) => x >= 0 && x < LARGEUR && y >= 0 && y < hauteur(e);
+
+/** Toutes les cases du plateau, rangée par rangée. */
+export const toutesLesCases = (e: AvecOptions): Case[] =>
+  Array.from({ length: LARGEUR * hauteur(e) }, (_, i) => ({ x: i % LARGEUR, y: Math.floor(i / LARGEUR) }));
 export const memeCase = (a: Case, b: Case) => a.x === b.x && a.y === b.y;
 export const adversaire = (j: IdJoueur): IdJoueur => (j === 0 ? 1 : 0);
 
@@ -22,20 +38,20 @@ export function pionEn(etat: Etat, x: number, y: number): Pion | undefined {
 export const estDetruite = (etat: Etat, x: number, y: number) => etat.casesDetruites.some((c) => c.x === x && c.y === y);
 export const aMotCle = (p: Pion, m: Pion['motsCles'][number]) => p.motsCles.includes(m);
 
-/** Rangée absolue y correspondant à la rangée r (1 à 8) du point de vue d'un joueur. */
-export const rangeeAbsolue = (joueur: IdJoueur, r: number) => (joueur === 0 ? r - 1 : TAILLE - r);
+/** Rangée absolue y correspondant à la rangée r (1 à 8, ou 9) du point de vue d'un joueur. */
+export const rangeeAbsolue = (e: AvecOptions, joueur: IdJoueur, r: number) => (joueur === 0 ? r - 1 : hauteur(e) - r);
 
 export function dansZoneDeploiement(etat: Etat, joueur: IdJoueur, y: number): boolean {
   const n = etat.options.rangeesDeploiement;
-  return joueur === 0 ? y < n : y >= TAILLE - n;
+  return joueur === 0 ? y < n : y >= hauteur(etat) - n;
 }
 
 /** Cases libres où un pion de largeur donnée peut être posé (zone de déploiement, toutes ses cases libres). */
 export function casesDeploiement(etat: Etat, joueur: IdJoueur, largeur = 1): Case[] {
   const resultat: Case[] = [];
-  for (let y = 0; y < TAILLE; y++) {
+  for (let y = 0; y < hauteur(etat); y++) {
     if (!dansZoneDeploiement(etat, joueur, y)) continue;
-    for (let x = 0; x + largeur <= TAILLE; x++) {
+    for (let x = 0; x + largeur <= LARGEUR; x++) {
       const cases = casesDu({ x, y, largeur });
       if (cases.every((c) => !pionEn(etat, c.x, c.y) && !estDetruite(etat, c.x, c.y))) resultat.push({ x, y });
     }
@@ -56,7 +72,7 @@ export function estImmobilise(etat: Etat, p: Pion): boolean {
 /** Une case où ce pion peut s'arrêter (toutes ses cases dans le plateau, libres, non détruites sauf Vol). */
 function peutSArreter(etat: Etat, p: Pion, x: number, y: number): boolean {
   return casesDu({ x, y, largeur: p.largeur }).every((c) => {
-    if (!dansPlateau(c.x, c.y)) return false;
+    if (!dansPlateau(etat, c.x, c.y)) return false;
     const occupant = pionEn(etat, c.x, c.y);
     if (occupant && occupant !== p) return false;
     return !estDetruite(etat, c.x, c.y) || aMotCle(p, 'Vol');
@@ -79,7 +95,7 @@ export function destinations(etat: Etat, p: Pion, m = p.deplacement): Case[] {
   for (const [dx, dy] of m.directions) {
     for (let i = 1; i <= m.cases; i++) {
       const x = p.x + dx * i, y = p.y + dy * i;
-      if (!casesDu({ x, y, largeur: p.largeur }).every((c) => dansPlateau(c.x, c.y))) break;
+      if (!casesDu({ x, y, largeur: p.largeur }).every((c) => dansPlateau(etat, c.x, c.y))) break;
       if (peutSArreter(etat, p, x, y)) { if (i >= min) resultat.push({ x, y }); continue; }
       if (aMotCle(p, 'Vol')) continue; // Vol passe au-dessus des pions et des cases détruites
       const bloquants = casesDu({ x, y, largeur: p.largeur }).map((c) => pionEn(etat, c.x, c.y)).filter((o): o is Pion => !!o && o !== p);
@@ -114,13 +130,13 @@ export function arreteLeTir(p: Pion, q: Pion): boolean {
 }
 
 /** Cases du plateau à un saut de cavalier de l'une des cases du pion (portée « L » : aucune ligne de tir). */
-function casesEnL(p: Pion): Case[] {
+function casesEnL(etat: AvecOptions, p: Pion): Case[] {
   const propres = casesDu(p);
   const resultat: Case[] = [];
   for (const origine of propres) {
     for (const [dx, dy] of p.portee.directions) {
       const c = { x: origine.x + dx, y: origine.y + dy };
-      if (dansPlateau(c.x, c.y) && !propres.some((o) => memeCase(o, c)) && !resultat.some((o) => memeCase(o, c))) resultat.push(c);
+      if (dansPlateau(etat, c.x, c.y) && !propres.some((o) => memeCase(o, c)) && !resultat.some((o) => memeCase(o, c))) resultat.push(c);
     }
   }
   return resultat;
@@ -143,7 +159,7 @@ export function ciblesPions(etat: Etat, p: Pion): Pion[] {
   const m = p.portee;
   if (m.cases === 0) return [];
   if (m.saut) {
-    for (const c of casesEnL(p)) {
+    for (const c of casesEnL(etat, p)) {
       const q = pionEn(etat, c.x, c.y);
       if (q && (q.proprietaire !== p.proprietaire || soignable(p, q))) resultat.add(q);
     }
@@ -153,7 +169,7 @@ export function ciblesPions(etat: Etat, p: Pion): Pion[] {
     for (const [dx, dy] of m.directions) {
       for (let i = 1; i <= m.cases; i++) {
         const x = origine.x + dx * i, y = origine.y + dy * i;
-        if (!dansPlateau(x, y)) break;
+        if (!dansPlateau(etat, x, y)) break;
         if (etat.options.caseDetruiteBloqueTir && estDetruite(etat, x, y)) break;
         const q = pionEn(etat, x, y);
         if (!q || q === p) continue;
@@ -176,12 +192,12 @@ export function casesPortee(etat: Etat, p: Pion): Case[] {
   const resultat: Case[] = [];
   const m = p.portee;
   if (m.cases === 0) return resultat;
-  if (m.saut) return casesEnL(p);
+  if (m.saut) return casesEnL(etat, p);
   for (const origine of casesDu(p)) {
     for (const [dx, dy] of m.directions) {
       for (let i = 1; i <= m.cases; i++) {
         const x = origine.x + dx * i, y = origine.y + dy * i;
-        if (!dansPlateau(x, y)) break;
+        if (!dansPlateau(etat, x, y)) break;
         if (etat.options.caseDetruiteBloqueTir && estDetruite(etat, x, y)) break;
         const q = pionEn(etat, x, y);
         if (q === p) continue;
@@ -194,7 +210,7 @@ export function casesPortee(etat: Etat, p: Pion): Case[] {
 }
 
 /** Rangée (hors plateau) où se trouvent les bâtiments d'un joueur : une rangée de plus, derrière sa rangée 1. */
-export const rangeeBatiments = (joueur: IdJoueur) => (joueur === 0 ? -1 : TAILLE);
+export const rangeeBatiments = (e: AvecOptions, joueur: IdJoueur) => (joueur === 0 ? -1 : hauteur(e));
 
 /**
  * Colonnes de la rangée de bâtiments adverse que ce pion atteint par une attaque (option batimentsAPortee) : la
@@ -204,19 +220,19 @@ export const rangeeBatiments = (joueur: IdJoueur) => (joueur === 0 ? -1 : TAILLE
 export function colonnesBatimentsAPortee(etat: Etat, p: Pion): number[] {
   const m = p.portee;
   if (m.cases === 0) return [];
-  const yBat = rangeeBatiments(adversaire(p.proprietaire));
+  const yBat = rangeeBatiments(etat, adversaire(p.proprietaire));
   const colonnes = new Set<number>();
   for (const origine of casesDu(p)) {
     for (const [dx, dy] of m.directions) {
       if (m.saut) {
-        if (origine.y + dy === yBat && origine.x + dx >= 0 && origine.x + dx < TAILLE) colonnes.add(origine.x + dx);
+        if (origine.y + dy === yBat && origine.x + dx >= 0 && origine.x + dx < LARGEUR) colonnes.add(origine.x + dx);
         continue;
       }
       // Seules les directions qui vont vers la rangée de bâtiments l'atteignent, au bout de n pas.
       const n = (yBat - origine.y) / dy;
       if (dy === 0 || n < 1 || n > m.cases || n < (m.min ?? 1)) continue;
       const colonne = origine.x + dx * n;
-      if (colonne < 0 || colonne >= TAILLE) continue;
+      if (colonne < 0 || colonne >= LARGEUR) continue;
       let libre = true;
       for (let i = 1; i < n && libre; i++) {
         const x = origine.x + dx * i, y = origine.y + dy * i;
@@ -244,19 +260,19 @@ export function ciblesBatiments(etat: Etat, p: Pion): Batiment[] {
     const colonnes = colonnesBatimentsAPortee(etat, p);
     return adverses.filter((b) => colonnes.includes(b.colonne));
   }
-  if (p.y !== rangeeAbsolue(p.proprietaire, TAILLE) || p.portee.cases < 1 || !aDirectionVerticale(p.portee)) return [];
+  if (p.y !== rangeeAbsolue(etat, p.proprietaire, hauteur(etat)) || p.portee.cases < 1 || !aDirectionVerticale(p.portee)) return [];
   const colonnes = casesDu(p).map((c) => c.x);
   return adverses.filter((b) => colonnes.includes(b.colonne));
 }
 
 /** Les 4 cases en croix autour d'un pion (hors ses propres cases). */
-export function casesAutour(p: Pion): Case[] {
+export function casesAutour(etat: AvecOptions, p: Pion): Case[] {
   const propres = casesDu(p);
   const resultat: Case[] = [];
   for (const c of propres) {
     for (const [dx, dy] of ORTHOGONALES) {
       const v = { x: c.x + dx, y: c.y + dy };
-      if (dansPlateau(v.x, v.y) && !propres.some((o) => memeCase(o, v)) && !resultat.some((o) => memeCase(o, v))) resultat.push(v);
+      if (dansPlateau(etat, v.x, v.y) && !propres.some((o) => memeCase(o, v)) && !resultat.some((o) => memeCase(o, v))) resultat.push(v);
     }
   }
   return resultat;

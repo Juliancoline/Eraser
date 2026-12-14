@@ -14,7 +14,7 @@ import {
 import type { Cout } from './effets.ts';
 import {
   adversaire, aMotCle, arreteLeTir, casesDeploiement, casesDu, ciblesBatiments, ciblesPions, dansPlateau, dansZoneDeploiement,
-  destinations, estDetruite, estImmobilise, memeCase, pionEn, rangeeAbsolue,
+  destinations, estDetruite, estImmobilise, LARGEUR, memeCase, pionEn, rangeeAbsolue,
 } from './geometrie.ts';
 import { entier, melanger } from './hasard.ts';
 import { avancerQuetes } from './quetes.ts';
@@ -246,7 +246,7 @@ function placerEmpereurs(e: Etat, j: IdJoueur, vrai: Case, faux: Case): Evenemen
   exigerPhase(e, 'placement');
   if (memeCase(vrai, faux)) throw new ErreurRegle('Les deux Empereurs doivent être sur deux cases différentes.');
   for (const c of [vrai, faux]) {
-    if (!dansPlateau(c.x, c.y) || !dansZoneDeploiement(e, j, c.y)) throw new ErreurRegle('Les Empereurs se placent dans votre zone de déploiement.');
+    if (!dansPlateau(e, c.x, c.y) || !dansZoneDeploiement(e, j, c.y)) throw new ErreurRegle('Les Empereurs se placent dans votre zone de déploiement.');
     if (pionEn(e, c.x, c.y)) throw new ErreurRegle('Case occupée.');
   }
   // Les deux Empereurs sont créés dans l'ordre de leurs cases, pas « le vrai d'abord » : leurs identifiants, que
@@ -584,13 +584,13 @@ export function casesDePose(e: Etat, j: IdJoueur, m: Modele): Case[] {
       for (const b of cap.effets) if (b.brique === 'zone_deploiement' && b.pour !== 'soi') supplementaires.push(`${b.cases}:${o.uid}`);
     }
   }
-  const libre = (x: number, y: number) => casesDu({ x, y, largeur: m.largeur }).every((c) => dansPlateau(c.x, c.y) && !pionEn(e, c.x, c.y) && !estDetruite(e, c.x, c.y));
+  const libre = (x: number, y: number) => casesDu({ x, y, largeur: m.largeur }).every((c) => dansPlateau(e, c.x, c.y) && !pionEn(e, c.x, c.y) && !estDetruite(e, c.x, c.y));
   const ajouter = (c: Case) => { if (libre(c.x, c.y) && !resultat.some((r) => memeCase(r, c))) resultat.push(c); };
   for (const s of supplementaires) {
     const [nom, source] = s.split(':');
     if (nom === 'cases_infectees') e.casesInfectees.forEach(ajouter);
-    if (nom === 'rangee_3') for (let x = 0; x < 8; x++) ajouter({ x, y: j === 0 ? 2 : 5 });
-    if (nom === 'premieres_rangees') for (let r = 1; r <= rangees!; r++) for (let x = 0; x < 8; x++) ajouter({ x, y: rangeeAbsolue(j, r) });
+    if (nom === 'rangee_3') for (let x = 0; x < LARGEUR; x++) ajouter({ x, y: rangeeAbsolue(e, j, 3) });
+    if (nom === 'premieres_rangees') for (let r = 1; r <= rangees!; r++) for (let x = 0; x < LARGEUR; x++) ajouter({ x, y: rangeeAbsolue(e, j, r) });
     // Les 4 cases en croix autour de vos pions et de vos Empereurs (Assassin Hesh'Lir), ou de ceux d'un type (Araignée du
     // Val'Helm : « adjacent à un pion de type Araignée » ; un Empereur de ce type compte, Dirakäs).
     if (nom === 'adjacent_allies' || nom.startsWith('adjacent_type|')) {
@@ -801,7 +801,7 @@ function ciblesCases(e: Etat, p: Pion): Case[] {
   for (const [dx, dy] of p.portee.directions) {
     for (let i = 1; i <= p.portee.cases; i++) {
       const x = p.x + dx * i, y = p.y + dy * i;
-      if (!dansPlateau(x, y)) break;
+      if (!dansPlateau(e, x, y)) break;
       const q = pionEn(e, x, y);
       if (q) { if (arreteLeTir(p, q)) break; continue; }
       if (i >= (p.portee.min ?? 1) && !estDetruite(e, x, y)) resultat.push({ x, y });

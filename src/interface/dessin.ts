@@ -453,16 +453,20 @@ export function jetonBatiment(o: { camp: Camp; familles: readonly Famille[]; niv
 
 // ---------------------------------------------------------------- plateau M4 « dalles sombres gravées »
 
-/** Mesures du plateau, dans les unités de son dessin : case, marge, hauteur d'une rangée de niches. */
-export const PLATEAU = (() => {
-  const c = 36, m = 20, bh = 42, W = 8 * c;
-  const largeur = W + 2 * m, hauteur = W + 2 * m + 2 * bh + 8;
-  return { c, m, bh, W, largeur, hauteur, x: m, y: m + bh + 4, nichesHaut: m - 2, nichesBas: m + bh + 4 + W + 10, nicheL: c - 6, nicheH: bh - 6 };
-})();
+/**
+ * Mesures du plateau, dans les unités de son dessin : case, marge, hauteur d'une rangée de niches. W est la largeur
+ * des 8 colonnes, H la hauteur des rangées (8, ou 9 dans le mode Beta test : 420 de haut pour 8 rangées, 456 pour 9).
+ */
+export function mesuresPlateau(rangees = 8) {
+  const c = 36, m = 20, bh = 42, W = 8 * c, H = rangees * c;
+  const largeur = W + 2 * m, hauteur = H + 2 * m + 2 * bh + 8;
+  return { c, m, bh, W, H, rangees, largeur, hauteur, x: m, y: m + bh + 4, nichesHaut: m - 2, nichesBas: m + bh + 4 + H + 10, nicheL: c - 6, nicheH: bh - 6 };
+}
+export const PLATEAU = mesuresPlateau(8);
 
-/** Le plateau entier (cadre, 64 dalles, gravures à l'or, niches des bâtiments), en dessin autonome. */
-export function plateauSvg(): string {
-  const { c, W, largeur: FW, hauteur: FH, x: bx, y: by, nichesHaut, nichesBas, nicheL, nicheH } = PLATEAU;
+/** Le plateau entier (cadre, dalles, gravures à l'or, niches des bâtiments), en dessin autonome. */
+export function plateauSvg(rangees = 8): string {
+  const { c, W, H, largeur: FW, hauteur: FH, x: bx, y: by, nichesHaut, nichesBas, nicheL, nicheH } = mesuresPlateau(rangees);
   let etat = 7;
   const hasard = () => { etat = (etat * 16807) % 2147483647; return (etat - 1) / 2147483646; };
   const dalle = (x: number, y: number, w: number, h: number, couleur: string) => {
@@ -472,21 +476,21 @@ export function plateauSvg(): string {
   let s = `<defs><filter id="pierre" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="4" seed="9"/><feColorMatrix values="0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .06 0 0 0 .45 0"/></filter></defs>`;
   s += `<rect width="${FW}" height="${FH}" rx="6" fill="#1e1b18"/>`;
   // Rangées du haut (adversaire) un peu plus sombres, rangées du bas (joueur) un peu plus claires.
-  for (let j = 0; j < 8; j++) {
+  for (let j = 0; j < rangees; j++) {
     for (let i = 0; i < 8; i++) {
-      const v = [78, 86, 72, 82, 90][Math.floor(hasard() * 5)]!, dz = j < 2 ? -8 : j > 5 ? 8 : 0;
+      const v = [78, 86, 72, 82, 90][Math.floor(hasard() * 5)]!, dz = j < 2 ? -8 : j >= rangees - 2 ? 8 : 0;
       s += dalle(bx + i * c, by + j * c, c, c, `rgb(${v + dz},${v - 4 + dz},${v - 10 + dz})`);
     }
   }
-  s += `<rect x="${bx}" y="${by}" width="${W}" height="${W}" filter="url(#pierre)"/>`;
+  s += `<rect x="${bx}" y="${by}" width="${W}" height="${H}" filter="url(#pierre)"/>`;
   // Courbes de relief d'une carte d'état-major.
-  for (let k = 0; k < Math.floor(W / 42); k++) {
+  for (let k = 0; k < Math.floor(H / 42); k++) {
     let d = `M${bx} ${by + 30 + k * 42}`;
     for (let x = 0; x <= W - 40; x += 40) d += ` Q${bx + x + 20} ${n2(by + 30 + k * 42 + (hasard() * 24 - 12))} ${bx + x + 40} ${n2(by + 30 + k * 42 + (hasard() * 16 - 8))}`;
     s += `<path d="${d}" fill="none" stroke="${OR}" stroke-opacity=".22" stroke-width="1"/>`;
   }
-  for (let j = 1; j < 8; j++) for (let i = 1; i < 8; i++) s += `<path d="M${bx + i * c - 3} ${by + j * c} h6 M${bx + i * c} ${by + j * c - 3} v6" stroke="${OR}" stroke-width="1" opacity=".6"/>`;
-  s += `<path d="M${bx - 2} ${by + 2 * c} H${bx + W + 2} M${bx - 2} ${by + 6 * c} H${bx + W + 2}" stroke="${OR}" stroke-width="1.4" stroke-dasharray="6 3"/>`;
+  for (let j = 1; j < rangees; j++) for (let i = 1; i < 8; i++) s += `<path d="M${bx + i * c - 3} ${by + j * c} h6 M${bx + i * c} ${by + j * c - 3} v6" stroke="${OR}" stroke-width="1" opacity=".6"/>`;
+  s += `<path d="M${bx - 2} ${by + 2 * c} H${bx + W + 2} M${bx - 2} ${by + (rangees - 2) * c} H${bx + W + 2}" stroke="${OR}" stroke-width="1.4" stroke-dasharray="6 3"/>`;
   s += `<rect x="1.5" y="1.5" width="${FW - 3}" height="${FH - 3}" rx="6" fill="none" stroke="#4a4038" stroke-width="3"/><rect x="6" y="6" width="${FW - 12}" height="${FH - 12}" rx="4" fill="none" stroke="${OR}" stroke-opacity=".4" stroke-width=".8"/>`;
   for (const y of [nichesHaut, nichesBas]) for (let i = 0; i < 8; i++) s += `<rect x="${bx + i * c + 3}" y="${y}" width="${nicheL}" height="${nicheH}" rx="3" fill="#141210" stroke="${OR}" stroke-opacity=".7" stroke-width="1"/>`;
   s += `<g transform="translate(${FW - 11} ${FH - 11}) scale(.62)" fill="${OR}" opacity=".7"><path d="M0 -12 L3 0 L0 12 L-3 0Z"/><path d="M-12 0 L0 -3 L12 0 L0 3Z" opacity=".6"/><circle r="2" fill="#1e1b18" stroke="${OR}"/></g>`;

@@ -11,7 +11,7 @@ import { empereurDisparu, JETONS, MODELES } from './cartes.ts';
 import { empereurParDefaut } from './decks-depart.ts';
 import { auras, avecBonus, capacitesDe, ciblesAura, immunise, recalculer } from './derive.ts';
 import {
-  adversaire, casesDu, dansPlateau, dansZoneDeploiement, estDetruite, memeCase, pionEn, rangeeAbsolue, TAILLE,
+  adversaire, casesDu, dansPlateau, dansZoneDeploiement, estDetruite, hauteur, LARGEUR, memeCase, pionEn, rangeeAbsolue, toutesLesCases,
 } from './geometrie.ts';
 import { de, entier } from './hasard.ts';
 import { HUIT_DIRECTIONS, lireMouvement, ORTHOGONALES } from './notation.ts';
@@ -135,7 +135,7 @@ function invoquerCopie(x: Exec, b: Brique): Ref[] | null {
   const cibles = designer(x, b.quoi, 'Choisissez le pion à copier');
   const p = cibles.map((r) => pionDe(e, r)).find(Boolean);
   if (!p) return null;
-  const libres = casesEmplacement(x, b.ou).filter((c) => Array.from({ length: p.largeur }, (_, i) => ({ x: c.x + i, y: c.y })).every((d) => d.x < TAILLE && caseLibre(e, d)));
+  const libres = casesEmplacement(x, b.ou).filter((c) => Array.from({ length: p.largeur }, (_, i) => ({ x: c.x + i, y: c.y })).every((d) => d.x < LARGEUR && caseLibre(e, d)));
   if (!libres.length) { sansCible(x); return null; }
   const [c] = choisirCases(x, libres, 1, `Choisissez la case de la copie de ${p.nom}`);
   const copie = creerPion(e, {
@@ -287,7 +287,7 @@ function conditionRemplie(e: Etat, cond: Record<string, unknown> | undefined, in
   if (cond.faux_empereur_mort && info.nature !== 'faux') return false;
   // Ymrid : la case où il entre est sur la dernière rangée du plateau, vue de son propriétaire (rangée 8).
   if (cond.derniere_rangee !== undefined) {
-    const derniere = !!info.case && proprietaire !== undefined && info.case.y === rangeeAbsolue(proprietaire, TAILLE);
+    const derniere = !!info.case && proprietaire !== undefined && info.case.y === rangeeAbsolue(e, proprietaire, hauteur(e));
     if (derniere !== cond.derniere_rangee) return false;
   }
   if (cond.sur_case_infectee !== undefined) {
@@ -554,7 +554,7 @@ function designer(x: Exec, selBrut: unknown, consigne: string, opt: OptionsCible
     // Le premier rencontré en partant de la source (Bateau pirate : « le premier pion adverse dans la colonne de ce
     // bâtiment », compté depuis la rangée de bâtiments). Ce n'est pas un ciblage : Camouflage n'en protège pas.
     const s = objetSource(e, o);
-    const depart: Case[] = s && 'colonne' in s ? [{ x: s.colonne, y: s.proprietaire === 0 ? -1 : TAILLE }] : casesSource(e, o);
+    const depart: Case[] = s && 'colonne' in s ? [{ x: s.colonne, y: s.proprietaire === 0 ? -1 : hauteur(e) }] : casesSource(e, o);
     const ecart = (r: Ref) => Math.min(...casesDeRef(e, r).flatMap((c) => depart.map((d) => Math.abs(c.x - d.x) + Math.abs(c.y - d.y))));
     if (!depart.length || !liste.length) return opt.cible === false ? [] : sansCible(x);
     return [liste.reduce((a, r) => (ecart(r) < ecart(a) ? r : a))];
@@ -1026,7 +1026,7 @@ function infecterCases(e: Etat, cases: Case[], ev: Evenement[]): Case[] {
 // ---------------------------------------------------------------- déplacements forcés
 
 const libre = (e: Etat, p: Pion, x: number, y: number) => casesDu({ x, y, largeur: p.largeur })
-  .every((c) => dansPlateau(c.x, c.y) && !estDetruite(e, c.x, c.y) && (!pionEn(e, c.x, c.y) || pionEn(e, c.x, c.y) === p));
+  .every((c) => dansPlateau(e, c.x, c.y) && !estDetruite(e, c.x, c.y) && (!pionEn(e, c.x, c.y) || pionEn(e, c.x, c.y) === p));
 
 /** Pousse un pion pas à pas dans une direction ; s'arrête devant un obstacle. Renvoie le nombre de cases parcourues. */
 function pousser(e: Etat, p: Pion, dx: number, dy: number, cases: number, ev: Evenement[]): number {
@@ -1057,7 +1057,7 @@ const deplacable = (e: Etat, j: IdJoueur) => (r: Ref) => {
 function casesEmplacement(x: Exec, ou: unknown): Case[] {
   const { e, t, o } = x;
   if (ou && typeof ou === 'object') return candidats(e, o, { objet: 'case', ...(ou as object) }).flatMap((r) => casesDeRef(e, r));
-  const toutes = Array.from({ length: TAILLE * TAILLE }, (_, i) => ({ x: i % TAILLE, y: Math.floor(i / TAILLE) }));
+  const toutes = toutesLesCases(e);
   const voisines = (base: Case[], dirs: readonly (readonly [number, number])[]) => toutes.filter((c) => !base.some((b) => memeCase(b, c))
     && base.some((b) => dirs.some(([dx, dy]) => b.x + dx === c.x && b.y + dy === c.y)));
   switch (ou ?? 'zone_deploiement') {
@@ -1065,7 +1065,7 @@ function casesEmplacement(x: Exec, ou: unknown): Case[] {
     // Là où se posent les pions bâtiments : les N premières rangées du camp (option rangeesPionsBatiments).
     case 'premieres_rangees': {
       const n = e.options.rangeesPionsBatiments ?? e.options.rangeesDeploiement;
-      return toutes.filter((c) => (t.joueur === 0 ? c.y < n : c.y >= TAILLE - n));
+      return toutes.filter((c) => (t.joueur === 0 ? c.y < n : c.y >= hauteur(e) - n));
     }
     case 'hors_deploiement': return toutes.filter((c) => !dansUneZoneDeploiement(e, c.y));
     case 'plateau': return toutes;
@@ -1075,8 +1075,8 @@ function casesEmplacement(x: Exec, ou: unknown): Case[] {
     case 'case_au_debut_du_tour': { const s = objetSource(e, o); return s && 'x' in s && s.caseDebutTour ? [{ ...s.caseDebutTour }] : []; }
     case 'adjacent_soi': return voisines(casesSource(e, o), ORTHOGONALES);
     case 'adjacente_a_pion_adverse': return voisines(e.pions.filter((p) => p.proprietaire !== t.joueur).flatMap((p) => casesDu(p)), ORTHOGONALES);
-    case 'rangee_3': return toutes.filter((c) => c.y === rangeeAbsolue(t.joueur, 3));
-    case 'moitie_alliee': return toutes.filter((c) => dansMoitie(t.joueur, c.y));
+    case 'rangee_3': return toutes.filter((c) => c.y === rangeeAbsolue(e, t.joueur, 3));
+    case 'moitie_alliee': return toutes.filter((c) => dansMoitie(e, t.joueur, c.y));
     case 'cases_infectees': return e.casesInfectees.map((c) => ({ ...c }));
     // Le pirate aux fleurs : la case symétrique de la source par rapport au pion qu'elle vient d'attaquer (juste
     // derrière lui, dans le prolongement) ; la case que ce pion occupait au moment du coup sert s'il en est mort.
@@ -1092,7 +1092,7 @@ function casesEmplacement(x: Exec, ou: unknown): Case[] {
   }
 }
 
-const caseLibre = (e: Etat, c: Case) => dansPlateau(c.x, c.y) && !pionEn(e, c.x, c.y) && !estDetruite(e, c.x, c.y);
+const caseLibre = (e: Etat, c: Case) => dansPlateau(e, c.x, c.y) && !pionEn(e, c.x, c.y) && !estDetruite(e, c.x, c.y);
 
 /** Choisit des cases distinctes parmi une liste. */
 /**
@@ -1189,7 +1189,7 @@ function executerSpecial(x: Exec, b: Brique): Ref[] | null {
     }
     case 'hera-eveil-des-pierres': {
       const refs: Ref[] = [];
-      const rangee1 = rangeeAbsolue(j, 1), rangee2 = rangeeAbsolue(j, 2);
+      const rangee1 = rangeeAbsolue(e, j, 1), rangee2 = rangeeAbsolue(e, j, 2);
       for (const bat of e.batiments.filter((z) => z.proprietaire === j).sort((a, c) => a.colonne - c.colonne)) {
         const col = bat.colonne;
         if (!caseLibre(e, { x: col, y: rangee1 })) continue;
@@ -1855,7 +1855,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       for (const r of cibles) {
         const p = pionDe(e, r);
         if (!p || (!vers.length && !versBatiment)) continue;
-        const s = versBatiment ? { x: p.x, y: versBatiment.proprietaire === 0 ? -1 : TAILLE } : vers[0];
+        const s = versBatiment ? { x: p.x, y: versBatiment.proprietaire === 0 ? -1 : hauteur(e) } : vers[0];
         const dx = Math.sign(s.x - p.x), dy = Math.sign(s.y - p.y);
         const de0 = { x: p.x, y: p.y };
         let k = 0;
@@ -2050,7 +2050,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       if (!pieges.length) { sansCible(x); return null; }
       const g = pieges[demander(x, { consigne: 'Choisissez le piège à déplacer.', options: pieges.map((z) => ({ case: { x: z.x, y: z.y } })) })];
       const n = valeur(x, b.cases ?? 1);
-      const possibles = Array.from({ length: TAILLE * TAILLE }, (_, i) => ({ x: i % TAILLE, y: Math.floor(i / TAILLE) }))
+      const possibles = toutesLesCases(e)
         .filter((c) => Math.abs(c.x - g.x) + Math.abs(c.y - g.y) <= n && !(c.x === g.x && c.y === g.y))
         .filter((c) => !sansPiege(e, c) && caseLibre(e, c) && !e.pieges.some((z) => z.x === c.x && z.y === c.y));
       if (!possibles.length) { sansCible(x); return null; }

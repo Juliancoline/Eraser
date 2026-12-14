@@ -121,7 +121,7 @@ export function resoudreAttaque(e: Etat, attaquant: Pion, cible: CibleAttaque): 
     principales.push({ victime: defenseur, montant: degatsAttaque(e, attaquant, defenseur), source: attaquant.uid, raison: 'attaque' });
     if (aMotCle(attaquant, 'Explosif')) {
       const touches = new Set<Pion>();
-      for (const c of casesAutour(defenseur)) {
+      for (const c of casesAutour(e, defenseur)) {
         const voisin = pionEn(e, c.x, c.y);
         if (voisin && voisin !== attaquant && voisin !== defenseur) touches.add(voisin);
       }

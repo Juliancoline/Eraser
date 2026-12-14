@@ -9,7 +9,11 @@ import type { Etat, OptionsRegles } from '../src/moteur/types.ts';
 import { decksParDefaut } from '../src/moteur/decks-depart.ts';
 import { FileAttente } from '../src/serveur/file-attente.ts';
 import { lireOptionsReglables, Parties } from '../src/serveur/parties.ts';
-import { decksDesTests, jouer, poser, poserBatiment } from './aide.ts';
+import { decksDesTests, jouer, poser, poserBatiment, TEMOIN } from './aide.ts';
+import { casesDeploiement, colonnesBatimentsAPortee, dansPlateau, destinations, hauteur, rangeeAbsolue, rangeeBatiments } from '../src/moteur/geometrie.ts';
+import { dansMoitie } from '../src/moteur/selection.ts';
+import { recalculer } from '../src/moteur/derive.ts';
+import { lireMouvement } from '../src/moteur/notation.ts';
 
 /** Partie aux règles du jeu (tour libre, un actif de chaque par tour), ou du mode Beta test. */
 function partie(options: Partial<OptionsRegles>): Etat {
@@ -127,5 +131,44 @@ describe('Mode Beta test en ligne', () => {
     const code = (t as { code: string }).code;
     expect(etatDe(parties, code).options).toMatchObject({ modeJeu: 'beta', actifsPionsParTour: null, bacASable: false });
     expect(() => file.entrer(compte(4), deck, 'inconnu')).toThrow(/inconnu/);
+  });
+
+  it('Beta test : plateau de 9 rangées, zones de déploiement aux deux bouts, rangée du milieu à personne', () => {
+    expect(regles({ modeJeu: 'beta' }).rangeesPlateau).toBe(9);
+    expect(regles({}).rangeesPlateau).toBe(8);
+    const normal = partie({});
+    expect(hauteur(normal)).toBe(8);
+    expect(dansPlateau(normal, 0, 8)).toBe(false);
+    const e = partie({ modeJeu: 'beta' });
+    expect(hauteur(e)).toBe(9);
+    expect(dansPlateau(e, 7, 8)).toBe(true);
+    expect(dansPlateau(e, 0, 9)).toBe(false);
+    expect(new Set(casesDeploiement(e, 0).map((c) => c.y))).toEqual(new Set([0, 1]));
+    expect(new Set(casesDeploiement(e, 1).map((c) => c.y))).toEqual(new Set([7, 8]));
+    expect(rangeeAbsolue(e, 1, 1)).toBe(8);
+    expect(rangeeBatiments(e, 1)).toBe(9);
+    // La rangée du milieu (y = 4) n'est dans la moitié d'aucun joueur.
+    expect([dansMoitie(e, 0, 3), dansMoitie(e, 0, 4), dansMoitie(e, 1, 4), dansMoitie(e, 1, 5)]).toEqual([true, false, false, true]);
+  });
+
+  it('Beta test : un pion avance jusqu\'à la 9e rangée et tire sur les bâtiments derrière elle', () => {
+    const e = partie({ modeJeu: 'beta' });
+    const p = poser(e, TEMOIN, 0, 2, 6);
+    expect(destinations(e, p).some((c) => c.x === 2 && c.y === 8)).toBe(true);
+    // Portée 4 V : depuis la rangée 6 (y = 5), la rangée de bâtiments adverse (y = 9) est à 4 cases ; depuis y = 4, à 5.
+    p.base.portee = lireMouvement('4 V');
+    p.y = 5;
+    recalculer(e);
+    expect(colonnesBatimentsAPortee(e, p)).toEqual([2]);
+    p.y = 4;
+    expect(colonnesBatimentsAPortee(e, p)).toEqual([]);
+  });
+
+  it('Beta test : les Empereurs du second joueur se placent sur les rangées 8 et 9 du plateau', () => {
+    const e = creerPartie({ graine: 3, options: { premierJoueur: 0, decksConstruits: decksDesTests(), modeJeu: 'beta' } });
+    const s = jouer(e, { type: 'placer_empereurs', joueur: 0, vrai: { x: 3, y: 0 }, faux: { x: 4, y: 1 } });
+    expect(() => appliquer(s, { type: 'placer_empereurs', joueur: 1, vrai: { x: 3, y: 6 }, faux: { x: 4, y: 8 } })).toThrow(/zone de déploiement/);
+    const t = jouer(s, { type: 'placer_empereurs', joueur: 1, vrai: { x: 3, y: 8 }, faux: { x: 4, y: 7 } });
+    expect(t.pions.filter((x) => x.proprietaire === 1).map((x) => x.y).sort()).toEqual([7, 8]);
   });
 });
