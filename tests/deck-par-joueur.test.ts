@@ -227,9 +227,64 @@ describe('Decks construits', () => {
     expect(e.construits.piles[1]).toHaveLength(53);
   });
 
+  describe('Main pleine (demande de Julian du 14/12/2026, comme Hearthstone)', () => {
+    /** Remplit la main du joueur jusqu'à 10 cartes. */
+    const remplir = (e: Etat, j: 0 | 1) => { while (e.joueurs[j].main.length < e.options.tailleMainMax) donnerCarte(e, j, 'hera-saignee'); };
+
+    it('la carte piochée avec une main de 10 cartes est détruite, montrée aux deux joueurs, et va au cimetière', () => {
+      let e = partieCommencee({ premierJoueur: 0 });
+      remplir(e, 1);
+      const dessus = e.construits.piles[1][0];
+      const { etat, evenements } = jouerAvec(e, { type: 'passer', joueur: 0 });
+      e = etat;
+      expect(e).toMatchObject({ joueurActif: 1, phase: 'jeu', piocheFaite: true });
+      expect(e.joueurs[1].main).toHaveLength(10);
+      expect(e.joueurs[1].cimetiere.at(-1)).toEqual(dessus);
+      const detruite = { type: 'carte_detruite', joueur: 1, carte: dessus, origine: 'pioche' };
+      expect(evenements).toContainEqual(detruite);
+      // L'adversaire voit quelle carte est détruite.
+      expect(evenementsPour(evenements, 0)).toContainEqual(detruite);
+      expect(evenements.some((ev) => ev.type === 'carte_gardee')).toBe(false);
+    });
+
+    it('plus de défausse à la fin du tour, même au-delà de 10 cartes', () => {
+      let e = partieCommencee({ premierJoueur: 0 });
+      while (e.joueurs[0].main.length < 12) donnerCarte(e, 0, 'hera-saignee');
+      e = jouer(e, { type: 'passer', joueur: 0 });
+      expect(e).toMatchObject({ joueurActif: 1, phase: 'jeu' });
+      expect(e.joueurs[0].main).toHaveLength(12);
+    });
+
+    it('avec Voyance et une main pleine, pas de choix : la carte du dessus est détruite', () => {
+      let e = partieCommencee({ premierJoueur: 0 });
+      poser(e, 'khim-tay-oracle-de-l-empire', 1, 5, 6); // Voyance pour le joueur 1
+      remplir(e, 1);
+      const dessus = e.construits.piles[1][0];
+      e = jouer(e, { type: 'passer', joueur: 0 });
+      expect(e).toMatchObject({ joueurActif: 1, pioche: null, piocheFaite: true });
+      expect(e.joueurs[1].cimetiere.at(-1)).toEqual(dessus);
+    });
+
+    it('une pioche d\'effet remplit la main puis détruit les cartes en trop', () => {
+      let e = partieCommencee({ premierJoueur: 0 });
+      e.joueurs[0].faveurs.khim_tay = 10;
+      const carte = donnerCarte(e, 0, 'khim-tay-presage');
+      while (e.joueurs[0].main.length < e.options.tailleMainMax) donnerCarte(e, 0, 'hera-saignee');
+      const [a, b] = e.construits.piles[0];
+      const { etat, evenements } = jouerAvec(e, { type: 'jouer_carte', joueur: 0, carte });
+      e = etat;
+      // Présage a quitté la main : la première carte y entre (10 cartes), la seconde est détruite.
+      expect(e.joueurs[0].main).toHaveLength(10);
+      expect(e.joueurs[0].main.at(-1)).toEqual(a);
+      expect(e.joueurs[0].cimetiere).toContainEqual(b);
+      expect(evenements).toContainEqual({ type: 'carte_detruite', joueur: 0, carte: b, origine: 'pioche' });
+    });
+  });
+
   it('Conseil de guerre prend le premier pion, le premier sort et le premier bâtiment de son deck', () => {
     let e = jouer(partieCommencee(), { type: 'piocher', joueur: 0 });
     e.joueurs[0].dollars = 20;
+    e.joueurs[0].main = []; // la main de 8 cartes serait pleine avant la 3e carte trouvée
     const avant = e.construits.piles[0].length;
     const carte = donnerCarte(e, 0, 'universelles-conseil-de-guerre');
     const main = e.joueurs[0].main.length - 1;

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { appliquer, joueurAttendu, piocheARester, raisonNePeutPasActiver } from '../src/moteur/partie.ts';
 import { vuePour } from '../src/moteur/vue.ts';
 import { ErreurRegle } from '../src/moteur/types.ts';
-import type { Action, Etat } from '../src/moteur/types.ts';
+import type { Action, Etat, OptionsRegles } from '../src/moteur/types.ts';
 import { donnerCarte, jouer, jouerAvec, mainsDe3, partieLancee, poser, poserBatiment, TEMOIN } from './aide.ts';
 
 const erreur = (etat: Etat, action: Action, message?: RegExp) => expect(() => appliquer(etat, action)).toThrow(message ?? ErreurRegle);
@@ -16,7 +16,7 @@ const pion = (e: Etat, uid: string) => e.pions.find((p) => p.uid === uid);
  * propres tests plus bas).
  * Mains de 3 cartes, pour finir des tours sans défausse.
  */
-const partieLibre = (): Etat => mainsDe3(partieLancee(1, { tourLibre: true, piocheAuto: false }));
+const partieLibre = (options: Partial<OptionsRegles> = {}): Etat => mainsDe3(partieLancee(1, { tourLibre: true, piocheAuto: false, ...options }));
 
 describe('Tour libre', () => {
   it('commence le tour par le gain et la production, puis laisse la pioche à faire', () => {
@@ -109,8 +109,8 @@ describe('Tour libre', () => {
     expect(pion(e, cible.uid)).toBeUndefined();
   });
 
-  it('impose la défausse au-delà de 10 cartes quand le joueur finit son tour', () => {
-    let e = partieLibre();
+  it('impose la défausse au-delà de 10 cartes quand le joueur finit son tour (parties d\'avant la main pleine)', () => {
+    let e = partieLibre({ mainPleineDetruite: false });
     e.construits.piles = [[], []];
     expect(e.options.tailleMainMax).toBe(10);
     while (e.joueurs[0].main.length < 12) donnerCarte(e, 0, 'hera-saignee');

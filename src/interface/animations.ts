@@ -32,6 +32,8 @@ export interface OutilsAnimation {
   vitesse?: number;
   /** Cartes posées en les glissant sur le plateau : leur jeton est déjà à sa place, la carte ne vole pas. */
   posees?: Set<string>;
+  /** Légende d'une carte détruite parce que la main de son joueur est pleine. */
+  legendeDetruite?: (joueur: IdJoueur) => string;
 }
 
 /** Facteur de durée des animations en cours : 1 pour ses propres actions, plus lent pour celles de l'adversaire. */
@@ -166,6 +168,8 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
   const delaiRessource = new Map<string, number>();
   const sourceRessource = new Map<string, string>();
   let t = 0;
+  /** Fin du bandeau « Tour N » : une carte détruite ne se montre qu'après. */
+  let finBanniere = 0;
   let mort = 0;
   let finBandeauQuete = 0;
   /** Origine du pouvoir en cours : un pion, un bâtiment, ou le centre du plateau pour un sort. */
@@ -188,7 +192,7 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
     switch (ev.type) {
       case 'debut_tour': {
         const texte = outils.banniere(ev.joueur, ev.tour);
-        if (texte) a(t, () => banniere(texte));
+        if (texte) { a(t, () => banniere(texte)); finBanniere = t + 1500; }
         source = null;
         break;
       }
@@ -203,6 +207,15 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
         break;
       }
       case 'carte_gardee': case 'pioche_effet': origineCarte.set(ev.carte.uid, ev.deck); break;
+      case 'carte_detruite': {
+        // Main pleine : la carte sort du deck (ou du côté de son joueur), se montre au milieu, puis brûle vers le cimetière.
+        const e = ev;
+        // Après le bandeau « Tour N », qui la cacherait.
+        t = Math.max(t, finBanniere);
+        a(t, () => carteDetruite(app, e, pointDeVue, outils));
+        t += d(DUREE_DETRUITE * 0.8);
+        break;
+      }
       case 'carte_jouee': {
         const depart = t;
         if (ev.categorie !== 'Sort' && outils.posees?.delete(ev.carte.uid)) {
@@ -488,6 +501,44 @@ function carteJouee(app: HTMLElement, avant: Instantane | null, ev: Extract<Even
     { translate: `calc(-50% + ${c.x - a.x}px) calc(-50% + ${c.y - a.y}px)`, scale: echelle, opacity: 1, rotate: '0deg', offset: 0.78 },
     { translate: `calc(-50% + ${f.x - a.x}px) calc(-50% + ${f.y - a.y}px)`, scale: 0.15, opacity: 0, rotate: '0deg' },
   ], { duration: duree, easing: 'cubic-bezier(0.3, 0.7, 0.3, 1)' });
+}
+
+const DUREE_DETRUITE = 2600;
+
+/**
+ * Main pleine (demande de Julian du 14/12/2026, comme Hearthstone) : la carte qui devait arriver en main sort du deck de
+ * son joueur, se montre au milieu du plateau aux deux joueurs, rougit, se consume et part en cendres vers son cimetière.
+ */
+function carteDetruite(app: HTMLElement, ev: Extract<Evenement, { type: 'carte_detruite' }>, pointDeVue: IdJoueur | null, outils: OutilsAnimation): void {
+  const table = rectTable(app);
+  const html = outils.carteHtml(ev.carte);
+  if (!table || !html) return;
+  const mien = ev.joueur === pointDeVue || (pointDeVue === null && ev.joueur === 0);
+  const pile = app.querySelector(mien ? '.pile.a-moi' : '.pile.a-lui')?.getBoundingClientRect()
+    ?? app.querySelector(mien ? '.main-joueur' : '.main-adverse')?.getBoundingClientRect() ?? table;
+  const cimetiere = app.querySelector(`.cimetiere[data-joueur="${ev.joueur}"]`)?.getBoundingClientRect() ?? pile;
+  const duree = d(DUREE_DETRUITE);
+  const el = calque('carte-volante adverse detruite', html, duree + 60);
+  el.insertAdjacentHTML('afterbegin', `<div class="legende-carte">${outils.legendeDetruite?.(ev.joueur) ?? 'Main pleine : carte détruite'}</div>`);
+  el.insertAdjacentHTML('beforeend', '<div class="braises" aria-hidden="true"></div>');
+  (el.querySelector('.carte-jeu') as HTMLElement | null)?.classList.remove('jouable', 'selection', 'en-main');
+  const l = 150;
+  el.style.width = `${l}px`;
+  const a0 = centre(pile), c = centre(table), f = centre(cimetiere);
+  const echelle = Math.min(1.6, (table.height * 0.5) / (l * 1.4));
+  Object.assign(el.style, { left: `${a0.x}px`, top: `${a0.y}px` });
+  const aller = (p: { x: number; y: number }) => `calc(-50% + ${p.x - a0.x}px) calc(-50% + ${p.y - a0.y}px)`;
+  el.animate([
+    { translate: '-50% -50%', scale: 0.3, opacity: 0, rotate: '0deg', filter: 'none' },
+    { translate: aller(c), scale: echelle, opacity: 1, rotate: '-2deg', filter: 'none', offset: 0.16 },
+    { translate: aller(c), scale: echelle, opacity: 1, rotate: '0deg', filter: 'none', offset: 0.55 },
+    { translate: aller(c), scale: echelle * 1.03, opacity: 1, rotate: '1deg', filter: 'sepia(1) saturate(2.6) hue-rotate(-25deg) brightness(1.15)', offset: 0.7 },
+    { translate: aller(c), scale: echelle * 0.96, opacity: 0.85, rotate: '-1deg', filter: 'sepia(1) saturate(1.5) brightness(.45) contrast(1.4)', offset: 0.82 },
+    { translate: aller(f), scale: 0.12, opacity: 0, rotate: '0deg', filter: 'grayscale(1) brightness(.2) blur(3px)' },
+  ], { duration: duree, easing: 'ease-in-out' });
+  el.querySelector('.braises')?.animate([
+    { opacity: 0 }, { opacity: 0, offset: 0.52 }, { opacity: 1, offset: 0.7 }, { opacity: 0.8, offset: 0.82 }, { opacity: 0 },
+  ], { duration: duree, easing: 'ease-in-out' });
 }
 
 /** Bandeau du début de tour, au milieu de l'écran. */

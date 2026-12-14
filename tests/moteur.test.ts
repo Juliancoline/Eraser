@@ -256,8 +256,9 @@ describe('Tour et phases', () => {
     expect(e.joueurs[1].dollars).toBe(dollars + 1);
   });
 
-  it('impose de défausser jusqu’à 10 cartes en fin de tour', () => {
+  it('impose de défausser jusqu’à 10 cartes en fin de tour (parties d\'avant la main pleine)', () => {
     let e = positionVide('actifs');
+    e.options.mainPleineDetruite = false;
     expect(e.options.tailleMainMax).toBe(10);
     while (e.joueurs[0].main.length < 12) donnerCarte(e, 0, 'hera-saignee');
     e = jouer(e, { type: 'passer', joueur: 0 });

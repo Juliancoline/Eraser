@@ -4,7 +4,7 @@
 import { MODELES } from './cartes.ts';
 import { candidats, lireSelecteur, pionDe, batimentDe } from './selection.ts';
 import type { Origine } from './selection.ts';
-import type { Batiment, Brique, Capacite, Etat, IdJoueur, MotCle, Mouvement, Pion } from './types.ts';
+import type { Batiment, Brique, Capacite, Carte, Etat, Evenement, IdJoueur, MotCle, Mouvement, Pion } from './types.ts';
 
 /** Capacités en vigueur d'un pion ou d'un bâtiment : celles de sa carte (sauf Silence) et celles données par un effet. */
 export function capacitesDe(e: Etat, o: Pion | Batiment): Capacite[] {
@@ -86,6 +86,30 @@ export function limiteActifs(e: Etat, j: IdJoueur, genre: 'pions' | 'batiments')
  */
 export function tailleMainMaxDe(e: Etat, j: IdJoueur): number {
   return auras(e, 'sans_limite_main').some((a) => a.porteur.proprietaire === j) ? Infinity : e.options.tailleMainMax;
+}
+
+/**
+ * Main pleine (demande de Julian du 14/12/2026, à la manière de Hearthstone ; option mainPleineDetruite) : le joueur a
+ * déjà tailleMainMax cartes en main. Sans l'option (parties d'avant), la main n'est jamais pleine : on défausse à la fin
+ * du tour.
+ */
+export function mainPleine(e: Etat, j: IdJoueur): boolean {
+  return !!e.options.mainPleineDetruite && e.joueurs[j].main.length >= tailleMainMaxDe(e, j);
+}
+
+/**
+ * Une carte arrive dans la main d'un joueur (pioche, reprise, récompense de quête). Main pleine : elle est détruite
+ * avant d'y arriver, va au cimetière de son joueur et se montre aux deux joueurs (événement carte_detruite). Vrai si
+ * elle est arrivée en main.
+ */
+export function prendreEnMain(e: Etat, j: IdJoueur, carte: Carte, ev: Evenement[], origine: 'pioche' | 'reprise' | 'quete' = 'pioche'): boolean {
+  if (mainPleine(e, j)) {
+    e.joueurs[j].cimetiere.push(carte);
+    ev.push({ type: 'carte_detruite', joueur: j, carte, origine });
+    return false;
+  }
+  e.joueurs[j].main.push(carte);
+  return true;
 }
 
 const visePion = (cible: { pion: string } | { batiment: string } | { joueur: IdJoueur }, uid: string) => 'pion' in cible && cible.pion === uid;

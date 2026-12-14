@@ -737,6 +737,10 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 .anim.piece.res-renanda { background: radial-gradient(circle at 35% 30%, var(--renanda-clair), var(--renanda) 60%, var(--renanda-fonce)); border-color: var(--encre); }
 .anim.carte-volante { z-index: 66; filter: drop-shadow(0 1rem 1.5rem #000); }
 .anim.carte-volante .legende-carte { position: absolute; bottom: 100%; left: 50%; translate: -50% -.5rem; white-space: nowrap; padding: .2rem .8rem; border-radius: 4px; font-family: var(--police-titre); font-size: .95rem; letter-spacing: .08em; color: var(--ui-or-clair); background: rgba(26, 23, 20, .95); border: 1px solid var(--filet); }
+.anim.carte-volante.detruite .legende-carte { color: var(--hera-clair); border-color: var(--hera); }
+/* Main pleine : la carte se consume, des braises montent du bas de la carte. */
+.anim.carte-volante.detruite .braises { position: absolute; inset: 0; border-radius: 6%; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(ellipse at 50% 105%, var(--ui-or-clair) 0%, var(--hera) 38%, transparent 70%), radial-gradient(circle at 20% 80%, var(--hera-clair) 0, transparent 22%), radial-gradient(circle at 78% 70%, var(--ui-or) 0, transparent 18%); }
 .anim.banniere { inset: 0; display: grid; place-items: center; z-index: 68; }
 .anim.banniere span {
   font-family: var(--police-titre); font-size: clamp(1.8rem, 4vw, 3.2rem); letter-spacing: .14em; color: var(--ui-or-clair); padding: .7rem 5rem;

@@ -9,7 +9,7 @@ import { definitionPiege, valeurEffet } from './lexique.ts';
 import { infliger as infligerInstance } from './combat.ts';
 import { empereurDisparu, JETONS, MODELES } from './cartes.ts';
 import { empereurParDefaut } from './decks-depart.ts';
-import { auras, avecBonus, capacitesDe, ciblesAura, immunise, recalculer } from './derive.ts';
+import { auras, avecBonus, capacitesDe, ciblesAura, immunise, prendreEnMain, recalculer, tailleMainMaxDe } from './derive.ts';
 import {
   adversaire, casesDu, dansPlateau, dansZoneDeploiement, estDetruite, hauteur, LARGEUR, memeCase, pionEn, rangeeAbsolue, toutesLesCases,
 } from './geometrie.ts';
@@ -682,8 +682,10 @@ function piocherConstruit(x: Exec, joueurs: IdJoueur[], n: number): void {
     const voyance = sourcesVoyanceJoueur(e, q);
     const pile = [...e.construits.piles[q]];
     const tirages: { k: number; regardees: number }[] = [];
+    // Main pleine (option mainPleineDetruite) : la carte sera détruite, Voyance ne joue pas.
+    const place = e.options.mainPleineDetruite ? tailleMainMaxDe(e, q) - e.joueurs[q].main.length : Infinity;
     for (let i = 0; i < n && pile.length; i++) {
-      const dessus = pile.slice(0, 1 + (voyance > 0 ? voyance + 1 : 0));
+      const dessus = pile.slice(0, 1 + (voyance > 0 && i < place ? voyance + 1 : 0));
       const k = dessus.length > 1
         ? demander(x, { consigne: `Voyance : choisissez la carte à garder${n > 1 ? ` (${i + 1} / ${n})` : ''} ; les autres passent sous votre deck.`, options: dessus.map((carte) => ({ carte })), cartes: dessus, joueur: q })
         : 0;
@@ -700,7 +702,7 @@ function piocherConstruit(x: Exec, joueurs: IdJoueur[], n: number): void {
       const [carte] = pile.splice(k, 1);
       if (!carte) break;
       pile.push(...pile.splice(0, regardees - 1));
-      e.joueurs[q].main.push(carte);
+      if (!prendreEnMain(e, q, carte, ev)) continue;
       ev.push({ type: 'pioche_effet', joueur: q, deck, carte });
       t.contexte.cartesPiochees = [...(t.contexte.cartesPiochees ?? []), carte.uid];
       apresPioche(e, q, ev);
@@ -727,8 +729,7 @@ export function retoursEnMain(e: Etat, ev: Evenement[]): void {
     const i = q.cimetiere.findIndex((c) => c.uid === uidCarte);
     if (i < 0) continue;
     const [carte] = q.cimetiere.splice(i, 1);
-    q.main.push(carte);
-    ev.push({ type: 'carte_reprise', joueur: m.cible.joueur, carte });
+    if (prendreEnMain(e, m.cible.joueur, carte, ev, 'reprise')) ev.push({ type: 'carte_reprise', joueur: m.cible.joueur, carte });
   }
   e.modificateurs = e.modificateurs.filter((m) => m.effet.genre !== 'retour_en_main');
 }
@@ -1563,7 +1564,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         return [{ pion: p.uid }];
       }
       const [carte] = pile.splice(i, 1);
-      e.joueurs[j].main.push(carte);
+      if (!prendreEnMain(e, j, carte, ev)) return null;
       ev.push({ type: 'pioche_effet', joueur: j, deck, carte });
       t.contexte.cartesPiochees = [...(t.contexte.cartesPiochees ?? []), carte.uid];
       apresPioche(e, j, ev);
@@ -1696,8 +1697,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
           const carte = cim.find((c) => c.uid === morte);
           if (carte) {
             e.joueurs[j].cimetiere = cim.filter((c) => c !== carte);
-            e.joueurs[j].main.push(carte);
-            ev.push({ type: 'carte_reprise', joueur: j, carte });
+            if (prendreEnMain(e, j, carte, ev, 'reprise')) ev.push({ type: 'carte_reprise', joueur: j, carte });
           }
           return null;
         }
@@ -1705,7 +1705,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
           const p = pionDe(e, r);
           if (!p) continue;
           e.pions = e.pions.filter((q) => q !== p);
-          if (p.carte) { e.joueurs[p.proprietaire].main.push(p.carte); ev.push({ type: 'carte_reprise', joueur: p.proprietaire, carte: p.carte }); }
+          if (p.carte && prendreEnMain(e, p.proprietaire, p.carte, ev, 'reprise')) ev.push({ type: 'carte_reprise', joueur: p.proprietaire, carte: p.carte });
         }
         return cibles;
       }
@@ -1717,7 +1717,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       else if (b.choix === 'derniere') carte = possibles.at(-1)!;
       else carte = possibles[demander(x, { consigne: 'Choisissez la carte à reprendre en main.', options: possibles.map((c) => ({ carte: c })) })];
       e.joueurs[j].cimetiere = cimetiere.filter((c) => c !== carte);
-      e.joueurs[j].main.push(carte);
+      if (!prendreEnMain(e, j, carte, ev, 'reprise')) return null;
       ev.push({ type: 'carte_reprise', joueur: j, carte });
       // « Il coûte 1 faveur de plus » (Scriptorium pestiféré) : surcoût attaché à cette carte, retiré quand elle est jouée.
       const surcout = b.modifier_cout !== undefined ? valeur(x, b.modifier_cout) : 0;

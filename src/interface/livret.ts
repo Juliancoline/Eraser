@@ -169,7 +169,9 @@ function deroulement(o: ReglesLivret): ChapitreLivret {
       ),
       note('Un pion posé pendant le tour peut se déplacer et attaquer aussitôt.'),
       titre('Fin du tour'),
-      p(`Vous déclarez la fin de votre tour. Si votre main dépasse ${pl(o.tailleMainMax, 'carte')}, vous défaussez jusqu'à ${o.tailleMainMax}. La main passe alors à l'adversaire.`),
+      p(o.mainPleineDetruite
+        ? `Vous déclarez la fin de votre tour, et la main passe à l'adversaire. Votre main a ${pl(o.tailleMainMax, 'carte')} au plus : quand elle est pleine, une carte qui devrait y arriver (pioche, carte reprise, récompense de quête) est détruite avant d'y arriver. Les deux joueurs la voient, puis elle va dans votre cimetière.`
+        : `Vous déclarez la fin de votre tour. Si votre main dépasse ${pl(o.tailleMainMax, 'carte')}, vous défaussez jusqu'à ${o.tailleMainMax}. La main passe alors à l'adversaire.`),
       note("Les PO et les faveurs non dépensées se conservent d'un tour à l'autre."),
     ],
   };

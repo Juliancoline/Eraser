@@ -458,6 +458,7 @@ describe('Déclencheur « fin_tour »', () => {
 
   it('vient avant la défausse de fin de tour', () => {
     const e = positionVide('actifs');
+    e.options.mainPleineDetruite = false; // l'ancienne règle : défausse à la fin du tour
     const p = poser(e, GARDE, 0, 1, 1);
     donnerCapacite(e, p, { declencheur: 'fin_tour', effets: [{ brique: 'piocher', nombre: 1, deck: 'khim_tay' }] });
     while (e.joueurs[0].main.length < e.options.tailleMainMax) e.joueurs[0].main.push({ uid: `x${e.prochainUid++}`, modele: SOLDAT });

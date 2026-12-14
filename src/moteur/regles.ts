@@ -21,6 +21,8 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   // 10 cartes en main au plus (demande de Julian du 14/12/2026 : 7 cartes de départ et la pioche du premier tour ne
   // forcent plus à défausser) ; 7 depuis le 13/12/2026, 5 auparavant.
   tailleMainMax: 10,
+  // Main pleine : la carte qui arrive est détruite, montrée aux deux joueurs (demande de Julian du 14/12/2026).
+  mainPleineDetruite: true,
   cartesRegardees: 1,
   rangeesDeploiement: 2,
   // Plateau de 8 rangées ; le mode Beta test en essaie 9 (data/beta-test.json, demande de Julian du 14/12/2026).

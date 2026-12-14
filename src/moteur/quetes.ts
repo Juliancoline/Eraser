@@ -6,6 +6,7 @@
 import quetes from '../../data/quetes.json' with { type: 'json' };
 
 import { MODELES } from './cartes.ts';
+import { prendreEnMain } from './derive.ts';
 import type { Carte, Etat, EtatQuete, Evenement, IdJoueur } from './types.ts';
 
 export interface ModeleQuete {
@@ -80,7 +81,8 @@ export function avancerQuetes(e: Etat, j: IdJoueur, modele: string, ev: Evenemen
     // Une quête terminée est toujours montrée, même si aucune de ses cartes ne la faisait apparaître.
     etat.revelee = true;
     const cartes: Carte[] = q.recompenses.map((id) => ({ uid: `c${e.prochainUid++}`, modele: id }));
-    e.joueurs[j].main.push(...cartes);
+    // Main pleine (option mainPleineDetruite) : la carte Récompense est détruite, comme toute carte qui arrive en main.
     ev.push({ type: 'quete_terminee', joueur: j, quete: q.id, cartes });
+    for (const c of cartes) prendreEnMain(e, j, c, ev, 'quete');
   }
 }

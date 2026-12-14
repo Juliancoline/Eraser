@@ -70,6 +70,8 @@ export interface Modele {
   effet: string;
   /** Texte d'ambiance, écrit en italique au bas de la carte ; sans effet sur le jeu. */
   ambiance: string;
+  /** Histoire de la carte (lore), lue à côté de la carte en grand ; vide si elle n'est pas encore écrite. */
+  lore: string;
   exemplaires: number;
   /** Carte « Récompense » (data/cartes/recompenses.json) : dans aucun deck, obtenue en terminant une quête. */
   recompense: boolean;
@@ -358,6 +360,12 @@ export interface OptionsRegles {
   gainParTour: number;
   deplacementsParTour: number;
   tailleMainMax: number;
+  /**
+   * Main pleine à la manière de Hearthstone (demande de Julian du 14/12/2026) : une carte qui arrive dans une main de
+   * tailleMainMax cartes est détruite avant d'y arriver (cimetière), et montrée aux deux joueurs ; on ne défausse plus
+   * à la fin du tour. Absente (parties d'avant) : défausse jusqu'à tailleMainMax à la fin du tour.
+   */
+  mainPleineDetruite?: boolean;
   /** Cartes piochées à la pioche du tour (1) ; Voyance en fait regarder davantage (voir cartesAPiocher). */
   cartesRegardees: number;
   rangeesDeploiement: number;
@@ -603,6 +611,8 @@ export type Evenement =
   | { type: 'perte_pv'; cible: string; montant: number; raison: 'effet' | 'infection' }
   | { type: 'pioche_effet'; joueur: IdJoueur; deck: Deck | null; carte: Carte }
   | { type: 'carte_reprise'; joueur: IdJoueur; carte: Carte }
+  /** Main pleine (option mainPleineDetruite) : la carte qui devait arriver en main est détruite, montrée aux deux joueurs. */
+  | { type: 'carte_detruite'; joueur: IdJoueur; carte: Carte; origine: 'pioche' | 'reprise' | 'quete' }
   | { type: 'invocation'; joueur: IdJoueur; pion: string; modele: string; case: Case }
   | { type: 'infection'; cases: Case[] }
   | { type: 'desinfection'; cases: Case[] }

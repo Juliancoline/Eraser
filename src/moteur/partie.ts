@@ -5,7 +5,7 @@ import { bacASable } from './bac-a-sable.ts';
 import { infliger, resoudreAttaque } from './combat.ts';
 import { JETONS, MODELES, modele } from './cartes.ts';
 import { empereurParDefaut } from './decks-depart.ts';
-import { capacitesDe, deplacementsMax, limiteActifs, recalculer, tailleMainMaxDe } from './derive.ts';
+import { capacitesDe, deplacementsMax, limiteActifs, mainPleine, prendreEnMain, recalculer, tailleMainMaxDe } from './derive.ts';
 import {
   apresPioche, aUnCoutRessources, casesTraversees, consommerReductions, coutCapacite, coutCarte, coutDe, creerPion, declencher, decksAutorises, entrerCases,
   expirer, lancer, payer, peutPayer, pionDepuisJeton, pionDepuisModele, pionEmpereur, repondre, resoudre, retoursEnMain, signalerDeplacementEmpereur,
@@ -346,11 +346,14 @@ function piocher(e: Etat, j: IdJoueur): Evenement[] {
   const deck = e.construits.divinites[j];
   if (pile.length === 0) throw new ErreurRegle('Votre deck est vide.');
   if (sansPioche(e, j)) throw new ErreurRegle('Un effet vous empêche de piocher ce tour.');
-  const cartes = pile.splice(0, cartesAPiocher(e, j));
+  // Main pleine (option mainPleineDetruite) : pas de Voyance, la carte du dessus est détruite avant d'arriver en main.
+  const cartes = pile.splice(0, mainPleine(e, j) ? 1 : cartesAPiocher(e, j));
   if (cartes.length === 1) {
-    e.joueurs[j].main.push(cartes[0]);
-    const evenements: Evenement[] = [{ type: 'carte_gardee', joueur: j, deck, carte: cartes[0] }];
-    apresPioche(e, j, evenements);
+    const evenements: Evenement[] = [];
+    if (prendreEnMain(e, j, cartes[0], evenements)) {
+      evenements.push({ type: 'carte_gardee', joueur: j, deck, carte: cartes[0] });
+      apresPioche(e, j, evenements);
+    }
     return [...evenements, ...finirPioche(e)];
   }
   e.pioche = { joueur: j, deck, cartes };
@@ -362,11 +365,13 @@ function garderCarte(e: Etat, j: IdJoueur, index: number): Evenement[] {
   if (!p || p.joueur !== j) throw new ErreurRegle('Aucune pioche en cours.');
   if (!Number.isInteger(index) || index < 0 || index >= p.cartes.length) throw new ErreurRegle('Carte introuvable.');
   const [carte] = p.cartes.splice(index, 1);
-  e.joueurs[j].main.push(carte);
   e.construits.piles[j].push(...p.cartes); // les autres passent sous le deck
   e.pioche = null;
-  const evenements: Evenement[] = [{ type: 'carte_gardee', joueur: j, deck: p.deck, carte }];
-  apresPioche(e, j, evenements);
+  const evenements: Evenement[] = [];
+  if (prendreEnMain(e, j, carte, evenements)) {
+    evenements.push({ type: 'carte_gardee', joueur: j, deck: p.deck, carte });
+    apresPioche(e, j, evenements);
+  }
   return [...evenements, ...finirPioche(e)];
 }
 
@@ -520,7 +525,8 @@ function suiteFinTour(e: Etat): Evenement[] {
   // Les sorts qui reviennent en main à la fin du tour (Poison) reviennent avant la défausse au-delà de la limite.
   const evenements: Evenement[] = [];
   retoursEnMain(e, evenements);
-  if (e.joueurs[e.joueurActif].main.length > tailleMainMaxDe(e, e.joueurActif)) {
+  // Main pleine à la Hearthstone (option mainPleineDetruite) : plus de défausse, les cartes en trop ont été détruites en arrivant.
+  if (!e.options.mainPleineDetruite && e.joueurs[e.joueurActif].main.length > tailleMainMaxDe(e, e.joueurActif)) {
     e.phase = 'defausse';
     return [...evenements, { type: 'phase', phase: 'defausse' }];
   }
