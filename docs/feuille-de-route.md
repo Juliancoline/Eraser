@@ -50,8 +50,8 @@ Fin de l'étape : toutes les cartes sont jouables et testées. Terminée le 10/1
 
 - [x] Serveur arbitre, parties en direct entre 2 joueurs invités par lien ou code. (10/12/2026, avancé à l'étape 3)
 - [x] Vue filtrée par joueur (main, vrai Empereur, pièges, ordre des decks cachés). (10/12/2026)
-- [ ] Chrono par tour, reconnexion simple. (Reconnexion faite. Chrono : réglable dans le salon et affiché pendant le tour depuis le 11/12/2026 ; il ne termine pas encore le tour.)
-- [ ] Héberger le serveur à une adresse accessible aux testeurs.
+- [x] Chrono par tour, reconnexion simple. (Reconnexion faite. Chrono : réglable dans le salon et affiché pendant le tour depuis le 11/12/2026 ; imposé dans les parties trouvées par la file depuis le 13/12/2026, où il finit le tour.)
+- [x] Héberger le serveur à une adresse accessible aux testeurs. (13/12/2026 : Railway, https://jouer.erarer.fr.)
 - [x] Mise à jour des cartes sans modifier le code. (10/12/2026 : « Atelier des cartes », artefact https://claude.ai/artifact/5PCiV8D1kNXG8QNN9Vm1Mw ; Julian y modifie les cartes, Claude reporte les modifications sur demande, voir `outils/atelier/LISEZMOI.md`. 11/12/2026 : les 5 jetons s'y modifient aussi.)
 - [x] Interface reprise selon les remarques de Julian (10/12/2026) : nom ERASER, cartes sur le gabarit des anciennes cartes, couleurs des decks, tour en ordre libre avec les actions restantes mises en évidence, decks agrandis quand on peut piocher, ressources de chaque joueur de son côté, main adverse face cachée.
 - [x] Deuxième série de remarques (10/12/2026 au soir) : +1 faveur du deck choisi à la pioche, pioche avant tout le reste, relances (« reroll »), main de départ d'un coup, Empereurs à 10 PV, 8 bâtiments communs qui donnent une relance au lieu de dollars, decks et choix en grand, icônes animées des actions restantes, son et animation à la mort d'un pion.
