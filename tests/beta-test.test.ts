@@ -2,7 +2,9 @@
 // changements de data/beta-test.json. Premier changement : plus de limite d'actif de pion ni de bâtiment par tour.
 
 import { describe, expect, it } from 'vitest';
-import { appliquer, creerPartie, raisonNePeutPasActiver, rejouer } from '../src/moteur/partie.ts';
+import { appliquer, ciblesPossibles, creerPartie, raisonNePeutPasActiver, rejouer } from '../src/moteur/partie.ts';
+import { LEXIQUE_MOTS_CLES } from '../src/moteur/lexique.ts';
+import catalogue from '../data/effets/catalogue.json' with { type: 'json' };
 import { REGLES_PAR_DEFAUT, regles } from '../src/moteur/regles.ts';
 import { erreursBeta, MODE_BETA } from '../src/moteur/beta.ts';
 import type { Etat, OptionsRegles } from '../src/moteur/types.ts';
@@ -170,5 +172,92 @@ describe('Mode Beta test en ligne', () => {
     expect(() => appliquer(s, { type: 'placer_empereurs', joueur: 1, vrai: { x: 3, y: 6 }, faux: { x: 4, y: 8 } })).toThrow(/zone de déploiement/);
     const t = jouer(s, { type: 'placer_empereurs', joueur: 1, vrai: { x: 3, y: 8 }, faux: { x: 4, y: 7 } });
     expect(t.pions.filter((x) => x.proprietaire === 1).map((x) => x.y).sort()).toEqual([7, 8]);
+  });
+});
+
+// Mal de l'invocation contre les Empereurs (demande de Julian du 14/12/2026, mode Beta test) : un pion arrivé ce tour
+// attaque les pions et les bâtiments, pas les Empereurs ; ses éclats d'Explosif les épargnent ; Enragé y échappe.
+describe("Beta test : mal de l'invocation contre les Empereurs, et Enragé", () => {
+  const avecMal = () => partie({ malInvocationEmpereurs: true });
+  /** Le pion est en jeu depuis un tour précédent. */
+  const ancien = (e: Etat, p: { arriveTour?: number }) => { p.arriveTour = e.tour - 1; };
+  const empereurAdverse = (e: Etat) => e.pions.find((p) => p.empereur && p.proprietaire === 1 && p.x === 3)!;
+
+  it('le mode Beta test active la règle ; le jeu normal non', () => {
+    expect(MODE_BETA.regles).toMatchObject({ malInvocationEmpereurs: true });
+    expect(regles({ modeJeu: 'beta' }).malInvocationEmpereurs).toBe(true);
+    expect(regles().malInvocationEmpereurs).toBe(false);
+    expect(MODE_BETA.changements.map((c) => c.titre)).toContain("Mal de l'invocation contre les Empereurs");
+  });
+
+  it('un pion arrivé ce tour ne peut pas viser un Empereur, mais attaque un pion ; au tour suivant, il vise l\'Empereur', () => {
+    const e = avecMal();
+    const emp = empereurAdverse(e);
+    const p = poser(e, TEMOIN, 0, 3, 6); // juste devant l'Empereur adverse en (3, 7)
+    const voisin = poser(e, TEMOIN, 1, 2, 6);
+    expect(ciblesPossibles(e, p.uid).pions).toContain(voisin.uid);
+    expect(ciblesPossibles(e, p.uid).pions).not.toContain(emp.uid);
+    expect(() => appliquer(e, { type: 'attaquer', joueur: 0, pion: p.uid, cible: { pion: emp.uid } })).toThrow(/hors de portée/);
+    const apres = jouer(e, { type: 'attaquer', joueur: 0, pion: p.uid, cible: { pion: voisin.uid } });
+    expect(apres.pions.find((x) => x.uid === voisin.uid)).toBeUndefined();
+    // En jeu depuis un tour précédent : l'Empereur est une cible.
+    const f = avecMal();
+    const q = poser(f, TEMOIN, 0, 3, 6);
+    ancien(f, q);
+    const empF = empereurAdverse(f);
+    const pv = empF.pv;
+    const g = jouer(f, { type: 'attaquer', joueur: 0, pion: q.uid, cible: { pion: empF.uid } });
+    expect(g.pions.find((x) => x.uid === empF.uid)!.pv).toBe(pv - 2);
+  });
+
+  it("l'Empereur arrête toujours la ligne de tir", () => {
+    const e = avecMal();
+    const archer = poser(e, 'filitus-archer', 0, 3, 3); // portée 4 H V
+    const derriere = poser(e, TEMOIN, 1, 3, 4);
+    // Rien entre l'archer et le pion : il le vise. L'Empereur adverse, plus loin, n'est pas une cible.
+    expect(ciblesPossibles(e, archer.uid).pions).toEqual([derriere.uid]);
+  });
+
+  it("les éclats d'Explosif d'un pion arrivé ce tour épargnent les Empereurs, pas les pions", () => {
+    const e = avecMal();
+    const emp = empereurAdverse(e);
+    const p = poser(e, TEMOIN, 0, 2, 6);
+    p.base.motsCles.push('Explosif');
+    recalculer(e);
+    const cible = poser(e, TEMOIN, 1, 2, 7); // à côté de l'Empereur en (3, 7)
+    const autre = poser(e, TEMOIN, 1, 1, 7);
+    const pvEmp = emp.pv;
+    const apres = jouer(e, { type: 'attaquer', joueur: 0, pion: p.uid, cible: { pion: cible.uid } });
+    expect(apres.pions.find((x) => x.uid === emp.uid)!.pv).toBe(pvEmp);
+    expect(apres.pions.find((x) => x.uid === autre.uid)).toBeUndefined();
+  });
+
+  it('un pion Enragé attaque un Empereur dès son arrivée', () => {
+    const e = avecMal();
+    const emp = empereurAdverse(e);
+    const p = poser(e, TEMOIN, 0, 3, 6);
+    p.base.motsCles.push('Enragé');
+    recalculer(e);
+    expect(ciblesPossibles(e, p.uid).pions).toContain(emp.uid);
+  });
+
+  it('sans la règle (jeu normal), un pion qui vient d\'arriver attaque un Empereur', () => {
+    const e = partie({});
+    const p = poser(e, TEMOIN, 0, 3, 6);
+    expect(ciblesPossibles(e, p.uid).pions).toContain(empereurAdverse(e).uid);
+  });
+
+  it('un pion passé sous votre contrôle ce tour (Possession) compte comme arrivé ce tour', () => {
+    const e = avecMal();
+    const p = poser(e, TEMOIN, 1, 3, 6);
+    ancien(e, p);
+    p.proprietaire = 0;
+    p.arriveTour = e.tour; // ce que fait la prise de contrôle (effets.ts)
+    expect(ciblesPossibles(e, p.uid).pions).not.toContain(empereurAdverse(e).uid);
+  });
+
+  it("Enragé est un mot-clé du lexique, hors du d12", () => {
+    expect(LEXIQUE_MOTS_CLES.map((m) => m.nom)).toContain('Enragé');
+    expect((catalogue as { mots_cles: string[] }).mots_cles.indexOf('Enragé')).toBe(12);
   });
 });

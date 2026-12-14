@@ -7,7 +7,9 @@ export const DECKS: readonly Deck[] = ['khim_tay', 'hera', 'filitus', 'renanda']
 
 export type MotCle =
   | 'Rapide' | 'Riposte' | 'Bouclier' | 'Camouflage' | 'Vol' | 'Explosif'
-  | 'Double attaque' | 'Voyance' | 'Rayon X' | 'Ancré' | 'Blindé' | 'Magnétique';
+  | 'Double attaque' | 'Voyance' | 'Rayon X' | 'Ancré' | 'Blindé' | 'Magnétique'
+  // Enragé (demande de Julian du 14/12/2026) : hors du d12 ; il ne compte qu'avec malInvocationEmpereurs.
+  | 'Enragé';
 
 /** Une case du plateau. x : colonne 0 à 7 (A à H). y : rangée absolue 0 à 7 ; y = 0 est la rangée 1 du joueur 0. */
 export interface Case { x: number; y: number }
@@ -374,6 +376,13 @@ export interface OptionsRegles {
    * des parties d'avant : 8. La rangée du milieu d'un plateau de 9 n'est la moitié de personne.
    */
   rangeesPlateau?: number;
+  /**
+   * Mal de l'invocation atténué (mode Beta test, demande de Julian du 14/12/2026) : un pion arrivé en jeu ce tour (posé,
+   * invoqué, copié, ou passé sous le contrôle de son joueur) peut se déplacer et attaquer, mais ses attaques ne
+   * touchent aucun Empereur : il ne peut pas en viser un, et ses éclats d'Explosif les épargnent. Ses effets écrits
+   * (« à son arrivée »…) ne sont pas concernés. Un pion Enragé y échappe. Absent des parties d'avant : non.
+   */
+  malInvocationEmpereurs?: boolean;
   coutAmelioration: { 2: number; 3: number };
   /**
    * Statistiques imposées aux Empereurs, à la place de celles de la carte Empereur de chaque deck (tests). null depuis

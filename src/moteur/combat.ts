@@ -1,7 +1,7 @@
 // Dégâts et attaques. Les éliminations et leurs déclencheurs sont traités ensuite par effets.ts (retirerMorts).
 
 import { auras, ciblesAura, immunise } from './derive.ts';
-import { aMotCle, casesAutour, pionEn } from './geometrie.ts';
+import { aMotCle, casesAutour, malInvocation, pionEn } from './geometrie.ts';
 import { estEmpereur, estPionBatiment } from './selection.ts';
 import type { Batiment, CibleAttaque, Etat, Evenement, Pion } from './types.ts';
 
@@ -123,7 +123,8 @@ export function resoudreAttaque(e: Etat, attaquant: Pion, cible: CibleAttaque): 
       const touches = new Set<Pion>();
       for (const c of casesAutour(e, defenseur)) {
         const voisin = pionEn(e, c.x, c.y);
-        if (voisin && voisin !== attaquant && voisin !== defenseur) touches.add(voisin);
+        // Mal de l'invocation (mode Beta test) : les éclats d'un pion arrivé ce tour épargnent les Empereurs.
+        if (voisin && voisin !== attaquant && voisin !== defenseur && !(voisin.empereur && malInvocation(e, attaquant))) touches.add(voisin);
       }
       for (const v of touches) principales.push({ victime: v, montant: degatsAttaque(e, attaquant, v), source: attaquant.uid, raison: 'explosion' });
     }

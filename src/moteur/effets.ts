@@ -27,8 +27,11 @@ import type {
 } from './types.ts';
 
 
-/** Ordre du d12 des mots-clés aléatoires (CLAUDE.md, « Mots-clés »), lu dans le catalogue. */
-const D12 = (catalogue as unknown as { mots_cles: MotCle[] }).mots_cles;
+/**
+ * Ordre du d12 des mots-clés aléatoires (CLAUDE.md, « Mots-clés »), lu dans le catalogue : ses 12 premiers mots-clés.
+ * Enragé (13e, 14/12/2026) n'en fait pas partie : il ne se tire pas au dé.
+ */
+const D12 = (catalogue as unknown as { mots_cles: MotCle[] }).mots_cles.slice(0, 12);
 
 export function uid(e: Etat, prefixe: string): string {
   return `${prefixe}${e.prochainUid++}`;

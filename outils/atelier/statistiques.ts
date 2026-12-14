@@ -35,7 +35,7 @@ const DECKS = [
 ];
 const RARETES = ['Commun', 'Rare', 'Épique'];
 const NATURES = ['Pion', 'Sort', 'Bâtiment'];
-const MOTS_CLES = ['Rapide', 'Riposte', 'Bouclier', 'Camouflage', 'Vol', 'Explosif', 'Double attaque', 'Voyance', 'Rayon X', 'Ancré', 'Blindé', 'Magnétique'];
+const MOTS_CLES = ['Rapide', 'Riposte', 'Bouclier', 'Camouflage', 'Vol', 'Explosif', 'Double attaque', 'Voyance', 'Rayon X', 'Ancré', 'Blindé', 'Magnétique', 'Enragé'];
 /** Les coûts de 10 et plus partagent la dernière colonne ; la force (ATK + PV) est plafonnée de même sur le dessin. */
 const COUT_MAX = 10;
 const FORCE_MAX = 20;

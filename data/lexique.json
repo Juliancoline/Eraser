@@ -60,6 +60,11 @@
       "nom": "Magnétique",
       "regle": "Les pions adverses adjacents à ce pion ne peuvent pas se déplacer. Les pions alliés ne sont pas affectés.",
       "rappel": "les pions adverses adjacents ne peuvent pas se déplacer"
+    },
+    {
+      "nom": "Enragé",
+      "regle": "Ce pion peut attaquer un Empereur dès le tour où il arrive en jeu. Sans Enragé, dans le mode Beta test, un pion arrivé ce tour (posé, invoqué ou passé sous votre contrôle) peut se déplacer et attaquer les pions et les bâtiments, mais pas les Empereurs. Hors du mode Beta test, tous les pions le peuvent déjà : Enragé n'y change rien.",
+      "rappel": "peut attaquer un Empereur dès le tour où il arrive en jeu"
     }
   ],
   "effets": [

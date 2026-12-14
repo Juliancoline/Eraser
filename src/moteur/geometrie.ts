@@ -63,6 +63,14 @@ export function adjacents(a: Pion, b: Pion): boolean {
   return casesDu(a).some((ca) => casesDu(b).some((cb) => Math.abs(ca.x - cb.x) + Math.abs(ca.y - cb.y) === 1));
 }
 
+/**
+ * Mal de l'invocation atténué (option malInvocationEmpereurs, mode Beta test) : ce pion, arrivé en jeu ce tour, n'atteint
+ * aucun Empereur par ses attaques, sauf s'il est Enragé.
+ */
+export function malInvocation(etat: Etat, p: Pion): boolean {
+  return !!etat.options.malInvocationEmpereurs && !p.empereur && p.arriveTour === etat.tour && !aMotCle(p, 'Enragé');
+}
+
 /** Un pion adverse Magnétique adjacent l'empêche de se déplacer. */
 export function estImmobilise(etat: Etat, p: Pion): boolean {
   return etat.pions.some((q) => q !== p && aMotCle(q, 'Magnétique')
@@ -154,6 +162,12 @@ function casesEnL(etat: AvecOptions, p: Pion): Case[] {
 export const soignable = (p: Pion, q: Pion) => p.modes.includes('soigne_allies') && q !== p && q.proprietaire === p.proprietaire && !q.empereur && q.pv < q.pvMax;
 
 export function ciblesPions(etat: Etat, p: Pion): Pion[] {
+  const cibles = ciblesPionsSansMal(etat, p);
+  // Un Empereur reste dans la ligne de tir (il l'arrête), mais n'est pas une cible pour un pion qui vient d'arriver.
+  return malInvocation(etat, p) ? cibles.filter((q) => !q.empereur) : cibles;
+}
+
+function ciblesPionsSansMal(etat: Etat, p: Pion): Pion[] {
   if (p.interdits.includes('attaquer')) return [];
   const resultat = new Set<Pion>();
   const m = p.portee;

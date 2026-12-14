@@ -550,7 +550,7 @@ function erreursDe(c: Carte): Record<string, string> {
   for (const k of c._jeton ? ['atk', 'pv'] : ['cout_dollars', 'exemplaires']) if (!Number.isInteger(c[k]) || (c[k] as number) < 0) r[k] = 'Un nombre entier, 0 ou plus.';
   if (c._jeton && c.pv === 0) r.pv = 'Au moins 1 PV.';
   const inconnus = c._jeton ? (c.mots_cles ?? []).filter((k) => !(MOTS_CLES as string[]).includes(k)) : [];
-  if (inconnus.length) r.mots_cles = `Mot-clé inconnu : ${inconnus.join(', ')}. Les 12 mots-clés : ${MOTS_CLES.join(', ')}.`;
+  if (inconnus.length) r.mots_cles = `Mot-clé inconnu : ${inconnus.join(', ')}. Les mots-clés : ${MOTS_CLES.join(', ')}.`;
   for (const [d, v] of Object.entries(c.cout_faveurs ?? {})) if (v !== 'X' && (!Number.isInteger(v) || (v as number) < 0)) r.cout_faveurs = `${d} : un nombre entier ou X.`;
   for (const k of ['deplacement', 'portee']) { const e = mouvement(c[k]).erreur; if (e) r[k] = e; }
   return r;

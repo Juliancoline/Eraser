@@ -107,5 +107,7 @@ Décision de Julian du 12/12/2026 au soir : abandonner le jeu à 4 decks partag�
 - [x] Collection et decks en un seul écran : grille qui défile, tri par coût, clic pour ajouter au deck, liste du deck rangée par nature (Empereur, pions, sorts, bâtiments) et par coût, nombres de chaque nature (14/12/2026, demande de Julian).
 - [x] Panneau « Histoire » à côté de la carte en grand (clic droit), et champ « Histoire de la carte » (`lore`) dans l'atelier (14/12/2026, demande de Julian).
 - [ ] Écrire l'histoire des cartes dans l'atelier (Julian).
+- [x] Beta test : mal de l'invocation contre les Empereurs (un pion arrivé ce tour n'attaque pas les Empereurs) et mot-clé Enragé, qui y échappe (14/12/2026, demande de Julian).
+- [ ] Donner Enragé à des cartes (Julian, dans l'atelier : texte « Passif : Enragé. »), puis juger la règle en partie Beta test.
 - [ ] Propositions de cartes (14/12/2026, `docs/propositions-cartes-14-12.md`) : Julian trie les 37 propositions ; celles qu'il garde sont créées dans l'atelier, puis reportées, traduites et testées.
 - [ ] Mode Beta test : Julian confirme les interprétations (écus et profil comme une partie amicale) et dit s'il veut régler les règles du mode dans l'atelier.

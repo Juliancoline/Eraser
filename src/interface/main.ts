@@ -2,7 +2,7 @@
 // Mode « sur cet écran » : pour essayer seul, le moteur tourne dans le navigateur et les deux camps jouent à tour de rôle.
 
 import { JETONS, MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
-import { adversaire, casesDeploiement, casesDu, casesPortee, colonnesBatimentsAPortee, dansPlateau, dansZoneDeploiement, destinations, estDetruite, LARGEUR, pionEn, TAILLE } from '../moteur/geometrie.ts';
+import { adversaire, casesDeploiement, casesDu, casesPortee, colonnesBatimentsAPortee, dansPlateau, dansZoneDeploiement, destinations, estDetruite, LARGEUR, malInvocation, pionEn, TAILLE } from '../moteur/geometrie.ts';
 import { capacitesDe, deplacementsMax, limiteActifs } from '../moteur/derive.ts';
 import {
   appliquer, casesDePose, ciblesPossibles, colonnesLibres, coutCapacite, coutCarte, creerPartie, deplacementsPossibles, enPhase, joueurAttendu,
@@ -1852,8 +1852,11 @@ function rendreDetail(v: Vue): string {
         const reel = e.pions.find((x) => x.uid === p.uid) ?? e.pions.find((x) => x.passager?.uid === p.uid)?.passager;
         raison = (reel && raisonNePeutPasBouger(e, reel)) || '';
       }
+      // Mal de l'invocation (mode Beta test) : arrivé ce tour, il n'attaque pas encore les Empereurs.
+      const reelPion = e.pions.find((x) => x.uid === p.uid);
+      const mal = reelPion && reelPion.proprietaire === v.joueurActif && malInvocation(e, reelPion) ? '<p class="meta mal-invocation">Arrivé ce tour : il peut attaquer les pions et les bâtiments, pas encore les Empereurs (Beta test).</p>' : '';
       sous = `<p class="origine"><strong>${nomCamp(p.proprietaire)}</strong> · case ${nomCase(p)}${p.empereur ? ` · ${p.empereur === 'inconnu' ? 'vrai ou faux ?' : p.empereur === 'vrai' ? 'vrai Empereur' : 'Faux-Empereur'}` : ''}</p>
-        ${boutonsActifs(v, p.uid, m)}${raison ? `<p class="meta">${echapper(raison)}</p>` : ''}${rendreModificateurs(v, { pion: p.uid })}
+        ${mal}${boutonsActifs(v, p.uid, m)}${raison ? `<p class="meta">${echapper(raison)}</p>` : ''}${rendreModificateurs(v, { pion: p.uid })}
         ${p.passager ? `<p>Abrite : <button class="bouton petit" data-action="pion" data-uid="${p.passager.uid}">${echapper(p.passager.nom)}</button></p>` : ''}
         ${outilsBac(v, p.uid, p.pv, !!p.empereur)}`;
     }

@@ -1,4 +1,4 @@
-// Onglet « Mots-clés et effets » de l'atelier (demande de Julian du 12/12/2026) : les 12 mots-clés et les effets
+// Onglet « Mots-clés et effets » de l'atelier (demande de Julian du 12/12/2026) : les mots-clés et les effets
 // spéciaux du plateau (case infectée, case détruite, pièges Bombe et Baril, déplacement forcé, fatigue), tels qu'ils
 // sont dans data/lexique.json : règle complète (livret « Règles du jeu »), rappel court (infobulles du jeu), valeurs
 // lues par le moteur, et les cartes qui en parlent. Une entrée modifiée ou créée ici est un document de la collection
@@ -172,7 +172,7 @@ export function installerLexique(ctx: ContexteLexique, donnees: { reportees: Rec
     return `<article class="plaque-lexique${doc ? ' modifiee' : ''}" data-action="lexique-ouvrir" data-id="${echapper(e.id)}" role="button" tabindex="0" title="Modifier">
       ${ruban}
       <header>${vignette(e)}<div><h3>${echapper(e.nom || '(sans nom)')}</h3>
-        <span class="meta">${e.genre === 'mot-cle' ? (e.nouveau ? 'mot-clé à implémenter' : `d12 : ${rang + 1}`) : echapper(e.famille)}${e.nouveau ? ' · créé dans l\'atelier' : ''}</span></div></header>
+        <span class="meta">${e.genre === 'mot-cle' ? (e.nouveau ? 'mot-clé à implémenter' : (rang < 12 ? `d12 : ${rang + 1}` : 'hors du d12')) : echapper(e.famille)}${e.nouveau ? ' · créé dans l\'atelier' : ''}</span></div></header>
       <p class="regle-lexique">${echapper(e.regle || 'Règle à écrire.')}</p>
       <p class="bulle-lexique" title="Infobulle du jeu">${ICONES.bulle}<span>${echapper(infobulle(e))}</span></p>
       ${valeursLisibles(e)}

@@ -5,7 +5,8 @@
   "regles": {
     "actifsPionsParTour": null,
     "actifsBatimentsParTour": null,
-    "rangeesPlateau": 9
+    "rangeesPlateau": 9,
+    "malInvocationEmpereurs": true
   },
   "changements": [
     {
@@ -15,6 +16,10 @@
     {
       "titre": "Plateau de 9 rangées",
       "texte": "Le plateau a une rangée de plus : 8 colonnes et 9 rangées. Les zones de déploiement restent les 2 premières rangées de chaque camp, et la rangée du milieu n'appartient à aucun des deux camps (elle n'est dans la moitié d'aucun joueur). Les armées partent donc de plus loin."
+    },
+    {
+      "titre": "Mal de l'invocation contre les Empereurs",
+      "texte": "Un pion arrivé en jeu ce tour (posé, invoqué, copié ou passé sous votre contrôle) peut se déplacer et attaquer les pions et les bâtiments, mais pas les Empereurs : il ne peut pas en viser un, et les éclats de son Explosif les épargnent. Dès votre tour suivant, il les attaque normalement. Ses effets écrits (« à son arrivée »…) s'appliquent comme d'habitude. Un pion Enragé peut attaquer un Empereur dès son arrivée."
     }
   ]
 }

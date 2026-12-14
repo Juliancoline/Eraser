@@ -27,6 +27,7 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   rangeesDeploiement: 2,
   // Plateau de 8 rangées ; le mode Beta test en essaie 9 (data/beta-test.json, demande de Julian du 14/12/2026).
   rangeesPlateau: 8,
+  malInvocationEmpereurs: false,
   coutAmelioration: { 2: 2, 3: 4 },
   // Les Empereurs prennent les statistiques de la carte Empereur du deck (data/cartes/empereurs.json).
   empereur: null,

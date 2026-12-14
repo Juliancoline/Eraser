@@ -710,7 +710,7 @@ button.md-empereur:hover { border-color: var(--ui-or-clair); filter: brightness(
 .md-groupe .biblio-sceau .icone-divinite { width: 1.4rem; height: 1.4rem; }
 .ecran .md-raretes .puce.biblio-rarete { padding: 0 .45em; }
 .ecran .puce.md-cout-filtre { min-width: 1.9rem; justify-content: center; padding: 0 .35em; font-weight: 700; font-feature-settings: 'lnum'; }
-.md-mots-cles { display: grid; grid-template-columns: repeat(12, 2.4rem); gap: .4rem; }
+.md-mots-cles { display: grid; grid-template-columns: repeat(auto-fill, 2.4rem); gap: .4rem; }
 .md-toutes { display: inline-flex; align-items: center; gap: .4rem; font-size: .98rem; color: var(--ui-texte-secondaire); cursor: pointer; }
 .md-toutes input { accent-color: var(--ui-or); }
 .md-tri { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.1rem; }
