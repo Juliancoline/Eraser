@@ -627,9 +627,10 @@
       ],
       "options": [
         "immobiles",
-        "vers"
+        "vers",
+        "degats_poussee"
       ],
-      "description": "Fait avancer vers le camp adverse, d'une à N cases, jusqu'au premier obstacle. immobiles: true : les pions immobiles (pions bâtiments compris) avancent aussi. vers: \"cible_attaque\" : le pion avance vers la cible de l'attaque en cours (ou vers la case qu'elle occupait si elle en est morte) au lieu du camp adverse. vers: \"evenement\" : vers l'objet de l'événement (Rotas Qhat : l'Empereur adverse qui s'est déplacé)."
+      "description": "Fait avancer vers le camp adverse, d'une à N cases, jusqu'au premier obstacle. immobiles: true : les pions immobiles (pions bâtiments compris) avancent aussi. vers: \"cible_attaque\" : le pion avance vers la cible de l'attaque en cours (ou vers la case qu'elle occupait si elle en est morte) au lieu du camp adverse. vers: \"evenement\" : vers l'objet de l'événement (Rotas Qhat : l'Empereur adverse qui s'est déplacé). degats_poussee: true : un pion bloqué subit les dégâts de la poussée bloquée, et le pion qui l'arrête 1 de moins (Grande marée, Ödos)."
     },
     "infecter": {
       "requis": [

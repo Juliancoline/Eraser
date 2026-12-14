@@ -277,7 +277,7 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
   **Réponse de Julian :** Réponse de Julian du 12/12/2026 : les 30 dégâts s'appliquent dès qu'un pion adverse se trouve à côté (4 cases en croix), en continu : à la pose du Piston, quand un pion adverse arrive à côté (déplacement, pose, déplacement forcé).
 - **Ödos - Père des titans** (Épique, Pion) — « Actif : tous vos pions avancent de 1 case et tous les pions adverses reculent de 1 case. »  
   Un seul actif, ou deux ?
-  **Réponse de Julian :** Réponse de Julian du 12/12/2026 : un seul actif : tous vos pions avancent d'une case et tous les pions adverses reculent d'une case.
+  **Réponse de Julian :** Réponse de Julian du 12/12/2026 : un seul actif : tous vos pions avancent d'une case et tous les pions adverses reculent d'une case. Réponse de Julian du 14/12/2026 : Ödos fait des dégâts de poussée, aux pions adverses qui reculent comme à vos pions qui avancent et sont bloqués.
 - **Rouage sacré** (Épique, Sort) — « Le prochain sort que vous jouez ce tour est joué 2 fois. »  
   Que signifie « jouée deux fois » pour un pion ? Interprétation retenue : le pion est posé, puis une copie exacte est invoquée sur une autre case libre de la zone de déploiement (la copie n'est pas une carte et ne va pas au cimetière) ; un sort applique deux fois tout son effet, avec de nouveaux choix de cibles.
   **Réponse de Julian :** effet uniquement pour les sorts.

@@ -1145,13 +1145,14 @@
               "objet": "pion",
               "camp": "allie"
             },
-            "cases": 1
+            "cases": 1,
+            "degats_poussee": true
           }
         ],
         "note": "Les pions adverses reculent d'abord, pour laisser la place à ceux qui avancent. Les pions Ancrés adverses ne reculent pas ; vos pions immobiles n'avancent pas ; les Empereurs ne bougent pas (« pions »)."
       }
     ],
-    "reponse": "Réponse de Julian du 12/12/2026 : un seul actif : tous vos pions avancent d'une case et tous les pions adverses reculent d'une case."
+    "reponse": "Réponse de Julian du 12/12/2026 : un seul actif : tous vos pions avancent d'une case et tous les pions adverses reculent d'une case. Réponse de Julian du 14/12/2026 : Ödos fait des dégâts de poussée, aux pions adverses qui reculent comme à vos pions qui avancent et sont bloqués."
   },
   "renanda-saboteuse": {
     "statut": "a_relire",
@@ -1283,11 +1284,13 @@
               "objet": "pion",
               "camp": "allie"
             },
-            "cases": 2
+            "cases": 2,
+            "degats_poussee": true
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Réponse de Julian du 14/12/2026 : Grande marée fait des dégâts de poussée, aux pions adverses repoussés comme à vos pions qui avancent et sont bloqués."
   },
   "renanda-docks-avances": {
     "statut": "traduite",

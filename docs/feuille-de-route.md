@@ -109,6 +109,6 @@ Décision de Julian du 12/12/2026 au soir : abandonner le jeu à 4 decks partag�
 - [ ] Écrire l'histoire des cartes dans l'atelier (Julian).
 - [x] Beta test : mal de l'invocation contre les Empereurs (un pion arrivé ce tour n'attaque pas les Empereurs) et mot-clé Enragé, qui y échappe (14/12/2026, demande de Julian).
 - [ ] Donner Enragé à des cartes (Julian, dans l'atelier : texte « Passif : Enragé. »), puis juger la règle en partie Beta test.
-- [x] Poussée bloquée : un pion repoussé contre un obstacle subit 1 dégât par case manquante, le pion qui l'arrête 1 de moins (14/12/2026, demande de Julian).
+- [x] Poussée bloquée : un pion repoussé contre un obstacle subit 1 dégât par case manquante, le pion qui l'arrête 1 de moins ; aussi pour vos pions qui avancent avec Grande marée et Ödos (14/12/2026, demande de Julian).
 - [ ] Propositions de cartes (14/12/2026, `docs/propositions-cartes-14-12.md`) : Julian trie les 37 propositions ; celles qu'il garde sont créées dans l'atelier, puis reportées, traduites et testées.
 - [ ] Mode Beta test : Julian confirme les interprétations (écus et profil comme une partie amicale) et dit s'il veut régler les règles du mode dans l'atelier.

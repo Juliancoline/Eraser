@@ -2138,11 +2138,22 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         const de0 = { x: p.x, y: p.y };
         let k = 0;
         while (k < n && libre(e, p, p.x + dx, p.y + dy)) { p.x += dx; p.y += dy; k++; }
-        if (k === 0) continue;
-        ev.push({ type: 'deplacement_force', pion: p.uid, de: de0, vers: { x: p.x, y: p.y } });
-        entrerCases(e, p, casesTraversees(e, p, de0, false), ev);
-        declencher(e, p, 'apres_deplacement', ev);
-        signalerDeplacementEmpereur(e, p, ev);
+        // degats_poussee (Grande marée, Ödos, demande de Julian du 14/12/2026) : vos pions sont poussés en avant ; bloqués,
+        // ils subissent les dégâts de la poussée bloquée, et le pion qui les arrête 1 de moins.
+        const bloqueurs: Pion[] = [];
+        if (b.degats_poussee && k < n) {
+          for (const c of casesDu({ x: p.x + dx, y: p.y + dy, largeur: p.largeur })) {
+            const q = dansPlateau(e, c.x, c.y) ? pionEn(e, c.x, c.y) : undefined;
+            if (q && q !== p && !bloqueurs.includes(q)) bloqueurs.push(q);
+          }
+        }
+        if (k > 0) {
+          ev.push({ type: 'deplacement_force', pion: p.uid, de: de0, vers: { x: p.x, y: p.y } });
+          entrerCases(e, p, casesTraversees(e, p, de0, false), ev);
+          declencher(e, p, 'apres_deplacement', ev);
+          signalerDeplacementEmpereur(e, p, ev);
+        }
+        if (b.degats_poussee && e.pions.includes(p)) degatsPousseeBloquee(e, p, n - k, bloqueurs, null, t.source ?? t.modele, ev);
       }
       return cibles;
     }

@@ -591,9 +591,13 @@ describe('Renanda : cartes épiques', () => {
     expect(pion(e, face.uid)).toMatchObject({ x: 1, y: 4 });
     expect(pion(e, allie.uid)).toMatchObject({ x: 1, y: 3 });
     expect(pion(e, odos.uid)).toMatchObject({ x: 3, y: 2 });
-    expect(pion(e, bord.uid)).toMatchObject({ x: 5, y: 7 });
-    expect(pion(e, ancre.uid)).toMatchObject({ x: 6, y: 4 });
-    expect(pion(e, bloque.uid)).toMatchObject({ x: 6, y: 3 });
+    // Poussée bloquée (réponse de Julian du 14/12/2026) : 1 dégât au pion qui ne peut pas reculer, 1 au pion allié qui
+    // ne peut pas avancer ; rien au pion qui les arrête (1 - 1).
+    expect(pion(e, bord.uid)).toMatchObject({ x: 5, y: 7, pv: 1 });
+    expect(pion(e, ancre.uid)).toMatchObject({ x: 6, y: 4, pv: 2 });
+    expect(pion(e, bloque.uid)).toMatchObject({ x: 6, y: 3, pv: 1 });
+    expect(pion(e, face.uid)!.pv).toBe(2);
+    expect(pion(e, allie.uid)!.pv).toBe(2);
   });
 
   it('renanda-rouage-sacre (Rouage sacré) : le prochain sort que vous jouez ce tour est joué deux fois', () => {
@@ -636,11 +640,23 @@ describe('Renanda : cartes épiques', () => {
     const a = poser(e, TEMOIN, 0, 3, 1);
     const b = poser(e, TEMOIN, 0, 1, 1);
     e = jouerCarte(e, 'renanda-grande-maree');
-    expect(pion(e, e1.uid)).toMatchObject({ x: 3, y: 7 });
-    expect(pion(e, e2.uid)).toMatchObject({ x: 5, y: 7 });
-    expect(pion(e, ancre.uid)).toMatchObject({ x: 1, y: 3 });
-    expect(pion(e, a.uid)).toMatchObject({ x: 3, y: 3 });
-    expect(pion(e, b.uid)).toMatchObject({ x: 1, y: 2 }); // arrêté devant le pion Ancré
+    expect(pion(e, e1.uid)).toMatchObject({ x: 3, y: 7, pv: 2 });
+    expect(pion(e, e2.uid)).toMatchObject({ x: 5, y: 7, pv: 1 }); // 1 case manquante : poussée bloquée
+    expect(pion(e, ancre.uid)).toMatchObject({ x: 1, y: 3, pv: 2 });
+    expect(pion(e, a.uid)).toMatchObject({ x: 3, y: 3, pv: 2 });
+    expect(pion(e, b.uid)).toMatchObject({ x: 1, y: 2, pv: 1 }); // arrêté devant le pion Ancré : 1 dégât, 0 au pion Ancré
+
+    // Vos pions aussi subissent la poussée bloquée (réponse de Julian du 14/12/2026) : collé à un pion adverse Ancré,
+    // votre pion ne fait aucune de ses 2 cases (2 dégâts) et le pion Ancré en subit 1.
+    let f = positionVide('jeu');
+    const mur = poser(f, TEMOIN, 1, 4, 2);
+    mur.base.motsCles.push('Ancré');
+    fixerStats(f, mur, { pv: 5 });
+    const colle = poser(f, TEMOIN, 0, 4, 1);
+    fixerStats(f, colle, { pv: 5 });
+    f = jouerCarte(f, 'renanda-grande-maree');
+    expect(pion(f, colle.uid)).toMatchObject({ x: 4, y: 1, pv: 3 });
+    expect(pion(f, mur.uid)).toMatchObject({ x: 4, y: 2, pv: 4 });
   });
 
   it('renanda-docks-avances (Hodora) : production 1 / 2 / 3 faveurs Renanda ; votre 3e rangée devient une zone de déploiement', () => {
