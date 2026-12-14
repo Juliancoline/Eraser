@@ -26,6 +26,7 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : chaque jou
 | `docs/briques.md` | Le format des effets structurés et les conventions d'interprétation. |
 | `docs/relecture-effets.md` | Produit par l'outil : avancement, questions pour Julian, effets spéciaux. |
 | `docs/suivi-cartes.md` | Produit par `npm run suivi` : chaque carte implémentée et testée ou non. |
+| `docs/propositions-cartes-14-12.md` | Propositions de cartes du 14/12/2026 (rien dans le jeu) : courbes de coût par archétype, trous, 37 cartes à trier par Julian (n°, priorité, moteur existant ou à créer). |
 | `docs/audit-13-12.md` | Audit du 13/12/2026 : 2000 parties au hasard (aucun bug), bugs corrigés (Désespoir pris par Possession, Voyance de Naäs), interactions vérifiées, méta (Désespoir, Eraserias), questions pour Julian. |
 | `docs/etape-7-mise-en-relation.md` | L'étape 7 (trouver un adversaire, chrono imposé, abandon, discussion, profils) : réponses de Julian, ce qui a été construit le 13/12/2026, et le plan d'origine. |
 | `docs/mode-deck-par-joueur.md` | Le jeu à un deck par joueur (12/12/2026, seul mode depuis le 13/12/2026) : ses règles, les réponses de Julian, les six decks de départ, les cartes revues. |
