@@ -5,7 +5,7 @@
 
 import { tailleMainMaxDe } from './derive.ts';
 import { TAILLE, dansPlateau, dansZoneDeploiement, pionEn } from './geometrie.ts';
-import { appliquer, joueurAttendu, marionnettesActives } from './partie.ts';
+import { appliquer, joueurAttendu, marionnettesActives, piocheARester } from './partie.ts';
 import type { Resolution } from './partie.ts';
 import { ErreurRegle } from './types.ts';
 import type { Action, Case, Etat, IdJoueur } from './types.ts';
@@ -50,7 +50,8 @@ export function actionsForcees(e: Etat, hasard: (n: number) => number): Action[]
     }
     default:
       if (marionnettesActives(e)) return [{ type: 'passer', joueur: j }];
-      return [{ type: 'piocher', joueur: j }, { type: 'passer', joueur: j }];
+      // La pioche du tour ne se fait au clic que dans les parties d'avant la pioche automatique (option piocheAuto).
+      return [...(piocheARester(e) ? [{ type: 'piocher', joueur: j } as Action] : []), { type: 'passer', joueur: j }];
   }
 }
 

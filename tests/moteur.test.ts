@@ -256,15 +256,15 @@ describe('Tour et phases', () => {
     expect(e.joueurs[1].dollars).toBe(dollars + 1);
   });
 
-  it('impose de défausser jusqu’à 7 cartes en fin de tour', () => {
+  it('impose de défausser jusqu’à 10 cartes en fin de tour', () => {
     let e = positionVide('actifs');
-    expect(e.options.tailleMainMax).toBe(7);
-    while (e.joueurs[0].main.length < 9) donnerCarte(e, 0, 'hera-saignee');
+    expect(e.options.tailleMainMax).toBe(10);
+    while (e.joueurs[0].main.length < 12) donnerCarte(e, 0, 'hera-saignee');
     e = jouer(e, { type: 'passer', joueur: 0 });
     expect(e.phase).toBe('defausse');
     erreur(e, { type: 'defausser', joueur: 0, cartes: [e.joueurs[0].main[0].uid] });
     e = jouer(e, { type: 'defausser', joueur: 0, cartes: e.joueurs[0].main.slice(0, 2).map((c) => c.uid) });
-    expect(e.joueurs[0].main).toHaveLength(7);
+    expect(e.joueurs[0].main).toHaveLength(10);
     expect(e.joueurActif).toBe(1);
   });
 

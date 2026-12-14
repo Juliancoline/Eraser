@@ -155,6 +155,16 @@ export function piocheAvantTout(e: Etat): boolean {
   return e.options.piocheAvantTout && piocheARester(e) && !marionnettesActives(e);
 }
 
+/**
+ * Pioche automatique (option piocheAuto, demande de Julian du 14/12/2026) : la pioche du tour se fait d'elle-même dès
+ * que le tour commence et que rien n'attend (choix, production à répartir, fin de tour suspendue). Avec Voyance, le
+ * joueur n'a plus qu'à garder une des cartes regardées.
+ */
+function piocheAutomatiqueDue(e: Etat): boolean {
+  return !e.resultat && !e.decision && !e.pioche && e.file.length === 0 && !e.finTourEnCours && e.phase === 'jeu'
+    && piocheARester(e) && !marionnettesActives(e);
+}
+
 /** Actions permises tant que la pioche du tour n'est pas faite (option piocheAvantTout). */
 const ACTIONS_AVANT_PIOCHE: Action['type'][] = ['piocher', 'garder_carte', 'choisir', 'abandonner', 'bac_a_sable'];
 
@@ -163,6 +173,9 @@ const ACTIONS_MARIONNETTES: Action['type'][] = ['deplacer', 'passer', 'choisir',
 
 export function appliquer(etat: Etat, action: Action): Resolution {
   if (etat.resultat) throw new ErreurRegle('La partie est terminée.');
+  // Pioche automatique : une pioche demandée alors qu'elle est déjà faite (historique d'une partie d'avant, ou un
+  // second clic) ne change rien.
+  if (action.type === 'piocher' && etat.options.piocheAuto && (etat.piocheFaite || etat.pioche)) return { etat, evenements: [] };
   if (action.type !== 'abandonner') {
     if (etat.decision && action.type !== 'choisir') throw new ErreurRegle('Un choix est en attente : répondez-y d\'abord.');
     if (!etat.decision && action.type === 'choisir') throw new ErreurRegle('Aucun choix en attente.');
@@ -178,6 +191,10 @@ export function appliquer(etat: Etat, action: Action): Resolution {
   // Fin de tour suspendue par le choix d'une capacité « à la fin du tour » : elle reprend une fois ce choix fait.
   if (e.finTourEnCours && !e.decision && !e.resultat && e.file.length === 0) {
     evenements.push(...suiteFinTour(e));
+    resoudre(e, evenements);
+  }
+  if (e.options.piocheAuto && piocheAutomatiqueDue(e)) {
+    evenements.push(...piocher(e, e.joueurActif));
     resoudre(e, evenements);
   }
   if (e.resultat) delete e.finTourEnCours;

@@ -10,7 +10,7 @@ import type { OptionsRegles } from './types.ts';
 export const REGLES_PAR_DEFAUT: OptionsRegles = {
   riposteSiMort: true,
   caseDetruiteBloqueTir: false,
-  // 7 cartes au départ et en main au plus (demande de Julian du 13/12/2026 ; 5 auparavant).
+  // 7 cartes au départ (demande de Julian du 13/12/2026 ; 5 auparavant).
   cartesDepart: 7,
   chronoSecondes: null,
   doubleMortEmpereurs: 'nul',
@@ -18,7 +18,9 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   dollarsDepart: 2,
   gainParTour: 1,
   deplacementsParTour: 3,
-  tailleMainMax: 7,
+  // 10 cartes en main au plus (demande de Julian du 14/12/2026 : 7 cartes de départ et la pioche du premier tour ne
+  // forcent plus à défausser) ; 7 depuis le 13/12/2026, 5 auparavant.
+  tailleMainMax: 10,
   cartesRegardees: 1,
   rangeesDeploiement: 2,
   coutAmelioration: { 2: 2, 3: 4 },
@@ -27,6 +29,8 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   premierJoueur: null,
   tourLibre: true,
   piocheAvantTout: true,
+  // La pioche du tour se fait toute seule (demande de Julian du 14/12/2026).
+  piocheAuto: true,
   actifsPionsParTour: 1,
   actifsBatimentsParTour: 1,
   rangeesPionsBatiments: 4,

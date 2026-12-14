@@ -25,8 +25,9 @@ describe('Chrono imposé : actions forcées', () => {
     }
     expect(attendus).toEqual(['placer_empereurs', 'placer_empereurs', 'mulligan', 'mulligan']);
     expect(e.pions.filter((p) => p.empereur)).toHaveLength(4);
-    expect(e.joueurs.map((j) => j.main.length)).toEqual([7, 7]);
-    // Tour 1 du joueur 1 : pioche (8 cartes), fin du tour, défausse jusqu'à 7.
+    // La pioche du premier tour s'est faite toute seule (8 cartes).
+    expect(e.joueurs.map((j) => j.main.length)).toEqual([8, 7]);
+    // Tour 1 du joueur 1 : fin du tour (8 cartes : pas de défausse, la main va jusqu'à 10).
     expect(attente(e)).toMatchObject({ joueur: 0, genre: 'tour', adverse: false });
     const types: string[] = [];
     while (e.joueurActif === 0 && !e.resultat) {
@@ -34,8 +35,8 @@ describe('Chrono imposé : actions forcées', () => {
       types.push(r.action.type);
       e = r.etat;
     }
-    expect(types).toEqual(['piocher', 'passer', 'defausser']);
-    expect(e.joueurs[0].main).toHaveLength(7);
+    expect(types).toEqual(['passer']);
+    expect(e.joueurs[0].main).toHaveLength(8);
     expect(e.joueurActif).toBe(1);
     // Ces actions sont ordinaires : la partie se rejoue à l'identique.
     expect(rejouer(e.graine, e.options, e.historique)).toEqual(e);

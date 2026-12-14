@@ -141,7 +141,9 @@ function miseEnPlace(o: ReglesLivret): ChapitreLivret {
 }
 
 function deroulement(o: ReglesLivret): ChapitreLivret {
-  const pioche = o.piocheAvantTout
+  const pioche = o.piocheAuto
+    ? 'Au début de votre tour, vous piochez automatiquement la carte du dessus de votre deck : une seule pioche par tour. Avec Voyance, vous choisissez d\'abord la carte à garder.'
+    : o.piocheAvantTout
     ? 'Avant toute autre action, vous piochez la carte du dessus de votre deck : une seule pioche par tour.'
     : 'Au moment de votre choix, vous piochez la carte du dessus de votre deck : une seule pioche par tour.';
   return {

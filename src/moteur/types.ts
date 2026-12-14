@@ -376,6 +376,11 @@ export interface OptionsRegles {
   /** Tour libre : la pioche du tour se fait avant toute autre action (demande de Julian du 10/12/2026). */
   piocheAvantTout: boolean;
   /**
+   * Tour libre : la pioche du tour se fait toute seule au début du tour (demande de Julian du 14/12/2026) ; avec
+   * Voyance, il reste à garder une carte. Absente (parties d'avant) : la pioche se fait au clic.
+   */
+  piocheAuto?: boolean;
+  /**
    * Actifs utilisables par tour (demande de Julian du 10/12/2026) : un seul actif de pion et un seul actif de bâtiment
    * par tour, tous pions et tous bâtiments confondus. null = pas de limite (un actif par pion et par bâtiment).
    */

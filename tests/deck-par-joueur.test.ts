@@ -10,7 +10,7 @@ import { evenementsPour, vuePour } from '../src/moteur/vue.ts';
 import { ErreurRegle } from '../src/moteur/types.ts';
 import type { Action, DeckConstruit, Etat, OptionsRegles } from '../src/moteur/types.ts';
 import { jouerPartieIA } from '../src/simulation/partie.ts';
-import { donnerCarte, jouer, jouerAvec } from './aide.ts';
+import { donnerCarte, jouer, jouerAvec, poser } from './aide.ts';
 
 const fois = <T,>(n: number, id: T): T[] => Array.from({ length: n }, () => id);
 /** Deck du joueur 1 : surtout Khim Tay, un peu d'Héra et 2 cartes universelles. Deck du joueur 2 : Héra seul. */
@@ -158,14 +158,46 @@ describe('Decks construits', () => {
     expect(jouer(fin, { type: 'passer', joueur: 0 }).resultat?.vainqueur).toBe(0);
   });
 
-  it('sans mulligan, le premier tour commence dès la distribution', () => {
+  it('sans mulligan, le premier tour commence dès la distribution (et sa pioche se fait toute seule)', () => {
     const e = apresPlacement({ mulligan: false });
-    expect(e).toMatchObject({ phase: 'jeu', tour: 1 });
-    expect(e.joueurs[0].main).toHaveLength(7);
+    expect(e).toMatchObject({ phase: 'jeu', tour: 1, piocheFaite: true });
+    expect(e.joueurs[0].main).toHaveLength(8);
   });
 
-  it('la pioche du tour prend la carte du dessus de son propre deck, sans choix', () => {
-    let e = partieCommencee();
+  it('pioche automatique : au début de chaque tour, la carte du dessus va dans la main, sans clic', () => {
+    const avant = apresPlacement({ premierJoueur: 0 });
+    const dessus = avant.construits.piles[0][0];
+    const { etat, evenements } = jouerAvec(jouer(avant, { type: 'mulligan', joueur: 0, cartes: [] }), { type: 'mulligan', joueur: 1, cartes: [] });
+    let e = etat;
+    expect(e).toMatchObject({ tour: 1, joueurActif: 0, phase: 'jeu', piocheFaite: true, pioche: null });
+    expect(e.joueurs[0].main).toHaveLength(8);
+    expect(e.joueurs[0].main.at(-1)).toEqual(dessus);
+    expect(evenements.some((ev) => ev.type === 'carte_gardee' && ev.joueur === 0)).toBe(true);
+    expect(piocheARester(e)).toBe(false);
+    // Un « piocher » de trop (historique d'une partie d'avant) ne change rien.
+    expect(appliquer(e, { type: 'piocher', joueur: 0 }).etat).toBe(e);
+    // Le tour adverse pioche aussi tout seul, dès la fin du tour.
+    e.joueurs[0].main = [];
+    const dessusAdverse = e.construits.piles[1][0];
+    e = jouer(e, { type: 'passer', joueur: 0 });
+    expect(e).toMatchObject({ joueurActif: 1, piocheFaite: true });
+    expect(e.joueurs[1].main.at(-1)).toEqual(dessusAdverse);
+  });
+
+  it('pioche automatique avec Voyance : les cartes regardées attendent qu\'on en garde une', () => {
+    let e = partieCommencee({ premierJoueur: 0 });
+    e.joueurs[0].main = [];
+    poser(e, 'khim-tay-oracle-de-l-empire', 1, 5, 6); // Voyance pour le joueur 1
+    e = jouer(e, { type: 'passer', joueur: 0 });
+    expect(e.joueurActif).toBe(1);
+    expect(e.pioche?.cartes).toHaveLength(3);
+    expect(e.piocheFaite).toBe(false);
+    e = jouer(e, { type: 'garder_carte', joueur: 1, index: 1 });
+    expect(e).toMatchObject({ pioche: null, piocheFaite: true });
+  });
+
+  it('pioche au clic (option piocheAuto désactivée, parties d\'avant) : la carte du dessus de son propre deck, sans choix', () => {
+    let e = partieCommencee({ piocheAuto: false });
     expect(piocheARester(e)).toBe(true);
     const dessus = e.construits.piles[0][0];
     const faveurs = { ...e.joueurs[0].faveurs };
@@ -218,10 +250,12 @@ describe('Decks construits', () => {
     expect(piocheARester(e)).toBe(false);
     erreur(e, { type: 'piocher', joueur: 1 }, /empêche de piocher/);
     e.joueurs[1].main = [];
-    e = jouer(e, { type: 'passer', joueur: 1 }, { type: 'piocher', joueur: 0 });
+    e = jouer(e, { type: 'passer', joueur: 1 });
     e.joueurs[0].main = [];
     e = jouer(e, { type: 'passer', joueur: 0 });
-    expect(piocheARester(e)).toBe(true);
+    // Le tour suivant, la pioche se fait de nouveau (toute seule).
+    expect(e).toMatchObject({ joueurActif: 1, piocheFaite: true });
+    expect(e.joueurs[1].main).toHaveLength(1);
   });
 
   it('la vue donne la taille des deux decks et le dos des mains, sans rien révéler (ni la divinité adverse)', () => {

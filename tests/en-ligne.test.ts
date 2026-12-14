@@ -80,14 +80,14 @@ describe('Chrono imposé des parties trouvées', () => {
     expect(etat().phase).toBe('pioche_depart');
     vi.advanceTimersByTime(2 * C.mulligan * 1000);
     expect(etat().phase).not.toBe('pioche_depart');
-    expect(etat().joueurs.map((j) => j.main.length)).toEqual([7, 7]);
+    // La pioche du premier tour se fait toute seule : le premier joueur a 8 cartes.
+    expect(etat().joueurs.map((j) => j.main.length).sort()).toEqual([7, 8]);
     expect(etat().historique.map((x) => x.type)).toEqual(["placer_empereurs", "placer_empereurs", "mulligan", "mulligan"]);
   });
 
-  /** Un tour joué par le joueur lui-même : pioche, fin du tour, défausse s'il le faut. */
+  /** Un tour joué par le joueur lui-même (la pioche s'est faite toute seule) : fin du tour, défausse s'il le faut. */
   function jouerSonTour(parties: Parties, code: string, jeton: string, etat: () => Etat): void {
     const j = etat().joueurActif;
-    parties.agir(code, jeton, { type: 'piocher', joueur: j });
     parties.agir(code, jeton, { type: 'passer', joueur: j });
     if (etat().phase === 'defausse') {
       const main = etat().joueurs[j].main;

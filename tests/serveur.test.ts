@@ -55,9 +55,11 @@ describe('Serveur arbitre', () => {
     expect(recus.b.at(-1)!.connectes).toEqual([true, true]);
     parties.agir(a.code, a.jeton, { type: 'mulligan', joueur: 0, cartes: [] });
     parties.agir(a.code, b.jeton, { type: 'mulligan', joueur: 1, cartes: [] });
-    parties.agir(a.code, a.jeton, { type: 'piocher', joueur: 0 });
-    const garde = recus.b.at(-1)!.evenements.find((e) => e.type === 'carte_gardee');
-    expect(garde).toMatchObject({ carte: { modele: '?' } });
+    // La pioche du premier tour se fait toute seule : son joueur voit la carte, l'autre seulement son dos.
+    const garde = (m: Message[]) => m.flatMap((x) => x.evenements).find((e) => e.type === 'carte_gardee') as { joueur: number } | undefined;
+    const qui = garde(recus.a)!.joueur;
+    expect(garde(qui === 0 ? recus.b : recus.a)).toMatchObject({ carte: { modele: '?' } });
+    expect(garde(qui === 0 ? recus.a : recus.b)).not.toMatchObject({ carte: { modele: '?' } });
   });
 
   it('sauvegarde les parties sur disque et les recharge au redémarrage', () => {
@@ -99,7 +101,6 @@ function partieEnCours(options: Partial<OptionsRegles> = {}, dossier: string | n
   parties.agir(a.code, a.jeton, { type: 'placer_empereurs', joueur: 0, vrai: { x: 0, y: 0 }, faux: { x: 1, y: 0 } });
   parties.agir(a.code, b.jeton, { type: 'placer_empereurs', joueur: 1, vrai: { x: 0, y: 7 }, faux: { x: 1, y: 7 } });
   for (const j of [0, 1] as const) parties.agir(a.code, jetons[j], { type: 'mulligan', joueur: j, cartes: [] });
-  parties.agir(a.code, a.jeton, { type: 'piocher', joueur: 0 });
   return { parties, a, b, recus, code: a.code };
 }
 
@@ -187,9 +188,9 @@ describe('Serveur : bilan de la partie', () => {
     expect(recus[0].bilan).toEqual({ pionsElimines: 1, cartesJouees: 1 });
     expect(recus[0].revanche).toBeUndefined();
     expect(recus[0].vue.joueurs[0].dosMain).toEqual(Array(8).fill(null));
-    // La partie continue : le joueur 0 finit son tour et défausse sa huitième carte.
+    // La partie continue : le joueur 0 finit son tour (8 cartes : pas de défausse, la main va jusqu'à 10).
     relancee.agir(p.code, p.a.jeton, { type: 'passer', joueur: 0 });
-    expect(recus.at(-1)!.vue.phase).toBe('defausse');
+    expect(recus.at(-1)!.vue).toMatchObject({ phase: 'jeu', joueurActif: 1 });
     expect(recus.at(-1)!.bilan).toEqual({ pionsElimines: 1, cartesJouees: 1 });
   });
 });

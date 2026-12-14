@@ -12,10 +12,11 @@ const erreur = (etat: Etat, action: Action, message?: RegExp) => expect(() => ap
 const pion = (e: Etat, uid: string) => e.pions.find((p) => p.uid === uid);
 
 /**
- * Partie en tour libre, tour 1 du joueur 0 (pioche permise à tout moment : option piocheAvantTout désactivée).
+ * Partie en tour libre, tour 1 du joueur 0, pioche au clic (option piocheAuto désactivée : la pioche automatique a ses
+ * propres tests plus bas).
  * Mains de 3 cartes, pour finir des tours sans défausse.
  */
-const partieLibre = (): Etat => mainsDe3(partieLancee(1, { tourLibre: true }));
+const partieLibre = (): Etat => mainsDe3(partieLancee(1, { tourLibre: true, piocheAuto: false }));
 
 describe('Tour libre', () => {
   it('commence le tour par le gain et la production, puis laisse la pioche à faire', () => {
@@ -108,10 +109,11 @@ describe('Tour libre', () => {
     expect(pion(e, cible.uid)).toBeUndefined();
   });
 
-  it('impose la défausse au-delà de 7 cartes quand le joueur finit son tour', () => {
+  it('impose la défausse au-delà de 10 cartes quand le joueur finit son tour', () => {
     let e = partieLibre();
     e.construits.piles = [[], []];
-    while (e.joueurs[0].main.length < 9) donnerCarte(e, 0, 'hera-saignee');
+    expect(e.options.tailleMainMax).toBe(10);
+    while (e.joueurs[0].main.length < 12) donnerCarte(e, 0, 'hera-saignee');
     e = jouer(e, { type: 'passer', joueur: 0 });
     expect(e.phase).toBe('defausse');
     e = jouer(e, { type: 'defausser', joueur: 0, cartes: e.joueurs[0].main.slice(0, 2).map((c) => c.uid) });
