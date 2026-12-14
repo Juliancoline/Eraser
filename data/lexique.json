@@ -127,8 +127,12 @@
       "nom": "Déplacement forcé",
       "famille": "Déplacement",
       "deck": "renanda",
-      "regle": "Repousser, attirer, échanger de place. Un pion Ancré résiste à ceux de l'adversaire. Un pion poussé contre un obstacle (bord, pion, case détruite) s'arrête devant, sauf si la carte dit autre chose.",
-      "rappel": "repousser, attirer ou échanger de place ; un pion Ancré y résiste",
+      "regle": "Repousser, attirer, échanger de place. Un pion Ancré résiste à ceux de l'adversaire. Un pion poussé contre un obstacle (bord, pion, case détruite) s'arrête devant et subit 1 dégât par case qu'il n'a pas pu parcourir ; le pion qui l'a arrêté en subit autant moins 1 (repoussé de 3 cases contre un pion : 3 dégâts au pion repoussé, 2 au pion derrière lui).",
+      "rappel": "repousser, attirer ou échanger de place ; un pion Ancré y résiste ; un pion poussé contre un obstacle subit 1 dégât par case manquante, le pion derrière lui 1 de moins",
+      "valeurs": {
+        "degats_par_case": 1,
+        "reduction_pion_derriere": 1
+      },
       "motif": "repouss|attir|échang\\w* de place|échangez"
     },
     {

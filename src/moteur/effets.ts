@@ -1032,14 +1032,41 @@ function infecterCases(e: Etat, cases: Case[], ev: Evenement[]): Case[] {
 const libre = (e: Etat, p: Pion, x: number, y: number) => casesDu({ x, y, largeur: p.largeur })
   .every((c) => dansPlateau(e, c.x, c.y) && !estDetruite(e, c.x, c.y) && (!pionEn(e, c.x, c.y) || pionEn(e, c.x, c.y) === p));
 
-/** Pousse un pion pas à pas dans une direction ; s'arrête devant un obstacle. Renvoie le nombre de cases parcourues. */
-function pousser(e: Etat, p: Pion, dx: number, dy: number, cases: number, ev: Evenement[]): number {
+/**
+ * Pousse un pion pas à pas dans une direction ; s'arrête devant un obstacle (bord, case détruite, pion). Renvoie le
+ * nombre de cases parcourues et les pions qui l'ont arrêté, ou null s'il est immunisé (il n'est alors pas poussé).
+ */
+function pousser(e: Etat, p: Pion, dx: number, dy: number, cases: number, ev: Evenement[]): { parcourues: number; bloqueurs: Pion[] } | null {
   const de = { x: p.x, y: p.y };
   let n = 0;
-  if (immunise(e, p, 'deplacement')) return 0;
+  if (immunise(e, p, 'deplacement')) return null;
   while (n < cases && libre(e, p, p.x + dx, p.y + dy)) { p.x += dx; p.y += dy; n++; }
+  const bloqueurs: Pion[] = [];
+  if (n < cases) {
+    for (const c of casesDu({ x: p.x + dx, y: p.y + dy, largeur: p.largeur })) {
+      const q = dansPlateau(e, c.x, c.y) ? pionEn(e, c.x, c.y) : undefined;
+      if (q && q !== p && !bloqueurs.includes(q)) bloqueurs.push(q);
+    }
+  }
   if (n > 0) apresDeplacementForce(e, p, de, ev);
-  return n;
+  return { parcourues: n, bloqueurs };
+}
+
+/**
+ * Poussée bloquée (option degatsPoussee, demande de Julian du 14/12/2026) : le pion qui n'a pas parcouru toutes ses
+ * cases subit des dégâts par case manquante ; le pion qui l'a arrêté en subit autant moins `reductionDerriere`.
+ * Une carte qui fixe ses propres dégâts par case (degats_par_case_bloquee) les remplace.
+ */
+function degatsPousseeBloquee(e: Etat, p: Pion, manquantes: number, bloqueurs: Pion[], parCaseCarte: number | null, source: string, ev: Evenement[]): void {
+  const regle = e.options.degatsPoussee;
+  if (manquantes <= 0 || (!regle && parCaseCarte === null)) return;
+  const parCase = parCaseCarte ?? regle!.parCase;
+  const montant = manquantes * parCase;
+  if (montant > 0) ev.push(infligerInstance(e, { victime: p, montant, source, raison: 'poussee' }));
+  if (!regle) return;
+  const derriere = montant - regle.reductionDerriere;
+  if (derriere <= 0) return;
+  for (const q of bloqueurs) if (e.pions.includes(q)) ev.push(infligerInstance(e, { victime: q, montant: derriere, source, raison: 'poussee' }));
 }
 
 function apresDeplacementForce(e: Etat, p: Pion, de: Case, ev: Evenement[], saut = false): void {
@@ -1841,10 +1868,10 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       for (const p of ordre) {
         const [dx, dy] = vecteurs.get(p.uid)!;
         if (!dx && !dy) continue;
-        const parcourues = pousser(e, p, dx, dy, n, ev);
-        if (b.degats_par_case_bloquee && parcourues < n) {
-          ev.push(infligerInstance(e, { victime: p, montant: (n - parcourues) * valeur(x, b.degats_par_case_bloquee), source: t.source ?? t.modele, raison: 'effet' }));
-        }
+        const r = pousser(e, p, dx, dy, n, ev);
+        if (!r) continue;
+        const parCaseCarte = b.degats_par_case_bloquee ? valeur(x, b.degats_par_case_bloquee) : null;
+        degatsPousseeBloquee(e, p, n - r.parcourues, r.bloqueurs, parCaseCarte, t.source ?? t.modele, ev);
       }
       return cibles;
     }

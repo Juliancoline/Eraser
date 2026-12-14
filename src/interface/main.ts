@@ -311,7 +311,7 @@ function noterEvenements(evenements: Evenement[], apres?: Situes): void {
         const source = modele(ev.source) ? ev.source : ctx?.uid;
         const de = ev.raison === 'infection' || ev.raison === 'piege' || ev.raison === 'fatigue' ? undefined : lieu(source) ?? ctx?.lieu;
         if (source && source !== ev.victime) cartes.push(...ref(source));
-        else if (ctx && !source && ev.raison === 'effet') cartes.push({ modele: ctx.modele });
+        else if (ctx && !source && (ev.raison === 'effet' || ev.raison === 'poussee')) cartes.push({ modele: ctx.modele });
         cartes.push(...ref(ev.victime));
         if (de && vers && source !== ev.victime) traits.push({ de, vers, genre: 'attaque' });
         else if (vers) marques.push({ ou: vers, genre: 'attaque' });
@@ -760,7 +760,7 @@ function decrire(ev: Evenement): string | null {
     case 'deplacement': return `${nom(ev.pion)} : ${nomCase(ev.de)} → ${nomCase(ev.vers)}.`;
     case 'attaque': return `${nom(ev.pion)} attaque ${'pion' in ev.cible ? nom(ev.cible.pion) : nom(ev.cible.batiment)}.`;
     case 'degats': {
-      const raison = ev.raison === 'riposte' ? ' (Riposte)' : ev.raison === 'explosion' ? ' (Explosif)' : ev.raison === 'piege' ? ' (piège)' : ev.raison === 'infection' ? ' (case infectée)' : ev.raison === 'fatigue' ? ' (fatigue : deck vide)' : '';
+      const raison = ev.raison === 'riposte' ? ' (Riposte)' : ev.raison === 'explosion' ? ' (Explosif)' : ev.raison === 'piege' ? ' (piège)' : ev.raison === 'infection' ? ' (case infectée)' : ev.raison === 'fatigue' ? ' (fatigue : deck vide)' : ev.raison === 'poussee' ? ' (poussée bloquée)' : '';
       if (ev.annule) return `${nom(ev.victime)} : ${ev.annule === 'Bouclier' ? 'le Bouclier annule' : 'immunisé contre'} les dégâts${raison}.`;
       return `${nom(ev.victime)} subit ${ev.montant} dégât${ev.montant > 1 ? 's' : ''}${raison}${ev.reduit ? ' (Blindé)' : ''}${ev.redirige ? ` à la place de ${nom(ev.redirige)}` : ''}.`;
     }

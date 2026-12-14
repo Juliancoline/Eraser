@@ -230,14 +230,15 @@ describe('Cartes rares du deck Héra', () => {
     expect(pion(s, b.uid)).toMatchObject({ x: 5, y: 3, pv: 3 });
     expect(pion(s, t2.uid)).toMatchObject({ x: 4, y: 3 });
 
-    // Cible bloquée par un pion : elle ne bouge pas, et le Traqueur non plus (la case devant lui reste occupée).
+    // Cible bloquée par un pion : elle ne bouge pas (1 dégât de poussée bloquée), et le Traqueur non plus (la case
+    // devant lui reste occupée).
     const e3 = positionVide('combat');
     const t3 = poser(e3, 'hera-traqueur-de-la-meute', 0, 3, 3);
     const c = poser(e3, TEMOIN, 1, 3, 4);
     fixerStats(e3, c, { pv: 5 });
     poser(e3, TEMOIN, 1, 3, 5);
     s = jouer(e3, { type: 'attaquer', joueur: 0, pion: t3.uid, cible: { pion: c.uid } });
-    expect(pion(s, c.uid)).toMatchObject({ x: 3, y: 4, pv: 3 });
+    expect(pion(s, c.uid)).toMatchObject({ x: 3, y: 4, pv: 2 });
     expect(pion(s, t3.uid)).toMatchObject({ x: 3, y: 3 });
 
     // Cible Ancrée : même chose.

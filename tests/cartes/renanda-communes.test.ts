@@ -59,14 +59,16 @@ describe('Renanda : cartes communes', () => {
     let r = jouer(e, { type: 'attaquer', joueur: 0, pion: chevalier.uid, cible: { pion: cible.uid } });
     expect(pion(r, cible.uid)).toMatchObject({ x: 3, y: 5, pv: 3 });
 
-    // Contre un obstacle, la cible reste en place.
+    // Contre un obstacle, la cible reste en place et subit 1 dégât de poussée bloquée (règle du 14/12/2026) ; le pion
+    // derrière elle en subit 1 de moins, donc aucun.
     const e2 = positionVide('combat');
     const c2 = poser(e2, 'renanda-chevalier', 0, 3, 3);
     const v2 = poser(e2, TEMOIN, 1, 3, 4);
     fixerStats(e2, v2, { pv: 5 });
-    poser(e2, TEMOIN, 1, 3, 5);
+    const derriere2 = poser(e2, TEMOIN, 1, 3, 5);
     r = jouer(e2, { type: 'attaquer', joueur: 0, pion: c2.uid, cible: { pion: v2.uid } });
-    expect(pion(r, v2.uid)).toMatchObject({ x: 3, y: 4, pv: 3 });
+    expect(pion(r, v2.uid)).toMatchObject({ x: 3, y: 4, pv: 2 });
+    expect(pion(r, derriere2.uid)).toMatchObject({ pv: 2 });
 
     // Ancré : un pion adverse Ancré n'est pas repoussé.
     const e3 = positionVide('combat');
@@ -217,10 +219,11 @@ describe('Renanda : cartes communes', () => {
     const r = jouer(e, { type: 'attaquer', joueur: 0, pion: abordeur.uid, cible: { pion: cible.uid } });
     expect(pion(r, cible.uid)).toMatchObject({ x: 3, y: 6, pv: 4 });
 
-    // Arrêtée devant un obstacle.
-    poser(e, TEMOIN, 1, 3, 5);
+    // Arrêtée devant un obstacle après 1 case : 2 cases manquantes, 2 dégâts de poussée bloquée ; 1 au pion derrière.
+    const derriere = poser(e, TEMOIN, 1, 3, 5);
     const r2 = jouer(e, { type: 'attaquer', joueur: 0, pion: abordeur.uid, cible: { pion: cible.uid } });
-    expect(pion(r2, cible.uid)).toMatchObject({ x: 3, y: 4, pv: 4 });
+    expect(pion(r2, cible.uid)).toMatchObject({ x: 3, y: 4, pv: 2 });
+    expect(pion(r2, derriere.uid)).toMatchObject({ pv: 1 });
   });
 
   it('renanda-grappin (Sirène de l\'Océan Nash) : Magnétique ; après avoir attaqué, attire sa cible jusqu\'à elle', () => {

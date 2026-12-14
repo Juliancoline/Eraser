@@ -976,3 +976,83 @@ describe('Cases infectées et pièges dans les zones de déploiement (lexique du
     expect(g.decision!.options).toHaveLength(32);
   });
 });
+
+// ---------------------------------------------------------------- poussée bloquée
+
+describe('Poussée bloquée : dégâts au pion repoussé et au pion derrière lui (règle du 14/12/2026)', () => {
+  const repousser = (cases: number): Brique[] => [{ brique: 'repousser', cible: { qui: 'tous', objet: 'pion', camp: 'adverse' }, cases, direction: 'vers_son_camp' }];
+
+  it('contre le bord : 1 dégât par case non parcourue', () => {
+    const e = positionVide('jeu');
+    const p = poser(e, TEMOIN, 1, 3, 6);
+    fixerStats(e, p, { pv: 5 });
+    const { etat, evenements } = appliquerEffets(e, 0, repousser(3));
+    expect(pion(etat, p.uid)).toMatchObject({ x: 3, y: 7, pv: 3 });
+    expect(evenements.filter((x) => x.type === 'degats' && x.raison === 'poussee')).toHaveLength(1);
+  });
+
+  it('contre un pion : le pion repoussé subit les dégâts, le pion derrière 1 de moins, même allié de celui qui pousse', () => {
+    const e = positionVide('jeu');
+    const p = poser(e, TEMOIN, 1, 3, 4);
+    fixerStats(e, p, { pv: 5 });
+    const derriere = poser(e, TEMOIN, 0, 3, 6);
+    fixerStats(e, derriere, { pv: 5 });
+    const { etat } = appliquerEffets(e, 0, repousser(3));
+    expect(pion(etat, p.uid)).toMatchObject({ x: 3, y: 5, pv: 3 }); // 1 case parcourue, 2 manquantes
+    expect(pion(etat, derriere.uid)).toMatchObject({ x: 3, y: 6, pv: 4 }); // 2 - 1
+  });
+
+  it('repoussé de 1 case contre un pion : 1 dégât, rien pour le pion derrière ; un Empereur derrière est touché aussi', () => {
+    let e = positionVide('jeu');
+    const p = poser(e, TEMOIN, 1, 3, 5);
+    fixerStats(e, p, { pv: 5 });
+    const derriere = poser(e, TEMOIN, 1, 3, 6);
+    fixerStats(e, derriere, { pv: 5 });
+    let r = appliquerEffets(e, 0, [{ brique: 'repousser', cible: { qui: 'choix', objet: 'pion', camp: 'adverse' }, cases: 1, direction: 'vers_son_camp' }]).etat;
+    if (r.decision) r = choisir(r, option(r, { pion: p.uid }));
+    expect(pion(r, p.uid)).toMatchObject({ x: 3, y: 5, pv: 4 });
+    expect(pion(r, derriere.uid)).toMatchObject({ pv: 5 });
+
+    e = positionVide('jeu');
+    const q = poser(e, TEMOIN, 1, 3, 4);
+    fixerStats(e, q, { pv: 5 });
+    const empereur = poser(e, 'empereur', 1, 3, 6, 'faux');
+    const pvEmpereur = empereur.pv;
+    r = appliquerEffets(e, 0, repousser(3)).etat;
+    expect(pion(r, q.uid)).toMatchObject({ y: 5, pv: 3 });
+    expect(pion(r, empereur.uid)!.pv).toBe(pvEmpereur - 1);
+  });
+
+  it('contre une case détruite : dégâts au pion repoussé seulement', () => {
+    const e = positionVide('jeu');
+    const p = poser(e, TEMOIN, 1, 3, 4);
+    fixerStats(e, p, { pv: 5 });
+    e.casesDetruites.push({ x: 3, y: 5 });
+    const { etat } = appliquerEffets(e, 0, repousser(2));
+    expect(pion(etat, p.uid)).toMatchObject({ x: 3, y: 4, pv: 3 });
+  });
+
+  it('chaîne de pions repoussés ensemble : le plus avancé bouge d\'abord, puis chacun bute sur le suivant', () => {
+    const e = positionVide('jeu');
+    const a = poser(e, TEMOIN, 1, 3, 5);
+    const b = poser(e, TEMOIN, 1, 3, 6);
+    fixerStats(e, a, { pv: 9 });
+    fixerStats(e, b, { pv: 9 });
+    const { etat } = appliquerEffets(e, 0, repousser(3));
+    // b : 1 case vers le bord, 2 manquantes (2 dégâts). a : 1 case, bute sur b, 2 manquantes (2 dégâts, et 1 à b).
+    expect(pion(etat, b.uid)).toMatchObject({ x: 3, y: 7, pv: 6 });
+    expect(pion(etat, a.uid)).toMatchObject({ x: 3, y: 6, pv: 7 });
+  });
+
+  it('un pion qui parcourt toutes ses cases ne subit rien ; une partie d\'avant la règle non plus', () => {
+    let e = positionVide('jeu');
+    const p = poser(e, TEMOIN, 1, 3, 3);
+    fixerStats(e, p, { pv: 5 });
+    expect(pion(appliquerEffets(e, 0, repousser(2)).etat, p.uid)).toMatchObject({ y: 5, pv: 5 });
+
+    e = positionVide('jeu', { degatsPoussee: null });
+    const q = poser(e, TEMOIN, 1, 3, 6);
+    fixerStats(e, q, { pv: 5 });
+    expect(pion(appliquerEffets(e, 0, repousser(3)).etat, q.uid)).toMatchObject({ y: 7, pv: 5 });
+  });
+});

@@ -383,6 +383,12 @@ export interface OptionsRegles {
    * (« à son arrivée »…) ne sont pas concernés. Un pion Enragé y échappe. Absent des parties d'avant : non.
    */
   malInvocationEmpereurs?: boolean;
+  /**
+   * Poussée bloquée (demande de Julian du 14/12/2026, data/lexique.json, entrée « deplacement-force ») : un pion
+   * repoussé qui ne peut pas parcourir toutes ses cases subit `parCase` dégâts par case non parcourue ; le pion qui le
+   * bloque, s'il y en a un, en subit autant moins `reductionDerriere`. Absent des parties d'avant : pas de dégâts.
+   */
+  degatsPoussee?: { parCase: number; reductionDerriere: number } | null;
   coutAmelioration: { 2: number; 3: number };
   /**
    * Statistiques imposées aux Empereurs, à la place de celles de la carte Empereur de chaque deck (tests). null depuis
@@ -647,7 +653,7 @@ export type Evenement =
   | { type: 'abri'; pion: string; tour: string; entre: boolean }
   | { type: 'controle'; joueur: IdJoueur; tour: number }
   | { type: 'eveil'; batiment: string; pion: string }
-  | { type: 'degats'; victime: string; montant: number; source: string; raison: 'attaque' | 'explosion' | 'riposte' | 'effet' | 'piege' | 'infection' | 'fatigue'; annule?: 'Bouclier' | 'Immunité'; reduit?: 'Blindé'; redirige?: string }
+  | { type: 'degats'; victime: string; montant: number; source: string; raison: 'attaque' | 'explosion' | 'riposte' | 'effet' | 'piege' | 'infection' | 'fatigue' | 'poussee'; annule?: 'Bouclier' | 'Immunité'; reduit?: 'Blindé'; redirige?: string }
   | { type: 'elimination'; victime: string; modele: string; proprietaire: IdJoueur; batiment?: boolean }
   | { type: 'defausse'; joueur: IdJoueur; cartes: Carte[]; depuis?: 'deck' }
   /** Mode « un deck par joueur » : main de départ distribuée, puis mulligan (cartes rendues et reçues). */

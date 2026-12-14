@@ -34,7 +34,7 @@ export interface EntreeLexique {
 
 const TEXTES = ['nom', 'famille', 'regle', 'rappel', 'motif', 'note'] as const;
 /** Libellé de chaque valeur chiffrée que le moteur lit. */
-const LIBELLES_VALEURS: Record<string, string> = { degats: 'Dégâts', infecter: 'Infecte la case' };
+const LIBELLES_VALEURS: Record<string, string> = { degats: 'Dégâts', infecter: 'Infecte la case', degats_par_case: 'Dégâts par case non parcourue', reduction_pion_derriere: 'En moins pour le pion derrière' };
 
 const trait = (chemin: string) => `<svg class="icone-trait" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="${chemin}"/></svg>`;
 const ICONES = {
