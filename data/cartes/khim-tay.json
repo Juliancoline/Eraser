@@ -1652,7 +1652,7 @@
     "id": "khim-tay-zarenror-rith",
     "nom": "Zarenror’Rith",
     "deck": "Khim Tay",
-    "rarete": "Commun",
+    "rarete": "Épique",
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
@@ -1671,8 +1671,33 @@
     "decks": [
       "Khim Tay"
     ],
-    "exemplaires": 3,
+    "exemplaires": 1,
     "statut": "Nouvelle",
     "note": ""
+  },
+  {
+    "id": "khim-tay-mere-pondeuse",
+    "nom": "Mère pondeuse",
+    "deck": "Khim Tay",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 7
+    },
+    "cout_faveurs_texte": "",
+    "atk": 2,
+    "pv": 1,
+    "deplacement": "4 H V",
+    "portee": "1 H V",
+    "effet": "Actif : vos pions Araignée gagnent +1 ATK.\nActif : invoquez 1 jeton Araignée sur votre zone de déploiement.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouvelle",
+    "note": "Créée dans l'atelier le 14/12/2026 comme carte Récompense ; c'est une carte du deck Khim Tay (Julian, 15/12/2026)."
   }
 ]

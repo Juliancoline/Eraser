@@ -146,9 +146,8 @@
     ]
   },
   "empereur-hera": {
-    "statut": "a_relire",
-    "empreinte": "37cc3c6a",
-    "question": "« Pour chaque dégât subi, piochez une carte » : interprétation retenue : une carte par point de dégât réellement subi (3 dégâts : 3 cartes), après Bouclier et Blindé ; elles viennent de votre deck, avec Voyance s'il y en a une. Ou bien une seule carte par coup reçu ?",
+    "statut": "traduite",
+    "empreinte": "03fcb704",
     "mots_cles": [],
     "capacites": [
       {
@@ -156,14 +155,13 @@
         "effets": [
           {
             "brique": "piocher",
-            "nombre": {
-              "compteur": "degats_subis"
-            },
+            "nombre": 1,
             "deck": "choix"
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Julian, 15/12/2026 : 1 carte par instance de dégâts reçue, pas par point de dégât (un sort à 3 dégâts ne fait piocher qu'1 carte)."
   },
   "empereur-khim-tay": {
     "statut": "a_relire",

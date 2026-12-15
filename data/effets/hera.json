@@ -1270,7 +1270,7 @@
     ]
   },
   "hera-gibet-des-rois": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "92918210",
     "mots_cles": [],
     "capacites": [
@@ -1303,7 +1303,7 @@
         ]
       }
     ],
-    "question": "« Le premier pion ou Empereur dans la colonne de ce bâtiment » : interprétation retenue, le plus proche de ce bâtiment dans sa colonne, allié ou adverse (comme le Bateau pirate, ce n'est pas un ciblage : Camouflage n'en protège pas). Faut-il ne viser que l'adversaire ?"
+    "reponse": "Julian, 15/12/2026 : c'est bien le premier pion ou Empereur de la colonne, allié compris ; il faut écarter ses propres pions pour toucher l'adversaire."
   },
   "khim-tay-za-lelelele": {
     "statut": "traduite",
@@ -1535,7 +1535,7 @@
     "question": "« Pour chaque carte piochée » : interprétation retenue, chaque carte que vous piochez (pioche du tour et effets), pas celles de l'adversaire. Est-ce bien cela ?"
   },
   "hera-pluie-de-sang": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "da7ad28e",
     "mots_cles": [],
     "capacites": [
@@ -1568,7 +1568,7 @@
         ]
       }
     ],
-    "question": "Comme la Cité de Sang : le plus proche de ce bâtiment dans sa colonne, allié ou adverse. Faut-il ne viser que l'adversaire ?"
+    "reponse": "Julian, 15/12/2026 : c'est bien le premier pion ou Empereur de la colonne, allié compris ; il faut écarter ses propres pions pour toucher l'adversaire."
   },
   "hera-sangsue-geante": {
     "statut": "a_relire",

@@ -8,11 +8,11 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 
 | | Cartes | Implémentées | Testées | Test en attente |
 | --- | --- | --- | --- | --- |
-| Vague 1 | 136 | 136 | 136 | 0 |
-| Vague 2 | 71 | 71 | 71 | 0 |
-| Vague 3 | 72 | 72 | 72 | 0 |
-| Total | 279 | 279 | 279 | 0 |
-| Récompenses | 3 | 3 | 3 | 0 |
+| Vague 1 | 135 | 135 | 135 | 0 |
+| Vague 2 | 72 | 72 | 72 | 0 |
+| Vague 3 | 73 | 73 | 73 | 0 |
+| Total | 280 | 280 | 280 | 0 |
+| Récompenses | 2 | 2 | 2 | 0 |
 
 ## Universelles
 
@@ -74,7 +74,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Tour | `khim-tay-tour` | Commun | Pion | 1 | oui | testée |
 | Tour de passe-passe | `khim-tay-fil-du-destin` | Commun | Sort | 1 | oui | testée |
 | Tueur à gage | `khim-tay-chroniqueur` | Commun | Pion | 1 | oui | testée |
-| Zarenror’Rith | `khim-tay-zarenror-rith` | Commun | Pion | 1 | oui | testée |
 | Amon Akar | `khim-tay-chevalier-des-ombres` | Rare | Pion | 2 | oui | testée |
 | Bénédiction Zal'Dry | `khim-tay-effacement` | Rare | Sort | 2 | oui | testée |
 | Cité des corbeaux | `khim-tay-archives-de-naa-dry` | Rare | Bâtiment | 2 | oui | testée |
@@ -88,6 +87,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Interdit | `khim-tay-interdit` | Rare | Sort | 2 | oui | testée |
 | Kal'Go | `khim-tay-douaniere-de-naa-dry` | Rare | Pion | 2 | oui | testée |
 | Loup Le Baud | `khim-tay-lame-furtive` | Rare | Pion | 2 | oui | testée |
+| Mère pondeuse | `khim-tay-mere-pondeuse` | Rare | Pion | 2 | oui | testée |
 | Muraille noire | `khim-tay-observatoire-de-khim-tay` | Rare | Bâtiment | 2 | oui | testée |
 | Ruth | `khim-tay-premiere-epee-de-naa-dry` | Rare | Pion | 2 | oui | testée |
 | Sirius Brimstone | `khim-tay-colosse-de-l-oracle` | Rare | Pion | 2 | oui | testée |
@@ -115,6 +115,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Saa Vie | `khim-tay-saa-vie` | Épique | Pion | 3 | oui | testée |
 | Sarar | `khim-tay-sarar` | Épique | Pion | 3 | oui | testée |
 | Vérité | `khim-tay-verite-nue` | Épique | Sort | 3 | oui | testée |
+| Zarenror’Rith | `khim-tay-zarenror-rith` | Épique | Pion | 3 | oui | testée |
 
 ## Héra
 
@@ -322,6 +323,5 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 
 | Carte | Id | Rareté | Catégorie | Vague | Implémentée | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| Mère pondeuse | `recompense-mere-pondeuse` | Rare | Pion | — | oui | testée |
 | Isunis - La Darpha perdue | `recompense-isunis-la-darpha-perdue` | Épique | Sort | — | oui | testée |
 | La compagnie de la Rose Ardente | `recompense-la-compagnie-de-la-rose-ardente` | Épique | Sort | — | oui | testée |

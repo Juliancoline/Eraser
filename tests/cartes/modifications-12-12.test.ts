@@ -113,6 +113,18 @@ describe('Pioches : la carte du dessus de son deck', () => {
     expect(pion(e, cible.uid)!.pv).toBe(1);
   });
 
+  it('renanda-desespoir (Neona Raxh) : une carte détruite parce que la main est pleine ne compte pas comme piochée (Julian, 15/12/2026)', () => {
+    let e = positionConstruite('actifs');
+    const neona = poser(e, 'renanda-desespoir', 0, 2, 1);
+    const cible = poser(e, TEMOIN, 1, 5, 6);
+    fixerDeck(e, 0, ['renanda-chevalier']);
+    for (let i = 0; i < e.options.tailleMainMax; i++) donnerCarte(e, 0, 'renanda-archer');
+    e = activer(e, neona.uid);
+    expect(e.joueurs[0].cimetiere.map((c) => c.modele)).toContain('renanda-chevalier');
+    expect(pion(e, cible.uid)!.pv).toBe(2);
+    expect(e.decision).toBeNull();
+  });
+
   it('hera-fosse-aux-cadavres : produit des faveurs Héra ; actif, sacrifiez un pion allié pour piocher 1 carte', () => {
     let e = positionConstruite('actifs');
     const fosse = poserBatiment(e, 'hera-fosse-aux-cadavres', 0, 2);

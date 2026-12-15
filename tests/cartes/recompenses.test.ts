@@ -51,32 +51,4 @@ describe('Cartes Récompense', () => {
       expect(p.y).toBeLessThanOrEqual(1);
     }
   });
-
-  it('recompense-mere-pondeuse (Mère pondeuse) : pion, 7 faveurs Khim Tay ; actif, vos Araignées gagnent +1 ATK ; actif, invoquez 1 jeton Araignée sur votre zone de déploiement', () => {
-    const m = modele('recompense-mere-pondeuse');
-    expect(m).toMatchObject({ categorie: 'Pion', coutFaveurs: { khim_tay: 7 }, atk: 2, pv: 1 });
-    let e = positionVide('jeu');
-    const uid = donnerCarte(e, 0, m.id);
-    e.joueurs[0].faveurs.khim_tay = 6;
-    expect(() => appliquer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 3, y: 1 } })).toThrow(ErreurRegle);
-    e.joueurs[0].faveurs.khim_tay = 7;
-    e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 3, y: 1 } });
-    const mere = e.pions.find((p) => p.modele === m.id)!;
-    expect(mere).toMatchObject({ x: 3, y: 1, proprietaire: 0 });
-    const araignee = poser(e, 'jeton-araignee', 0, 5, 3);
-    const adverse = poser(e, 'jeton-araignee', 1, 5, 6);
-    e.phase = 'actifs';
-    const depart = structuredClone(e);
-
-    // Premier actif : vos Araignées, pas celles de l'adversaire ni la Mère pondeuse (qui n'est pas une Araignée).
-    e = jouer(e, { type: 'activer', joueur: 0, source: mere.uid, capacite: 0 });
-    expect([araignee, adverse].map((p) => pion(e, p.uid)!.atk)).toEqual([2, 1]);
-    expect(pion(e, mere.uid)!.atk).toBe(2);
-
-    // Second actif : un jeton Araignée sur une case libre de votre zone de déploiement.
-    e = jouer(depart, { type: 'activer', joueur: 0, source: mere.uid, capacite: 1 });
-    expect(e.decision!.options.every((o) => 'case' in o && o.case.y <= 1)).toBe(true);
-    e = jouer(e, { type: 'choisir', joueur: 0, option: option(e, { case: { x: 0, y: 0 } }) });
-    expect(e.pions.filter((p) => p.modele === 'jeton-araignee' && p.proprietaire === 0).map((p) => `${p.x},${p.y}`).sort()).toEqual(['0,0', '5,3']);
-  });
 });

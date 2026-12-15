@@ -6,15 +6,15 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 
 | Deck | Cartes | Traduites | À relire | Effets spéciaux |
 | --- | --- | --- | --- | --- |
-| Khim Tay | 63 | 41 | 21 | 1 |
-| Héra | 59 | 39 | 17 | 3 |
+| Khim Tay | 64 | 42 | 21 | 1 |
+| Héra | 59 | 41 | 15 | 3 |
 | Filitus | 58 | 49 | 8 | 1 |
 | Renanda | 61 | 34 | 25 | 2 |
 | Universelles | 26 | 21 | 5 | 0 |
-| Récompenses | 3 | 1 | 2 | 0 |
-| Empereurs | 12 | 9 | 3 | 0 |
+| Récompenses | 2 | 0 | 2 | 0 |
+| Empereurs | 12 | 10 | 2 | 0 |
 | Jetons | 8 | 1 | 1 | 0 |
-| **Total** | **290** | **195** | **82** | **7** |
+| **Total** | **290** | **198** | **79** | **7** |
 
 Erreurs de vérification : 0. Textes modifiés depuis la traduction : 0.
 
@@ -100,8 +100,6 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Peut utiliser son actif une fois supplémentaire », « une case sur le plateau » : interprétation retenue : Umburz peut utiliser son actif deux fois par tour (la seconde ne compte pas dans la limite d'un actif de pion par tour) ; il infecte une case au choix, n'importe où sur le plateau (zones de déploiement comprises depuis le 13/12/2026).
 - **Usurpation** (Épique, Sort) — « Invoquez sur votre zone de déploiement une copie d'un de vos Empereurs, puis désignez en secret lequel de vos Empereurs est le vrai. »  
   Interprétation retenue : la copie reprend l'état actuel de l'Empereur copié (PV, bonus, mots-clés) et arrive sur une case libre de votre zone de déploiement ; puis vous désignez en secret, parmi tous vos Empereurs (copie comprise), lequel est le vrai. Votre adversaire ne voit pas ce choix ; si Vérité avait révélé le vrai, il ne le sait plus. Est-ce bien cela ?
-- **Cité de Sang** (Épique, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra. / Actif : infligez 5 dégâts au premier pion ou Empereur de la colonne de ce bâtiment. »  
-  « Le premier pion ou Empereur dans la colonne de ce bâtiment » : interprétation retenue, le plus proche de ce bâtiment dans sa colonne, allié ou adverse (comme le Bateau pirate, ce n'est pas un ciblage : Camouflage n'en protège pas). Faut-il ne viser que l'adversaire ?
 - **Ba'Hal - Traître Zal'Dry** (Rare, Pion) — « Actif : sacrifiez un de vos jetons Zal'Dry pour infliger 1 dégât à un Empereur adverse aléatoire. »  
   Le jeton Zal'Dry sacrifié inflige aussi, à sa mort, 1 dégât à un Empereur adverse aléatoire : avec l'actif, cela fait 2 dégâts (tirés séparément). Est-ce voulu ?
 - **Baiser d'Héra** (Rare, Sort) — « Infligez 3 dégâts à un de vos Empereurs pour éliminer un pion adverse. »  
@@ -110,8 +108,6 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Si votre faux Empereur est mort » : interprétation retenue, dès qu'un de vos Faux-Empereurs a été éliminé (même s'il vous en reste un autre après Usurpation), et jusqu'à la fin de la partie. Avec Eraserias, qui n'a pas de Faux-Empereur, Kysös n'a jamais le bonus.
 - **Mirenred - l'Opportunité** (Épique, Pion) — « Passif : chaque fois que vous piochez 1 carte, gagnez 1 faveur Héra. »  
   « Pour chaque carte piochée » : interprétation retenue, chaque carte que vous piochez (pioche du tour et effets), pas celles de l'adversaire. Est-ce bien cela ?
-- **Pluie de Sang** (Commun, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra. / Actif : infligez 1 dégât au premier pion ou Empereur de la colonne de ce bâtiment. »  
-  Comme la Cité de Sang : le plus proche de ce bâtiment dans sa colonne, allié ou adverse. Faut-il ne viser que l'adversaire ?
 - **Sangsue Géante** (Commun, Pion) — « Passif : Magnétique. / Passif : coûte 0 si un de vos Empereurs a subi des dégâts ce tour. »  
   « Si votre Empereur a subi des dégâts ce tour » : interprétation retenue, un de vos Empereurs (vrai ou faux) a subi des dégâts supérieurs à 0 pendant ce tour (le vôtre ou celui de l'adversaire, pour la carte jouée par un effet) ; la carte coûte alors 0. Est-ce bien cela ?
 - **Désespoir** (Épique, Pion) — « Passif : peut utiliser son actif autant de fois que vous voulez par tour. / Actif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK et +1 déplacement. »  
@@ -211,8 +207,6 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 
 - **Eraserias - Créateur de monde** (Épique, Empereur) — « Passif : Ancré. / Passif : ne peut ni attaquer ni se déplacer. Vous n'avez pas de Faux-Empereur. / Passif : quand cet Empereur atteint 50 PV, infligez 100 dégâts à tous les autres pions et aux Empereurs adverses. »  
   Eraserias n'a pas de Faux-Empereur : interprétation retenue, son joueur ne place qu'un Empereur (le vrai), et l'éliminer fait gagner. À 50 PV : 100 dégâts à tous les pions des deux camps et aux Empereurs adverses, une seule fois. Est-ce bien cela ?
-- **Héra, la Jouissance et le Souffrance** (Épique, Empereur) — « Passif : chaque fois que cet Empereur subit des dégâts, piochez 1 carte par dégât subi. »  
-  « Pour chaque dégât subi, piochez une carte » : interprétation retenue : une carte par point de dégât réellement subi (3 dégâts : 3 cartes), après Bouclier et Blindé ; elles viennent de votre deck, avec Voyance s'il y en a une. Ou bien une seule carte par coup reçu ?
 - **Khim Tay, la Vie et la Mort** (Épique, Empereur) — « Passif : ses attaques peuvent viser un de vos pions blessés ; elles le soignent au lieu de le blesser. »  
   « Ses attaques soignent les pions alliés » : interprétation retenue : cet Empereur peut attaquer un de vos pions blessés à sa portée ; l'attaque le soigne d'autant que son ATK (sans dépasser ses PV maximum) au lieu de le blesser, sans Riposte. Un Empereur ne se soigne pas ainsi. Faut-il plutôt que chacune de ses attaques sur un adversaire soigne aussi vos pions (lesquels, de combien) ?
 

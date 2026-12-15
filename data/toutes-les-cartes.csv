@@ -87,8 +87,10 @@ khim-tay-meaver-sal;Khim Tay;Meaver’Sal;Épique;Pion;0;;3;3;1 D;4 D;"Passif : 
 Actif : invoquez 2 jetons Tombe sur votre zone de déploiement.";Dieu;;Khim Tay;1;Nouvelle;;;
 khim-tay-soldat-reanime;Khim Tay;Tireur réanimé;Rare;Pion;0;;2;1;1 H V;4 H V;Passif : ce pion a +1 ATK par jeton Tombe que vous avez en jeu.;Humain, Archée;;Khim Tay;2;Nouvelle;;;
 khim-tay-tiseuse-de-toile;Khim Tay;Tiseuse de toile;Rare;Pion;0;;3;2;4 H V;1 H V;Passif : vos pions Araignée ont Vol.;Bête, Araignée;;Khim Tay;2;Nouvelle;;;
-khim-tay-zarenror-rith;Khim Tay;Zarenror’Rith;Commun;Pion;0;;5;3;L;L;"Passif : Bouclier.
-Actif : appliquez Ciel cendré sur 3 cases.";Dieu;;Khim Tay;3;Nouvelle;;;
+khim-tay-zarenror-rith;Khim Tay;Zarenror’Rith;Épique;Pion;0;;5;3;L;L;"Passif : Bouclier.
+Actif : appliquez Ciel cendré sur 3 cases.";Dieu;;Khim Tay;1;Nouvelle;;;
+khim-tay-mere-pondeuse;Khim Tay;Mère pondeuse;Rare;Pion;0;;2;1;4 H V;1 H V;"Actif : vos pions Araignée gagnent +1 ATK.
+Actif : invoquez 1 jeton Araignée sur votre zone de déploiement.";;;Khim Tay;2;Nouvelle;"Créée dans l'atelier le 14/12/2026 comme carte Récompense ; c'est une carte du deck Khim Tay (Julian, 15/12/2026).";;
 hera-chevalier;Héra;Cavalier Rouge;Commun;Pion;0;4;2;4;3 H V;1 H V;Passif : vos autres pions et Empereurs ont +1 ATK.;Corrompu, Chevalier;Chevalier;Héra;3;Précisé;;;
 hera-guerrier;Héra;Zal'Dry infecté;Commun;Pion;0;1;4;3;2 H V;1 H V;Passif : à sa mort, sa case devient infectée.;Zal'Dry, Corrompu, Guerrier;Guerrier;Héra;3;Repris;;;
 hera-archer;Héra;Archer;Commun;Pion;0;1;2;1;1 H V;2-4 H V;Passif : Explosif.;Corrompu, Archer;Bombardier;Héra;3;Repris;Explosif touche aussi vos propres pions voisins de la cible.;;

@@ -237,7 +237,7 @@ describe('Empereurs du 13/12/2026', () => {
     expect(pion(f, g.uid)!.pv).toBe(5);
   });
 
-  it('empereur-hera (Héra) : chaque fois qu\'elle subit des dégâts, piochez 1 carte par dégât subi', () => {
+  it('empereur-hera (Héra) : chaque fois qu\'elle subit des dégâts, piochez 1 carte (une par coup, pas par point de dégât : Julian, 15/12/2026)', () => {
     let e = positionVide('combat');
     const h = empereur(e, 0, 'empereur-hera', 3, 3);
     expect(h).toMatchObject({ atk: 1, pv: 8 });
@@ -246,7 +246,7 @@ describe('Empereurs du 13/12/2026', () => {
     e = frapper(e, h.uid, 3, 4, 3);
     if (e.decision) e = choisir(e, 0, 0, 0);
     expect(pion(e, h.uid)!.pv).toBe(5);
-    expect(e.joueurs[0].main).toHaveLength(main + 3);
+    expect(e.joueurs[0].main).toHaveLength(main + 1);
   });
 
   it('empereur-khim-tay (Khim Tay) : ses attaques peuvent viser un de vos pions blessés, et le soignent', () => {

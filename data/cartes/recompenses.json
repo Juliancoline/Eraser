@@ -52,28 +52,5 @@
     "exemplaires": 0,
     "statut": "Nouvelle",
     "note": ""
-  },
-  {
-    "id": "recompense-mere-pondeuse",
-    "nom": "Mère pondeuse",
-    "deck": "Khim Tay",
-    "rarete": "Rare",
-    "categorie": "Pion",
-    "cout_dollars": 0,
-    "cout_faveurs": {
-      "khim_tay": 7
-    },
-    "cout_faveurs_texte": "",
-    "atk": 2,
-    "pv": 1,
-    "deplacement": "4 H V",
-    "portee": "1 H V",
-    "effet": "Actif : vos pions Araignée gagnent +1 ATK.\nActif : invoquez 1 jeton Araignée sur votre zone de déploiement.",
-    "types": [],
-    "archetype": null,
-    "decks": [],
-    "exemplaires": 0,
-    "statut": "Nouvelle",
-    "note": ""
   }
 ]

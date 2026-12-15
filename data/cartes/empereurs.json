@@ -133,7 +133,7 @@
     "pv": 8,
     "deplacement": "1 H V D",
     "portee": "1 H V D",
-    "effet": "Passif : chaque fois que cet Empereur subit des dégâts, piochez 1 carte par dégât subi.",
+    "effet": "Passif : chaque fois que cet Empereur subit des dégâts, piochez 1 carte.",
     "types": [
       "Empereur",
       "Dieu",
