@@ -201,7 +201,8 @@ function connecter(s: Session): void {
   history.replaceState(null, '', `?partie=${s.code}`);
   source?.close();
   source = new EventSource(`/api/parties/${s.code}/flux${s.jeton ? `?jeton=${s.jeton}` : ''}`);
-  source.onmessage = (ev) => recevoir(JSON.parse(ev.data));
+  viderFileMessages();
+  source.onmessage = (ev) => recevoirEnFile(JSON.parse(ev.data));
   source.onerror = () => { if (message) rendre(); void verifierPartie(s); };
   rendre();
 }
@@ -211,6 +212,10 @@ type Intention = Action extends infer A ? (A extends Action ? Omit<A, 'joueur'> 
 
 /** Envoie une intention ; répond faux si elle est refusée (le refus est affiché). */
 async function envoyer(action: Intention): Promise<boolean> {
+  if (visee) {
+    if (action.type === 'choisir') return validerVisee(action.option);
+    annulerVisee(false);
+  }
   if (session?.local) return envoyerLocal(action);
   if (!session?.jeton) return false;
   try {
@@ -421,7 +426,45 @@ function noterEvenements(evenements: Evenement[], apres?: Situes): void {
   if (journal.length > 300) journal.splice(0, journal.length - 300);
 }
 
+/**
+ * Messages du serveur en attente : une action de l'adversaire (ou de l'Ordinateur) arrive souvent avant que la
+ * précédente ait fini de s'animer. Elle attend son tour, pour que chaque geste se voie en entier (demande de Julian du
+ * 15/12/2026 : « les animations que notre adversaire fait sont trop rapides »).
+ */
+const fileMessages: Message[] = [];
+let occupeJusqua = 0;
+let minuterieFile: ReturnType<typeof setTimeout> | undefined;
+
+function recevoirEnFile(m: Message): void {
+  if (m.initial) viderFileMessages();
+  fileMessages.push(m);
+  traiterFileMessages();
+}
+
+function viderFileMessages(): void {
+  visee = null;
+  choixDiffere = null;
+  fileMessages.length = 0;
+  occupeJusqua = 0;
+  clearTimeout(minuterieFile);
+}
+
+function traiterFileMessages(): void {
+  clearTimeout(minuterieFile);
+  while (fileMessages.length) {
+    const reste = occupeJusqua - performance.now();
+    if (reste > 0) { minuterieFile = setTimeout(traiterFileMessages, reste); return; }
+    recevoir(fileMessages.shift()!);
+  }
+}
+
 function recevoir(m: Message): void {
+  if (visee) {
+    // Un message sans action (discussion, chrono) garde la visée ; une action la fait tomber.
+    if (!m.initial && !m.vue.decision && m.vue.nombreActions === visee.nombreActions) { visee.reel = m; m = avecVisee(m, visee.decision); }
+    else visee = null;
+  }
+  rejouerChoixDiffere(m);
   chronoImpose = m.chrono ? { fin: Date.now() + m.chrono.restant, limite: m.chrono.limite, joueur: m.chrono.joueur, genre: m.chrono.genre, adverse: m.chrono.adverse } : null;
   recevoirDiscussion(m);
   if (m.initial) {
@@ -459,6 +502,8 @@ function recevoir(m: Message): void {
   outilsAnimation.vitesse = reglages().vitesseAnimations;
   const delaiMorts = avant ? animerChangements(app, avant, m.vue, m.evenements, pointDeVueRendu, outilsAnimation) : 0;
   animerMorts(morts, delaiMorts);
+  // Le message suivant attend la fin de ce que fait l'adversaire, plus une courte pause entre deux de ses actions.
+  if (avant && outilsAnimation.ralenti && m.evenements.length) occupeJusqua = performance.now() + (outilsAnimation.duree ?? 0) + 350;
 }
 
 /** Point de vue du dernier rendu : en partie sur cet écran, il change avec le joueur actif. */
@@ -466,6 +511,7 @@ let pointDeVueRendu: IdJoueur | null = null;
 
 const outilsAnimation = {
   ralenti: false,
+  duree: 0,
   vitesse: 1,
   /** Cartes posées en les glissant : leur jeton est déjà sur sa case, la carte ne vole pas de la main au plateau. */
   posees: new Set<string>(),
@@ -616,6 +662,7 @@ function oublierLieux(): void {
 /** Rejoue la partie action par action pour retrouver l'état et reconstruire le journal. */
 function demarrerLocal(s: SauvegardeLocale): void {
   source?.close();
+  viderFileMessages();
   journal.length = 0;
   oublierLieux();
   bilanLocal = bilanVide();
@@ -1780,7 +1827,7 @@ function rendreSurcouche(v: Vue): string {
     const origine = origineChoix(v, d);
     contenu = `<div class="draft choix-simple${carte ? ' avec-carte' : ''}">${carte}<div class="texte-du-choix"><span class="sur-titre">${estConfirmation(d) ? 'Effet facultatif' : 'Choix à faire'}</span><h2>${echapper(nomModele(d.modele))}</h2><p class="question">${echapper(question)}</p>${origine ? `<p class="meta">${origine}</p>` : ''}
       <div class="actions grands-choix">${boutonsDecision(d)}</div>
-      <div class="actions"><button class="bouton petit discret" data-action="masquer-surcouche">Voir le plateau</button></div></div></div>`;
+      <div class="actions">${visee ? BOUTON_ANNULER_VISEE : ''}<button class="bouton petit discret" data-action="masquer-surcouche">Voir le plateau</button></div></div></div>`;
   } else if (moi !== null && !d && v.phase === 'production' && v.joueurActif === moi) {
     cle = `production:${v.nombreActions}`;
     contenu = `<div class="draft choix-simple"><span class="sur-titre">Tour ${v.tour} · début du tour</span><h2>Production</h2><p>Choisissez les faveurs produites par chaque bâtiment.</p>
@@ -1800,6 +1847,9 @@ function rendreSurcouche(v: Vue): string {
   if (!contenu || surcoucheMasquee) return '';
   return `<div class="surcouche${cle === 'fin' ? ' surcouche-fin' : ''}">${contenu}</div>`;
 }
+
+/** Pendant la visée d'un actif : le quitter sans rien dépenser (comme le clic droit ou Échap). */
+const BOUTON_ANNULER_VISEE = '<button class="bouton petit discret" data-action="annuler-visee" data-info="Rien n\'est encore parti : l\'actif n\'est ni payé ni utilisé. Clic droit ou Échap font de même.">Annuler l\'actif (clic droit)</button>';
 
 /** Le choix porte-t-il sur des éléments du plateau (pions, bâtiments, cases) ? */
 function decisionSurPlateau(d: Decision): boolean {
@@ -1822,6 +1872,7 @@ function rendreBandeau(v: Vue): string {
     const autres = d.options.map((o, i) => ({ o, i })).filter(({ o }) => !('pion' in o || 'batiment' in o || 'case' in o || 'carte' in o))
       .map(({ o, i }) => `<button class="bouton" data-action="choisir" data-index="${i}">${echapper(texteOption(o))}</button>`);
     if (d.facultatif) autres.push(boutonRefus(d));
+    if (visee) autres.push(BOUTON_ANNULER_VISEE);
     const origine = origineChoix(v, d);
     return bandeau(echapper(nomModele(d.modele)), `${echapper(d.consigne)} <em>Cliquez sur le plateau un des éléments entourés d'or.</em>${origine ? ` <small class="origine-choix">${origine} Il est entouré d'or ; survolez une cible, un filet part de lui.</small>` : ''}`, autres.join(''));
   }
@@ -1904,6 +1955,7 @@ function rendreDetail(v: Vue): string {
     const autres = d.options.map((o, i) => ({ o, i })).filter(({ o }) => !('pion' in o || 'batiment' in o || 'case' in o || 'carte' in o))
       .map(({ o, i }) => `<button class="bouton petit" data-action="choisir" data-index="${i}">${echapper(texteOption(o))}</button>`);
     if (d.facultatif) autres.push(boutonRefus(d, true));
+    if (visee) autres.push(BOUTON_ANNULER_VISEE);
     const places = d.poses?.length ? `<p class="meta">Déjà placé${d.poses.length > 1 ? 's' : ''} : ${d.poses.map((z) => nomCase(z.case)).join(', ')}.</p>` : '';
     if (m) carte = carteHtml(ficheModele(m), { largeur: '100%', classes: ['lue'] });
     sous = `<div class="consigne-choix"><span class="sur-titre">Choix à faire${m ? '' : ` · ${echapper(nomModele(d.modele))}`}</span>
@@ -2353,12 +2405,83 @@ function activerParDoubleClic(v: Vue, objet: { type: 'pion' | 'batiment'; uid: s
   const dispo = etats.filter((x) => x.etat === 'disponible');
   if (dispo.length === 1) {
     const d = dispo[0]!.donnees as { uid: string; index: number };
-    rendre();
-    return void envoyer({ type: 'activer', source: d.uid, capacite: d.index });
+    return demanderActif(d.uid, d.index);
   }
   if (dispo.length > 1) notifier('Plusieurs actifs : choisissez lequel sous sa carte, à gauche.');
   else if (etats.length) notifier(`Actif indisponible : ${etats[0]!.mention ?? 'pas maintenant'}`);
   rendre();
+}
+
+/**
+ * Visée d'un actif (demande de Julian du 15/12/2026 : « on ne peut plus faire demi-tour ; un clic droit devrait nous
+ * en faire partir »). Un actif qui demande d'abord une cible n'est pas envoyé tout de suite : son essai sur une copie
+ * de l'état visible donne le choix à faire, que l'interface montre comme un vrai choix. Clic droit, Échap ou
+ * « Annuler » : rien n'est parti, rien n'est payé. La cible choisie : l'actif part, puis la même cible est choisie
+ * dès que le serveur pose la question (sinon, le joueur la choisit lui-même). Les choix suivants, s'il y en a, se
+ * font comme avant : l'actif est alors engagé.
+ */
+let visee: { source: string; capacite: number; decision: Decision; nombreActions: number; reel: Message } | null = null;
+/** Cible choisie pendant la visée, à donner au serveur dès qu'il pose la question (après l'action numéro `apres`). */
+let choixDiffere: { option: OptionDecision | -1; apres: number } | null = null;
+
+const avecVisee = (m: Message, d: Decision): Message => ({ ...m, vue: { ...m.vue, decision: d } });
+
+function demanderActif(uid: string, index: number): void {
+  const v = message!.vue;
+  const moi = session?.joueur;
+  const e = etatVue(v);
+  const o = e.pions.find((x) => x.uid === uid) ?? e.batiments.find((x) => x.uid === uid);
+  const cap = o ? capacitesDe(e, o).filter((c) => c.declencheur === 'actif')[index] : undefined;
+  let d: Decision | null = null;
+  // Ce que la vue ne sait pas (cartes des decks, main adverse, hasard) fausserait l'essai : l'actif part directement.
+  if (cap && moi !== null && moi !== undefined && !DEPEND_DU_CACHE.test(JSON.stringify(cap.effets))) {
+    try {
+      const r = appliquer(e, { type: 'activer', joueur: moi, source: uid, capacite: index });
+      const q = r.etat.decision;
+      if (q && q.joueur === moi && !q.cartes?.length && !q.options.some((x) => 'carte' in x)) d = { ...q, source: q.source ?? uid };
+    } catch { d = null; }
+  }
+  if (!d) { rendre(); return void envoyer({ type: 'activer', source: uid, capacite: index }); }
+  visee = { source: uid, capacite: index, decision: d, nombreActions: v.nombreActions, reel: message! };
+  message = avecVisee(message!, d);
+  rendre();
+}
+
+/** Quitte la visée sans rien envoyer. */
+function annulerVisee(dire = true): boolean {
+  if (!visee) return false;
+  message = visee.reel;
+  visee = null;
+  if (dire) notifier('Actif annulé : rien n\'a été dépensé.');
+  rendre();
+  return true;
+}
+
+/** Cible choisie pendant la visée : l'actif part, la cible suivra (rejouerChoixDiffere). */
+async function validerVisee(option: number): Promise<boolean> {
+  const vi = visee!;
+  const choisi = option === -1 ? -1 : vi.decision.options[option];
+  message = vi.reel;
+  visee = null;
+  if (choisi === undefined) { rendre(); return false; }
+  choixDiffere = { option: choisi, apres: vi.nombreActions };
+  rendre();
+  const ok = await envoyer({ type: 'activer', source: vi.source, capacite: vi.capacite });
+  if (!ok) choixDiffere = null;
+  return ok;
+}
+
+/** Le serveur pose la question de l'actif qui vient de partir : on lui donne la cible déjà choisie, si elle y est. */
+function rejouerChoixDiffere(m: Message): void {
+  const c = choixDiffere;
+  if (!c || m.initial || m.vue.nombreActions <= c.apres) return;
+  choixDiffere = null;
+  const d = m.vue.decision;
+  if (!d || m.vue.nombreActions !== c.apres + 1) return;
+  const cle = JSON.stringify(c.option);
+  const i = c.option === -1 ? (d.facultatif ? -1 : null) : d.options.findIndex((o) => JSON.stringify(o) === cle);
+  if (i === null || i < -1) return;
+  setTimeout(() => void envoyer({ type: 'choisir', option: i }), 0);
 }
 
 function cliquerEmplacement(j: IdJoueur, colonne: number): void {
@@ -2403,7 +2526,7 @@ let finAConfirmer = false;
 
 /** Quitte la partie affichée et revient au menu principal. */
 function quitterPartie(): void {
-  source?.close(); source = null;
+  source?.close(); source = null; viderFileMessages();
   session = null; message = null; etatLocal = null; journal.length = 0;
   salonOuvert = false; salonAuRetour = false; panneau = null; selection = null; bacPose = false;
   chronoImpose = null; abandonAConfirmer = false;
@@ -2579,7 +2702,8 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
       if (selection?.type === 'carte') envoyer({ type: 'jouer_carte', carte: selection.uid, ...xSiBesoin(selection.uid) });
       return;
     case 'ameliorer': return void envoyer({ type: 'ameliorer', batiment: d.uid! });
-    case 'activer': return void envoyer({ type: 'activer', source: d.uid!, capacite: Number(d.index ?? 0) });
+    case 'activer': return demanderActif(d.uid!, Number(d.index ?? 0));
+    case 'annuler-visee': annulerVisee(); return;
     case 'choisir': return void envoyer({ type: 'choisir', option: Number(d.index) });
     case 'selectionner': {
       const v = message!.vue;
@@ -2974,6 +3098,7 @@ document.addEventListener('keydown', (ev) => {
   if (!session && toucheBoutique(ev)) return;
   if (ev.key === 'Escape' && panneau) { panneau = null; rendre(); return; }
   if (ev.key === 'Escape' && glisse?.actif) { lacherGlisse(null); return; }
+  if (ev.key === 'Escape' && visee) { annulerVisee(); return; }
   if (ev.key === 'Escape' && selection && session) { selection = null; rendre(); return; }
   if (!session) return;
   if (ev.key === '+' || ev.key === '=') zoomer(1);
@@ -2982,6 +3107,10 @@ document.addEventListener('keydown', (ev) => {
 
 /** Clic droit sur une carte, un pion ou un bâtiment : la carte en grand. */
 app.addEventListener('contextmenu', (ev) => {
+  // Clic droit : on renonce à ce qu'on était en train de viser (actif, pose d'une carte), sans rien dépenser.
+  if (visee) { ev.preventDefault(); annulerVisee(); return; }
+  if (glisse?.actif) { ev.preventDefault(); lacherGlisse(null); return; }
+  if (selection?.type === 'carte' && session && !(ev.target as HTMLElement).closest('.carte-jeu')) { ev.preventDefault(); selection = null; rendre(); return; }
   const el = (ev.target as HTMLElement).closest<HTMLElement>('.carte-jeu, .pion[data-uid], [data-apercu]');
   if (!el) return;
   ev.preventDefault();

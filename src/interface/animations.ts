@@ -30,6 +30,8 @@ export interface OutilsAnimation {
   legende: (joueur: IdJoueur, categorie: string) => string;
   /** Réglage du joueur : multiplicateur de la durée des animations ; 0 les coupe. */
   vitesse?: number;
+  /** Écrit par animerChangements : durée (ms) des animations qu'il vient de lancer, pour attendre leur fin avant la suite. */
+  duree?: number;
   /** Cartes posées en les glissant sur le plateau : leur jeton est déjà à sa place, la carte ne vole pas. */
   posees?: Set<string>;
   /** Légende d'une carte détruite parce que la main de son joueur est pleine. */
@@ -38,7 +40,7 @@ export interface OutilsAnimation {
 
 /** Facteur de durée des animations en cours : 1 pour ses propres actions, plus lent pour celles de l'adversaire. */
 let lent = 1;
-const RALENTI = 1.8;
+const RALENTI = 2.2;
 const d = (ms: number) => ms * lent;
 
 export const mouvementReduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -156,6 +158,7 @@ const signe = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
  * pour qu'un pion meure après le coup qui l'achève.
  */
 export function animerChangements(app: HTMLElement, avant: Instantane | null, vue: Vue, evenements: Evenement[], pointDeVue: IdJoueur | null, outils: OutilsAnimation): number {
+  outils.duree = 0;
   if (mouvementReduit() || outils.vitesse === 0) { outils.posees?.clear(); return 0; }
   lent = (outils.ralenti ? RALENTI : 1) * (outils.vitesse ?? 1);
   const memeEcran = !!avant && avant.pointDeVue === pointDeVue;
@@ -427,6 +430,8 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
     if (quand <= 0) f();
     else setTimeout(f, quand);
   }
+  // Fin du dernier geste lancé (le dernier élan dure un peu plus que le pas du plan), ou des éliminations.
+  outils.duree = Math.max(t + d(220), mort + (mort ? 900 : 0));
   return mort;
 }
 
