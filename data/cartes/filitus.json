@@ -1443,8 +1443,10 @@
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Sort",
-    "cout_dollars": 8,
-    "cout_faveurs": {},
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "filitus": 8
+    },
     "cout_faveurs_texte": "",
     "atk": null,
     "pv": null,

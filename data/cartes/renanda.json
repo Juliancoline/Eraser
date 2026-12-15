@@ -1125,14 +1125,14 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "renanda": 5
+      "renanda": 10
     },
     "cout_faveurs_texte": "5",
     "atk": 0,
     "pv": 8,
     "deplacement": 0,
     "portee": 0,
-    "effet": "Passif : Ancré, Blindé.\nPassif : un pion repoussé contre ce pion subit 30 dégâts.",
+    "effet": "Passif : Ancré, Blindé.\nPassif : un pion ou Empereur repoussé contre ce pion subit 30 dégâts.",
     "types": [
       "Pion bâtiment"
     ],

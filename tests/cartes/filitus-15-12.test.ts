@@ -172,11 +172,12 @@ describe('Filitus : cartes du 15/12/2026', () => {
     const adverse = poser(e, ARBRE, 1, 4, 6);
     const autre = poser(e, TEMOIN, 0, 7, 0);
     const uid = donnerCarte(e, 0, 'filitus-marche-de-la-foret');
-    expect(modele('filitus-marche-de-la-foret')).toMatchObject({ coutDollars: 8, coutFaveurs: {} });
-    e.joueurs[0].dollars = 8;
+    // Julian, 15/12/2026 : 8 faveurs Filitus (et non 8 PO).
+    expect(modele('filitus-marche-de-la-foret')).toMatchObject({ coutDollars: 0, coutFaveurs: { filitus: 8 } });
+    e.joueurs[0].faveurs.filitus = 8;
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
     expect(e.decision).toBeNull();
-    expect(e.joueurs[0].dollars).toBe(0);
+    expect(e.joueurs[0].faveurs.filitus).toBe(0);
     for (const [p, x, y] of [[a1, 2, 3], [a2, 5, 1]] as const) {
       expect(pion(e, p.uid)).toMatchObject({ modele: DRYADE, x, y, atk: 2, pv: 5, pvMax: 5 });
       expect(pion(e, p.uid)!.motsCles).toContain('Rapide');

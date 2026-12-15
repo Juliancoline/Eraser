@@ -9,12 +9,12 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 | Khim Tay | 64 | 42 | 21 | 1 |
 | Héra | 59 | 41 | 15 | 3 |
 | Filitus | 58 | 49 | 8 | 1 |
-| Renanda | 61 | 34 | 25 | 2 |
+| Renanda | 61 | 35 | 24 | 2 |
 | Universelles | 26 | 21 | 5 | 0 |
 | Récompenses | 2 | 0 | 2 | 0 |
 | Empereurs | 12 | 10 | 2 | 0 |
 | Jetons | 8 | 1 | 1 | 0 |
-| **Total** | **290** | **198** | **79** | **7** |
+| **Total** | **290** | **199** | **78** | **7** |
 
 Erreurs de vérification : 0. Textes modifiés depuis la traduction : 0.
 
@@ -110,7 +110,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Pour chaque carte piochée » : interprétation retenue, chaque carte que vous piochez (pioche du tour et effets), pas celles de l'adversaire. Est-ce bien cela ?
 - **Sangsue Géante** (Commun, Pion) — « Passif : Magnétique. / Passif : coûte 0 si un de vos Empereurs a subi des dégâts ce tour. »  
   « Si votre Empereur a subi des dégâts ce tour » : interprétation retenue, un de vos Empereurs (vrai ou faux) a subi des dégâts supérieurs à 0 pendant ce tour (le vôtre ou celui de l'adversaire, pour la carte jouée par un effet) ; la carte coûte alors 0. Est-ce bien cela ?
-- **Désespoir** (Épique, Pion) — « Passif : peut utiliser son actif autant de fois que vous voulez par tour. / Actif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK et +1 déplacement. »  
+- **Destruction** (Épique, Pion) — « Passif : peut utiliser son actif autant de fois que vous voulez par tour. / Actif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK et +1 déplacement. »  
   Interprétation retenue : l'actif sacrifie un autre de vos pions (jetons compris) ; les bonus sont permanents ; seule la première utilisation compte dans la limite d'un actif de pion par tour. Deux cartes s'appellent maintenant « Désespoir » (celle-ci, d'Héra, et celle de Renanda) : faut-il renommer l'une d'elles ?
 
 ### Filitus
@@ -164,8 +164,6 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Au début de votre deuxième prochain tour » : interprétation retenue, son propriétaire gagne au début du deuxième de ses tours qui suivent l'arrivée de Désespoir (pas le prochain, celui d'après), si Désespoir est encore sur le plateau et n'a pas été réduit au silence. L'adversaire a donc deux tours pour l'éliminer. Pris par Possession, il compte ses tours depuis la prise (audit du 13/12/2026).
 - **Rotas Qhat** (Épique, Pion) — « Passif : Blindé. / Passif : chaque fois qu'un Empereur adverse se déplace, ce pion avance de 1 case vers lui. »  
   « Avance d'une case pour chaque déplacement des Empereurs adverses » : interprétation retenue : chaque fois qu'un Empereur adverse se déplace (par son joueur ou par un effet, même pendant votre tour), Rotas Qhat avance de 1 case vers lui, en ligne droite ou en diagonale, s'il n'est pas bloqué. Faut-il plutôt avancer vers le camp adverse ?
-- **Gouffre de la mer** (Épique, Pion) — « Passif : Ancré, Blindé. / Passif : un pion repoussé contre ce pion subit 30 dégâts. »  
-  « Les pions poussés sur le Gouffre de la mer subissent 30 dégâts » : interprétation retenue, un pion repoussé qui bute contre le Gouffre (poussée bloquée) subit 30 dégâts au lieu des dégâts ordinaires de la poussée bloquée ; le Gouffre, lui, subit les dégâts ordinaires du pion qui l'arrête. Est-ce bien cela ?
 - **Errol** (Rare, Pion) — « Passif : peut utiliser son actif 2 fois par tour. / Actif : posez 1 piège Bombe. »  
   « Peut utiliser son actif une fois supplémentaire » : interprétation retenue : Errol peut utiliser son actif deux fois par tour, et sa seconde utilisation ne compte pas dans la limite d'un actif de pion par tour. Le texte ne dit plus où va le piège : sur une case libre au choix, n'importe où sur le plateau (zones de déploiement comprises depuis le 13/12/2026).
 - **Polythéiste** (Épique, Sort) — « Piochez 1 carte de chaque divinité de votre deck. »  
@@ -298,7 +296,7 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
   **Réponse de Julian :** Des jetons neufs (statistiques de base), autant qu'il y a de place (arrondi à l'inférieur).
 - **Marche de la forêt** (Épique, Sort) — « Transformez tous vos jetons Arbre en jetons Dryade. Vos jetons Dryade gagnent Rapide. »  
   Interprétation retenue : chaque Arbre devient un jeton Dryade neuf sur sa case (5 PV), sans mourir ; puis toutes vos Dryades en jeu gagnent Rapide pour toujours (pas celles qui arriveront ensuite).
-  **Réponse de Julian :** Julian, 15/12/2026 : la carte coûte bien 8 PO.
+  **Réponse de Julian :** Julian, 15/12/2026 : la carte coûte 8 faveurs Filitus (et non 8 PO).
 
 ### Renanda
 

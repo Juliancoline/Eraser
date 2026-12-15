@@ -168,7 +168,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Traqueur de la meute | `hera-traqueur-de-la-meute` | Rare | Pion | 2 | oui | testée |
 | Cité de Sang | `hera-gibet-des-rois` | Épique | Bâtiment | 3 | oui | testée |
 | Deonna - L'équilibre et le Chaos | `empereur-deonna-l-equilibre-et-le-chaos` | Épique | Empereur | 3 | oui | testée |
-| Désespoir | `hera-unathamas` | Épique | Pion | 3 | oui | testée |
+| Destruction | `hera-unathamas` | Épique | Pion | 3 | oui | testée |
 | Échange des âmes | `hera-echange-des-ames` | Épique | Sort | 3 | oui | testée |
 | Éveil des pierres | `hera-eveil-des-pierres` | Épique | Sort | 3 | oui | testée |
 | Grande peste | `hera-grande-peste` | Épique | Sort | 3 | oui | testée |

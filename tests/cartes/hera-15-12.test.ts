@@ -257,7 +257,7 @@ describe('Pions d\'Héra créés ou refaits le 15/12/2026', () => {
     expect(sangsue.motsCles).toContain('Magnétique');
   });
 
-  it('hera-unathamas (Désespoir d\'Héra) : actif, sacrifiez un autre pion allié, ce pion gagne +1 ATK et +1 déplacement, autant de fois que voulu', () => {
+  it('hera-unathamas (Destruction, ex-Désespoir d\'Héra) : actif, sacrifiez un autre pion allié, ce pion gagne +1 ATK et +1 déplacement, autant de fois que voulu', () => {
     const e = positionVide('actifs');
     expect(coutCarte(e, 0, { uid: 'x', modele: 'hera-unathamas' }).faveurs).toEqual({ filitus: 7, hera: 7 });
     const u = poser(e, 'hera-unathamas', 0, 3, 2);

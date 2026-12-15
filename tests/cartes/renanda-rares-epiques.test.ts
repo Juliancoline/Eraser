@@ -8,7 +8,7 @@ import {
 import { evenementsPour, vuePour } from '../../src/moteur/vue.ts';
 import { DECKS, ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Case, Etat, IdJoueur, Phase } from '../../src/moteur/types.ts';
-import { choisir, donnerCarte, fixerStats, jouer, option, pion, poser, poserBatiment, positionVide, TEMOIN } from '../aide.ts';
+import { appliquerEffets, choisir, donnerCarte, fixerStats, jouer, option, pion, poser, poserBatiment, positionVide, TEMOIN } from '../aide.ts';
 
 /** Fait avancer la partie (pioche, production, passer) jusqu'à la phase demandée du joueur demandé. */
 function jusqua(e: Etat, phase: Phase, joueur: IdJoueur): Etat {
@@ -510,7 +510,8 @@ describe('Renanda : cartes épiques', () => {
     expect(pion(b, r2.uid)!.pv).toBe(4);
   });
 
-  it('renanda-archiviste-chrono (Gouffre de la mer) : Ancré, Blindé ; un pion repoussé contre lui subit 30 dégâts', () => {
+  it('renanda-archiviste-chrono (Gouffre de la mer) : 10 faveurs Renanda ; Ancré, Blindé ; un pion ou Empereur repoussé contre lui subit 30 dégâts', () => {
+    expect(modele('renanda-archiviste-chrono').coutFaveurs).toEqual({ renanda: 10 });
     let e = positionVide('jeu');
     const gouffre = poser(e, 'renanda-archiviste-chrono', 0, 3, 4);
     expect(gouffre).toMatchObject({ atk: 0, pv: 8, motsCles: ['Ancré', 'Blindé'] });
@@ -535,6 +536,16 @@ describe('Renanda : cartes épiques', () => {
     b.joueurActif = 1;
     b = jouer(b, { type: 'attaquer', joueur: 1, pion: attaquant.uid, cible: { pion: g2.uid } });
     expect(pion(b, g2.uid)!.pv).toBe(7);
+
+    // Julian, 15/12/2026 : un Empereur repoussé contre le Gouffre subit aussi les 30 dégâts.
+    let c = positionVide('combat');
+    const g3 = poser(c, 'renanda-archiviste-chrono', 0, 3, 4);
+    const emp = poser(c, 'empereur', 1, 3, 3, 'faux');
+    fixerStats(c, emp, { pv: 40 });
+    const pousseur = poser(c, TEMOIN, 0, 3, 2);
+    c = appliquerEffets(c, 0, [{ brique: 'repousser', cible: { qui: 'tous', objet: 'pion_ou_empereur', camp: 'adverse' }, cases: 1 }], pion(c, pousseur.uid)!).etat;
+    expect(pion(c, emp.uid)).toMatchObject({ x: 3, y: 3, pv: 10 });
+    expect(pion(c, g3.uid)!.pv).toBe(8); // 1 case manquante : le Gouffre subit 1 - 1 = 0 dégât
   });
 
   it('renanda-leviathan-d-acier (Ödos - Père des titans) : un seul actif, tous vos pions avancent d\'une case et tous les pions adverses reculent d\'une case', () => {

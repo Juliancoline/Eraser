@@ -1064,8 +1064,8 @@
     ]
   },
   "renanda-archiviste-chrono": {
-    "statut": "a_relire",
-    "empreinte": "3e99777e",
+    "statut": "traduite",
+    "empreinte": "4addfef5",
     "mots_cles": [
       "Ancré",
       "Blindé"
@@ -1081,7 +1081,7 @@
         ]
       }
     ],
-    "question": "« Les pions poussés sur le Gouffre de la mer subissent 30 dégâts » : interprétation retenue, un pion repoussé qui bute contre le Gouffre (poussée bloquée) subit 30 dégâts au lieu des dégâts ordinaires de la poussée bloquée ; le Gouffre, lui, subit les dégâts ordinaires du pion qui l'arrête. Est-ce bien cela ?"
+    "reponse": "Julian, 15/12/2026 : un pion ou un Empereur repoussé contre le Gouffre subit 30 dégâts (au lieu des dégâts ordinaires de la poussée bloquée) ; le Gouffre, lui, subit les dégâts ordinaires. Coût porté à 10 faveurs Renanda pour l'équilibrer."
   },
   "renanda-leviathan-d-acier": {
     "statut": "traduite",
