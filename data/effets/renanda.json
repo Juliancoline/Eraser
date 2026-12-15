@@ -23,7 +23,7 @@
   },
   "renanda-guerrier": {
     "statut": "a_relire",
-    "empreinte": "b50eec6a",
+    "empreinte": "35525b51",
     "question": "« Sur sa case souhaitée » : interprétation retenue (choix par défaut annoncé) : à la mort du Roublard, son propriétaire pose un piège Bombe sur la case libre de son choix, n'importe où sur le plateau (la case où il est mort comprise ; zones de déploiement comprises depuis le 13/12/2026). Est-ce bien cela, ou seulement la case où il est mort ?",
     "mots_cles": [],
     "capacites": [
@@ -41,7 +41,7 @@
   },
   "renanda-archer": {
     "statut": "a_relire",
-    "empreinte": "b9531391",
+    "empreinte": "12d9f0d4",
     "question": "Avec Double attaque, peut-il attaquer, se déplacer d'une case, puis attaquer de nouveau ? Interprétation retenue : oui ; il ne fait ce déplacement d'une case qu'une fois par tour, après l'une ou l'autre de ses attaques, et ce déplacement ne compte pas dans la limite de pions déplacés (confirmé le 10/12/2026).",
     "mots_cles": [
       "Double attaque"
@@ -84,7 +84,7 @@
   },
   "renanda-danseuse-mecanique": {
     "statut": "a_relire",
-    "empreinte": "790098be",
+    "empreinte": "8308210e",
     "question": "« Se déplace une nouvelle fois après avoir attaqué » (avant : « peut se déplacer après avoir attaqué ») : interprétation retenue : après chaque attaque, le pion gagne un déplacement de plus, même s'il s'est déjà déplacé (se déplacer, attaquer, se déplacer). Il est facultatif et ne compte pas dans les 3 déplacements du tour. Est-ce bien cela ?",
     "reponse": "Réponse de Julian du 12/12/2026 : le pion attaque à un saut de cavalier, par-dessus les pions.",
     "mots_cles": [
@@ -145,7 +145,7 @@
   },
   "renanda-abordeur": {
     "statut": "traduite",
-    "empreinte": "d3b9f804",
+    "empreinte": "ab098511",
     "mots_cles": [
       "Rapide"
     ],
@@ -167,7 +167,7 @@
   },
   "renanda-grappin": {
     "statut": "traduite",
-    "empreinte": "17b22233",
+    "empreinte": "dc16014f",
     "mots_cles": [
       "Magnétique"
     ],
@@ -189,7 +189,7 @@
   },
   "renanda-contrebandiere": {
     "statut": "traduite",
-    "empreinte": "99a98444",
+    "empreinte": "d6bc0d37",
     "mots_cles": [
       "Camouflage"
     ],
@@ -262,7 +262,7 @@
   },
   "renanda-bombe": {
     "statut": "traduite",
-    "empreinte": "f16f3642",
+    "empreinte": "6c986750",
     "mots_cles": [],
     "capacites": [
       {
@@ -612,7 +612,7 @@
   },
   "renanda-ecureuil-mecanique": {
     "statut": "a_relire",
-    "empreinte": "a8ca5d4a",
+    "empreinte": "35796f47",
     "question": "Réponses de Julian du 12/12/2026 appliquées : si le vrai meurt, le faux meurt aussi ; « le faux Leopold utilise le même principe que les Empereurs, le joueur adverse ne sait pas lequel est le vrai. Le faux Leopold disparaît instantanément aux premiers dégâts subis. Tant qu'il est sur le terrain, il peut infliger des dégâts et utiliser son actif comme le vrai. » Points que le texte ne dit pas, interprétation retenue : le faux arrive sur une case libre de la zone de déploiement, au choix ; le joueur désigne ensuite en secret lequel des deux pions est le vrai ; le faux a les statistiques de la carte, se déplace et attaque normalement et n'est pas une carte (il ne va pas au cimetière) ; des dégâts annulés par un Bouclier ne le font pas disparaître ; l'échange de place est visible de l'adversaire (qui ne sait toujours pas lequel est le vrai) ; sans double en jeu, l'actif est refusé ; sans case de déploiement libre, Leopold arrive seul. Est-ce bien cela ?",
     "mots_cles": [],
     "capacites": [
@@ -661,7 +661,7 @@
   },
   "renanda-navigatrice-des-brumes": {
     "statut": "a_relire",
-    "empreinte": "b1c36538",
+    "empreinte": "ef4108b2",
     "question": "Comme la Danseuse mécanique : après chaque attaque, Sieg Korvin gagne un déplacement de plus, même s'il s'est déjà déplacé ; avec Double attaque, il peut se déplacer, attaquer, se déplacer, attaquer, se déplacer. Est-ce bien cela ?",
     "mots_cles": [
       "Double attaque",
@@ -773,7 +773,7 @@
   },
   "renanda-surchauffe": {
     "statut": "a_relire",
-    "empreinte": "3ebe2d5a",
+    "empreinte": "65d708cb",
     "mots_cles": [],
     "capacites": [
       {
@@ -848,7 +848,7 @@
   },
   "renanda-port-franc": {
     "statut": "traduite",
-    "empreinte": "21baa443",
+    "empreinte": "a7ac9277",
     "mots_cles": [],
     "capacites": [
       {
@@ -1158,7 +1158,7 @@
   },
   "renanda-bordee": {
     "statut": "traduite",
-    "empreinte": "02aa8929",
+    "empreinte": "97a4b1ca",
     "mots_cles": [],
     "capacites": [
       {
@@ -1321,7 +1321,7 @@
   },
   "renanda-assassin-hesh-lir": {
     "statut": "traduite",
-    "empreinte": "3669d8e1",
+    "empreinte": "7eebad34",
     "mots_cles": [],
     "capacites": [
       {
@@ -1338,7 +1338,7 @@
   },
   "renanda-tour-a-vapeur": {
     "statut": "traduite",
-    "empreinte": "65c6c07b",
+    "empreinte": "e3e0c477",
     "mots_cles": [
       "Ancré"
     ],
@@ -1384,7 +1384,7 @@
   },
   "renanda-baie-des-epices": {
     "statut": "traduite",
-    "empreinte": "b05886da",
+    "empreinte": "51f182a2",
     "mots_cles": [],
     "capacites": [
       {
@@ -1464,7 +1464,7 @@
   },
   "renanda-ingenieur-en-chef": {
     "statut": "a_relire",
-    "empreinte": "f59d3dfc",
+    "empreinte": "e90ade12",
     "mots_cles": [],
     "capacites": [
       {
@@ -1565,7 +1565,7 @@
   },
   "renanda-tamponneuse": {
     "statut": "a_relire",
-    "empreinte": "b97865bf",
+    "empreinte": "cdbd4930",
     "mots_cles": [
       "Vol",
       "Rapide",

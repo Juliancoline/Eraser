@@ -42,7 +42,7 @@
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : à sa mort, appliquez Ciel cendré sur sa case.",
+    "effet": "Passif : à sa mort, sa case devient cendrée.",
     "types": [
       "Humain",
       "Guerrier"
@@ -208,7 +208,7 @@
     "pv": 2,
     "deplacement": "2 D",
     "portee": "4 D",
-    "effet": "Passif : quand ce pion élimine un pion ou un Empereur, invoquez 1 jeton Tombe sur la case de sa victime.",
+    "effet": "Passif : quand ce pion élimine un pion ou Empereur, invoquez 1 jeton Tombe sur la case de sa victime.",
     "types": [
       "Humain",
       "Mage"
@@ -615,7 +615,7 @@
     "pv": 3,
     "deplacement": "1 D",
     "portee": "3 D",
-    "effet": "Actif : gagnez 1 faveur de la divinité de votre choix.\nActif : un pion ou Empereur allié aléatoire gagne +1 ATK et +1 PV.",
+    "effet": "Actif : gagnez 1 faveur au choix.\nActif : un pion ou Empereur allié aléatoire gagne +1 ATK et +1 PV.",
     "types": [
       "Zal'Dry",
       "Mage"
@@ -643,7 +643,7 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "3 H V D",
-    "effet": "Passif : ce pion gagne +1 ATK pour chaque carte que vous piochez.\nActif : piochez 1 carte.",
+    "effet": "Passif : chaque fois que vous piochez 1 carte, ce pion gagne +1 ATK.\nActif : piochez 1 carte.",
     "types": [
       "Humain",
       "Mage"
@@ -700,7 +700,7 @@
     "pv": 2,
     "deplacement": "L",
     "portee": "L",
-    "effet": "Passif : ce pion gagne +1 ATK chaque fois qu'un pion allié meurt.\nActif : sacrifiez un pion allié.",
+    "effet": "Passif : chaque fois qu'un pion allié meurt, ce pion gagne +1 ATK.\nActif : sacrifiez un pion allié.",
     "types": [
       "Humain",
       "Assassin"
@@ -914,7 +914,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 3 faveurs Khim Tay pour invoquer 1 jeton Muraille (pion bâtiment de 5 PV). Vos pions attaquent par-dessus la Muraille.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 3 faveurs Khim Tay pour invoquer 1 jeton Muraille ; vos pions attaquent par-dessus.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1045,7 +1045,7 @@
     "pv": 1,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : vos pions de type Araignée gagnent +2 ATK.\nActif : invoquez 3 jetons Araignée sur votre zone de déploiement.",
+    "effet": "Passif : vos pions Araignée ont +2 ATK.\nActif : invoquez 3 jetons Araignée sur votre zone de déploiement.",
     "types": [
       "Demi-dieu"
     ],
@@ -1072,7 +1072,7 @@
     "pv": 8,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : coûte 1 faveur de moins par carte dans votre cimetière.\nActif : invoquez gratuitement 1 pion aléatoire de votre cimetière.",
+    "effet": "Passif : coûte 1 faveur de moins par carte dans votre cimetière.\nActif : invoquez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière.",
     "types": [
       "Naä Dry"
     ],
@@ -1294,7 +1294,7 @@
     "pv": 15,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 5 faveurs Khim Tay pour appliquer Ciel cendré sur votre moitié du plateau jusqu'à votre prochain tour.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 5 faveurs Khim Tay pour cendrer votre moitié du plateau jusqu'à votre prochain tour.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1319,7 +1319,7 @@
     "pv": 15,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : invoquez gratuitement 1 pion aléatoire de votre cimetière.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : invoquez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1373,7 +1373,7 @@
     "pv": 1,
     "deplacement": "4 H V",
     "portee": "1 H V",
-    "effet": "Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs de type Araignée.",
+    "effet": "Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Araignée.",
     "types": [
       "Bête"
     ],
@@ -1505,7 +1505,7 @@
     "pv": "X",
     "deplacement": "2 H V D",
     "portee": "2 H V D",
-    "effet": "Passif : à son arrivée, son ATK et ses PV deviennent égaux à X, le nombre de faveurs Khim Tay payées pour le jouer.",
+    "effet": "Passif : à son arrivée, son ATK et ses PV deviennent égaux à X.",
     "types": [
       "Dieu"
     ],
@@ -1555,7 +1555,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : appliquez Ciel cendré sur 1 case.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : cendrez 1 case.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1663,7 +1663,7 @@
     "pv": 3,
     "deplacement": "L",
     "portee": "L",
-    "effet": "Passif : Bouclier.\nActif : appliquez Ciel cendré sur 3 cases.",
+    "effet": "Passif : Bouclier.\nActif : cendrez 3 cases.",
     "types": [
       "Dieu"
     ],

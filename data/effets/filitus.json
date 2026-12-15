@@ -142,7 +142,7 @@
   },
   "filitus-medecin-de-peste": {
     "statut": "traduite",
-    "empreinte": "2c4c58d9",
+    "empreinte": "00e19881",
     "mots_cles": [],
     "capacites": [
       {
@@ -234,7 +234,7 @@
   },
   "filitus-moisson": {
     "statut": "a_relire",
-    "empreinte": "3c003d68",
+    "empreinte": "3c07bcef",
     "mots_cles": [],
     "question": "« 4 faveurs de votre choix » : interprétation retenue, le joueur choisit une divinité et reçoit les 4 faveurs de cette divinité (comme Prière ouverte). Ou faut-il choisir la divinité de chaque faveur séparément ?",
     "capacites": [
@@ -731,7 +731,7 @@
   },
   "filitus-repli-ordonne": {
     "statut": "traduite",
-    "empreinte": "7ad0ec95",
+    "empreinte": "0bb5fca3",
     "mots_cles": [],
     "capacites": [
       {
@@ -944,7 +944,7 @@
   },
   "filitus-hal-go-le-batisseur": {
     "statut": "traduite",
-    "empreinte": "564d8472",
+    "empreinte": "26cc71e1",
     "mots_cles": [],
     "capacites": [
       {
@@ -1035,7 +1035,7 @@
   },
   "filitus-reliquaire-vivant": {
     "statut": "traduite",
-    "empreinte": "827426ea",
+    "empreinte": "1ab889d8",
     "mots_cles": [
       "Camouflage"
     ],
@@ -1149,7 +1149,7 @@
   },
   "filitus-perfection": {
     "statut": "traduite",
-    "empreinte": "1d07209b",
+    "empreinte": "a78eb00a",
     "mots_cles": [],
     "capacites": [
       {
@@ -1341,7 +1341,7 @@
   },
   "filitus-sorciere-cir-hoi": {
     "statut": "traduite",
-    "empreinte": "b008b323",
+    "empreinte": "985a8c85",
     "mots_cles": [],
     "capacites": [
       {

@@ -134,7 +134,7 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Actif : gagnez 4 faveurs de la divinité de votre choix.",
+    "effet": "Actif : gagnez 4 faveurs au choix.",
     "types": [
       "Humain"
     ],
@@ -182,7 +182,7 @@
     "pv": 6,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Actif : gagnez 10 faveurs de la divinité de votre choix.\nActif : piochez 2 cartes.",
+    "effet": "Actif : gagnez 10 faveurs au choix.\nActif : piochez 2 cartes.",
     "types": [
       "Dieu"
     ],
@@ -206,7 +206,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Soignez un de vos pions ou Empereurs de 3 PV, puis piochez 1 carte.",
+    "effet": "Soignez un pion ou Empereur allié de 3 PV, puis piochez 1 carte.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -343,7 +343,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : gagnez 1 faveur de la divinité de votre choix.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : gagnez 1 faveur au choix.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -387,7 +387,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nPassif : vos Engins de siège de la colonne de ce bâtiment ont +2 ATK.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nPassif : vos pions Engin de siège de la colonne de ce bâtiment ont +2 ATK.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -578,7 +578,7 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Actif : gagnez 2 faveurs de la divinité de votre choix.",
+    "effet": "Actif : gagnez 2 faveurs au choix.",
     "types": [],
     "archetype": null,
     "decks": [],

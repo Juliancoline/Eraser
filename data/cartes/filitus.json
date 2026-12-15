@@ -261,7 +261,7 @@
     "pv": 1,
     "deplacement": "1 D",
     "portee": "1 H V D",
-    "effet": "Passif : ce pion gagne +1 ATK et +1 PV chaque fois qu'un pion allié meurt.",
+    "effet": "Passif : chaque fois qu'un pion allié meurt, ce pion gagne +1 ATK et +1 PV.",
     "types": [
       "Huvry'Or"
     ],
@@ -364,7 +364,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Gagnez 4 faveurs de votre choix.",
+    "effet": "Gagnez 4 faveurs au choix.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -828,7 +828,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Téléportez un pion ou Empereur allié sur une case adjacente à un autre de vos pions.",
+    "effet": "Téléportez un pion ou Empereur allié sur une case adjacente à un autre pion allié.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1014,7 +1014,7 @@
     "pv": 8,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : tant que ce pion est en jeu, vos jetons Arbre et Dryade gagnent +3 ATK et Riposte.\nActif : invoquez 2 jetons Arbre.",
+    "effet": "Passif : vos jetons Arbre et Dryade ont +3 ATK et Riposte.\nActif : invoquez 2 jetons Arbre.",
     "types": [
       "Titan"
     ],
@@ -1074,7 +1074,7 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : Camouflage.\nActif : gagnez 1 à 4 faveurs (aléatoire) de chacune des 4 divinités.",
+    "effet": "Passif : Camouflage.\nActif : gagnez 1 à 4 faveurs de chaque divinité (nombre aléatoire pour chacune).",
     "types": [
       "Dieu"
     ],
@@ -1155,7 +1155,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Doublez l'ATK et les PV d'un de vos pions.",
+    "effet": "Doublez l'ATK et les PV d'un pion allié.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1288,7 +1288,7 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "2 D",
-    "effet": "Passif : ce pion gagne +1 ATK par jeton Arbre que vous contrôlez.",
+    "effet": "Passif : ce pion a +1 ATK par jeton Arbre que vous avez en jeu.",
     "types": [
       "Humain",
       "Sorcière"

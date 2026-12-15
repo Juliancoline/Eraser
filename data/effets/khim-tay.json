@@ -19,7 +19,7 @@
   },
   "khim-tay-guerrier": {
     "statut": "a_relire",
-    "empreinte": "ce1e13dd",
+    "empreinte": "7b2ad6cd",
     "mots_cles": [],
     "capacites": [
       {
@@ -146,7 +146,7 @@
   },
   "khim-tay-inquisiteur": {
     "statut": "a_relire",
-    "empreinte": "feb5b1f3",
+    "empreinte": "80ad458e",
     "mots_cles": [],
     "capacites": [
       {
@@ -532,7 +532,7 @@
   },
   "khim-tay-douaniere-de-naa-dry": {
     "statut": "a_relire",
-    "empreinte": "da2e6ec0",
+    "empreinte": "6eb76164",
     "mots_cles": [],
     "question": "Deux actifs : interprétation retenue = un seul des deux par tour. « Un pion ou empereur allié aléatoire » : Kal'Go peut-il se tirer lui-même ? Interprétation retenue : oui, le tirage se fait parmi tous vos pions et vos Empereurs, lui compris ; le bonus est permanent.",
     "capacites": [
@@ -566,7 +566,7 @@
   },
   "khim-tay-lame-furtive": {
     "statut": "traduite",
-    "empreinte": "c7db3706",
+    "empreinte": "02bd6582",
     "mots_cles": [],
     "reponse": "Je confirme ton interprétation.",
     "capacites": [
@@ -614,7 +614,7 @@
   },
   "khim-tay-mage-des-cendres": {
     "statut": "traduite",
-    "empreinte": "e2213701",
+    "empreinte": "6580c54b",
     "mots_cles": [],
     "capacites": [
       {
@@ -793,7 +793,7 @@
   },
   "khim-tay-observatoire-de-khim-tay": {
     "statut": "traduite",
-    "empreinte": "ece0c1a4",
+    "empreinte": "ab90a546",
     "question": "Passif ou actif ? Où se pose la Muraille ?",
     "mots_cles": [],
     "capacites": [
@@ -975,7 +975,7 @@
   },
   "khim-tay-lila-l-enfant-perdue": {
     "statut": "a_relire",
-    "empreinte": "0b2841cf",
+    "empreinte": "cda5eed0",
     "question": "« Vos pions de type Araignée » : aucun pion n'avait ce type. Interprétation retenue : les jetons Araignée ont reçu le type Araignée (en plus de Créature), ils gagnent donc +2 ATK comme avant. L'Araignée du Val'Helm (type Bête) et le Chevaucheur d'araignée n'en profitent pas. Faut-il leur donner aussi le type Araignée ?",
     "mots_cles": [],
     "capacites": [
@@ -1011,7 +1011,7 @@
   },
   "khim-tay-saa-vie": {
     "statut": "a_relire",
-    "empreinte": "e1531fe3",
+    "empreinte": "ba40c067",
     "question": "« Invoque une carte aléatoire du cimetière » : quelle carte, de quel cimetière, à quel prix ? Interprétation retenue : un pion tiré au hasard dans votre cimetière, posé gratuitement sur une case libre de votre zone de déploiement, au choix (son effet « à l'arrivée » a lieu). Les sorts et les bâtiments du cimetière ne sont pas tirés.",
     "mots_cles": [],
     "capacites": [
@@ -1200,7 +1200,7 @@
   },
   "khim-tay-trone-de-khim-tay": {
     "statut": "a_relire",
-    "empreinte": "3b1245d6",
+    "empreinte": "153685be",
     "mots_cles": [],
     "capacites": [
       {
@@ -1240,7 +1240,7 @@
   },
   "khim-tay-pantheon-des-cendres": {
     "statut": "traduite",
-    "empreinte": "eb68e1fb",
+    "empreinte": "c6f32c94",
     "mots_cles": [],
     "capacites": [
       {
@@ -1292,7 +1292,7 @@
   },
   "khim-tay-araignee-du-val-hemu": {
     "statut": "a_relire",
-    "empreinte": "b7740263",
+    "empreinte": "f9f522a2",
     "question": "« Adjacente à un pion de type Araignée » : interprétation retenue : les 4 cases en croix autour d'un de vos pions ou Empereurs de type Araignée (jetons Araignée, et Dirakäs, Mère des Araignées, qui est un Empereur). Les pions de type Araignée de l'adversaire ne comptent pas. Est-ce bien cela ?",
     "mots_cles": [],
     "capacites": [
@@ -1374,7 +1374,7 @@
   },
   "khim-tay-calamite": {
     "statut": "a_relire",
-    "empreinte": "19549757",
+    "empreinte": "6d034f33",
     "mots_cles": [],
     "capacites": [
       {
@@ -1416,7 +1416,7 @@
   },
   "khim-tay-la-ou-le-soleil-ne-se-leve-pas": {
     "statut": "traduite",
-    "empreinte": "1032a2ee",
+    "empreinte": "c2bd4894",
     "mots_cles": [],
     "capacites": [
       {
@@ -1513,7 +1513,7 @@
   },
   "khim-tay-zarenror-rith": {
     "statut": "traduite",
-    "empreinte": "31b32e9b",
+    "empreinte": "06cc6dc7",
     "mots_cles": [
       "Bouclier"
     ],

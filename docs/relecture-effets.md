@@ -39,11 +39,11 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 
 ### Khim Tay
 
-- **Soldat des cendres** (Commun, Pion) — « Passif : à sa mort, appliquez Ciel cendré sur sa case. »  
+- **Soldat des cendres** (Commun, Pion) — « Passif : à sa mort, sa case devient cendrée. »  
   Ciel cendré ne s'applique que dans votre moitié du plateau : interprétation retenue, si le Soldat des cendres meurt hors de votre moitié, rien ne se passe. Est-ce voulu ?
 - **Mur** (Commun, Pion) — « Passif : Ancré. / Passif : occupe 3 cases en largeur. / Passif : à la fin de votre tour, se soigne de 1 PV. »  
   « À la fin du tour » : à la fin de chaque tour, ou seulement du tour de son propriétaire ? Interprétation retenue : à la fin du tour de son propriétaire seulement. Le soin ne dépasse pas ses PV maximum.
-- **Bourreau** (Commun, Pion) — « Passif : quand ce pion élimine un pion ou un Empereur, invoquez 1 jeton Tombe sur la case de sa victime. »  
+- **Bourreau** (Commun, Pion) — « Passif : quand ce pion élimine un pion ou Empereur, invoquez 1 jeton Tombe sur la case de sa victime. »  
   « Invoque un jeton Tombe à son emplacement » : interprétation retenue, sur la case du pion ou de l'Empereur qu'il vient d'éliminer (pas sur la sienne) ; rien quand il détruit un bâtiment, qui n'a pas de case. Est-ce bien cela ?
 - **Don de portée** (Commun, Sort) — « Un pion ou Empereur allié gagne +1 portée. »  
   « Octroie +1 de portée » : bonus permanent ? Interprétation retenue : oui, +1 case de portée jusqu'à la fin de la partie. Il ne change rien à une portée en L (Etel, Kalvan) ni à un pion sans portée (Mur) : le sort peut les viser, sans effet.
@@ -51,7 +51,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Donner Voyance à un pion pour le tour prochain seulement » : interprétation retenue, un pion allié a Voyance jusqu'à la fin de votre prochain tour (Voyance ne sert qu'à vos pioches : elle couvre la pioche de votre prochain tour). Est-ce bien cela, et le pion doit-il être allié ?
 - **Pâturage éternel** (Commun, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. / Actif : payez 3 faveurs Khim Tay pour invoquer 1 jeton Tombe sur votre zone de déploiement. »  
   Le texte ne dit pas où arrive la Tombe : interprétation retenue, sur votre zone de déploiement, comme les autres invocations.
-- **Kal'Go** (Rare, Pion) — « Actif : gagnez 1 faveur de la divinité de votre choix. / Actif : un pion ou Empereur allié aléatoire gagne +1 ATK et +1 PV. »  
+- **Kal'Go** (Rare, Pion) — « Actif : gagnez 1 faveur au choix. / Actif : un pion ou Empereur allié aléatoire gagne +1 ATK et +1 PV. »  
   Deux actifs : interprétation retenue = un seul des deux par tour. « Un pion ou empereur allié aléatoire » : Kal'Go peut-il se tirer lui-même ? Interprétation retenue : oui, le tirage se fait parmi tous vos pions et vos Empereurs, lui compris ; le bonus est permanent.
 - **Sirius Brimstone** (Rare, Pion) — « Passif : Blindé, Ancré. / Passif : à la fin de votre tour, se soigne de 2 PV. »  
   « À la fin du tour » : à la fin de chaque tour, ou seulement du tour de son propriétaire ? Interprétation retenue : à la fin du tour de son propriétaire seulement. Le soin ne dépasse pas ses PV maximum.
@@ -59,9 +59,9 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Un bâtiment adverse » : aussi les pions bâtiments (Mur, Tour, Muraille…) ? Interprétation retenue : non, seulement un bâtiment de la rangée de bâtiments adverse (Don de mort vise les pions, pions bâtiments compris).
 - **Slaviri** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay et 1 / 2 / 3 faveurs Filitus. / Actif : payez 1 faveur Khim Tay et 1 faveur Filitus pour qu'un pion ou Empereur allié gagne Bouclier. »  
   « Payez 1 faveurs Khim Tay et Filitus » : interprétation retenue, 1 faveur Khim Tay et 1 faveur Filitus ; Bouclier va à un pion ou Empereur allié. La production « 1 / 2 / 3 faveurs Khim Tay et Filitus » donne autant de faveurs de chacune des deux divinités. Est-ce bien cela ?
-- **Lila, l'enfant perdue** (Épique, Pion) — « Passif : vos pions de type Araignée gagnent +2 ATK. / Actif : invoquez 3 jetons Araignée sur votre zone de déploiement. »  
+- **Lila, l'enfant perdue** (Épique, Pion) — « Passif : vos pions Araignée ont +2 ATK. / Actif : invoquez 3 jetons Araignée sur votre zone de déploiement. »  
   « Vos pions de type Araignée » : aucun pion n'avait ce type. Interprétation retenue : les jetons Araignée ont reçu le type Araignée (en plus de Créature), ils gagnent donc +2 ATK comme avant. L'Araignée du Val'Helm (type Bête) et le Chevaucheur d'araignée n'en profitent pas. Faut-il leur donner aussi le type Araignée ?
-- **Saa Vie** (Épique, Pion) — « Passif : coûte 1 faveur de moins par carte dans votre cimetière. / Actif : invoquez gratuitement 1 pion aléatoire de votre cimetière. »  
+- **Saa Vie** (Épique, Pion) — « Passif : coûte 1 faveur de moins par carte dans votre cimetière. / Actif : invoquez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière. »  
   « Invoque une carte aléatoire du cimetière » : quelle carte, de quel cimetière, à quel prix ? Interprétation retenue : un pion tiré au hasard dans votre cimetière, posé gratuitement sur une case libre de votre zone de déploiement, au choix (son effet « à l'arrivée » a lieu). Les sorts et les bâtiments du cimetière ne sont pas tirés.
 - **Œil de Khim Tay** (Épique, Sort) — « Un pion ou Empereur gagne +X ATK et +X PV. »  
   « À un pion ou empereur » : allié seulement ? Interprétation retenue : la cible est libre (alliée ou adverse). X est le nombre de faveurs Khim Tay payées ; le bonus (+X ATK et +X PV) est permanent.
@@ -69,13 +69,13 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Autant que vous avez de pion sur votre plateau » : interprétation retenue, vos pions en jeu, jetons et pions bâtiments compris, Empereurs exclus (« pion » exclut les Empereurs).
 - **Possession** (Épique, Sort) — « Prenez le contrôle d'un pion adverse. »  
   « Prend le contrôle d'un pion adverse » : pour combien de temps, et quels pions ? Interprétation retenue : contrôle définitif d'un pion adverse (jeton ou pion bâtiment compris, pas un Empereur ; Camouflage protège). Le pion reste sur sa case et garde son état (PV, bonus, effets en cours) ; il peut agir dès ce tour comme un pion posé ; à sa mort, sa carte va au cimetière du joueur qui le contrôle.
-- **Les trois cœurs d'Animenor** (Épique, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. / Actif : payez 5 faveurs Khim Tay pour appliquer Ciel cendré sur votre moitié du plateau jusqu'à votre prochain tour. »  
+- **Les trois cœurs d'Animenor** (Épique, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. / Actif : payez 5 faveurs Khim Tay pour cendrer votre moitié du plateau jusqu'à votre prochain tour. »  
   « Pour ce tour uniquement » : Ciel cendré ne protège que pendant le tour adverse (on ne peut pas cibler vos pions cachés par un sort ou un actif). Interprétation retenue : votre moitié reste cendrée jusqu'au début de votre prochain tour. Est-ce bien cela ?
 - **Âpreté** (Épique, Pion) — « Actif : ce pion gagne 1 mot-clé aléatoire. »  
   « Gagne indéfiniment un mot-clé aléatoire » : parmi les 12, ou parmi ceux qu'elle n'a pas ? Interprétation retenue : le mot-clé est tiré parmi ceux qu'elle n'a pas à ce moment, et il est permanent. Selon la note de Julian, un Bouclier consommé est perdu comme tout Bouclier : il peut être tiré de nouveau. Avec les 12 mots-clés, l'actif ne peut plus être utilisé.
-- **Araignée du Val'Helm** (Commun, Pion) — « Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs de type Araignée. »  
+- **Araignée du Val'Helm** (Commun, Pion) — « Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Araignée. »  
   « Adjacente à un pion de type Araignée » : interprétation retenue : les 4 cases en croix autour d'un de vos pions ou Empereurs de type Araignée (jetons Araignée, et Dirakäs, Mère des Araignées, qui est un Empereur). Les pions de type Araignée de l'adversaire ne comptent pas. Est-ce bien cela ?
-- **Calamité** (Épique, Pion) — « Passif : à son arrivée, son ATK et ses PV deviennent égaux à X, le nombre de faveurs Khim Tay payées pour le jouer. »  
+- **Calamité** (Épique, Pion) — « Passif : à son arrivée, son ATK et ses PV deviennent égaux à X. »  
   « Payer X faveur de Khim Tay pour gagner autant d'ATK et de PV » : interprétation retenue, X est le coût de la carte (X faveurs Khim Tay, choisi en la jouant) et le pion arrive avec X ATK et X PV, comme les autres pions X. Est-ce bien cela ?
 - **Meaver’Sal** (Épique, Pion) — « Passif : Camouflage. / Actif : invoquez 2 jetons Tombe sur votre zone de déploiement. »  
   Le texte ne dit pas où arrivent les Tombes : interprétation retenue, sur votre zone de déploiement.
@@ -115,7 +115,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 
 ### Filitus
 
-- **Floraison** (Commun, Sort) — « Gagnez 4 faveurs de votre choix. »  
+- **Floraison** (Commun, Sort) — « Gagnez 4 faveurs au choix. »  
   « 4 faveurs de votre choix » : interprétation retenue, le joueur choisit une divinité et reçoit les 4 faveurs de cette divinité (comme Prière ouverte). Ou faut-il choisir la divinité de chaque faveur séparément ?
 - **Grâce collective** (Commun, Sort) — « Soignez vos pions, bâtiments et Empereurs de 2 PV, puis piochez 1 carte. »  
   « Et empereur » au singulier : interprétation retenue, vos deux Empereurs sont soignés de 2 PV (soigner un seul des deux révélerait lequel est le vrai, ou demanderait un choix).
@@ -132,9 +132,9 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 
 ### Renanda
 
-- **Roublard** (Commun, Pion) — « Passif : à sa mort, posez 1 piège Bombe sur la case de votre choix. »  
+- **Roublard** (Commun, Pion) — « Passif : à sa mort, posez 1 piège Bombe. »  
   « Sur sa case souhaitée » : interprétation retenue (choix par défaut annoncé) : à la mort du Roublard, son propriétaire pose un piège Bombe sur la case libre de son choix, n'importe où sur le plateau (la case où il est mort comprise ; zones de déploiement comprises depuis le 13/12/2026). Est-ce bien cela, ou seulement la case où il est mort ?
-- **Arquebusier de la Baie** (Commun, Pion) — « Passif : Double attaque. / Passif : peut se déplacer de 1 case après avoir attaqué. »  
+- **Arquebusier de la Baie** (Commun, Pion) — « Passif : Double attaque. / Passif : après avoir attaqué, peut se déplacer de 1 case. »  
   Avec Double attaque, peut-il attaquer, se déplacer d'une case, puis attaquer de nouveau ? Interprétation retenue : oui ; il ne fait ce déplacement d'une case qu'une fois par tour, après l'une ou l'autre de ses attaques, et ce déplacement ne compte pas dans la limite de pions déplacés (confirmé le 10/12/2026).
 - **Piston sur patte** (Commun, Pion) — « Actif : déplacez un pion ou Empereur allié de 1 case. »  
   Note de Julian : « sans limite de portée ». Interprétation retenue : l'actif déplace d'une case, en croix (haut, bas, gauche, droite), vers une case libre, n'importe lequel de vos pions ou de vos Empereurs où qu'il soit sur le plateau (elle-même comprise, pions immobiles compris). Faut-il aussi permettre la diagonale ?
@@ -144,15 +144,15 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   Le texte ne dit plus où va le piège. Interprétation retenue : sur une case libre au choix, n'importe où sur le plateau (comme le sort Bombe ; zones de déploiement comprises depuis le 13/12/2026), et non plus seulement dans la colonne du bâtiment.
 - **Homme de fer** (Rare, Pion) — « Passif : après avoir attaqué, téléporte sa cible sur la case symétrique, de l'autre côté de ce pion. Si un pion s'y trouve, ils échangent leurs places ; si cette case est hors du plateau, sa cible échange sa place avec ce pion. »  
   Interprétation retenue (texte et note de l'atelier) : la case d'arrivée est la symétrique de la cible par rapport à l'Homme de fer. Si un pion l'occupe, la cible et lui échangent leurs places ; si elle est hors du plateau ou détruite, la cible échange sa place avec l'Homme de fer. Rien si la cible est morte, Ancrée (adverse) ou large, ni après l'attaque d'un bâtiment. Est-ce bien cela ?
-- **Leopold De Ponce** (Épique, Pion) — « Passif : à son arrivée, invoquez un faux Leopold, puis mélangez les deux. / Actif : échangez la position de ce pion et de son double. »  
+- **Leopold De Ponce** (Épique, Pion) — « Passif : à son arrivée, invoquez 1 faux Leopold sur votre zone de déploiement, puis désignez en secret lequel des deux est le vrai. / Actif : échangez la position de ce pion et de son double. »  
   Réponses de Julian du 12/12/2026 appliquées : si le vrai meurt, le faux meurt aussi ; « le faux Leopold utilise le même principe que les Empereurs, le joueur adverse ne sait pas lequel est le vrai. Le faux Leopold disparaît instantanément aux premiers dégâts subis. Tant qu'il est sur le terrain, il peut infliger des dégâts et utiliser son actif comme le vrai. » Points que le texte ne dit pas, interprétation retenue : le faux arrive sur une case libre de la zone de déploiement, au choix ; le joueur désigne ensuite en secret lequel des deux pions est le vrai ; le faux a les statistiques de la carte, se déplace et attaque normalement et n'est pas une carte (il ne va pas au cimetière) ; des dégâts annulés par un Bouclier ne le font pas disparaître ; l'échange de place est visible de l'adversaire (qui ne sait toujours pas lequel est le vrai) ; sans double en jeu, l'actif est refusé ; sans case de déploiement libre, Leopold arrive seul. Est-ce bien cela ?
-- **Sieg Korvin** (Rare, Pion) — « Passif : Double attaque, Rapide. / Passif : après avoir attaqué, ce pion peut se déplacer de nouveau. »  
+- **Sieg Korvin** (Rare, Pion) — « Passif : Double attaque, Rapide. / Passif : après avoir attaqué, peut se déplacer de nouveau. »  
   Comme la Danseuse mécanique : après chaque attaque, Sieg Korvin gagne un déplacement de plus, même s'il s'est déjà déplacé ; avec Double attaque, il peut se déplacer, attaquer, se déplacer, attaquer, se déplacer. Est-ce bien cela ?
 - **Vasile Davorin** (Rare, Pion) — « Actif : infectez 1 case. / Actif : posez 1 piège Bombe. »  
   Deux actifs sur un pion : interprétation retenue (choix par défaut annoncé) : un seul des deux par tour. Le texte ne dit pas où : la case infectée et la case du piège sont au choix, n'importe où sur le plateau, zones de déploiement comprises depuis le 13/12/2026 (le piège sur une case libre).
 - **Ymrid, premier Huvry'Or** (Rare, Pion) — « Passif : quand ce pion entre sur la dernière rangée, il gagne +15 ATK et +15 PV. »  
   Interprétation retenue (choix par défaut annoncé) : +15 ATK et +15 PV une seule fois dans la partie, quand il entre sur une case de la dernière rangée du plateau (la rangée 8 vue de son propriétaire, celle qui touche les bâtiments adverses), quel que soit le déplacement qui l'y amène (le sien ou un déplacement forcé).
-- **Surchauffe** (Rare, Sort) — « Infligez 5 dégâts à un pion et aux pions des 4 cases adjacentes. »  
+- **Surchauffe** (Rare, Sort) — « Infligez 5 dégâts à un pion et aux pions adjacents. »  
   « Inflige 5 dégâts à un pion et 4 cases autour ; n'inflige des dégâts qu'aux pions » : interprétation retenue, 5 dégâts au pion visé et à chaque pion des 4 cases adjacentes (alliés compris), jamais à un Empereur. Est-ce bien cela ?
 - **Inversement** (Rare, Sort) — « Échangez l'ATK et les PV d'un pion. »  
   Interprétation retenue (choix par défaut annoncé) : le sort échange l'ATK et les PV actuels d'un pion (allié ou adverse, pas un Empereur), sans durée ; ses PV maximum deviennent ses nouveaux PV ; un pion dont les PV tombent à 0 meurt.
@@ -170,20 +170,20 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Piochez 1 carte de chaque divinité de votre deck » : interprétation retenue, pour chacune des 4 divinités dont votre deck contient encore une carte, vous prenez la première carte de cette divinité (la carte appartient au deck de cette divinité ; une universelle ne compte pour aucune). Le deck n'est pas mélangé ensuite.
 - **Homme de science** (Commun, Pion) — « Passif : chaque fois qu'un pion adverse déclenche un piège Bombe, piochez 1 carte. »  
   Interprétation retenue : chaque piège Bombe déclenché par un pion adverse, quel que soit le joueur qui l'a posé. Est-ce bien cela ?
-- **Ingénieur en chef** (Commun, Pion) — « Actif : vos Automates gagnent +1 ATK. / Actif : reprenez en main 1 Automate de votre cimetière. »  
+- **Ingénieur en chef** (Commun, Pion) — « Actif : vos pions Automate gagnent +1 ATK. / Actif : reprenez en main 1 Automate de votre cimetière. »  
   « Pioche un Automate dans votre cimetière » : interprétation retenue, vous choisissez un pion Automate de votre cimetière et le reprenez en main. Les deux actifs : un seul par tour, au choix.
 - **Oracle mécanique** (Commun, Pion) — « Passif : Voyance, Bouclier. / Actif : téléportez un pion ou Empereur sur la case qu'il occupait avant son dernier déplacement. »  
   « Téléporte sur la case précédente » : interprétation retenue, la case que le pion (ou l'Empereur) occupait avant son dernier changement de case (déplacement, poussée, échange, téléportation), s'il l'a déjà quittée et si elle est libre ; sinon rien. N'importe quel pion ou Empereur, allié ou adverse. Le texte disait « Vision » : c'est Voyance.
 - **Prototype n°14** (Commun, Pion) — « Passif : à la fin de votre tour, ce pion gagne 1 charge. / Actif : infligez 1 dégât par charge à un pion adverse adjacent, puis sacrifiez ce pion. »  
   « À chaque fin de tour, compte 1 » : interprétation retenue, à la fin de chacun de vos tours (pas ceux de l'adversaire) ; l'actif inflige 1 dégât par tour compté à un pion adverse adjacent, puis le Prototype est sacrifié. Est-ce bien cela ?
-- **Tamponneuse** (Commun, Pion) — « Passif : Vol, Rapide, Bouclier. / Actif : repoussez de 2 cases tous les pions adjacents. »  
+- **Tamponneuse** (Commun, Pion) — « Passif : Vol, Rapide, Bouclier. / Actif : repoussez tous les pions adjacents de 2 cases. »  
   « Tous les pions adjacents » : interprétation retenue, les pions des deux camps (Ancrés adverses exceptés), pas les Empereurs ; chacun subit les dégâts de la poussée bloquée s'il bute. Faut-il ne repousser que les pions adverses, ou aussi les Empereurs ?
 - **Vizius - Dieu Serpent** (Épique, Pion) — « Passif : Double attaque. / Passif : après avoir attaqué, repousse sa cible de 3 cases, puis avance de 3 cases vers elle. »  
   « Ses attaques repoussent de 3 puis vous attire de trois » : interprétation retenue, après chaque attaque, la cible est repoussée de 3 cases, puis Vizius avance de 3 cases vers elle (comme le Traqueur de la meute). Est-ce bien cela ?
 
 ### Universelles
 
-- **Père Saltim** (Épique, Pion) — « Actif : gagnez 10 faveurs de la divinité de votre choix. / Actif : piochez 2 cartes. »  
+- **Père Saltim** (Épique, Pion) — « Actif : gagnez 10 faveurs au choix. / Actif : piochez 2 cartes. »  
   Deux actifs : interprétation retenue, un seul des deux par tour (comme les autres pions à deux actifs).
 - **Athéisme** (Épique, Sort) — « Gagnez X PO. »  
   Coût saisi : X faveurs de chacune des 4 divinités (4 sceaux « X »), effet « gagnez autant de PO que X ». Interprétation retenue, celle du coût tel qu'il est écrit : le joueur choisit X, paie X faveurs de chaque divinité (4 × X en tout) et gagne X PO ; dans un deck d'une seule divinité, X vaut donc 0. Ne voulais-tu pas plutôt « payez X faveurs, de n'importe quelles divinités, pour gagner X PO » ?
@@ -191,7 +191,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   Note de Julian : « en augmentant de niveau ce bâtiment, réduit de 1 PO au niveau 2, et réduit de 3 PO au niveau 3 le coût de ses actifs ». Interprétation retenue : 3 PO de moins au niveau 3 en tout (5 / 4 / 2, 10 / 9 / 7, 15 / 14 / 12), et non 1 + 3 = 4. Le Marché ne produit plus de PO. Un seul actif de bâtiment par tour, comme les autres.
 - **Port des bandits** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 PO. / Actif : volez 1 PO à votre adversaire. »  
   Interprétation retenue : l'adversaire perd 1 $ et vous gagnez 1 $ ; s'il n'a aucun dollar, l'actif ne peut pas être utilisé. Est-ce bien cela ?
-- **Prêcheur de la bonne parole** (Commun, Pion) — « Actif : gagnez 2 faveurs de la divinité de votre choix. »  
+- **Prêcheur de la bonne parole** (Commun, Pion) — « Actif : gagnez 2 faveurs au choix. »  
   « Deux faveurs de votre choix » : interprétation retenue, 2 faveurs d'une même divinité choisie (comme Prière ouverte).
 
 ### Récompenses
@@ -203,7 +203,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 
 ### Empereurs
 
-- **Eraserias - Créateur de monde** (Épique, Empereur) — « Passif : Ancré. / Passif : ne peut ni attaquer ni se déplacer. Vous n'avez pas de Faux-Empereur. / Passif : quand cet Empereur atteint 50 PV, infligez 100 dégâts à tous les autres pions et aux Empereurs adverses. »  
+- **Eraserias - Créateur de monde** (Épique, Empereur) — « Passif : Ancré. / Passif : ne peut ni attaquer ni se déplacer. / Passif : vous n'avez pas de Faux-Empereur. / Passif : quand cet Empereur atteint 50 PV, infligez 100 dégâts à tous les autres pions et aux Empereurs adverses. »  
   Eraserias n'a pas de Faux-Empereur : interprétation retenue, son joueur ne place qu'un Empereur (le vrai), et l'éliminer fait gagner. À 50 PV : 100 dégâts à tous les pions des deux camps et aux Empereurs adverses, une seule fois. Est-ce bien cela ?
 - **Khim Tay, la Vie et la Mort** (Épique, Empereur) — « Passif : ses attaques peuvent viser un de vos pions blessés ; elles le soignent au lieu de le blesser. »  
   « Ses attaques soignent les pions alliés » : interprétation retenue : cet Empereur peut attaquer un de vos pions blessés à sa portée ; l'attaque le soigne d'autant que son ATK (sans dépasser ses PV maximum) au lieu de le blesser, sans Riposte. Un Empereur ne se soigne pas ainsi. Faut-il plutôt que chacune de ses attaques sur un adversaire soigne aussi vos pions (lesquels, de combien) ?
@@ -225,7 +225,7 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Ruth** (Rare, Pion) — « Passif : à son arrivée, son ATK et ses PV deviennent ceux du pion qui a le plus de PV. »  
   Si plusieurs pions ont le plus de PV, de qui prend-elle l'ATK ? Interprétation retenue : le joueur choisit parmi eux. Les PV pris sont-ils les PV actuels ou maximum ? Retenu : actuels. Sans autre pion sur le plateau : 0 / 0, elle meurt.
   **Réponse de Julian :** si plusieurs ont le meme nombre de points de vie : le choix est aléatoire
-- **Muraille noire** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. / Actif : payez 3 faveurs Khim Tay pour invoquer 1 jeton Muraille (pion bâtiment de 5 PV). Vos pions attaquent par-dessus la Muraille. »  
+- **Muraille noire** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. / Actif : payez 3 faveurs Khim Tay pour invoquer 1 jeton Muraille ; vos pions attaquent par-dessus. »  
   Passif ou actif ? Où se pose la Muraille ?
   **Réponse de Julian :** C'est un Actif (3 faveurs Khim Tay). Le jeton Muraille (pion bâtiment 0/5 immobile) se pose sur les 4 premières rangées comme tout pion bâtiment ; les pions de son propriétaire tirent par-dessus comme s'ils avaient Rayon X.
 - **Cité des corbeaux** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. / Actif : utilisez l'actif d'un bâtiment adverse en payant son coût. »  
@@ -249,7 +249,7 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **L'ère d'Héra** (Rare, Sort) — « Piochez les 2 premières cartes épiques Héra de votre deck. »  
   « Pioche deux cartes épiques de la divinité d'Héra » : interprétation retenue, le joueur prend dans son deck les 2 premières cartes épiques du deck Héra ; s'il n'y en a qu'une ou aucune, il prend ce qu'il trouve.
   **Réponse de Julian :** Non, 1 tours de jeu est un tour globale : toi + adversaire.
-- **Clonage** (Rare, Sort) — « Invoquez une copie exacte d'un de vos pions (hors pions bâtiments). »  
+- **Clonage** (Rare, Sort) — « Invoquez sur votre zone de déploiement une copie exacte d'un pion allié (hors pions bâtiments). »  
   « Copie exacte » : copie-t-on l'état actuel du pion (PV restants, bonus et mots-clés acquis) ou la carte d'origine ? Interprétation retenue : l'état actuel, posé sur votre zone de déploiement ; la copie d'un jeton est un jeton.
   **Réponse de Julian :** copie d'exacte. Si le pion avait des buff, alors la copie les récupère.
 - **Pacte de sang** (Rare, Sort) — « Ce tour, les dégâts infligés à un de vos Empereurs sont subis à sa place par un Empereur adverse. »  
@@ -288,7 +288,7 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Capitaine Kraes Miakrevi** (Rare, Pion) — « Passif : Magnétique. / Actif : attirez jusqu'à ce pion un pion situé en ligne droite à 5 cases ou moins. »  
   « Attirez un pion jusqu'à 5 cases en ligne droite » : interprétation retenue, un pion (allié ou adverse) situé en ligne droite à 5 cases au plus est attiré jusqu'à être adjacent au Colosse (ou arrêté par un obstacle). Les Empereurs sont exclus (convention G3).
   **Réponse de Julian :** Je confirme ton interprétation.
-- **Œil de Filitus** (Épique, Sort) — « Doublez l'ATK et les PV d'un de vos pions. »  
+- **Œil de Filitus** (Épique, Sort) — « Doublez l'ATK et les PV d'un pion allié. »  
   Pour un pion blessé, doubler les PV double-t-il les PV actuels et le maximum (interprétation retenue), ou seulement le maximum ?
   **Réponse de Julian :** il double ses points de vie actuelle.
 - **Sanctuaire inviolable** (Épique, Sort) — « Doublez le nombre de vos jetons : les nouveaux sont invoqués sur votre zone de déploiement. »  
@@ -300,7 +300,7 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 
 ### Renanda
 
-- **Danseuse mécanique** (Commun, Pion) — « Passif : Rapide. / Passif : après avoir attaqué, ce pion peut se déplacer de nouveau. »  
+- **Danseuse mécanique** (Commun, Pion) — « Passif : Rapide. / Passif : après avoir attaqué, peut se déplacer de nouveau. »  
   « Se déplace une nouvelle fois après avoir attaqué » (avant : « peut se déplacer après avoir attaqué ») : interprétation retenue : après chaque attaque, le pion gagne un déplacement de plus, même s'il s'est déjà déplacé (se déplacer, attaquer, se déplacer). Il est facultatif et ne compte pas dans les 3 déplacements du tour. Est-ce bien cela ?
   **Réponse de Julian :** Réponse de Julian du 12/12/2026 : le pion attaque à un saut de cavalier, par-dessus les pions.
 - **Chaîne d'ancre** (Commun, Sort) — « Un pion ne peut pas se déplacer jusqu'à la fin de son prochain tour. »  

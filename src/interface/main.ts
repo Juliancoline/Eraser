@@ -24,7 +24,7 @@ import { choixDe, deckComplet, deckPourChoix, decksSeul, modifierChoix, raisonCh
 import { actionsLoupeDeck } from './mes-decks.ts';
 import { partiesEnCours, retenirSeul, retenirSeulEnCours, seulDuCompte } from './ma-collection.ts';
 import type { DonneesSeul, PointSeul } from './ma-collection.ts';
-import { ajusterTextes, carteHtml, dosHtml, echapper, famillesCadre, ficheModele, fichePion } from './carte.ts';
+import { ajusterTextes, carteHtml, dosHtml, echapper, famillesCadre, ficheModele, fichePion, texteEnrichi } from './carte.ts';
 import { animerChangements, prendreInstantane } from './animations.ts';
 import type { Instantane } from './animations.ts';
 import { iconeDivinite, iconeQuete, MARQUE_FLEUR, MARQUE_INFECTION, MARQUE_PIEGE, voileCendre, iconeRessource, imageDeFond, installerDessins, jetonBatiment, jetonPion, mesuresPlateau, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
@@ -1011,11 +1011,11 @@ function boutonsActifs(v: Vue, uid: string, m: Modele | undefined): string {
   if (!etats.length) return '';
   const lignes = (m?.effet ?? '').split('\n').filter((l) => /^Actif\s*:/.test(l)).map((l) => l.replace(/^Actif\s*:\s*/, ''));
   return etats.map((a, i) => {
-    const texte = lignes[i] && etats.length > 1 ? `<span class="quoi">${echapper(lignes[i].charAt(0).toUpperCase() + lignes[i].slice(1))}</span>` : '';
+    const texte = lignes[i] && etats.length > 1 ? `<span class="quoi">${texteEnrichi(lignes[i].charAt(0).toUpperCase() + lignes[i].slice(1))}</span>` : '';
     if (a.etat === 'disponible') {
-      return `<button class="bouton-carte actif" data-action="activer" data-uid="${uid}" data-index="${i}">${pastille('actif', 'disponible')}<span class="libelle"><strong>Activer</strong><small>${echapper(a.mention ?? 'Sans coût')}</small>${texte}</span></button>`;
+      return `<button class="bouton-carte actif" data-action="activer" data-uid="${uid}" data-index="${i}">${pastille('actif', 'disponible')}<span class="libelle"><strong>Activer</strong><small>${texteEnrichi(a.mention ?? 'Sans coût')}</small>${texte}</span></button>`;
     }
-    return `<div class="bouton-carte actif inactif">${pastille('actif', 'utilise')}<span class="libelle"><strong>${a.etat === 'utilise' ? 'Actif utilisé' : 'Actif indisponible'}</strong><small>${echapper(a.mention ?? '')}</small>${texte}</span></div>`;
+    return `<div class="bouton-carte actif inactif">${pastille('actif', 'utilise')}<span class="libelle"><strong>${a.etat === 'utilise' ? 'Actif utilisé' : 'Actif indisponible'}</strong><small>${texteEnrichi(a.mention ?? '')}</small>${texte}</span></div>`;
   }).join('');
 }
 

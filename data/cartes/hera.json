@@ -127,7 +127,7 @@
     "pv": 10,
     "deplacement": 0,
     "portee": 0,
-    "effet": "Passif : Ancré, Riposte.\nPassif : occupe 2 cases en largeur. Ne peut pas attaquer.",
+    "effet": "Passif : Ancré, Riposte.\nPassif : occupe 2 cases en largeur.\nPassif : ne peut pas attaquer.",
     "types": [
       "Pion bâtiment"
     ],
@@ -238,7 +238,7 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "2-4 H V",
-    "effet": "Passif : quand ce pion élimine un pion adverse, la case de ce pion adverse devient infectée.",
+    "effet": "Passif : quand ce pion élimine un pion adverse, infectez la case de sa victime.",
     "types": [
       "Corrompu",
       "Mage"
@@ -370,7 +370,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un pion gagne 1 mot-clé aléatoire ; s'il l'a déjà, il gagne +1 ATK et +1 PV.\nIl devient Corrompu en plus de ses autres types.",
+    "effet": "Un pion gagne 1 mot-clé aléatoire (s'il l'a déjà, +1 ATK et +1 PV) et devient Corrompu en plus de ses autres types.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -816,7 +816,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Invoquez une copie exacte d'un de vos pions (hors pions bâtiments).",
+    "effet": "Invoquez sur votre zone de déploiement une copie exacte d'un pion allié (hors pions bâtiments).",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1328,7 +1328,7 @@
     "pv": 2,
     "deplacement": "1 D",
     "portee": "2 D",
-    "effet": "Actif : infligez 1 dégât à un de vos pions ou Empereurs ; il gagne +1 ATK.",
+    "effet": "Actif : infligez 1 dégât à un pion ou Empereur allié ; il gagne +1 ATK.",
     "types": [
       "Mage"
     ],

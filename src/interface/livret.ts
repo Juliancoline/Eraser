@@ -7,6 +7,9 @@ import { NOMS_DECKS } from '../moteur/cartes.ts';
 import { effetSpecial, EFFETS_SPECIAUX, LEXIQUE_MOTS_CLES } from '../moteur/lexique.ts';
 import type { MotCle, OptionsRegles } from '../moteur/types.ts';
 
+/** Sphère d'une faveur, comme sur le texte des cartes (style.css). */
+const SPHERE = (d: string) => `<span class="sphere sphere-${d}" aria-hidden="true"></span>`;
+
 /** Les règles que lit le livret : celles de la partie, sans les decks (la vue d'une partie cache celui de l'adversaire). */
 export type ReglesLivret = Omit<OptionsRegles, 'decksConstruits'>;
 
@@ -191,7 +194,8 @@ function piocheEtRessources(o: ReglesLivret): ChapitreLivret {
       tableau(['Ressource', 'Vous en gagnez', 'Elle paie'],
         ['Pièces d\'Or (PO)', `+${o.gainParTour} au début de chaque tour ; bâtiments`, 'Bâtiments, améliorations, cartes universelles'],
         ['Faveurs', o.faveurDiviniteParTour ? `+${o.faveurDiviniteParTour} de la divinité de votre deck au début de chaque tour ; bâtiments` : 'Bâtiments, certains Empereurs, effets des cartes', 'Cartes des quatre divinités']),
-      p(`Il existe une sorte de faveurs par divinité : faveurs ${NOMS_DECKS.khim_tay}, ${NOMS_DECKS.hera}, ${NOMS_DECKS.filitus} et ${NOMS_DECKS.renanda}. Une carte se paie avec les faveurs de sa divinité ; une carte de plusieurs divinités, avec les faveurs de chacune.`),
+      p(`Il existe une sorte de faveurs par divinité, chacune de sa couleur : faveurs ${NOMS_DECKS.khim_tay} ${SPHERE('khim_tay')} (violettes), ${NOMS_DECKS.hera} ${SPHERE('hera')} (rouges), ${NOMS_DECKS.filitus} ${SPHERE('filitus')} (vertes) et ${NOMS_DECKS.renanda} ${SPHERE('renanda')} (bleues). Une carte se paie avec les faveurs de sa divinité ; une carte de plusieurs divinités, avec les faveurs de chacune.`),
+      note(`Sur le texte des cartes, une faveur s'écrit par sa sphère : « payez 2 ${SPHERE('hera')} » veut dire « payez 2 faveurs ${NOMS_DECKS.hera} ». La sphère aux quatre couleurs ${SPHERE('choix')} désigne des faveurs au choix, toutes de la même divinité, choisie quand vous les gagnez.`),
       p("Les PO et les faveurs non dépensées se conservent d'un tour à l'autre, sans plafond."),
       titre('Piocher par un effet'),
       p("Quand un effet vous fait « piocher une carte », vous prenez la carte du dessus de votre deck. « Un deck au choix », « un deck aléatoire » ou « chacun des 4 decks » désignent toujours votre deck."),

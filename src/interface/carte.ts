@@ -76,7 +76,39 @@ const TERMES_LEXIQUE: readonly [string, string][] = [
 const echapperMotif = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Noms des jetons, les plus longs d'abord (« Être du néant » avant un nom plus court qu'il contiendrait). */
 const NOMS_JETONS = [...JETONS.values()].map((j) => j.nom).sort((a, b) => b.length - a.length);
+/**
+ * Faveurs en sphères de couleur (demande de Julian du 15/12/2026 : « Khim Tay, Renanda, Héra ou Filitus ne doivent
+ * plus apparaître sur les cartes ») : « 2 faveurs Héra » s'écrit « 2 » suivi d'une sphère rouge, « faveurs Filitus,
+ * Héra ou Khim Tay » trois sphères, « faveurs au choix » une sphère aux quatre couleurs, « faveurs de chaque
+ * divinité » les quatre sphères, et le nom seul d'une divinité (« cartes épiques Filitus ») sa sphère. Les données
+ * gardent les mots ; l'infobulle de la sphère les redonne, avec la couleur.
+ */
+const DECK_DU_NOM = new Map<string, Deck>([...DECKS.map((d) => [NOMS_DECKS[d], d] as [string, Deck]), ['Hera', 'hera']]);
+const NOMS_DIVINITES = [...DECK_DU_NOM.keys()].map(echapperMotif).join('|');
+const COULEURS_SPHERES: Record<Deck, string> = { khim_tay: 'violette', hera: 'rouge', filitus: 'verte', renanda: 'bleue' };
+const MOTIF_NOM_DIVINITE = new RegExp(`(?<![\\wÀ-ÿ])(?:${NOMS_DIVINITES})(?![\\wÀ-ÿ])`, 'g');
+const sphereHtml = (d: Deck | 'choix') => `<span class="sphere sphere-${d}" aria-hidden="true"></span>`;
+
+/** Sphères d'un groupe de termes « faveurs … », avec l'infobulle et le texte d'origine (lu par les lecteurs d'écran). */
+function spheres(genre: string, texte: string): string {
+  const groupe = (corps: string, info: string) => `<span class="spheres" role="img" aria-label="${echapper(texte)}" data-texte="${echapper(texte)}" data-info="${echapper(info)}">${corps}</span>`;
+  if (genre === 'faveur_choix') return groupe(sphereHtml('choix'), `Faveur${/s au/.test(texte) ? 's' : ''} au choix (sphère aux quatre couleurs) : toutes de la même divinité, choisie quand vous les gagnez.`);
+  if (genre === 'faveur_toutes') return groupe(DECKS.map(sphereHtml).join(''), `Faveurs de chaque divinité : ${DECKS.map((d) => `${NOMS_DECKS[d]} (${COULEURS_SPHERES[d]})`).join(', ').replace(/, ([^,]*)$/, ' et $1')}.`);
+  // « faveurs Filitus, Héra ou Khim Tay » ou « Filitus » seul : une sphère par divinité, les mots de liaison gardés.
+  const reste = genre === 'divinite' ? texte : texte.replace(/^[Ff]aveurs?\s+/, '');
+  const corps = echapper(reste).replace(new RegExp(NOMS_DIVINITES, 'g'), (n) => sphereHtml(DECK_DU_NOM.get(n)!));
+  const decks = [...reste.matchAll(MOTIF_NOM_DIVINITE)].map((m) => DECK_DU_NOM.get(m[0])!);
+  const info = genre === 'divinite'
+    ? `Cartes ${NOMS_DECKS[decks[0]!]} (sphère ${COULEURS_SPHERES[decks[0]!]}) : celles qui se paient en faveurs ${NOMS_DECKS[decks[0]!]}.`
+    : `${texte.charAt(0).toUpperCase()}${texte.slice(1).replace(MOTIF_NOM_DIVINITE, (n) => `${n} (${COULEURS_SPHERES[DECK_DU_NOM.get(n)!]})`)} : ${decks.length > 1 ? 'les monnaies' : 'la monnaie'} des cartes au sceau de cette couleur.`;
+  return groupe(corps, info);
+}
+
 const MOTIF_TERMES = new RegExp(`(?<![\\wÀ-ÿ])(?:${[
+  `(?<faveur_choix>${initiale('faveurs?')} au choix)`,
+  `(?<faveur_toutes>${initiale('faveurs?')} de chaque divinité)`,
+  `(?<faveur>${initiale('faveurs?')} (?:${NOMS_DIVINITES})(?:(?:, | ou | et )(?:${NOMS_DIVINITES}))*)`,
+  `(?<divinite>${NOMS_DIVINITES})`,
   `(?<jeton>${initiale('jetons?')} (?:${NOMS_JETONS.map(echapperMotif).join('|')}))`,
   `(?<motcle>${MOTS_CLES.map((m) => m.replace(' ', '\\s')).join('|')})`,
   ...TERMES_LEXIQUE.map(([id, motif]) => `(?<${id.replace(/-/g, '_')}>${motif})`),
@@ -123,6 +155,7 @@ export function texteEnrichi(texte: string): string {
     i = m.index! + m[0].length;
     const g = Object.entries(m.groups ?? {}).find(([, v]) => v !== undefined)!;
     const mot = echapper(m[0]);
+    if (g[0] === 'faveur' || g[0] === 'faveur_choix' || g[0] === 'faveur_toutes' || g[0] === 'divinite') { html += spheres(g[0], m[0]); continue; }
     if (g[0] === 'motcle') { html += `<b class="mot-cle" data-info="${echapper(infoMotCle(m[0]))}">${mot}</b>`; continue; }
     if (g[0] === 'jeton') {
       const id = ID_JETON.get(NOMS_JETONS.find((n) => m[0].endsWith(n))!)!;

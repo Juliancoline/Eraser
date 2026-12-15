@@ -75,7 +75,7 @@
   },
   "hera-mur": {
     "statut": "traduite",
-    "empreinte": "1722e213",
+    "empreinte": "6dbf1765",
     "mots_cles": [
       "Ancré",
       "Riposte"
@@ -153,7 +153,7 @@
   },
   "hera-mage-de-sang": {
     "statut": "traduite",
-    "empreinte": "188ad7fb",
+    "empreinte": "23b8fe0f",
     "mots_cles": [],
     "capacites": [
       {
@@ -290,7 +290,7 @@
   },
   "hera-elixir-de-corruption": {
     "statut": "traduite",
-    "empreinte": "fa18cd68",
+    "empreinte": "3a331130",
     "mots_cles": [],
     "capacites": [
       {
@@ -783,7 +783,7 @@
   },
   "hera-resurrection-impie": {
     "statut": "traduite",
-    "empreinte": "de373265",
+    "empreinte": "faf527c0",
     "question": "« Copie exacte » : copie-t-on l'état actuel du pion (PV restants, bonus et mots-clés acquis) ou la carte d'origine ? Interprétation retenue : l'état actuel, posé sur votre zone de déploiement ; la copie d'un jeton est un jeton.",
     "mots_cles": [],
     "capacites": [
@@ -1332,7 +1332,7 @@
   },
   "hera-mage-de-sang-2": {
     "statut": "traduite",
-    "empreinte": "d66e95e7",
+    "empreinte": "3a701351",
     "mots_cles": [],
     "capacites": [
       {

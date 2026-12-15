@@ -60,7 +60,7 @@
     "pv": 10,
     "deplacement": 0,
     "portee": "1 H V D",
-    "effet": "Passif : Ancré.\nPassif : ne peut ni attaquer ni se déplacer. Vous n'avez pas de Faux-Empereur.\nPassif : quand cet Empereur atteint 50 PV, infligez 100 dégâts à tous les autres pions et aux Empereurs adverses.",
+    "effet": "Passif : Ancré.\nPassif : ne peut ni attaquer ni se déplacer.\nPassif : vous n'avez pas de Faux-Empereur.\nPassif : quand cet Empereur atteint 50 PV, infligez 100 dégâts à tous les autres pions et aux Empereurs adverses.",
     "types": [
       "Empereur",
       "Noc'Sautra"
@@ -182,7 +182,7 @@
     "pv": 8,
     "deplacement": "1 H V D",
     "portee": "1 H V D",
-    "effet": "Actif : gagnez 2 faveurs de la divinité de votre choix.",
+    "effet": "Actif : gagnez 2 faveurs au choix.",
     "types": [
       "Empereur",
       "Dieu"
@@ -229,7 +229,7 @@
     "pv": 8,
     "deplacement": "1 H V D",
     "portee": "4 H V",
-    "effet": "Passif : Ancré.\nPassif : après avoir attaqué, cet Empereur repousse ou attire sa cible de 1 case, au choix.",
+    "effet": "Passif : Ancré.\nPassif : après avoir attaqué, repousse ou attire sa cible de 1 case, au choix.",
     "types": [
       "Empereur",
       "Titan"
@@ -253,7 +253,7 @@
     "pv": 6,
     "deplacement": "2 H V D",
     "portee": "2 H V D",
-    "effet": "Actif : échangez la position de cet Empereur et d'un de vos pions ou Empereurs.",
+    "effet": "Actif : échangez la position de cet Empereur et d'un pion ou Empereur allié.",
     "types": [
       "Empereur",
       "Dieu"

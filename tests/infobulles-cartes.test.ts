@@ -24,10 +24,26 @@ describe('infobulles du texte des cartes', () => {
     expect(html).toMatch(/Araignée : jeton, 1 ATK · 1 PV ; déplacement 4 H V, portée 1 H V\./);
   });
 
+  it('écrit les faveurs en sphères de couleur, sans nom de divinité (15/12/2026)', () => {
+    const sans = (html: string) => html.replace(/<[^>]*>/g, '');
+    const h1 = texteEnrichi('Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus et 1 / 2 / 3 faveurs Khim Tay.');
+    expect(sans(h1)).toBe('Passif : au début de votre tour, gagnez 1 / 2 / 3  et 1 / 2 / 3 .');
+    expect([...h1.matchAll(/sphere-([a-z_]+)"/g)].map((m) => m[1])).toEqual(['filitus', 'khim_tay']);
+    const h2 = texteEnrichi('gagnez 1 / 2 / 3 faveurs Filitus, Héra ou Khim Tay.');
+    expect(sans(h2)).toBe('gagnez 1 / 2 / 3 ,  ou .');
+    expect([...h2.matchAll(/sphere-([a-z_]+)"/g)].map((m) => m[1])).toEqual(['filitus', 'hera', 'khim_tay']);
+    expect(texteEnrichi('Gagnez 4 faveurs au choix.')).toContain('sphere-choix');
+    expect([...texteEnrichi('gagnez 1 à 4 faveurs de chaque divinité.').matchAll(/sphere-([a-z_]+)"/g)]).toHaveLength(4);
+    expect(sans(texteEnrichi('Piochez les 2 premières cartes épiques Héra de votre deck.'))).toBe('Piochez les 2 premières cartes épiques  de votre deck.');
+    expect(infos(texteEnrichi('payez 2 faveurs Héra pour piocher 1 carte.'))).toEqual(['Faveurs Héra (rouge)']);
+    // Plus aucun nom de divinité dans le texte affiché d'une carte.
+    for (const m of MODELES.values()) expect(sans(texteEnrichi(m.effet)), m.id).not.toMatch(/Khim Tay|Héra|Hera\b|Filitus|Renanda/);
+  });
+
   it('chaque carte garde son texte : seules les balises s’ajoutent', () => {
     for (const m of MODELES.values()) {
       for (const ligne of m.effet.split('\n')) {
-        const texte = texteEnrichi(ligne).replace(/<[^>]*>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+        const texte = texteEnrichi(ligne).replace(/<span class="spheres"[^>]*data-texte="([^"]*)"[^>]*>(?:<span[^>]*><\/span>|[^<])*<\/span>/g, '$1').replace(/<[^>]*>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
         expect(texte).toBe(ligne);
       }
     }

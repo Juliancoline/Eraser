@@ -246,6 +246,17 @@ button[data-info], [data-action][data-info] { cursor: pointer; }
 /* Termes du texte des cartes qui ont une infobulle (effets du plateau, jetons) : soulignés d'un pointillé discret. */
 .carte-jeu .terme { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: .16em; cursor: help; }
 .carte-jeu .terme:hover { color: var(--sepia); }
+/* Faveurs en sphères de couleur dans le texte des cartes (15/12/2026) : couleurs de la divinité, reflet clair en haut à gauche. */
+.spheres { white-space: nowrap; cursor: help; }
+.sphere { display: inline-block; width: .92em; height: .92em; margin: 0 .04em; border-radius: 50%; vertical-align: -.1em;
+  box-shadow: inset 0 0 0 .06em rgba(30, 23, 18, .55), 0 .04em .1em rgba(30, 23, 18, .35); }
+.sphere + .sphere { margin-left: .1em; }
+.sphere-khim_tay { background: radial-gradient(circle at 34% 30%, var(--khim-tay-clair) 0 14%, var(--khim-tay) 58%, var(--khim-tay-fonce) 100%); }
+.sphere-hera { background: radial-gradient(circle at 34% 30%, var(--hera-clair) 0 14%, var(--hera) 58%, var(--hera-fonce) 100%); }
+.sphere-filitus { background: radial-gradient(circle at 34% 30%, var(--filitus-clair) 0 14%, var(--filitus) 58%, var(--filitus-fonce) 100%); }
+.sphere-renanda { background: radial-gradient(circle at 34% 30%, var(--renanda-clair) 0 14%, var(--renanda) 58%, var(--renanda-fonce) 100%); }
+.sphere-choix { background: radial-gradient(circle at 34% 30%, rgba(239, 229, 204, .85) 0 12%, transparent 40%),
+  conic-gradient(var(--khim-tay) 0 25%, var(--hera) 0 50%, var(--filitus) 0 75%, var(--renanda) 0 100%); }
 
 .porte-carte { position: relative; }
 .bouton-loupe {

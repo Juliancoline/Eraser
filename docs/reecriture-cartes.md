@@ -1,6 +1,80 @@
-# Réécriture des textes de cartes (12/12/2026)
+# Réécriture des textes de cartes (12/12/2026, harmonisation du 15/12/2026)
 
 Demande de Julian : dollars → Pièces d'Or (PO), rerolls → Prières, mêmes mots et mêmes tournures sur toutes les cartes, texte le plus court et le plus clair, sans changer aucun effet. La convention d'écriture est dans `CLAUDE.md`, « Rédaction des cartes ». Ce document donne, carte par carte, l'ancien et le nouveau texte, pour relecture et pour le report dans le tableur.
+
+## Harmonisation du 15/12/2026
+
+Demande de Julian : « Remplace faveurs de la divinité par une sphère de couleur sur les textes de carte. Khim Tay, Renanda, Héra ou Filitus ne doivent plus apparaître sur les cartes […] aplanis les formulations pour garder la même manière d'écrire des cartes. »
+
+Les sphères ne changent que l'affichage (`texteEnrichi` de `src/interface/carte.ts`) : les données gardent les mots (« 2 faveurs Héra »), que l'infobulle de la sphère redonne avec la couleur. Sur la carte, « faveurs Héra » devient une sphère rouge, « faveurs Filitus, Héra ou Khim Tay » trois sphères, « faveurs au choix » une sphère aux quatre couleurs, « faveurs de chaque divinité » les quatre sphères, et le nom seul d'une divinité (« cartes épiques Filitus ») sa sphère.
+
+53 textes ont été réécrits, sans changer aucun effet (les traductions n'ont pas bougé, seules leurs empreintes) :
+
+- « N faveurs de la divinité de votre choix » et « N faveurs de votre choix » deviennent « N faveurs au choix ».
+- Les auras écrivent « ont » (« vos pions Araignée ont +2 ATK »), les gains « gagne » ; « que vous contrôlez » devient « que vous avez en jeu » ; « tant que ce pion est en jeu » est retiré d'une aura (c'est déjà le cas de toutes les auras).
+- Le déclencheur passe en tête (« chaque fois qu'un pion allié meurt, ce pion gagne … », « après avoir attaqué, repousse sa cible … ») ; après « après avoir attaqué », on ne répète pas « ce pion » ou « cet Empereur ».
+- Un type de pion s'écrit « vos pions Araignée », « vos pions Automate », « vos pions Engin de siège » (« pion » exclut les Empereurs, comme le fait le jeu).
+- « un de vos pions (ou Empereurs) » devient « un pion (ou Empereur) allié », comme « un pion adverse » ; « un de vos Empereurs » reste.
+- Le ciel cendré s'écrit comme l'infection et la floraison : « cendrez 1 case », « sa case devient cendrée », « pour cendrer votre moitié du plateau ».
+- Le lieu d'une invocation est écrit (Saa Vie, Crypte de la Cité Eternelle, Clonage, Leopold De Ponce).
+- Une capacité par ligne (Eraserias, Mur) ; un sort en une ligne (Élixir de corruption).
+- Ce que les règles ou l'infobulle disent déjà est retiré : l'effet du piège Bombe, « sur la case de votre choix » d'un piège, « (pion bâtiment de 5 PV) » de la Muraille, « des 4 cases adjacentes », « le nombre de faveurs Khim Tay payées » (X est le coût de la carte, comme pour Œil de Khim Tay).
+
+| Carte | Ancien texte | Nouveau texte |
+| --- | --- | --- |
+| Mazmur - la Paix et la Guerre. (`empereur-mazmur-la-paix-et-la-guerre`) | Actif : gagnez 2 faveurs de la divinité de votre choix. | Actif : gagnez 2 faveurs au choix. |
+| Floraison (`filitus-moisson`) | Gagnez 4 faveurs de votre choix. | Gagnez 4 faveurs au choix. |
+| Kal'Go (`khim-tay-douaniere-de-naa-dry`) | Actif : gagnez 1 faveur de la divinité de votre choix. ⏎ Actif : un pion ou Empereur allié aléatoire gagne +1 ATK et +1 PV. | Actif : gagnez 1 faveur au choix. ⏎ Actif : un pion ou Empereur allié aléatoire gagne +1 ATK et +1 PV. |
+| Prière ouverte (`universelles-emissaire-des-quatre-cours`) | Actif : gagnez 4 faveurs de la divinité de votre choix. | Actif : gagnez 4 faveurs au choix. |
+| Père Saltim (`universelles-le-connetable`) | Actif : gagnez 10 faveurs de la divinité de votre choix. ⏎ Actif : piochez 2 cartes. | Actif : gagnez 10 faveurs au choix. ⏎ Actif : piochez 2 cartes. |
+| Marché ambulant (`universelles-marche-aux-armes`) | Passif : au début de votre tour, gagnez 1 / 2 / 3 PO. ⏎ Actif : gagnez 1 faveur de la divinité de votre choix. | Passif : au début de votre tour, gagnez 1 / 2 / 3 PO. ⏎ Actif : gagnez 1 faveur au choix. |
+| Prêcheur de la bonne parole (`universelles-precheur-de-la-bonne-parole`) | Actif : gagnez 2 faveurs de la divinité de votre choix. | Actif : gagnez 2 faveurs au choix. |
+| Cœur de la foret (`filitus-reliquaire-vivant`) | Passif : Camouflage. ⏎ Actif : gagnez 1 à 4 faveurs (aléatoire) de chacune des 4 divinités. | Passif : Camouflage. ⏎ Actif : gagnez 1 à 4 faveurs de chaque divinité (nombre aléatoire pour chacune). |
+| Calamité (`khim-tay-calamite`) | Passif : à son arrivée, son ATK et ses PV deviennent égaux à X, le nombre de faveurs Khim Tay payées pour le jouer. | Passif : à son arrivée, son ATK et ses PV deviennent égaux à X. |
+| Lila, l'enfant perdue (`khim-tay-lila-l-enfant-perdue`) | Passif : vos pions de type Araignée gagnent +2 ATK. ⏎ Actif : invoquez 3 jetons Araignée sur votre zone de déploiement. | Passif : vos pions Araignée ont +2 ATK. ⏎ Actif : invoquez 3 jetons Araignée sur votre zone de déploiement. |
+| Araignée du Val'Helm (`khim-tay-araignee-du-val-hemu`) | Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs de type Araignée. | Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Araignée. |
+| Laboratoire Desäng (`renanda-baie-des-epices`) | Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda. ⏎ Actif : payez 3 PO pour que vos Automates gagnent +1 ATK. | Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda. ⏎ Actif : payez 3 PO pour que vos pions Automate gagnent +1 ATK. |
+| Ingénieur en chef (`renanda-ingenieur-en-chef`) | Actif : vos Automates gagnent +1 ATK. ⏎ Actif : reprenez en main 1 Automate de votre cimetière. | Actif : vos pions Automate gagnent +1 ATK. ⏎ Actif : reprenez en main 1 Automate de votre cimetière. |
+| Remparts de la cité (`filitus-remparts-de-la-cite`) | Passif : au début de votre tour, gagnez 1 / 2 / 3 PO. ⏎ Passif : vos Engins de siège de la colonne de ce bâtiment ont +2 ATK. | Passif : au début de votre tour, gagnez 1 / 2 / 3 PO. ⏎ Passif : vos pions Engin de siège de la colonne de ce bâtiment ont +2 ATK. |
+| Sorcière Cir'Hoi (`filitus-sorciere-cir-hoi`) | Passif : ce pion gagne +1 ATK par jeton Arbre que vous contrôlez. | Passif : ce pion a +1 ATK par jeton Arbre que vous avez en jeu. |
+| Mélène - Mère des Natures (`filitus-hal-go-le-batisseur`) | Passif : tant que ce pion est en jeu, vos jetons Arbre et Dryade gagnent +3 ATK et Riposte. ⏎ Actif : invoquez 2 jetons Arbre. | Passif : vos jetons Arbre et Dryade ont +3 ATK et Riposte. ⏎ Actif : invoquez 2 jetons Arbre. |
+| Nouveau Huvry'Or (`filitus-medecin-de-peste`) | Passif : ce pion gagne +1 ATK et +1 PV chaque fois qu'un pion allié meurt. | Passif : chaque fois qu'un pion allié meurt, ce pion gagne +1 ATK et +1 PV. |
+| Etel Lefeuvre-Lelenya (`khim-tay-mage-des-cendres`) | Passif : ce pion gagne +1 ATK chaque fois qu'un pion allié meurt. ⏎ Actif : sacrifiez un pion allié. | Passif : chaque fois qu'un pion allié meurt, ce pion gagne +1 ATK. ⏎ Actif : sacrifiez un pion allié. |
+| Loup Le Baud (`khim-tay-lame-furtive`) | Passif : ce pion gagne +1 ATK pour chaque carte que vous piochez. ⏎ Actif : piochez 1 carte. | Passif : chaque fois que vous piochez 1 carte, ce pion gagne +1 ATK. ⏎ Actif : piochez 1 carte. |
+| Soldat des cendres (`khim-tay-guerrier`) | Passif : à sa mort, appliquez Ciel cendré sur sa case. | Passif : à sa mort, sa case devient cendrée. |
+| Les trois cœurs d'Animenor (`khim-tay-trone-de-khim-tay`) | Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. ⏎ Actif : payez 5 faveurs Khim Tay pour appliquer Ciel cendré sur votre moitié du plateau jusqu'à votre prochain tour. | Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. ⏎ Actif : payez 5 faveurs Khim Tay pour cendrer votre moitié du plateau jusqu'à votre prochain tour. |
+| Là où le Soleil ne se lève pas (`khim-tay-la-ou-le-soleil-ne-se-leve-pas`) | Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. ⏎ Actif : appliquez Ciel cendré sur 1 case. | Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. ⏎ Actif : cendrez 1 case. |
+| Zarenror’Rith (`khim-tay-zarenror-rith`) | Passif : Bouclier. ⏎ Actif : appliquez Ciel cendré sur 3 cases. | Passif : Bouclier. ⏎ Actif : cendrez 3 cases. |
+| Muraille noire (`khim-tay-observatoire-de-khim-tay`) | Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. ⏎ Actif : payez 3 faveurs Khim Tay pour invoquer 1 jeton Muraille (pion bâtiment de 5 PV). Vos pions attaquent par-dessus la Muraille. | Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. ⏎ Actif : payez 3 faveurs Khim Tay pour invoquer 1 jeton Muraille ; vos pions attaquent par-dessus. |
+| Élixir de corruption (`hera-elixir-de-corruption`) | Un pion gagne 1 mot-clé aléatoire ; s'il l'a déjà, il gagne +1 ATK et +1 PV. ⏎ Il devient Corrompu en plus de ses autres types. | Un pion gagne 1 mot-clé aléatoire (s'il l'a déjà, +1 ATK et +1 PV) et devient Corrompu en plus de ses autres types. |
+| Eraserias - Créateur de monde (`empereur-eraserias-createur-de-monde`) | Passif : Ancré. ⏎ Passif : ne peut ni attaquer ni se déplacer. Vous n'avez pas de Faux-Empereur. ⏎ Passif : quand cet Empereur atteint 50 PV, infligez 100 dégâts à tous les autres pions et aux Empereurs adverses. | Passif : Ancré. ⏎ Passif : ne peut ni attaquer ni se déplacer. ⏎ Passif : vous n'avez pas de Faux-Empereur. ⏎ Passif : quand cet Empereur atteint 50 PV, infligez 100 dégâts à tous les autres pions et aux Empereurs adverses. |
+| Mur (`hera-mur`) | Passif : Ancré, Riposte. ⏎ Passif : occupe 2 cases en largeur. Ne peut pas attaquer. | Passif : Ancré, Riposte. ⏎ Passif : occupe 2 cases en largeur. ⏎ Passif : ne peut pas attaquer. |
+| Leopold De Ponce (`renanda-ecureuil-mecanique`) | Passif : à son arrivée, invoquez un faux Leopold, puis mélangez les deux. ⏎ Actif : échangez la position de ce pion et de son double. | Passif : à son arrivée, invoquez 1 faux Leopold sur votre zone de déploiement, puis désignez en secret lequel des deux est le vrai. ⏎ Actif : échangez la position de ce pion et de son double. |
+| Archer de sang (`hera-mage-de-sang`) | Passif : quand ce pion élimine un pion adverse, la case de ce pion adverse devient infectée. | Passif : quand ce pion élimine un pion adverse, infectez la case de sa victime. |
+| Bourreau (`khim-tay-inquisiteur`) | Passif : quand ce pion élimine un pion ou un Empereur, invoquez 1 jeton Tombe sur la case de sa victime. | Passif : quand ce pion élimine un pion ou Empereur, invoquez 1 jeton Tombe sur la case de sa victime. |
+| Clonage (`hera-resurrection-impie`) | Invoquez une copie exacte d'un de vos pions (hors pions bâtiments). | Invoquez sur votre zone de déploiement une copie exacte d'un pion allié (hors pions bâtiments). |
+| Saa Vie (`khim-tay-saa-vie`) | Passif : coûte 1 faveur de moins par carte dans votre cimetière. ⏎ Actif : invoquez gratuitement 1 pion aléatoire de votre cimetière. | Passif : coûte 1 faveur de moins par carte dans votre cimetière. ⏎ Actif : invoquez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière. |
+| Crypte de la Cité Eternelle (`khim-tay-pantheon-des-cendres`) | Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. ⏎ Actif : invoquez gratuitement 1 pion aléatoire de votre cimetière. | Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. ⏎ Actif : invoquez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière. |
+| Œil de Filitus (`filitus-perfection`) | Doublez l'ATK et les PV d'un de vos pions. | Doublez l'ATK et les PV d'un pion allié. |
+| Bandages (`universelles-bandages-de-campagne`) | Soignez un de vos pions ou Empereurs de 3 PV, puis piochez 1 carte. | Soignez un pion ou Empereur allié de 3 PV, puis piochez 1 carte. |
+| Mage de sang (`hera-mage-de-sang-2`) | Actif : infligez 1 dégât à un de vos pions ou Empereurs ; il gagne +1 ATK. | Actif : infligez 1 dégât à un pion ou Empereur allié ; il gagne +1 ATK. |
+| Assassin Hesh'Lir (`renanda-assassin-hesh-lir`) | Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs. | Passif : peut être déployé sur une case adjacente à un pion ou Empereur allié. |
+| Repli ordonné (`filitus-repli-ordonne`) | Téléportez un pion ou Empereur allié sur une case adjacente à un autre de vos pions. | Téléportez un pion ou Empereur allié sur une case adjacente à un autre pion allié. |
+| Saälafaiïl - La chance et le contrôle (`empereur-saalafaiil-la-chance-et-le-controle`) | Actif : échangez la position de cet Empereur et d'un de vos pions ou Empereurs. | Actif : échangez la position de cet Empereur et d'un pion ou Empereur allié. |
+| Abordeur (`renanda-abordeur`) | Passif : Rapide. ⏎ Passif : ses attaques repoussent sa cible de 3 cases. | Passif : Rapide. ⏎ Passif : après avoir attaqué, repousse sa cible de 3 cases. |
+| Sirène de l'Océan Nash (`renanda-grappin`) | Passif : Magnétique. ⏎ Passif : après avoir attaqué, ce pion attire sa cible jusqu'à lui. | Passif : Magnétique. ⏎ Passif : après avoir attaqué, attire sa cible jusqu'à lui. |
+| Tour à vapeur (`renanda-tour-a-vapeur`) | Passif : Ancré. ⏎ Passif : après avoir attaqué, ce pion repousse ou attire sa cible de 1 case, au choix. | Passif : Ancré. ⏎ Passif : après avoir attaqué, repousse ou attire sa cible de 1 case, au choix. |
+| Renanda - Reine des Profondeurs (`empereur-renanda-reine-des-profondeurs`) | Passif : Ancré. ⏎ Passif : après avoir attaqué, cet Empereur repousse ou attire sa cible de 1 case, au choix. | Passif : Ancré. ⏎ Passif : après avoir attaqué, repousse ou attire sa cible de 1 case, au choix. |
+| Danseuse mécanique (`renanda-danseuse-mecanique`) | Passif : Rapide. ⏎ Passif : après avoir attaqué, ce pion peut se déplacer de nouveau. | Passif : Rapide. ⏎ Passif : après avoir attaqué, peut se déplacer de nouveau. |
+| Sieg Korvin (`renanda-navigatrice-des-brumes`) | Passif : Double attaque, Rapide. ⏎ Passif : après avoir attaqué, ce pion peut se déplacer de nouveau. | Passif : Double attaque, Rapide. ⏎ Passif : après avoir attaqué, peut se déplacer de nouveau. |
+| Arquebusier de la Baie (`renanda-archer`) | Passif : Double attaque. ⏎ Passif : peut se déplacer de 1 case après avoir attaqué. | Passif : Double attaque. ⏎ Passif : après avoir attaqué, peut se déplacer de 1 case. |
+| Contrebandière (`renanda-contrebandiere`) | Passif : Camouflage. ⏎ Actif : chaque joueur défausse les 3 cartes du dessus de son deck. | Passif : Camouflage. ⏎ Actif : chaque joueur défausse les 3 premières cartes de son deck. |
+| Bombe (`renanda-bombe`) | Posez 1 piège Bombe sur la case de votre choix : le premier pion qui y entre subit 3 dégâts. | Posez 1 piège Bombe. |
+| Roublard (`renanda-guerrier`) | Passif : à sa mort, posez 1 piège Bombe sur la case de votre choix. | Passif : à sa mort, posez 1 piège Bombe. |
+| Surchauffe (`renanda-surchauffe`) | Infligez 5 dégâts à un pion et aux pions des 4 cases adjacentes. | Infligez 5 dégâts à un pion et aux pions adjacents. |
+| Tamponneuse (`renanda-tamponneuse`) | Passif : Vol, Rapide, Bouclier. ⏎ Actif : repoussez de 2 cases tous les pions adjacents. | Passif : Vol, Rapide, Bouclier. ⏎ Actif : repoussez tous les pions adjacents de 2 cases. |
+| Longue vue (`renanda-bordee`) | Ce tour, tous vos pions ont +3 portée. | Tous vos pions gagnent +3 portée ce tour. |
+| Port des aventuriers (`renanda-port-franc`) | Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda. ⏎ Passif : vos pions situés dans la colonne de ce bâtiment ont +1 déplacement. | Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda. ⏎ Passif : vos pions de la colonne de ce bâtiment ont +1 déplacement. |
 
 ## À confirmer par Julian
 
