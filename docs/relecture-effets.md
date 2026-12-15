@@ -131,8 +131,6 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Chaque fois qu'un autre pion allié se soigne » : interprétation retenue, chaque soin reçu par un autre de vos pions (pas un Empereur), quelle qu'en soit la source, s'il lui rend au moins 1 PV. Est-ce bien cela ?
 - **Filitu'Hoi** (Épique, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus. / Passif : au début de votre tour, vos Empereurs gagnent +2 PV. »  
   « Donne +2 PV à vos empereurs » : interprétation retenue, un gain permanent (PV actuels et maximum, sans plafond) pour chacun de vos deux Empereurs à chaque début de tour, et non un soin ; quel que soit le niveau du bâtiment.
-- **Marche de la forêt** (Épique, Sort) — « Transformez tous vos jetons Arbre en jetons Dryade. Vos jetons Dryade gagnent Rapide. »  
-  Interprétation retenue : chaque Arbre devient un jeton Dryade neuf sur sa case (5 PV), sans mourir ; puis toutes vos Dryades en jeu gagnent Rapide pour toujours (pas celles qui arriveront ensuite). La carte coûte 8 PO dans l'atelier, alors que les cartes de Filitus se paient en faveurs : vouliez-vous 8 faveurs Filitus ?
 - **Pousse de Golem** (Commun, Pion) — « Passif : tant que vous avez un autre pion d'au moins 5 ATK et 5 PV, ce pion a +5 ATK et +5 PV. »  
   « Au moins une créature avec plus de 5 ATK et 5 PV » : interprétation retenue, un autre de vos pions (pas un Empereur, pas une autre Pousse de Golem) qui a au moins 5 ATK et au moins 5 PV en ce moment (le Golem de pierre, 5/5, suffit). Faut-il « strictement plus de 5 » ?
 
@@ -304,6 +302,9 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Sanctuaire inviolable** (Épique, Sort) — « Doublez le nombre de vos jetons : les nouveaux sont invoqués sur votre zone de déploiement. »  
   Les jetons doublés sont-ils des copies exactes (bonus et dégâts compris) ou des jetons neufs ? Que se passe-t-il s'il n'y a pas assez de cases libres ?
   **Réponse de Julian :** Des jetons neufs (statistiques de base), autant qu'il y a de place (arrondi à l'inférieur).
+- **Marche de la forêt** (Épique, Sort) — « Transformez tous vos jetons Arbre en jetons Dryade. Vos jetons Dryade gagnent Rapide. »  
+  Interprétation retenue : chaque Arbre devient un jeton Dryade neuf sur sa case (5 PV), sans mourir ; puis toutes vos Dryades en jeu gagnent Rapide pour toujours (pas celles qui arriveront ensuite).
+  **Réponse de Julian :** Julian, 15/12/2026 : la carte coûte bien 8 PO.
 
 ### Renanda
 

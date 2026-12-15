@@ -1568,7 +1568,8 @@
         ]
       }
     ],
-    "question": "Interprétation retenue : chaque Arbre devient un jeton Dryade neuf sur sa case (5 PV), sans mourir ; puis toutes vos Dryades en jeu gagnent Rapide pour toujours (pas celles qui arriveront ensuite). La carte coûte 8 PO dans l'atelier, alors que les cartes de Filitus se paient en faveurs : vouliez-vous 8 faveurs Filitus ?"
+    "question": "Interprétation retenue : chaque Arbre devient un jeton Dryade neuf sur sa case (5 PV), sans mourir ; puis toutes vos Dryades en jeu gagnent Rapide pour toujours (pas celles qui arriveront ensuite).",
+    "reponse": "Julian, 15/12/2026 : la carte coûte bien 8 PO."
   },
   "filitus-pousse-du-premiere-arbre": {
     "statut": "a_relire",
