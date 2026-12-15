@@ -180,7 +180,7 @@ export interface Pion {
   deplacementsBonus?: number;
   /** Case qu'il occupait avant son dernier changement de case (déplacement, poussée, échange : Oracle mécanique). */
   casePrecedente?: Case | null;
-  /** Compteur propre du pion (brique compter : Prototype n°14). */
+  /** Compteur propre du pion (brique compter : Prototype n° 14). */
   compte?: number;
   /** Case où il se trouvait au début du dernier tour de son propriétaire (Archiviste chrono). */
   caseDebutTour?: Case | null;

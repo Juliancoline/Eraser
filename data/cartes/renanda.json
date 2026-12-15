@@ -765,7 +765,7 @@
   },
   {
     "id": "renanda-scaphandrier",
-    "nom": "Ymrid, premier Huvry'Or",
+    "nom": "Ymrid - Premier Huvry'Or",
     "deck": "Renanda",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -1000,7 +1000,7 @@
   },
   {
     "id": "renanda-meerymah-tueuse-de-dieu",
-    "nom": "Meerymah, tueuse de dieu",
+    "nom": "Meerymah - Tueuse de dieu",
     "deck": "Renanda",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1542,7 +1542,7 @@
   },
   {
     "id": "renanda-prototype-n-14",
-    "nom": "Prototype n°14",
+    "nom": "Prototype n° 14",
     "deck": "Renanda",
     "rarete": "Commun",
     "categorie": "Pion",

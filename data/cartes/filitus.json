@@ -84,7 +84,7 @@
   },
   {
     "id": "filitus-frere-soigneur",
-    "nom": "Ionde des jungle",
+    "nom": "Ionde des jungles",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -918,7 +918,7 @@
   },
   {
     "id": "filitus-le-moissonneur-d-airain",
-    "nom": "Rodrygue IV Roi des hommes",
+    "nom": "Rodrygue IV - Roi des hommes",
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1058,7 +1058,7 @@
   },
   {
     "id": "filitus-reliquaire-vivant",
-    "nom": "Cœur de la foret",
+    "nom": "Cœur de la forêt",
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1491,7 +1491,7 @@
   },
   {
     "id": "filitus-valee-des-pardonnees",
-    "nom": "Valée des pardonnées",
+    "nom": "Vallée des pardonnées",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Bâtiment",

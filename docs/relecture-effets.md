@@ -59,7 +59,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Un bâtiment adverse » : aussi les pions bâtiments (Mur, Tour, Muraille…) ? Interprétation retenue : non, seulement un bâtiment de la rangée de bâtiments adverse (Don de mort vise les pions, pions bâtiments compris).
 - **Slaviri** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay et 1 / 2 / 3 faveurs Filitus. / Actif : payez 1 faveur Khim Tay et 1 faveur Filitus pour qu'un pion ou Empereur allié gagne Bouclier. »  
   « Payez 1 faveurs Khim Tay et Filitus » : interprétation retenue, 1 faveur Khim Tay et 1 faveur Filitus ; Bouclier va à un pion ou Empereur allié. La production « 1 / 2 / 3 faveurs Khim Tay et Filitus » donne autant de faveurs de chacune des deux divinités. Est-ce bien cela ?
-- **Lila, l'enfant perdue** (Épique, Pion) — « Passif : vos pions Araignée ont +2 ATK. / Actif : invoquez 3 jetons Araignée sur votre zone de déploiement. »  
+- **Lila - l'enfant perdue** (Épique, Pion) — « Passif : vos pions Araignée ont +2 ATK. / Actif : invoquez 3 jetons Araignée sur votre zone de déploiement. »  
   « Vos pions de type Araignée » : aucun pion n'avait ce type. Interprétation retenue : les jetons Araignée ont reçu le type Araignée (en plus de Créature), ils gagnent donc +2 ATK comme avant. L'Araignée du Val'Helm (type Bête) et le Chevaucheur d'araignée n'en profitent pas. Faut-il leur donner aussi le type Araignée ?
 - **Saa Vie** (Épique, Pion) — « Passif : coûte 1 faveur de moins par carte dans votre cimetière. / Actif : invoquez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière. »  
   « Invoque une carte aléatoire du cimetière » : quelle carte, de quel cimetière, à quel prix ? Interprétation retenue : un pion tiré au hasard dans votre cimetière, posé gratuitement sur une case libre de votre zone de déploiement, au choix (son effet « à l'arrivée » a lieu). Les sorts et les bâtiments du cimetière ne sont pas tirés.
@@ -77,7 +77,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Adjacente à un pion de type Araignée » : interprétation retenue : les 4 cases en croix autour d'un de vos pions ou Empereurs de type Araignée (jetons Araignée, et Dirakäs, Mère des Araignées, qui est un Empereur). Les pions de type Araignée de l'adversaire ne comptent pas. Est-ce bien cela ?
 - **Calamité** (Épique, Pion) — « Passif : à son arrivée, son ATK et ses PV deviennent égaux à X. »  
   « Payer X faveur de Khim Tay pour gagner autant d'ATK et de PV » : interprétation retenue, X est le coût de la carte (X faveurs Khim Tay, choisi en la jouant) et le pion arrive avec X ATK et X PV, comme les autres pions X. Est-ce bien cela ?
-- **Meaver’Sal** (Épique, Pion) — « Passif : Camouflage. / Actif : invoquez 2 jetons Tombe sur votre zone de déploiement. »  
+- **Meaver'Sal** (Épique, Pion) — « Passif : Camouflage. / Actif : invoquez 2 jetons Tombe sur votre zone de déploiement. »  
   Le texte ne dit pas où arrivent les Tombes : interprétation retenue, sur votre zone de déploiement.
 
 ### Héra
@@ -94,7 +94,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Votre Empereur », « pioche une carte » : interprétation retenue : vous choisissez un de vos Empereurs (bluff possible) ; il garde ce passif jusqu'à la fin de la partie ; chaque fois qu'il subit des dégâts (même mortels, pas ceux qu'un Bouclier annule), vous prenez la carte du dessus d'un deck de votre choix. Joué deux fois sur le même Empereur : deux cartes par blessure.
 - **Framansia** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra et 1 / 2 / 3 faveurs Filitus. / Actif : soignez un pion ou Empereur d'autant de PV que vous avez de pions. »  
   Qui peut être soigné, et que vaut X ? Interprétation retenue : un pion ou un Empereur allié ; X = nombre de vos pions en jeu (jetons et pions bâtiments compris, Empereurs non comptés) ; le soin ne dépasse pas les PV maximum.
-- **Lisvall'Ba, la peste vivante** (Épique, Pion) — « Passif : vos jetons ont +X ATK, X étant le nombre de cases infectées du plateau. / Actif : retirez toutes les cases infectées du plateau ; ce pion gagne +1 ATK et +1 PV par case retirée. »  
+- **Lisvall'Ba - la peste vivante** (Épique, Pion) — « Passif : vos jetons ont +X ATK, X étant le nombre de cases infectées du plateau. / Actif : retirez toutes les cases infectées du plateau ; ce pion gagne +1 ATK et +1 PV par case retirée. »  
   « Vos jetons ont +X ATK » : interprétation retenue, tous vos jetons (Zal'Dry, Araignée, Arbre…), X relu en continu. L'actif retire toutes les cases infectées, puis Lisvall'Ba gagne +1 ATK et +1 PV par case retirée, pour toujours ; vos jetons perdent alors leur bonus. Est-ce bien cela ?
 - **Umburz - la Contagion** (Épique, Pion) — « Passif : peut utiliser son actif 2 fois par tour. / Actif : infectez 1 case. »  
   « Peut utiliser son actif une fois supplémentaire », « une case sur le plateau » : interprétation retenue : Umburz peut utiliser son actif deux fois par tour (la seconde ne compte pas dans la limite d'un actif de pion par tour) ; il infecte une case au choix, n'importe où sur le plateau (zones de déploiement comprises depuis le 13/12/2026).
@@ -150,7 +150,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   Comme la Danseuse mécanique : après chaque attaque, Sieg Korvin gagne un déplacement de plus, même s'il s'est déjà déplacé ; avec Double attaque, il peut se déplacer, attaquer, se déplacer, attaquer, se déplacer. Est-ce bien cela ?
 - **Vasile Davorin** (Rare, Pion) — « Actif : infectez 1 case. / Actif : posez 1 piège Bombe. »  
   Deux actifs sur un pion : interprétation retenue (choix par défaut annoncé) : un seul des deux par tour. Le texte ne dit pas où : la case infectée et la case du piège sont au choix, n'importe où sur le plateau, zones de déploiement comprises depuis le 13/12/2026 (le piège sur une case libre).
-- **Ymrid, premier Huvry'Or** (Rare, Pion) — « Passif : quand ce pion entre sur la dernière rangée, il gagne +15 ATK et +15 PV. »  
+- **Ymrid - Premier Huvry'Or** (Rare, Pion) — « Passif : quand ce pion entre sur la dernière rangée, il gagne +15 ATK et +15 PV. »  
   Interprétation retenue (choix par défaut annoncé) : +15 ATK et +15 PV une seule fois dans la partie, quand il entre sur une case de la dernière rangée du plateau (la rangée 8 vue de son propriétaire, celle qui touche les bâtiments adverses), quel que soit le déplacement qui l'y amène (le sien ou un déplacement forcé).
 - **Surchauffe** (Rare, Sort) — « Infligez 5 dégâts à un pion et aux pions adjacents. »  
   « Inflige 5 dégâts à un pion et 4 cases autour ; n'inflige des dégâts qu'aux pions » : interprétation retenue, 5 dégâts au pion visé et à chaque pion des 4 cases adjacentes (alliés compris), jamais à un Empereur. Est-ce bien cela ?
@@ -158,7 +158,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   Interprétation retenue (choix par défaut annoncé) : le sort échange l'ATK et les PV actuels d'un pion (allié ou adverse, pas un Empereur), sans durée ; ses PV maximum deviennent ses nouveaux PV ; un pion dont les PV tombent à 0 meurt.
 - **Silence** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda et 1 / 2 / 3 faveurs Héra. / Passif : vos pions ont +1 déplacement. »  
   « Augmente votre nombre de déplacement maximum par pion de 1 » : interprétation retenue, chacun de vos pions se déplace d'une case de plus (pas un pion de plus déplacé par tour). Est-ce bien cela ?
-- **Meerymah, tueuse de dieu** (Épique, Pion) — « Passif : Camouflage, Bouclier, Rapide. / Passif : quand ce pion élimine un pion adverse, il peut se déplacer et attaquer de nouveau. »  
+- **Meerymah - Tueuse de dieu** (Épique, Pion) — « Passif : Camouflage, Bouclier, Rapide. / Passif : quand ce pion élimine un pion adverse, il peut se déplacer et attaquer de nouveau. »  
   Le texte n'a plus de plafond (l'ancienne limite de 2 éliminations par tour a disparu). Interprétation retenue : chaque fois qu'elle élimine un pion adverse (un Faux-Empereur compte, pas un bâtiment de la rangée), elle gagne ce tour un déplacement et une attaque de plus, sans limite ; ce déplacement ne compte pas dans la limite de pions déplacés. Sa portée L attaque à un saut de cavalier, par-dessus les pions (réponse du 12/12/2026).
 - **Désespoir** (Épique, Pion) — « Passif : vous gagnez la partie au début de votre deuxième prochain tour. »  
   « Au début de votre deuxième prochain tour » : interprétation retenue, son propriétaire gagne au début du deuxième de ses tours qui suivent l'arrivée de Désespoir (pas le prochain, celui d'après), si Désespoir est encore sur le plateau et n'a pas été réduit au silence. L'adversaire a donc deux tours pour l'éliminer. Pris par Possession, il compte ses tours depuis la prise (audit du 13/12/2026).
@@ -174,7 +174,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Pioche un Automate dans votre cimetière » : interprétation retenue, vous choisissez un pion Automate de votre cimetière et le reprenez en main. Les deux actifs : un seul par tour, au choix.
 - **Oracle mécanique** (Commun, Pion) — « Passif : Voyance, Bouclier. / Actif : téléportez un pion ou Empereur sur la case qu'il occupait avant son dernier déplacement. »  
   « Téléporte sur la case précédente » : interprétation retenue, la case que le pion (ou l'Empereur) occupait avant son dernier changement de case (déplacement, poussée, échange, téléportation), s'il l'a déjà quittée et si elle est libre ; sinon rien. N'importe quel pion ou Empereur, allié ou adverse. Le texte disait « Vision » : c'est Voyance.
-- **Prototype n°14** (Commun, Pion) — « Passif : à la fin de votre tour, ce pion gagne 1 charge. / Actif : infligez 1 dégât par charge à un pion adverse adjacent, puis sacrifiez ce pion. »  
+- **Prototype n° 14** (Commun, Pion) — « Passif : à la fin de votre tour, ce pion gagne 1 charge. / Actif : infligez 1 dégât par charge à un pion adverse adjacent, puis sacrifiez ce pion. »  
   « À chaque fin de tour, compte 1 » : interprétation retenue, à la fin de chacun de vos tours (pas ceux de l'adversaire) ; l'actif inflige 1 dégât par tour compté à un pion adverse adjacent, puis le Prototype est sacrifié. Est-ce bien cela ?
 - **Tamponneuse** (Commun, Pion) — « Passif : Vol, Rapide, Bouclier. / Actif : repoussez tous les pions adjacents de 2 cases. »  
   « Tous les pions adjacents » : interprétation retenue, les pions des deux camps (Ancrés adverses exceptés), pas les Empereurs ; chacun subit les dégâts de la poussée bloquée s'il bute. Faut-il ne repousser que les pions adverses, ou aussi les Empereurs ?
@@ -205,7 +205,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 
 - **Eraserias - Créateur de monde** (Épique, Empereur) — « Passif : Ancré. / Passif : ne peut ni attaquer ni se déplacer. / Passif : vous n'avez pas de Faux-Empereur. / Passif : quand cet Empereur atteint 50 PV, infligez 100 dégâts à tous les autres pions et aux Empereurs adverses. »  
   Eraserias n'a pas de Faux-Empereur : interprétation retenue, son joueur ne place qu'un Empereur (le vrai), et l'éliminer fait gagner. À 50 PV : 100 dégâts à tous les pions des deux camps et aux Empereurs adverses, une seule fois. Est-ce bien cela ?
-- **Khim Tay, la Vie et la Mort** (Épique, Empereur) — « Passif : ses attaques peuvent viser un de vos pions blessés ; elles le soignent au lieu de le blesser. »  
+- **Khim Tay - la Vie et la Mort** (Épique, Empereur) — « Passif : ses attaques peuvent viser un de vos pions blessés ; elles le soignent au lieu de le blesser. »  
   « Ses attaques soignent les pions alliés » : interprétation retenue : cet Empereur peut attaquer un de vos pions blessés à sa portée ; l'attaque le soigne d'autant que son ATK (sans dépasser ses PV maximum) au lieu de le blesser, sans Riposte. Un Empereur ne se soigne pas ainsi. Faut-il plutôt que chacune de ses attaques sur un adversaire soigne aussi vos pions (lesquels, de combien) ?
 
 ### Jetons

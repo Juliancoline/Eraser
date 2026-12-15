@@ -608,7 +608,7 @@ function designer(x: Exec, selBrut: unknown, consigne: string, opt: OptionsCible
   const camoufle = (r: Ref) => { const p = pionDe(e, r); return !!p && p.proprietaire !== t.joueur && (p.motsCles.includes('Camouflage') || cacheA(e, p, t.joueur)); };
   // Un effet qui retire Camouflage peut viser un pion Camouflé (Phare des naufrageurs).
   const retireCamouflage = t.effets.some((z) => z.brique === 'retirer_mot_cle' && z.mot_cle === 'Camouflage');
-  // Un tirage au hasard n'est pas un ciblage : Camouflage n'en protège pas (Rosariel, l'enfant maudit).
+  // Un tirage au hasard n'est pas un ciblage : Camouflage n'en protège pas (Rosariel - l'enfant maudit).
   if (opt.cible !== false && qui !== 'aleatoire' && !retireCamouflage && (t.declencheur === 'jeu' || t.declencheur === 'actif')) liste = liste.filter((r) => !camoufle(r));
   const nombre = sel.nombre ?? 1;
   if (qui === 'aleatoire') {
@@ -2114,7 +2114,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       return cibles;
     }
     case 'compter': {
-      // Prototype n°14 : le pion source ajoute « valeur » à son compteur (compteur compte_soi).
+      // Prototype n° 14 : le pion source ajoute « valeur » à son compteur (compteur compte_soi).
       const soi = objetSource(e, x.o);
       if (soi && 'x' in soi) soi.compte = (soi.compte ?? 0) + valeur(x, b.valeur ?? 1);
       return null;

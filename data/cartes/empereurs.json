@@ -1,7 +1,7 @@
 [
   {
     "id": "empereur-deonna-l-equilibre-et-le-chaos",
-    "nom": "Deonna - L'équilibre et le Chaos",
+    "nom": "Deonna - l'Équilibre et le Chaos",
     "deck": "Héra",
     "rarete": "Épique",
     "categorie": "Empereur",
@@ -73,7 +73,7 @@
   },
   {
     "id": "empereur-filitus-vie-eternelle",
-    "nom": "Filitus, Vie Eternelle",
+    "nom": "Filitus - Vie Éternelle",
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Empereur",
@@ -97,7 +97,7 @@
   },
   {
     "id": "empereur-hastur-la-perpetuation-l-extinction",
-    "nom": "Hastur - La perpétuation & L'extinction",
+    "nom": "Hastur - la Perpétuation et l'Extinction",
     "deck": "Héra",
     "rarete": "Épique",
     "categorie": "Empereur",
@@ -122,7 +122,7 @@
   },
   {
     "id": "empereur-hera",
-    "nom": "Héra, la Jouissance et le Souffrance",
+    "nom": "Héra - la Jouissance et la Souffrance",
     "deck": "Héra",
     "rarete": "Épique",
     "categorie": "Empereur",
@@ -147,7 +147,7 @@
   },
   {
     "id": "empereur-khim-tay",
-    "nom": "Khim Tay, la Vie et la Mort",
+    "nom": "Khim Tay - la Vie et la Mort",
     "deck": "Khim Tay",
     "rarete": "Épique",
     "categorie": "Empereur",
@@ -171,7 +171,7 @@
   },
   {
     "id": "empereur-mazmur-la-paix-et-la-guerre",
-    "nom": "Mazmur - la Paix et la Guerre.",
+    "nom": "Mazmur - la Paix et la Guerre",
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Empereur",
@@ -242,7 +242,7 @@
   },
   {
     "id": "empereur-saalafaiil-la-chance-et-le-controle",
-    "nom": "Saälafaiïl - La chance et le contrôle",
+    "nom": "Saälafaiïl - la Chance et le Contrôle",
     "deck": "Renanda",
     "rarete": "Épique",
     "categorie": "Empereur",

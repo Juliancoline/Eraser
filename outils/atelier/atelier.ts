@@ -219,7 +219,7 @@ function gabarit(id: string, genre: Genre, nom = '', deck = 'Universelles', cate
   return c;
 }
 
-/** « Dalpha, enfant de la destruction » → « dalpha-enfant-de-la-destruction ». */
+/** « Dalpha - Enfant de la destruction » → « dalpha-enfant-de-la-destruction ». */
 const versId = (texte: string) => texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 /** Identifiant d'une carte créée : préfixe du deck (ou « jeton », « recompense »), puis le nom ; il ne change plus ensuite. */

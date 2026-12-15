@@ -42,12 +42,12 @@ Les six decks gardent leur `id`, leur nom, leur Empereur et leur archétype (les
 
 | Deck | Empereur | Archétype | Pions / sorts / bâtiments | Épiques | Rares |
 | --- | --- | --- | --- | --- | --- |
-| La Toile de Khim Tay | Dirakäs - Mère des Araignées | Araignées et contrôle | 24 / 9 / 7 | Lila, l'enfant perdue, Amrar'Ga, Anemos, Dalpha, enfant de la destruction | Muraille noire, Tiseuse de toile ×2, Mère pondeuse, Kal'Go ×2, Loup Le Baud ×2, Don de mort ×2 |
-| La Peste rouge | Hastur - La perpétuation & L'extinction | Cases infectées et Corrompus | 27 / 5 / 8 | Umburz - la Contagion, Lune rouge, Lisvall'Ba, la peste vivante, Mirenred - l'Opportunité | Assassin rouge ×2, Porteur d'hépo ×2, Le fléau - Maladie vivante ×2, Bête d'Hépo ×2, Portail de Morgul ×2 |
-| Le Bosquet sacré | Filitus, Vie Eternelle | Arbres et soins | 23 / 10 / 7 | Mélène - Mère des Natures, Colette du bois, Iflöris - Reine des fleurs, Marche de la forêt | Premier Arbre, Moxya des larmes ×2, Tehual - Messager des dieux ×2, Cernutolt ×2, Égide ×2, L'ère de Filitus |
+| La Toile de Khim Tay | Dirakäs - Mère des Araignées | Araignées et contrôle | 24 / 9 / 7 | Lila - l'enfant perdue, Amrar'Ga, Anemos, Dalpha - Enfant de la destruction | Muraille noire, Tiseuse de toile ×2, Mère pondeuse, Kal'Go ×2, Loup Le Baud ×2, Don de mort ×2 |
+| La Peste rouge | Hastur - la Perpétuation et l'Extinction | Cases infectées et Corrompus | 27 / 5 / 8 | Umburz - la Contagion, Lune rouge, Lisvall'Ba - la peste vivante, Mirenred - l'Opportunité | Assassin rouge ×2, Porteur d'Hépo ×2, Le fléau - Maladie vivante ×2, Bête d'Hépo ×2, Portail de Morgul ×2 |
+| Le Bosquet sacré | Filitus - Vie Éternelle | Arbres et soins | 23 / 10 / 7 | Mélène - Mère des Natures, Colette du bois, Iflöris - Reine des fleurs, Marche de la forêt | Premier Arbre, Moxya des larmes ×2, Tehual - Messager des dieux ×2, Cernutolt ×2, Égide ×2, L'ère de Filitus |
 | Les Pirates de la Baie | Renanda - Reine des Profondeurs | Déplacements forcés et pièges | 23 / 10 / 7 | Vizius - Dieu Serpent, Leopold De Ponce, Ödos - Père des titans, Gouffre de la mer | Port des aventuriers, Errol ×2, Homme de fer ×2, Canon supérieur ×2, Surchauffe ×2, Inversement |
-| L'Essaim de la nuit | Héra, la Jouissance et le Souffrance | Jetons et sacrifices (Héra et Khim Tay) | 20 / 13 / 7 | Za'Lelelele, Âpreté, Huacoàlt, Rosariel, l'enfant maudit | Cité Rouge ×2, Ba'Hal, lieutenant Zal'Dry ×2, Ba'Hal - Traître Zal'Dry ×2, Etel Lefeuvre-Lelenya ×2, Couvée ×2 |
-| La Batterie de la Baie | Mazmur - la Paix et la Guerre. | Forteresse et artillerie (Filitus et Renanda) | 28 / 5 / 7 | L'Humanité, Rodrygue IV Roi des hommes, Longue vue, Ahvaïn | Port des aventuriers, Canon supérieur ×2, Capitaine Kraes Miakrevi ×2, Repêchage ×2, Trébuchet ×2, Muraille |
+| L'Essaim de la nuit | Héra - la Jouissance et la Souffrance | Jetons et sacrifices (Héra et Khim Tay) | 20 / 13 / 7 | Za'Lelelele, Âpreté, Huacoàlt, Rosariel - l'enfant maudit | Cité Rouge ×2, Ba'Hal - Lieutenant Zal'Dry ×2, Ba'Hal - Traître Zal'Dry ×2, Etel Lefeuvre-Lelenya ×2, Couvée ×2 |
+| La Batterie de la Baie | Mazmur - la Paix et la Guerre | Forteresse et artillerie (Filitus et Renanda) | 28 / 5 / 7 | L'Humanité, Rodrygue IV - Roi des hommes, Longue vue, Ahvaïn | Port des aventuriers, Canon supérieur ×2, Capitaine Kraes Miakrevi ×2, Repêchage ×2, Trébuchet ×2, Muraille |
 
 Choix communs aux six :
 
@@ -65,7 +65,7 @@ Demande de Julian (« Une fois les changements intégrés, retravaille tous les 
 | Deck | Empereur | Pions / sorts / bâtiments | Épiques | Nouvelles cartes |
 | --- | --- | --- | --- | --- |
 | La Toile de Khim Tay | Dirakäs - Mère des Araignées (ses Araignées ont Rapide) | 26 / 21 / 13 | Les trois cœurs d'Animenor, Amrar'Ga, Lila, Dalpha, Œil de Khim Tay | Araignée du Val'Helm ×3, Tireur d'élite ×2 |
-| La Peste rouge | Hastur - La perpétuation & L'extinction (Rapide, infecte les cases où il entre ; Corrompu depuis la correction de Julian du 13/12/2026) | 26 / 21 / 13 | Lune rouge, Umburz, Lisvall'Ba, Cauchemar, Usurpation | Mage de sang ×1 |
+| La Peste rouge | Hastur - la Perpétuation et l'Extinction (Rapide, infecte les cases où il entre ; Corrompu depuis la correction de Julian du 13/12/2026) | 26 / 21 / 13 | Lune rouge, Umburz, Lisvall'Ba, Cauchemar, Usurpation | Mage de sang ×1 |
 | Le Bosquet sacré | Filitus, Vie Éternelle (actif : se soigne de 3 PV) | 26 / 21 / 13 | Mélène, Ahvaïn, Rodrygue IV, L'épée Vie, Œil de Filitus | Sorcière Cir'Hoi ×3 |
 | Les Pirates de la Baie | Renanda - Reine des Profondeurs (Ancré, portée 4, déplace sa cible) | 26 / 21 / 13 | Hodora, Meerymah, Leopold De Ponce | Assassin Hesh'Lir ×2, Tour à vapeur ×1 |
 | L'Essaim de la nuit | Héra, la Jouissance et la Souffrance (pioche 1 carte par dégât subi) | 26 / 21 / 13 | Za'Lelelele, Lila | Araignée du Val'Helm ×2, Mage de sang ×2 |
@@ -150,7 +150,7 @@ Le moteur les fait déjà piocher dans le deck du joueur ; seul le texte doit ch
 | Fosse aux cadavres | Héra, Commun, bâtiment | Actif : sacrifiez un pion allié pour piocher 1 carte d'un deck aléatoire. | |
 | Loup Le Baud | Khim Tay, Rare, pion | Actif : piochez 1 carte d'un deck aléatoire. | |
 | Moisson | Khim Tay, Commun, sort | Piochez 2 cartes de decks aléatoires. | |
-| Umis Grise, l'Oeil du Chaos | Khim Tay, Rare, pion | Actif : chaque joueur pioche 1 carte d'un deck aléatoire. | Chacun pioche dans son propre deck. |
+| Umis Grise - l'Œil du Chaos | Khim Tay, Rare, pion | Actif : chaque joueur pioche 1 carte d'un deck aléatoire. | Chacun pioche dans son propre deck. |
 | Neona Raxh | Renanda, Épique, pion | Actif : piochez 1 carte d'un deck aléatoire. | |
 | Nouveau départ | Renanda, Rare, sort | Chaque joueur défausse sa main, puis pioche 5 cartes de decks aléatoires. | Peut vider un petit deck très vite. |
 | Butin de guerre | Universelles, Rare, sort | Piochez 1 carte d'un deck aléatoire ; vous pouvez la jouer gratuitement ce tour. | |
@@ -186,7 +186,7 @@ Elles fonctionnent avec la règle « Scan » décrite plus haut, mais rapportent
 | --- | --- | --- |
 | Bibliothèque interdite | Khim Tay, Commun, bâtiment | Scan |
 | Oracle de l'Empire | Khim Tay, Commun, pion | Scan |
-| Umis Grise, l'Oeil du Chaos | Khim Tay, Rare, pion | Scan |
+| Umis Grise - l'Œil du Chaos | Khim Tay, Rare, pion | Scan |
 | Remparts de la cité | Filitus, Commun, bâtiment | 1 Prière par tour |
 | Autel du sacrifice | Héra, Commun, bâtiment | 1 Prière par tour |
 | Cité des exilés | Khim Tay, Commun, bâtiment | 1 Prière par tour |

@@ -420,7 +420,7 @@
   },
   {
     "id": "hera-cuves-de-sang",
-    "nom": "Ecole de Guerre",
+    "nom": "École de Guerre",
     "deck": "Universelles",
     "rarete": "Commun",
     "categorie": "Bâtiment",
@@ -525,7 +525,7 @@
   },
   {
     "id": "universelles-fortesse",
-    "nom": "Fortesse",
+    "nom": "Forteresse",
     "deck": "Universelles",
     "rarete": "Rare",
     "categorie": "Bâtiment",

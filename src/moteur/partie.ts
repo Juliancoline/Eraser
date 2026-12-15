@@ -935,7 +935,7 @@ function attaquer(e: Etat, j: IdJoueur, id: string, cibleBrute: { pion: string }
   // Cases de la cible au moment du coup : gardées pour « après l'attaque », même si elle en meurt (Traqueur de la meute).
   const visee = 'pion' in cible ? e.pions.find((q) => q.uid === cible.pion) : undefined;
   const casesCibleAttaque = visee ? casesDu(visee) : [];
-  // Khim Tay, la Vie et la Mort : l'attaque d'un pion allié le soigne de l'ATK de l'attaquant, sans Riposte ni dégâts.
+  // Khim Tay - la Vie et la Mort : l'attaque d'un pion allié le soigne de l'ATK de l'attaquant, sans Riposte ni dégâts.
   if (visee && visee.proprietaire === j) {
     p.attaques += 1;
     const evenements: Evenement[] = [{ type: 'attaque', pion: p.uid, cible }];

@@ -223,7 +223,7 @@
   },
   {
     "id": "khim-tay-chroniqueur",
-    "nom": "Tueur à gage",
+    "nom": "Tueur à gages",
     "deck": "Khim Tay",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -505,7 +505,7 @@
   },
   {
     "id": "khim-tay-nid-d-araignees",
-    "nom": "Le passage d’Ornuk",
+    "nom": "Le passage d'Ornuk",
     "deck": "Khim Tay",
     "rarete": "Commun",
     "categorie": "Bâtiment",
@@ -744,7 +744,7 @@
   },
   {
     "id": "khim-tay-tisseuse-de-toile",
-    "nom": "Umis Grise, l'Oeil du Chaos",
+    "nom": "Umis Grise - l'Œil du Chaos",
     "deck": "Khim Tay",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -1005,7 +1005,7 @@
   },
   {
     "id": "khim-tay-dalpha-enfant-de-la-destruction",
-    "nom": "Dalpha, enfant de la destruction",
+    "nom": "Dalpha - Enfant de la destruction",
     "deck": "Khim Tay",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1032,7 +1032,7 @@
   },
   {
     "id": "khim-tay-lila-l-enfant-perdue",
-    "nom": "Lila, l'enfant perdue",
+    "nom": "Lila - l'enfant perdue",
     "deck": "Khim Tay",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1169,7 +1169,7 @@
     "exemplaires": 1,
     "statut": "Modifié",
     "note": "Modifié par Julian dans le tableur : l'actif de révélation d'Empereur est remplacé par la destruction de case.",
-    "ambiance": "Fils de Khym Tay"
+    "ambiance": "Fils de Khim Tay"
   },
   {
     "id": "khim-tay-verite-nue",
@@ -1306,7 +1306,7 @@
   },
   {
     "id": "khim-tay-pantheon-des-cendres",
-    "nom": "Crypte de la Cité Eternelle",
+    "nom": "Crypte de la Cité Éternelle",
     "deck": "Khim Tay",
     "rarete": "Épique",
     "categorie": "Bâtiment",
@@ -1567,7 +1567,7 @@
   },
   {
     "id": "khim-tay-meaver-sal",
-    "nom": "Meaver’Sal",
+    "nom": "Meaver'Sal",
     "deck": "Khim Tay",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1650,7 +1650,7 @@
   },
   {
     "id": "khim-tay-zarenror-rith",
-    "nom": "Zarenror’Rith",
+    "nom": "Zarenror'Rith",
     "deck": "Khim Tay",
     "rarete": "Épique",
     "categorie": "Pion",

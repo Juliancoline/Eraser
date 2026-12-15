@@ -826,7 +826,7 @@
         "cible"
       ],
       "options": [],
-      "description": "Aura : les attaques de la cible peuvent viser un pion allié blessé, qu'elles soignent de son ATK au lieu de le blesser (pas de Riposte). Un Empereur n'est pas visé (Khim Tay, la Vie et la Mort)."
+      "description": "Aura : les attaques de la cible peuvent viser un pion allié blessé, qu'elles soignent de son ATK au lieu de le blesser (pas de Riposte). Un Empereur n'est pas visé (Khim Tay - la Vie et la Mort)."
     },
     "sans_limite_main": {
       "requis": [],
@@ -870,7 +870,7 @@
       "options": [
         "valeur"
       ],
-      "description": "Le pion source ajoute « valeur » (1 par défaut) à son compteur, lu par le compteur compte_soi (Prototype n°14)."
+      "description": "Le pion source ajoute « valeur » (1 par défaut) à son compteur, lu par le compteur compte_soi (Prototype n° 14)."
     },
     "degats_poussee_contre": {
       "requis": [

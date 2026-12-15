@@ -103,7 +103,7 @@
       "empereur": "empereur-hastur-la-perpetuation-l-extinction",
       "archetype": "Cases infectées et Corrompus",
       "description": "Le plateau se couvre de cases infectées, jusque dans les zones de déploiement : elles blessent les pions adverses qui y entrent ou y commencent leur tour, les empêchent d'être soignés, et nourrissent les Corrompus (Guerrier Zal'Dry, Le fléau, Assassin rouge). Hastur, Corrompu lui-même, infecte chaque case où il passe ; Lune rouge et Cavalier Rouge font de chaque pion une menace, et Lisvall'Ba arme les jetons Zal'Dry de la Terreur.",
-      "plan": "Poser Champ pestiféré et Terreur pour les faveurs Héra ; infecter le centre dès les premiers tours (Répandeur de peste, Pandémie, Champ pestiféré, Porteur d'hépo, Umburz, et Hastur lui-même) ; pousser les Guerriers Zal'Dry à travers les cases infectées, y déployer les Assassins rouges, et lancer Le fléau quand le plateau est rouge ; achever avec Saignée et les Archers explosifs. Hastur n'a que 5 PV : Rite de vigueur le protège, et il vaut mieux ne l'avancer qu'à couvert.",
+      "plan": "Poser Champ pestiféré et Terreur pour les faveurs Héra ; infecter le centre dès les premiers tours (Répandeur de peste, Pandémie, Champ pestiféré, Porteur d'Hépo, Umburz, et Hastur lui-même) ; pousser les Guerriers Zal'Dry à travers les cases infectées, y déployer les Assassins rouges, et lancer Le fléau quand le plateau est rouge ; achever avec Saignée et les Archers explosifs. Hastur n'a que 5 PV : Rite de vigueur le protège, et il vaut mieux ne l'avancer qu'à couvert.",
       "cartes": [
         {
           "id": "hera-champ-pestifere",
@@ -194,7 +194,7 @@
       "empereur": "empereur-filitus-vie-eternelle",
       "archetype": "Arbres et soins",
       "description": "Une ligne de jetons Arbre et de pions Blindés que les soins et les cases fleuries remettent sur pied à chaque tour. Moxya des larmes et Mélène font des Arbres des remparts qui frappent, les Sorcières Cir'Hoi grandissent avec eux, Cernutolt et Tehual piochent, et Filitus, Vie Éternelle se soigne lui-même. Marche de la forêt réveille enfin les Arbres en Dryades rapides.",
-      "plan": "Poser Temple des Dix, Staria et Valée des pardonnées pour les faveurs Filitus ; dresser des Arbres (Forêt, Premier Arbre, Dryades, Moxya des larmes, Mélène) devant ses Empereurs ; tenir avec les Soldats Haut-Homme et les Paladins de lumière, soigner avec Grâce collective, Bénédiction et les cases fleuries d'Iflöris (Colette du bois et Tehual en profitent) ; protéger l'armée d'Égide, puis lancer Marche de la forêt pour changer la forêt en Dryades.",
+      "plan": "Poser Temple des Dix, Staria et Vallée des pardonnées pour les faveurs Filitus ; dresser des Arbres (Forêt, Premier Arbre, Dryades, Moxya des larmes, Mélène) devant ses Empereurs ; tenir avec les Soldats Haut-Homme et les Paladins de lumière, soigner avec Grâce collective, Bénédiction et les cases fleuries d'Iflöris (Colette du bois et Tehual en profitent) ; protéger l'armée d'Égide, puis lancer Marche de la forêt pour changer la forêt en Dryades.",
       "cartes": [
         {
           "id": "filitus-puits-benit",

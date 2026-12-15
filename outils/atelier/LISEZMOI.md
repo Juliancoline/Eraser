@@ -51,8 +51,8 @@ Chaque quête est un document de la collection `quetes` de la base de l'artefact
 {
   "id": "quete-les-enfants-de-la-prophetie", "nom": "Les enfants de la prophétie", "texte": "",
   "cartes": [
-    { "id": "khim-tay-dalpha-enfant-de-la-destruction", "nom": "Dalpha, enfant de la destruction", "revele": true },
-    { "id": "khim-tay-lila-l-enfant-perdue", "nom": "Lila, l'enfant perdue", "revele": true },
+    { "id": "khim-tay-dalpha-enfant-de-la-destruction", "nom": "Dalpha - Enfant de la destruction", "revele": true },
+    { "id": "khim-tay-lila-l-enfant-perdue", "nom": "Lila - l'enfant perdue", "revele": true },
     { "id": "hera-rosariel-mere-des-goules", "nom": "Rosariel, mère des goules", "revele": true }
   ],
   "condition": "", "recompenses": [{ "id": "recompense-erarerias", "nom": "Erarerias" }], "recompense_texte": "", "note": "",

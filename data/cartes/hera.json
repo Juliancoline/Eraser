@@ -576,7 +576,7 @@
   },
   {
     "id": "hera-porteur-d-hepo",
-    "nom": "Porteur d'hépo",
+    "nom": "Porteur d'Hépo",
     "deck": "Héra",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -748,7 +748,7 @@
   },
   {
     "id": "hera-augure-des-charognes",
-    "nom": "Ba'Hal, lieutenant Zal'Dry",
+    "nom": "Ba'Hal - Lieutenant Zal'Dry",
     "deck": "Héra",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -1011,7 +1011,7 @@
   },
   {
     "id": "hera-lisvall-ba-la-peste-vivante",
-    "nom": "Lisvall'Ba, la peste vivante",
+    "nom": "Lisvall'Ba - la peste vivante",
     "deck": "Héra",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1287,7 +1287,7 @@
   },
   {
     "id": "khim-tay-za-lelelele",
-    "nom": "Rosariel, l'enfant maudit",
+    "nom": "Rosariel - l'enfant maudit",
     "deck": "Héra",
     "rarete": "Épique",
     "categorie": "Pion",

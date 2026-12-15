@@ -156,7 +156,7 @@ function casesEnL(etat: AvecOptions, p: Pion): Case[] {
  * « L », les pions adverses situés à un saut de cavalier, par-dessus les pions.
  */
 /**
- * Un pion allié blessé que ce pion peut viser pour le soigner (Khim Tay, la Vie et la Mort : « ses attaques soignent
+ * Un pion allié blessé que ce pion peut viser pour le soigner (Khim Tay - la Vie et la Mort : « ses attaques soignent
  * les pions alliés », mode soigne_allies) ; un Empereur n'est pas un pion.
  */
 export const soignable = (p: Pion, q: Pion) => p.modes.includes('soigne_allies') && q !== p && q.proprietaire === p.proprietaire && !q.empereur && q.pv < q.pvMax;
