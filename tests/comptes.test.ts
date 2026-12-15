@@ -14,7 +14,8 @@ import { paquetsDuCadeau, REGLES_PAQUETS } from '../src/moteur/paquets.ts';
 import { REGLES_EN_LIGNE } from '../src/moteur/en-ligne.ts';
 import { Collections } from '../src/serveur/collection.ts';
 import { DecksJoueurs, Sauvegardes } from '../src/serveur/decks.ts';
-import { DECKS_MAX, TAILLE_DECK, codeDeck, etatDeck, lireCodeDeck, lireListe, maxDansDeck } from '../src/moteur/decks-joueur.ts';
+import { DECKS_MAX, LISTE_MAX, TAILLE_DECK, codeDeck, etatDeck, lireCodeDeck, lireListe, maxDansDeck, totalListe } from '../src/moteur/decks-joueur.ts';
+import type { ListeDeck } from '../src/moteur/decks-joueur.ts';
 import { CARTES_COLLECTION, collectionComplete, limiteExemplaires } from '../src/moteur/collection.ts';
 import { EMPEREURS, MODELES } from '../src/moteur/cartes.ts';
 import { DECKS_DEPART, empereurParDefaut } from '../src/moteur/decks-depart.ts';
@@ -369,7 +370,7 @@ describe('Collection des joueurs', () => {
 });
 
 describe('Decks du joueur (étape 5)', () => {
-  /** Une liste de 60 cartes tirée d'un deck de départ. */
+  /** Une liste de 40 cartes tirée d'un deck de départ. */
   const listeDe = (i: number) => {
     const d = DECKS_DEPART[i]!;
     return { nom: `Copie de ${d.nom}`, empereur: d.empereur!, cartes: Object.fromEntries(d.cartes.map((c) => [c.id, c.n])) };
@@ -402,12 +403,19 @@ describe('Decks du joueur (étape 5)', () => {
     expect((await autre.appel('/api/parties', { deck: { mien: ids[0] } })).statut).toBe(404);
   });
 
-  it('refuse une 61e carte, un exemplaire de trop, une carte inconnue ou Récompense', async () => {
+  it('refuse un deck de plus de 60 cartes, un exemplaire de trop, une carte inconnue ou Récompense ; garde un deck trop grand le temps de le réduire', async () => {
     const { n } = await compteConfirme('regles', DECKS_DEPART[0]!.id);
     const l = listeDe(0);
     const commune = Object.keys(l.cartes).find((id) => maxDansDeck(id) === 3 && l.cartes[id] === 3)!;
     const autre = CARTES_COLLECTION.find((id) => !(id in l.cartes) && maxDansDeck(id) >= 1)!;
-    expect((await n.appel('/api/decks', { ...l, cartes: { ...l.cartes, [autre]: 1 } })).corps.erreur).toMatch(/60 cartes au plus/);
+    // 41 cartes : enregistré (un deck de 60 d'avant le 15/12/2026 doit pouvoir se réduire carte par carte), mais grisé.
+    const trop = await n.appel('/api/decks', { ...l, cartes: { ...l.cartes, [autre]: 1 } });
+    expect(trop.statut).toBe(201);
+    expect(etatDeck(trop.corps as ListeDeck, null)).toMatchObject({ total: 41, jouable: false, raison: '41 cartes sur 40 : retirez-en 1' });
+    // Au-delà de LISTE_MAX (60) : refusé.
+    const deux = { ...l, cartes: { ...l.cartes, ...listeDe(1).cartes } };
+    expect(LISTE_MAX).toBe(60);
+    expect((await n.appel('/api/decks', deux)).corps.erreur).toMatch(/Un deck a 40 cartes \(celui-ci en a 80\)/);
     expect((await n.appel('/api/decks', { ...l, cartes: { ...l.cartes, [commune]: 4 } })).corps.erreur).toMatch(/3 exemplaires au plus/);
     expect((await n.appel('/api/decks', { ...l, cartes: { inconnue: 1 } })).statut).toBe(400);
     expect((await n.appel('/api/decks', { ...l, cartes: { 'recompense-isunis-la-darpha-perdue': 1 } })).statut).toBe(400);
@@ -429,7 +437,7 @@ describe('Decks du joueur (étape 5)', () => {
     const refus = await n.appel('/api/parties', { deck: { mien: court.id } });
     expect(refus.statut).toBe(400);
     expect(refus.corps.raison).toBe('deck_incomplet');
-    expect(refus.corps.erreur).toMatch(/1 carte sur 60/);
+    expect(refus.corps.erreur).toMatch(/1 carte sur 40/);
     // Copié sans en avoir les cartes : enregistré, refusé en partie (cartes manquantes), au salon aussi.
     const autreDepart = DECKS_DEPART.findIndex((d) => d.cartes.some((c) => !DECKS_DEPART[0]!.cartes.some((x) => x.id === c.id)));
     const copie = (await n.appel('/api/decks', listeDe(autreDepart))).corps;
@@ -442,9 +450,9 @@ describe('Decks du joueur (étape 5)', () => {
 
   it('les règles des decks et les codes de deck (copier, coller une liste)', async () => {
     const l = listeDe(2);
-    expect(etatDeck(l, null)).toMatchObject({ total: 60, jouable: true, raison: null });
-    expect(etatDeck({ ...l, cartes: {} }, null)).toMatchObject({ total: 0, jouable: false, raison: '0 carte sur 60' });
-    expect(etatDeck(l, {})).toMatchObject({ manque: 60, jouable: false, raison: 'il vous manque 60 cartes et son Empereur' });
+    expect(etatDeck(l, null)).toMatchObject({ total: 40, jouable: true, raison: null });
+    expect(etatDeck({ ...l, cartes: {} }, null)).toMatchObject({ total: 0, jouable: false, raison: '0 carte sur 40' });
+    expect(etatDeck(l, {})).toMatchObject({ manque: 40, jouable: false, raison: 'il vous manque 40 cartes et son Empereur' });
     expect(etatDeck({ ...l, empereur: null }, null)).toMatchObject({ jouable: false, raison: 'choisissez son Empereur' });
     // Plus d'Empereur offert à tous : il faut le posséder.
     expect(etatDeck(l, collectionComplete())).toMatchObject({ jouable: true, empereurManquant: false });
@@ -456,7 +464,12 @@ describe('Decks du joueur (étape 5)', () => {
     expect(await lireCodeDeck(`  ${code.slice(0, 30)}\n${code.slice(30)} `)).toEqual({ liste: lireListe(l), ecartees: 0 });
     await expect(lireCodeDeck('bonjour')).rejects.toThrow(/code de deck ERASER/);
     await expect(lireCodeDeck('ERASER1abc')).rejects.toThrow(/abîmé/);
-    expect(TAILLE_DECK).toBe(60);
+    expect(TAILLE_DECK).toBe(40);
+    // Un code de deck de 60 cartes (d'avant le 15/12/2026) se colle en entier, grisé jusqu'à ce qu'on le réduise.
+    const ancien = { ...l, cartes: { ...l.cartes } };
+    for (const [id, nb] of Object.entries(listeDe(3).cartes)) { if (totalListe(ancien) >= 60) break; ancien.cartes[id] = Math.min(nb, 60 - totalListe(ancien)); }
+    const relu = (await lireCodeDeck(await codeDeck(ancien))).liste;
+    expect(etatDeck(relu, null)).toMatchObject({ total: 60, jouable: false, raison: '60 cartes sur 40 : retirez-en 20' });
   });
 });
 

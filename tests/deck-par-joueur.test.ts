@@ -10,15 +10,18 @@ import { evenementsPour, vuePour } from '../src/moteur/vue.ts';
 import { ErreurRegle } from '../src/moteur/types.ts';
 import type { Action, DeckConstruit, Etat, OptionsRegles } from '../src/moteur/types.ts';
 import { jouerPartieIA } from '../src/simulation/partie.ts';
+import { REGLES_PAR_DEFAUT } from '../src/moteur/regles.ts';
 import { donnerCarte, jouer, jouerAvec, poser } from './aide.ts';
 
+/** Taille d'un deck (40 cartes depuis le 15/12/2026). */
+const TAILLE = REGLES_PAR_DEFAUT.tailleDeck.max;
 const fois = <T,>(n: number, id: T): T[] => Array.from({ length: n }, () => id);
 /** Deck du joueur 1 : surtout Khim Tay, un peu d'Héra et 2 cartes universelles. Deck du joueur 2 : Héra seul. */
-/** Complète un deck jusqu'à 60 cartes avec 3 exemplaires des cartes communes de ce deck qu'il n'a pas encore. */
+/** Complète un deck jusqu'à 40 cartes (TAILLE) avec 3 exemplaires des cartes communes de ce deck qu'il n'a pas encore. */
 function completer(debut: string[], deck: string): string[] {
   const autres = [...MODELES.values()].filter((m) => m.deck === deck && m.rarete === 'Commun' && !m.recompense && !debut.includes(m.id)).map((m) => m.id).sort();
   const cartes = [...debut];
-  for (const id of autres) for (let i = 0; i < 3 && cartes.length < 60; i++) cartes.push(id);
+  for (const id of autres) for (let i = 0; i < 3 && cartes.length < TAILLE; i++) cartes.push(id);
   return cartes;
 }
 const CARTES_A = completer([
@@ -52,7 +55,7 @@ const partieCommencee = (options: Partial<OptionsRegles> = {}) => jouer(apresPla
 describe('Decks construits', () => {
   it('crée un deck mélangé par joueur, avec sa divinité', () => {
     const e = nouvelle();
-    expect(e.construits.piles[0]).toHaveLength(60);
+    expect(e.construits.piles[0]).toHaveLength(TAILLE);
     expect([...e.construits.piles[1].map((c) => c.modele)].sort()).toEqual([...CARTES_B].sort());
     expect([...e.construits.piles[0].map((c) => c.modele)].sort()).toEqual([...CARTES_A].sort());
     expect(e.construits.divinites).toEqual(['khim_tay', 'hera']);
@@ -67,13 +70,14 @@ describe('Decks construits', () => {
     expect(avec({ cartes: CARTES_A, divinite: 'universelles' as never })).toThrow(/divinité/);
   });
 
-  it('60 cartes exactement (décision de Julian du 13/12/2026)', () => {
+  it('40 cartes exactement (décision de Julian du 15/12/2026 ; 60 depuis le 13/12/2026)', () => {
+    expect(TAILLE).toBe(40);
     const avec = (cartes: string[]) => () => creerPartie({ graine: 1, options: { decksConstruits: [{ cartes, divinite: 'khim_tay' }, DECK_B] } });
-    expect(avec(CARTES_A.slice(0, 59))).toThrow(/59 cartes : il en faut 60\./);
-    expect(avec([...CARTES_A, ...completer([], 'renanda').slice(0, 1)])).toThrow(/61 cartes : il en faut 60\./);
+    expect(avec(CARTES_A.slice(0, 39))).toThrow(/39 cartes : il en faut 40\./);
+    expect(avec([...CARTES_A, ...completer([], 'renanda').slice(0, 1)])).toThrow(/41 cartes : il en faut 40\./);
     expect(avec(CARTES_A)).not.toThrow();
-    // L'option garde une fourchette, pour revenir à « de 60 à 80 » si Julian le décide.
-    expect(() => creerPartie({ graine: 1, options: { decksConstruits: [{ cartes: CARTES_A.slice(0, 59), divinite: 'khim_tay' }, DECK_B], tailleDeck: { min: 60, max: 80 } } })).toThrow(/il en faut de 60 à 80/);
+    // L'option garde une fourchette, pour passer à « de 40 à 60 » si Julian le décide.
+    expect(() => creerPartie({ graine: 1, options: { decksConstruits: [{ cartes: CARTES_A.slice(0, 39), divinite: 'khim_tay' }, DECK_B], tailleDeck: { min: 40, max: 60 } } })).toThrow(/il en faut de 40 à 60/);
   });
 
   it('au plus 3 exemplaires d\'une carte commune, 2 d\'une rare, 1 d\'une épique ; aucune autre limite', () => {
@@ -99,7 +103,7 @@ describe('Decks construits', () => {
     expect(e.phase).toBe('pioche_depart');
     expect(e.joueurs[0].main).toHaveLength(7);
     expect(e.joueurs[1].main).toHaveLength(7);
-    expect(e.construits.piles[0]).toHaveLength(53);
+    expect(e.construits.piles[0]).toHaveLength(TAILLE - 7);
     expect(e.construits.mulligan).toEqual([true, true]);
     expect(e.joueurActif).toBe(0);
     erreur(e, { type: 'mulligan', joueur: 1, cartes: [] }, /pas votre tour/);
@@ -113,7 +117,7 @@ describe('Decks construits', () => {
     e = etat;
     expect(e.joueurs[0].main).toHaveLength(7);
     expect(evenements.find((ev) => ev.type === 'mulligan')).toMatchObject({ rendues: [{ uid: rendues[0] }, { uid: rendues[1] }] });
-    expect(e.construits.piles[0]).toHaveLength(53);
+    expect(e.construits.piles[0]).toHaveLength(TAILLE - 7);
     expect(e.construits.mulligan).toEqual([false, true]);
     expect(e.joueurActif).toBe(1);
     // L'adversaire voit le nombre de cartes, pas lesquelles.
@@ -204,8 +208,8 @@ describe('Decks construits', () => {
     e = jouer(e, { type: 'piocher', joueur: 0 });
     expect(e.pioche).toBeNull();
     expect(e.joueurs[0].main.at(-1)).toEqual(dessus);
-    expect(e.construits.piles[0]).toHaveLength(52);
-    expect(e.construits.piles[1]).toHaveLength(53);
+    expect(e.construits.piles[0]).toHaveLength(TAILLE - 8);
+    expect(e.construits.piles[1]).toHaveLength(TAILLE - 7);
     expect(e.joueurs[0].faveurs).toEqual(faveurs);
   });
 
@@ -223,8 +227,8 @@ describe('Decks construits', () => {
     const [a, b] = e.construits.piles[0];
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte });
     expect(e.joueurs[0].main.slice(-2)).toEqual([a, b]);
-    expect(e.construits.piles[0]).toHaveLength(50);
-    expect(e.construits.piles[1]).toHaveLength(53);
+    expect(e.construits.piles[0]).toHaveLength(TAILLE - 10);
+    expect(e.construits.piles[1]).toHaveLength(TAILLE - 7);
   });
 
   describe('Main pleine (demande de Julian du 14/12/2026, comme Hearthstone)', () => {
@@ -316,7 +320,7 @@ describe('Decks construits', () => {
   it('la vue donne la taille des deux decks et le dos des mains, sans rien révéler (ni la divinité adverse)', () => {
     const e = apresPlacement();
     const v = vuePour(e, 1);
-    expect(v.construits).toEqual({ piles: [53, 53], divinites: [null, 'hera'], empereurs: e.construits.empereurs, mulligan: [true, true] });
+    expect(v.construits).toEqual({ piles: [TAILLE - 7, TAILLE - 7], divinites: [null, 'hera'], empereurs: e.construits.empereurs, mulligan: [true, true] });
     expect(v.joueurs[0].dosMain).toEqual(fois(7, null));
     expect(v.joueurs[1].dosMain).toEqual(fois(7, 'hera'));
     expect(v.main).toHaveLength(7);
@@ -333,13 +337,13 @@ describe('Decks construits', () => {
   it('l\'IA des simulations joue une partie avec deux decks construits, mulligan compris', () => {
     const r = jouerPartieIA({ graine: 5, decks: [DECK_A, DECK_B], toursMax: 12, etatFinal: true });
     expect(r.etat!.historique.filter((a) => a.type === 'mulligan')).toHaveLength(2);
-    expect(r.etat!.construits.piles[0].length).toBeLessThan(55);
+    expect(r.etat!.construits.piles[0].length).toBeLessThan(TAILLE - 5);
     expect(r.jouees[0].length + r.jouees[1].length).toBeGreaterThan(0);
   });
 });
 
-// Les six decks de départ proposés le 12/12/2026 (data/decks-depart.json), que Julian ajuste dans l'atelier, et la
-// liste des cartes à revoir pour ce mode (data/mode-deck-a-revoir.json).
+// Les six decks de départ (data/decks-depart.json, refaits le 15/12/2026 pour le passage à 40 cartes), que Julian
+// ajuste dans l'atelier, et la liste des cartes à revoir pour ce mode (data/mode-deck-a-revoir.json).
 describe('decks de départ et cartes à revoir', () => {
   const lire = (chemin: string) => JSON.parse(readFileSync(new URL(`../${chemin}`, import.meta.url), 'utf8'));
   const decks = (lire('data/decks-depart.json') as { decks: { id: string; nom: string; divinite: DeckConstruit['divinite']; cartes: { id: string; n: number }[] }[] }).decks;
@@ -355,13 +359,22 @@ describe('decks de départ et cartes à revoir', () => {
     expect(decks.filter((d) => divinitesDu(d).size === 2)).toHaveLength(2);
   });
 
-  it.each(decks.map((d) => [d.nom, d] as const))('%s : accepté par le moteur, avec des pions, des sorts et des bâtiments', (_, d) => {
+  it.each(decks.map((d) => [d.nom, d] as const))('%s : accepté par le moteur, 40 cartes, avec des pions, des sorts et des bâtiments', (_, d) => {
     const e = creerPartie({ graine: 3, options: { decksConstruits: [construit(d), construit(d)] } });
-    expect(e.construits.piles[0]).toHaveLength(d.cartes.reduce((t, c) => t + c.n, 0));
+    expect(e.construits.piles[0]).toHaveLength(TAILLE);
     const nombre = (cat: string) => d.cartes.filter((c) => MODELES.get(c.id)!.categorie === cat).reduce((t, c) => t + c.n, 0);
-    expect(nombre('Pion')).toBeGreaterThanOrEqual(20);
-    expect(nombre('Sort')).toBeGreaterThanOrEqual(10);
-    expect(nombre('Bâtiment')).toBeGreaterThanOrEqual(10);
+    expect(nombre('Pion')).toBeGreaterThanOrEqual(15);
+    expect(nombre('Sort')).toBeGreaterThanOrEqual(5);
+    expect(nombre('Bâtiment')).toBeGreaterThanOrEqual(6);
+  });
+
+  it('offerts, les six decks ont la même composition : 26 communes, 10 rares, 4 épiques (demande de Julian du 15/12/2026)', () => {
+    for (const d of decks) {
+      const rarete: Record<string, number> = {};
+      for (const c of d.cartes) rarete[MODELES.get(c.id)!.rarete] = (rarete[MODELES.get(c.id)!.rarete] ?? 0) + c.n;
+      expect(rarete, d.nom).toEqual({ Commun: 26, Rare: 10, 'Épique': 4 });
+      expect(MODELES.get((d as { empereur?: string }).empereur ?? '')?.empereur, d.nom).toBe(true);
+    }
   });
 
   it('la liste des cartes à revoir ne cite que des cartes et des groupes connus', () => {

@@ -1,13 +1,14 @@
 // Decks des joueurs (étape 5, réponses de Julian du 13/12/2026) : règles partagées par le serveur, qui les garde
 // dans la base, et par la page, qui les compose dans l'éditeur.
 //
-// - Un joueur a 6 decks au plus. Un deck a exactement 60 cartes pour être jouable (tailleDeck) ; l'éditeur refuse
-//   la 61e. Un deck incomplet s'enregistre, mais il est grisé et ne se joue pas.
+// - Un joueur a 6 decks au plus. Un deck a exactement 40 cartes pour être jouable (tailleDeck, 60 jusqu'au 15/12/2026) ;
+//   l'éditeur refuse la 41e. Un deck incomplet s'enregistre, mais il est grisé et ne se joue pas. Un deck de plus de
+//   40 cartes (enregistré quand la règle était de 60) se garde aussi, grisé, le temps que le joueur le réduise.
 // - Exemplaires : 3 d'une commune, 2 d'une rare, 1 d'une épique (exemplairesParRarete), comme dans tout deck.
 // - Comme dans les grands jeux de cartes en ligne, on peut copier une liste (code de deck, deck de départ) même sans
 //   en posséder les cartes : celles qui manquent restent grisées jusqu'à ce qu'on les obtienne, et le deck ne se joue
 //   pas tant qu'il en manque. On peut les retirer et les remplacer.
-// - Empereur (13/12/2026) : chaque deck choisit une carte Empereur parmi celles du joueur, hors des 60 cartes. La
+// - Empereur (13/12/2026) : chaque deck choisit une carte Empereur parmi celles du joueur, hors des 40 cartes. La
 //   divinité ne se choisit plus (plus de faveur de divinité au début du tour) : elle est déduite (diviniteDuDeck) et
 //   ne donne plus que le dos des cartes.
 
@@ -20,6 +21,11 @@ import type { Deck, DeckConstruit } from './types.ts';
 
 export const DECKS_MAX = 6;
 export const TAILLE_DECK = REGLES_PAR_DEFAUT.tailleDeck.max;
+/**
+ * Le plus grand deck qu'on puisse enregistrer : celui d'avant le passage à 40 cartes (15/12/2026). Un deck de 60 cartes
+ * enregistré avant reste lisible et se réduit carte par carte ; l'éditeur n'en ajoute pas au-delà de TAILLE_DECK.
+ */
+export const LISTE_MAX = Math.max(TAILLE_DECK, 60);
 export const NOM_MAX = 40;
 
 /** Un deck tel qu'on le compose et qu'on le garde : nom, Empereur (null : pas encore choisi), exemplaires de chaque carte. */
@@ -58,7 +64,7 @@ export function diviniteDuDeck(l: Pick<ListeDeck, 'empereur' | 'cartes'>): Deck 
   return DECKS.reduce((a, d) => (compte.get(d)! > compte.get(a)! ? d : a), DECKS[0]);
 }
 
-/** Lit et vérifie un deck envoyé (éditeur, code de deck) : nom, Empereur, cartes connues, exemplaires, 60 au plus. */
+/** Lit et vérifie un deck envoyé (éditeur, code de deck) : nom, Empereur, cartes connues, exemplaires, LISTE_MAX au plus. */
 export function lireListe(brut: unknown): ListeDeck {
   if (typeof brut !== 'object' || brut === null) throw new ErreurRegle('Deck attendu.');
   const d = brut as Record<string, unknown>;
@@ -74,7 +80,7 @@ export function lireListe(brut: unknown): ListeDeck {
     if (n) cartes[id] = n as number;
   }
   const total = totalListe({ cartes });
-  if (total > TAILLE_DECK) throw new ErreurRegle(`Un deck a ${TAILLE_DECK} cartes au plus (celui-ci en a ${total}).`);
+  if (total > LISTE_MAX) throw new ErreurRegle(`Un deck a ${TAILLE_DECK} cartes (celui-ci en a ${total}).`);
   return { nom, empereur: estEmpereur(d.empereur) ? d.empereur : null, cartes };
 }
 
@@ -90,6 +96,7 @@ export function etatDeck(l: ListeDeck, collection: Collection | null): {
   const manque = manquantes.reduce((s, x) => s + x.manque, 0);
   const empereurManquant = !!(collection && l.empereur && cartesManquantes(collection, [l.empereur]).length);
   const raison = total < TAILLE_DECK ? `${total} carte${total > 1 ? 's' : ''} sur ${TAILLE_DECK}`
+    : total > TAILLE_DECK ? `${total} cartes sur ${TAILLE_DECK} : retirez-en ${total - TAILLE_DECK}`
     : !l.empereur ? 'choisissez son Empereur'
       : manque ? `il vous manque ${manque} carte${manque > 1 ? 's' : ''}${empereurManquant ? ' et son Empereur' : ''}`
         : empereurManquant ? 'il vous manque son Empereur' : null;
@@ -142,8 +149,9 @@ export async function lireCodeDeck(code: string): Promise<{ liste: ListeDeck; ec
     if (!max) { ecartees += voulu; continue; }
     cartes[id!] = Math.min(max, (cartes[id!] ?? 0) + voulu);
   }
-  // Au-delà de 60 cartes (règle changée depuis), on garde les 60 premières.
-  let reste = TAILLE_DECK;
+  // Au-delà de LISTE_MAX cartes, on garde les premières ; un code de 60 cartes (d'avant le 15/12/2026) reste entier,
+  // grisé jusqu'à ce que le joueur le réduise à TAILLE_DECK.
+  let reste = LISTE_MAX;
   for (const id of Object.keys(cartes)) { const n = Math.min(cartes[id]!, reste); reste -= n; if (n) cartes[id] = n; else delete cartes[id]; }
   return { liste: lireListe({ nom: valeur[0], empereur: estEmpereur(valeur[1]) ? valeur[1] : null, cartes }), ecartees };
 }

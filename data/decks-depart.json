@@ -1,5 +1,5 @@
 {
-  "_lisezmoi": "Six decks de départ du mode « un deck par joueur » (docs/mode-deck-par-joueur.md), proposés le 12/12/2026 et refaits le 13/12/2026 avec les cartes et les Empereurs nouveaux : un par divinité et deux à deux divinités. Chaque deck : id, nom, divinité (dos des cartes ; elle ne donne plus de faveur depuis le 13/12/2026), Empereur (une carte de data/cartes/empereurs.json), archétype, description, plan de jeu, et ses cartes (id du modèle, nombre d'exemplaires). Julian les ajuste dans l'atelier (onglet « Decks ») ; Claude reporte ses changements ici avec outils/atelier/appliquer.ts --decks. Vérifiés par tests/deck-par-joueur.test.ts ; npm run tournoi les fait jouer entre eux par l'IA.",
+  "_lisezmoi": "Six decks de départ, offerts aux joueurs (un au choix à la création du compte). Refaits le 15/12/2026 pour le passage à 40 cartes (demande de Julian : nouvelles propositions sur la base des archétypes, au moins un par divinité, et la même composition pour tous puisqu'ils sont offerts) : quatre decks d'une divinité et deux à deux divinités, chacun de 26 communes, 10 rares et 4 épiques. Chaque deck : id (inchangé, les comptes s'y réfèrent), nom, divinité (dos des cartes), Empereur (une carte de data/cartes/empereurs.json), archétype, description, plan de jeu, et ses cartes (id du modèle, nombre d'exemplaires). Julian les ajuste dans l'atelier (onglet « Decks de départ ») ; Claude reporte ses changements ici avec outils/atelier/appliquer.ts --decks. Vérifiés par tests/deck-par-joueur.test.ts.",
   "decks": [
     {
       "id": "depart-khim-tay",
@@ -7,41 +7,93 @@
       "divinite": "khim_tay",
       "empereur": "empereur-dirakas-reine-des-chuchotements-mere-des-araignees",
       "archetype": "Araignées et contrôle",
-      "description": "Des jetons Araignée en nombre, que Dirakäs rend Rapides et que Lila rend redoutables, des Araignées du Val'Helm déployées au milieu de la toile, des tireurs qui visent à travers les lignes (Rayon X), et la pioche, la défausse et Don de mort pour garder la main.",
-      "plan": "Poser tôt Temple de Khim Tay, Bibliothèque interdite et Nid d'araignées pour avoir des faveurs Khim Tay ; couvrir sa moitié de jetons Araignée (Toile, Chevaucheur d'araignée, Nid) et y déployer les Araignées du Val'Helm ; user l'adversaire de loin avec les Archers du Val'Helm, les Tireurs d'élite, Amrar'Ga et Dalpha ; Lila transforme l'essaim en armée.",
+      "description": "Des jetons Araignée en nombre, que Dirakäs rend Rapides, Tiseuse de toile fait voler et Lila rend redoutables ; des Araignées du Val'Helm déployées au milieu de la toile ; des tireurs qui visent à travers les lignes (Rayon X) ; et la pioche, la défausse et Don de mort pour garder la main.",
+      "plan": "Poser tôt Le passage d'Ornuk, Cité des exilés et Bibliothèque interdite pour les faveurs Khim Tay, Kal'Go en donne de plus ; couvrir sa moitié de jetons Araignée (Toile, Chevaucheur d'araignée, Le passage d'Ornuk, Mage de la Mort, Mère pondeuse) et y déployer les Araignées du Val'Helm ; user l'adversaire de loin avec les Archers du Val'Helm, Amrar'Ga et Dalpha ; piocher avec Moisson, Loup Le Baud et les Tueurs à gage ; Lila transforme l'essaim en armée.",
       "cartes": [
-        { "id": "khim-tay-temple-de-khim-tay", "n": 3 },
-        { "id": "khim-tay-bibliotheque-interdite", "n": 3 },
-        { "id": "khim-tay-nid-d-araignees", "n": 3 },
-        { "id": "khim-tay-observatoire-de-khim-tay", "n": 1 },
-        { "id": "khim-tay-trone-de-khim-tay", "n": 1 },
-        { "id": "khim-tay-comptoir-des-augures", "n": 1 },
-        { "id": "khim-tay-ossuaire", "n": 1 },
-        { "id": "khim-tay-chevalier", "n": 3 },
-        { "id": "khim-tay-guerrier", "n": 3 },
-        { "id": "khim-tay-archer", "n": 3 },
-        { "id": "khim-tay-araignee-du-val-hemu", "n": 3 },
-        { "id": "khim-tay-oracle-de-l-empire", "n": 2 },
-        { "id": "khim-tay-chroniqueur", "n": 2 },
-        { "id": "khim-tay-tireur-d-elite", "n": 2 },
-        { "id": "khim-tay-douaniere-de-naa-dry", "n": 2 },
-        { "id": "khim-tay-chevalier-des-ombres", "n": 2 },
-        { "id": "khim-tay-colosse-de-l-oracle", "n": 1 },
-        { "id": "khim-tay-vigie-de-l-empire", "n": 1 },
-        { "id": "khim-tay-lila-l-enfant-perdue", "n": 1 },
-        { "id": "khim-tay-dalpha-enfant-de-la-destruction", "n": 1 },
-        { "id": "khim-tay-toile", "n": 3 },
-        { "id": "khim-tay-presage", "n": 3 },
-        { "id": "khim-tay-exhumation", "n": 2 },
-        { "id": "khim-tay-oubli", "n": 2 },
-        { "id": "khim-tay-silence", "n": 2 },
-        { "id": "khim-tay-grand-tribut", "n": 2 },
-        { "id": "khim-tay-interdit", "n": 1 },
-        { "id": "khim-tay-effacement", "n": 1 },
-        { "id": "khim-tay-grand-oubli", "n": 1 },
-        { "id": "khim-tay-resurrection-noire", "n": 1 },
-        { "id": "universelles-bandages-de-campagne", "n": 2 },
-        { "id": "universelles-corvee-des-batisseurs", "n": 1 }
+        {
+          "id": "khim-tay-nid-d-araignees",
+          "n": 3
+        },
+        {
+          "id": "khim-tay-comptoir-des-augures",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-bibliotheque-interdite",
+          "n": 1
+        },
+        {
+          "id": "khim-tay-chevalier",
+          "n": 3
+        },
+        {
+          "id": "khim-tay-archer",
+          "n": 3
+        },
+        {
+          "id": "khim-tay-araignee-du-val-hemu",
+          "n": 3
+        },
+        {
+          "id": "khim-tay-chroniqueur",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-mage-de-la-mort",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-toile",
+          "n": 3
+        },
+        {
+          "id": "khim-tay-presage",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-oubli",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-observatoire-de-khim-tay",
+          "n": 1
+        },
+        {
+          "id": "khim-tay-tiseuse-de-toile",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-mere-pondeuse",
+          "n": 1
+        },
+        {
+          "id": "khim-tay-douaniere-de-naa-dry",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-lame-furtive",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-grand-tribut",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-lila-l-enfant-perdue",
+          "n": 1
+        },
+        {
+          "id": "khim-tay-vigie-de-l-empire",
+          "n": 1
+        },
+        {
+          "id": "khim-tay-anemos",
+          "n": 1
+        },
+        {
+          "id": "khim-tay-dalpha-enfant-de-la-destruction",
+          "n": 1
+        }
       ]
     },
     {
@@ -50,41 +102,89 @@
       "divinite": "hera",
       "empereur": "empereur-hastur-la-perpetuation-l-extinction",
       "archetype": "Cases infectées et Corrompus",
-      "description": "Le plateau se couvre de cases infectées, jusque dans les zones de déploiement : elles blessent les pions adverses qui y entrent et nourrissent les Corrompus (Guerrier Zal'Dry, Le fléau). Hastur, Corrompu lui-même, infecte chaque case où il passe ; Lune rouge et Cavalier Rouge font de chaque pion une menace, et les Murs et la Tour rouge tiennent la ligne.",
-      "plan": "Poser Terreur, Champ pestiféré et Fosse aux cadavres pour les faveurs Héra ; infecter le centre dès les premiers tours (Répandeur de peste, Pandémie, Champ pestiféré, Umburz, et Hastur lui-même) ; tenir derrière les Murs et la Tour rouge, pousser les Corrompus à travers les cases infectées et achever avec Saignée et les Archers explosifs. Hastur n'a que 5 PV : Usurpation et Rite de vigueur le protègent, et il vaut mieux ne l'avancer qu'à couvert.",
+      "description": "Le plateau se couvre de cases infectées, jusque dans les zones de déploiement : elles blessent les pions adverses qui y entrent ou y commencent leur tour, les empêchent d'être soignés, et nourrissent les Corrompus (Guerrier Zal'Dry, Le fléau, Assassin rouge). Hastur, Corrompu lui-même, infecte chaque case où il passe ; Lune rouge et Cavalier Rouge font de chaque pion une menace, et Lisvall'Ba arme les jetons Zal'Dry de la Terreur.",
+      "plan": "Poser Champ pestiféré et Terreur pour les faveurs Héra ; infecter le centre dès les premiers tours (Répandeur de peste, Pandémie, Champ pestiféré, Porteur d'hépo, Umburz, et Hastur lui-même) ; pousser les Guerriers Zal'Dry à travers les cases infectées, y déployer les Assassins rouges, et lancer Le fléau quand le plateau est rouge ; achever avec Saignée et les Archers explosifs. Hastur n'a que 5 PV : Rite de vigueur le protège, et il vaut mieux ne l'avancer qu'à couvert.",
       "cartes": [
-        { "id": "hera-chapelle-des-goules", "n": 3 },
-        { "id": "hera-champ-pestifere", "n": 3 },
-        { "id": "hera-fosse-aux-cadavres", "n": 3 },
-        { "id": "hera-cathedrale-d-hera", "n": 1 },
-        { "id": "hera-cuves-de-sang", "n": 1 },
-        { "id": "hera-guerrier", "n": 3 },
-        { "id": "hera-archer", "n": 3 },
-        { "id": "hera-repandeur-de-peste", "n": 2 },
-        { "id": "hera-arpenteur-de-la-fange", "n": 3 },
-        { "id": "hera-mage-de-sang", "n": 1 },
-        { "id": "hera-chevalier", "n": 3 },
-        { "id": "hera-molosse-pestilent", "n": 2 },
-        { "id": "hera-enfant-de-la-fange", "n": 2 },
-        { "id": "hera-porteur-d-hepo", "n": 1 },
-        { "id": "hera-elu-d-hera", "n": 1 },
-        { "id": "hera-lisvall-ba-la-peste-vivante", "n": 1 },
-        { "id": "hera-fievre", "n": 3 },
-        { "id": "hera-saignee", "n": 3 },
-        { "id": "hera-maree-de-goules", "n": 3 },
-        { "id": "hera-rite-de-vigueur", "n": 2 },
-        { "id": "hera-elixir-de-corruption", "n": 2 },
-        { "id": "hera-offrande-sanglante", "n": 1 },
-        { "id": "hera-fleau-des-rois", "n": 1 },
-        { "id": "hera-edit-d-hera", "n": 1 },
-        { "id": "hera-resurrection-impie", "n": 1 },
-        { "id": "hera-usurpation", "n": 1 },
-        { "id": "universelles-bandages-de-campagne", "n": 2 },
-        { "id": "universelles-corvee-des-batisseurs", "n": 1 },
-        { "id": "hera-mur", "n": 2 },
-        { "id": "hera-tour", "n": 1 },
-        { "id": "hera-puits-des-engeances", "n": 2 },
-        { "id": "hera-zajaex-us", "n": 1 }
+        {
+          "id": "hera-champ-pestifere",
+          "n": 3
+        },
+        {
+          "id": "hera-chapelle-des-goules",
+          "n": 2
+        },
+        {
+          "id": "hera-guerrier",
+          "n": 3
+        },
+        {
+          "id": "hera-archer",
+          "n": 3
+        },
+        {
+          "id": "hera-repandeur-de-peste",
+          "n": 3
+        },
+        {
+          "id": "hera-arpenteur-de-la-fange",
+          "n": 3
+        },
+        {
+          "id": "hera-mage-de-sang",
+          "n": 2
+        },
+        {
+          "id": "hera-chevalier",
+          "n": 2
+        },
+        {
+          "id": "hera-fievre",
+          "n": 2
+        },
+        {
+          "id": "hera-saignee",
+          "n": 2
+        },
+        {
+          "id": "hera-rite-de-vigueur",
+          "n": 1
+        },
+        {
+          "id": "hera-assassin-rouge",
+          "n": 2
+        },
+        {
+          "id": "hera-porteur-d-hepo",
+          "n": 2
+        },
+        {
+          "id": "hera-enfant-de-la-fange",
+          "n": 2
+        },
+        {
+          "id": "hera-molosse-pestilent",
+          "n": 2
+        },
+        {
+          "id": "hera-puits-des-engeances",
+          "n": 2
+        },
+        {
+          "id": "hera-elu-d-hera",
+          "n": 1
+        },
+        {
+          "id": "hera-cathedrale-d-hera",
+          "n": 1
+        },
+        {
+          "id": "hera-lisvall-ba-la-peste-vivante",
+          "n": 1
+        },
+        {
+          "id": "hera-mirenred-l-opportunite",
+          "n": 1
+        }
       ]
     },
     {
@@ -93,41 +193,93 @@
       "divinite": "filitus",
       "empereur": "empereur-filitus-vie-eternelle",
       "archetype": "Arbres et soins",
-      "description": "Une ligne de jetons Arbre et de pions Blindés que les soins remettent sur pied à chaque tour. Moxya des larmes et Mélène font des Arbres des remparts qui frappent, les Sorcières Cir'Hoi grandissent avec eux, Tehual pioche à chaque soin, et Filitus, Vie Éternelle se soigne lui-même.",
-      "plan": "Poser Arfia, Staria et Temple des Dix pour les faveurs Filitus (Floraison accélère) ; dresser des Arbres (Forêt, Premier Arbre, Dryades, Moxya des larmes) devant ses Empereurs ; tenir avec les Soldats Haut-Homme et les Paladins de lumière, soigner avec Grâce collective ; avancer avec Ahvaïn et Rodrygue IV quand l'adversaire s'est épuisé. Le Trébuchet abat les bâtiments adverses de loin.",
+      "description": "Une ligne de jetons Arbre et de pions Blindés que les soins et les cases fleuries remettent sur pied à chaque tour. Moxya des larmes et Mélène font des Arbres des remparts qui frappent, les Sorcières Cir'Hoi grandissent avec eux, Cernutolt et Tehual piochent, et Filitus, Vie Éternelle se soigne lui-même. Marche de la forêt réveille enfin les Arbres en Dryades rapides.",
+      "plan": "Poser Temple des Dix, Staria et Valée des pardonnées pour les faveurs Filitus ; dresser des Arbres (Forêt, Premier Arbre, Dryades, Moxya des larmes, Mélène) devant ses Empereurs ; tenir avec les Soldats Haut-Homme et les Paladins de lumière, soigner avec Grâce collective, Bénédiction et les cases fleuries d'Iflöris (Colette du bois et Tehual en profitent) ; protéger l'armée d'Égide, puis lancer Marche de la forêt pour changer la forêt en Dryades.",
       "cartes": [
-        { "id": "filitus-hospice-de-filitus", "n": 3 },
-        { "id": "filitus-jardin-du-cloitre", "n": 3 },
-        { "id": "filitus-puits-benit", "n": 2 },
-        { "id": "filitus-bosquet-sacre", "n": 2 },
-        { "id": "filitus-forge-sacree", "n": 2 },
-        { "id": "filitus-maison-des-batisseurs", "n": 1 },
-        { "id": "filitus-chevalier", "n": 3 },
-        { "id": "filitus-guerrier", "n": 3 },
-        { "id": "filitus-archer", "n": 3 },
-        { "id": "filitus-sorciere-cir-hoi", "n": 3 },
-        { "id": "filitus-golem-de-pierre", "n": 2 },
-        { "id": "filitus-porte-etendard", "n": 2 },
-        { "id": "filitus-baliste", "n": 1 },
-        { "id": "filitus-maitre-d-armes", "n": 1 },
-        { "id": "filitus-titan-d-airain", "n": 2 },
-        { "id": "filitus-abbesse-de-filitus", "n": 2 },
-        { "id": "filitus-trebuchet", "n": 1 },
-        { "id": "filitus-hal-go-le-batisseur", "n": 1 },
-        { "id": "filitus-paladin-de-l-aube", "n": 1 },
-        { "id": "filitus-le-moissonneur-d-airain", "n": 1 },
-        { "id": "filitus-priere-de-guerison", "n": 3 },
-        { "id": "filitus-benediction", "n": 3 },
-        { "id": "filitus-grace-collective", "n": 2 },
-        { "id": "filitus-veille-sacree", "n": 2 },
-        { "id": "filitus-moisson", "n": 2 },
-        { "id": "filitus-sceau-de-garde", "n": 1 },
-        { "id": "filitus-egide", "n": 2 },
-        { "id": "filitus-treve-sacree", "n": 1 },
-        { "id": "filitus-couronne-d-airain", "n": 1 },
-        { "id": "filitus-perfection", "n": 1 },
-        { "id": "universelles-bandages-de-campagne", "n": 2 },
-        { "id": "universelles-corvee-des-batisseurs", "n": 1 }
+        {
+          "id": "filitus-puits-benit",
+          "n": 2
+        },
+        {
+          "id": "filitus-jardin-du-cloitre",
+          "n": 2
+        },
+        {
+          "id": "filitus-valee-des-pardonnees",
+          "n": 2
+        },
+        {
+          "id": "filitus-chevalier",
+          "n": 3
+        },
+        {
+          "id": "filitus-guerrier",
+          "n": 3
+        },
+        {
+          "id": "filitus-archer",
+          "n": 3
+        },
+        {
+          "id": "filitus-sorciere-cir-hoi",
+          "n": 3
+        },
+        {
+          "id": "filitus-golem-de-pierre",
+          "n": 2
+        },
+        {
+          "id": "filitus-priere-de-guerison",
+          "n": 3
+        },
+        {
+          "id": "filitus-benediction",
+          "n": 2
+        },
+        {
+          "id": "filitus-grace-collective",
+          "n": 1
+        },
+        {
+          "id": "filitus-bosquet-sacre",
+          "n": 1
+        },
+        {
+          "id": "filitus-titan-d-airain",
+          "n": 2
+        },
+        {
+          "id": "filitus-abbesse-de-filitus",
+          "n": 2
+        },
+        {
+          "id": "filitus-cernutolt",
+          "n": 2
+        },
+        {
+          "id": "filitus-egide",
+          "n": 2
+        },
+        {
+          "id": "filitus-paix-de-filitus",
+          "n": 1
+        },
+        {
+          "id": "filitus-hal-go-le-batisseur",
+          "n": 1
+        },
+        {
+          "id": "filitus-compagnon-d-airain",
+          "n": 1
+        },
+        {
+          "id": "filitus-ifloris-reine-des-fleurs",
+          "n": 1
+        },
+        {
+          "id": "filitus-marche-de-la-foret",
+          "n": 1
+        }
       ]
     },
     {
@@ -136,41 +288,97 @@
       "divinite": "renanda",
       "empereur": "empereur-renanda-reine-des-profondeurs",
       "archetype": "Déplacements forcés et pièges",
-      "description": "Des pions rapides qui frappent puis se replient, des pièges Bombe semés partout, jusque dans le camp adverse, et des effets qui repoussent, attirent et immobilisent les pions adverses. Renanda, Reine des Profondeurs, tire à 4 cases et déplace sa cible après chaque attaque.",
-      "plan": "Poser Kraken, Bateau pirate et Poi pour les faveurs Renanda ; miner le plateau (Bombe, Poi, Roublard, Errol) ; harceler avec les Arquebusiers et les Danseuses mécaniques, qui attaquent puis reculent ; repousser ou attirer l'adversaire sur ses propres pièges (Pirate de la Baie, Sirène de l'Océan Nash, Tour à vapeur, Jet de vapeur) ; glisser les Assassins Hesh'Lir au contact et finir avec Meerymah ou Leopold De Ponce.",
+      "description": "Des pièges Bombe semés partout, jusque dans le camp adverse, et des pions qui repoussent, attirent et projettent leurs cibles : contre un pion, une poussée bloquée blesse, contre le Gouffre de la mer elle tue. Renanda, Reine des Profondeurs, tire à 4 cases et déplace sa cible après chaque attaque.",
+      "plan": "Poser Poi, Kraken et Bateau pirate pour les faveurs Renanda ; miner le plateau (Bombe, Champ de mines, Poi, Roublard, Errol) et piocher à chaque piège déclenché (Homme de science) ; repousser l'adversaire sur ses pièges ou contre ses propres pions (Pirate de la Baie, Abordeur, Jet de vapeur, Vizius, Ödos) ; poser le Gouffre de la mer au bout d'une colonne et y pousser un pion ou un Empereur ; achever avec les Canons supérieurs, Surchauffe et Leopold De Ponce.",
       "cartes": [
-        { "id": "renanda-treuil-du-port", "n": 3 },
-        { "id": "renanda-batterie-cotiere", "n": 3 },
-        { "id": "renanda-arsenal-du-port", "n": 3 },
-        { "id": "renanda-port-franc", "n": 2 },
-        { "id": "renanda-docks-avances", "n": 1 },
-        { "id": "renanda-chantier-naval", "n": 1 },
-        { "id": "renanda-chevalier", "n": 3 },
-        { "id": "renanda-guerrier", "n": 3 },
-        { "id": "renanda-archer", "n": 3 },
-        { "id": "renanda-danseuse-mecanique", "n": 3 },
-        { "id": "renanda-bombe-vivante", "n": 2 },
-        { "id": "renanda-grappin", "n": 2 },
-        { "id": "renanda-abordeur", "n": 2 },
-        { "id": "renanda-assassin-hesh-lir", "n": 2 },
-        { "id": "renanda-tour-a-vapeur", "n": 1 },
-        { "id": "renanda-grenouille-mecanique", "n": 2 },
-        { "id": "renanda-saboteuse", "n": 1 },
-        { "id": "renanda-meerymah-tueuse-de-dieu", "n": 1 },
-        { "id": "renanda-ecureuil-mecanique", "n": 1 },
-        { "id": "renanda-bombe", "n": 3 },
-        { "id": "renanda-poudre-noire", "n": 3 },
-        { "id": "renanda-chaine-d-ancre", "n": 2 },
-        { "id": "renanda-jet-de-vapeur", "n": 2 },
-        { "id": "renanda-harnais-volant", "n": 2 },
-        { "id": "renanda-dynamite", "n": 1 },
-        { "id": "renanda-surchauffe", "n": 1 },
-        { "id": "renanda-telepherique", "n": 1 },
-        { "id": "renanda-abordage", "n": 1 },
-        { "id": "renanda-rail", "n": 1 },
-        { "id": "renanda-dereglement", "n": 1 },
-        { "id": "universelles-bandages-de-campagne", "n": 2 },
-        { "id": "universelles-corvee-des-batisseurs", "n": 1 }
+        {
+          "id": "renanda-arsenal-du-port",
+          "n": 3
+        },
+        {
+          "id": "renanda-treuil-du-port",
+          "n": 2
+        },
+        {
+          "id": "renanda-batterie-cotiere",
+          "n": 1
+        },
+        {
+          "id": "renanda-chevalier",
+          "n": 3
+        },
+        {
+          "id": "renanda-guerrier",
+          "n": 3
+        },
+        {
+          "id": "renanda-archer",
+          "n": 3
+        },
+        {
+          "id": "renanda-abordeur",
+          "n": 2
+        },
+        {
+          "id": "renanda-homme-de-science",
+          "n": 2
+        },
+        {
+          "id": "renanda-bombe",
+          "n": 2
+        },
+        {
+          "id": "renanda-jet-de-vapeur",
+          "n": 2
+        },
+        {
+          "id": "renanda-champ-de-mines",
+          "n": 1
+        },
+        {
+          "id": "renanda-baril-de-peste",
+          "n": 2
+        },
+        {
+          "id": "renanda-port-franc",
+          "n": 1
+        },
+        {
+          "id": "renanda-saboteuse",
+          "n": 2
+        },
+        {
+          "id": "renanda-grenouille-mecanique",
+          "n": 2
+        },
+        {
+          "id": "renanda-belier-a-vapeur",
+          "n": 2
+        },
+        {
+          "id": "renanda-surchauffe",
+          "n": 2
+        },
+        {
+          "id": "renanda-abordage",
+          "n": 1
+        },
+        {
+          "id": "renanda-vizius-dieu-serpent",
+          "n": 1
+        },
+        {
+          "id": "renanda-ecureuil-mecanique",
+          "n": 1
+        },
+        {
+          "id": "renanda-leviathan-d-acier",
+          "n": 1
+        },
+        {
+          "id": "renanda-archiviste-chrono",
+          "n": 1
+        }
       ]
     },
     {
@@ -179,41 +387,89 @@
       "divinite": "hera",
       "empereur": "empereur-hera",
       "archetype": "Jetons et sacrifices (Héra et Khim Tay)",
-      "description": "Héra et Khim Tay partagent leurs jetons : Zal'Dry et Araignées envahissent le plateau, Cavalier Rouge, Charnier et Za'Lelelele les rendent dangereux, et les sacrifices (Offrande sanglante, Etel Lefeuvre-Lelenya, Fosse aux cadavres) tirent parti de leurs morts. Héra, la Jouissance et la Souffrance pioche 1 carte par dégât qu'elle subit : Amélia Rasdera et l'Autel du sacrifice la blessent exprès.",
-      "plan": "Poser Terreur, Nid d'araignées et Cité Rouge pour avoir les deux faveurs ; multiplier les jetons (Renfort Zal'Dry, Toile, Couvée, Ba'Hal, Nid, Terreur) ; tout renforcer d'un coup (Charnier, Cavalier Rouge, Lila, Za'Lelelele) et submerger l'adversaire ; blesser Héra (Autel du sacrifice, Amélia Rasdera) pour piocher, sans descendre trop bas.",
+      "description": "Héra et Khim Tay partagent leurs jetons : Zal'Dry et Araignées envahissent le plateau, Charnier, Cité Rouge et Za'Lelelele les rendent dangereux, et les sacrifices (Offrande sanglante, Etel Lefeuvre-Lelenya, Fosse aux cadavres, Ba'Hal le traître) tirent parti de leurs morts ; chaque Zal'Dry qui meurt blesse un Empereur adverse. Héra, la Jouissance et la Souffrance pioche 1 carte chaque fois qu'elle est blessée : les Mages de sang la blessent exprès.",
+      "plan": "Poser Terreur, Le passage d'Ornuk et Cité Rouge pour avoir les deux faveurs ; multiplier les jetons (Renfort Zal'Dry, Toile, Couvée, Ba'Hal, Terreur, Chevaucheur d'araignée) ; tout renforcer d'un coup (Charnier, Cité Rouge, Za'Lelelele) et submerger l'adversaire ; sacrifier les jetons pour piocher (Fosse aux cadavres) ou blesser ses Empereurs (Ba'Hal le traître) ; blesser Héra avec les Mages de sang pour piocher, sans descendre trop bas.",
       "cartes": [
-        { "id": "hera-chapelle-des-goules", "n": 3 },
-        { "id": "khim-tay-nid-d-araignees", "n": 3 },
-        { "id": "hera-scriptorium-pestifere", "n": 2 },
-        { "id": "hera-fosse-aux-cadavres", "n": 2 },
-        { "id": "khim-tay-temple-de-khim-tay", "n": 2 },
-        { "id": "hera-autel-du-sacrifice", "n": 1 },
-        { "id": "khim-tay-chevalier", "n": 3 },
-        { "id": "hera-guerrier", "n": 3 },
-        { "id": "khim-tay-guerrier", "n": 2 },
-        { "id": "hera-archer", "n": 2 },
-        { "id": "khim-tay-archer", "n": 2 },
-        { "id": "khim-tay-araignee-du-val-hemu", "n": 2 },
-        { "id": "hera-mage-de-sang-2", "n": 2 },
-        { "id": "hera-augure-des-charognes", "n": 2 },
-        { "id": "khim-tay-mage-des-cendres", "n": 2 },
-        { "id": "hera-chevalier", "n": 2 },
-        { "id": "khim-tay-douaniere-de-naa-dry", "n": 1 },
-        { "id": "hera-flagellant", "n": 1 },
-        { "id": "hera-rosariel-mere-des-goules", "n": 1 },
-        { "id": "khim-tay-lila-l-enfant-perdue", "n": 1 },
-        { "id": "hera-maree-de-goules", "n": 3 },
-        { "id": "khim-tay-toile", "n": 3 },
-        { "id": "hera-charnier", "n": 3 },
-        { "id": "khim-tay-couvee", "n": 2 },
-        { "id": "hera-offrande-sanglante", "n": 2 },
-        { "id": "hera-saignee", "n": 2 },
-        { "id": "khim-tay-oubli", "n": 1 },
-        { "id": "khim-tay-presage", "n": 1 },
-        { "id": "khim-tay-grand-tribut", "n": 1 },
-        { "id": "hera-rite-de-vigueur", "n": 1 },
-        { "id": "universelles-bandages-de-campagne", "n": 1 },
-        { "id": "universelles-corvee-des-batisseurs", "n": 1 }
+        {
+          "id": "hera-chapelle-des-goules",
+          "n": 2
+        },
+        {
+          "id": "hera-fosse-aux-cadavres",
+          "n": 1
+        },
+        {
+          "id": "khim-tay-nid-d-araignees",
+          "n": 2
+        },
+        {
+          "id": "hera-guerrier",
+          "n": 3
+        },
+        {
+          "id": "hera-mage-de-sang-2",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-chevalier",
+          "n": 3
+        },
+        {
+          "id": "khim-tay-archer",
+          "n": 2
+        },
+        {
+          "id": "hera-maree-de-goules",
+          "n": 3
+        },
+        {
+          "id": "khim-tay-toile",
+          "n": 3
+        },
+        {
+          "id": "hera-charnier",
+          "n": 3
+        },
+        {
+          "id": "hera-offrande-sanglante",
+          "n": 2
+        },
+        {
+          "id": "hera-scriptorium-pestifere",
+          "n": 2
+        },
+        {
+          "id": "hera-augure-des-charognes",
+          "n": 2
+        },
+        {
+          "id": "hera-ba-hal-traitre-zal-dry",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-mage-des-cendres",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-couvee",
+          "n": 2
+        },
+        {
+          "id": "hera-rosariel-mere-des-goules",
+          "n": 1
+        },
+        {
+          "id": "hera-cauchemar",
+          "n": 1
+        },
+        {
+          "id": "hera-amalgame-des-damnes",
+          "n": 1
+        },
+        {
+          "id": "khim-tay-za-lelelele",
+          "n": 1
+        }
       ]
     },
     {
@@ -222,46 +478,97 @@
       "divinite": "filitus",
       "empereur": "empereur-mazmur-la-paix-et-la-guerre",
       "archetype": "Forteresse et artillerie (Filitus et Renanda)",
-      "description": "Filitus bâtit la forteresse (pions bâtiments, Blindés, Magnétique), Renanda fournit l'artillerie et les grappins : les pions adverses sont attirés au pied des murs, immobilisés, puis écrasés par les Canons, le Trébuchet et le Piston de mort. Mazmur donne chaque tour 2 faveurs de la divinité qui manque.",
-      "plan": "Poser Kraken et Staria (et Temple des Dix pour passer d'une faveur à l'autre) ; dresser Racine vivante, Rempart et Muraille ; attirer les pions adverses à portée (Sirène de l'Océan Nash, Capitaine Kraes Miakrevi, Kraken) ou contre le Piston de mort, les immobiliser (Chaîne d'ancre, Veille sacrée) et pilonner avec les engins de siège. L'Humanité et Le Sinathesïa permettent de déployer au plus près de l'ennemi.",
+      "description": "Filitus bâtit la forteresse (Remparts, Muraille, Soldats Blindés), Renanda fournit l'artillerie et les grappins : les pions adverses sont attirés au pied des murs par le Capitaine Kraes Miakrevi, puis pilonnés par les Canons, les Catapultes et le Trébuchet, que les Remparts de la cité renforcent. Mazmur donne chaque tour 2 faveurs de la divinité qui manque.",
+      "plan": "Poser Temple des Dix, Poi et les Remparts de la cité, dans la colonne de ses engins de siège ; dresser Rempart et Muraille devant ses Empereurs, tenir avec les Soldats Haut-Homme et les Paladins de lumière (Sceau de garde les rend Magnétiques) ; attirer les pions adverses à portée (Capitaine Kraes Miakrevi) et les repousser contre les murs (Abordeur) ; pilonner avec les Canons de guerre, les Canons supérieurs et les Catapultes, abattre les bâtiments adverses au Trébuchet ; Longue vue donne à toute la batterie +3 portée pour un tour. L'Humanité permet de déployer au plus près de l'ennemi, et Repêchage ramène un pion blessé.",
       "cartes": [
-        { "id": "renanda-treuil-du-port", "n": 3 },
-        { "id": "filitus-jardin-du-cloitre", "n": 3 },
-        { "id": "renanda-batterie-cotiere", "n": 2 },
-        { "id": "filitus-hospice-de-filitus", "n": 2 },
-        { "id": "filitus-puits-benit", "n": 1 },
-        { "id": "renanda-port-franc", "n": 1 },
-        { "id": "filitus-forge-sacree", "n": 1 },
-        { "id": "filitus-guerrier", "n": 3 },
-        { "id": "renanda-archer", "n": 3 },
-        { "id": "renanda-grappin", "n": 3 },
-        { "id": "renanda-chevalier", "n": 2 },
-        { "id": "filitus-baliste", "n": 2 },
-        { "id": "renanda-tourelle", "n": 2 },
-        { "id": "filitus-colosse-aux-chaines", "n": 2 },
-        { "id": "filitus-rempart", "n": 1 },
-        { "id": "renanda-abordeur", "n": 1 },
-        { "id": "filitus-trebuchet", "n": 1 },
-        { "id": "renanda-belier-a-vapeur", "n": 1 },
-        { "id": "renanda-ferrailleur", "n": 1 },
-        { "id": "filitus-muraille", "n": 1 },
-        { "id": "renanda-archiviste-chrono", "n": 1 },
-        { "id": "filitus-tour-de-siege", "n": 1 },
-        { "id": "universelles-catapulte", "n": 1 },
-        { "id": "renanda-chaine-d-ancre", "n": 2 },
-        { "id": "renanda-bombe", "n": 2 },
-        { "id": "filitus-repli-ordonne", "n": 2 },
-        { "id": "filitus-benediction", "n": 2 },
-        { "id": "filitus-sceau-de-garde", "n": 2 },
-        { "id": "renanda-poudre-noire", "n": 2 },
-        { "id": "renanda-repechage", "n": 1 },
-        { "id": "filitus-veille-sacree", "n": 1 },
-        { "id": "filitus-egide", "n": 1 },
-        { "id": "renanda-dynamite", "n": 1 },
-        { "id": "renanda-jet-de-vapeur", "n": 1 },
-        { "id": "filitus-moisson", "n": 1 },
-        { "id": "universelles-bandages-de-campagne", "n": 2 },
-        { "id": "universelles-corvee-des-batisseurs", "n": 1 }
+        {
+          "id": "filitus-puits-benit",
+          "n": 2
+        },
+        {
+          "id": "renanda-arsenal-du-port",
+          "n": 2
+        },
+        {
+          "id": "filitus-remparts-de-la-cite",
+          "n": 2
+        },
+        {
+          "id": "filitus-guerrier",
+          "n": 3
+        },
+        {
+          "id": "filitus-rempart",
+          "n": 2
+        },
+        {
+          "id": "renanda-tourelle",
+          "n": 3
+        },
+        {
+          "id": "renanda-abordeur",
+          "n": 2
+        },
+        {
+          "id": "universelles-catapulte",
+          "n": 2
+        },
+        {
+          "id": "filitus-archer",
+          "n": 2
+        },
+        {
+          "id": "renanda-archer",
+          "n": 2
+        },
+        {
+          "id": "filitus-golem-de-pierre",
+          "n": 2
+        },
+        {
+          "id": "filitus-sceau-de-garde",
+          "n": 2
+        },
+        {
+          "id": "renanda-port-franc",
+          "n": 1
+        },
+        {
+          "id": "renanda-belier-a-vapeur",
+          "n": 2
+        },
+        {
+          "id": "filitus-colosse-aux-chaines",
+          "n": 2
+        },
+        {
+          "id": "renanda-repechage",
+          "n": 2
+        },
+        {
+          "id": "filitus-trebuchet",
+          "n": 2
+        },
+        {
+          "id": "filitus-muraille",
+          "n": 1
+        },
+        {
+          "id": "filitus-tour-de-siege",
+          "n": 1
+        },
+        {
+          "id": "filitus-le-moissonneur-d-airain",
+          "n": 1
+        },
+        {
+          "id": "renanda-bordee",
+          "n": 1
+        },
+        {
+          "id": "filitus-paladin-de-l-aube",
+          "n": 1
+        }
       ]
     }
   ]

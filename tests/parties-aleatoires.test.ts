@@ -10,6 +10,7 @@ import { DECKS_DEPART, deckDepart } from '../src/moteur/decks-depart.ts';
 import { DECKS, ErreurRegle, type Action, type DeckConstruit, type Etat, type IdJoueur, type OptionsRegles } from '../src/moteur/types.ts';
 import { creerAlea } from '../src/simulation/commun.ts';
 import { hauteur } from '../src/moteur/geometrie.ts';
+import { REGLES_PAR_DEFAUT } from '../src/moteur/regles.ts';
 
 function hasard(alea: () => number) {
   return {
@@ -81,13 +82,13 @@ function actionAuHasard(e: Etat, h: ReturnType<typeof hasard>, essais: number): 
   return h.entier(25) === 0 ? { type: 'passer', joueur: j } : { type: 'piocher', joueur: j };
 }
 
-/** Un deck de 60 cartes tirées parmi toutes celles des decks (limites de rareté respectées), avec un Empereur au hasard. */
+/** Un deck de 40 cartes (tailleDeck) tirées parmi toutes celles des decks (limites de rareté respectées), avec un Empereur au hasard. */
 function deckAuHasard(h: ReturnType<typeof hasard>): DeckConstruit {
   const jouables = [...MODELES.values()].filter((m) => !m.empereur && !m.recompense);
   const limite: Record<string, number> = { Commun: 3, Rare: 2 };
   const cartes: string[] = [];
   const n = new Map<string, number>();
-  while (cartes.length < 60) {
+  while (cartes.length < REGLES_PAR_DEFAUT.tailleDeck.max) {
     const m = h.un(jouables)!;
     if ((n.get(m.id) ?? 0) >= (limite[m.rarete] ?? 1)) continue;
     n.set(m.id, (n.get(m.id) ?? 0) + 1);

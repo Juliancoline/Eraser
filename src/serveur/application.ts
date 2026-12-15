@@ -20,7 +20,7 @@
 //   POST /api/parties/:code/revanche  { jeton }             → { code, jeton, joueur } dans la nouvelle partie
 //   POST /api/parties/:code/chat      { jeton, texte }      → { ok: true } (discussion ; les deux joueurs seulement)
 // Créer, rejoindre une partie ou y changer de deck demande d'être connecté (décision de Julian du 13/12/2026 : sans
-// compte, on ne joue pas) ; le joueur y est inscrit sous son pseudo. Le deck est un de ses decks (60 cartes) ou un deck
+// compte, on ne joue pas) ; le joueur y est inscrit sous son pseudo. Le deck est un de ses decks (40 cartes) ou un deck
 // de départ, fait de cartes de sa collection ; sans deck envoyé, c'est son deck de départ. Le navigateur n'envoie plus
 // de liste de cartes (le deck libre a été retiré à l'étape 5).
 //

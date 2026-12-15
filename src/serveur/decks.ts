@@ -1,7 +1,7 @@
 // Ce que le compte d'un joueur garde de ses parties et de ses decks (étape 5, 13/12/2026 ; demande de Julian : plus rien
 // du joueur n'est gardé par le navigateur) :
 //
-// - DecksJoueurs : ses decks (6 au plus, 60 cartes chacun pour être jouables ; règles dans src/moteur/decks-joueur.ts),
+// - DecksJoueurs : ses decks (6 au plus, 40 cartes chacun pour être jouables ; règles dans src/moteur/decks-joueur.ts),
 //   et le deck qu'il apporte à une partie (un de ses decks, ou un deck de départ), vérifié contre sa collection ;
 // - Sauvegardes : ses parties « Jouer seul » (graine, options, actions) : celle en cours, et ses points de sauvegarde.
 
@@ -74,7 +74,7 @@ export class DecksJoueurs {
   /**
    * Le deck qu'un joueur apporte à une partie : { mien: id } (un de ses decks), { depart: id } (un deck de départ),
    * ou rien (son deck de départ ; le premier des six pour un testeur qui n'en a pas choisi). Refusé s'il n'a pas
-   * 60 cartes ou s'il y manque des cartes de la collection du joueur.
+   * 40 cartes ou s'il y manque des cartes de la collection du joueur.
    */
   async pourPartie(compteId: number, brut: unknown): Promise<DeckConstruit> {
     const choix = (typeof brut === 'object' && brut !== null ? brut : {}) as { mien?: unknown; depart?: unknown };

@@ -162,7 +162,7 @@ export const MODELES: ReadonlyMap<string, Modele> = new Map([
 /**
  * Les cartes Empereur (data/cartes/empereurs.json, demande de Julian du 13/12/2026) : chaque deck en choisit une,
  * qui donne ses statistiques, ses mots-clés et ses capacités à ses deux Empereurs (le vrai et le Faux-Empereur, clone
- * exact). Un Empereur n'est pas dans les 60 cartes du deck et ne se joue pas depuis la main.
+ * exact). Un Empereur n'est pas dans les 40 cartes du deck et ne se joue pas depuis la main.
  */
 export const EMPEREURS: readonly Modele[] = [...MODELES.values()].filter((m) => m.empereur);
 

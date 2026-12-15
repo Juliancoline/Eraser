@@ -10,11 +10,11 @@ Règles de la demande de Julian et de ses réponses du 12/12/2026.
 
 | Point | Règle | Option |
 | --- | --- | --- |
-| Construction | Chaque joueur construit son deck : 60 cartes (de 60 à 80 jusqu'à l'étape 5 du 13/12/2026), 3 exemplaires au plus d'une même carte commune, 2 d'une rare, 1 d'une épique. Aucune autre limite : nombre de divinités, d'épiques ou de cartes universelles libres. | `decksConstruits`, `tailleDeck`, `exemplairesParRarete` |
+| Construction | Chaque joueur construit son deck : 40 cartes (depuis le 15/12/2026 ; 60 depuis l'étape 5 du 13/12/2026, de 60 à 80 auparavant), 3 exemplaires au plus d'une même carte commune, 2 d'une rare, 1 d'une épique. Aucune autre limite : nombre de divinités, d'épiques ou de cartes universelles libres. | `decksConstruits`, `tailleDeck`, `exemplairesParRarete` |
 | Divinité et Empereur | Jusqu'au 13/12/2026, le joueur choisissait une divinité et en gagnait 1 faveur au début de chacun de ses tours. Depuis (demande de Julian), cette faveur est retirée et chaque deck choisit une carte Empereur, hors de ses 60 cartes, dont les capacités la remplacent (voir CLAUDE.md, « La carte de l'Empereur ») ; la divinité se déduit du deck et ne donne plus que le dos des cartes. | `faveurDiviniteParTour: 0`, `DeckConstruit.empereur` |
 | Faveurs à la pioche | Aucune : ni à la pioche du tour, ni à la main de départ. Les autres faveurs viennent des bâtiments et des effets des cartes. | — |
 | Decks | Chaque joueur ne pioche que dans son deck, mélangé au début de la partie. | — |
-| Main de départ | 7 cartes, piochées après le placement des Empereurs (5 jusqu'au 13/12/2026). Main limitée à 7 cartes à la fin du tour (5 jusqu'au 13/12/2026). | `cartesDepart: 7`, `tailleMainMax: 7` |
+| Main de départ | 7 cartes, piochées après le placement des Empereurs (5 jusqu'au 13/12/2026). Main limitée à 10 cartes depuis le 14/12/2026 : une carte qui arrive dans une main pleine est détruite (7 du 13/12/2026 au 14/12/2026, 5 auparavant). | `cartesDepart: 7`, `tailleMainMax: 10` |
 | Mulligan | Libre, une fois : le joueur choisit les cartes de sa main à remplacer (aucune, certaines ou toutes). Elles retournent dans le deck, qui est mélangé, puis il en pioche autant. Chaque carte ne se remplace qu'une fois. Le premier joueur décide d'abord, puis le second. | `mulligan` |
 | Pioche du tour | 1 carte, prise sur le dessus de son deck, à chaque tour, premier tour du premier joueur compris. | `cartesRegardees: 1` |
 | Voyance (« Scan » jusqu'au 13/12/2026) | Règle de Julian du 12/12/2026 au soir : chaque carte piochée (pioche du tour ou effet) est choisie parmi 3 cartes du dessus du deck, plus 1 par autre source de Voyance ; les autres passent sous le deck. (D'abord : 2 cartes au lieu d'1.) | — |
@@ -33,6 +33,30 @@ Interface (13/12/2026) : chaque joueur choisit son deck dans le salon (ou les de
 4. Le premier joueur pioche à son premier tour.
 5. Deck vide : fatigue, les Empereurs perdent 1 PV au début du tour.
 6. Le nouveau sens des Prières et de Scan convient. (Les Prières ont ensuite été retirées, le 12/12/2026 au soir.)
+
+## Six decks de 40 cartes (15/12/2026)
+
+Demande de Julian : « Passe le deck à 40 cartes. Retire les six decks de départ et fais-moi de nouvelles propositions sur la base des archétypes existants. […] Minimum un par couleur. Essaie de fixer le même nombre d'épiques, de rares et de communes. Vu que ces cartes sont offertes, il faut que ce soit le même nombre. »
+
+Les six decks gardent leur `id`, leur nom, leur Empereur et leur archétype (les comptes désignent leur deck de départ par son `id`) ; leurs cartes ont été choisies de nouveau parmi les 268 cartes du 15/12/2026. Chacun a exactement 26 communes, 10 rares et 4 épiques (`tests/deck-par-joueur.test.ts` le vérifie), 7 ou 8 bâtiments, 20 à 28 pions et 5 à 13 sorts.
+
+| Deck | Empereur | Archétype | Pions / sorts / bâtiments | Épiques | Rares |
+| --- | --- | --- | --- | --- | --- |
+| La Toile de Khim Tay | Dirakäs - Mère des Araignées | Araignées et contrôle | 24 / 9 / 7 | Lila, l'enfant perdue, Amrar'Ga, Anemos, Dalpha, enfant de la destruction | Muraille noire, Tiseuse de toile ×2, Mère pondeuse, Kal'Go ×2, Loup Le Baud ×2, Don de mort ×2 |
+| La Peste rouge | Hastur - La perpétuation & L'extinction | Cases infectées et Corrompus | 27 / 5 / 8 | Umburz - la Contagion, Lune rouge, Lisvall'Ba, la peste vivante, Mirenred - l'Opportunité | Assassin rouge ×2, Porteur d'hépo ×2, Le fléau - Maladie vivante ×2, Bête d'Hépo ×2, Portail de Morgul ×2 |
+| Le Bosquet sacré | Filitus, Vie Eternelle | Arbres et soins | 23 / 10 / 7 | Mélène - Mère des Natures, Colette du bois, Iflöris - Reine des fleurs, Marche de la forêt | Premier Arbre, Moxya des larmes ×2, Tehual - Messager des dieux ×2, Cernutolt ×2, Égide ×2, L'ère de Filitus |
+| Les Pirates de la Baie | Renanda - Reine des Profondeurs | Déplacements forcés et pièges | 23 / 10 / 7 | Vizius - Dieu Serpent, Leopold De Ponce, Ödos - Père des titans, Gouffre de la mer | Port des aventuriers, Errol ×2, Homme de fer ×2, Canon supérieur ×2, Surchauffe ×2, Inversement |
+| L'Essaim de la nuit | Héra, la Jouissance et le Souffrance | Jetons et sacrifices (Héra et Khim Tay) | 20 / 13 / 7 | Za'Lelelele, Âpreté, Huacoàlt, Rosariel, l'enfant maudit | Cité Rouge ×2, Ba'Hal, lieutenant Zal'Dry ×2, Ba'Hal - Traître Zal'Dry ×2, Etel Lefeuvre-Lelenya ×2, Couvée ×2 |
+| La Batterie de la Baie | Mazmur - la Paix et la Guerre. | Forteresse et artillerie (Filitus et Renanda) | 28 / 5 / 7 | L'Humanité, Rodrygue IV Roi des hommes, Longue vue, Ahvaïn | Port des aventuriers, Canon supérieur ×2, Capitaine Kraes Miakrevi ×2, Repêchage ×2, Trébuchet ×2, Muraille |
+
+Choix communs aux six :
+
+- 7 ou 8 bâtiments sur 40 (le même rapport qu'avant, 12 à 14 sur 60) : sans faveur de divinité, ce sont eux qui paient les cartes ; chaque deck a ceux qui produisent les faveurs de ses divinités.
+- Les épiques sont les cartes qui portent l'archétype (Lila pour les Araignées, Umburz et Lune rouge pour l'infection, Mélène et Iflöris pour les Arbres et les fleurs, Ödos et le Gouffre de la mer pour la poussée, Za'Lelelele et Huacoàlt pour les jetons, L'Humanité et Longue vue pour l'artillerie), plutôt que les plus fortes cartes du jeu.
+- Toujours laissées de côté : Désespoir, Destruction, Assassin royal, Possession.
+- Liste complète, description et plan de jeu de chacun : `data/decks-depart.json` (onglet « Decks de départ » de l'atelier). Aucune partie entre IA n'a été jouée pour ces decks (demande de Julian).
+
+Comptes existants : un joueur a reçu les cartes de l'ancienne version de son deck de départ, et les garde. Il peut lui manquer des cartes de la nouvelle version, qui est alors grisée dans le salon (« il vous manque N cartes ») ; ses decks enregistrés de 60 cartes se lisent toujours, grisés (« 60 cartes sur 40 : retirez-en 20 »).
 
 ## Six decks refaits (13/12/2026)
 

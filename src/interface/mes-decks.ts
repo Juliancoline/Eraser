@@ -8,7 +8,7 @@
 // - Pendant la construction, un clic sur une carte de la collection l'ajoute au deck ; un clic sur une ligne de la liste
 //   en retire un exemplaire ; on peut aussi glisser. Le clic droit montre la carte en grand, avec son histoire à côté
 //   (loupe de main.ts). Hors construction, un clic montre la carte en grand.
-// - Un deck a 60 cartes et un Empereur pour être jouable ; un deck incomplet s'enregistre, mais il est grisé dans le choix
+// - Un deck a 40 cartes et un Empereur pour être jouable ; un deck incomplet s'enregistre, mais il est grisé dans le choix
 //   du deck. On peut copier une liste (un deck de départ, un code de deck) sans en posséder les cartes : celles qui
 //   manquent restent grisées. On n'ajoute depuis la collection que des cartes possédées, au nombre possédé.
 // - Chaque changement est enregistré sur le compte un instant après (POST /api/decks/:id) ; rien n'est gardé dans le
@@ -278,7 +278,7 @@ function choisirEmpereur(id: string): boolean {
 
 /**
  * « Ajouter les cartes au deck » d'une quête : un exemplaire de chacune de ses cartes qui n'y est pas, dans les
- * limites du deck (60 cartes). Comme une liste copiée, une carte qu'on ne possède pas entre grisée.
+ * limites du deck (40 cartes). Comme une liste copiée, une carte qu'on ne possède pas entre grisée.
  */
 function ajouterQuete(q: ModeleQuete): void {
   if (!ed.liste) return;
@@ -348,7 +348,7 @@ function comptesNatures(l: ListeDeck): string {
   const n = parNature(l);
   const case_ = (nombre: number, libelle: string, classe: string, info: string) => `<span class="md-nature ${classe}${nombre ? '' : ' zero'}" data-info="${echapper(info)}"><b>${nombre}</b><small>${libelle}</small></span>`;
   return `<div class="md-natures" aria-label="Nombre de cartes de chaque nature">
-    ${case_(l.empereur ? 1 : 0, 'Empereur', 'empereur', l.empereur ? 'L\'Empereur du deck : il ne compte pas dans les 60 cartes.' : 'Ce deck n\'a pas encore d\'Empereur.')}
+    ${case_(l.empereur ? 1 : 0, 'Empereur', 'empereur', l.empereur ? 'L\'Empereur du deck : il ne compte pas dans les 40 cartes.' : 'Ce deck n\'a pas encore d\'Empereur.')}
     ${NATURES.map((x) => case_(n[x.categorie] ?? 0, (n[x.categorie] ?? 0) > 1 ? x.titre : x.un, `categorie-${x.categorie === 'Bâtiment' ? 'batiment' : x.categorie.toLowerCase()}`, `${pluriel(n[x.categorie] ?? 0, x.un.toLowerCase())} dans le deck.`)).join('')}
   </div>`;
 }

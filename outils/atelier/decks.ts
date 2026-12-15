@@ -18,7 +18,7 @@ export interface CarteDeck {
 interface Ligne { id: string; n: number; nom?: string }
 export interface DeckAtelier {
   id: string; nom: string; divinite: string; archetype: string; description: string; plan: string; note: string;
-  /** L'Empereur du deck (id d'une carte de data/cartes/empereurs.json), hors des 60 cartes ; vide : le premier Empereur de sa divinité. */
+  /** L'Empereur du deck (id d'une carte de data/cartes/empereurs.json), hors des 40 cartes ; vide : le premier Empereur de sa divinité. */
   empereur: string;
   cartes: Ligne[]; modifie_le: string;
   /** Deck créé dans l'atelier (absent de data/decks-depart.json). */
@@ -141,7 +141,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
     for (const l of d.cartes) {
       const c = carte(l.id);
       if (!c) { erreurs.push(`${nomDe(l)} : carte introuvable`); continue; }
-      if (c.recompense || c.jeton || c.empereur) { erreurs.push(`${c.nom} : ${c.empereur ? 'un Empereur se choisit à part, hors des 60 cartes' : `une carte ${c.jeton ? 'jeton' : 'Récompense'} ne va pas dans un deck`}`); continue; }
+      if (c.recompense || c.jeton || c.empereur) { erreurs.push(`${c.nom} : ${c.empereur ? 'un Empereur se choisit à part, hors des 40 cartes' : `une carte ${c.jeton ? 'jeton' : 'Récompense'} ne va pas dans un deck`}`); continue; }
       const limite = ctx.regles.exemplairesParRarete[c.rarete];
       if (limite !== undefined && l.n > limite) erreurs.push(`${c.nom} : ${l.n} exemplaires, ${limite} au plus pour une carte ${c.rarete.toLowerCase()}`);
       parNature[c.categorie] = (parNature[c.categorie] ?? 0) + l.n;
@@ -274,7 +274,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
         <aside class="bilan-deck">
           <form class="formulaire" id="formulaire-deck" autocomplete="off">
             ${champ('nom', 'Nom du deck', 1)}
-            <div class="champ large"><label class="etiquette" for="d-empereur">Empereur (hors des 60 cartes ; le Faux-Empereur en est la copie)</label>
+            <div class="champ large"><label class="etiquette" for="d-empereur">Empereur (hors des 40 cartes ; le Faux-Empereur en est la copie)</label>
               <select id="d-empereur" data-empereur-choix="1"><option value=""${d.empereur ? '' : ' selected'}>— à choisir —</option>${empereurs().map((c) => `<option value="${echapper(c.id)}"${d.empereur === c.id ? ' selected' : ''}>${echapper(c.nom)}</option>`).join('')}</select></div>
             <div class="champ large"><span class="etiquette">Divinité (couleur du deck et dos des cartes ; elle ne donne plus de faveur)</span>
               <span class="cases-decks">${DIVINITES.map((x) => `<label class="deck-${x.famille}"><input type="radio" name="divinite" data-divinite="${x.famille}"${d.divinite === x.famille ? ' checked' : ''}> ${x.nom}</label>`).join('')}</span></div>

@@ -77,7 +77,7 @@ export interface Modele {
   exemplaires: number;
   /** Carte « Récompense » (data/cartes/recompenses.json) : dans aucun deck, obtenue en terminant une quête. */
   recompense: boolean;
-  /** Carte Empereur (data/cartes/empereurs.json) : une par deck, hors des 60 cartes ; elle fait les deux Empereurs du joueur. */
+  /** Carte Empereur (data/cartes/empereurs.json) : une par deck, hors des 40 cartes ; elle fait les deux Empereurs du joueur. */
   empereur: boolean;
   /** Possédée par tous les comptes sans avoir à l'obtenir (champ offert_a_tous : l'Empereur témoin). */
   offert: boolean;
@@ -489,7 +489,7 @@ export interface OptionsRegles {
   decksConstruits: [DeckConstruit, DeckConstruit] | null;
   /** Chaque joueur peut une fois remplacer les cartes de sa main de départ qu'il veut. */
   mulligan: boolean;
-  /** Nombre de cartes d'un deck, au moins et au plus (60 exactement depuis le 13/12/2026 ; de 60 à 80 auparavant). */
+  /** Nombre de cartes d'un deck, au moins et au plus (40 exactement depuis le 15/12/2026, 60 depuis le 13/12/2026 ; de 60 à 80 auparavant). */
   tailleDeck: { min: number; max: number };
   /** Exemplaires d'une même carte permis dans un deck, selon sa rareté. */
   exemplairesParRarete: Record<string, number>;

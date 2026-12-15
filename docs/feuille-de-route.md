@@ -110,5 +110,7 @@ Décision de Julian du 12/12/2026 au soir : abandonner le jeu à 4 decks partag�
 - [x] Beta test : mal de l'invocation contre les Empereurs (un pion arrivé ce tour n'attaque pas les Empereurs) et mot-clé Enragé, qui y échappe (14/12/2026, demande de Julian).
 - [ ] Donner Enragé à des cartes (Julian, dans l'atelier : texte « Passif : Enragé. »), puis juger la règle en partie Beta test.
 - [x] Poussée bloquée : un pion repoussé contre un obstacle subit 1 dégât par case manquante, le pion qui l'arrête 1 de moins ; aussi pour vos pions qui avancent avec Grande marée et Ödos (14/12/2026, demande de Julian).
+- [x] Decks de 40 cartes (15/12/2026, demande de Julian ; 60 auparavant) et six decks de départ refaits pour cette taille : 26 communes, 10 rares et 4 épiques chacun, mêmes `id` (`docs/mode-deck-par-joueur.md`, « Six decks de 40 cartes »). Les decks enregistrés de plus de 40 cartes se lisent encore, grisés.
+- [ ] Decks de départ de 40 cartes : Julian les juge en partie et dit si les comptes existants doivent recevoir les cartes de la nouvelle version de leur deck de départ.
 - [ ] Propositions de cartes (14/12/2026, `docs/propositions-cartes-14-12.md`) : Julian trie les 37 propositions ; celles qu'il garde sont créées dans l'atelier, puis reportées, traduites et testées.
 - [ ] Mode Beta test : Julian confirme les interprétations (écus et profil comme une partie amicale) et dit s'il veut régler les règles du mode dans l'atelier.

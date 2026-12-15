@@ -39,7 +39,7 @@ interface Carte {
   _fichier: string; _famille: Famille; _largeur: number; _mots_cles: string[]; _jeton?: boolean;
   /** Carte « Récompense » (data/cartes/recompenses.json) : obtenue par une quête, jamais piochée. */
   _recompense?: boolean;
-  /** Carte Empereur (data/cartes/empereurs.json) : chaque deck en choisit une, hors de ses 60 cartes. */
+  /** Carte Empereur (data/cartes/empereurs.json) : chaque deck en choisit une, hors de ses 40 cartes. */
   _empereur?: boolean;
   /** Carte créée dans l'atelier, pas encore dans le jeu. */
   _nouvelle?: boolean;
@@ -67,7 +67,7 @@ const NATURES = ['Pion', 'Sort', 'Bâtiment'];
 const GENRES: { genre: Genre; libelle: string; aide: string }[] = [
   { genre: 'carte', libelle: 'Carte d\'un deck', aide: 'Une carte ordinaire, piochée dans son deck.' },
   { genre: 'recompense', libelle: 'Carte Récompense', aide: 'Un pion, un sort ou un bâtiment qu\'on n\'obtient que par une quête : il va dans la main de celui qui la termine, qui le joue en payant son coût. Dans aucun deck.' },
-  { genre: 'empereur', libelle: 'Empereur', aide: 'Chaque deck choisit un Empereur, hors de ses 60 cartes ; le Faux-Empereur en est la copie exacte. Ses PV, son ATK, ses déplacements et ses capacités (« au début de votre tour, gagnez 1 faveur Héra »…) font le style du deck. Il s\'obtient comme une carte, au taux d\'une épique.' },
+  { genre: 'empereur', libelle: 'Empereur', aide: 'Chaque deck choisit un Empereur, hors de ses 40 cartes ; le Faux-Empereur en est la copie exacte. Ses PV, son ATK, ses déplacements et ses capacités (« au début de votre tour, gagnez 1 faveur Héra »…) font le style du deck. Il s\'obtient comme une carte, au taux d\'une épique.' },
   { genre: 'jeton', libelle: 'Jeton', aide: 'Un pion invoqué par un effet : ni coût, ni rareté ; un effet écrit si besoin.' },
 ];
 const FAVEURS = DECKS.slice(0, 4);

@@ -59,8 +59,8 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   quetes: 'joueur',
   decksConstruits: null,
   mulligan: true,
-  // 60 cartes exactement (décision de Julian du 13/12/2026, étape 5) ; de 60 à 80 auparavant.
-  tailleDeck: { min: 60, max: 60 },
+  // 40 cartes exactement (décision de Julian du 15/12/2026) ; 60 du 13/12/2026 au 15/12/2026, de 60 à 80 auparavant.
+  tailleDeck: { min: 40, max: 40 },
   exemplairesParRarete: { Commun: 3, Rare: 2, 'Épique': 1 },
   // Plus de faveur de la divinité du deck (demande de Julian du 13/12/2026) : les Empereurs la remplaceront.
   faveurDiviniteParTour: 0,

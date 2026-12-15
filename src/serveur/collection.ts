@@ -69,7 +69,7 @@ export class Collections {
     // La condition « pas encore choisi » est dans la requête : deux clics rapprochés ne donnent pas deux fois les cartes.
     const pris = await this.sql.requete('UPDATE comptes SET deck_depart = $2 WHERE id = $1 AND deck_depart IS NULL RETURNING id', [compteId, deck.id]);
     if (!pris.length) throw new ErreurAcces(409, 'Vous avez déjà choisi votre deck de départ.');
-    // Ses 60 cartes et son Empereur (depuis le retrait de l'Empereur témoin, le 13/12/2026, personne n'en a d'office).
+    // Ses 40 cartes et son Empereur (depuis le retrait de l'Empereur témoin, le 13/12/2026, personne n'en a d'office).
     const d = deckDepart(deck.id);
     await this.ajouter(compteId, [...d.cartes, d.empereur ?? empereurParDefaut(d.divinite)]);
     return this.lire(compteId);
