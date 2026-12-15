@@ -22,7 +22,7 @@ describe('Tour libre', () => {
   it('commence le tour par le gain et la production, puis laisse la pioche à faire', () => {
     const e = partieLibre();
     expect(e).toMatchObject({ tour: 1, joueurActif: 0, phase: 'jeu', piocheFaite: false });
-    expect(e.joueurs[0].dollars).toBe(3);
+    expect(e.joueurs[0].dollars).toBe(1);
     expect(piocheARester(e)).toBe(true);
     expect(vuePour(e, 0).piocheFaite).toBe(false);
   });
@@ -32,7 +32,7 @@ describe('Tour libre', () => {
     poserBatiment(e, 'universelles-caserne', 1, 2);
     e = jouer(e, { type: 'piocher', joueur: 0 }, { type: 'passer', joueur: 0 });
     expect(e).toMatchObject({ joueurActif: 1, phase: 'jeu', piocheFaite: false });
-    expect(e.joueurs[1].dollars).toBe(2 + 1 + 1); // départ, gain, Caserne
+    expect(e.joueurs[1].dollars).toBe(0 + 1 + 1); // départ, gain, Caserne
   });
 
   it('les actions se font dans n\'importe quel ordre, la pioche comprise', () => {

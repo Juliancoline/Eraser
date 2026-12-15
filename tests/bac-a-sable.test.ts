@@ -114,11 +114,11 @@ describe('Bac à sable : annulation par le serveur', () => {
     parties.abonner(a.code, { joueur: 1, envoyer: (m) => recus.push(m) });
     parties.agir(a.code, a.jeton, { type: 'placer_empereurs', joueur: 0, vrai: { x: 0, y: 0 }, faux: { x: 1, y: 0 } });
     parties.agir(a.code, b.jeton, { type: 'bac_a_sable', joueur: 1, ordre: { op: 'ressources', pour: 1, dollars: 10 } });
-    expect(recus.at(-1)!.vue.joueurs[1].dollars).toBe(12);
+    expect(recus.at(-1)!.vue.joueurs[1].dollars).toBe(10);
     parties.annuler(a.code, b.jeton);
     const dernier = recus.at(-1)!;
     expect(dernier.initial).toBe(true);
-    expect(dernier.vue.joueurs[1].dollars).toBe(2);
+    expect(dernier.vue.joueurs[1].dollars).toBe(0);
     expect(dernier.evenements.some((x) => x.type === 'empereurs_places')).toBe(true);
     expect(dernier.evenements.some((x) => x.type === 'bac_a_sable')).toBe(false);
     // Annuler aussi le placement : retour au début.

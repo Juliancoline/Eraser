@@ -52,6 +52,8 @@ export interface Message {
   ordinateur?: { joueur: IdJoueur; niveau: Niveau };
   /** Discussion : toutes les lignes gardées dans un message initial, sinon les lignes nouvelles seulement. */
   chat?: LigneChat[];
+  /** La partie n'existe plus : son créateur l'a quittée avant qu'elle commence (salon, « Retour »). */
+  fermee?: true;
 }
 
 /** Une ligne de la discussion d'une partie. */
@@ -572,6 +574,31 @@ export class Parties {
     p.noms = noms;
     this.sauver(p);
     for (const a of p.abonnes) a.envoyer({ ...this.message(p, a.joueur, evenementsPour(p.evenements, a.joueur)), initial: true, noms: p.noms });
+  }
+
+  /**
+   * Quitter le salon d'une partie pas encore commencée (demande de Julian du 15/12/2026 : « Retour » ne doit plus
+   * laisser la partie dans « Vos parties en cours »). Le créateur la supprime : les autres abonnés reçoivent un dernier
+   * message (fermee) ; le joueur qui l'avait rejointe libère son siège. Une partie commencée, trouvée par la file ou
+   * contre l'ordinateur ne se quitte pas ainsi (on l'abandonne).
+   */
+  quitter(code: string, jeton: string): void {
+    const p = this.partie(code);
+    const joueur = this.joueurDe(code, jeton);
+    if (joueur === null) throw new ErreurAcces(403, 'Jeton requis.');
+    if (p.trouvee || p.ordinateur || p.etat.historique.length) throw new ErreurAcces(400, 'La partie a commencé : elle ne peut plus être quittée ainsi.');
+    if (joueur === 0) {
+      clearTimeout(p.minuterie);
+      this.parties.delete(p.code);
+      this.stockage?.effacer?.(p.code);
+      for (const a of p.abonnes) a.envoyer({ ...this.message(p, a.joueur, []), fermee: true });
+      p.abonnes.clear();
+      return;
+    }
+    p.jetons[1] = null;
+    p.comptes[1] = null;
+    this.sauver(p);
+    this.diffuser(p, []);
   }
 
   /**

@@ -1,7 +1,7 @@
 // Où le serveur garde les parties en cours, pour les retrouver après un redémarrage : la base de données (Railway,
 // ou PGlite en local), ou un dossier de fichiers JSON (tests et ancien fonctionnement).
 
-import { mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { Sql } from './base.ts';
@@ -11,6 +11,8 @@ export interface StockageParties {
   ecrire(code: string, donnees: object): void;
   /** Attend que toutes les écritures demandées soient faites (arrêt du serveur, tests). */
   vider(): Promise<void>;
+  /** Efface une partie (partie quittée par son créateur avant d'avoir commencé). */
+  effacer?(code: string): void;
 }
 
 /** Un fichier JSON par partie, écrit aussitôt (écriture dans un fichier temporaire puis renommage). */
@@ -39,6 +41,10 @@ export class StockageFichiers implements StockageParties {
     const chemin = join(this.dossier, `${code}.json`);
     writeFileSync(`${chemin}.tmp`, JSON.stringify(donnees));
     renameSync(`${chemin}.tmp`, chemin);
+  }
+
+  effacer(code: string): void {
+    rmSync(join(this.dossier, `${code}.json`), { force: true });
   }
 
   async vider(): Promise<void> {}
@@ -83,6 +89,19 @@ export class StockageBase implements StockageParties {
         );
       } catch (err) {
         console.error(`Partie ${code} : sauvegarde impossible`, err);
+      }
+    });
+  }
+
+  effacer(code: string): void {
+    this.enAttente.delete(code);
+    this.chaine = this.chaine.then(async () => {
+      // Une écriture demandée entre-temps (code réutilisé) l'emporte.
+      if (this.enAttente.has(code)) return;
+      try {
+        await this.sql.requete('DELETE FROM parties WHERE code = $1', [code]);
+      } catch (err) {
+        console.error(`Partie ${code} : effacement impossible`, err);
       }
     });
   }

@@ -15,6 +15,8 @@
 //   GET  /api/parties/:code/flux?jeton=…                    → flux d'évènements (un Message par changement)
 //   POST /api/parties/:code/actions   { jeton, action }     → { ok: true }
 //   POST /api/parties/:code/annuler   { jeton }             → { ok: true } (bac à sable)
+//   POST /api/parties/:code/quitter   { jeton }             → { ok: true } (salon, avant la première action : le
+//                                                             créateur supprime la partie, l'autre libère son siège)
 //   POST /api/parties/:code/options   { jeton, options }    → { ok: true } (créateur, avant la première action ;
 //                                                             options : chronoSecondes et bacASable seulement)
 //   POST /api/parties/:code/revanche  { jeton }             → { code, jeton, joueur } dans la nouvelle partie
@@ -356,6 +358,9 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
       }
       case 'annuler':
         parties.annuler(code, exigerJeton());
+        return repondre(res, 200, { ok: true });
+      case 'quitter':
+        parties.quitter(code, exigerJeton());
         return repondre(res, 200, { ok: true });
       case 'options':
         parties.regler(code, exigerJeton(), corps.options);

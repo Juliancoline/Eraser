@@ -15,7 +15,8 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   chronoSecondes: null,
   doubleMortEmpereurs: 'nul',
   magnetiqueAllies: false,
-  dollarsDepart: 2,
+  // Aucune PO au départ : la PO du début du tour donne 1 PO au premier tour (demande de Julian du 15/12/2026 ; 2 auparavant).
+  dollarsDepart: 0,
   gainParTour: 1,
   deplacementsParTour: 3,
   // 10 cartes en main au plus (demande de Julian du 14/12/2026 : 7 cartes de départ et la pioche du premier tour ne

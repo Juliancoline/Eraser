@@ -2,8 +2,8 @@
 // Mode « sur cet écran » : pour essayer seul, le moteur tourne dans le navigateur et les deux camps jouent à tour de rôle.
 
 import { JETONS, MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
-import { adversaire, casesDeploiement, casesDu, casesPortee, colonnesBatimentsAPortee, dansPlateau, dansZoneDeploiement, destinations, estDetruite, LARGEUR, malInvocation, pionEn, TAILLE } from '../moteur/geometrie.ts';
-import { capacitesDe, deplacementsMax, diviniteFaveur, limiteActifs } from '../moteur/derive.ts';
+import { adversaire, casesDeploiement, casesDu, casesPortee, colonnesBatimentsAPortee, dansPlateau, dansZoneDeploiement, destinations, estDetruite, hauteur, LARGEUR, malInvocation, pionEn, TAILLE } from '../moteur/geometrie.ts';
+import { capacitesDe, deplacementsMax, diviniteFaveur, limiteActifs, tourAffiche } from '../moteur/derive.ts';
 import {
   appliquer, casesDePose, ciblesPossibles, colonnesLibres, coutCapacite, coutCarte, creerPartie, deplacementsPossibles, enPhase, joueurAttendu,
   cartesAPiocher, peutPayer, piocheARester, piocheAvantTout, raisonCarteInjouable, raisonNePeutPasActiver, raisonNePeutPasBouger,
@@ -16,6 +16,8 @@ import type {
   DeckConstruit, OptionsRegles, OrdreBacASable, Phase, Pion,
 } from '../moteur/types.ts';
 import { etatPourIndices, vuePour } from '../moteur/vue.ts';
+import { candidats, casesDeRef } from '../moteur/selection.ts';
+import type { Origine, Selecteur } from '../moteur/selection.ts';
 import jetonsBruts from '../../data/cartes/jetons.json' with { type: 'json' };
 import { bilanVide, compterBilan } from '../moteur/bilan.ts';
 import type { Bilan } from '../moteur/bilan.ts';
@@ -33,7 +35,7 @@ import { ecusTexte, toucheBoutique } from './boutique.ts';
 import { allerA, apresRenduEcran, clicEcran, jouerSeulBeta, titresBeta, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran, soumissionEcran } from './ecrans.ts';
 import type { ContexteEcrans, DonneesFin, DonneesSalon } from './ecrans.ts';
 import { MODE_BETA } from '../moteur/beta.ts';
-import { reglages } from './options.ts';
+import { reglages, regler } from './options.ts';
 import { contexteAudio, jouerSonPaquet, paquetQuiExplose } from './paquet.ts';
 import { appliquerZoom, cacherInfobulle, changerZoom, installerInfobulles, tailleZoomee } from './zoom.ts';
 import type { EtatActif, Famille, OptionsCarte } from './carte.ts';
@@ -436,6 +438,8 @@ let occupeJusqua = 0;
 let minuterieFile: ReturnType<typeof setTimeout> | undefined;
 
 function recevoirEnFile(m: Message): void {
+  // Partie supprimée par son créateur depuis le salon (« Retour ») : on revient au menu.
+  if (m.fermee) { quitterPartie(); notifier('Le créateur a quitté la partie : elle n\'existe plus.'); return; }
   if (m.initial) viderFileMessages();
   fileMessages.push(m);
   traiterFileMessages();
@@ -522,8 +526,9 @@ const outilsAnimation = {
     return m ? carteHtml(ficheModele(m), { largeur: '150px' }) : null;
   },
   quete: (id: string, terminee: boolean) => (QUETES.has(id) ? `<small>${terminee ? 'Quête accomplie' : 'Une quête apparaît'}</small>${echapper(nomQuete(id))}` : null),
-  banniere: (j: IdJoueur, tour: number) => {
+  banniere: (j: IdJoueur, tourMoteur: number) => {
     const moi = session?.joueur ?? null;
+    const tour = tourAffiche(tourMoteur);
     if (session?.local) return `Tour ${tour} · Joueur ${j + 1}`;
     if (moi === null) return `Tour ${tour} · ${nomJoueur(j)}`;
     return j === moi ? `Tour ${tour} · À vous de jouer` : `Tour ${tour} · Tour de l'adversaire`;
@@ -762,7 +767,7 @@ function decrire(ev: Evenement): string | null {
     case 'empereurs_places': return `${sujet(ev.joueur, 'place ses', 'placez vos')} Empereurs.`;
     case 'cartes_regardees': return `Voyance : ${sujet(ev.joueur, 'regarde', 'regardez')} ${ev.nombre} cartes du dessus du deck.`;
     case 'carte_gardee': return `${sujet(ev.joueur, 'pioche', 'piochez')} ${ev.carte.modele === '?' ? 'une carte' : nomModele(ev.carte.modele)}.`;
-    case 'debut_tour': return `Tour ${ev.tour} : ${nomJoueur(ev.joueur, false)}`;
+    case 'debut_tour': return `Tour ${tourAffiche(ev.tour)} : ${nomJoueur(ev.joueur, false)}`;
     case 'gain': {
       const r = ev.ressource;
       const quoi = r === 'dollars' ? 'PO' : `faveur${ev.valeur > 1 ? 's' : ''} ${NOMS_DECKS[r]}`;
@@ -1128,11 +1133,11 @@ function rendre(): void {
   const curseur = champ ? [champ.selectionStart ?? brouillon.length, champ.selectionEnd ?? brouillon.length] as const : null;
   const monTour = !v.resultat && session.joueur !== null && (v.decision ? v.decision.joueur : v.joueurActif) === session.joueur;
   app.innerHTML = `
-    <div class="partie${monTour ? ' mon-tour' : ''}${bacPose ? ' pose-bac' : ''}">
+    <div class="partie${monTour ? ' mon-tour' : ''}${bacPose ? ' pose-bac' : ''}${plateauAgrandi() ? ' plateau-agrandi' : ''}">
       <header class="barre-adverse">${rendreJoueur(v, autre(bas))}${rendreEtat(v)}${rendreOutils(v)}</header>
       ${rendreMainAdverse(v, autre(bas))}
       <aside class="colonne gauche${journalOuvert ? ' journal-ouvert' : ''}${ongletGauche === 'discussion' && avecDiscussion() ? ' discussion-ouverte' : ''}">${rendreDetail(v)}${rendreColonneBas(v)}</aside>
-      <section class="centre"><div class="cadre-table${vuePlateau.z > 1 ? ' zoome' : ''}"><div class="table"${vuePlateau.z > 1 ? ` style="transform:${transformPlateau()}"` : ''}>${rendreTable(v, ind)}</div>${rendreZoomPlateau()}</div></section>
+      <section class="centre"><div class="cadre-table"><div class="table">${rendreTable(v, ind)}</div></div></section>
       <aside class="colonne droite">${rendreBlocRessources(v, autre(bas))}<div class="milieu-droite">${rendreRail(v)}${rendrePiles(v)}${rendreCimetieres(v)}</div>${rendreBlocRessources(v, bas)}</aside>
       <footer class="barre-joueur">${rendreJoueur(v, bas)}${rendreMain(v)}${rendreTour(v)}</footer>
     </div>
@@ -1185,7 +1190,7 @@ function donneesSalon(v: Vue): DonneesSalon {
 /** Milieu de la barre du haut : tour en cours et à qui de jouer, présence de l'adversaire. */
 function rendreEtat(v: Vue): string {
   const moi = session!.joueur;
-  const tour = v.resultat ? 'Partie terminée' : v.tour ? `Tour ${v.tour}` : 'Mise en place';
+  const tour = v.resultat ? 'Partie terminée' : v.tour ? `Tour ${tourAffiche(v.tour)}` : 'Mise en place';
   const actif = v.decision?.joueur ?? v.joueurActif;
   const qui = v.resultat ? '' : session!.local || moi === null ? `Joueur ${actif + 1}` : actif === moi ? 'À vous de jouer' : pseudoDe(actif) ? `Tour de ${echapper(pseudoDe(actif)!)}` : "Tour de l'adversaire";
   let presence = '';
@@ -1685,7 +1690,7 @@ function piocheImmediate(v: Vue): boolean {
   return doitPiocher(v) && (v.phase === 'pioche' || piocheAvantTout(etatVue(v)));
 }
 
-const titrePioche = (v: Vue): string => `Tour ${v.tour} · pioche`;
+const titrePioche = (v: Vue): string => `Tour ${tourAffiche(v.tour)} · pioche`;
 
 /** Cartes de la main de départ que le joueur a marquées pour le mulligan. */
 let aRemplacer = new Set<string>();
@@ -1792,7 +1797,7 @@ function donneesFin(v: Vue): DonneesFin {
   return {
     issue: r.vainqueur === null ? 'nulle' : neutre ? 'neutre' : r.vainqueur === moi ? 'victoire' : 'defaite',
     titre: r.vainqueur === null ? 'Partie nulle' : neutre ? `Joueur ${r.vainqueur + 1} l'emporte` : r.vainqueur === moi ? 'Victoire' : 'Défaite',
-    texte, tours: v.tour, pionsElimines: message!.bilan.pionsElimines, cartesJouees: message!.bilan.cartesJouees,
+    texte, tours: tourAffiche(v.tour), pionsElimines: message!.bilan.pionsElimines, cartesJouees: message!.bilan.cartesJouees,
     revanche: moi !== null,
     gain: neutre ? null : gainDe(session!.code),
     // L'Empereur barré est celui du camp vaincu, dans sa matière (les deux pour une partie nulle).
@@ -1830,7 +1835,7 @@ function rendreSurcouche(v: Vue): string {
       <div class="actions">${visee ? BOUTON_ANNULER_VISEE : ''}<button class="bouton petit discret" data-action="masquer-surcouche">Voir le plateau</button></div></div></div>`;
   } else if (moi !== null && !d && v.phase === 'production' && v.joueurActif === moi) {
     cle = `production:${v.nombreActions}`;
-    contenu = `<div class="draft choix-simple"><span class="sur-titre">Tour ${v.tour} · début du tour</span><h2>Production</h2><p>Choisissez les faveurs produites par chaque bâtiment.</p>
+    contenu = `<div class="draft choix-simple"><span class="sur-titre">Tour ${tourAffiche(v.tour)} · début du tour</span><h2>Production</h2><p>Choisissez les faveurs produites par chaque bâtiment.</p>
       ${v.productionEnAttente.map((p) => `<div class="production-ligne"><strong>${echapper(nomModele((v.batiments.find((b) => b.uid === p.batiment) ?? v.pions.find((q) => q.uid === p.batiment))?.modele ?? ''))}</strong> : ${p.valeur} faveur${p.valeur > 1 ? 's' : ''}
         <div class="actions grands-choix">${p.decks.map((k) => `<button class="bouton bouton-faveur deck-${k}" data-action="production" data-batiment="${p.batiment}" data-deck="${k}">${iconeRessource(k, p.valeur)} ${NOMS_DECKS[k]}</button>`).join('')}</div></div>`).join('')}</div>`;
   } else if (moi !== null && !d && v.phase === 'pioche_depart' && v.construits.mulligan[moi] && v.joueurActif === moi) {
@@ -2261,7 +2266,7 @@ function lignesModificateurs(v: Vue, cible: CibleModificateur): string[] {
       : f.genre === 'mot_cle' || f.genre === 'retirer_mot_cle' ? f.mot
         : f.genre === 'imposer_deck' || f.genre === 'interdire_deck' ? NOMS_DECKS[f.deck]
           : f.genre === 'interdire' ? f.actions.join(', ') : '';
-    const fin = m.expire ? ('debutTour' in m.expire ? ` jusqu'au tour ${m.expire.debutTour}` : ` jusqu'à la fin du tour ${m.expire.finTour}`) : '';
+    const fin = m.expire ? ('debutTour' in m.expire ? ` jusqu'au tour ${tourAffiche(m.expire.debutTour)}` : ` jusqu'à la fin du tour ${tourAffiche(m.expire.finTour)}`) : '';
     return `${nomModele(m.source)} : ${LIBELLES_MODIFICATEURS[f.genre] ?? f.genre}${detail ? ` (${detail})` : ''}${fin}`;
   });
 }
@@ -2537,6 +2542,21 @@ function quitterPartie(): void {
   rendre();
 }
 
+/**
+ * « Retour » du salon (demande de Julian du 15/12/2026) : on quitte la partie pas encore commencée au lieu de la
+ * garder dans « Vos parties en cours ». Celle qu'on a créée est supprimée ; celle qu'on a rejointe libère le siège.
+ */
+async function quitterSalon(): Promise<void> {
+  const s = session, m = message;
+  const quittable = !!s?.jeton && !s.local && !!m && m.vue.nombreActions === 0 && !m.vue.resultat && !m.trouvee && !m.ordinateur;
+  source?.close(); source = null;
+  if (quittable) {
+    try { await requete(`/api/parties/${s!.code}/quitter`, { jeton: s!.jeton }); } catch { /* partie déjà oubliée */ }
+  }
+  quitterPartie();
+  if (quittable) notifier(s!.joueur === 0 ? 'Partie supprimée.' : 'Vous avez quitté la partie.');
+}
+
 /** Réglage d'une partie en ligne par son créateur, avant la première action (salon d'attente). */
 async function reglerPartie(options: { chronoSecondes?: number | null; bacASable?: boolean; modeJeu?: 'beta' | null }): Promise<void> {
   if (!session?.jeton) return;
@@ -2575,6 +2595,7 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
     case 'regler-bac': return reglerPartie({ bacASable: !message?.vue.options.bacASable });
     case 'regler-beta': return reglerPartie({ modeJeu: message?.vue.options.modeJeu === 'beta' ? null : 'beta' });
     case 'lancer-partie': salonOuvert = false; rendre(); return;
+    case 'quitter-salon': return quitterSalon();
     case 'revanche': {
       if (session?.local) return demarrerLocal({ graine: Math.floor(Math.random() * 2 ** 32), options: etatLocal?.options ?? { bacASable: true }, actions: [] });
       if (!session?.jeton) return;
@@ -2680,13 +2701,7 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
       return;
     }
     case 'zoom': return zoomer(Number(d.pas));
-    case 'zoom-plateau-fin': vuePlateau = { z: 1, fx: 0, fy: 0 }; return appliquerVuePlateau(true);
-    case 'zoom-plateau': {
-      // Boutons + et − du rail : le plateau grossit autour de son centre visible.
-      const cadre = app.querySelector<HTMLElement>('.cadre-table')?.getBoundingClientRect();
-      if (cadre) zoomerPlateau(Number(d.pas) > 0 ? 1.4 : 1 / 1.4, cadre.left + cadre.width / 2, cadre.top + cadre.height / 2);
-      return;
-    }
+    case 'zoom-plateau': return agrandirPlateau(Number(d.pas) > 0);
     case 'marquer':
       if (aDefausser.has(d.uid!)) aDefausser.delete(d.uid!);
       else {
@@ -2829,6 +2844,44 @@ function montrerSurvol(uid: string): void {
   // La rangée de bâtiments adverse compte comme une rangée de plus : les niches à sa portée sont menacées aussi.
   if (e.options.batimentsAPortee) {
     for (const c of colonnesBatimentsAPortee(e, p)) app.querySelector(`.emplacement[data-joueur="${adversaire(p.proprietaire)}"][data-colonne="${c}"]`)?.classList.add('survol-portee');
+  }
+}
+
+/**
+ * Survol d'un bâtiment (demande de Julian du 15/12/2026) : un bâtiment dont un effet vise « la colonne de ce
+ * bâtiment » (Cité de Sang, Kraken, Bateau pirate, Port des aventuriers…) montre cette colonne, comme la portée d'un
+ * pion ; quand l'effet frappe « le premier pion » de la colonne, ce pion est entouré de rouge.
+ */
+function montrerSurvolBatiment(uid: string): void {
+  const v = message?.vue;
+  if (!v || survole === uid || glisse?.actif || !reglages().aidesSurvol) return;
+  const e = etatVue(v);
+  const b = e.batiments.find((x) => x.uid === uid);
+  if (!b) return;
+  const selecteurs: Selecteur[] = [];
+  let colonne = false;
+  const parcourir = (x: unknown): void => {
+    if (Array.isArray(x)) { x.forEach(parcourir); return; }
+    if (!x || typeof x !== 'object') return;
+    const o = x as Record<string, unknown>;
+    if (o.zone === 'colonne_batiment') { colonne = true; selecteurs.push(o as Selecteur); }
+    if (o.ou === 'colonne_batiment') colonne = true;
+    Object.values(o).forEach(parcourir);
+  };
+  parcourir(capacitesDe(e, b));
+  if (!colonne) return;
+  effacerSurvol();
+  survole = uid;
+  for (let y = 0; y < hauteur(e); y++) marquerCase({ x: b.colonne, y }, 'survol-portee', e);
+  const o: Origine = { joueur: b.proprietaire, source: b.uid, modele: b.modele, contexte: { precedentes: [] } };
+  const depart = { x: b.colonne, y: b.proprietaire === 0 ? -1 : hauteur(e) };
+  for (const sel of selecteurs) {
+    if (sel.qui !== 'premier') continue;
+    const refs = candidats(e, o, sel);
+    if (!refs.length) continue;
+    const ecart = (r: (typeof refs)[number]) => Math.min(...casesDeRef(e, r).map((c) => Math.abs(c.x - depart.x) + Math.abs(c.y - depart.y)));
+    const premier = refs.reduce((a, r) => (ecart(r) < ecart(a) ? r : a));
+    if ('pion' in premier) app.querySelector(`.pion[data-uid="${premier.pion}"]`)?.classList.add('survol-cible');
   }
 }
 
@@ -3468,167 +3521,50 @@ function cacherLigne(): void {
 // ---------------------------------------------------------------- zoom du plateau (molette)
 
 /**
- * Zoom du plateau (demande de Julian du 12/12/2026) : la molette, pointeur sur le plateau, l'agrandit autour du point
- * visé ; il reste dans son cadre, qui devient une fenêtre sur le plateau. Agrandi, on le fait glisser en tirant une
- * case vide (ou avec le bouton du milieu). `fx` et `fy` : décalage en fractions de la taille de la table.
+ * Grand plateau (demande de Julian du 15/12/2026, qui remplace le zoom du 12/12/2026 : « le zoom ne doit pas manger
+ * les bords », « on se perd ») : le plateau entier s'agrandit sur toute la hauteur de la fenêtre, sans rien couper ;
+ * la main adverse se cache (son nombre de cartes reste à côté du nom) et la sienne se replie en un bandeau au bas de
+ * l'écran (une carte survolée se lève comme d'habitude). Molette sur le plateau ou boutons du rail ; le choix est gardé
+ * dans le navigateur. Sur un écran étroit (colonnes masquées), le plateau garde sa taille.
  */
-const ZOOM_PLATEAU_MAX = 2.6;
-let vuePlateau = { z: 1, fx: 0, fy: 0 };
-let panoramique: { pointeur: number; x0: number; y0: number; fx0: number; fy0: number; actif: boolean } | null = null;
+const plateauAgrandi = () => reglages().plateauAgrandi;
+const ecranEtroit = () => window.matchMedia('(max-aspect-ratio: 5 / 4)').matches;
 
-const transformPlateau = () => `translate(${(vuePlateau.fx * 100).toFixed(3)}%, ${(vuePlateau.fy * 100).toFixed(3)}%) scale(${vuePlateau.z.toFixed(3)})`;
-
-/** Écrans étroits (colonnes masquées) : la pastille du grossissement, posée sur le plateau agrandi. */
-function rendreZoomPlateau(): string {
-  if (vuePlateau.z <= 1) return '';
-  return `<div class="zoom-plateau"><span data-info="Zoom du plateau : molette pour agrandir ou réduire, tirez une case vide pour déplacer la vue.">× ${vuePlateau.z.toFixed(1).replace('.', ',')}</span><button class="bouton petit" data-action="zoom-plateau-fin">Vue d'ensemble</button></div>`;
+function agrandirPlateau(oui: boolean): void {
+  if (oui === plateauAgrandi() || ecranEtroit()) return;
+  regler('plateauAgrandi', oui);
+  effacerFleches();
+  prevision.classList.remove('visible');
+  rendre();
+  // Le plateau passe d'une taille à l'autre en douceur (sauf animations coupées).
+  const table = app.querySelector<HTMLElement>('.cadre-table');
+  if (table && reglages().vitesseAnimations > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    table.animate([{ transform: `scale(${oui ? .86 : 1.14})`, opacity: .55 }, { transform: 'none', opacity: 1 }], { duration: 260 * reglages().vitesseAnimations, easing: 'cubic-bezier(.2, .7, .2, 1)' });
+  }
 }
 
-const ICONE_VUE_ENTIERE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 V4 H9 M15 4 H20 V9 M20 15 V20 H15 M9 20 H4 V15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
-/** Partie du plateau visible dans le cadre, en fractions de la table (origine en haut à gauche). */
-const fenetrePlateau = () => ({ x: -vuePlateau.fx / vuePlateau.z, y: -vuePlateau.fy / vuePlateau.z, t: 1 / vuePlateau.z });
-
-/**
- * Commandes du zoom, dans le rail à droite du plateau : agrandir, réduire, vue d'ensemble, et, plateau agrandi, un
- * mini-plan (les pions en points, la partie visible encadrée d'or) qu'on clique ou qu'on tire pour déplacer la vue.
- */
+/** Commandes du grand plateau, dans le rail à droite du plateau. */
 function rendreRailZoom(): string {
-  const z = vuePlateau.z, zoome = z > 1;
-  let plan = '';
-  if (zoome) {
-    const f = fenetrePlateau();
-    const points = (message?.vue.pions ?? []).map((p) => {
-      const { ligne, colonne } = versEcran(p.x, p.y);
-      const m = mesuresPlateau(rangees());
-      const gauche = (m.x + (colonne - .5) * m.c) / m.largeur * 100, haut = (m.y + (ligne - .5) * m.c) / m.hauteur * 100;
-      return `<i class="${matiere(p.proprietaire)}${p.empereur ? ' empereur' : ''}" style="left:${gauche.toFixed(2)}%;top:${haut.toFixed(2)}%"></i>`;
-    }).join('');
-    plan = `<div class="mini-plan" data-info="Mini-plan : cliquez ou tirez pour déplacer la vue.">${points}<b class="fenetre" style="left:${(f.x * 100).toFixed(2)}%;top:${(f.y * 100).toFixed(2)}%;width:${(f.t * 100).toFixed(2)}%;height:${(f.t * 100).toFixed(2)}%"></b></div>`;
-  }
-  const aide = 'Molette sur le plateau pour agrandir ou réduire ; plateau agrandi, tirez une case vide pour déplacer la vue.';
-  return `${plan}<div class="boutons-zoom${zoome ? ' actif' : ''}" data-info="${aide}">
-    <button class="bouton-zoom" data-action="zoom-plateau" data-pas="1" aria-label="Agrandir le plateau"${z >= ZOOM_PLATEAU_MAX ? ' disabled' : ''}>+</button>
-    <span class="niveau-zoom">${zoome ? `× ${z.toFixed(1).replace('.', ',')}` : ICONE_LOUPE}</span>
-    <button class="bouton-zoom" data-action="zoom-plateau" data-pas="-1" aria-label="Réduire le plateau"${zoome ? '' : ' disabled'}>−</button>
-    <button class="bouton-zoom entier" data-action="zoom-plateau-fin" aria-label="Vue d'ensemble"${zoome ? '' : ' disabled'}>${ICONE_VUE_ENTIERE}</button>
+  const a = plateauAgrandi();
+  const aide = a
+    ? 'Grand plateau : tout le plateau prend la hauteur de l\'écran ; la main est repliée en bas, survolez une carte pour la lire. « − » ou molette vers vous pour revenir.'
+    : 'Agrandir le plateau : il prend toute la hauteur de l\'écran, sans rien couper ; la main se replie en bas. « + » ou molette sur le plateau.';
+  return `<div class="boutons-zoom${a ? ' actif' : ''}" data-info="${aide}">
+    <button class="bouton-zoom" data-action="zoom-plateau" data-pas="1" aria-label="Agrandir le plateau"${a ? ' disabled' : ''}>+</button>
+    <span class="niveau-zoom">${ICONE_LOUPE}</span>
+    <button class="bouton-zoom" data-action="zoom-plateau" data-pas="-1" aria-label="Réduire le plateau"${a ? '' : ' disabled'}>−</button>
   </div>`;
 }
 
-/** Met à jour les commandes du zoom sans les recréer pendant qu'on tire le mini-plan. */
-function majRailZoom(): void {
-  const rail = app.querySelector<HTMLElement>('.rail-zoom');
-  if (!rail) return;
-  const fenetre = rail.querySelector<HTMLElement>('.mini-plan .fenetre');
-  if (!fenetre || vuePlateau.z <= 1 || !planTire) { rail.innerHTML = rendreRailZoom(); return; }
-  const f = fenetrePlateau();
-  Object.assign(fenetre.style, { left: `${(f.x * 100).toFixed(2)}%`, top: `${(f.y * 100).toFixed(2)}%`, width: `${(f.t * 100).toFixed(2)}%`, height: `${(f.t * 100).toFixed(2)}%` });
-}
-
-let finZoom = 0;
-
-/** Pose le zoom sur la table déjà à l'écran, sans redessiner la page. `doux` : la table glisse vers sa nouvelle échelle. */
-function appliquerVuePlateau(doux = false): void {
-  const cadre = app.querySelector<HTMLElement>('.cadre-table');
-  const table = cadre?.querySelector<HTMLElement>('.table');
-  if (!cadre || !table) return;
-  const zoome = vuePlateau.z > 1;
-  clearTimeout(finZoom);
-  cadre.classList.toggle('doux', doux);
-  // Retour à la vue d'ensemble : le cadre reste une fenêtre le temps que la table reprenne sa taille.
-  if (zoome || !doux) cadre.classList.toggle('zoome', zoome);
-  else finZoom = window.setTimeout(() => { if (vuePlateau.z <= 1) app.querySelector('.cadre-table')?.classList.remove('zoome', 'doux'); }, 240);
-  table.style.transform = zoome ? transformPlateau() : '';
-  cadre.querySelector('.zoom-plateau')?.remove();
-  if (zoome) cadre.insertAdjacentHTML('beforeend', rendreZoomPlateau());
-  majRailZoom();
-  effacerFleches();
-  prevision.classList.remove('visible');
-}
-
-/** Garde le plateau dans son cadre : à l'échelle z, le décalage va de 1 − z (bord opposé) à 0. */
-function bornerVuePlateau(): void {
-  const v = vuePlateau;
-  if (v.z <= 1.02) { v.z = 1; v.fx = 0; v.fy = 0; return; }
-  v.fx = Math.min(0, Math.max(1 - v.z, v.fx));
-  v.fy = Math.min(0, Math.max(1 - v.z, v.fy));
-}
-
-/** Change l'échelle en gardant sous le pointeur le point du plateau qui s'y trouve. */
-function zoomerPlateau(facteur: number, x: number, y: number, doux = true): void {
-  const cadre = app.querySelector<HTMLElement>('.cadre-table')?.getBoundingClientRect();
-  if (!cadre?.width) return;
-  const v = vuePlateau;
-  const z = Math.min(ZOOM_PLATEAU_MAX, Math.max(1, v.z * facteur));
-  if (z === v.z) return;
-  const mx = (x - cadre.left) / cadre.width, my = (y - cadre.top) / cadre.height;
-  v.fx = mx - (mx - v.fx) * z / v.z;
-  v.fy = my - (my - v.fy) * z / v.z;
-  v.z = z;
-  bornerVuePlateau();
-  appliquerVuePlateau(doux);
-}
-
-/** Le mini-plan est tiré : la vue se centre sur le point visé. */
-let planTire: { pointeur: number } | null = null;
-function viserPlan(ev: PointerEvent): void {
-  const plan = app.querySelector<HTMLElement>('.mini-plan')?.getBoundingClientRect();
-  if (!plan?.width) return;
-  const v = vuePlateau;
-  v.fx = .5 - (ev.clientX - plan.left) / plan.width * v.z;
-  v.fy = .5 - (ev.clientY - plan.top) / plan.height * v.z;
-  bornerVuePlateau();
-  appliquerVuePlateau();
-}
-app.addEventListener('pointerdown', (ev) => {
-  const plan = (ev.target as HTMLElement).closest<HTMLElement>('.mini-plan');
-  if (!plan || ev.button !== 0 || vuePlateau.z <= 1) return;
-  ev.preventDefault();
-  planTire = { pointeur: ev.pointerId };
-  try { plan.setPointerCapture(ev.pointerId); } catch { /* pointeur déjà relâché */ }
-  viserPlan(ev);
-});
-document.addEventListener('pointermove', (ev) => { if (planTire && ev.pointerId === planTire.pointeur) viserPlan(ev); });
-const finPlan = (ev: PointerEvent) => { if (planTire && ev.pointerId === planTire.pointeur) { planTire = null; majRailZoom(); } };
-document.addEventListener('pointerup', finPlan);
-document.addEventListener('pointercancel', finPlan);
-
+/** Molette sur le plateau : vers l'avant, grand plateau ; vers soi, taille normale (un cran à la fois). */
+let molettePlateau = 0;
 app.addEventListener('wheel', (ev) => {
-  if (!(ev.target as HTMLElement).closest('.cadre-table') || glisse?.actif || ev.ctrlKey) return;
+  if (!(ev.target as HTMLElement).closest('.cadre-table') || glisse?.actif || ev.ctrlKey || ecranEtroit()) return;
   ev.preventDefault();
-  // Un cran de molette vaut environ 100 ; un pavé tactile envoie beaucoup de petits pas.
-  zoomerPlateau(Math.exp(-Math.max(-120, Math.min(120, ev.deltaY)) * 0.0018), ev.clientX, ev.clientY, Math.abs(ev.deltaY) >= 40);
+  if (Math.abs(ev.deltaY) < 4 || performance.now() < molettePlateau) return;
+  molettePlateau = performance.now() + 450;
+  agrandirPlateau(ev.deltaY < 0);
 }, { passive: false });
-
-document.addEventListener('pointermove', (ev) => {
-  const p = panoramique;
-  if (!p || ev.pointerId !== p.pointeur) return;
-  const cadre = app.querySelector<HTMLElement>('.cadre-table')?.getBoundingClientRect();
-  if (!cadre?.width) return;
-  if (!p.actif) {
-    if (Math.hypot(ev.clientX - p.x0, ev.clientY - p.y0) < 6) return;
-    p.actif = true;
-    document.body.classList.add('glisse-en-cours');
-    cacherInfobulle();
-  }
-  vuePlateau.fx = p.fx0 + (ev.clientX - p.x0) / cadre.width;
-  vuePlateau.fy = p.fy0 + (ev.clientY - p.y0) / cadre.height;
-  bornerVuePlateau();
-  appliquerVuePlateau();
-});
-
-function finPanoramique(ev: PointerEvent): void {
-  const p = panoramique;
-  if (!p || ev.pointerId !== p.pointeur) return;
-  panoramique = null;
-  if (!p.actif) return;
-  document.body.classList.remove('glisse-en-cours');
-  // Le clic qui suit le relâchement ne doit pas jouer la case sous le pointeur.
-  ignorerClic = true;
-  setTimeout(() => { ignorerClic = false; }, 60);
-}
-document.addEventListener('pointerup', finPanoramique);
-document.addEventListener('pointercancel', finPanoramique);
 
 // ---------------------------------------------------------------- glisser-déposer
 
@@ -3682,17 +3618,6 @@ app.addEventListener('pointerdown', (ev) => {
   } else if (carte && carte.dataset.action === 'carte' && enPhase(v, 'jeu') && v.joueurActif === session?.joueur && !v.decision && !v.pioche && !bloqueParPioche(v)) {
     glisse = { ...base, type: 'carte', uid: carte.dataset.uid! };
   }
-  // Plateau agrandi : tirer autre chose qu'un pion à déplacer fait glisser la vue.
-  if (!glisse && vuePlateau.z > 1 && el.closest('.cadre-table') && !el.closest('.zoom-plateau')) {
-    panoramique = { pointeur: ev.pointerId, x0: ev.clientX, y0: ev.clientY, fx0: vuePlateau.fx, fy0: vuePlateau.fy, actif: false };
-  }
-});
-
-/** Bouton du milieu sur le plateau agrandi : glisser la vue, même en partant d'un pion. */
-app.addEventListener('pointerdown', (ev) => {
-  if (ev.button !== 1 || vuePlateau.z <= 1 || !(ev.target as HTMLElement).closest('.cadre-table')) return;
-  ev.preventDefault();
-  panoramique = { pointeur: ev.pointerId, x0: ev.clientX, y0: ev.clientY, fx0: vuePlateau.fx, fy0: vuePlateau.fy, actif: false };
 });
 
 /** Le glissement commence : la chose prise devient la sélection, son double est créé et suit le pointeur. */
@@ -3981,6 +3906,8 @@ app.addEventListener('mouseover', (ev) => {
   const t = ev.target as HTMLElement;
   const pion = t.closest<HTMLElement>('.pion[data-uid]');
   if (pion) montrerSurvol(pion.dataset.uid!);
+  const batiment = pion ? null : t.closest<HTMLElement>('.emplacement[data-uid]');
+  if (batiment) montrerSurvolBatiment(batiment.dataset.uid!);
   const objet = pion ?? t.closest<HTMLElement>('[data-apercu]');
   if (objet) montrerApercu(objet);
   const cible = t.closest<HTMLElement>('[data-action="case"], [data-action="pion"], [data-action="emplacement"]');
@@ -4001,6 +3928,8 @@ app.addEventListener('mouseout', (ev) => {
   const vers = ev.relatedTarget as Node | null;
   const pion = t.closest<HTMLElement>('.pion[data-uid]');
   if (pion && !pion.contains(vers)) effacerSurvol();
+  const batiment = pion ? null : t.closest<HTMLElement>('.emplacement[data-uid]');
+  if (batiment && !batiment.contains(vers) && survole === batiment.dataset.uid) effacerSurvol();
   const objet = pion ?? t.closest<HTMLElement>('[data-apercu]');
   if (objet && !objet.contains(vers)) cacherApercu();
   const cible = t.closest<HTMLElement>('[data-action="case"], [data-action="pion"], [data-action="emplacement"]');
@@ -4058,6 +3987,7 @@ function apresRendu(): void {
   survole = null;
   const sous = app.querySelector<HTMLElement>('.pion:hover, [data-apercu]:hover');
   if (s && app.querySelector(`.pion[data-uid="${s}"]:hover`)) montrerSurvol(s);
+  else if (s && app.querySelector(`.emplacement[data-uid="${s}"]:hover`)) montrerSurvolBatiment(s);
   if (sous) montrerApercu(sous);
   if (glisse?.actif) reprendreGlisse(glisse);
   else prevision.classList.remove('visible');
@@ -4094,7 +4024,7 @@ function partieLocale(): SauvegardeLocale | null {
 async function sauverPoint(): Promise<void> {
   const partie = partieLocale();
   if (!partie) return;
-  const nom = prompt('Nom du point de sauvegarde :', `Tour ${etatLocal!.tour} · ${partie.actions.length} actions`);
+  const nom = prompt('Nom du point de sauvegarde :', `Tour ${tourAffiche(etatLocal!.tour)} · ${partie.actions.length} actions`);
   if (!nom) return;
   try {
     const point = await requete<PointSeul>('/api/seul/points', { nom, donnees: partie });

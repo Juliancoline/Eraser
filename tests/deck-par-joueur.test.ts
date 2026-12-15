@@ -132,7 +132,7 @@ describe('Decks construits', () => {
     expect(e).toMatchObject({ phase: 'jeu', tour: 1, joueurActif: 0 });
     // Sans Empereur choisi, chaque deck a celui de sa divinité : Khim Tay pour le joueur 1, Héra pour le joueur 2.
     expect(e.joueurs[0].faveurs).toEqual({ khim_tay: 1, hera: 0, filitus: 0, renanda: 0 });
-    expect(e.joueurs[0].dollars).toBe(3);
+    expect(e.joueurs[0].dollars).toBe(1);
     expect(e.joueurs[1].faveurs.hera).toBe(0);
     e = jouer(e, { type: 'piocher', joueur: 0 });
     expect(e.joueurs[0].faveurs).toEqual({ khim_tay: 1, hera: 0, filitus: 0, renanda: 0 });
@@ -153,7 +153,7 @@ describe('Decks construits', () => {
   it('option faveurDiviniteParTour à 0 (parties du 13/12/2026 au 15/12/2026) : seuls les PO arrivent', () => {
     const e = partieCommencee({ faveurDiviniteParTour: 0 });
     expect(e.joueurs[0].faveurs).toEqual({ khim_tay: 0, hera: 0, filitus: 0, renanda: 0 });
-    expect(e.joueurs[0].dollars).toBe(3);
+    expect(e.joueurs[0].dollars).toBe(1);
   });
 
   it('deck vide : fatigue, chacun de ses Empereurs subit 1 dégât au début de son tour', () => {

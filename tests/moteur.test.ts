@@ -101,8 +101,8 @@ describe('Mise en place', () => {
     expect(e.joueurs.map((j) => j.main.length)).toEqual([7, 7]);
     e = jouer(e, { type: 'mulligan', joueur: 0, cartes: [] }, { type: 'mulligan', joueur: 1, cartes: [] });
     expect(e).toMatchObject({ phase: 'pioche', tour: 1, joueurActif: 0 });
-    expect(e.joueurs[0].dollars).toBe(3); // 2 PO de départ + 1 PO de gain
-    expect(e.joueurs[1].dollars).toBe(2);
+    expect(e.joueurs[0].dollars).toBe(1); // aucune PO de départ, 1 PO de gain
+    expect(e.joueurs[1].dollars).toBe(0);
   });
 });
 

@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -274,7 +274,7 @@ describe('Serveur : régler les options avant le début', () => {
     // Le bac à sable réglé ainsi vaut pour la partie.
     parties.regler(a.code, a.jeton, { bacASable: true });
     parties.agir(a.code, a.jeton, { type: 'bac_a_sable', joueur: 0, ordre: { op: 'ressources', pour: 0, dollars: 3 } });
-    expect(recus[0].at(-1)!.vue.joueurs[0].dollars).toBe(5);
+    expect(recus[0].at(-1)!.vue.joueurs[0].dollars).toBe(3);
   });
 
   it("est permis avant l'arrivée du second joueur", () => {
@@ -319,6 +319,45 @@ describe('Serveur : régler les options avant le début', () => {
     expect(recus.length).toBe(nombre);
     parties.regler(a.code, a.jeton, {});
     expect(recus.at(-1)!.vue.options).toMatchObject({ chronoSecondes: null, bacASable: false, premierJoueur: 0 });
+  });
+});
+
+describe('Serveur : quitter le salon (« Retour »)', () => {
+  it("le créateur supprime la partie pas encore commencée : l'autre joueur reçoit fermee, le fichier est effacé", () => {
+    const dossier = mkdtempSync(join(tmpdir(), 'quitter-'));
+    const compteA = { id: 1, pseudo: 'Alice' }, compteB = { id: 2, pseudo: 'Bob' };
+    const parties = new Parties(dossier);
+    const a = parties.creer({ premierJoueur: 0 }, undefined, compteA);
+    parties.rejoindre(a.code, undefined, compteB);
+    const recus: Message[] = [];
+    parties.abonner(a.code, { joueur: 1, envoyer: (m) => recus.push(m) });
+    expect(parties.miennes(1)).toHaveLength(1);
+    expect(existsSync(join(dossier, `${a.code}.json`))).toBe(true);
+    parties.quitter(a.code, a.jeton);
+    expect(recus.at(-1)!.fermee).toBe(true);
+    expect(parties.miennes(1)).toHaveLength(0);
+    expect(parties.miennes(2)).toHaveLength(0);
+    expect(() => parties.joueurDe(a.code, a.jeton)).toThrow(/introuvable/);
+    expect(existsSync(join(dossier, `${a.code}.json`))).toBe(false);
+    expect(new Parties(dossier).nombre).toBe(0);
+  });
+
+  it("le joueur qui a rejoint libère son siège ; la partie reste au créateur", () => {
+    const parties = new Parties(null);
+    const a = parties.creer({ premierJoueur: 0 }, undefined, { id: 1, pseudo: 'Alice' });
+    const b = parties.rejoindre(a.code, undefined, { id: 2, pseudo: 'Bob' });
+    parties.quitter(a.code, b.jeton);
+    expect(parties.miennes(2)).toHaveLength(0);
+    expect(parties.miennes(1)).toHaveLength(1);
+    expect(() => parties.joueurDe(a.code, b.jeton)).toThrow(ErreurAcces);
+    expect(parties.rejoindre(a.code, undefined, { id: 3, pseudo: 'Chloé' }).joueur).toBe(1);
+  });
+
+  it('refuse une partie commencée (400) et un jeton inconnu (403)', () => {
+    const { parties, a } = partieADeux();
+    expect(() => parties.quitter(a.code, 'faux')).toThrow(ErreurAcces);
+    parties.agir(a.code, a.jeton, { type: 'placer_empereurs', joueur: 0, vrai: { x: 0, y: 0 }, faux: { x: 1, y: 0 } });
+    expect(() => parties.quitter(a.code, a.jeton)).toThrow(/commencé/);
   });
 });
 

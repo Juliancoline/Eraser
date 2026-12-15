@@ -10,10 +10,12 @@ export interface Reglages {
   aidesSurvol: boolean;
   /** Multiplicateur de la durée des animations : 0 les coupe, 0.6 rapide, 1 normale, 1.5 lente. */
   vitesseAnimations: number;
+  /** Grand plateau : le plateau entier prend la hauteur de l'écran, la main se replie (main.ts). */
+  plateauAgrandi: boolean;
 }
 
 const CLE = 'eraser:reglages';
-const DEFAUT: Reglages = { son: true, confirmerFinTour: false, aidesSurvol: true, vitesseAnimations: 1 };
+const DEFAUT: Reglages = { son: true, confirmerFinTour: false, aidesSurvol: true, vitesseAnimations: 1, plateauAgrandi: false };
 
 function lire(): Reglages {
   try {

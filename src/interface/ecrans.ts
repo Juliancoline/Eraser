@@ -7,6 +7,7 @@
 // par un attribut data-action que main.ts traite. Style : ecrans.css.
 
 import { MODELES } from '../moteur/cartes.ts';
+import { tourAffiche } from '../moteur/derive.ts';
 import type { Deck, Modele, OptionsRegles } from '../moteur/types.ts';
 import { ajusterTextes, echapper } from './carte.ts';
 import {
@@ -214,7 +215,7 @@ function ecranMenu(ctx: ContexteEcrans): string {
   const reprises = parties.length ? `<section class="plaque menu-parties" aria-label="Vos parties en cours">
       <h2 class="sur-titre">Vos parties en cours</h2>
       <ul>${parties.slice(0, 4).map((p) => `<li><span class="menu-partie-code">${p.code}</span>
-        <span class="meta">${p.adversaire ? p.ordinateur ? `contre ${echapper(p.adversaire)}` : `contre <button type="button" class="lien" data-action="profil" data-pseudo="${echapper(p.adversaire)}">${echapper(p.adversaire)}</button>` : 'en attente d\'un adversaire'} · ${p.commencee ? `tour ${p.tour}` : 'au salon'}</span>
+        <span class="meta">${p.adversaire ? p.ordinateur ? `contre ${echapper(p.adversaire)}` : `contre <button type="button" class="lien" data-action="profil" data-pseudo="${echapper(p.adversaire)}">${echapper(p.adversaire)}</button>` : 'en attente d\'un adversaire'} · ${p.commencee ? `tour ${tourAffiche(p.tour)}` : 'au salon'}</span>
         <button type="button" class="bouton petit" data-action="reprendre-partie" data-code="${p.code}">Reprendre</button></li>`).join('')}</ul>
     </section>` : '';
   return cadre('menu', `<main class="ecran-contenu menu">
@@ -470,10 +471,10 @@ export function rendreSalon(d: DonneesSalon): string {
       </div>
     </section>
     <div class="ecran-pied">
-      ${plaqueBouton('Retour', 'menu-en-ligne')}
+      ${plaqueBouton('Retour', 'quitter-salon')}
       ${lancement}
     </div>
-  </main>`, { retour: retourCoin({ action: 'menu-en-ligne' }) });
+  </main>`, { retour: retourCoin({ action: 'quitter-salon' }) });
 }
 
 // ---------------------------------------------------------------- fin de partie (maquette 19)

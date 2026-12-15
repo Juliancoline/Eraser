@@ -164,20 +164,8 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 
 /* ------------------------------------------------------------------ la table : plateau gravé et niches des bâtiments */
 .centre { grid-column: 2; grid-row: 2; display: grid; place-items: center; min-width: 0; min-height: 0; }
-/*
-  Cadre de la table : agrandie, la table y glisse comme derrière une fenêtre (main.ts, « zoom du plateau »). Un filet
-  d'or et une ombre intérieure adoucissent les bords, pour que le plateau ne soit pas coupé net.
-*/
+/* Cadre de la table : sa taille suit --h-table (plus grande avec le grand plateau, voir plus bas). */
 .cadre-table { position: relative; width: var(--l-table); height: var(--h-table); border-radius: 1.8%; }
-.cadre-table.zoome { overflow: clip; box-shadow: 0 0 0 1px #0b0807, 0 0 0 2px var(--filet), 0 0 3.2rem rgba(201, 169, 106, .16), 0 1.4rem 3rem rgba(0, 0, 0, .75); }
-.cadre-table::after { content: ''; position: absolute; inset: 0; z-index: 7; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .24s ease; box-shadow: inset 0 0 0 1px var(--filet), inset 0 0 1.1rem .25rem rgba(11, 8, 7, .9), inset 0 0 3.2rem .4rem rgba(11, 8, 7, .55); }
-.cadre-table.zoome::after { opacity: 1; }
-.cadre-table.doux .table { transition: transform .24s var(--aisance), box-shadow .8s ease; }
-.cadre-table.zoome .table { box-shadow: none; }
-.cadre-table.zoome .case:not(.deplacement, .pose, .option, .cible-case) { cursor: grab; }
-/* Pastille du grossissement : seulement sur les écrans étroits, où le rail de droite n'existe pas. */
-.zoom-plateau { display: none; position: absolute; right: .5rem; top: .5rem; z-index: 8; align-items: center; gap: .6rem; padding: .25rem .35rem .25rem .8rem; border-radius: 4px; font-weight: 700; font-feature-settings: 'lnum'; color: var(--ui-or-clair); background: rgba(26, 23, 20, .94); border: 1px solid var(--filet); box-shadow: 0 .3rem .9rem #000; }
-.zoom-plateau span { cursor: help; }
 .table {
   position: relative; width: 100%; height: 100%; border-radius: 1.8%; container-type: size; transform-origin: 0 0;
   background: var(--plateau) center / 100% 100% no-repeat, #1e1b18;
@@ -539,27 +527,16 @@ body.glisse-en-cours .place-main { pointer-events: none; }
   100% { transform: none; filter: drop-shadow(0 0 0 transparent); }
 }
 
-/* Zoom du plateau : agrandir, réduire, vue d'ensemble ; plateau agrandi, un mini-plan pour déplacer la vue. */
+/* Commandes du grand plateau, dans le rail : agrandir, réduire. */
 .boutons-zoom { display: flex; flex-direction: column; align-items: stretch; width: 2.3rem; border-radius: 1.15rem; overflow: hidden; background: rgba(26, 23, 20, .92); border: 1px solid var(--filet-doux); box-shadow: 0 .2rem .6rem rgba(0, 0, 0, .55); transition: border-color .2s ease, box-shadow .2s ease; }
 .boutons-zoom.actif { border-color: var(--ui-or); box-shadow: 0 0 .9rem rgba(244, 221, 150, .22), 0 .2rem .6rem rgba(0, 0, 0, .55); }
 .bouton-zoom { display: grid; place-items: center; height: 2.05rem; padding: 0; border: 0; background: none; font-size: 1.35rem; line-height: 1; font-weight: 700; color: var(--ui-or); transition: background-color .15s ease, color .15s ease; }
 .bouton-zoom svg { width: 1.1rem; height: 1.1rem; }
 .bouton-zoom:hover:not(:disabled) { background: var(--ui-pierre-survol); color: var(--ui-or-clair); }
 .bouton-zoom:disabled { color: var(--ui-texte-desactive); opacity: .55; cursor: default; }
-.bouton-zoom.entier { border-top: 1px solid var(--filet-doux); }
 .niveau-zoom { display: grid; place-items: center; height: 1.6rem; font-size: .8rem; font-weight: 700; font-feature-settings: 'lnum'; white-space: nowrap; color: var(--ui-texte-secondaire); border-block: 1px solid var(--filet-doux); cursor: help; }
 .boutons-zoom.actif .niveau-zoom { color: var(--ui-or-clair); }
 .niveau-zoom svg { width: .95rem; height: .95rem; }
-.mini-plan {
-  position: relative; width: 3.5rem; aspect-ratio: 328 / var(--hp); border-radius: 3px; cursor: grab; touch-action: none; overflow: hidden;
-  background: var(--plateau) center / 100% 100% no-repeat, var(--ui-pierre); box-shadow: 0 0 0 1px var(--encre), 0 0 0 2px var(--filet), 0 .25rem .7rem rgba(0, 0, 0, .65);
-}
-.mini-plan:active { cursor: grabbing; }
-.mini-plan i { position: absolute; width: 9%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 1px rgba(11, 8, 7, .8); }
-.mini-plan i.ivoire { background: var(--parchemin-clair); }
-.mini-plan i.ebene { background: var(--encre); box-shadow: 0 0 0 1px var(--papier-use); }
-.mini-plan i.empereur { box-shadow: 0 0 0 1px var(--ui-or-clair), 0 0 .25rem var(--lueur-or); }
-.mini-plan .fenetre { position: absolute; border-radius: 2px; pointer-events: none; box-shadow: 0 0 0 1.5px var(--ui-or-clair), 0 0 0 100rem rgba(11, 8, 7, .55); }
 
 /* ------------------------------------------------------------------ boutons sous la carte lue : activer, améliorer */
 .bouton-carte {
@@ -781,6 +758,29 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 .anim.banniere span:has(small) { font-size: clamp(1.3rem, 2.7vw, 2.3rem); letter-spacing: .1em; text-align: center; padding-block: .9rem 1rem; max-width: 100%; }
 .anim.banniere small { display: block; margin-bottom: .25rem; font-size: .46em; letter-spacing: .34em; color: var(--ui-or); text-shadow: 0 .1rem .2rem #000; }
 
+/*
+  Grand plateau (main.ts, demande de Julian du 15/12/2026, à la place du zoom qui coupait les bords) : le plateau entier
+  prend la hauteur de la fenêtre. Il couvre les trois rangées de la grille dans sa colonne ; les colonnes et les coins
+  des barres gardent leur place. La main adverse se cache ; la sienne se replie en un bandeau de --bande-main au bas de
+  l'écran, et une carte survolée se lève comme d'habitude. Écrans larges seulement.
+*/
+@media not all and (max-aspect-ratio: 5 / 4) {
+  .partie.plateau-agrandi {
+    --bande-main: 2.9rem;
+    --h-table: min(calc(100vh - 1.2rem - var(--bande-main)), calc((100vw - 31rem) * var(--hp) / 328));
+    --repli: calc(var(--h-bas) - var(--bande-main));
+  }
+  .plateau-agrandi .centre { grid-row: 1 / -1; align-items: start; padding-top: .6rem; }
+  .plateau-agrandi .barre-adverse { pointer-events: none; }
+  .plateau-agrandi .barre-adverse > * { pointer-events: auto; }
+  .plateau-agrandi .main-adverse { display: none; }
+  .plateau-agrandi .colonne.droite { align-self: stretch; height: auto; }
+  .plateau-agrandi .bloc-ressources.lui { margin-top: 0; }
+  .plateau-agrandi .bloc-ressources.moi { margin-bottom: .3rem; }
+  .plateau-agrandi .main-joueur:not(.defausse) .eventail { translate: -50% var(--repli); animation: none; transition: translate .26s var(--aisance); }
+  .plateau-agrandi .main-joueur:not(.defausse, .pose) .place-main:hover { transform: translateY(calc(var(--h-main, var(--h-bas)) - 12.04rem - 1.1rem - var(--repli))) scale(var(--zoom-main, 1.85)); }
+}
+
 /* ------------------------------------------------------------------ écrans étroits */
 /* Fenêtre étroite (format portrait) : plus de colonnes ; la main passe au-dessus du portrait et du bouton du tour. */
 @media (max-aspect-ratio: 5 / 4) {
@@ -797,7 +797,6 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
   .barre-joueur > .tour { grid-column: 2; grid-row: 2; flex-direction: row; align-items: center; gap: 1rem; padding: 0 1rem .6rem; }
   .main-joueur .eventail { --l-main: clamp(18rem, 100vw - 12rem, 42rem); }
   .tour .consigne { display: none; }
-  .cadre-table.zoome .zoom-plateau { display: flex; }
   .bandeau-choix { max-width: calc(100vw - 2rem); }
 }
 

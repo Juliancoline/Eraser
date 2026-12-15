@@ -7,6 +7,14 @@ import type { Origine } from './selection.ts';
 import type { Batiment, Brique, Capacite, Carte, Deck, Etat, Evenement, IdJoueur, MotCle, Mouvement, Pion } from './types.ts';
 
 /** Capacités en vigueur d'un pion ou d'un bâtiment : celles de sa carte (sauf Silence) et celles données par un effet. */
+
+/**
+ * Numéro de tour montré aux joueurs (demande de Julian du 15/12/2026) : un tour compte les deux joueurs. Le moteur
+ * numérote chaque tour de joueur (etat.tour : 1 pour le premier joueur, 2 pour le second, 3 pour le premier…) et s'en
+ * sert pour les durées ; l'affichage passe au tour 2 quand les deux joueurs ont joué. 0 : mise en place.
+ */
+export const tourAffiche = (tour: number): number => Math.ceil(tour / 2);
+
 export function capacitesDe(e: Etat, o: Pion | Batiment): Capacite[] {
   const silence = 'silence' in o && o.silence;
   // Un bâtiment devenu pion (Éveil des pierres) garde sa production et son actif (réponse de Julian).

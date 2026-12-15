@@ -133,7 +133,9 @@ function miseEnPlace(o: ReglesLivret): ChapitreLivret {
         '<b>Rangée de bâtiments</b> : hors du plateau, derrière votre rangée 1. Elle compte 8 emplacements, un par colonne.',
       ),
       titre('Ressources de départ'),
-      p(`Chaque joueur commence avec <b>${dollars(o.dollarsDepart)}</b>, sans faveur ni bâtiment.`),
+      p(o.dollarsDepart
+        ? `Chaque joueur commence avec <b>${dollars(o.dollarsDepart)}</b>, sans faveur ni bâtiment.`
+        : `Chaque joueur commence sans PO, sans faveur ni bâtiment : le gain du début de son premier tour lui donne <b>${dollars(o.gainParTour)}</b> au tour 1.`),
       titre('Placer les Empereurs'),
       p('Chaque joueur place ses deux Empereurs où il veut dans sa zone de déploiement. Seul lui sait lequel est le vrai.'),
       titre('Main de départ'),
@@ -153,7 +155,7 @@ function deroulement(o: ReglesLivret): ChapitreLivret {
     titre: "Déroulement d'un tour",
     sousTitre: 'Un début automatique, la pioche, puis vos actions dans l\'ordre de votre choix.',
     blocs: [
-      p("Les joueurs jouent à tour de rôle. Un tour n'est pas découpé en étapes imposées : après son début et la pioche, vous enchaînez vos actions comme vous voulez."),
+      p("Les joueurs jouent à tour de rôle. Un tour n'est pas découpé en étapes imposées : après son début et la pioche, vous enchaînez vos actions comme vous voulez. Le compteur de tours avance quand les deux joueurs ont joué : le tour 1 est le premier tour de chacun."),
       titre('Début du tour'),
       liste(
         o.faveurDiviniteParTour
