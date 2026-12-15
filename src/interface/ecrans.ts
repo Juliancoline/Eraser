@@ -23,12 +23,13 @@ import { apresRenduMesDecks, clicMesDecks, ecranMesDecks, ouvrirMesDecks, quitte
 import type { EcranCompte } from './compte.ts';
 import { reglages, regler, VITESSES } from './options.ts';
 import { choisirModeFile, clicTrouver, ecranTrouver, entrerTrouver, ouvrirProfil, quitterTrouver } from './mise-en-relation.ts';
+import { clicOrdinateur, ecranOrdinateur } from './ordinateur.ts';
 import { MODE_BETA } from '../moteur/beta.ts';
 import { ZOOM_MAX, ZOOM_MIN, zoomActuel } from './zoom.ts';
 
 // ---------------------------------------------------------------- contrat avec main.ts
 
-export type Ecran = 'menu' | 'trouver' | 'beta' | 'jouer-seul' | 'rejoindre' | 'mes-decks' | 'boutique' | 'regles' | 'options' | EcranCompte;
+export type Ecran = 'menu' | 'trouver' | 'ordinateur' | 'beta' | 'jouer-seul' | 'rejoindre' | 'mes-decks' | 'boutique' | 'regles' | 'options' | EcranCompte;
 
 export interface ContexteEcrans {
   /** Affichée discrètement en bas du menu (« Version … »). */
@@ -86,7 +87,7 @@ export interface DonneesFin {
 
 // ---------------------------------------------------------------- état des écrans
 
-const ECRANS: readonly Ecran[] = ['menu', 'trouver', 'beta', 'jouer-seul', 'rejoindre', 'mes-decks', 'boutique', 'regles', 'options'];
+const ECRANS: readonly Ecran[] = ['menu', 'trouver', 'ordinateur', 'beta', 'jouer-seul', 'rejoindre', 'mes-decks', 'boutique', 'regles', 'options'];
 const LONGUEUR_CODE = 6;
 
 let ecran: Ecran = 'menu';
@@ -188,7 +189,7 @@ export function plaqueBouton(libelle: string, action: string, o: { principal?: b
 export const boutonRetour = (versEcran: Ecran = 'menu') => plaqueBouton('Retour', 'ecran', { donnees: { ecran: versEcran } });
 
 /** Interrupteur : bronze et pastille dorée quand il est actif. */
-function bascule(active: boolean, libelle: string, action: string, donnees = '', desactive = false): string {
+export function bascule(active: boolean, libelle: string, action: string, donnees = '', desactive = false): string {
   return `<button type="button" class="ecran-bascule" aria-pressed="${active}" aria-label="${echapper(libelle)}" data-action="${action}"${donnees}${desactive ? ' disabled' : ''}><i></i></button>`;
 }
 
@@ -206,14 +207,14 @@ function boutonMenuBoutique(): string {
 
 function ecranMenu(ctx: ContexteEcrans): string {
   const entrees: [string, string, Ecran | null][] = [
-    ['Trouver un adversaire', 'ecran', 'trouver'], ['Créer une partie', 'creer', null], ['Rejoindre une partie', 'ecran', 'rejoindre'], ['Jouer seul (test)', 'ecran', 'jouer-seul'],
+    ['Trouver un adversaire', 'ecran', 'trouver'], ['Jouer contre l\'ordinateur', 'ecran', 'ordinateur'], ['Créer une partie', 'creer', null], ['Rejoindre une partie', 'ecran', 'rejoindre'], ['Jouer seul (test)', 'ecran', 'jouer-seul'],
     [MODE_BETA.nom, 'ecran', 'beta'], ['Collection', 'mes-decks', null], [boutonMenuBoutique(), 'ecran', 'boutique'], ['Règles du jeu', 'ecran', 'regles'], ['Options', 'ecran', 'options'],
   ];
   const parties = partiesEnCours();
   const reprises = parties.length ? `<section class="plaque menu-parties" aria-label="Vos parties en cours">
       <h2 class="sur-titre">Vos parties en cours</h2>
       <ul>${parties.slice(0, 4).map((p) => `<li><span class="menu-partie-code">${p.code}</span>
-        <span class="meta">${p.adversaire ? `contre <button type="button" class="lien" data-action="profil" data-pseudo="${echapper(p.adversaire)}">${echapper(p.adversaire)}</button>` : 'en attente d\'un adversaire'} · ${p.commencee ? `tour ${p.tour}` : 'au salon'}</span>
+        <span class="meta">${p.adversaire ? p.ordinateur ? `contre ${echapper(p.adversaire)}` : `contre <button type="button" class="lien" data-action="profil" data-pseudo="${echapper(p.adversaire)}">${echapper(p.adversaire)}</button>` : 'en attente d\'un adversaire'} · ${p.commencee ? `tour ${p.tour}` : 'au salon'}</span>
         <button type="button" class="bouton petit" data-action="reprendre-partie" data-code="${p.code}">Reprendre</button></li>`).join('')}</ul>
     </section>` : '';
   return cadre('menu', `<main class="ecran-contenu menu">
@@ -743,6 +744,7 @@ export function rendreEcran(ctx: ContexteEcrans): string {
   switch (ecran) {
     case 'menu': return ecranMenu(ctx);
     case 'trouver': return ecranTrouver();
+    case 'ordinateur': return ecranOrdinateur();
     case 'beta': return ecranBeta();
     case 'jouer-seul': return ecranJouerSeul(ctx);
     case 'rejoindre': return ecranRejoindre();
@@ -777,6 +779,7 @@ export function clicEcran(cible: HTMLElement, rerendre: () => void): boolean {
   if (ecran === 'mes-decks' && clicMesDecks(el, cible, rerendre)) return true;
   if (ecran === 'boutique' && clicBoutique(el)) return true;
   if (ecran === 'trouver' && clicTrouver(el, () => { allerA('menu'); rerendre(); })) return true;
+  if (ecran === 'ordinateur' && clicOrdinateur(el, () => { allerA('menu'); rerendre(); })) return true;
   switch (el.dataset.action) {
     case 'profil': if (el.dataset.pseudo) void ouvrirProfil(el.dataset.pseudo); return true;
     case 'seul-beta': seulBeta = !seulBeta; rerendre(); return true;

@@ -71,6 +71,11 @@
 //   GET  /api/profil?pseudo=…                               → { pseudo, inscritLe, parties, victoires, defaites, nulles,
 //                                                             trouvees, derniereLe, cote } (jamais l'adresse e-mail)
 //
+// Contre l'ordinateur (src/serveur/ordinateur.ts, src/ia/ia.ts), joueur connecté :
+//   POST /api/ordinateur              { deck, niveau, beta? } → 201 { code, jeton, joueur: 0 } (niveau : facile, normal
+//                                                             ou difficile ; l'Ordinateur prend un deck de départ au hasard ;
+//                                                             pas d'écus, pas de résultat au profil)
+//
 //   GET  /api/sante                                         → { ok: true } (vérification de Railway)
 
 import { createReadStream, existsSync, statSync } from 'node:fs';
@@ -381,6 +386,11 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
       if (morceaux[1] === 'collection' && morceaux.length <= 3) return await routeCollection(req, res, morceaux[2]);
       if (morceaux[1] === 'boutique' && morceaux.length <= 3) return await routeBoutique(req, res, morceaux[2], url);
       if (morceaux[1] === 'file' && morceaux.length <= 3) return await routeFile(req, res, morceaux[2]);
+      if (morceaux[1] === 'ordinateur' && morceaux.length === 2 && req.method === 'POST') {
+        const corps = await lireCorps(req);
+        const c = await exigerCompte(req);
+        return repondre(res, 201, parties.creerContreOrdinateur(await deckDuJoueur(c, corps.deck), joueur(c), corps.niveau, corps.beta === true));
+      }
       if (morceaux[1] === 'profil' && morceaux.length === 2 && req.method === 'GET') {
         await exigerCompte(req);
         return repondre(res, 200, await profils.lire(url.searchParams.get('pseudo')));

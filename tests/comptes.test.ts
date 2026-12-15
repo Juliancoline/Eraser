@@ -23,6 +23,9 @@ import type { Sql } from '../src/serveur/base.ts';
 import { Comptes, hacherMotDePasse, Limiteur, lirePseudo, verifierMotDePasse } from '../src/serveur/comptes.ts';
 import { expediteurMemoire, mettreEnPage } from '../src/serveur/courriel.ts';
 import { Parties } from '../src/serveur/parties.ts';
+import { PenseurDirect } from '../src/serveur/ordinateur.ts';
+import { actionsForcees, attente } from '../src/moteur/chrono.ts';
+import type { Etat } from '../src/moteur/types.ts';
 import { FileAttente } from '../src/serveur/file-attente.ts';
 import { Profils } from '../src/serveur/profils.ts';
 import type { Message } from '../src/serveur/parties.ts';
@@ -716,5 +719,78 @@ describe('Mise en relation (étape 7) : file amicale, profils, discussion', () =
     expect(JSON.stringify(pb)).not.toContain('@');
     expect((await a.n.appel('/api/profil?pseudo=personne-ici')).statut).toBe(404);
     expect((await navigateur('10.9.9.8').appel(`/api/profil?pseudo=${a.pseudo}`)).statut).toBe(401);
+  });
+});
+
+describe('Contre l\'ordinateur', () => {
+  type PartieInterne = { etat: Etat; ordinateur: { joueur: number; niveau: string } | null; comptes: unknown[] };
+  const interne = (code: string) => (parties as unknown as { parties: Map<string, PartieInterne> }).parties.get(code)!;
+
+  /** Le joueur humain joue l'action la plus simple chaque fois qu'il est attendu, jusqu'à ce que cond soit vraie. */
+  async function jouerJusqua(n: ReturnType<typeof navigateur>, code: string, jeton: string, cond: (e: Etat) => boolean) {
+    await vi.waitFor(async () => {
+      const e = interne(code).etat;
+      if (cond(e)) return;
+      const a = attente(e);
+      if (a?.joueur === 0) {
+        const action = actionsForcees(e, () => 0)[0]!;
+        await n.appel(`/api/parties/${code}/actions`, { jeton, action });
+      }
+      throw new Error('pas encore');
+    }, { timeout: 60_000, interval: 20 });
+  }
+
+  it('crée la partie : siège de l\'Ordinateur, deck de départ, ni écus ni profil ; il place, fait son mulligan et joue', async () => {
+    parties.delaiOrdinateur = 0;
+    parties.brancherOrdinateur(new PenseurDirect());
+    const a = await compteConfirme('contre', DECKS_DEPART[2]!.id);
+    expect((await navigateur('10.9.9.7').appel('/api/ordinateur', { deck: { depart: DECKS_DEPART[2]!.id }, niveau: 'facile' })).statut).toBe(401);
+    expect((await a.n.appel('/api/ordinateur', { deck: { depart: DECKS_DEPART[2]!.id }, niveau: 'impossible' })).statut).toBe(400);
+    expect((await a.n.appel('/api/ordinateur', { deck: { depart: DECKS_DEPART[0]!.id }, niveau: 'facile' })).statut).toBe(403);
+    const r = await a.n.appel('/api/ordinateur', { deck: { depart: DECKS_DEPART[2]!.id }, niveau: 'facile' });
+    expect(r.statut).toBe(201);
+    const { code, jeton } = r.corps as { code: string; jeton: string };
+    const p = interne(code);
+    expect(p.ordinateur).toMatchObject({ joueur: 1, niveau: 'facile' });
+    expect(p.comptes[1]).toBeNull();
+    expect(DECKS_DEPART.map((d) => d.nom)).toContain(p.etat.options.decksConstruits![1]!.nom);
+    // Ni salon, ni réglages, ni changement de deck.
+    expect((await a.n.appel(`/api/parties/${code}/options`, { jeton, options: { bacASable: true } })).statut).toBe(403);
+    expect((await a.n.appel(`/api/parties/${code}/deck`, { jeton, deck: { depart: DECKS_DEPART[2]!.id } })).statut).toBe(403);
+    expect((await a.n.appel('/api/parties')).corps.parties.find((x: { code: string }) => x.code === code).adversaire).toBe('Ordinateur (Facile)');
+    // Deux tours complets : l'Ordinateur a placé ses Empereurs, fait son mulligan et joué son tour.
+    await jouerJusqua(a.n, code, jeton, (e) => e.tour >= 3 || !!e.resultat);
+    const siennes = interne(code).etat.historique.filter((x) => x.joueur === 1).map((x) => x.type);
+    expect(siennes).toContain('placer_empereurs');
+    expect(siennes).toContain('mulligan');
+    expect(siennes).toContain('passer');
+    // Il reprend après un redémarrage du serveur : un nouveau tour de l'humain, puis le sien.
+    await parties.vider();
+    const relue = await Parties.ouvrir(new StockageBase(sql));
+    expect((relue as unknown as { parties: Map<string, PartieInterne> }).parties.get(code)!.ordinateur).toMatchObject({ joueur: 1, niveau: 'facile' });
+    // L'abandon de l'humain finit la partie, sans écus ni ligne au profil.
+    expect((await a.n.appel(`/api/parties/${code}/actions`, { jeton, action: { type: 'abandonner' } })).statut).toBe(200);
+    expect(interne(code).etat.resultat?.vainqueur).toBe(1);
+    await new Promise((ok) => setTimeout(ok, 50));
+    expect((await a.n.appel(`/api/profil?pseudo=${a.pseudo}`)).corps.parties).toBe(0);
+    expect((await a.n.appel(`/api/boutique/gain?partie=${code}`)).corps.gain).toBeNull();
+  });
+
+  it('l\'Ordinateur rejoue la partie rechargée là où c\'était à lui de jouer', async () => {
+    const a = await compteConfirme('reprise', DECKS_DEPART[3]!.id);
+    // Sans penseur, l'Ordinateur attend.
+    const muette = await Parties.ouvrir(new StockageBase(sql));
+    const siege = muette.creerContreOrdinateur((await import('../src/moteur/decks-depart.ts')).deckDepart(DECKS_DEPART[3]!.id), { id: 999, pseudo: a.pseudo }, 'facile');
+    const e0 = (muette as unknown as { parties: Map<string, PartieInterne> }).parties.get(siege.code)!.etat;
+    await muette.vider();
+    const relue = await Parties.ouvrir(new StockageBase(sql));
+    relue.delaiOrdinateur = 0;
+    const interneRelue = () => (relue as unknown as { parties: Map<string, PartieInterne> }).parties.get(siege.code)!;
+    expect(interneRelue().etat.historique.length).toBe(e0.historique.length);
+    relue.brancherOrdinateur(new PenseurDirect());
+    // S'il devait jouer le premier (placement), il le fait dès que le penseur est branché.
+    if (attente(e0)?.joueur === 1) await vi.waitFor(() => expect(interneRelue().etat.historique.length).toBeGreaterThan(0), { timeout: 20_000 });
+    else expect(attente(interneRelue().etat)?.joueur).toBe(0);
+    await relue.vider();
   });
 });

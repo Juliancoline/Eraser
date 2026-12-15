@@ -1,8 +1,9 @@
 // Outils communs aux simulations : hasard propre à l'IA et partie vide pour les batailles d'armées.
 
+import { MODELES } from '../moteur/cartes.ts';
 import { suivant } from '../moteur/hasard.ts';
 import { creerPartie } from '../moteur/partie.ts';
-import type { Etat } from '../moteur/types.ts';
+import type { Carte, Etat } from '../moteur/types.ts';
 
 /** Générateur aléatoire à graine propre à la simulation (le hasard de la partie reste celui de l'état). */
 export function creerAlea(graine: number): () => number {
@@ -20,4 +21,17 @@ export function partieDeSimulation(graine: number): Etat {
   e.joueurs.forEach((j) => { j.main = []; });
   e.phase = 'combat';
   return e;
+}
+
+/**
+ * Cartes qu'une IA rend au mulligan. Sans faveur au début du tour, tout part des bâtiments : une main sans bâtiment à
+ * poser tout de suite ne jouerait rien et se remplirait jusqu'à détruire ses pioches. Elle ne garde alors que ses
+ * 2 cartes les moins chères ; sinon, les cartes trop chères pour les premiers tours (plus de 4 en tout) repartent.
+ */
+export function cartesAuMulligan(main: readonly Carte[]): Carte[] {
+  const cout = (id: string) => { const m = MODELES.get(id)!; return m.coutDollars + Object.values(m.coutFaveurs).reduce<number>((t, v) => t + (typeof v === 'number' ? v : 2), 0); };
+  const producteur = (id: string) => { const m = MODELES.get(id)!; return m.categorie === 'Bâtiment' && m.coutDollars <= 3 && !Object.keys(m.coutFaveurs).length; };
+  if (main.some((c) => producteur(c.modele))) return main.filter((c) => cout(c.modele) > 4);
+  const gardees = new Set([...main].sort((a, b) => cout(a.modele) - cout(b.modele)).slice(0, 2).map((c) => c.uid));
+  return main.filter((c) => !gardees.has(c.uid));
 }

@@ -12,6 +12,7 @@
     "verifier-effets": "node outils/verifier-effets.mjs --rapport",
     "armees": "node --experimental-strip-types outils/armees.ts",
     "tournoi": "node --experimental-strip-types --no-warnings outils/tournoi.ts",
+    "ia": "node --experimental-strip-types --no-warnings outils/ia.ts",
     "suivi": "node --experimental-strip-types outils/suivi-cartes.ts --rapport",
     "serveur": "node --experimental-strip-types src/serveur/serveur.ts",
     "start": "node --experimental-strip-types src/serveur/serveur.ts",

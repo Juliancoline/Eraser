@@ -40,6 +40,7 @@ import type { EtatActif, Famille, OptionsCarte } from './carte.ts';
 import type { Vue, VuePion, VueQuete } from '../moteur/vue.ts';
 import type { LigneChat, Message } from '../serveur/parties.ts';
 import { brancherMiseEnRelation } from './mise-en-relation.ts';
+import { brancherOrdinateur } from './ordinateur.ts';
 import { REGLES_EN_LIGNE } from '../moteur/en-ligne.ts';
 
 // ---------------------------------------------------------------- état de la page
@@ -424,7 +425,7 @@ function recevoir(m: Message): void {
   chronoImpose = m.chrono ? { fin: Date.now() + m.chrono.restant, limite: m.chrono.limite, joueur: m.chrono.joueur, genre: m.chrono.genre, adverse: m.chrono.adverse } : null;
   recevoirDiscussion(m);
   if (m.initial) {
-    if (salonAuRetour && m.vue.nombreActions === 0 && !m.vue.resultat && !m.trouvee) salonOuvert = true;
+    if (salonAuRetour && m.vue.nombreActions === 0 && !m.vue.resultat && !m.trouvee && !m.ordinateur) salonOuvert = true;
     salonAuRetour = false;
     journal.length = 0;
     oublierLieux();
@@ -1063,7 +1064,7 @@ function rendre(): void {
   // Le plateau est redessiné : un filet de visée tracé sur l'ancien n'a plus de sens.
   if (filetMontre) effacerFleches();
   dessinerPlateau(rangees());
-  if (salonOuvert && message.trouvee) salonOuvert = false;
+  if (salonOuvert && (message.trouvee || message.ordinateur)) salonOuvert = false;
   if (salonOuvert && !session.local) {
     if (v.nombreActions > 0 || v.resultat) salonOuvert = false;
     else {
@@ -1221,6 +1222,7 @@ function rendreJoueur(v: Vue, j: IdJoueur): string {
   const effets = v.modificateurs.filter((m) => 'joueur' in m.cible && m.cible.joueur === j).length;
   return `<section class="portrait ${campDe(j)}${actif ? ' actif' : ''}" data-joueur="${j}">
     <span class="identite"><i class="matiere ${matiere(j)}" data-info="${nomCamp(j)} : pions à l'intérieur ${j === 0 ? "d'ivoire" : "d'ébène"}."></i><strong>${pseudoDe(j) ? j === session!.joueur ? `${echapper(pseudoDe(j)!)} <span class="meta">(vous)</span>`
+      : message?.ordinateur?.joueur === j ? `<span data-info="L'ordinateur : il ne voit ni votre main, ni votre deck, ni votre vrai Empereur.">${echapper(pseudoDe(j)!)}</span>`
       : `<button type="button" class="lien pseudo" data-action="profil" data-pseudo="${echapper(pseudoDe(j)!)}" data-info="Voir le profil de ${echapper(pseudoDe(j)!)} : parties, victoires.">${echapper(pseudoDe(j)!)}</button>` : nomCamp(j)}</strong>${message?.trouvee && !session!.local ? '<span class="meta cote" data-info="Cote du classement : les parties classées arrivent prochainement.">Non classé</span>' : ''}${v.premierJoueur === j && v.tour ? '<span class="meta">1er joueur</span>' : ''}</span>
     ${rendreRessources(v, j)}
     ${campDe(j) === 'lui' || session!.joueur === null ? `<span class="compte-main" data-info="Cartes en main.">${r.tailleMain} carte${r.tailleMain > 1 ? 's' : ''}</span>` : ''}
@@ -1718,6 +1720,7 @@ function chercherGain(code: string, essai = 0): void {
 }
 
 function gainDe(code: string): string | null {
+  if (message?.ordinateur) return 'Partie contre l\'ordinateur : elle ne rapporte pas d\'écus pour l\'instant.';
   if (gainFin?.code !== code) { gainFin = { code, texte: null }; chercherGain(code); }
   return gainFin.texte;
 }
@@ -1983,7 +1986,7 @@ function rendreDernieresActions(): string {
 // ---------------------------------------------------------------- discussion (étape 7)
 
 /** La discussion existe dans les parties en ligne (pas « Jouer seul »). */
-const avecDiscussion = () => !!session && !session.local;
+const avecDiscussion = () => !!session && !session.local && !message?.ordinateur;
 
 /** Lignes reçues : toutes dans un message initial, sinon les nouvelles ; une ligne de l'adversaire s'annonce. */
 function recevoirDiscussion(m: Message): void {
@@ -4057,6 +4060,11 @@ async function ouvrir(code: string): Promise<void> {
 brancherMiseEnRelation({
   rerendre: () => { if (!session) rendre(); },
   // Partie trouvée : droit au plateau (placement des Empereurs), sans passer par le salon.
+  ouvrirPartie: (s) => { allerA('menu'); salonOuvert = false; salonAuRetour = false; journal.length = 0; actualiserParties(); connecter(s); },
+});
+// Partie contre l'ordinateur : droit au plateau, elle aussi.
+brancherOrdinateur({
+  rerendre: () => { if (!session) rendre(); },
   ouvrirPartie: (s) => { allerA('menu'); salonOuvert = false; salonAuRetour = false; journal.length = 0; actualiserParties(); connecter(s); },
 });
 

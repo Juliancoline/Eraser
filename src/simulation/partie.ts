@@ -22,7 +22,7 @@ import {
 } from '../moteur/partie.ts';
 import { DECKS, ErreurRegle } from '../moteur/types.ts';
 import type { Action, Batiment, Case, Deck, DeckConstruit, Etat, IdJoueur, Modele, Pion } from '../moteur/types.ts';
-import { creerAlea } from './commun.ts';
+import { cartesAuMulligan, creerAlea } from './commun.ts';
 
 export interface OptionsPartieIA {
   graine: number;
@@ -299,7 +299,7 @@ function candidats(e: Etat, j: IdJoueur, ctx: Contexte): Action[] {
 
 // ---------------------------------------------------------------- une action
 
-function prochaineAction(e: Etat, j: IdJoueur, ctx: Contexte): Action {
+export function prochaineAction(e: Etat, j: IdJoueur, ctx: Contexte): Action {
   const mesDecks = ctx.decks[j];
   const r = e.joueurs[j];
   if (e.decision) return { type: 'choisir', joueur: j, option: e.decision.options.length > 1 ? meilleurChoix(copieDEssai(e), j, ctx, 1).option : 0 };
@@ -324,9 +324,7 @@ function prochaineAction(e: Etat, j: IdJoueur, ctx: Contexte): Action {
     return { type: 'defausser', joueur: j, cartes: tri.slice(0, Math.max(0, r.main.length - e.options.tailleMainMax)).map((c) => c.uid) };
   }
   if (e.construits.mulligan[j]) {
-    // Mulligan : les cartes trop chères pour les premiers tours (plus de 4 en tout) retournent dans le deck.
-    const chere = (id: string) => { const m = MODELES.get(id)!; return m.coutDollars + Object.values(m.coutFaveurs).reduce<number>((t, v) => t + (typeof v === 'number' ? v : 2), 0) > 4; };
-    return { type: 'mulligan', joueur: j, cartes: r.main.filter((c) => chere(c.modele)).map((c) => c.uid) };
+    return { type: 'mulligan', joueur: j, cartes: cartesAuMulligan(r.main).map((c) => c.uid) };
   }
   if (e.phase === 'pioche' || piocheARester(e)) return { type: 'piocher', joueur: j };
   if (ctx.essais >= ESSAIS_PAR_TOUR) return { type: 'passer', joueur: j };
@@ -341,6 +339,11 @@ function prochaineAction(e: Etat, j: IdJoueur, ctx: Contexte): Action {
 }
 
 // ---------------------------------------------------------------- une partie
+
+/** Contexte de cette IA pour deux decks (comparaison avec l'adversaire « Ordinateur », src/ia/ia.ts). Remettre `essais` à 0 à chaque tour. */
+export function contexteIA(decks: [DeckConstruit, DeckConstruit], graine: number): Contexte {
+  return { decks: [divinitesDuDeck(decks[0]), divinitesDuDeck(decks[1])], alea: creerAlea(graine * 7919 + 101), essais: 0 };
+}
 
 export function jouerPartieIA(o: OptionsPartieIA): ResultatPartieIA {
   const toursMax = o.toursMax ?? TOURS_MAX;

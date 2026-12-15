@@ -27,6 +27,7 @@ import { Comptes } from './comptes.ts';
 import { FileAttente } from './file-attente.ts';
 import { Profils } from './profils.ts';
 import { expediteurJournal, expediteurResend } from './courriel.ts';
+import { PenseurFils } from './ordinateur.ts';
 import { Parties } from './parties.ts';
 import { StockageBase } from './stockage.ts';
 
@@ -51,6 +52,9 @@ const decks = new DecksJoueurs(sql, collections);
 const sauvegardes = new Sauvegardes(sql);
 const boutique = new Boutique(sql, collections);
 const profils = new Profils(sql);
+// L'Ordinateur réfléchit dans des fils à part (src/serveur/ordinateur.ts).
+const penseur = new PenseurFils();
+parties.brancherOrdinateur(penseur);
 const file = new FileAttente(parties);
 file.demarrer();
 // Fin d'une partie : son résultat pour le profil des joueurs, puis leurs gains (l'un n'empêche pas l'autre).
@@ -75,6 +79,7 @@ async function arreter(signal: string): Promise<void> {
   serveur.closeAllConnections();
   try {
     await parties.vider();
+    await penseur.fermer();
     await sql.fermer();
   } finally {
     process.exit(0);

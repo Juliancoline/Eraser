@@ -21,7 +21,7 @@ export interface DonneesSeul { graine: number; options: Partial<OptionsRegles>; 
 export interface PointSeul { id: number; nom: string; date: string; actions: number }
 
 /** Une partie en ligne du compte, pas encore finie (PartieDuCompte de src/serveur/parties.ts). */
-export interface PartieEnCours { code: string; jeton: string; joueur: IdJoueur; adversaire: string | null; commencee: boolean; tour: number; creeeLe: string }
+export interface PartieEnCours { code: string; jeton: string; joueur: IdJoueur; adversaire: string | null; commencee: boolean; tour: number; creeeLe: string; ordinateur?: true }
 
 /** undefined : pas encore chargée ; null : le chargement a échoué. */
 let actuelle: MaCollection | null | undefined;

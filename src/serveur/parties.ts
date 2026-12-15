@@ -11,7 +11,9 @@ import type { ReglesEnLigne } from '../moteur/en-ligne.ts';
 import type { Bilan } from '../moteur/bilan.ts';
 import { MODE_BETA } from '../moteur/beta.ts';
 import { appliquer, creerPartie } from '../moteur/partie.ts';
-import { decksParDefaut, lireDeck } from '../moteur/decks-depart.ts';
+import { DECKS_DEPART, deckDepart, decksParDefaut, lireDeck } from '../moteur/decks-depart.ts';
+import { NIVEAUX, NOMS_NIVEAUX } from '../ia/ia.ts';
+import type { MemoireIA, Niveau } from '../ia/ia.ts';
 import { evenementsPour, vuePour } from '../moteur/vue.ts';
 import { ErreurRegle } from '../moteur/types.ts';
 import type { Action, DeckConstruit, Etat, Evenement, IdJoueur, OptionsRegles } from '../moteur/types.ts';
@@ -20,6 +22,7 @@ import type { Vue } from '../moteur/vue.ts';
 import { StockageFichiers } from './stockage.ts';
 import type { StockageParties } from './stockage.ts';
 import type { FinDePartie } from './boutique.ts';
+import type { Penseur } from './ordinateur.ts';
 
 /** Compte connecté qui occupe un siège (étape 3) : son pseudo est montré aux deux joueurs. */
 export interface JoueurCompte { id: number; pseudo: string }
@@ -45,6 +48,8 @@ export interface Message {
   trouvee?: true;
   /** Chrono imposé en cours : temps restant (ms) du joueur attendu, sur une limite de limite secondes. */
   chrono?: ChronoMessage;
+  /** Partie contre l'ordinateur : son siège et son niveau (son pseudo est dans pseudos). */
+  ordinateur?: { joueur: IdJoueur; niveau: Niveau };
   /** Discussion : toutes les lignes gardées dans un message initial, sinon les lignes nouvelles seulement. */
   chat?: LigneChat[];
 }
@@ -67,7 +72,7 @@ interface ChronoPartie {
 }
 
 /** Une partie en cours d'un compte, pour la reprendre de n'importe quel appareil. */
-export interface PartieDuCompte extends Siege { adversaire: string | null; commencee: boolean; tour: number; creeeLe: string }
+export interface PartieDuCompte extends Siege { adversaire: string | null; commencee: boolean; tour: number; creeeLe: string; ordinateur?: true }
 
 /** Siège d'un joueur : ce que renvoient creer, rejoindre et revanche. */
 export interface Siege { code: string; jeton: string; joueur: IdJoueur }
@@ -100,6 +105,12 @@ interface Partie {
   chrono: ChronoPartie | null;
   /** Tours de suite que chaque joueur a laissé finir par le chrono. */
   manques: [number, number];
+  /** Partie contre l'ordinateur : son siège, son niveau et la graine de son hasard (sauvegardés). */
+  ordinateur: { joueur: IdJoueur; niveau: Niveau; graine: number } | null;
+  /** Pas sauvegardés : le reste du plan de son tour, et s'il réfléchit en ce moment (et depuis combien d'échecs). */
+  memoire?: MemoireIA | null;
+  pense?: boolean;
+  echecs?: number;
   /** Pas sauvegardés : la minuterie du chrono, et l'heure des derniers messages de chaque joueur (limite par minute). */
   minuterie?: ReturnType<typeof setTimeout>;
   envois: [number[], number[]];
@@ -174,6 +185,13 @@ function avecMode(anciennes: Partial<OptionsRegles>, nouvelles: OptionsReglables
   return fusion;
 }
 
+/** L'Ordinateur d'une partie sauvegardée (null si ce n'en est pas une, ou s'il est illisible). */
+function lireOrdinateur(o: unknown): Partie['ordinateur'] {
+  const x = o as Partie['ordinateur'];
+  if (!x || (x.joueur !== 0 && x.joueur !== 1) || !NIVEAUX.includes(x.niveau) || typeof x.graine !== 'number') return null;
+  return { joueur: x.joueur, niveau: x.niveau, graine: x.graine };
+}
+
 export class Parties {
   private readonly parties = new Map<string, Partie>();
   private readonly stockage: StockageParties | null;
@@ -217,7 +235,7 @@ export class Parties {
         code: d.code, etat: d.etat, jetons: d.jetons, comptes: d.comptes ?? [null, null], creeeLe: d.creeeLe, abonnes: new Set(), evenements,
         noms: d.noms ?? {}, bilan, revanche: d.revanche ?? null, trouvee: !!d.trouvee, chat: d.chat ?? [],
         // Après un redémarrage, le joueur attendu repart d'un temps plein (il a pu perdre la connexion).
-        chrono: null, manques: d.manques ?? [0, 0], envois: [[], []],
+        chrono: null, manques: d.manques ?? [0, 0], envois: [[], []], ordinateur: lireOrdinateur(d.ordinateur),
       });
       this.armer(this.parties.get(d.code)!);
     } catch (err) {
@@ -263,6 +281,7 @@ export class Parties {
       chrono: null,
       manques: [0, 0],
       envois: [[], []],
+      ordinateur: null,
     };
     this.parties.set(code, partie);
     this.sauver(partie);
@@ -306,6 +325,76 @@ export class Parties {
     return [premier, second];
   }
 
+  /**
+   * Partie contre l'ordinateur (demande de Julian du 15/12/2026) : le joueur prend le siège 0 avec son deck,
+   * l'Ordinateur le siège 1 avec un deck de départ tiré au hasard (ou celui donné). Pas de salon, pas de chrono ; elle
+   * ne rapporte pas d'écus et ne compte pas dans le profil (le siège de l'Ordinateur n'a pas de compte).
+   */
+  creerContreOrdinateur(deck: DeckConstruit, compte: JoueurCompte, niveau: unknown, beta = false, deckOrdinateur?: DeckConstruit): Siege {
+    if (!NIVEAUX.includes(niveau as Niveau)) throw new ErreurAcces(400, `Niveau inconnu : ${String(niveau)}.`);
+    const sien = deckOrdinateur ?? deckDepart(DECKS_DEPART[randomInt(DECKS_DEPART.length)]!.id);
+    const siege = this.creer({ bacASable: false, decksConstruits: [deck, sien], ...(beta ? { modeJeu: 'beta' as const } : {}) }, undefined, compte);
+    const p = this.partie(siege.code);
+    p.jetons[1] = randomBytes(24).toString('hex');
+    p.ordinateur = { joueur: 1, niveau: niveau as Niveau, graine: randomInt(2 ** 31) };
+    this.sauver(p);
+    this.relancer(p);
+    return siege;
+  }
+
+  /** Penseur de l'Ordinateur (des fils à part en service, direct dans les tests) ; sans lui, l'Ordinateur ne joue pas. */
+  private penseur: Penseur | null = null;
+
+  /** Branche le penseur de l'Ordinateur ; les parties rechargées où c'est à lui de jouer reprennent aussitôt. */
+  brancherOrdinateur(penseur: Penseur): void {
+    this.penseur = penseur;
+    for (const p of this.parties.values()) this.relancer(p);
+  }
+  /** Temps minimal entre deux actions de l'Ordinateur (ms), pour que le joueur voie chacune jouer. */
+  delaiOrdinateur = 900;
+
+  /** S'il revient à l'Ordinateur de jouer, il réfléchit, puis joue (une action à la fois ; relancé après chacune). */
+  private relancer(p: Partie): void {
+    const o = p.ordinateur;
+    if (!o || !this.penseur || p.pense || p.etat.resultat) return;
+    const a = attente(p.etat);
+    if (!a || a.joueur !== o.joueur) return;
+    p.pense = true;
+    const longueur = p.etat.historique.length;
+    const debut = Date.now();
+    const jouer = (action: Action | null, memoire: MemoireIA | null) => {
+      p.pense = false;
+      // La partie a changé pendant la réflexion (abandon, partie oubliée) : on recommence sur la position du moment.
+      if (this.parties.get(p.code) !== p || p.etat.resultat) return;
+      if (p.etat.historique.length !== longueur) { p.memoire = null; this.relancer(p); return; }
+      let r: Resolution | null = null;
+      if (action) {
+        try { r = appliquer(p.etat, { ...action, joueur: o.joueur } as Action); } catch (err) {
+          if (!(err instanceof ErreurRegle)) throw err;
+          console.error(`Ordinateur (${p.code}) : action refusée, ${err.message}`, JSON.stringify(action));
+        }
+      }
+      p.memoire = r ? memoire : null;
+      // Une action refusée (ou une réflexion en échec) : le serveur joue l'action la plus simple, comme le chrono.
+      if (!r) {
+        p.echecs = (p.echecs ?? 0) + 1;
+        r = forcer(p.etat, (n) => randomInt(n));
+        if (!r || p.echecs > 20) { console.error(`Ordinateur (${p.code}) : bloqué.`); return; }
+      } else p.echecs = 0;
+      this.enregistrer(p, r);
+    };
+    this.penseur.penser(p.etat, o.joueur, { niveau: o.niveau, graine: o.graine, memoire: p.memoire ?? null }).then(
+      (reflexion) => {
+        const t = setTimeout(() => jouer(reflexion.action, reflexion.memoire), Math.max(0, this.delaiOrdinateur - (Date.now() - debut)));
+        (t as { unref?: () => void }).unref?.();
+      },
+      (err) => {
+        console.error(`Ordinateur (${p.code}) :`, err);
+        jouer(null, null);
+      },
+    );
+  }
+
   /** Les parties pas encore terminées où ce compte a un siège, les plus récentes d'abord (menu « Reprendre »). */
   miennes(compteId: number): PartieDuCompte[] {
     const liste: PartieDuCompte[] = [];
@@ -313,8 +402,9 @@ export class Parties {
       const joueur = p.comptes.findIndex((c) => c?.id === compteId);
       if (joueur < 0 || !p.jetons[joueur] || p.etat.resultat) continue;
       liste.push({
-        code: p.code, jeton: p.jetons[joueur]!, joueur: joueur as IdJoueur, adversaire: p.comptes[joueur === 0 ? 1 : 0]?.pseudo ?? null,
-        commencee: p.etat.historique.length > 0 || p.trouvee, tour: p.etat.tour, creeeLe: p.creeeLe,
+        code: p.code, jeton: p.jetons[joueur]!, joueur: joueur as IdJoueur, adversaire: this.pseudos(p)[joueur === 0 ? 1 : 0],
+        commencee: p.etat.historique.length > 0 || p.trouvee || !!p.ordinateur, tour: p.etat.tour, creeeLe: p.creeeLe,
+        ...(p.ordinateur ? { ordinateur: true as const } : {}),
       });
     }
     return liste.sort((a, b) => b.creeeLe.localeCompare(a.creeeLe));
@@ -372,6 +462,7 @@ export class Parties {
     this.armer(p);
     this.sauver(p);
     this.diffuser(p, r.evenements);
+    this.relancer(p);
   }
 
   /** Règles de la file, du chrono et de la discussion (data/en-ligne.json ; remplaçables dans les tests). */
@@ -490,7 +581,7 @@ export class Parties {
   regler(code: string, jeton: string, options: unknown): void {
     const p = this.partie(code);
     if (this.joueurDe(code, jeton) !== 0) throw new ErreurAcces(403, 'Seul le créateur de la partie peut en régler les options.');
-    if (p.trouvee) throw new ErreurAcces(403, 'Les options d\'une partie trouvée par la file d\'attente sont fixes.');
+    if (p.trouvee || p.ordinateur) throw new ErreurAcces(403, 'Les options de cette partie sont fixes.');
     if (p.etat.historique.length) throw new ErreurAcces(400, 'La partie a commencé : ses options ne peuvent plus changer.');
     if (typeof options !== 'object' || options === null || Array.isArray(options)) throw new ErreurAcces(400, 'Options requises.');
     this.recreer(p, lireOptionsReglables(options));
@@ -506,7 +597,7 @@ export class Parties {
     const p = this.partie(code);
     const joueur = this.joueurDe(code, jeton);
     if (joueur === null) throw new ErreurAcces(403, 'Jeton requis.');
-    if (p.trouvee) throw new ErreurAcces(403, 'Les decks d\'une partie trouvée par la file d\'attente sont fixes.');
+    if (p.trouvee || p.ordinateur) throw new ErreurAcces(403, 'Les decks de cette partie sont fixes.');
     if (p.etat.historique.length) throw new ErreurAcces(400, 'La partie a commencé : les decks ne peuvent plus changer.');
     this.recreer(p, { decksConstruits: this.avecDeck(p, joueur, deck) });
     this.sauver(p);
@@ -550,6 +641,18 @@ export class Parties {
     if (!p.etat.resultat) throw new ErreurAcces(400, 'La partie n\'est pas terminée.');
     const deja = p.revanche?.sieges[joueur];
     if (deja) return deja;
+    if (p.ordinateur) {
+      // Contre l'ordinateur : une nouvelle partie, même niveau, mêmes decks et même mode.
+      const decks = p.etat.options.decksConstruits ?? decksParDefaut();
+      const humain = joueur;
+      if (!p.comptes[humain]) throw new ErreurAcces(403, 'Connectez-vous d\'abord.');
+      const siege = this.creerContreOrdinateur(decks[humain], p.comptes[humain]!, p.ordinateur.niveau, p.etat.options.modeJeu === 'beta', decks[p.ordinateur.joueur]);
+      p.revanche = { code: siege.code, sieges: [null, null] };
+      p.revanche.sieges[humain] = siege;
+      this.sauver(p);
+      this.diffuser(p, []);
+      return siege;
+    }
     if (!p.revanche) {
       // Chacun garde son deck : celui qui demande la revanche le premier prend le siège 0.
       const anciens = p.etat.options.decksConstruits ?? decksParDefaut();
@@ -589,15 +692,23 @@ export class Parties {
   private message(p: Partie, joueur: IdJoueur | null, evenements: Evenement[]): Message {
     const connectes: [boolean, boolean] = [false, false];
     for (const a of p.abonnes) if (a.joueur !== null) connectes[a.joueur] = true;
+    if (p.ordinateur) connectes[p.ordinateur.joueur] = true;
     return {
       vue: vuePour(p.etat, joueur), evenements, sieges: [p.jetons[0] !== null, p.jetons[1] !== null], connectes, code: p.code,
       bilan: p.bilan, ...(p.revanche ? { revanche: p.revanche.code } : {}),
-      pseudos: [p.comptes[0]?.pseudo ?? null, p.comptes[1]?.pseudo ?? null],
+      pseudos: this.pseudos(p),
       ...(p.trouvee ? { trouvee: true as const } : {}),
+      ...(p.ordinateur ? { ordinateur: { joueur: p.ordinateur.joueur, niveau: p.ordinateur.niveau } } : {}),
       ...(p.chrono ? { chrono: {
         restant: Math.max(0, p.chrono.fin - Date.now()), limite: p.chrono.limite, joueur: p.chrono.joueur, genre: p.chrono.genre, adverse: p.chrono.adverse,
       } } : {}),
     };
+  }
+
+  /** Pseudo de chaque siège : celui de son compte, ou « Ordinateur (Normal) ». */
+  private pseudos(p: Partie): [string | null, string | null] {
+    const nom = (j: IdJoueur) => (p.ordinateur?.joueur === j ? `Ordinateur (${NOMS_NIVEAUX[p.ordinateur.niveau]})` : p.comptes[j]?.pseudo ?? null);
+    return [nom(0), nom(1)];
   }
 
   private diffuser(p: Partie, evenements: Evenement[]): void {
@@ -607,7 +718,7 @@ export class Parties {
   private sauver(p: Partie): void {
     this.stockage?.ecrire(p.code, {
       code: p.code, creeeLe: p.creeeLe, jetons: p.jetons, comptes: p.comptes, etat: p.etat, evenements: p.evenements, noms: p.noms, bilan: p.bilan,
-      revanche: p.revanche, trouvee: p.trouvee, chat: p.chat, manques: p.manques,
+      revanche: p.revanche, trouvee: p.trouvee, chat: p.chat, manques: p.manques, ordinateur: p.ordinateur,
     });
   }
 }
