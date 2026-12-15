@@ -97,7 +97,7 @@ function butDuJeu(o: ReglesLivret): ChapitreLivret {
       p('Chaque joueur a deux Empereurs : le vrai et le <b>Faux-Empereur</b>, un leurre identique en tout. Vous seul savez lequel des vôtres est le vrai. Le joueur qui élimine le <b>vrai Empereur adverse</b> gagne la partie. Éliminer le Faux-Empereur ne change rien.'),
       note(phraseDoubleMort(o)),
       titre('Votre deck'),
-      p(`Votre deck compte ${o.tailleDeck.min === o.tailleDeck.max ? o.tailleDeck.min : `de ${o.tailleDeck.min} à ${o.tailleDeck.max}`} cartes, avec au plus ${pl(o.exemplairesParRarete.Commun ?? 3, 'exemplaire')} d'une carte commune, ${o.exemplairesParRarete.Rare ?? 2} d'une rare et ${o.exemplairesParRarete['Épique'] ?? 1} d'une épique.${o.faveurDiviniteParTour ? ` La <b>divinité</b> de votre deck vous donne ${pl(o.faveurDiviniteParTour, 'faveur')} au début de chacun de vos tours.` : ''} Vous choisissez aussi l'<b>Empereur</b> de votre deck, parmi ceux que vous possédez : une carte à part, hors des ${o.tailleDeck.max} cartes (voir « Les Empereurs »).`),
+      p(`Votre deck compte ${o.tailleDeck.min === o.tailleDeck.max ? o.tailleDeck.min : `de ${o.tailleDeck.min} à ${o.tailleDeck.max}`} cartes, avec au plus ${pl(o.exemplairesParRarete.Commun ?? 3, 'exemplaire')} d'une carte commune, ${o.exemplairesParRarete.Rare ?? 2} d'une rare et ${o.exemplairesParRarete['Épique'] ?? 1} d'une épique. Vous choisissez aussi l'<b>Empereur</b> de votre deck, parmi ceux que vous possédez : une carte à part, hors des ${o.tailleDeck.max} cartes (voir « Les Empereurs »).${o.faveurDiviniteParTour ? ` Il vous donne ${pl(o.faveurDiviniteParTour, 'faveur')} de sa divinité au début de chacun de vos tours.` : ''}`),
       p('Les cartes viennent de quatre divinités, chacune avec son style de jeu :'),
       tableau(['Divinité', 'Style de jeu'],
         [NOMS_DECKS.khim_tay, 'Contrôle : vision, défausse, cimetière'],
@@ -157,7 +157,7 @@ function deroulement(o: ReglesLivret): ChapitreLivret {
       titre('Début du tour'),
       liste(
         o.faveurDiviniteParTour
-          ? `Vous gagnez <b>${dollars(o.gainParTour)}</b> et <b>${pl(o.faveurDiviniteParTour, 'faveur')}</b> de la divinité de votre deck.`
+          ? `Vous gagnez <b>${dollars(o.gainParTour)}</b> et <b>${pl(o.faveurDiviniteParTour, 'faveur')}</b> de la divinité de votre Empereur.`
           : `Vous gagnez <b>${dollars(o.gainParTour)}</b>.`,
         'Les passifs « au début de votre tour » se déclenchent : production des bâtiments, capacité de votre Empereur, etc.',
       ),
@@ -193,7 +193,7 @@ function piocheEtRessources(o: ReglesLivret): ChapitreLivret {
       titre('Les deux ressources'),
       tableau(['Ressource', 'Vous en gagnez', 'Elle paie'],
         ['Pièces d\'Or (PO)', `+${o.gainParTour} au début de chaque tour ; bâtiments`, 'Bâtiments, améliorations, cartes universelles'],
-        ['Faveurs', o.faveurDiviniteParTour ? `+${o.faveurDiviniteParTour} de la divinité de votre deck au début de chaque tour ; bâtiments` : 'Bâtiments, certains Empereurs, effets des cartes', 'Cartes des quatre divinités']),
+        ['Faveurs', o.faveurDiviniteParTour ? `+${o.faveurDiviniteParTour} de la divinité de votre Empereur au début de chaque tour ; bâtiments, certains Empereurs, effets des cartes` : 'Bâtiments, certains Empereurs, effets des cartes', 'Cartes des quatre divinités']),
       p(`Il existe une sorte de faveurs par divinité, chacune de sa couleur : faveurs ${NOMS_DECKS.khim_tay} ${SPHERE('khim_tay')} (violettes), ${NOMS_DECKS.hera} ${SPHERE('hera')} (rouges), ${NOMS_DECKS.filitus} ${SPHERE('filitus')} (vertes) et ${NOMS_DECKS.renanda} ${SPHERE('renanda')} (bleues). Une carte se paie avec les faveurs de sa divinité ; une carte de plusieurs divinités, avec les faveurs de chacune.`),
       note(`Sur le texte des cartes, une faveur s'écrit par sa sphère : « payez 2 ${SPHERE('hera')} » veut dire « payez 2 faveurs ${NOMS_DECKS.hera} ». La sphère aux quatre couleurs ${SPHERE('choix')} désigne des faveurs au choix, toutes de la même divinité, choisie quand vous les gagnez.`),
       p("Les PO et les faveurs non dépensées se conservent d'un tour à l'autre, sans plafond."),

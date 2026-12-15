@@ -157,7 +157,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
     }
     if (d.empereur && !carte(d.empereur)?.empereur) erreurs.push(`Empereur « ${d.empereur} » introuvable`);
     else if (!d.empereur) avis.push('pas d\'Empereur choisi : le jeu lui donne le premier Empereur de sa divinité, à choisir');
-    // Depuis le 13/12/2026, la divinité ne donne plus de faveur : seuls les bâtiments, les cartes et l'Empereur en donnent.
+    // La faveur du début du tour vient de l'Empereur (rétablie le 15/12/2026) ; le reste, des bâtiments et des cartes.
     const faveurs = [...fav].map(([famille, v]) => ({ famille, ...v })).filter((f) => f.cartes > 0 || f.producteurs > 0);
     for (const f of faveurs) {
       if (f.cartes > 0 && f.producteurs === 0) {
@@ -276,7 +276,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
             ${champ('nom', 'Nom du deck', 1)}
             <div class="champ large"><label class="etiquette" for="d-empereur">Empereur (hors des 40 cartes ; le Faux-Empereur en est la copie)</label>
               <select id="d-empereur" data-empereur-choix="1"><option value=""${d.empereur ? '' : ' selected'}>— à choisir —</option>${empereurs().map((c) => `<option value="${echapper(c.id)}"${d.empereur === c.id ? ' selected' : ''}>${echapper(c.nom)}</option>`).join('')}</select></div>
-            <div class="champ large"><span class="etiquette">Divinité (couleur du deck et dos des cartes ; elle ne donne plus de faveur)</span>
+            <div class="champ large"><span class="etiquette">Divinité (couleur du deck et dos des cartes ; la faveur du début du tour vient de l'Empereur)</span>
               <span class="cases-decks">${DIVINITES.map((x) => `<label class="deck-${x.famille}"><input type="radio" name="divinite" data-divinite="${x.famille}"${d.divinite === x.famille ? ' checked' : ''}> ${x.nom}</label>`).join('')}</span></div>
             ${champ('archetype', 'Archétype', 1)}
             ${champ('description', 'Description', 3)}

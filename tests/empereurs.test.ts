@@ -24,8 +24,10 @@ afterAll(() => { (MODELES as Map<string, Modele>).delete(ESSAI); });
 
 const deck = (id: string, empereur?: string): DeckConstruit => ({ ...deckDepart(id), ...(empereur ? { empereur } : {}) });
 
+// Sans la faveur de la divinité de l'Empereur au début du tour (rétablie le 15/12/2026) : ces tests comptent les
+// faveurs que donnent les capacités des Empereurs, seules.
 function partie(empereurs: [string?, string?] = [], options: Partial<OptionsRegles> = {}): Etat {
-  return creerPartie({ graine: 5, options: { decksConstruits: [deck('depart-khim-tay', empereurs[0]), deck('depart-hera', empereurs[1])], premierJoueur: 0, ...options } });
+  return creerPartie({ graine: 5, options: { decksConstruits: [deck('depart-khim-tay', empereurs[0]), deck('depart-hera', empereurs[1])], premierJoueur: 0, faveurDiviniteParTour: 0, ...options } });
 }
 
 /** Empereurs placés (vrai en colonne 3, faux en colonne 4) et mains gardées : tour 1 du joueur 1. */

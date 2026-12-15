@@ -4,7 +4,7 @@
 import { JETONS, MODELES } from './cartes.ts';
 import { candidats, lireSelecteur, pionDe, batimentDe } from './selection.ts';
 import type { Origine } from './selection.ts';
-import type { Batiment, Brique, Capacite, Carte, Etat, Evenement, IdJoueur, MotCle, Mouvement, Pion } from './types.ts';
+import type { Batiment, Brique, Capacite, Carte, Deck, Etat, Evenement, IdJoueur, MotCle, Mouvement, Pion } from './types.ts';
 
 /** Capacités en vigueur d'un pion ou d'un bâtiment : celles de sa carte (sauf Silence) et celles données par un effet. */
 export function capacitesDe(e: Etat, o: Pion | Batiment): Capacite[] {
@@ -305,4 +305,14 @@ export function cacheA(e: Etat, p: Pion, j: IdJoueur): boolean {
 /** Un pion non Corrompu sur une case infectée ne peut être ni soigné ni gagner de PV (option infectionEmpecheSoins). */
 export function soinsBloques(e: Etat, p: Pion): boolean {
   return !!e.options.infectionEmpecheSoins && !p.types.includes('Corrompu') && e.casesInfectees.some((c) => surCase(p, c));
+}
+
+/**
+ * Divinité de la faveur du début du tour (option faveurDiviniteParTour, rétablie le 15/12/2026 par Julian : « la
+ * couleur de l'Empereur produit 1 au début du tour ») : celle de l'Empereur du joueur ; sinon (Empereur sans divinité,
+ * ou partie d'avant les Empereurs-cartes), celle de son deck.
+ */
+export function diviniteFaveur(c: { divinites: readonly (Deck | null)[]; empereurs?: readonly string[] }, j: IdJoueur): Deck | null {
+  const d = c.empereurs?.[j] ? MODELES.get(c.empereurs[j])?.deck : undefined;
+  return d && d !== 'universelles' ? d : c.divinites[j];
 }

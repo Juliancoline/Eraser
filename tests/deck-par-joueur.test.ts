@@ -127,16 +127,10 @@ describe('Decks construits', () => {
     erreur(e, { type: 'mulligan', joueur: 1, cartes: [rendues[0]] }, /pas dans votre main/);
   });
 
-  it('plus de faveur de la divinité au début du tour (13/12/2026) : seuls les PO arrivent', () => {
-    const e = partieCommencee();
+  it('faveur de la divinité de l\'Empereur au début du tour (rétablie le 15/12/2026) ; la pioche n\'en donne pas', () => {
+    let e = partieCommencee();
     expect(e).toMatchObject({ phase: 'jeu', tour: 1, joueurActif: 0 });
-    expect(e.joueurs[0].faveurs).toEqual({ khim_tay: 0, hera: 0, filitus: 0, renanda: 0 });
-    expect(e.joueurs[0].dollars).toBe(3);
-  });
-
-  it('option faveurDiviniteParTour (parties d\'avant le 13/12/2026) : la divinité du deck donne 1 faveur ; la pioche n\'en donne pas', () => {
-    let e = partieCommencee({ faveurDiviniteParTour: 1 });
-    expect(e).toMatchObject({ phase: 'jeu', tour: 1, joueurActif: 0 });
+    // Sans Empereur choisi, chaque deck a celui de sa divinité : Khim Tay pour le joueur 1, Héra pour le joueur 2.
     expect(e.joueurs[0].faveurs).toEqual({ khim_tay: 1, hera: 0, filitus: 0, renanda: 0 });
     expect(e.joueurs[0].dollars).toBe(3);
     expect(e.joueurs[1].faveurs.hera).toBe(0);
@@ -145,6 +139,21 @@ describe('Decks construits', () => {
     e.joueurs[0].main = [];
     e = jouer(e, { type: 'passer', joueur: 0 });
     expect(e.joueurs[1].faveurs.hera).toBe(1);
+  });
+
+  it('la faveur suit la divinité de l\'Empereur, pas celle du deck', () => {
+    const empereurHera = [...MODELES.values()].find((m) => m.empereur && m.deck === 'hera')!.id;
+    const e = jouer(jouer(creerPartie({ graine: 3, options: { decksConstruits: [{ ...DECK_A, empereur: empereurHera }, DECK_B], premierJoueur: 0 } }),
+      { type: 'placer_empereurs', joueur: 0, vrai: { x: 3, y: 0 }, faux: { x: 4, y: 0 } },
+      { type: 'placer_empereurs', joueur: 1, vrai: { x: 3, y: 7 }, faux: { x: 4, y: 7 } }),
+      { type: 'mulligan', joueur: 0, cartes: [] }, { type: 'mulligan', joueur: 1, cartes: [] });
+    expect(e.joueurs[0].faveurs).toEqual({ khim_tay: 0, hera: 1, filitus: 0, renanda: 0 });
+  });
+
+  it('option faveurDiviniteParTour à 0 (parties du 13/12/2026 au 15/12/2026) : seuls les PO arrivent', () => {
+    const e = partieCommencee({ faveurDiviniteParTour: 0 });
+    expect(e.joueurs[0].faveurs).toEqual({ khim_tay: 0, hera: 0, filitus: 0, renanda: 0 });
+    expect(e.joueurs[0].dollars).toBe(3);
   });
 
   it('deck vide : fatigue, chacun de ses Empereurs subit 1 dégât au début de son tour', () => {

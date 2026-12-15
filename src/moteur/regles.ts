@@ -62,8 +62,9 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   // 40 cartes exactement (décision de Julian du 15/12/2026) ; 60 du 13/12/2026 au 15/12/2026, de 60 à 80 auparavant.
   tailleDeck: { min: 40, max: 40 },
   exemplairesParRarete: { Commun: 3, Rare: 2, 'Épique': 1 },
-  // Plus de faveur de la divinité du deck (demande de Julian du 13/12/2026) : les Empereurs la remplaceront.
-  faveurDiviniteParTour: 0,
+  // 1 faveur de la divinité de l'Empereur au début du tour (rétablie par Julian le 15/12/2026, diviniteFaveur de
+  // derive.ts) ; 0 du 13/12/2026 au 15/12/2026 (les parties créées entre-temps gardent 0 dans leurs options).
+  faveurDiviniteParTour: 1,
   // Dégâts de la fatigue : data/lexique.json (onglet « Mots-clés et effets » de l'atelier).
   fatigue: valeurEffet('fatigue', 'degats', 1),
 };

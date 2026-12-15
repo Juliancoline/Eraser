@@ -3,7 +3,7 @@
 
 import { JETONS, MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
 import { adversaire, casesDeploiement, casesDu, casesPortee, colonnesBatimentsAPortee, dansPlateau, dansZoneDeploiement, destinations, estDetruite, LARGEUR, malInvocation, pionEn, TAILLE } from '../moteur/geometrie.ts';
-import { capacitesDe, deplacementsMax, limiteActifs } from '../moteur/derive.ts';
+import { capacitesDe, deplacementsMax, diviniteFaveur, limiteActifs } from '../moteur/derive.ts';
 import {
   appliquer, casesDePose, ciblesPossibles, colonnesLibres, coutCapacite, coutCarte, creerPartie, deplacementsPossibles, enPhase, joueurAttendu,
   cartesAPiocher, peutPayer, piocheARester, piocheAvantTout, raisonCarteInjouable, raisonNePeutPasActiver, raisonNePeutPasBouger,
@@ -1203,7 +1203,7 @@ function rendreRessources(v: Vue, j: IdJoueur): string {
     `<span class="ressource res-${cle}${n ? '' : ' vide'}" data-res="${cle}" data-info="${info}">${iconeRessource(cle, n)}</span>`;
   return `<span class="ressources">
       ${ressource('dollars', r.dollars, "Pièces d'Or (PO) : +1 au début de chaque tour ; paient les bâtiments et les cartes universelles.")}
-      ${DECKS.map((d) => ressource(d, r.faveurs[d], `Faveurs ${NOMS_DECKS[d]} : paient les cartes de ${NOMS_DECKS[d]}${v.options.faveurDiviniteParTour && v.construits.divinites[j] === d ? ` ; +${v.options.faveurDiviniteParTour} au début de chaque tour (divinité de ce deck)` : ''}.`)).join('')}
+      ${DECKS.map((d) => ressource(d, r.faveurs[d], `Faveurs ${NOMS_DECKS[d]} : paient les cartes de ${NOMS_DECKS[d]}${v.options.faveurDiviniteParTour && diviniteFaveur(v.construits, j) === d ? ` ; +${v.options.faveurDiviniteParTour} au début de chaque tour (divinité de l'Empereur)` : ''}.`)).join('')}
     </span>`;
 }
 

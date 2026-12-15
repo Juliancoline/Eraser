@@ -3,7 +3,7 @@
 import { MODELES } from '../moteur/cartes.ts';
 import { suivant } from '../moteur/hasard.ts';
 import { creerPartie } from '../moteur/partie.ts';
-import type { Carte, Etat } from '../moteur/types.ts';
+import type { Carte, Deck, Etat } from '../moteur/types.ts';
 
 /** Générateur aléatoire à graine propre à la simulation (le hasard de la partie reste celui de l'état). */
 export function creerAlea(graine: number): () => number {
@@ -24,14 +24,24 @@ export function partieDeSimulation(graine: number): Etat {
 }
 
 /**
- * Cartes qu'une IA rend au mulligan. Sans faveur au début du tour, tout part des bâtiments : une main sans bâtiment à
- * poser tout de suite ne jouerait rien et se remplirait jusqu'à détruire ses pioches. Elle ne garde alors que ses
- * 2 cartes les moins chères ; sinon, les cartes trop chères pour les premiers tours (plus de 4 en tout) repartent.
+ * Cartes qu'une IA rend au mulligan. Les faveurs viennent des bâtiments et, depuis le 15/12/2026, de 1 faveur de la
+ * divinité de l'Empereur par tour (`divinite`, null sans cette faveur). Avec un bâtiment à poser tout de suite, les
+ * cartes trop chères pour les premiers tours (plus de 4 en tout) repartent. Sans bâtiment mais avec la faveur de
+ * l'Empereur, repartent celles qu'elle ne paiera pas dans les 3 premiers tours (autre divinité, ou plus de 3 faveurs).
+ * Sans l'une ni l'autre, la main ne jouerait rien et se remplirait jusqu'à détruire ses pioches : elle ne garde que ses
+ * 2 cartes les moins chères.
  */
-export function cartesAuMulligan(main: readonly Carte[]): Carte[] {
+export function cartesAuMulligan(main: readonly Carte[], divinite: Deck | null = null): Carte[] {
   const cout = (id: string) => { const m = MODELES.get(id)!; return m.coutDollars + Object.values(m.coutFaveurs).reduce<number>((t, v) => t + (typeof v === 'number' ? v : 2), 0); };
   const producteur = (id: string) => { const m = MODELES.get(id)!; return m.categorie === 'Bâtiment' && m.coutDollars <= 3 && !Object.keys(m.coutFaveurs).length; };
   if (main.some((c) => producteur(c.modele))) return main.filter((c) => cout(c.modele) > 4);
+  if (divinite) {
+    const bientot = (id: string) => {
+      const m = MODELES.get(id)!;
+      return m.coutDollars <= 3 && Object.entries(m.coutFaveurs).every(([d, v]) => d === divinite && typeof v === 'number' && v <= 3);
+    };
+    return main.filter((c) => !bientot(c.modele));
+  }
   const gardees = new Set([...main].sort((a, b) => cout(a.modele) - cout(b.modele)).slice(0, 2).map((c) => c.uid));
   return main.filter((c) => !gardees.has(c.uid));
 }

@@ -22,7 +22,7 @@ import {
   piocheARester, raisonNePeutPasActiver,
 } from '../moteur/partie.ts';
 import { coutCarte, peutPayer } from '../moteur/effets.ts';
-import { tailleMainMaxDe } from '../moteur/derive.ts';
+import { diviniteFaveur, tailleMainMaxDe } from '../moteur/derive.ts';
 import { DECKS, ErreurRegle } from '../moteur/types.ts';
 import type { Action, Batiment, Case, Deck, Etat, IdJoueur, Modele, Pion } from '../moteur/types.ts';
 import { cartesAuMulligan, creerAlea } from '../simulation/commun.ts';
@@ -472,7 +472,7 @@ export function actionIA(e: Etat, j: IdJoueur, o: OptionsIA): { action: Action; 
     return { ...sans, action: { type: 'defausser', joueur: j, cartes: tri.slice(0, Math.max(0, r.main.length - tailleMainMaxDe(e, j))).map((c) => c.uid) } };
   }
   if (e.construits.mulligan[j]) {
-    return { ...sans, action: { type: 'mulligan', joueur: j, cartes: cartesAuMulligan(r.main).map((c) => c.uid) } };
+    return { ...sans, action: { type: 'mulligan', joueur: j, cartes: cartesAuMulligan(r.main, e.options.faveurDiviniteParTour > 0 ? diviniteFaveur(e.construits, j) : null).map((c) => c.uid) } };
   }
   if (e.phase === 'pioche' || piocheARester(e)) return { ...sans, action: { type: 'piocher', joueur: j } };
   if (e.joueurActif !== j) return { ...sans, action: { type: 'passer', joueur: j } };

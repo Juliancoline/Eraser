@@ -23,6 +23,7 @@ import {
 import { DECKS, ErreurRegle } from '../moteur/types.ts';
 import type { Action, Batiment, Case, Deck, DeckConstruit, Etat, IdJoueur, Modele, Pion } from '../moteur/types.ts';
 import { cartesAuMulligan, creerAlea } from './commun.ts';
+import { diviniteFaveur } from '../moteur/derive.ts';
 
 export interface OptionsPartieIA {
   graine: number;
@@ -324,7 +325,7 @@ export function prochaineAction(e: Etat, j: IdJoueur, ctx: Contexte): Action {
     return { type: 'defausser', joueur: j, cartes: tri.slice(0, Math.max(0, r.main.length - e.options.tailleMainMax)).map((c) => c.uid) };
   }
   if (e.construits.mulligan[j]) {
-    return { type: 'mulligan', joueur: j, cartes: cartesAuMulligan(r.main).map((c) => c.uid) };
+    return { type: 'mulligan', joueur: j, cartes: cartesAuMulligan(r.main, e.options.faveurDiviniteParTour > 0 ? diviniteFaveur(e.construits, j) : null).map((c) => c.uid) };
   }
   if (e.phase === 'pioche' || piocheARester(e)) return { type: 'piocher', joueur: j };
   if (ctx.essais >= ESSAIS_PAR_TOUR) return { type: 'passer', joueur: j };

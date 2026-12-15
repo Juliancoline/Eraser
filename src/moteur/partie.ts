@@ -5,7 +5,7 @@ import { bacASable } from './bac-a-sable.ts';
 import { infliger, resoudreAttaque } from './combat.ts';
 import { JETONS, MODELES, modele } from './cartes.ts';
 import { empereurParDefaut } from './decks-depart.ts';
-import { capacitesDe, deplacementsMax, immunise, limiteActifs, mainPleine, prendreEnMain, recalculer, tailleMainMaxDe } from './derive.ts';
+import { capacitesDe, deplacementsMax, diviniteFaveur, immunise, limiteActifs, mainPleine, prendreEnMain, recalculer, tailleMainMaxDe } from './derive.ts';
 import {
   apresPioche, aUnCoutRessources, casesTraversees, consommerReductions, coutCapacite, coutCarte, coutDe, creerPion, declencher, decksAutorises, entrerCases,
   expirer, lancer, payer, peutPayer, pionDepuisJeton, pionDepuisModele, pionEmpereur, repondre, resoudre, retoursEnMain, signalerDeplacementEmpereur,
@@ -417,16 +417,17 @@ function debutTour(e: Etat, j: IdJoueur): Evenement[] {
 }
 
 /**
- * Au début du tour : faveurs de la divinité du deck, puis fatigue si le deck est vide (dégâts ordinaires à chacun de
+ * Au début du tour : faveurs de la divinité de l'Empereur (diviniteFaveur), puis fatigue si le deck est vide (dégâts ordinaires à chacun de
  * ses Empereurs : Bouclier et Blindé s'appliquent, comme pour « perd 1 PV »).
  */
 function debutTourDeck(e: Etat, j: IdJoueur): Evenement[] {
   const c = e.construits;
   const evenements: Evenement[] = [];
   const n = e.options.faveurDiviniteParTour;
-  if (n > 0) {
-    e.joueurs[j].faveurs[c.divinites[j]] += n;
-    evenements.push({ type: 'gain', joueur: j, ressource: c.divinites[j], valeur: n });
+  const d = diviniteFaveur(c, j);
+  if (n > 0 && d) {
+    e.joueurs[j].faveurs[d] += n;
+    evenements.push({ type: 'gain', joueur: j, ressource: d, valeur: n });
   }
   if (c.piles[j].length === 0 && e.options.fatigue > 0) {
     for (const p of e.pions.filter((x) => x.empereur && x.proprietaire === j)) {

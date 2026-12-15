@@ -81,6 +81,15 @@ describe('Ordinateur : début de partie', () => {
     const batiment = [...MODELES.values()].find((m) => m.categorie === 'Bâtiment' && m.coutDollars === 1 && !Object.keys(m.coutFaveurs).length)!;
     expect(cartesAuMulligan([...sansBatiment.slice(0, 6), carte(batiment.id, 9)]).length).toBeLessThan(5);
   });
+
+  it('au mulligan, avec la faveur de l\'Empereur, une main sans bâtiment garde ce que cette faveur paiera vite', () => {
+    const carte = (modele: string, i: number) => ({ uid: `c${i}`, modele });
+    const pions = (d: string, bon: boolean) => [...MODELES.values()].filter((m) => m.deck === d && m.categorie === 'Pion' && m.coutDollars === 0
+      && Object.keys(m.coutFaveurs).length === 1 && (bon ? (m.coutFaveurs[d as 'hera'] as number) <= 2 : (m.coutFaveurs[d as 'hera'] as number) >= 5));
+    const main = [...pions('hera', true).slice(0, 3), ...pions('hera', false).slice(0, 2), ...pions('filitus', true).slice(0, 2)].map((m, i) => carte(m.id, i));
+    expect(main).toHaveLength(7);
+    expect(cartesAuMulligan(main, 'hera').map((c) => c.uid)).toEqual(['c3', 'c4', 'c5', 'c6']);
+  });
 });
 
 describe('Ordinateur : parties complètes', () => {
