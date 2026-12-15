@@ -35,7 +35,7 @@ export function bacASable(e: Etat, j: IdJoueur, ordre: OrdreBacASable): Evenemen
         return ev;
       }
       const c = ordre.case;
-      const largeur = m?.largeur ?? 1;
+      const largeur = m?.largeur ?? jeton?.largeur ?? 1;
       if (!c || !casesDu({ x: c.x, y: c.y, largeur }).every((d) => caseLibre(e, d.x, d.y))) throw new ErreurRegle('Choisissez une case libre du plateau.');
       let pion: Pion;
       if (jeton) pion = creerPion(e, pionDepuisJeton(jeton, ordre.pour, c));

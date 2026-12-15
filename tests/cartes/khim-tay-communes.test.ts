@@ -151,44 +151,52 @@ describe('Khim Tay : cartes communes', () => {
     expect(r.construits.piles[0][0]).not.toEqual(dessus);
   });
 
-  it('khim-tay-mur (Mur) : Ancré ; occupe 3 cases et se soigne de 1 PV à la fin du tour de son propriétaire', () => {
-    let e = positionVide('jeu');
+  it('khim-tay-mur (Voile noire) : Ancré, occupe 2 cases ; vos pions tirent à travers, et leur attaque inflige alors +2 dégâts', () => {
+    const e = positionVide('jeu');
     const { etat } = jouerCarte(e, 'khim-tay-mur', { case: { x: 2, y: 1 } });
     const mur = etat.pions.find((p) => p.modele === 'khim-tay-mur')!;
-    expect(mur).toMatchObject({ largeur: 3, pv: 10, atk: 0 });
-    expect(mur.motsCles).toContain('Ancré');
+    expect(mur).toMatchObject({ largeur: 2, pv: 3, atk: 0 });
+    expect(mur.motsCles).toEqual(['Ancré']);
     expect(mur.deplacement.cases).toBe(0);
-    // Les 3 cases (2,1), (3,1), (4,1) sont occupées.
+    // Les 2 cases (2,1) et (3,1) sont occupées.
     const pose = donnerCarte(etat, 0, 'khim-tay-archer');
     etat.joueurs[0].faveurs.khim_tay += 1;
-    for (const x of [2, 3, 4]) refus(etat, { type: 'jouer_carte', joueur: 0, carte: pose, case: { x, y: 1 } });
+    for (const x of [2, 3]) refus(etat, { type: 'jouer_carte', joueur: 0, carte: pose, case: { x, y: 1 } });
 
-    // Soin : à la fin du tour de son propriétaire seulement, sans dépasser ses PV de départ.
-    e = positionVide('combat');
-    const blesse = poser(e, 'khim-tay-mur', 0, 0, 1);
-    const intact = poser(e, 'khim-tay-mur', 0, 4, 1);
-    const adverse = poser(e, 'khim-tay-mur', 1, 2, 6);
-    blesse.pv = 7;
-    adverse.pv = 7;
-    e = passerJusqua(e, 'pioche', 1); // fin du tour du joueur 0
-    expect([blesse, intact, adverse].map((p) => pion(e, p.uid)!.pv)).toEqual([8, 10, 7]);
-    e = passerJusqua(e, 'pioche', 0); // fin du tour du joueur 1
-    expect([blesse, intact, adverse].map((p) => pion(e, p.uid)!.pv)).toEqual([8, 10, 8]);
-
-    // Il n'arrête plus les tirs Rayon X adverses.
+    // Un Archer allié tire à travers la Voile : 2 + 2 dégâts ; la Voile n'est pas touchée.
     const f = positionVide('combat');
-    const archer = poser(f, 'khim-tay-archer', 0, 3, 1);
-    const murAdverse = poser(f, 'khim-tay-mur', 1, 2, 4); // cases (2,4) à (4,4)
-    const derriere = poser(f, 'jeton-araignee', 1, 3, 5);
-    expect(ciblesPossibles(f, archer.uid).pions.sort()).toEqual([murAdverse.uid, derriere.uid].sort());
+    const voile = poser(f, 'khim-tay-mur', 0, 2, 2); // (2,2) et (3,2)
+    const archer = poser(f, 'universelles-archer', 0, 3, 0);
+    const cible = poser(f, TEMOIN, 1, 3, 4);
+    fixerStats(f, cible, { pv: 9 });
+    expect(ciblesPossibles(f, archer.uid).pions).toEqual([cible.uid]);
+    const r = jouer(f, { type: 'attaquer', joueur: 0, pion: archer.uid, cible: { pion: cible.uid } });
+    expect(pion(r, cible.uid)!.pv).toBe(9 - 4);
+    expect(pion(r, voile.uid)!.pv).toBe(3);
+    // Sans la Voile entre eux : 2 dégâts.
+    const g = positionVide('combat');
+    poser(g, 'khim-tay-mur', 0, 5, 2);
+    const a2 = poser(g, 'universelles-archer', 0, 3, 0);
+    const c2 = poser(g, TEMOIN, 1, 3, 4);
+    fixerStats(g, c2, { pv: 9 });
+    expect(pion(jouer(g, { type: 'attaquer', joueur: 0, pion: a2.uid, cible: { pion: c2.uid } }), c2.uid)!.pv).toBe(7);
+    // L'adversaire ne tire pas à travers : la Voile arrête sa ligne de tir.
+    const h = positionVide('combat');
+    const v3 = poser(h, 'khim-tay-mur', 0, 2, 2);
+    const allieDerriere = poser(h, TEMOIN, 0, 3, 1);
+    const archerAdverse = poser(h, 'universelles-archer', 1, 3, 4);
+    h.joueurActif = 1;
+    expect(ciblesPossibles(h, archerAdverse.uid).pions).toEqual([v3.uid]);
+    expect(ciblesPossibles(h, archerAdverse.uid).pions).not.toContain(allieDerriere.uid);
   });
 
-  it('khim-tay-tour (Tour) : Ancré, Rayon X, portée 2-8 ; actif : Double attaque pour ce tour, signalé sans effet utile', () => {
+  it('khim-tay-tour (Tour des corbeaux) : Ancré, Rayon X, Double attaque, portée 2-8 dans les 8 directions', () => {
     expect(stats('khim-tay-tour')).toMatchObject({ atk: 1, pv: 5 });
     let e = positionVide('combat');
     const tour = poser(e, 'khim-tay-tour', 0, 3, 0);
     expect(tour.deplacement.cases).toBe(0);
-    expect(tour.motsCles).toEqual(expect.arrayContaining(['Ancré', 'Rayon X']));
+    expect([...tour.motsCles].sort()).toEqual(['Ancré', 'Double attaque', 'Rayon X']);
+    expect(modele('khim-tay-tour').capacites.some((c) => c.declencheur === 'actif')).toBe(false);
     const contact = structuredClone(e);
     poser(contact, 'jeton-araignee', 1, 4, 1); // en diagonale, à 1 case : trop proche
     expect(ciblesPossibles(contact, tour.uid).pions).toEqual([]);
@@ -196,14 +204,11 @@ describe('Khim Tay : cartes communes', () => {
     const cible = poser(e, 'khim-tay-guerrier', 1, 3, 7); // portée 8, au travers d'un allié
     const diag = poser(e, 'jeton-araignee', 1, 6, 3); // diagonale
     expect(ciblesPossibles(e, tour.uid).pions.sort()).toEqual([cible.uid, diag.uid].sort());
-
-    e = jouer(e, { type: 'passer', joueur: 0 });
-    const { etat, evenements } = jouerAvec(e, { type: 'activer', joueur: 0, source: tour.uid });
-    expect(pion(etat, tour.uid)!.motsCles).toContain('Double attaque');
-    expect(evenements).toContainEqual(expect.objectContaining({ type: 'sans_effet_utile', modele: 'khim-tay-tour' }));
-    // L'effet s'arrête à la fin du tour.
-    const suite = passerJusqua(etat, 'jeu', 1);
-    expect(pion(suite, tour.uid)!.motsCles).not.toContain('Double attaque');
+    // Double attaque : deux tirs dans le même tour.
+    e = jouer(e, { type: 'attaquer', joueur: 0, pion: tour.uid, cible: { pion: cible.uid } });
+    e = jouer(e, { type: 'attaquer', joueur: 0, pion: tour.uid, cible: { pion: cible.uid } });
+    expect(pion(e, cible.uid)!.pv).toBe(1);
+    refus(e, { type: 'attaquer', joueur: 0, pion: tour.uid, cible: { pion: cible.uid } });
   });
 
   it('khim-tay-mage-de-la-mort (Mage de la Mort) : actif, invoque une Araignée sur votre zone de déploiement', () => {
@@ -224,7 +229,8 @@ describe('Khim Tay : cartes communes', () => {
     // Blesser sans éliminer : rien.
     const e = positionVide('combat');
     const bourreau = poser(e, 'khim-tay-inquisiteur', 0, 3, 3);
-    const solide = poser(e, 'khim-tay-mur', 1, 0, 6); // case (0,6), en diagonale à 3 cases
+    const solide = poser(e, TEMOIN, 1, 0, 6); // case (0,6), en diagonale à 3 cases
+    fixerStats(e, solide, { pv: 10 });
     let r = jouer(e, { type: 'attaquer', joueur: 0, pion: bourreau.uid, cible: { pion: solide.uid } });
     expect(pion(r, solide.uid)!.pv).toBe(6);
     expect(r.pions.filter((p) => p.modele === 'jeton-tombe')).toEqual([]);

@@ -86,16 +86,16 @@ describe('Renanda : cartes rares', () => {
         ...(obstacle ? { obstacle: cle(pion(e, obstacle.uid)!) } : {}),
       };
     };
-    // La cible passe de l'autre côté de l'Homme de fer, qui reste en place.
-    expect(attaque(3, 4)).toEqual({ homme: '3,3', cible: '3,2', pvCible: 6 });
-    expect(attaque(4, 4)).toEqual({ homme: '3,3', cible: '2,2', pvCible: 6 }); // en diagonale aussi
-    // Case symétrique occupée : la cible et ce pion échangent leurs places.
-    expect(attaque(3, 4, { obstacle: { x: 3, y: 2 } })).toEqual({ homme: '3,3', cible: '3,2', pvCible: 6, obstacle: '3,4' });
+    // Il attaque en L (16/12/2026) ; la cible passe de l'autre côté de l'Homme de fer, qui reste en place.
+    expect(attaque(4, 5)).toEqual({ homme: '3,3', cible: '2,1', pvCible: 6 });
+    expect(attaque(5, 4)).toEqual({ homme: '3,3', cible: '1,2', pvCible: 6 });
+    // Case symétrique occupée : la cible et le pion qui s'y trouve échangent leurs places.
+    expect(attaque(4, 5, { obstacle: { x: 2, y: 1 } })).toEqual({ homme: '3,3', cible: '2,1', pvCible: 6, obstacle: '4,5' });
     // Case symétrique hors du plateau : la cible échange sa place avec l'Homme de fer.
-    expect(attaque(3, 1, { soi: { x: 3, y: 0 } })).toEqual({ homme: '3,1', cible: '3,0', pvCible: 6 });
+    expect(attaque(4, 2, { soi: { x: 3, y: 0 } })).toEqual({ homme: '4,2', cible: '3,0', pvCible: 6 });
     // Cible morte, ou Ancrée : rien ne bouge.
-    expect(attaque(3, 4, { pv: 2 })).toEqual({ homme: '3,3', cible: null, pvCible: null });
-    expect(attaque(3, 4, { ancre: true })).toEqual({ homme: '3,3', cible: '3,4', pvCible: 6 });
+    expect(attaque(4, 5, { pv: 2 })).toEqual({ homme: '3,3', cible: null, pvCible: null });
+    expect(attaque(4, 5, { ancre: true })).toEqual({ homme: '3,3', cible: '4,5', pvCible: 6 });
   });
 
   it('renanda-ferrailleur (Le Sinathesïa) : Blindé ; vos pions peuvent être déployés sur les cases adjacentes au Sinathesïa', () => {
@@ -105,7 +105,7 @@ describe('Renanda : cartes rares', () => {
     const ferrailleur = poser(e, 'renanda-ferrailleur', 0, 3, 4);
     expect(ferrailleur).toMatchObject({ atk: 0, pv: 5, motsCles: ['Blindé'] });
     expect(ferrailleur.types).toContain('Pion bâtiment');
-    expect(ferrailleur.deplacement.cases).toBe(2);
+    expect(ferrailleur.deplacement.cases).toBe(3);
     expect(ciblesPossibles(e, ferrailleur.uid).pions).toEqual([]); // portée 0 : il n'attaque pas
     poser(e, 'renanda-ferrailleur', 1, 6, 4); // celui de l'adversaire ne donne rien au joueur 0
     const cases = casesDePose(e, 0, merc).map(cle);
@@ -124,20 +124,21 @@ describe('Renanda : cartes rares', () => {
     expect(pion(b, f2.uid)!.pv).toBe(4);
   });
 
-  it('renanda-navigatrice-des-brumes (Sieg Korvin) : Double attaque et Rapide ; peut se déplacer après avoir attaqué', () => {
+  it('renanda-navigatrice-des-brumes (Sieg Korvin) : Double attaque, Rapide, Hâte ; peut se déplacer après avoir attaqué', () => {
     let e = positionVide('combat');
     const sieg = poser(e, 'renanda-navigatrice-des-brumes', 0, 3, 3);
     expect(sieg).toMatchObject({ atk: 5, pv: 3 });
-    expect(sieg.motsCles).toEqual(expect.arrayContaining(['Double attaque', 'Rapide']));
+    expect([...sieg.motsCles].sort()).toEqual(['Double attaque', 'Hâte', 'Rapide']);
+    expect(modele('renanda-navigatrice-des-brumes').capacites).toEqual([]);
     const a = poser(e, TEMOIN, 1, 3, 4);
-    const b = poser(e, TEMOIN, 1, 5, 6);
+    const b = poser(e, TEMOIN, 1, 7, 4);
     for (const p of [a, b]) fixerStats(e, p, { pv: 20 });
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: sieg.uid, cible: { pion: a.uid } });
-    // Il a attaqué : il se déplace quand même (3 cases en diagonale), hors de la limite du tour, puis attaque de nouveau.
-    refus(e, { type: 'deplacer', joueur: 0, pion: sieg.uid, vers: { x: 3, y: 5 } }); // pas en ligne droite
-    e = jouer(e, { type: 'deplacer', joueur: 0, pion: sieg.uid, vers: { x: 5, y: 5 } });
+    // Il a attaqué : Hâte le laisse se déplacer (exactement 3 cases en ligne), hors de la limite du tour, puis attaquer de nouveau.
+    refus(e, { type: 'deplacer', joueur: 0, pion: sieg.uid, vers: { x: 4, y: 3 } }); // 1 case : trop près
+    e = jouer(e, { type: 'deplacer', joueur: 0, pion: sieg.uid, vers: { x: 6, y: 3 } });
     expect(e.pionsDeplaces).not.toContain(sieg.uid);
-    e = jouer(e, { type: 'attaquer', joueur: 0, pion: sieg.uid, cible: { pion: b.uid } });
+    e = jouer(e, { type: 'attaquer', joueur: 0, pion: sieg.uid, cible: { pion: b.uid } }); // en diagonale, à 1 case
     expect([a, b].map((p) => pion(e, p.uid)!.pv)).toEqual([15, 15]);
     expect(raisonNePeutPasAttaquer(e, pion(e, sieg.uid)!)).not.toBeNull();
   });
@@ -305,7 +306,7 @@ describe('Renanda : cartes rares', () => {
   it('renanda-saboteuse (Errol) : actif utilisable deux fois par tour, pose un piège Bombe sur une case', () => {
     let e = positionVide('actifs', { actifsPionsParTour: 1 });
     const errol = poser(e, 'renanda-saboteuse', 0, 3, 1);
-    expect(errol).toMatchObject({ atk: 3, pv: 4, motsCles: [] });
+    expect(errol).toMatchObject({ atk: 3, pv: 2, motsCles: [] });
     e = jouer(e, { type: 'activer', joueur: 0, source: errol.uid });
     expect(e.decision!.options).toHaveLength(63); // toute case libre, zones de déploiement comprises
     e = choisir(e, option(e, { case: { x: 3, y: 5 } }));
@@ -391,6 +392,7 @@ describe('Renanda : Leopold De Ponce', () => {
 
   it('renanda-ecureuil-mecanique (Leopold De Ponce) : le faux attaque et utilise l\'actif comme le vrai ; actif, ils échangent leurs places', () => {
     let { e, vrai, faux, adverse } = poserLeopold(true);
+    pion(e, adverse.uid)!.y = 1; // au contact du faux (portée 1 H V D depuis le 16/12/2026)
     e = jouer(e, { type: 'passer', joueur: 0 });
     // Le faux inflige de vrais dégâts.
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: faux.uid, cible: { pion: adverse.uid } });
@@ -484,7 +486,7 @@ describe('Renanda : cartes épiques', () => {
   it('renanda-rotas-qhat (Rotas Qhat) : Blindé ; chaque fois qu\'un Empereur adverse se déplace, il avance de 1 case vers lui', () => {
     let e = positionVide('combat');
     const rotas = poser(e, 'renanda-rotas-qhat', 0, 3, 1);
-    expect(rotas).toMatchObject({ atk: 5, pv: 5, motsCles: ['Blindé'] });
+    expect(rotas).toMatchObject({ atk: 5, pv: 10, motsCles: ['Blindé'] });
     const empereur = poser(e, 'empereur', 1, 3, 6, 'faux');
     const soldat = poser(e, TEMOIN, 1, 6, 6);
     e.joueurActif = 1;
@@ -507,7 +509,7 @@ describe('Renanda : cartes épiques', () => {
     const attaquant = poser(b, TEMOIN, 1, 3, 4);
     b.joueurActif = 1;
     b = jouer(b, { type: 'attaquer', joueur: 1, pion: attaquant.uid, cible: { pion: r2.uid } });
-    expect(pion(b, r2.uid)!.pv).toBe(4);
+    expect(pion(b, r2.uid)!.pv).toBe(9);
   });
 
   it('renanda-archiviste-chrono (Gouffre de la mer) : 10 faveurs Renanda ; Ancré, Blindé ; un pion ou Empereur repoussé contre lui subit 30 dégâts', () => {

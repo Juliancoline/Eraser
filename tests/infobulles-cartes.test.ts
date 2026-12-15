@@ -21,7 +21,7 @@ describe('infobulles du texte des cartes', () => {
   it("l'aperçu d'un jeton donne ses statistiques et ses deux grilles", () => {
     const html = texteEnrichi('Invoquez 1 jeton Araignée.');
     expect(html).toContain('data-info-html=');
-    expect(html).toMatch(/Araignée : jeton, 1 ATK · 1 PV ; déplacement 4 H V, portée 1 H V\./);
+    expect(html).toMatch(/Araignée : jeton, 1 ATK · 1 PV ; déplacement 3 H V D, portée 1 H V\./);
   });
 
   it('écrit les faveurs en sphères de couleur, sans nom de divinité (15/12/2026)', () => {

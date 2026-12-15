@@ -20,6 +20,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { archetypeDe } from '../../src/moteur/archetypes.ts';
 
 const racine = fileURLToPath(new URL('../../', import.meta.url));
 const FICHIERS = ['khim-tay', 'hera', 'filitus', 'renanda', 'universelles'] as const;
@@ -44,6 +45,11 @@ function poser(carte: Carte, k: string, v: unknown): void {
 }
 
 type Carte = Record<string, unknown> & { id: string };
+
+/** Champ archetype d'une carte : l'archétype tiré de ses types pour un pion, null sinon (data/archetypes.json). */
+function poserArchetype(c: Carte): void {
+  c.archetype = c.categorie === 'Pion' ? archetypeDe(c.types as string[] | undefined) : null;
+}
 interface Modif { id: string; champs: Record<string, unknown>; nouvelle?: boolean; genre?: 'carte' | 'recompense' | 'empereur' | 'jeton'; modifie_le?: string }
 const CHEMIN_REPORTEES = `${racine}outils/atelier/reportees.json`;
 /** Les documents déjà reportés dans le jeu : id → date (« modifie_le ») du document reporté. */
@@ -157,6 +163,8 @@ function appliquer(tous: Modif[]): void {
     }
     console.log(`✓ ${carte.nom} (${m.id})\n${lignes.join('\n')}`);
   }
+  // Archétype (16/12/2026) : il se lit dans les types du pion (data/archetypes.json) ; le champ n'est qu'un rappel.
+  for (const c of [...FICHIERS.flatMap((f) => fichiers[f]), ...recompenses]) poserArchetype(c);
   for (const f of FICHIERS) ecrire(f, fichiers[f]);
   ecrire('jetons', jetons);
   if (recompenses.length) ecrire('recompenses', recompenses);

@@ -16,7 +16,8 @@
     "portee": "1 H V",
     "effet": "Passif : à sa mort, invoquez 1 jeton Arbre sur sa case.",
     "types": [
-      "Nymphe"
+      "Nymphe",
+      "Chevalier"
     ],
     "archetype": "Chevalier",
     "decks": [
@@ -95,13 +96,14 @@
     "cout_faveurs_texte": "6",
     "atk": 5,
     "pv": 3,
-    "deplacement": "4 H V",
+    "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : ce pion traverse les jetons Arbre comme s'il avait Vol.",
     "types": [
-      "Bête"
+      "Bête",
+      "Chevalier"
     ],
-    "archetype": "Renard",
+    "archetype": "Chevalier",
     "decks": [
       "Filitus"
     ],
@@ -121,14 +123,15 @@
     },
     "cout_faveurs_texte": "2",
     "atk": 0,
-    "pv": 8,
+    "pv": 6,
     "deplacement": 0,
     "portee": 0,
-    "effet": "Passif : Ancré, Blindé.\nPassif : occupe 2 cases en largeur.",
+    "effet": "Passif : Ancré.\nPassif : occupe 2 cases en largeur.\nPassif : vos pions peuvent traverser ce pion.",
     "types": [
-      "Pion bâtiment"
+      "Pion bâtiment",
+      "Muraille"
     ],
-    "archetype": null,
+    "archetype": "Muraille",
     "decks": [
       "Filitus"
     ],
@@ -153,7 +156,8 @@
     "portee": 0,
     "effet": "Passif : Ancré, Magnétique.",
     "types": [
-      "Pion bâtiment"
+      "Pion bâtiment",
+      "Arbre"
     ],
     "archetype": null,
     "decks": [
@@ -181,7 +185,7 @@
     "effet": "Passif : Blindé.\nActif : se soigne de 2 PV.",
     "types": [
       "Humain",
-      "Paladin"
+      "Colosse"
     ],
     "archetype": "Colosse",
     "decks": [
@@ -202,15 +206,16 @@
       "filitus": 4
     },
     "cout_faveurs_texte": "4",
-    "atk": 3,
-    "pv": 3,
+    "atk": 4,
+    "pv": 2,
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : Bouclier.",
     "types": [
-      "Humain"
+      "Humain",
+      "Guerrier"
     ],
-    "archetype": "Duelliste",
+    "archetype": "Guerrier",
     "decks": [
       "Filitus"
     ],
@@ -220,7 +225,7 @@
   },
   {
     "id": "filitus-porte-etendard",
-    "nom": "Porte-étendard",
+    "nom": "Mage de la terre",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -231,13 +236,14 @@
     "cout_faveurs_texte": "2",
     "atk": 1,
     "pv": 3,
-    "deplacement": "2 H V",
-    "portee": "1 H V",
-    "effet": "Actif : un pion ou Empereur allié adjacent gagne +1 PV.",
+    "deplacement": "1 D",
+    "portee": "4 D",
+    "effet": "Actif : un pion ou Empereur allié adjacent gagne +2 PV.",
     "types": [
-      "Humain"
+      "Humain",
+      "Mage"
     ],
-    "archetype": null,
+    "archetype": "Mage",
     "decks": [
       "Filitus"
     ],
@@ -254,18 +260,19 @@
     "cout_dollars": 0,
     "cout_faveurs": {
       "filitus": 2,
-      "hera": 1
+      "hera": 2
     },
     "cout_faveurs_texte": "2 Fil + 1 Héra",
     "atk": 1,
     "pv": 1,
-    "deplacement": "1 D",
-    "portee": "1 H V D",
+    "deplacement": "3 H V",
+    "portee": "1 H V",
     "effet": "Passif : chaque fois qu'un pion allié meurt, ce pion gagne +1 ATK et +1 PV.",
     "types": [
-      "Huvry'Or"
+      "Huvry'Or",
+      "Chevalier"
     ],
-    "archetype": "Renard",
+    "archetype": "Chevalier",
     "decks": [
       "Filitus",
       "Héra"
@@ -576,18 +583,19 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 3
+      "filitus": 5
     },
     "cout_faveurs_texte": "3",
     "atk": 0,
-    "pv": 12,
+    "pv": 10,
     "deplacement": 0,
     "portee": 0,
-    "effet": "Passif : Ancré, Blindé.\nPassif : occupe 4 cases en largeur.",
+    "effet": "Passif : Ancré, Blindé.\nPassif : occupe 4 cases en largeur.\nPassif : vos pions peuvent traverser ce pion.",
     "types": [
-      "Pion bâtiment"
+      "Pion bâtiment",
+      "Muraille"
     ],
-    "archetype": null,
+    "archetype": "Muraille",
     "decks": [
       "Filitus"
     ],
@@ -608,13 +616,14 @@
     "cout_faveurs_texte": "4",
     "atk": 2,
     "pv": 2,
-    "deplacement": "1 H V D",
-    "portee": "1 H V D",
-    "effet": "Passif : vos jetons Arbre ont +3 PV.\nActif : invoquez 1 jeton Arbre.",
+    "deplacement": "1 D",
+    "portee": "4 D",
+    "effet": "Passif : vos jetons Arbre ont +1 PV.\nPassif : vos jetons Dryade ont +1 ATK.",
     "types": [
-      "Humain"
+      "Humain",
+      "Mage"
     ],
-    "archetype": null,
+    "archetype": "Mage",
     "decks": [
       "Filitus"
     ],
@@ -636,13 +645,14 @@
     "atk": 1,
     "pv": 5,
     "deplacement": "1 H V",
-    "portee": "1 H V",
+    "portee": "3 H V D",
     "effet": "Passif : une fois par tour, quand un pion allié est soigné, piochez 1 carte.",
     "types": [
-      "Humain",
-      "Mage"
+      "Demi-Dieu",
+      "Arbre",
+      "Occultiste"
     ],
-    "archetype": null,
+    "archetype": "Occultiste",
     "decks": [
       "Filitus"
     ],
@@ -665,12 +675,13 @@
     "atk": 2,
     "pv": 2,
     "deplacement": "1 H V",
-    "portee": "3 D",
+    "portee": "2-4 H V",
     "effet": "Passif : les cartes de votre adversaire coûtent 1 PO de plus.",
     "types": [
-      "Humain"
+      "Humain",
+      "Archée"
     ],
-    "archetype": "Renard",
+    "archetype": "Archée",
     "decks": [
       "Filitus",
       "Khim Tay"
@@ -681,7 +692,7 @@
   },
   {
     "id": "filitus-martyr",
-    "nom": "Grâce",
+    "nom": "Grâce - la Sacrifiée",
     "deck": "Filitus",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -693,13 +704,15 @@
     "cout_faveurs_texte": "2 Fil + 2 Héra",
     "atk": 1,
     "pv": 6,
-    "deplacement": "2 H V D",
+    "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : subit à leur place les dégâts infligés aux pions alliés adjacents.",
+    "effet": "Passif : subit à leur place les dégâts infligés aux pions et Empereurs alliés adjacents.",
     "types": [
-      "Humain"
+      "Humain",
+      "Huvry'Or",
+      "Colosse"
     ],
-    "archetype": "Gardien",
+    "archetype": "Colosse",
     "decks": [
       "Filitus",
       "Héra"
@@ -726,9 +739,10 @@
     "portee": "1 H V",
     "effet": "Passif : Magnétique.\nActif : attirez jusqu'à ce pion un pion situé en ligne droite à 5 cases ou moins.",
     "types": [
-      "Nash'Lir"
+      "Nash'Lir",
+      "Colosse"
     ],
-    "archetype": null,
+    "archetype": "Colosse",
     "decks": [
       "Filitus",
       "Renanda"
@@ -865,31 +879,6 @@
     "note": "Ancienne Forêt artificielle."
   },
   {
-    "id": "filitus-maison-des-batisseurs",
-    "nom": "Belleville",
-    "deck": "Filitus",
-    "rarete": "Rare",
-    "categorie": "Bâtiment",
-    "cout_dollars": 4,
-    "cout_faveurs": {
-      "filitus": 1
-    },
-    "cout_faveurs_texte": "1",
-    "atk": null,
-    "pv": 10,
-    "deplacement": null,
-    "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 3 faveurs Filitus pour piocher le premier bâtiment de votre deck.",
-    "types": [],
-    "archetype": null,
-    "decks": [
-      "Filitus"
-    ],
-    "exemplaires": 2,
-    "statut": "Nouveau",
-    "note": "Ancienne Gare."
-  },
-  {
     "id": "filitus-archives-du-cloitre",
     "nom": "Mer des Hommes",
     "deck": "Filitus",
@@ -929,14 +918,14 @@
     "cout_faveurs_texte": "7",
     "atk": 6,
     "pv": 6,
-    "deplacement": "1 H V D",
-    "portee": "1 H V D",
+    "deplacement": "2 H V",
+    "portee": "1 H V",
     "effet": "Passif : Riposte, Bouclier, Blindé.\nActif : ce pion regagne Bouclier.",
     "types": [
       "Humain",
-      "Paladin"
+      "Guerrier"
     ],
-    "archetype": "Colosse",
+    "archetype": "Guerrier",
     "decks": [
       "Filitus"
     ],
@@ -957,14 +946,14 @@
     "cout_faveurs_texte": "4",
     "atk": 1,
     "pv": 1,
-    "deplacement": "1 H V D",
-    "portee": "1 H V D",
+    "deplacement": "1 D",
+    "portee": "4 D",
     "effet": "Passif : chaque fois qu'un autre pion allié est soigné, ce pion gagne +1 ATK et +1 PV.\nActif : transférez tous les bonus de ce pion à un pion allié adjacent.",
     "types": [
       "Humain",
-      "Sorcière"
+      "Mage"
     ],
-    "archetype": null,
+    "archetype": "Mage",
     "decks": [
       "Filitus"
     ],
@@ -974,7 +963,7 @@
   },
   {
     "id": "filitus-l-elue",
-    "nom": "Eraserias - Père des Gardiens",
+    "nom": "Hyndarr - Reine des montagnes",
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -983,21 +972,22 @@
       "filitus": 15
     },
     "cout_faveurs_texte": "15",
-    "atk": 15,
-    "pv": 15,
+    "atk": 16,
+    "pv": 16,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : Ancré.",
+    "effet": "Passif : Ancré.\nPassif : à sa mort, invoquez 1 jeton Colosse sur votre zone de déploiement.",
     "types": [
-      "Noc'Sautra"
+      "Titan",
+      "Colosse"
     ],
-    "archetype": null,
+    "archetype": "Colosse",
     "decks": [
       "Filitus"
     ],
     "exemplaires": 1,
     "statut": "Modifié",
-    "note": "Carte de l'addon Solar. Seuil 30 → 20, compteur lié aux soins (thème de Filitus)."
+    "note": ""
   },
   {
     "id": "filitus-hal-go-le-batisseur",
@@ -1016,9 +1006,10 @@
     "portee": "1 H V",
     "effet": "Passif : vos jetons Arbre et Dryade ont +3 ATK et Riposte.\nActif : invoquez 2 jetons Arbre.",
     "types": [
-      "Titan"
+      "Titan",
+      "Colosse"
     ],
-    "archetype": null,
+    "archetype": "Colosse",
     "decks": [
       "Filitus"
     ],
@@ -1045,9 +1036,10 @@
     "effet": "Passif : Blindé, Vol.\nPassif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.",
     "types": [
       "Pion bâtiment",
-      "Véhicule"
+      "Véhicule",
+      "Eclaireur"
     ],
-    "archetype": null,
+    "archetype": "Eclaireur",
     "decks": [
       "Filitus",
       "Renanda"
@@ -1055,38 +1047,6 @@
     "exemplaires": 1,
     "statut": "Nouveau",
     "note": "Reprend la Tour de garde de l'ancien Cyber, mobile."
-  },
-  {
-    "id": "filitus-reliquaire-vivant",
-    "nom": "Cœur de la forêt",
-    "deck": "Filitus",
-    "rarete": "Épique",
-    "categorie": "Pion",
-    "cout_dollars": 0,
-    "cout_faveurs": {
-      "filitus": 1,
-      "hera": 1,
-      "khim_tay": 1,
-      "renanda": 1
-    },
-    "cout_faveurs_texte": "1 Fil + 1 Héra + 1 Khim + 1 Ren",
-    "atk": 2,
-    "pv": 2,
-    "deplacement": "1 H V",
-    "portee": "1 H V",
-    "effet": "Passif : Camouflage.\nActif : gagnez 1 à 4 faveurs de chaque divinité (nombre aléatoire pour chacune).",
-    "types": [
-      "Dieu"
-    ],
-    "archetype": null,
-    "decks": [
-      "Filitus",
-      "Héra",
-      "Renanda"
-    ],
-    "exemplaires": 1,
-    "statut": "Nouveau",
-    "note": "Aléatoire pour chaqu'un des 4 deck (ils tirées 1 ou 2 pour chacun des 4 deck). "
   },
   {
     "id": "filitus-paladin-de-l-aube",
@@ -1105,7 +1065,9 @@
     "portee": "1 H V",
     "effet": "Passif : Bouclier, Rapide.\nPassif : quand ce pion élimine un pion, il se soigne entièrement.",
     "types": [
-      "Demi-dieu"
+      "Demi-dieu",
+      "Bête",
+      "Chevalier"
     ],
     "archetype": "Chevalier",
     "decks": [
@@ -1286,14 +1248,14 @@
     "cout_faveurs_texte": "3",
     "atk": 2,
     "pv": 2,
-    "deplacement": "1 H V",
-    "portee": "2 D",
+    "deplacement": "1 D",
+    "portee": "4 D",
     "effet": "Passif : ce pion a +1 ATK par jeton Arbre que vous avez en jeu.",
     "types": [
       "Humain",
-      "Sorcière"
+      "Mage"
     ],
-    "archetype": null,
+    "archetype": "Mage",
     "decks": [
       "Filitus"
     ],
@@ -1316,13 +1278,13 @@
     "atk": 1,
     "pv": 1,
     "deplacement": "1 H V",
-    "portee": "3 D",
+    "portee": "4 D",
     "effet": "Actif : payez 5 faveurs Khim Tay pour que ce pion gagne +5 ATK.\nActif : payez 5 faveurs Filitus pour que ce pion gagne +5 PV.",
     "types": [
       "Humain",
-      "Sorcière"
+      "Mage"
     ],
-    "archetype": null,
+    "archetype": "Mage",
     "decks": [
       "Filitus",
       "Khim Tay"
@@ -1345,12 +1307,13 @@
     "atk": 2,
     "pv": 4,
     "deplacement": "1 D",
-    "portee": "1 D",
+    "portee": "4 D",
     "effet": "Actif : sacrifiez un jeton Arbre adjacent pour piocher 2 cartes.",
     "types": [
+      "Humain",
       "Mage"
     ],
-    "archetype": null,
+    "archetype": "Mage",
     "decks": [
       "Filitus"
     ],
@@ -1375,9 +1338,10 @@
     "portee": "1 H V",
     "effet": "Passif : Blindé.",
     "types": [
-      "Golem"
+      "Golem",
+      "Colosse"
     ],
-    "archetype": null,
+    "archetype": "Colosse",
     "decks": [
       "Filitus"
     ],
@@ -1398,13 +1362,14 @@
     "cout_faveurs_texte": "",
     "atk": 2,
     "pv": 1,
-    "deplacement": "6 H V D",
+    "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Vol, Bouclier.\nPassif : les cases où ce pion entre deviennent fleuries.",
     "types": [
-      "Titan"
+      "Titan",
+      "Eclaireur"
     ],
-    "archetype": null,
+    "archetype": "Eclaireur",
     "decks": [
       "Filitus"
     ],
@@ -1420,16 +1385,19 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 6
+      "filitus": 5
     },
     "cout_faveurs_texte": "",
     "atk": 4,
     "pv": 4,
-    "deplacement": "1 D",
-    "portee": "1 D",
-    "effet": "Actif : sacrifiez un jeton Arbre adjacent pour invoquer 1 jeton Dryade sur sa case.",
-    "types": [],
-    "archetype": null,
+    "deplacement": "1 H V",
+    "portee": "3 H V D",
+    "effet": "Actif : invoquez 1 jeton Arbre.\nActif : sacrifiez un jeton Arbre adjacent pour invoquer 1 jeton Dryade sur sa case.",
+    "types": [
+      "Nymphe",
+      "Occultiste"
+    ],
+    "archetype": "Occultiste",
     "decks": [
       "Filitus"
     ],
@@ -1470,18 +1438,19 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 2
+      "filitus": 3
     },
     "cout_faveurs_texte": "",
     "atk": 1,
     "pv": 1,
-    "deplacement": "2 H V D",
-    "portee": "1 H V",
+    "deplacement": "1 H V",
+    "portee": "3 H V D",
     "effet": "Passif : tant que vous avez un autre pion d'au moins 5 ATK et 5 PV, ce pion a +5 ATK et +5 PV.",
     "types": [
-      "Golem"
+      "Golem",
+      "Occultiste"
     ],
-    "archetype": null,
+    "archetype": "Occultiste",
     "decks": [
       "Filitus"
     ],
@@ -1533,5 +1502,58 @@
     "exemplaires": 2,
     "statut": "Nouveau",
     "note": "Bâtiment rare de l'addon Bio."
+  },
+  {
+    "id": "filitus-foret-enchante",
+    "nom": "Fôrêt enchanté",
+    "deck": "Filitus",
+    "rarete": "Rare",
+    "categorie": "Bâtiment",
+    "cout_dollars": 4,
+    "cout_faveurs": {
+      "filitus": 1
+    },
+    "cout_faveurs_texte": "",
+    "atk": null,
+    "pv": 10,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : sacrifiez un jeton Arbre de la colonne de ce bâtiment pour invoquer 1 jeton Dryade sur sa case.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Filitus"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-premiere-epee-de-naa-dry",
+    "nom": "Jathot - le Libérateur",
+    "deck": "Filitus",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "filitus": 6
+    },
+    "cout_faveurs_texte": "6",
+    "atk": "X",
+    "pv": "X",
+    "deplacement": "2 H V",
+    "portee": "1 H V",
+    "effet": "Passif : à son arrivée, son ATK et ses PV deviennent ceux du pion qui a le plus de PV.",
+    "types": [
+      "Humain",
+      "Guerrier"
+    ],
+    "archetype": "Guerrier",
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 2,
+    "statut": "Précisé",
+    "note": "Valeurs figées à l'arrivée, sinon elles changent à chaque coup."
   }
 ]

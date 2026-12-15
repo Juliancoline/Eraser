@@ -187,6 +187,7 @@ export const JETONS: ReadonlyMap<string, ModeleJeton> = new Map(
       effet: (j.effet ?? '').trim(),
       // Capacités d'un jeton (15/12/2026) : traduites dans data/effets/jetons.json comme celles d'une carte.
       capacites: (effetsJetons as unknown as Record<string, Traduction>)[j.id]?.capacites ?? [],
+      largeur: lireLargeur((effetsJetons as unknown as Record<string, Traduction>)[j.id]),
     }]),
 );
 

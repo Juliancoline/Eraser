@@ -607,5 +607,165 @@
       }
     ],
     "question": "« Deux faveurs de votre choix » : interprétation retenue, 2 faveurs d'une même divinité choisie (comme Prière ouverte)."
+  },
+  "filitus-maison-des-batisseurs": {
+    "statut": "traduite",
+    "empreinte": "39c4f824",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "cout": {
+          "dollars": 1
+        },
+        "effets": [
+          {
+            "brique": "chercher",
+            "filtre": {
+              "categorie": "Bâtiment"
+            },
+            "deck": "choix",
+            "destination": "main"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-reliquaire-vivant": {
+    "statut": "traduite",
+    "empreinte": "1ab889d8",
+    "mots_cles": [
+      "Camouflage"
+    ],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "deck": "khim_tay",
+            "valeur": {
+              "hasard": [
+                1,
+                4
+              ]
+            }
+          },
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "deck": "hera",
+            "valeur": {
+              "hasard": [
+                1,
+                4
+              ]
+            }
+          },
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "deck": "filitus",
+            "valeur": {
+              "hasard": [
+                1,
+                4
+              ]
+            }
+          },
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "deck": "renanda",
+            "valeur": {
+              "hasard": [
+                1,
+                4
+              ]
+            }
+          }
+        ],
+        "note": "Modification de Julian du 12/12/2026 : de 1 à 4 faveurs, tirées pour chacune des 4 divinités."
+      }
+    ]
+  },
+  "universelles-assassin": {
+    "statut": "traduite",
+    "empreinte": "3e548beb",
+    "mots_cles": [
+      "Enragé"
+    ],
+    "capacites": []
+  },
+  "universelles-colosse": {
+    "statut": "traduite",
+    "empreinte": "a17f2b0e",
+    "mots_cles": [
+      "Blindé"
+    ],
+    "capacites": []
+  },
+  "universelles-eclaireur": {
+    "statut": "traduite",
+    "empreinte": "68ed26ef",
+    "mots_cles": [
+      "Vol"
+    ],
+    "capacites": []
+  },
+  "universelles-moine-2": {
+    "statut": "traduite",
+    "empreinte": "20b2bd59",
+    "mots_cles": [
+      "Double attaque"
+    ],
+    "capacites": []
+  },
+  "universelles-tireur-d-elite": {
+    "statut": "traduite",
+    "empreinte": "a35f392d",
+    "mots_cles": [
+      "Rayon X"
+    ],
+    "capacites": []
+  },
+  "universelles-porte-etendard": {
+    "statut": "a_relire",
+    "empreinte": "7890dad4",
+    "question": "« Vos pions humains ont +1 ATK et +1 PV » : interprétation retenue : tous vos pions de type Humain, celui-ci compris (il est Humain), pas vos Empereurs ; plusieurs Porte étendard se cumulent. Est-ce bien cela ?",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "type": "Humain"
+              }
+            },
+            "atk": 1,
+            "pv": 1
+          }
+        ]
+      }
+    ]
   }
 }

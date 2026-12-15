@@ -75,7 +75,7 @@
   },
   "hera-mur": {
     "statut": "traduite",
-    "empreinte": "6dbf1765",
+    "empreinte": "786c0123",
     "mots_cles": [
       "Ancré",
       "Riposte"
@@ -87,13 +87,6 @@
           {
             "brique": "largeur",
             "cases": 2
-          },
-          {
-            "brique": "interdire",
-            "cible": "soi",
-            "actions": [
-              "attaquer"
-            ]
           }
         ]
       }
@@ -394,7 +387,7 @@
   },
   "hera-maree-de-goules": {
     "statut": "traduite",
-    "empreinte": "5db60ae6",
+    "empreinte": "6e915b6e",
     "mots_cles": [],
     "capacites": [
       {
@@ -403,7 +396,7 @@
           {
             "brique": "invoquer",
             "quoi": "jeton-goule",
-            "nombre": 2,
+            "nombre": 3,
             "ou": "zone_deploiement"
           }
         ]
@@ -700,37 +693,6 @@
         ]
       }
     ]
-  },
-  "hera-traqueur-de-la-meute": {
-    "statut": "a_relire",
-    "empreinte": "6d39dea9",
-    "mots_cles": [
-      "Double attaque",
-      "Vol"
-    ],
-    "capacites": [
-      {
-        "declencheur": "apres_attaque",
-        "effets": [
-          {
-            "brique": "repousser",
-            "cible": {
-              "qui": "cible_attaque",
-              "objet": "pion_ou_empereur"
-            },
-            "cases": 1,
-            "direction": "loin_de_source"
-          },
-          {
-            "brique": "avancer",
-            "cible": "soi",
-            "cases": 1,
-            "vers": "cible_attaque"
-          }
-        ]
-      }
-    ],
-    "question": "Dans quel sens le Traqueur avance-t-il ? Interprétation retenue : après chaque attaque, la cible est repoussée d'une case (si rien ne la bloque et si elle n'est pas Ancrée), puis le Traqueur avance d'une case vers elle si cette case est libre ; si la cible est morte, il avance sur la case qu'elle occupait."
   },
   "hera-augure-des-charognes": {
     "statut": "traduite",
@@ -1595,8 +1557,11 @@
   },
   "hera-unathamas": {
     "statut": "a_relire",
-    "empreinte": "b8c7183e",
-    "mots_cles": [],
+    "empreinte": "f0f2b10f",
+    "question": "« Se déplace sur case adjacente choisie » : interprétation retenue : après le sacrifice, ce pion gagne +1 ATK, puis vous le déplacez sur une case libre adjacente (4 cases en croix), sans utiliser un des déplacements du tour ; s'il n'y en a pas, il ne bouge pas. Le gain de déplacement d'avant (+1 déplacement) est retiré.",
+    "mots_cles": [
+      "Bouclier"
+    ],
     "capacites": [
       {
         "declencheur": "actif",
@@ -1619,13 +1584,16 @@
           {
             "brique": "modifier_stats",
             "cible": "soi",
-            "atk": 1,
-            "deplacement": 1
+            "atk": 1
+          },
+          {
+            "brique": "deplacer",
+            "cible": "soi",
+            "cases": 1
           }
         ],
         "utilisations_par_tour": 99
       }
-    ],
-    "question": "Interprétation retenue : l'actif sacrifie un autre de vos pions (jetons compris) ; les bonus sont permanents ; seule la première utilisation compte dans la limite d'un actif de pion par tour. Deux cartes s'appellent maintenant « Désespoir » (celle-ci, d'Héra, et celle de Renanda) : faut-il renommer l'une d'elles ?"
+    ]
   }
 }

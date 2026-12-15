@@ -397,7 +397,7 @@ describe('Khim Tay : cartes rares', () => {
 });
 
 describe('Khim Tay : cartes épiques', () => {
-  it('khim-tay-dalpha-enfant-de-la-destruction (Dalpha, enfant de la destruction) : Rayon X, Camouflage, Explosif', () => {
+  it('khim-tay-dalpha-enfant-de-la-destruction (Dalpha - Enfant de la destruction) : Rayon X, Camouflage, Explosif ; actif, +1 portée', () => {
     expect(stats('khim-tay-dalpha-enfant-de-la-destruction')).toMatchObject({ atk: 5, pv: 3 });
     let e = positionVide('combat');
     const dalpha = poser(e, 'khim-tay-dalpha-enfant-de-la-destruction', 0, 0, 0);
@@ -406,8 +406,8 @@ describe('Khim Tay : cartes épiques', () => {
     const cible = poser(e, 'khim-tay-guerrier', 1, 4, 4);
     const voisinAdverse = poser(e, 'jeton-araignee', 1, 4, 5);
     const voisinAllie = poser(e, 'jeton-araignee', 0, 5, 4);
-    const loin = poser(e, 'jeton-araignee', 1, 6, 6);
-    expect(ciblesPossibles(e, dalpha.uid).pions.sort()).toEqual([cible.uid, loin.uid].sort());
+    const loin = poser(e, 'jeton-araignee', 1, 6, 6); // à 6 cases : hors de sa portée 4 D
+    expect(ciblesPossibles(e, dalpha.uid).pions.sort()).toEqual([cible.uid]);
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: dalpha.uid, cible: { pion: cible.uid } });
     expect(pion(e, cible.uid)).toBeUndefined();
     expect(pion(e, voisinAdverse.uid)).toBeUndefined();
@@ -422,6 +422,16 @@ describe('Khim Tay : cartes épiques', () => {
     const { etat } = jouerCarte(f, 'khim-tay-silence');
     expect(pionsVises(etat)).toEqual([a.uid, allie.uid].sort());
     expect(etat.decision!.options).not.toContainEqual({ pion: d2.uid });
+    // Actif : +1 portée, définitive (interprétation à confirmer).
+    let g = positionVide('actifs');
+    const d3 = poser(g, 'khim-tay-dalpha-enfant-de-la-destruction', 0, 0, 0);
+    const aCinq = poser(g, 'jeton-araignee', 1, 5, 5);
+    expect(ciblesPossibles({ ...g, phase: 'combat' }, d3.uid).pions).toEqual([]);
+    g = jouer(g, { type: 'activer', joueur: 0, source: d3.uid });
+    expect(pion(g, d3.uid)!.portee.cases).toBe(5);
+    expect(ciblesPossibles({ ...g, phase: 'combat' }, d3.uid).pions).toEqual([aCinq.uid]);
+    g = tourSuivant(g, 'combat');
+    expect(pion(g, d3.uid)!.portee.cases).toBe(5);
   });
 
   it("khim-tay-lila-l-enfant-perdue (Lila, l'enfant perdue) : vos Araignées ont +2 ATK ; actif : 3 Araignées sur votre zone de déploiement", () => {
@@ -503,7 +513,7 @@ describe('Khim Tay : cartes épiques', () => {
   });
 
   it('khim-tay-sarar (Sarar) : Camouflage ; actif : la prochaine carte jouée ce tour est gratuite, signalé sans effet utile', () => {
-    expect(stats('khim-tay-sarar')).toMatchObject({ atk: 3, pv: 3 });
+    expect(stats('khim-tay-sarar')).toMatchObject({ atk: 1, pv: 3 });
     const e = positionVide('actifs');
     const sarar = poser(e, 'khim-tay-sarar', 0, 3, 1);
     expect(sarar.motsCles).toContain('Camouflage');
@@ -585,7 +595,7 @@ describe('Khim Tay : cartes épiques', () => {
   });
 
   it("khim-tay-vigie-de-l-empire (Amrar'Ga) : Rayon X ; peut attaquer une case vide, qui est alors détruite", () => {
-    expect(stats('khim-tay-vigie-de-l-empire')).toMatchObject({ atk: 3, pv: 1 });
+    expect(stats('khim-tay-vigie-de-l-empire')).toMatchObject({ atk: 5, pv: 1 });
     let e = positionVide('combat');
     const amrarga = poser(e, 'khim-tay-vigie-de-l-empire', 0, 3, 1);
     expect(amrarga.motsCles).toContain('Rayon X');

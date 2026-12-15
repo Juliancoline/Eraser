@@ -83,25 +83,13 @@
     ]
   },
   "renanda-danseuse-mecanique": {
-    "statut": "a_relire",
-    "empreinte": "8308210e",
-    "question": "« Se déplace une nouvelle fois après avoir attaqué » (avant : « peut se déplacer après avoir attaqué ») : interprétation retenue : après chaque attaque, le pion gagne un déplacement de plus, même s'il s'est déjà déplacé (se déplacer, attaquer, se déplacer). Il est facultatif et ne compte pas dans les 3 déplacements du tour. Est-ce bien cela ?",
-    "reponse": "Réponse de Julian du 12/12/2026 : le pion attaque à un saut de cavalier, par-dessus les pions.",
+    "statut": "traduite",
+    "empreinte": "680d5134",
     "mots_cles": [
-      "Rapide"
+      "Rapide",
+      "Hâte"
     ],
-    "capacites": [
-      {
-        "declencheur": "apres_attaque",
-        "effets": [
-          {
-            "brique": "agir_de_nouveau",
-            "cible": "soi",
-            "deplacement": true
-          }
-        ]
-      }
-    ]
+    "capacites": []
   },
   "renanda-bombe-vivante": {
     "statut": "a_relire",
@@ -137,9 +125,10 @@
   },
   "renanda-tourelle": {
     "statut": "traduite",
-    "empreinte": "afe92ff9",
+    "empreinte": "2606aabb",
     "mots_cles": [
-      "Explosif"
+      "Explosif",
+      "Hâte"
     ],
     "capacites": []
   },
@@ -167,9 +156,10 @@
   },
   "renanda-grappin": {
     "statut": "traduite",
-    "empreinte": "dc16014f",
+    "empreinte": "4fbad63e",
     "mots_cles": [
-      "Magnétique"
+      "Magnétique",
+      "Bouclier"
     ],
     "capacites": [
       {
@@ -660,25 +650,14 @@
     "reponse": "Je confirme ton interprétation."
   },
   "renanda-navigatrice-des-brumes": {
-    "statut": "a_relire",
-    "empreinte": "ef4108b2",
-    "question": "Comme la Danseuse mécanique : après chaque attaque, Sieg Korvin gagne un déplacement de plus, même s'il s'est déjà déplacé ; avec Double attaque, il peut se déplacer, attaquer, se déplacer, attaquer, se déplacer. Est-ce bien cela ?",
+    "statut": "traduite",
+    "empreinte": "89ddbb00",
     "mots_cles": [
       "Double attaque",
-      "Rapide"
+      "Rapide",
+      "Hâte"
     ],
-    "capacites": [
-      {
-        "declencheur": "apres_attaque",
-        "effets": [
-          {
-            "brique": "agir_de_nouveau",
-            "cible": "soi",
-            "deplacement": true
-          }
-        ]
-      }
-    ]
+    "capacites": []
   },
   "renanda-cavalier-mutagene": {
     "statut": "a_relire",
@@ -991,21 +970,25 @@
   },
   "renanda-errol-capitaine-du-leviathan": {
     "statut": "a_relire",
-    "empreinte": "cc47d946",
+    "empreinte": "8d579ba2",
+    "question": "« Passif : détruit tous autres pions sur le plateau » : interprétation retenue : à son arrivée, il élimine tous les autres pions, alliés et adverses, jetons et pions bâtiments compris, mais pas les Empereurs (note de Julian : « n'inflige plus de dégâts aux Empereurs »). Les pions posés ensuite restent en jeu. Ou bien faut-il que tout pion qui arrive tant qu'il est là soit éliminé ?",
     "mots_cles": [],
-    "question": "« Au début de votre deuxième prochain tour » : interprétation retenue, son propriétaire gagne au début du deuxième de ses tours qui suivent l'arrivée de Désespoir (pas le prochain, celui d'après), si Désespoir est encore sur le plateau et n'a pas été réduit au silence. L'adversaire a donc deux tours pour l'éliminer. Pris par Possession, il compte ses tours depuis la prise (audit du 13/12/2026).",
     "capacites": [
       {
-        "declencheur": "debut_tour",
-        "condition": {
-          "tours_depuis_arrivee_min": 3
-        },
+        "declencheur": "arrivee",
         "effets": [
           {
-            "brique": "victoire"
+            "brique": "eliminer",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "tous",
+              "filtre": {
+                "sauf_soi": true
+              }
+            }
           }
-        ],
-        "note": "« Votre deuxième prochain tour » : le tour de son propriétaire qui suit le prochain. Les tours sont comptés par tour de joueur : au moins 3 depuis son arrivée (posé pendant votre tour T, il fait gagner au début de votre tour T + 4)."
+        ]
       }
     ]
   },
@@ -1031,31 +1014,28 @@
     ]
   },
   "renanda-desespoir": {
-    "statut": "traduite",
-    "empreinte": "0ec7cd11",
+    "statut": "a_relire",
+    "empreinte": "9628606c",
+    "question": "« Vous et votre adversaire défaussez une carte » : interprétation retenue : chaque joueur choisit la carte qu'il défausse de sa propre main (un joueur sans carte n'en défausse pas) ; l'autre actif fait piocher 1 carte à chaque joueur. Un seul des deux actifs par tour. Est-ce bien cela, ou la carte défaussée est-elle aléatoire ?",
     "mots_cles": [],
-    "reponse": "Réponse de Julian du 12/12/2026 : la cible du dégât est au choix du joueur. Julian, 15/12/2026 : une carte détruite parce que la main est pleine ne compte pas comme piochée.",
     "capacites": [
       {
-        "declencheur": "pioche",
+        "declencheur": "actif",
         "effets": [
           {
-            "brique": "infliger",
-            "cible": {
-              "qui": "choix",
-              "objet": "pion_ou_empereur",
-              "camp": "adverse"
-            },
-            "valeur": 1
+            "brique": "defausser",
+            "joueur": "tous",
+            "nombre": 1,
+            "choix": "proprietaire"
           }
-        ],
-        "note": "À chaque carte piochée par son propriétaire (pioche du tour, sorts, actifs), une carte à la fois."
+        ]
       },
       {
         "declencheur": "actif",
         "effets": [
           {
             "brique": "piocher",
+            "joueur": "tous",
             "nombre": 1,
             "deck": "choix"
           }
@@ -1321,8 +1301,10 @@
   },
   "renanda-assassin-hesh-lir": {
     "statut": "traduite",
-    "empreinte": "7eebad34",
-    "mots_cles": [],
+    "empreinte": "52833d8c",
+    "mots_cles": [
+      "Enragé"
+    ],
     "capacites": [
       {
         "declencheur": "en_main",
@@ -1620,5 +1602,36 @@
       }
     ],
     "question": "« Ses attaques repoussent de 3 puis vous attire de trois » : interprétation retenue, après chaque attaque, la cible est repoussée de 3 cases, puis Vizius avance de 3 cases vers elle (comme le Traqueur de la meute). Est-ce bien cela ?"
+  },
+  "hera-traqueur-de-la-meute": {
+    "statut": "a_relire",
+    "empreinte": "6d39dea9",
+    "mots_cles": [
+      "Double attaque",
+      "Vol"
+    ],
+    "capacites": [
+      {
+        "declencheur": "apres_attaque",
+        "effets": [
+          {
+            "brique": "repousser",
+            "cible": {
+              "qui": "cible_attaque",
+              "objet": "pion_ou_empereur"
+            },
+            "cases": 1,
+            "direction": "loin_de_source"
+          },
+          {
+            "brique": "avancer",
+            "cible": "soi",
+            "cases": 1,
+            "vers": "cible_attaque"
+          }
+        ]
+      }
+    ],
+    "question": "Dans quel sens le Traqueur avance-t-il ? Interprétation retenue : après chaque attaque, la cible est repoussée d'une case (si rien ne la bloque et si elle n'est pas Ancrée), puis le Traqueur avance d'une case vers elle si cette case est libre ; si la cible est morte, il avance sur la case qu'elle occupait."
   }
 }

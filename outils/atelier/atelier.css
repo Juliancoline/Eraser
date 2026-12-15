@@ -723,3 +723,8 @@ button.puce[class*="deck-"][aria-pressed="true"] {
 .vue-en-ligne h3 .ruban { position: static; }
 .vue-en-ligne .titre-analyse { margin-top: .4rem; }
 .barre-paquets.en-ligne { margin-top: 1rem; align-items: flex-start; }
+
+/* Archétypes (16/12/2026) : rangée de filtres, nom de l'archétype au pied de la tuile, marque « ≠ » d'un pion hors gabarit. */
+.groupe-archetype { flex-wrap: wrap; }
+.pied-tuile .archetype-tuile { font-weight: 400; color: var(--ui-texte-secondaire); }
+.pied-tuile .archetype-tuile.hors-gabarit { color: var(--hera-clair); font-weight: 700; }

@@ -77,7 +77,8 @@
   },
   "khim-tay-mur": {
     "statut": "a_relire",
-    "empreinte": "b0666f2d",
+    "empreinte": "9c6603df",
+    "question": "« Vos pions qui tirent à travers infligent +2 » : interprétation retenue : vos pions tirent par-dessus la Voile noire (comme par-dessus le jeton Muraille), et une attaque qui passe à travers elle inflige +2 dégâts (une fois par Voile traversée). Les pions adverses ne tirent pas à travers elle (sauf Rayon X). Est-ce bien cela ?",
     "mots_cles": [
       "Ancré"
     ],
@@ -87,44 +88,25 @@
         "effets": [
           {
             "brique": "largeur",
-            "cases": 3
-          }
-        ]
-      },
-      {
-        "declencheur": "fin_tour",
-        "effets": [
+            "cases": 2
+          },
           {
-            "brique": "soigner",
-            "cible": "soi",
-            "valeur": 1
-          }
-        ]
-      }
-    ],
-    "question": "« À la fin du tour » : à la fin de chaque tour, ou seulement du tour de son propriétaire ? Interprétation retenue : à la fin du tour de son propriétaire seulement. Le soin ne dépasse pas ses PV maximum."
-  },
-  "khim-tay-tour": {
-    "statut": "traduite",
-    "empreinte": "371a8af6",
-    "mots_cles": [
-      "Ancré",
-      "Rayon X"
-    ],
-    "capacites": [
-      {
-        "declencheur": "actif",
-        "note": "Point à surveiller : l'actif (phase 5) tombe après la phase d'attaque, et un pion qui a attaqué ne peut pas utiliser son actif. Traduit tel quel ; le jeu signalera qu'il n'a pas d'effet utile.",
-        "effets": [
-          {
-            "brique": "donner_mot_cle",
-            "cible": "soi",
-            "mot_cle": "Double attaque",
-            "duree": "ce_tour"
+            "brique": "tir_allie_par_dessus",
+            "bonus": 2
           }
         ]
       }
     ]
+  },
+  "khim-tay-tour": {
+    "statut": "traduite",
+    "empreinte": "e3f2af37",
+    "mots_cles": [
+      "Ancré",
+      "Rayon X",
+      "Double attaque"
+    ],
+    "capacites": []
   },
   "khim-tay-mage-de-la-mort": {
     "statut": "traduite",
@@ -506,35 +488,10 @@
       }
     ]
   },
-  "khim-tay-premiere-epee-de-naa-dry": {
-    "statut": "traduite",
-    "empreinte": "f8e05925",
-    "question": "Si plusieurs pions ont le plus de PV, de qui prend-elle l'ATK ? Interprétation retenue : le joueur choisit parmi eux. Les PV pris sont-ils les PV actuels ou maximum ? Retenu : actuels. Sans autre pion sur le plateau : 0 / 0, elle meurt.",
-    "mots_cles": [],
-    "capacites": [
-      {
-        "declencheur": "arrivee",
-        "effets": [
-          {
-            "brique": "fixer_stats",
-            "cible": "soi",
-            "atk": {
-              "compteur": "atk_max_pv_plateau"
-            },
-            "pv": {
-              "compteur": "max_pv_plateau"
-            }
-          }
-        ]
-      }
-    ],
-    "reponse": "si plusieurs ont le meme nombre de points de vie : le choix est aléatoire"
-  },
   "khim-tay-douaniere-de-naa-dry": {
-    "statut": "a_relire",
-    "empreinte": "6eb76164",
+    "statut": "traduite",
+    "empreinte": "6f6ccb43",
     "mots_cles": [],
-    "question": "Deux actifs : interprétation retenue = un seul des deux par tour. « Un pion ou empereur allié aléatoire » : Kal'Go peut-il se tirer lui-même ? Interprétation retenue : oui, le tirage se fait parmi tous vos pions et vos Empereurs, lui compris ; le bonus est permanent.",
     "capacites": [
       {
         "declencheur": "actif",
@@ -542,7 +499,7 @@
           {
             "brique": "gagner",
             "ressource": "faveur",
-            "deck": "choix",
+            "deck": "khim_tay",
             "valeur": 1
           }
         ]
@@ -964,14 +921,26 @@
     ]
   },
   "khim-tay-dalpha-enfant-de-la-destruction": {
-    "statut": "traduite",
-    "empreinte": "6419a2b5",
+    "statut": "a_relire",
+    "empreinte": "a5cb0840",
+    "question": "« Actif : gagne +1 de portée » : interprétation retenue : +1 case de portée, définitive et cumulable (un actif par tour : 4 D, puis 5 D, 6 D…). Ou seulement pour ce tour ?",
     "mots_cles": [
       "Rayon X",
       "Camouflage",
       "Explosif"
     ],
-    "capacites": []
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "portee": 1
+          }
+        ]
+      }
+    ]
   },
   "khim-tay-lila-l-enfant-perdue": {
     "statut": "a_relire",
@@ -1310,12 +1279,23 @@
     ]
   },
   "khim-tay-tireur-d-elite": {
-    "statut": "traduite",
-    "empreinte": "a35f392d",
+    "statut": "a_relire",
+    "empreinte": "35626a0a",
+    "question": "« +1 pour chaque pion ou Empereur traversé » : interprétation retenue : son attaque inflige +1 dégât par pion ou Empereur que la ligne de tir traverse avant sa cible (grâce à Rayon X), alliés et adverses compris. Est-ce bien cela ?",
     "mots_cles": [
       "Rayon X"
     ],
-    "capacites": []
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "bonus_traverse",
+            "valeur": 1
+          }
+        ]
+      }
+    ]
   },
   "hera-amalgame-des-damnes": {
     "statut": "traduite",

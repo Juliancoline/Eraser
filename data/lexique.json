@@ -65,6 +65,11 @@
       "nom": "Enragé",
       "regle": "Ce pion peut attaquer un Empereur dès le tour où il arrive en jeu. Sans Enragé, dans le mode Beta test, un pion arrivé ce tour (posé, invoqué ou passé sous votre contrôle) peut se déplacer et attaquer les pions et les bâtiments, mais pas les Empereurs. Hors du mode Beta test, tous les pions le peuvent déjà : Enragé n'y change rien.",
       "rappel": "peut attaquer un Empereur dès le tour où il arrive en jeu"
+    },
+    {
+      "nom": "Hâte",
+      "regle": "Après chacune de ses attaques, ce pion peut se déplacer de nouveau, même s'il s'est déjà déplacé ce tour (se déplacer, attaquer, se déplacer). Ce déplacement de plus est facultatif et ne compte pas dans les déplacements du tour.",
+      "rappel": "peut se déplacer de nouveau après avoir attaqué"
     }
   ],
   "effets": [

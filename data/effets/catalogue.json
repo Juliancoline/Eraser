@@ -39,7 +39,8 @@
     "Ancré",
     "Blindé",
     "Magnétique",
-    "Enragé"
+    "Enragé",
+    "Hâte"
   ],
   "selecteur": {
     "qui": [
@@ -693,6 +694,25 @@
       "requis": [],
       "options": [],
       "description": "Aura : arrête les tirs Rayon X adverses."
+    },
+    "tir_allie_par_dessus": {
+      "requis": [],
+      "options": [
+        "bonus"
+      ],
+      "description": "Aura (16/12/2026) : les pions de son propriétaire tirent par-dessus ce pion, comme par-dessus le jeton Muraille ; bonus : dégâts en plus d'une attaque qui passe à travers lui (Voile noire)."
+    },
+    "traversable_allies": {
+      "requis": [],
+      "options": [],
+      "description": "Aura (16/12/2026) : les pions de son propriétaire traversent ce pion pendant leur déplacement, sans pouvoir s'y arrêter (Rempart, Muraille)."
+    },
+    "bonus_traverse": {
+      "requis": [
+        "valeur"
+      ],
+      "options": [],
+      "description": "Aura (16/12/2026) : l'attaque de ce pion inflige « valeur » dégâts en plus par pion ou Empereur qu'elle traverse avant sa cible, alliés compris (Sœur sombre, avec Rayon X)."
     },
     "zone_deploiement": {
       "requis": [

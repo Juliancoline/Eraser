@@ -29,7 +29,7 @@ import type {
 
 /**
  * Ordre du d12 des mots-clés aléatoires (CLAUDE.md, « Mots-clés »), lu dans le catalogue : ses 12 premiers mots-clés.
- * Enragé (13e, 14/12/2026) n'en fait pas partie : il ne se tire pas au dé.
+ * Enragé (13e, 14/12/2026) et Hâte (14e, 16/12/2026) n'en font pas partie : ils ne se tirent pas au dé.
  */
 const D12 = (catalogue as unknown as { mots_cles: MotCle[] }).mots_cles.slice(0, 12);
 
@@ -100,7 +100,7 @@ export function pionDepuisModele(m: Modele, proprietaire: IdJoueur, c: Case, car
 /** Un jeton neuf (data/cartes/jetons.json) : ses statistiques de base et ses mots-clés innés ; ce n'est pas une carte. */
 export function pionDepuisJeton(jeton: ModeleJeton, proprietaire: IdJoueur, c: Case): NouveauPion {
   return {
-    modele: jeton.id, nom: jeton.nom, proprietaire, x: c.x, y: c.y, largeur: 1, atk: jeton.atk, pv: jeton.pv,
+    modele: jeton.id, nom: jeton.nom, proprietaire, x: c.x, y: c.y, largeur: jeton.largeur, atk: jeton.atk, pv: jeton.pv,
     deplacement: jeton.deplacement, portee: jeton.portee, motsCles: jeton.motsCles, types: jeton.types, carte: null, empereur: null,
   };
 }
@@ -1201,6 +1201,18 @@ function choisirCases(x: Exec, cases: Case[], nombre: number, consigne: string, 
   return choisies;
 }
 
+/** Comme choisirCases, pour un jeton de plusieurs cases : chaque case proposée doit encore pouvoir le recevoir en entier. */
+function choisirCasesLarges(x: Exec, cases: Case[], nombre: number, tient: (c: Case, prises: Case[]) => boolean, consigne: string, modele: string): Case[] {
+  const choisies: Case[] = [];
+  for (let i = 0; i < nombre; i++) {
+    const restantes = cases.filter((c) => tient(c, choisies));
+    if (!restantes.length) break;
+    const poses = choisies.map((c) => ({ case: c, modele }));
+    choisies.push(restantes[demander(x, { consigne: `${consigne}${nombre > 1 ? ` (${i + 1} / ${nombre})` : ''}.`, options: restantes.map((c) => ({ case: c })), poses })]);
+  }
+  return choisies;
+}
+
 // ---------------------------------------------------------------- modificateurs
 
 function ajouterModificateur(x: Exec, cible: Ref | { joueur: IdJoueur }, effet: Etat['modificateurs'][number]['effet'], duree: unknown): void {
@@ -1729,11 +1741,17 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         }
         return null;
       }
-      for (const q of joueursVises(t, b.joueur)) {
+      // Tous les choix d'abord, puis la défausse : quand chaque joueur choisit (Neona Raxh), l'effet est repris depuis
+      // le début à chaque réponse, et une main déjà réduite fausserait les réponses suivantes.
+      const vises = joueursVises(t, b.joueur);
+      // Un joueur sans carte ne défausse rien ; l'effet n'est refusé que si personne ne peut défausser.
+      const personne = vises.every((q) => e.joueurs[q].main.length === 0);
+      const defausses: [IdJoueur, Carte[]][] = [];
+      for (const q of vises) {
         const main = e.joueurs[q].main;
         const n = b.nombre === 'tout' ? main.length : Math.min(valeur(x, b.nombre ?? 1), main.length);
         // « Se défausse de sa main » (nombre « tout », Nouveau départ) : une main vide n'empêche pas de jouer la carte.
-        if (n === 0) { if (!t.engage && b.nombre !== 'tout') throw new ErreurRegle('Aucune carte à défausser.'); continue; }
+        if (n === 0) { if (!t.engage && b.nombre !== 'tout' && personne) throw new ErreurRegle('Aucune carte à défausser.'); continue; }
         const choisies: Carte[] = [];
         if (b.choix === 'aleatoire') {
           const reste = [...main];
@@ -1746,7 +1764,10 @@ function executer(x: Exec, b: Brique): Ref[] | null {
             choisies.push(reste[k]);
           }
         }
-        e.joueurs[q].main = main.filter((c) => !choisies.includes(c));
+        defausses.push([q, choisies]);
+      }
+      for (const [q, choisies] of defausses) {
+        e.joueurs[q].main = e.joueurs[q].main.filter((c) => !choisies.includes(c));
         e.joueurs[q].cimetiere.push(...choisies);
         ev.push({ type: 'defausse', joueur: q, cartes: choisies });
       }
@@ -1917,7 +1938,12 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       const n = valeur(x, b.nombre ?? 1);
       // Dans la colonne d'un bâtiment : sur la zone de déploiement du joueur (Puits des engeances).
       const emplacement = casesEmplacement(x, b.ou).filter((c) => b.ou !== 'colonne_batiment' || dansZoneDeploiement(e, j, c.y));
-      const cases = choisirCases(x, emplacement.filter((c) => caseLibre(e, c)), n, `Choisissez la case du jeton ${jeton.nom}`, jeton.id);
+      // Un jeton large (Muraille) se pose où toutes ses cases sont libres, et deux jetons ne se chevauchent pas.
+      const tient = (c: Case, prises: Case[]) => casesDu({ ...c, largeur: jeton.largeur })
+        .every((z) => dansPlateau(e, z.x, z.y) && caseLibre(e, z) && !prises.some((d) => casesDu({ ...d, largeur: jeton.largeur }).some((w) => memeCase(w, z))));
+      const cases = jeton.largeur > 1
+        ? choisirCasesLarges(x, emplacement, n, tient, `Choisissez la case du jeton ${jeton.nom}`, jeton.id)
+        : choisirCases(x, emplacement.filter((c) => caseLibre(e, c)), n, `Choisissez la case du jeton ${jeton.nom}`, jeton.id);
       const refs: Ref[] = [];
       for (const c of cases) {
         const p = creerPion(e, pionDepuisJeton(jeton, j, c));
@@ -2402,7 +2428,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
     }
 
     // Briques d'aura : appliquées en continu par derive.ts, combat.ts, geometrie.ts et partie.ts.
-    case 'largeur': case 'bonus_degats': case 'bonus_pieges': case 'bloquer_rayon_x':
+    case 'largeur': case 'bonus_degats': case 'bonus_pieges': case 'bloquer_rayon_x': case 'tir_allie_par_dessus': case 'traversable_allies': case 'bonus_traverse':
     case 'zone_deploiement': case 'voir_pieges': case 'reveler_main': case 'deplacement_special': case 'limite_actifs':
     case 'degats_continus': case 'attaque_soignante': case 'sans_limite_main': case 'seuil_pv': case 'sans_faux_empereur':
     case 'degats_poussee_contre':

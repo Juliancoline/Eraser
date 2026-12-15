@@ -216,6 +216,17 @@ Ajoutés avec le report de l'atelier du 15/12/2026 (Julian : 147 cartes modifié
 - Usurpation (`hera-usurpation`, effet spécial) : une copie d'un de vos Empereurs (son état actuel) sur votre zone de déploiement, puis un choix secret, parmi vos Empereurs copie comprise, de celui qui est le vrai ; Vérité ne vaut plus.
 - Homme de fer (`renanda-grenouille-mecanique`, effet spécial) : après avoir attaqué un pion, il le téléporte sur la case symétrique de l'autre côté de lui ; case occupée par un pion déplaçable : les deux échangent leurs places ; case hors du plateau ou détruite : la cible échange sa place avec l'Homme de fer.
 
+### Ajouts du 16/12/2026
+
+Ajoutés avec le report de l'atelier du 16/12/2026 (Julian : 139 documents, pions unifiés par archétype) ; testés dans les tests des cartes (`tests/cartes/modifications-16-12.test.ts` et les fichiers de chaque deck).
+
+- Mot-clé `Hâte` : après chacune de ses attaques, le pion gagne un déplacement de plus (`Pion.deplacementsBonus`, `hate` de `partie.ts`), qui ne compte pas dans la limite de pions déplacés. Il remplace « peut se déplacer après avoir attaqué » (Danseuse mécanique, Canon de guerre, Sieg Korvin).
+- Aura `tir_allie_par_dessus` (Voile noire) : `{"brique": "tir_allie_par_dessus", "bonus": 2}`. Les pions de son propriétaire tirent par-dessus le porteur, comme par-dessus le jeton Muraille ; `bonus` : dégâts en plus d'une attaque alliée qui passe à travers lui (`bonusTirAllie` de `geometrie.ts`, appliqué par `bonusTraversee` de `combat.ts`).
+- Aura `traversable_allies` (Rempart, Muraille) : les pions de son propriétaire traversent le porteur pendant leur déplacement, sans pouvoir s'y arrêter (`laissePasserAllies` de `geometrie.ts`). Il arrête toujours les pions adverses.
+- Aura `bonus_traverse` (Sœur sombre, avec Rayon X) : `{"brique": "bonus_traverse", "valeur": 1}`. L'attaque du porteur inflige `valeur` dégâts en plus par pion ou Empereur qu'elle traverse avant sa cible, alliés compris (`pionsTraverses` de `geometrie.ts`).
+- Jeton large : un jeton dont la traduction porte l'aura `largeur` (jeton Muraille, 2 cases) est invoqué sur `ModeleJeton.largeur` cases ; la brique `invoquer` ne propose que les cases où il tient en entier, sans chevaucher les autres jetons de la même invocation (`choisirCasesLarges` d'`effets.ts`). Le bac à sable fait de même.
+- Brique `defausser` quand chaque joueur choisit (Neona Raxh) : tous les choix sont faits avant de retirer une carte. L'effet étant repris depuis le début à chaque réponse, une main déjà réduite faussait les réponses suivantes (bug corrigé le 16/12/2026 : la défausse de l'adversaire vidait la main du joueur). Un joueur sans carte ne défausse rien ; l'effet n'est refusé que si personne ne peut défausser.
+
 ## Cartes Récompense et quêtes
 
 Les cartes Récompense (`data/cartes/recompenses.json`) se traduisent comme les autres, dans `data/effets/recompenses.json`. Le moteur les charge avec les cartes des decks (`MODELES`, drapeau `recompense`), mais elles ne sont dans aucun deck (`exemplaires` 0) : seule une quête les donne.

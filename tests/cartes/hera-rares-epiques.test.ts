@@ -165,7 +165,7 @@ describe('Cartes rares du deck Héra', () => {
   it('hera-flagellant (Amélia Rasdera) : actif, 3 dégâts à l\'un de vos Empereurs pour gagner +3 ATK et +3 PV', () => {
     const e = positionVide('actifs');
     const f = poser(e, 'hera-flagellant', 0, 2, 2);
-    expect([f.atk, f.pv, f.deplacement.cases, f.portee.cases]).toEqual([1, 1, 2, 3]);
+    expect([f.atk, f.pv, f.deplacement.cases, f.portee.cases]).toEqual([1, 1, 1, 4]);
     const { vrai0, faux0, vrai1, faux1 } = empereurs(e);
     let s = jouer(e, { type: 'activer', joueur: 0, source: f.uid });
     expect(pionsProposes(s).sort()).toEqual([vrai0.uid, faux0.uid].sort());
@@ -205,18 +205,19 @@ describe('Cartes rares du deck Héra', () => {
     expect(s.joueurs[1].main.map((c) => c.uid)).not.toContain(uid);
   });
 
-  it('hera-traqueur-de-la-meute : Double attaque, Vol, se déplace d\'exactement 2 cases ; chaque attaque repousse la cible d\'une case et le fait avancer d\'une case', () => {
+  it('hera-traqueur-de-la-meute (Moine Maïk, deck Renanda depuis le 16/12/2026) : Double attaque, Vol, se déplace d\'exactement 3 cases ; chaque attaque repousse la cible d\'une case et le fait avancer d\'une case', () => {
     const e = positionVide('combat');
     const t = poser(e, 'hera-traqueur-de-la-meute', 0, 3, 3);
     expect([t.atk, t.pv]).toEqual([2, 2]);
     expect([...t.motsCles].sort()).toEqual(['Double attaque', 'Vol']);
-    expect(coutCarte(e, 0, { uid: 'x', modele: 'hera-traqueur-de-la-meute' }).faveurs).toEqual({ hera: 2, renanda: 1 });
-    // Déplacement « 2-2 H V » : exactement 2 cases, par-dessus un pion (Vol).
+    expect(coutCarte(e, 0, { uid: 'x', modele: 'hera-traqueur-de-la-meute' }).faveurs).toEqual({ renanda: 2 });
+    // Déplacement « 3-3 H V » : exactement 3 cases, par-dessus un pion (Vol).
     const ev = structuredClone(e);
     const tv = ev.pions.find((q) => q.uid === t.uid)!;
     poser(ev, TEMOIN, 0, 3, 2);
     refuse(ev, { type: 'deplacer', joueur: 0, pion: tv.uid, vers: { x: 4, y: 3 } }); // 1 case : trop près
-    expect(pion(jouer(ev, { type: 'deplacer', joueur: 0, pion: tv.uid, vers: { x: 3, y: 1 } }), tv.uid)).toMatchObject({ x: 3, y: 1 });
+    refuse(ev, { type: 'deplacer', joueur: 0, pion: tv.uid, vers: { x: 3, y: 1 } }); // 2 cases : trop près
+    expect(pion(jouer(ev, { type: 'deplacer', joueur: 0, pion: tv.uid, vers: { x: 3, y: 0 } }), tv.uid)).toMatchObject({ x: 3, y: 0 });
     const a = poser(e, TEMOIN, 1, 3, 4);
     fixerStats(e, a, { pv: 9 });
     e.casesInfectees.push({ x: 3, y: 6 });
@@ -277,7 +278,7 @@ describe('Cartes rares du deck Héra', () => {
     expect(cases).toHaveLength(15); // les cases libres de la zone de déploiement
     expect(cases.every((c) => c.y <= 1)).toBe(true);
     s = choisir(s, option(s, { case: { x: 4, y: 0 } }));
-    expect(pionEn(s, 4, 0)).toMatchObject({ modele: 'jeton-goule', proprietaire: 0, atk: 2, pv: 1 });
+    expect(pionEn(s, 4, 0)).toMatchObject({ modele: 'jeton-goule', proprietaire: 0, atk: 4, pv: 3 });
     expect(s.joueurs[0].main).toHaveLength(e.joueurs[0].main.length); // un jeton n'est pas une carte
     refuse(s, { type: 'activer', joueur: 0, source: b.uid }); // un actif par tour
 
@@ -441,7 +442,7 @@ describe('Cartes rares du deck Héra', () => {
     const empereur = poser(e2, 'empereur', 0, 3, 0, 'vrai');
     const adverse = poser(e2, TEMOIN, 1, 2, 5);
     const b = poserBatiment(e2, 'hera-scriptorium-pestifere', 0, 2);
-    expect([pion(e2, allie.uid)!.atk, pion(e2, jeton.uid)!.atk, pion(e2, empereur.uid)!.atk, pion(e2, adverse.uid)!.atk]).toEqual([3, 3, 1, 2]);
+    expect([pion(e2, allie.uid)!.atk, pion(e2, jeton.uid)!.atk, pion(e2, empereur.uid)!.atk, pion(e2, adverse.uid)!.atk]).toEqual([3, 5, 1, 2]);
     expect(pion(e2, allie.uid)!.pvMax).toBe(2);
     // Le bâtiment détruit : le bonus disparaît.
     e2.batiments = e2.batiments.filter((x) => x.uid !== b.uid);
@@ -538,16 +539,16 @@ describe('Cartes épiques du deck Héra', () => {
     const jetonAdverse = poser(e, 'jeton-goule', 1, 4, 6);
     const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
     // X = 3 : tous vos jetons, et seulement eux.
-    expect(pion(e, jeton.uid)!.atk).toBe(2 + 3);
+    expect(pion(e, jeton.uid)!.atk).toBe(4 + 3);
     expect(pion(e, autreJeton.uid)!.atk).toBe(Number(pion(e, autreJeton.uid)!.base.atk) + 3);
     expect(pion(e, pionAllie.uid)!.atk).toBe(2);
-    expect(pion(e, jetonAdverse.uid)!.atk).toBe(2);
+    expect(pion(e, jetonAdverse.uid)!.atk).toBe(4);
     expect(pion(e, empereur.uid)!.atk).toBe(1);
     expect(pion(e, l.uid)!.atk).toBe(1);
     // X se relit en continu.
     e.casesInfectees.push({ x: 7, y: 6 });
     let s = jouer(e, { type: 'passer', joueur: 0 }); // le recalcul suit
-    expect(pion(s, jeton.uid)!.atk).toBe(2 + 4);
+    expect(pion(s, jeton.uid)!.atk).toBe(4 + 4);
     // Actif : les 4 cases infectées sont retirées, Lisvall'Ba gagne +4 ATK et +4 PV pour toujours ; les jetons perdent leur bonus.
     s = positionVide('actifs');
     s.casesInfectees.push({ x: 0, y: 3 }, { x: 1, y: 4 }, { x: 6, y: 5 }, { x: 7, y: 6 });
@@ -556,11 +557,11 @@ describe('Cartes épiques du deck Héra', () => {
     s = jouer(s, { type: 'activer', joueur: 0, source: l2.uid });
     expect(s.casesInfectees).toEqual([]);
     expect([pion(s, l2.uid)!.atk, pion(s, l2.uid)!.pv, pion(s, l2.uid)!.pvMax]).toEqual([5, 10, 10]);
-    expect(pion(s, j2.uid)!.atk).toBe(2);
+    expect(pion(s, j2.uid)!.atk).toBe(4);
     // Une nouvelle infection redonne +1 aux jetons, le gain de Lisvall'Ba reste.
     s.casesInfectees.push({ x: 4, y: 4 });
     s = jouer(s, { type: 'passer', joueur: 0 });
-    expect(pion(s, j2.uid)!.atk).toBe(3);
+    expect(pion(s, j2.uid)!.atk).toBe(5);
     expect(pion(s, l2.uid)!.atk).toBe(5);
     // Aucune case infectée : il gagne 0.
     const e3 = positionVide('actifs');
@@ -575,21 +576,21 @@ describe('Cartes épiques du deck Héra', () => {
     expect([r.atk, r.pv, r.deplacement.cases, r.portee.cases]).toEqual([1, 7, 2, 1]);
     const jeton = poser(e, 'jeton-goule', 0, 1, 2);
     const jetonAdverse = poser(e, 'jeton-goule', 1, 1, 5);
-    expect([pion(e, jeton.uid)!.atk, pion(e, jeton.uid)!.pv]).toEqual([3, 2]);
-    expect([pion(e, jetonAdverse.uid)!.atk, pion(e, jetonAdverse.uid)!.pv]).toEqual([2, 1]);
+    expect([pion(e, jeton.uid)!.atk, pion(e, jeton.uid)!.pv]).toEqual([5, 4]);
+    expect([pion(e, jetonAdverse.uid)!.atk, pion(e, jetonAdverse.uid)!.pv]).toEqual([4, 3]);
     let s = jouer(e, { type: 'activer', joueur: 0, source: r.uid });
     expect(casesProposees(s).every((c) => c.y <= 1)).toBe(true);
     s = choisir(s, option(s, { case: { x: 0, y: 0 } }));
     s = choisir(s, option(s, { case: { x: 7, y: 1 } }));
     expect(s.decision).toBeNull();
     for (const c of [{ x: 0, y: 0 }, { x: 7, y: 1 }]) {
-      expect(pionEn(s, c.x, c.y)).toMatchObject({ modele: 'jeton-goule', proprietaire: 0, atk: 3, pv: 2 });
+      expect(pionEn(s, c.x, c.y)).toMatchObject({ modele: 'jeton-goule', proprietaire: 0, atk: 5, pv: 4 });
     }
-    // Za'Lelelele morte : les jetons reviennent à 2 / 1.
+    // Za'Lelelele morte : les jetons reviennent à 4 / 3.
     pion(s, r.uid)!.pv = 0;
     s = jouer(s, { type: 'passer', joueur: 0 });
     expect(pion(s, r.uid)).toBeUndefined();
-    expect([pion(s, jeton.uid)!.atk, pion(s, jeton.uid)!.pv]).toEqual([2, 1]);
+    expect([pion(s, jeton.uid)!.atk, pion(s, jeton.uid)!.pv]).toEqual([4, 3]);
   });
 
 
@@ -664,7 +665,7 @@ describe('Cartes épiques du deck Héra', () => {
     const pose = jouer(e0, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 3, y: 1 } });
     expect(pose.joueurs[0].faveurs.hera).toBe(0);
     const r0 = pose.pions.find((p) => p.carte?.uid === uid)!;
-    expect([r0.atk, r0.pv, r0.deplacement.cases, r0.portee.cases]).toEqual([5, 2, 2, 2]);
+    expect([r0.atk, r0.pv, r0.deplacement.cases, r0.portee.cases]).toEqual([5, 2, 1, 4]);
 
     const touches = new Set<string>();
     for (let hasard = 1; hasard <= 40; hasard++) {

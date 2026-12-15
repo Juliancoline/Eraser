@@ -5,7 +5,7 @@
     "deck": "Khim Tay",
     "atk": 1,
     "pv": 1,
-    "deplacement": "4 H V",
+    "deplacement": "3 H V D",
     "portee": "1 H V",
     "types": [
       "Créature",
@@ -25,8 +25,8 @@
     "id": "jeton-goule",
     "nom": "Zal'Dry",
     "deck": "Héra",
-    "atk": 2,
-    "pv": 1,
+    "atk": 4,
+    "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
     "types": [
@@ -40,16 +40,15 @@
     ],
     "mots_cles": [
       "Enragé"
-    ],
-    "effet": "Passif : à sa mort, infligez 1 dégât à un Empereur adverse aléatoire."
+    ]
   },
   {
     "id": "jeton-engeance",
     "nom": "Être du néant",
     "deck": "Héra",
-    "atk": 4,
-    "pv": 3,
-    "deplacement": "2 H V",
+    "atk": 5,
+    "pv": 5,
+    "deplacement": "3 V",
     "portee": "1 H V",
     "types": [
       "Corrompu",
@@ -68,7 +67,7 @@
     "nom": "Arbre",
     "deck": "Filitus",
     "atk": 0,
-    "pv": 5,
+    "pv": 4,
     "deplacement": "0",
     "portee": 0,
     "types": [
@@ -118,14 +117,15 @@
     "mots_cles": [
       "Ancré"
     ],
-    "tir_allie_par_dessus": true
+    "tir_allie_par_dessus": true,
+    "effet": "Passif : occupe 2 cases en largeur."
   },
   {
     "id": "jeton-dryade",
     "nom": "Dryade",
     "deck": "Filitus",
     "atk": 2,
-    "pv": 5,
+    "pv": 4,
     "deplacement": "1 V",
     "portee": "1 V",
     "types": [],
@@ -152,5 +152,23 @@
       "Meaver'Sal"
     ],
     "effet": "Passif : au début de votre prochain tour, éliminez ce pion, puis invoquez gratuitement sur sa case 1 pion de votre cimetière."
+  },
+  {
+    "id": "jeton-colosse",
+    "nom": "Colosse",
+    "deck": "Filitus",
+    "atk": 8,
+    "pv": 8,
+    "deplacement": "1 H V",
+    "portee": "1 H V",
+    "types": [
+      "Colosse"
+    ],
+    "invoque_par": [
+      "Hyndarr - Reine des montagnes"
+    ],
+    "mots_cles": [
+      "Ancré"
+    ]
   }
 ]

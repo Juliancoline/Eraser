@@ -55,7 +55,7 @@ describe('Cartes communes de Filitus', () => {
     expect(e.decision).toBeNull();
     expect(pion(e, c.uid)).toBeUndefined();
     const arbre = pionEn(e, 3, 3)!;
-    expect(arbre).toMatchObject({ modele: ARBRE, proprietaire: 1, atk: 0, pv: 5, carte: null });
+    expect(arbre).toMatchObject({ modele: ARBRE, proprietaire: 1, atk: 0, pv: 4, carte: null });
     expect(arbre.types).toContain('Pion bâtiment');
     expect(arbres(e, 1)).toHaveLength(1);
     // L'Arbre est immobile et n'attaque pas.
@@ -107,7 +107,7 @@ describe('Cartes communes de Filitus', () => {
     const e = positionVide('combat');
     const f = poser(e, 'filitus-frere-soigneur', 0, 3, 2);
     expect(f).toMatchObject({ atk: 5, pv: 3 });
-    expect(modele('filitus-frere-soigneur').deplacement).toMatchObject({ cases: 4 });
+    expect(modele('filitus-frere-soigneur').deplacement).toMatchObject({ cases: 3 });
     // Un Arbre (le sien ou celui de l'adversaire) se traverse ; il ne peut pas s'y arrêter.
     poser(e, 'jeton-arbre-gardien', 0, 3, 3);
     poser(e, 'jeton-arbre-gardien', 1, 2, 2);
@@ -119,22 +119,31 @@ describe('Cartes communes de Filitus', () => {
     expect(deplacementsPossibles(e, f.uid)).not.toContainEqual({ x: 5, y: 2 });
   });
 
-  it('filitus-rempart (Rempart) : occupe 2 cases en largeur, Ancré et Blindé', () => {
+  it('filitus-rempart (Rempart) : occupe 2 cases en largeur, Ancré ; vos pions peuvent le traverser', () => {
     let e = positionVide('jeu');
     const uid = donnerCarte(e, 0, 'filitus-rempart');
     e.joueurs[0].faveurs.filitus = 2;
     erreur(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 7, y: 0 } }); // déborde du plateau
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 6, y: 0 } });
     const r = e.pions.find((p) => p.modele === 'filitus-rempart')!;
-    expect(r).toMatchObject({ largeur: 2, atk: 0, pv: 8 });
-    expect(r.motsCles).toEqual(expect.arrayContaining(['Ancré', 'Blindé']));
+    expect(r).toMatchObject({ largeur: 2, atk: 0, pv: 6 });
+    expect(r.motsCles).toEqual(['Ancré']);
     expect(pionEn(e, 7, 0)?.uid).toBe(r.uid);
-    // Blindé : une attaque de 2 n'en inflige que 1.
+    // Plus de Blindé (16/12/2026) : une attaque de 2 en inflige 2.
     e.phase = 'combat';
+    // Vos pions le traversent (16/12/2026), pas ceux de l'adversaire ; on ne s'arrête pas dessus.
+    const t = positionVide('combat');
+    poser(t, 'filitus-rempart', 0, 3, 3); // (3,3) et (4,3)
+    const allie = poser(t, TEMOIN, 0, 4, 2); // 2 V
+    expect(deplacementsPossibles(t, allie.uid)).toContainEqual({ x: 4, y: 4 });
+    expect(deplacementsPossibles(t, allie.uid)).not.toContainEqual({ x: 4, y: 3 });
+    const ennemi = poser(t, TEMOIN, 1, 3, 4);
+    t.joueurActif = 1;
+    expect(deplacementsPossibles(t, ennemi.uid)).not.toContainEqual({ x: 3, y: 2 });
     const archer = poser(e, 'filitus-archer', 1, 7, 4);
     e.joueurActif = 1;
     e = jouer(e, { type: 'attaquer', joueur: 1, pion: archer.uid, cible: { pion: r.uid } });
-    expect(pion(e, r.uid)!.pv).toBe(7);
+    expect(pion(e, r.uid)!.pv).toBe(4);
   });
 
   it('filitus-baliste (Racine vivante) : pion bâtiment immobile, Ancré, Magnétique', () => {
@@ -184,13 +193,13 @@ describe('Cartes communes de Filitus', () => {
   it("filitus-maitre-d-armes (Maître d'armes) : Bouclier", () => {
     let e = positionVide('combat');
     const m = poser(e, 'filitus-maitre-d-armes', 1, 3, 4);
-    expect(m).toMatchObject({ atk: 3, pv: 3 });
+    expect(m).toMatchObject({ atk: 4, pv: 2 });
     expect(m.motsCles).toEqual(['Bouclier']);
     const g1 = poser(e, 'filitus-guerrier', 0, 3, 3); // 4 ATK
     const g2 = poser(e, 'filitus-guerrier', 0, 2, 4);
     // La première attaque est annulée par le Bouclier, qui disparaît ; pas de Riposte.
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: g1.uid, cible: { pion: m.uid } });
-    expect(pion(e, m.uid)!.pv).toBe(3);
+    expect(pion(e, m.uid)!.pv).toBe(2);
     expect(pion(e, m.uid)!.motsCles).not.toContain('Bouclier');
     expect(pion(e, g1.uid)!.pv).toBe(3);
     // La suivante passe.
@@ -198,7 +207,7 @@ describe('Cartes communes de Filitus', () => {
     expect(pion(e, m.uid)).toBeUndefined();
   });
 
-  it('filitus-porte-etendard (Porte-étendard) : actif, un pion ou Empereur allié adjacent gagne +1 PV', () => {
+  it('filitus-porte-etendard (Mage de la terre) : actif, un pion ou Empereur allié adjacent gagne +2 PV', () => {
     let e = positionVide('actifs');
     const pe = poser(e, 'filitus-porte-etendard', 0, 3, 1);
     expect(pe).toMatchObject({ atk: 1, pv: 3, pvMax: 3 });
@@ -212,10 +221,10 @@ describe('Cartes communes de Filitus', () => {
     expect(candidats).not.toContain(loin.uid);
     expect(candidats).not.toContain(ennemi.uid);
     e = repondre(e, { pion: emp.uid });
-    expect(pion(e, emp.uid)).toMatchObject({ pv: 6, pvMax: 6 });
+    expect(pion(e, emp.uid)).toMatchObject({ pv: 7, pvMax: 7 });
     // Le bonus est permanent : il reste au tour suivant.
     e = passerJusqua(e, 'jeu', 1);
-    expect(pion(e, emp.uid)!.pvMax).toBe(6);
+    expect(pion(e, emp.uid)!.pvMax).toBe(7);
     expect(pion(e, voisin.uid)!.pvMax).toBe(2);
   });
 
@@ -276,7 +285,7 @@ describe('Cartes communes de Filitus', () => {
     e = repondre(e, { case: { x: 5, y: 0 } });
     expect(e.decision).toBeNull();
     expect(arbres(e, 0)).toHaveLength(2);
-    expect(pionEn(e, 2, 3)).toMatchObject({ modele: ARBRE, proprietaire: 0, atk: 0, pv: 5, carte: null });
+    expect(pionEn(e, 2, 3)).toMatchObject({ modele: ARBRE, proprietaire: 0, atk: 0, pv: 4, carte: null });
     expect(pionEn(e, 5, 0)).toMatchObject({ modele: ARBRE, proprietaire: 0 });
     expect(e.joueurs[0].faveurs.filitus).toBe(0);
   });

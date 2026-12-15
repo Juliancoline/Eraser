@@ -11,6 +11,7 @@
 import { ajusterTextes, carteHtml, COUT_FILTRE_MAX, echapper, type Famille, type Fiche } from '../../src/interface/carte.ts';
 import { iconeDivinite, iconeRarete, iconeRessource, installerDessins, logoSvg, MOTS_CLES, PARCHEMIN_CLAIR, TEINTES } from '../../src/interface/dessin.ts';
 import { installerInfobulles } from '../../src/interface/zoom.ts';
+import { ARCHETYPES, archetypeDe, ecartsArchetype } from '../../src/moteur/archetypes.ts';
 import { IMMOBILE, lireMouvement } from '../../src/moteur/notation.ts';
 import { REGLES_PAR_DEFAUT } from '../../src/moteur/regles.ts';
 import type { Deck, Mouvement } from '../../src/moteur/types.ts';
@@ -105,8 +106,7 @@ const CHAMPS: Champ[] = [
   { cle: 'effet', libelle: 'Effet (une ligne par Passif / Actif)', genre: 'long', large: true },
   { cle: 'ambiance', libelle: "Texte d'ambiance (en italique au bas de la carte, sans effet sur le jeu)", genre: 'long', large: true },
   { cle: 'lore', libelle: "Histoire de la carte (lore : lue dans le jeu à côté de la carte en grand, au clic droit)", genre: 'long', large: true },
-  { cle: 'types', libelle: 'Types (séparés par des virgules)', genre: 'liste', large: true },
-  { cle: 'archetype', libelle: 'Archétype', genre: 'texte' },
+  { cle: 'types', libelle: 'Types (séparés par des virgules ; l\'archétype est le type qui dit comment le pion se déplace et attaque)', genre: 'liste', large: true },
   { cle: 'decks', libelle: 'Decks dont il faut des faveurs', genre: 'decks', large: true },
   { cle: 'statut', libelle: 'Statut de conception', genre: 'texte' },
   { cle: 'note', libelle: 'Note de conception', genre: 'long', large: true },
@@ -143,7 +143,17 @@ let reportees: Record<string, string> = {};
 let modifs = new Map<string, Modif>();
 let base: Base | null = null;
 let etatBase: 'connexion' | 'ok' | 'absente' | 'erreur' = 'connexion';
-const filtres = { texte: '', deck: new Set<string>(), rarete: new Set<string>(), categorie: new Set<string>(), cout: new Set<string>(), seulementModifiees: false, aRevoir: false, tri: 'deck' };
+const filtres = { texte: '', deck: new Set<string>(), rarete: new Set<string>(), categorie: new Set<string>(), cout: new Set<string>(), archetype: new Set<string>(), seulementModifiees: false, aRevoir: false, horsGabarit: false, tri: 'deck' };
+
+/**
+ * Archétype d'une carte (16/12/2026) : celui de ses types qui dit comment un pion se déplace et attaque
+ * (data/archetypes.json). Seuls les pions et les jetons en ont un ; SANS_ARCHETYPE marque un pion qui n'en a pas.
+ */
+const SANS_ARCHETYPE = 'Sans archétype';
+const aDesArchetypes = (c: Carte) => c.categorie === 'Pion' || !!c._jeton;
+const archetypeCarte = (c: Carte) => (aDesArchetypes(c) ? archetypeDe(c.types) : null);
+/** Écarts d'un pion à son archétype (gabarit de déplacement et de portée, type mal écrit, pas d'archétype). Les jetons n'en ont pas forcément. */
+const ecartsCarte = (c: Carte) => (c.categorie === 'Pion' && !c._jeton && !c._empereur ? ecartsArchetype(c) : []);
 /** Cartes à revoir pour le mode « un deck par joueur » (data/mode-deck-a-revoir.json). */
 let revoir: Revoir = { groupes: [], cartes: [] };
 const raisonsRevoir = (id: string) => revoir.cartes.filter((r) => r.id === id);
@@ -297,6 +307,11 @@ const coutTotal = (c: Carte) => (Number(c.cout_dollars) || 0) + Object.values(c.
 const colonneCout = (c: Carte) => String(Math.min(COUT_FILTRE_MAX, coutTotal(c)));
 const nombre = (v: unknown) => (typeof v === 'number' ? v : Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : -1);
 
+function rangArchetype(c: Carte): number {
+  const a = archetypeCarte(c);
+  return a ? ARCHETYPES.findIndex((x) => x.nom === a) : aDesArchetypes(c) ? ARCHETYPES.length : ARCHETYPES.length + 1;
+}
+
 function trier(liste: Carte[]): Carte[] {
   // Les jetons, sans rareté, viennent après les cartes de leur deck.
   const rangRarete = (c: Carte) => (c._jeton ? RARETES.length : RARETES.indexOf(c.rarete));
@@ -312,6 +327,8 @@ function trier(liste: Carte[]): Carte[] {
     atk: (a, b) => nombre(b.atk) - nombre(a.atk),
     pv: (a, b) => nombre(b.pv) - nombre(a.pv),
     modif: (a, b) => Number(modifs.has(b.id)) - Number(modifs.has(a.id)),
+    // Par archétype, dans l'ordre de data/archetypes.json (les pions sans archétype, puis les autres cartes, à la fin), puis par coût.
+    archetype: (a, b) => rangArchetype(a) - rangArchetype(b) || coutTotal(a) - coutTotal(b) || a.nom.localeCompare(b.nom, 'fr'),
   };
   return [...liste].sort((a, b) => cle[filtres.tri](a, b) || parDefaut(a, b));
 }
@@ -324,9 +341,12 @@ function retenue(c: Carte): boolean {
   if (filtres.categorie.size && !filtres.categorie.has(c.categorie) && !(c._recompense && filtres.categorie.has('Récompense'))) return false;
   // Jetons et Empereurs ne se paient pas : un filtre de coût les écarte.
   if (filtres.cout.size && (c._jeton || c._empereur || !filtres.cout.has(colonneCout(c)))) return false;
+  // Archétype : seuls les pions et les jetons ; « Sans archétype » retient les pions qui n'en ont pas.
+  if (filtres.archetype.size && !(aDesArchetypes(c) && filtres.archetype.has(archetypeCarte(c) ?? SANS_ARCHETYPE))) return false;
+  if (filtres.horsGabarit && !ecartsCarte(c).length) return false;
   const t = filtres.texte.trim().toLowerCase();
   if (!t) return true;
-  return [c.id, c.nom, c.effet ?? '', c.deck, (c.types ?? []).join(' '), c.archetype ?? '', c.note ?? '', c.statut ?? '', c._jeton ? `jeton token ${(c.invoque_par ?? []).join(' ')}` : '',
+  return [c.id, c.nom, c.effet ?? '', c.deck, (c.types ?? []).join(' '), archetypeCarte(c) ?? '', c.note ?? '', c.statut ?? '', c._jeton ? `jeton token ${(c.invoque_par ?? []).join(' ')}` : '',
     c._recompense ? 'récompense recompense quête' : '', c._empereur ? 'empereur' : '', c._nouvelle ? 'nouvelle' : '']
     .join(' ').toLowerCase().includes(t);
 }
@@ -342,7 +362,7 @@ function rendreGrille(): void {
       ${carteHtml(fiche(c), { action: 'ouvrir', donnees: { id: c.id }, titre: `Ouvrir la fiche de ${c.nom}` })}
       ${ruban}${c._recompense ? `<span class="sceau-recompense" title="Carte Récompense : obtenue par une quête">${ICONES.etoile}</span>` : ''}
       ${raisonsRevoir(c.id).length ? `<span class="marque-revoir tuile-revoir" title="${echapper(`À revoir pour le mode « un deck par joueur » : ${raisonsRevoir(c.id).map((r) => titreGroupe(r.groupe)).join(', ')}.`)}">${ICONES.drapeau}<span>à revoir</span></span>` : ''}
-      <span class="pied-tuile"><span>${echapper(c.id)}</span><span>${exemplaires}</span></span>
+      <span class="pied-tuile"><span>${echapper(c.id)}</span><span>${archetypeCarte(c) ? `<span class="archetype-tuile${ecartsCarte(c).length ? ' hors-gabarit' : ''}" title="${echapper(ecartsCarte(c).length ? `Hors gabarit : ${ecartsCarte(c).join(' ')}` : `Archétype ${archetypeCarte(c)}`)}">${echapper(archetypeCarte(c)!)}${ecartsCarte(c).length ? ' ≠' : ''}</span> ` : ''}${exemplaires}</span></span>
     </article>`;
   }).join('') : '<p class="vide">Aucune carte ne correspond à ces filtres.</p>';
   ajusterTextes($('grille'));
@@ -367,6 +387,11 @@ function rendrePuces(): void {
     const v = String(n), actif = filtres.cout.has(v);
     return `<button class="puce cout-filtre" data-filtre="filtre-cout" data-valeur="${v}" aria-pressed="${actif}" aria-label="Coût ${n}${n === COUT_FILTRE_MAX ? ' ou plus' : ''}" title="Cartes de coût ${n}${n === COUT_FILTRE_MAX ? ' ou plus' : ''} (PO et faveurs additionnées ; X compte pour 0)">${n === COUT_FILTRE_MAX ? `${n}+` : n}</button>`;
   }).join('')}`;
+  // Archétypes (16/12/2026) : un bouton par archétype de data/archetypes.json, « Sans archétype », puis « Hors gabarit ».
+  $('filtre-archetype').innerHTML = `<span class="libelle-groupe">Archétype</span>${[...ARCHETYPES.map((a) => a.nom), SANS_ARCHETYPE].map((v) => {
+    const a = ARCHETYPES.find((x) => x.nom === v);
+    return `<button class="puce" data-filtre="filtre-archetype" data-valeur="${echapper(v)}" aria-pressed="${filtres.archetype.has(v)}" title="${echapper(a ? `${a.nom} : déplacement ${a.deplacement}, portée ${a.portee}` : 'Pions dont aucun type n\'est un archétype')}">${echapper(v)}</button>`;
+  }).join('')}<button class="puce bascule" id="hors-gabarit" data-action="hors-gabarit" aria-pressed="${filtres.horsGabarit}" title="Pions dont le déplacement, la portée ou les types s'écartent de leur archétype">Hors gabarit <b>${cartes.map(effective).filter((c) => ecartsCarte(c).length).length}</b></button>`;
   $('seulement-modifiees').setAttribute('aria-pressed', String(filtres.seulementModifiees));
   $('a-revoir').setAttribute('aria-pressed', String(filtres.aRevoir));
 }
@@ -463,17 +488,17 @@ function champHtml(f: Champ, c: Carte): string {
     const liste = (v ?? []) as string[];
     saisie = `<span class="cases-decks">${FAVEURS.map((d) => `<label class="deck-${d.famille}"><input type="checkbox" data-champ="decks" data-deck="${echapper(d.nom)}"${liste.includes(d.nom) ? ' checked' : ''}> ${d.nom}</label>`).join('')}</span>`;
   } else {
-    const liste = f.cle === 'archetype' ? 'archetypes' : f.cle === 'statut' ? 'statuts' : f.cle === 'types' ? '' : '';
+    const liste = f.cle === 'statut' ? 'statuts' : '';
     saisie = `<input id="${id}" data-champ="${f.cle}"${f.genre === 'nombre' ? ' inputmode="numeric"' : ''}${liste ? ` list="${liste}"` : ''} autocomplete="off">`;
   }
   return `<div class="champ${f.large ? ' large' : ''}" data-cle="${f.cle}">
     <label class="etiquette" for="${id}">${f.libelle}</label>${saisie}
-    ${f.genre === 'mouvement' ? '<span class="lecture"></span>' : ''}<span class="avant"></span><span class="erreur"></span></div>`;
+    ${f.genre === 'mouvement' || f.cle === 'types' ? '<span class="lecture"></span>' : ''}<span class="avant"></span><span class="erreur"></span></div>`;
 }
 
 function listesDeSuggestions(): string {
   const valeurs = (k: string) => [...new Set(cartes.map((c) => c[k]).filter((x): x is string => typeof x === 'string' && x !== ''))].sort((a, b) => a.localeCompare(b, 'fr'));
-  return ['archetype', 'statut'].map((k) => `<datalist id="${k === 'archetype' ? 'archetypes' : 'statuts'}">${valeurs(k).map((x) => `<option value="${echapper(x)}">`).join('')}</datalist>`).join('');
+  return `<datalist id="statuts">${valeurs('statut').map((x) => `<option value="${echapper(x)}">`).join('')}</datalist>`;
 }
 
 function rendreEditeur(): void {
@@ -535,6 +560,11 @@ function majFiche(): void {
     champ.querySelector('.avant')!.textContent = change ? `Dans le jeu : ${texteChamp(k, o[k]) || '(vide)'}` : '';
     champ.querySelector('.erreur')!.textContent = erreurs[k] ?? '';
     const lecture = champ.querySelector('.lecture');
+    if (lecture && k === 'types') {
+      const a = archetypeCarte(c), ecarts = ecartsCarte(c);
+      lecture.textContent = !aDesArchetypes(c) ? '' : `Archétype : ${a ?? 'aucun'}${ecarts.length ? ` · hors gabarit : ${ecarts.join(' ')}` : a ? ' · suit son gabarit.' : ''}`;
+      continue;
+    }
     if (lecture) { const l = mouvement(c[k]); lecture.textContent = l.erreur || c.categorie === 'Sort' || c.categorie === 'Bâtiment' ? '' : enClair(k, l.m); }
   }
   const nonEnregistre = json(c) !== json(e);
@@ -787,7 +817,7 @@ async function creer(): Promise<void> {
     creation = null;
     $('creation').hidden = true;
     // La carte créée doit être visible : les filtres qui la cacheraient sont levés.
-    if (!retenue(effective(origine(id)))) { filtres.texte = ''; ($('recherche') as HTMLInputElement).value = ''; filtres.deck.clear(); filtres.rarete.clear(); filtres.categorie.clear(); filtres.cout.clear(); rendrePuces(); retenir(); }
+    if (!retenue(effective(origine(id)))) { filtres.texte = ''; ($('recherche') as HTMLInputElement).value = ''; filtres.deck.clear(); filtres.rarete.clear(); filtres.categorie.clear(); filtres.cout.clear(); filtres.archetype.clear(); filtres.horsGabarit = false; rendrePuces(); retenir(); }
     rendreGrille();
     ouvrir(id);
     document.querySelector(`.tuile[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'center' });
@@ -825,7 +855,7 @@ function versStat(c: Carte): CarteStat {
     cout: coutTotal(c), po: Number(c.cout_dollars) || 0,
     atk: pion ? chiffre(c.atk) : null, pv: pion ? chiffre(c.pv) : null,
     deplacement: pion ? lu(c.deplacement) : null, portee: pion ? lu(c.portee) : null,
-    types: c.types ?? [], archetype: c.archetype || null, motsCles: c._mots_cles ?? [], exemplaires: Number(c.exemplaires) || 0,
+    types: c.types ?? [], archetype: archetypeCarte(c), motsCles: c._mots_cles ?? [], exemplaires: Number(c.exemplaires) || 0,
     decksDuCout: Object.values(c.cout_faveurs ?? {}).filter((v) => v === 'X' || Number(v) > 0).length,
   };
 }
@@ -852,7 +882,7 @@ document.addEventListener('click', (ev) => {
     return;
   }
   if (el.dataset.filtre) {
-    const ens = { 'filtre-deck': filtres.deck, 'filtre-rarete': filtres.rarete, 'filtre-categorie': filtres.categorie, 'filtre-cout': filtres.cout }[el.dataset.filtre]!;
+    const ens = { 'filtre-deck': filtres.deck, 'filtre-rarete': filtres.rarete, 'filtre-categorie': filtres.categorie, 'filtre-cout': filtres.cout, 'filtre-archetype': filtres.archetype }[el.dataset.filtre]!;
     const v = el.dataset.valeur!;
     if (ens.has(v)) ens.delete(v); else ens.add(v);
     rendrePuces(); rendreGrille(); retenir();
@@ -882,6 +912,7 @@ document.addEventListener('click', (ev) => {
     case 'ouvrir-quete-depuis-resume': $('resume').hidden = true; montrerOnglet('quetes'); if (document.body.dataset.onglet === 'quetes') quetes.ouvrir(el.dataset.id!); break;
     case 'fermer-creation': $('creation').hidden = true; creation = null; break;
     case 'onglet': montrerOnglet(el.dataset.ongletVers as Onglet); break;
+    case 'hors-gabarit': filtres.horsGabarit = !filtres.horsGabarit; rendrePuces(); rendreGrille(); retenir(); break;
     case 'copier-resume':
       navigator.clipboard.writeText(texteResume()).then(() => notifier('Résumé copié.'), () => notifier('Copie refusée par le navigateur.'));
       break;
@@ -925,8 +956,8 @@ $('taille').addEventListener('input', (ev) => {
 function retenir(): void {
   try {
     localStorage.setItem('atelier-cartes', JSON.stringify({
-      deck: [...filtres.deck], rarete: [...filtres.rarete], categorie: [...filtres.categorie], cout: [...filtres.cout],
-      tri: filtres.tri, modifiees: filtres.seulementModifiees, aRevoir: filtres.aRevoir, taille: ($('taille') as HTMLInputElement).value,
+      deck: [...filtres.deck], rarete: [...filtres.rarete], categorie: [...filtres.categorie], cout: [...filtres.cout], archetype: [...filtres.archetype],
+      tri: filtres.tri, modifiees: filtres.seulementModifiees, aRevoir: filtres.aRevoir, horsGabarit: filtres.horsGabarit, taille: ($('taille') as HTMLInputElement).value,
     }));
   } catch { /* stockage indisponible */ }
 }
@@ -934,7 +965,8 @@ function relire(): void {
   try {
     const r = JSON.parse(localStorage.getItem('atelier-cartes') ?? 'null');
     if (!r) return;
-    for (const k of ['deck', 'rarete', 'categorie', 'cout'] as const) (r[k] ?? []).forEach((v: string) => filtres[k].add(v));
+    for (const k of ['deck', 'rarete', 'categorie', 'cout', 'archetype'] as const) (r[k] ?? []).forEach((v: string) => filtres[k].add(v));
+    filtres.horsGabarit = !!r.horsGabarit;
     if (r.tri) filtres.tri = r.tri;
     filtres.seulementModifiees = !!r.modifiees;
     filtres.aRevoir = !!r.aRevoir;

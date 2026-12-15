@@ -913,6 +913,14 @@ function deplacer(e: Etat, j: IdJoueur, id: string, vers: Case): Evenement[] {
   return evenements;
 }
 
+/**
+ * Hâte (16/12/2026) : après chacune de ses attaques, le pion gagne un déplacement de plus, même s'il s'est déjà déplacé
+ * (se déplacer, attaquer, se déplacer). Il ne compte pas dans la limite de pions déplacés (deplacementBonus).
+ */
+function hate(p: Pion): void {
+  if (aMotCle(p, 'Hâte')) p.deplacementsBonus = (p.deplacementsBonus ?? 0) + 1;
+}
+
 function attaquer(e: Etat, j: IdJoueur, id: string, cibleBrute: { pion: string } | { batiment: string } | { case: Case }): Evenement[] {
   exigerPhase(e, 'combat');
   const p = pionDu(e, j, id);
@@ -925,6 +933,7 @@ function attaquer(e: Etat, j: IdJoueur, id: string, cibleBrute: { pion: string }
     if (!possibles.cases.some((d) => memeCase(c, d))) throw new ErreurRegle('Case hors de portée, occupée ou déjà détruite.');
     p.attaques += 1;
     e.casesDetruites.push({ x: c.x, y: c.y });
+    hate(p);
     const evenements: Evenement[] = [{ type: 'case_detruite', pion: p.uid, case: { x: c.x, y: c.y } }];
     for (const q of e.pions) if (q.proprietaire === j && q !== p) declencher(e, q, 'allie_attaque', evenements, { contexte: { evenement: { pion: p.uid } } });
     return evenements;
@@ -940,6 +949,7 @@ function attaquer(e: Etat, j: IdJoueur, id: string, cibleBrute: { pion: string }
     p.attaques += 1;
     const evenements: Evenement[] = [{ type: 'attaque', pion: p.uid, cible }];
     soignerObjet(e, visee, p.atk, evenements);
+    hate(p);
     for (const q of e.pions) if (q.proprietaire === j && q !== p) declencher(e, q, 'allie_attaque', evenements, { contexte: { evenement: { pion: p.uid } } });
     return evenements;
   }
@@ -951,6 +961,7 @@ function attaquer(e: Etat, j: IdJoueur, id: string, cibleBrute: { pion: string }
     if (auteur) declencher(e, auteur, 'inflige_degats', evenements, { contexte: { evenement: { pion: ev.victime } } });
   }
   if (p.pv > 0) declencher(e, p, 'apres_attaque', evenements, { contexte: { cibleAttaque: cible, casesCibleAttaque } });
+  if (p.pv > 0) hate(p);
   for (const q of e.pions) if (q.proprietaire === j && q !== p) declencher(e, q, 'allie_attaque', evenements, { contexte: { evenement: { pion: p.uid } } });
   return evenements;
 }

@@ -6,7 +6,7 @@ import { appliquer, joueurAttendu, piocheARester, raisonNePeutPasActiver } from 
 import { vuePour } from '../src/moteur/vue.ts';
 import { ErreurRegle } from '../src/moteur/types.ts';
 import type { Action, Etat, OptionsRegles } from '../src/moteur/types.ts';
-import { donnerCarte, jouer, jouerAvec, mainsDe3, partieLancee, poser, poserBatiment, TEMOIN } from './aide.ts';
+import { donnerCarte, jouer, mainsDe3, partieLancee, poser, poserBatiment, TEMOIN } from './aide.ts';
 
 const erreur = (etat: Etat, action: Action, message?: RegExp) => expect(() => appliquer(etat, action)).toThrow(message ?? ErreurRegle);
 const pion = (e: Etat, uid: string) => e.pions.find((p) => p.uid === uid);
@@ -98,14 +98,12 @@ describe('Tour libre', () => {
     expect(pion(e, mage.uid)).toMatchObject({ x: 6, y: 1 });
   });
 
-  it('les actifs « pour ce tour » deviennent utiles : la Tour attaque deux fois après son actif', () => {
+  it('Double attaque en tour libre : la Tour des corbeaux attaque deux fois le même tour (16/12/2026)', () => {
     let e = partieLibre();
     e.construits.piles = [[], []];
     const tour = poser(e, 'khim-tay-tour', 0, 3, 1);
     const cible = poser(e, TEMOIN, 1, 3, 5);
-    const r = jouerAvec(e, { type: 'activer', joueur: 0, source: tour.uid });
-    expect(r.evenements).not.toContainEqual(expect.objectContaining({ type: 'sans_effet_utile' }));
-    e = jouer(r.etat, { type: 'attaquer', joueur: 0, pion: tour.uid, cible: { pion: cible.uid } }, { type: 'attaquer', joueur: 0, pion: tour.uid, cible: { pion: cible.uid } });
+    e = jouer(e, { type: 'attaquer', joueur: 0, pion: tour.uid, cible: { pion: cible.uid } }, { type: 'attaquer', joueur: 0, pion: tour.uid, cible: { pion: cible.uid } });
     expect(pion(e, cible.uid)).toBeUndefined();
   });
 

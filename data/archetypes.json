@@ -1,0 +1,22 @@
+{
+  "description": "Archétypes des pions (demande de Julian du 16/12/2026) : un archétype est un des types d'un pion, celui qui dit comment il se déplace et attaque (les autres types disent sa race ou son peuple). Chaque archétype a son gabarit de déplacement et de portée ; quand une carte universelle le représente, c'est elle qui donne le gabarit. Lu par src/moteur/archetypes.ts (atelier : tri, filtre, pions hors gabarit).",
+  "archetypes": [
+    { "nom": "Guerrier", "deplacement": "2 H V", "portee": "1 H V", "representant": "universelles-mercenaire" },
+    { "nom": "Chevalier", "deplacement": "4 H V", "portee": "1 H V", "representant": "universelles-chevalier" },
+    { "nom": "Colosse", "deplacement": "1 H V", "portee": "1 H V", "representant": "universelles-colosse" },
+    { "nom": "Archer", "deplacement": "1 H V", "portee": "2-4 H V", "representant": "universelles-archer" },
+    { "nom": "Tireur d'élite", "deplacement": "1 H V", "portee": "3-6 H V", "representant": "universelles-tireur-d-elite" },
+    { "nom": "Mage", "deplacement": "1 D", "portee": "4 D", "representant": "universelles-mage" },
+    { "nom": "Assassin", "deplacement": "L", "portee": "L", "representant": "universelles-assassin" },
+    { "nom": "Eclaireur", "deplacement": "4 H V D", "portee": "1 H V", "representant": "universelles-eclaireur" },
+    { "nom": "Moine", "deplacement": "3-3 H V", "portee": "1 H V D", "representant": "universelles-moine-2" },
+    { "nom": "Occultiste", "deplacement": "1 H V", "portee": "3 H V D", "representant": null },
+    { "nom": "Archée", "deplacement": "1 H V", "portee": "2-4 H V", "representant": null },
+    { "nom": "Cavalier", "deplacement": "3 H V", "portee": "1 H V", "representant": null },
+    { "nom": "Canon", "deplacement": "2 H", "portee": "4 V", "representant": null },
+    { "nom": "Bélier", "deplacement": "3 V", "portee": "1 V", "representant": null },
+    { "nom": "Tour", "deplacement": "0", "portee": "2-8 H V D", "representant": null },
+    { "nom": "Muraille", "deplacement": "0", "portee": "0", "representant": null },
+    { "nom": "Bombe", "deplacement": "0", "portee": "0", "representant": null }
+  ]
+}

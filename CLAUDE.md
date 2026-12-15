@@ -14,14 +14,15 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : chaque jou
 | --- | --- |
 | `CLAUDE.md` | Ce fichier : règles, décisions, architecture. |
 | `docs/feuille-de-route.md` | Les étapes de construction, avec ce qui marque la fin de chacune. |
-| `data/cartes/*.json` | Les 268 modèles de cartes : un fichier par deck, les universelles ; `jetons.json`, les 8 jetons ; et `recompenses.json`, les cartes « Récompense » qu'on n'obtient que par une quête (dans aucun deck) ; et `empereurs.json`, les 12 cartes Empereur (13/12/2026). |
+| `data/cartes/*.json` | Les 275 modèles de cartes : un fichier par deck, les universelles ; `jetons.json`, les 9 jetons ; et `recompenses.json`, les cartes « Récompense » qu'on n'obtient que par une quête (dans aucun deck) ; et `empereurs.json`, les 12 cartes Empereur (13/12/2026). |
 | `data/paquets.json` | Les règles des paquets et de l'économie (13/12/2026) : types de paquets, prix, chances de chaque rareté, versions foil et full art, protection contre les doublons, gains des parties, cadeau de départ. Proposées par Claude, réglées par Julian dans l'atelier (onglet « Paquets »). Lu par `src/moteur/paquets.ts`. |
 | `data/en-ligne.json` | Les règles des parties en ligne (étape 7, 13/12/2026) : chrono imposé aux parties trouvées par la file (tour, placement, mulligan, choix pendant le tour adverse, tours manqués avant l'abandon), file d'attente, discussion. Réglées par Julian dans l'atelier (onglet « Paquets », section « Parties en ligne »). Lu par `src/moteur/en-ligne.ts`. |
 | `data/beta-test.json` | Le mode « Beta test » (13/12/2026) : les règles qu'on y essaie (options de règles remplacées dans les parties de ce mode) et leur explication aux joueurs. Lu par `src/moteur/beta.ts`. Voir « Mode Beta test ». |
 | `data/quetes.json` | Les quêtes écrites par Julian dans l'atelier : cartes à jouer, cartes Récompense données. Lu par `src/moteur/quetes.ts`. |
 | `data/toutes-les-cartes.csv` | Les mêmes cartes en un seul tableau (séparateur `;`, UTF-8). |
 | `data/effets/catalogue.json` | Le vocabulaire des effets : déclencheurs, briques, sélecteurs, durées, compteurs. |
-| `data/lexique.json` | Les mots-clés (12, plus Enragé depuis le 14/12/2026) et les effets spéciaux du plateau (case infectée, case détruite, pièges, déplacement forcé, fatigue) : règle complète, rappel court, valeurs lues par le moteur. Lu par `src/moteur/lexique.ts`, modifié par Julian dans l'atelier. |
+| `data/archetypes.json` | Les archétypes des pions (16/12/2026) : le type qui dit comment un pion se déplace et attaque, le gabarit de chacun (déplacement, portée) et la carte universelle qui le représente. Lu par `src/moteur/archetypes.ts` (atelier : tri, filtre, pions hors gabarit ; champ `archetype` des cartes). Voir « Archétypes ». |
+| `data/lexique.json` | Les mots-clés (12, plus Enragé depuis le 14/12/2026 et Hâte depuis le 16/12/2026) et les effets spéciaux du plateau (case infectée, case détruite, pièges, déplacement forcé, fatigue) : règle complète, rappel court, valeurs lues par le moteur. Lu par `src/moteur/lexique.ts`, modifié par Julian dans l'atelier. |
 | `data/effets/<deck>.json` | La traduction de chaque carte en déclencheurs et briques, indexée par `id` (`recompenses.json` pour les cartes Récompense, `empereurs.json` pour les Empereurs, `jetons.json` pour les jetons qui ont un effet, depuis le 15/12/2026). |
 | `docs/briques.md` | Le format des effets structurés et les conventions d'interprétation. |
 | `docs/relecture-effets.md` | Produit par l'outil : avancement, questions pour Julian, effets spéciaux. |
@@ -66,18 +67,18 @@ Correspondances avec les anciens decks (pour lire les notes des cartes) : Héra 
 
 ## Composition
 
-Composition des cartes de chaque divinité (elle sert de réserve aux decks construits). Jusqu'au 14/12/2026, chaque divinité avait 52 modèles (23 communs, 16 rares, 13 épiques), comme l'ancien deck partagé ; depuis les modifications de Julian du 15/12/2026, il n'y a plus de nombre fixe :
+Composition des cartes de chaque divinité (elle sert de réserve aux decks construits). Jusqu'au 14/12/2026, chaque divinité avait 52 modèles (23 communs, 16 rares, 13 épiques), comme l'ancien deck partagé ; depuis les modifications de Julian du 15/12/2026, il n'y a plus de nombre fixe (chiffres du 16/12/2026) :
 
 | Divinité | Modèles | Communs | Rares | Épiques | Pions | Sorts | Bâtiments | Hybrides (doubles / triples) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Khim Tay | 64 | 25 | 21 | 18 | 35 | 18 | 11 | 8 / 3 |
-| Héra | 59 | 25 | 20 | 14 | 30 | 18 | 11 | 11 / 3 |
-| Filitus | 58 | 28 | 15 | 15 | 30 | 17 | 11 | 9 / 3 |
-| Renanda | 61 | 31 | 16 | 14 | 32 | 18 | 11 | 9 / 3 |
+| Khim Tay | 63 | 25 | 20 | 18 | 34 | 18 | 11 | 7 / 3 |
+| Héra | 58 | 25 | 19 | 14 | 29 | 18 | 11 | 13 / 3 |
+| Filitus | 58 | 28 | 16 | 14 | 30 | 17 | 11 | 9 / 2 |
+| Renanda | 62 | 31 | 17 | 14 | 33 | 18 | 11 | 9 / 2 |
 
 Une carte hybride appartient à un seul deck (celui de son fichier) mais coûte des faveurs de chaque deck indiqué.
 
-Cartes universelles : 26 modèles (14 communs, 8 rares, 4 épiques), payés en PO, utilisables dans tout deck construit (aux limites d'exemplaires de leur rareté).
+Cartes universelles : 34 modèles (20 communs, 9 rares, 5 épiques ; 20 pions, 5 sorts, 9 bâtiments), payés en PO, utilisables dans tout deck construit (aux limites d'exemplaires de leur rareté).
 
 ## Règles du jeu
 
@@ -173,7 +174,7 @@ Un pion posé pendant le tour peut se déplacer et attaquer aussitôt. L'ancien 
 - Une attaque inflige des dégâts égaux à l'ATK de l'attaquant. Un pion à 0 PV ou moins est éliminé.
 - « Adjacent » désigne les 4 cases en croix (haut, bas, gauche, droite), sauf si la carte précise « les 8 cases qui l'entourent ».
 - Pions bâtiments : des pions posés sur le plateau, souvent immobiles ; certains occupent plusieurs cases en largeur.
-- Jetons (Araignée, Zal'Dry, Être du néant, Arbre, Milicien, Muraille, Dryade, Tombe) : des pions invoqués par des effets. Depuis le 15/12/2026, un jeton peut avoir un effet (champ `effet` de `jetons.json`, traduit dans `data/effets/jetons.json`) : le Zal'Dry (Enragé) inflige à sa mort 1 dégât à un Empereur adverse aléatoire ; la Tombe (0 ATK, 1 PV), au début du prochain tour de son joueur, s'élimine puis invoque gratuitement sur sa case un pion du cimetière de son joueur, au choix (s'il n'y en a pas, elle meurt seulement). La Dryade (2 ATK, 5 PV) est un Arbre transformé (brique `transformer`). L'Arbre et la Muraille sont Ancrés. L'Arbre et la Muraille sont des pions bâtiments immobiles : ils apparaissent sur une case libre des 4 premières rangées de leur camp, sauf si la carte donne un autre lieu ; les pions du propriétaire d'une Muraille tirent par-dessus elle. L'Être du néant a Vol et Bouclier. Ce ne sont pas des cartes ; éliminés, ils disparaissent. Ils comptent comme des pions pour tous les comptages (« X = nombre de pions », etc.).
+- Jetons (Araignée, Zal'Dry, Être du néant, Arbre, Milicien, Muraille, Dryade, Tombe, Colosse) : des pions invoqués par des effets. Depuis le 15/12/2026, un jeton peut avoir un effet (champ `effet` de `jetons.json`, traduit dans `data/effets/jetons.json`) : le Zal'Dry (4 ATK, 3 PV, Corrompu, Enragé) n'a plus d'effet à sa mort depuis le 16/12/2026 ; la Tombe (0 ATK, 1 PV), au début du prochain tour de son joueur, s'élimine puis invoque gratuitement sur sa case un pion du cimetière de son joueur, au choix (s'il n'y en a pas, elle meurt seulement). La Dryade (2 ATK, 4 PV, 1 V) est un Arbre transformé (brique `transformer`). L'Arbre et la Muraille sont Ancrés. L'Arbre et la Muraille sont des pions bâtiments immobiles : ils apparaissent sur une case libre des 4 premières rangées de leur camp, sauf si la carte donne un autre lieu ; les pions du propriétaire d'une Muraille tirent par-dessus elle. L'Arbre a 4 PV. La Muraille (0 ATK, 5 PV) occupe 2 cases en largeur (16/12/2026 : brique `largeur` de sa traduction, lue dans `ModeleJeton.largeur` ; elle se pose là où ses deux cases sont libres). L'Être du néant (5 ATK, 5 PV, 3 V) a Vol et Bouclier. Le Colosse (8 ATK, 8 PV, 1 H V, Ancré) arrive à la mort d'Hyndarr (16/12/2026). Ce ne sont pas des cartes ; éliminés, ils disparaissent. Ils comptent comme des pions pour tous les comptages (« X = nombre de pions », etc.).
 
 ### Bâtiments
 
@@ -204,9 +205,10 @@ Le mot-clé Voyance s'appelait « Scan » jusqu'au 13/12/2026 (demande de Julian
 | Ancré | Ce pion ne peut pas être déplacé, repoussé ou attiré par les effets adverses. |
 | Blindé | Les dégâts reçus sont réduits de 1, avec un minimum de 1 (une attaque à 0 reste à 0). |
 | Magnétique | Les pions adverses adjacents à ce pion ne peuvent pas se déplacer. Les pions alliés ne sont pas affectés. |
+| Hâte | Ce pion peut se déplacer de nouveau après avoir attaqué (demande de Julian du 16/12/2026) : se déplacer, attaquer, se déplacer. Chaque attaque lui donne un déplacement de plus, qui ne compte pas dans les 3 du tour (`deplacementsBonus`, `hate` de `partie.ts`). Il a remplacé ce texte sur la Danseuse mécanique, le Canon de guerre et Sieg Korvin. |
 | Enragé | Ce pion peut attaquer un Empereur dès le tour où il arrive en jeu (demande de Julian du 14/12/2026). Il ne compte que dans le mode Beta test, où les autres pions arrivés ce tour n'attaquent pas les Empereurs (voir « Mode Beta test ») ; hors de ce mode, il ne change rien. Le jeton Zal'Dry l'a (15/12/2026). |
 
-Le d12 des cartes à mot-clé aléatoire (Élixir de corruption) suit cet ordre : 1 Rapide, 2 Riposte, 3 Bouclier, 4 Camouflage, 5 Vol, 6 Explosif, 7 Double attaque, 8 Voyance, 9 Rayon X, 10 Ancré, 11 Blindé, 12 Magnétique. Enragé n'en fait pas partie (13e mot-clé du catalogue, il ne se tire pas au dé ; Âpreté ne le tire pas non plus).
+Le d12 des cartes à mot-clé aléatoire (Élixir de corruption) suit cet ordre : 1 Rapide, 2 Riposte, 3 Bouclier, 4 Camouflage, 5 Vol, 6 Explosif, 7 Double attaque, 8 Voyance, 9 Rayon X, 10 Ancré, 11 Blindé, 12 Magnétique. Enragé et Hâte n'en font pas partie (13e et 14e mots-clés du catalogue, ils ne se tirent pas au dé ; Âpreté ne les tire pas non plus).
 
 ### Règles d'état du plateau
 
@@ -247,7 +249,31 @@ Le triangle de base, validé par simulation (50 % de victoire pour chacun, 47 % 
 
 La règle « déplacement facultatif et retraite libre » est indispensable à ce triangle : avec une avance obligatoire, aucune combinaison de stats n'était équilibrée.
 
-Archétypes ajoutés ensuite : Colosse (lent, très résistant), Berserker (Double attaque, fragile), Bombardier (Explosif), Duelliste (Riposte), Cavalier (saut en L), Tireur d'élite (très longue portée, 1 PV), Gardien (Magnétique), Renard (diagonales). Chaque carte de pion indique son archétype.
+### Archétypes
+
+Décision de Julian du 16/12/2026 (« j'ai retravaillé tous les pions pour unifier les déplacements des pions, dans une optique de simplification du jeu pour les nouveaux joueurs et pour faciliter l'équilibrage ») : les anciens archétypes (Berserker, Bombardier, Duelliste, Gardien, Renard…) sont abandonnés. Les types d'un pion disent soit sa race ou son peuple (Humain, Zal'Dry, Automate…), soit comment il se déplace et attaque : ce second type est son **archétype**. Chaque archétype a un gabarit de déplacement et de portée ; une carte universelle sans effet le représente quand elle existe.
+
+| Archétype | Déplacement | Portée | Représentant |
+| --- | --- | --- | --- |
+| Guerrier | 2 H V | 1 H V | Mercenaire |
+| Chevalier | 4 H V | 1 H V | Chevalier |
+| Colosse | 1 H V | 1 H V | Colosse |
+| Archer | 1 H V | 2-4 H V | Archer |
+| Tireur d'élite | 1 H V | 3-6 H V | Tireur d'élite |
+| Mage | 1 D | 4 D | Mage |
+| Assassin | L | L | Assassin |
+| Eclaireur | 4 H V D | 1 H V | Eclaireur |
+| Moine | 3-3 H V | 1 H V D | Moine |
+| Occultiste | 1 H V | 3 H V D | — |
+| Archée | 1 H V | 2-4 H V | — |
+| Cavalier | 3 H V | 1 H V | — |
+| Canon | 2 H | 4 V | — |
+| Bélier | 3 V | 1 V | — |
+| Tour | 0 | 2-8 H V D | — |
+| Muraille | 0 | 0 | — |
+| Bombe | 0 | 0 | — |
+
+La liste et les gabarits sont dans `data/archetypes.json` ; le gabarit d'un archétype sans représentant est celui de la plupart de ses pions. `src/moteur/archetypes.ts` en tire l'archétype d'un pion (`archetypeDe` : accents, majuscules et espaces ne comptent pas) et ses écarts au gabarit (`ecartsArchetype`). Rien ne change les règles : le moteur lit toujours le déplacement et la portée de la carte. Le champ `archetype` des cartes est recalculé au report de l'atelier (`poserArchetype` d'`appliquer.ts`). Dans l'atelier, onglet « Cartes » : rangée « Archétype » (un bouton par archétype, « Sans archétype »), bouton « Hors gabarit » (pions dont le déplacement, la portée ou l'écriture des types s'écartent de leur archétype, 37 au 16/12/2026), tri « Archétype », et l'archétype sous chaque tuile (« ≠ » s'il est hors gabarit). Tests : `tests/archetypes.test.ts`.
 
 ## Données des cartes
 
@@ -264,11 +290,11 @@ Chaque fichier de `data/cartes/` est un tableau d'objets :
 | `effet` | Texte de règles, une ligne par passif ou actif (`Passif : …`, `Actif : …`), écrit selon « Rédaction des cartes ». |
 | `ambiance` | Facultatif. Texte d'ambiance, écrit en italique au bas de la carte ; sans effet sur le jeu. Absent quand la carte n'en a pas. |
 | `lore` | Facultatif (14/12/2026). Histoire de la carte, lue dans le panneau « Histoire » à côté de la carte en grand ; une ligne vide sépare deux paragraphes. Absent quand elle n'est pas écrite. Champ « Histoire de la carte » de l'atelier (cartes, récompenses, Empereurs). |
-| `types`, `archetype`, `decks` | `decks` liste les decks dont il faut des faveurs. |
+| `types`, `archetype`, `decks` | `archetype` est le type d'archétype du pion (voir « Archétypes »), recalculé depuis les types. `decks` liste les decks dont il faut des faveurs. |
 | `exemplaires` | Par deck (universelles : `exemplaires_par: "deck"`). |
 | `statut`, `note` | Historique de conception, utile pour comprendre une carte. |
 
-`data/cartes/jetons.json` décrit les 8 jetons, leurs mots-clés (`mots_cles`), les cartes qui les invoquent, leur effet (`effet`, facultatif, depuis le 15/12/2026 ; traduit dans `data/effets/jetons.json`) et, si on veut, un texte d'ambiance (`ambiance`).
+`data/cartes/jetons.json` décrit les 9 jetons, leurs mots-clés (`mots_cles`), les cartes qui les invoquent, leur effet (`effet`, facultatif, depuis le 15/12/2026 ; traduit dans `data/effets/jetons.json`) et, si on veut, un texte d'ambiance (`ambiance`).
 
 ### Rédaction des cartes
 
@@ -580,6 +606,20 @@ Julian a fait une grosse mise à jour dans l'atelier (147 documents, reportés l
 - Interprétations appliquées, à confirmer : les traductions `a_relire` de ces cartes portent leur question (`docs/relecture-effets.md`).
 - Réponses et retouches de Julian du 15/12/2026, reportées : Marche de la forêt coûte 8 faveurs Filitus (et non 8 PO) ; le Gouffre de la mer coûte 10 faveurs Renanda et ses 30 dégâts touchent aussi un Empereur repoussé contre lui (« un pion ou Empereur ») ; le Désespoir d'Héra s'appelle Destruction ; Zarenror'Rith est Épique (1 exemplaire) ; Cité de Sang et Pluie de Sang touchent le premier pion ou Empereur de leur colonne, allié compris (il faut écarter ses pions pour toucher l'adversaire) ; pour Neona Raxh, une carte détruite par une main pleine ne compte pas comme piochée ; l'Empereur Héra pioche 1 carte par coup reçu, pas par point de dégât (un sort à 3 dégâts : 1 carte ; texte de la carte mis à jour). Julian revoit lui-même les noms en double et le Soldat des cendres ; le Trébuchet s'essaie en Beta test (9 rangées).
 - Noms corrigés le 15/12/2026 (demande de Julian : « corrige les coquilles, mets un tiret à la place de la virgule ») : un tiret sépare toujours le nom et le titre (« Khim Tay - la Vie et la Mort », « Rosariel - l'enfant maudit », « Ymrid - Premier Huvry'Or », « Rodrygue IV - Roi des hommes »…), les titres des Empereurs suivent tous « la X et la Y » (« Héra - la Jouissance et la Souffrance », « Hastur - la Perpétuation et l'Extinction »), et les fautes sont corrigées (Vie Éternelle, Cité Éternelle, École de Guerre, Forteresse, Vallée des pardonnées, Cœur de la forêt, Ionde des jungles, Tueur à gages, Porteur d'Hépo, l'Œil du Chaos, Prototype n° 14, apostrophes droites, « Fils de Khim Tay »). Les `id` ne changent pas. Les noms qui contiennent celui d'une divinité (Œil de Khim Tay, L'ère d'Héra, Baiser d'Héra…) restent, choix de Julian.
+
+### Modifications de Julian du 16/12/2026
+
+Julian a retravaillé tous les pions dans l'atelier pour unifier leurs déplacements (« dans une optique de simplification du jeu pour les nouveaux joueurs et pour faciliter l'équilibrage ») : 139 documents, reportés le 16/12/2026. Tout est dans `data/`, traduit et testé (275 cartes, 2 récompenses, 12 Empereurs et 9 jetons ; toutes implémentées et testées, `docs/suivi-cartes.md`).
+
+- Archétypes : le type de déplacement d'un pion est son archétype (voir « Archétypes ») ; les anciens archétypes sont oubliés. Un représentant universel sans effet de chaque archétype : Mercenaire (Guerrier), Chevalier, Colosse (Blindé), Archer, Tireur d'élite (Rayon X), Mage, Assassin (Enragé), Eclaireur (Vol), Moine (Double attaque).
+- Mot-clé Hâte (voir « Mots-clés ») : Danseuse mécanique, Canon de guerre, Sieg Korvin.
+- 7 cartes nouvelles : Fôrêt enchantée (`filitus-foret-enchante`, bâtiment : 1 / 2 / 3 faveurs Filitus ; actif : sacrifiez un jeton Arbre de sa colonne pour une Dryade sur sa case), et les universelles Assassin, Colosse, Eclaireur, Moine (`universelles-moine-2`), Porte étendard (vos pions Humain ont +1 ATK et +1 PV), Tireur d'élite. Le jeton Colosse est nouveau (à la mort d'Hyndarr).
+- Changements de deck (`id` gardés) : Jathot - le Libérateur (`khim-tay-premiere-epee-de-naa-dry`) va à Filitus, Moine Maïk (`hera-traqueur-de-la-meute`) à Renanda, Maison des bâtisseurs et Reliquaire vivant deviennent universelles. Dans L'Essaim de la nuit, Huacoàlt (passé à Khim Tay le 15/12) est remplacé par Lila l'enfant perdue.
+- Mécaniques nouvelles (`docs/briques.md`, « Ajouts du 16/12/2026 ») : Voile noire, mur sous lequel vos pions tirent avec +2 dégâts ; Rempart et Muraille, que vos pions traversent ; Sœur sombre, +1 dégât par pion traversé ; jeton Muraille sur 2 cases.
+- Cartes très changées : Désespoir n'est plus une carte de victoire (15/15, 15 faveurs Renanda : à son arrivée, il élimine tous les autres pions, pas les Empereurs) ; Neona Raxh a deux actifs (chaque joueur défausse 1 carte de son choix ; chaque joueur pioche 1 carte) ; la Tour des corbeaux n'a plus d'actif (Ancré, Rayon X, Double attaque) ; Dalpha gagne +1 portée par actif, pour toujours ; Destruction se sacrifie pour +1 ATK puis attaque une case adjacente ; Hyndarr laisse un jeton Colosse à sa mort ; Kal'Go donne 1 faveur Khim Tay ; Belleville produit des PO. Jetons : Zal'Dry 4/3 sans effet à sa mort, Être du néant 5/5, Arbre 4 PV, Dryade 2/4.
+- Bug corrigé : la défausse de Neona Raxh, où chaque joueur choisit, vidait la main du premier joueur (`defausser` d'`effets.ts`).
+- Coquilles et exceptions relevées pour Julian (il les corrige lui-même dans l'atelier ; rien n'a été changé dans les noms ni les types) : Chevalier universel en 4 H V quand les 10 autres Chevaliers sont en 3 H V ; « Archée » au même gabarit qu'Archer ; pions hors de leur gabarit (Sarar, Répandeur de peste, Bel'Gu, Za'Lelelele, Vampire des Béants, L'Humanité, Sorcière Yül, Bombe vivante, Leopold De Ponce, Le Sinathesïa) ; pions sans archétype (Colosse universel, sans aucun type, à 0 PO ; Araignée du Val'Helm, Tiseuse de toile, Mère pondeuse, Racine vivante, Canon supérieur, Homme de fer, Gouffre de la mer, Tour à vapeur, Garde du corps, Avant-poste, Catapulte, Prière ouverte, Père Saltim, Trébuchet, Cœur de la forêt) ; « assassin », « Zal' Dry », « Abération », « Demi-Dieu », « Fôrêt enchanté », espaces en trop ; Fidèle d'Héra, Sac de chair, Recousue, Porteur d'Hépo et Rayta ont perdu le type Corrompu. Prière ouverte, passée en Sort dans l'atelier, est restée un Pion.
+- Interprétations appliquées, à confirmer (traductions `a_relire`) : Voile noire, Dalpha, Sœur sombre, Destruction, Rempart, Muraille, Hyndarr, Fôrêt enchantée (Arbre de la colonne du bâtiment, sur tout le plateau), Désespoir (à son arrivée seulement), Neona Raxh (chacun choisit sa carte), Porte étendard (lui compris, cumulable, pas les Empereurs).
 
 ## Choix pour la première version en ligne
 

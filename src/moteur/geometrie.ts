@@ -109,7 +109,8 @@ export function destinations(etat: Etat, p: Pion, m = p.deplacement): Case[] {
       const bloquants = casesDu({ x, y, largeur: p.largeur }).map((c) => pionEn(etat, c.x, c.y)).filter((o): o is Pion => !!o && o !== p);
       const bloqueParPion = bloquants.length > 0;
       // Ionde des jungles : traverse les jetons Arbre comme s'il avait Vol (mode « traverser:<jeton> »), pas les autres pions.
-      const traverse = passeAuDessus(p) || bloquants.every((o) => p.modes.includes(`traverser:${o.modele}`));
+      // Rempart, Muraille (16/12/2026) : les pions de leur propriétaire les traversent.
+      const traverse = passeAuDessus(p) || bloquants.every((o) => p.modes.includes(`traverser:${o.modele}`) || (o.proprietaire === p.proprietaire && laissePasserAllies(o)));
       if (!(traverse && bloqueParPion && !casesDu({ x, y, largeur: p.largeur }).some((c) => estDetruite(etat, c.x, c.y)))) break;
     }
   }
@@ -121,9 +122,49 @@ function bloqueRayonX(q: Pion): boolean {
   return !q.silence && (MODELES.get(q.modele)?.capacites ?? []).some((c) => c.declencheur === 'aura' && c.effets.some((b) => b.brique === 'bloquer_rayon_x'));
 }
 
-/** Les pions de son propriétaire tirent par-dessus ce pion (jeton Muraille : champ tir_allie_par_dessus de jetons.json). */
+/** Briques d'aura du modèle de ce pion (comme bloqueRayonX : sans les capacités copiées ou données par un effet). */
+function briquesAura(q: Pion, brique: string) {
+  if (q.silence) return [];
+  return (MODELES.get(q.modele)?.capacites ?? []).filter((c) => c.declencheur === 'aura').flatMap((c) => c.effets.filter((b) => b.brique === brique));
+}
+
+/**
+ * Les pions de son propriétaire tirent par-dessus ce pion : jeton Muraille (champ tir_allie_par_dessus de jetons.json),
+ * ou aura tir_allie_par_dessus (Voile noire, 16/12/2026).
+ */
 function laisseTirerAllies(q: Pion): boolean {
-  return !q.silence && JETONS.get(q.modele)?.tirAllieParDessus === true;
+  return !q.silence && (JETONS.get(q.modele)?.tirAllieParDessus === true || briquesAura(q, 'tir_allie_par_dessus').length > 0);
+}
+
+/** Dégâts en plus d'une attaque alliée qui passe à travers ce pion (Voile noire : aura tir_allie_par_dessus, bonus). */
+export function bonusTirAllie(q: Pion): number {
+  return briquesAura(q, 'tir_allie_par_dessus').reduce((s, b) => s + (typeof b.bonus === 'number' ? b.bonus : 0), 0);
+}
+
+/** Les pions de son propriétaire traversent ce pion pendant leur déplacement (Rempart, Muraille : aura traversable_allies, 16/12/2026). */
+const laissePasserAllies = (q: Pion) => briquesAura(q, 'traversable_allies').length > 0;
+
+/**
+ * Pions qu'une attaque en ligne droite de p traverse avant d'atteindre la case visée (sans l'attaquant ni la cible) :
+ * pour Sœur sombre (+1 dégât par pion ou Empereur traversé) et la Voile noire. Rien pour un saut en L.
+ */
+export function pionsTraverses(etat: Etat, p: Pion, vers: readonly Case[]): Pion[] {
+  if (p.portee.saut) return [];
+  for (const origine of casesDu(p)) {
+    for (const [dx, dy] of p.portee.directions) {
+      for (const c of vers) {
+        const n = dx !== 0 ? (c.x - origine.x) / dx : (c.y - origine.y) / dy;
+        if (!Number.isInteger(n) || n < 1 || n > p.portee.cases || origine.x + dx * n !== c.x || origine.y + dy * n !== c.y) continue;
+        const traverses: Pion[] = [];
+        for (let i = 1; i < n; i++) {
+          const q = pionEn(etat, origine.x + dx * i, origine.y + dy * i);
+          if (q && q !== p && !vers.some((v) => casesDu(q).some((d) => memeCase(d, v))) && !traverses.includes(q)) traverses.push(q);
+        }
+        return traverses;
+      }
+    }
+  }
+  return [];
 }
 
 /**

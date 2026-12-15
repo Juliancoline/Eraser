@@ -9,7 +9,9 @@ export type MotCle =
   | 'Rapide' | 'Riposte' | 'Bouclier' | 'Camouflage' | 'Vol' | 'Explosif'
   | 'Double attaque' | 'Voyance' | 'Rayon X' | 'Ancré' | 'Blindé' | 'Magnétique'
   // Enragé (demande de Julian du 14/12/2026) : hors du d12 ; il ne compte qu'avec malInvocationEmpereurs.
-  | 'Enragé';
+  | 'Enragé'
+  // Hâte (demande de Julian du 16/12/2026) : hors du d12 ; peut se déplacer de nouveau après avoir attaqué.
+  | 'Hâte';
 
 /** Une case du plateau. x : colonne 0 à 7 (A à H). y : rangée absolue 0 à 7 ; y = 0 est la rangée 1 du joueur 0. */
 export interface Case { x: number; y: number }
@@ -105,6 +107,8 @@ export interface ModeleJeton {
   types: string[];
   /** Mots-clés innés du jeton (champ mots_cles de jetons.json). */
   motsCles: MotCle[];
+  /** Nombre de cases en largeur (brique largeur de sa traduction : jeton Muraille, 2 cases depuis le 16/12/2026). */
+  largeur: number;
   /**
    * Les pions de son propriétaire tirent par-dessus ce pion comme s'ils avaient Rayon X (champ tir_allie_par_dessus
    * de jetons.json : Muraille). Il arrête toujours les tirs adverses et tous les déplacements.

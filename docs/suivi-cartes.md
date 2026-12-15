@@ -8,10 +8,10 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 
 | | Cartes | Implémentées | Testées | Test en attente |
 | --- | --- | --- | --- | --- |
-| Vague 1 | 135 | 135 | 135 | 0 |
+| Vague 1 | 143 | 143 | 143 | 0 |
 | Vague 2 | 72 | 72 | 72 | 0 |
-| Vague 3 | 73 | 73 | 73 | 0 |
-| Total | 280 | 280 | 280 | 0 |
+| Vague 3 | 72 | 72 | 72 | 0 |
+| Total | 287 | 287 | 287 | 0 |
 | Récompenses | 2 | 2 | 2 | 0 |
 
 ## Universelles
@@ -20,20 +20,27 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | --- | --- | --- | --- | --- | --- | --- |
 | Antiquaire | `khim-tay-temple-de-khim-tay` | Commun | Bâtiment | 1 | oui | testée |
 | Archer | `universelles-archer` | Commun | Pion | 1 | oui | testée |
+| Assassin | `universelles-assassin` | Commun | Pion | 1 | oui | testée |
 | Avant-poste | `universelles-avant-poste` | Commun | Pion | 1 | oui | testée |
 | Bandages | `universelles-bandages-de-campagne` | Commun | Sort | 1 | oui | testée |
 | Caserne | `universelles-caserne` | Commun | Bâtiment | 1 | oui | testée |
 | Catapulte | `universelles-catapulte` | Commun | Pion | 1 | oui | testée |
 | Chevalier | `universelles-chevalier` | Commun | Pion | 1 | oui | testée |
+| Colosse | `universelles-colosse` | Commun | Pion | 1 | oui | testée |
+| Eclaireur | `universelles-eclaireur` | Commun | Pion | 1 | oui | testée |
 | École de Guerre | `hera-cuves-de-sang` | Commun | Bâtiment | 1 | oui | testée |
 | Garde du corps | `universelles-garde-du-corps` | Commun | Pion | 1 | oui | testée |
+| Guerrier | `universelles-mercenaire` | Commun | Pion | 1 | oui | testée |
 | Mage | `universelles-mage` | Commun | Pion | 1 | oui | testée |
 | Marché ambulant | `universelles-marche-aux-armes` | Commun | Bâtiment | 1 | oui | testée |
-| Mercenaire | `universelles-mercenaire` | Commun | Pion | 1 | oui | testée |
+| Moine | `universelles-moine-2` | Commun | Pion | 1 | oui | testée |
+| Porte étendard | `universelles-porte-etendard` | Commun | Pion | 1 | oui | testée |
 | Prêcheur de la bonne parole | `universelles-precheur-de-la-bonne-parole` | Commun | Pion | 1 | oui | testée |
 | Remparts de la cité | `filitus-remparts-de-la-cite` | Commun | Bâtiment | 1 | oui | testée |
+| Tireur d'élite | `universelles-tireur-d-elite` | Commun | Pion | 1 | oui | testée |
 | Assassin royal | `universelles-assassin-royal` | Rare | Pion | 1 | oui | testée |
-| Bélier de siège | `universelles-belier-de-siege` | Rare | Pion | 1 | oui | testée |
+| Bélier | `universelles-belier-de-siege` | Rare | Pion | 1 | oui | testée |
+| Belleville | `filitus-maison-des-batisseurs` | Rare | Bâtiment | 1 | oui | testée |
 | Forteresse | `universelles-fortesse` | Rare | Bâtiment | 1 | oui | testée |
 | Marché | `universelles-place-d-armes` | Rare | Bâtiment | 1 | oui | testée |
 | Plan de la ville | `universelles-corvee-des-batisseurs` | Rare | Sort | 1 | oui | testée |
@@ -42,6 +49,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Trébuchet | `filitus-trebuchet` | Rare | Pion | 1 | oui | testée |
 | Athéisme | `universelles-tribut-des-quatre-royaumes` | Épique | Sort | 1 | oui | testée |
 | Butin de guerre | `universelles-butin-de-guerre` | Épique | Sort | 1 | oui | testée |
+| Cœur de la forêt | `filitus-reliquaire-vivant` | Épique | Pion | 1 | oui | testée |
 | Conseil de guerre | `universelles-conseil-de-guerre` | Épique | Sort | 1 | oui | testée |
 | Père Saltim | `universelles-le-connetable` | Épique | Pion | 1 | oui | testée |
 
@@ -49,7 +57,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 
 | Carte | Id | Rareté | Catégorie | Vague | Implémentée | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| Ancien Agan | `khim-tay-geolier` | Commun | Pion | 1 | oui | testée |
 | Araignée du Val'Helm | `khim-tay-araignee-du-val-hemu` | Commun | Pion | 1 | oui | testée |
 | Archer du Val'Helm | `khim-tay-archer` | Commun | Pion | 1 | oui | testée |
 | Bibliothèque interdite | `khim-tay-bibliotheque-interdite` | Commun | Bâtiment | 1 | oui | testée |
@@ -57,29 +64,30 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Chevaucheur d'araignée | `khim-tay-chevalier` | Commun | Pion | 1 | oui | testée |
 | Cité des exilés | `khim-tay-comptoir-des-augures` | Commun | Bâtiment | 1 | oui | testée |
 | Don de portée | `khim-tay-tribut` | Commun | Sort | 1 | oui | testée |
+| Dryade maudite | `khim-tay-geolier` | Commun | Pion | 1 | oui | testée |
 | Là où le Soleil ne se lève pas | `khim-tay-la-ou-le-soleil-ne-se-leve-pas` | Commun | Bâtiment | 1 | oui | testée |
 | Le passage d'Ornuk | `khim-tay-nid-d-araignees` | Commun | Bâtiment | 1 | oui | testée |
 | Mage de la Mort | `khim-tay-mage-de-la-mort` | Commun | Pion | 1 | oui | testée |
 | Moisson | `khim-tay-presage` | Commun | Sort | 1 | oui | testée |
-| Mur | `khim-tay-mur` | Commun | Pion | 1 | oui | testée |
 | Nécromancie | `khim-tay-exhumation` | Commun | Sort | 1 | oui | testée |
 | Oracle de l'Empire | `khim-tay-oracle-de-l-empire` | Commun | Pion | 1 | oui | testée |
 | Oubli | `khim-tay-oubli` | Commun | Sort | 1 | oui | testée |
 | Pâturage éternel | `khim-tay-ossuaire` | Commun | Bâtiment | 1 | oui | testée |
 | Privation | `khim-tay-silence` | Commun | Sort | 1 | oui | testée |
 | Révélation | `khim-tay-revelation` | Commun | Sort | 1 | oui | testée |
+| Sœur sombre | `khim-tay-tireur-d-elite` | Commun | Pion | 1 | oui | testée |
 | Soldat des cendres | `khim-tay-guerrier` | Commun | Pion | 1 | oui | testée |
-| Tireur d'élite | `khim-tay-tireur-d-elite` | Commun | Pion | 1 | oui | testée |
 | Toile | `khim-tay-toile` | Commun | Sort | 1 | oui | testée |
-| Tour | `khim-tay-tour` | Commun | Pion | 1 | oui | testée |
 | Tour de passe-passe | `khim-tay-fil-du-destin` | Commun | Sort | 1 | oui | testée |
+| Tour des corbeaux | `khim-tay-tour` | Commun | Pion | 1 | oui | testée |
 | Tueur à gages | `khim-tay-chroniqueur` | Commun | Pion | 1 | oui | testée |
+| Voile noire | `khim-tay-mur` | Commun | Pion | 1 | oui | testée |
 | Amon Akar | `khim-tay-chevalier-des-ombres` | Rare | Pion | 2 | oui | testée |
 | Bénédiction Zal'Dry | `khim-tay-effacement` | Rare | Sort | 2 | oui | testée |
 | Cité des corbeaux | `khim-tay-archives-de-naa-dry` | Rare | Bâtiment | 2 | oui | testée |
 | Cité turquoise | `khim-tay-carrefour-des-destins` | Rare | Bâtiment | 2 | oui | testée |
 | Couvée | `khim-tay-couvee` | Rare | Sort | 2 | oui | testée |
-| Destruction | `khim-tay-resurrection-noire` | Rare | Sort | 2 | oui | testée |
+| Démolition | `khim-tay-resurrection-noire` | Rare | Sort | 2 | oui | testée |
 | Don de mort | `khim-tay-grand-tribut` | Rare | Sort | 2 | oui | testée |
 | Etel Lefeuvre-Lelenya | `khim-tay-mage-des-cendres` | Rare | Pion | 2 | oui | testée |
 | Fossoyeur du Val'Naär | `khim-tay-fossoyeur-du-val-naar` | Rare | Pion | 2 | oui | testée |
@@ -89,7 +97,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Loup Le Baud | `khim-tay-lame-furtive` | Rare | Pion | 2 | oui | testée |
 | Mère pondeuse | `khim-tay-mere-pondeuse` | Rare | Pion | 2 | oui | testée |
 | Muraille noire | `khim-tay-observatoire-de-khim-tay` | Rare | Bâtiment | 2 | oui | testée |
-| Ruth | `khim-tay-premiere-epee-de-naa-dry` | Rare | Pion | 2 | oui | testée |
 | Sirius Brimstone | `khim-tay-colosse-de-l-oracle` | Rare | Pion | 2 | oui | testée |
 | Slaviri | `khim-tay-sanctuaire-des-voiles` | Rare | Bâtiment | 2 | oui | testée |
 | Tireur réanimé | `khim-tay-soldat-reanime` | Rare | Pion | 2 | oui | testée |
@@ -112,7 +119,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Naäs - Gardienne de la Lune | `empereur-naas-gardienne-de-la-lune` | Épique | Empereur | 3 | oui | testée |
 | Œil de Khim Tay | `khim-tay-grand-oubli` | Épique | Sort | 3 | oui | testée |
 | Possession | `khim-tay-pacte-des-trois` | Épique | Sort | 3 | oui | testée |
-| Saa Vie | `khim-tay-saa-vie` | Épique | Pion | 3 | oui | testée |
+| Saa Vie - Roi des Immortelles  | `khim-tay-saa-vie` | Épique | Pion | 3 | oui | testée |
 | Sarar | `khim-tay-sarar` | Épique | Pion | 3 | oui | testée |
 | Vérité | `khim-tay-verite-nue` | Épique | Sort | 3 | oui | testée |
 | Zarenror'Rith | `khim-tay-zarenror-rith` | Épique | Pion | 3 | oui | testée |
@@ -121,21 +128,20 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 
 | Carte | Id | Rareté | Catégorie | Vague | Implémentée | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| Archer | `hera-archer` | Commun | Pion | 1 | oui | testée |
-| Archer de sang | `hera-mage-de-sang` | Commun | Pion | 1 | oui | testée |
 | Autel du sacrifice | `hera-autel-du-sacrifice` | Commun | Bâtiment | 1 | oui | testée |
-| Cavalier Rouge | `hera-chevalier` | Commun | Pion | 1 | oui | testée |
 | Champ pestiféré | `hera-champ-pestifere` | Commun | Bâtiment | 1 | oui | testée |
 | Charnier | `hera-charnier` | Commun | Sort | 1 | oui | testée |
 | Élixir de corruption | `hera-elixir-de-corruption` | Commun | Sort | 1 | oui | testée |
+| Fidèle d'Héra | `hera-archer` | Commun | Pion | 1 | oui | testée |
 | Fosse aux cadavres | `hera-fosse-aux-cadavres` | Commun | Bâtiment | 1 | oui | testée |
-| Guerrier Zal'Dry | `hera-arpenteur-de-la-fange` | Commun | Pion | 1 | oui | testée |
 | Kysös | `hera-kysos` | Commun | Pion | 1 | oui | testée |
-| Mage de sang | `hera-mage-de-sang-2` | Commun | Pion | 1 | oui | testée |
-| Mur | `hera-mur` | Commun | Pion | 1 | oui | testée |
+| Maladie vivante | `hera-arpenteur-de-la-fange` | Commun | Pion | 1 | oui | testée |
+| Mur de ronces | `hera-mur` | Commun | Pion | 1 | oui | testée |
 | Offrande sanglante | `hera-offrande-sanglante` | Commun | Sort | 1 | oui | testée |
 | Pandémie | `hera-fievre` | Commun | Sort | 1 | oui | testée |
 | Pluie de Sang | `hera-pluie-de-sang` | Commun | Bâtiment | 1 | oui | testée |
+| Prêcheur de Za'lelelele  | `hera-chevalier` | Commun | Pion | 1 | oui | testée |
+| Prêtre Rouge | `hera-mage-de-sang` | Commun | Pion | 1 | oui | testée |
 | Renfort Zal'Dry | `hera-maree-de-goules` | Commun | Sort | 1 | oui | testée |
 | Répandeur de peste | `hera-repandeur-de-peste` | Commun | Pion | 1 | oui | testée |
 | Rite de vigueur | `hera-rite-de-vigueur` | Commun | Sort | 1 | oui | testée |
@@ -143,14 +149,14 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Saignée | `hera-saignee` | Commun | Sort | 1 | oui | testée |
 | Sangsue Géante | `hera-sangsue-geante` | Commun | Pion | 1 | oui | testée |
 | Terreur | `hera-chapelle-des-goules` | Commun | Bâtiment | 1 | oui | testée |
+| Tortionnaire  | `hera-mage-de-sang-2` | Commun | Pion | 1 | oui | testée |
 | Tour rouge | `hera-tour` | Commun | Pion | 1 | oui | testée |
 | Vampire des Béants | `hera-vampire-des-beants` | Commun | Pion | 1 | oui | testée |
-| Zal'Dry infecté | `hera-guerrier` | Commun | Pion | 1 | oui | testée |
+| Zal'Dry corrompu | `hera-guerrier` | Commun | Pion | 1 | oui | testée |
 | Amélia Rasdera | `hera-flagellant` | Rare | Pion | 2 | oui | testée |
 | Assassin rouge | `hera-assassin-rouge` | Rare | Pion | 2 | oui | testée |
-| Ba'Hal - Lieutenant Zal'Dry | `hera-augure-des-charognes` | Rare | Pion | 2 | oui | testée |
-| Ba'Hal - Traître Zal'Dry | `hera-ba-hal-traitre-zal-dry` | Rare | Pion | 2 | oui | testée |
 | Baiser d'Héra | `hera-baiser-d-hera` | Rare | Sort | 2 | oui | testée |
+| Bel'Gu - Garde royale | `hera-augure-des-charognes` | Rare | Pion | 2 | oui | testée |
 | Bête d'Hépo | `hera-molosse-pestilent` | Rare | Pion | 2 | oui | testée |
 | Cité Rouge | `hera-scriptorium-pestifere` | Rare | Bâtiment | 2 | oui | testée |
 | Clonage | `hera-resurrection-impie` | Rare | Sort | 2 | oui | testée |
@@ -165,7 +171,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Recousue | `hera-revenant` | Rare | Pion | 2 | oui | testée |
 | SangRoyal | `filitus-sanatorium-des-fievres` | Rare | Bâtiment | 2 | oui | testée |
 | Scarification | `hera-peste-noire` | Rare | Sort | 2 | oui | testée |
-| Traqueur de la meute | `hera-traqueur-de-la-meute` | Rare | Pion | 2 | oui | testée |
+| Z'bela - le Traître | `hera-ba-hal-traitre-zal-dry` | Rare | Pion | 2 | oui | testée |
 | Cité de Sang | `hera-gibet-des-rois` | Épique | Bâtiment | 3 | oui | testée |
 | Deonna - l'Équilibre et le Chaos | `empereur-deonna-l-equilibre-et-le-chaos` | Épique | Empereur | 3 | oui | testée |
 | Destruction | `hera-unathamas` | Épique | Pion | 3 | oui | testée |
@@ -177,10 +183,10 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Lisvall'Ba - la peste vivante | `hera-lisvall-ba-la-peste-vivante` | Épique | Pion | 3 | oui | testée |
 | Lune rouge | `hera-cathedrale-d-hera` | Épique | Bâtiment | 3 | oui | testée |
 | Mirenred - l'Opportunité | `hera-mirenred-l-opportunite` | Épique | Pion | 3 | oui | testée |
+| Rayta - Alpha Iondes | `hera-la-bete-de-la-lande` | Épique | Pion | 3 | oui | testée |
 | Rosariel - l'enfant maudit | `khim-tay-za-lelelele` | Épique | Pion | 3 | oui | testée |
 | Umburz - la Contagion | `hera-elu-d-hera` | Épique | Pion | 3 | oui | testée |
 | Usurpation | `hera-usurpation` | Épique | Sort | 3 | oui | testée |
-| Ymrid - Roi de l'ancien Empire Huvry'Or | `hera-la-bete-de-la-lande` | Épique | Pion | 3 | oui | testée |
 | Za'Lelelele | `hera-rosariel-mere-des-goules` | Épique | Pion | 3 | oui | testée |
 | Zajaex'us | `hera-zajaex-us` | Épique | Pion | 3 | oui | testée |
 
@@ -200,10 +206,10 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Inflation | `filitus-vu-de-silence` | Commun | Sort | 1 | oui | testée |
 | Ionde des jungles | `filitus-frere-soigneur` | Commun | Pion | 1 | oui | testée |
 | L'ensorceleuse | `filitus-l-ensorceleuse` | Commun | Pion | 1 | oui | testée |
+| Mage de la terre | `filitus-porte-etendard` | Commun | Pion | 1 | oui | testée |
 | Maître d'armes | `filitus-maitre-d-armes` | Commun | Pion | 1 | oui | testée |
 | Nouveau Huvry'Or | `filitus-medecin-de-peste` | Commun | Pion | 1 | oui | testée |
 | Paladin de lumière | `filitus-golem-de-pierre` | Commun | Pion | 1 | oui | testée |
-| Porte-étendard | `filitus-porte-etendard` | Commun | Pion | 1 | oui | testée |
 | Pousse de Golem | `filitus-pousse-du-premiere-arbre` | Commun | Pion | 1 | oui | testée |
 | Racine vivante | `filitus-baliste` | Commun | Pion | 1 | oui | testée |
 | Reconstruction | `filitus-reconstruction` | Commun | Sort | 1 | oui | testée |
@@ -216,12 +222,13 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Temple des Dix | `filitus-puits-benit` | Commun | Bâtiment | 1 | oui | testée |
 | Vallée des pardonnées | `filitus-valee-des-pardonnees` | Commun | Bâtiment | 1 | oui | testée |
 | Veille sacrée | `filitus-veille-sacree` | Commun | Sort | 1 | oui | testée |
-| Belleville | `filitus-maison-des-batisseurs` | Rare | Bâtiment | 2 | oui | testée |
 | Capitaine Kraes Miakrevi | `filitus-colosse-aux-chaines` | Rare | Pion | 2 | oui | testée |
 | Cernutolt | `filitus-cernutolt` | Rare | Pion | 2 | oui | testée |
 | Égide | `filitus-egide` | Rare | Sort | 2 | oui | testée |
 | Erik De Fontaine | `filitus-percepteur-de-la-dime` | Rare | Pion | 2 | oui | testée |
-| Grâce | `filitus-martyr` | Rare | Pion | 2 | oui | testée |
+| Fôrêt enchanté | `filitus-foret-enchante` | Rare | Bâtiment | 2 | oui | testée |
+| Grâce - la Sacrifiée | `filitus-martyr` | Rare | Pion | 2 | oui | testée |
+| Jathot - le Libérateur | `khim-tay-premiere-epee-de-naa-dry` | Rare | Pion | 2 | oui | testée |
 | L'ère de Filitus | `filitus-paix-de-filitus` | Rare | Sort | 2 | oui | testée |
 | Mer des Hommes | `filitus-archives-du-cloitre` | Rare | Bâtiment | 2 | oui | testée |
 | Moxya des larmes | `filitus-titan-d-airain` | Rare | Pion | 2 | oui | testée |
@@ -233,12 +240,11 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Trêve | `filitus-treve-sacree` | Rare | Sort | 2 | oui | testée |
 | Agiastiada | `filitus-citadelle-de-filitus` | Épique | Bâtiment | 3 | oui | testée |
 | Ahvaïn | `filitus-paladin-de-l-aube` | Épique | Pion | 3 | oui | testée |
-| Cœur de la forêt | `filitus-reliquaire-vivant` | Épique | Pion | 3 | oui | testée |
 | Colette du bois | `filitus-compagnon-d-airain` | Épique | Pion | 3 | oui | testée |
 | Eraserias - Créateur de monde | `empereur-eraserias-createur-de-monde` | Épique | Empereur | 3 | oui | testée |
-| Eraserias - Père des Gardiens | `filitus-l-elue` | Épique | Pion | 3 | oui | testée |
 | Filitu'Hoi | `filitus-soleil-des-cloitres` | Épique | Bâtiment | 3 | oui | testée |
 | Filitus - Vie Éternelle | `empereur-filitus-vie-eternelle` | Épique | Empereur | 3 | oui | testée |
+| Hyndarr - Reine des montagnes | `filitus-l-elue` | Épique | Pion | 3 | oui | testée |
 | Iflöris - Reine des fleurs | `filitus-ifloris-reine-des-fleurs` | Épique | Pion | 3 | oui | testée |
 | L'épée Vie | `filitus-couronne-d-airain` | Épique | Sort | 3 | oui | testée |
 | L'Humanité | `filitus-tour-de-siege` | Épique | Pion | 3 | oui | testée |
@@ -254,9 +260,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 
 | Carte | Id | Rareté | Catégorie | Vague | Implémentée | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| Abordeur | `renanda-abordeur` | Commun | Pion | 1 | oui | testée |
 | Arquebusier de la Baie | `renanda-archer` | Commun | Pion | 1 | oui | testée |
-| Assassin Hesh'Lir | `renanda-assassin-hesh-lir` | Commun | Pion | 1 | oui | testée |
 | Bateau pirate | `renanda-batterie-cotiere` | Commun | Bâtiment | 1 | oui | testée |
 | Bombe | `renanda-bombe` | Commun | Sort | 1 | oui | testée |
 | Bombe vivante | `renanda-bombe-vivante` | Commun | Pion | 1 | oui | testée |
@@ -268,6 +272,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Danseuse mécanique | `renanda-danseuse-mecanique` | Commun | Pion | 1 | oui | testée |
 | Décharge | `renanda-baril-de-peste` | Commun | Sort | 1 | oui | testée |
 | Dynamite | `renanda-dynamite` | Commun | Sort | 1 | oui | testée |
+| Fantassin des airs | `renanda-assassin-hesh-lir` | Commun | Pion | 1 | oui | testée |
 | Harnais volant | `renanda-harnais-volant` | Commun | Sort | 1 | oui | testée |
 | Homme de science | `renanda-homme-de-science` | Commun | Pion | 1 | oui | testée |
 | Ingénieur en chef | `renanda-ingenieur-en-chef` | Commun | Pion | 1 | oui | testée |
@@ -279,8 +284,9 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Piston sur patte | `renanda-mecanicienne-de-bord` | Commun | Pion | 1 | oui | testée |
 | Poi | `renanda-arsenal-du-port` | Commun | Bâtiment | 1 | oui | testée |
 | Poudre noire | `renanda-poudre-noire` | Commun | Sort | 1 | oui | testée |
+| Propulseur | `renanda-abordeur` | Commun | Pion | 1 | oui | testée |
 | Prototype n° 14 | `renanda-prototype-n-14` | Commun | Pion | 1 | oui | testée |
-| Roublard | `renanda-guerrier` | Commun | Pion | 1 | oui | testée |
+| Sans Honneur | `renanda-guerrier` | Commun | Pion | 1 | oui | testée |
 | Sirène de l'Océan Nash | `renanda-grappin` | Commun | Pion | 1 | oui | testée |
 | Tamponneuse | `renanda-tamponneuse` | Commun | Pion | 1 | oui | testée |
 | Téléphérique | `renanda-telepherique` | Commun | Sort | 1 | oui | testée |
@@ -293,6 +299,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Inversement | `renanda-abordage` | Rare | Sort | 2 | oui | testée |
 | Le Sinathesïa | `renanda-ferrailleur` | Rare | Pion | 2 | oui | testée |
 | Mer des sirènes | `renanda-phare-des-naufrageurs` | Rare | Bâtiment | 2 | oui | testée |
+| Moine Maïk | `hera-traqueur-de-la-meute` | Rare | Pion | 2 | oui | testée |
 | Nouveau départ | `renanda-rail` | Rare | Sort | 2 | oui | testée |
 | Port des aventuriers | `renanda-port-franc` | Rare | Bâtiment | 2 | oui | testée |
 | Repêchage | `renanda-repechage` | Rare | Sort | 2 | oui | testée |

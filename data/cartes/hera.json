@@ -1,7 +1,7 @@
 [
   {
     "id": "hera-chevalier",
-    "nom": "Cavalier Rouge",
+    "nom": "Prêcheur de Za'lelelele ",
     "deck": "Héra",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -16,6 +16,7 @@
     "portee": "1 H V",
     "effet": "Passif : vos autres pions et Empereurs ont +1 ATK.",
     "types": [
+      "Zal'Dry",
       "Corrompu",
       "Chevalier"
     ],
@@ -29,7 +30,7 @@
   },
   {
     "id": "hera-guerrier",
-    "nom": "Zal'Dry infecté",
+    "nom": "Zal'Dry corrompu",
     "deck": "Héra",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -58,7 +59,7 @@
   },
   {
     "id": "hera-archer",
-    "nom": "Archer",
+    "nom": "Fidèle d'Héra",
     "deck": "Héra",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -73,10 +74,10 @@
     "portee": "2-4 H V",
     "effet": "Passif : Explosif.",
     "types": [
-      "Corrompu",
+      "Humain",
       "Archer"
     ],
-    "archetype": "Bombardier",
+    "archetype": "Archer",
     "decks": [
       "Héra"
     ],
@@ -97,14 +98,15 @@
     "cout_faveurs_texte": "1",
     "atk": 1,
     "pv": 3,
-    "deplacement": "2 D",
+    "deplacement": "3 H V",
     "portee": "1 D",
     "effet": "Actif : infectez 1 case située à 3 cases ou moins de ce pion.",
     "types": [
+      "Zal'Dry",
       "Corrompu",
-      "Mage"
+      "Cavalier"
     ],
-    "archetype": "Renard",
+    "archetype": "Cavalier",
     "decks": [
       "Héra"
     ],
@@ -114,7 +116,7 @@
   },
   {
     "id": "hera-mur",
-    "nom": "Mur",
+    "nom": "Mur de ronces",
     "deck": "Héra",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -123,15 +125,16 @@
       "hera": 2
     },
     "cout_faveurs_texte": "2",
-    "atk": 1,
-    "pv": 10,
+    "atk": 2,
+    "pv": 5,
     "deplacement": 0,
     "portee": 0,
-    "effet": "Passif : Ancré, Riposte.\nPassif : occupe 2 cases en largeur.\nPassif : ne peut pas attaquer.",
+    "effet": "Passif : Ancré, Riposte.\nPassif : occupe 2 cases en largeur.",
     "types": [
-      "Pion bâtiment"
+      "Pion bâtiment",
+      "Muraille"
     ],
-    "archetype": null,
+    "archetype": "Muraille",
     "decks": [
       "Héra"
     ],
@@ -153,12 +156,13 @@
     "atk": 1,
     "pv": 5,
     "deplacement": 0,
-    "portee": "8 H V D",
+    "portee": "2-8 H V D",
     "effet": "Passif : Ancré, Riposte, Explosif.",
     "types": [
-      "Pion bâtiment"
+      "Pion bâtiment",
+      "Tour"
     ],
-    "archetype": "Bombardier",
+    "archetype": "Tour",
     "decks": [
       "Héra"
     ],
@@ -168,7 +172,7 @@
   },
   {
     "id": "hera-arpenteur-de-la-fange",
-    "nom": "Guerrier Zal'Dry",
+    "nom": "Maladie vivante",
     "deck": "Héra",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -183,7 +187,7 @@
     "portee": "1 H V",
     "effet": "Passif : chaque fois que ce pion entre sur une case infectée, il gagne +1 ATK et +1 PV.",
     "types": [
-      "Zal'Dry",
+      "Aberration",
       "Corrompu",
       "Guerrier"
     ],
@@ -209,13 +213,14 @@
     "atk": 3,
     "pv": 1,
     "deplacement": "L",
-    "portee": "1 H V",
+    "portee": "L",
     "effet": "Passif : peut être déployé sur n'importe quelle case infectée.\nPassif : Riposte.",
     "types": [
+      "Humain",
       "Corrompu",
       "Assassin"
     ],
-    "archetype": "Cavalier",
+    "archetype": "Assassin",
     "decks": [
       "Héra"
     ],
@@ -225,7 +230,7 @@
   },
   {
     "id": "hera-mage-de-sang",
-    "nom": "Archer de sang",
+    "nom": "Prêtre Rouge",
     "deck": "Héra",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -234,16 +239,17 @@
       "hera": 3
     },
     "cout_faveurs_texte": "3",
-    "atk": 3,
+    "atk": 4,
     "pv": 2,
-    "deplacement": "1 H V",
-    "portee": "2-4 H V",
+    "deplacement": "1 D",
+    "portee": "4 D",
     "effet": "Passif : quand ce pion élimine un pion adverse, infectez la case de sa victime.",
     "types": [
+      "Humain",
       "Corrompu",
       "Mage"
     ],
-    "archetype": "Archer",
+    "archetype": "Mage",
     "decks": [
       "Héra"
     ],
@@ -269,9 +275,10 @@
     "portee": "1 H V",
     "effet": "Actif : infligez 2 dégâts à ce pion pour soigner un autre pion allié de 2 PV.",
     "types": [
-      "Corrompu"
+      "Abération",
+      "Colosse"
     ],
-    "archetype": "Duelliste",
+    "archetype": "Colosse",
     "decks": [
       "Héra",
       "Filitus"
@@ -438,14 +445,15 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 3
+      "hera": 3,
+      "khim_tay": 2
     },
     "cout_faveurs_texte": "2",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Invoquez 2 jetons Zal'Dry sur votre zone de déploiement.",
+    "effet": "Invoquez 3 jetons Zal'Dry sur votre zone de déploiement.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -591,10 +599,11 @@
     "portee": "1 H V",
     "effet": "Passif : les cases où ce pion entre deviennent infectées.\nPassif : Vol.",
     "types": [
+      "Aberration",
       "Corrompu",
-      "Bête"
+      "Eclaireur"
     ],
-    "archetype": null,
+    "archetype": "Eclaireur",
     "decks": [
       "Héra"
     ],
@@ -619,8 +628,9 @@
     "portee": "1 H V",
     "effet": "Passif : Rapide, Vol.\nActif : ce pion peut se déplacer de nouveau.",
     "types": [
+      "Bête",
       "Corrompu",
-      "Bête"
+      "Chevalier"
     ],
     "archetype": "Chevalier",
     "decks": [
@@ -647,8 +657,9 @@
     "portee": "1 H V",
     "effet": "Passif : à son arrivée, son ATK et ses PV deviennent égaux au nombre de cases infectées.",
     "types": [
+      "Aberration",
       "Corrompu",
-      "Aberration"
+      "Guerrier"
     ],
     "archetype": "Guerrier",
     "decks": [
@@ -671,14 +682,15 @@
     "cout_faveurs_texte": "4",
     "atk": 1,
     "pv": 1,
-    "deplacement": "2 D",
-    "portee": "3 D",
+    "deplacement": "1 D",
+    "portee": "4 D",
     "effet": "Actif : infligez 3 dégâts à un de vos Empereurs pour que ce pion gagne +3 ATK et +3 PV.",
     "types": [
-      "Corrompu",
-      "Bête"
+      "Humain",
+      "Mage",
+      "Corrompu"
     ],
-    "archetype": "Renard",
+    "archetype": "Mage",
     "decks": [
       "Héra"
     ],
@@ -704,8 +716,9 @@
     "portee": "1 H V",
     "effet": "Passif : à sa mort, ce pion retourne dans votre main.",
     "types": [
-      "Corrompu",
-      "Aberration"
+      "Humain",
+      "Aberration",
+      "Guerrier"
     ],
     "archetype": "Guerrier",
     "decks": [
@@ -717,45 +730,15 @@
     "note": "Ancien Cadavre cyborg."
   },
   {
-    "id": "hera-traqueur-de-la-meute",
-    "nom": "Traqueur de la meute",
+    "id": "hera-augure-des-charognes",
+    "nom": "Bel'Gu - Garde royale",
     "deck": "Héra",
     "rarete": "Rare",
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
       "hera": 2,
-      "renanda": 1
-    },
-    "cout_faveurs_texte": "2 Héra + 2 Ren",
-    "atk": 2,
-    "pv": 2,
-    "deplacement": "2-2 H V",
-    "portee": "1 H V",
-    "effet": "Passif : Double attaque, Vol.\nPassif : après avoir attaqué, repousse sa cible de 1 case, puis avance de 1 case.",
-    "types": [
-      "Corrompu",
-      "Bête"
-    ],
-    "archetype": "Berserker",
-    "decks": [
-      "Héra",
-      "Renanda"
-    ],
-    "exemplaires": 2,
-    "statut": "Complété",
-    "note": "Archétype Berserker (case vide de ta feuille)."
-  },
-  {
-    "id": "hera-augure-des-charognes",
-    "nom": "Ba'Hal - Lieutenant Zal'Dry",
-    "deck": "Héra",
-    "rarete": "Rare",
-    "categorie": "Pion",
-    "cout_dollars": 0,
-    "cout_faveurs": {
-      "hera": 1,
-      "khim_tay": 1
+      "khim_tay": 2
     },
     "cout_faveurs_texte": "1 Héra + 1 Khim",
     "atk": 1,
@@ -765,9 +748,10 @@
     "effet": "Actif : invoquez 1 jeton Zal'Dry sur votre zone de déploiement.",
     "types": [
       "Corrompu",
-      "Zal'Dry"
+      "Zal'Dry",
+      "Mage"
     ],
-    "archetype": "Renard",
+    "archetype": "Mage",
     "decks": [
       "Héra",
       "Khim Tay"
@@ -999,7 +983,8 @@
     "portee": "1 H V",
     "effet": "Passif : à son arrivée, sacrifiez votre Faux-Empereur pour que ce pion gagne +6 ATK et +6 PV.",
     "types": [
-      "Demi-dieu"
+      "Demi-dieu",
+      "Guerrier"
     ],
     "archetype": "Guerrier",
     "decks": [
@@ -1022,14 +1007,15 @@
     "cout_faveurs_texte": "10",
     "atk": 1,
     "pv": 6,
-    "deplacement": "1 H V",
-    "portee": "1 H V",
+    "deplacement": "1 D",
+    "portee": "4 D",
     "effet": "Passif : vos jetons ont +X ATK, X étant le nombre de cases infectées du plateau.\nActif : retirez toutes les cases infectées du plateau ; ce pion gagne +1 ATK et +1 PV par case retirée.",
     "types": [
       "Demi-dieu",
+      "Mage",
       "Corrompu"
     ],
-    "archetype": null,
+    "archetype": "Mage",
     "decks": [
       "Héra"
     ],
@@ -1058,7 +1044,7 @@
       "Naä Dry",
       "Mage"
     ],
-    "archetype": "Renard",
+    "archetype": "Mage",
     "decks": [
       "Héra",
       "Khim Tay"
@@ -1069,7 +1055,7 @@
   },
   {
     "id": "hera-la-bete-de-la-lande",
-    "nom": "Ymrid - Roi de l'ancien Empire Huvry'Or",
+    "nom": "Rayta - Alpha Iondes",
     "deck": "Héra",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1086,10 +1072,11 @@
     "portee": "1 H V",
     "effet": "Passif : Rapide, Vol, Bouclier.",
     "types": [
-      "Corrompu",
-      "Huvry'Or"
+      "Humain",
+      "Bête",
+      "Eclaireur"
     ],
-    "archetype": "Berserker",
+    "archetype": "Eclaireur",
     "decks": [
       "Héra",
       "Filitus",
@@ -1117,9 +1104,10 @@
     "effet": "Passif : peut utiliser son actif 2 fois par tour.\nActif : infectez 1 case.",
     "types": [
       "Dieu",
-      "Corrompu"
+      "Corrompu",
+      "Guerrier"
     ],
-    "archetype": null,
+    "archetype": "Guerrier",
     "decks": [
       "Héra"
     ],
@@ -1298,14 +1286,14 @@
     "cout_faveurs_texte": "4",
     "atk": 5,
     "pv": 2,
-    "deplacement": "2 H V",
-    "portee": "2 H V",
+    "deplacement": "1 D",
+    "portee": "4 D",
     "effet": "Actif : infligez 3 dégâts à un autre pion ou Empereur aléatoire, allié ou adverse.",
     "types": [
       "Demi-dieu",
       "Mage"
     ],
-    "archetype": null,
+    "archetype": "Mage",
     "decks": [
       "Héra"
     ],
@@ -1315,7 +1303,7 @@
   },
   {
     "id": "hera-mage-de-sang-2",
-    "nom": "Mage de sang",
+    "nom": "Tortionnaire ",
     "deck": "Héra",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -1327,12 +1315,12 @@
     "atk": 3,
     "pv": 2,
     "deplacement": "1 D",
-    "portee": "2 D",
+    "portee": "4 D",
     "effet": "Actif : infligez 1 dégât à un pion ou Empereur allié ; il gagne +1 ATK.",
     "types": [
       "Mage"
     ],
-    "archetype": null,
+    "archetype": "Mage",
     "decks": [
       "Héra"
     ],
@@ -1354,11 +1342,15 @@
     "cout_faveurs_texte": "1 Héra + 1 Ren",
     "atk": 2,
     "pv": 1,
-    "deplacement": "3 H V D",
+    "deplacement": "2-2 H V",
     "portee": "1 H V",
     "effet": "Passif : Double attaque, Rapide.",
-    "types": [],
-    "archetype": null,
+    "types": [
+      "Vampire",
+      "Corrompu",
+      "Moine"
+    ],
+    "archetype": "Moine",
     "decks": [
       "Héra",
       "Renanda"
@@ -1396,24 +1388,26 @@
   },
   {
     "id": "hera-ba-hal-traitre-zal-dry",
-    "nom": "Ba'Hal - Traître Zal'Dry",
+    "nom": "Z'bela - le Traître",
     "deck": "Héra",
     "rarete": "Rare",
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 6
+      "hera": 2,
+      "khim_tay": 2
     },
     "cout_faveurs_texte": "",
-    "atk": 5,
-    "pv": 4,
+    "atk": 3,
+    "pv": 1,
     "deplacement": "1 H V",
-    "portee": "1 H V",
+    "portee": "2-4 H V",
     "effet": "Actif : sacrifiez un de vos jetons Zal'Dry pour infliger 1 dégât à un Empereur adverse aléatoire.",
     "types": [
-      "Zal'Dry"
+      "Zal'Dry",
+      "Archée"
     ],
-    "archetype": null,
+    "archetype": "Archée",
     "decks": [
       "Héra"
     ],
@@ -1463,15 +1457,16 @@
     "portee": "1 H V",
     "effet": "Passif : Vol.\nPassif : si un de vos Faux-Empereurs a été éliminé, ce pion a +5 ATK.",
     "types": [
-      "Extérieur"
+      "Extérieur",
+      "Eclaireur"
     ],
-    "archetype": null,
+    "archetype": "Eclaireur",
     "decks": [
       "Héra"
     ],
     "exemplaires": 3,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "Cette "
   },
   {
     "id": "hera-mirenred-l-opportunite",
@@ -1490,9 +1485,10 @@
     "portee": "L",
     "effet": "Passif : chaque fois que vous piochez 1 carte, gagnez 1 faveur Héra.",
     "types": [
-      "Dieu"
+      "Dieu",
+      "Assassin"
     ],
-    "archetype": null,
+    "archetype": "Assassin",
     "decks": [
       "Héra"
     ],
@@ -1536,8 +1532,11 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : Magnétique.\nPassif : coûte 0 si un de vos Empereurs a subi des dégâts ce tour.",
-    "types": [],
-    "archetype": null,
+    "types": [
+      "Bête",
+      "Cavalier"
+    ],
+    "archetype": "Cavalier",
     "decks": [
       "Héra"
     ],
@@ -1558,14 +1557,15 @@
     },
     "cout_faveurs_texte": "",
     "atk": 1,
-    "pv": 3,
+    "pv": 1,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : peut utiliser son actif autant de fois que vous voulez par tour.\nActif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK et +1 déplacement.",
+    "effet": "Passif : Bouclier.\nPassif : peut utiliser son actif autant de fois que vous voulez par tour.\nActif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK, puis se déplace sur une case adjacente.",
     "types": [
-      "Nim'Or"
+      "Nim'Or",
+      "Colosse"
     ],
-    "archetype": null,
+    "archetype": "Colosse",
     "decks": [
       "Héra"
     ],

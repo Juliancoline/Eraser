@@ -1,7 +1,7 @@
 [
   {
     "id": "universelles-mercenaire",
-    "nom": "Mercenaire",
+    "nom": "Guerrier",
     "deck": "Universelles",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -15,7 +15,7 @@
     "effet": "Aucun effet.",
     "types": [
       "Humain",
-      "Mercenaire"
+      "Guerrier"
     ],
     "archetype": "Guerrier",
     "decks": [],
@@ -41,7 +41,7 @@
     "types": [
       "Humain"
     ],
-    "archetype": "Gardien",
+    "archetype": null,
     "decks": [],
     "exemplaires": 1,
     "exemplaires_par": "deck",
@@ -65,7 +65,7 @@
     "types": [
       "Pion bâtiment"
     ],
-    "archetype": "Tireur d'élite",
+    "archetype": null,
     "decks": [],
     "exemplaires": 1,
     "exemplaires_par": "deck",
@@ -89,7 +89,7 @@
     "types": [
       "Engin de siège"
     ],
-    "archetype": "Bombardier",
+    "archetype": null,
     "decks": [],
     "exemplaires": 1,
     "exemplaires_par": "deck",
@@ -108,13 +108,13 @@
     "atk": 1,
     "pv": 1,
     "deplacement": "L",
-    "portee": "1 H V",
+    "portee": "L",
     "effet": "Passif : inflige +9 dégâts aux Empereurs.",
     "types": [
       "Humain",
       "Assassin"
     ],
-    "archetype": "Cavalier",
+    "archetype": "Assassin",
     "decks": [],
     "exemplaires": 1,
     "exemplaires_par": "deck",
@@ -147,7 +147,7 @@
   },
   {
     "id": "universelles-belier-de-siege",
-    "nom": "Bélier de siège",
+    "nom": "Bélier",
     "deck": "Universelles",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -160,9 +160,10 @@
     "portee": "1 V",
     "effet": "Passif : Blindé.\nPassif : inflige +4 dégâts aux bâtiments et aux pions bâtiments.",
     "types": [
-      "Engin de siège"
+      "Engin de siège",
+      "Bélier"
     ],
-    "archetype": "Colosse",
+    "archetype": "Bélier",
     "decks": [],
     "exemplaires": 1,
     "exemplaires_par": "deck",
@@ -186,7 +187,7 @@
     "types": [
       "Dieu"
     ],
-    "archetype": "Chevalier",
+    "archetype": null,
     "decks": [],
     "exemplaires": 1,
     "exemplaires_par": "deck",
@@ -412,7 +413,7 @@
     "types": [
       "Engin de siège"
     ],
-    "archetype": "Tireur d'élite",
+    "archetype": null,
     "decks": [],
     "exemplaires": 2,
     "statut": "Nouveau",
@@ -495,8 +496,11 @@
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Aucun effet.",
-    "types": [],
-    "archetype": null,
+    "types": [
+      "Humain",
+      "Archer"
+    ],
+    "archetype": "Archer",
     "decks": [],
     "exemplaires": 3,
     "statut": "Nouvelle",
@@ -516,8 +520,11 @@
     "deplacement": "4 H V",
     "portee": "1 H V",
     "effet": "Aucun effet.",
-    "types": [],
-    "archetype": null,
+    "types": [
+      "Humain",
+      "Chevalier"
+    ],
+    "archetype": "Chevalier",
     "decks": [],
     "exemplaires": 3,
     "statut": "Nouvelle",
@@ -556,10 +563,13 @@
     "atk": 3,
     "pv": 1,
     "deplacement": "1 D",
-    "portee": "3 D",
+    "portee": "4 D",
     "effet": "Aucun effet.",
-    "types": [],
-    "archetype": null,
+    "types": [
+      "Humain",
+      "Mage"
+    ],
+    "archetype": "Mage",
     "decks": [],
     "exemplaires": 3,
     "statut": "Nouvelle",
@@ -574,13 +584,213 @@
     "cout_dollars": 2,
     "cout_faveurs": {},
     "cout_faveurs_texte": "",
-    "atk": 2,
+    "atk": 0,
     "pv": 2,
-    "deplacement": "1 H V",
-    "portee": "1 H V",
+    "deplacement": "1 D",
+    "portee": "4 D",
     "effet": "Actif : gagnez 2 faveurs au choix.",
+    "types": [
+      "Humain",
+      "Mage"
+    ],
+    "archetype": "Mage",
+    "decks": [],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": ""
+  },
+  {
+    "id": "filitus-maison-des-batisseurs",
+    "nom": "Belleville",
+    "deck": "Universelles",
+    "rarete": "Rare",
+    "categorie": "Bâtiment",
+    "cout_dollars": 3,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "1",
+    "atk": null,
+    "pv": 10,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : payez 1 PO pour piocher le premier bâtiment de votre deck.",
     "types": [],
     "archetype": null,
+    "decks": [
+      "Filitus"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": "Ancienne Gare."
+  },
+  {
+    "id": "filitus-reliquaire-vivant",
+    "nom": "Cœur de la forêt",
+    "deck": "Universelles",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "filitus": 1,
+      "hera": 1,
+      "khim_tay": 1,
+      "renanda": 1
+    },
+    "cout_faveurs_texte": "1 Fil + 1 Héra + 1 Khim + 1 Ren",
+    "atk": 2,
+    "pv": 2,
+    "deplacement": "0 H V",
+    "portee": "0 H V",
+    "effet": "Passif : Camouflage.\nActif : gagnez 1 à 4 faveurs de chaque divinité (nombre aléatoire pour chacune).",
+    "types": [
+      "Dieu",
+      "Arbre"
+    ],
+    "archetype": null,
+    "decks": [
+      "Filitus",
+      "Héra",
+      "Renanda"
+    ],
+    "exemplaires": 1,
+    "statut": "Nouveau",
+    "note": "Aléatoire pour chaqu'un des 4 deck (ils tirées 1 ou 2 pour chacun des 4 deck). "
+  },
+  {
+    "id": "universelles-assassin",
+    "nom": "Assassin",
+    "deck": "Universelles",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 3,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "",
+    "atk": 3,
+    "pv": 1,
+    "deplacement": "L",
+    "portee": "L",
+    "effet": "Passif : Enragé.",
+    "types": [
+      "Humain",
+      "Assassin"
+    ],
+    "archetype": "Assassin",
+    "decks": [],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": ""
+  },
+  {
+    "id": "universelles-colosse",
+    "nom": "Colosse",
+    "deck": "Universelles",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "",
+    "atk": 2,
+    "pv": 8,
+    "deplacement": "1 H V",
+    "portee": "1 H V",
+    "effet": "Passif : Blindé.",
+    "types": [],
+    "archetype": null,
+    "decks": [],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": ""
+  },
+  {
+    "id": "universelles-eclaireur",
+    "nom": "Eclaireur",
+    "deck": "Universelles",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 1,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "",
+    "atk": 1,
+    "pv": 1,
+    "deplacement": "4 H V D",
+    "portee": "1 H V",
+    "effet": "Passif : Vol.",
+    "types": [
+      "Humain",
+      "Eclaireur"
+    ],
+    "archetype": "Eclaireur",
+    "decks": [],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": ""
+  },
+  {
+    "id": "universelles-moine-2",
+    "nom": "Moine",
+    "deck": "Universelles",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 3,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "",
+    "atk": 3,
+    "pv": 3,
+    "deplacement": "3-3 H V",
+    "portee": "1 H V D",
+    "effet": "Passif : Double attaque.",
+    "types": [
+      "Humain",
+      "Moine"
+    ],
+    "archetype": "Moine",
+    "decks": [],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": ""
+  },
+  {
+    "id": "universelles-porte-etendard",
+    "nom": "Porte étendard",
+    "deck": "Universelles",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 2,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "",
+    "atk": 1,
+    "pv": 1,
+    "deplacement": "3 H V",
+    "portee": "1 H V",
+    "effet": "Passif : vos pions Humain ont +1 ATK et +1 PV.",
+    "types": [
+      "Humain",
+      "Chevalier"
+    ],
+    "archetype": "Chevalier",
+    "decks": [],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": ""
+  },
+  {
+    "id": "universelles-tireur-d-elite",
+    "nom": "Tireur d'élite",
+    "deck": "Universelles",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 5,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "",
+    "atk": 2,
+    "pv": 1,
+    "deplacement": "1 H V",
+    "portee": "3-6 H V",
+    "effet": "Passif : Rayon X.",
+    "types": [
+      "Humain",
+      "Tireur d'élite"
+    ],
+    "archetype": "Tireur d'élite",
     "decks": [],
     "exemplaires": 3,
     "statut": "Nouvelle",

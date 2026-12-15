@@ -75,12 +75,12 @@ describe('Khim Tay', () => {
     refuse(vide, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(vide, 0, 'khim-tay-silence') });
   });
 
-  it('khim-tay-premiere-epee-de-naa-dry (Ruth) : en cas d\'égalité de PV, l\'ATK est prise au hasard parmi les ex æquo', () => {
+  it('khim-tay-premiere-epee-de-naa-dry (Jathot - le Libérateur, deck Filitus depuis le 16/12/2026) : en cas d\'égalité de PV, l\'ATK est prise au hasard parmi les ex æquo', () => {
     const atks = new Set<number>();
     for (let hasard = 1; hasard <= 12; hasard++) {
       const e = positionVide('jeu');
       e.hasard = hasard * 7919;
-      e.joueurs[0].faveurs.khim_tay = 6;
+      e.joueurs[0].faveurs.filitus = 6;
       poser(e, 'filitus-chevalier', 1, 2, 5); // 2 ATK, 4 PV
       const m = poser(e, TEMOIN, 1, 5, 5);
       fixerStats(e, m, { atk: 5, pv: 4 });
@@ -205,7 +205,7 @@ describe('Filitus', () => {
     f = jouer(f, { type: 'attaquer', joueur: 0, pion: t2.uid, cible: { pion: muraille.uid } });
     // 2 ATK doublés = 4, moins 1 pour Blindé (la Muraille est Blindée).
     expect(pion(f, muraille.uid)!.motsCles).toContain('Blindé');
-    expect(pion(f, muraille.uid)!.pv).toBe(12 - 3);
+    expect(pion(f, muraille.uid)!.pv).toBe(10 - 3);
     let g = positionVide('combat', { rangeesPlateau: 9 });
     const t3 = poser(g, 'filitus-trebuchet', 0, 5, 0);
     const chevalier = poser(g, TEMOIN, 1, 5, 8);

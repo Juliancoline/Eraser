@@ -70,7 +70,7 @@ export function positionVide(phase: Phase = 'combat', options: Partial<OptionsRe
 /**
  * Pion témoin des tests : un pion sans effet aux caractéristiques fixes (2 ATK, 2 PV, déplacement 2 V, portée 1 H V),
  * pour que les tests des autres cartes ne dépendent pas des statistiques d'une carte que Julian peut changer.
- * Il garde le modèle du Mercenaire (Humain, Mercenaire, aucune capacité).
+ * Il garde le modèle du Mercenaire (Humain, Guerrier depuis le 16/12/2026, aucune capacité).
  */
 export const TEMOIN = 'temoin';
 

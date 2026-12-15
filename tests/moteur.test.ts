@@ -15,9 +15,9 @@ const cases = (liste: { x: number; y: number }[]) => liste.map((c) => `${c.x},${
 const erreur = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
 
 describe('Données et notation', () => {
-  it('charge les 268 modèles des decks (et les cartes Récompense et les Empereurs, hors des decks) et compose les decks partagés selon les exemplaires', () => {
+  it('charge les 275 modèles des decks (et les cartes Récompense et les Empereurs, hors des decks) et compose les decks partagés selon les exemplaires', () => {
     const modeles = [...MODELES.values()].filter((m) => !m.empereur);
-    expect(modeles.filter((m) => !m.recompense)).toHaveLength(268);
+    expect(modeles.filter((m) => !m.recompense)).toHaveLength(275);
     expect([...MODELES.values()].filter((m) => m.empereur).every((m) => m.categorie === 'Empereur' && !m.recompense)).toBe(true);
     expect(modeles.filter((m) => m.recompense).length).toBeGreaterThan(0);
     for (const d of ['khim_tay', 'hera', 'filitus', 'renanda'] as const) {
@@ -66,7 +66,7 @@ describe('Données et notation', () => {
   });
 
   it('lit la largeur, les mots-clés et la production depuis les traductions', () => {
-    expect(modele('khim-tay-mur').largeur).toBe(3);
+    expect(modele('khim-tay-mur').largeur).toBe(2);
     expect(modele('khim-tay-geolier').motsCles).toEqual(['Magnétique']);
     expect(modele('khim-tay-bibliotheque-interdite').production).toEqual({ ressource: 'faveur', decks: ['khim_tay'] });
     expect(modele('khim-tay-temple-de-khim-tay').production).toEqual({ ressource: 'dollars', decks: [] });
@@ -159,10 +159,10 @@ describe('Ressources, cartes et bâtiments', () => {
     const e = positionVide('jeu');
     const uid = donnerCarte(e, 0, 'khim-tay-mur');
     e.joueurs[0].faveurs.khim_tay = 20;
-    erreur(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 6, y: 0 } });
-    const apres = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 5, y: 0 } });
+    erreur(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 7, y: 0 } });
+    const apres = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 6, y: 0 } });
     const mur = apres.pions.find((p) => p.modele === 'khim-tay-mur')!;
-    expect(mur.largeur).toBe(3);
+    expect(mur.largeur).toBe(2);
     poser(apres, 'hera-guerrier', 1, 7, 3);
     expect(ciblesPossibles({ ...apres, phase: 'combat' }, mur.uid).pions).toEqual([]); // portée 0
   });
@@ -513,14 +513,14 @@ describe('Les 12 mots-clés', () => {
     const a = poser(e, TEMOIN, 0, 3, 3); // 2 ATK, 2 PV, Explosif, adjacent à la cible
     a.base.motsCles = ['Explosif'];
     recalculer(e);
-    const cible = poser(e, 'filitus-rempart', 1, 3, 4); // 2 cases de large : (3,4) et (4,4), 0 ATK, 8 PV, Blindé
+    const cible = poser(e, 'filitus-rempart', 1, 3, 4); // 2 cases de large : (3,4) et (4,4), 0 ATK, 6 PV
     const voisinAdverse = poser(e, TEMOIN, 1, 2, 4);
     const voisinAllie = poser(e, TEMOIN, 0, 3, 5);
     const voisinDeuxiemeCase = poser(e, TEMOIN, 1, 4, 5);
     const diagonale = poser(e, TEMOIN, 1, 2, 5);
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: a.uid, cible: { pion: cible.uid } });
     const pv = (uid: string) => e.pions.find((p) => p.uid === uid)?.pv;
-    expect(pv(cible.uid)).toBe(7);
+    expect(pv(cible.uid)).toBe(4);
     expect(pv(voisinAdverse.uid)).toBeUndefined(); // 2 PV - 2 : éliminé
     expect(pv(voisinAllie.uid)).toBeUndefined();
     expect(pv(voisinDeuxiemeCase.uid)).toBeUndefined();

@@ -155,6 +155,8 @@ const TRACES_MOTS_CLES: Record<MotCle, Trace> = {
   Magnétique: (c, bg) => `<path d="M20 12 H40 V52 C40 58 44 62 50 62 C56 62 60 58 60 52 V12 H80 V52 C80 70 66 84 50 84 C34 84 20 70 20 52Z" fill="${c}"/><rect x="20" y="12" width="20" height="12" fill="${bg}" opacity=".55"/><rect x="60" y="12" width="20" height="12" fill="${bg}" opacity=".55"/><path d="M8 92 L16 84 M92 92 L84 84 M50 98 V90" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`,
   // Enragé (14/12/2026) : une tête cornue au regard furieux, crocs serrés.
   Enragé: (c, bg) => `<path d="M26 40 C14 32 10 18 14 6 C22 18 30 24 40 28Z M74 40 C86 32 90 18 86 6 C78 18 70 24 60 28Z" fill="${c}"/><path d="M50 24 C70 24 82 38 82 56 C82 76 68 92 50 92 C32 92 18 76 18 56 C18 38 30 24 50 24Z" fill="${c}"/><path d="M28 46 L44 54 L30 58Z M72 46 L56 54 L70 58Z" fill="${bg}"/><path d="M34 70 H66 L62 80 L56 72 L50 82 L44 72 L38 80Z" fill="${bg}" opacity=".85"/>`,
+  // Hâte (16/12/2026) : une botte ailée.
+  Hâte: (c, bg) => `<path d="M36 12 H58 V54 L80 62 C90 65 94 72 92 84 H32 V74 L36 70Z" fill="${c}"/><path d="M36 76 H90" stroke="${bg}" stroke-width="3" opacity=".55"/><path d="M36 26 C24 22 14 14 8 4 C20 8 28 10 36 12Z M36 40 C22 38 12 32 6 24 C18 26 28 28 36 28Z M36 54 C24 54 16 48 10 42 C20 44 28 44 36 42Z" fill="${c}"/>`,
 };
 
 export const MOTS_CLES = Object.keys(TRACES_MOTS_CLES) as MotCle[];

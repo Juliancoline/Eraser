@@ -6,7 +6,7 @@ import { appliquer, ciblesPossibles, deplacementsPossibles, joueurAttendu } from
 import { vuePour } from '../../src/moteur/vue.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Deck, Etat, Evenement, IdJoueur, Phase } from '../../src/moteur/types.ts';
-import { TEMOIN, choisir, donnerCapacite, donnerCarte, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
+import { TEMOIN, choisir, donnerCapacite, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
 
 const refus = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
 
@@ -163,14 +163,16 @@ describe('Khim Tay : cartes du 15/12/2026', () => {
     expect(deplacementsPossibles(g, a.uid)).toContainEqual({ x: 3, y: 3 });
   });
 
-  it('khim-tay-anemos (Anemos) : Vol, Bouclier, Voyance ; se déplace de 8 cases dans toutes les directions, sans attaque', () => {
+  it('khim-tay-anemos (Anemos) : Vol, Bouclier, Voyance ; un Eclaireur (4 H V D, portée 1 H V)', () => {
     expect(stats('khim-tay-anemos')).toEqual({ atk: 1, pv: 1 });
     const e = positionVide('combat');
     const anemos = poser(e, 'khim-tay-anemos', 0, 0, 0);
     expect(anemos.motsCles).toEqual(expect.arrayContaining(['Vol', 'Bouclier', 'Voyance']));
     poser(e, TEMOIN, 1, 1, 1);
-    expect(deplacementsPossibles(e, anemos.uid)).toContainEqual({ x: 7, y: 7 }); // par-dessus le pion
-    expect(ciblesPossibles({ ...e, phase: 'combat' }, anemos.uid).pions).toEqual([]);
+    expect(deplacementsPossibles(e, anemos.uid)).toContainEqual({ x: 4, y: 4 }); // par-dessus le pion
+    expect(deplacementsPossibles(e, anemos.uid)).not.toContainEqual({ x: 5, y: 5 });
+    const voisin = poser(e, TEMOIN, 1, 0, 1);
+    expect(ciblesPossibles({ ...e, phase: 'combat' }, anemos.uid).pions).toEqual([voisin.uid]);
     // Voyance : la pioche se fait parmi 3 cartes.
     const p = positionVide('pioche');
     poser(p, 'khim-tay-anemos', 0, 0, 0);
@@ -201,24 +203,37 @@ describe('Khim Tay : cartes du 15/12/2026', () => {
     expect(r.joueurs[0].cimetiere.map((c) => c.uid)).toEqual(expect.arrayContaining(dessus));
   });
 
-  it("khim-tay-tireur-d-elite et khim-tay-dalpha-enfant-de-la-destruction : portée minimale de 3 cases", () => {
+  it("khim-tay-tireur-d-elite (Sœur sombre) : portée de 3 à 6 cases, Rayon X ; +1 dégât par pion ou Empereur traversé", () => {
     const e = positionVide('combat');
     const tireur = poser(e, 'khim-tay-tireur-d-elite', 0, 3, 1);
+    expect([tireur.atk, tireur.pv]).toEqual([2, 1]);
+    expect(tireur.motsCles).toEqual(['Rayon X']);
     const pres = poser(e, TEMOIN, 1, 3, 3); // à 2 cases
     expect(ciblesPossibles(e, tireur.uid).pions).toEqual([]);
     pres.y = 4;
     expect(ciblesPossibles(e, tireur.uid).pions).toEqual([pres.uid]);
+    // Elle tire à travers deux pions (un allié, un adverse) : 2 + 2 dégâts ; les pions traversés ne sont pas touchés.
     const f = positionVide('combat');
-    const dalpha = poser(f, 'khim-tay-dalpha-enfant-de-la-destruction', 0, 0, 0);
-    const proche = poser(f, TEMOIN, 1, 2, 2);
-    expect(ciblesPossibles(f, dalpha.uid).pions).toEqual([]);
-    proche.x = 3; proche.y = 3;
-    expect(ciblesPossibles(f, dalpha.uid).pions).toEqual([proche.uid]);
+    const t = poser(f, 'khim-tay-tireur-d-elite', 0, 3, 1);
+    const allie = poser(f, TEMOIN, 0, 3, 2);
+    const adverse = poser(f, TEMOIN, 1, 3, 3);
+    const cible = poser(f, TEMOIN, 1, 3, 5);
+    fixerStats(f, cible, { pv: 9 });
+    const g = jouer(f, { type: 'attaquer', joueur: 0, pion: t.uid, cible: { pion: cible.uid } });
+    expect(pion(g, cible.uid)!.pv).toBe(9 - 4);
+    expect(pion(g, allie.uid)!.pv).toBe(2);
+    expect(pion(g, adverse.uid)!.pv).toBe(2);
+    // Sans rien entre elles : 2 dégâts seulement.
+    const h = positionVide('combat');
+    const t2 = poser(h, 'khim-tay-tireur-d-elite', 0, 3, 1);
+    const c2 = poser(h, TEMOIN, 1, 3, 5);
+    fixerStats(h, c2, { pv: 9 });
+    expect(pion(jouer(h, { type: 'attaquer', joueur: 0, pion: t2.uid, cible: { pion: c2.uid } }), c2.uid)!.pv).toBe(7);
   });
 
   it('khim-tay-mere-pondeuse (Mère pondeuse) : pion Rare du deck Khim Tay (et non une Récompense), 7 faveurs Khim Tay ; actif, vos Araignées gagnent +1 ATK ; actif, invoquez 1 jeton Araignée sur votre zone de déploiement', () => {
     const m = modele('khim-tay-mere-pondeuse');
-    expect(m).toMatchObject({ categorie: 'Pion', coutFaveurs: { khim_tay: 7 }, atk: 2, pv: 1 });
+    expect(m).toMatchObject({ categorie: 'Pion', coutFaveurs: { khim_tay: 7 }, atk: 2, pv: 2 });
     let e = positionVide('jeu');
     const uid = donnerCarte(e, 0, m.id);
     e.joueurs[0].faveurs.khim_tay = 6;
@@ -232,10 +247,10 @@ describe('Khim Tay : cartes du 15/12/2026', () => {
     e.phase = 'actifs';
     const depart = structuredClone(e);
 
-    // Premier actif : vos Araignées, pas celles de l'adversaire ni la Mère pondeuse (qui n'est pas une Araignée).
+    // Premier actif : vos Araignées, pas celles de l'adversaire ; la Mère pondeuse est une Araignée (types du 16/12/2026).
     e = jouer(e, { type: 'activer', joueur: 0, source: mere.uid, capacite: 0 });
     expect([araignee, adverse].map((p) => pion(e, p.uid)!.atk)).toEqual([2, 1]);
-    expect(pion(e, mere.uid)!.atk).toBe(2);
+    expect(pion(e, mere.uid)!.atk).toBe(3);
 
     // Second actif : un jeton Araignée sur une case libre de votre zone de déploiement.
     e = jouer(depart, { type: 'activer', joueur: 0, source: mere.uid, capacite: 1 });

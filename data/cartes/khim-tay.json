@@ -97,13 +97,13 @@
     "atk": 1,
     "pv": 1,
     "deplacement": "1 D",
-    "portee": "1 D",
+    "portee": "4 D",
     "effet": "Passif : Voyance.\nActif : défaussez 1 carte pour piocher 1 carte.",
     "types": [
       "Humain",
       "Mage"
     ],
-    "archetype": "Renard",
+    "archetype": "Mage",
     "decks": [
       "Khim Tay"
     ],
@@ -113,7 +113,7 @@
   },
   {
     "id": "khim-tay-mur",
-    "nom": "Mur",
+    "nom": "Voile noire",
     "deck": "Khim Tay",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -123,14 +123,15 @@
     },
     "cout_faveurs_texte": "2",
     "atk": 0,
-    "pv": 10,
+    "pv": 3,
     "deplacement": 0,
     "portee": 0,
-    "effet": "Passif : Ancré.\nPassif : occupe 3 cases en largeur.\nPassif : à la fin de votre tour, se soigne de 1 PV.",
+    "effet": "Passif : Ancré.\nPassif : occupe 2 cases en largeur.\nPassif : vos pions tirent à travers ce pion, et leur attaque inflige alors +2 dégâts.",
     "types": [
-      "Pion bâtiment"
+      "Pion bâtiment",
+      "Muraille"
     ],
-    "archetype": null,
+    "archetype": "Muraille",
     "decks": [
       "Khim Tay"
     ],
@@ -140,7 +141,7 @@
   },
   {
     "id": "khim-tay-tour",
-    "nom": "Tour",
+    "nom": "Tour des corbeaux",
     "deck": "Khim Tay",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -153,11 +154,12 @@
     "pv": 5,
     "deplacement": 0,
     "portee": "2-8 H V D",
-    "effet": "Passif : Ancré, Rayon X.\nActif : ce pion gagne Double attaque ce tour.",
+    "effet": "Passif : Ancré, Rayon X, Double attaque.",
     "types": [
-      "Pion bâtiment"
+      "Pion bâtiment",
+      "Tour"
     ],
-    "archetype": "Tireur d'élite",
+    "archetype": "Tour",
     "decks": [
       "Khim Tay"
     ],
@@ -179,13 +181,13 @@
     "atk": 1,
     "pv": 3,
     "deplacement": "1 D",
-    "portee": "3 D",
+    "portee": "4 D",
     "effet": "Actif : invoquez 1 jeton Araignée sur votre zone de déploiement.",
     "types": [
       "Humain",
       "Mage"
     ],
-    "archetype": "Renard",
+    "archetype": "Mage",
     "decks": [
       "Khim Tay"
     ],
@@ -206,14 +208,14 @@
     "cout_faveurs_texte": "4",
     "atk": 4,
     "pv": 2,
-    "deplacement": "2 D",
+    "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : quand ce pion élimine un pion ou Empereur, invoquez 1 jeton Tombe sur la case de sa victime.",
     "types": [
       "Humain",
       "Mage"
     ],
-    "archetype": "Renard",
+    "archetype": "Mage",
     "decks": [
       "Khim Tay"
     ],
@@ -234,14 +236,14 @@
     "cout_faveurs_texte": "4",
     "atk": 4,
     "pv": 2,
-    "deplacement": "2 D",
+    "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : quand ce pion élimine un pion, un bâtiment ou un Empereur, piochez 1 carte.",
     "types": [
       "Humain",
       "Mage"
     ],
-    "archetype": "Renard",
+    "archetype": "Mage",
     "decks": [
       "Khim Tay"
     ],
@@ -251,7 +253,7 @@
   },
   {
     "id": "khim-tay-geolier",
-    "nom": "Ancien Agan",
+    "nom": "Dryade maudite",
     "deck": "Khim Tay",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -263,13 +265,14 @@
     "cout_faveurs_texte": "2 Khim + 2 Fil",
     "atk": 1,
     "pv": 8,
-    "deplacement": "3 H V",
+    "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Magnétique.",
     "types": [
-      "Titan"
+      "Dryade",
+      "Colosse"
     ],
-    "archetype": "Gardien",
+    "archetype": "Colosse",
     "decks": [
       "Khim Tay",
       "Filitus"
@@ -573,34 +576,6 @@
     "note": ""
   },
   {
-    "id": "khim-tay-premiere-epee-de-naa-dry",
-    "nom": "Ruth",
-    "deck": "Khim Tay",
-    "rarete": "Rare",
-    "categorie": "Pion",
-    "cout_dollars": 0,
-    "cout_faveurs": {
-      "khim_tay": 6
-    },
-    "cout_faveurs_texte": "6",
-    "atk": "X",
-    "pv": "X",
-    "deplacement": "2 H V D",
-    "portee": "1 H V",
-    "effet": "Passif : à son arrivée, son ATK et ses PV deviennent ceux du pion qui a le plus de PV.",
-    "types": [
-      "Naä Dry",
-      "Guerrier"
-    ],
-    "archetype": "Guerrier",
-    "decks": [
-      "Khim Tay"
-    ],
-    "exemplaires": 2,
-    "statut": "Précisé",
-    "note": "Valeurs figées à l'arrivée, sinon elles changent à chaque coup."
-  },
-  {
     "id": "khim-tay-douaniere-de-naa-dry",
     "nom": "Kal'Go",
     "deck": "Khim Tay",
@@ -614,13 +589,13 @@
     "atk": 1,
     "pv": 3,
     "deplacement": "1 D",
-    "portee": "3 D",
-    "effet": "Actif : gagnez 1 faveur au choix.\nActif : un pion ou Empereur allié aléatoire gagne +1 ATK et +1 PV.",
+    "portee": "4 D",
+    "effet": "Actif : gagnez 1 faveur Khim Tay.\nActif : un pion ou Empereur allié aléatoire gagne +1 ATK et +1 PV.",
     "types": [
       "Zal'Dry",
       "Mage"
     ],
-    "archetype": "Renard",
+    "archetype": "Mage",
     "decks": [
       "Khim Tay"
     ],
@@ -646,9 +621,9 @@
     "effet": "Passif : chaque fois que vous piochez 1 carte, ce pion gagne +1 ATK.\nActif : piochez 1 carte.",
     "types": [
       "Humain",
-      "Mage"
+      "Occultiste"
     ],
-    "archetype": "Cavalier",
+    "archetype": "Occultiste",
     "decks": [
       "Khim Tay"
     ],
@@ -732,7 +707,7 @@
     "effet": "Passif : Blindé, Ancré.\nPassif : à la fin de votre tour, se soigne de 2 PV.",
     "types": [
       "Humain",
-      "Paladin Obscure"
+      "Colosse"
     ],
     "archetype": "Colosse",
     "decks": [
@@ -756,14 +731,14 @@
     "cout_faveurs_texte": "2 Khim + 2 Ren",
     "atk": 3,
     "pv": 2,
-    "deplacement": "2 H V",
-    "portee": "1 H V",
+    "deplacement": "1 H V",
+    "portee": "3 H V D",
     "effet": "Passif : Voyance.\nActif : piochez 2 cartes.",
     "types": [
-      "Humain",
-      "Demi-dieu"
+      "Entité cosmique",
+      "Occultiste"
     ],
-    "archetype": "Cavalier",
+    "archetype": "Occultiste",
     "decks": [
       "Khim Tay",
       "Renanda"
@@ -849,7 +824,7 @@
   },
   {
     "id": "khim-tay-resurrection-noire",
-    "nom": "Destruction",
+    "nom": "Démolition",
     "deck": "Khim Tay",
     "rarete": "Rare",
     "categorie": "Sort",
@@ -880,8 +855,7 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 2,
-      "hera": 2
+      "khim_tay": 4
     },
     "cout_faveurs_texte": "2 Khim + 2 Héra",
     "atk": null,
@@ -1017,12 +991,14 @@
     "atk": 5,
     "pv": 3,
     "deplacement": "1 D",
-    "portee": "3-8 D",
-    "effet": "Passif : Rayon X, Camouflage, Explosif.",
+    "portee": "4 D",
+    "effet": "Passif : Rayon X, Camouflage, Explosif.\nActif : ce pion gagne +1 portée.",
     "types": [
-      "Demi-dieu"
+      "Humain",
+      "Demi-dieu",
+      "Mage"
     ],
-    "archetype": "Renard",
+    "archetype": "Mage",
     "decks": [
       "Khim Tay"
     ],
@@ -1043,13 +1019,15 @@
     "cout_faveurs_texte": "6",
     "atk": 1,
     "pv": 1,
-    "deplacement": "1 H V",
-    "portee": "1 H V",
+    "deplacement": "1 D",
+    "portee": "4 D",
     "effet": "Passif : vos pions Araignée ont +2 ATK.\nActif : invoquez 3 jetons Araignée sur votre zone de déploiement.",
     "types": [
-      "Demi-dieu"
+      "Humain",
+      "Demi-dieu",
+      "Mage"
     ],
-    "archetype": null,
+    "archetype": "Mage",
     "decks": [
       "Khim Tay"
     ],
@@ -1059,7 +1037,7 @@
   },
   {
     "id": "khim-tay-saa-vie",
-    "nom": "Saa Vie",
+    "nom": "Saa Vie - Roi des Immortelles ",
     "deck": "Khim Tay",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1074,7 +1052,8 @@
     "portee": "1 H V",
     "effet": "Passif : coûte 1 faveur de moins par carte dans votre cimetière.\nActif : invoquez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière.",
     "types": [
-      "Naä Dry"
+      "Naä Dry",
+      "Guerrier"
     ],
     "archetype": "Guerrier",
     "decks": [
@@ -1097,15 +1076,16 @@
       "renanda": 4
     },
     "cout_faveurs_texte": "4 Khim + 4 Fil + 4 Ren",
-    "atk": 3,
+    "atk": 1,
     "pv": 3,
-    "deplacement": "2 H V",
-    "portee": "1 H V",
+    "deplacement": "1 H V",
+    "portee": "4 H V",
     "effet": "Passif : Camouflage.\nActif : la prochaine carte que vous jouez ce tour est gratuite.",
     "types": [
-      "Humain"
+      "Humain",
+      "Archée"
     ],
-    "archetype": null,
+    "archetype": "Archée",
     "decks": [
       "Khim Tay",
       "Filitus",
@@ -1135,7 +1115,7 @@
       "Humain",
       "Assassin"
     ],
-    "archetype": "Cavalier",
+    "archetype": "Assassin",
     "decks": [
       "Khim Tay"
     ],
@@ -1154,13 +1134,14 @@
       "khim_tay": 6
     },
     "cout_faveurs_texte": "6",
-    "atk": 3,
+    "atk": 5,
     "pv": 1,
     "deplacement": "1 H V",
     "portee": "3-6 H V",
     "effet": "Passif : Rayon X.\nPassif : peut attaquer une case vide pour la détruire.",
     "types": [
-      "Dieu"
+      "Dieu",
+      "Tireur d'élite"
     ],
     "archetype": "Tireur d'élite",
     "decks": [
@@ -1344,10 +1325,11 @@
     "atk": 3,
     "pv": 8,
     "deplacement": "3 H V",
-    "portee": "1 H V D",
+    "portee": "1 H V",
     "effet": "Actif : ce pion gagne 1 mot-clé aléatoire.",
     "types": [
-      "Nim'Or"
+      "Nim'Or",
+      "Cavalier"
     ],
     "archetype": "Cavalier",
     "decks": [
@@ -1371,7 +1353,7 @@
     "cout_faveurs_texte": "3",
     "atk": 2,
     "pv": 1,
-    "deplacement": "4 H V",
+    "deplacement": "3 H V D",
     "portee": "1 H V",
     "effet": "Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Araignée.",
     "types": [
@@ -1387,7 +1369,7 @@
   },
   {
     "id": "khim-tay-tireur-d-elite",
-    "nom": "Tireur d'élite",
+    "nom": "Sœur sombre",
     "deck": "Khim Tay",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -1400,9 +1382,12 @@
     "pv": 1,
     "deplacement": "1 H V",
     "portee": "3-6 H V",
-    "effet": "Passif : Rayon X.",
-    "types": [],
-    "archetype": null,
+    "effet": "Passif : Rayon X.\nPassif : son attaque inflige +1 dégât par pion ou Empereur qu'elle traverse.",
+    "types": [
+      "Humain",
+      "Tireur d'élite"
+    ],
+    "archetype": "Tireur d'élite",
     "decks": [
       "Khim Tay"
     ],
@@ -1453,7 +1438,8 @@
     "effet": "Passif : à son arrivée, son ATK et ses PV deviennent égaux au nombre de pions dans les 2 cimetières.\nPassif : Ancré.",
     "types": [
       "Humain",
-      "Demi-dieu"
+      "Demi-dieu",
+      "Colosse"
     ],
     "archetype": "Colosse",
     "decks": [
@@ -1476,13 +1462,14 @@
     "cout_faveurs_texte": "",
     "atk": 1,
     "pv": 1,
-    "deplacement": "8 H V D",
-    "portee": 0,
+    "deplacement": "4 H V D",
+    "portee": "1 H V",
     "effet": "Passif : Vol, Bouclier, Voyance.",
     "types": [
-      "Bête"
+      "Bête",
+      "Eclaireur"
     ],
-    "archetype": null,
+    "archetype": "Eclaireur",
     "decks": [
       "Khim Tay"
     ],
@@ -1503,13 +1490,14 @@
     "cout_faveurs_texte": "",
     "atk": "X",
     "pv": "X",
-    "deplacement": "2 H V D",
-    "portee": "2 H V D",
+    "deplacement": "1 H V",
+    "portee": "3 H V D",
     "effet": "Passif : à son arrivée, son ATK et ses PV deviennent égaux à X.",
     "types": [
-      "Dieu"
+      "Entité cosmique",
+      "Occultiste"
     ],
-    "archetype": null,
+    "archetype": "Occultiste",
     "decks": [
       "Khim Tay"
     ],
@@ -1531,10 +1519,13 @@
     "atk": 3,
     "pv": 2,
     "deplacement": "1 D",
-    "portee": "1 D",
+    "portee": "4 D",
     "effet": "Actif : défaussez les 5 premières cartes de votre deck.",
-    "types": [],
-    "archetype": null,
+    "types": [
+      "Zal' Dry",
+      "Mage"
+    ],
+    "archetype": "Mage",
     "decks": [
       "Khim Tay"
     ],
@@ -1582,9 +1573,10 @@
     "portee": "4 D",
     "effet": "Passif : Camouflage.\nActif : invoquez 2 jetons Tombe sur votre zone de déploiement.",
     "types": [
-      "Dieu"
+      "Dieu",
+      "Mage"
     ],
-    "archetype": null,
+    "archetype": "Mage",
     "decks": [
       "Khim Tay"
     ],
@@ -1606,13 +1598,13 @@
     "atk": 2,
     "pv": 1,
     "deplacement": "1 H V",
-    "portee": "4 H V",
+    "portee": "2-4 H V",
     "effet": "Passif : ce pion a +1 ATK par jeton Tombe que vous avez en jeu.",
     "types": [
       "Humain",
       "Archée"
     ],
-    "archetype": null,
+    "archetype": "Archée",
     "decks": [
       "Khim Tay"
     ],
@@ -1633,7 +1625,7 @@
     "cout_faveurs_texte": "",
     "atk": 3,
     "pv": 2,
-    "deplacement": "4 H V",
+    "deplacement": "3 H V D",
     "portee": "1 H V",
     "effet": "Passif : vos pions Araignée ont Vol.",
     "types": [
@@ -1665,9 +1657,10 @@
     "portee": "L",
     "effet": "Passif : Bouclier.\nActif : cendrez 3 cases.",
     "types": [
-      "Dieu"
+      "Dieu",
+      "assassin"
     ],
-    "archetype": null,
+    "archetype": "Assassin",
     "decks": [
       "Khim Tay"
     ],
@@ -1687,11 +1680,14 @@
     },
     "cout_faveurs_texte": "",
     "atk": 2,
-    "pv": 1,
-    "deplacement": "4 H V",
+    "pv": 2,
+    "deplacement": "3 H V D",
     "portee": "1 H V",
     "effet": "Actif : vos pions Araignée gagnent +1 ATK.\nActif : invoquez 1 jeton Araignée sur votre zone de déploiement.",
-    "types": [],
+    "types": [
+      "Bête",
+      "Araignée"
+    ],
     "archetype": null,
     "decks": [
       "Khim Tay"

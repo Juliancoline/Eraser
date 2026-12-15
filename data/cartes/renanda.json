@@ -29,7 +29,7 @@
   },
   {
     "id": "renanda-guerrier",
-    "nom": "Roublard",
+    "nom": "Sans Honneur",
     "deck": "Renanda",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -73,7 +73,6 @@
     "effet": "Passif : Double attaque.\nPassif : après avoir attaqué, peut se déplacer de 1 case.",
     "types": [
       "Humain",
-      "Pirate",
       "Archer"
     ],
     "archetype": "Archer",
@@ -97,13 +96,14 @@
     "cout_faveurs_texte": "3",
     "atk": 1,
     "pv": 1,
-    "deplacement": "L",
-    "portee": "L",
+    "deplacement": "4 H V D",
+    "portee": "1 H V",
     "effet": "Actif : déplacez un pion ou Empereur allié de 1 case.",
     "types": [
-      "Automate"
+      "Automate",
+      "Eclaireur"
     ],
-    "archetype": "Renard",
+    "archetype": "Eclaireur",
     "decks": [
       "Renanda"
     ],
@@ -126,11 +126,12 @@
     "pv": 2,
     "deplacement": "L",
     "portee": "L",
-    "effet": "Passif : Rapide.\nPassif : après avoir attaqué, peut se déplacer de nouveau.",
+    "effet": "Passif : Rapide, Hâte.",
     "types": [
-      "Automate"
+      "Automate",
+      "Assassin"
     ],
-    "archetype": "Cavalier",
+    "archetype": "Assassin",
     "decks": [
       "Renanda"
     ],
@@ -155,9 +156,10 @@
     "portee": "1 H V",
     "effet": "Passif : à sa mort, infligez 2 dégâts à chaque pion ou Empereur des 8 cases qui entourent ce pion.\nActif : sacrifiez ce pion.",
     "types": [
-      "Automate"
+      "Automate",
+      "Eclaireur"
     ],
-    "archetype": "Bombardier",
+    "archetype": "Eclaireur",
     "decks": [
       "Renanda"
     ],
@@ -178,13 +180,15 @@
     "cout_faveurs_texte": "3",
     "atk": 4,
     "pv": 2,
-    "deplacement": "1 H",
+    "deplacement": "2 H",
     "portee": "4 V",
-    "effet": "Passif : Explosif.",
+    "effet": "Passif : Explosif, Hâte.",
     "types": [
-      "Engin de siège"
+      "Engin de siège",
+      "Automate",
+      "Canon"
     ],
-    "archetype": "Bombardier",
+    "archetype": "Canon",
     "decks": [
       "Renanda"
     ],
@@ -194,7 +198,7 @@
   },
   {
     "id": "renanda-abordeur",
-    "nom": "Abordeur",
+    "nom": "Propulseur",
     "deck": "Renanda",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -204,14 +208,16 @@
     },
     "cout_faveurs_texte": "2",
     "atk": 1,
-    "pv": 6,
-    "deplacement": "3 H",
+    "pv": 3,
+    "deplacement": "2 H",
     "portee": "4 V",
     "effet": "Passif : Rapide.\nPassif : après avoir attaqué, repousse sa cible de 3 cases.",
     "types": [
-      "Engin de siège"
+      "Engin de siège",
+      "Canon",
+      "Automate"
     ],
-    "archetype": "Guerrier",
+    "archetype": "Canon",
     "decks": [
       "Renanda"
     ],
@@ -232,13 +238,14 @@
     "cout_faveurs_texte": "4",
     "atk": 1,
     "pv": 3,
-    "deplacement": "3 H V",
-    "portee": "3 H V",
-    "effet": "Passif : Magnétique.\nPassif : après avoir attaqué, attire sa cible jusqu'à lui.",
+    "deplacement": "1 H V",
+    "portee": "2-4 H V",
+    "effet": "Passif : Magnétique, Bouclier.\nPassif : après avoir attaqué, attire sa cible jusqu'à lui.",
     "types": [
-      "Sirène"
+      "Sirène",
+      "Archée"
     ],
-    "archetype": null,
+    "archetype": "Archée",
     "decks": [
       "Renanda"
     ],
@@ -260,13 +267,14 @@
     "cout_faveurs_texte": "1 Ren + 1 Khim",
     "atk": 2,
     "pv": 2,
-    "deplacement": "2 H V",
-    "portee": "1 H V",
+    "deplacement": "1 H V",
+    "portee": "2-4 H V",
     "effet": "Passif : Camouflage.\nActif : chaque joueur défausse les 3 premières cartes de son deck.",
     "types": [
-      "Pirate"
+      "Humain",
+      "Archée"
     ],
-    "archetype": null,
+    "archetype": "Archée",
     "decks": [
       "Renanda",
       "Khim Tay"
@@ -633,8 +641,8 @@
     "cout_faveurs_texte": "2",
     "atk": 4,
     "pv": 3,
-    "deplacement": "2 H V",
-    "portee": "1 H V D",
+    "deplacement": "L",
+    "portee": "L",
     "effet": "Passif : après avoir attaqué, téléporte sa cible sur la case symétrique, de l'autre côté de ce pion. Si un pion s'y trouve, ils échangent leurs places ; si cette case est hors du plateau, sa cible échange sa place avec ce pion.",
     "types": [
       "Automate"
@@ -660,14 +668,15 @@
     "cout_faveurs_texte": "4",
     "atk": 4,
     "pv": 3,
-    "deplacement": "2 H V D",
-    "portee": "2 H V D",
+    "deplacement": "4 H V D",
+    "portee": "1 H V D",
     "effet": "Passif : à son arrivée, invoquez 1 faux Leopold sur votre zone de déploiement, puis désignez en secret lequel des deux est le vrai.\nActif : échangez la position de ce pion et de son double.",
     "types": [
       "Humain",
-      "Demi-dieu"
+      "Demi-dieu",
+      "Eclaireur"
     ],
-    "archetype": null,
+    "archetype": "Eclaireur",
     "decks": [
       "Renanda"
     ],
@@ -688,14 +697,15 @@
     "cout_faveurs_texte": "4",
     "atk": 0,
     "pv": 5,
-    "deplacement": "2 H V",
+    "deplacement": "3 H V",
     "portee": 0,
     "effet": "Passif : Blindé.\nPassif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.",
     "types": [
       "Pion bâtiment",
-      "Véhicule"
+      "Véhicule",
+      "Cavalier"
     ],
-    "archetype": null,
+    "archetype": "Cavalier",
     "decks": [
       "Renanda"
     ],
@@ -717,14 +727,14 @@
     "cout_faveurs_texte": "2 Ren + 2 Khim",
     "atk": 5,
     "pv": 3,
-    "deplacement": "3 D",
+    "deplacement": "3-3 H V",
     "portee": "1 H V D",
-    "effet": "Passif : Double attaque, Rapide.\nPassif : après avoir attaqué, peut se déplacer de nouveau.",
+    "effet": "Passif : Double attaque, Rapide, Hâte.",
     "types": [
       "Humain",
-      "Samouraï"
+      "Moine"
     ],
-    "archetype": "Renard",
+    "archetype": "Moine",
     "decks": [
       "Renanda",
       "Khim Tay"
@@ -747,14 +757,15 @@
     "cout_faveurs_texte": "1 Ren + 1 Héra",
     "atk": 1,
     "pv": 3,
-    "deplacement": "1 H V",
+    "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Actif : infectez 1 case.\nActif : posez 1 piège Bombe.",
     "types": [
       "Vampire",
-      "Corrompu"
+      "Corrompu",
+      "Guerrier"
     ],
-    "archetype": null,
+    "archetype": "Guerrier",
     "decks": [
       "Renanda",
       "Héra"
@@ -781,7 +792,8 @@
     "portee": "1 H V",
     "effet": "Passif : quand ce pion entre sur la dernière rangée, il gagne +15 ATK et +15 PV.",
     "types": [
-      "Huvry'Or"
+      "Huvry'Or",
+      "Colosse"
     ],
     "archetype": "Colosse",
     "decks": [
@@ -1018,7 +1030,7 @@
       "Humain",
       "Assassin"
     ],
-    "archetype": "Cavalier",
+    "archetype": "Assassin",
     "decks": [
       "Renanda"
     ],
@@ -1034,27 +1046,25 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 20,
-      "hera": 20,
-      "khim_tay": 20,
-      "renanda": 20
+      "renanda": 15
     },
     "cout_faveurs_texte": "30",
-    "atk": 10,
-    "pv": 10,
-    "deplacement": 0,
-    "portee": "2 H V",
-    "effet": "Passif : vous gagnez la partie au début de votre deuxième prochain tour.",
+    "atk": 15,
+    "pv": 15,
+    "deplacement": "1 H V",
+    "portee": "1 H V",
+    "effet": "Passif : à son arrivée, éliminez tous les autres pions.",
     "types": [
-      "Nim'Or"
+      "Nim'Or",
+      "Colosse"
     ],
-    "archetype": null,
+    "archetype": "Colosse",
     "decks": [
       "Renanda"
     ],
     "exemplaires": 1,
     "statut": "Complété",
-    "note": "Nom de ta feuille, effet ajouté."
+    "note": "N'inflige plus de dégâts au Empereur. "
   },
   {
     "id": "renanda-rotas-qhat",
@@ -1064,18 +1074,18 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 2,
-      "renanda": 2
+      "khim_tay": 5,
+      "renanda": 5
     },
     "cout_faveurs_texte": "3 Ren + 3 Khim",
     "atk": 5,
-    "pv": 5,
-    "deplacement": "2 H V",
+    "pv": 10,
+    "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Blindé.\nPassif : chaque fois qu'un Empereur adverse se déplace, ce pion avance de 1 case vers lui.",
     "types": [
       "Naä Dry",
-      "Paladin"
+      "Colosse"
     ],
     "archetype": "Colosse",
     "decks": [
@@ -1094,20 +1104,20 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 1,
       "khim_tay": 1,
-      "renanda": 1
+      "renanda": 2
     },
     "cout_faveurs_texte": "1 Ren + 1 Khim + 1 Héra",
     "atk": 3,
     "pv": 2,
     "deplacement": "L",
     "portee": "L",
-    "effet": "Passif : chaque fois que vous piochez 1 carte, infligez 1 dégât à un pion ou Empereur adverse.\nActif : piochez 1 carte.",
+    "effet": "Actif : chaque joueur défausse 1 carte de sa main.\nActif : chaque joueur pioche 1 carte.",
     "types": [
-      "Naä Dry"
+      "Naä Dry",
+      "Assassin"
     ],
-    "archetype": "Cavalier",
+    "archetype": "Assassin",
     "decks": [
       "Renanda",
       "Khim Tay",
@@ -1136,7 +1146,7 @@
     "types": [
       "Pion bâtiment"
     ],
-    "archetype": "Renard",
+    "archetype": null,
     "decks": [
       "Renanda"
     ],
@@ -1161,9 +1171,10 @@
     "portee": "1 H V",
     "effet": "Actif : tous vos pions avancent de 1 case et tous les pions adverses reculent de 1 case.",
     "types": [
-      "Titan"
+      "Titan",
+      "Colosse"
     ],
-    "archetype": "Guerrier",
+    "archetype": "Colosse",
     "decks": [
       "Renanda"
     ],
@@ -1183,14 +1194,15 @@
     },
     "cout_faveurs_texte": "5",
     "atk": 3,
-    "pv": 4,
-    "deplacement": "2 H V",
-    "portee": "2 H V",
+    "pv": 2,
+    "deplacement": "1 H V",
+    "portee": "2-4 H V",
     "effet": "Passif : peut utiliser son actif 2 fois par tour.\nActif : posez 1 piège Bombe.",
     "types": [
-      "Humain"
+      "Humain",
+      "Archée"
     ],
-    "archetype": null,
+    "archetype": "Archée",
     "decks": [
       "Renanda"
     ],
@@ -1358,7 +1370,7 @@
   },
   {
     "id": "renanda-assassin-hesh-lir",
-    "nom": "Assassin Hesh'Lir",
+    "nom": "Fantassin des airs",
     "deck": "Renanda",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -1371,11 +1383,12 @@
     "pv": 1,
     "deplacement": "L",
     "portee": "L",
-    "effet": "Passif : peut être déployé sur une case adjacente à un pion ou Empereur allié.",
+    "effet": "Passif : Enragé.\nPassif : peut être déployé sur une case adjacente à un pion ou Empereur allié.",
     "types": [
-      "Hesh'Lir"
+      "Hesh'Lir",
+      "Assassin"
     ],
-    "archetype": null,
+    "archetype": "Assassin",
     "decks": [
       "Renanda"
     ],
@@ -1397,7 +1410,7 @@
     "atk": 1,
     "pv": 5,
     "deplacement": 0,
-    "portee": "8 H V D",
+    "portee": "2-8 H V D",
     "effet": "Passif : Ancré.\nPassif : après avoir attaqué, repousse ou attire sa cible de 1 case, au choix.",
     "types": [
       "Pion bâtiment"
@@ -1472,12 +1485,13 @@
     "atk": 2,
     "pv": 2,
     "deplacement": "1 H V",
-    "portee": "1 H V",
+    "portee": "3 H V D",
     "effet": "Passif : chaque fois qu'un pion adverse déclenche un piège Bombe, piochez 1 carte.",
     "types": [
-      "Humain"
+      "Humain",
+      "Occultiste"
     ],
-    "archetype": null,
+    "archetype": "Occultiste",
     "decks": [
       "Renanda"
     ],
@@ -1498,14 +1512,15 @@
     "cout_faveurs_texte": "",
     "atk": 5,
     "pv": 3,
-    "deplacement": "L",
-    "portee": "L",
+    "deplacement": "2 H V",
+    "portee": "1 H V",
     "effet": "Actif : vos pions Automate gagnent +1 ATK.\nActif : reprenez en main 1 Automate de votre cimetière.",
     "types": [
       "Humain",
-      "Automate"
+      "Automate",
+      "Guerrier"
     ],
-    "archetype": null,
+    "archetype": "Guerrier",
     "decks": [
       "Renanda"
     ],
@@ -1526,13 +1541,14 @@
     "cout_faveurs_texte": "",
     "atk": 5,
     "pv": 3,
-    "deplacement": "3 H V",
-    "portee": "1 D",
+    "deplacement": "L",
+    "portee": "L",
     "effet": "Passif : Voyance, Bouclier.\nActif : téléportez un pion ou Empereur sur la case qu'il occupait avant son dernier déplacement.",
     "types": [
-      "Automate"
+      "Automate",
+      "Assassin"
     ],
-    "archetype": null,
+    "archetype": "Assassin",
     "decks": [
       "Renanda"
     ],
@@ -1557,9 +1573,10 @@
     "portee": 0,
     "effet": "Passif : à la fin de votre tour, ce pion gagne 1 charge.\nActif : infligez 1 dégât par charge à un pion adverse adjacent, puis sacrifiez ce pion.",
     "types": [
-      "Automate"
+      "Automate",
+      "Bombe"
     ],
-    "archetype": null,
+    "archetype": "Bombe",
     "decks": [
       "Renanda"
     ],
@@ -1580,13 +1597,14 @@
     "cout_faveurs_texte": "",
     "atk": 1,
     "pv": 1,
-    "deplacement": "1 H V",
+    "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Vol, Rapide, Bouclier.\nActif : repoussez tous les pions adjacents de 2 cases.",
     "types": [
-      "Automate"
+      "Automate",
+      "Eclaireur"
     ],
-    "archetype": null,
+    "archetype": "Eclaireur",
     "decks": [
       "Renanda"
     ],
@@ -1607,16 +1625,48 @@
     "cout_faveurs_texte": "",
     "atk": 1,
     "pv": 4,
-    "deplacement": "5 H V D",
+    "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Double attaque.\nPassif : après avoir attaqué, repousse sa cible de 3 cases, puis avance de 3 cases vers elle.",
-    "types": [],
-    "archetype": null,
+    "types": [
+      "Titan",
+      "Eclaireur"
+    ],
+    "archetype": "Eclaireur",
     "decks": [
       "Renanda"
     ],
     "exemplaires": 1,
     "statut": "Nouvelle",
     "note": ""
+  },
+  {
+    "id": "hera-traqueur-de-la-meute",
+    "nom": "Moine Maïk",
+    "deck": "Renanda",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 2
+    },
+    "cout_faveurs_texte": "2 Héra + 2 Ren",
+    "atk": 2,
+    "pv": 2,
+    "deplacement": "3-3 H V",
+    "portee": "1 H V D",
+    "effet": "Passif : Double attaque, Vol.\nPassif : après avoir attaqué, repousse sa cible de 1 case, puis avance de 1 case.",
+    "types": [
+      "Humain",
+      "Moine"
+    ],
+    "archetype": "Moine",
+    "decks": [
+      "Héra",
+      "Renanda"
+    ],
+    "exemplaires": 2,
+    "statut": "Complété",
+    "note": "Archétype Berserker (case vide de ta feuille)."
   }
 ]

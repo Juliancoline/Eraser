@@ -1,6 +1,7 @@
 // Un test par carte commune du deck Renanda : l'effet traduit (data/effets/renanda.json) fait ce que dit le texte.
 
 import { describe, expect, it } from 'vitest';
+import { modele } from '../../src/moteur/cartes.ts';
 import { estImmobilise } from '../../src/moteur/geometrie.ts';
 import { appliquer, ciblesPossibles, deplacementsPossibles } from '../../src/moteur/partie.ts';
 import { DECKS, ErreurRegle } from '../../src/moteur/types.ts';
@@ -135,15 +136,15 @@ describe('Renanda : cartes communes', () => {
     expect(ciblesPossibles(p, a2.uid).pions).toEqual([loin.uid]);
   });
 
-  it('renanda-mecanicienne-de-bord (Piston sur patte) : se déplace et attaque en L ; actif, déplace d\'une case un pion ou un Empereur allié, où qu\'il soit', () => {
+  it('renanda-mecanicienne-de-bord (Piston sur patte) : un Eclaireur (4 H V D, portée 1 H V) ; actif, déplace d\'une case un pion ou un Empereur allié, où qu\'il soit', () => {
     let e = positionVide('actifs');
     const meca = poser(e, 'renanda-mecanicienne-de-bord', 0, 3, 3);
     expect(meca).toMatchObject({ atk: 1, pv: 1 });
     const c = positionVide('combat');
     const piston = poser(c, 'renanda-mecanicienne-de-bord', 0, 3, 3);
     const sauts = deplacementsPossibles(c, piston.uid).map((k) => `${k.x},${k.y}`);
-    expect(sauts).toEqual(expect.arrayContaining(['4,5', '5,4', '1,2', '2,1']));
-    expect(sauts).not.toContain('3,4');
+    expect(sauts).toEqual(expect.arrayContaining(['3,4', '3,7', '7,7', '0,0', '7,3']));
+    expect(sauts).not.toContain('4,5'); // plus de saut en L
     const allie = poser(e, TEMOIN, 0, 6, 5); // loin : pas de limite de portée
     const empereur = poser(e, 'empereur', 0, 0, 0, 'vrai');
     const adverse = poser(e, TEMOIN, 1, 3, 4);
@@ -166,10 +167,11 @@ describe('Renanda : cartes communes', () => {
     expect(pion(e2, emp.uid)).toMatchObject({ x: 1, y: 0 });
   });
 
-  it('renanda-danseuse-mecanique (Danseuse mécanique) : Rapide ; saute et attaque en L par-dessus les pions ; peut se déplacer après avoir attaqué', () => {
+  it('renanda-danseuse-mecanique (Danseuse mécanique) : Rapide, Hâte ; saute et attaque en L par-dessus les pions ; peut se déplacer après avoir attaqué', () => {
     let e = positionVide('combat');
     const danseuse = poser(e, 'renanda-danseuse-mecanique', 0, 3, 1);
-    expect(danseuse).toMatchObject({ atk: 3, pv: 2, motsCles: ['Rapide'] });
+    expect(danseuse).toMatchObject({ atk: 3, pv: 2, motsCles: ['Rapide', 'Hâte'] });
+    expect(modele('renanda-danseuse-mecanique').capacites).toEqual([]);
     for (const [x, y] of [[2, 1], [4, 1], [3, 0], [4, 2], [2, 2]]) poser(e, TEMOIN, 0, x, y);
     const voisin = poser(e, TEMOIN, 1, 3, 2); // au contact : hors de sa portée en L
     const cible = poser(e, TEMOIN, 1, 4, 3); // à un saut de cavalier, derrière des pions
@@ -203,12 +205,12 @@ describe('Renanda : cartes communes', () => {
     expect(pion(e, empereur.uid)!.pv).toBe(3);
   });
 
-  it('renanda-tourelle (Canon de guerre) : Explosif, 4 ATK, 1 case de côté, portée 4 V ; ce n\'est plus un pion bâtiment', () => {
+  it('renanda-tourelle (Canon de guerre) : Explosif, Hâte, 4 ATK, 2 cases de côté, portée 4 V ; ce n\'est plus un pion bâtiment', () => {
     let e = positionVide('combat');
     const tourelle = poser(e, 'renanda-tourelle', 0, 3, 1);
-    expect(tourelle).toMatchObject({ atk: 4, pv: 2, motsCles: ['Explosif'] });
+    expect(tourelle).toMatchObject({ atk: 4, pv: 2, motsCles: ['Explosif', 'Hâte'] });
     expect(tourelle.types).not.toContain('Pion bâtiment');
-    expect(deplacementsPossibles(e, tourelle.uid).map((c) => `${c.x},${c.y}`).sort()).toEqual(['2,1', '4,1']);
+    expect(deplacementsPossibles(e, tourelle.uid).map((c) => `${c.x},${c.y}`).sort()).toEqual(['1,1', '2,1', '4,1', '5,1']);
     const cible = poser(e, TEMOIN, 1, 3, 5);
     const voisin = poser(e, TEMOIN, 1, 2, 5);
     const allie = poser(e, TEMOIN, 0, 4, 5);
@@ -217,12 +219,12 @@ describe('Renanda : cartes communes', () => {
     expect([cible, voisin, allie].map((p) => pion(e, p.uid)!.pv)).toEqual([6, 6, 6]);
   });
 
-  it('renanda-abordeur (Abordeur) : Rapide ; chacune de ses attaques repousse sa cible de 3 cases', () => {
+  it('renanda-abordeur (Propulseur) : Rapide ; chacune de ses attaques repousse sa cible de 3 cases', () => {
     let e = positionVide('combat');
-    const abordeur = poser(e, 'renanda-abordeur', 0, 6, 1);
-    expect(abordeur).toMatchObject({ atk: 1, pv: 6, motsCles: ['Rapide'] });
+    const abordeur = poser(e, 'renanda-abordeur', 0, 5, 1);
+    expect(abordeur).toMatchObject({ atk: 1, pv: 3, motsCles: ['Rapide'] });
     for (const x of [0, 1, 2]) e = jouer(e, { type: 'deplacer', joueur: 0, pion: poser(e, TEMOIN, 0, x, 0).uid, vers: { x, y: 1 } });
-    // Rapide : il se déplace encore (3 cases de côté), hors de la limite du tour.
+    // Rapide : il se déplace encore (2 cases de côté), hors de la limite du tour.
     e = jouer(e, { type: 'deplacer', joueur: 0, pion: abordeur.uid, vers: { x: 3, y: 1 } });
     expect(pion(e, abordeur.uid)).toMatchObject({ x: 3, y: 1 });
     expect(e.pionsDeplaces).not.toContain(abordeur.uid);
@@ -238,11 +240,11 @@ describe('Renanda : cartes communes', () => {
     expect(pion(r2, derriere.uid)).toMatchObject({ pv: 1 });
   });
 
-  it('renanda-grappin (Sirène de l\'Océan Nash) : Magnétique ; après avoir attaqué, attire sa cible jusqu\'à elle', () => {
+  it('renanda-grappin (Sirène de l\'Océan Nash) : Magnétique, Bouclier ; après avoir attaqué, attire sa cible jusqu\'à elle', () => {
     let e = positionVide('combat');
     const grappin = poser(e, 'renanda-grappin', 0, 3, 2);
-    expect(grappin).toMatchObject({ atk: 1, pv: 3, motsCles: ['Magnétique'] });
-    expect(grappin.portee.cases).toBe(3);
+    expect(grappin).toMatchObject({ atk: 1, pv: 3, motsCles: ['Magnétique', 'Bouclier'] });
+    expect(grappin.portee.cases).toBe(4);
     const proie = poser(e, TEMOIN, 1, 3, 5);
     expect(estImmobilise(e, pion(e, proie.uid)!)).toBe(false);
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: grappin.uid, cible: { pion: proie.uid } });

@@ -175,8 +175,8 @@ describe('Cartes communes du deck Héra', () => {
     refuse(e2, { type: 'attaquer', joueur: 0, pion: m2.uid, cible: { pion: adverse.uid } });
     e2.joueurActif = 1;
     s = jouer(e2, { type: 'attaquer', joueur: 1, pion: adverse.uid, cible: { pion: m2.uid } });
-    expect(pion(s, m2.uid)!.pv).toBe(8);
-    expect(pion(s, adverse.uid)!.pv).toBe(4);
+    expect(pion(s, m2.uid)!.pv).toBe(3); // 5 PV
+    expect(pion(s, adverse.uid)!.pv).toBe(3); // Riposte : 2 ATK
   });
 
   it('hera-tour (Tour rouge) : Ancré, Riposte et Explosif ; la Riposte n\'explose pas', () => {
@@ -256,20 +256,21 @@ describe('Cartes communes du deck Héra', () => {
     expect(pion(s, occupant.uid)!.pv).toBe(2);
   });
 
-  it('hera-mage-de-sang (Archer de sang) : quand il élimine un pion adverse, la case de ce pion devient infectée', () => {
+  it('hera-mage-de-sang (Prêtre Rouge) : quand il élimine un pion adverse, la case de ce pion devient infectée', () => {
     const e = positionVide('combat');
     const archer = poser(e, 'hera-mage-de-sang', 0, 3, 1);
-    expect([archer.atk, archer.pv, archer.deplacement.cases, archer.portee.cases]).toEqual([3, 2, 1, 4]);
-    const victime = poser(e, TEMOIN, 1, 3, 4);
+    expect([archer.atk, archer.pv, archer.deplacement.cases, archer.portee.cases]).toEqual([4, 2, 1, 4]);
+    expect(archer.portee.directions).toEqual(modele('universelles-mage').portee.directions); // un Mage : 4 D
+    const victime = poser(e, TEMOIN, 1, 6, 4);
     const s = jouer(e, { type: 'attaquer', joueur: 0, pion: archer.uid, cible: { pion: victime.uid } });
     expect(pion(s, victime.uid)).toBeUndefined();
-    expect(s.casesInfectees).toEqual([{ x: 3, y: 4 }]); // la case de la victime, pas celle de l'Archer
+    expect(s.casesInfectees).toEqual([{ x: 6, y: 4 }]); // la case de la victime, pas celle du Prêtre
 
     // Une attaque qui n'élimine pas n'infecte rien.
     const e2 = positionVide('combat');
     const a2 = poser(e2, 'hera-mage-de-sang', 0, 3, 1);
-    const solide = poser(e2, TEMOIN, 1, 3, 4);
-    fixerStats(e2, solide, { pv: 5 });
+    const solide = poser(e2, TEMOIN, 1, 6, 4);
+    fixerStats(e2, solide, { pv: 6 });
     const s2 = jouer(e2, { type: 'attaquer', joueur: 0, pion: a2.uid, cible: { pion: solide.uid } });
     expect(pion(s2, solide.uid)!.pv).toBe(2);
     expect(s2.casesInfectees).toEqual([]);
@@ -277,10 +278,10 @@ describe('Cartes communes du deck Héra', () => {
     // Victime dans une zone de déploiement : infectée aussi depuis la règle du 13/12/2026.
     const e3 = positionVide('combat');
     const a3 = poser(e3, 'hera-mage-de-sang', 0, 3, 2);
-    const v3 = poser(e3, TEMOIN, 1, 3, 6);
+    const v3 = poser(e3, TEMOIN, 1, 7, 6);
     const s3 = jouer(e3, { type: 'attaquer', joueur: 0, pion: a3.uid, cible: { pion: v3.uid } });
     expect(pion(s3, v3.uid)).toBeUndefined();
-    expect(s3.casesInfectees).toEqual([{ x: 3, y: 6 }]);
+    expect(s3.casesInfectees).toEqual([{ x: 7, y: 6 }]);
   });
 
   it('hera-chair-recousue (Sac de chair) : actif, s\'inflige 2 dégâts pour soigner 2 PV à un pion allié, à n\'importe quelle distance', () => {
@@ -430,7 +431,7 @@ describe('Cartes communes du deck Héra', () => {
     const mot = D12[(de as { resultat: number }).resultat - 1];
     const p = pion(s, cible.uid)!;
     expect(p.motsCles).toContain(mot);
-    expect(p.types).toEqual(['Humain', 'Mercenaire', 'Corrompu']); // il garde ses types (texte du 15/12/2026)
+    expect(p.types).toEqual(['Humain', 'Guerrier', 'Corrompu']); // il garde ses types (texte du 15/12/2026)
     expect([p.atk, p.pvMax]).toEqual([2, 2]);
 
     // S'il a déjà le mot-clé tiré : +1 ATK et +1 PV à la place (pion allié : Camouflage ne le protège pas de vos sorts).
@@ -440,7 +441,7 @@ describe('Cartes communes du deck Héra', () => {
     s = choisir(s, option(s, { pion: blinde.uid }));
     const q = pion(s, blinde.uid)!;
     expect([q.atk, q.pv, q.pvMax]).toEqual([3, 3, 3]);
-    expect(q.types).toEqual(['Humain', 'Mercenaire', 'Corrompu']);
+    expect(q.types).toEqual(['Humain', 'Guerrier', 'Corrompu']);
     // Un pion déjà Corrompu ne l'est pas deux fois.
     const corrompu = poser(s, 'hera-guerrier', 0, 6, 3);
     s.joueurs[0].faveurs.hera = 2;
@@ -471,9 +472,11 @@ describe('Cartes communes du deck Héra', () => {
     expect(s.casesInfectees).toContainEqual({ x: 3, y: 3 }); // la mort du Guerrier d'Héra se déclenche
   });
 
-  it('hera-maree-de-goules (Renfort Zal\'Dry) : 3 faveurs Héra, invoque 2 jetons Zal\'Dry (Enragé) sur votre zone de déploiement', () => {
+  it('hera-maree-de-goules (Renfort Zal\'Dry) : 3 faveurs Héra et 2 Khim Tay, invoque 3 jetons Zal\'Dry (Enragé) sur votre zone de déploiement', () => {
     const e = positionVide('jeu');
+    expect(modele('hera-maree-de-goules').coutFaveurs).toEqual({ hera: 3, khim_tay: 2 });
     e.joueurs[0].faveurs.hera = 3;
+    e.joueurs[0].faveurs.khim_tay = 2;
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-maree-de-goules') });
     const cases = casesProposees(s);
     expect(cases).toHaveLength(16);
@@ -481,16 +484,18 @@ describe('Cartes communes du deck Héra', () => {
     s = choisir(s, option(s, { case: { x: 0, y: 0 } }));
     expect(casesProposees(s)).not.toContainEqual({ x: 0, y: 0 });
     s = choisir(s, option(s, { case: { x: 7, y: 1 } }));
+    s = choisir(s, option(s, { case: { x: 3, y: 0 } }));
+    expect(s.decision).toBeNull();
     const jetons = s.pions.filter((p) => p.modele === 'jeton-goule');
-    expect(jetons).toHaveLength(2);
+    expect(jetons).toHaveLength(3);
     for (const g of jetons) {
       expect(g.proprietaire).toBe(0);
       expect(g.nom).toBe(modele('hera-maree-de-goules').nom.replace('Renfort ', ''));
       expect(g.types).toContain('Corrompu');
-      expect([g.atk, g.pv]).toEqual([2, 1]);
+      expect([g.atk, g.pv]).toEqual([4, 3]);
       expect(g.motsCles).toContain('Enragé');
     }
-    expect(jetons.map((g) => [g.x, g.y])).toEqual([[0, 0], [7, 1]]);
+    expect(jetons.map((g) => [g.x, g.y])).toEqual([[0, 0], [7, 1], [3, 0]]);
   });
 
   it('hera-charnier : octroie +1 ATK et +1 PV à tous vos pions et Empereurs', () => {

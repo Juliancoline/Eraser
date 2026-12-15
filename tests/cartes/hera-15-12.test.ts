@@ -81,7 +81,7 @@ describe('Bâtiments d\'Héra refaits le 15/12/2026', () => {
     s = choisir(s, option(s, { case: { x: 4, y: 1 } }));
     expect(s.joueurs[0].faveurs.hera).toBe(0);
     const etre = s.pions.find((p) => p.modele === 'jeton-engeance')!;
-    expect(etre).toMatchObject({ x: 4, y: 1, proprietaire: 0, atk: 4, pv: 3 });
+    expect(etre).toMatchObject({ x: 4, y: 1, proprietaire: 0, atk: 5, pv: 5 });
     expect([...etre.motsCles].sort()).toEqual(['Bouclier', 'Vol']);
     // 2 faveurs : refusé.
     const e2 = positionVide('actifs');
@@ -169,11 +169,11 @@ describe('Pions d\'Héra créés ou refaits le 15/12/2026', () => {
     expect(pion(s, em.faux0.uid)!.atk).toBe(2);
   });
 
-  it('hera-ba-hal-traitre-zal-dry (Ba\'Hal) : actif, sacrifiez un jeton Zal\'Dry pour 1 dégât à un Empereur adverse aléatoire (et 1 de plus par la mort du Zal\'Dry)', () => {
+  it('hera-ba-hal-traitre-zal-dry (Z\'bela - le Traître) : actif, sacrifiez un jeton Zal\'Dry pour 1 dégât à un Empereur adverse aléatoire', () => {
     const e = positionVide('actifs');
     const b = poser(e, 'hera-ba-hal-traitre-zal-dry', 0, 3, 2);
-    expect([b.atk, b.pv]).toEqual([5, 4]);
-    expect(coutCarte(e, 0, { uid: 'x', modele: 'hera-ba-hal-traitre-zal-dry' }).faveurs).toEqual({ hera: 6 });
+    expect([b.atk, b.pv]).toEqual([3, 1]);
+    expect(coutCarte(e, 0, { uid: 'x', modele: 'hera-ba-hal-traitre-zal-dry' }).faveurs).toEqual({ hera: 2, khim_tay: 2 });
     const goule = poser(e, 'jeton-goule', 0, 5, 2);
     const autre = poser(e, TEMOIN, 0, 6, 2);
     const em = empereurs(e);
@@ -182,7 +182,7 @@ describe('Pions d\'Héra créés ou refaits le 15/12/2026', () => {
     expect(s.decision).toBeNull(); // un seul Zal'Dry : choisi d'office (pas le témoin)
     expect(pion(s, goule.uid)).toBeUndefined();
     expect(pion(s, autre.uid)).toBeDefined();
-    expect(pvTotal(s, adverses)).toBe(10 - 2); // 1 dégât de l'actif, 1 de la mort du Zal'Dry
+    expect(pvTotal(s, adverses)).toBe(10 - 1); // le Zal'Dry n'a plus d'effet à sa mort (16/12/2026)
     expect(pvTotal(s, [em.vrai0.uid, em.faux0.uid])).toBe(10); // jamais vos Empereurs
     // Sans Zal'Dry : refusé.
     const e2 = positionVide('actifs');
@@ -259,11 +259,12 @@ describe('Pions d\'Héra créés ou refaits le 15/12/2026', () => {
     expect(sangsue.motsCles).toContain('Magnétique');
   });
 
-  it('hera-unathamas (Destruction, ex-Désespoir d\'Héra) : actif, sacrifiez un autre pion allié, ce pion gagne +1 ATK et +1 déplacement, autant de fois que voulu', () => {
+  it('hera-unathamas (Destruction) : Bouclier ; actif, sacrifiez un autre pion allié, ce pion gagne +1 ATK puis se déplace sur une case adjacente, autant de fois que voulu', () => {
     const e = positionVide('actifs');
     expect(coutCarte(e, 0, { uid: 'x', modele: 'hera-unathamas' }).faveurs).toEqual({ filitus: 7, hera: 7 });
     const u = poser(e, 'hera-unathamas', 0, 3, 2);
-    expect([u.atk, u.pv, u.deplacement.cases]).toEqual([1, 3, 1]);
+    expect([u.atk, u.pv, u.deplacement.cases]).toEqual([1, 1, 1]);
+    expect(u.motsCles).toEqual(['Bouclier']);
     const a = poser(e, TEMOIN, 0, 1, 2);
     const b = poser(e, 'jeton-goule', 0, 5, 2); // un jeton se sacrifie aussi
     const c = poser(e, TEMOIN, 0, 6, 2);
@@ -274,13 +275,19 @@ describe('Pions d\'Héra créés ou refaits le 15/12/2026', () => {
     expect(pionsProposes(s)).not.toContain(em.vrai0.uid);
     s = choisir(s, option(s, { pion: a.uid }));
     expect(pion(s, a.uid)).toBeUndefined();
-    expect([pion(s, u.uid)!.atk, pion(s, u.uid)!.deplacement.cases]).toEqual([2, 2]);
+    expect(pion(s, u.uid)!.atk).toBe(2);
+    // Puis il se déplace sur une case adjacente libre, au choix (sans utiliser un déplacement du tour).
+    expect(casesProposees(s).sort((p, q) => p.x - q.x || p.y - q.y)).toEqual([{ x: 2, y: 2 }, { x: 3, y: 1 }, { x: 3, y: 3 }, { x: 4, y: 2 }]);
+    s = choisir(s, option(s, { case: { x: 3, y: 3 } }));
+    expect(pion(s, u.uid)).toMatchObject({ x: 3, y: 3 });
     // Encore, dans le même tour.
     s = jouer(s, { type: 'activer', joueur: 0, source: u.uid });
     s = choisir(s, option(s, { pion: b.uid }));
+    s = choisir(s, option(s, { case: { x: 4, y: 3 } }));
     s = jouer(s, { type: 'activer', joueur: 0, source: u.uid }); // un seul pion restant : choisi d'office
+    s = choisir(s, option(s, { case: { x: 4, y: 4 } }));
     expect(s.decision).toBeNull();
-    expect([pion(s, u.uid)!.atk, pion(s, u.uid)!.pv, pion(s, u.uid)!.deplacement.cases]).toEqual([4, 3, 4]);
+    expect(pion(s, u.uid)).toMatchObject({ atk: 4, pv: 1, x: 4, y: 4 });
     // Plus d'autre pion allié : refusé.
     refuse(s, { type: 'activer', joueur: 0, source: u.uid });
   });
@@ -327,26 +334,17 @@ describe('Sort d\'Héra créé le 15/12/2026', () => {
 // ---------------------------------------------------------------- jeton
 
 describe('Jeton Zal\'Dry (15/12/2026)', () => {
-  it('jeton-goule (Zal\'Dry) : Enragé ; à sa mort, 1 dégât à un Empereur adverse aléatoire', () => {
+  it('jeton-goule (Zal\'Dry) : 4 ATK, 3 PV, Enragé ; plus d\'effet à sa mort (16/12/2026)', () => {
     const e = positionVide('combat');
     const em = empereurs(e);
     const goule = poser(e, 'jeton-goule', 1, 3, 4);
     expect(goule.motsCles).toEqual(['Enragé']);
-    expect([goule.atk, goule.pv]).toEqual([2, 1]);
+    expect([goule.atk, goule.pv]).toEqual([4, 3]);
     const tueur = poser(e, TEMOIN, 0, 3, 3);
+    fixerStats(e, tueur, { atk: 3 });
     const s = jouer(e, { type: 'attaquer', joueur: 0, pion: tueur.uid, cible: { pion: goule.uid } });
     expect(pion(s, goule.uid)).toBeUndefined();
-    // Le Zal'Dry du joueur 1 blesse un Empereur du joueur 0.
-    expect(pvTotal(s, [em.vrai0.uid, em.faux0.uid])).toBe(9);
+    expect(pvTotal(s, [em.vrai0.uid, em.faux0.uid])).toBe(10);
     expect(pvTotal(s, [em.vrai1.uid, em.faux1.uid])).toBe(10);
-    // Les deux Empereurs peuvent être touchés, selon le tirage.
-    const touches = new Set<string>();
-    for (let h = 1; h <= 12; h++) {
-      const e2 = structuredClone(e);
-      e2.hasard = h * 7919;
-      const s2 = jouer(e2, { type: 'attaquer', joueur: 0, pion: tueur.uid, cible: { pion: goule.uid } });
-      for (const u of [em.vrai0.uid, em.faux0.uid]) if (pion(s2, u)!.pv === 4) touches.add(u);
-    }
-    expect(touches.size).toBe(2);
   });
 });

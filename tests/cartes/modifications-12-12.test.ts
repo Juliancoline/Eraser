@@ -102,27 +102,55 @@ describe('Pioches : la carte du dessus de son deck', () => {
     expect(mainDe(e, 1)).toEqual([]); // l'adversaire ne pioche plus
   });
 
-  it('renanda-desespoir (Neona Raxh) : 2 PV ; actif, piochez 1 carte, ce qui inflige 1 dégât à un pion ou Empereur adverse', () => {
-    expect(modele('renanda-desespoir').pv).toBe(2);
+  it('renanda-desespoir (Neona Raxh) : actif, chaque joueur défausse 1 carte de sa main, au choix de chacun', () => {
+    expect(modele('renanda-desespoir')).toMatchObject({ atk: 3, pv: 2, coutFaveurs: { khim_tay: 1, renanda: 2 } });
     let e = positionConstruite('actifs');
     const neona = poser(e, 'renanda-desespoir', 0, 2, 1);
-    const cible = poser(e, TEMOIN, 1, 5, 6);
-    fixerDeck(e, 0, ['renanda-chevalier']);
-    e = activer(e, neona.uid);
-    expect(mainDe(e, 0)).toEqual(['renanda-chevalier']);
-    expect(pion(e, cible.uid)!.pv).toBe(1);
+    e.joueurs[0].main = [];
+    e.joueurs[1].main = [];
+    donnerCarte(e, 0, 'renanda-archer'); donnerCarte(e, 0, 'renanda-chevalier');
+    donnerCarte(e, 1, 'hera-guerrier'); donnerCarte(e, 1, 'hera-archer');
+    e = activer(e, neona.uid, 0);
+    const joueurs = new Set<number>();
+    for (let n = 0; e.decision && n < 4; n++) {
+      joueurs.add(e.decision.joueur);
+      const j = e.decision.joueur;
+      e = jouer(e, { type: 'choisir', joueur: j, option: option(e, { carte: j === 0 ? 'renanda-chevalier' : 'hera-archer' }) });
+    }
+    expect([...joueurs].sort()).toEqual([0, 1]); // chacun choisit dans sa main
+    expect(mainDe(e, 0)).toEqual(['renanda-archer']);
+    expect(mainDe(e, 1)).toEqual(['hera-guerrier']);
+    expect(e.joueurs[0].cimetiere.map((c) => c.modele)).toContain('renanda-chevalier');
+    expect(e.joueurs[1].cimetiere.map((c) => c.modele)).toContain('hera-archer');
+    // Un joueur sans carte n'en défausse pas : l'actif sert quand même.
+    let f = positionConstruite('actifs');
+    const n2 = poser(f, 'renanda-desespoir', 0, 2, 1);
+    f.joueurs[0].main = [];
+    f.joueurs[1].main = [];
+    donnerCarte(f, 1, 'hera-guerrier');
+    f = activer(f, n2.uid, 0);
+    expect(f.decision).toBeNull(); // une seule carte : choisie d'office
+    expect(mainDe(f, 1)).toEqual([]);
   });
 
-  it('renanda-desespoir (Neona Raxh) : une carte détruite parce que la main est pleine ne compte pas comme piochée (Julian, 15/12/2026)', () => {
+  it('renanda-desespoir (Neona Raxh) : actif, chaque joueur pioche 1 carte ; une carte détruite par une main pleine part au cimetière', () => {
     let e = positionConstruite('actifs');
     const neona = poser(e, 'renanda-desespoir', 0, 2, 1);
-    const cible = poser(e, TEMOIN, 1, 5, 6);
+    e.joueurs[0].main = [];
+    e.joueurs[1].main = [];
     fixerDeck(e, 0, ['renanda-chevalier']);
-    for (let i = 0; i < e.options.tailleMainMax; i++) donnerCarte(e, 0, 'renanda-archer');
-    e = activer(e, neona.uid);
-    expect(e.joueurs[0].cimetiere.map((c) => c.modele)).toContain('renanda-chevalier');
-    expect(pion(e, cible.uid)!.pv).toBe(2);
-    expect(e.decision).toBeNull();
+    fixerDeck(e, 1, ['hera-guerrier']);
+    e = activer(e, neona.uid, 1);
+    expect(mainDe(e, 0)).toEqual(['renanda-chevalier']);
+    expect(mainDe(e, 1)).toEqual(['hera-guerrier']);
+    // Main pleine : la carte piochée est détruite.
+    let f = positionConstruite('actifs');
+    const n2 = poser(f, 'renanda-desespoir', 0, 2, 1);
+    fixerDeck(f, 0, ['renanda-chevalier']);
+    for (let i = f.joueurs[0].main.length; i < f.options.tailleMainMax; i++) donnerCarte(f, 0, 'renanda-archer');
+    f = activer(f, n2.uid, 1);
+    expect(f.joueurs[0].cimetiere.map((c) => c.modele)).toContain('renanda-chevalier');
+    expect(f.joueurs[0].main).toHaveLength(f.options.tailleMainMax);
   });
 
   it('hera-fosse-aux-cadavres : produit des faveurs Héra ; actif, sacrifiez un pion allié pour piocher 1 carte', () => {
@@ -178,8 +206,9 @@ describe('Cartes qui cherchent dans le deck', () => {
     fixerDeck(e, 0, ['filitus-chevalier', 'hera-zajaex-us', 'filitus-l-elue', 'filitus-archer', 'filitus-reliquaire-vivant', 'filitus-perfection']);
     expect(['hera-zajaex-us', 'filitus-l-elue', 'filitus-reliquaire-vivant', 'filitus-perfection'].map((id) => modele(id).rarete)).toEqual(['Épique', 'Épique', 'Épique', 'Épique']);
     e = jouerCarte(e, 'filitus-paix-de-filitus');
-    expect(mainDe(e, 0)).toEqual(['filitus-l-elue', 'filitus-reliquaire-vivant']);
-    expect(deckDe(e, 0)).toEqual(['filitus-chevalier', 'hera-zajaex-us', 'filitus-archer', 'filitus-perfection']);
+    // Le Reliquaire vivant est universel depuis le 16/12/2026 : ce n'est plus une épique Filitus.
+    expect(mainDe(e, 0)).toEqual(['filitus-l-elue', 'filitus-perfection']);
+    expect(deckDe(e, 0)).toEqual(['filitus-chevalier', 'hera-zajaex-us', 'filitus-archer', 'filitus-reliquaire-vivant']);
   });
 
   it('hera-edit-d-hera (L\'ère d\'Héra) : rare, 6 faveurs Héra, piochez les 2 premières cartes épiques Héra de votre deck', () => {
@@ -216,15 +245,15 @@ describe('Cartes qui cherchent dans le deck', () => {
     expect(mainDe(e, 0)).toEqual(['khim-tay-temple-de-khim-tay']);
   });
 
-  it('filitus-maison-des-batisseurs (Belleville) : produit des faveurs Filitus ; actif, payez 3 faveurs Filitus pour piocher le premier bâtiment de votre deck', () => {
+  it('filitus-maison-des-batisseurs (Belleville) : produit des PO ; actif, payez 1 PO pour piocher le premier bâtiment de votre deck', () => {
     let e = positionConstruite('actifs');
     const b = poserBatiment(e, 'filitus-maison-des-batisseurs', 0, 2);
     fixerDeck(e, 0, ['filitus-chevalier', 'filitus-puits-benit']);
-    e.joueurs[0].faveurs.filitus = 2;
+    e.joueurs[0].dollars = 0;
     expect(raisonNePeutPasActiver(e, b.uid, 0)).toBe('Ressources insuffisantes.');
-    e.joueurs[0].faveurs.filitus = 3;
+    e.joueurs[0].dollars = 1;
     e = activer(e, b.uid);
-    expect(e.joueurs[0].faveurs.filitus).toBe(0);
+    expect(e.joueurs[0].dollars).toBe(0);
     expect(mainDe(e, 0)).toEqual(['filitus-puits-benit']);
     expect(deckDe(e, 0)).toEqual(['filitus-chevalier']);
   });
@@ -334,12 +363,12 @@ describe('Faveurs de la divinité de votre choix', () => {
     expect(mainDe(e, 0)).toEqual(['khim-tay-chevalier']);
   });
 
-  it('khim-tay-douaniere-de-naa-dry (Kal\'Go) : actif, 1 faveur de la divinité de votre choix ; autre actif, +1 ATK et +1 PV à un allié aléatoire', () => {
+  it('khim-tay-douaniere-de-naa-dry (Kal\'Go) : actif, 1 faveur Khim Tay ; autre actif, +1 ATK et +1 PV à un allié aléatoire', () => {
     let e = positionConstruite('actifs');
     const p = poser(e, 'khim-tay-douaniere-de-naa-dry', 0, 2, 1);
     e = activer(e, p.uid, 0);
-    e = choisir(e, option(e, { deck: 'hera' }));
-    expect(e.joueurs[0].faveurs).toEqual({ ...sansFaveurs(), hera: 1 });
+    expect(e.decision).toBeNull(); // plus de choix de divinité (16/12/2026)
+    expect(e.joueurs[0].faveurs).toEqual({ ...sansFaveurs(), khim_tay: 1 });
   });
 
   it('filitus-puits-benit (Temple des Dix) : produit des faveurs Filitus ; actif, gagnez 1 faveur Filitus', () => {
@@ -464,35 +493,29 @@ describe('Autres cartes modifiées', () => {
     expect(pion(e, devant.uid)!.pv).toBe(9);
   });
 
-  it('renanda-errol-capitaine-du-leviathan (Désespoir) : 10 ATK, 10 PV, immobile ; son propriétaire gagne au début de son deuxième prochain tour', () => {
-    expect(modele('renanda-errol-capitaine-du-leviathan')).toMatchObject({ atk: 10, pv: 10 });
+  it('renanda-errol-capitaine-du-leviathan (Désespoir) : 15 ATK, 15 PV ; à son arrivée, élimine tous les autres pions, pas les Empereurs', () => {
+    expect(modele('renanda-errol-capitaine-du-leviathan')).toMatchObject({ atk: 15, pv: 15, coutFaveurs: { renanda: 15 } });
     let e = positionConstruite('jeu');
-    poser(e, 'empereur', 0, 3, 0, 'vrai'); poser(e, 'empereur', 1, 3, 7, 'vrai');
+    const vrai0 = poser(e, 'empereur', 0, 3, 0, 'vrai'); const vrai1 = poser(e, 'empereur', 1, 3, 7, 'vrai');
     fixerDeck(e, 0, neutre(10)); fixerDeck(e, 1, neutre(10));
+    const allie = poser(e, TEMOIN, 0, 5, 3);
+    const adverse = poser(e, TEMOIN, 1, 2, 5);
+    const jeton = poser(e, 'jeton-araignee', 1, 6, 6);
+    const arbre = poser(e, 'jeton-arbre-gardien', 0, 7, 2);
     e = jouerCarte(e, 'renanda-errol-capitaine-du-leviathan', { case: { x: 0, y: 1 } });
-    e = avancer(e, 'jeu', 1);
-    e = avancer(e, 'jeu', 0); // prochain tour : pas encore
-    expect(e.resultat).toBeNull();
-    e = avancer(e, 'jeu', 1);
-    e = avancer(e, 'jeu', 0); // deuxième prochain tour
-    expect(e.resultat).toMatchObject({ vainqueur: 0 });
-  });
-
-  it('Désespoir pris par Possession : ses tours se comptent depuis la prise (audit du 13/12/2026)', () => {
-    let e = positionConstruite('jeu');
-    poser(e, 'empereur', 0, 3, 0, 'vrai'); poser(e, 'empereur', 1, 3, 7, 'vrai');
-    fixerDeck(e, 0, neutre(10)); fixerDeck(e, 1, neutre(10));
-    const d = poser(e, 'renanda-errol-capitaine-du-leviathan', 1, 0, 6);
-    e.pions.find((p) => p.uid === d.uid)!.arriveTour = -10; // posé depuis longtemps par l'adversaire
-    e = jouerCarte(e, 'khim-tay-pacte-des-trois');
-    if (e.decision) e = choisir(e, option(e, { pion: d.uid }));
-    expect(pion(e, d.uid)!.proprietaire).toBe(0);
-    e = avancer(e, 'jeu', 1);
-    e = avancer(e, 'jeu', 0); // prochain tour du nouveau propriétaire : pas encore
-    expect(e.resultat).toBeNull();
+    const d = e.pions.find((p) => p.modele === 'renanda-errol-capitaine-du-leviathan')!;
+    expect(d).toMatchObject({ x: 0, y: 1, pv: 15 });
+    for (const p of [allie, adverse, jeton, arbre]) expect(pion(e, p.uid)).toBeUndefined();
+    expect(pion(e, vrai0.uid)).toBeDefined();
+    expect(pion(e, vrai1.uid)).toBeDefined();
+    // Un pion posé ensuite reste en jeu, et plus de victoire par son effet.
+    const apres = poser(e, TEMOIN, 1, 2, 5);
     e = avancer(e, 'jeu', 1);
     e = avancer(e, 'jeu', 0);
-    expect(e.resultat).toMatchObject({ vainqueur: 0 });
+    e = avancer(e, 'jeu', 1);
+    e = avancer(e, 'jeu', 0);
+    expect(pion(e, apres.uid)).toBeDefined();
+    expect(e.resultat).toBeNull();
   });
 });
 

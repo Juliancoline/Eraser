@@ -44,7 +44,7 @@ describe('Cartes universelles', () => {
     const apres = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 2, y: 1 } });
     const p = apres.pions.find((q) => q.carte?.uid === uid)!;
     expect(p).toMatchObject({ x: 2, y: 1, atk: 4, pv: 3, proprietaire: 0 });
-    expect(p.types).toEqual(['Humain', 'Mercenaire']);
+    expect(p.types).toEqual(['Humain', 'Guerrier']); // le représentant des Guerriers (16/12/2026)
     expect(apres.joueurs[0].dollars).toBe(0);
     // Sans assez de PO, la carte ne se joue pas (aucune faveur ne la paie).
     const pauvre = structuredClone(e);
@@ -137,10 +137,10 @@ describe('Cartes universelles', () => {
 
   it('universelles-assassin-royal : inflige +9 dégâts aux Empereurs, et seulement à eux', () => {
     const e = positionVide('combat');
-    const assassin = poser(e, 'universelles-assassin-royal', 0, 3, 5);
+    const assassin = poser(e, 'universelles-assassin-royal', 0, 4, 4); // il attaque en L (16/12/2026)
     const faux = poser(e, 'empereur', 1, 3, 6, 'faux');
     poser(e, 'empereur', 1, 0, 7, 'vrai');
-    const merc = poser(e, TEMOIN, 1, 4, 5);
+    const merc = poser(e, TEMOIN, 1, 2, 5);
     const r = jouerAvec(e, { type: 'attaquer', joueur: 0, pion: assassin.uid, cible: { pion: faux.uid } });
     expect(r.evenements).toContainEqual(expect.objectContaining({ type: 'degats', victime: faux.uid, montant: 10 }));
     expect(pion(r.etat, faux.uid)).toBeUndefined();
@@ -151,7 +151,7 @@ describe('Cartes universelles', () => {
     expect(pion(r2.etat, merc.uid)!.pv).toBe(1);
     // Contre le vrai Empereur : un coup suffit et la partie est gagnée.
     const e3 = positionVide('combat');
-    const a3 = poser(e3, 'universelles-assassin-royal', 0, 3, 5);
+    const a3 = poser(e3, 'universelles-assassin-royal', 0, 4, 4);
     const vrai = poser(e3, 'empereur', 1, 3, 6, 'vrai');
     poser(e3, 'empereur', 1, 0, 7, 'faux');
     const fin = jouer(e3, { type: 'attaquer', joueur: 0, pion: a3.uid, cible: { pion: vrai.uid } });
@@ -364,10 +364,10 @@ describe('Cartes universelles', () => {
     let g = positionVide('combat', { rangeesPlateau: 9 });
     const t3 = poser(g, 'filitus-trebuchet', 0, 2, 0);
     const t4 = poser(g, 'filitus-trebuchet', 0, 5, 0);
-    const rempart = poser(g, 'filitus-rempart', 1, 2, 8); // 8 PV, Blindé
+    const rempart = poser(g, 'filitus-rempart', 1, 2, 8); // 6 PV
     const temoin = poser(g, TEMOIN, 1, 5, 8);
     g = jouer(g, { type: 'attaquer', joueur: 0, pion: t3.uid, cible: { pion: rempart.uid } });
-    expect(pion(g, rempart.uid)!.pv).toBe(8 - (2 * 2 - 1));
+    expect(pion(g, rempart.uid)!.pv).toBe(6 - 2 * 2);
     g = jouer(g, { type: 'attaquer', joueur: 0, pion: t4.uid, cible: { pion: temoin.uid } });
     expect(pion(g, temoin.uid)).toBeUndefined(); // 2 dégâts sur 2 PV
   });
@@ -395,7 +395,7 @@ describe('Cartes universelles', () => {
   it('universelles-precheur-de-la-bonne-parole (Prêcheur de la bonne parole) : actif, gagnez 2 faveurs de la divinité de votre choix', () => {
     let e = positionVide('actifs');
     const p = poser(e, 'universelles-precheur-de-la-bonne-parole', 0, 3, 1);
-    expect(p).toMatchObject({ atk: 2, pv: 2 });
+    expect(p).toMatchObject({ atk: 0, pv: 2 });
     expect(modele('universelles-precheur-de-la-bonne-parole').coutDollars).toBe(2);
     const avant = { ...e.joueurs[0].faveurs };
     e = jouer(e, { type: 'activer', joueur: 0, source: p.uid });
@@ -414,7 +414,7 @@ describe('Cartes universelles', () => {
     expect(chevalier.deplacement.directions).toHaveLength(4);
     const mage = modele('universelles-mage');
     expect(mage).toMatchObject({ atk: 3, pv: 1, coutDollars: 1, capacites: [] });
-    expect(mage.portee).toMatchObject({ cases: 3 });
+    expect(mage.portee).toMatchObject({ cases: 4 });
     expect(mage.portee.directions).toHaveLength(4); // diagonales
     // L'Archer tire de 2 à 4 cases, pas au contact.
     const e = positionVide('combat');

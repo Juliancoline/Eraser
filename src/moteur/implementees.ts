@@ -16,6 +16,8 @@ export const BRIQUES_IMPLEMENTEES: ReadonlySet<string> = new Set([
   'au_choix', 'attaque_soignante', 'sans_limite_main', 'seuil_pv',
   // 15/12/2026 : ciel cendré, case fleurie, transformation d'un jeton, compteur d'un pion, Gouffre de la mer.
   'cendrer', 'fleurir', 'transformer', 'compter', 'degats_poussee_contre', 'sans_faux_empereur',
+  // 16/12/2026 : tirer à travers un pion allié (Voile noire), traverser un pion allié (Rempart, Muraille), dégâts par pion traversé (Sœur sombre).
+  'tir_allie_par_dessus', 'traversable_allies', 'bonus_traverse',
 ]);
 
 /** Effets spéciaux (brique « special ») qui ont leur gestionnaire dans effets.ts et partie.ts, par id de carte. */

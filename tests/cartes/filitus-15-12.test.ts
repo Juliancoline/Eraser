@@ -146,20 +146,26 @@ describe('Filitus : cartes du 15/12/2026', () => {
     expect(pion(e, adverse.uid)!.pv).toBe(2);
   });
 
-  it("filitus-l-ensorceleuse (L'ensorceleuse) : actif, sacrifiez un jeton Arbre adjacent pour invoquer 1 jeton Dryade sur sa case", () => {
+  it("filitus-l-ensorceleuse (L'ensorceleuse) : actif, invoquez 1 jeton Arbre ; actif, sacrifiez un jeton Arbre adjacent pour invoquer 1 jeton Dryade sur sa case", () => {
     let e = positionVide('actifs');
     const s = poser(e, 'filitus-l-ensorceleuse', 0, 3, 2);
     expect(s).toMatchObject({ atk: 4, pv: 4 });
-    erreur(e, { type: 'activer', joueur: 0, source: s.uid }); // aucun Arbre adjacent
+    // Premier actif (16/12/2026) : un jeton Arbre, posé comme un pion bâtiment.
+    const avant = positionVide('actifs');
+    const s0 = poser(avant, 'filitus-l-ensorceleuse', 0, 3, 2);
+    let f = jouer(avant, { type: 'activer', joueur: 0, source: s0.uid, capacite: 0 });
+    if (f.decision) f = repondre(f, { case: { x: 6, y: 3 } });
+    expect(jetons(f, ARBRE, 0)).toHaveLength(1);
+    erreur(e, { type: 'activer', joueur: 0, source: s.uid, capacite: 1 }); // aucun Arbre adjacent
     const a1 = poser(e, ARBRE, 0, 3, 3);
     const a2 = poser(e, ARBRE, 0, 2, 2);
     poser(e, ARBRE, 0, 5, 2); // trop loin
-    e = jouer(e, { type: 'activer', joueur: 0, source: s.uid });
+    e = jouer(e, { type: 'activer', joueur: 0, source: s.uid, capacite: 1 });
     expect(e.decision!.options.map((o) => ('pion' in o ? o.pion : null)).sort()).toEqual([a1.uid, a2.uid].sort());
     e = repondre(e, { pion: a1.uid });
     expect(e.decision).toBeNull();
     expect(pion(e, a1.uid)).toBeUndefined();
-    expect(pionEn(e, 3, 3)).toMatchObject({ modele: DRYADE, proprietaire: 0, atk: 2, pv: 5, carte: null });
+    expect(pionEn(e, 3, 3)).toMatchObject({ modele: DRYADE, proprietaire: 0, atk: 2, pv: 4, carte: null });
     expect(jetons(e, ARBRE, 0)).toHaveLength(2);
   });
 
@@ -179,7 +185,7 @@ describe('Filitus : cartes du 15/12/2026', () => {
     expect(e.decision).toBeNull();
     expect(e.joueurs[0].faveurs.filitus).toBe(0);
     for (const [p, x, y] of [[a1, 2, 3], [a2, 5, 1]] as const) {
-      expect(pion(e, p.uid)).toMatchObject({ modele: DRYADE, x, y, atk: 2, pv: 5, pvMax: 5 });
+      expect(pion(e, p.uid)).toMatchObject({ modele: DRYADE, x, y, atk: 2, pv: 4, pvMax: 4 });
       expect(pion(e, p.uid)!.motsCles).toContain('Rapide');
       expect(pion(e, p.uid)!.motsCles).not.toContain('Ancré');
     }

@@ -1,7 +1,7 @@
 // Dégâts et attaques. Les éliminations et leurs déclencheurs sont traités ensuite par effets.ts (retirerMorts).
 
 import { auras, ciblesAura, immunise } from './derive.ts';
-import { aMotCle, casesAutour, malInvocation, pionEn } from './geometrie.ts';
+import { aMotCle, bonusTirAllie, casesAutour, casesDu, malInvocation, pionEn, pionsTraverses, rangeeBatiments } from './geometrie.ts';
 import { estEmpereur, estPionBatiment } from './selection.ts';
 import type { Batiment, CibleAttaque, Etat, Evenement, Pion } from './types.ts';
 
@@ -100,8 +100,23 @@ export function infliger(e: Etat, instance: Instance): Evenement {
 }
 
 /** Dégâts d'une attaque d'un pion sur une victime : ATK, bonus et multiplicateurs de ses auras. */
-function degatsAttaque(e: Etat, attaquant: Pion, victime: Pion | Batiment): number {
-  return (attaquant.atk + bonusDegats(e, attaquant.uid, victime)) * facteurDegats(e, attaquant.uid, victime);
+function degatsAttaque(e: Etat, attaquant: Pion, victime: Pion | Batiment, traverse = 0): number {
+  return (attaquant.atk + bonusDegats(e, attaquant.uid, victime) + traverse) * facteurDegats(e, attaquant.uid, victime);
+}
+
+/**
+ * Dégâts en plus selon les pions que l'attaque traverse (16/12/2026) : +N par pion ou Empereur traversé pour un
+ * attaquant à l'aura bonus_traverse (Sœur sombre, avec Rayon X), et le bonus d'un pion allié par-dessus lequel il tire
+ * (Voile noire : aura tir_allie_par_dessus avec bonus).
+ */
+function bonusTraversee(e: Etat, attaquant: Pion, victime: Pion | Batiment): number {
+  const vers = estPion(victime) ? casesDu(victime) : [{ x: victime.colonne, y: rangeeBatiments(e, victime.proprietaire) }];
+  const traverses = pionsTraverses(e, attaquant, vers);
+  if (!traverses.length) return 0;
+  let total = 0;
+  for (const a of auras(e, 'bonus_traverse')) if (a.porteur === attaquant && typeof a.b.valeur === 'number') total += a.b.valeur * traverses.length;
+  for (const q of traverses) if (q.proprietaire === attaquant.proprietaire) total += bonusTirAllie(q);
+  return total;
 }
 
 /**
@@ -117,10 +132,10 @@ export function resoudreAttaque(e: Etat, attaquant: Pion, cible: CibleAttaque): 
 
   if ('batiment' in cible) {
     const b = e.batiments.find((x) => x.uid === cible.batiment)!;
-    principales.push({ victime: b, montant: degatsAttaque(e, attaquant, b), source: attaquant.uid, raison: 'attaque' });
+    principales.push({ victime: b, montant: degatsAttaque(e, attaquant, b, bonusTraversee(e, attaquant, b)), source: attaquant.uid, raison: 'attaque' });
   } else {
     const defenseur = e.pions.find((x) => x.uid === cible.pion)!;
-    principales.push({ victime: defenseur, montant: degatsAttaque(e, attaquant, defenseur), source: attaquant.uid, raison: 'attaque' });
+    principales.push({ victime: defenseur, montant: degatsAttaque(e, attaquant, defenseur, bonusTraversee(e, attaquant, defenseur)), source: attaquant.uid, raison: 'attaque' });
     if (aMotCle(attaquant, 'Explosif')) {
       const touches = new Set<Pion>();
       for (const c of casesAutour(e, defenseur)) {
