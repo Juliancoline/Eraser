@@ -29,12 +29,12 @@ const FICHIER_DU_DECK: Record<string, (typeof FICHIERS)[number]> = {
 const CHAMPS_PERMIS = new Set(['nom', 'deck', 'rarete', 'categorie', 'cout_dollars', 'cout_faveurs', 'cout_faveurs_texte', 'atk', 'pv',
   'deplacement', 'portee', 'effet', 'ambiance', 'lore', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note']);
 
-const CHAMPS_JETON = new Set(['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'mots_cles', 'invoque_par', 'ambiance']);
+const CHAMPS_JETON = new Set(['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'mots_cles', 'effet', 'invoque_par', 'ambiance']);
 
 /** Champs d'une carte, dans l'ordre des fichiers de data/cartes. */
 const ORDRE = ['nom', 'deck', 'rarete', 'categorie', 'cout_dollars', 'cout_faveurs', 'cout_faveurs_texte', 'atk', 'pv', 'deplacement', 'portee',
   'effet', 'ambiance', 'lore', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note'];
-const ORDRE_JETON = ['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'mots_cles', 'invoque_par', 'ambiance'];
+const ORDRE_JETON = ['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'mots_cles', 'effet', 'invoque_par', 'ambiance'];
 
 /** Texte d'ambiance et histoire (lore) : champs facultatifs, absents du fichier quand ils sont vides. */
 function poser(carte: Carte, k: string, v: unknown): void {

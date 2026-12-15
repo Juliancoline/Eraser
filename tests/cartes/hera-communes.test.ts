@@ -153,7 +153,7 @@ describe('Cartes communes du deck Héra', () => {
     refuse(s, { type: 'activer', joueur: 0, source: r.uid }); // un actif par tour
   });
 
-  it('hera-mur : occupe 2 cases, ne peut pas attaquer, Riposte', () => {
+  it('hera-mur : occupe 2 cases, ne peut pas attaquer, Ancré, Riposte', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 2;
     const uid = donnerCarte(e, 0, 'hera-mur');
@@ -164,7 +164,7 @@ describe('Cartes communes du deck Héra', () => {
     expect(mur.largeur).toBe(2);
     expect(pionEn(s, 7, 1)?.uid).toBe(mur.uid);
     expect(s.joueurs[0].faveurs.hera).toBe(0);
-    expect(mur.motsCles).toContain('Riposte');
+    expect(mur.motsCles).toEqual(expect.arrayContaining(['Ancré', 'Riposte']));
 
     // Au combat : il ne peut pas attaquer, mais riposte.
     const e2 = positionVide('combat');
@@ -179,10 +179,10 @@ describe('Cartes communes du deck Héra', () => {
     expect(pion(s, adverse.uid)!.pv).toBe(4);
   });
 
-  it('hera-tour : Riposte et Explosif ; la Riposte n\'explose pas', () => {
+  it('hera-tour (Tour rouge) : Ancré, Riposte et Explosif ; la Riposte n\'explose pas', () => {
     const e = positionVide('combat');
     const tour = poser(e, 'hera-tour', 0, 3, 2);
-    expect(tour.motsCles).toEqual(expect.arrayContaining(['Riposte', 'Explosif']));
+    expect(tour.motsCles).toEqual(expect.arrayContaining(['Ancré', 'Riposte', 'Explosif']));
     expect(tour.deplacement.cases).toBe(0);
     const cible = poser(e, TEMOIN, 1, 6, 5); // diagonale, 3 cases
     const voisinAdverse = poser(e, TEMOIN, 1, 7, 5);
@@ -326,7 +326,7 @@ describe('Cartes communes du deck Héra', () => {
     expect(pion(s3, mourant.uid)).toBeUndefined();
   });
 
-  it('hera-saignee : 3 dégâts à un pion ou à un Empereur ; s\'il meurt, sa case devient infectée', () => {
+  it('hera-saignee : 2 dégâts à un pion ou à un Empereur ; s\'il meurt, sa case devient infectée', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 4;
     const cible = poser(e, TEMOIN, 1, 3, 4);
@@ -341,7 +341,7 @@ describe('Cartes communes du deck Héra', () => {
     // N'importe quel pion ou Empereur, allié ou adverse, Corrompu ou non.
     expect(pionsProposes(s).sort()).toEqual([cible, fragile, corrompu, allie, empereur, empereurAdverse].map((p) => p.uid).sort());
     s = choisir(s, option(s, { pion: cible.uid }));
-    expect(pion(s, cible.uid)!.pv).toBe(2);
+    expect(pion(s, cible.uid)!.pv).toBe(3); // 2 dégâts (3 jusqu'au 15/12/2026)
     expect(s.casesInfectees).toEqual([]); // la cible a survécu : sa case reste saine
 
     // La cible meurt : sa case devient infectée.
@@ -350,24 +350,24 @@ describe('Cartes communes du deck Héra', () => {
     expect(pion(s, fragile.uid)).toBeUndefined();
     expect(s.casesInfectees).toEqual([{ x: 6, y: 4 }]);
 
-    // Sur un Empereur : 3 dégâts.
+    // Sur un Empereur : 2 dégâts.
     s.joueurs[0].faveurs.hera = 2;
     s = jouer(s, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(s, 0, 'hera-saignee') });
     s = choisir(s, option(s, { pion: empereurAdverse.uid }));
-    expect(pion(s, empereurAdverse.uid)!.pv).toBe(2);
+    expect(pion(s, empereurAdverse.uid)!.pv).toBe(3);
 
     // Mort dans une zone de déploiement : sa case est infectée aussi (règle du 13/12/2026).
     const e2 = positionVide('jeu');
     e2.joueurs[0].faveurs.hera = 2;
-    const v2 = poser(e2, TEMOIN, 1, 3, 6);
+    const v2 = poser(e2, TEMOIN, 1, 3, 6); // 2 PV : les 2 dégâts l'éliminent
     const s2 = jouer(e2, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e2, 0, 'hera-saignee') }); // seule cible : choisie d'office
     expect(pion(s2, v2.uid)).toBeUndefined();
     expect(s2.casesInfectees).toEqual([{ x: 3, y: 6 }]);
   });
 
-  it('hera-fievre (Pandémie) : infecte trois cases au choix, zones de déploiement comprises', () => {
+  it('hera-fievre (Pandémie) : 2 faveurs Héra, infecte trois cases au choix, zones de déploiement comprises', () => {
     const e = positionVide('jeu');
-    e.joueurs[0].faveurs.hera = 1;
+    e.joueurs[0].faveurs.hera = 2;
     e.casesInfectees.push({ x: 0, y: 2 });
     const occupant = poser(e, TEMOIN, 1, 3, 4);
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-fievre') });
@@ -415,7 +415,7 @@ describe('Cartes communes du deck Héra', () => {
     expect(pion(s, agresseur.uid)!.pv).toBe(1);
   });
 
-  it('hera-elixir-de-corruption : mot-clé aléatoire (d12), le pion devient Corrompu et perd ses autres types', () => {
+  it('hera-elixir-de-corruption : mot-clé aléatoire (d12), le pion devient Corrompu en plus de ses autres types', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 4;
     const cible = poser(e, TEMOIN, 1, 3, 5);
@@ -430,7 +430,7 @@ describe('Cartes communes du deck Héra', () => {
     const mot = D12[(de as { resultat: number }).resultat - 1];
     const p = pion(s, cible.uid)!;
     expect(p.motsCles).toContain(mot);
-    expect(p.types).toEqual(['Corrompu']);
+    expect(p.types).toEqual(['Humain', 'Mercenaire', 'Corrompu']); // il garde ses types (texte du 15/12/2026)
     expect([p.atk, p.pvMax]).toEqual([2, 2]);
 
     // S'il a déjà le mot-clé tiré : +1 ATK et +1 PV à la place (pion allié : Camouflage ne le protège pas de vos sorts).
@@ -440,7 +440,13 @@ describe('Cartes communes du deck Héra', () => {
     s = choisir(s, option(s, { pion: blinde.uid }));
     const q = pion(s, blinde.uid)!;
     expect([q.atk, q.pv, q.pvMax]).toEqual([3, 3, 3]);
-    expect(q.types).toEqual(['Corrompu']);
+    expect(q.types).toEqual(['Humain', 'Mercenaire', 'Corrompu']);
+    // Un pion déjà Corrompu ne l'est pas deux fois.
+    const corrompu = poser(s, 'hera-guerrier', 0, 6, 3);
+    s.joueurs[0].faveurs.hera = 2;
+    s = jouer(s, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(s, 0, 'hera-elixir-de-corruption') });
+    s = choisir(s, option(s, { pion: corrompu.uid }));
+    expect(pion(s, corrompu.uid)!.types.filter((t) => t === 'Corrompu')).toHaveLength(1);
   });
 
   it('hera-offrande-sanglante : sacrifiez un pion allié, ses PV restants en dégâts à un pion adverse', () => {
@@ -465,9 +471,9 @@ describe('Cartes communes du deck Héra', () => {
     expect(s.casesInfectees).toContainEqual({ x: 3, y: 3 }); // la mort du Guerrier d'Héra se déclenche
   });
 
-  it('hera-maree-de-goules (Renfort Zal\'Dry) : invoque 2 jetons Zal\'Dry sur votre zone de déploiement', () => {
+  it('hera-maree-de-goules (Renfort Zal\'Dry) : 3 faveurs Héra, invoque 2 jetons Zal\'Dry (Enragé) sur votre zone de déploiement', () => {
     const e = positionVide('jeu');
-    e.joueurs[0].faveurs.hera = 2;
+    e.joueurs[0].faveurs.hera = 3;
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-maree-de-goules') });
     const cases = casesProposees(s);
     expect(cases).toHaveLength(16);
@@ -482,6 +488,7 @@ describe('Cartes communes du deck Héra', () => {
       expect(g.nom).toBe(modele('hera-maree-de-goules').nom.replace('Renfort ', ''));
       expect(g.types).toContain('Corrompu');
       expect([g.atk, g.pv]).toEqual([2, 1]);
+      expect(g.motsCles).toContain('Enragé');
     }
     expect(jetons.map((g) => [g.x, g.y])).toEqual([[0, 0], [7, 1]]);
   });

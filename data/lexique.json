@@ -73,8 +73,8 @@
       "nom": "Case infectée",
       "famille": "Case",
       "deck": "hera",
-      "regle": "Elle le reste jusqu'à la fin de la partie, sauf effet contraire. Un pion non Corrompu qui y entre perd 1 PV. Toute case du plateau peut être infectée, zones de déploiement comprises.",
-      "rappel": "un pion non Corrompu qui y entre perd 1 PV",
+      "regle": "Elle le reste jusqu'à la fin de la partie, sauf effet contraire. Un pion non Corrompu qui y entre perd 1 PV, et de même s'il y commence le tour de son joueur. Tant qu'il s'y trouve, il ne peut être ni soigné ni gagner de PV. Toute case du plateau peut être infectée, zones de déploiement comprises.",
+      "rappel": "un pion non Corrompu qui y entre ou y commence le tour de son joueur perd 1 PV, et n'y est pas soigné",
       "valeurs": {
         "degats": 1
       },
@@ -145,6 +145,27 @@
         "degats": 1
       },
       "motif": ""
+    },
+    {
+      "id": "case-fleurie",
+      "nom": "Case fleurie",
+      "famille": "Case",
+      "regle": "Elle le reste jusqu'à la fin de la partie, sauf effet contraire. Un pion qui y entre se soigne de 1 PV, et de même s'il y commence le tour de son joueur. Toute case du plateau peut être fleurie.",
+      "rappel": "un pion qui y entre ou y commence le tour de son joueur se soigne de 1 PV",
+      "motif": "fleuri",
+      "deck": "filitus",
+      "valeurs": {
+        "soin": 1
+      }
+    },
+    {
+      "id": "ciel-cendre",
+      "nom": "Ciel cendré",
+      "famille": "Case",
+      "regle": "Un joueur ne cendre que des cases de sa moitié du plateau. Pour son adversaire, la case est couverte d'un nuage noir : il voit qu'un pion s'y trouve, mais ni sa carte, ni ses caractéristiques, ni ses mots-clés, Empereurs compris. Il peut l'attaquer avec ses pions, mais pas le cibler par un sort ou un actif. Son propre pion, il le voit. La case reste cendrée jusqu'à la fin de la partie, sauf si la carte donne une durée.",
+      "rappel": "l'adversaire ne voit pas le pion qui s'y trouve et ne peut pas le cibler par un sort ou un actif",
+      "motif": "cendr",
+      "deck": "khim_tay"
     }
   ]
 }

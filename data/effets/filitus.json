@@ -28,26 +28,22 @@
     "capacites": []
   },
   "filitus-archer": {
-    "statut": "a_relire",
-    "empreinte": "fcce95fe",
+    "statut": "traduite",
+    "empreinte": "7fff87d6",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "actif",
         "effets": [
           {
-            "brique": "soigner",
-            "cible": {
-              "qui": "choix",
-              "objet": "pion_ou_empereur",
-              "camp": "allie"
-            },
+            "brique": "gagner",
+            "ressource": "faveur",
+            "deck": "filitus",
             "valeur": 1
           }
         ]
       }
-    ],
-    "question": "Le texte ne dit plus « à portée ». Interprétation retenue : l'Archer soigne un pion ou un Empereur allié à n'importe quelle distance."
+    ]
   },
   "filitus-frere-soigneur": {
     "statut": "traduite",
@@ -69,8 +65,9 @@
   },
   "filitus-rempart": {
     "statut": "traduite",
-    "empreinte": "5a9745cf",
+    "empreinte": "d3e0847d",
     "mots_cles": [
+      "Ancré",
       "Blindé"
     ],
     "capacites": [
@@ -87,8 +84,9 @@
   },
   "filitus-baliste": {
     "statut": "traduite",
-    "empreinte": "ca2bc85d",
+    "empreinte": "03b407e7",
     "mots_cles": [
+      "Ancré",
       "Magnétique"
     ],
     "capacites": []
@@ -121,29 +119,26 @@
     "capacites": []
   },
   "filitus-porte-etendard": {
-    "statut": "a_relire",
-    "empreinte": "e12c811b",
+    "statut": "traduite",
+    "empreinte": "58286520",
     "mots_cles": [],
     "capacites": [
       {
-        "declencheur": "aura",
+        "declencheur": "actif",
         "effets": [
           {
             "brique": "modifier_stats",
             "cible": {
-              "qui": "tous",
+              "qui": "choix",
               "objet": "pion_ou_empereur",
               "camp": "allie",
-              "filtre": {
-                "sauf_soi": true
-              }
+              "zone": "adjacent"
             },
-            "pv": 2
+            "pv": 1
           }
         ]
       }
-    ],
-    "question": "Le texte ne dit plus que le bonus ne se cumule pas. Interprétation retenue : deux Porte-étendards donnent +4 PV à vos autres pions et Empereurs (et +2 PV l'un à l'autre)."
+    ]
   },
   "filitus-medecin-de-peste": {
     "statut": "traduite",
@@ -374,8 +369,8 @@
     "question": "« Jusqu'au prochain tour » : interprétation retenue, jusqu'au début de votre prochain tour (donc pendant tout le tour adverse). Toutes les cartes adverses coûtent 2 $ de plus, comme le +1 $ d'Erik De Fontaine, avec lequel le surcoût se cumule."
   },
   "filitus-hospice-de-filitus": {
-    "statut": "traduite",
-    "empreinte": "2a50ed56",
+    "statut": "a_relire",
+    "empreinte": "0b2f3510",
     "mots_cles": [],
     "capacites": [
       {
@@ -394,23 +389,25 @@
       {
         "declencheur": "actif",
         "cout": {
-          "faveurs_x": "filitus"
+          "faveurs": {
+            "filitus": 2
+          }
         },
         "effets": [
           {
-            "brique": "soigner",
+            "brique": "donner_mot_cle",
             "cible": {
               "qui": "choix",
-              "objet": "pion_ou_empereur",
+              "objet": "pion",
               "camp": "allie"
             },
-            "valeur": {
-              "compteur": "x_choisi"
-            }
+            "mot_cle": "Blindé",
+            "duree": "fin_de_votre_prochain_tour"
           }
         ]
       }
-    ]
+    ],
+    "question": "« Pour le tour prochain seulement » : interprétation retenue, un pion allié a Blindé jusqu'à la fin de votre prochain tour (il est donc protégé pendant le tour adverse). Est-ce bien cela ?"
   },
   "filitus-jardin-du-cloitre": {
     "statut": "traduite",
@@ -449,7 +446,38 @@
   },
   "filitus-puits-benit": {
     "statut": "traduite",
-    "empreinte": "1feba0e7",
+    "empreinte": "3256a7fb",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "filitus"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "deck": "filitus",
+            "valeur": 1
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-forge-sacree": {
+    "statut": "traduite",
+    "empreinte": "b867e7bb",
     "mots_cles": [],
     "capacites": [
       {
@@ -468,42 +496,10 @@
       {
         "declencheur": "actif",
         "cout": {
-          "faveurs_x": "filitus",
-          "x_min": 1,
-          "x_max": 3
+          "faveurs": {
+            "filitus": 2
+          }
         },
-        "effets": [
-          {
-            "brique": "gagner",
-            "ressource": "faveur",
-            "deck": "choix",
-            "valeur": {
-              "compteur": "x_choisi"
-            }
-          }
-        ]
-      }
-    ]
-  },
-  "filitus-forge-sacree": {
-    "statut": "traduite",
-    "empreinte": "d619268a",
-    "mots_cles": [],
-    "capacites": [
-      {
-        "declencheur": "debut_tour",
-        "effets": [
-          {
-            "brique": "gagner",
-            "ressource": "dollars",
-            "valeur": {
-              "compteur": "niveau_batiment"
-            }
-          }
-        ]
-      },
-      {
-        "declencheur": "actif",
         "effets": [
           {
             "brique": "modifier_stats",
@@ -519,43 +515,11 @@
       }
     ]
   },
-  "filitus-remparts-de-la-cite": {
-    "statut": "traduite",
-    "empreinte": "fe8c7f52",
-    "mots_cles": [],
-    "capacites": [
-      {
-        "declencheur": "debut_tour",
-        "effets": [
-          {
-            "brique": "gagner",
-            "ressource": "dollars",
-            "valeur": {
-              "compteur": "niveau_batiment"
-            }
-          }
-        ]
-      },
-      {
-        "declencheur": "debut_tour",
-        "effets": [
-          {
-            "brique": "soigner",
-            "cible": {
-              "qui": "tous",
-              "objet": "batiment",
-              "camp": "allie"
-            },
-            "valeur": 2
-          }
-        ]
-      }
-    ]
-  },
   "filitus-muraille": {
     "statut": "traduite",
-    "empreinte": "79228ec5",
+    "empreinte": "11e38bc3",
     "mots_cles": [
+      "Ancré",
       "Blindé"
     ],
     "capacites": [
@@ -606,27 +570,6 @@
     ],
     "question": "Où apparaît l'Arbre invoqué par l'actif ?",
     "reponse": "Tous les jetons Arbre apparaissent comme des pions bâtiments : case libre au choix des 4 premières rangées de leur camp. Exception : le Chevalier de Filitus, dont l'Arbre apparaît sur sa case, à sa mort."
-  },
-  "filitus-trebuchet": {
-    "statut": "traduite",
-    "empreinte": "d8a94ba3",
-    "mots_cles": [
-      "Rayon X"
-    ],
-    "capacites": [
-      {
-        "declencheur": "aura",
-        "effets": [
-          {
-            "brique": "bonus_degats",
-            "contre": "batiment",
-            "facteur": 2
-          }
-        ],
-        "note": "Réponse de Julian du 10/12/2026 : le doublement touche aussi les pions bâtiments."
-      }
-    ],
-    "reponse": "Réponse de Julian du 12/12/2026 : tous les pions doivent pouvoir infliger des dégâts aux bâtiments s'ils sont à portée. La rangée de bâtiments compte comme une rangée de plus : le Trébuchet vise le bâtiment adverse de sa colonne à 8 cases depuis sa rangée 1 et à 7 depuis sa rangée 2, et ses dégâts y sont doublés."
   },
   "filitus-abbesse-de-filitus": {
     "statut": "traduite",
@@ -732,27 +675,6 @@
               "jouer_sort"
             ],
             "duree": "prochain_tour_adverse"
-          }
-        ]
-      }
-    ]
-  },
-  "filitus-resurrection": {
-    "statut": "traduite",
-    "empreinte": "aeeaa34c",
-    "mots_cles": [],
-    "capacites": [
-      {
-        "declencheur": "jeu",
-        "effets": [
-          {
-            "brique": "invoquer_du_cimetiere",
-            "filtre": {
-              "categorie": "Pion"
-            },
-            "choix": "aleatoire",
-            "destination": "zone_deploiement",
-            "gratuit": true
           }
         ]
       }
@@ -881,7 +803,7 @@
   },
   "filitus-maison-des-batisseurs": {
     "statut": "traduite",
-    "empreinte": "e1e919a6",
+    "empreinte": "eb42f956",
     "mots_cles": [],
     "capacites": [
       {
@@ -889,17 +811,20 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "dollars",
+            "ressource": "faveur",
             "valeur": {
               "compteur": "niveau_batiment"
-            }
+            },
+            "deck": "filitus"
           }
         ]
       },
       {
         "declencheur": "actif",
         "cout": {
-          "dollars": 3
+          "faveurs": {
+            "filitus": 3
+          }
         },
         "effets": [
           {
@@ -916,7 +841,7 @@
   },
   "filitus-archives-du-cloitre": {
     "statut": "traduite",
-    "empreinte": "877e502a",
+    "empreinte": "c2e2268c",
     "mots_cles": [],
     "capacites": [
       {
@@ -928,80 +853,29 @@
             "valeur": {
               "compteur": "niveau_batiment"
             },
-            "deck": [
-              "filitus",
-              "khim_tay"
-            ]
-          }
-        ]
-      },
-      {
-        "declencheur": "actif",
-        "cout": {
-          "effets": [
-            {
-              "brique": "defausser",
-              "joueur": "soi",
-              "nombre": 1,
-              "choix": "proprietaire"
-            }
-          ]
-        },
-        "effets": [
-          {
-            "brique": "defausser",
-            "joueur": "adversaire",
-            "nombre": 1,
-            "choix": "aleatoire"
-          }
-        ]
-      }
-    ]
-  },
-  "filitus-sanatorium-des-fievres": {
-    "statut": "traduite",
-    "empreinte": "5953d128",
-    "mots_cles": [],
-    "capacites": [
-      {
-        "declencheur": "debut_tour",
-        "effets": [
+            "deck": "filitus"
+          },
           {
             "brique": "gagner",
             "ressource": "faveur",
             "valeur": {
               "compteur": "niveau_batiment"
             },
-            "deck": [
-              "filitus",
-              "hera"
-            ]
+            "deck": "khim_tay"
           }
         ]
       },
       {
-        "declencheur": "actif",
-        "cout": {
-          "effets": [
-            {
-              "brique": "sacrifier",
-              "cible": {
-                "qui": "choix",
-                "objet": "pion",
-                "camp": "allie"
-              }
-            }
-          ]
-        },
+        "declencheur": "aura",
         "effets": [
           {
-            "brique": "soigner",
+            "brique": "modifier_stats",
             "cible": {
               "qui": "tous",
               "objet": "pion",
               "camp": "allie"
             },
-            "valeur": 2
+            "pv": 1
           }
         ]
       }
@@ -1030,11 +904,11 @@
   },
   "filitus-compagnon-d-airain": {
     "statut": "effet_special",
-    "empreinte": "13a887e9",
+    "empreinte": "709afd58",
     "mots_cles": [],
     "capacites": [
       {
-        "declencheur": "allie_renforce",
+        "declencheur": "allie_soigne",
         "effets": [
           {
             "brique": "modifier_stats",
@@ -1043,7 +917,9 @@
             "pv": 1
           }
         ],
-        "note": "Réponse de Julian du 12/12/2026 : seuls les bonus comptent (ni les soins ni les auras). Une fois par bonus reçu par un autre pion allié, même s'il donne ATK et PV ; un bonus temporaire compte ; un Empereur n'est pas un pion."
+        "condition": {
+          "autre_pion_allie": true
+        }
       },
       {
         "declencheur": "actif",
@@ -1056,8 +932,7 @@
         ]
       }
     ],
-    "question": "Qu'est-ce qui compte comme « gagner de l'attaque ou des PV » : les soins et les auras aussi ? Interprétation retenue pour l'actif : elle donne tout ce qu'elle a gagné de façon permanente (ses propres gains comme les bonus reçus d'autres cartes) et revient à 1 ATK / 1 PV ; ce transfert ne compte pas comme un nouveau bonus.",
-    "reponse": "Seuls les bonus comptent (ni les soins ni les auras)."
+    "question": "« Chaque fois qu'un autre pion allié se soigne » : interprétation retenue, chaque soin reçu par un autre de vos pions (pas un Empereur), quelle qu'en soit la source, s'il lui rend au moins 1 PV. Est-ce bien cela ?"
   },
   "filitus-l-elue": {
     "statut": "traduite",
@@ -1068,9 +943,8 @@
     "capacites": []
   },
   "filitus-hal-go-le-batisseur": {
-    "statut": "a_relire",
-    "empreinte": "a1668454",
-    "question": "Mélène donne +5 ATK et Riposte à vos jetons Arbre, mais un Arbre ne peut ni se déplacer ni attaquer (portée 0) : seule la Riposte se sert de cette ATK (un pion qui attaque un Arbre subit 5 dégâts). Est-ce voulu, ou les Arbres doivent-ils pouvoir attaquer tant que Mélène est en jeu (avec quelle portée) ?",
+    "statut": "traduite",
+    "empreinte": "564d8472",
     "mots_cles": [],
     "capacites": [
       {
@@ -1086,7 +960,7 @@
                 "jeton": "jeton-arbre-gardien"
               }
             },
-            "atk": 5
+            "atk": 3
           },
           {
             "brique": "donner_mot_cle",
@@ -1096,6 +970,30 @@
               "camp": "allie",
               "filtre": {
                 "jeton": "jeton-arbre-gardien"
+              }
+            },
+            "mot_cle": "Riposte"
+          },
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "jeton": "jeton-dryade"
+              }
+            },
+            "atk": 3
+          },
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "jeton": "jeton-dryade"
               }
             },
             "mot_cle": "Riposte"
@@ -1493,6 +1391,237 @@
             "brique": "modifier_stats",
             "cible": "soi",
             "pv": 5
+          }
+        ]
+      }
+    ]
+  },
+  "hera-ossuaire-d-hera": {
+    "statut": "traduite",
+    "empreinte": "a056afae",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "filitus"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "cout": {
+          "faveurs": {
+            "filitus": 5
+          }
+        },
+        "effets": [
+          {
+            "brique": "chercher",
+            "filtre": {
+              "categorie": "Pion"
+            },
+            "deck": "choix",
+            "destination": "pose_gratuite"
+          }
+        ],
+        "note": "Le premier pion de votre deck est posé sur une case libre de votre zone de déploiement, au choix, et son effet « à l'arrivée » a lieu. Sans case libre, l'actif est refusé ; si le deck n'a plus de pion, les faveurs sont perdues."
+      }
+    ]
+  },
+  "filitus-cernutolt": {
+    "statut": "traduite",
+    "empreinte": "eef38fe5",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "cout": {
+          "effets": [
+            {
+              "brique": "sacrifier",
+              "cible": {
+                "qui": "choix",
+                "objet": "pion",
+                "camp": "allie",
+                "zone": "adjacent",
+                "filtre": {
+                  "jeton": "jeton-arbre-gardien"
+                }
+              }
+            }
+          ]
+        },
+        "effets": [
+          {
+            "brique": "piocher",
+            "nombre": 2,
+            "deck": "choix"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-golem-de-pierre-2": {
+    "statut": "traduite",
+    "empreinte": "a17f2b0e",
+    "mots_cles": [
+      "Blindé"
+    ],
+    "capacites": []
+  },
+  "filitus-ifloris-reine-des-fleurs": {
+    "statut": "traduite",
+    "empreinte": "bf3654d8",
+    "mots_cles": [
+      "Vol",
+      "Bouclier"
+    ],
+    "capacites": [
+      {
+        "declencheur": "entre_sur_case",
+        "effets": [
+          {
+            "brique": "fleurir",
+            "cases": {
+              "qui": "soi",
+              "objet": "case",
+              "zone": "case_de_soi"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-l-ensorceleuse": {
+    "statut": "traduite",
+    "empreinte": "9735e67c",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "cout": {
+          "effets": [
+            {
+              "brique": "sacrifier",
+              "cible": {
+                "qui": "choix",
+                "objet": "pion",
+                "camp": "allie",
+                "zone": "adjacent",
+                "filtre": {
+                  "jeton": "jeton-arbre-gardien"
+                }
+              }
+            }
+          ]
+        },
+        "effets": [
+          {
+            "brique": "invoquer",
+            "quoi": "jeton-dryade",
+            "nombre": 1,
+            "ou": "case_de_la_cible"
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-marche-de-la-foret": {
+    "statut": "a_relire",
+    "empreinte": "2ae5aae4",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "transformer",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "jeton": "jeton-arbre-gardien"
+              }
+            },
+            "en": "jeton-dryade"
+          },
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "jeton": "jeton-dryade"
+              }
+            },
+            "mot_cle": "Rapide"
+          }
+        ]
+      }
+    ],
+    "question": "Interprétation retenue : chaque Arbre devient un jeton Dryade neuf sur sa case (5 PV), sans mourir ; puis toutes vos Dryades en jeu gagnent Rapide pour toujours (pas celles qui arriveront ensuite). La carte coûte 8 PO dans l'atelier, alors que les cartes de Filitus se paient en faveurs : vouliez-vous 8 faveurs Filitus ?"
+  },
+  "filitus-pousse-du-premiere-arbre": {
+    "statut": "a_relire",
+    "empreinte": "d948f232",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "condition": {
+          "autre_allie_stats_min": {
+            "atk": 5,
+            "pv": 5
+          }
+        },
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "atk": 5,
+            "pv": 5
+          }
+        ]
+      }
+    ],
+    "question": "« Au moins une créature avec plus de 5 ATK et 5 PV » : interprétation retenue, un autre de vos pions (pas un Empereur, pas une autre Pousse de Golem) qui a au moins 5 ATK et au moins 5 PV en ce moment (le Golem de pierre, 5/5, suffit). Faut-il « strictement plus de 5 » ?"
+  },
+  "filitus-valee-des-pardonnees": {
+    "statut": "traduite",
+    "empreinte": "0815676e",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "filitus"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "fleurir",
+            "cases": {
+              "qui": "choix",
+              "objet": "case"
+            }
           }
         ]
       }

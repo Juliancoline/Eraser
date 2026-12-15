@@ -1,0 +1,51 @@
+{
+  "jeton-goule": {
+    "statut": "traduite",
+    "empreinte": "12a2dc32",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "mort",
+        "effets": [
+          {
+            "brique": "infliger",
+            "cible": {
+              "qui": "aleatoire",
+              "objet": "empereur",
+              "camp": "adverse"
+            },
+            "valeur": 1
+          }
+        ]
+      }
+    ]
+  },
+  "jeton-tombe": {
+    "statut": "a_relire",
+    "empreinte": "404e39a4",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "condition": {
+          "tours_depuis_arrivee_min": 1
+        },
+        "effets": [
+          {
+            "brique": "eliminer",
+            "cible": "soi"
+          },
+          {
+            "brique": "invoquer_du_cimetiere",
+            "filtre": {
+              "categorie": "Pion"
+            },
+            "destination": "case_de_soi",
+            "gratuit": true
+          }
+        ]
+      }
+    ],
+    "question": "Interprétation retenue : au début du prochain tour de son propriétaire, la Tombe est éliminée, puis il choisit un pion de son cimetière, posé gratuitement sur la case de la Tombe (ses effets « à son arrivée » jouent). Cimetière sans pion : la Tombe disparaît sans rien invoquer."
+  }
+}

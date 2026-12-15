@@ -19,28 +19,24 @@
   },
   "khim-tay-guerrier": {
     "statut": "a_relire",
-    "empreinte": "74be097b",
-    "question": "« 2 faveurs de votre choix » : deux faveurs du même deck, ou le deck de chacune au choix ? Interprétation retenue : le joueur choisit le deck de chaque faveur (deux choix, qui peuvent désigner le même deck).",
+    "empreinte": "ce1e13dd",
     "mots_cles": [],
     "capacites": [
       {
-        "declencheur": "elimine",
+        "declencheur": "mort",
         "effets": [
           {
-            "brique": "gagner",
-            "ressource": "faveur",
-            "valeur": 1,
-            "deck": "choix"
-          },
-          {
-            "brique": "gagner",
-            "ressource": "faveur",
-            "valeur": 1,
-            "deck": "choix"
+            "brique": "cendrer",
+            "cases": {
+              "qui": "soi",
+              "objet": "case",
+              "zone": "case_de_soi"
+            }
           }
         ]
       }
-    ]
+    ],
+    "question": "Ciel cendré ne s'applique que dans votre moitié du plateau : interprétation retenue, si le Soldat des cendres meurt hors de votre moitié, rien ne se passe. Est-ce voulu ?"
   },
   "khim-tay-archer": {
     "statut": "traduite",
@@ -81,9 +77,10 @@
   },
   "khim-tay-mur": {
     "statut": "a_relire",
-    "empreinte": "0d8f04e8",
-    "question": "« À la fin du tour » : à la fin de chaque tour, ou seulement du tour de son propriétaire ? Interprétation retenue : à la fin du tour de son propriétaire seulement. Le soin ne dépasse pas ses PV maximum.",
-    "mots_cles": [],
+    "empreinte": "b0666f2d",
+    "mots_cles": [
+      "Ancré"
+    ],
     "capacites": [
       {
         "declencheur": "aura",
@@ -104,12 +101,14 @@
           }
         ]
       }
-    ]
+    ],
+    "question": "« À la fin du tour » : à la fin de chaque tour, ou seulement du tour de son propriétaire ? Interprétation retenue : à la fin du tour de son propriétaire seulement. Le soin ne dépasse pas ses PV maximum."
   },
   "khim-tay-tour": {
     "statut": "traduite",
-    "empreinte": "3e9cbea2",
+    "empreinte": "371a8af6",
     "mots_cles": [
+      "Ancré",
       "Rayon X"
     ],
     "capacites": [
@@ -146,21 +145,26 @@
     ]
   },
   "khim-tay-inquisiteur": {
-    "statut": "traduite",
-    "empreinte": "f3e4ca37",
+    "statut": "a_relire",
+    "empreinte": "feb5b1f3",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "elimine",
+        "condition": {
+          "objet": "pion"
+        },
         "effets": [
           {
-            "brique": "gagner",
-            "ressource": "dollars",
-            "valeur": 3
+            "brique": "invoquer",
+            "quoi": "jeton-tombe",
+            "nombre": 1,
+            "ou": "case_de_la_cible"
           }
         ]
       }
-    ]
+    ],
+    "question": "« Invoque un jeton Tombe à son emplacement » : interprétation retenue, sur la case du pion ou de l'Empereur qu'il vient d'éliminer (pas sur la sienne) ; rien quand il détruit un bâtiment, qui n'a pas de case. Est-ce bien cela ?"
   },
   "khim-tay-chroniqueur": {
     "statut": "traduite",
@@ -348,9 +352,9 @@
       }
     ]
   },
-  "khim-tay-temple-de-khim-tay": {
-    "statut": "traduite",
-    "empreinte": "348eea53",
+  "khim-tay-bibliotheque-interdite": {
+    "statut": "a_relire",
+    "empreinte": "efad586c",
     "mots_cles": [],
     "capacites": [
       {
@@ -368,38 +372,26 @@
       },
       {
         "declencheur": "actif",
-        "effets": [
-          {
-            "brique": "gagner",
-            "ressource": "faveur",
-            "deck": "choix",
-            "valeur": 1
+        "cout": {
+          "faveurs": {
+            "khim_tay": 2
           }
-        ]
-      }
-    ]
-  },
-  "khim-tay-bibliotheque-interdite": {
-    "statut": "traduite",
-    "empreinte": "b2877124",
-    "mots_cles": [
-      "Voyance"
-    ],
-    "capacites": [
-      {
-        "declencheur": "debut_tour",
+        },
         "effets": [
           {
-            "brique": "gagner",
-            "ressource": "faveur",
-            "valeur": {
-              "compteur": "niveau_batiment"
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "allie"
             },
-            "deck": "khim_tay"
+            "mot_cle": "Voyance",
+            "duree": "fin_de_votre_prochain_tour"
           }
         ]
       }
-    ]
+    ],
+    "question": "« Donner Voyance à un pion pour le tour prochain seulement » : interprétation retenue, un pion allié a Voyance jusqu'à la fin de votre prochain tour (Voyance ne sert qu'à vos pioches : elle couvre la pioche de votre prochain tour). Est-ce bien cela, et le pion doit-il être allié ?"
   },
   "khim-tay-nid-d-araignees": {
     "statut": "traduite",
@@ -438,8 +430,8 @@
     ]
   },
   "khim-tay-ossuaire": {
-    "statut": "traduite",
-    "empreinte": "ddf6367e",
+    "statut": "a_relire",
+    "empreinte": "1b317a39",
     "mots_cles": [],
     "capacites": [
       {
@@ -447,34 +439,36 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "dollars",
+            "ressource": "faveur",
             "valeur": {
               "compteur": "niveau_batiment"
-            }
+            },
+            "deck": "khim_tay"
           }
         ]
       },
       {
         "declencheur": "actif",
         "cout": {
-          "dollars": 2
+          "faveurs": {
+            "khim_tay": 3
+          }
         },
         "effets": [
           {
-            "brique": "reprendre_en_main",
-            "source": "cimetiere",
-            "filtre": {
-              "categorie": "Pion"
-            },
-            "choix": "aleatoire"
+            "brique": "invoquer",
+            "quoi": "jeton-tombe",
+            "nombre": 1,
+            "ou": "zone_deploiement"
           }
         ]
       }
-    ]
+    ],
+    "question": "Le texte ne dit pas où arrive la Tombe : interprétation retenue, sur votre zone de déploiement, comme les autres invocations."
   },
   "khim-tay-comptoir-des-augures": {
     "statut": "traduite",
-    "empreinte": "38dcf51a",
+    "empreinte": "be14f1ec",
     "mots_cles": [],
     "capacites": [
       {
@@ -482,10 +476,11 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "dollars",
+            "ressource": "faveur",
             "valeur": {
               "compteur": "niveau_batiment"
-            }
+            },
+            "deck": "khim_tay"
           }
         ]
       },
@@ -836,8 +831,7 @@
   },
   "khim-tay-archives-de-naa-dry": {
     "statut": "traduite",
-    "empreinte": "a1ed3fc6",
-    "question": "« Copie l'actif d'un bâtiment adverse » : comment ?",
+    "empreinte": "fa31a371",
     "mots_cles": [],
     "capacites": [
       {
@@ -845,10 +839,11 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "dollars",
+            "ressource": "faveur",
             "valeur": {
               "compteur": "niveau_batiment"
-            }
+            },
+            "deck": "khim_tay"
           }
         ]
       },
@@ -868,11 +863,12 @@
         ]
       }
     ],
+    "question": "« Copie l'actif d'un bâtiment adverse » : comment ?",
     "reponse": "On déclenche l'actif d'un bâtiment adverse en payant son coût, comme s'il était à soi."
   },
   "khim-tay-sanctuaire-des-voiles": {
-    "statut": "traduite",
-    "empreinte": "edeeb4e6",
+    "statut": "a_relire",
+    "empreinte": "a4083bc0",
     "mots_cles": [],
     "capacites": [
       {
@@ -884,16 +880,26 @@
             "valeur": {
               "compteur": "niveau_batiment"
             },
-            "deck": [
-              "khim_tay",
-              "filitus"
-            ]
+            "deck": "khim_tay"
+          },
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "filitus"
           }
         ]
       },
       {
         "declencheur": "actif",
-        "note": "« Octroie » : donné de façon permanente (pas de durée écrite).",
+        "cout": {
+          "faveurs": {
+            "khim_tay": 1,
+            "filitus": 1
+          }
+        },
         "effets": [
           {
             "brique": "donner_mot_cle",
@@ -906,11 +912,12 @@
           }
         ]
       }
-    ]
+    ],
+    "question": "« Payez 1 faveurs Khim Tay et Filitus » : interprétation retenue, 1 faveur Khim Tay et 1 faveur Filitus ; Bouclier va à un pion ou Empereur allié. La production « 1 / 2 / 3 faveurs Khim Tay et Filitus » donne autant de faveurs de chacune des deux divinités. Est-ce bien cela ?"
   },
   "khim-tay-carrefour-des-destins": {
     "statut": "traduite",
-    "empreinte": "5360fae3",
+    "empreinte": "32ce9c22",
     "mots_cles": [],
     "capacites": [
       {
@@ -922,16 +929,25 @@
             "valeur": {
               "compteur": "niveau_batiment"
             },
-            "deck": [
-              "khim_tay",
-              "renanda"
-            ]
+            "deck": "khim_tay"
+          },
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "renanda"
           }
         ]
       },
       {
         "declencheur": "actif",
-        "note": "« Octroie » : donné de façon permanente (pas de durée écrite).",
+        "cout": {
+          "faveurs": {
+            "khim_tay": 2
+          }
+        },
         "effets": [
           {
             "brique": "donner_mot_cle",
@@ -940,7 +956,8 @@
               "objet": "pion_ou_empereur",
               "camp": "allie"
             },
-            "mot_cle": "Rayon X"
+            "mot_cle": "Rayon X",
+            "duree": "ce_tour"
           }
         ]
       }
@@ -1141,22 +1158,24 @@
     ]
   },
   "khim-tay-eclipse": {
-    "statut": "traduite",
-    "empreinte": "b12b819d",
+    "statut": "a_relire",
+    "empreinte": "79ec1111",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "interdire_deck",
-            "joueur": "tous",
-            "deck": "choix",
-            "duree": "partie"
+            "brique": "piocher",
+            "nombre": {
+              "compteur": "pions_allies"
+            },
+            "deck": "choix"
           }
         ]
       }
-    ]
+    ],
+    "question": "« Autant que vous avez de pion sur votre plateau » : interprétation retenue, vos pions en jeu, jetons et pions bâtiments compris, Empereurs exclus (« pion » exclut les Empereurs)."
   },
   "khim-tay-pacte-des-trois": {
     "statut": "a_relire",
@@ -1180,9 +1199,8 @@
     ]
   },
   "khim-tay-trone-de-khim-tay": {
-    "statut": "traduite",
-    "empreinte": "97d304e0",
-    "question": "« Votre première partie du plateau » : quelle zone ?",
+    "statut": "a_relire",
+    "empreinte": "3b1245d6",
     "mots_cles": [],
     "capacites": [
       {
@@ -1200,25 +1218,29 @@
       },
       {
         "declencheur": "actif",
+        "cout": {
+          "faveurs": {
+            "khim_tay": 5
+          }
+        },
         "effets": [
           {
-            "brique": "infliger",
-            "cible": {
+            "brique": "cendrer",
+            "cases": {
               "qui": "tous",
-              "objet": "pion_ou_empereur",
-              "camp": "adverse",
+              "objet": "case",
               "zone": "moitie_alliee"
             },
-            "valeur": 2
+            "duree": "jusqu_a_votre_prochain_tour"
           }
         ]
       }
     ],
-    "reponse": "« Première partie du plateau » = votre moitié (vos 4 rangées)."
+    "question": "« Pour ce tour uniquement » : Ciel cendré ne protège que pendant le tour adverse (on ne peut pas cibler vos pions cachés par un sort ou un actif). Interprétation retenue : votre moitié reste cendrée jusqu'au début de votre prochain tour. Est-ce bien cela ?"
   },
   "khim-tay-pantheon-des-cendres": {
     "statut": "traduite",
-    "empreinte": "7d6bfc68",
+    "empreinte": "eb68e1fb",
     "mots_cles": [],
     "capacites": [
       {
@@ -1226,10 +1248,11 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "dollars",
+            "ressource": "faveur",
             "valeur": {
               "compteur": "niveau_batiment"
-            }
+            },
+            "deck": "khim_tay"
           }
         ]
       },
@@ -1293,5 +1316,221 @@
       "Rayon X"
     ],
     "capacites": []
+  },
+  "hera-amalgame-des-damnes": {
+    "statut": "traduite",
+    "empreinte": "e2b2989d",
+    "question": "ATK et PV recalculés en continu, ou fixés à l'arrivée ?",
+    "mots_cles": [
+      "Ancré"
+    ],
+    "capacites": [
+      {
+        "declencheur": "arrivee",
+        "effets": [
+          {
+            "brique": "fixer_stats",
+            "cible": "soi",
+            "atk": {
+              "compteur": "pions_cimetieres"
+            },
+            "pv": {
+              "compteur": "pions_cimetieres"
+            }
+          }
+        ],
+        "note": "Réponse de Julian : ATK et PV fixés à l'arrivée seulement, sans mise à jour ensuite. Les pions des deux cimetières comptent, sans plafond ; s'il n'y en a aucun, il meurt aussitôt."
+      }
+    ],
+    "reponse": "Uniquement lors de l'arrivé en jeu. Si de nouvelle carte arrivent dans le cimétière, son attaque et sa vie ne pas mise à jour."
+  },
+  "filitus-resurrection": {
+    "statut": "traduite",
+    "empreinte": "a56c6a2b",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "invoquer",
+            "quoi": "jeton-tombe",
+            "nombre": 2,
+            "ou": "zone_deploiement"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-anemos": {
+    "statut": "traduite",
+    "empreinte": "b1d9069f",
+    "mots_cles": [
+      "Vol",
+      "Bouclier",
+      "Voyance"
+    ],
+    "capacites": []
+  },
+  "khim-tay-calamite": {
+    "statut": "a_relire",
+    "empreinte": "19549757",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "arrivee",
+        "effets": [
+          {
+            "brique": "fixer_stats",
+            "cible": "soi",
+            "atk": {
+              "compteur": "x_choisi"
+            },
+            "pv": {
+              "compteur": "x_choisi"
+            }
+          }
+        ],
+        "note": "X est payé en faveurs Khim Tay en jouant la carte ; avec X = 0, le pion arrive à 0 PV et meurt aussitôt."
+      }
+    ],
+    "question": "« Payer X faveur de Khim Tay pour gagner autant d'ATK et de PV » : interprétation retenue, X est le coût de la carte (X faveurs Khim Tay, choisi en la jouant) et le pion arrive avec X ATK et X PV, comme les autres pions X. Est-ce bien cela ?"
+  },
+  "khim-tay-fossoyeur-du-val-naar": {
+    "statut": "traduite",
+    "empreinte": "12580ddf",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "defausser",
+            "joueur": "soi",
+            "nombre": 5,
+            "depuis": "deck"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-la-ou-le-soleil-ne-se-leve-pas": {
+    "statut": "traduite",
+    "empreinte": "1032a2ee",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "khim_tay"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "cendrer",
+            "cases": {
+              "qui": "choix",
+              "objet": "case"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-meaver-sal": {
+    "statut": "a_relire",
+    "empreinte": "22e2576b",
+    "mots_cles": [
+      "Camouflage"
+    ],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "invoquer",
+            "quoi": "jeton-tombe",
+            "nombre": 2,
+            "ou": "zone_deploiement"
+          }
+        ]
+      }
+    ],
+    "question": "Le texte ne dit pas où arrivent les Tombes : interprétation retenue, sur votre zone de déploiement."
+  },
+  "khim-tay-soldat-reanime": {
+    "statut": "traduite",
+    "empreinte": "a9850011",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "atk": {
+              "compteur": "jetons_allies",
+              "jeton": "jeton-tombe"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-tiseuse-de-toile": {
+    "statut": "traduite",
+    "empreinte": "7e3b69e9",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "type": "Araignée"
+              }
+            },
+            "mot_cle": "Vol"
+          }
+        ]
+      }
+    ]
+  },
+  "khim-tay-zarenror-rith": {
+    "statut": "traduite",
+    "empreinte": "31b32e9b",
+    "mots_cles": [
+      "Bouclier"
+    ],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "cendrer",
+            "cases": {
+              "qui": "choix",
+              "objet": "case",
+              "nombre": 3
+            }
+          }
+        ]
+      }
+    ]
   }
 }

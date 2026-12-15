@@ -56,5 +56,40 @@
         ]
       }
     ]
+  },
+  "recompense-mere-pondeuse": {
+    "statut": "traduite",
+    "empreinte": "6170e20f",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "type": "Araignée"
+              }
+            },
+            "atk": 1
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "invoquer",
+            "quoi": "jeton-araignee",
+            "nombre": 1,
+            "ou": "zone_deploiement"
+          }
+        ]
+      }
+    ]
   }
 }

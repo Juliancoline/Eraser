@@ -5,11 +5,11 @@ import { bacASable } from './bac-a-sable.ts';
 import { infliger, resoudreAttaque } from './combat.ts';
 import { JETONS, MODELES, modele } from './cartes.ts';
 import { empereurParDefaut } from './decks-depart.ts';
-import { capacitesDe, deplacementsMax, limiteActifs, mainPleine, prendreEnMain, recalculer, tailleMainMaxDe } from './derive.ts';
+import { capacitesDe, deplacementsMax, immunise, limiteActifs, mainPleine, prendreEnMain, recalculer, tailleMainMaxDe } from './derive.ts';
 import {
   apresPioche, aUnCoutRessources, casesTraversees, consommerReductions, coutCapacite, coutCarte, coutDe, creerPion, declencher, decksAutorises, entrerCases,
   expirer, lancer, payer, peutPayer, pionDepuisJeton, pionDepuisModele, pionEmpereur, repondre, resoudre, retoursEnMain, signalerDeplacementEmpereur,
-  soignerObjet, uid,
+  sansFauxEmpereur, soignerObjet, uid,
 } from './effets.ts';
 import type { Cout } from './effets.ts';
 import {
@@ -17,6 +17,7 @@ import {
   destinations, estDetruite, estImmobilise, LARGEUR, memeCase, pionEn, rangeeAbsolue,
 } from './geometrie.ts';
 import { entier, melanger } from './hasard.ts';
+import { valeurEffet } from './lexique.ts';
 import { avancerQuetes } from './quetes.ts';
 import { regles } from './regles.ts';
 import { DECKS, ErreurRegle } from './types.ts';
@@ -242,16 +243,19 @@ function executer(e: Etat, a: Action): Evenement[] {
 
 // ---------------------------------------------------------------- mise en place
 
-function placerEmpereurs(e: Etat, j: IdJoueur, vrai: Case, faux: Case): Evenement[] {
+function placerEmpereurs(e: Etat, j: IdJoueur, vrai: Case, faux: Case | undefined): Evenement[] {
   exigerPhase(e, 'placement');
-  if (memeCase(vrai, faux)) throw new ErreurRegle('Les deux Empereurs doivent être sur deux cases différentes.');
-  for (const c of [vrai, faux]) {
+  // Eraserias : un seul Empereur, le vrai ; la case du Faux-Empereur, si elle est donnée, est ignorée.
+  const seul = sansFauxEmpereur(e, j);
+  if (!seul && !faux) throw new ErreurRegle('Placez vos deux Empereurs.');
+  if (!seul && memeCase(vrai, faux!)) throw new ErreurRegle('Les deux Empereurs doivent être sur deux cases différentes.');
+  for (const c of seul ? [vrai] : [vrai, faux!]) {
     if (!dansPlateau(e, c.x, c.y) || !dansZoneDeploiement(e, j, c.y)) throw new ErreurRegle('Les Empereurs se placent dans votre zone de déploiement.');
     if (pionEn(e, c.x, c.y)) throw new ErreurRegle('Case occupée.');
   }
   // Les deux Empereurs sont créés dans l'ordre de leurs cases, pas « le vrai d'abord » : leurs identifiants, que
   // l'adversaire reçoit, ne doivent rien dire de celui qui est le vrai.
-  const places: { c: Case; genre: 'vrai' | 'faux' }[] = [{ c: vrai, genre: 'vrai' }, { c: faux, genre: 'faux' }];
+  const places: { c: Case; genre: 'vrai' | 'faux' }[] = seul ? [{ c: vrai, genre: 'vrai' }] : [{ c: vrai, genre: 'vrai' }, { c: faux!, genre: 'faux' }];
   places.sort((a, b) => a.c.y - b.c.y || a.c.x - b.c.x);
   for (const p of places) pionEmpereur(e, j, p.c, p.genre);
   e.empereursPlaces[j] = true;
@@ -429,6 +433,34 @@ function debutTourDeck(e: Etat, j: IdJoueur): Evenement[] {
       evenements.push(infliger(e, { victime: p, montant: e.options.fatigue, source: 'fatigue', raison: 'fatigue' }));
     }
   }
+  evenements.push(...casesAuDebutDuTour(e, j));
+  return evenements;
+}
+
+/**
+ * Cases au début du tour du joueur j (15/12/2026) : le ciel cendré à durée se dissipe (« jusqu'à votre prochain
+ * tour ») ; un pion de j non Corrompu sur une case infectée en perd des PV, un pion de j sur une case fleurie se soigne
+ * (option casesAuDebutDuTour : demande de Julian, onglet « Mots-clés et effets » de l'atelier).
+ */
+function casesAuDebutDuTour(e: Etat, j: IdJoueur): Evenement[] {
+  const evenements: Evenement[] = [];
+  const finies = (e.casesCendrees ?? []).filter((z) => z.jusqua !== undefined && z.jusqua <= e.tour);
+  if (finies.length) {
+    e.casesCendrees = e.casesCendrees!.filter((z) => !finies.includes(z));
+    for (const q of [0, 1] as IdJoueur[]) {
+      const cases = finies.filter((z) => z.joueur === q).map((z) => ({ x: z.x, y: z.y }));
+      if (cases.length) evenements.push({ type: 'cendre', joueur: q, cases, dissipe: true });
+    }
+  }
+  if (!e.options.casesAuDebutDuTour) return evenements;
+  const sur = (p: Pion, liste: Case[]) => casesDu(p).some((c) => liste.some((z) => memeCase(z, c)));
+  for (const p of e.pions.filter((x) => x.proprietaire === j)) {
+    if (p.pv <= 0) continue;
+    if (sur(p, e.casesInfectees) && !p.types.includes('Corrompu') && !immunise(e, p, 'infection')) {
+      evenements.push(infliger(e, { victime: p, montant: valeurEffet('case-infectee', 'degats', 1), source: 'infection', raison: 'infection' }));
+    }
+    if (p.pv > 0 && sur(p, e.casesFleuries ?? [])) soignerObjet(e, p, valeurEffet('case-fleurie', 'soin', 1), evenements);
+  }
   return evenements;
 }
 
@@ -444,9 +476,11 @@ function phaseProduction(e: Etat): Evenement[] {
     if (prod.ressource === 'dollars') {
       e.joueurs[j].dollars += b.niveau;
       evenements.push({ type: 'gain', joueur: j, ressource: 'dollars', valeur: b.niveau, source: b.uid });
-    } else if (prod.decks.length === 1) {
-      e.joueurs[j].faveurs[prod.decks[0]] += b.niveau;
-      evenements.push({ type: 'gain', joueur: j, ressource: prod.decks[0], valeur: b.niveau, source: b.uid });
+    } else if (prod.decks.length === 1 || prod.chacun) {
+      for (const d of prod.decks) {
+        e.joueurs[j].faveurs[d] += b.niveau;
+        evenements.push({ type: 'gain', joueur: j, ressource: d, valeur: b.niveau, source: b.uid });
+      }
     } else {
       e.productionEnAttente.push({ batiment: b.uid, valeur: b.niveau, decks: prod.decks });
     }
@@ -641,7 +675,7 @@ function jouerCarte(e: Etat, j: IdJoueur, id: string, a: { case?: Case; colonne?
     const pion = creerPion(e, pionDepuisModele(m, j, c, carte));
     evenements.push({ type: 'carte_jouee', joueur: j, carte, categorie: 'Pion', pion: pion.uid });
     recalculer(e);
-    declencher(e, pion, 'arrivee', evenements);
+    declencher(e, pion, 'arrivee', evenements, a.x !== undefined ? { contexte: { x: a.x } } : {});
   } else if (m.categorie === 'Bâtiment') {
     const col = a.colonne;
     if (col === undefined || !colonnesLibres(e, j).includes(col)) throw new ErreurRegle('Choisissez un emplacement libre de votre rangée de bâtiments.');
@@ -857,6 +891,7 @@ function deplacer(e: Etat, j: IdJoueur, id: string, vers: Case): Evenement[] {
   const sortie = tourDe(e, p);
   const entree = sortie ? undefined : toursAccessibles(e, p).find((t) => memeCase(t, vers));
   p.x = vers.x; p.y = vers.y; p.aBouge = true;
+  p.casePrecedente = de;
   if (!apresAttaque && !bonus && !aMotCle(p, 'Rapide') && !e.pionsDeplaces.includes(p.uid)) e.pionsDeplaces.push(p.uid);
   const evenements: Evenement[] = [{ type: 'deplacement', pion: p.uid, de, vers: { ...vers } }];
   if (entree) {

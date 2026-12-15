@@ -27,7 +27,7 @@ const cartes = Object.entries(FICHIERS).flatMap(([fichier, famille]) => {
 // Les jetons (data/cartes/jetons.json) : mêmes outils, mais leurs propres champs ; « categorie » ne sert qu'au tri.
 const FAMILLE_DU_DECK: Record<string, string> = { 'Khim Tay': 'khim_tay', Héra: 'hera', Filitus: 'filitus', Renanda: 'renanda', Universelles: 'universelles' };
 const jetons = (lire('data/cartes/jetons.json') as Record<string, unknown>[]).map((j) => ({
-  ...j, ambiance: j.ambiance ?? '', categorie: 'Jeton', _jeton: true, _fichier: 'jetons', _famille: FAMILLE_DU_DECK[j.deck as string] ?? 'universelles', _largeur: 1, _mots_cles: [],
+  ...j, effet: j.effet ?? '', ambiance: j.ambiance ?? '', categorie: 'Jeton', _jeton: true, _fichier: 'jetons', _famille: FAMILLE_DU_DECK[j.deck as string] ?? 'universelles', _largeur: 1, _mots_cles: [],
 }));
 
 // Les cartes « Récompense » : sans traduction, l'atelier lit leurs mots-clés dans leur texte.

@@ -139,7 +139,7 @@ describe('Héra', () => {
     expect([pion(e, faux0.uid)!.pv, pion(e, vrai1.uid)!.pv]).toEqual([3, 5]);
   });
 
-  it('hera-amalgame-des-damnes (Cauchemar) : Ancré ; ATK et PV égaux au nombre de pions des deux cimetières, fixés à son arrivée', () => {
+  it('hera-amalgame-des-damnes (Huacoàlt) : Ancré ; ATK et PV égaux au nombre de pions des deux cimetières, fixés à son arrivée', () => {
     const e = positionVide('jeu');
     e.joueurs[0].cimetiere = [
       { uid: 'k1', modele: 'hera-guerrier' }, { uid: 'k2', modele: 'universelles-mercenaire' },
@@ -150,11 +150,11 @@ describe('Héra', () => {
       ...[1, 2, 3, 4, 5, 6, 7].map((n) => ({ uid: `a${n}`, modele: 'hera-guerrier' })),
       { uid: 'a8', modele: 'hera-cuves-de-sang' }, // un bâtiment ne compte pas
     ];
-    e.joueurs[0].faveurs.hera = 7;
-    refuse(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-amalgame-des-damnes'), case: { x: 2, y: 1 } }); // coûte 8 faveurs Héra
-    e.joueurs[0].faveurs.hera = 8;
+    e.joueurs[0].faveurs.khim_tay = 7;
+    refuse(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-amalgame-des-damnes'), case: { x: 2, y: 1 } }); // coûte 8 faveurs Khim Tay
+    e.joueurs[0].faveurs.khim_tay = 8;
     let { etat, carte } = jouerCarte(e, 'hera-amalgame-des-damnes', { x: 2, y: 1 });
-    expect(etat.joueurs[0].faveurs.hera).toBe(0);
+    expect(etat.joueurs[0].faveurs.khim_tay).toBe(0);
     expect([pionDeCarte(etat, carte).atk, pionDeCarte(etat, carte).pv]).toEqual([10, 10]);
     expect(pionDeCarte(etat, carte).motsCles).toEqual(['Ancré']); // plus de Camouflage
     etat.joueurs[0].cimetiere.push({ uid: 'k5', modele: 'hera-guerrier' }, { uid: 'k6', modele: 'hera-guerrier' });
@@ -165,10 +165,10 @@ describe('Héra', () => {
   it('hera-eveil-des-pierres : les bâtiments deviennent des pions mobiles (comme un Guerrier) qui gardent production et actif', () => {
     let e = positionVide('jeu');
     e.joueurs[0].faveurs = { khim_tay: 0, hera: 2, filitus: 2, renanda: 2 };
-    const bat = poserBatiment(e, 'renanda-salle-des-machines', 0, 2, 2);
+    const bat = poserBatiment(e, 'khim-tay-temple-de-khim-tay', 0, 2, 2); // Antiquaire : produit des PO, actif à 2 PO
     e = jouerCarte(e, 'hera-eveil-des-pierres').etat;
     expect(e.batiments).toHaveLength(0);
-    const p = e.pions.find((q) => q.modele === 'renanda-salle-des-machines')!;
+    const p = e.pions.find((q) => q.modele === 'khim-tay-temple-de-khim-tay')!;
     expect(p).toMatchObject({ x: 2, y: 1, atk: bat.pv, pv: bat.pv, niveau: 2 });
     expect(p.types).toContain('Pion bâtiment');
     expect([p.deplacement.cases, p.portee.cases]).toEqual([2, 1]);
@@ -190,21 +190,28 @@ describe('Héra', () => {
 
 describe('Filitus', () => {
   it('filitus-trebuchet (Trébuchet) : ses dégâts sont doublés contre les bâtiments et les pions bâtiments', () => {
+    // Portée 8-9 V : sur le plateau de 8 rangées, il n'atteint que la rangée de bâtiments adverse, depuis sa rangée 1.
     let e = positionVide('combat');
     const t = poser(e, 'filitus-trebuchet', 0, 3, 0);
-    const muraille = poser(e, 'filitus-muraille', 1, 2, 7); // à 7 cases (portée de 7 à 8)
+    const bat = poserBatiment(e, 'khim-tay-temple-de-khim-tay', 1, 3); // 5 PV
+    poser(e, TEMOIN, 1, 3, 4); // Rayon X : par-dessus les pions
+    e = jouer(e, { type: 'attaquer', joueur: 0, pion: t.uid, cible: { batiment: bat.uid } });
+    expect(e.batiments.find((b) => b.uid === bat.uid)!.pv).toBe(5 - 4);
 
-    e = jouer(e, { type: 'attaquer', joueur: 0, pion: t.uid, cible: { pion: muraille.uid } });
+    // Plateau de 9 rangées (Beta test) : un pion bâtiment à 8 cases, puis un pion ordinaire.
+    let f = positionVide('combat', { rangeesPlateau: 9 });
+    const t2 = poser(f, 'filitus-trebuchet', 0, 3, 0);
+    const muraille = poser(f, 'filitus-muraille', 1, 2, 8);
+    f = jouer(f, { type: 'attaquer', joueur: 0, pion: t2.uid, cible: { pion: muraille.uid } });
     // 2 ATK doublés = 4, moins 1 pour Blindé (la Muraille est Blindée).
-    expect(pion(e, muraille.uid)!.motsCles).toContain('Blindé');
-    expect(pion(e, muraille.uid)!.pv).toBe(12 - 3);
-    // Contre un pion ordinaire, pas de doublement.
-    let f = positionVide('combat');
-    const t2 = poser(f, 'filitus-trebuchet', 0, 5, 0);
-    const merc = poser(f, 'filitus-chevalier', 1, 5, 7);
-    fixerStats(f, merc, { pv: 10 });
-    f = jouer(f, { type: 'attaquer', joueur: 0, pion: t2.uid, cible: { pion: merc.uid } });
-    expect(pion(f, merc.uid)!.pv).toBe(10 - 2);
+    expect(pion(f, muraille.uid)!.motsCles).toContain('Blindé');
+    expect(pion(f, muraille.uid)!.pv).toBe(12 - 3);
+    let g = positionVide('combat', { rangeesPlateau: 9 });
+    const t3 = poser(g, 'filitus-trebuchet', 0, 5, 0);
+    const chevalier = poser(g, TEMOIN, 1, 5, 8);
+    fixerStats(g, chevalier, { pv: 10 });
+    g = jouer(g, { type: 'attaquer', joueur: 0, pion: t3.uid, cible: { pion: chevalier.uid } });
+    expect(pion(g, chevalier.uid)!.pv).toBe(10 - 2);
   });
 
   it('filitus-percepteur-de-la-dime (Erik De Fontaine) : les cartes adverses coûtent 1 $ de plus (et non 1 faveur)', () => {

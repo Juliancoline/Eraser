@@ -8,6 +8,9 @@ import { Parties } from '../src/serveur/parties.ts';
 import type { Message } from '../src/serveur/parties.ts';
 import type { Action, Etat, OrdreBacASable } from '../src/moteur/types.ts';
 import { jouer, partieLancee, pion, poser, positionVide } from './aide.ts';
+import { TEMOIN } from './aide.ts';
+import { lireMouvement } from '../src/moteur/notation.ts';
+import { recalculer } from '../src/moteur/derive.ts';
 
 const bac = (joueur: 0 | 1, ordre: OrdreBacASable): Action => ({ type: 'bac_a_sable', joueur, ordre });
 
@@ -133,7 +136,9 @@ describe('Bac à sable : annulation par le serveur', () => {
 describe('Survol des zones : cases à portée', () => {
   it("suit la ligne de tir jusqu'au premier pion compris, sauf Rayon X", () => {
     const e = positionVide('combat');
-    const archer = poser(e, 'filitus-archer', 0, 3, 1); // portée 4 H V
+    const archer = poser(e, TEMOIN, 0, 3, 1);
+    archer.base.portee = lireMouvement('4 H V');
+    recalculer(e);
     poser(e, 'filitus-guerrier', 1, 3, 3);
     const cases = casesPortee(e, archer).map((c) => `${c.x},${c.y}`);
     expect(cases).toContain('3,2');

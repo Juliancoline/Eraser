@@ -5,11 +5,11 @@ import { describe, expect, it } from 'vitest';
 import { modele } from '../../src/moteur/cartes.ts';
 import { pionEn } from '../../src/moteur/geometrie.ts';
 import {
-  appliquer, casesDePose, ciblesPossibles, coutCarte, deplacementsPossibles, joueurAttendu,
+  appliquer, casesDePose, coutCarte, deplacementsPossibles, joueurAttendu,
 } from '../../src/moteur/partie.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Carte, Etat, IdJoueur } from '../../src/moteur/types.ts';
-import { appliquerEffets, choisir, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
+import { TEMOIN, appliquerEffets, choisir, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
 
 const erreur = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
 
@@ -53,17 +53,18 @@ function jusquaProduction(e: Etat): Etat {
   return e;
 }
 
-const batiment = (e: Etat, uid: string) => e.batiments.find((b) => b.uid === uid);
 const carte = (uid: string, id: string): Carte => ({ uid, modele: id });
 const ARBRE = 'jeton-arbre-gardien';
 const MILICIEN = 'jeton-milicien';
+const DRYADE = 'jeton-dryade';
+const TOMBE = 'jeton-tombe';
 const jetons = (e: Etat, id: string, j: IdJoueur) => e.pions.filter((p) => p.modele === id && p.proprietaire === j);
 const stats = (e: Etat, uid: string) => { const p = pion(e, uid)!; return [p.base.atk, p.base.pvMax]; };
 
 describe('Cartes rares de Filitus', () => {
   // ------------------------------------------------------------------ pions
 
-  it('filitus-muraille (Muraille) : occupe 4 cases en largeur, Blindé, immobile', () => {
+  it('filitus-muraille (Muraille) : occupe 4 cases en largeur, Ancré, Blindé, immobile', () => {
     let e = positionVide('jeu');
     const uid = donnerCarte(e, 0, 'filitus-muraille');
     e.joueurs[0].faveurs.filitus = 3;
@@ -71,7 +72,7 @@ describe('Cartes rares de Filitus', () => {
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 4, y: 0 } });
     const m = e.pions.find((p) => p.modele === 'filitus-muraille')!;
     expect(m).toMatchObject({ largeur: 4, atk: 0, pv: 12 });
-    expect(m.motsCles).toContain('Blindé');
+    expect(m.motsCles).toEqual(expect.arrayContaining(['Ancré', 'Blindé']));
     for (let x = 4; x < 8; x++) expect(pionEn(e, x, 0)?.uid).toBe(m.uid);
     expect(pionEn(e, 3, 0)).toBeUndefined();
     expect(e.joueurs[0].faveurs.filitus).toBe(0);
@@ -108,43 +109,6 @@ describe('Cartes rares de Filitus', () => {
     e.pions = e.pions.filter((p) => p.uid !== m.uid);
     e = jouer(e, { type: 'passer', joueur: 0 });
     expect(pion(e, arbre.uid)).toMatchObject({ pv: 5, pvMax: 5 });
-  });
-
-  it('filitus-trebuchet (Trébuchet) : Rayon X, portée de 7 à 8 cases ; ses dégâts aux bâtiments et aux pions bâtiments sont doublés', () => {
-    let e = positionVide('combat');
-    const t = poser(e, 'filitus-trebuchet', 0, 3, 0);
-    expect(t).toMatchObject({ atk: 2, pv: 1 });
-    expect(t.motsCles).toContain('Rayon X');
-    const muraille = poser(e, 'filitus-muraille', 1, 2, 7); // colonnes C à F, à 7 cases
-    const proche = poser(e, 'filitus-chevalier', 1, 3, 5); // à 5 cases : trop près, et le Rayon X tire par-dessus
-    expect(ciblesPossibles(e, t.uid).pions).toEqual([muraille.uid]);
-    erreur(e, { type: 'attaquer', joueur: 0, pion: t.uid, cible: { pion: proche.uid } });
-    e = jouer(e, { type: 'attaquer', joueur: 0, pion: t.uid, cible: { pion: muraille.uid } });
-    expect(pion(e, muraille.uid)!.pv).toBe(12 - (2 * 2 - 1)); // doublé, moins 1 pour le Blindé de la Muraille
-    // Contre un pion ordinaire, pas de doublement ; il ne se déplace que d'une case sur sa rangée.
-    let f = positionVide('combat');
-    const t2 = poser(f, 'filitus-trebuchet', 0, 5, 0);
-    const c = poser(f, 'filitus-chevalier', 1, 5, 7);
-    const bat = poserBatiment(f, 'filitus-soleil-des-cloitres', 1, 5);
-    expect(deplacementsPossibles(f, t2.uid)).toEqual(expect.arrayContaining([{ x: 4, y: 0 }, { x: 6, y: 0 }]));
-    expect(deplacementsPossibles(f, t2.uid)).toHaveLength(2);
-    // La rangée de bâtiments compte comme une rangée de plus : depuis sa rangée 1, le bâtiment de sa colonne est à 8 cases.
-    expect(ciblesPossibles(f, t2.uid).batiments).toEqual([bat.uid]);
-    f = jouer(f, { type: 'attaquer', joueur: 0, pion: t2.uid, cible: { pion: c.uid } });
-    expect(pion(f, c.uid)!.pv).toBe(2);
-    expect(batiment(f, bat.uid)!.pv).toBe(15);
-    // Depuis sa rangée 2 (à 7 cases), il double ses dégâts contre le bâtiment de sa colonne, par-dessus les pions.
-    let g = positionVide('combat');
-    const t3 = poser(g, 'filitus-trebuchet', 0, 2, 1);
-    poser(g, 'filitus-chevalier', 1, 2, 5);
-    const bat2 = poserBatiment(g, 'filitus-soleil-des-cloitres', 1, 2);
-    g = jouer(g, { type: 'attaquer', joueur: 0, pion: t3.uid, cible: { batiment: bat2.uid } });
-    expect(batiment(g, bat2.uid)!.pv).toBe(15 - 4);
-    // Porté sur la dernière rangée adverse par un effet, il est trop près du bâtiment (portée de 7 à 8 cases).
-    const h = positionVide('combat');
-    const t4 = poser(h, 'filitus-trebuchet', 0, 2, 7);
-    poserBatiment(h, 'filitus-soleil-des-cloitres', 1, 2);
-    expect(ciblesPossibles(h, t4.uid).batiments).toEqual([]);
   });
 
   it('filitus-abbesse-de-filitus (Tehual - Messager des dieux) : une fois par tour, quand un pion allié est soigné, piochez une carte', () => {
@@ -283,33 +247,19 @@ describe('Cartes rares de Filitus', () => {
     expect(e.joueurs[1].cimetiere.map((c) => c.uid)).toContain(sort);
   });
 
-  it('filitus-resurrection (Résurrection) : invoque gratuitement un pion aléatoire de votre cimetière', () => {
+  it('filitus-resurrection (Funérailles, Khim Tay) : invoquez 2 jetons Tombe sur votre zone de déploiement', () => {
     let e = positionVide('jeu');
-    e.joueurs[0].cimetiere = [carte('m1', 'filitus-moisson'), carte('m2', 'filitus-chevalier'), carte('m3', 'filitus-benediction')];
     const uid = donnerCarte(e, 0, 'filitus-resurrection');
-    e.joueurs[0].faveurs.filitus = 3;
+    expect(modele('filitus-resurrection')).toMatchObject({ deck: 'khim_tay', coutFaveurs: { khim_tay: 4 } });
+    e.joueurs[0].faveurs.khim_tay = 4;
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    expect(e.decision?.options.every((o) => 'case' in o && o.case.y <= 1)).toBe(true); // zone de déploiement
+    expect(e.decision!.options.every((o) => 'case' in o && o.case.y <= 1)).toBe(true); // zone de déploiement
     e = repondre(e, { case: { x: 2, y: 1 } });
-    const p = pion(e, e.pions.find((q) => q.carte?.uid === 'm2')!.uid)!;
-    expect(p).toMatchObject({ modele: 'filitus-chevalier', x: 2, y: 1, proprietaire: 0, pv: 4 });
-    expect(e.joueurs[0].cimetiere.map((c) => c.uid)).toEqual(['m1', 'm3', uid]);
-    expect(e.joueurs[0].faveurs.filitus).toBe(0); // seul le sort est payé
-    // Tirage aléatoire parmi plusieurs pions.
-    let f = positionVide('jeu');
-    f.joueurs[0].cimetiere = [carte('a', 'filitus-chevalier'), carte('b', 'filitus-archer'), carte('c', 'filitus-guerrier')];
-    const r = donnerCarte(f, 0, 'filitus-resurrection');
-    f.joueurs[0].faveurs.filitus = 3;
-    f = jouer(f, { type: 'jouer_carte', joueur: 0, carte: r });
-    f = repondre(f, { case: { x: 0, y: 0 } });
-    expect(f.pions).toHaveLength(1);
-    expect(f.joueurs[0].cimetiere.filter((c) => ['a', 'b', 'c'].includes(c.uid))).toHaveLength(2);
-    // Sans pion au cimetière, le sort est refusé.
-    const g = positionVide('jeu');
-    g.joueurs[0].cimetiere = [carte('s', 'filitus-moisson')];
-    const r2 = donnerCarte(g, 0, 'filitus-resurrection');
-    g.joueurs[0].faveurs.filitus = 3;
-    erreur(g, { type: 'jouer_carte', joueur: 0, carte: r2 });
+    e = repondre(e, { case: { x: 5, y: 0 } });
+    expect(e.decision).toBeNull();
+    expect(jetons(e, TOMBE, 0).map((p) => `${p.x},${p.y}`).sort()).toEqual(['2,1', '5,0']);
+    expect(pionEn(e, 2, 1)).toMatchObject({ modele: TOMBE, atk: 0, pv: 1, carte: null });
+    expect(e.joueurs[0].faveurs.khim_tay).toBe(0);
   });
 
   it('filitus-egide (Égide) : tous vos pions gagnent Bouclier', () => {
@@ -390,61 +340,48 @@ describe('Cartes rares de Filitus', () => {
     expect(e.joueurs[0].faveurs.filitus).toBe(0);
   });
 
-  it('filitus-maison-des-batisseurs (Belleville) : produit 1 / 2 / 3 $ ; actif, payez 3 $ pour piocher le premier bâtiment du deck choisi', () => {
+  it('filitus-maison-des-batisseurs (Belleville) : produit 1 / 2 / 3 faveurs Filitus ; actif, payez 3 faveurs Filitus pour piocher le premier bâtiment de votre deck', () => {
     let e = positionVide('jeu');
     const m = poserBatiment(e, 'filitus-maison-des-batisseurs', 0, 0, 3);
-    const avant = e.joueurs[0].dollars;
+    const avant = e.joueurs[0].faveurs.filitus;
     e = passerJusqua(passerJusqua(e, 'jeu', 1), 'jeu', 0);
-    expect(e.joueurs[0].dollars).toBe(avant + 1 + 3);
+    expect(e.joueurs[0].faveurs.filitus).toBe(avant + 3);
     e = passerJusqua(e, 'actifs', 0);
     e.construits.piles[0] = [carte('f1', 'filitus-chevalier'), carte('f2', 'filitus-hospice-de-filitus'), carte('f3', 'filitus-jardin-du-cloitre')];
-    e.joueurs[0].dollars = 2;
+    e.joueurs[0].faveurs.filitus = 2;
     erreur(e, { type: 'activer', joueur: 0, source: m.uid });
-    e.joueurs[0].dollars = 4;
+    e.joueurs[0].faveurs.filitus = 4;
+    const dollars = e.joueurs[0].dollars;
     e = jouer(e, { type: 'activer', joueur: 0, source: m.uid });
-    expect(e.joueurs[0].dollars).toBe(1);
+    expect(e.joueurs[0].faveurs.filitus).toBe(1);
+    expect(e.joueurs[0].dollars).toBe(dollars);
     expect(e.joueurs[0].main.at(-1)).toEqual(carte('f2', 'filitus-hospice-de-filitus'));
     expect(e.construits.piles[0].map((c) => c.uid)).toEqual(['f1', 'f3']);
   });
 
-  it('filitus-archives-du-cloitre (Mer des Hommes) : produit 1 / 2 / 3 faveurs Filitus ou Khim Tay ; actif, défaussez une carte pour en faire défausser une au hasard à votre adversaire', () => {
+  it('filitus-archives-du-cloitre (Mer des Hommes) : produit 1 / 2 / 3 faveurs Filitus et autant de faveurs Khim Tay ; vos pions ont +1 PV', () => {
     let e = positionVide('jeu');
-    const a = poserBatiment(e, 'filitus-archives-du-cloitre', 0, 0, 2);
-    e = jusquaProduction(e);
-    expect(e.productionEnAttente).toEqual([{ batiment: a.uid, valeur: 2, decks: ['filitus', 'khim_tay'] }]);
-    erreur(e, { type: 'choisir_production', joueur: 0, batiment: a.uid, deck: 'hera' });
-    const kt = e.joueurs[0].faveurs.khim_tay;
-    e = jouer(e, { type: 'choisir_production', joueur: 0, batiment: a.uid, deck: 'khim_tay' });
+    poserBatiment(e, 'filitus-archives-du-cloitre', 0, 0, 2);
+    const c = poser(e, 'filitus-chevalier', 0, 3, 3); // 4 PV
+    const emp = poser(e, 'empereur', 0, 4, 0, 'vrai');
+    const ennemi = poser(e, 'filitus-chevalier', 1, 3, 6);
+    // Aura : vos pions (pas vos Empereurs, pas les pions adverses).
+    expect(pion(e, c.uid)).toMatchObject({ pv: 5, pvMax: 5 });
+    expect(pion(e, emp.uid)!.pvMax).toBe(5);
+    expect(pion(e, ennemi.uid)!.pvMax).toBe(4);
+    // Production : les deux divinités, sans choix.
+    const { filitus, khim_tay: kt } = e.joueurs[0].faveurs;
+    e = passerJusqua(passerJusqua(e, 'jeu', 1), 'jeu', 0);
+    expect(e.joueurs[0].faveurs.filitus).toBe(filitus + 2);
     expect(e.joueurs[0].faveurs.khim_tay).toBe(kt + 2);
-    expect(e.phase).toBe('jeu');
-    e = passerJusqua(e, 'actifs', 0);
-    // Sans carte en main, le coût ne peut pas être payé : l'actif est refusé.
-    e.joueurs[0].main = [];
-    e.joueurs[1].main = [carte('a1', 'filitus-chevalier'), carte('a2', 'filitus-archer'), carte('a3', 'filitus-moisson')];
-    e.joueurs[1].cimetiere = [];
-    erreur(e, { type: 'activer', joueur: 0, source: a.uid });
-    // Vous choisissez votre carte ; celle de l'adversaire est tirée au hasard.
-    e.joueurs[0].main = [carte('m1', 'filitus-chevalier'), carte('m2', 'filitus-archer')];
-    e.joueurs[0].cimetiere = [];
-    e = jouer(e, { type: 'activer', joueur: 0, source: a.uid });
-    expect(e.decision?.joueur).toBe(0);
-    expect(e.decision!.options.map((o) => ('carte' in o ? o.carte.uid : null))).toEqual(['m1', 'm2']);
-    e = repondre(e, { carte: 'm2' });
-    expect(e.decision).toBeNull();
-    expect(e.joueurs[0].main.map((c) => c.uid)).toEqual(['m1']);
-    expect(e.joueurs[0].cimetiere.map((c) => c.uid)).toEqual(['m2']);
-    expect(e.joueurs[1].main).toHaveLength(2);
-    expect(e.joueurs[1].cimetiere).toHaveLength(1);
-    expect(['a1', 'a2', 'a3']).toContain(e.joueurs[1].cimetiere[0].uid);
   });
 
-  it('filitus-sanatorium-des-fievres (SangRoyal) : produit 1 / 2 / 3 faveurs Filitus ou Héra ; actif, sacrifiez un pion allié pour soigner 2 PV à vos autres pions', () => {
+  it('filitus-sanatorium-des-fievres (SangRoyal, Héra) : produit 1 / 2 / 3 faveurs Filitus et autant de faveurs Héra ; actif, sacrifiez un pion allié pour soigner vos autres pions de 2 PV', () => {
     let e = positionVide('jeu');
     const s = poserBatiment(e, 'filitus-sanatorium-des-fievres', 0, 0, 1);
-    e = jusquaProduction(e);
-    expect(e.productionEnAttente[0]).toMatchObject({ batiment: s.uid, valeur: 1, decks: ['filitus', 'hera'] });
-    const hera = e.joueurs[0].faveurs.hera;
-    e = jouer(e, { type: 'choisir_production', joueur: 0, batiment: s.uid, deck: 'hera' });
+    const { filitus, hera } = e.joueurs[0].faveurs;
+    e = passerJusqua(passerJusqua(e, 'jeu', 1), 'jeu', 0);
+    expect(e.joueurs[0].faveurs.filitus).toBe(filitus + 1);
     expect(e.joueurs[0].faveurs.hera).toBe(hera + 1);
     e = passerJusqua(e, 'actifs', 0);
     const sacrifie = poser(e, 'filitus-archer', 0, 0, 0);
@@ -463,6 +400,7 @@ describe('Cartes rares de Filitus', () => {
     expect(pion(e, emp.uid)!.pv).toBe(1); // « pions » : sans les Empereurs
     expect(pion(e, ennemi.uid)!.pv).toBe(1);
   });
+
 });
 
 describe('Cartes épiques de Filitus', () => {
@@ -491,59 +429,52 @@ describe('Cartes épiques de Filitus', () => {
     expect(pion(e, m.uid)!.motsCles).toContain('Bouclier');
   });
 
-  it("filitus-compagnon-d-airain (Colette du bois) : +1 ATK et +1 PV dès qu'un autre pion allié reçoit un bonus ; actif, transfère ses bonus à un pion allié adjacent", () => {
+  it("filitus-compagnon-d-airain (Colette du bois) : +1 ATK et +1 PV chaque fois qu'un autre pion allié est soigné ; actif, transfère ses bonus à un pion allié adjacent", () => {
     let e = positionVide('actifs');
     const col = poser(e, 'filitus-compagnon-d-airain', 0, 3, 1);
     expect(col).toMatchObject({ atk: 1, pv: 1 });
     const voisin = poser(e, 'filitus-chevalier', 0, 3, 0);
-    const loin = poser(e, 'filitus-golem-de-pierre', 0, 6, 3);
+    const paladin = poser(e, 'filitus-golem-de-pierre', 0, 6, 3); // actif : se soigne de 2 PV
     const emp = poser(e, 'empereur', 0, 0, 0, 'vrai');
-    const ennemi = poser(e, 'filitus-chevalier', 1, 3, 6);
-    const honneur = poserBatiment(e, 'filitus-forge-sacree', 0, 0);
-    const bonus = (effet: Record<string, unknown>) => appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: { qui: 'choix', objet: 'pion_ou_empereur', camp: 'tous' }, ...effet }]).etat;
-    const sur = (etat: Etat, uid: string) => repondre(etat, { pion: uid });
+    const ennemi = poser(e, 'filitus-golem-de-pierre', 1, 3, 6);
+    const soin = (etat: Etat, uid: string) => {
+      const r = appliquerEffets(etat, 0, [{ brique: 'soigner', cible: { qui: 'choix', objet: 'pion_ou_empereur', camp: 'tous' }, valeur: 1 }]).etat;
+      return repondre(r, { pion: uid });
+    };
     // Sans bonus à transférer, l'actif est refusé.
     erreur(e, { type: 'activer', joueur: 0, source: col.uid });
-    // Un bonus d'ATK et de PV sur un autre pion allié (actif d'Honneur) : +1 / +1, une seule fois.
-    e = jouer(e, { type: 'activer', joueur: 0, source: honneur.uid });
-    e = sur(e, voisin.uid);
-    expect(stats(e, voisin.uid)).toEqual([3, 5]);
+    // Un autre pion allié se soigne (actif du Paladin) : +1 / +1.
+    pion(e, paladin.uid)!.pv = 2;
+    e = jouer(e, { type: 'activer', joueur: 0, source: paladin.uid });
+    expect(pion(e, paladin.uid)!.pv).toBe(4);
     expect(pion(e, col.uid)).toMatchObject({ atk: 2, pv: 2, pvMax: 2 });
-    // Un bonus de PV seul, puis un bonus temporaire d'ATK : +1 / +1 chacun.
-    e = sur(bonus({ pv: 2 }), loin.uid);
+    // Un soin par un sort ou un effet compte aussi.
+    pion(e, voisin.uid)!.pv = 1;
+    e = soin(e, voisin.uid);
     expect(stats(e, col.uid)).toEqual([3, 3]);
-    e = sur(bonus({ atk: 2, duree: 'ce_tour' }), loin.uid);
+    // Un soin qui ne rend aucun PV ne compte pas (pion déjà au maximum).
+    e = soin(e, paladin.uid);
+    expect(pion(e, paladin.uid)!.pv).toBe(5);
     expect(stats(e, col.uid)).toEqual([4, 4]);
-    // Réponse de Julian : ni un soin ni une aura ne comptent ; ni un bonus à un Empereur, à un pion adverse ou à elle-même.
-    pion(e, loin.uid)!.pv = 2;
-    e = jouer(e, { type: 'activer', joueur: 0, source: loin.uid }); // le Paladin de lumière se soigne
-    expect(pion(e, loin.uid)!.pv).toBe(4);
-    poser(e, 'filitus-porte-etendard', 0, 7, 0); // aura : +2 PV à vos autres pions
-    expect(pion(e, voisin.uid)!.pvMax).toBe(7);
-    e = sur(bonus({ atk: 1, pv: 1 }), emp.uid);
-    e = sur(bonus({ atk: 1, pv: 1 }), ennemi.uid);
-    expect(stats(e, col.uid)).toEqual([4, 4]);
-    e = sur(bonus({ atk: 1 }), col.uid);
-    expect(stats(e, col.uid)).toEqual([5, 4]);
-    // Un malus n'est pas un gain.
-    e = sur(bonus({ atk: -1 }), loin.uid);
-    expect(stats(e, col.uid)).toEqual([5, 4]);
-    // Actif : tout ce qu'elle a au-delà de sa carte (1 / 1) passe au pion allié adjacent choisi ; ce n'est pas un nouveau bonus.
+    e = soin(e, paladin.uid);
+    expect(pion(e, paladin.uid)!.pv).toBe(6);
+    expect(stats(e, col.uid)).toEqual([5, 5]);
+    e = soin(e, paladin.uid); // déjà à 6 / 6
+    expect(stats(e, col.uid)).toEqual([5, 5]);
+    // Ni un Empereur, ni un pion adverse, ni elle-même.
+    pion(e, emp.uid)!.pv = 1;
+    e = soin(e, emp.uid);
+    expect(pion(e, emp.uid)!.pv).toBe(2);
+    pion(e, ennemi.uid)!.pv = 1;
+    e = soin(e, ennemi.uid);
+    pion(e, col.uid)!.pv = 1;
+    e = soin(e, col.uid);
+    expect(stats(e, col.uid)).toEqual([5, 5]);
+    // Actif : tout ce qu'elle a au-delà de sa carte (1 / 1) passe au pion allié adjacent choisi.
     e = jouer(e, { type: 'activer', joueur: 0, source: col.uid });
     expect(e.decision).toBeNull(); // un seul pion allié adjacent (l'Empereur n'est pas un pion)
-    expect(stats(e, voisin.uid)).toEqual([3 + 4, 5 + 3]);
+    expect(stats(e, voisin.uid)).toEqual([2 + 4, 4 + 4]);
     expect(stats(e, col.uid)).toEqual([1, 1]);
-    expect(pion(e, col.uid)!.pv).toBe(pion(e, col.uid)!.pvMax);
-
-    // Deux Colette : chacune gagne +1 / +1 du même bonus, sans se répondre l'une à l'autre.
-    const f = positionVide('actifs');
-    const c1 = poser(f, 'filitus-compagnon-d-airain', 0, 0, 0);
-    const c2 = poser(f, 'filitus-compagnon-d-airain', 0, 7, 0);
-    const tiers = poser(f, 'filitus-chevalier', 0, 3, 3);
-    const g = appliquerEffets(f, 0, [{ brique: 'multiplier_stats', cible: { qui: 'choix', objet: 'pion', camp: 'allie', filtre: { type: 'Nymphes' } }, facteur: 2 }]).etat;
-    expect(stats(g, tiers.uid)).toEqual([4, 8]);
-    expect(stats(g, c1.uid)).toEqual([2, 2]);
-    expect(stats(g, c2.uid)).toEqual([2, 2]);
   });
 
   it("filitus-l-elue (Eraserias - Père des Gardiens) : 15 ATK, 15 PV, Ancré, sans autre capacité", () => {
@@ -561,7 +492,7 @@ describe('Cartes épiques de Filitus', () => {
     expect(pion(r.etat, l.uid)).toMatchObject({ x: 3, y: 3 });
   });
 
-  it('filitus-hal-go-le-batisseur (Mélène - Mère des Natures) : tant qu\'elle est en jeu, vos Arbres ont +5 ATK et Riposte ; actif, invoque deux jetons Arbre', () => {
+  it('filitus-hal-go-le-batisseur (Mélène - Mère des Natures) : vos jetons Arbre et Dryade ont +3 ATK et Riposte ; actif, invoque deux jetons Arbre', () => {
     let e = positionVide('actifs');
     const m = poser(e, 'filitus-hal-go-le-batisseur', 0, 3, 1);
     expect(m).toMatchObject({ atk: 2, pv: 8 });
@@ -573,20 +504,26 @@ describe('Cartes épiques de Filitus', () => {
     expect(e.decision).toBeNull();
     const arbres = jetons(e, ARBRE, 0);
     expect(arbres.map((p) => `${p.x},${p.y}`).sort()).toEqual(['2,3', '4,3']);
-    // Aura : +5 ATK et Riposte à vos Arbres, pas à ceux de l'adversaire.
-    expect(arbres.every((p) => p.atk === 5 && p.motsCles.includes('Riposte'))).toBe(true);
+    // Aura : +3 ATK et Riposte à vos Arbres et à vos Dryades, pas à ceux de l'adversaire.
+    expect(arbres.every((p) => p.atk === 3 && p.motsCles.includes('Riposte'))).toBe(true);
+    const dryade = poser(e, DRYADE, 0, 6, 2);
+    expect(pion(e, dryade.uid)).toMatchObject({ atk: 2 + 3 });
+    expect(pion(e, dryade.uid)!.motsCles).toContain('Riposte');
     const arbreAdverse = poser(e, ARBRE, 1, 7, 6);
     expect(pion(e, arbreAdverse.uid)).toMatchObject({ atk: 0 });
     expect(pion(e, arbreAdverse.uid)!.motsCles).not.toContain('Riposte');
-    // Un pion qui attaque un de vos Arbres subit sa Riposte (5 dégâts).
+    const autre = poser(e, TEMOIN, 0, 0, 1);
+    expect(pion(e, autre.uid)!.motsCles).not.toContain('Riposte');
+    // Un pion qui attaque un de vos Arbres subit sa Riposte (3 dégâts).
     e = passerJusqua(e, 'combat', 1);
     const assaillant = poser(e, 'filitus-golem-de-pierre', 1, 2, 4);
     e = jouer(e, { type: 'attaquer', joueur: 1, pion: assaillant.uid, cible: { pion: arbres[0].uid } });
-    expect(pion(e, assaillant.uid)!.pv).toBe(2); // 6 PV, 5 dégâts − 1 (Blindé)
-    // Mélène morte : les Arbres perdent le bonus.
+    expect(pion(e, assaillant.uid)!.pv).toBe(4); // 6 PV, 3 dégâts − 1 (Blindé)
+    // Mélène morte : les jetons perdent le bonus.
     e.pions = e.pions.filter((p) => p.uid !== m.uid);
     const r = appliquerEffets(e, 0, []);
     expect(jetons(r.etat, ARBRE, 0).every((p) => p.atk === 0 && !p.motsCles.includes('Riposte'))).toBe(true);
+    expect(pion(r.etat, dryade.uid)!.atk).toBe(2);
   });
 
   it("filitus-tour-de-siege (L'Humanité) : Blindé, Vol ; ses cases adjacentes sont pour vous des cases de déploiement", () => {
@@ -719,7 +656,7 @@ describe('Cartes épiques de Filitus', () => {
   });
 
   it('filitus-sanctuaire-inviolable (Sanctuaire inviolable) : double vos jetons, les nouveaux apparaissent sur votre zone de déploiement', () => {
-    const payer = (etat: Etat) => { etat.joueurs[0].faveurs = { khim_tay: 2, hera: 2, filitus: 2, renanda: 0 }; return donnerCarte(etat, 0, 'filitus-sanctuaire-inviolable'); };
+    const payer = (etat: Etat) => { etat.joueurs[0].faveurs = { khim_tay: 4, hera: 4, filitus: 4, renanda: 0 }; return donnerCarte(etat, 0, 'filitus-sanctuaire-inviolable'); };
     let e = positionVide('jeu');
     const arbre = poser(e, ARBRE, 0, 2, 3);
     const milicien = poser(e, MILICIEN, 0, 5, 2);

@@ -105,8 +105,7 @@
   },
   "renanda-bombe-vivante": {
     "statut": "a_relire",
-    "empreinte": "c2f39148",
-    "question": "« Dans un carré d'une case autour » : interprétation retenue : les 8 cases qui l'entourent, alliés comme adversaires, Empereurs compris (le texte ne dit plus « pions »). Les Empereurs doivent-ils être touchés ?",
+    "empreinte": "4b11e116",
     "mots_cles": [],
     "capacites": [
       {
@@ -120,7 +119,7 @@
               "camp": "tous",
               "zone": "adjacent_8"
             },
-            "valeur": 3
+            "valeur": 2
           }
         ]
       },
@@ -133,7 +132,8 @@
           }
         ]
       }
-    ]
+    ],
+    "question": "« Dans un carré d'une case autour » : interprétation retenue : les 8 cases qui l'entourent, alliés comme adversaires, Empereurs compris (le texte ne dit plus « pions »). Les Empereurs doivent-ils être touchés ?"
   },
   "renanda-tourelle": {
     "statut": "traduite",
@@ -145,7 +145,7 @@
   },
   "renanda-abordeur": {
     "statut": "traduite",
-    "empreinte": "ab098511",
+    "empreinte": "d3b9f804",
     "mots_cles": [
       "Rapide"
     ],
@@ -379,9 +379,8 @@
     ]
   },
   "renanda-baril-de-peste": {
-    "statut": "a_relire",
-    "empreinte": "32a21708",
-    "question": "Interprétation retenue : le sort vise n'importe quel pion ou Empereur (allié ou adverse). S'il a visé un Empereur, la carte va d'abord au cimetière puis revient dans la main de son joueur à la fin de ce tour (avant la défausse au-delà de 10 cartes), même si le dégât a été annulé par un Bouclier. Est-ce bien cela ?",
+    "statut": "traduite",
+    "empreinte": "749c057f",
     "mots_cles": [],
     "capacites": [
       {
@@ -397,8 +396,9 @@
             "valeur": 1
           },
           {
-            "brique": "retour_en_main",
-            "si_cible": "empereur"
+            "brique": "piocher",
+            "nombre": 1,
+            "deck": "choix"
           }
         ]
       }
@@ -514,8 +514,7 @@
   },
   "renanda-salle-des-machines": {
     "statut": "traduite",
-    "empreinte": "dce50462",
-    "question": "Le pion doit-il avoir déjà utilisé son actif ce tour ? Interprétation retenue : oui, il l'utilise une seconde fois (en payant de nouveau son coût éventuel) ; un pion qui a attaqué ce tour ne peut toujours pas utiliser son actif.",
+    "empreinte": "796581a4",
     "mots_cles": [],
     "capacites": [
       {
@@ -523,10 +522,11 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "dollars",
+            "ressource": "faveur",
             "valeur": {
               "compteur": "niveau_batiment"
-            }
+            },
+            "deck": "renanda"
           }
         ]
       },
@@ -545,11 +545,12 @@
         ]
       }
     ],
+    "question": "Le pion doit-il avoir déjà utilisé son actif ce tour ? Interprétation retenue : oui, il l'utilise une seconde fois (en payant de nouveau son coût éventuel) ; un pion qui a attaqué ce tour ne peut toujours pas utiliser son actif.",
     "reponse": "Je confirme ton interprétation."
   },
   "renanda-chantier-naval": {
     "statut": "traduite",
-    "empreinte": "e09eb207",
+    "empreinte": "07d69e73",
     "mots_cles": [],
     "capacites": [
       {
@@ -557,10 +558,11 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "dollars",
+            "ressource": "faveur",
             "valeur": {
               "compteur": "niveau_batiment"
-            }
+            },
+            "deck": "renanda"
           }
         ]
       },
@@ -591,22 +593,22 @@
     "capacites": []
   },
   "renanda-grenouille-mecanique": {
-    "statut": "a_relire",
-    "empreinte": "86f946f7",
-    "question": "« Se téléporte symétriquement au pion attaqué » : interprétation retenue (choix par défaut annoncé) : après chacune de ses attaques contre un pion ou un Empereur, il passe sur la case opposée, de l'autre côté de sa cible (symétrique par rapport à elle), si cette case est libre ; sinon il reste en place. Il le fait même si la cible est morte de l'attaque, et jamais après l'attaque d'un bâtiment de la rangée.",
+    "statut": "effet_special",
+    "empreinte": "5bc6e847",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "apres_attaque",
         "effets": [
           {
-            "brique": "teleporter",
-            "cible": "soi",
-            "destination": "oppose_a_la_cible"
+            "brique": "special",
+            "gestionnaire": "renanda-grenouille-mecanique",
+            "resume": "Téléporte sa cible sur la case symétrique, de l'autre côté de ce pion ; échange de places si la case est occupée ou hors du plateau."
           }
         ]
       }
-    ]
+    ],
+    "question": "Interprétation retenue (texte et note de l'atelier) : la case d'arrivée est la symétrique de la cible par rapport à l'Homme de fer. Si un pion l'occupe, la cible et lui échangent leurs places ; si elle est hors du plateau ou détruite, la cible échange sa place avec l'Homme de fer. Rien si la cible est morte, Ancrée (adverse) ou large, ni après l'attaque d'un bâtiment. Est-ce bien cela ?"
   },
   "renanda-ecureuil-mecanique": {
     "statut": "a_relire",
@@ -770,8 +772,8 @@
     ]
   },
   "renanda-surchauffe": {
-    "statut": "traduite",
-    "empreinte": "88bf9610",
+    "statut": "a_relire",
+    "empreinte": "3ebe2d5a",
     "mots_cles": [],
     "capacites": [
       {
@@ -784,19 +786,16 @@
               "objet": "pion",
               "camp": "tous"
             },
-            "valeur": {
-              "compteur": "x_choisi"
-            },
+            "valeur": 5,
             "zone_autour": {
               "zone": "adjacent",
-              "condition": {
-                "x_min": 5
-              }
+              "objet": "pion"
             }
           }
         ]
       }
-    ]
+    ],
+    "question": "« Inflige 5 dégâts à un pion et 4 cases autour ; n'inflige des dégâts qu'aux pions » : interprétation retenue, 5 dégâts au pion visé et à chaque pion des 4 cases adjacentes (alliés compris), jamais à un Empereur. Est-ce bien cela ?"
   },
   "renanda-abordage": {
     "statut": "a_relire",
@@ -847,36 +846,6 @@
       }
     ]
   },
-  "renanda-chaudiere-centrale": {
-    "statut": "a_relire",
-    "empreinte": "1935a6c5",
-    "question": "Interprétation retenue : l'adversaire perd 1 $ et vous gagnez 1 $ ; s'il n'a aucun dollar, l'actif ne peut pas être utilisé. Est-ce bien cela ?",
-    "mots_cles": [],
-    "capacites": [
-      {
-        "declencheur": "debut_tour",
-        "effets": [
-          {
-            "brique": "gagner",
-            "ressource": "dollars",
-            "valeur": {
-              "compteur": "niveau_batiment"
-            }
-          }
-        ]
-      },
-      {
-        "declencheur": "actif",
-        "effets": [
-          {
-            "brique": "voler",
-            "ressource": "dollars",
-            "valeur": 1
-          }
-        ]
-      }
-    ]
-  },
   "renanda-port-franc": {
     "statut": "traduite",
     "empreinte": "21baa443",
@@ -913,9 +882,8 @@
     ]
   },
   "renanda-phare-des-naufrageurs": {
-    "statut": "a_relire",
-    "empreinte": "841dbbf7",
-    "question": "Un pion Camouflé ne peut pas être ciblé par les actifs adverses : l'actif du Phare ne pourrait donc jamais retirer Camouflage. Interprétation retenue : cet actif peut viser un pion Camouflé, et le pion perd Camouflage définitivement (jusqu'à ce qu'un effet le lui rende).",
+    "statut": "traduite",
+    "empreinte": "2e9a1f6b",
     "mots_cles": [],
     "capacites": [
       {
@@ -924,13 +892,18 @@
           {
             "brique": "gagner",
             "ressource": "faveur",
-            "deck": [
-              "renanda",
-              "khim_tay"
-            ],
             "valeur": {
               "compteur": "niveau_batiment"
-            }
+            },
+            "deck": "renanda"
+          },
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "khim_tay"
           }
         ]
       },
@@ -938,30 +911,18 @@
         "declencheur": "actif",
         "effets": [
           {
-            "brique": "attirer",
-            "cible": {
-              "qui": "choix",
-              "objet": "pion",
-              "camp": "adverse",
-              "zone": "colonne_batiment"
-            },
-            "cases": 2,
-            "vers": "soi"
-          },
-          {
-            "brique": "retirer_mot_cle",
-            "cible": {
-              "qui": "cible_precedente"
-            },
-            "mot_cle": "Camouflage"
+            "brique": "defausser",
+            "joueur": "tous",
+            "nombre": 2,
+            "depuis": "deck"
           }
         ]
       }
     ]
   },
   "renanda-cale-des-pestiferes": {
-    "statut": "traduite",
-    "empreinte": "d6fc7870",
+    "statut": "a_relire",
+    "empreinte": "7d383eb1",
     "mots_cles": [],
     "capacites": [
       {
@@ -970,27 +931,37 @@
           {
             "brique": "gagner",
             "ressource": "faveur",
-            "deck": [
-              "renanda",
-              "hera"
-            ],
             "valeur": {
               "compteur": "niveau_batiment"
-            }
+            },
+            "deck": "renanda"
+          },
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "hera"
           }
         ]
       },
       {
-        "declencheur": "actif",
+        "declencheur": "aura",
         "effets": [
           {
-            "brique": "limite_deplacements",
-            "valeur": 6,
-            "duree": "ce_tour"
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie"
+            },
+            "deplacement": 1
           }
         ]
       }
-    ]
+    ],
+    "question": "« Augmente votre nombre de déplacement maximum par pion de 1 » : interprétation retenue, chacun de vos pions se déplace d'une case de plus (pas un pion de plus déplacé par tour). Est-ce bien cela ?"
   },
   "renanda-meerymah-tueuse-de-dieu": {
     "statut": "a_relire",
@@ -1093,10 +1064,10 @@
     ]
   },
   "renanda-archiviste-chrono": {
-    "statut": "traduite",
-    "empreinte": "df8e3535",
-    "question": "Quand les 30 dégâts s'appliquent-ils ?",
+    "statut": "a_relire",
+    "empreinte": "3e99777e",
     "mots_cles": [
+      "Ancré",
       "Blindé"
     ],
     "capacites": [
@@ -1104,20 +1075,13 @@
         "declencheur": "aura",
         "effets": [
           {
-            "brique": "degats_continus",
-            "cible": {
-              "qui": "tous",
-              "objet": "pion",
-              "camp": "adverse",
-              "zone": "adjacent"
-            },
+            "brique": "degats_poussee_contre",
             "valeur": 30
           }
-        ],
-        "note": "Pions seulement : les Empereurs adverses ne sont pas touchés (un effet ne vise un Empereur que s'il le dit). Un Bouclier absorbe la première instance, la suivante s'applique aussitôt."
+        ]
       }
     ],
-    "reponse": "Réponse de Julian du 12/12/2026 : les 30 dégâts s'appliquent dès qu'un pion adverse se trouve à côté (4 cases en croix), en continu : à la pose du Piston, quand un pion adverse arrive à côté (déplacement, pose, déplacement forcé)."
+    "question": "« Les pions poussés sur le Gouffre de la mer subissent 30 dégâts » : interprétation retenue, un pion repoussé qui bute contre le Gouffre (poussée bloquée) subit 30 dégâts au lieu des dégâts ordinaires de la poussée bloquée ; le Gouffre, lui, subit les dégâts ordinaires du pion qui l'arrête. Est-ce bien cela ?"
   },
   "renanda-leviathan-d-acier": {
     "statut": "traduite",
@@ -1322,9 +1286,8 @@
     ]
   },
   "renanda-horloge-du-monde": {
-    "statut": "a_relire",
-    "empreinte": "31a10bb0",
-    "question": "Interprétation retenue : tant que La Bourde est en jeu, vous pouvez utiliser jusqu'à trois actifs de bâtiment par tour (au lieu d'un), chaque bâtiment une seule fois.",
+    "statut": "traduite",
+    "empreinte": "64f68b01",
     "mots_cles": [],
     "capacites": [
       {
@@ -1340,11 +1303,17 @@
         ]
       },
       {
-        "declencheur": "aura",
+        "declencheur": "actif",
         "effets": [
           {
-            "brique": "limite_actifs",
-            "batiments": 3
+            "brique": "infliger",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion_ou_empereur",
+              "camp": "adverse",
+              "zone": "moitie_alliee"
+            },
+            "valeur": 2
           }
         ]
       }
@@ -1369,8 +1338,10 @@
   },
   "renanda-tour-a-vapeur": {
     "statut": "traduite",
-    "empreinte": "0469a391",
-    "mots_cles": [],
+    "empreinte": "65c6c07b",
+    "mots_cles": [
+      "Ancré"
+    ],
     "capacites": [
       {
         "declencheur": "apres_attaque",
@@ -1410,5 +1381,244 @@
         ]
       }
     ]
+  },
+  "renanda-baie-des-epices": {
+    "statut": "traduite",
+    "empreinte": "b05886da",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "renanda"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "cout": {
+          "dollars": 3
+        },
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "type": "Automate"
+              }
+            },
+            "atk": 1
+          }
+        ]
+      }
+    ]
+  },
+  "renanda-champ-de-mines": {
+    "statut": "traduite",
+    "empreinte": "f839b9ae",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "poser_piege",
+            "piege": "bombe",
+            "nombre": 3,
+            "ou": "plateau"
+          }
+        ]
+      }
+    ]
+  },
+  "renanda-homme-de-science": {
+    "statut": "a_relire",
+    "empreinte": "2d71057e",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "piege_declenche",
+        "condition": {
+          "piege": "bombe",
+          "pion_adverse": true
+        },
+        "effets": [
+          {
+            "brique": "piocher",
+            "nombre": 1,
+            "deck": "choix"
+          }
+        ]
+      }
+    ],
+    "question": "Interprétation retenue : chaque piège Bombe déclenché par un pion adverse, quel que soit le joueur qui l'a posé. Est-ce bien cela ?"
+  },
+  "renanda-ingenieur-en-chef": {
+    "statut": "a_relire",
+    "empreinte": "f59d3dfc",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "type": "Automate"
+              }
+            },
+            "atk": 1
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "reprendre_en_main",
+            "source": "cimetiere",
+            "filtre": {
+              "categorie": "Pion",
+              "type": "Automate"
+            }
+          }
+        ]
+      }
+    ],
+    "question": "« Pioche un Automate dans votre cimetière » : interprétation retenue, vous choisissez un pion Automate de votre cimetière et le reprenez en main. Les deux actifs : un seul par tour, au choix."
+  },
+  "renanda-oracle-mecanique": {
+    "statut": "a_relire",
+    "empreinte": "249b1067",
+    "mots_cles": [
+      "Voyance",
+      "Bouclier"
+    ],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "teleporter",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion_ou_empereur",
+              "camp": "tous"
+            },
+            "destination": "case_precedente"
+          }
+        ]
+      }
+    ],
+    "question": "« Téléporte sur la case précédente » : interprétation retenue, la case que le pion (ou l'Empereur) occupait avant son dernier changement de case (déplacement, poussée, échange, téléportation), s'il l'a déjà quittée et si elle est libre ; sinon rien. N'importe quel pion ou Empereur, allié ou adverse. Le texte disait « Vision » : c'est Voyance."
+  },
+  "renanda-prototype-n-14": {
+    "statut": "a_relire",
+    "empreinte": "2f45c1f0",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "fin_tour",
+        "effets": [
+          {
+            "brique": "compter",
+            "valeur": 1
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "infliger",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "adverse",
+              "zone": "adjacent"
+            },
+            "valeur": {
+              "compteur": "compte_soi"
+            }
+          },
+          {
+            "brique": "sacrifier",
+            "cible": "soi"
+          }
+        ]
+      }
+    ],
+    "question": "« À chaque fin de tour, compte 1 » : interprétation retenue, à la fin de chacun de vos tours (pas ceux de l'adversaire) ; l'actif inflige 1 dégât par tour compté à un pion adverse adjacent, puis le Prototype est sacrifié. Est-ce bien cela ?"
+  },
+  "renanda-tamponneuse": {
+    "statut": "a_relire",
+    "empreinte": "b97865bf",
+    "mots_cles": [
+      "Vol",
+      "Rapide",
+      "Bouclier"
+    ],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "repousser",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "tous",
+              "zone": "adjacent"
+            },
+            "cases": 2,
+            "direction": "loin_de_source"
+          }
+        ]
+      }
+    ],
+    "question": "« Tous les pions adjacents » : interprétation retenue, les pions des deux camps (Ancrés adverses exceptés), pas les Empereurs ; chacun subit les dégâts de la poussée bloquée s'il bute. Faut-il ne repousser que les pions adverses, ou aussi les Empereurs ?"
+  },
+  "renanda-vizius-dieu-serpent": {
+    "statut": "a_relire",
+    "empreinte": "1b32f26b",
+    "mots_cles": [
+      "Double attaque"
+    ],
+    "capacites": [
+      {
+        "declencheur": "apres_attaque",
+        "effets": [
+          {
+            "brique": "repousser",
+            "cible": {
+              "qui": "cible_attaque",
+              "objet": "pion_ou_empereur"
+            },
+            "cases": 3,
+            "direction": "loin_de_source"
+          },
+          {
+            "brique": "avancer",
+            "cible": "soi",
+            "cases": 3,
+            "vers": "cible_attaque"
+          }
+        ]
+      }
+    ],
+    "question": "« Ses attaques repoussent de 3 puis vous attire de trois » : interprétation retenue, après chaque attaque, la cible est repoussée de 3 cases, puis Vizius avance de 3 cases vers elle (comme le Traqueur de la meute). Est-ce bien cela ?"
   }
 }

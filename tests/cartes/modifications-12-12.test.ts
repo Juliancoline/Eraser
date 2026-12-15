@@ -45,7 +45,7 @@ describe('Pioche et Voyance en mode « un deck par joueur » (règle du 12/12/20
     expect(cartesAPiocher(e, 0)).toBe(1);
     poser(e, 'khim-tay-oracle-de-l-empire', 0, 0, 1); // Voyance
     expect(cartesAPiocher(e, 0)).toBe(3);
-    poserBatiment(e, 'khim-tay-bibliotheque-interdite', 0, 1); // Voyance aussi
+    poser(e, 'khim-tay-anemos', 0, 1, 1); // Voyance aussi
     expect(cartesAPiocher(e, 0)).toBe(4);
     fixerDeck(e, 0, ['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-archer', 'khim-tay-mur', 'hera-guerrier', 'hera-archer']);
     e = jouer(e, { type: 'piocher', joueur: 0 });
@@ -178,8 +178,8 @@ describe('Cartes qui cherchent dans le deck', () => {
     expect(mainDe(e, 0)).toEqual(['hera-zajaex-us']); // une seule épique Héra : il prend ce qu'il trouve
   });
 
-  it('renanda-savoir-multiple (Polythéiste) : piochez la première carte de chaque divinité de votre deck', () => {
-    expect(modele('renanda-savoir-multiple')).toMatchObject({ nom: 'Polythéiste', coutFaveurs: { filitus: 2, khim_tay: 2, renanda: 2 } });
+  it('renanda-savoir-multiple (Polythéiste) : piochez 1 carte de chaque divinité de votre deck (la première de chacune)', () => {
+    expect(modele('renanda-savoir-multiple')).toMatchObject({ nom: 'Polythéiste', coutFaveurs: { filitus: 1, khim_tay: 1, renanda: 1 } });
     let e = positionConstruite('jeu');
     fixerDeck(e, 0, ['universelles-mercenaire', 'hera-guerrier', 'hera-archer', 'khim-tay-chevalier', 'filitus-archer']);
     e = jouerCarte(e, 'renanda-savoir-multiple');
@@ -204,14 +204,17 @@ describe('Cartes qui cherchent dans le deck', () => {
     expect(mainDe(e, 0)).toEqual(['khim-tay-temple-de-khim-tay']);
   });
 
-  it('filitus-maison-des-batisseurs (Belleville) : produit des PO ; actif, payez 3 PO pour piocher le premier bâtiment de votre deck', () => {
+  it('filitus-maison-des-batisseurs (Belleville) : produit des faveurs Filitus ; actif, payez 3 faveurs Filitus pour piocher le premier bâtiment de votre deck', () => {
     let e = positionConstruite('actifs');
     const b = poserBatiment(e, 'filitus-maison-des-batisseurs', 0, 2);
     fixerDeck(e, 0, ['filitus-chevalier', 'filitus-puits-benit']);
-    e.joueurs[0].dollars = 3;
+    e.joueurs[0].faveurs.filitus = 2;
+    expect(raisonNePeutPasActiver(e, b.uid, 0)).toBe('Ressources insuffisantes.');
+    e.joueurs[0].faveurs.filitus = 3;
     e = activer(e, b.uid);
-    expect(e.joueurs[0].dollars).toBe(0);
+    expect(e.joueurs[0].faveurs.filitus).toBe(0);
     expect(mainDe(e, 0)).toEqual(['filitus-puits-benit']);
+    expect(deckDe(e, 0)).toEqual(['filitus-chevalier']);
   });
 
   it('filitus-reconstruction : détruisez un de vos bâtiments, puis posez gratuitement le premier bâtiment de votre deck', () => {
@@ -225,14 +228,16 @@ describe('Cartes qui cherchent dans le deck', () => {
     expect(deckDe(e, 0)).toEqual(['filitus-chevalier']);
   });
 
-  it('hera-ossuaire-d-hera (Portail de Rasdanar) : actif, 8 faveurs Héra pour poser gratuitement le premier pion de votre deck', () => {
+  it('hera-ossuaire-d-hera (Plaine de la Victoire) : produit des faveurs Filitus ; actif, 5 faveurs Filitus pour invoquer gratuitement le premier pion de votre deck', () => {
     let e = positionConstruite('actifs');
     const b = poserBatiment(e, 'hera-ossuaire-d-hera', 0, 2);
     fixerDeck(e, 0, ['hera-edit-d-hera', 'hera-guerrier']); // un sort, puis un pion
-    e.joueurs[0].faveurs.hera = 8;
+    e.joueurs[0].faveurs.filitus = 4;
+    expect(raisonNePeutPasActiver(e, b.uid, 0)).toBe('Ressources insuffisantes.');
+    e.joueurs[0].faveurs.filitus = 5;
     e = activer(e, b.uid);
     e = choisir(e, option(e, { case: { x: 5, y: 1 } }));
-    expect(e.joueurs[0].faveurs.hera).toBe(0);
+    expect(e.joueurs[0].faveurs.filitus).toBe(0);
     expect(e.pions.find((p) => p.modele === 'hera-guerrier')).toMatchObject({ x: 5, y: 1, proprietaire: 0 });
     expect(deckDe(e, 0)).toEqual(['hera-edit-d-hera']);
   });
@@ -305,12 +310,16 @@ describe('Faveurs de la divinité de votre choix', () => {
     expect(e.joueurs[0].faveurs).toEqual({ ...sansFaveurs(), khim_tay: 1 });
   });
 
-  it('khim-tay-temple-de-khim-tay : produit des faveurs Khim Tay ; actif, 1 faveur de la divinité de votre choix', () => {
+  it('khim-tay-temple-de-khim-tay (Antiquaire) : produit des PO ; actif, payez 2 PO pour piocher 1 carte', () => {
     let e = positionConstruite('actifs');
     const b = poserBatiment(e, 'khim-tay-temple-de-khim-tay', 0, 2);
+    fixerDeck(e, 0, ['khim-tay-chevalier', 'khim-tay-guerrier']);
+    e.joueurs[0].dollars = 1;
+    expect(raisonNePeutPasActiver(e, b.uid, 0)).toBe('Ressources insuffisantes.');
+    e.joueurs[0].dollars = 2;
     e = activer(e, b.uid);
-    e = choisir(e, option(e, { deck: 'filitus' }));
-    expect(e.joueurs[0].faveurs).toEqual({ ...sansFaveurs(), filitus: 1 });
+    expect(e.joueurs[0].dollars).toBe(0);
+    expect(mainDe(e, 0)).toEqual(['khim-tay-chevalier']);
   });
 
   it('khim-tay-douaniere-de-naa-dry (Kal\'Go) : actif, 1 faveur de la divinité de votre choix ; autre actif, +1 ATK et +1 PV à un allié aléatoire', () => {
@@ -321,25 +330,21 @@ describe('Faveurs de la divinité de votre choix', () => {
     expect(e.joueurs[0].faveurs).toEqual({ ...sansFaveurs(), hera: 1 });
   });
 
-  it('filitus-puits-benit (Temple des Dix) : actif, payez 1, 2 ou 3 faveurs Filitus pour autant de faveurs de votre choix', () => {
+  it('filitus-puits-benit (Temple des Dix) : produit des faveurs Filitus ; actif, gagnez 1 faveur Filitus', () => {
     let e = positionConstruite('actifs');
     const b = poserBatiment(e, 'filitus-puits-benit', 0, 2);
-    e.joueurs[0].faveurs.filitus = 5;
     e = activer(e, b.uid);
-    e = choisir(e, option(e, { nombre: 3 }));
-    e = choisir(e, option(e, { deck: 'renanda' }));
-    expect(e.joueurs[0].faveurs).toEqual({ ...sansFaveurs(), filitus: 2, renanda: 3 });
+    expect(e.joueurs[0].faveurs).toEqual({ ...sansFaveurs(), filitus: 1 });
   });
 
-  it('hera-autel-du-sacrifice : produit 1 / 2 / 3 PO ; actif, 1 dégât à un de vos Empereurs pour 2 faveurs de votre choix', () => {
+  it('hera-autel-du-sacrifice : produit des faveurs Héra ; actif, 1 dégât à un de vos Empereurs pour 2 faveurs Héra', () => {
     let e = positionConstruite('actifs');
     const b = poserBatiment(e, 'hera-autel-du-sacrifice', 0, 2);
     const emp = poser(e, 'empereur', 0, 3, 0, 'vrai');
     e = activer(e, b.uid);
     if (e.decision?.options.some((o) => 'pion' in o)) e = choisir(e, option(e, { pion: emp.uid }));
-    e = choisir(e, option(e, { deck: 'khim_tay' }));
     expect(pion(e, emp.uid)!.pv).toBe(emp.pv - 1);
-    expect(e.joueurs[0].faveurs).toEqual({ ...sansFaveurs(), khim_tay: 2 });
+    expect(e.joueurs[0].faveurs).toEqual({ ...sansFaveurs(), hera: 2 });
   });
 
   it('filitus-reliquaire-vivant (Constante Desäng) : 1 faveur de chaque divinité ; actif, 1 à 4 faveurs aléatoires de chacune des 4 divinités', () => {
@@ -366,26 +371,30 @@ describe('Faveurs de la divinité de votre choix', () => {
   });
 });
 
-describe('Production des anciens bâtiments à Prière : 1 / 2 / 3 PO', () => {
+describe('Production des anciens bâtiments à Prière (PO, ou faveurs depuis le 15/12/2026)', () => {
   it.each([
-    ['filitus-remparts-de-la-cite'], ['hera-autel-du-sacrifice'], ['khim-tay-comptoir-des-augures'], ['renanda-salle-des-machines'],
-  ])('%s : au début de votre tour, gagnez 1 / 2 / 3 PO (plus de Prière)', (id) => {
+    ['filitus-remparts-de-la-cite', 'dollars'], ['hera-autel-du-sacrifice', 'hera'], ['khim-tay-comptoir-des-augures', 'khim_tay'],
+    ['renanda-salle-des-machines', 'renanda'],
+  ] as const)('%s : au début de votre tour, gagnez 1 / 2 / 3 (%s)', (id, ressource) => {
     let e = positionConstruite('jeu');
     poser(e, 'empereur', 0, 3, 0, 'vrai'); poser(e, 'empereur', 1, 3, 7, 'vrai');
     poserBatiment(e, id, 0, 2, 2);
     e = avancer(e, 'jeu', 1);
-    const avant = { po: e.joueurs[0].dollars };
+    const lire = (x: Etat) => (ressource === 'dollars' ? x.joueurs[0].dollars : x.joueurs[0].faveurs[ressource]);
+    const avant = lire(e);
     e = avancer(e, 'jeu', 0);
-    expect(e.joueurs[0].dollars - avant.po).toBe(e.options.gainParTour + 2);
+    // Niveau 2 : 2 de production (plus le gain de PO du début du tour).
+    expect(lire(e) - avant - (ressource === 'dollars' ? e.options.gainParTour : 0)).toBe(2);
   });
 
-  it('filitus-remparts-de-la-cite : soigne aussi vos bâtiments de 2 PV au début du tour', () => {
-    let e = positionConstruite('jeu');
-    poser(e, 'empereur', 0, 3, 0, 'vrai'); poser(e, 'empereur', 1, 3, 7, 'vrai');
-    const b = poserBatiment(e, 'filitus-remparts-de-la-cite', 0, 2);
-    b.pv -= 3;
-    e = avancer(avancer(e, 'jeu', 1), 'jeu', 0);
-    expect(e.batiments.find((x) => x.uid === b.uid)!.pv).toBe(b.pvMax - 1);
+  it('filitus-remparts-de-la-cite : vos Engins de siège de la colonne de ce bâtiment ont +2 ATK', () => {
+    const e = positionConstruite('jeu');
+    poserBatiment(e, 'filitus-remparts-de-la-cite', 0, 2);
+    const dedans = poser(e, 'universelles-catapulte', 0, 2, 1); // Engin de siège, 2 ATK
+    const ailleurs = poser(e, 'universelles-catapulte', 0, 4, 1);
+    const autre = poser(e, TEMOIN, 0, 2, 3); // pas un Engin de siège
+    const adverse = poser(e, 'universelles-catapulte', 1, 2, 6);
+    expect([dedans, ailleurs, autre, adverse].map((p) => pion(e, p.uid)!.atk)).toEqual([4, 2, 2, 2]);
   });
 
   it('khim-tay-comptoir-des-augures (Cité des exilés) : actif, défaussez 1 carte pour piocher 1 carte', () => {
@@ -422,18 +431,25 @@ describe('Autres cartes modifiées', () => {
     expect(e.pions.find((p) => p.modele === 'jeton-engeance')).toMatchObject({ x: 2, y: 1, proprietaire: 0 });
   });
 
-  it('hera-gibet-des-rois (Cité de Sang) : actif, 5 dégâts à un pion ou Empereur de la colonne de ce bâtiment', () => {
+  it('hera-gibet-des-rois (Cité de Sang) : produit des faveurs Héra ; actif, 5 dégâts au premier pion ou Empereur de la colonne de ce bâtiment', () => {
     let e = positionConstruite('actifs');
     const b = poserBatiment(e, 'hera-gibet-des-rois', 0, 2);
     const devant = poser(e, TEMOIN, 1, 2, 3);
     fixerStats(e, devant, { pv: 9 });
     const loin = poser(e, 'empereur', 1, 2, 7, 'faux');
     fixerStats(e, loin, { pv: 9 });
-    poser(e, TEMOIN, 1, 3, 5); // autre colonne : pas une cible
+    poser(e, TEMOIN, 1, 3, 1); // autre colonne : pas une cible
+    const avant = structuredClone(e);
     e = activer(e, b.uid);
-    expect(e.decision!.options).toHaveLength(2);
-    e = choisir(e, option(e, { pion: loin.uid }));
-    expect(pion(e, loin.uid)!.pv).toBe(loin.pv - 5);
+    expect(e.decision).toBeNull(); // pas de choix : le premier de la colonne
+    expect(pion(e, devant.uid)!.pv).toBe(4);
+    expect(pion(e, loin.uid)!.pv).toBe(9);
+    // Le premier de la colonne, même allié.
+    const allie = poser(avant, TEMOIN, 0, 2, 1);
+    fixerStats(avant, allie, { pv: 9 });
+    e = activer(avant, b.uid);
+    expect(pion(e, allie.uid)!.pv).toBe(4);
+    expect(pion(e, devant.uid)!.pv).toBe(9);
   });
 
   it('renanda-errol-capitaine-du-leviathan (Désespoir) : 10 ATK, 10 PV, immobile ; son propriétaire gagne au début de son deuxième prochain tour', () => {

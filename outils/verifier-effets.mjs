@@ -16,7 +16,7 @@ const args = new Set(process.argv.slice(2));
 
 // Fichiers de cartes : les 4 decks, les universelles, les cartes Récompense (obtenues par une quête) et les Empereurs
 // (une carte par deck construit, qui donne ses statistiques et ses capacités aux deux Empereurs du joueur).
-const DECKS = ['khim-tay', 'hera', 'filitus', 'renanda', 'universelles', 'recompenses', 'empereurs'];
+const DECKS = ['khim-tay', 'hera', 'filitus', 'renanda', 'universelles', 'recompenses', 'empereurs', 'jetons'];
 const catalogue = lire('data/effets/catalogue.json');
 const jetons = new Set(lire('data/cartes/jetons.json').map((j) => j.id));
 const SELECTEURS = new Set(['cible', 'a', 'b', 'de', 'vers', 'source', 'cases', 'ou', 'destination', 'quoi']);
@@ -161,10 +161,11 @@ for (const [id, t] of traductions) {
   if (!specials.length && t.statut === 'effet_special') erreurs.push(`${id} : statut « effet_special » sans brique special`);
   for (const s of specials) if (s.gestionnaire !== id) erreurs.push(`${id} : le gestionnaire doit s'appeler « ${id} »`);
   if (t.statut === 'a_relire' && !t.question) erreurs.push(`${id} : « a_relire » sans question`);
-  if (!(t.mots_cles?.length) && !(t.capacites?.length) && !/^Aucun effet/.test(carte.effet)) erreurs.push(`${id} : ni mot-clé ni capacité`);
+  if (!(t.mots_cles?.length) && !(t.capacites?.length) && !/^Aucun effet/.test(carte.effet ?? '')) erreurs.push(`${id} : ni mot-clé ni capacité`);
   if (t.empreinte && t.empreinte !== empreinte(carte.effet)) avertissements.push(`${id} : le texte de la carte a changé depuis la traduction, à revoir`);
 }
-for (const id of cartes.keys()) if (!traductions.has(id)) erreurs.push(`${id} : pas encore traduite`);
+// Un jeton n'a besoin d'une traduction que s'il a un effet écrit (15/12/2026 : Zal'Dry, Tombe) ; ses mots-clés sont dans jetons.json.
+for (const [id, c] of cartes) if (!traductions.has(id) && !(c.fichier === 'jetons' && !c.effet)) erreurs.push(`${id} : pas encore traduite`);
 
 // ---------------------------------------------------------------- quêtes
 // data/quetes.json : le jeu ignore une quête qu'il ne sait pas suivre ; on le signale ici.
@@ -205,7 +206,7 @@ if (args.has('--empreintes')) {
 }
 
 // ---------------------------------------------------------------- rapport
-const NOMS_DECKS = { 'khim-tay': 'Khim Tay', hera: 'Héra', filitus: 'Filitus', renanda: 'Renanda', universelles: 'Universelles', recompenses: 'Récompenses', empereurs: 'Empereurs' };
+const NOMS_DECKS = { 'khim-tay': 'Khim Tay', hera: 'Héra', filitus: 'Filitus', renanda: 'Renanda', universelles: 'Universelles', recompenses: 'Récompenses', empereurs: 'Empereurs', jetons: 'Jetons' };
 const LIBELLES = { traduite: 'Traduites', a_relire: 'À relire', effet_special: 'Effets spéciaux' };
 
 if (args.has('--rapport')) {
@@ -287,7 +288,8 @@ if (args.has('--rapport')) {
 const compte = (s) => [...traductions.values()].filter((t) => t.statut === s).length;
 const nRecompenses = [...cartes.values()].filter((c) => c.fichier === 'recompenses').length;
 const nEmpereurs = [...cartes.values()].filter((c) => c.fichier === 'empereurs').length;
-console.log(`${cartes.size - nRecompenses - nEmpereurs} cartes, ${nRecompenses} récompenses et ${nEmpereurs} Empereur${nEmpereurs > 1 ? 's' : ''}, ${traductions.size} traduites : ${compte('traduite')} sans ambiguïté, ${compte('a_relire')} à relire, ${compte('effet_special')} avec effet spécial.`);
+const nJetons = [...cartes.values()].filter((c) => c.fichier === 'jetons').length;
+console.log(`${cartes.size - nRecompenses - nEmpereurs - nJetons} cartes, ${nRecompenses} récompenses, ${nEmpereurs} Empereur${nEmpereurs > 1 ? 's' : ''} et ${nJetons} jetons, ${traductions.size} traduites : ${compte('traduite')} sans ambiguïté, ${compte('a_relire')} à relire, ${compte('effet_special')} avec effet spécial.`);
 for (const a of avertissements) console.log(`Avertissement : ${a}`);
 for (const e of erreurs) console.log(`Erreur : ${e}`);
 process.exit(erreurs.filter((e) => !e.endsWith('pas encore traduite')).length || (args.has('--strict') && erreurs.length) ? 1 : 0);

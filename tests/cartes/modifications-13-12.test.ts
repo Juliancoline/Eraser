@@ -7,7 +7,10 @@ import { recalculer as recalculerEtat, tailleMainMaxDe } from '../../src/moteur/
 import { appliquer, cartesAPiocher, casesDePose, ciblesPossibles, deplacementsPossibles, raisonNePeutPasAttaquer } from '../../src/moteur/partie.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Etat, IdJoueur } from '../../src/moteur/types.ts';
-import { appliquerEffets, choisir, donnerCarte, fixerStats, jouer, option, pion, poser, positionVide, TEMOIN } from '../aide.ts';
+import { sansFauxEmpereur } from '../../src/moteur/effets.ts';
+import {
+  appliquerEffets, choisir, decksDesTests, donnerCarte, fixerStats, jouer, nouvellePartie, option, pion, poser, positionVide, TEMOIN,
+} from '../aide.ts';
 
 const refus = (e: Etat, a: Action) => expect(() => appliquer(e, a)).toThrow(ErreurRegle);
 const activer = (e: Etat, source: string, capacite = 0): Etat => jouer(e, { type: 'activer', joueur: 0, source, capacite });
@@ -117,10 +120,10 @@ describe('Cartes nouvelles du 13/12/2026', () => {
     expect(cases).not.toContainEqual({ x: 6, y: 5 });
   });
 
-  it('renanda-tour-a-vapeur (Tour à vapeur) : après avoir attaqué, repousse ou attire sa cible de 1 case, au choix', () => {
+  it('renanda-tour-a-vapeur (Tour à vapeur) : Ancré ; après avoir attaqué, repousse ou attire sa cible de 1 case, au choix', () => {
     const depart = positionVide('combat');
     const tour = poser(depart, 'renanda-tour-a-vapeur', 0, 3, 2);
-    expect(tour).toMatchObject({ atk: 1, pv: 5 });
+    expect(tour).toMatchObject({ atk: 1, pv: 5, motsCles: ['Ancré'] });
     expect(tour.types).toContain('Pion bâtiment');
     const cible = poser(depart, TEMOIN, 1, 3, 5);
     fixerStats(depart, cible, { pv: 9 });
@@ -162,32 +165,49 @@ describe('Empereurs du 13/12/2026', () => {
     expect(pion(e, adverse.uid)!.motsCles).not.toContain('Rapide');
   });
 
-  it('empereur-eraserias-createur-de-monde (Eraserias) : Blindé, Ancré, immobile ; à 100 PV, 100 dégâts à tous les autres pions et aux Empereurs adverses', () => {
+  it('empereur-eraserias-createur-de-monde (Eraserias) : Ancré, immobile, n\'attaque pas ; à 50 PV, 100 dégâts à tous les autres pions et aux Empereurs adverses', () => {
     let e = positionVide('combat');
     const era = empereur(e, 0, 'empereur-eraserias-createur-de-monde', 3, 1, 'vrai');
-    const sienFaux = poser(e, 'empereur', 0, 6, 1, 'faux');
-    expect(era).toMatchObject({ atk: 0, pv: 20 });
-    expect(era.motsCles).toEqual(expect.arrayContaining(['Blindé', 'Ancré']));
+    expect(era).toMatchObject({ atk: 0, pv: 10 });
+    expect(era.motsCles).toContain('Ancré');
     expect(deplacementsPossibles(e, era.uid)).toEqual([]);
     expect(raisonNePeutPasAttaquer(e, pion(e, era.uid)!)).not.toBeNull();
     const allie = poser(e, TEMOIN, 0, 0, 2);
     const ennemi = poser(e, TEMOIN, 1, 5, 5);
     e.options.empereur = null;
     const fauxAdverse = poser(e, 'empereur', 1, 7, 7, 'faux');
-    // 99 PV : rien.
-    e = appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: 'soi', pv: 79 }], pion(e, era.uid)!).etat;
+    // 49 PV : rien.
+    e = appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: 'soi', pv: 39 }], pion(e, era.uid)!).etat;
+    expect(pion(e, era.uid)!.pv).toBe(49);
     expect(pion(e, ennemi.uid)).toBeDefined();
-    // 100 PV : le cataclysme.
+    // 50 PV : le cataclysme, ses propres pions compris ; il est épargné.
     e = appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: 'soi', pv: 1 }], pion(e, era.uid)!).etat;
     expect(pion(e, allie.uid)).toBeUndefined();
     expect(pion(e, ennemi.uid)).toBeUndefined();
     expect(pion(e, fauxAdverse.uid)).toBeUndefined();
-    expect(pion(e, sienFaux.uid)).toBeDefined(); // ses propres Empereurs sont épargnés
-    expect(pion(e, era.uid)!.pv).toBe(100);
+    expect(pion(e, era.uid)!.pv).toBe(50);
     // Une seule fois : un pion posé ensuite ne subit rien.
     const nouveau = poser(e, TEMOIN, 1, 2, 5);
     e = appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: 'soi', pv: 1 }], pion(e, era.uid)!).etat;
     expect(pion(e, nouveau.uid)).toBeDefined();
+  });
+
+  it('empereur-eraserias-createur-de-monde (Eraserias) : pas de Faux-Empereur, son joueur ne place que le vrai ; l\'éliminer fait gagner', () => {
+    const decks = decksDesTests();
+    decks[0] = { ...decks[0], empereur: 'empereur-eraserias-createur-de-monde' };
+    let e = nouvellePartie(1, { decksConstruits: decks, empereur: null });
+    expect(sansFauxEmpereur(e, 0)).toBe(true);
+    expect(sansFauxEmpereur(e, 1)).toBe(false);
+    e = jouer(e, { type: 'placer_empereurs', joueur: 0, vrai: { x: 3, y: 0 } });
+    expect(e.pions.filter((p) => p.proprietaire === 0 && p.empereur)).toEqual([expect.objectContaining({ x: 3, y: 0, empereur: 'vrai', pv: 10 })]);
+    // L'adversaire, lui, doit placer ses deux Empereurs.
+    refus(e, { type: 'placer_empereurs', joueur: 1, vrai: { x: 3, y: 7 } });
+    e = jouer(e, { type: 'placer_empereurs', joueur: 1, vrai: { x: 3, y: 7 }, faux: { x: 4, y: 7 } });
+    expect(e.pions.filter((p) => p.proprietaire === 1 && p.empereur)).toHaveLength(2);
+    // La case d'un Faux-Empereur donnée pour Eraserias est ignorée.
+    let f = nouvellePartie(1, { decksConstruits: decks, empereur: null });
+    f = jouer(f, { type: 'placer_empereurs', joueur: 0, vrai: { x: 3, y: 0 }, faux: { x: 4, y: 0 } });
+    expect(f.pions.filter((p) => p.proprietaire === 0 && p.empereur)).toHaveLength(1);
   });
 
   it('empereur-filitus-vie-eternelle (Filitus) : actif, se soigne de 3 PV', () => {
@@ -301,10 +321,10 @@ describe('Empereurs du 13/12/2026', () => {
     expect(pion(e, allie.uid)).toMatchObject({ x: 3, y: 1 });
   });
 
-  it('empereur-zemo-le-silence-ou-la-musique (Zemo) : 4 ATK, 3 PV, Rapide, Vol, Bouclier', () => {
+  it('empereur-zemo-le-silence-ou-la-musique (Zemo) : 2 ATK, 3 PV, Rapide, Vol, Bouclier', () => {
     const e = positionVide('combat');
     const z = empereur(e, 0, 'empereur-zemo-le-silence-ou-la-musique', 3, 1);
-    expect(z).toMatchObject({ atk: 4, pv: 3 });
+    expect(z).toMatchObject({ atk: 2, pv: 3 });
     expect(z.motsCles).toEqual(expect.arrayContaining(['Rapide', 'Vol', 'Bouclier']));
     expect(z.deplacement.cases).toBe(4);
   });

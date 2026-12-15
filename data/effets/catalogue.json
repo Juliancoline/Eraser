@@ -139,7 +139,8 @@
     "max_pv_plateau",
     "atk_max_pv_plateau",
     "degats_subis",
-    "jetons_allies"
+    "jetons_allies",
+    "compte_soi"
   ],
   "valeurs_aleatoires": "Partout où une valeur est acceptée : {\"hasard\": [min, max]} tire un entier entre min et max compris, avec le générateur à graine de la partie. À ne pas utiliser dans une aura ni dans une capacité « en_main » (la valeur serait retirée à chaque calcul).",
   "champs_capacite": [
@@ -839,6 +840,49 @@
       ],
       "options": [],
       "description": "Aura : quand le porteur atteint « pv » PV, ses « effets » se lancent, une seule fois par pion (Eraserias, Créateur de monde)."
+    },
+    "cendrer": {
+      "requis": [
+        "cases"
+      ],
+      "options": [
+        "duree"
+      ],
+      "description": "Ciel cendré (15/12/2026) : les cases choisies, dans la moitié du plateau de son joueur seulement, deviennent cendrées. Un pion de ce joueur sur une case cendrée ne peut être ciblé ni par les sorts ni par les actifs adverses (comme Camouflage) et l'adversaire ne voit pas ce qu'il est. Sans durée : jusqu'à la fin de la partie ; avec « jusqu_a_votre_prochain_tour » : jusqu'au début de son prochain tour. Règle dans data/lexique.json (ciel-cendre)."
+    },
+    "fleurir": {
+      "requis": [
+        "cases"
+      ],
+      "options": [],
+      "description": "Case fleurie (15/12/2026) : les cases choisies deviennent fleuries jusqu'à la fin de la partie ; un pion qui y entre, ou qui s'y trouve au début du tour de son joueur, se soigne (valeur dans data/lexique.json, case-fleurie)."
+    },
+    "transformer": {
+      "requis": [
+        "cible",
+        "en"
+      ],
+      "options": [],
+      "description": "Le pion devient un jeton neuf du modèle « en » (id de jeton) sur sa case, sans mourir ; il garde son identité et son état du tour (Marche de la forêt)."
+    },
+    "compter": {
+      "requis": [],
+      "options": [
+        "valeur"
+      ],
+      "description": "Le pion source ajoute « valeur » (1 par défaut) à son compteur, lu par le compteur compte_soi (Prototype n°14)."
+    },
+    "degats_poussee_contre": {
+      "requis": [
+        "valeur"
+      ],
+      "options": [],
+      "description": "Aura : un pion repoussé qui bute contre ce pion (poussée bloquée) subit « valeur » dégâts au lieu des dégâts ordinaires (Gouffre de la mer)."
+    },
+    "sans_faux_empereur": {
+      "requis": [],
+      "options": [],
+      "description": "Aura d'une carte Empereur : son joueur n'a pas de Faux-Empereur ; il ne place que le vrai (Eraserias, Créateur de monde)."
     }
   },
   "conditions": [
@@ -852,7 +896,13 @@
     "cible_zone",
     "deja_acquis",
     "tours_depuis_arrivee_min",
-    "faux_empereur_mort"
+    "faux_empereur_mort",
+    "faux_empereur_elimine",
+    "autre_allie_stats_min",
+    "empereur_blesse_ce_tour",
+    "piege",
+    "pion_adverse",
+    "autre_pion_allie"
   ],
   "questions_generales": {
     "G1": "« Piochez une carte » sans autre précision : prend-on la carte du dessus d'un deck au choix (proposition), ou fait-on une pioche normale (regarder 3, garder 1) ?",
@@ -877,7 +927,8 @@
     "main",
     "pose_gratuite",
     "cases_infectees",
-    "oppose_a_la_cible"
+    "oppose_a_la_cible",
+    "case_precedente"
   ],
   "cartes_visees": [
     "main",

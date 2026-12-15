@@ -1056,3 +1056,104 @@ describe('Poussée bloquée : dégâts au pion repoussé et au pion derrière lu
     expect(pion(appliquerEffets(e, 0, repousser(3)).etat, q.uid)).toMatchObject({ y: 7, pv: 5 });
   });
 });
+
+// ---------------------------------------------------------------- mécaniques du 15/12/2026
+
+describe('Ciel cendré (15/12/2026)', () => {
+  const cendrer = (duree?: string): Brique[] => [{ brique: 'cendrer', cases: { qui: 'tous', objet: 'case' }, ...(duree ? { duree } : {}) }];
+
+  it('ne cendre que la moitié du plateau de son joueur', () => {
+    const e = positionVide('jeu');
+    const { etat } = appliquerEffets(e, 0, cendrer());
+    expect(etat.casesCendrees).toHaveLength(32);
+    expect(etat.casesCendrees!.every((c) => c.y <= 3 && c.joueur === 0)).toBe(true);
+  });
+
+  it("protège ses pions des sorts et des actifs adverses, pas des attaques ; l'adversaire ne voit pas ce qu'ils sont", () => {
+    const e = positionVide('jeu');
+    const mien = poser(e, TEMOIN, 0, 3, 3);
+    const adverse = poser(e, TEMOIN, 1, 3, 4);
+    const cendre = appliquerEffets(e, 0, cendrer()).etat;
+    // Un sort de l'adversaire ne peut pas le viser.
+    const sort = appliquerEffets(cendre, 1, [{ brique: 'infliger', cible: { qui: 'choix', objet: 'pion', camp: 'adverse' }, valeur: 1 }]).etat;
+    expect(pion(sort, mien.uid)!.pv).toBe(2);
+    // Une attaque, si.
+    const attaque = structuredClone(cendre);
+    attaque.joueurActif = 1;
+    attaque.phase = 'combat';
+    expect(ciblesPossibles(attaque, adverse.uid).pions).toContain(mien.uid);
+    // La vue de l'adversaire montre un pion caché, la sienne le vrai pion.
+    const vueAdverse = vuePour(cendre, 1).pions.find((p) => p.uid === mien.uid)!;
+    expect(vueAdverse).toMatchObject({ cache: true, modele: '?', motsCles: [] });
+    expect(vuePour(cendre, 0).pions.find((p) => p.uid === mien.uid)!.modele).toBe(mien.modele);
+    // Un pion adverse sur une case cendrée n'est pas caché (seuls les pions du joueur qui a cendré).
+    const intrus = structuredClone(cendre);
+    pion(intrus, adverse.uid)!.y = 2;
+    expect(vuePour(intrus, 0).pions.find((p) => p.uid === adverse.uid)!.cache).toBeFalsy();
+  });
+
+  it("« jusqu'à votre prochain tour » : la case se dissipe au début du prochain tour de son joueur", () => {
+    const e = positionVide('jeu');
+    let r = appliquerEffets(e, 0, cendrer('jusqu_a_votre_prochain_tour')).etat;
+    r = finirTour(r);
+    expect(r.casesCendrees).toHaveLength(32);
+    r = finirTour(r);
+    expect(r.casesCendrees ?? []).toHaveLength(0);
+  });
+});
+
+describe('Case fleurie, et infection au début du tour (15/12/2026)', () => {
+  it('un pion qui entre sur une case fleurie, ou y commence son tour, se soigne de 1 PV', () => {
+    const e = positionVide('combat');
+    const p = poser(e, TEMOIN, 0, 3, 1);
+    fixerStats(e, p, { pv: 5 });
+    p.pv = 2;
+    e.casesFleuries = [{ x: 3, y: 2 }];
+    let r = jouer(e, { type: 'deplacer', joueur: 0, pion: p.uid, vers: { x: 3, y: 2 } });
+    expect(pion(r, p.uid)!.pv).toBe(3);
+    r = finirTour(finirTour(r));
+    expect(pion(r, p.uid)!.pv).toBe(4);
+  });
+
+  it("un pion non Corrompu qui commence son tour sur une case infectée perd 1 PV, et n'y est pas soigné", () => {
+    const e = positionVide('jeu');
+    const p = poser(e, TEMOIN, 0, 3, 1);
+    fixerStats(e, p, { pv: 5 });
+    p.pv = 3;
+    e.casesInfectees = [{ x: 3, y: 1 }];
+    const soin = appliquerEffets(e, 0, [{ brique: 'soigner', cible: { qui: 'tous', objet: 'pion', camp: 'allie' }, valeur: 2 }]).etat;
+    expect(pion(soin, p.uid)!.pv).toBe(3);
+    const bonus = appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: { qui: 'tous', objet: 'pion', camp: 'allie' }, atk: 1, pv: 2 }]).etat;
+    expect(pion(bonus, p.uid)).toMatchObject({ pv: 3, atk: 3 }); // l'ATK, oui ; les PV, non
+    const r = finirTour(finirTour(e));
+    expect(pion(r, p.uid)!.pv).toBe(2);
+    // Un Corrompu n'en souffre pas.
+    const c = structuredClone(e);
+    pion(c, p.uid)!.base.types = ['Corrompu'];
+    recalculer(c);
+    expect(pion(finirTour(finirTour(c)), p.uid)!.pv).toBe(3);
+  });
+});
+
+describe('Production de deux divinités (« 1 / 2 / 3 faveurs Khim Tay et 1 / 2 / 3 faveurs Filitus »)', () => {
+  it('chaque divinité reçoit toute la production, sans choix', () => {
+    const e = positionVide('jeu');
+    poserBatiment(e, 'khim-tay-sanctuaire-des-voiles', 0, 0, 2);
+    const r = jouer(finirTour(finirTour(e)), { type: 'piocher', joueur: 0 });
+    expect(r.decision).toBeFalsy();
+    expect(r.joueurs[0].faveurs.khim_tay).toBe(e.joueurs[0].faveurs.khim_tay + 2);
+    expect(r.joueurs[0].faveurs.filitus).toBe(e.joueurs[0].faveurs.filitus + 2);
+  });
+});
+
+describe('Transformer un jeton (Marche de la forêt)', () => {
+  it("l'Arbre devient une Dryade neuve sur sa case, sans mourir", () => {
+    const e = positionVide('jeu');
+    const arbre = poser(e, 'jeton-arbre-gardien', 0, 3, 2);
+    const etat = e;
+    const r = appliquerEffets(etat, 0, [{ brique: 'transformer', cible: { qui: 'tous', objet: 'pion', camp: 'allie', filtre: { jeton: 'jeton-arbre-gardien' } }, en: 'jeton-dryade' }]);
+    const dryade = pion(r.etat, arbre.uid)!;
+    expect(dryade).toMatchObject({ modele: 'jeton-dryade', x: arbre.x, y: arbre.y, pv: JETONS.get('jeton-dryade')!.pv });
+    expect(r.evenements.some((x) => x.type === 'elimination')).toBe(false);
+  });
+});

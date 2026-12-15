@@ -35,7 +35,7 @@
     "pv": 5,
     "deplacement": "2 H V D",
     "portee": "1 H V D",
-    "effet": "Passif : vos jetons Araignée ont Rapide.",
+    "effet": "Passif : vos pions Araignée ont Rapide.",
     "types": [
       "Empereur",
       "Titan",
@@ -57,10 +57,10 @@
     "cout_faveurs": {},
     "cout_faveurs_texte": "",
     "atk": 0,
-    "pv": 20,
+    "pv": 10,
     "deplacement": 0,
     "portee": "1 H V D",
-    "effet": "Passif : Blindé, Ancré.\nPassif : ne peut ni attaquer ni se déplacer.\nPassif : quand cet Empereur atteint 100 PV, infligez 100 dégâts à tous les autres pions et aux Empereurs adverses.",
+    "effet": "Passif : Ancré.\nPassif : ne peut ni attaquer ni se déplacer. Vous n'avez pas de Faux-Empereur.\nPassif : quand cet Empereur atteint 50 PV, infligez 100 dégâts à tous les autres pions et aux Empereurs adverses.",
     "types": [
       "Empereur",
       "Noc'Sautra"
@@ -273,7 +273,7 @@
     "cout_dollars": 0,
     "cout_faveurs": {},
     "cout_faveurs_texte": "",
-    "atk": 4,
+    "atk": 2,
     "pv": 3,
     "deplacement": "4 H V D",
     "portee": "1 H V D",

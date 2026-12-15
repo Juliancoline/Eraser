@@ -24,7 +24,7 @@
   },
   "empereur-dirakas-reine-des-chuchotements-mere-des-araignees": {
     "statut": "traduite",
-    "empreinte": "ef368657",
+    "empreinte": "81d045fa",
     "mots_cles": [],
     "capacites": [
       {
@@ -37,7 +37,7 @@
               "objet": "pion",
               "camp": "allie",
               "filtre": {
-                "jeton": "jeton-araignee"
+                "type": "Araignée"
               }
             },
             "mot_cle": "Rapide"
@@ -48,10 +48,8 @@
   },
   "empereur-eraserias-createur-de-monde": {
     "statut": "a_relire",
-    "empreinte": "f621d6af",
-    "question": "« Inflige 100 PV à tous les autres pions ou Empereurs du plateau » : interprétation retenue : 100 dégâts (Bouclier et Blindé s'appliquent) à tous les pions des deux camps et aux deux Empereurs adverses, une seule fois par Empereur ; votre autre Empereur n'est pas touché (sinon un Faux-Empereur à 100 PV tuerait le vrai). Faut-il toucher aussi votre autre Empereur ?",
+    "empreinte": "f3ea8d30",
     "mots_cles": [
-      "Blindé",
       "Ancré"
     ],
     "capacites": [
@@ -73,7 +71,7 @@
         "effets": [
           {
             "brique": "seuil_pv",
-            "pv": 100,
+            "pv": 50,
             "effets": [
               {
                 "brique": "infliger",
@@ -96,8 +94,17 @@
             ]
           }
         ]
+      },
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "sans_faux_empereur"
+          }
+        ]
       }
-    ]
+    ],
+    "question": "Eraserias n'a pas de Faux-Empereur : interprétation retenue, son joueur ne place qu'un Empereur (le vrai), et l'éliminer fait gagner. À 50 PV : 100 dégâts à tous les pions des deux camps et aux Empereurs adverses, une seule fois. Est-ce bien cela ?"
   },
   "empereur-filitus-vie-eternelle": {
     "statut": "traduite",

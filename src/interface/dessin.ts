@@ -594,5 +594,14 @@ export function iconeRessource(genre: Deck | 'dollars', n: string | number | nul
 
 /** Case infectée : trois cercles de spores (couleur donnée par la classe marque-infection). */
 export const MARQUE_INFECTION = '<svg class="marque-infection" viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="6.4" r="3.6"/><circle cx="6.2" cy="12.6" r="3.6"/><circle cx="13.8" cy="12.6" r="3.6"/></g><circle cx="10" cy="10.6" r="1.6" fill="currentColor"/></svg>';
+/** Case fleurie (15/12/2026) : une fleur à cinq pétales (classe marque-fleur). */
+export const MARQUE_FLEUR = '<svg class="marque-fleur" viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor" fill-opacity=".85">'
+  + [0, 72, 144, 216, 288].map((a) => `<ellipse cx="10" cy="5.6" rx="2.6" ry="4" transform="rotate(${a} 10 10)"/>`).join('')
+  + '</g><circle cx="10" cy="10" r="2" fill="#F4DD96"/></svg>';
+/**
+ * Ciel cendré (15/12/2026) : voile de fumée sur la case (classe voile-cendre). Chez l'adversaire, il passe devant le
+ * pion ; chez le joueur qui a cendré la case (« mien »), derrière, pour qu'il voie son pion.
+ */
+export const voileCendre = (mien: boolean) => `<span class="voile-cendre${mien ? ' mien' : ''}" aria-hidden="true"></span>`;
 /** Piège : une étoile à huit branches (classe marque-piege). */
 export const MARQUE_PIEGE = '<svg class="marque-piege" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 L12 7.2 L18 5 L14.4 10 L18 15 L12 12.8 L10 18.5 L8 12.8 L2 15 L5.6 10 L2 5 L8 7.2Z" fill="currentColor"/></svg>';

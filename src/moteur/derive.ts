@@ -1,7 +1,7 @@
 // Valeurs en vigueur des pions et des bâtiments : caractéristiques propres (base), plus les effets temporaires
 // (modificateurs) et les auras des cartes en jeu. Recalculées après chaque effet.
 
-import { MODELES } from './cartes.ts';
+import { JETONS, MODELES } from './cartes.ts';
 import { candidats, lireSelecteur, pionDe, batimentDe } from './selection.ts';
 import type { Origine } from './selection.ts';
 import type { Batiment, Brique, Capacite, Carte, Etat, Evenement, IdJoueur, MotCle, Mouvement, Pion } from './types.ts';
@@ -10,7 +10,7 @@ import type { Batiment, Brique, Capacite, Carte, Etat, Evenement, IdJoueur, MotC
 export function capacitesDe(e: Etat, o: Pion | Batiment): Capacite[] {
   const silence = 'silence' in o && o.silence;
   // Un bâtiment devenu pion (Éveil des pierres) garde sa production et son actif (réponse de Julian).
-  let propres = silence ? [] : (MODELES.get(o.modele)?.capacites ?? []);
+  let propres = silence ? [] : (MODELES.get(o.modele)?.capacites ?? JETONS.get(o.modele)?.capacites ?? []);
   // Empereurs (cartes Empereur, 13/12/2026) : les deux Empereurs d'un joueur ont toutes les capacités de sa carte,
   // sauf celles « au début de votre tour » et « à la fin de votre tour », qui ne jouent qu'une fois par tour (sinon
   // « gagnez 1 faveur » en donnerait 2) : elles sont portées par le premier de ses Empereurs encore en jeu et non
@@ -31,7 +31,7 @@ export function auras(e: Etat, brique?: string): { porteur: Pion | Batiment; b: 
   const resultat: { porteur: Pion | Batiment; b: Brique; origine: Origine }[] = [];
   for (const porteur of [...e.pions, ...e.batiments]) {
     for (const cap of capacitesDe(e, porteur)) {
-      if (cap.declencheur !== 'aura') continue;
+      if (cap.declencheur !== 'aura' || !conditionAura(e, porteur, cap.condition)) continue;
       for (const b of cap.effets) {
         if (brique && b.brique !== brique) continue;
         resultat.push({ porteur, b, origine: { joueur: porteur.proprietaire, source: porteur.uid, modele: porteur.modele, contexte: { precedentes: [] } } });
@@ -39,6 +39,21 @@ export function auras(e: Etat, brique?: string): { porteur: Pion | Batiment; b: 
     }
   }
   return resultat;
+}
+
+/**
+ * Condition d'une aura, lue en continu : « faux_empereur_elimine » (Kysös : un Faux-Empereur de son propriétaire a
+ * été éliminé), « autre_allie_stats_min » (Pousse de Golem : un autre pion allié, d'une autre carte, a au moins ces
+ * ATK et PV ; ceux d'un pion de la même carte ne comptent pas, pour que deux Pousses ne se donnent pas le bonus
+ * l'une à l'autre).
+ */
+function conditionAura(e: Etat, porteur: Pion | Batiment, cond: Record<string, unknown> | undefined): boolean {
+  if (!cond) return true;
+  if (cond.faux_empereur_elimine && !e.joueurs[porteur.proprietaire].fauxEmpereurElimine) return false;
+  const s = cond.autre_allie_stats_min as { atk?: number; pv?: number } | undefined;
+  if (s && !e.pions.some((p) => p.proprietaire === porteur.proprietaire && !p.empereur && p.uid !== porteur.uid
+    && p.modele !== porteur.modele && p.atk >= (s.atk ?? 0) && p.pv >= (s.pv ?? 0))) return false;
+  return true;
 }
 
 /** Cibles d'une aura (« vos autres pions Humains », « soi »…). */
@@ -234,6 +249,8 @@ function valeurAura(e: Etat, j: IdJoueur, v: unknown): number {
   const c = v as { compteur: string; jeton?: string; facteur?: number; max?: number };
   let n = 0;
   if (c.compteur === 'jetons_allies') n = e.pions.filter((p) => p.proprietaire === j && !p.carte && !p.empereur && (!c.jeton || p.modele === c.jeton)).length;
+  // Lisvall'Ba : « X étant le nombre de cases infectées du plateau ».
+  else if (c.compteur === 'cases_infectees') n = e.casesInfectees.length;
   n *= c.facteur ?? 1;
   return c.max !== undefined ? Math.min(n, c.max) : n;
 }
@@ -271,4 +288,21 @@ function statistiquesVariables(e: Etat): void {
       }
     }
   }
+}
+
+// ---------------------------------------------------------------- cases cendrées et infectées (15/12/2026)
+
+const surCase = (p: Pion, c: { x: number; y: number }) => c.y === p.y && c.x >= p.x && c.x < p.x + p.largeur;
+
+/**
+ * Ciel cendré : le pion est caché au joueur j. Il est sur une case cendrée par l'adversaire de j, et il n'est pas à j
+ * (son propre pion, un joueur le voit). Caché, il ne peut pas être ciblé par les sorts et les actifs de j.
+ */
+export function cacheA(e: Etat, p: Pion, j: IdJoueur): boolean {
+  return p.proprietaire !== j && (e.casesCendrees ?? []).some((c) => c.joueur !== j && surCase(p, c));
+}
+
+/** Un pion non Corrompu sur une case infectée ne peut être ni soigné ni gagner de PV (option infectionEmpecheSoins). */
+export function soinsBloques(e: Etat, p: Pion): boolean {
+  return !!e.options.infectionEmpecheSoins && !p.types.includes('Corrompu') && e.casesInfectees.some((c) => surCase(p, c));
 }

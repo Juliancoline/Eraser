@@ -95,7 +95,12 @@ Une valeur (`valeur`, `atk`, `pv`, `nombre`, `cases`…) est :
 
 ## Conditions
 
-Clés possibles : `objet` (l'objet de l'événement : `pion`, `batiment`…), `sur_case_infectee`, `x_min`, `atk_min`, `pv_min`, `cible_zone` (par exemple `adjacent`), `deja_acquis`, `cible_precedente_morte` (sur la brique `infecter`).
+Clés possibles : `objet` (l'objet de l'événement : `pion`, `batiment`…), `sur_case_infectee`, `x_min`, `atk_min`, `pv_min`, `cible_zone` (par exemple `adjacent`), `deja_acquis`, `cible_precedente_morte` (sur la brique `infecter`), `tours_depuis_arrivee_min`, `faux_empereur_mort`. Ajoutées le 15/12/2026 :
+
+- Sur une aura : `faux_empereur_elimine` (Kysös : un Faux-Empereur de son joueur a été éliminé pendant la partie), `autre_allie_stats_min` (`{"atk": 5, "pv": 5}`, Pousse de Golem : un autre pion allié, pas un Empereur ni un pion du même modèle, a au moins ces ATK et PV ; ATK et PV du moment, sans les auras). Une aura dont la condition n'est pas remplie ne s'applique pas.
+- Sur `en_main` (réduction de coût) : `empereur_blesse_ce_tour` (Sangsue géante : un Empereur de ce joueur a subi plus de 0 dégât pendant ce tour).
+- Sur `allie_soigne` : `autre_pion_allie` (Colette du bois : ni le pion lui-même, ni un Empereur).
+- Sur `piege_declenche` : `piege` (type de piège, par exemple `bombe`) et `pion_adverse` (Homme de science). Sans `pion_adverse`, le déclencheur ne vaut que pour un piège de son joueur déclenché par un pion adverse ; avec, pour n'importe quel piège, quel que soit son poseur, déclenché par un pion adverse.
 
 ## Mécaniques communes
 
@@ -190,6 +195,26 @@ Ajoutés le 12/12/2026 avec la retraduction du deck Renanda ; testés dans `test
 - Aura `degats_continus` (Piston de mort) : `{"brique": "degats_continus", "cible": {"qui": "tous", "objet": "pion", "camp": "adverse", "zone": "adjacent"}, "valeur": 30}`. Les pions désignés subissent ces dégâts dès qu'ils s'y trouvent et tant qu'ils y restent : le moteur le vérifie après chaque action et chaque brique (pose du porteur, déplacement, pose, déplacement forcé), une instance à la fois, répétée tant qu'elle a un effet (un Bouclier absorbe la première, la suivante s'applique). Blindé et les immunités s'appliquent ; un pion immunisé n'est pas touché.
 - Double attaque avec `deplacement_special` `apres_attaque` (Arquebusier de la Baie) : le déplacement d'une case après une attaque n'empêche plus la seconde attaque (attaquer, se déplacer d'une case, attaquer) ; il reste limité à une fois par tour.
 - L'ancien effet de la carte `renanda-rail` (un rail où les pions glissent) n'existe plus : son gestionnaire `special` est retiré. Le reste de la mécanique (`Etat.rails`, `destinationsRail` dans `partie.ts`, `Vue.rails`, l'événement `rail_pose`, l'affichage de l'interface) est encore dans le code, sans carte qui s'en serve.
+
+### Ajouts du 15/12/2026
+
+Ajoutés avec le report de l'atelier du 15/12/2026 (Julian : 147 cartes modifiées ou créées) ; testés dans `tests/mecaniques-communes.test.ts` (section « mécaniques du 15/12/2026 ») et dans les tests des cartes.
+
+- `cendrer` (Ciel cendré) : `{"brique": "cendrer", "cases": {"qui": "choix", "objet": "case", "nombre": 3}, "duree": "jusqu_a_votre_prochain_tour"}`. Les cases désignées, dans la moitié du plateau de son joueur seulement, deviennent cendrées (`Etat.casesCendrees`, avec le joueur et, s'il y a une durée, le tour où elles se dissipent, au début de son prochain tour). Un pion de ce joueur sur une case qu'il a cendrée est caché à l'adversaire (`cacheA` de `derive.ts`) : il ne peut être ciblé ni par les sorts ni par les actifs adverses (comme Camouflage ; les attaques l'atteignent), et la vue de l'adversaire le remplace par un « Pion caché » (`modele: "?"`, ni statistiques, ni mots-clés, ni carte, ni Empereur : `cache: true`). Une case déjà cendrée par ce joueur n'est plus proposée. `{"qui": "soi", "objet": "case", "zone": "case_de_soi"}` vise la case du porteur, même à sa mort (Soldat des cendres). Événement `cendre` (`dissipe: true` quand elle se dissipe).
+- `fleurir` (case fleurie) : `{"brique": "fleurir", "cases": {...}}`. Toute case, jusqu'à la fin de la partie (`Etat.casesFleuries`). Un pion qui y entre, ou qui y commence le tour de son joueur, se soigne (valeur `soin` de `data/lexique.json`, entrée `case-fleurie`). Événement `floraison`.
+- Cases au début du tour (option `casesAuDebutDuTour`) : au début du tour d'un joueur, chacun de ses pions non Corrompus sur une case infectée subit les dégâts de la case, et chacun sur une case fleurie se soigne. Option `infectionEmpecheSoins` : un pion non Corrompu sur une case infectée ne peut être ni soigné ni gagner de PV (`modifier_stats` lui donne l'ATK, pas les PV) ; `soinsBloques` de `derive.ts`. Les parties sauvegardées avant n'ont aucune des deux options.
+- `transformer` (Marche de la forêt) : `{"brique": "transformer", "cible": {...}, "en": "jeton-dryade"}`. Le pion devient un jeton neuf du modèle `en` sur sa case, sans mourir (ni « à sa mort », ni cimetière) ; il garde son uid, ses effets temporaires et son état du tour. Événement `transformation`.
+- `compter` et compteur `compte_soi` (Prototype n°14) : `{"brique": "compter", "valeur": 1}` ajoute à un compteur porté par le pion source (`Pion.compte`), relu par `{"compteur": "compte_soi"}`.
+- Aura `degats_poussee_contre` (Gouffre de la mer) : `{"brique": "degats_poussee_contre", "valeur": 30}`. Un pion repoussé qui bute contre le porteur (poussée bloquée) subit `valeur` dégâts au lieu des dégâts ordinaires ; le porteur subit les siens comme d'habitude.
+- Aura `sans_faux_empereur` (Eraserias, Créateur de monde), sur une carte Empereur : son joueur n'a pas de Faux-Empereur. L'action `placer_empereurs` ne demande alors que `vrai` (`faux` facultatif, ignoré) ; `sansFauxEmpereur` de `effets.ts`.
+- Emplacement `case_precedente` (Oracle mécanique), avec `teleporter` : la case que le pion occupait avant son dernier changement de case (`Pion.casePrecedente`, notée par les déplacements, les déplacements forcés, les échanges, les téléportations et `avancer`), si elle est libre.
+- `invoquer` avec `"ou": "case_de_la_cible"` après un coût `sacrifier` (L'ensorceleuse) : la case du pion sacrifié. Sur un déclencheur `elimine` (Bourreau) : la case de la victime.
+- `infliger` avec `"zone_autour": {"zone": "adjacent", "objet": "pion"}` (Surchauffe) : la zone épargne les Empereurs.
+- `modifier_cout` avec `"valeur": "gratuit"` sur `en_main` (Sangsue géante) : la carte coûte 0, PO et faveurs.
+- Production d'un bâtiment à deux divinités (« 1 / 2 / 3 faveurs Khim Tay et 1 / 2 / 3 faveurs Filitus ») : une brique `gagner` par divinité dans la même capacité `debut_tour` ; chaque divinité reçoit toute la production, sans choix (`production.chacun` dans `cartes.ts`). Une seule brique avec une liste de decks reste un choix (Agiastiada).
+- Jetons à effet écrit (Zal'Dry, Tombe) : leur texte est dans le champ `effet` de `data/cartes/jetons.json`, leur traduction dans `data/effets/jetons.json` (vérifiée comme une carte ; un jeton sans `effet` n'a pas besoin de traduction).
+- Usurpation (`hera-usurpation`, effet spécial) : une copie d'un de vos Empereurs (son état actuel) sur votre zone de déploiement, puis un choix secret, parmi vos Empereurs copie comprise, de celui qui est le vrai ; Vérité ne vaut plus.
+- Homme de fer (`renanda-grenouille-mecanique`, effet spécial) : après avoir attaqué un pion, il le téléporte sur la case symétrique de l'autre côté de lui ; case occupée par un pion déplaçable : les deux échangent leurs places ; case hors du plateau ou détruite : la cible échange sa place avec l'Homme de fer.
 
 ## Cartes Récompense et quêtes
 

@@ -212,7 +212,9 @@ describe("Beta test : mal de l'invocation contre les Empereurs, et Enragé", () 
 
   it("l'Empereur arrête toujours la ligne de tir", () => {
     const e = avecMal();
-    const archer = poser(e, 'filitus-archer', 0, 3, 3); // portée 4 H V
+    const archer = poser(e, TEMOIN, 0, 3, 3);
+    archer.base.portee = lireMouvement('4 H V');
+    recalculer(e);
     const derriere = poser(e, TEMOIN, 1, 3, 4);
     // Rien entre l'archer et le pion : il le vise. L'Empereur adverse, plus loin, n'est pas une cible.
     expect(ciblesPossibles(e, archer.uid).pions).toEqual([derriere.uid]);

@@ -214,6 +214,18 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .case.rail { background-image: linear-gradient(transparent 30%, rgba(192, 138, 82, .8) 30% 35%, transparent 35% 65%, rgba(192, 138, 82, .8) 65% 70%, transparent 70%), repeating-linear-gradient(90deg, transparent 0 14%, rgba(62, 34, 8, .85) 14% 22%, transparent 22% 33.33%); }
 .marque-infection, .marque-piege { position: absolute; left: 7%; top: 7%; width: 26%; height: 26%; pointer-events: none; }
 .marque-infection { color: var(--hera-clair); opacity: .9; }
+/* Case fleurie (15/12/2026) : lueur verte de Filitus et fleur dans le coin bas. */
+.case.fleurie { background: radial-gradient(ellipse at 50% 50%, rgba(66, 97, 42, .45) 18%, rgba(66, 97, 42, .2) 58%, transparent 76%); }
+.case.fleurie.infectee { background: radial-gradient(ellipse at 30% 30%, rgba(125, 31, 40, .45) 10%, transparent 55%), radial-gradient(ellipse at 70% 70%, rgba(66, 97, 42, .45) 10%, transparent 55%); }
+.marque-fleur { position: absolute; left: 7%; bottom: 7%; width: 26%; height: 26%; pointer-events: none; color: var(--filitus-clair); }
+/* Ciel cendré (15/12/2026) : un voile de fumée sombre qui dérive lentement sur la case. */
+.voile-cendre { position: absolute; inset: 4%; border-radius: 14%; pointer-events: none; z-index: 3; opacity: .78;
+  background: radial-gradient(ellipse at 30% 35%, rgba(46, 41, 37, .95) 0 22%, transparent 48%), radial-gradient(ellipse at 70% 60%, rgba(21, 17, 14, .95) 0 26%, transparent 55%), radial-gradient(ellipse at 45% 80%, rgba(110, 100, 88, .55) 0 18%, transparent 45%), rgba(21, 17, 14, .55);
+  background-size: 160% 160%; animation: cendre-derive 9s ease-in-out infinite alternate; }
+.voile-cendre.mien { z-index: 0; opacity: .5; }
+@keyframes cendre-derive { from { background-position: 0% 30%; } to { background-position: 100% 70%; } }
+@media (prefers-reduced-motion: reduce) { .voile-cendre { animation: none; } }
+.pion.cache .jeton { filter: grayscale(.85) brightness(.55) drop-shadow(0 .5cqw .8cqw rgba(0, 0, 0, .55)); }
 .marque-piege { left: auto; right: 7%; color: var(--universelles-clair); filter: drop-shadow(0 0 .5cqw #000); animation: scintiller 2.4s ease-in-out infinite; }
 @keyframes scintiller { 50% { opacity: .55; transform: scale(.9); } }
 

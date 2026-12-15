@@ -68,7 +68,7 @@ const GENRES: { genre: Genre; libelle: string; aide: string }[] = [
   { genre: 'carte', libelle: 'Carte d\'un deck', aide: 'Une carte ordinaire, piochée dans son deck.' },
   { genre: 'recompense', libelle: 'Carte Récompense', aide: 'Un pion, un sort ou un bâtiment qu\'on n\'obtient que par une quête : il va dans la main de celui qui la termine, qui le joue en payant son coût. Dans aucun deck.' },
   { genre: 'empereur', libelle: 'Empereur', aide: 'Chaque deck choisit un Empereur, hors de ses 60 cartes ; le Faux-Empereur en est la copie exacte. Ses PV, son ATK, ses déplacements et ses capacités (« au début de votre tour, gagnez 1 faveur Héra »…) font le style du deck. Il s\'obtient comme une carte, au taux d\'une épique.' },
-  { genre: 'jeton', libelle: 'Jeton', aide: 'Un pion invoqué par un effet : ni coût, ni rareté, ni texte.' },
+  { genre: 'jeton', libelle: 'Jeton', aide: 'Un pion invoqué par un effet : ni coût, ni rareté ; un effet écrit si besoin.' },
 ];
 const FAVEURS = DECKS.slice(0, 4);
 
@@ -112,7 +112,10 @@ const CHAMPS: Champ[] = [
   { cle: 'note', libelle: 'Note de conception', genre: 'long', large: true },
 ];
 
-/** Champs d'un jeton (data/cartes/jetons.json) : ni coût, ni rareté, ni effet ; un texte d'ambiance si on veut. */
+/**
+ * Champs d'un jeton (data/cartes/jetons.json) : ni coût, ni rareté ; un effet écrit si le jeton en a un (depuis le
+ * 15/12/2026 : Zal'Dry, Tombe), traduit pour le moteur comme une carte, et un texte d'ambiance si on veut.
+ */
 const CHAMPS_JETON: Champ[] = [
   { cle: 'nom', libelle: 'Nom', genre: 'texte', large: true },
   { cle: 'deck', libelle: 'Deck', genre: 'choix', options: DECKS.map((d) => d.nom) },
@@ -122,6 +125,7 @@ const CHAMPS_JETON: Champ[] = [
   { cle: 'deplacement', libelle: 'Déplacement (ex. 3 H V, 1 D, L, 0, 2-4 H V)', genre: 'mouvement' },
   { cle: 'portee', libelle: 'Portée (ex. 4 H V, 2-4 H V)', genre: 'mouvement' },
   { cle: 'mots_cles', libelle: 'Mots-clés (séparés par des virgules)', genre: 'liste', large: true },
+  { cle: 'effet', libelle: 'Effet (une ligne par Passif / Actif ; vide si le jeton n\'a que ses mots-clés)', genre: 'long', large: true },
   { cle: 'invoque_par', libelle: 'Invoqué par (une carte par ligne)', genre: 'long', large: true },
   { cle: 'ambiance', libelle: "Texte d'ambiance (en italique au bas de la carte, sans effet sur le jeu)", genre: 'long', large: true },
 ];
@@ -265,12 +269,12 @@ function mouvement(v: unknown): { m: Mouvement; erreur: string | null } {
 }
 
 function fiche(c: Carte): Fiche {
-  // Un jeton se dessine comme sur le plateau du jeu : fiche neutre « Jeton », sans coût ni texte.
+  // Un jeton se dessine comme sur le plateau du jeu : fiche neutre « Jeton », sans coût, avec son effet s'il en a un.
   if (c._jeton) {
     return {
       nom: c.nom || '(sans nom)', famille: 'neutre', rarete: 'Jeton', categorie: 'Jeton', coutDollars: 0, coutFaveurs: {},
       atk: c.atk, pv: c.pv, deplacement: mouvement(c.deplacement).m, portee: mouvement(c.portee).m,
-      types: c.types ?? [], motsCles: (c.mots_cles ?? []).filter((k) => (MOTS_CLES as string[]).includes(k)), effet: '', ambiance: c.ambiance ?? '', largeur: 1,
+      types: c.types ?? [], motsCles: (c.mots_cles ?? []).filter((k) => (MOTS_CLES as string[]).includes(k)), effet: c.effet ?? '', ambiance: c.ambiance ?? '', largeur: 1,
     };
   }
   // Un Empereur se dessine comme un pion, coût vide.

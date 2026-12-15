@@ -14,12 +14,14 @@ export const BRIQUES_IMPLEMENTEES: ReadonlySet<string> = new Set([
   'attaques_supplementaires', 'avancer', 'agir_de_nouveau', 'limite_deplacements', 'limite_actifs', 'prendre_controle',
   'voler', 'victoire', 'inverser_stats', 'retour_en_main', 'invoquer_double', 'degats_continus', 'interdire_pioche',
   'au_choix', 'attaque_soignante', 'sans_limite_main', 'seuil_pv',
+  // 15/12/2026 : ciel cendré, case fleurie, transformation d'un jeton, compteur d'un pion, Gouffre de la mer.
+  'cendrer', 'fleurir', 'transformer', 'compter', 'degats_poussee_contre', 'sans_faux_empereur',
 ]);
 
 /** Effets spéciaux (brique « special ») qui ont leur gestionnaire dans effets.ts et partie.ts, par id de carte. */
 export const GESTIONNAIRES_IMPLEMENTES: ReadonlySet<string> = new Set([
   'khim-tay-vigie-de-l-empire', 'hera-usurpation', 'hera-eveil-des-pierres', 'hera-echange-des-ames',
-  'filitus-compagnon-d-airain', 'renanda-rouage-sacre',
+  'filitus-compagnon-d-airain', 'renanda-rouage-sacre', 'renanda-grenouille-mecanique',
 ]);
 
 export const DECLENCHEURS_IMPLEMENTES: ReadonlySet<string> = new Set([

@@ -75,8 +75,9 @@
   },
   "hera-mur": {
     "statut": "traduite",
-    "empreinte": "abcf18bd",
+    "empreinte": "1722e213",
     "mots_cles": [
+      "Ancré",
       "Riposte"
     ],
     "capacites": [
@@ -100,13 +101,14 @@
   },
   "hera-tour": {
     "statut": "traduite",
-    "empreinte": "e334cc80",
-    "question": "Riposte et Explosif ensemble : la Riposte touche-t-elle aussi les cases autour de l'attaquant ? Interprétation retenue : non, la Riposte n'est pas une attaque, Explosif ne s'applique qu'aux attaques de la Tour.",
+    "empreinte": "22f93af9",
     "mots_cles": [
+      "Ancré",
       "Riposte",
       "Explosif"
     ],
     "capacites": [],
+    "question": "Riposte et Explosif ensemble : la Riposte touche-t-elle aussi les cases autour de l'attaquant ? Interprétation retenue : non, la Riposte n'est pas une attaque, Explosif ne s'applique qu'aux attaques de la Tour.",
     "reponse": "Je confirme ton interprétation."
   },
   "hera-arpenteur-de-la-fange": {
@@ -206,8 +208,7 @@
   },
   "hera-saignee": {
     "statut": "a_relire",
-    "empreinte": "94898ab5",
-    "question": "La cible est-elle libre ? Interprétation retenue : n'importe quel pion ou Empereur, allié ou adverse (Corrompus compris) ; la case n'est infectée que si la cible meurt de ces dégâts, et jamais dans une zone de déploiement.",
+    "empreinte": "5263eb67",
     "mots_cles": [],
     "capacites": [
       {
@@ -220,7 +221,7 @@
               "objet": "pion_ou_empereur",
               "camp": "tous"
             },
-            "valeur": 3
+            "valeur": 2
           },
           {
             "brique": "infecter",
@@ -234,7 +235,8 @@
           }
         ]
       }
-    ]
+    ],
+    "question": "La cible est-elle libre ? Interprétation retenue : n'importe quel pion ou Empereur, allié ou adverse (Corrompus compris) ; la case n'est infectée que si la cible meurt de ces dégâts,."
   },
   "hera-fievre": {
     "statut": "a_relire",
@@ -288,7 +290,7 @@
   },
   "hera-elixir-de-corruption": {
     "statut": "traduite",
-    "empreinte": "bab35dbf",
+    "empreinte": "fa18cd68",
     "mots_cles": [],
     "capacites": [
       {
@@ -321,8 +323,7 @@
             },
             "types": [
               "Corrompu"
-            ],
-            "remplacer": true
+            ]
           }
         ]
       }
@@ -542,42 +543,9 @@
       }
     ]
   },
-  "hera-cuves-de-sang": {
-    "statut": "traduite",
-    "empreinte": "b350f747",
-    "mots_cles": [],
-    "capacites": [
-      {
-        "declencheur": "debut_tour",
-        "effets": [
-          {
-            "brique": "gagner",
-            "ressource": "dollars",
-            "valeur": {
-              "compteur": "niveau_batiment"
-            }
-          }
-        ]
-      },
-      {
-        "declencheur": "actif",
-        "effets": [
-          {
-            "brique": "modifier_stats",
-            "cible": {
-              "qui": "choix",
-              "objet": "pion_ou_empereur",
-              "camp": "allie"
-            },
-            "atk": 1
-          }
-        ]
-      }
-    ]
-  },
   "hera-autel-du-sacrifice": {
     "statut": "traduite",
-    "empreinte": "8be078c5",
+    "empreinte": "ccbb214d",
     "mots_cles": [],
     "capacites": [
       {
@@ -585,10 +553,11 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "dollars",
+            "ressource": "faveur",
             "valeur": {
               "compteur": "niveau_batiment"
-            }
+            },
+            "deck": "hera"
           }
         ]
       },
@@ -611,11 +580,10 @@
           {
             "brique": "gagner",
             "ressource": "faveur",
-            "deck": "choix",
+            "deck": "hera",
             "valeur": 2
           }
-        ],
-        "note": "Un de vos Empereurs au choix (bluff possible) ; les 2 faveurs sont de la divinité choisie."
+        ]
       }
     ]
   },
@@ -735,10 +703,10 @@
   },
   "hera-traqueur-de-la-meute": {
     "statut": "a_relire",
-    "empreinte": "24e894a8",
-    "question": "Dans quel sens le Traqueur avance-t-il ? Interprétation retenue : après chaque attaque, la cible est repoussée d'une case (si rien ne la bloque et si elle n'est pas Ancrée), puis le Traqueur avance d'une case vers elle si cette case est libre ; si la cible est morte, il avance sur la case qu'elle occupait.",
+    "empreinte": "6d39dea9",
     "mots_cles": [
-      "Double attaque"
+      "Double attaque",
+      "Vol"
     ],
     "capacites": [
       {
@@ -761,7 +729,8 @@
           }
         ]
       }
-    ]
+    ],
+    "question": "Dans quel sens le Traqueur avance-t-il ? Interprétation retenue : après chaque attaque, la cible est repoussée d'une case (si rien ne la bloque et si elle n'est pas Ancrée), puis le Traqueur avance d'une case vers elle si cette case est libre ; si la cible est morte, il avance sur la case qu'elle occupait."
   },
   "hera-augure-des-charognes": {
     "statut": "traduite",
@@ -916,7 +885,7 @@
   },
   "hera-puits-des-engeances": {
     "statut": "traduite",
-    "empreinte": "d8898c99",
+    "empreinte": "142dd9ac",
     "mots_cles": [],
     "capacites": [
       {
@@ -924,10 +893,11 @@
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "dollars",
+            "ressource": "faveur",
             "valeur": {
               "compteur": "niveau_batiment"
-            }
+            },
+            "deck": "hera"
           }
         ]
       },
@@ -950,48 +920,9 @@
       }
     ]
   },
-  "hera-ossuaire-d-hera": {
-    "statut": "traduite",
-    "empreinte": "4f6d0cce",
-    "mots_cles": [],
-    "capacites": [
-      {
-        "declencheur": "debut_tour",
-        "effets": [
-          {
-            "brique": "gagner",
-            "ressource": "faveur",
-            "deck": "hera",
-            "valeur": {
-              "compteur": "niveau_batiment"
-            }
-          }
-        ]
-      },
-      {
-        "declencheur": "actif",
-        "cout": {
-          "faveurs": {
-            "hera": 8
-          }
-        },
-        "effets": [
-          {
-            "brique": "chercher",
-            "filtre": {
-              "categorie": "Pion"
-            },
-            "deck": "choix",
-            "destination": "pose_gratuite"
-          }
-        ],
-        "note": "Le premier pion de votre deck est posé sur une case libre de votre zone de déploiement, au choix, et son effet « à l'arrivée » a lieu. Sans case libre, l'actif est refusé ; si le deck n'a plus de pion, les faveurs sont perdues."
-      }
-    ]
-  },
   "hera-scriptorium-pestifere": {
     "statut": "traduite",
-    "empreinte": "d134b938",
+    "empreinte": "8e5e3cbc",
     "mots_cles": [],
     "capacites": [
       {
@@ -1000,27 +931,32 @@
           {
             "brique": "gagner",
             "ressource": "faveur",
-            "deck": [
-              "hera",
-              "khim_tay"
-            ],
             "valeur": {
               "compteur": "niveau_batiment"
-            }
+            },
+            "deck": "hera"
+          },
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "khim_tay"
           }
         ]
       },
       {
-        "declencheur": "actif",
+        "declencheur": "aura",
         "effets": [
           {
-            "brique": "reprendre_en_main",
-            "source": "cimetiere",
-            "filtre": {
-              "categorie": "Pion"
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie"
             },
-            "choix": "aleatoire",
-            "modifier_cout": 1
+            "atk": 1
           }
         ]
       }
@@ -1028,8 +964,7 @@
   },
   "hera-hospice-des-lepreux": {
     "statut": "a_relire",
-    "empreinte": "64ab7ec8",
-    "question": "Qui peut être soigné, et que vaut X ? Interprétation retenue : un pion ou un Empereur allié ; X = nombre de vos pions en jeu (jetons et pions bâtiments compris, Empereurs non comptés) ; le soin ne dépasse pas les PV maximum.",
+    "empreinte": "a88836eb",
     "mots_cles": [],
     "capacites": [
       {
@@ -1038,13 +973,18 @@
           {
             "brique": "gagner",
             "ressource": "faveur",
-            "deck": [
-              "hera",
-              "filitus"
-            ],
             "valeur": {
               "compteur": "niveau_batiment"
-            }
+            },
+            "deck": "hera"
+          },
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "filitus"
           }
         ]
       },
@@ -1064,7 +1004,8 @@
           }
         ]
       }
-    ]
+    ],
+    "question": "Qui peut être soigné, et que vaut X ? Interprétation retenue : un pion ou un Empereur allié ; X = nombre de vos pions en jeu (jetons et pions bâtiments compris, Empereurs non comptés) ; le soin ne dépasse pas les PV maximum."
   },
   "hera-zajaex-us": {
     "statut": "traduite",
@@ -1099,12 +1040,28 @@
     "reponse": "Je confirme ton interprétation."
   },
   "hera-lisvall-ba-la-peste-vivante": {
-    "statut": "traduite",
-    "empreinte": "fefa86b5",
+    "statut": "a_relire",
+    "empreinte": "30a151e8",
     "mots_cles": [],
     "capacites": [
       {
-        "declencheur": "arrivee",
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "jeton",
+              "camp": "allie"
+            },
+            "atk": {
+              "compteur": "cases_infectees"
+            }
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
         "effets": [
           {
             "brique": "desinfecter",
@@ -1116,38 +1073,21 @@
               }
             },
             "compter": true
-          }
-        ]
-      },
-      {
-        "declencheur": "mort",
-        "effets": [
+          },
           {
-            "brique": "infliger",
-            "cible": {
-              "qui": "tous",
-              "objet": "pion",
-              "camp": "tous",
-              "filtre": {
-                "sans_type": "Corrompu"
-              }
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "atk": {
+              "compteur": "cases_retirees"
             },
-            "valeur": {
+            "pv": {
               "compteur": "cases_retirees"
             }
           }
         ]
-      },
-      {
-        "declencheur": "actif",
-        "effets": [
-          {
-            "brique": "sacrifier",
-            "cible": "soi"
-          }
-        ]
       }
-    ]
+    ],
+    "question": "« Vos jetons ont +X ATK » : interprétation retenue, tous vos jetons (Zal'Dry, Araignée, Arbre…), X relu en continu. L'actif retire toutes les cases infectées, puis Lisvall'Ba gagne +1 ATK et +1 PV par case retirée, pour toujours ; vos jetons perdent alors leur bonus. Est-ce bien cela ?"
   },
   "hera-rosariel-mere-des-goules": {
     "statut": "traduite",
@@ -1185,40 +1125,13 @@
       }
     ]
   },
-  "hera-amalgame-des-damnes": {
-    "statut": "traduite",
-    "empreinte": "e2b2989d",
-    "question": "ATK et PV recalculés en continu, ou fixés à l'arrivée ?",
-    "mots_cles": [
-      "Ancré"
-    ],
-    "capacites": [
-      {
-        "declencheur": "arrivee",
-        "effets": [
-          {
-            "brique": "fixer_stats",
-            "cible": "soi",
-            "atk": {
-              "compteur": "pions_cimetieres"
-            },
-            "pv": {
-              "compteur": "pions_cimetieres"
-            }
-          }
-        ],
-        "note": "Réponse de Julian : ATK et PV fixés à l'arrivée seulement, sans mise à jour ensuite. Les pions des deux cimetières comptent, sans plafond ; s'il n'y en a aucun, il meurt aussitôt."
-      }
-    ],
-    "reponse": "Uniquement lors de l'arrivé en jeu. Si de nouvelle carte arrivent dans le cimétière, son attaque et sa vie ne pas mise à jour."
-  },
   "hera-la-bete-de-la-lande": {
     "statut": "traduite",
-    "empreinte": "60e273db",
+    "empreinte": "422aff81",
     "mots_cles": [
       "Rapide",
       "Vol",
-      "Riposte"
+      "Bouclier"
     ],
     "capacites": []
   },
@@ -1266,8 +1179,7 @@
   },
   "hera-usurpation": {
     "statut": "effet_special",
-    "empreinte": "dc1d5de7",
-    "question": "Où pose-t-on le nouveau Faux-Empereur, et le joueur sait-il encore lequel est le vrai après le mélange ? Interprétation retenue : il est posé sur une case libre de votre zone de déploiement ; le joueur sait toujours lequel est le vrai, seul l'adversaire perd l'information (même après Vérité nue).",
+    "empreinte": "e00b2249",
     "mots_cles": [],
     "capacites": [
       {
@@ -1276,12 +1188,12 @@
           {
             "brique": "special",
             "gestionnaire": "hera-usurpation",
-            "resume": "Invoque un Faux-Empereur supplémentaire (1 ATK, 5 PV) puis mélange l'identité de tous vos Empereurs, face cachée pour l'adversaire."
+            "resume": "Copie d'un de vos Empereurs sur votre zone de déploiement, puis choix secret du vrai."
           }
         ]
       }
     ],
-    "reponse": "Je confirme ton interprétation."
+    "question": "Interprétation retenue : la copie reprend l'état actuel de l'Empereur copié (PV, bonus, mots-clés) et arrive sur une case libre de votre zone de déploiement ; puis vous désignez en secret, parmi tous vos Empereurs (copie comprise), lequel est le vrai. Votre adversaire ne voit pas ce choix ; si Vérité avait révélé le vrai, il ne le sait plus. Est-ce bien cela ?"
   },
   "hera-eveil-des-pierres": {
     "statut": "effet_special",
@@ -1323,7 +1235,7 @@
   },
   "hera-cathedrale-d-hera": {
     "statut": "traduite",
-    "empreinte": "780e701c",
+    "empreinte": "e7017fd4",
     "mots_cles": [],
     "capacites": [
       {
@@ -1347,10 +1259,7 @@
             "cible": {
               "qui": "tous",
               "objet": "pion",
-              "camp": "allie",
-              "filtre": {
-                "type": "Corrompu"
-              }
+              "camp": "allie"
             },
             "atk": 1,
             "pv": 1,
@@ -1362,19 +1271,19 @@
   },
   "hera-gibet-des-rois": {
     "statut": "a_relire",
-    "empreinte": "af45f6f9",
+    "empreinte": "92918210",
     "mots_cles": [],
-    "question": "« Un pion ou Empereur dans la ligne de ce bâtiment » : interprétation retenue, n'importe quel pion ou Empereur (adverse ou allié, comme « un Empereur » auparavant) d'une case de la colonne de ce bâtiment, au choix, même si d'autres pions sont devant (ce n'est pas une attaque). Faut-il viser seulement l'adversaire, ou seulement le premier pion de la colonne ?",
     "capacites": [
       {
         "declencheur": "debut_tour",
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "dollars",
+            "ressource": "faveur",
             "valeur": {
               "compteur": "niveau_batiment"
-            }
+            },
+            "deck": "hera"
           }
         ]
       },
@@ -1384,7 +1293,7 @@
           {
             "brique": "infliger",
             "cible": {
-              "qui": "choix",
+              "qui": "premier",
               "objet": "pion_ou_empereur",
               "camp": "tous",
               "zone": "colonne_batiment"
@@ -1393,7 +1302,8 @@
           }
         ]
       }
-    ]
+    ],
+    "question": "« Le premier pion ou Empereur dans la colonne de ce bâtiment » : interprétation retenue, le plus proche de ce bâtiment dans sa colonne, allié ou adverse (comme le Bateau pirate, ce n'est pas un ciblage : Camouflage n'en protège pas). Faut-il ne viser que l'adversaire ?"
   },
   "khim-tay-za-lelelele": {
     "statut": "traduite",
@@ -1422,7 +1332,7 @@
   },
   "hera-mage-de-sang-2": {
     "statut": "traduite",
-    "empreinte": "f20dc565",
+    "empreinte": "d66e95e7",
     "mots_cles": [],
     "capacites": [
       {
@@ -1432,7 +1342,7 @@
             "brique": "infliger",
             "cible": {
               "qui": "choix",
-              "objet": "pion",
+              "objet": "pion_ou_empereur",
               "camp": "allie"
             },
             "valeur": 1
@@ -1456,5 +1366,266 @@
       "Rapide"
     ],
     "capacites": []
+  },
+  "filitus-sanatorium-des-fievres": {
+    "statut": "traduite",
+    "empreinte": "353e28e2",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "filitus"
+          },
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "hera"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "cout": {
+          "effets": [
+            {
+              "brique": "sacrifier",
+              "cible": {
+                "qui": "choix",
+                "objet": "pion",
+                "camp": "allie"
+              }
+            }
+          ]
+        },
+        "effets": [
+          {
+            "brique": "soigner",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie"
+            },
+            "valeur": 2
+          }
+        ]
+      }
+    ]
+  },
+  "hera-ba-hal-traitre-zal-dry": {
+    "statut": "a_relire",
+    "empreinte": "540b2ea4",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "cout": {
+          "effets": [
+            {
+              "brique": "sacrifier",
+              "cible": {
+                "qui": "choix",
+                "objet": "pion",
+                "camp": "allie",
+                "filtre": {
+                  "jeton": "jeton-goule"
+                }
+              }
+            }
+          ]
+        },
+        "effets": [
+          {
+            "brique": "infliger",
+            "cible": {
+              "qui": "aleatoire",
+              "objet": "empereur",
+              "camp": "adverse"
+            },
+            "valeur": 1
+          }
+        ]
+      }
+    ],
+    "question": "Le jeton Zal'Dry sacrifié inflige aussi, à sa mort, 1 dégât à un Empereur adverse aléatoire : avec l'actif, cela fait 2 dégâts (tirés séparément). Est-ce voulu ?"
+  },
+  "hera-baiser-d-hera": {
+    "statut": "a_relire",
+    "empreinte": "753161fe",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "cout": {
+          "effets": [
+            {
+              "brique": "infliger",
+              "cible": {
+                "qui": "choix",
+                "objet": "empereur",
+                "camp": "allie"
+              },
+              "valeur": 3
+            }
+          ]
+        },
+        "effets": [
+          {
+            "brique": "eliminer",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "adverse"
+            }
+          }
+        ]
+      }
+    ],
+    "question": "Interprétation retenue : les 3 dégâts à votre Empereur sont le prix du sort (Bouclier et Blindé s'appliquent) ; « détruire un pion adverse » = l'éliminer, sans dégâts. Un Empereur ne peut pas être visé. Est-ce bien cela ?"
+  },
+  "hera-kysos": {
+    "statut": "a_relire",
+    "empreinte": "7aeab3b7",
+    "mots_cles": [
+      "Vol"
+    ],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "condition": {
+          "faux_empereur_elimine": true
+        },
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "atk": 5
+          }
+        ]
+      }
+    ],
+    "question": "« Si votre faux Empereur est mort » : interprétation retenue, dès qu'un de vos Faux-Empereurs a été éliminé (même s'il vous en reste un autre après Usurpation), et jusqu'à la fin de la partie. Avec Eraserias, qui n'a pas de Faux-Empereur, Kysös n'a jamais le bonus."
+  },
+  "hera-mirenred-l-opportunite": {
+    "statut": "a_relire",
+    "empreinte": "d676aeb6",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "pioche",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "deck": "hera",
+            "valeur": 1
+          }
+        ]
+      }
+    ],
+    "question": "« Pour chaque carte piochée » : interprétation retenue, chaque carte que vous piochez (pioche du tour et effets), pas celles de l'adversaire. Est-ce bien cela ?"
+  },
+  "hera-pluie-de-sang": {
+    "statut": "a_relire",
+    "empreinte": "da7ad28e",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "hera"
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "infliger",
+            "cible": {
+              "qui": "premier",
+              "objet": "pion_ou_empereur",
+              "camp": "tous",
+              "zone": "colonne_batiment"
+            },
+            "valeur": 1
+          }
+        ]
+      }
+    ],
+    "question": "Comme la Cité de Sang : le plus proche de ce bâtiment dans sa colonne, allié ou adverse. Faut-il ne viser que l'adversaire ?"
+  },
+  "hera-sangsue-geante": {
+    "statut": "a_relire",
+    "empreinte": "a6ee2c96",
+    "mots_cles": [
+      "Magnétique"
+    ],
+    "capacites": [
+      {
+        "declencheur": "en_main",
+        "condition": {
+          "empereur_blesse_ce_tour": true
+        },
+        "effets": [
+          {
+            "brique": "modifier_cout",
+            "cartes": "cette_carte",
+            "valeur": "gratuit"
+          }
+        ]
+      }
+    ],
+    "question": "« Si votre Empereur a subi des dégâts ce tour » : interprétation retenue, un de vos Empereurs (vrai ou faux) a subi des dégâts supérieurs à 0 pendant ce tour (le vôtre ou celui de l'adversaire, pour la carte jouée par un effet) ; la carte coûte alors 0. Est-ce bien cela ?"
+  },
+  "hera-unathamas": {
+    "statut": "a_relire",
+    "empreinte": "b8c7183e",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "cout": {
+          "effets": [
+            {
+              "brique": "sacrifier",
+              "cible": {
+                "qui": "choix",
+                "objet": "pion",
+                "camp": "allie",
+                "filtre": {
+                  "sauf_soi": true
+                }
+              }
+            }
+          ]
+        },
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "atk": 1,
+            "deplacement": 1
+          }
+        ],
+        "utilisations_par_tour": 99
+      }
+    ],
+    "question": "Interprétation retenue : l'actif sacrifie un autre de vos pions (jetons compris) ; les bonus sont permanents ; seule la première utilisation compte dans la limite d'un actif de pion par tour. Deux cartes s'appellent maintenant « Désespoir » (celle-ci, d'Héra, et celle de Renanda) : faut-il renommer l'une d'elles ?"
   }
 }

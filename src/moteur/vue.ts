@@ -3,10 +3,10 @@
 // choix en cours de l'adversaire et graine restent cachés.
 
 import { empereurParDefaut } from './decks-depart.ts';
-import { auras } from './derive.ts';
+import { auras, cacheA } from './derive.ts';
 import { marionnettesActives } from './partie.ts';
 import type {
-  Batiment, Carte, Case, Deck, DeckConstruit, Decision, Etat, Evenement, IdJoueur, Modificateur, OptionsRegles, Phase, Piege, Pion,
+  Batiment, Carte, Case, CaseCendree, Deck, DeckConstruit, Decision, Etat, Evenement, IdJoueur, Modificateur, OptionsRegles, Phase, Piege, Pion,
   ProductionEnAttente, Rail, Resultat,
 } from './types.ts';
 
@@ -18,6 +18,11 @@ export interface VuePion extends Omit<Pion, 'empereur' | 'leurre'> {
    * sont en jeu ; leur carte est alors cachée aussi (carte: null pour les deux). Le propriétaire voit true sur le faux.
    */
   leurre?: boolean | 'inconnu';
+  /**
+   * Pion sous un Ciel cendré de son propriétaire, vu par l'adversaire (ou un spectateur) : on sait qu'un pion est là,
+   * rien de plus (ni carte, ni caractéristiques, ni mots-clés, ni s'il est un Empereur).
+   */
+  cache?: boolean;
 }
 
 export interface VueJoueurPublic {
@@ -66,6 +71,10 @@ export interface Vue {
   actifsDuTour: { pions: number; batiments: number };
   casesDetruites: Case[];
   casesInfectees: Case[];
+  /** Cases sous un Ciel cendré (Khim Tay), avec le joueur qui les a cendrées. */
+  casesCendrees: CaseCendree[];
+  /** Cases fleuries (Filitus). */
+  casesFleuries: Case[];
   /** Pièges visibles : les siens (et ceux de l'adversaire si un effet les montre). */
   pieges: Piege[];
   modificateurs: Modificateur[];
@@ -107,6 +116,9 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
   // nom (« La Peste rouge » la dirait), ni le dos de ses cartes ; ils se révèlent à la fin de la partie.
   const connu = (i: number) => i === moi || finie;
   const divinite = (i: number): Deck | null => (connu(i) ? e.construits.divinites[i] : null);
+  // Ciel cendré : un pion caché à ce joueur (un spectateur voit ce que voit l'adversaire du propriétaire).
+  const cache = (p: Pion) => cacheA(e, p, moi ?? (p.proprietaire === 0 ? 1 : 0));
+  const caches = new Set(finie ? [] : e.pions.filter(cache).map((p) => p.uid));
   return {
     moi,
     // Le contenu du deck adverse reste caché : seul son Empereur, public, est montré.
@@ -132,7 +144,7 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
     piocheFaite: e.piocheFaite,
     empereursPlaces: e.empereursPlaces,
     productionEnAttente: e.productionEnAttente,
-    pions: e.pions.map((p) => ({
+    pions: e.pions.map((p): VuePion => (!finie && cache(p) ? pionCache(p) : {
       ...p,
       empereur: p.empereur && (p.proprietaire === moi || finie || e.empereurRevele?.[p.proprietaire] ? p.empereur : 'inconnu'),
       // Le vrai et le faux Leopold sont identiques pour l'adversaire et les spectateurs : ni marque, ni carte.
@@ -149,8 +161,11 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
     actifsDuTour: e.actifsDuTour ?? { pions: 0, batiments: 0 },
     casesDetruites: e.casesDetruites,
     casesInfectees: e.casesInfectees,
+    casesCendrees: e.casesCendrees ?? [],
+    casesFleuries: e.casesFleuries ?? [],
     pieges: e.pieges.filter((p) => p.proprietaire === moi || voit || finie),
-    modificateurs: e.modificateurs.filter((m) => !('joueur' in m.cible) || m.cible.joueur === moi || m.effet.genre !== 'reduction'),
+    modificateurs: e.modificateurs.filter((m) => (!('joueur' in m.cible) || m.cible.joueur === moi || m.effet.genre !== 'reduction')
+      && !('pion' in m.cible && caches.has(m.cible.pion))),
     rails: e.rails ?? [],
     controle: moi !== null && marionnettesActives(e) && e.marionnettes!.lanceur === moi,
     decision: e.decision && e.decision.joueur === moi ? e.decision : null,
@@ -162,6 +177,23 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
 }
 
 const CACHEE: Carte = { uid: '?', modele: '?' };
+
+const IMMOBILE = { cases: 0, directions: [], saut: false };
+
+/**
+ * Pion caché par un Ciel cendré : sa place, sa largeur et son propriétaire restent connus (il bloque et peut être
+ * attaqué), tout le reste est effacé. Ses PV sont donnés à 1, sans signification.
+ */
+function pionCache(p: Pion): VuePion {
+  return {
+    uid: p.uid, modele: '?', nom: 'Pion caché', proprietaire: p.proprietaire, x: p.x, y: p.y, largeur: p.largeur,
+    atk: 0, pv: 1, pvMax: 1, deplacement: IMMOBILE, portee: IMMOBILE, motsCles: [], types: [], carte: null, empereur: null,
+    aBouge: p.aBouge, attaques: p.attaques, actifUtilise: false,
+    base: { atk: 0, pvMax: 1, deplacement: IMMOBILE, portee: IMMOBILE, motsCles: [], types: [] },
+    bonusPv: 0, silence: false, interdits: [], modes: [], deplaceApresAttaque: false, cumuls: {}, blessePar: null,
+    attaquesBonus: 0, deplacementsBonus: 0, passager: null, arriveTour: p.arriveTour, cache: true,
+  };
+}
 
 /** Retire des événements ce que le joueur ne doit pas voir (cartes piochées ou gardées par l'adversaire, pièges adverses). */
 export function evenementsPour(evenements: Evenement[], moi: IdJoueur | null): Evenement[] {
@@ -202,7 +234,7 @@ export function etatPourIndices(v: Vue): Etat {
     pions: v.pions.map((p) => ({ ...p, empereur: p.empereur === 'inconnu' ? 'faux' : p.empereur, leurre: p.leurre === 'inconnu' ? false : p.leurre })),
     batiments: v.batiments,
     joueurs: v.joueurs.map((j, i) => ({ main: i === v.moi ? v.main : [], cimetiere: j.cimetiere, dollars: j.dollars, faveurs: j.faveurs })) as Etat['joueurs'],
-    pionsDeplaces: v.pionsDeplaces, casesDetruites: v.casesDetruites, casesInfectees: v.casesInfectees, resultat: v.resultat,
+    pionsDeplaces: v.pionsDeplaces, casesDetruites: v.casesDetruites, casesInfectees: v.casesInfectees, casesCendrees: v.casesCendrees ?? [], casesFleuries: v.casesFleuries ?? [], resultat: v.resultat,
     pieges: v.pieges, modificateurs: v.modificateurs, file: [], limites: {}, actifsDuTour: v.actifsDuTour ?? { pions: 0, batiments: 0 }, decision: v.decision, rails: v.rails,
     marionnettes: v.controle && v.moi !== null ? { lanceur: v.moi, tour: v.tour, fini: false } : null,
     quetes: Object.fromEntries((v.quetes ?? []).map((q) => [q.id, { revelee: true, jouees: q.jouees, terminee: q.terminee }])),

@@ -9,7 +9,7 @@ import {
 import { vuePour } from '../../src/moteur/vue.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Carte, Deck, Etat, Evenement, IdJoueur, MotCle, Phase } from '../../src/moteur/types.ts';
-import { choisir, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
+import { TEMOIN, choisir, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
 
 const refus = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
 
@@ -119,7 +119,8 @@ describe('Khim Tay : cartes rares', () => {
     // Un allié tué par une Riposte compte ; un pion adverse éliminé, non.
     let f = positionVide('combat');
     const etel2 = poser(f, 'khim-tay-mage-des-cendres', 0, 0, 0);
-    const fragile = poser(f, 'khim-tay-archer', 0, 3, 3);
+    const fragile = poser(f, TEMOIN, 0, 3, 3);
+    fixerStats(f, fragile, { pv: 1 });
     const riposteur = poser(f, 'khim-tay-geolier', 1, 3, 4);
     avecRiposte(f, riposteur.uid);
     fixerStats(f, riposteur, { atk: 1 });
@@ -278,16 +279,16 @@ describe('Khim Tay : cartes rares', () => {
     expect(ciblesPossibles({ ...combat, joueurActif: 1 }, mageAdverse.uid).pions).toEqual([muraille.uid]);
   });
 
-  it("khim-tay-archives-de-naa-dry (Cité des corbeaux) : produit 1 / 2 / 3 $ ; actif : copie l'actif d'un bâtiment adverse en payant son coût", () => {
+  it("khim-tay-archives-de-naa-dry (Cité des corbeaux) : produit 1 / 2 / 3 faveurs Khim Tay ; actif : copie l'actif d'un bâtiment adverse en payant son coût", () => {
     for (const niveau of [1, 2, 3] as const) {
       const e = positionVide('jeu');
       poserBatiment(e, 'khim-tay-archives-de-naa-dry', 0, 1, niveau);
-      expect(production(e)).toMatchObject({ dollars: niveau, khim_tay: 0 });
+      expect(production(e)).toMatchObject({ dollars: 0, khim_tay: niveau });
     }
     // Un bâtiment adverse sans actif ne se copie pas ; il faut pouvoir payer le coût de l'actif copié.
     let f = positionVide('actifs');
     const cite = poserBatiment(f, 'khim-tay-archives-de-naa-dry', 0, 1);
-    poserBatiment(f, 'khim-tay-bibliotheque-interdite', 1, 0);
+    poserBatiment(f, 'universelles-fortesse', 1, 0);
     refus(f, { type: 'activer', joueur: 0, source: cite.uid });
     const nid = poserBatiment(f, 'khim-tay-nid-d-araignees', 1, 4);
     f.joueurs[0].faveurs.khim_tay = 1;
@@ -308,16 +309,20 @@ describe('Khim Tay : cartes rares', () => {
     // Plusieurs bâtiments adverses à actif : on choisit lequel copier.
     let g = positionVide('actifs');
     const c2 = poserBatiment(g, 'khim-tay-archives-de-naa-dry', 0, 1);
-    const temple = poserBatiment(g, 'khim-tay-temple-de-khim-tay', 1, 2);
-    const coeurs = poserBatiment(g, 'khim-tay-trone-de-khim-tay', 1, 5);
-    const intrus = poser(g, 'khim-tay-geolier', 1, 3, 3); // dans la moitié du joueur 0
-    const sien = poser(g, 'khim-tay-geolier', 0, 3, 4); // dans la moitié du joueur 1
+    const temple = poserBatiment(g, 'khim-tay-temple-de-khim-tay', 1, 2); // actif : 2 PO pour piocher 1 carte
+    const nid2 = poserBatiment(g, 'khim-tay-nid-d-araignees', 1, 5);
+    g.joueurs[0].dollars = 2;
+    g.joueurs[0].faveurs.khim_tay = 2;
+    const main = g.joueurs[0].main.length;
+    const mainAdverse = g.joueurs[1].main.length;
     g = jouer(g, { type: 'activer', joueur: 0, source: c2.uid });
-    expect(g.decision!.options.map((o) => ('batiment' in o ? o.batiment : null)).sort()).toEqual([temple.uid, coeurs.uid].sort());
-    g = choisir(g, option(g, { batiment: coeurs.uid }));
-    // Copié « comme soi » : la moitié du plateau et les adversaires sont ceux du propriétaire de la Cité.
-    expect(pion(g, intrus.uid)!.pv).toBe(intrus.pv - 2);
-    expect(pion(g, sien.uid)!.pv).toBe(sien.pv);
+    expect(g.decision!.options.map((o) => ('batiment' in o ? o.batiment : null)).sort()).toEqual([temple.uid, nid2.uid].sort());
+    g = choisir(g, option(g, { batiment: temple.uid }));
+    // Copié « comme soi » : le propriétaire de la Cité paie et pioche dans son deck.
+    expect(g.joueurs[0].dollars).toBe(0);
+    expect(g.joueurs[0].faveurs.khim_tay).toBe(2);
+    expect(g.joueurs[0].main).toHaveLength(main + 1);
+    expect(g.joueurs[1].main).toHaveLength(mainAdverse);
 
     // Deux Cités face à face ne se copient pas.
     const h = positionVide('actifs');
@@ -326,25 +331,30 @@ describe('Khim Tay : cartes rares', () => {
     refus(h, { type: 'activer', joueur: 0, source: c3.uid });
   });
 
-  it('khim-tay-sanctuaire-des-voiles (Slaviri) : produit des faveurs Khim Tay ou Filitus ; actif : octroie Bouclier à un pion ou Empereur allié', () => {
-    let e = positionVide('jeu');
-    const slaviri = poserBatiment(e, 'khim-tay-sanctuaire-des-voiles', 0, 5, 2);
-    e = passerJusqua(e, 'pioche', 0);
-    e = jouer(e, { type: 'piocher', joueur: 0 });
-    expect(e.phase).toBe('production');
-    expect(e.productionEnAttente).toEqual([{ batiment: slaviri.uid, valeur: 2, decks: ['khim_tay', 'filitus'] }]);
-    const avant = e.joueurs[0].faveurs.filitus;
-    e = jouer(e, { type: 'choisir_production', joueur: 0, batiment: slaviri.uid, deck: 'filitus' });
-    expect(e.joueurs[0].faveurs.filitus).toBe(avant + 2);
+  it('khim-tay-sanctuaire-des-voiles (Slaviri) : produit des faveurs Khim Tay et Filitus ; actif : 1 faveur Khim Tay et 1 faveur Filitus, Bouclier à un pion ou Empereur allié', () => {
+    for (const niveau of [1, 2, 3] as const) {
+      let e = positionVide('jeu');
+      poserBatiment(e, 'khim-tay-sanctuaire-des-voiles', 0, 5, niveau);
+      e = passerJusqua(e, 'pioche', 0);
+      const avant = structuredClone(e.joueurs[0].faveurs);
+      e = jouer(e, { type: 'piocher', joueur: 0 });
+      // Les deux à la fois, sans choix.
+      expect(e.phase).toBe('jeu');
+      expect(e.joueurs[0].faveurs).toEqual({ ...avant, khim_tay: avant.khim_tay + niveau, filitus: avant.filitus + niveau });
+    }
 
     let f = positionVide('actifs');
     const s2 = poserBatiment(f, 'khim-tay-sanctuaire-des-voiles', 0, 5);
+    f.joueurs[0].faveurs = { khim_tay: 1, hera: 0, filitus: 0, renanda: 0 };
+    refus(f, { type: 'activer', joueur: 0, source: s2.uid }); // il faut aussi 1 faveur Filitus
+    f.joueurs[0].faveurs.filitus = 1;
     const guerrier = poser(f, 'khim-tay-guerrier', 0, 3, 3);
     const empereur = poser(f, 'empereur', 0, 3, 0, 'vrai');
     const adverse = poser(f, 'jeton-araignee', 1, 3, 4);
     f = jouer(f, { type: 'activer', joueur: 0, source: s2.uid });
     expect(pionsVises(f)).toEqual([guerrier.uid, empereur.uid].sort());
     f = choisir(f, option(f, { pion: guerrier.uid }));
+    expect(f.joueurs[0].faveurs).toMatchObject({ khim_tay: 0, filitus: 0 });
     expect(pion(f, guerrier.uid)!.motsCles).toContain('Bouclier');
     // Sans durée : le Bouclier attend la première attaque, qu'il annule, puis disparaît.
     f = passerJusqua(f, 'combat', 1);
@@ -354,18 +364,20 @@ describe('Khim Tay : cartes rares', () => {
     expect(pion(f, guerrier.uid)!.motsCles).not.toContain('Bouclier');
   });
 
-  it('khim-tay-carrefour-des-destins (Cité turquoise) : produit des faveurs Khim Tay ou Renanda ; actif : octroie Rayon X à un pion ou Empereur allié', () => {
+  it('khim-tay-carrefour-des-destins (Cité turquoise) : produit des faveurs Khim Tay et Renanda ; actif : 2 faveurs Khim Tay, Rayon X ce tour à un pion ou Empereur allié', () => {
     let e = positionVide('jeu');
-    const cite = poserBatiment(e, 'khim-tay-carrefour-des-destins', 0, 2, 3);
+    poserBatiment(e, 'khim-tay-carrefour-des-destins', 0, 2, 3);
     e = passerJusqua(e, 'pioche', 0);
+    const avant = structuredClone(e.joueurs[0].faveurs);
     e = jouer(e, { type: 'piocher', joueur: 0 });
-    expect(e.productionEnAttente).toEqual([{ batiment: cite.uid, valeur: 3, decks: ['khim_tay', 'renanda'] }]);
-    const avant = e.joueurs[0].faveurs.renanda;
-    e = jouer(e, { type: 'choisir_production', joueur: 0, batiment: cite.uid, deck: 'renanda' });
-    expect(e.joueurs[0].faveurs.renanda).toBe(avant + 3);
+    expect(e.phase).toBe('jeu');
+    expect(e.joueurs[0].faveurs).toEqual({ ...avant, khim_tay: avant.khim_tay + 3, renanda: avant.renanda + 3 });
 
     let f = positionVide('actifs');
     const c2 = poserBatiment(f, 'khim-tay-carrefour-des-destins', 0, 2);
+    f.joueurs[0].faveurs.khim_tay = 1;
+    refus(f, { type: 'activer', joueur: 0, source: c2.uid });
+    f.joueurs[0].faveurs.khim_tay = 2;
     const mage = poser(f, 'khim-tay-mage-de-la-mort', 0, 1, 1); // portée 3 en diagonale
     const empereur = poser(f, 'empereur', 0, 3, 0, 'vrai');
     poser(f, 'jeton-araignee', 0, 2, 2); // allié interposé
@@ -375,11 +387,12 @@ describe('Khim Tay : cartes rares', () => {
     expect(f.decision!.options).toContainEqual({ pion: empereur.uid });
     expect(f.decision!.options).not.toContainEqual({ pion: cible.uid });
     f = choisir(f, option(f, { pion: mage.uid }));
+    expect(f.joueurs[0].faveurs.khim_tay).toBe(0);
     expect(pion(f, mage.uid)!.motsCles).toContain('Rayon X');
     expect(ciblesPossibles({ ...f, phase: 'combat' }, mage.uid).pions).toEqual([cible.uid]);
-    // Sans durée : toujours là aux tours suivants.
+    // Ce tour seulement.
     f = tourSuivant(f, 'combat');
-    expect(pion(f, mage.uid)!.motsCles).toContain('Rayon X');
+    expect(pion(f, mage.uid)!.motsCles).not.toContain('Rayon X');
   });
 });
 
@@ -412,7 +425,7 @@ describe('Khim Tay : cartes épiques', () => {
   });
 
   it("khim-tay-lila-l-enfant-perdue (Lila, l'enfant perdue) : vos Araignées ont +2 ATK ; actif : 3 Araignées sur votre zone de déploiement", () => {
-    expect(stats('khim-tay-lila-l-enfant-perdue')).toMatchObject({ atk: 1, pv: 2 });
+    expect(stats('khim-tay-lila-l-enfant-perdue')).toMatchObject({ atk: 1, pv: 1 });
     let e = positionVide('actifs');
     const autreCreature = poser(e, 'jeton-araignee', 0, 7, 1);
     autreCreature.modele = 'jeton-milicien'; // une Créature qui n'est pas une Araignée
@@ -544,9 +557,9 @@ describe('Khim Tay : cartes épiques', () => {
     expect(k2.motsCles).toContain('Magnétique');
     expect(pion(f, agan.uid)!.motsCles).toContain('Magnétique');
 
-    // Copie d'un passif « quand il élimine » (Chasseur de prime : +3 $). Portée L : la proie est à un saut de cavalier.
+    // Copie d'un passif « quand il élimine » (Tueur à gage : piochez 1 carte). Portée L : la proie est à un saut de cavalier.
     let g = positionVide('jeu');
-    poser(g, 'khim-tay-inquisiteur', 0, 0, 0);
+    poser(g, 'khim-tay-chroniqueur', 0, 0, 0);
     g = jouerCarte(g, 'khim-tay-servitrice-de-khim-tay', { case: { x: 3, y: 1 } }).etat;
     const k3 = pionsDe(g, 'khim-tay-servitrice-de-khim-tay')[0];
     poser(g, 'jeton-araignee', 1, 3, 2); // en ligne droite : hors d'atteinte
@@ -554,10 +567,10 @@ describe('Khim Tay : cartes épiques', () => {
     const proie = poser(g, 'jeton-araignee', 1, 4, 3);
     g = jouer(g, { type: 'passer', joueur: 0 });
     expect(ciblesPossibles(g, k3.uid).pions).toEqual([proie.uid]);
-    const dollars = g.joueurs[0].dollars;
+    const main = g.joueurs[0].main.length;
     g = jouer(g, { type: 'attaquer', joueur: 0, pion: k3.uid, cible: { pion: proie.uid } });
     expect(pion(g, proie.uid)).toBeUndefined();
-    expect(g.joueurs[0].dollars).toBe(dollars + 3);
+    expect(g.joueurs[0].main).toHaveLength(main + 1);
 
     // Copie d'un passif « à sa mort » (Amon Akar : sa case est détruite).
     let h = positionVide('jeu');
@@ -572,7 +585,7 @@ describe('Khim Tay : cartes épiques', () => {
   });
 
   it("khim-tay-vigie-de-l-empire (Amrar'Ga) : Rayon X ; peut attaquer une case vide, qui est alors détruite", () => {
-    expect(stats('khim-tay-vigie-de-l-empire')).toMatchObject({ atk: 4, pv: 1 });
+    expect(stats('khim-tay-vigie-de-l-empire')).toMatchObject({ atk: 3, pv: 1 });
     let e = positionVide('combat');
     const amrarga = poser(e, 'khim-tay-vigie-de-l-empire', 0, 3, 1);
     expect(amrarga.motsCles).toContain('Rayon X');
@@ -583,10 +596,11 @@ describe('Khim Tay : cartes épiques', () => {
     const cibles = ciblesPossibles(e, amrarga.uid);
     expect(cibles.pions).toEqual([adverse.uid]); // au travers de l'allié
     const tri = (cs: { x: number; y: number }[]) => [...cs].sort((a, b) => a.x - b.x || a.y - b.y);
+    // Portée 3-6 H V : les cases à moins de 3 cases ne sont pas des cibles.
     expect(tri(cibles.cases)).toEqual(tri([
-      { x: 3, y: 0 }, { x: 3, y: 3 }, { x: 3, y: 4 }, { x: 3, y: 6 }, { x: 3, y: 7 },
-      { x: 0, y: 1 }, { x: 1, y: 1 }, { x: 2, y: 1 }, { x: 4, y: 1 }, { x: 5, y: 1 }, { x: 6, y: 1 }, { x: 7, y: 1 },
+      { x: 3, y: 4 }, { x: 3, y: 6 }, { x: 3, y: 7 }, { x: 0, y: 1 }, { x: 6, y: 1 }, { x: 7, y: 1 },
     ]));
+    refus(e, { type: 'attaquer', joueur: 0, pion: amrarga.uid, cible: { case: { x: 3, y: 3 } } }); // trop proche
     refus(e, { type: 'attaquer', joueur: 0, pion: amrarga.uid, cible: { case: { x: 3, y: 5 } } }); // case occupée
     refus(e, { type: 'attaquer', joueur: 0, pion: amrarga.uid, cible: { case: { x: 4, y: 4 } } }); // hors de la ligne de tir
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: amrarga.uid, cible: { case: { x: 3, y: 4 } } });
@@ -612,7 +626,8 @@ describe('Khim Tay : cartes épiques', () => {
     const vue = (etat: Etat, moi: IdJoueur | null, uid: string) => vuePour(etat, moi).pions.find((p) => p.uid === uid)!.empereur;
     expect(vue(e, 0, vrai.uid)).toBe('inconnu');
     const { etat, evenements } = jouerCarte(e, 'khim-tay-verite-nue');
-    expect(etat.joueurs[0].faveurs.khim_tay).toBe(e.joueurs[0].faveurs.khim_tay - 10);
+    expect(modele('khim-tay-verite-nue').coutFaveurs).toEqual({ khim_tay: 6 });
+    expect(etat.joueurs[0].faveurs.khim_tay).toBe(e.joueurs[0].faveurs.khim_tay - 6);
     expect(evenements).toContainEqual({ type: 'empereur_revele', joueur: 1, pion: vrai.uid });
     expect(vue(etat, 0, vrai.uid)).toBe('vrai');
     expect(vue(etat, 0, faux.uid)).toBe('faux');
@@ -647,26 +662,35 @@ describe('Khim Tay : cartes épiques', () => {
     expect(pion(f, mien.uid)).toMatchObject({ atk: mien.atk + 2, pv: mien.pv + 2 });
   });
 
-  it("khim-tay-eclipse (Éclipse) : sans effet depuis que chaque joueur pioche dans son propre deck (question pour Julian)", () => {
-    let { etat: e } = jouerCarte(positionVide('jeu'), 'khim-tay-eclipse'); // 2 Khim Tay + 2 Héra + 2 Renanda
-    expect(e.joueurs[0].faveurs).toMatchObject({ khim_tay: 0, hera: 0, renanda: 0 });
-    while (e.decision) e = choisir(e, 0);
-    for (let i = 0; i < 2; i++) {
-      e = passerJusqua(e, 'pioche', 1);
-      const main1 = e.joueurs[1].main.length;
-      e = jouer(e, { type: 'piocher', joueur: 1 });
-      expect(e.joueurs[1].main).toHaveLength(main1 + 1);
-      e = passerJusqua(e, 'pioche', 0);
-      const main0 = e.joueurs[0].main.length;
-      e = jouer(e, { type: 'piocher', joueur: 0 });
-      expect(e.joueurs[0].main).toHaveLength(main0 + 1);
-    }
+  it('khim-tay-eclipse (Éclipse) : piochez 1 carte par pion que vous avez en jeu (jetons compris, Empereurs exclus)', () => {
+    expect(modele('khim-tay-eclipse').coutFaveurs).toEqual({ filitus: 2, hera: 2, khim_tay: 2 });
+    const e = positionVide('jeu');
+    poser(e, 'empereur', 0, 3, 0, 'vrai');
+    poser(e, 'empereur', 0, 4, 0, 'faux');
+    poser(e, TEMOIN, 0, 1, 1);
+    poser(e, 'jeton-araignee', 0, 2, 1);
+    poser(e, 'khim-tay-mur', 0, 4, 2); // pion bâtiment
+    poser(e, TEMOIN, 1, 3, 5); // pion adverse : ne compte pas
+    const main = e.joueurs[0].main.length;
+    const dessus = e.construits.piles[0].slice(0, 3).map((c) => c.uid);
+    const { etat } = jouerCarte(e, 'khim-tay-eclipse');
+    expect(etat.decision).toBeNull();
+    expect(etat.joueurs[0].faveurs).toMatchObject({ khim_tay: e.joueurs[0].faveurs.khim_tay - 2, hera: e.joueurs[0].faveurs.hera - 2, filitus: e.joueurs[0].faveurs.filitus - 2 });
+    // Main : - Éclipse + 3 cartes, celles du dessus du deck.
+    expect(etat.joueurs[0].main).toHaveLength(main + 3);
+    expect(etat.joueurs[0].main.slice(-3).map((c) => c.uid)).toEqual(dessus);
+    // Aucun pion : aucune carte.
+    const vide = positionVide('jeu');
+    poser(vide, 'empereur', 0, 3, 0, 'vrai');
+    const m2 = vide.joueurs[0].main.length;
+    const r = jouerCarte(vide, 'khim-tay-eclipse').etat;
+    expect(r.joueurs[0].main).toHaveLength(m2);
   });
 
   it("khim-tay-pacte-des-trois (Possession) : prend pour de bon le contrôle d'un pion adverse, pas d'un Empereur", () => {
     let e = positionVide('jeu');
-    const proie = poser(e, 'khim-tay-inquisiteur', 1, 3, 5);
-    proie.carte = carte('c-proie', 'khim-tay-inquisiteur');
+    const proie = poser(e, 'khim-tay-chroniqueur', 1, 3, 5);
+    proie.carte = carte('c-proie', 'khim-tay-chroniqueur');
     proie.pv = 1; // il garde son état
     const autre = poser(e, 'jeton-araignee', 1, 5, 7); // en diagonale de la proie, à 2 cases
     const vengeur = poser(e, 'jeton-araignee', 1, 3, 6);
@@ -686,10 +710,10 @@ describe('Khim Tay : cartes épiques', () => {
     // Il agit pour son nouveau camp dès ce tour, et ses passifs profitent à celui qui le contrôle.
     e = jouer(e, { type: 'passer', joueur: 0 });
     expect(ciblesPossibles(e, proie.uid).pions).toEqual([autre.uid]);
-    const dollars = e.joueurs.map((j) => j.dollars);
+    const mains = e.joueurs.map((j) => j.main.length);
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: proie.uid, cible: { pion: autre.uid } });
     expect(pion(e, autre.uid)).toBeUndefined();
-    expect(e.joueurs.map((j) => j.dollars)).toEqual([dollars[0] + 3, dollars[1]]);
+    expect(e.joueurs.map((j) => j.main.length)).toEqual([mains[0] + 1, mains[1]]);
     // Sans durée : il ne revient pas à son ancien propriétaire, qui peut l'attaquer.
     e = passerJusqua(e, 'combat', 1);
     expect(pion(e, proie.uid)!.proprietaire).toBe(0);
@@ -697,8 +721,8 @@ describe('Khim Tay : cartes épiques', () => {
     e = jouer(e, { type: 'attaquer', joueur: 1, pion: vengeur.uid, cible: { pion: proie.uid } });
     expect(pion(e, proie.uid)).toBeUndefined();
     // À sa mort, sa carte va au cimetière de celui qui le contrôlait.
-    expect(e.joueurs[0].cimetiere).toContainEqual(carte('c-proie', 'khim-tay-inquisiteur'));
-    expect(e.joueurs[1].cimetiere).not.toContainEqual(carte('c-proie', 'khim-tay-inquisiteur'));
+    expect(e.joueurs[0].cimetiere).toContainEqual(carte('c-proie', 'khim-tay-chroniqueur'));
+    expect(e.joueurs[1].cimetiere).not.toContainEqual(carte('c-proie', 'khim-tay-chroniqueur'));
 
     // Les auras suivent le nouveau propriétaire (Lila : vos Araignées ont +2 ATK).
     let f = positionVide('jeu');
@@ -714,43 +738,57 @@ describe('Khim Tay : cartes épiques', () => {
     const vide = positionVide('jeu');
     poser(vide, 'empereur', 1, 3, 7, 'vrai');
     const uid = donnerCarte(vide, 0, 'khim-tay-pacte-des-trois');
-    vide.joueurs[0].faveurs = { khim_tay: 1, hera: 1, filitus: 1, renanda: 0 };
+    vide.joueurs[0].faveurs = { khim_tay: 3, hera: 3, filitus: 0, renanda: 3 };
     refus(vide, { type: 'jouer_carte', joueur: 0, carte: uid });
   });
 
-  it("khim-tay-trone-de-khim-tay (Les trois cœurs d'Animenor) : produit 1 / 2 / 3 faveurs Khim Tay ; actif : 2 dégâts aux pions et Empereurs adverses de votre moitié du plateau", () => {
+  it("khim-tay-trone-de-khim-tay (Les trois cœurs d'Animenor) : produit 1 / 2 / 3 faveurs Khim Tay ; actif : 5 faveurs Khim Tay, Ciel cendré sur votre moitié du plateau jusqu'à votre prochain tour", () => {
     for (const niveau of [1, 2, 3] as const) {
       const e = positionVide('jeu');
       poserBatiment(e, 'khim-tay-trone-de-khim-tay', 0, 4, niveau);
       expect(production(e)).toMatchObject({ khim_tay: niveau, dollars: 0 });
     }
-    // Les cartes Khim Tay ne coûtent plus moins cher.
-    const c = positionVide('jeu');
-    poserBatiment(c, 'khim-tay-trone-de-khim-tay', 0, 4);
-    expect(coutCarte(c, 0, carte('t', 'khim-tay-mage-de-la-mort')).faveurs).toEqual(modele('khim-tay-mage-de-la-mort').coutFaveurs);
 
     let f = positionVide('actifs');
     const coeurs = poserBatiment(f, 'khim-tay-trone-de-khim-tay', 0, 4);
-    const proche = poser(f, 'khim-tay-geolier', 1, 3, 3); // rangée 4 du joueur 0 : sa moitié
-    const leurre = poser(f, 'empereur', 1, 5, 2, 'faux');
-    const fragile = poser(f, 'jeton-araignee', 1, 6, 0);
-    const loin = poser(f, 'khim-tay-geolier', 1, 3, 4); // l'autre moitié
-    const mien = poser(f, 'khim-tay-guerrier', 0, 2, 2);
+    const mien = poser(f, TEMOIN, 0, 2, 2);
+    const avance = poser(f, TEMOIN, 0, 2, 5); // dans la moitié adverse
+    const adverse = poser(f, TEMOIN, 1, 5, 3); // un pion adverse dans votre moitié
+    f.joueurs[0].faveurs.khim_tay = 4;
+    refus(f, { type: 'activer', joueur: 0, source: coeurs.uid });
+    f.joueurs[0].faveurs.khim_tay = 5;
     f = jouer(f, { type: 'activer', joueur: 0, source: coeurs.uid });
     expect(f.decision).toBeNull();
-    expect(pion(f, proche.uid)!.pv).toBe(proche.pv - 2);
-    expect(pion(f, leurre.uid)!.pv).toBe(leurre.pv - 2);
-    expect(pion(f, fragile.uid)).toBeUndefined();
-    expect(pion(f, loin.uid)!.pv).toBe(loin.pv);
-    expect(pion(f, mien.uid)!.pv).toBe(mien.pv);
-    expect(raisonNePeutPasActiver(f, coeurs.uid)).toMatch(/déjà utilisé/);
+    expect(f.joueurs[0].faveurs.khim_tay).toBe(0);
+    // Les 32 cases des rangées 1 à 4 du joueur 0, cendrées pour lui jusqu'au début de son prochain tour.
+    expect(f.casesCendrees).toHaveLength(32);
+    expect(f.casesCendrees!.every((c) => c.joueur === 0 && c.y <= 3 && c.jusqua === f.tour + 2)).toBe(true);
+    // Ses pions y sont cachés à l'adversaire ; le pion adverse et ceux de l'autre moitié, non.
+    const vue1 = vuePour(f, 1);
+    expect(vue1.pions.find((p) => p.uid === mien.uid)).toMatchObject({ cache: true, modele: '?' });
+    expect(vue1.pions.find((p) => p.uid === avance.uid)!.cache).toBeFalsy();
+    expect(vuePour(f, 0).pions.find((p) => p.uid === mien.uid)!.cache).toBeFalsy();
+    expect(vuePour(f, 0).pions.find((p) => p.uid === adverse.uid)!.cache).toBeFalsy();
+    // Pendant le tour adverse, un sort adverse ne peut pas viser ses pions cachés.
+    f = passerJusqua(f, 'jeu', 1);
+    expect(f.casesCendrees).toHaveLength(32);
+    const uid = donnerCarte(f, 1, 'khim-tay-grand-tribut'); // Don de mort
+    f.joueurs[1].faveurs.khim_tay = 8;
+    f = jouer(f, { type: 'jouer_carte', joueur: 1, carte: uid });
+    expect(f.decision).toBeNull(); // seule cible : le pion de la moitié adverse
+    expect(pion(f, avance.uid)).toBeUndefined();
+    expect(pion(f, mien.uid)).toBeDefined();
+    // Au début du prochain tour du joueur 0, le ciel se dissipe.
+    f = passerJusqua(f, 'jeu', 0);
+    expect(f.casesCendrees).toEqual([]);
+    expect(vuePour(f, 1).pions.find((p) => p.uid === mien.uid)!.cache).toBeFalsy();
   });
 
-  it('khim-tay-pantheon-des-cendres (Crypte de la Cité Eternelle) : produit 1 / 2 / 3 $ ; actif : invoque gratuitement un pion aléatoire de votre cimetière', () => {
+  it('khim-tay-pantheon-des-cendres (Crypte de la Cité Eternelle) : produit 1 / 2 / 3 faveurs Khim Tay ; actif : invoque gratuitement un pion aléatoire de votre cimetière', () => {
     for (const niveau of [1, 2, 3] as const) {
       const e = positionVide('jeu');
       poserBatiment(e, 'khim-tay-pantheon-des-cendres', 0, 6, niveau);
-      expect(production(e)).toMatchObject({ dollars: niveau, khim_tay: 0 });
+      expect(production(e)).toMatchObject({ dollars: 0, khim_tay: niveau });
     }
     // Plus de limite de coût : au niveau 1, Dalpha (9 faveurs) peut revenir.
     const invoques = new Set<string>();

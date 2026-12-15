@@ -16,6 +16,7 @@ import effetsRenanda from '../../data/effets/renanda.json' with { type: 'json' }
 import effetsUniverselles from '../../data/effets/universelles.json' with { type: 'json' };
 import effetsRecompenses from '../../data/effets/recompenses.json' with { type: 'json' };
 import effetsEmpereurs from '../../data/effets/empereurs.json' with { type: 'json' };
+import effetsJetons from '../../data/effets/jetons.json' with { type: 'json' };
 
 import { BRIQUES_IMPLEMENTEES, DECLENCHEURS_IMPLEMENTES, GESTIONNAIRES_IMPLEMENTES } from './implementees.ts';
 import { lireMouvement } from './notation.ts';
@@ -82,13 +83,15 @@ const TRADUCTIONS: Record<string, Traduction> = {
 function lireProduction(traduction: Traduction | undefined): Modele['production'] {
   for (const cap of traduction?.capacites ?? []) {
     if (cap.declencheur !== 'debut_tour') continue;
-    for (const e of cap.effets) {
-      if (e.brique !== 'gagner' || (e.valeur as { compteur?: string })?.compteur !== 'niveau_batiment') continue;
-      if (e.ressource === 'dollars') return { ressource: 'dollars', decks: [] };
-      const deck = e.deck;
-      const decks = (Array.isArray(deck) ? deck : deck === 'tous' ? DECKS : [deck]) as Deck[];
-      return { ressource: 'faveur', decks };
-    }
+    const briques = cap.effets.filter((e) => e.brique === 'gagner' && (e.valeur as { compteur?: string })?.compteur === 'niveau_batiment');
+    if (!briques.length) continue;
+    if (briques[0].ressource === 'dollars') return { ressource: 'dollars', decks: [] };
+    // « 1 / 2 / 3 faveurs Khim Tay et 1 / 2 / 3 faveurs Filitus » (15/12/2026) : une brique par divinité, chacune reçoit
+    // la production entière (chacun). Une seule brique à plusieurs decks : le joueur en choisit un.
+    if (briques.length > 1) return { ressource: 'faveur', decks: briques.map((b) => b.deck as Deck), chacun: true };
+    const deck = briques[0].deck;
+    const decks = (Array.isArray(deck) ? deck : deck === 'tous' ? DECKS : [deck]) as Deck[];
+    return { ressource: 'faveur', decks };
   }
   return null;
 }
@@ -175,12 +178,15 @@ export function empereurDisparu(id: string): Modele {
 export const JETONS: ReadonlyMap<string, ModeleJeton> = new Map(
   (jetons as unknown as {
     id: string; nom: string; atk: number; pv: number; deplacement: string | number; portee: string | number; types: string[];
-    mots_cles?: string[]; tir_allie_par_dessus?: boolean; ambiance?: string;
+    mots_cles?: string[]; tir_allie_par_dessus?: boolean; ambiance?: string; effet?: string;
   }[])
     .map((j) => [j.id, {
       id: j.id, nom: j.nom, atk: j.atk, pv: j.pv,
       deplacement: lireMouvement(j.deplacement), portee: lireMouvement(j.portee), types: j.types,
       motsCles: (j.mots_cles ?? []) as MotCle[], tirAllieParDessus: j.tir_allie_par_dessus === true, ambiance: (j.ambiance ?? '').trim(),
+      effet: (j.effet ?? '').trim(),
+      // Capacités d'un jeton (15/12/2026) : traduites dans data/effets/jetons.json comme celles d'une carte.
+      capacites: (effetsJetons as unknown as Record<string, Traduction>)[j.id]?.capacites ?? [],
     }]),
 );
 

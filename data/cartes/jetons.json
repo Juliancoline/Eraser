@@ -39,8 +39,9 @@
       "Za'Lelelele"
     ],
     "mots_cles": [
-      "Rapide"
-    ]
+      "Enragé"
+    ],
+    "effet": "Passif : à sa mort, infligez 1 dégât à un Empereur adverse aléatoire."
   },
   {
     "id": "jeton-engeance",
@@ -80,7 +81,9 @@
       "Premier Arbre",
       "Mélène - Mère des Natures."
     ],
-    "mots_cles": []
+    "mots_cles": [
+      "Ancré"
+    ]
   },
   {
     "id": "jeton-milicien",
@@ -112,7 +115,42 @@
     "invoque_par": [
       "Muraille noire"
     ],
-    "mots_cles": [],
+    "mots_cles": [
+      "Ancré"
+    ],
     "tir_allie_par_dessus": true
+  },
+  {
+    "id": "jeton-dryade",
+    "nom": "Dryade",
+    "deck": "Filitus",
+    "atk": 2,
+    "pv": 5,
+    "deplacement": "1 V",
+    "portee": "1 V",
+    "types": [],
+    "mots_cles": [],
+    "invoque_par": [
+      "L'ensorceleuse",
+      "Marche de la forêt"
+    ]
+  },
+  {
+    "id": "jeton-tombe",
+    "nom": "Tombe",
+    "deck": "Khim Tay",
+    "atk": 0,
+    "pv": 1,
+    "deplacement": "0",
+    "portee": 0,
+    "types": [],
+    "mots_cles": [],
+    "invoque_par": [
+      "Funérailles",
+      "Bourreau",
+      "Pâturage éternel",
+      "Meaver'Sal"
+    ],
+    "effet": "Passif : au début de votre prochain tour, éliminez ce pion, puis invoquez gratuitement sur sa case 1 pion de votre cimetière."
   }
 ]

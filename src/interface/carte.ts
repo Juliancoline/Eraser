@@ -69,6 +69,9 @@ const TERMES_LEXIQUE: readonly [string, string][] = [
   ['case-detruite', `${initiale('cases?')} (?:est |sont )?détruites?|la détruire`],
   ['deplacement-force', `${initiale('repouss')}[a-zéè]*|${initiale('attir')}[a-zéè]*|${initiale('échang')}[a-zéè]* (?:la position|de place)`],
   ['fatigue', initiale('fatigue')],
+  // Cases fleuries et ciel cendré (15/12/2026) : « Fleurie une case », « cases fleuries », « Ciel Cendré », « Cendre trois cases ».
+  ['case-fleurie', `${initiale('fleuri')}[a-zéè]*`],
+  ['ciel-cendre', `${initiale('ciel')} [Cc]endré|${initiale('cendr')}[a-zéè]*`],
 ];
 const echapperMotif = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Noms des jetons, les plus longs d'abord (« Être du néant » avant un nom plus court qu'il contiendrait). */
@@ -106,7 +109,8 @@ export function apercuJeton(id: string): string {
     `<text x="${x}" y="11" text-anchor="middle" style="font-family:var(--police-titre);font-size:10px;letter-spacing:.6px;fill:currentColor">${libelle} <tspan style="font-family:var(--police-texte);font-weight:700;font-size:11.5px;fill:${couleur}">${m.cases === 0 && !m.saut ? '0' : valeur}</tspan></text>`;
   const grilles = `<svg class="grilles-jeton" viewBox="0 0 172 96" aria-hidden="true">${titre(43, 'Déplacement', j.deplacement, dep.nombre, 'var(--filitus-clair)')}${titre(129, 'Portée', j.portee, por.nombre, 'var(--hera-clair)')}`
     + `<g transform="translate(8 22)">${grille(0, 0, 10, dep.marquee, VERT, dep.fleches)}</g><g transform="translate(94 22)">${grille(0, 0, 10, por.marquee, ROUGE, por.fleches)}</g></svg>`;
-  return `<b>${echapper(j.nom)}</b> jeton<span class="stats-jeton">${echapper(statsJeton(id))}</span>${grilles}`;
+  const effet = j.effet ? `<span class="effet-jeton">${echapper(j.effet)}</span>` : '';
+  return `<b>${echapper(j.nom)}</b> jeton<span class="stats-jeton">${echapper(statsJeton(id))}</span>${effet}${grilles}`;
 }
 
 const ID_JETON = new Map([...JETONS.values()].map((j) => [j.nom, j.id]));
@@ -212,11 +216,18 @@ export function ficheModele(m: Modele, coutAmelioration = REGLES_PAR_DEFAUT.cout
 }
 
 /** Fiche d'un pion du plateau : valeurs actuelles, effet de sa carte s'il en a une. `familleJeton`, `ambianceJeton` : deck et texte d'ambiance d'un jeton. */
-export function fichePion(p: VuePion, m: Modele | undefined, nomJeton?: string, familleJeton?: Famille, ambianceJeton?: string): Fiche {
+export function fichePion(p: VuePion, m: Modele | undefined, nomJeton?: string, familleJeton?: Famille, ambianceJeton?: string, effetJeton?: string): Fiche {
+  // Pion caché par le Ciel cendré (15/12/2026) : l'adversaire n'en sait rien de plus que sa place.
+  if (p.cache) {
+    return {
+      nom: 'Pion caché', famille: 'neutre', rarete: 'Jeton', categorie: 'Pion', coutDollars: 0, coutFaveurs: {}, atk: '?', pv: '?', types: [], motsCles: [],
+      effet: 'Ciel cendré : un nuage noir couvre cette case. Vous ne voyez ni la carte de ce pion, ni ses caractéristiques. Vos pions peuvent l\'attaquer, mais vos sorts et vos actifs ne peuvent pas le cibler.', largeur: p.largeur,
+    };
+  }
   const base = m ? ficheModele(m) : null;
   const atkBase = typeof m?.atk === 'number' ? m.atk : p.atk;
   const rappelEmpereur = 'Si votre vrai Empereur est éliminé, vous perdez la partie.';
-  let effet = p.empereur && (!base || /^Aucun effet/.test(base.effet)) ? rappelEmpereur : base?.effet ?? '';
+  let effet = p.empereur && (!base || /^Aucun effet/.test(base.effet)) ? rappelEmpereur : base?.effet ?? effetJeton ?? '';
   // Mots-clés gagnés en jeu, absents du texte de la carte.
   const gagnes = p.motsCles.filter((k) => !effet.includes(k));
   if (gagnes.length) effet += `${effet ? '\n' : ''}Passif : ${gagnes.join(', ')}.`;

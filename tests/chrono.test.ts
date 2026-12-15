@@ -48,7 +48,7 @@ describe('Chrono imposé : actions forcées', () => {
     expect(a).toMatchObject({ type: 'placer_empereurs', joueur: 0 });
     if (a.type !== 'placer_empereurs') return;
     expect(a.vrai).not.toEqual(a.faux);
-    expect([a.vrai.y, a.faux.y].every((y) => y < 2)).toBe(true);
+    expect([a.vrai.y, a.faux!.y].every((y) => y < 2)).toBe(true);
   });
 
   it('répond à un choix en attente : refusé s\'il est facultatif, sinon la première option', () => {

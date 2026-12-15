@@ -33,6 +33,10 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
     parCase: valeurEffet('deplacement-force', 'degats_par_case', 1),
     reductionDerriere: valeurEffet('deplacement-force', 'reduction_pion_derriere', 1),
   },
+  // Cases infectées et fleuries agissent aussi au début du tour du joueur du pion, et une case infectée empêche les
+  // soins (demande de Julian du 15/12/2026, onglet « Mots-clés et effets » de l'atelier).
+  casesAuDebutDuTour: true,
+  infectionEmpecheSoins: true,
   coutAmelioration: { 2: 2, 3: 4 },
   // Les Empereurs prennent les statistiques de la carte Empereur du deck (data/cartes/empereurs.json).
   empereur: null,

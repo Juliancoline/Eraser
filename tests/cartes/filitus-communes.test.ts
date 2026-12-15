@@ -45,7 +45,7 @@ const arbres = (e: Etat, j: IdJoueur) => e.pions.filter((p) => p.modele === ARBR
 describe('Cartes communes de Filitus', () => {
   // ------------------------------------------------------------------ pions
 
-  it('filitus-chevalier (Chevalier) : à sa mort, un jeton Arbre apparaît sur sa case', () => {
+  it('filitus-chevalier (Dryade) : à sa mort, un jeton Arbre apparaît sur sa case', () => {
     let e = positionVide('combat');
     // Rangée 5 de son camp : l'Arbre du Chevalier apparaît sur sa case, même hors des 4 premières rangées.
     const c = poser(e, 'filitus-chevalier', 1, 3, 3);
@@ -65,13 +65,13 @@ describe('Cartes communes de Filitus', () => {
     // Un Chevalier qui survit ne laisse rien.
     let f = positionVide('combat');
     const c2 = poser(f, 'filitus-chevalier', 1, 3, 3);
-    const a = poser(f, 'filitus-archer', 0, 3, 2); // 2 ATK
+    const a = poser(f, TEMOIN, 0, 3, 2); // 2 ATK
     f = jouer(f, { type: 'attaquer', joueur: 0, pion: a.uid, cible: { pion: c2.uid } });
     expect(pion(f, c2.uid)!.pv).toBe(2);
     expect(arbres(f, 1)).toHaveLength(0);
   });
 
-  it('filitus-guerrier (Guerrier) : Blindé', () => {
+  it('filitus-guerrier (Soldat Haut-Homme) : Blindé', () => {
     let e = positionVide('combat');
     const g = poser(e, 'filitus-guerrier', 1, 3, 4);
     expect(g).toMatchObject({ atk: 4, pv: 3 });
@@ -83,35 +83,31 @@ describe('Cartes communes de Filitus', () => {
     expect(pion(e, g.uid)!.pv).toBe(2);
   });
 
-  it('filitus-archer (Archer) : actif, soigne 1 PV à un pion ou Empereur allié, à n\'importe quelle distance', () => {
+  it('filitus-archer (Archer) : portée de 2 à 4 cases ; actif, gagnez 1 faveur Filitus', () => {
     let e = positionVide('actifs');
     const a = poser(e, 'filitus-archer', 0, 0, 0);
     expect(a).toMatchObject({ atk: 2, pv: 1 });
-    const loin = poser(e, 'filitus-chevalier', 0, 5, 5); // hors de sa portée d'attaque
-    const emp = poser(e, 'empereur', 0, 7, 1, 'vrai');
-    const ennemi = poser(e, 'filitus-chevalier', 1, 0, 3);
-    loin.pv = 1; emp.pv = 1; ennemi.pv = 1;
+    expect(modele('filitus-archer').portee).toMatchObject({ cases: 4, min: 2 });
+    const avant = e.joueurs[0].faveurs.filitus;
     e = jouer(e, { type: 'activer', joueur: 0, source: a.uid });
-    const candidats = e.decision!.options.map((o) => ('pion' in o ? o.pion : null));
-    expect(candidats).toEqual(expect.arrayContaining([loin.uid, emp.uid]));
-    expect(candidats).not.toContain(ennemi.uid);
-    e = repondre(e, { pion: loin.uid });
-    expect(pion(e, loin.uid)!.pv).toBe(2);
-    expect(pion(e, emp.uid)!.pv).toBe(1);
-    // Un Empereur allié peut aussi être soigné.
-    let f = positionVide('actifs');
-    const a2 = poser(f, 'filitus-archer', 0, 0, 0);
-    const emp2 = poser(f, 'empereur', 0, 7, 1, 'vrai');
-    emp2.pv = 1;
-    f = jouer(f, { type: 'activer', joueur: 0, source: a2.uid });
-    f = repondre(f, { pion: emp2.uid });
-    expect(pion(f, emp2.uid)!.pv).toBe(2);
+    expect(e.decision).toBeNull();
+    expect(e.joueurs[0].faveurs.filitus).toBe(avant + 1);
+    // Une fois par tour : l'actif est utilisé.
+    expect(raisonNePeutPasActiver(e, a.uid)).not.toBeNull();
+    // Portée 2-4 : un pion adjacent n'est pas une cible, un pion à 2 cases l'est.
+    const f = positionVide('combat');
+    const a2 = poser(f, 'filitus-archer', 0, 3, 1);
+    const contact = poser(f, TEMOIN, 1, 3, 2);
+    const loin = poser(f, TEMOIN, 1, 5, 1);
+    expect(ciblesPossibles(f, a2.uid).pions).toEqual([loin.uid]);
+    expect(ciblesPossibles(f, a2.uid).pions).not.toContain(contact.uid);
   });
 
   it("filitus-frere-soigneur (Ionde des jungles) : traverse les jetons Arbre comme s'il avait Vol, pas les autres pions", () => {
     const e = positionVide('combat');
     const f = poser(e, 'filitus-frere-soigneur', 0, 3, 2);
     expect(f).toMatchObject({ atk: 5, pv: 3 });
+    expect(modele('filitus-frere-soigneur').deplacement).toMatchObject({ cases: 4 });
     // Un Arbre (le sien ou celui de l'adversaire) se traverse ; il ne peut pas s'y arrêter.
     poser(e, 'jeton-arbre-gardien', 0, 3, 3);
     poser(e, 'jeton-arbre-gardien', 1, 2, 2);
@@ -123,7 +119,7 @@ describe('Cartes communes de Filitus', () => {
     expect(deplacementsPossibles(e, f.uid)).not.toContainEqual({ x: 5, y: 2 });
   });
 
-  it('filitus-rempart (Rempart) : occupe 2 cases en largeur et a Blindé', () => {
+  it('filitus-rempart (Rempart) : occupe 2 cases en largeur, Ancré et Blindé', () => {
     let e = positionVide('jeu');
     const uid = donnerCarte(e, 0, 'filitus-rempart');
     e.joueurs[0].faveurs.filitus = 2;
@@ -131,7 +127,7 @@ describe('Cartes communes de Filitus', () => {
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 6, y: 0 } });
     const r = e.pions.find((p) => p.modele === 'filitus-rempart')!;
     expect(r).toMatchObject({ largeur: 2, atk: 0, pv: 8 });
-    expect(r.motsCles).toContain('Blindé');
+    expect(r.motsCles).toEqual(expect.arrayContaining(['Ancré', 'Blindé']));
     expect(pionEn(e, 7, 0)?.uid).toBe(r.uid);
     // Blindé : une attaque de 2 n'en inflige que 1.
     e.phase = 'combat';
@@ -141,11 +137,11 @@ describe('Cartes communes de Filitus', () => {
     expect(pion(e, r.uid)!.pv).toBe(7);
   });
 
-  it('filitus-baliste (Baliste) : pion bâtiment immobile, Magnétique', () => {
+  it('filitus-baliste (Racine vivante) : pion bâtiment immobile, Ancré, Magnétique', () => {
     const e = positionVide('combat');
     const b = poser(e, 'filitus-baliste', 1, 3, 4);
     expect(b).toMatchObject({ atk: 0, pv: 8 });
-    expect(b.motsCles).toContain('Magnétique');
+    expect(b.motsCles).toEqual(expect.arrayContaining(['Ancré', 'Magnétique']));
     expect(b.types).toContain('Pion bâtiment');
     expect(modele('filitus-baliste').capacites).toEqual([]);
     // Magnétique : un pion adverse adjacent ne bouge plus ; plus loin, il bouge.
@@ -202,24 +198,25 @@ describe('Cartes communes de Filitus', () => {
     expect(pion(e, m.uid)).toBeUndefined();
   });
 
-  it('filitus-porte-etendard (Porte-étendard) : vos autres pions et Empereurs ont +2 PV', () => {
-    const e = positionVide('jeu');
-    const pe = poser(e, 'filitus-porte-etendard', 0, 0, 0);
+  it('filitus-porte-etendard (Porte-étendard) : actif, un pion ou Empereur allié adjacent gagne +1 PV', () => {
+    let e = positionVide('actifs');
+    const pe = poser(e, 'filitus-porte-etendard', 0, 3, 1);
     expect(pe).toMatchObject({ atk: 1, pv: 3, pvMax: 3 });
-    const c = poser(e, 'filitus-chevalier', 0, 3, 3);
-    const emp = poser(e, 'empereur', 0, 4, 0, 'vrai');
-    const ennemi = poser(e, 'filitus-chevalier', 1, 3, 6);
-    const empAdverse = poser(e, 'empereur', 1, 4, 7, 'vrai');
-    expect(pion(e, c.uid)).toMatchObject({ pv: 6, pvMax: 6 });
-    expect(pion(e, emp.uid)).toMatchObject({ pv: 7, pvMax: 7 }); // « et empereurs »
-    expect(pion(e, ennemi.uid)!.pvMax).toBe(4);
-    expect(pion(e, empAdverse.uid)!.pvMax).toBe(5);
-    expect(pion(e, pe.uid)!.pvMax).toBe(3); // « vos autres pions »
-    // Interprétation à confirmer : deux Porte-étendards se cumulent.
-    const pe2 = poser(e, 'filitus-porte-etendard', 0, 1, 0);
-    expect(pion(e, c.uid)!.pvMax).toBe(8);
-    expect(pion(e, pe.uid)!.pvMax).toBe(5);
-    expect(pion(e, pe2.uid)!.pvMax).toBe(5);
+    const voisin = poser(e, TEMOIN, 0, 3, 2);
+    const emp = poser(e, 'empereur', 0, 3, 0, 'vrai');
+    const loin = poser(e, TEMOIN, 0, 6, 1);
+    const ennemi = poser(e, TEMOIN, 1, 2, 1);
+    e = jouer(e, { type: 'activer', joueur: 0, source: pe.uid });
+    const candidats = e.decision!.options.map((o) => ('pion' in o ? o.pion : null));
+    expect(candidats.sort()).toEqual([voisin.uid, emp.uid].sort()); // ni le pion loin, ni l'adverse, ni lui-même
+    expect(candidats).not.toContain(loin.uid);
+    expect(candidats).not.toContain(ennemi.uid);
+    e = repondre(e, { pion: emp.uid });
+    expect(pion(e, emp.uid)).toMatchObject({ pv: 6, pvMax: 6 });
+    // Le bonus est permanent : il reste au tour suivant.
+    e = passerJusqua(e, 'jeu', 1);
+    expect(pion(e, emp.uid)!.pvMax).toBe(6);
+    expect(pion(e, voisin.uid)!.pvMax).toBe(2);
   });
 
   it("filitus-medecin-de-peste (Nouveau Huvry'Or) : +1 ATK et +1 PV pour chaque pion allié qui meurt", () => {
@@ -407,28 +404,33 @@ describe('Cartes communes de Filitus', () => {
 
   // ------------------------------------------------------------------ bâtiments
 
-  it('filitus-hospice-de-filitus (Arfia) : produit 1 / 2 / 3 faveurs Filitus ; actif, payez X faveurs pour soigner X PV à un pion ou Empereur allié', () => {
+  it("filitus-hospice-de-filitus (Arfia) : produit 1 / 2 / 3 faveurs Filitus ; actif, payez 2 faveurs Filitus pour qu'un pion allié gagne Blindé jusqu'à la fin de votre prochain tour", () => {
     let e = positionVide('jeu');
     const h = poserBatiment(e, 'filitus-hospice-de-filitus', 0, 0, 2);
     const avant = e.joueurs[0].faveurs.filitus;
     e = passerJusqua(passerJusqua(e, 'jeu', 1), 'jeu', 0);
     expect(e.joueurs[0].faveurs.filitus).toBe(avant + 2);
-    // Actif : X = 3, sur un Empereur allié.
     e = passerJusqua(e, 'actifs', 0);
-    e.joueurs[0].faveurs.filitus = 5;
-    const g = poser(e, 'filitus-golem-de-pierre', 0, 3, 3);
+    const c = poser(e, TEMOIN, 0, 3, 3);
     const emp = poser(e, 'empereur', 0, 4, 0, 'vrai');
-    const ennemi = poser(e, 'filitus-golem-de-pierre', 1, 3, 6);
-    g.pv = 1; emp.pv = 1; ennemi.pv = 1;
+    const ennemi = poser(e, TEMOIN, 1, 3, 4);
+    e.joueurs[0].faveurs.filitus = 1;
+    erreur(e, { type: 'activer', joueur: 0, source: h.uid }); // il faut 2 faveurs Filitus
+    e.joueurs[0].faveurs.filitus = 2;
     e = jouer(e, { type: 'activer', joueur: 0, source: h.uid });
-    e = repondre(e, { nombre: 3 });
-    const candidats = e.decision!.options.map((o) => ('pion' in o ? o.pion : null));
-    expect(candidats.sort()).toEqual([g.uid, emp.uid].sort());
-    e = repondre(e, { pion: emp.uid });
-    expect(e.decision).toBeNull();
-    expect(e.joueurs[0].faveurs.filitus).toBe(2);
-    expect(pion(e, emp.uid)!.pv).toBe(4);
-    expect(pion(e, g.uid)!.pv).toBe(1);
+    expect(e.decision).toBeNull(); // un seul pion allié : l'Empereur n'est pas un pion
+    expect(e.joueurs[0].faveurs.filitus).toBe(0);
+    expect(pion(e, c.uid)!.motsCles).toContain('Blindé');
+    expect(pion(e, emp.uid)!.motsCles).not.toContain('Blindé');
+    // Pendant le tour adverse, il est Blindé : 2 dégâts deviennent 1.
+    e = passerJusqua(e, 'combat', 1);
+    e = jouer(e, { type: 'attaquer', joueur: 1, pion: ennemi.uid, cible: { pion: c.uid } });
+    expect(pion(e, c.uid)!.pv).toBe(1);
+    // Encore pendant votre prochain tour, plus après.
+    e = passerJusqua(e, 'jeu', 0);
+    expect(pion(e, c.uid)!.motsCles).toContain('Blindé');
+    e = passerJusqua(e, 'jeu', 1);
+    expect(pion(e, c.uid)!.motsCles).not.toContain('Blindé');
   });
 
   it('filitus-jardin-du-cloitre (Staria) : produit 1 / 2 / 3 faveurs Filitus ; actif, payez 2 faveurs pour piocher', () => {
@@ -449,19 +451,23 @@ describe('Cartes communes de Filitus', () => {
     expect(e.joueurs[0].main.at(-1)).toEqual(dessus);
   });
 
-  it('filitus-forge-sacree (Honneur) : produit 1 / 2 / 3 $ ; actif, un pion ou Empereur allié gagne +1 ATK et +1 PV', () => {
+  it('filitus-forge-sacree (Honneur) : produit 1 / 2 / 3 faveurs Filitus ; actif, payez 2 faveurs Filitus pour qu\'un pion ou Empereur allié gagne +1 ATK et +1 PV', () => {
     let e = positionVide('jeu');
     const f = poserBatiment(e, 'filitus-forge-sacree', 0, 0, 2);
-    const avant = e.joueurs[0].dollars;
+    const avant = e.joueurs[0].faveurs.filitus;
     e = passerJusqua(passerJusqua(e, 'jeu', 1), 'jeu', 0);
-    expect(e.joueurs[0].dollars).toBe(avant + 1 + 2); // gain du tour, plus 2 $ au niveau 2
+    expect(e.joueurs[0].faveurs.filitus).toBe(avant + 2);
     e = passerJusqua(e, 'actifs', 0);
     const emp = poser(e, 'empereur', 0, 3, 0, 'vrai');
     poser(e, 'filitus-chevalier', 0, 4, 1);
+    e.joueurs[0].faveurs.filitus = 1;
+    erreur(e, { type: 'activer', joueur: 0, source: f.uid });
+    e.joueurs[0].faveurs.filitus = 2;
     e = jouer(e, { type: 'activer', joueur: 0, source: f.uid });
     e = repondre(e, { pion: emp.uid });
     expect(pion(e, emp.uid)).toMatchObject({ atk: 2, pv: 6, pvMax: 6 });
-    // « Octroie » : le bonus est permanent, il reste au tour suivant.
+    expect(e.joueurs[0].faveurs.filitus).toBe(0);
+    // Le bonus est permanent, il reste au tour suivant.
     e = passerJusqua(e, 'jeu', 1);
     expect(pion(e, emp.uid)).toMatchObject({ atk: 2, pvMax: 6 });
   });

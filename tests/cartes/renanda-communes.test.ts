@@ -103,7 +103,7 @@ describe('Renanda : cartes communes', () => {
     expect(e.pieges).toEqual([]);
   });
 
-  it('renanda-archer (Arquebusier de la Baie) : Double attaque ; peut se déplacer d\'une case après avoir attaqué, sans compter dans les 3 déplacements', () => {
+  it('renanda-archer (Arquebusier de la Baie) : portée 2 à 4 H V ; Double attaque ; peut se déplacer d\'une case après avoir attaqué, sans compter dans les 3 déplacements', () => {
     let e = positionVide('combat');
     const archer = poser(e, 'renanda-archer', 0, 3, 2);
     expect(archer).toMatchObject({ atk: 2, pv: 1, motsCles: ['Double attaque'] });
@@ -126,12 +126,24 @@ describe('Renanda : cartes communes', () => {
     expect(pion(e, cible.uid)!.pv).toBe(6);
     refus(e, { type: 'attaquer', joueur: 0, pion: archer.uid, cible: { pion: cible.uid } });
     refus(e, { type: 'deplacer', joueur: 0, pion: archer.uid, vers: { x: 3, y: 4 } });
+
+    // Portée 2-4 H V (15/12/2026) : un pion adjacent est trop près.
+    const p = positionVide('combat');
+    const a2 = poser(p, 'renanda-archer', 0, 3, 2);
+    poser(p, TEMOIN, 1, 4, 2);
+    const loin = poser(p, TEMOIN, 1, 3, 5);
+    expect(ciblesPossibles(p, a2.uid).pions).toEqual([loin.uid]);
   });
 
-  it('renanda-mecanicienne-de-bord (Mécanicienne de bord) : actif, déplace d\'une case un pion ou un Empereur allié, où qu\'il soit', () => {
+  it('renanda-mecanicienne-de-bord (Piston sur patte) : se déplace et attaque en L ; actif, déplace d\'une case un pion ou un Empereur allié, où qu\'il soit', () => {
     let e = positionVide('actifs');
     const meca = poser(e, 'renanda-mecanicienne-de-bord', 0, 3, 3);
     expect(meca).toMatchObject({ atk: 1, pv: 1 });
+    const c = positionVide('combat');
+    const piston = poser(c, 'renanda-mecanicienne-de-bord', 0, 3, 3);
+    const sauts = deplacementsPossibles(c, piston.uid).map((k) => `${k.x},${k.y}`);
+    expect(sauts).toEqual(expect.arrayContaining(['4,5', '5,4', '1,2', '2,1']));
+    expect(sauts).not.toContain('3,4');
     const allie = poser(e, TEMOIN, 0, 6, 5); // loin : pas de limite de portée
     const empereur = poser(e, 'empereur', 0, 0, 0, 'vrai');
     const adverse = poser(e, TEMOIN, 1, 3, 4);
@@ -174,7 +186,7 @@ describe('Renanda : cartes communes', () => {
     expect(e.pionsDeplaces).not.toContain(danseuse.uid);
   });
 
-  it('renanda-bombe-vivante (Bombe vivante) : actif, se détruit ; à sa mort, 3 dégâts sur les 8 cases autour, Empereurs compris', () => {
+  it('renanda-bombe-vivante (Bombe vivante) : actif, se sacrifie ; à sa mort, 2 dégâts sur les 8 cases autour, Empereurs compris', () => {
     let e = positionVide('actifs');
     const bombe = poser(e, 'renanda-bombe-vivante', 0, 3, 3);
     expect(bombe).toMatchObject({ atk: 1, pv: 1 });
@@ -185,10 +197,10 @@ describe('Renanda : cartes communes', () => {
     for (const p of [diag, allie, loin]) fixerStats(e, p, { pv: 5 });
     e = jouer(e, { type: 'activer', joueur: 0, source: bombe.uid });
     expect(pion(e, bombe.uid)).toBeUndefined();
-    expect(pion(e, diag.uid)!.pv).toBe(2);
-    expect(pion(e, allie.uid)!.pv).toBe(2);
+    expect(pion(e, diag.uid)!.pv).toBe(3);
+    expect(pion(e, allie.uid)!.pv).toBe(3);
     expect(pion(e, loin.uid)!.pv).toBe(5);
-    expect(pion(e, empereur.uid)!.pv).toBe(2);
+    expect(pion(e, empereur.uid)!.pv).toBe(3);
   });
 
   it('renanda-tourelle (Canon de guerre) : Explosif, 4 ATK, 1 case de côté, portée 4 V ; ce n\'est plus un pion bâtiment', () => {
@@ -371,30 +383,30 @@ describe('Renanda : cartes communes', () => {
     expect(e.batiments.find((b) => b.uid === allie.uid)!.pv).toBe(10);
   });
 
-  it('renanda-baril-de-peste (Poison) : 1 dégât à un pion ou à un Empereur ; s\'il a visé un Empereur, le sort revient en main à la fin du tour', () => {
+  it('renanda-baril-de-peste (Décharge) : 1 dégât à un pion ou à un Empereur, puis piochez 1 carte ; le sort va au cimetière', () => {
     const depart = positionVide('jeu');
     const soldat = poser(depart, TEMOIN, 1, 3, 5);
     const empereur = poser(depart, 'empereur', 1, 4, 7, 'vrai');
-    const poisons = (e: Etat, ou: 'main' | 'cimetiere') => e.joueurs[0][ou].filter((c) => c.modele === 'renanda-baril-de-peste').length;
+    const decharges = (e: Etat, ou: 'main' | 'cimetiere') => e.joueurs[0][ou].filter((c) => c.modele === 'renanda-baril-de-peste').length;
 
-    // Sur un pion : le sort reste au cimetière.
     let e = jouerCarte(structuredClone(depart), 'renanda-baril-de-peste');
-    expect(e.decision!.options).toHaveLength(2);
+    expect(e.decision!.options).toHaveLength(2); // le pion et l'Empereur adverses
+    const main = e.joueurs[0].main.length;
+    const deck = e.construits.piles[0].length;
     e = choisir(e, option(e, { pion: soldat.uid }));
+    while (e.decision) e = choisir(e, 0);
     expect(pion(e, soldat.uid)!.pv).toBe(1);
-    e = jusqua(e, 'pioche', 1);
-    expect([poisons(e, 'main'), poisons(e, 'cimetiere')]).toEqual([0, 1]);
+    expect(e.joueurs[0].main.length).toBe(main + 1);
+    expect(e.construits.piles[0].length).toBe(deck - 1);
+    expect([decharges(e, 'main'), decharges(e, 'cimetiere')]).toEqual([0, 1]);
 
-    // Sur un Empereur : au cimetière pendant le tour, de retour en main à la fin du tour.
+    // Sur un Empereur : 1 dégât, et le sort ne revient plus en main (ce n'est plus Poison).
     e = jouerCarte(structuredClone(depart), 'renanda-baril-de-peste');
     e = choisir(e, option(e, { pion: empereur.uid }));
+    while (e.decision) e = choisir(e, 0);
     expect(pion(e, empereur.uid)!.pv).toBe(4);
-    expect([poisons(e, 'main'), poisons(e, 'cimetiere')]).toEqual([0, 1]);
     e = jusqua(e, 'pioche', 1);
-    expect([poisons(e, 'main'), poisons(e, 'cimetiere')]).toEqual([1, 0]);
-    // Il se rejoue au tour suivant, et ne revient qu'une fois par lancer.
-    e = jusqua(e, 'pioche', 0);
-    expect([poisons(e, 'main'), poisons(e, 'cimetiere')]).toEqual([1, 0]);
+    expect([decharges(e, 'main'), decharges(e, 'cimetiere')]).toEqual([0, 1]);
   });
 
   it('renanda-treuil-du-port (Kraken) : production 1 / 2 / 3 faveurs Renanda ; actif, attire ou repousse de 2 cases un pion de sa colonne', () => {
@@ -446,8 +458,8 @@ describe('Renanda : cartes communes', () => {
     expect(e.pieges).toEqual([expect.objectContaining({ x: 1, y: 4, type: 'bombe', proprietaire: 0 })]);
   });
 
-  it('renanda-chantier-naval (Citadelle des Nuages) : production 1 / 2 / 3 $ ; actif, un pion allié gagne Vol jusqu\'à votre prochain tour', () => {
-    expect(production('renanda-chantier-naval', 2)).toEqual({ dollars: 2, renanda: 0 });
+  it('renanda-chantier-naval (Citadelle des Nuages) : production 1 / 2 / 3 faveurs Renanda ; actif, un pion allié gagne Vol jusqu\'à votre prochain tour', () => {
+    expect(production('renanda-chantier-naval', 2)).toEqual({ dollars: 0, renanda: 2 });
     let e = positionVide('actifs');
     const chantier = poserBatiment(e, 'renanda-chantier-naval', 0, 4);
     const allie = poser(e, TEMOIN, 0, 0, 2); // hors de la colonne du bâtiment : n'importe quel pion allié

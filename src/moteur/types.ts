@@ -86,7 +86,8 @@ export interface Modele {
   /** La traduction contient des effets autres que la largeur et la production (appliqués à l'étape 4). */
   aDesEffets: boolean;
   /** Production de bâtiment au début du tour : ressource et decks possibles (choix du joueur s'il y en a plusieurs). */
-  production: { ressource: 'dollars' | 'faveur'; decks: Deck[] } | null;
+  /** chacun : chaque divinité de « decks » reçoit la production (« faveurs Khim Tay et faveurs Filitus ») ; sinon, une au choix. */
+  production: { ressource: 'dollars' | 'faveur'; decks: Deck[]; chacun?: boolean } | null;
   /** Capacités traduites (data/effets). */
   capacites: Capacite[];
   /** Toutes ses capacités sont appliquées par le moteur. */
@@ -111,6 +112,10 @@ export interface ModeleJeton {
   tirAllieParDessus: boolean;
   /** Texte d'ambiance du jeton (champ ambiance de jetons.json), sans effet sur le jeu. */
   ambiance: string;
+  /** Texte de ses capacités (champ effet de jetons.json, 15/12/2026 : Zal'Dry, Tombe) ; vide s'il n'en a pas. */
+  effet: string;
+  /** Capacités traduites (data/effets/jetons.json), lues comme celles d'une carte. */
+  capacites: Capacite[];
 }
 
 /** Un exemplaire de carte (dans un deck, une main ou un cimetière). */
@@ -173,6 +178,10 @@ export interface Pion {
   /** Attaques et déplacements gagnés ce tour par un effet (briques agir_de_nouveau et attaques_supplementaires), en plus des règles normales. */
   attaquesBonus?: number;
   deplacementsBonus?: number;
+  /** Case qu'il occupait avant son dernier changement de case (déplacement, poussée, échange : Oracle mécanique). */
+  casePrecedente?: Case | null;
+  /** Compteur propre du pion (brique compter : Prototype n°14). */
+  compte?: number;
   /** Case où il se trouvait au début du dernier tour de son propriétaire (Archiviste chrono). */
   caseDebutTour?: Case | null;
   /** Tour (compté par tour de joueur) où il est arrivé en jeu : condition « tours_depuis_arrivee_min » (Désespoir). */
@@ -332,7 +341,17 @@ export interface EtatJoueur {
   cimetiere: Carte[];
   dollars: number;
   faveurs: Record<Deck, number>;
+  /** Dernier tour (numéro de tour de la partie) où un de ses Empereurs a subi des dégâts (Sangsue Géante). */
+  empereurBlesseTour?: number;
+  /** Un de ses Faux-Empereurs a été éliminé (condition d'aura « faux_empereur_elimine », Kysös). */
+  fauxEmpereurElimine?: boolean;
 }
+
+/**
+ * Case de ciel cendré (15/12/2026) : posée par un joueur dans sa moitié du plateau ; l'adversaire ne voit pas le pion
+ * qui s'y trouve (sauf le sien) et ne peut pas le cibler par un sort ou un actif (vue.ts, effets.ts).
+ */
+export interface CaseCendree { x: number; y: number; joueur: IdJoueur; /** Tour de la partie au début duquel elle disparaît ; absent : jusqu'à la fin de la partie. */ jusqua?: number }
 
 export type Phase =
   | 'placement'      // chaque joueur place ses deux Empereurs
@@ -389,6 +408,13 @@ export interface OptionsRegles {
    * bloque, s'il y en a un, en subit autant moins `reductionDerriere`. Absent des parties d'avant : pas de dégâts.
    */
   degatsPoussee?: { parCase: number; reductionDerriere: number } | null;
+  /**
+   * Cases au début du tour (demande de Julian du 15/12/2026) : un pion non Corrompu qui commence le tour de son joueur
+   * sur une case infectée en perd des PV, sur une case fleurie il se soigne. Absent des parties d'avant : rien.
+   */
+  casesAuDebutDuTour?: boolean;
+  /** Un pion non Corrompu sur une case infectée ne peut être ni soigné ni gagner des PV (15/12/2026). Absent : il le peut. */
+  infectionEmpecheSoins?: boolean;
   coutAmelioration: { 2: number; 3: number };
   /**
    * Statistiques imposées aux Empereurs, à la place de celles de la carte Empereur de chaque deck (tests). null depuis
@@ -536,6 +562,10 @@ export interface Etat {
   pionsDeplaces: string[];
   casesDetruites: Case[];
   casesInfectees: Case[];
+  /** Cases de ciel cendré (Khim Tay, 15/12/2026) ; absent dans une partie sauvegardée avant. */
+  casesCendrees?: CaseCendree[];
+  /** Cases fleuries (Filitus, 15/12/2026) : un pion qui y entre, ou qui y commence le tour de son joueur, se soigne de 1 PV. */
+  casesFleuries?: Case[];
   pieges: Piege[];
   modificateurs: Modificateur[];
   /** Capacités en attente de résolution (la première est en cours). */
@@ -573,7 +603,7 @@ export interface Etat {
 export type CibleAttaque = { pion: string } | { batiment: string };
 
 export type Action =
-  | { type: 'placer_empereurs'; joueur: IdJoueur; vrai: Case; faux: Case }
+  | { type: 'placer_empereurs'; joueur: IdJoueur; vrai: Case; faux?: Case }
   /** Pioche du tour, dans son deck : la carte va dans la main, ou, avec Voyance, le joueur la choisit (garder_carte). */
   | { type: 'piocher'; joueur: IdJoueur }
   | { type: 'garder_carte'; joueur: IdJoueur; index: number }
@@ -631,6 +661,11 @@ export type Evenement =
   | { type: 'invocation'; joueur: IdJoueur; pion: string; modele: string; case: Case }
   | { type: 'infection'; cases: Case[] }
   | { type: 'desinfection'; cases: Case[] }
+  /** Ciel cendré posé par ce joueur, ou dissipé (fin de sa durée). */
+  | { type: 'cendre'; joueur: IdJoueur; cases: Case[]; dissipe?: boolean }
+  | { type: 'floraison'; cases: Case[] }
+  /** Un pion change de modèle (Marche de la forêt : un Arbre devient une Dryade). */
+  | { type: 'transformation'; pion: string; de: string; modele: string }
   | { type: 'piege_pose'; joueur: IdJoueur; piege: string; case: Case | null }
   | { type: 'piege_declenche'; piege: string; type_piege: string; pion: string; case: Case }
   | { type: 'deplacement_force'; pion: string; de: Case; vers: Case }

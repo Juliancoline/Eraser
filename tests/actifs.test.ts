@@ -100,7 +100,7 @@ describe('Pions bâtiments', () => {
 
   it('un actif dont on ne peut pas payer le coût n\'est pas utilisable (l\'interface ne le fait pas briller)', () => {
     let e = partie();
-    const caserne = poserBatiment(e, 'universelles-caserne', 0, 0); // actif : 2 PO
+    const caserne = poserBatiment(e, 'khim-tay-temple-de-khim-tay', 0, 0); // actif : 2 PO pour piocher 1 carte
     e = jouer(e, { type: 'piocher', joueur: 0 });
     e.joueurs[0].dollars = 1;
     expect(raisonNePeutPasActiver(e, caserne.uid)).toMatch(/Ressources insuffisantes/);

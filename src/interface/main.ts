@@ -27,7 +27,7 @@ import type { DonneesSeul, PointSeul } from './ma-collection.ts';
 import { ajusterTextes, carteHtml, dosHtml, echapper, famillesCadre, ficheModele, fichePion } from './carte.ts';
 import { animerChangements, prendreInstantane } from './animations.ts';
 import type { Instantane } from './animations.ts';
-import { iconeDivinite, iconeQuete, MARQUE_INFECTION, MARQUE_PIEGE, iconeRessource, imageDeFond, installerDessins, jetonBatiment, jetonPion, mesuresPlateau, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
+import { iconeDivinite, iconeQuete, MARQUE_FLEUR, MARQUE_INFECTION, MARQUE_PIEGE, voileCendre, iconeRessource, imageDeFond, installerDessins, jetonBatiment, jetonPion, mesuresPlateau, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
 import { actualiserBoutique, actualiserParties, demarrerComptes, sessionPerdue } from './compte.ts';
 import { ecusTexte, toucheBoutique } from './boutique.ts';
 import { allerA, apresRenduEcran, clicEcran, jouerSeulBeta, titresBeta, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran, soumissionEcran } from './ecrans.ts';
@@ -144,6 +144,11 @@ function statsEmpereur(v: Vue, j: IdJoueur): { atk: number | string | null; pv: 
   const o = v.options.empereur;
   const m = MODELES.get(v.construits.empereurs?.[j] ?? '');
   return o ? { atk: o.atk, pv: o.pv, motsCles: [] } : { atk: m?.atk ?? 1, pv: m?.pv ?? 10, motsCles: m?.motsCles ?? [] };
+}
+
+/** Eraserias : le joueur n'a pas de Faux-Empereur, il ne place que son vrai Empereur (brique sans_faux_empereur). */
+function seulEmpereur(v: Vue, j: IdJoueur): boolean {
+  return !!MODELES.get(v.construits.empereurs?.[j] ?? '')?.capacites.some((c) => c.effets.some((b) => b.brique === 'sans_faux_empereur'));
 }
 
 function nomModele(id: string): string {
@@ -755,6 +760,10 @@ function decrire(ev: Evenement): string | null {
     case 'abri': return `${nom(ev.pion)} ${ev.entre ? 'entre dans' : 'sort de'} ${nom(ev.tour)}.`;
     case 'controle': return `${sujet(ev.joueur, 'fera', 'ferez')} les déplacements du prochain tour adverse (Marionnettes de chair).`;
     case 'eveil': return `${nom(ev.batiment)} devient un pion bâtiment.`;
+    case 'cendre': return ev.dissipe ? `Le Ciel cendré se dissipe : ${ev.cases.map(nomCase).join(', ')}.`
+      : `Ciel cendré (${nomJoueur(ev.joueur, false)}) : ${ev.cases.map(nomCase).join(', ')}.`;
+    case 'floraison': return `Case${ev.cases.length > 1 ? 's' : ''} fleurie${ev.cases.length > 1 ? 's' : ''} : ${ev.cases.map(nomCase).join(', ')}.`;
+    case 'transformation': return `${nom(ev.pion)} devient ${nomModele(ev.modele)}.`;
     case 'deck_reordonne': return `${sujet(ev.joueur, 'réordonne', 'réordonnez')} ${ev.nombre} cartes ${ev.deck ? `du deck ${NOMS_DECKS[ev.deck]}` : 'de son deck'}.`;
     case 'amelioration': return `${sujet(ev.joueur, 'améliore', 'améliorez')} ${nom(ev.batiment)} au niveau ${ev.niveau}.`;
     case 'deplacement': return `${nom(ev.pion)} : ${nomCase(ev.de)} → ${nomCase(ev.vers)}.`;
@@ -1450,8 +1459,12 @@ function rendrePlateau(v: Vue, ind: Indications): string {
       if (dansZoneDeploiement(e, 1, y)) classes.push(moi === 1 ? 'zone-moi' : 'zone-lui');
       const infectee = v.casesInfectees.some((c) => c.x === x && c.y === y);
       const detruite = v.casesDetruites.some((c) => c.x === x && c.y === y);
+      const cendree = v.casesCendrees.find((c) => c.x === x && c.y === y);
+      const fleurie = v.casesFleuries.some((c) => c.x === x && c.y === y);
       if (detruite) classes.push('detruite');
       if (infectee) classes.push('infectee');
+      if (fleurie) classes.push('fleurie');
+      if (cendree) classes.push('cendree');
       if (ind.deplacements.some((c) => c.x === x && c.y === y)) classes.push('deplacement');
       if (ancrePose(ind, x, y)) classes.push('pose');
       if (placementVrai && placementVrai.x === x && placementVrai.y === y) classes.push('choisie');
@@ -1460,8 +1473,14 @@ function rendrePlateau(v: Vue, ind: Indications): string {
       if (v.rails.some((r) => r.y === y && x >= r.x && x < r.x + r.longueur)) classes.push('rail');
       const piege = v.pieges.find((z) => z.x === x && z.y === y);
       if (piege) classes.push('piege');
-      const info = piege ? ` data-info="${echapper(infoEffet(`piege-${piege.type}`, `Piège (${piege.type})`))} Posé par ${echapper(nomJoueur(piege.proprietaire, false))}."` : infectee ? ` data-info="${echapper(infoEffet('case-infectee', 'Case infectée'))}"` : detruite ? ` data-info="${echapper(infoEffet('case-detruite', 'Case détruite'))}"` : '';
-      morceaux.push(`<button class="${classes.join(' ')}" style="grid-row:${ligne};grid-column:${colonne}" data-action="case" data-x="${x}" data-y="${y}" aria-label="Case ${nomCase({ x, y })}"${info}>${infectee ? MARQUE_INFECTION : ''}${piege ? MARQUE_PIEGE : ''}</button>`);
+      const infos = [
+        piege ? `${infoEffet(`piege-${piege.type}`, `Piège (${piege.type})`)} Posé par ${nomJoueur(piege.proprietaire, false)}.` : '',
+        infectee ? infoEffet('case-infectee', 'Case infectée') : '', detruite ? infoEffet('case-detruite', 'Case détruite') : '',
+        fleurie ? infoEffet('case-fleurie', 'Case fleurie') : '',
+        cendree ? `${infoEffet('ciel-cendre', 'Ciel cendré')} Cendrée par ${nomJoueur(cendree.joueur, false)}${cendree.jusqua !== undefined ? ", jusqu'à son prochain tour" : ''}.` : '',
+      ].filter(Boolean);
+      const info = infos.length ? ` data-info="${echapper(infos.join(' '))}"` : '';
+      morceaux.push(`<button class="${classes.join(' ')}" style="grid-row:${ligne};grid-column:${colonne}" data-action="case" data-x="${x}" data-y="${y}" aria-label="Case ${nomCase({ x, y })}"${info}>${infectee ? MARQUE_INFECTION : ''}${fleurie ? MARQUE_FLEUR : ''}${piege ? MARQUE_PIEGE : ''}${cendree ? voileCendre(cendree.joueur === moi) : ''}</button>`);
     }
   }
   for (const p of v.pions) morceaux.push(rendrePion(v, p, ind));
@@ -1500,7 +1519,14 @@ function rendreProvisoire(v: Vue, pr: { case: Case; modele: string }, rang: numb
 }
 
 /** Familles de la bordure d'un pion : la divinité de sa carte (partagée pour un hybride), celle de son jeton, or pour un Empereur. */
+/** Fiche d'un pion du plateau : sa carte, ou son jeton (effet écrit compris), ou « Pion caché » (Ciel cendré). */
+function ficheDuPion(p: VuePion) {
+  const j = JETONS.get(p.modele);
+  return fichePion(p, MODELES.get(p.modele), j?.nom, FAMILLES_JETONS.get(p.modele), j?.ambiance, j?.effet);
+}
+
 function famillesPion(p: VuePion): Famille[] {
+  if (p.cache) return ['neutre'];
   if (p.empereur) return ['neutre'];
   const m = MODELES.get(p.modele);
   return m ? famillesCadre({ famille: m.deck, coutFaveurs: m.coutFaveurs }) : [FAMILLES_JETONS.get(p.modele) ?? 'universelles'];
@@ -1512,6 +1538,7 @@ function rendrePion(v: Vue, p: VuePion, ind: Indications): string {
   const colonne = Math.min(debut.colonne, fin.colonne);
   const m = MODELES.get(p.modele);
   const classes = ['pion', campDe(p.proprietaire)];
+  if (p.cache) classes.push('cache');
   if (p.empereur) classes.push('empereur', p.empereur === 'vrai' ? 'vrai' : p.empereur === 'faux' ? 'leurre' : 'inconnu');
   if (p.largeur > 1) classes.push('large');
   if (selection?.type === 'pion' && selection.uid === p.uid) classes.push('selection');
@@ -1530,7 +1557,7 @@ function rendrePion(v: Vue, p: VuePion, ind: Indications): string {
   const fauxDouble = !!p.double && p.leurre === true;
   const vraiDouble = !!p.double && !p.leurre && p.proprietaire === session?.joueur;
   const jeton = jetonPion({
-    camp: matiere(p.proprietaire), familles: famillesPion(p), atk: p.atk, pv: p.pv, motsCles: p.motsCles, cases: p.largeur,
+    camp: matiere(p.proprietaire), familles: famillesPion(p), atk: p.cache ? null : p.atk, pv: p.cache ? null : p.pv, motsCles: p.motsCles, cases: p.largeur,
     couronne: !!p.empereur, etoile: p.empereur === 'vrai' ? 'vrai' : p.empereur === 'faux' ? 'leurre' : null,
     couleurAtk: p.atk > atkBase ? '#f4dd96' : p.atk < atkBase ? '#c9a196' : undefined, couleurPv: p.pv < p.pvMax ? '#e8b4a8' : undefined,
   });
@@ -1769,6 +1796,9 @@ function rendreBandeau(v: Vue): string {
   if (v.controle) {
     return bandeau('Marionnettes de chair', `Faites les déplacements de ${echapper(nomJoueur(v.joueurActif, false))} : glissez un de ses pions (jusqu'à ${v.options.deplacementsParTour}). Il gardera ses attaques.`, '<button class="bouton principal" data-action="passer">Rendre la main ▸</button>');
   }
+  if (v.phase === 'placement' && seulEmpereur(v, moi)) {
+    return bandeau('Placez votre Empereur', 'Cliquez une case dorée de votre zone de déploiement pour votre <strong>Empereur</strong>. Il n\'a pas de Faux-Empereur.', '');
+  }
   if (v.phase === 'placement') {
     return bandeau('Placez vos Empereurs', placementVrai
       ? `<b class="etape-bandeau">2 / 2</b> Vrai Empereur en ${nomCase(placementVrai)}. Cliquez une autre case dorée pour le <strong>Faux-Empereur</strong>, son leurre.`
@@ -1805,6 +1835,13 @@ function rendreConsignePlacement(v: Vue, moi: IdJoueur): string {
     <span class="jeton-etape pion">${jetonPion({ ...stats, etoile })}</span>
     <span class="texte-etape"><strong>${n} · ${titre}</strong><small>${texte}</small></span></li>`;
   const vrai = placementVrai;
+  if (seulEmpereur(v, moi)) {
+    return `<section class="fente-carte pleine en-choix"><div class="consigne-placement">
+    <span class="sur-titre">Avant de commencer</span><h2>Placez votre Empereur</h2>
+    <ol class="etapes">${etape(1, 'vrai', 'Empereur', `${FLECHE_CONSIGNE} Cliquez une case dorée de votre zone de déploiement.`, 'courante')}</ol>
+    <p class="meta">${echapper(nomModele(v.construits.empereurs?.[moi] ?? ''))} n'a pas de Faux-Empereur : votre adversaire gagne s'il l'élimine.</p>
+  </div></section>`;
+  }
   return `<section class="fente-carte pleine en-choix"><div class="consigne-placement">
     <span class="sur-titre">Avant de commencer</span><h2>Placez vos Empereurs</h2>
     <ol class="etapes">
@@ -1846,7 +1883,7 @@ function rendreDetail(v: Vue): string {
     const p = pionVue(v, selection.uid);
     if (p) {
       const m = MODELES.get(p.modele);
-      carte = carteHtml(fichePion(p, m, JETONS.get(p.modele)?.nom, FAMILLES_JETONS.get(p.modele), JETONS.get(p.modele)?.ambiance), { largeur: '100%', classes: ['lue'], actifs: etatsActifs(v, p.uid) });
+      carte = carteHtml(ficheDuPion(p), { largeur: '100%', classes: ['lue'], actifs: etatsActifs(v, p.uid) });
       let raison = '';
       if (monTour && p.proprietaire === moi && enPhase(v, 'combat') && !p.aBouge) {
         const reel = e.pions.find((x) => x.uid === p.uid) ?? e.pions.find((x) => x.passager?.uid === p.uid)?.passager;
@@ -2204,6 +2241,7 @@ function cliquerCase(x: number, y: number): void {
   }
   if (v.phase === 'placement') {
     if (!ici(ind.poses)) return;
+    if (seulEmpereur(v, moi)) { envoyer({ type: 'placer_empereurs', vrai: { x, y } }); return; }
     if (!placementVrai) { placementVrai = { x, y }; rendre(); return; }
     const vrai = placementVrai;
     placementVrai = null;
@@ -2614,7 +2652,7 @@ function montrerApercu(el: HTMLElement): void {
   let html = '';
   if (el.classList.contains('pion')) {
     const p = v.pions.find((q) => q.uid === el.dataset.uid);
-    if (p) html = carteHtml(fichePion(p, MODELES.get(p.modele), JETONS.get(p.modele)?.nom, FAMILLES_JETONS.get(p.modele), JETONS.get(p.modele)?.ambiance), { largeur: '100%', classes: ['lue'] });
+    if (p) html = carteHtml(ficheDuPion(p), { largeur: '100%', classes: ['lue'] });
   } else if (el.dataset.apercu) {
     const m = MODELES.get(el.dataset.apercu);
     const b = v.batiments.find((z) => z.uid === el.dataset.uid);
@@ -2651,7 +2689,7 @@ function carteEnGrand(el: HTMLElement): string {
   const pion = el.closest<HTMLElement>('.pion[data-uid]');
   if (pion && v) {
     const p = pionVue(v, pion.dataset.uid!);
-    return p ? carteHtml(fichePion(p, MODELES.get(p.modele), JETONS.get(p.modele)?.nom, FAMILLES_JETONS.get(p.modele), JETONS.get(p.modele)?.ambiance), { largeur, classes: ['grande'] }) : '';
+    return p ? carteHtml(ficheDuPion(p), { largeur, classes: ['grande'] }) : '';
   }
   const carte = el.closest<HTMLElement>('.carte-jeu');
   if (carte) {
@@ -2910,7 +2948,15 @@ function prevoir(v: Vue, action: Intention, puis?: Intention): string[] {
     const evenements = [...r.evenements];
     if (puis) evenements.push(...appliquer(r.etat, { ...puis, joueur } as Action).evenements);
     const lignes: string[] = [];
+    // Un pion caché (Ciel cendré) : la copie de l'état visible ne connaît pas ses PV, le résultat est inconnu.
+    const caches = new Set(v.pions.filter((p) => p.cache).map((p) => p.uid));
+    let inconnu = false;
     for (const ev of evenements) {
+      if ((ev.type === 'degats' || ev.type === 'elimination') && caches.has(ev.victime)) {
+        if (!inconnu) lignes.push('Pion caché : résultat inconnu');
+        inconnu = true;
+        continue;
+      }
       if (ev.type === 'degats') {
         const raison = ev.raison === 'riposte' ? ' (Riposte)' : ev.raison === 'explosion' ? ' (Explosif)' : ev.raison === 'infection' ? ' (case infectée)' : ev.raison === 'piege' ? ' (piège)' : '';
         lignes.push(ev.annule ? `${nomObjet(v, ev.victime)} : ${ev.annule} annule les dégâts${raison}` : `${nomObjet(v, ev.victime)} : −${ev.montant} PV${raison}`);
@@ -3093,7 +3139,7 @@ let ligneMontree = -1;
 function carteDeRef(v: Vue, r: RefCarte): string {
   if (r.uid) {
     const p = pionVue(v, r.uid) ?? pionsVus.get(r.uid);
-    if (p) return carteHtml(fichePion(p, MODELES.get(p.modele), JETONS.get(p.modele)?.nom, FAMILLES_JETONS.get(p.modele), JETONS.get(p.modele)?.ambiance), { largeur: '100%' });
+    if (p) return carteHtml(ficheDuPion(p), { largeur: '100%' });
   }
   const m = MODELES.get(r.modele);
   if (!m) return '';

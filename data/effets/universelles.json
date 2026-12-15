@@ -45,27 +45,11 @@
   },
   "universelles-catapulte": {
     "statut": "traduite",
-    "empreinte": "d8937c28",
+    "empreinte": "afe92ff9",
     "mots_cles": [
       "Explosif"
     ],
-    "capacites": [
-      {
-        "declencheur": "aura",
-        "effets": [
-          {
-            "brique": "interdire",
-            "cible": "soi",
-            "actions": [
-              "attaquer"
-            ],
-            "condition": {
-              "cible_zone": "adjacent"
-            }
-          }
-        ]
-      }
-    ]
+    "capacites": []
   },
   "universelles-assassin-royal": {
     "statut": "traduite",
@@ -278,7 +262,7 @@
   },
   "universelles-caserne": {
     "statut": "traduite",
-    "empreinte": "7bd3a799",
+    "empreinte": "817b4d05",
     "mots_cles": [],
     "capacites": [
       {
@@ -295,9 +279,6 @@
       },
       {
         "declencheur": "actif",
-        "cout": {
-          "dollars": 2
-        },
         "effets": [
           {
             "brique": "invoquer",
@@ -406,5 +387,225 @@
         ]
       }
     ]
+  },
+  "khim-tay-temple-de-khim-tay": {
+    "statut": "traduite",
+    "empreinte": "1157eb3c",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "cout": {
+          "dollars": 2
+        },
+        "effets": [
+          {
+            "brique": "piocher",
+            "nombre": 1,
+            "deck": "choix"
+          }
+        ]
+      }
+    ]
+  },
+  "hera-cuves-de-sang": {
+    "statut": "traduite",
+    "empreinte": "b350f747",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion_ou_empereur",
+              "camp": "allie"
+            },
+            "atk": 1
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-remparts-de-la-cite": {
+    "statut": "traduite",
+    "empreinte": "b31809c3",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
+          }
+        ]
+      },
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "zone": "colonne_batiment",
+              "filtre": {
+                "type": "Engin de siège"
+              }
+            },
+            "atk": 2
+          }
+        ]
+      }
+    ]
+  },
+  "filitus-trebuchet": {
+    "statut": "traduite",
+    "empreinte": "d8a94ba3",
+    "mots_cles": [
+      "Rayon X"
+    ],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "bonus_degats",
+            "contre": "batiment",
+            "facteur": 2
+          }
+        ],
+        "note": "Réponse de Julian du 10/12/2026 : le doublement touche aussi les pions bâtiments."
+      }
+    ],
+    "reponse": "Réponse de Julian du 12/12/2026 : tous les pions doivent pouvoir infliger des dégâts aux bâtiments s'ils sont à portée. La rangée de bâtiments compte comme une rangée de plus : le Trébuchet vise le bâtiment adverse de sa colonne à 8 cases depuis sa rangée 1 et à 7 depuis sa rangée 2, et ses dégâts y sont doublés."
+  },
+  "renanda-chaudiere-centrale": {
+    "statut": "a_relire",
+    "empreinte": "1935a6c5",
+    "question": "Interprétation retenue : l'adversaire perd 1 $ et vous gagnez 1 $ ; s'il n'a aucun dollar, l'actif ne peut pas être utilisé. Est-ce bien cela ?",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "voler",
+            "ressource": "dollars",
+            "valeur": 1
+          }
+        ]
+      }
+    ]
+  },
+  "universelles-archer": {
+    "statut": "traduite",
+    "empreinte": "00478f0f",
+    "mots_cles": [],
+    "capacites": []
+  },
+  "universelles-chevalier": {
+    "statut": "traduite",
+    "empreinte": "00478f0f",
+    "mots_cles": [],
+    "capacites": []
+  },
+  "universelles-mage": {
+    "statut": "traduite",
+    "empreinte": "00478f0f",
+    "mots_cles": [],
+    "capacites": []
+  },
+  "universelles-fortesse": {
+    "statut": "traduite",
+    "empreinte": "b28caf8c",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "batiment",
+              "camp": "allie"
+            },
+            "pv": 2
+          },
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "tous",
+              "objet": "batiment",
+              "camp": "allie"
+            },
+            "mot_cle": "Blindé"
+          }
+        ]
+      }
+    ]
+  },
+  "universelles-precheur-de-la-bonne-parole": {
+    "statut": "a_relire",
+    "empreinte": "d64b04eb",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "deck": "choix",
+            "valeur": 2
+          }
+        ]
+      }
+    ],
+    "question": "« Deux faveurs de votre choix » : interprétation retenue, 2 faveurs d'une même divinité choisie (comme Prière ouverte)."
   }
 }

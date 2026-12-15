@@ -50,13 +50,12 @@
       "divinite": "hera",
       "empereur": "empereur-hastur-la-perpetuation-l-extinction",
       "archetype": "Cases infectées et Corrompus",
-      "description": "Le plateau se couvre de cases infectées, jusque dans les zones de déploiement : elles blessent les pions adverses qui y entrent et nourrissent les Corrompus (Guerrier Zal'Dry, Le fléau, Cauchemar). Hastur, Corrompu lui-même, infecte chaque case où il passe ; Lune rouge et Cavalier Rouge font de chaque pion une menace, et les Murs et la Tour rouge tiennent la ligne.",
+      "description": "Le plateau se couvre de cases infectées, jusque dans les zones de déploiement : elles blessent les pions adverses qui y entrent et nourrissent les Corrompus (Guerrier Zal'Dry, Le fléau). Hastur, Corrompu lui-même, infecte chaque case où il passe ; Lune rouge et Cavalier Rouge font de chaque pion une menace, et les Murs et la Tour rouge tiennent la ligne.",
       "plan": "Poser Terreur, Champ pestiféré et Fosse aux cadavres pour les faveurs Héra ; infecter le centre dès les premiers tours (Répandeur de peste, Pandémie, Champ pestiféré, Umburz, et Hastur lui-même) ; tenir derrière les Murs et la Tour rouge, pousser les Corrompus à travers les cases infectées et achever avec Saignée et les Archers explosifs. Hastur n'a que 5 PV : Usurpation et Rite de vigueur le protègent, et il vaut mieux ne l'avancer qu'à couvert.",
       "cartes": [
         { "id": "hera-chapelle-des-goules", "n": 3 },
         { "id": "hera-champ-pestifere", "n": 3 },
         { "id": "hera-fosse-aux-cadavres", "n": 3 },
-        { "id": "hera-ossuaire-d-hera", "n": 1 },
         { "id": "hera-cathedrale-d-hera", "n": 1 },
         { "id": "hera-cuves-de-sang", "n": 1 },
         { "id": "hera-guerrier", "n": 3 },
@@ -70,7 +69,6 @@
         { "id": "hera-porteur-d-hepo", "n": 1 },
         { "id": "hera-elu-d-hera", "n": 1 },
         { "id": "hera-lisvall-ba-la-peste-vivante", "n": 1 },
-        { "id": "hera-amalgame-des-damnes", "n": 1 },
         { "id": "hera-fievre", "n": 3 },
         { "id": "hera-saignee", "n": 3 },
         { "id": "hera-maree-de-goules", "n": 3 },
@@ -85,7 +83,8 @@
         { "id": "universelles-corvee-des-batisseurs", "n": 1 },
         { "id": "hera-mur", "n": 2 },
         { "id": "hera-tour", "n": 1 },
-        { "id": "hera-puits-des-engeances", "n": 1 }
+        { "id": "hera-puits-des-engeances", "n": 2 },
+        { "id": "hera-zajaex-us", "n": 1 }
       ]
     },
     {
@@ -95,7 +94,7 @@
       "empereur": "empereur-filitus-vie-eternelle",
       "archetype": "Arbres et soins",
       "description": "Une ligne de jetons Arbre et de pions Blindés que les soins remettent sur pied à chaque tour. Moxya des larmes et Mélène font des Arbres des remparts qui frappent, les Sorcières Cir'Hoi grandissent avec eux, Tehual pioche à chaque soin, et Filitus, Vie Éternelle se soigne lui-même.",
-      "plan": "Poser Arfia, Staria et Temple des Dix pour les faveurs Filitus (Floraison accélère) ; dresser des Arbres (Forêt, Premier Arbre, Dryades, Moxya des larmes) devant ses Empereurs ; tenir avec les Soldats Haut-Homme et les Paladins de lumière, soigner avec les Archers et Grâce collective ; avancer avec Ahvaïn et Rodrygue IV quand l'adversaire s'est épuisé. Le Trébuchet abat les bâtiments adverses de loin.",
+      "plan": "Poser Arfia, Staria et Temple des Dix pour les faveurs Filitus (Floraison accélère) ; dresser des Arbres (Forêt, Premier Arbre, Dryades, Moxya des larmes) devant ses Empereurs ; tenir avec les Soldats Haut-Homme et les Paladins de lumière, soigner avec Grâce collective ; avancer avec Ahvaïn et Rodrygue IV quand l'adversaire s'est épuisé. Le Trébuchet abat les bâtiments adverses de loin.",
       "cartes": [
         { "id": "filitus-hospice-de-filitus", "n": 3 },
         { "id": "filitus-jardin-du-cloitre", "n": 3 },
@@ -123,8 +122,7 @@
         { "id": "filitus-veille-sacree", "n": 2 },
         { "id": "filitus-moisson", "n": 2 },
         { "id": "filitus-sceau-de-garde", "n": 1 },
-        { "id": "filitus-resurrection", "n": 1 },
-        { "id": "filitus-egide", "n": 1 },
+        { "id": "filitus-egide", "n": 2 },
         { "id": "filitus-treve-sacree", "n": 1 },
         { "id": "filitus-couronne-d-airain", "n": 1 },
         { "id": "filitus-perfection", "n": 1 },

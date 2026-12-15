@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MODELES, compositionDeck, modele } from '../src/moteur/cartes.ts';
 import { peutEtreCibleParEffet, peutEtreDeplaceParEffet } from '../src/moteur/geometrie.ts';
 import { lireMouvement } from '../src/moteur/notation.ts';
+import { recalculer } from '../src/moteur/derive.ts';
 import {
   appliquer, ciblesPossibles, creerPartie, deplacementsPossibles, raisonNePeutPasActiver, rejouer,
 } from '../src/moteur/partie.ts';
@@ -14,9 +15,9 @@ const cases = (liste: { x: number; y: number }[]) => liste.map((c) => `${c.x},${
 const erreur = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
 
 describe('Données et notation', () => {
-  it('charge les 232 modèles des decks (et les cartes Récompense et les Empereurs, hors des decks) et compose les decks partagés selon les exemplaires', () => {
+  it('charge les 267 modèles des decks (et les cartes Récompense et les Empereurs, hors des decks) et compose les decks partagés selon les exemplaires', () => {
     const modeles = [...MODELES.values()].filter((m) => !m.empereur);
-    expect(modeles.filter((m) => !m.recompense)).toHaveLength(232);
+    expect(modeles.filter((m) => !m.recompense)).toHaveLength(267);
     expect([...MODELES.values()].filter((m) => m.empereur).every((m) => m.categorie === 'Empereur' && !m.recompense)).toBe(true);
     expect(modeles.filter((m) => m.recompense).length).toBeGreaterThan(0);
     for (const d of ['khim_tay', 'hera', 'filitus', 'renanda'] as const) {
@@ -67,7 +68,8 @@ describe('Données et notation', () => {
   it('lit la largeur, les mots-clés et la production depuis les traductions', () => {
     expect(modele('khim-tay-mur').largeur).toBe(3);
     expect(modele('khim-tay-geolier').motsCles).toEqual(['Magnétique']);
-    expect(modele('khim-tay-temple-de-khim-tay').production).toEqual({ ressource: 'faveur', decks: ['khim_tay'] });
+    expect(modele('khim-tay-bibliotheque-interdite').production).toEqual({ ressource: 'faveur', decks: ['khim_tay'] });
+    expect(modele('khim-tay-temple-de-khim-tay').production).toEqual({ ressource: 'dollars', decks: [] });
     expect(modele('universelles-caserne').production).toEqual({ ressource: 'dollars', decks: [] });
     expect(modele('khim-tay-sanctuaire-des-voiles').production?.decks).toEqual(['khim_tay', 'filitus']);
   });
@@ -201,7 +203,7 @@ describe('Ressources, cartes et bâtiments', () => {
   it('pose, améliore et fait produire un bâtiment', () => {
     let e = positionVide('jeu');
     e.joueurs[0].dollars = 10;
-    const uid = donnerCarte(e, 0, 'khim-tay-temple-de-khim-tay');
+    const uid = donnerCarte(e, 0, 'khim-tay-bibliotheque-interdite');
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, colonne: 2 });
     const b = e.batiments[0];
     expect(b).toMatchObject({ colonne: 2, niveau: 1, pv: 5 });
@@ -224,9 +226,8 @@ describe('Ressources, cartes et bâtiments', () => {
   it('demande le deck produit quand le bâtiment propose un choix', () => {
     let e = positionVide('jeu');
     e.joueurs[0].dollars = 10;
-    e.joueurs[0].faveurs.khim_tay = 5;
     e.joueurs[0].faveurs.filitus = 5;
-    const uid = donnerCarte(e, 0, 'khim-tay-sanctuaire-des-voiles');
+    const uid = donnerCarte(e, 0, 'filitus-citadelle-de-filitus'); // 1 / 2 / 3 faveurs Filitus, Héra ou Khim Tay
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, colonne: 0 });
     e = jouer(e, { type: 'passer', joueur: 0 }, { type: 'passer', joueur: 0 }, { type: 'passer', joueur: 0 });
     e = jouer(e, { type: 'piocher', joueur: 1 },
@@ -234,7 +235,7 @@ describe('Ressources, cartes et bâtiments', () => {
     e = jouer(e, { type: 'piocher', joueur: 0 });
     expect(e.phase).toBe('production');
     erreur(e, { type: 'passer', joueur: 0 });
-    erreur(e, { type: 'choisir_production', joueur: 0, batiment: e.batiments[0].uid, deck: 'hera' });
+    erreur(e, { type: 'choisir_production', joueur: 0, batiment: e.batiments[0].uid, deck: 'renanda' });
     const filitus = e.joueurs[0].faveurs.filitus;
     e = jouer(e, { type: 'choisir_production', joueur: 0, batiment: e.batiments[0].uid, deck: 'filitus' });
     expect(e.joueurs[0].faveurs.filitus).toBe(filitus + 1);
@@ -426,15 +427,20 @@ describe('Attaques et ligne de tir', () => {
     expect(ciblesPossibles(e, cavalier.uid).batiments).toEqual([bat.uid]);
     cavalier.x = 6;
     expect(ciblesPossibles(e, cavalier.uid).batiments).toEqual([]);
-    // Trébuchet (7-8 H V, Rayon X) : depuis ses rangées 1 et 2, par-dessus les pions ; plus près, le bâtiment est trop proche.
-    const treb = poser(e, 'filitus-trebuchet', 0, 2, 0);
+    // Distance minimale (7-8 H V, Rayon X, l'ancien Trébuchet) : depuis les rangées 1 et 2, par-dessus les pions ; plus
+    // près, le bâtiment est trop proche.
+    const treb = poser(e, TEMOIN, 0, 2, 0);
+    treb.base.portee = lireMouvement('7-8 H V'); treb.base.motsCles = ['Rayon X'];
+    recalculer(e);
     expect(ciblesPossibles(e, treb.uid).batiments).toEqual([bat.uid]);
     treb.y = 1;
     expect(ciblesPossibles(e, treb.uid).batiments).toEqual([bat.uid]);
     treb.y = 2;
     expect(ciblesPossibles(e, treb.uid).batiments).toEqual([]);
     // Le joueur 2 attaque vers le bas du plateau : sa rangée de bâtiments adverse est derrière la rangée 1 du joueur 1.
-    const adverse = poser(e, 'filitus-archer', 1, 5, 3);
+    const adverse = poser(e, TEMOIN, 1, 5, 3);
+    adverse.base.portee = lireMouvement('4 H V');
+    recalculer(e);
     e.joueurActif = 1;
     expect(ciblesPossibles(e, adverse.uid).batiments).toEqual([mien.uid]);
     adverse.y = 4;
@@ -504,7 +510,9 @@ describe('Les 12 mots-clés', () => {
 
   it('Explosif : touche les 4 cases en croix autour de la cible, alliés compris, pas l’attaquant', () => {
     let e = positionVide();
-    const a = poser(e, 'hera-archer', 0, 3, 3); // 2 ATK, 1 PV, Explosif, adjacent à la cible
+    const a = poser(e, TEMOIN, 0, 3, 3); // 2 ATK, 2 PV, Explosif, adjacent à la cible
+    a.base.motsCles = ['Explosif'];
+    recalculer(e);
     const cible = poser(e, 'filitus-rempart', 1, 3, 4); // 2 cases de large : (3,4) et (4,4), 0 ATK, 8 PV, Blindé
     const voisinAdverse = poser(e, TEMOIN, 1, 2, 4);
     const voisinAllie = poser(e, TEMOIN, 0, 3, 5);
@@ -517,7 +525,7 @@ describe('Les 12 mots-clés', () => {
     expect(pv(voisinAllie.uid)).toBeUndefined();
     expect(pv(voisinDeuxiemeCase.uid)).toBeUndefined();
     expect(pv(diagonale.uid)).toBe(2);
-    expect(pv(a.uid)).toBe(1); // l'attaquant, pourtant adjacent à la cible, n'est pas touché
+    expect(pv(a.uid)).toBe(2); // l'attaquant, pourtant adjacent à la cible, n'est pas touché
   });
 
   it('Double attaque : deux attaques par phase', () => {

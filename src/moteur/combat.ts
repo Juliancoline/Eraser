@@ -92,6 +92,8 @@ export function infliger(e: Etat, instance: Instance): Evenement {
   // Le faux d'une paire (Leopold De Ponce) disparaît aux premiers dégâts réellement subis.
   if (montant > 0 && estPion(victime) && victime.leurre) victime.pv = Math.min(victime.pv, 0);
   if (montant > 0 && e.pions.some((p) => p.uid === source)) victime.blessePar = source;
+  // Sangsue Géante : un Empereur de ce joueur a subi des dégâts ce tour.
+  if (montant > 0 && estPion(victime) && victime.empereur) e.joueurs[victime.proprietaire].empereurBlesseTour = e.tour;
   // Déclencheur « subit_degats » : lancé par resoudre() (effets.ts), pour les dégâts supérieurs à 0 seulement.
   if (montant > 0) (e.degatsATraiter ??= []).push({ victime: victime.uid, source, montant });
   return { type: 'degats', victime: victime.uid, montant, source, raison, ...(reduit ? { reduit } : {}), ...redirige };
