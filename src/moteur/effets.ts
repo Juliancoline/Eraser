@@ -7,7 +7,7 @@
 import catalogue from '../../data/effets/catalogue.json' with { type: 'json' };
 import { definitionPiege, valeurEffet } from './lexique.ts';
 import { infliger as infligerInstance } from './combat.ts';
-import { empereurDisparu, JETONS, MODELES } from './cartes.ts';
+import { empereurDisparu, JETONS, MODELES, NOMS_DECKS } from './cartes.ts';
 import { empereurParDefaut } from './decks-depart.ts';
 import { auras, avecBonus, cacheA, capacitesDe, ciblesAura, immunise, prendreEnMain, recalculer, soinsBloques, tailleMainMaxDe } from './derive.ts';
 import {
@@ -516,6 +516,7 @@ function demander(x: Exec, d: Demande): number {
     joueur: d.joueur ?? x.t.joueur, modele: x.t.modele, consigne: d.consigne, options: d.options,
     ...(d.cartes ? { cartes: d.cartes } : {}), facultatif: !!d.facultatif, ...(d.secret ? { secret: true } : {}),
     ...(d.poses?.length ? { poses: d.poses } : {}),
+    ...(x.t.source ? { source: x.t.source } : {}),
   });
 }
 
@@ -1423,7 +1424,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         t.index = t.effets.length;
         return null;
       }
-      const n = min + demander(x, { consigne: 'Choisissez X (faveurs payées)', options: Array.from({ length: max - min + 1 }, (_, i) => ({ nombre: min + i })) });
+      const n = min + demander(x, { consigne: `Choisissez X : le nombre de faveurs ${NOMS_DECKS[deck] ?? ''} à payer.`, options: Array.from({ length: max - min + 1 }, (_, i) => ({ nombre: min + i })) });
       e.joueurs[j].faveurs[deck] -= n;
       t.contexte.x = n;
       return null;
@@ -2157,7 +2158,11 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       const o = cibles.map((r) => objetDe(e, r)).find(Boolean);
       if (!o) return cibles;
       const actifs = actifsDe(o);
-      const cap = actifs[actifs.length > 1 ? demander(x, { consigne: 'Choisissez l\'actif.', options: actifs.map((_, i) => ({ choix: String(i), libelle: `Actif ${i + 1}` })) }) : 0];
+      // Chaque actif est nommé par sa ligne « Actif : » du texte de la carte (dans l'ordre des actifs de la traduction).
+      const tous = capacitesDe(e, o).filter((c) => c.declencheur === 'actif');
+      const lignes = (MODELES.get(o.modele)?.effet ?? '').split('\n').map((l) => l.trim()).filter((l) => /^Actif\s*:/i.test(l)).map((l) => l.replace(/^Actif\s*:\s*/i, ''));
+      const libelleActif = (c: Capacite, i: number) => lignes[tous.indexOf(c)] ?? `Actif ${i + 1}`;
+      const cap = actifs[actifs.length > 1 ? demander(x, { consigne: 'Choisissez l\'actif.', options: actifs.map((c, i) => ({ choix: String(i), libelle: libelleActif(c, i) })) }) : 0];
       if (b.payer_cout && aUnCoutRessources(cap)) {
         const cout = coutCapacite(cap, o);
         if (!peutPayer(e, j, cout)) { if (!t.engage) throw new ErreurRegle('Ressources insuffisantes pour cet actif.'); return cibles; }

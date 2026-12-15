@@ -168,7 +168,9 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
       && !('pion' in m.cible && caches.has(m.cible.pion))),
     rails: e.rails ?? [],
     controle: moi !== null && marionnettesActives(e) && e.marionnettes!.lanceur === moi,
-    decision: e.decision && e.decision.joueur === moi ? e.decision : null,
+    // L'origine d'un choix n'est pas dite quand ce pion est caché à ce joueur (Ciel cendré).
+    decision: e.decision && e.decision.joueur === moi
+      ? (e.decision.source && caches.has(e.decision.source) ? (({ source: _s, ...d }) => d)(e.decision) : e.decision) : null,
     attente: e.decision && e.decision.joueur !== moi ? { joueur: e.decision.joueur, modele: e.decision.modele } : null,
     quetes: Object.entries(e.quetes ?? {}).filter(([, q]) => q.revelee).map(([id, q]) => ({ id, jouees: q.jouees, terminee: q.terminee })),
     resultat: e.resultat,

@@ -258,6 +258,8 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 @keyframes viser { 50% { box-shadow: 0 0 0 .9cqw #e8b4a8, 0 0 4cqw 1.4cqw rgba(176, 64, 74, .95); } }
 .pion.option::after, .emplacement.option::after { opacity: 1; box-shadow: 0 0 0 .65cqw var(--ui-or-clair), 0 0 3cqw 1cqw var(--lueur-or); animation: choisir 1.4s ease-in-out infinite; }
 @keyframes choisir { 50% { box-shadow: 0 0 0 .95cqw #fff4dc, 0 0 4.4cqw 1.6cqw var(--lueur-or); } }
+/* Pion ou bâtiment dont l'effet demande le choix en cours : anneau d'or fixe ; le filet de visée part de lui. */
+.pion.source-choix::after, .emplacement.source-choix::after { opacity: 1; box-shadow: 0 0 0 .55cqw var(--ui-or), 0 0 0 1.05cqw rgba(30, 23, 18, .8), 0 0 3.2cqw .8cqw var(--lueur-or); animation: none; }
 .pion.survol-portee::after, .emplacement.survol-portee::after { opacity: 1; box-shadow: 0 0 0 .4cqw rgba(176, 64, 74, .85); }
 .emplacement.survol-portee:not(.occupe) { background: repeating-linear-gradient(45deg, rgba(176, 64, 74, .5) 0 .5cqw, transparent .5cqw 1.5cqw); box-shadow: inset 0 0 0 .3cqw rgba(176, 64, 74, .75); }
 /* Pendant un glissement : cible qu'on peut attaquer en avançant d'abord (on lâche le pion directement dessus). */
@@ -365,6 +367,15 @@ body.glisse-en-cours .place-main { pointer-events: none; }
 .draft { display: flex; flex-direction: column; align-items: center; gap: .9rem; max-width: min(74rem, 96vw); text-align: center; animation: monter .4s var(--aisance) both; }
 @keyframes monter { from { opacity: 0; transform: translateY(1rem); } }
 .draft h2 { font-size: 2.1rem; }
+/* Choix simple avec la carte qui le demande (15/12/2026) : la carte à gauche, la question et les boutons à droite. */
+.draft.choix-simple.avec-carte { flex-direction: row; align-items: center; gap: 2rem; text-align: left; }
+.draft.choix-simple.avec-carte .texte-du-choix { display: flex; flex-direction: column; align-items: flex-start; gap: .8rem; max-width: 30rem; }
+.draft.choix-simple.avec-carte h2::after { margin-left: 0; }
+.draft.choix-simple.avec-carte .actions { justify-content: flex-start; }
+.draft.choix-simple .question { font-size: 1.2rem; line-height: 1.35; }
+.carte-du-choix { flex: none; }
+.bandeau-choix .origine-choix { display: block; margin-top: .2rem; color: var(--ui-texte-secondaire); font-size: .86rem; }
+@media (max-width: 720px) { .draft.choix-simple.avec-carte { flex-direction: column; text-align: center; } .draft.choix-simple.avec-carte .texte-du-choix { align-items: center; } }
 .draft > p { max-width: 44rem; color: var(--ui-texte); }
 .draft h2::after { content: ''; display: block; height: 1px; margin: .45rem auto 0; width: 12rem; background: linear-gradient(90deg, transparent, var(--ui-or), transparent); }
 .cartes-draft { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.8rem; padding: 1rem 0 .6rem; }
@@ -695,6 +706,12 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 #fleches .marque circle { fill: none; stroke: currentColor; stroke-width: 3; stroke-dasharray: 7 5; filter: drop-shadow(0 0 .3rem rgba(0, 0, 0, .9)); animation: cercler 6s linear infinite; transform-box: fill-box; transform-origin: center; }
 #fleches .marque path { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 .25rem #000); }
 #fleches.vif .trait, #fleches.vif polygon { animation: none; }
+/* Filet de visée (15/12/2026) : un trait fin du pion ou du bâtiment qui agit jusqu'à la cible survolée. */
+#fleches .fleche.filet .bord { stroke-width: 5; }
+#fleches .fleche.filet .trait { stroke-width: 2.2; stroke-dasharray: none; animation: none; }
+#fleches .fleche.filet polygon { stroke-width: 1.2; animation: none; }
+#fleches .fleche.filet circle { stroke-width: 1.2; }
+#fleches.filets .marque circle { stroke-width: 2.2; }
 @keyframes tracer-fleche { from { stroke-dashoffset: 1; } }
 @keyframes pointer-fleche { 0%, 55% { opacity: 0; } }
 @keyframes cercler { to { rotate: 360deg; } }

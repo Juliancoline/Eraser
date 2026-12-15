@@ -150,6 +150,8 @@ describe('Pions d\'Héra créés ou refaits le 15/12/2026', () => {
     const { vrai0, vrai1 } = empereurs(e);
     const adverse = poser(e, TEMOIN, 1, 2, 5);
     let s = jouer(e, { type: 'activer', joueur: 0, source: mage.uid });
+    // Le choix nomme le pion dont l'actif le demande (filet de visée de l'interface, 15/12/2026).
+    expect(s.decision?.source).toBe(mage.uid);
     expect(pionsProposes(s)).toEqual(expect.arrayContaining([allie.uid, vrai0.uid]));
     expect(pionsProposes(s)).not.toContain(adverse.uid);
     expect(pionsProposes(s)).not.toContain(vrai1.uid);

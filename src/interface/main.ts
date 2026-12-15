@@ -1060,6 +1060,8 @@ function rendre(): void {
     return;
   }
   const v = message.vue;
+  // Le plateau est redessiné : un filet de visée tracé sur l'ancien n'a plus de sens.
+  if (filetMontre) effacerFleches();
   dessinerPlateau(rangees());
   if (salonOuvert && message.trouvee) salonOuvert = false;
   if (salonOuvert && !session.local) {
@@ -1390,7 +1392,7 @@ function rendreTour(v: Vue): string {
   const resteBat = reste(limiteActifs(e, v.joueurActif, 'batiments'), v.actifsDuTour?.batiments ?? 0);
   const deplMax = deplacementsMax(e, v.joueurActif);
   const jeton = (genre: 'pion' | 'batiment', n: number | null, possible: boolean) =>
-    `<span class="jeton-tour${possible ? ' dispo' : ''}${n === 0 ? ' epuise' : ''}" data-info="Actif de ${genre === 'pion' ? 'pion' : 'bâtiment'} : ${n === null ? `un par ${genre === 'pion' ? 'pion' : 'bâtiment'}` : `${n} restant ce tour`}. Sélectionnez ${genre === 'pion' ? 'un pion' : 'un bâtiment'} entouré d'un halo doré, puis cliquez son actif sur sa carte.">${pastille('actif', n === 0 ? 'utilise' : possible ? 'disponible' : 'neutre')}<b>${genre === 'pion' ? 'Pion' : 'Bât.'}</b></span>`;
+    `<span class="jeton-tour${possible ? ' dispo' : ''}${n === 0 ? ' epuise' : ''}" data-info="Actif de ${genre === 'pion' ? 'pion' : 'bâtiment'} : ${n === null ? `un par ${genre === 'pion' ? 'pion' : 'bâtiment'}` : `${n} restant ce tour`}. Double-cliquez ${genre === 'pion' ? 'un pion' : 'un bâtiment'} entouré d'un halo doré pour utiliser son actif, ou sélectionnez-le puis cliquez « Activer » sous sa carte.">${pastille('actif', n === 0 ? 'utilise' : possible ? 'disponible' : 'neutre')}<b>${genre === 'pion' ? 'Pion' : 'Bât.'}</b></span>`;
   const indicateurs = bloque ? '' : `<span class="losanges${r.deplacementsRestants && r.pionsActifs.size ? ' dispo' : ''}" data-info="Déplacements : ${r.deplacementsRestants} sur ${deplMax} restants ce tour.">${Array.from({ length: deplMax }, (_, i) => losange(i < r.deplacementsRestants)).join('')}</span>
       ${jeton('pion', restePions, [...r.actifs].some((u) => e.pions.some((p) => p.uid === u)))}
       ${jeton('batiment', resteBat, [...r.actifs].some((u) => e.batiments.some((b) => b.uid === u)))}`;
@@ -1426,6 +1428,7 @@ function rendreRangee(v: Vue, ind: Indications, j: IdJoueur, cote: 'haut' | 'bas
     if (j === ind.rangeePose && ind.emplacements.includes(x)) classes.push('pose');
     if (b && ind.ciblesBatiments.has(b.uid)) classes.push('cible');
     if (b && ind.choix.has(`b:${b.uid}`)) classes.push('option');
+    if (b && v.decision?.source === b.uid) classes.push('source-choix');
     if (b && selection?.type === 'batiment' && selection.uid === b.uid) classes.push('selection');
     if (b && r?.ameliorables.has(b.uid)) classes.push('ameliorable');
     if (b && r?.actifs.has(b.uid)) classes.push('a-un-actif');
@@ -1544,6 +1547,7 @@ function rendrePion(v: Vue, p: VuePion, ind: Indications): string {
   if (selection?.type === 'pion' && selection.uid === p.uid) classes.push('selection');
   if (ind.ciblesPions.has(p.uid)) classes.push('cible');
   if (ind.choix.has(`p:${p.uid}`)) classes.push('option');
+  if (v.decision?.source === p.uid) classes.push('source-choix');
   const r = restant(v);
   if (r && p.proprietaire === v.joueurActif) {
     if (r.pionsActifs.has(p.uid)) classes.push('peut-agir');
@@ -1596,11 +1600,31 @@ function decisionEnCartes(d: Decision): boolean {
   return d.options.every((o) => 'carte' in o) || (!!d.cartes?.length && !plateau);
 }
 
+/** Un effet facultatif (« vous pouvez… ») : le moteur demande seulement « oui » ou rien. */
+const estConfirmation = (d: Decision): boolean => d.facultatif && d.options.length === 1 && 'choix' in d.options[0]! && d.options[0].choix === 'oui';
+
+/** Bouton qui refuse un choix facultatif : il dit ce qui se passe (rien), au lieu d'un « Refuser » sec. */
+function boutonRefus(d: Decision, petit = false): string {
+  const libelle = estConfirmation(d) ? 'Non, passer' : 'Ne rien choisir';
+  return `<button class="bouton${petit ? ' petit' : ''} refus" data-action="choisir" data-index="-1" data-info="Cet effet est facultatif : il s'arrête là, sans rien faire.">${libelle}</button>`;
+}
+
 function boutonsDecision(d: Decision): string {
   const boutons = d.options.map((o, i) => ({ o, i })).filter(({ o }) => !('carte' in o))
-    .map(({ o, i }) => `<button class="bouton" data-action="choisir" data-index="${i}">${echapper(texteOption(o))}</button>`);
-  if (d.facultatif) boutons.push('<button class="bouton" data-action="choisir" data-index="-1">Refuser</button>');
+    .map(({ o, i }) => estConfirmation(d)
+      ? `<button class="bouton principal" data-action="choisir" data-index="${i}">Oui, appliquer l'effet</button>`
+      : `<button class="bouton" data-action="choisir" data-index="${i}">${echapper(texteOption(o))}</button>`);
+  if (d.facultatif) boutons.push(boutonRefus(d));
   return boutons.join('');
+}
+
+/** « Demandé par Archer du Val'Helm, en C4 » : le pion ou le bâtiment dont l'effet pose la question (entouré d'or sur le plateau). */
+function origineChoix(v: Vue, d: Decision): string {
+  if (!d.source) return '';
+  const p = v.pions.find((x) => x.uid === d.source);
+  if (p) return `Demandé par ${echapper(p.nom)}, en ${nomCase(p)}${p.proprietaire === session?.joueur ? '' : ' (adverse)'}.`;
+  const b = v.batiments.find((x) => x.uid === d.source);
+  return b ? `Demandé par ${echapper(nomModele(b.modele))}, colonne ${COLONNES[b.colonne]}.` : '';
 }
 
 
@@ -1744,11 +1768,16 @@ function rendreSurcouche(v: Vue): string {
       <div class="cartes-draft">${cartes.join('')}</div>
       <div class="actions grands-choix">${boutonsDecision(d)}<button class="bouton petit discret" data-action="masquer-surcouche">Voir le plateau</button></div></div>`;
   } else if (d && moi !== null && !decisionSurPlateau(d)) {
-    // Choix sans carte ni élément du plateau (un nombre, une option, un deck) : en grand aussi.
+    // Choix sans carte ni élément du plateau (un nombre, une option, un deck) : en grand aussi, avec la carte qui le
+    // demande, pour qu'on lise ce qu'on valide (demande de Julian du 15/12/2026 : « certaines validations ne sont pas claires »).
     cle = `decision:${v.nombreActions}`;
-    contenu = `<div class="draft choix-simple"><span class="sur-titre">Choix à faire</span><h2>${echapper(nomModele(d.modele))}</h2><p>${echapper(d.consigne)}</p>
+    const m = MODELES.get(d.modele);
+    const carte = m ? `<div class="carte-du-choix">${avecLoupe(carteHtml(ficheModele(m), { largeur: tailleZoomee('13rem', 20, 40), classes: ['grande'] }))}</div>` : '';
+    const question = estConfirmation(d) ? 'Cet effet est facultatif. Voulez-vous l\'appliquer ?' : d.consigne;
+    const origine = origineChoix(v, d);
+    contenu = `<div class="draft choix-simple${carte ? ' avec-carte' : ''}">${carte}<div class="texte-du-choix"><span class="sur-titre">${estConfirmation(d) ? 'Effet facultatif' : 'Choix à faire'}</span><h2>${echapper(nomModele(d.modele))}</h2><p class="question">${echapper(question)}</p>${origine ? `<p class="meta">${origine}</p>` : ''}
       <div class="actions grands-choix">${boutonsDecision(d)}</div>
-      <div class="actions"><button class="bouton petit discret" data-action="masquer-surcouche">Voir le plateau</button></div></div>`;
+      <div class="actions"><button class="bouton petit discret" data-action="masquer-surcouche">Voir le plateau</button></div></div></div>`;
   } else if (moi !== null && !d && v.phase === 'production' && v.joueurActif === moi) {
     cle = `production:${v.nombreActions}`;
     contenu = `<div class="draft choix-simple"><span class="sur-titre">Tour ${v.tour} · début du tour</span><h2>Production</h2><p>Choisissez les faveurs produites par chaque bâtiment.</p>
@@ -1789,8 +1818,9 @@ function rendreBandeau(v: Vue): string {
   if (d && decisionSurPlateau(d) && !decisionEnCartes(d)) {
     const autres = d.options.map((o, i) => ({ o, i })).filter(({ o }) => !('pion' in o || 'batiment' in o || 'case' in o || 'carte' in o))
       .map(({ o, i }) => `<button class="bouton" data-action="choisir" data-index="${i}">${echapper(texteOption(o))}</button>`);
-    if (d.facultatif) autres.push('<button class="bouton" data-action="choisir" data-index="-1">Refuser</button>');
-    return bandeau(echapper(nomModele(d.modele)), `${echapper(d.consigne)} <em>Cliquez sur le plateau un des éléments entourés d'or.</em>`, autres.join(''));
+    if (d.facultatif) autres.push(boutonRefus(d));
+    const origine = origineChoix(v, d);
+    return bandeau(echapper(nomModele(d.modele)), `${echapper(d.consigne)} <em>Cliquez sur le plateau un des éléments entourés d'or.</em>${origine ? ` <small class="origine-choix">${origine} Il est entouré d'or ; survolez une cible, un filet part de lui.</small>` : ''}`, autres.join(''));
   }
   if (d || v.joueurActif !== moi) return '';
   if (v.controle) {
@@ -1870,7 +1900,7 @@ function rendreDetail(v: Vue): string {
     const m = MODELES.get(d.modele);
     const autres = d.options.map((o, i) => ({ o, i })).filter(({ o }) => !('pion' in o || 'batiment' in o || 'case' in o || 'carte' in o))
       .map(({ o, i }) => `<button class="bouton petit" data-action="choisir" data-index="${i}">${echapper(texteOption(o))}</button>`);
-    if (d.facultatif) autres.push('<button class="bouton petit" data-action="choisir" data-index="-1">Refuser</button>');
+    if (d.facultatif) autres.push(boutonRefus(d, true));
     const places = d.poses?.length ? `<p class="meta">Déjà placé${d.poses.length > 1 ? 's' : ''} : ${d.poses.map((z) => nomCase(z.case)).join(', ')}.</p>` : '';
     if (m) carte = carteHtml(ficheModele(m), { largeur: '100%', classes: ['lue'] });
     sous = `<div class="consigne-choix"><span class="sur-titre">Choix à faire${m ? '' : ` · ${echapper(nomModele(d.modele))}`}</span>
@@ -2291,7 +2321,40 @@ function cliquerPion(uid: string): void {
     cliquerCase(p.x, p.y);
     return;
   }
+  if (doubleClic(uid)) return activerParDoubleClic(v, { type: 'pion', uid });
   selection = selection?.type === 'pion' && selection.uid === uid ? null : { type: 'pion', uid };
+  rendre();
+}
+
+/**
+ * Double-clic sur un pion ou un bâtiment (demande de Julian du 15/12/2026) : le rendu réécrit la page à chaque clic,
+ * si bien que l'événement « dblclick » du navigateur n'est pas sûr ; deux clics sur le même objet en moins de 400 ms
+ * en tiennent lieu.
+ */
+let dernierClic = { uid: '', t: 0 };
+function doubleClic(uid: string): boolean {
+  const t = performance.now();
+  const double = dernierClic.uid === uid && t - dernierClic.t < 400;
+  dernierClic = double ? { uid: '', t: 0 } : { uid, t };
+  return double;
+}
+
+/**
+ * Utilise l'actif du pion ou du bâtiment double-cliqué. Un seul actif utilisable : il part aussitôt (ses cibles se
+ * choisissent ensuite sur le plateau). Plusieurs : la carte reste sélectionnée, on choisit sous elle. Aucun : la
+ * raison s'affiche. Ce n'est pas à soi : simple sélection.
+ */
+function activerParDoubleClic(v: Vue, objet: { type: 'pion' | 'batiment'; uid: string }): void {
+  selection = objet;
+  const etats = etatsActifs(v, objet.uid);
+  const dispo = etats.filter((x) => x.etat === 'disponible');
+  if (dispo.length === 1) {
+    const d = dispo[0]!.donnees as { uid: string; index: number };
+    rendre();
+    return void envoyer({ type: 'activer', source: d.uid, capacite: d.index });
+  }
+  if (dispo.length > 1) notifier('Plusieurs actifs : choisissez lequel sous sa carte, à gauche.');
+  else if (etats.length) notifier(`Actif indisponible : ${etats[0]!.mention ?? 'pas maintenant'}`);
   rendre();
 }
 
@@ -2312,6 +2375,7 @@ function cliquerEmplacement(j: IdJoueur, colonne: number): void {
     envoyer({ type: 'jouer_carte', carte: selection.uid, colonne, ...xSiBesoin(selection.uid) });
     return;
   }
+  if (b && doubleClic(b.uid)) return activerParDoubleClic(v, { type: 'batiment', uid: b.uid });
   selection = b ? { type: 'batiment', uid: b.uid } : null;
   rendre();
 }
@@ -3124,8 +3188,84 @@ function tracer(traits: { de: Zone; vers: Zone; genre: GenreTrait }[], marques: 
   fleches.innerHTML = marques.map((m) => marqueSvg(m.ou, m.genre)).join('') + traits.map((t) => flecheSvg(t.de, t.vers, t.genre)).join('');
 }
 
+/** Un filet de visée est à l'écran (effacé quand la souris quitte la cible ou que la page est redessinée). */
+let filetMontre = false;
+
 function effacerFleches(): void {
+  filetMontre = false;
   if (fleches.childElementCount) fleches.innerHTML = '';
+}
+
+// ---------------------------------------------------------------- filet de visée (demande de Julian du 15/12/2026)
+
+/** Zone d'un élément du plateau à l'écran (pion, case, emplacement). */
+function zoneElement(el: Element): Zone {
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: Math.min(r.width, r.height) * 0.47 };
+}
+
+/** Un filet fin, à peine courbe, du bord d'un jeton à l'autre, avec une petite pointe. */
+function filetSvg(de: Zone, vers: Zone, genre: GenreTrait): string {
+  const dx = vers.x - de.x, dy = vers.y - de.y, d = Math.hypot(dx, dy);
+  if (d < 6) return '';
+  const ux = dx / d, uy = dy / d;
+  const a = { x: de.x + ux * Math.min(de.r * 0.62, d / 3), y: de.y + uy * Math.min(de.r * 0.62, d / 3) };
+  const retrait = genre === 'deplacement' ? vers.r * 0.25 : vers.r * 0.95;
+  const b = { x: vers.x - ux * Math.min(retrait, d / 3), y: vers.y - uy * Math.min(retrait, d / 3) };
+  const bombe = Math.min(d * 0.06, de.r * 0.6);
+  const c = { x: (a.x + b.x) / 2 - uy * bombe, y: (a.y + b.y) / 2 + ux * bombe };
+  const tl = Math.hypot(b.x - c.x, b.y - c.y) || 1;
+  const tx = (b.x - c.x) / tl, ty = (b.y - c.y) / tl;
+  const p = 7;
+  const base = { x: b.x - tx * p * 1.6, y: b.y - ty * p * 1.6 };
+  const n = (z: number) => z.toFixed(1);
+  const chemin = `M${n(a.x)} ${n(a.y)} Q${n(c.x)} ${n(c.y)} ${n(base.x)} ${n(base.y)}`;
+  const pointe = `${n(b.x)},${n(b.y)} ${n(base.x - ty * p * 0.75)},${n(base.y + tx * p * 0.75)} ${n(base.x + ty * p * 0.75)},${n(base.y - tx * p * 0.75)}`;
+  return `<g class="fleche filet ${genre}"><path class="bord" d="${chemin}"/><path class="trait" d="${chemin}"/><polygon points="${pointe}"/><circle cx="${n(a.x)}" cy="${n(a.y)}" r="3"/></g>`;
+}
+
+
+/**
+ * Ce que relie le filet quand on survole une cible : le pion ou le bâtiment dont l'effet demande le choix (or), ou le
+ * pion sélectionné qui l'attaquerait (rouge) ou irait sur cette case (vert). Rien s'il n'y a pas d'origine sur le
+ * plateau (un sort) ou si l'élément survolé n'est pas une cible.
+ */
+function traitsVisee(v: Vue, cible: HTMLElement): { de: Zone; vers: Zone; genre: GenreTrait }[] {
+  const d = cible.dataset;
+  const ind = indications(v);
+  const dec = v.decision;
+  const elDe = (uid: string) => app.querySelector(`.pion[data-uid="${CSS.escape(uid)}"], .emplacement[data-uid="${CSS.escape(uid)}"]`);
+  if (dec) {
+    if (!dec.source) return [];
+    const p = d.action === 'pion' ? v.pions.find((x) => x.uid === d.uid) : undefined;
+    const option = d.action === 'pion' ? ind.choix.has(`p:${d.uid}`) || (!!p && ind.choix.has(`c:${p.x},${p.y}`))
+      : d.action === 'emplacement' ? !!d.uid && ind.choix.has(`b:${d.uid}`)
+      : d.action === 'case' && ind.choix.has(`c:${d.x},${d.y}`);
+    const source = elDe(dec.source);
+    if (!option || !source || source === cible) return [];
+    return [{ de: zoneElement(source), vers: zoneElement(cible), genre: 'effet' }];
+  }
+  if (selection?.type !== 'pion') return [];
+  const i = intentionSur(v, cible);
+  const source = elDe(selection.uid);
+  if (!i || !source) return [];
+  if (i.action.type === 'attaquer') return [{ de: zoneElement(source), vers: zoneElement(cible), genre: 'attaque' }];
+  if (i.action.type === 'deplacer') {
+    const l = v.pions.find((x) => x.uid === selection!.uid)?.largeur ?? 1;
+    const vers = zoneDe({ ...i.action.vers, l });
+    return vers ? [{ de: zoneElement(source), vers, genre: 'deplacement' }] : [];
+  }
+  return [];
+}
+
+function montrerVisee(cible: HTMLElement | null): void {
+  const v = message?.vue;
+  if (!v || glisse?.actif || ligneMontree >= 0) return;
+  const traits = cible ? traitsVisee(v, cible) : [];
+  if (!traits.length) { if (filetMontre) effacerFleches(); return; }
+  fleches.setAttribute('class', 'vif filets');
+  fleches.innerHTML = traits.filter((t) => t.genre !== 'deplacement').map((t) => marqueSvg(t.vers, t.genre)).join('') + traits.map((t) => filetSvg(t.de, t.vers, t.genre)).join('');
+  filetMontre = true;
 }
 
 // ---------------------------------------------------------------- historique : cartes et flèches au survol d'une ligne
@@ -3713,6 +3853,7 @@ app.addEventListener('mouseover', (ev) => {
   if (objet) montrerApercu(objet);
   const cible = t.closest<HTMLElement>('[data-action="case"], [data-action="pion"], [data-action="emplacement"]');
   montrerPrevision(cible, ev.clientX, ev.clientY);
+  montrerVisee(cible);
   montrerEmpreinte(t.closest<HTMLElement>('.case'));
   const ligne = t.closest<HTMLElement>('.journal p[data-ligne]');
   if (ligne) montrerLigne(ligne);
@@ -3731,7 +3872,7 @@ app.addEventListener('mouseout', (ev) => {
   const objet = pion ?? t.closest<HTMLElement>('[data-apercu]');
   if (objet && !objet.contains(vers)) cacherApercu();
   const cible = t.closest<HTMLElement>('[data-action="case"], [data-action="pion"], [data-action="emplacement"]');
-  if (cible && !cible.contains(vers) && !glisse?.actif) { prevision.classList.remove('visible'); cible.classList.remove('survol-depot'); }
+  if (cible && !cible.contains(vers) && !glisse?.actif) { prevision.classList.remove('visible'); cible.classList.remove('survol-depot'); if (filetMontre) effacerFleches(); }
   const ligne = t.closest<HTMLElement>('.journal p[data-ligne]');
   if (ligne && !ligne.contains(vers)) cacherLigne();
 });

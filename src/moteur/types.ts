@@ -334,6 +334,11 @@ export interface Decision {
   poses?: { case: Case; modele: string }[];
   /** Choix secret (où est le vrai Leopold) : ni la question ni la réponse ne sont montrées à l'adversaire (vue.ts). */
   secret?: boolean;
+  /**
+   * Pion ou bâtiment dont l'effet demande ce choix (absent pour un sort) : l'interface trace un filet de lui jusqu'à
+   * la cible survolée (demande de Julian du 15/12/2026).
+   */
+  source?: string;
 }
 
 export interface EtatJoueur {
