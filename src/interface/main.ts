@@ -1720,7 +1720,7 @@ function choixPioche(v: Vue, moi: IdJoueur): string {
   const nom = v.options.decksConstruits?.[moi]?.nom ?? (d === 'neutre' ? 'Votre deck' : `Deck ${NOMS_DECKS[d]}`);
   const regardees = cartesAPiocher(etatVue(v), moi);
   return `<div class="draft draft-deck"><span class="sur-titre">${titrePioche(v)}</span><h2>Piochez votre carte</h2>
-    <p>${regardees > 1 ? `Voyance : vous regarderez les ${regardees} premières cartes de votre deck et en garderez une ; les autres passeront sous le deck.` : 'La carte du dessus de votre deck va dans votre main.'}</p>
+    <p>${regardees > 1 ? `Voyance : vous regarderez les ${regardees} premières cartes de votre deck et en garderez une ; les autres ${v.options.voyanceCimetiere ? 'iront au cimetière' : 'passeront sous le deck'}.` : 'La carte du dessus de votre deck va dans votre main.'}</p>
     <div class="decks-grands un-deck"><button class="grand-deck deck-${d}" data-action="piocher">
       ${dosHtml(d, { largeur: '100%' })}
       <span class="theme-deck">${echapper(nom)}</span>
@@ -1749,7 +1749,7 @@ function draftPioche(v: Vue, cle: string): string {
   const dos = dosHtml(p.deck, { largeur: '100%' });
   const paquet = neuf ? paquetQuiExplose(dos, `deck-${p.deck} tirage-${CLASSE_RARETE[Math.max(...rangs)]}`, ` data-cle="${cle}"`) : '';
   return `<div class="draft draft-pioche${neuf ? '' : ' deja-vu'}"><span class="sur-titre">${titrePioche(v)} · Voyance</span><h2>Gardez une carte</h2>
-    <p>Les autres passent sous votre deck.</p>
+    <p>${v.options.voyanceCimetiere ? 'Les autres vont au cimetière.' : 'Les autres passent sous votre deck.'}</p>
     <div class="scene-pioche">${paquet}<div class="cartes-draft" style="--n:${p.cartes!.length}">${p.cartes!.map((c, i) => avecLoupe(carteDe(c, { action: 'garder', donnees: { index: i }, largeur: tailleZoomee('15rem', 22, 52), classes: ['a-choisir', 'grande'] }), i, rangs[i] ? `tirage-${CLASSE_RARETE[rangs[i]!]}` : '')).join('')}</div></div>
     <div class="actions"><button class="bouton petit discret" data-action="masquer-surcouche">Voir le plateau</button></div></div>`;
 }

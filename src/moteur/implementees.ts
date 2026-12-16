@@ -18,6 +18,8 @@ export const BRIQUES_IMPLEMENTEES: ReadonlySet<string> = new Set([
   'cendrer', 'fleurir', 'transformer', 'compter', 'degats_poussee_contre', 'sans_faux_empereur',
   // 16/12/2026 : tirer à travers un pion allié (Voile noire), traverser un pion allié (Rempart, Muraille), dégâts par pion traversé (Sœur sombre).
   'tir_allie_par_dessus', 'traversable_allies', 'bonus_traverse',
+  // 16/12/2026 (quatrième report) : pas de fatigue (Khim Tay), bonus d'un pion qui en traverse un autre (Porte verte).
+  'sans_fatigue', 'bonus_traversant',
 ]);
 
 /** Effets spéciaux (brique « special ») qui ont leur gestionnaire dans effets.ts et partie.ts, par id de carte. */

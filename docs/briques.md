@@ -229,6 +229,16 @@ Ajoutés avec le report de l'atelier du 16/12/2026 (Julian : 139 documents, pion
 - Déclencheur `pion_sacrifie` (Tribut interdite, second report du 16/12/2026) : quand un pion meurt sacrifié par la brique `sacrifier`, déclenché pour chaque pion du joueur qui l'a sacrifié (`Pion.sacrifiePar` ; réponse de Julian : « seulement tes sacrifices ») ; le sacrifice d'un Empereur ne compte pas. Un pion éliminé par une attaque, des dégâts ou une élimination n'est pas sacrifié.
 - Aura `attaque_allies` (Fidèle d'Héra, réponse de Julian du 16/12/2026 : « il peut attaquer aussi les pions alliés ») : les attaques du porteur peuvent viser les autres pions alliés, pas les Empereurs, et les blessent comme un pion adverse (Riposte comprise ; `attaquable` de `geometrie.ts`). L'IA des simulations et l'Ordinateur ne s'en servent pas (`blesseUnAllie`).
 
+### Ajouts du 16/12/2026 (quatrième report)
+
+Ajoutés avec le report de l'atelier du 16/12/2026 au soir (43 documents et la règle de Voyance) ; testés dans `tests/cartes/modifications-16-12-4.test.ts` et les fichiers de chaque deck.
+
+- Option `camp` de `bonus_traverse` : `"allie"` (Sœur des feuilles) ne compte que les pions et Empereurs alliés traversés, `"adverse"` (Sœur sombre) que les adverses ; sans elle, tous (`bonusTraversee` de `combat.ts`).
+- Aura `bonus_traversant` (Porte verte) : `{"brique": "bonus_traversant", "atk": 1, "pv": 1}`. Chaque fois qu'un pion allié traverse le porteur pendant son déplacement (avec `traversable_allies`), il gagne `atk` ATK et `pv` PV, définitivement, une fois par traversée (`bonusTraversant` de `partie.ts`) ; pas de PV sur une case infectée.
+- Aura `sans_fatigue` (Empereur Khim Tay) : son propriétaire ne subit pas la fatigue quand son deck est vide (`debutTourDeck` de `partie.ts`).
+- Option `echanger_bloque` d'`avancer` (Marionnettes) : un pion qui avance et bute sur un pion d'une case échange sa place avec lui, puis continue d'avancer. Pas d'échange avec un Empereur, un pion large, un pion adverse Ancré ou un pion immunisé contre les déplacements forcés : le pion s'arrête devant.
+- Option de règle `voyanceCimetiere` (règle de Voyance écrite par Julian le 16/12/2026) : Voyance ne joue qu'à la pioche du tour, et les cartes regardées et non gardées vont au cimetière (événement `defausse`, `depuis: 'deck'`) au lieu de passer sous le deck ; une carte piochée par un effet est prise sur le dessus, sans Voyance (`piocherConstruit` d'`effets.ts`). Les parties sauvegardées avant, sans l'option, gardent l'ancienne règle.
+
 ## Cartes Récompense et quêtes
 
 Les cartes Récompense (`data/cartes/recompenses.json`) se traduisent comme les autres, dans `data/effets/recompenses.json`. Le moteur les charge avec les cartes des decks (`MODELES`, drapeau `recompense`), mais elles ne sont dans aucun deck (`exemplaires` 0) : seule une quête les donne.

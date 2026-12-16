@@ -396,7 +396,7 @@
   },
   "renanda-treuil-du-port": {
     "statut": "traduite",
-    "empreinte": "a091b3e0",
+    "empreinte": "6be09571",
     "mots_cles": [],
     "capacites": [
       {
@@ -419,7 +419,7 @@
             "brique": "repousser",
             "cible": {
               "qui": "choix",
-              "objet": "pion",
+              "objet": "pion_ou_empereur",
               "camp": "tous",
               "zone": "colonne_batiment"
             },
@@ -737,14 +737,20 @@
   },
   "renanda-dereglement": {
     "statut": "traduite",
-    "empreinte": "e1a56f7f",
+    "empreinte": "926fe910",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "echanger_mains"
+            "brique": "infliger",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion_ou_empereur",
+              "camp": "tous"
+            },
+            "valeur": 1
           }
         ]
       }
@@ -1158,51 +1164,6 @@
       }
     ]
   },
-  "renanda-savoir-multiple": {
-    "statut": "a_relire",
-    "empreinte": "78f49273",
-    "mots_cles": [],
-    "question": "« Piochez 1 carte de chaque divinité de votre deck » : interprétation retenue, pour chacune des 4 divinités dont votre deck contient encore une carte, vous prenez la première carte de cette divinité (la carte appartient au deck de cette divinité ; une universelle ne compte pour aucune). Le deck n'est pas mélangé ensuite.",
-    "capacites": [
-      {
-        "declencheur": "jeu",
-        "effets": [
-          {
-            "brique": "chercher",
-            "filtre": {
-              "deck": "khim_tay"
-            },
-            "deck": "khim_tay",
-            "destination": "main"
-          },
-          {
-            "brique": "chercher",
-            "filtre": {
-              "deck": "hera"
-            },
-            "deck": "hera",
-            "destination": "main"
-          },
-          {
-            "brique": "chercher",
-            "filtre": {
-              "deck": "filitus"
-            },
-            "deck": "filitus",
-            "destination": "main"
-          },
-          {
-            "brique": "chercher",
-            "filtre": {
-              "deck": "renanda"
-            },
-            "deck": "renanda",
-            "destination": "main"
-          }
-        ]
-      }
-    ]
-  },
   "renanda-grande-maree": {
     "statut": "traduite",
     "empreinte": "262a19bc",
@@ -1366,7 +1327,7 @@
   },
   "renanda-baie-des-epices": {
     "statut": "traduite",
-    "empreinte": "51f182a2",
+    "empreinte": "8669d7a1",
     "mots_cles": [],
     "capacites": [
       {
@@ -1385,7 +1346,7 @@
       {
         "declencheur": "actif",
         "cout": {
-          "dollars": 3
+          "dollars": 2
         },
         "effets": [
           {
@@ -1633,5 +1594,28 @@
       }
     ],
     "question": "Dans quel sens le Traqueur avance-t-il ? Interprétation retenue : après chaque attaque, la cible est repoussée d'une case (si rien ne la bloque et si elle n'est pas Ancrée), puis le Traqueur avance d'une case vers elle si cette case est libre ; si la cible est morte, il avance sur la case qu'elle occupait."
+  },
+  "renanda-abordage-2": {
+    "statut": "a_relire",
+    "empreinte": "493f104c",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie"
+            },
+            "deplacement": 3,
+            "duree": "ce_tour"
+          }
+        ]
+      }
+    ],
+    "question": "« Tous vos pions gagnent +3 déplacement » : interprétation retenue : pour ce tour seulement, chacun de vos pions en jeu se déplace de 3 cases de plus (rien pour un saut en L ou un pion immobile ; les Empereurs ne sont pas des pions). Ou bien pour toujours ?"
   }
 }

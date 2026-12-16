@@ -40,19 +40,6 @@ function passerJusqua(e: Etat, phase: Etat['phase'], joueur: IdJoueur): Etat {
   return e;
 }
 
-/** Passe au tour suivant du joueur 0 jusqu'à sa phase de production, en arrêtant avant les choix de production. */
-function jusquaProduction(e: Etat): Etat {
-  for (let garde = 0; garde < 40 && !(e.phase === 'production' && e.joueurActif === 0); garde++) {
-    const j = joueurAttendu(e);
-    if (e.phase === 'pioche') {
-      if (!e.pioche) e = jouer(e, { type: 'piocher', joueur: j });
-      else e = jouer(e, { type: 'garder_carte', joueur: j, index: 0 });
-    } else e = jouer(e, { type: 'passer', joueur: j });
-  }
-  expect(e.phase).toBe('production');
-  return e;
-}
-
 const carte = (uid: string, id: string): Carte => ({ uid, modele: id });
 const ARBRE = 'jeton-arbre-gardien';
 const MILICIEN = 'jeton-milicien';
@@ -345,7 +332,7 @@ describe('Cartes rares de Filitus', () => {
     expect(e.joueurs[0].faveurs.filitus).toBe(0);
   });
 
-  it('filitus-maison-des-batisseurs (Belleville, universelle depuis le 16/12/2026) : produit 1 / 2 / 3 PO ; actif, payez 1 PO pour piocher le premier bâtiment de votre deck', () => {
+  it('filitus-maison-des-batisseurs (Belleville, universelle depuis le 16/12/2026) : produit 1 / 2 / 3 PO ; actif, payez 2 PO pour piocher le premier bâtiment de votre deck', () => {
     let e = positionVide('jeu');
     expect(modele('filitus-maison-des-batisseurs')).toMatchObject({ deck: 'universelles', coutDollars: 3, coutFaveurs: {} });
     const m = poserBatiment(e, 'filitus-maison-des-batisseurs', 0, 0, 3);
@@ -357,9 +344,9 @@ describe('Cartes rares de Filitus', () => {
     expect(e.joueurs[0].dollars - avant).toBe(dollarsSans + 3);
     e = passerJusqua(e, 'actifs', 0);
     e.construits.piles[0] = [carte('f1', 'filitus-chevalier'), carte('f2', 'filitus-hospice-de-filitus'), carte('f3', 'filitus-jardin-du-cloitre')];
-    e.joueurs[0].dollars = 0;
+    e.joueurs[0].dollars = 1;
     erreur(e, { type: 'activer', joueur: 0, source: m.uid });
-    e.joueurs[0].dollars = 2;
+    e.joueurs[0].dollars = 3;
     const faveurs = { ...e.joueurs[0].faveurs };
     e = jouer(e, { type: 'activer', joueur: 0, source: m.uid });
     expect(e.joueurs[0].dollars).toBe(1);
@@ -591,7 +578,7 @@ describe('Cartes épiques de Filitus', () => {
   it("filitus-paladin-de-l-aube (Ahvaïn) : Bouclier, Rapide ; se soigne entièrement chaque fois qu'il élimine un pion", () => {
     let e = positionVide('combat');
     const p = poser(e, 'filitus-paladin-de-l-aube', 0, 3, 2);
-    expect(p).toMatchObject({ atk: 6, pv: 4 });
+    expect(p).toMatchObject({ atk: 4, pv: 6 });
     expect(p.motsCles).toEqual(expect.arrayContaining(['Bouclier', 'Rapide']));
     p.pv = 2;
     const victime = poser(e, 'filitus-chevalier', 1, 3, 4);
@@ -601,19 +588,19 @@ describe('Cartes épiques de Filitus', () => {
     expect(e.pionsDeplaces).not.toContain(p.uid);
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: p.uid, cible: { pion: victime.uid } });
     expect(pion(e, victime.uid)).toBeUndefined();
-    expect(pion(e, p.uid)!.pv).toBe(4);
+    expect(pion(e, p.uid)!.pv).toBe(6);
     // Sans élimination, pas de soin.
     e = passerJusqua(passerJusqua(e, 'jeu', 1), 'combat', 0);
     e.pions.find((q) => q.uid === p.uid)!.pv = 2;
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: p.uid, cible: { pion: solide.uid } });
-    expect(pion(e, solide.uid)!.pv).toBe(1); // 6 dégâts − 1 (Blindé)
+    expect(pion(e, solide.uid)!.pv).toBe(3); // 4 dégâts − 1 (Blindé)
     expect(pion(e, p.uid)!.pv).toBe(2);
     // Le Bouclier annule la première attaque reçue.
     let f = positionVide('combat');
     const p2 = poser(f, 'filitus-paladin-de-l-aube', 1, 3, 4);
     const g = poser(f, 'filitus-guerrier', 0, 3, 3);
     f = jouer(f, { type: 'attaquer', joueur: 0, pion: g.uid, cible: { pion: p2.uid } });
-    expect(pion(f, p2.uid)!.pv).toBe(4);
+    expect(pion(f, p2.uid)!.pv).toBe(6);
     expect(pion(f, p2.uid)!.motsCles).not.toContain('Bouclier');
   });
 
@@ -704,7 +691,7 @@ describe('Cartes épiques de Filitus', () => {
     const nouveaux = [pionEn(e, 1, 0)!, pionEn(e, 6, 1)!];
     expect(nouveaux.map((p) => p.modele).sort()).toEqual([ARBRE, MILICIEN].sort());
     expect(nouveaux.find((p) => p.modele === ARBRE)).toMatchObject({ atk: 0, pv: 4, pvMax: 4, proprietaire: 0, carte: null });
-    expect(nouveaux.find((p) => p.modele === MILICIEN)).toMatchObject({ atk: 3, pv: 3, pvMax: 3, proprietaire: 0, carte: null });
+    expect(nouveaux.find((p) => p.modele === MILICIEN)).toMatchObject({ atk: 4, pv: 3, pvMax: 3, proprietaire: 0, carte: null });
     expect(e.joueurs[0].faveurs).toEqual({ khim_tay: 0, hera: 0, filitus: 0, renanda: 0 });
     // Pas assez de place : autant de jetons qu'il y a de cases libres.
     let f = positionVide('jeu');
@@ -753,32 +740,34 @@ describe('Cartes épiques de Filitus', () => {
     expect(pion(e, vrai.uid)).toMatchObject({ pv: 9, pvMax: 9 });
   });
 
-  it('filitus-citadelle-de-filitus (Agiastiada) : produit 1 / 2 / 3 faveurs Filitus, Héra ou Khim Tay ; actif, Bouclier, Riposte ou Camouflage à tous vos pions pour 1 faveur', () => {
+  it('filitus-citadelle-de-filitus (Agiastiada) : produit 1 / 2 / 3 faveurs Filitus, Héra et Khim Tay ; actif, Bouclier, Rapide ou Camouflage à tous vos pions pour 1 faveur', () => {
     let e = positionVide('jeu');
     const cit = poserBatiment(e, 'filitus-citadelle-de-filitus', 0, 0, 2);
-    e = jusquaProduction(e);
-    expect(e.productionEnAttente[0]).toMatchObject({ batiment: cit.uid, valeur: 2, decks: ['filitus', 'hera', 'khim_tay'] });
-    e = jouer(e, { type: 'choisir_production', joueur: 0, batiment: cit.uid, deck: 'hera' });
+    const production = { ...e.joueurs[0].faveurs };
+    e = passerJusqua(passerJusqua(e, 'jeu', 1), 'jeu', 0);
+    // Depuis le 16/12/2026, chacune des trois divinités (et non plus une au choix).
+    for (const d of ['filitus', 'hera', 'khim_tay'] as const) expect(e.joueurs[0].faveurs[d]).toBe(production[d] + 2);
+    expect(e.joueurs[0].faveurs.renanda).toBe(production.renanda);
     e = passerJusqua(e, 'actifs', 0);
     const a = poser(e, 'filitus-chevalier', 0, 3, 3);
     const b = poser(e, 'filitus-archer', 0, 5, 3);
     const emp = poser(e, 'empereur', 0, 4, 0, 'vrai');
     const ennemi = poser(e, 'filitus-chevalier', 1, 3, 6);
     e.joueurs[0].faveurs = { khim_tay: 1, hera: 0, filitus: 1, renanda: 0 };
-    erreur(e, { type: 'activer', joueur: 0, source: cit.uid, capacite: 1 }); // Riposte : 1 faveur Héra, il n'y en a pas
+    erreur(e, { type: 'activer', joueur: 0, source: cit.uid, capacite: 1 }); // Rapide : 1 faveur Héra, il n'y en a pas
     e.joueurs[0].faveurs.hera = 1;
     e = jouer(e, { type: 'activer', joueur: 0, source: cit.uid, capacite: 1 });
     expect(e.joueurs[0].faveurs).toEqual({ khim_tay: 1, hera: 0, filitus: 1, renanda: 0 });
-    for (const p of [a, b]) expect(pion(e, p.uid)!.motsCles).toContain('Riposte');
-    expect(pion(e, emp.uid)!.motsCles).not.toContain('Riposte');
-    expect(pion(e, ennemi.uid)!.motsCles).not.toContain('Riposte');
+    for (const p of [a, b]) expect(pion(e, p.uid)!.motsCles).toContain('Rapide');
+    expect(pion(e, emp.uid)!.motsCles).not.toContain('Rapide');
+    expect(pion(e, ennemi.uid)!.motsCles).not.toContain('Rapide');
     // Une seule des trois options par tour.
     erreur(e, { type: 'activer', joueur: 0, source: cit.uid, capacite: 0 });
-    // La Riposte dure pendant le tour adverse, puis prend fin au début de votre tour.
+    // Rapide dure pendant le tour adverse, puis prend fin au début de votre tour.
     e = passerJusqua(e, 'combat', 1);
-    expect(pion(e, a.uid)!.motsCles).toContain('Riposte');
+    expect(pion(e, a.uid)!.motsCles).toContain('Rapide');
     e = passerJusqua(e, 'actifs', 0);
-    expect(pion(e, a.uid)!.motsCles).not.toContain('Riposte');
+    expect(pion(e, a.uid)!.motsCles).not.toContain('Rapide');
     // Bouclier (1 faveur Filitus) et Camouflage (1 faveur Khim Tay).
     const filitus = e.joueurs[0].faveurs.filitus; // 1, plus la production du tour
     e = jouer(e, { type: 'activer', joueur: 0, source: cit.uid, capacite: 0 });

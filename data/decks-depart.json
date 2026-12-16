@@ -79,14 +79,13 @@
       "empereur": "empereur-renanda-reine-des-profondeurs",
       "archetype": "Déplacements et pièges · milieu de partie",
       "description": "Repousser, attirer et piéger : le Kraken et les Pirates de la Baie déplacent l'adversaire, les Sirènes l'attirent, les pièges Bombe de Poi, d'Errol et des Sans Honneur l'attendent, et le Gouffre de la mer écrase tout pion poussé contre lui. Renanda repousse ou attire elle-même sa cible.",
-      "plan": "Poser Poi et le Kraken, semer des pièges Bombe (Champ de mines, Errol, Sans Honneur) au milieu du plateau ; repousser les pions adverses dans les pièges ou contre vos pions (poussée bloquée) avec les Pirates, les Propulseurs et Jet de vapeur ; les Hommes de science piochent à chaque explosion ; poser le Gouffre de la mer et y précipiter les pions adverses ; Vizius et Ödos ouvrent la route vers les Empereurs.",
+      "plan": "Poser Poi et le Kraken, semer des pièges Bombe (Champ de mines, Errol, Sans Honneur) au milieu du plateau ; repousser les pions adverses dans les pièges ou contre vos pions (poussée bloquée) avec les Pirates, les Propulseurs et Jet de vapeur ; les Hommes de science piochent à chaque explosion ; poser le Gouffre de la mer et y précipiter les pions adverses ; Vizius et Ödos ouvrent la route vers les Empereurs, et Abordage lance tous les pions vers eux en un tour.",
       "cartes": [
         { "id": "renanda-treuil-du-port", "n": 3 },
         { "id": "renanda-arsenal-du-port", "n": 2 },
         { "id": "renanda-batterie-cotiere", "n": 2 },
         { "id": "renanda-port-franc", "n": 1 },
         { "id": "renanda-salle-des-machines", "n": 1 },
-        { "id": "renanda-horloge-du-monde", "n": 1 },
         { "id": "renanda-chevalier", "n": 3 },
         { "id": "renanda-guerrier", "n": 3 },
         { "id": "renanda-archer", "n": 2 },
@@ -94,16 +93,16 @@
         { "id": "renanda-grappin", "n": 2 },
         { "id": "renanda-homme-de-science", "n": 2 },
         { "id": "renanda-champ-de-mines", "n": 2 },
-        { "id": "renanda-jet-de-vapeur", "n": 2 },
-        { "id": "renanda-baril-de-peste", "n": 1 },
+        { "id": "renanda-jet-de-vapeur", "n": 3 },
+        { "id": "renanda-baril-de-peste", "n": 2 },
         { "id": "renanda-saboteuse", "n": 2 },
         { "id": "renanda-grenouille-mecanique", "n": 2 },
-        { "id": "hera-traqueur-de-la-meute", "n": 2 },
         { "id": "renanda-surchauffe", "n": 1 },
         { "id": "renanda-abordage", "n": 1 },
         { "id": "renanda-archiviste-chrono", "n": 1 },
         { "id": "renanda-vizius-dieu-serpent", "n": 1 },
-        { "id": "renanda-leviathan-d-acier", "n": 1 }
+        { "id": "renanda-leviathan-d-acier", "n": 1 },
+        { "id": "renanda-abordage-2", "n": 1 }
       ]
     },
     {
@@ -112,8 +111,8 @@
       "divinite": "filitus",
       "empereur": "empereur-eraserias-createur-de-monde",
       "archetype": "Arbres · contrôle",
-      "description": "Une forêt qui pousse : jetons Arbre de Forêt, du Premier Arbre, des Dryades et de Mélène, transformés en Dryades par la Fôrêt enchantée, l'Ensorceleuse et Marche de la forêt. Eraserias ne bouge pas et n'a pas de Faux-Empereur, mais Filitu'Hoi la fait grandir : à 50 PV, elle balaie le plateau.",
-      "plan": "Poser beaucoup de bâtiments (Staria pour piocher, Temple des Dix, Vallée des pardonnées) et Filitu'Hoi au plus tôt ; entourer Eraserias de Racines vivantes, de Remparts et d'Arbres ; gêner l'adversaire avec Veille sacrée et Trêve ; les Sorcières Cir'Hoi et Moxya grandissent avec les Arbres, Cernutolt les échange contre des cartes ; Mélène et Marche de la forêt changent la forêt en armée ; Hyndarr tient le centre en attendant le cataclysme d'Eraserias.",
+      "description": "Une forêt qui pousse : jetons Arbre de Forêt, du Premier Arbre, des Dryades et de Mélène, transformés en Dryades par la Fôrêt enchantée, l'Ensorceleuse et Marche de la forêt. Eraserias ne bouge pas et n'a pas de Faux-Empereur, mais Filitu'Hoi la fait grandir : à 20 PV, elle balaie le plateau.",
+      "plan": "Poser beaucoup de bâtiments (Staria pour piocher, Temple des Dix, Vallée des pardonnées) et Filitu'Hoi au plus tôt ; entourer Eraserias de Racines vivantes, de Remparts et d'Arbres ; gêner l'adversaire avec Veille sacrée ; les Sœurs des feuilles tirent à travers la forêt (Rayon X), plus fort à chaque allié traversé ; les Sorcières Cir'Hoi et Moxya grandissent avec les Arbres, Cernutolt les échange contre des cartes ; Mélène et Marche de la forêt changent la forêt en armée ; Hyndarr tient le centre en attendant le cataclysme d'Eraserias.",
       "cartes": [
         { "id": "filitus-valee-des-pardonnees", "n": 2 },
         { "id": "filitus-jardin-du-cloitre", "n": 3 },
@@ -132,11 +131,10 @@
         { "id": "filitus-benediction", "n": 1 },
         { "id": "filitus-titan-d-airain", "n": 2 },
         { "id": "filitus-cernutolt", "n": 2 },
-        { "id": "filitus-egide", "n": 1 },
-        { "id": "filitus-treve-sacree", "n": 1 },
         { "id": "filitus-hal-go-le-batisseur", "n": 1 },
         { "id": "filitus-marche-de-la-foret", "n": 1 },
-        { "id": "filitus-l-elue", "n": 1 }
+        { "id": "filitus-l-elue", "n": 1 },
+        { "id": "khim-tay-s-ur-verte", "n": 2 }
       ]
     },
     {
@@ -210,8 +208,8 @@
       "divinite": "filitus",
       "empereur": "empereur-filitus-vie-eternelle",
       "archetype": "Humains et grosses cartes · milieu de partie",
-      "description": "Une armée d'Humains solides (Soldats Haut-Homme, Paladins, Tributs interdites qui grandissent à chaque sacrifice) que le Porte étendard et Honneur renforcent, avec un Garde du corps devant les Empereurs, puis de grosses cartes : Golems de pierre, Jathot, Rodrygue IV et Hyndarr, que la Plaine de la Victoire pose gratuitement et qu'Œil de Filitus double.",
-      "plan": "Poser Honneur, Staria et le Temple des Dix ; tenir la ligne avec les Soldats Haut-Homme (Bouclier) et les Paladins, renforcés par le Porte étendard ; la Plaine de la Victoire sort le premier pion du deck gratuitement ; Jathot copie le plus gros pion ; Ahvaïn, Rodrygue IV et Hyndarr, puis Œil de Filitus, pour la fin de partie.",
+      "description": "Une armée d'Humains solides (Soldats Haut-Homme, Paladins, Tributs interdites qui grandissent à chaque sacrifice) que le Porte étendard et Honneur renforcent, que le Meneur de troupe fait avancer plus vite et que les Flèches des Hommes couvrent de loin, avec un Garde du corps devant les Empereurs, puis de grosses cartes : Golems de pierre, Jathot, Rodrygue IV et Hyndarr, que la Plaine de la Victoire pose gratuitement et qu'Œil de Filitus double.",
+      "plan": "Poser Honneur, Staria et le Temple des Dix ; tenir la ligne avec les Soldats Haut-Homme (Bouclier) et les Paladins, renforcés par le Porte étendard, et accélérés par le Meneur de troupe (+1 déplacement aux Guerriers) ; les Flèches des Hommes tirent derrière eux ; la Plaine de la Victoire sort le premier pion du deck gratuitement ; Jathot copie le plus gros pion ; Ahvaïn, Rodrygue IV et Hyndarr, puis Œil de Filitus, pour la fin de partie.",
       "cartes": [
         { "id": "filitus-forge-sacree", "n": 2 },
         { "id": "filitus-jardin-du-cloitre", "n": 2 },
@@ -229,16 +227,16 @@
         { "id": "filitus-golem-de-pierre-2", "n": 2 },
         { "id": "universelles-mercenaire", "n": 2 },
         { "id": "filitus-benediction", "n": 2 },
-        { "id": "filitus-moisson", "n": 1 },
         { "id": "khim-tay-premiere-epee-de-naa-dry", "n": 2 },
         { "id": "filitus-paix-de-filitus", "n": 1 },
-        { "id": "filitus-egide", "n": 2 },
-        { "id": "filitus-treve-sacree", "n": 1 },
+        { "id": "filitus-egide", "n": 1 },
         { "id": "universelles-emissaire-des-quatre-cours", "n": 1 },
         { "id": "filitus-le-moissonneur-d-airain", "n": 1 },
         { "id": "filitus-l-elue", "n": 1 },
         { "id": "filitus-perfection", "n": 1 },
-        { "id": "filitus-pousse-du-premiere-arbre", "n": 2 }
+        { "id": "filitus-pousse-du-premiere-arbre", "n": 2 },
+        { "id": "universelles-meneur-de-troupe", "n": 1 },
+        { "id": "universelles-fleche-des-hommes", "n": 2 }
       ]
     },
     {
@@ -247,7 +245,7 @@
       "divinite": "filitus",
       "empereur": "empereur-mazmur-la-paix-et-la-guerre",
       "archetype": "Forteresse et artillerie · contrôle",
-      "description": "Une forteresse de bâtiments solides (Forteresse, Remparts de la cité) derrière laquelle tirent les engins de siège : Canons de guerre, Catapultes, Trébuchets, Canons supérieurs et Béliers. Hodora et L'Humanité avancent la zone de déploiement, Longue vue allonge tous les tirs. Filitus et Renanda, avec Mazmur pour les faveurs.",
+      "description": "Une forteresse de bâtiments solides (Forteresse, Remparts de la cité) derrière laquelle tirent les engins de siège : Canons de guerre, Canons (Explosif), Catapultes, Trébuchets, Canons supérieurs et Béliers. Hodora et L'Humanité avancent la zone de déploiement, Longue vue allonge tous les tirs. Filitus et Renanda, avec Mazmur pour les faveurs.",
       "plan": "Poser beaucoup de bâtiments : les Remparts de la cité (+2 ATK aux engins de siège de leur colonne), la Caserne, le Kraken et le Bateau pirate, puis la Forteresse qui les rend Blindés ; abriter les tireurs derrière les Remparts ; détruire les bâtiments adverses avec Trébuchet, Bélier et Dynamite ; Hodora et L'Humanité rapprochent les canons, Ödos pousse l'adversaire, Longue vue fait tirer toute la batterie de loin.",
       "cartes": [
         { "id": "filitus-remparts-de-la-cite", "n": 3 },
@@ -260,7 +258,6 @@
         { "id": "renanda-tourelle", "n": 3 },
         { "id": "universelles-catapulte", "n": 2 },
         { "id": "filitus-rempart", "n": 2 },
-        { "id": "filitus-archer", "n": 2 },
         { "id": "filitus-guerrier", "n": 2 },
         { "id": "renanda-dynamite", "n": 2 },
         { "id": "renanda-abordeur", "n": 2 },
@@ -272,7 +269,8 @@
         { "id": "filitus-colosse-aux-chaines", "n": 1 },
         { "id": "filitus-tour-de-siege", "n": 1 },
         { "id": "renanda-leviathan-d-acier", "n": 1 },
-        { "id": "renanda-bordee", "n": 1 }
+        { "id": "renanda-bordee", "n": 1 },
+        { "id": "universelles-canon", "n": 2 }
       ]
     },
     {
@@ -314,7 +312,7 @@
       "empereur": "empereur-saalafaiil-la-chance-et-le-controle",
       "archetype": "Automates et bombes · combo",
       "description": "Des Automates qu'on gonfle d'un coup : le Laboratoire Desäng et l'Ingénieur en chef leur donnent de l'ATK pour toute la partie, les Danseuses mécaniques frappent et repartent (Hâte), les Bombes vivantes et les Prototypes explosent au bon moment, et la Baie des confédérés rejoue les actifs. Saälafaiïl échange sa place avec un allié pour s'abriter ou frapper.",
-      "plan": "Poser le Laboratoire Desäng et Poi ; garder les Automates hors de portée tant qu'ils sont petits, en semant des Bombes et en repoussant l'adversaire (Tamponneuse, Jet de vapeur) ; gonfler tous les Automates d'un coup (Laboratoire, Ingénieur en chef, Baie des confédérés), puis les lancer sur un Empereur en un seul tour, Danseuses et Homme de fer en tête ; Rouage sacré double un sort décisif, Désespoir vide le plateau si la partie s'enlise.",
+      "plan": "Poser le Laboratoire Desäng et Poi ; garder les Automates hors de portée tant qu'ils sont petits, en semant des Bombes (Champ de mines) et en repoussant l'adversaire (Tamponneuse, Jet de vapeur) ; gonfler tous les Automates d'un coup (Laboratoire, Ingénieur en chef, Baie des confédérés), puis les lancer sur un Empereur en un seul tour, Danseuses et Homme de fer en tête ; Rouage sacré double un sort décisif, Désespoir vide le plateau si la partie s'enlise.",
       "cartes": [
         { "id": "renanda-baie-des-epices", "n": 3 },
         { "id": "renanda-arsenal-du-port", "n": 2 },
@@ -333,12 +331,12 @@
         { "id": "renanda-grenouille-mecanique", "n": 2 },
         { "id": "renanda-surchauffe", "n": 2 },
         { "id": "renanda-abordage", "n": 1 },
-        { "id": "renanda-dereglement", "n": 1 },
         { "id": "renanda-belier-a-vapeur", "n": 2 },
         { "id": "renanda-rouage-sacre", "n": 1 },
         { "id": "renanda-meerymah-tueuse-de-dieu", "n": 1 },
         { "id": "renanda-errol-capitaine-du-leviathan", "n": 1 },
-        { "id": "renanda-ecureuil-mecanique", "n": 1 }
+        { "id": "renanda-ecureuil-mecanique", "n": 1 },
+        { "id": "renanda-champ-de-mines", "n": 1 }
       ]
     }
   ]

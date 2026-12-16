@@ -264,7 +264,7 @@
   },
   "universelles-caserne": {
     "statut": "traduite",
-    "empreinte": "817b4d05",
+    "empreinte": "b66ecb6c",
     "mots_cles": [],
     "capacites": [
       {
@@ -612,7 +612,7 @@
   },
   "filitus-maison-des-batisseurs": {
     "statut": "traduite",
-    "empreinte": "39c4f824",
+    "empreinte": "eecad3ed",
     "mots_cles": [],
     "capacites": [
       {
@@ -630,7 +630,7 @@
       {
         "declencheur": "actif",
         "cout": {
-          "dollars": 1
+          "dollars": 2
         },
         "effets": [
           {
@@ -730,9 +730,10 @@
   },
   "universelles-moine-2": {
     "statut": "traduite",
-    "empreinte": "20b2bd59",
+    "empreinte": "c5cb831d",
     "mots_cles": [
-      "Double attaque"
+      "Hâte",
+      "Vol"
     ],
     "capacites": []
   },
@@ -769,5 +770,108 @@
         ]
       }
     ]
+  },
+  "renanda-savoir-multiple": {
+    "statut": "a_relire",
+    "empreinte": "78f49273",
+    "mots_cles": [],
+    "question": "« Piochez 1 carte de chaque divinité de votre deck » : interprétation retenue, pour chacune des 4 divinités dont votre deck contient encore une carte, vous prenez la première carte de cette divinité (la carte appartient au deck de cette divinité ; une universelle ne compte pour aucune). Le deck n'est pas mélangé ensuite.",
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "chercher",
+            "filtre": {
+              "deck": "khim_tay"
+            },
+            "deck": "khim_tay",
+            "destination": "main"
+          },
+          {
+            "brique": "chercher",
+            "filtre": {
+              "deck": "hera"
+            },
+            "deck": "hera",
+            "destination": "main"
+          },
+          {
+            "brique": "chercher",
+            "filtre": {
+              "deck": "filitus"
+            },
+            "deck": "filitus",
+            "destination": "main"
+          },
+          {
+            "brique": "chercher",
+            "filtre": {
+              "deck": "renanda"
+            },
+            "deck": "renanda",
+            "destination": "main"
+          }
+        ]
+      }
+    ]
+  },
+  "universelles-canon": {
+    "statut": "traduite",
+    "empreinte": "afe92ff9",
+    "mots_cles": [
+      "Explosif"
+    ],
+    "capacites": []
+  },
+  "universelles-fleche-des-hommes": {
+    "statut": "a_relire",
+    "empreinte": "28ac9d3a",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "type": "Archée"
+              }
+            },
+            "portee": 1
+          }
+        ]
+      }
+    ],
+    "question": "« Vos pions Archée ont +1 portée » : interprétation retenue : tous vos pions Archée, celui-ci compris (il est Archée), +1 case à leur portée maximale (2-4 devient 2-5) ; plusieurs Flèches des Hommes se cumulent. Est-ce bien cela ?"
+  },
+  "universelles-meneur-de-troupe": {
+    "statut": "a_relire",
+    "empreinte": "aa8dd83c",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "type": "Guerrier"
+              }
+            },
+            "deplacement": 1
+          }
+        ]
+      }
+    ],
+    "question": "« Vos pions Guerrier ont +1 déplacement » : interprétation retenue : tous vos pions Guerrier, celui-ci compris (il est Guerrier), et les jetons Guerrier, se déplacent d'une case de plus ; plusieurs Meneurs de troupe se cumulent. Est-ce bien cela ?"
   }
 }

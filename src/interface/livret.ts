@@ -189,7 +189,7 @@ function piocheEtRessources(o: ReglesLivret): ChapitreLivret {
     blocs: [
       titre('La pioche du tour'),
       p(`Chaque tour, vous piochez ${pl(o.cartesRegardees, 'carte')} du dessus de votre deck, sans choix.`),
-      note('Avec le mot-clé <b>Voyance</b>, chaque carte piochée (pioche du tour ou effet) se choisit parmi 3 cartes du dessus de votre deck, plus 1 par autre source de Voyance ; les autres passent sous le deck.'),
+      note('Avec le mot-clé <b>Voyance</b>, la carte de la pioche du tour se choisit parmi 3 cartes du dessus de votre deck, plus 1 par autre source de Voyance ; les autres vont au cimetière. Les cartes piochées par un effet sont prises sur le dessus, sans Voyance.'),
       titre('Deck vide : la fatigue'),
       p(`Quand votre deck est vide, vous ne piochez plus. Au début de chacun de vos tours, chacun de vos Empereurs subit alors ${pl(o.fatigue, 'dégât')}.`),
       titre('Les deux ressources'),

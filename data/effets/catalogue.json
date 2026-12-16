@@ -631,9 +631,10 @@
       "options": [
         "immobiles",
         "vers",
-        "degats_poussee"
+        "degats_poussee",
+        "echanger_bloque"
       ],
-      "description": "Fait avancer vers le camp adverse, d'une à N cases, jusqu'au premier obstacle. immobiles: true : les pions immobiles (pions bâtiments compris) avancent aussi. vers: \"cible_attaque\" : le pion avance vers la cible de l'attaque en cours (ou vers la case qu'elle occupait si elle en est morte) au lieu du camp adverse. vers: \"evenement\" : vers l'objet de l'événement (Rotas Qhat : l'Empereur adverse qui s'est déplacé). degats_poussee: true : un pion bloqué subit les dégâts de la poussée bloquée, et le pion qui l'arrête 1 de moins (Grande marée, Ödos)."
+      "description": "Fait avancer vers le camp adverse, d'une à N cases, jusqu'au premier obstacle. immobiles: true : les pions immobiles (pions bâtiments compris) avancent aussi. vers: \"cible_attaque\" : le pion avance vers la cible de l'attaque en cours (ou vers la case qu'elle occupait si elle en est morte) au lieu du camp adverse. vers: \"evenement\" : vers l'objet de l'événement (Rotas Qhat : l'Empereur adverse qui s'est déplacé). degats_poussee: true : un pion bloqué subit les dégâts de la poussée bloquée, et le pion qui l'arrête 1 de moins (Grande marée, Ödos). echanger_bloque: true : un pion arrêté par un autre pion (d'une case, non Ancré s'il est adverse) échange de place avec lui puis continue d'avancer (Marionnettes de chair, 16/12/2026)."
     },
     "infecter": {
       "requis": [
@@ -712,8 +713,10 @@
       "requis": [
         "valeur"
       ],
-      "options": [],
-      "description": "Aura (16/12/2026) : l'attaque de ce pion inflige « valeur » dégâts en plus par pion ou Empereur qu'elle traverse avant sa cible, alliés compris (Sœur sombre, avec Rayon X)."
+      "options": [
+        "camp"
+      ],
+      "description": "Aura (16/12/2026) : l'attaque de ce pion inflige « valeur » dégâts en plus par pion ou Empereur qu'elle traverse avant sa cible (avec Rayon X). camp: \"adverse\" (Sœur sombre) ou \"allie\" (Sœur des feuilles) ne compte que ce camp ; sans camp, tous."
     },
     "zone_deploiement": {
       "requis": [
@@ -911,6 +914,19 @@
       "requis": [],
       "options": [],
       "description": "Aura d'une carte Empereur : son joueur n'a pas de Faux-Empereur ; il ne place que le vrai (Eraserias, Créateur de monde)."
+    },
+    "bonus_traversant": {
+      "requis": [],
+      "options": [
+        "atk",
+        "pv"
+      ],
+      "description": "Aura (16/12/2026) : un pion allié qui traverse ce pion pendant son déplacement gagne atk ATK et pv PV, pour toujours, à chaque traversée (Porte verte)."
+    },
+    "sans_fatigue": {
+      "requis": [],
+      "options": [],
+      "description": "Aura (16/12/2026) : son joueur ne subit pas les dégâts de fatigue de son deck vide (Khim Tay - la Vie et la Mort)."
     }
   },
   "conditions": [

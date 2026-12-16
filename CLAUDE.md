@@ -14,7 +14,7 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : chaque jou
 | --- | --- |
 | `CLAUDE.md` | Ce fichier : règles, décisions, architecture. |
 | `docs/feuille-de-route.md` | Les étapes de construction, avec ce qui marque la fin de chacune. |
-| `data/cartes/*.json` | Les 275 modèles de cartes : un fichier par deck, les universelles ; `jetons.json`, les 9 jetons ; et `recompenses.json`, les cartes « Récompense » qu'on n'obtient que par une quête (dans aucun deck) ; et `empereurs.json`, les 12 cartes Empereur (13/12/2026). |
+| `data/cartes/*.json` | Les 280 modèles de cartes : un fichier par deck, les universelles ; `jetons.json`, les 9 jetons ; et `recompenses.json`, les cartes « Récompense » qu'on n'obtient que par une quête (dans aucun deck) ; et `empereurs.json`, les 12 cartes Empereur (13/12/2026). |
 | `data/paquets.json` | Les règles des paquets et de l'économie (13/12/2026) : types de paquets, prix, chances de chaque rareté, versions foil et full art, protection contre les doublons, gains des parties, cadeau de départ. Proposées par Claude, réglées par Julian dans l'atelier (onglet « Paquets »). Lu par `src/moteur/paquets.ts`. |
 | `data/en-ligne.json` | Les règles des parties en ligne (étape 7, 13/12/2026) : chrono imposé aux parties trouvées par la file (tour, placement, mulligan, choix pendant le tour adverse, tours manqués avant l'abandon), file d'attente, discussion. Réglées par Julian dans l'atelier (onglet « Paquets », section « Parties en ligne »). Lu par `src/moteur/en-ligne.ts`. |
 | `data/beta-test.json` | Le mode « Beta test » (13/12/2026) : les règles qu'on y essaie (options de règles remplacées dans les parties de ce mode) et leur explication aux joueurs. Lu par `src/moteur/beta.ts`. Voir « Mode Beta test ». |
@@ -67,18 +67,18 @@ Correspondances avec les anciens decks (pour lire les notes des cartes) : Héra 
 
 ## Composition
 
-Composition des cartes de chaque divinité (elle sert de réserve aux decks construits). Jusqu'au 14/12/2026, chaque divinité avait 52 modèles (23 communs, 16 rares, 13 épiques), comme l'ancien deck partagé ; depuis les modifications de Julian du 15/12/2026, il n'y a plus de nombre fixe (chiffres du 16/12/2026) :
+Composition des cartes de chaque divinité (elle sert de réserve aux decks construits). Jusqu'au 14/12/2026, chaque divinité avait 52 modèles (23 communs, 16 rares, 13 épiques), comme l'ancien deck partagé ; depuis les modifications de Julian du 15/12/2026, il n'y a plus de nombre fixe (chiffres du 16/12/2026 au soir, quatrième report) :
 
 | Divinité | Modèles | Communs | Rares | Épiques | Pions | Sorts | Bâtiments | Hybrides (doubles / triples) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Khim Tay | 63 | 25 | 20 | 18 | 34 | 18 | 11 | 7 / 3 |
-| Héra | 58 | 25 | 19 | 14 | 29 | 18 | 11 | 13 / 3 |
-| Filitus | 58 | 28 | 16 | 14 | 30 | 17 | 11 | 9 / 2 |
-| Renanda | 62 | 31 | 17 | 14 | 33 | 18 | 11 | 9 / 2 |
+| Héra | 58 | 25 | 18 | 15 | 29 | 18 | 11 | 13 / 3 |
+| Filitus | 59 | 28 | 18 | 13 | 31 | 17 | 11 | 10 / 3 |
+| Renanda | 62 | 30 | 18 | 14 | 33 | 18 | 11 | 9 / 1 |
 
 Une carte hybride appartient à un seul deck (celui de son fichier) mais coûte des faveurs de chaque deck indiqué.
 
-Cartes universelles : 34 modèles (20 communs, 9 rares, 5 épiques ; 20 pions, 5 sorts, 9 bâtiments), payés en PO, utilisables dans tout deck construit (aux limites d'exemplaires de leur rareté).
+Cartes universelles : 38 modèles (21 communs, 11 rares, 6 épiques ; 22 pions, 7 sorts, 9 bâtiments), payés en PO (sauf Polythéiste, devenue universelle le 16/12/2026, qui coûte 2 faveurs de trois divinités), utilisables dans tout deck construit (aux limites d'exemplaires de leur rareté).
 
 ## Règles du jeu
 
@@ -117,7 +117,7 @@ Décision de Julian du 12/12/2026 au soir, appliquée le 13/12/2026 : il n'y a p
 - Chaque deck a un Empereur, choisi à part (voir « La carte de l'Empereur »). Faveur du début du tour : 1 faveur de la divinité de l'Empereur (rétablie par Julian le 15/12/2026 : « remet que la couleur de l'Empereur produit 1 au début du tour » ; `faveurDiviniteParTour` à 1, `diviniteFaveur` de `derive.ts` : la divinité de l'Empereur, sinon celle du deck). Elle avait été retirée le 13/12/2026 (« retire complètement le système de mana ») : les parties créées entre le 13 et le 15/12/2026 gardent 0 dans leurs options, celles d'avant gardent 1 (divinité du deck, qui était celle de l'Empereur par défaut). Raison : sans elle, une main sans bâtiment ne jouait rien, se remplissait et détruisait ses pioches, bâtiments compris (5 % à 15 % des mains de départ selon le mulligan, avec 6 bâtiments sur 40).
 - Dix decks de départ (`data/decks-depart.json`, onglet « Decks de départ » de l'atelier), refaits le 16/12/2026 à la demande de Julian (« Réinitialise les decks de départ, tu en feras dix », thèmes donnés par lui, sauf le n° 8, choisi par Claude ; « un peu plus de bâtiments, entre 8 et 15 en fonction du build » ; « la parité entre les raretés ») : 1 La Couronne d'épines (Héra, souffrance, agressif ; Empereur Héra), 2 La Toile de Khim Tay (Araignées, agressif ; Dirakäs), 3 Les Pirates de la Baie (Renanda, déplacements et pièges ; Renanda Reine des Profondeurs), 4 Le Bosquet sacré (Filitus, Arbres, contrôle ; Eraserias), 5 L'Essaim de la nuit (Héra et Khim Tay, Zal'Dry et sacrifices ; Deonna), 6 La Crypte éternelle (Khim Tay, cimetière et Tombes ; Khim Tay), 7 La Garde des Hommes (Filitus, Humains et grosses cartes ; Filitus Vie Éternelle), 8 La Batterie de la Baie (Filitus et Renanda, forteresse et artillerie ; Mazmur), 9 La Peste rouge (Héra, infection ; Hastur), 10 L'Atelier Desäng (Renanda, Automates et bombes, combo ; Saälafaiïl). 40 cartes chacun, 26 communes, 10 rares et 4 épiques, 9 à 13 bâtiments. Les six anciens `id` sont gardés pour les thèmes proches (les comptes les désignent), quatre sont nouveaux (`depart-hera-souffrance`, `depart-khim-tay-cimetiere`, `depart-filitus-humains`, `depart-renanda-automates`). L'Empereur d'un deck qui n'en nomme pas (vieilles parties) ne suit plus le premier deck de départ de sa divinité : il est figé dans `empereurs_par_defaut` du même fichier (Dirakäs, Hastur, Filitus Vie Éternelle, Renanda Reine des Profondeurs), pour que ces parties se rejouent à l'identique. Composition, tournoi aux règles de la Beta : `docs/mode-deck-par-joueur.md`, « Dix decks de départ ». Un compte garde les cartes de la version de son deck de départ qu'il a reçue : il peut lui manquer des cartes de la nouvelle version, qui est alors grisée. Depuis la Collection (13/12/2026), un joueur joue ceux dont il possède toutes les cartes, ou un des six decks qu'il compose dans « Mes decks » (étape 5, enregistrés sur son compte). Le « deck libre » composé dans le navigateur a été retiré à l'étape 5 (demande de Julian) ; le moteur garde le champ `libre` pour les parties sauvegardées avant et pour les simulations.
 - « Un deck au choix », « aléatoire » ou « chacun des 4 decks » dans un effet de pioche désignent toujours le deck du joueur. Les effets qui cherchent dans le deck (« la première carte … ») ne le mélangent pas ensuite.
-- Deck vide : fatigue, 1 dégât à chacun de ses Empereurs au début de son tour (valeur dans `data/lexique.json`).
+- Deck vide : fatigue, 1 dégât à chacun de ses Empereurs au début de son tour (valeur dans `data/lexique.json`), sauf avec l'Empereur Khim Tay (« vous ne subissez pas de dégâts de fatigue », 16/12/2026).
 - Éclipse (« Choisissez un deck : plus personne ne peut y piocher jusqu'à la fin de la partie ») n'a plus d'effet : avec un seul deck par joueur, elle n'interdit rien (le moteur ignore l'interdiction de deck `interdire_deck`). Elle se joue encore, sans rien faire ; à refaire par Julian.
 
 Détail et réponses de Julian : `docs/mode-deck-par-joueur.md`. Les comptes, la collection et l'éditeur de decks sont en place (étapes 3 à 5, voir « Lancer le jeu ») ; les paquets aussi (étape 6, voir « Paquets et économie »), et la mise en relation (étape 7, voir « Mise en relation »).
@@ -149,7 +149,7 @@ Début du tour, automatique :
 - Les passifs « au début de votre tour » se déclenchent (production des bâtiments, etc.).
 - Deck vide : fatigue.
 
-Puis la pioche, avant toute autre action (option `piocheAvantTout`), une fois par tour, dès le premier tour : le joueur prend la carte du dessus de son deck, sans choix. Depuis le 14/12/2026 (demande de Julian, option `piocheAuto`), elle se fait toute seule, dès que le début du tour est fini et qu'aucun choix n'est en attente ; une action « piocher » de plus ne fait rien. Le chrono et l'IA ne l'envoient plus ; une partie sauvegardée avant, sans l'option, garde la pioche au clic. Avec Voyance, il regarde 3 cartes du dessus (plus 1 par autre source de Voyance), en garde 1 et remet les autres sous son deck. Exception : l'adversaire d'Interdit ne fait pas la pioche de son prochain tour.
+Puis la pioche, avant toute autre action (option `piocheAvantTout`), une fois par tour, dès le premier tour : le joueur prend la carte du dessus de son deck, sans choix. Depuis le 14/12/2026 (demande de Julian, option `piocheAuto`), elle se fait toute seule, dès que le début du tour est fini et qu'aucun choix n'est en attente ; une action « piocher » de plus ne fait rien. Le chrono et l'IA ne l'envoient plus ; une partie sauvegardée avant, sans l'option, garde la pioche au clic. Avec Voyance, il regarde 3 cartes du dessus (plus 1 par autre source de Voyance), en garde 1 et met les autres au cimetière (règle de Julian du 16/12/2026, option `voyanceCimetiere` ; avant, elles passaient sous le deck, ce que gardent les parties sauvegardées avant). Exception : l'adversaire d'Interdit ne fait pas la pioche de son prochain tour.
 
 Ensuite, dans n'importe quel ordre :
 
@@ -200,7 +200,7 @@ Le mot-clé Voyance s'appelait « Scan » jusqu'au 13/12/2026 (demande de Julian
 | Vol | Ce pion traverse les autres pions pendant son déplacement. |
 | Explosif | Chaque attaque touche aussi les 4 cases en croix autour de la cible, alliés compris (l'attaquant n'est pas touché). |
 | Double attaque | Ce pion peut attaquer deux fois par phase d'attaque. |
-| Voyance | Règle de Julian du 12/12/2026 au soir : chaque carte piochée (pioche du tour ou effet) est choisie parmi 3 cartes du dessus de son deck, plus 1 par autre source de Voyance (deux sources de Voyance : 4 cartes) ; les autres passent sous le deck. Les deux Empereurs d'un joueur ne font qu'une source (Naäs ; audit du 13/12/2026, à confirmer). |
+| Voyance | Règle de Julian du 16/12/2026 (option `voyanceCimetiere`) : la carte de la pioche du tour est choisie parmi 3 cartes du dessus de son deck, plus 1 par autre source de Voyance (deux sources de Voyance : 4 cartes) ; les autres vont au cimetière. Les cartes piochées par un effet sont prises sur le dessus, sans Voyance. Du 12/12/2026 au soir au 16/12/2026 (et dans les parties sauvegardées avant), toute carte piochée, effets compris, se choisissait ainsi et les autres passaient sous le deck. Les deux Empereurs d'un joueur ne font qu'une source (audit du 13/12/2026, à confirmer). |
 | Rayon X | Les attaques traversent les pions interposés sur la ligne de tir. |
 | Ancré | Ce pion ne peut pas être déplacé, repoussé ou attiré par les effets adverses. |
 | Blindé | Les dégâts reçus sont réduits de 1, avec un minimum de 1 (une attaque à 0 reste à 0). |
@@ -259,7 +259,7 @@ Décision de Julian du 16/12/2026 (« j'ai retravaillé tous les pions pour unif
 | Chevalier | 3 H V | 1 H V | Chevalier |
 | Colosse | 1 H V | 1 H V | Colosse |
 | Archée | 1 H V | 2-4 H V | Archer |
-| Tireur d'élite | 1 H V | 3-6 H V | Tireur d'élite |
+| Tireur d'élite | 1 H V | 4-6 H V D | Tireur d'élite |
 | Mage | 1 D | 4 D | Mage |
 | Assassin | L | L | Assassin |
 | Eclaireur | 4 H V D | 1 H V | Eclaireur |
@@ -641,6 +641,18 @@ Troisième report du jour (8 documents de l'atelier), demande de Julian : « Eng
 - Types corrigés : « Fixe » (Racine vivante, Gouffre de la mer, et Cœur de la forêt, qui n'est plus « Arbre »), « Tour » (Tour à vapeur, Avant-poste). Le Sinathesïa a une portée de 1 H V. La Catapulte a Rayon X (et Explosif). Prière ouverte n'a pas changé.
 - Archétype Engin de siège (1 H, portée 7-9 V) : voir « Archétypes ». Restent hors gabarit : le Trébuchet (7-9 H V), le Bélier (types « Engin de siège » et « Bélier ») et les jetons Être du néant et Dryade (sans archétype).
 - Decks de départ : inchangés (40 cartes, 26 / 10 / 4) ; La Garde des Hommes compte 21 pions et 9 sorts, Prière ouverte étant un sort.
+
+### Modifications de Julian du 16/12/2026 (quatrième report)
+
+Quatrième report du jour (43 documents de l'atelier et la règle de Voyance du lexique), demande de Julian : « prend en compte les modification de l'atelier. Modifie les deck pour inclure les ajouts ou modification si besoin. Le tireur d'élite a été équilibré ». Tout est dans `data/`, traduit et testé (280 cartes, 2 récompenses, 12 Empereurs et 9 jetons ; toutes implémentées et testées ; tests nouveaux dans `tests/cartes/modifications-16-12-4.test.ts`).
+
+- Voyance (lexique) : seulement à la pioche du tour ; les cartes regardées et non gardées vont au cimetière ; les pioches des effets prennent la carte du dessus (option `voyanceCimetiere`, voir « Mots-clés »).
+- Tireur d'élite (archétype et représentant) : 1 H V, portée 4-6 H V D ; Sœur sombre et Naäs suivent.
+- Empereurs : Khim Tay a Voyance et ne subit pas la fatigue (aura `sans_fatigue`) ; Naäs 1 ATK, 3 PV, Rayon X et Camouflage ; Eraserias déclenche son cataclysme à 20 PV (au lieu de 50) ; Filitus se soigne de 2 PV ; Mazmur gagne 1 faveur Filitus.
+- 5 cartes nouvelles : Sœur des feuilles (`khim-tay-s-ur-verte`, Filitus, Rare : Rayon X, +1 dégât par allié traversé), Abordage (`renanda-abordage-2`, Épique : vos pions gagnent +3 déplacement), et les universelles Canon (Explosif), Flèche des Hommes (vos pions Archée ont +1 portée) et Meneur de troupe (vos pions Guerrier ont +1 déplacement). Polythéiste (`renanda-savoir-multiple`) devient universelle (elle coûte toujours des faveurs).
+- Effets changés : Porte verte (un pion allié qui la traverse gagne +1 ATK et +1 PV, aura `bonus_traversant`) ; Agiastiada produit chacune de ses trois faveurs et son second actif donne Rapide ; Marionnettes (un pion bloqué échange sa place avec le pion devant lui, option `echanger_bloque`) ; Dalpha part à 0 de portée ; Sœur sombre ne compte que les pions adverses traversés ; Née pour tuer donne Enragé ; Saignée et Grande peste (8 dégâts) ne touchent que les pions ; Kraken touche aussi un Empereur ; le sort Dérèglement devient « Explosif » (1 dégât à tous les pions et Empereurs) ; Éveil des pierres : 2 V et portée 1 V ; Laboratoire Desäng et Belleville : actif à 2 PO ; Moine : Hâte et Vol ; statistiques de plusieurs pions (Ionde, Ahvaïn, Bête d'Hépo, Sangsue, jetons Guerrier et Milicien…). Champ de mines devient Rare.
+- Decks de départ (40 cartes, 26 / 10 / 4 chacun, choix de Claude) : Les Pirates de la Baie remplacent 2 Moine Maïk et La Bourde par un 3e Jet de vapeur, une 2e Décharge et Abordage (Champ de mines, devenu rare, restant) ; La Garde des Hommes remplace Trêve, une Égide et Floraison par le Meneur de troupe et 2 Flèches des Hommes ; La Batterie de la Baie remplace ses 2 Archers par 2 Canons ; Le Bosquet sacré remplace Égide et Trêve par 2 Sœurs des feuilles ; L'Atelier Desäng remplace Explosif (qui blesserait ses propres Automates) par un Champ de mines.
+- Interprétations appliquées, à confirmer (traductions `a_relire`) : Abordage pour ce tour seulement ; Porte verte à chaque traversée, définitif ; Marionnettes sans échange avec un Empereur ni un pion adverse Ancré ; Dalpha +1 portée par actif, définitif ; Sœur des feuilles ne compte que les alliés ; Flèche des Hommes et Meneur de troupe se comptent eux-mêmes et se cumulent ; Agiastiada donne les trois faveurs ; Née pour tuer : Enragé ne compte qu'en Beta test.
 
 ## Choix pour la première version en ligne
 

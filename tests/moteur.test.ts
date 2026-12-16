@@ -15,9 +15,9 @@ const cases = (liste: { x: number; y: number }[]) => liste.map((c) => `${c.x},${
 const erreur = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
 
 describe('Données et notation', () => {
-  it('charge les 275 modèles des decks (et les cartes Récompense et les Empereurs, hors des decks) et compose les decks partagés selon les exemplaires', () => {
+  it('charge les 280 modèles des decks (et les cartes Récompense et les Empereurs, hors des decks) et compose les decks partagés selon les exemplaires', () => {
     const modeles = [...MODELES.values()].filter((m) => !m.empereur);
-    expect(modeles.filter((m) => !m.recompense)).toHaveLength(275);
+    expect(modeles.filter((m) => !m.recompense)).toHaveLength(280);
     expect([...MODELES.values()].filter((m) => m.empereur).every((m) => m.categorie === 'Empereur' && !m.recompense)).toBe(true);
     expect(modeles.filter((m) => m.recompense).length).toBeGreaterThan(0);
     for (const d of ['khim_tay', 'hera', 'filitus', 'renanda'] as const) {
@@ -117,15 +117,17 @@ describe('Pioche', () => {
     expect(e.phase).toBe('jeu');
   });
 
-  it('Voyance : la carte se choisit parmi 3, les 2 autres passent sous le deck', () => {
+  it('Voyance : la carte se choisit parmi 3, les 2 autres vont au cimetière (règle du 16/12/2026)', () => {
     let e = partieLancee();
     poser(e, 'khim-tay-oracle-de-l-empire', 0, 5, 1);
     const avant = e.construits.piles[0].slice(0, 3);
+    const taille = e.construits.piles[0].length;
     e = jouer(e, { type: 'piocher', joueur: 0 });
     expect(e.pioche?.cartes).toHaveLength(3);
     e = jouer(e, { type: 'garder_carte', joueur: 0, index: 1 });
     expect(e.joueurs[0].main.at(-1)).toEqual(avant[1]);
-    expect(e.construits.piles[0].slice(-2)).toEqual([avant[0], avant[2]]);
+    expect(e.joueurs[0].cimetiere.slice(-2)).toEqual([avant[0], avant[2]]);
+    expect(e.construits.piles[0]).toHaveLength(taille - 3);
     expect(e.phase).toBe('jeu');
   });
 
@@ -223,24 +225,24 @@ describe('Ressources, cartes et bâtiments', () => {
     expect(e.phase).toBe('jeu');
   });
 
-  it('demande le deck produit quand le bâtiment propose un choix', () => {
+  it('un bâtiment qui produit des faveurs de plusieurs divinités les donne toutes (Agiastiada, 16/12/2026)', () => {
     let e = positionVide('jeu');
     e.joueurs[0].dollars = 10;
     e.joueurs[0].faveurs.filitus = 5;
-    const uid = donnerCarte(e, 0, 'filitus-citadelle-de-filitus'); // 1 / 2 / 3 faveurs Filitus, Héra ou Khim Tay
+    e.joueurs[0].faveurs.hera = 5;
+    e.joueurs[0].faveurs.khim_tay = 5;
+    const uid = donnerCarte(e, 0, 'filitus-citadelle-de-filitus'); // 1 / 2 / 3 faveurs Filitus, Héra et Khim Tay
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, colonne: 0 });
     e = jouer(e, { type: 'passer', joueur: 0 }, { type: 'passer', joueur: 0 }, { type: 'passer', joueur: 0 });
     e = jouer(e, { type: 'piocher', joueur: 1 },
       { type: 'passer', joueur: 1 }, { type: 'passer', joueur: 1 }, { type: 'passer', joueur: 1 });
+    const avant = { ...e.joueurs[0].faveurs };
     e = jouer(e, { type: 'piocher', joueur: 0 });
-    expect(e.phase).toBe('production');
-    erreur(e, { type: 'passer', joueur: 0 });
-    erreur(e, { type: 'choisir_production', joueur: 0, batiment: e.batiments[0].uid, deck: 'renanda' });
-    const filitus = e.joueurs[0].faveurs.filitus;
-    e = jouer(e, { type: 'choisir_production', joueur: 0, batiment: e.batiments[0].uid, deck: 'filitus' });
-    expect(e.joueurs[0].faveurs.filitus).toBe(filitus + 1);
     expect(e.phase).toBe('jeu');
+    for (const d of ['filitus', 'hera', 'khim_tay'] as const) expect(e.joueurs[0].faveurs[d]).toBe(avant[d] + 1);
+    expect(e.joueurs[0].faveurs.renanda).toBe(avant.renanda);
   });
+
 });
 
 describe('Tour et phases', () => {
@@ -485,7 +487,8 @@ describe('Les 12 mots-clés', () => {
     let e = positionVide();
     const g = poser(e, 'hera-guerrier', 0, 3, 3);
     const g2 = poser(e, 'hera-guerrier', 0, 4, 4);
-    const p = poser(e, 'filitus-paladin-de-l-aube', 1, 3, 4); // Bouclier, 4 PV
+    const p = poser(e, 'filitus-paladin-de-l-aube', 1, 3, 4); // Bouclier
+    fixerStats(e, p, { pv: 4 });
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: g.uid, cible: { pion: p.uid } });
     const paladin = e.pions.find((x) => x.uid === p.uid)!;
     expect(paladin.pv).toBe(4);

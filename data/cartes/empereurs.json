@@ -33,8 +33,8 @@
     "cout_faveurs_texte": "",
     "atk": 1,
     "pv": 5,
-    "deplacement": "2 H V D",
-    "portee": "1 H V D",
+    "deplacement": "3 H V D",
+    "portee": "1 H V",
     "effet": "Passif : vos pions Araignée ont Rapide.",
     "types": [
       "Empereur",
@@ -59,11 +59,12 @@
     "atk": 0,
     "pv": 10,
     "deplacement": 0,
-    "portee": "1 H V D",
-    "effet": "Passif : Ancré.\nPassif : ne peut ni attaquer ni se déplacer.\nPassif : vous n'avez pas de Faux-Empereur.\nPassif : quand cet Empereur atteint 50 PV, infligez 100 dégâts à tous les autres pions et aux Empereurs adverses.",
+    "portee": 0,
+    "effet": "Passif : Ancré.\nPassif : ne peut ni attaquer ni se déplacer.\nPassif : vous n'avez pas de Faux-Empereur.\nPassif : quand cet Empereur atteint 20 PV, infligez 100 dégâts à tous les autres pions et aux Empereurs adverses.",
     "types": [
       "Empereur",
-      "Noc'Sautra"
+      "Noc'Sautra",
+      "Fixe"
     ],
     "archetype": null,
     "decks": [],
@@ -84,7 +85,7 @@
     "pv": 8,
     "deplacement": "1 H V D",
     "portee": "1 H V D",
-    "effet": "Actif : se soigne de 3 PV.",
+    "effet": "Actif : se soigne de 2 PV.",
     "types": [
       "Empereur",
       "Dieu"
@@ -156,12 +157,13 @@
     "cout_faveurs_texte": "",
     "atk": 2,
     "pv": 8,
-    "deplacement": "1 H V D",
-    "portee": "2 H V D",
-    "effet": "Passif : ses attaques peuvent viser un de vos pions blessés ; elles le soignent au lieu de le blesser.",
+    "deplacement": "1 H V",
+    "portee": "3 H V D",
+    "effet": "Passif : Voyance.\nPassif : vous ne subissez pas de dégâts de fatigue.",
     "types": [
       "Empereur",
-      "Dieu"
+      "Dieu",
+      "Occultiste"
     ],
     "archetype": null,
     "decks": [],
@@ -182,7 +184,7 @@
     "pv": 8,
     "deplacement": "1 H V D",
     "portee": "1 H V D",
-    "effet": "Actif : gagnez 2 faveurs au choix.",
+    "effet": "Actif : gagnez 1 faveur Filitus.",
     "types": [
       "Empereur",
       "Dieu"
@@ -203,12 +205,14 @@
     "cout_faveurs": {},
     "cout_faveurs_texte": "",
     "atk": 1,
-    "pv": 10,
-    "deplacement": "1 H V D",
-    "portee": "1 H V D",
-    "effet": "Passif : Voyance.\nPassif : votre main n'a plus de limite de cartes.",
+    "pv": 3,
+    "deplacement": "1 H V",
+    "portee": "4-6 H V D",
+    "effet": "Passif : Rayon X, Camouflage.",
     "types": [
-      "Empereur"
+      "Empereur",
+      "Dieu",
+      "Tireur d'élite"
     ],
     "archetype": null,
     "decks": [],

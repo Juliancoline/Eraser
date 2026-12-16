@@ -5,7 +5,7 @@ import { bacASable } from './bac-a-sable.ts';
 import { infliger, resoudreAttaque } from './combat.ts';
 import { JETONS, MODELES, modele } from './cartes.ts';
 import { empereurParDefaut } from './decks-depart.ts';
-import { capacitesDe, deplacementsMax, diviniteFaveur, immunise, limiteActifs, mainPleine, prendreEnMain, recalculer, tailleMainMaxDe } from './derive.ts';
+import { auras, capacitesDe, deplacementsMax, diviniteFaveur, immunise, limiteActifs, mainPleine, prendreEnMain, recalculer, soinsBloques, tailleMainMaxDe } from './derive.ts';
 import {
   apresPioche, aUnCoutRessources, casesTraversees, consommerReductions, coutCapacite, coutCarte, coutDe, creerPion, declencher, decksAutorises, entrerCases,
   expirer, lancer, payer, peutPayer, pionDepuisJeton, pionDepuisModele, pionEmpereur, repondre, resoudre, retoursEnMain, signalerDeplacementEmpereur,
@@ -339,7 +339,8 @@ const finirMainDepart = (e: Etat): Evenement[] => debutTour(e, e.premierJoueur);
 
 /**
  * Pioche du tour, dans son deck : la carte du dessus va dans la main. Avec Voyance, le joueur regarde plusieurs cartes
- * (cartesAPiocher), en garde une (garder_carte) et les autres passent sous son deck.
+ * (cartesAPiocher), en garde une (garder_carte) ; les autres vont au cimetière (option voyanceCimetiere, 16/12/2026),
+ * ou passent sous son deck (parties d'avant).
  */
 function piocher(e: Etat, j: IdJoueur): Evenement[] {
   if (e.phase === 'pioche_depart') throw new ErreurRegle('Main de départ : gardez votre main ou faites votre mulligan.');
@@ -369,9 +370,12 @@ function garderCarte(e: Etat, j: IdJoueur, index: number): Evenement[] {
   if (!p || p.joueur !== j) throw new ErreurRegle('Aucune pioche en cours.');
   if (!Number.isInteger(index) || index < 0 || index >= p.cartes.length) throw new ErreurRegle('Carte introuvable.');
   const [carte] = p.cartes.splice(index, 1);
-  e.construits.piles[j].push(...p.cartes); // les autres passent sous le deck
   e.pioche = null;
   const evenements: Evenement[] = [];
+  if (e.options.voyanceCimetiere) {
+    e.joueurs[j].cimetiere.push(...p.cartes);
+    if (p.cartes.length) evenements.push({ type: 'defausse', joueur: j, cartes: p.cartes, depuis: 'deck' });
+  } else e.construits.piles[j].push(...p.cartes); // les autres passent sous le deck
   if (prendreEnMain(e, j, carte, evenements)) {
     evenements.push({ type: 'carte_gardee', joueur: j, deck: p.deck, carte });
     apresPioche(e, j, evenements);
@@ -429,7 +433,9 @@ function debutTourDeck(e: Etat, j: IdJoueur): Evenement[] {
     e.joueurs[j].faveurs[d] += n;
     evenements.push({ type: 'gain', joueur: j, ressource: d, valeur: n });
   }
-  if (c.piles[j].length === 0 && e.options.fatigue > 0) {
+  // Aura sans_fatigue (Khim Tay - la Vie et la Mort, 16/12/2026) : son joueur ne subit pas la fatigue.
+  const sansFatigue = auras(e, 'sans_fatigue').some((a) => a.porteur.proprietaire === j);
+  if (c.piles[j].length === 0 && e.options.fatigue > 0 && !sansFatigue) {
     for (const p of e.pions.filter((x) => x.empereur && x.proprietaire === j)) {
       evenements.push(infliger(e, { victime: p, montant: e.options.fatigue, source: 'fatigue', raison: 'fatigue' }));
     }
@@ -908,9 +914,36 @@ function deplacer(e: Etat, j: IdJoueur, id: string, vers: Case): Evenement[] {
     evenements.push({ type: 'abri', pion: p.uid, tour: sortie.uid, entre: false });
   }
   entrerCases(e, p, casesTraversees(e, p, de, saut), evenements);
+  if (!saut) bonusTraversant(e, p, de, evenements);
   declencher(e, p, 'apres_deplacement', evenements);
   signalerDeplacementEmpereur(e, p, evenements);
   return evenements;
+}
+
+/**
+ * Porte verte (16/12/2026, aura bonus_traversant) : un pion qui traverse, pendant son déplacement, un pion allié qui porte
+ * cette aura gagne ses bonus (+1 ATK et +1 PV), une fois par pion traversé et par déplacement, définitivement. Un saut en L
+ * ne traverse rien. Les PV ne se gagnent pas sur une case infectée (comme un soin).
+ */
+function bonusTraversant(e: Etat, p: Pion, de: Case, evenements: Evenement[]): void {
+  const dx = Math.sign(p.x - de.x), dy = Math.sign(p.y - de.y);
+  const etapes = Math.max(Math.abs(p.x - de.x), Math.abs(p.y - de.y));
+  const traverses: Pion[] = [];
+  for (let i = 1; i < etapes; i++) {
+    for (const c of casesDu({ x: de.x + dx * i, y: de.y + dy * i, largeur: p.largeur })) {
+      const q = e.pions.find((o) => o !== p && casesDu(o).some((d) => memeCase(d, c)));
+      if (q && q.proprietaire === p.proprietaire && !traverses.includes(q)) traverses.push(q);
+    }
+  }
+  for (const q of traverses) {
+    for (const a of auras(e, 'bonus_traversant')) {
+      if (a.porteur !== q) continue;
+      const atk = Number(a.b.atk ?? 0), pv = soinsBloques(e, p) ? 0 : Number(a.b.pv ?? 0);
+      if (!atk && !pv) continue;
+      p.base.atk += atk; p.base.pvMax += pv; p.pv += pv;
+      evenements.push({ type: 'stats', cible: p.uid, ...(atk ? { atk } : {}), ...(pv ? { pv } : {}) });
+    }
+  }
 }
 
 /**

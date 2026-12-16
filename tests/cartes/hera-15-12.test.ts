@@ -255,7 +255,7 @@ describe('Pions d\'Héra créés ou refaits le 15/12/2026', () => {
     s = choisir(s, option(s, { pion: em.vrai0.uid }));
     s = jouer(s, { type: 'jouer_carte', joueur: 0, carte, case: { x: 6, y: 1 } });
     const sangsue = s.pions.find((p) => p.carte?.uid === carte)!;
-    expect(sangsue).toMatchObject({ atk: 3, pv: 3 });
+    expect(sangsue).toMatchObject({ atk: 3, pv: 4 });
     expect(sangsue.motsCles).toContain('Magnétique');
   });
 

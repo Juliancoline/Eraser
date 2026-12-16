@@ -129,7 +129,7 @@ describe('Khim Tay : cartes communes', () => {
   });
 
   it("khim-tay-oracle-de-l-empire (Oracle de l'Empire) : Voyance à la pioche ; actif : défausser une carte pour en piocher une", () => {
-    // Voyance : la carte piochée se choisit parmi 3.
+    // Voyance : la carte de la pioche du tour se choisit parmi 3.
     let e = positionVide('pioche');
     poser(e, 'khim-tay-oracle-de-l-empire', 0, 5, 1);
     expect(jouer(e, { type: 'piocher', joueur: 0 }).pioche?.cartes).toHaveLength(3);
@@ -144,7 +144,7 @@ describe('Khim Tay : cartes communes', () => {
     const dessus = e.construits.piles[0][0]!;
     let r = jouer(e, { type: 'activer', joueur: 0, source: oracle.uid });
     r = choisir(r, option(r, { carte: a }));
-    r = choisir(r, option(r, { carte: dessus.uid })); // Voyance : la carte piochée se choisit parmi 3
+    // Depuis le 16/12/2026, la Voyance ne joue qu'à la pioche du tour : la carte piochée par l'actif est celle du dessus.
     expect(r.joueurs[0].main.map((c) => c.modele)).toEqual(['khim-tay-oubli', dessus.modele]);
     expect(r.joueurs[0].main[1]).toEqual(dessus);
     expect(r.joueurs[0].cimetiere.map((c) => c.uid)).toContain(a);

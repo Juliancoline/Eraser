@@ -40,7 +40,7 @@ const pieger = (e: Etat, proprietaire: IdJoueur, c: Case, type = 'bombe') =>
   e.pieges.push({ uid: `g${e.prochainUid++}`, proprietaire, x: c.x, y: c.y, type, source: 'test' });
 
 describe('Renanda : cartes du 15/12/2026', () => {
-  it('renanda-baie-des-epices (Laboratoire Desäng) : production 1 / 2 / 3 faveurs Renanda ; actif, payez 3 PO pour que vos Automates gagnent +1 ATK', () => {
+  it('renanda-baie-des-epices (Laboratoire Desäng) : production 1 / 2 / 3 faveurs Renanda ; actif, payez 2 PO (3 jusqu\'au 16/12/2026) pour que vos Automates gagnent +1 ATK', () => {
     let p = positionVide('actifs');
     poserBatiment(p, 'renanda-baie-des-epices', 0, 4, 2);
     p = jusqua(p, 'actifs', 1);
@@ -53,9 +53,9 @@ describe('Renanda : cartes du 15/12/2026', () => {
     const automate = poser(e, 'renanda-bombe-vivante', 0, 2, 1); // Automate
     const humain = poser(e, TEMOIN, 0, 3, 1);
     const adverse = poser(e, 'renanda-bombe-vivante', 1, 2, 6);
-    e.joueurs[0].dollars = 2;
+    e.joueurs[0].dollars = 1;
     refus(e, { type: 'activer', joueur: 0, source: labo.uid });
-    e.joueurs[0].dollars = 3;
+    e.joueurs[0].dollars = 2;
     e = jouer(e, { type: 'activer', joueur: 0, source: labo.uid });
     expect(e.joueurs[0].dollars).toBe(0);
     expect([automate, humain, adverse].map((q) => pion(e, q.uid)!.atk)).toEqual([2, 2, 1]);

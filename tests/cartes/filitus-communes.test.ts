@@ -110,7 +110,7 @@ describe('Cartes communes de Filitus', () => {
   it("filitus-frere-soigneur (Ionde des jungles) : traverse les jetons Arbre comme s'il avait Vol, pas les autres pions", () => {
     const e = positionVide('combat');
     const f = poser(e, 'filitus-frere-soigneur', 0, 3, 2);
-    expect(f).toMatchObject({ atk: 5, pv: 3 });
+    expect(f).toMatchObject({ atk: 5, pv: 4 });
     expect(modele('filitus-frere-soigneur').deplacement).toMatchObject({ cases: 3 });
     // Un Arbre (le sien ou celui de l'adversaire) se traverse ; il ne peut pas s'y arrêter.
     poser(e, 'jeton-arbre-gardien', 0, 3, 3);

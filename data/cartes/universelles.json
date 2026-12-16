@@ -160,7 +160,6 @@
     "portee": "1 V",
     "effet": "Passif : Blindé.\nPassif : inflige +4 dégâts aux bâtiments et aux pions bâtiments.",
     "types": [
-      "Engin de siège",
       "Bélier"
     ],
     "archetype": "Bélier",
@@ -316,14 +315,14 @@
     "deck": "Universelles",
     "rarete": "Commun",
     "categorie": "Bâtiment",
-    "cout_dollars": 1,
+    "cout_dollars": 3,
     "cout_faveurs": {},
     "cout_faveurs_texte": "0",
     "atk": null,
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : invoquez 1 jeton Milicien sur votre zone de déploiement.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : invoquez 1 jeton Guerrier sur votre zone de déploiement.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -409,7 +408,7 @@
     "atk": 2,
     "pv": 1,
     "deplacement": "1 H",
-    "portee": "7-9 H V",
+    "portee": "7-9 V",
     "effet": "Passif : Rayon X.\nPassif : inflige des dégâts doublés aux bâtiments et aux pions bâtiments.",
     "types": [
       "Engin de siège"
@@ -613,7 +612,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : payez 1 PO pour piocher le premier bâtiment de votre deck.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : payez 2 PO pour piocher le premier bâtiment de votre deck.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -740,7 +739,7 @@
     "pv": 3,
     "deplacement": "3-3 H V",
     "portee": "1 H V D",
-    "effet": "Passif : Double attaque.",
+    "effet": "Passif : Hâte, Vol.",
     "types": [
       "Humain",
       "Moine"
@@ -755,7 +754,7 @@
     "id": "universelles-porte-etendard",
     "nom": "Porte étendard",
     "deck": "Universelles",
-    "rarete": "Commun",
+    "rarete": "Rare",
     "categorie": "Pion",
     "cout_dollars": 2,
     "cout_faveurs": {},
@@ -787,7 +786,7 @@
     "atk": 2,
     "pv": 1,
     "deplacement": "1 H V",
-    "portee": "3-6 H V",
+    "portee": "4-6 H V D",
     "effet": "Passif : Rayon X.",
     "types": [
       "Humain",
@@ -798,5 +797,106 @@
     "exemplaires": 3,
     "statut": "Nouvelle",
     "note": ""
+  },
+  {
+    "id": "renanda-savoir-multiple",
+    "nom": "Polythéiste",
+    "deck": "Universelles",
+    "rarete": "Épique",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "filitus": 1,
+      "hera": 1,
+      "khim_tay": 1,
+      "renanda": 1
+    },
+    "cout_faveurs_texte": "2 Ren + 2 Fil + 2 Khim",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Piochez 1 carte de chaque divinité de votre deck.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda",
+      "Khim Tay",
+      "Filitus"
+    ],
+    "exemplaires": 1,
+    "statut": "Repris",
+    "note": null
+  },
+  {
+    "id": "universelles-canon",
+    "nom": "Canon",
+    "deck": "Universelles",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 4,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "",
+    "atk": 3,
+    "pv": 2,
+    "deplacement": "2 H",
+    "portee": "4 V",
+    "effet": "Passif : Explosif.",
+    "types": [
+      "Canon"
+    ],
+    "decks": [],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": "",
+    "archetype": "Canon"
+  },
+  {
+    "id": "universelles-fleche-des-hommes",
+    "nom": "Flèche des Hommes",
+    "deck": "Universelles",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 4,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "",
+    "atk": 2,
+    "pv": 1,
+    "deplacement": "1 H V",
+    "portee": "2-4 H V",
+    "effet": "Passif : vos pions Archée ont +1 portée.",
+    "types": [
+      "Humain",
+      "Archée"
+    ],
+    "decks": [],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": "",
+    "archetype": "Archée"
+  },
+  {
+    "id": "universelles-meneur-de-troupe",
+    "nom": "Meneur de troupe",
+    "deck": "Universelles",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 4,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "",
+    "atk": 4,
+    "pv": 3,
+    "deplacement": "2 H V",
+    "portee": "1 H V",
+    "effet": "Passif : vos pions Guerrier ont +1 déplacement.",
+    "types": [
+      "Humain",
+      "Guerrier"
+    ],
+    "decks": [],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": "",
+    "archetype": "Guerrier"
   }
 ]

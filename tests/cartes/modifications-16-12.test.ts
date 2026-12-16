@@ -89,27 +89,33 @@ describe('Pions universels du 16/12/2026 : un représentant de chaque archétype
     expect(arrivees).not.toContain('3,4');
   });
 
-  it('universelles-moine-2 (Moine) : 3 PO, 3/3, Double attaque, exactement 3 cases H V, portée 1 H V D', () => {
+  it('universelles-moine-2 (Moine) : 3 PO, 3/3, Hâte, Vol (Double attaque jusqu\'au 16/12/2026), exactement 3 cases H V, portée 1 H V D', () => {
     expect(modele('universelles-moine-2')).toMatchObject({ coutDollars: 3, atk: 3, pv: 3 });
     let e = positionVide('combat');
     const m = poser(e, 'universelles-moine-2', 0, 3, 3);
-    expect(m.motsCles).toEqual(['Double attaque']);
+    expect(m.motsCles).toEqual(expect.arrayContaining(['Hâte', 'Vol']));
+    expect(m.motsCles).not.toContain('Double attaque');
+    poser(e, TEMOIN, 0, 3, 4); // Vol : il passe par-dessus
     expect(cases(deplacementsPossibles(e, m.uid))).toEqual(['0,3', '3,0', '3,6', '6,3']);
     const cible = poser(e, TEMOIN, 1, 4, 4);
     fixerStats(e, cible, { pv: 10 });
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: m.uid, cible: { pion: cible.uid } });
-    e = jouer(e, { type: 'attaquer', joueur: 0, pion: m.uid, cible: { pion: cible.uid } });
-    expect(pion(e, cible.uid)!.pv).toBe(4);
+    expect(pion(e, cible.uid)!.pv).toBe(7);
+    expect(() => jouer(e, { type: 'attaquer', joueur: 0, pion: m.uid, cible: { pion: cible.uid } })).toThrow(); // une seule attaque
+    // Hâte : il se déplace encore après avoir attaqué.
+    e = jouer(e, { type: 'deplacer', joueur: 0, pion: m.uid, vers: { x: 0, y: 3 } });
+    expect(pion(e, m.uid)).toMatchObject({ x: 0, y: 3 });
   });
 
-  it("universelles-tireur-d-elite (Tireur d'élite) : 5 PO, 2/1, Rayon X, portée 3 à 6 H V", () => {
+  it("universelles-tireur-d-elite (Tireur d'élite) : 5 PO, 2/1, Rayon X, portée 4 à 6 H V D (3 à 6 H V jusqu'au 16/12/2026)", () => {
     expect(modele('universelles-tireur-d-elite')).toMatchObject({ coutDollars: 5, atk: 2, pv: 1 });
     const e = positionVide('combat');
     const t = poser(e, 'universelles-tireur-d-elite', 0, 3, 0);
     expect(t.motsCles).toEqual(['Rayon X']);
-    const proche = poser(e, TEMOIN, 1, 3, 2); // à 2 cases : trop près
+    const proche = poser(e, TEMOIN, 1, 3, 3); // à 3 cases : trop près
     const loin = poser(e, TEMOIN, 1, 3, 6); // derrière lui : Rayon X
-    expect(ciblesPossibles(e, t.uid).pions).toEqual([loin.uid]);
+    const diagonale = poser(e, TEMOIN, 1, 7, 4); // en diagonale, à 4 cases
+    expect(ciblesPossibles(e, t.uid).pions.sort()).toEqual([loin.uid, diagonale.uid].sort());
     expect(ciblesPossibles(e, t.uid).pions).not.toContain(proche.uid);
   });
 

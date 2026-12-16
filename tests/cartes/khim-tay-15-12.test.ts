@@ -203,16 +203,19 @@ describe('Khim Tay : cartes du 15/12/2026', () => {
     expect(r.joueurs[0].cimetiere.map((c) => c.uid)).toEqual(expect.arrayContaining(dessus));
   });
 
-  it("khim-tay-tireur-d-elite (Sœur sombre) : portée de 3 à 6 cases, Rayon X ; +1 dégât par pion ou Empereur traversé", () => {
+  it("khim-tay-tireur-d-elite (Sœur sombre) : portée de 4 à 6 cases H V D, Rayon X ; +1 dégât par pion ou Empereur adverse traversé", () => {
     const e = positionVide('combat');
     const tireur = poser(e, 'khim-tay-tireur-d-elite', 0, 3, 1);
     expect([tireur.atk, tireur.pv]).toEqual([2, 1]);
     expect(tireur.motsCles).toEqual(['Rayon X']);
-    const pres = poser(e, TEMOIN, 1, 3, 3); // à 2 cases
+    const pres = poser(e, TEMOIN, 1, 3, 4); // à 3 cases : trop près depuis le 16/12/2026
     expect(ciblesPossibles(e, tireur.uid).pions).toEqual([]);
-    pres.y = 4;
+    pres.y = 5;
     expect(ciblesPossibles(e, tireur.uid).pions).toEqual([pres.uid]);
-    // Elle tire à travers deux pions (un allié, un adverse) : 2 + 2 dégâts ; les pions traversés ne sont pas touchés.
+    pres.x = 7; // en diagonale, à 4 cases
+    expect(ciblesPossibles(e, tireur.uid).pions).toEqual([pres.uid]);
+    // Elle tire à travers deux pions (un allié, un adverse) : seul l'adverse compte, 2 + 1 dégâts ; les pions traversés
+    // ne sont pas touchés.
     const f = positionVide('combat');
     const t = poser(f, 'khim-tay-tireur-d-elite', 0, 3, 1);
     const allie = poser(f, TEMOIN, 0, 3, 2);
@@ -220,7 +223,7 @@ describe('Khim Tay : cartes du 15/12/2026', () => {
     const cible = poser(f, TEMOIN, 1, 3, 5);
     fixerStats(f, cible, { pv: 9 });
     const g = jouer(f, { type: 'attaquer', joueur: 0, pion: t.uid, cible: { pion: cible.uid } });
-    expect(pion(g, cible.uid)!.pv).toBe(9 - 4);
+    expect(pion(g, cible.uid)!.pv).toBe(9 - 3);
     expect(pion(g, allie.uid)!.pv).toBe(2);
     expect(pion(g, adverse.uid)!.pv).toBe(2);
     // Sans rien entre elles : 2 dégâts seulement.

@@ -398,6 +398,12 @@ export interface OptionsRegles {
    * à la fin du tour. Absente (parties d'avant) : défausse jusqu'à tailleMainMax à la fin du tour.
    */
   mainPleineDetruite?: boolean;
+  /**
+   * Voyance (règle de Julian du 16/12/2026, onglet « Mots-clés et effets » de l'atelier) : elle ne joue qu'à la pioche du
+   * tour, et les cartes regardées qu'on ne garde pas vont au cimetière. Absente (parties d'avant) : Voyance à chaque carte
+   * piochée, et les autres cartes passent sous le deck.
+   */
+  voyanceCimetiere?: boolean;
   /** Cartes piochées à la pioche du tour (1) ; Voyance en fait regarder davantage (voir cartesAPiocher). */
   cartesRegardees: number;
   rangeesDeploiement: number;

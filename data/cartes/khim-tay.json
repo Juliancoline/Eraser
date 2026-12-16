@@ -212,7 +212,7 @@
     "portee": "4 D",
     "effet": "Passif : quand ce pion élimine un pion ou Empereur, invoquez 1 jeton Tombe sur la case de sa victime.",
     "types": [
-      "Humain",
+      "Naä'Dry",
       "Mage"
     ],
     "archetype": "Mage",
@@ -989,16 +989,16 @@
     },
     "cout_faveurs_texte": "9",
     "atk": 5,
-    "pv": 3,
+    "pv": 1,
     "deplacement": "1 D",
-    "portee": "4 D",
-    "effet": "Passif : Rayon X, Camouflage, Explosif.\nActif : ce pion gagne +1 portée.",
+    "portee": "3 H V D",
+    "effet": "Passif : Rayon X, Camouflage, Explosif.\nPassif : ce pion a -3 portée.\nActif : ce pion gagne +1 portée.",
     "types": [
       "Humain",
       "Demi-dieu",
-      "Mage"
+      "Occultiste"
     ],
-    "archetype": "Mage",
+    "archetype": "Occultiste",
     "decks": [
       "Khim Tay"
     ],
@@ -1137,7 +1137,7 @@
     "atk": 5,
     "pv": 1,
     "deplacement": "1 H V",
-    "portee": "3-6 H V",
+    "portee": "4-6 H V D",
     "effet": "Passif : Rayon X.\nPassif : peut attaquer une case vide pour la détruire.",
     "types": [
       "Dieu",
@@ -1382,10 +1382,10 @@
     "atk": 2,
     "pv": 1,
     "deplacement": "1 H V",
-    "portee": "3-6 H V",
-    "effet": "Passif : Rayon X.\nPassif : son attaque inflige +1 dégât par pion ou Empereur qu'elle traverse.",
+    "portee": "4-6 H V D",
+    "effet": "Passif : Rayon X.\nPassif : son attaque inflige +1 dégât par pion ou Empereur adverse qu'elle traverse.",
     "types": [
-      "Humain",
+      "Naä'Dry",
       "Tireur d'élite"
     ],
     "archetype": "Tireur d'élite",

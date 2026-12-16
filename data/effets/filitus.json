@@ -65,8 +65,8 @@
   },
   "filitus-rempart": {
     "statut": "a_relire",
-    "empreinte": "a7dfd200",
-    "question": "« Vos unités alliées peuvent passer au travers » : interprétation retenue : vos pions et vos Empereurs traversent ce pion pendant leur déplacement, sans pouvoir s'arrêter dessus ; ils ne tirent pas à travers lui. Est-ce bien cela ?",
+    "empreinte": "7d3aafb2",
+    "question": "« Vos pions peuvent traverser ce pion ; chaque pion qui le traverse gagne +1 ATK et +1 PV » : interprétation retenue : vos pions et vos Empereurs le traversent pendant leur déplacement (sans s'arrêter dessus ni tirer à travers) ; chaque traversée donne +1 ATK et +1 PV pour toujours, à chaque déplacement qui le traverse (un saut en L ne le traverse pas ; sur une case infectée, pas de PV). Est-ce bien cela ?",
     "mots_cles": [
       "Ancré"
     ],
@@ -80,6 +80,11 @@
           },
           {
             "brique": "traversable_allies"
+          },
+          {
+            "brique": "bonus_traversant",
+            "atk": 1,
+            "pv": 1
           }
         ]
       }
@@ -1187,7 +1192,7 @@
   },
   "filitus-citadelle-de-filitus": {
     "statut": "traduite",
-    "empreinte": "c69e5c79",
+    "empreinte": "54f02bb5",
     "mots_cles": [],
     "capacites": [
       {
@@ -1199,11 +1204,23 @@
             "valeur": {
               "compteur": "niveau_batiment"
             },
-            "deck": [
-              "filitus",
-              "hera",
-              "khim_tay"
-            ]
+            "deck": "filitus"
+          },
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "hera"
+          },
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            },
+            "deck": "khim_tay"
           }
         ]
       },
@@ -1244,7 +1261,7 @@
               "objet": "pion",
               "camp": "allie"
             },
-            "mot_cle": "Riposte",
+            "mot_cle": "Rapide",
             "duree": "jusqu_a_votre_prochain_tour"
           }
         ]
@@ -1274,8 +1291,10 @@
   },
   "filitus-sorciere-cir-hoi": {
     "statut": "traduite",
-    "empreinte": "985a8c85",
-    "mots_cles": [],
+    "empreinte": "556c840e",
+    "mots_cles": [
+      "Rayon X"
+    ],
     "capacites": [
       {
         "declencheur": "aura",
@@ -1643,5 +1662,25 @@
         ]
       }
     ]
+  },
+  "khim-tay-s-ur-verte": {
+    "statut": "a_relire",
+    "empreinte": "89e1451d",
+    "mots_cles": [
+      "Rayon X"
+    ],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "bonus_traverse",
+            "valeur": 1,
+            "camp": "allie"
+          }
+        ]
+      }
+    ],
+    "question": "« +1 dégât par pion ou Empereur allié qu'elle traverse » : interprétation retenue : comme Sœur sombre, son attaque (grâce à Rayon X) inflige +1 dégât par pion ou Empereur allié que la ligne de tir traverse avant sa cible ; les adverses traversés ne comptent pas. Est-ce bien cela ?"
   }
 }

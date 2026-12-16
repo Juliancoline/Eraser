@@ -92,11 +92,11 @@ describe('Cartes rares du deck Héra', () => {
     expect(s.casesInfectees).not.toContainEqual({ x: 2, y: 1 }); // case de départ
   });
 
-  it('hera-molosse-pestilent (Bête d\'Hépo) : 3 / 2, Rapide, Vol ; actif, peut se déplacer de nouveau', () => {
+  it('hera-molosse-pestilent (Bête d\'Hépo) : 2 / 4, Rapide, Vol ; actif, peut se déplacer de nouveau', () => {
     const e = positionVide('jeu', { tourLibre: true });
     e.piocheFaite = true;
     const bete = poser(e, 'hera-molosse-pestilent', 0, 3, 1);
-    expect([bete.atk, bete.pv, bete.deplacement.cases]).toEqual([3, 2, 3]);
+    expect([bete.atk, bete.pv, bete.deplacement.cases]).toEqual([2, 4, 3]);
     expect(bete.motsCles).toEqual(expect.arrayContaining(['Rapide', 'Vol']));
     poser(e, TEMOIN, 0, 3, 2);
     let s = jouer(e, { type: 'deplacer', joueur: 0, pion: bete.uid, vers: { x: 3, y: 4 } }); // par-dessus un pion (Vol)
@@ -393,7 +393,7 @@ describe('Cartes rares du deck Héra', () => {
   });
 
 
-  it('hera-marionnettes-de-chair : tous vos pions, même immobiles, avancent de 3 cases et s\'arrêtent au premier obstacle', () => {
+  it('hera-marionnettes-de-chair : tous vos pions, même immobiles, avancent de 3 cases ; un pion arrêté par un autre pion échange de place avec lui', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 2;
     e.joueurs[0].faveurs.renanda = 2;
@@ -414,12 +414,15 @@ describe('Cartes rares du deck Héra', () => {
     expect(pion(s, libre.uid)).toMatchObject({ x: 0, y: 4 });
     expect(pion(s, mur.uid)).toMatchObject({ x: 2, y: 4 }); // les pions bâtiments aussi
     expect(pion(s, tour.uid)).toMatchObject({ x: 5, y: 3 });
-    expect(pion(s, devant.uid)).toMatchObject({ x: 6, y: 3 }); // arrêté par le pion adverse
-    expect(pion(s, derriere.uid)).toMatchObject({ x: 6, y: 2 }); // arrêté par son allié
+    // Depuis le 16/12/2026 : arrêté par le pion adverse, il échange de place avec lui puis continue (6,2 → 6,3, échange en
+    // 6,4, puis 6,5) ; le pion de derrière fait de même avec ce pion adverse, qui recule deux fois.
+    expect(pion(s, devant.uid)).toMatchObject({ x: 6, y: 5 });
+    expect(pion(s, derriere.uid)).toMatchObject({ x: 6, y: 4 });
     expect(pion(s, marcheur.uid)).toMatchObject({ x: 7, y: 4, pv: 1 }); // a traversé une case infectée
     expect(pion(s, empereur.uid)).toMatchObject({ x: 4, y: 0 }); // un Empereur n'est pas un pion
     expect(pion(s, adverse.uid)).toMatchObject({ x: 1, y: 6 });
-    expect(pion(s, obstacle.uid)).toMatchObject({ x: 6, y: 4 });
+    expect(pion(s, obstacle.uid)).toMatchObject({ x: 6, y: 2 });
+    expect(r.evenements.filter((ev) => ev.type === 'echange_position')).toHaveLength(2);
     // L'ancien effet a disparu : le lanceur ne joue pas les déplacements adverses.
     expect(s.marionnettes ?? null).toBeNull();
     expect(r.evenements.some((ev) => ev.type === 'controle')).toBe(false);
@@ -438,6 +441,18 @@ describe('Cartes rares du deck Héra', () => {
     const s2 = jouer(e2, { type: 'jouer_carte', joueur: 1, carte: donnerCarte(e2, 1, 'hera-marionnettes-de-chair') });
     expect(pion(s2, sien.uid)).toMatchObject({ x: 3, y: 3 });
     expect(pion(s2, bord.uid)).toMatchObject({ x: 5, y: 0 }); // arrêté par le bord du plateau
+
+    // Pas d'échange avec un pion adverse Ancré ni avec un Empereur (ce n'est pas un pion) : le pion s'arrête devant.
+    const e3 = positionVide('jeu');
+    e3.joueurs[0].faveurs.hera = 2;
+    e3.joueurs[0].faveurs.renanda = 2;
+    const contreArbre = poser(e3, TEMOIN, 0, 3, 1);
+    poser(e3, 'jeton-arbre-gardien', 1, 3, 3); // Ancré
+    const contreEmpereur = poser(e3, TEMOIN, 0, 5, 1);
+    poser(e3, 'empereur', 0, 5, 2, 'vrai');
+    const s3 = jouer(e3, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e3, 0, 'hera-marionnettes-de-chair') });
+    expect(pion(s3, contreArbre.uid)).toMatchObject({ x: 3, y: 2 });
+    expect(pion(s3, contreEmpereur.uid)).toMatchObject({ x: 5, y: 1 });
   });
 
   it('hera-scriptorium-pestifere (Cité Rouge) : produit 1 / 2 / 3 faveurs Héra et autant de faveurs Khim Tay ; vos pions ont +1 ATK', () => {
@@ -713,26 +728,23 @@ describe('Cartes épiques du deck Héra', () => {
     refuse(e2, { type: 'activer', joueur: 0, source: seule.uid });
   });
 
-  it('hera-grande-peste : 4 dégâts à tous les pions et Empereurs du plateau', () => {
+  it('hera-grande-peste : 8 dégâts à tous les pions, pas aux Empereurs (16/12/2026)', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 7;
     const emp = empereurs(e);
     const allie = poser(e, 'hera-guerrier', 0, 2, 2);
     const adverse = poser(e, TEMOIN, 1, 2, 5);
-    fixerStats(e, allie, { pv: 5 });
-    fixerStats(e, adverse, { pv: 6 });
+    fixerStats(e, allie, { pv: 9 });
+    fixerStats(e, adverse, { pv: 10 });
     const fragile = poser(e, TEMOIN, 1, 5, 5);
-    let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-grande-peste') });
+    const pvEmpereurs = Object.values(emp).map((q) => q.pv);
+    const s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-grande-peste') });
     expect(s.joueurs[0].faveurs.hera).toBe(0);
-    for (const q of Object.values(emp)) expect(pion(s, q.uid)!.pv).toBe(1);
+    expect(Object.values(emp).map((q) => pion(s, q.uid)!.pv)).toEqual(pvEmpereurs);
     expect(pion(s, allie.uid)!.pv).toBe(1); // Corrompus compris
     expect(pion(s, adverse.uid)!.pv).toBe(2);
     expect(pion(s, fragile.uid)).toBeUndefined();
     expect(s.resultat).toBeNull();
-    // Une seconde fois : les deux vrais Empereurs tombent ensemble, partie nulle.
-    s.joueurs[0].faveurs.hera = 7;
-    s = jouer(s, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(s, 0, 'hera-grande-peste') });
-    expect(s.resultat?.vainqueur).toBeNull();
   });
 
   it('hera-usurpation : copie d\'un de vos Empereurs sur votre zone de déploiement, puis choix secret du vrai', () => {

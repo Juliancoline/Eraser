@@ -95,7 +95,7 @@
     },
     "cout_faveurs_texte": "6",
     "atk": 5,
-    "pv": 3,
+    "pv": 4,
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : ce pion traverse les jetons Arbre comme s'il avait Vol.",
@@ -113,7 +113,7 @@
   },
   {
     "id": "filitus-rempart",
-    "nom": "Rempart",
+    "nom": "Porte verte",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -126,7 +126,7 @@
     "pv": 6,
     "deplacement": 0,
     "portee": 0,
-    "effet": "Passif : Ancré.\nPassif : occupe 2 cases en largeur.\nPassif : vos pions peuvent traverser ce pion.",
+    "effet": "Passif : Ancré.\nPassif : occupe 2 cases en largeur.\nPassif : vos pions peuvent traverser ce pion ; chaque pion qui le traverse gagne +1 ATK et +1 PV.",
     "types": [
       "Pion bâtiment",
       "Muraille"
@@ -260,8 +260,8 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 2,
-      "hera": 2
+      "filitus": 1,
+      "hera": 1
     },
     "cout_faveurs_texte": "2 Fil + 1 Héra",
     "atk": 1,
@@ -938,7 +938,7 @@
     "id": "filitus-compagnon-d-airain",
     "nom": "Colette du bois",
     "deck": "Filitus",
-    "rarete": "Épique",
+    "rarete": "Rare",
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
@@ -1060,8 +1060,8 @@
       "filitus": 5
     },
     "cout_faveurs_texte": "5",
-    "atk": 6,
-    "pv": 4,
+    "atk": 4,
+    "pv": 6,
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : Bouclier, Rapide.\nPassif : quand ce pion élimine un pion, il se soigne entièrement.",
@@ -1217,16 +1217,18 @@
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Bâtiment",
-    "cout_dollars": 5,
+    "cout_dollars": 6,
     "cout_faveurs": {
-      "filitus": 5
+      "filitus": 1,
+      "hera": 1,
+      "khim_tay": 1
     },
     "cout_faveurs_texte": "5",
     "atk": null,
     "pv": 15,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus, Héra ou Khim Tay.\nActif : jusqu'à votre prochain tour, tous vos pions gagnent Bouclier (1 faveur Filitus), Riposte (1 faveur Héra) ou Camouflage (1 faveur Khim Tay).",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus, Héra et Khim Tay.\nActif : jusqu'à votre prochain tour, tous vos pions gagnent Bouclier (1 faveur Filitus), Rapide (1 faveur Héra) ou Camouflage (1 faveur Khim Tay).",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1251,7 +1253,7 @@
     "pv": 2,
     "deplacement": "1 D",
     "portee": "4 D",
-    "effet": "Passif : ce pion a +1 ATK par jeton Arbre que vous avez en jeu.",
+    "effet": "Passif : Rayon X.\nPassif : ce pion a +1 ATK par jeton Arbre que vous avez en jeu.",
     "types": [
       "Humain",
       "Mage"
@@ -1556,5 +1558,33 @@
     "exemplaires": 2,
     "statut": "Précisé",
     "note": "Valeurs figées à l'arrivée, sinon elles changent à chaque coup."
+  },
+  {
+    "id": "khim-tay-s-ur-verte",
+    "nom": "Sœur des feuilles",
+    "deck": "Filitus",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "filitus": 5
+    },
+    "cout_faveurs_texte": "",
+    "atk": 2,
+    "pv": 1,
+    "deplacement": "1 H V",
+    "portee": "4-6 H V D",
+    "effet": "Passif : Rayon X.\nPassif : son attaque inflige +1 dégât par pion ou Empereur allié qu'elle traverse.",
+    "types": [
+      "Nymphe",
+      "Tireur d'élite"
+    ],
+    "decks": [
+      "Filitus"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": "",
+    "archetype": "Tireur d'élite"
   }
 ]

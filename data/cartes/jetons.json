@@ -89,9 +89,9 @@
   },
   {
     "id": "jeton-milicien",
-    "nom": "Milicien",
+    "nom": "Guerrier",
     "deck": "Universelles",
-    "atk": 3,
+    "atk": 4,
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
@@ -172,6 +172,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "types": [
+      "Golem",
       "Colosse"
     ],
     "invoque_par": [

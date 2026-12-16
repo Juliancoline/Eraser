@@ -302,7 +302,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Infligez 2 dégâts à un pion ou Empereur. S'il meurt, sa case devient infectée.",
+    "effet": "Infligez 2 dégâts à un pion. S'il meurt, sa case devient infectée.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -339,20 +339,20 @@
   },
   {
     "id": "hera-rite-de-vigueur",
-    "nom": "Rite de vigueur",
+    "nom": "Née pour tuer",
     "deck": "Héra",
     "rarete": "Commun",
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 1
+      "hera": 2
     },
     "cout_faveurs_texte": "1",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un pion ou Empereur allié gagne Rapide et Riposte.",
+    "effet": "Un pion ou Empereur allié gagne Enragé.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -622,8 +622,8 @@
       "hera": 4
     },
     "cout_faveurs_texte": "4",
-    "atk": 3,
-    "pv": 2,
+    "atk": 2,
+    "pv": 4,
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : Rapide, Vol.\nActif : ce pion peut se déplacer de nouveau.",
@@ -876,7 +876,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Tous vos pions avancent de 3 cases.",
+    "effet": "Tous vos pions avancent de 3 cases ; un pion arrêté par un autre pion échange de place avec lui.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1130,7 +1130,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Infligez 4 dégâts à tous les pions et Empereurs.",
+    "effet": "Infligez 8 dégâts à tous les pions.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1182,7 +1182,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Vos bâtiments deviennent des pions bâtiments : ils gagnent autant d'ATK que de PV, gardent production et actif et se déplacent de 2 H V, portée 1 H V.",
+    "effet": "Vos bâtiments deviennent des pions bâtiments : ils gagnent autant d'ATK que de PV, gardent production et actif et se déplacent de 2 V, portée 1 V.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1528,7 +1528,7 @@
     },
     "cout_faveurs_texte": "",
     "atk": 3,
-    "pv": 3,
+    "pv": 4,
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : Magnétique.\nPassif : coûte 0 si un de vos Empereurs a subi des dégâts ce tour.",

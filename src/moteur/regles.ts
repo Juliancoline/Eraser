@@ -24,6 +24,8 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   tailleMainMax: 10,
   // Main pleine : la carte qui arrive est détruite, montrée aux deux joueurs (demande de Julian du 14/12/2026).
   mainPleineDetruite: true,
+  // Voyance seulement à la pioche du tour, les cartes écartées au cimetière (règle de Julian du 16/12/2026).
+  voyanceCimetiere: true,
   cartesRegardees: 1,
   rangeesDeploiement: 2,
   // Plateau de 8 rangées ; le mode Beta test en essaie 9 (data/beta-test.json, demande de Julian du 14/12/2026).

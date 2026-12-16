@@ -347,7 +347,7 @@ describe('Cartes communes du deck Héra', () => {
     expect(pion(s3, mourant.uid)).toBeUndefined();
   });
 
-  it('hera-saignee : 2 dégâts à un pion ou à un Empereur ; s\'il meurt, sa case devient infectée', () => {
+  it('hera-saignee : 2 dégâts à un pion (pas un Empereur depuis le 16/12/2026) ; s\'il meurt, sa case devient infectée', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 4;
     const cible = poser(e, TEMOIN, 1, 3, 4);
@@ -359,8 +359,10 @@ describe('Cartes communes du deck Héra', () => {
     const empereurAdverse = poser(e, 'empereur', 1, 3, 7, 'vrai');
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-saignee') });
     expect(s.joueurs[0].faveurs.hera).toBe(2); // coûte 2 faveurs Héra
-    // N'importe quel pion ou Empereur, allié ou adverse, Corrompu ou non.
-    expect(pionsProposes(s).sort()).toEqual([cible, fragile, corrompu, allie, empereur, empereurAdverse].map((p) => p.uid).sort());
+    // N'importe quel pion, allié ou adverse, Corrompu ou non ; plus les Empereurs.
+    expect(pionsProposes(s).sort()).toEqual([cible, fragile, corrompu, allie].map((p) => p.uid).sort());
+    expect(pionsProposes(s)).not.toContain(empereur.uid);
+    expect(pionsProposes(s)).not.toContain(empereurAdverse.uid);
     s = choisir(s, option(s, { pion: cible.uid }));
     expect(pion(s, cible.uid)!.pv).toBe(3); // 2 dégâts (3 jusqu'au 15/12/2026)
     expect(s.casesInfectees).toEqual([]); // la cible a survécu : sa case reste saine
@@ -370,12 +372,6 @@ describe('Cartes communes du deck Héra', () => {
     s = choisir(s, option(s, { pion: fragile.uid }));
     expect(pion(s, fragile.uid)).toBeUndefined();
     expect(s.casesInfectees).toEqual([{ x: 6, y: 4 }]);
-
-    // Sur un Empereur : 2 dégâts.
-    s.joueurs[0].faveurs.hera = 2;
-    s = jouer(s, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(s, 0, 'hera-saignee') });
-    s = choisir(s, option(s, { pion: empereurAdverse.uid }));
-    expect(pion(s, empereurAdverse.uid)!.pv).toBe(3);
 
     // Mort dans une zone de déploiement : sa case est infectée aussi (règle du 13/12/2026).
     const e2 = positionVide('jeu');
@@ -407,33 +403,22 @@ describe('Cartes communes du deck Héra', () => {
     expect(pion(s, occupant.uid)!.pv).toBe(2); // l'infection d'une case n'affecte pas le pion qui y est déjà
   });
 
-  it('hera-rite-de-vigueur : un pion ou Empereur allié gagne Rapide et Riposte', () => {
+  it('hera-rite-de-vigueur (Née pour tuer) : un pion ou Empereur allié gagne Enragé', () => {
     const e = positionVide('jeu');
-    e.joueurs[0].faveurs.hera = 1;
+    e.joueurs[0].faveurs.hera = 2;
     const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
-    const allies = [0, 1, 2].map((x) => poser(e, TEMOIN, 0, x, 2));
     const guerrier = poser(e, 'hera-guerrier', 0, 5, 1);
     const adverse = poser(e, 'hera-guerrier', 1, 4, 6);
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-rite-de-vigueur') });
+    expect(s.joueurs[0].faveurs.hera).toBe(0); // 2 faveurs Héra
     expect(pionsProposes(s)).toContain(empereur.uid);
     expect(pionsProposes(s)).toContain(guerrier.uid);
     expect(pionsProposes(s)).not.toContain(adverse.uid);
-    s = choisir(s, option(s, { pion: empereur.uid }));
-    expect(s.decision).toBeNull(); // les deux mots-clés vont à la même cible
-    expect(pion(s, empereur.uid)!.motsCles).toEqual(expect.arrayContaining(['Rapide', 'Riposte']));
-    expect(pion(s, guerrier.uid)!.motsCles).toEqual([]);
-    // Rapide : l'Empereur bouge sans consommer l'un des 3 déplacements du tour.
-    s = jouer(s, { type: 'passer', joueur: 0 });
-    for (const a of allies) s = jouer(s, { type: 'deplacer', joueur: 0, pion: a.uid, vers: { x: a.x, y: 3 } });
-    refuse(s, { type: 'deplacer', joueur: 0, pion: guerrier.uid, vers: { x: 5, y: 2 } });
-    s = jouer(s, { type: 'deplacer', joueur: 0, pion: empereur.uid, vers: { x: 4, y: 1 } });
-    expect(pion(s, empereur.uid)).toMatchObject({ x: 4, y: 1 });
-    // Riposte : l'Empereur attaqué rend son ATK à l'attaquant.
-    const agresseur = poser(s, TEMOIN, 1, 4, 2);
-    s.joueurActif = 1;
-    s = jouer(s, { type: 'attaquer', joueur: 1, pion: agresseur.uid, cible: { pion: empereur.uid } });
-    expect(pion(s, empereur.uid)!.pv).toBe(3);
-    expect(pion(s, agresseur.uid)!.pv).toBe(1);
+    s = choisir(s, option(s, { pion: guerrier.uid }));
+    expect(s.decision).toBeNull();
+    expect(pion(s, guerrier.uid)!.motsCles).toContain('Enragé');
+    expect(pion(s, empereur.uid)!.motsCles).not.toContain('Enragé');
+    expect(pion(s, guerrier.uid)!.motsCles).not.toContain('Rapide');
   });
 
   it('hera-elixir-de-corruption : mot-clé aléatoire (d12), le pion devient Corrompu en plus de ses autres types', () => {

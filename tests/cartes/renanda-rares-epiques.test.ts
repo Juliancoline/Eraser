@@ -188,13 +188,19 @@ describe('Renanda : cartes rares', () => {
     expect(pion(b, y2.uid)).toMatchObject({ atk: 17, pv: 17 });
   });
 
-  it('renanda-dereglement (Dérèglement) : échange votre main avec celle de votre adversaire', () => {
+  it('renanda-dereglement (Explosif, ex-Dérèglement, 16/12/2026) : 1 dégât à tous les pions et Empereurs', () => {
     let e = positionVide('jeu');
-    e.joueurs[0].main = [{ uid: 'a', modele: 'renanda-bombe' }, { uid: 'b', modele: 'renanda-dynamite' }];
-    e.joueurs[1].main = [{ uid: 'c', modele: 'renanda-telepherique' }];
+    const allie = poser(e, TEMOIN, 0, 2, 2);
+    const adverse = poser(e, TEMOIN, 1, 4, 5);
+    const vrai = poser(e, 'empereur', 1, 3, 7, 'vrai');
+    const sien = poser(e, 'empereur', 0, 3, 0, 'vrai');
+    const main = e.joueurs[1].main.map((c) => c.uid);
     e = jouerCarte(e, 'renanda-dereglement');
-    expect(e.joueurs[0].main.map((c) => c.uid)).toEqual(['c']);
-    expect(e.joueurs[1].main.map((c) => c.uid)).toEqual(['a', 'b']);
+    expect(pion(e, allie.uid)!.pv).toBe(1);
+    expect(pion(e, adverse.uid)!.pv).toBe(1);
+    expect(pion(e, vrai.uid)!.pv).toBe(vrai.pv - 1);
+    expect(pion(e, sien.uid)!.pv).toBe(sien.pv - 1);
+    expect(e.joueurs[1].main.map((c) => c.uid)).toEqual(main); // plus d'échange de mains
   });
 
   it('renanda-surchauffe (Surchauffe) : 5 dégâts à un pion et aux pions des 4 cases adjacentes, alliés compris, jamais aux Empereurs', () => {

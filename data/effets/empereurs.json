@@ -48,7 +48,7 @@
   },
   "empereur-eraserias-createur-de-monde": {
     "statut": "a_relire",
-    "empreinte": "e81e5819",
+    "empreinte": "aa0e4bbf",
     "mots_cles": [
       "Ancré"
     ],
@@ -71,7 +71,7 @@
         "effets": [
           {
             "brique": "seuil_pv",
-            "pv": 50,
+            "pv": 20,
             "effets": [
               {
                 "brique": "infliger",
@@ -104,11 +104,11 @@
         ]
       }
     ],
-    "question": "Eraserias n'a pas de Faux-Empereur : interprétation retenue, son joueur ne place qu'un Empereur (le vrai), et l'éliminer fait gagner. À 50 PV : 100 dégâts à tous les pions des deux camps et aux Empereurs adverses, une seule fois. Est-ce bien cela ?"
+    "question": "Eraserias n'a pas de Faux-Empereur : interprétation retenue, son joueur ne place qu'un Empereur (le vrai), et l'éliminer fait gagner. À 20 PV : 100 dégâts à tous les pions des deux camps et aux Empereurs adverses, une seule fois. Est-ce bien cela ?"
   },
   "empereur-filitus-vie-eternelle": {
     "statut": "traduite",
-    "empreinte": "ae590023",
+    "empreinte": "ddd185c9",
     "mots_cles": [],
     "capacites": [
       {
@@ -117,7 +117,7 @@
           {
             "brique": "soigner",
             "cible": "soi",
-            "valeur": 3
+            "valeur": 2
           }
         ]
       }
@@ -165,42 +165,8 @@
   },
   "empereur-khim-tay": {
     "statut": "a_relire",
-    "empreinte": "eb47568f",
-    "question": "« Ses attaques soignent les pions alliés » : interprétation retenue : cet Empereur peut attaquer un de vos pions blessés à sa portée ; l'attaque le soigne d'autant que son ATK (sans dépasser ses PV maximum) au lieu de le blesser, sans Riposte. Un Empereur ne se soigne pas ainsi. Faut-il plutôt que chacune de ses attaques sur un adversaire soigne aussi vos pions (lesquels, de combien) ?",
-    "mots_cles": [],
-    "capacites": [
-      {
-        "declencheur": "aura",
-        "effets": [
-          {
-            "brique": "attaque_soignante",
-            "cible": "soi"
-          }
-        ]
-      }
-    ]
-  },
-  "empereur-mazmur-la-paix-et-la-guerre": {
-    "statut": "traduite",
-    "empreinte": "c8415178",
-    "mots_cles": [],
-    "capacites": [
-      {
-        "declencheur": "actif",
-        "effets": [
-          {
-            "brique": "gagner",
-            "ressource": "faveur",
-            "deck": "choix",
-            "valeur": 2
-          }
-        ]
-      }
-    ]
-  },
-  "empereur-naas-gardienne-de-la-lune": {
-    "statut": "traduite",
-    "empreinte": "486eb3e1",
+    "empreinte": "d0b6dbd1",
+    "question": "« Vous ne subissez pas de dégâts de fatigue » : interprétation retenue : tant qu'un de vos Empereurs Khim Tay est en jeu (et non privé de ses capacités), votre deck vide ne blesse plus vos Empereurs au début de votre tour. Est-ce bien cela ?",
     "mots_cles": [
       "Voyance"
     ],
@@ -209,11 +175,38 @@
         "declencheur": "aura",
         "effets": [
           {
-            "brique": "sans_limite_main"
+            "brique": "sans_fatigue"
           }
         ]
       }
     ]
+  },
+  "empereur-mazmur-la-paix-et-la-guerre": {
+    "statut": "traduite",
+    "empreinte": "7fff87d6",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "deck": "filitus",
+            "valeur": 1
+          }
+        ]
+      }
+    ]
+  },
+  "empereur-naas-gardienne-de-la-lune": {
+    "statut": "traduite",
+    "empreinte": "6f9bce5b",
+    "mots_cles": [
+      "Rayon X",
+      "Camouflage"
+    ],
+    "capacites": []
   },
   "empereur-renanda-reine-des-profondeurs": {
     "statut": "traduite",

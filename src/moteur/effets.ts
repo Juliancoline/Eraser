@@ -195,9 +195,9 @@ function invoquerJetonsNeufs(x: Exec, b: Brique): Ref[] | null {
   return refs;
 }
 
-/** Éveil des pierres : déplacement et portée des bâtiments devenus pions (« comme un Guerrier », réponse de Julian). */
-const DEPLACEMENT_EVEIL = '2 H V';
-const PORTEE_EVEIL = '1 H V';
+/** Éveil des pierres : déplacement et portée des bâtiments devenus pions (2 V, portée 1 V depuis le 16/12/2026 ; 2 H V et 1 H V avant). */
+const DEPLACEMENT_EVEIL = '2 V';
+const PORTEE_EVEIL = '1 V';
 
 // ---------------------------------------------------------------- durées
 
@@ -717,7 +717,8 @@ function choisirDeck(x: Exec, decks: Deck[], consigne: string, joueur?: IdJoueur
 }
 
 /**
- * Pioche d'effet. Voyance (règle de Julian du 12/12/2026) s'applique à chaque carte piochée :
+ * Pioche d'effet. Depuis le 16/12/2026 (option voyanceCimetiere), Voyance ne joue qu'à la pioche du tour : une pioche
+ * d'effet prend la carte du dessus. Dans les parties d'avant, Voyance (règle de Julian du 12/12/2026) s'applique à chaque carte piochée :
  * le joueur regarde 3 cartes du dessus de son deck (plus 1 par autre source de Voyance), en garde 1, et les autres passent
  * sous le deck. Tous les choix sont demandés sur une copie des decks avant de rien changer : une brique qui attend une
  * réponse est rejouée depuis le début.
@@ -726,7 +727,7 @@ function piocherConstruit(x: Exec, joueurs: IdJoueur[], n: number): void {
   const { e, ev, t } = x;
   const choix = new Map<IdJoueur, { k: number; regardees: number }[]>();
   for (const q of joueurs) {
-    const voyance = sourcesVoyanceJoueur(e, q);
+    const voyance = e.options.voyanceCimetiere ? 0 : sourcesVoyanceJoueur(e, q);
     const pile = [...e.construits.piles[q]];
     const tirages: { k: number; regardees: number }[] = [];
     // Main pleine (option mainPleineDetruite) : la carte sera détruite, Voyance ne joue pas.
@@ -2336,6 +2337,18 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         const de0 = { x: p.x, y: p.y };
         let k = 0;
         while (k < n && libre(e, p, p.x + dx, p.y + dy)) { p.x += dx; p.y += dy; k++; }
+        // echanger_bloque (Marionnettes de chair, 16/12/2026) : un pion arrêté par un autre pion (de largeur 1, non Ancré
+        // s'il est adverse) échange de place avec lui, puis continue d'avancer s'il lui reste des cases.
+        while (b.echanger_bloque && k < n && p.largeur === 1) {
+          const q = dansPlateau(e, p.x + dx, p.y + dy) ? pionEn(e, p.x + dx, p.y + dy) : undefined;
+          if (!q || q === p || q.empereur || q.largeur !== 1 || (q.proprietaire !== j && q.motsCles.includes('Ancré')) || immunise(e, q, 'deplacement')) break;
+          const dq = { x: q.x, y: q.y }, dp = { x: p.x, y: p.y };
+          q.x = dp.x; q.y = dp.y; p.x = dq.x; p.y = dq.y; k++;
+          q.casePrecedente = dq;
+          ev.push({ type: 'echange_position', a: p.uid, b: q.uid });
+          entrerCases(e, q, casesTraversees(e, q, dq, true), ev);
+          while (k < n && libre(e, p, p.x + dx, p.y + dy)) { p.x += dx; p.y += dy; k++; }
+        }
         // degats_poussee (Grande marée, Ödos, demande de Julian du 14/12/2026) : vos pions sont poussés en avant ; bloqués,
         // ils subissent les dégâts de la poussée bloquée, et le pion qui les arrête 1 de moins.
         const bloqueurs: Pion[] = [];
@@ -2433,7 +2446,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
     // Briques d'aura : appliquées en continu par derive.ts, combat.ts, geometrie.ts et partie.ts.
     case 'largeur': case 'bonus_degats': case 'bonus_pieges': case 'bloquer_rayon_x': case 'tir_allie_par_dessus': case 'traversable_allies': case 'bonus_traverse':
     case 'zone_deploiement': case 'voir_pieges': case 'reveler_main': case 'deplacement_special': case 'limite_actifs':
-    case 'degats_continus': case 'attaque_soignante': case 'attaque_allies': case 'sans_limite_main': case 'seuil_pv': case 'sans_faux_empereur':
+    case 'degats_continus': case 'attaque_soignante': case 'attaque_allies': case 'sans_limite_main': case 'seuil_pv': case 'sans_faux_empereur': case 'sans_fatigue':
     case 'degats_poussee_contre':
       return null;
 

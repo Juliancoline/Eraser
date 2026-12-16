@@ -38,8 +38,8 @@
     },
     {
       "nom": "Voyance",
-      "regle": "Chaque fois que vous piochez une carte (pioche du tour ou effet), vous regardez 2 cartes de plus du dessus de votre deck et gardez celle de votre choix ; les autres passent sous votre deck. Chaque autre pion ou bâtiment à Voyance que vous avez en jeu fait regarder 1 carte de plus (deux sources de Voyance : choix parmi 4 cartes).",
-      "rappel": "chaque carte piochée est choisie parmi 3 cartes de votre deck (1 de plus par autre source de Voyance)"
+      "regle": "À la pioche du tour, vous regardez 2 cartes de plus du dessus de votre deck et gardez celle de votre choix ; les autres vont au cimetière. Chaque autre pion ou bâtiment à Voyance que vous avez en jeu fait regarder 1 carte de plus (deux sources de Voyance : choix parmi 4 cartes). Les cartes piochées par un effet sont prises sur le dessus du deck, sans Voyance.",
+      "rappel": "la carte de la pioche du tour se choisit parmi 3 cartes du dessus de votre deck (1 de plus par autre source de Voyance) ; les autres vont au cimetière"
     },
     {
       "nom": "Rayon X",

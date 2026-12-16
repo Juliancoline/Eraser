@@ -172,9 +172,11 @@ describe('Héra', () => {
     expect(p).toMatchObject({ x: 2, y: 1, atk: bat.pv, pv: bat.pv, niveau: 2 });
     expect(p.types).toContain('Pion bâtiment');
     expect([p.deplacement.cases, p.portee.cases]).toEqual([2, 1]);
-    // Il se déplace (2 cases en ligne droite H V).
+    // Il se déplace de 2 cases en ligne droite, verticalement seulement depuis le 16/12/2026 (2 V, portée 1 V).
     e = jouer(e, { type: 'passer', joueur: 0 });
     expect(deplacementsPossibles(e, p.uid)).toContainEqual({ x: 2, y: 3 });
+    expect(deplacementsPossibles(e, p.uid)).not.toContainEqual({ x: 4, y: 1 });
+    expect(p.portee.directions).toHaveLength(2);
     e = jouer(e, { type: 'deplacer', joueur: 0, pion: p.uid, vers: { x: 2, y: 3 } });
     // Production au début de votre tour : 2 PO au niveau 2 (en plus du gain du tour).
     const avant = e.joueurs[0].dollars;

@@ -8,10 +8,10 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 
 | | Cartes | Implémentées | Testées | Test en attente |
 | --- | --- | --- | --- | --- |
-| Vague 1 | 143 | 143 | 143 | 0 |
-| Vague 2 | 71 | 71 | 71 | 0 |
-| Vague 3 | 73 | 73 | 73 | 0 |
-| Total | 287 | 287 | 287 | 0 |
+| Vague 1 | 146 | 146 | 146 | 0 |
+| Vague 2 | 74 | 74 | 74 | 0 |
+| Vague 3 | 72 | 72 | 72 | 0 |
+| Total | 292 | 292 | 292 | 0 |
 | Récompenses | 2 | 2 | 2 | 0 |
 
 ## Universelles
@@ -23,18 +23,19 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Assassin | `universelles-assassin` | Commun | Pion | 1 | oui | testée |
 | Avant-poste | `universelles-avant-poste` | Commun | Pion | 1 | oui | testée |
 | Bandages | `universelles-bandages-de-campagne` | Commun | Sort | 1 | oui | testée |
+| Canon | `universelles-canon` | Commun | Pion | 1 | oui | testée |
 | Caserne | `universelles-caserne` | Commun | Bâtiment | 1 | oui | testée |
 | Catapulte | `universelles-catapulte` | Commun | Pion | 1 | oui | testée |
 | Chevalier | `universelles-chevalier` | Commun | Pion | 1 | oui | testée |
 | Colosse | `universelles-colosse` | Commun | Pion | 1 | oui | testée |
 | Eclaireur | `universelles-eclaireur` | Commun | Pion | 1 | oui | testée |
 | École de Guerre | `hera-cuves-de-sang` | Commun | Bâtiment | 1 | oui | testée |
+| Flèche des Hommes | `universelles-fleche-des-hommes` | Commun | Pion | 1 | oui | testée |
 | Garde du corps | `universelles-garde-du-corps` | Commun | Pion | 1 | oui | testée |
 | Guerrier | `universelles-mercenaire` | Commun | Pion | 1 | oui | testée |
 | Mage | `universelles-mage` | Commun | Pion | 1 | oui | testée |
 | Marché ambulant | `universelles-marche-aux-armes` | Commun | Bâtiment | 1 | oui | testée |
 | Moine | `universelles-moine-2` | Commun | Pion | 1 | oui | testée |
-| Porte étendard | `universelles-porte-etendard` | Commun | Pion | 1 | oui | testée |
 | Prêcheur de la bonne parole | `universelles-precheur-de-la-bonne-parole` | Commun | Pion | 1 | oui | testée |
 | Remparts de la cité | `filitus-remparts-de-la-cite` | Commun | Bâtiment | 1 | oui | testée |
 | Tireur d'élite | `universelles-tireur-d-elite` | Commun | Pion | 1 | oui | testée |
@@ -43,8 +44,10 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Belleville | `filitus-maison-des-batisseurs` | Rare | Bâtiment | 1 | oui | testée |
 | Forteresse | `universelles-fortesse` | Rare | Bâtiment | 1 | oui | testée |
 | Marché | `universelles-place-d-armes` | Rare | Bâtiment | 1 | oui | testée |
+| Meneur de troupe | `universelles-meneur-de-troupe` | Rare | Pion | 1 | oui | testée |
 | Plan de la ville | `universelles-corvee-des-batisseurs` | Rare | Sort | 1 | oui | testée |
 | Port des bandits | `renanda-chaudiere-centrale` | Rare | Bâtiment | 1 | oui | testée |
+| Porte étendard | `universelles-porte-etendard` | Rare | Pion | 1 | oui | testée |
 | Prière ouverte | `universelles-emissaire-des-quatre-cours` | Rare | Sort | 1 | oui | testée |
 | Trébuchet | `filitus-trebuchet` | Rare | Pion | 1 | oui | testée |
 | Athéisme | `universelles-tribut-des-quatre-royaumes` | Épique | Sort | 1 | oui | testée |
@@ -52,6 +55,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Cœur de la forêt | `filitus-reliquaire-vivant` | Épique | Pion | 1 | oui | testée |
 | Conseil de guerre | `universelles-conseil-de-guerre` | Épique | Sort | 1 | oui | testée |
 | Père Saltim | `universelles-le-connetable` | Épique | Pion | 1 | oui | testée |
+| Polythéiste | `renanda-savoir-multiple` | Épique | Sort | 1 | oui | testée |
 
 ## Khim Tay
 
@@ -137,6 +141,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Kysös | `hera-kysos` | Commun | Pion | 1 | oui | testée |
 | Maladie vivante | `hera-arpenteur-de-la-fange` | Commun | Pion | 1 | oui | testée |
 | Mur de ronces | `hera-mur` | Commun | Pion | 1 | oui | testée |
+| Née pour tuer | `hera-rite-de-vigueur` | Commun | Sort | 1 | oui | testée |
 | Offrande sanglante | `hera-offrande-sanglante` | Commun | Sort | 1 | oui | testée |
 | Pandémie | `hera-fievre` | Commun | Sort | 1 | oui | testée |
 | Pluie de Sang | `hera-pluie-de-sang` | Commun | Bâtiment | 1 | oui | testée |
@@ -144,7 +149,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Prêtre Rouge | `hera-mage-de-sang` | Commun | Pion | 1 | oui | testée |
 | Renfort Zal'Dry | `hera-maree-de-goules` | Commun | Sort | 1 | oui | testée |
 | Répandeur de peste | `hera-repandeur-de-peste` | Commun | Pion | 1 | oui | testée |
-| Rite de vigueur | `hera-rite-de-vigueur` | Commun | Sort | 1 | oui | testée |
 | Sac de chair | `hera-chair-recousue` | Commun | Pion | 1 | oui | testée |
 | Saignée | `hera-saignee` | Commun | Sort | 1 | oui | testée |
 | Sangsue Géante | `hera-sangsue-geante` | Commun | Pion | 1 | oui | testée |
@@ -209,10 +213,10 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Mage de la terre | `filitus-porte-etendard` | Commun | Pion | 1 | oui | testée |
 | Nouveau Huvry'Or | `filitus-medecin-de-peste` | Commun | Pion | 1 | oui | testée |
 | Paladin de lumière | `filitus-golem-de-pierre` | Commun | Pion | 1 | oui | testée |
+| Porte verte | `filitus-rempart` | Commun | Pion | 1 | oui | testée |
 | Pousse de Golem | `filitus-pousse-du-premiere-arbre` | Commun | Pion | 1 | oui | testée |
 | Racine vivante | `filitus-baliste` | Commun | Pion | 1 | oui | testée |
 | Reconstruction | `filitus-reconstruction` | Commun | Sort | 1 | oui | testée |
-| Rempart | `filitus-rempart` | Commun | Pion | 1 | oui | testée |
 | Sceau de garde | `filitus-sceau-de-garde` | Commun | Sort | 1 | oui | testée |
 | Soldat Haut-Homme | `filitus-guerrier` | Commun | Pion | 1 | oui | testée |
 | Sorcière Cir'Hoi | `filitus-sorciere-cir-hoi` | Commun | Pion | 1 | oui | testée |
@@ -224,6 +228,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Veille sacrée | `filitus-veille-sacree` | Commun | Sort | 1 | oui | testée |
 | Capitaine Kraes Miakrevi | `filitus-colosse-aux-chaines` | Rare | Pion | 2 | oui | testée |
 | Cernutolt | `filitus-cernutolt` | Rare | Pion | 2 | oui | testée |
+| Colette du bois | `filitus-compagnon-d-airain` | Rare | Pion | 2 | oui | testée |
 | Égide | `filitus-egide` | Rare | Sort | 2 | oui | testée |
 | Erik De Fontaine | `filitus-percepteur-de-la-dime` | Rare | Pion | 2 | oui | testée |
 | Fôrêt enchanté | `filitus-foret-enchante` | Rare | Bâtiment | 2 | oui | testée |
@@ -236,11 +241,11 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Plaine de la Victoire | `hera-ossuaire-d-hera` | Rare | Bâtiment | 2 | oui | testée |
 | Premier Arbre | `filitus-bosquet-sacre` | Rare | Bâtiment | 2 | oui | testée |
 | Repli ordonné | `filitus-repli-ordonne` | Rare | Sort | 2 | oui | testée |
+| Sœur des feuilles | `khim-tay-s-ur-verte` | Rare | Pion | 2 | oui | testée |
 | Tehual - Messager des dieux | `filitus-abbesse-de-filitus` | Rare | Pion | 2 | oui | testée |
 | Trêve | `filitus-treve-sacree` | Rare | Sort | 2 | oui | testée |
 | Agiastiada | `filitus-citadelle-de-filitus` | Épique | Bâtiment | 3 | oui | testée |
 | Ahvaïn | `filitus-paladin-de-l-aube` | Épique | Pion | 3 | oui | testée |
-| Colette du bois | `filitus-compagnon-d-airain` | Épique | Pion | 3 | oui | testée |
 | Eraserias - Créateur de monde | `empereur-eraserias-createur-de-monde` | Épique | Empereur | 3 | oui | testée |
 | Filitu'Hoi | `filitus-soleil-des-cloitres` | Épique | Bâtiment | 3 | oui | testée |
 | Filitus - Vie Éternelle | `empereur-filitus-vie-eternelle` | Épique | Empereur | 3 | oui | testée |
@@ -266,7 +271,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Bombe vivante | `renanda-bombe-vivante` | Commun | Pion | 1 | oui | testée |
 | Canon de guerre | `renanda-tourelle` | Commun | Pion | 1 | oui | testée |
 | Chaîne d'ancre | `renanda-chaine-d-ancre` | Commun | Sort | 1 | oui | testée |
-| Champ de mines | `renanda-champ-de-mines` | Commun | Sort | 1 | oui | testée |
 | Citadelle des Nuages | `renanda-chantier-naval` | Commun | Bâtiment | 1 | oui | testée |
 | Contrebandière | `renanda-contrebandiere` | Commun | Pion | 1 | oui | testée |
 | Danseuse mécanique | `renanda-danseuse-mecanique` | Commun | Pion | 1 | oui | testée |
@@ -293,8 +297,9 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Tour à vapeur | `renanda-tour-a-vapeur` | Commun | Pion | 1 | oui | testée |
 | Baie des confédérés | `renanda-salle-des-machines` | Rare | Bâtiment | 2 | oui | testée |
 | Canon supérieur | `renanda-belier-a-vapeur` | Rare | Pion | 2 | oui | testée |
-| Dérèglement | `renanda-dereglement` | Rare | Sort | 2 | oui | testée |
+| Champ de mines | `renanda-champ-de-mines` | Rare | Sort | 2 | oui | testée |
 | Errol | `renanda-saboteuse` | Rare | Pion | 2 | oui | testée |
+| Explosif | `renanda-dereglement` | Rare | Sort | 2 | oui | testée |
 | Homme de fer | `renanda-grenouille-mecanique` | Rare | Pion | 2 | oui | testée |
 | Inversement | `renanda-abordage` | Rare | Sort | 2 | oui | testée |
 | Le Sinathesïa | `renanda-ferrailleur` | Rare | Pion | 2 | oui | testée |
@@ -308,6 +313,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Surchauffe | `renanda-surchauffe` | Rare | Sort | 2 | oui | testée |
 | Vasile Davorin | `renanda-cavalier-mutagene` | Rare | Pion | 2 | oui | testée |
 | Ymrid - Premier Huvry'Or | `renanda-scaphandrier` | Rare | Pion | 2 | oui | testée |
+| Abordage | `renanda-abordage-2` | Épique | Sort | 3 | oui | testée |
 | Désespoir | `renanda-errol-capitaine-du-leviathan` | Épique | Pion | 3 | oui | testée |
 | Gouffre de la mer | `renanda-archiviste-chrono` | Épique | Pion | 3 | oui | testée |
 | Grande marée | `renanda-grande-maree` | Épique | Sort | 3 | oui | testée |
@@ -318,7 +324,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Meerymah - Tueuse de dieu | `renanda-meerymah-tueuse-de-dieu` | Épique | Pion | 3 | oui | testée |
 | Neona Raxh | `renanda-desespoir` | Épique | Pion | 3 | oui | testée |
 | Ödos - Père des titans | `renanda-leviathan-d-acier` | Épique | Pion | 3 | oui | testée |
-| Polythéiste | `renanda-savoir-multiple` | Épique | Sort | 3 | oui | testée |
 | Renanda - Reine des Profondeurs | `empereur-renanda-reine-des-profondeurs` | Épique | Empereur | 3 | oui | testée |
 | Rotas Qhat | `renanda-rotas-qhat` | Épique | Pion | 3 | oui | testée |
 | Rouage sacré | `renanda-rouage-sacre` | Épique | Sort | 3 | oui | testée |

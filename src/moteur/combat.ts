@@ -114,7 +114,13 @@ function bonusTraversee(e: Etat, attaquant: Pion, victime: Pion | Batiment): num
   const traverses = pionsTraverses(e, attaquant, vers);
   if (!traverses.length) return 0;
   let total = 0;
-  for (const a of auras(e, 'bonus_traverse')) if (a.porteur === attaquant && typeof a.b.valeur === 'number') total += a.b.valeur * traverses.length;
+  // camp (16/12/2026) : « adverse » ne compte que les pions et Empereurs adverses traversés (Sœur sombre), « allie » que
+  // les alliés (Sœur des feuilles) ; sans camp, tous.
+  for (const a of auras(e, 'bonus_traverse')) {
+    if (a.porteur !== attaquant || typeof a.b.valeur !== 'number') continue;
+    const comptes = traverses.filter((q) => a.b.camp === 'adverse' ? q.proprietaire !== attaquant.proprietaire : a.b.camp === 'allie' ? q.proprietaire === attaquant.proprietaire : true);
+    total += a.b.valeur * comptes.length;
+  }
   for (const q of traverses) if (q.proprietaire === attaquant.proprietaire) total += bonusTirAllie(q);
   return total;
 }

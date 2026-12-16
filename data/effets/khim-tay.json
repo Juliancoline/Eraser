@@ -922,14 +922,24 @@
   },
   "khim-tay-dalpha-enfant-de-la-destruction": {
     "statut": "a_relire",
-    "empreinte": "a5cb0840",
-    "question": "« Actif : gagne +1 de portée » : interprétation retenue : +1 case de portée, définitive et cumulable (un actif par tour : 4 D, puis 5 D, 6 D…). Ou seulement pour ce tour ?",
+    "empreinte": "5a872a65",
+    "question": "« Ce pion a -3 portée ; actif : ce pion gagne +1 portée » : interprétation retenue : sa portée de 3 H V D devient 0 à son arrivée (il ne peut pas attaquer) ; chaque actif lui donne +1 portée pour toujours (un par tour : 1, 2, 3…). Privation (qui retire ses capacités) lui rend sa portée de base. Est-ce bien cela ?",
     "mots_cles": [
       "Rayon X",
       "Camouflage",
       "Explosif"
     ],
     "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "portee": -3
+          }
+        ]
+      },
       {
         "declencheur": "actif",
         "effets": [
@@ -1280,8 +1290,8 @@
   },
   "khim-tay-tireur-d-elite": {
     "statut": "a_relire",
-    "empreinte": "35626a0a",
-    "question": "« +1 pour chaque pion ou Empereur traversé » : interprétation retenue : son attaque inflige +1 dégât par pion ou Empereur que la ligne de tir traverse avant sa cible (grâce à Rayon X), alliés et adverses compris. Est-ce bien cela ?",
+    "empreinte": "94905a23",
+    "question": "« +1 dégât par pion ou Empereur adverse qu'elle traverse » : interprétation retenue : son attaque inflige +1 dégât par pion ou Empereur adverse que la ligne de tir traverse avant sa cible (grâce à Rayon X) ; les alliés traversés ne comptent pas. Est-ce bien cela ?",
     "mots_cles": [
       "Rayon X"
     ],
@@ -1291,7 +1301,8 @@
         "effets": [
           {
             "brique": "bonus_traverse",
-            "valeur": 1
+            "valeur": 1,
+            "camp": "adverse"
           }
         ]
       }

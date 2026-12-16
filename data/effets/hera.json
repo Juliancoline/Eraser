@@ -212,7 +212,7 @@
   },
   "hera-saignee": {
     "statut": "a_relire",
-    "empreinte": "5263eb67",
+    "empreinte": "b90d8c1e",
     "mots_cles": [],
     "capacites": [
       {
@@ -222,7 +222,7 @@
             "brique": "infliger",
             "cible": {
               "qui": "choix",
-              "objet": "pion_ou_empereur",
+              "objet": "pion",
               "camp": "tous"
             },
             "valeur": 2
@@ -240,7 +240,7 @@
         ]
       }
     ],
-    "question": "La cible est-elle libre ? Interprétation retenue : n'importe quel pion ou Empereur, allié ou adverse (Corrompus compris) ; la case n'est infectée que si la cible meurt de ces dégâts,."
+    "question": "La cible est-elle libre ? Interprétation retenue : n'importe quel pion, allié ou adverse (Corrompus compris), pas un Empereur ; la case n'est infectée que si la cible meurt de ces dégâts."
   },
   "hera-fievre": {
     "statut": "a_relire",
@@ -264,8 +264,8 @@
     ]
   },
   "hera-rite-de-vigueur": {
-    "statut": "traduite",
-    "empreinte": "0bab0b7b",
+    "statut": "a_relire",
+    "empreinte": "6cb3a0d6",
     "mots_cles": [],
     "capacites": [
       {
@@ -278,19 +278,12 @@
               "objet": "pion_ou_empereur",
               "camp": "allie"
             },
-            "mot_cle": "Rapide"
-          },
-          {
-            "brique": "donner_mot_cle",
-            "cible": {
-              "qui": "cible_precedente",
-              "objet": "pion_ou_empereur"
-            },
-            "mot_cle": "Riposte"
+            "mot_cle": "Enragé"
           }
         ]
       }
-    ]
+    ],
+    "question": "Enragé ne compte que dans le mode Beta test (un pion arrivé ce tour peut attaquer les Empereurs) : sur un pion déjà en jeu depuis un tour, ou sur un Empereur, il ne change rien. Le gardez-vous tel quel ?"
   },
   "hera-elixir-de-corruption": {
     "statut": "traduite",
@@ -850,9 +843,9 @@
     "reponse": "Non, il faut choisir un empereur et un empereur adverse. Tu peux bluffer."
   },
   "hera-marionnettes-de-chair": {
-    "statut": "traduite",
-    "empreinte": "51336b4e",
-    "question": "Les pions immobiles et les pions bâtiments avancent-ils aussi ?",
+    "statut": "a_relire",
+    "empreinte": "deadc22e",
+    "question": "« Un pion arrêté par un autre pion échange de place avec lui » : interprétation retenue : un de vos pions qui bute sur un pion (allié ou adverse non Ancré, d'une seule case) échange de place avec lui, puis continue d'avancer s'il lui reste des cases (il peut en échanger plusieurs). Arrêté par le bord ou une case détruite, il s'arrête. Le pion échangé recule sans subir de dégâts. Est-ce bien cela ?",
     "mots_cles": [],
     "capacites": [
       {
@@ -866,10 +859,11 @@
               "camp": "allie"
             },
             "cases": 3,
-            "immobiles": true
+            "immobiles": true,
+            "echanger_bloque": true
           }
         ],
-        "note": "Réponse de Julian : tous vos pions, même immobiles (pions bâtiments compris), avancent de 3 cases et s'arrêtent au premier obstacle. Les Empereurs ne sont pas des pions : ils ne bougent pas."
+        "note": "Réponse de Julian : tous vos pions, même immobiles (pions bâtiments compris), avancent de 3 cases. Depuis le 16/12/2026, un pion arrêté par un autre pion échange de place avec lui (echanger_bloque). Les Empereurs ne sont pas des pions : ils ne bougent pas."
       }
     ],
     "reponse": "Tous vos pions, même immobiles (pions bâtiments compris), avancent de 3 cases et s'arrêtent au premier obstacle. L'ancien effet (jouer les déplacements adverses) disparaît."
@@ -1149,7 +1143,7 @@
   },
   "hera-grande-peste": {
     "statut": "traduite",
-    "empreinte": "c0cb510d",
+    "empreinte": "37737c49",
     "mots_cles": [],
     "capacites": [
       {
@@ -1159,10 +1153,10 @@
             "brique": "infliger",
             "cible": {
               "qui": "tous",
-              "objet": "pion_ou_empereur",
+              "objet": "pion",
               "camp": "tous"
             },
-            "valeur": 4
+            "valeur": 8
           }
         ]
       }
@@ -1188,7 +1182,7 @@
   },
   "hera-eveil-des-pierres": {
     "statut": "effet_special",
-    "empreinte": "d29dba12",
+    "empreinte": "1ad98b59",
     "question": "Modification de Julian du 12/12/2026 : le texte ne dit plus « ils avancent de 2 cases ». Interprétation retenue, inchangée : chaque bâtiment entre sur le plateau dans sa colonne, en rangée 2 (rangée 1 si la 2 est occupée ; il reste dans sa rangée de bâtiments si la 1 l'est aussi). Ou doivent-ils arriver ailleurs (rangée 1, case au choix) ?",
     "mots_cles": [],
     "capacites": [
@@ -1198,7 +1192,7 @@
           {
             "brique": "special",
             "gestionnaire": "hera-eveil-des-pierres",
-            "resume": "Tous vos bâtiments deviennent des pions bâtiments sur le plateau, dans leur colonne : leur ATK devient égale à leurs PV, ils gardent production et actif et se déplacent de 2 H V, portée 1 H V."
+            "resume": "Tous vos bâtiments deviennent des pions bâtiments sur le plateau, dans leur colonne : leur ATK devient égale à leurs PV, ils gardent production et actif et se déplacent de 2 V, portée 1 V."
           }
         ]
       }

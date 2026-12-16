@@ -495,7 +495,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : attirez ou repoussez de 2 cases un pion de la colonne de ce bâtiment.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : attirez ou repoussez de 2 cases un pion ou Empereur de la colonne de ce bâtiment.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -831,7 +831,7 @@
   },
   {
     "id": "renanda-dereglement",
-    "nom": "Dérèglement",
+    "nom": "Explosif",
     "deck": "Renanda",
     "rarete": "Rare",
     "categorie": "Sort",
@@ -844,7 +844,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Échangez votre main avec celle de votre adversaire.",
+    "effet": "Infligez 1 dégât à tous les pions et Empereurs.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1262,35 +1262,6 @@
     "note": "Coup de grâce (OTK). À tester en priorité."
   },
   {
-    "id": "renanda-savoir-multiple",
-    "nom": "Polythéiste",
-    "deck": "Renanda",
-    "rarete": "Épique",
-    "categorie": "Sort",
-    "cout_dollars": 0,
-    "cout_faveurs": {
-      "filitus": 1,
-      "khim_tay": 1,
-      "renanda": 1
-    },
-    "cout_faveurs_texte": "2 Ren + 2 Fil + 2 Khim",
-    "atk": null,
-    "pv": null,
-    "deplacement": null,
-    "portee": null,
-    "effet": "Piochez 1 carte de chaque divinité de votre deck.",
-    "types": [],
-    "archetype": null,
-    "decks": [
-      "Renanda",
-      "Khim Tay",
-      "Filitus"
-    ],
-    "exemplaires": 1,
-    "statut": "Repris",
-    "note": null
-  },
-  {
     "id": "renanda-grande-maree",
     "nom": "Grande marée",
     "deck": "Renanda",
@@ -1438,7 +1409,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : payez 3 PO pour que vos pions Automate gagnent +1 ATK.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : payez 2 PO pour que vos pions Automate gagnent +1 ATK.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1452,7 +1423,7 @@
     "id": "renanda-champ-de-mines",
     "nom": "Champ de mines",
     "deck": "Renanda",
-    "rarete": "Commun",
+    "rarete": "Rare",
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
@@ -1670,5 +1641,30 @@
     "exemplaires": 2,
     "statut": "Complété",
     "note": "Archétype Berserker (case vide de ta feuille)."
+  },
+  {
+    "id": "renanda-abordage-2",
+    "nom": "Abordage",
+    "deck": "Renanda",
+    "rarete": "Épique",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 6
+    },
+    "cout_faveurs_texte": "",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Tous vos pions gagnent +3 déplacement.",
+    "types": [],
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": "",
+    "archetype": null
   }
 ]

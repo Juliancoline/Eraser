@@ -227,7 +227,7 @@ describe('Cartes universelles', () => {
     expect(pion(e2, faux.uid)!.pv).toBe(5);
   });
 
-  it('universelles-caserne : produit 1 / 2 / 3 PO au début du tour ; actif, invoquez 1 jeton Milicien sur votre zone de déploiement', () => {
+  it('universelles-caserne : 3 PO, produit 1 / 2 / 3 PO au début du tour ; actif, invoquez 1 jeton Guerrier (ex-Milicien, 4/3) sur votre zone de déploiement', () => {
     // Production au niveau 2 : +1 PO de gain du tour, +2 PO de la Caserne.
     let e = positionVide('actifs');
     e.joueurActif = 1;
@@ -247,7 +247,7 @@ describe('Cartes universelles', () => {
     expect(apres.decision?.options).toHaveLength(16);
     apres = jouer(apres, { type: 'choisir', joueur: 0, option: option(apres, { case: { x: 5, y: 1 } }) });
     const milicien = apres.pions.find((p) => p.modele === 'jeton-milicien')!;
-    expect(milicien).toMatchObject({ x: 5, y: 1, proprietaire: 0, atk: 3, pv: 3, carte: null });
+    expect(milicien).toMatchObject({ x: 5, y: 1, proprietaire: 0, atk: 4, pv: 3, carte: null });
     expect(apres.joueurs[0].dollars).toBe(0);
     expect(raisonNePeutPasActiver(apres, caserne.uid)).not.toBeNull(); // une fois par tour
 

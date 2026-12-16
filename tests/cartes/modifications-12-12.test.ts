@@ -39,8 +39,8 @@ function avancer(e: Etat, phase: Phase, joueur: IdJoueur): Etat {
 /** Deck neutre (des pions communs témoins) pour qu'une pioche ne tombe sur rien de particulier. */
 const neutre = (n: number) => Array.from({ length: n }, () => 'universelles-mercenaire');
 
-describe('Pioche et Voyance en mode « un deck par joueur » (règle du 12/12/2026)', () => {
-  it('Voyance : la pioche du tour se fait parmi 3 cartes, 4 avec deux sources de Voyance ; les autres passent sous le deck', () => {
+describe('Pioche et Voyance en mode « un deck par joueur » (règles du 12/12/2026 et du 16/12/2026)', () => {
+  it('Voyance : la pioche du tour se fait parmi 3 cartes, 4 avec deux sources de Voyance ; les autres vont au cimetière', () => {
     let e = positionConstruite('pioche');
     expect(cartesAPiocher(e, 0)).toBe(1);
     poser(e, 'khim-tay-oracle-de-l-empire', 0, 0, 1); // Voyance
@@ -52,21 +52,32 @@ describe('Pioche et Voyance en mode « un deck par joueur » (règle du 12/12/20
     expect(e.pioche!.cartes.map((c) => c.modele)).toEqual(['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-archer', 'khim-tay-mur']);
     e = jouer(e, { type: 'garder_carte', joueur: 0, index: 2 });
     expect(mainDe(e, 0)).toEqual(['khim-tay-archer']);
-    expect(deckDe(e, 0)).toEqual(['hera-guerrier', 'hera-archer', 'khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-mur']);
+    // Depuis le 16/12/2026 (option voyanceCimetiere), les cartes regardées qu'on ne garde pas vont au cimetière.
+    expect(deckDe(e, 0)).toEqual(['hera-guerrier', 'hera-archer']);
+    expect(e.joueurs[0].cimetiere.map((c) => c.modele)).toEqual(['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-mur']);
+    // Sans l'option (parties d'avant) : elles passent sous le deck.
+    let f = positionConstruite('pioche', { voyanceCimetiere: false });
+    poser(f, 'khim-tay-oracle-de-l-empire', 0, 0, 1);
+    fixerDeck(f, 0, ['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-archer', 'hera-guerrier']);
+    f = jouer(f, { type: 'piocher', joueur: 0 }, { type: 'garder_carte', joueur: 0, index: 1 });
+    expect(deckDe(f, 0)).toEqual(['hera-guerrier', 'khim-tay-chevalier', 'khim-tay-archer']);
+    expect(f.joueurs[0].cimetiere).toEqual([]);
   });
 
-  it('Voyance s\'applique aussi à chaque carte piochée par un effet (Moisson : 2 choix parmi 3)', () => {
+  it('Voyance ne s\'applique plus aux cartes piochées par un effet (Moisson : les 2 cartes du dessus, règle du 16/12/2026)', () => {
     let e = positionConstruite('jeu');
     poser(e, 'khim-tay-oracle-de-l-empire', 0, 0, 1);
     fixerDeck(e, 0, ['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-archer', 'khim-tay-mur', 'hera-guerrier']);
     e = jouerCarte(e, 'khim-tay-presage');
-    expect(e.decision!.options.map((o) => ('carte' in o ? o.carte.modele : ''))).toEqual(['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-archer']);
-    e = choisir(e, option(e, { carte: 'khim-tay-guerrier' }));
-    // Deuxième carte : le chevalier et l'archer sont passés sous le deck.
-    expect(e.decision!.options.map((o) => ('carte' in o ? o.carte.modele : ''))).toEqual(['khim-tay-mur', 'hera-guerrier', 'khim-tay-chevalier']);
-    e = choisir(e, option(e, { carte: 'hera-guerrier' }));
-    expect(mainDe(e, 0)).toEqual(['khim-tay-guerrier', 'hera-guerrier']);
-    expect(deckDe(e, 0)).toEqual(['khim-tay-archer', 'khim-tay-mur', 'khim-tay-chevalier']);
+    expect(e.decision).toBeNull();
+    expect(mainDe(e, 0)).toEqual(['khim-tay-chevalier', 'khim-tay-guerrier']);
+    expect(deckDe(e, 0)).toEqual(['khim-tay-archer', 'khim-tay-mur', 'hera-guerrier']);
+    // Sans l'option voyanceCimetiere (parties d'avant) : chaque carte se choisit parmi 3.
+    let f = positionConstruite('jeu', { voyanceCimetiere: false });
+    poser(f, 'khim-tay-oracle-de-l-empire', 0, 0, 1);
+    fixerDeck(f, 0, ['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-archer', 'khim-tay-mur', 'hera-guerrier']);
+    f = jouerCarte(f, 'khim-tay-presage');
+    expect(f.decision!.options.map((o) => ('carte' in o ? o.carte.modele : ''))).toEqual(['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-archer']);
   });
 });
 
@@ -89,16 +100,14 @@ describe('Pioches : la carte du dessus de son deck', () => {
     expect(pion(e, loup.uid)!.atk).toBe(loup.atk + 1);
   });
 
-  it('khim-tay-tisseuse-de-toile (Umis Grise) : Voyance ; actif, piochez 2 cartes, chacune parmi 3 grâce à sa Voyance', () => {
+  it('khim-tay-tisseuse-de-toile (Umis Grise) : Voyance ; actif, piochez 2 cartes (les 2 du dessus : la Voyance ne joue qu\'à la pioche du tour)', () => {
     let e = positionConstruite('actifs');
     const umis = poser(e, 'khim-tay-tisseuse-de-toile', 0, 2, 1);
     expect(modele('khim-tay-tisseuse-de-toile').coutFaveurs).toEqual({ khim_tay: 2, renanda: 2 });
     fixerDeck(e, 0, ['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-archer', 'khim-tay-mur']);
     fixerDeck(e, 1, ['hera-guerrier']);
     e = activer(e, umis.uid);
-    e = choisir(e, option(e, { carte: 'khim-tay-archer' }));
-    e = choisir(e, option(e, { carte: 'khim-tay-mur' }));
-    expect(mainDe(e, 0)).toEqual(['khim-tay-archer', 'khim-tay-mur']);
+    expect(mainDe(e, 0)).toEqual(['khim-tay-chevalier', 'khim-tay-guerrier']);
     expect(mainDe(e, 1)).toEqual([]); // l'adversaire ne pioche plus
   });
 
@@ -245,13 +254,13 @@ describe('Cartes qui cherchent dans le deck', () => {
     expect(mainDe(e, 0)).toEqual(['khim-tay-temple-de-khim-tay']);
   });
 
-  it('filitus-maison-des-batisseurs (Belleville) : produit des PO ; actif, payez 1 PO pour piocher le premier bâtiment de votre deck', () => {
+  it('filitus-maison-des-batisseurs (Belleville) : produit des PO ; actif, payez 2 PO pour piocher le premier bâtiment de votre deck', () => {
     let e = positionConstruite('actifs');
     const b = poserBatiment(e, 'filitus-maison-des-batisseurs', 0, 2);
     fixerDeck(e, 0, ['filitus-chevalier', 'filitus-puits-benit']);
-    e.joueurs[0].dollars = 0;
-    expect(raisonNePeutPasActiver(e, b.uid, 0)).toBe('Ressources insuffisantes.');
     e.joueurs[0].dollars = 1;
+    expect(raisonNePeutPasActiver(e, b.uid, 0)).toBe('Ressources insuffisantes.');
+    e.joueurs[0].dollars = 2;
     e = activer(e, b.uid);
     expect(e.joueurs[0].dollars).toBe(0);
     expect(mainDe(e, 0)).toEqual(['filitus-puits-benit']);

@@ -62,8 +62,9 @@ describe('Archétypes', () => {
 
   it("plus d'exception de déplacement : les seuls pions hors gabarit sont ceux signalés à Julian le 16/12/2026 au soir", () => {
     // Signalés à Julian le 16/12/2026 au soir : les jetons Être du néant et Dryade (sans archétype), le Trébuchet (portée
-    // 7-9 H V, l'Engin de siège tire en 7-9 V) et le Bélier (Engin de siège et Bélier). Cette liste ne doit que raccourcir.
-    const signales = new Set(['jeton-engeance', 'jeton-dryade', 'filitus-trebuchet', 'universelles-belier-de-siege']);
+    // 7-9 H V, l'Engin de siège tire en 7-9 V) et le Bélier (Engin de siège et Bélier). Le 16/12/2026 (quatrième report) :
+    // Dalpha, Occultiste qui se déplace en 1 D (l'Occultiste en 1 H V). Cette liste ne doit que raccourcir.
+    const signales = new Set(['jeton-engeance', 'jeton-dryade', 'filitus-trebuchet', 'universelles-belier-de-siege', 'khim-tay-dalpha-enfant-de-la-destruction']);
     const hors: string[] = [];
     for (const f of readdirSync('data/cartes').filter((n) => n.endsWith('.json') && n !== 'empereurs.json')) {
       for (const c of JSON.parse(readFileSync(`data/cartes/${f}`, 'utf8')) as { id: string; categorie?: string; types?: string[] }[]) {
