@@ -420,6 +420,14 @@ export interface OptionsRegles {
    */
   malInvocationEmpereurs?: boolean;
   /**
+   * Le mal de l'invocation ne protège un Empereur que dans la moitié du plateau de son joueur (mode Beta test, demande
+   * de Julian du 16/12/2026 : « un Empereur ne doit pas pouvoir rester dans la zone de l'adversaire sans que rien ne se
+   * passe ») : un Empereur qui a une case hors de sa moitié (rangée du milieu d'un plateau de 9 comprise) peut être
+   * attaqué par un pion arrivé ce tour, comme si ce pion était Enragé. Absent des parties d'avant : il est protégé
+   * partout.
+   */
+  malInvocationMoitie?: boolean;
+  /**
    * Poussée bloquée (demande de Julian du 14/12/2026, data/lexique.json, entrée « deplacement-force ») : un pion
    * repoussé qui ne peut pas parcourir toutes ses cases subit `parCase` dégâts par case non parcourue ; le pion qui le
    * bloque, s'il y en a un, en subit autant moins `reductionDerriere`. Absent des parties d'avant : pas de dégâts.

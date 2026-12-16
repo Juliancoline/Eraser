@@ -6,7 +6,9 @@
     "actifsPionsParTour": null,
     "actifsBatimentsParTour": null,
     "rangeesPlateau": 9,
-    "malInvocationEmpereurs": true
+    "malInvocationEmpereurs": true,
+    "malInvocationMoitie": true,
+    "rangeesPionsBatiments": 5
   },
   "changements": [
     {
@@ -19,7 +21,11 @@
     },
     {
       "titre": "Mal de l'invocation contre les Empereurs",
-      "texte": "Un pion arrivé en jeu ce tour (posé, invoqué, copié ou passé sous votre contrôle) peut se déplacer et attaquer les pions et les bâtiments, mais pas les Empereurs : il ne peut pas en viser un, et les éclats de son Explosif les épargnent. Dès votre tour suivant, il les attaque normalement. Ses effets écrits (« à son arrivée »…) s'appliquent comme d'habitude. Un pion Enragé peut attaquer un Empereur dès son arrivée."
+      "texte": "Un pion arrivé en jeu ce tour (posé, invoqué, copié ou passé sous votre contrôle) peut se déplacer et attaquer les pions et les bâtiments, mais pas les Empereurs qui sont dans leur moitié du plateau : il ne peut pas en viser un, et les éclats de son Explosif les épargnent. Un Empereur qui sort de sa moitié (rangée du milieu comprise) n'est plus protégé : un pion arrivé ce tour peut l'attaquer, comme s'il était Enragé. Dès votre tour suivant, le pion attaque tous les Empereurs normalement. Ses effets écrits (« à son arrivée »…) s'appliquent comme d'habitude. Un pion Enragé peut attaquer un Empereur dès son arrivée."
+    },
+    {
+      "titre": "Pions bâtiments jusqu'à la rangée du milieu",
+      "texte": "Un pion bâtiment (Muraille, Tour, Arbre, Tombe…) se pose sur n'importe quelle case libre de vos 5 premières rangées : la rangée du milieu, commune aux deux camps, en fait partie, et les deux joueurs peuvent y en poser."
     }
   ]
 }

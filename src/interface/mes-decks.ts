@@ -218,9 +218,9 @@ export async function copierDepart(idDepart: string): Promise<DeckJoueur> {
 }
 
 /** La liste d'un deck en lecture (choix du deck d'une partie) : son Empereur, son état, le nombre de chaque nature et ses cartes. */
-export function listeEnLecture(l: ListeDeck): string {
+export function listeEnLecture(l: ListeDeck, libre = false): string {
   return `${empereurDuDeck(l)}
-    <div class="md-statut">${statutDeck(l)}</div>
+    <div class="md-statut">${statutDeck(l, libre)}</div>
     ${comptesNatures(l)}
     <ul class="md-liste lecture">${lignesDe(l, false) || '<li class="md-liste-vide meta">Ce deck est vide.</li>'}</ul>`;
 }
@@ -399,8 +399,9 @@ function libelleEnregistrement(): string {
   }
 }
 
-function statutDeck(l: ListeDeck): string {
-  const e = etatDeck(l, collectionChargee()?.cartes ?? null);
+/** libre : sans regarder la collection (le deck de l'Ordinateur). */
+function statutDeck(l: ListeDeck, libre = false): string {
+  const e = etatDeck(l, libre ? null : collectionChargee()?.cartes ?? null);
   return `<span class="md-total${e.total === TAILLE_DECK ? ' plein' : ''}">${e.total}/${TAILLE_DECK}</span>
     <span class="md-jouable${e.jouable ? ' oui' : ''}">${e.jouable ? 'Jouable' : `Grisé : ${echapper(e.raison ?? '')}`}</span>`;
 }

@@ -31,6 +31,7 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   // Plateau de 8 rangées ; le mode Beta test en essaie 9 (data/beta-test.json, demande de Julian du 14/12/2026).
   rangeesPlateau: 8,
   malInvocationEmpereurs: false,
+  malInvocationMoitie: false,
   // Poussée bloquée (demande de Julian du 14/12/2026) : valeurs de data/lexique.json, entrée « deplacement-force ».
   degatsPoussee: {
     parCase: valeurEffet('deplacement-force', 'degats_par_case', 1),

@@ -33,7 +33,7 @@ import { iconeDivinite, iconeQuete, MARQUE_FLEUR, MARQUE_INFECTION, MARQUE_PIEGE
 import { actualiserBoutique, actualiserParties, demarrerComptes, sessionPerdue } from './compte.ts';
 import { ecusTexte, toucheBoutique } from './boutique.ts';
 import { allerA, apresRenduEcran, clicEcran, jouerSeulBeta, titresBeta, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran, soumissionEcran } from './ecrans.ts';
-import type { ContexteEcrans, DonneesFin, DonneesSalon } from './ecrans.ts';
+import type { ContexteEcrans, DonneesFin, DonneesSalon, Ecran } from './ecrans.ts';
 import { MODE_BETA } from '../moteur/beta.ts';
 import { reglages, regler } from './options.ts';
 import { contexteAudio, jouerSonPaquet, paquetQuiExplose } from './paquet.ts';
@@ -1102,9 +1102,38 @@ function versEcran(x: number, y: number): { ligne: number; colonne: number } {
 
 // ---------------------------------------------------------------- rendu
 
+/**
+ * Le rendu réécrit toute la page : sans précaution, chaque clic ramenait en haut les zones qui défilent (demande de
+ * Julian du 16/12/2026 : « dès qu'on sélectionne quelque chose, la fenêtre remonte toute seule »). On note la position
+ * de chaque zone défilée, repérée par son chemin de classes depuis la racine, et on la rend après le rendu, si l'écran
+ * est le même.
+ */
+function cheminDe(el: Element, racine: Element): string {
+  const morceaux: string[] = [];
+  for (let n: Element | null = el; n && n !== racine; n = n.parentElement) {
+    const nom = `${n.tagName}.${[...n.classList].filter((c) => c !== 'entree' && c !== 'vu').sort().join('.')}`;
+    const freres = n.parentElement ? [...n.parentElement.children].filter((f) => f.tagName === n!.tagName && f.className === n!.className) : [];
+    morceaux.push(`${nom}#${Math.max(0, freres.indexOf(n))}`);
+  }
+  return morceaux.reverse().join('>');
+}
+function avecDefilement(racine: HTMLElement, rendu: () => void): void {
+  const ecranAvant = racine.firstElementChild?.className.replace(/\bentree\b/, '').trim() ?? '';
+  const positions = new Map<string, [number, number]>();
+  for (const el of racine.querySelectorAll<HTMLElement>('*')) {
+    if (el.scrollTop > 0 || el.scrollLeft > 0) positions.set(cheminDe(el, racine), [el.scrollTop, el.scrollLeft]);
+  }
+  rendu();
+  if (!positions.size || (racine.firstElementChild?.className.replace(/\bentree\b/, '').trim() ?? '') !== ecranAvant) return;
+  for (const el of racine.querySelectorAll<HTMLElement>('*')) {
+    const p = positions.get(cheminDe(el, racine));
+    if (p) { el.scrollTop = p[0]; el.scrollLeft = p[1]; }
+  }
+}
+
 function rendre(): void {
   if (!session) {
-    app.innerHTML = rendreEcran(contexteEcrans());
+    avecDefilement(app, () => { app.innerHTML = rendreEcran(contexteEcrans()); });
     apresRenduEcran(app);
     return;
   }
@@ -1120,7 +1149,7 @@ function rendre(): void {
   if (salonOuvert && !session.local) {
     if (v.nombreActions > 0 || v.resultat) salonOuvert = false;
     else {
-      app.innerHTML = rendreSalon(donneesSalon(v));
+      avecDefilement(app, () => { app.innerHTML = rendreSalon(donneesSalon(v)); });
       apresRenduEcran(app);
       return;
     }
@@ -1802,7 +1831,20 @@ function donneesFin(v: Vue): DonneesFin {
     gain: neutre ? null : gainDe(session!.code),
     // L'Empereur barré est celui du camp vaincu, dans sa matière (les deux pour une partie nulle).
     vaincus: r.vainqueur === null ? [matiere(0), matiere(1)] : [matiere(autre(r.vainqueur))],
+    decks: decksDeLaPartie(v),
+    changerDeck: session!.local ? 'jouer-seul' : moi === null ? null : message?.ordinateur ? 'ordinateur' : message?.trouvee ? 'trouver' : null,
   };
+}
+
+/** « Vous : La Garde des Hommes — Ordinateur (Normal) : Le Bosquet sacré » : les deux decks, révélés à la fin de la partie. */
+function decksDeLaPartie(v: Vue): string | null {
+  const decks = v.options.decksConstruits;
+  if (!decks) return null;
+  const moi = session!.joueur;
+  const qui = (j: IdJoueur) => session!.local ? `Joueur ${j + 1}` : j === moi ? 'Vous' : pseudoDe(j) ?? (moi === null ? `Joueur ${j + 1}` : 'Adversaire');
+  const nom = (j: IdJoueur) => `${qui(j)} : ${decks[j]?.nom || 'deck inconnu'}`;
+  const [a, b]: [IdJoueur, IdJoueur] = moi === 1 ? [1, 0] : [0, 1];
+  return `${nom(a)} — ${nom(b)}`;
 }
 
 function rendreSurcouche(v: Vue): string {
@@ -1981,7 +2023,9 @@ function rendreDetail(v: Vue): string {
       }
       // Mal de l'invocation (mode Beta test) : arrivé ce tour, il n'attaque pas encore les Empereurs.
       const reelPion = e.pions.find((x) => x.uid === p.uid);
-      const mal = reelPion && reelPion.proprietaire === v.joueurActif && malInvocation(e, reelPion) ? '<p class="meta mal-invocation">Arrivé ce tour : il peut attaquer les pions et les bâtiments, pas encore les Empereurs (Beta test).</p>' : '';
+      const mal = reelPion && reelPion.proprietaire === v.joueurActif && malInvocation(e, reelPion) ? `<p class="meta mal-invocation">${e.options.malInvocationMoitie
+        ? 'Arrivé ce tour : il peut attaquer les pions, les bâtiments et les Empereurs sortis de leur moitié du plateau, pas encore les autres Empereurs (Beta test).'
+        : 'Arrivé ce tour : il peut attaquer les pions et les bâtiments, pas encore les Empereurs (Beta test).'}</p>` : '';
       sous = `<p class="origine"><strong>${nomCamp(p.proprietaire)}</strong> · case ${nomCase(p)}${p.empereur ? ` · ${p.empereur === 'inconnu' ? 'vrai ou faux ?' : p.empereur === 'vrai' ? 'vrai Empereur' : 'Faux-Empereur'}` : ''}</p>
         ${mal}${boutonsActifs(v, p.uid, m)}${raison ? `<p class="meta">${echapper(raison)}</p>` : ''}${rendreModificateurs(v, { pion: p.uid })}
         ${p.passager ? `<p>Abrite : <button class="bouton petit" data-action="pion" data-uid="${p.passager.uid}">${echapper(p.passager.nom)}</button></p>` : ''}
@@ -2646,6 +2690,14 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
     case 'annuler-local': return annulerLocal();
     case 'menu-en-ligne': quitterPartie(); notifier('Vous avez quitté la partie ; vous pourrez la reprendre avec son code.'); return;
     case 'quitter-local': return quitterPartie();
+    case 'changer-deck': {
+      // Fin de partie (16/12/2026) : retour au choix des decks du même mode, pour enchaîner une autre affiche.
+      if (session?.local && message?.vue.resultat) ecrireSeul(null, true);
+      quitterPartie();
+      allerA((d.ecran ?? 'menu') as Ecran);
+      rendre();
+      return;
+    }
     case 'menu-principal':
     case 'nouvelle':
       if (session?.local && message?.vue.resultat) ecrireSeul(null, true);

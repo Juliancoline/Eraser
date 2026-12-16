@@ -93,6 +93,25 @@ export class DecksJoueurs {
     await this.collections.verifierDeck(compteId, deck);
     return deck;
   }
+
+  /**
+   * Le deck de l'Ordinateur, choisi par le joueur pour tester une affiche (demande de Julian du 16/12/2026) : un deck de
+   * départ ({depart}) ou un des decks du joueur ({mien}, 40 cartes et un Empereur), sans vérifier la collection (ce
+   * n'est pas le joueur qui le joue). Rien, ou « aleatoire » : undefined, l'Ordinateur tire un deck de départ au hasard.
+   */
+  async pourOrdinateur(compteId: number, brut: unknown): Promise<DeckConstruit | undefined> {
+    if (brut === undefined || brut === null || brut === 'aleatoire') return undefined;
+    const choix = (typeof brut === 'object' ? brut : {}) as { mien?: unknown; depart?: unknown };
+    if (choix.mien !== undefined) {
+      const l = (await this.lister(compteId)).find((d) => d.id === Number(choix.mien));
+      if (!l) throw new ErreurAcces(404, 'Le deck de l\'ordinateur n\'existe plus.');
+      const etat = etatDeck(l, null);
+      if (!etat.jouable) throw new ErreurAcces(400, `L'ordinateur ne peut pas jouer « ${l.nom} » : ${etat.raison}.`, 'deck_incomplet');
+      return deckDeListe(l, `mien:${l.id}`);
+    }
+    if (typeof choix.depart !== 'string' || !DECKS_DEPART.some((d) => d.id === choix.depart)) throw new ErreurAcces(400, 'Deck de l\'ordinateur inconnu.');
+    return { ...deckDepart(choix.depart), ref: `depart:${choix.depart}` };
+  }
 }
 
 /** Taille d'une sauvegarde : une longue partie fait quelques centaines de kilo-octets. */

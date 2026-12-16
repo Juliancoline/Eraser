@@ -13,7 +13,7 @@ import { ajusterTextes, echapper } from './carte.ts';
 import {
   iconeDivinite, iconeMotCle, imageDeFond, installerDessins, jetonPion, logoSvg, MOTS_CLES, PARCHEMIN_CLAIR, PLATEAU, plateauSvg,
 } from './dessin.ts';
-import { clicChoixDeck, decksSeul, selecteurDeck } from './choix-deck.ts';
+import { afficheDecks, clicChoixDeck, decksSeul, selecteurDeck } from './choix-deck.ts';
 import type { ChoixDeck } from './choix-deck.ts';
 import { chapitresLivret, REGLES_MOTS_CLES } from './livret.ts';
 import type { BlocLivret } from './livret.ts';
@@ -84,6 +84,10 @@ export interface DonneesFin {
   revanche: boolean;
   /** Écus gagnés par la partie en ligne (étape 6) : « +80 écus : victoire… », ou null tant qu'on ne le sait pas. */
   gain?: string | null;
+  /** Les deux decks de la partie, rédigés par main.ts (« Vous : La Garde des Hommes — Ordinateur (Normal) : Le Bosquet sacré »). */
+  decks?: string | null;
+  /** « Changer de deck » mène à cet écran de choix (« Jouer seul », « Jouer contre l'ordinateur », « Trouver un adversaire »). */
+  changerDeck?: Ecran | null;
 }
 
 // ---------------------------------------------------------------- état des écrans
@@ -250,10 +254,8 @@ function ecranJouerSeul(ctx: ContexteEcrans): string {
     ${titreCentre('Jouer seul')}
     <section class="plaque ecran-panneau seul-panneau">
       <p class="seul-intro">Une seule personne joue les deux camps dans la même fenêtre, pour essayer les cartes et leurs interactions. Le bac à sable est toujours actif : poser n'importe quelle carte, se donner des ressources, annuler un coup.</p>
-      <h2 class="sur-titre">Deck du joueur 1 (ivoire)</h2>
-      ${selecteurDeck({ cle: 'seul-0', actuel: decksSeul()[0] })}
-      <h2 class="sur-titre">Deck du joueur 2 (ébène)</h2>
-      ${selecteurDeck({ cle: 'seul-1', actuel: decksSeul()[1] })}
+      ${afficheDecks([{ cle: 'seul-0', titre: 'Joueur 1 (ivoire)', choix: decksSeul()[0] }, { cle: 'seul-1', titre: 'Joueur 2 (ébène)', choix: decksSeul()[1] }], coteSeul, 'seul-cote')}
+      ${selecteurDeck({ cle: coteSeul ? 'seul-1' : 'seul-0', actuel: decksSeul()[coteSeul] })}
       <div class="salon-reglage seul-beta">
         <span class="salon-reglage-texte"><span class="sur-titre">${echapper(MODE_BETA.nom)}</span><span class="meta">Jouer avec les règles à l'essai : ${echapper(titresBeta())}.</span></span>
         ${bascule(seulBeta, MODE_BETA.nom, 'seul-beta')}
@@ -278,6 +280,8 @@ function ecranJouerSeul(ctx: ContexteEcrans): string {
  * L'écran dit ce qui change (data/beta-test.json) et mène aux trois façons de jouer, le mode déjà choisi.
  */
 let seulBeta = false;
+/** « Jouer seul » : le côté de l'affiche dont le sélecteur est ouvert (0 : joueur 1, 1 : joueur 2). */
+let coteSeul: 0 | 1 = 0;
 
 /** « Jouer seul » avec les règles du mode Beta test (interrupteur de l'écran ; lu par main.ts, action « local »). */
 export const jouerSeulBeta = (): boolean => seulBeta;
@@ -500,9 +504,11 @@ export function rendreFinDePartie(d: DonneesFin): string {
     <h2 class="fin-titre${d.titre.length > 14 ? ' long' : ''}" id="fin-titre">${echapper(d.titre)}</h2>
     <p class="fin-texte">${echapper(d.texte)}</p>
     <dl class="plaque ecran-panneau fin-chiffres">${chiffres.map(([n, libelle]) => `<div><dt>${libelle}</dt><dd>${n}</dd></div>`).join('')}</dl>
+    ${d.decks ? `<p class="fin-decks">${echapper(d.decks)}</p>` : ''}
     ${d.gain ? `<p class="fin-gain">${echapper(d.gain)}</p>` : ''}
     <div class="fin-actions">
       ${plaqueBouton('Menu principal', 'menu-principal')}
+      ${d.changerDeck ? plaqueBouton('Changer de deck', 'changer-deck', { donnees: { ecran: d.changerDeck } }) : ''}
       ${d.revanche ? plaqueBouton('Revanche', 'revanche', { principal: true }) : ''}
     </div>
     <button type="button" class="bouton discret fin-voir" data-action="masquer-surcouche">Voir le plateau</button>
@@ -784,6 +790,7 @@ export function clicEcran(cible: HTMLElement, rerendre: () => void): boolean {
   switch (el.dataset.action) {
     case 'profil': if (el.dataset.pseudo) void ouvrirProfil(el.dataset.pseudo); return true;
     case 'seul-beta': seulBeta = !seulBeta; rerendre(); return true;
+    case 'seul-cote': coteSeul = el.dataset.cote === '1' ? 1 : 0; rerendre(); return true;
     case 'beta-seul': seulBeta = true; allerA('jouer-seul'); rerendre(); return true;
     case 'beta-trouver': choisirModeFile('beta'); allerA('trouver'); rerendre(); return true;
     case 'mes-decks': ouvrirMesDecks(); rerendre(); return true;

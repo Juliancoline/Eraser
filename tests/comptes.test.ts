@@ -794,6 +794,28 @@ describe('Contre l\'ordinateur', () => {
     expect((await a.n.appel(`/api/boutique/gain?partie=${code}`)).corps.gain).toBeNull();
   });
 
+  // Demande de Julian du 16/12/2026 : choisir le deck de l'Ordinateur pour tester une affiche, même sans en avoir les cartes.
+  it('le joueur choisit le deck de l\'Ordinateur (deck de départ ou un de ses decks), sans regarder sa collection', async () => {
+    const a = await compteConfirme('affiche', DECKS_DEPART[2]!.id);
+    const sien = DECKS_DEPART[6]!;
+    const r = await a.n.appel('/api/ordinateur', { deck: { depart: DECKS_DEPART[2]!.id }, niveau: 'facile', deckOrdinateur: { depart: sien.id } });
+    expect(r.statut).toBe(201);
+    expect(interne((r.corps as { code: string }).code).etat.options.decksConstruits![1]!.nom).toBe(sien.nom);
+    // « aleatoire » ou rien : un deck de départ au hasard ; un deck inconnu est refusé.
+    expect((await a.n.appel('/api/ordinateur', { deck: { depart: DECKS_DEPART[2]!.id }, niveau: 'facile', deckOrdinateur: 'aleatoire' })).statut).toBe(201);
+    expect((await a.n.appel('/api/ordinateur', { deck: { depart: DECKS_DEPART[2]!.id }, niveau: 'facile', deckOrdinateur: { depart: 'inconnu' } })).statut).toBe(400);
+    // Un de ses decks, même s'il n'en possède pas les cartes ; un deck incomplet est refusé.
+    const cartes = Object.fromEntries(sien.cartes.map((c) => [c.id, c.n]));
+    const complet = await a.n.appel('/api/decks', { nom: 'Pour l\'ordinateur', empereur: sien.empereur, cartes });
+    expect(complet.statut).toBe(201);
+    const id = (complet.corps as { id: number }).id;
+    const r2 = await a.n.appel('/api/ordinateur', { deck: { depart: DECKS_DEPART[2]!.id }, niveau: 'facile', deckOrdinateur: { mien: id } });
+    expect(r2.statut).toBe(201);
+    expect(interne((r2.corps as { code: string }).code).etat.options.decksConstruits![1]!.nom).toBe('Pour l\'ordinateur');
+    const vide = await a.n.appel('/api/decks', { nom: 'Vide', cartes: {} });
+    expect((await a.n.appel('/api/ordinateur', { deck: { depart: DECKS_DEPART[2]!.id }, niveau: 'facile', deckOrdinateur: { mien: (vide.corps as { id: number }).id } })).statut).toBe(400);
+  });
+
   it('l\'Ordinateur rejoue la partie rechargée là où c\'était à lui de jouer', async () => {
     const a = await compteConfirme('reprise', DECKS_DEPART[3]!.id);
     // Sans penseur, l'Ordinateur attend.

@@ -71,6 +71,20 @@ export function malInvocation(etat: Etat, p: Pion): boolean {
   return !!etat.options.malInvocationEmpereurs && !p.empereur && p.arriveTour === etat.tour && !aMotCle(p, 'Enragé');
 }
 
+/** Toutes les cases de ce pion sont dans la moitié du plateau de son joueur (la rangée du milieu d'un plateau de 9 n'en est pas). */
+export function dansSaMoitie(etat: Etat, q: Pion): boolean {
+  const h = hauteur(etat);
+  return casesDu(q).every((c) => (q.proprietaire === 0 ? c.y < Math.floor(h / 2) : c.y >= Math.ceil(h / 2)));
+}
+
+/**
+ * Le pion p, arrivé ce tour, ne peut pas atteindre cet Empereur q (mal de l'invocation). Avec malInvocationMoitie
+ * (Beta test, 16/12/2026), un Empereur sorti de sa moitié du plateau n'est plus protégé.
+ */
+export function empereurEpargne(etat: Etat, p: Pion, q: Pion): boolean {
+  return !!q.empereur && malInvocation(etat, p) && (!etat.options.malInvocationMoitie || dansSaMoitie(etat, q));
+}
+
 /** Un pion adverse Magnétique adjacent l'empêche de se déplacer. */
 export function estImmobilise(etat: Etat, p: Pion): boolean {
   return etat.pions.some((q) => q !== p && aMotCle(q, 'Magnétique')
@@ -219,7 +233,7 @@ export function blesseUnAllie(etat: Etat, p: Pion, cible: string): boolean {
 export function ciblesPions(etat: Etat, p: Pion): Pion[] {
   const cibles = ciblesPionsSansMal(etat, p);
   // Un Empereur reste dans la ligne de tir (il l'arrête), mais n'est pas une cible pour un pion qui vient d'arriver.
-  return malInvocation(etat, p) ? cibles.filter((q) => !q.empereur) : cibles;
+  return malInvocation(etat, p) ? cibles.filter((q) => !empereurEpargne(etat, p, q)) : cibles;
 }
 
 function ciblesPionsSansMal(etat: Etat, p: Pion): Pion[] {

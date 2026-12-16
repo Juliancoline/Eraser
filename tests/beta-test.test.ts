@@ -2,8 +2,9 @@
 // changements de data/beta-test.json. Premier changement : plus de limite d'actif de pion ni de bâtiment par tour.
 
 import { describe, expect, it } from 'vitest';
-import { appliquer, ciblesPossibles, creerPartie, raisonNePeutPasActiver, rejouer } from '../src/moteur/partie.ts';
+import { appliquer, casesDePose, ciblesPossibles, creerPartie, raisonNePeutPasActiver, rejouer } from '../src/moteur/partie.ts';
 import { LEXIQUE_MOTS_CLES } from '../src/moteur/lexique.ts';
+import { MODELES } from '../src/moteur/cartes.ts';
 import catalogue from '../data/effets/catalogue.json' with { type: 'json' };
 import { REGLES_PAR_DEFAUT, regles } from '../src/moteur/regles.ts';
 import { erreursBeta, MODE_BETA } from '../src/moteur/beta.ts';
@@ -258,8 +259,66 @@ describe("Beta test : mal de l'invocation contre les Empereurs, et Enragé", () 
     expect(ciblesPossibles(e, p.uid).pions).not.toContain(empereurAdverse(e).uid);
   });
 
+  // Demande de Julian du 16/12/2026 : le mal de l'invocation ne protège un Empereur que dans sa moitié du plateau.
+  it("un Empereur sorti de sa moitié n'est plus protégé (malInvocationMoitie)", () => {
+    expect(MODE_BETA.regles).toMatchObject({ malInvocationMoitie: true });
+    expect(regles().malInvocationMoitie).toBe(false);
+    const e = partie({ malInvocationEmpereurs: true, malInvocationMoitie: true, rangeesPlateau: 9 });
+    const emp = e.pions.find((p) => p.empereur && p.proprietaire === 1 && p.x === 3)!;
+    // Plateau de 9 : la moitié du joueur 2 est y 5 à 8 ; il est en (3, 7), dans sa moitié : protégé.
+    expect(emp.y).toBe(7);
+    const p = poser(e, TEMOIN, 0, 3, 6);
+    expect(ciblesPossibles(e, p.uid).pions).not.toContain(emp.uid);
+    // Sur la rangée du milieu (y 4), il n'est plus dans sa moitié : le pion arrivé ce tour l'attaque.
+    const f = partie({ malInvocationEmpereurs: true, malInvocationMoitie: true, rangeesPlateau: 9 });
+    const empF = f.pions.find((x) => x.empereur && x.proprietaire === 1 && x.x === 3)!;
+    empF.y = 4;
+    const q = poser(f, TEMOIN, 0, 3, 3);
+    expect(ciblesPossibles(f, q.uid).pions).toContain(empF.uid);
+    const pv = empF.pv;
+    const g = jouer(f, { type: 'attaquer', joueur: 0, pion: q.uid, cible: { pion: empF.uid } });
+    expect(g.pions.find((x) => x.uid === empF.uid)!.pv).toBe(pv - 2);
+    // Dans la moitié adverse, de même ; sans l'option (parties d'avant), il reste protégé partout.
+    const h = partie({ malInvocationEmpereurs: true, rangeesPlateau: 9 });
+    const empH = h.pions.find((x) => x.empereur && x.proprietaire === 1 && x.x === 3)!;
+    empH.y = 1;
+    const r = poser(h, TEMOIN, 0, 3, 0);
+    expect(ciblesPossibles(h, r.uid).pions).not.toContain(empH.uid);
+  });
+
+  it("les éclats d'Explosif touchent un Empereur sorti de sa moitié", () => {
+    const e = partie({ malInvocationEmpereurs: true, malInvocationMoitie: true });
+    const emp = e.pions.find((x) => x.empereur && x.proprietaire === 1 && x.x === 3)!;
+    emp.y = 3; // moitié du joueur 1 (plateau de 8)
+    const p = poser(e, TEMOIN, 0, 2, 2);
+    p.base.motsCles.push('Explosif');
+    recalculer(e);
+    const cible = poser(e, TEMOIN, 1, 2, 3);
+    const pv = emp.pv;
+    const apres = jouer(e, { type: 'attaquer', joueur: 0, pion: p.uid, cible: { pion: cible.uid } });
+    expect(apres.pions.find((x) => x.uid === emp.uid)!.pv).toBe(pv - 2);
+  });
+
   it("Enragé est un mot-clé du lexique, hors du d12", () => {
     expect(LEXIQUE_MOTS_CLES.map((m) => m.nom)).toContain('Enragé');
     expect((catalogue as { mots_cles: string[] }).mots_cles.indexOf('Enragé')).toBe(12);
+  });
+});
+
+// Pions bâtiments sur la rangée du milieu (demande de Julian du 16/12/2026) : en Beta test, les 5 premières rangées de
+// chaque camp, la rangée commune comprise ; les deux joueurs peuvent y poser.
+describe('Beta test : pions bâtiments jusqu\'à la rangée du milieu', () => {
+  const muraille = [...MODELES.values()].find((m) => m.types.includes('Pion bâtiment') && m.largeur === 1 && m.categorie === 'Pion')!;
+  it('les deux joueurs posent un pion bâtiment sur la 5e rangée d\'un plateau de 9', () => {
+    expect(MODE_BETA.regles).toMatchObject({ rangeesPionsBatiments: 5 });
+    const e = partie({ ...MODE_BETA.regles } as Partial<OptionsRegles>);
+    for (const j of [0, 1] as const) {
+      const ys = new Set(casesDePose(e, j, muraille).map((c) => c.y));
+      expect(ys.has(4)).toBe(true);
+      expect(ys.size).toBe(5);
+    }
+    // Les pions ordinaires restent dans la zone de déploiement.
+    const ordinaire = [...MODELES.values()].find((m) => m.categorie === 'Pion' && !m.types.includes('Pion bâtiment') && m.largeur === 1)!;
+    expect(new Set(casesDePose(e, 0, ordinaire).map((c) => c.y))).toEqual(new Set([0, 1]));
   });
 });
