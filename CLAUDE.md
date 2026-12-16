@@ -543,7 +543,7 @@ Reportées dans les traductions (champ `reponse`, section « Réponses de Julian
 
 - « Piocher une carte » prend la carte du dessus d'un deck au choix ; regarder 3 cartes n'a lieu qu'à la pioche du début de tour.
 - « Perd X PV » (cases infectées) inflige des dégâts ordinaires : Bouclier et Blindé s'appliquent.
-- « Pion » exclut les Empereurs : un effet ne les vise que s'il dit « pion ou Empereur ». Les PV gagnés n'ont pas de plafond. Sans case de déploiement libre, une carte qui invoque ne peut pas être jouée.
+- « Pion » exclut les Empereurs : un effet ne les vise que s'il dit « pion ou Empereur ». Les PV gagnés n'ont pas de plafond. Un soin, lui, ne dépasse jamais les PV max : seules les cartes qui font gagner des PV (« +1 PV », « gagne +N PV ») montent le maximum (`soignerObjet` d'`effets.ts` ; rappelé par Julian le 16/12/2026). Sans case de déploiement libre, une carte qui invoque ne peut pas être jouée.
 - « Pendant 2 tours » (L'ère d'Héra, L'ère de Filitus) : 2 tours globaux, soit 4 tours de joueur.
 - Privation (ex-Silence) retire tous les mots-clés, y compris ceux donnés par d'autres cartes. Ruth (ex-Première épée) : à égalité de PV, l'ATK est tirée au hasard. Pacte de sang : on choisit un de ses Empereurs (bluff possible) et un Empereur adverse.
 - Statistiques fixées à l'arrivée seulement : Cauchemar (ex-Amalgame des damnés), Le fléau. Trébuchet : doublement aussi contre les pions bâtiments.

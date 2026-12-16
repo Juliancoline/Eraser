@@ -36,8 +36,8 @@ Chaque piste dit ce qu'elle change, ce qu'elle coûte et comment l'essayer.
 
 ### A. Faire coûter le temps
 
-1. **Plafond des PV** : un pion ou un Empereur ne dépasse pas ses PV de départ par les soins ; seuls les gains « +N PV » écrits sur une carte (bonus) montent au-delà. C'est la première cause des parties sans fin (Empereurs à 100 et 156 PV). Facile (une option de règle) ; touche le thème de Filitus et d'Eraserias, dont le cataclysme demande 20 PV : il faudrait l'exempter, ou compter les PV gagnés plutôt que les PV actuels.
-2. **Soins qui s'épuisent** : chaque soin reçu par un Empereur coûte 1 PV de plus le tour suivant (ou : un Empereur ne peut être soigné qu'une fois par tour). Plus doux que le plafond.
+1. **Limiter les gains de PV des Empereurs** : la règle est déjà qu'un soin ne dépasse jamais les PV max, et que seules les cartes qui font gagner des PV (« +2 PV », « gagne +N PV ») montent le maximum (règle de Julian, rappelée le 16/12/2026). Ce qui a fait monter les Empereurs à 100 et 156 PV, ce sont donc des gains répétés : Filitu'Hoi (+2 PV à vos deux Empereurs au début de chaque tour, sans limite), et les soins qui remplissent ensuite ce maximum relevé (Filitus - Vie Éternelle). Piste : les gains de PV d'un Empereur ne le font pas dépasser une limite (par exemple le double de ses PV de départ), ou Filitu'Hoi ne fait gagner des PV qu'une fois par Empereur. Touche le thème de Filitus ; à trancher par Julian, carte par carte plutôt que par une règle.
+2. **Soins qui s'épuisent** : un Empereur ne peut être soigné qu'une fois par tour. Plus doux que la piste 1.
 3. **Usure de manche** : à partir d'une manche donnée (par exemple la 15e), au début de chaque tour, chaque Empereur subit des dégâts croissants, même si le deck n'est pas vide. C'est la fatigue croissante avancée dans le temps, la même pour tous.
 4. **Le plateau se resserre** : à partir d'une manche donnée, la rangée du fond de chaque camp devient une case détruite (puis la suivante toutes les 2 manches). Les Empereurs cachés au fond sont poussés vers le centre. Très lisible, très « jeu de plateau » ; demande de trancher le sort des pions bâtiments et des bâtiments.
 
@@ -64,5 +64,5 @@ Chaque piste dit ce qu'elle change, ce qu'elle coûte et comment l'essayer.
 Dans le mode Beta test, une à une, en tournoi (`npm run tournoi -- 6 1 --beta --sans-limite`), en regardant les miroirs et les trois decks défensifs :
 
 1. la fatigue croissante et l'IA moins craintive (faites et mesurées : plus aucune partie bloquée) ; reste à voir avec de vrais joueurs si les miroirs défensifs se finissent autrement que par la fatigue ;
-2. le plafond des PV (piste 1), le plus simple et le plus directement lié aux parties sans fin ;
+2. si des Empereurs montent encore à des PV démesurés avec de vrais joueurs, une limite aux gains de PV des Empereurs (piste 1), ou une retouche de Filitu'Hoi ;
 3. les cases de victoire au centre (piste 5), si les miroirs restent bloqués : c'est la seule piste qui oblige à sortir, quels que soient les decks.

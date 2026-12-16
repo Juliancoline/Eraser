@@ -1227,3 +1227,22 @@ describe('Transformer un jeton (Marche de la forêt)', () => {
     expect(r.evenements.some((x) => x.type === 'elimination')).toBe(false);
   });
 });
+
+describe('Soins et PV max (règle rappelée par Julian le 16/12/2026)', () => {
+  it('un soin ne dépasse pas les PV max ; un gain de PV relève le maximum, que le soin peut ensuite remplir', () => {
+    const e = positionVide('combat');
+    const p = poser(e, TEMOIN, 0, 3, 2);
+    expect([p.pv, p.pvMax]).toEqual([2, 2]);
+    // Blessé à 1, soigné de 5 : il revient à 2, pas au-delà.
+    p.pv = 1;
+    let s = appliquerEffets(e, 0, [{ brique: 'soigner', cible: 'soi', valeur: 5 }], p).etat;
+    expect([pion(s, p.uid)!.pv, pion(s, p.uid)!.pvMax]).toEqual([2, 2]);
+    // « Gagne +3 PV » : 5 / 5.
+    s = appliquerEffets(s, 0, [{ brique: 'modifier_stats', cible: 'soi', pv: 3 }], pion(s, p.uid)!).etat;
+    expect([pion(s, p.uid)!.pv, pion(s, p.uid)!.pvMax]).toEqual([5, 5]);
+    // Blessé à 1, soigné de 10 : il revient au nouveau maximum, 5.
+    pion(s, p.uid)!.pv = 1;
+    s = appliquerEffets(s, 0, [{ brique: 'soigner', cible: 'soi', valeur: 10 }], pion(s, p.uid)!).etat;
+    expect(pion(s, p.uid)!.pv).toBe(5);
+  });
+});
