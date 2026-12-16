@@ -10,7 +10,10 @@
 // autant pour elle), et le dé de ses essais n'est pas celui de la partie : elle ne prévoit pas
 // les tirages. Ses limites : un seul coup d'avance, aucun bluff, et une note de position qui compte surtout le
 // matériel (ATK, PV, mots-clés, bâtiments, ressources), les menaces immédiates et l'approche (de moins en moins
-// prudente et de plus en plus offensive au fil des tours). Les cartes dont l'intérêt
+// prudente et de plus en plus offensive au fil des tours). Depuis le 16/12/2026 (« ton IA est trop craintive »), un pion
+// qui menace lui-même un pion adverse craint moitié moins la riposte (c'est un échange), et un tour où elle n'a
+// déplacé aucun pion se finit par l'avancée d'un pion vers les Empereurs adverses, sauf mort sans contrepartie
+// (avanceeForcee). Les cartes dont l'intérêt
 // est lointain ou indirect sont donc sous-jouées. Les chiffres comparent des decks entre eux ; ils ne remplacent pas
 // des parties entre joueurs.
 
@@ -22,7 +25,7 @@ import {
 } from '../moteur/partie.ts';
 import { DECKS, ErreurRegle } from '../moteur/types.ts';
 import type { Action, Batiment, Case, Deck, DeckConstruit, Etat, IdJoueur, Modele, OptionsRegles, Pion } from '../moteur/types.ts';
-import { cartesAuMulligan, creerAlea } from './commun.ts';
+import { avancees, cartesAuMulligan, creerAlea, sacrifieSansContrepartie } from './commun.ts';
 import { diviniteFaveur } from '../moteur/derive.ts';
 
 export interface OptionsPartieIA {
@@ -201,15 +204,17 @@ export function noter(e: Etat, j: IdJoueur, style: StyleIA = 'equilibre'): numbe
       v += valeurPion(p, j, k);
       // Approche : les pions mobiles vont vers les Empereurs adverses.
       if (!p.empereur && p.deplacement.cases > 0 && cibles.length) {
-        v -= k.approche * (0.08 + 0.3 * avance) * Math.min(...cibles.map((c) => Math.max(Math.abs(c.x - p.x), Math.abs(c.y - p.y))));
+        v -= k.approche * (0.2 + 0.3 * avance) * Math.min(...cibles.map((c) => Math.max(Math.abs(c.x - p.x), Math.abs(c.y - p.y))));
       }
     } else v -= valeurPion(p, j, k);
   }
-  // Ce que l'adversaire peut me faire à son tour.
+  // Ce que l'adversaire peut me faire à son tour. Un pion qui menace lui-même un pion adverse est un échange, pas une
+  // perte sèche : sa menace pèse moitié moins (16/12/2026, « ton IA est trop craintive »).
   for (const [uid, m] of menaces(e, adv)) {
     const p = e.pions.find((x) => x.uid === uid)!;
     if (p.motsCles.includes('Bouclier') && m.tireurs === 1) continue;
-    v -= 0.6 * k.prudence * (1 - 0.6 * avance) * (m.degats >= p.pv ? valeurPion(p, j, k) : m.degats * valeurPv(p, j, k));
+    const echange = !p.empereur && p.atk > 0 && ciblesPions(e, p).length > 0 ? 0.5 : 1;
+    v -= 0.45 * echange * k.prudence * (1 - 0.6 * avance) * (m.degats >= p.pv ? valeurPion(p, j, k) : m.degats * valeurPv(p, j, k));
   }
   // Ce que je peux encore faire ce tour : pour chaque cible, la meilleure attaque d'un pion qui n'a pas encore attaqué.
   // (Comptée une fois par cible : sinon trois pions autour d'une même proie « perdraient » plus à la tuer qu'à la garder.)
@@ -399,15 +404,42 @@ export function prochaineAction(e: Etat, j: IdJoueur, ctx: Contexte): Action {
     return { type: 'mulligan', joueur: j, cartes: cartesAuMulligan(r.main, e.options.faveurDiviniteParTour > 0 ? diviniteFaveur(e.construits, j) : null).map((c) => c.uid) };
   }
   if (e.phase === 'pioche' || piocheARester(e)) return { type: 'piocher', joueur: j };
-  if (ctx.essais >= ESSAIS_PAR_TOUR) return { type: 'passer', joueur: j };
   const base = copieDEssai(e);
   const depart = noter(e, j, styleDe(ctx, j));
+  if (ctx.essais >= ESSAIS_PAR_TOUR) return avanceeForcee(base, j, ctx, depart) ?? { type: 'passer', joueur: j };
   let mieux: { a: Action; note: number } | null = null;
   for (const a of candidats(e, j, ctx)) {
     const note = essayer(base, j, a, ctx);
     if (note !== null && note > depart + 0.05 && (!mieux || note > mieux.note)) mieux = { a, note };
   }
-  return mieux?.a ?? { type: 'passer', joueur: j };
+  return mieux?.a ?? avanceeForcee(base, j, ctx, depart) ?? { type: 'passer', joueur: j };
+}
+
+/** Perte de note qu'un joueur accepte pour avancer un pion plutôt que de ne rien bouger de son tour. */
+const TOLERANCE_AVANCEE = 3;
+
+/**
+ * Un tour sans aucun déplacement de pion : l'IA avance quand même un pion vers les Empereurs adverses (demande de Julian
+ * du 16/12/2026 : « force-la à quand même bouger des pions, même sur la ligne ; il faut qu'elle fasse plus humaine »).
+ * Le meilleur déplacement qui rapproche, s'il ne mène pas le pion à une mort sans contrepartie et ne coûte pas plus
+ * que TOLERANCE_AVANCEE.
+ */
+function avanceeForcee(base: Etat, j: IdJoueur, ctx: Contexte, depart: number): Action | null {
+  if (base.pionsDeplaces.some((uid) => base.pions.some((p) => p.uid === uid && p.proprietaire === j && !p.empereur))) return null;
+  let mieux: { a: Action; note: number } | null = null;
+  for (const a of avancees(base, j)) {
+    if (ctx.essais >= ESSAIS_PAR_TOUR + 60) break;
+    try {
+      ctx.essais++;
+      const s = resoudreChoix(appliquer(base, a).etat, j, ctx);
+      if (sacrifieSansContrepartie(s, j, a.pion, menaces)) continue;
+      const note = noter(s, j, styleDe(ctx, j));
+      if (note >= depart - TOLERANCE_AVANCEE && (!mieux || note > mieux.note)) mieux = { a, note };
+    } catch (err) {
+      if (!(err instanceof ErreurRegle)) throw err;
+    }
+  }
+  return mieux?.a ?? null;
 }
 
 // ---------------------------------------------------------------- une partie

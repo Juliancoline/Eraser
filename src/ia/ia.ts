@@ -10,7 +10,10 @@
 // - elle regarde la réponse : pour les meilleures fins de tour, elle joue la réplique de l'adversaire (déplacements,
 //   attaques et actifs) avant de choisir ;
 // - sa note pèse la sécurité de ses Empereurs (elle protège aussi le faux, pour ne pas trahir le vrai), les coups qui
-//   peuvent gagner (éliminer un Empereur qui a une chance sur deux d'être le vrai), le matériel, les bâtiments et la main.
+//   peuvent gagner (éliminer un Empereur qui a une chance sur deux d'être le vrai), le matériel, les bâtiments et la main ;
+// - elle joue comme une personne (16/12/2026, « trop craintive ») : elle avance ses pions même sur la ligne adverse,
+//   compte une menace contre un pion qui menace lui-même comme un échange, finit un tour sans déplacement par l'avancée
+//   d'un pion (sauf mort sans contrepartie), et choisit au hasard entre des plans presque aussi bons.
 //
 // Un état, un joueur, une graine et sa mémoire (le reste de son plan) donnent toujours la même action, sauf quand le
 // garde-fou de temps coupe la réflexion d'un tour (plateau très chargé). Le serveur la fait tourner hors du fil principal (src/serveur/ordinateur.ts).
@@ -25,7 +28,7 @@ import { coutCarte, peutPayer } from '../moteur/effets.ts';
 import { diviniteFaveur, tailleMainMaxDe } from '../moteur/derive.ts';
 import { DECKS, ErreurRegle } from '../moteur/types.ts';
 import type { Action, Batiment, Case, Deck, Etat, IdJoueur, Modele, Pion } from '../moteur/types.ts';
-import { cartesAuMulligan, creerAlea } from '../simulation/commun.ts';
+import { avancees, cartesAuMulligan, creerAlea, sacrifieSansContrepartie } from '../simulation/commun.ts';
 import { autre, croyances, croyancesAdverses, mondePour } from './monde.ts';
 
 import type { Niveau } from './niveaux.ts';
@@ -143,7 +146,7 @@ export function noterPosition(e: Etat, pour: IdJoueur, ctx: Contexte, apresRepon
       // Approche : les pions mobiles vont vers les Empereurs adverses, d'abord vers ceux qui ont le plus de chances d'être le vrai.
       if (!p.empereur && p.deplacement.cases > 0 && p.atk > 0 && empAdv.length) {
         const d = Math.min(...empAdv.map((c) => Math.max(Math.abs(c.x - p.x), Math.abs(c.y - p.y)) - vrai(c)));
-        v -= (0.06 + 0.3 * avance) * Math.max(0, d - p.portee.cases + 1);
+        v -= (0.15 + 0.3 * avance) * Math.max(0, d - p.portee.cases + 1);
       }
     } else v -= val;
   }
@@ -157,7 +160,11 @@ export function noterPosition(e: Etat, pour: IdJoueur, ctx: Contexte, apresRepon
       const q = vrai(p);
       if (m.degats >= p.pv) v -= poidsLui * (q * 0.6 * VICTOIRE + (1 - q) * 70);
       else v -= poidsLui * m.degats * (q * 3 + (1 - q));
-    } else v -= poidsLui * (m.degats >= p.pv ? valeurPion(p) : m.degats * 0.9);
+    } else {
+      // Un pion qui menace lui-même un pion adverse est un échange, pas une perte sèche (16/12/2026 : moins craintive).
+      const echange = p.atk > 0 && ciblesPions(e, p).length > 0 ? 0.6 : 1;
+      v -= poidsLui * echange * (m.degats >= p.pv ? valeurPion(p) : m.degats * 0.9);
+    }
   }
   // Ce que je peux faire à ma prochaine occasion : ce tour-ci (pions qui n'ont pas encore attaqué), ou le prochain.
   if (e.joueurActif === pour && !apresReponse) {
@@ -401,19 +408,48 @@ function planifierTour(w: Etat, ctx: Contexte): Noeud['plan'] {
     if (faisceau[0]?.etat.resultat?.vainqueur === j) return faisceau[0].plan;
   }
   fins.sort((a, b) => b.note - a.note);
-  if (!reglage.repliques) return fins[0]!.plan;
+  if (!reglage.repliques) return [...fins[0]!.plan, ...avanceeForcee(fins[0]!.etat, ctx, fins[0]!.note, fin)];
   // Les meilleures fins de tour : on joue la réplique adverse, et l'on garde la fin qui la supporte le mieux.
-  let choisi = fins[0]!, meilleure = -Infinity;
-  for (const f of fins.slice(0, reglage.repliques)) {
-    let note: number;
-    if (f.etat.resultat) note = noterPosition(f.etat, j, ctx);
-    else {
-      const fin = essayer(f.etat, j, { type: 'passer', joueur: j }, ctx);
-      note = fin ? noterPosition(repliqueAdverse(fin, ctx), j, ctx, true) : f.note;
-    }
-    if (note > meilleure) { meilleure = note; choisi = f; }
+  const notees: { f: Noeud; note: number }[] = [];
+  for (const f of fins.slice(0, reglage.repliques)) notees.push({ f, note: noteApresReplique(f.etat, ctx, f.note) });
+  const meilleure = Math.max(...notees.map((n) => n.note));
+  // Un peu de variété, comme un joueur : entre des fins presque aussi bonnes, une au hasard.
+  const proches = notees.filter((n) => n.note >= meilleure - VARIETE && Math.abs(meilleure) < VICTOIRE / 4);
+  const choisi = proches.length > 1 ? proches[Math.floor(ctx.alea() * proches.length)]! : notees.find((n) => n.note === meilleure)!;
+  return [...choisi.f.plan, ...avanceeForcee(choisi.f.etat, ctx, choisi.note, fin)];
+}
+
+/** Note d'une fin de tour après la réplique adverse (ou sans réplique au niveau Facile). */
+function noteApresReplique(s: Etat, ctx: Contexte, note: number): number {
+  if (s.resultat) return noterPosition(s, ctx.j, ctx);
+  if (!ctx.reglage.repliques) return note;
+  const fin = essayer(s, ctx.j, { type: 'passer', joueur: ctx.j }, ctx);
+  return fin ? noterPosition(repliqueAdverse(fin, ctx), ctx.j, ctx, true) : note;
+}
+
+/** Écart de note entre des fins de tour jugées équivalentes (variété), et perte acceptée pour avancer un pion. */
+const VARIETE = 0.6;
+const TOLERANCE_AVANCEE = 3;
+
+/**
+ * Fin de tour sans aucun pion déplacé : l'Ordinateur avance quand même un pion vers les Empereurs adverses (demande de
+ * Julian du 16/12/2026 : « force-la à quand même bouger des pions, même sur la ligne ; il faut qu'elle fasse plus
+ * humaine »). Le meilleur déplacement qui rapproche, réplique adverse comprise, s'il ne mène pas le pion à une mort
+ * sans contrepartie et ne coûte pas plus que TOLERANCE_AVANCEE ; sinon rien.
+ */
+function avanceeForcee(s: Etat, ctx: Contexte, reference: number, fin: number): Noeud['plan'] {
+  const { j } = ctx;
+  if (s.resultat || s.joueurActif !== j || s.decision || s.pioche) return [];
+  if (s.pionsDeplaces.some((uid) => s.pions.some((p) => p.uid === uid && p.proprietaire === j && !p.empereur))) return [];
+  let mieux: { a: Action; note: number } | null = null;
+  for (const a of avancees(s, j, 6)) {
+    if (Date.now() > fin + 1000) break;
+    const suite = essayer(s, j, a, ctx);
+    if (!suite || suite.joueurActif !== j || sacrifieSansContrepartie(suite, j, a.pion, menaces)) continue;
+    const note = noteApresReplique(suite, ctx, noterPosition(suite, j, ctx));
+    if (note >= reference - TOLERANCE_AVANCEE && (!mieux || note > mieux.note)) mieux = { a, note };
   }
-  return choisi.plan;
+  return mieux ? [{ action: mieux.a, avant: signature(s) }] : [];
 }
 
 // ---------------------------------------------------------------- décisions hors du tour
