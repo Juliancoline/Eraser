@@ -428,6 +428,7 @@ export function jouerPartieIA(o: OptionsPartieIA): ResultatPartieIA {
   let presents = new Set<string>(), pvEmp = new Map<string, number>(), reference = -1, bloquee = false;
   // Diagnostic d'une partie sans fin : un relevé par tour de joueur, et les PV des Empereurs au début de chaque tour.
   const releves: TourObserve[] = [];
+  let derniereActivation: string | null = null;
   const pvAuTour = new Map<number, [number[], number[]]>();
   const pvEmpereurs = (s: Etat, j: IdJoueur) => s.pions.filter((p) => p.empereur && p.proprietaire === j).sort((a, b) => (a.empereur === 'vrai' ? -1 : 0) - (b.empereur === 'vrai' ? -1 : 0)).map((p) => p.pv);
   // Environ 75 actions par tour au plus (garde-fou contre une boucle) : 6000 pour les 80 tours par défaut.
@@ -459,7 +460,7 @@ export function jouerPartieIA(o: OptionsPartieIA): ResultatPartieIA {
     try {
       o.surAction?.(e, a);
       const r = appliquer(e, a);
-      if (o.arretBlocage) observer(e, r.etat, r.evenements);
+      if (o.arretBlocage) observer(e, r.etat, r.evenements, a);
       e = r.etat;
       refus = 0;
       for (const ev of r.evenements) if (ev.type === 'carte_jouee') jouees[ev.joueur].push(ev.carte.modele);
@@ -468,7 +469,7 @@ export function jouerPartieIA(o: OptionsPartieIA): ResultatPartieIA {
       if (++refus > 6) break;
     }
   }
-  function observer(avant: Etat, apres: Etat, evenements: import('../moteur/types.ts').Evenement[]): void {
+  function observer(avant: Etat, apres: Etat, evenements: import('../moteur/types.ts').Evenement[], action: Action): void {
     let r = releves[releves.length - 1];
     if (!r || r.tour !== avant.tour) {
       r = { tour: avant.tour, gains: [{}, {}], pertes: [{}, {}], attaques: [0, 0], attaquesEmpereurs: [0, 0], attaquesBatiments: [0, 0], elimines: [0, 0] };
@@ -477,7 +478,12 @@ export function jouerPartieIA(o: OptionsPartieIA): ResultatPartieIA {
     }
     const pionDe = (uid: string) => avant.pions.find((p) => p.uid === uid) ?? apres.pions.find((p) => p.uid === uid);
     const nom = (id: string) => MODELES.get(id)?.nom ?? id;
-    let source = 'effet';
+    // L'actif d'un pion ou d'un bâtiment n'annonce pas toujours sa capacité : on part de sa source.
+    // (un actif qui demande une cible se résout à l'action « choisir » qui suit : on garde la dernière source activée).
+    const activee = action.type === 'activer' ? [...avant.pions, ...avant.batiments].find((x) => x.uid === action.source) : undefined;
+    if (activee) derniereActivation = `${nom(activee.modele)} (actif)`;
+    else if (action.type !== 'choisir') derniereActivation = null;
+    let source = derniereActivation ?? 'effet';
     for (const ev of evenements) {
       if (ev.type === 'capacite') source = nom(ev.modele);
       else if (ev.type === 'carte_jouee') source = nom(ev.carte.modele);

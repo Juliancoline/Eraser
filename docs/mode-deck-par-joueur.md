@@ -88,6 +88,46 @@ Demande de Julian : « build un autre deck Eraserias, cette fois axé gain de PV
 - À 20 PV, Eraserias inflige 100 dégâts à tous les autres pions, les siens compris, et aux Empereurs adverses : le deck perd son plateau mais l'adversaire perd ses deux Empereurs.
 - Pas encore mesuré : Julian a demandé de ne pas relancer de tournoi.
 
+### Tournoi du 16/12/2026 au soir : un style par deck, parties jusqu'au bout
+
+Demande de Julian (après le sixième report : Araignées en 4 H V, Pris dans la toile, Lila…) : « relance un tournoi global avec les 11 decks. Tu peux faire moins de parties mais n'en coupe aucune. Avec la fatigue, les parties devraient se terminer de toute manière. Tu joueras agressif avec les decks agressifs et contrôle avec les decks contrôle. » `npm run tournoi -- 6 1 --beta --styles --sans-limite --rapport` (détail dans `docs/simulations-decks.md`) : 396 parties, 6 par affiche, règles du mode Beta test. IA agressive pour la Couronne d'épines, la Toile, l'Essaim et la Peste rouge ; prudente (« contrôle ») pour le Bosquet sacré, la Batterie de la Baie et l'Aube d'Eraserias ; équilibrée pour les Pirates, la Crypte, la Garde et l'Atelier (« milieu de partie » et « combo »). À 6 parties par affiche, l'incertitude est d'environ 40 points sur un duel et de 13 points sur le total d'un deck.
+
+| Rang | Deck | Victoires | Victoires - défaites | Tournoi précédent (limité à 40 tours chacun, sans styles) |
+| --- | --- | --- | --- | --- |
+| 1 | L'Aube d'Eraserias | 97 % | 58 - 2 | (nouveau) |
+| 2 | La Garde des Hommes | 72 % | 43 - 8 | 81 % |
+| 3 | La Batterie de la Baie | 63 % | 38 - 22 | 72 % |
+| 4 | La Couronne d'épines | 60 % | 36 - 24 | 56 % |
+| 5 | Le Bosquet sacré | 58 % | 35 - 20 | 43 % |
+| 6 | La Crypte éternelle | 53 % | 32 - 20 | 68 % |
+| 7 | Les Pirates de la Baie | 50 % | 30 - 30 | 53 % |
+| 8 | L'Essaim de la nuit | 35 % | 21 - 39 | 51 % |
+| 9 | La Peste rouge | 17 % | 10 - 50 | 21 % |
+| 10 | La Toile de Khim Tay | 15 % | 9 - 51 | 15 % |
+| 11 | L'Atelier Desäng | 12 % | 7 - 53 | 20 % |
+
+- L'Aube d'Eraserias gagne tout (deux défaites, contre l'Essaim et la Batterie). Vérifié à part sur 20 parties contre les 10 autres decks : 20 victoires, toutes par le cataclysme d'Eraserias (100 dégâts à tous les autres pions et aux Empereurs adverses quand il atteint 20 PV), entre son 6e et son 23e tour. Il part de 10 PV : 10 PV à gagner, avec Filitu'Hoi (+2 par tour), Mage de la terre, Colette du bois et les autres soins du deck, et rien dans les autres decks ne l'en empêche.
+- 372 parties sur 396 se terminent par la mort d'un vrai Empereur ; 24 ne se terminent jamais (voir plus bas). 23,8 tours par joueur en moyenne ; la plus longue, une partie sans fin entre deux Cryptes, a duré 358 tours de joueur avant d'être reconnue bloquée.
+- Premier et second joueur : 44 % et 50 % (6 % sans fin).
+- Pris dans la toile (l'ancien Interdit), le Champ de mines, Abordage, Scarification, Oubli, Nécromancie, Rouage sacré et Trêve ne sont jamais joués par l'IA dans une partie décidée.
+
+Parties sans fin (24). La fatigue ne termine pas une partie quand les Empereurs n'y perdent rien, et aucune des 24 n'a vu une seule attaque contre un Empereur pendant ses 60 derniers tours de joueur. Deux causes, toujours ensemble :
+
+1. Des Empereurs que la fatigue ne tue pas. Khim Tay - la Vie et la Mort (La Crypte éternelle) ne subit pas la fatigue. Filitus - Vie Éternelle (Le Bosquet sacré, La Garde des Hommes) a l'actif « se soigne de 2 PV » : 2 PV par tour, autant que la fatigue de ses deux Empereurs (1 chacun). Le reste les fait monter : Filitu'Hoi (+2 PV à chaque Empereur par tour) dans le Bosquet, l'actif d'Honneur (+1 PV) et celui du Mage de la terre (+2 PV) dans la Garde. Des Empereurs passent ainsi de 7 à 150 PV.
+2. Personne n'atteint un Empereur adverse. Trois formes :
+   - Plateau plein (Bosquet contre Bosquet) : Arbres, Dryades, Portes vertes et pions occupent le plateau jusqu'à 1 à 12 cases libres sur 72 ; plus rien ne passe. Un Bosquet tue parfois 30 à 90 pions de l'autre, qui reviennent aussitôt (une Dryade laisse un Arbre à sa mort, les bâtiments en invoquent de nouveaux).
+   - Armée qui renaît (Crypte contre Garde, Bosquet ou Crypte) : la Crypte remplit ses 4 premières rangées (Tombes, Voiles noires, tireurs) autour de ses Empereurs ; l'adversaire tue 60 à 150 de ses pions sur 60 tours, mais les Tombes (Pâturage éternel, Bourreau, Funérailles) les ramènent du cimetière, et ses pions de contact (portée 1) ne franchissent jamais le mur. Les tireurs de la Crypte (portée 4) ne tirent jamais : les Empereurs adverses sont au fond, hors de portée, et l'IA n'avance pas sous la menace.
+   - Face-à-face (Garde contre Garde) : les deux armées restent dans leurs rangées, le milieu vide (28 à 59 cases libres), sans une attaque en 60 tours : avec des pions à 12 ATK en face, chaque pas en avant coûte un pion à l'IA, qui ne regarde qu'un coup plus loin. Un joueur humain finirait sans doute par attaquer ; ces parties-là disent surtout la limite de l'IA, les autres sont bloquées par les cartes elles-mêmes.
+
+| Affiche | Parties sans fin | Empereurs qui ne meurent pas | Ce qui bloque |
+| --- | --- | --- | --- |
+| Le Bosquet sacré contre lui-même | 5 sur 6 | Vie Éternelle des deux côtés, + Filitu'Hoi | plateau plein (1 à 12 cases libres) |
+| La Garde des Hommes contre elle-même | 6 sur 6 | Vie Éternelle des deux côtés, + Honneur et Mage de la terre | face-à-face, aucune attaque |
+| La Crypte éternelle contre La Garde des Hommes | 6 sur 6 | Khim Tay sans fatigue ; Vie Éternelle + Honneur | la Garde tue les pions de la Crypte, qui renaissent |
+| Le Bosquet sacré contre La Garde des Hommes | 3 sur 6 | Vie Éternelle des deux côtés, + Filitu'Hoi, Honneur | la Garde tue les Arbres et Dryades, qui renaissent |
+| Le Bosquet sacré contre La Crypte éternelle | 2 sur 6 | Vie Éternelle + Filitu'Hoi ; Khim Tay sans fatigue | le Bosquet tue les pions de la Crypte, qui renaissent |
+| La Crypte éternelle contre elle-même | 2 sur 6 | Khim Tay sans fatigue des deux côtés | 90 à 120 pions tués de chaque côté, tous ramenés par les Tombes |
+
 ### Cinquième report de l'atelier (16/12/2026 au soir)
 
 Julian a modifié 19 cartes dans l'atelier (voir `CLAUDE.md`, « Modifications de Julian du 16/12/2026 (cinquième report) ») et enregistré La Garde des Hommes à 13 h 46. Effet sur les decks de départ, sans tournoi :
