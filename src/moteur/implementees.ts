@@ -13,7 +13,7 @@ export const BRIQUES_IMPLEMENTEES: ReadonlySet<string> = new Set([
   'immunite', 'copier_capacites', 'invoquer_du_cimetiere', 'jouer_gratuitement', 'reveler_empereur', 'deplacer_piege',
   'attaques_supplementaires', 'avancer', 'agir_de_nouveau', 'limite_deplacements', 'limite_actifs', 'prendre_controle',
   'voler', 'victoire', 'inverser_stats', 'retour_en_main', 'invoquer_double', 'degats_continus', 'interdire_pioche',
-  'au_choix', 'attaque_soignante', 'sans_limite_main', 'seuil_pv',
+  'au_choix', 'attaque_soignante', 'attaque_allies', 'sans_limite_main', 'seuil_pv',
   // 15/12/2026 : ciel cendré, case fleurie, transformation d'un jeton, compteur d'un pion, Gouffre de la mer.
   'cendrer', 'fleurir', 'transformer', 'compter', 'degats_poussee_contre', 'sans_faux_empereur',
   // 16/12/2026 : tirer à travers un pion allié (Voile noire), traverser un pion allié (Rempart, Muraille), dégâts par pion traversé (Sœur sombre).

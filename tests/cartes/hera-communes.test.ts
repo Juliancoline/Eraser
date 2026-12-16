@@ -114,7 +114,7 @@ describe('Cartes communes du deck Héra', () => {
     }
   });
 
-  it('hera-archer : Explosif, l\'attaque touche aussi les 4 cases en croix autour de la cible, alliés compris', () => {
+  it('hera-archer (Fidèle d\'Héra) : Explosif, alliés compris ; il peut attaquer ses pions alliés', () => {
     const e = positionVide('combat');
     const archer = poser(e, 'hera-archer', 0, 3, 1);
     expect(archer.motsCles).toContain('Explosif');
@@ -132,6 +132,26 @@ describe('Cartes communes du deck Héra', () => {
     expect(pion(s, derriere.uid)!.pv).toBe(3);
     expect(pion(s, loin.uid)!.pv).toBe(5);
     expect(pion(s, archer.uid)!.pv).toBe(1);
+
+    // Il peut attaquer aussi les pions alliés (réponse de Julian du 16/12/2026), pas les Empereurs.
+    const f = positionVide('combat');
+    const a2 = poser(f, 'hera-archer', 0, 3, 1);
+    const allie2 = poser(f, TEMOIN, 0, 3, 4); // à 3 cases
+    const empereur = poser(f, 'empereur', 0, 1, 1, 'vrai'); // à 2 cases sur sa rangée
+    const voisin = poser(f, TEMOIN, 1, 4, 4);
+    fixerStats(f, allie2, { pv: 5 });
+    fixerStats(f, voisin, { pv: 5 });
+    const cibles = ciblesPossibles(f, a2.uid).pions;
+    expect(cibles).toContain(allie2.uid);
+    expect(cibles).not.toContain(empereur.uid);
+    const s2 = jouer(f, { type: 'attaquer', joueur: 0, pion: a2.uid, cible: { pion: allie2.uid } });
+    expect(pion(s2, allie2.uid)!.pv).toBe(3);
+    expect(pion(s2, voisin.uid)!.pv).toBe(3); // Explosif autour de l'allié visé
+    // Un autre pion Explosif ne vise pas ses alliés.
+    const g = positionVide('combat');
+    const autre = poser(g, 'universelles-catapulte', 0, 3, 0);
+    const allie3 = poser(g, TEMOIN, 0, 3, 7);
+    expect(ciblesPossibles(g, autre.uid).pions).not.toContain(allie3.uid);
   });
 
   it('hera-repandeur-de-peste : actif, infecte une case à 3 cases ou moins', () => {

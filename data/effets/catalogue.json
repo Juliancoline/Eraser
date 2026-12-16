@@ -849,6 +849,13 @@
       "options": [],
       "description": "Aura : les attaques de la cible peuvent viser un pion allié blessé, qu'elles soignent de son ATK au lieu de le blesser (pas de Riposte). Un Empereur n'est pas visé (Khim Tay - la Vie et la Mort)."
     },
+    "attaque_allies": {
+      "requis": [
+        "cible"
+      ],
+      "options": [],
+      "description": "Aura : les attaques de la cible peuvent aussi viser les autres pions alliés, qu'elles blessent comme un pion adverse. Pas les Empereurs (Fidèle d'Héra, 16/12/2026)."
+    },
     "sans_limite_main": {
       "requis": [],
       "options": [],

@@ -194,16 +194,16 @@ describe('Cartes communes de Filitus', () => {
     expect(pion(e3, g3.uid)!.pv).toBe(3);
   });
 
-  it("filitus-maitre-d-armes (Tribut interdite) : chaque fois qu'un pion est sacrifié, +1 ATK et +1 PV", () => {
+  it("filitus-maitre-d-armes (Tribut interdite) : chaque fois que vous sacrifiez un pion, +1 ATK et +1 PV", () => {
     const e = positionVide('actifs');
     const t = poser(e, 'filitus-maitre-d-armes', 0, 0, 1);
     expect(t).toMatchObject({ atk: 4, pv: 2 });
-    const tAdverse = poser(e, 'filitus-maitre-d-armes', 1, 0, 6); // compte aussi les sacrifices de l'autre joueur
+    const tAdverse = poser(e, 'filitus-maitre-d-armes', 1, 0, 6); // seulement vos sacrifices (Julian, 16/12/2026)
     const zbela = poser(e, 'hera-ba-hal-traitre-zal-dry', 0, 3, 2);
     poser(e, 'jeton-goule', 0, 5, 2);
     let s = jouer(e, { type: 'activer', joueur: 0, source: zbela.uid }); // sacrifie le Zal'Dry
     expect(pion(s, t.uid)).toMatchObject({ atk: 5, pv: 3, pvMax: 3 });
-    expect(pion(s, tAdverse.uid)).toMatchObject({ atk: 5, pv: 3 });
+    expect(pion(s, tAdverse.uid)).toMatchObject({ atk: 4, pv: 2 });
     // Un pion éliminé par une attaque n'est pas sacrifié.
     s = positionVide('combat');
     const t2 = poser(s, 'filitus-maitre-d-armes', 0, 0, 1);

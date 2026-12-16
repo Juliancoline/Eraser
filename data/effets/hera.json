@@ -45,13 +45,23 @@
     ]
   },
   "hera-archer": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "a5957bb7",
     "mots_cles": [
       "Explosif"
     ],
-    "capacites": [],
-    "question": "« Ce pion inflige également des dégâts à vos pions ou Empereurs » : Explosif touche déjà les alliés autour de la cible (règle du mot-clé). Interprétation retenue : la ligne le rappelle, sans rien changer. Vouliez-vous plutôt que les autres pions Explosif épargnent leurs alliés (et que celui-ci soit l'exception), ou qu'il puisse attaquer vos propres pions ?"
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "attaque_allies",
+            "cible": "soi"
+          }
+        ]
+      }
+    ],
+    "reponse": "Julian, 16/12/2026 : il peut attaquer aussi les pions alliés. Ses éclats d'Explosif touchent déjà les alliés autour de la cible."
   },
   "hera-repandeur-de-peste": {
     "statut": "traduite",

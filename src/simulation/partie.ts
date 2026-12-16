@@ -15,7 +15,7 @@
 // des parties entre joueurs.
 
 import { MODELES } from '../moteur/cartes.ts';
-import { ciblesBatiments, ciblesPions, destinations, estImmobilise, rangeeAbsolue } from '../moteur/geometrie.ts';
+import { blesseUnAllie, ciblesBatiments, ciblesPions, destinations, estImmobilise, rangeeAbsolue } from '../moteur/geometrie.ts';
 import {
   appliquer, attaquesMax, casesDePose, ciblesPossibles, colonnesLibres, coutCarte, creerPartie, deplacementsPossibles,
   joueurAttendu, peutPayer, piocheARester, raisonNePeutPasActiver,
@@ -285,7 +285,8 @@ function candidats(e: Etat, j: IdJoueur, ctx: Contexte): Action[] {
   for (const p of e.pions) {
     if (p.proprietaire !== j) continue;
     const c = ciblesPossibles(e, p.uid);
-    for (const pion of c.pions) coups.push({ type: 'attaquer', joueur: j, pion: p.uid, cible: { pion } });
+    // Un pion qui peut attaquer ses alliés (Fidèle d'Héra) ne les vise pas ; il soigne ceux qu'il soigne (attaque soignante).
+    for (const pion of c.pions) if (!blesseUnAllie(e, p, pion)) coups.push({ type: 'attaquer', joueur: j, pion: p.uid, cible: { pion } });
     for (const batiment of c.batiments) coups.push({ type: 'attaquer', joueur: j, pion: p.uid, cible: { batiment } });
     if (c.cases.length) coups.push({ type: 'attaquer', joueur: j, pion: p.uid, cible: { case: c.cases[0] } });
     if (!adverses.length) continue;

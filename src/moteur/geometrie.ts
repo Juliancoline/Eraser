@@ -202,6 +202,20 @@ function casesEnL(etat: AvecOptions, p: Pion): Case[] {
  */
 export const soignable = (p: Pion, q: Pion) => p.modes.includes('soigne_allies') && q !== p && q.proprietaire === p.proprietaire && !q.empereur && q.pv < q.pvMax;
 
+/**
+ * Ce pion peut attaquer q : un pion ou Empereur adverse, un allié qu'il soigne (soignable), ou un autre pion allié s'il
+ * attaque ses alliés (aura attaque_allies, Fidèle d'Héra, 16/12/2026 : « il peut attaquer aussi les pions alliés »,
+ * pas les Empereurs).
+ */
+const attaquable = (p: Pion, q: Pion) => q.proprietaire !== p.proprietaire || soignable(p, q)
+  || (p.modes.includes('attaque_allies') && q !== p && !q.empereur);
+
+/** Attaquer ce pion blesserait un allié (attaque possible par attaque_allies, pas un soin) : les IA s'en abstiennent. */
+export function blesseUnAllie(etat: Etat, p: Pion, cible: string): boolean {
+  const q = etat.pions.find((x) => x.uid === cible);
+  return !!q && q.proprietaire === p.proprietaire && !soignable(p, q);
+}
+
 export function ciblesPions(etat: Etat, p: Pion): Pion[] {
   const cibles = ciblesPionsSansMal(etat, p);
   // Un Empereur reste dans la ligne de tir (il l'arrête), mais n'est pas une cible pour un pion qui vient d'arriver.
@@ -216,7 +230,7 @@ function ciblesPionsSansMal(etat: Etat, p: Pion): Pion[] {
   if (m.saut) {
     for (const c of casesEnL(etat, p)) {
       const q = pionEn(etat, c.x, c.y);
-      if (q && (q.proprietaire !== p.proprietaire || soignable(p, q))) resultat.add(q);
+      if (q && attaquable(p, q)) resultat.add(q);
     }
     return [...resultat];
   }
@@ -229,7 +243,7 @@ function ciblesPionsSansMal(etat: Etat, p: Pion): Pion[] {
         const q = pionEn(etat, x, y);
         if (!q || q === p) continue;
         // Portée minimale (« 2-4 H V ») : un pion trop proche n'est pas une cible, mais il arrête la ligne de tir.
-        if ((q.proprietaire !== p.proprietaire || soignable(p, q)) && i >= (m.min ?? 1)) resultat.add(q);
+        if (attaquable(p, q) && i >= (m.min ?? 1)) resultat.add(q);
         if (arreteLeTir(p, q)) break;
       }
     }

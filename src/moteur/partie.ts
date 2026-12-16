@@ -14,7 +14,7 @@ import {
 import type { Cout } from './effets.ts';
 import {
   adversaire, aMotCle, arreteLeTir, casesDeploiement, casesDu, ciblesBatiments, ciblesPions, dansPlateau, dansZoneDeploiement,
-  destinations, estDetruite, estImmobilise, LARGEUR, memeCase, pionEn, rangeeAbsolue,
+  destinations, estDetruite, estImmobilise, LARGEUR, memeCase, pionEn, rangeeAbsolue, soignable,
 } from './geometrie.ts';
 import { entier, melanger } from './hasard.ts';
 import { valeurEffet } from './lexique.ts';
@@ -944,8 +944,9 @@ function attaquer(e: Etat, j: IdJoueur, id: string, cibleBrute: { pion: string }
   // Cases de la cible au moment du coup : gardées pour « après l'attaque », même si elle en meurt (Traqueur de la meute).
   const visee = 'pion' in cible ? e.pions.find((q) => q.uid === cible.pion) : undefined;
   const casesCibleAttaque = visee ? casesDu(visee) : [];
-  // Khim Tay - la Vie et la Mort : l'attaque d'un pion allié le soigne de l'ATK de l'attaquant, sans Riposte ni dégâts.
-  if (visee && visee.proprietaire === j) {
+  // Khim Tay - la Vie et la Mort : l'attaque d'un pion allié blessé le soigne de l'ATK de l'attaquant, sans Riposte ni
+  // dégâts. Une autre attaque d'un allié (Fidèle d'Héra, attaque_allies) le blesse comme un pion adverse.
+  if (visee && visee.proprietaire === j && soignable(p, visee)) {
     p.attaques += 1;
     const evenements: Evenement[] = [{ type: 'attaque', pion: p.uid, cible }];
     soignerObjet(e, visee, p.atk, evenements);

@@ -980,8 +980,9 @@ export function retirerMorts(e: Etat, ev: Evenement[]): void {
     if (k && k.uid !== p.uid) lancerElimine(e, k, 'pion', p, ev);
     declencherAllies(e, p.proprietaire, p.uid, 'allie_meurt', ev, info);
     for (const q of e.pions) declencher(e, q, 'pion_meurt', ev, info);
-    // « Pour chaque pion sacrifié » (Tribut interdite) : un pion de l'un ou l'autre joueur, mis à mort par « sacrifier ».
-    if (p.sacrifie && !p.empereur) for (const q of e.pions) declencher(e, q, 'pion_sacrifie', ev, info);
+    // « Chaque fois qu'un pion est sacrifié » (Tribut interdite) : un pion mis à mort par « sacrifier », par le joueur
+    // du pion qui réagit (réponse de Julian du 16/12/2026 : seulement vos sacrifices) ; pas un Empereur.
+    if (p.sacrifiePar !== undefined && !p.empereur) for (const q of e.pions) if (q.proprietaire === p.sacrifiePar) declencher(e, q, 'pion_sacrifie', ev, info);
   }
   for (const b of batimentsMorts) {
     ev.push({ type: 'elimination', victime: b.uid, modele: b.modele, proprietaire: b.proprietaire, batiment: true });
@@ -1499,7 +1500,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       const cibles = b.cible === 'soi' ? designer(x, 'soi', '') : designer(x, sel, 'Choisissez le pion à sacrifier', { cible: false });
       if (!cibles.length) return sansCible(x);
       const p = pionDe(e, cibles[0]);
-      if (p) { t.contexte.pvSacrifie = p.pv; p.pv = 0; p.sacrifie = true; }
+      if (p) { t.contexte.pvSacrifie = p.pv; p.pv = 0; p.sacrifiePar = t.joueur; }
       return cibles;
     }
 
@@ -2432,7 +2433,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
     // Briques d'aura : appliquées en continu par derive.ts, combat.ts, geometrie.ts et partie.ts.
     case 'largeur': case 'bonus_degats': case 'bonus_pieges': case 'bloquer_rayon_x': case 'tir_allie_par_dessus': case 'traversable_allies': case 'bonus_traverse':
     case 'zone_deploiement': case 'voir_pieges': case 'reveler_main': case 'deplacement_special': case 'limite_actifs':
-    case 'degats_continus': case 'attaque_soignante': case 'sans_limite_main': case 'seuil_pv': case 'sans_faux_empereur':
+    case 'degats_continus': case 'attaque_soignante': case 'attaque_allies': case 'sans_limite_main': case 'seuil_pv': case 'sans_faux_empereur':
     case 'degats_poussee_contre':
       return null;
 

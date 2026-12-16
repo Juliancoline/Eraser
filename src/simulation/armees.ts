@@ -18,7 +18,7 @@
 // - l'approche : se rapprocher des pions adverses jusqu'à sa portée.
 
 import { MODELES, JETONS } from '../moteur/cartes.ts';
-import { adversaire, aMotCle, arreteLeTir, casesAutour, casesDeploiement, casesDu, dansPlateau, destinations, estDetruite, estImmobilise, hauteur, LARGEUR, pionEn } from '../moteur/geometrie.ts';
+import { adversaire, aMotCle, arreteLeTir, blesseUnAllie, casesAutour, casesDeploiement, casesDu, dansPlateau, destinations, estDetruite, estImmobilise, hauteur, LARGEUR, pionEn } from '../moteur/geometrie.ts';
 import { appliquer, attaquesMax, ciblesPossibles, deplacementsPossibles, poserPion } from '../moteur/partie.ts';
 import type { Action, Case, Etat, IdJoueur, Pion } from '../moteur/types.ts';
 import { creerAlea, partieDeSimulation } from './commun.ts';
@@ -258,6 +258,7 @@ function meilleureAction(c0: Omit<Contexte, 'menaces'>, alea: () => number): Cho
       try {
         for (const uid of ciblesPossibles(e, p.uid).pions) {
           const q = e.pions.find((x) => x.uid === uid)!;
+          if (blesseUnAllie(e, p, uid)) continue;
           const a = valeurAttaque(c, p, q);
           if (a.valeur <= 0) continue;
           const apres = a.attaquantMort ? 0 : interetCase(c, p, pos, a.eliminees);

@@ -7,14 +7,14 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 | Deck | Cartes | Traduites | À relire | Effets spéciaux |
 | --- | --- | --- | --- | --- |
 | Khim Tay | 63 | 40 | 22 | 1 |
-| Héra | 58 | 40 | 15 | 3 |
-| Filitus | 58 | 44 | 13 | 1 |
+| Héra | 58 | 41 | 14 | 3 |
+| Filitus | 58 | 45 | 12 | 1 |
 | Renanda | 62 | 36 | 24 | 2 |
 | Universelles | 34 | 28 | 6 | 0 |
 | Récompenses | 2 | 0 | 2 | 0 |
 | Empereurs | 12 | 10 | 2 | 0 |
 | Jetons | 9 | 1 | 1 | 0 |
-| **Total** | **298** | **199** | **85** | **7** |
+| **Total** | **298** | **201** | **83** | **7** |
 
 Erreurs de vérification : 0. Textes modifiés depuis la traduction : 0.
 
@@ -84,8 +84,6 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 
 ### Héra
 
-- **Fidèle d'Héra** (Commun, Pion) — « Passif : Explosif. / Passif : ses attaques blessent aussi vos pions et Empereurs. »  
-  « Ce pion inflige également des dégâts à vos pions ou Empereurs » : Explosif touche déjà les alliés autour de la cible (règle du mot-clé). Interprétation retenue : la ligne le rappelle, sans rien changer. Vouliez-vous plutôt que les autres pions Explosif épargnent leurs alliés (et que celui-ci soit l'exception), ou qu'il puisse attaquer vos propres pions ?
 - **Saignée** (Commun, Sort) — « Infligez 2 dégâts à un pion ou Empereur. S'il meurt, sa case devient infectée. »  
   La cible est-elle libre ? Interprétation retenue : n'importe quel pion ou Empereur, allié ou adverse (Corrompus compris) ; la case n'est infectée que si la cible meurt de ces dégâts,.
 - **Pandémie** (Commun, Sort) — « Infectez 3 cases. »  
@@ -119,8 +117,6 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 
 - **Rempart** (Commun, Pion) — « Passif : Ancré. / Passif : occupe 2 cases en largeur. / Passif : vos pions peuvent traverser ce pion. »  
   « Vos unités alliées peuvent passer au travers » : interprétation retenue : vos pions et vos Empereurs traversent ce pion pendant leur déplacement, sans pouvoir s'arrêter dessus ; ils ne tirent pas à travers lui. Est-ce bien cela ?
-- **Tribut interdite** (Commun, Pion) — « Passif : chaque fois qu'un pion est sacrifié, ce pion gagne +1 ATK et +1 PV. »  
-  « Pour chaque pion sacrifié » : interprétation retenue, chaque pion sacrifié par l'un ou l'autre joueur (pas un Empereur sacrifié, comme le Faux-Empereur de Zajaex'us), ce pion compris s'il est sacrifié, bonus permanent. Faut-il ne compter que vos propres sacrifices ?
 - **Floraison** (Commun, Sort) — « Gagnez 4 faveurs au choix. »  
   « 4 faveurs de votre choix » : interprétation retenue, le joueur choisit une divinité et reçoit les 4 faveurs de cette divinité (comme Prière ouverte). Ou faut-il choisir la divinité de chaque faveur séparément ?
 - **Grâce collective** (Commun, Sort) — « Soignez vos pions, bâtiments et Empereurs de 2 PV, puis piochez 1 carte. »  

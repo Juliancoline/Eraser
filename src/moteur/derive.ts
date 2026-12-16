@@ -190,6 +190,9 @@ export function recalculer(e: Etat): void {
     } else if (b.brique === 'attaque_soignante') {
       // Khim Tay - la Vie et la Mort : ses attaques peuvent viser un pion allié blessé, qu'elles soignent (combat.ts).
       for (const c of ciblesAura(e, a)) de(c.uid).modes.add('soigne_allies');
+    } else if (b.brique === 'attaque_allies') {
+      // Fidèle d'Héra (16/12/2026) : ses attaques peuvent viser les pions alliés, qu'elles blessent (geometrie.ts).
+      for (const c of ciblesAura(e, a)) de(c.uid).modes.add('attaque_allies');
     } else if (b.brique === 'limiter_deplacement') {
       for (const c of ciblesAura(e, a)) { const x = de(c.uid); x.limite = Math.min(x.limite ?? Infinity, Number(b.cases)); }
     }

@@ -114,7 +114,7 @@
     ]
   },
   "filitus-maitre-d-armes": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "943b4358",
     "mots_cles": [],
     "capacites": [
@@ -130,7 +130,7 @@
         ]
       }
     ],
-    "question": "« Pour chaque pion sacrifié » : interprétation retenue, chaque pion sacrifié par l'un ou l'autre joueur (pas un Empereur sacrifié, comme le Faux-Empereur de Zajaex'us), ce pion compris s'il est sacrifié, bonus permanent. Faut-il ne compter que vos propres sacrifices ?"
+    "reponse": "Julian, 16/12/2026 : seulement vos sacrifices (pions sacrifiés par vous ; pas un Empereur)."
   },
   "filitus-porte-etendard": {
     "statut": "traduite",
