@@ -2,3 +2,4 @@ node_modules/
 dist/
 donnees/
 dist-atelier/
+.claude/worktrees/
