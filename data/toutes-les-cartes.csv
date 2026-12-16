@@ -260,7 +260,7 @@ Actif : payez 5 faveurs Filitus pour piocher le premier pion de votre deck et l'
 filitus-foret-enchante;Filitus;Fôrêt enchanté;Rare;Bâtiment;4;;;10;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.
 Actif : sacrifiez un jeton Arbre de la colonne de ce bâtiment pour invoquer 1 jeton Dryade sur sa case.";;;Filitus;3;Nouvelle;;;
 khim-tay-premiere-epee-de-naa-dry;Filitus;Jathot - le Libérateur;Rare;Pion;0;6;X;X;2 H V;1 H V;Passif : à son arrivée, son ATK et ses PV deviennent ceux du pion qui a le plus de PV.;Humain, Guerrier;Guerrier;Khim Tay;2;Précisé;Valeurs figées à l'arrivée, sinon elles changent à chaque coup.;;
-khim-tay-s-ur-verte;Filitus;Sœur des feuilles;Rare;Pion;0;;2;1;1 H V;4-6 H V D;"Passif : Rayon X.
+filitus-soeur-des-feuilles;Filitus;Sœur des feuilles;Rare;Pion;0;;2;1;1 H V;4-6 H V D;"Passif : Rayon X.
 Passif : son attaque inflige +1 dégât par pion ou Empereur allié qu'elle traverse.";Nymphe, Tireur d'élite;Tireur d'élite;Filitus;3;Nouvelle;;;
 renanda-chevalier;Renanda;Pirate de la Baie;Commun;Pion;0;1;2;4;3 H V;1 H V;"Passif : Rapide.
 Passif : après avoir attaqué, repousse sa cible de 1 case.";Humain, Chevalier;Chevalier;Renanda;3;Complété;Effet ajouté (case vide).;;

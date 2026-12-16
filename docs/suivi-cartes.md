@@ -241,7 +241,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Plaine de la Victoire | `hera-ossuaire-d-hera` | Rare | Bâtiment | 2 | oui | testée |
 | Premier Arbre | `filitus-bosquet-sacre` | Rare | Bâtiment | 2 | oui | testée |
 | Repli ordonné | `filitus-repli-ordonne` | Rare | Sort | 2 | oui | testée |
-| Sœur des feuilles | `khim-tay-s-ur-verte` | Rare | Pion | 2 | oui | testée |
+| Sœur des feuilles | `filitus-soeur-des-feuilles` | Rare | Pion | 2 | oui | testée |
 | Tehual - Messager des dieux | `filitus-abbesse-de-filitus` | Rare | Pion | 2 | oui | testée |
 | Trêve | `filitus-treve-sacree` | Rare | Sort | 2 | oui | testée |
 | Agiastiada | `filitus-citadelle-de-filitus` | Épique | Bâtiment | 3 | oui | testée |

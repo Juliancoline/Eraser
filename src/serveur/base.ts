@@ -174,6 +174,17 @@ export const MIGRATIONS: readonly string[] = [
    UPDATE decks SET empereur = COALESCE((SELECT ${casDepart('c.deck_depart')} FROM comptes c WHERE c.id = decks.compte_id), ${casDivinite('decks.divinite')})
      WHERE empereur = 'empereur-temoin';
    DELETE FROM collection WHERE carte = 'empereur-temoin';`,
+  // Version 8 (16/12/2026) : Sœur des feuilles, carte Filitus créée dans l'atelier sous l'id « khim-tay-s-ur-verte »,
+  // prend l'id « filitus-soeur-des-feuilles » (demande de Julian). Le nouvel id n'existait pas : aucun conflit possible.
+  `UPDATE collection SET carte = 'filitus-soeur-des-feuilles' WHERE carte = 'khim-tay-s-ur-verte';
+   UPDATE decks SET cartes = replace(cartes::text, '"khim-tay-s-ur-verte"', '"filitus-soeur-des-feuilles"')::jsonb
+     WHERE cartes::text LIKE '%khim-tay-s-ur-verte%';
+   UPDATE sauvegardes SET donnees = replace(donnees::text, '"khim-tay-s-ur-verte"', '"filitus-soeur-des-feuilles"')::jsonb
+     WHERE donnees::text LIKE '%khim-tay-s-ur-verte%';
+   UPDATE parties SET donnees = replace(donnees::text, '"khim-tay-s-ur-verte"', '"filitus-soeur-des-feuilles"')::jsonb
+     WHERE donnees::text LIKE '%khim-tay-s-ur-verte%';
+   UPDATE paquets SET cartes = replace(cartes::text, '"khim-tay-s-ur-verte"', '"filitus-soeur-des-feuilles"')::jsonb
+     WHERE cartes::text LIKE '%khim-tay-s-ur-verte%';`,
 ];
 
 /** Texte SQL sûr d'un id de data/ (lettres, chiffres, tirets, soulignés). */

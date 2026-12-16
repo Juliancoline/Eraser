@@ -28,10 +28,10 @@ describe('Quatrième report du 16/12/2026', () => {
     expect(ennemi.atk).toBe(atk);
   });
 
-  it('khim-tay-s-ur-verte (Sœur des feuilles) : Filitus, Rare, 5 faveurs Filitus, 2/1, portée 4-6 H V D, Rayon X ; +1 dégât par pion ou Empereur allié traversé', () => {
-    expect(modele('khim-tay-s-ur-verte')).toMatchObject({ deck: 'filitus', rarete: 'Rare', coutFaveurs: { filitus: 5 }, atk: 2, pv: 1 });
+  it('filitus-soeur-des-feuilles (Sœur des feuilles) : Filitus, Rare, 5 faveurs Filitus, 2/1, portée 4-6 H V D, Rayon X ; +1 dégât par pion ou Empereur allié traversé', () => {
+    expect(modele('filitus-soeur-des-feuilles')).toMatchObject({ deck: 'filitus', rarete: 'Rare', coutFaveurs: { filitus: 5 }, atk: 2, pv: 1 });
     const e = positionVide('combat');
-    const s = poser(e, 'khim-tay-s-ur-verte', 0, 3, 1);
+    const s = poser(e, 'filitus-soeur-des-feuilles', 0, 3, 1);
     expect(s.motsCles).toEqual(['Rayon X']);
     const allie = poser(e, TEMOIN, 0, 3, 2);
     const empereur = poser(e, 'empereur', 0, 3, 3, 'vrai');

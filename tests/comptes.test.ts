@@ -301,6 +301,24 @@ describe('Comptes dans les parties, et parties gardées dans la base', () => {
       { compte_id: a!.id, empereur: dep.empereur }, { compte_id: t!.id, empereur: empereurParDefaut('renanda') }]);
   });
 
+  it('version 8 : Sœur des feuilles change d\'id dans les collections, les decks, les sauvegardes, les parties et les paquets', async () => {
+    const base = await basePglite(null);
+    await base.executer('CREATE TABLE schema_version (version INTEGER NOT NULL); INSERT INTO schema_version (version) VALUES (7);');
+    for (const m of MIGRATIONS.slice(0, 7)) await base.executer(m);
+    const [a] = await base.requete<{ id: number }>('INSERT INTO comptes (pseudo, pseudo_cle, email, email_cle, mot_de_passe) VALUES (\'a\', \'a\', \'a@x\', \'a@x\', \'x\') RETURNING id');
+    const ancien = 'khim-tay-s-ur-verte';
+    await base.requete('INSERT INTO collection (compte_id, carte, normal) VALUES ($1, $2, 2), ($1, \'filitus-egide\', 1)', [a!.id, ancien]);
+    await base.requete('INSERT INTO decks (compte_id, nom, divinite, empereur, cartes) VALUES ($1, \'d\', \'filitus\', NULL, $2)', [a!.id, JSON.stringify([{ id: ancien, n: 2 }, { id: 'filitus-egide', n: 1 }])]);
+    await base.requete('INSERT INTO sauvegardes (compte_id, nom, donnees) VALUES ($1, NULL, $2)', [a!.id, JSON.stringify({ decks: [[ancien]] })]);
+    await base.requete('INSERT INTO parties (code, donnees) VALUES (\'ABC\', $1)', [JSON.stringify({ cartes: [ancien, ancien] })]);
+    await migrer(base);
+    const nouveau = 'filitus-soeur-des-feuilles';
+    expect(await base.requete('SELECT carte, normal FROM collection ORDER BY carte')).toEqual([{ carte: 'filitus-egide', normal: 1 }, { carte: nouveau, normal: 2 }]);
+    expect((await base.requete<{ cartes: unknown }>('SELECT cartes FROM decks'))[0]!.cartes).toEqual([{ id: nouveau, n: 2 }, { id: 'filitus-egide', n: 1 }]);
+    expect((await base.requete<{ donnees: unknown }>('SELECT donnees FROM sauvegardes'))[0]!.donnees).toEqual({ decks: [[nouveau]] });
+    expect((await base.requete<{ donnees: unknown }>('SELECT donnees FROM parties'))[0]!.donnees).toEqual({ cartes: [nouveau, nouveau] });
+  });
+
   it('applique le schéma une seule fois', async () => {
     await migrer(sql);
     expect(await sql.requete('SELECT version FROM schema_version')).toEqual([{ version: MIGRATIONS.length }]);
