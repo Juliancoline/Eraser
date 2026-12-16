@@ -19,12 +19,13 @@ import { MODELES, NOMS_DECKS } from '../src/moteur/cartes.ts';
 import { creerPartie } from '../src/moteur/partie.ts';
 import type { Deck, DeckConstruit, IdJoueur } from '../src/moteur/types.ts';
 import { jouerPartieIA } from '../src/simulation/partie.ts';
-import type { StyleIA } from '../src/simulation/partie.ts';
+import type { DiagnosticBlocage, StyleIA } from '../src/simulation/partie.ts';
 
 interface DeckDepart { id: string; nom: string; divinite: Deck; empereur?: string; archetype?: string; cartes: { id: string; n: number }[] }
 interface Partie {
   a: number; b: number; premier: IdJoueur; vainqueur: IdJoueur | null; tours: number; raison: string; avantage: IdJoueur | null;
   jouees: [string[], string[]]; pv: [number, number]; reserve: [{ po: number; faveurs: number }, { po: number; faveurs: number }];
+  graine?: number; blocage?: DiagnosticBlocage;
 }
 
 const DEPART = (JSON.parse(readFileSync(fileURLToPath(new URL('../data/decks-depart.json', import.meta.url)), 'utf8')) as { decks: DeckDepart[] }).decks;
@@ -64,7 +65,7 @@ function jouerLot(i: number, n: number): Partie[] {
       graine: p.graine, decks: [construit(DEPART[p.a]!), construit(DEPART[p.b]!)], premier: p.premier, ...(beta ? { regles: { modeJeu: 'beta' as const } } : {}),
       ...(avecStyles ? { styles: [styleDuDeck(DEPART[p.a]!), styleDuDeck(DEPART[p.b]!)] as [StyleIA, StyleIA] } : {}), ...(sansLimite ? { toursMax: Infinity, arretBlocage: BLOCAGE } : {}),
     });
-    return { a: p.a, b: p.b, premier: r.premier, vainqueur: r.vainqueur, tours: r.tours, raison: r.raison, avantage: r.avantage, jouees: r.jouees, pv: r.pvEmpereur, reserve: r.reserve };
+    return { a: p.a, b: p.b, premier: r.premier, vainqueur: r.vainqueur, tours: r.tours, raison: r.raison, avantage: r.avantage, jouees: r.jouees, pv: r.pvEmpereur, reserve: r.reserve, graine: p.graine, ...(r.blocage ? { blocage: r.blocage } : {}) };
   });
 }
 
@@ -124,9 +125,27 @@ function bilan(parties: Partie[]): string {
   lignes.push('## Fins de partie', '',
     ...[...raisons].sort((a, b) => b[1] - a[1]).map(([r, n]) => `- ${r.replace(/\.$/, '')} : ${n} (${pc(n, parties.length)}).`), '',
     `Durée, en tours de joueur : ${tranches[0]} parties de 20 tours ou moins, ${tranches[1]} de 21 à 40, ${tranches[2]} de 41 à 60, ${tranches[3]} de 61 à 80, ${tranches[4]} ${sansLimite ? `de plus de 80 (la plus longue : ${Math.max(0, ...parties.map((p) => p.tours))} tours)` : 'arrêtées à la limite'}.`, '',
-    ...(sansLimite ? [`Parties bloquées, par affiche : ${[...new Map(parties.filter((p) => p.raison === 'partie bloquée').map((p) => [`${noms[p.a]} contre ${noms[p.b]}`, 0])).keys()].map((k) => `${k} (${parties.filter((p) => p.raison === 'partie bloquée' && `${noms[p.a]} contre ${noms[p.b]}` === k).length})`).join(', ') || 'aucune'}.`, ''] : []),
+    ...(sansLimite ? [`Parties bloquées (ou arrêtées au garde-fou de 1000 tours), par affiche : ${[...new Map(parties.filter((p) => p.vainqueur === null && p.raison !== 'Partie nulle.').map((p) => [`${noms[p.a]} contre ${noms[p.b]}`, 0])).keys()].map((k) => `${k} (${parties.filter((p) => p.vainqueur === null && p.raison !== 'Partie nulle.' && `${noms[p.a]} contre ${noms[p.b]}` === k).length})`).join(', ') || 'aucune'}.`, ''] : []),
     `Vrai Empereur du vainqueur : ${moyenne(conclues.map((p) => p.pv[p.vainqueur!]))} PV restants en moyenne (de 3 à 10 au départ selon l'Empereur). Parties arrêtées : ${moyenne(parties.filter((p) => p.vainqueur === null).flatMap((p) => p.pv))} PV en moyenne, ${Math.max(0, ...parties.flatMap((p) => p.pv))} au plus haut.`, '',
     `Ressources non dépensées à la fin, par joueur : ${moyenne(parties.flatMap((p) => p.reserve.map((r) => r.po)))} PO et ${moyenne(parties.flatMap((p) => p.reserve.map((r) => r.faveurs)))} faveurs en moyenne.`, '');
+
+  // Parties sans fin : ce qui s'est passé pendant leurs derniers tours.
+  const sansFin = parties.filter((p) => p.blocage);
+  if (sansFin.length) {
+    const liste = (r: Record<string, number>) => Object.entries(r).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${k} ${v}`).join(', ') || 'rien';
+    const somme = (l: number[]) => l.reduce((x, y) => x + y, 0);
+    lignes.push('## Parties sans fin', '', `${sansFin.length} parties, détaillées sur leurs ${sansFin[0]!.blocage!.tours} derniers tours de joueur. Pour chaque joueur : son Empereur et les PV de ses Empereurs (vrai d'abord) au début et à la fin de ces tours ; les PV qu'ils ont regagnés, par carte ou capacité, et les dégâts qu'ils ont subis, par raison ; ses attaques ; ses pions à la fin (qui peuvent attaquer, immobiles, à portée d'un Empereur adverse au prochain tour).`, '');
+    for (const p of sansFin) {
+      const d = p.blocage!;
+      lignes.push(`### ${noms[p.a]} contre ${noms[p.b]} (graine ${p.graine}, ${p.raison}, tour ${p.tours})`, '');
+      for (const j of [0, 1] as const) {
+        const x = d.joueurs[j];
+        lignes.push(`- ${noms[j === 0 ? p.a : p.b]} (${x.empereur}) : PV ${x.pvDebut.join(' et ')} → ${x.pvFin.join(' et ')} ; regagnés : ${liste(x.gains)} ; subis : ${liste(x.pertes)} ; ${x.attaques} attaques, dont ${x.attaquesEmpereurs} sur un Empereur et ${x.attaquesBatiments} sur un bâtiment ; ${x.elimines} pions adverses éliminés, ${x.perdus} perdus ; ${x.pions} pions, dont ${x.pionsOffensifs} qui attaquent, ${x.pionsImmobiles} immobiles, ${x.menacesEmpereurs} Empereur(s) adverse(s) à portée ; main ${x.main}, ${x.po} PO, ${x.faveurs} faveurs.`);
+      }
+      const intacts = ([0, 1] as const).filter((j) => somme(d.joueurs[j].pvFin) >= somme(d.joueurs[j].pvDebut)).map((j) => noms[j === 0 ? p.a : p.b]);
+      lignes.push(`- Plateau : ${d.casesLibres} cases libres. Empereurs qui n'ont rien perdu : ${intacts.join(' et ') || 'aucun'}.`, '');
+    }
+  }
 
   // Cartes : taux de victoire du joueur qui a joué la carte.
   const cartes = new Map<string, { n: number; g: number }>();

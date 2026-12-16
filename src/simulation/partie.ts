@@ -34,8 +34,11 @@ export interface OptionsPartieIA {
   /** Nombre maximum de tours de joueur avant la partie nulle (80 par défaut : 40 chacun ; Infinity : jusqu'au bout). */
   toursMax?: number;
   /**
-   * Partie sans limite : arrêtée seulement si elle est bloquée, c'est-à-dire si, les deux decks vides, aucun pion ni
-   * bâtiment n'est éliminé et aucun Empereur ne perd de PV pendant ce nombre de tours de joueur (raison « partie bloquée »).
+   * Partie sans limite : arrêtée seulement si elle est bloquée, c'est-à-dire si, les deux decks vides, aucun des pions
+   * et bâtiments en jeu n'est éliminé et aucun Empereur n'a moins de PV qu'au début, pendant ce nombre de tours de
+   * joueur (raison « partie bloquée »). Les comparaisons se font de deux tours en deux tours (même joueur actif), pour
+   * ne pas confondre la fatigue suivie d'un soin avec une blessure ; un pion arrivé depuis moins de 6 tours au tour de
+   * référence, ou arrivé ensuite, puis éliminé, ne compte pas (un jeton invoqué et tué à chaque tour n'est pas un progrès).
    */
   arretBlocage?: number;
   /** Style de jeu de chaque joueur (« equilibre » par défaut) : voir PENCHANTS. */
@@ -67,7 +70,39 @@ export interface ResultatPartieIA {
   avantage: IdJoueur | null;
   /** PO et faveurs non dépensées de chaque joueur à la fin. */
   reserve: [{ po: number; faveurs: number }, { po: number; faveurs: number }];
+  /** Partie sans vainqueur et sans limite (arretBlocage) : ce qui s'est passé pendant ses derniers tours. */
+  blocage?: DiagnosticBlocage;
 }
+
+/** Ce qui s'est passé pendant les derniers tours d'une partie sans fin, pour en donner la cause. */
+export interface DiagnosticBlocage {
+  /** Tours de joueur observés (les derniers de la partie). */
+  tours: number;
+  joueurs: [DiagnosticJoueur, DiagnosticJoueur];
+  casesLibres: number;
+}
+export interface DiagnosticJoueur {
+  empereur: string;
+  /** PV de chaque Empereur encore en jeu (vrai d'abord), au début de la fenêtre et à la fin. */
+  pvDebut: number[]; pvFin: number[];
+  /** PV gagnés par ses Empereurs, par carte ou capacité qui les donne. */
+  gains: Record<string, number>;
+  /** Dégâts subis par ses Empereurs, par raison (fatigue, attaque, effet…). */
+  pertes: Record<string, number>;
+  /** Ses attaques, dont celles sur un Empereur, et sur un bâtiment. */
+  attaques: number; attaquesEmpereurs: number; attaquesBatiments: number;
+  /** Pions adverses éliminés par lui pendant la fenêtre, et ses pions perdus. */
+  elimines: number; perdus: number;
+  /** À la fin : ses pions (hors Empereurs), ceux qui peuvent attaquer (ATK et portée), et ses pions immobiles. */
+  pions: number; pionsOffensifs: number; pionsImmobiles: number;
+  /** Ses pions qui pourraient atteindre un Empereur adverse à leur prochain tour. */
+  menacesEmpereurs: number;
+  /** Ressources et main à la fin. */
+  main: number; po: number; faveurs: number;
+}
+
+interface TourObserve { tour: number; gains: [Record<string, number>, Record<string, number>]; pertes: [Record<string, number>, Record<string, number>]; attaques: [number, number]; attaquesEmpereurs: [number, number]; attaquesBatiments: [number, number]; elimines: [number, number] }
+const ajouter = (r: Record<string, number>, k: string, n: number) => { r[k] = (r[k] ?? 0) + n; };
 
 const autre = (j: IdJoueur): IdJoueur => (j === 0 ? 1 : 0);
 const TOURS_MAX = 80;
@@ -389,21 +424,32 @@ export function jouerPartieIA(o: OptionsPartieIA): ResultatPartieIA {
   let e = creerPartie({ graine: o.graine, options: { ...o.regles, decksConstruits: o.decks, ...premier } });
   const jouees: [string[], string[]] = [[], []];
   let tour = e.tour, actif = e.joueurActif, refus = 0;
-  // Blocage : pions et bâtiments présents et PV des Empereurs au dernier tour, et tour du dernier changement.
-  let presents = new Set<string>(), pvEmp = new Map<string, number>(), dernierChangement = e.tour, bloquee = false;
+  // Blocage : pions et bâtiments présents et PV des Empereurs au tour de référence.
+  let presents = new Set<string>(), pvEmp = new Map<string, number>(), reference = -1, bloquee = false;
+  // Diagnostic d'une partie sans fin : un relevé par tour de joueur, et les PV des Empereurs au début de chaque tour.
+  const releves: TourObserve[] = [];
+  const pvAuTour = new Map<number, [number[], number[]]>();
+  const pvEmpereurs = (s: Etat, j: IdJoueur) => s.pions.filter((p) => p.empereur && p.proprietaire === j).sort((a, b) => (a.empereur === 'vrai' ? -1 : 0) - (b.empereur === 'vrai' ? -1 : 0)).map((p) => p.pv);
   // Environ 75 actions par tour au plus (garde-fou contre une boucle) : 6000 pour les 80 tours par défaut.
   const pasMax = Math.max(6000, toursMax * 75);
   for (let pas = 0; !e.resultat && e.tour <= toursMax && pas < pasMax; pas++) {
     if (e.tour !== tour || e.joueurActif !== actif) {
       tour = e.tour; actif = e.joueurActif; ctx.essais = 0;
+      if (o.arretBlocage) pvAuTour.set(e.tour, [pvEmpereurs(e, 0), pvEmpereurs(e, 1)]);
       if (o.arretBlocage) {
-        const maintenant = new Set([...e.pions.map((p) => p.uid), ...e.batiments.map((b) => b.uid)]);
-        const perdu = [...presents].some((u) => !maintenant.has(u)) || e.pions.some((p) => p.empereur && p.pv < (pvEmp.get(p.uid) ?? -Infinity));
         const vides = e.construits.piles.every((pile) => pile.length === 0);
-        if (perdu || !vides) dernierChangement = e.tour;
-        presents = maintenant;
-        pvEmp = new Map(e.pions.filter((p) => p.empereur).map((p) => [p.uid, p.pv]));
-        if (e.tour - dernierChangement >= o.arretBlocage) { bloquee = true; break; }
+        if (!vides) reference = -1;
+        else if (reference < 0 || (e.tour - reference) % 2 === 0) {
+          const maintenant = new Set([...e.pions.map((p) => p.uid), ...e.batiments.map((b) => b.uid)]);
+          // Un pion arrivé depuis peu (jeton invoqué chaque tour, puis tué) ne compte pas : il naît et meurt sans fin.
+          const installes = new Set([...e.pions.filter((p) => (p.arriveTour ?? 0) <= e.tour - 6).map((p) => p.uid), ...e.batiments.map((b) => b.uid)]);
+          const change = reference < 0 || [...presents].some((u) => !maintenant.has(u))
+            || e.pions.some((p) => p.empereur && pvEmp.has(p.uid) && p.pv < pvEmp.get(p.uid)!);
+          if (change) {
+            reference = e.tour; presents = installes;
+            pvEmp = new Map(e.pions.filter((p) => p.empereur).map((p) => [p.uid, p.pv]));
+          } else if (e.tour - reference >= o.arretBlocage) { bloquee = true; break; }
+        }
       }
     }
     const j = joueurAttendu(e);
@@ -413,6 +459,7 @@ export function jouerPartieIA(o: OptionsPartieIA): ResultatPartieIA {
     try {
       o.surAction?.(e, a);
       const r = appliquer(e, a);
+      if (o.arretBlocage) observer(e, r.etat, r.evenements);
       e = r.etat;
       refus = 0;
       for (const ev of r.evenements) if (ev.type === 'carte_jouee') jouees[ev.joueur].push(ev.carte.modele);
@@ -421,6 +468,70 @@ export function jouerPartieIA(o: OptionsPartieIA): ResultatPartieIA {
       if (++refus > 6) break;
     }
   }
+  function observer(avant: Etat, apres: Etat, evenements: import('../moteur/types.ts').Evenement[]): void {
+    let r = releves[releves.length - 1];
+    if (!r || r.tour !== avant.tour) {
+      r = { tour: avant.tour, gains: [{}, {}], pertes: [{}, {}], attaques: [0, 0], attaquesEmpereurs: [0, 0], attaquesBatiments: [0, 0], elimines: [0, 0] };
+      releves.push(r);
+      if (releves.length > (o.arretBlocage ?? 0) + 4) releves.shift();
+    }
+    const pionDe = (uid: string) => avant.pions.find((p) => p.uid === uid) ?? apres.pions.find((p) => p.uid === uid);
+    const nom = (id: string) => MODELES.get(id)?.nom ?? id;
+    let source = 'effet';
+    for (const ev of evenements) {
+      if (ev.type === 'capacite') source = nom(ev.modele);
+      else if (ev.type === 'carte_jouee') source = nom(ev.carte.modele);
+      else if (ev.type === 'soin' || (ev.type === 'stats' && (ev.pv ?? 0) > 0)) {
+        const q = pionDe(ev.cible);
+        // Un soin sans carte ni capacité avant lui : la case fleurie où se tient l'Empereur, sinon un effet non nommé.
+        const fleurie = q && (apres.casesFleuries ?? []).some((c) => c.x === q.x && c.y === q.y);
+        const origine = source === 'effet' && fleurie ? 'case fleurie' : source;
+        if (q?.empereur) ajouter(r.gains[q.proprietaire], origine, ev.type === 'soin' ? ev.montant : ev.pv!);
+      } else if (ev.type === 'degats' && !ev.annule) {
+        const q = pionDe(ev.victime);
+        if (q?.empereur) ajouter(r.pertes[q.proprietaire], ev.raison, ev.montant);
+      } else if (ev.type === 'perte_pv') {
+        const q = pionDe(ev.cible);
+        if (q?.empereur) ajouter(r.pertes[q.proprietaire], ev.raison, ev.montant);
+      } else if (ev.type === 'attaque') {
+        const q = pionDe(ev.pion);
+        if (!q) continue;
+        r.attaques[q.proprietaire]++;
+        if ('pion' in ev.cible && pionDe(ev.cible.pion)?.empereur) r.attaquesEmpereurs[q.proprietaire]++;
+        if ('batiment' in ev.cible) r.attaquesBatiments[q.proprietaire]++;
+      } else if (ev.type === 'elimination') r.elimines[autre(ev.proprietaire)]++;
+    }
+  }
+
+  function diagnostic(): DiagnosticBlocage {
+    const fenetre = releves.slice(-(o.arretBlocage ?? 60));
+    const debut = fenetre[0]?.tour ?? e.tour;
+    const libres = (() => {
+      let n = 0;
+      for (let x = 0; x < 8; x++) for (let y = 0; y < (e.options.rangeesPlateau ?? 8); y++) if (!e.pions.some((p) => p.x <= x && x < p.x + (p.largeur ?? 1) && p.y === y)) n++;
+      return n;
+    })();
+    const joueur = (j: IdJoueur): DiagnosticJoueur => {
+      const somme = (cle: 'gains' | 'pertes') => fenetre.reduce((acc, t) => { for (const [k, v] of Object.entries(t[cle][j])) ajouter(acc, k, v); return acc; }, {} as Record<string, number>);
+      const total = (cle: 'attaques' | 'attaquesEmpereurs' | 'attaquesBatiments' | 'elimines', qui: IdJoueur = j) => fenetre.reduce((n, t) => n + t[cle][qui], 0);
+      const miens = e.pions.filter((p) => p.proprietaire === j && !p.empereur);
+      const menaceEmp = [...menaces(e, j).keys()].filter((uid) => e.pions.find((p) => p.uid === uid)?.empereur).length;
+      const idEmp = e.construits.empereurs?.[j];
+      return {
+        empereur: idEmp ? (MODELES.get(idEmp)?.nom ?? idEmp) : '?',
+        pvDebut: pvAuTour.get(debut)?.[j] ?? [], pvFin: pvEmpereurs(e, j),
+        gains: somme('gains'), pertes: somme('pertes'),
+        attaques: total('attaques'), attaquesEmpereurs: total('attaquesEmpereurs'), attaquesBatiments: total('attaquesBatiments'),
+        elimines: total('elimines'), perdus: total('elimines', autre(j)),
+        pions: miens.length, pionsOffensifs: miens.filter((p) => p.atk > 0 && p.portee.cases > 0).length,
+        pionsImmobiles: miens.filter((p) => p.deplacement.cases === 0 || estImmobilise(e, p)).length,
+        menacesEmpereurs: menaceEmp,
+        main: e.joueurs[j].main.length, po: e.joueurs[j].dollars, faveurs: DECKS.reduce((n, d) => n + e.joueurs[j].faveurs[d], 0),
+      };
+    };
+    return { tours: fenetre.length, joueurs: [joueur(0), joueur(1)], casesLibres: libres };
+  }
+
   const pv = (j: IdJoueur) => e.pions.find((p) => p.proprietaire === j && p.empereur === 'vrai')?.pv ?? 0;
   const ecart = e.resultat ? 0 : noter(e, 0);
   const reserve = (j: IdJoueur) => ({ po: e.joueurs[j].dollars, faveurs: DECKS.reduce((n, d) => n + e.joueurs[j].faveurs[d], 0) });
@@ -429,5 +540,6 @@ export function jouerPartieIA(o: OptionsPartieIA): ResultatPartieIA {
     avantage: e.resultat ? e.resultat.vainqueur : Math.abs(ecart) >= ECART_NET ? (ecart > 0 ? 0 : 1) : null,
     reserve: [reserve(0), reserve(1)],
     jouees, pvEmpereur: [pv(0), pv(1)], ...(o.etatFinal ? { etat: e } : {}),
+    ...(o.arretBlocage && !e.resultat ? { blocage: diagnostic() } : {}),
   };
 }
