@@ -41,6 +41,9 @@ const avecStyles = args.includes('--styles');
 const sansLimite = args.includes('--sans-limite');
 /** Style de l'IA d'un deck : lu dans son archétype (« Souffrance · agressif », « Arbres · contrôle »…). */
 const styleDuDeck = (d: DeckDepart): StyleIA => (!avecStyles ? 'equilibre' : /agressif/i.test(d.archetype ?? '') ? 'agressif' : /contr[ôo]le/i.test(d.archetype ?? '') ? 'controle' : 'equilibre');
+/** Sans limite : une partie n'est arrêtée que bloquée (decks vides, rien d'éliminé, aucun Empereur blessé pendant 60 tours de joueur). */
+const BLOCAGE = 60;
+const ARRETEES = sansLimite ? 'bloquées' : 'arrêtées à la limite de tours';
 const NOMS_STYLES: Record<StyleIA, string> = { agressif: 'agressive', equilibre: 'équilibrée', controle: 'contrôle' };
 const seul = args.includes('--deck') ? DEPART.findIndex((d) => d.id === args[args.indexOf('--deck') + 1]) : -1;
 
@@ -59,7 +62,7 @@ function jouerLot(i: number, n: number): Partie[] {
   return programme().filter((_, k) => k % n === i).map((p) => {
     const r = jouerPartieIA({
       graine: p.graine, decks: [construit(DEPART[p.a]!), construit(DEPART[p.b]!)], premier: p.premier, ...(beta ? { regles: { modeJeu: 'beta' as const } } : {}),
-      ...(avecStyles ? { styles: [styleDuDeck(DEPART[p.a]!), styleDuDeck(DEPART[p.b]!)] as [StyleIA, StyleIA] } : {}), ...(sansLimite ? { toursMax: Infinity } : {}),
+      ...(avecStyles ? { styles: [styleDuDeck(DEPART[p.a]!), styleDuDeck(DEPART[p.b]!)] as [StyleIA, StyleIA] } : {}), ...(sansLimite ? { toursMax: Infinity, arretBlocage: BLOCAGE } : {}),
     });
     return { a: p.a, b: p.b, premier: r.premier, vainqueur: r.vainqueur, tours: r.tours, raison: r.raison, avantage: r.avantage, jouees: r.jouees, pv: r.pvEmpereur, reserve: r.reserve };
   });
@@ -78,11 +81,11 @@ function bilan(parties: Partie[]): string {
     `Produit par \`npm run tournoi -- ${parAffiche} ${graine}${beta ? ' --beta' : ''}${avecStyles ? ' --styles' : ''}${sansLimite ? ' --sans-limite' : ''} --rapport\` : ${parties.length} parties complètes jouées par l'IA de \`src/simulation/partie.ts\` entre les decks de départ (\`data/decks-depart.json\`), avec ${beta ? 'les règles du mode Beta test (`data/beta-test.json` : plateau de 9 rangées, actifs sans limite par tour, pions arrivés ce tour sans attaque contre les Empereurs)' : 'les règles par défaut'}.`,
     '', 'L\'IA ne regarde qu\'un coup en avant, ne bluffe pas et sous-joue les cartes dont l\'intérêt est indirect : ces chiffres comparent les decks entre eux, ils ne remplacent pas des parties entre joueurs.', '',
     ...(avecStyles ? [`Style de l'IA selon l'archétype du deck : ${DEPART.map((d) => `${d.nom} ${NOMS_STYLES[styleDuDeck(d)]}`).join(', ')}.`, ''] : []),
-    ...(sansLimite ? ['Parties jouées jusqu\'au bout, sans limite de tours (garde-fou à 1000 tours de joueur) : un deck vide fait subir la fatigue.', ''] : []));
+    ...(sansLimite ? [`Parties jouées jusqu'au bout, sans limite de tours : un deck vide fait subir la fatigue. Seule exception, une partie bloquée est arrêtée et comptée nulle : les deux decks vides, aucun pion ni bâtiment éliminé et aucun Empereur blessé pendant ${BLOCAGE} tours de joueur (par exemple un Empereur qui se soigne plus vite que la fatigue, sur un plateau où plus personne n'attaque).`, ''] : []));
 
   // Decks.
-  lignes.push('## Decks', '', `${parAffiche} parties par affiche ; ${tours(parties)} tours par joueur en moyenne ; ${pc(parties.filter((p) => p.vainqueur === null).length, parties.length)} de parties arrêtées à la limite de tours.`, '',
-    'Victoires du deck de la ligne contre celui de la colonne : pourcentage des parties, puis victoires et défaites (le reste : parties arrêtées à la limite de tours). « Aux points » compte les parties arrêtées où ce deck dominait nettement, avec les victoires.', '',
+  lignes.push('## Decks', '', `${parAffiche} parties par affiche ; ${tours(parties)} tours par joueur en moyenne ; ${pc(parties.filter((p) => p.vainqueur === null).length, parties.length)} de parties ${ARRETEES}.`, '',
+    `Victoires du deck de la ligne contre celui de la colonne : pourcentage des parties, puis victoires et défaites (le reste : parties ${ARRETEES}). « Aux points » compte les parties arrêtées où ce deck dominait nettement, avec les victoires.`, '',
     `| | ${noms.join(' | ')} | Total | Aux points |`, `| --- | ${noms.map(() => '---').join(' | ')} | --- | --- |`);
   const totaux: { nom: string; g: number; t: number; pts: number }[] = [];
   for (let a = 0; a < DEPART.length; a++) {
@@ -110,7 +113,7 @@ function bilan(parties: Partie[]): string {
     return `${l.length} | ${pc(premier, l.length)} | ${pc(l.length - premier - nuls, l.length)} | ${pc(nuls, l.length)} |`;
   };
   const miroirs = parties.filter((p) => p.a === p.b);
-  lignes.push('## Premier et second joueur', '', '| Parties | Nombre | Le premier gagne | Le second gagne | Arrêtées à la limite |', '| --- | --- | --- | --- | --- |',
+  lignes.push('## Premier et second joueur', '', `| Parties | Nombre | Le premier gagne | Le second gagne | ${sansLimite ? 'Bloquées' : 'Arrêtées à la limite'} |`, '| --- | --- | --- | --- | --- |',
     `| Toutes | ${ordre(parties)}`, `| Miroirs (même deck des deux côtés) | ${ordre(miroirs)}`, '');
 
   // Fins de partie.
@@ -121,6 +124,7 @@ function bilan(parties: Partie[]): string {
   lignes.push('## Fins de partie', '',
     ...[...raisons].sort((a, b) => b[1] - a[1]).map(([r, n]) => `- ${r.replace(/\.$/, '')} : ${n} (${pc(n, parties.length)}).`), '',
     `Durée, en tours de joueur : ${tranches[0]} parties de 20 tours ou moins, ${tranches[1]} de 21 à 40, ${tranches[2]} de 41 à 60, ${tranches[3]} de 61 à 80, ${tranches[4]} ${sansLimite ? `de plus de 80 (la plus longue : ${Math.max(0, ...parties.map((p) => p.tours))} tours)` : 'arrêtées à la limite'}.`, '',
+    ...(sansLimite ? [`Parties bloquées, par affiche : ${[...new Map(parties.filter((p) => p.raison === 'partie bloquée').map((p) => [`${noms[p.a]} contre ${noms[p.b]}`, 0])).keys()].map((k) => `${k} (${parties.filter((p) => p.raison === 'partie bloquée' && `${noms[p.a]} contre ${noms[p.b]}` === k).length})`).join(', ') || 'aucune'}.`, ''] : []),
     `Vrai Empereur du vainqueur : ${moyenne(conclues.map((p) => p.pv[p.vainqueur!]))} PV restants en moyenne (de 3 à 10 au départ selon l'Empereur). Parties arrêtées : ${moyenne(parties.filter((p) => p.vainqueur === null).flatMap((p) => p.pv))} PV en moyenne, ${Math.max(0, ...parties.flatMap((p) => p.pv))} au plus haut.`, '',
     `Ressources non dépensées à la fin, par joueur : ${moyenne(parties.flatMap((p) => p.reserve.map((r) => r.po)))} PO et ${moyenne(parties.flatMap((p) => p.reserve.map((r) => r.faveurs)))} faveurs en moyenne.`, '');
 
@@ -138,7 +142,7 @@ function bilan(parties: Partie[]): string {
     return `| ${m.nom} | ${m.deck === 'universelles' ? 'Universelles' : NOMS_DECKS[m.deck as Deck]} | ${m.rarete} ${m.categorie.toLowerCase()} | ${c.n} | ${Math.round(100 * c.taux)} % |`;
   };
   const entete = ['| Carte | Divinité | Nature | Parties | Victoires |', '| --- | --- | --- | --- | --- |'];
-  lignes.push('## Cartes', '', `Taux de victoire du joueur qui a joué la carte au moins une fois dans la partie (parties arrêtées à la limite exclues ; cartes jouées dans ${seuil} parties ou plus : ${classees.length} sur ${cartes.size} jouées). Une carte chère est jouée tard, donc plus souvent par le joueur qui a tenu : à lire avec prudence.`, '',
+  lignes.push('## Cartes', '', `Taux de victoire du joueur qui a joué la carte au moins une fois dans la partie (parties ${ARRETEES} exclues ; cartes jouées dans ${seuil} parties ou plus : ${classees.length} sur ${cartes.size} jouées). Une carte chère est jouée tard, donc plus souvent par le joueur qui a tenu : à lire avec prudence.`, '',
     '### Les 15 plus hautes', '', ...entete, ...classees.slice(0, 15).map(ligne), '', '### Les 15 plus basses', '', ...entete, ...classees.slice(-15).reverse().map(ligne), '');
   const dansLesDecks = new Set(DEPART.flatMap((d) => d.cartes.map((c) => c.id)));
   const jamais = [...dansLesDecks].filter((id) => !cartes.has(id)).map((id) => MODELES.get(id)?.nom ?? id);

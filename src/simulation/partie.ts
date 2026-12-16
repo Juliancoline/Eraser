@@ -33,6 +33,11 @@ export interface OptionsPartieIA {
   premier?: IdJoueur;
   /** Nombre maximum de tours de joueur avant la partie nulle (80 par défaut : 40 chacun ; Infinity : jusqu'au bout). */
   toursMax?: number;
+  /**
+   * Partie sans limite : arrêtée seulement si elle est bloquée, c'est-à-dire si, les deux decks vides, aucun pion ni
+   * bâtiment n'est éliminé et aucun Empereur ne perd de PV pendant ce nombre de tours de joueur (raison « partie bloquée »).
+   */
+  arretBlocage?: number;
   /** Style de jeu de chaque joueur (« equilibre » par défaut) : voir PENCHANTS. */
   styles?: [StyleIA, StyleIA];
   /** Options de règles ajoutées (par exemple { modeJeu: 'beta' } pour les règles du mode Beta test). */
@@ -384,10 +389,23 @@ export function jouerPartieIA(o: OptionsPartieIA): ResultatPartieIA {
   let e = creerPartie({ graine: o.graine, options: { ...o.regles, decksConstruits: o.decks, ...premier } });
   const jouees: [string[], string[]] = [[], []];
   let tour = e.tour, actif = e.joueurActif, refus = 0;
+  // Blocage : pions et bâtiments présents et PV des Empereurs au dernier tour, et tour du dernier changement.
+  let presents = new Set<string>(), pvEmp = new Map<string, number>(), dernierChangement = e.tour, bloquee = false;
   // Environ 75 actions par tour au plus (garde-fou contre une boucle) : 6000 pour les 80 tours par défaut.
   const pasMax = Math.max(6000, toursMax * 75);
   for (let pas = 0; !e.resultat && e.tour <= toursMax && pas < pasMax; pas++) {
-    if (e.tour !== tour || e.joueurActif !== actif) { tour = e.tour; actif = e.joueurActif; ctx.essais = 0; }
+    if (e.tour !== tour || e.joueurActif !== actif) {
+      tour = e.tour; actif = e.joueurActif; ctx.essais = 0;
+      if (o.arretBlocage) {
+        const maintenant = new Set([...e.pions.map((p) => p.uid), ...e.batiments.map((b) => b.uid)]);
+        const perdu = [...presents].some((u) => !maintenant.has(u)) || e.pions.some((p) => p.empereur && p.pv < (pvEmp.get(p.uid) ?? -Infinity));
+        const vides = e.construits.piles.every((pile) => pile.length === 0);
+        if (perdu || !vides) dernierChangement = e.tour;
+        presents = maintenant;
+        pvEmp = new Map(e.pions.filter((p) => p.empereur).map((p) => [p.uid, p.pv]));
+        if (e.tour - dernierChangement >= o.arretBlocage) { bloquee = true; break; }
+      }
+    }
     const j = joueurAttendu(e);
     let a = prochaineAction(e, j, ctx);
     // Un coup refusé deux fois de suite (cas imprévu) : on répond au choix par la première option, ou on passe.
@@ -407,7 +425,7 @@ export function jouerPartieIA(o: OptionsPartieIA): ResultatPartieIA {
   const ecart = e.resultat ? 0 : noter(e, 0);
   const reserve = (j: IdJoueur) => ({ po: e.joueurs[j].dollars, faveurs: DECKS.reduce((n, d) => n + e.joueurs[j].faveurs[d], 0) });
   return {
-    vainqueur: e.resultat?.vainqueur ?? null, raison: e.resultat?.raison ?? 'limite de tours', tours: e.tour, premier: e.premierJoueur,
+    vainqueur: e.resultat?.vainqueur ?? null, raison: e.resultat?.raison ?? (bloquee ? 'partie bloquée' : 'limite de tours'), tours: e.tour, premier: e.premierJoueur,
     avantage: e.resultat ? e.resultat.vainqueur : Math.abs(ecart) >= ECART_NET ? (ecart > 0 ? 0 : 1) : null,
     reserve: [reserve(0), reserve(1)],
     jouees, pvEmpereur: [pv(0), pv(1)], ...(o.etatFinal ? { etat: e } : {}),
