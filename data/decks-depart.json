@@ -24,10 +24,9 @@
         { "id": "hera-cathedrale-d-hera", "n": 1 },
         { "id": "hera-sangsue-geante", "n": 3 },
         { "id": "hera-guerrier", "n": 3 },
-        { "id": "hera-archer", "n": 2 },
         { "id": "hera-mage-de-sang-2", "n": 3 },
-        { "id": "hera-kysos", "n": 2 },
-        { "id": "hera-chevalier", "n": 2 },
+        { "id": "hera-kysos", "n": 3 },
+        { "id": "hera-chevalier", "n": 3 },
         { "id": "hera-saignee", "n": 3 },
         { "id": "universelles-bandages-de-campagne", "n": 1 },
         { "id": "hera-flagellant", "n": 2 },
@@ -83,7 +82,7 @@
       "cartes": [
         { "id": "renanda-treuil-du-port", "n": 3 },
         { "id": "renanda-arsenal-du-port", "n": 2 },
-        { "id": "renanda-batterie-cotiere", "n": 2 },
+        { "id": "renanda-batterie-cotiere", "n": 1 },
         { "id": "renanda-port-franc", "n": 1 },
         { "id": "renanda-salle-des-machines", "n": 1 },
         { "id": "renanda-chevalier", "n": 3 },
@@ -102,7 +101,8 @@
         { "id": "renanda-archiviste-chrono", "n": 1 },
         { "id": "renanda-vizius-dieu-serpent", "n": 1 },
         { "id": "renanda-leviathan-d-acier", "n": 1 },
-        { "id": "renanda-abordage-2", "n": 1 }
+        { "id": "renanda-abordage-2", "n": 1 },
+        { "id": "universelles-marche-aux-armes", "n": 1 }
       ]
     },
     {
@@ -112,11 +112,10 @@
       "empereur": "empereur-filitus-vie-eternelle",
       "archetype": "Arbres · contrôle",
       "description": "Une forêt qui pousse : jetons Arbre de Forêt, du Premier Arbre, des Dryades et de Mélène, transformés en Dryades par la Fôrêt enchantée, l'Ensorceleuse et Marche de la forêt. Filitus - Vie Éternelle se soigne derrière les Racines vivantes et les Portes vertes, et Filitu'Hoi fait grandir ses Empereurs.",
-      "plan": "Poser beaucoup de bâtiments (Staria pour piocher, Temple des Dix, Vallée des pardonnées) ; entourer les Empereurs de Racines vivantes, de Portes vertes et d'Arbres ; gêner l'adversaire avec Veille sacrée ; les Sœurs des feuilles tirent à travers la forêt (Rayon X), plus fort à chaque allié traversé ; les Sorcières Cir'Hoi et Moxya grandissent avec les Arbres, Cernutolt les échange contre des cartes ; Mélène et Marche de la forêt changent la forêt en armée qui marche sur les Empereurs adverses ; Hyndarr tient le centre.",
+      "plan": "Poser beaucoup de bâtiments (Staria pour piocher, Vallée des pardonnées, et les Marchés ambulants pour les PO du Premier Arbre, de la Fôrêt enchantée et de Filitu'Hoi) ; entourer les Empereurs de Racines vivantes, de Portes vertes et d'Arbres ; gêner l'adversaire avec Veille sacrée ; les Sœurs des feuilles tirent à travers la forêt (Rayon X), plus fort à chaque allié traversé ; les Sorcières Cir'Hoi et Moxya grandissent avec les Arbres, Cernutolt les échange contre des cartes ; Mélène et Marche de la forêt changent la forêt en armée qui marche sur les Empereurs adverses ; Hyndarr tient le centre.",
       "cartes": [
         { "id": "filitus-valee-des-pardonnees", "n": 2 },
         { "id": "filitus-jardin-du-cloitre", "n": 3 },
-        { "id": "filitus-puits-benit", "n": 2 },
         { "id": "filitus-bosquet-sacre", "n": 2 },
         { "id": "filitus-foret-enchante", "n": 2 },
         { "id": "filitus-soleil-des-cloitres", "n": 1 },
@@ -134,7 +133,8 @@
         { "id": "filitus-hal-go-le-batisseur", "n": 1 },
         { "id": "filitus-marche-de-la-foret", "n": 1 },
         { "id": "filitus-l-elue", "n": 1 },
-        { "id": "filitus-soeur-des-feuilles", "n": 2 }
+        { "id": "filitus-soeur-des-feuilles", "n": 2 },
+        { "id": "universelles-marche-aux-armes", "n": 2 }
       ]
     },
     {
@@ -148,7 +148,7 @@
       "cartes": [
         { "id": "hera-chapelle-des-goules", "n": 3 },
         { "id": "hera-fosse-aux-cadavres", "n": 2 },
-        { "id": "khim-tay-bibliotheque-interdite", "n": 2 },
+        { "id": "khim-tay-bibliotheque-interdite", "n": 1 },
         { "id": "hera-scriptorium-pestifere", "n": 2 },
         { "id": "hera-cathedrale-d-hera", "n": 1 },
         { "id": "hera-guerrier", "n": 3 },
@@ -166,7 +166,8 @@
         { "id": "hera-resurrection-impie", "n": 1 },
         { "id": "hera-rosariel-mere-des-goules", "n": 1 },
         { "id": "hera-zajaex-us", "n": 1 },
-        { "id": "hera-cauchemar", "n": 1 }
+        { "id": "hera-cauchemar", "n": 1 },
+        { "id": "universelles-marche-aux-armes", "n": 1 }
       ]
     },
     {
@@ -175,13 +176,12 @@
       "divinite": "khim_tay",
       "empereur": "empereur-khim-tay",
       "archetype": "Cimetière et Tombes · milieu de partie",
-      "description": "Le cimetière comme seconde main : les Fossoyeurs et la Mer des sirènes le remplissent, Nécromancie, la Crypte de la Cité Éternelle et Saa Vie en font revenir les pions, et les jetons Tombe (Pâturage éternel, Bourreau, Funérailles, Meaver'Sal) rappellent un pion sur leur case. Khim Tay soigne ses pions blessés en les frappant.",
-      "plan": "Poser Pâturage éternel et la Cité des exilés ; échanger les mauvaises cartes (Cité des exilés, Oracle de l'Empire) et remplir le cimetière (Fossoyeur, Mer des sirènes) ; semer des jetons Tombe, qui ramènent un pion du cimetière au début de votre tour ; les Tireurs réanimés grandissent avec les Tombes ; Saa Vie coûte presque rien quand le cimetière est plein, Huacoàlt en tire sa taille.",
+      "description": "Le cimetière comme seconde main : les Fossoyeurs le remplissent, Nécromancie, la Crypte de la Cité Éternelle et Saa Vie en font revenir les pions, et les jetons Tombe (Pâturage éternel, Bourreau, Funérailles, Meaver'Sal) rappellent un pion sur leur case. Khim Tay soigne ses pions blessés en les frappant.",
+      "plan": "Poser Pâturage éternel, la Cité des exilés et le Marché ambulant (des PO), puis Belleville, qui va chercher les bâtiments ; échanger les mauvaises cartes (Cité des exilés, Oracle de l'Empire) et remplir le cimetière (Fossoyeurs) ; semer des jetons Tombe, qui ramènent un pion du cimetière au début de votre tour ; les Tireurs réanimés grandissent avec les Tombes ; Saa Vie coûte presque rien quand le cimetière est plein, Huacoàlt en tire sa taille.",
       "cartes": [
         { "id": "khim-tay-ossuaire", "n": 3 },
         { "id": "khim-tay-comptoir-des-augures", "n": 2 },
-        { "id": "khim-tay-bibliotheque-interdite", "n": 2 },
-        { "id": "renanda-phare-des-naufrageurs", "n": 1 },
+        { "id": "khim-tay-bibliotheque-interdite", "n": 1 },
         { "id": "khim-tay-observatoire-de-khim-tay", "n": 1 },
         { "id": "khim-tay-pantheon-des-cendres", "n": 1 },
         { "id": "khim-tay-inquisiteur", "n": 3 },
@@ -199,7 +199,9 @@
         { "id": "khim-tay-grand-tribut", "n": 1 },
         { "id": "khim-tay-saa-vie", "n": 1 },
         { "id": "khim-tay-meaver-sal", "n": 1 },
-        { "id": "hera-amalgame-des-damnes", "n": 1 }
+        { "id": "hera-amalgame-des-damnes", "n": 1 },
+        { "id": "universelles-marche-aux-armes", "n": 1 },
+        { "id": "filitus-maison-des-batisseurs", "n": 1 }
       ]
     },
     {
@@ -208,15 +210,13 @@
       "divinite": "filitus",
       "empereur": "empereur-filitus-vie-eternelle",
       "archetype": "Humains et grosses cartes · milieu de partie",
-      "description": "Une armée d'Humains solides (Soldats Haut-Homme, Paladins, Guerriers) que les Porte étendard, Honneur et la Mer des Hommes renforcent, que le Meneur de troupe fait avancer plus vite et que les Mages de la terre font durer, puis de grosses cartes : Golems de pierre et Pousses de Golem, Jathot, Ahvaïn, Rodrygue IV et Hyndarr, que la Plaine de la Victoire pose gratuitement et qu'Œil de Filitus double.",
-      "plan": "Poser Honneur, Staria, le Temple des Dix et les Écoles de Guerre (les PO des Porte étendard et du Meneur de troupe) ; tenir la ligne avec les Soldats Haut-Homme (Bouclier) et les Paladins, renforcés par les Porte étendard (+1 ATK et +1 PV à tous les Humains) et accélérés par le Meneur de troupe (+1 déplacement aux Guerriers) ; la Plaine de la Victoire sort le premier pion du deck gratuitement ; Pousse de Golem devient un 6/6 dès qu'un Golem de pierre est en jeu ; Jathot copie le plus gros pion ; Ahvaïn, Rodrygue IV et Hyndarr, puis Œil de Filitus, pour la fin de partie.",
+      "description": "Une armée d'Humains solides (Soldats Haut-Homme, Paladins, Guerriers) que les Porte étendard et Honneur renforcent, que le Meneur de troupe fait avancer plus vite et que les Mages de la terre font durer, puis de grosses cartes : Golems de pierre et Pousses de Golem, Jathot, Ahvaïn, Rodrygue IV et Hyndarr, que la Plaine de la Victoire pose gratuitement et qu'Œil de Filitus double.",
+      "plan": "Poser Honneur, Staria, le Marché ambulant, les Écoles de Guerre et Belleville (les PO des Porte étendard, du Meneur de troupe et des Guerriers) ; tenir la ligne avec les Soldats Haut-Homme (Bouclier) et les Paladins, renforcés par les Porte étendard (+1 ATK et +1 PV à tous les Humains) et accélérés par le Meneur de troupe (+1 déplacement aux Guerriers) ; la Plaine de la Victoire sort le premier pion du deck gratuitement ; Pousse de Golem devient un 6/6 dès qu'un Golem de pierre est en jeu ; Jathot copie le plus gros pion ; Ahvaïn, Rodrygue IV et Hyndarr, puis Œil de Filitus, pour la fin de partie.",
       "cartes": [
         { "id": "filitus-forge-sacree", "n": 2 },
         { "id": "filitus-jardin-du-cloitre", "n": 2 },
-        { "id": "filitus-puits-benit", "n": 1 },
         { "id": "hera-cuves-de-sang", "n": 2 },
         { "id": "hera-ossuaire-d-hera", "n": 2 },
-        { "id": "filitus-archives-du-cloitre", "n": 1 },
         { "id": "filitus-guerrier", "n": 3 },
         { "id": "filitus-golem-de-pierre", "n": 3 },
         { "id": "filitus-porte-etendard", "n": 2 },
@@ -232,7 +232,9 @@
         { "id": "filitus-paladin-de-l-aube", "n": 1 },
         { "id": "filitus-le-moissonneur-d-airain", "n": 1 },
         { "id": "filitus-l-elue", "n": 1 },
-        { "id": "filitus-perfection", "n": 1 }
+        { "id": "filitus-perfection", "n": 1 },
+        { "id": "universelles-marche-aux-armes", "n": 1 },
+        { "id": "filitus-maison-des-batisseurs", "n": 1 }
       ]
     },
     {
@@ -280,11 +282,9 @@
       "cartes": [
         { "id": "hera-champ-pestifere", "n": 3 },
         { "id": "hera-fosse-aux-cadavres", "n": 2 },
-        { "id": "hera-pluie-de-sang", "n": 1 },
         { "id": "hera-puits-des-engeances", "n": 2 },
         { "id": "hera-gibet-des-rois", "n": 1 },
         { "id": "hera-guerrier", "n": 3 },
-        { "id": "hera-archer", "n": 2 },
         { "id": "hera-repandeur-de-peste", "n": 3 },
         { "id": "hera-arpenteur-de-la-fange", "n": 3 },
         { "id": "hera-mage-de-sang", "n": 3 },
@@ -298,7 +298,9 @@
         { "id": "hera-fleau-des-rois", "n": 1 },
         { "id": "hera-elu-d-hera", "n": 1 },
         { "id": "hera-lisvall-ba-la-peste-vivante", "n": 1 },
-        { "id": "hera-zajaex-us", "n": 1 }
+        { "id": "hera-zajaex-us", "n": 1 },
+        { "id": "universelles-marche-aux-armes", "n": 1 },
+        { "id": "hera-chevalier", "n": 2 }
       ]
     },
     {
@@ -308,7 +310,7 @@
       "empereur": "empereur-saalafaiil-la-chance-et-le-controle",
       "archetype": "Automates et bombes · combo",
       "description": "Des Automates qu'on gonfle d'un coup : le Laboratoire Desäng et l'Ingénieur en chef leur donnent de l'ATK pour toute la partie, les Danseuses mécaniques frappent et repartent (Hâte), les Bombes vivantes et les Prototypes explosent au bon moment, et la Baie des confédérés rejoue les actifs. Saälafaiïl échange sa place avec un allié pour s'abriter ou frapper.",
-      "plan": "Poser le Laboratoire Desäng et Poi ; garder les Automates hors de portée tant qu'ils sont petits, en semant des Bombes (Champ de mines) et en repoussant l'adversaire (Tamponneuse, Jet de vapeur) ; gonfler tous les Automates d'un coup (Laboratoire, Ingénieur en chef, Baie des confédérés), puis les lancer sur un Empereur en un seul tour, Danseuses et Homme de fer en tête ; Rouage sacré double un sort décisif, Désespoir vide le plateau si la partie s'enlise.",
+      "plan": "Poser le Laboratoire Desäng et Poi ; garder les Automates hors de portée tant qu'ils sont petits, en semant des Bombes (Champ de mines) et en repoussant l'adversaire (Tamponneuse, Jet de vapeur) ; gonfler tous les Automates d'un coup (Laboratoire, Ingénieur en chef, Baie des confédérés), puis les lancer sur un Empereur en un seul tour, Danseuses et Homme de fer en tête ; Rouage sacré double un sort décisif, Abordage lance tous les Automates d'un coup (+3 déplacement).",
       "cartes": [
         { "id": "renanda-baie-des-epices", "n": 3 },
         { "id": "renanda-arsenal-du-port", "n": 2 },
@@ -330,9 +332,9 @@
         { "id": "renanda-belier-a-vapeur", "n": 2 },
         { "id": "renanda-rouage-sacre", "n": 1 },
         { "id": "renanda-meerymah-tueuse-de-dieu", "n": 1 },
-        { "id": "renanda-errol-capitaine-du-leviathan", "n": 1 },
         { "id": "renanda-ecureuil-mecanique", "n": 1 },
-        { "id": "renanda-champ-de-mines", "n": 1 }
+        { "id": "renanda-champ-de-mines", "n": 1 },
+        { "id": "renanda-abordage-2", "n": 1 }
       ]
     },
     {
