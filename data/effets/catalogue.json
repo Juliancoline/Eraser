@@ -17,6 +17,7 @@
     "deplace_par_effet": "Ce pion est déplacé par un effet (repousser, attirer, échanger, téléporter).",
     "pion_meurt": "Un pion meurt (n'importe lequel, filtré par condition).",
     "allie_meurt": "Un pion allié (autre que celui-ci) meurt.",
+    "pion_sacrifie": "Un pion (de l'un ou l'autre joueur, pas un Empereur) est sacrifié : il meurt par la brique sacrifier (Tribut interdite, 16/12/2026).",
     "allie_soigne": "Un pion allié est soigné.",
     "allie_renforce": "Un autre pion allié (pas un Empereur) reçoit un bonus d'ATK ou de PV : modifier_stats positive, permanente ou temporaire, ou multiplier_stats. Ni un soin ni une aura ; une fois par bonus, même s'il donne ATK et PV ; le bonus gagné par ce déclencheur ne le relance pas. Le pion renforcé est l'objet de l'événement (qui : evenement).",
     "allie_attaque": "Un autre pion allié attaque.",

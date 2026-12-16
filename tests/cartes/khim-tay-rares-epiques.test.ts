@@ -84,7 +84,7 @@ describe('Khim Tay : cartes rares', () => {
   });
 
   it('khim-tay-chevalier-des-ombres (Amon Akar) : à sa mort, sa case est détruite (bloque les déplacements, pas les tirs)', () => {
-    expect(stats('khim-tay-chevalier-des-ombres')).toMatchObject({ atk: 4, pv: 4 });
+    expect(stats('khim-tay-chevalier-des-ombres')).toMatchObject({ atk: 4, pv: 5 });
     let e = positionVide('combat');
     const amon = poser(e, 'khim-tay-chevalier-des-ombres', 1, 3, 4);
     amon.pv = 1;

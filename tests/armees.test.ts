@@ -6,6 +6,9 @@ import { bataille, erreurArmee, serieDeBatailles } from '../src/simulation/armee
 // pour les deux camps.
 const TRIANGLE = ['filitus-chevalier', 'filitus-guerrier', 'filitus-archer'];
 const trois = (id: string) => [id, id, id];
+// Les représentants universels du triangle, sans effet (16/12/2026) : avec les cartes de Filitus du 16/12/2026 (Guerrier
+// à Bouclier, Chevalier qui laisse un jeton Arbre), le miroir du triangle de Filitus finit sans vainqueur au bout de 50 tours.
+const UNIVERSELS = ['universelles-chevalier', 'universelles-mercenaire', 'universelles-archer'];
 
 describe('Batailles entre petites armées', () => {
   it('une bataille se termine, avec un résultat cohérent', () => {
@@ -36,7 +39,7 @@ describe('Batailles entre petites armées', () => {
   });
 
   it('l\'armée miroir est équilibrée', () => {
-    const bilan = serieDeBatailles(TRIANGLE, TRIANGLE, 60);
+    const bilan = serieDeBatailles(UNIVERSELS, UNIVERSELS, 60);
     expect(bilan.victoiresA + bilan.victoiresB + bilan.nuls).toBe(60);
     expect(bilan.victoiresA / bilan.parties).toBeGreaterThanOrEqual(0.35);
     expect(bilan.victoiresA / bilan.parties).toBeLessThanOrEqual(0.65);
@@ -45,7 +48,7 @@ describe('Batailles entre petites armées', () => {
   });
 
   it('une armée nettement supérieure gagne presque toujours', () => {
-    const bilan = serieDeBatailles(['filitus-chevalier', 'filitus-chevalier', 'filitus-guerrier', 'filitus-guerrier'], ['filitus-chevalier', 'filitus-guerrier'], 40);
+    const bilan = serieDeBatailles(['universelles-chevalier', 'universelles-chevalier', 'universelles-mercenaire', 'universelles-mercenaire'], ['universelles-chevalier', 'universelles-mercenaire'], 40);
     expect(bilan.victoiresA / bilan.parties).toBeGreaterThanOrEqual(0.9);
   });
 
@@ -55,7 +58,7 @@ describe('Batailles entre petites armées', () => {
       const bilan = r(gagnant, perdant);
       expect(bilan.victoiresA / bilan.parties, `${gagnant} contre ${perdant}`).toBeGreaterThanOrEqual(0.7);
     }
-    // Depuis le 12/12/2026, le Guerrier de Filitus est Blindé : les Archers (2 ATK) ne le battent plus.
+    // Le Guerrier de Filitus a Bouclier (16/12/2026 ; Blindé auparavant) : les Archers ne le battent pas.
     const archers = r('archer', 'guerrier');
     expect(archers.victoiresA / archers.parties, 'archer contre guerrier').toBeLessThanOrEqual(0.4);
   });

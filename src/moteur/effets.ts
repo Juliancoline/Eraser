@@ -980,6 +980,8 @@ export function retirerMorts(e: Etat, ev: Evenement[]): void {
     if (k && k.uid !== p.uid) lancerElimine(e, k, 'pion', p, ev);
     declencherAllies(e, p.proprietaire, p.uid, 'allie_meurt', ev, info);
     for (const q of e.pions) declencher(e, q, 'pion_meurt', ev, info);
+    // « Pour chaque pion sacrifié » (Tribut interdite) : un pion de l'un ou l'autre joueur, mis à mort par « sacrifier ».
+    if (p.sacrifie && !p.empereur) for (const q of e.pions) declencher(e, q, 'pion_sacrifie', ev, info);
   }
   for (const b of batimentsMorts) {
     ev.push({ type: 'elimination', victime: b.uid, modele: b.modele, proprietaire: b.proprietaire, batiment: true });
@@ -1497,7 +1499,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       const cibles = b.cible === 'soi' ? designer(x, 'soi', '') : designer(x, sel, 'Choisissez le pion à sacrifier', { cible: false });
       if (!cibles.length) return sansCible(x);
       const p = pionDe(e, cibles[0]);
-      if (p) { t.contexte.pvSacrifie = p.pv; p.pv = 0; }
+      if (p) { t.contexte.pvSacrifie = p.pv; p.pv = 0; p.sacrifie = true; }
       return cibles;
     }
 

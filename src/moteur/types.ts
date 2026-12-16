@@ -179,6 +179,8 @@ export interface Pion {
   cumuls: Record<string, number>;
   /** Dernier pion qui lui a infligé des dégâts (pour « quand il élimine »). */
   blessePar: string | null;
+  /** Mis à mort par la brique « sacrifier » (déclencheur pion_sacrifie, Tribut interdite, 16/12/2026). */
+  sacrifie?: boolean;
   /** Attaques et déplacements gagnés ce tour par un effet (briques agir_de_nouveau et attaques_supplementaires), en plus des règles normales. */
   attaquesBonus?: number;
   deplacementsBonus?: number;

@@ -33,8 +33,7 @@
         { "id": "hera-flagellant", "n": 2 },
         { "id": "hera-baiser-d-hera", "n": 2 },
         { "id": "hera-peste-noire", "n": 2 },
-        { "id": "hera-fleau-des-rois", "n": 1 },
-        { "id": "hera-pacte-de-sang", "n": 1 },
+        { "id": "hera-fleau-des-rois", "n": 2 },
         { "id": "hera-zajaex-us", "n": 1 },
         { "id": "hera-mirenred-l-opportunite", "n": 1 },
         { "id": "khim-tay-za-lelelele", "n": 1 }
@@ -211,8 +210,8 @@
       "divinite": "filitus",
       "empereur": "empereur-filitus-vie-eternelle",
       "archetype": "Humains et grosses cartes · milieu de partie",
-      "description": "Une armée d'Humains solides (Soldats Haut-Homme, Paladins, Maîtres d'armes) que le Porte étendard et Honneur renforcent, avec un Garde du corps devant les Empereurs, puis de grosses cartes : Golems de pierre, Jathot, Rodrygue IV et Hyndarr, que la Plaine de la Victoire pose gratuitement et qu'Œil de Filitus double.",
-      "plan": "Poser Honneur, Staria et le Temple des Dix ; tenir la ligne avec les Soldats Haut-Homme (Blindé) et les Paladins, renforcés par le Porte étendard ; la Plaine de la Victoire sort le premier pion du deck gratuitement ; Jathot copie le plus gros pion ; Ahvaïn, Rodrygue IV et Hyndarr, puis Œil de Filitus, pour la fin de partie.",
+      "description": "Une armée d'Humains solides (Soldats Haut-Homme, Paladins, Tributs interdites qui grandissent à chaque sacrifice) que le Porte étendard et Honneur renforcent, avec un Garde du corps devant les Empereurs, puis de grosses cartes : Golems de pierre, Jathot, Rodrygue IV et Hyndarr, que la Plaine de la Victoire pose gratuitement et qu'Œil de Filitus double.",
+      "plan": "Poser Honneur, Staria et le Temple des Dix ; tenir la ligne avec les Soldats Haut-Homme (Bouclier) et les Paladins, renforcés par le Porte étendard ; la Plaine de la Victoire sort le premier pion du deck gratuitement ; Jathot copie le plus gros pion ; Ahvaïn, Rodrygue IV et Hyndarr, puis Œil de Filitus, pour la fin de partie.",
       "cartes": [
         { "id": "filitus-forge-sacree", "n": 2 },
         { "id": "filitus-jardin-du-cloitre", "n": 2 },
@@ -222,7 +221,6 @@
         { "id": "filitus-archives-du-cloitre", "n": 1 },
         { "id": "filitus-paladin-de-l-aube", "n": 1 },
         { "id": "filitus-guerrier", "n": 3 },
-        { "id": "filitus-archer", "n": 2 },
         { "id": "filitus-golem-de-pierre", "n": 2 },
         { "id": "filitus-maitre-d-armes", "n": 2 },
         { "id": "universelles-porte-etendard", "n": 1 },
@@ -239,7 +237,8 @@
         { "id": "universelles-emissaire-des-quatre-cours", "n": 1 },
         { "id": "filitus-le-moissonneur-d-airain", "n": 1 },
         { "id": "filitus-l-elue", "n": 1 },
-        { "id": "filitus-perfection", "n": 1 }
+        { "id": "filitus-perfection", "n": 1 },
+        { "id": "filitus-pousse-du-premiere-arbre", "n": 2 }
       ]
     },
     {

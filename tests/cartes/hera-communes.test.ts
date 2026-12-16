@@ -211,24 +211,24 @@ describe('Cartes communes du deck Héra', () => {
   it('hera-arpenteur-de-la-fange (Guerrier Zal\'Dry) : +1 ATK et +1 PV chaque fois qu\'il entre sur une case infectée, sans plafond', () => {
     const e = positionVide('combat');
     const a = poser(e, 'hera-arpenteur-de-la-fange', 0, 0, 2);
-    expect([a.atk, a.pv]).toEqual([4, 2]);
+    expect([a.atk, a.pv]).toEqual([4, 3]);
     e.casesInfectees.push({ x: 1, y: 2 }, { x: 2, y: 3 }, { x: 2, y: 4 }, { x: 3, y: 4 }, { x: 4, y: 4 });
     const nouveauTour = (s: Etat) => { for (const p of s.pions) p.aBouge = false; s.pionsDeplaces = []; };
 
     let s = jouer(e, { type: 'deplacer', joueur: 0, pion: a.uid, vers: { x: 1, y: 2 } });
     let p = pion(s, a.uid)!;
-    expect([p.atk, p.pv, p.pvMax]).toEqual([5, 3, 3]); // Corrompu : pas de perte de PV ; +1 ATK et +1 PV
+    expect([p.atk, p.pv, p.pvMax]).toEqual([5, 4, 4]); // Corrompu : pas de perte de PV ; +1 ATK et +1 PV
     nouveauTour(s);
     s = jouer(s, { type: 'deplacer', joueur: 0, pion: a.uid, vers: { x: 2, y: 2 } }); // case saine
-    expect(pion(s, a.uid)!.pv).toBe(3);
+    expect(pion(s, a.uid)!.pv).toBe(4);
     nouveauTour(s);
     s = jouer(s, { type: 'deplacer', joueur: 0, pion: a.uid, vers: { x: 2, y: 4 } }); // traverse 2 cases infectées
     p = pion(s, a.uid)!;
-    expect([p.atk, p.pv, p.pvMax]).toEqual([7, 5, 5]);
+    expect([p.atk, p.pv, p.pvMax]).toEqual([7, 6, 6]);
     nouveauTour(s);
     s = jouer(s, { type: 'deplacer', joueur: 0, pion: a.uid, vers: { x: 4, y: 4 } }); // 2 de plus : il n'y a plus de plafond
     p = pion(s, a.uid)!;
-    expect([p.atk, p.pv, p.pvMax]).toEqual([9, 7, 7]);
+    expect([p.atk, p.pv, p.pvMax]).toEqual([9, 8, 8]);
   });
 
   it('hera-assassin-rouge : peut être déployé sur une case infectée libre ; Riposte', () => {

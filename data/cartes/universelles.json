@@ -35,13 +35,14 @@
     "cout_faveurs_texte": "0",
     "atk": 1,
     "pv": 5,
-    "deplacement": "2 H V",
+    "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : subit à leur place les dégâts infligés à vos Empereurs adjacents.",
     "types": [
-      "Humain"
+      "Humain",
+      "Colosse"
     ],
-    "archetype": null,
+    "archetype": "Colosse",
     "decks": [],
     "exemplaires": 1,
     "exemplaires_par": "deck",
@@ -60,12 +61,13 @@
     "atk": 1,
     "pv": 5,
     "deplacement": 0,
-    "portee": "8 H V D",
+    "portee": "2-8 H V D",
     "effet": "Passif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.",
     "types": [
-      "Pion bâtiment"
+      "Pion bâtiment",
+      "tour"
     ],
-    "archetype": null,
+    "archetype": "Tour",
     "decks": [],
     "exemplaires": 1,
     "exemplaires_par": "deck",
@@ -84,7 +86,7 @@
     "atk": 2,
     "pv": 3,
     "deplacement": "1 H",
-    "portee": "3-6 V",
+    "portee": "7-9 V",
     "effet": "Passif : Explosif.",
     "types": [
       "Engin de siège"
@@ -126,18 +128,16 @@
     "nom": "Prière ouverte",
     "deck": "Universelles",
     "rarete": "Rare",
-    "categorie": "Pion",
+    "categorie": "Sort",
     "cout_dollars": 2,
     "cout_faveurs": {},
     "cout_faveurs_texte": "0",
-    "atk": 2,
-    "pv": 2,
-    "deplacement": "1 H V",
-    "portee": "1 H V",
-    "effet": "Actif : gagnez 4 faveurs au choix.",
-    "types": [
-      "Humain"
-    ],
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Gagnez 4 faveurs au choix.",
+    "types": [],
     "archetype": null,
     "decks": [],
     "exemplaires": 1,
@@ -185,9 +185,10 @@
     "portee": "1 H V",
     "effet": "Actif : gagnez 10 faveurs au choix.\nActif : piochez 2 cartes.",
     "types": [
-      "Dieu"
+      "Dieu",
+      "Guerrier"
     ],
-    "archetype": null,
+    "archetype": "Guerrier",
     "decks": [],
     "exemplaires": 1,
     "exemplaires_par": "deck",
@@ -408,7 +409,7 @@
     "atk": 2,
     "pv": 1,
     "deplacement": "1 H",
-    "portee": "8-9 H V",
+    "portee": "7-9 H V",
     "effet": "Passif : Rayon X.\nPassif : inflige des dégâts doublés aux bâtiments et aux pions bâtiments.",
     "types": [
       "Engin de siège"
@@ -498,9 +499,9 @@
     "effet": "Aucun effet.",
     "types": [
       "Humain",
-      "Archer"
+      "Archée"
     ],
-    "archetype": "Archer",
+    "archetype": "Archée",
     "decks": [],
     "exemplaires": 3,
     "statut": "Nouvelle",
@@ -685,7 +686,7 @@
     "deck": "Universelles",
     "rarete": "Commun",
     "categorie": "Pion",
-    "cout_dollars": 0,
+    "cout_dollars": 5,
     "cout_faveurs": {},
     "cout_faveurs_texte": "",
     "atk": 2,
@@ -693,8 +694,10 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Blindé.",
-    "types": [],
-    "archetype": null,
+    "types": [
+      "Colosse"
+    ],
+    "archetype": "Colosse",
     "decks": [],
     "exemplaires": 3,
     "statut": "Nouvelle",

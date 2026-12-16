@@ -70,11 +70,11 @@
   },
   "universelles-emissaire-des-quatre-cours": {
     "statut": "traduite",
-    "empreinte": "276ae9de",
+    "empreinte": "3c07bcef",
     "mots_cles": [],
     "capacites": [
       {
-        "declencheur": "actif",
+        "declencheur": "jeu",
         "effets": [
           {
             "brique": "gagner",
@@ -82,7 +82,8 @@
             "deck": "choix",
             "valeur": 4
           }
-        ]
+        ],
+        "note": "Sort depuis le 16/12/2026 (changement de catégorie de Julian) : son ancien « Actif : » devient l'effet du sort."
       }
     ]
   },

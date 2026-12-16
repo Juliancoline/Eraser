@@ -21,9 +21,9 @@
   },
   "filitus-guerrier": {
     "statut": "traduite",
-    "empreinte": "a17f2b0e",
+    "empreinte": "a99eb091",
     "mots_cles": [
-      "Blindé"
+      "Bouclier"
     ],
     "capacites": []
   },
@@ -114,12 +114,23 @@
     ]
   },
   "filitus-maitre-d-armes": {
-    "statut": "traduite",
-    "empreinte": "a99eb091",
-    "mots_cles": [
-      "Bouclier"
+    "statut": "a_relire",
+    "empreinte": "943b4358",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "pion_sacrifie",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "atk": 1,
+            "pv": 1
+          }
+        ]
+      }
     ],
-    "capacites": []
+    "question": "« Pour chaque pion sacrifié » : interprétation retenue, chaque pion sacrifié par l'un ou l'autre joueur (pas un Empereur sacrifié, comme le Faux-Empereur de Zajaex'us), ce pion compris s'il est sacrifié, bonus permanent. Faut-il ne compter que vos propres sacrifices ?"
   },
   "filitus-porte-etendard": {
     "statut": "traduite",

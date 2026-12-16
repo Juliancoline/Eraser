@@ -422,13 +422,13 @@ describe('Cartes épiques de Filitus', () => {
     expect(m.motsCles).toEqual(expect.arrayContaining(['Riposte', 'Bouclier', 'Blindé']));
     e.joueurActif = 1;
     const g1 = poser(e, 'filitus-golem-de-pierre', 1, 3, 4); // 1 ATK, 6 PV, Blindé
-    const g2 = poser(e, 'filitus-guerrier', 1, 2, 3); // 4 ATK, 3 PV, Blindé
+    const g2 = poser(e, 'universelles-mercenaire', 1, 2, 3); // 4 ATK, 3 PV, sans effet
     // Première attaque : annulée par le Bouclier, mais la Riposte frappe (6 − 1 du Blindé).
     e = jouer(e, { type: 'attaquer', joueur: 1, pion: g1.uid, cible: { pion: m.uid } });
     expect(pion(e, m.uid)!.pv).toBe(6);
     expect(pion(e, m.uid)!.motsCles).not.toContain('Bouclier');
     expect(pion(e, g1.uid)!.pv).toBe(1);
-    // Deuxième attaque : Blindé, 4 − 1 = 3 ; la Riposte élimine l'attaquant.
+    // Deuxième attaque : Blindé, 4 − 1 = 3 ; la Riposte (6) élimine l'attaquant.
     e = jouer(e, { type: 'attaquer', joueur: 1, pion: g2.uid, cible: { pion: m.uid } });
     expect(pion(e, m.uid)!.pv).toBe(3);
     expect(pion(e, g2.uid)).toBeUndefined();
@@ -704,7 +704,7 @@ describe('Cartes épiques de Filitus', () => {
     const nouveaux = [pionEn(e, 1, 0)!, pionEn(e, 6, 1)!];
     expect(nouveaux.map((p) => p.modele).sort()).toEqual([ARBRE, MILICIEN].sort());
     expect(nouveaux.find((p) => p.modele === ARBRE)).toMatchObject({ atk: 0, pv: 4, pvMax: 4, proprietaire: 0, carte: null });
-    expect(nouveaux.find((p) => p.modele === MILICIEN)).toMatchObject({ atk: 1, pv: 2, pvMax: 2, proprietaire: 0, carte: null });
+    expect(nouveaux.find((p) => p.modele === MILICIEN)).toMatchObject({ atk: 3, pv: 3, pvMax: 3, proprietaire: 0, carte: null });
     expect(e.joueurs[0].faveurs).toEqual({ khim_tay: 0, hera: 0, filitus: 0, renanda: 0 });
     // Pas assez de place : autant de jetons qu'il y a de cases libres.
     let f = positionVide('jeu');

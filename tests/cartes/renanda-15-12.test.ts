@@ -117,7 +117,7 @@ describe('Renanda : cartes du 15/12/2026', () => {
   it('renanda-ingenieur-en-chef (Ingénieur en chef) : actif, vos Automates gagnent +1 ATK ; actif, reprenez en main 1 Automate de votre cimetière', () => {
     const depart = positionVide('actifs');
     const ingenieur = poser(depart, 'renanda-ingenieur-en-chef', 0, 3, 1);
-    expect(ingenieur).toMatchObject({ atk: 5, pv: 3 });
+    expect(ingenieur).toMatchObject({ atk: 5, pv: 4 });
     expect(ingenieur.types).toEqual(expect.arrayContaining(['Humain', 'Automate']));
     const automate = poser(depart, 'renanda-bombe-vivante', 0, 5, 1);
     const autre = poser(depart, TEMOIN, 0, 6, 1);

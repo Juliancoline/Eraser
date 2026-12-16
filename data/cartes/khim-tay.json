@@ -63,7 +63,7 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 1
+      "khim_tay": 2
     },
     "cout_faveurs_texte": "1",
     "atk": 2,
@@ -73,9 +73,9 @@
     "effet": "Passif : Rayon X.",
     "types": [
       "Humain",
-      "Archer"
+      "Archée"
     ],
-    "archetype": "Archer",
+    "archetype": "Archée",
     "decks": [
       "Khim Tay"
     ],
@@ -643,7 +643,7 @@
     },
     "cout_faveurs_texte": "4",
     "atk": 4,
-    "pv": 4,
+    "pv": 5,
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : à sa mort, sa case est détruite.",
@@ -1079,7 +1079,7 @@
     "atk": 1,
     "pv": 3,
     "deplacement": "1 H V",
-    "portee": "4 H V",
+    "portee": "2-4 H V",
     "effet": "Passif : Camouflage.\nActif : la prochaine carte que vous jouez ce tour est gratuite.",
     "types": [
       "Humain",
@@ -1329,9 +1329,9 @@
     "effet": "Actif : ce pion gagne 1 mot-clé aléatoire.",
     "types": [
       "Nim'Or",
-      "Cavalier"
+      "Chevalier"
     ],
-    "archetype": "Cavalier",
+    "archetype": "Chevalier",
     "decks": [
       "Khim Tay",
       "Héra"
@@ -1357,9 +1357,10 @@
     "portee": "1 H V",
     "effet": "Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Araignée.",
     "types": [
-      "Bête"
+      "Bête",
+      "Araignée"
     ],
-    "archetype": null,
+    "archetype": "Araignée",
     "decks": [
       "Khim Tay"
     ],
@@ -1592,7 +1593,7 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 2
+      "khim_tay": 4
     },
     "cout_faveurs_texte": "",
     "atk": 2,
@@ -1632,7 +1633,7 @@
       "Bête",
       "Araignée"
     ],
-    "archetype": null,
+    "archetype": "Araignée",
     "decks": [
       "Khim Tay"
     ],
@@ -1658,7 +1659,7 @@
     "effet": "Passif : Bouclier.\nActif : cendrez 3 cases.",
     "types": [
       "Dieu",
-      "assassin"
+      "Assassin"
     ],
     "archetype": "Assassin",
     "decks": [
@@ -1688,7 +1689,7 @@
       "Bête",
       "Araignée"
     ],
-    "archetype": null,
+    "archetype": "Araignée",
     "decks": [
       "Khim Tay"
     ],

@@ -45,12 +45,13 @@
     ]
   },
   "hera-archer": {
-    "statut": "traduite",
-    "empreinte": "afe92ff9",
+    "statut": "a_relire",
+    "empreinte": "a5957bb7",
     "mots_cles": [
       "Explosif"
     ],
-    "capacites": []
+    "capacites": [],
+    "question": "« Ce pion inflige également des dégâts à vos pions ou Empereurs » : Explosif touche déjà les alliés autour de la cible (règle du mot-clé). Interprétation retenue : la ligne le rappelle, sans rien changer. Vouliez-vous plutôt que les autres pions Explosif épargnent leurs alliés (et que celui-ci soit l'exception), ou qu'il puisse attaquer vos propres pions ?"
   },
   "hera-repandeur-de-peste": {
     "statut": "traduite",
@@ -582,7 +583,7 @@
   },
   "hera-porteur-d-hepo": {
     "statut": "traduite",
-    "empreinte": "d10e2463",
+    "empreinte": "5edc6212",
     "mots_cles": [
       "Vol"
     ],
@@ -696,7 +697,7 @@
   },
   "hera-augure-des-charognes": {
     "statut": "traduite",
-    "empreinte": "45a59d03",
+    "empreinte": "23a05223",
     "mots_cles": [],
     "capacites": [
       {
@@ -709,6 +710,24 @@
             "ou": "zone_deploiement"
           }
         ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "type": "Zal'Dry"
+              }
+            },
+            "atk": 1
+          }
+        ],
+        "note": "Bonus permanent pour les pions Zal'Dry en jeu (jetons compris, Bel'Gu compris : il est Zal'Dry). Un seul des deux actifs par tour, comme pour tout pion à deux actifs."
       }
     ]
   },
@@ -1053,7 +1072,7 @@
   },
   "hera-rosariel-mere-des-goules": {
     "statut": "traduite",
-    "empreinte": "32d86ff6",
+    "empreinte": "146cc2b9",
     "mots_cles": [],
     "capacites": [
       {
@@ -1063,16 +1082,16 @@
             "brique": "modifier_stats",
             "cible": {
               "qui": "tous",
-              "objet": "jeton",
+              "objet": "pion",
               "camp": "allie",
               "filtre": {
-                "jeton": "jeton-goule"
+                "type": "Zal'Dry"
               }
             },
-            "atk": 1,
-            "pv": 1
+            "deplacement": 2
           }
-        ]
+        ],
+        "note": "Pions de type Zal'Dry, jetons compris (Za'Lelelele est Naä Dry, il n'en profite pas)."
       },
       {
         "declencheur": "actif",

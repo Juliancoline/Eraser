@@ -71,16 +71,20 @@ describe('Cartes communes de Filitus', () => {
     expect(arbres(f, 1)).toHaveLength(0);
   });
 
-  it('filitus-guerrier (Soldat Haut-Homme) : Blindé', () => {
+  it('filitus-guerrier (Soldat Haut-Homme) : Bouclier (16/12/2026, Blindé auparavant)', () => {
     let e = positionVide('combat');
     const g = poser(e, 'filitus-guerrier', 1, 3, 4);
     expect(g).toMatchObject({ atk: 4, pv: 3 });
-    expect(g.motsCles).toContain('Blindé');
+    expect(g.motsCles).toEqual(['Bouclier']);
     expect(modele('filitus-guerrier').capacites).toEqual([]);
-    // Blindé : une attaque de 2 n'en inflige que 1.
-    const a = poser(e, 'filitus-archer', 0, 3, 1);
+    // La première attaque est annulée, la suivante passe en entier.
+    const a = poser(e, TEMOIN, 0, 3, 3);
+    const b = poser(e, TEMOIN, 0, 2, 4);
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: a.uid, cible: { pion: g.uid } });
-    expect(pion(e, g.uid)!.pv).toBe(2);
+    expect(pion(e, g.uid)!.pv).toBe(3);
+    expect(pion(e, g.uid)!.motsCles).not.toContain('Bouclier');
+    e = jouer(e, { type: 'attaquer', joueur: 0, pion: b.uid, cible: { pion: g.uid } });
+    expect(pion(e, g.uid)!.pv).toBe(1);
   });
 
   it('filitus-archer (Archer) : portée de 2 à 4 cases ; actif, gagnez 1 faveur Filitus', () => {
@@ -190,21 +194,25 @@ describe('Cartes communes de Filitus', () => {
     expect(pion(e3, g3.uid)!.pv).toBe(3);
   });
 
-  it("filitus-maitre-d-armes (Maître d'armes) : Bouclier", () => {
-    let e = positionVide('combat');
-    const m = poser(e, 'filitus-maitre-d-armes', 1, 3, 4);
-    expect(m).toMatchObject({ atk: 4, pv: 2 });
-    expect(m.motsCles).toEqual(['Bouclier']);
-    const g1 = poser(e, 'filitus-guerrier', 0, 3, 3); // 4 ATK
-    const g2 = poser(e, 'filitus-guerrier', 0, 2, 4);
-    // La première attaque est annulée par le Bouclier, qui disparaît ; pas de Riposte.
-    e = jouer(e, { type: 'attaquer', joueur: 0, pion: g1.uid, cible: { pion: m.uid } });
-    expect(pion(e, m.uid)!.pv).toBe(2);
-    expect(pion(e, m.uid)!.motsCles).not.toContain('Bouclier');
-    expect(pion(e, g1.uid)!.pv).toBe(3);
-    // La suivante passe.
-    e = jouer(e, { type: 'attaquer', joueur: 0, pion: g2.uid, cible: { pion: m.uid } });
-    expect(pion(e, m.uid)).toBeUndefined();
+  it("filitus-maitre-d-armes (Tribut interdite) : chaque fois qu'un pion est sacrifié, +1 ATK et +1 PV", () => {
+    const e = positionVide('actifs');
+    const t = poser(e, 'filitus-maitre-d-armes', 0, 0, 1);
+    expect(t).toMatchObject({ atk: 4, pv: 2 });
+    const tAdverse = poser(e, 'filitus-maitre-d-armes', 1, 0, 6); // compte aussi les sacrifices de l'autre joueur
+    const zbela = poser(e, 'hera-ba-hal-traitre-zal-dry', 0, 3, 2);
+    poser(e, 'jeton-goule', 0, 5, 2);
+    let s = jouer(e, { type: 'activer', joueur: 0, source: zbela.uid }); // sacrifie le Zal'Dry
+    expect(pion(s, t.uid)).toMatchObject({ atk: 5, pv: 3, pvMax: 3 });
+    expect(pion(s, tAdverse.uid)).toMatchObject({ atk: 5, pv: 3 });
+    // Un pion éliminé par une attaque n'est pas sacrifié.
+    s = positionVide('combat');
+    const t2 = poser(s, 'filitus-maitre-d-armes', 0, 0, 1);
+    const a = poser(s, TEMOIN, 0, 3, 3);
+    const v = poser(s, TEMOIN, 1, 3, 4);
+    pion(s, v.uid)!.pv = 1;
+    s = jouer(s, { type: 'attaquer', joueur: 0, pion: a.uid, cible: { pion: v.uid } });
+    expect(pion(s, v.uid)).toBeUndefined();
+    expect(pion(s, t2.uid)).toMatchObject({ atk: 4, pv: 2 });
   });
 
   it('filitus-porte-etendard (Mage de la terre) : actif, un pion ou Empereur allié adjacent gagne +2 PV', () => {
@@ -235,8 +243,8 @@ describe('Cartes communes de Filitus', () => {
     const temoin = poser(e, 'filitus-medecin-de-peste', 0, 0, 0); // celui de l'adversaire ne gagne rien
     const victime = poser(e, 'filitus-archer', 1, 3, 4); // 1 PV
     const victime2 = poser(e, 'filitus-archer', 1, 5, 4);
-    const g1 = poser(e, 'filitus-guerrier', 0, 3, 3);
-    const g2 = poser(e, 'filitus-guerrier', 0, 5, 3);
+    const g1 = poser(e, 'universelles-mercenaire', 0, 3, 3);
+    const g2 = poser(e, 'universelles-mercenaire', 0, 5, 3);
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: g1.uid, cible: { pion: victime.uid } });
     expect(pion(e, victime.uid)).toBeUndefined();
     expect(pion(e, h.uid)).toMatchObject({ atk: 2, pv: 2, pvMax: 2 });
@@ -245,8 +253,8 @@ describe('Cartes communes de Filitus', () => {
     expect(pion(e, temoin.uid)).toMatchObject({ atk: 1, pv: 1 });
     // La mort d'un pion adverse ne lui donne rien.
     e = passerJusqua(e, 'combat', 1);
-    const g3 = poser(e, 'filitus-guerrier', 1, 4, 3);
-    e = jouer(e, { type: 'attaquer', joueur: 1, pion: g3.uid, cible: { pion: g1.uid } }); // 4 − 1 (Blindé) sur 3 PV
+    const g3 = poser(e, 'universelles-mercenaire', 1, 4, 3);
+    e = jouer(e, { type: 'attaquer', joueur: 1, pion: g3.uid, cible: { pion: g1.uid } }); // 4 dégâts sur 3 PV
     expect(pion(e, g1.uid)).toBeUndefined();
     expect(pion(e, h.uid)).toMatchObject({ atk: 3, pv: 3 });
     expect(pion(e, temoin.uid)).toMatchObject({ atk: 2, pv: 2 });

@@ -65,19 +65,19 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 1
+      "hera": 2
     },
     "cout_faveurs_texte": "1",
     "atk": 2,
     "pv": 1,
     "deplacement": "1 H V",
     "portee": "2-4 H V",
-    "effet": "Passif : Explosif.",
+    "effet": "Passif : Explosif.\nPassif : ses attaques blessent aussi vos pions et Empereurs.",
     "types": [
       "Humain",
-      "Archer"
+      "Archée"
     ],
-    "archetype": "Archer",
+    "archetype": "Archée",
     "decks": [
       "Héra"
     ],
@@ -96,17 +96,17 @@
       "hera": 1
     },
     "cout_faveurs_texte": "1",
-    "atk": 1,
-    "pv": 3,
+    "atk": 2,
+    "pv": 4,
     "deplacement": "3 H V",
-    "portee": "1 D",
+    "portee": "1 H V",
     "effet": "Actif : infectez 1 case située à 3 cases ou moins de ce pion.",
     "types": [
       "Zal'Dry",
       "Corrompu",
-      "Cavalier"
+      "Chevalier"
     ],
-    "archetype": "Cavalier",
+    "archetype": "Chevalier",
     "decks": [
       "Héra"
     ],
@@ -182,7 +182,7 @@
     },
     "cout_faveurs_texte": "3",
     "atk": 4,
-    "pv": 2,
+    "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : chaque fois que ce pion entre sur une case infectée, il gagne +1 ATK et +1 PV.",
@@ -597,7 +597,7 @@
     "pv": 5,
     "deplacement": "4 H V D",
     "portee": "1 H V",
-    "effet": "Passif : les cases où ce pion entre deviennent infectées.\nPassif : Vol.",
+    "effet": "Passif : Vol.\nPassif : les cases où ce pion entre deviennent infectées.",
     "types": [
       "Aberration",
       "Corrompu",
@@ -744,8 +744,8 @@
     "atk": 1,
     "pv": 3,
     "deplacement": "1 D",
-    "portee": "3 D",
-    "effet": "Actif : invoquez 1 jeton Zal'Dry sur votre zone de déploiement.",
+    "portee": "4 D",
+    "effet": "Actif : invoquez 1 jeton Zal'Dry sur votre zone de déploiement.\nActif : vos pions Zal'Dry gagnent +1 ATK.",
     "types": [
       "Corrompu",
       "Zal'Dry",
@@ -839,7 +839,7 @@
     "id": "hera-pacte-de-sang",
     "nom": "Pacte de sang",
     "deck": "Héra",
-    "rarete": "Rare",
+    "rarete": "Épique",
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
@@ -1037,9 +1037,9 @@
     "cout_faveurs_texte": "4 Héra + 4 Khim",
     "atk": 1,
     "pv": 7,
-    "deplacement": "2 D",
-    "portee": "1 H V",
-    "effet": "Passif : vos jetons Zal'Dry ont +1 ATK et +1 PV.\nActif : invoquez 2 jetons Zal'Dry sur votre zone de déploiement.",
+    "deplacement": "1 D",
+    "portee": "4 D",
+    "effet": "Passif : vos pions Zal'Dry ont +2 déplacement.\nActif : invoquez 2 jetons Zal'Dry sur votre zone de déploiement.",
     "types": [
       "Naä Dry",
       "Mage"
@@ -1097,8 +1097,8 @@
       "hera": 4
     },
     "cout_faveurs_texte": "4",
-    "atk": 3,
-    "pv": 6,
+    "atk": 5,
+    "pv": 4,
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : peut utiliser son actif 2 fois par tour.\nActif : infectez 1 case.",
@@ -1342,8 +1342,8 @@
     "cout_faveurs_texte": "1 Héra + 1 Ren",
     "atk": 2,
     "pv": 1,
-    "deplacement": "2-2 H V",
-    "portee": "1 H V",
+    "deplacement": "3-3 H V",
+    "portee": "1 H V D",
     "effet": "Passif : Double attaque, Rapide.",
     "types": [
       "Vampire",
@@ -1534,9 +1534,9 @@
     "effet": "Passif : Magnétique.\nPassif : coûte 0 si un de vos Empereurs a subi des dégâts ce tour.",
     "types": [
       "Bête",
-      "Cavalier"
+      "Chevalier"
     ],
-    "archetype": "Cavalier",
+    "archetype": "Chevalier",
     "decks": [
       "Héra"
     ],

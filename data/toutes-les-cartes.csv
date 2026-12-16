@@ -1,7 +1,7 @@
 ﻿id;deck;nom;rarete;categorie;cout_dollars;cout_faveurs;atk;pv;deplacement;portee;effet;types;archetype;decks;exemplaires;statut;note;ambiance;lore
 khim-tay-chevalier;Khim Tay;Chevaucheur d'araignée;Commun;Pion;0;1;2;4;3 H V;1 H V;Passif : à sa mort, invoquez 1 jeton Araignée sur sa case.;Humain, Chevalier;Chevalier;Khim Tay;3;Repris;"Stats du triangle conservées ; l'araignée compense la mort contre le Guerrier.";;
 khim-tay-guerrier;Khim Tay;Soldat des cendres;Commun;Pion;0;1;4;3;2 H V;1 H V;Passif : à sa mort, sa case devient cendrée.;Humain, Guerrier;Guerrier;Khim Tay;3;Repris;;;
-khim-tay-archer;Khim Tay;Archer du Val'Helm;Commun;Pion;0;1;2;1;1 H V;2-4 H V;Passif : Rayon X.;Humain, Archer;Archer;Khim Tay;3;Repris;À surveiller : Rayon X dès le tour 1. Si trop fort, passer à 1 faveur.;;
+khim-tay-archer;Khim Tay;Archer du Val'Helm;Commun;Pion;0;1;2;1;1 H V;2-4 H V;Passif : Rayon X.;Humain, Archée;Archée;Khim Tay;3;Repris;À surveiller : Rayon X dès le tour 1. Si trop fort, passer à 1 faveur.;;
 khim-tay-oracle-de-l-empire;Khim Tay;Oracle de l'Empire;Commun;Pion;0;2;1;1;1 D;4 D;"Passif : Voyance.
 Actif : défaussez 1 carte pour piocher 1 carte.";Humain, Mage;Mage;Khim Tay;3;Modifié;« Vision » remplacé par le mot-clé Scan, renommé Voyance le 13/12/2026. Pioche gratuite chaque tour trop forte à 1 faveur : devient un filtrage (défausse puis pioche).;;
 khim-tay-mur;Khim Tay;Voile noire;Commun;Pion;0;2;0;3;0;0;"Passif : Ancré.
@@ -32,7 +32,7 @@ khim-tay-douaniere-de-naa-dry;Khim Tay;Kal'Go;Rare;Pion;0;3;1;3;1 D;4 D;"Actif :
 Actif : un pion ou Empereur allié aléatoire gagne +1 ATK et +1 PV.";Zal'Dry, Mage;Mage;Khim Tay;2;Nommé;;;
 khim-tay-lame-furtive;Khim Tay;Loup Le Baud;Rare;Pion;0;4;3;2;1 H V;3 H V D;"Passif : chaque fois que vous piochez 1 carte, ce pion gagne +1 ATK.
 Actif : piochez 1 carte.";Humain, Occultiste;Occultiste;Khim Tay;2;Modifié;Modifié par Julian dans le tableur : +1 ATK seulement, sans plafond.;;
-khim-tay-chevalier-des-ombres;Khim Tay;Amon Akar;Rare;Pion;0;4;4;4;3 H V;1 H V;Passif : à sa mort, sa case est détruite.;Naä Dry, Chevalier;Chevalier;Khim Tay;2;Repris;;;
+khim-tay-chevalier-des-ombres;Khim Tay;Amon Akar;Rare;Pion;0;4;4;5;3 H V;1 H V;Passif : à sa mort, sa case est détruite.;Naä Dry, Chevalier;Chevalier;Khim Tay;2;Repris;;;
 khim-tay-mage-des-cendres;Khim Tay;Etel Lefeuvre-Lelenya;Rare;Pion;0;3 Khim + 2 Héra;3;2;L;L;"Passif : chaque fois qu'un pion allié meurt, ce pion gagne +1 ATK.
 Actif : sacrifiez un pion allié.";Humain, Assassin;Assassin;Khim Tay + Héra;2;Modifié;Modifié par Julian dans le tableur : +1 ATK seulement, sans plafond.;;
 khim-tay-colosse-de-l-oracle;Khim Tay;Sirius Brimstone;Rare;Pion;0;5;2;8;1 H V;1 H V;"Passif : Blindé, Ancré.
@@ -58,7 +58,7 @@ khim-tay-lila-l-enfant-perdue;Khim Tay;Lila - l'enfant perdue;Épique;Pion;0;6;1
 Actif : invoquez 3 jetons Araignée sur votre zone de déploiement.";Humain, Demi-dieu, Mage;Mage;Khim Tay;1;Modifié;+3 → +2 ATK : avec l'actif, 3 araignées à 4 ATK par tour étaient incontrôlables.;;
 khim-tay-saa-vie;Khim Tay;Saa Vie - Roi des Immortelles ;Épique;Pion;0;10;8;8;2 H V;1 H V;"Passif : coûte 1 faveur de moins par carte dans votre cimetière.
 Actif : invoquez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière.";Naä Dry, Guerrier;Guerrier;Khim Tay;1;Complété;Stats et actif ajoutés (cases vides).;;
-khim-tay-sarar;Khim Tay;Sarar;Épique;Pion;0;4 Khim + 4 Fil + 4 Ren;1;3;1 H V;4 H V;"Passif : Camouflage.
+khim-tay-sarar;Khim Tay;Sarar;Épique;Pion;0;4 Khim + 4 Fil + 4 Ren;1;3;1 H V;2-4 H V;"Passif : Camouflage.
 Actif : la prochaine carte que vous jouez ce tour est gratuite.";Humain, Archée;Archée;Khim Tay + Filitus + Renanda;1;Repris;;;
 khim-tay-servitrice-de-khim-tay;Khim Tay;Aktiss Sombr'Hol;Épique;Pion;0;5;6;1;L;L;Passif : à son arrivée, copie les passifs et les actifs d'un autre pion.;Humain, Assassin;Assassin;Khim Tay;1;Modifié;Commun 3 faveurs → Épique 5 faveurs : 6 ATK en saut en L plus une copie de pouvoir.;;
 khim-tay-vigie-de-l-empire;Khim Tay;Amrar'Ga;Épique;Pion;0;6;5;1;1 H V;3-6 H V;"Passif : Rayon X.
@@ -71,8 +71,8 @@ khim-tay-trone-de-khim-tay;Khim Tay;Les trois cœurs d'Animenor;Épique;Bâtimen
 Actif : payez 5 faveurs Khim Tay pour cendrer votre moitié du plateau jusqu'à votre prochain tour.";;;Khim Tay;1;Nouveau;;;
 khim-tay-pantheon-des-cendres;Khim Tay;Crypte de la Cité Éternelle;Épique;Bâtiment;5;5;;15;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.
 Actif : invoquez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière.";;;Khim Tay;1;Nouveau;;;
-hera-cauchemar;Khim Tay;Âpreté;Épique;Pion;0;4 Khim + 4 Héra;3;8;3 H V;1 H V;Actif : ce pion gagne 1 mot-clé aléatoire.;Nim'Or, Cavalier;Cavalier;Khim Tay + Héra;1;Complété;Les effets peuvent se cumuler. Les effets temporaires comme bouclier ne sont pas définitif, ils suivent la règle du mot-clé;;
-khim-tay-araignee-du-val-hemu;Khim Tay;Araignée du Val'Helm;Commun;Pion;0;3;2;1;3 H V D;1 H V;Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Araignée.;Bête;;Khim Tay;3;Nouvelle;;;
+hera-cauchemar;Khim Tay;Âpreté;Épique;Pion;0;4 Khim + 4 Héra;3;8;3 H V;1 H V;Actif : ce pion gagne 1 mot-clé aléatoire.;Nim'Or, Chevalier;Chevalier;Khim Tay + Héra;1;Complété;Les effets peuvent se cumuler. Les effets temporaires comme bouclier ne sont pas définitif, ils suivent la règle du mot-clé;;
+khim-tay-araignee-du-val-hemu;Khim Tay;Araignée du Val'Helm;Commun;Pion;0;3;2;1;3 H V D;1 H V;Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Araignée.;Bête, Araignée;Araignée;Khim Tay;3;Nouvelle;;;
 khim-tay-tireur-d-elite;Khim Tay;Sœur sombre;Commun;Pion;0;5;2;1;1 H V;3-6 H V;"Passif : Rayon X.
 Passif : son attaque inflige +1 dégât par pion ou Empereur qu'elle traverse.";Humain, Tireur d'élite;Tireur d'élite;Khim Tay;3;Nouvelle;;;
 filitus-resurrection;Khim Tay;Funérailles;Rare;Sort;0;3;;;;;Invoquez 2 jetons Tombe sur votre zone de déploiement.;;;Filitus;2;Nouveau;Ancienne Réanimation.;;
@@ -86,19 +86,20 @@ Actif : cendrez 1 case.";;;Khim Tay;3;Nouvelle;(Nouvelle mécanique : Ciel Cendr
 khim-tay-meaver-sal;Khim Tay;Meaver'Sal;Épique;Pion;0;;3;3;1 D;4 D;"Passif : Camouflage.
 Actif : invoquez 2 jetons Tombe sur votre zone de déploiement.";Dieu, Mage;Mage;Khim Tay;1;Nouvelle;;;
 khim-tay-soldat-reanime;Khim Tay;Tireur réanimé;Rare;Pion;0;;2;1;1 H V;2-4 H V;Passif : ce pion a +1 ATK par jeton Tombe que vous avez en jeu.;Humain, Archée;Archée;Khim Tay;2;Nouvelle;;;
-khim-tay-tiseuse-de-toile;Khim Tay;Tiseuse de toile;Rare;Pion;0;;3;2;3 H V D;1 H V;Passif : vos pions Araignée ont Vol.;Bête, Araignée;;Khim Tay;2;Nouvelle;;;
+khim-tay-tiseuse-de-toile;Khim Tay;Tiseuse de toile;Rare;Pion;0;;3;2;3 H V D;1 H V;Passif : vos pions Araignée ont Vol.;Bête, Araignée;Araignée;Khim Tay;2;Nouvelle;;;
 khim-tay-zarenror-rith;Khim Tay;Zarenror'Rith;Épique;Pion;0;;5;3;L;L;"Passif : Bouclier.
-Actif : cendrez 3 cases.";Dieu, assassin;Assassin;Khim Tay;1;Nouvelle;;;
+Actif : cendrez 3 cases.";Dieu, Assassin;Assassin;Khim Tay;1;Nouvelle;;;
 khim-tay-mere-pondeuse;Khim Tay;Mère pondeuse;Rare;Pion;0;;2;2;3 H V D;1 H V;"Actif : vos pions Araignée gagnent +1 ATK.
-Actif : invoquez 1 jeton Araignée sur votre zone de déploiement.";Bête, Araignée;;Khim Tay;2;Nouvelle;"Créée dans l'atelier le 14/12/2026 comme carte Récompense ; c'est une carte du deck Khim Tay (Julian, 15/12/2026).";;
+Actif : invoquez 1 jeton Araignée sur votre zone de déploiement.";Bête, Araignée;Araignée;Khim Tay;2;Nouvelle;"Créée dans l'atelier le 14/12/2026 comme carte Récompense ; c'est une carte du deck Khim Tay (Julian, 15/12/2026).";;
 hera-chevalier;Héra;Prêcheur de Za'lelelele ;Commun;Pion;0;4;2;4;3 H V;1 H V;Passif : vos autres pions et Empereurs ont +1 ATK.;Zal'Dry, Corrompu, Chevalier;Chevalier;Héra;3;Précisé;;;
 hera-guerrier;Héra;Zal'Dry corrompu;Commun;Pion;0;1;4;3;2 H V;1 H V;Passif : à sa mort, sa case devient infectée.;Zal'Dry, Corrompu, Guerrier;Guerrier;Héra;3;Repris;;;
-hera-archer;Héra;Fidèle d'Héra;Commun;Pion;0;1;2;1;1 H V;2-4 H V;Passif : Explosif.;Humain, Archer;Archer;Héra;3;Repris;Explosif touche aussi vos propres pions voisins de la cible.;;
-hera-repandeur-de-peste;Héra;Répandeur de peste;Commun;Pion;0;1;1;3;3 H V;1 D;Actif : infectez 1 case située à 3 cases ou moins de ce pion.;Zal'Dry, Corrompu, Cavalier;Cavalier;Héra;3;Précisé;Portée limitée à 3 cases : infecter n'importe où pour 1 faveur était trop fort.;;
+hera-archer;Héra;Fidèle d'Héra;Commun;Pion;0;1;2;1;1 H V;2-4 H V;"Passif : Explosif.
+Passif : ses attaques blessent aussi vos pions et Empereurs.";Humain, Archée;Archée;Héra;3;Repris;Explosif touche aussi vos propres pions voisins de la cible.;;
+hera-repandeur-de-peste;Héra;Répandeur de peste;Commun;Pion;0;1;2;4;3 H V;1 H V;Actif : infectez 1 case située à 3 cases ou moins de ce pion.;Zal'Dry, Corrompu, Chevalier;Chevalier;Héra;3;Précisé;Portée limitée à 3 cases : infecter n'importe où pour 1 faveur était trop fort.;;
 hera-mur;Héra;Mur de ronces;Commun;Pion;0;2;2;5;0;0;"Passif : Ancré, Riposte.
 Passif : occupe 2 cases en largeur.";Pion bâtiment, Muraille;Muraille;Héra;3;Repris;Héritier du Mur de chair.;;
 hera-tour;Héra;Tour rouge;Commun;Pion;0;5;1;5;0;2-8 H V D;Passif : Ancré, Riposte, Explosif.;Pion bâtiment, Tour;Tour;Héra;3;Modifié;L'actif « gagne Explosif pour ce tour » tombait après la phase d'attaque : Explosif devient passif, coût 2 → 3.;;
-hera-arpenteur-de-la-fange;Héra;Maladie vivante;Commun;Pion;0;3;4;2;2 H V;1 H V;Passif : chaque fois que ce pion entre sur une case infectée, il gagne +1 ATK et +1 PV.;Aberration, Corrompu, Guerrier;Guerrier;Héra;3;Nommé;;;
+hera-arpenteur-de-la-fange;Héra;Maladie vivante;Commun;Pion;0;3;4;3;2 H V;1 H V;Passif : chaque fois que ce pion entre sur une case infectée, il gagne +1 ATK et +1 PV.;Aberration, Corrompu, Guerrier;Guerrier;Héra;3;Nommé;;;
 hera-assassin-rouge;Héra;Assassin rouge;Rare;Pion;0;3;3;1;L;L;"Passif : peut être déployé sur n'importe quelle case infectée.
 Passif : Riposte.";Humain, Corrompu, Assassin;Assassin;Héra;2;Repris;;;
 hera-mage-de-sang;Héra;Prêtre Rouge;Commun;Pion;0;3;4;2;1 D;4 D;Passif : quand ce pion élimine un pion adverse, infectez la case de sa victime.;Humain, Corrompu, Mage;Mage;Héra;3;Repris;;;
@@ -119,18 +120,19 @@ hera-champ-pestifere;Héra;Champ pestiféré;Commun;Bâtiment;1;0;;5;;;"Passif :
 Actif : infectez 1 case.";;;Héra;3;Nouveau;Bâtiment de l'addon Bio.;;
 hera-autel-du-sacrifice;Héra;Autel du sacrifice;Commun;Bâtiment;1;0;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.
 Actif : infligez 1 dégât à un de vos Empereurs pour gagner 2 faveurs Héra.";;;Héra;3;Nouveau;Bâtiment de l'addon Bio.;;
-hera-porteur-d-hepo;Héra;Porteur d'Hépo;Rare;Pion;0;5;1;5;4 H V D;1 H V;"Passif : les cases où ce pion entre deviennent infectées.
-Passif : Vol.";Aberration, Corrompu, Eclaireur;Eclaireur;Héra;2;Repris;Ancien Porteur de spores.;;
+hera-porteur-d-hepo;Héra;Porteur d'Hépo;Rare;Pion;0;5;1;5;4 H V D;1 H V;"Passif : Vol.
+Passif : les cases où ce pion entre deviennent infectées.";Aberration, Corrompu, Eclaireur;Eclaireur;Héra;2;Repris;Ancien Porteur de spores.;;
 hera-molosse-pestilent;Héra;Bête d'Hépo;Rare;Pion;0;4;3;2;3 H V;1 H V;"Passif : Rapide, Vol.
 Actif : ce pion peut se déplacer de nouveau.";Bête, Corrompu, Chevalier;Chevalier;Héra;2;Complété;Stats de ta feuille (2 faveurs, 2 ATK, 4 PV), effet ajouté.;;
 hera-enfant-de-la-fange;Héra;Le fléau - Maladie vivante;Rare;Pion;0;5;X;X;2 H V;1 H V;Passif : à son arrivée, son ATK et ses PV deviennent égaux au nombre de cases infectées.;Aberration, Corrompu, Guerrier;Guerrier;Héra;2;;;;
 hera-flagellant;Héra;Amélia Rasdera;Rare;Pion;0;4;1;1;1 D;4 D;Actif : infligez 3 dégâts à un de vos Empereurs pour que ce pion gagne +3 ATK et +3 PV.;Humain, Mage, Corrompu;Mage;Héra;2;Modifié;Commun 4 faveurs → Rare 3 faveurs, comme dans l'addon Bio. Se limite seul : l'Empereur n'a que 5 PV.;;
 hera-revenant;Héra;Recousue;Rare;Pion;0;1 Héra + 1 Fil;4;3;2 H V;1 H V;Passif : à sa mort, ce pion retourne dans votre main.;Humain, Aberration, Guerrier;Guerrier;Héra + Filitus;2;Nommé;Ancien Cadavre cyborg.;;
-hera-augure-des-charognes;Héra;Bel'Gu - Garde royale;Rare;Pion;0;1 Héra + 1 Khim;1;3;1 D;3 D;Actif : invoquez 1 jeton Zal'Dry sur votre zone de déploiement.;Corrompu, Zal'Dry, Mage;Mage;Héra + Khim Tay;2;Nouveau;;;
+hera-augure-des-charognes;Héra;Bel'Gu - Garde royale;Rare;Pion;0;1 Héra + 1 Khim;1;3;1 D;4 D;"Actif : invoquez 1 jeton Zal'Dry sur votre zone de déploiement.
+Actif : vos pions Zal'Dry gagnent +1 ATK.";Corrompu, Zal'Dry, Mage;Mage;Héra + Khim Tay;2;Nouveau;;;
 hera-peste-noire;Héra;Scarification;Rare;Sort;0;3;;;;;Un de vos Empereurs gagne : « Chaque fois qu'il subit des dégâts, piochez 1 carte. »;;;Héra;2;Nouveau;Version allégée de Pandémie.;;
 hera-resurrection-impie;Héra;Clonage;Rare;Sort;0;7;;;;;Invoquez sur votre zone de déploiement une copie exacte d'un pion allié (hors pions bâtiments).;;;Héra;2;Nouveau;Inspiré de Clonage.;;
 hera-fleau-des-rois;Héra;Fléau des rois;Rare;Sort;0;3;;;;;Infligez 2 dégâts à tous les Empereurs, les vôtres compris.;;;Héra;2;Nouveau;Inspiré d'Attaque chimique (3 → 2 dégâts).;;
-hera-pacte-de-sang;Héra;Pacte de sang;Rare;Sort;0;8;;;;;Ce tour, les dégâts infligés à un de vos Empereurs sont subis à sa place par un Empereur adverse.;;;Héra;2;Nouveau;Inspiré de Connexion biologique. Combo avec Flagellant et Autel du sacrifice : à surveiller.;;
+hera-pacte-de-sang;Héra;Pacte de sang;Épique;Sort;0;8;;;;;Ce tour, les dégâts infligés à un de vos Empereurs sont subis à sa place par un Empereur adverse.;;;Héra;2;Nouveau;Inspiré de Connexion biologique. Combo avec Flagellant et Autel du sacrifice : à surveiller.;;
 hera-marionnettes-de-chair;Héra;Marionnettes de chair;Rare;Sort;0;2 Héra + 2 Ren;;;;;Tous vos pions avancent de 3 cases.;;;Héra + Renanda;2;Nommé;Effet de ta feuille.;;
 hera-puits-des-engeances;Héra;Portail de Morgul;Rare;Bâtiment;4;1;;10;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.
 Actif : payez 3 faveurs Héra pour invoquer 1 jeton Être du néant sur votre zone de déploiement, dans la colonne de ce bâtiment.";;;Héra;2;Nouveau;Inspiré du Laboratoire interdit.;;
@@ -141,10 +143,10 @@ Actif : soignez un pion ou Empereur d'autant de PV que vous avez de pions.";;;H�
 hera-zajaex-us;Héra;Zajaex'us;Épique;Pion;0;5;6;6;2 H V;1 H V;Passif : à son arrivée, sacrifiez votre Faux-Empereur pour que ce pion gagne +6 ATK et +6 PV.;Demi-dieu, Guerrier;Guerrier;Héra;1;Repris;Pion épique de l'addon Bio, coût 2 BIO → 5 faveurs : il devient 12/12.;;
 hera-lisvall-ba-la-peste-vivante;Héra;Lisvall'Ba - la peste vivante;Épique;Pion;0;10;1;6;1 D;4 D;"Passif : vos jetons ont +X ATK, X étant le nombre de cases infectées du plateau.
 Actif : retirez toutes les cases infectées du plateau ; ce pion gagne +1 ATK et +1 PV par case retirée.";Demi-dieu, Mage, Corrompu;Mage;Héra;1;Modifié;Ancienne Peste vivante (20 BIO → 10 faveurs). Actif ajouté pour que l'adversaire ne puisse pas simplement l'ignorer.;;
-hera-rosariel-mere-des-goules;Héra;Za'Lelelele;Épique;Pion;0;4 Héra + 4 Khim;1;7;2 D;1 H V;"Passif : vos jetons Zal'Dry ont +1 ATK et +1 PV.
+hera-rosariel-mere-des-goules;Héra;Za'Lelelele;Épique;Pion;0;4 Héra + 4 Khim;1;7;1 D;4 D;"Passif : vos pions Zal'Dry ont +2 déplacement.
 Actif : invoquez 2 jetons Zal'Dry sur votre zone de déploiement.";Naä Dry, Mage;Mage;Héra + Khim Tay;1;Complété;Nom de ta feuille, effet ajouté.;;
 hera-la-bete-de-la-lande;Héra;Rayta - Alpha Iondes;Épique;Pion;0;1 Héra + 1 Fil + 1 Ren;4;3;4 H V D;1 H V;Passif : Rapide, Vol, Bouclier.;Humain, Bête, Eclaireur;Eclaireur;Héra + Filitus + Renanda;1;Nouveau;Inspirée de la Bête immonde.;;
-hera-elu-d-hera;Héra;Umburz - la Contagion;Épique;Pion;0;4;3;6;2 H V;1 H V;"Passif : peut utiliser son actif 2 fois par tour.
+hera-elu-d-hera;Héra;Umburz - la Contagion;Épique;Pion;0;4;5;4;2 H V;1 H V;"Passif : peut utiliser son actif 2 fois par tour.
 Actif : infectez 1 case.";Dieu, Corrompu, Guerrier;Guerrier;Héra;1;Nouveau;Ancienne Expérience 42.;;
 hera-grande-peste;Héra;Grande peste;Épique;Sort;0;7;;;;;Infligez 4 dégâts à tous les pions et Empereurs.;;;Héra;1;Nouveau;Ancienne Bombe 407.;;
 hera-usurpation;Héra;Usurpation;Épique;Sort;0;5;;;;;Invoquez sur votre zone de déploiement une copie d'un de vos Empereurs, puis désignez en secret lequel de vos Empereurs est le vrai.;;;Héra;1;Nouveau;Ancien Usurpateur.;;
@@ -156,7 +158,7 @@ hera-gibet-des-rois;Héra;Cité de Sang;Épique;Bâtiment;5;5;;15;;;"Passif : au
 Actif : infligez 5 dégâts au premier pion ou Empereur de la colonne de ce bâtiment.";;;Héra;1;Nouveau;Ancienne Invention finale (3 → 2 dégâts).;;
 khim-tay-za-lelelele;Héra;Rosariel - l'enfant maudit;Épique;Pion;0;4;5;2;1 D;4 D;Actif : infligez 3 dégâts à un autre pion ou Empereur aléatoire, allié ou adverse.;Demi-dieu, Mage;Mage;Héra;1;Complété;;;
 hera-mage-de-sang-2;Héra;Tortionnaire ;Commun;Pion;0;3;3;2;1 D;4 D;"Actif : infligez 1 dégât à un pion ou Empereur allié ; il gagne +1 ATK.";Mage;Mage;Héra;3;Nouvelle;;;
-hera-vampire-des-beants;Héra;Vampire des Béants;Commun;Pion;0;1 Héra + 1 Ren;2;1;2-2 H V;1 H V;Passif : Double attaque, Rapide.;Vampire, Corrompu, Moine;Moine;Héra + Renanda;3;Nouvelle;;;
+hera-vampire-des-beants;Héra;Vampire des Béants;Commun;Pion;0;1 Héra + 1 Ren;2;1;3-3 H V;1 H V D;Passif : Double attaque, Rapide.;Vampire, Corrompu, Moine;Moine;Héra + Renanda;3;Nouvelle;;;
 filitus-sanatorium-des-fievres;Héra;SangRoyal;Rare;Bâtiment;3;1 Fil + 1 Héra;;10;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus et 1 / 2 / 3 faveurs Héra.
 Actif : sacrifiez un pion allié pour soigner vos autres pions de 2 PV.";;;Filitus + Héra;2;Nouveau;;;
 hera-ba-hal-traitre-zal-dry;Héra;Z'bela - le Traître;Rare;Pion;0;;3;1;1 H V;2-4 H V;Actif : sacrifiez un de vos jetons Zal'Dry pour infliger 1 dégât à un Empereur adverse aléatoire.;Zal'Dry, Archée;Archée;Héra;2;Nouvelle;;;
@@ -167,21 +169,21 @@ hera-mirenred-l-opportunite;Héra;Mirenred - l'Opportunité;Épique;Pion;0;;4;2;
 hera-pluie-de-sang;Héra;Pluie de Sang;Commun;Bâtiment;1;;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.
 Actif : infligez 1 dégât au premier pion ou Empereur de la colonne de ce bâtiment.";;;Héra;3;Nouvelle;;;
 hera-sangsue-geante;Héra;Sangsue Géante;Commun;Pion;0;;3;3;3 H V;1 H V;"Passif : Magnétique.
-Passif : coûte 0 si un de vos Empereurs a subi des dégâts ce tour.";Bête, Cavalier;Cavalier;Héra;3;Nouvelle;;;
+Passif : coûte 0 si un de vos Empereurs a subi des dégâts ce tour.";Bête, Chevalier;Chevalier;Héra;3;Nouvelle;;;
 hera-unathamas;Héra;Destruction;Épique;Pion;0;;1;1;1 H V;1 H V;"Passif : Bouclier.
 Passif : peut utiliser son actif autant de fois que vous voulez par tour.
 Actif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK, puis se déplace sur une case adjacente.";Nim'Or, Colosse;Colosse;Héra;1;Nouvelle;;;
 filitus-chevalier;Filitus;Dryade;Commun;Pion;0;1;2;4;3 H V;1 H V;Passif : à sa mort, invoquez 1 jeton Arbre sur sa case.;Nymphe, Chevalier;Chevalier;Filitus;3;Repris;;;
-filitus-guerrier;Filitus;Soldat Haut-Homme;Commun;Pion;0;1;4;3;2 H V;1 H V;Passif : Blindé.;Humain, Guerrier;Guerrier;Filitus;3;Complété;Effet ajouté (case vide). Pas de Bouclier : en simulation, un Guerrier à Bouclier gagnait 75 % de ses duels.;;
-filitus-archer;Filitus;Archer;Commun;Pion;0;1;2;1;1 H V;2-4 H V;Actif : gagnez 1 faveur Filitus.;Humain, Archer;Archer;Filitus;3;Complété;Effet ajouté. Choix à chaque tour : tirer ou soigner.;;
+filitus-guerrier;Filitus;Soldat Haut-Homme;Commun;Pion;0;1;4;3;2 H V;1 H V;Passif : Bouclier.;Humain, Guerrier;Guerrier;Filitus;3;Complété;Effet ajouté (case vide). Pas de Bouclier : en simulation, un Guerrier à Bouclier gagnait 75 % de ses duels.;;
+filitus-archer;Filitus;Archer;Commun;Pion;0;1;2;1;1 H V;2-4 H V;Actif : gagnez 1 faveur Filitus.;Humain, Archée;Archée;Filitus;3;Complété;Effet ajouté. Choix à chaque tour : tirer ou soigner.;;
 filitus-frere-soigneur;Filitus;Ionde des jungles;Commun;Pion;0;6;5;3;3 H V;1 H V;Passif : ce pion traverse les jetons Arbre comme s'il avait Vol.;Bête, Chevalier;Chevalier;Filitus;3;Complété;« Mage » sans effet dans ta feuille. Inspiré du Robot de soutien.;;
 filitus-rempart;Filitus;Rempart;Commun;Pion;0;2;0;6;0;0;"Passif : Ancré.
 Passif : occupe 2 cases en largeur.
 Passif : vos pions peuvent traverser ce pion.";Pion bâtiment, Muraille;Muraille;Filitus;3;Nouveau;Ancien Mur vert.;;
-filitus-baliste;Filitus;Racine vivante;Commun;Pion;0;2;0;8;0;0;Passif : Ancré, Magnétique.;Pion bâtiment, Arbre;;Filitus;3;Nouveau;;;
+filitus-baliste;Filitus;Racine vivante;Commun;Pion;0;2;0;8;0;0;Passif : Ancré, Magnétique.;Pion bâtiment, fixe;Fixe;Filitus;3;Nouveau;;;
 filitus-golem-de-pierre;Filitus;Paladin de lumière;Commun;Pion;0;3;2;6;1 H V;1 H V;"Passif : Blindé.
 Actif : se soigne de 2 PV.";Humain, Colosse;Colosse;Filitus;3;Nouveau;Ancien Golem d'acier.;;
-filitus-maitre-d-armes;Filitus;Maître d'armes;Commun;Pion;0;4;4;2;2 H V;1 H V;Passif : Bouclier.;Humain, Guerrier;Guerrier;Filitus;3;Nouveau;Archétype Duelliste.;;
+filitus-maitre-d-armes;Filitus;Tribut interdite;Commun;Pion;0;4;4;2;1 H V;3 H V D;Passif : chaque fois qu'un pion est sacrifié, ce pion gagne +1 ATK et +1 PV.;Humain, Occultiste;Occultiste;Filitus;3;Nouveau;Archétype Duelliste.;;
 filitus-porte-etendard;Filitus;Mage de la terre;Commun;Pion;0;2;1;3;1 D;4 D;Actif : un pion ou Empereur allié adjacent gagne +2 PV.;Humain, Mage;Mage;Filitus;3;Nouveau;Ancien Robot de soutien, rendu non cumulable.;;
 filitus-medecin-de-peste;Filitus;Nouveau Huvry'Or;Commun;Pion;0;2 Fil + 1 Héra;1;1;3 H V;1 H V;Passif : chaque fois qu'un pion allié meurt, ce pion gagne +1 ATK et +1 PV.;Huvry'Or, Chevalier;Chevalier;Filitus + Héra;3;Nouveau;;;
 filitus-benediction;Filitus;Bénédiction;Commun;Sort;0;1;;;;;Un pion ou Empereur allié gagne +2 PV et Bouclier.;;;Filitus;3;Nouveau;Ancienne Armure plasma.;;
@@ -226,7 +228,7 @@ filitus-l-elue;Filitus;Hyndarr - Reine des montagnes;Épique;Pion;0;15;16;16;1 H
 Passif : à sa mort, invoquez 1 jeton Colosse sur votre zone de déploiement.";Titan, Colosse;Colosse;Filitus;1;Modifié;;;
 filitus-hal-go-le-batisseur;Filitus;Mélène - Mère des Natures;Épique;Pion;0;6;2;8;1 H V;1 H V;"Passif : vos jetons Arbre et Dryade ont +3 ATK et Riposte.
 Actif : invoquez 2 jetons Arbre.";Titan, Colosse;Colosse;Filitus;1;Nouveau;Les arbres ne peuvent pas attaquer. L'attaque sert juste pour la Riposte.;;
-filitus-tour-de-siege;Filitus;L'Humanité;Épique;Pion;5;5 Fil + 5 Ren;0;12;4 H V D;2 H V;"Passif : Blindé, Vol.
+filitus-tour-de-siege;Filitus;L'Humanité;Épique;Pion;5;5 Fil + 5 Ren;0;12;4 H V D;1 H V;"Passif : Blindé, Vol.
 Passif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.";Pion bâtiment, Véhicule, Eclaireur;Eclaireur;Filitus + Renanda;1;Nouveau;Reprend la Tour de garde de l'ancien Cyber, mobile.;;
 filitus-paladin-de-l-aube;Filitus;Ahvaïn;Épique;Pion;0;5;6;4;3 H V;1 H V;"Passif : Bouclier, Rapide.
 Passif : quand ce pion élimine un pion, il se soigne entièrement.";Demi-dieu, Bête, Chevalier;Chevalier;Filitus;1;Nouveau;;;
@@ -239,7 +241,7 @@ Passif : au début de votre tour, vos Empereurs gagnent +2 PV.";;;Filitus;1;Modi
 filitus-citadelle-de-filitus;Filitus;Agiastiada;Épique;Bâtiment;5;5;;15;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus, Héra ou Khim Tay.
 Actif : jusqu'à votre prochain tour, tous vos pions gagnent Bouclier (1 faveur Filitus), Riposte (1 faveur Héra) ou Camouflage (1 faveur Khim Tay).";;;Filitus;1;Modifié;Ancienne Cité des nuages. Un seul mode par tour (un actif par bâtiment).;;
 filitus-sorciere-cir-hoi;Filitus;Sorcière Cir'Hoi;Commun;Pion;0;3;2;2;1 D;4 D;Passif : ce pion a +1 ATK par jeton Arbre que vous avez en jeu.;Humain, Mage;Mage;Filitus;3;Nouvelle;S'actualise en fonction des arbres sur le plateau.;;
-filitus-sorciere-du-dieu-sans-nom;Filitus;Sorcière Yül;Commun;Pion;0;3 Fil + 3 Khim;1;1;1 H V;4 D;"Actif : payez 5 faveurs Khim Tay pour que ce pion gagne +5 ATK.
+filitus-sorciere-du-dieu-sans-nom;Filitus;Sorcière Yül;Commun;Pion;0;3 Fil + 3 Khim;1;1;1 D;4 D;"Actif : payez 5 faveurs Khim Tay pour que ce pion gagne +5 ATK.
 Actif : payez 5 faveurs Filitus pour que ce pion gagne +5 PV.";Humain, Mage;Mage;Filitus + Khim Tay;3;Nouvelle;;;
 filitus-cernutolt;Filitus;Cernutolt;Rare;Pion;0;;2;4;1 D;4 D;Actif : sacrifiez un jeton Arbre adjacent pour piocher 2 cartes.;Humain, Mage;Mage;Filitus;2;Nouvelle;;;
 filitus-golem-de-pierre-2;Filitus;Golem de pierre;Commun;Pion;0;;5;5;1 H V;1 H V;Passif : Blindé.;Golem, Colosse;Colosse;Filitus;3;Nouvelle;;;
@@ -260,17 +262,17 @@ renanda-chevalier;Renanda;Pirate de la Baie;Commun;Pion;0;1;2;4;3 H V;1 H V;"Pas
 Passif : après avoir attaqué, repousse sa cible de 1 case.";Humain, Chevalier;Chevalier;Renanda;3;Complété;Effet ajouté (case vide).;;
 renanda-guerrier;Renanda;Sans Honneur;Commun;Pion;0;1;4;3;2 H V;1 H V;Passif : à sa mort, posez 1 piège Bombe.;Humain, Guerrier;Guerrier;Renanda;3;Complété;Effet ajouté (case vide).;;
 renanda-archer;Renanda;Arquebusier de la Baie;Commun;Pion;0;1;2;1;1 H V;2-4 H V;"Passif : Double attaque.
-Passif : après avoir attaqué, peut se déplacer de 1 case.";Humain, Archer;Archer;Renanda;3;Complété;Exception volontaire à la règle « pas de mouvement après l'attaque » : c'est l'identité de Renanda.;;
+Passif : après avoir attaqué, peut se déplacer de 1 case.";Humain, Archée;Archée;Renanda;3;Complété;Exception volontaire à la règle « pas de mouvement après l'attaque » : c'est l'identité de Renanda.;;
 renanda-mecanicienne-de-bord;Renanda;Piston sur patte;Commun;Pion;0;3;1;1;4 H V D;1 H V;Actif : déplacez un pion ou Empereur allié de 1 case.;Automate, Eclaireur;Eclaireur;Renanda;3;Complété;Sans limite de portée. ;;
 renanda-danseuse-mecanique;Renanda;Danseuse mécanique;Commun;Pion;0;2;3;2;L;L;Passif : Rapide, Hâte.;Automate, Assassin;Assassin;Renanda;3;Repris;;;
-renanda-bombe-vivante;Renanda;Bombe vivante;Commun;Pion;0;2;1;1;3 H V D;1 H V;"Passif : à sa mort, infligez 2 dégâts à chaque pion ou Empereur des 8 cases qui entourent ce pion.
+renanda-bombe-vivante;Renanda;Bombe vivante;Commun;Pion;0;2;1;1;4 H V D;1 H V;"Passif : à sa mort, infligez 2 dégâts à chaque pion ou Empereur des 8 cases qui entourent ce pion.
 Actif : sacrifiez ce pion.";Automate, Eclaireur;Eclaireur;Renanda;3;Modifié;;;
-renanda-tourelle;Renanda;Canon de guerre;Commun;Pion;0;3;4;2;2 H;4 V;Passif : Explosif, Hâte.;Engin de siège, Automate, Canon;Canon;Renanda;3;Repris;;;
+renanda-tourelle;Renanda;Canon de guerre;Commun;Pion;0;3;4;2;2 H;4 V;Passif : Explosif, Hâte.;Automate, Canon;Canon;Renanda;3;Repris;;;
 renanda-abordeur;Renanda;Propulseur;Commun;Pion;0;2;1;3;2 H;4 V;"Passif : Rapide.
-Passif : après avoir attaqué, repousse sa cible de 3 cases.";Engin de siège, Canon, Automate;Canon;Renanda;3;Nouveau;;;
+Passif : après avoir attaqué, repousse sa cible de 3 cases.";Automate, Canon;Canon;Renanda;3;Nouveau;;;
 renanda-grappin;Renanda;Sirène de l'Océan Nash;Commun;Pion;0;4;1;3;1 H V;2-4 H V;"Passif : Magnétique, Bouclier.
 Passif : après avoir attaqué, attire sa cible jusqu'à lui.";Sirène, Archée;Archée;Renanda;3;Nouveau;;;
-renanda-contrebandiere;Renanda;Contrebandière;Commun;Pion;0;1 Ren + 1 Khim;2;2;1 H V;2-4 H V;"Passif : Camouflage.
+renanda-contrebandiere;Renanda;Contrebandière;Commun;Pion;0;1 Ren + 1 Khim;1;2;1 H V;2-4 H V;"Passif : Camouflage.
 Actif : chaque joueur défausse les 3 premières cartes de son deck.";Humain, Archée;Archée;Renanda + Khim Tay;3;Nouveau;Reprend l'ancien sort Turbine.;;
 renanda-chaine-d-ancre;Renanda;Chaîne d'ancre;Commun;Sort;0;1;;;;;Un pion ne peut pas se déplacer jusqu'à la fin de son prochain tour.;;;Renanda;3;Nouveau;Ancienne Chaîne, limitée à un tour.;;
 renanda-poudre-noire;Renanda;Poudre noire;Commun;Sort;0;1;;;;;Un pion allié gagne +2 ATK, puis piochez 1 carte.;;;Renanda;3;Nouveau;Ancienne Arme à feu.;;
@@ -290,14 +292,14 @@ renanda-salle-des-machines;Renanda;Baie des confédérés;Rare;Bâtiment;4;0;;10
 Actif : un pion allié utilise son actif une seconde fois ce tour.";;;Renanda;2;Nouveau;Exception voulue à la règle d'un actif par pion.;;
 renanda-chantier-naval;Renanda;Citadelle des Nuages;Commun;Bâtiment;1;0;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.
 Actif : un pion allié gagne Vol jusqu'à votre prochain tour.";;;Renanda;3;Nouveau;;;
-renanda-belier-a-vapeur;Renanda;Canon supérieur;Rare;Pion;0;3;3;3;2 H;4 V;Passif : Double attaque, Rapide.;Engin de siège;;Renanda;2;Complété;"Effet de ta feuille ; stats et nom ajoutés. Les pions Ancrés ne sont pas repoussés.";;
-renanda-grenouille-mecanique;Renanda;Homme de fer;Rare;Pion;0;2;4;3;L;L;"Passif : après avoir attaqué, téléporte sa cible sur la case symétrique, de l'autre côté de ce pion. Si un pion s'y trouve, ils échangent leurs places ; si cette case est hors du plateau, sa cible échange sa place avec ce pion.";Automate;;Renanda;2;Repris;Passif : après avoir attaqué, téléporte la cible de manière symétrique. Si un pion se trouve être sur la case d'arrivé de la pion, alors celle ci échange de place avec elle. Si la cible ait sensé atterrir dans un mur, alors celle-ci échange de place avec vous.  ;;
-renanda-ecureuil-mecanique;Renanda;Leopold De Ponce;Épique;Pion;0;4;4;3;4 H V D;1 H V D;"Passif : à son arrivée, invoquez 1 faux Leopold sur votre zone de déploiement, puis désignez en secret lequel des deux est le vrai.
+renanda-belier-a-vapeur;Renanda;Canon supérieur;Rare;Pion;0;3;3;3;2 H;4 V;Passif : Double attaque, Rapide.;Automate, Canon;Canon;Renanda;2;Complété;"Effet de ta feuille ; stats et nom ajoutés. Les pions Ancrés ne sont pas repoussés.";;
+renanda-grenouille-mecanique;Renanda;Homme de fer;Rare;Pion;0;2;4;3;L;L;"Passif : après avoir attaqué, téléporte sa cible sur la case symétrique, de l'autre côté de ce pion. Si un pion s'y trouve, ils échangent leurs places ; si cette case est hors du plateau, sa cible échange sa place avec ce pion.";Automate, Assassin;Assassin;Renanda;2;Repris;Passif : après avoir attaqué, téléporte la cible de manière symétrique. Si un pion se trouve être sur la case d'arrivé de la pion, alors celle ci échange de place avec elle. Si la cible ait sensé atterrir dans un mur, alors celle-ci échange de place avec vous.  ;;
+renanda-ecureuil-mecanique;Renanda;Leopold De Ponce;Épique;Pion;0;4;4;3;4 H V D;1 H V;"Passif : à son arrivée, invoquez 1 faux Leopold sur votre zone de déploiement, puis désignez en secret lequel des deux est le vrai.
 Actif : échangez la position de ce pion et de son double.";Humain, Demi-dieu, Eclaireur;Eclaireur;Renanda;1;Repris;Le faux Leopold utilise le meme principe que les empereurs, le joueurs adverse ne sait pas lequel est le vrai. Le faux Leopold disparait instantément aux premiers dégats subis. Tant qu'il est sur le terrain, il peut infliger des dégats et utiliser son actif comme le vrai. ;;
 renanda-ferrailleur;Renanda;Le Sinathesïa;Rare;Pion;0;4;0;5;3 H V;0;"Passif : Blindé.
-Passif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.";Pion bâtiment, Véhicule, Cavalier;Cavalier;Renanda;2;Repris;Zone de déploiement mobile.;;
+Passif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.";Pion bâtiment, Véhicule, Chevalier;Chevalier;Renanda;2;Repris;Zone de déploiement mobile.;;
 renanda-navigatrice-des-brumes;Renanda;Sieg Korvin;Rare;Pion;0;2 Ren + 2 Khim;5;3;3-3 H V;1 H V D;Passif : Double attaque, Rapide, Hâte.;Humain, Moine;Moine;Renanda + Khim Tay;2;Nouveau;;;
-renanda-cavalier-mutagene;Renanda;Vasile Davorin;Rare;Pion;0;1 Ren + 1 Héra;1;3;2 H V;1 H V;"Actif : infectez 1 case.
+renanda-cavalier-mutagene;Renanda;Vasile Davorin;Rare;Pion;0;1 Ren + 1 Héra;4;3;2 H V;1 H V;"Actif : infectez 1 case.
 Actif : posez 1 piège Bombe.";Vampire, Corrompu, Guerrier;Guerrier;Renanda + Héra;2;Plafonné;Ancien hybride Steam/Bio. Plafond +6 ajouté.;;
 renanda-scaphandrier;Renanda;Ymrid - Premier Huvry'Or;Rare;Pion;0;2 Ren + 1 Fil;2;2;1 H V;1 H V;Passif : quand ce pion entre sur la dernière rangée, il gagne +15 ATK et +15 PV.;Huvry'Or, Colosse;Colosse;Renanda + Filitus;2;Nouveau;;;
 renanda-rail;Renanda;Nouveau départ;Rare;Sort;0;2;;;;;Chaque joueur défausse sa main, puis pioche 5 cartes.;;;Renanda;2;Repris;;;
@@ -319,7 +321,7 @@ Passif : chaque fois qu'un Empereur adverse se déplace, ce pion avance de 1 cas
 renanda-desespoir;Renanda;Neona Raxh;Épique;Pion;0;1 Ren + 1 Khim + 1 Héra;3;2;L;L;"Actif : chaque joueur défausse 1 carte de sa main.
 Actif : chaque joueur pioche 1 carte.";Naä Dry, Assassin;Assassin;Renanda + Khim Tay + Héra;1;Complété;Nom de ta feuille, effet ajouté.;;
 renanda-archiviste-chrono;Renanda;Gouffre de la mer;Épique;Pion;0;5;0;8;0;0;"Passif : Ancré, Blindé.
-Passif : un pion ou Empereur repoussé contre ce pion subit 30 dégâts.";Pion bâtiment;;Renanda;1;Modifié;;;
+Passif : un pion ou Empereur repoussé contre ce pion subit 30 dégâts.";Pion bâtiment, fixe;Fixe;Renanda;1;Modifié;;;
 renanda-leviathan-d-acier;Renanda;Ödos - Père des titans;Épique;Pion;0;6;6;6;1 H V;1 H V;Actif : tous vos pions avancent de 1 case et tous les pions adverses reculent de 1 case.;Titan, Colosse;Colosse;Renanda;1;Repris;Ancien épique 6/6 du Steam.;;
 renanda-saboteuse;Renanda;Errol;Rare;Pion;0;5;3;2;1 H V;2-4 H V;"Passif : peut utiliser son actif 2 fois par tour.
 Actif : posez 1 piège Bombe.";Humain, Archée;Archée;Renanda;2;Modifié;;;
@@ -334,12 +336,12 @@ Actif : infligez 2 dégâts aux pions et Empereurs adverses situés dans votre m
 renanda-assassin-hesh-lir;Renanda;Fantassin des airs;Commun;Pion;0;4;3;1;L;L;"Passif : Enragé.
 Passif : peut être déployé sur une case adjacente à un pion ou Empereur allié.";Hesh'Lir, Assassin;Assassin;Renanda;3;Nouvelle;;;
 renanda-tour-a-vapeur;Renanda;Tour à vapeur;Commun;Pion;0;5;1;5;0;2-8 H V D;"Passif : Ancré.
-Passif : après avoir attaqué, repousse ou attire sa cible de 1 case, au choix.";Pion bâtiment;;Renanda;3;Nouvelle;;;
+Passif : après avoir attaqué, repousse ou attire sa cible de 1 case, au choix.";Pion bâtiment, tour;Tour;Renanda;3;Nouvelle;;;
 renanda-baie-des-epices;Renanda;Laboratoire Desäng;Commun;Bâtiment;1;;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.
 Actif : payez 3 PO pour que vos pions Automate gagnent +1 ATK.";;;Renanda;3;Nouvelle;;;
 renanda-champ-de-mines;Renanda;Champ de mines;Commun;Sort;0;;;;;;Posez 3 pièges Bombe.;;;Renanda;3;Nouvelle;;;
 renanda-homme-de-science;Renanda;Homme de science;Commun;Pion;0;;2;2;1 H V;3 H V D;Passif : chaque fois qu'un pion adverse déclenche un piège Bombe, piochez 1 carte.;Humain, Occultiste;Occultiste;Renanda;3;Nouvelle;;;
-renanda-ingenieur-en-chef;Renanda;Ingénieur en chef;Commun;Pion;0;;5;3;2 H V;1 H V;"Actif : vos pions Automate gagnent +1 ATK.
+renanda-ingenieur-en-chef;Renanda;Ingénieur en chef;Commun;Pion;0;;5;4;2 H V;1 H V;"Actif : vos pions Automate gagnent +1 ATK.
 Actif : reprenez en main 1 Automate de votre cimetière.";Humain, Automate, Guerrier;Guerrier;Renanda;3;Nouvelle;;;
 renanda-oracle-mecanique;Renanda;Oracle mécanique;Commun;Pion;0;;5;3;L;L;"Passif : Voyance, Bouclier.
 Actif : téléportez un pion ou Empereur sur la case qu'il occupait avant son dernier déplacement.";Automate, Assassin;Assassin;Renanda;3;Nouvelle;;;
@@ -352,15 +354,15 @@ Passif : après avoir attaqué, repousse sa cible de 3 cases, puis avance de 3 c
 hera-traqueur-de-la-meute;Renanda;Moine Maïk;Rare;Pion;0;2 Héra + 2 Ren;2;2;3-3 H V;1 H V D;"Passif : Double attaque, Vol.
 Passif : après avoir attaqué, repousse sa cible de 1 case, puis avance de 1 case.";Humain, Moine;Moine;Héra + Renanda;2;Complété;Archétype Berserker (case vide de ta feuille).;;
 universelles-mercenaire;Universelles;Guerrier;Commun;Pion;1;0;4;3;2 H V;1 H V;Aucun effet.;Humain, Guerrier;Guerrier;;1;Repris;Brouillon de la feuille d'intro.;;
-universelles-garde-du-corps;Universelles;Garde du corps;Commun;Pion;3;0;1;5;2 H V;1 H V;Passif : subit à leur place les dégâts infligés à vos Empereurs adjacents.;Humain;;;1;Repris;Peut garder le Faux-Empereur pour bluffer.;;
-universelles-avant-poste;Universelles;Avant-poste;Commun;Pion;3;0;1;5;0;8 H V D;Passif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.;Pion bâtiment;;;1;Complété;Contre universel du Camouflage.;;
-universelles-catapulte;Universelles;Catapulte;Commun;Pion;3;0;2;3;1 H;3-6 V;Passif : Explosif.;Engin de siège;;;1;Nouveau;;;
+universelles-garde-du-corps;Universelles;Garde du corps;Commun;Pion;3;0;1;5;1 H V;1 H V;Passif : subit à leur place les dégâts infligés à vos Empereurs adjacents.;Humain, Colosse;Colosse;;1;Repris;Peut garder le Faux-Empereur pour bluffer.;;
+universelles-avant-poste;Universelles;Avant-poste;Commun;Pion;3;0;1;5;0;2-8 H V D;Passif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.;Pion bâtiment, tour;Tour;;1;Complété;Contre universel du Camouflage.;;
+universelles-catapulte;Universelles;Catapulte;Commun;Pion;3;0;2;3;1 H;7-9 V;Passif : Explosif.;Engin de siège;;;1;Nouveau;;;
 universelles-assassin-royal;Universelles;Assassin royal;Rare;Pion;6;0;1;1;L;L;Passif : inflige +9 dégâts aux Empereurs.;Humain, Assassin;Assassin;;1;Repris;Tue un Empereur en un coup : encore faut-il trouver le vrai.;;
-universelles-emissaire-des-quatre-cours;Universelles;Prière ouverte;Rare;Pion;2;0;2;2;1 H V;1 H V;Actif : gagnez 4 faveurs au choix.;Humain;;;1;Nommé;;;
+universelles-emissaire-des-quatre-cours;Universelles;Prière ouverte;Rare;Sort;2;0;;;;;Gagnez 4 faveurs au choix.;;;;1;Nommé;;;
 universelles-belier-de-siege;Universelles;Bélier;Rare;Pion;3;0;2;5;3 V;1 V;"Passif : Blindé.
 Passif : inflige +4 dégâts aux bâtiments et aux pions bâtiments.";Engin de siège, Bélier;Bélier;;1;Nouveau;;;
 universelles-le-connetable;Universelles;Père Saltim;Épique;Pion;10;0;6;6;2 H V;1 H V;"Actif : gagnez 10 faveurs au choix.
-Actif : piochez 2 cartes.";Dieu;;;1;Complété;;;
+Actif : piochez 2 cartes.";Dieu, Guerrier;Guerrier;;1;Complété;;;
 universelles-bandages-de-campagne;Universelles;Bandages;Commun;Sort;1;0;;;;;Soignez un pion ou Empereur allié de 3 PV, puis piochez 1 carte.;;;;1;Nommé;;;
 universelles-corvee-des-batisseurs;Universelles;Plan de la ville;Rare;Sort;2;0;;;;;Piochez le premier bâtiment de votre deck.;;;;1;Modifié;0 → 1 $.;;
 universelles-butin-de-guerre;Universelles;Butin de guerre;Épique;Sort;5;0;;;;;"Piochez 1 carte ; vous pouvez la jouer gratuitement ce tour.";;;;1;Précisé;;;
@@ -375,7 +377,7 @@ Actif : payez 10 / 9 / 7 PO pour piocher la première carte rare de votre deck.
 Actif : payez 15 / 14 / 12 PO pour piocher la première carte épique de votre deck.";;;;1;Modifié;En augmentant de niveau se batiment, reduit de 1PO au niveau 2, et réduit de 3PO au niveau 3 le cout de ses actifs. ;;
 filitus-remparts-de-la-cite;Universelles;Remparts de la cité;Commun;Bâtiment;1;0;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.
 Passif : vos pions Engin de siège de la colonne de ce bâtiment ont +2 ATK.";;;;3;Nouveau;Ancien Dôme de métal (+5 → +3). Cumulable volontairement : c'est l'identité de Filitus.;;
-filitus-trebuchet;Universelles;Trébuchet;Rare;Pion;4;4;2;1;1 H;8-9 H V;"Passif : Rayon X.
+filitus-trebuchet;Universelles;Trébuchet;Rare;Pion;4;4;2;1;1 H;7-9 H V;"Passif : Rayon X.
 Passif : inflige des dégâts doublés aux bâtiments et aux pions bâtiments.";Engin de siège;;;2;Nouveau;Arme de siège.;;
 hera-cuves-de-sang;Universelles;École de Guerre;Commun;Bâtiment;1;0;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.
 Actif : un pion ou Empereur allié gagne +1 ATK.";;;;3;Nouveau;Inspiré des Cuves biologiques.;;
@@ -383,7 +385,7 @@ khim-tay-temple-de-khim-tay;Universelles;Antiquaire;Commun;Bâtiment;1;0;;5;;;"P
 Actif : payez 2 PO pour piocher 1 carte.";;;;3;Nouveau;;;
 renanda-chaudiere-centrale;Universelles;Port des bandits;Rare;Bâtiment;3;1;;10;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.
 Actif : volez 1 PO à votre adversaire.";;;;2;Nouveau;Bâtiment rare du Steam.;;
-universelles-archer;Universelles;Archer;Commun;Pion;1;;2;1;1 H V;2-4 H V;Aucun effet.;Humain, Archer;Archer;;3;Nouvelle;;;
+universelles-archer;Universelles;Archer;Commun;Pion;1;;2;1;1 H V;2-4 H V;Aucun effet.;Humain, Archée;Archée;;3;Nouvelle;;;
 universelles-chevalier;Universelles;Chevalier;Commun;Pion;1;;2;4;3 H V;1 H V;Aucun effet.;Humain, Chevalier;Chevalier;;3;Nouvelle;;;
 universelles-fortesse;Universelles;Forteresse;Rare;Bâtiment;3;;;10;;;Passif : vos bâtiments ont +2 PV et Blindé.;;;;3;Nouvelle;;;
 universelles-mage;Universelles;Mage;Commun;Pion;1;;3;1;1 D;4 D;Aucun effet.;Humain, Mage;Mage;;3;Nouvelle;;;
@@ -393,7 +395,7 @@ Actif : payez 1 PO pour piocher le premier bâtiment de votre deck.";;;Filitus;2
 filitus-reliquaire-vivant;Universelles;Cœur de la forêt;Épique;Pion;0;1 Fil + 1 Héra + 1 Khim + 1 Ren;2;2;0 H V;0 H V;"Passif : Camouflage.
 Actif : gagnez 1 à 4 faveurs de chaque divinité (nombre aléatoire pour chacune).";Dieu, Arbre;;Filitus + Héra + Renanda;1;Nouveau;Aléatoire pour chaqu'un des 4 deck (ils tirées 1 ou 2 pour chacun des 4 deck). ;;
 universelles-assassin;Universelles;Assassin;Commun;Pion;3;;3;1;L;L;Passif : Enragé.;Humain, Assassin;Assassin;;3;Nouvelle;;;
-universelles-colosse;Universelles;Colosse;Commun;Pion;0;;2;8;1 H V;1 H V;Passif : Blindé.;;;;3;Nouvelle;;;
+universelles-colosse;Universelles;Colosse;Commun;Pion;5;;2;8;1 H V;1 H V;Passif : Blindé.;Colosse;Colosse;;3;Nouvelle;;;
 universelles-eclaireur;Universelles;Eclaireur;Commun;Pion;1;;1;1;4 H V D;1 H V;Passif : Vol.;Humain, Eclaireur;Eclaireur;;3;Nouvelle;;;
 universelles-moine-2;Universelles;Moine;Commun;Pion;3;;3;3;3-3 H V;1 H V D;Passif : Double attaque.;Humain, Moine;Moine;;3;Nouvelle;;;
 universelles-porte-etendard;Universelles;Porte étendard;Commun;Pion;2;;1;1;3 H V;1 H V;Passif : vos pions Humain ont +1 ATK et +1 PV.;Humain, Chevalier;Chevalier;;3;Nouvelle;;;

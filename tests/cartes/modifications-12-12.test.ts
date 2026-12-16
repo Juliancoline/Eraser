@@ -321,16 +321,18 @@ describe('Faveurs de la divinité de votre choix', () => {
     expect(e.joueurs[0].faveurs).toEqual({ ...sansFaveurs(), renanda: 4 });
   });
 
-  it('universelles-emissaire-des-quatre-cours (Prière ouverte) : actif, gagnez 4 faveurs de la divinité de votre choix', () => {
-    let e = positionConstruite('actifs');
-    const p = poser(e, 'universelles-emissaire-des-quatre-cours', 0, 2, 1);
-    e = activer(e, p.uid);
+  it('universelles-emissaire-des-quatre-cours (Prière ouverte) : sort (16/12/2026), gagnez 4 faveurs de la divinité de votre choix', () => {
+    expect(modele('universelles-emissaire-des-quatre-cours')).toMatchObject({ categorie: 'Sort', coutDollars: 2 });
+    let e = positionConstruite('jeu');
+    e = jouerCarte(e, 'universelles-emissaire-des-quatre-cours');
     e = choisir(e, option(e, { deck: 'hera' }));
     expect(e.joueurs[0].faveurs).toEqual({ ...sansFaveurs(), hera: 4 });
+    expect(e.joueurs[0].dollars).toBe(0);
+    expect(e.pions.some((p) => p.modele === 'universelles-emissaire-des-quatre-cours')).toBe(false);
   });
 
   it('universelles-le-connetable (Père Saltim) : Dieu ; actif, 10 faveurs de la divinité de votre choix, ou piochez 2 cartes ; un seul des deux par tour', () => {
-    expect(modele('universelles-le-connetable').types).toEqual(['Dieu']);
+    expect(modele('universelles-le-connetable').types).toEqual(['Dieu', 'Guerrier']);
     let e = positionConstruite('actifs');
     const p = poser(e, 'universelles-le-connetable', 0, 2, 1);
     fixerDeck(e, 0, ['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-archer']);

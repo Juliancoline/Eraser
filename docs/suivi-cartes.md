@@ -9,8 +9,8 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | | Cartes | Implémentées | Testées | Test en attente |
 | --- | --- | --- | --- | --- |
 | Vague 1 | 143 | 143 | 143 | 0 |
-| Vague 2 | 72 | 72 | 72 | 0 |
-| Vague 3 | 72 | 72 | 72 | 0 |
+| Vague 2 | 71 | 71 | 71 | 0 |
+| Vague 3 | 73 | 73 | 73 | 0 |
 | Total | 287 | 287 | 287 | 0 |
 | Récompenses | 2 | 2 | 2 | 0 |
 
@@ -45,7 +45,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Marché | `universelles-place-d-armes` | Rare | Bâtiment | 1 | oui | testée |
 | Plan de la ville | `universelles-corvee-des-batisseurs` | Rare | Sort | 1 | oui | testée |
 | Port des bandits | `renanda-chaudiere-centrale` | Rare | Bâtiment | 1 | oui | testée |
-| Prière ouverte | `universelles-emissaire-des-quatre-cours` | Rare | Pion | 1 | oui | testée |
+| Prière ouverte | `universelles-emissaire-des-quatre-cours` | Rare | Sort | 1 | oui | testée |
 | Trébuchet | `filitus-trebuchet` | Rare | Pion | 1 | oui | testée |
 | Athéisme | `universelles-tribut-des-quatre-royaumes` | Épique | Sort | 1 | oui | testée |
 | Butin de guerre | `universelles-butin-de-guerre` | Épique | Sort | 1 | oui | testée |
@@ -165,7 +165,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | L'ère d'Héra | `hera-edit-d-hera` | Rare | Sort | 2 | oui | testée |
 | Le fléau - Maladie vivante | `hera-enfant-de-la-fange` | Rare | Pion | 2 | oui | testée |
 | Marionnettes de chair | `hera-marionnettes-de-chair` | Rare | Sort | 2 | oui | testée |
-| Pacte de sang | `hera-pacte-de-sang` | Rare | Sort | 2 | oui | testée |
 | Portail de Morgul | `hera-puits-des-engeances` | Rare | Bâtiment | 2 | oui | testée |
 | Porteur d'Hépo | `hera-porteur-d-hepo` | Rare | Pion | 2 | oui | testée |
 | Recousue | `hera-revenant` | Rare | Pion | 2 | oui | testée |
@@ -183,6 +182,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Lisvall'Ba - la peste vivante | `hera-lisvall-ba-la-peste-vivante` | Épique | Pion | 3 | oui | testée |
 | Lune rouge | `hera-cathedrale-d-hera` | Épique | Bâtiment | 3 | oui | testée |
 | Mirenred - l'Opportunité | `hera-mirenred-l-opportunite` | Épique | Pion | 3 | oui | testée |
+| Pacte de sang | `hera-pacte-de-sang` | Épique | Sort | 3 | oui | testée |
 | Rayta - Alpha Iondes | `hera-la-bete-de-la-lande` | Épique | Pion | 3 | oui | testée |
 | Rosariel - l'enfant maudit | `khim-tay-za-lelelele` | Épique | Pion | 3 | oui | testée |
 | Umburz - la Contagion | `hera-elu-d-hera` | Épique | Pion | 3 | oui | testée |
@@ -207,7 +207,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Ionde des jungles | `filitus-frere-soigneur` | Commun | Pion | 1 | oui | testée |
 | L'ensorceleuse | `filitus-l-ensorceleuse` | Commun | Pion | 1 | oui | testée |
 | Mage de la terre | `filitus-porte-etendard` | Commun | Pion | 1 | oui | testée |
-| Maître d'armes | `filitus-maitre-d-armes` | Commun | Pion | 1 | oui | testée |
 | Nouveau Huvry'Or | `filitus-medecin-de-peste` | Commun | Pion | 1 | oui | testée |
 | Paladin de lumière | `filitus-golem-de-pierre` | Commun | Pion | 1 | oui | testée |
 | Pousse de Golem | `filitus-pousse-du-premiere-arbre` | Commun | Pion | 1 | oui | testée |
@@ -220,6 +219,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Sorcière Yül | `filitus-sorciere-du-dieu-sans-nom` | Commun | Pion | 1 | oui | testée |
 | Staria | `filitus-jardin-du-cloitre` | Commun | Bâtiment | 1 | oui | testée |
 | Temple des Dix | `filitus-puits-benit` | Commun | Bâtiment | 1 | oui | testée |
+| Tribut interdite | `filitus-maitre-d-armes` | Commun | Pion | 1 | oui | testée |
 | Vallée des pardonnées | `filitus-valee-des-pardonnees` | Commun | Bâtiment | 1 | oui | testée |
 | Veille sacrée | `filitus-veille-sacree` | Commun | Sort | 1 | oui | testée |
 | Capitaine Kraes Miakrevi | `filitus-colosse-aux-chaines` | Rare | Pion | 2 | oui | testée |

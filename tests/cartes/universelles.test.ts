@@ -97,42 +97,39 @@ describe('Cartes universelles', () => {
     expect(() => appliquer(sans, poserEn(3, 4))).toThrow(ErreurRegle);
   });
 
-  it('universelles-catapulte : Explosif, déplacement 1 H, portée de 3 à 6 cases en vertical', () => {
+  it('universelles-catapulte : Explosif, déplacement 1 H, portée de 7 à 9 cases en vertical (16/12/2026)', () => {
     const e = positionVide('combat');
-    const cata = poser(e, 'universelles-catapulte', 0, 3, 2);
-    const contact = poser(e, TEMOIN, 1, 4, 2);
-    const cible = poser(e, TEMOIN, 1, 3, 5);
-    const voisin = poser(e, TEMOIN, 1, 2, 5);
-    const allie = poser(e, 'universelles-garde-du-corps', 0, 4, 5);
+    const cata = poser(e, 'universelles-catapulte', 0, 3, 0);
+    const proche = poser(e, TEMOIN, 1, 4, 1);
+    const cible = poser(e, TEMOIN, 1, 3, 7); // à 7 cases
+    const voisin = poser(e, TEMOIN, 1, 2, 7);
+    const allie = poser(e, 'universelles-garde-du-corps', 0, 4, 7); // 5 PV
     expect(pion(e, cata.uid)!.motsCles).toContain('Explosif');
     const cibles = ciblesPossibles(e, cata.uid).pions;
-    expect(cibles).toContain(cible.uid);
-    expect(cibles).not.toContain(contact.uid);
-    expect(() => appliquer(e, { type: 'attaquer', joueur: 0, pion: cata.uid, cible: { pion: contact.uid } })).toThrow(ErreurRegle);
+    expect(cibles).toEqual([cible.uid]);
+    expect(() => appliquer(e, { type: 'attaquer', joueur: 0, pion: cata.uid, cible: { pion: proche.uid } })).toThrow(ErreurRegle);
     const apres = jouer(e, { type: 'attaquer', joueur: 0, pion: cata.uid, cible: { pion: cible.uid } });
     expect(pion(apres, cible.uid)).toBeUndefined(); // 2 PV, 2 dégâts
     expect(pion(apres, voisin.uid)).toBeUndefined(); // explosion
     expect(pion(apres, allie.uid)!.pv).toBe(3); // les alliés aussi
-    expect(pion(apres, contact.uid)!.pv).toBe(2);
-    // Portée 3-6 V, déplacement 1 H : trop près à 2 cases, hors de ses lignes sur sa rangée, à portée jusqu'à 6 cases.
+    expect(pion(apres, proche.uid)!.pv).toBe(2);
     const m = modele('universelles-catapulte');
-    expect(m.portee).toMatchObject({ cases: 6, min: 3 });
+    expect(m.portee).toMatchObject({ cases: 9, min: 7 });
     expect(m.portee.directions).toHaveLength(2);
     expect(m.deplacement.cases).toBe(1);
     expect(m.deplacement.directions).toHaveLength(2);
+    // Depuis sa rangée 2, un pion à 6 cases est trop près ; la rangée de bâtiments adverse (à 7 cases) est à portée.
     const e2 = positionVide('combat');
     const c2 = poser(e2, 'universelles-catapulte', 0, 3, 1);
-    poser(e2, TEMOIN, 1, 3, 3); // à 2 cases : trop près
-    poser(e2, TEMOIN, 1, 6, 1); // sur sa rangée
-    expect(ciblesPossibles(e2, c2.uid).pions).toEqual([]);
-    const e3 = positionVide('combat');
-    const c3 = poser(e3, 'universelles-catapulte', 0, 3, 1);
-    const a6 = poser(e3, TEMOIN, 1, 3, 7); // à 6 cases
-    expect(ciblesPossibles(e3, c3.uid).pions).toEqual([a6.uid]);
-    const e4 = positionVide('combat');
-    const c4 = poser(e4, 'universelles-catapulte', 0, 3, 0);
-    poser(e4, TEMOIN, 1, 3, 7); // à 7 cases : trop loin
-    expect(ciblesPossibles(e4, c4.uid).pions).toEqual([]);
+    const bat = poserBatiment(e2, 'universelles-caserne', 1, 3);
+    expect(ciblesPossibles(e2, c2.uid)).toMatchObject({ pions: [], batiments: [bat.uid] });
+    poser(e2, TEMOIN, 1, 3, 7); // sans Rayon X, ce pion trop proche coupe sa ligne de tir
+    expect(ciblesPossibles(e2, c2.uid)).toMatchObject({ pions: [], batiments: [] });
+    // Plateau de 9 rangées (Beta test) : un pion à 8 cases est à portée.
+    const e3 = positionVide('combat', { rangeesPlateau: 9 });
+    const c3 = poser(e3, 'universelles-catapulte', 0, 3, 0);
+    const a8 = poser(e3, TEMOIN, 1, 3, 8);
+    expect(ciblesPossibles(e3, c3.uid).pions).toEqual([a8.uid]);
   });
 
   it('universelles-assassin-royal : inflige +9 dégâts aux Empereurs, et seulement à eux', () => {
@@ -250,7 +247,7 @@ describe('Cartes universelles', () => {
     expect(apres.decision?.options).toHaveLength(16);
     apres = jouer(apres, { type: 'choisir', joueur: 0, option: option(apres, { case: { x: 5, y: 1 } }) });
     const milicien = apres.pions.find((p) => p.modele === 'jeton-milicien')!;
-    expect(milicien).toMatchObject({ x: 5, y: 1, proprietaire: 0, atk: 1, pv: 2, carte: null });
+    expect(milicien).toMatchObject({ x: 5, y: 1, proprietaire: 0, atk: 3, pv: 3, carte: null });
     expect(apres.joueurs[0].dollars).toBe(0);
     expect(raisonNePeutPasActiver(apres, caserne.uid)).not.toBeNull(); // une fois par tour
 
@@ -339,27 +336,28 @@ describe('Cartes universelles', () => {
     expect(pion(e, dans.uid)!.atk).toBe(2);
   });
 
-  it('filitus-trebuchet (Trébuchet, universelle) : Rayon X, déplacement 1 H, portée de 8 à 9 cases ; dégâts doublés contre les bâtiments et les pions bâtiments', () => {
+  it('filitus-trebuchet (Trébuchet, universelle) : Rayon X, déplacement 1 H, portée de 7 à 9 cases ; dégâts doublés contre les bâtiments et les pions bâtiments', () => {
     const m = modele('filitus-trebuchet');
     expect(m).toMatchObject({ deck: 'universelles', atk: 2, pv: 1, coutDollars: 4 });
-    expect(m.portee).toMatchObject({ cases: 9, min: 8 });
-    // Plateau de 8 rangées : depuis sa rangée 1, le bâtiment de sa colonne est à 8 cases (la rangée de bâtiments compte
-    // comme une rangée de plus), par-dessus les pions (Rayon X) ; aucun pion n'est assez loin.
+    expect(m.portee).toMatchObject({ cases: 9, min: 7 });
+    // Plateau de 8 rangées : depuis sa rangée 1, un pion à 7 cases et le bâtiment de sa colonne (à 8 cases, la rangée de
+    // bâtiments compte comme une rangée de plus) sont à portée, par-dessus les pions (Rayon X).
     let e = positionVide('combat');
     const t = poser(e, 'filitus-trebuchet', 0, 2, 0);
     expect(pion(e, t.uid)!.motsCles).toContain('Rayon X');
-    poser(e, TEMOIN, 1, 2, 5);
-    poser(e, TEMOIN, 1, 2, 7); // à 7 cases : trop près
+    poser(e, TEMOIN, 1, 2, 5); // à 5 cases : trop près
+    const loin = poser(e, TEMOIN, 1, 2, 7); // à 7 cases
     const bat = poserBatiment(e, 'filitus-soleil-des-cloitres', 1, 2);
-    expect(ciblesPossibles(e, t.uid)).toMatchObject({ pions: [], batiments: [bat.uid] });
+    expect(ciblesPossibles(e, t.uid)).toMatchObject({ pions: [loin.uid], batiments: [bat.uid] });
     expect(deplacementsPossibles(e, t.uid).sort((a, b) => a.x - b.x)).toEqual([{ x: 1, y: 0 }, { x: 3, y: 0 }]);
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: t.uid, cible: { batiment: bat.uid } });
     expect(e.batiments.find((b) => b.uid === bat.uid)!.pv).toBe(15 - 4);
-    // Depuis sa rangée 2, le bâtiment est à 7 cases : trop près.
+    // Depuis sa rangée 2, le bâtiment est à 7 cases : à portée ; un pion à 6 cases ne l'est pas.
     const f = positionVide('combat');
     const t2 = poser(f, 'filitus-trebuchet', 0, 2, 1);
-    poserBatiment(f, 'filitus-soleil-des-cloitres', 1, 2);
-    expect(ciblesPossibles(f, t2.uid).batiments).toEqual([]);
+    poser(f, TEMOIN, 1, 2, 7);
+    const bat2 = poserBatiment(f, 'filitus-soleil-des-cloitres', 1, 2);
+    expect(ciblesPossibles(f, t2.uid)).toMatchObject({ pions: [], batiments: [bat2.uid] });
     // Plateau de 9 rangées (Beta test) : la 9e rangée est à 8 cases ; un pion bâtiment y subit des dégâts doublés, un pion ordinaire non.
     let g = positionVide('combat', { rangeesPlateau: 9 });
     const t3 = poser(g, 'filitus-trebuchet', 0, 2, 0);

@@ -81,7 +81,7 @@ describe('Bâtiments d\'Héra refaits le 15/12/2026', () => {
     s = choisir(s, option(s, { case: { x: 4, y: 1 } }));
     expect(s.joueurs[0].faveurs.hera).toBe(0);
     const etre = s.pions.find((p) => p.modele === 'jeton-engeance')!;
-    expect(etre).toMatchObject({ x: 4, y: 1, proprietaire: 0, atk: 5, pv: 5 });
+    expect(etre).toMatchObject({ x: 4, y: 1, proprietaire: 0, atk: 5, pv: 2 });
     expect([...etre.motsCles].sort()).toEqual(['Bouclier', 'Vol']);
     // 2 faveurs : refusé.
     const e2 = positionVide('actifs');

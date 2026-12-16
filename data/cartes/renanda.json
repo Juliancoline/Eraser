@@ -73,9 +73,9 @@
     "effet": "Passif : Double attaque.\nPassif : après avoir attaqué, peut se déplacer de 1 case.",
     "types": [
       "Humain",
-      "Archer"
+      "Archée"
     ],
-    "archetype": "Archer",
+    "archetype": "Archée",
     "decks": [
       "Renanda"
     ],
@@ -152,7 +152,7 @@
     "cout_faveurs_texte": "2",
     "atk": 1,
     "pv": 1,
-    "deplacement": "3 H V D",
+    "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : à sa mort, infligez 2 dégâts à chaque pion ou Empereur des 8 cases qui entourent ce pion.\nActif : sacrifiez ce pion.",
     "types": [
@@ -184,7 +184,6 @@
     "portee": "4 V",
     "effet": "Passif : Explosif, Hâte.",
     "types": [
-      "Engin de siège",
       "Automate",
       "Canon"
     ],
@@ -213,9 +212,8 @@
     "portee": "4 V",
     "effet": "Passif : Rapide.\nPassif : après avoir attaqué, repousse sa cible de 3 cases.",
     "types": [
-      "Engin de siège",
-      "Canon",
-      "Automate"
+      "Automate",
+      "Canon"
     ],
     "archetype": "Canon",
     "decks": [
@@ -265,7 +263,7 @@
       "khim_tay": 1
     },
     "cout_faveurs_texte": "1 Ren + 1 Khim",
-    "atk": 2,
+    "atk": 1,
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "2-4 H V",
@@ -618,9 +616,10 @@
     "portee": "4 V",
     "effet": "Passif : Double attaque, Rapide.",
     "types": [
-      "Engin de siège"
+      "Automate",
+      "Canon"
     ],
-    "archetype": null,
+    "archetype": "Canon",
     "decks": [
       "Renanda"
     ],
@@ -645,9 +644,10 @@
     "portee": "L",
     "effet": "Passif : après avoir attaqué, téléporte sa cible sur la case symétrique, de l'autre côté de ce pion. Si un pion s'y trouve, ils échangent leurs places ; si cette case est hors du plateau, sa cible échange sa place avec ce pion.",
     "types": [
-      "Automate"
+      "Automate",
+      "Assassin"
     ],
-    "archetype": null,
+    "archetype": "Assassin",
     "decks": [
       "Renanda"
     ],
@@ -669,7 +669,7 @@
     "atk": 4,
     "pv": 3,
     "deplacement": "4 H V D",
-    "portee": "1 H V D",
+    "portee": "1 H V",
     "effet": "Passif : à son arrivée, invoquez 1 faux Leopold sur votre zone de déploiement, puis désignez en secret lequel des deux est le vrai.\nActif : échangez la position de ce pion et de son double.",
     "types": [
       "Humain",
@@ -703,9 +703,9 @@
     "types": [
       "Pion bâtiment",
       "Véhicule",
-      "Cavalier"
+      "Chevalier"
     ],
-    "archetype": "Cavalier",
+    "archetype": "Chevalier",
     "decks": [
       "Renanda"
     ],
@@ -755,7 +755,7 @@
       "hera": 1
     },
     "cout_faveurs_texte": "1 Ren + 1 Héra",
-    "atk": 1,
+    "atk": 4,
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
@@ -1144,9 +1144,10 @@
     "portee": 0,
     "effet": "Passif : Ancré, Blindé.\nPassif : un pion ou Empereur repoussé contre ce pion subit 30 dégâts.",
     "types": [
-      "Pion bâtiment"
+      "Pion bâtiment",
+      "fixe"
     ],
-    "archetype": null,
+    "archetype": "Fixe",
     "decks": [
       "Renanda"
     ],
@@ -1413,9 +1414,10 @@
     "portee": "2-8 H V D",
     "effet": "Passif : Ancré.\nPassif : après avoir attaqué, repousse ou attire sa cible de 1 case, au choix.",
     "types": [
-      "Pion bâtiment"
+      "Pion bâtiment",
+      "tour"
     ],
-    "archetype": null,
+    "archetype": "Tour",
     "decks": [
       "Renanda"
     ],
@@ -1511,7 +1513,7 @@
     },
     "cout_faveurs_texte": "",
     "atk": 5,
-    "pv": 3,
+    "pv": 4,
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Actif : vos pions Automate gagnent +1 ATK.\nActif : reprenez en main 1 Automate de votre cimetière.",

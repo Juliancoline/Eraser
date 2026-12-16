@@ -30,7 +30,9 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "types": [
-      "Corrompu"
+      "Zal'Dry",
+      "Corrompu",
+      "Guerrier"
     ],
     "invoque_par": [
       "Renfort Zal'Dry",
@@ -47,12 +49,12 @@
     "nom": "Être du néant",
     "deck": "Héra",
     "atk": 5,
-    "pv": 5,
-    "deplacement": "3 V",
-    "portee": "1 H V",
+    "pv": 2,
+    "deplacement": "4 V",
+    "portee": "1 V",
     "types": [
-      "Corrompu",
-      "Bête"
+      "Aberration",
+      "Corrompu"
     ],
     "invoque_par": [
       "Portail de Morgul"
@@ -71,7 +73,8 @@
     "deplacement": "0",
     "portee": 0,
     "types": [
-      "Pion bâtiment"
+      "Pion bâtiment",
+      "Fixe"
     ],
     "invoque_par": [
       "Chevalier (Filitus)",
@@ -88,12 +91,13 @@
     "id": "jeton-milicien",
     "nom": "Milicien",
     "deck": "Universelles",
-    "atk": 1,
-    "pv": 2,
-    "deplacement": "1 H V",
+    "atk": 3,
+    "pv": 3,
+    "deplacement": "2 H V",
     "portee": "1 H V",
     "types": [
-      "Humain"
+      "Humain",
+      "Guerrier"
     ],
     "invoque_par": [
       "Caserne"
@@ -109,7 +113,8 @@
     "deplacement": 0,
     "portee": 0,
     "types": [
-      "Pion bâtiment"
+      "Pion bâtiment",
+      "Muraille"
     ],
     "invoque_par": [
       "Muraille noire"
@@ -126,9 +131,12 @@
     "deck": "Filitus",
     "atk": 2,
     "pv": 4,
-    "deplacement": "1 V",
+    "deplacement": "2 V",
     "portee": "1 V",
-    "types": [],
+    "types": [
+      "Arbre",
+      "Nymphee"
+    ],
     "mots_cles": [],
     "invoque_par": [
       "L'ensorceleuse",
@@ -143,7 +151,9 @@
     "pv": 1,
     "deplacement": "0",
     "portee": 0,
-    "types": [],
+    "types": [
+      "Fixe"
+    ],
     "mots_cles": [],
     "invoque_par": [
       "Funérailles",

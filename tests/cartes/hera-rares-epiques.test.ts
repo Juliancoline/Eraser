@@ -268,10 +268,10 @@ describe('Cartes rares du deck Héra', () => {
     expect(pion(s, t5.uid)).toMatchObject({ x: 3, y: 4 });
   });
 
-  it('hera-augure-des-charognes (Ba\'Hal, lieutenant Zal\'Dry) : actif, invoque un jeton Zal\'Dry dans votre zone de déploiement', () => {
+  it('hera-augure-des-charognes (Bel\'Gu - Garde royale) : actif, invoque un jeton Zal\'Dry ; actif, vos pions Zal\'Dry gagnent +1 ATK', () => {
     const e = positionVide('actifs');
     const b = poser(e, 'hera-augure-des-charognes', 0, 3, 3);
-    expect([b.atk, b.pv, b.deplacement.cases, b.portee.cases]).toEqual([1, 3, 1, 3]);
+    expect([b.atk, b.pv, b.deplacement.cases, b.portee.cases]).toEqual([1, 3, 1, 4]);
     poser(e, TEMOIN, 0, 0, 0);
     let s = jouer(e, { type: 'activer', joueur: 0, source: b.uid });
     const cases = casesProposees(s);
@@ -298,6 +298,21 @@ describe('Cartes rares du deck Héra', () => {
     expect(pion(s, victime.uid)).toBeUndefined();
     expect(s.decision).toBeNull();
     expect(s.joueurs[0].main).toHaveLength(e3.joueurs[0].main.length);
+
+    // Second actif (16/12/2026) : +1 ATK permanent aux pions Zal'Dry présents, lui compris (il est Zal'Dry).
+    const e4 = positionVide('actifs');
+    const b4 = poser(e4, 'hera-augure-des-charognes', 0, 3, 3);
+    const z = poser(e4, 'jeton-goule', 0, 1, 1);
+    const zAdverse = poser(e4, 'jeton-goule', 1, 1, 6);
+    const autre = poser(e4, TEMOIN, 0, 5, 1);
+    let s4 = jouer(e4, { type: 'activer', joueur: 0, source: b4.uid, capacite: 1 });
+    expect(pion(s4, z.uid)!.atk).toBe(5);
+    expect(pion(s4, b4.uid)!.atk).toBe(2);
+    expect(pion(s4, zAdverse.uid)!.atk).toBe(4);
+    expect(pion(s4, autre.uid)!.atk).toBe(2);
+    refuse(s4, { type: 'activer', joueur: 0, source: b4.uid, capacite: 0 }); // un seul des deux actifs par tour
+    s4 = avancer(s4, 'actifs', 0);
+    expect(pion(s4, z.uid)!.atk).toBe(5); // permanent
   });
 
   it('hera-peste-noire (Scarification) : un de vos Empereurs fait piocher une carte chaque fois qu\'il subit des dégâts', () => {
@@ -570,27 +585,29 @@ describe('Cartes épiques du deck Héra', () => {
     expect([pion(s3, l3.uid)!.atk, pion(s3, l3.uid)!.pv]).toEqual([1, 6]);
   });
 
-  it('hera-rosariel-mere-des-goules (Za\'Lelelele) : vos jetons Zal\'Dry ont +1 ATK et +1 PV ; actif, invoque 2 jetons Zal\'Dry', () => {
+  it('hera-rosariel-mere-des-goules (Za\'Lelelele) : vos pions Zal\'Dry ont +2 déplacement ; actif, invoque 2 jetons Zal\'Dry', () => {
     const e = positionVide('actifs');
     const r = poser(e, 'hera-rosariel-mere-des-goules', 0, 3, 2);
-    expect([r.atk, r.pv, r.deplacement.cases, r.portee.cases]).toEqual([1, 7, 2, 1]);
+    expect([r.atk, r.pv, r.deplacement.cases, r.portee.cases]).toEqual([1, 7, 1, 4]);
+    expect(pion(e, r.uid)!.deplacement.cases).toBe(1); // Naä Dry : pas de bonus pour elle
     const jeton = poser(e, 'jeton-goule', 0, 1, 2);
     const jetonAdverse = poser(e, 'jeton-goule', 1, 1, 5);
-    expect([pion(e, jeton.uid)!.atk, pion(e, jeton.uid)!.pv]).toEqual([5, 4]);
-    expect([pion(e, jetonAdverse.uid)!.atk, pion(e, jetonAdverse.uid)!.pv]).toEqual([4, 3]);
+    expect([pion(e, jeton.uid)!.atk, pion(e, jeton.uid)!.pv, pion(e, jeton.uid)!.deplacement.cases]).toEqual([4, 3, 4]);
+    expect(pion(e, jetonAdverse.uid)!.deplacement.cases).toBe(2);
     let s = jouer(e, { type: 'activer', joueur: 0, source: r.uid });
     expect(casesProposees(s).every((c) => c.y <= 1)).toBe(true);
     s = choisir(s, option(s, { case: { x: 0, y: 0 } }));
     s = choisir(s, option(s, { case: { x: 7, y: 1 } }));
     expect(s.decision).toBeNull();
     for (const c of [{ x: 0, y: 0 }, { x: 7, y: 1 }]) {
-      expect(pionEn(s, c.x, c.y)).toMatchObject({ modele: 'jeton-goule', proprietaire: 0, atk: 5, pv: 4 });
+      expect(pionEn(s, c.x, c.y)).toMatchObject({ modele: 'jeton-goule', proprietaire: 0, atk: 4, pv: 3 });
+      expect(pionEn(s, c.x, c.y)!.deplacement.cases).toBe(4);
     }
-    // Za'Lelelele morte : les jetons reviennent à 4 / 3.
+    // Za'Lelelele morte : les jetons reviennent à 2 H V.
     pion(s, r.uid)!.pv = 0;
     s = jouer(s, { type: 'passer', joueur: 0 });
     expect(pion(s, r.uid)).toBeUndefined();
-    expect([pion(s, jeton.uid)!.atk, pion(s, jeton.uid)!.pv]).toEqual([4, 3]);
+    expect(pion(s, jeton.uid)!.deplacement.cases).toBe(2);
   });
 
 
@@ -622,7 +639,7 @@ describe('Cartes épiques du deck Héra', () => {
   it('hera-elu-d-hera (Umburz, la contagion) : actif, infecte une case du plateau ; utilisable deux fois par tour', () => {
     const e = positionVide('actifs');
     const u = poser(e, 'hera-elu-d-hera', 0, 3, 2);
-    expect([u.atk, u.pv]).toEqual([3, 6]);
+    expect([u.atk, u.pv]).toEqual([5, 4]);
     e.casesInfectees.push({ x: 0, y: 2 });
     const occupant = poser(e, TEMOIN, 1, 4, 4);
     let s = jouer(e, { type: 'activer', joueur: 0, source: u.uid });

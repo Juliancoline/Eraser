@@ -146,7 +146,7 @@ describe('Renanda : cartes rares', () => {
   it('renanda-cavalier-mutagene (Vasile Davorin) : deux actifs, un seul par tour : infecter une case, ou poser un piège Bombe', () => {
     const depart = positionVide('actifs');
     const vasile = poser(depart, 'renanda-cavalier-mutagene', 0, 3, 1);
-    expect(vasile).toMatchObject({ atk: 1, pv: 3 });
+    expect(vasile).toMatchObject({ atk: 4, pv: 3 });
     expect(vasile.types).toContain('Corrompu');
 
     let e = jouer(depart, { type: 'activer', joueur: 0, source: vasile.uid, capacite: 0 });

@@ -42,7 +42,7 @@
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : Blindé.",
+    "effet": "Passif : Bouclier.",
     "types": [
       "Humain",
       "Guerrier"
@@ -63,7 +63,7 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 1
+      "filitus": 2
     },
     "cout_faveurs_texte": "1",
     "atk": 2,
@@ -73,9 +73,9 @@
     "effet": "Actif : gagnez 1 faveur Filitus.",
     "types": [
       "Humain",
-      "Archer"
+      "Archée"
     ],
-    "archetype": "Archer",
+    "archetype": "Archée",
     "decks": [
       "Filitus"
     ],
@@ -157,9 +157,9 @@
     "effet": "Passif : Ancré, Magnétique.",
     "types": [
       "Pion bâtiment",
-      "Arbre"
+      "fixe"
     ],
-    "archetype": null,
+    "archetype": "Fixe",
     "decks": [
       "Filitus"
     ],
@@ -197,25 +197,26 @@
   },
   {
     "id": "filitus-maitre-d-armes",
-    "nom": "Maître d'armes",
+    "nom": "Tribut interdite",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 4
+      "filitus": 3,
+      "hera": 2
     },
     "cout_faveurs_texte": "4",
     "atk": 4,
     "pv": 2,
-    "deplacement": "2 H V",
-    "portee": "1 H V",
-    "effet": "Passif : Bouclier.",
+    "deplacement": "1 H V",
+    "portee": "3 H V D",
+    "effet": "Passif : chaque fois qu'un pion est sacrifié, ce pion gagne +1 ATK et +1 PV.",
     "types": [
       "Humain",
-      "Guerrier"
+      "Occultiste"
     ],
-    "archetype": "Guerrier",
+    "archetype": "Occultiste",
     "decks": [
       "Filitus"
     ],
@@ -1032,7 +1033,7 @@
     "atk": 0,
     "pv": 12,
     "deplacement": "4 H V D",
-    "portee": "2 H V",
+    "portee": "1 H V",
     "effet": "Passif : Blindé, Vol.\nPassif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.",
     "types": [
       "Pion bâtiment",
@@ -1277,7 +1278,7 @@
     "cout_faveurs_texte": "3 Fil + 3 Khim",
     "atk": 1,
     "pv": 1,
-    "deplacement": "1 H V",
+    "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Actif : payez 5 faveurs Khim Tay pour que ce pion gagne +5 ATK.\nActif : payez 5 faveurs Filitus pour que ce pion gagne +5 PV.",
     "types": [
