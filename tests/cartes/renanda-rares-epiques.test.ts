@@ -53,20 +53,23 @@ const refus = (e: Etat, a: Action) => expect(() => appliquer(e, a)).toThrow(Erre
 const cle = (c: Case) => `${c.x},${c.y}`;
 
 describe('Renanda : cartes rares', () => {
-  it('renanda-belier-a-vapeur (Canon supérieur) : Double attaque et Rapide, portée 4 V', () => {
+  it('renanda-belier-a-vapeur (Canon supérieur, universel depuis le 16/12/2026 au soir) : Double attaque et Hâte, portée 4 V', () => {
     let e = positionVide('combat');
     const canon = poser(e, 'renanda-belier-a-vapeur', 0, 1, 1);
     expect(canon).toMatchObject({ atk: 3, pv: 3 });
-    expect(canon.motsCles).toEqual(expect.arrayContaining(['Double attaque', 'Rapide']));
+    expect(modele('renanda-belier-a-vapeur')).toMatchObject({ deck: 'universelles', coutDollars: 3 });
+    expect(canon.motsCles).toEqual(expect.arrayContaining(['Double attaque', 'Hâte']));
+    expect(canon.motsCles).not.toContain('Rapide');
     const cible = poser(e, TEMOIN, 1, 3, 5);
     fixerStats(e, cible, { pv: 10 });
-    // Rapide : 2 cases de côté, sans compter dans la limite du tour.
     e = jouer(e, { type: 'deplacer', joueur: 0, pion: canon.uid, vers: { x: 3, y: 1 } });
-    expect(e.pionsDeplaces).not.toContain(canon.uid);
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: canon.uid, cible: { pion: cible.uid } },
       { type: 'attaquer', joueur: 0, pion: canon.uid, cible: { pion: cible.uid } });
     expect(pion(e, cible.uid)).toMatchObject({ x: 3, y: 5, pv: 4 }); // plus de poussée
     refus(e, { type: 'attaquer', joueur: 0, pion: canon.uid, cible: { pion: cible.uid } });
+    // Hâte : il se déplace de nouveau après avoir attaqué.
+    e = jouer(e, { type: 'deplacer', joueur: 0, pion: canon.uid, vers: { x: 5, y: 1 } });
+    expect(pion(e, canon.uid)).toMatchObject({ x: 5, y: 1 });
   });
 
   it('renanda-grenouille-mecanique (Homme de fer) : après avoir attaqué, téléporte sa cible sur la case symétrique ; échange si la case est occupée ou hors du plateau', () => {
@@ -268,18 +271,17 @@ describe('Renanda : cartes rares', () => {
     refus(e2, { type: 'activer', joueur: 0, source: p2.uid });
   });
 
-  it('renanda-port-franc (Port des aventuriers) : production 1 / 2 / 3 faveurs Renanda ; vos pions de sa colonne ont +1 déplacement', () => {
+  it('renanda-port-franc (Port des aventuriers) : production 1 / 2 / 3 faveurs Renanda ; vos pions de sa colonne ont Hâte (16/12/2026 au soir)', () => {
     expect(production('renanda-port-franc', 3)).toEqual({ dollars: 0, renanda: 3 });
     const e = positionVide('combat');
     poserBatiment(e, 'renanda-port-franc', 0, 2);
-    const dans = poser(e, TEMOIN, 0, 2, 1); // déplacement 2 V
+    const dans = poser(e, TEMOIN, 0, 2, 1);
     const hors = poser(e, TEMOIN, 0, 3, 3);
     const adverse = poser(e, TEMOIN, 1, 2, 6);
-    expect(pion(e, dans.uid)!.deplacement.cases).toBe(3);
-    expect(pion(e, dans.uid)!.motsCles).not.toContain('Vol');
-    expect(pion(e, hors.uid)!.deplacement.cases).toBe(2);
-    expect(pion(e, adverse.uid)!.deplacement.cases).toBe(2);
-    expect(deplacementsPossibles(e, dans.uid)).toContainEqual({ x: 2, y: 4 });
+    expect(pion(e, dans.uid)!.motsCles).toContain('Hâte');
+    expect(pion(e, dans.uid)!.deplacement.cases).toBe(2);
+    expect(pion(e, hors.uid)!.motsCles).not.toContain('Hâte');
+    expect(pion(e, adverse.uid)!.motsCles).not.toContain('Hâte');
   });
 
   it('renanda-phare-des-naufrageurs (Mer des sirènes) : production Renanda et Khim Tay ; actif, chaque joueur défausse les 2 premières cartes de son deck', () => {
@@ -353,8 +355,8 @@ describe('Renanda : Leopold De Ponce', () => {
 
   it('renanda-ecureuil-mecanique (Leopold De Ponce) : à son arrivée, un faux Leopold arrive aussi ; le joueur choisit en secret lequel est le vrai', () => {
     const { e, vrai, faux } = poserLeopold(true);
-    expect(vrai).toMatchObject({ x: 5, y: 1, atk: 4, pv: 3, double: faux.uid });
-    expect(faux).toMatchObject({ x: 3, y: 0, atk: 4, pv: 3, double: vrai.uid, carte: null });
+    expect(vrai).toMatchObject({ x: 5, y: 1, atk: 3, pv: 3, double: faux.uid });
+    expect(faux).toMatchObject({ x: 3, y: 0, atk: 3, pv: 3, double: vrai.uid, carte: null });
     expect(vrai.carte?.modele).toBe(LEOPOLD); // le vrai porte la carte, où qu'il soit
     expect(e.joueurs[0].cimetiere.some((c) => c.modele === LEOPOLD)).toBe(false);
     // L'autre choix : le vrai reste sur la case où la carte a été jouée.
@@ -402,7 +404,7 @@ describe('Renanda : Leopold De Ponce', () => {
     e = jouer(e, { type: 'passer', joueur: 0 });
     // Le faux inflige de vrais dégâts.
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: faux.uid, cible: { pion: adverse.uid } });
-    expect(pion(e, adverse.uid)!.pv).toBe(6);
+    expect(pion(e, adverse.uid)!.pv).toBe(7); // 3 ATK depuis le 16/12/2026 au soir
     // L'actif, depuis le vrai : échange de place (le faux a attaqué, il ne peut plus activer ce tour).
     e = jouer(e, { type: 'passer', joueur: 0 });
     e = jouer(e, { type: 'activer', joueur: 0, source: vrai.uid });

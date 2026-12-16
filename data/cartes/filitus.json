@@ -649,7 +649,7 @@
     "portee": "3 H V D",
     "effet": "Passif : une fois par tour, quand un pion allié est soigné, piochez 1 carte.",
     "types": [
-      "Demi-Dieu",
+      "Demi-dieu",
       "Arbre",
       "Occultiste"
     ],
@@ -740,7 +740,7 @@
     "portee": "1 H V",
     "effet": "Passif : Magnétique.\nActif : attirez jusqu'à ce pion un pion situé en ligne droite à 5 cases ou moins.",
     "types": [
-      "Nash'Lir",
+      "Nash'Mur",
       "Colosse"
     ],
     "archetype": "Colosse",

@@ -24,8 +24,10 @@
   },
   "empereur-dirakas-reine-des-chuchotements-mere-des-araignees": {
     "statut": "traduite",
-    "empreinte": "81d045fa",
-    "mots_cles": [],
+    "empreinte": "d5c19e3f",
+    "mots_cles": [
+      "Vol"
+    ],
     "capacites": [
       {
         "declencheur": "aura",
@@ -48,7 +50,7 @@
   },
   "empereur-eraserias-createur-de-monde": {
     "statut": "a_relire",
-    "empreinte": "aa0e4bbf",
+    "empreinte": "7a94146f",
     "mots_cles": [
       "Ancré"
     ],
@@ -70,45 +72,28 @@
         "declencheur": "aura",
         "effets": [
           {
-            "brique": "seuil_pv",
-            "pv": 20,
-            "effets": [
-              {
-                "brique": "infliger",
-                "cible": {
-                  "qui": "tous",
-                  "objet": "pion",
-                  "camp": "tous"
-                },
-                "valeur": 100
-              },
-              {
-                "brique": "infliger",
-                "cible": {
-                  "qui": "tous",
-                  "objet": "empereur",
-                  "camp": "adverse"
-                },
-                "valeur": 100
-              }
-            ]
+            "brique": "sans_faux_empereur"
           }
         ]
       },
       {
-        "declencheur": "aura",
+        "declencheur": "debut_tour",
+        "condition": {
+          "tour_min": 15
+        },
         "effets": [
           {
-            "brique": "sans_faux_empereur"
+            "brique": "transformer_empereur",
+            "en": "recompense-eraserias-destructeur-de-planete"
           }
         ]
       }
     ],
-    "question": "Eraserias n'a pas de Faux-Empereur : interprétation retenue, son joueur ne place qu'un Empereur (le vrai), et l'éliminer fait gagner. À 20 PV : 100 dégâts à tous les pions des deux camps et aux Empereurs adverses, une seule fois. Est-ce bien cela ?"
+    "question": "« Au tour 15, se réveille et se transforme en Eraserias - Destructeur de planète » : interprétation retenue, au début du tour de son joueur dans la 15e manche (« Tour 15 » à l'écran), l'Empereur prend la carte Eraserias - Destructeur de planète : son déplacement (4 H V D), sa portée (1 H V), Vol, Explosif et son ATK égale à ses PV ; il garde ses PV actuels (et ceux qu'il a gagnés), reste le vrai Empereur, et n'est plus Ancré ni immobile. Est-ce bien cela ?"
   },
   "empereur-filitus-vie-eternelle": {
     "statut": "traduite",
-    "empreinte": "ddd185c9",
+    "empreinte": "d4dacb5b",
     "mots_cles": [],
     "capacites": [
       {
@@ -117,7 +102,7 @@
           {
             "brique": "soigner",
             "cible": "soi",
-            "valeur": 2
+            "valeur": 1
           }
         ]
       }
@@ -165,17 +150,23 @@
   },
   "empereur-khim-tay": {
     "statut": "a_relire",
-    "empreinte": "d0b6dbd1",
-    "question": "« Vous ne subissez pas de dégâts de fatigue » : interprétation retenue : tant qu'un de vos Empereurs Khim Tay est en jeu (et non privé de ses capacités), votre deck vide ne blesse plus vos Empereurs au début de votre tour. Est-ce bien cela ?",
+    "empreinte": "4e5abc1b",
+    "question": "« Si vous n'avez plus de carte dans votre deck, gagne +5 ATK et +5 déplacement » : interprétation retenue, tant que votre deck est vide, chacun de vos Empereurs Khim Tay a +5 ATK et +5 déplacement (une aura, pas un bonus gagné une fois). Il subit de nouveau la fatigue. Est-ce bien cela ?",
     "mots_cles": [
       "Voyance"
     ],
     "capacites": [
       {
         "declencheur": "aura",
+        "condition": {
+          "deck_vide": true
+        },
         "effets": [
           {
-            "brique": "sans_fatigue"
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "atk": 5,
+            "deplacement": 5
           }
         ]
       }
@@ -287,5 +278,55 @@
       "Bouclier"
     ],
     "capacites": []
+  },
+  "empereur-l-inconnue": {
+    "statut": "a_relire",
+    "empreinte": "bbbf6af0",
+    "question": "L'inconnue appartient aux universelles : elle ne donne pas de faveur de divinité au début du tour (la faveur du tour suit alors la divinité la plus présente dans le deck). Son actif donne 1 faveur d'une divinité au choix. Est-ce bien cela ?",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "faveur",
+            "deck": "choix",
+            "valeur": 1
+          }
+        ]
+      }
+    ]
+  },
+  "empereur-rakrygma-le-pouvoir-et-l-impuissance": {
+    "statut": "a_relire",
+    "empreinte": "d708b570",
+    "question": "« Vos pions Humain, Hesh Lir et Nash Mur ont +1 ATK et +1 PV » : interprétation retenue, une aura sur vos pions de ces types (pas vos Empereurs) ; les deux Empereurs ne la donnent qu'une fois (non cumulable). Plus aucun pion n'est Hesh'Lir depuis ce report, et Capitaine Kraes Miakrevi est écrit « Nash'Mur » : il ne compte pas tant que son type n'est pas écrit « Nash Mur ». Est-ce bien cela ?",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "non_cumulable": true,
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "type": [
+                  "Humain",
+                  "Hesh'Lir",
+                  "Nash Mur"
+                ]
+              }
+            },
+            "atk": 1,
+            "pv": 1
+          }
+        ]
+      }
+    ]
   }
 }

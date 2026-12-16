@@ -40,7 +40,7 @@ const pieger = (e: Etat, proprietaire: IdJoueur, c: Case, type = 'bombe') =>
   e.pieges.push({ uid: `g${e.prochainUid++}`, proprietaire, x: c.x, y: c.y, type, source: 'test' });
 
 describe('Renanda : cartes du 15/12/2026', () => {
-  it('renanda-baie-des-epices (Laboratoire Desäng) : production 1 / 2 / 3 faveurs Renanda ; actif, payez 2 PO (3 jusqu\'au 16/12/2026) pour que vos Automates gagnent +1 ATK', () => {
+  it('renanda-baie-des-epices (Océan Nash, ex-Laboratoire Desäng) : production 1 / 2 / 3 faveurs Renanda ; actif, payez 2 faveurs Renanda pour que vos pions Nash Mur gagnent +1 ATK', () => {
     let p = positionVide('actifs');
     poserBatiment(p, 'renanda-baie-des-epices', 0, 4, 2);
     p = jusqua(p, 'actifs', 1);
@@ -49,18 +49,20 @@ describe('Renanda : cartes du 15/12/2026', () => {
     expect(p.joueurs[0].faveurs.renanda - avant).toBe(2);
 
     let e = positionVide('actifs');
-    const labo = poserBatiment(e, 'renanda-baie-des-epices', 0, 4);
-    const automate = poser(e, 'renanda-bombe-vivante', 0, 2, 1); // Automate
-    const humain = poser(e, TEMOIN, 0, 3, 1);
-    const adverse = poser(e, 'renanda-bombe-vivante', 1, 2, 6);
-    e.joueurs[0].dollars = 1;
-    refus(e, { type: 'activer', joueur: 0, source: labo.uid });
-    e.joueurs[0].dollars = 2;
-    e = jouer(e, { type: 'activer', joueur: 0, source: labo.uid });
-    expect(e.joueurs[0].dollars).toBe(0);
-    expect([automate, humain, adverse].map((q) => pion(e, q.uid)!.atk)).toEqual([2, 2, 1]);
+    const ocean = poserBatiment(e, 'renanda-baie-des-epices', 0, 4);
+    const nash = poser(e, 'renanda-tamponneuse', 0, 2, 1); // Nash Mur
+    const autre = poser(e, TEMOIN, 0, 3, 1);
+    const adverse = poser(e, 'renanda-tamponneuse', 1, 2, 6);
+    e.joueurs[0].dollars = 10;
+    e.joueurs[0].faveurs.renanda = 1;
+    refus(e, { type: 'activer', joueur: 0, source: ocean.uid });
+    e.joueurs[0].faveurs.renanda = 2;
+    e = jouer(e, { type: 'activer', joueur: 0, source: ocean.uid });
+    expect(e.joueurs[0].faveurs.renanda).toBe(0);
+    expect(e.joueurs[0].dollars).toBe(10);
+    expect([nash, autre, adverse].map((q) => pion(e, q.uid)!.atk)).toEqual([2, 2, 1]);
     e = jusqua(e, 'jeu', 0);
-    expect(pion(e, automate.uid)!.atk).toBe(2); // pour toujours
+    expect(pion(e, nash.uid)!.atk).toBe(2); // pour toujours
   });
 
   it('renanda-champ-de-mines (Champ de mines) : posez 3 pièges Bombe, n\'importe où sur le plateau', () => {
@@ -114,29 +116,21 @@ describe('Renanda : cartes du 15/12/2026', () => {
     expect(e.joueurs[0].main.length).toBe(m0);
   });
 
-  it('renanda-ingenieur-en-chef (Ingénieur en chef) : actif, vos Automates gagnent +1 ATK ; actif, reprenez en main 1 Automate de votre cimetière', () => {
+  it('renanda-ingenieur-en-chef (Qhaaris - L\'harmonie) : actif, vos pions Nash Mur gagnent +1 ATK ; actif, vos pions Humain gagnent +1 ATK', () => {
     const depart = positionVide('actifs');
-    const ingenieur = poser(depart, 'renanda-ingenieur-en-chef', 0, 3, 1);
-    expect(ingenieur).toMatchObject({ atk: 5, pv: 4 });
-    expect(ingenieur.types).toEqual(expect.arrayContaining(['Humain', 'Automate']));
-    const automate = poser(depart, 'renanda-bombe-vivante', 0, 5, 1);
-    const autre = poser(depart, TEMOIN, 0, 6, 1);
-
-    // Premier actif : tous vos Automates, l'Ingénieur compris.
-    let e = jouer(depart, { type: 'activer', joueur: 0, source: ingenieur.uid, capacite: 0 });
-    expect([ingenieur, automate, autre].map((q) => pion(e, q.uid)!.atk)).toEqual([6, 2, 2]);
-
-    // Second actif : un Automate du cimetière, au choix, revient en main ; pas un pion d'un autre type, ni un sort.
-    e = structuredClone(depart);
-    e.joueurs[0].cimetiere.push(
-      { uid: 'cim-bombe', modele: 'renanda-bombe-vivante' }, { uid: 'cim-tamponneuse', modele: 'renanda-tamponneuse' },
-      { uid: 'cim-pirate', modele: 'renanda-chevalier' }, { uid: 'cim-sort', modele: 'renanda-bombe' },
-    );
-    e = jouer(e, { type: 'activer', joueur: 0, source: ingenieur.uid, capacite: 1 });
-    expect(e.decision!.options).toHaveLength(2);
-    e = choisir(e, option(e, { carte: 'cim-tamponneuse' }));
-    expect(e.joueurs[0].main.some((c) => c.uid === 'cim-tamponneuse')).toBe(true);
-    expect(e.joueurs[0].cimetiere.map((c) => c.uid)).toEqual(['cim-bombe', 'cim-pirate', 'cim-sort']);
+    const q = poser(depart, 'renanda-ingenieur-en-chef', 0, 3, 1);
+    expect(q).toMatchObject({ atk: 4, pv: 4 });
+    expect(q.deplacement).toMatchObject({ cases: 1 });
+    const nash = poser(depart, 'renanda-tamponneuse', 0, 5, 1); // Nash Mur
+    const humain = poser(depart, 'renanda-chevalier', 0, 6, 1); // Humain
+    const autre = poser(depart, 'jeton-araignee', 0, 7, 1); // ni Nash Mur ni Humain
+    const adverse = poser(depart, 'renanda-chevalier', 1, 6, 6);
+    // Premier actif : les Nash Mur.
+    let e = jouer(depart, { type: 'activer', joueur: 0, source: q.uid, capacite: 0 });
+    expect([q, nash, humain, autre, adverse].map((x) => pion(e, x.uid)!.atk)).toEqual([4, 2, 2, 1, 2]);
+    // Second actif : les Humains.
+    e = jouer(structuredClone(depart), { type: 'activer', joueur: 0, source: q.uid, capacite: 1 });
+    expect([q, nash, humain, autre, adverse].map((x) => pion(e, x.uid)!.atk)).toEqual([4, 1, 3, 1, 2]);
   });
 
   it('renanda-oracle-mecanique (Oracle mécanique) : Voyance, Bouclier ; actif, téléporte un pion ou Empereur sur la case qu\'il occupait avant son dernier déplacement', () => {
@@ -212,10 +206,11 @@ describe('Renanda : cartes du 15/12/2026', () => {
     expect(cle(pion(e, empereur.uid)!)).toBe('3,2'); // pas les Empereurs
   });
 
-  it('renanda-vizius-dieu-serpent (Vizius - Dieu Serpent) : Double attaque ; après avoir attaqué, repousse sa cible de 3 cases puis avance de 3 cases vers elle', () => {
+  it('renanda-vizius-dieu-serpent (Vizius - Dieu Serpent) : Double attaque, Hâte ; après avoir attaqué, repousse sa cible de 3 cases puis avance de 3 cases vers elle', () => {
     let e = positionVide('combat');
     const vizius = poser(e, 'renanda-vizius-dieu-serpent', 0, 3, 1);
-    expect(vizius).toMatchObject({ atk: 1, pv: 4, motsCles: ['Double attaque'] });
+    expect(vizius).toMatchObject({ atk: 1, pv: 4 });
+    expect(vizius.motsCles).toEqual(['Double attaque', 'Hâte']);
     const cible = poser(e, TEMOIN, 1, 3, 2);
     fixerStats(e, cible, { pv: 10 });
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: vizius.uid, cible: { pion: cible.uid } });

@@ -231,6 +231,11 @@ export interface Fiche {
   largeur: number;
   /** Écart avec la carte d'origine (pion du plateau) : +1 ou −1. */
   ecartAtk?: number;
+  /**
+   * Coût réel d'une carte de la main quand un effet le change (Sangsue Géante, Erik De Fontaine, Inflation, auras de
+   * réduction…) : la valeur réelle est dans le sceau, l'ancienne barrée à côté (demande de Julian du 16/12/2026).
+   */
+  coutReel?: { dollars: number; faveurs: Partial<Record<Deck, number>> };
   /** Bâtiment : niveau actuel (une fois posé) et coûts d'amélioration. */
   niveau?: number;
   coutAmelioration?: { 2: number; 3: number };
@@ -362,14 +367,35 @@ function dessinCarte(f: Fiche, o: OptionsCarte): string {
   } else {
     s += illustration('M24 74 H296 V178 H24Z', cle, `e-pierres-${premiere}`) + (f.coutAmelioration ? bandeNiveaux(f, o) : '') + vie;
   }
-  let rang = 0;
+  // Colonne des coûts : un sceau tous les 36, et 20 de plus sous un coût changé (l'ancienne valeur barrée).
+  let y = 32;
+  const reel = f.coutReel;
   for (const d of DECKS) {
     const n = f.coutFaveurs[d];
-    if (n !== undefined) s += `<g data-info="${n} faveur${n === 1 ? '' : 's'} ${NOMS_DECKS[d]}.">${sceau(30, 32 + rang++ * 36, 16, d, n)}</g>`;
+    const r = reel && typeof n !== 'string' ? reel.faveurs[d] ?? (n === undefined ? undefined : 0) : undefined;
+    if (r !== undefined && r !== (n ?? 0)) {
+      const avant = typeof n === 'number' ? n : 0;
+      s += `<g data-info="Coût changé : ${r} faveur${r === 1 ? '' : 's'} ${NOMS_DECKS[d]} au lieu de ${avant}.">${sceau(30, y, 16, d, r)}${coutChange(y, avant, r < avant)}</g>`;
+      y += 56;
+    } else if (n !== undefined) { s += `<g data-info="${n} faveur${n === 1 ? '' : 's'} ${NOMS_DECKS[d]}.">${sceau(30, y, 16, d, n)}</g>`; y += 36; }
   }
-  if (f.coutDollars) s += `<g data-info="${f.coutDollars} PO (Pièces d'Or).">${piece(30, 32 + rang * 36, 16, f.coutDollars)}</g>`;
+  if (reel && reel.dollars !== f.coutDollars) {
+    s += `<g data-info="Coût changé : ${reel.dollars} PO au lieu de ${f.coutDollars}.">${piece(30, y, 16, reel.dollars)}${coutChange(y, f.coutDollars, reel.dollars < f.coutDollars)}</g>`;
+  } else if (f.coutDollars) s += `<g data-info="${f.coutDollars} PO (Pièces d'Or).">${piece(30, y, 16, f.coutDollars)}</g>`;
   s += lisereRarete(f.rarete);
   return svg('0 0 320 448', s, 'dessin-carte');
+}
+
+/**
+ * Marque d'un coût changé : un anneau autour du sceau (vert s'il baisse, rouge s'il monte) et, dessous, l'ancienne
+ * valeur barrée sur une pastille de parchemin.
+ */
+function coutChange(y: number, avant: number, baisse: boolean): string {
+  const teinte = baisse ? VERT : ROUGE;
+  return `<circle cx="30" cy="${y}" r="18.5" fill="none" stroke="${teinte}" stroke-width="2.4"/>`
+    + `<rect x="16" y="${y + 20}" width="28" height="19" rx="6" fill="${PARCHEMIN_CLAIR}" stroke="${teinte}" stroke-width="1.4"/>`
+    + `<text x="30" y="${y + 35}" text-anchor="middle" style="${TEXTE}font-weight:700;font-size:16px;font-feature-settings:'lnum';fill:#2b1f14">${avant}</text>`
+    + `<line x1="20" y1="${y + 35}" x2="40" y2="${y + 24}" stroke="${teinte}" stroke-width="2" stroke-linecap="round"/>`;
 }
 
 /** Tailles déjà ajustées (en unités de la maquette), par nom et par texte : évite de remesurer à chaque rendu. */

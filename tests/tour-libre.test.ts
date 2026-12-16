@@ -65,12 +65,12 @@ describe('Tour libre', () => {
   it('la pioche est obligatoire avant la fin du tour, et unique', () => {
     let e = partieLibre();
     erreur(e, { type: 'passer', joueur: 0 }, /Piochez/);
-    poser(e, 'khim-tay-oracle-de-l-empire', 0, 5, 1); // Voyance : la carte se choisit parmi 3
+    poser(e, 'khim-tay-oracle-de-l-empire', 0, 5, 1); // Voyance : la carte se choisit parmi 2
     e = jouer(e, { type: 'piocher', joueur: 0 });
-    expect(e.pioche?.cartes).toHaveLength(3);
+    expect(e.pioche?.cartes).toHaveLength(2);
     // Pendant la pioche, rien d'autre ne peut se faire.
     erreur(e, { type: 'passer', joueur: 0 }, /Gardez/);
-    e = jouer(e, { type: 'garder_carte', joueur: 0, index: 2 });
+    e = jouer(e, { type: 'garder_carte', joueur: 0, index: 1 });
     erreur(e, { type: 'piocher', joueur: 0 }, /déjà pioché/);
     expect(piocheARester(e)).toBe(false);
     e = jouer(e, { type: 'passer', joueur: 0 });

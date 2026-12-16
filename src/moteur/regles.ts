@@ -26,6 +26,8 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   mainPleineDetruite: true,
   // Voyance seulement à la pioche du tour, les cartes écartées au cimetière (règle de Julian du 16/12/2026).
   voyanceCimetiere: true,
+  voyanceDeuxCartes: true,
+  empereurBlesseManche: true,
   cartesRegardees: 1,
   rangeesDeploiement: 2,
   // Plateau de 8 rangées ; le mode Beta test en essaie 9 (data/beta-test.json, demande de Julian du 14/12/2026).
@@ -71,6 +73,10 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   faveurDiviniteParTour: 1,
   // Dégâts de la fatigue : data/lexique.json (onglet « Mots-clés et effets » de l'atelier).
   fatigue: valeurEffet('fatigue', 'degats', 1),
+  fatigueCroissante: true,
+  effetsCaseArrivee: true,
+  infectionCroissante: true,
+  infectionCasesLibres: true,
 };
 
 {

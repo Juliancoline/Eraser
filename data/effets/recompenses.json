@@ -56,5 +56,24 @@
         ]
       }
     ]
+  },
+  "recompense-eraserias-destructeur-de-planete": {
+    "statut": "traduite",
+    "empreinte": "dac020c4",
+    "mots_cles": [
+      "Vol",
+      "Explosif"
+    ],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "atk_egale_pv",
+            "cible": "soi"
+          }
+        ]
+      }
+    ]
   }
 }

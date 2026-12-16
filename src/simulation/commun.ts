@@ -14,9 +14,10 @@ export function creerAlea(graine: number): () => number {
 /** Partie de simulation : decks et mains vides, en phase de combat, le joueur 0 commence. */
 export function partieDeSimulation(graine: number): Etat {
   // Tour par phases : l'IA joue ses déplacements et attaques, puis passe ; l'ordre libre n'y change rien.
-  // La partie demande un deck à chaque joueur : un deck libre d'une carte, vidé aussitôt.
+  // La partie demande un deck à chaque joueur : un deck libre d'une carte, vidé aussitôt. Sans fatigue : ces decks
+  // vides ne sont qu'un artifice (la fatigue croissante du 16/12/2026 blesserait toute l'armée).
   const deck = { cartes: ['universelles-mercenaire'], divinite: 'filitus' as const, libre: true };
-  const e = creerPartie({ graine, options: { premierJoueur: 0, tourLibre: false, decksConstruits: [deck, deck] } });
+  const e = creerPartie({ graine, options: { premierJoueur: 0, tourLibre: false, decksConstruits: [deck, deck], fatigue: 0 } });
   e.construits.piles = [[], []];
   e.joueurs.forEach((j) => { j.main = []; });
   e.phase = 'combat';

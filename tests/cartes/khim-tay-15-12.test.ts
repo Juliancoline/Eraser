@@ -143,7 +143,7 @@ describe('Khim Tay : cartes du 15/12/2026', () => {
     expect(pion(jouer(e, { type: 'passer', joueur: 0 }), tireur.uid)!.atk).toBe(4);
   });
 
-  it('khim-tay-tiseuse-de-toile (Tiseuse de toile) : vos pions Araignée ont Vol', () => {
+  it('khim-tay-tiseuse-de-toile (Tiseuse de toile) : Vol ; vos pions Araignée ont Double attaque (16/12/2026 ; Vol avant)', () => {
     expect(stats('khim-tay-tiseuse-de-toile')).toEqual({ atk: 3, pv: 2 });
     const e = positionVide('combat');
     const tiseuse = poser(e, 'khim-tay-tiseuse-de-toile', 0, 7, 0);
@@ -151,16 +151,10 @@ describe('Khim Tay : cartes du 15/12/2026', () => {
     const sienne = poser(e, 'jeton-araignee', 1, 3, 6);
     const autre = poser(e, TEMOIN, 0, 5, 1);
     const f = jouer(e, { type: 'passer', joueur: 0 });
-    expect(pion(f, mienne.uid)!.motsCles).toContain('Vol');
-    expect(pion(f, tiseuse.uid)!.motsCles).toContain('Vol'); // elle-même est une Araignée
-    expect(pion(f, sienne.uid)!.motsCles).not.toContain('Vol');
-    expect(pion(f, autre.uid)!.motsCles).not.toContain('Vol');
-    // Vol : l'Araignée passe par-dessus un pion.
-    const g = positionVide('combat');
-    poser(g, 'khim-tay-tiseuse-de-toile', 0, 7, 0);
-    const a = poser(g, 'jeton-araignee', 0, 3, 1);
-    poser(g, TEMOIN, 1, 3, 2);
-    expect(deplacementsPossibles(g, a.uid)).toContainEqual({ x: 3, y: 3 });
+    expect(pion(f, tiseuse.uid)!.motsCles).toEqual(expect.arrayContaining(['Vol', 'Double attaque'])); // elle-même est une Araignée
+    expect(pion(f, mienne.uid)!.motsCles).toEqual(expect.arrayContaining(['Vol', 'Double attaque'])); // le jeton a Vol depuis le 16/12/2026
+    expect(pion(f, sienne.uid)!.motsCles).not.toContain('Double attaque');
+    expect(pion(f, autre.uid)!.motsCles).not.toContain('Double attaque');
   });
 
   it('khim-tay-anemos (Anemos) : Vol, Bouclier, Voyance ; un Eclaireur (4 H V D, portée 1 H V)', () => {
@@ -173,10 +167,10 @@ describe('Khim Tay : cartes du 15/12/2026', () => {
     expect(deplacementsPossibles(e, anemos.uid)).not.toContainEqual({ x: 5, y: 5 });
     const voisin = poser(e, TEMOIN, 1, 0, 1);
     expect(ciblesPossibles({ ...e, phase: 'combat' }, anemos.uid).pions).toEqual([voisin.uid]);
-    // Voyance : la pioche se fait parmi 3 cartes.
+    // Voyance : la pioche se fait parmi 2 cartes.
     const p = positionVide('pioche');
     poser(p, 'khim-tay-anemos', 0, 0, 0);
-    expect(jouer(p, { type: 'piocher', joueur: 0 }).pioche?.cartes).toHaveLength(3);
+    expect(jouer(p, { type: 'piocher', joueur: 0 }).pioche?.cartes).toHaveLength(2);
   });
 
   it('khim-tay-calamite (Calamité) : coûte X faveurs Khim Tay et arrive avec X ATK et X PV', () => {

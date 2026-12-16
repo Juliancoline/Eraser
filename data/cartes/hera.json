@@ -65,7 +65,7 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 2
+      "hera": 1
     },
     "cout_faveurs_texte": "1",
     "atk": 2,
@@ -275,7 +275,7 @@
     "portee": "1 H V",
     "effet": "Actif : infligez 2 dégâts à ce pion pour soigner un autre pion allié de 2 PV.",
     "types": [
-      "Abération",
+      "Aberration",
       "Colosse"
     ],
     "archetype": "Colosse",
@@ -1542,7 +1542,7 @@
     ],
     "exemplaires": 3,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "Cette carte ne semble pas fonctionner correctement. On doit pouvoir la jouer même au tour 1 si on a reçu des dégâts. Aussi rien ne nous notifie en joue qu'elle cout moins chere, il faut rajouter quelque chose. Tu feras la meme chose pour toutes cartes qui peuvent affecter le cout d'une carte. "
   },
   {
     "id": "hera-unathamas",

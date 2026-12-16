@@ -302,7 +302,9 @@
       ],
       "options": [
         "valeur",
-        "facteur"
+        "facteur",
+        "pour",
+        "colonne"
       ],
       "description": "Aura : dégâts supplémentaires (ou multipliés) contre une catégorie de cibles (empereur, batiment)."
     },
@@ -550,7 +552,8 @@
       "options": [
         "choix",
         "destination",
-        "gratuit"
+        "gratuit",
+        "ressusciter"
       ],
       "description": "Remet en jeu un pion du cimetière."
     },
@@ -724,7 +727,8 @@
       ],
       "options": [
         "pour",
-        "type"
+        "type",
+        "pions"
       ],
       "description": "Cases de déploiement supplémentaires (adjacent_soi, cases_infectees, rangee_3 ; en_main : adjacent_allies = les 4 cases autour de vos pions et Empereurs, adjacent_type avec type = autour de ceux de ce type). En aura : pour tous vos pions ; avec pour = \"soi\" (déclencheur en_main) : seulement pour cette carte."
     },
@@ -927,6 +931,20 @@
       "requis": [],
       "options": [],
       "description": "Aura (16/12/2026) : son joueur ne subit pas les dégâts de fatigue de son deck vide (Khim Tay - la Vie et la Mort)."
+    },
+    "atk_egale_pv": {
+      "requis": [
+        "cible"
+      ],
+      "options": [],
+      "description": "Aura (16/12/2026) : l'ATK de la cible est égale à ses PV, plus ses bonus d'ATK (Eraserias - Destructeur de planète)."
+    },
+    "transformer_empereur": {
+      "requis": [
+        "en"
+      ],
+      "options": [],
+      "description": "(16/12/2026) L'Empereur source prend la carte « en » (déplacement, portée, mots-clés, types, capacités) et garde ses PV (Eraserias - Créateur de monde)."
     }
   },
   "conditions": [
@@ -946,7 +964,10 @@
     "empereur_blesse_ce_tour",
     "piege",
     "pion_adverse",
-    "autre_pion_allie"
+    "autre_pion_allie",
+    "ressuscite",
+    "tour_min",
+    "deck_vide"
   ],
   "questions_generales": {
     "G1": "« Piochez une carte » sans autre précision : prend-on la carte du dessus d'un deck au choix (proposition), ou fait-on une pioche normale (regarder 3, garder 1) ?",

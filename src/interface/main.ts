@@ -5,7 +5,7 @@ import { JETONS, MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
 import { adversaire, casesDeploiement, casesDu, casesPortee, colonnesBatimentsAPortee, dansPlateau, dansZoneDeploiement, destinations, estDetruite, hauteur, LARGEUR, malInvocation, pionEn, TAILLE } from '../moteur/geometrie.ts';
 import { capacitesDe, deplacementsMax, diviniteFaveur, limiteActifs, tourAffiche } from '../moteur/derive.ts';
 import {
-  appliquer, casesDePose, ciblesPossibles, colonnesLibres, coutCapacite, coutCarte, creerPartie, deplacementsPossibles, enPhase, joueurAttendu,
+  appliquer, casesDePose, ciblesPossibles, colonnesLibres, coutCapacite, coutCarte, coutDe, creerPartie, deplacementsPossibles, enPhase, joueurAttendu,
   cartesAPiocher, peutPayer, piocheARester, piocheAvantTout, raisonCarteInjouable, raisonNePeutPasActiver, raisonNePeutPasBouger,
 } from '../moteur/partie.ts';
 import { QUETES } from '../moteur/quetes.ts';
@@ -826,7 +826,7 @@ function decrire(ev: Evenement): string | null {
       if (ev.annule) return `${nom(ev.victime)} : ${ev.annule === 'Bouclier' ? 'le Bouclier annule' : 'immunisé contre'} les dégâts${raison}.`;
       return `${nom(ev.victime)} subit ${ev.montant} dégât${ev.montant > 1 ? 's' : ''}${raison}${ev.reduit ? ' (Blindé)' : ''}${ev.redirige ? ` à la place de ${nom(ev.redirige)}` : ''}.`;
     }
-    case 'elimination': return `${nomModele(ev.modele)} (${nomJoueur(ev.proprietaire, false)}) est éliminé.`;
+    case 'elimination': return `${nomModele(ev.modele)} (${nomJoueur(ev.proprietaire, false)}) est éliminé${ev.exil ? ' et exilé (ressuscité, il ne retourne pas au cimetière)' : ''}.`;
     case 'defausse': return `${sujet(ev.joueur, 'défausse', 'défaussez')} ${ev.cartes.length} carte(s).`;
     case 'main_depart': return `${sujet(ev.joueur, 'pioche', 'piochez')} ${ev.cartes.length} cartes : main de départ.`;
     case 'mulligan': return ev.rendues.length
@@ -1325,7 +1325,7 @@ function rendrePiles(v: Vue): string {
     const n = v.construits.piles[j];
     const nom = v.options.decksConstruits?.[j]?.nom ?? (d === 'neutre' ? `Deck ${j === v.moi ? 'du joueur' : 'adverse'}` : `Deck ${NOMS_DECKS[d]}`);
     const ok = peut && j === v.joueurActif;
-    const info = `${nom} (${nomCamp(j).toLowerCase()}) : ${n} carte${n > 1 ? 's' : ''}.${n ? '' : ` Deck vide : au début de chaque tour, ${v.options.fatigue} dégât${v.options.fatigue > 1 ? 's' : ''} à chaque Empereur.`}${ok ? ' Cliquez pour piocher.' : ''}`;
+    const info = `${nom} (${nomCamp(j).toLowerCase()}) : ${n} carte${n > 1 ? 's' : ''}.${n ? '' : v.options.fatigueCroissante ? ` Deck vide : au début de chaque tour, ${v.options.fatigue} dégât${v.options.fatigue > 1 ? 's' : ''} à chaque pion et Empereur, puis le double à chaque tour.` : ` Deck vide : au début de chaque tour, ${v.options.fatigue} dégât${v.options.fatigue > 1 ? 's' : ''} à chaque Empereur.`}${ok ? ' Cliquez pour piocher.' : ''}`;
     return `<button class="pile deck-${d}${j === bas ? ' a-moi' : ' a-lui'}${ok ? ' choisissable' : ''}${v.pioche?.joueur === j ? ' en-cours' : ''}${n ? '' : ' vide'}" data-action="piocher" ${ok ? '' : 'disabled'} data-info="${echapper(info)}">
       ${dosHtml(d, { largeur: '100%' })}<span class="pile-taille">${n}</span></button>`;
   };
@@ -1947,11 +1947,32 @@ function rendreBandeau(v: Vue): string {
 /** Carte à choisir, avec un bouton loupe pour la voir en grand avant de la prendre. */
 const avecLoupe = (carte: string, rang = 0, classe = '') => `<div class="porte-carte${classe ? ` ${classe}` : ''}" style="--i:${rang}">${carte}<button class="bouton-loupe" data-action="loupe" aria-label="Voir en grand" data-info="Voir en grand : la carte s'affiche en très grand (clic droit aussi).">${ICONE_LOUPE}</button></div>`;
 
+/**
+ * Coût réel d'une carte de sa main, quand un effet le change (Sangsue Géante, Erik De Fontaine, réductions…) ; undefined
+ * s'il est celui de la carte, ou pour une carte à coût X.
+ */
+function coutReelEnMain(c: Carte, m: Modele): { dollars: number; faveurs: Partial<Record<Deck, number>> } | undefined {
+  const v = message?.vue;
+  const moi = session?.joueur;
+  if (!v || moi === null || moi === undefined || !v.main.some((x) => x.uid === c.uid)) return undefined;
+  if (Object.values(m.coutFaveurs).some((n) => n === 'X')) return undefined;
+  try {
+    const reel = coutCarte(etatVue(v), moi, c);
+    const brut = coutDe(m);
+    const decks = new Set([...Object.keys(brut.faveurs), ...Object.keys(reel.faveurs)]) as Set<Deck>;
+    const change = reel.dollars !== brut.dollars || [...decks].some((d) => (reel.faveurs[d] ?? 0) !== (brut.faveurs[d] ?? 0));
+    return change ? reel : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Carte d'une main, d'une pioche ou d'un choix. */
 function carteDe(c: Carte, o: OptionsCarte = {}): string {
   const m = MODELES.get(c.modele);
   if (!m) return dosHtml(null, { largeur: o.largeur });
-  return carteHtml(ficheModele(m), { ...o, donnees: { uid: c.uid, ...(o.donnees ?? {}) }, classes: [...(o.classes ?? []), ...(m.implemente ? [] : ['non-implemente'])] });
+  const coutReel = coutReelEnMain(c, m);
+  return carteHtml(coutReel ? { ...ficheModele(m), coutReel } : ficheModele(m), { ...o, donnees: { uid: c.uid, ...(o.donnees ?? {}) }, classes: [...(o.classes ?? []), ...(m.implemente ? [] : ['non-implemente'])] });
 }
 
 const FLECHE_CONSIGNE = '<svg class="fleche-consigne" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 H17 M12 6 L18.5 12 L12 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';

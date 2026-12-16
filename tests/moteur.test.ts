@@ -15,9 +15,9 @@ const cases = (liste: { x: number; y: number }[]) => liste.map((c) => `${c.x},${
 const erreur = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
 
 describe('Données et notation', () => {
-  it('charge les 280 modèles des decks (et les cartes Récompense et les Empereurs, hors des decks) et compose les decks partagés selon les exemplaires', () => {
+  it('charge les 284 modèles des decks (et les cartes Récompense et les Empereurs, hors des decks) et compose les decks partagés selon les exemplaires', () => {
     const modeles = [...MODELES.values()].filter((m) => !m.empereur);
-    expect(modeles.filter((m) => !m.recompense)).toHaveLength(280);
+    expect(modeles.filter((m) => !m.recompense)).toHaveLength(284);
     expect([...MODELES.values()].filter((m) => m.empereur).every((m) => m.categorie === 'Empereur' && !m.recompense)).toBe(true);
     expect(modeles.filter((m) => m.recompense).length).toBeGreaterThan(0);
     for (const d of ['khim_tay', 'hera', 'filitus', 'renanda'] as const) {
@@ -117,17 +117,17 @@ describe('Pioche', () => {
     expect(e.phase).toBe('jeu');
   });
 
-  it('Voyance : la carte se choisit parmi 3, les 2 autres vont au cimetière (règle du 16/12/2026)', () => {
+  it('Voyance : la carte se choisit parmi 2 (3 avant le 16/12/2026 au soir), l\'autre va au cimetière (règle du 16/12/2026)', () => {
     let e = partieLancee();
     poser(e, 'khim-tay-oracle-de-l-empire', 0, 5, 1);
-    const avant = e.construits.piles[0].slice(0, 3);
+    const avant = e.construits.piles[0].slice(0, 2);
     const taille = e.construits.piles[0].length;
     e = jouer(e, { type: 'piocher', joueur: 0 });
-    expect(e.pioche?.cartes).toHaveLength(3);
+    expect(e.pioche?.cartes).toHaveLength(2);
     e = jouer(e, { type: 'garder_carte', joueur: 0, index: 1 });
     expect(e.joueurs[0].main.at(-1)).toEqual(avant[1]);
-    expect(e.joueurs[0].cimetiere.slice(-2)).toEqual([avant[0], avant[2]]);
-    expect(e.construits.piles[0]).toHaveLength(taille - 3);
+    expect(e.joueurs[0].cimetiere.slice(-1)).toEqual([avant[0]]);
+    expect(e.construits.piles[0]).toHaveLength(taille - 2);
     expect(e.phase).toBe('jeu');
   });
 
@@ -630,14 +630,14 @@ describe('Hasard reproductible et vue filtrée', () => {
 
   it("ne montre ni la main, ni le vrai Empereur, ni la pioche, ni les decks de l'adversaire", () => {
     const depart = partieLancee();
-    poser(depart, 'khim-tay-oracle-de-l-empire', 0, 5, 1); // Voyance : la pioche se choisit parmi 3 cartes
+    poser(depart, 'khim-tay-oracle-de-l-empire', 0, 5, 1); // Voyance : la pioche se choisit parmi 2 cartes
     const e = jouer(depart, { type: 'piocher', joueur: 0 });
     const vue1 = vuePour(e, 1);
     expect(vue1.main).toEqual(e.joueurs[1].main);
     expect(vue1.joueurs[0].tailleMain).toBe(e.joueurs[0].main.length);
     expect(JSON.stringify(vue1)).not.toContain(e.joueurs[0].main[0].uid);
     expect(vue1.pioche?.cartes).toBeNull();
-    expect(vuePour(e, 0).pioche?.cartes).toHaveLength(3);
+    expect(vuePour(e, 0).pioche?.cartes).toHaveLength(2);
     expect(vue1.pions.filter((p) => p.proprietaire === 0 && p.empereur).map((p) => p.empereur)).toEqual(['inconnu', 'inconnu']);
     expect(vue1.pions.filter((p) => p.proprietaire === 1).map((p) => p.empereur)).toEqual(['vrai', 'faux']);
     expect(vue1).not.toHaveProperty('decks');

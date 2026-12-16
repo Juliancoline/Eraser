@@ -129,10 +129,10 @@ describe('Khim Tay : cartes communes', () => {
   });
 
   it("khim-tay-oracle-de-l-empire (Oracle de l'Empire) : Voyance à la pioche ; actif : défausser une carte pour en piocher une", () => {
-    // Voyance : la carte de la pioche du tour se choisit parmi 3.
+    // Voyance : la carte de la pioche du tour se choisit parmi 2.
     let e = positionVide('pioche');
     poser(e, 'khim-tay-oracle-de-l-empire', 0, 5, 1);
-    expect(jouer(e, { type: 'piocher', joueur: 0 }).pioche?.cartes).toHaveLength(3);
+    expect(jouer(e, { type: 'piocher', joueur: 0 }).pioche?.cartes).toHaveLength(2);
 
     // Actif.
     e = positionVide('actifs');
@@ -464,10 +464,10 @@ describe('Khim Tay : cartes communes', () => {
     expect(f.joueurs[0].faveurs.khim_tay).toBe(0);
     expect(pion(f, allie.uid)!.motsCles).toContain('Voyance');
     expect(pion(f, adverse.uid)!.motsCles).not.toContain('Voyance');
-    // La pioche de votre prochain tour se fait parmi 3 cartes.
+    // La pioche de votre prochain tour se fait parmi 2 cartes.
     f = passerJusqua(f, 'pioche', 0);
     f = jouer(f, { type: 'piocher', joueur: 0 });
-    expect(f.pioche?.cartes).toHaveLength(3);
+    expect(f.pioche?.cartes).toHaveLength(2);
     f = jouer(f, { type: 'garder_carte', joueur: 0, index: 0 });
     expect(pion(f, allie.uid)!.motsCles).toContain('Voyance');
     // Fini à la fin de ce tour.

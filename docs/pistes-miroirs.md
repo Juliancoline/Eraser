@@ -1,0 +1,57 @@
+# Miroirs et parties sans fin : pistes à creuser
+
+Demande de Julian du 16/12/2026 : « Il faut qu'on travaille sur le problème de miroir. Beaucoup de nos soucis viennent de là. Propose des pistes éventuelles qu'on pourrait creuser. » Rien de ce qui suit n'est dans le jeu : ce sont des propositions, à trier par Julian. Les plus prometteuses peuvent s'essayer dans le mode Beta test (une option de règle chacune).
+
+## Le constat
+
+Tournoi des onze decks aux règles de la Beta, joué jusqu'au bout (`docs/simulations-decks.md`, 396 parties) :
+
+- Les miroirs (même deck des deux côtés) font 66 parties sur 396, mais 13 des 24 parties bloquées (20 % des miroirs, 3 % des autres affiches).
+- Les trois decks défensifs ne finissent presque jamais leurs miroirs : La Garde des Hommes 0 sur 6, Le Bosquet sacré 1 sur 6, La Crypte éternelle 4 sur 6. Leurs affiches entre eux bloquent aussi (Crypte contre Garde : 6 sur 6).
+- Dans ces parties, personne n'attaque : 0 attaque en 60 tours de joueur, 28 à 36 pions par camp, des Empereurs qui remontent à 100 PV (Filitu'Hoi, Filitus - Vie Éternelle), 800 à 900 faveurs non dépensées.
+- Dans les miroirs, le premier joueur ne gagne que 29 % (52 % pour le second).
+
+Trois causes se mêlent :
+
+1. **Rien n'oblige à attaquer.** Quand les deux camps ont les mêmes réponses, avancer un pion le fait mourir (Blindé, Riposte, soins, lignes de tir). Celui qui attend gagne ; les deux attendent.
+2. **Le temps ne coûte rien.** Les soins et les gains de PV n'ont pas de plafond, les ressources s'accumulent, et la fatigue (1 dégât par tour aux seuls Empereurs) était compensée par les soins.
+3. **L'IA est trop prudente** (remarque de Julian) : elle ne sort pas un pion sur une ligne de tir. Un joueur humain le ferait. Cette part est corrigée à part (IA moins craintive, 16/12/2026) et sera mesurée.
+
+Déjà en place depuis le 16/12/2026 : la fatigue croissante (tous les pions et Empereurs, 1 puis 2, 4, 8…) donne une fin à toute partie où les decks se vident, et l'infection croissante punit l'immobilité sur une case infectée.
+
+## Pistes
+
+Chaque piste dit ce qu'elle change, ce qu'elle coûte et comment l'essayer.
+
+### A. Faire coûter le temps
+
+1. **Plafond des PV** : un pion ou un Empereur ne dépasse pas ses PV de départ par les soins ; seuls les gains « +N PV » écrits sur une carte (bonus) montent au-delà. C'est la première cause des parties sans fin (Empereurs à 100 et 156 PV). Facile (une option de règle) ; touche le thème de Filitus et d'Eraserias, dont le cataclysme demande 20 PV : il faudrait l'exempter, ou compter les PV gagnés plutôt que les PV actuels.
+2. **Soins qui s'épuisent** : chaque soin reçu par un Empereur coûte 1 PV de plus le tour suivant (ou : un Empereur ne peut être soigné qu'une fois par tour). Plus doux que le plafond.
+3. **Usure de manche** : à partir d'une manche donnée (par exemple la 15e), au début de chaque tour, chaque Empereur subit des dégâts croissants, même si le deck n'est pas vide. C'est la fatigue croissante avancée dans le temps, la même pour tous.
+4. **Le plateau se resserre** : à partir d'une manche donnée, la rangée du fond de chaque camp devient une case détruite (puis la suivante toutes les 2 manches). Les Empereurs cachés au fond sont poussés vers le centre. Très lisible, très « jeu de plateau » ; demande de trancher le sort des pions bâtiments et des bâtiments.
+
+### B. Récompenser l'attaque
+
+5. **Cases de victoire au centre** : 2 ou 3 cases sacrées sur la rangée du milieu (plateau de 9 rangées). Au début de son tour, un joueur qui en occupe une gagne 1 point ; à 10 points (ou en tenant les trois), il gagne, ou bien chaque point inflige 1 dégât aux Empereurs adverses. Le défenseur doit sortir, ce qui casse l'attente. C'est la piste la plus forte contre les miroirs, et elle donne un second chemin vers la victoire aux decks lents.
+6. **Pression des bâtiments** : chaque bâtiment adverse détruit donne une carte, ou des faveurs ; l'attaque des bâtiments (déjà à portée) devient payante même quand les Empereurs sont protégés.
+7. **Butin** : éliminer un pion adverse rapporte 1 PO (2 pour un épique). L'agresseur gagne sa course de ressources au lieu de seulement perdre des pions.
+
+### C. Casser la symétrie
+
+8. **Objectifs secrets** : au début de la partie, chaque joueur tire un objectif parmi une dizaine (« détruisez 2 bâtiments », « tenez une case du centre 3 tours », « éliminez 6 pions »…), qui donne un gain fort une fois rempli (une carte Récompense, 10 faveurs, +1 déplacement par tour). Deux decks identiques n'ont plus le même plan. Système proche des quêtes, déjà dans le moteur.
+9. **Compensation du premier joueur dans les miroirs** : le second joueur gagne déjà plus souvent (52 % contre 29 %). À mesurer après l'IA moins craintive avant d'y toucher.
+10. **Empereur révélé** : à partir d'une manche donnée, ou quand le Faux-Empereur meurt, le vrai Empereur est montré aux deux joueurs. Dans un miroir défensif, chacun sait enfin où frapper. Facile (la vue le cache déjà).
+
+### D. Le côté des cartes et des decks (à Julian)
+
+11. **Moins de défense cumulable** : Porte étendard, Agiastiada (Bouclier à tous), Enraciné (Magnétique à tous) et les Blindés peu chers se cumulent : une armée entière Blindée et Bouclier n'est plus attaquable par des pions à 2 ATK. Piste : Blindé ne se cumule pas avec Bouclier, ou une limite de 1 exemplaire pour les auras de masse.
+12. **Des réponses dans chaque divinité** : les decks défensifs n'ont presque rien qui ignore Blindé et Bouclier. Un sort commun par divinité qui retire Bouclier et Blindé (« Brise-armure ») donnerait à chaque miroir une façon d'avancer.
+13. **Bonus de partie longue aux decks agressifs** : rien à faire côté règles si A et B sont adoptées ; à revoir après.
+
+## Ce que je propose d'essayer d'abord
+
+Dans le mode Beta test, une à une, en tournoi (`npm run tournoi -- 6 1 --beta --sans-limite`), en regardant les miroirs et les trois decks défensifs :
+
+1. la fatigue croissante et l'IA moins craintive (déjà faites : mesurer d'abord ce qu'elles changent) ;
+2. le plafond des PV (piste 1), le plus simple et le plus directement lié aux parties sans fin ;
+3. les cases de victoire au centre (piste 5), si les miroirs restent bloqués : c'est la seule piste qui oblige à sortir, quels que soient les decks.

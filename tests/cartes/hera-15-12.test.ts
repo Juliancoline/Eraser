@@ -257,6 +257,23 @@ describe('Pions d\'Héra créés ou refaits le 15/12/2026', () => {
     const sangsue = s.pions.find((p) => p.carte?.uid === carte)!;
     expect(sangsue).toMatchObject({ atk: 3, pv: 4 });
     expect(sangsue.motsCles).toContain('Magnétique');
+    // Note de Julian du 16/12/2026 : blessé pendant le tour adverse, la Sangsue est gratuite au tour suivant (tour 1 compris).
+    const autre = donnerCarte(s, 0, 'hera-sangsue-geante');
+    let t = avancer(s, 'jeu', 1);
+    t = appliquerEffets(t, 1, [{ brique: 'infliger', cible: { qui: 'choix', objet: 'empereur', camp: 'adverse' }, valeur: 1 }]).etat;
+    t = choisir(t, option(t, { pion: em.faux0.uid }));
+    t = avancer(t, 'jeu', 0);
+    expect(coutCarte(t, 0, t.joueurs[0].main.find((c) => c.uid === autre)!).faveurs).toEqual({ hera: 0 });
+    // Un tour de plus sans blessure : le prix revient.
+    t = avancer(avancer(t, 'jeu', 1), 'jeu', 0);
+    expect(coutCarte(t, 0, t.joueurs[0].main.find((c) => c.uid === autre)!).faveurs).toEqual({ hera: 4 });
+    // Parties d'avant : seulement le tour en cours.
+    const v = avancer(s, 'jeu', 1);
+    v.options.empereurBlesseManche = undefined;
+    let w = appliquerEffets(v, 1, [{ brique: 'infliger', cible: { qui: 'choix', objet: 'empereur', camp: 'adverse' }, valeur: 1 }]).etat;
+    w = choisir(w, option(w, { pion: em.faux0.uid }));
+    w = avancer(w, 'jeu', 0);
+    expect(coutCarte(w, 0, w.joueurs[0].main.find((c) => c.uid === autre)!).faveurs).toEqual({ hera: 4 });
   });
 
   it('hera-unathamas (Destruction) : Bouclier ; actif, sacrifiez un autre pion allié, ce pion gagne +1 ATK puis se déplace sur une case adjacente, autant de fois que voulu', () => {

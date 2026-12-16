@@ -63,7 +63,7 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 2
+      "khim_tay": 1
     },
     "cout_faveurs_texte": "1",
     "atk": 2,
@@ -182,7 +182,7 @@
     "pv": 3,
     "deplacement": "1 D",
     "portee": "4 D",
-    "effet": "Actif : invoquez 1 jeton Araignée sur votre zone de déploiement.",
+    "effet": "Actif : invoquez 1 jeton Araignée sur votre zone de déploiement.\nActif : un jeton Araignée allié gagne Hâte.",
     "types": [
       "Humain",
       "Mage"
@@ -708,7 +708,7 @@
     "portee": "3 H V D",
     "effet": "Passif : Voyance.\nActif : piochez 2 cartes.",
     "types": [
-      "Entité cosmique",
+      "Aberration",
       "Occultiste"
     ],
     "archetype": "Occultiste",
@@ -1019,11 +1019,11 @@
       "khim_tay": 15
     },
     "cout_faveurs_texte": "10",
-    "atk": 8,
-    "pv": 8,
+    "atk": 15,
+    "pv": 15,
     "deplacement": "1 H V",
     "portee": "3 H V D",
-    "effet": "Passif : coûte 1 faveur de moins par carte dans votre cimetière.\nActif : invoquez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière.",
+    "effet": "Passif : coûte 1 faveur de moins par carte dans votre cimetière.\nActif : ressuscitez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière.",
     "types": [
       "Naä Dry",
       "Occultiste"
@@ -1273,7 +1273,7 @@
     "pv": 15,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : invoquez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : ressuscitez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1328,7 +1328,7 @@
     "pv": 1,
     "deplacement": "4 H V",
     "portee": "1 H V",
-    "effet": "Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Araignée.",
+    "effet": "Passif : Vol.\nPassif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Araignée.",
     "types": [
       "Bête",
       "Araignée"
@@ -1468,7 +1468,7 @@
     "portee": "3 H V D",
     "effet": "Passif : à son arrivée, son ATK et ses PV deviennent égaux à X.",
     "types": [
-      "Entité cosmique",
+      "Aberration",
       "Occultiste"
     ],
     "archetype": "Occultiste",
@@ -1601,7 +1601,7 @@
     "pv": 2,
     "deplacement": "4 H V",
     "portee": "1 H V",
-    "effet": "Passif : vos pions Araignée ont Vol.",
+    "effet": "Passif : Vol.\nPassif : vos pions Araignée ont Double attaque.",
     "types": [
       "Bête",
       "Araignée"
@@ -1657,7 +1657,7 @@
     "pv": 2,
     "deplacement": "4 H V",
     "portee": "1 H V",
-    "effet": "Actif : vos pions Araignée gagnent +1 ATK.\nActif : invoquez 1 jeton Araignée sur votre zone de déploiement.",
+    "effet": "Passif : Vol.\nActif : vos pions Araignée gagnent +1 ATK.\nActif : invoquez 1 jeton Araignée sur votre zone de déploiement.",
     "types": [
       "Bête",
       "Araignée"
@@ -1669,5 +1669,61 @@
     "exemplaires": 2,
     "statut": "Nouvelle",
     "note": "Créée dans l'atelier le 14/12/2026 comme carte Récompense ; c'est une carte du deck Khim Tay (Julian, 15/12/2026)."
+  },
+  {
+    "id": "khim-tay-aarakis-le-tueur-de-dieux",
+    "nom": "Aärakis - Le tueur de Dieux",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 12
+    },
+    "cout_faveurs_texte": "",
+    "atk": 5,
+    "pv": 5,
+    "deplacement": "4 H V D",
+    "portee": "1 H V",
+    "effet": "Passif : Vol, Enragé, Bouclier.",
+    "types": [
+      "Valrarion",
+      "Eclaireur"
+    ],
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": "",
+    "archetype": "Eclaireur"
+  },
+  {
+    "id": "khim-tay-spectre-du-vaal",
+    "nom": "Spectre du Väal",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 2
+    },
+    "cout_faveurs_texte": "",
+    "atk": 1,
+    "pv": 1,
+    "deplacement": "4 H V D",
+    "portee": "1 H V",
+    "effet": "Passif : Vol.\nPassif : à son arrivée, s'il a été ressuscité, gagne +5 ATK et +5 PV.",
+    "types": [
+      "Extérieur",
+      "Eclaireur"
+    ],
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": "",
+    "archetype": "Eclaireur"
   }
 ]

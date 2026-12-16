@@ -9,7 +9,7 @@ import { definitionPiege, valeurEffet } from './lexique.ts';
 import { infliger as infligerInstance } from './combat.ts';
 import { empereurDisparu, JETONS, MODELES, NOMS_DECKS } from './cartes.ts';
 import { empereurParDefaut } from './decks-depart.ts';
-import { auras, avecBonus, cacheA, capacitesDe, ciblesAura, immunise, prendreEnMain, recalculer, soinsBloques, tailleMainMaxDe } from './derive.ts';
+import { auras, avecBonus, cacheA, capacitesDe, ciblesAura, immunise, prendreEnMain, recalculer, soinsBloques, tailleMainMaxDe, tourAffiche } from './derive.ts';
 import {
   adversaire, casesDu, dansPlateau, dansZoneDeploiement, estDetruite, hauteur, LARGEUR, memeCase, pionEn, rangeeAbsolue, toutesLesCases,
 } from './geometrie.ts';
@@ -55,6 +55,8 @@ export function creerPion(e: Etat, n: NouveauPion): Pion {
     attaquesBonus: 0, deplacementsBonus: 0, passager: null, arriveTour: e.tour,
   };
   e.pions.push(p);
+  // Effets de case à l'arrivée (16/12/2026) : appliqués quand les effets en cours sont résolus (voir resoudre).
+  if (e.options.effetsCaseArrivee) (e.arrivees ??= []).push(p.uid);
   return p;
 }
 
@@ -312,6 +314,10 @@ function conditionRemplie(e: Etat, cond: Record<string, unknown> | undefined, in
     if (arrive === undefined || e.tour - arrive < cond.tours_depuis_arrivee_min) return false;
   }
   if (cond.objet !== undefined && cond.objet !== info.objet) return false;
+  // Eraserias (16/12/2026) : « au tour 15 » = la 15e manche (les deux joueurs ont joué 14 fois), ou plus tard.
+  if (typeof cond.tour_min === 'number' && tourAffiche(e.tour) < cond.tour_min) return false;
+  // Spectre du Väal : « s'il a été ressuscité ».
+  if (cond.ressuscite !== undefined && !!(objet && 'x' in objet && objet.ressuscite) !== cond.ressuscite) return false;
   // Colette du bois : « un autre pion allié » (ni lui-même, ni un Empereur).
   if (cond.autre_pion_allie && (info.empereur || (objet && (info.contexte?.evenement as { pion?: string } | undefined)?.pion === objet.uid))) return false;
   // Piège déclenché : par défaut, un piège de ce joueur déclenché par un pion adverse ; « pion_adverse » (Homme de
@@ -454,29 +460,43 @@ export function resoudre(e: Etat, ev: Evenement[]): void {
   seuilsPv(e, ev);
   signalerDegats(e, ev);
   retirerMorts(e, ev);
-  while (!e.resultat && !e.decision && e.file.length > 0) {
-    const t = e.file[0];
-    if (t.index >= t.effets.length) { e.file.shift(); continue; }
-    // « Sa case » reste connue si la source quitte le plateau pendant la capacité (Tombe : « éliminez ce pion, puis
-    // invoquez sur sa case… ») : sa position est notée tant qu'elle est en jeu.
-    const vivante = e.pions.find((p) => p.uid === t.source);
-    if (vivante) t.contexte.position = { x: vivante.x, y: vivante.y, largeur: vivante.largeur };
-    const x: Exec = { e, t, ev, k: 0, o: { joueur: t.joueur, source: t.source, modele: t.modele, contexte: t.contexte } };
-    try {
-      const refs = executer(x, t.effets[t.index]);
-      if (refs) {
-        t.contexte.precedentes = refs;
-        t.contexte.casesPrecedentes = refs.flatMap((r) => casesDeRef(e, r));
-        // Un Empereur y est noté « empereur » (Poison : « si la cible était un Empereur »), quelle que soit sa carte.
-        t.contexte.modelesPrecedents = refs.flatMap((r) => { const o = pionDe(e, r) ?? batimentDe(e, r); return o ? ['x' in o && o.empereur ? 'empereur' : o.modele] : []; });
+  for (;;) {
+    while (!e.resultat && !e.decision && e.file.length > 0) {
+      const t = e.file[0];
+      if (t.index >= t.effets.length) { e.file.shift(); continue; }
+      // « Sa case » reste connue si la source quitte le plateau pendant la capacité (Tombe : « éliminez ce pion, puis
+      // invoquez sur sa case… ») : sa position est notée tant qu'elle est en jeu.
+      const vivante = e.pions.find((p) => p.uid === t.source);
+      if (vivante) t.contexte.position = { x: vivante.x, y: vivante.y, largeur: vivante.largeur };
+      const x: Exec = { e, t, ev, k: 0, o: { joueur: t.joueur, source: t.source, modele: t.modele, contexte: t.contexte } };
+      try {
+        const refs = executer(x, t.effets[t.index]);
+        if (refs) {
+          t.contexte.precedentes = refs;
+          t.contexte.casesPrecedentes = refs.flatMap((r) => casesDeRef(e, r));
+          // Un Empereur y est noté « empereur » (Poison : « si la cible était un Empereur »), quelle que soit sa carte.
+          t.contexte.modelesPrecedents = refs.flatMap((r) => { const o = pionDe(e, r) ?? batimentDe(e, r); return o ? ['x' in o && o.empereur ? 'empereur' : o.modele] : []; });
+        }
+        // Coût impayable (rien à sacrifier, à blesser…) : le reste de la capacité n'a pas lieu.
+        t.index = t.effets[t.index]?._cout && Array.isArray(refs) && refs.length === 0 ? t.effets.length : t.index + 1;
+        t.reponses = [];
+        t.engage = true;
+      } catch (err) {
+        if (err instanceof Suspension) { e.decision = err.decision; break; }
+        throw err;
       }
-      // Coût impayable (rien à sacrifier, à blesser…) : le reste de la capacité n'a pas lieu.
-      t.index = t.effets[t.index]?._cout && Array.isArray(refs) && refs.length === 0 ? t.effets.length : t.index + 1;
-      t.reponses = [];
-      t.engage = true;
-    } catch (err) {
-      if (err instanceof Suspension) { e.decision = err.decision; break; }
-      throw err;
+      recalculer(e);
+      degatsContinus(e, ev);
+      seuilsPv(e, ev);
+      signalerDegats(e, ev);
+      retirerMorts(e, ev);
+    }
+    // Pions arrivés en jeu : le piège et les effets de leur case, une fois leurs effets « à son arrivée » résolus.
+    if (e.resultat || e.decision || !e.arrivees?.length) break;
+    const arrives = e.arrivees.splice(0);
+    for (const uidPion of arrives) {
+      const p = e.pions.find((q) => q.uid === uidPion);
+      if (p && p.pv > 0) entrerCases(e, p, casesDu(p), ev);
     }
     recalculer(e);
     degatsContinus(e, ev);
@@ -485,6 +505,7 @@ export function resoudre(e: Etat, ev: Evenement[]): void {
     retirerMorts(e, ev);
   }
   if (e.resultat) { e.file = []; e.decision = null; }
+  if (!e.arrivees?.length) delete e.arrivees;
   delete e.degatsATraiter;
 }
 
@@ -828,8 +849,9 @@ function reductionsPermanentes(e: Etat, j: IdJoueur, m: Modele, cout: Cout): { v
   };
   for (const cap of m.capacites) {
     if (cap.declencheur !== 'en_main') continue;
-    // Sangsue Géante : « coûte 0 si un de vos Empereurs a subi des dégâts ce tour ».
-    if (cap.condition?.empereur_blesse_ce_tour && e.joueurs[j].empereurBlesseTour !== e.tour) continue;
+    // Sangsue Géante : « coûte 0 si un de vos Empereurs a subi des dégâts ce tour ». Note de Julian du 16/12/2026 (« on
+    // doit pouvoir la jouer même au tour 1 si on a reçu des dégâts ») : ce tour ou le tour adverse qui vient de finir.
+    if (cap.condition?.empereur_blesse_ce_tour && !empereurBlesseRecemment(e, j)) continue;
     for (const b of cap.effets) {
       if (b.brique !== 'modifier_cout' || b.cartes !== 'cette_carte') continue;
       resultat.push(b.valeur === 'gratuit' ? { valeur: 0, gratuit: true } : { valeur: evaluer(b.valeur, j, null) });
@@ -855,6 +877,16 @@ function reductionsPermanentes(e: Etat, j: IdJoueur, m: Modele, cout: Cout): { v
     } else if (b.cartes === 'toutes' || b.cartes === 'main') resultat.push({ valeur: v });
   }
   return resultat;
+}
+
+/**
+ * Un des Empereurs du joueur a subi des dégâts depuis la fin de son tour précédent (pendant le tour adverse ou le sien) ;
+ * sans l'option empereurBlesseManche (parties d'avant), seulement pendant le tour en cours.
+ */
+export function empereurBlesseRecemment(e: Etat, j: IdJoueur): boolean {
+  const t = e.joueurs[j].empereurBlesseTour;
+  if (t === undefined) return false;
+  return e.options.empereurBlesseManche ? t >= e.tour - 1 : t === e.tour;
 }
 
 /** Coût réel d'une carte de la main, réductions comprises. */
@@ -970,8 +1002,9 @@ export function retirerMorts(e: Etat, ev: Evenement[]): void {
 
   const tueur = (uid: string | null) => (uid ? e.pions.find((p) => p.uid === uid) ?? pionsMorts.find((p) => p.uid === uid) : undefined);
   for (const p of pionsMorts) {
-    ev.push({ type: 'elimination', victime: p.uid, modele: p.modele, proprietaire: p.proprietaire });
-    if (p.carte) e.joueurs[p.proprietaire].cimetiere.push(p.carte);
+    ev.push({ type: 'elimination', victime: p.uid, modele: p.modele, proprietaire: p.proprietaire, ...(p.ressuscite && p.carte ? { exil: true } : {}) });
+    // « Ressuscitez » : un pion ramené ainsi ne retourne pas au cimetière, il est exilé (retiré de la partie).
+    if (p.carte && !p.ressuscite) e.joueurs[p.proprietaire].cimetiere.push(p.carte);
     if (p.empereur === 'vrai') empereursTombes.add(p.proprietaire);
     if (p.empereur === 'faux') e.joueurs[p.proprietaire].fauxEmpereurElimine = true;
     const position = { x: p.x, y: p.y, largeur: p.largeur };
@@ -1035,6 +1068,8 @@ function lancerElimine(e: Etat, k: Pion, objet: 'pion' | 'batiment', victime: Pi
  * « quand il entre sur une case ».
  */
 export function entrerCases(e: Etat, p: Pion, cases: Case[], ev: Evenement[]): void {
+  // Infection croissante : entrer sur une case remet à zéro le compte des tours passés sur une case infectée.
+  if (cases.length) delete p.toursInfecte;
   for (const c of cases) {
     if (p.pv <= 0) return;
     // Réponse de Julian (G2) : « perd 1 PV » est une instance de dégâts ordinaire (Bouclier et Blindé s'appliquent).
@@ -1050,7 +1085,7 @@ export function entrerCases(e: Etat, p: Pion, cases: Case[], ev: Evenement[]): v
       const bonus = auras(e, 'bonus_pieges').filter((a) => a.porteur.proprietaire === piege.proprietaire).reduce((s, a) => s + Number(a.b.valeur ?? 0), 0);
       ev.push({ type: 'piege_declenche', piege: piege.uid, type_piege: piege.type, pion: p.uid, case: { ...c } });
       ev.push(infligerInstance(e, { victime: p, montant: def.degats + bonus, source: piege.uid, raison: 'piege' }));
-      if (def.infecter) infecterCases(e, [c], ev);
+      if (def.infecter) infecterCases(e, [c], ev, p);
       const info = { piege: { type: piege.type, proprietaire: piege.proprietaire, pion: p.proprietaire }, contexte: { evenement: { pion: p.uid } } };
       for (const o of [...e.pions, ...e.batiments]) declencher(e, o, 'piege_declenche', ev, info);
     }
@@ -1080,8 +1115,18 @@ const nonInfectable = (e: Etat, c: Case) => !e.options.infectionZonesDeploiement
 /** Case où l'on ne peut pas poser de piège : une zone de déploiement, sauf depuis la règle du 13/12/2026 (option piegesZonesDeploiement). */
 const sansPiege = (e: Etat, c: Case) => !e.options.piegesZonesDeploiement && dansUneZoneDeploiement(e, c.y);
 
-function infecterCases(e: Etat, cases: Case[], ev: Evenement[]): Case[] {
-  const nouvelles = cases.filter((c) => !nonInfectable(e, c) && !e.casesInfectees.some((i) => memeCase(i, c)));
+/**
+ * Case occupée qu'un effet ne peut pas infecter (option infectionCasesLibres, 16/12/2026) : un pion s'y trouve, autre que
+ * « sauf » (le pion dont l'effet infecte sa propre case : Hastur, la victime du piège Baril).
+ */
+const occupeeNonInfectable = (e: Etat, c: Case, sauf?: Pion | null) => {
+  if (!e.options.infectionCasesLibres) return false;
+  const p = pionEn(e, c.x, c.y);
+  return !!p && p !== sauf;
+};
+
+function infecterCases(e: Etat, cases: Case[], ev: Evenement[], sauf?: Pion | null): Case[] {
+  const nouvelles = cases.filter((c) => !nonInfectable(e, c) && !occupeeNonInfectable(e, c, sauf) && !e.casesInfectees.some((i) => memeCase(i, c)));
   if (!nouvelles.length) return [];
   e.casesInfectees.push(...nouvelles.map((c) => ({ ...c })));
   ev.push({ type: 'infection', cases: nouvelles.map((c) => ({ ...c })) });
@@ -1274,6 +1319,7 @@ function invoquerCarte(x: Exec, b: Brique): Ref[] | null {
   const index = pile.findIndex((z) => z.uid === carte.uid);
   pile.splice(index, 1);
   const p = creerPion(e, pionDepuisModele(m, j, c, carte));
+  if (b.ressusciter && !depuisMain) p.ressuscite = true;
   ev.push({ type: 'invocation', joueur: j, pion: p.uid, modele: p.modele, case: { ...c } });
   recalculer(e);
   declencher(e, p, 'arrivee', ev);
@@ -2090,9 +2136,10 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       const siMorte = (b.condition as { cible_precedente_morte?: boolean } | undefined)?.cible_precedente_morte;
       if (siMorte && !t.contexte.precedentes.some((r) => !('case' in r) && !objetDe(e, r))) return null;
       const sel = lireSelecteur(b.cases);
-      const filtre = (r: Ref) => 'case' in r && !nonInfectable(e, r.case) && !e.casesInfectees.some((i) => memeCase(i, r.case));
+      const soi = e.pions.find((p) => p.uid === x.o.source) ?? null;
+      const filtre = (r: Ref) => 'case' in r && !nonInfectable(e, r.case) && !occupeeNonInfectable(e, r.case, soi) && !e.casesInfectees.some((i) => memeCase(i, r.case));
       const refs = designer(x, b.cases, 'Choisissez la case à infecter', { garder: sel.qui === 'choix' || !sel.qui ? filtre : undefined });
-      infecterCases(e, refs.flatMap((r) => casesDeRef(e, r)), ev);
+      infecterCases(e, refs.flatMap((r) => casesDeRef(e, r)), ev, soi);
       return null;
     }
     case 'desinfecter': {
@@ -2149,6 +2196,22 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       }
       recalculer(e);
       return cibles;
+    }
+    case 'transformer_empereur': {
+      // Eraserias - Créateur de monde (16/12/2026) : « se réveille et se transforme en Eraserias - Destructeur de
+      // planète ». L'Empereur (vrai ou faux) prend le modèle de la carte « en » : son déplacement, sa portée, ses
+      // mots-clés, ses types (« Empereur » gardé) et ses capacités ; il garde ses PV (et les PV gagnés), ses effets et son
+      // état du tour. Ce n'est pas une mort. Sa nouvelle carte n'a plus cette capacité : il ne se transforme qu'une fois.
+      const m = MODELES.get(String(b.en));
+      const soi = objetSource(e, x.o);
+      if (!m || !soi || !('x' in soi) || !soi.empereur) return null;
+      const de0 = soi.modele;
+      const types = m.types.includes('Empereur') ? [...m.types] : ['Empereur', ...m.types];
+      soi.modele = m.id; soi.nom = m.nom;
+      soi.base = { ...soi.base, atk: typeof m.atk === 'number' ? m.atk : 0, deplacement: m.deplacement, portee: m.portee, motsCles: [...m.motsCles], types };
+      ev.push({ type: 'transformation', pion: soi.uid, de: de0, modele: m.id });
+      recalculer(e);
+      return [{ pion: soi.uid }];
     }
     case 'compter': {
       // Prototype n° 14 : le pion source ajoute « valeur » à son compteur (compteur compte_soi).
@@ -2453,7 +2516,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
     // Briques d'aura : appliquées en continu par derive.ts, combat.ts, geometrie.ts et partie.ts.
     case 'largeur': case 'bonus_degats': case 'bonus_pieges': case 'bloquer_rayon_x': case 'tir_allie_par_dessus': case 'traversable_allies': case 'bonus_traverse':
     case 'zone_deploiement': case 'voir_pieges': case 'reveler_main': case 'deplacement_special': case 'limite_actifs':
-    case 'degats_continus': case 'attaque_soignante': case 'attaque_allies': case 'sans_limite_main': case 'seuil_pv': case 'sans_faux_empereur': case 'sans_fatigue':
+    case 'degats_continus': case 'attaque_soignante': case 'attaque_allies': case 'sans_limite_main': case 'seuil_pv': case 'sans_faux_empereur': case 'sans_fatigue': case 'atk_egale_pv':
     case 'degats_poussee_contre':
       return null;
 

@@ -40,23 +40,25 @@ function avancer(e: Etat, phase: Phase, joueur: IdJoueur): Etat {
 const neutre = (n: number) => Array.from({ length: n }, () => 'universelles-mercenaire');
 
 describe('Pioche et Voyance en mode « un deck par joueur » (règles du 12/12/2026 et du 16/12/2026)', () => {
-  it('Voyance : la pioche du tour se fait parmi 3 cartes, 4 avec deux sources de Voyance ; les autres vont au cimetière', () => {
+  it('Voyance : la pioche du tour se fait parmi 2 cartes, 3 avec deux sources de Voyance (16/12/2026 au soir) ; les autres vont au cimetière', () => {
     let e = positionConstruite('pioche');
     expect(cartesAPiocher(e, 0)).toBe(1);
     poser(e, 'khim-tay-oracle-de-l-empire', 0, 0, 1); // Voyance
-    expect(cartesAPiocher(e, 0)).toBe(3);
+    expect(cartesAPiocher(e, 0)).toBe(2);
     poser(e, 'khim-tay-anemos', 0, 1, 1); // Voyance aussi
-    expect(cartesAPiocher(e, 0)).toBe(4);
+    expect(cartesAPiocher(e, 0)).toBe(3);
+    // Avant le 16/12/2026 au soir (option voyanceDeuxCartes absente) : 3 cartes, 4 avec deux sources.
+    expect(cartesAPiocher({ ...e, options: { ...e.options, voyanceDeuxCartes: undefined } }, 0)).toBe(4);
     fixerDeck(e, 0, ['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-archer', 'khim-tay-mur', 'hera-guerrier', 'hera-archer']);
     e = jouer(e, { type: 'piocher', joueur: 0 });
-    expect(e.pioche!.cartes.map((c) => c.modele)).toEqual(['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-archer', 'khim-tay-mur']);
+    expect(e.pioche!.cartes.map((c) => c.modele)).toEqual(['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-archer']);
     e = jouer(e, { type: 'garder_carte', joueur: 0, index: 2 });
     expect(mainDe(e, 0)).toEqual(['khim-tay-archer']);
     // Depuis le 16/12/2026 (option voyanceCimetiere), les cartes regardées qu'on ne garde pas vont au cimetière.
-    expect(deckDe(e, 0)).toEqual(['hera-guerrier', 'hera-archer']);
-    expect(e.joueurs[0].cimetiere.map((c) => c.modele)).toEqual(['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-mur']);
+    expect(deckDe(e, 0)).toEqual(['khim-tay-mur', 'hera-guerrier', 'hera-archer']);
+    expect(e.joueurs[0].cimetiere.map((c) => c.modele)).toEqual(['khim-tay-chevalier', 'khim-tay-guerrier']);
     // Sans l'option (parties d'avant) : elles passent sous le deck.
-    let f = positionConstruite('pioche', { voyanceCimetiere: false });
+    let f = positionConstruite('pioche', { voyanceCimetiere: false, voyanceDeuxCartes: false });
     poser(f, 'khim-tay-oracle-de-l-empire', 0, 0, 1);
     fixerDeck(f, 0, ['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-archer', 'hera-guerrier']);
     f = jouer(f, { type: 'piocher', joueur: 0 }, { type: 'garder_carte', joueur: 0, index: 1 });

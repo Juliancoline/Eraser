@@ -52,5 +52,30 @@
     "exemplaires": 0,
     "statut": "Nouvelle",
     "note": ""
+  },
+  {
+    "id": "recompense-eraserias-destructeur-de-planete",
+    "nom": "Eraserias - Destructeur de planète",
+    "deck": "Filitus",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "",
+    "atk": "X",
+    "pv": 10,
+    "deplacement": "4 H V D",
+    "portee": "1 H V",
+    "effet": "Passif : Vol, Explosif.\nPassif : a une ATK égale à ses PV.",
+    "types": [
+      "Empereur",
+      "Noc'Sautra",
+      "Eclaireur"
+    ],
+    "decks": [],
+    "exemplaires": 0,
+    "statut": "Nouvelle",
+    "note": "",
+    "archetype": "Eclaireur"
   }
 ]

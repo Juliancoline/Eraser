@@ -30,6 +30,8 @@ export interface VueJoueurPublic {
   cimetiere: Carte[];
   dollars: number;
   faveurs: Record<Deck, number>;
+  /** Dernier tour où un de ses Empereurs a subi des dégâts (public : sert au coût de la Sangsue Géante). */
+  empereurBlesseTour?: number;
   /** Main révélée par un effet (Révélation permanente…), sinon null. */
   mainRevelee: Carte[] | null;
   /**
@@ -153,6 +155,7 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
     batiments: e.batiments,
     joueurs: e.joueurs.map((j, i) => ({
       tailleMain: j.main.length, cimetiere: j.cimetiere, dollars: j.dollars, faveurs: j.faveurs,
+      ...(j.empereurBlesseTour !== undefined ? { empereurBlesseTour: j.empereurBlesseTour } : {}),
       mainRevelee: i !== moi && mainRevelee(e, i as IdJoueur) ? j.main : null,
       dosMain: j.main.map(() => divinite(i)),
     })) as [VueJoueurPublic, VueJoueurPublic],
@@ -235,7 +238,7 @@ export function etatPourIndices(v: Vue): Etat {
     productionEnAttente: v.productionEnAttente,
     pions: v.pions.map((p) => ({ ...p, empereur: p.empereur === 'inconnu' ? 'faux' : p.empereur, leurre: p.leurre === 'inconnu' ? false : p.leurre })),
     batiments: v.batiments,
-    joueurs: v.joueurs.map((j, i) => ({ main: i === v.moi ? v.main : [], cimetiere: j.cimetiere, dollars: j.dollars, faveurs: j.faveurs })) as Etat['joueurs'],
+    joueurs: v.joueurs.map((j, i) => ({ main: i === v.moi ? v.main : [], cimetiere: j.cimetiere, dollars: j.dollars, faveurs: j.faveurs, empereurBlesseTour: j.empereurBlesseTour })) as Etat['joueurs'],
     pionsDeplaces: v.pionsDeplaces, casesDetruites: v.casesDetruites, casesInfectees: v.casesInfectees, casesCendrees: v.casesCendrees ?? [], casesFleuries: v.casesFleuries ?? [], resultat: v.resultat,
     pieges: v.pieges, modificateurs: v.modificateurs, file: [], limites: {}, actifsDuTour: v.actifsDuTour ?? { pions: 0, batiments: 0 }, decision: v.decision, rails: v.rails,
     marionnettes: v.controle && v.moi !== null ? { lanceur: v.moi, tour: v.tour, fini: false } : null,

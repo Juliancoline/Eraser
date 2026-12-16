@@ -55,10 +55,10 @@ export function coutTotal(m: Modele): number {
   return (m.coutDollars || 0) + Object.values(m.coutFaveurs).reduce<number>((s, n) => s + (typeof n === 'number' ? n : 0), 0);
 }
 
-/** Divinités d'une carte : son deck et, pour une hybride, celles dont elle coûte des faveurs. */
+/** Divinités d'une carte : son deck et, pour une hybride (ou une universelle payée en faveurs), celles dont elle coûte des faveurs. */
 function famillesDe(m: Modele): FamilleFiltre[] {
-  if (m.deck === 'universelles') return ['universelles'];
-  return DECKS.filter((d) => d === m.deck || m.coutFaveurs[d] !== undefined);
+  const divinites = DECKS.filter((d) => d === m.deck || m.coutFaveurs[d] !== undefined);
+  return m.deck === 'universelles' ? ['universelles', ...divinites] : divinites;
 }
 
 const attaqueDe = (m: Modele) => (m.categorie === 'Pion' && typeof m.atk === 'number' ? m.atk : null);
@@ -520,7 +520,8 @@ function cartesFiltrees(): Modele[] {
   const mots = normaliser(ed.recherche).split(/\s+/).filter(Boolean);
   return CARTES.filter((m) => {
     if (ed.miennes && possedees(m.id) === 0 && !dansDeck(m.id)) return false;
-    if (ed.familles.size && !famillesDe(m).some((f) => ed.familles.has(f))) return false;
+    // Plusieurs divinités choisies : seulement les cartes qui les ont toutes (demande de Julian du 16/12/2026).
+    if (ed.familles.size && ![...ed.familles].every((f) => famillesDe(m).includes(f))) return false;
     if (ed.categories.size && !ed.categories.has(m.categorie)) return false;
     if (ed.raretes.size && !ed.raretes.has(m.rarete)) return false;
     if (ed.couts.size && !ed.couts.has(Math.min(COUT_MAX, coutTotal(m)))) return false;
@@ -586,7 +587,7 @@ function filtresCollection(): string {
   const bouton = (groupe: string, valeur: string, presse: boolean, classe: string, contenu: string, attributs = '') =>
     `<button type="button" class="${classe}" data-action="deck-filtre" data-groupe="${groupe}" data-valeur="${echapper(valeur)}" aria-pressed="${presse}"${attributs}>${contenu}</button>`;
   const familles = FAMILLES.map((f) => bouton('famille', f, ed.familles.has(f), 'biblio-sceau', f === 'universelles' ? 'U' : iconeDivinite(f, PARCHEMIN_CLAIR, TEINTES[f].base),
-    ` style="--teinte:${TEINTES[f].base}" aria-label="${nomFamille(f)}" data-info="${nomFamille(f)}"`)).join('');
+    ` style="--teinte:${TEINTES[f].base}" aria-label="${nomFamille(f)}" data-info="${nomFamille(f)} (plusieurs divinités : les cartes qui les ont toutes)"`)).join('');
   const categories = CATEGORIES.map((c) => bouton('categorie', c, ed.categories.has(c), 'puce', c)).join('');
   const raretes = RARETES.map((r) => bouton('rarete', r, ed.raretes.has(r), 'puce biblio-rarete', iconeRarete(r), ` aria-label="${r}" data-info="${r}"`)).join('');
   const couts = Array.from({ length: COUT_MAX + 1 }, (_, n) => bouton('cout', String(n), ed.couts.has(n), 'puce md-cout-filtre', n === COUT_MAX ? `${n}+` : String(n), ` aria-label="Coût ${n}${n === COUT_MAX ? ' ou plus' : ''}"`)).join('');

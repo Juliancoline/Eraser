@@ -432,7 +432,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : un pion ou Empereur allié gagne +1 ATK.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : un pion ou Empereur allié aléatoire gagne +1 ATK.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -708,7 +708,7 @@
     "deck": "Universelles",
     "rarete": "Commun",
     "categorie": "Pion",
-    "cout_dollars": 1,
+    "cout_dollars": 2,
     "cout_faveurs": {},
     "cout_faveurs_texte": "",
     "atk": 1,
@@ -898,5 +898,125 @@
     "statut": "Nouvelle",
     "note": "",
     "archetype": "Guerrier"
+  },
+  {
+    "id": "renanda-abordeur",
+    "nom": "Propulseur",
+    "deck": "Universelles",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 2,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "2",
+    "atk": 1,
+    "pv": 3,
+    "deplacement": "2 H",
+    "portee": "4 V",
+    "effet": "Passif : Rapide.\nPassif : après avoir attaqué, repousse sa cible de 3 cases.",
+    "types": [
+      "Canon"
+    ],
+    "archetype": "Canon",
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": null
+  },
+  {
+    "id": "renanda-belier-a-vapeur",
+    "nom": "Canon supérieur",
+    "deck": "Universelles",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 3,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "3",
+    "atk": 3,
+    "pv": 3,
+    "deplacement": "2 H",
+    "portee": "4 V",
+    "effet": "Passif : Double attaque, Hâte.",
+    "types": [
+      "Canon"
+    ],
+    "archetype": "Canon",
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 2,
+    "statut": "Complété",
+    "note": "Effet de ta feuille ; stats et nom ajoutés. Les pions Ancrés ne sont pas repoussés."
+  },
+  {
+    "id": "renanda-tourelle",
+    "nom": "Canon de guerre",
+    "deck": "Universelles",
+    "rarete": "Commun",
+    "categorie": "Pion",
+    "cout_dollars": 3,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "3",
+    "atk": 4,
+    "pv": 2,
+    "deplacement": "2 H",
+    "portee": "4 V",
+    "effet": "Passif : Explosif, Hâte.",
+    "types": [
+      "Canon"
+    ],
+    "archetype": "Canon",
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Repris",
+    "note": ""
+  },
+  {
+    "id": "universelles-chemin-de-la-victoire",
+    "nom": "Chemin de la victoire",
+    "deck": "Universelles",
+    "rarete": "Commun",
+    "categorie": "Bâtiment",
+    "cout_dollars": 1,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "",
+    "atk": null,
+    "pv": 5,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nPassif : vos pions infligent +3 dégâts aux pions bâtiments et au bâtiment de la colonne de ce bâtiment.",
+    "types": [],
+    "decks": [],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": "",
+    "archetype": null
+  },
+  {
+    "id": "universelles-dresseur-de-bete",
+    "nom": "Dresseur de bête",
+    "deck": "Universelles",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 4,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "",
+    "atk": 1,
+    "pv": 5,
+    "deplacement": "1 H V",
+    "portee": "1 H V",
+    "effet": "Passif : vos pions Bête ont +1 ATK.",
+    "types": [
+      "Humain",
+      "Colosse"
+    ],
+    "decks": [],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": "",
+    "archetype": "Colosse"
   }
 ]

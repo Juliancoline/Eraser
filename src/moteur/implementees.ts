@@ -20,6 +20,8 @@ export const BRIQUES_IMPLEMENTEES: ReadonlySet<string> = new Set([
   'tir_allie_par_dessus', 'traversable_allies', 'bonus_traverse',
   // 16/12/2026 (quatrième report) : pas de fatigue (Khim Tay), bonus d'un pion qui en traverse un autre (Porte verte).
   'sans_fatigue', 'bonus_traversant',
+  // 16/12/2026 (septième report) : ATK égale aux PV, transformation d'un Empereur (Eraserias).
+  'atk_egale_pv', 'transformer_empereur',
 ]);
 
 /** Effets spéciaux (brique « special ») qui ont leur gestionnaire dans effets.ts et partie.ts, par id de carte. */

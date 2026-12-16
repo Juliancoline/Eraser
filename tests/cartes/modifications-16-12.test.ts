@@ -76,8 +76,8 @@ describe('Pions universels du 16/12/2026 : un représentant de chaque archétype
     expect(cases(deplacementsPossibles(e, c.uid))).toEqual(['2,3', '3,2', '3,4', '4,3']);
   });
 
-  it('universelles-eclaireur (Eclaireur) : 1 PO, 1/1, Vol, 4 H V D', () => {
-    expect(modele('universelles-eclaireur')).toMatchObject({ coutDollars: 1, atk: 1, pv: 1 });
+  it('universelles-eclaireur (Eclaireur) : 2 PO (1 jusqu\'au 16/12/2026 au soir), 1/1, Vol, 4 H V D', () => {
+    expect(modele('universelles-eclaireur')).toMatchObject({ coutDollars: 2, atk: 1, pv: 1 });
     const e = positionVide('combat');
     const c = poser(e, 'universelles-eclaireur', 0, 3, 3);
     expect(c.motsCles).toEqual(['Vol']);

@@ -123,37 +123,6 @@
     ],
     "question": "« Dans un carré d'une case autour » : interprétation retenue : les 8 cases qui l'entourent, alliés comme adversaires, Empereurs compris (le texte ne dit plus « pions »). Les Empereurs doivent-ils être touchés ?"
   },
-  "renanda-tourelle": {
-    "statut": "traduite",
-    "empreinte": "2606aabb",
-    "mots_cles": [
-      "Explosif",
-      "Hâte"
-    ],
-    "capacites": []
-  },
-  "renanda-abordeur": {
-    "statut": "traduite",
-    "empreinte": "ab098511",
-    "mots_cles": [
-      "Rapide"
-    ],
-    "capacites": [
-      {
-        "declencheur": "apres_attaque",
-        "effets": [
-          {
-            "brique": "repousser",
-            "cible": {
-              "qui": "cible_attaque"
-            },
-            "cases": 3,
-            "direction": "loin_de_source"
-          }
-        ]
-      }
-    ]
-  },
   "renanda-grappin": {
     "statut": "traduite",
     "empreinte": "4fbad63e",
@@ -432,7 +401,7 @@
   },
   "renanda-batterie-cotiere": {
     "statut": "traduite",
-    "empreinte": "36723589",
+    "empreinte": "62497d98",
     "mots_cles": [],
     "capacites": [
       {
@@ -455,14 +424,14 @@
             "brique": "infliger",
             "cible": {
               "qui": "premier",
-              "objet": "pion",
+              "objet": "pion_ou_empereur",
               "camp": "adverse",
               "zone": "colonne_batiment"
             },
             "valeur": 1
           }
         ],
-        "note": "Le premier pion adverse de la colonne est le plus proche de ce bâtiment ; ce n'est pas un ciblage (Camouflage n'en protège pas)."
+        "note": "Le premier pion ou Empereur adverse de la colonne est le plus proche de ce bâtiment ; ce n'est pas un ciblage (Camouflage n'en protège pas)."
       }
     ]
   },
@@ -572,15 +541,6 @@
         ]
       }
     ]
-  },
-  "renanda-belier-a-vapeur": {
-    "statut": "traduite",
-    "empreinte": "7b973458",
-    "mots_cles": [
-      "Double attaque",
-      "Rapide"
-    ],
-    "capacites": []
   },
   "renanda-grenouille-mecanique": {
     "statut": "effet_special",
@@ -833,7 +793,7 @@
   },
   "renanda-port-franc": {
     "statut": "traduite",
-    "empreinte": "a7ac9277",
+    "empreinte": "abac1a6e",
     "mots_cles": [],
     "capacites": [
       {
@@ -853,14 +813,14 @@
         "declencheur": "aura",
         "effets": [
           {
-            "brique": "modifier_stats",
+            "brique": "donner_mot_cle",
             "cible": {
               "qui": "tous",
               "objet": "pion",
               "camp": "allie",
               "zone": "colonne_batiment"
             },
-            "deplacement": 1
+            "mot_cle": "Hâte"
           }
         ]
       }
@@ -1199,7 +1159,7 @@
   },
   "renanda-docks-avances": {
     "statut": "traduite",
-    "empreinte": "43752299",
+    "empreinte": "0d809e30",
     "mots_cles": [],
     "capacites": [
       {
@@ -1221,6 +1181,11 @@
           {
             "brique": "zone_deploiement",
             "cases": "rangee_3"
+          },
+          {
+            "brique": "zone_deploiement",
+            "cases": "rangee_6",
+            "pions": "pions_batiments"
           }
         ]
       }
@@ -1327,7 +1292,7 @@
   },
   "renanda-baie-des-epices": {
     "statut": "traduite",
-    "empreinte": "8669d7a1",
+    "empreinte": "dff875bd",
     "mots_cles": [],
     "capacites": [
       {
@@ -1346,7 +1311,9 @@
       {
         "declencheur": "actif",
         "cout": {
-          "dollars": 2
+          "faveurs": {
+            "renanda": 2
+          }
         },
         "effets": [
           {
@@ -1356,7 +1323,7 @@
               "objet": "pion",
               "camp": "allie",
               "filtre": {
-                "type": "Automate"
+                "type": "Nash Mur"
               }
             },
             "atk": 1
@@ -1407,7 +1374,7 @@
   },
   "renanda-ingenieur-en-chef": {
     "statut": "a_relire",
-    "empreinte": "e90ade12",
+    "empreinte": "e31d0653",
     "mots_cles": [],
     "capacites": [
       {
@@ -1420,7 +1387,7 @@
               "objet": "pion",
               "camp": "allie",
               "filtre": {
-                "type": "Automate"
+                "type": "Nash Mur"
               }
             },
             "atk": 1
@@ -1431,17 +1398,21 @@
         "declencheur": "actif",
         "effets": [
           {
-            "brique": "reprendre_en_main",
-            "source": "cimetiere",
-            "filtre": {
-              "categorie": "Pion",
-              "type": "Automate"
-            }
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "type": "Humain"
+              }
+            },
+            "atk": 1
           }
         ]
       }
     ],
-    "question": "« Pioche un Automate dans votre cimetière » : interprétation retenue, vous choisissez un pion Automate de votre cimetière et le reprenez en main. Les deux actifs : un seul par tour, au choix."
+    "question": "Deux actifs : un seul par tour, au choix ; les bonus d'ATK sont définitifs. Est-ce bien cela ?"
   },
   "renanda-oracle-mecanique": {
     "statut": "a_relire",
@@ -1536,9 +1507,10 @@
   },
   "renanda-vizius-dieu-serpent": {
     "statut": "a_relire",
-    "empreinte": "1b32f26b",
+    "empreinte": "ab535214",
     "mots_cles": [
-      "Double attaque"
+      "Double attaque",
+      "Hâte"
     ],
     "capacites": [
       {

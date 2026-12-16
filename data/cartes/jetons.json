@@ -19,7 +19,9 @@
       "Couvée",
       "Lila - l'enfant perdue"
     ],
-    "mots_cles": []
+    "mots_cles": [
+      "Vol"
+    ]
   },
   {
     "id": "jeton-goule",
@@ -54,7 +56,8 @@
     "portee": "1 V",
     "types": [
       "Aberration",
-      "Corrompu"
+      "Corrompu",
+      "Bélier"
     ],
     "invoque_par": [
       "Portail de Morgul"
@@ -134,8 +137,8 @@
     "deplacement": "2 V",
     "portee": "1 V",
     "types": [
-      "Arbre",
-      "Nymphee"
+      "Nymphe",
+      "Bélier"
     ],
     "mots_cles": [],
     "invoque_par": [
@@ -162,7 +165,7 @@
       "Pâturage éternel",
       "Meaver'Sal"
     ],
-    "effet": "Passif : au début de votre prochain tour, éliminez ce pion, puis invoquez gratuitement sur sa case 1 pion Khim Tay aléatoire de votre cimetière."
+    "effet": "Passif : au début de votre prochain tour, éliminez ce pion, puis ressuscitez gratuitement sur sa case 1 pion Khim Tay aléatoire de votre cimetière."
   },
   {
     "id": "jeton-colosse",

@@ -189,9 +189,11 @@ function piocheEtRessources(o: ReglesLivret): ChapitreLivret {
     blocs: [
       titre('La pioche du tour'),
       p(`Chaque tour, vous piochez ${pl(o.cartesRegardees, 'carte')} du dessus de votre deck, sans choix.`),
-      note('Avec le mot-clé <b>Voyance</b>, la carte de la pioche du tour se choisit parmi 3 cartes du dessus de votre deck, plus 1 par autre source de Voyance ; les autres vont au cimetière. Les cartes piochées par un effet sont prises sur le dessus, sans Voyance.'),
+      note(`Avec le mot-clé <b>Voyance</b>, la carte de la pioche du tour se choisit parmi ${o.voyanceDeuxCartes ? 2 : 3} cartes du dessus de votre deck, plus 1 par autre source de Voyance ; les autres vont au cimetière. Les cartes piochées par un effet sont prises sur le dessus, sans Voyance.`),
       titre('Deck vide : la fatigue'),
-      p(`Quand votre deck est vide, vous ne piochez plus. Au début de chacun de vos tours, chacun de vos Empereurs subit alors ${pl(o.fatigue, 'dégât')}.`),
+      p(o.fatigueCroissante
+        ? `Quand votre deck est vide, vous ne piochez plus. Au début de chacun de vos tours, chacun de vos pions et de vos Empereurs subit alors ${pl(o.fatigue, 'dégât')}, puis le double au tour suivant (${o.fatigue}, ${o.fatigue * 2}, ${o.fatigue * 4}, ${o.fatigue * 8}…).`
+        : `Quand votre deck est vide, vous ne piochez plus. Au début de chacun de vos tours, chacun de vos Empereurs subit alors ${pl(o.fatigue, 'dégât')}.`),
       titre('Les deux ressources'),
       tableau(['Ressource', 'Vous en gagnez', 'Elle paie'],
         ['Pièces d\'Or (PO)', `+${o.gainParTour} au début de chaque tour ; bâtiments`, 'Bâtiments, améliorations, cartes universelles'],
@@ -257,6 +259,9 @@ function deplacerEtAttaquer(o: ReglesLivret): ChapitreLivret {
   const entree = o.entreeParCaseTraversee
     ? "Cases infectées, pièges et effets « quand un pion entre sur cette case » s'appliquent à chaque case traversée pendant un déplacement. Le saut en L n'entre que sur sa case d'arrivée."
     : "Cases infectées, pièges et effets « quand un pion entre sur cette case » ne s'appliquent qu'à la case d'arrivée d'un déplacement.";
+  const arrivee = o.effetsCaseArrivee
+    ? " Un pion qui arrive en jeu (posé, invoqué, ressuscité, jeton) subit de même le piège et les effets de sa case."
+    : '';
   return {
     titre: 'Déplacer et attaquer',
     sousTitre: `Jusqu'à ${pl(o.deplacementsParTour, 'pion déplacé', 'pions déplacés')} par tour ; un pion bouge avant de frapper.`,
@@ -284,7 +289,7 @@ function deplacerEtAttaquer(o: ReglesLivret): ChapitreLivret {
         ? 'Tout pion peut attaquer un bâtiment adverse à sa portée : la rangée de bâtiments compte comme une rangée de plus, derrière la rangée 1 de chaque camp. La ligne de tir s\'arrête au premier pion rencontré, comme pour toute attaque.'
         : 'Un pion placé sur la dernière rangée du plateau, côté adverse, peut attaquer avec sa portée normale le bâtiment adverse de sa colonne, si cette portée a une direction verticale.'),
       titre('Entrer sur une case'),
-      p(entree),
+      p(entree + arrivee),
     ],
   };
 }

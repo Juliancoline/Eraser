@@ -203,7 +203,7 @@ describe('Decks construits', () => {
     poser(e, 'khim-tay-oracle-de-l-empire', 1, 5, 6); // Voyance pour le joueur 1
     e = jouer(e, { type: 'passer', joueur: 0 });
     expect(e.joueurActif).toBe(1);
-    expect(e.pioche?.cartes).toHaveLength(3);
+    expect(e.pioche?.cartes).toHaveLength(2); // Voyance : 2 cartes (16/12/2026 au soir)
     expect(e.piocheFaite).toBe(false);
     e = jouer(e, { type: 'garder_carte', joueur: 1, index: 1 });
     expect(e).toMatchObject({ pioche: null, piocheFaite: true });

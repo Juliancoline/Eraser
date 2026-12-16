@@ -424,7 +424,7 @@
   },
   "hera-cuves-de-sang": {
     "statut": "traduite",
-    "empreinte": "b350f747",
+    "empreinte": "e450b71c",
     "mots_cles": [],
     "capacites": [
       {
@@ -445,7 +445,7 @@
           {
             "brique": "modifier_stats",
             "cible": {
-              "qui": "choix",
+              "qui": "aleatoire",
               "objet": "pion_ou_empereur",
               "camp": "allie"
             },
@@ -873,5 +873,101 @@
       }
     ],
     "question": "« Vos pions Guerrier ont +1 déplacement » : interprétation retenue : tous vos pions Guerrier, celui-ci compris (il est Guerrier), et les jetons Guerrier, se déplacent d'une case de plus ; plusieurs Meneurs de troupe se cumulent. Est-ce bien cela ?"
+  },
+  "renanda-tourelle": {
+    "statut": "traduite",
+    "empreinte": "2606aabb",
+    "mots_cles": [
+      "Explosif",
+      "Hâte"
+    ],
+    "capacites": []
+  },
+  "renanda-abordeur": {
+    "statut": "traduite",
+    "empreinte": "ab098511",
+    "mots_cles": [
+      "Rapide"
+    ],
+    "capacites": [
+      {
+        "declencheur": "apres_attaque",
+        "effets": [
+          {
+            "brique": "repousser",
+            "cible": {
+              "qui": "cible_attaque"
+            },
+            "cases": 3,
+            "direction": "loin_de_source"
+          }
+        ]
+      }
+    ]
+  },
+  "renanda-belier-a-vapeur": {
+    "statut": "traduite",
+    "empreinte": "0e14f081",
+    "mots_cles": [
+      "Double attaque",
+      "Hâte"
+    ],
+    "capacites": []
+  },
+  "universelles-chemin-de-la-victoire": {
+    "statut": "a_relire",
+    "empreinte": "5671f6b9",
+    "question": "« Vos pions infligent +3 ATK au pion bâtiment et au bâtiment dans la colonne de ce bâtiment » : interprétation retenue, les attaques de vos pions font 3 dégâts de plus aux pions bâtiments adverses qui ont une case dans la colonne de ce bâtiment, et au bâtiment adverse de cette colonne. Est-ce bien cela ?",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "debut_tour",
+        "effets": [
+          {
+            "brique": "gagner",
+            "ressource": "dollars",
+            "valeur": {
+              "compteur": "niveau_batiment"
+            }
+          }
+        ]
+      },
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "bonus_degats",
+            "contre": "batiment_ou_pion_batiment",
+            "valeur": 3,
+            "pour": "allies",
+            "colonne": true
+          }
+        ]
+      }
+    ]
+  },
+  "universelles-dresseur-de-bete": {
+    "statut": "traduite",
+    "empreinte": "71c26b8c",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "type": "Bête"
+              }
+            },
+            "atk": 1
+          }
+        ]
+      }
+    ]
   }
 }

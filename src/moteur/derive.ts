@@ -58,6 +58,8 @@ export function auras(e: Etat, brique?: string): { porteur: Pion | Batiment; b: 
 function conditionAura(e: Etat, porteur: Pion | Batiment, cond: Record<string, unknown> | undefined): boolean {
   if (!cond) return true;
   if (cond.faux_empereur_elimine && !e.joueurs[porteur.proprietaire].fauxEmpereurElimine) return false;
+  // Khim Tay - la Vie et la Mort (16/12/2026) : « si votre deck est vide ».
+  if (cond.deck_vide !== undefined && ((e.construits?.piles[porteur.proprietaire].length ?? 1) === 0) !== cond.deck_vide) return false;
   const s = cond.autre_allie_stats_min as { atk?: number; pv?: number } | undefined;
   if (s && !e.pions.some((p) => p.proprietaire === porteur.proprietaire && !p.empereur && p.uid !== porteur.uid
     && p.modele !== porteur.modele && p.atk >= (s.atk ?? 0) && p.pv >= (s.pv ?? 0))) return false;
@@ -193,6 +195,9 @@ export function recalculer(e: Etat): void {
     } else if (b.brique === 'attaque_allies') {
       // Fidèle d'Héra (16/12/2026) : ses attaques peuvent viser les pions alliés, qu'elles blessent (geometrie.ts).
       for (const c of ciblesAura(e, a)) de(c.uid).modes.add('attaque_allies');
+    } else if (b.brique === 'atk_egale_pv') {
+      // Eraserias - Destructeur de planète (16/12/2026) : son ATK est égale à ses PV (plus ses bonus d'ATK).
+      for (const c of ciblesAura(e, a)) de(c.uid).modes.add('atk_egale_pv');
     } else if (b.brique === 'limiter_deplacement') {
       for (const c of ciblesAura(e, a)) { const x = de(c.uid); x.limite = Math.min(x.limite ?? Infinity, Number(b.cases)); }
     }
@@ -214,6 +219,7 @@ export function recalculer(e: Etat): void {
     p.interdits = b ? [...b.interdits] : [];
     p.modes = b ? [...b.modes] : [];
     appliquerBonusPv(p, b?.pv ?? 0, base.pvMax);
+    if (p.modes.includes('atk_egale_pv')) p.atk = Math.max(0, p.pv + (b?.atk ?? 0));
   }
   for (const bat of e.batiments) appliquerBonusPv(bat, bonus.get(bat.uid)?.pv ?? 0, bat.pvMaxBase);
 }

@@ -247,6 +247,24 @@ Ajoutés avec le cinquième report de l'atelier du 16/12/2026 (19 documents) ; t
 - `au_choix` dans un sort (Forêt : « invoquez 2 jetons Arbre, ou transformez 2 de vos jetons Arbre en jetons Dryade ») : le joueur choisit l'option en jouant le sort, puis ses briques s'appliquent.
 - Jeton Tombe : pion bâtiment (types « Pion bâtiment », « Fixe »), invoqué avec `"ou": "premieres_rangees"` ; au début du prochain tour de son joueur, `invoquer_du_cimetiere` avec `"filtre": {"categorie": "Pion", "deck": "khim_tay"}` et `"choix": "aleatoire"`. Le `deck` d'un filtre de carte s'écrit comme dans le moteur (`khim_tay`, pas « Khim Tay »).
 
+### Ajouts du 16/12/2026 (septième report)
+
+Ajoutés avec le septième report de l'atelier du 16/12/2026 (54 documents) et la demande de Julian du même soir ; testés dans `tests/cartes/modifications-16-12-7.test.ts`, `tests/mecaniques-communes.test.ts` et les fichiers de chaque deck.
+
+- « Ressuscitez » (lexique, effet `ressuscite`) : un pion invoqué depuis le cimetière par `invoquer_du_cimetiere` (Saa Vie, Tombe…) porte `ressuscite: true` ; à sa mort, il est exilé (événement d'élimination avec `exil: true`) au lieu d'aller au cimetière. Un pion joué depuis la main va toujours au cimetière.
+- Condition `ressuscite` (vrai ou faux) : le porteur est un pion ressuscité (Spectre du Vaal, 6/6 quand il est ressuscité).
+- Condition `tour_min` : la manche affichée (`tourAffiche`) est au moins N (Eraserias se transforme à la manche 15).
+- Brique `transformer_empereur` `{"en": id}` : l'Empereur (vrai ou faux) prend le modèle de la carte `en` (déplacement, portée, mots-clés, types, capacités) ; il garde ses PV, ses effets et son état du tour ; ce n'est pas une mort ; événement `transformation`. Eraserias - Créateur de monde devient Eraserias - Destructeur de planète (carte Récompense, `recompense-eraserias-destructeur-de-planete`).
+- Aura `atk_egale_pv` : l'ATK du porteur est égale à ses PV, plus ses bonus d'ATK (`derive.ts`).
+- Condition `deck_vide` : le deck du porteur est vide (Khim Tay - la Vie et la Mort : +5 ATK et +5 déplacement).
+- Aura `bonus_degats` avec `"pour": "allies"` (et `"colonne": true`) : le bonus vaut pour les attaques de tous les pions du joueur, contre une victime de la colonne du bâtiment (Chemin de la victoire ; `sourceDuBonus` de `combat.ts`).
+- `zone_deploiement` avec `"pions": "pions_batiments"` : la zone en plus ne vaut que pour les pions bâtiments (Hodora : votre 6e rangée) ; emplacement générique `rangee_N` (la N-ième rangée du camp).
+- Fatigue croissante (option `fatigueCroissante`) : au début de chacun de ses tours avec un deck vide, tous les pions et les Empereurs du joueur subissent 1 dégât, puis 2, 4, 8… (`EtatJoueur.fatigues`).
+- Effets de case à l'arrivée (option `effetsCaseArrivee`) : tout pion qui arrive en jeu (posé, invoqué, ressuscité, jeton, bac à sable) subit le piège et les effets de sa case (infectée, fleurie…), une fois les effets « à son arrivée » résolus (`Etat.arrivees`, vidé à la fin de `resoudre`). La mise en place des Empereurs n'est pas une arrivée.
+- Infection croissante (option `infectionCroissante`) : un pion qui commence son tour sur une case infectée perd 2 PV, puis 3, 4… tant qu'il y reste (`Pion.toursInfecte`, remis à zéro dès qu'il entre sur une autre case). Option `infectionCasesLibres` : une case occupée par un pion ne s'infecte pas (sauf la case du pion qui infecte, Hastur, ou du pion qui déclenche un Baril).
+- Voyance à 2 cartes (option `voyanceDeuxCartes`) : une source fait choisir parmi 2 cartes, chaque autre source 1 de plus.
+- Condition `empereur_blesse_ce_tour` (Sangsue Géante) : avec l'option `empereurBlesseManche`, les dégâts reçus pendant le tour adverse qui vient de finir comptent aussi (`empereurBlesseRecemment` d'`effets.ts`).
+
 ## Cartes Récompense et quêtes
 
 Les cartes Récompense (`data/cartes/recompenses.json`) se traduisent comme les autres, dans `data/effets/recompenses.json`. Le moteur les charge avec les cartes des decks (`MODELES`, drapeau `recompense`), mais elles ne sont dans aucun deck (`exemplaires` 0) : seule une quête les donne.

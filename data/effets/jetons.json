@@ -1,7 +1,7 @@
 {
   "jeton-tombe": {
     "statut": "a_relire",
-    "empreinte": "74bbfa27",
+    "empreinte": "7bc0d3d1",
     "mots_cles": [],
     "capacites": [
       {
@@ -22,7 +22,8 @@
             },
             "choix": "aleatoire",
             "destination": "case_de_soi",
-            "gratuit": true
+            "gratuit": true,
+            "ressusciter": true
           }
         ]
       }

@@ -181,6 +181,10 @@ export interface Pion {
   blessePar: string | null;
   /** Le joueur qui a sacrifié ce pion par la brique « sacrifier », pendant qu'il meurt (déclencheur pion_sacrifie, Tribut interdite, 16/12/2026). */
   sacrifiePar?: IdJoueur;
+  /** Ramené du cimetière par « ressuscitez » (16/12/2026) : à sa mort, il ne retourne pas au cimetière (exil). */
+  ressuscite?: boolean;
+  /** Débuts de tour passés sur une case infectée sans bouger (infection croissante, 16/12/2026) ; remis à zéro quand il se déplace. */
+  toursInfecte?: number;
   /** Attaques et déplacements gagnés ce tour par un effet (briques agir_de_nouveau et attaques_supplementaires), en plus des règles normales. */
   attaquesBonus?: number;
   deplacementsBonus?: number;
@@ -356,6 +360,8 @@ export interface EtatJoueur {
   empereurBlesseTour?: number;
   /** Un de ses Faux-Empereurs a été éliminé (condition d'aura « faux_empereur_elimine », Kysös). */
   fauxEmpereurElimine?: boolean;
+  /** Tours de fatigue déjà subis (fatigue croissante, 16/12/2026 : 1, puis 2, 4, 8…). */
+  fatigues?: number;
 }
 
 /**
@@ -404,6 +410,16 @@ export interface OptionsRegles {
    * piochée, et les autres cartes passent sous le deck.
    */
   voyanceCimetiere?: boolean;
+  /**
+   * Voyance à 2 cartes (note de Julian du 16/12/2026, onglet « Mots-clés et effets ») : une source de Voyance fait
+   * choisir la carte du tour parmi 2 cartes (et non plus 3), chaque autre source 1 de plus. Absent des parties d'avant.
+   */
+  voyanceDeuxCartes?: boolean;
+  /**
+   * « Un de vos Empereurs a subi des dégâts ce tour » (Sangsue Géante) compte aussi les dégâts du tour adverse qui
+   * vient de finir (note de Julian du 16/12/2026). Absent des parties d'avant : seulement le tour en cours.
+   */
+  empereurBlesseManche?: boolean;
   /** Cartes piochées à la pioche du tour (1) ; Voyance en fait regarder davantage (voir cartesAPiocher). */
   cartesRegardees: number;
   rangeesDeploiement: number;
@@ -525,6 +541,29 @@ export interface OptionsRegles {
   faveurDiviniteParTour: number;
   /** Dégâts infligés à chacun de ses Empereurs au début de son tour quand son deck est vide (0 = pas de fatigue). */
   fatigue: number;
+  /**
+   * Fatigue croissante (demande de Julian du 16/12/2026) : la fatigue touche tous ses pions et ses Empereurs, et ses
+   * dégâts doublent à chaque tour de fatigue (1, puis 2, 4, 8, 16…). Absent des parties d'avant : seulement les
+   * Empereurs, toujours les mêmes dégâts.
+   */
+  fatigueCroissante?: boolean;
+  /**
+   * Effets de case à l'arrivée (demande de Julian du 16/12/2026) : un pion qui apparaît (posé, invoqué, ressuscité,
+   * copié, jeton) subit sur sa case ce qu'y subit un pion qui y entre : piège, case infectée, case fleurie, effets
+   * « quand il entre sur une case ». Absent des parties d'avant : rien à l'arrivée.
+   */
+  effetsCaseArrivee?: boolean;
+  /**
+   * Infection croissante (note de Julian du 16/12/2026, onglet « Mots-clés et effets ») : un pion qui reste sur une case
+   * infectée perd au début du tour de son joueur 2 PV, puis 3, 4, 5… ; se déplacer remet le compte à zéro. Absent des
+   * parties d'avant : 1 PV à chaque début de tour.
+   */
+  infectionCroissante?: boolean;
+  /**
+   * Infection sur cases libres (même note) : un effet ne peut pas infecter une case occupée par un pion, allié ou adverse
+   * (sauf la case du pion qui produit l'effet : Hastur, et le piège Baril sous sa victime). Absent des parties d'avant.
+   */
+  infectionCasesLibres?: boolean;
 }
 
 /** Avancement d'une quête dans une partie (son modèle est dans src/moteur/quetes.ts). */
@@ -606,6 +645,8 @@ export interface Etat {
    * Toujours vide entre deux actions.
    */
   degatsATraiter?: { victime: string; source: string; montant?: number }[];
+  /** Pions arrivés en jeu dont les effets de case restent à appliquer (option effetsCaseArrivee) ; vide entre deux actions. */
+  arrivees?: string[];
   /** Les capacités « à la fin du tour » sont en cours de résolution (un choix peut les suspendre) ; le tour finit ensuite. */
   finTourEnCours?: boolean;
   /** Empereurs dont l'identité a été révélée à l'adversaire (Vérité nue). */
@@ -714,7 +755,7 @@ export type Evenement =
   | { type: 'controle'; joueur: IdJoueur; tour: number }
   | { type: 'eveil'; batiment: string; pion: string }
   | { type: 'degats'; victime: string; montant: number; source: string; raison: 'attaque' | 'explosion' | 'riposte' | 'effet' | 'piege' | 'infection' | 'fatigue' | 'poussee'; annule?: 'Bouclier' | 'Immunité'; reduit?: 'Blindé'; redirige?: string }
-  | { type: 'elimination'; victime: string; modele: string; proprietaire: IdJoueur; batiment?: boolean }
+  | { type: 'elimination'; victime: string; modele: string; proprietaire: IdJoueur; batiment?: boolean; exil?: boolean }
   | { type: 'defausse'; joueur: IdJoueur; cartes: Carte[]; depuis?: 'deck' }
   /** Mode « un deck par joueur » : main de départ distribuée, puis mulligan (cartes rendues et reçues). */
   | { type: 'main_depart'; joueur: IdJoueur; cartes: Carte[] }

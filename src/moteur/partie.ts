@@ -258,6 +258,8 @@ function placerEmpereurs(e: Etat, j: IdJoueur, vrai: Case, faux: Case | undefine
   const places: { c: Case; genre: 'vrai' | 'faux' }[] = seul ? [{ c: vrai, genre: 'vrai' }] : [{ c: vrai, genre: 'vrai' }, { c: faux!, genre: 'faux' }];
   places.sort((a, b) => a.c.y - b.c.y || a.c.x - b.c.x);
   for (const p of places) pionEmpereur(e, j, p.c, p.genre);
+  // La mise en place n'est pas une arrivée en jeu : leur case ne leur fait rien (Hastur n'infecte pas sa case de départ).
+  delete e.arrivees;
   e.empereursPlaces[j] = true;
   const evenements: Evenement[] = [{ type: 'empereurs_places', joueur: j }];
   if (!e.empereursPlaces[adversaire(j)]) e.joueurActif = adversaire(j);
@@ -293,7 +295,9 @@ export function sourcesVoyance(e: Pick<Etat, 'pions' | 'batiments'>, j: IdJoueur
  */
 export function cartesAPiocher(e: Pick<Etat, 'pions' | 'batiments' | 'options'>, j: IdJoueur): number {
   const n = sourcesVoyance(e, j);
-  return e.options.cartesRegardees + (n > 0 ? n + 1 : 0);
+  // Voyance à 2 cartes (note de Julian du 16/12/2026) : une source fait choisir parmi 2 cartes, chaque autre source 1 de
+  // plus ; avant, parmi 3.
+  return e.options.cartesRegardees + (n > 0 ? n + (e.options.voyanceDeuxCartes ? 0 : 1) : 0);
 }
 
 // ---------------------------------------------------------------- main de départ
@@ -436,8 +440,13 @@ function debutTourDeck(e: Etat, j: IdJoueur): Evenement[] {
   // Aura sans_fatigue (Khim Tay - la Vie et la Mort, 16/12/2026) : son joueur ne subit pas la fatigue.
   const sansFatigue = auras(e, 'sans_fatigue').some((a) => a.porteur.proprietaire === j);
   if (c.piles[j].length === 0 && e.options.fatigue > 0 && !sansFatigue) {
-    for (const p of e.pions.filter((x) => x.empereur && x.proprietaire === j)) {
-      evenements.push(infliger(e, { victime: p, montant: e.options.fatigue, source: 'fatigue', raison: 'fatigue' }));
+    // Fatigue croissante (16/12/2026) : tous ses pions et ses Empereurs, 1 dégât puis 2, 4, 8… à chaque tour de fatigue.
+    const croissante = !!e.options.fatigueCroissante;
+    const n = e.joueurs[j].fatigues ?? 0;
+    const montant = croissante ? e.options.fatigue * 2 ** Math.min(n, 30) : e.options.fatigue;
+    if (croissante) e.joueurs[j].fatigues = n + 1;
+    for (const p of e.pions.filter((x) => x.proprietaire === j && (croissante || x.empereur))) {
+      evenements.push(infliger(e, { victime: p, montant, source: 'fatigue', raison: 'fatigue' }));
     }
   }
   evenements.push(...casesAuDebutDuTour(e, j));
@@ -463,8 +472,13 @@ function casesAuDebutDuTour(e: Etat, j: IdJoueur): Evenement[] {
   const sur = (p: Pion, liste: Case[]) => casesDu(p).some((c) => liste.some((z) => memeCase(z, c)));
   for (const p of e.pions.filter((x) => x.proprietaire === j)) {
     if (p.pv <= 0) continue;
-    if (sur(p, e.casesInfectees) && !p.types.includes('Corrompu') && !immunise(e, p, 'infection')) {
-      evenements.push(infliger(e, { victime: p, montant: valeurEffet('case-infectee', 'degats', 1), source: 'infection', raison: 'infection' }));
+    if (!sur(p, e.casesInfectees)) delete p.toursInfecte;
+    else if (!p.types.includes('Corrompu') && !immunise(e, p, 'infection')) {
+      // Infection croissante (16/12/2026) : 2 PV au premier début de tour passé sur la case, puis 3, 4, 5…
+      const n = (p.toursInfecte ?? 0) + 1;
+      if (e.options.infectionCroissante) p.toursInfecte = n;
+      const base = valeurEffet('case-infectee', 'degats', 1);
+      evenements.push(infliger(e, { victime: p, montant: e.options.infectionCroissante ? base + n : base, source: 'infection', raison: 'infection' }));
     }
     if (p.pv > 0 && sur(p, e.casesFleuries ?? [])) soignerObjet(e, p, valeurEffet('case-fleurie', 'soin', 1), evenements);
   }
@@ -628,7 +642,12 @@ export function casesDePose(e: Etat, j: IdJoueur, m: Modele): Case[] {
     if (o.proprietaire !== j) continue;
     for (const cap of capacitesDe(e, o)) {
       if (cap.declencheur !== 'aura') continue;
-      for (const b of cap.effets) if (b.brique === 'zone_deploiement' && b.pour !== 'soi') supplementaires.push(`${b.cases}:${o.uid}`);
+      for (const b of cap.effets) {
+        if (b.brique !== 'zone_deploiement' || b.pour === 'soi') continue;
+        // Hodora (16/12/2026) : « votre 6e rangée pour vos pions bâtiments ».
+        if (b.pions === 'pions_batiments' && !m.types.includes('Pion bâtiment')) continue;
+        supplementaires.push(`${b.cases}:${o.uid}`);
+      }
     }
   }
   const libre = (x: number, y: number) => casesDu({ x, y, largeur: m.largeur }).every((c) => dansPlateau(e, c.x, c.y) && !pionEn(e, c.x, c.y) && !estDetruite(e, c.x, c.y));
@@ -636,7 +655,8 @@ export function casesDePose(e: Etat, j: IdJoueur, m: Modele): Case[] {
   for (const s of supplementaires) {
     const [nom, source] = s.split(':');
     if (nom === 'cases_infectees') e.casesInfectees.forEach(ajouter);
-    if (nom === 'rangee_3') for (let x = 0; x < LARGEUR; x++) ajouter({ x, y: rangeeAbsolue(e, j, 3) });
+    const rangee = /^rangee_(\d+)$/.exec(nom);
+    if (rangee) for (let x = 0; x < LARGEUR; x++) ajouter({ x, y: rangeeAbsolue(e, j, Number(rangee[1])) });
     if (nom === 'premieres_rangees') for (let r = 1; r <= rangees!; r++) for (let x = 0; x < LARGEUR; x++) ajouter({ x, y: rangeeAbsolue(e, j, r) });
     // Les 4 cases en croix autour de vos pions et de vos Empereurs (Assassin Hesh'Lir), ou de ceux d'un type (Araignée du
     // Val'Helm : « adjacent à un pion de type Araignée » ; un Empereur de ce type compte, Dirakäs).
@@ -1078,12 +1098,16 @@ function activer(e: Etat, j: IdJoueur, source: string, index: number): Evenement
 
 // ---------------------------------------------------------------- outils de test
 
-/** Pose un pion sans carte ni coût (bac à sable, simulations, tests). Le modèle est une carte, un jeton ou « empereur ». */
+/**
+ * Pose un pion sans carte ni coût (simulations, tests). Le modèle est une carte, un jeton ou « empereur ». Une mise en
+ * place, pas une arrivée : sa case ne lui fait rien (le bac à sable passe par ses propres ordres).
+ */
 export function poserPion(e: Etat, idModele: string, joueur: IdJoueur, c: Case, empereur: 'vrai' | 'faux' | null = null): Pion {
   let p: Pion;
   if (idModele === 'empereur') p = pionEmpereur(e, joueur, c, empereur ?? 'faux');
   else if (JETONS.has(idModele)) p = creerPion(e, pionDepuisJeton(JETONS.get(idModele)!, joueur, c));
   else p = creerPion(e, pionDepuisModele(modele(idModele), joueur, c, null));
+  if (e.arrivees) { e.arrivees = e.arrivees.filter((u) => u !== p.uid); if (!e.arrivees.length) delete e.arrivees; }
   recalculer(e);
   return p;
 }

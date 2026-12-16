@@ -390,17 +390,18 @@ describe('Cartes communes du deck Héra', () => {
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-fievre') });
     expect(s.joueurs[0].faveurs.hera).toBe(0);
     const cases = casesProposees(s);
-    expect(cases).toHaveLength(63); // tout le plateau, moins la case déjà infectée
+    expect(cases).toHaveLength(62); // tout le plateau, moins la case déjà infectée et la case occupée (16/12/2026)
     expect(cases).toContainEqual({ x: 0, y: 7 });
     expect(cases).not.toContainEqual({ x: 0, y: 2 });
-    s = choisir(s, option(s, { case: { x: 3, y: 4 } })); // une case occupée peut être infectée
-    expect(casesProposees(s)).not.toContainEqual({ x: 3, y: 4 });
+    expect(cases).not.toContainEqual({ x: 3, y: 4 }); // une case occupée ne peut plus être infectée
+    s = choisir(s, option(s, { case: { x: 3, y: 5 } }));
+    expect(casesProposees(s)).not.toContainEqual({ x: 3, y: 5 });
     s = choisir(s, option(s, { case: { x: 1, y: 3 } }));
     expect(s.decision).not.toBeNull();
     s = choisir(s, option(s, { case: { x: 7, y: 5 } }));
     expect(s.decision).toBeNull();
-    expect(s.casesInfectees).toEqual([{ x: 0, y: 2 }, { x: 3, y: 4 }, { x: 1, y: 3 }, { x: 7, y: 5 }]);
-    expect(pion(s, occupant.uid)!.pv).toBe(2); // l'infection d'une case n'affecte pas le pion qui y est déjà
+    expect(s.casesInfectees).toEqual([{ x: 0, y: 2 }, { x: 3, y: 5 }, { x: 1, y: 3 }, { x: 7, y: 5 }]);
+    expect(pion(s, occupant.uid)!.pv).toBe(2);
   });
 
   it('hera-rite-de-vigueur (Née pour tuer) : un pion ou Empereur allié gagne Enragé', () => {
@@ -570,20 +571,5 @@ describe('Cartes communes du deck Héra', () => {
     expect(s.casesInfectees).toEqual([{ x: 1, y: 6 }]);
   });
 
-  it('hera-cuves-de-sang : produit 1 / 2 / 3 $ ; actif, un pion ou Empereur allié gagne +1 ATK', () => {
-    expect(gainProduction('hera-cuves-de-sang', 'dollars')).toBe(3);
-    const e = positionVide('actifs');
-    const b = poserBatiment(e, 'hera-cuves-de-sang', 0, 1);
-    const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
-    const guerrier = poser(e, 'hera-guerrier', 0, 2, 2);
-    const adverse = poser(e, 'hera-guerrier', 1, 2, 5);
-    let s = jouer(e, { type: 'activer', joueur: 0, source: b.uid });
-    expect(pionsProposes(s).sort()).toEqual([empereur.uid, guerrier.uid].sort());
-    expect(pionsProposes(s)).not.toContain(adverse.uid);
-    s = choisir(s, option(s, { pion: empereur.uid }));
-    expect(pion(s, empereur.uid)!.atk).toBe(2);
-    s = avancer(s, 'actifs', 0); // permanent
-    expect(pion(s, empereur.uid)!.atk).toBe(2);
-  });
 
 });

@@ -85,7 +85,7 @@
   },
   {
     "id": "renanda-mecanicienne-de-bord",
-    "nom": "Piston sur patte",
+    "nom": "Méduse de Nash",
     "deck": "Renanda",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -100,7 +100,7 @@
     "portee": "1 H V",
     "effet": "Actif : déplacez un pion ou Empereur allié de 1 case.",
     "types": [
-      "Automate",
+      "Nash Mur",
       "Eclaireur"
     ],
     "archetype": "Eclaireur",
@@ -128,7 +128,7 @@
     "portee": "L",
     "effet": "Passif : Rapide, Hâte.",
     "types": [
-      "Automate",
+      "Nash Mur",
       "Assassin"
     ],
     "archetype": "Assassin",
@@ -141,7 +141,7 @@
   },
   {
     "id": "renanda-bombe-vivante",
-    "nom": "Bombe vivante",
+    "nom": "Aileron du Léviathan",
     "deck": "Renanda",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -156,7 +156,7 @@
     "portee": "1 H V",
     "effet": "Passif : à sa mort, infligez 2 dégâts à chaque pion ou Empereur des 8 cases qui entourent ce pion.\nActif : sacrifiez ce pion.",
     "types": [
-      "Automate",
+      "Bête",
       "Eclaireur"
     ],
     "archetype": "Eclaireur",
@@ -168,64 +168,8 @@
     "note": ""
   },
   {
-    "id": "renanda-tourelle",
-    "nom": "Canon de guerre",
-    "deck": "Renanda",
-    "rarete": "Commun",
-    "categorie": "Pion",
-    "cout_dollars": 0,
-    "cout_faveurs": {
-      "renanda": 3
-    },
-    "cout_faveurs_texte": "3",
-    "atk": 4,
-    "pv": 2,
-    "deplacement": "2 H",
-    "portee": "4 V",
-    "effet": "Passif : Explosif, Hâte.",
-    "types": [
-      "Automate",
-      "Canon"
-    ],
-    "archetype": "Canon",
-    "decks": [
-      "Renanda"
-    ],
-    "exemplaires": 3,
-    "statut": "Repris",
-    "note": ""
-  },
-  {
-    "id": "renanda-abordeur",
-    "nom": "Propulseur",
-    "deck": "Renanda",
-    "rarete": "Commun",
-    "categorie": "Pion",
-    "cout_dollars": 0,
-    "cout_faveurs": {
-      "renanda": 2
-    },
-    "cout_faveurs_texte": "2",
-    "atk": 1,
-    "pv": 3,
-    "deplacement": "2 H",
-    "portee": "4 V",
-    "effet": "Passif : Rapide.\nPassif : après avoir attaqué, repousse sa cible de 3 cases.",
-    "types": [
-      "Automate",
-      "Canon"
-    ],
-    "archetype": "Canon",
-    "decks": [
-      "Renanda"
-    ],
-    "exemplaires": 3,
-    "statut": "Nouveau",
-    "note": null
-  },
-  {
     "id": "renanda-grappin",
-    "nom": "Sirène de l'Océan Nash",
+    "nom": "Sirène de Nash",
     "deck": "Renanda",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -240,7 +184,7 @@
     "portee": "2-4 H V",
     "effet": "Passif : Magnétique, Bouclier.\nPassif : après avoir attaqué, attire sa cible jusqu'à lui.",
     "types": [
-      "Sirène",
+      "Nash Mur",
       "Archée"
     ],
     "archetype": "Archée",
@@ -484,7 +428,7 @@
   },
   {
     "id": "renanda-treuil-du-port",
-    "nom": "Kraken",
+    "nom": "Mer des naufragés",
     "deck": "Renanda",
     "rarete": "Commun",
     "categorie": "Bâtiment",
@@ -518,7 +462,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : infligez 1 dégât au premier pion adverse de la colonne de ce bâtiment.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : infligez 1 dégât au premier pion ou Empereur adverse de la colonne de ce bâtiment.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -600,36 +544,8 @@
     "note": null
   },
   {
-    "id": "renanda-belier-a-vapeur",
-    "nom": "Canon supérieur",
-    "deck": "Renanda",
-    "rarete": "Rare",
-    "categorie": "Pion",
-    "cout_dollars": 0,
-    "cout_faveurs": {
-      "renanda": 3
-    },
-    "cout_faveurs_texte": "3",
-    "atk": 3,
-    "pv": 3,
-    "deplacement": "2 H",
-    "portee": "4 V",
-    "effet": "Passif : Double attaque, Rapide.",
-    "types": [
-      "Automate",
-      "Canon"
-    ],
-    "archetype": "Canon",
-    "decks": [
-      "Renanda"
-    ],
-    "exemplaires": 2,
-    "statut": "Complété",
-    "note": "Effet de ta feuille ; stats et nom ajoutés. Les pions Ancrés ne sont pas repoussés."
-  },
-  {
     "id": "renanda-grenouille-mecanique",
-    "nom": "Homme de fer",
+    "nom": "Zam Man - l'Hypocrisie",
     "deck": "Renanda",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -644,7 +560,8 @@
     "portee": "L",
     "effet": "Passif : après avoir attaqué, téléporte sa cible sur la case symétrique, de l'autre côté de ce pion. Si un pion s'y trouve, ils échangent leurs places ; si cette case est hors du plateau, sa cible échange sa place avec ce pion.",
     "types": [
-      "Automate",
+      "Demi-dieu",
+      "Nash Mur",
       "Assassin"
     ],
     "archetype": "Assassin",
@@ -666,7 +583,7 @@
       "renanda": 4
     },
     "cout_faveurs_texte": "4",
-    "atk": 4,
+    "atk": 3,
     "pv": 3,
     "deplacement": "4 H V D",
     "portee": "1 H V",
@@ -946,7 +863,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nPassif : vos pions de la colonne de ce bâtiment ont +1 déplacement.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nPassif : vos pions de la colonne de ce bâtiment ont Hâte.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1129,7 +1046,7 @@
   },
   {
     "id": "renanda-archiviste-chrono",
-    "nom": "Gouffre de la mer",
+    "nom": "Siphon des abysses",
     "deck": "Renanda",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1305,7 +1222,7 @@
     "pv": 15,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nPassif : votre 3e rangée est aussi une zone de déploiement pour vos pions.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nPassif : votre 3e rangée est aussi une zone de déploiement pour vos pions, et votre 6e rangée pour vos pions bâtiments.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1342,7 +1259,7 @@
   },
   {
     "id": "renanda-assassin-hesh-lir",
-    "nom": "Fantassin des airs",
+    "nom": "Assassin Nash",
     "deck": "Renanda",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -1357,7 +1274,7 @@
     "portee": "L",
     "effet": "Passif : Enragé.\nPassif : peut être déployé sur une case adjacente à un pion ou Empereur allié.",
     "types": [
-      "Hesh'Lir",
+      "Nash Mur",
       "Assassin"
     ],
     "archetype": "Assassin",
@@ -1398,7 +1315,7 @@
   },
   {
     "id": "renanda-baie-des-epices",
-    "nom": "Laboratoire Desäng",
+    "nom": "Océan Nash",
     "deck": "Renanda",
     "rarete": "Commun",
     "categorie": "Bâtiment",
@@ -1409,7 +1326,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : payez 2 PO pour que vos pions Automate gagnent +1 ATK.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : payez 2 faveurs Renanda pour que vos pions Nash Mur gagnent +1 ATK.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1474,26 +1391,25 @@
   },
   {
     "id": "renanda-ingenieur-en-chef",
-    "nom": "Ingénieur en chef",
+    "nom": "Qhaaris - L'harmonie",
     "deck": "Renanda",
-    "rarete": "Commun",
+    "rarete": "Rare",
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
       "renanda": 5
     },
     "cout_faveurs_texte": "",
-    "atk": 5,
+    "atk": 4,
     "pv": 4,
-    "deplacement": "2 H V",
-    "portee": "1 H V",
-    "effet": "Actif : vos pions Automate gagnent +1 ATK.\nActif : reprenez en main 1 Automate de votre cimetière.",
+    "deplacement": "1 H V",
+    "portee": "3 H V D",
+    "effet": "Actif : vos pions Nash Mur gagnent +1 ATK.\nActif : vos pions Humain gagnent +1 ATK.",
     "types": [
-      "Humain",
-      "Automate",
-      "Guerrier"
+      "Dieu",
+      "Occultiste"
     ],
-    "archetype": "Guerrier",
+    "archetype": "Occultiste",
     "decks": [
       "Renanda"
     ],
@@ -1503,7 +1419,7 @@
   },
   {
     "id": "renanda-oracle-mecanique",
-    "nom": "Oracle mécanique",
+    "nom": "Filia Arfirus",
     "deck": "Renanda",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -1518,7 +1434,7 @@
     "portee": "L",
     "effet": "Passif : Voyance, Bouclier.\nActif : téléportez un pion ou Empereur sur la case qu'il occupait avant son dernier déplacement.",
     "types": [
-      "Automate",
+      "Nash Mur",
       "Assassin"
     ],
     "archetype": "Assassin",
@@ -1531,7 +1447,7 @@
   },
   {
     "id": "renanda-prototype-n-14",
-    "nom": "Prototype n° 14",
+    "nom": "Echo des abysses",
     "deck": "Renanda",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -1546,10 +1462,11 @@
     "portee": 0,
     "effet": "Passif : à la fin de votre tour, ce pion gagne 1 charge.\nActif : infligez 1 dégât par charge à un pion adverse adjacent, puis sacrifiez ce pion.",
     "types": [
-      "Automate",
-      "Bombe"
+      "Pion bâtiment",
+      "Bête",
+      "Fixe"
     ],
-    "archetype": "Bombe",
+    "archetype": "Fixe",
     "decks": [
       "Renanda"
     ],
@@ -1559,7 +1476,7 @@
   },
   {
     "id": "renanda-tamponneuse",
-    "nom": "Tamponneuse",
+    "nom": "Tentacules du Kraken",
     "deck": "Renanda",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -1574,7 +1491,8 @@
     "portee": "1 H V",
     "effet": "Passif : Vol, Rapide, Bouclier.\nActif : repoussez tous les pions adjacents de 2 cases.",
     "types": [
-      "Automate",
+      "Nash Mur",
+      "Bête",
       "Eclaireur"
     ],
     "archetype": "Eclaireur",
@@ -1600,7 +1518,7 @@
     "pv": 4,
     "deplacement": "4 H V D",
     "portee": "1 H V",
-    "effet": "Passif : Double attaque.\nPassif : après avoir attaqué, repousse sa cible de 3 cases, puis avance de 3 cases vers elle.",
+    "effet": "Passif : Double attaque, Hâte.\nPassif : après avoir attaqué, repousse sa cible de 3 cases, puis avance de 3 cases vers elle.",
     "types": [
       "Titan",
       "Eclaireur"

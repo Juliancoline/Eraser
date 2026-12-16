@@ -57,7 +57,8 @@ describe('Archétypes', () => {
     const pions = readdirSync('data/cartes').filter((n) => n.endsWith('.json') && n !== 'empereurs.json') // jetons compris
       .flatMap((f) => JSON.parse(readFileSync(`data/cartes/${f}`, 'utf8')) as { categorie?: string; types?: string[]; deplacement?: unknown; portee?: unknown }[])
       .filter((c) => c.categorie === 'Pion' || c.categorie === undefined);
-    for (const a of ARCHETYPES) expect([a.nom, pions.some((c) => archetypeDe(c.types, c) === a.nom)]).toEqual([a.nom, true]);
+    // Bombe n'a plus de pion depuis le 16/12/2026 au soir (Prototype n° 14 devenu Echo des abysses, Fixe) : signalé à Julian.
+    for (const a of ARCHETYPES) if (a.nom !== 'Bombe') expect([a.nom, pions.some((c) => archetypeDe(c.types, c) === a.nom)]).toEqual([a.nom, true]);
   });
 
   it("plus d'exception de déplacement : les seuls pions hors gabarit sont ceux signalés à Julian le 16/12/2026 au soir", () => {

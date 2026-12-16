@@ -333,10 +333,17 @@ function trier(liste: Carte[]): Carte[] {
   return [...liste].sort((a, b) => cle[filtres.tri](a, b) || parDefaut(a, b));
 }
 
+/** Les decks d'une carte : le sien et ceux dont elle coûte des faveurs (une hybride, une universelle payée en faveurs). */
+function famillesCarte(c: Carte): string[] {
+  const couts = (c.cout_faveurs ?? {}) as Record<string, unknown>;
+  return [c._famille, ...FAVEURS.map((d) => d.famille).filter((f) => f !== c._famille && couts[f] !== undefined)];
+}
+
 function retenue(c: Carte): boolean {
   if (filtres.seulementModifiees && !modifs.has(c.id)) return false;
   if (filtres.aRevoir && !raisonsRevoir(c.id).length) return false;
-  if (filtres.deck.size && !filtres.deck.has(c._famille)) return false;
+  // Plusieurs decks choisis : seulement les cartes qui les ont tous (deck de la carte ou faveurs de son coût), comme dans le jeu.
+  if (filtres.deck.size && ![...filtres.deck].every((f) => famillesCarte(c).includes(f))) return false;
   if (filtres.rarete.size && !filtres.rarete.has(c.rarete)) return false;
   if (filtres.categorie.size && !filtres.categorie.has(c.categorie) && !(c._recompense && filtres.categorie.has('Récompense'))) return false;
   // Jetons et Empereurs ne se paient pas : un filtre de coût les écarte.

@@ -18,7 +18,7 @@ import { bataille } from '../src/simulation/armees.ts';
 import { DECKS } from '../src/moteur/types.ts';
 import type { Brique, Capacite, Deck, Etat, MotCle, Pion } from '../src/moteur/types.ts';
 import {
-  appliquerEffets, choisir, donnerCapacite, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide, TEMOIN,
+  appliquerEffets, choisir, donnerCapacite, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide, TEMOIN,
 } from './aide.ts';
 
 const SOLDAT = 'universelles-mercenaire'; // la carte du Mercenaire, aucun effet
@@ -1115,7 +1115,7 @@ describe('Case fleurie, et infection au début du tour (15/12/2026)', () => {
     expect(pion(r, p.uid)!.pv).toBe(4);
   });
 
-  it("un pion non Corrompu qui commence son tour sur une case infectée perd 1 PV, et n'y est pas soigné", () => {
+  it("un pion non Corrompu qui commence son tour sur une case infectée perd des PV (2 au premier tour depuis le 16/12/2026), et n'y est pas soigné", () => {
     const e = positionVide('jeu');
     const p = poser(e, TEMOIN, 0, 3, 1);
     fixerStats(e, p, { pv: 5 });
@@ -1126,12 +1126,82 @@ describe('Case fleurie, et infection au début du tour (15/12/2026)', () => {
     const bonus = appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: { qui: 'tous', objet: 'pion', camp: 'allie' }, atk: 1, pv: 2 }]).etat;
     expect(pion(bonus, p.uid)).toMatchObject({ pv: 3, atk: 3 }); // l'ATK, oui ; les PV, non
     const r = finirTour(finirTour(e));
-    expect(pion(r, p.uid)!.pv).toBe(2);
+    expect(pion(r, p.uid)!.pv).toBe(1);
     // Un Corrompu n'en souffre pas.
     const c = structuredClone(e);
     pion(c, p.uid)!.base.types = ['Corrompu'];
     recalculer(c);
     expect(pion(finirTour(finirTour(c)), p.uid)!.pv).toBe(3);
+  });
+});
+
+describe('Infection croissante et cases occupées (note de Julian du 16/12/2026)', () => {
+  it('un pion qui reste sur une case infectée perd 2, puis 3, 4 PV ; se déplacer remet le compte à zéro', () => {
+    let e = positionVide('jeu');
+    const p = poser(e, TEMOIN, 0, 3, 2);
+    fixerStats(e, p, { pv: 30 });
+    e.casesInfectees = [{ x: 3, y: 2 }, { x: 3, y: 3 }];
+    const pertes: number[] = [];
+    for (let n = 0; n < 3; n++) {
+      const avant = pion(e, p.uid)!.pv;
+      e = finirTour(finirTour(e));
+      pertes.push(avant - pion(e, p.uid)!.pv);
+    }
+    expect(pertes).toEqual([2, 3, 4]);
+    // Il sort puis revient sur une case infectée : 1 PV en y entrant, et le compte repart à 2.
+    e.phase = 'combat';
+    e = jouer(e, { type: 'deplacer', joueur: 0, pion: p.uid, vers: { x: 3, y: 3 } });
+    expect(pion(e, p.uid)!.pv).toBe(30 - 9 - 1);
+    e = finirTour(finirTour(e));
+    expect(pion(e, p.uid)!.pv).toBe(30 - 9 - 1 - 2);
+    // Partie d'avant la règle : 1 PV à chaque tour.
+    let f = positionVide('jeu', { infectionCroissante: false });
+    const q = poser(f, TEMOIN, 0, 3, 2);
+    fixerStats(f, q, { pv: 30 });
+    f.casesInfectees = [{ x: 3, y: 2 }];
+    f = finirTour(finirTour(finirTour(finirTour(f))));
+    expect(pion(f, q.uid)!.pv).toBe(28);
+  });
+
+  it("une case occupée par un pion, allié ou adverse, ne peut pas être infectée (sauf la sienne par Hastur ou le piège Baril)", () => {
+    const e = positionVide('jeu');
+    poser(e, TEMOIN, 0, 3, 2);
+    poser(e, TEMOIN, 1, 4, 5);
+    const f = appliquerEffets(e, 0, [{ brique: 'infecter', cases: { qui: 'tous', objet: 'case', zone: 'plateau' } } as unknown as Brique]).etat;
+    expect(f.casesInfectees).toHaveLength(62);
+    expect(f.casesInfectees).not.toContainEqual({ x: 3, y: 2 });
+    expect(f.casesInfectees).not.toContainEqual({ x: 4, y: 5 });
+    // Partie d'avant la règle : toutes les cases.
+    const g = appliquerEffets(positionVide('jeu', { infectionCasesLibres: false }), 0, [{ brique: 'infecter', cases: { qui: 'tous', objet: 'case', zone: 'plateau' } } as unknown as Brique]).etat;
+    expect(g.casesInfectees).toHaveLength(64);
+  });
+});
+
+describe('Effets de case à l\'arrivée (demande de Julian du 16/12/2026)', () => {
+  it('un pion posé ou invoqué sur un piège le déclenche, et subit sa case infectée ou fleurie', () => {
+    // Un pion joué depuis la main sur un piège Bombe adverse.
+    let e = positionVide('jeu');
+    e.pieges.push({ uid: 'g1', proprietaire: 1, x: 2, y: 1, type: 'bombe', source: 'test' });
+    e.casesInfectees = [{ x: 4, y: 1 }];
+    const uid = donnerCarte(e, 0, 'universelles-mercenaire');
+    e.joueurs[0].dollars = 10;
+    e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 2, y: 1 } });
+    // Le Mercenaire (3 PV) meurt de la Bombe (3 dégâts) dès son arrivée.
+    expect(e.pions.find((p) => p.modele === 'universelles-mercenaire')).toBeUndefined();
+    expect(e.joueurs[0].cimetiere.map((c) => c.uid)).toContain(uid);
+    expect(e.pieges).toEqual([]);
+    // Un jeton qui apparaît sur une case infectée (bac à sable) : 1 PV ; sur une case fleurie, soigné.
+    e.options.bacASable = true;
+    e = jouer(e, { type: 'bac_a_sable', joueur: 0, ordre: { op: 'poser', modele: 'jeton-milicien', pour: 0, case: { x: 4, y: 1 } } });
+    const a = e.pions.find((p) => p.x === 4 && p.y === 1)!;
+    expect(a.pv).toBe(a.base.pvMax - 1);
+    // Partie d'avant la règle : rien à l'arrivée.
+    let f = positionVide('jeu', { effetsCaseArrivee: false });
+    f.pieges.push({ uid: 'g1', proprietaire: 1, x: 2, y: 1, type: 'bombe', source: 'test' });
+    const u2 = donnerCarte(f, 0, 'universelles-mercenaire');
+    f.joueurs[0].dollars = 10;
+    f = jouer(f, { type: 'jouer_carte', joueur: 0, carte: u2, case: { x: 2, y: 1 } });
+    expect(f.pieges).toHaveLength(1);
   });
 });
 

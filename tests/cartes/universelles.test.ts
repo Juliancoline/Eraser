@@ -277,7 +277,7 @@ describe('Cartes universelles', () => {
     expect(e.joueurs[0].main.at(-1)).toEqual(dessus);
   });
 
-  it('hera-cuves-de-sang (Ecole de Guerre, universelle) : produit 1 / 2 / 3 PO ; actif, un pion ou Empereur allié gagne +1 ATK', () => {
+  it('hera-cuves-de-sang (École de Guerre, universelle) : produit 1 / 2 / 3 PO ; actif, un pion ou Empereur allié aléatoire gagne +1 ATK', () => {
     expect(modele('hera-cuves-de-sang')).toMatchObject({ deck: 'universelles', coutDollars: 1 });
     let e = positionVide('actifs');
     e.joueurActif = 1;
@@ -286,18 +286,24 @@ describe('Cartes universelles', () => {
     e = passerJusqua(e, 'actifs', 0);
     expect(e.joueurs[0].dollars).toBe(1 + 2);
     const ecole = e.batiments[0]!;
-    const emp = poser(e, 'empereur', 0, 3, 0, 'vrai');
-    const t = poser(e, TEMOIN, 0, 4, 1);
-    const ennemi = poser(e, TEMOIN, 1, 4, 6);
-    e = jouer(e, { type: 'activer', joueur: 0, source: ecole.uid });
-    const candidats = e.decision!.options.map((o) => ('pion' in o ? o.pion : null));
-    expect(candidats.sort()).toEqual([emp.uid, t.uid].sort());
-    expect(candidats).not.toContain(ennemi.uid);
-    e = jouer(e, { type: 'choisir', joueur: 0, option: option(e, { pion: emp.uid }) });
-    expect(pion(e, emp.uid)!.atk).toBe(2);
-    // Permanent.
-    e = passerJusqua(e, 'jeu', 1);
-    expect(pion(e, emp.uid)!.atk).toBe(2);
+    const touches = new Set<string>();
+    for (let hasard = 1; hasard <= 16; hasard++) {
+      let g = structuredClone(e);
+      g.hasard = hasard * 7919;
+      const emp = poser(g, 'empereur', 0, 3, 0, 'vrai');
+      const t = poser(g, TEMOIN, 0, 4, 1);
+      const ennemi = poser(g, TEMOIN, 1, 4, 6);
+      g = jouer(g, { type: 'activer', joueur: 0, source: ecole.uid });
+      expect(g.decision).toBeNull(); // aléatoire : aucun choix
+      expect(pion(g, ennemi.uid)!.atk).toBe(2);
+      const gagnant = [emp, t].find((x) => pion(g, x.uid)!.atk === x.atk + 1)!;
+      expect(gagnant).toBeDefined();
+      touches.add(gagnant === emp ? 'emp' : 't');
+      // Permanent.
+      g = passerJusqua(g, 'jeu', 1);
+      expect(pion(g, gagnant.uid)!.atk).toBe(gagnant.atk + 1);
+    }
+    expect([...touches].sort()).toEqual(['emp', 't']);
   });
 
   it('renanda-chaudiere-centrale (Port des bandits, universelle) : produit 1 / 2 / 3 PO ; actif, volez 1 PO à votre adversaire', () => {

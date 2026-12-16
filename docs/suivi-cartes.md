@@ -8,11 +8,11 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 
 | | Cartes | Implémentées | Testées | Test en attente |
 | --- | --- | --- | --- | --- |
-| Vague 1 | 146 | 146 | 146 | 0 |
+| Vague 1 | 152 | 152 | 152 | 0 |
 | Vague 2 | 74 | 74 | 74 | 0 |
 | Vague 3 | 72 | 72 | 72 | 0 |
-| Total | 292 | 292 | 292 | 0 |
-| Récompenses | 2 | 2 | 2 | 0 |
+| Total | 298 | 298 | 298 | 0 |
+| Récompenses | 3 | 3 | 3 | 0 |
 
 ## Universelles
 
@@ -24,8 +24,10 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Avant-poste | `universelles-avant-poste` | Commun | Pion | 1 | oui | testée |
 | Bandages | `universelles-bandages-de-campagne` | Commun | Sort | 1 | oui | testée |
 | Canon | `universelles-canon` | Commun | Pion | 1 | oui | testée |
+| Canon de guerre | `renanda-tourelle` | Commun | Pion | 1 | oui | testée |
 | Caserne | `universelles-caserne` | Commun | Bâtiment | 1 | oui | testée |
 | Catapulte | `universelles-catapulte` | Commun | Pion | 1 | oui | testée |
+| Chemin de la victoire | `universelles-chemin-de-la-victoire` | Commun | Bâtiment | 1 | oui | testée |
 | Chevalier | `universelles-chevalier` | Commun | Pion | 1 | oui | testée |
 | Colosse | `universelles-colosse` | Commun | Pion | 1 | oui | testée |
 | Eclaireur | `universelles-eclaireur` | Commun | Pion | 1 | oui | testée |
@@ -37,11 +39,14 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Marché ambulant | `universelles-marche-aux-armes` | Commun | Bâtiment | 1 | oui | testée |
 | Moine | `universelles-moine-2` | Commun | Pion | 1 | oui | testée |
 | Prêcheur de la bonne parole | `universelles-precheur-de-la-bonne-parole` | Commun | Pion | 1 | oui | testée |
+| Propulseur | `renanda-abordeur` | Commun | Pion | 1 | oui | testée |
 | Remparts de la cité | `filitus-remparts-de-la-cite` | Commun | Bâtiment | 1 | oui | testée |
 | Tireur d'élite | `universelles-tireur-d-elite` | Commun | Pion | 1 | oui | testée |
 | Assassin royal | `universelles-assassin-royal` | Rare | Pion | 1 | oui | testée |
 | Bélier | `universelles-belier-de-siege` | Rare | Pion | 1 | oui | testée |
 | Belleville | `filitus-maison-des-batisseurs` | Rare | Bâtiment | 1 | oui | testée |
+| Canon supérieur | `renanda-belier-a-vapeur` | Rare | Pion | 1 | oui | testée |
+| Dresseur de bête | `universelles-dresseur-de-bete` | Rare | Pion | 1 | oui | testée |
 | Forteresse | `universelles-fortesse` | Rare | Bâtiment | 1 | oui | testée |
 | Marché | `universelles-place-d-armes` | Rare | Bâtiment | 1 | oui | testée |
 | Meneur de troupe | `universelles-meneur-de-troupe` | Rare | Pion | 1 | oui | testée |
@@ -54,13 +59,16 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Butin de guerre | `universelles-butin-de-guerre` | Épique | Sort | 1 | oui | testée |
 | Cœur de la forêt | `filitus-reliquaire-vivant` | Épique | Pion | 1 | oui | testée |
 | Conseil de guerre | `universelles-conseil-de-guerre` | Épique | Sort | 1 | oui | testée |
+| L'inconnue | `empereur-l-inconnue` | Épique | Empereur | 1 | oui | testée |
 | Père Saltim | `universelles-le-connetable` | Épique | Pion | 1 | oui | testée |
 | Polythéiste | `renanda-savoir-multiple` | Épique | Sort | 1 | oui | testée |
+| Rakrygma - le Pouvoir et l'Impuissance | `empereur-rakrygma-le-pouvoir-et-l-impuissance` | Épique | Empereur | 1 | oui | testée |
 
 ## Khim Tay
 
 | Carte | Id | Rareté | Catégorie | Vague | Implémentée | Test |
 | --- | --- | --- | --- | --- | --- | --- |
+| Aärakis - Le tueur de Dieux | `khim-tay-aarakis-le-tueur-de-dieux` | Commun | Pion | 1 | oui | testée |
 | Araignée du Val'Helm | `khim-tay-araignee-du-val-hemu` | Commun | Pion | 1 | oui | testée |
 | Archer du Val'Helm | `khim-tay-archer` | Commun | Pion | 1 | oui | testée |
 | Bibliothèque interdite | `khim-tay-bibliotheque-interdite` | Commun | Bâtiment | 1 | oui | testée |
@@ -81,6 +89,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Révélation | `khim-tay-revelation` | Commun | Sort | 1 | oui | testée |
 | Sœur sombre | `khim-tay-tireur-d-elite` | Commun | Pion | 1 | oui | testée |
 | Soldat des cendres | `khim-tay-guerrier` | Commun | Pion | 1 | oui | testée |
+| Spectre du Väal | `khim-tay-spectre-du-vaal` | Commun | Pion | 1 | oui | testée |
 | Toile | `khim-tay-toile` | Commun | Sort | 1 | oui | testée |
 | Tour des corbeaux | `khim-tay-tour` | Commun | Pion | 1 | oui | testée |
 | Tueur à gages | `khim-tay-chroniqueur` | Commun | Pion | 1 | oui | testée |
@@ -264,58 +273,54 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 
 | Carte | Id | Rareté | Catégorie | Vague | Implémentée | Test |
 | --- | --- | --- | --- | --- | --- | --- |
+| Aileron du Léviathan | `renanda-bombe-vivante` | Commun | Pion | 1 | oui | testée |
 | Arquebusier de la Baie | `renanda-archer` | Commun | Pion | 1 | oui | testée |
+| Assassin Nash | `renanda-assassin-hesh-lir` | Commun | Pion | 1 | oui | testée |
 | Bateau pirate | `renanda-batterie-cotiere` | Commun | Bâtiment | 1 | oui | testée |
 | Bombe | `renanda-bombe` | Commun | Sort | 1 | oui | testée |
-| Bombe vivante | `renanda-bombe-vivante` | Commun | Pion | 1 | oui | testée |
-| Canon de guerre | `renanda-tourelle` | Commun | Pion | 1 | oui | testée |
 | Chaîne d'ancre | `renanda-chaine-d-ancre` | Commun | Sort | 1 | oui | testée |
 | Citadelle des Nuages | `renanda-chantier-naval` | Commun | Bâtiment | 1 | oui | testée |
 | Contrebandière | `renanda-contrebandiere` | Commun | Pion | 1 | oui | testée |
 | Danseuse mécanique | `renanda-danseuse-mecanique` | Commun | Pion | 1 | oui | testée |
 | Décharge | `renanda-baril-de-peste` | Commun | Sort | 1 | oui | testée |
 | Dynamite | `renanda-dynamite` | Commun | Sort | 1 | oui | testée |
-| Fantassin des airs | `renanda-assassin-hesh-lir` | Commun | Pion | 1 | oui | testée |
+| Echo des abysses | `renanda-prototype-n-14` | Commun | Pion | 1 | oui | testée |
+| Filia Arfirus | `renanda-oracle-mecanique` | Commun | Pion | 1 | oui | testée |
 | Harnais volant | `renanda-harnais-volant` | Commun | Sort | 1 | oui | testée |
 | Homme de science | `renanda-homme-de-science` | Commun | Pion | 1 | oui | testée |
-| Ingénieur en chef | `renanda-ingenieur-en-chef` | Commun | Pion | 1 | oui | testée |
 | Jet de vapeur | `renanda-jet-de-vapeur` | Commun | Sort | 1 | oui | testée |
-| Kraken | `renanda-treuil-du-port` | Commun | Bâtiment | 1 | oui | testée |
-| Laboratoire Desäng | `renanda-baie-des-epices` | Commun | Bâtiment | 1 | oui | testée |
-| Oracle mécanique | `renanda-oracle-mecanique` | Commun | Pion | 1 | oui | testée |
+| Méduse de Nash | `renanda-mecanicienne-de-bord` | Commun | Pion | 1 | oui | testée |
+| Mer des naufragés | `renanda-treuil-du-port` | Commun | Bâtiment | 1 | oui | testée |
+| Océan Nash | `renanda-baie-des-epices` | Commun | Bâtiment | 1 | oui | testée |
 | Pirate de la Baie | `renanda-chevalier` | Commun | Pion | 1 | oui | testée |
-| Piston sur patte | `renanda-mecanicienne-de-bord` | Commun | Pion | 1 | oui | testée |
 | Poi | `renanda-arsenal-du-port` | Commun | Bâtiment | 1 | oui | testée |
 | Poudre noire | `renanda-poudre-noire` | Commun | Sort | 1 | oui | testée |
-| Propulseur | `renanda-abordeur` | Commun | Pion | 1 | oui | testée |
-| Prototype n° 14 | `renanda-prototype-n-14` | Commun | Pion | 1 | oui | testée |
 | Sans Honneur | `renanda-guerrier` | Commun | Pion | 1 | oui | testée |
-| Sirène de l'Océan Nash | `renanda-grappin` | Commun | Pion | 1 | oui | testée |
-| Tamponneuse | `renanda-tamponneuse` | Commun | Pion | 1 | oui | testée |
+| Sirène de Nash | `renanda-grappin` | Commun | Pion | 1 | oui | testée |
 | Téléphérique | `renanda-telepherique` | Commun | Sort | 1 | oui | testée |
+| Tentacules du Kraken | `renanda-tamponneuse` | Commun | Pion | 1 | oui | testée |
 | Tour à vapeur | `renanda-tour-a-vapeur` | Commun | Pion | 1 | oui | testée |
 | Tour de passe-passe | `khim-tay-fil-du-destin` | Commun | Sort | 1 | oui | testée |
 | Baie des confédérés | `renanda-salle-des-machines` | Rare | Bâtiment | 2 | oui | testée |
-| Canon supérieur | `renanda-belier-a-vapeur` | Rare | Pion | 2 | oui | testée |
 | Champ de mines | `renanda-champ-de-mines` | Rare | Sort | 2 | oui | testée |
 | Errol | `renanda-saboteuse` | Rare | Pion | 2 | oui | testée |
 | Explosif | `renanda-dereglement` | Rare | Sort | 2 | oui | testée |
-| Homme de fer | `renanda-grenouille-mecanique` | Rare | Pion | 2 | oui | testée |
 | Inversement | `renanda-abordage` | Rare | Sort | 2 | oui | testée |
 | Le Sinathesïa | `renanda-ferrailleur` | Rare | Pion | 2 | oui | testée |
 | Mer des sirènes | `renanda-phare-des-naufrageurs` | Rare | Bâtiment | 2 | oui | testée |
 | Moine Maïk | `hera-traqueur-de-la-meute` | Rare | Pion | 2 | oui | testée |
 | Nouveau départ | `renanda-rail` | Rare | Sort | 2 | oui | testée |
 | Port des aventuriers | `renanda-port-franc` | Rare | Bâtiment | 2 | oui | testée |
+| Qhaaris - L'harmonie | `renanda-ingenieur-en-chef` | Rare | Pion | 2 | oui | testée |
 | Repêchage | `renanda-repechage` | Rare | Sort | 2 | oui | testée |
 | Sieg Korvin | `renanda-navigatrice-des-brumes` | Rare | Pion | 2 | oui | testée |
 | Silence | `renanda-cale-des-pestiferes` | Rare | Bâtiment | 2 | oui | testée |
 | Surchauffe | `renanda-surchauffe` | Rare | Sort | 2 | oui | testée |
 | Vasile Davorin | `renanda-cavalier-mutagene` | Rare | Pion | 2 | oui | testée |
 | Ymrid - Premier Huvry'Or | `renanda-scaphandrier` | Rare | Pion | 2 | oui | testée |
+| Zam Man - l'Hypocrisie | `renanda-grenouille-mecanique` | Rare | Pion | 2 | oui | testée |
 | Abordage | `renanda-abordage-2` | Épique | Sort | 3 | oui | testée |
 | Désespoir | `renanda-errol-capitaine-du-leviathan` | Épique | Pion | 3 | oui | testée |
-| Gouffre de la mer | `renanda-archiviste-chrono` | Épique | Pion | 3 | oui | testée |
 | Grande marée | `renanda-grande-maree` | Épique | Sort | 3 | oui | testée |
 | Hodora | `renanda-docks-avances` | Épique | Bâtiment | 3 | oui | testée |
 | La Bourde | `renanda-horloge-du-monde` | Épique | Bâtiment | 3 | oui | testée |
@@ -328,6 +333,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Rotas Qhat | `renanda-rotas-qhat` | Épique | Pion | 3 | oui | testée |
 | Rouage sacré | `renanda-rouage-sacre` | Épique | Sort | 3 | oui | testée |
 | Saälafaiïl - la Chance et le Contrôle | `empereur-saalafaiil-la-chance-et-le-controle` | Épique | Empereur | 3 | oui | testée |
+| Siphon des abysses | `renanda-archiviste-chrono` | Épique | Pion | 3 | oui | testée |
 | Vizius - Dieu Serpent | `renanda-vizius-dieu-serpent` | Épique | Pion | 3 | oui | testée |
 | Zemo - le Silence et la Musique | `empereur-zemo-le-silence-ou-la-musique` | Épique | Empereur | 3 | oui | testée |
 
@@ -335,5 +341,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 
 | Carte | Id | Rareté | Catégorie | Vague | Implémentée | Test |
 | --- | --- | --- | --- | --- | --- | --- |
+| Eraserias - Destructeur de planète | `recompense-eraserias-destructeur-de-planete` | Épique | Pion | — | oui | testée |
 | Isunis - La Darpha perdue | `recompense-isunis-la-darpha-perdue` | Épique | Sort | — | oui | testée |
 | La compagnie de la Rose Ardente | `recompense-la-compagnie-de-la-rose-ardente` | Épique | Sort | — | oui | testée |

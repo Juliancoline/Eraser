@@ -35,7 +35,7 @@
     "pv": 5,
     "deplacement": "3 H V D",
     "portee": "1 H V",
-    "effet": "Passif : vos pions Araignée ont Rapide.",
+    "effet": "Passif : Vol.\nPassif : vos pions Araignée ont Rapide.",
     "types": [
       "Empereur",
       "Titan",
@@ -60,7 +60,7 @@
     "pv": 10,
     "deplacement": 0,
     "portee": 0,
-    "effet": "Passif : Ancré.\nPassif : ne peut ni attaquer ni se déplacer.\nPassif : vous n'avez pas de Faux-Empereur.\nPassif : quand cet Empereur atteint 20 PV, infligez 100 dégâts à tous les autres pions et aux Empereurs adverses.",
+    "effet": "Passif : Ancré.\nPassif : ne peut ni attaquer ni se déplacer.\nPassif : vous n'avez pas de Faux-Empereur.\nPassif : au tour 15, se réveille et se transforme en Eraserias - Destructeur de planète.",
     "types": [
       "Empereur",
       "Noc'Sautra",
@@ -85,7 +85,7 @@
     "pv": 8,
     "deplacement": "1 H V D",
     "portee": "1 H V D",
-    "effet": "Actif : se soigne de 2 PV.",
+    "effet": "Actif : se soigne de 1 PV.",
     "types": [
       "Empereur",
       "Dieu"
@@ -159,7 +159,7 @@
     "pv": 6,
     "deplacement": "1 H V",
     "portee": "3 H V D",
-    "effet": "Passif : Voyance.\nPassif : vous ne subissez pas de dégâts de fatigue.",
+    "effet": "Passif : Voyance.\nPassif : si votre deck est vide, a +5 ATK et +5 déplacement.",
     "types": [
       "Empereur",
       "Dieu",
@@ -254,9 +254,9 @@
     "cout_faveurs": {},
     "cout_faveurs_texte": "",
     "atk": 1,
-    "pv": 6,
-    "deplacement": "2 H V D",
-    "portee": "2 H V D",
+    "pv": 5,
+    "deplacement": "2 H V",
+    "portee": "1 H V",
     "effet": "Actif : échangez la position de cet Empereur et d'un pion ou Empereur allié.",
     "types": [
       "Empereur",
@@ -277,7 +277,7 @@
     "cout_dollars": 0,
     "cout_faveurs": {},
     "cout_faveurs_texte": "",
-    "atk": 2,
+    "atk": 3,
     "pv": 3,
     "deplacement": "4 H V D",
     "portee": "1 H V D",
@@ -287,6 +287,50 @@
       "Dieu"
     ],
     "archetype": null,
+    "decks": [],
+    "exemplaires": 0,
+    "statut": "Nouvelle",
+    "note": ""
+  },
+  {
+    "id": "empereur-l-inconnue",
+    "nom": "L'inconnue",
+    "deck": "Universelles",
+    "rarete": "Épique",
+    "categorie": "Empereur",
+    "cout_dollars": 0,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "",
+    "atk": 1,
+    "pv": 10,
+    "deplacement": "1 H V D",
+    "portee": "1 H V D",
+    "effet": "Actif : gagnez 1 faveur au choix.",
+    "types": [
+      "Dieu"
+    ],
+    "decks": [],
+    "exemplaires": 0,
+    "statut": "Nouvelle",
+    "note": ""
+  },
+  {
+    "id": "empereur-rakrygma-le-pouvoir-et-l-impuissance",
+    "nom": "Rakrygma - le Pouvoir et l'Impuissance",
+    "deck": "Universelles",
+    "rarete": "Épique",
+    "categorie": "Empereur",
+    "cout_dollars": 0,
+    "cout_faveurs": {},
+    "cout_faveurs_texte": "",
+    "atk": 1,
+    "pv": 5,
+    "deplacement": "1 H V D",
+    "portee": "1 H V D",
+    "effet": "Passif : vos pions Humain, Hesh'Lir et Nash Mur ont +1 ATK et +1 PV.",
+    "types": [
+      "Dieu"
+    ],
     "decks": [],
     "exemplaires": 0,
     "statut": "Nouvelle",

@@ -38,8 +38,8 @@
     },
     {
       "nom": "Voyance",
-      "regle": "À la pioche du tour, vous regardez 2 cartes de plus du dessus de votre deck et gardez celle de votre choix ; les autres vont au cimetière. Chaque autre pion ou bâtiment à Voyance que vous avez en jeu fait regarder 1 carte de plus (deux sources de Voyance : choix parmi 4 cartes). Les cartes piochées par un effet sont prises sur le dessus du deck, sans Voyance.",
-      "rappel": "la carte de la pioche du tour se choisit parmi 3 cartes du dessus de votre deck (1 de plus par autre source de Voyance) ; les autres vont au cimetière"
+      "regle": "À la pioche du tour, vous regardez 1 carte de plus du dessus de votre deck et gardez celle de votre choix ; l'autre va au cimetière. Chaque autre pion ou bâtiment à Voyance que vous avez en jeu fait regarder 1 carte de plus (deux sources de Voyance : choix parmi 3 cartes). Les cartes piochées par un effet sont prises sur le dessus du deck, sans Voyance.",
+      "rappel": "la carte de la pioche du tour se choisit parmi 2 cartes du dessus de votre deck (1 de plus par autre source de Voyance) ; les autres vont au cimetière"
     },
     {
       "nom": "Rayon X",
@@ -78,8 +78,8 @@
       "nom": "Case infectée",
       "famille": "Case",
       "deck": "hera",
-      "regle": "Elle le reste jusqu'à la fin de la partie, sauf effet contraire. Un pion non Corrompu qui y entre perd 1 PV, et de même s'il y commence le tour de son joueur. Tant qu'il s'y trouve, il ne peut être ni soigné ni gagner de PV. Toute case du plateau peut être infectée, zones de déploiement comprises.",
-      "rappel": "un pion non Corrompu qui y entre ou y commence le tour de son joueur perd 1 PV, et n'y est pas soigné",
+      "regle": "Elle le reste jusqu'à la fin de la partie, sauf effet contraire. Un pion non Corrompu qui y entre perd 1 PV. S'il y commence le tour de son joueur, il perd 2 PV, puis 3, 4, 5… à chaque tour où il y reste ; se déplacer remet ce compte à zéro. Tant qu'il s'y trouve, il ne peut être ni soigné ni gagner de PV. Toute case du plateau peut être infectée, zones de déploiement comprises, mais pas une case occupée par un pion, allié ou adverse (sauf la case du pion dont l'effet l'infecte : Hastur, le piège Baril).",
+      "rappel": "un pion non Corrompu qui y entre perd 1 PV ; s'il y reste, 2, puis 3, 4… au début du tour de son joueur ; il n'y est pas soigné",
       "valeurs": {
         "degats": 1
       },
@@ -144,8 +144,8 @@
       "id": "fatigue",
       "nom": "Fatigue",
       "famille": "Mode « un deck par joueur »",
-      "regle": "Mode « un deck par joueur » : au début du tour d'un joueur dont le deck est vide, chacun de ses Empereurs subit 1 dégât.",
-      "rappel": "deck vide : chacun de ses Empereurs subit 1 dégât au début de son tour",
+      "regle": "Au début du tour d'un joueur dont le deck est vide, chacun de ses pions et de ses Empereurs subit 1 dégât ; puis 2 au tour suivant, 4, 8, 16… (les dégâts doublent à chaque tour de fatigue).",
+      "rappel": "deck vide : au début de son tour, tous ses pions et Empereurs subissent 1 dégât, puis 2, 4, 8…",
       "valeurs": {
         "degats": 1
       },
@@ -171,6 +171,16 @@
       "rappel": "l'adversaire ne voit pas le pion qui s'y trouve et ne peut pas le cibler par un sort ou un actif",
       "motif": "cendr",
       "deck": "khim_tay"
+    },
+    {
+      "id": "ressuscite",
+      "nom": "Ressuscitez",
+      "famille": "Cimetière",
+      "deck": "khim_tay",
+      "regle": "Un pion ressuscité revient en jeu depuis un cimetière. À sa mort, il ne retourne pas au cimetière : il est exilé (il quitte la partie). Un pion joué depuis la main, lui, retourne au cimetière comme d'habitude.",
+      "rappel": "ramené du cimetière ; à sa mort, il est exilé au lieu de retourner au cimetière",
+      "valeurs": {},
+      "motif": "ressuscit"
     }
   ]
 }

@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { modele } from '../../src/moteur/cartes.ts';
-import { tailleMainMaxDe } from '../../src/moteur/derive.ts';
+import { capacitesDe, recalculer, tailleMainMaxDe } from '../../src/moteur/derive.ts';
 import { appliquer, cartesAPiocher, casesDePose, ciblesPossibles, deplacementsPossibles, raisonNePeutPasAttaquer } from '../../src/moteur/partie.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Etat, IdJoueur } from '../../src/moteur/types.ts';
@@ -29,6 +29,17 @@ function frapper(e: Etat, cible: string, x: number, y: number, atk = 2): Etat {
   e.joueurActif = 1;
   e.pionsDeplaces = [];
   return jouer(e, { type: 'attaquer', joueur: 1, pion: t.uid, cible: { pion: cible } });
+}
+
+/** Passe les tours (phases sans rien faire) jusqu'au début du prochain tour du joueur j, après sa pioche. */
+function jusquAuTourDe(e: Etat, j: IdJoueur): Etat {
+  const depart = e.tour;
+  let f = e;
+  for (let garde = 0; garde < 60 && !(f.tour > depart && f.joueurActif === j && f.phase !== 'pioche'); garde++) {
+    const a = f.joueurActif;
+    f = jouer(f, f.phase === 'pioche' && f.construits.piles[a].length ? { type: 'piocher', joueur: a } : { type: 'passer', joueur: a });
+  }
+  return f;
 }
 
 describe('Cartes nouvelles du 13/12/2026', () => {
@@ -154,9 +165,10 @@ describe('Empereurs du 13/12/2026', () => {
     expect(v.portee.cases).toBe(2);
   });
 
-  it('empereur-dirakas-reine-des-chuchotements-mere-des-araignees (Dirakäs) : vos jetons Araignée ont Rapide', () => {
+  it('empereur-dirakas-reine-des-chuchotements-mere-des-araignees (Dirakäs) : Vol ; vos pions Araignée ont Rapide', () => {
     const e = positionVide('combat');
-    empereur(e, 0, 'empereur-dirakas-reine-des-chuchotements-mere-des-araignees', 3, 0);
+    const d = empereur(e, 0, 'empereur-dirakas-reine-des-chuchotements-mere-des-araignees', 3, 0);
+    expect(d.motsCles).toContain('Vol');
     const a = poser(e, 'jeton-araignee', 0, 2, 2);
     const autre = poser(e, TEMOIN, 0, 4, 2);
     const adverse = poser(e, 'jeton-araignee', 1, 2, 5);
@@ -165,31 +177,36 @@ describe('Empereurs du 13/12/2026', () => {
     expect(pion(e, adverse.uid)!.motsCles).not.toContain('Rapide');
   });
 
-  it('empereur-eraserias-createur-de-monde (Eraserias) : Ancré, immobile, n\'attaque pas ; à 20 PV (50 jusqu\'au 16/12/2026), 100 dégâts à tous les autres pions et aux Empereurs adverses', () => {
+  it('empereur-eraserias-createur-de-monde (Eraserias) : Ancré, immobile, n\'attaque pas ; au tour 15, se transforme en Eraserias - Destructeur de planète (16/12/2026)', () => {
     let e = positionVide('combat');
     const era = empereur(e, 0, 'empereur-eraserias-createur-de-monde', 3, 1, 'vrai');
     expect(era).toMatchObject({ atk: 0, pv: 10 });
     expect(era.motsCles).toContain('Ancré');
     expect(deplacementsPossibles(e, era.uid)).toEqual([]);
     expect(raisonNePeutPasAttaquer(e, pion(e, era.uid)!)).not.toBeNull();
-    const allie = poser(e, TEMOIN, 0, 0, 2);
-    const ennemi = poser(e, TEMOIN, 1, 5, 5);
-    e.options.empereur = null;
-    const fauxAdverse = poser(e, 'empereur', 1, 7, 7, 'faux');
-    // 19 PV : rien.
-    e = appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: 'soi', pv: 9 }], pion(e, era.uid)!).etat;
-    expect(pion(e, era.uid)!.pv).toBe(19);
-    expect(pion(e, ennemi.uid)).toBeDefined();
-    // 20 PV : le cataclysme, ses propres pions compris ; il est épargné.
-    e = appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: 'soi', pv: 1 }], pion(e, era.uid)!).etat;
-    expect(pion(e, allie.uid)).toBeUndefined();
-    expect(pion(e, ennemi.uid)).toBeUndefined();
-    expect(pion(e, fauxAdverse.uid)).toBeUndefined();
-    expect(pion(e, era.uid)!.pv).toBe(20);
-    // Une seule fois : un pion posé ensuite ne subit rien.
-    const nouveau = poser(e, TEMOIN, 1, 2, 5);
-    e = appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: 'soi', pv: 1 }], pion(e, era.uid)!).etat;
-    expect(pion(e, nouveau.uid)).toBeDefined();
+    e = appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: 'soi', pv: 3 }], pion(e, era.uid)!).etat; // les PV gagnés sont gardés
+    // Tour 14 à l'écran (27e tour de joueur) : rien.
+    e.tour = 25;
+    e = jusquAuTourDe(e, 0);
+    expect(e.tour).toBe(27);
+    expect(pion(e, era.uid)!.modele).toBe('empereur-eraserias-createur-de-monde');
+    // Tour 15 : il se réveille.
+    e = jusquAuTourDe(e, 0);
+    expect(e.tour).toBe(29);
+    const d = pion(e, era.uid)!;
+    expect(d).toMatchObject({ modele: 'recompense-eraserias-destructeur-de-planete', empereur: 'vrai', pv: 13, atk: 13 });
+    expect(d.motsCles).toEqual(expect.arrayContaining(['Vol', 'Explosif']));
+    expect(d.motsCles).not.toContain('Ancré');
+    expect(d.types).toContain('Empereur');
+    expect(d.deplacement.cases).toBe(4);
+    const combat = { ...structuredClone(e), phase: 'combat' as const };
+    expect(deplacementsPossibles(combat, d.uid).length).toBeGreaterThan(0);
+    // ATK égale à ses PV : elle suit les PV.
+    e = appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: 'soi', pv: 4 }], pion(e, era.uid)!).etat;
+    expect(pion(e, era.uid)).toMatchObject({ pv: 17, atk: 17 });
+    // Une seule fois : il ne se transforme plus.
+    e = jusquAuTourDe(e, 0);
+    expect(pion(e, era.uid)!.modele).toBe('recompense-eraserias-destructeur-de-planete');
   });
 
   it('empereur-eraserias-createur-de-monde (Eraserias) : pas de Faux-Empereur, son joueur ne place que le vrai ; l\'éliminer fait gagner', () => {
@@ -210,13 +227,13 @@ describe('Empereurs du 13/12/2026', () => {
     expect(f.pions.filter((p) => p.proprietaire === 0 && p.empereur)).toHaveLength(1);
   });
 
-  it('empereur-filitus-vie-eternelle (Filitus) : actif, se soigne de 2 PV (3 jusqu\'au 16/12/2026)', () => {
+  it('empereur-filitus-vie-eternelle (Filitus) : actif, se soigne de 1 PV (2 jusqu\'au 16/12/2026 au soir)', () => {
     let e = positionVide('actifs');
     const f = empereur(e, 0, 'empereur-filitus-vie-eternelle', 3, 1);
     expect(f).toMatchObject({ atk: 1, pv: 8 });
     pion(e, f.uid)!.pv = 2;
     e = activer(e, f.uid);
-    expect(pion(e, f.uid)!.pv).toBe(4);
+    expect(pion(e, f.uid)!.pv).toBe(3);
   });
 
   it('empereur-hastur-la-perpetuation-l-extinction (Hastur) : Rapide ; infecte les cases où il entre ; Corrompu, il n\'en souffre pas', () => {
@@ -249,25 +266,31 @@ describe('Empereurs du 13/12/2026', () => {
     expect(e.joueurs[0].main).toHaveLength(main + 1);
   });
 
-  it('empereur-khim-tay (Khim Tay) : Voyance ; vous ne subissez pas de dégâts de fatigue (16/12/2026)', () => {
+  it('empereur-khim-tay (Khim Tay) : Voyance ; si votre deck est vide, a +5 ATK et +5 déplacement (16/12/2026 au soir)', () => {
     const e = positionVide('actifs');
     const k = empereur(e, 0, 'empereur-khim-tay', 3, 1);
-    expect(k).toMatchObject({ atk: 1, pv: 6 }); // 1/6 depuis le 16/12/2026
+    expect(k).toMatchObject({ atk: 1, pv: 6 });
     expect(k.motsCles).toContain('Voyance');
     expect(k.portee).toMatchObject({ cases: 3 });
-    expect(cartesAPiocher(e, 0)).toBe(3);
-    // Deck vide : la fatigue ne blesse pas ses Empereurs, mais elle blesse encore ceux de l'adversaire.
-    const adverse = empereur(e, 1, 'empereur-filitus-vie-eternelle', 3, 7);
+    expect(k.deplacement).toMatchObject({ cases: 1 });
+    expect(cartesAPiocher(e, 0)).toBe(2);
+    // Deck vide : +5 ATK et +5 déplacement, tant qu'il est vide.
+    const pile = e.construits.piles[0];
     e.construits.piles[0] = [];
-    e.construits.piles[1] = [];
-    let f = e;
-    for (let garde = 0; garde < 40 && !(f.tour === e.tour + 2 && f.joueurActif === 0 && f.phase !== 'pioche'); garde++) {
-      const j = f.joueurActif;
-      f = jouer(f, f.phase === 'pioche' && f.construits.piles[j].length ? { type: 'piocher', joueur: j } : { type: 'passer', joueur: j });
-    }
-    expect(f.tour).toBe(e.tour + 2);
-    expect(pion(f, k.uid)!.pv).toBe(6);
-    expect(pion(f, adverse.uid)!.pv).toBe(8 - f.options.fatigue);
+    recalculer(e);
+    expect(pion(e, k.uid)).toMatchObject({ atk: 6 });
+    expect(pion(e, k.uid)!.deplacement.cases).toBe(6);
+    // Le deck adverse vide ne compte pas.
+    const f = positionVide('actifs');
+    const k2 = empereur(f, 0, 'empereur-khim-tay', 3, 1);
+    f.construits.piles[1] = [];
+    recalculer(f);
+    expect(pion(f, k2.uid)).toMatchObject({ atk: 1 });
+    e.construits.piles[0] = pile;
+    recalculer(e);
+    expect(pion(e, k.uid)).toMatchObject({ atk: 1 });
+    // Il subit de nouveau la fatigue (« sans fatigue » retiré par Julian).
+    expect(capacitesDe(e, pion(e, k.uid)!).some((c) => c.effets.some((b) => b.brique === 'sans_fatigue'))).toBe(false);
   });
 
   it('empereur-mazmur-la-paix-et-la-guerre (Mazmur) : actif, 1 faveur Filitus (2 au choix jusqu\'au 16/12/2026)', () => {
@@ -311,7 +334,8 @@ describe('Empereurs du 13/12/2026', () => {
   it('empereur-saalafaiil-la-chance-et-le-controle (Saälafaiïl) : actif, échange sa place avec un de vos pions ou Empereurs', () => {
     let e = positionVide('actifs');
     const s = empereur(e, 0, 'empereur-saalafaiil-la-chance-et-le-controle', 3, 1);
-    expect(s).toMatchObject({ atk: 1, pv: 6 });
+    expect(s).toMatchObject({ atk: 1, pv: 5 });
+    expect(s.deplacement.cases).toBe(2);
     const allie = poser(e, TEMOIN, 0, 6, 3);
     poser(e, TEMOIN, 1, 5, 5);
     e = activer(e, s.uid);
@@ -320,10 +344,10 @@ describe('Empereurs du 13/12/2026', () => {
     expect(pion(e, allie.uid)).toMatchObject({ x: 3, y: 1 });
   });
 
-  it('empereur-zemo-le-silence-ou-la-musique (Zemo) : 2 ATK, 3 PV, Rapide, Vol, Bouclier', () => {
+  it('empereur-zemo-le-silence-ou-la-musique (Zemo) : 3 ATK, 3 PV, Rapide, Vol, Bouclier', () => {
     const e = positionVide('combat');
     const z = empereur(e, 0, 'empereur-zemo-le-silence-ou-la-musique', 3, 1);
-    expect(z).toMatchObject({ atk: 2, pv: 3 });
+    expect(z).toMatchObject({ atk: 3, pv: 3 });
     expect(z.motsCles).toEqual(expect.arrayContaining(['Rapide', 'Vol', 'Bouclier']));
     expect(z.deplacement.cases).toBe(4);
   });

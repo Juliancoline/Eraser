@@ -33,11 +33,26 @@ function redirection(e: Etat, victime: Pion | Batiment): Pion | undefined {
   return undefined;
 }
 
+/**
+ * L'aura bonus_degats vaut-elle pour cette attaque ? Par défaut, pour les attaques de son porteur. « pour » :
+ * « allies » (Chemin de la victoire, 16/12/2026) : pour les attaques de tous les pions de son joueur ; avec
+ * « colonne » : seulement contre une victime de la colonne du bâtiment qui la porte (un pion bâtiment qui a une case
+ * dans cette colonne, ou le bâtiment de cet emplacement).
+ */
+function sourceDuBonus(e: Etat, a: { porteur: Pion | Batiment; b: Record<string, unknown> }, source: string, victime: Pion | Batiment): boolean {
+  if (a.b.pour !== 'allies') return a.porteur.uid === source;
+  const attaquant = e.pions.find((p) => p.uid === source);
+  if (!attaquant || attaquant.proprietaire !== a.porteur.proprietaire) return false;
+  if (!a.b.colonne || estPion(a.porteur)) return true;
+  const col = (a.porteur as Batiment).colonne;
+  return estPion(victime) ? col >= victime.x && col < victime.x + victime.largeur : (victime as Batiment).colonne === col;
+}
+
 /** Dégâts supplémentaires des auras du pion qui attaque (Assassin royal contre les Empereurs, Bélier contre les bâtiments…). */
 export function bonusDegats(e: Etat, source: string, victime: Pion | Batiment): number {
   let total = 0;
   for (const a of auras(e, 'bonus_degats')) {
-    if (a.porteur.uid !== source) continue;
+    if (!sourceDuBonus(e, a, source, victime)) continue;
     const contre = a.b.contre;
     const touche = contre === 'empereur' ? estPion(victime) && estEmpereur(victime)
       : contre === 'batiment' ? !estPion(victime)

@@ -7,6 +7,7 @@ import {
   appliquer, ciblesPossibles, coutCarte, deplacementsPossibles, joueurAttendu, raisonNePeutPasActiver,
 } from '../../src/moteur/partie.ts';
 import { vuePour } from '../../src/moteur/vue.ts';
+import { retirerMorts } from '../../src/moteur/effets.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Carte, Deck, Etat, Evenement, IdJoueur, MotCle, Phase } from '../../src/moteur/types.ts';
 import { TEMOIN, choisir, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
@@ -460,8 +461,8 @@ describe('Khim Tay : cartes épiques', () => {
     expect(pionsDe(e, 'jeton-araignee', 0).every((p) => p.atk === 1)).toBe(true);
   });
 
-  it('khim-tay-saa-vie (Saa Vie) : coûte 1 faveur de moins par carte de votre cimetière ; actif : invoque un pion aléatoire de votre cimetière', () => {
-    expect(stats('khim-tay-saa-vie')).toMatchObject({ atk: 8, pv: 8 });
+  it('khim-tay-saa-vie (Saa Vie) : 15/15 ; coûte 1 faveur de moins par carte de votre cimetière ; actif : ressuscite un pion aléatoire de votre cimetière', () => {
+    expect(stats('khim-tay-saa-vie')).toMatchObject({ atk: 15, pv: 15 });
     let e = positionVide('jeu');
     const saa = donnerCarte(e, 0, 'khim-tay-saa-vie');
     const c = carte(saa, 'khim-tay-saa-vie');
@@ -500,11 +501,27 @@ describe('Khim Tay : cartes épiques', () => {
       expect(['cim2', 'cim3']).toContain(invoque.carte!.uid); // un pion, jamais le sort ni une carte adverse
       expect(annonce).toContain(invoque.nom); // le pion tiré avant le choix de la case est bien celui qui arrive
       expect(invoque.proprietaire).toBe(0);
+      expect(invoque.ressuscite).toBe(true); // « ressuscitez » (16/12/2026)
       expect(g.joueurs[0].cimetiere.map((x) => x.uid)).not.toContain(invoque.carte!.uid);
       expect({ dollars: g.joueurs[0].dollars, faveurs: g.joueurs[0].faveurs }).toEqual(ressources);
       invoques.add(invoque.carte!.uid);
     }
     expect([...invoques].sort()).toEqual(['cim2', 'cim3']);
+    // Ressuscité, il ne retourne pas au cimetière à sa mort : il est exilé.
+    {
+      let g = positionVide('actifs');
+      const pionSaa = poser(g, 'khim-tay-saa-vie', 0, 2, 1);
+      g.joueurs[0].cimetiere = [carte('cim2', 'khim-tay-guerrier')];
+      g = jouer(g, { type: 'activer', joueur: 0, source: pionSaa.uid });
+      g = choisir(g, option(g, { case: { x: 5, y: 0 } }));
+      const r = g.pions.find((p) => p.x === 5 && p.y === 0)!;
+      r.pv = 0;
+      const evenements: Evenement[] = [];
+      retirerMorts(g, evenements);
+      expect(g.pions.find((p) => p.uid === r.uid)).toBeUndefined();
+      expect(g.joueurs[0].cimetiere.map((x) => x.uid)).not.toContain('cim2');
+      expect(evenements).toContainEqual(expect.objectContaining({ type: 'elimination', victime: r.uid, exil: true }));
+    }
     // Aucun pion au cimetière : refusé.
     const h = positionVide('actifs');
     const s2 = poser(h, 'khim-tay-saa-vie', 0, 2, 1);

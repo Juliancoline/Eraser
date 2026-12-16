@@ -81,7 +81,7 @@ describe('Cartes rares du deck Héra', () => {
     expect(coutCarte(e, 0, { uid: 'x', modele: 'hera-porteur-d-hepo' }).faveurs).toEqual({ hera: 5 });
     const obstacle = poser(e, TEMOIN, 1, 4, 3);
     let s = jouer(e, { type: 'deplacer', joueur: 0, pion: p.uid, vers: { x: 5, y: 4 } }); // diagonale de 3 cases, par-dessus un pion (Vol)
-    expect(s.casesInfectees).toEqual([{ x: 3, y: 2 }, { x: 4, y: 3 }, { x: 5, y: 4 }]);
+    expect(s.casesInfectees).toEqual([{ x: 3, y: 2 }, { x: 5, y: 4 }]); // pas la case du pion survolé (16/12/2026 : case occupée)
     expect(pion(s, p.uid)!.pv).toBe(5); // Corrompu : pas de perte de PV
     expect(pion(s, obstacle.uid)!.pv).toBe(2); // l'infection d'une case n'affecte pas le pion qui y est déjà
     nouveauTour(s);
@@ -659,9 +659,10 @@ describe('Cartes épiques du deck Héra', () => {
     const occupant = poser(e, TEMOIN, 1, 4, 4);
     let s = jouer(e, { type: 'activer', joueur: 0, source: u.uid });
     const cases = casesProposees(s);
-    expect(cases).toHaveLength(63); // tout le plateau, zones de déploiement comprises, moins la case déjà infectée
-    s = choisir(s, option(s, { case: { x: 4, y: 4 } })); // à n'importe quelle distance, même sous un pion
-    expect(s.casesInfectees).toEqual([{ x: 0, y: 2 }, { x: 4, y: 4 }]);
+    expect(cases).toHaveLength(62); // tout le plateau, zones de déploiement comprises, moins la case déjà infectée et celle de l'occupant
+    expect(cases).not.toContainEqual({ x: 4, y: 4 }); // pas sous un pion (16/12/2026)
+    s = choisir(s, option(s, { case: { x: 4, y: 3 } })); // à n'importe quelle distance
+    expect(s.casesInfectees).toEqual([{ x: 0, y: 2 }, { x: 4, y: 3 }]);
     expect(pion(s, occupant.uid)!.pv).toBe(2);
     // Une fois supplémentaire dans le même tour, pas davantage.
     s = jouer(s, { type: 'activer', joueur: 0, source: u.uid });

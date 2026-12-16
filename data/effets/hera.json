@@ -1576,7 +1576,8 @@
         ]
       }
     ],
-    "question": "« Si votre Empereur a subi des dégâts ce tour » : interprétation retenue, un de vos Empereurs (vrai ou faux) a subi des dégâts supérieurs à 0 pendant ce tour (le vôtre ou celui de l'adversaire, pour la carte jouée par un effet) ; la carte coûte alors 0. Est-ce bien cela ?"
+    "question": "« Si votre Empereur a subi des dégâts ce tour » : un de vos Empereurs (vrai ou faux) a subi des dégâts supérieurs à 0 pendant votre tour ou pendant le tour adverse qui vient de finir ; la carte coûte alors 0.",
+    "reponse": "Note de Julian du 16/12/2026 : « On doit pouvoir la jouer même au tour 1 si on a reçu des dégâts. » Les dégâts reçus pendant le tour adverse comptent donc (option empereurBlesseManche)."
   },
   "hera-unathamas": {
     "statut": "a_relire",

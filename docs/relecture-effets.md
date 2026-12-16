@@ -6,15 +6,15 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 
 | Deck | Cartes | Traduites | À relire | Effets spéciaux |
 | --- | --- | --- | --- | --- |
-| Khim Tay | 62 | 41 | 20 | 1 |
+| Khim Tay | 64 | 41 | 22 | 1 |
 | Héra | 58 | 39 | 16 | 3 |
 | Filitus | 59 | 44 | 14 | 1 |
-| Renanda | 63 | 37 | 24 | 2 |
-| Universelles | 38 | 29 | 9 | 0 |
-| Récompenses | 2 | 0 | 2 | 0 |
-| Empereurs | 12 | 10 | 2 | 0 |
+| Renanda | 60 | 34 | 24 | 2 |
+| Universelles | 43 | 33 | 10 | 0 |
+| Récompenses | 3 | 1 | 2 | 0 |
+| Empereurs | 14 | 10 | 4 | 0 |
 | Jetons | 9 | 1 | 1 | 0 |
-| **Total** | **303** | **201** | **88** | **7** |
+| **Total** | **310** | **203** | **93** | **7** |
 
 Erreurs de vérification : 0. Textes modifiés depuis la traduction : 0.
 
@@ -43,6 +43,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   Ciel cendré ne s'applique que dans votre moitié du plateau : interprétation retenue, si le Soldat des cendres meurt hors de votre moitié, rien ne se passe. Est-ce voulu ?
 - **Voile noire** (Commun, Pion) — « Passif : Ancré. / Passif : occupe 2 cases en largeur. / Passif : vos pions tirent à travers ce pion, et leur attaque inflige alors +2 dégâts. »  
   « Vos pions qui tirent à travers infligent +2 » : interprétation retenue : vos pions tirent par-dessus la Voile noire (comme par-dessus le jeton Muraille), et une attaque qui passe à travers elle inflige +2 dégâts (une fois par Voile traversée). Les pions adverses ne tirent pas à travers elle (sauf Rayon X). Est-ce bien cela ?
+- **Mage de la Mort** (Commun, Pion) — « Actif : invoquez 1 jeton Araignée sur votre zone de déploiement. / Actif : un jeton Araignée allié gagne Hâte. »  
+  « Donne Hâte à un jeton Araignée » : interprétation retenue, un de vos jetons Araignée au choix gagne Hâte pour toujours. Les deux actifs : un seul par tour, au choix. Est-ce bien cela ?
 - **Bourreau** (Commun, Pion) — « Passif : quand ce pion élimine un pion ou Empereur, invoquez 1 jeton Tombe sur la case de sa victime. »  
   « Invoque un jeton Tombe à son emplacement » : interprétation retenue, sur la case du pion ou de l'Empereur qu'il vient d'éliminer (pas sur la sienne) ; rien quand il détruit un bâtiment, qui n'a pas de case. Est-ce bien cela ?
 - **Don de portée** (Commun, Sort) — « Un pion ou Empereur allié gagne +1 portée. »  
@@ -59,7 +61,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Ce pion a -3 portée ; actif : ce pion gagne +1 portée » : interprétation retenue : sa portée de 3 H V D devient 0 à son arrivée (il ne peut pas attaquer) ; chaque actif lui donne +1 portée pour toujours (un par tour : 1, 2, 3…). Privation (qui retire ses capacités) lui rend sa portée de base. Est-ce bien cela ?
 - **Lila - l'enfant perdue** (Épique, Pion) — « Passif : vos pions Araignée ont +2 ATK. / Actif : invoquez 3 jetons Araignée sur votre zone de déploiement. »  
   « Vos pions de type Araignée » : aucun pion n'avait ce type. Interprétation retenue : les jetons Araignée ont reçu le type Araignée (en plus de Créature), ils gagnent donc +2 ATK comme avant. L'Araignée du Val'Helm (type Bête) et le Chevaucheur d'araignée n'en profitent pas. Faut-il leur donner aussi le type Araignée ?
-- **Saa Vie - Roi des Immortelles ** (Épique, Pion) — « Passif : coûte 1 faveur de moins par carte dans votre cimetière. / Actif : invoquez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière. »  
+- **Saa Vie - Roi des Immortelles ** (Épique, Pion) — « Passif : coûte 1 faveur de moins par carte dans votre cimetière. / Actif : ressuscitez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière. »  
   « Invoque une carte aléatoire du cimetière » : quelle carte, de quel cimetière, à quel prix ? Interprétation retenue : un pion tiré au hasard dans votre cimetière, posé gratuitement sur une case libre de votre zone de déploiement, au choix (son effet « à l'arrivée » a lieu). Les sorts et les bâtiments du cimetière ne sont pas tirés.
 - **Œil de Khim Tay** (Épique, Sort) — « Un pion ou Empereur gagne +X ATK et +X PV. »  
   « À un pion ou empereur » : allié seulement ? Interprétation retenue : la cible est libre (alliée ou adverse). X est le nombre de faveurs Khim Tay payées ; le bonus (+X ATK et +X PV) est permanent.
@@ -71,12 +73,14 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Pour ce tour uniquement » : Ciel cendré ne protège que pendant le tour adverse (on ne peut pas cibler vos pions cachés par un sort ou un actif). Interprétation retenue : votre moitié reste cendrée jusqu'au début de votre prochain tour. Est-ce bien cela ?
 - **Âpreté** (Épique, Pion) — « Actif : ce pion gagne 1 mot-clé aléatoire. »  
   « Gagne indéfiniment un mot-clé aléatoire » : parmi les 12, ou parmi ceux qu'elle n'a pas ? Interprétation retenue : le mot-clé est tiré parmi ceux qu'elle n'a pas à ce moment, et il est permanent. Selon la note de Julian, un Bouclier consommé est perdu comme tout Bouclier : il peut être tiré de nouveau. Avec les 12 mots-clés, l'actif ne peut plus être utilisé.
-- **Araignée du Val'Helm** (Commun, Pion) — « Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Araignée. »  
+- **Araignée du Val'Helm** (Commun, Pion) — « Passif : Vol. / Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Araignée. »  
   « Adjacente à un pion de type Araignée » : interprétation retenue : les 4 cases en croix autour d'un de vos pions ou Empereurs de type Araignée (jetons Araignée, et Dirakäs, Mère des Araignées, qui est un Empereur). Les pions de type Araignée de l'adversaire ne comptent pas. Est-ce bien cela ?
 - **Sœur sombre** (Commun, Pion) — « Passif : Rayon X. / Passif : son attaque inflige +1 dégât par pion ou Empereur adverse qu'elle traverse. »  
   « +1 dégât par pion ou Empereur adverse qu'elle traverse » : interprétation retenue : son attaque inflige +1 dégât par pion ou Empereur adverse que la ligne de tir traverse avant sa cible (grâce à Rayon X) ; les alliés traversés ne comptent pas. Est-ce bien cela ?
 - **Calamité** (Épique, Pion) — « Passif : à son arrivée, son ATK et ses PV deviennent égaux à X. »  
   « Payer X faveur de Khim Tay pour gagner autant d'ATK et de PV » : interprétation retenue, X est le coût de la carte (X faveurs Khim Tay, choisi en la jouant) et le pion arrive avec X ATK et X PV, comme les autres pions X. Est-ce bien cela ?
+- **Spectre du Väal** (Commun, Pion) — « Passif : Vol. / Passif : à son arrivée, s'il a été ressuscité, gagne +5 ATK et +5 PV. »  
+  « S'il a été ressuscité, gagne +5 ATK +PV » : le nombre de PV manque ; interprétation retenue, à son arrivée, s'il a été ramené par un effet « ressuscitez » (Tombe, Crypte de la Cité Éternelle, Saa Vie), il gagne +5 ATK et +5 PV. Est-ce bien cela ?
 
 ### Héra
 
@@ -146,13 +150,13 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Sur sa case souhaitée » : interprétation retenue (choix par défaut annoncé) : à la mort du Roublard, son propriétaire pose un piège Bombe sur la case libre de son choix, n'importe où sur le plateau (la case où il est mort comprise ; zones de déploiement comprises depuis le 13/12/2026). Est-ce bien cela, ou seulement la case où il est mort ?
 - **Arquebusier de la Baie** (Commun, Pion) — « Passif : Double attaque. / Passif : après avoir attaqué, peut se déplacer de 1 case. »  
   Avec Double attaque, peut-il attaquer, se déplacer d'une case, puis attaquer de nouveau ? Interprétation retenue : oui ; il ne fait ce déplacement d'une case qu'une fois par tour, après l'une ou l'autre de ses attaques, et ce déplacement ne compte pas dans la limite de pions déplacés (confirmé le 10/12/2026).
-- **Piston sur patte** (Commun, Pion) — « Actif : déplacez un pion ou Empereur allié de 1 case. »  
+- **Méduse de Nash** (Commun, Pion) — « Actif : déplacez un pion ou Empereur allié de 1 case. »  
   Note de Julian : « sans limite de portée ». Interprétation retenue : l'actif déplace d'une case, en croix (haut, bas, gauche, droite), vers une case libre, n'importe lequel de vos pions ou de vos Empereurs où qu'il soit sur le plateau (elle-même comprise, pions immobiles compris). Faut-il aussi permettre la diagonale ?
-- **Bombe vivante** (Commun, Pion) — « Passif : à sa mort, infligez 2 dégâts à chaque pion ou Empereur des 8 cases qui entourent ce pion. / Actif : sacrifiez ce pion. »  
+- **Aileron du Léviathan** (Commun, Pion) — « Passif : à sa mort, infligez 2 dégâts à chaque pion ou Empereur des 8 cases qui entourent ce pion. / Actif : sacrifiez ce pion. »  
   « Dans un carré d'une case autour » : interprétation retenue : les 8 cases qui l'entourent, alliés comme adversaires, Empereurs compris (le texte ne dit plus « pions »). Les Empereurs doivent-ils être touchés ?
 - **Poi** (Commun, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda. / Actif : payez 2 faveurs Renanda pour poser 1 piège Bombe. »  
   Le texte ne dit plus où va le piège. Interprétation retenue : sur une case libre au choix, n'importe où sur le plateau (comme le sort Bombe ; zones de déploiement comprises depuis le 13/12/2026), et non plus seulement dans la colonne du bâtiment.
-- **Homme de fer** (Rare, Pion) — « Passif : après avoir attaqué, téléporte sa cible sur la case symétrique, de l'autre côté de ce pion. Si un pion s'y trouve, ils échangent leurs places ; si cette case est hors du plateau, sa cible échange sa place avec ce pion. »  
+- **Zam Man - l'Hypocrisie** (Rare, Pion) — « Passif : après avoir attaqué, téléporte sa cible sur la case symétrique, de l'autre côté de ce pion. Si un pion s'y trouve, ils échangent leurs places ; si cette case est hors du plateau, sa cible échange sa place avec ce pion. »  
   Interprétation retenue (texte et note de l'atelier) : la case d'arrivée est la symétrique de la cible par rapport à l'Homme de fer. Si un pion l'occupe, la cible et lui échangent leurs places ; si elle est hors du plateau ou détruite, la cible échange sa place avec l'Homme de fer. Rien si la cible est morte, Ancrée (adverse) ou large, ni après l'attaque d'un bâtiment. Est-ce bien cela ?
 - **Leopold De Ponce** (Épique, Pion) — « Passif : à son arrivée, invoquez 1 faux Leopold sur votre zone de déploiement, puis désignez en secret lequel des deux est le vrai. / Actif : échangez la position de ce pion et de son double. »  
   Réponses de Julian du 12/12/2026 appliquées : si le vrai meurt, le faux meurt aussi ; « le faux Leopold utilise le même principe que les Empereurs, le joueur adverse ne sait pas lequel est le vrai. Le faux Leopold disparaît instantanément aux premiers dégâts subis. Tant qu'il est sur le terrain, il peut infliger des dégâts et utiliser son actif comme le vrai. » Points que le texte ne dit pas, interprétation retenue : le faux arrive sur une case libre de la zone de déploiement, au choix ; le joueur désigne ensuite en secret lequel des deux pions est le vrai ; le faux a les statistiques de la carte, se déplace et attaque normalement et n'est pas une carte (il ne va pas au cimetière) ; des dégâts annulés par un Bouclier ne le font pas disparaître ; l'échange de place est visible de l'adversaire (qui ne sait toujours pas lequel est le vrai) ; sans double en jeu, l'actif est refusé ; sans case de déploiement libre, Leopold arrive seul. Est-ce bien cela ?
@@ -178,15 +182,15 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Peut utiliser son actif une fois supplémentaire » : interprétation retenue : Errol peut utiliser son actif deux fois par tour, et sa seconde utilisation ne compte pas dans la limite d'un actif de pion par tour. Le texte ne dit plus où va le piège : sur une case libre au choix, n'importe où sur le plateau (zones de déploiement comprises depuis le 13/12/2026).
 - **Homme de science** (Commun, Pion) — « Passif : chaque fois qu'un pion adverse déclenche un piège Bombe, piochez 1 carte. »  
   Interprétation retenue : chaque piège Bombe déclenché par un pion adverse, quel que soit le joueur qui l'a posé. Est-ce bien cela ?
-- **Ingénieur en chef** (Commun, Pion) — « Actif : vos pions Automate gagnent +1 ATK. / Actif : reprenez en main 1 Automate de votre cimetière. »  
-  « Pioche un Automate dans votre cimetière » : interprétation retenue, vous choisissez un pion Automate de votre cimetière et le reprenez en main. Les deux actifs : un seul par tour, au choix.
-- **Oracle mécanique** (Commun, Pion) — « Passif : Voyance, Bouclier. / Actif : téléportez un pion ou Empereur sur la case qu'il occupait avant son dernier déplacement. »  
+- **Qhaaris - L'harmonie** (Rare, Pion) — « Actif : vos pions Nash Mur gagnent +1 ATK. / Actif : vos pions Humain gagnent +1 ATK. »  
+  Deux actifs : un seul par tour, au choix ; les bonus d'ATK sont définitifs. Est-ce bien cela ?
+- **Filia Arfirus** (Commun, Pion) — « Passif : Voyance, Bouclier. / Actif : téléportez un pion ou Empereur sur la case qu'il occupait avant son dernier déplacement. »  
   « Téléporte sur la case précédente » : interprétation retenue, la case que le pion (ou l'Empereur) occupait avant son dernier changement de case (déplacement, poussée, échange, téléportation), s'il l'a déjà quittée et si elle est libre ; sinon rien. N'importe quel pion ou Empereur, allié ou adverse. Le texte disait « Vision » : c'est Voyance.
-- **Prototype n° 14** (Commun, Pion) — « Passif : à la fin de votre tour, ce pion gagne 1 charge. / Actif : infligez 1 dégât par charge à un pion adverse adjacent, puis sacrifiez ce pion. »  
+- **Echo des abysses** (Commun, Pion) — « Passif : à la fin de votre tour, ce pion gagne 1 charge. / Actif : infligez 1 dégât par charge à un pion adverse adjacent, puis sacrifiez ce pion. »  
   « À chaque fin de tour, compte 1 » : interprétation retenue, à la fin de chacun de vos tours (pas ceux de l'adversaire) ; l'actif inflige 1 dégât par tour compté à un pion adverse adjacent, puis le Prototype est sacrifié. Est-ce bien cela ?
-- **Tamponneuse** (Commun, Pion) — « Passif : Vol, Rapide, Bouclier. / Actif : repoussez tous les pions adjacents de 2 cases. »  
+- **Tentacules du Kraken** (Commun, Pion) — « Passif : Vol, Rapide, Bouclier. / Actif : repoussez tous les pions adjacents de 2 cases. »  
   « Tous les pions adjacents » : interprétation retenue, les pions des deux camps (Ancrés adverses exceptés), pas les Empereurs ; chacun subit les dégâts de la poussée bloquée s'il bute. Faut-il ne repousser que les pions adverses, ou aussi les Empereurs ?
-- **Vizius - Dieu Serpent** (Épique, Pion) — « Passif : Double attaque. / Passif : après avoir attaqué, repousse sa cible de 3 cases, puis avance de 3 cases vers elle. »  
+- **Vizius - Dieu Serpent** (Épique, Pion) — « Passif : Double attaque, Hâte. / Passif : après avoir attaqué, repousse sa cible de 3 cases, puis avance de 3 cases vers elle. »  
   « Ses attaques repoussent de 3 puis vous attire de trois » : interprétation retenue, après chaque attaque, la cible est repoussée de 3 cases, puis Vizius avance de 3 cases vers elle (comme le Traqueur de la meute). Est-ce bien cela ?
 - **Moine Maïk** (Rare, Pion) — « Passif : Double attaque, Vol. / Passif : après avoir attaqué, repousse sa cible de 1 case, puis avance de 1 case. »  
   Dans quel sens le Traqueur avance-t-il ? Interprétation retenue : après chaque attaque, la cible est repoussée d'une case (si rien ne la bloque et si elle n'est pas Ancrée), puis le Traqueur avance d'une case vers elle si cette case est libre ; si la cible est morte, il avance sur la case qu'elle occupait.
@@ -213,6 +217,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Vos pions Archée ont +1 portée » : interprétation retenue : tous vos pions Archée, celui-ci compris (il est Archée), +1 case à leur portée maximale (2-4 devient 2-5) ; plusieurs Flèches des Hommes se cumulent. Est-ce bien cela ?
 - **Meneur de troupe** (Rare, Pion) — « Passif : vos pions Guerrier ont +1 déplacement. »  
   « Vos pions Guerrier ont +1 déplacement » : interprétation retenue : tous vos pions Guerrier, celui-ci compris (il est Guerrier), et les jetons Guerrier, se déplacent d'une case de plus ; plusieurs Meneurs de troupe se cumulent. Est-ce bien cela ?
+- **Chemin de la victoire** (Commun, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 PO. / Passif : vos pions infligent +3 dégâts aux pions bâtiments et au bâtiment de la colonne de ce bâtiment. »  
+  « Vos pions infligent +3 ATK au pion bâtiment et au bâtiment dans la colonne de ce bâtiment » : interprétation retenue, les attaques de vos pions font 3 dégâts de plus aux pions bâtiments adverses qui ont une case dans la colonne de ce bâtiment, et au bâtiment adverse de cette colonne. Est-ce bien cela ?
 
 ### Récompenses
 
@@ -223,14 +229,18 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 
 ### Empereurs
 
-- **Eraserias - Créateur de monde** (Épique, Empereur) — « Passif : Ancré. / Passif : ne peut ni attaquer ni se déplacer. / Passif : vous n'avez pas de Faux-Empereur. / Passif : quand cet Empereur atteint 20 PV, infligez 100 dégâts à tous les autres pions et aux Empereurs adverses. »  
-  Eraserias n'a pas de Faux-Empereur : interprétation retenue, son joueur ne place qu'un Empereur (le vrai), et l'éliminer fait gagner. À 20 PV : 100 dégâts à tous les pions des deux camps et aux Empereurs adverses, une seule fois. Est-ce bien cela ?
-- **Khim Tay - la Vie et la Mort** (Épique, Empereur) — « Passif : Voyance. / Passif : vous ne subissez pas de dégâts de fatigue. »  
-  « Vous ne subissez pas de dégâts de fatigue » : interprétation retenue : tant qu'un de vos Empereurs Khim Tay est en jeu (et non privé de ses capacités), votre deck vide ne blesse plus vos Empereurs au début de votre tour. Est-ce bien cela ?
+- **Eraserias - Créateur de monde** (Épique, Empereur) — « Passif : Ancré. / Passif : ne peut ni attaquer ni se déplacer. / Passif : vous n'avez pas de Faux-Empereur. / Passif : au tour 15, se réveille et se transforme en Eraserias - Destructeur de planète. »  
+  « Au tour 15, se réveille et se transforme en Eraserias - Destructeur de planète » : interprétation retenue, au début du tour de son joueur dans la 15e manche (« Tour 15 » à l'écran), l'Empereur prend la carte Eraserias - Destructeur de planète : son déplacement (4 H V D), sa portée (1 H V), Vol, Explosif et son ATK égale à ses PV ; il garde ses PV actuels (et ceux qu'il a gagnés), reste le vrai Empereur, et n'est plus Ancré ni immobile. Est-ce bien cela ?
+- **Khim Tay - la Vie et la Mort** (Épique, Empereur) — « Passif : Voyance. / Passif : si votre deck est vide, a +5 ATK et +5 déplacement. »  
+  « Si vous n'avez plus de carte dans votre deck, gagne +5 ATK et +5 déplacement » : interprétation retenue, tant que votre deck est vide, chacun de vos Empereurs Khim Tay a +5 ATK et +5 déplacement (une aura, pas un bonus gagné une fois). Il subit de nouveau la fatigue. Est-ce bien cela ?
+- **L'inconnue** (Épique, Empereur) — « Actif : gagnez 1 faveur au choix. »  
+  L'inconnue appartient aux universelles : elle ne donne pas de faveur de divinité au début du tour (la faveur du tour suit alors la divinité la plus présente dans le deck). Son actif donne 1 faveur d'une divinité au choix. Est-ce bien cela ?
+- **Rakrygma - le Pouvoir et l'Impuissance** (Épique, Empereur) — « Passif : vos pions Humain, Hesh'Lir et Nash Mur ont +1 ATK et +1 PV. »  
+  « Vos pions Humain, Hesh Lir et Nash Mur ont +1 ATK et +1 PV » : interprétation retenue, une aura sur vos pions de ces types (pas vos Empereurs) ; les deux Empereurs ne la donnent qu'une fois (non cumulable). Plus aucun pion n'est Hesh'Lir depuis ce report, et Capitaine Kraes Miakrevi est écrit « Nash'Mur » : il ne compte pas tant que son type n'est pas écrit « Nash Mur ». Est-ce bien cela ?
 
 ### Jetons
 
-- **Tombe** (undefined, undefined) — « Passif : au début de votre prochain tour, éliminez ce pion, puis invoquez gratuitement sur sa case 1 pion Khim Tay aléatoire de votre cimetière. »  
+- **Tombe** (undefined, undefined) — « Passif : au début de votre prochain tour, éliminez ce pion, puis ressuscitez gratuitement sur sa case 1 pion Khim Tay aléatoire de votre cimetière. »  
   Interprétation retenue : au début du prochain tour de son propriétaire, la Tombe est éliminée, puis un pion Khim Tay tiré au hasard dans son cimetière est posé gratuitement sur la case de la Tombe (ses effets « à son arrivée » jouent). Sans pion Khim Tay au cimetière, la Tombe disparaît sans rien invoquer. La Tombe est un pion bâtiment : elle arrive sur une case libre des 4 premières rangées de son camp.
 
 ## Réponses de Julian
@@ -336,5 +346,5 @@ Ces capacités auront un gestionnaire dédié dans le moteur, nommé par l'id de
 - **Éveil des pierres** (Héra, `hera-eveil-des-pierres`) : Tous vos bâtiments deviennent des pions bâtiments sur le plateau, dans leur colonne : leur ATK devient égale à leurs PV, ils gardent production et actif et se déplacent de 2 V, portée 1 V.
 - **Échange des âmes** (Héra, `hera-echange-des-ames`) : Échange les PV actuels d'un de vos Empereurs et d'un Empereur adverse (pas de brique d'échange de PV).
 - **Colette du bois** (Filitus, `filitus-compagnon-d-airain`) : Transfère à un pion allié adjacent toute l'ATK et tous les PV permanents qu'elle a au-delà des statistiques de sa carte, et revient à ces statistiques.
-- **Homme de fer** (Renanda, `renanda-grenouille-mecanique`) : Téléporte sa cible sur la case symétrique, de l'autre côté de ce pion ; échange de places si la case est occupée ou hors du plateau.
+- **Zam Man - l'Hypocrisie** (Renanda, `renanda-grenouille-mecanique`) : Téléporte sa cible sur la case symétrique, de l'autre côté de ce pion ; échange de places si la case est occupée ou hors du plateau.
 - **Rouage sacré** (Renanda, `renanda-rouage-sacre`) : Le prochain sort joué ce tour est joué deux fois (réponse de Julian : sorts seulement).
