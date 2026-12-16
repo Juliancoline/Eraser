@@ -9,8 +9,10 @@ import { DECKS_DEPART, deckDepart } from '../src/moteur/decks-depart.ts';
 import { MODELES } from '../src/moteur/cartes.ts';
 import { appliquer, creerPartie, joueurAttendu } from '../src/moteur/partie.ts';
 import type { Etat, IdJoueur } from '../src/moteur/types.ts';
-import { cartesAuMulligan, creerAlea } from '../src/simulation/commun.ts';
+import { avancees, cartesAuMulligan, creerAlea, sacrifieSansContrepartie } from '../src/simulation/commun.ts';
 import { jouerDuel } from '../src/simulation/duel-ia.ts';
+import { contexteIA, prochaineAction } from '../src/simulation/partie.ts';
+import { poser, positionConstruite, TEMOIN } from './aide.ts';
 
 const decks = (a: number, b: number) => [deckDepart(DECKS_DEPART[a]!.id), deckDepart(DECKS_DEPART[b]!.id)] as [ReturnType<typeof deckDepart>, ReturnType<typeof deckDepart>];
 
@@ -105,4 +107,52 @@ describe('Ordinateur : parties complètes', () => {
     expect(r.tours).toBeGreaterThan(2);
     expect(r.refus).toEqual([0, 0]);
   }, 120_000);
+});
+
+// Demande de Julian du 16/12/2026 : « ton IA est trop craintive ; force-la à quand même bouger des pions, même sur
+// la ligne ; il faut qu'elle fasse plus humaine ».
+describe('IA moins craintive', () => {
+  const EMP = 'empereur-deonna-l-equilibre-et-le-chaos';
+  function position(): Etat {
+    const e = positionConstruite();
+    for (const [j, x, y, genre] of [[0, 1, 0, 'vrai'], [0, 6, 0, 'faux'], [1, 1, 7, 'vrai'], [1, 6, 7, 'faux']] as const) poser(e, EMP, j, x, y).empereur = genre;
+    return e;
+  }
+
+  it('propose des déplacements qui rapprochent ses pions des Empereurs adverses, pas ses Empereurs', () => {
+    const e = position();
+    const t = poser(e, TEMOIN, 0, 3, 1);
+    const av = avancees(e, 0);
+    expect(av.length).toBeGreaterThan(0);
+    expect(av.every((a) => a.pion === t.uid && a.vers.y > 1)).toBe(true);
+  });
+
+  it('un pion à la merci de l\'adversaire sans rien menacer est sacrifié pour rien ; au contact, c\'est un échange', () => {
+    const e = position();
+    const t = poser(e, TEMOIN, 0, 3, 3);
+    const tireur = poser(e, 'universelles-archer', 1, 3, 6);
+    const menacesDe = (_s: Etat, camp: IdJoueur) => {
+      const m = new Map<string, { degats: number; tireurs: number }>();
+      if (camp === 1) m.set(t.uid, { degats: tireur.atk + t.pv, tireurs: 1 });
+      return m;
+    };
+    expect(sacrifieSansContrepartie(e, 0, t.uid, menacesDe)).toBe(true);
+    t.y = 5;
+    expect(sacrifieSansContrepartie(e, 0, t.uid, menacesDe)).toBe(false);
+  });
+
+  it('l\'IA des simulations ne finit pas son tour sans avancer un pion qui le peut', () => {
+    const e = position();
+    poser(e, TEMOIN, 0, 3, 1);
+    const ctx = contexteIA(decks(0, 1), 5);
+    const a = prochaineAction(e, 0, ctx);
+    expect(a.type).toBe('deplacer');
+  });
+
+  it('l\'Ordinateur non plus', () => {
+    const e = position();
+    poser(e, TEMOIN, 0, 3, 1);
+    const a = actionIA(e, 0, { niveau: 'normal', graine: 5 }).action;
+    expect(a.type).toBe('deplacer');
+  });
 });

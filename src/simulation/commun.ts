@@ -2,8 +2,9 @@
 
 import { MODELES } from '../moteur/cartes.ts';
 import { suivant } from '../moteur/hasard.ts';
-import { creerPartie } from '../moteur/partie.ts';
-import type { Carte, Deck, Etat } from '../moteur/types.ts';
+import { ciblesBatiments, ciblesPions } from '../moteur/geometrie.ts';
+import { creerPartie, deplacementsPossibles } from '../moteur/partie.ts';
+import type { Action, Carte, Deck, Etat, IdJoueur } from '../moteur/types.ts';
 
 /** Générateur aléatoire à graine propre à la simulation (le hasard de la partie reste celui de l'état). */
 export function creerAlea(graine: number): () => number {
@@ -44,4 +45,45 @@ export function cartesAuMulligan(main: readonly Carte[], divinite: Deck | null =
   }
   const gardees = new Set([...main].sort((a, b) => cout(a.modele) - cout(b.modele)).slice(0, 2).map((c) => c.uid));
   return main.filter((c) => !gardees.has(c.uid));
+}
+
+// ---------------------------------------------------------------- avancer malgré tout
+
+const ecart = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+
+/**
+ * Déplacements qui rapprochent un pion de `j` (pas un Empereur, ni un pion sans ATK) de l'Empereur adverse le plus
+ * proche : les deux meilleurs de chaque pion, les plus grands pas d'abord (16/12/2026 : l'IA ne doit plus rester des
+ * tours entiers sans bouger).
+ */
+export function avancees(e: Etat, j: IdJoueur, max = 12): (Action & { type: 'deplacer' })[] {
+  const empereurs = e.pions.filter((p) => p.empereur && p.proprietaire !== j);
+  if (!empereurs.length) return [];
+  const proche = (c: { x: number; y: number }) => Math.min(...empereurs.map((q) => ecart(c, q)));
+  const liste: { a: Action & { type: 'deplacer' }; gain: number }[] = [];
+  for (const p of e.pions) {
+    if (p.proprietaire !== j || p.empereur || p.atk <= 0 || p.deplacement.cases === 0 || e.pionsDeplaces.includes(p.uid)) continue;
+    let possibles: { x: number; y: number }[];
+    try { possibles = deplacementsPossibles(e, p.uid); } catch { continue; }
+    const ici = proche(p);
+    const siens = possibles.map((vers) => ({ a: { type: 'deplacer' as const, joueur: j, pion: p.uid, vers }, gain: ici - proche(vers) }))
+      .filter((d) => d.gain > 0).sort((a, b) => b.gain - a.gain).slice(0, 2);
+    liste.push(...siens);
+  }
+  return liste.sort((a, b) => b.gain - a.gain).slice(0, max).map((d) => d.a);
+}
+
+/**
+ * Le pion `uid` de `j`, dans la position `s`, est-il perdu pour rien ? Éliminé (piège…), ou à la merci de l'adversaire
+ * (ses menaces le tuent) sans rien menacer lui-même depuis sa case.
+ */
+export function sacrifieSansContrepartie(
+  s: Etat, j: IdJoueur, uid: string,
+  menaces: (e: Etat, camp: IdJoueur) => Map<string, { degats: number; tireurs: number }>,
+): boolean {
+  const p = s.pions.find((x) => x.uid === uid);
+  if (!p) return true;
+  const m = menaces(s, j === 0 ? 1 : 0).get(uid);
+  if (!m || m.degats < p.pv || (p.motsCles.includes('Bouclier') && m.tireurs === 1)) return false;
+  try { return !ciblesPions(s, p).length && !ciblesBatiments(s, p).length; } catch { return true; }
 }
