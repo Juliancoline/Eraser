@@ -1,4 +1,4 @@
-// Les dix decks de départ (data/decks-depart.json, ajustés par Julian dans l'atelier), tels que le moteur les reçoit.
+// Les onze decks de départ (data/decks-depart.json, ajustés par Julian dans l'atelier), tels que le moteur les reçoit.
 // Le salon, « Jouer seul », le serveur, les simulations et les tests y choisissent leurs decks.
 
 import donnees from '../../data/decks-depart.json' with { type: 'json' };

@@ -1,4 +1,4 @@
-// Onglet « Decks » de l'atelier (demande de Julian du 12/12/2026) : les dix decks de départ du mode « un deck par
+// Onglet « Decks » de l'atelier (demande de Julian du 12/12/2026) : les onze decks de départ du mode « un deck par
 // joueur » (data/decks-depart.json), que Julian ajuste à la marge, et la liste des cartes à revoir pour ce mode
 // (data/mode-deck-a-revoir.json). Un deck modifié ou créé ici est un document de la collection « decks » de la base de
 // l'artefact ; Claude le reporte dans data/decks-depart.json (outils/atelier/appliquer.ts --decks, voir LISEZMOI.md).
@@ -241,7 +241,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
   function rendreListe(): void {
     const vue = $('vue-decks');
     vue.innerHTML = `<div class="tete-quetes">
-        <p class="meta">Les dix decks de départ du mode « un deck par joueur », dans l'ordre de Julian : un thème chacun, au moins un deck d'une seule divinité pour chacune. Chaque deck se modifie à la marge (cartes, nombre d'exemplaires, divinité, nom) ; un deck enregistré porte l'étiquette « Modifié » jusqu'à ce que Claude le reporte dans le jeu.
+        <p class="meta">Les onze decks de départ du mode « un deck par joueur », dans l'ordre de Julian : un thème chacun, au moins un deck d'une seule divinité pour chacune. Chaque deck se modifie à la marge (cartes, nombre d'exemplaires, divinité, nom) ; un deck enregistré porte l'étiquette « Modifié » jusqu'à ce que Claude le reporte dans le jeu.
           Règles de construction : ${ctx.regles.tailleDeck.min === ctx.regles.tailleDeck.max ? ctx.regles.tailleDeck.min : `de ${ctx.regles.tailleDeck.min} à ${ctx.regles.tailleDeck.max}`} cartes, ${ctx.regles.exemplairesParRarete['Commun']} exemplaires au plus d'une commune, ${ctx.regles.exemplairesParRarete['Rare']} d'une rare, ${ctx.regles.exemplairesParRarete['Épique']} d'une épique ; la divinité choisie donne 1 faveur au début de chaque tour.</p>
         <button class="bouton principal" data-action="deck-nouveau"${pret ? '' : ' disabled'}>${ICONES.plus} Nouveau deck</button>
       </div>
