@@ -157,7 +157,7 @@
     "effet": "Passif : Ancré, Magnétique.",
     "types": [
       "Pion bâtiment",
-      "fixe"
+      "Fixe"
     ],
     "archetype": "Fixe",
     "decks": [

@@ -268,14 +268,15 @@ Décision de Julian du 16/12/2026 (« j'ai retravaillé tous les pions pour unif
 | Araignée | 3 H V D | 1 H V | — |
 | Canon | 2 H | 4 V | — |
 | Bélier | 3 V | 1 V | — |
+| Engin de siège | 1 H | 7-9 V | — |
 | Tour | 0 | 2-8 H V D | — |
 | Muraille | 0 | 0 | — |
 | Bombe | 0 | 0 | — |
 | Fixe | 0 | 0 | — |
 
-Ménage du 16/12/2026 au soir (demande de Julian : « l'objectif, c'est de n'avoir plus d'exception de déplacement », « Araignée est un archétype ») : Archer et Cavalier, qui n'avaient plus de pion (Julian les a passés en Archée et en Chevalier), sont retirés ; l'Archer universel représente l'Archée ; Araignée et Fixe (pions immobiles : Racine vivante, Gouffre de la mer, Arbre, Tombe) sont ajoutés. Chaque archétype a au moins un pion.
+Ménage du 16/12/2026 au soir (demande de Julian : « l'objectif, c'est de n'avoir plus d'exception de déplacement », « Araignée est un archétype ») : Archer et Cavalier, qui n'avaient plus de pion (Julian les a passés en Archée et en Chevalier), sont retirés ; l'Archer universel représente l'Archée ; Araignée et Fixe (pions immobiles : Racine vivante, Gouffre de la mer, Cœur de la forêt, Arbre, Tombe) sont ajoutés. Chaque archétype a au moins un pion. Engin de siège (Catapulte, Trébuchet) est un archétype depuis le report suivant (demande de Julian du 16/12/2026) ; son gabarit est celui de la Catapulte, 1 H et 7-9 V (choix de Claude, le Trébuchet tirant en 7-9 H V ; à confirmer par Julian).
 
-La liste et les gabarits sont dans `data/archetypes.json` ; le gabarit d'un archétype sans représentant est celui de la plupart de ses pions. `src/moteur/archetypes.ts` en tire l'archétype d'un pion (`archetypeDe` : accents, majuscules et espaces ne comptent pas) et ses écarts au gabarit (`ecartsArchetype`). Rien ne change les règles : le moteur lit toujours le déplacement et la portée de la carte. Le champ `archetype` des cartes est recalculé au report de l'atelier (`poserArchetype` d'`appliquer.ts`). Dans l'atelier, onglet « Cartes » : rangée « Archétype » (un bouton par archétype, « Sans archétype »), bouton « Hors gabarit » (pions dont le déplacement, la portée ou l'écriture des types s'écartent de leur archétype, 37 au 16/12/2026, 10 le soir même : 4 types écrits en minuscules, « fixe » et « tour » ; 5 pions sans archétype, Être du néant, Dryade, Catapulte, Trébuchet, Cœur de la forêt ; Le Sinathesïa, Chevalier sans portée ; signalés à Julian, que le test oblige à ne pas allonger), tri « Archétype », et l'archétype sous chaque tuile (« ≠ » s'il est hors gabarit). Tests : `tests/archetypes.test.ts`.
+La liste et les gabarits sont dans `data/archetypes.json` ; le gabarit d'un archétype sans représentant est celui de la plupart de ses pions. `src/moteur/archetypes.ts` en tire l'archétype d'un pion (`archetypeDe` : accents, majuscules et espaces ne comptent pas ; un pion qui a deux archétypes dans ses types prend celui dont il suit le gabarit : le Bélier, « Engin de siège » et « Bélier », est un Bélier) et ses écarts au gabarit (`ecartsArchetype`). Rien ne change les règles : le moteur lit toujours le déplacement et la portée de la carte. Le champ `archetype` des cartes est recalculé au report de l'atelier (`poserArchetype` d'`appliquer.ts`). Dans l'atelier, onglet « Cartes » : rangée « Archétype » (un bouton par archétype, « Sans archétype »), bouton « Hors gabarit » (pions dont le déplacement, la portée ou l'écriture des types s'écartent de leur archétype, 37 au 16/12/2026, 10 le soir même : 4 types écrits en minuscules, « fixe » et « tour » ; 5 pions sans archétype, Être du néant, Dryade, Catapulte, Trébuchet, Cœur de la forêt ; Le Sinathesïa, Chevalier sans portée ; signalés à Julian, que le test oblige à ne pas allonger ; 4 après le report suivant : les jetons Être du néant et Dryade, sans archétype, le Trébuchet, portée 7-9 H V, et le Bélier, deux archétypes), tri « Archétype », et l'archétype sous chaque tuile (« ≠ » s'il est hors gabarit). Tests : `tests/archetypes.test.ts`.
 
 ## Données des cartes
 
@@ -634,6 +635,12 @@ Second report du jour (51 documents de l'atelier et le deck « La Garde des Homm
 - Decks de départ : Julian a remplacé les 2 Archers de La Garde des Hommes par 2 Pousse du premier arbre ; Pacte de sang, devenu épique, est remplacé dans La Couronne d'épines par un 2e Fléau des rois (parité des raretés).
 - Confirmé par Julian : le bonus du second actif de Bel'Gu est permanent et le touche aussi (il est Zal'Dry).
 - Tests : `tests/armees.test.ts` prend les représentants universels pour le miroir et l'armée supérieure (le miroir du triangle de Filitus va à la limite de tours).
+
+Troisième report du jour (8 documents de l'atelier), demande de Julian : « Engin de siège est maintenant un archétype » :
+
+- Types corrigés : « Fixe » (Racine vivante, Gouffre de la mer, et Cœur de la forêt, qui n'est plus « Arbre »), « Tour » (Tour à vapeur, Avant-poste). Le Sinathesïa a une portée de 1 H V. La Catapulte a Rayon X (et Explosif). Prière ouverte n'a pas changé.
+- Archétype Engin de siège (1 H, portée 7-9 V) : voir « Archétypes ». Restent hors gabarit : le Trébuchet (7-9 H V), le Bélier (types « Engin de siège » et « Bélier ») et les jetons Être du néant et Dryade (sans archétype).
+- Decks de départ : inchangés (40 cartes, 26 / 10 / 4) ; La Garde des Hommes compte 21 pions et 9 sorts, Prière ouverte étant un sort.
 
 ## Choix pour la première version en ligne
 

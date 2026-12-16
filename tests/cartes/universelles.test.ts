@@ -97,14 +97,14 @@ describe('Cartes universelles', () => {
     expect(() => appliquer(sans, poserEn(3, 4))).toThrow(ErreurRegle);
   });
 
-  it('universelles-catapulte : Explosif, déplacement 1 H, portée de 7 à 9 cases en vertical (16/12/2026)', () => {
+  it('universelles-catapulte : Rayon X, Explosif, déplacement 1 H, portée de 7 à 9 cases en vertical (16/12/2026)', () => {
     const e = positionVide('combat');
     const cata = poser(e, 'universelles-catapulte', 0, 3, 0);
     const proche = poser(e, TEMOIN, 1, 4, 1);
     const cible = poser(e, TEMOIN, 1, 3, 7); // à 7 cases
     const voisin = poser(e, TEMOIN, 1, 2, 7);
     const allie = poser(e, 'universelles-garde-du-corps', 0, 4, 7); // 5 PV
-    expect(pion(e, cata.uid)!.motsCles).toContain('Explosif');
+    expect(pion(e, cata.uid)!.motsCles).toEqual(expect.arrayContaining(['Rayon X', 'Explosif']));
     const cibles = ciblesPossibles(e, cata.uid).pions;
     expect(cibles).toEqual([cible.uid]);
     expect(() => appliquer(e, { type: 'attaquer', joueur: 0, pion: cata.uid, cible: { pion: proche.uid } })).toThrow(ErreurRegle);
@@ -123,8 +123,8 @@ describe('Cartes universelles', () => {
     const c2 = poser(e2, 'universelles-catapulte', 0, 3, 1);
     const bat = poserBatiment(e2, 'universelles-caserne', 1, 3);
     expect(ciblesPossibles(e2, c2.uid)).toMatchObject({ pions: [], batiments: [bat.uid] });
-    poser(e2, TEMOIN, 1, 3, 7); // sans Rayon X, ce pion trop proche coupe sa ligne de tir
-    expect(ciblesPossibles(e2, c2.uid)).toMatchObject({ pions: [], batiments: [] });
+    poser(e2, TEMOIN, 1, 3, 7); // ce pion trop proche ne coupe pas sa ligne de tir : Rayon X (16/12/2026 au soir)
+    expect(ciblesPossibles(e2, c2.uid)).toMatchObject({ pions: [], batiments: [bat.uid] });
     // Plateau de 9 rangées (Beta test) : un pion à 8 cases est à portée.
     const e3 = positionVide('combat', { rangeesPlateau: 9 });
     const c3 = poser(e3, 'universelles-catapulte', 0, 3, 0);

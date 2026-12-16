@@ -40,20 +40,30 @@ describe('Archétypes', () => {
     expect(ecartsArchetype({ types: ['Guerrier', 'Moine'], deplacement: '2 H V', portee: '1 H V' })[0]).toMatch(/^Plusieurs archétypes/);
   });
 
+  it("Engin de siège (16/12/2026) : 1 H, portée 7-9 V ; un pion à deux archétypes prend celui dont il suit le gabarit", () => {
+    expect(archetypeDuType('Engin de siège')).toMatchObject({ deplacement: '1 H', portee: '7-9 V' });
+    expect(archetypeDe(['Engin de siège'], { deplacement: '1 H', portee: '7-9 V' })).toBe('Engin de siège');
+    const belier = { types: ['Engin de siège', 'Bélier'], deplacement: '3 V', portee: '1 V' };
+    expect(archetypeDe(belier.types, belier)).toBe('Bélier');
+    expect(archetypeDe(belier.types)).toBe('Engin de siège');
+    expect(ecartsArchetype(belier)).toEqual(['Plusieurs archétypes : Engin de siège, Bélier.']);
+  });
+
   it('ménage du 16/12/2026 : Archer et Cavalier retirés (Archée et Chevalier), Araignée et Fixe ajoutés ; chaque archétype a des pions', () => {
     expect(archetypeDuType('Archer')).toBeUndefined();
     expect(archetypeDuType('Cavalier')).toBeUndefined();
     expect(archetypeDuType('Araignée')).toMatchObject({ deplacement: '3 H V D', portee: '1 H V' });
     expect(archetypeDuType('Fixe')).toMatchObject({ deplacement: '0', portee: '0' });
-    const pions = [...MODELES.values()].filter((m) => m.categorie === 'Pion'); // jetons compris
-    for (const a of ARCHETYPES) expect([a.nom, pions.some((m) => archetypeDe(m.types) === a.nom)]).toEqual([a.nom, true]);
+    const pions = readdirSync('data/cartes').filter((n) => n.endsWith('.json') && n !== 'empereurs.json') // jetons compris
+      .flatMap((f) => JSON.parse(readFileSync(`data/cartes/${f}`, 'utf8')) as { categorie?: string; types?: string[]; deplacement?: unknown; portee?: unknown }[])
+      .filter((c) => c.categorie === 'Pion' || c.categorie === undefined);
+    for (const a of ARCHETYPES) expect([a.nom, pions.some((c) => archetypeDe(c.types, c) === a.nom)]).toEqual([a.nom, true]);
   });
 
-  it("plus d'exception de déplacement : les seuls pions hors gabarit sont ceux signalés à Julian le 16/12/2026", () => {
-    // Types en minuscules (« fixe », « tour »), pions sans archétype et Le Sinathesïa (Chevalier sans portée) : Julian les
-    // corrige dans l'atelier. Cette liste ne doit que raccourcir.
-    const signales = new Set(['filitus-baliste', 'renanda-archiviste-chrono', 'renanda-tour-a-vapeur', 'universelles-avant-poste',
-      'jeton-engeance', 'jeton-dryade', 'renanda-ferrailleur', 'universelles-catapulte', 'filitus-trebuchet', 'filitus-reliquaire-vivant']);
+  it("plus d'exception de déplacement : les seuls pions hors gabarit sont ceux signalés à Julian le 16/12/2026 au soir", () => {
+    // Signalés à Julian le 16/12/2026 au soir : les jetons Être du néant et Dryade (sans archétype), le Trébuchet (portée
+    // 7-9 H V, l'Engin de siège tire en 7-9 V) et le Bélier (Engin de siège et Bélier). Cette liste ne doit que raccourcir.
+    const signales = new Set(['jeton-engeance', 'jeton-dryade', 'filitus-trebuchet', 'universelles-belier-de-siege']);
     const hors: string[] = [];
     for (const f of readdirSync('data/cartes').filter((n) => n.endsWith('.json') && n !== 'empereurs.json')) {
       for (const c of JSON.parse(readFileSync(`data/cartes/${f}`, 'utf8')) as { id: string; categorie?: string; types?: string[] }[]) {
@@ -66,9 +76,9 @@ describe('Archétypes', () => {
 
   it("le champ archetype des cartes de pion (data/cartes) est celui que donnent leurs types", () => {
     for (const f of readdirSync('data/cartes').filter((n) => n.endsWith('.json') && !['jetons.json', 'empereurs.json'].includes(n))) {
-      for (const c of JSON.parse(readFileSync(`data/cartes/${f}`, 'utf8')) as { id: string; categorie: string; types?: string[]; archetype?: string | null }[]) {
+      for (const c of JSON.parse(readFileSync(`data/cartes/${f}`, 'utf8')) as { id: string; categorie: string; types?: string[]; archetype?: string | null; deplacement?: unknown; portee?: unknown }[]) {
         if (c.categorie !== 'Pion') continue;
-        expect([c.id, c.archetype || null]).toEqual([c.id, archetypeDe(c.types)]);
+        expect([c.id, c.archetype || null]).toEqual([c.id, archetypeDe(c.types, c)]);
       }
     }
   });

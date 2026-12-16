@@ -151,7 +151,7 @@ const filtres = { texte: '', deck: new Set<string>(), rarete: new Set<string>(),
  */
 const SANS_ARCHETYPE = 'Sans archétype';
 const aDesArchetypes = (c: Carte) => c.categorie === 'Pion' || !!c._jeton;
-const archetypeCarte = (c: Carte) => (aDesArchetypes(c) ? archetypeDe(c.types) : null);
+const archetypeCarte = (c: Carte) => (aDesArchetypes(c) ? archetypeDe(c.types, c) : null);
 /** Écarts d'un pion à son archétype (gabarit de déplacement et de portée, type mal écrit, pas d'archétype). Les jetons n'en ont pas forcément. */
 const ecartsCarte = (c: Carte) => (c.categorie === 'Pion' && !c._jeton && !c._empereur ? ecartsArchetype(c) : []);
 /** Cartes à revoir pour le mode « un deck par joueur » (data/mode-deck-a-revoir.json). */

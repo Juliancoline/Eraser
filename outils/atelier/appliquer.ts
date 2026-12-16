@@ -48,7 +48,7 @@ type Carte = Record<string, unknown> & { id: string };
 
 /** Champ archetype d'une carte : l'archétype tiré de ses types pour un pion, null sinon (data/archetypes.json). */
 function poserArchetype(c: Carte): void {
-  c.archetype = c.categorie === 'Pion' ? archetypeDe(c.types as string[] | undefined) : null;
+  c.archetype = c.categorie === 'Pion' ? archetypeDe(c.types as string[] | undefined, c as { deplacement?: unknown; portee?: unknown }) : null;
 }
 interface Modif { id: string; champs: Record<string, unknown>; nouvelle?: boolean; genre?: 'carte' | 'recompense' | 'empereur' | 'jeton'; modifie_le?: string }
 const CHEMIN_REPORTEES = `${racine}outils/atelier/reportees.json`;

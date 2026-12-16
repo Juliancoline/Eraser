@@ -14,6 +14,7 @@
     { "nom": "Araignée", "deplacement": "3 H V D", "portee": "1 H V", "representant": null },
     { "nom": "Canon", "deplacement": "2 H", "portee": "4 V", "representant": null },
     { "nom": "Bélier", "deplacement": "3 V", "portee": "1 V", "representant": null },
+    { "nom": "Engin de siège", "deplacement": "1 H", "portee": "7-9 V", "representant": null },
     { "nom": "Tour", "deplacement": "0", "portee": "2-8 H V D", "representant": null },
     { "nom": "Muraille", "deplacement": "0", "portee": "0", "representant": null },
     { "nom": "Bombe", "deplacement": "0", "portee": "0", "representant": null },

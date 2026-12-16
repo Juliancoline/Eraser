@@ -29,11 +29,21 @@ export const archetypeDuType = (type: string) => PAR_FORME.get(formeArchetype(ty
 export const archetypesDe = (types: readonly string[] | undefined | null) =>
   (types ?? []).map(archetypeDuType).filter((a): a is Archetype => !!a).filter((a, i, l) => l.indexOf(a) === i);
 
-/** L'archétype d'un pion (le premier de ses types qui en est un), ou null. */
-export const archetypeDe = (types: readonly string[] | undefined | null) => archetypesDe(types)[0]?.nom ?? null;
-
 /** Notation comparable d'un déplacement ou d'une portée (« 2-2 H V » et « 2 H V » restent différents). */
 const notation = (v: unknown) => String(v ?? '0').replace(/\s+/g, ' ').trim().toUpperCase().replace(/^0 .*$/, '0');
+
+/** Le pion suit-il exactement le gabarit de cet archétype ? */
+const suitGabarit = (a: Archetype, c: { deplacement?: unknown; portee?: unknown }) =>
+  notation(c.deplacement) === notation(a.deplacement) && notation(c.portee) === notation(a.portee);
+
+/**
+ * L'archétype d'un pion, ou null : le premier de ses types qui en est un ; s'il en a plusieurs (le Bélier est « Engin
+ * de siège » et « Bélier », 16/12/2026), le premier dont il suit le gabarit, quand on donne son déplacement et sa portée.
+ */
+export const archetypeDe = (types: readonly string[] | undefined | null, c?: { deplacement?: unknown; portee?: unknown }) => {
+  const liste = archetypesDe(types);
+  return ((c && liste.find((a) => suitGabarit(a, c))) || liste[0])?.nom ?? null;
+};
 
 /**
  * Écarts d'un pion à son gabarit : ses types qui ne sont pas écrits comme l'archétype (accent, majuscule, espace),
@@ -49,7 +59,7 @@ export function ecartsArchetype(c: { types?: readonly string[] | null; deplaceme
     const a = archetypeDuType(t);
     if (a && t !== a.nom) ecarts.push(`Type « ${t} » écrit autrement que l'archétype « ${a.nom} ».`);
   }
-  const a = liste[0];
+  const a = liste.find((x) => suitGabarit(x, c)) ?? liste[0];
   if (notation(c.deplacement) !== notation(a.deplacement)) ecarts.push(`Déplacement ${notation(c.deplacement)} au lieu de ${a.deplacement} (${a.nom}).`);
   if (notation(c.portee) !== notation(a.portee)) ecarts.push(`Portée ${notation(c.portee)} au lieu de ${a.portee} (${a.nom}).`);
   return ecarts;

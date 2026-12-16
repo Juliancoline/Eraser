@@ -180,7 +180,7 @@ filitus-frere-soigneur;Filitus;Ionde des jungles;Commun;Pion;0;6;5;3;3 H V;1 H V
 filitus-rempart;Filitus;Rempart;Commun;Pion;0;2;0;6;0;0;"Passif : Ancré.
 Passif : occupe 2 cases en largeur.
 Passif : vos pions peuvent traverser ce pion.";Pion bâtiment, Muraille;Muraille;Filitus;3;Nouveau;Ancien Mur vert.;;
-filitus-baliste;Filitus;Racine vivante;Commun;Pion;0;2;0;8;0;0;Passif : Ancré, Magnétique.;Pion bâtiment, fixe;Fixe;Filitus;3;Nouveau;;;
+filitus-baliste;Filitus;Racine vivante;Commun;Pion;0;2;0;8;0;0;Passif : Ancré, Magnétique.;Pion bâtiment, Fixe;Fixe;Filitus;3;Nouveau;;;
 filitus-golem-de-pierre;Filitus;Paladin de lumière;Commun;Pion;0;3;2;6;1 H V;1 H V;"Passif : Blindé.
 Actif : se soigne de 2 PV.";Humain, Colosse;Colosse;Filitus;3;Nouveau;Ancien Golem d'acier.;;
 filitus-maitre-d-armes;Filitus;Tribut interdite;Commun;Pion;0;4;4;2;1 H V;3 H V D;Passif : chaque fois qu'un pion est sacrifié, ce pion gagne +1 ATK et +1 PV.;Humain, Occultiste;Occultiste;Filitus;3;Nouveau;Archétype Duelliste.;;
@@ -296,7 +296,7 @@ renanda-belier-a-vapeur;Renanda;Canon supérieur;Rare;Pion;0;3;3;3;2 H;4 V;Passi
 renanda-grenouille-mecanique;Renanda;Homme de fer;Rare;Pion;0;2;4;3;L;L;"Passif : après avoir attaqué, téléporte sa cible sur la case symétrique, de l'autre côté de ce pion. Si un pion s'y trouve, ils échangent leurs places ; si cette case est hors du plateau, sa cible échange sa place avec ce pion.";Automate, Assassin;Assassin;Renanda;2;Repris;Passif : après avoir attaqué, téléporte la cible de manière symétrique. Si un pion se trouve être sur la case d'arrivé de la pion, alors celle ci échange de place avec elle. Si la cible ait sensé atterrir dans un mur, alors celle-ci échange de place avec vous.  ;;
 renanda-ecureuil-mecanique;Renanda;Leopold De Ponce;Épique;Pion;0;4;4;3;4 H V D;1 H V;"Passif : à son arrivée, invoquez 1 faux Leopold sur votre zone de déploiement, puis désignez en secret lequel des deux est le vrai.
 Actif : échangez la position de ce pion et de son double.";Humain, Demi-dieu, Eclaireur;Eclaireur;Renanda;1;Repris;Le faux Leopold utilise le meme principe que les empereurs, le joueurs adverse ne sait pas lequel est le vrai. Le faux Leopold disparait instantément aux premiers dégats subis. Tant qu'il est sur le terrain, il peut infliger des dégats et utiliser son actif comme le vrai. ;;
-renanda-ferrailleur;Renanda;Le Sinathesïa;Rare;Pion;0;4;0;5;3 H V;0;"Passif : Blindé.
+renanda-ferrailleur;Renanda;Le Sinathesïa;Rare;Pion;0;4;0;5;3 H V;1 H V;"Passif : Blindé.
 Passif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.";Pion bâtiment, Véhicule, Chevalier;Chevalier;Renanda;2;Repris;Zone de déploiement mobile.;;
 renanda-navigatrice-des-brumes;Renanda;Sieg Korvin;Rare;Pion;0;2 Ren + 2 Khim;5;3;3-3 H V;1 H V D;Passif : Double attaque, Rapide, Hâte.;Humain, Moine;Moine;Renanda + Khim Tay;2;Nouveau;;;
 renanda-cavalier-mutagene;Renanda;Vasile Davorin;Rare;Pion;0;1 Ren + 1 Héra;4;3;2 H V;1 H V;"Actif : infectez 1 case.
@@ -321,7 +321,7 @@ Passif : chaque fois qu'un Empereur adverse se déplace, ce pion avance de 1 cas
 renanda-desespoir;Renanda;Neona Raxh;Épique;Pion;0;1 Ren + 1 Khim + 1 Héra;3;2;L;L;"Actif : chaque joueur défausse 1 carte de sa main.
 Actif : chaque joueur pioche 1 carte.";Naä Dry, Assassin;Assassin;Renanda + Khim Tay + Héra;1;Complété;Nom de ta feuille, effet ajouté.;;
 renanda-archiviste-chrono;Renanda;Gouffre de la mer;Épique;Pion;0;5;0;8;0;0;"Passif : Ancré, Blindé.
-Passif : un pion ou Empereur repoussé contre ce pion subit 30 dégâts.";Pion bâtiment, fixe;Fixe;Renanda;1;Modifié;;;
+Passif : un pion ou Empereur repoussé contre ce pion subit 30 dégâts.";Pion bâtiment, Fixe;Fixe;Renanda;1;Modifié;;;
 renanda-leviathan-d-acier;Renanda;Ödos - Père des titans;Épique;Pion;0;6;6;6;1 H V;1 H V;Actif : tous vos pions avancent de 1 case et tous les pions adverses reculent de 1 case.;Titan, Colosse;Colosse;Renanda;1;Repris;Ancien épique 6/6 du Steam.;;
 renanda-saboteuse;Renanda;Errol;Rare;Pion;0;5;3;2;1 H V;2-4 H V;"Passif : peut utiliser son actif 2 fois par tour.
 Actif : posez 1 piège Bombe.";Humain, Archée;Archée;Renanda;2;Modifié;;;
@@ -336,7 +336,7 @@ Actif : infligez 2 dégâts aux pions et Empereurs adverses situés dans votre m
 renanda-assassin-hesh-lir;Renanda;Fantassin des airs;Commun;Pion;0;4;3;1;L;L;"Passif : Enragé.
 Passif : peut être déployé sur une case adjacente à un pion ou Empereur allié.";Hesh'Lir, Assassin;Assassin;Renanda;3;Nouvelle;;;
 renanda-tour-a-vapeur;Renanda;Tour à vapeur;Commun;Pion;0;5;1;5;0;2-8 H V D;"Passif : Ancré.
-Passif : après avoir attaqué, repousse ou attire sa cible de 1 case, au choix.";Pion bâtiment, tour;Tour;Renanda;3;Nouvelle;;;
+Passif : après avoir attaqué, repousse ou attire sa cible de 1 case, au choix.";Pion bâtiment, Tour;Tour;Renanda;3;Nouvelle;;;
 renanda-baie-des-epices;Renanda;Laboratoire Desäng;Commun;Bâtiment;1;;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.
 Actif : payez 3 PO pour que vos pions Automate gagnent +1 ATK.";;;Renanda;3;Nouvelle;;;
 renanda-champ-de-mines;Renanda;Champ de mines;Commun;Sort;0;;;;;;Posez 3 pièges Bombe.;;;Renanda;3;Nouvelle;;;
@@ -355,8 +355,8 @@ hera-traqueur-de-la-meute;Renanda;Moine Maïk;Rare;Pion;0;2 Héra + 2 Ren;2;2;3-
 Passif : après avoir attaqué, repousse sa cible de 1 case, puis avance de 1 case.";Humain, Moine;Moine;Héra + Renanda;2;Complété;Archétype Berserker (case vide de ta feuille).;;
 universelles-mercenaire;Universelles;Guerrier;Commun;Pion;1;0;4;3;2 H V;1 H V;Aucun effet.;Humain, Guerrier;Guerrier;;1;Repris;Brouillon de la feuille d'intro.;;
 universelles-garde-du-corps;Universelles;Garde du corps;Commun;Pion;3;0;1;5;1 H V;1 H V;Passif : subit à leur place les dégâts infligés à vos Empereurs adjacents.;Humain, Colosse;Colosse;;1;Repris;Peut garder le Faux-Empereur pour bluffer.;;
-universelles-avant-poste;Universelles;Avant-poste;Commun;Pion;3;0;1;5;0;2-8 H V D;Passif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.;Pion bâtiment, tour;Tour;;1;Complété;Contre universel du Camouflage.;;
-universelles-catapulte;Universelles;Catapulte;Commun;Pion;3;0;2;3;1 H;7-9 V;Passif : Explosif.;Engin de siège;;;1;Nouveau;;;
+universelles-avant-poste;Universelles;Avant-poste;Commun;Pion;3;0;1;5;0;2-8 H V D;Passif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.;Pion bâtiment, Tour;Tour;;1;Complété;Contre universel du Camouflage.;;
+universelles-catapulte;Universelles;Catapulte;Commun;Pion;3;0;2;3;1 H;7-9 V;Passif : Rayon X, Explosif.;Engin de siège;Engin de siège;;1;Nouveau;;;
 universelles-assassin-royal;Universelles;Assassin royal;Rare;Pion;6;0;1;1;L;L;Passif : inflige +9 dégâts aux Empereurs.;Humain, Assassin;Assassin;;1;Repris;Tue un Empereur en un coup : encore faut-il trouver le vrai.;;
 universelles-emissaire-des-quatre-cours;Universelles;Prière ouverte;Rare;Sort;2;0;;;;;Gagnez 4 faveurs au choix.;;;;1;Nommé;;;
 universelles-belier-de-siege;Universelles;Bélier;Rare;Pion;3;0;2;5;3 V;1 V;"Passif : Blindé.
@@ -378,7 +378,7 @@ Actif : payez 15 / 14 / 12 PO pour piocher la première carte épique de votre d
 filitus-remparts-de-la-cite;Universelles;Remparts de la cité;Commun;Bâtiment;1;0;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.
 Passif : vos pions Engin de siège de la colonne de ce bâtiment ont +2 ATK.";;;;3;Nouveau;Ancien Dôme de métal (+5 → +3). Cumulable volontairement : c'est l'identité de Filitus.;;
 filitus-trebuchet;Universelles;Trébuchet;Rare;Pion;4;4;2;1;1 H;7-9 H V;"Passif : Rayon X.
-Passif : inflige des dégâts doublés aux bâtiments et aux pions bâtiments.";Engin de siège;;;2;Nouveau;Arme de siège.;;
+Passif : inflige des dégâts doublés aux bâtiments et aux pions bâtiments.";Engin de siège;Engin de siège;;2;Nouveau;Arme de siège.;;
 hera-cuves-de-sang;Universelles;École de Guerre;Commun;Bâtiment;1;0;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.
 Actif : un pion ou Empereur allié gagne +1 ATK.";;;;3;Nouveau;Inspiré des Cuves biologiques.;;
 khim-tay-temple-de-khim-tay;Universelles;Antiquaire;Commun;Bâtiment;1;0;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.
@@ -393,7 +393,7 @@ universelles-precheur-de-la-bonne-parole;Universelles;Prêcheur de la bonne paro
 filitus-maison-des-batisseurs;Universelles;Belleville;Rare;Bâtiment;3;1;;10;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.
 Actif : payez 1 PO pour piocher le premier bâtiment de votre deck.";;;Filitus;2;Nouveau;Ancienne Gare.;;
 filitus-reliquaire-vivant;Universelles;Cœur de la forêt;Épique;Pion;0;1 Fil + 1 Héra + 1 Khim + 1 Ren;2;2;0 H V;0 H V;"Passif : Camouflage.
-Actif : gagnez 1 à 4 faveurs de chaque divinité (nombre aléatoire pour chacune).";Dieu, Arbre;;Filitus + Héra + Renanda;1;Nouveau;Aléatoire pour chaqu'un des 4 deck (ils tirées 1 ou 2 pour chacun des 4 deck). ;;
+Actif : gagnez 1 à 4 faveurs de chaque divinité (nombre aléatoire pour chacune).";Dieu, Fixe;Fixe;Filitus + Héra + Renanda;1;Nouveau;Aléatoire pour chaqu'un des 4 deck (ils tirées 1 ou 2 pour chacun des 4 deck). ;;
 universelles-assassin;Universelles;Assassin;Commun;Pion;3;;3;1;L;L;Passif : Enragé.;Humain, Assassin;Assassin;;3;Nouvelle;;;
 universelles-colosse;Universelles;Colosse;Commun;Pion;5;;2;8;1 H V;1 H V;Passif : Blindé.;Colosse;Colosse;;3;Nouvelle;;;
 universelles-eclaireur;Universelles;Eclaireur;Commun;Pion;1;;1;1;4 H V D;1 H V;Passif : Vol.;Humain, Eclaireur;Eclaireur;;3;Nouvelle;;;

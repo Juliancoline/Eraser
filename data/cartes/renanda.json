@@ -698,7 +698,7 @@
     "atk": 0,
     "pv": 5,
     "deplacement": "3 H V",
-    "portee": 0,
+    "portee": "1 H V",
     "effet": "Passif : Blindé.\nPassif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.",
     "types": [
       "Pion bâtiment",
@@ -1145,7 +1145,7 @@
     "effet": "Passif : Ancré, Blindé.\nPassif : un pion ou Empereur repoussé contre ce pion subit 30 dégâts.",
     "types": [
       "Pion bâtiment",
-      "fixe"
+      "Fixe"
     ],
     "archetype": "Fixe",
     "decks": [
@@ -1415,7 +1415,7 @@
     "effet": "Passif : Ancré.\nPassif : après avoir attaqué, repousse ou attire sa cible de 1 case, au choix.",
     "types": [
       "Pion bâtiment",
-      "tour"
+      "Tour"
     ],
     "archetype": "Tour",
     "decks": [

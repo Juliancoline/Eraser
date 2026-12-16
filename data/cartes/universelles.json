@@ -65,7 +65,7 @@
     "effet": "Passif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.",
     "types": [
       "Pion bâtiment",
-      "tour"
+      "Tour"
     ],
     "archetype": "Tour",
     "decks": [],
@@ -87,11 +87,11 @@
     "pv": 3,
     "deplacement": "1 H",
     "portee": "7-9 V",
-    "effet": "Passif : Explosif.",
+    "effet": "Passif : Rayon X, Explosif.",
     "types": [
       "Engin de siège"
     ],
-    "archetype": null,
+    "archetype": "Engin de siège",
     "decks": [],
     "exemplaires": 1,
     "exemplaires_par": "deck",
@@ -414,7 +414,7 @@
     "types": [
       "Engin de siège"
     ],
-    "archetype": null,
+    "archetype": "Engin de siège",
     "decks": [],
     "exemplaires": 2,
     "statut": "Nouveau",
@@ -644,9 +644,9 @@
     "effet": "Passif : Camouflage.\nActif : gagnez 1 à 4 faveurs de chaque divinité (nombre aléatoire pour chacune).",
     "types": [
       "Dieu",
-      "Arbre"
+      "Fixe"
     ],
-    "archetype": null,
+    "archetype": "Fixe",
     "decks": [
       "Filitus",
       "Héra",
