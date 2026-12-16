@@ -67,14 +67,14 @@ Correspondances avec les anciens decks (pour lire les notes des cartes) : Héra 
 
 ## Composition
 
-Composition des cartes de chaque divinité (elle sert de réserve aux decks construits). Jusqu'au 14/12/2026, chaque divinité avait 52 modèles (23 communs, 16 rares, 13 épiques), comme l'ancien deck partagé ; depuis les modifications de Julian du 15/12/2026, il n'y a plus de nombre fixe (chiffres du 16/12/2026 au soir, quatrième report) :
+Composition des cartes de chaque divinité (elle sert de réserve aux decks construits). Jusqu'au 14/12/2026, chaque divinité avait 52 modèles (23 communs, 16 rares, 13 épiques), comme l'ancien deck partagé ; depuis les modifications de Julian du 15/12/2026, il n'y a plus de nombre fixe (chiffres du 16/12/2026 au soir, sixième report) :
 
 | Divinité | Modèles | Communs | Rares | Épiques | Pions | Sorts | Bâtiments | Hybrides (doubles / triples) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Khim Tay | 63 | 25 | 20 | 18 | 34 | 18 | 11 | 7 / 3 |
+| Khim Tay | 62 | 24 | 20 | 18 | 34 | 17 | 11 | 6 / 3 |
 | Héra | 58 | 25 | 18 | 15 | 29 | 18 | 11 | 13 / 3 |
 | Filitus | 59 | 28 | 18 | 13 | 31 | 17 | 11 | 10 / 3 |
-| Renanda | 62 | 30 | 18 | 14 | 33 | 18 | 11 | 9 / 1 |
+| Renanda | 63 | 31 | 18 | 14 | 33 | 19 | 11 | 9 / 1 |
 
 Une carte hybride appartient à un seul deck (celui de son fichier) mais coûte des faveurs de chaque deck indiqué.
 
@@ -149,7 +149,7 @@ Début du tour, automatique :
 - Les passifs « au début de votre tour » se déclenchent (production des bâtiments, etc.).
 - Deck vide : fatigue.
 
-Puis la pioche, avant toute autre action (option `piocheAvantTout`), une fois par tour, dès le premier tour : le joueur prend la carte du dessus de son deck, sans choix. Depuis le 14/12/2026 (demande de Julian, option `piocheAuto`), elle se fait toute seule, dès que le début du tour est fini et qu'aucun choix n'est en attente ; une action « piocher » de plus ne fait rien. Le chrono et l'IA ne l'envoient plus ; une partie sauvegardée avant, sans l'option, garde la pioche au clic. Avec Voyance, il regarde 3 cartes du dessus (plus 1 par autre source de Voyance), en garde 1 et met les autres au cimetière (règle de Julian du 16/12/2026, option `voyanceCimetiere` ; avant, elles passaient sous le deck, ce que gardent les parties sauvegardées avant). Exception : l'adversaire d'Interdit ne fait pas la pioche de son prochain tour.
+Puis la pioche, avant toute autre action (option `piocheAvantTout`), une fois par tour, dès le premier tour : le joueur prend la carte du dessus de son deck, sans choix. Depuis le 14/12/2026 (demande de Julian, option `piocheAuto`), elle se fait toute seule, dès que le début du tour est fini et qu'aucun choix n'est en attente ; une action « piocher » de plus ne fait rien. Le chrono et l'IA ne l'envoient plus ; une partie sauvegardée avant, sans l'option, garde la pioche au clic. Avec Voyance, il regarde 3 cartes du dessus (plus 1 par autre source de Voyance), en garde 1 et met les autres au cimetière (règle de Julian du 16/12/2026, option `voyanceCimetiere` ; avant, elles passaient sous le deck, ce que gardent les parties sauvegardées avant). (Interdit, qui privait l'adversaire de la pioche de son prochain tour, est devenu Pris dans la toile le 16/12/2026 ; la brique `interdire_pioche` reste dans le moteur, sans carte.)
 
 Ensuite, dans n'importe quel ordre :
 
@@ -265,7 +265,7 @@ Décision de Julian du 16/12/2026 (« j'ai retravaillé tous les pions pour unif
 | Eclaireur | 4 H V D | 1 H V | Eclaireur |
 | Moine | 3-3 H V | 1 H V D | Moine |
 | Occultiste | 1 H V | 3 H V D | — |
-| Araignée | 3 H V D | 1 H V | — |
+| Araignée | 4 H V | 1 H V | — |
 | Canon | 2 H | 4 V | — |
 | Bélier | 3 V | 1 V | — |
 | Engin de siège | 1 H | 7-9 V | — |
@@ -666,6 +666,15 @@ Cinquième report du jour (19 documents de l'atelier et le deck « La Garde des 
 - Textes mis à la convention (« Rédaction des cartes ») sans changer le sens : « gagne Bouclier », « 1 faveur de plus », « +3 PV », la Forêt sur une ligne. Rituel interdit compte maintenant Héra dans ses `decks`.
 - Decks de départ : la 3e Pousse de Golem du document de Julian entre dans La Garde des Hommes à la place d'un sort Bouclier ; les autres decks gardent leur liste (détail : `docs/mode-deck-par-joueur.md`, « Cinquième report de l'atelier »).
 - Interprétations appliquées, à confirmer (traductions `a_relire`) : Erik (une carte payée seulement en PO ne coûte rien de plus ; une hybride paie la faveur de plus dans la première divinité de son coût) ; Forêt (avec un seul Arbre, il est le seul transformé) ; Rituel interdit (le sacrifice est le prix du sort ; le gain de +3 PV dépasse les PV de départ, et la cible peut être adverse) ; Tombe (sans pion Khim Tay au cimetière, elle disparaît sans rien invoquer).
+
+### Modifications de Julian du 16/12/2026 (sixième report)
+
+Sixième report du jour (9 documents de l'atelier), demande de Julian : « les déplacements de l'araignée et Lila ». Tout est dans `data/`, traduit et testé.
+
+- Araignées : le jeton Araignée, l'Araignée du Val'Helm, la Tiseuse de toile et la Mère pondeuse se déplacent en 4 H V (et non plus 3 H V D) ; le gabarit de l'archétype Araignée suit (`data/archetypes.json`). Dirakäs, l'Empereur, garde 3 H V D (il n'a pas d'archétype).
+- Interdit (`khim-tay-interdit`) devient Pris dans la toile : Rare, 5 faveurs Khim Tay, « Vos pions Araignée gagnent +2 déplacement jusqu'à la fin du tour. » Il reste dans La Toile de Khim Tay. Plus aucune carte ne prive de la pioche (brique `interdire_pioche` en sommeil).
+- Coûts : Lila - l'enfant perdue 5 faveurs, Don de mort 6, Démolition 6.
+- Tour de passe-passe (`khim-tay-fil-du-destin`) passe à Renanda (2 faveurs Renanda) en gardant son `id` ; il n'est dans aucun deck de départ.
 
 ## Choix pour la première version en ligne
 

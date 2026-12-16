@@ -173,7 +173,7 @@ describe('Ressources, cartes et bâtiments', () => {
     const e = positionVide('jeu');
     // Don de mort : tue un pion adverse (un Empereur n'est pas un pion).
     const uid = donnerCarte(e, 0, 'khim-tay-grand-tribut');
-    e.joueurs[0].faveurs.khim_tay = 8;
+    e.joueurs[0].faveurs.khim_tay = 6;
     poser(e, 'empereur', 1, 3, 7, 'vrai');
     poser(e, TEMOIN, 0, 2, 2); // un pion allié n'est pas une cible
     erreur(e, { type: 'jouer_carte', joueur: 0, carte: uid });

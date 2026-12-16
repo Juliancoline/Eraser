@@ -19,7 +19,6 @@ khim-tay-exhumation;Khim Tay;Nécromancie;Commun;Sort;0;1;;;;;Reprenez en main 1
 khim-tay-presage;Khim Tay;Moisson;Commun;Sort;0;3;;;;;Piochez 2 cartes.;;;Khim Tay;3;Nouveau;Contrôle la pioche de l'adversaire dans les decks partagés.;;
 khim-tay-toile;Khim Tay;Toile;Commun;Sort;0;2;;;;;Invoquez 2 jetons Araignée sur votre zone de déploiement.;;;Khim Tay;3;Nouveau;;;
 khim-tay-silence;Khim Tay;Privation;Commun;Sort;0;3;;;;;Un pion perd ses passifs et ses actifs.;;;Khim Tay;3;Nouveau;;;
-khim-tay-fil-du-destin;Khim Tay;Tour de passe-passe;Commun;Sort;0;1 Khim + 1 Ren;;;;;Échangez la position de 2 pions adverses.;;;Khim Tay + Renanda;3;Nouveau;;;
 khim-tay-bibliotheque-interdite;Khim Tay;Bibliothèque interdite;Commun;Bâtiment;1;0;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.
 Actif : payez 2 faveurs Khim Tay pour qu'un pion allié gagne Voyance jusqu'à la fin de votre prochain tour.";;;Khim Tay;3;Nouveau;;;
 khim-tay-nid-d-araignees;Khim Tay;Le passage d'Ornuk;Commun;Bâtiment;1;0;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.
@@ -39,7 +38,7 @@ khim-tay-colosse-de-l-oracle;Khim Tay;Sirius Brimstone;Rare;Pion;0;5;2;8;1 H V;1
 Passif : à la fin de votre tour, se soigne de 2 PV.";Humain, Colosse;Colosse;Khim Tay;2;Nouveau;Archétype Colosse avec la vision de Khim Tay.;;
 khim-tay-tisseuse-de-toile;Khim Tay;Umis Grise - l'Œil du Chaos;Rare;Pion;0;2 Khim + 2 Ren;3;2;1 H V;3 H V D;"Passif : Voyance.
 Actif : piochez 2 cartes.";Entité cosmique, Occultiste;Occultiste;Khim Tay + Renanda;2;Nouveau;;;
-khim-tay-interdit;Khim Tay;Interdit;Rare;Sort;0;3;;;;;Votre adversaire ne pioche pas à son prochain tour.;;;Khim Tay;2;Nouveau;;;
+khim-tay-interdit;Khim Tay;Pris dans la toile;Rare;Sort;0;3;;;;;Vos pions Araignée gagnent +2 déplacement jusqu'à la fin du tour.;;;Khim Tay;2;Nouveau;;;
 khim-tay-effacement;Khim Tay;Bénédiction Zal'Dry;Rare;Sort;0;3;;;;;Un pion ou Empereur allié gagne Double attaque et Explosif.;;;Khim Tay;2;Nouveau;;;
 khim-tay-grand-tribut;Khim Tay;Don de mort;Rare;Sort;0;8;;;;;Éliminez un pion adverse.;;;Khim Tay;2;Nouveau;;;
 khim-tay-resurrection-noire;Khim Tay;Démolition;Rare;Sort;0;8;;;;;Détruisez un bâtiment adverse.;;;Khim Tay;2;Nouveau;;;
@@ -73,7 +72,7 @@ Actif : payez 5 faveurs Khim Tay pour cendrer votre moitié du plateau jusqu'à 
 khim-tay-pantheon-des-cendres;Khim Tay;Crypte de la Cité Éternelle;Épique;Bâtiment;5;5;;15;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.
 Actif : invoquez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière.";;;Khim Tay;1;Nouveau;;;
 hera-cauchemar;Khim Tay;Âpreté;Épique;Pion;0;4 Khim + 4 Héra;3;8;3 H V;1 H V;Actif : ce pion gagne 1 mot-clé aléatoire.;Nim'Or, Chevalier;Chevalier;Khim Tay + Héra;1;Complété;Les effets peuvent se cumuler. Les effets temporaires comme bouclier ne sont pas définitif, ils suivent la règle du mot-clé;;
-khim-tay-araignee-du-val-hemu;Khim Tay;Araignée du Val'Helm;Commun;Pion;0;3;2;1;3 H V D;1 H V;Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Araignée.;Bête, Araignée;Araignée;Khim Tay;3;Nouvelle;;;
+khim-tay-araignee-du-val-hemu;Khim Tay;Araignée du Val'Helm;Commun;Pion;0;3;2;1;4 H V;1 H V;Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Araignée.;Bête, Araignée;Araignée;Khim Tay;3;Nouvelle;;;
 khim-tay-tireur-d-elite;Khim Tay;Sœur sombre;Commun;Pion;0;5;2;1;1 H V;4-6 H V D;"Passif : Rayon X.
 Passif : son attaque inflige +1 dégât par pion ou Empereur adverse qu'elle traverse.";Naä Dry, Tireur d'élite;Tireur d'élite;Khim Tay;3;Nouvelle;;;
 filitus-resurrection;Khim Tay;Funérailles;Rare;Sort;0;3;;;;;Invoquez 2 jetons Tombe.;;;Filitus;2;Nouveau;Ancienne Réanimation.;;
@@ -87,10 +86,10 @@ Actif : cendrez 1 case.";;;Khim Tay;3;Nouvelle;(Nouvelle mécanique : Ciel Cendr
 khim-tay-meaver-sal;Khim Tay;Meaver'Sal;Épique;Pion;0;;3;3;1 D;4 D;"Passif : Camouflage.
 Actif : invoquez 2 jetons Tombe.";Dieu, Mage;Mage;Khim Tay;1;Nouvelle;;;
 khim-tay-soldat-reanime;Khim Tay;Tireur réanimé;Rare;Pion;0;;2;1;1 H V;2-4 H V;Passif : ce pion a +1 ATK par jeton Tombe que vous avez en jeu.;Humain, Archée;Archée;Khim Tay;2;Nouvelle;;;
-khim-tay-tiseuse-de-toile;Khim Tay;Tiseuse de toile;Rare;Pion;0;;3;2;3 H V D;1 H V;Passif : vos pions Araignée ont Vol.;Bête, Araignée;Araignée;Khim Tay;2;Nouvelle;;;
+khim-tay-tiseuse-de-toile;Khim Tay;Tiseuse de toile;Rare;Pion;0;;3;2;4 H V;1 H V;Passif : vos pions Araignée ont Vol.;Bête, Araignée;Araignée;Khim Tay;2;Nouvelle;;;
 khim-tay-zarenror-rith;Khim Tay;Zarenror'Rith;Épique;Pion;0;;5;3;L;L;"Passif : Bouclier.
 Actif : cendrez 3 cases.";Dieu, Assassin;Assassin;Khim Tay;1;Nouvelle;;;
-khim-tay-mere-pondeuse;Khim Tay;Mère pondeuse;Rare;Pion;0;;2;2;3 H V D;1 H V;"Actif : vos pions Araignée gagnent +1 ATK.
+khim-tay-mere-pondeuse;Khim Tay;Mère pondeuse;Rare;Pion;0;;2;2;4 H V;1 H V;"Actif : vos pions Araignée gagnent +1 ATK.
 Actif : invoquez 1 jeton Araignée sur votre zone de déploiement.";Bête, Araignée;Araignée;Khim Tay;2;Nouvelle;"Créée dans l'atelier le 14/12/2026 comme carte Récompense ; c'est une carte du deck Khim Tay (Julian, 15/12/2026).";;
 hera-chevalier;Héra;Prêcheur de Za'lelelele ;Commun;Pion;0;4;2;4;3 H V;1 H V;Passif : vos autres pions et Empereurs ont +1 ATK.;Zal'Dry, Corrompu, Chevalier;Chevalier;Héra;3;Précisé;;;
 hera-guerrier;Héra;Zal'Dry corrompu;Commun;Pion;0;1;4;3;2 H V;1 H V;Passif : à sa mort, sa case devient infectée.;Zal'Dry, Corrompu, Guerrier;Guerrier;Héra;3;Repris;;;
@@ -357,6 +356,7 @@ Passif : après avoir attaqué, repousse sa cible de 3 cases, puis avance de 3 c
 hera-traqueur-de-la-meute;Renanda;Moine Maïk;Rare;Pion;0;2 Héra + 2 Ren;2;2;3-3 H V;1 H V D;"Passif : Double attaque, Vol.
 Passif : après avoir attaqué, repousse sa cible de 1 case, puis avance de 1 case.";Humain, Moine;Moine;Héra + Renanda;2;Complété;Archétype Berserker (case vide de ta feuille).;;
 renanda-abordage-2;Renanda;Abordage;Épique;Sort;0;;;;;;Tous vos pions gagnent +3 déplacement.;;;Renanda;3;Nouvelle;;;
+khim-tay-fil-du-destin;Renanda;Tour de passe-passe;Commun;Sort;0;1 Khim + 1 Ren;;;;;Échangez la position de 2 pions adverses.;;;Renanda;3;Nouveau;;;
 universelles-mercenaire;Universelles;Guerrier;Commun;Pion;1;0;4;3;2 H V;1 H V;Aucun effet.;Humain, Guerrier;Guerrier;;1;Repris;Brouillon de la feuille d'intro.;;
 universelles-garde-du-corps;Universelles;Garde du corps;Commun;Pion;3;0;1;5;1 H V;1 H V;Passif : subit à leur place les dégâts infligés à vos Empereurs adjacents.;Humain, Colosse;Colosse;;1;Repris;Peut garder le Faux-Empereur pour bluffer.;;
 universelles-avant-poste;Universelles;Avant-poste;Commun;Pion;3;0;1;5;0;2-8 H V D;Passif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.;Pion bâtiment, Tour;Tour;;1;Complété;Contre universel du Camouflage.;;

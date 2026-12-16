@@ -307,25 +307,6 @@ describe('Decks construits', () => {
     expect(nouvelles).toEqual(['Pion', 'Sort', 'Bâtiment']);
   });
 
-  it('Interdit : l\'adversaire ne fait pas la pioche de son prochain tour, puis pioche de nouveau', () => {
-    let e = jouer(partieCommencee(), { type: 'piocher', joueur: 0 });
-    e.joueurs[0].faveurs.khim_tay = 10;
-    const carte = donnerCarte(e, 0, 'khim-tay-interdit');
-    e = jouer(e, { type: 'jouer_carte', joueur: 0, carte });
-    e.joueurs[0].main = []; // pas de défausse de fin de tour
-    e = jouer(e, { type: 'passer', joueur: 0 });
-    expect(e.joueurActif).toBe(1);
-    expect(piocheARester(e)).toBe(false);
-    erreur(e, { type: 'piocher', joueur: 1 }, /empêche de piocher/);
-    e.joueurs[1].main = [];
-    e = jouer(e, { type: 'passer', joueur: 1 });
-    e.joueurs[0].main = [];
-    e = jouer(e, { type: 'passer', joueur: 0 });
-    // Le tour suivant, la pioche se fait de nouveau (toute seule).
-    expect(e).toMatchObject({ joueurActif: 1, piocheFaite: true });
-    expect(e.joueurs[1].main).toHaveLength(1);
-  });
-
   it('la vue donne la taille des deux decks et le dos des mains, sans rien révéler (ni la divinité adverse)', () => {
     const e = apresPlacement();
     const v = vuePour(e, 1);

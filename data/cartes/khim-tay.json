@@ -457,33 +457,6 @@
     "note": ""
   },
   {
-    "id": "khim-tay-fil-du-destin",
-    "nom": "Tour de passe-passe",
-    "deck": "Khim Tay",
-    "rarete": "Commun",
-    "categorie": "Sort",
-    "cout_dollars": 0,
-    "cout_faveurs": {
-      "khim_tay": 1,
-      "renanda": 1
-    },
-    "cout_faveurs_texte": "1 Khim + 1 Ren",
-    "atk": null,
-    "pv": null,
-    "deplacement": null,
-    "portee": null,
-    "effet": "Échangez la position de 2 pions adverses.",
-    "types": [],
-    "archetype": null,
-    "decks": [
-      "Khim Tay",
-      "Renanda"
-    ],
-    "exemplaires": 3,
-    "statut": "Nouveau",
-    "note": ""
-  },
-  {
     "id": "khim-tay-bibliotheque-interdite",
     "nom": "Bibliothèque interdite",
     "deck": "Khim Tay",
@@ -749,20 +722,20 @@
   },
   {
     "id": "khim-tay-interdit",
-    "nom": "Interdit",
+    "nom": "Pris dans la toile",
     "deck": "Khim Tay",
     "rarete": "Rare",
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 3
+      "khim_tay": 5
     },
     "cout_faveurs_texte": "3",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Votre adversaire ne pioche pas à son prochain tour.",
+    "effet": "Vos pions Araignée gagnent +2 déplacement jusqu'à la fin du tour.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -805,7 +778,7 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 8
+      "khim_tay": 6
     },
     "cout_faveurs_texte": "8",
     "atk": null,
@@ -830,7 +803,7 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 8
+      "khim_tay": 6
     },
     "cout_faveurs_texte": "8",
     "atk": null,
@@ -1014,7 +987,7 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 6
+      "khim_tay": 5
     },
     "cout_faveurs_texte": "6",
     "atk": 1,
@@ -1353,7 +1326,7 @@
     "cout_faveurs_texte": "3",
     "atk": 2,
     "pv": 1,
-    "deplacement": "3 H V D",
+    "deplacement": "4 H V",
     "portee": "1 H V",
     "effet": "Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Araignée.",
     "types": [
@@ -1626,7 +1599,7 @@
     "cout_faveurs_texte": "",
     "atk": 3,
     "pv": 2,
-    "deplacement": "3 H V D",
+    "deplacement": "4 H V",
     "portee": "1 H V",
     "effet": "Passif : vos pions Araignée ont Vol.",
     "types": [
@@ -1682,7 +1655,7 @@
     "cout_faveurs_texte": "",
     "atk": 2,
     "pv": 2,
-    "deplacement": "3 H V D",
+    "deplacement": "4 H V",
     "portee": "1 H V",
     "effet": "Actif : vos pions Araignée gagnent +1 ATK.\nActif : invoquez 1 jeton Araignée sur votre zone de déploiement.",
     "types": [

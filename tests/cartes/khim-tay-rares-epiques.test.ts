@@ -200,7 +200,7 @@ describe('Khim Tay : cartes rares', () => {
     const chasseur = poser(e, 'khim-tay-inquisiteur', 0, 1, 1);
     cible.blessePar = chasseur.uid; // blessé plus tôt par un pion qui gagne à éliminer
     let { etat } = jouerCarte(e, 'khim-tay-grand-tribut');
-    expect(etat.joueurs[0].faveurs.khim_tay).toBe(e.joueurs[0].faveurs.khim_tay - 8);
+    expect(etat.joueurs[0].faveurs.khim_tay).toBe(e.joueurs[0].faveurs.khim_tay - 6);
     expect(pionsVises(etat)).toEqual([cible.uid, autre.uid].sort());
     expect(etat.decision!.options).not.toContainEqual({ pion: empereur.uid });
     expect(etat.decision!.options).not.toContainEqual({ pion: camoufle.uid }); // Camouflage

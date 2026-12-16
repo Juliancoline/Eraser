@@ -6,10 +6,10 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 
 | Deck | Cartes | Traduites | À relire | Effets spéciaux |
 | --- | --- | --- | --- | --- |
-| Khim Tay | 63 | 42 | 20 | 1 |
+| Khim Tay | 62 | 41 | 20 | 1 |
 | Héra | 58 | 39 | 16 | 3 |
 | Filitus | 59 | 44 | 14 | 1 |
-| Renanda | 62 | 36 | 24 | 2 |
+| Renanda | 63 | 37 | 24 | 2 |
 | Universelles | 38 | 29 | 9 | 0 |
 | Récompenses | 2 | 0 | 2 | 0 |
 | Empereurs | 12 | 10 | 2 | 0 |

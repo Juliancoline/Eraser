@@ -82,7 +82,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Sœur sombre | `khim-tay-tireur-d-elite` | Commun | Pion | 1 | oui | testée |
 | Soldat des cendres | `khim-tay-guerrier` | Commun | Pion | 1 | oui | testée |
 | Toile | `khim-tay-toile` | Commun | Sort | 1 | oui | testée |
-| Tour de passe-passe | `khim-tay-fil-du-destin` | Commun | Sort | 1 | oui | testée |
 | Tour des corbeaux | `khim-tay-tour` | Commun | Pion | 1 | oui | testée |
 | Tueur à gages | `khim-tay-chroniqueur` | Commun | Pion | 1 | oui | testée |
 | Voile noire | `khim-tay-mur` | Commun | Pion | 1 | oui | testée |
@@ -96,11 +95,11 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Etel Lefeuvre-Lelenya | `khim-tay-mage-des-cendres` | Rare | Pion | 2 | oui | testée |
 | Fossoyeur du Val'Naär | `khim-tay-fossoyeur-du-val-naar` | Rare | Pion | 2 | oui | testée |
 | Funérailles | `filitus-resurrection` | Rare | Sort | 2 | oui | testée |
-| Interdit | `khim-tay-interdit` | Rare | Sort | 2 | oui | testée |
 | Kal'Go | `khim-tay-douaniere-de-naa-dry` | Rare | Pion | 2 | oui | testée |
 | Loup Le Baud | `khim-tay-lame-furtive` | Rare | Pion | 2 | oui | testée |
 | Mère pondeuse | `khim-tay-mere-pondeuse` | Rare | Pion | 2 | oui | testée |
 | Muraille noire | `khim-tay-observatoire-de-khim-tay` | Rare | Bâtiment | 2 | oui | testée |
+| Pris dans la toile | `khim-tay-interdit` | Rare | Sort | 2 | oui | testée |
 | Sirius Brimstone | `khim-tay-colosse-de-l-oracle` | Rare | Pion | 2 | oui | testée |
 | Slaviri | `khim-tay-sanctuaire-des-voiles` | Rare | Bâtiment | 2 | oui | testée |
 | Tireur réanimé | `khim-tay-soldat-reanime` | Rare | Pion | 2 | oui | testée |
@@ -295,6 +294,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Tamponneuse | `renanda-tamponneuse` | Commun | Pion | 1 | oui | testée |
 | Téléphérique | `renanda-telepherique` | Commun | Sort | 1 | oui | testée |
 | Tour à vapeur | `renanda-tour-a-vapeur` | Commun | Pion | 1 | oui | testée |
+| Tour de passe-passe | `khim-tay-fil-du-destin` | Commun | Sort | 1 | oui | testée |
 | Baie des confédérés | `renanda-salle-des-machines` | Rare | Bâtiment | 2 | oui | testée |
 | Canon supérieur | `renanda-belier-a-vapeur` | Rare | Pion | 2 | oui | testée |
 | Champ de mines | `renanda-champ-de-mines` | Rare | Sort | 2 | oui | testée |

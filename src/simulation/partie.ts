@@ -31,8 +31,10 @@ export interface OptionsPartieIA {
   decks: [DeckConstruit, DeckConstruit];
   /** Joueur qui commence ; tiré par la graine si absent. */
   premier?: IdJoueur;
-  /** Nombre maximum de tours de joueur avant la partie nulle (80 par défaut : 40 chacun). */
+  /** Nombre maximum de tours de joueur avant la partie nulle (80 par défaut : 40 chacun ; Infinity : jusqu'au bout). */
   toursMax?: number;
+  /** Style de jeu de chaque joueur (« equilibre » par défaut) : voir PENCHANTS. */
+  styles?: [StyleIA, StyleIA];
   /** Options de règles ajoutées (par exemple { modeJeu: 'beta' } pour les règles du mode Beta test). */
   regles?: Partial<OptionsRegles>;
   /** Renvoyer aussi l'état final (pour les tests et l'étude d'une partie). */
@@ -64,6 +66,29 @@ export interface ResultatPartieIA {
 
 const autre = (j: IdJoueur): IdJoueur => (j === 0 ? 1 : 0);
 const TOURS_MAX = 80;
+/** Garde-fou d'une partie sans limite de tours : au-delà, elle est comptée « limite de tours » (et signalée). */
+const TOURS_GARDE_FOU = 1000;
+
+/**
+ * Style de jeu (demande de Julian du 16/12/2026 : « agressif avec les decks agressifs, contrôle avec les decks
+ * contrôle ») : il ne change que la note d'une position. « equilibre » est l'IA d'origine, chiffres inchangés.
+ * - agressif : approche plus tôt et plus fort, craint moins les menaces, vise les Empereurs, dépense ses ressources ;
+ * - controle : reste prudent plus longtemps, protège ses Empereurs, tient à ses bâtiments et à sa main.
+ */
+export type StyleIA = 'agressif' | 'equilibre' | 'controle';
+interface Penchant {
+  /** Envie d'avancer au tour 0, et tour (de joueur) où elle est pleine. */
+  avanceDepart: number; toursPleineAvance: number;
+  approche: number; prudence: number;
+  /** Valeur d'un PV d'un Empereur adverse, et de son propre vrai Empereur. */
+  empereurAdverse: number; monEmpereur: number;
+  ressources: number; batiments: number;
+}
+const PENCHANTS: Record<StyleIA, Penchant> = {
+  equilibre: { avanceDepart: 0, toursPleineAvance: 50, approche: 1, prudence: 1, empereurAdverse: 2, monEmpereur: 3, ressources: 1, batiments: 1 },
+  agressif: { avanceDepart: 0.35, toursPleineAvance: 30, approche: 1.6, prudence: 0.6, empereurAdverse: 2.8, monEmpereur: 2.5, ressources: 0.7, batiments: 0.8 },
+  controle: { avanceDepart: 0, toursPleineAvance: 90, approche: 0.6, prudence: 1.4, empereurAdverse: 2, monEmpereur: 4, ressources: 1.2, batiments: 1.4 },
+};
 /** Essais (coups joués sur une copie) permis par tour : au-delà, l'IA finit son tour. */
 const ESSAIS_PAR_TOUR = 420;
 /** Écart de note à partir duquel une partie arrêtée à la limite de tours est donnée « aux points ». */
@@ -76,19 +101,19 @@ const ECART_NET = 25;
  * toujours autant, qu'il en reste un ou deux : sinon l'IA éviterait de tuer le leurre (ses essais lui montreraient que
  * la partie continue, donc que l'autre est le vrai).
  */
-function valeurPion(p: Pion, pour: IdJoueur): number {
+function valeurPion(p: Pion, pour: IdJoueur, k: Penchant = PENCHANTS.equilibre): number {
   if (p.empereur) {
-    if (p.proprietaire === pour) return p.empereur === 'vrai' ? 8 + p.pv * 3 : 1 + p.pv * 0.4;
-    return 6 + p.pv * 2;
+    if (p.proprietaire === pour) return p.empereur === 'vrai' ? 8 + p.pv * k.monEmpereur : 1 + p.pv * 0.4;
+    return 6 + p.pv * k.empereurAdverse;
   }
   return 1 + Math.min(p.atk, 12) + Math.min(p.pv, 15) * 0.9 + p.motsCles.length * 0.5;
 }
 
 /** Ce que vaut 1 PV de ce pion (pour estimer une blessure). */
-function valeurPv(p: Pion, pour: IdJoueur): number {
+function valeurPv(p: Pion, pour: IdJoueur, k: Penchant = PENCHANTS.equilibre): number {
   if (!p.empereur) return 0.9;
-  if (p.proprietaire === pour) return p.empereur === 'vrai' ? 3 : 0.4;
-  return 2;
+  if (p.proprietaire === pour) return p.empereur === 'vrai' ? k.monEmpereur : 0.4;
+  return k.empereurAdverse;
 }
 
 const valeurBatiment = (b: Batiment) => 2 + b.niveau * 2 + b.pv * 0.15;
@@ -122,28 +147,29 @@ function menaces(e: Etat, camp: IdJoueur): Map<string, { degats: number; tireurs
 }
 
 /** Note de la position pour le joueur j : plus elle est haute, mieux il se porte. */
-export function noter(e: Etat, j: IdJoueur): number {
+export function noter(e: Etat, j: IdJoueur, style: StyleIA = 'equilibre'): number {
   if (e.resultat) return e.resultat.vainqueur === j ? 1e6 : e.resultat.vainqueur === null ? -1e3 : -1e6;
   const adv = autre(j);
+  const k = PENCHANTS[style];
   // Au fil des tours, la prudence baisse et l'envie d'approcher monte : sinon les deux camps s'observent sans fin.
-  const avance = Math.min(1, e.tour / 50);
-  let v = valeurRessources(e, j) - valeurRessources(e, adv);
-  for (const b of e.batiments) v += b.proprietaire === j ? valeurBatiment(b) : -valeurBatiment(b);
+  const avance = Math.min(1, k.avanceDepart + e.tour / k.toursPleineAvance);
+  let v = k.ressources * (valeurRessources(e, j) - valeurRessources(e, adv));
+  for (const b of e.batiments) v += k.batiments * (b.proprietaire === j ? valeurBatiment(b) : -valeurBatiment(b));
   const cibles = e.pions.filter((p) => p.empereur && p.proprietaire === adv);
   for (const p of e.pions) {
     if (p.proprietaire === j) {
-      v += valeurPion(p, j);
+      v += valeurPion(p, j, k);
       // Approche : les pions mobiles vont vers les Empereurs adverses.
       if (!p.empereur && p.deplacement.cases > 0 && cibles.length) {
-        v -= (0.08 + 0.3 * avance) * Math.min(...cibles.map((c) => Math.max(Math.abs(c.x - p.x), Math.abs(c.y - p.y))));
+        v -= k.approche * (0.08 + 0.3 * avance) * Math.min(...cibles.map((c) => Math.max(Math.abs(c.x - p.x), Math.abs(c.y - p.y))));
       }
-    } else v -= valeurPion(p, j);
+    } else v -= valeurPion(p, j, k);
   }
   // Ce que l'adversaire peut me faire à son tour.
   for (const [uid, m] of menaces(e, adv)) {
     const p = e.pions.find((x) => x.uid === uid)!;
     if (p.motsCles.includes('Bouclier') && m.tireurs === 1) continue;
-    v -= 0.6 * (1 - 0.6 * avance) * (m.degats >= p.pv ? valeurPion(p, j) : m.degats * valeurPv(p, j));
+    v -= 0.6 * k.prudence * (1 - 0.6 * avance) * (m.degats >= p.pv ? valeurPion(p, j, k) : m.degats * valeurPv(p, j, k));
   }
   // Ce que je peux encore faire ce tour : pour chaque cible, la meilleure attaque d'un pion qui n'a pas encore attaqué.
   // (Comptée une fois par cible : sinon trois pions autour d'une même proie « perdraient » plus à la tuer qu'à la garder.)
@@ -152,7 +178,7 @@ export function noter(e: Etat, j: IdJoueur): number {
     const retenir = (uid: string, gain: number) => { if (gain > (gains.get(uid) ?? 0)) gains.set(uid, gain); };
     for (const p of e.pions) {
       if (p.proprietaire !== j || p.atk <= 0 || p.attaques >= attaquesMax(p)) continue;
-      for (const t of ciblesPions(e, p)) retenir(t.uid, p.atk >= t.pv ? valeurPion(t, j) : p.atk * valeurPv(t, j));
+      for (const t of ciblesPions(e, p)) retenir(t.uid, p.atk >= t.pv ? valeurPion(t, j, k) : p.atk * valeurPv(t, j, k));
       for (const b of ciblesBatiments(e, p)) retenir(b.uid, p.atk >= b.pv ? valeurBatiment(b) : p.atk * 0.3);
     }
     for (const gain of gains.values()) v += 0.5 * gain;
@@ -181,7 +207,9 @@ function interetCarte(e: Etat, j: IdJoueur, m: Modele, mesDecks: Deck[]): number
 // ---------------------------------------------------------------- essais
 
 /** decks : divinités dont chaque joueur cherche les faveurs (celle de son deck et celles que ses cartes demandent). */
-interface Contexte { decks: [Deck[], Deck[]]; alea: () => number; essais: number }
+interface Contexte { decks: [Deck[], Deck[]]; alea: () => number; essais: number; styles?: [StyleIA, StyleIA] }
+
+const styleDe = (ctx: Contexte, j: IdJoueur): StyleIA => ctx.styles?.[j] ?? 'equilibre';
 
 /** Divinités dont les cartes de ce deck demandent des faveurs, celle du deck d'abord. */
 export function divinitesDuDeck(deck: DeckConstruit): Deck[] {
@@ -220,7 +248,7 @@ function meilleurChoix(s: Etat, j: IdJoueur, ctx: Contexte, profondeur: number):
     try {
       ctx.essais++;
       const suite = resoudreChoix(appliquer(s, { type: 'choisir', joueur: j, option: i }).etat, j, ctx, profondeur + 1);
-      const note = noter(suite, j);
+      const note = noter(suite, j, styleDe(ctx, j));
       if (!mieux || note > mieux.note) mieux = { option: i, etat: suite, note };
     } catch (err) {
       if (!(err instanceof ErreurRegle)) throw err;
@@ -234,7 +262,7 @@ function meilleurChoix(s: Etat, j: IdJoueur, ctx: Contexte, profondeur: number):
 function essayer(base: Etat, j: IdJoueur, a: Action, ctx: Contexte): number | null {
   try {
     ctx.essais++;
-    return noter(resoudreChoix(appliquer(base, a).etat, j, ctx), j);
+    return noter(resoudreChoix(appliquer(base, a).etat, j, ctx), j, styleDe(ctx, j));
   } catch (err) {
     if (err instanceof ErreurRegle) return null;
     throw err;
@@ -333,7 +361,7 @@ export function prochaineAction(e: Etat, j: IdJoueur, ctx: Contexte): Action {
   if (e.phase === 'pioche' || piocheARester(e)) return { type: 'piocher', joueur: j };
   if (ctx.essais >= ESSAIS_PAR_TOUR) return { type: 'passer', joueur: j };
   const base = copieDEssai(e);
-  const depart = noter(e, j);
+  const depart = noter(e, j, styleDe(ctx, j));
   let mieux: { a: Action; note: number } | null = null;
   for (const a of candidats(e, j, ctx)) {
     const note = essayer(base, j, a, ctx);
@@ -350,13 +378,15 @@ export function contexteIA(decks: [DeckConstruit, DeckConstruit], graine: number
 }
 
 export function jouerPartieIA(o: OptionsPartieIA): ResultatPartieIA {
-  const toursMax = o.toursMax ?? TOURS_MAX;
-  const ctx: Contexte = { decks: [divinitesDuDeck(o.decks[0]), divinitesDuDeck(o.decks[1])], alea: creerAlea(o.graine * 7919 + 101), essais: 0 };
+  const toursMax = Math.min(o.toursMax ?? TOURS_MAX, TOURS_GARDE_FOU);
+  const ctx: Contexte = { decks: [divinitesDuDeck(o.decks[0]), divinitesDuDeck(o.decks[1])], alea: creerAlea(o.graine * 7919 + 101), essais: 0, ...(o.styles ? { styles: o.styles } : {}) };
   const premier = o.premier === undefined ? {} : { premierJoueur: o.premier };
   let e = creerPartie({ graine: o.graine, options: { ...o.regles, decksConstruits: o.decks, ...premier } });
   const jouees: [string[], string[]] = [[], []];
   let tour = e.tour, actif = e.joueurActif, refus = 0;
-  for (let pas = 0; !e.resultat && e.tour <= toursMax && pas < 6000; pas++) {
+  // Environ 75 actions par tour au plus (garde-fou contre une boucle) : 6000 pour les 80 tours par défaut.
+  const pasMax = Math.max(6000, toursMax * 75);
+  for (let pas = 0; !e.resultat && e.tour <= toursMax && pas < pasMax; pas++) {
     if (e.tour !== tour || e.joueurActif !== actif) { tour = e.tour; actif = e.joueurActif; ctx.essais = 0; }
     const j = joueurAttendu(e);
     let a = prochaineAction(e, j, ctx);

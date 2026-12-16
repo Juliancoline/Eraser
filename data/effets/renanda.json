@@ -1617,5 +1617,36 @@
       }
     ],
     "question": "« Tous vos pions gagnent +3 déplacement » : interprétation retenue : pour ce tour seulement, chacun de vos pions en jeu se déplace de 3 cases de plus (rien pour un saut en L ou un pion immobile ; les Empereurs ne sont pas des pions). Ou bien pour toujours ?"
+  },
+  "khim-tay-fil-du-destin": {
+    "statut": "traduite",
+    "empreinte": "8f02c506",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "echanger_position",
+            "a": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "adverse",
+              "filtre": {
+                "sauf_empereurs": true
+              }
+            },
+            "b": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "adverse",
+              "filtre": {
+                "sauf_empereurs": true
+              }
+            }
+          }
+        ]
+      }
+    ]
   }
 }

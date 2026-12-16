@@ -5,6 +5,9 @@
 //   npm run tournoi -- 30 7 --rapport        écrit aussi docs/simulations-decks.md
 //   npm run tournoi -- 10 1 --deck depart-hera    seulement les affiches de ce deck (après l'avoir modifié)
 //   npm run tournoi -- 10 1 --beta           avec les règles du mode Beta test (data/beta-test.json)
+//   npm run tournoi -- 6 1 --styles          IA agressive pour les decks « agressif », prudente pour les decks « contrôle »
+//                                            (selon leur archétype dans data/decks-depart.json), équilibrée sinon
+//   npm run tournoi -- 6 1 --sans-limite     parties jouées jusqu'au bout (fatigue), sans limite de 80 tours
 // Les decks sont d'abord vérifiés par le moteur (taille, exemplaires, ids) : un deck refusé arrête tout.
 // Le travail est réparti sur les cœurs de la machine (un processus par lot).
 
@@ -16,8 +19,9 @@ import { MODELES, NOMS_DECKS } from '../src/moteur/cartes.ts';
 import { creerPartie } from '../src/moteur/partie.ts';
 import type { Deck, DeckConstruit, IdJoueur } from '../src/moteur/types.ts';
 import { jouerPartieIA } from '../src/simulation/partie.ts';
+import type { StyleIA } from '../src/simulation/partie.ts';
 
-interface DeckDepart { id: string; nom: string; divinite: Deck; empereur?: string; cartes: { id: string; n: number }[] }
+interface DeckDepart { id: string; nom: string; divinite: Deck; empereur?: string; archetype?: string; cartes: { id: string; n: number }[] }
 interface Partie {
   a: number; b: number; premier: IdJoueur; vainqueur: IdJoueur | null; tours: number; raison: string; avantage: IdJoueur | null;
   jouees: [string[], string[]]; pv: [number, number]; reserve: [{ po: number; faveurs: number }, { po: number; faveurs: number }];
@@ -33,6 +37,11 @@ const nombres = args.filter((a) => /^\d+$/.test(a)).map(Number);
 const [parAffiche = 10, graine = 1] = nombres;
 const lot = args.includes('--lot') ? args[args.indexOf('--lot') + 1].split('/').map(Number) : null;
 const beta = args.includes('--beta');
+const avecStyles = args.includes('--styles');
+const sansLimite = args.includes('--sans-limite');
+/** Style de l'IA d'un deck : lu dans son archétype (« Souffrance · agressif », « Arbres · contrôle »…). */
+const styleDuDeck = (d: DeckDepart): StyleIA => (!avecStyles ? 'equilibre' : /agressif/i.test(d.archetype ?? '') ? 'agressif' : /contr[ôo]le/i.test(d.archetype ?? '') ? 'controle' : 'equilibre');
+const NOMS_STYLES: Record<StyleIA, string> = { agressif: 'agressive', equilibre: 'équilibrée', controle: 'contrôle' };
 const seul = args.includes('--deck') ? DEPART.findIndex((d) => d.id === args[args.indexOf('--deck') + 1]) : -1;
 
 /** Toutes les parties à jouer, dans un ordre fixe : chaque lot en prend une sur n. */
@@ -48,7 +57,10 @@ function programme() {
 
 function jouerLot(i: number, n: number): Partie[] {
   return programme().filter((_, k) => k % n === i).map((p) => {
-    const r = jouerPartieIA({ graine: p.graine, decks: [construit(DEPART[p.a]!), construit(DEPART[p.b]!)], premier: p.premier, ...(beta ? { regles: { modeJeu: 'beta' as const } } : {}) });
+    const r = jouerPartieIA({
+      graine: p.graine, decks: [construit(DEPART[p.a]!), construit(DEPART[p.b]!)], premier: p.premier, ...(beta ? { regles: { modeJeu: 'beta' as const } } : {}),
+      ...(avecStyles ? { styles: [styleDuDeck(DEPART[p.a]!), styleDuDeck(DEPART[p.b]!)] as [StyleIA, StyleIA] } : {}), ...(sansLimite ? { toursMax: Infinity } : {}),
+    });
     return { a: p.a, b: p.b, premier: r.premier, vainqueur: r.vainqueur, tours: r.tours, raison: r.raison, avantage: r.avantage, jouees: r.jouees, pv: r.pvEmpereur, reserve: r.reserve };
   });
 }
@@ -63,8 +75,10 @@ function bilan(parties: Partie[]): string {
   const noms = DEPART.map((d) => d.nom);
   const tours = (l: Partie[]) => (l.length ? (l.reduce((s, p) => s + p.tours, 0) / l.length / 2).toFixed(1) : '—');
   lignes.push('# Simulations : decks de départ, premier et second joueur', '',
-    `Produit par \`npm run tournoi -- ${parAffiche} ${graine}${beta ? ' --beta' : ''} --rapport\` : ${parties.length} parties complètes jouées par l'IA de \`src/simulation/partie.ts\` entre les decks de départ (\`data/decks-depart.json\`), avec ${beta ? 'les règles du mode Beta test (`data/beta-test.json` : plateau de 9 rangées, actifs sans limite par tour, pions arrivés ce tour sans attaque contre les Empereurs)' : 'les règles par défaut'}.`,
-    '', 'L\'IA ne regarde qu\'un coup en avant, ne bluffe pas et sous-joue les cartes dont l\'intérêt est indirect : ces chiffres comparent les decks entre eux, ils ne remplacent pas des parties entre joueurs.', '');
+    `Produit par \`npm run tournoi -- ${parAffiche} ${graine}${beta ? ' --beta' : ''}${avecStyles ? ' --styles' : ''}${sansLimite ? ' --sans-limite' : ''} --rapport\` : ${parties.length} parties complètes jouées par l'IA de \`src/simulation/partie.ts\` entre les decks de départ (\`data/decks-depart.json\`), avec ${beta ? 'les règles du mode Beta test (`data/beta-test.json` : plateau de 9 rangées, actifs sans limite par tour, pions arrivés ce tour sans attaque contre les Empereurs)' : 'les règles par défaut'}.`,
+    '', 'L\'IA ne regarde qu\'un coup en avant, ne bluffe pas et sous-joue les cartes dont l\'intérêt est indirect : ces chiffres comparent les decks entre eux, ils ne remplacent pas des parties entre joueurs.', '',
+    ...(avecStyles ? [`Style de l'IA selon l'archétype du deck : ${DEPART.map((d) => `${d.nom} ${NOMS_STYLES[styleDuDeck(d)]}`).join(', ')}.`, ''] : []),
+    ...(sansLimite ? ['Parties jouées jusqu\'au bout, sans limite de tours (garde-fou à 1000 tours de joueur) : un deck vide fait subir la fatigue.', ''] : []));
 
   // Decks.
   lignes.push('## Decks', '', `${parAffiche} parties par affiche ; ${tours(parties)} tours par joueur en moyenne ; ${pc(parties.filter((p) => p.vainqueur === null).length, parties.length)} de parties arrêtées à la limite de tours.`, '',
@@ -103,10 +117,10 @@ function bilan(parties: Partie[]): string {
   const conclues = parties.filter((p) => p.vainqueur !== null);
   const raisons = new Map<string, number>();
   for (const p of parties) raisons.set(p.raison, (raisons.get(p.raison) ?? 0) + 1);
-  const tranches = [[0, 20], [21, 40], [41, 60], [61, 80], [81, 999]].map(([a, b]) => parties.filter((p) => p.tours >= a! && p.tours <= b!).length);
+  const tranches = [[0, 20], [21, 40], [41, 60], [61, 80], [81, 99999]].map(([a, b]) => parties.filter((p) => p.tours >= a! && p.tours <= b!).length);
   lignes.push('## Fins de partie', '',
     ...[...raisons].sort((a, b) => b[1] - a[1]).map(([r, n]) => `- ${r.replace(/\.$/, '')} : ${n} (${pc(n, parties.length)}).`), '',
-    `Durée, en tours de joueur : ${tranches[0]} parties de 20 tours ou moins, ${tranches[1]} de 21 à 40, ${tranches[2]} de 41 à 60, ${tranches[3]} de 61 à 80, ${tranches[4]} arrêtées à la limite.`, '',
+    `Durée, en tours de joueur : ${tranches[0]} parties de 20 tours ou moins, ${tranches[1]} de 21 à 40, ${tranches[2]} de 41 à 60, ${tranches[3]} de 61 à 80, ${tranches[4]} ${sansLimite ? `de plus de 80 (la plus longue : ${Math.max(0, ...parties.map((p) => p.tours))} tours)` : 'arrêtées à la limite'}.`, '',
     `Vrai Empereur du vainqueur : ${moyenne(conclues.map((p) => p.pv[p.vainqueur!]))} PV restants en moyenne (de 3 à 10 au départ selon l'Empereur). Parties arrêtées : ${moyenne(parties.filter((p) => p.vainqueur === null).flatMap((p) => p.pv))} PV en moyenne, ${Math.max(0, ...parties.flatMap((p) => p.pv))} au plus haut.`, '',
     `Ressources non dépensées à la fin, par joueur : ${moyenne(parties.flatMap((p) => p.reserve.map((r) => r.po)))} PO et ${moyenne(parties.flatMap((p) => p.reserve.map((r) => r.faveurs)))} faveurs en moyenne.`, '');
 
@@ -147,8 +161,9 @@ if (lot) {
   const n = Math.max(1, Math.min(availableParallelism(), 8));
   const debut = Date.now();
   console.error(`${programme().length} parties sur ${n} processus…`);
+  if (avecStyles) console.error(`Styles : ${DEPART.map((d) => `${d.nom} ${NOMS_STYLES[styleDuDeck(d)]}`).join(', ')}.`);
   const lots = await Promise.all(Array.from({ length: n }, (_, i) => new Promise<Partie[]>((ok, ko) => {
-    const enfant = spawn(process.execPath, [...process.execArgv, fileURLToPath(import.meta.url), ...nombres.map(String), ...(seul >= 0 ? ['--deck', DEPART[seul]!.id] : []), ...(beta ? ['--beta'] : []), '--lot', `${i}/${n}`], { stdio: ['ignore', 'pipe', 'inherit'] });
+    const enfant = spawn(process.execPath, [...process.execArgv, fileURLToPath(import.meta.url), ...nombres.map(String), ...(seul >= 0 ? ['--deck', DEPART[seul]!.id] : []), ...(beta ? ['--beta'] : []), ...(avecStyles ? ['--styles'] : []), ...(sansLimite ? ['--sans-limite'] : []), '--lot', `${i}/${n}`], { stdio: ['ignore', 'pipe', 'inherit'] });
     let sortie = '';
     enfant.stdout.on('data', (d) => { sortie += d; });
     enfant.on('close', (code) => (code === 0 ? ok(JSON.parse(sortie)) : ko(new Error(`lot ${i} : code ${code}`))));

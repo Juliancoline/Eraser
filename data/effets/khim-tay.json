@@ -303,37 +303,6 @@
     ],
     "reponse": "Oui. Silence fait perdre tous les mots clés, passif et actif."
   },
-  "khim-tay-fil-du-destin": {
-    "statut": "traduite",
-    "empreinte": "8f02c506",
-    "mots_cles": [],
-    "capacites": [
-      {
-        "declencheur": "jeu",
-        "effets": [
-          {
-            "brique": "echanger_position",
-            "a": {
-              "qui": "choix",
-              "objet": "pion",
-              "camp": "adverse",
-              "filtre": {
-                "sauf_empereurs": true
-              }
-            },
-            "b": {
-              "qui": "choix",
-              "objet": "pion",
-              "camp": "adverse",
-              "filtre": {
-                "sauf_empereurs": true
-              }
-            }
-          }
-        ]
-      }
-    ]
-  },
   "khim-tay-bibliotheque-interdite": {
     "statut": "a_relire",
     "empreinte": "efad586c",
@@ -644,16 +613,24 @@
   },
   "khim-tay-interdit": {
     "statut": "traduite",
-    "empreinte": "b7578c7c",
+    "empreinte": "2653c517",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "interdire_pioche",
-            "joueur": "adversaire",
-            "duree": "prochain_tour_adverse"
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "filtre": {
+                "type": "Araignée"
+              }
+            },
+            "deplacement": 2,
+            "duree": "ce_tour"
           }
         ]
       }

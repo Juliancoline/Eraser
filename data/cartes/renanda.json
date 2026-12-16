@@ -1666,5 +1666,30 @@
     "statut": "Nouvelle",
     "note": "",
     "archetype": null
+  },
+  {
+    "id": "khim-tay-fil-du-destin",
+    "nom": "Tour de passe-passe",
+    "deck": "Renanda",
+    "rarete": "Commun",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "renanda": 2
+    },
+    "cout_faveurs_texte": "1 Khim + 1 Ren",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Échangez la position de 2 pions adverses.",
+    "types": [],
+    "archetype": null,
+    "decks": [
+      "Renanda"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": ""
   }
 ]

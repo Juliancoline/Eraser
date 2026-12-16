@@ -5,7 +5,7 @@
     "deck": "Khim Tay",
     "atk": 1,
     "pv": 1,
-    "deplacement": "3 H V D",
+    "deplacement": "4 H V",
     "portee": "1 H V",
     "types": [
       "Créature",

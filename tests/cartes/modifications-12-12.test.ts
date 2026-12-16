@@ -196,15 +196,23 @@ describe('Pioches : la carte du dessus de son deck', () => {
     expect(e.pions.some((p) => p.modele === 'khim-tay-chevalier')).toBe(true);
   });
 
-  it('khim-tay-interdit (Interdit) : votre adversaire ne pioche pas à son prochain tour', () => {
+  it('khim-tay-interdit (Pris dans la toile, 16/12/2026) : Rare, 5 faveurs Khim Tay ; vos pions Araignée gagnent +2 déplacement jusqu\'à la fin du tour', () => {
+    expect(modele('khim-tay-interdit')).toMatchObject({ nom: 'Pris dans la toile', rarete: 'Rare', coutFaveurs: { khim_tay: 5 } });
     let e = positionConstruite('jeu');
     poser(e, 'empereur', 0, 3, 0, 'vrai'); poser(e, 'empereur', 1, 3, 7, 'vrai');
-    fixerDeck(e, 1, neutre(10));
+    const araignee = poser(e, 'khim-tay-araignee-du-val-hemu', 0, 1, 1); // 4 H V
+    const jeton = poser(e, 'jeton-araignee', 0, 5, 1);
+    const autre = poser(e, TEMOIN, 0, 6, 1); // 2 V, pas une Araignée
+    const adverse = poser(e, 'khim-tay-tiseuse-de-toile', 1, 2, 6);
+    expect(pion(e, araignee.uid)!.deplacement.cases).toBe(4);
     e = jouerCarte(e, 'khim-tay-interdit');
+    expect(e.joueurs[0].faveurs.khim_tay).toBe(0);
+    expect(pion(e, araignee.uid)!.deplacement.cases).toBe(6);
+    expect(pion(e, jeton.uid)!.deplacement.cases).toBe(6);
+    expect(pion(e, autre.uid)!.deplacement.cases).toBe(2);
+    expect(pion(e, adverse.uid)!.deplacement.cases).toBe(4);
     e = avancer(e, 'jeu', 1);
-    expect(e.joueurs[1].main).toHaveLength(0); // pas de pioche ce tour
-    e = avancer(jouer(e, { type: 'passer', joueur: 1 }), 'jeu', 1);
-    expect(e.joueurs[1].main).toHaveLength(1); // au tour suivant, il pioche de nouveau
+    expect(pion(e, araignee.uid)!.deplacement.cases).toBe(4); // jusqu'à la fin du tour
   });
 });
 
