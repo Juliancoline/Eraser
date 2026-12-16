@@ -244,8 +244,10 @@ input.compte-saisie:focus { outline: none; border-color: var(--ui-or-clair); box
 .compte-testeurs > summary { cursor: pointer; color: var(--ui-or); }
 .compte-testeurs[open] > summary { margin-bottom: 1rem; }
 
-/* Choix du deck de départ (premier passage d'un joueur) : six plaques à la couleur de la divinité. */
-.depart-decks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+/* Choix du deck de départ (premier passage d'un joueur) : dix plaques à la couleur de la divinité, deux rangées de
+   cinq sur un grand écran (sceau au-dessus du nom), puis trois, deux et une colonne. */
+.depart-decks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .7rem; }
+.compte.large:has(.depart-decks) { --largeur: 66rem; }
 .depart-deck.deck-khim_tay { --deck: var(--khim-tay); --deck-clair: var(--khim-tay-clair); }
 .depart-deck.deck-hera { --deck: var(--hera); --deck-clair: var(--hera-clair); }
 .depart-deck.deck-filitus { --deck: var(--filitus); --deck-clair: var(--filitus-clair); }
@@ -267,6 +269,12 @@ input.compte-saisie:focus { outline: none; border-color: var(--ui-or-clair); box
 .depart-detail .meta { font-size: 1rem; line-height: 1.35; }
 .depart-avertissement { padding: .55rem .8rem; border-left: 2px solid var(--ui-or); background: rgba(74, 64, 56, .45); }
 .depart-detail .ecran-bouton { align-self: center; min-width: 18rem; }
+@media (min-width: 1101px) {
+  .depart-deck { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; justify-items: center; text-align: center; row-gap: .3rem; padding: .8rem .6rem .85rem; align-content: start; }
+  .depart-deck .depart-sceau { grid-row: auto; }
+  .depart-deck .depart-nom { padding-right: 0; }
+}
+@media (max-width: 1100px) { .depart-decks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .depart-decks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .depart-decks { grid-template-columns: minmax(0, 1fr); } }
 

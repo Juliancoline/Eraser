@@ -1,5 +1,5 @@
 // Choix du deck avant une partie (salon, « Jouer seul », « Trouver un adversaire ») : un des decks du joueur (« Mes decks », 6 au plus, gardés
-// sur son compte) ou un des six decks de départ. Un deck ne se choisit que s'il est jouable : 40 cartes, toutes dans
+// sur son compte) ou un des dix decks de départ. Un deck ne se choisit que s'il est jouable : 40 cartes, toutes dans
 // la collection du joueur (le serveur le vérifie aussi). Les autres sont grisés, avec la raison. Le deck libre de
 // l'étape 4 a été retiré à l'étape 5 (demande de Julian du 13/12/2026), et plus rien n'est gardé dans le navigateur :
 // les choix de « Jouer seul » ne durent que le temps de la visite.

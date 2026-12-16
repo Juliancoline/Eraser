@@ -34,6 +34,37 @@ Interface (13/12/2026) : chaque joueur choisit son deck dans le salon (ou les de
 5. Deck vide : fatigue, les Empereurs perdent 1 PV au début du tour.
 6. Le nouveau sens des Prières et de Scan convient. (Les Prières ont ensuite été retirées, le 12/12/2026 au soir.)
 
+## Dix decks de départ (16/12/2026)
+
+Demande de Julian : « Réinitialise les decks de départ, tu en feras dix. Tu rajouteras comme convenu un peu plus de bâtiments, entre 8 et 15 en fonction du build. Respecte toujours la parité entre les raretés avec une marge d'erreur si tu veux. Tu peux les faire s'affronter pour me donner des résultats. Tu feras tous tes tests avec les règles de la béta. » Il a donné neuf thèmes, numérotés de 1 à 10 sans le n° 8 : le n° 8 (forteresse et artillerie, Filitus et Renanda) est un choix de Claude, qui reprend l'ancienne Batterie de la Baie.
+
+Les six anciens `id` sont gardés pour les thèmes les plus proches (les comptes désignent leur deck de départ par son `id`) ; quatre sont nouveaux. Chaque deck a exactement 26 communes, 10 rares et 4 épiques (aucune marge n'a été nécessaire) et de 9 à 13 bâtiments, plus pour les decks lents (12 pour les Arbres, 13 pour la forteresse) que pour les decks agressifs (9). Vérifié par `tests/deck-par-joueur.test.ts`.
+
+| N° | Deck | Empereur | Archétype | Pions / sorts / bâtiments | Épiques | Rares |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | La Couronne d'épines (`depart-hera-souffrance`) | Héra - la Jouissance et la Souffrance | Souffrance · agressif | 20 / 10 / 10 | Lune rouge, Zajaex'us, Mirenred - l'Opportunité, Rosariel - l'enfant maudit | Portail de Morgul ×2, Amélia Rasdera ×2, Baiser d'Héra ×2, Scarification ×2, Fléau des rois, Pacte de sang |
+| 2 | La Toile de Khim Tay (`depart-khim-tay`) | Dirakäs - Mère des Araignées | Araignées · agressif | 21 / 10 / 9 | Lila - l'enfant perdue, Anemos, Zarenror'Rith, Œil de Khim Tay | Muraille noire, Tiseuse de toile ×2, Mère pondeuse ×2, Couvée ×2, Kal'Go, Loup Le Baud, Interdit |
+| 3 | Les Pirates de la Baie (`depart-renanda`) | Renanda - Reine des Profondeurs | Déplacements et pièges · milieu de partie | 23 / 7 / 10 | La Bourde, Gouffre de la mer, Vizius - Dieu Serpent, Ödos - Père des titans | Port des aventuriers, Baie des confédérés, Errol ×2, Homme de fer ×2, Moine Maïk ×2, Surchauffe, Inversement |
+| 4 | Le Bosquet sacré (`depart-filitus`) | Eraserias - Créateur de monde | Arbres · contrôle | 18 / 10 / 12 | Filitu'Hoi, Mélène - Mère des Natures, Marche de la forêt, Hyndarr - Reine des montagnes | Premier Arbre ×2, Fôrêt enchanté ×2, Moxya des larmes ×2, Cernutolt ×2, Égide, Trêve |
+| 5 | L'Essaim de la nuit (`depart-hera-khim-tay`) | Deonna - l'Équilibre et le Chaos | Zal'Dry et sacrifices · agressif | 15 / 15 / 10 | Lune rouge, Za'Lelelele, Zajaex'us, Âpreté | Cité Rouge ×2, Bel'Gu - Garde royale ×2, Z'bela - le Traître ×2, Etel Lefeuvre-Lelenya, Bénédiction Zal'Dry ×2, Clonage |
+| 6 | La Crypte éternelle (`depart-khim-tay-cimetiere`) | Khim Tay - la Vie et la Mort | Cimetière et Tombes · milieu de partie | 22 / 8 / 10 | Crypte de la Cité Éternelle, Saa Vie - Roi des Immortelles , Meaver'Sal, Huacoàlt | Mer des sirènes, Muraille noire, Tireur réanimé ×2, Fossoyeur du Val'Naär ×2, Funérailles ×2, Amon Akar, Don de mort |
+| 7 | La Garde des Hommes (`depart-filitus-humains`) | Filitus - Vie Éternelle | Humains et grosses cartes · milieu de partie | 21 / 8 / 11 | Agiastiada, Rodrygue IV - Roi des hommes, Hyndarr - Reine des montagnes, Œil de Filitus | Plaine de la Victoire ×2, Mer des Hommes, Jathot - le Libérateur ×2, L'ère de Filitus, Égide ×2, Trêve, Prière ouverte |
+| 8 | La Batterie de la Baie (`depart-filitus-renanda`) | Mazmur - la Paix et la Guerre | Forteresse et artillerie · contrôle | 23 / 4 / 13 | Hodora, L'Humanité, Ödos - Père des titans, Longue vue | Forteresse ×2, Belleville, Trébuchet ×2, Bélier ×2, Canon supérieur ×2, Capitaine Kraes Miakrevi |
+| 9 | La Peste rouge (`depart-hera`) | Hastur - la Perpétuation et l'Extinction | Infection · agressif | 24 / 7 / 9 | Cité de Sang, Umburz - la Contagion, Lisvall'Ba - la peste vivante, Zajaex'us | Portail de Morgul ×2, Assassin rouge ×2, Porteur d'Hépo ×2, Le fléau - Maladie vivante ×2, Bête d'Hépo, Fléau des rois |
+| 10 | L'Atelier Desäng (`depart-renanda-automates`) | Saälafaiïl - la Chance et le Contrôle | Automates et bombes · combo | 22 / 8 / 10 | Rouage sacré, Meerymah - Tueuse de dieu, Désespoir, Leopold De Ponce | Baie des confédérés ×2, Homme de fer ×2, Surchauffe ×2, Inversement, Dérèglement, Canon supérieur ×2 |
+
+Choix communs :
+
+- Chaque deck a les bâtiments qui produisent les faveurs de ses divinités ; les decks qui jouent aussi des cartes universelles ont l'Antiquaire, l'École de Guerre, la Caserne ou les Remparts de la cité, qui produisent des PO.
+- Les Empereurs vont avec le thème : Héra pioche chaque fois qu'elle souffre (deck 1), Deonna profite du Faux-Empereur sacrifié par Zajaex'us (deck 5), Khim Tay soigne ses pions en les frappant (deck 6), Eraserias balaie le plateau à 50 PV, que Filitu'Hoi l'aide à atteindre (deck 4), Saälafaiïl échange sa place avec un Automate (deck 10).
+- Laissées de côté : Assassin royal (1 + 9 dégâts aux Empereurs), Possession et Destruction. Désespoir (refait le 16/12/2026 : il élimine tous les autres pions à son arrivée) est dans L'Atelier Desäng.
+- L'Empereur d'un deck qui n'en nomme pas (vieilles parties) est figé dans `empereurs_par_defaut` de `data/decks-depart.json` : changer l'ordre ou les Empereurs des decks de départ ne change plus ces parties.
+- Comptes existants : un joueur garde les cartes de l'ancienne version de son deck de départ ; la nouvelle version, s'il lui manque des cartes, est grisée dans le salon (« il vous manque N cartes »).
+
+### Tournoi aux règles de la Beta
+
+RESULTATS
+
 ## Six decks de 40 cartes (15/12/2026)
 
 Demande de Julian : « Passe le deck à 40 cartes. Retire les six decks de départ et fais-moi de nouvelles propositions sur la base des archétypes existants. […] Minimum un par couleur. Essaie de fixer le même nombre d'épiques, de rares et de communes. Vu que ces cartes sont offertes, il faut que ce soit le même nombre. »

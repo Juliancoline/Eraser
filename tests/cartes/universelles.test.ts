@@ -410,7 +410,7 @@ describe('Cartes universelles', () => {
     expect(archer.portee).toMatchObject({ cases: 4, min: 2 });
     const chevalier = modele('universelles-chevalier');
     expect(chevalier).toMatchObject({ atk: 2, pv: 4, coutDollars: 1, capacites: [] });
-    expect(chevalier.deplacement).toMatchObject({ cases: 4 });
+    expect(chevalier.deplacement).toMatchObject({ cases: 3 });
     expect(chevalier.deplacement.directions).toHaveLength(4);
     const mage = modele('universelles-mage');
     expect(mage).toMatchObject({ atk: 3, pv: 1, coutDollars: 1, capacites: [] });
@@ -437,7 +437,7 @@ describe('Cartes universelles', () => {
     expect(apres.pions.find((q) => q.carte?.uid === uid)).toMatchObject({ modele: 'universelles-archer', atk: 2, pv: 1 });
   });
 
-  it('universelles-chevalier : 2 ATK, 4 PV, se déplace de 4 cases H V et frappe au contact', () => {
+  it('universelles-chevalier : 2 ATK, 4 PV, se déplace de 3 cases H V (réponse de Julian du 16/12/2026) et frappe au contact', () => {
     const e = positionVide('combat');
     const c = poser(e, 'universelles-chevalier', 0, 3, 1);
     expect(c).toMatchObject({ atk: 2, pv: 4 });

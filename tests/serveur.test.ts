@@ -108,10 +108,10 @@ describe('Serveur : dos de la main adverse', () => {
   it('envoie à chacun le dos des deux mains : la divinité de son propre deck, le dos sans couleur pour celui des autres', () => {
     const { recus } = partieEnCours();
     const [a, b, spectateur] = [recus.a.at(-1)!, recus.b.at(-1)!, recus.spectateur.at(-1)!];
-    expect(a.vue.joueurs[0].dosMain).toEqual(Array(8).fill('khim_tay'));
+    expect(a.vue.joueurs[0].dosMain).toEqual(Array(8).fill('hera'));
     expect(a.vue.joueurs[1].dosMain).toEqual(Array(7).fill(null));
     expect(b.vue.joueurs[0].dosMain).toEqual(Array(8).fill(null));
-    expect(b.vue.joueurs[1].dosMain).toEqual(Array(7).fill('hera'));
+    expect(b.vue.joueurs[1].dosMain).toEqual(Array(7).fill('khim_tay'));
     expect(spectateur.vue.joueurs.map((j) => j.dosMain)).toEqual([Array(8).fill(null), Array(7).fill(null)]);
     for (const m of [a, b, spectateur]) {
       for (const j of [0, 1] as const) expect(m.vue.joueurs[j].dosMain).toHaveLength(m.vue.joueurs[j].tailleMain);

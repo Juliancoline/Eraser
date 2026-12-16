@@ -1,4 +1,4 @@
-// Les six decks de départ (data/decks-depart.json, ajustés par Julian dans l'atelier), tels que le moteur les reçoit.
+// Les dix decks de départ (data/decks-depart.json, ajustés par Julian dans l'atelier), tels que le moteur les reçoit.
 // Le salon, « Jouer seul », le serveur, les simulations et les tests y choisissent leurs decks.
 
 import donnees from '../../data/decks-depart.json' with { type: 'json' };
@@ -20,6 +20,9 @@ export interface DeckDepart {
 
 export const DECKS_DEPART: readonly DeckDepart[] = (donnees as { decks: DeckDepart[] }).decks;
 
+/** Empereur par défaut de chaque divinité, figé dans data/decks-depart.json (voir empereurParDefaut). */
+const EMPEREURS_PAR_DEFAUT = (donnees as { empereurs_par_defaut?: Partial<Record<string, string>> }).empereurs_par_defaut ?? {};
+
 /** Le deck de départ d'id donné, un id de modèle par exemplaire. */
 export function deckDepart(id: string): DeckConstruit {
   const d = DECKS_DEPART.find((x) => x.id === id);
@@ -29,10 +32,14 @@ export function deckDepart(id: string): DeckConstruit {
 
 /**
  * L'Empereur d'un deck qui n'en nomme pas (parties et decks d'avant les Empereurs-cartes, ou d'avant le retrait de
- * l'Empereur témoin le 13/12/2026) : celui du premier deck de départ de sa divinité, sinon le premier Empereur de sa
- * divinité, sinon le premier du fichier. Rien n'est écrit en dur : tout vient de data/.
+ * l'Empereur témoin le 13/12/2026) : celui que data/decks-depart.json fixe pour sa divinité (l'Empereur de son
+ * premier deck de départ au 15/12/2026, figé pour que ces parties se rejouent à l'identique quand les decks
+ * changent), sinon celui du premier deck de départ de sa divinité, sinon le premier Empereur de sa divinité, sinon
+ * le premier du fichier. Rien n'est écrit en dur : tout vient de data/.
  */
 export function empereurParDefaut(divinite?: Deck | null): string {
+  const fige = divinite ? EMPEREURS_PAR_DEFAUT[divinite] : undefined;
+  if (fige && EMPEREURS.some((m) => m.id === fige)) return fige;
   return DECKS_DEPART.find((d) => d.divinite === divinite && d.empereur)?.empereur
     ?? EMPEREURS.find((m) => m.deck === divinite)?.id ?? EMPEREURS[0]!.id;
 }

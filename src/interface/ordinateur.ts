@@ -53,7 +53,7 @@ export function ecranOrdinateur(): string {
         <span class="salon-reglage-texte"><span class="sur-titre">${echapper(MODE_BETA.nom)}</span><span class="meta">Jouer avec les règles à l'essai : ${echapper(titresBeta())}.</span></span>
         ${bascule(beta, MODE_BETA.nom, 'ordinateur-beta')}
       </div>
-      <p class="meta file-regles">L'ordinateur joue un des six decks de départ, tiré au hasard. Il ne voit ni votre main, ni votre deck, ni lequel de vos Empereurs est le vrai. Pas de chrono ; la partie ne rapporte pas d'écus et ne compte pas dans votre profil.</p>
+      <p class="meta file-regles">L'ordinateur joue un des dix decks de départ, tiré au hasard. Il ne voit ni votre main, ni votre deck, ni lequel de vos Empereurs est le vrai. Pas de chrono ; la partie ne rapporte pas d'écus et ne compte pas dans votre profil.</p>
       ${erreur ? `<p class="note erreur">${echapper(erreur)}</p>` : ''}
     </section>
     <div class="ecran-pied">${plaqueBouton('Retour', 'ordinateur-retour')}${plaqueBouton('Commencer la partie', 'ordinateur-commencer', { principal: true, desactive: !actuel || envoi })}</div>

@@ -2,7 +2,7 @@
   "description": "Archétypes des pions (demande de Julian du 16/12/2026) : un archétype est un des types d'un pion, celui qui dit comment il se déplace et attaque (les autres types disent sa race ou son peuple). Chaque archétype a son gabarit de déplacement et de portée ; quand une carte universelle le représente, c'est elle qui donne le gabarit. Lu par src/moteur/archetypes.ts (atelier : tri, filtre, pions hors gabarit).",
   "archetypes": [
     { "nom": "Guerrier", "deplacement": "2 H V", "portee": "1 H V", "representant": "universelles-mercenaire" },
-    { "nom": "Chevalier", "deplacement": "4 H V", "portee": "1 H V", "representant": "universelles-chevalier" },
+    { "nom": "Chevalier", "deplacement": "3 H V", "portee": "1 H V", "representant": "universelles-chevalier" },
     { "nom": "Colosse", "deplacement": "1 H V", "portee": "1 H V", "representant": "universelles-colosse" },
     { "nom": "Archer", "deplacement": "1 H V", "portee": "2-4 H V", "representant": "universelles-archer" },
     { "nom": "Tireur d'élite", "deplacement": "1 H V", "portee": "3-6 H V", "representant": "universelles-tireur-d-elite" },

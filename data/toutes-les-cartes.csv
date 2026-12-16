@@ -384,7 +384,7 @@ Actif : payez 2 PO pour piocher 1 carte.";;;;3;Nouveau;;;
 renanda-chaudiere-centrale;Universelles;Port des bandits;Rare;Bâtiment;3;1;;10;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.
 Actif : volez 1 PO à votre adversaire.";;;;2;Nouveau;Bâtiment rare du Steam.;;
 universelles-archer;Universelles;Archer;Commun;Pion;1;;2;1;1 H V;2-4 H V;Aucun effet.;Humain, Archer;Archer;;3;Nouvelle;;;
-universelles-chevalier;Universelles;Chevalier;Commun;Pion;1;;2;4;4 H V;1 H V;Aucun effet.;Humain, Chevalier;Chevalier;;3;Nouvelle;;;
+universelles-chevalier;Universelles;Chevalier;Commun;Pion;1;;2;4;3 H V;1 H V;Aucun effet.;Humain, Chevalier;Chevalier;;3;Nouvelle;;;
 universelles-fortesse;Universelles;Forteresse;Rare;Bâtiment;3;;;10;;;Passif : vos bâtiments ont +2 PV et Blindé.;;;;3;Nouvelle;;;
 universelles-mage;Universelles;Mage;Commun;Pion;1;;3;1;1 D;4 D;Aucun effet.;Humain, Mage;Mage;;3;Nouvelle;;;
 universelles-precheur-de-la-bonne-parole;Universelles;Prêcheur de la bonne parole;Commun;Pion;2;;0;2;1 D;4 D;Actif : gagnez 2 faveurs au choix.;Humain, Mage;Mage;;3;Nouvelle;;;

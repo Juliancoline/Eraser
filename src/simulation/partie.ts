@@ -21,7 +21,7 @@ import {
   joueurAttendu, peutPayer, piocheARester, raisonNePeutPasActiver,
 } from '../moteur/partie.ts';
 import { DECKS, ErreurRegle } from '../moteur/types.ts';
-import type { Action, Batiment, Case, Deck, DeckConstruit, Etat, IdJoueur, Modele, Pion } from '../moteur/types.ts';
+import type { Action, Batiment, Case, Deck, DeckConstruit, Etat, IdJoueur, Modele, OptionsRegles, Pion } from '../moteur/types.ts';
 import { cartesAuMulligan, creerAlea } from './commun.ts';
 import { diviniteFaveur } from '../moteur/derive.ts';
 
@@ -33,6 +33,8 @@ export interface OptionsPartieIA {
   premier?: IdJoueur;
   /** Nombre maximum de tours de joueur avant la partie nulle (80 par défaut : 40 chacun). */
   toursMax?: number;
+  /** Options de règles ajoutées (par exemple { modeJeu: 'beta' } pour les règles du mode Beta test). */
+  regles?: Partial<OptionsRegles>;
   /** Renvoyer aussi l'état final (pour les tests et l'étude d'une partie). */
   etatFinal?: boolean;
   /** Appelée avant chaque action appliquée (pour suivre une partie). */
@@ -350,7 +352,7 @@ export function jouerPartieIA(o: OptionsPartieIA): ResultatPartieIA {
   const toursMax = o.toursMax ?? TOURS_MAX;
   const ctx: Contexte = { decks: [divinitesDuDeck(o.decks[0]), divinitesDuDeck(o.decks[1])], alea: creerAlea(o.graine * 7919 + 101), essais: 0 };
   const premier = o.premier === undefined ? {} : { premierJoueur: o.premier };
-  let e = creerPartie({ graine: o.graine, options: { decksConstruits: o.decks, ...premier } });
+  let e = creerPartie({ graine: o.graine, options: { ...o.regles, decksConstruits: o.decks, ...premier } });
   const jouees: [string[], string[]] = [[], []];
   let tour = e.tour, actif = e.joueurActif, refus = 0;
   for (let pas = 0; !e.resultat && e.tour <= toursMax && pas < 6000; pas++) {

@@ -32,8 +32,8 @@ describe('Archétypes', () => {
   });
 
   it('écarts au gabarit : déplacement, portée, aucun ou plusieurs archétypes', () => {
-    expect(ecartsArchetype({ types: ['Humain', 'Chevalier'], deplacement: '3 H V', portee: '1 H V' }))
-      .toEqual(['Déplacement 3 H V au lieu de 4 H V (Chevalier).']);
+    expect(ecartsArchetype({ types: ['Humain', 'Chevalier'], deplacement: '4 H V', portee: '1 H V' }))
+      .toEqual(['Déplacement 4 H V au lieu de 3 H V (Chevalier).']);
     expect(ecartsArchetype({ types: ['Humain', 'Archer'], deplacement: '1 H V', portee: '4 H V' }))
       .toEqual(['Portée 4 H V au lieu de 2-4 H V (Archer).']);
     expect(ecartsArchetype({ types: ['Humain'], deplacement: '2 H V', portee: '1 H V' })).toEqual(['Aucun archétype dans ses types.']);

@@ -1,9 +1,10 @@
 // Tournoi entre les decks de départ (data/decks-depart.json) : des parties complètes jouées par l'IA de
 // src/simulation/partie.ts, avec les règles par défaut (chaque joueur pioche dans son deck).
-//   npm run tournoi                          10 parties par affiche (les 15 duels et les 6 miroirs), graine 1
+//   npm run tournoi                          10 parties par affiche (tous les duels et les miroirs), graine 1
 //   npm run tournoi -- 30 7                  30 parties par affiche, graine 7
 //   npm run tournoi -- 30 7 --rapport        écrit aussi docs/simulations-decks.md
 //   npm run tournoi -- 10 1 --deck depart-hera    seulement les affiches de ce deck (après l'avoir modifié)
+//   npm run tournoi -- 10 1 --beta           avec les règles du mode Beta test (data/beta-test.json)
 // Les decks sont d'abord vérifiés par le moteur (taille, exemplaires, ids) : un deck refusé arrête tout.
 // Le travail est réparti sur les cœurs de la machine (un processus par lot).
 
@@ -31,6 +32,7 @@ const args = process.argv.slice(2);
 const nombres = args.filter((a) => /^\d+$/.test(a)).map(Number);
 const [parAffiche = 10, graine = 1] = nombres;
 const lot = args.includes('--lot') ? args[args.indexOf('--lot') + 1].split('/').map(Number) : null;
+const beta = args.includes('--beta');
 const seul = args.includes('--deck') ? DEPART.findIndex((d) => d.id === args[args.indexOf('--deck') + 1]) : -1;
 
 /** Toutes les parties à jouer, dans un ordre fixe : chaque lot en prend une sur n. */
@@ -46,7 +48,7 @@ function programme() {
 
 function jouerLot(i: number, n: number): Partie[] {
   return programme().filter((_, k) => k % n === i).map((p) => {
-    const r = jouerPartieIA({ graine: p.graine, decks: [construit(DEPART[p.a]!), construit(DEPART[p.b]!)], premier: p.premier });
+    const r = jouerPartieIA({ graine: p.graine, decks: [construit(DEPART[p.a]!), construit(DEPART[p.b]!)], premier: p.premier, ...(beta ? { regles: { modeJeu: 'beta' as const } } : {}) });
     return { a: p.a, b: p.b, premier: r.premier, vainqueur: r.vainqueur, tours: r.tours, raison: r.raison, avantage: r.avantage, jouees: r.jouees, pv: r.pvEmpereur, reserve: r.reserve };
   });
 }
@@ -61,7 +63,7 @@ function bilan(parties: Partie[]): string {
   const noms = DEPART.map((d) => d.nom);
   const tours = (l: Partie[]) => (l.length ? (l.reduce((s, p) => s + p.tours, 0) / l.length / 2).toFixed(1) : '—');
   lignes.push('# Simulations : decks de départ, premier et second joueur', '',
-    `Produit par \`npm run tournoi -- ${parAffiche} ${graine} --rapport\` : ${parties.length} parties complètes jouées par l'IA de \`src/simulation/partie.ts\` entre les decks de départ (\`data/decks-depart.json\`), avec les règles par défaut.`,
+    `Produit par \`npm run tournoi -- ${parAffiche} ${graine}${beta ? ' --beta' : ''} --rapport\` : ${parties.length} parties complètes jouées par l'IA de \`src/simulation/partie.ts\` entre les decks de départ (\`data/decks-depart.json\`), avec ${beta ? 'les règles du mode Beta test (`data/beta-test.json` : plateau de 9 rangées, actifs sans limite par tour, pions arrivés ce tour sans attaque contre les Empereurs)' : 'les règles par défaut'}.`,
     '', 'L\'IA ne regarde qu\'un coup en avant, ne bluffe pas et sous-joue les cartes dont l\'intérêt est indirect : ces chiffres comparent les decks entre eux, ils ne remplacent pas des parties entre joueurs.', '');
 
   // Decks.
@@ -105,7 +107,7 @@ function bilan(parties: Partie[]): string {
   lignes.push('## Fins de partie', '',
     ...[...raisons].sort((a, b) => b[1] - a[1]).map(([r, n]) => `- ${r.replace(/\.$/, '')} : ${n} (${pc(n, parties.length)}).`), '',
     `Durée, en tours de joueur : ${tranches[0]} parties de 20 tours ou moins, ${tranches[1]} de 21 à 40, ${tranches[2]} de 41 à 60, ${tranches[3]} de 61 à 80, ${tranches[4]} arrêtées à la limite.`, '',
-    `Vrai Empereur du vainqueur : ${moyenne(conclues.map((p) => p.pv[p.vainqueur!]))} PV restants en moyenne (10 au départ). Parties arrêtées : ${moyenne(parties.filter((p) => p.vainqueur === null).flatMap((p) => p.pv))} PV en moyenne, ${Math.max(0, ...parties.flatMap((p) => p.pv))} au plus haut.`, '',
+    `Vrai Empereur du vainqueur : ${moyenne(conclues.map((p) => p.pv[p.vainqueur!]))} PV restants en moyenne (de 3 à 10 au départ selon l'Empereur). Parties arrêtées : ${moyenne(parties.filter((p) => p.vainqueur === null).flatMap((p) => p.pv))} PV en moyenne, ${Math.max(0, ...parties.flatMap((p) => p.pv))} au plus haut.`, '',
     `Ressources non dépensées à la fin, par joueur : ${moyenne(parties.flatMap((p) => p.reserve.map((r) => r.po)))} PO et ${moyenne(parties.flatMap((p) => p.reserve.map((r) => r.faveurs)))} faveurs en moyenne.`, '');
 
   // Cartes : taux de victoire du joueur qui a joué la carte.
@@ -137,7 +139,7 @@ if (lot) {
 } else {
   // Vérification par le moteur : il refuse un deck mal construit.
   for (const d of DEPART) {
-    creerPartie({ graine: 1, options: { decksConstruits: [construit(d), construit(d)] } });
+    creerPartie({ graine: 1, options: { ...(beta ? { modeJeu: 'beta' as const } : {}), decksConstruits: [construit(d), construit(d)] } });
     const compte = (cat: string) => d.cartes.filter((c) => MODELES.get(c.id)?.categorie === cat).reduce((s, c) => s + c.n, 0);
     console.error(`${d.nom} (${d.id}) : ${d.cartes.reduce((s, c) => s + c.n, 0)} cartes, ${compte('Pion')} pions, ${compte('Sort')} sorts, ${compte('Bâtiment')} bâtiments.`);
   }
@@ -146,7 +148,7 @@ if (lot) {
   const debut = Date.now();
   console.error(`${programme().length} parties sur ${n} processus…`);
   const lots = await Promise.all(Array.from({ length: n }, (_, i) => new Promise<Partie[]>((ok, ko) => {
-    const enfant = spawn(process.execPath, [...process.execArgv, fileURLToPath(import.meta.url), ...nombres.map(String), ...(seul >= 0 ? ['--deck', DEPART[seul]!.id] : []), '--lot', `${i}/${n}`], { stdio: ['ignore', 'pipe', 'inherit'] });
+    const enfant = spawn(process.execPath, [...process.execArgv, fileURLToPath(import.meta.url), ...nombres.map(String), ...(seul >= 0 ? ['--deck', DEPART[seul]!.id] : []), ...(beta ? ['--beta'] : []), '--lot', `${i}/${n}`], { stdio: ['ignore', 'pipe', 'inherit'] });
     let sortie = '';
     enfant.stdout.on('data', (d) => { sortie += d; });
     enfant.on('close', (code) => (code === 0 ? ok(JSON.parse(sortie)) : ko(new Error(`lot ${i} : code ${code}`))));

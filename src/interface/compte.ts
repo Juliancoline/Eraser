@@ -357,7 +357,7 @@ function ecranCollectionPerdue(): string {
     </section>`, `${plaqueBouton('Se déconnecter', 'compte-deconnexion')}${plaqueBouton('Réessayer', 'compte-recharger', { principal: true })}`);
 }
 
-/** Premier choix du joueur : un des six decks de départ, dont il reçoit toutes les cartes. */
+/** Premier choix du joueur : un des dix decks de départ, dont il reçoit toutes les cartes. */
 function ecranDepart(): string {
   const vise = DECKS_DEPART.find((d) => d.id === etat.departVise) ?? null;
   const plaques = DECKS_DEPART.map((d) => `<button type="button" class="depart-deck deck-${d.divinite}" data-action="compte-depart-viser" data-deck="${d.id}" aria-pressed="${vise?.id === d.id}">
@@ -374,7 +374,7 @@ function ecranDepart(): string {
       </div>`
     : '<p class="meta depart-detail">Cliquez sur un deck pour lire sa description et son plan de jeu.</p>';
   return ecranCompte('depart', 'Choisissez votre deck de départ', `<section class="plaque ecran-panneau compte-panneau depart">
-      <p class="compte-texte">Bienvenue, <strong>${echapper(etat.compte?.pseudo ?? '')}</strong>. Pour commencer, choisissez un des six decks de départ : vous recevrez toutes ses cartes dans votre collection.</p>
+      <p class="compte-texte">Bienvenue, <strong>${echapper(etat.compte?.pseudo ?? '')}</strong>. Pour commencer, choisissez un des dix decks de départ : vous recevrez toutes ses cartes dans votre collection.</p>
       ${note()}
       <div class="depart-decks" role="group" aria-label="Decks de départ">${plaques}</div>
       ${detail}
