@@ -35,7 +35,7 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 1
+      "filitus": 3
     },
     "cout_faveurs_texte": "1",
     "atk": 4,
@@ -284,7 +284,7 @@
   },
   {
     "id": "filitus-benediction",
-    "nom": "Bénédiction",
+    "nom": "Bouclier",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Sort",
@@ -297,7 +297,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un pion ou Empereur allié gagne +2 PV et Bouclier.",
+    "effet": "Un pion ou Empereur allié gagne Bouclier.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -315,14 +315,14 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 2
+      "filitus": 4
     },
-    "cout_faveurs_texte": "2",
+    "cout_faveurs_texte": "4",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Invoquez 2 jetons Arbre.",
+    "effet": "Invoquez 2 jetons Arbre, ou transformez 2 de vos jetons Arbre en jetons Dryade.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -359,7 +359,7 @@
   },
   {
     "id": "filitus-moisson",
-    "nom": "Floraison",
+    "nom": "Trésor",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Sort",
@@ -372,7 +372,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Gagnez 4 faveurs au choix.",
+    "effet": "Gagnez 4 PO.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -459,26 +459,26 @@
   },
   {
     "id": "filitus-vu-de-silence",
-    "nom": "Inflation",
+    "nom": "Rituel interdit",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
       "filitus": 1,
-      "khim_tay": 1
+      "hera": 1
     },
-    "cout_faveurs_texte": "1 Fil + 1 Khim",
+    "cout_faveurs_texte": "",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Jusqu'à votre prochain tour, les cartes de votre adversaire coûtent 2 PO de plus.",
+    "effet": "Sacrifiez un pion allié pour donner +3 PV à un pion ou Empereur.",
     "types": [],
     "archetype": null,
     "decks": [
       "Filitus",
-      "Khim Tay"
+      "Héra"
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
@@ -677,7 +677,7 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "2-4 H V",
-    "effet": "Passif : les cartes de votre adversaire coûtent 1 PO de plus.",
+    "effet": "Passif : les cartes de votre adversaire coûtent 1 faveur de plus.",
     "types": [
       "Humain",
       "Archée"
@@ -804,20 +804,20 @@
   },
   {
     "id": "filitus-egide",
-    "nom": "Égide",
+    "nom": "Enraciné",
     "deck": "Filitus",
     "rarete": "Rare",
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 4
+      "filitus": 6
     },
     "cout_faveurs_texte": "4",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Tous vos pions gagnent Bouclier.",
+    "effet": "Tous vos pions gagnent Magnétique.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1111,7 +1111,7 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 5
+      "filitus": 15
     },
     "cout_faveurs_texte": "5",
     "atk": null,

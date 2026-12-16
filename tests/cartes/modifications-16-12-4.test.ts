@@ -94,8 +94,8 @@ describe('Quatrième report du 16/12/2026', () => {
     expect(pion(e, adverse.uid)!.portee.cases).toBe(portee);
   });
 
-  it('universelles-meneur-de-troupe (Meneur de troupe) : Rare, 4 PO, 4/3, Guerrier ; vos pions Guerrier ont +1 déplacement, lui compris', () => {
-    expect(modele('universelles-meneur-de-troupe')).toMatchObject({ deck: 'universelles', rarete: 'Rare', coutDollars: 4, atk: 4, pv: 3 });
+  it('universelles-meneur-de-troupe (Meneur de troupe) : Rare, 6 PO, 4/3, Guerrier ; vos pions Guerrier ont +1 déplacement, lui compris', () => {
+    expect(modele('universelles-meneur-de-troupe')).toMatchObject({ deck: 'universelles', rarete: 'Rare', coutDollars: 6, atk: 4, pv: 3 });
     const e = positionVide('combat');
     const guerrier = poser(e, 'universelles-mercenaire', 0, 1, 1); // Guerrier, 2 H V
     const m = poser(e, 'universelles-meneur-de-troupe', 0, 3, 1);

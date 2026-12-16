@@ -48,7 +48,7 @@ Un onzième deck, L'Aube d'Eraserias, s'y ajoute le soir même (voir « Le onzi�
 | 4 | Le Bosquet sacré (`depart-filitus`) | Filitus - Vie Éternelle | Arbres · contrôle | 20 / 8 / 12 | Filitu'Hoi, Mélène - Mère des Natures, Marche de la forêt, Hyndarr - Reine des montagnes | Premier Arbre ×2, Fôrêt enchanté ×2, Moxya des larmes ×2, Cernutolt ×2, Sœur des feuilles ×2 |
 | 5 | L'Essaim de la nuit (`depart-hera-khim-tay`) | Deonna - l'Équilibre et le Chaos | Zal'Dry et sacrifices · agressif | 15 / 15 / 10 | Lune rouge, Za'Lelelele, Zajaex'us, Âpreté | Cité Rouge ×2, Bel'Gu - Garde royale ×2, Z'bela - le Traître ×2, Etel Lefeuvre-Lelenya, Bénédiction Zal'Dry ×2, Clonage |
 | 6 | La Crypte éternelle (`depart-khim-tay-cimetiere`) | Khim Tay - la Vie et la Mort | Cimetière et Tombes · milieu de partie | 22 / 8 / 10 | Crypte de la Cité Éternelle, Saa Vie - Roi des Immortelles , Meaver'Sal, Huacoàlt | Muraille noire, Tireur réanimé ×2, Fossoyeur du Val'Naär ×2, Funérailles ×2, Amon Akar, Don de mort, Belleville |
-| 7 | La Garde des Hommes (`depart-filitus-humains`) | Filitus - Vie Éternelle | Humains et grosses cartes · milieu de partie | 24 / 6 / 10 | Ahvaïn, Rodrygue IV - Roi des hommes, Hyndarr - Reine des montagnes, Œil de Filitus | Plaine de la Victoire ×2, Porte étendard ×2, Jathot - le Libérateur ×2, Meneur de troupe, L'ère de Filitus, Égide, Belleville |
+| 7 | La Garde des Hommes (`depart-filitus-humains`) | Filitus - Vie Éternelle | Humains et grosses cartes · milieu de partie | 25 / 5 / 10 | Ahvaïn, Rodrygue IV - Roi des hommes, Hyndarr - Reine des montagnes, Œil de Filitus | Plaine de la Victoire ×2, Porte étendard ×2, Jathot - le Libérateur ×2, Meneur de troupe, L'ère de Filitus, Égide, Belleville |
 | 8 | La Batterie de la Baie (`depart-filitus-renanda`) | Mazmur - la Paix et la Guerre | Forteresse et artillerie · contrôle | 23 / 4 / 13 | Hodora, L'Humanité, Ödos - Père des titans, Longue vue | Forteresse ×2, Belleville, Trébuchet ×2, Bélier ×2, Canon supérieur ×2, Capitaine Kraes Miakrevi |
 | 9 | La Peste rouge (`depart-hera`) | Hastur - la Perpétuation et l'Extinction | Infection · agressif | 24 / 7 / 9 | Cité de Sang, Umburz - la Contagion, Lisvall'Ba - la peste vivante, Zajaex'us | Portail de Morgul ×2, Assassin rouge ×2, Porteur d'Hépo ×2, Le fléau - Maladie vivante ×2, Bête d'Hépo, Fléau des rois |
 | 10 | L'Atelier Desäng (`depart-renanda-automates`) | Saälafaiïl - la Chance et le Contrôle | Automates et bombes · combo | 21 / 9 / 10 | Rouage sacré, Meerymah - Tueuse de dieu, Leopold De Ponce, Abordage | Baie des confédérés ×2, Homme de fer ×2, Surchauffe ×2, Inversement, Canon supérieur ×2, Champ de mines |
@@ -87,6 +87,16 @@ Demande de Julian : « build un autre deck Eraserias, cette fois axé gain de PV
 - Soins : les Paladins de lumière, Grâce collective, les cases fleuries de la Vallée des pardonnées et d'Iflöris ; ils font grandir les 2 Colette du bois et piocher les 2 Tehual. Colette ne transfère ses bonus qu'à un pion allié, pas à Eraserias.
 - À 20 PV, Eraserias inflige 100 dégâts à tous les autres pions, les siens compris, et aux Empereurs adverses : le deck perd son plateau mais l'adversaire perd ses deux Empereurs.
 - Pas encore mesuré : Julian a demandé de ne pas relancer de tournoi.
+
+### Cinquième report de l'atelier (16/12/2026 au soir)
+
+Julian a modifié 19 cartes dans l'atelier (voir `CLAUDE.md`, « Modifications de Julian du 16/12/2026 (cinquième report) ») et enregistré La Garde des Hommes à 13 h 46. Effet sur les decks de départ, sans tournoi :
+
+- La Garde des Hommes : son document de l'atelier partait de la version retouchée du matin (1 Porte étendard, Tributs interdites, Flèches des Hommes) et y changeait 2 Tributs interdites contre un 3e Golem de pierre et une 3e Pousse de Golem. La liste du jeu garde les corrections du soir (2 Porte étendard, demande de Julian) ; ses deux ajouts y sont : le 3e Golem de pierre l'était déjà, la 3e Pousse de Golem prend la place d'un des 3 sorts Bouclier (l'ancienne Bénédiction, qui ne donne plus +2 PV). Les Porte étendard (5 PO), le Meneur de troupe (6 PO), les Soldats Haut-Homme (3 faveurs) et Œil de Filitus (15 faveurs) coûtent plus cher, Enraciné (l'ancienne Égide) donne Magnétique : la liste ne change pas pour eux.
+- L'Aube d'Eraserias : ses 3 sorts Bouclier ne donnent plus +2 PV ; il n'y a pas d'autre sort commun de Filitus qui fasse gagner des PV à un Empereur, ils restent pour protéger Eraserias. Description et plan mis à jour.
+- La Crypte éternelle : les Tombes sont des pions bâtiments et ne ramènent plus qu'un pion Khim Tay, tiré au hasard ; tous les pions du deck sont Khim Tay, la liste ne change pas. Saa Vie coûte 15 faveurs (moins 1 par carte du cimetière).
+- Le Bosquet sacré : Forêt coûte 4 faveurs et peut changer 2 Arbres en Dryades ; la liste ne change pas.
+- La Batterie de la Baie : ses 2 Soldats Haut-Homme coûtent 3 faveurs ; la liste ne change pas.
 
 ### Tournoi après le quatrième report du 16/12/2026
 

@@ -842,6 +842,13 @@ function reductionsPermanentes(e: Etat, j: IdJoueur, m: Modele, cout: Cout): { v
     const v = evaluer(b.valeur, a.porteur.proprietaire, a.porteur.uid);
     // Percepteur de la dîme : « coûtent 1 $ de plus » (monnaie dollars).
     if (b.monnaie === 'dollars') { if (b.cartes === 'toutes' || b.cartes === 'main') resultat.push({ valeur: v, dollars: true }); continue; }
+    // Erik De Fontaine (16/12/2026) : « coûtent 1 faveur de plus » : seulement les cartes qui coûtent des faveurs,
+    // sur la première divinité de leur coût ; une carte payée seulement en PO ne coûte rien de plus.
+    if (b.monnaie === 'faveurs' && (b.cartes === 'toutes' || b.cartes === 'main')) {
+      const deck = (Object.keys(cout.faveurs) as Deck[]).find((d) => (cout.faveurs[d] ?? 0) > 0);
+      if (deck) resultat.push({ valeur: v, deck });
+      continue;
+    }
     if (b.cartes && typeof b.cartes === 'object' && 'deck' in b.cartes) {
       const deck = (b.cartes as { deck: Deck }).deck;
       if ((cout.faveurs[deck] ?? 0) > 0) resultat.push({ valeur: v, deck });

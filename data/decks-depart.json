@@ -111,7 +111,7 @@
       "divinite": "filitus",
       "empereur": "empereur-filitus-vie-eternelle",
       "archetype": "Arbres · contrôle",
-      "description": "Une forêt qui pousse : jetons Arbre de Forêt, du Premier Arbre, des Dryades et de Mélène, transformés en Dryades par la Fôrêt enchantée, l'Ensorceleuse et Marche de la forêt. Filitus - Vie Éternelle se soigne derrière les Racines vivantes et les Portes vertes, et Filitu'Hoi fait grandir ses Empereurs.",
+      "description": "Une forêt qui pousse : jetons Arbre de Forêt (qui peut aussi changer 2 Arbres en Dryades), du Premier Arbre, des Dryades et de Mélène, transformés en Dryades par la Fôrêt enchantée, l'Ensorceleuse et Marche de la forêt. Filitus - Vie Éternelle se soigne derrière les Racines vivantes et les Portes vertes, et Filitu'Hoi fait grandir ses Empereurs.",
       "plan": "Poser beaucoup de bâtiments (Staria pour piocher, Vallée des pardonnées, et les Marchés ambulants pour les PO du Premier Arbre, de la Fôrêt enchantée et de Filitu'Hoi) ; entourer les Empereurs de Racines vivantes, de Portes vertes et d'Arbres ; gêner l'adversaire avec Veille sacrée ; les Sœurs des feuilles tirent à travers la forêt (Rayon X), plus fort à chaque allié traversé ; les Sorcières Cir'Hoi et Moxya grandissent avec les Arbres, Cernutolt les échange contre des cartes ; Mélène et Marche de la forêt changent la forêt en armée qui marche sur les Empereurs adverses ; Hyndarr tient le centre.",
       "cartes": [
         { "id": "filitus-valee-des-pardonnees", "n": 2 },
@@ -177,7 +177,7 @@
       "empereur": "empereur-khim-tay",
       "archetype": "Cimetière et Tombes · milieu de partie",
       "description": "Le cimetière comme seconde main : les Fossoyeurs le remplissent, Nécromancie, la Crypte de la Cité Éternelle et Saa Vie en font revenir les pions, et les jetons Tombe (Pâturage éternel, Bourreau, Funérailles, Meaver'Sal) rappellent un pion sur leur case. Khim Tay soigne ses pions blessés en les frappant.",
-      "plan": "Poser Pâturage éternel, la Cité des exilés et le Marché ambulant (des PO), puis Belleville, qui va chercher les bâtiments ; échanger les mauvaises cartes (Cité des exilés, Oracle de l'Empire) et remplir le cimetière (Fossoyeurs) ; semer des jetons Tombe, qui ramènent un pion du cimetière au début de votre tour ; les Tireurs réanimés grandissent avec les Tombes ; Saa Vie coûte presque rien quand le cimetière est plein, Huacoàlt en tire sa taille.",
+      "plan": "Poser Pâturage éternel, la Cité des exilés et le Marché ambulant (des PO), puis Belleville, qui va chercher les bâtiments ; échanger les mauvaises cartes (Cité des exilés, Oracle de l'Empire) et remplir le cimetière (Fossoyeurs) ; semer des jetons Tombe (des pions bâtiments, sur vos 4 premières rangées), qui ramènent un pion Khim Tay aléatoire du cimetière au début de votre tour ; les Tireurs réanimés grandissent avec les Tombes ; Saa Vie coûte presque rien quand le cimetière est plein, Huacoàlt en tire sa taille.",
       "cartes": [
         { "id": "khim-tay-ossuaire", "n": 3 },
         { "id": "khim-tay-comptoir-des-augures", "n": 2 },
@@ -211,7 +211,7 @@
       "empereur": "empereur-filitus-vie-eternelle",
       "archetype": "Humains et grosses cartes · milieu de partie",
       "description": "Une armée d'Humains solides (Soldats Haut-Homme, Paladins, Guerriers) que les Porte étendard et Honneur renforcent, que le Meneur de troupe fait avancer plus vite et que les Mages de la terre font durer, puis de grosses cartes : Golems de pierre et Pousses de Golem, Jathot, Ahvaïn, Rodrygue IV et Hyndarr, que la Plaine de la Victoire pose gratuitement et qu'Œil de Filitus double.",
-      "plan": "Poser Honneur, Staria, le Marché ambulant, les Écoles de Guerre et Belleville (les PO des Porte étendard, du Meneur de troupe et des Guerriers) ; tenir la ligne avec les Soldats Haut-Homme (Bouclier) et les Paladins, renforcés par les Porte étendard (+1 ATK et +1 PV à tous les Humains) et accélérés par le Meneur de troupe (+1 déplacement aux Guerriers) ; la Plaine de la Victoire sort le premier pion du deck gratuitement ; Pousse de Golem devient un 6/6 dès qu'un Golem de pierre est en jeu ; Jathot copie le plus gros pion ; Ahvaïn, Rodrygue IV et Hyndarr, puis Œil de Filitus, pour la fin de partie.",
+      "plan": "Poser Honneur, Staria, le Marché ambulant, les Écoles de Guerre et Belleville (les PO des Porte étendard, du Meneur de troupe et des Guerriers) ; tenir la ligne avec les Soldats Haut-Homme (Bouclier) et les Paladins, qu'Enraciné rend Magnétiques, renforcés par les Porte étendard (+1 ATK et +1 PV à tous les Humains) et accélérés par le Meneur de troupe (+1 déplacement aux Guerriers) ; la Plaine de la Victoire sort le premier pion du deck gratuitement ; Pousse de Golem devient un 6/6 dès qu'un Golem de pierre est en jeu ; Jathot copie le plus gros pion ; Ahvaïn, Rodrygue IV et Hyndarr, puis Œil de Filitus, pour la fin de partie.",
       "cartes": [
         { "id": "filitus-forge-sacree", "n": 2 },
         { "id": "filitus-jardin-du-cloitre", "n": 2 },
@@ -222,8 +222,8 @@
         { "id": "filitus-porte-etendard", "n": 2 },
         { "id": "universelles-mercenaire", "n": 3 },
         { "id": "filitus-golem-de-pierre-2", "n": 3 },
-        { "id": "filitus-pousse-du-premiere-arbre", "n": 2 },
-        { "id": "filitus-benediction", "n": 3 },
+        { "id": "filitus-pousse-du-premiere-arbre", "n": 3 },
+        { "id": "filitus-benediction", "n": 2 },
         { "id": "universelles-porte-etendard", "n": 2 },
         { "id": "khim-tay-premiere-epee-de-naa-dry", "n": 2 },
         { "id": "universelles-meneur-de-troupe", "n": 1 },
@@ -343,8 +343,8 @@
       "divinite": "filitus",
       "empereur": "empereur-eraserias-createur-de-monde",
       "archetype": "Gain de PV · contrôle",
-      "description": "Eraserias ne bouge pas, n'attaque pas et n'a pas de Faux-Empereur, mais tout le deck la fait grandir : Filitu'Hoi (+2 PV à chaque tour), Honneur, les Mages de la terre, Bénédiction et L'épée Vie. À 20 PV, elle inflige 100 dégâts à tous les autres pions et aux Empereurs adverses. Les soins ne la font pas dépasser ses PV : il faut des gains de PV.",
-      "plan": "Poser Honneur, Staria et les Écoles de Guerre (les PO de Filitu'Hoi), puis Filitu'Hoi au plus tôt : L'ère de Filitus et Belleville vont le chercher, la Forteresse protège les bâtiments ; entourer Eraserias de Mages de la terre (+2 PV chacun, à chaque tour), de Gardes du corps qui prennent ses coups, de Racines vivantes et de la Muraille ; tenir le centre avec les Soldats Haut-Homme, les Paladins de lumière et Rodrygue IV, ralentir l'adversaire avec Veille sacrée et Trêve ; les soins (Paladins, Grâce collective, cases fleuries de la Vallée et d'Iflöris) font grandir Colette du bois et piocher Tehual ; Bénédiction et L'épée Vie donnent les derniers PV.",
+      "description": "Eraserias ne bouge pas, n'attaque pas et n'a pas de Faux-Empereur, mais tout le deck la fait grandir : Filitu'Hoi (+2 PV à chaque tour), Honneur, les Mages de la terre et L'épée Vie ; les sorts Bouclier la protègent. À 20 PV, elle inflige 100 dégâts à tous les autres pions et aux Empereurs adverses. Les soins ne la font pas dépasser ses PV : il faut des gains de PV.",
+      "plan": "Poser Honneur, Staria et les Écoles de Guerre (les PO de Filitu'Hoi), puis Filitu'Hoi au plus tôt : L'ère de Filitus et Belleville vont le chercher, la Forteresse protège les bâtiments ; entourer Eraserias de Mages de la terre (+2 PV chacun, à chaque tour), de Gardes du corps qui prennent ses coups, de Racines vivantes et de la Muraille ; tenir le centre avec les Soldats Haut-Homme, les Paladins de lumière et Rodrygue IV, ralentir l'adversaire avec Veille sacrée et Trêve ; les soins (Paladins, Grâce collective, cases fleuries de la Vallée et d'Iflöris) font grandir Colette du bois et piocher Tehual ; les sorts Bouclier gardent Eraserias, L'épée Vie donne les derniers PV.",
       "cartes": [
         { "id": "filitus-forge-sacree", "n": 3 },
         { "id": "filitus-jardin-du-cloitre", "n": 2 },

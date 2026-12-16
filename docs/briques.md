@@ -239,6 +239,14 @@ Ajoutés avec le report de l'atelier du 16/12/2026 au soir (43 documents et la r
 - Option `echanger_bloque` d'`avancer` (Marionnettes) : un pion qui avance et bute sur un pion d'une case échange sa place avec lui, puis continue d'avancer. Pas d'échange avec un Empereur, un pion large, un pion adverse Ancré ou un pion immunisé contre les déplacements forcés : le pion s'arrête devant.
 - Option de règle `voyanceCimetiere` (règle de Voyance écrite par Julian le 16/12/2026) : Voyance ne joue qu'à la pioche du tour, et les cartes regardées et non gardées vont au cimetière (événement `defausse`, `depuis: 'deck'`) au lieu de passer sous le deck ; une carte piochée par un effet est prise sur le dessus, sans Voyance (`piocherConstruit` d'`effets.ts`). Les parties sauvegardées avant, sans l'option, gardent l'ancienne règle.
 
+### Ajouts du 16/12/2026 (cinquième report)
+
+Ajoutés avec le cinquième report de l'atelier du 16/12/2026 (19 documents) ; testés dans les fichiers de chaque deck.
+
+- `modifier_cout` avec `"monnaie": "faveurs"` en aura (Erik De Fontaine : « les cartes de votre adversaire coûtent 1 faveur de plus ») : seules les cartes qui coûtent des faveurs sont touchées, sur la première divinité de leur coût ; une carte payée seulement en PO ne coûte rien de plus (`reductionsPermanentes` d'`effets.ts`). Sans `monnaie`, une hausse touche encore la première faveur du coût, ou les PO d'une carte qui n'en coûte pas.
+- `au_choix` dans un sort (Forêt : « invoquez 2 jetons Arbre, ou transformez 2 de vos jetons Arbre en jetons Dryade ») : le joueur choisit l'option en jouant le sort, puis ses briques s'appliquent.
+- Jeton Tombe : pion bâtiment (types « Pion bâtiment », « Fixe »), invoqué avec `"ou": "premieres_rangees"` ; au début du prochain tour de son joueur, `invoquer_du_cimetiere` avec `"filtre": {"categorie": "Pion", "deck": "khim_tay"}` et `"choix": "aleatoire"`. Le `deck` d'un filtre de carte s'écrit comme dans le moteur (`khim_tay`, pas « Khim Tay »).
+
 ## Cartes Récompense et quêtes
 
 Les cartes Récompense (`data/cartes/recompenses.json`) se traduisent comme les autres, dans `data/effets/recompenses.json`. Le moteur les charge avec les cartes des decks (`MODELES`, drapeau `recompense`), mais elles ne sont dans aucun deck (`exemplaires` 0) : seule une quête les donne.

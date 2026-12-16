@@ -9,7 +9,7 @@ Passif : occupe 2 cases en largeur.
 Passif : vos pions tirent à travers ce pion, et leur attaque inflige alors +2 dégâts.";Pion bâtiment, Muraille;Muraille;Khim Tay;3;Complété;Second passif ajouté (case vide) : le Mur de Khim Tay coupe la vision.;;
 khim-tay-tour;Khim Tay;Tour des corbeaux;Commun;Pion;0;5;1;5;0;2-8 H V D;Passif : Ancré, Rayon X, Double attaque.;Pion bâtiment, Tour;Tour;Khim Tay;3;Modifié;Coût 2 → 3 : couvre tout le plateau à travers les pions.;;
 khim-tay-mage-de-la-mort;Khim Tay;Mage de la Mort;Commun;Pion;0;4;1;3;1 D;4 D;Actif : invoquez 1 jeton Araignée sur votre zone de déploiement.;Humain, Mage;Mage;Khim Tay;3;Repris;;;
-khim-tay-inquisiteur;Khim Tay;Bourreau;Commun;Pion;0;4;4;2;1 D;4 D;Passif : quand ce pion élimine un pion ou Empereur, invoquez 1 jeton Tombe sur la case de sa victime.;Naä'Dry, Mage;Mage;Khim Tay;3;Repris;« Pièces d'or » = dollars.;;
+khim-tay-inquisiteur;Khim Tay;Bourreau;Commun;Pion;0;4;4;2;1 D;4 D;Passif : quand ce pion élimine un pion ou Empereur, invoquez 1 jeton Tombe sur la case de sa victime.;Naä Dry, Mage;Mage;Khim Tay;3;Repris;« Pièces d'or » = dollars.;;
 khim-tay-chroniqueur;Khim Tay;Tueur à gages;Commun;Pion;0;4;4;2;1 D;4 D;Passif : quand ce pion élimine un pion, un bâtiment ou un Empereur, piochez 1 carte.;Humain, Mage;Mage;Khim Tay;3;Nommé;Carte sans nom dans ta feuille.;;
 khim-tay-geolier;Khim Tay;Dryade maudite;Commun;Pion;0;2 Khim + 2 Fil;1;8;1 H V;1 H V;Passif : Magnétique.;Dryade, Colosse;Colosse;Khim Tay + Filitus;3;Nouveau;Archétype Gardien. 1 ATK au lieu de 0 pour que sa Riposte inflige des dégâts.;;
 khim-tay-revelation;Khim Tay;Révélation;Commun;Sort;0;1;;;;;Regardez la main de votre adversaire.;;;Khim Tay;3;Nouveau;;;
@@ -25,7 +25,7 @@ Actif : payez 2 faveurs Khim Tay pour qu'un pion allié gagne Voyance jusqu'à l
 khim-tay-nid-d-araignees;Khim Tay;Le passage d'Ornuk;Commun;Bâtiment;1;0;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.
 Actif : payez 2 faveurs Khim Tay pour invoquer 1 jeton Araignée sur votre zone de déploiement.";;;Khim Tay;3;Nouveau;;;
 khim-tay-ossuaire;Khim Tay;Pâturage éternel;Commun;Bâtiment;1;0;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.
-Actif : payez 3 faveurs Khim Tay pour invoquer 1 jeton Tombe sur votre zone de déploiement.";;;Khim Tay;3;Nouveau;;;
+Actif : payez 3 faveurs Khim Tay pour invoquer 1 jeton Tombe.";;;Khim Tay;3;Nouveau;;;
 khim-tay-comptoir-des-augures;Khim Tay;Cité des exilés;Commun;Bâtiment;1;0;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.
 Actif : défaussez 1 carte pour piocher 1 carte.";;;Khim Tay;3;Nouveau;;;
 khim-tay-douaniere-de-naa-dry;Khim Tay;Kal'Go;Rare;Pion;0;3;1;3;1 D;4 D;"Actif : gagnez 1 faveur Khim Tay.
@@ -52,13 +52,13 @@ khim-tay-sanctuaire-des-voiles;Khim Tay;Slaviri;Rare;Bâtiment;3;1 Khim + 1 Fil;
 Actif : payez 1 faveur Khim Tay et 1 faveur Filitus pour qu'un pion ou Empereur allié gagne Bouclier.";;;Khim Tay + Filitus;2;Nouveau;;;
 khim-tay-carrefour-des-destins;Khim Tay;Cité turquoise;Rare;Bâtiment;3;1 Khim + 1 Ren;;10;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay et 1 / 2 / 3 faveurs Renanda.
 Actif : payez 2 faveurs Khim Tay pour qu'un pion ou Empereur allié gagne Rayon X ce tour.";;;Khim Tay + Renanda;2;Nouveau;;;
-khim-tay-dalpha-enfant-de-la-destruction;Khim Tay;Dalpha - Enfant de la destruction;Épique;Pion;0;9;5;1;1 D;3 H V D;"Passif : Rayon X, Camouflage, Explosif.
+khim-tay-dalpha-enfant-de-la-destruction;Khim Tay;Dalpha - Enfant de la destruction;Épique;Pion;0;9;5;1;1 H V;3 H V D;"Passif : Rayon X, Camouflage, Explosif.
 Passif : ce pion a -3 portée.
 Actif : ce pion gagne +1 portée.";Humain, Demi-dieu, Occultiste;Occultiste;Khim Tay;1;Repris;;;
 khim-tay-lila-l-enfant-perdue;Khim Tay;Lila - l'enfant perdue;Épique;Pion;0;6;1;1;1 D;4 D;"Passif : vos pions Araignée ont +2 ATK.
 Actif : invoquez 3 jetons Araignée sur votre zone de déploiement.";Humain, Demi-dieu, Mage;Mage;Khim Tay;1;Modifié;+3 → +2 ATK : avec l'actif, 3 araignées à 4 ATK par tour étaient incontrôlables.;;
-khim-tay-saa-vie;Khim Tay;Saa Vie - Roi des Immortelles ;Épique;Pion;0;10;8;8;2 H V;1 H V;"Passif : coûte 1 faveur de moins par carte dans votre cimetière.
-Actif : invoquez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière.";Naä Dry, Guerrier;Guerrier;Khim Tay;1;Complété;Stats et actif ajoutés (cases vides).;;
+khim-tay-saa-vie;Khim Tay;Saa Vie - Roi des Immortelles ;Épique;Pion;0;10;8;8;1 H V;3 H V D;"Passif : coûte 1 faveur de moins par carte dans votre cimetière.
+Actif : invoquez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière.";Naä Dry, Occultiste;Occultiste;Khim Tay;1;Complété;Stats et actif ajoutés (cases vides).;;
 khim-tay-sarar;Khim Tay;Sarar;Épique;Pion;0;4 Khim + 4 Fil + 4 Ren;1;3;1 H V;2-4 H V;"Passif : Camouflage.
 Actif : la prochaine carte que vous jouez ce tour est gratuite.";Humain, Archée;Archée;Khim Tay + Filitus + Renanda;1;Repris;;;
 khim-tay-servitrice-de-khim-tay;Khim Tay;Aktiss Sombr'Hol;Épique;Pion;0;5;6;1;L;L;Passif : à son arrivée, copie les passifs et les actifs d'un autre pion.;Humain, Assassin;Assassin;Khim Tay;1;Modifié;Commun 3 faveurs → Épique 5 faveurs : 6 ATK en saut en L plus une copie de pouvoir.;;
@@ -75,8 +75,8 @@ Actif : invoquez gratuitement sur votre zone de déploiement 1 pion aléatoire d
 hera-cauchemar;Khim Tay;Âpreté;Épique;Pion;0;4 Khim + 4 Héra;3;8;3 H V;1 H V;Actif : ce pion gagne 1 mot-clé aléatoire.;Nim'Or, Chevalier;Chevalier;Khim Tay + Héra;1;Complété;Les effets peuvent se cumuler. Les effets temporaires comme bouclier ne sont pas définitif, ils suivent la règle du mot-clé;;
 khim-tay-araignee-du-val-hemu;Khim Tay;Araignée du Val'Helm;Commun;Pion;0;3;2;1;3 H V D;1 H V;Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Araignée.;Bête, Araignée;Araignée;Khim Tay;3;Nouvelle;;;
 khim-tay-tireur-d-elite;Khim Tay;Sœur sombre;Commun;Pion;0;5;2;1;1 H V;4-6 H V D;"Passif : Rayon X.
-Passif : son attaque inflige +1 dégât par pion ou Empereur adverse qu'elle traverse.";Naä'Dry, Tireur d'élite;Tireur d'élite;Khim Tay;3;Nouvelle;;;
-filitus-resurrection;Khim Tay;Funérailles;Rare;Sort;0;3;;;;;Invoquez 2 jetons Tombe sur votre zone de déploiement.;;;Filitus;2;Nouveau;Ancienne Réanimation.;;
+Passif : son attaque inflige +1 dégât par pion ou Empereur adverse qu'elle traverse.";Naä Dry, Tireur d'élite;Tireur d'élite;Khim Tay;3;Nouvelle;;;
+filitus-resurrection;Khim Tay;Funérailles;Rare;Sort;0;3;;;;;Invoquez 2 jetons Tombe.;;;Filitus;2;Nouveau;Ancienne Réanimation.;;
 hera-amalgame-des-damnes;Khim Tay;Huacoàlt;Épique;Pion;0;8;X;X;1 H V;1 H V;"Passif : à son arrivée, son ATK et ses PV deviennent égaux au nombre de pions dans les 2 cimetières.
 Passif : Ancré.";Humain, Demi-dieu, Colosse;Colosse;Héra;1;Nouveau;Inspiré de l'Amalgame de chair.;;
 khim-tay-anemos;Khim Tay;Anemos;Épique;Pion;0;;1;1;4 H V D;1 H V;Passif : Vol, Bouclier, Voyance.;Bête, Eclaireur;Eclaireur;Khim Tay;1;Nouvelle;;;
@@ -85,7 +85,7 @@ khim-tay-fossoyeur-du-val-naar;Khim Tay;Fossoyeur du Val'Naär;Rare;Pion;0;;3;2;
 khim-tay-la-ou-le-soleil-ne-se-leve-pas;Khim Tay;Là où le Soleil ne se lève pas;Commun;Bâtiment;1;;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.
 Actif : cendrez 1 case.";;;Khim Tay;3;Nouvelle;(Nouvelle mécanique : Ciel Cendré);;
 khim-tay-meaver-sal;Khim Tay;Meaver'Sal;Épique;Pion;0;;3;3;1 D;4 D;"Passif : Camouflage.
-Actif : invoquez 2 jetons Tombe sur votre zone de déploiement.";Dieu, Mage;Mage;Khim Tay;1;Nouvelle;;;
+Actif : invoquez 2 jetons Tombe.";Dieu, Mage;Mage;Khim Tay;1;Nouvelle;;;
 khim-tay-soldat-reanime;Khim Tay;Tireur réanimé;Rare;Pion;0;;2;1;1 H V;2-4 H V;Passif : ce pion a +1 ATK par jeton Tombe que vous avez en jeu.;Humain, Archée;Archée;Khim Tay;2;Nouvelle;;;
 khim-tay-tiseuse-de-toile;Khim Tay;Tiseuse de toile;Rare;Pion;0;;3;2;3 H V D;1 H V;Passif : vos pions Araignée ont Vol.;Bête, Araignée;Araignée;Khim Tay;2;Nouvelle;;;
 khim-tay-zarenror-rith;Khim Tay;Zarenror'Rith;Épique;Pion;0;;5;3;L;L;"Passif : Bouclier.
@@ -187,14 +187,14 @@ Actif : se soigne de 2 PV.";Humain, Colosse;Colosse;Filitus;3;Nouveau;Ancien Gol
 filitus-maitre-d-armes;Filitus;Tribut interdite;Commun;Pion;0;4;4;2;1 H V;3 H V D;Passif : chaque fois qu'un pion est sacrifié, ce pion gagne +1 ATK et +1 PV.;Humain, Occultiste;Occultiste;Filitus;3;Nouveau;Archétype Duelliste.;;
 filitus-porte-etendard;Filitus;Mage de la terre;Commun;Pion;0;2;1;3;1 D;4 D;Actif : un pion ou Empereur allié adjacent gagne +2 PV.;Humain, Mage;Mage;Filitus;3;Nouveau;Ancien Robot de soutien, rendu non cumulable.;;
 filitus-medecin-de-peste;Filitus;Nouveau Huvry'Or;Commun;Pion;0;2 Fil + 1 Héra;1;1;3 H V;1 H V;Passif : chaque fois qu'un pion allié meurt, ce pion gagne +1 ATK et +1 PV.;Huvry'Or, Chevalier;Chevalier;Filitus + Héra;3;Nouveau;;;
-filitus-benediction;Filitus;Bénédiction;Commun;Sort;0;1;;;;;Un pion ou Empereur allié gagne +2 PV et Bouclier.;;;Filitus;3;Nouveau;Ancienne Armure plasma.;;
-filitus-priere-de-guerison;Filitus;Forêt;Commun;Sort;0;2;;;;;Invoquez 2 jetons Arbre.;;;Filitus;3;Nouveau;;;
+filitus-benediction;Filitus;Bouclier;Commun;Sort;0;1;;;;;Un pion ou Empereur allié gagne Bouclier.;;;Filitus;3;Nouveau;Ancienne Armure plasma.;;
+filitus-priere-de-guerison;Filitus;Forêt;Commun;Sort;0;4;;;;;Invoquez 2 jetons Arbre, ou transformez 2 de vos jetons Arbre en jetons Dryade.;;;Filitus;3;Nouveau;;;
 filitus-veille-sacree;Filitus;Veille sacrée;Commun;Sort;0;1;;;;;Un pion ne peut ni se déplacer, ni attaquer, ni utiliser son actif pendant son prochain tour.;;;Filitus;3;Nouveau;Ancienne Hibernation.;;
-filitus-moisson;Filitus;Floraison;Commun;Sort;0;2;;;;;Gagnez 4 faveurs au choix.;;;Filitus;3;Nouveau;Ancienne Récolte, adaptée au coût en faveurs seules.;;
+filitus-moisson;Filitus;Trésor;Commun;Sort;0;2;;;;;Gagnez 4 PO.;;;Filitus;3;Nouveau;Ancienne Récolte, adaptée au coût en faveurs seules.;;
 filitus-paix-de-filitus;Filitus;L'ère de Filitus;Rare;Sort;0;6;;;;;Piochez les 2 premières cartes épiques Filitus de votre deck.;;;Filitus;2;Nouveau;Ancienne Utopie.;;
 filitus-grace-collective;Filitus;Grâce collective;Commun;Sort;0;3;;;;;Soignez vos pions, bâtiments et Empereurs de 2 PV, puis piochez 1 carte.;;;Filitus;3;Nouveau;Ancienne Abondance.;;
 filitus-sceau-de-garde;Filitus;Sceau de garde;Commun;Sort;0;2;;;;;Un pion ou Empereur allié gagne Blindé et Magnétique.;;;Filitus;3;Nouveau;Ancien Camouflage holographique.;;
-filitus-vu-de-silence;Filitus;Inflation;Commun;Sort;0;1 Fil + 1 Khim;;;;;Jusqu'à votre prochain tour, les cartes de votre adversaire coûtent 2 PO de plus.;;;Filitus + Khim Tay;3;Nouveau;;;
+filitus-vu-de-silence;Filitus;Rituel interdit;Commun;Sort;0;;;;;;Sacrifiez un pion allié pour donner +3 PV à un pion ou Empereur.;;;Filitus + Héra;3;Nouveau;;;
 filitus-hospice-de-filitus;Filitus;Arfia;Commun;Bâtiment;1;0;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.
 Actif : payez 2 faveurs Filitus pour qu'un pion allié gagne Blindé jusqu'à la fin de votre prochain tour.";;;Filitus;3;Nouveau;Ancien Laboratoire suspendu.;;
 filitus-jardin-du-cloitre;Filitus;Staria;Commun;Bâtiment;1;0;;5;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.
@@ -209,13 +209,13 @@ Passif : vos pions peuvent traverser ce pion.";Pion bâtiment, Muraille;Muraille
 filitus-titan-d-airain;Filitus;Moxya des larmes;Rare;Pion;0;4;2;2;1 D;4 D;"Passif : vos jetons Arbre ont +1 PV.
 Passif : vos jetons Dryade ont +1 ATK.";Humain, Mage;Mage;Filitus;2;Modifié;Le token arbre est un pion bâtiment. ;;
 filitus-abbesse-de-filitus;Filitus;Tehual - Messager des dieux;Rare;Pion;0;3;1;5;1 H V;3 H V D;Passif : une fois par tour, quand un pion allié est soigné, piochez 1 carte.;Demi-Dieu, Arbre, Occultiste;Occultiste;Filitus;2;Nouveau;Ancien Néo androïde.;;
-filitus-percepteur-de-la-dime;Filitus;Erik De Fontaine;Rare;Pion;0;1 Fil + 1 Khim;2;2;1 H V;2-4 H V;Passif : les cartes de votre adversaire coûtent 1 PO de plus.;Humain, Archée;Archée;Filitus + Khim Tay;2;Modifié;Ancien Percepteur (+1 $ → +1 faveur).;;
+filitus-percepteur-de-la-dime;Filitus;Erik De Fontaine;Rare;Pion;0;1 Fil + 1 Khim;2;2;1 H V;2-4 H V;Passif : les cartes de votre adversaire coûtent 1 faveur de plus.;Humain, Archée;Archée;Filitus + Khim Tay;2;Modifié;Ancien Percepteur (+1 $ → +1 faveur).;;
 filitus-martyr;Filitus;Grâce - la Sacrifiée;Rare;Pion;0;2 Fil + 2 Héra;1;6;1 H V;1 H V;Passif : subit à leur place les dégâts infligés aux pions et Empereurs alliés adjacents.;Humain, Huvry'Or, Colosse;Colosse;Filitus + Héra;2;Nouveau;Reprend l'idée de l'Horreur digitale à l'échelle d'un pion.;;
 filitus-colosse-aux-chaines;Filitus;Capitaine Kraes Miakrevi;Rare;Pion;0;2 Fil + 2 Ren;2;5;1 H V;1 H V;"Passif : Magnétique.
 Actif : attirez jusqu'à ce pion un pion situé en ligne droite à 5 cases ou moins.";Nash'Lir, Colosse;Colosse;Filitus + Renanda;2;Repris;Ancien Colosse magnétique.;;
 filitus-treve-sacree;Filitus;Trêve;Rare;Sort;0;2;;;;;Votre adversaire ne peut pas jouer de sort pendant son prochain tour.;;;Filitus;2;Nouveau;Ancienne Trêve.;;
 filitus-reconstruction;Filitus;Reconstruction;Commun;Sort;0;4;;;;;Détruisez un de vos bâtiments, puis posez gratuitement le premier bâtiment de votre deck.;;;Filitus;3;Nouveau;Plus de limite de rareté. L'intérêt est de détruire un bâtiment de rareté basse pour espérer construire un bâtiment d'une valeur importante sans payer son cout. ;;
-filitus-egide;Filitus;Égide;Rare;Sort;0;4;;;;;Tous vos pions gagnent Bouclier.;;;Filitus;2;Nouveau;;;
+filitus-egide;Filitus;Enraciné;Rare;Sort;0;4;;;;;Tous vos pions gagnent Magnétique.;;;Filitus;2;Nouveau;;;
 filitus-repli-ordonne;Filitus;Repli ordonné;Rare;Sort;0;1 Fil + 1 Ren;;;;;Téléportez un pion ou Empereur allié sur une case adjacente à un autre pion allié.;;;Filitus + Renanda;2;Nouveau;Ancienne Téléportation.;;
 filitus-bosquet-sacre;Filitus;Premier Arbre;Rare;Bâtiment;4;1;;10;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.
 Actif : payez 3 faveurs Filitus pour invoquer 1 jeton Arbre.";;;Filitus;2;Nouveau;Ancienne Forêt artificielle.;;
@@ -402,9 +402,9 @@ universelles-assassin;Universelles;Assassin;Commun;Pion;3;;3;1;L;L;Passif : Enra
 universelles-colosse;Universelles;Colosse;Commun;Pion;5;;2;8;1 H V;1 H V;Passif : Blindé.;Colosse;Colosse;;3;Nouvelle;;;
 universelles-eclaireur;Universelles;Eclaireur;Commun;Pion;1;;1;1;4 H V D;1 H V;Passif : Vol.;Humain, Eclaireur;Eclaireur;;3;Nouvelle;;;
 universelles-moine-2;Universelles;Moine;Commun;Pion;3;;3;3;3-3 H V;1 H V D;Passif : Hâte, Vol.;Humain, Moine;Moine;;3;Nouvelle;;;
-universelles-porte-etendard;Universelles;Porte étendard;Rare;Pion;2;;1;1;3 H V;1 H V;Passif : vos pions Humain ont +1 ATK et +1 PV.;Humain, Chevalier;Chevalier;;3;Nouvelle;;;
+universelles-porte-etendard;Universelles;Porte étendard;Rare;Pion;5;;1;1;3 H V;1 H V;Passif : vos pions Humain ont +1 ATK et +1 PV.;Humain, Chevalier;Chevalier;;3;Nouvelle;;;
 universelles-tireur-d-elite;Universelles;Tireur d'élite;Commun;Pion;5;;2;1;1 H V;4-6 H V D;Passif : Rayon X.;Humain, Tireur d'élite;Tireur d'élite;;3;Nouvelle;;;
 renanda-savoir-multiple;Universelles;Polythéiste;Épique;Sort;0;2 Ren + 2 Fil + 2 Khim;;;;;Piochez 1 carte de chaque divinité de votre deck.;;;Renanda + Khim Tay + Filitus;1;Repris;;;
 universelles-canon;Universelles;Canon;Commun;Pion;4;;3;2;2 H;4 V;Passif : Explosif.;Canon;Canon;;3;Nouvelle;;;
 universelles-fleche-des-hommes;Universelles;Flèche des Hommes;Commun;Pion;4;;2;1;1 H V;2-4 H V;Passif : vos pions Archée ont +1 portée.;Humain, Archée;Archée;;3;Nouvelle;;;
-universelles-meneur-de-troupe;Universelles;Meneur de troupe;Rare;Pion;4;;4;3;2 H V;1 H V;Passif : vos pions Guerrier ont +1 déplacement.;Humain, Guerrier;Guerrier;;3;Nouvelle;;;
+universelles-meneur-de-troupe;Universelles;Meneur de troupe;Rare;Pion;6;;4;3;2 H V;1 H V;Passif : vos pions Guerrier ont +1 déplacement.;Humain, Guerrier;Guerrier;;3;Nouvelle;;;

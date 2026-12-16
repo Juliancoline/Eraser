@@ -6,15 +6,15 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 
 | Deck | Cartes | Traduites | À relire | Effets spéciaux |
 | --- | --- | --- | --- | --- |
-| Khim Tay | 63 | 40 | 22 | 1 |
+| Khim Tay | 63 | 42 | 20 | 1 |
 | Héra | 58 | 39 | 16 | 3 |
-| Filitus | 59 | 45 | 13 | 1 |
+| Filitus | 59 | 44 | 14 | 1 |
 | Renanda | 62 | 36 | 24 | 2 |
 | Universelles | 38 | 29 | 9 | 0 |
 | Récompenses | 2 | 0 | 2 | 0 |
 | Empereurs | 12 | 10 | 2 | 0 |
 | Jetons | 9 | 1 | 1 | 0 |
-| **Total** | **303** | **200** | **89** | **7** |
+| **Total** | **303** | **201** | **88** | **7** |
 
 Erreurs de vérification : 0. Textes modifiés depuis la traduction : 0.
 
@@ -49,8 +49,6 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Octroie +1 de portée » : bonus permanent ? Interprétation retenue : oui, +1 case de portée jusqu'à la fin de la partie. Il ne change rien à une portée en L (Etel, Kalvan) ni à un pion sans portée (Mur) : le sort peut les viser, sans effet.
 - **Bibliothèque interdite** (Commun, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. / Actif : payez 2 faveurs Khim Tay pour qu'un pion allié gagne Voyance jusqu'à la fin de votre prochain tour. »  
   « Donner Voyance à un pion pour le tour prochain seulement » : interprétation retenue, un pion allié a Voyance jusqu'à la fin de votre prochain tour (Voyance ne sert qu'à vos pioches : elle couvre la pioche de votre prochain tour). Est-ce bien cela, et le pion doit-il être allié ?
-- **Pâturage éternel** (Commun, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. / Actif : payez 3 faveurs Khim Tay pour invoquer 1 jeton Tombe sur votre zone de déploiement. »  
-  Le texte ne dit pas où arrive la Tombe : interprétation retenue, sur votre zone de déploiement, comme les autres invocations.
 - **Sirius Brimstone** (Rare, Pion) — « Passif : Blindé, Ancré. / Passif : à la fin de votre tour, se soigne de 2 PV. »  
   « À la fin du tour » : à la fin de chaque tour, ou seulement du tour de son propriétaire ? Interprétation retenue : à la fin du tour de son propriétaire seulement. Le soin ne dépasse pas ses PV maximum.
 - **Démolition** (Rare, Sort) — « Détruisez un bâtiment adverse. »  
@@ -79,8 +77,6 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « +1 dégât par pion ou Empereur adverse qu'elle traverse » : interprétation retenue : son attaque inflige +1 dégât par pion ou Empereur adverse que la ligne de tir traverse avant sa cible (grâce à Rayon X) ; les alliés traversés ne comptent pas. Est-ce bien cela ?
 - **Calamité** (Épique, Pion) — « Passif : à son arrivée, son ATK et ses PV deviennent égaux à X. »  
   « Payer X faveur de Khim Tay pour gagner autant d'ATK et de PV » : interprétation retenue, X est le coût de la carte (X faveurs Khim Tay, choisi en la jouant) et le pion arrive avec X ATK et X PV, comme les autres pions X. Est-ce bien cela ?
-- **Meaver'Sal** (Épique, Pion) — « Passif : Camouflage. / Actif : invoquez 2 jetons Tombe sur votre zone de déploiement. »  
-  Le texte ne dit pas où arrivent les Tombes : interprétation retenue, sur votre zone de déploiement.
 
 ### Héra
 
@@ -119,16 +115,18 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 
 - **Porte verte** (Commun, Pion) — « Passif : Ancré. / Passif : occupe 2 cases en largeur. / Passif : vos pions peuvent traverser ce pion ; chaque pion qui le traverse gagne +1 ATK et +1 PV. »  
   « Vos pions peuvent traverser ce pion ; chaque pion qui le traverse gagne +1 ATK et +1 PV » : interprétation retenue : vos pions et vos Empereurs le traversent pendant leur déplacement (sans s'arrêter dessus ni tirer à travers) ; chaque traversée donne +1 ATK et +1 PV pour toujours, à chaque déplacement qui le traverse (un saut en L ne le traverse pas ; sur une case infectée, pas de PV). Est-ce bien cela ?
-- **Floraison** (Commun, Sort) — « Gagnez 4 faveurs au choix. »  
-  « 4 faveurs de votre choix » : interprétation retenue, le joueur choisit une divinité et reçoit les 4 faveurs de cette divinité (comme Prière ouverte). Ou faut-il choisir la divinité de chaque faveur séparément ?
+- **Forêt** (Commun, Sort) — « Invoquez 2 jetons Arbre, ou transformez 2 de vos jetons Arbre en jetons Dryade. »  
+  Interprétation retenue : le joueur choisit l'un des deux effets en jouant le sort. « Transformez 2 Arbre » : 2 de vos jetons Arbre, au choix, deviennent des jetons Dryade sur leur case (comme Marche de la forêt) ; avec un seul Arbre, il est le seul transformé. Les Arbres invoqués suivent la règle des pions bâtiments. Est-ce bien cela ?
 - **Grâce collective** (Commun, Sort) — « Soignez vos pions, bâtiments et Empereurs de 2 PV, puis piochez 1 carte. »  
   « Et empereur » au singulier : interprétation retenue, vos deux Empereurs sont soignés de 2 PV (soigner un seul des deux révélerait lequel est le vrai, ou demanderait un choix).
-- **Inflation** (Commun, Sort) — « Jusqu'à votre prochain tour, les cartes de votre adversaire coûtent 2 PO de plus. »  
-  « Jusqu'au prochain tour » : interprétation retenue, jusqu'au début de votre prochain tour (donc pendant tout le tour adverse). Toutes les cartes adverses coûtent 2 $ de plus, comme le +1 $ d'Erik De Fontaine, avec lequel le surcoût se cumule.
+- **Rituel interdit** (Commun, Sort) — « Sacrifiez un pion allié pour donner +3 PV à un pion ou Empereur. »  
+  Interprétation retenue : le sacrifice d'un de vos pions (pas un Empereur) est le prix du sort ; puis un pion ou Empereur au choix, allié ou adverse, gagne +3 PV (un gain, qui dépasse ses PV de départ, pas un soin). Est-ce bien cela ?
 - **Arfia** (Commun, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus. / Actif : payez 2 faveurs Filitus pour qu'un pion allié gagne Blindé jusqu'à la fin de votre prochain tour. »  
   « Pour le tour prochain seulement » : interprétation retenue, un pion allié a Blindé jusqu'à la fin de votre prochain tour (il est donc protégé pendant le tour adverse). Est-ce bien cela ?
 - **Muraille** (Rare, Pion) — « Passif : Ancré, Blindé. / Passif : occupe 4 cases en largeur. / Passif : vos pions peuvent traverser ce pion. »  
   Comme le Rempart : vos pions et vos Empereurs traversent la Muraille pendant leur déplacement, sans pouvoir s'arrêter dessus ; ils ne tirent pas à travers elle.
+- **Erik De Fontaine** (Rare, Pion) — « Passif : les cartes de votre adversaire coûtent 1 faveur de plus. »  
+  Interprétation retenue : une carte adverse qui coûte des faveurs coûte 1 faveur de plus, de la divinité de son coût (pour une hybride, la première de son coût). Les cartes payées seulement en PO (universelles, bâtiments communs) ne coûtent rien de plus. Est-ce bien cela ?
 - **Colette du bois** (Rare, Pion) — « Passif : chaque fois qu'un autre pion allié est soigné, ce pion gagne +1 ATK et +1 PV. / Actif : transférez tous les bonus de ce pion à un pion allié adjacent. »  
   « Chaque fois qu'un autre pion allié se soigne » : interprétation retenue, chaque soin reçu par un autre de vos pions (pas un Empereur), quelle qu'en soit la source, s'il lui rend au moins 1 PV. Est-ce bien cela ?
 - **Hyndarr - Reine des montagnes** (Épique, Pion) — « Passif : Ancré. / Passif : à sa mort, invoquez 1 jeton Colosse sur votre zone de déploiement. »  
@@ -232,8 +230,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 
 ### Jetons
 
-- **Tombe** (undefined, undefined) — « Passif : au début de votre prochain tour, éliminez ce pion, puis invoquez gratuitement sur sa case 1 pion de votre cimetière. »  
-  Interprétation retenue : au début du prochain tour de son propriétaire, la Tombe est éliminée, puis il choisit un pion de son cimetière, posé gratuitement sur la case de la Tombe (ses effets « à son arrivée » jouent). Cimetière sans pion : la Tombe disparaît sans rien invoquer.
+- **Tombe** (undefined, undefined) — « Passif : au début de votre prochain tour, éliminez ce pion, puis invoquez gratuitement sur sa case 1 pion Khim Tay aléatoire de votre cimetière. »  
+  Interprétation retenue : au début du prochain tour de son propriétaire, la Tombe est éliminée, puis un pion Khim Tay tiré au hasard dans son cimetière est posé gratuitement sur la case de la Tombe (ses effets « à son arrivée » jouent). Sans pion Khim Tay au cimetière, la Tombe disparaît sans rien invoquer. La Tombe est un pion bâtiment : elle arrive sur une case libre des 4 premières rangées de son camp.
 
 ## Réponses de Julian
 
@@ -292,15 +290,9 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Dryade** (Commun, Pion) — « Passif : à sa mort, invoquez 1 jeton Arbre sur sa case. »  
   Où apparaît l'Arbre du Chevalier ?
   **Réponse de Julian :** Tous les jetons Arbre apparaissent comme des pions bâtiments : case libre au choix des 4 premières rangées de leur camp. Exception : le Chevalier de Filitus, dont l'Arbre apparaît sur sa case, à sa mort.
-- **Forêt** (Commun, Sort) — « Invoquez 2 jetons Arbre. »  
-  Où apparaissent les deux Arbres ?
-  **Réponse de Julian :** Tous les jetons Arbre apparaissent comme des pions bâtiments : case libre au choix des 4 premières rangées de leur camp. Exception : le Chevalier de Filitus, dont l'Arbre apparaît sur sa case, à sa mort.
 - **L'ère de Filitus** (Rare, Sort) — « Piochez les 2 premières cartes épiques Filitus de votre deck. »  
   « Pioche deux cartes épiques de la divinité de Filitus » : interprétation retenue, le joueur prend dans son deck les 2 premières cartes épiques du deck Filitus (une hybride compte si elle appartient au deck Filitus) ; s'il n'y en a qu'une ou aucune, il prend ce qu'il trouve. Le deck n'est pas mélangé ensuite.
   **Réponse de Julian :** Non, 1 tours de jeu est un tour globale : toi + adversaire.
-- **Erik De Fontaine** (Rare, Pion) — « Passif : les cartes de votre adversaire coûtent 1 PO de plus. »  
-  +1 faveur de quel deck ? Interprétation retenue : du deck de la carte (pour une hybride, au choix de celui qui paie) ; les cartes universelles et les bâtiments communs, payés uniquement en dollars, ne sont pas affectés.
-  **Réponse de Julian :** change par +1 dollars de plus.
 - **Capitaine Kraes Miakrevi** (Rare, Pion) — « Passif : Magnétique. / Actif : attirez jusqu'à ce pion un pion situé en ligne droite à 5 cases ou moins. »  
   « Attirez un pion jusqu'à 5 cases en ligne droite » : interprétation retenue, un pion (allié ou adverse) situé en ligne droite à 5 cases au plus est attiré jusqu'à être adjacent au Colosse (ou arrêté par un obstacle). Les Empereurs sont exclus (convention G3).
   **Réponse de Julian :** Je confirme ton interprétation.
@@ -341,7 +333,7 @@ Ces capacités auront un gestionnaire dédié dans le moteur, nommé par l'id de
 
 - **Amrar'Ga** (Khim Tay, `khim-tay-vigie-de-l-empire`) : Peut attaquer une case vide à portée (Rayon X compris) ; la case devient détruite.
 - **Usurpation** (Héra, `hera-usurpation`) : Copie d'un de vos Empereurs sur votre zone de déploiement, puis choix secret du vrai.
-- **Éveil des pierres** (Héra, `hera-eveil-des-pierres`) : Tous vos bâtiments deviennent des pions bâtiments sur le plateau, dans leur colonne : leur ATK devient égale à leurs PV, ils gardent production et actif et se déplacent de 2 H V, portée 1 H V.
+- **Éveil des pierres** (Héra, `hera-eveil-des-pierres`) : Tous vos bâtiments deviennent des pions bâtiments sur le plateau, dans leur colonne : leur ATK devient égale à leurs PV, ils gardent production et actif et se déplacent de 2 V, portée 1 V.
 - **Échange des âmes** (Héra, `hera-echange-des-ames`) : Échange les PV actuels d'un de vos Empereurs et d'un Empereur adverse (pas de brique d'échange de PV).
 - **Colette du bois** (Filitus, `filitus-compagnon-d-airain`) : Transfère à un pion allié adjacent toute l'ATK et tous les PV permanents qu'elle a au-delà des statistiques de sa carte, et revient à ces statistiques.
 - **Homme de fer** (Renanda, `renanda-grenouille-mecanique`) : Téléporte sa cible sur la case symétrique, de l'autre côté de ce pion ; échange de places si la case est occupée ou hors du plateau.

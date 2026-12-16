@@ -216,11 +216,11 @@ describe('Filitus', () => {
     expect(pion(g, chevalier.uid)!.pv).toBe(10 - 2);
   });
 
-  it('filitus-percepteur-de-la-dime (Erik De Fontaine) : les cartes adverses coûtent 1 $ de plus (et non 1 faveur)', () => {
+  it('filitus-percepteur-de-la-dime (Erik De Fontaine) : les cartes adverses coûtent 1 faveur de plus (atelier du 16/12/2026, qui remplace la réponse « +1 $ »)', () => {
     const e = positionVide('jeu');
     poser(e, 'filitus-percepteur-de-la-dime', 1, 3, 6);
-    expect(coutCarte(e, 0, { uid: 'x1', modele: 'filitus-forge-sacree' })).toEqual({ dollars: 2, faveurs: {} });
-    expect(coutCarte(e, 0, { uid: 'x2', modele: 'filitus-chevalier' })).toEqual({ dollars: 1, faveurs: { filitus: 1 } });
+    expect(coutCarte(e, 0, { uid: 'x1', modele: 'filitus-forge-sacree' })).toEqual({ dollars: 1, faveurs: {} });
+    expect(coutCarte(e, 0, { uid: 'x2', modele: 'filitus-chevalier' })).toEqual({ dollars: 0, faveurs: { filitus: 2 } });
     // Les cartes de son propriétaire ne changent pas.
     expect(coutCarte(e, 1, { uid: 'x3', modele: 'filitus-chevalier' })).toEqual({ dollars: 0, faveurs: { filitus: 1 } });
   });

@@ -5,10 +5,10 @@ import { describe, expect, it } from 'vitest';
 import { modele } from '../../src/moteur/cartes.ts';
 import { pionEn } from '../../src/moteur/geometrie.ts';
 import {
-  appliquer, casesDePose, ciblesPossibles, coutCarte, deplacementsPossibles, joueurAttendu, raisonNePeutPasActiver,
+  appliquer, casesDePose, ciblesPossibles, deplacementsPossibles, joueurAttendu, raisonNePeutPasActiver,
 } from '../../src/moteur/partie.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
-import type { Action, Carte, Etat, IdJoueur } from '../../src/moteur/types.ts';
+import type { Action, Etat, IdJoueur } from '../../src/moteur/types.ts';
 import { TEMOIN, donnerCarte, jouer, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
 
 const erreur = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
@@ -38,7 +38,6 @@ function passerJusqua(e: Etat, phase: Etat['phase'], joueur: IdJoueur): Etat {
 }
 
 const batiment = (e: Etat, uid: string) => e.batiments.find((b) => b.uid === uid);
-const carte = (uid: string, id: string): Carte => ({ uid, modele: id });
 const ARBRE = 'jeton-arbre-gardien';
 const arbres = (e: Etat, j: IdJoueur) => e.pions.filter((p) => p.modele === ARBRE && p.proprietaire === j);
 
@@ -262,7 +261,8 @@ describe('Cartes communes de Filitus', () => {
 
   // ------------------------------------------------------------------ sorts
 
-  it('filitus-benediction (Bénédiction) : un pion ou Empereur allié gagne +2 PV et Bouclier', () => {
+  it('filitus-benediction (Bouclier) : un pion ou Empereur allié gagne Bouclier (16/12/2026)', () => {
+    expect(modele('filitus-benediction')).toMatchObject({ nom: 'Bouclier', coutFaveurs: { filitus: 1 } });
     let e = positionVide('jeu');
     const emp = poser(e, 'empereur', 0, 3, 0, 'vrai');
     poser(e, 'filitus-chevalier', 0, 4, 1);
@@ -271,31 +271,45 @@ describe('Cartes communes de Filitus', () => {
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
     e = repondre(e, { pion: emp.uid });
     const apres = pion(e, emp.uid)!;
-    expect(apres).toMatchObject({ pv: 7, pvMax: 7 });
+    expect(apres).toMatchObject({ pv: emp.pv, pvMax: emp.pvMax }); // plus de +2 PV
     expect(apres.motsCles).toContain('Bouclier');
     expect(e.joueurs[0].faveurs.filitus).toBe(0);
     expect(e.joueurs[0].cimetiere.map((c) => c.uid)).toContain(uid);
   });
 
-  it('filitus-priere-de-guerison (Forêt) : invoque deux jetons Arbre sur des cases libres de vos 4 premières rangées', () => {
+  it('filitus-priere-de-guerison (Forêt) : 4 faveurs Filitus ; au choix, 2 jetons Arbre ou 2 Arbres transformés en Dryades (16/12/2026)', () => {
+    expect(modele('filitus-priere-de-guerison').coutFaveurs).toEqual({ filitus: 4 });
     let e = positionVide('jeu');
     poser(e, 'filitus-chevalier', 0, 2, 2);
     const uid = donnerCarte(e, 0, 'filitus-priere-de-guerison');
-    e.joueurs[0].faveurs.filitus = 2;
+    e.joueurs[0].faveurs.filitus = 4;
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    // Réponse de Julian : comme des pions bâtiments, sur une case libre des 4 premières rangées, au choix.
+    expect(e.decision!.options).toHaveLength(2);
+    e = repondre(e, { choix: 'Invoquer 2 jetons Arbre' });
+    // Comme des pions bâtiments, sur une case libre des 4 premières rangées, au choix.
     const cases = e.decision!.options.map((o) => ('case' in o ? o.case : null));
     expect(cases).toHaveLength(31);
     expect(cases.every((c) => c !== null && c.y <= 3)).toBe(true);
     expect(cases).not.toContainEqual({ x: 2, y: 2 });
     e = repondre(e, { case: { x: 2, y: 3 } });
-    expect(e.decision!.options).toHaveLength(30);
     e = repondre(e, { case: { x: 5, y: 0 } });
     expect(e.decision).toBeNull();
     expect(arbres(e, 0)).toHaveLength(2);
     expect(pionEn(e, 2, 3)).toMatchObject({ modele: ARBRE, proprietaire: 0, atk: 0, pv: 4, carte: null });
-    expect(pionEn(e, 5, 0)).toMatchObject({ modele: ARBRE, proprietaire: 0 });
     expect(e.joueurs[0].faveurs.filitus).toBe(0);
+    // Second effet : 2 des 3 Arbres deviennent des Dryades sur leur case, au choix.
+    const a3 = poser(e, ARBRE, 0, 7, 1);
+    const [a1, a2] = arbres(e, 0);
+    const uid2 = donnerCarte(e, 0, 'filitus-priere-de-guerison');
+    e.joueurs[0].faveurs.filitus = 4;
+    e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid2 });
+    e = repondre(e, { choix: 'Transformer 2 jetons Arbre en jetons Dryade' });
+    e = repondre(e, { pion: a1.uid });
+    e = repondre(e, { pion: a3.uid });
+    expect(e.decision).toBeNull();
+    expect(pion(e, a1.uid)).toMatchObject({ modele: 'jeton-dryade', x: a1.x, y: a1.y });
+    expect(pion(e, a3.uid)).toMatchObject({ modele: 'jeton-dryade', x: 7, y: 1 });
+    expect(pion(e, a2.uid)).toMatchObject({ modele: ARBRE });
   });
 
   it('filitus-veille-sacree (Veille sacrée) : le pion ciblé ne peut ni bouger, ni attaquer, ni utiliser son actif pendant son prochain tour', () => {
@@ -385,41 +399,25 @@ describe('Cartes communes de Filitus', () => {
     expect(pion(e, c.uid)!.motsCles).toEqual(expect.arrayContaining(['Blindé', 'Magnétique']));
   });
 
-  it("filitus-vu-de-silence (Inflation) : les cartes adverses coûtent 2 $ de plus jusqu'à votre prochain tour", () => {
+  it('filitus-vu-de-silence (Rituel interdit) : 1 faveur Filitus et 1 Héra ; sacrifiez un pion allié pour donner +3 PV à un pion ou Empereur (16/12/2026)', () => {
+    expect(modele('filitus-vu-de-silence')).toMatchObject({ nom: 'Rituel interdit', coutFaveurs: { filitus: 1, hera: 1 } });
     let e = positionVide('jeu');
+    const emp = poser(e, 'empereur', 0, 3, 0, 'vrai');
     const uid = donnerCarte(e, 0, 'filitus-vu-de-silence');
-    e.joueurs[0].faveurs = { khim_tay: 1, hera: 0, filitus: 1, renanda: 0 };
-    const chevalier = carte('x1', 'filitus-chevalier');
-    const honneur = carte('x2', 'filitus-forge-sacree');
-    expect(coutCarte(e, 1, chevalier)).toEqual({ dollars: 0, faveurs: { filitus: 1 } });
+    e.joueurs[0].faveurs = { khim_tay: 0, hera: 1, filitus: 1, renanda: 0 };
+    // Sans pion allié à sacrifier, le sort est refusé avant d'être payé.
+    erreur(e, { type: 'jouer_carte', joueur: 0, carte: uid });
+    const victime = poser(e, TEMOIN, 0, 5, 1);
+    poser(e, TEMOIN, 0, 6, 1);
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
+    e = repondre(e, { pion: victime.uid });
+    expect(pion(e, victime.uid)).toBeUndefined();
+    e = repondre(e, { pion: emp.uid });
     expect(e.decision).toBeNull();
-    expect(e.joueurs[0].faveurs).toMatchObject({ filitus: 0, khim_tay: 0 });
-    // Toutes les cartes adverses : +2 $, en plus de leur coût ; les vôtres ne changent pas.
-    expect(coutCarte(e, 1, chevalier)).toEqual({ dollars: 2, faveurs: { filitus: 1 } });
-    expect(coutCarte(e, 1, honneur)).toEqual({ dollars: 3, faveurs: {} });
-    expect(coutCarte(e, 0, chevalier)).toEqual({ dollars: 0, faveurs: { filitus: 1 } });
-    // Tour adverse : la carte ne se joue pas sans les 2 $.
-    e = passerJusqua(e, 'jeu', 1);
-    const p = donnerCarte(e, 1, 'filitus-chevalier');
-    e.joueurs[1].faveurs.filitus = 1;
-    e.joueurs[1].dollars = 1;
-    erreur(e, { type: 'jouer_carte', joueur: 1, carte: p, case: { x: 0, y: 7 } });
-    e.joueurs[1].dollars = 2;
-    e = jouer(e, { type: 'jouer_carte', joueur: 1, carte: p, case: { x: 0, y: 7 } });
-    expect(e.joueurs[1].dollars).toBe(0);
-    expect(e.joueurs[1].faveurs.filitus).toBe(0);
-    // Le surcoût s'ajoute à celui d'Erik De Fontaine.
-    poser(e, 'filitus-percepteur-de-la-dime', 0, 7, 0);
-    expect(coutCarte(e, 1, chevalier)).toEqual({ dollars: 3, faveurs: { filitus: 1 } });
-    // À votre prochain tour, l'Inflation a pris fin (interprétation à confirmer).
-    e = passerJusqua(e, 'jeu', 0);
-    expect(coutCarte(e, 1, chevalier)).toEqual({ dollars: 1, faveurs: { filitus: 1 } });
-    e = passerJusqua(e, 'jeu', 1);
-    expect(coutCarte(e, 1, chevalier)).toEqual({ dollars: 1, faveurs: { filitus: 1 } });
+    // Un gain, pas un soin : il dépasse les PV de départ.
+    expect(pion(e, emp.uid)).toMatchObject({ pv: emp.pv + 3, pvMax: emp.pvMax + 3 });
+    expect(e.joueurs[0].faveurs).toMatchObject({ filitus: 0, hera: 0 });
   });
-
-  // ------------------------------------------------------------------ bâtiments
 
   it("filitus-hospice-de-filitus (Arfia) : produit 1 / 2 / 3 faveurs Filitus ; actif, payez 2 faveurs Filitus pour qu'un pion allié gagne Blindé jusqu'à la fin de votre prochain tour", () => {
     let e = positionVide('jeu');

@@ -179,25 +179,18 @@
   },
   "filitus-benediction": {
     "statut": "traduite",
-    "empreinte": "302bed21",
+    "empreinte": "b1298925",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "modifier_stats",
+            "brique": "donner_mot_cle",
             "cible": {
               "qui": "choix",
               "objet": "pion_ou_empereur",
               "camp": "allie"
-            },
-            "pv": 2
-          },
-          {
-            "brique": "donner_mot_cle",
-            "cible": {
-              "qui": "cible_precedente"
             },
             "mot_cle": "Bouclier"
           }
@@ -206,24 +199,52 @@
     ]
   },
   "filitus-priere-de-guerison": {
-    "statut": "traduite",
-    "empreinte": "1fce4f28",
+    "statut": "a_relire",
+    "empreinte": "bc9c8741",
     "mots_cles": [],
+    "question": "Interprétation retenue : le joueur choisit l'un des deux effets en jouant le sort. « Transformez 2 Arbre » : 2 de vos jetons Arbre, au choix, deviennent des jetons Dryade sur leur case (comme Marche de la forêt) ; avec un seul Arbre, il est le seul transformé. Les Arbres invoqués suivent la règle des pions bâtiments. Est-ce bien cela ?",
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "invoquer",
-            "quoi": "jeton-arbre-gardien",
-            "nombre": 2,
-            "ou": "premieres_rangees"
+            "brique": "au_choix",
+            "consigne": "Choisissez l'effet de Forêt.",
+            "options": [
+              {
+                "libelle": "Invoquer 2 jetons Arbre",
+                "effets": [
+                  {
+                    "brique": "invoquer",
+                    "quoi": "jeton-arbre-gardien",
+                    "nombre": 2,
+                    "ou": "premieres_rangees"
+                  }
+                ]
+              },
+              {
+                "libelle": "Transformer 2 jetons Arbre en jetons Dryade",
+                "effets": [
+                  {
+                    "brique": "transformer",
+                    "cible": {
+                      "qui": "choix",
+                      "objet": "pion",
+                      "camp": "allie",
+                      "nombre": 2,
+                      "filtre": {
+                        "jeton": "jeton-arbre-gardien"
+                      }
+                    },
+                    "en": "jeton-dryade"
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
-    ],
-    "question": "Où apparaissent les deux Arbres ?",
-    "reponse": "Tous les jetons Arbre apparaissent comme des pions bâtiments : case libre au choix des 4 premières rangées de leur camp. Exception : le Chevalier de Filitus, dont l'Arbre apparaît sur sa case, à sa mort."
+    ]
   },
   "filitus-veille-sacree": {
     "statut": "traduite",
@@ -252,18 +273,16 @@
     ]
   },
   "filitus-moisson": {
-    "statut": "a_relire",
-    "empreinte": "3c07bcef",
+    "statut": "traduite",
+    "empreinte": "6771f083",
     "mots_cles": [],
-    "question": "« 4 faveurs de votre choix » : interprétation retenue, le joueur choisit une divinité et reçoit les 4 faveurs de cette divinité (comme Prière ouverte). Ou faut-il choisir la divinité de chaque faveur séparément ?",
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
             "brique": "gagner",
-            "ressource": "faveur",
-            "deck": "choix",
+            "ressource": "dollars",
             "valeur": 4
           }
         ]
@@ -368,24 +387,36 @@
   },
   "filitus-vu-de-silence": {
     "statut": "a_relire",
-    "empreinte": "fde71cc2",
+    "empreinte": "b07baa76",
     "mots_cles": [],
+    "question": "Interprétation retenue : le sacrifice d'un de vos pions (pas un Empereur) est le prix du sort ; puis un pion ou Empereur au choix, allié ou adverse, gagne +3 PV (un gain, qui dépasse ses PV de départ, pas un soin). Est-ce bien cela ?",
     "capacites": [
       {
         "declencheur": "jeu",
+        "cout": {
+          "effets": [
+            {
+              "brique": "sacrifier",
+              "cible": {
+                "qui": "choix",
+                "objet": "pion",
+                "camp": "allie"
+              }
+            }
+          ]
+        },
         "effets": [
           {
-            "brique": "modifier_cout",
-            "cartes": "toutes",
-            "valeur": 2,
-            "joueur": "adversaire",
-            "monnaie": "dollars",
-            "duree": "jusqu_a_votre_prochain_tour"
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion_ou_empereur"
+            },
+            "pv": 3
           }
         ]
       }
-    ],
-    "question": "« Jusqu'au prochain tour » : interprétation retenue, jusqu'au début de votre prochain tour (donc pendant tout le tour adverse). Toutes les cartes adverses coûtent 2 $ de plus, comme le +1 $ d'Erik De Fontaine, avec lequel le surcoût se cumule."
+    ]
   },
   "filitus-hospice-de-filitus": {
     "statut": "a_relire",
@@ -612,9 +643,10 @@
     ]
   },
   "filitus-percepteur-de-la-dime": {
-    "statut": "traduite",
-    "empreinte": "a38661ea",
+    "statut": "a_relire",
+    "empreinte": "8b878ba7",
     "mots_cles": [],
+    "question": "Interprétation retenue : une carte adverse qui coûte des faveurs coûte 1 faveur de plus, de la divinité de son coût (pour une hybride, la première de son coût). Les cartes payées seulement en PO (universelles, bâtiments communs) ne coûtent rien de plus. Est-ce bien cela ?",
     "capacites": [
       {
         "declencheur": "aura",
@@ -624,14 +656,11 @@
             "cartes": "toutes",
             "valeur": 1,
             "joueur": "adversaire",
-            "monnaie": "dollars"
+            "monnaie": "faveurs"
           }
-        ],
-        "note": "Réponse de Julian : +1 $ (et non +1 faveur) sur chaque carte adverse."
+        ]
       }
-    ],
-    "question": "+1 faveur de quel deck ? Interprétation retenue : du deck de la carte (pour une hybride, au choix de celui qui paie) ; les cartes universelles et les bâtiments communs, payés uniquement en dollars, ne sont pas affectés.",
-    "reponse": "change par +1 dollars de plus."
+    ]
   },
   "filitus-martyr": {
     "statut": "traduite",
@@ -732,7 +761,7 @@
   },
   "filitus-egide": {
     "statut": "traduite",
-    "empreinte": "8bf71be2",
+    "empreinte": "94182ac0",
     "mots_cles": [],
     "capacites": [
       {
@@ -745,7 +774,7 @@
               "objet": "pion",
               "camp": "allie"
             },
-            "mot_cle": "Bouclier"
+            "mot_cle": "Magnétique"
           }
         ]
       }

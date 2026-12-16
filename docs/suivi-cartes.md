@@ -200,14 +200,12 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | --- | --- | --- | --- | --- | --- | --- |
 | Archer | `filitus-archer` | Commun | Pion | 1 | oui | testée |
 | Arfia | `filitus-hospice-de-filitus` | Commun | Bâtiment | 1 | oui | testée |
-| Bénédiction | `filitus-benediction` | Commun | Sort | 1 | oui | testée |
+| Bouclier | `filitus-benediction` | Commun | Sort | 1 | oui | testée |
 | Dryade | `filitus-chevalier` | Commun | Pion | 1 | oui | testée |
-| Floraison | `filitus-moisson` | Commun | Sort | 1 | oui | testée |
 | Forêt | `filitus-priere-de-guerison` | Commun | Sort | 1 | oui | testée |
 | Golem de pierre | `filitus-golem-de-pierre-2` | Commun | Pion | 1 | oui | testée |
 | Grâce collective | `filitus-grace-collective` | Commun | Sort | 1 | oui | testée |
 | Honneur | `filitus-forge-sacree` | Commun | Bâtiment | 1 | oui | testée |
-| Inflation | `filitus-vu-de-silence` | Commun | Sort | 1 | oui | testée |
 | Ionde des jungles | `filitus-frere-soigneur` | Commun | Pion | 1 | oui | testée |
 | L'ensorceleuse | `filitus-l-ensorceleuse` | Commun | Pion | 1 | oui | testée |
 | Mage de la terre | `filitus-porte-etendard` | Commun | Pion | 1 | oui | testée |
@@ -217,19 +215,21 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Pousse de Golem | `filitus-pousse-du-premiere-arbre` | Commun | Pion | 1 | oui | testée |
 | Racine vivante | `filitus-baliste` | Commun | Pion | 1 | oui | testée |
 | Reconstruction | `filitus-reconstruction` | Commun | Sort | 1 | oui | testée |
+| Rituel interdit | `filitus-vu-de-silence` | Commun | Sort | 1 | oui | testée |
 | Sceau de garde | `filitus-sceau-de-garde` | Commun | Sort | 1 | oui | testée |
 | Soldat Haut-Homme | `filitus-guerrier` | Commun | Pion | 1 | oui | testée |
 | Sorcière Cir'Hoi | `filitus-sorciere-cir-hoi` | Commun | Pion | 1 | oui | testée |
 | Sorcière Yül | `filitus-sorciere-du-dieu-sans-nom` | Commun | Pion | 1 | oui | testée |
 | Staria | `filitus-jardin-du-cloitre` | Commun | Bâtiment | 1 | oui | testée |
 | Temple des Dix | `filitus-puits-benit` | Commun | Bâtiment | 1 | oui | testée |
+| Trésor | `filitus-moisson` | Commun | Sort | 1 | oui | testée |
 | Tribut interdite | `filitus-maitre-d-armes` | Commun | Pion | 1 | oui | testée |
 | Vallée des pardonnées | `filitus-valee-des-pardonnees` | Commun | Bâtiment | 1 | oui | testée |
 | Veille sacrée | `filitus-veille-sacree` | Commun | Sort | 1 | oui | testée |
 | Capitaine Kraes Miakrevi | `filitus-colosse-aux-chaines` | Rare | Pion | 2 | oui | testée |
 | Cernutolt | `filitus-cernutolt` | Rare | Pion | 2 | oui | testée |
 | Colette du bois | `filitus-compagnon-d-airain` | Rare | Pion | 2 | oui | testée |
-| Égide | `filitus-egide` | Rare | Sort | 2 | oui | testée |
+| Enraciné | `filitus-egide` | Rare | Sort | 2 | oui | testée |
 | Erik De Fontaine | `filitus-percepteur-de-la-dime` | Rare | Pion | 2 | oui | testée |
 | Fôrêt enchanté | `filitus-foret-enchante` | Rare | Bâtiment | 2 | oui | testée |
 | Grâce - la Sacrifiée | `filitus-martyr` | Rare | Pion | 2 | oui | testée |

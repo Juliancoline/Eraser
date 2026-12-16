@@ -252,7 +252,7 @@ describe('Empereurs du 13/12/2026', () => {
   it('empereur-khim-tay (Khim Tay) : Voyance ; vous ne subissez pas de dégâts de fatigue (16/12/2026)', () => {
     const e = positionVide('actifs');
     const k = empereur(e, 0, 'empereur-khim-tay', 3, 1);
-    expect(k).toMatchObject({ atk: 2, pv: 8 });
+    expect(k).toMatchObject({ atk: 1, pv: 6 }); // 1/6 depuis le 16/12/2026
     expect(k.motsCles).toContain('Voyance');
     expect(k.portee).toMatchObject({ cases: 3 });
     expect(cartesAPiocher(e, 0)).toBe(3);
@@ -266,7 +266,7 @@ describe('Empereurs du 13/12/2026', () => {
       f = jouer(f, f.phase === 'pioche' && f.construits.piles[j].length ? { type: 'piocher', joueur: j } : { type: 'passer', joueur: j });
     }
     expect(f.tour).toBe(e.tour + 2);
-    expect(pion(f, k.uid)!.pv).toBe(8);
+    expect(pion(f, k.uid)!.pv).toBe(6);
     expect(pion(f, adverse.uid)!.pv).toBe(8 - f.options.fatigue);
   });
 

@@ -466,20 +466,20 @@ describe('Khim Tay : cartes épiques', () => {
     const saa = donnerCarte(e, 0, 'khim-tay-saa-vie');
     const c = carte(saa, 'khim-tay-saa-vie');
     e.joueurs[0].cimetiere = [];
-    expect(coutCarte(e, 0, c).faveurs).toEqual({ khim_tay: 10 });
+    expect(coutCarte(e, 0, c).faveurs).toEqual({ khim_tay: 15 }); // 15 depuis le 16/12/2026
     e.joueurs[0].cimetiere = [carte('cim1', 'khim-tay-toile'), carte('cim2', 'khim-tay-guerrier'), carte('cim3', 'khim-tay-archer')];
-    expect(coutCarte(e, 0, c).faveurs).toEqual({ khim_tay: 7 });
+    expect(coutCarte(e, 0, c).faveurs).toEqual({ khim_tay: 12 });
     // Le cimetière adverse ne compte pas.
     e.joueurs[1].cimetiere = [carte('adv1', 'khim-tay-toile')];
-    expect(coutCarte(e, 0, c).faveurs).toEqual({ khim_tay: 7 });
-    e.joueurs[0].faveurs.khim_tay = 6;
+    expect(coutCarte(e, 0, c).faveurs).toEqual({ khim_tay: 12 });
+    e.joueurs[0].faveurs.khim_tay = 11;
     refus(e, { type: 'jouer_carte', joueur: 0, carte: saa, case: { x: 2, y: 1 } });
-    e.joueurs[0].faveurs.khim_tay = 7;
+    e.joueurs[0].faveurs.khim_tay = 12;
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: saa, case: { x: 2, y: 1 } });
     expect(e.joueurs[0].faveurs.khim_tay).toBe(0);
     // Minimum 0.
     const f = positionVide('jeu');
-    f.joueurs[0].cimetiere = Array.from({ length: 12 }, (_, i) => carte(`cim${i}`, 'khim-tay-toile'));
+    f.joueurs[0].cimetiere = Array.from({ length: 17 }, (_, i) => carte(`cim${i}`, 'khim-tay-toile'));
     expect(coutCarte(f, 0, carte('x', 'khim-tay-saa-vie')).faveurs).toEqual({ khim_tay: 0 });
 
     // Actif : un pion du cimetière, tiré au hasard, posé gratuitement sur la zone de déploiement.

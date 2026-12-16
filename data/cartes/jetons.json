@@ -152,6 +152,7 @@
     "deplacement": "0",
     "portee": 0,
     "types": [
+      "Pion bâtiment",
       "Fixe"
     ],
     "mots_cles": [],
@@ -161,7 +162,7 @@
       "Pâturage éternel",
       "Meaver'Sal"
     ],
-    "effet": "Passif : au début de votre prochain tour, éliminez ce pion, puis invoquez gratuitement sur sa case 1 pion de votre cimetière."
+    "effet": "Passif : au début de votre prochain tour, éliminez ce pion, puis invoquez gratuitement sur sa case 1 pion Khim Tay aléatoire de votre cimetière."
   },
   {
     "id": "jeton-colosse",

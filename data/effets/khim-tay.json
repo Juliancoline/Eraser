@@ -412,8 +412,8 @@
     ]
   },
   "khim-tay-ossuaire": {
-    "statut": "a_relire",
-    "empreinte": "1b317a39",
+    "statut": "traduite",
+    "empreinte": "cc96d15b",
     "mots_cles": [],
     "capacites": [
       {
@@ -441,12 +441,11 @@
             "brique": "invoquer",
             "quoi": "jeton-tombe",
             "nombre": 1,
-            "ou": "zone_deploiement"
+            "ou": "premieres_rangees"
           }
         ]
       }
-    ],
-    "question": "Le texte ne dit pas où arrive la Tombe : interprétation retenue, sur votre zone de déploiement, comme les autres invocations."
+    ]
   },
   "khim-tay-comptoir-des-augures": {
     "statut": "traduite",
@@ -1337,7 +1336,7 @@
   },
   "filitus-resurrection": {
     "statut": "traduite",
-    "empreinte": "a56c6a2b",
+    "empreinte": "a4eb9c8f",
     "mots_cles": [],
     "capacites": [
       {
@@ -1347,7 +1346,7 @@
             "brique": "invoquer",
             "quoi": "jeton-tombe",
             "nombre": 2,
-            "ou": "zone_deploiement"
+            "ou": "premieres_rangees"
           }
         ]
       }
@@ -1438,8 +1437,8 @@
     ]
   },
   "khim-tay-meaver-sal": {
-    "statut": "a_relire",
-    "empreinte": "22e2576b",
+    "statut": "traduite",
+    "empreinte": "5f4277fe",
     "mots_cles": [
       "Camouflage"
     ],
@@ -1451,12 +1450,11 @@
             "brique": "invoquer",
             "quoi": "jeton-tombe",
             "nombre": 2,
-            "ou": "zone_deploiement"
+            "ou": "premieres_rangees"
           }
         ]
       }
-    ],
-    "question": "Le texte ne dit pas où arrivent les Tombes : interprétation retenue, sur votre zone de déploiement."
+    ]
   },
   "khim-tay-soldat-reanime": {
     "statut": "traduite",

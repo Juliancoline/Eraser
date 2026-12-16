@@ -9,7 +9,7 @@ import {
 } from '../../src/moteur/partie.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Carte, Etat, IdJoueur } from '../../src/moteur/types.ts';
-import { TEMOIN, appliquerEffets, choisir, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
+import { TEMOIN, appliquerEffets, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
 
 const erreur = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
 
@@ -136,23 +136,25 @@ describe('Cartes rares de Filitus', () => {
     expect(e.joueurs[0].main).toHaveLength(mainTour3 + 1);
   });
 
-  it('filitus-percepteur-de-la-dime (Erik De Fontaine) : les cartes de votre adversaire coûtent 1 $ de plus', () => {
+  it('filitus-percepteur-de-la-dime (Erik De Fontaine) : les cartes de votre adversaire coûtent 1 faveur de plus (16/12/2026)', () => {
     let e = positionVide('jeu');
     const erik = poser(e, 'filitus-percepteur-de-la-dime', 1, 3, 6);
     expect(erik).toMatchObject({ atk: 2, pv: 2 });
     const chevalier = carte('x1', 'filitus-chevalier');
-    expect(coutCarte(e, 0, chevalier)).toEqual({ dollars: 1, faveurs: { filitus: 1 } });
-    expect(coutCarte(e, 0, carte('x2', 'filitus-forge-sacree'))).toEqual({ dollars: 2, faveurs: {} });
+    expect(coutCarte(e, 0, chevalier)).toEqual({ dollars: 0, faveurs: { filitus: 2 } });
+    // Une carte payée seulement en PO ne coûte rien de plus (interprétation à confirmer).
+    expect(coutCarte(e, 0, carte('x2', 'filitus-forge-sacree'))).toEqual({ dollars: 1, faveurs: {} });
+    // Hybride : sur la première divinité de son coût.
+    expect(coutCarte(e, 0, carte('x3', 'filitus-percepteur-de-la-dime'))).toEqual({ dollars: 0, faveurs: { filitus: 2, khim_tay: 1 } });
     // Les cartes de son propriétaire ne changent pas.
     expect(coutCarte(e, 1, chevalier)).toEqual({ dollars: 0, faveurs: { filitus: 1 } });
-    // Sans le dollar, la carte ne se joue pas.
+    // Sans la faveur de plus, la carte ne se joue pas.
     const uid = donnerCarte(e, 0, 'filitus-chevalier');
     e.joueurs[0].faveurs.filitus = 1;
-    e.joueurs[0].dollars = 0;
     erreur(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 0, y: 0 } });
-    e.joueurs[0].dollars = 1;
+    e.joueurs[0].faveurs.filitus = 2;
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 0, y: 0 } });
-    expect(e.joueurs[0].dollars).toBe(0);
+    expect(e.joueurs[0].faveurs.filitus).toBe(0);
     // Erik éliminé : le surcoût disparaît.
     e.pions = e.pions.filter((p) => p.uid !== erik.uid);
     e = jouer(e, { type: 'passer', joueur: 0 });
@@ -224,7 +226,7 @@ describe('Cartes rares de Filitus', () => {
     expect(e.decision).toBeNull();
     // Le lanceur peut encore jouer un sort ce tour-ci.
     const sort0 = donnerCarte(e, 0, 'filitus-moisson');
-    e = choisir(jouer(e, { type: 'jouer_carte', joueur: 0, carte: sort0 }), 0); // Floraison : divinité des faveurs
+    e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: sort0 }); // Trésor : 4 PO
     // Tour adverse : sorts interdits, pions permis.
     e = passerJusqua(e, 'jeu', 1);
     e.joueurs[1].faveurs.filitus = 3;
@@ -235,44 +237,47 @@ describe('Cartes rares de Filitus', () => {
     // Au tour adverse suivant, l'interdiction a pris fin.
     e = passerJusqua(passerJusqua(e, 'jeu', 0), 'jeu', 1);
     e.joueurs[1].faveurs.filitus = 2;
-    e = choisir(jouer(e, { type: 'jouer_carte', joueur: 1, carte: sort }), 0);
+    e = jouer(e, { type: 'jouer_carte', joueur: 1, carte: sort });
     expect(e.joueurs[1].cimetiere.map((c) => c.uid)).toContain(sort);
   });
 
-  it('filitus-resurrection (Funérailles, Khim Tay) : invoquez 2 jetons Tombe sur votre zone de déploiement', () => {
+  it('filitus-resurrection (Funérailles, Khim Tay) : invoquez 2 jetons Tombe (pions bâtiments, 16/12/2026)', () => {
     let e = positionVide('jeu');
     const uid = donnerCarte(e, 0, 'filitus-resurrection');
     expect(modele('filitus-resurrection')).toMatchObject({ deck: 'khim_tay', coutFaveurs: { khim_tay: 4 } });
     e.joueurs[0].faveurs.khim_tay = 4;
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    expect(e.decision!.options.every((o) => 'case' in o && o.case.y <= 1)).toBe(true); // zone de déploiement
-    e = repondre(e, { case: { x: 2, y: 1 } });
+    expect(e.decision!.options.every((o) => 'case' in o && o.case.y <= 3)).toBe(true); // 4 premières rangées
+    expect(e.decision!.options.some((o) => 'case' in o && o.case.y === 3)).toBe(true);
+    e = repondre(e, { case: { x: 2, y: 3 } });
     e = repondre(e, { case: { x: 5, y: 0 } });
     expect(e.decision).toBeNull();
-    expect(jetons(e, TOMBE, 0).map((p) => `${p.x},${p.y}`).sort()).toEqual(['2,1', '5,0']);
-    expect(pionEn(e, 2, 1)).toMatchObject({ modele: TOMBE, atk: 0, pv: 1, carte: null });
+    expect(jetons(e, TOMBE, 0).map((p) => `${p.x},${p.y}`).sort()).toEqual(['2,3', '5,0']);
+    expect(pionEn(e, 2, 3)).toMatchObject({ modele: TOMBE, atk: 0, pv: 1, carte: null });
     expect(e.joueurs[0].faveurs.khim_tay).toBe(0);
   });
 
-  it('filitus-egide (Égide) : tous vos pions gagnent Bouclier', () => {
+  it('filitus-egide (Enraciné) : Rare, 6 faveurs Filitus ; tous vos pions gagnent Magnétique (16/12/2026)', () => {
+    expect(modele('filitus-egide')).toMatchObject({ nom: 'Enraciné', rarete: 'Rare', coutFaveurs: { filitus: 6 } });
     let e = positionVide('jeu');
-    const a = poser(e, 'filitus-chevalier', 0, 0, 0);
-    const b = poser(e, 'filitus-archer', 0, 5, 4);
-    const emp = poser(e, 'empereur', 0, 3, 0, 'vrai');
-    const ennemi = poser(e, 'filitus-chevalier', 1, 3, 6);
+    const a = poser(e, 'filitus-chevalier', 0, 3, 3);
+    const b = poser(e, 'filitus-archer', 0, 6, 2);
+    const emp = poser(e, 'empereur', 0, 0, 0, 'vrai');
+    const ennemi = poser(e, TEMOIN, 1, 3, 4); // adjacent au Chevalier
+    const libre = poser(e, TEMOIN, 1, 1, 6);
     const uid = donnerCarte(e, 0, 'filitus-egide');
-    e.joueurs[0].faveurs.filitus = 4;
+    e.joueurs[0].faveurs.filitus = 6;
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    expect(pion(e, a.uid)!.motsCles).toContain('Bouclier');
-    expect(pion(e, b.uid)!.motsCles).toContain('Bouclier');
-    expect(pion(e, emp.uid)!.motsCles).not.toContain('Bouclier'); // « pions » : sans les Empereurs
-    expect(pion(e, ennemi.uid)!.motsCles).not.toContain('Bouclier');
-    // Le Bouclier annule la première attaque reçue, puis disparaît.
+    expect(e.joueurs[0].faveurs.filitus).toBe(0);
+    expect(pion(e, a.uid)!.motsCles).toContain('Magnétique');
+    expect(pion(e, b.uid)!.motsCles).toContain('Magnétique');
+    expect(pion(e, emp.uid)!.motsCles).not.toContain('Magnétique'); // « pions » : sans les Empereurs
+    expect(pion(e, ennemi.uid)!.motsCles).not.toContain('Magnétique');
+    // Le pion adverse collé au Chevalier ne peut plus se déplacer ; l'autre, si.
     e = passerJusqua(e, 'combat', 1);
-    const g = poser(e, 'filitus-guerrier', 1, 5, 5);
-    e = jouer(e, { type: 'attaquer', joueur: 1, pion: g.uid, cible: { pion: b.uid } });
-    expect(pion(e, b.uid)!.pv).toBe(1);
-    expect(pion(e, b.uid)!.motsCles).not.toContain('Bouclier');
+    erreur(e, { type: 'deplacer', joueur: 1, pion: ennemi.uid, vers: { x: 3, y: 5 } });
+    e = jouer(e, { type: 'deplacer', joueur: 1, pion: libre.uid, vers: { x: 1, y: 5 } });
+    expect(pion(e, libre.uid)).toMatchObject({ x: 1, y: 5 });
   });
 
   it('filitus-repli-ordonne (Repli ordonné) : téléporte un pion ou Empereur allié sur une case adjacente à un autre de vos pions', () => {
@@ -629,14 +634,15 @@ describe('Cartes épiques de Filitus', () => {
     expect(e.joueurs[0].faveurs.filitus).toBe(0);
   });
 
-  it("filitus-perfection (Croissance) : double l'ATK et les PV d'un de vos pions", () => {
+  it("filitus-perfection (Œil de Filitus) : 15 faveurs Filitus (16/12/2026) ; double l'ATK et les PV d'un de vos pions", () => {
+    expect(modele('filitus-perfection').coutFaveurs).toEqual({ filitus: 15 });
     let e = positionVide('jeu');
     const c = poser(e, 'filitus-chevalier', 0, 3, 1);
     const emp = poser(e, 'empereur', 0, 4, 0, 'vrai');
     const ennemi = poser(e, 'filitus-chevalier', 1, 3, 6);
     c.pv = 3; // blessé
     const uid = donnerCarte(e, 0, 'filitus-perfection');
-    e.joueurs[0].faveurs.filitus = 5;
+    e.joueurs[0].faveurs.filitus = 15;
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
     expect(e.decision).toBeNull(); // seul pion allié (l'Empereur n'est pas un pion) : choisi d'office
     expect(pion(e, c.uid)).toMatchObject({ atk: 4, pv: 6, pvMax: 8 });

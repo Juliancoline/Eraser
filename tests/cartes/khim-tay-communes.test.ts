@@ -491,7 +491,7 @@ describe('Khim Tay : cartes communes', () => {
     expect(r.pions.filter((p) => p.modele === 'jeton-araignee')).toEqual([expect.objectContaining({ proprietaire: 0, x: 0, y: 1 })]);
   });
 
-  it('khim-tay-ossuaire (Pâturage éternel) : produit 1 / 2 / 3 faveurs Khim Tay ; actif : 3 faveurs Khim Tay, 1 jeton Tombe sur votre zone de déploiement', () => {
+  it('khim-tay-ossuaire (Pâturage éternel) : produit 1 / 2 / 3 faveurs Khim Tay ; actif : 3 faveurs Khim Tay, 1 jeton Tombe (pion bâtiment, 16/12/2026)', () => {
     for (const niveau of [1, 2, 3] as const) {
       const e = positionVide('jeu');
       poserBatiment(e, 'khim-tay-ossuaire', 0, 6, niveau);
@@ -505,26 +505,24 @@ describe('Khim Tay : cartes communes', () => {
     f.joueurs[0].faveurs.khim_tay = 3;
     f = jouer(f, { type: 'activer', joueur: 0, source: paturage.uid });
     expect(f.joueurs[0].faveurs.khim_tay).toBe(0);
-    expect(f.decision!.options.every((o) => 'case' in o && o.case.y <= 1)).toBe(true);
-    f = choisir(f, option(f, { case: { x: 6, y: 1 } }));
+    expect(f.decision!.options.every((o) => 'case' in o && o.case.y <= 3)).toBe(true); // 4 premières rangées
+    f = choisir(f, option(f, { case: { x: 6, y: 3 } }));
     const tombe = f.pions.find((p) => p.modele === 'jeton-tombe')!;
-    expect(tombe).toMatchObject({ proprietaire: 0, x: 6, y: 1, atk: 0, pv: 1 });
+    expect(tombe).toMatchObject({ proprietaire: 0, x: 6, y: 3, atk: 0, pv: 1 });
+    expect(tombe.types).toContain('Pion bâtiment');
     expect(deplacementsPossibles(f, tombe.uid)).toEqual([]);
 
-    // Au début de votre prochain tour, la Tombe est éliminée et un pion de votre cimetière, choisi, arrive sur sa case,
-    // gratuitement.
-    f.joueurs[0].cimetiere = [{ uid: 'cim1', modele: 'khim-tay-toile' }, { uid: 'cim2', modele: 'khim-tay-chevalier' }, { uid: 'cim3', modele: 'khim-tay-mage-de-la-mort' }];
+    // Au début de votre prochain tour, la Tombe est éliminée et un pion Khim Tay de votre cimetière, tiré au hasard,
+    // arrive sur sa case, gratuitement (16/12/2026) : ni un sort, ni un pion d'une autre divinité.
+    f.joueurs[0].cimetiere = [{ uid: 'cim1', modele: 'khim-tay-toile' }, { uid: 'cim2', modele: 'filitus-chevalier' }, { uid: 'cim3', modele: 'khim-tay-mage-de-la-mort' }];
     f = passerJusqua(f, 'pioche', 1);
     expect(pion(f, tombe.uid)).toBeDefined(); // pas au tour adverse
     f = passerJusqua(f, 'pioche', 0);
     const ressources = structuredClone({ dollars: f.joueurs[0].dollars, faveurs: f.joueurs[0].faveurs });
     f = jouer(f, { type: 'piocher', joueur: 0 });
-    expect(f.decision?.joueur).toBe(0);
-    // Le choix ne propose que les pions.
-    expect(f.decision!.options.map((o) => ('carte' in o ? o.carte.uid : null)).sort()).toEqual(['cim2', 'cim3']);
-    f = choisir(f, option(f, { carte: 'cim3' }));
+    expect(f.decision).toBeNull(); // rien à choisir
     expect(pion(f, tombe.uid)).toBeUndefined();
-    expect(f.pions.find((p) => p.x === 6 && p.y === 1)).toMatchObject({ modele: 'khim-tay-mage-de-la-mort', proprietaire: 0 });
+    expect(f.pions.find((p) => p.x === 6 && p.y === 3)).toMatchObject({ modele: 'khim-tay-mage-de-la-mort', proprietaire: 0 });
     expect(f.joueurs[0].cimetiere.map((c) => c.uid)).toEqual(['cim1', 'cim2']);
     expect(f.joueurs[0].faveurs.khim_tay).toBeGreaterThanOrEqual(ressources.faveurs.khim_tay);
     expect(f.joueurs[0].dollars).toBeGreaterThanOrEqual(ressources.dollars);

@@ -245,9 +245,9 @@ describe('Filitus : cartes du 15/12/2026', () => {
     expect(e.construits.piles[0].map((c) => c.uid)).toEqual(['s1', 'p2']);
   });
 
-  it("jeton-tombe (Tombe), avec Funérailles : au début du prochain tour de son joueur, la Tombe est éliminée et un pion du cimetière arrive gratuitement sur sa case", () => {
+  it("jeton-tombe (Tombe), avec Funérailles : au début du prochain tour de son joueur, la Tombe est éliminée et un pion Khim Tay aléatoire du cimetière arrive gratuitement sur sa case (16/12/2026)", () => {
     let e = positionVide('jeu');
-    e.joueurs[0].cimetiere = [carte('s1', 'filitus-moisson'), carte('m1', 'filitus-golem-de-pierre-2'), carte('m2', 'filitus-chevalier')];
+    e.joueurs[0].cimetiere = [carte('s1', 'filitus-moisson'), carte('m1', 'khim-tay-mage-de-la-mort'), carte('m2', 'khim-tay-chevalier'), carte('f1', 'filitus-chevalier')];
     const uid = donnerCarte(e, 0, 'filitus-resurrection'); // Funérailles
     e.joueurs[0].faveurs.khim_tay = 4;
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
@@ -261,20 +261,16 @@ describe('Filitus : cartes du 15/12/2026', () => {
     // Rien au début du tour adverse.
     e = passerJusqua(e, 'jeu', 1);
     expect(jetons(e, TOMBE, 0)).toHaveLength(2);
-    // Début du prochain tour du joueur : une Tombe après l'autre, il choisit un pion de son cimetière (pas un sort).
-    e = passerJusqua(e, 'jeu', 0, true);
-    expect(e.decision?.joueur).toBe(0);
-    const proposees = e.decision!.options.map((o) => ('carte' in o ? o.carte.uid : null));
-    expect(proposees.sort()).toEqual(['m1', 'm2']);
-    e = repondre(e, { carte: 'm1' });
-    e = repondre(e, { carte: 'm2' }); // la seconde Tombe : le dernier pion, choisi d'office ou par ce choix
+    // Début du prochain tour du joueur : chaque Tombe tire un pion Khim Tay de son cimetière (ni un sort, ni un pion
+    // d'une autre divinité), sans choix.
     e = passerJusqua(e, 'jeu', 0);
     expect(jetons(e, TOMBE, 0)).toHaveLength(0);
     const arrives = e.pions.filter((p) => p.proprietaire === 0).map((p) => `${p.modele}@${p.x},${p.y}`).sort();
     expect(arrives).toHaveLength(2);
     expect(arrives.every((a) => a.endsWith('@2,1') || a.endsWith('@6,0'))).toBe(true);
-    expect(e.pions.find((p) => p.carte?.uid === 'm1')).toMatchObject({ modele: 'filitus-golem-de-pierre-2', pv: 5 });
-    expect(e.joueurs[0].cimetiere.map((c) => c.uid)).toEqual(['s1', uid]);
+    expect(e.pions.find((p) => p.carte?.uid === 'm1')).toMatchObject({ modele: 'khim-tay-mage-de-la-mort' });
+    expect(e.pions.find((p) => p.carte?.uid === 'm2')).toMatchObject({ modele: 'khim-tay-chevalier' });
+    expect(e.joueurs[0].cimetiere.map((c) => c.uid)).toEqual(['s1', 'f1', uid]);
     expect(e.joueurs[0].faveurs.khim_tay).toBe(0); // gratuit
     // Cimetière sans pion : la Tombe disparaît sans rien invoquer.
     let f = positionVide('jeu');

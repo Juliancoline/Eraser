@@ -323,11 +323,14 @@ describe('Cartes qui cherchent dans le deck', () => {
 });
 
 describe('Faveurs de la divinité de votre choix', () => {
-  it('filitus-moisson (Floraison) : gagnez 4 faveurs de la divinité de votre choix', () => {
+  it('filitus-moisson (Trésor, 16/12/2026) : gagnez 4 PO', () => {
+    expect(modele('filitus-moisson').nom).toBe('Trésor');
     let e = positionConstruite('jeu');
+    const po = e.joueurs[0].dollars;
     e = jouerCarte(e, 'filitus-moisson');
-    e = choisir(e, option(e, { deck: 'renanda' }));
-    expect(e.joueurs[0].faveurs).toEqual({ ...sansFaveurs(), renanda: 4 });
+    expect(e.decision).toBeNull();
+    expect(e.joueurs[0].dollars).toBe(po + 4);
+    expect(e.joueurs[0].faveurs).toEqual(sansFaveurs());
   });
 
   it('universelles-emissaire-des-quatre-cours (Prière ouverte) : sort (16/12/2026), gagnez 4 faveurs de la divinité de votre choix', () => {

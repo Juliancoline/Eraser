@@ -119,8 +119,8 @@ describe('Pions universels du 16/12/2026 : un représentant de chaque archétype
     expect(ciblesPossibles(e, t.uid).pions).not.toContain(proche.uid);
   });
 
-  it('universelles-porte-etendard (Porte étendard) : 2 PO, 1/1 ; vos pions Humain ont +1 ATK et +1 PV, lui compris', () => {
-    expect(modele('universelles-porte-etendard')).toMatchObject({ coutDollars: 2, atk: 1, pv: 1 });
+  it('universelles-porte-etendard (Porte étendard) : 5 PO, 1/1 ; vos pions Humain ont +1 ATK et +1 PV, lui compris', () => {
+    expect(modele('universelles-porte-etendard')).toMatchObject({ coutDollars: 5, atk: 1, pv: 1 });
     const e = positionVide('combat');
     const humain = poser(e, TEMOIN, 0, 2, 2); // le témoin est Humain
     const adverse = poser(e, TEMOIN, 1, 2, 5);

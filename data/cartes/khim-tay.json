@@ -212,7 +212,7 @@
     "portee": "4 D",
     "effet": "Passif : quand ce pion élimine un pion ou Empereur, invoquez 1 jeton Tombe sur la case de sa victime.",
     "types": [
-      "Naä'Dry",
+      "Naä Dry",
       "Mage"
     ],
     "archetype": "Mage",
@@ -542,7 +542,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 3 faveurs Khim Tay pour invoquer 1 jeton Tombe sur votre zone de déploiement.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 3 faveurs Khim Tay pour invoquer 1 jeton Tombe.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -990,7 +990,7 @@
     "cout_faveurs_texte": "9",
     "atk": 5,
     "pv": 1,
-    "deplacement": "1 D",
+    "deplacement": "1 H V",
     "portee": "3 H V D",
     "effet": "Passif : Rayon X, Camouflage, Explosif.\nPassif : ce pion a -3 portée.\nActif : ce pion gagne +1 portée.",
     "types": [
@@ -1043,19 +1043,19 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 10
+      "khim_tay": 15
     },
     "cout_faveurs_texte": "10",
     "atk": 8,
     "pv": 8,
-    "deplacement": "2 H V",
-    "portee": "1 H V",
+    "deplacement": "1 H V",
+    "portee": "3 H V D",
     "effet": "Passif : coûte 1 faveur de moins par carte dans votre cimetière.\nActif : invoquez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière.",
     "types": [
       "Naä Dry",
-      "Guerrier"
+      "Occultiste"
     ],
-    "archetype": "Guerrier",
+    "archetype": "Occultiste",
     "decks": [
       "Khim Tay"
     ],
@@ -1385,7 +1385,7 @@
     "portee": "4-6 H V D",
     "effet": "Passif : Rayon X.\nPassif : son attaque inflige +1 dégât par pion ou Empereur adverse qu'elle traverse.",
     "types": [
-      "Naä'Dry",
+      "Naä Dry",
       "Tireur d'élite"
     ],
     "archetype": "Tireur d'élite",
@@ -1411,7 +1411,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Invoquez 2 jetons Tombe sur votre zone de déploiement.",
+    "effet": "Invoquez 2 jetons Tombe.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1572,7 +1572,7 @@
     "pv": 3,
     "deplacement": "1 D",
     "portee": "4 D",
-    "effet": "Passif : Camouflage.\nActif : invoquez 2 jetons Tombe sur votre zone de déploiement.",
+    "effet": "Passif : Camouflage.\nActif : invoquez 2 jetons Tombe.",
     "types": [
       "Dieu",
       "Mage"
