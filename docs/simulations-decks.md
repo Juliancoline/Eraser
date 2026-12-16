@@ -1,86 +1,90 @@
 # Simulations : decks de départ, premier et second joueur
 
-Produit par `npm run tournoi -- 10 1 --rapport` : 210 parties complètes jouées par l'IA de `src/simulation/partie.ts` entre les decks de départ (`data/decks-depart.json`), avec les règles par défaut.
+Produit par `npm run tournoi -- 10 1 --beta --rapport` : 550 parties complètes jouées par l'IA de `src/simulation/partie.ts` entre les decks de départ (`data/decks-depart.json`), avec les règles du mode Beta test (`data/beta-test.json` : plateau de 9 rangées, actifs sans limite par tour, pions arrivés ce tour sans attaque contre les Empereurs).
 
 L'IA ne regarde qu'un coup en avant, ne bluffe pas et sous-joue les cartes dont l'intérêt est indirect : ces chiffres comparent les decks entre eux, ils ne remplacent pas des parties entre joueurs.
 
 ## Decks
 
-10 parties par affiche ; 29.7 tours par joueur en moyenne ; 41 % de parties arrêtées à la limite de tours.
+10 parties par affiche ; 26.6 tours par joueur en moyenne ; 4 % de parties arrêtées à la limite de tours.
 
 Victoires du deck de la ligne contre celui de la colonne : pourcentage des parties, puis victoires et défaites (le reste : parties arrêtées à la limite de tours). « Aux points » compte les parties arrêtées où ce deck dominait nettement, avec les victoires.
 
-| | La Toile de Khim Tay | La Peste rouge | Le Bosquet sacré | Les Pirates de la Baie | L'Essaim de la nuit | La Batterie de la Baie | Total | Aux points |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **La Toile de Khim Tay** | miroir : 6/10 conclues | 80 % (8-1) | 30 % (3-1) | 70 % (7-3) | 60 % (6-0) | 40 % (4-1) | **56 %** (28-6) | 76 % |
-| **La Peste rouge** | 10 % (1-8) | miroir : 9/10 conclues | 0 % (0-4) | 20 % (2-7) | 30 % (3-6) | 40 % (4-2) | **20 %** (10-27) | 22 % |
-| **Le Bosquet sacré** | 10 % (1-3) | 40 % (4-0) | miroir : 1/10 conclues | 20 % (2-2) | 20 % (2-2) | 10 % (1-0) | **20 %** (10-7) | 70 % |
-| **Les Pirates de la Baie** | 30 % (3-7) | 70 % (7-2) | 20 % (2-2) | miroir : 6/10 conclues | 10 % (1-6) | 20 % (2-4) | **30 %** (15-21) | 30 % |
-| **L'Essaim de la nuit** | 0 % (0-6) | 60 % (6-3) | 20 % (2-2) | 60 % (6-1) | miroir : 8/10 conclues | 20 % (2-2) | **32 %** (16-14) | 44 % |
-| **La Batterie de la Baie** | 10 % (1-4) | 20 % (2-4) | 0 % (0-1) | 40 % (4-2) | 20 % (2-2) | miroir : 5/10 conclues | **18 %** (9-13) | 40 % |
+| | La Couronne d'épines | La Toile de Khim Tay | Les Pirates de la Baie | Le Bosquet sacré | L'Essaim de la nuit | La Crypte éternelle | La Garde des Hommes | La Batterie de la Baie | La Peste rouge | L'Atelier Desäng | Total | Aux points |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **La Couronne d'épines** | miroir : 10/10 conclues | 80 % (8-2) | 70 % (7-3) | 40 % (4-6) | 90 % (9-1) | 60 % (6-4) | 10 % (1-9) | 80 % (8-2) | 100 % (10-0) | 80 % (8-2) | **68 %** (61-29) | 68 % |
+| **La Toile de Khim Tay** | 20 % (2-8) | miroir : 10/10 conclues | 20 % (2-8) | 20 % (2-8) | 20 % (2-8) | 40 % (4-6) | 0 % (0-9) | 10 % (1-9) | 30 % (3-7) | 30 % (3-7) | **21 %** (19-70) | 21 % |
+| **Les Pirates de la Baie** | 30 % (3-7) | 80 % (8-2) | miroir : 10/10 conclues | 90 % (9-1) | 50 % (5-5) | 80 % (8-2) | 0 % (0-10) | 40 % (4-6) | 60 % (6-4) | 90 % (9-1) | **58 %** (52-38) | 58 % |
+| **Le Bosquet sacré** | 60 % (6-4) | 80 % (8-2) | 10 % (1-9) | miroir : 10/10 conclues | 0 % (0-10) | 30 % (3-7) | 0 % (0-10) | 10 % (1-9) | 40 % (4-6) | 20 % (2-8) | **28 %** (25-65) | 28 % |
+| **L'Essaim de la nuit** | 10 % (1-9) | 80 % (8-2) | 50 % (5-5) | 100 % (10-0) | miroir : 6/10 conclues | 80 % (8-2) | 0 % (0-5) | 50 % (5-5) | 80 % (8-2) | 90 % (9-1) | **60 %** (54-31) | 60 % |
+| **La Crypte éternelle** | 40 % (4-6) | 60 % (6-4) | 20 % (2-8) | 70 % (7-3) | 20 % (2-8) | miroir : 10/10 conclues | 0 % (0-10) | 20 % (2-8) | 50 % (5-5) | 30 % (3-7) | **34 %** (31-59) | 34 % |
+| **La Garde des Hommes** | 90 % (9-1) | 90 % (9-0) | 100 % (10-0) | 100 % (10-0) | 50 % (5-0) | 100 % (10-0) | miroir : 0/10 conclues | 60 % (6-0) | 100 % (10-0) | 70 % (7-3) | **84 %** (76-4) | 96 % |
+| **La Batterie de la Baie** | 20 % (2-8) | 90 % (9-1) | 60 % (6-4) | 90 % (9-1) | 50 % (5-5) | 80 % (8-2) | 0 % (0-6) | miroir : 10/10 conclues | 70 % (7-3) | 70 % (7-3) | **59 %** (53-33) | 59 % |
+| **La Peste rouge** | 0 % (0-10) | 70 % (7-3) | 40 % (4-6) | 60 % (6-4) | 20 % (2-8) | 50 % (5-5) | 0 % (0-10) | 30 % (3-7) | miroir : 10/10 conclues | 40 % (4-6) | **34 %** (31-59) | 34 % |
+| **L'Atelier Desäng** | 20 % (2-8) | 70 % (7-3) | 10 % (1-9) | 80 % (8-2) | 10 % (1-9) | 70 % (7-3) | 30 % (3-7) | 30 % (3-7) | 60 % (6-4) | miroir : 10/10 conclues | **42 %** (38-52) | 42 % |
 
-Classement (victoires) : La Toile de Khim Tay 56 %, L'Essaim de la nuit 32 %, Les Pirates de la Baie 30 %, La Peste rouge 20 %, Le Bosquet sacré 20 %, La Batterie de la Baie 18 %.
+Classement (victoires) : La Garde des Hommes 84 %, La Couronne d'épines 68 %, L'Essaim de la nuit 60 %, La Batterie de la Baie 59 %, Les Pirates de la Baie 58 %, L'Atelier Desäng 42 %, La Crypte éternelle 34 %, La Peste rouge 34 %, Le Bosquet sacré 28 %, La Toile de Khim Tay 21 %.
 
 ## Premier et second joueur
 
 | Parties | Nombre | Le premier gagne | Le second gagne | Arrêtées à la limite |
 | --- | --- | --- | --- | --- |
-| Toutes | 210 | 30 % | 29 % | 41 % |
-| Miroirs (même deck des deux côtés) | 60 | 32 % | 27 % | 42 % |
+| Toutes | 550 | 46 % | 50 % | 4 % |
+| Miroirs (même deck des deux côtés) | 100 | 39 % | 47 % | 14 % |
 
 ## Fins de partie
 
-- Le vrai Empereur adverse est éliminé. : 123 (59 %).
-- limite de tours : 87 (41 %).
+- Le vrai Empereur adverse est éliminé : 526 (96 %).
+- limite de tours : 24 (4 %).
 
-Durée, en tours de joueur : 14 parties de 20 tours ou moins, 39 de 21 à 40, 44 de 41 à 60, 26 de 61 à 80, 87 arrêtées à la limite.
+Durée, en tours de joueur : 41 parties de 20 tours ou moins, 100 de 21 à 40, 164 de 41 à 60, 215 de 61 à 80, 30 arrêtées à la limite.
 
-Vrai Empereur du vainqueur : 11.5 PV restants en moyenne (10 au départ). Parties arrêtées : 19.7 PV en moyenne, 102 au plus haut.
+Vrai Empereur du vainqueur : 9.7 PV restants en moyenne (de 3 à 10 au départ selon l'Empereur). Parties arrêtées : 27.1 PV en moyenne, 83 au plus haut.
 
-Ressources non dépensées à la fin, par joueur : 55.4 PO et 150.8 faveurs en moyenne.
+Ressources non dépensées à la fin, par joueur : 21.8 PO et 135.2 faveurs en moyenne.
 
 ## Cartes
 
-Taux de victoire du joueur qui a joué la carte au moins une fois dans la partie (parties arrêtées à la limite exclues ; cartes jouées dans 8 parties ou plus : 129 sur 137 jouées). Une carte chère est jouée tard, donc plus souvent par le joueur qui a tenu : à lire avec prudence.
+Taux de victoire du joueur qui a joué la carte au moins une fois dans la partie (parties arrêtées à la limite exclues ; cartes jouées dans 14 parties ou plus : 171 sur 172 jouées). Une carte chère est jouée tard, donc plus souvent par le joueur qui a tenu : à lire avec prudence.
 
 ### Les 15 plus hautes
 
 | Carte | Divinité | Nature | Parties | Victoires |
 | --- | --- | --- | --- | --- |
-| Ruth | Khim Tay | Rare pion | 28 | 86 % |
-| Tour | Khim Tay | Commun pion | 35 | 83 % |
-| Œil de Khim Tay | Khim Tay | Épique sort | 34 | 82 % |
-| Privation | Khim Tay | Commun sort | 11 | 82 % |
-| Dalpha, enfant de la destruction | Khim Tay | Épique pion | 27 | 81 % |
-| Oracle de l'Empire | Khim Tay | Commun pion | 32 | 81 % |
-| Moisson | Khim Tay | Commun sort | 21 | 81 % |
-| Loup Le Baud | Khim Tay | Rare pion | 31 | 81 % |
-| Chasseur de prime | Khim Tay | Commun pion | 30 | 80 % |
-| Destruction | Khim Tay | Rare sort | 20 | 80 % |
-| Amrar'Ga | Khim Tay | Épique pion | 35 | 80 % |
-| Bibliothèque interdite | Khim Tay | Commun bâtiment | 38 | 79 % |
-| Amon Akar | Khim Tay | Rare pion | 41 | 78 % |
-| Porte-étendard | Filitus | Commun pion | 13 | 77 % |
-| Kalvan - La justice et le crime | Khim Tay | Épique pion | 29 | 76 % |
+| L'ère de Filitus | Filitus | Rare sort | 14 | 100 % |
+| Floraison | Filitus | Commun sort | 74 | 97 % |
+| Mer des Hommes | Filitus | Rare bâtiment | 61 | 97 % |
+| Plaine de la Victoire | Filitus | Rare bâtiment | 53 | 96 % |
+| Jathot - le Libérateur | Filitus | Rare pion | 79 | 96 % |
+| Maître d'armes | Filitus | Commun pion | 79 | 96 % |
+| Golem de pierre | Filitus | Commun pion | 78 | 96 % |
+| Chevalier | Universelles | Commun pion | 77 | 96 % |
+| Prière ouverte | Universelles | Rare pion | 75 | 96 % |
+| Rodrygue IV - Roi des hommes | Filitus | Épique pion | 74 | 96 % |
+| Garde du corps | Universelles | Commun pion | 73 | 96 % |
+| Guerrier | Universelles | Commun pion | 80 | 95 % |
+| Paladin de lumière | Filitus | Commun pion | 79 | 95 % |
+| Honneur | Filitus | Commun bâtiment | 79 | 95 % |
+| Ahvaïn | Filitus | Épique pion | 78 | 95 % |
 
 ### Les 15 plus basses
 
 | Carte | Divinité | Nature | Parties | Victoires |
 | --- | --- | --- | --- | --- |
-| Port des bandits | Renanda | Rare bâtiment | 20 | 25 % |
-| Zajaex'us | Héra | Épique pion | 14 | 29 % |
-| Inversement | Renanda | Rare sort | 17 | 29 % |
-| Jet de vapeur | Renanda | Commun sort | 27 | 30 % |
-| Bombe vivante | Renanda | Commun pion | 20 | 30 % |
-| Hodora | Renanda | Épique bâtiment | 23 | 30 % |
-| Le Sinathesïa | Renanda | Rare pion | 13 | 31 % |
-| Harnais volant | Renanda | Commun sort | 30 | 33 % |
-| Danseuse mécanique | Renanda | Commun pion | 39 | 33 % |
-| Port des aventuriers | Renanda | Rare bâtiment | 32 | 34 % |
-| Archer | Héra | Commun pion | 43 | 35 % |
-| Dynamite | Renanda | Commun sort | 37 | 35 % |
-| Baliste | Filitus | Commun pion | 25 | 36 % |
-| Umburz, la contagion | Héra | Épique pion | 22 | 36 % |
-| Guerrier Zal'Dry | Héra | Commun pion | 41 | 37 % |
+| Loup Le Baud | Khim Tay | Rare pion | 76 | 22 % |
+| Couvée | Khim Tay | Rare sort | 86 | 24 % |
+| Kal'Go | Khim Tay | Rare pion | 60 | 27 % |
+| Lila - l'enfant perdue | Khim Tay | Épique pion | 91 | 27 % |
+| Toile | Khim Tay | Commun sort | 91 | 27 % |
+| Araignée du Val'Helm | Khim Tay | Commun pion | 98 | 28 % |
+| Le passage d'Ornuk | Khim Tay | Commun bâtiment | 107 | 28 % |
+| Zarenror'Rith | Khim Tay | Épique pion | 88 | 28 % |
+| Chevaucheur d'araignée | Khim Tay | Commun pion | 106 | 29 % |
+| Mage de la Mort | Khim Tay | Commun pion | 51 | 29 % |
+| Mère pondeuse | Khim Tay | Rare pion | 74 | 30 % |
+| Tiseuse de toile | Khim Tay | Rare pion | 96 | 30 % |
+| Forêt | Filitus | Commun sort | 108 | 31 % |
+| Veille sacrée | Filitus | Commun sort | 101 | 31 % |
+| Sorcière Cir'Hoi | Filitus | Commun pion | 106 | 31 % |
 
-Cartes des decks de départ jamais jouées par l'IA dans une partie décidée (7) : Oubli, Nécromancie, Pandémie, Scarification, Trêve, Bombe, Chaîne d'ancre.
+Cartes des decks de départ jamais jouées par l'IA dans une partie décidée (9) : Scarification, Pacte de sang, Interdit, Champ de mines, Trêve, Oubli, Mer des sirènes, Nécromancie, Rouage sacré.

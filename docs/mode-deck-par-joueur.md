@@ -38,7 +38,7 @@ Interface (13/12/2026) : chaque joueur choisit son deck dans le salon (ou les de
 
 Demande de Julian : « Réinitialise les decks de départ, tu en feras dix. Tu rajouteras comme convenu un peu plus de bâtiments, entre 8 et 15 en fonction du build. Respecte toujours la parité entre les raretés avec une marge d'erreur si tu veux. Tu peux les faire s'affronter pour me donner des résultats. Tu feras tous tes tests avec les règles de la béta. » Il a donné neuf thèmes, numérotés de 1 à 10 sans le n° 8 : le n° 8 (forteresse et artillerie, Filitus et Renanda) est un choix de Claude, qui reprend l'ancienne Batterie de la Baie.
 
-Les six anciens `id` sont gardés pour les thèmes les plus proches (les comptes désignent leur deck de départ par son `id`) ; quatre sont nouveaux. Chaque deck a exactement 26 communes, 10 rares et 4 épiques (aucune marge n'a été nécessaire) et de 9 à 13 bâtiments, plus pour les decks lents (12 pour les Arbres, 13 pour la forteresse) que pour les decks agressifs (9). Vérifié par `tests/deck-par-joueur.test.ts`.
+Les six anciens `id` sont gardés pour les thèmes les plus proches (les comptes désignent leur deck de départ par son `id`) ; quatre sont nouveaux. Chaque deck a exactement 26 communes, 10 rares et 4 épiques (aucune marge n'a été nécessaire) et de 9 à 13 bâtiments, plus pour les decks lents (12 pour les Arbres, 13 pour la forteresse) que pour les decks agressifs (9). Composition retouchée après le premier tournoi : voir plus bas. Vérifié par `tests/deck-par-joueur.test.ts`.
 
 | N° | Deck | Empereur | Archétype | Pions / sorts / bâtiments | Épiques | Rares |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -48,7 +48,7 @@ Les six anciens `id` sont gardés pour les thèmes les plus proches (les comptes
 | 4 | Le Bosquet sacré (`depart-filitus`) | Eraserias - Créateur de monde | Arbres · contrôle | 18 / 10 / 12 | Filitu'Hoi, Mélène - Mère des Natures, Marche de la forêt, Hyndarr - Reine des montagnes | Premier Arbre ×2, Fôrêt enchanté ×2, Moxya des larmes ×2, Cernutolt ×2, Égide, Trêve |
 | 5 | L'Essaim de la nuit (`depart-hera-khim-tay`) | Deonna - l'Équilibre et le Chaos | Zal'Dry et sacrifices · agressif | 15 / 15 / 10 | Lune rouge, Za'Lelelele, Zajaex'us, Âpreté | Cité Rouge ×2, Bel'Gu - Garde royale ×2, Z'bela - le Traître ×2, Etel Lefeuvre-Lelenya, Bénédiction Zal'Dry ×2, Clonage |
 | 6 | La Crypte éternelle (`depart-khim-tay-cimetiere`) | Khim Tay - la Vie et la Mort | Cimetière et Tombes · milieu de partie | 22 / 8 / 10 | Crypte de la Cité Éternelle, Saa Vie - Roi des Immortelles , Meaver'Sal, Huacoàlt | Mer des sirènes, Muraille noire, Tireur réanimé ×2, Fossoyeur du Val'Naär ×2, Funérailles ×2, Amon Akar, Don de mort |
-| 7 | La Garde des Hommes (`depart-filitus-humains`) | Filitus - Vie Éternelle | Humains et grosses cartes · milieu de partie | 21 / 8 / 11 | Agiastiada, Rodrygue IV - Roi des hommes, Hyndarr - Reine des montagnes, Œil de Filitus | Plaine de la Victoire ×2, Mer des Hommes, Jathot - le Libérateur ×2, L'ère de Filitus, Égide ×2, Trêve, Prière ouverte |
+| 7 | La Garde des Hommes (`depart-filitus-humains`) | Filitus - Vie Éternelle | Humains et grosses cartes · milieu de partie | 22 / 8 / 10 | Ahvaïn, Rodrygue IV - Roi des hommes, Hyndarr - Reine des montagnes, Œil de Filitus | Plaine de la Victoire ×2, Mer des Hommes, Jathot - le Libérateur ×2, L'ère de Filitus, Égide ×2, Trêve, Prière ouverte |
 | 8 | La Batterie de la Baie (`depart-filitus-renanda`) | Mazmur - la Paix et la Guerre | Forteresse et artillerie · contrôle | 23 / 4 / 13 | Hodora, L'Humanité, Ödos - Père des titans, Longue vue | Forteresse ×2, Belleville, Trébuchet ×2, Bélier ×2, Canon supérieur ×2, Capitaine Kraes Miakrevi |
 | 9 | La Peste rouge (`depart-hera`) | Hastur - la Perpétuation et l'Extinction | Infection · agressif | 24 / 7 / 9 | Cité de Sang, Umburz - la Contagion, Lisvall'Ba - la peste vivante, Zajaex'us | Portail de Morgul ×2, Assassin rouge ×2, Porteur d'Hépo ×2, Le fléau - Maladie vivante ×2, Bête d'Hépo, Fléau des rois |
 | 10 | L'Atelier Desäng (`depart-renanda-automates`) | Saälafaiïl - la Chance et le Contrôle | Automates et bombes · combo | 22 / 8 / 10 | Rouage sacré, Meerymah - Tueuse de dieu, Désespoir, Leopold De Ponce | Baie des confédérés ×2, Homme de fer ×2, Surchauffe ×2, Inversement, Dérèglement, Canon supérieur ×2 |
@@ -63,7 +63,27 @@ Choix communs :
 
 ### Tournoi aux règles de la Beta
 
-RESULTATS
+`npm run tournoi -- 10 1 --beta --rapport` (détail dans `docs/simulations-decks.md`) : 550 parties jouées par l'IA des simulations, 10 par affiche (les 45 duels et les 10 miroirs), avec les règles du mode Beta test (9 rangées, actifs sans limite par tour, pas d'attaque contre les Empereurs le tour où un pion arrive). 96 % des parties se terminent par la mort d'un vrai Empereur ; 26,6 tours par joueur en moyenne.
+
+| Rang | Deck | Victoires | Victoires - défaites |
+| --- | --- | --- | --- |
+| 1 | La Garde des Hommes | 84 % | 76 - 4 |
+| 2 | La Couronne d'épines | 68 % | 61 - 29 |
+| 3 | L'Essaim de la nuit | 60 % | 54 - 31 |
+| 4 | La Batterie de la Baie | 59 % | 53 - 33 |
+| 5 | Les Pirates de la Baie | 58 % | 52 - 38 |
+| 6 | L'Atelier Desäng | 42 % | 38 - 52 |
+| 7 | La Crypte éternelle | 34 % | 31 - 59 |
+| 7 | La Peste rouge | 34 % | 31 - 59 |
+| 9 | Le Bosquet sacré | 28 % | 25 - 65 |
+| 10 | La Toile de Khim Tay | 21 % | 19 - 70 |
+
+- Premier et second joueur : 46 % et 50 % ; pas d'avantage au premier.
+- La Garde des Hommes était à 94 % (85 - 3) au premier tournoi. Trois retouches l'ont ramenée à 84 % : 1 Porte étendard au lieu de 3 (son aura se cumule : 3 en jeu donnent +3 ATK et +3 PV à chaque Humain), Ahvaïn au lieu d'Agiastiada (Bouclier à tous les pions à chaque tour, sans limite d'actifs en Beta), 2 Guerriers universels au lieu des 2 Pousses de Golem (un 1/1 qui devient 6/6 à côté d'un Golem de pierre). Avec l'Empereur Khim Tay à la place de Filitus - Vie Éternelle, elle gagne encore 83 % : sa force vient des cartes Filitus, pas de l'Empereur. Ses pions Blindés peu chers (Soldat Haut-Homme 4/3 Blindé pour 1 faveur, Paladin de lumière 2/6 Blindé, Golem de pierre 5/5 Blindé) arrêtent des adversaires dont la plupart des pions frappent à 2 ATK (1 dégât une fois réduit). Ses miroirs ne se terminent jamais (0 sur 10). Ce sont des choix de cartes, laissés à Julian.
+- La Toile de Khim Tay est la plus faible : les cartes Araignée sont au bas du classement des cartes (Araignée du Val'Helm, Chevaucheur d'araignée, Le passage d'Ornuk, Couvée, Tiseuse de toile, Mère pondeuse : 24 à 30 % de victoires quand elles sont jouées). Le Bosquet sacré (Eraserias, Arbres) gagne peu mais tient : l'IA ne sait pas amener Eraserias à 50 PV.
+- La Couronne d'épines bat tout le monde sauf la Garde (10 %) et le Bosquet (40 %) ; elle écrase la Peste rouge (100 %).
+- Ressources non dépensées à la fin : 22 PO et 135 faveurs par joueur en moyenne.
+- Jamais jouées par l'IA dans une partie décidée : Scarification, Pacte de sang, Interdit, Champ de mines, Trêve, Oubli, Mer des sirènes, Nécromancie, Rouage sacré. L'IA ne regarde qu'un coup en avant et sous-joue les cartes à effet indirect : ces chiffres comparent les decks, ils ne remplacent pas des parties entre joueurs. À 10 parties par affiche, l'incertitude est d'environ 30 points sur un duel et de 10 points sur le total d'un deck.
 
 ## Six decks de 40 cartes (15/12/2026)
 
