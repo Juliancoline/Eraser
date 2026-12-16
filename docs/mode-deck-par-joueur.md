@@ -61,7 +61,32 @@ Choix communs :
 - L'Empereur d'un deck qui n'en nomme pas (vieilles parties) est figé dans `empereurs_par_defaut` de `data/decks-depart.json` : changer l'ordre ou les Empereurs des decks de départ ne change plus ces parties.
 - Comptes existants : un joueur garde les cartes de l'ancienne version de son deck de départ ; la nouvelle version, s'il lui manque des cartes, est grisée dans le salon (« il vous manque N cartes »).
 
-### Tournoi aux règles de la Beta
+### Tournoi après le quatrième report du 16/12/2026
+
+Demande de Julian (« Lance un tournoi des decks pour tester la méta »), après la nouvelle Voyance, les Empereurs revus (Khim Tay sans fatigue, Eraserias à 20 PV…), le Tireur d'élite à 4-6 H V D et les decks retouchés : `npm run tournoi -- 20 1 --beta --rapport` (détail dans `docs/simulations-decks.md`), 1 100 parties, 20 par affiche, règles du mode Beta test. 94 % des parties se terminent par la mort d'un vrai Empereur ; 23,7 tours par joueur en moyenne. À 20 parties par affiche, l'incertitude est d'environ 22 points sur un duel et de 7 points sur le total d'un deck.
+
+| Rang | Deck | Victoires | Victoires - défaites | Tournoi précédent |
+| --- | --- | --- | --- | --- |
+| 1 | La Garde des Hommes | 81 % | 146 - 7 | 84 % |
+| 2 | La Batterie de la Baie | 72 % | 130 - 45 | 59 % |
+| 3 | La Crypte éternelle | 68 % | 123 - 33 | 34 % |
+| 4 | La Couronne d'épines | 56 % | 101 - 79 | 68 % |
+| 5 | Les Pirates de la Baie | 53 % | 96 - 84 | 58 % |
+| 6 | L'Essaim de la nuit | 51 % | 91 - 80 | 60 % |
+| 7 | Le Bosquet sacré | 43 % | 78 - 100 | 28 % |
+| 8 | La Peste rouge | 21 % | 37 - 143 | 34 % |
+| 9 | L'Atelier Desäng | 20 % | 36 - 144 | 42 % |
+| 10 | La Toile de Khim Tay | 15 % | 27 - 150 | 21 % |
+
+- Premier et second joueur : 46 % et 48 % ; toujours pas d'avantage au premier.
+- La Garde des Hommes reste au-dessus de tout (7 défaites en 180 parties ; 94 % « aux points »). Seules la Crypte (1 - 1, 18 parties arrêtées à la limite) et la Batterie (4 victoires sur 16 décidées) lui tiennent tête. Le Meneur de troupe et les Flèches des Hommes ne l'ont pas rendue plus forte (84 % avant) ; leurs 96 % et 99 % de victoires dans le classement des cartes viennent du deck qui les joue.
+- La Crypte éternelle double (34 % → 68 %). Une expérience à part (Crypte contre les 9 autres decks, 10 parties chacun, mêmes graines) la donne à 77 % avec la nouvelle Voyance et à 67 % avec l'ancienne : la Voyance au cimetière l'aide (elle remplit le cimetière de 2 cartes par tour pour Saa Vie, Huacoàlt, les Tombes et les Tireurs réanimés), mais l'essentiel vient de son Empereur, Khim Tay, qui ne subit plus la fatigue. Son deck se vide vers son 13e tour sans la pénaliser, et ses parties sont longues. Ses miroirs ne se terminent pas (1 sur 20).
+- La Batterie de la Baie monte (59 % → 72 %) avec ses 2 Canons à la place des Archers, et le Bosquet sacré aussi (28 % → 43 %) : Eraserias atteint ses 20 PV.
+- L'Atelier Desäng tombe (42 % → 20 %) : le Laboratoire Desäng coûte maintenant 2 PO par actif, et l'IA ne pose jamais le Champ de mines. La Peste rouge baisse aussi (34 % → 21 %) : la Grande peste ne touche plus que les pions. La Toile de Khim Tay reste dernière ; ses cartes Araignée sont toujours au bas du classement des cartes.
+- Ressources non dépensées à la fin : 15 PO et 93 faveurs par joueur en moyenne.
+- Jamais jouées par l'IA dans une partie décidée : Scarification, Interdit, Champ de mines, Abordage, Oubli, Mer des sirènes, Nécromancie, Rouage sacré. Abordage et le Champ de mines, ajoutés aux Pirates et à l'Atelier, ne sont donc pas mesurés par ce tournoi.
+
+### Tournoi aux règles de la Beta (16/12/2026, avant les reports du soir)
 
 `npm run tournoi -- 10 1 --beta --rapport` (détail dans `docs/simulations-decks.md`) : 550 parties jouées par l'IA des simulations, 10 par affiche (les 45 duels et les 10 miroirs), avec les règles du mode Beta test (9 rangées, actifs sans limite par tour, pas d'attaque contre les Empereurs le tour où un pion arrive). 96 % des parties se terminent par la mort d'un vrai Empereur ; 26,6 tours par joueur en moyenne.
 
