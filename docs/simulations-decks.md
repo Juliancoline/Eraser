@@ -69,18 +69,18 @@ Ressources non dépensées à la fin, par joueur : 51.8 PO et 113.9 faveurs en m
 ### La Crypte éternelle contre La Garde des Hommes (graine 100277, partie bloquée, tour 116)
 
 - La Crypte éternelle (Khim Tay - la Vie et la Mort) : PV 6 et 6 → 6 et 6 ; regagnés : rien ; subis : rien ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 121 perdus ; 26 pions, dont 20 qui attaquent, 6 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 154 PO, 160 faveurs.
-- La Garde des Hommes (Filitus - Vie Éternelle) : PV 28 et 7 → 58 et 7 ; regagnés : Filitus - Vie Éternelle 60, effet 30 ; subis : fatigue 60 ; 61 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 121 pions adverses éliminés, 0 perdus ; 13 pions, dont 13 qui attaquent, 0 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 428 PO, 589 faveurs.
+- La Garde des Hommes (Filitus - Vie Éternelle) : PV 28 et 7 → 58 et 7 ; regagnés : Filitus - Vie Éternelle 60, Honneur (actif) 30 ; subis : fatigue 60 ; 61 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 121 pions adverses éliminés, 0 perdus ; 13 pions, dont 13 qui attaquent, 0 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 428 PO, 589 faveurs.
 - Plateau : 27 cases libres. Empereurs qui n'ont rien perdu : La Crypte éternelle et La Garde des Hommes.
 
 ### La Crypte éternelle contre La Garde des Hommes (graine 100281, partie bloquée, tour 192)
 
 - La Crypte éternelle (Khim Tay - la Vie et la Mort) : PV 6 et 6 → 6 et 6 ; regagnés : rien ; subis : rien ; 1 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 120 perdus ; 26 pions, dont 20 qui attaquent, 6 immobiles, 0 Empereur(s) adverse(s) à portée ; main 2, 330 PO, 212 faveurs.
-- La Garde des Hommes (Filitus - Vie Éternelle) : PV 96 → 156 ; regagnés : effet 60, Filitus - Vie Éternelle 30 ; subis : fatigue 30 ; 30 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 120 pions adverses éliminés, 0 perdus ; 3 pions, dont 3 qui attaquent, 0 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 478 PO, 1056 faveurs.
+- La Garde des Hommes (Filitus - Vie Éternelle) : PV 96 → 156 ; regagnés : Honneur (actif) 60, Filitus - Vie Éternelle 30 ; subis : fatigue 30 ; 30 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 120 pions adverses éliminés, 0 perdus ; 3 pions, dont 3 qui attaquent, 0 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 478 PO, 1056 faveurs.
 - Plateau : 38 cases libres. Empereurs qui n'ont rien perdu : La Crypte éternelle et La Garde des Hommes.
 
 ### La Garde des Hommes contre La Garde des Hommes (graine 100309, partie bloquée, tour 123)
 
-- La Garde des Hommes (Filitus - Vie Éternelle) : PV 31 et 7 → 61 et 7 ; regagnés : Filitus - Vie Éternelle 60, effet 30 ; subis : fatigue 60 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 12 pions, dont 12 qui attaquent, 2 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 553 PO, 473 faveurs.
+- La Garde des Hommes (Filitus - Vie Éternelle) : PV 31 et 7 → 61 et 7 ; regagnés : Filitus - Vie Éternelle 60, Honneur (actif) 30 ; subis : fatigue 60 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 12 pions, dont 12 qui attaquent, 2 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 553 PO, 473 faveurs.
 - La Garde des Hommes (Filitus - Vie Éternelle) : PV 9 et 8 → 9 et 8 ; regagnés : Filitus - Vie Éternelle 60 ; subis : fatigue 60 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 15 pions, dont 15 qui attaquent, 1 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 460 PO, 624 faveurs.
 - Plateau : 41 cases libres. Empereurs qui n'ont rien perdu : La Garde des Hommes et La Garde des Hommes.
 
@@ -111,19 +111,19 @@ Ressources non dépensées à la fin, par joueur : 51.8 PO et 113.9 faveurs en m
 ### La Crypte éternelle contre La Garde des Hommes (graine 100278, partie bloquée, tour 125)
 
 - La Crypte éternelle (Khim Tay - la Vie et la Mort) : PV 6 et 6 → 6 et 6 ; regagnés : rien ; subis : rien ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 92 perdus ; 25 pions, dont 20 qui attaquent, 7 immobiles, 0 Empereur(s) adverse(s) à portée ; main 0, 332 PO, 391 faveurs.
-- La Garde des Hommes (Filitus - Vie Éternelle) : PV 18 → 48 ; regagnés : Filitus - Vie Éternelle 30, effet 30 ; subis : fatigue 30 ; 30 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 92 pions adverses éliminés, 0 perdus ; 4 pions, dont 4 qui attaquent, 0 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 413 PO, 574 faveurs.
+- La Garde des Hommes (Filitus - Vie Éternelle) : PV 18 → 48 ; regagnés : Filitus - Vie Éternelle 30, Honneur (actif) 30 ; subis : fatigue 30 ; 30 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 92 pions adverses éliminés, 0 perdus ; 4 pions, dont 4 qui attaquent, 0 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 413 PO, 574 faveurs.
 - Plateau : 38 cases libres. Empereurs qui n'ont rien perdu : La Crypte éternelle et La Garde des Hommes.
 
 ### La Crypte éternelle contre La Garde des Hommes (graine 100282, partie bloquée, tour 182)
 
 - La Crypte éternelle (Khim Tay - la Vie et la Mort) : PV 6 et 6 → 6 et 6 ; regagnés : rien ; subis : rien ; 2 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 151 perdus ; 21 pions, dont 19 qui attaquent, 4 immobiles, 1 Empereur(s) adverse(s) à portée ; main 3, 63 PO, 149 faveurs.
-- La Garde des Hommes (Filitus - Vie Éternelle) : PV 61 → 93 ; regagnés : Filitus - Vie Éternelle 32, effet 30 ; subis : fatigue 30 ; 118 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 151 pions adverses éliminés, 0 perdus ; 8 pions, dont 8 qui attaquent, 0 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 786 PO, 1009 faveurs.
+- La Garde des Hommes (Filitus - Vie Éternelle) : PV 61 → 93 ; regagnés : Filitus - Vie Éternelle 32, Honneur (actif) 30 ; subis : fatigue 30 ; 118 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 151 pions adverses éliminés, 0 perdus ; 8 pions, dont 8 qui attaquent, 0 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 786 PO, 1009 faveurs.
 - Plateau : 38 cases libres. Empereurs qui n'ont rien perdu : La Crypte éternelle et La Garde des Hommes.
 
 ### La Garde des Hommes contre La Garde des Hommes (graine 100310, partie bloquée, tour 115)
 
 - La Garde des Hommes (Filitus - Vie Éternelle) : PV 11 et 8 → 11 et 8 ; regagnés : Filitus - Vie Éternelle 60 ; subis : fatigue 60 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 11 pions, dont 11 qui attaquent, 0 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 416 PO, 554 faveurs.
-- La Garde des Hommes (Filitus - Vie Éternelle) : PV 33 et 7 → 63 et 7 ; regagnés : Filitus - Vie Éternelle 60, effet 30 ; subis : fatigue 60 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 6 pions, dont 6 qui attaquent, 0 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 388 PO, 550 faveurs.
+- La Garde des Hommes (Filitus - Vie Éternelle) : PV 33 et 7 → 63 et 7 ; regagnés : Filitus - Vie Éternelle 60, Honneur (actif) 30 ; subis : fatigue 60 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 6 pions, dont 6 qui attaquent, 0 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 388 PO, 550 faveurs.
 - Plateau : 51 cases libres. Empereurs qui n'ont rien perdu : La Garde des Hommes et La Garde des Hommes.
 
 ### Le Bosquet sacré contre Le Bosquet sacré (graine 100183, partie bloquée, tour 134)
@@ -135,7 +135,7 @@ Ressources non dépensées à la fin, par joueur : 51.8 PO et 113.9 faveurs en m
 ### Le Bosquet sacré contre La Garde des Hommes (graine 100199, partie bloquée, tour 121)
 
 - Le Bosquet sacré (Filitus - Vie Éternelle) : PV 7 et 7 → 7 et 7 ; regagnés : Filitus - Vie Éternelle 60 ; subis : fatigue 60 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 30 perdus ; 29 pions, dont 22 qui attaquent, 7 immobiles, 0 Empereur(s) adverse(s) à portée ; main 8, 307 PO, 927 faveurs.
-- La Garde des Hommes (Filitus - Vie Éternelle) : PV 31 et 6 → 91 et 10 ; regagnés : Filitus - Vie Éternelle 64, effet 60 ; subis : fatigue 60 ; 30 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 30 pions adverses éliminés, 0 perdus ; 13 pions, dont 13 qui attaquent, 0 immobiles, 0 Empereur(s) adverse(s) à portée ; main 4, 391 PO, 468 faveurs.
+- La Garde des Hommes (Filitus - Vie Éternelle) : PV 31 et 6 → 91 et 10 ; regagnés : Filitus - Vie Éternelle 64, Honneur (actif) 60 ; subis : fatigue 60 ; 30 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 30 pions adverses éliminés, 0 perdus ; 13 pions, dont 13 qui attaquent, 0 immobiles, 0 Empereur(s) adverse(s) à portée ; main 4, 391 PO, 468 faveurs.
 - Plateau : 26 cases libres. Empereurs qui n'ont rien perdu : Le Bosquet sacré et La Garde des Hommes.
 
 ### La Crypte éternelle contre La Crypte éternelle (graine 100275, partie bloquée, tour 226)
@@ -152,26 +152,26 @@ Ressources non dépensées à la fin, par joueur : 51.8 PO et 113.9 faveurs en m
 
 ### La Garde des Hommes contre La Garde des Hommes (graine 100307, partie bloquée, tour 162)
 
-- La Garde des Hommes (Filitus - Vie Éternelle) : PV 38 → 107 ; regagnés : effet 60, Filitus - Vie Éternelle 39 ; subis : fatigue 30 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 7 pions, dont 7 qui attaquent, 2 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 867 PO, 588 faveurs.
-- La Garde des Hommes (Filitus - Vie Éternelle) : PV 43 → 73 ; regagnés : Filitus - Vie Éternelle 30, effet 30 ; subis : fatigue 30 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 4 pions, dont 4 qui attaquent, 3 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 836 PO, 697 faveurs.
+- La Garde des Hommes (Filitus - Vie Éternelle) : PV 38 → 107 ; regagnés : Honneur (actif) 60, Filitus - Vie Éternelle 39 ; subis : fatigue 30 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 7 pions, dont 7 qui attaquent, 2 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 867 PO, 588 faveurs.
+- La Garde des Hommes (Filitus - Vie Éternelle) : PV 43 → 73 ; regagnés : Filitus - Vie Éternelle 30, Honneur (actif) 30 ; subis : fatigue 30 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 4 pions, dont 4 qui attaquent, 3 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 836 PO, 697 faveurs.
 - Plateau : 59 cases libres. Empereurs qui n'ont rien perdu : La Garde des Hommes et La Garde des Hommes.
 
 ### La Garde des Hommes contre La Garde des Hommes (graine 100311, partie bloquée, tour 108)
 
-- La Garde des Hommes (Filitus - Vie Éternelle) : PV 8 et 8 → 8 et 55 ; regagnés : Filitus - Vie Éternelle 60, effet 47 ; subis : fatigue 60 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 22 pions, dont 22 qui attaquent, 2 immobiles, 0 Empereur(s) adverse(s) à portée ; main 5, 347 PO, 413 faveurs.
-- La Garde des Hommes (Filitus - Vie Éternelle) : PV 27 et 7 → 117 et 7 ; regagnés : effet 90, Filitus - Vie Éternelle 60 ; subis : fatigue 60 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 18 pions, dont 18 qui attaquent, 2 immobiles, 0 Empereur(s) adverse(s) à portée ; main 5, 493 PO, 404 faveurs.
+- La Garde des Hommes (Filitus - Vie Éternelle) : PV 8 et 8 → 8 et 55 ; regagnés : Filitus - Vie Éternelle 60, Honneur (actif) 47 ; subis : fatigue 60 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 22 pions, dont 22 qui attaquent, 2 immobiles, 0 Empereur(s) adverse(s) à portée ; main 5, 347 PO, 413 faveurs.
+- La Garde des Hommes (Filitus - Vie Éternelle) : PV 27 et 7 → 117 et 7 ; regagnés : Mage de la terre (actif) 60, Filitus - Vie Éternelle 60, Honneur (actif) 30 ; subis : fatigue 60 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 18 pions, dont 18 qui attaquent, 2 immobiles, 0 Empereur(s) adverse(s) à portée ; main 5, 493 PO, 404 faveurs.
 - Plateau : 28 cases libres. Empereurs qui n'ont rien perdu : La Garde des Hommes et La Garde des Hommes.
 
 ### Le Bosquet sacré contre La Garde des Hommes (graine 100200, partie bloquée, tour 128)
 
 - Le Bosquet sacré (Filitus - Vie Éternelle) : PV 37 et 37 → 97 et 97 ; regagnés : Filitu'Hoi 120, Filitus - Vie Éternelle 60 ; subis : fatigue 60 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 46 perdus ; 27 pions, dont 18 qui attaquent, 11 immobiles, 0 Empereur(s) adverse(s) à portée ; main 10, 150 PO, 1002 faveurs.
-- La Garde des Hommes (Filitus - Vie Éternelle) : PV 9 et 13 → 9 et 74 ; regagnés : Filitus - Vie Éternelle 61, effet 60 ; subis : fatigue 60 ; 46 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 46 pions adverses éliminés, 0 perdus ; 16 pions, dont 16 qui attaquent, 0 immobiles, 0 Empereur(s) adverse(s) à portée ; main 5, 361 PO, 472 faveurs.
+- La Garde des Hommes (Filitus - Vie Éternelle) : PV 9 et 13 → 9 et 74 ; regagnés : Filitus - Vie Éternelle 61, Mage de la terre (actif) 60 ; subis : fatigue 60 ; 46 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 46 pions adverses éliminés, 0 perdus ; 16 pions, dont 16 qui attaquent, 0 immobiles, 0 Empereur(s) adverse(s) à portée ; main 5, 361 PO, 472 faveurs.
 - Plateau : 25 cases libres. Empereurs qui n'ont rien perdu : Le Bosquet sacré et La Garde des Hommes.
 
 ### Le Bosquet sacré contre La Garde des Hommes (graine 100204, partie bloquée, tour 131)
 
 - Le Bosquet sacré (Filitus - Vie Éternelle) : PV 38 et 38 → 98 et 98 ; regagnés : Filitu'Hoi 120, Filitus - Vie Éternelle 60 ; subis : fatigue 60 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 30 perdus ; 29 pions, dont 17 qui attaquent, 13 immobiles, 0 Empereur(s) adverse(s) à portée ; main 10, 344 PO, 950 faveurs.
-- La Garde des Hommes (Filitus - Vie Éternelle) : PV 39 → 99 ; regagnés : effet 60, Filitus - Vie Éternelle 30 ; subis : fatigue 30 ; 30 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 30 pions adverses éliminés, 0 perdus ; 21 pions, dont 21 qui attaquent, 0 immobiles, 0 Empereur(s) adverse(s) à portée ; main 4, 375 PO, 451 faveurs.
+- La Garde des Hommes (Filitus - Vie Éternelle) : PV 39 → 99 ; regagnés : Honneur (actif) 60, Filitus - Vie Éternelle 30 ; subis : fatigue 30 ; 30 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 30 pions adverses éliminés, 0 perdus ; 21 pions, dont 21 qui attaquent, 0 immobiles, 0 Empereur(s) adverse(s) à portée ; main 4, 375 PO, 451 faveurs.
 - Plateau : 19 cases libres. Empereurs qui n'ont rien perdu : Le Bosquet sacré et La Garde des Hommes.
 
 ### La Crypte éternelle contre La Crypte éternelle (graine 100276, partie bloquée, tour 358)
@@ -183,19 +183,19 @@ Ressources non dépensées à la fin, par joueur : 51.8 PO et 113.9 faveurs en m
 ### La Crypte éternelle contre La Garde des Hommes (graine 100280, partie bloquée, tour 153)
 
 - La Crypte éternelle (Khim Tay - la Vie et la Mort) : PV 6 et 6 → 6 et 6 ; regagnés : rien ; subis : rien ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 122 perdus ; 26 pions, dont 20 qui attaquent, 6 immobiles, 0 Empereur(s) adverse(s) à portée ; main 1, 55 PO, 204 faveurs.
-- La Garde des Hommes (Filitus - Vie Éternelle) : PV 65 → 126 ; regagnés : effet 60, Filitus - Vie Éternelle 31 ; subis : fatigue 30 ; 29 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 122 pions adverses éliminés, 0 perdus ; 2 pions, dont 2 qui attaquent, 0 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 578 PO, 686 faveurs.
+- La Garde des Hommes (Filitus - Vie Éternelle) : PV 65 → 126 ; regagnés : Honneur (actif) 60, Filitus - Vie Éternelle 31 ; subis : fatigue 30 ; 29 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 122 pions adverses éliminés, 0 perdus ; 2 pions, dont 2 qui attaquent, 0 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 578 PO, 686 faveurs.
 - Plateau : 39 cases libres. Empereurs qui n'ont rien perdu : La Crypte éternelle et La Garde des Hommes.
 
 ### La Garde des Hommes contre La Garde des Hommes (graine 100308, partie bloquée, tour 121)
 
 - La Garde des Hommes (Filitus - Vie Éternelle) : PV 8 et 8 → 8 et 8 ; regagnés : Filitus - Vie Éternelle 60 ; subis : fatigue 60 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 9 pions, dont 9 qui attaquent, 1 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 453 PO, 595 faveurs.
-- La Garde des Hommes (Filitus - Vie Éternelle) : PV 15 → 45 ; regagnés : Filitus - Vie Éternelle 30, effet 30 ; subis : fatigue 30 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 12 pions, dont 12 qui attaquent, 5 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 428 PO, 551 faveurs.
+- La Garde des Hommes (Filitus - Vie Éternelle) : PV 15 → 45 ; regagnés : Filitus - Vie Éternelle 30, Honneur (actif) 30 ; subis : fatigue 30 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 12 pions, dont 12 qui attaquent, 5 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 428 PO, 551 faveurs.
 - Plateau : 48 cases libres. Empereurs qui n'ont rien perdu : La Garde des Hommes et La Garde des Hommes.
 
 ### La Garde des Hommes contre La Garde des Hommes (graine 100312, partie bloquée, tour 178)
 
-- La Garde des Hommes (Filitus - Vie Éternelle) : PV 90 → 150 ; regagnés : effet 60, Filitus - Vie Éternelle 30 ; subis : fatigue 30 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 8 pions, dont 8 qui attaquent, 2 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 474 PO, 1016 faveurs.
-- La Garde des Hommes (Filitus - Vie Éternelle) : PV 10 et 22 → 10 et 78 ; regagnés : Filitus - Vie Éternelle 60, effet 56 ; subis : fatigue 60 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 9 pions, dont 9 qui attaquent, 2 immobiles, 0 Empereur(s) adverse(s) à portée ; main 1, 365 PO, 1006 faveurs.
+- La Garde des Hommes (Filitus - Vie Éternelle) : PV 90 → 150 ; regagnés : Honneur (actif) 60, Filitus - Vie Éternelle 30 ; subis : fatigue 30 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 8 pions, dont 8 qui attaquent, 2 immobiles, 0 Empereur(s) adverse(s) à portée ; main 3, 474 PO, 1016 faveurs.
+- La Garde des Hommes (Filitus - Vie Éternelle) : PV 10 et 22 → 10 et 78 ; regagnés : Filitus - Vie Éternelle 60, Honneur (actif) 56 ; subis : fatigue 60 ; 0 attaques, dont 0 sur un Empereur et 0 sur un bâtiment ; 0 pions adverses éliminés, 0 perdus ; 9 pions, dont 9 qui attaquent, 2 immobiles, 0 Empereur(s) adverse(s) à portée ; main 1, 365 PO, 1006 faveurs.
 - Plateau : 52 cases libres. Empereurs qui n'ont rien perdu : La Garde des Hommes et La Garde des Hommes.
 
 ## Cartes
