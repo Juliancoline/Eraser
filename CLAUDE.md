@@ -704,7 +704,7 @@ Septième report du jour (54 documents de l'atelier, dont deux notes du lexique)
 - Filtre des divinités (demande de Julian) : dans la Collection et dans l'atelier, choisir plusieurs divinités ne montre que les cartes qui les ont toutes (deck de la carte ou faveurs de son coût).
 - Interprétations appliquées, à confirmer : case occupée non infectée (sauf Hastur et Baril) ; les effets de case d'un pion qui arrive après ses effets « à son arrivée » ; le compteur d'infection remis à zéro par tout déplacement ; la fatigue touche aussi les pions bâtiments et les jetons ; Eraserias garde ses PV et devient mobile à la manche 15 ; Chemin de la victoire seulement dans sa colonne ; Hodora : la 6e rangée vaut pour les poses ; L'inconnue ne donne pas de faveur de divinité au début du tour ; le « +PV » du Spectre lu comme +5.
 - Coquilles relevées pour Julian (rien n'a été changé) : « Nash'Mur » de Capitaine Kraes ; « Hesh'Lir » de Rakrygma, qu'aucun pion ne porte ; Dryade et Être du néant typés « Bélier » ; l'archétype Bombe n'a plus de pion ; Aärakis commune à 12 faveurs ; Dresseur de bête rare avec 3 exemplaires ; espace en trop à la fin de « Saa Vie - Roi des Immortelles » ; le texte de Voyance du lexique dit encore « sous votre deck » quand la règle du jeu met les cartes au cimetière.
-- Miroirs et parties sans fin : pistes dans `docs/pistes-miroirs.md`.
+- Miroirs et parties sans fin : pistes dans `docs/pistes-miroirs.md`. Tournoi aux règles de la Beta après la fatigue croissante et l'IA moins craintive (198 parties, `docs/simulations-decks.md`) : plus aucune partie bloquée (24 sur 396 avant), miroirs compris, la plus longue à 70 tours de joueur ; La Batterie de la Baie 87 %, La Crypte éternelle 13 %.
 
 ## Choix pour la première version en ligne
 

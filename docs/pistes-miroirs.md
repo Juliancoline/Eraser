@@ -19,6 +19,17 @@ Trois causes se mêlent :
 
 Déjà en place depuis le 16/12/2026 : la fatigue croissante (tous les pions et Empereurs, 1 puis 2, 4, 8…) donne une fin à toute partie où les decks se vident, et l'infection croissante punit l'immobilité sur une case infectée.
 
+## Mesure après la fatigue croissante et l'IA moins craintive
+
+Même tournoi, refait le 16/12/2026 au soir avec les deux changements (`npm run tournoi -- 3 1 --beta --styles --sans-limite --rapport`, 198 parties, détail dans `docs/simulations-decks.md`) :
+
+- Toutes les parties se terminent par la mort d'un vrai Empereur : 0 partie bloquée (24 sur 396 avant), les 33 miroirs compris (13 bloqués sur 66 avant). La plus longue dure 70 tours de joueur (358 avant) ; 12 parties durent de 61 à 80 tours, aucune au-delà.
+- Ressources non dépensées à la fin : 19,5 PO et 54 faveurs par joueur (52 et 114 avant).
+- Dans les miroirs, le premier joueur gagne maintenant 61 % (29 % avant) : à 33 parties, l'écart n'est pas significatif, mais il s'est retourné.
+- Le classement bouge beaucoup (3 parties par affiche, à prendre avec prudence) : La Batterie de la Baie 87 %, Les Pirates 73 %, L'Essaim 73 %, L'Aube d'Eraserias 60 %, La Garde des Hommes 57 % … La Crypte éternelle tombe à 13 % (son Empereur ne la protège plus de la fatigue, qui frappe maintenant tous ses pions).
+
+Le problème des parties sans fin est donc réglé dans les simulations. Les pistes ci-dessous restent utiles pour le rythme et l'intérêt des miroirs entre joueurs : une partie qui se finit par la fatigue n'est pas forcément une bonne partie.
+
 ## Pistes
 
 Chaque piste dit ce qu'elle change, ce qu'elle coûte et comment l'essayer.
@@ -52,6 +63,6 @@ Chaque piste dit ce qu'elle change, ce qu'elle coûte et comment l'essayer.
 
 Dans le mode Beta test, une à une, en tournoi (`npm run tournoi -- 6 1 --beta --sans-limite`), en regardant les miroirs et les trois decks défensifs :
 
-1. la fatigue croissante et l'IA moins craintive (déjà faites : mesurer d'abord ce qu'elles changent) ;
+1. la fatigue croissante et l'IA moins craintive (faites et mesurées : plus aucune partie bloquée) ; reste à voir avec de vrais joueurs si les miroirs défensifs se finissent autrement que par la fatigue ;
 2. le plafond des PV (piste 1), le plus simple et le plus directement lié aux parties sans fin ;
 3. les cases de victoire au centre (piste 5), si les miroirs restent bloqués : c'est la seule piste qui oblige à sortir, quels que soient les decks.
