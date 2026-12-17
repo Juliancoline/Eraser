@@ -28,18 +28,24 @@ const FICHIER_DU_DECK: Record<string, (typeof FICHIERS)[number]> = {
   'Khim Tay': 'khim-tay', Héra: 'hera', Filitus: 'filitus', Renanda: 'renanda', Universelles: 'universelles',
 };
 const CHAMPS_PERMIS = new Set(['nom', 'deck', 'rarete', 'categorie', 'cout_dollars', 'cout_faveurs', 'cout_faveurs_texte', 'atk', 'pv',
-  'deplacement', 'portee', 'effet', 'ambiance', 'lore', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note']);
+  'deplacement', 'portee', 'effet', 'ambiance', 'lore', 'description_image', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note']);
 
-const CHAMPS_JETON = new Set(['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'mots_cles', 'effet', 'invoque_par', 'ambiance']);
+const CHAMPS_JETON = new Set(['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'mots_cles', 'effet', 'invoque_par', 'ambiance', 'description_image']);
 
 /** Champs d'une carte, dans l'ordre des fichiers de data/cartes. */
 const ORDRE = ['nom', 'deck', 'rarete', 'categorie', 'cout_dollars', 'cout_faveurs', 'cout_faveurs_texte', 'atk', 'pv', 'deplacement', 'portee',
-  'effet', 'ambiance', 'lore', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note'];
-const ORDRE_JETON = ['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'mots_cles', 'effet', 'invoque_par', 'ambiance'];
+  'effet', 'ambiance', 'lore', 'description_image', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note'];
+const ORDRE_JETON = ['nom', 'deck', 'atk', 'pv', 'deplacement', 'portee', 'types', 'mots_cles', 'effet', 'invoque_par', 'ambiance', 'description_image'];
 
-/** Texte d'ambiance et histoire (lore) : champs facultatifs, absents du fichier quand ils sont vides. */
+/** Champs de texte facultatifs, absents du fichier quand ils sont vides. */
+const FACULTATIFS = new Set(['ambiance', 'lore', 'description_image']);
+
+/**
+ * Texte d'ambiance, histoire (lore) et description de l'image (17/12/2026 : ce que l'illustration de la carte doit
+ * montrer, pour Claude, qui y ajoutera le style commun de data/images-cartes.json) : facultatifs.
+ */
 function poser(carte: Carte, k: string, v: unknown): void {
-  if (k !== 'ambiance' && k !== 'lore') carte[k] = v;
+  if (!FACULTATIFS.has(k)) carte[k] = v;
   else if (String(v ?? '').trim()) carte[k] = String(v).trim();
   else delete carte[k];
 }
@@ -61,7 +67,7 @@ const ecrire = (f: string, cartes: Carte[]) => writeFileSync(chemin(f), JSON.str
 /** Réécrit data/toutes-les-cartes.csv à partir des fichiers JSON (même format que l'export : « ; », UTF-8 avec BOM, lignes terminées par CRLF). */
 export function ecrireCsv(): void {
   const colonnes = ['id', 'deck', 'nom', 'rarete', 'categorie', 'cout_dollars', 'cout_faveurs', 'atk', 'pv', 'deplacement', 'portee',
-    'effet', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note', 'ambiance', 'lore'];
+    'effet', 'types', 'archetype', 'decks', 'exemplaires', 'statut', 'note', 'ambiance', 'lore', 'description_image'];
   const cellule = (v: unknown, k: string) => {
     const t = v === null || v === undefined ? '' : Array.isArray(v) ? v.join(k === 'decks' ? ' + ' : ', ') : String(v);
     return /[;"\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;

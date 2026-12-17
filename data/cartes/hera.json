@@ -15,6 +15,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : vos autres pions et Empereurs ont +1 ATK.",
+    "description_image": "Un Zal'Dry à la peau grise craquelée de veines rouges, au crâne chauve hérissé de petites cornes d'os, aux yeux rouges luisants, vêtu d'une longue robe de prêcheur en lambeaux, lève un bâton surmonté d'un symbole d'os et harangue des guerriers derrière lui, dont les armes s'allument de rouge à sa voix. Champ de bataille boueux sous un ciel bas. Une lueur rouge sort de sa bouche ouverte et court le long des lames de ses fidèles.",
     "types": [
       "Zal'Dry",
       "Corrompu",
@@ -44,6 +45,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : à sa mort, sa case devient infectée.",
+    "description_image": "Un guerrier Zal'Dry à la peau grise craquelée de veines rouges, au crâne chauve hérissé de petites cornes d'os, aux yeux rouges luisants, massif et voûté, en haillons et plaques de fer rouillé, serre une lourde hache ébréchée. Il avance d'un pas lourd ; sous ses pieds la terre se tache d'une auréole ocre et rouge, comme si la peste suintait de lui. Plaine dévastée, brume basse. Des taches de moisissure ocre sur sa peau captent une lumière malade.",
     "types": [
       "Zal'Dry",
       "Corrompu",
@@ -73,6 +75,7 @@
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Passif : Explosif.\nPassif : ses attaques blessent aussi vos pions et Empereurs.",
+    "description_image": "Une archère humaine fanatique, capuchon rouge et bandeau sur les yeux, tend un arc noueux. Sa flèche, entourée de chiffons brûlants, éclate en gerbe de feu et de fumée qui frappe sans distinction amis et ennemis devant elle. Tranchée boueuse, bannière d'Héra déchirée. Lueur orange de l'explosion sur son visage extatique.",
     "types": [
       "Humain",
       "Archée"
@@ -101,6 +104,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Actif : infectez 1 case située à 3 cases ou moins de ce pion.",
+    "description_image": "Un Zal'Dry à la peau grise craquelée de veines rouges, au crâne chauve hérissé de petites cornes d'os, aux yeux rouges luisants, chevauchant une monture décharnée, porte un encensoir de fer d'où s'échappe une fumée ocre. Il pointe le sol devant lui : trois cases de dalles se couvrent de mousse rouge et de spores. Village abandonné en arrière-plan. Volutes de fumée jaune malade qui dérivent dans la lumière rasante.",
     "types": [
       "Zal'Dry",
       "Corrompu",
@@ -130,6 +134,7 @@
     "deplacement": 0,
     "portee": 0,
     "effet": "Passif : Ancré, Riposte.\nPassif : occupe 2 cases en largeur.",
+    "description_image": "Un mur épais de ronces géantes, sombres et noueuses, aux épines longues comme des dagues, barre un chemin sur toute sa largeur. Des épines se tendent vers un soldat qui s'en approche, comme prêtes à frapper en retour. Lande grise et brumeuse. Baies rouge sang qui brillent faiblement entre les branches.",
     "types": [
       "Pion bâtiment",
       "Muraille"
@@ -158,6 +163,7 @@
     "deplacement": 0,
     "portee": "2-8 H V D",
     "effet": "Passif : Ancré, Riposte, Explosif.",
+    "description_image": "Une tour de guet trapue en pierre rougeâtre, couverte de lierre noirci, avec à son sommet un brasero d'où partent des projectiles enflammés qui éclatent au loin. Remparts écroulés et plaine fumante autour. Lueur rouge du brasero sur les créneaux, éclats de feu suspendus dans le ciel sombre.",
     "types": [
       "Pion bâtiment",
       "Tour"
@@ -186,6 +192,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : chaque fois que ce pion entre sur une case infectée, il gagne +1 ATK et +1 PV.",
+    "description_image": "Une aberration informe, faite de chair gonflée et de boue, à peine humaine, rampe sur un sol couvert de flaques rouges. À chaque pas dans la fange infectée, son corps enfle et se raffermit. Marécage putride sous un ciel bas. Lueur ocre malade qui monte des flaques et se reflète sur sa peau luisante.",
     "types": [
       "Aberration",
       "Corrompu",
@@ -215,6 +222,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : peut être déployé sur n'importe quelle case infectée.\nPassif : Riposte.",
+    "description_image": "Un assassin humain maigre, enveloppé de bandelettes et d'un manteau rouge sombre, surgit d'une flaque de brume rouge au sol, une dague courbe à chaque main, prêt à frapper en retour. Ruelle étroite d'une ville pestiférée. Seuls ses yeux et ses lames reflètent une lueur rouge dans l'ombre.",
     "types": [
       "Humain",
       "Corrompu",
@@ -244,6 +252,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : quand ce pion élimine un pion adverse, infectez la case de sa victime.",
+    "description_image": "Un prêtre humain en robe rouge brodée de symboles d'os, le visage marqué de cicatrices rituelles, tend une main d'où jaillit un trait de magie rouge. Au loin, sa victime s'effondre et le sol sous elle se couvre de taches de peste. Ruines d'un temple. Lueur sanglante qui éclaire son visage par en dessous.",
     "types": [
       "Humain",
       "Corrompu",
@@ -274,6 +283,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Actif : infligez 2 dégâts à ce pion pour soigner un autre pion allié de 2 PV.",
+    "description_image": "Un colosse fait de chairs cousues ensemble, énorme et lent, couturé de gros fils noirs, s'arrache une poignée de sa propre substance pour la presser contre la plaie d'un soldat allié qui se referme. Campement de guerre sombre. Lueur rouge chaude qui passe de son corps à la blessure soignée.",
     "types": [
       "Aberration",
       "Colosse"
@@ -303,6 +313,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Infligez 2 dégâts à un pion. S'il meurt, sa case devient infectée.",
+    "description_image": "Une lame de magie rouge fend l'air et entaille un soldat qui chancelle ; des filets de sang s'en échappent comme une brume pourpre. Autour de ses pieds, la terre commence à se tacher d'ocre et de rouge. Champ de bataille gris. Contraste net entre la brume pourpre et le ciel pâle.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -328,6 +339,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Infectez 3 cases.",
+    "description_image": "Trois foyers de peste éclosent en même temps sur un champ de dalles : mousse rouge, spores en suspension et filets de fumée ocre qui se rejoignent. Un vent mauvais emporte la contagion vers l'horizon. Plaine désertée, arbres morts. Lumière jaune malade, comme une fièvre, sous un ciel bas.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -353,6 +365,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un pion ou Empereur allié gagne Enragé.",
+    "description_image": "Un guerrier agenouillé reçoit sur le front une marque de sang tracée par une main de prêtre ; ses yeux s'embrasent de rouge, ses muscles se tendent, il est sur le point de bondir en hurlant. Autel de pierre dans une crypte. Lueur rouge vif qui jaillit de la marque et éclaire la pénombre.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -378,6 +391,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un pion gagne 1 mot-clé aléatoire (s'il l'a déjà, +1 ATK et +1 PV) et devient Corrompu en plus de ses autres types.",
+    "description_image": "Une fiole de verre épais, remplie d'un liquide rouge sombre qui bouillonne, est portée aux lèvres d'un soldat ; des veines rouges grimpent déjà le long de son cou et une aura changeante l'entoure. Laboratoire de fortune encombré d'alambics. Reflets rouges et ocre dans le verre, fumée qui serpente.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -403,6 +417,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Piochez les 2 premières cartes épiques Héra de votre deck.",
+    "description_image": "Deux grandes formes de lumière rouge descendent d'un ciel déchiré au-dessus d'une cathédrale de pierre sombre, comme des présages envoyés par la déesse. La foule des fidèles lève les bras en contrebas. Nuages bas en spirale. Rayons rouge sang qui percent les nuées et dorent les flèches de pierre.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -428,6 +443,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Sacrifiez un pion allié pour infliger ses PV en dégâts à un pion adverse.",
+    "description_image": "Un guerrier allié se dissout en une gerbe de lumière rouge au-dessus d'un autel ; l'énergie de son corps file en trait éclatant et frappe un ennemi qui recule au loin. Plateau rocheux balayé par le vent. Trait de lumière rouge intense qui relie les deux silhouettes, le reste dans la pénombre.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -454,6 +470,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Invoquez 3 jetons Zal'Dry sur votre zone de déploiement.",
+    "description_image": "Trois Zal'Dry à la peau grise craquelée de veines rouges, au crâne chauve hérissé de petites cornes d'os, aux yeux rouges luisants, en haillons et fer rouillé, surgissent ensemble de la terre éventrée, hache et masse à la main, prêts à charger. Champ de bataille fumant. Lueur rouge qui monte des fissures du sol et dessine leurs silhouettes voûtées.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -480,6 +497,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Vos pions et Empereurs gagnent +1 ATK et +1 PV.",
+    "description_image": "Au-dessus d'une fosse de terre retournée, une brume rouge s'élève et enveloppe une rangée de guerriers et deux figures couronnées ; leurs corps se redressent, plus forts, les yeux brillants. Lande sous un crépuscule lourd. Halo rouge sombre qui monte du sol vers chaque silhouette.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -504,6 +522,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : payez 2 faveurs Héra pour invoquer 1 jeton Zal'Dry sur votre zone de déploiement.",
+    "description_image": "Une chapelle basse en pierre noire, au toit effondré, dont la porte béante laisse sortir un Zal'Dry à la peau grise craquelée de veines rouges, au crâne chauve hérissé de petites cornes d'os, aux yeux rouges luisants. Des cierges rouges brûlent sur les marches et des ex-voto d'os pendent aux murs. Cimetière envahi d'herbes sèches. Lumière rouge vacillante qui s'échappe de l'intérieur.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -527,6 +546,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : sacrifiez un pion allié pour piocher 1 carte.",
+    "description_image": "Une grande fosse creusée dans la terre, entourée de piquets et de linceuls, d'où monte une fumée sombre ; au bord, un fossoyeur encapuchonné tient une lanterne et lit des signes dans la fumée. Plaine désolée, corbeaux sur les piquets. Lueur ocre de la lanterne, le fond de la fosse noyé d'ombre.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -550,6 +570,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : infectez 1 case.",
+    "description_image": "Un champ cultivé à l'abandon, couvert de plantes tordues aux fleurs rouges, d'où montent des nuages de spores ocre ; un épouvantail en haillons veille au centre et une grange en ruine se dresse derrière. Ciel bas et lourd. Spores luisantes qui flottent dans une lumière jaune malade.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -573,6 +594,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : infligez 1 dégât à un de vos Empereurs pour gagner 2 faveurs Héra.",
+    "description_image": "Un autel de pierre massif, taché de rouge, au sommet d'un escalier, entouré de braseros et de chaînes ; une silhouette couronnée y pose la main et une coupe s'emplit d'une lumière rouge. Temple à ciel ouvert entre des colonnes brisées. Flammes rouges des braseros qui dansent sur la pierre.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -598,6 +620,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Vol.\nPassif : les cases où ce pion entre deviennent infectées.",
+    "description_image": "Une créature ailée et difforme, au corps gonflé et aux ailes de peau déchirée, plane au ras d'un champ de bataille ; partout où elle passe, le sol se couvre de taches rouges et de spores. Ciel orageux. Traînée de brume ocre derrière elle, lueur rouge sur les cases souillées.",
     "types": [
       "Aberration",
       "Corrompu",
@@ -627,6 +650,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : Rapide, Vol.\nActif : ce pion peut se déplacer de nouveau.",
+    "description_image": "Une bête immense de la race d'Hépo, mi-loup mi-charogne, au pelage arraché et aux os saillants, bondit au-dessus d'une barricade, ailes de membrane à demi déployées, prête à repartir aussitôt. Forêt de troncs morts. Yeux rouges et souffle de brume ocre qui sort de sa gueule.",
     "types": [
       "Bête",
       "Corrompu",
@@ -656,6 +680,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : à son arrivée, son ATK et ses PV deviennent égaux au nombre de cases infectées.",
+    "description_image": "Une aberration colossale faite de boue, de chair et de peste, qui s'élève d'un sol entièrement couvert de taches rouges ; elle aspire la contagion des cases autour d'elle et grossit à vue d'œil. Plaine noyée sous la brume. Filets de lumière rouge qui convergent du sol vers son corps.",
     "types": [
       "Aberration",
       "Corrompu",
@@ -685,6 +710,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Actif : infligez 3 dégâts à un de vos Empereurs pour que ce pion gagne +3 ATK et +3 PV.",
+    "description_image": "Amélia Rasdera, prêtresse humaine maigre aux longs cheveux noirs, robe rouge déchirée, dos marqué de stigmates, lève une dague rituelle vers le ciel ; la souffrance qu'elle offre se change en aura rouge qui gonfle sa silhouette. Sanctuaire en ruine. Halo rouge vif autour d'elle, visage extatique.",
     "types": [
       "Humain",
       "Mage",
@@ -715,6 +741,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : à sa mort, ce pion retourne dans votre main.",
+    "description_image": "Une femme guerrière humaine recousue de partout, fils noirs sur le visage et les bras, armure dépareillée, serre une épée courte ; une partie de son corps se défait en lambeaux de brume qui semblent vouloir revenir en arrière. Champ de bataille au crépuscule. Coutures luisant d'un rouge sourd.",
     "types": [
       "Humain",
       "Aberration",
@@ -746,6 +773,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Actif : invoquez 1 jeton Zal'Dry sur votre zone de déploiement.\nActif : vos pions Zal'Dry gagnent +1 ATK.",
+    "description_image": "Bel'Gu, Zal'Dry à la peau grise craquelée de veines rouges, au crâne chauve hérissé de petites cornes d'os, aux yeux rouges luisants, plus grand que les autres, en armure de garde royale rouge et noir et cape déchirée, lève une main d'où naît un nouveau Zal'Dry qui sort du sol à ses pieds. Salle du trône en ruine. Couronne d'os sur son front et lueur rouge qui vibre autour de sa main.",
     "types": [
       "Corrompu",
       "Zal'Dry",
@@ -776,6 +804,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un de vos Empereurs gagne : « Chaque fois qu'il subit des dégâts, piochez 1 carte. »",
+    "description_image": "Un Empereur couronné, de dos, porte sur le bras des scarifications fraîches qui brillent d'un rouge sourd ; de chaque entaille s'échappe un filet de lumière qui se change en feuillet de parchemin flottant. Chambre sombre éclairée de cierges. Reflets rouges sur sa couronne d'or terni.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -801,6 +830,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Invoquez sur votre zone de déploiement une copie exacte d'un pion allié (hors pions bâtiments).",
+    "description_image": "Un guerrier se tient dans un cercle de sang au sol, et à côté de lui se forme son double exact, encore translucide, qui prend chair d'un coup. Crypte voûtée. Les deux silhouettes identiques sont reliées par des filets de lumière rouge, l'une pleine, l'autre encore faite de brume.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -826,6 +856,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Infligez 2 dégâts à un de vos Empereurs et à un Empereur adverse.",
+    "description_image": "Deux couronnes d'or flottent l'une en face de l'autre au-dessus d'un champ de bataille ; un même éclair rouge les frappe toutes les deux en même temps et les fêle. Ciel d'orage. Éclair rouge sang qui se partage en deux branches, couronnes qui se ternissent.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -851,6 +882,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Ce tour, les dégâts infligés à un de vos Empereurs sont subis à sa place par un Empereur adverse.",
+    "description_image": "Deux Empereurs rivaux, chacun à un bout de la scène, sont reliés par une chaîne de lumière rouge qui sort de leur poitrine ; une blessure portée à l'un apparaît sur l'autre. Plaine nue sous un ciel rouge. Chaîne rougeoyante tendue au centre, gouttes de lumière qui la parcourent.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -877,6 +909,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Tous vos pions avancent de 3 cases ; un pion arrêté par un autre pion échange de place avec lui.",
+    "description_image": "Une rangée de soldats corrompus avance d'un même pas saccadé, tirée par des fils rouges invisibles qui partent du ciel ; ceux du fond bousculent et prennent la place de ceux qui bloquent le passage. Champ de bataille boueux. Fils de lumière rouge tendus vers des nuages noirs.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -903,6 +936,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : payez 3 faveurs Héra pour invoquer 1 jeton Être du néant sur votre zone de déploiement, dans la colonne de ce bâtiment.",
+    "description_image": "Un portail de pierre noire en arche, gravé de runes, s'ouvre sur un vide d'encre ; un être du néant ailé, sombre et luisant, protégé d'un bouclier de lumière, en sort en déployant ses ailes. Plateau rocheux nu. Lueur rouge sur les runes, intérieur du portail d'un noir profond.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -929,6 +963,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra et 1 / 2 / 3 faveurs Khim Tay.\nPassif : vos pions ont +1 ATK.",
+    "description_image": "Une ville fortifiée aux toits et remparts rouges, dominée par des tours fines, entourée de troupes en marche qui brandissent leurs armes. Des bannières rouges et violettes flottent sur les murs. Plaine brune autour. Lueur rouge sur les toits et reflets violets sur les vitraux des tours.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -956,6 +991,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra et 1 / 2 / 3 faveurs Filitus.\nActif : soignez un pion ou Empereur d'autant de PV que vous avez de pions.",
+    "description_image": "Un grand hospice de pierre claire tachée de rouille, entouré d'un jardin d'herbes ; dans la cour, des soignants masqués penchés sur des blessés font naître une lumière douce entre leurs mains. Colline sous un ciel gris. Mélange de lueur verte apaisante et de rouge sourd sur les murs.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -982,6 +1018,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : à son arrivée, sacrifiez votre Faux-Empereur pour que ce pion gagne +6 ATK et +6 PV.",
+    "description_image": "Zajaex'us, demi-dieu guerrier immense, torse nu couvert de tatouages rouges, armé d'une grande épée à deux mains, se dresse au-dessus d'une couronne brisée tombée à ses pieds ; la force qu'il en tire gonfle sa silhouette. Champ de ruines. Aura rouge et or qui l'entoure comme une flamme.",
     "types": [
       "Demi-dieu",
       "Guerrier"
@@ -1010,6 +1047,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : vos jetons ont +X ATK, X étant le nombre de cases infectées du plateau.\nActif : retirez toutes les cases infectées du plateau ; ce pion gagne +1 ATK et +1 PV par case retirée.",
+    "description_image": "Lisvall'Ba, demi-déesse émaciée en robe de lambeaux rouges, aux longs cheveux couleur de rouille, tend les bras ; toutes les taches de peste du sol se soulèvent en spirales et viennent s'enrouler autour d'elle. Plaine souillée à perte de vue. Tourbillon de spores rouges et ocre lumineuses.",
     "types": [
       "Demi-dieu",
       "Mage",
@@ -1040,6 +1078,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : vos pions Zal'Dry ont +2 déplacement.\nActif : invoquez 2 jetons Zal'Dry sur votre zone de déploiement.",
+    "description_image": "Za'Lelelele, Naä Dry grande et mince à la peau gris pâle, aux longs cheveux blancs et au troisième œil d'argent au front, couronnée d'os, ouvre les mains ; deux Zal'Dry à la peau grise craquelée de veines rouges, au crâne chauve hérissé de petites cornes d'os, aux yeux rouges luisants s'extirpent du sol devant elle et s'élancent. Champ de bataille brumeux. Reflets violets froids sur sa peau, lueur rouge autour des goules.",
     "types": [
       "Naä Dry",
       "Mage"
@@ -1071,6 +1110,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Rapide, Vol, Bouclier.",
+    "description_image": "Rayta, femme-bête alpha des Iondes, mi-humaine mi-louve, crinière sauvage, armure de cuir et crocs découverts, bondit très haut au-dessus de la lande, entourée d'un éclat de lumière qui la protège. Lande rousse et rochers sous un ciel crépusculaire. Reflet de bouclier doré autour d'elle et yeux ambrés.",
     "types": [
       "Humain",
       "Bête",
@@ -1102,6 +1142,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : peut utiliser son actif 2 fois par tour.\nActif : infectez 1 case.",
+    "description_image": "Umburz, dieu de la contagion, colosse corrompu à la peau couverte de pustules et de lichens rouges, une masse rouillée sur l'épaule, frappe le sol de sa main libre : deux foyers de peste éclatent coup sur coup autour de lui. Ville en ruine. Nuages de spores ocre et lueur rouge qui le cerne.",
     "types": [
       "Dieu",
       "Corrompu",
@@ -1131,6 +1172,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Infligez 8 dégâts à tous les pions.",
+    "description_image": "Une vague immense de brume rouge et ocre déferle sur un champ de bataille entier ; les soldats des deux camps tombent à genoux, armes lâchées, tandis que seules des silhouettes couronnées restent debout au loin. Ciel noirci. Lumière rouge apocalyptique qui écrase toute la scène.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1156,6 +1198,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Invoquez sur votre zone de déploiement une copie d'un de vos Empereurs, puis désignez en secret lequel de vos Empereurs est le vrai.",
+    "description_image": "Un Empereur couronné se dédouble : à côté de lui se forme une copie parfaite, puis une troisième, toutes trois identiques sur une estrade. Une main gantée dans l'ombre désigne l'une d'elles en secret. Salle du trône drapée de rouge. Reflets d'or terni sur les trois couronnes, regard indéchiffrable.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1183,6 +1226,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Vos bâtiments deviennent des pions bâtiments : ils gagnent autant d'ATK que de PV, gardent production et actif et se déplacent de 2 V, portée 1 V.",
+    "description_image": "Des bâtiments de pierre se soulèvent de leurs fondations : une chapelle et une tour se dressent sur des jambes de roche, gardant leurs toits et leurs fenêtres allumées, et avancent vers l'ennemi. Plaine qui tremble, poussière en suspension. Fissures qui rougeoient dans la pierre.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1212,6 +1256,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Échangez les PV actuels d'un de vos Empereurs avec ceux d'un Empereur adverse.",
+    "description_image": "Deux Empereurs face à face, à genoux, la tête renversée en arrière ; leurs âmes sortent de leur poitrine en deux flammes, l'une rouge, l'autre pâle, et se croisent au centre pour changer de corps. Cercle rituel de pierre. Flammes lumineuses vives sur un fond presque noir.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1239,6 +1284,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nPassif : vos pions ont +1 ATK, +1 PV et +1 déplacement.",
+    "description_image": "Une immense lune rouge sang domine une cathédrale gothique sombre aux flèches aiguës ; sous sa lumière, une armée rassemblée sur le parvis lève ses armes, grandie et vigoureuse. Plaine nocturne. Toute la scène baignée de lumière rouge, contours noirs des flèches.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1264,6 +1310,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : infligez 5 dégâts au premier pion ou Empereur de la colonne de ce bâtiment.",
+    "description_image": "Une ville fortifiée de pierre rouge, hérissée de gibets aux remparts, d'où part un grand trait de sang qui file droit devant elle le long d'une colonne de dalles et frappe la première silhouette sur son chemin. Ciel crépusculaire. Trait rouge éclatant et reflets sanglants sur les murs.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1289,6 +1336,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Actif : infligez 3 dégâts à un autre pion ou Empereur aléatoire, allié ou adverse.",
+    "description_image": "Rosariel, enfant maudit demi-dieu, petit garçon pâle aux cheveux blancs et aux yeux entièrement rouges, vêtu d'une chemise de deuil déchirée, flotte à quelques pouces du sol ; des éclairs de magie rouge partent de lui au hasard, vers amis comme ennemis. Champ brumeux. Lueur rouge instable sur son visage triste.",
     "types": [
       "Demi-dieu",
       "Mage"
@@ -1317,6 +1365,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Actif : infligez 1 dégât à un pion ou Empereur allié ; il gagne +1 ATK.",
+    "description_image": "Un tortionnaire mage, tablier de cuir et masque de fer, pique le bras d'un soldat allié d'une fine aiguille luisante ; la douleur fait gonfler les muscles du soldat et rougeoyer son arme. Cachot voûté aux chaînes pendantes. Lueur rouge sur l'aiguille et sur l'arme, le reste dans l'ombre.",
     "types": [
       "Mage"
     ],
@@ -1345,6 +1394,7 @@
     "deplacement": "3-3 H V",
     "portee": "1 H V D",
     "effet": "Passif : Double attaque, Rapide.",
+    "description_image": "Un vampire corrompu, maigre et rapide, en robe de moine noire et rouge, aux crocs découverts et aux ongles longs, frappe deux fois d'un geste flou, laissant une traînée d'ombre derrière lui. Cloître en ruine sous la lune. Yeux rouges et reflet blafard sur sa peau livide.",
     "types": [
       "Vampire",
       "Corrompu",
@@ -1376,6 +1426,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus et 1 / 2 / 3 faveurs Héra.\nActif : sacrifiez un pion allié pour soigner vos autres pions de 2 PV.",
+    "description_image": "Un sanatorium de pierre claire et de bois, aux fenêtres tendues de draps rouges, au cœur d'un jardin de plantes médicinales ; dans la cour, un cercle de pions blessés se redresse sous une lumière qui tombe d'en haut. Collines brumeuses. Mélange de lumière verte apaisante et de lueur rouge sacrificielle.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1403,6 +1454,7 @@
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Actif : sacrifiez un de vos jetons Zal'Dry pour infliger 1 dégât à un Empereur adverse aléatoire.",
+    "description_image": "Z'bela, Zal'Dry à la peau grise craquelée de veines rouges, au crâne chauve hérissé de petites cornes d'os, aux yeux rouges luisants, plus mince que ses frères, cape à capuche et arc long noueux, décoche une flèche rouge qui file au loin ; à ses pieds, un autre Zal'Dry se dissout en cendres, sacrifié. Crête rocheuse. Regard fuyant et traître, reflet rouge sur la pointe de la flèche.",
     "types": [
       "Zal'Dry",
       "Archée"
@@ -1431,6 +1483,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Infligez 3 dégâts à un de vos Empereurs pour éliminer un pion adverse.",
+    "description_image": "Une silhouette féminine immense et spectrale, la déesse Héra au voile rouge, se penche et pose un baiser sur le front d'un ennemi qui se fige et s'effondre. Derrière, un Empereur porte la main à sa poitrine, blessé. Brume rouge. Lèvres et voile lumineux, le reste dans un clair-obscur profond.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1456,6 +1509,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Vol.\nPassif : si un de vos Faux-Empereurs a été éliminé, ce pion a +5 ATK.",
+    "description_image": "Kysös, petite créature venue d'ailleurs, mi-insecte mi-oiseau, aux ailes translucides et au corps chitineux nacré, plane au-dessus d'un champ de bataille, l'œil fixé sur une couronne brisée au sol qui la fait frémir. Ciel étrange aux nuages en spirale. Reflets irisés sur ses ailes, contrastant avec le rouge.",
     "types": [
       "Extérieur",
       "Eclaireur"
@@ -1484,6 +1538,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : chaque fois que vous piochez 1 carte, gagnez 1 faveur Héra.",
+    "description_image": "Mirenred, dieu de l'opportunité, silhouette svelte drapée d'un manteau rouge à capuche, masque d'or souriant, bondit en zigzag entre deux combattants ; des pièces de lumière rouge tombent dans sa main gantée à chaque occasion saisie. Toits d'une ville la nuit. Éclats rouges qui tourbillonnent autour de lui.",
     "types": [
       "Dieu",
       "Assassin"
@@ -1507,6 +1562,7 @@
     "cout_faveurs_texte": "",
     "pv": 5,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : infligez 1 dégât au premier pion ou Empereur de la colonne de ce bâtiment.",
+    "description_image": "Une haute tour de pierre sombre au sommet ouvert d'où s'abat une pluie de gouttes rouges sur une seule colonne de dalles devant elle ; un soldat au premier rang lève son bouclier. Nuages bas, ciel livide. Rideau de pluie rouge vertical qui tranche sur le gris.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1532,6 +1588,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : Magnétique.\nPassif : coûte 0 si un de vos Empereurs a subi des dégâts ce tour.",
+    "description_image": "Une sangsue géante, longue comme un cheval, au corps annelé luisant et à la bouche ronde garnie de dents, chevauchée par un cavalier en armure ; elle aspire autour d'elle les soldats ennemis, qui ne peuvent plus s'éloigner. Marais rouge. Reflets humides sur sa peau, brume rouge autour de la bouche.",
     "types": [
       "Bête",
       "Chevalier"
@@ -1561,6 +1618,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Bouclier.\nPassif : peut utiliser son actif autant de fois que vous voulez par tour.\nActif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK, puis se déplace sur une case adjacente.",
+    "description_image": "Destruction, colosse Nim'Or au corps de pierre noire veinée de rouge, protégé d'un bouclier de lumière, absorbe la silhouette d'un allié qui se dissout en braises contre lui ; il grandit et fait un pas en avant. Plaine calcinée. Braises rouges qui volent et halo doré du bouclier.",
     "types": [
       "Nim'Or",
       "Colosse"

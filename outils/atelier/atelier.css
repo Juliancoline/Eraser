@@ -177,6 +177,11 @@ button.puce[class*="deck-"][aria-pressed="true"] {
 .erreur { padding: .2rem .6rem; border-left: 2px solid var(--hera-clair); border-radius: 0 3px 3px 0; font-size: .95rem; color: var(--parchemin-clair); background: color-mix(in srgb, var(--hera) 38%, transparent); }
 .champ:has(.erreur:not(:empty)) .etiquette { color: var(--hera-clair); font-weight: 700; }
 .champ:has(.erreur:not(:empty)) :is(input:not([type=checkbox]), select, textarea) { border-color: var(--hera-clair); background: color-mix(in srgb, var(--hera) 24%, var(--ui-puce)); box-shadow: 0 0 0 1px var(--hera); }
+/* Section « Description de l'image » (17/12/2026) : un titre sur un filet d'or, puis le prompt complet à déplier. */
+.section-fiche { grid-column: 1 / -1; margin: .9rem 0 0; padding-top: .7rem; border-top: 1px solid var(--filet); font-family: var(--police-titre); font-size: 1.05rem; font-weight: 400; letter-spacing: .06em; color: var(--ui-or-clair); }
+.prompt-complet { margin-top: .35rem; font-size: .9rem; color: var(--ui-texte-secondaire); }
+.prompt-complet summary { cursor: pointer; color: var(--ui-texte); }
+.prompt-complet pre { margin: .5rem 0; padding: .6rem .8rem; max-height: 18rem; overflow: auto; white-space: pre-wrap; font-family: var(--police-texte); font-size: .92rem; line-height: 1.4; color: var(--ui-texte); background: var(--ui-puce); border: 1px solid var(--filet-doux); border-radius: 4px; }
 .faveurs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
 .faveur { display: flex; align-items: center; gap: .35rem; min-width: 0; }
 .faveur .icone-ressource { width: 1.6rem; height: 1.6rem; vertical-align: 0; }

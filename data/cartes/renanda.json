@@ -15,6 +15,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : Rapide.\nPassif : après avoir attaqué, repousse sa cible de 1 case.",
+    "description_image": "Un pirate humain robuste en manteau de cuir usé et bottes à revers, un sabre d'abordage au poing, qui frappe un adversaire d'un violent coup d'épaule pour le faire reculer. Derrière lui, le pont mouillé d'un navire et des cordages tendus. Des embruns accrochent la lumière d'une lanterne de cuivre qui se balance au-dessus de lui.",
     "types": [
       "Humain",
       "Chevalier"
@@ -43,6 +44,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : à sa mort, posez 1 piège Bombe.",
+    "description_image": "Un pirate humain balafré, torse barré de cartouchières de cuir, une hache d'abordage dans une main et une bombe de fonte à la mèche allumée cachée dans l'autre. Il sourit sans honte, prêt à tout emporter avec lui. Décor de quai sombre encombré de tonneaux. La mèche qui grésille jette une lueur orangée sur son visage et sur le fer de sa hache.",
     "types": [
       "Humain",
       "Guerrier"
@@ -71,6 +73,7 @@
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Passif : Double attaque.\nPassif : après avoir attaqué, peut se déplacer de 1 case.",
+    "description_image": "Un tireur humain de la Baie, chapeau tricorne et veste bleu sarcelle délavée, épaule une longue arquebuse de laiton dont le canon fume encore ; une seconde mèche est déjà allumée. Il recule d'un pas sur une jetée de planches. Derrière lui, la brume du port et des mâts. Un nuage de poudre blanche traversé d'éclats cuivrés entoure le canon.",
     "types": [
       "Humain",
       "Archée"
@@ -99,6 +102,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Actif : déplacez un pion ou Empereur allié de 1 case.",
+    "description_image": "Une créature Nash Mur en forme de méduse : une cloche de verre teinté cerclée de cuivre riveté, d'où pendent de longs filaments de laiton articulés. Elle flotte à mi-hauteur et, de ses filaments, guide doucement un soldat allié vers une case voisine. Fond d'eaux profondes et de bulles. Une lueur bleu-vert d'abysses palpite dans la cloche, entre les engrenages.",
     "types": [
       "Nash Mur",
       "Eclaireur"
@@ -127,6 +131,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : Rapide, Hâte.",
+    "description_image": "Une danseuse Nash Mur, silhouette élancée de cuivre et de laiton rivetés, articulations à engrenages apparents, pointes de pieds affûtées en lames. Elle bondit en tournoyant par-dessus un adversaire, une lame à chaque poignet, saisie en plein saut. Sol de pont de navire luisant d'eau. La lumière bleu-vert d'abysses de ses jointures trace un arc lumineux derrière elle.",
     "types": [
       "Nash Mur",
       "Assassin"
@@ -155,6 +160,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : à sa mort, infligez 2 dégâts à chaque pion ou Empereur des 8 cases qui entourent ce pion.\nActif : sacrifiez ce pion.",
+    "description_image": "Un grand aileron dorsal de monstre marin, hérissé d'épines, fend à toute vitesse la surface d'une mer sombre, sans que l'on voie le corps qui le porte. Sous l'eau, des poches gonflées luisent comme prêtes à éclater. Vagues hachées autour de lui. Une lueur rougeâtre d'explosion imminente filtre à travers l'eau, sous l'aileron.",
     "types": [
       "Bête",
       "Eclaireur"
@@ -183,6 +189,7 @@
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Passif : Magnétique, Bouclier.\nPassif : après avoir attaqué, attire sa cible jusqu'à lui.",
+    "description_image": "Une sirène Nash Mur au buste de cuivre riveté et à la queue faite d'anneaux de laiton, un bouclier rond en écailles de métal au bras. Elle lance un harpon à chaîne aimanté qui ramène vers elle un adversaire. Rochers battus par les vagues. Les maillons de la chaîne crépitent d'arcs bleu-vert, la même lumière d'abysses qui luit dans ses jointures.",
     "types": [
       "Nash Mur",
       "Archée"
@@ -212,6 +219,7 @@
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Passif : Camouflage.\nActif : chaque joueur défausse les 3 premières cartes de son deck.",
+    "description_image": "Une contrebandière humaine encapuchonnée, à demi fondue dans l'ombre d'une crique, une courte arbalète en bandoulière. Elle jette par-dessus bord des caisses scellées qui s'enfoncent dans l'eau noire. Décor de grotte marine et de barque amarrée. Seule une lanterne voilée éclaire d'un filet cuivré son menton et ses mains gantées ; le reste se perd dans la brume.",
     "types": [
       "Humain",
       "Archée"
@@ -241,6 +249,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un pion ne peut pas se déplacer jusqu'à la fin de son prochain tour.",
+    "description_image": "Une lourde chaîne d'ancre rouillée jaillit du sol et s'enroule autour des jambes d'un soldat ennemi, le clouant sur place malgré ses efforts. Une ancre massive s'est fichée devant lui dans les dalles fendues. Fond de brume marine. Des gouttes d'eau de mer tombent des maillons et accrochent une lumière cuivrée.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -266,6 +275,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un pion allié gagne +2 ATK, puis piochez 1 carte.",
+    "description_image": "Une main gantée verse une traînée de poudre noire scintillante sur la lame d'un sabre, qui s'embrase d'une flamme sourde. Le pirate qui le tient se redresse, plus menaçant. Fond de cale enfumée encombrée de barils de poudre. Des étincelles orangées et des volutes de fumée noire montent de l'acier.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -291,6 +301,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Posez 1 piège Bombe.",
+    "description_image": "Une bombe ronde de fonte cerclée de laiton, à moitié enfouie entre deux dalles disjointes, sa mèche courte qui fume encore. Autour, le sol semble calme ; un pied ennemi approche dans l'ombre. Fond de champ de bataille brumeux. Un mince filet de fumée grise s'élève et une étincelle rouge brille au bout de la mèche.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -316,6 +327,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Repoussez tous les pions adverses de 2 cases vers leur camp.",
+    "description_image": "Un puissant jet de vapeur brûlante jaillit d'une tuyère de cuivre riveté et projette en arrière une rangée de soldats ennemis, qui perdent pied. Des tuyaux et des valves de laiton courent au sol. Fond de quai embrumé. La vapeur blanche, éclairée de biais, se teinte de bleu sarcelle et cache à moitié les silhouettes repoussées.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -341,6 +353,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Échangez la position de vos 2 Empereurs.",
+    "description_image": "Deux nacelles de bois et de laiton se croisent en plein ciel sur un câble tendu entre deux falaises, chacune portant une silhouette couronnée drapée d'un manteau. Poulies et engrenages fument au sommet des pylônes. En bas, une mer agitée. Lumière d'aube froide ; la vapeur des machines fait des halos cuivrés autour des poulies.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -366,6 +379,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un pion allié gagne Vol et +1 déplacement, puis piochez 1 carte.",
+    "description_image": "Un pirate sanglé dans un harnais de cuir et de laiton, accroché à un ballon de toile rapiécée, s'élève au-dessus de la mêlée en riant, une jambe pendante. De petites hélices à vapeur tournent dans son dos. Fond de ciel chargé au-dessus des toits d'un port. Un rayon de soleil traverse les nuages et allume le cuivre des hélices.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -391,6 +405,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Infligez 5 dégâts à un bâtiment adverse.",
+    "description_image": "Un fagot de bâtons de dynamite ficelés de corde, mèche enflammée, vient d'être lancé contre la porte d'une tour ennemie, dont la pierre commence à se fissurer. Débris et éclats volent déjà. Fond de muraille dans la nuit. Une gerbe d'étincelles orangées éclaire la pierre et les cordes goudronnées.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -416,6 +431,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Infligez 1 dégât à un pion ou Empereur, puis piochez 1 carte.",
+    "description_image": "Un éclair bleu-vert jaillit d'une bobine de cuivre portée par une main gantée et frappe un soldat ennemi, qui se crispe sous la décharge. Des fils de laiton serpentent jusqu'à une petite batterie à vapeur. Fond d'atelier sombre. L'arc électrique, fin et vif, éclaire de reflets froids les rivets et le visage de la cible.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -440,6 +456,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : attirez ou repoussez de 2 cases un pion ou Empereur de la colonne de ce bâtiment.",
+    "description_image": "Une crique hérissée d'épaves de navires échoués, coques brisées et mâts penchés, que la marée fait remuer comme des bêtes. De puissants remous tirent puis rejettent les débris le long d'un chenal unique. Ciel bas et lourd. Une lumière verdâtre sous l'eau dessine les tourbillons, tandis que des lanternes oubliées brillent encore sur les épaves.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -463,6 +480,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : infligez 1 dégât au premier pion ou Empereur adverse de la colonne de ce bâtiment.",
+    "description_image": "Un navire pirate trois-mâts à la coque noire et aux voiles rapiécées, ancré de trois quarts dans une baie, dont un canon de sabord crache une boule de feu droit devant. Des pirates s'agitent sur le pont. Fond de falaises et de brume. La flamme orangée du tir éclaire la coque et se reflète sur l'eau sarcelle.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -486,6 +504,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : payez 2 faveurs Renanda pour poser 1 piège Bombe.",
+    "description_image": "Un arsenal de port installé dans un entrepôt de pierre et de bois, aux portes ouvertes sur des piles de barils de poudre et des rangées de bombes de fonte. Des ouvriers roulent un baril vers le quai. Fond de grues et de mâts. Une lampe à huile suspendue jette une lueur chaude et inquiétante sur les mèches et les cercles de laiton.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -511,6 +530,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : un pion allié utilise son actif une seconde fois ce tour.",
+    "description_image": "Une grande baie où se pressent des navires de pavillons différents, amarrés côte à côte autour d'un ponton central couvert de tentes et de tables de conseil. Des capitaines s'y serrent la main. Fond de collines et de maisons accrochées à la falaise. La lumière dorée du couchant fait briller le laiton des longues-vues, et les drapeaux claquent au vent.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -534,6 +554,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : un pion allié gagne Vol jusqu'à votre prochain tour.",
+    "description_image": "Une citadelle de pierre et de cuivre perchée au-dessus des nuages, suspendue à d'immenses ballons de toile et portée par des hélices à vapeur. Des passerelles et des harnais de vol pendent de ses flancs, d'où s'élancent de petites silhouettes. Fond de ciel immense. Le soleil levant teinte les nuages de rose et le métal de reflets cuivrés.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -559,6 +580,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : après avoir attaqué, téléporte sa cible sur la case symétrique, de l'autre côté de ce pion. Si un pion s'y trouve, ils échangent leurs places ; si cette case est hors du plateau, sa cible échange sa place avec ce pion.",
+    "description_image": "Zam Man, demi-dieu Nash Mur au corps de cuivre et de laiton rivetés, porte un masque à deux visages, l'un souriant, l'autre grimaçant. D'un geste de sa main en lame, il fait basculer un adversaire de l'autre côté de lui, dans un tourbillon de lumière. Fond de quai désert. La lumière bleu-vert d'abysses de ses jointures se dédouble en reflet inversé sur le sol mouillé.",
     "types": [
       "Demi-dieu",
       "Nash Mur",
@@ -588,6 +610,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : à son arrivée, invoquez 1 faux Leopold sur votre zone de déploiement, puis désignez en secret lequel des deux est le vrai.\nActif : échangez la position de ce pion et de son double.",
+    "description_image": "Leopold De Ponce, gentilhomme aventurier humain au sourire narquois, longue redingote bleu sarcelle à boutons de cuivre, rapière légère à la main. Derrière lui, son double exact, dans la même pose, si bien qu'on ne sait lequel est le vrai. Décor de rue portuaire au petit matin. Un reflet doré trouble les contours des deux silhouettes, comme vues à travers une vitre.",
     "types": [
       "Humain",
       "Demi-dieu",
@@ -617,6 +640,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : Blindé.\nPassif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.",
+    "description_image": "Un énorme char de guerre blindé de plaques de cuivre et d'acier rivetées, monté sur de grandes roues ferrées, avec une cheminée qui crache de la vapeur. Ses rampes latérales s'abaissent et des soldats alliés en descendent juste à côté de lui. Fond de plaine boueuse. Les braises de la chaudière luisent en rouge entre les plaques, sous un ciel gris bleuté.",
     "types": [
       "Pion bâtiment",
       "Véhicule",
@@ -647,6 +671,7 @@
     "deplacement": "3-3 H V",
     "portee": "1 H V D",
     "effet": "Passif : Double attaque, Rapide, Hâte.",
+    "description_image": "Sieg Korvin, moine guerrier humain au crâne rasé tatoué de vagues, robe de toile bleu sarcelle nouée à la taille, poings bandés de cuivre. Saisi en plein enchaînement, il frappe deux fois puis bondit déjà vers l'ennemi suivant, laissant des traînées de mouvement. Fond de pont de navire sous la pluie. Les gouttes figées autour de lui brillent comme des perles de laiton.",
     "types": [
       "Humain",
       "Moine"
@@ -677,6 +702,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Actif : infectez 1 case.\nActif : posez 1 piège Bombe.",
+    "description_image": "Vasile Davorin, vampire au teint de cendre et aux yeux rouges, longue cape noire doublée de rouge sombre, crocs à peine visibles. D'une main il sème une poudre qui pourrit le sol à ses pieds ; de l'autre il pose une bombe de fonte à la mèche allumée. Fond de ruelle portuaire, la nuit. Une brume ocre et malade monte des pavés infectés.",
     "types": [
       "Vampire",
       "Corrompu",
@@ -708,6 +734,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : quand ce pion entre sur la dernière rangée, il gagne +15 ATK et +15 PV.",
+    "description_image": "Ymrid, premier des Huvry'Or, petit colosse trapu à la peau de pierre claire veinée d'or, coiffé d'un casque de scaphandrier en cuivre, avance pas à pas au fond de la mer. Au moment où il pose le pied sur la rive ennemie, son corps se met à grandir et ses veines d'or s'embrasent. Fond d'eaux troubles. Des bulles et une lumière dorée montent de lui.",
     "types": [
       "Huvry'Or",
       "Colosse"
@@ -737,6 +764,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Chaque joueur défausse sa main, puis pioche 5 cartes.",
+    "description_image": "Une immense vague s'abat sur le pont d'un navire et emporte tout ce qui s'y trouvait, coffres, parchemins et instruments, tandis que la mer en rejette d'autres à leur place. Mâts et cordages ruissellent. Fond de tempête. Une trouée dans les nuages laisse tomber un rayon de lumière claire sur le pont lavé, comme un recommencement.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -762,6 +790,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Infligez 1 dégât à tous les pions et Empereurs.",
+    "description_image": "Une déflagration circulaire part du centre d'un champ de bataille et souffle d'un coup tous les combattants des deux camps, qui vacillent sous l'onde. Fumée, éclats de pierre et morceaux de laiton volent en anneau. Fond de plaine dévastée. Un éclair blanc au cœur de l'explosion se prolonge en un large cercle de cuivre et de fumée sombre.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -787,6 +816,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Infligez 5 dégâts à un pion et aux pions adjacents.",
+    "description_image": "Une chaudière de cuivre riveté rougit, se gonfle et éclate au milieu d'un groupe de soldats ennemis, projetant autour d'elle une vague de vapeur brûlante et de métal fondu. Les rivets sautent comme des balles. Fond d'atelier en ruine. Le métal chauffé à blanc vire à l'orange vif, en contraste avec le bleu froid de la vapeur.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -812,6 +842,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Échangez l'ATK et les PV d'un pion.",
+    "description_image": "Un soldat ennemi pris dans un sablier géant de laiton qui pivote sur lui-même : son épée devient bouclier et son armure se hérisse de lames, comme si sa force et sa résistance s'étaient inversées. Des engrenages tournent dans le vide autour de lui. Fond sombre et nuageux. Deux courants de lumière, l'un rouge, l'autre bleu sarcelle, s'enroulent en sens contraires.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -838,6 +869,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Ramenez un pion allié sur votre zone de déploiement et soignez-le entièrement.",
+    "description_image": "Un filet de pêche lancé depuis une chaloupe remonte des profondeurs un soldat allié inanimé, ruisselant d'eau. Des marins le hissent à bord et une lueur douce referme déjà ses plaies. Fond de mer grise au petit jour. Une lumière chaude et dorée enveloppe le rescapé, en contraste avec l'eau froide et sarcelle.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -864,6 +896,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nPassif : vos pions de la colonne de ce bâtiment ont Hâte.",
+    "description_image": "Un port animé aux quais de bois, plein de navires prêts à partir et d'aventuriers pressés qui courent vers les passerelles, sac à l'épaule. Une grande arche de pierre ouvre sur la mer. Fond de collines et d'entrepôts. Le vent gonfle les voiles et la lumière vive du matin fait briller les cloches de bord et les rambardes de laiton.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -890,6 +923,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda et 1 / 2 / 3 faveurs Khim Tay.\nActif : chaque joueur défausse les 2 premières cartes de son deck.",
+    "description_image": "Une mer d'huile semée de rochers noirs où des sirènes au chant envoûtant attirent les navires vers les récifs. Au loin se dresse un phare de pierre au feu trompeur. Des épaves coulent lentement. Ciel de crépuscule. La lumière du phare, d'un violet froid, se mêle au bleu sarcelle de l'eau et argente les écailles des sirènes.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -917,6 +951,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda et 1 / 2 / 3 faveurs Héra.\nPassif : vos pions ont +1 déplacement.",
+    "description_image": "Un navire fantôme silencieux glisse sans un bruit sur une eau immobile, voiles grises et déchirées, rames qui plongent sans éclabousser. Sur le pont, des passagers pâles et emmitouflés attendent, figés. Fond de brume épaisse. Une lumière ocre et malade filtre par les écoutilles de la cale, mêlée au bleu sarcelle de la mer.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -943,6 +978,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : Camouflage, Bouclier, Rapide.\nPassif : quand ce pion élimine un pion adverse, il peut se déplacer et attaquer de nouveau.",
+    "description_image": "Meerymah, assassine humaine au visage voilé de noir, cheveux tressés de fils de cuivre, deux longues dagues courbes aux reflets bleutés. Elle surgit d'une ombre, achève un ennemi et pivote déjà vers la cible suivante, entourée d'une aura protectrice à peine visible. Fond de temple en ruine. Un rai de lumière froide découpe sa silhouette ; le reste se fond dans l'obscurité.",
     "types": [
       "Humain",
       "Assassin"
@@ -971,6 +1007,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : à son arrivée, éliminez tous les autres pions.",
+    "description_image": "Désespoir, colosse Nim'Or haut comme un navire, au corps de roche noire fendu de failles d'où suinte une eau sombre, au visage sans traits. Il pose le pied sur le champ de bataille et une onde de ténèbres balaie tous les combattants autour de lui, qui s'effacent comme de la cendre. Fond de mer déchaînée. Une seule lueur sarcelle brûle au fond de ses orbites vides.",
     "types": [
       "Nim'Or",
       "Colosse"
@@ -1000,6 +1037,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Blindé.\nPassif : chaque fois qu'un Empereur adverse se déplace, ce pion avance de 1 case vers lui.",
+    "description_image": "Rotas Qhat, géant Naä Dry à la peau gris pâle, aux longs cheveux blancs et au troisième œil d'argent au front, bardé d'une lourde armure de plaques de laiton rivetées. Il avance lentement mais sans relâche, le regard fixé sur une silhouette couronnée qui recule au loin. Fond de plaine désolée sous la pluie. Des traînées de vapeur s'échappent des jointures de son armure.",
     "types": [
       "Naä Dry",
       "Colosse"
@@ -1030,6 +1068,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Actif : chaque joueur défausse 1 carte de sa main.\nActif : chaque joueur pioche 1 carte.",
+    "description_image": "Neona Raxh, assassine Naä Dry grande et mince, à la peau gris pâle, aux longs cheveux blancs tressés et au troisième œil d'argent au front. D'une main elle jette au vent des feuillets vierges qui se consument, de l'autre elle en tire de nouveaux d'une sacoche de cuir, un poignard entre les dents. Fond de cabine de navire en désordre. Des braises sarcelle flottent dans l'air autour d'elle.",
     "types": [
       "Naä Dry",
       "Assassin"
@@ -1060,6 +1099,7 @@
     "deplacement": 0,
     "portee": 0,
     "effet": "Passif : Ancré, Blindé.\nPassif : un pion ou Empereur repoussé contre ce pion subit 30 dégâts.",
+    "description_image": "Un immense siphon de cuivre et de pierre planté au fond de la mer, gueule béante en spirale bordée de dents de métal, qui aspire tout dans un tourbillon violent. Un soldat projeté contre son bord est happé par le courant. Fond d'abysses sombres. Une lueur bleu-vert pulse au cœur du tourbillon, entre les bulles et les débris.",
     "types": [
       "Pion bâtiment",
       "Fixe"
@@ -1088,6 +1128,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Actif : tous vos pions avancent de 1 case et tous les pions adverses reculent de 1 case.",
+    "description_image": "Ödos, père des titans, géant barbu aux épaules couvertes d'algues et de coquillages, couronné de corail et de laiton, tient un trident gigantesque. D'un coup de sa hampe sur le sol, il soulève une vague qui pousse ses troupes en avant et fait reculer les ennemis. Fond de côte battue par l'océan. La lumière d'orage éclaire d'argent l'écume qui roule à ses pieds.",
     "types": [
       "Titan",
       "Colosse"
@@ -1116,6 +1157,7 @@
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Passif : peut utiliser son actif 2 fois par tour.\nActif : posez 1 piège Bombe.",
+    "description_image": "Errol, saboteur humain au sourire espiègle, lunettes de laiton sur le front, tablier de cuir garni de mèches et de petits outils. Accroupi, il enterre une bombe de fonte et en tient déjà une seconde sous le bras, son mousquet court posé à côté de lui. Fond de ruines au crépuscule. Les mèches enroulées autour de son bras brillent d'un rouge de braise.",
     "types": [
       "Humain",
       "Archée"
@@ -1144,6 +1186,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Le prochain sort que vous jouez ce tour est joué 2 fois.",
+    "description_image": "Un immense rouage de laiton orné de motifs sacrés flotte dans les airs et tourne lentement ; en le traversant, un éclair de magie se dédouble en deux rayons jumeaux. De plus petits engrenages gravitent autour comme des astres. Fond de ciel nocturne. Une lumière dorée de sanctuaire jaillit du moyeu et se reflète en double halo sur le métal.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1169,6 +1212,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Tous vos pions gagnent +3 portée ce tour.",
+    "description_image": "Un capitaine en manteau sarcelle braque une longue-vue de laiton finement ciselée vers un horizon lointain, où les silhouettes ennemies apparaissent nettement. Derrière lui, des tireurs épaulent leurs armes dans la même direction. Fond de mer immense vue du haut d'un mât. Un éclat de soleil frappe la lentille et trace un long rayon vers l'horizon.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1196,6 +1240,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Repoussez tous les pions adverses de 3 cases vers leur camp, puis tous vos pions avancent de 2 cases.",
+    "description_image": "Une gigantesque marée déferle sur le champ de bataille, renverse et emporte les rangs ennemis, tandis que des pirates avancent dans son sillage, portés par la crête de la vague. Rochers et débris roulent dans l'écume. Fond de ciel d'orage. La lumière perce l'eau dressée et la rend translucide, d'un bleu sarcelle profond veiné de cuivre.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1223,6 +1268,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nPassif : votre 3e rangée est aussi une zone de déploiement pour vos pions, et votre 6e rangée pour vos pions bâtiments.",
+    "description_image": "Hodora, un immense port fortifié dont les docks s'avancent loin dans la mer, avec des quais sur pilotis et des grues de cuivre qui déposent troupes et tours directement sur la ligne de front. Des navires accostent à chaque jetée. Fond de mer agitée. Le soleil couchant fait flamboyer les structures de laiton et jette de longues ombres sur l'eau.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1248,6 +1294,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : infligez 2 dégâts aux pions et Empereurs adverses situés dans votre moitié du plateau.",
+    "description_image": "La Bourde, une gigantesque tour-horloge de laiton et de pierre au mécanisme apparent, dont le balancier colossal balaie le sol devant elle. Les ennemis trop proches sont renversés par son souffle et par la sonnerie de ses cloches. Fond de cité portuaire. Des pièces d'or tombent d'une trappe de son socle, et une lumière dorée filtre entre ses rouages.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1273,6 +1320,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : Enragé.\nPassif : peut être déployé sur une case adjacente à un pion ou Empereur allié.",
+    "description_image": "Un assassin Nash Mur au corps fin de cuivre et de laiton rivetés, tête lisse percée d'un hublot unique, bras terminés en lames. Il surgit avec rage juste derrière l'épaule d'un allié, déjà lancé vers sa cible. Fond de champ de bataille enfumé. La lumière bleu-vert d'abysses de son hublot vire au rouge vif, comme chauffée par la fureur.",
     "types": [
       "Nash Mur",
       "Assassin"
@@ -1301,6 +1349,7 @@
     "deplacement": 0,
     "portee": "2-8 H V D",
     "effet": "Passif : Ancré.\nPassif : après avoir attaqué, repousse ou attire sa cible de 1 case, au choix.",
+    "description_image": "Une tour trapue de briques et de cuivre riveté, ancrée au sol par de lourdes chaînes, coiffée d'un canon à vapeur pivotant. Son tir lance un grappin qui happe un ennemi au loin, prêt à le tirer vers elle ou à le rejeter plus loin. Fond de rempart. Des panaches de vapeur blanche s'échappent de ses soupapes, éclairés par les braises rougeoyantes de la chaudière.",
     "types": [
       "Pion bâtiment",
       "Tour"
@@ -1327,6 +1376,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : payez 2 faveurs Renanda pour que vos pions Nash Mur gagnent +1 ATK.",
+    "description_image": "Une vaste étendue d'eau sombre d'où émergent des structures de cuivre riveté, mi-récifs mi-machines, où des créatures Nash Mur s'activent et forgent leurs armes. Des cheminées sous-marines laissent échapper des colonnes de bulles. Fond d'horizon brumeux. La lumière bleu-vert d'abysses, propre aux Nash Mur, monte des profondeurs et dessine leurs silhouettes sous la surface.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1352,6 +1402,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Posez 3 pièges Bombe.",
+    "description_image": "Une lande parsemée de bosses de terre fraîchement retournée, d'où dépassent çà et là des mèches et des cercles de laiton : trois bombes à demi enterrées guettent le passant. Un soldat ennemi avance sans se douter de rien. Fond de brouillard bas. De minces filets de fumée montent des mèches et une lumière froide d'aube rase le sol.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1377,6 +1428,7 @@
     "deplacement": "1 H V",
     "portee": "3 H V D",
     "effet": "Passif : chaque fois qu'un pion adverse déclenche un de vos pièges Bombe, piochez 1 carte.",
+    "description_image": "Un savant humain aux lunettes de laiton, blouse de cuir tachée de suie, observe au loin l'explosion d'une de ses bombes, satisfait, une main sur un appareil de mesure qui crépite. Autour de lui, des fioles et une bobine de cuivre. Fond de colline dominant un champ de bataille. Le flash orangé de l'explosion lointaine se reflète dans ses verres.",
     "types": [
       "Humain",
       "Occultiste"
@@ -1405,6 +1457,7 @@
     "deplacement": "1 H V",
     "portee": "3 H V D",
     "effet": "Actif : vos pions Nash Mur gagnent +1 ATK.\nActif : vos pions Humain gagnent +1 ATK.",
+    "description_image": "Qhaaris, divinité de l'harmonie à la silhouette sereine et androgyne, à moitié de chair et à moitié de cuivre riveté, les bras écartés. D'une main, Qhaaris insuffle une lueur à un guerrier humain, de l'autre à une créature Nash Mur, réunis à ses pieds. Fond de temple marin à colonnes. Deux lumières, dorée et bleu-vert, s'unissent en un halo au-dessus de sa tête.",
     "types": [
       "Dieu",
       "Occultiste"
@@ -1433,6 +1486,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : Voyance, Bouclier.\nActif : téléportez un pion ou Empereur sur la case qu'il occupait au début du dernier tour de son joueur.",
+    "description_image": "Filia Arfirus, oracle Nash Mur au corps gracile de cuivre et de laiton rivetés, visage lisse orné d'un œil-hublot unique, protégée par une bulle translucide. D'un geste de lame, elle renvoie un adversaire à l'endroit où il se tenait un instant plus tôt, laissant derrière lui une trace fantôme. Fond de pont de navire. Son œil projette des reflets bleu-vert en spirale, comme un temps qui recule.",
     "types": [
       "Nash Mur",
       "Assassin"
@@ -1461,6 +1515,7 @@
     "deplacement": 0,
     "portee": 0,
     "effet": "Passif : à la fin de votre tour, ce pion gagne 1 charge.\nActif : infligez 1 dégât par charge à un pion adverse adjacent, puis sacrifiez ce pion.",
+    "description_image": "Une créature des abysses enfouie dans la roche, coquille ronde et cuirassée d'où dépassent de longues antennes, qui accumule une énergie grandissante. Des anneaux lumineux s'empilent autour d'elle à chaque pulsation, prêts à se libérer sur un ennemi tout proche. Fond de grotte sous-marine. Une lueur bleu-vert de plus en plus vive palpite au cœur de sa coquille entrouverte.",
     "types": [
       "Pion bâtiment",
       "Bête",
@@ -1490,6 +1545,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Vol, Rapide, Bouclier.\nActif : repoussez tous les pions et Empereurs adjacents de 2 cases.",
+    "description_image": "Des tentacules de kraken mi-chair mi-métal, cerclés d'anneaux de cuivre riveté, jaillissent de la mer et balaient tout autour d'eux, projetant au loin les combattants proches. Leurs ventouses sont garnies de hublots. Fond de quai fracassé et d'écume. La lumière bleu-vert d'abysses propre aux Nash Mur brille entre les anneaux de métal.",
     "types": [
       "Nash Mur",
       "Bête",
@@ -1519,6 +1575,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Double attaque, Hâte.\nPassif : après avoir attaqué, repousse sa cible de 3 cases, puis avance de 3 cases vers elle.",
+    "description_image": "Vizius, dieu serpent titanesque aux écailles bleu sarcelle et aux crêtes de laiton, la gueule ouverte sur de longs crochets. D'un coup de tête, il envoie un ennemi voler au loin, puis s'élance déjà à sa poursuite en ondulant. Fond de mer houleuse et de falaises. Ses yeux d'or brillent et l'écume soulevée par son corps scintille dans la lumière d'orage.",
     "types": [
       "Titan",
       "Eclaireur"
@@ -1547,6 +1604,7 @@
     "deplacement": "3-3 H V",
     "portee": "1 H V D",
     "effet": "Passif : Double attaque, Vol.\nPassif : après avoir attaqué, repousse sa cible de 1 case, puis avance de 1 case.",
+    "description_image": "Un moine Maïk humain, crâne rasé, robe ample de toile sarcelle et sandales, flotte légèrement au-dessus du sol. D'un coup de paume, il repousse un adversaire et glisse aussitôt en avant pour le suivre, prêt au second coup. Fond de monastère accroché à une falaise. Le vent fait claquer sa robe et une lumière claire de matin borde sa silhouette.",
     "types": [
       "Humain",
       "Moine"
@@ -1576,6 +1634,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Tous vos pions gagnent +3 déplacement jusqu'à la fin du tour.",
+    "description_image": "Une vague de pirates se jette à l'abordage d'un navire ennemi, se balançant au bout de cordages et sautant de bastingage en bastingage, sabres levés. Les grappins mordent le bois et les deux coques se touchent. Fond de haute mer et de fumée de canon. La lumière du soleil couchant découpe en contre-jour les silhouettes en plein saut.",
     "types": [],
     "decks": [
       "Renanda"
@@ -1601,6 +1660,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Échangez la position de 2 pions adverses.",
+    "description_image": "Deux soldats ennemis se retrouvent soudain chacun à la place de l'autre, dans un tourbillon de fumée, l'air ahuri. Au centre, les mains gantées d'un illusionniste font virevolter un foulard de soie. Fond de place de port. Des volutes de fumée bleu sarcelle et des paillettes de cuivre tracent un double arc entre les deux silhouettes.",
     "types": [],
     "archetype": null,
     "decks": [

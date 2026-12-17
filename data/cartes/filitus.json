@@ -15,6 +15,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : à sa mort, invoquez 1 jeton Arbre sur sa case.",
+    "description_image": "Une dryade guerrière à la peau d'écorce claire, chevelure de feuilles et de mousse, avance en armure de bois tressé, une lance de branche à la main. À ses pieds nus, des racines percent déjà le sol, prêtes à devenir un arbre. Clairière brumeuse derrière elle. Une lumière verte filtre à travers les feuillages et cerne sa silhouette.",
     "types": [
       "Nymphe",
       "Chevalier"
@@ -43,6 +44,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : Bouclier.",
+    "description_image": "Un soldat Haut-Homme, grand et droit, en cotte de mailles et tabard vert mousse, tient fermement un grand bouclier rond orné d'une feuille d'or. Une épée courte est levée derrière le bouclier, prête à frapper. Il se tient sur un rempart de pierre claire. Un reflet doré glisse sur le bord du bouclier, comme une protection qui veille.",
     "types": [
       "Humain",
       "Guerrier"
@@ -71,6 +73,7 @@
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Actif : gagnez 1 faveur Filitus.",
+    "description_image": "Un archer humain en gambison de cuir et capuche verte, l'arc bandé, vise au loin depuis une haie de pierres moussues. À sa ceinture, une petite amulette de feuille d'or luit doucement, offrande à sa divinité. Champ de bataille brumeux à l'arrière. Lumière pâle du matin sur la pointe de la flèche.",
     "types": [
       "Humain",
       "Archée"
@@ -99,6 +102,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : ce pion traverse les jetons Arbre comme s'il avait Vol.",
+    "description_image": "Un grand fauve des jungles, mi-jaguar mi-cerf, au pelage tacheté de vert mousse et aux bois couverts de lianes, bondit à travers le tronc d'un arbre comme si le bois s'ouvrait devant lui. Jungle dense et humide. Des rais de soleil doré traversent le feuillage et éclairent ses yeux d'ambre.",
     "types": [
       "Bête",
       "Chevalier"
@@ -127,6 +131,7 @@
     "deplacement": 0,
     "portee": 0,
     "effet": "Passif : Ancré.\nPassif : vos pions peuvent traverser ce pion ; chaque pion qui le traverse gagne +1 ATK et +1 PV.",
+    "description_image": "Une grande porte voûtée de pierre claire, envahie de lierre et de racines, se dresse seule au milieu d'un champ, ses battants ouverts. Un soldat la traverse et ressort grandi, auréolé d'un éclat vert. Feuilles qui tourbillonnent sous l'arche. Lumière émeraude intense au cœur du passage.",
     "types": [
       "Pion bâtiment",
       "Muraille"
@@ -155,6 +160,7 @@
     "deplacement": 0,
     "portee": 0,
     "effet": "Passif : Ancré, Magnétique.",
+    "description_image": "Une énorme racine vivante, noueuse et couverte de mousse, jaillit du sol et s'enroule en anneau, profondément ancrée dans la terre. Des radicelles s'agrippent aux chevilles d'un soldat ennemi qui ne peut plus bouger. Sol de pierre fendu, terre retournée. Une lueur vert pâle pulse dans les veines du bois.",
     "types": [
       "Pion bâtiment",
       "Fixe"
@@ -183,6 +189,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Blindé.\nActif : se soigne de 2 PV.",
+    "description_image": "Un paladin humain massif en armure de plaques épaisse, gravée de motifs de feuilles, tient un marteau d'armes et un écu. Une main posée sur sa poitrine, il se soigne : une douce lumière verte referme ses blessures. Il se tient dans une chapelle de pierre claire en ruine. Un halo d'or pâle derrière sa tête.",
     "types": [
       "Humain",
       "Colosse"
@@ -212,6 +219,7 @@
     "deplacement": "1 H V",
     "portee": "3 H V D",
     "effet": "Passif : chaque fois qu'un pion est sacrifié, ce pion gagne +1 ATK et +1 PV.",
+    "description_image": "Une jeune femme en robe de lin écrue, tatouée de runes végétales, les yeux bandés d'un ruban vert, lève les mains au-dessus d'un autel de pierre couvert de fleurs fanées. Des volutes de brume montent vers elle et la nourrissent. Bosquet sombre et interdit. Lueur vert pâle mêlée d'un reflet rouge sourd sur l'autel.",
     "types": [
       "Humain",
       "Occultiste"
@@ -240,6 +248,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Actif : un pion ou Empereur allié adjacent gagne +2 PV.",
+    "description_image": "Un vieux mage de la terre en robe brune et verte, barbe tressée de brindilles, appuyé sur un bâton noueux, pose la main sur l'épaule d'un soldat blessé. De la terre et des pierres claires s'élèvent autour d'eux et renforcent le soldat. Colline rocheuse au crépuscule. Une poussière dorée flotte dans l'air.",
     "types": [
       "Humain",
       "Mage"
@@ -269,6 +278,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : chaque fois qu'un pion allié meurt, ce pion gagne +1 ATK et +1 PV.",
+    "description_image": "Un jeune Huvry'Or, guerrier-moine de l'ordre de Filitus, en armure légère d'or pâle gravée de feuilles, cape vert mousse et heaume à visière en forme de feuille, monte la garde près d'un camarade tombé. Sa posture se redresse, plus forte. Champ de bataille brumeux. Une petite lueur verte s'échappe du corps tombé vers lui.",
     "types": [
       "Huvry'Or",
       "Chevalier"
@@ -298,6 +308,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un pion ou Empereur allié gagne Bouclier.",
+    "description_image": "Un bouclier de lumière dorée, translucide et gravé de feuilles, se forme devant un soldat qui lève le bras, au moment où une flèche ennemie vient s'y briser. Champ de bataille flou derrière. Éclats d'or et de vert qui jaillissent au point d'impact, comme des feuilles de lumière.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -323,6 +334,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Invoquez 2 jetons Arbre, ou transformez 2 de vos jetons Arbre en jetons Dryade.",
+    "description_image": "Au milieu d'une prairie, deux jeunes arbres jaillissent du sol en spirale, l'écorce se déroulant à vue d'œil ; à côté, un arbre déjà grand se tord et prend la forme d'une dryade qui s'éveille. Terre soulevée, feuilles en tourbillon. Lumière verte vive au pied des troncs.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -348,6 +360,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un pion ne peut ni se déplacer, ni attaquer, ni utiliser son actif pendant son prochain tour.",
+    "description_image": "Un guerrier ennemi figé en pleine course, enveloppé de fines chaînes de lumière dorée et de lianes qui le retiennent, l'épée suspendue. Au-dessus de lui flotte un œil de feuillage calme et vigilant. Plaine silencieuse au crépuscule. Un voile vert pâle immobile, comme une brume gelée.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -373,6 +386,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Gagnez 4 PO.",
+    "description_image": "Un coffre de bois cerclé de fer s'ouvre de lui-même au pied d'un vieil arbre, révélant des pièces d'or qui débordent parmi les racines et les feuilles mortes. Sous-bois tranquille. Un rayon de soleil tombe sur l'or et le fait scintiller d'un éclat chaud.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -398,6 +412,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Piochez les 2 premières cartes épiques Filitus de votre deck.",
+    "description_image": "Un ciel qui s'ouvre au-dessus d'une forêt immense : deux colonnes de lumière dorée descendent vers le sol, et dans chacune flotte une silhouette légendaire à peine esquissée, un titan et une reine des fleurs. Cimes des arbres à perte de vue. Lumière d'aube verte et or, solennelle.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -423,6 +438,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Soignez vos pions, bâtiments et Empereurs de 2 PV, puis piochez 1 carte.",
+    "description_image": "Une pluie de pétales lumineux tombe sur une troupe de soldats blessés, une tour de pierre et deux silhouettes couronnées ; les plaies se referment, les pierres se ressoudent. Plaine verte après la bataille. Lumière dorée douce qui baigne toute la scène.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -448,6 +464,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un pion ou Empereur allié gagne Blindé et Magnétique.",
+    "description_image": "Un grand sceau circulaire de runes végétales s'imprime en lumière sur le sol, sous les pieds d'un soldat dont l'armure se couvre de plaques de pierre claire. Autour de lui, l'air vibre et attire la poussière. Cour de forteresse. Lueur verte au sol, reflets dorés sur les plaques.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -474,6 +491,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Sacrifiez un pion allié pour donner +3 PV à un pion ou Empereur.",
+    "description_image": "Dans un cercle de pierres levées, une prêtresse encapuchonnée tend les mains au-dessus d'une silhouette agenouillée qui se dissout en brume verte ; cette brume s'envole vers un guerrier qui en sort plus vigoureux. Nuit sans lune, forêt noire autour. Lueur verte froide teintée d'un rouge sourd.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -498,6 +516,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 2 faveurs Filitus pour qu'un pion allié gagne Blindé jusqu'à la fin de votre prochain tour.",
+    "description_image": "Un hospice de pierre claire aux toits couverts de mousse, niché dans une vallée, avec un cloître fleuri. Sur le parvis, une sœur en voile vert pose une couche d'écorce dure sur l'épaule d'un soldat. Des offrandes de lumière montent du toit. Lumière dorée de fin d'après-midi.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -521,6 +540,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 2 faveurs Filitus pour piocher 1 carte.",
+    "description_image": "Un cloître de pierre claire entoure un jardin de simples bien ordonné ; au centre, une fontaine et une bibliothèque ouverte sous les arcades. Des moines en robe verte cultivent les plantes et consultent des rouleaux. Des lucioles dorées s'élèvent du jardin vers le ciel.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -544,6 +564,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : gagnez 1 faveur Filitus.",
+    "description_image": "Un temple circulaire de pierre claire entouré de dix colonnes moussues, chacune surmontée d'une statue de gardien, au cœur d'une clairière. Au centre, une vasque d'où monte une lumière douce. Des pèlerins y déposent des feuilles. Rayon doré qui tombe du ciel dans la vasque.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -567,6 +588,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 2 faveurs Filitus pour qu'un pion ou Empereur allié aléatoire gagne +1 ATK et +1 PV.",
+    "description_image": "Une salle d'armes de pierre claire où pendent des bannières vertes ; un chevalier agenouillé reçoit l'accolade d'une épée qui laisse un sillage de lumière sur son épaule. Râteliers d'armes et boucliers aux murs. Flambeaux dorés, et un éclat vert sur la lame.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -592,6 +614,7 @@
     "deplacement": 0,
     "portee": 0,
     "effet": "Passif : Ancré, Blindé.\nPassif : occupe 4 cases en largeur.\nPassif : vos pions peuvent traverser ce pion.",
+    "description_image": "Une très longue muraille de pierre claire, épaisse et basse, couronnée de créneaux couverts de lierre, barre tout le champ de bataille. Des soldats alliés passent à travers une brèche de lumière en son milieu, tandis que des flèches ennemies s'écrasent sur ses pierres. Plaine brumeuse. Reflets d'or pâle sur les joints.",
     "types": [
       "Pion bâtiment",
       "Muraille"
@@ -620,6 +643,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : vos jetons Arbre ont +1 PV.\nPassif : vos jetons Dryade ont +1 ATK.",
+    "description_image": "Moxya, une magicienne au visage triste, des larmes de lumière verte coulant sur ses joues, robe tissée de feuilles, cheveux longs mêlés de lierre. Là où ses larmes tombent, des arbres se dressent et des dryades s'éveillent. Forêt silencieuse sous la pluie. Gouttes lumineuses qui brillent comme de la rosée dorée.",
     "types": [
       "Humain",
       "Mage"
@@ -648,6 +672,7 @@
     "deplacement": "1 H V",
     "portee": "3 H V D",
     "effet": "Passif : une fois par tour, quand un pion allié est soigné, piochez 1 carte.",
+    "description_image": "Tehual, demi-dieu à la peau d'écorce argentée, au corps à moitié arbre, des branches en couronne sur la tête et des racines à la place des pieds, tend un rameau fleuri vers le ciel. Des feuilles lumineuses tombent autour de lui comme des messages. Sommet d'une colline sacrée. Lumière céleste dorée.",
     "types": [
       "Demi-dieu",
       "Arbre",
@@ -678,6 +703,7 @@
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Passif : les cartes de votre adversaire coûtent 1 faveur de plus.",
+    "description_image": "Erik De Fontaine, archer humain élégant, pourpoint vert et or, moustache soignée, une bourse lourde à la ceinture, encoche une flèche d'un geste calme et calculateur. Derrière lui, un registre et des pièces sur une table de péage. Pont de pierre gardé. Lumière dorée qui fait luire l'or de sa bourse.",
     "types": [
       "Humain",
       "Archée"
@@ -708,6 +734,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : subit à leur place les dégâts infligés aux pions et Empereurs alliés adjacents.",
+    "description_image": "Grâce, femme colossale et sereine, membre des Huvry'Or, en armure d'or pâle gravée de feuilles et cape vert mousse, les bras grands ouverts devant ses compagnons, reçoit sur elle une volée de flèches. Son visage reste paisible. Champ de bataille. Une lumière dorée rayonne de sa poitrine.",
     "types": [
       "Humain",
       "Huvry'Or",
@@ -739,6 +766,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Magnétique.\nActif : attirez jusqu'à ce pion un pion situé en ligne droite à 5 cases ou moins.",
+    "description_image": "Le capitaine Kraes Miakrevi, un Nash Mur, humanoïde massif de cuivre et de laiton rivetés, tête lisse percée d'un hublot, lumière bleu-vert d'abysses dans les jointures, lance une lourde chaîne aimantée qui ramène vers lui un ennemi traîné sur le sol. Quai de pierre au bord d'une forêt. Reflets verts sur le métal poli.",
     "types": [
       "Nash'Mur",
       "Colosse"
@@ -768,6 +796,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Votre adversaire ne peut pas jouer de sort pendant son prochain tour.",
+    "description_image": "Au-dessus d'un champ de bataille, une colombe de lumière dorée déploie ses ailes ; sous elle, un mage ennemi voit les flammes de son sort s'éteindre entre ses mains en fumée verte. Soldats immobiles dans la brume. Lumière d'or apaisante contre un ciel gris.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -793,6 +822,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Détruisez un de vos bâtiments, puis posez gratuitement le premier bâtiment de votre deck.",
+    "description_image": "Une vieille tour de pierre s'effondre en poussière tandis qu'à sa place un nouvel édifice se reconstruit d'un seul élan, les pierres claires volant pour s'assembler, des échafaudages de racines les guidant. Village en contrebas. Nuée de poussière dorée traversée de lumière.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -818,6 +848,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Tous vos pions gagnent Magnétique.",
+    "description_image": "Une armée de soldats aux pieds enracinés dans le sol, des racines vertes lumineuses partant de leurs bottes et s'entrelaçant entre eux ; autour d'eux, l'air se tord et retient les ennemis. Plaine de bataille ouverte. Un réseau de lueurs vertes court sous la terre.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -844,6 +875,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Téléportez un pion ou Empereur allié sur une case adjacente à un autre pion allié.",
+    "description_image": "Un soldat blessé disparaît dans un tourbillon de feuilles dorées et réapparaît juste à côté d'un camarade en armure, à l'abri derrière son bouclier. Les feuilles tracent un arc dans l'air entre les deux points. Champ de bataille enfumé. Sillage de lumière verte et or.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -870,6 +902,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 3 faveurs Filitus pour invoquer 1 jeton Arbre.",
+    "description_image": "Un arbre colossal et millénaire au tronc large comme une tour, ses racines formant des arches et des escaliers où vivent des moines. Au pied de l'arbre, de jeunes pousses jaillissent pour devenir de nouveaux arbres. Clairière sacrée. Une lumière dorée descend de sa canopée immense.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -896,6 +929,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus et 1 / 2 / 3 faveurs Khim Tay.\nPassif : vos pions ont +1 PV.",
+    "description_image": "Une cité portuaire de pierre claire au bord d'une mer calme, avec de grands quais et des bannières vertes ; dans le port, des navires marchands déchargent caisses et sacs. Une tour violette lointaine rappelle un empire voisin. Lumière d'or sur l'eau, ombres violettes aux quais.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -922,6 +956,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : Riposte, Bouclier, Blindé.\nActif : ce pion regagne Bouclier.",
+    "description_image": "Rodrygue IV, roi des hommes, guerrier d'âge mûr à la barbe grise, couronne de fer et d'or, armure de plaques lourde et cape verte, brandit une épée large derrière un grand bouclier qui se recouvre de lumière. Il rend un coup à l'ennemi qui l'attaque. Champ de bataille royal, bannières déchirées. Éclat doré sur la couronne.",
     "types": [
       "Humain",
       "Guerrier"
@@ -950,6 +985,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : chaque fois qu'un autre pion allié est soigné, ce pion gagne +1 ATK et +1 PV.\nActif : transférez tous les bonus de ce pion à un pion allié adjacent.",
+    "description_image": "Colette du bois, jeune magicienne à la peau tachée de son, robe de mousse et capuche de feuilles, un petit bâton de saule à la main, transmet un fil de lumière verte à un soldat posé à côté d'elle. Lisière d'un bois. Des fleurs s'ouvrent à son passage, lumière dorée de printemps.",
     "types": [
       "Humain",
       "Mage"
@@ -978,6 +1014,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Ancré.\nPassif : à sa mort, invoquez 1 jeton Colosse sur votre zone de déploiement.",
+    "description_image": "Hyndarr, reine des montagnes, titan femelle de roche et de granit clair, couronnée de pics enneigés, se dresse immobile comme une montagne, un poing posé sur le sol qui se fend. Des lichens verts couvrent ses épaules. Vallée minuscule à ses pieds. Lumière d'aube dorée sur son visage de pierre.",
     "types": [
       "Titan",
       "Colosse"
@@ -1006,6 +1043,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : vos jetons Arbre et Dryade ont +3 ATK et Riposte.\nActif : invoquez 2 jetons Arbre.",
+    "description_image": "Mélène, mère des natures, titan douce et immense, au corps de terre, d'écorce et de fleurs, les bras ouverts ; deux arbres jaillissent de ses paumes tandis que des dryades et des arbres armés se dressent autour d'elle, prêts au combat. Forêt profonde. Lumière verte et or ruisselante.",
     "types": [
       "Titan",
       "Colosse"
@@ -1035,6 +1073,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Blindé, Vol.\nPassif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.",
+    "description_image": "L'Humanité, une immense tour de siège de bois et de fer blindée, sur de grandes roues, ornée de bannières vertes, qui avance en semblant flotter au-dessus du champ de bataille. Des soldats descendent ses échelles et se déploient autour d'elle. Plaine poussiéreuse. Lumière dorée sur les plaques de fer.",
     "types": [
       "Pion bâtiment",
       "Véhicule",
@@ -1065,6 +1104,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : Bouclier, Rapide.\nPassif : quand ce pion élimine un pion, il se soigne entièrement.",
+    "description_image": "Ahvaïn, demi-dieu bête, grand cerf blanc aux bois d'or entrelacés de lierre, entouré d'un halo protecteur, bondit à pleine vitesse ; ses blessures se referment dans un éclat de lumière alors qu'un ennemi tombe sous ses sabots. Lisière de forêt à l'aube. Lumière dorée éclatante.",
     "types": [
       "Demi-dieu",
       "Bête",
@@ -1094,6 +1134,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un de vos Empereurs gagne +3 ATK, +6 PV et +1 déplacement.",
+    "description_image": "Une épée longue de lumière verte, la garde en racines dorées, descend du ciel et se plante dans la main d'un Empereur couronné qui grandit et se redresse, l'armure resplendissante. Feuilles en spirale autour de la lame. Ciel ouvert au-dessus d'une forêt. Éclat d'or intense le long du tranchant.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1119,6 +1160,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Doublez l'ATK et les PV d'un pion allié.",
+    "description_image": "Un œil immense de feuillage et de lumière dorée s'ouvre dans le ciel et pose son regard sur un guerrier qui double de taille et de puissance, entouré d'un dédoublement lumineux de sa silhouette. Forêt en contrebas, minuscule. Rayon vert émeraude intense qui tombe de la pupille.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1146,6 +1188,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Soignez entièrement vos pions et Empereurs.",
+    "description_image": "Un souffle de vent chargé de pétales et de lumière dorée traverse le champ de bataille et relève les soldats tombés, guérit les plaies et ranime deux Empereurs couronnés. L'herbe reverdit sur son passage. Ciel clair. Traînée lumineuse verte qui serpente entre les combattants.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1175,6 +1218,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Doublez le nombre de vos jetons : les nouveaux sont invoqués sur votre zone de déploiement.",
+    "description_image": "Dans un sanctuaire à ciel ouvert entouré de pierres claires, des arbres et des dryades se dédoublent : chaque silhouette laisse naître une copie lumineuse qui prend forme à côté d'elle. Clairière protégée par une coupole de lumière. Lueur dorée dans le ciel, reflets verts au sol.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1202,6 +1246,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nPassif : au début de votre tour, vos Empereurs gagnent +2 PV.",
+    "description_image": "Filitu'Hoi, un grand monastère de pierre claire en terrasses sur une montagne, couronné d'un dôme d'or ouvert sur le ciel ; un faisceau de soleil descend dans le dôme et se répand sur deux trônes vides. Jardins en terrasse. Lumière dorée éclatante, ombres vertes.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1229,6 +1274,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus, Héra et Khim Tay.\nActif : jusqu'à votre prochain tour, tous vos pions gagnent Bouclier (1 faveur Filitus), Rapide (1 faveur Héra) ou Camouflage (1 faveur Khim Tay).",
+    "description_image": "Agiastiada, une citadelle immense aux trois tours : la plus haute de pierre claire et de lierre, une tour rouge sombre et une tour violette sous la brume. Un pont relie les trois au-dessus d'un ravin. Bannières vertes au vent. Lumière dorée sur la tour centrale, lueurs rouge et violette sur les autres.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1254,6 +1300,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : Rayon X.\nPassif : ce pion a +1 ATK par jeton Arbre que vous avez en jeu.",
+    "description_image": "La sorcière Cir'Hoi, femme mince au visage peint de feuilles, robe d'écorce, tend une main d'où part un rayon vert qui traverse plusieurs silhouettes sans s'arrêter. Derrière elle, des arbres se penchent et lui prêtent leur force. Forêt sombre. Rayon vert intense veiné d'or.",
     "types": [
       "Humain",
       "Mage"
@@ -1283,6 +1330,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : Rayon X.\nActif : payez 5 faveurs Khim Tay pour que ce pion gagne +5 ATK.\nActif : payez 5 faveurs Filitus pour que ce pion gagne +5 PV.",
+    "description_image": "La sorcière Yül, jeune femme pâle aux yeux sans pupille, robe déchirée moitié verte moitié violette, tient dans une main une flamme violette et dans l'autre une flamme verte, son regard perçant traverse les murs. Ruines d'un temple oublié. Lumières violette et verte qui se croisent sur son visage.",
     "types": [
       "Humain",
       "Mage"
@@ -1312,6 +1360,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Actif : sacrifiez un jeton Arbre adjacent pour piocher 2 cartes.",
+    "description_image": "Cernutolt, vieux mage barbu aux cheveux blancs tressés de lierre, robe de mousse, pose la main sur un tronc d'arbre qui se dissout en lumière et en feuilles ; deux feuilles dorées montent vers ses mains. Bois sacré au crépuscule. Lueur dorée sur son visage ridé.",
     "types": [
       "Humain",
       "Mage"
@@ -1340,6 +1389,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Blindé.",
+    "description_image": "Un golem massif de pierre claire, assemblé de blocs moussus, des runes vertes lumineuses gravées sur le torse, avance lentement, les poings comme des rochers. Une flèche ricoche sur son épaule. Défilé rocheux. Lumière verte dans les fentes de la pierre.",
     "types": [
       "Golem",
       "Colosse"
@@ -1368,6 +1418,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Vol, Bouclier.\nPassif : les cases où ce pion entre deviennent fleuries.",
+    "description_image": "Iflöris, reine des fleurs, petite titan ailée aux ailes de pétales, couronne de roses, robe de fleurs vivantes, vole à toute vitesse au-dessus d'un champ ; derrière elle, le sol se couvre de fleurs. Plaine ouverte au printemps. Lumière dorée et une traînée de pollen lumineux.",
     "types": [
       "Titan",
       "Eclaireur"
@@ -1396,6 +1447,7 @@
     "deplacement": "1 H V",
     "portee": "3 H V D",
     "effet": "Actif : invoquez 1 jeton Arbre.\nActif : sacrifiez un jeton Arbre adjacent pour invoquer 1 jeton Dryade sur sa case.",
+    "description_image": "Une nymphe ensorceleuse à la peau d'écorce claire, chevelure de lierre, robe de mousse, chante les bras levés : un jeune arbre surgit à côté d'elle, un autre se courbe et devient une dryade. Forêt profonde et brumeuse. Lueur vert émeraude autour de ses mains.",
     "types": [
       "Nymphe",
       "Occultiste"
@@ -1424,6 +1476,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Transformez tous vos jetons Arbre en jetons Dryade. Vos jetons Dryade gagnent Rapide.",
+    "description_image": "Toute une forêt se met en marche : les arbres se changent en dryades armées de lances de branches, qui avancent à grandes enjambées, les racines devenues jambes. Plaine envahie de feuillages. Lumière dorée rasante, et un vent vert qui pousse les feuilles devant elles.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1449,6 +1502,7 @@
     "deplacement": "1 H V",
     "portee": "3 H V D",
     "effet": "Passif : tant que vous avez un autre pion d'au moins 5 ATK et 5 PV, ce pion a +5 ATK et +5 PV.",
+    "description_image": "Une petite pousse de golem, créature de pierre claire de la taille d'un enfant, une jeune pousse verte sur la tête, se tient à l'ombre d'un grand golem et semble grandir, ses runes s'allumant à son contact. Clairière rocheuse. Lueur verte qui passe du grand golem au petit.",
     "types": [
       "Golem",
       "Occultiste"
@@ -1472,6 +1526,7 @@
     "cout_faveurs_texte": "",
     "pv": 5,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : fleurissez 1 case.",
+    "description_image": "Une vallée paisible entre deux collines, couverte de fleurs blanches et vertes, avec un petit sanctuaire de pierre claire au bout d'un sentier ; des silhouettes en robes blanches y marchent en silence et le sol fleurit sous leurs pas. Lumière dorée et douce de fin de journée.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1497,6 +1552,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 5 faveurs Filitus pour piocher le premier pion de votre deck et l'invoquer gratuitement sur votre zone de déploiement.",
+    "description_image": "Une vaste plaine verdoyante entourée de stèles et d'étendards victorieux, avec une arche de triomphe en pierre claire ; sous l'arche, un soldat se matérialise dans une colonne de lumière et rejoint les rangs. Ciel dégagé après la bataille. Lumière dorée sur les étendards verts.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1522,6 +1578,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : sacrifiez un jeton Arbre de la colonne de ce bâtiment pour invoquer 1 jeton Dryade sur sa case.",
+    "description_image": "Une forêt enchantée aux troncs blancs et tordus, en lisière d'un village, avec un portail de branches qui lui sert d'entrée ; au premier plan, un arbre se transforme en dryade qui s'éveille. Brume légère au sol. Lueurs vertes et dorées comme des lucioles entre les arbres.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1547,6 +1604,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : à son arrivée, son ATK et ses PV deviennent ceux du pion qui a le plus de PV.",
+    "description_image": "Jathot, le libérateur, guerrier humain musclé aux chaînes brisées pendant à ses poignets, armure dépareillée, une épée longue à deux mains, se dresse face à un colosse dont il semble emprunter la taille et la force, sa silhouette grandissant. Champ de bataille de pierre claire. Éclat doré sur ses chaînes rompues.",
     "types": [
       "Humain",
       "Guerrier"
@@ -1575,6 +1633,7 @@
     "deplacement": "1 H V",
     "portee": "4-6 H V D",
     "effet": "Passif : Rayon X.\nPassif : son attaque inflige +1 dégât par pion ou Empereur allié qu'elle traverse.",
+    "description_image": "Une nymphe tireuse d'élite à la peau d'écorce claire, chevelure de feuillage, vêtue de feuilles, l'arc long bandé ; sa flèche de lumière verte traverse les alliés alignés devant elle et grossit à chaque passage. Forêt clairsemée. Traînée de lumière dorée derrière la flèche.",
     "types": [
       "Nymphe",
       "Tireur d'élite"

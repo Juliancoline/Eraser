@@ -13,6 +13,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Aucun effet.",
+    "description_image": "Un mercenaire humain endurci, en brigandine de cuir clouté et cotte de mailles rapiécée, avance d'un pas lourd, épée large levée et bouclier rond cabossé au bras. Visage balafré, barbe courte, regard méfiant. Derrière lui, un champ de bataille boueux sous un ciel gris, bannières déchirées au loin. Un rayon de lumière froide accroche le fil ébréché de sa lame.",
     "types": [
       "Humain",
       "Guerrier"
@@ -38,6 +39,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : subit à leur place les dégâts infligés à vos Empereurs adjacents.",
+    "description_image": "Un garde du corps massif en armure de plates épaisse s'interpose, grand pavois d'acier levé, pour couvrir une silhouette couronnée à demi cachée derrière son dos. Des flèches sont fichées dans son bouclier et il encaisse sans reculer. Décor : la cour d'un château sous la pluie. Des étincelles orangées jaillissent là où un trait vient de frapper son pavois.",
     "types": [
       "Humain",
       "Colosse"
@@ -63,6 +65,7 @@
     "deplacement": 0,
     "portee": "2-8 H V D",
     "effet": "Passif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.",
+    "description_image": "Une tour de guet en bois et pierre, dressée seule sur une colline, entourée d'une palissade de pieux, une bannière d'étain au sommet. Des sentinelles guettent depuis la plate-forme, arbalètes en main, et des soldats montent leurs tentes au pied de la tour. Plaine brumeuse à perte de vue. Un feu de signal brûle en haut, seule tache chaude dans la brume.",
     "types": [
       "Pion bâtiment",
       "Tour"
@@ -88,6 +91,7 @@
     "deplacement": "1 H",
     "portee": "7-9 V",
     "effet": "Passif : Rayon X, Explosif.",
+    "description_image": "Une lourde catapulte de chêne cerclée de fer, bras dressé au sommet de sa course, vient de lancer un projectile enflammé. Des servants en tabards de cuir s'écartent du contrepoids. Au loin, la boule de feu file au-dessus des murailles ennemies et éclate en gerbe sur les remparts. Ciel de fumée ; la traînée orange du projectile traverse la brume grise.",
     "types": [
       "Engin de siège"
     ],
@@ -112,6 +116,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : inflige +9 dégâts aux Empereurs.",
+    "description_image": "Un assassin vêtu de noir, capuche et masque de cuir, plonge depuis une poutre dans une salle du trône obscure, une dague fine tendue vers une silhouette couronnée assise en contrebas. Sa cape s'ouvre comme une aile. Hautes tentures et piliers dans l'ombre. Un unique éclat de lumière argentée court le long de la lame, une goutte de poison verdâtre à sa pointe.",
     "types": [
       "Humain",
       "Assassin"
@@ -137,6 +142,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Gagnez 4 faveurs au choix.",
+    "description_image": "Un pèlerin agenouillé sur les dalles d'un sanctuaire en ruine, mains ouvertes vers le ciel, en prière. Au-dessus de ses paumes descendent lentement quatre sphères lumineuses de couleurs différentes : violet, rouge, vert et bleu sarcelle. Colonnes brisées autour, ciel nocturne par la voûte effondrée. Les reflets colorés des sphères se mêlent sur sa robe grise usée.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -159,6 +165,7 @@
     "deplacement": "3 V",
     "portee": "1 V",
     "effet": "Passif : Blindé.\nPassif : inflige +4 dégâts aux bâtiments et aux pions bâtiments.",
+    "description_image": "Un bélier de siège sous un toit de planches couvert de peaux et de plaques de fer, poussé par des soldats casqués, frappe de plein fouet la lourde porte d'une forteresse. La tête du tronc, coiffée de fer, fend le bois dans une pluie d'échardes. Des pierres jetées des créneaux rebondissent sur son toit blindé. Poussière dorée soulevée par l'impact.",
     "types": [
       "Bélier"
     ],
@@ -183,6 +190,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Actif : gagnez 10 faveurs au choix.\nActif : piochez 2 cartes.",
+    "description_image": "Père Saltim, dieu guerrier à l'allure de vieux connétable, grand et large, barbe blanche tressée, armure d'acier gravée sous un manteau de cuir, appuyé sur une grande épée plantée dans le sol. Autour de lui tourbillonnent des sphères de lumière violette, rouge, verte et bleu sarcelle. Il domine une armée en marche depuis une colline. Un halo pâle d'acier entoure sa tête.",
     "types": [
       "Dieu",
       "Guerrier"
@@ -208,6 +216,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Soignez un pion ou Empereur allié de 3 PV, puis piochez 1 carte.",
+    "description_image": "Dans une tente de campagne éclairée à la lanterne, des mains sûres enroulent des bandages de lin propres autour du bras d'un soldat blessé assis sur un coffre. Une bassine d'eau, du linge plié et des fioles sont posés près de lui. Le soldat, épuisé, se détend enfin. Lumière chaude et douce de la lanterne sur le lin blanc, le reste dans l'ombre.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -230,6 +239,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Piochez le premier bâtiment de votre deck.",
+    "description_image": "Un maître bâtisseur penché sur une grande table d'architecte, compas de laiton en main, trace les murailles d'une cité sur un plan de parchemin sans écriture. Une petite tour de pierre semble surgir du plan, se dressant en relief sous sa main. Atelier aux poutres apparentes, fenêtre ouverte sur un chantier. Lumière dorée qui fait luire le compas et la tour naissante.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -252,6 +262,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Piochez 1 carte ; vous pouvez la jouer gratuitement ce tour.",
+    "description_image": "Après la bataille, un soldat victorieux ouvre un coffre de guerre pris à l'ennemi : pièces d'or, armes ornées, bijoux et bannière pliée débordent sur l'herbe piétinée. Il en tire déjà une lame précieuse qu'il brandit en riant. Derrière lui, un champ de bataille fumant et des tentes renversées. Un éclat d'or vif jaillit du coffre et illumine son visage.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -279,6 +290,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Gagnez X PO.",
+    "description_image": "Au milieu d'un temple abandonné, un homme sans foi, robe grise et sourire froid, tend les mains vers quatre statues divines voilées et brisées. Les quatre lumières des divinités, violette, rouge, verte et bleu sarcelle, s'éteignent au-dessus des autels et retombent en pluie de pièces d'or qui s'amoncellent à ses pieds. Vitraux noircis, poussière. L'or brille, seul éclat chaud du temple gris.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -301,6 +313,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Piochez le premier pion, le premier sort et le premier bâtiment de votre deck.",
+    "description_image": "Autour d'une table de guerre éclairée de chandelles, trois commandants en armure se penchent sur une carte du royaume sans écriture, couverte de figurines de soldats, de tours de siège et de bannières. L'un désigne une passe de montagne de sa dague, un autre déroule un parchemin d'ordres. Tente de commandement aux toiles battues par le vent. Lueur rouge d'un brasero sur les visages tendus.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -323,6 +336,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : invoquez 1 jeton Guerrier sur votre zone de déploiement.",
+    "description_image": "Une caserne de pierre et de colombages : dans la cour pavée, des recrues en gambison s'entraînent à l'épée devant un sergent, tandis qu'une file de soldats armés sort par la grande porte voûtée, prête à partir. Râteliers de lances, mannequins de paille, coffre de solde ouvert. Fumée de forge au-dessus des toits ; lumière froide du matin sur les casques alignés.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -345,6 +359,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : gagnez 1 faveur au choix.",
+    "description_image": "Une caravane de marchands arrêtée à un carrefour : chariots bâchés ouverts en étals, armes, armures, épices et petites idoles des quatre divinités posées sur des tréteaux. Un marchand en manteau de voyage tend une épée à un soldat qui compte ses pièces. Route boueuse, forêt sombre derrière. Lanternes suspendues aux bâches, lumière chaude au milieu du crépuscule.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -367,6 +382,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Actif : payez 5 / 4 / 2 PO pour piocher la première carte commune de votre deck.\nActif : payez 10 / 9 / 7 PO pour piocher la première carte rare de votre deck.\nActif : payez 15 / 14 / 12 PO pour piocher la première carte épique de votre deck.",
+    "description_image": "Une grande place de marché d'une cité fortifiée, sous des halles de bois sculpté. Sur trois étals alignés, la valeur des marchandises monte : objets simples de fer, pièces d'argent ouvragées, puis un reliquaire d'or veillé par un garde. Foule de clients en capes, bourse à la main. Le soleil couchant fait luire l'or du dernier étal.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -389,6 +405,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nPassif : vos pions Engin de siège de la colonne de ce bâtiment ont +1 ATK.",
+    "description_image": "De hauts remparts de pierre claire, crénelés, couronnés de tours rondes, vus depuis le pied de la muraille. Sur le chemin de ronde, des soldats hissent une baliste et des caisses de projectiles vers les créneaux. Une herse fermée au centre, des douves sombres devant. Ciel d'orage ; un rayon de soleil pâle frappe le sommet des tours.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -410,6 +427,7 @@
     "deplacement": "1 H",
     "portee": "7-9 V",
     "effet": "Passif : Rayon X.\nPassif : inflige +4 dégâts aux bâtiments et aux pions bâtiments.",
+    "description_image": "Un immense trébuchet de bois sombre, contrepoids de pierre cerclé de fer, au moment où sa verge se détend et projette un lourd bloc de pierre. À ses pieds, de minuscules servants tirent sur les cordages. Au loin, une tour de forteresse se fend sous l'impact d'un bloc précédent. Lumière blafarde de l'aube ; la poussière de l'impact lointain brille d'un ocre pâle.",
     "types": [
       "Engin de siège"
     ],
@@ -433,6 +451,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : un pion ou Empereur allié aléatoire gagne +1 ATK.",
+    "description_image": "Une académie militaire de pierre grise : dans la cour d'honneur, des cadets en tuniques identiques croisent le fer deux à deux sous l'œil d'un maître d'armes balafré. Sur les murs, des trophées d'armes et des écus sans emblème. Lumière froide de midi ; une seule lame, levée par un élève choisi parmi les autres, accroche un éclat brillant.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -454,6 +473,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : payez 2 PO pour piocher 1 carte.",
+    "description_image": "Une boutique d'antiquaire étroite et encombrée, rayonnages jusqu'au plafond : reliques poussiéreuses, coffrets, armes anciennes, statuettes et vieux volumes fermés. Un vieil antiquaire voûté, binocle sur le nez, tend un objet enveloppé de toile par-dessus son comptoir, la main ouverte pour recevoir deux pièces. Ruelle pluvieuse derrière la vitrine. Une lampe à huile dorée éclaire le comptoir.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -475,6 +495,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : volez 1 PO à votre adversaire.",
+    "description_image": "Un port de contrebandiers caché au fond d'une crique rocheuse : pontons de bois branlants, navires aux voiles rapiécées, tavernes sur pilotis. Sur un quai, un bandit au foulard file en riant avec une bourse arrachée à la ceinture d'un marchand furieux. Mer sombre, falaises noires. Lanternes de laiton suspendues aux pontons, reflets dorés sur l'eau.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -496,6 +517,7 @@
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Aucun effet.",
+    "description_image": "Un archer humain en gambison matelassé et capuchon de cuir, carquois à la hanche, bande son arc long et vise au loin, un genou au sol derrière une palissade de pieux. Plaine embrumée et silhouettes d'ennemis lointains, une flèche déjà en vol au-dessus d'eux. Le soleil bas découpe sa silhouette et fait briller la pointe d'acier de la flèche encochée.",
     "types": [
       "Humain",
       "Archée"
@@ -520,6 +542,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Aucun effet.",
+    "description_image": "Un chevalier humain en armure de plates d'acier patinée, heaume à visière levée, monté sur un destrier bardé de cuir, charge lance basse. Sa cape couleur d'étain flotte derrière lui. Champ de bataille herbeux, lignes d'infanterie au loin. Les sabots soulèvent des mottes de terre ; un reflet froid court sur son plastron.",
     "types": [
       "Humain",
       "Chevalier"
@@ -544,6 +567,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : vos bâtiments ont +2 PV et Blindé.",
+    "description_image": "Une forteresse massive bâtie sur un éperon rocheux, enceintes concentriques et donjon carré au centre. Ses murs épais sont renforcés de plaques de fer rivetées, et des ouvriers sur des échafaudages en fixent de nouvelles. Ciel bas et gris, vallée noyée de brume en contrebas. Un reflet d'acier froid court sur les plaques des murailles.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -565,6 +589,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Aucun effet.",
+    "description_image": "Un mage humain en longue robe de laine sombre, capuche rabattue, bâton de bois noueux à la main, projette un trait d'énergie qui part en diagonale à travers le champ de bataille. Il se tient dans les ruines d'une tour effondrée, debout sur les pierres tombées. Lueur blanc-bleu de son sort sur son visage creusé, le reste de la scène dans la pénombre.",
     "types": [
       "Humain",
       "Mage"
@@ -589,6 +614,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Actif : gagnez 2 faveurs au choix.",
+    "description_image": "Un prêcheur humain itinérant, robe de bure et sandales, juché sur une caisse de bois au milieu d'une place de village, bras ouverts, harangue une petite foule de paysans. Deux petites sphères de lumière colorée naissent au-dessus de ses mains. Maisons à colombages, ciel couvert. La ferveur se lit sur les visages, éclairés par la lueur des sphères.",
     "types": [
       "Humain",
       "Mage"
@@ -613,6 +639,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : payez 2 PO pour piocher le premier bâtiment de votre deck.",
+    "description_image": "Une ville prospère en pleine construction, vue de trois quarts depuis une colline : maisons à colombages neuves, échafaudages de bois, grues à roue où des ouvriers hissent des pierres taillées. Des chariots de matériaux arrivent par la route. Rivière et champs autour. Lumière dorée de fin d'après-midi sur les toits neufs, poussière de chantier en suspension.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -641,6 +668,7 @@
     "deplacement": "0 H V",
     "portee": "0 H V",
     "effet": "Passif : Camouflage.\nActif : gagnez 1 à 4 faveurs de chaque divinité (nombre aléatoire pour chacune).",
+    "description_image": "Au cœur d'une forêt primitive, un arbre-dieu immense au tronc noueux, où se devine un visage ancien aux yeux clos, à demi fondu dans l'écorce et la mousse. Ses racines enlacent quatre sources de lumière, violette, rouge, verte et bleu sarcelle, qui pulsent sous la terre. Un feuillage dense le cache presque. Rais de lumière verdâtre filtrant à travers les branches.",
     "types": [
       "Dieu",
       "Fixe"
@@ -669,6 +697,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : Enragé.",
+    "description_image": "Un assassin humain encapuchonné, en cuir sombre ajusté, surgit d'un bond par-dessus une ligne de soldats, deux poignards courbes tendus vers sa cible. Un foulard cache son visage, ses yeux brûlent de fureur. Camp militaire de nuit, feux de bivouac entre les tentes. Un reflet rouge des feux court sur ses lames.",
     "types": [
       "Humain",
       "Assassin"
@@ -693,6 +722,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Blindé.",
+    "description_image": "Un guerrier géant au corps massif, entièrement bardé de plaques d'acier rivetées, heaume fermé sans visage visible, avance lentement par la brèche d'une muraille, une énorme masse d'armes à la main. Des flèches ricochent sur son armure sans l'arrêter. Gravats et poussière autour de lui. Gerbes d'étincelles là où les flèches rebondissent sur l'acier.",
     "types": [
       "Colosse"
     ],
@@ -716,6 +746,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Vol.",
+    "description_image": "Un éclaireur humain léger, cape grise à capuche déployée, bondit agilement par-dessus une haie de lances ennemies, arc court dans le dos et dague à la ceinture. Collines rocheuses et forêt clairsemée en contrebas. Le vent couche les herbes ; l'aube pâle découpe sa silhouette en plein saut.",
     "types": [
       "Humain",
       "Eclaireur"
@@ -740,6 +771,7 @@
     "deplacement": "3-3 H V",
     "portee": "1 H V D",
     "effet": "Passif : Hâte, Vol.",
+    "description_image": "Un moine guerrier humain au crâne rasé, robe de lin serrée par une ceinture de corde, bondit et tourne en l'air, bâton ferré en mouvement : il vient de frapper un soldat et prend déjà appui pour repartir. Cour d'un monastère de montagne, dalles et brume. Le mouvement laisse des traînées floues ; lumière froide du matin sur sa peau.",
     "types": [
       "Humain",
       "Moine"
@@ -764,6 +796,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : vos pions Humain ont +1 ATK et +1 PV.",
+    "description_image": "Un jeune porte-étendard humain en armure légère, monté sur un cheval, brandit haut une grande bannière de guerre déchirée, ornée d'un simple soleil. Derrière lui, des soldats lèvent leurs armes et reprennent courage en criant. Champ de bataille enfumé. Un rayon de soleil perce la fumée et frappe la bannière, qui semble rayonner sur toute la troupe.",
     "types": [
       "Humain",
       "Chevalier"
@@ -788,6 +821,7 @@
     "deplacement": "1 H V",
     "portee": "4-6 H V D",
     "effet": "Passif : Rayon X.",
+    "description_image": "Un tireur d'élite humain allongé sur un toit de tuiles, longue arbalète de précision calée contre l'épaule, œil plissé, vise une cible lointaine. Au loin, son carreau vient de traverser de part en part un pavois ennemi et le soldat qui s'abritait derrière. Ville en ruine sous la brume. Un mince filet de lumière argentée suit la trajectoire du carreau.",
     "types": [
       "Humain",
       "Tireur d'élite"
@@ -817,6 +851,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Piochez 1 carte de chaque divinité de votre deck.",
+    "description_image": "Un vieux prêtre polythéiste, au centre d'un temple circulaire à ciel ouvert, tend les mains vers quatre autels disposés en cercle. De chacun flotte vers lui un objet sacré : un œil d'argent, une fiole rouge, une feuille d'or vert et un coquillage de laiton. Colonnes de pierre et ciel d'étoiles. Quatre lueurs, violette, rouge, verte et bleu sarcelle, se croisent sur son visage.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -842,6 +877,7 @@
     "deplacement": "2 H",
     "portee": "4 V",
     "effet": "Passif : Explosif.",
+    "description_image": "Un canon de bronze sur un affût de bois à grandes roues cerclées de fer, au moment du tir : la bouche crache flamme et fumée, et le boulet éclate au loin en gerbe de terre et d'éclats parmi des soldats dispersés. Deux artilleurs se bouchent les oreilles. Plaine boueuse. Éclair orangé de la mise à feu dans la fumée grise.",
     "types": [
       "Canon"
     ],
@@ -865,6 +901,7 @@
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Passif : vos pions Archée ont +1 portée.",
+    "description_image": "Un maître archer humain en brigandine de cuir et cape d'étain tend son arc long jusqu'à l'oreille, la flèche pointée haut vers le ciel. Derrière lui, une rangée d'archers l'imite et lève ses arcs au même angle. Rempart de bois au crépuscule. Une volée de flèches part en arc très haut dans le ciel rougeoyant, plus loin que de coutume.",
     "types": [
       "Humain",
       "Archée"
@@ -889,6 +926,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : vos pions Guerrier ont +1 déplacement.",
+    "description_image": "Un sergent humain trapu, cuirasse cabossée et casque à nasal, épée tendue vers l'avant, hurle l'ordre d'avancer. Derrière lui, une colonne de fantassins en armes s'élance au pas de course. Route boueuse entre deux haies, ciel menaçant. La poussière soulevée par la troupe s'éclaire d'une lumière rasante dorée.",
     "types": [
       "Humain",
       "Guerrier"
@@ -913,6 +951,7 @@
     "deplacement": "2 H",
     "portee": "4 V",
     "effet": "Passif : Rapide.\nPassif : après avoir attaqué, repousse sa cible de 3 cases.",
+    "description_image": "Un engin trapu monté sur roues, fait d'un énorme soufflet de cuir et d'un large tube de bronze, crache une violente bourrasque d'air et de fumée qui projette un soldat ennemi loin en arrière, bouclier arraché. Deux servants pompent le soufflet, les roues encore en mouvement. Champ de bataille dégagé. Volutes de fumée blanche et poussière balayée par le souffle.",
     "types": [
       "Canon"
     ],
@@ -938,6 +977,7 @@
     "deplacement": "2 H",
     "portee": "4 V",
     "effet": "Passif : Double attaque, Hâte.",
+    "description_image": "Un canon à double fût de bronze ouvragé, sur un affût mobile renforcé de fer, tire par ses deux bouches l'une après l'autre ; ses servants poussent déjà les roues pour le déplacer. Deux boulets filent vers les lignes ennemies. Champ de bataille enfumé. Deux éclairs orangés successifs dans la fumée grise, reflets chauds sur le bronze poli.",
     "types": [
       "Canon"
     ],
@@ -963,6 +1003,7 @@
     "deplacement": "2 H",
     "portee": "4 V",
     "effet": "Passif : Explosif, Hâte.",
+    "description_image": "Une couleuvrine trapue en fer noirci, sur un affût léger que des artilleurs tirent en courant : à peine le coup parti, ils repartent déjà. Au loin, le boulet explose sur une ligne de piquiers ennemis dans une gerbe de terre et de flammes. Colline herbeuse sous un ciel bas. Flash orange vif de l'explosion, fumée noire qui monte.",
     "types": [
       "Canon"
     ],
@@ -988,6 +1029,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nPassif : vos pions infligent +3 dégâts aux pions bâtiments et au bâtiment de la colonne de ce bâtiment.",
+    "description_image": "Une large route pavée, bordée de stèles et d'arcs de triomphe en pierre nue, monte droit vers une forteresse ennemie aux portes fendues. Des colonnes de soldats y marchent en rangs vers l'assaut, bannières levées, béliers en tête. Collines ravagées de chaque côté. La lumière dorée du soleil couchant suit la route jusqu'aux murs ennemis.",
     "types": [],
     "decks": [],
     "exemplaires": 3,
@@ -1009,6 +1051,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : vos pions Bête ont +1 ATK.",
+    "description_image": "Un dresseur humain massif, torse couvert de cuir épais et de fourrures, fouet enroulé dans une main et chaîne dans l'autre, retient deux grands molosses de guerre cuirassés qui tirent et grondent vers l'ennemi. Enclos de bois au bord d'un camp militaire, cages en arrière-plan. La lumière des torches fait luire les yeux des bêtes.",
     "types": [
       "Humain",
       "Colosse"

@@ -33,6 +33,8 @@ interface Carte {
   ambiance: string;
   /** Histoire de la carte (lore), lue dans le jeu à côté de la carte en grand (vide : « pas encore écrite »). */
   lore?: string;
+  /** Description de l'image (17/12/2026) : ce que l'illustration doit montrer, pour Claude, qui y ajoute le style commun. */
+  description_image?: string;
   /** Jetons (data/cartes/jetons.json) : cartes qui les invoquent. */
   invoque_par?: string[];
   /** Mots-clés d'un jeton (les cartes tiennent les leurs de leur traduction, ou de leur texte). */
@@ -89,7 +91,16 @@ const ICONES = {
 const FOND_PUCE = '#1a1714';
 
 /** Champs de la fiche, dans l'ordre affiché. Tous se modifient, sauf l'id qui relie la carte au moteur. */
-type Champ = { cle: string; libelle: string; genre: 'texte' | 'long' | 'nombre' | 'choix' | 'liste' | 'faveurs' | 'decks' | 'mouvement'; options?: string[]; large?: boolean };
+type Champ = {
+  cle: string; libelle: string; genre: 'texte' | 'long' | 'nombre' | 'choix' | 'liste' | 'faveurs' | 'decks' | 'mouvement'; options?: string[]; large?: boolean;
+  /** Titre d'une section de la fiche, écrit au-dessus du champ. */
+  section?: string;
+};
+/**
+ * Section « Description de l'image » (demande de Julian du 17/12/2026) : le texte destiné à Claude pour générer
+ * l'illustration de la carte. Le prompt complet ajoute le style commun, le format et la couleur de data/images-cartes.json.
+ */
+const CHAMP_IMAGE: Champ = { cle: 'description_image', libelle: "Ce que l'illustration doit montrer : sujet, action, décor, lumière (le style commun s'y ajoute)", genre: 'long', large: true, section: "Description de l'image (pour Claude)" };
 const CHAMPS: Champ[] = [
   { cle: 'nom', libelle: 'Nom', genre: 'texte', large: true },
   { cle: 'deck', libelle: 'Deck', genre: 'choix', options: DECKS.map((d) => d.nom) },
@@ -110,6 +121,7 @@ const CHAMPS: Champ[] = [
   { cle: 'decks', libelle: 'Decks dont il faut des faveurs', genre: 'decks', large: true },
   { cle: 'statut', libelle: 'Statut de conception', genre: 'texte' },
   { cle: 'note', libelle: 'Note de conception', genre: 'long', large: true },
+  CHAMP_IMAGE,
 ];
 
 /**
@@ -128,6 +140,7 @@ const CHAMPS_JETON: Champ[] = [
   { cle: 'effet', libelle: 'Effet (une ligne par Passif / Actif ; vide si le jeton n\'a que ses mots-clés)', genre: 'long', large: true },
   { cle: 'invoque_par', libelle: 'Invoqué par (une carte par ligne)', genre: 'long', large: true },
   { cle: 'ambiance', libelle: "Texte d'ambiance (en italique au bas de la carte, sans effet sur le jeu)", genre: 'long', large: true },
+  CHAMP_IMAGE,
 ];
 const champsDe = (c: Carte) => (c._jeton ? CHAMPS_JETON : CHAMPS);
 const libelleDe = (k: string) => CHAMPS.find((f) => f.cle === k)?.libelle ?? CHAMPS_JETON.find((f) => f.cle === k)?.libelle ?? k;
@@ -220,7 +233,7 @@ function gabarit(id: string, genre: Genre, nom = '', deck = 'Universelles', cate
     // Bâtiment : les PV d'un bâtiment du jeu de même rareté.
     atk: pion ? 1 : null, pv: empereur ? 10 : pion ? 1 : categorie === 'Bâtiment' ? exportees.find((x) => x.categorie === 'Bâtiment' && x.rarete === (genre === 'recompense' ? 'Épique' : 'Commun'))?.pv ?? 1 : null,
     deplacement: empereur ? '1 H V D' : pion ? '1 H V' : null, portee: empereur ? '1 H V D' : pion ? '1 H V' : null,
-    effet: empereur ? 'Aucun effet.' : '', ambiance: '', lore: '', types: empereur ? ['Empereur'] : [], archetype: null, decks: genre !== 'jeton' && !empereur && FAVEURS.some((d) => d.nom === deck) ? [deck] : [],
+    effet: empereur ? 'Aucun effet.' : '', ambiance: '', lore: '', description_image: '', types: empereur ? ['Empereur'] : [], archetype: null, decks: genre !== 'jeton' && !empereur && FAVEURS.some((d) => d.nom === deck) ? [deck] : [],
     exemplaires: genre === 'carte' ? 3 : 0, statut: genre === 'jeton' ? '' : 'Nouvelle', note: '',
     _fichier: '', _famille: famille, _largeur: 1, _mots_cles: [], _nouvelle: true,
     ...(genre === 'jeton' ? { invoque_par: [], mots_cles: [], _jeton: true } : {}), ...(genre === 'recompense' ? { _recompense: true } : {}), ...(empereur ? { _empereur: true } : {}),
@@ -487,7 +500,7 @@ function champHtml(f: Champ, c: Carte): string {
     const options = [...new Set([...(f.options ?? []), texteDe(v)])].filter(Boolean);
     saisie = `<select id="${id}" data-champ="${f.cle}">${options.map((o) => `<option${o === v ? ' selected' : ''}>${echapper(o)}</option>`).join('')}</select>`;
   } else if (f.genre === 'long') {
-    saisie = `<textarea id="${id}" data-champ="${f.cle}" rows="${f.cle === 'effet' ? 5 : 3}"></textarea>`;
+    saisie = `<textarea id="${id}" data-champ="${f.cle}" rows="${f.cle === 'effet' || f.cle === 'description_image' ? 5 : 3}"></textarea>`;
   } else if (f.genre === 'faveurs') {
     const couts = (v ?? {}) as Couts;
     saisie = `<span class="faveurs">${FAVEURS.map((d) => `<label class="faveur deck-${d.famille}">${iconeRessource(d.famille as Deck)}<span>${d.court}</span><input data-champ="cout_faveurs" data-deck="${d.famille}" inputmode="numeric" value="${echapper(texteDe(couts[d.famille]))}" aria-label="Faveurs ${d.nom}"></label>`).join('')}</span>`;
@@ -498,9 +511,12 @@ function champHtml(f: Champ, c: Carte): string {
     const liste = f.cle === 'statut' ? 'statuts' : '';
     saisie = `<input id="${id}" data-champ="${f.cle}"${f.genre === 'nombre' ? ' inputmode="numeric"' : ''}${liste ? ` list="${liste}"` : ''} autocomplete="off">`;
   }
-  return `<div class="champ${f.large ? ' large' : ''}" data-cle="${f.cle}">
+  const section = f.section ? `<h3 class="section-fiche">${echapper(f.section)}</h3>` : '';
+  const prompt = f.cle === 'description_image' ? `<details class="prompt-complet"><summary>Prompt complet, tel que Claude le recevra</summary>
+      <pre id="prompt-complet"></pre><button type="button" class="bouton" data-action="copier-prompt">Copier le prompt complet</button></details>` : '';
+  return `${section}<div class="champ${f.large ? ' large' : ''}" data-cle="${f.cle}">
     <label class="etiquette" for="${id}">${f.libelle}</label>${saisie}
-    ${f.genre === 'mouvement' || f.cle === 'types' ? '<span class="lecture"></span>' : ''}<span class="avant"></span><span class="erreur"></span></div>`;
+    ${f.genre === 'mouvement' || f.cle === 'types' ? '<span class="lecture"></span>' : ''}<span class="avant"></span><span class="erreur"></span>${prompt}</div>`;
 }
 
 function listesDeSuggestions(): string {
@@ -574,6 +590,8 @@ function majFiche(): void {
     }
     if (lecture) { const l = mouvement(c[k]); lecture.textContent = l.erreur || c.categorie === 'Sort' || c.categorie === 'Bâtiment' ? '' : enClair(k, l.m); }
   }
+  const pre = document.getElementById('prompt-complet');
+  if (pre) pre.textContent = promptComplet(c);
   const nonEnregistre = json(c) !== json(e);
   const nbErreurs = Object.keys(erreurs).length;
   $('statut-fiche').textContent = nbErreurs ? `${nbErreurs} champ(s) à corriger avant d'enregistrer.`
@@ -582,6 +600,22 @@ function majFiche(): void {
       : changes.size ? `Enregistrée : ${changes.size} champ${changes.size > 1 ? 's' : ''} différent${changes.size > 1 ? 's' : ''} du jeu, à reporter.` : 'Identique à la carte du jeu.';
   ($('bouton-enregistrer') as HTMLButtonElement).disabled = !nonEnregistre || nbErreurs > 0 || enregistrement || etatBase !== 'ok';
   ($('bouton-annuler') as HTMLButtonElement).disabled = !nonEnregistre;
+}
+
+/** Consignes communes aux images (data/images-cartes.json), lues dans cartes.json. */
+interface ConsignesImages { style: string; a_eviter: string; formats: Record<string, string>; couleurs: Record<string, string> }
+let consignesImages: ConsignesImages | null = null;
+
+/** Le prompt d'image d'une carte : style commun, format de sa nature, couleur de sa divinité, puis sa description. */
+function promptComplet(c: Carte): string {
+  const k = consignesImages;
+  const description = String(c.description_image ?? '').trim() || '(description à écrire)';
+  if (!k) return description;
+  const nature = c._jeton ? 'Jeton' : c._empereur ? 'Empereur' : c.categorie;
+  const couleurs = c._jeton || c._empereur || c.deck === 'Universelles' || !(c.decks ?? []).length ? [c.deck] : c.decks;
+  const couleur = couleurs.map((d) => k.couleurs[d] ? `${d} : ${k.couleurs[d]}` : '').filter(Boolean).join(' ; ');
+  return [`Carte « ${c.nom} » (${nature}${c._jeton ? '' : `, ${c.rarete}`}, ${c.deck}).`, k.style, k.formats[nature] ?? '',
+    couleur ? `Couleurs de la divinité : ${couleur}.` : '', `À montrer : ${description}`, k.a_eviter].filter(Boolean).join('\n\n');
 }
 
 function erreursDe(c: Carte): Record<string, string> {
@@ -920,6 +954,9 @@ document.addEventListener('click', (ev) => {
     case 'fermer-creation': $('creation').hidden = true; creation = null; break;
     case 'onglet': montrerOnglet(el.dataset.ongletVers as Onglet); break;
     case 'hors-gabarit': filtres.horsGabarit = !filtres.horsGabarit; rendrePuces(); rendreGrille(); retenir(); break;
+    case 'copier-prompt':
+      if (brouillon) navigator.clipboard.writeText(promptComplet(brouillon)).then(() => notifier('Prompt copié.'), () => notifier('Copie refusée par le navigateur.'));
+      break;
     case 'copier-resume':
       navigator.clipboard.writeText(texteResume()).then(() => notifier('Résumé copié.'), () => notifier('Copie refusée par le navigateur.'));
       break;
@@ -1033,8 +1070,9 @@ async function demarrer(): Promise<void> {
   try {
     const r = await fetch('./cartes.json');
     if (!r.ok) throw new Error(`réponse ${r.status}`);
-    const donnees = await r.json() as { commit: string; genere_le: string; cartes: Carte[]; reportees?: Record<string, string>; decks_depart?: unknown[]; a_revoir?: Revoir };
+    const donnees = await r.json() as { commit: string; genere_le: string; cartes: Carte[]; reportees?: Record<string, string>; decks_depart?: unknown[]; a_revoir?: Revoir; images?: ConsignesImages };
     exportees = donnees.cartes;
+    consignesImages = donnees.images ?? null;
     reportees = donnees.reportees ?? {};
     revoir = donnees.a_revoir ?? revoir;
     decks = installerDecks({
