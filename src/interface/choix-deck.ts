@@ -14,7 +14,8 @@ import { deckDeListe, diviniteDuDeck, etatDeck } from '../moteur/decks-joueur.ts
 import type { ListeDeck } from '../moteur/decks-joueur.ts';
 import type { Deck, DeckConstruit } from '../moteur/types.ts';
 import { echapper } from './carte.ts';
-import { jetonPion, pileSvg } from './dessin.ts';
+import { jetonPion } from './dessin.ts';
+import { pileGabarit } from './gabarit-carte.ts';
 import { allerA } from './ecrans.ts';
 import { collectionChargee, manquesDepart, mesDecks, monDeck } from './ma-collection.ts';
 import { copierDepart, installerApercu, listeEnLecture, modifierDepuisPartie } from './mes-decks.ts';
@@ -119,7 +120,7 @@ export function selecteurDeck(o: { cle: string; actuel: ChoixDeck | null; desact
     return `<button type="button" class="choix-deck-pile${divinite === 'neutre' ? '' : ` deck-${divinite}`}${raison ? ' incomplet' : ''}${vu === choix ? ' vu' : ''}"
       data-action="${choisissable ? 'choisir-deck' : 'voir-deck'}" data-cle="${o.cle}" data-deck="${choix}" aria-pressed="${o.actuel === choix}"
       title="${echapper(`${info}${raison ? `\n\nCe deck ne peut pas être joué : ${raison}.` : ''}`)}">
-      <span class="choix-deck-dessin">${pileSvg(divinite, '', 5)}
+      <span class="choix-deck-dessin">${pileGabarit(divinite, '', 5)}
         ${divinite === 'neutre' ? '<span class="choix-deck-hasard" aria-hidden="true">?</span>' : ''}
         ${m ? `<span class="choix-deck-empereur" title="${echapper(`Empereur : ${m.nom}`)}">${jetonPion({ camp: 'ivoire', familles: ['neutre'], atk: m.atk, pv: m.pv, motsCles: m.motsCles, couronne: true })}</span>` : ''}
         ${o.actuel === choix ? '<span class="choix-deck-coche" aria-hidden="true">✓</span>' : ''}</span>
@@ -162,7 +163,7 @@ export function afficheDecks(cotes: [CoteAffiche, CoteAffiche], actif: 0 | 1, ac
     const detail = c.choix === ALEATOIRE ? 'Un des quatorze decks de départ' : raison ? `Grisé : ${raison}` : m ? `Empereur : ${m.nom}` : '';
     return `<button type="button" class="affiche-cote${l ? ` deck-${l.divinite}` : ''}${i === actif ? ' actif' : ''}" data-action="${action}" data-cote="${i}" aria-pressed="${i === actif}"
       title="${i === actif ? 'Choisissez ce deck ci-dessous.' : 'Cliquez pour choisir ce deck.'}">
-      <span class="affiche-pile">${pileSvg(l ? l.divinite : 'neutre', '', 3)}${c.choix === ALEATOIRE ? '<span class="choix-deck-hasard" aria-hidden="true">?</span>' : ''}</span>
+      <span class="affiche-pile">${pileGabarit(l ? l.divinite : 'neutre', '', 3)}${c.choix === ALEATOIRE ? '<span class="choix-deck-hasard" aria-hidden="true">?</span>' : ''}</span>
       <span class="affiche-texte">
         <span class="sur-titre">${echapper(c.titre)}</span>
         <span class="affiche-nom">${echapper(nom)}</span>

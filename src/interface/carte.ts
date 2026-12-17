@@ -11,10 +11,8 @@ import { REGLES_PAR_DEFAUT } from '../moteur/regles.ts';
 import { DECKS } from '../moteur/types.ts';
 import type { Deck, Modele, MotCle, Mouvement } from '../moteur/types.ts';
 import type { VuePion } from '../moteur/vue.ts';
-import {
-  cleFamilles, dosSvg, ENCRE, gemme, grille, iconeMotCle, installerDessins, lisereRarete, medaillonAttaque, medaillonVie, MOTS_CLES, OR_CLAIR, ornement,
-  PARCHEMIN, PARCHEMIN_CLAIR, PARCHEMIN_FONCE, pastille, piece, ROUGE, sceau, SEPIA, svg, VERT,
-} from './dessin.ts';
+import { grille, iconeMotCle, installerDessins, MOTS_CLES, PARCHEMIN_CLAIR, ROUGE, VERT } from './dessin.ts';
+import { dessinGabarit, dosGabarit, FOIL_PAR_DEFAUT, installerGabarit, motif, pastilleCarte, surcoucheGabarit } from './gabarit-carte.ts';
 import type { Famille } from './dessin.ts';
 
 export type { Famille } from './dessin.ts';
@@ -195,13 +193,13 @@ export function texteRegles(effet: string, _categorie = '', actifs: readonly Eta
     if (genre === 'passif' && mots.length && mots.every(estMotCle)) return `<p class="ligne mots-cles">${mots.map((m) => gras(echapper(m), '.')).join(' ')}</p>`;
     const propre = corps.charAt(0).toUpperCase() + corps.slice(1);
     const html = texteEnrichi(propre);
-    if (genre === 'passif') return `<p class="ligne passif">${pastille('passif')}${html}</p>`;
+    if (genre === 'passif') return `<p class="ligne passif">${pastilleCarte('passif')}${html}</p>`;
     if (genre === 'actif') {
       const e = actifs[rangActif++];
-      if (!e) return `<p class="ligne actif">${pastille('actif')}${html}</p>`;
+      if (!e) return `<p class="ligne actif">${pastilleCarte('actif')}${html}</p>`;
       const cliquable = e.etat === 'disponible' && e.action;
       const mention = e.etat === 'utilise' ? e.mention ?? 'déjà utilisé ce tour' : e.mention;
-      return `<p class="ligne actif etat-${e.etat}"${cliquable ? ` data-action="${e.action}" role="button" tabindex="0"${attributs(e.donnees)}` : ''}>${pastille('actif', e.etat === 'disponible' ? 'disponible' : 'utilise')}${html}`
+      return `<p class="ligne actif etat-${e.etat}"${cliquable ? ` data-action="${e.action}" role="button" tabindex="0"${attributs(e.donnees)}` : ''}>${pastilleCarte('actif', e.etat === 'disponible' ? 'disponible' : 'utilise')}${html}`
         + `${cliquable ? '<span class="bulle-activer">Activer</span>' : ''}${mention ? `<span class="mention">${echapper(mention)}</span>` : ''}</p>`;
     }
     return `<p class="ligne">${html}</p>`;
@@ -301,101 +299,18 @@ export interface OptionsCarte {
   actifs?: readonly EtatActif[];
   /** Amélioration d'un bâtiment posé : le niveau suivant de la bande devient cliquable, ou affiche pourquoi il ne l'est pas. */
   amelioration?: { etat: 'disponible' | 'refuse'; mention?: string; action?: string; donnees?: Record<string, string | number> };
+  /** Version de la carte (collection, Boutique) : foil, full art ou les deux ; normale par défaut. */
+  version?: VersionCarte;
+  /** Variante des reflets d'une carte foil (gabarit-carte.ts, VARIANTES_FOIL). */
+  foil?: string;
 }
 
-const TITRE = "font-family:'IM Fell English SC',serif;";
-const TEXTE = "font-family:'EB Garamond',serif;";
-const CHIFFRES_ROMAINS = ['', 'I', 'II', 'III'];
+/** Version d'une carte de la collection : foil (reflets irisés), full art (l'image couvre la carte), ou les deux. */
+export type VersionCarte = 'normale' | 'foil' | 'full_art' | 'full_art_foil';
 
-/** Cases marquées d'une grille 7 × 7 et flèches des directions qui continuent au-delà. */
-function motif(m: Mouvement): { marquee: (dx: number, dy: number) => boolean; fleches: readonly (readonly [number, number])[]; nombre: string } {
-  const cases = new Set<string>();
-  if (m.saut) for (const [dx, dy] of m.directions) cases.add(`${dx},${dy}`);
-  else for (const [dx, dy] of m.directions) for (let i = m.min ?? 1; i <= Math.min(m.cases, 3); i++) cases.add(`${dx * i},${dy * i}`);
-  // Distance « de 2 à 4 » : les cases trop proches restent vides, et le nombre s'écrit « 2-4 ».
-  const nombre = m.saut ? 'L' : m.min && m.min > 1 ? `${m.min}-${m.cases}` : String(m.cases);
-  return { marquee: (dx, dy) => cases.has(`${dx},${dy}`), fleches: !m.saut && m.cases > 3 ? m.directions : [], nombre };
-}
-
-function illustration(trace: string, cle: string, motifFond: string): string {
-  return `<path d="${trace}" fill="url(#e-illus-${cle})"/><path d="${trace}" fill="url(#${motifFond})"/><path d="${trace}" fill="none" stroke="${ENCRE}" stroke-width="1.6"/>`;
-}
-
-/** Bande des niveaux d'un bâtiment : Niv. I de base, II et III avec leur coût ; le niveau actuel est encadré. */
-function bandeNiveaux(f: Fiche, o: OptionsCarte): string {
-  const couts = f.coutAmelioration!;
-  let s = `<rect x="24" y="186" width="272" height="54" fill="${PARCHEMIN_FONCE}" opacity=".7"/><path d="M24 240 V186 H296" fill="none" stroke="#8a744c"/><path d="M24 240 H296 V186" fill="none" stroke="#f3ead3"/>`;
-  for (let i = 0; i < 3; i++) {
-    const cx = 69 + i * 91, niveau = i + 1, actuel = f.niveau === niveau, suivant = f.niveau !== undefined && niveau === f.niveau + 1, passe = f.niveau !== undefined && niveau < f.niveau;
-    let g = '';
-    if (actuel) g += `<rect x="${cx - 40}" y="189" width="80" height="48" rx="4" fill="${SEPIA}" fill-opacity=".14" stroke="${SEPIA}" stroke-width="1"/>`;
-    const am = suivant ? o.amelioration : undefined;
-    if (am?.etat === 'disponible') g += `<rect class="cadre-niveau" x="${cx - 40}" y="189" width="80" height="48" rx="4" fill="#c9a14a" fill-opacity="0" stroke="#b08a3a" stroke-opacity="0" stroke-width="1.2"/><circle class="halo" cx="${cx}" cy="224" r="19" fill="url(#e-halo)"/><circle cx="${cx}" cy="224" r="12.5" fill="none" stroke="#c9a14a" stroke-width="1.6"/>`;
-    g += `<text x="${cx}" y="206" text-anchor="middle" style="${TITRE}font-size:15px;fill:${passe ? '#8a744c' : ENCRE}">Niv. ${CHIFFRES_ROMAINS[niveau]}</text>`;
-    g += niveau === 1 ? `<text x="${cx}" y="228" text-anchor="middle" style="${TEXTE}font-style:italic;font-size:12px;fill:#5a4630">de base</text>` : piece(cx, 224, 9, couts[niveau as 2 | 3]);
-    if (i < 2) g += `<path d="M${cx + 40} 207 l6 6 -6 6" fill="none" stroke="${SEPIA}" stroke-width="1.2"/>`;
-    if (am?.etat === 'disponible' && am.action) {
-      g += `<g class="bulle-ameliorer"><rect x="${cx - 42}" y="162" width="84" height="20" rx="3" fill="${ENCRE}"/><text x="${cx}" y="176" text-anchor="middle" style="${TEXTE}font-size:12px;fill:${OR_CLAIR}">Améliorer</text></g>`;
-      s += `<g class="niveau ameliorable" data-action="${am.action}" role="button" tabindex="0"${attributs(am.donnees)}>${g}</g>`;
-    } else if (am?.mention) s += `<g class="niveau refuse" data-info="${echapper(am.mention)}">${g}</g>`;
-    else s += `<g class="niveau">${g}</g>`;
-  }
-  return s;
-}
-
-function dessinCarte(f: Fiche, o: OptionsCarte): string {
-  const familles = famillesCadre(f), cle = cleFamilles(familles), premiere = familles[0]!;
-  let s = `<rect width="320" height="448" rx="15" fill="url(#e-cadre-${cle})"/><rect x="3.5" y="3.5" width="313" height="441" rx="12" fill="none" stroke="#fff" stroke-opacity=".15"/>`;
-  s += `<rect x="10" y="10" width="300" height="428" rx="6" fill="${PARCHEMIN}"/><rect x="10" y="10" width="300" height="428" rx="6" fill="url(#e-vig)"/>`;
-  s += `<rect x="15" y="15" width="290" height="418" fill="none" stroke="${SEPIA}" stroke-width=".9"/><rect x="18.5" y="18.5" width="283" height="411" fill="none" stroke="${SEPIA}" stroke-width=".4"/>`
-    + ornement(15, 15, 1, 1, SEPIA) + ornement(305, 15, -1, 1, SEPIA) + ornement(15, 433, 1, -1, SEPIA) + ornement(305, 433, -1, -1, SEPIA);
-  s += `<path d="M64 22 H268 L280 35 L268 48 H64 L52 35Z" fill="url(#e-cartouche-${cle})" stroke="${ENCRE}" stroke-width="1.2"/><path d="M67 25 H266 L275 35 L266 45 H67 L58 35Z" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".6"/>`;
-  s += gemme(282, 60, f.rarete);
-  const blesse = f.pvMax !== undefined && typeof f.pv === 'number' && f.pv < f.pvMax;
-  const vie = f.pv !== null ? `<g data-info="Points de vie${f.pvMax !== undefined ? ` (maximum ${f.pvMax})` : ''} : à 0, ${f.categorie === 'Bâtiment' ? 'le bâtiment est détruit' : 'le pion est éliminé'}.">${medaillonVie(286, 425, 19.5, echapper(String(f.pv)), blesse ? '#e8b4a8' : undefined)}</g>` : '';
-  if (f.categorie === 'Sort') {
-    s += illustration('M24 230 V128 Q24 74 160 74 Q296 74 296 128 V230Z', cle, `e-hachures-${premiere}`)
-      + `<path d="M120 238 h80" stroke="${SEPIA}" stroke-width=".6"/><path d="M160 234 l4 4 -4 4 -4 -4z" fill="${SEPIA}"/>`;
-  } else if (f.deplacement && f.portee) {
-    const dep = motif(f.deplacement), por = motif(f.portee);
-    s += illustration('M24 74 H296 V190 H24Z', cle, `e-hachures-${premiere}`);
-    s += `<rect x="24" y="196" width="272" height="100" fill="${PARCHEMIN_FONCE}" opacity=".7"/><path d="M24 296 V196 H296" fill="none" stroke="#8a744c"/><path d="M24 296 H296 V196" fill="none" stroke="#f3ead3"/><line x1="160" y1="203" x2="160" y2="290" stroke="${SEPIA}" stroke-width=".5"/>`;
-    s += `<text x="92" y="207" text-anchor="middle" style="${TITRE}font-size:11.5px;letter-spacing:.8px;fill:#4a3826">Déplacement <tspan style="${TEXTE}font-weight:700;font-size:14px;fill:${VERT}">${dep.nombre}</tspan></text><text x="228" y="207" text-anchor="middle" style="${TITRE}font-size:11.5px;letter-spacing:.8px;fill:#4a3826">Portée <tspan style="${TEXTE}font-weight:700;font-size:14px;fill:${ROUGE}">${por.nombre}</tspan></text>`;
-    s += `<g data-info="Déplacement : ${notation(f.deplacement)} (H V = horizontal et vertical, D = diagonale, L = saut du cavalier).">${grille(57, 219, 10, dep.marquee, VERT, dep.fleches)}</g><g data-info="Portée : ${notation(f.portee)} (${f.portee?.saut ? 'saut du cavalier, par-dessus les pions' : "la ligne de tir s'arrête au premier pion"}).">${grille(193, 219, 10, por.marquee, ROUGE, por.fleches)}</g>`;
-    const couleurAtk = f.ecartAtk ? (f.ecartAtk > 0 ? OR_CLAIR : '#c9a196') : undefined;
-    s += `<g data-info="Attaque : dégâts infligés par chaque attaque.">${medaillonAttaque(34, 425, 19.5, echapper(String(f.atk)), true, couleurAtk)}</g>${vie}`;
-  } else {
-    s += illustration('M24 74 H296 V178 H24Z', cle, `e-pierres-${premiere}`) + (f.coutAmelioration ? bandeNiveaux(f, o) : '') + vie;
-  }
-  // Colonne des coûts : un sceau tous les 36, et 20 de plus sous un coût changé (l'ancienne valeur barrée).
-  let y = 32;
-  const reel = f.coutReel;
-  for (const d of DECKS) {
-    const n = f.coutFaveurs[d];
-    const r = reel && typeof n !== 'string' ? reel.faveurs[d] ?? (n === undefined ? undefined : 0) : undefined;
-    if (r !== undefined && r !== (n ?? 0)) {
-      const avant = typeof n === 'number' ? n : 0;
-      s += `<g data-info="Coût changé : ${r} faveur${r === 1 ? '' : 's'} ${NOMS_DECKS[d]} au lieu de ${avant}.">${sceau(30, y, 16, d, r)}${coutChange(y, avant, r < avant)}</g>`;
-      y += 56;
-    } else if (n !== undefined) { s += `<g data-info="${n} faveur${n === 1 ? '' : 's'} ${NOMS_DECKS[d]}.">${sceau(30, y, 16, d, n)}</g>`; y += 36; }
-  }
-  if (reel && reel.dollars !== f.coutDollars) {
-    s += `<g data-info="Coût changé : ${reel.dollars} PO au lieu de ${f.coutDollars}.">${piece(30, y, 16, reel.dollars)}${coutChange(y, f.coutDollars, reel.dollars < f.coutDollars)}</g>`;
-  } else if (f.coutDollars) s += `<g data-info="${f.coutDollars} PO (Pièces d'Or).">${piece(30, y, 16, f.coutDollars)}</g>`;
-  s += lisereRarete(f.rarete);
-  return svg('0 0 320 448', s, 'dessin-carte');
-}
-
-/**
- * Marque d'un coût changé : un anneau autour du sceau (vert s'il baisse, rouge s'il monte) et, dessous, l'ancienne
- * valeur barrée sur une pastille de parchemin.
- */
-function coutChange(y: number, avant: number, baisse: boolean): string {
-  const teinte = baisse ? VERT : ROUGE;
-  return `<circle cx="30" cy="${y}" r="18.5" fill="none" stroke="${teinte}" stroke-width="2.4"/>`
-    + `<rect x="16" y="${y + 20}" width="28" height="19" rx="6" fill="${PARCHEMIN_CLAIR}" stroke="${teinte}" stroke-width="1.4"/>`
-    + `<text x="30" y="${y + 35}" text-anchor="middle" style="${TEXTE}font-weight:700;font-size:16px;font-feature-settings:'lnum';fill:#2b1f14">${avant}</text>`
-    + `<line x1="20" y1="${y + 35}" x2="40" y2="${y + 24}" stroke="${teinte}" stroke-width="2" stroke-linecap="round"/>`;
+/** Le dessin d'une carte (gabarit de la charte de décembre 2026, gabarit-carte.ts). */
+function dessinCarte(f: Fiche, o: OptionsCarte, fullArt: boolean): string {
+  return dessinGabarit({ ...f, familles: famillesCadre(f), ambiance: !!(f.ambiance ?? '').trim() }, fullArt, o.amelioration);
 }
 
 /** Tailles déjà ajustées (en unités de la maquette), par nom et par texte : évite de remesurer à chaque rendu. */
@@ -405,21 +320,48 @@ const taillesAmbiances = new Map<string, number>();
 const cleTexte = (f: Fiche, html: string) => `${classeSimple(f.categorie)}|${html.replace(/<svg.*?<\/svg>/g, '').replace(/<[^>]+>/g, '')}`;
 
 /** Une carte complète, dessinée dans un repère de 320 × 448 : elle garde ses proportions à n'importe quelle taille. */
+/**
+ * Reflets des cartes : la position du pointeur sur la carte survolée, en variables CSS (--px, --py de 0 à 1 ; --mx,
+ * --my en %), que le reflet, la lueur et les versions foil suivent. Un seul écouteur pour toute la page.
+ */
+let refletsInstalles = false;
+function installerReflets(): void {
+  if (refletsInstalles || typeof document === 'undefined') return;
+  refletsInstalles = true;
+  document.addEventListener('pointermove', (e) => {
+    const carte = (e.target as Element | null)?.closest?.('.carte-jeu') as HTMLElement | null;
+    if (!carte) return;
+    const r = carte.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    carte.style.setProperty('--px', px.toFixed(3));
+    carte.style.setProperty('--py', py.toFixed(3));
+    carte.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+    carte.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+  }, { passive: true });
+}
+
 export function carteHtml(f: Fiche, o: OptionsCarte = {}): string {
   installerDessins();
+  installerGabarit();
+  installerReflets();
   const categorie = f.categorie === 'Sort' ? 'sort' : f.categorie === 'Bâtiment' ? 'batiment' : 'pion';
   const ambiance = (f.ambiance ?? '').trim();
-  const classes = ['carte-jeu', `deck-${f.famille}`, `rarete-${classeSimple(f.rarete)}`, `categorie-${classeSimple(f.categorie)}`, `gabarit-${categorie}`, ...(ambiance ? ['avec-ambiance'] : []), ...(o.classes ?? [])];
+  const version = o.version ?? 'normale', fullArt = version === 'full_art' || version === 'full_art_foil';
+  const foil = version === 'foil' || version === 'full_art_foil' ? o.foil ?? FOIL_PAR_DEFAUT : null;
+  const classes = ['carte-jeu', `deck-${f.famille}`, `rarete-${classeSimple(f.rarete)}`, `categorie-${classeSimple(f.categorie)}`, `gabarit-${categorie}`,
+    ...(ambiance ? ['avec-ambiance'] : []), ...(fullArt ? ['full-art'] : []), ...(foil ? [`holo-${foil}`] : []), ...(o.classes ?? [])];
   const action = o.action ? ` data-action="${o.action}" role="button" tabindex="0"` : '';
   const style = o.largeur ? ` style="--l:${o.largeur}"` : '';
   const types = f.types.filter((t) => t !== f.categorie);
   const type = [f.categorie, types.join(', '), f.largeur > 1 ? `${f.largeur} cases` : ''].filter(Boolean).join(' · ');
   const texte = texteRegles(f.effet, f.categorie, o.actifs);
-  // La zone du texte d'un sort est plus courte quand la carte a un texte d'ambiance : la taille retenue en dépend.
+  // La zone du texte est plus courte quand la carte a un texte d'ambiance : la taille retenue en dépend.
   const cle = cleTexte(f, texte) + (ambiance ? '|ambiance' : '');
   const tNom = taillesNoms.get(f.nom), tTexte = taillesTextes.get(cle), tAmbiance = taillesAmbiances.get(`${categorie}|${ambiance}`);
+  const donnees = { ...f, familles: famillesCadre(f), ambiance: !!ambiance };
   return `<div class="${classes.join(' ')}"${action}${attributs(o.donnees)}${style}${o.titre ? ` title="${echapper(o.titre)}"` : ''}>
-    ${dessinCarte(f, o)}<span class="grain"></span>
+    ${dessinCarte(f, o, fullArt)}${surcoucheGabarit(donnees, fullArt, foil)}
     <span class="nom"${tNom ? ` style="--taille:${tNom}" data-ajuste="1"` : ''}><span>${echapper(f.nom)}</span></span>
     <span class="type">${echapper(type)}</span>
     <span class="texte"${tTexte ? ` style="--taille:${tTexte}" data-ajuste="1"` : ''} data-cle="${echapper(cle)}"><span class="lignes">${texte}</span></span>${ambiance ? `
@@ -437,12 +379,16 @@ export const COUT_FILTRE_MAX = 7;
 export const TAILLE_MIN_NOM = 12;
 export const TAILLE_MIN_TEXTE = 11.5;
 /** Texte d'ambiance : taille de départ, et taille sous laquelle il est signalé comme trop long. */
-export const TAILLE_AMBIANCE = 13;
+export const TAILLE_AMBIANCE = 12;
+/** Tailles de départ du nom et du texte (charte de décembre 2026, hiérarchie de da.json). */
+export const TAILLE_NOM = 31;
+export const TAILLE_TEXTE = 16;
+export const TAILLE_TEXTE_SORT = 19.5;
 export const TAILLE_MIN_AMBIANCE = 10;
 
 /**
- * Réduit le nom et le texte des cartes qui débordent jusqu'à ce qu'ils tiennent : le nom de 18 à 12, le texte de 14
- * (15 pour un sort) à 11,5 comme sur les maquettes, puis plus bas si la carte ne tient toujours pas (elle porte alors
+ * Réduit le nom et le texte des cartes qui débordent jusqu'à ce qu'ils tiennent : le nom de 31 à 12, le texte de 16
+ * (19,5 pour un sort) à 11,5, puis plus bas si la carte ne tient toujours pas (elle porte alors
  * data-serre). À appeler une fois les cartes dans la page.
  */
 export function ajusterTextes(racine: ParentNode): void {
@@ -450,7 +396,7 @@ export function ajusterTextes(racine: ParentNode): void {
   for (const nom of racine.querySelectorAll<HTMLElement>('.carte-jeu .nom:not([data-ajuste])')) {
     const interieur = nom.firstElementChild as HTMLElement | null;
     if (!interieur || !nom.clientWidth) continue;
-    let taille = 18;
+    let taille = TAILLE_NOM;
     nom.style.setProperty('--taille', String(taille));
     while (interieur.offsetWidth > nom.clientWidth && taille > 8) nom.style.setProperty('--taille', String(taille -= 0.5));
     nom.dataset.ajuste = '1';
@@ -461,7 +407,7 @@ export function ajusterTextes(racine: ParentNode): void {
     const interieur = t.firstElementChild as HTMLElement | null;
     if (!interieur || !t.clientHeight) continue;
     // Le texte part d'une taille confortable et ne se réduit que s'il ne tient pas dans son cadre.
-    let taille = t.closest('.gabarit-sort') ? 21 : 19;
+    let taille = t.closest('.gabarit-sort') ? TAILLE_TEXTE_SORT : TAILLE_TEXTE;
     t.style.setProperty('--taille', String(taille));
     while (interieur.offsetHeight > t.clientHeight + 0.5 && taille > 7) t.style.setProperty('--taille', String(taille -= 0.5));
     t.dataset.ajuste = '1';
@@ -483,11 +429,12 @@ export function ajusterTextes(racine: ParentNode): void {
 /** Dos de carte : celui d'un deck (pioche, main adverse) ou, sans deck connu, celui des universelles. */
 export function dosHtml(famille: Famille | null, o: { largeur?: string; classes?: string[] } = {}): string {
   installerDessins();
+  installerGabarit();
   const style = o.largeur ? ` style="--l:${o.largeur}"` : '';
   const f = famille ?? 'universelles';
-  // Le dos « neutre » est celui du joueur, sans couleur de divinité (deck et main de l'adversaire, étape 7).
+  // Le dos « neutre » est celui du jeu, sans couleur de divinité (deck et main de l'adversaire, étape 7).
   const nom = f === 'neutre' ? 'Game card' : f === 'universelles' ? 'Universelles' : NOMS_DECKS[f];
-  return `<div class="dos-carte deck-${f} ${(o.classes ?? []).join(' ')}"${style}>${dosSvg(f, nom)}<span class="grain"></span></div>`;
+  return `<div class="dos-carte deck-${f} ${(o.classes ?? []).join(' ')}"${style}>${dosGabarit(f, nom)}</div>`;
 }
 
 /** Icône d'un mot-clé avec son infobulle (légendes, filtres de la bibliothèque). */

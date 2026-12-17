@@ -1,0 +1,72 @@
+/* Onglet « Jetons » : les pions et les bâtiments décidés ensemble (décembre 2026). */
+.jt-scene{background:#191817;background-image:repeating-linear-gradient(135deg,#2C2925 0 1px,transparent 1px 9px);border-radius:12px;padding:26px 20px 22px;display:flex;flex-wrap:wrap;gap:30px 40px;justify-content:center;align-items:flex-start;margin:4px 0 10px}
+.jt-scene figure{margin:0;text-align:center;display:flex;flex-direction:column;align-items:center}
+.jt-scene figcaption{margin-top:12px;font:600 11px 'Barlow Semi Condensed',sans-serif;letter-spacing:1.3px;text-transform:uppercase;color:#a8987c;max-width:170px;line-height:1.35}
+.jt-scene figcaption b{display:block;font:400 16px 'IM Fell English SC',serif;letter-spacing:0;text-transform:none;color:#EEE7DA;margin-bottom:2px}
+.jt-regle{margin:0 0 14px;font-size:17px;line-height:1.45;max-width:760px}
+
+/* Le pion : l'image de la carte dans un cercle, un seul trait du métal de rareté, la tranche du joueur. */
+.jt-p{--t:150px;width:var(--t);height:var(--t);position:relative;flex:none}
+.jt-p>i,.jt-p>.jt-im{position:absolute;border-radius:50%}
+.jt-p .jt-so{inset:2%}
+.jt-p.bas .jt-so{transform:translateY(calc(var(--t)*.07));background:#FAF7EF}
+.jt-p.haut .jt-so{transform:translateY(calc(var(--t)*-.1));background:#000}
+.jt-p .jt-tr{inset:2%;background:conic-gradient(from 210deg,var(--m1),var(--m2),var(--m3),var(--m4),var(--m5),var(--m1))}
+.jt-p .jt-im{inset:4.5%;overflow:hidden;background:var(--d)}
+.jt-p .jt-im>div{position:absolute;width:190%;left:-62%;top:-4%}
+.jt-b .jt-im>div{left:-45%;top:-6%}
+.jt-p .jt-im .carte-jeu,.jt-p .jt-im .carte-jeu:hover{transform:none!important}
+.jt-p .jt-im .nom,.jt-p .jt-im .type,.jt-p .jt-im .texte,.jt-p .jt-im .ambiance,.jt-p .jt-im .reflet,.jt-p .jt-im .lueur,.jt-p .jt-im .m-degrade{display:none!important}
+.jt-p .jt-mc{position:absolute;transform:translate(-50%,-50%)}
+.jt-p .jt-mc svg{width:100%;height:100%;display:block;filter:drop-shadow(1px 0 0 #0D0B0A) drop-shadow(-1px 0 0 #0D0B0A) drop-shadow(0 1px 0 #0D0B0A) drop-shadow(0 -1px 0 #0D0B0A) drop-shadow(0 2px 3px #0D0B0A)}
+.jt-p .jt-n{position:absolute;top:50%;width:26%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);display:grid;place-items:center;font:600 calc(var(--t)*.17)/1 'Barlow Semi Condensed',sans-serif;font-style:normal;background:#191817;box-shadow:0 0 0 1.5px #3B3731,0 2px 4px rgba(0,0,0,.5)}
+.jt-p .jt-atk{left:2%;color:#EEE7DA}.jt-p .jt-pv{left:98%;color:#E89186}
+
+/* Le bâtiment : une plaque, de la forme de sa niche. */
+.jt-b{--h:calc(var(--t)*.68);height:var(--h)}
+.jt-b>i,.jt-b>.jt-im{border-radius:16% / 24%}
+.jt-b.bas .jt-so{transform:translateY(calc(var(--h)*.07))}
+.jt-b.haut .jt-so{transform:translateY(calc(var(--h)*-.1))}
+.jt-b .jt-im{inset:calc(var(--t)*.045)}
+.jt-b .jt-pv{left:100%;width:calc(var(--t)*.26);font-size:calc(var(--t)*.16)}
+.jt-b .jt-niv{position:absolute;left:50%;top:calc(var(--h)*.02);transform:translate(-50%,-50%);display:flex;gap:calc(var(--t)*.035)}
+.jt-b.haut .jt-niv{top:auto;bottom:calc(var(--h)*.02);transform:translate(-50%,50%)}
+.jt-b .jt-niv i{width:calc(var(--t)*.12);aspect-ratio:1;transform:rotate(45deg);background:#191817;box-shadow:0 0 0 1.5px var(--m3)}
+.jt-b .jt-niv i.on{background:linear-gradient(135deg,var(--m1),var(--m3))}
+
+/* Le plateau : la table d'encre. */
+.jt-plateau-cadre{background:#F2EEE5;border-radius:12px;padding:30px 0 6px;overflow-x:auto}
+.jt-plat{--c:min(78px,calc((100vw - 110px) / 8.4));display:grid;gap:5px;justify-content:center;padding:calc(var(--c)*.16);border-radius:10px;background:#191817;border:1px solid #D3A96A;width:max-content;margin:0 auto}
+@media(min-width:901px){.jt-plat{--c:min(78px,calc((100vw - 380px) / 8.7))}}
+.jt-plat .rang{display:grid;grid-template-columns:repeat(8,var(--c));gap:3px}
+.jt-plat .niche{height:calc(var(--c)*.74);border-radius:5px;background:#191817;box-shadow:inset 0 0 0 1px #927640;display:grid;place-items:center}
+.jt-plat .case{height:var(--c);border-radius:4px;display:grid;place-items:center;background:#2C2925;box-shadow:inset 0 0 0 1px #3B3731}
+.jt-plat .case.dep{background-image:repeating-linear-gradient(135deg,rgba(211,169,106,.09) 0 1px,transparent 1px 6px)}
+.jt-plat .sep{height:0;border-top:1.4px dashed #D3A96A;margin:1px 0}
+.jt-plat .jt-p{--t:calc(var(--c)*.92)}
+.jt-plat .jt-b{--t:calc(var(--c)*.92)}
+@media(max-width:600px){.jt-scene{gap:24px 26px;padding:20px 12px}.jt-scene .jt-p:not(.jt-b){--t:118px}}
+
+/* Les noms : au survol, ou tous d'un coup (bouton ou Maj maintenue). Seulement sur un plateau. */
+.jt-nom{display:none}
+.jt-avec-noms .jt-p:hover{z-index:4}
+.jt-avec-noms .jt-p:hover>.jt-nom,.jt-noms-tous .jt-avec-noms .jt-nom{display:block;position:absolute;left:50%;bottom:104%;transform:translateX(-50%);background:#191817;border:1px solid #D3A96A;border-radius:6px;padding:4px 9px;font:400 15px/1 'IM Fell English SC',serif;color:#FAF7EF;white-space:nowrap;z-index:6;box-shadow:0 3px 8px rgba(0,0,0,.6);pointer-events:none}
+.jt-avec-noms .jt-nom::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#D3A96A}
+.jt-noms-tous .jt-avec-noms .jt-p:not(:hover)>.jt-nom{font-size:12px;padding:3px 6px;bottom:96%}
+.jt-avec-noms .jt-p:hover{outline:2px solid #D3A96A;outline-offset:2px;border-radius:50%}
+.jt-avec-noms .jt-b:hover{border-radius:16% / 24%}
+.jt-patch{display:grid;grid-template-columns:repeat(5,78px);grid-auto-rows:78px;gap:3px;padding:9px;padding-top:30px;border:1px solid #D3A96A;border-radius:8px;background:#191817}
+.jt-patch>i{display:grid;place-items:center;border-radius:4px;background:#2C2925;box-shadow:inset 0 0 0 1px #3B3731}
+.jt-scene .jt-patch .jt-p{--t:72px}
+@media(max-width:600px){.jt-patch{grid-template-columns:repeat(5,52px);grid-auto-rows:52px}.jt-scene .jt-patch .jt-p{--t:48px}}
+#jt-tous[aria-pressed=true]{background:#191817;border-color:#191817;color:#FAF7EF}
+
+/* L'Empereur : un écu. */
+.jt-e>.jt-so,.jt-e>.jt-tr,.jt-e>.jt-im{border-radius:0;clip-path:polygon(0 0,100% 0,100% 48%,93% 70%,76% 87%,50% 100%,24% 87%,7% 70%,0 48%)}
+.jt-e>.jt-im{inset:6%}
+.jt-e .jt-cour{position:absolute;left:50%;top:42%;width:62%;transform:translate(-50%,-50%)}
+.jt-e .jt-cour svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(1px 0 0 #0D0B0A) drop-shadow(-1px 0 0 #0D0B0A) drop-shadow(0 1px 0 #0D0B0A) drop-shadow(0 -1px 0 #0D0B0A) drop-shadow(0 2px 3px #0D0B0A)}
+.jt-e .jt-marque{position:absolute;left:50%;top:78%;width:24%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.jt-e .jt-marque svg{display:block;width:100%;height:100%}
+.jt-avec-noms .jt-e:hover{border-radius:0}
+.jt-e>.jt-im>div{width:230%;left:-80%;top:-12%}

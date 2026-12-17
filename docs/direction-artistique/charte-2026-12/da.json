@@ -1,0 +1,598 @@
+{
+ "cartes": [
+  {
+   "nom": "Encre",
+   "hex": "#191817",
+   "role": "Colonne de gauche, fond des dos"
+  },
+  {
+   "nom": "Hachures",
+   "hex": "#2C2925",
+   "role": "Fins traits en biais de la colonne et des dos"
+  },
+  {
+   "nom": "Noir de fumée",
+   "hex": "#0D0B0A",
+   "role": "Ombre des rubans de l'image"
+  },
+  {
+   "nom": "Papier",
+   "hex": "#FAF7EF",
+   "role": "Panneau des grilles et du texte, nom sur l'image"
+  },
+  {
+   "nom": "Cases",
+   "hex": "#E6DDCC",
+   "role": "Cases vides des grilles, niveaux de bâtiment"
+  },
+  {
+   "nom": "Encre du texte",
+   "hex": "#211E1A",
+   "role": "Texte de règles, déplacement, chiffres des grilles"
+  },
+  {
+   "nom": "Bordeaux",
+   "hex": "#7F3430",
+   "role": "Portée, mots-clés"
+  },
+  {
+   "nom": "Bronze",
+   "hex": "#927640",
+   "role": "Mention « Chronique » et filets du dos de carte"
+  },
+  {
+   "nom": "Mention",
+   "hex": "#6D645A",
+   "role": "Mentions, texte d'ambiance"
+  },
+  {
+   "nom": "Crème de nuit",
+   "hex": "#EEE7DA",
+   "role": "ATK, texte des cartes full art"
+  },
+  {
+   "nom": "Or",
+   "hex": "#D3A96A",
+   "role": "Libellés des full art, filets du dos"
+  },
+  {
+   "nom": "Sable doré",
+   "hex": "#F6D49B",
+   "role": "Pièce des PO, mots-clés des full art"
+  },
+  {
+   "nom": "Rose",
+   "hex": "#E89186",
+   "role": "PV"
+  },
+  {
+   "nom": "Laiton du logo",
+   "hex": "#9A7A3E",
+   "role": "Cadre des dos"
+  }
+ ],
+ "decks": [
+  {
+   "nom": "Khim Tay",
+   "id": "khim_tay",
+   "camaieu": [
+    {
+     "role": "Fond",
+     "hex": "#2A2030"
+    },
+    {
+     "role": "Ombre",
+     "hex": "#4A3557"
+    },
+    {
+     "role": "Milieu",
+     "hex": "#7C5A8C"
+    },
+    {
+     "role": "Lumière",
+     "hex": "#C7A6C9"
+    }
+   ]
+  },
+  {
+   "nom": "Héra",
+   "id": "hera",
+   "camaieu": [
+    {
+     "role": "Fond",
+     "hex": "#2C1814"
+    },
+    {
+     "role": "Ombre",
+     "hex": "#5A241B"
+    },
+    {
+     "role": "Milieu",
+     "hex": "#9A4430"
+    },
+    {
+     "role": "Lumière",
+     "hex": "#E0A06E"
+    }
+   ]
+  },
+  {
+   "nom": "Filitus",
+   "id": "filitus",
+   "camaieu": [
+    {
+     "role": "Fond",
+     "hex": "#22261A"
+    },
+    {
+     "role": "Ombre",
+     "hex": "#3E4624"
+    },
+    {
+     "role": "Milieu",
+     "hex": "#6F7A3A"
+    },
+    {
+     "role": "Lumière",
+     "hex": "#C8C27A"
+    }
+   ]
+  },
+  {
+   "nom": "Renanda",
+   "id": "renanda",
+   "camaieu": [
+    {
+     "role": "Fond",
+     "hex": "#172625"
+    },
+    {
+     "role": "Ombre",
+     "hex": "#2A4744"
+    },
+    {
+     "role": "Milieu",
+     "hex": "#4F7F78"
+    },
+    {
+     "role": "Lumière",
+     "hex": "#A9CDB8"
+    }
+   ]
+  },
+  {
+   "nom": "Universelles",
+   "id": "universelles",
+   "camaieu": [
+    {
+     "role": "Fond",
+     "hex": "#2A2019"
+    },
+    {
+     "role": "Ombre",
+     "hex": "#4D3522"
+    },
+    {
+     "role": "Milieu",
+     "hex": "#8A5F33"
+    },
+    {
+     "role": "Lumière",
+     "hex": "#D6A65E"
+    }
+   ]
+  }
+ ],
+ "dosEssai": [
+  {
+   "nom": "Jaune orangé",
+   "id": "jaune_orange",
+   "camaieu": [
+    {
+     "role": "Fond",
+     "hex": "#2C2010"
+    },
+    {
+     "role": "Ombre",
+     "hex": "#5E3F12"
+    },
+    {
+     "role": "Milieu",
+     "hex": "#B07A22"
+    },
+    {
+     "role": "Lumière",
+     "hex": "#F0C870"
+    }
+   ]
+  },
+  {
+   "nom": "Rose",
+   "id": "rose",
+   "camaieu": [
+    {
+     "role": "Fond",
+     "hex": "#2C1A20"
+    },
+    {
+     "role": "Ombre",
+     "hex": "#5A2C3C"
+    },
+    {
+     "role": "Milieu",
+     "hex": "#A85A74"
+    },
+    {
+     "role": "Lumière",
+     "hex": "#EAB0C0"
+    }
+   ]
+  },
+  {
+   "nom": "Gris foncé",
+   "id": "gris_fonce",
+   "camaieu": [
+    {
+     "role": "Fond",
+     "hex": "#1B1A19"
+    },
+    {
+     "role": "Ombre",
+     "hex": "#353331"
+    },
+    {
+     "role": "Milieu",
+     "hex": "#5A5754"
+    },
+    {
+     "role": "Lumière",
+     "hex": "#AAA59D"
+    }
+   ]
+  },
+  {
+   "nom": "Gris clair",
+   "id": "gris_clair",
+   "camaieu": [
+    {
+     "role": "Fond",
+     "hex": "#4A4844"
+    },
+    {
+     "role": "Ombre",
+     "hex": "#6E6B65"
+    },
+    {
+     "role": "Milieu",
+     "hex": "#A6A198"
+    },
+    {
+     "role": "Lumière",
+     "hex": "#ECE7DC"
+    }
+   ]
+  }
+ ],
+ "metaux": [
+  {
+   "nom": "Fer",
+   "id": "fer",
+   "rarete": "Commune",
+   "stops": [
+    "#DAD5CB",
+    "#77726A",
+    "#BCB7AD",
+    "#5E5A54",
+    "#D0CBC1"
+   ],
+   "plat": "#9C978E"
+  },
+  {
+   "nom": "Cuivre",
+   "id": "cuivre",
+   "rarete": "Rare",
+   "stops": [
+    "#F3AE88",
+    "#93452A",
+    "#DA8460",
+    "#74311A",
+    "#EBA27C"
+   ],
+   "plat": "#B8643E"
+  },
+  {
+   "nom": "Or",
+   "id": "or",
+   "rarete": "Épique",
+   "stops": [
+    "#F7E2A4",
+    "#A9802F",
+    "#E6C27A",
+    "#8C6620",
+    "#F4DA98"
+   ],
+   "plat": "#D3A96A"
+  }
+ ],
+ "holo": [
+  {
+   "nom": "Rose",
+   "hex": "#FFB3C7"
+  },
+  {
+   "nom": "Pêche",
+   "hex": "#FFE3A3"
+  },
+  {
+   "nom": "Menthe",
+   "hex": "#C9FFB8"
+  },
+  {
+   "nom": "Ciel",
+   "hex": "#A8F4FF"
+  },
+  {
+   "nom": "Pervenche",
+   "hex": "#B9C3FF"
+  },
+  {
+   "nom": "Lilas",
+   "hex": "#F2B8FF"
+  }
+ ],
+ "app": [
+  {
+   "groupe": "Thème principal",
+   "couleurs": [
+    {
+     "nom": "Fond",
+     "hex": "#F2EEE5"
+    },
+    {
+     "nom": "Carte",
+     "hex": "#FAF7EF"
+    },
+    {
+     "nom": "Texte",
+     "hex": "#211E1A"
+    },
+    {
+     "nom": "Primaire",
+     "hex": "#682522"
+    },
+    {
+     "nom": "Anneau",
+     "hex": "#7F3430"
+    },
+    {
+     "nom": "Secondaire",
+     "hex": "#E6DDCC"
+    },
+    {
+     "nom": "Accent",
+     "hex": "#DDD0B9"
+    },
+    {
+     "nom": "Bordure",
+     "hex": "#D1C6B4"
+    },
+    {
+     "nom": "Texte atténué",
+     "hex": "#6D645A"
+    },
+    {
+     "nom": "Destructif",
+     "hex": "#9F2525"
+    }
+   ]
+  },
+  {
+   "groupe": "Barre latérale",
+   "couleurs": [
+    {
+     "nom": "Fond",
+     "hex": "#191817"
+    },
+    {
+     "nom": "Survol",
+     "hex": "#2C2925"
+    },
+    {
+     "nom": "Bordure",
+     "hex": "#3B3731"
+    },
+    {
+     "nom": "Or",
+     "hex": "#D3A96A"
+    },
+    {
+     "nom": "Anneau",
+     "hex": "#B78B55"
+    },
+    {
+     "nom": "Texte",
+     "hex": "#EEE7DA"
+    },
+    {
+     "nom": "Bannière or",
+     "hex": "#F3D9A6"
+    },
+    {
+     "nom": "Terminé",
+     "hex": "#1F7A5C"
+    },
+    {
+     "nom": "En attente",
+     "hex": "#8D6618"
+    }
+   ]
+  },
+  {
+   "groupe": "Accents",
+   "couleurs": [
+    {
+     "nom": "Bleu ardoise",
+     "hex": "#3B5C8A"
+    },
+    {
+     "nom": "Bronze",
+     "hex": "#927640"
+    },
+    {
+     "nom": "Émeraude",
+     "hex": "#0F7A65"
+    },
+    {
+     "nom": "Rouge alerte",
+     "hex": "#B3261E"
+    },
+    {
+     "nom": "Sarcelle",
+     "hex": "#397F88"
+    },
+    {
+     "nom": "Ocre",
+     "hex": "#9A6512"
+    },
+    {
+     "nom": "Bordeaux",
+     "hex": "#7F3430"
+    },
+    {
+     "nom": "Rose brique",
+     "hex": "#B9504E"
+    },
+    {
+     "nom": "Or vieilli",
+     "hex": "#A87A1F"
+    },
+    {
+     "nom": "Sable doré",
+     "hex": "#F6D49B"
+    }
+   ]
+  }
+ ],
+ "polices": [
+  {
+   "nom": "IM Fell English SC",
+   "role": "Titres et noms",
+   "graisses": "Regular (400)",
+   "fichiers": [
+    "IMFellEnglishSC-Regular.ttf"
+   ],
+   "usage": "Nom des cartes, « Eraser » des dos, titres. Une gravure du XVIIe siècle en petites capitales : le registre du grimoire."
+  },
+  {
+   "nom": "EB Garamond",
+   "role": "Texte",
+   "graisses": "400, 500, 700, italique",
+   "fichiers": [
+    "EBGaramond-Variable.ttf",
+    "EBGaramond-Italic-Variable.ttf"
+   ],
+   "usage": "Texte de règles (500), mots-clés (700 en petites capitales), texte d'ambiance (italique)."
+  },
+  {
+   "nom": "Barlow Semi Condensed",
+   "role": "Chiffres et libellés",
+   "graisses": "SemiBold (600)",
+   "fichiers": [
+    "BarlowSemiCondensed-SemiBold.ttf"
+   ],
+   "usage": "Coûts, ATK, PV, chiffres des grilles, ligne de type et libellés en capitales espacées : le registre de l'interface."
+  }
+ ],
+ "hierarchie": [
+  {
+   "element": "Nom de la carte",
+   "police": "IM Fell English SC",
+   "graisse": "400",
+   "taille": "31 (réduit si long, 12 au plus petit)",
+   "espacement": "Espacement 0,4",
+   "couleur": "#FAF7EF",
+   "exemple": "Grande peste"
+  },
+  {
+   "element": "Ligne de type",
+   "police": "Barlow Semi Condensed",
+   "graisse": "700",
+   "taille": "10, capitales, ombre d'encre",
+   "espacement": "Espacement 1,8",
+   "couleur": "métal de la rareté",
+   "exemple": "PION · HUMAIN, ASSASSIN"
+  },
+  {
+   "element": "Libellés de la colonne",
+   "police": "Barlow Semi Condensed",
+   "graisse": "600",
+   "taille": "7,6, capitales",
+   "espacement": "Espacement 1,8",
+   "couleur": "#D3A96A / métal",
+   "exemple": "COÛT · ATK · PV"
+  },
+  {
+   "element": "Étiquettes du panneau",
+   "police": "Barlow Semi Condensed",
+   "graisse": "600",
+   "taille": "7,6, capitales",
+   "espacement": "Espacement 1,8",
+   "couleur": "métal de la rareté",
+   "exemple": "DÉPLACEMENT · PORTÉE"
+  },
+  {
+   "element": "ATK et PV",
+   "police": "Barlow Semi Condensed",
+   "graisse": "600",
+   "taille": "28",
+   "espacement": "—",
+   "couleur": "#EEE7DA / #E89186",
+   "exemple": "3   4"
+  },
+  {
+   "element": "Chiffres des grilles",
+   "police": "Barlow Semi Condensed",
+   "graisse": "600",
+   "taille": "26",
+   "espacement": "—",
+   "couleur": "#211E1A / #7F3430",
+   "exemple": "2   1"
+  },
+  {
+   "element": "Texte de règles",
+   "police": "EB Garamond",
+   "graisse": "500",
+   "taille": "16 (19,5 sur un sort), réduit si long",
+   "espacement": "—",
+   "couleur": "#211E1A",
+   "exemple": "Infligez 4 dégâts à tous les pions."
+  },
+  {
+   "element": "Mots-clés",
+   "police": "EB Garamond",
+   "graisse": "700, petites capitales",
+   "taille": "comme le texte",
+   "espacement": "Espacement 0,02 em",
+   "couleur": "#7F3430",
+   "exemple": "Camouflage, Riposte"
+  },
+  {
+   "element": "Texte d'ambiance",
+   "police": "EB Garamond",
+   "graisse": "italique",
+   "taille": "12",
+   "espacement": "—",
+   "couleur": "#6D645A",
+   "exemple": "La cendre se souvient de tout."
+  },
+  {
+   "element": "« Eraser » des dos",
+   "police": "IM Fell English SC",
+   "graisse": "400",
+   "taille": "44",
+   "espacement": "Espacement 2,8",
+   "couleur": "#EEE7DA",
+   "exemple": "Eraser"
+  }
+ ]
+}

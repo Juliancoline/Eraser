@@ -1,0 +1,24 @@
+# Charte de décembre 2026 (cartes et jetons)
+
+Nouvelle charte envoyée par Julian le 17/12/2026 (« Ceci est la nouvelle charte, applique-la aux cartes et aux jetons à la place de l'ancienne »). Elle remplace « encre et parchemin » pour les cartes et les jetons ; le reste de l'interface (écrans, boutons, plateau) suit encore `../CHARTE.md` jusqu'au passage à la 3D.
+
+| Fichier | Contenu |
+| --- | --- |
+| `LISEZ-MOI.md` | Les règles des jetons (pions, bâtiments, Empereurs, noms, plateau), telles que Julian les a envoyées. |
+| `da.json` | Les couleurs : encres, papier, camaïeux des divinités, métaux de rareté (fer, cuivre, or), couleurs holographiques, tailles. Reprises en variables `--da-*` dans `src/interface/style.css` et en constantes dans `src/interface/gabarit-carte.ts`. |
+| `cartes/cartes.js`, `cartes/cartes.css` | Le code de référence de la carte (thème « application ») : gabarit, dos, pastilles, versions foil et full art. Porté dans `src/interface/gabarit-carte.ts` et `style.css`. |
+| `code-de-reference/` | Le code de référence des jetons (pions, bâtiments, Empereurs). À porter à l'étape 3. |
+| `captures/` | Les captures de la charte (pions, mots-clés, camps, bâtiments, Empereurs, noms, plateau), en WebP. |
+
+Plan convenu avec Julian le 17/12/2026 :
+
+1. Bases : couleurs, police Barlow Semi Condensed (chiffres et libellés), logo. **Fait.**
+2. La nouvelle carte partout (main, loupe, Collection, Boutique, atelier), avec les versions foil et full art, et les Empereurs au même gabarit. **Fait.**
+3. Les jetons en 2D : illustration dans un cercle au métal de la rareté, ATK et PV en pastilles, plus de mots-clés sur le pion (déplacement et effet au survol), noms au survol et avec Maj.
+4. Plateau 2D et éclairage. Les moitiés aux couleurs du dieu de chaque Empereur sont mises de côté jusqu'au rendu de la 3D (demande de Julian).
+5. Plateau en 3D d'après la maquette (sans animation ni figurine), la 2D en secours.
+6. Docs et atelier.
+
+Pas de transition : personne ne joue encore, l'ancienne apparence disparaît sans option pour la garder (réponse de Julian du 17/12/2026).
+
+Choix de Claude, à confirmer : la version foil des cartes prend la variante holographique « liquide » de la charte (`FOIL_PAR_DEFAUT` de `gabarit-carte.ts`) ; les autres variantes (laiton, laiton-creme, laiton-vagues, vagues, colonne, fusion, trio) sont prêtes.

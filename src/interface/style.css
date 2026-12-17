@@ -16,8 +16,20 @@
 @font-face { font-family: 'EB Garamond'; src: url(./polices/eb-garamond-latin-ext-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'EB Garamond'; src: url(./polices/eb-garamond-latin-ext-400-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'EB Garamond'; src: url(./polices/eb-garamond-latin-ext-700-normal.woff2) format('woff2'); font-weight: 700; font-display: swap; unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* Barlow Semi Condensed (charte de décembre 2026) : libellés, chiffres et ligne de type des cartes. */
+@font-face { font-family: 'Barlow Semi Condensed'; src: url(./polices/barlow-semi-condensed-latin-600-normal.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Barlow Semi Condensed'; src: url(./polices/barlow-semi-condensed-latin-ext-600-normal.woff2) format('woff2'); font-weight: 600; font-display: swap; unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow Semi Condensed'; src: url(./polices/barlow-semi-condensed-latin-700-normal.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Barlow Semi Condensed'; src: url(./polices/barlow-semi-condensed-latin-ext-700-normal.woff2) format('woff2'); font-weight: 700; font-display: swap; unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 :root {
+  /* Charte de décembre 2026 (docs/direction-artistique/charte-2026-12/da.json) : cartes et jetons. */
+  --da-encre: #191817; --da-hachures: #2C2925; --da-noir-fumee: #0D0B0A; --da-papier: #FAF7EF; --da-cases: #E6DDCC;
+  --da-encre-texte: #211E1A; --da-bordeaux: #7F3430; --da-bronze: #927640; --da-mention: #6D645A; --da-creme-nuit: #EEE7DA;
+  --da-or: #D3A96A; --da-sable: #F6D49B; --da-rose: #E89186; --da-laiton: #9A7A3E;
+  --da-fer: #9C978E; --da-cuivre: #B8643E;
+  --police-libelle: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+
   /* Socle */
   --parchemin: #E4D6B6; --parchemin-clair: #EFE5CC; --parchemin-fonce: #D9C8A2;
   --papier-use: #B9A57C; --sepia: #7A4B22; --encre: #1E1712;
@@ -142,86 +154,125 @@ input[type=number].x { width: 4.2em; }
 .mot-cle-icone { display: inline-grid; place-items: center; cursor: help; }
 .logo-eraser { display: block; width: 100%; height: auto; overflow: visible; }
 
-/* ------------------------------------------------------------------ cartes (repère de 320 × 448, unité --u) */
+/* ------------------------------------------------------------------ cartes (repère de 320 × 448, unité --u)
+   Gabarit de la charte de décembre 2026 (gabarit-carte.ts) : colonne d'encre, filet du métal de rareté, nom en blanc
+   sur l'image, panneau de papier ; versions full art et foil. */
 .carte-jeu {
   --l: 10rem; position: relative; display: block; flex: none; width: var(--l); aspect-ratio: 320 / 448; container-type: inline-size;
-  border-radius: 4.69% / 3.35%; text-align: left; user-select: none; color: var(--encre);
-  box-shadow: 0 .15rem .35rem rgba(0, 0, 0, .5), 0 .5rem 1.2rem rgba(0, 0, 0, .35);
+  border-radius: 5% / 3.6%; text-align: left; user-select: none; color: var(--da-encre-texte);
+  box-shadow: 0 .15rem .35rem rgba(0, 0, 0, .4), 0 .5rem 1.2rem rgba(0, 0, 0, .3);
 }
 .carte-jeu > * { --u: .3125cqw; }
 .carte-jeu .dessin-carte, .dos-carte .dessin-dos { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.carte-jeu .grain {
-  position: absolute; inset: 2.23% 3.125%; border-radius: 2% / 1.4%; pointer-events: none;
-  background-image: var(--grain-parchemin, none); background-size: 62.5% auto;
-}
 .carte-jeu .nom {
-  position: absolute; left: calc(72 * var(--u)); top: calc(22 * var(--u)); width: calc(196 * var(--u)); height: calc(26 * var(--u));
-  display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; pointer-events: none;
-  font-family: var(--police-titre); font-size: calc(var(--taille, 18) * var(--u)); letter-spacing: calc(1 * var(--u)); line-height: 1;
-  color: var(--parchemin-clair); text-shadow: 0 calc(1 * var(--u)) calc(1 * var(--u)) rgba(0, 0, 0, .45);
+  position: absolute; left: calc(74 * var(--u)); top: calc(150 * var(--u)); width: calc(236 * var(--u)); height: calc(36 * var(--u));
+  display: flex; align-items: center; justify-content: flex-start; overflow: hidden; white-space: nowrap; pointer-events: none;
+  font-family: var(--police-titre); font-size: calc(var(--taille, 31) * var(--u)); letter-spacing: calc(.4 * var(--u)); line-height: 1;
+  color: var(--da-papier);
 }
 .carte-jeu .nom > span { display: inline-block; flex: none; padding-top: .06em; }
 .carte-jeu .type {
-  position: absolute; left: calc(64 * var(--u)); top: calc(51 * var(--u)); width: calc(204 * var(--u)); height: calc(17 * var(--u)); overflow: hidden;
-  white-space: nowrap; text-overflow: ellipsis; text-align: center; pointer-events: none;
-  font-family: var(--police-texte); font-style: italic; font-weight: 500; font-size: calc(13.5 * var(--u)); line-height: calc(17 * var(--u)); color: #2e2114;
+  position: absolute; left: calc(76 * var(--u)); top: calc(135 * var(--u)); width: calc(232 * var(--u)); height: calc(14 * var(--u)); overflow: hidden;
+  white-space: nowrap; text-overflow: ellipsis; text-align: left; text-transform: uppercase; pointer-events: none;
+  font-family: var(--police-libelle); font-style: normal; font-weight: 700; font-size: calc(10 * var(--u)); line-height: calc(14 * var(--u));
+  letter-spacing: calc(1.8 * var(--u)); color: var(--da-sable); filter: drop-shadow(0 calc(.6 * var(--u)) calc(1.2 * var(--u)) rgba(13, 11, 10, .9));
 }
+.carte-jeu.gabarit-sort .nom { top: calc(236 * var(--u)); }
+.carte-jeu.gabarit-sort .type { top: calc(221 * var(--u)); }
+.carte-jeu.gabarit-batiment .nom { top: calc(184 * var(--u)); }
+.carte-jeu.gabarit-batiment .type { top: calc(169 * var(--u)); }
 .carte-jeu .texte {
-  position: absolute; left: calc(29 * var(--u)); width: calc(262 * var(--u)); top: calc(300 * var(--u)); height: calc(96 * var(--u));
-  display: flex; flex-direction: column; justify-content: center;
-  font-family: var(--police-texte); font-weight: 500; font-size: calc(var(--taille, 16) * var(--u)); line-height: 1.2; color: #120c07;
+  position: absolute; left: calc(76 * var(--u)); width: calc(228 * var(--u)); top: calc(314 * var(--u)); height: calc(118 * var(--u));
+  display: flex; flex-direction: column; justify-content: center; text-align: left;
+  font-family: var(--police-texte); font-weight: 500; font-size: calc(var(--taille, 16) * var(--u)); line-height: 1.18; color: var(--da-encre-texte);
 }
-.carte-jeu.gabarit-sort .texte { top: calc(248 * var(--u)); height: calc(176 * var(--u)); }
-.carte-jeu.gabarit-batiment .texte { top: calc(248 * var(--u)); height: calc(148 * var(--u)); }
-/* Texte d'ambiance (demande du 12/12/2026) : en italique au bas de la carte, entre les médaillons d'un pion, à gauche
-   des PV d'un bâtiment, sous le texte d'un sort (dont la zone se raccourcit, avec un petit filet de séparation). */
+.carte-jeu.avec-ambiance .texte { height: calc(84 * var(--u)); }
+.carte-jeu.gabarit-sort .texte { top: calc(298 * var(--u)); height: calc(134 * var(--u)); }
+.carte-jeu.gabarit-sort.avec-ambiance .texte { height: calc(100 * var(--u)); }
+.carte-jeu.gabarit-batiment .texte { top: calc(302 * var(--u)); height: calc(130 * var(--u)); }
+.carte-jeu.gabarit-batiment.avec-ambiance .texte { height: calc(96 * var(--u)); }
+/* Texte d'ambiance : en italique au bas du panneau, sous un petit filet de métal. */
 .carte-jeu .ambiance {
-  position: absolute; left: calc(60 * var(--u)); width: calc(200 * var(--u)); top: calc(401 * var(--u)); height: calc(29 * var(--u));
-  display: flex; align-items: center; justify-content: center; overflow: hidden; text-align: center; pointer-events: none;
-  font-family: var(--police-texte); font-style: italic; font-weight: 500; font-size: calc(var(--taille, 13) * var(--u)); line-height: 1.1; color: #4a3826;
+  position: absolute; left: calc(76 * var(--u)); width: calc(228 * var(--u)); top: calc(404 * var(--u)); height: calc(30 * var(--u));
+  display: flex; align-items: center; justify-content: flex-start; overflow: hidden; text-align: left; pointer-events: none;
+  font-family: var(--police-texte); font-style: italic; font-weight: 500; font-size: calc(var(--taille, 12) * var(--u)); line-height: 1.12; color: var(--da-mention);
 }
 .carte-jeu .ambiance > span { display: block; }
-.carte-jeu.gabarit-batiment .ambiance { left: calc(29 * var(--u)); width: calc(232 * var(--u)); }
-.carte-jeu.gabarit-sort .ambiance { left: calc(34 * var(--u)); width: calc(252 * var(--u)); top: calc(390 * var(--u)); height: calc(38 * var(--u)); padding-top: calc(5 * var(--u)); box-sizing: border-box; }
-.carte-jeu.gabarit-sort.avec-ambiance .texte { height: calc(134 * var(--u)); }
-.carte-jeu.gabarit-sort .ambiance::before {
-  content: ''; position: absolute; left: 34%; right: 34%; top: 0; height: 1px; background: var(--sepia); opacity: .55;
-}
 .carte-jeu .lignes { display: block; }
 .carte-jeu .ligne { position: relative; margin: 0 0 .3em; }
 .carte-jeu .ligne:last-child { margin-bottom: 0; }
-.carte-jeu .pastille { display: inline-block; width: 1.04em; height: 1.04em; margin-right: .3em; vertical-align: -.17em; overflow: visible; }
-.carte-jeu .mot-cle { font-weight: 700; font-variant: small-caps; letter-spacing: .01em; cursor: help; }
-.carte-jeu .mot-cle:hover { color: var(--sepia); }
+.carte-jeu .pastille { display: inline-block; width: 1em; height: 1em; margin-right: .3em; vertical-align: -.15em; overflow: visible; }
+.carte-jeu .mot-cle { font-weight: 700; font-variant: small-caps; letter-spacing: .02em; color: var(--da-bordeaux); cursor: help; }
+.carte-jeu .mot-cle:hover { color: #682522; text-decoration: underline dotted; }
 .carte-jeu [data-info] { cursor: help; }
-.carte-jeu .ligne.actif.etat-disponible { cursor: pointer; margin-inline: -.4em; padding: .12em .4em; border-radius: .3em; background: rgba(201, 161, 74, .1); box-shadow: inset 0 0 0 1px rgba(176, 138, 58, 0); transition: background-color .16s ease, box-shadow .16s ease; }
-.carte-jeu .ligne.actif.etat-disponible:hover, .carte-jeu .ligne.actif.etat-disponible:focus-visible { background: rgba(201, 161, 74, .22); box-shadow: inset 0 0 0 1px #b08a3a; outline: none; }
-.carte-jeu .ligne.actif.etat-disponible .pastille .halo { animation: halo-pastille 2.2s ease-in-out infinite; transform-origin: 50% 50%; }
+.carte-jeu .ligne.actif.etat-disponible { cursor: pointer; margin-inline: -.4em; padding: .12em .4em; border-radius: .3em; background: rgba(211, 169, 106, .14); box-shadow: inset 0 0 0 1px rgba(146, 118, 64, 0); transition: background-color .16s ease, box-shadow .16s ease; }
+.carte-jeu .ligne.actif.etat-disponible:hover, .carte-jeu .ligne.actif.etat-disponible:focus-visible { background: rgba(211, 169, 106, .28); box-shadow: inset 0 0 0 1px var(--da-bronze); outline: none; }
+.carte-jeu .ligne.actif.etat-disponible .pastille { animation: halo-pastille 2.2s ease-in-out infinite; }
 .carte-jeu .bulle-activer {
   position: absolute; right: .2em; bottom: calc(100% - .2em); padding: .12em .9em; border-radius: .25em; font-size: .86em; white-space: nowrap; pointer-events: none;
-  background: var(--encre); color: var(--ui-or-clair); opacity: 0; translate: 0 .3em; transition: opacity .14s ease, translate .14s var(--aisance);
+  background: var(--da-encre); color: var(--da-sable); opacity: 0; translate: 0 .3em; transition: opacity .14s ease, translate .14s var(--aisance);
 }
 .carte-jeu .ligne.actif.etat-disponible:hover .bulle-activer, .carte-jeu .ligne.actif.etat-disponible:focus-visible .bulle-activer { opacity: 1; translate: 0 0; }
-.carte-jeu .ligne.actif.etat-utilise, .carte-jeu .ligne.actif.etat-refuse { color: #7d6f5a; }
-.carte-jeu .mention { display: block; text-align: right; font-style: italic; font-size: .85em; color: var(--sepia); }
+.carte-jeu .ligne.actif.etat-utilise, .carte-jeu .ligne.actif.etat-refuse { color: #9a9084; }
+.carte-jeu .mention { display: block; text-align: right; font-style: italic; font-size: .85em; color: var(--da-mention); }
 .carte-jeu .niveau.ameliorable { cursor: pointer; outline: none; }
-.carte-jeu .niveau.ameliorable .halo { animation: halo-pastille 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.carte-jeu .niveau.ameliorable .halo-niveau { animation: halo-niveau 2.2s ease-in-out infinite; }
 .carte-jeu .bulle-ameliorer { opacity: 0; transition: opacity .14s ease; pointer-events: none; }
 .carte-jeu .niveau.ameliorable:hover .bulle-ameliorer, .carte-jeu .niveau.ameliorable:focus-visible .bulle-ameliorer { opacity: 1; }
-.carte-jeu .niveau.ameliorable:hover .cadre-niveau, .carte-jeu .niveau.ameliorable:focus-visible .cadre-niveau { fill-opacity: .18; stroke-opacity: 1; }
+.carte-jeu .niveau.ameliorable:hover .case-niveau, .carte-jeu .niveau.ameliorable:focus-visible .case-niveau { fill: rgba(211, 169, 106, .45); }
 @keyframes halo-pastille { 0%, 100% { opacity: .55; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes halo-niveau { 0%, 100% { stroke-opacity: .35; } 50% { stroke-opacity: 1; } }
 .carte-jeu.non-implemente::after {
   content: 'effet à coder'; position: absolute; right: 6%; top: 17%; padding: .1em .5em; font-size: calc(10 * .3125cqw); font-style: italic;
-  background: var(--encre); color: var(--ui-or-clair); border-radius: .2em; pointer-events: none;
+  background: var(--da-encre); color: var(--da-sable); border-radius: .2em; pointer-events: none;
 }
 .carte-jeu[data-action] { cursor: pointer; }
+
+/* Version full art : l'image couvre la carte, le texte est en crème sur l'encre transparente. */
+.carte-jeu.full-art .texte { color: var(--da-creme-nuit); }
+.carte-jeu.full-art .mot-cle { color: var(--da-sable); }
+.carte-jeu.full-art .mot-cle:hover { color: #fff0d0; }
+.carte-jeu.full-art .mention, .carte-jeu.full-art .ambiance { color: #b9ae9c; }
+.carte-jeu.full-art .ligne.actif.etat-utilise, .carte-jeu.full-art .ligne.actif.etat-refuse { color: #8d8579; }
+.carte-jeu.full-art .pastille-passif { color: var(--da-creme-nuit); }
+
+/* Ligne de type au métal de la rareté. */
+.carte-jeu:not([class*=holo-]):has(> .m-degrade) .type { color: transparent; -webkit-background-clip: text; background-clip: text; }
+.carte-jeu:not([class*=holo-]).rarete-commun:has(> .m-degrade) .type, .carte-jeu:not([class*=holo-]).rarete-jeton:has(> .m-degrade) .type { background-image: linear-gradient(100deg, #dad5cb, #8a857d 35%, #d0cbc1 55%, #77726a 80%, #c9c4ba); }
+.carte-jeu:not([class*=holo-]).rarete-rare:has(> .m-degrade) .type { background-image: linear-gradient(100deg, #f3ae88, #a8532f 35%, #eba27c 55%, #93452a 80%, #e39a74); }
+.carte-jeu:not([class*=holo-]).rarete-epique:has(> .m-degrade) .type, .carte-jeu:not([class*=holo-]).rarete-empereur:has(> .m-degrade) .type { background-image: linear-gradient(100deg, #f7e2a4, #b88e3c 35%, #f4da98 55%, #a9802f 80%, #f6d49b); }
+
+/* Reflets : le reflet et la lueur suivent le pointeur (--px, --py, --mx, --my, posés par carte.ts). */
+.carte-jeu .foil, .carte-jeu .reflet, .carte-jeu .lueur {
+  pointer-events: none; border-radius: 5% / 3.6%; position: absolute; inset: 0; mask-size: 100% 100%; -webkit-mask-size: 100% 100%; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat;
+}
+.carte-jeu .reflet { opacity: 0; transition: opacity .35s; }
+.carte-jeu .reflet-simple {
+  background: linear-gradient(115deg, transparent 34%, rgba(255, 255, 255, .22) 43%, rgba(255, 255, 255, .55) 49.4%, rgba(255, 255, 255, .95) 50%, rgba(255, 255, 255, .55) 50.6%, rgba(255, 255, 255, .22) 57%, transparent 66%) 0 0 / 200% 200%;
+  background-position: calc(var(--px, .5) * 100%) calc(var(--py, .5) * 100%); mix-blend-mode: overlay;
+}
+.carte-jeu .lueur { background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 250, 235, .55), rgba(255, 250, 235, .12) 28%, transparent 55%); mix-blend-mode: soft-light; opacity: 0; transition: opacity .4s; }
+.carte-jeu:hover .reflet-simple, .carte-jeu:hover .lueur { opacity: 1; }
+/* Versions foil (reflets irisés masqués sur leurs parties ; gabarit-carte.ts, VARIANTES_FOIL), règles de l'aperçu de la charte. */
+.carte-jeu[class*=holo-]{will-change:transform}
+.carte-jeu[class*=holo-]:hover{transform:perspective(800px) rotateX(calc((.5 - var(--py,.5)) * 28deg)) rotateY(calc((var(--px,.5) - .5) * 34deg)) scale(1.05);box-shadow:calc((.5 - var(--px,.5)) * 40px) calc((.5 - var(--py,.5)) * 40px + 18px) 38px #0009;transition-duration:.1s}
+.carte-jeu .foil.tex-bandes{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cpath d='M53.2 24.5 L53.8 26.4 L55.6 26.9 L53.8 27.5 L53.2 29.3 L52.7 27.5 L50.8 26.9 L52.7 26.4Z' fill='%23fff' opacity='0.54'/%3E%3Cpath d='M85.5 57.2 L86.0 59.0 L87.9 59.6 L86.0 60.1 L85.5 62.0 L84.9 60.1 L83.1 59.6 L84.9 59.0Z' fill='%23fff' opacity='0.95'/%3E%3Cpath d='M36.6 11.1 L38.0 15.7 L42.6 17.1 L38.0 18.4 L36.6 23.1 L35.3 18.4 L30.6 17.1 L35.3 15.7Z' fill='%23fff' opacity='0.53'/%3E%3Cpath d='M17.8 66.1 L18.3 68.0 L20.2 68.5 L18.3 69.1 L17.8 70.9 L17.2 69.1 L15.4 68.5 L17.2 68.0Z' fill='%23fff' opacity='0.97'/%3E%3Cpath d='M99.9 90.2 L100.4 92.1 L102.3 92.6 L100.4 93.2 L99.9 95.0 L99.3 93.2 L97.5 92.6 L99.3 92.1Z' fill='%23fff' opacity='0.79'/%3E%3Cpath d='M64.3 150.0 L64.8 151.9 L66.7 152.4 L64.8 152.9 L64.3 154.8 L63.8 152.9 L61.9 152.4 L63.8 151.9Z' fill='%23fff' opacity='0.78'/%3E%3Cpath d='M24.2 65.3 L24.8 67.2 L26.6 67.7 L24.8 68.2 L24.2 70.1 L23.7 68.2 L21.8 67.7 L23.7 67.2Z' fill='%23fff' opacity='0.79'/%3E%3Cpath d='M89.2 105.3 L89.7 107.1 L91.6 107.7 L89.7 108.2 L89.2 110.1 L88.6 108.2 L86.8 107.7 L88.6 107.1Z' fill='%23fff' opacity='0.79'/%3E%3Cpath d='M101.1 58.2 L101.7 60.1 L103.5 60.6 L101.7 61.1 L101.1 63.0 L100.6 61.1 L98.7 60.6 L100.6 60.1Z' fill='%23fff' opacity='0.78'/%3E%3Cpath d='M98.1 73.5 L99.4 78.1 L104.1 79.5 L99.4 80.8 L98.1 85.5 L96.7 80.8 L92.1 79.5 L96.7 78.1Z' fill='%23fff' opacity='0.89'/%3E%3Cpath d='M74.8 140.0 L75.8 143.4 L79.2 144.4 L75.8 145.4 L74.8 148.8 L73.8 145.4 L70.4 144.4 L73.8 143.4Z' fill='%23fff' opacity='0.65'/%3E%3Cpath d='M124.7 107.0 L125.5 109.5 L127.9 110.2 L125.5 111.0 L124.7 113.4 L124.0 111.0 L121.5 110.2 L124.0 109.5Z' fill='%23fff' opacity='0.54'/%3E%3Cpath d='M49.6 74.9 L50.6 78.3 L54.0 79.3 L50.6 80.2 L49.6 83.7 L48.6 80.2 L45.2 79.3 L48.6 78.3Z' fill='%23fff' opacity='0.86'/%3E%3Cpath d='M47.8 150.6 L48.3 152.4 L50.2 153.0 L48.3 153.5 L47.8 155.4 L47.2 153.5 L45.4 153.0 L47.2 152.4Z' fill='%23fff' opacity='0.76'/%3E%3Cpath d='M29.1 50.0 L30.4 54.6 L35.1 56.0 L30.4 57.3 L29.1 62.0 L27.7 57.3 L23.1 56.0 L27.7 54.6Z' fill='%23fff' opacity='0.71'/%3E%3Cpath d='M150.2 11.4 L151.2 14.8 L154.6 15.8 L151.2 16.8 L150.2 20.2 L149.2 16.8 L145.8 15.8 L149.2 14.8Z' fill='%23fff' opacity='0.67'/%3E%3Cpath d='M57.2 73.5 L58.6 78.1 L63.2 79.5 L58.6 80.8 L57.2 85.5 L55.9 80.8 L51.2 79.5 L55.9 78.1Z' fill='%23fff' opacity='0.53'/%3E%3Cpath d='M18.2 42.6 L18.8 44.5 L20.6 45.0 L18.8 45.6 L18.2 47.4 L17.7 45.6 L15.8 45.0 L17.7 44.5Z' fill='%23fff' opacity='0.53'/%3E%3Cpath d='M110.6 96.4 L112.0 101.0 L116.6 102.4 L112.0 103.7 L110.6 108.4 L109.3 103.7 L104.6 102.4 L109.3 101.0Z' fill='%23fff' opacity='0.64'/%3E%3Cpath d='M62.6 103.2 L63.2 105.1 L65.0 105.6 L63.2 106.2 L62.6 108.0 L62.1 106.2 L60.2 105.6 L62.1 105.1Z' fill='%23fff' opacity='0.97'/%3E%3Cpath d='M58.0 90.9 L59.4 95.5 L64.0 96.9 L59.4 98.2 L58.0 102.9 L56.7 98.2 L52.0 96.9 L56.7 95.5Z' fill='%23fff' opacity='0.53'/%3E%3Cpath d='M120.8 20.5 L121.5 22.9 L124.0 23.7 L121.5 24.4 L120.8 26.9 L120.1 24.4 L117.6 23.7 L120.1 22.9Z' fill='%23fff' opacity='0.70'/%3E%3C/svg%3E"),repeating-linear-gradient(115deg,#ffb3c7 0%,#ffe3a3 6%,#c9ffb8 12%,#a8f4ff 18%,#b9c3ff 24%,#f2b8ff 30%,#ffb3c7 36%);background-size:160px 160px,260% 260%;background-position:calc(var(--px,.5) * -50px) calc(var(--py,.5) * -50px), calc(var(--px,.5) * 100%) calc(var(--py,.5) * 100%)}
+.carte-jeu .foil.tex-liquide{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='640'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0.000' stop-color='%23ffb3c7'/%3E%3Cstop offset='0.083' stop-color='%23ffe3a3'/%3E%3Cstop offset='0.167' stop-color='%23c9ffb8'/%3E%3Cstop offset='0.250' stop-color='%23a8f4ff'/%3E%3Cstop offset='0.333' stop-color='%23b9c3ff'/%3E%3Cstop offset='0.417' stop-color='%23f2b8ff'/%3E%3Cstop offset='0.500' stop-color='%23ffb3c7'/%3E%3Cstop offset='0.583' stop-color='%23ffe3a3'/%3E%3Cstop offset='0.667' stop-color='%23c9ffb8'/%3E%3Cstop offset='0.750' stop-color='%23a8f4ff'/%3E%3Cstop offset='0.833' stop-color='%23b9c3ff'/%3E%3Cstop offset='0.917' stop-color='%23f2b8ff'/%3E%3Cstop offset='1.000' stop-color='%23ffb3c7'/%3E%3C/linearGradient%3E%3Cfilter id='f' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0045' numOctaves='2' seed='4' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='220' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cfilter id='h' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .004' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 9 0 -5.2'/%3E%3C/filter%3E%3C/defs%3E%3Crect x='-120' y='-120' width='720' height='880' fill='url(%23g)' filter='url(%23f)'/%3E%3Crect width='480' height='640' filter='url(%23h)' opacity='.75'/%3E%3C/svg%3E");background-size:210% 210%;background-position:calc(var(--px,.5) * 100%) calc(var(--py,.5) * 100%)}
+.carte-jeu .foil-laiton{mix-blend-mode:hard-light;opacity:.95}
+.carte-jeu .foil-creme{mix-blend-mode:multiply;opacity:.5}
+.carte-jeu .foil-vagues{mix-blend-mode:color-dodge;opacity:.4}
+.carte-jeu .foil-colonne{mix-blend-mode:color-dodge;opacity:.5}
+.carte-jeu .foil-carte{mix-blend-mode:soft-light;opacity:.85}
+.carte-jeu .reflet.eclats{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cpath d='M53.2 24.5 L53.8 26.4 L55.6 26.9 L53.8 27.5 L53.2 29.3 L52.7 27.5 L50.8 26.9 L52.7 26.4Z' fill='%23fff' opacity='0.54'/%3E%3Cpath d='M85.5 57.2 L86.0 59.0 L87.9 59.6 L86.0 60.1 L85.5 62.0 L84.9 60.1 L83.1 59.6 L84.9 59.0Z' fill='%23fff' opacity='0.95'/%3E%3Cpath d='M36.6 11.1 L38.0 15.7 L42.6 17.1 L38.0 18.4 L36.6 23.1 L35.3 18.4 L30.6 17.1 L35.3 15.7Z' fill='%23fff' opacity='0.53'/%3E%3Cpath d='M17.8 66.1 L18.3 68.0 L20.2 68.5 L18.3 69.1 L17.8 70.9 L17.2 69.1 L15.4 68.5 L17.2 68.0Z' fill='%23fff' opacity='0.97'/%3E%3Cpath d='M99.9 90.2 L100.4 92.1 L102.3 92.6 L100.4 93.2 L99.9 95.0 L99.3 93.2 L97.5 92.6 L99.3 92.1Z' fill='%23fff' opacity='0.79'/%3E%3Cpath d='M64.3 150.0 L64.8 151.9 L66.7 152.4 L64.8 152.9 L64.3 154.8 L63.8 152.9 L61.9 152.4 L63.8 151.9Z' fill='%23fff' opacity='0.78'/%3E%3Cpath d='M24.2 65.3 L24.8 67.2 L26.6 67.7 L24.8 68.2 L24.2 70.1 L23.7 68.2 L21.8 67.7 L23.7 67.2Z' fill='%23fff' opacity='0.79'/%3E%3Cpath d='M89.2 105.3 L89.7 107.1 L91.6 107.7 L89.7 108.2 L89.2 110.1 L88.6 108.2 L86.8 107.7 L88.6 107.1Z' fill='%23fff' opacity='0.79'/%3E%3Cpath d='M101.1 58.2 L101.7 60.1 L103.5 60.6 L101.7 61.1 L101.1 63.0 L100.6 61.1 L98.7 60.6 L100.6 60.1Z' fill='%23fff' opacity='0.78'/%3E%3Cpath d='M98.1 73.5 L99.4 78.1 L104.1 79.5 L99.4 80.8 L98.1 85.5 L96.7 80.8 L92.1 79.5 L96.7 78.1Z' fill='%23fff' opacity='0.89'/%3E%3Cpath d='M74.8 140.0 L75.8 143.4 L79.2 144.4 L75.8 145.4 L74.8 148.8 L73.8 145.4 L70.4 144.4 L73.8 143.4Z' fill='%23fff' opacity='0.65'/%3E%3Cpath d='M124.7 107.0 L125.5 109.5 L127.9 110.2 L125.5 111.0 L124.7 113.4 L124.0 111.0 L121.5 110.2 L124.0 109.5Z' fill='%23fff' opacity='0.54'/%3E%3Cpath d='M49.6 74.9 L50.6 78.3 L54.0 79.3 L50.6 80.2 L49.6 83.7 L48.6 80.2 L45.2 79.3 L48.6 78.3Z' fill='%23fff' opacity='0.86'/%3E%3Cpath d='M47.8 150.6 L48.3 152.4 L50.2 153.0 L48.3 153.5 L47.8 155.4 L47.2 153.5 L45.4 153.0 L47.2 152.4Z' fill='%23fff' opacity='0.76'/%3E%3Cpath d='M29.1 50.0 L30.4 54.6 L35.1 56.0 L30.4 57.3 L29.1 62.0 L27.7 57.3 L23.1 56.0 L27.7 54.6Z' fill='%23fff' opacity='0.71'/%3E%3Cpath d='M150.2 11.4 L151.2 14.8 L154.6 15.8 L151.2 16.8 L150.2 20.2 L149.2 16.8 L145.8 15.8 L149.2 14.8Z' fill='%23fff' opacity='0.67'/%3E%3Cpath d='M57.2 73.5 L58.6 78.1 L63.2 79.5 L58.6 80.8 L57.2 85.5 L55.9 80.8 L51.2 79.5 L55.9 78.1Z' fill='%23fff' opacity='0.53'/%3E%3Cpath d='M18.2 42.6 L18.8 44.5 L20.6 45.0 L18.8 45.6 L18.2 47.4 L17.7 45.6 L15.8 45.0 L17.7 44.5Z' fill='%23fff' opacity='0.53'/%3E%3Cpath d='M110.6 96.4 L112.0 101.0 L116.6 102.4 L112.0 103.7 L110.6 108.4 L109.3 103.7 L104.6 102.4 L109.3 101.0Z' fill='%23fff' opacity='0.64'/%3E%3Cpath d='M62.6 103.2 L63.2 105.1 L65.0 105.6 L63.2 106.2 L62.6 108.0 L62.1 106.2 L60.2 105.6 L62.1 105.1Z' fill='%23fff' opacity='0.97'/%3E%3Cpath d='M58.0 90.9 L59.4 95.5 L64.0 96.9 L59.4 98.2 L58.0 102.9 L56.7 98.2 L52.0 96.9 L56.7 95.5Z' fill='%23fff' opacity='0.53'/%3E%3Cpath d='M120.8 20.5 L121.5 22.9 L124.0 23.7 L121.5 24.4 L120.8 26.9 L120.1 24.4 L117.6 23.7 L120.1 22.9Z' fill='%23fff' opacity='0.70'/%3E%3C/svg%3E") 0 0/160px 160px,repeating-linear-gradient(115deg,#0000 0 22px,#ffffff8c 24px,#0000 27px 60px) 0 0/300% 300%;background-position:calc(var(--px,.5) * 60px) calc(var(--py,.5) * 60px), calc(var(--px,.5) * 100%) calc(var(--py,.5) * 100%);mix-blend-mode:color-dodge;opacity:.12}
+.carte-jeu:hover .reflet.eclats{opacity:.5}
+.carte-jeu.holo-laiton-creme .nom>span,.carte-jeu.holo-laiton-creme .type,.carte-jeu.holo-trio .nom>span,.carte-jeu.holo-trio .type{background:repeating-linear-gradient(115deg,#ffb3c7 0%,#ffe3a3 6%,#c9ffb8 12%,#a8f4ff 18%,#b9c3ff 24%,#f2b8ff 30%,#ffb3c7 36%) 0 0/260% 260%;background-position:calc(var(--px,.5) * 100%) calc(var(--py,.5) * 100%);color:#0000;-webkit-background-clip:text;background-clip:text}
+.carte-jeu.holo-laiton .type,.carte-jeu.holo-laiton-vagues .type,.carte-jeu.holo-liquide .type,.carte-jeu.holo-colonne .type{background:linear-gradient(90deg,#f6d49b,#f6d49b) 0 0/100% 100%,repeating-linear-gradient(115deg,#ffb3c7 0%,#ffe3a3 6%,#c9ffb8 12%,#a8f4ff 18%,#b9c3ff 24%,#f2b8ff 30%,#ffb3c7 36%) 0 0/260% 260%;background-position:0 0, calc(var(--px,.5) * 100%) calc(var(--py,.5) * 100%);background-blend-mode:multiply;color:#0000;-webkit-background-clip:text;background-clip:text}
 
 /* Dos de carte */
 .dos-carte {
   --l: 6rem; position: relative; display: block; flex: none; width: var(--l); aspect-ratio: 320 / 448; border-radius: 4.69% / 3.35%; overflow: hidden;
   box-shadow: 0 .15rem .35rem rgba(0, 0, 0, .5), 0 .4rem 1rem rgba(0, 0, 0, .35);
 }
-.dos-carte .grain { position: absolute; inset: 0; pointer-events: none; background-image: var(--grain-sombre, none); }
 
 /* Jetons du plateau */
 .jeton { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -245,7 +296,7 @@ button[data-info], [data-action][data-info] { cursor: pointer; }
 #infobulle .grilles-jeton { display: block; width: 12.5rem; margin-top: .35rem; color: var(--ui-texte-secondaire); }
 /* Termes du texte des cartes qui ont une infobulle (effets du plateau, jetons) : soulignés d'un pointillé discret. */
 .carte-jeu .terme { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: .16em; cursor: help; }
-.carte-jeu .terme:hover { color: var(--sepia); }
+.carte-jeu .terme:hover { color: var(--da-bordeaux); }
 /* Faveurs en sphères de couleur dans le texte des cartes (15/12/2026) : couleurs de la divinité, reflet clair en haut à gauche. */
 .spheres { white-space: nowrap; cursor: help; }
 .sphere { display: inline-block; width: .92em; height: .92em; margin: 0 .04em; border-radius: 50%; vertical-align: -.1em;

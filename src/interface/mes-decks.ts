@@ -552,12 +552,13 @@ function carteCollection(m: Modele): string {
   const possede = possedees(m.id);
   const n = dansDeck(m.id);
   const reste = Math.max(0, possede - n);
-  // Versions obtenues (étape 6) : notées à la suite du nombre, en attendant leur dessin.
+  // Versions obtenues (étape 6) : notées à la suite du nombre ; la tuile montre la plus belle (full art foil, full art, foil).
   const p = collectionChargee()?.cartes[m.id];
+  const version = p?.fullArtFoil ? 'full_art_foil' : p?.fullArt ? 'full_art' : p?.foil ? 'foil' : undefined;
   const versions = p ? [p.foil && 'foil', p.fullArt && 'full art', p.fullArtFoil && 'full art foil'].filter(Boolean).join(', ') : '';
   const pastille = !possede ? 'Non possédée' : construit ? (reste ? `× ${reste}${n ? ` · ${n} dans le deck` : ''}` : 'Toutes dans le deck') : `× ${possede}${versions ? ` · ${versions}` : ''}`;
   return carteHtml(ficheModele(m), {
-    action: 'lire-carte', largeur: '100%', donnees: { modele: m.id, possede: pastille },
+    action: 'lire-carte', largeur: '100%', donnees: { modele: m.id, possede: pastille }, version,
     classes: ['md-carte', 'biblio-carte', ...(possede ? [] : ['absente']), ...(construit && possede && !reste ? ['epuisee'] : []), ...(construit && n ? ['dans-deck'] : [])],
     titre: !possede ? 'Vous ne possédez pas cette carte. Clic droit : la voir en grand.'
       : construit ? 'Cliquez pour l\'ajouter au deck ; clic droit : la voir en grand.' : 'Cliquez pour la voir en grand.',
@@ -1127,6 +1128,7 @@ function montrerApercu(el: HTMLElement): void {
   boite.innerHTML = carteHtml(ficheModele(m));
   const largeur = Math.min(300, innerWidth * .32), hauteur = largeur * 448 / 320;
   boite.style.width = `${largeur}px`;
+  ajusterTextes(boite);
   const panneau = el.closest<HTMLElement>('.md-deck, .choix-deck-liste');
   const r = (panneau ?? el).getBoundingClientRect(), re = el.getBoundingClientRect();
   const marge = 14;

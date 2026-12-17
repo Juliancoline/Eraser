@@ -184,8 +184,8 @@ function ecranOuverture(o: Ouverture, b: BoutiqueVue | null): string {
     const mention = c.version === null ? 'Déjà au complet'
       : [c.nouvelle ? 'Nouvelle !' : '', MOTS_VERSION[c.version], !c.nouvelle && c.version === 'normale' ? `× ${n}` : ''].filter(Boolean).join(' · ');
     return `<div class="bq-carte" style="--i:${i}">
-      <div class="porte-carte${rangs[i] ? ` tirage-${CLASSES_TIRAGE[rangs[i]!]}` : ''}${c.version && c.version !== 'normale' ? ' version-brillante' : ''}" style="--i:${i}">
-        ${carteHtml(ficheModele(m), { action: 'lire-carte', donnees: { modele: m.id }, largeur: '100%' })}
+      <div class="porte-carte${rangs[i] ? ` tirage-${CLASSES_TIRAGE[rangs[i]!]}` : ''}" style="--i:${i}">
+        ${carteHtml(ficheModele(m), { action: 'lire-carte', donnees: { modele: m.id }, largeur: '100%', version: c.version ?? undefined })}
       </div>
       <span class="bq-mention${c.nouvelle ? ' nouvelle' : ''}${c.version === null ? ' terne' : ''}">${mention}</span>
     </div>`;

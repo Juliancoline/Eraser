@@ -259,26 +259,6 @@ const GEMMES: Record<string, string> = {
 };
 
 /** Gemme de rareté dans une carte : étain rond (Commun), losange d'argent (Rare), étoile d'or (Épique). */
-/**
- * Liseré de rareté d'une carte, dans l'épaisseur de son cadre (demande de Julian du 12/12/2026 : lire la rareté d'un
- * coup d'œil) : rien pour une carte commune, un filet d'argent pour une rare, un double filet d'or et quatre étoiles
- * aux coins pour une épique. Les métaux sont ceux des gemmes de rareté (charte, section 6).
- */
-export function lisereRarete(rarete: string): string {
-  if (rarete === 'Rare') {
-    return `<g class="lisere rare"><rect x="5" y="5" width="310" height="438" rx="10.5" fill="none" stroke="${ENCRE}" stroke-opacity=".55" stroke-width="4.8"/>`
-      + `<rect x="5" y="5" width="310" height="438" rx="10.5" fill="none" stroke="url(#e-argent)" stroke-width="3.2"/></g>`;
-  }
-  if (rarete === 'Épique') {
-    const etoile = (x: number, y: number) => `<path transform="translate(${x} ${y})" d="M0 -8.5 L2.3 -2.3 L8.5 0 L2.3 2.3 L0 8.5 L-2.3 2.3 L-8.5 0 L-2.3 -2.3Z" fill="url(#e-or)" stroke="${ENCRE}" stroke-width=".9" stroke-linejoin="round"/>`;
-    return `<g class="lisere epique"><rect x="5" y="5" width="310" height="438" rx="10.5" fill="none" stroke="${ENCRE}" stroke-opacity=".6" stroke-width="8"/>`
-      + `<rect x="3.1" y="3.1" width="313.8" height="441.8" rx="12.4" fill="none" stroke="url(#e-or)" stroke-width="2.6"/>`
-      + `<rect x="7.4" y="7.4" width="305.2" height="433.2" rx="8.2" fill="none" stroke="url(#e-or)" stroke-width="1.8"/>`
-      + etoile(9.5, 9.5) + etoile(310.5, 9.5) + etoile(9.5, 438.5) + etoile(310.5, 438.5) + '</g>';
-  }
-  return '';
-}
-
 export const gemme = (x: number, y: number, rarete: string) => (GEMMES[rarete] ? `<g transform="translate(${x - 8} ${y - 8}) scale(.4)">${GEMMES[rarete]}</g>` : '');
 
 /** Gemme de rareté seule (filtres, légendes). */
@@ -499,44 +479,6 @@ export function plateauSvg(rangees = 8): string {
   for (const y of [nichesHaut, nichesBas]) for (let i = 0; i < 8; i++) s += `<rect x="${bx + i * c + 3}" y="${y}" width="${nicheL}" height="${nicheH}" rx="3" fill="#141210" stroke="${OR}" stroke-opacity=".7" stroke-width="1"/>`;
   s += `<g transform="translate(${FW - 11} ${FH - 11}) scale(.62)" fill="${OR}" opacity=".7"><path d="M0 -12 L3 0 L0 12 L-3 0Z"/><path d="M-12 0 L0 -3 L12 0 L0 3Z" opacity=".6"/><circle r="2" fill="#1e1b18" stroke="${OR}"/></g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${FW * 3}" height="${FH * 3}" viewBox="0 0 ${FW} ${FH}">${s}</svg>`;
-}
-
-// ---------------------------------------------------------------- dos des cartes
-
-/** Dos d'une carte (320 × 448) : fond à la couleur de la divinité, médaillon de parchemin et son icône, nom, logo. */
-export function dosSvg(famille: Famille, nom: string): string {
-  return svg('0 0 320 448', dosContenu(famille, nom), 'dessin-dos');
-}
-
-/**
- * Un deck vu de face, en pile (choix du deck avant une partie, 13/12/2026) : le dos de sa divinité sur le dessus, et
- * sous lui la tranche des cartes, en parchemin filé d'encre, plus épaisse pour un deck plus fourni (1 à 6 tranches).
- */
-export function pileSvg(famille: Famille, nom: string, epaisseur = 5): string {
-  const n = Math.max(1, Math.min(6, Math.round(epaisseur)));
-  let tranches = '';
-  for (let k = n; k >= 1; k--) {
-    tranches += `<rect x="${n2(k * 2.4)}" y="${n2(k * 3.4)}" width="320" height="448" rx="15" fill="${k % 2 ? PARCHEMIN_FONCE : PARCHEMIN}" stroke="${ENCRE}" stroke-opacity=".55" stroke-width="1.2"/>`;
-  }
-  const ombre = `<rect x="${n2(n * 2.4 + 4)}" y="${n2(n * 3.4 + 8)}" width="320" height="448" rx="15" fill="${ENCRE}" opacity=".45"/>`;
-  return svg(`0 0 ${n2(328 + n * 2.4)} ${n2(460 + n * 3.4)}`, `${ombre}${tranches}<g>${dosContenu(famille, nom)}</g>`, 'dessin-pile');
-}
-
-function dosContenu(famille: Famille, nom: string): string {
-  const d = TEINTES[famille === 'neutre' ? 'universelles' : famille], P = PARCHEMIN;
-  const decoupe = idUnique('e-dos');
-  let s = `<defs><clipPath id="${decoupe}"><rect width="320" height="448" rx="15"/></clipPath></defs><g clip-path="url(#${decoupe})"><rect width="320" height="448" fill="${d.base}"/><rect width="320" height="448" fill="url(#e-vig-dos)"/></g>`;
-  s += `<rect x="14" y="14" width="292" height="420" rx="6" fill="none" stroke="${P}" stroke-opacity=".85" stroke-width="1.2"/><rect x="19" y="19" width="282" height="410" rx="4" fill="none" stroke="${P}" stroke-opacity=".5" stroke-width=".6"/>`
-    + ornement(14, 14, 1.25, 1.25, P, 1.1) + ornement(306, 14, -1.25, 1.25, P, 1.1) + ornement(14, 434, 1.25, -1.25, P, 1.1) + ornement(306, 434, -1.25, -1.25, P, 1.1);
-  s += `<circle cx="160" cy="196" r="86" fill="${d.fonce}"/><circle cx="160" cy="196" r="80" fill="${P}"/><circle cx="160" cy="196" r="80" fill="url(#e-vig)"/><circle cx="160" cy="196" r="80" fill="none" stroke="${d.fonce}" stroke-width="2"/><circle cx="160" cy="196" r="73" fill="none" stroke="${d.base}" stroke-width="1"/>`;
-  for (let i = 0; i < 4; i++) {
-    const a = (i * Math.PI) / 2 - Math.PI / 2;
-    s += `<path transform="translate(${n2(160 + 92 * Math.cos(a))} ${n2(196 + 92 * Math.sin(a))}) rotate(${i * 90})" d="M0 -6 L5 0 L0 6 L-5 0Z" fill="${P}"/>`;
-  }
-  if (famille !== 'universelles' && famille !== 'neutre') s += `<g transform="translate(108 144) scale(1.04)">${TRACES_DIVINITES[famille](d.base, P)}</g>`;
-  else s += logo(160, 208, 23, d.base);
-  s += `<path d="M110 312 H210" stroke="${P}" stroke-opacity=".7" stroke-width=".8"/><text x="160" y="342" text-anchor="middle" style="${TITRE}font-size:22px;letter-spacing:2px;fill:${PARCHEMIN_CLAIR}">${nom}</text>` + logo(160, 404, 22, P);
-  return s;
 }
 
 // ---------------------------------------------------------------- paquets de la boutique (étape 6)
