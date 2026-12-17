@@ -1,4 +1,4 @@
-// « Jouer contre l'ordinateur » (demande de Julian du 15/12/2026) : choix du deck, du niveau et du mode Beta test,
+// « Jouer contre l'ordinateur » (demande de Julian du 15/12/2026) : choix des decks et du niveau,
 // puis la partie, tout de suite sur le plateau. L'Ordinateur joue sur le serveur (src/serveur/ordinateur.ts) avec un
 // deck de départ tiré au hasard, ou celui que le joueur lui donne (demande de Julian du 16/12/2026 : « choisir le deck
 // que l'ordinateur va jouer pour tester des affiches » : un deck de départ ou un de ses decks, sans regarder sa
@@ -7,10 +7,9 @@
 import { echapper } from './carte.ts';
 import { afficheDecks, ALEATOIRE, deckPourChoix, modifierChoix, raisonChoix, selecteurDeck } from './choix-deck.ts';
 import type { ChoixDeck } from './choix-deck.ts';
-import { allerA, bascule, cadre, plaqueBouton, retourCoin, titreCentre, titresBeta } from './ecrans.ts';
+import { allerA, cadre, plaqueBouton, retourCoin, titreCentre } from './ecrans.ts';
 import { mesDecks } from './ma-collection.ts';
 import { DECKS_DEPART } from '../moteur/decks-depart.ts';
-import { MODE_BETA } from '../moteur/beta.ts';
 import { NIVEAUX, NOMS_NIVEAUX } from '../ia/niveaux.ts';
 import type { Niveau } from '../ia/niveaux.ts';
 import type { IdJoueur } from '../moteur/types.ts';
@@ -28,7 +27,6 @@ let choixOrdinateur: ChoixDeck = 'aleatoire';
 let niveau: Niveau = 'normal';
 /** Le côté de l'affiche dont le sélecteur est ouvert : 0, votre deck ; 1, celui de l'ordinateur. */
 let cote: 0 | 1 = 0;
-let beta = false;
 let envoi = false;
 let erreur: string | null = null;
 
@@ -59,10 +57,6 @@ export function ecranOrdinateur(): string {
       <div class="file-types" role="group" aria-labelledby="ordinateur-niveau">
         ${NIVEAUX.map((n) => `<button type="button" class="puce file-type" aria-pressed="${n === niveau}" data-action="ordinateur-niveau" data-niveau="${n}">${NOMS_NIVEAUX[n]}<span class="meta">${DESCRIPTIONS[n]}</span></button>`).join('')}
       </div>
-      <div class="salon-reglage seul-beta">
-        <span class="salon-reglage-texte"><span class="sur-titre">${echapper(MODE_BETA.nom)}</span><span class="meta">Jouer avec les règles à l'essai : ${echapper(titresBeta())}.</span></span>
-        ${bascule(beta, MODE_BETA.nom, 'ordinateur-beta')}
-      </div>
       <p class="meta file-regles">L'ordinateur ne voit ni votre main, ni votre deck, ni lequel de vos Empereurs est le vrai. Pas de chrono ; la partie ne rapporte pas d'écus et ne compte pas dans votre profil.</p>
       ${erreur ? `<p class="note erreur">${echapper(erreur)}</p>` : ''}
     </section>
@@ -82,7 +76,7 @@ async function commencer(): Promise<void> {
   erreur = null;
   branche?.rerendre();
   try {
-    const r = await fetch('/api/ordinateur', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deck: deckPourChoix(deck), niveau, beta, ...(deckOrdinateur() === ALEATOIRE ? {} : { deckOrdinateur: deckPourChoix(deckOrdinateur()) }) }) });
+    const r = await fetch('/api/ordinateur', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deck: deckPourChoix(deck), niveau, ...(deckOrdinateur() === ALEATOIRE ? {} : { deckOrdinateur: deckPourChoix(deckOrdinateur()) }) }) });
     const donnees = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(donnees.erreur ?? `Erreur ${r.status}`);
     branche?.ouvrirPartie(donnees as { code: string; jeton: string; joueur: IdJoueur });
@@ -94,7 +88,7 @@ async function commencer(): Promise<void> {
   }
 }
 
-/** Clics de l'écran ; vrai si le clic est traité ici. retour : revenir au menu. */
+/** Clics de l'écran ; vrai si le clic est traité ici. retour : revenir à l'écran « Jouer ». */
 export function clicOrdinateur(el: HTMLElement, retour: () => void): boolean {
   const d = el.dataset;
   switch (d.action) {
@@ -121,7 +115,6 @@ export function clicOrdinateur(el: HTMLElement, retour: () => void): boolean {
       if (NIVEAUX.includes(d.niveau as Niveau)) niveau = d.niveau as Niveau;
       branche?.rerendre();
       return true;
-    case 'ordinateur-beta': beta = !beta; branche?.rerendre(); return true;
     case 'ordinateur-commencer': void commencer(); return true;
     case 'ordinateur-retour': erreur = null; retour(); return true;
     default: return false;

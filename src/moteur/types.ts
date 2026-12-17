@@ -424,19 +424,19 @@ export interface OptionsRegles {
   cartesRegardees: number;
   rangeesDeploiement: number;
   /**
-   * Nombre de rangées du plateau (8 par défaut ; 9 dans le mode Beta test, demande de Julian du 14/12/2026). Absent
-   * des parties d'avant : 8. La rangée du milieu d'un plateau de 9 n'est la moitié de personne.
+   * Nombre de rangées du plateau : 9 (demande de Julian du 14/12/2026, essayé dans l'ancien mode Beta test, règle du
+   * jeu depuis le 17/12/2026). Absent des parties d'avant : 8. La rangée du milieu d'un plateau de 9 n'est la moitié de personne.
    */
   rangeesPlateau?: number;
   /**
-   * Mal de l'invocation atténué (mode Beta test, demande de Julian du 14/12/2026) : un pion arrivé en jeu ce tour (posé,
+   * Mal de l'invocation atténué (demande de Julian du 14/12/2026, règle du jeu depuis le 17/12/2026) : un pion arrivé en jeu ce tour (posé,
    * invoqué, copié, ou passé sous le contrôle de son joueur) peut se déplacer et attaquer, mais ses attaques ne
    * touchent aucun Empereur : il ne peut pas en viser un, et ses éclats d'Explosif les épargnent. Ses effets écrits
    * (« à son arrivée »…) ne sont pas concernés. Un pion Enragé y échappe. Absent des parties d'avant : non.
    */
   malInvocationEmpereurs?: boolean;
   /**
-   * Le mal de l'invocation ne protège un Empereur que dans la moitié du plateau de son joueur (mode Beta test, demande
+   * Le mal de l'invocation ne protège un Empereur que dans la moitié du plateau de son joueur (demande
    * de Julian du 16/12/2026 : « un Empereur ne doit pas pouvoir rester dans la zone de l'adversaire sans que rien ne se
    * passe ») : un Empereur qui a une case hors de sa moitié (rangée du milieu d'un plateau de 9 comprise) peut être
    * attaqué par un pion arrivé ce tour, comme si ce pion était Enragé. Absent des parties d'avant : il est protégé
@@ -476,23 +476,19 @@ export interface OptionsRegles {
    */
   piocheAuto?: boolean;
   /**
-   * Actifs utilisables par tour (demande de Julian du 10/12/2026) : un seul actif de pion et un seul actif de bâtiment
-   * par tour, tous pions et tous bâtiments confondus. null = pas de limite (un actif par pion et par bâtiment).
+   * Actifs utilisables par tour, tous pions (ou tous bâtiments) confondus : null (règle du jeu depuis le 17/12/2026)
+   * = pas de limite, un actif par pion et par bâtiment ; 1 = un seul actif de pion et un seul actif de bâtiment par
+   * tour (règle du 10/12/2026 au 17/12/2026).
    */
   actifsPionsParTour: number | null;
   /**
-   * Les pions bâtiments (type « Pion bâtiment ») se posent sur les N premières rangées de leur camp (demande de Julian
-   * du 10/12/2026 : 4) ; null = zone de déploiement ordinaire.
+   * Les pions bâtiments (type « Pion bâtiment ») se posent sur les N premières rangées de leur camp : 5, la rangée du
+   * milieu comprise (demande de Julian du 16/12/2026 ; 4 auparavant) ; null = zone de déploiement ordinaire.
    */
   rangeesPionsBatiments: number | null;
   actifsBatimentsParTour: number | null;
   /** Bac à sable (étape 5) : chaque joueur peut poser des cartes, se donner des ressources, etc. */
   bacASable: boolean;
-  /**
-   * Mode de jeu (demande de Julian du 13/12/2026) : 'beta' = « Beta test », où s'essaient les ajustements de règles
-   * de data/beta-test.json (src/moteur/beta.ts) ; absent = le jeu normal.
-   */
-  modeJeu?: 'beta';
   /** Premier joueur imposé ; null = tiré au sort avec la graine. */
   premierJoueur: IdJoueur | null;
   /**

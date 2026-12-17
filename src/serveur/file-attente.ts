@@ -12,9 +12,9 @@ import type { DeckConstruit, IdJoueur } from '../moteur/types.ts';
 import { ErreurAcces } from './parties.ts';
 import type { JoueurCompte, Parties } from './parties.ts';
 
-// « beta » (13/12/2026) : file à part du mode « Beta test » ; ses joueurs ne rencontrent que des joueurs de ce mode, et
-// leur partie suit les règles de data/beta-test.json.
-export type ModeFile = 'amicale' | 'beta';
+// Une seule file, celle des parties amicales ; les parties classées viendront plus tard. L'ancienne file « beta »
+// (mode Beta test, devenu les règles du jeu le 17/12/2026) est fondue dans la file amicale.
+export type ModeFile = 'amicale';
 
 /** Ce qu'un joueur voit de son adversaire trouvé : son pseudo et sa cote (null : « Non classé »), rien de son deck. */
 export interface AdversaireTrouve { pseudo: string; cote: null }
@@ -88,12 +88,12 @@ export class FileAttente {
   /** Entre dans la file (ou y change de deck) ; une recherche à la fois par compte. */
   entrer(compte: JoueurCompte, deck: DeckConstruit, mode: unknown): EtatFile {
     if (mode === 'classee') throw new ErreurAcces(400, 'Les parties classées arrivent prochainement.');
+    // « beta » : page restée ouverte depuis l'ancien mode Beta test, dont les règles sont celles du jeu.
     if (mode !== undefined && mode !== 'amicale' && mode !== 'beta') throw new ErreurAcces(400, 'Type de partie inconnu.');
     const maintenant = Date.now();
     const deja = this.entrees.get(compte.id);
-    // Changer de mode remet l'attente à zéro : c'est une autre file.
-    const garde = deja && !deja.trouvee && deja.mode === (mode ?? 'amicale');
-    this.entrees.set(compte.id, { compte, deck, mode: mode ?? 'amicale', depuis: garde ? deja.depuis : maintenant, vu: maintenant });
+    const garde = deja && !deja.trouvee;
+    this.entrees.set(compte.id, { compte, deck, mode: 'amicale', depuis: garde ? deja.depuis : maintenant, vu: maintenant });
     this.former();
     return this.etat(compte.id);
   }
@@ -129,7 +129,7 @@ export class FileAttente {
     for (const [a, b] of formerPaires([...this.entrees.values()], this.derniers)) {
       let sieges;
       try {
-        sieges = this.parties.creerTrouvee([{ compte: a.compte, deck: a.deck }, { compte: b.compte, deck: b.deck }], a.mode === 'beta');
+        sieges = this.parties.creerTrouvee([{ compte: a.compte, deck: a.deck }, { compte: b.compte, deck: b.deck }]);
       } catch (err) {
         // Un deck refusé par le moteur (règles changées depuis l'entrée) : le joueur sort de la file.
         console.error('File d\'attente : partie impossible à créer', err);

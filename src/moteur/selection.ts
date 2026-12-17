@@ -78,7 +78,7 @@ export function dansUneZoneDeploiement(e: Etat, y: number): boolean {
 }
 
 /**
- * Moitié du plateau d'un joueur (ses 4 premières rangées). Sur un plateau de 9 rangées (Beta test), la rangée du milieu
+ * Moitié du plateau d'un joueur (ses 4 premières rangées). Sur un plateau de 9 rangées, la rangée du milieu
  * n'est à personne.
  */
 export const dansMoitie = (e: AvecOptions, j: IdJoueur, y: number) => (j === 0 ? y < Math.floor(hauteur(e) / 2) : y >= Math.ceil(hauteur(e) / 2));

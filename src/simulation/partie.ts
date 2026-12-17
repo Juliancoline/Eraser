@@ -46,7 +46,7 @@ export interface OptionsPartieIA {
   arretBlocage?: number;
   /** Style de jeu de chaque joueur (« equilibre » par défaut) : voir PENCHANTS. */
   styles?: [StyleIA, StyleIA];
-  /** Options de règles ajoutées (par exemple { modeJeu: 'beta' } pour les règles du mode Beta test). */
+  /** Options de règles ajoutées (par exemple { rangeesPlateau: 8 }). */
   regles?: Partial<OptionsRegles>;
   /** Renvoyer aussi l'état final (pour les tests et l'étude d'une partie). */
   etatFinal?: boolean;

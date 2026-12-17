@@ -161,7 +161,7 @@ export function resoudreAttaque(e: Etat, attaquant: Pion, cible: CibleAttaque): 
       const touches = new Set<Pion>();
       for (const c of casesAutour(e, defenseur)) {
         const voisin = pionEn(e, c.x, c.y);
-        // Mal de l'invocation (mode Beta test) : les éclats d'un pion arrivé ce tour épargnent les Empereurs.
+        // Mal de l'invocation : les éclats d'un pion arrivé ce tour épargnent les Empereurs.
         if (voisin && voisin !== attaquant && voisin !== defenseur && !empereurEpargne(e, attaquant, voisin)) touches.add(voisin);
       }
       for (const v of touches) principales.push({ victime: v, montant: degatsAttaque(e, attaquant, v), source: attaquant.uid, raison: 'explosion' });

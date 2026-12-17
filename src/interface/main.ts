@@ -32,9 +32,8 @@ import type { Instantane } from './animations.ts';
 import { iconeDivinite, iconeQuete, MARQUE_FLEUR, MARQUE_INFECTION, MARQUE_PIEGE, voileCendre, iconeRessource, imageDeFond, installerDessins, jetonBatiment, jetonPion, mesuresPlateau, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
 import { actualiserBoutique, actualiserParties, demarrerComptes, sessionPerdue } from './compte.ts';
 import { ecusTexte, toucheBoutique } from './boutique.ts';
-import { allerA, apresRenduEcran, clicEcran, jouerSeulBeta, titresBeta, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran, soumissionEcran } from './ecrans.ts';
+import { allerA, apresRenduEcran, clicEcran, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran, soumissionEcran } from './ecrans.ts';
 import type { ContexteEcrans, DonneesFin, DonneesSalon, Ecran } from './ecrans.ts';
-import { MODE_BETA } from '../moteur/beta.ts';
 import { reglages, regler } from './options.ts';
 import { contexteAudio, jouerSonPaquet, paquetQuiExplose } from './paquet.ts';
 import { appliquerZoom, cacherInfobulle, changerZoom, installerInfobulles, tailleZoomee } from './zoom.ts';
@@ -1080,7 +1079,7 @@ function boutonAmelioration(am: OptionsCarte['amelioration'], uid: string, nivea
   return `<div class="bouton-carte amelioration inactif">${ICONE_AMELIORER}<span class="libelle"><strong>${titre}</strong><small>Il faut ${cout} PO.</small></span></div>`;
 }
 
-/** Nombre de rangées du plateau de la partie affichée : 8, ou 9 en Beta test (option rangeesPlateau). */
+/** Nombre de rangées du plateau de la partie affichée : 9, ou 8 pour une partie d'avant le 17/12/2026 (option rangeesPlateau). */
 const rangees = (): number => message?.vue.options.rangeesPlateau ?? TAILLE;
 
 /** Rangées du plateau dessiné en fond de la table : il est redessiné quand une partie en a un autre nombre. */
@@ -1203,7 +1202,6 @@ function donneesSalon(v: Vue): DonneesSalon {
   return {
     code: session!.code, lien: `${location.origin}${location.pathname}?partie=${session!.code}`, moi: session!.joueur,
     sieges: m.sieges, connectes: m.connectes, chronoSecondes: v.options.chronoSecondes ?? null, bacASable: !!v.options.bacASable,
-    beta: v.options.modeJeu === 'beta',
     peutRegler: session!.joueur === 0 && v.nombreActions === 0,
     pseudos: m.pseudos ?? [null, null],
     decks: [0, 1].map((j) => {
@@ -1230,9 +1228,7 @@ function rendreEtat(v: Vue): string {
       : !message!.sieges[adv] ? `<button class="presence attente" data-action="copier" data-lien="${echapper(lien)}" data-info="Votre adversaire n'a pas encore rejoint la partie : cliquez pour copier le lien à lui envoyer.">En attente de l'adversaire · code ${echapper(session!.code)}</button>`
         : message!.connectes[adv] ? '' : '<span class="presence absent">Adversaire déconnecté</span>';
   }
-  // Mode « Beta test » : rappelé en permanence, avec ce qui change au survol.
-  const beta = v.options.modeJeu === 'beta' ? `<span class="presence beta" data-info="${echapper(`${MODE_BETA.nom} : ${titresBeta()}.`)}">${echapper(MODE_BETA.nom)}</span>` : '';
-  return `<div class="etat-partie"><span class="tour-courant">${tour}</span>${beta}${qui ? `<span class="a-qui${actif === moi && !session!.local ? ' a-moi' : ''}">${qui}</span>` : ''}${presence}</div>`;
+  return `<div class="etat-partie"><span class="tour-courant">${tour}</span>${qui ? `<span class="a-qui${actif === moi && !session!.local ? ' a-moi' : ''}">${qui}</span>` : ''}${presence}</div>`;
 }
 
 const ICONE_LOUPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15 L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
@@ -2042,11 +2038,11 @@ function rendreDetail(v: Vue): string {
         const reel = e.pions.find((x) => x.uid === p.uid) ?? e.pions.find((x) => x.passager?.uid === p.uid)?.passager;
         raison = (reel && raisonNePeutPasBouger(e, reel)) || '';
       }
-      // Mal de l'invocation (mode Beta test) : arrivé ce tour, il n'attaque pas encore les Empereurs.
+      // Mal de l'invocation : arrivé ce tour, il n'attaque pas encore les Empereurs.
       const reelPion = e.pions.find((x) => x.uid === p.uid);
       const mal = reelPion && reelPion.proprietaire === v.joueurActif && malInvocation(e, reelPion) ? `<p class="meta mal-invocation">${e.options.malInvocationMoitie
-        ? 'Arrivé ce tour : il peut attaquer les pions, les bâtiments et les Empereurs sortis de leur moitié du plateau, pas encore les autres Empereurs (Beta test).'
-        : 'Arrivé ce tour : il peut attaquer les pions et les bâtiments, pas encore les Empereurs (Beta test).'}</p>` : '';
+        ? 'Arrivé ce tour : il peut attaquer les pions, les bâtiments et les Empereurs sortis de leur moitié du plateau, pas encore les autres Empereurs.'
+        : 'Arrivé ce tour : il peut attaquer les pions et les bâtiments, pas encore les Empereurs.'}</p>` : '';
       sous = `<p class="origine"><strong>${nomCamp(p.proprietaire)}</strong> · case ${nomCase(p)}${p.empereur ? ` · ${p.empereur === 'inconnu' ? 'vrai ou faux ?' : p.empereur === 'vrai' ? 'vrai Empereur' : 'Faux-Empereur'}` : ''}</p>
         ${mal}${boutonsActifs(v, p.uid, m)}${raison ? `<p class="meta">${echapper(raison)}</p>` : ''}${rendreModificateurs(v, { pion: p.uid })}
         ${p.passager ? `<p>Abrite : <button class="bouton petit" data-action="pion" data-uid="${p.passager.uid}">${echapper(p.passager.nom)}</button></p>` : ''}
@@ -2594,14 +2590,14 @@ app.addEventListener('click', (ev) => {
 /** Fin de tour demandée une première fois (réglage « confirmer la fin du tour ») : le bouton attend un second clic. */
 let finAConfirmer = false;
 
-/** Quitte la partie affichée et revient au menu principal. */
-function quitterPartie(): void {
+/** Quitte la partie affichée et revient au menu principal (ou à l'écran donné). */
+function quitterPartie(vers: Ecran = 'menu'): void {
   source?.close(); source = null; viderFileMessages();
   session = null; message = null; etatLocal = null; journal.length = 0;
   salonOuvert = false; salonAuRetour = false; panneau = null; selection = null; bacPose = false;
   chronoImpose = null; abandonAConfirmer = false;
   history.replaceState(null, '', location.pathname);
-  allerA('menu');
+  allerA(vers);
   envoyerSeul();
   actualiserParties();
   rendre();
@@ -2618,12 +2614,12 @@ async function quitterSalon(): Promise<void> {
   if (quittable) {
     try { await requete(`/api/parties/${s!.code}/quitter`, { jeton: s!.jeton }); } catch { /* partie déjà oubliée */ }
   }
-  quitterPartie();
+  quitterPartie('jouer');
   if (quittable) notifier(s!.joueur === 0 ? 'Partie supprimée.' : 'Vous avez quitté la partie.');
 }
 
 /** Réglage d'une partie en ligne par son créateur, avant la première action (salon d'attente). */
-async function reglerPartie(options: { chronoSecondes?: number | null; bacASable?: boolean; modeJeu?: 'beta' | null }): Promise<void> {
+async function reglerPartie(options: { chronoSecondes?: number | null; bacASable?: boolean }): Promise<void> {
   if (!session?.jeton) return;
   try { await requete(`/api/parties/${session.code}/options`, { jeton: session.jeton, options }); } catch (err) { notifier((err as Error).message); }
 }
@@ -2635,8 +2631,7 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
   switch (d.action) {
     case 'creer': {
       try {
-        // « Créer une partie » de l'écran Beta test : la partie suit les règles à l'essai (réglable ensuite au salon).
-        const r = await requete<{ code: string; jeton: string; joueur: IdJoueur }>('/api/parties', d.beta ? { options: { modeJeu: 'beta' } } : {});
+        const r = await requete<{ code: string; jeton: string; joueur: IdJoueur }>('/api/parties', {});
         salonOuvert = true;
         connecter(r);
       } catch (err) { notifier((err as Error).message); }
@@ -2658,7 +2653,6 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
     case 'couper-discussion': discussionCoupee = !discussionCoupee; rendre(); return;
     case 'regler-chrono': return reglerPartie({ chronoSecondes: d.secondes ? Number(d.secondes) : null });
     case 'regler-bac': return reglerPartie({ bacASable: !message?.vue.options.bacASable });
-    case 'regler-beta': return reglerPartie({ modeJeu: message?.vue.options.modeJeu === 'beta' ? null : 'beta' });
     case 'lancer-partie': salonOuvert = false; rendre(); return;
     case 'quitter-salon': return quitterSalon();
     case 'revanche': {
@@ -2677,7 +2671,7 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
     case 'local': {
       if (sauvegardeLocale()?.actions.length && !confirm('Remplacer la partie en cours sur cet écran ?')) return;
       const [a, b] = decksSeul();
-      const options: Partial<OptionsRegles> = { bacASable: true, decksConstruits: [deckComplet(a), deckComplet(b)], ...(jouerSeulBeta() ? { modeJeu: 'beta' as const } : {}) };
+      const options: Partial<OptionsRegles> = { bacASable: true, decksConstruits: [deckComplet(a), deckComplet(b)] };
       return demarrerLocal({ graine: Math.floor(Math.random() * 2 ** 32), options, actions: [] });
     }
     case 'choisir-deck': {

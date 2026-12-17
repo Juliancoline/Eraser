@@ -7,7 +7,7 @@
 body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user-select: none; }
 /*
   Mesures de la table, dans les unités du dessin du plateau (dessin.ts, mesuresPlateau) : 328 de large, --hp de haut
-  (420 pour 8 rangées, 456 pour les 9 rangées du mode Beta test). main.ts met --rangees et --hp à jour.
+  (456 pour les 9 rangées, 420 pour les 8 rangées des parties d'avant le 17/12/2026). main.ts met --rangees et --hp à jour.
   Plateau : marge 20, case 36, haut des cases à 66 ; niches des bâtiments de 36 de haut, à 18 et à 76 + 36 × rangées.
 */
 :root { --rangees: 8; --hp: 420; }
@@ -70,8 +70,6 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .etat-partie .presence { font-size: .88rem; font-style: italic; color: var(--ui-texte-desactive); background: none; border: 0; padding: 0; }
 .etat-partie .presence.attente { color: var(--ui-or); border-bottom: 1px dotted var(--filet); }
 .etat-partie .presence.absent { color: var(--hera-clair); }
-/* Partie en mode « Beta test » : rappel discret, les règles à l'essai au survol. */
-.etat-partie .presence.beta { font-style: normal; font-family: var(--police-titre); letter-spacing: .06em; color: var(--ui-or); border: 1px solid var(--filet); border-radius: 3px; padding: .05em .45em; }
 .outils-partie { display: flex; align-items: center; gap: .2rem; }
 .menu-deroulant { position: relative; }
 .menu-deroulant summary { list-style: none; cursor: pointer; }

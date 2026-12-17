@@ -139,19 +139,29 @@
 .ecran-menu.entree .menu-entrees { animation: none; }
 .ecran-menu.entree .menu-entrees > * { animation: ecran-monte .5s var(--aisance) backwards; animation-delay: calc(.28s + var(--i, 0) * .06s); }
 .ecran-menu.entree .menu-version { animation: ecran-fondu 1s .8s ease backwards; }
-/* Dix entrées depuis le mode « Beta test » : sur un écran bas, le menu se resserre pour tenir sans défiler. */
-@media (max-height: 1000px) {
-  .menu-entrees { gap: .55rem; margin-top: 1.5rem; }
-  .menu-entrees .bouton.ecran-bouton { min-height: 3.05rem; }
+/* Sur un écran bas, le menu se resserre pour tenir sans défiler, avec les parties en cours. */
+@media (max-height: 760px) {
+  .menu-entrees { gap: .6rem; margin-top: 1.5rem; }
   .menu-filet { margin-top: .8rem; }
   .menu-sous-titre { margin-top: .7rem; }
 }
+
+/* ------------------------------------------------------------------ jouer : les quatre façons de jouer */
+.jouer { --largeur: min(58rem, 96vw); }
+.jouer-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.2rem; }
+.jouer-choix { display: flex; flex-direction: column; gap: .55rem; padding: 1.4rem 1.7rem 1.3rem; }
+.jouer-titre { margin: 0; font-family: var(--police-titre); font-weight: 400; font-size: 1.45rem; letter-spacing: .04em; color: var(--parchemin-clair); }
+.jouer-texte { flex: 1; margin: 0 0 .5rem; font-size: 1.08rem; line-height: 1.4; color: var(--ui-texte); }
+.jouer-boutons { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .7rem; }
+.ecran-jouer.entree .jouer-choix { animation: ecran-monte .5s var(--aisance) backwards; animation-delay: calc(.12s + var(--i, 0) * .07s); }
+.jouer .ecran-pied { grid-auto-columns: minmax(0, 20rem); justify-content: center; }
+@media (max-width: 760px) { .jouer-grille { grid-template-columns: 1fr; } }
 
 /* ------------------------------------------------------------------ jouer seul */
 .seul { --largeur: min(66rem, 96vw); }
 .seul-panneau { display: flex; flex-direction: column; padding: 1.8rem 2.6rem 1.5rem; }
 .seul-intro { margin-bottom: 1.3rem; font-size: 1.12rem; line-height: 1.4; color: var(--ui-texte); }
-.seul-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .83rem 1rem; }
+.seul-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .83rem 1rem; margin-top: 1.1rem; }
 .seul-actions > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
 .seul-points { list-style: none; display: grid; gap: .2rem; max-height: 9.2rem; margin: .6rem 0 0; padding: 0 .3rem 0 0; overflow-y: auto; }
 .seul-points li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: .8rem; padding: .28rem .2rem .28rem .7rem; border-radius: 3px; transition: background-color .18s ease; }
@@ -160,20 +170,7 @@
 .seul-vide { margin-top: .6rem; }
 .seul-pied { grid-auto-columns: minmax(0, 20rem); justify-content: center; }
 
-/* Interrupteur « Beta test » de « Jouer seul ». */
-.seul-beta { margin: .9rem 0 1.1rem; }
 
-/* ------------------------------------------------------------------ Beta test */
-.beta { --largeur: min(46rem, 96vw); }
-.beta-panneau { display: flex; flex-direction: column; gap: .5rem; padding: 1.8rem 2.6rem 1.5rem; }
-.beta-intro { margin-bottom: .6rem; font-size: 1.12rem; line-height: 1.4; color: var(--ui-texte); }
-.beta-changements { list-style: none; display: grid; gap: .7rem; margin: .3rem 0 .4rem; padding: 0; }
-.beta-changements li { display: flex; flex-direction: column; gap: .2rem; padding: .6rem .9rem; border-left: 2px solid var(--ui-or); background: rgba(74, 64, 56, .3); border-radius: 0 3px 3px 0; }
-.beta-changements strong { font-family: var(--police-titre); font-weight: 400; font-size: 1.1rem; letter-spacing: .04em; color: var(--parchemin-clair); }
-.beta-changements span { font-size: 1.02rem; line-height: 1.4; color: var(--ui-texte); }
-.beta-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .83rem 1rem; margin: .4rem 0 .6rem; }
-.beta-actions > :first-child { grid-column: 1 / -1; }
-@media (max-width: 640px) { .beta-actions { grid-template-columns: 1fr; } }
 
 /* ------------------------------------------------------------------ rejoindre une partie */
 .rejoindre { --largeur: 34.7rem; }
@@ -208,6 +205,9 @@ input.rejoindre-case:focus:placeholder-shown + i { opacity: 1; animation: rejoin
   color: var(--encre); background: var(--or-bijou); box-shadow: 0 0 .7rem rgba(244, 221, 150, .25);
 }
 .ecran-menu.entree .menu-compte { animation: ecran-fondu 1s .8s ease backwards; }
+/* Options dans le coin du menu, à gauche (17/12/2026), comme le compte à droite. */
+.menu-compte.menu-options { right: auto; left: 1.4rem; }
+.icone-options { width: 1.35rem; height: 1.35rem; color: var(--or-bijou); }
 .compte { --largeur: 31rem; justify-content: safe center; overflow-y: auto; }
 .compte-panneau { display: flex; flex-direction: column; gap: 1.05rem; padding: 1.9rem 2.4rem 1.7rem; }
 .compte-panneau [hidden] { display: none; }

@@ -3,7 +3,6 @@
 //   npm run ia                               10 parties, Normal contre l'ancienne IA, graine 1
 //   npm run ia -- 60 3                       60 parties, graine 3
 //   npm run ia -- 40 1 difficile normal      Difficile contre Normal
-//   npm run ia -- 40 1 normal ancienne --beta    avec les règles du mode Beta test
 // Chaque partie tire deux decks de départ ; chaque IA joue une fois premier, une fois second, avec les mêmes decks.
 // Le travail est réparti sur les cœurs de la machine (un processus par lot).
 
@@ -20,7 +19,6 @@ const nombres = args.filter((a) => /^\d+$/.test(a)).map(Number);
 const [nombre = 10, graine = 1] = nombres;
 const noms = args.filter((a) => /^(facile|normal|difficile|ancienne)$/.test(a)) as Joueur[];
 const [a = 'normal', b = 'ancienne'] = noms;
-const beta = args.includes('--beta');
 const lot = args.includes('--lot') ? args[args.indexOf('--lot') + 1]!.split('/').map(Number) : null;
 
 interface Resultat extends ResultatDuel { /** Le joueur A était-il le joueur 0 ? */ aEnPremier: boolean; decks: [string, string] }
@@ -40,7 +38,7 @@ function jouerLot(i: number, n: number): Resultat[] {
   return programme().filter((_, k) => k % n === i).map((p) => {
     const decks = p.decks.map((d) => deckDepart(DECKS_DEPART[d]!.id)) as [ReturnType<typeof deckDepart>, ReturnType<typeof deckDepart>];
     const joueurs: [Joueur, Joueur] = p.aEnPremier ? [a, b] : [b, a];
-    const r = jouerDuel({ graine: p.graine, decks, joueurs, ...(beta ? { regles: { modeJeu: 'beta' } } : {}) });
+    const r = jouerDuel({ graine: p.graine, decks, joueurs });
     return { ...r, aEnPremier: p.aEnPremier, decks: [DECKS_DEPART[p.decks[0]]!.id, DECKS_DEPART[p.decks[1]]!.id] };
   });
 }
@@ -58,7 +56,7 @@ function bilan(parties: Resultat[]): string {
   };
   const tours = parties.reduce((s, r) => s + r.tours, 0) / Math.max(1, parties.length);
   const lignes = [
-    `${parties.length} parties, ${a} contre ${b}${beta ? ' (Beta test)' : ''}`,
+    `${parties.length} parties, ${a} contre ${b}`,
     `  ${a} : ${va} victoires (${pc(va)}), ${temps('a')}`,
     `  ${b} : ${vb} victoires (${pc(vb)}), ${temps('b')}`,
     `  sans vainqueur (limite de 40 tours ou nulle) : ${nulles} (${pc(nulles)})`,

@@ -283,7 +283,7 @@
         ]
       }
     ],
-    "question": "Enragé ne compte que dans le mode Beta test (un pion arrivé ce tour peut attaquer les Empereurs) : sur un pion déjà en jeu depuis un tour, ou sur un Empereur, il ne change rien. Le gardez-vous tel quel ?"
+    "question": "Enragé ne compte qu'au tour où le pion arrive (il peut alors attaquer les Empereurs malgré le mal de l'invocation) : sur un pion déjà en jeu depuis un tour, ou sur un Empereur, il ne change rien. Le gardez-vous tel quel ?"
   },
   "hera-elixir-de-corruption": {
     "statut": "traduite",

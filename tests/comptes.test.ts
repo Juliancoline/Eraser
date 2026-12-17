@@ -545,9 +545,8 @@ describe('Rien n\'est gardé dans le navigateur (étape 5)', () => {
     const { n } = await compteConfirme('regleur', DECKS_DEPART[0]!.id);
     expect((await n.appel('/api/parties', { options: { tailleDeck: { min: 1, max: 1 } } })).statut).toBe(400);
     expect((await n.appel('/api/parties', { options: { bacASable: true, chronoSecondes: 120 } })).statut).toBe(201);
-    // Mode « Beta test » (13/12/2026) : « beta » ou aucun.
+    // L'ancien mode « Beta test » (devenu les règles du jeu le 17/12/2026) : une page restée ouverte l'envoie encore, il est ignoré.
     expect((await n.appel('/api/parties', { options: { modeJeu: 'beta' } })).statut).toBe(201);
-    expect((await n.appel('/api/parties', { options: { modeJeu: 'autre' } })).statut).toBe(400);
   });
 });
 

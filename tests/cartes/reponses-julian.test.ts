@@ -200,7 +200,7 @@ describe('Filitus', () => {
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: t.uid, cible: { batiment: bat.uid } });
     expect(e.batiments.find((b) => b.uid === bat.uid)!.pv).toBe(5 - 4);
 
-    // Plateau de 9 rangées (Beta test) : un pion bâtiment à 8 cases, puis un pion ordinaire.
+    // Plateau de 9 rangées (règle du jeu depuis le 17/12/2026) : un pion bâtiment à 8 cases, puis un pion ordinaire.
     let f = positionVide('combat', { rangeesPlateau: 9 });
     const t2 = poser(f, 'filitus-trebuchet', 0, 3, 0);
     const muraille = poser(f, 'filitus-muraille', 1, 2, 8);

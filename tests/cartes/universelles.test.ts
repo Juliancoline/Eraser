@@ -125,7 +125,7 @@ describe('Cartes universelles', () => {
     expect(ciblesPossibles(e2, c2.uid)).toMatchObject({ pions: [], batiments: [bat.uid] });
     poser(e2, TEMOIN, 1, 3, 7); // ce pion trop proche ne coupe pas sa ligne de tir : Rayon X (16/12/2026 au soir)
     expect(ciblesPossibles(e2, c2.uid)).toMatchObject({ pions: [], batiments: [bat.uid] });
-    // Plateau de 9 rangées (Beta test) : un pion à 8 cases est à portée.
+    // Plateau de 9 rangées : un pion à 8 cases est à portée.
     const e3 = positionVide('combat', { rangeesPlateau: 9 });
     const c3 = poser(e3, 'universelles-catapulte', 0, 3, 0);
     const a8 = poser(e3, TEMOIN, 1, 3, 8);
@@ -364,7 +364,7 @@ describe('Cartes universelles', () => {
     poser(f, TEMOIN, 1, 2, 7);
     const bat2 = poserBatiment(f, 'filitus-soleil-des-cloitres', 1, 2);
     expect(ciblesPossibles(f, t2.uid)).toMatchObject({ pions: [], batiments: [bat2.uid] });
-    // Plateau de 9 rangées (Beta test) : la 9e rangée est à 8 cases ; un pion bâtiment y subit 4 dégâts, un pion ordinaire aucun.
+    // Plateau de 9 rangées : la 9e rangée est à 8 cases ; un pion bâtiment y subit 4 dégâts, un pion ordinaire aucun.
     let g = positionVide('combat', { rangeesPlateau: 9 });
     const t3 = poser(g, 'filitus-trebuchet', 0, 2, 0);
     const t4 = poser(g, 'filitus-trebuchet', 0, 5, 0);

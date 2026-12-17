@@ -64,7 +64,7 @@
 //   GET  /api/boutique/gain?partie=CODE                     → { gain, ecus } (gain d'une partie en ligne terminée)
 //
 // File d'attente (file-attente.ts, étape 7 ; règles dans data/en-ligne.json), joueur connecté :
-//   POST /api/file/entrer             { deck, mode? }       → l'état de la recherche (mode « amicale » ou « beta » ; « classee » : 400)
+//   POST /api/file/entrer             { deck, mode? }       → l'état de la recherche (mode « amicale » ; « classee » : 400)
 //   POST /api/file/quitter                                  → { ok: true }
 //   GET  /api/file                                          → { statut: 'absent' } | { statut: 'recherche', attente }
 //                                                             | { statut: 'trouvee', code, jeton, joueur, adversaire, dans }
@@ -74,7 +74,7 @@
 //                                                             trouvees, derniereLe, cote } (jamais l'adresse e-mail)
 //
 // Contre l'ordinateur (src/serveur/ordinateur.ts, src/ia/ia.ts), joueur connecté :
-//   POST /api/ordinateur              { deck, niveau, beta?, deckOrdinateur? } → 201 { code, jeton, joueur: 0 } (niveau :
+//   POST /api/ordinateur              { deck, niveau, deckOrdinateur? } → 201 { code, jeton, joueur: 0 } (niveau :
 //                                                             facile, normal ou difficile ; deckOrdinateur : {depart} ou
 //                                                             {mien}, sans lui un deck de départ au hasard ; pas d'écus,
 //                                                             pas de résultat au profil)
@@ -395,7 +395,7 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
       if (morceaux[1] === 'ordinateur' && morceaux.length === 2 && req.method === 'POST') {
         const corps = await lireCorps(req);
         const c = await exigerCompte(req);
-        return repondre(res, 201, parties.creerContreOrdinateur(await deckDuJoueur(c, corps.deck), joueur(c), corps.niveau, corps.beta === true, await decks.pourOrdinateur(c.id, corps.deckOrdinateur)));
+        return repondre(res, 201, parties.creerContreOrdinateur(await deckDuJoueur(c, corps.deck), joueur(c), corps.niveau, await decks.pourOrdinateur(c.id, corps.deckOrdinateur)));
       }
       if (morceaux[1] === 'profil' && morceaux.length === 2 && req.method === 'GET') {
         await exigerCompte(req);

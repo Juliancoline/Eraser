@@ -16,7 +16,7 @@ export interface OptionsDuel {
   decks: [DeckConstruit, DeckConstruit];
   joueurs: [Joueur, Joueur];
   toursMax?: number;
-  /** Options de règles en plus (Beta test…). */
+  /** Options de règles en plus. */
   regles?: Record<string, unknown>;
 }
 

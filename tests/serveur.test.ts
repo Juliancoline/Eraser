@@ -400,7 +400,8 @@ describe('Serveur : revanche', () => {
     // Nouvelle partie : neuve, mêmes options, et elle se joue.
     const nouveaux: Message[] = [];
     p.parties.abonner(ra.code, { joueur: 0, envoyer: (m) => nouveaux.push(m) });
-    // Mêmes options ; les decks diffèrent seulement en ce que l'ancienne partie, terminée, montre celui de l'adversaire.
+    // Mêmes options, aux règles du jeu du moment (le chrono et le bac à sable du salon sont repris) ; les decks diffèrent
+    // seulement en ce que l'ancienne partie, terminée, montre celui de l'adversaire.
     const sansDecks = (o: Message['vue']['options']) => ({ ...o, decksConstruits: null });
     expect(sansDecks(nouveaux[0].vue.options)).toEqual(sansDecks(p.recus.a.at(-1)!.vue.options));
     expect(nouveaux[0].vue.options).toMatchObject({ chronoSecondes: 45, bacASable: true });

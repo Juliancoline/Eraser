@@ -11,7 +11,7 @@ import { tourAffiche } from '../moteur/derive.ts';
 import type { Deck, Modele, OptionsRegles } from '../moteur/types.ts';
 import { ajusterTextes, echapper } from './carte.ts';
 import {
-  iconeDivinite, iconeMotCle, imageDeFond, installerDessins, jetonPion, logoSvg, MOTS_CLES, PARCHEMIN_CLAIR, PLATEAU, plateauSvg,
+  iconeDivinite, iconeMotCle, iconeOptions, imageDeFond, installerDessins, jetonPion, logoSvg, MOTS_CLES, PARCHEMIN_CLAIR, PLATEAU, plateauSvg,
 } from './dessin.ts';
 import { afficheDecks, clicChoixDeck, decksSeul, selecteurDeck } from './choix-deck.ts';
 import type { ChoixDeck } from './choix-deck.ts';
@@ -23,14 +23,13 @@ import { clicBoutique, ecranBoutique, ecusTexte, entrerBoutique } from './boutiq
 import { apresRenduMesDecks, clicMesDecks, ecranMesDecks, ouvrirMesDecks, quitterMesDecks, saisieMesDecks, soumissionMesDecks } from './mes-decks.ts';
 import type { EcranCompte } from './compte.ts';
 import { reglages, regler, VITESSES } from './options.ts';
-import { choisirModeFile, clicTrouver, ecranTrouver, entrerTrouver, ouvrirProfil, quitterTrouver } from './mise-en-relation.ts';
+import { clicTrouver, ecranTrouver, entrerTrouver, ouvrirProfil, quitterTrouver } from './mise-en-relation.ts';
 import { clicOrdinateur, ecranOrdinateur } from './ordinateur.ts';
-import { MODE_BETA } from '../moteur/beta.ts';
 import { ZOOM_MAX, ZOOM_MIN, zoomActuel } from './zoom.ts';
 
 // ---------------------------------------------------------------- contrat avec main.ts
 
-export type Ecran = 'menu' | 'trouver' | 'ordinateur' | 'beta' | 'jouer-seul' | 'rejoindre' | 'mes-decks' | 'boutique' | 'regles' | 'options' | EcranCompte;
+export type Ecran = 'menu' | 'jouer' | 'trouver' | 'ordinateur' | 'jouer-seul' | 'rejoindre' | 'mes-decks' | 'boutique' | 'regles' | 'options' | EcranCompte;
 
 export interface ContexteEcrans {
   /** Affichée discrètement en bas du menu (« Version … »). */
@@ -53,8 +52,6 @@ export interface DonneesSalon {
   /** Temps par tour ; null = sans limite. */
   chronoSecondes: number | null;
   bacASable: boolean;
-  /** Mode « Beta test » (règles de data/beta-test.json). */
-  beta: boolean;
   /** Vrai pour le créateur tant que la partie n'a pas commencé. */
   peutRegler: boolean;
   /** Nom et divinité du deck de chaque joueur. */
@@ -92,7 +89,7 @@ export interface DonneesFin {
 
 // ---------------------------------------------------------------- état des écrans
 
-const ECRANS: readonly Ecran[] = ['menu', 'trouver', 'ordinateur', 'beta', 'jouer-seul', 'rejoindre', 'mes-decks', 'boutique', 'regles', 'options'];
+const ECRANS: readonly Ecran[] = ['menu', 'jouer', 'trouver', 'ordinateur', 'jouer-seul', 'rejoindre', 'mes-decks', 'boutique', 'regles', 'options'];
 const LONGUEUR_CODE = 6;
 
 let ecran: Ecran = 'menu';
@@ -210,10 +207,13 @@ function boutonMenuBoutique(): string {
   return `Boutique${n ? ` <span class="menu-pastille" aria-label="${n} paquet${n > 1 ? 's' : ''} à ouvrir">${n}</span>` : ''}<span class="menu-ecus">${ecusTexte(b.ecus, b)}</span>`;
 }
 
+/**
+ * Menu principal, réduit au minimum (demande de Julian du 17/12/2026) : « Jouer » en tête, qui ouvre le choix de la
+ * façon de jouer, puis la collection, la boutique et les règles ; les options dans le coin, à gauche.
+ */
 function ecranMenu(ctx: ContexteEcrans): string {
   const entrees: [string, string, Ecran | null][] = [
-    ['Trouver un adversaire', 'ecran', 'trouver'], ['Jouer contre l\'ordinateur', 'ecran', 'ordinateur'], ['Créer une partie', 'creer', null], ['Rejoindre une partie', 'ecran', 'rejoindre'], ['Jouer seul (test)', 'ecran', 'jouer-seul'],
-    [MODE_BETA.nom, 'ecran', 'beta'], ['Collection', 'mes-decks', null], [boutonMenuBoutique(), 'ecran', 'boutique'], ['Règles du jeu', 'ecran', 'regles'], ['Options', 'ecran', 'options'],
+    ['Jouer', 'ecran', 'jouer'], ['Collection', 'mes-decks', null], [boutonMenuBoutique(), 'ecran', 'boutique'], ['Règles du jeu', 'ecran', 'regles'],
   ];
   const parties = partiesEnCours();
   const reprises = parties.length ? `<section class="plaque menu-parties" aria-label="Vos parties en cours">
@@ -230,12 +230,38 @@ function ecranMenu(ctx: ContexteEcrans): string {
       <p class="menu-sous-titre">game card</p>
     </header>
     <nav class="menu-entrees" aria-label="Menu principal">
-      ${entrees.map(([libelle, action, vers], i) => plaqueBouton(libelle, action, { rang: i, donnees: vers ? { ecran: vers } : {} })).join('')}
+      ${entrees.map(([libelle, action, vers], i) => plaqueBouton(libelle, action, { rang: i, principal: i === 0, donnees: vers ? { ecran: vers } : {} })).join('')}
     </nav>
     ${reprises}
   </main>
+  <button type="button" class="menu-compte menu-options" data-action="ecran" data-ecran="options" aria-label="Options">${iconeOptions()}Options</button>
   ${lienMenuCompte()}
   <p class="menu-version">Version ${echapper(ctx.version)}</p>`, { braises: true });
+}
+
+// ---------------------------------------------------------------- jouer : les quatre façons de jouer
+
+/** Une façon de jouer : titre, phrase, et son ou ses boutons. */
+function choixJouer(titre: string, texte: string, boutons: string, i: number): string {
+  return `<section class="plaque jouer-choix" style="--i:${i}">
+    <h2 class="jouer-titre">${titre}</h2>
+    <p class="jouer-texte">${texte}</p>
+    <div class="jouer-boutons">${boutons}</div>
+  </section>`;
+}
+
+/** « Jouer » (17/12/2026) : contre un joueur trouvé en ligne, contre l'ordinateur, avec un ami par un code, ou seul. */
+function ecranJouer(): string {
+  return cadre('jouer', `<main class="ecran-contenu jouer">
+    ${titreCentre('Jouer')}
+    <div class="jouer-grille">
+      ${choixJouer('Trouver un adversaire', 'Une partie en ligne contre un joueur qui cherche aussi, avec un chrono de 90 secondes par tour.', plaqueBouton('Chercher un adversaire', 'ecran', { principal: true, donnees: { ecran: 'trouver' } }), 0)}
+      ${choixJouer('Contre l\'ordinateur', 'Facile, Normal ou Difficile ; vous choisissez votre deck et le sien.', plaqueBouton('Jouer contre l\'ordinateur', 'ecran', { donnees: { ecran: 'ordinateur' } }), 1)}
+      ${choixJouer('Avec un ami', 'Créez une partie et envoyez-lui le code ou le lien, ou entrez le code qu\'il vous a donné.', `${plaqueBouton('Créer une partie', 'creer')}${plaqueBouton('Rejoindre', 'ecran', { donnees: { ecran: 'rejoindre' } })}`, 2)}
+      ${choixJouer('Seul', 'Vous jouez les deux camps, avec le bac à sable, pour essayer les cartes et leurs interactions.', plaqueBouton('Jouer seul', 'ecran', { donnees: { ecran: 'jouer-seul' } }), 3)}
+    </div>
+    <div class="ecran-pied">${boutonRetour()}</div>
+  </main>`, { retour: retourCoin() });
 }
 
 // ---------------------------------------------------------------- jouer seul
@@ -256,10 +282,6 @@ function ecranJouerSeul(ctx: ContexteEcrans): string {
       <p class="seul-intro">Une seule personne joue les deux camps dans la même fenêtre, pour essayer les cartes et leurs interactions. Le bac à sable est toujours actif : poser n'importe quelle carte, se donner des ressources, annuler un coup.</p>
       ${afficheDecks([{ cle: 'seul-0', titre: 'Joueur 1 (ivoire)', choix: decksSeul()[0] }, { cle: 'seul-1', titre: 'Joueur 2 (ébène)', choix: decksSeul()[1] }], coteSeul, 'seul-cote')}
       ${selecteurDeck({ cle: coteSeul ? 'seul-1' : 'seul-0', actuel: decksSeul()[coteSeul] })}
-      <div class="salon-reglage seul-beta">
-        <span class="salon-reglage-texte"><span class="sur-titre">${echapper(MODE_BETA.nom)}</span><span class="meta">Jouer avec les règles à l'essai : ${echapper(titresBeta())}.</span></span>
-        ${bascule(seulBeta, MODE_BETA.nom, 'seul-beta')}
-      </div>
       <div class="seul-actions">
         ${ctx.partieLocaleEnCours ? plaqueBouton('Reprendre la partie en cours', 'reprendre-local', { principal: true }) : ''}
         ${plaqueBouton('Nouvelle partie', 'local', { principal: !ctx.partieLocaleEnCours })}
@@ -269,51 +291,12 @@ function ecranJouerSeul(ctx: ContexteEcrans): string {
       <h2 class="sur-titre">Points de sauvegarde</h2>
       ${liste}
     </section>
-    <div class="ecran-pied seul-pied">${boutonRetour()}</div>
-  </main>`, { retour: retourCoin() });
+    <div class="ecran-pied seul-pied">${boutonRetour('jouer')}</div>
+  </main>`, { retour: retourCoin('jouer') });
 }
 
-// ---------------------------------------------------------------- Beta test
-
-/**
- * Mode « Beta test » (demande de Julian du 13/12/2026) : on y essaie les ajustements de règles avant de les adopter.
- * L'écran dit ce qui change (data/beta-test.json) et mène aux trois façons de jouer, le mode déjà choisi.
- */
-let seulBeta = false;
 /** « Jouer seul » : le côté de l'affiche dont le sélecteur est ouvert (0 : joueur 1, 1 : joueur 2). */
 let coteSeul: 0 | 1 = 0;
-
-/** « Jouer seul » avec les règles du mode Beta test (interrupteur de l'écran ; lu par main.ts, action « local »). */
-export const jouerSeulBeta = (): boolean => seulBeta;
-
-/** Les titres des changements, en une phrase : « Actifs sans limite par tour ». */
-export const titresBeta = (): string => MODE_BETA.changements.map((c) => c.titre.charAt(0).toLowerCase() + c.titre.slice(1)).join(' ; ') || 'aucun changement pour l\'instant';
-
-/** La liste des changements du mode, pour l'écran « Beta test » et le salon. */
-export function listeChangementsBeta(): string {
-  if (!MODE_BETA.changements.length) return '<p class="meta">Aucun changement à l\'essai pour l\'instant : les parties suivent les règles du jeu.</p>';
-  return `<ul class="beta-changements">${MODE_BETA.changements.map((c) => `<li><strong>${echapper(c.titre)}</strong><span>${echapper(c.texte)}</span></li>`).join('')}</ul>`;
-}
-
-function ecranBeta(): string {
-  return cadre('beta', `<main class="ecran-contenu beta">
-    ${titreCentre(MODE_BETA.nom)}
-    <section class="plaque ecran-panneau beta-panneau">
-      <p class="beta-intro">${echapper(MODE_BETA.description)}</p>
-      <h2 class="sur-titre">Règles à l'essai</h2>
-      ${listeChangementsBeta()}
-      <hr class="ecran-separateur">
-      <h2 class="sur-titre">Jouer en ${echapper(MODE_BETA.nom)}</h2>
-      <div class="beta-actions">
-        ${plaqueBouton('Trouver un adversaire', 'beta-trouver', { principal: true })}
-        ${plaqueBouton('Créer une partie', 'creer', { donnees: { beta: 1 } })}
-        ${plaqueBouton('Jouer seul', 'beta-seul')}
-      </div>
-      <p class="meta">Une partie garde les règles du moment où elle a été créée.</p>
-    </section>
-    <div class="ecran-pied">${boutonRetour()}</div>
-  </main>`, { retour: retourCoin() });
-}
 
 // ---------------------------------------------------------------- rejoindre une partie (maquette 18)
 
@@ -330,11 +313,11 @@ function ecranRejoindre(): string {
         <p class="meta">${LONGUEUR_CODE} caractères, sans tenir compte des majuscules.</p>
       </section>
       <div class="ecran-pied">
-        ${boutonRetour()}
+        ${boutonRetour('jouer')}
         <button type="submit" class="bouton ecran-bouton principal"${complet ? '' : ' disabled'}>Rejoindre</button>
       </div>
     </form>
-  </main>`, { retour: retourCoin() });
+  </main>`, { retour: retourCoin('jouer') });
 }
 
 /** Garde les lettres et les chiffres, en majuscules. Un lien d'invitation collé donne son code. */
@@ -468,10 +451,6 @@ export function rendreSalon(d: DonneesSalon): string {
       <div class="salon-reglage">
         <span class="salon-reglage-texte"><span class="sur-titre">Bac à sable</span><span class="meta">Outils de test et annulation pour les deux joueurs.</span></span>
         ${bascule(d.bacASable, 'Bac à sable', 'regler-bac', '', !d.peutRegler)}
-      </div>
-      <div class="salon-reglage">
-        <span class="salon-reglage-texte"><span class="sur-titre">${echapper(MODE_BETA.nom)}</span><span class="meta">Les règles à l'essai : ${echapper(titresBeta())}.</span></span>
-        ${bascule(d.beta, MODE_BETA.nom, 'regler-beta', '', !d.peutRegler)}
       </div>
     </section>
     <div class="ecran-pied">
@@ -752,7 +731,7 @@ export function rendreEcran(ctx: ContexteEcrans): string {
     case 'menu': return ecranMenu(ctx);
     case 'trouver': return ecranTrouver();
     case 'ordinateur': return ecranOrdinateur();
-    case 'beta': return ecranBeta();
+    case 'jouer': return ecranJouer();
     case 'jouer-seul': return ecranJouerSeul(ctx);
     case 'rejoindre': return ecranRejoindre();
     case 'mes-decks': return ecranMesDecks();
@@ -785,14 +764,11 @@ export function clicEcran(cible: HTMLElement, rerendre: () => void): boolean {
   if (clicChoixDeck(el, rerendre)) return true;
   if (ecran === 'mes-decks' && clicMesDecks(el, cible, rerendre)) return true;
   if (ecran === 'boutique' && clicBoutique(el)) return true;
-  if (ecran === 'trouver' && clicTrouver(el, () => { allerA('menu'); rerendre(); })) return true;
-  if (ecran === 'ordinateur' && clicOrdinateur(el, () => { allerA('menu'); rerendre(); })) return true;
+  if (ecran === 'trouver' && clicTrouver(el, () => { allerA('jouer'); rerendre(); })) return true;
+  if (ecran === 'ordinateur' && clicOrdinateur(el, () => { allerA('jouer'); rerendre(); })) return true;
   switch (el.dataset.action) {
     case 'profil': if (el.dataset.pseudo) void ouvrirProfil(el.dataset.pseudo); return true;
-    case 'seul-beta': seulBeta = !seulBeta; rerendre(); return true;
     case 'seul-cote': coteSeul = el.dataset.cote === '1' ? 1 : 0; rerendre(); return true;
-    case 'beta-seul': seulBeta = true; allerA('jouer-seul'); rerendre(); return true;
-    case 'beta-trouver': choisirModeFile('beta'); allerA('trouver'); rerendre(); return true;
     case 'mes-decks': ouvrirMesDecks(); rerendre(); return true;
     case 'ecran': {
       // ECRANS_COMPTE est lu ici, pas au chargement : compte.ts et ce fichier s'importent l'un l'autre.

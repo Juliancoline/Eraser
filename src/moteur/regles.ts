@@ -3,7 +3,6 @@
 // Depuis le 12/12/2026 au soir, il n'y a plus qu'un mode de jeu : chaque joueur a son deck (option decksConstruits,
 // obligatoire), en pioche 7 cartes au départ avec un mulligan, puis 1 par tour ; deck vide : fatigue. Les Prières n'existent plus.
 
-import { erreursBeta, MODE_BETA } from './beta.ts';
 import { valeurEffet } from './lexique.ts';
 import type { OptionsRegles } from './types.ts';
 
@@ -30,10 +29,11 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   empereurBlesseManche: true,
   cartesRegardees: 1,
   rangeesDeploiement: 2,
-  // Plateau de 8 rangées ; le mode Beta test en essaie 9 (data/beta-test.json, demande de Julian du 14/12/2026).
-  rangeesPlateau: 8,
-  malInvocationEmpereurs: false,
-  malInvocationMoitie: false,
+  // Plateau de 9 rangées, mal de l'invocation contre les Empereurs restés dans leur moitié : règles essayées dans
+  // l'ancien mode Beta test (14 et 16/12/2026) et adoptées comme règles du jeu le 17/12/2026 (demande de Julian).
+  rangeesPlateau: 9,
+  malInvocationEmpereurs: true,
+  malInvocationMoitie: true,
   // Poussée bloquée (demande de Julian du 14/12/2026) : valeurs de data/lexique.json, entrée « deplacement-force ».
   degatsPoussee: {
     parCase: valeurEffet('deplacement-force', 'degats_par_case', 1),
@@ -51,9 +51,11 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   piocheAvantTout: true,
   // La pioche du tour se fait toute seule (demande de Julian du 14/12/2026).
   piocheAuto: true,
-  actifsPionsParTour: 1,
-  actifsBatimentsParTour: 1,
-  rangeesPionsBatiments: 4,
+  // Pas de limite d'actifs par tour (un actif par pion et par bâtiment) ; pions bâtiments sur les 5 premières rangées,
+  // la rangée du milieu comprise : règles de l'ancien mode Beta test (13 et 16/12/2026), adoptées le 17/12/2026.
+  actifsPionsParTour: null,
+  actifsBatimentsParTour: null,
+  rangeesPionsBatiments: 5,
   bacASable: false,
   entreeParCaseTraversee: true,
   // Cases infectées et pièges partout sur le plateau, zones de déploiement comprises (demande de Julian du 13/12/2026,
@@ -79,16 +81,19 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   infectionCasesLibres: true,
 };
 
-{
-  const erreurs = erreursBeta(MODE_BETA, REGLES_PAR_DEFAUT);
-  if (erreurs.length) throw new Error(`data/beta-test.json : ${erreurs.join(' ')}`);
-}
+/**
+ * Valeur des options apparues avec le mode Beta test, pour une partie enregistrée avant qu'elles existent : une telle
+ * partie se rejoue sur le plateau de 8 rangées, sans mal de l'invocation (les règles du jeu sont celles de l'ancien
+ * mode Beta test depuis le 17/12/2026).
+ */
+const AVANT_LES_OPTIONS_BETA: Partial<OptionsRegles> = { rangeesPlateau: 8, malInvocationEmpereurs: false, malInvocationMoitie: false };
 
 /**
- * Les règles d'une partie : celles du jeu, puis, en mode « Beta test » (modeJeu: 'beta'), les changements de
- * data/beta-test.json, puis les options données. La partie garde le résultat : la rejouer donne les mêmes règles.
+ * Les règles d'une partie : celles du jeu, puis les options données. La partie garde le résultat dans ses options : la
+ * rejouer donne les mêmes règles. Des options complètes (celles d'une partie déjà créée, qui ont toutes riposteSiMort)
+ * où manque une option plus récente gardent la valeur d'avant cette option (AVANT_LES_OPTIONS_BETA).
  */
 export function regles(options: Partial<OptionsRegles> = {}): OptionsRegles {
-  const beta = options.modeJeu === 'beta' ? MODE_BETA.regles : {};
-  return { ...REGLES_PAR_DEFAUT, ...beta, ...options };
+  const enregistrees = 'riposteSiMort' in options ? AVANT_LES_OPTIONS_BETA : {};
+  return { ...REGLES_PAR_DEFAUT, ...enregistrees, ...options };
 }

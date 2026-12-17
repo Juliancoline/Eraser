@@ -24,6 +24,9 @@ export function jouer(etat: Etat, ...actions: Action[]): Etat {
 export const REGLES_DES_TESTS: Partial<OptionsRegles> = {
   premierJoueur: 0, tourLibre: false, piocheAvantTout: false, faveurDiviniteParTour: 0,
   actifsPionsParTour: null, actifsBatimentsParTour: null,
+  // Géométrie d'avant le 17/12/2026 (8 rangées, pas de mal de l'invocation, pions bâtiments sur 4 rangées) : les tests
+  // des cartes placent leurs pions et les Empereurs sur ce plateau. Les règles du jeu ont leurs tests à part.
+  rangeesPlateau: 8, malInvocationEmpereurs: false, malInvocationMoitie: false, rangeesPionsBatiments: 4,
   empereur: { atk: 1, pv: 5, deplacement: '1 H V D', portee: '1 H V D' },
 };
 

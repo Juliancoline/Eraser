@@ -1,9 +1,9 @@
-// Livret « Règles du jeu » : le texte des 10 chapitres (11 en mode « Beta test »), écrit à partir des options de règles de la partie.
+// Livret « Règles du jeu » : le texte des 10 chapitres, écrit à partir des options de règles de la partie.
 // Les règles viennent de CLAUDE.md ; les nombres réglables sont lus dans les options, jamais écrits en dur.
 // Les textes ne contiennent que les balises <b> et <i>.
 
-import { MODE_BETA } from '../moteur/beta.ts';
 import { NOMS_DECKS } from '../moteur/cartes.ts';
+import { DECKS_DEPART } from '../moteur/decks-depart.ts';
 import { effetSpecial, EFFETS_SPECIAUX, LEXIQUE_MOTS_CLES } from '../moteur/lexique.ts';
 import type { MotCle, OptionsRegles } from '../moteur/types.ts';
 
@@ -79,6 +79,17 @@ function phraseActifs(o: ReglesLivret): string {
   return `${limiteActifs(pions, 'pion')} et ${limiteActifs(batiments, 'bâtiment')} par tour`;
 }
 
+/** Nombre de rangées du plateau : 9, ou 8 pour une partie d'avant le 17/12/2026. */
+const rangeesDe = (o: ReglesLivret): number => o.rangeesPlateau ?? 8;
+
+/** Le mal de l'invocation, en une phrase ; '' quand la partie ne l'a pas. */
+function phraseMalInvocation(o: ReglesLivret): string {
+  if (!o.malInvocationEmpereurs) return '';
+  return o.malInvocationMoitie
+    ? "Un pion arrivé ce tour (posé, invoqué ou passé sous votre contrôle) peut se déplacer et attaquer les pions et les bâtiments, mais pas un Empereur resté dans la moitié du plateau de son joueur : c'est le <b>mal de l'invocation</b>. Dès votre tour suivant, il attaque les Empereurs normalement. Un pion <b>Enragé</b> y échappe."
+    : "Un pion arrivé ce tour (posé, invoqué ou passé sous votre contrôle) peut se déplacer et attaquer les pions et les bâtiments, mais pas les Empereurs : c'est le <b>mal de l'invocation</b>. Dès votre tour suivant, il les attaque normalement. Un pion <b>Enragé</b> y échappe.";
+}
+
 function phraseDoubleMort(o: ReglesLivret): string {
   return o.doubleMortEmpereurs === 'nul'
     ? 'Si les deux vrais Empereurs sont éliminés en même temps, la partie est nulle.'
@@ -92,7 +103,7 @@ function butDuJeu(o: ReglesLivret): ChapitreLivret {
     titre: 'But du jeu',
     sousTitre: 'Éliminez le vrai Empereur adverse, caché derrière un leurre.',
     blocs: [
-      p('<b>ERASER</b> est un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs. Chaque joueur apporte son deck, y pioche son armée pendant la partie et la mène sur un plateau de 8 × 8 cases.'),
+      p(`<b>ERASER</b> est un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs. Chaque joueur apporte son deck, y pioche son armée pendant la partie et la mène sur un plateau de 8 colonnes et ${rangeesDe(o)} rangées.`),
       titre('Victoire'),
       p('Chaque joueur a deux Empereurs : le vrai et le <b>Faux-Empereur</b>, un leurre identique en tout. Vous seul savez lequel des vôtres est le vrai. Le joueur qui élimine le <b>vrai Empereur adverse</b> gagne la partie. Éliminer le Faux-Empereur ne change rien.'),
       note(phraseDoubleMort(o)),
@@ -105,7 +116,7 @@ function butDuJeu(o: ReglesLivret): ChapitreLivret {
         [NOMS_DECKS.filitus, 'Défensif : soins, Bouclier, bâtiments'],
         [NOMS_DECKS.renanda, 'Déplacements : repousser, attirer, pièges']),
       p('Les cartes <b>universelles</b> (soldats, mercenaires et engins de siège) vont dans tous les decks et se paient en Pièces d\'Or (PO).'),
-      note('Six decks de départ sont proposés : un par divinité et deux duos. Vous composez aussi vos propres decks (six au plus) dans « Mes decks », avec les cartes de votre collection.'),
+      note(`${DECKS_DEPART.length} decks de départ sont proposés, d'une ou de deux divinités. Vous composez aussi vos propres decks (six au plus) dans la Collection, avec les cartes que vous possédez.`),
       titre('Trois sortes de cartes'),
       liste(
         '<b>Pion</b> : une pièce posée sur le plateau, qui se déplace et attaque.',
@@ -128,7 +139,8 @@ function miseEnPlace(o: ReglesLivret): ChapitreLivret {
     blocs: [
       titre('Le plateau'),
       liste(
-        'Un plateau de 8 × 8 cases. Les rangées se comptent de 1 à 8 du point de vue de chaque joueur : votre rangée 1 est la plus proche de vous.',
+        `Un plateau de 8 colonnes et ${rangeesDe(o)} rangées. Les rangées se comptent de 1 à ${rangeesDe(o)} du point de vue de chaque joueur : votre rangée 1 est la plus proche de vous.`,
+        ...(rangeesDe(o) % 2 ? [`La rangée du milieu (la ${(rangeesDe(o) + 1) / 2}e) n'est la moitié d'aucun des deux joueurs : votre moitié du plateau, ce sont vos ${(rangeesDe(o) - 1) / 2} premières rangées.`] : []),
         `<b>Zone de déploiement</b> : vos ${pl(o.rangeesDeploiement, 'première rangée', 'premières rangées')}.`,
         '<b>Rangée de bâtiments</b> : hors du plateau, derrière votre rangée 1. Elle compte 8 emplacements, un par colonne.',
       ),
@@ -172,7 +184,9 @@ function deroulement(o: ReglesLivret): ChapitreLivret {
         `<b>Déplacer et attaquer</b> : jusqu'à ${pl(o.deplacementsParTour, 'pion déplacé', 'pions déplacés')}, Empereurs compris, chacun une seule fois. Un pion se déplace avant d'attaquer.`,
         `<b>Utiliser des actifs</b> : ${phraseActifs(o)}.`,
       ),
-      note('Un pion posé pendant le tour peut se déplacer et attaquer aussitôt.'),
+      note(o.malInvocationEmpereurs
+        ? "Un pion posé pendant le tour peut se déplacer et attaquer aussitôt, mais pas encore les Empereurs restés dans leur moitié du plateau (voir « Déplacer et attaquer »)."
+        : 'Un pion posé pendant le tour peut se déplacer et attaquer aussitôt.'),
       titre('Fin du tour'),
       p(o.mainPleineDetruite
         ? `Vous déclarez la fin de votre tour, et la main passe à l'adversaire. Votre main a ${pl(o.tailleMainMax, 'carte')} au plus : quand elle est pleine, une carte qui devrait y arriver (pioche, carte reprise, récompense de quête) est détruite avant d'y arriver. Les deux joueurs la voient, puis elle va dans votre cimetière.`
@@ -210,7 +224,7 @@ function piocheEtRessources(o: ReglesLivret): ChapitreLivret {
 function jouerDesCartes(o: ReglesLivret): ChapitreLivret {
   const pionBatiment = o.rangeesPionsBatiments === null
     ? 'Un <b>pion bâtiment</b> (muraille, tour…) se pose comme les autres pions, dans votre zone de déploiement.'
-    : `Un <b>pion bâtiment</b> (muraille, tour…) se pose sur n'importe quelle case libre de vos ${pl(o.rangeesPionsBatiments, 'première rangée', 'premières rangées')}, toutes ses cases comprises.`;
+    : `Un <b>pion bâtiment</b> (muraille, tour…) se pose sur n'importe quelle case libre de vos ${pl(o.rangeesPionsBatiments, 'première rangée', 'premières rangées')}, toutes ses cases comprises${rangeesDe(o) % 2 && o.rangeesPionsBatiments === (rangeesDe(o) + 1) / 2 ? ' : la rangée du milieu en fait partie, pour les deux joueurs' : ''}.`;
   return {
     titre: 'Jouer des cartes',
     sousTitre: 'Pions, sorts et bâtiments, à tout moment de votre tour, tant que vous pouvez les payer.',
@@ -226,7 +240,9 @@ function jouerDesCartes(o: ReglesLivret): ChapitreLivret {
       liste(
         'Un pion se pose sur une case libre de votre zone de déploiement, sauf si sa carte dit autre chose.',
         pionBatiment,
-        'Un pion posé pendant le tour peut se déplacer et attaquer aussitôt.',
+        o.malInvocationEmpereurs
+          ? "Un pion posé pendant le tour peut se déplacer et attaquer aussitôt, sauf les Empereurs restés dans leur moitié du plateau (mal de l'invocation)."
+          : 'Un pion posé pendant le tour peut se déplacer et attaquer aussitôt.',
       ),
       titre('Sorts'),
       liste(
@@ -273,7 +289,7 @@ function deplacerEtAttaquer(o: ReglesLivret): ChapitreLivret {
         'La grille de déplacement de la carte donne les directions permises et le nombre maximum de cases. Le pion avance en ligne droite.',
         "Les pions bloquent le passage : on ne traverse pas un pion et on ne finit pas sur une case occupée, sauf Vol ou saut en L.",
         'Le saut en L (2 cases puis 1 de côté) passe par-dessus les pions et doit arriver sur une case libre.',
-        "Un pion se déplace <b>avant</b> d'attaquer : une fois qu'il a attaqué, il ne peut plus se déplacer ce tour.",
+        "Un pion se déplace <b>avant</b> d'attaquer : une fois qu'il a attaqué, il ne peut plus se déplacer ce tour (sauf Hâte).",
       ),
       titre('Attaquer'),
       liste(
@@ -284,6 +300,8 @@ function deplacerEtAttaquer(o: ReglesLivret): ChapitreLivret {
         "L'attaque inflige des dégâts égaux à l'<b>ATK</b> de l'attaquant. Un pion à 0 PV ou moins est éliminé.",
         'Chaque pion attaque une fois par tour, deux avec Double attaque. Seuls les déplacements sont limités en nombre de pions.',
       ),
+      ...(o.malInvocationEmpereurs ? [titre("Le mal de l'invocation"), p(phraseMalInvocation(o)),
+        note("Les Empereurs qu'il ne peut pas attaquer arrêtent quand même sa ligne de tir, et les éclats de son Explosif les épargnent.")] : []),
       titre('Attaquer un bâtiment'),
       p(o.batimentsAPortee
         ? 'Tout pion peut attaquer un bâtiment adverse à sa portée : la rangée de bâtiments compte comme une rangée de plus, derrière la rangée 1 de chaque camp. La ligne de tir s\'arrête au premier pion rencontré, comme pour toute attaque.'
@@ -336,7 +354,7 @@ function lesEmpereurs(o: ReglesLivret): ChapitreLivret {
     titre: 'Les Empereurs',
     sousTitre: 'Deux par joueur, identiques : le vrai et son leurre.',
     blocs: [
-      p('Chaque joueur a deux Empereurs : le vrai et le <b>Faux-Empereur</b>. Ils sont identiques en tout.'),
+      p('Chaque joueur a deux Empereurs : le vrai et le <b>Faux-Empereur</b>. Ils sont identiques en tout. Un Empereur qui n\'a pas de Faux-Empereur le dit sur sa carte : son joueur n\'en place qu\'un, le vrai.'),
       titre("La carte de l'Empereur"),
       p(`Chaque deck a un <b>Empereur</b>, une carte que vous choisissez dans l'éditeur parmi celles que vous possédez. Elle n'est pas dans les ${o.tailleDeck.max} cartes du deck et ne se pioche pas : elle donne ses caractéristiques (ATK, PV, déplacement, portée, mots-clés) et ses capacités à vos deux Empereurs. Les Empereurs s'obtiennent comme les autres cartes, à la rareté épique.`),
       ...(o.empereur ? [tableau(['Caractéristique', 'Valeur'],
@@ -395,7 +413,8 @@ function glossaire(o: ReglesLivret): ChapitreLivret {
         ['Universelle', 'Carte sans divinité, qui peut aller dans tous les decks, payée uniquement en PO.'],
         ['Case infectée', regleEffet('case-infectee')],
         ['Perd X PV', "Dégâts ordinaires : Bouclier et Blindé s'appliquent."],
-        ['Gain de PV', "Les PV gagnés n'ont pas de plafond."],
+        ['Gain de PV', "Les PV gagnés (« +1 PV ») n'ont pas de plafond et montent le maximum."],
+        ['Soigner', 'Rendre des PV perdus : un soin ne dépasse jamais les PV maximum du pion.'],
         ['Case détruite', `${regleEffet('case-detruite')} ${tir}`],
         ...EFFETS_SPECIAUX.filter((x) => !['case-infectee', 'case-detruite'].includes(x.id)).map((x) => [x.nom, x.regle])),
       titre('Lire les grilles'),
@@ -410,7 +429,7 @@ function glossaire(o: ReglesLivret): ChapitreLivret {
   };
 }
 
-/** Les 10 chapitres (et « Beta test » dans une partie de ce mode), écrits avec les valeurs des options de règles données. */
+/** Les 10 chapitres, écrits avec les valeurs des options de règles données. */
 export function chapitresLivret(o: ReglesLivret): ChapitreLivret[] {
   return [
     butDuJeu(o),
@@ -423,23 +442,5 @@ export function chapitresLivret(o: ReglesLivret): ChapitreLivret[] {
     lesEmpereurs(o),
     motsCles(),
     glossaire(o),
-    ...(o.modeJeu === 'beta' ? [modeBeta()] : []),
   ];
-}
-
-const sansBalise = (t: string): string => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-
-/** Partie en mode « Beta test » : ce qui change (data/beta-test.json). Les autres chapitres suivent déjà ces règles. */
-function modeBeta(): ChapitreLivret {
-  return {
-    titre: MODE_BETA.nom,
-    sousTitre: 'Cette partie essaie des ajustements des règles.',
-    blocs: [
-      p(sansBalise(MODE_BETA.description)),
-      ...(MODE_BETA.changements.length
-        ? MODE_BETA.changements.flatMap((c) => [titre(sansBalise(c.titre)), p(sansBalise(c.texte))])
-        : [p('Aucun changement à l\'essai pour l\'instant.')]),
-      note('Les chapitres de ce livret suivent déjà les règles de cette partie.'),
-    ],
-  };
 }

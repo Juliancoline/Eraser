@@ -459,7 +459,7 @@ export function jetonBatiment(o: { camp: Camp; familles: readonly Famille[]; niv
 
 /**
  * Mesures du plateau, dans les unités de son dessin : case, marge, hauteur d'une rangée de niches. W est la largeur
- * des 8 colonnes, H la hauteur des rangées (8, ou 9 dans le mode Beta test : 420 de haut pour 8 rangées, 456 pour 9).
+ * des 8 colonnes, H la hauteur des rangées (9, ou 8 pour une partie d'avant le 17/12/2026 : 456 de haut pour 9 rangées, 420 pour 8).
  */
 export function mesuresPlateau(rangees = 8) {
   const c = 36, m = 20, bh = 42, W = 8 * c, H = rangees * c;
@@ -582,6 +582,15 @@ export function iconeQuete(classe = 'icone-quete'): string {
     `<path d="M9 7 H28 a4 4 0 0 1 4 4 V29 a4 4 0 0 1 -4 4 H12.5 a4 4 0 0 1 -4 -4 V12" fill="${PARCHEMIN}" stroke="${SEPIA}" stroke-width="1.6" stroke-linejoin="round"/>`
     + `<path d="M9 7 a3.6 3.6 0 0 0 0 7.2 H12.6 V11 a4 4 0 0 0 -3.6 -4Z" fill="${PARCHEMIN_FONCE}" stroke="${SEPIA}" stroke-width="1.4" stroke-linejoin="round"/>`
     + `<path d="M20.5 13 L22.5 18.6 L28.1 20.6 L22.5 22.6 L20.5 28.2 L18.5 22.6 L12.9 20.6 L18.5 18.6Z" fill="${OR}" stroke="${SEPIA}" stroke-width=".9" stroke-linejoin="round"/>`, classe);
+}
+
+// ---------------------------------------------------------------- options
+
+/** Options : une roue dentée d'or, percée au centre (bouton du coin du menu principal, 17/12/2026). */
+export function iconeOptions(classe = 'icone-options'): string {
+  return svg('0 0 40 40',
+    `<path d="M31.4 16.9 L35.3 17.5 L35.3 22.5 L31.4 23.1 L30.3 25.8 L32.6 29.0 L29.0 32.6 L25.8 30.3 L23.1 31.4 L22.5 35.3 L17.5 35.3 L16.9 31.4 L14.2 30.3 L11.0 32.6 L7.4 29.0 L9.7 25.8 L8.6 23.1 L4.7 22.5 L4.7 17.5 L8.6 16.9 L9.7 14.2 L7.4 11.0 L11.0 7.4 L14.2 9.7 L16.9 8.6 L17.5 4.7 L22.5 4.7 L23.1 8.6 L25.8 9.7 L29.0 7.4 L32.6 11.0 L30.3 14.2Z" fill="currentColor" stroke="${SEPIA}" stroke-width="1.2" stroke-linejoin="round"/>`
+    + `<circle cx="20" cy="20" r="5" fill="${ENCRE}" stroke="${SEPIA}" stroke-width="1.2"/>`, classe);
 }
 
 // ---------------------------------------------------------------- pastilles des ressources

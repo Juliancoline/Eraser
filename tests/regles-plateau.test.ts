@@ -1,5 +1,6 @@
-// Mode « Beta test » (demande de Julian du 13/12/2026) : les parties de ce mode suivent les règles du jeu, avec les
-// changements de data/beta-test.json. Premier changement : plus de limite d'actif de pion ni de bâtiment par tour.
+// Règles du plateau et des actifs essayées dans l'ancien mode « Beta test » (13 au 16/12/2026) et adoptées comme règles
+// du jeu le 17/12/2026 (demande de Julian) : actifs sans limite par tour, plateau de 9 rangées, mal de l'invocation
+// contre les Empereurs restés dans leur moitié, pions bâtiments jusqu'à la rangée du milieu.
 
 import { describe, expect, it } from 'vitest';
 import { appliquer, casesDePose, ciblesPossibles, creerPartie, raisonNePeutPasActiver, rejouer } from '../src/moteur/partie.ts';
@@ -7,7 +8,6 @@ import { LEXIQUE_MOTS_CLES } from '../src/moteur/lexique.ts';
 import { MODELES } from '../src/moteur/cartes.ts';
 import catalogue from '../data/effets/catalogue.json' with { type: 'json' };
 import { REGLES_PAR_DEFAUT, regles } from '../src/moteur/regles.ts';
-import { erreursBeta, MODE_BETA } from '../src/moteur/beta.ts';
 import type { Etat, OptionsRegles } from '../src/moteur/types.ts';
 import { decksParDefaut } from '../src/moteur/decks-depart.ts';
 import { FileAttente } from '../src/serveur/file-attente.ts';
@@ -18,7 +18,7 @@ import { dansMoitie } from '../src/moteur/selection.ts';
 import { recalculer } from '../src/moteur/derive.ts';
 import { lireMouvement } from '../src/moteur/notation.ts';
 
-/** Partie aux règles du jeu (tour libre, un actif de chaque par tour), ou du mode Beta test. */
+/** Partie aux règles du jeu (tour libre), avec les options données. */
 function partie(options: Partial<OptionsRegles>): Etat {
   const e = creerPartie({ graine: 3, options: { premierJoueur: 0, decksConstruits: decksDesTests(), ...options } });
   return jouer(e,
@@ -34,29 +34,24 @@ const activer = (e: Etat, source: string) => {
   return s;
 };
 
-describe('Mode Beta test', () => {
-  it('le fichier data/beta-test.json est bon et lève la limite des actifs', () => {
-    expect(erreursBeta(MODE_BETA, REGLES_PAR_DEFAUT)).toEqual([]);
-    expect(MODE_BETA.nom).toBe('Beta test');
-    expect(MODE_BETA.regles).toMatchObject({ actifsPionsParTour: null, actifsBatimentsParTour: null });
+describe('Règles adoptées le 17/12/2026', () => {
+  it('sont les règles par défaut', () => {
+    expect(REGLES_PAR_DEFAUT).toMatchObject({
+      rangeesPlateau: 9, malInvocationEmpereurs: true, malInvocationMoitie: true,
+      actifsPionsParTour: null, actifsBatimentsParTour: null, rangeesPionsBatiments: 5,
+    });
   });
 
-  it('refuse une option inconnue, une option de la partie et une valeur du mauvais genre', () => {
-    const base = { nom: 'Beta test', description: '', changements: [] };
-    expect(erreursBeta({ ...base, regles: { inconnue: 1 } }, REGLES_PAR_DEFAUT).join(' ')).toMatch(/inconnue/);
-    expect(erreursBeta({ ...base, regles: { decksConstruits: null } }, REGLES_PAR_DEFAUT).join(' ')).toMatch(/ne se change pas/);
-    expect(erreursBeta({ ...base, regles: { tailleMainMax: 'sept' } }, REGLES_PAR_DEFAUT).join(' ')).toMatch(/genre/);
-    expect(erreursBeta({ ...base, regles: {}, changements: [{ titre: '' }] }, REGLES_PAR_DEFAUT).join(' ')).toMatch(/Changement 1/);
+  it("une partie enregistrée avant ces options garde le plateau de 8 rangées, sans mal de l'invocation", () => {
+    const ancienne: Partial<OptionsRegles> = { ...REGLES_PAR_DEFAUT, actifsPionsParTour: 1, actifsBatimentsParTour: 1, rangeesPionsBatiments: 4 };
+    delete ancienne.rangeesPlateau; delete ancienne.malInvocationEmpereurs; delete ancienne.malInvocationMoitie;
+    expect(regles(ancienne)).toMatchObject({ rangeesPlateau: 8, malInvocationEmpereurs: false, malInvocationMoitie: false, actifsPionsParTour: 1 });
+    // Une partie nouvelle (options partielles) prend les règles du jeu.
+    expect(regles({ bacASable: true }).rangeesPlateau).toBe(9);
   });
 
-  it('regles() applique les changements en mode Beta test seulement, et les options données passent après', () => {
-    expect(regles().actifsPionsParTour).toBe(1);
-    expect(regles({ modeJeu: 'beta' })).toMatchObject({ modeJeu: 'beta', actifsPionsParTour: null, actifsBatimentsParTour: null });
-    expect(regles({ modeJeu: 'beta', actifsPionsParTour: 2 }).actifsPionsParTour).toBe(2);
-  });
-
-  it('jeu normal : un seul actif de pion et un seul de bâtiment par tour', () => {
-    const e = partie({});
+  it('avec la limite (parties d\'avant) : un seul actif de pion et un seul de bâtiment par tour', () => {
+    const e = partie({ actifsPionsParTour: 1, actifsBatimentsParTour: 1 });
     e.joueurs[0].dollars = 20;
     const golem1 = poser(e, 'filitus-golem-de-pierre', 0, 0, 1);
     const golem2 = poser(e, 'filitus-golem-de-pierre', 0, 1, 1);
@@ -67,8 +62,8 @@ describe('Mode Beta test', () => {
     expect(raisonNePeutPasActiver(s, caserne2.uid)).toMatch(/bâtiment ce tour/);
   });
 
-  it('Beta test : chaque pion et chaque bâtiment utilise son actif, une fois par tour', () => {
-    let e = partie({ modeJeu: 'beta' });
+  it('chaque pion et chaque bâtiment utilise son actif, une fois par tour', () => {
+    let e = partie({});
     e.joueurs[0].dollars = 20;
     const golems = [0, 1, 2].map((x) => poser(e, 'filitus-golem-de-pierre', 0, x, 1));
     const casernes = [0, 1, 2].map((x) => poserBatiment(e, 'universelles-caserne', 0, x));
@@ -80,69 +75,50 @@ describe('Mode Beta test', () => {
     expect(() => appliquer(e, { type: 'activer', joueur: 0, source: casernes[0]!.uid })).toThrow();
   });
 
-  it('une partie Beta test garde ses règles : rejouée, elle donne le même état', () => {
-    const e = creerPartie({ graine: 9, options: { premierJoueur: 0, decksConstruits: decksDesTests(), modeJeu: 'beta' } });
+  it('une partie garde ses règles : rejouée, elle donne le même état', () => {
+    const e = creerPartie({ graine: 9, options: { premierJoueur: 0, decksConstruits: decksDesTests() } });
     expect(e.options.actifsPionsParTour).toBeNull();
     const actions = [
       { type: 'placer_empereurs', joueur: 0, vrai: { x: 3, y: 0 }, faux: { x: 4, y: 0 } },
-      { type: 'placer_empereurs', joueur: 1, vrai: { x: 3, y: 7 }, faux: { x: 4, y: 7 } },
+      { type: 'placer_empereurs', joueur: 1, vrai: { x: 3, y: 8 }, faux: { x: 4, y: 7 } },
     ] as const;
     const fin = jouer(e, ...actions);
-    // Les options gardées suffisent, même si le mode venait à changer : elles portent déjà les valeurs du mode.
-    const rejouee = rejouer(9, { ...fin.options, modeJeu: undefined }, [...actions]);
-    expect(rejouee.options.actifsPionsParTour).toBeNull();
+    const rejouee = rejouer(9, fin.options, [...actions]);
+    expect(rejouee.options.rangeesPlateau).toBe(9);
     expect(JSON.stringify(rejouee.pions)).toBe(JSON.stringify(fin.pions));
   });
 });
 
-describe('Mode Beta test en ligne', () => {
+describe('En ligne : plus de mode Beta test à part', () => {
   const compte = (id: number) => ({ id, pseudo: `joueur${id}` });
   const etatDe = (parties: Parties, code: string): Etat => (parties as unknown as { parties: Map<string, { etat: Etat }> }).parties.get(code)!.etat;
 
-  it('la page peut demander le mode, et seulement « beta » ou aucun', () => {
-    expect(lireOptionsReglables({ modeJeu: 'beta' })).toEqual({ modeJeu: 'beta' });
-    expect(lireOptionsReglables({ modeJeu: null })).toEqual({ modeJeu: null });
-    expect(() => lireOptionsReglables({ modeJeu: 'classee' })).toThrow(/Mode de jeu invalide/);
-  });
-
-  it('salon : le créateur passe la partie en Beta test et l\'en sort ; les règles suivent', () => {
+  it("une page restée ouverte peut encore envoyer le mode : il est ignoré", () => {
+    expect(lireOptionsReglables({ modeJeu: 'beta', bacASable: true })).toEqual({ bacASable: true });
     const parties = new Parties(null);
-    const s = parties.creer(lireOptionsReglables({ modeJeu: null }), undefined, compte(1));
-    expect(etatDe(parties, s.code).options).toMatchObject({ actifsPionsParTour: 1 });
-    expect(etatDe(parties, s.code).options.modeJeu).toBeUndefined();
-    parties.regler(s.code, s.jeton, { modeJeu: 'beta' });
-    expect(etatDe(parties, s.code).options).toMatchObject({ modeJeu: 'beta', actifsPionsParTour: null, actifsBatimentsParTour: null });
-    // Un autre réglage garde le mode.
-    parties.regler(s.code, s.jeton, { bacASable: true });
-    expect(etatDe(parties, s.code).options).toMatchObject({ modeJeu: 'beta', bacASable: true, actifsPionsParTour: null });
-    parties.regler(s.code, s.jeton, { modeJeu: null });
-    expect(etatDe(parties, s.code).options).toMatchObject({ bacASable: true, actifsPionsParTour: 1, actifsBatimentsParTour: 1 });
-    expect(etatDe(parties, s.code).options.modeJeu).toBeUndefined();
-    const b = parties.creer({ modeJeu: 'beta' }, undefined, compte(2));
-    expect(etatDe(parties, b.code).options).toMatchObject({ modeJeu: 'beta', actifsPionsParTour: null });
+    const s = parties.creer(lireOptionsReglables({ modeJeu: 'beta' }), undefined, compte(1));
+    expect(etatDe(parties, s.code).options).toMatchObject({ rangeesPlateau: 9, actifsPionsParTour: null });
   });
 
-  it('file d\'attente : les joueurs Beta test ne rencontrent que des joueurs Beta test, dans une partie Beta test', () => {
+  it("file d'attente : une seule file ; « beta » (ancienne page) y entre comme une partie amicale", () => {
     const parties = new Parties(null);
     const file = new FileAttente(parties);
     const deck = decksParDefaut()[0];
-    expect(file.entrer(compte(1), deck, 'beta')).toMatchObject({ statut: 'recherche', mode: 'beta' });
-    expect(file.entrer(compte(2), deck, 'amicale')).toMatchObject({ statut: 'recherche', mode: 'amicale' });
-    const t = file.entrer(compte(3), deck, 'beta');
+    expect(file.entrer(compte(1), deck, 'beta')).toMatchObject({ statut: 'recherche', mode: 'amicale' });
+    const t = file.entrer(compte(2), deck, 'amicale');
     expect(t).toMatchObject({ statut: 'trouvee' });
-    expect(file.etat(2)).toMatchObject({ statut: 'recherche' });
     const code = (t as { code: string }).code;
-    expect(etatDe(parties, code).options).toMatchObject({ modeJeu: 'beta', actifsPionsParTour: null, bacASable: false });
+    expect(etatDe(parties, code).options).toMatchObject({ rangeesPlateau: 9, actifsPionsParTour: null, bacASable: false });
     expect(() => file.entrer(compte(4), deck, 'inconnu')).toThrow(/inconnu/);
   });
+});
 
-  it('Beta test : plateau de 9 rangées, zones de déploiement aux deux bouts, rangée du milieu à personne', () => {
-    expect(regles({ modeJeu: 'beta' }).rangeesPlateau).toBe(9);
-    expect(regles({}).rangeesPlateau).toBe(8);
-    const normal = partie({});
-    expect(hauteur(normal)).toBe(8);
-    expect(dansPlateau(normal, 0, 8)).toBe(false);
-    const e = partie({ modeJeu: 'beta' });
+describe('Plateau de 9 rangées', () => {
+  it('zones de déploiement aux deux bouts, rangée du milieu à personne', () => {
+    const ancien = partie({ rangeesPlateau: 8 });
+    expect(hauteur(ancien)).toBe(8);
+    expect(dansPlateau(ancien, 0, 8)).toBe(false);
+    const e = partie({});
     expect(hauteur(e)).toBe(9);
     expect(dansPlateau(e, 7, 8)).toBe(true);
     expect(dansPlateau(e, 0, 9)).toBe(false);
@@ -154,8 +130,8 @@ describe('Mode Beta test en ligne', () => {
     expect([dansMoitie(e, 0, 3), dansMoitie(e, 0, 4), dansMoitie(e, 1, 4), dansMoitie(e, 1, 5)]).toEqual([true, false, false, true]);
   });
 
-  it('Beta test : un pion avance jusqu\'à la 9e rangée et tire sur les bâtiments derrière elle', () => {
-    const e = partie({ modeJeu: 'beta' });
+  it('un pion avance jusqu\'à la 9e rangée et tire sur les bâtiments derrière elle', () => {
+    const e = partie({});
     const p = poser(e, TEMOIN, 0, 2, 6);
     expect(destinations(e, p).some((c) => c.x === 2 && c.y === 8)).toBe(true);
     // Portée 4 V : depuis la rangée 6 (y = 5), la rangée de bâtiments adverse (y = 9) est à 4 cases ; depuis y = 4, à 5.
@@ -167,8 +143,8 @@ describe('Mode Beta test en ligne', () => {
     expect(colonnesBatimentsAPortee(e, p)).toEqual([]);
   });
 
-  it('Beta test : les Empereurs du second joueur se placent sur les rangées 8 et 9 du plateau', () => {
-    const e = creerPartie({ graine: 3, options: { premierJoueur: 0, decksConstruits: decksDesTests(), modeJeu: 'beta' } });
+  it('les Empereurs du second joueur se placent sur les rangées 8 et 9 du plateau', () => {
+    const e = creerPartie({ graine: 3, options: { premierJoueur: 0, decksConstruits: decksDesTests() } });
     const s = jouer(e, { type: 'placer_empereurs', joueur: 0, vrai: { x: 3, y: 0 }, faux: { x: 4, y: 1 } });
     expect(() => appliquer(s, { type: 'placer_empereurs', joueur: 1, vrai: { x: 3, y: 6 }, faux: { x: 4, y: 8 } })).toThrow(/zone de déploiement/);
     const t = jouer(s, { type: 'placer_empereurs', joueur: 1, vrai: { x: 3, y: 8 }, faux: { x: 4, y: 7 } });
@@ -176,20 +152,13 @@ describe('Mode Beta test en ligne', () => {
   });
 });
 
-// Mal de l'invocation contre les Empereurs (demande de Julian du 14/12/2026, mode Beta test) : un pion arrivé ce tour
+// Mal de l'invocation contre les Empereurs (demande de Julian du 14/12/2026) : un pion arrivé ce tour
 // attaque les pions et les bâtiments, pas les Empereurs ; ses éclats d'Explosif les épargnent ; Enragé y échappe.
-describe("Beta test : mal de l'invocation contre les Empereurs, et Enragé", () => {
-  const avecMal = () => partie({ malInvocationEmpereurs: true });
+describe("Mal de l'invocation contre les Empereurs, et Enragé", () => {
+  const avecMal = () => partie({});
   /** Le pion est en jeu depuis un tour précédent. */
   const ancien = (e: Etat, p: { arriveTour?: number }) => { p.arriveTour = e.tour - 1; };
   const empereurAdverse = (e: Etat) => e.pions.find((p) => p.empereur && p.proprietaire === 1 && p.x === 3)!;
-
-  it('le mode Beta test active la règle ; le jeu normal non', () => {
-    expect(MODE_BETA.regles).toMatchObject({ malInvocationEmpereurs: true });
-    expect(regles({ modeJeu: 'beta' }).malInvocationEmpereurs).toBe(true);
-    expect(regles().malInvocationEmpereurs).toBe(false);
-    expect(MODE_BETA.changements.map((c) => c.titre)).toContain("Mal de l'invocation contre les Empereurs");
-  });
 
   it('un pion arrivé ce tour ne peut pas viser un Empereur, mais attaque un pion ; au tour suivant, il vise l\'Empereur', () => {
     const e = avecMal();
@@ -244,8 +213,8 @@ describe("Beta test : mal de l'invocation contre les Empereurs, et Enragé", () 
     expect(ciblesPossibles(e, p.uid).pions).toContain(emp.uid);
   });
 
-  it('sans la règle (jeu normal), un pion qui vient d\'arriver attaque un Empereur', () => {
-    const e = partie({});
+  it('sans la règle (parties d\'avant), un pion qui vient d\'arriver attaque un Empereur', () => {
+    const e = partie({ malInvocationEmpereurs: false });
     const p = poser(e, TEMOIN, 0, 3, 6);
     expect(ciblesPossibles(e, p.uid).pions).toContain(empereurAdverse(e).uid);
   });
@@ -261,16 +230,14 @@ describe("Beta test : mal de l'invocation contre les Empereurs, et Enragé", () 
 
   // Demande de Julian du 16/12/2026 : le mal de l'invocation ne protège un Empereur que dans sa moitié du plateau.
   it("un Empereur sorti de sa moitié n'est plus protégé (malInvocationMoitie)", () => {
-    expect(MODE_BETA.regles).toMatchObject({ malInvocationMoitie: true });
-    expect(regles().malInvocationMoitie).toBe(false);
-    const e = partie({ malInvocationEmpereurs: true, malInvocationMoitie: true, rangeesPlateau: 9 });
+    const e = partie({});
     const emp = e.pions.find((p) => p.empereur && p.proprietaire === 1 && p.x === 3)!;
     // Plateau de 9 : la moitié du joueur 2 est y 5 à 8 ; il est en (3, 7), dans sa moitié : protégé.
     expect(emp.y).toBe(7);
     const p = poser(e, TEMOIN, 0, 3, 6);
     expect(ciblesPossibles(e, p.uid).pions).not.toContain(emp.uid);
     // Sur la rangée du milieu (y 4), il n'est plus dans sa moitié : le pion arrivé ce tour l'attaque.
-    const f = partie({ malInvocationEmpereurs: true, malInvocationMoitie: true, rangeesPlateau: 9 });
+    const f = partie({});
     const empF = f.pions.find((x) => x.empereur && x.proprietaire === 1 && x.x === 3)!;
     empF.y = 4;
     const q = poser(f, TEMOIN, 0, 3, 3);
@@ -279,7 +246,7 @@ describe("Beta test : mal de l'invocation contre les Empereurs, et Enragé", () 
     const g = jouer(f, { type: 'attaquer', joueur: 0, pion: q.uid, cible: { pion: empF.uid } });
     expect(g.pions.find((x) => x.uid === empF.uid)!.pv).toBe(pv - 2);
     // Dans la moitié adverse, de même ; sans l'option (parties d'avant), il reste protégé partout.
-    const h = partie({ malInvocationEmpereurs: true, rangeesPlateau: 9 });
+    const h = partie({ malInvocationMoitie: false });
     const empH = h.pions.find((x) => x.empereur && x.proprietaire === 1 && x.x === 3)!;
     empH.y = 1;
     const r = poser(h, TEMOIN, 0, 3, 0);
@@ -287,9 +254,9 @@ describe("Beta test : mal de l'invocation contre les Empereurs, et Enragé", () 
   });
 
   it("les éclats d'Explosif touchent un Empereur sorti de sa moitié", () => {
-    const e = partie({ malInvocationEmpereurs: true, malInvocationMoitie: true });
+    const e = partie({});
     const emp = e.pions.find((x) => x.empereur && x.proprietaire === 1 && x.x === 3)!;
-    emp.y = 3; // moitié du joueur 1 (plateau de 8)
+    emp.y = 3; // moitié du joueur 1
     const p = poser(e, TEMOIN, 0, 2, 2);
     p.base.motsCles.push('Explosif');
     recalculer(e);
@@ -305,13 +272,12 @@ describe("Beta test : mal de l'invocation contre les Empereurs, et Enragé", () 
   });
 });
 
-// Pions bâtiments sur la rangée du milieu (demande de Julian du 16/12/2026) : en Beta test, les 5 premières rangées de
-// chaque camp, la rangée commune comprise ; les deux joueurs peuvent y poser.
-describe('Beta test : pions bâtiments jusqu\'à la rangée du milieu', () => {
+// Pions bâtiments sur la rangée du milieu (demande de Julian du 16/12/2026) : les 5 premières rangées de chaque camp,
+// la rangée commune comprise ; les deux joueurs peuvent y poser.
+describe('Pions bâtiments jusqu\'à la rangée du milieu', () => {
   const muraille = [...MODELES.values()].find((m) => m.types.includes('Pion bâtiment') && m.largeur === 1 && m.categorie === 'Pion')!;
   it('les deux joueurs posent un pion bâtiment sur la 5e rangée d\'un plateau de 9', () => {
-    expect(MODE_BETA.regles).toMatchObject({ rangeesPionsBatiments: 5 });
-    const e = partie({ ...MODE_BETA.regles } as Partial<OptionsRegles>);
+    const e = partie({});
     for (const j of [0, 1] as const) {
       const ys = new Set(casesDePose(e, j, muraille).map((c) => c.y));
       expect(ys.has(4)).toBe(true);

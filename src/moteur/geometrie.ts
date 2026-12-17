@@ -13,8 +13,8 @@ export const TAILLE = 8;
 export type AvecOptions = { options: Pick<OptionsRegles, 'rangeesPlateau'> };
 
 /**
- * Nombre de rangées du plateau : 8, ou 9 dans le mode Beta test (option rangeesPlateau, demande de Julian du
- * 14/12/2026). Une partie d'avant, sans l'option, garde 8 rangées.
+ * Nombre de rangées du plateau : 9 (option rangeesPlateau, demande de Julian du 14/12/2026, règle du jeu depuis le
+ * 17/12/2026). Une partie d'avant, sans l'option, garde 8 rangées.
  */
 export const hauteur = (e: AvecOptions) => e.options.rangeesPlateau ?? TAILLE;
 
@@ -64,7 +64,7 @@ export function adjacents(a: Pion, b: Pion): boolean {
 }
 
 /**
- * Mal de l'invocation atténué (option malInvocationEmpereurs, mode Beta test) : ce pion, arrivé en jeu ce tour, n'atteint
+ * Mal de l'invocation atténué (option malInvocationEmpereurs) : ce pion, arrivé en jeu ce tour, n'atteint
  * aucun Empereur par ses attaques, sauf s'il est Enragé.
  */
 export function malInvocation(etat: Etat, p: Pion): boolean {
@@ -79,7 +79,7 @@ export function dansSaMoitie(etat: Etat, q: Pion): boolean {
 
 /**
  * Le pion p, arrivé ce tour, ne peut pas atteindre cet Empereur q (mal de l'invocation). Avec malInvocationMoitie
- * (Beta test, 16/12/2026), un Empereur sorti de sa moitié du plateau n'est plus protégé.
+ * (16/12/2026), un Empereur sorti de sa moitié du plateau n'est plus protégé.
  */
 export function empereurEpargne(etat: Etat, p: Pion, q: Pion): boolean {
   return !!q.empereur && malInvocation(etat, p) && (!etat.options.malInvocationMoitie || dansSaMoitie(etat, q));

@@ -102,8 +102,8 @@ describe('Ordinateur : parties complètes', () => {
     expect(r.refus[0]).toBe(0);
   }, 120_000);
 
-  it('en Beta test (plateau de 9 rangées) aussi', () => {
-    const r = jouerDuel({ graine: 12, decks: decks(1, 0), joueurs: ['facile', 'facile'], toursMax: 30, regles: { modeJeu: 'beta' } });
+  it('aux règles d\'avant le 17/12/2026 (plateau de 8 rangées) aussi', () => {
+    const r = jouerDuel({ graine: 12, decks: decks(1, 0), joueurs: ['facile', 'facile'], toursMax: 30, regles: { rangeesPlateau: 8, malInvocationEmpereurs: false, actifsPionsParTour: 1, actifsBatimentsParTour: 1 } });
     expect(r.tours).toBeGreaterThan(2);
     expect(r.refus).toEqual([0, 0]);
   }, 120_000);

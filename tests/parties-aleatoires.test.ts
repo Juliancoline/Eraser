@@ -135,28 +135,34 @@ describe('parties jouées au hasard (règles par défaut)', () => {
       expect(appliquees).toBeGreaterThan(30);
       // La partie n'est pas restée bloquée : terminée, ou arrivée au nombre de tours prévu.
       expect(etat.resultat !== null || etat.tour > 30).toBe(true);
-      // Invariants : PV des pions vivants positifs, au plus une limite d'actifs respectée, cases distinctes.
-      for (const p of etat.pions) expect(p.pv).toBeGreaterThan(0);
+      // Invariants : PV des pions vivants positifs, pions dans le plateau de 9 rangées, cases distinctes.
+      for (const p of etat.pions) {
+        expect(p.pv).toBeGreaterThan(0);
+        expect(p.y >= 0 && p.y < 9 && p.x >= 0 && p.x + (p.largeur ?? 1) <= 8).toBe(true);
+      }
       const occupees = etat.pions.flatMap((p) => Array.from({ length: p.largeur ?? 1 }, (_, i) => `${p.x + i},${p.y}`));
       expect(new Set(occupees).size).toBe(occupees.length);
-      expect(etat.actifsDuTour.pions).toBeLessThanOrEqual(1);
-      expect(etat.actifsDuTour.batiments).toBeLessThanOrEqual(1);
       const rejouee = rejouer(graine, etat.options, etat.historique);
       expect(JSON.stringify(rejouee)).toBe(JSON.stringify(etat));
     }, 120_000);
   }
 });
 
-describe('parties jouées au hasard sur un plateau de 9 rangées (mode Beta test)', () => {
+// Règles d'avant le 17/12/2026, que gardent les parties enregistrées avant : plateau de 8 rangées, un actif de pion et
+// un actif de bâtiment par tour, pas de mal de l'invocation.
+describe('parties jouées au hasard aux règles d\'avant le 17/12/2026 (plateau de 8 rangées)', () => {
+  const avant = { rangeesPlateau: 8, actifsPionsParTour: 1, actifsBatimentsParTour: 1, malInvocationEmpereurs: false, malInvocationMoitie: false, rangeesPionsBatiments: 4 };
   for (let graine = 1; graine <= 4; graine++) {
-    it(`graine ${graine} : aucune erreur, aucun pion hors du plateau, partie rejouable`, () => {
-      const { etat, appliquees } = partieAuHasard(graine, 30, graine % 2 === 0, { rangeesPlateau: 9 });
+    it(`graine ${graine} : aucune erreur, aucun pion hors du plateau, un actif de chaque par tour, partie rejouable`, () => {
+      const { etat, appliquees } = partieAuHasard(graine, 30, graine % 2 === 0, avant);
       expect(appliquees).toBeGreaterThan(30);
       expect(etat.resultat !== null || etat.tour > 30).toBe(true);
       for (const p of etat.pions) {
         expect(p.pv).toBeGreaterThan(0);
-        expect(p.y >= 0 && p.y < 9 && p.x >= 0 && p.x + (p.largeur ?? 1) <= 8).toBe(true);
+        expect(p.y >= 0 && p.y < 8 && p.x >= 0 && p.x + (p.largeur ?? 1) <= 8).toBe(true);
       }
+      expect(etat.actifsDuTour.pions).toBeLessThanOrEqual(1);
+      expect(etat.actifsDuTour.batiments).toBeLessThanOrEqual(1);
       expect(JSON.stringify(rejouer(graine, etat.options, etat.historique))).toBe(JSON.stringify(etat));
     }, 120_000);
   }

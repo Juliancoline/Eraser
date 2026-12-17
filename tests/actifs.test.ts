@@ -1,5 +1,6 @@
 // Actifs par tour (demande de Julian du 10/12/2026) : un seul actif de pion et un seul actif de bâtiment par tour,
-// tous pions et bâtiments confondus. Les sorts restent sans limite.
+// tous pions et bâtiments confondus. Les sorts restent sans limite. Depuis le 17/12/2026, la limite est levée par défaut
+// (règle de l'ancien mode Beta test) ; ces tests la gardent par l'option, que portent les parties d'avant.
 
 import { describe, expect, it } from 'vitest';
 import { appliquer, raisonNePeutPasActiver } from '../src/moteur/partie.ts';
@@ -16,9 +17,9 @@ const activer = (e: Etat, source: string) => {
 };
 
 describe('Actifs par tour', () => {
-  it('sont limités à un actif de pion et un actif de bâtiment par défaut', () => {
-    expect(REGLES_PAR_DEFAUT.actifsPionsParTour).toBe(1);
-    expect(REGLES_PAR_DEFAUT.actifsBatimentsParTour).toBe(1);
+  it('ne sont plus limités par défaut depuis le 17/12/2026 (un actif par pion et par bâtiment)', () => {
+    expect(REGLES_PAR_DEFAUT.actifsPionsParTour).toBeNull();
+    expect(REGLES_PAR_DEFAUT.actifsBatimentsParTour).toBeNull();
   });
 
   it('un seul actif de pion par tour, un seul de bâtiment, et le compteur repart au tour suivant', () => {

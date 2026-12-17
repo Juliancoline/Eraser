@@ -18,22 +18,18 @@ import { mesDecks } from './ma-collection.ts';
 import { DECKS_DEPART } from '../moteur/decks-depart.ts';
 import { allerA, cadre, plaqueBouton, retourCoin, titreCentre } from './ecrans.ts';
 import { REGLES_EN_LIGNE } from '../moteur/en-ligne.ts';
-import { MODE_BETA } from '../moteur/beta.ts';
 import type { IdJoueur } from '../moteur/types.ts';
 
 /** Ce que GET /api/file répond (src/serveur/file-attente.ts). */
 type EtatServeur =
   | { statut: 'absent' }
-  | { statut: 'recherche'; mode: ModeFile; attente: number }
+  | { statut: 'recherche'; attente: number }
   | { statut: 'trouvee'; code: string; jeton: string; joueur: IdJoueur; adversaire: { pseudo: string; cote: number | null }; dans: number };
 
 type Recherche =
   | { statut: 'choix' }
   | { statut: 'recherche'; debut: number }
   | { statut: 'trouvee'; code: string; jeton: string; joueur: IdJoueur; adversaire: { pseudo: string; cote: number | null }; depart: number };
-
-/** Type de partie cherché : amicale, ou « Beta test » (file à part, règles de data/beta-test.json). */
-type ModeFile = 'amicale' | 'beta';
 
 export interface SiegeTrouve { code: string; jeton: string; joueur: IdJoueur }
 
@@ -43,15 +39,6 @@ let interrogation: number | undefined;
 let horloge: number | undefined;
 let envoiEnCours = false;
 let erreur: string | null = null;
-let mode: ModeFile = 'amicale';
-
-/** Choisit le type de partie avant d'arriver sur l'écran (bouton « Trouver un adversaire » de l'écran Beta test). */
-export function choisirModeFile(m: ModeFile): void {
-  if (recherche.statut === 'choix') mode = m;
-}
-
-/** « Partie amicale » ou « Beta test ». */
-const nomMode = () => (mode === 'beta' ? `Partie ${MODE_BETA.nom}` : 'Partie amicale');
 /** Ce que main.ts fournit : redessiner la page, et ouvrir la partie trouvée. */
 let branche: { rerendre: () => void; ouvrirPartie: (s: SiegeTrouve) => void } | null = null;
 
@@ -106,7 +93,7 @@ export function ecranTrouver(): string {
         ${plaqueJoueur(recherche.adversaire.pseudo, recherche.adversaire.cote, false)}
       </div>
       <p class="trouve-depart">Arrivée au plateau dans <b data-file-compte>${Math.max(0, Math.ceil((recherche.depart - Date.now()) / 1000))}</b> s</p>
-      <p class="meta">${nomMode()} · ${tempsTour()} par tour, imposé : à la fin du temps, le tour se termine tout seul.</p>
+      <p class="meta">Partie amicale · ${tempsTour()} par tour, imposé : à la fin du temps, le tour se termine tout seul.</p>
     </section>`;
     pied = '';
   } else if (recherche.statut === 'recherche') {
@@ -114,7 +101,7 @@ export function ecranTrouver(): string {
       <span class="file-sablier" aria-hidden="true"></span>
       <p class="file-titre">Recherche d'un adversaire…</p>
       <p class="file-temps">Temps écoulé : <b data-file-temps>${formatTemps(Date.now() - recherche.debut)}</b></p>
-      <p class="meta">${nomMode()}. Vous pouvez laisser cette page ouverte : la partie s'ouvrira d'elle-même.</p>
+      <p class="meta">Partie amicale. Vous pouvez laisser cette page ouverte : la partie s'ouvrira d'elle-même.</p>
     </section>`;
     pied = plaqueBouton('Annuler la recherche', 'file-annuler', { principal: true });
   } else {
@@ -125,11 +112,9 @@ export function ecranTrouver(): string {
       <hr class="ecran-separateur">
       <h2 class="sur-titre" id="file-type">Type de partie</h2>
       <div class="file-types" role="group" aria-labelledby="file-type">
-        <button type="button" class="puce file-type" aria-pressed="${mode === 'amicale'}" data-action="file-type" data-type="amicale">Partie amicale<span class="meta">sans classement</span></button>
-        <button type="button" class="puce file-type" aria-pressed="${mode === 'beta'}" data-action="file-type" data-type="beta" data-info="Les règles à l'essai. Vous ne rencontrez que des joueurs qui cherchent aussi une partie ${echapper(MODE_BETA.nom)}.">${echapper(MODE_BETA.nom)}<span class="meta">règles à l'essai</span></button>
+        <button type="button" class="puce file-type" aria-pressed="true">Partie amicale<span class="meta">sans classement</span></button>
         <button type="button" class="puce file-type" disabled aria-disabled="true" data-info="Les parties classées arrivent prochainement.">Partie classée<span class="meta">Prochainement</span></button>
       </div>
-      ${mode === 'beta' ? `<p class="meta file-regles">${echapper(MODE_BETA.nom)} : ${echapper(MODE_BETA.changements.map((c) => c.titre).join(' ; ') || 'aucun changement pour l\'instant')}.</p>` : ''}
       <p class="meta file-regles">Votre adversaire voit votre pseudo et votre dos de carte, pas la divinité de votre deck. Le temps est imposé : ${tempsTour()} par tour.</p>
       ${erreur ? `<p class="note erreur">${echapper(erreur)}</p>` : ''}
     </section>`;
@@ -203,7 +188,6 @@ function appliquer(r: EtatServeur): void {
     suivre();
   } else if (r.statut === 'recherche') {
     if (recherche.statut !== 'recherche') recherche = { statut: 'recherche', debut: Date.now() - r.attente };
-    mode = r.mode;
     suivre();
   } else if (recherche.statut === 'recherche') {
     // Le serveur a oublié la recherche (redémarrage) : la page la relance.
@@ -220,7 +204,7 @@ async function chercher(relance = false): Promise<void> {
   erreur = null;
   if (!relance) rerendre();
   try {
-    appliquer(await appel<EtatServeur>('/api/file/entrer', { deck: deckPourChoix(deck), mode }));
+    appliquer(await appel<EtatServeur>('/api/file/entrer', { deck: deckPourChoix(deck), mode: 'amicale' }));
   } catch (err) {
     erreur = (err as Error).message;
     arreter();
@@ -231,7 +215,7 @@ async function chercher(relance = false): Promise<void> {
   }
 }
 
-/** Clics de l'écran ; vrai si le clic est traité ici. retour : revenir au menu. */
+/** Clics de l'écran ; vrai si le clic est traité ici. retour : revenir à l'écran « Jouer ». */
 export function clicTrouver(el: HTMLElement, retour: () => void): boolean {
   const d = el.dataset;
   switch (d.action) {
@@ -247,10 +231,6 @@ export function clicTrouver(el: HTMLElement, retour: () => void): boolean {
         if (raisonChoix(`mien:${id}`) === null) choix = `mien:${id}`;
         rerendre();
       }).then(rerendre);
-      return true;
-    case 'file-type':
-      if (recherche.statut === 'choix' && (d.type === 'amicale' || d.type === 'beta')) mode = d.type;
-      rerendre();
       return true;
     case 'file-chercher': void chercher(); return true;
     case 'file-annuler':

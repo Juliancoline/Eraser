@@ -4,7 +4,6 @@
 //   npm run tournoi -- 30 7                  30 parties par affiche, graine 7
 //   npm run tournoi -- 30 7 --rapport        écrit aussi docs/simulations-decks.md
 //   npm run tournoi -- 10 1 --deck depart-hera    seulement les affiches de ce deck (après l'avoir modifié)
-//   npm run tournoi -- 10 1 --beta           avec les règles du mode Beta test (data/beta-test.json)
 //   npm run tournoi -- 6 1 --styles          IA agressive pour les decks « agressif », prudente pour les decks « contrôle »
 //                                            (selon leur archétype dans data/decks-depart.json), équilibrée sinon
 //   npm run tournoi -- 6 1 --sans-limite     parties jouées jusqu'au bout (fatigue), sans limite de 80 tours
@@ -37,7 +36,6 @@ const args = process.argv.slice(2);
 const nombres = args.filter((a) => /^\d+$/.test(a)).map(Number);
 const [parAffiche = 10, graine = 1] = nombres;
 const lot = args.includes('--lot') ? args[args.indexOf('--lot') + 1].split('/').map(Number) : null;
-const beta = args.includes('--beta');
 const avecStyles = args.includes('--styles');
 const sansLimite = args.includes('--sans-limite');
 /** Style de l'IA d'un deck : lu dans son archétype (« Souffrance · agressif », « Arbres · contrôle »…). */
@@ -62,7 +60,7 @@ function programme() {
 function jouerLot(i: number, n: number): Partie[] {
   return programme().filter((_, k) => k % n === i).map((p) => {
     const r = jouerPartieIA({
-      graine: p.graine, decks: [construit(DEPART[p.a]!), construit(DEPART[p.b]!)], premier: p.premier, ...(beta ? { regles: { modeJeu: 'beta' as const } } : {}),
+      graine: p.graine, decks: [construit(DEPART[p.a]!), construit(DEPART[p.b]!)], premier: p.premier,
       ...(avecStyles ? { styles: [styleDuDeck(DEPART[p.a]!), styleDuDeck(DEPART[p.b]!)] as [StyleIA, StyleIA] } : {}), ...(sansLimite ? { toursMax: Infinity, arretBlocage: BLOCAGE } : {}),
     });
     return { a: p.a, b: p.b, premier: r.premier, vainqueur: r.vainqueur, tours: r.tours, raison: r.raison, avantage: r.avantage, jouees: r.jouees, pv: r.pvEmpereur, reserve: r.reserve, graine: p.graine, ...(r.blocage ? { blocage: r.blocage } : {}) };
@@ -79,7 +77,7 @@ function bilan(parties: Partie[]): string {
   const noms = DEPART.map((d) => d.nom);
   const tours = (l: Partie[]) => (l.length ? (l.reduce((s, p) => s + p.tours, 0) / l.length / 2).toFixed(1) : '—');
   lignes.push('# Simulations : decks de départ, premier et second joueur', '',
-    `Produit par \`npm run tournoi -- ${parAffiche} ${graine}${beta ? ' --beta' : ''}${avecStyles ? ' --styles' : ''}${sansLimite ? ' --sans-limite' : ''} --rapport\` : ${parties.length} parties complètes jouées par l'IA de \`src/simulation/partie.ts\` entre les decks de départ (\`data/decks-depart.json\`), avec ${beta ? 'les règles du mode Beta test (`data/beta-test.json` : plateau de 9 rangées, actifs sans limite par tour, pions arrivés ce tour sans attaque contre les Empereurs)' : 'les règles par défaut'}.`,
+    `Produit par \`npm run tournoi -- ${parAffiche} ${graine}${avecStyles ? ' --styles' : ''}${sansLimite ? ' --sans-limite' : ''} --rapport\` : ${parties.length} parties complètes jouées par l'IA de \`src/simulation/partie.ts\` entre les decks de départ (\`data/decks-depart.json\`), avec les règles du jeu.`,
     '', 'L\'IA ne regarde qu\'un coup en avant, ne bluffe pas et sous-joue les cartes dont l\'intérêt est indirect : ces chiffres comparent les decks entre eux, ils ne remplacent pas des parties entre joueurs.', '',
     ...(avecStyles ? [`Style de l'IA selon l'archétype du deck : ${DEPART.map((d) => `${d.nom} ${NOMS_STYLES[styleDuDeck(d)]}`).join(', ')}.`, ''] : []),
     ...(sansLimite ? [`Parties jouées jusqu'au bout, sans limite de tours : un deck vide fait subir la fatigue. Seule exception, une partie bloquée est arrêtée et comptée nulle : les deux decks vides, aucun pion ni bâtiment éliminé et aucun Empereur blessé pendant ${BLOCAGE} tours de joueur (par exemple un Empereur qui se soigne plus vite que la fatigue, sur un plateau où plus personne n'attaque).`, ''] : []));
@@ -176,7 +174,7 @@ if (lot) {
 } else {
   // Vérification par le moteur : il refuse un deck mal construit.
   for (const d of DEPART) {
-    creerPartie({ graine: 1, options: { ...(beta ? { modeJeu: 'beta' as const } : {}), decksConstruits: [construit(d), construit(d)] } });
+    creerPartie({ graine: 1, options: { decksConstruits: [construit(d), construit(d)] } });
     const compte = (cat: string) => d.cartes.filter((c) => MODELES.get(c.id)?.categorie === cat).reduce((s, c) => s + c.n, 0);
     console.error(`${d.nom} (${d.id}) : ${d.cartes.reduce((s, c) => s + c.n, 0)} cartes, ${compte('Pion')} pions, ${compte('Sort')} sorts, ${compte('Bâtiment')} bâtiments.`);
   }
@@ -186,7 +184,7 @@ if (lot) {
   console.error(`${programme().length} parties sur ${n} processus…`);
   if (avecStyles) console.error(`Styles : ${DEPART.map((d) => `${d.nom} ${NOMS_STYLES[styleDuDeck(d)]}`).join(', ')}.`);
   const lots = await Promise.all(Array.from({ length: n }, (_, i) => new Promise<Partie[]>((ok, ko) => {
-    const enfant = spawn(process.execPath, [...process.execArgv, fileURLToPath(import.meta.url), ...nombres.map(String), ...(seul >= 0 ? ['--deck', DEPART[seul]!.id] : []), ...(beta ? ['--beta'] : []), ...(avecStyles ? ['--styles'] : []), ...(sansLimite ? ['--sans-limite'] : []), '--lot', `${i}/${n}`], { stdio: ['ignore', 'pipe', 'inherit'] });
+    const enfant = spawn(process.execPath, [...process.execArgv, fileURLToPath(import.meta.url), ...nombres.map(String), ...(seul >= 0 ? ['--deck', DEPART[seul]!.id] : []), ...(avecStyles ? ['--styles'] : []), ...(sansLimite ? ['--sans-limite'] : []), '--lot', `${i}/${n}`], { stdio: ['ignore', 'pipe', 'inherit'] });
     let sortie = '';
     enfant.stdout.on('data', (d) => { sortie += d; });
     enfant.on('close', (code) => (code === 0 ? ok(JSON.parse(sortie)) : ko(new Error(`lot ${i} : code ${code}`))));
