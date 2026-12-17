@@ -1,5 +1,5 @@
 {
-  "_lisezmoi": "Onze decks de départ (le onzième ajouté le 16/12/2026 au soir, revus le 17/12/2026), offerts aux joueurs (un au choix à la création du compte). Refaits le 16/12/2026 à la demande de Julian (dix decks, un thème chacun, 8 à 15 bâtiments selon le deck, la même composition pour tous puisqu'ils sont offerts) : chacun de 40 cartes, 26 communes, 10 rares et 4 épiques, rangés dans l'ordre de Julian (le n° 8 est un choix de Claude). Chaque deck : id (les six anciens sont gardés pour les thèmes proches, les comptes s'y réfèrent), nom, divinité (dos des cartes), Empereur (une carte de data/cartes/empereurs.json), archétype, description, plan de jeu, et ses cartes (id du modèle, nombre d'exemplaires). Julian les ajuste dans l'atelier (onglet « Decks de départ ») ; Claude reporte ses changements ici avec outils/atelier/appliquer.ts --decks. Vérifiés par tests/deck-par-joueur.test.ts.",
+  "_lisezmoi": "Treize decks de départ (le onzième ajouté le 16/12/2026 au soir, revus le 17/12/2026, le douzième et le treizième ajoutés le 17/12/2026), offerts aux joueurs (un au choix à la création du compte). Refaits le 16/12/2026 à la demande de Julian (dix decks, un thème chacun, 8 à 15 bâtiments selon le deck, la même composition pour tous puisqu'ils sont offerts) : chacun de 40 cartes, 26 communes, 10 rares et 4 épiques, rangés dans l'ordre de Julian (le n° 8 est un choix de Claude). Chaque deck : id (les six anciens sont gardés pour les thèmes proches, les comptes s'y réfèrent), nom, divinité (dos des cartes), Empereur (une carte de data/cartes/empereurs.json), archétype, description, plan de jeu, et ses cartes (id du modèle, nombre d'exemplaires). Julian les ajuste dans l'atelier (onglet « Decks de départ ») ; Claude reporte ses changements ici avec outils/atelier/appliquer.ts --decks. Vérifiés par tests/deck-par-joueur.test.ts.",
   "empereurs_par_defaut": {
     "_note": "Empereur d'un deck qui n'en nomme pas (parties et decks d'avant les Empereurs-cartes ou d'avant le retrait de l'Empereur témoin) : celui du premier deck de départ de sa divinité au 15/12/2026, figé pour que ces parties se rejouent à l'identique.",
     "khim_tay": "empereur-dirakas-reine-des-chuchotements-mere-des-araignees",
@@ -369,6 +369,74 @@
         { "id": "filitus-egide", "n": 1 },
         { "id": "filitus-paix-de-filitus", "n": 1 },
         { "id": "filitus-couronne-d-airain", "n": 1 }
+      ]
+    },
+    {
+      "id": "depart-hera-filitus",
+      "nom": "Le Pacte de chair",
+      "divinite": "hera",
+      "empereur": "empereur-l-inconnue",
+      "archetype": "Sacrifices et renaissance · milieu de partie",
+      "description": "Héra et Filitus : des pions qu'on sacrifie sans regret, parce que tout revient. Recousue retourne en main à sa mort, la Dryade laisse un Arbre, les Zal'Dry corrompus infectent leur case ; les Nouveaux Huvry'Or grandissent à chaque mort alliée, la Tribut interdite à chaque sacrifice, et Destruction avance en dévorant ses alliés. Les sacrifices piochent (Fosse aux cadavres), soignent (SangRoyal, Rituel interdit) ou frappent (Offrande sanglante). L'inconnue, à 10 PV, donne 1 faveur au choix par tour.",
+      "plan": "Poser Framansia et SangRoyal (faveurs Héra et Filitus), les Fosses aux cadavres, Staria et les Marchés ambulants ; déployer beaucoup de petits pions (Dryades, Zal'Dry corrompus, Nouveaux Huvry'Or, Sacs de chair) et les échanger contre des cartes, des soins ou des dégâts quand ils sont blessés ; garder Grâce - la Sacrifiée collée à un de vos Empereurs ; faire grandir la Tribut interdite et les Huvry'Or, puis Zajaex'us (il sacrifie le Faux-Empereur : 12/12) et Destruction ; Ahvaïn et L'épée Vie pour la fin de partie.",
+      "cartes": [
+        { "id": "hera-hospice-des-lepreux", "n": 1 },
+        { "id": "filitus-sanatorium-des-fievres", "n": 1 },
+        { "id": "hera-fosse-aux-cadavres", "n": 2 },
+        { "id": "filitus-jardin-du-cloitre", "n": 2 },
+        { "id": "universelles-marche-aux-armes", "n": 2 },
+        { "id": "hera-cuves-de-sang", "n": 1 },
+        { "id": "hera-puits-des-engeances", "n": 1 },
+        { "id": "filitus-medecin-de-peste", "n": 3 },
+        { "id": "hera-revenant", "n": 2 },
+        { "id": "filitus-maitre-d-armes", "n": 2 },
+        { "id": "hera-chair-recousue", "n": 2 },
+        { "id": "hera-guerrier", "n": 3 },
+        { "id": "filitus-chevalier", "n": 3 },
+        { "id": "filitus-martyr", "n": 2 },
+        { "id": "hera-unathamas", "n": 1 },
+        { "id": "hera-zajaex-us", "n": 1 },
+        { "id": "filitus-paladin-de-l-aube", "n": 1 },
+        { "id": "filitus-vu-de-silence", "n": 3 },
+        { "id": "hera-offrande-sanglante", "n": 2 },
+        { "id": "filitus-grace-collective", "n": 1 },
+        { "id": "hera-baiser-d-hera", "n": 2 },
+        { "id": "filitus-treve-sacree", "n": 1 },
+        { "id": "filitus-couronne-d-airain", "n": 1 }
+      ]
+    },
+    {
+      "id": "depart-khim-tay-renanda",
+      "nom": "La Brume des contrebandiers",
+      "divinite": "renanda",
+      "empereur": "empereur-renanda-reine-des-profondeurs",
+      "archetype": "Pioche et assassins · agressif",
+      "description": "Khim Tay et Renanda : des contrebandiers qui piochent sans cesse et frappent vite. Moisson, Poudre noire, Décharge et l'Antiquaire remplissent la main ; Loup Le Baud grandit à chaque carte piochée et les Tueurs à gages piochent à chaque victime. Sieg Korvin et les Danseuses mécaniques frappent et repartent (Hâte), Meerymah enchaîne les éliminations, Rotas Qhat suit l'Empereur adverse partout où il va, et Don de mort et Surchauffe ouvrent la voie. Renanda - Reine des Profondeurs, Ancrée, repousse ou attire ce qu'elle frappe.",
+      "plan": "Poser les Cités turquoise (faveurs Khim Tay et Renanda), les Antiquaires et le Marché ambulant pour les PO, puis la Bibliothèque interdite, Poi et le Bateau pirate ; tenir le milieu avec les Soldats des cendres et les Arquebusiers ; piocher beaucoup (Moisson, Poudre noire, Décharge) pour faire grandir Loup Le Baud ; lancer Sieg Korvin, les Danseuses et Zam Man sur les pions qui protègent les Empereurs, Jet de vapeur pour ouvrir la voie ; Don de mort, Surchauffe et Butin de guerre pour le coup décisif.",
+      "cartes": [
+        { "id": "khim-tay-carrefour-des-destins", "n": 2 },
+        { "id": "khim-tay-temple-de-khim-tay", "n": 2 },
+        { "id": "universelles-marche-aux-armes", "n": 1 },
+        { "id": "khim-tay-bibliotheque-interdite", "n": 2 },
+        { "id": "renanda-arsenal-du-port", "n": 1 },
+        { "id": "renanda-batterie-cotiere", "n": 1 },
+        { "id": "renanda-navigatrice-des-brumes", "n": 2 },
+        { "id": "khim-tay-lame-furtive", "n": 1 },
+        { "id": "renanda-danseuse-mecanique", "n": 3 },
+        { "id": "khim-tay-guerrier", "n": 3 },
+        { "id": "renanda-archer", "n": 3 },
+        { "id": "khim-tay-chroniqueur", "n": 2 },
+        { "id": "renanda-grenouille-mecanique", "n": 2 },
+        { "id": "renanda-desespoir", "n": 1 },
+        { "id": "renanda-rotas-qhat", "n": 1 },
+        { "id": "renanda-meerymah-tueuse-de-dieu", "n": 1 },
+        { "id": "khim-tay-presage", "n": 2 },
+        { "id": "renanda-poudre-noire", "n": 3 },
+        { "id": "renanda-baril-de-peste", "n": 2 },
+        { "id": "renanda-jet-de-vapeur", "n": 1 },
+        { "id": "khim-tay-grand-tribut", "n": 2 },
+        { "id": "renanda-surchauffe", "n": 1 },
+        { "id": "universelles-butin-de-guerre", "n": 1 }
       ]
     }
   ]

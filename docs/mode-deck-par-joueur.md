@@ -34,11 +34,11 @@ Interface (13/12/2026) : chaque joueur choisit son deck dans le salon (ou les de
 5. Deck vide : fatigue, les Empereurs perdent 1 PV au début du tour.
 6. Le nouveau sens des Prières et de Scan convient. (Les Prières ont ensuite été retirées, le 12/12/2026 au soir.)
 
-## Onze decks de départ (16/12/2026)
+## Treize decks de départ (16 et 17/12/2026)
 
 Demande de Julian : « Réinitialise les decks de départ, tu en feras dix. Tu rajouteras comme convenu un peu plus de bâtiments, entre 8 et 15 en fonction du build. Respecte toujours la parité entre les raretés avec une marge d'erreur si tu veux. Tu peux les faire s'affronter pour me donner des résultats. Tu feras tous tes tests avec les règles de la béta. » Il a donné neuf thèmes, numérotés de 1 à 10 sans le n° 8 : le n° 8 (forteresse et artillerie, Filitus et Renanda) est un choix de Claude, qui reprend l'ancienne Batterie de la Baie.
 
-Un onzième deck, L'Aube d'Eraserias, s'y ajoute le soir même (voir « Le onzième deck »). Les six anciens `id` sont gardés pour les thèmes les plus proches (les comptes désignent leur deck de départ par son `id`) ; cinq sont nouveaux. Chaque deck a exactement 26 communes, 10 rares et 4 épiques (aucune marge n'a été nécessaire) et de 9 à 13 bâtiments, plus pour les decks lents (12 pour les Arbres, 13 pour la forteresse) que pour les decks agressifs (9). Composition revue après les reports de l'atelier et vérifiée le 16/12/2026 au soir (voir « Vérification des decks »). Vérifié par `tests/deck-par-joueur.test.ts`.
+Un onzième deck, L'Aube d'Eraserias, s'y ajoute le soir même (voir « Le onzième deck »), puis deux bicolores le 17/12/2026 (voir « Deux bicolores de plus »). Les six anciens `id` sont gardés pour les thèmes les plus proches (les comptes désignent leur deck de départ par son `id`) ; cinq sont nouveaux. Chaque deck a exactement 26 communes, 10 rares et 4 épiques (aucune marge n'a été nécessaire) et de 9 à 13 bâtiments, plus pour les decks lents (12 pour les Arbres, 13 pour la forteresse) que pour les decks agressifs (9). Composition revue après les reports de l'atelier et vérifiée le 16/12/2026 au soir (voir « Vérification des decks »). Vérifié par `tests/deck-par-joueur.test.ts`.
 
 | N° | Deck | Empereur | Archétype | Pions / sorts / bâtiments | Épiques | Rares |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -53,6 +53,8 @@ Un onzième deck, L'Aube d'Eraserias, s'y ajoute le soir même (voir « Le onzi�
 | 9 | La Peste rouge (`depart-hera`) | Hastur - la Perpétuation et l'Extinction | Infection · agressif | 23 / 7 / 10 | Cité de Sang, Umburz - la Contagion, Zajaex'us, Lune rouge | Portail de Morgul ×2, Assassin rouge ×2, Porteur d'Hépo ×2, Le fléau - Maladie vivante ×2, Bête d'Hépo, Fléau des rois |
 | 10 | L'Atelier Desäng (`depart-renanda-automates`) | Rakrygma - le Pouvoir et l'Impuissance | Nash Mur et assassins · combo | 23 / 7 / 10 | Rouage sacré, Meerymah - Tueuse de dieu, Leopold De Ponce, Abordage | Baie des confédérés ×2, Qhaaris - L'harmonie ×2, Zam Man - l'Hypocrisie ×2, Moine Maïk ×2, Surchauffe, Champ de mines |
 | 11 | L'Aube d'Eraserias (`depart-filitus-eraserias`) | Eraserias - Créateur de monde | Gain de PV · contrôle | 20 / 9 / 11 | Filitu'Hoi, Iflöris - Reine des fleurs, Rodrygue IV - Roi des hommes, L'épée Vie | Forteresse, Belleville, Colette du bois ×2, Tehual - Messager des dieux ×2, Muraille, Trêve, Égide, L'ère de Filitus |
+| 12 | Le Pacte de chair (`depart-hera-filitus`) | L'inconnue | Sacrifices et renaissance · milieu de partie | 20 / 10 / 10 | Destruction, Zajaex'us, Ahvaïn, L'épée Vie | Framansia, SangRoyal, Portail de Morgul, Recousue ×2, Grâce - la Sacrifiée ×2, Baiser d'Héra ×2, Trêve |
+| 13 | La Brume des contrebandiers (`depart-khim-tay-renanda`) | Renanda - Reine des Profondeurs | Pioche et assassins · agressif | 19 / 12 / 9 | Neona Raxh, Rotas Qhat, Meerymah - Tueuse de dieu, Butin de guerre | Cité turquoise ×2, Sieg Korvin ×2, Zam Man - l'Hypocrisie ×2, Loup Le Baud, Don de mort ×2, Surchauffe |
 
 Choix communs :
 
@@ -110,6 +112,38 @@ Tournoi après la revue (`npm run tournoi -- 3 1 --beta --styles --sans-limite -
 - L'écart entre le premier et le dernier passe de 74 points (13 à 87 %) à 54 (23 à 77 %). Toutes les parties se terminent (aucune bloquée, la plus longue à 67 tours de joueur) ; premier joueur 54 %, second 46 %.
 - À 30 parties par deck, l'incertitude est d'environ 18 points : la Batterie (inchangée) passe de 87 à 77 % par le seul hasard. L'Atelier Desäng perd 10 points ici après en avoir gagné 14 dans l'essai : sur les 74 parties des deux mesures, 38 % avant, 42 % après.
 - Restent faibles : La Toile de Khim Tay (aucune des deux variantes n'a aidé ; Zarenror'Rith, Le passage d'Ornuk, les Chevaucheurs d'araignée et Œil de Khim Tay sont parmi les cartes qui gagnent le moins), et La Peste rouge et L'Atelier Desäng autour de 30 %. Pistes pour Julian, sans rien retirer de leurs thèmes : des jetons Araignée plus solides (1/1 aujourd'hui) ou Dirakäs à plus de PV ; pour l'Atelier, l'IA joue mal ses combos (Rouage sacré, Abordage et le Champ de mines ne sont jamais joués).
+
+### Deux bicolores de plus et grand tournoi (17/12/2026)
+
+Demande de Julian : « tu tenterras si possible de créer deux autres bi couleur de plus. Puis relance un gros tournois avec toutes des modifications. » Les bicolores existants mêlaient Héra et Khim Tay (L'Essaim de la nuit) et Filitus et Renanda (La Batterie de la Baie) ; les deux nouveaux prennent les deux autres paires, avec chacun 26 communes, 10 rares et 4 épiques, et les bâtiments qui produisent les faveurs des deux divinités et des PO.
+
+- 12 · Le Pacte de chair (`depart-hera-filitus`, Héra et Filitus, L'inconnue ; sacrifices et renaissance, milieu de partie ; 20 pions, 10 sorts, 10 bâtiments). Des pions qu'on sacrifie sans regret parce qu'ils reviennent ou laissent quelque chose (Recousue retourne en main, la Dryade laisse un Arbre, le Zal'Dry corrompu infecte sa case) ; ce qui grandit à chaque mort ou sacrifice (Nouveau Huvry'Or, Tribut interdite) ; les sacrifices qui piochent (Fosse aux cadavres), soignent (Rituel interdit, Sac de chair) ou frappent (Offrande sanglante) ; Grâce - la Sacrifiée près d'un Empereur ; Zajaex'us, Destruction, Ahvaïn et L'épée Vie pour finir. L'inconnue (10 PV, une faveur au choix par tour) n'était l'Empereur d'aucun deck. Destruction, laissée de côté le 16/12/2026, y entre : son actif sans limite y a de quoi manger, et la chasse aux combos la classe « forte mais acceptable ».
+- 13 · La Brume des contrebandiers (`depart-khim-tay-renanda`, Khim Tay et Renanda, Renanda - Reine des Profondeurs ; pioche et assassins, agressif ; 19 pions, 12 sorts, 9 bâtiments). Beaucoup de pioche (Moisson, Poudre noire, Décharge, Antiquaire, Tueurs à gages) qui fait grandir Loup Le Baud ; des pions qui frappent et repartent (Sieg Korvin, Danseuses mécaniques, Hâte) et des assassins en L (Zam Man, Meerymah, Neona Raxh) ; Rotas Qhat qui suit l'Empereur adverse ; Don de mort ×2, Surchauffe et Butin de guerre pour le coup décisif.
+
+Essai rapide de chacun contre les treize (4 parties par affiche, graine 7) : Le Pacte de chair 50 %, La Brume 29 % avec Saälafaiïl (5 PV, trop fragile pour un deck qui s'expose). Trois variantes de la Brume, 52 parties chacune : Empereur Khim Tay 13 %, Renanda - Reine des Profondeurs 37 %, Renanda et trois cartes changées 44 % (Umis Grise et les 2 Archers du Val'Helm, les cartes les moins gagnantes du deck, remplacés par un 2e Don de mort, un 3e Arquebusier et une 3e Poudre noire) : c'est la version retenue.
+
+Grand tournoi des treize decks (`npm run tournoi -- 6 1 --beta --styles --sans-limite --rapport`, 546 parties, 78 duels et 13 miroirs à 6 parties, règles de la Beta, chaque deck dans son style, parties jusqu'au bout ; `docs/simulations-decks.md`) :
+
+| Rang | Deck | Victoires | V - D | Revue du 17/12 (198 parties) |
+| --- | --- | --- | --- | --- |
+| 1 | La Batterie de la Baie | 76 % | 55 - 17 | 77 % |
+| 2 | La Garde des Hommes | 69 % | 50 - 22 | 50 % |
+| 3 | Les Pirates de la Baie | 68 % | 49 - 23 | 73 % |
+| 4 | L'Essaim de la nuit | 58 % | 42 - 30 | 70 % |
+| 5 | La Couronne d'épines | 57 % | 41 - 31 | 57 % |
+| 6 | Le Bosquet sacré | 56 % | 40 - 32 | 40 % |
+| 7 | L'Atelier Desäng | 46 % | 33 - 39 | 33 % |
+| 7 | L'Aube d'Eraserias | 46 % | 33 - 39 | 57 % |
+| 9 | Le Pacte de chair | 43 % | 31 - 41 | (nouveau) |
+| 10 | La Brume des contrebandiers | 42 % | 30 - 42 | (nouveau) |
+| 11 | La Peste rouge | 39 % | 28 - 44 | 30 % |
+| 12 | La Crypte éternelle | 35 % | 25 - 47 | 40 % |
+| 13 | La Toile de Khim Tay | 15 % | 11 - 61 | 23 % |
+
+- Aucune partie bloquée ; toutes finissent par l'élimination du vrai Empereur, la plus longue en 71 tours de joueur (18,8 en moyenne par joueur). Premier joueur 51 %, second 49 % (miroirs : 54 / 46).
+- À 72 parties par deck, l'incertitude est d'environ ± 11 points : seuls les deux bouts sont nets. La Batterie de la Baie reste au-dessus : les 15 cartes qui gagnent le plus sont toutes des cartes qu'elle seule joue (Canon 83 %, Trébuchet 79 %, Catapulte, Bélier, Hodora…), ce qui mesure le deck plus que chaque carte, et rejoint l'abus n° 3 de `docs/combos-et-abus.md` (l'artillerie qui tire de la rangée du fond). La Toile de Khim Tay reste en dessous : les 8 cartes qui gagnent le moins sont les siennes et celles de La Crypte éternelle (Tiseuse de toile 17 %, Araignée du Val'Helm 19 %, Mère pondeuse 20 %, Le passage d'Ornuk 21 %, Crypte de la Cité Éternelle 22 %…). Ses variantes du 17/12 ne faisaient pas mieux : c'est la force des cartes Araignée, à revoir par Julian, pas la liste.
+- Les deux nouveaux decks sont au milieu, sans affiche impossible : Le Pacte de chair bat Le Bosquet et La Crypte 5 fois sur 6 mais perd 6 fois sur 6 contre les Pirates ; La Brume bat L'Essaim et La Peste rouge 5 fois sur 6 et perd 5 fois sur 6 contre la Couronne, les Pirates, le Bosquet, la Garde et la Batterie.
+- Jamais jouées par l'IA dans une partie décidée : Scarification, Couvée, Pris dans la toile, Champ de mines, Abordage, Oubli, Nécromancie, Pandémie, Rouage sacré, Trêve.
 
 ### Vérification des decks (16/12/2026 au soir)
 

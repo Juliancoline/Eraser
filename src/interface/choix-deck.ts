@@ -1,5 +1,5 @@
 // Choix du deck avant une partie (salon, « Jouer seul », « Trouver un adversaire ») : un des decks du joueur (« Mes decks », 6 au plus, gardés
-// sur son compte) ou un des onze decks de départ. Un deck ne se choisit que s'il est jouable : 40 cartes, toutes dans
+// sur son compte) ou un des treize decks de départ. Un deck ne se choisit que s'il est jouable : 40 cartes, toutes dans
 // la collection du joueur (le serveur le vérifie aussi). Les autres sont grisés, avec la raison. Le deck libre de
 // l'étape 4 a été retiré à l'étape 5 (demande de Julian du 13/12/2026), et plus rien n'est gardé dans le navigateur :
 // les choix de « Jouer seul » ne durent que le temps de la visite.
@@ -133,7 +133,7 @@ export function selecteurDeck(o: { cle: string; actuel: ChoixDeck | null; desact
   });
   const departs = DECKS_DEPART.map((d) => pile(`depart:${d.id}`, d.divinite, d.nom, d.archetype ?? NOMS_DECKS[d.divinite],
     `${d.description ?? ''}${d.plan ? `\n\n${d.plan}` : ''}`, d.empereur ?? empereurParDefaut(d.divinite)));
-  const hasard = libre ? `${pile(ALEATOIRE, 'neutre', 'Aléatoire', 'Un des onze decks de départ', 'L\'ordinateur tire un des onze decks de départ au hasard.', null)}` : '';
+  const hasard = libre ? `${pile(ALEATOIRE, 'neutre', 'Aléatoire', 'Un des treize decks de départ', 'L\'ordinateur tire un des treize decks de départ au hasard.', null)}` : '';
   return `<div class="choix-deck-cadre">
     <div class="choix-deck" role="group">
       ${miens.length ? `<span class="choix-deck-groupe sur-titre">Mes decks</span>${miens.join('')}` : ''}
@@ -159,7 +159,7 @@ export function afficheDecks(cotes: [CoteAffiche, CoteAffiche], actif: 0 | 1, ac
     const m = l?.empereur ? MODELES.get(l.empereur) : undefined;
     const raison = c.choix ? raisonChoix(c.choix, !!c.libre) : 'aucun deck jouable';
     const nom = c.choix === ALEATOIRE ? 'Aléatoire' : l?.nom ?? 'Aucun deck';
-    const detail = c.choix === ALEATOIRE ? 'Un des onze decks de départ' : raison ? `Grisé : ${raison}` : m ? `Empereur : ${m.nom}` : '';
+    const detail = c.choix === ALEATOIRE ? 'Un des treize decks de départ' : raison ? `Grisé : ${raison}` : m ? `Empereur : ${m.nom}` : '';
     return `<button type="button" class="affiche-cote${l ? ` deck-${l.divinite}` : ''}${i === actif ? ' actif' : ''}" data-action="${action}" data-cote="${i}" aria-pressed="${i === actif}"
       title="${i === actif ? 'Choisissez ce deck ci-dessous.' : 'Cliquez pour choisir ce deck.'}">
       <span class="affiche-pile">${pileSvg(l ? l.divinite : 'neutre', '', 3)}${c.choix === ALEATOIRE ? '<span class="choix-deck-hasard" aria-hidden="true">?</span>' : ''}</span>
@@ -183,7 +183,7 @@ function panneauListe(cle: string, choix: ChoixDeck, actuel: ChoixDeck | null, d
   if (choix === ALEATOIRE) {
     return `<aside class="choix-deck-liste plaque" aria-label="Deck aléatoire">
       <div class="choix-deck-liste-tete"><span class="sur-titre">Au hasard</span><h3 class="choix-deck-liste-nom">Aléatoire</h3></div>
-      <p class="meta choix-deck-hasard-texte">L'ordinateur jouera un des onze decks de départ, tiré au hasard au début de la partie. Choisissez un deck précis pour tester une affiche.</p>
+      <p class="meta choix-deck-hasard-texte">L'ordinateur jouera un des treize decks de départ, tiré au hasard au début de la partie. Choisissez un deck précis pour tester une affiche.</p>
       <div class="choix-deck-liste-actions">${choisir}</div>
     </aside>`;
   }
