@@ -7,7 +7,7 @@ import {
 } from '../../src/moteur/partie.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Deck, Etat, Evenement, IdJoueur, Phase } from '../../src/moteur/types.ts';
-import { TEMOIN, appliquerEffets, choisir, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
+import { TEMOIN, choisir, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
 import { vuePour } from '../../src/moteur/vue.ts';
 
 const refus = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
@@ -72,42 +72,22 @@ describe('Khim Tay : cartes communes', () => {
     expect(r.pions.filter((p) => p.modele === 'jeton-araignee' && p.proprietaire === 1)).toEqual([expect.objectContaining({ x: 3, y: 4, atk: 2, pv: 2 })]);
   });
 
-  it('khim-tay-guerrier (Soldat des cendres) : à sa mort dans votre moitié du plateau, sa case devient Ciel cendré pour vous', () => {
+  it('khim-tay-guerrier (Soldat des cendres) : à sa mort, un jeton Tombe arrive sur une case libre de vos 4 premières rangées', () => {
     expect(stats('khim-tay-guerrier')).toMatchObject({ atk: 4, pv: 3 });
     let e = positionVide('combat');
-    const soldat = poser(e, 'khim-tay-guerrier', 0, 3, 3); // rangée 4 : votre moitié
+    const soldat = poser(e, 'khim-tay-guerrier', 0, 3, 5); // mort hors de votre moitié : la Tombe arrive quand même chez vous
     fixerStats(e, soldat, { pv: 1 });
-    const tueur = poser(e, TEMOIN, 1, 3, 4);
+    const tueur = poser(e, TEMOIN, 1, 3, 6);
     e.joueurActif = 1;
     e = jouer(e, { type: 'attaquer', joueur: 1, pion: tueur.uid, cible: { pion: soldat.uid } });
     expect(pion(e, soldat.uid)).toBeUndefined();
-    expect(e.decision).toBeNull();
-    // Jusqu'à la fin de la partie : pas de tour de fin.
-    expect(e.casesCendrees).toEqual([{ x: 3, y: 3, joueur: 0 }]);
-    // Un de vos pions sur cette case est caché à l'adversaire, et ses sorts ne peuvent pas le viser.
-    const cache = poser(e, TEMOIN, 0, 3, 3);
-    const visible = poser(e, TEMOIN, 0, 6, 2);
-    expect(vuePour(e, 1).pions.find((p) => p.uid === cache.uid)).toMatchObject({ cache: true, modele: '?', nom: 'Pion caché' });
-    expect(vuePour(e, 0).pions.find((p) => p.uid === cache.uid)!.cache).toBeFalsy();
-    const sort = appliquerEffets(e, 1, [{ brique: 'eliminer', cible: { qui: 'choix', objet: 'pion', camp: 'adverse' } }]).etat;
-    expect(sort.decision).toBeNull(); // une seule cible possible : le pion visible
-    expect(pion(sort, visible.uid)).toBeUndefined();
-    expect(pion(sort, cache.uid)).toBeDefined();
-    // Un pion adverse sur cette case n'est pas caché.
-    const g = structuredClone(e);
-    g.pions = g.pions.filter((p) => p.uid !== cache.uid);
-    const intrus = poser(g, TEMOIN, 1, 3, 3);
-    expect(vuePour(g, 0).pions.find((p) => p.uid === intrus.uid)!.cache).toBeFalsy();
-
-    // Mort hors de votre moitié : rien.
-    let f = positionVide('combat');
-    const loin = poser(f, 'khim-tay-guerrier', 0, 3, 5);
-    fixerStats(f, loin, { pv: 1 });
-    const t2 = poser(f, TEMOIN, 1, 3, 6);
-    f.joueurActif = 1;
-    f = jouer(f, { type: 'attaquer', joueur: 1, pion: t2.uid, cible: { pion: loin.uid } });
-    expect(pion(f, loin.uid)).toBeUndefined();
-    expect(f.casesCendrees ?? []).toEqual([]);
+    // Le joueur du Soldat choisit la case (pion bâtiment : ses 4 premières rangées).
+    expect(e.decision?.joueur).toBe(0);
+    expect(e.decision!.options.length).toBeGreaterThan(0);
+    expect(e.decision!.options.every((o) => 'case' in o && o.case.y <= 3)).toBe(true);
+    e = choisir(e, option(e, { case: { x: 5, y: 2 } }));
+    expect(e.pions.filter((p) => p.modele === 'jeton-tombe')).toEqual([expect.objectContaining({ proprietaire: 0, x: 5, y: 2 })]);
+    expect(e.casesCendrees ?? []).toEqual([]);
   });
 
   it("khim-tay-archer (Archer du Val'Helm) : Rayon X, ses tirs traversent les pions interposés", () => {
@@ -222,6 +202,8 @@ describe('Khim Tay : cartes communes', () => {
     r = choisir(r, option(r, { case: { x: 6, y: 1 } }));
     expect(r.pions.find((p) => p.modele === 'jeton-araignee')).toMatchObject({ proprietaire: 0, x: 6, y: 1 });
     expect(raisonNePeutPasActiver(r, mage.uid)).toMatch(/déjà utilisé/);
+    // Un seul actif depuis le 17/12/2026 (la Hâte donnée à une Araignée est retirée).
+    expect(modele('khim-tay-mage-de-la-mort').effet).not.toMatch(/Hâte/);
   });
 
   it('khim-tay-inquisiteur (Bourreau) : quand il élimine un pion ou un Empereur, un jeton Tombe arrive sur la case de sa victime', () => {

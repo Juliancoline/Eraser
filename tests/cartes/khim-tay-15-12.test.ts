@@ -173,15 +173,19 @@ describe('Khim Tay : cartes du 15/12/2026', () => {
     expect(jouer(p, { type: 'piocher', joueur: 0 }).pioche?.cartes).toHaveLength(2);
   });
 
-  it('khim-tay-calamite (Calamité) : coûte X faveurs Khim Tay et arrive avec X ATK et X PV', () => {
-    expect(modele('khim-tay-calamite').coutFaveurs).toEqual({ khim_tay: 'X' });
+  it('khim-tay-calamite (Calamité) : 10 faveurs Khim Tay, 10 ATK et 10 PV, Bouclier', () => {
+    expect(modele('khim-tay-calamite').coutFaveurs).toEqual({ khim_tay: 10 });
+    expect(stats('khim-tay-calamite')).toEqual({ atk: 10, pv: 10 });
     const e = positionVide('jeu');
     const uid = donnerCarte(e, 0, 'khim-tay-calamite');
-    e.joueurs[0].faveurs.khim_tay = 4;
-    refus(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 3, y: 1 }, x: 5 }); // pas assez de faveurs
-    const r = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 3, y: 1 }, x: 4 });
+    e.joueurs[0].faveurs.khim_tay = 9;
+    refus(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 3, y: 1 } }); // pas assez de faveurs
+    e.joueurs[0].faveurs.khim_tay = 10;
+    const r = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 3, y: 1 } });
     expect(r.joueurs[0].faveurs.khim_tay).toBe(0);
-    expect(r.pions.find((p) => p.modele === 'khim-tay-calamite')).toMatchObject({ atk: 4, pv: 4, pvMax: 4 });
+    const c = r.pions.find((p) => p.modele === 'khim-tay-calamite')!;
+    expect(c).toMatchObject({ atk: 10, pv: 10, pvMax: 10 });
+    expect(c.motsCles).toContain('Bouclier');
   });
 
   it('khim-tay-fossoyeur-du-val-naar (Fossoyeur du Val’Naär) : actif, défaussez les 2 premières cartes de votre deck', () => {

@@ -22,7 +22,7 @@
     "mots_cles": [
       "Vol"
     ],
-    "description_image": "Une grande araignée noire, vue de trois quarts par-dessus, pattes longues et fines écartées, prête à bondir. Sa carapace luit de reflets violets, et ses huit petits yeux brillent d'argent. Quelques fils de soie argentée s'étirent derrière elle, comme si elle venait de se laisser tomber du plafond. Lueur froide sur le bord de ses pattes."
+    "description_image": "Une grande araignée noire vue un peu de dessus, pattes longues et fines écartées, saisie au moment où elle se laisse tomber au bout d'un fil de soie argentée. Carapace aux reflets violets, huit petits yeux qui brillent d'argent. Lueur froide sur le bord de ses pattes."
   },
   {
     "id": "jeton-goule",
@@ -46,7 +46,7 @@
     "mots_cles": [
       "Enragé"
     ],
-    "description_image": "Un guerrier Zal'Dry, silhouette voûtée à la peau grise craquelée de veines rouges, au crâne chauve hérissé de petites cornes d'os, aux yeux rouges luisants, haillons et armure de cuir rouillée. Penché en avant, la bouche ouverte sur un cri de rage, il brandit une lame ébréchée à deux mains. Une brume ocre monte de ses pieds. Lueur rouge sang dans ses yeux, seule tache vive sur sa silhouette."
+    "description_image": "Un Zal'Dry, grand et décharné, penché en avant comme un fauve, la bouche fendue grande ouverte sur ses dents acérées, ses mains griffues rouges de sang tendues pour frapper. Sa robe noire effilochée est déchirée de plaies de peste. Brume ocre qui monte à ses pieds, lueur rouge malsaine autour de lui."
   },
   {
     "id": "jeton-engeance",
@@ -68,7 +68,7 @@
       "Vol",
       "Bouclier"
     ],
-    "description_image": "Un Être du néant, créature volante faite d'ombre épaisse aux contours flous, ailes membraneuses déchirées et cœur rouge qui pulse au centre de son corps. Il plonge droit devant, comme un bélier. Une fine bulle translucide, teintée de rouge, l'enveloppe et le protège. Filaments de fumée noire qui s'échappent de ses ailes, reflets ocre sur la bulle."
+    "description_image": "Un Être du néant : une masse de chair informe et marbrée, cousue de gros fils noirs, portée par des ailes membraneuses déchirées, plonge droit devant comme un bélier. Un cœur rouge pulse au centre de son corps. Une fine bulle translucide teintée de rouge l'enveloppe. Filaments de fumée noire derrière ses ailes."
   },
   {
     "id": "jeton-arbre-gardien",
@@ -92,7 +92,7 @@
     "mots_cles": [
       "Ancré"
     ],
-    "description_image": "Un arbre gardien solidement enraciné, tronc épais à l'écorce couverte de mousse, branches larges qui forment une couronne de feuilles vertes. Ses racines puissantes s'agrippent au sol de pierre claire et le fendent. Dans l'écorce se devine un visage endormi et serein. Petites lueurs d'or pâle qui flottent entre les feuilles."
+    "description_image": "Un arbre gardien solidement enraciné, tronc épais couvert de mousse, branches larges en couronne de feuilles vertes. Ses racines puissantes s'agrippent à la pierre claire et la fendent. Dans l'écorce se devine un visage endormi et serein. Petites lueurs d'or pâle qui flottent entre les feuilles."
   },
   {
     "id": "jeton-milicien",
@@ -110,7 +110,7 @@
       "Caserne"
     ],
     "mots_cles": [],
-    "description_image": "Un milicien humain en armure de cuir renforcée de plaques d'acier, casque cabossé, bouclier rond en bois cerclé de fer au bras. Il avance d'un pas ferme, épée levée, prêt à frapper. Cape de laine usée, sangles et boucles d'étain. Lumière froide qui accroche le tranchant de sa lame."
+    "description_image": "Un milicien humain en armure de cuir renforcée de plaques d'acier, casque cabossé, bouclier rond cerclé de fer au bras. Il avance d'un pas ferme, épée courte levée, prêt à frapper. Cape de laine usée, sangles et boucles d'étain. Lumière froide sur le tranchant de sa lame."
   },
   {
     "id": "jeton-muraille",
@@ -132,7 +132,7 @@
     ],
     "tir_allie_par_dessus": true,
     "effet": "Passif : occupe 2 cases en largeur.",
-    "description_image": "Un pan de muraille de pierre noire, large et trapu, vu un peu de dessus, avec des créneaux réguliers. Des flèches tirées de derrière passent en arc au-dessus des créneaux. Pierres massives jointes au mortier, mousse dans les fissures. Reflets d'acier sur les arêtes des blocs."
+    "description_image": "Un pan de muraille de pierre noire, large et trapu, vu un peu de dessus, avec des créneaux réguliers. Des flèches tirées de derrière passent en arc par-dessus. Pierres massives jointes au mortier, mousse dans les fissures. Reflets d'acier sur les arêtes des blocs."
   },
   {
     "id": "jeton-dryade",
@@ -151,7 +151,7 @@
       "L'ensorceleuse",
       "Marche de la forêt"
     ],
-    "description_image": "Une dryade, nymphe à la peau d'écorce lisse, chevelure de branches fines et de feuilles vertes, yeux d'or pâle. Elle se détache à peine d'un tronc d'arbre, une jambe encore faite de racines, et s'élance tête baissée vers l'avant. Lianes enroulées autour de ses bras. Pétales et lueurs vertes qui tombent de sa chevelure."
+    "description_image": "Une dryade à la peau d'écorce lisse, chevelure de branches fines et de feuilles vertes, yeux d'or pâle. Elle s'arrache d'un tronc, une jambe encore faite de racines, et s'élance tête baissée droit devant. Lianes enroulées autour de ses bras. Pétales et lueurs vertes qui tombent de sa chevelure."
   },
   {
     "id": "jeton-tombe",
@@ -173,7 +173,7 @@
       "Meaver'Sal"
     ],
     "effet": "Passif : au début de votre prochain tour, éliminez ce pion, puis ressuscitez gratuitement sur sa case 1 pion Khim Tay aléatoire de votre cimetière.",
-    "description_image": "Une pierre tombale de granit noir, penchée et fissurée, plantée dans une terre fraîchement retournée. La terre se soulève et se craquelle à son pied, comme si quelque chose s'apprêtait à remonter. Une brume violette s'échappe des fissures. Lueur d'argent froid qui filtre entre les mottes."
+    "description_image": "Une pierre tombale de granit noir, penchée et fissurée, plantée dans une terre fraîchement retournée. La terre se soulève à son pied : une main décharnée à la chair grise perce les mottes. Une brume violette s'échappe des fissures, et un reflet spectral bleuté filtre de dessous."
   },
   {
     "id": "jeton-colosse",
@@ -193,6 +193,6 @@
     "mots_cles": [
       "Ancré"
     ],
-    "description_image": "Un colosse de roche de montagne, golem massif aux épaules couvertes de neige et de mousse, poings énormes comme des rochers. Il se tient planté au sol, immobile et lourd, les jambes enfoncées dans la pierre. Des veines de cristal vert pâle luisent dans les fissures de son corps. Lumière dorée de montagne sur sa tête."
+    "description_image": "Un golem colossal de blocs de pierre claire couverts de mousse, poings énormes comme des rochers, planté au sol, immobile et lourd, les jambes enfoncées dans la terre. Les runes vertes gravées sur son torse s'allument une à une. Lumière dorée de montagne sur sa tête."
   }
 ]

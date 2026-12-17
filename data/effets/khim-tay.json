@@ -19,24 +19,22 @@
   },
   "khim-tay-guerrier": {
     "statut": "a_relire",
-    "empreinte": "7b2ad6cd",
+    "empreinte": "f7ad42a3",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "mort",
         "effets": [
           {
-            "brique": "cendrer",
-            "cases": {
-              "qui": "soi",
-              "objet": "case",
-              "zone": "case_de_soi"
-            }
+            "brique": "invoquer",
+            "quoi": "jeton-tombe",
+            "nombre": 1,
+            "ou": "premieres_rangees"
           }
         ]
       }
     ],
-    "question": "Ciel cendré ne s'applique que dans votre moitié du plateau : interprétation retenue, si le Soldat des cendres meurt hors de votre moitié, rien ne se passe. Est-ce voulu ?"
+    "question": "« À sa mort, invoquez 1 jeton Tombe » : interprétation retenue, la Tombe étant un pion bâtiment et la carte ne donnant pas de lieu, elle se pose sur une case libre de vos 4 premières rangées, comme les autres Tombes (Funérailles, Meaver'Sal…), et non sur la case où le Soldat est mort. Est-ce bien cela ?"
   },
   "khim-tay-archer": {
     "statut": "traduite",
@@ -109,8 +107,8 @@
     "capacites": []
   },
   "khim-tay-mage-de-la-mort": {
-    "statut": "a_relire",
-    "empreinte": "c297417b",
+    "statut": "traduite",
+    "empreinte": "1e667dc9",
     "mots_cles": [],
     "capacites": [
       {
@@ -123,27 +121,9 @@
             "ou": "zone_deploiement"
           }
         ]
-      },
-      {
-        "declencheur": "actif",
-        "effets": [
-          {
-            "brique": "donner_mot_cle",
-            "cible": {
-              "qui": "choix",
-              "objet": "pion",
-              "camp": "allie",
-              "filtre": {
-                "jeton": "jeton-araignee"
-              }
-            },
-            "mot_cle": "Hâte"
-          }
-        ]
       }
     ],
-    "question": "« Donne Hâte à un jeton Araignée » : interprétation retenue, un de vos jetons Araignée au choix gagne Hâte pour toujours. Les deux actifs : un seul par tour, au choix. Est-ce bien cela ?",
-    "reponse": "Julian, 17/12/2026 : l'effet Hâte est retiré de la carte, à reporter avec la prochaine mise à jour de l'atelier (C7). Reste I3."
+    "reponse": "Julian, 17/12/2026 : l'effet Hâte est retiré de la carte (C7), reporté ; la question I3 (un seul des deux actifs par tour) est sans objet."
   },
   "khim-tay-inquisiteur": {
     "statut": "a_relire",
@@ -1383,28 +1363,12 @@
     "capacites": []
   },
   "khim-tay-calamite": {
-    "statut": "a_relire",
-    "empreinte": "6d034f33",
-    "mots_cles": [],
-    "capacites": [
-      {
-        "declencheur": "arrivee",
-        "effets": [
-          {
-            "brique": "fixer_stats",
-            "cible": "soi",
-            "atk": {
-              "compteur": "x_choisi"
-            },
-            "pv": {
-              "compteur": "x_choisi"
-            }
-          }
-        ],
-        "note": "X est payé en faveurs Khim Tay en jouant la carte ; avec X = 0, le pion arrive à 0 PV et meurt aussitôt."
-      }
+    "statut": "traduite",
+    "empreinte": "a99eb091",
+    "mots_cles": [
+      "Bouclier"
     ],
-    "question": "« Payer X faveur de Khim Tay pour gagner autant d'ATK et de PV » : interprétation retenue, X est le coût de la carte (X faveurs Khim Tay, choisi en la jouant) et le pion arrive avec X ATK et X PV, comme les autres pions X. Est-ce bien cela ?"
+    "capacites": []
   },
   "khim-tay-fossoyeur-du-val-naar": {
     "statut": "traduite",

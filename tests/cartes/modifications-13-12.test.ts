@@ -83,11 +83,12 @@ describe('Cartes nouvelles du 13/12/2026', () => {
     expect(pion(e, allie.uid)).toMatchObject({ pv: 1, atk: 3 });
   });
 
-  it('hera-vampire-des-beants (Vampire des Béants) : Double attaque, Rapide', () => {
+  it('hera-vampire-des-beants (Vampire des Béants) : Double attaque, Hâte', () => {
     const e = positionVide('combat');
     const v = poser(e, 'hera-vampire-des-beants', 0, 3, 1);
     expect(v).toMatchObject({ atk: 2, pv: 1 });
-    expect(v.motsCles).toEqual(expect.arrayContaining(['Double attaque', 'Rapide']));
+    expect(v.motsCles).toEqual(expect.arrayContaining(['Double attaque', 'Hâte']));
+    expect(v.motsCles).not.toContain('Rapide');
     expect(modele('hera-vampire-des-beants').coutFaveurs).toEqual({ hera: 1, renanda: 1 });
   });
 

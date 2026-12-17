@@ -16,7 +16,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un de vos Empereurs gagne +4 ATK, +4 PV, +4 déplacement et +4 portée.",
-    "description_image": "Dans le ciel s'ouvrent deux yeux immenses, l'un violet, l'autre vert. Entre eux descend Isunis, la Darpha perdue, silhouette de femme translucide aux longs voiles de lumière, revenue de l'oubli. Elle pose les mains sur les épaules d'un Empereur couronné qui se redresse, grandit et s'embrase de force. Plaine de pierre sous un crépuscule, rayons d'argent et d'or pâle qui se croisent autour d'eux.",
+    "description_image": "Dans le ciel s'ouvrent deux yeux immenses, l'un violet, l'autre vert. Entre eux descend Isunis, la Darpha perdue, femme translucide aux longs voiles de lumière, revenue de l'oubli. Elle pose les mains sur les épaules d'un Empereur couronné qui se redresse, grandit et s'embrase de force. Plaine de pierre au crépuscule, rayons d'argent et d'or pâle.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -44,7 +44,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Invoquez Errol, Sirius Brimstone, Umis Grise et Sieg Korvin sur votre zone de déploiement. Ils gagnent +3 ATK et +3 PV.",
-    "description_image": "Quatre héros surgissent ensemble sous une bannière brodée d'une rose en flammes : un colosse humain en armure lourde, un moine agile aux deux lames, un archer qui porte des bombes à sa ceinture, et une étrange créature occultiste couverte d'yeux. Des pétales de feu tourbillonnent autour d'eux comme une force qui les gonfle. Champ de bataille enfumé, lumière violette et éclats bleu sarcelle sur les armes.",
+    "description_image": "Quatre héros surgissent ensemble sous une bannière brodée d'une rose en flammes : un colosse humain en armure noire, masse au poing ; un moine au crâne rasé, poings bandés ; un saboteur aux lunettes de laiton, une bombe à la main ; une femme à l'œil unique et immense. Des pétales de feu tourbillonnent autour d'eux et les gonflent de force. Champ de bataille enfumé, lueur violette.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -69,7 +69,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Vol, Explosif.\nPassif : a une ATK égale à ses PV.",
-    "description_image": "Le même être colossal que le Créateur de monde, un Noc'Sautra : peau de pierre pâle veinée d'or, longs cheveux blancs en racines, anneau de pierres autour de la tête. Réveillé, les yeux brûlants, il plane au-dessus du sol et broie entre ses mains une planète qui éclate en fragments incandescents. Ses pierres en orbite volent en éclats. Ciel déchiré, explosions vertes et dorées, débris qui retombent.",
+    "description_image": "Eraserias réveillé : le dragon primordial a jailli du centre de la terre et plane au-dessus d'un monde fendu, écailles de pierre pâle veinée d'or, yeux brûlants. Entre ses griffes, il broie une planète qui éclate en fragments incandescents. Ciel déchiré, explosions vertes et dorées, débris de roche en fusion qui retombent.",
     "types": [
       "Empereur",
       "Noc'Sautra",

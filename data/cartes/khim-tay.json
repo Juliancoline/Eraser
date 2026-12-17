@@ -15,7 +15,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : à sa mort, invoquez 1 jeton Araignée sur sa case.",
-    "description_image": "Un cavalier humain en armure de cuir noir clouté d'argent, juché sur une araignée géante aux longues pattes velues, lance basse. L'araignée avance au pas sur une pente rocheuse, des fils de soie accrochés à ses pattes. Derrière, une forêt de troncs morts drapés de toiles. Reflets argentés sur les huit yeux de la monture.",
+    "description_image": "Un cavalier humain en cuir noir clouté, juché sur une araignée géante aux longues pattes velues, lance basse, charge à travers une forêt de troncs morts drapés de toiles. Des fils de soie flottent derrière eux. Reflets froids sur les huit yeux de la monture.",
     "types": [
       "Humain",
       "Chevalier"
@@ -43,8 +43,8 @@
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : à sa mort, sa case devient cendrée.",
-    "description_image": "Un soldat humain en armure de plates noircie, épée longue au poing et bouclier rond fendu, campé au milieu d'un champ de bataille couvert de cendres. Des flocons gris tombent lentement et son manteau s'effrite en poussière noire à ses pieds. Ciel bas et voilé. Braises violacées qui couvent sous la cendre autour de lui.",
+    "effet": "Passif : à sa mort, invoquez 1 jeton Tombe.",
+    "description_image": "Un soldat humain à l'armure de plates noircie, épée longue au poing et bouclier fendu, tient sa place sur un champ de bataille couvert de cendres. À ses pieds, la terre grise se creuse déjà en forme de tombe. Flocons de cendre qui tombent lentement, braises qui couvent dessous.",
     "types": [
       "Humain",
       "Guerrier"
@@ -73,7 +73,7 @@
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Passif : Rayon X.",
-    "description_image": "Un archer humain du Val'Helm, capuche sombre et manteau long, bandant un arc noir de corne. Sa flèche luit d'une lumière pâle qui traverse en ligne droite la silhouette fantomatique d'un soldat placé devant lui. Vallée brumeuse aux falaises escarpées. Éclat argenté et froid de la flèche, comme un regard qui voit à travers tout.",
+    "description_image": "Un archer humain du Val'Helm, capuche sombre et manteau long, bande un arc noir de corne. Sa flèche pâle file en ligne droite et traverse sans s'arrêter la silhouette d'un soldat placé devant sa cible. Vallée brumeuse aux falaises escarpées. Éclat glacé de la flèche.",
     "types": [
       "Humain",
       "Archée"
@@ -102,9 +102,9 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : Voyance.\nActif : défaussez 1 carte pour piocher 1 carte.",
-    "description_image": "Un vieil oracle humain en robe violette brodée d'yeux d'argent, les paupières cousues, tenant une sphère de cristal où tourbillonnent des cartes et des silhouettes. Il se tient au sommet d'un escalier de marbre noir de l'Empire. Une lueur argentée émane de la sphère et éclaire son visage par en dessous.",
+    "description_image": "Un oracle naä dry voûté sous une robe à capuche brodée d'yeux, crâne à demi décharné, tient entre ses doigts osseux une carte qu'il laisse tomber en cendre pendant qu'une autre monte vers lui. Il tire en biais un trait de brume spectrale. Escalier de marbre noir de l'Empire, lueur du regard sur ses pommettes.",
     "types": [
-      "Humain",
+      "Naä Dry",
       "Mage"
     ],
     "archetype": "Mage",
@@ -131,7 +131,7 @@
     "deplacement": 0,
     "portee": 0,
     "effet": "Passif : Ancré.\nPassif : occupe 2 cases en largeur.\nPassif : vos pions tirent à travers ce pion, et leur attaque inflige alors +2 dégâts.",
-    "description_image": "Un haut mur de voiles noirs tendus entre deux poteaux d'ébène, large et immobile, ancré dans le sol par des chaînes. Les voiles ondulent comme de la fumée, et des traits lumineux les traversent de part en part depuis l'arrière, renforcés au passage. Lande sombre. Filets argentés le long des lignes de tir qui percent le tissu.",
+    "description_image": "Un haut mur de voiles noirs tendus entre deux poteaux d'ébène, large et immobile, ancré au sol par de lourdes chaînes. Les voiles ondulent comme de la fumée, et des traits venus de l'arrière les traversent en gagnant de l'éclat. Lande sombre et ventée. Filets argentés le long des lignes de tir.",
     "types": [
       "Pion bâtiment",
       "Muraille"
@@ -160,7 +160,7 @@
     "deplacement": 0,
     "portee": "2-8 H V D",
     "effet": "Passif : Ancré, Rayon X, Double attaque.",
-    "description_image": "Une haute tour de guet en pierre noire, étroite et fissurée, couronnée d'une plateforme où se tient un tireur encapuchonné. Une nuée de corbeaux tourne autour du sommet et deux traits partent coup sur coup vers le lointain. Ciel crépusculaire violet. Yeux des corbeaux qui brillent d'un argent pâle.",
+    "description_image": "Une haute tour de guet en pierre noire, étroite et fissurée, couronnée d'une plateforme où veille une silhouette encapuchonnée. Une nuée de corbeaux tourne autour du sommet et deux traits partent coup sur coup vers le lointain, à travers tout. Ciel crépusculaire, yeux des corbeaux qui brillent d'argent.",
     "types": [
       "Pion bâtiment",
       "Tour"
@@ -188,8 +188,8 @@
     "pv": 3,
     "deplacement": "1 D",
     "portee": "4 D",
-    "effet": "Actif : invoquez 1 jeton Araignée sur votre zone de déploiement.\nActif : un jeton Araignée allié gagne Hâte.",
-    "description_image": "Un mage humain émacié en robe noire effrangée, capuche relevée, tenant un bâton de bois mort tordu. À ses pieds, une araignée noire sort d'un cercle de runes violettes tracé dans la terre. Cimetière brumeux aux pierres penchées. Lueur violette qui monte du cercle et éclaire ses mains osseuses.",
+    "effet": "Actif : invoquez 1 jeton Araignée sur votre zone de déploiement.",
+    "description_image": "Un mage humain émacié en robe noire effrangée, capuche relevée, tend un bâton de bois mort vers un cercle de runes tracé dans la terre, d'où sort une araignée noire de la taille d'un chien. Cimetière brumeux aux pierres penchées. Lueur qui monte du cercle et éclaire ses mains osseuses.",
     "types": [
       "Humain",
       "Mage"
@@ -218,7 +218,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : quand ce pion élimine un pion ou Empereur, invoquez 1 jeton Tombe sur la case de sa victime.",
-    "description_image": "Un bourreau naä dry, grand et mince, peau gris pâle, longs cheveux blancs, troisième œil d'argent au front, vêtu d'une robe de cuir noir et d'un tablier sombre. Il lève une main d'où part un éclair violet ; derrière lui se dresse une pierre tombale fraîchement apparue. Place d'exécution déserte, potence en silhouette. Halo violet autour de l'œil frontal.",
+    "description_image": "Un bourreau naä dry dans une lourde armure sombre hérissée, cagoule de cuir sur un crâne décharné, hache d'exécution à l'épaule. Il tend une main griffue vers une victime lointaine, et à l'endroit où elle tombe une pierre tombale sort de terre. Place d'exécution déserte, potence en silhouette, brume fantomatique au ras du sol.",
     "types": [
       "Naä Dry",
       "Mage"
@@ -247,7 +247,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : quand ce pion élimine un pion, un bâtiment ou un Empereur, piochez 1 carte.",
-    "description_image": "Un tueur à gages humain, masque de tissu noir sur le bas du visage, manteau sombre aux nombreuses poches, une dague dans une main et un sortilège violet crépitant dans l'autre. Il se tient sur un toit d'ardoise, une bourse pendue à la ceinture. Ville endormie sous la lune. Reflet argenté sur la lame et dans ses yeux froids.",
+    "description_image": "Un tueur à gages humain, foulard noir sur le bas du visage, manteau sombre aux nombreuses poches, lance de loin un sortilège crépitant vers une cible hors du cadre ; une bourse pend à sa ceinture. Il est accroupi sur un toit d'ardoise mouillé. Ville endormie sous la lune, reflet froid dans ses yeux.",
     "types": [
       "Humain",
       "Mage"
@@ -277,7 +277,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Magnétique.",
-    "description_image": "Une dryade colossale à moitié arbre, écorce noire craquelée, branches tordues en guise de bras, visage de femme figé dans une expression de chagrin. Des racines épaisses jaillissent du sol autour d'elle et retiennent des silhouettes qui ne peuvent plus bouger. Forêt morte et brumeuse. Sève violette qui suinte de ses fissures.",
+    "description_image": "Une dryade colossale à moitié arbre, écorce noire craquelée, branches tordues en guise de bras, visage de femme figé dans le chagrin. Des racines épaisses jaillissent autour d'elle et clouent sur place des soldats qui ne peuvent plus bouger. Forêt morte et brumeuse. Sève sombre qui suinte de ses fissures.",
     "types": [
       "Dryade",
       "Colosse"
@@ -307,7 +307,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Regardez la main de votre adversaire.",
-    "description_image": "Une grande main spectrale aux doigts longs écarte un rideau de fumée noire, dévoilant une série de cartes flottantes vues de dos, en éventail, que fixe un œil géant entrouvert. Fond de ténèbres. Lumière argentée qui jaillit de l'œil et éclaire les cartes d'un coup.",
+    "description_image": "Une grande main spectrale aux doigts longs écarte un rideau de fumée noire et dévoile une main de cartes vues de dos, en éventail, que fixe un œil géant entrouvert. Fond de ténèbres. Lumière argentée qui jaillit de l'œil et frappe les cartes d'un coup.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -333,7 +333,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Votre adversaire défausse 1 carte aléatoire.",
-    "description_image": "Une main humaine qui s'efface en poussière, laissant échapper une carte vue de dos qui se dissout en volutes de fumée violette. Autour, des fragments de souvenirs s'éparpillent comme des cendres emportées par le vent. Fond sombre et vide. Teinte délavée, presque grise, là où la couleur disparaît.",
+    "description_image": "Une main qui s'efface en poussière laisse échapper une carte vue de dos, qui se défait en volutes de fumée. Autour, des fragments de souvenirs s'éparpillent comme des cendres emportées par le vent. Fond sombre et vide, couleurs délavées presque grises là où elles disparaissent.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -359,7 +359,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un pion ou Empereur allié gagne +1 portée.",
-    "description_image": "Un archer en armure sombre vise au loin tandis qu'un ruban de lumière argentée s'enroule autour de son arc et prolonge sa ligne de mire vers l'horizon. Devant lui, des repères lumineux s'allument de plus en plus loin. Plaine nocturne. Éclat froid et argenté qui file jusqu'au fond de l'image.",
+    "description_image": "Un lanceur de javelot en armure sombre, bras en arrière, vise un point très lointain ; un ruban de lumière argentée s'enroule autour de son arme et prolonge sa ligne de mire jusqu'à l'horizon, où des repères s'allument un à un. Plaine nocturne sous un ciel clair.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -385,7 +385,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Cendrez vos 5 premières rangées jusqu'au début de votre prochain tour.",
-    "description_image": "Une vaste plaine plongée dans une nuit totale : un nuage de cendre noire déferle et recouvre le sol, ne laissant deviner que des silhouettes de soldats immobiles. Au-dessus, un ciel sans étoiles. Une lune violette voilée, seule source de lumière, dessine le contour de la nuée.",
+    "description_image": "Une vaste plaine plongée dans une nuit totale : un nuage de cendre noire déferle depuis l'arrière et recouvre le sol, ne laissant deviner que des silhouettes de soldats immobiles. Ciel sans étoiles. Une lune voilée, seule source de lumière, dessine le bord de la nuée.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -411,7 +411,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Piochez 2 cartes.",
-    "description_image": "Deux cartes vues de dos s'élèvent d'un champ de blé noir sous la lune, portées par un tourbillon de graines argentées. Une faux posée contre une gerbe, au premier plan. Ciel violet profond. Lumière argentée qui fait briller les épis et les tranches des cartes.",
+    "description_image": "Deux cartes vues de dos s'élèvent d'un champ de blé noir, portées par un tourbillon de graines argentées. Une faux est posée contre une gerbe au premier plan. Nuit de pleine lune, épis et tranches des cartes qui brillent d'argent.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -437,7 +437,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Invoquez 2 jetons Araignée sur votre zone de déploiement.",
-    "description_image": "Deux araignées noires de la taille d'un chien descendent d'une immense toile tendue entre deux arbres morts, et se posent sur le sol. Les fils brillent comme de l'argent sous la lune. Sous-bois brumeux. Gouttes de rosée violacée perlant le long des fils.",
+    "description_image": "Deux araignées noires de la taille d'un chien descendent d'une immense toile tendue entre deux arbres morts et se posent sur le sol. Sous-bois brumeux. Fils qui brillent sous la lune, gouttes de rosée violacée perlant le long de la soie.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -463,7 +463,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un pion perd ses passifs et ses actifs.",
-    "description_image": "Un guerrier figé, entouré de chaînes de fumée violette qui arrachent de lui des symboles lumineux et les éteignent un à un. Son regard est vide, ses épaules affaissées. Fond sombre et nu. Les symboles arrachés passent de l'argent vif au gris éteint en s'éloignant.",
+    "description_image": "Un guerrier figé, entouré de chaînes de fumée qui arrachent de lui des symboles lumineux et les éteignent un à un. Son regard est vide, ses épaules affaissées. Fond sombre et nu. Les symboles passent de l'argent vif au gris mort en s'éloignant.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -487,7 +487,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 2 faveurs Khim Tay pour qu'un pion allié gagne Voyance jusqu'à la fin de votre prochain tour.",
-    "description_image": "Une immense bibliothèque gothique aux étagères noires qui montent jusqu'aux voûtes, chargées de grimoires scellés de chaînes. Des pages s'envolent seules et des yeux peints sur les reliures semblent s'ouvrir. Une lanterne pend au centre. Lumière argentée filtrant par un vitrail violet en forme d'œil.",
+    "description_image": "Une immense bibliothèque gothique aux étagères noires qui montent jusqu'aux voûtes, chargées de grimoires scellés de chaînes. Des pages s'envolent seules et des yeux peints sur les reliures s'entrouvrent. Une lanterne pend au centre. Lumière qui filtre par un vitrail en forme d'œil.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -511,7 +511,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 2 faveurs Khim Tay pour invoquer 1 jeton Araignée sur votre zone de déploiement.",
-    "description_image": "L'entrée d'un étroit défilé rocheux entièrement tapissé de toiles épaisses, d'où sortent des araignées noires. Des cocons pendent aux parois et les fils barrent le passage comme des rideaux. Montagnes sombres autour. Lueur violette qui monte du fond du passage.",
+    "description_image": "L'entrée d'un étroit défilé rocheux tapissé de toiles épaisses, d'où sortent des araignées noires. Des cocons pendent aux parois et les fils barrent le passage comme des rideaux. Montagnes sombres et enneigées autour. Lueur sourde qui monte du fond du passage.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -535,7 +535,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 3 faveurs Khim Tay pour invoquer 1 jeton Tombe.",
-    "description_image": "Une vaste prairie d'herbes pâles couverte de pierres tombales anciennes, sous un ciel nocturne. Des bergers encapuchonnés y mènent un troupeau fantomatique, et une tombe neuve vient d'apparaître au premier plan. Collines douces à l'horizon. Brume argentée qui flotte au ras des tombes.",
+    "description_image": "Une prairie d'herbes pâles semée de pierres tombales anciennes, où des bergers morts aux longs cheveux blancs mènent un troupeau fantomatique. Au premier plan, une tombe neuve vient de sortir de terre. Collines douces sous la nuit. Brume bleutée au ras des tombes.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -559,7 +559,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : défaussez 1 carte pour piocher 1 carte.",
-    "description_image": "Une cité de pierre grise accrochée à une falaise, aux maisons serrées et aux toits pointus, où des exilés encapuchonnés échangent des parchemins et des cartes sur une place étroite. Lanternes allumées aux fenêtres. Ciel violet de fin de jour, reflets argentés sur les ardoises mouillées.",
+    "description_image": "Une cité de pierre grise accrochée à une falaise, aux maisons serrées et aux toits pointus. Sur une place étroite, des exilés encapuchonnés échangent des parchemins et des cartes à la lueur des lanternes. Fin de jour pluvieuse, reflets sur les ardoises mouillées.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -585,7 +585,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Actif : gagnez 1 faveur Khim Tay.\nActif : un pion ou Empereur allié aléatoire gagne +1 ATK et +1 PV.",
-    "description_image": "Kal'Go, un Zal'Dry décharné à la peau grise craquelée de veines rouges, au crâne chauve hérissé de petites cornes d'os, aux yeux rouges luisants, vêtu d'une robe sombre ornée d'argent. Il lève les mains et fait naître une flamme violette qui se pose sur l'épaule d'un allié, le rendant plus fort. Temple en ruines. Reflets argentés sur ses bracelets.",
+    "description_image": "Kal'Go, un Zal'Dry à la longue robe noire brodée d'argent, lève ses mains griffues tachées de rouge ; une offrande de lumière naît entre ses doigts et file vers un allié au hasard, qui se redresse plus fort. Il sourit de sa bouche fendue. Temple sombre aux piliers fendus, éclat d'une coupe d'offrandes à ses pieds.",
     "types": [
       "Zal'Dry",
       "Mage"
@@ -614,7 +614,7 @@
     "deplacement": "1 H V",
     "portee": "3 H V D",
     "effet": "Passif : chaque fois que vous piochez 1 carte, ce pion gagne +1 ATK.\nActif : piochez 1 carte.",
-    "description_image": "Loup Le Baud, homme maigre à la barbe hirsute, manteau de fourrure de loup sur les épaules, tire une carte d'un paquet tandis qu'une aura violette grandit autour de son bras armé d'un sortilège. Il se tient dans une ruelle sombre. Ses yeux de loup brillent d'un argent pâle.",
+    "description_image": "Loup Le Baud, homme maigre à la barbe hirsute, une peau de loup jetée sur les épaules, tire une carte d'un paquet d'une main ; de l'autre, il lance un sortilège dont la force grandit à chaque carte. Ruelle sombre et étroite. Ses yeux brillent comme ceux d'un loup dans la nuit.",
     "types": [
       "Humain",
       "Occultiste"
@@ -643,7 +643,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : à sa mort, sa case est détruite.",
-    "description_image": "Amon Akar, chevalier naä dry à la peau gris pâle, longs cheveux blancs et troisième œil d'argent au front, en armure noire aux arêtes tranchantes, montant un destrier sombre. Sous les sabots, le sol se fend et s'effondre dans un gouffre. Champ de bataille dévasté. Fissures traversées d'une lueur violette.",
+    "description_image": "Amon Akar, chevalier naä dry au crâne décharné et aux longs cheveux blancs, dans une armure noire hérissée de pointes, charge à pied, lame basse, à travers un champ de bataille. Derrière lui, le sol se fend et s'effondre dans un gouffre sans fond. Brume fantomatique dans les fissures.",
     "types": [
       "Naä Dry",
       "Chevalier"
@@ -673,7 +673,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : chaque fois qu'un pion allié meurt, ce pion gagne +1 ATK.\nActif : sacrifiez un pion allié.",
-    "description_image": "Etel Lefeuvre-Lelenya, une assassine humaine aux cheveux noirs coupés court, visage mince et dur, vêtue de cuir sombre, saute par-dessus un rempart, dague levée. Derrière elle, des volutes d'âmes s'échappent de corps tombés et viennent s'enrouler autour de sa lame. Nuit sur les remparts. Lame chargée d'un éclat violet.",
+    "description_image": "Etel Lefeuvre-Lelenya, une assassine humaine aux cheveux noirs coupés court, visage mince et dur, vêtue de cuir sombre, bondit par-dessus un rempart, dague levée. Des volutes d'âmes s'échappent de corps tombés et viennent s'enrouler autour de sa lame. Nuit sur les remparts, lame qui se charge de lueur.",
     "types": [
       "Humain",
       "Assassin"
@@ -703,7 +703,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Blindé, Ancré.\nPassif : à la fin de votre tour, se soigne de 2 PV.",
-    "description_image": "Sirius Brimstone, un colosse humain au visage balafré et à la barbe grise, engoncé dans une lourde armure de plates noire et rivetée, planté sur ses pieds comme un roc, une masse énorme à la main. Ses plaies se referment sous une lueur pâle. Porte de forteresse derrière lui. Lumière argentée qui suinte des jointures de l'armure.",
+    "description_image": "Sirius Brimstone, un colosse humain au visage balafré et à la barbe grise, engoncé dans une lourde armure de plates noire et rivetée, planté comme un roc, une masse énorme à la main. Ses plaies se referment d'elles-mêmes. Pont-levis d'une forteresse derrière lui. Lumière pâle qui suinte des jointures de l'armure.",
     "types": [
       "Humain",
       "Colosse"
@@ -733,7 +733,7 @@
     "deplacement": "1 H V",
     "portee": "3 H V D",
     "effet": "Passif : Voyance.\nActif : piochez 2 cartes.",
-    "description_image": "Umis Grise, une femme aberrante à la peau grise et aux cheveux en mèches emmêlées, dont le visage porte un œil unique et immense, entouré de petites pupilles éparses. Des cartes vues de dos tournoient autour d'elle. Ruines chaotiques flottant dans le vide. Iris violet tournoyant comme un vortex.",
+    "description_image": "Umis Grise, femme aberrante à la chair grise gonflée et cousue de gros fils noirs, dont le visage n'est qu'un œil immense entouré de petites pupilles éparses. Des cartes vues de dos tournoient autour d'elle et viennent à sa main. Débris flottant dans le vide. Iris qui tourne comme un vortex.",
     "types": [
       "Aberration",
       "Occultiste"
@@ -763,7 +763,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Vos pions Araignée gagnent +2 déplacement jusqu'à la fin du tour.",
-    "description_image": "Une meute d'araignées noires court à toute vitesse sur une immense toile tendue au-dessus d'un ravin, laissant des traînées de mouvement derrière elles. Les fils vibrent sous leurs pattes. Gorge rocheuse plongée dans la brume. Fils de soie qui scintillent d'argent à chaque secousse.",
+    "description_image": "Une meute d'araignées noires court à toute vitesse sur une immense toile tendue au-dessus d'un ravin, laissant des traînées de mouvement derrière elles. Les fils vibrent sous leurs pattes. Gorge rocheuse noyée de brume. La soie scintille à chaque secousse.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -789,7 +789,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un pion ou Empereur allié gagne Double attaque et Hâte.",
-    "description_image": "Un guerrier agenouillé reçoit la bénédiction d'un prêtre Zal'Dry à la peau grise craquelée de veines rouges, au crâne chauve hérissé de petites cornes d'os, aux yeux rouges luisants, qui trace sur son front un signe rituel. Ses deux lames s'embrasent et laissent derrière lui deux traînées, comme s'il frappait déjà deux fois. Autel de pierre noire. Flammes violettes sur les lames.",
+    "description_image": "Un prêtre zal'dry en robe noire à col haut pose sa main griffue, tachée de rouge, sur le front d'un guerrier agenouillé. Les deux lames du guerrier se dédoublent en traînées, comme s'il frappait déjà deux fois. Autel de pierre noire dans une crypte basse. Flammes froides sur les lames.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -815,7 +815,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Éliminez un pion adverse.",
-    "description_image": "Une silhouette de soldat se désagrège en poussière noire, touchée par un long doigt d'ombre venu du ciel. Son arme tombe déjà au sol. Champ de bataille désert sous un ciel bas. Éclat violet au point de contact, cerné d'un halo argenté glacé.",
+    "description_image": "Un soldat se désagrège en poussière noire, touché au front par un long doigt d'ombre descendu du ciel. Son arme tombe déjà au sol. Champ de bataille désert sous un ciel bas. Éclat au point de contact, cerné d'un halo glacé.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -841,7 +841,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Détruisez un bâtiment ou un pion bâtiment adverse.",
-    "description_image": "Une tour de pierre s'effondre dans un grand nuage de poussière, frappée à sa base par une onde de force violette. Les blocs volent et les créneaux s'écroulent. Plaine nocturne autour. Éclats argentés des pierres arrachées dans la lumière de l'onde.",
+    "description_image": "Une tour de pierre ennemie s'effondre dans un grand nuage de poussière, frappée à sa base par une onde de force. Les blocs volent et les créneaux s'écroulent. Plaine nocturne autour. Éclats de pierre qui brillent dans la lumière de l'onde.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -867,7 +867,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Invoquez 4 jetons Araignée sur votre zone de déploiement.",
-    "description_image": "Un énorme cocon de soie argentée se déchire et laisse jaillir quatre araignées noires qui se répandent sur le sol. Les fils du cocon pendent encore d'une voûte rocheuse. Caverne sombre aux parois humides. Lueur violette qui baigne l'intérieur du cocon ouvert et dessine leurs silhouettes.",
+    "description_image": "Un énorme cocon de soie se déchire et laisse jaillir quatre araignées noires qui se répandent sur le sol. Les fils du cocon pendent encore d'une voûte rocheuse. Caverne humide aux parois luisantes. Lueur qui baigne l'intérieur du cocon ouvert et découpe leurs silhouettes.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -894,7 +894,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 3 faveurs Khim Tay pour invoquer 1 jeton Muraille ; vos pions attaquent par-dessus.",
-    "description_image": "Une forteresse de pierre noire aux murailles épaisses et lisses, surmontée de créneaux en pointe. Au pied du rempart, de nouveaux pans de mur sortent de terre, et des archers tirent par-dessus. Plateau désolé. Joints de pierre parcourus d'un fin trait d'argent.",
+    "description_image": "Une forteresse de pierre noire aux murailles épaisses et lisses, surmontée de créneaux en pointe. À son pied, de nouveaux pans de mur sortent de terre, et des tireurs postés derrière visent par-dessus. Plateau désolé balayé de vent. Joints de pierre parcourus d'un fin trait d'argent.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -920,7 +920,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : utilisez l'actif d'un bâtiment adverse en payant son coût.",
-    "description_image": "Une cité de tours noires et effilées, aux toits couverts de corbeaux par centaines. Une nuée s'envole vers l'horizon, vers une forteresse ennemie lointaine, comme des espions chargés d'en rapporter les secrets. Ciel crépusculaire chargé de nuages. Plumes noires aux reflets violets et argentés.",
+    "description_image": "Une cité de tours noires et effilées, aux toits couverts de corbeaux par centaines. Une nuée s'envole vers une forteresse ennemie lointaine, comme des espions partis voler ses secrets. Ciel crépusculaire chargé de nuages. Plumes noires aux reflets d'argent.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -975,7 +975,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay et 1 / 2 / 3 faveurs Renanda.\nActif : payez 2 faveurs Khim Tay pour qu'un pion ou Empereur allié gagne Rayon X ce tour.",
-    "description_image": "Une cité côtière aux dômes de pierre turquoise et aux tours noires, au croisement de routes et de canaux. Un phare au centre projette un faisceau qui traverse les murs comme s'ils étaient de verre. Mer calme au loin. Reflets turquoise et argent dans les canaux.",
+    "description_image": "Une cité côtière aux dômes de pierre turquoise et aux tours noires, au croisement de routes et de canaux. Un phare au centre projette un faisceau qui traverse les murs comme du verre. Mer calme au loin. Reflets turquoise dans les canaux.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1002,7 +1002,7 @@
     "deplacement": "1 H V",
     "portee": "3 H V D",
     "effet": "Passif : Rayon X, Camouflage, Explosif.\nPassif : ce pion a -3 portée.\nActif : ce pion gagne +1 portée.",
-    "description_image": "Dalpha, une jeune fille demi-déesse aux longs cheveux blancs flottants et aux yeux violets lumineux, vêtue d'une robe noire déchirée. Elle tend la main et une sphère d'énergie explose devant elle, en éclats qui traversent tout. Son corps est à moitié effacé dans l'air. Ruines fumantes. Éclair violet et argent au cœur de l'explosion.",
+    "description_image": "Dalpha, une jeune fille à la coupe carré au cheveux noir aux yeux violets lumineux, vêtue d'une robe noire déchirée. Elle tend la main et une sphère d'énergie explose devant elle, en éclats qui traversent tout. Son corps est à moitié effacé dans l'air. Ruines fumantes. Éclair violet et argent au cœur de l'explosion.",
     "types": [
       "Humain",
       "Demi-dieu",
@@ -1032,7 +1032,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : vos pions Araignée ont +2 ATK.\nActif : invoquez 3 jetons Araignée sur votre zone de déploiement.",
-    "description_image": "Lila, une petite fille demi-déesse aux cheveux noirs emmêlés et au teint pâle, pieds nus dans une robe grise, tient une poupée de chiffon. Autour d'elle, trois araignées géantes se penchent avec douceur, comme des gardiennes. Forêt sombre couverte de toiles. Lueur violette dans les yeux de l'enfant et des araignées.",
+    "description_image": "Lila, petite fille demi-déesse aux cheveux noirs emmêlés et au teint pâle, pieds nus dans une robe grise, serre une poupée de chiffon. Trois araignées géantes se penchent sur elle comme des gardiennes, crocs luisants. Forêt sombre couverte de toiles. Même lueur dans les yeux de l'enfant et des araignées.",
     "types": [
       "Humain",
       "Demi-dieu",
@@ -1062,7 +1062,7 @@
     "deplacement": "1 H V",
     "portee": "3 H V D",
     "effet": "Passif : coûte 1 faveur de moins par carte dans votre cimetière.\nActif : ressuscitez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière.",
-    "description_image": "Saa Vie, roi naä dry immense à la peau gris pâle, aux longs cheveux blancs et au troisième œil d'argent, couronne d'os noirs, manteau royal violet en lambeaux. Il lève un sceptre et des silhouettes sortent de tombes ouvertes autour de lui. Nécropole royale à perte de vue. Halo argenté et spectral autour des ressuscités.",
+    "description_image": "Saa Vie, roi naä dry immense, crâne décharné couronné d'os noirs, longs cheveux blancs, manteau royal en lambeaux sur une armure sombre. Il lève un sceptre et des morts sortent de tombes ouvertes autour de lui, entourés de spectres bleutés. Nécropole royale à perte de vue sous une brume épaisse.",
     "types": [
       "Naä Dry",
       "Occultiste"
@@ -1093,7 +1093,7 @@
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Passif : Camouflage.\nActif : la prochaine carte que vous jouez ce tour est gratuite.",
-    "description_image": "Sarar, une archère humaine aux cheveux tressés, cape grise de camouflage fondue dans les ombres d'un sous-bois, un arc court à la main. Elle tend de l'autre main une pièce d'argent, d'un geste de complice. On distingue à peine sa silhouette entre les troncs. Rayon de lune argenté sur son visage seul.",
+    "description_image": "Sarar, une humaine aux cheveux tressés sous une cape grise qui se fond dans les ombres d'un sous-bois, porte une sarbacane à ses lèvres. De l'autre main, elle tend une pièce d'argent d'un geste complice. On distingue à peine sa silhouette entre les troncs. Rayon de lune sur son seul visage.",
     "types": [
       "Humain",
       "Archée"
@@ -1124,7 +1124,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : à son arrivée, copie les passifs et les actifs d'un autre pion.",
-    "description_image": "Aktiss Sombr'Hol, une assassine humaine au visage couvert d'un masque de miroir poli, en cuir noir moulant, deux poignards aux mains. Elle bondit, et derrière elle se dessine le double fantomatique d'un autre guerrier dont elle vole les gestes. Salle obscure aux piliers. Reflets argentés mouvants sur le masque.",
+    "description_image": "Aktiss Sombr'Hol, une assassine (chauve) humaine au visage couvert d'un masque de miroir poli, en cuir noir moulant, deux poignards aux mains. Salle obscure aux piliers. Reflets argentés mouvants sur le masque.",
     "types": [
       "Humain",
       "Assassin"
@@ -1165,7 +1165,7 @@
     "statut": "Modifié",
     "note": "Modifié par Julian dans le tableur : l'actif de révélation d'Empereur est remplacé par la destruction de case.",
     "ambiance": "Fils de Khim Tay",
-    "description_image": "Amrar'Ga, fils de Khim Tay, dieu archer très grand et svelte, au visage serein et aux yeux d'argent sans pupille, en armure violette ornée d'yeux gravés. Il décoche une flèche lumineuse qui traverse tout et fait éclater le sol en un cratère au loin. Hauteur rocheuse dominant une plaine. Trainée argentée de la flèche."
+    "description_image": "Amrar'Ga, fils de Khim Tay, dieu d'obscurité et de mort, au visage rieur."
   },
   {
     "id": "khim-tay-verite-nue",
@@ -1183,7 +1183,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Votre adversaire révèle lequel de ses Empereurs est le vrai.",
-    "description_image": "Deux silhouettes couronnées, identiques, se tiennent côte à côte dans la pénombre ; un faisceau de lumière tombe sur l'une d'elles et fait voler en éclats le masque de l'autre, révélant un mannequin vide. Salle du trône déserte. Lumière argentée crue, presque aveuglante, sur la véritable couronne.",
+    "description_image": "Deux silhouettes couronnées identiques se tiennent côte à côte dans la pénombre ; un faisceau de lumière tombe sur l'une, et le masque de l'autre vole en éclats, révélant un mannequin vide. Salle du trône déserte. Lumière crue, presque aveuglante, sur la véritable couronne.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1209,7 +1209,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un pion ou Empereur gagne +X ATK et +X PV.",
-    "description_image": "Un œil divin immense s'ouvre dans un ciel nocturne, et un rayon violet tombe sur un guerrier qui grandit, ses muscles et son armure enflant de puissance. La terre se fend sous ses pieds. Plaine sombre. Iris de l'œil cerclé d'argent, pupille d'un noir profond.",
+    "description_image": "Un œil divin immense s'ouvre dans un ciel nocturne, et un rayon tombe sur un guerrier qui grandit, ses muscles et son armure enflant de puissance. La terre se fend sous ses pieds. Plaine sombre. Iris cerclé d'argent, pupille d'un noir profond.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1237,7 +1237,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Piochez 1 carte par pion que vous avez en jeu.",
-    "description_image": "Une éclipse totale au-dessus d'un champ de bataille : la lune noire masque le soleil et un anneau de lumière argentée borde le disque. Sous cette lumière, des cartes vues de dos descendent vers une armée rangée en ordre de bataille. Ciel violet. Couronne argentée de l'éclipse comme seule source de lumière.",
+    "description_image": "Une éclipse totale au-dessus d'un champ de bataille : la lune noire masque le soleil, bordée d'un anneau de lumière. Sous cette couronne, des cartes vues de dos descendent vers une armée rangée en ordre de bataille, une pour chaque soldat. L'anneau de l'éclipse est la seule lumière.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1267,7 +1267,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Prenez le contrôle d'un pion adverse.",
-    "description_image": "Un soldat ennemi aux yeux vidés de toute volonté, entouré de fils violets qui descendent d'une main géante invisible, comme une marionnette. Son épée se retourne vers ses propres compagnons. Champ de bataille brumeux. Fils lumineux d'un argent froid, tendus vers le haut de l'image.",
+    "description_image": "Un soldat ennemi aux yeux vides, suspendu à des fils qui descendent d'une main géante invisible, comme une marionnette. Son épée se retourne vers ses propres compagnons, qui reculent. Champ de bataille brumeux. Fils lumineux d'un argent froid, tendus vers le haut.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1295,7 +1295,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 5 faveurs Khim Tay pour cendrer vos 5 premières rangées jusqu'au début de votre prochain tour.",
-    "description_image": "Une salle de trône immense en pierre noire où flottent trois grands cœurs de cristal violet battant à l'unisson au-dessus d'un trône vide. Des nuées de cendre s'en échappent et s'étendent vers les portes. Colonnes gravées d'yeux. Pulsation violette qui illumine la cendre de reflets argentés.",
+    "description_image": "Une salle de trône immense en pierre noire où trois grands cœurs de cristal battent à l'unisson au-dessus d'un trône vide. Des nuées de cendre s'en échappent et roulent vers les portes. Colonnes gravées d'yeux. Chaque battement illumine la cendre.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1321,7 +1321,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nPassif : vos pions ressuscités gagnent +2 ATK, +2 PV et +1 déplacement à leur arrivée.",
-    "description_image": "Une crypte monumentale taillée dans une montagne noire, gardée par des statues de rois aux visages voilés. De ses portes ouvertes sortent des guerriers ressuscités, plus grands et plus forts, auréolés de cendre. Escalier de pierre usé. Lumière argentée qui coule des portes comme du clair de lune.",
+    "description_image": "Une crypte monumentale taillée dans une montagne noire, gardée par des statues de rois aux visages voilés. Par ses portes ouvertes sortent des morts en armures sombres, plus grands et plus forts que de leur vivant, auréolés de brume. Escalier de pierre usé. Lumière froide qui coule des portes.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1348,7 +1348,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Actif : ce pion gagne 1 mot-clé aléatoire.",
-    "description_image": "Âpreté, un chevalier nim'or au corps sec et noueux, peau brune tachée et cornes courtes, en armure dépareillée faite de pièces arrachées, monté sur un destrier efflanqué. Autour de lui flottent des symboles changeants qui viennent se graver dans son armure. Lande âpre et venteuse. Symboles brillant d'un violet instable.",
+    "description_image": "Entité se nourrissant de corps pour grandir. Boule chair géante et destructrice.",
     "types": [
       "Nim'Or",
       "Chevalier"
@@ -1378,7 +1378,7 @@
     "deplacement": "4 H V",
     "portee": "1 H V",
     "effet": "Passif : Vol.\nPassif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Araignée.",
-    "description_image": "Une araignée noire et élancée du Val'Helm, aux pattes fines et à l'abdomen marqué d'un dessin argenté, saute dans les airs d'une falaise à l'autre en planant sur un fil de soie. Vallée brumeuse en contrebas. Reflets violets sur sa carapace.",
+    "description_image": "Une araignée noire et élancée du Val'Helm, aux pattes fines et à l'abdomen marqué d'un dessin argenté, saute d'une falaise à l'autre en planant au bout d'un fil de soie. Vallée brumeuse en contrebas, aube grise. Reflets sur sa carapace.",
     "types": [
       "Bête",
       "Araignée"
@@ -1407,7 +1407,7 @@
     "deplacement": "1 H V",
     "portee": "4-6 H V D",
     "effet": "Passif : Rayon X.\nPassif : son attaque inflige +1 dégât par pion ou Empereur adverse qu'elle traverse.",
-    "description_image": "Une sœur sombre naä dry, peau gris pâle, longs cheveux blancs tressés, troisième œil d'argent au front, en robe de combat noire, vise avec une longue arbalète. Son carreau lumineux transperce trois silhouettes ennemies alignées, en gagnant de l'éclat à chacune. Créneaux d'un rempart. Traînée violette de plus en plus vive.",
+    "description_image": "Une sœur sombre naä dry, crâne décharné sous un tricorne, long manteau de corsaire en lambeaux, épaule un long mousquet depuis les créneaux d'un rempart. Sa balle spectrale transperce trois ennemis alignés et grossit à chacun. Nuit sans lune, traînée lumineuse de plus en plus vive.",
     "types": [
       "Naä Dry",
       "Tireur d'élite"
@@ -1436,7 +1436,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Invoquez 2 jetons Tombe.",
-    "description_image": "Un cortège funèbre de pleureuses en robes noires dépose des fleurs devant deux pierres tombales qui sortent de terre au même instant. La terre fraîche se soulève. Cimetière à flanc de colline, cyprès en silhouette. Lueur argentée qui suinte des tombes neuves.",
+    "description_image": "Un cortège de pleureuses en robes noires dépose des fleurs devant deux pierres tombales qui sortent de terre au même instant, soulevant la terre fraîche. Cimetière à flanc de colline, cyprès en silhouette. Lueur pâle qui suinte des tombes neuves.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1462,7 +1462,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : à son arrivée, son ATK et ses PV deviennent égaux au nombre de pions dans les 2 cimetières.\nPassif : Ancré.",
-    "description_image": "Huacoàlt, un colosse demi-dieu immense formé de corps entremêlés et de visages fondus, aux contours suggérés plutôt que détaillés, pieds enracinés dans un amas de tombes. Il grandit en absorbant les âmes qui montent des deux côtés du champ de bataille. Ciel lourd. Brume violette qui l'enveloppe.",
+    "description_image": "Huacoàlt, géant demi-dieu à l'allure d'homme, torse nu couvert de visages de morts qui affleurent sous sa peau, pieds enracinés dans un amas de tombes. Il aspire les âmes qui montent des deux côtés du champ de bataille et grossit à vue d'œil. Ciel lourd, brume épaisse autour de lui.",
     "types": [
       "Humain",
       "Demi-dieu",
@@ -1492,7 +1492,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Vol, Bouclier, Voyance.",
-    "description_image": "Anemos, un grand oiseau spectral aux plumes noires et aux yeux d'argent, les ailes déployées, plane au-dessus d'un champ de bataille. Une bulle protectrice translucide l'enveloppe et son regard semble percer l'avenir. Ciel venteux, nuages déchirés. Plumes bordées d'un liseré violet.",
+    "description_image": "Anemos, un grand corbeau mort vivant aux plumes noires et aux yeux vide, les ailes déployées, plane au-dessus des forêt noir.",
     "types": [
       "Bête",
       "Eclaireur"
@@ -1513,20 +1513,20 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": "X"
+      "khim_tay": 10
     },
     "cout_faveurs_texte": "",
-    "atk": "X",
-    "pv": "X",
-    "deplacement": "1 H V",
-    "portee": "3 H V D",
-    "effet": "Passif : à son arrivée, son ATK et ses PV deviennent égaux à X.",
-    "description_image": "Calamité, une créature aberrante sans forme fixe, masse sombre hérissée d'yeux et de membres qui se tordent, en train d'enfler jusqu'à couvrir le ciel. Ses contours restent flous, comme une tempête vivante. Ville en ruines à ses pieds. Éclairs violets qui zèbrent son corps.",
+    "atk": 10,
+    "pv": 10,
+    "deplacement": "4 H V D",
+    "portee": "1 H V",
+    "effet": "Passif : Bouclier.",
+    "description_image": "Calamité, une créature d'ombre aberrante sans forme fixe. Ses contours restent flous, comme une tempête vivante. Ville en ruines à ses pieds. Éclairs violets qui zèbrent son corps.",
     "types": [
-      "Aberration",
-      "Occultiste"
+      "Extérieur",
+      "Eclaireur"
     ],
-    "archetype": "Occultiste",
+    "archetype": "Eclaireur",
     "decks": [
       "Khim Tay"
     ],
@@ -1550,7 +1550,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Actif : défaussez les 2 premières cartes de votre deck.",
-    "description_image": "Un fossoyeur Zal'Dry décharné à la peau grise craquelée de veines rouges, au crâne chauve hérissé de petites cornes d'os, aux yeux rouges luisants, en haillons sombres, pelle à l'épaule, jette des parchemins scellés et des ossements dans une fosse ouverte. Une lanterne pend à sa ceinture. Cimetière du Val'Naär sous la brume. Flamme violette de la lanterne.",
+    "description_image": "Un fossoyeur zal'dry à la robe noire effilochée, pelle à l'épaule, jette sans regarder des parchemins scellés dans une fosse ouverte ; une lanterne pend à sa ceinture. Sa main griffue est tachée de terre et de rouge. Cimetière du Val'Naär sous la brume. Flamme froide de la lanterne.",
     "types": [
       "Zal' Dry",
       "Mage"
@@ -1577,7 +1577,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : cendrez 1 case.",
-    "description_image": "Une citadelle de pierre noire au fond d'une vallée encaissée, éternellement dans l'ombre, sous un ciel où l'aube ne vient jamais. Un nuage de cendre s'en échappe et retombe sur une case du terrain. Montagnes à pic qui cachent l'horizon. Lueur argentée et froide aux fenêtres.",
+    "description_image": "Une citadelle de pierre noire au fond d'une vallée encaissée, éternellement dans l'ombre, sous un ciel où l'aube ne vient jamais. Un nuage de cendre s'en échappe et retombe en une seule colonne sur le terrain. Montagnes à pic qui cachent l'horizon. Lueur froide aux fenêtres.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1603,7 +1603,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : Camouflage.\nActif : invoquez 2 jetons Tombe.",
-    "description_image": "Meaver'Sal, un dieu mage voilé, silhouette très grande et mince enveloppée d'un linceul gris, le visage invisible sous un capuchon d'ombre. Il tend les bras et deux tombes sortent de terre à ses côtés. Il se fond presque dans la brume. Cimetière sur une colline. Mains d'argent pâle seules bien visibles.",
+    "description_image": "Meaver'Sal, un dieu voilé, silhouette très grande et mince enveloppée d'un linceul gris, le visage invisible sous un capuchon d'ombre. Il ouvre les bras et deux tombes sortent de terre à ses côtés. Il se fond presque dans la brume d'un cimetière en colline. Seules ses mains pâles sont nettes.",
     "types": [
       "Dieu",
       "Mage"
@@ -1632,7 +1632,7 @@
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Passif : ce pion a +1 ATK par jeton Tombe que vous avez en jeu.",
-    "description_image": "Un archer réanimé au corps desséché et à l'armure rouillée, debout parmi des pierres tombales, bande un vieil arc. Plus il y a de tombes autour de lui, plus sa flèche s'embrase. Cimetière nocturne. Yeux et flèche brûlant d'une flamme violette.",
+    "description_image": "Un tireur humain ramené de la mort, corps desséché dans une armure rouillée, épaule une vieille arbalète au milieu de pierres tombales. Plus les tombes sont nombreuses autour de lui, plus son carreau s'embrase. Cimetière nocturne. Yeux et carreau brûlant d'une flamme froide.",
     "types": [
       "Humain",
       "Archée"
@@ -1661,7 +1661,7 @@
     "deplacement": "4 H V",
     "portee": "1 H V",
     "effet": "Passif : Vol.\nPassif : vos pions Araignée ont Double attaque.",
-    "description_image": "Une grande araignée tisseuse au corps noir lustré marqué de motifs argentés, suspendue sur une toile immense, ses pattes avant tissant un fil lumineux qui relie d'autres araignées. Forêt sombre en arrière-plan. Fils de soie qui brillent d'un violet profond.",
+    "description_image": "Une grande araignée tisseuse au corps noir lustré marqué de motifs argentés, suspendue sur une toile immense, tisse de ses pattes avant un fil lumineux qui relie d'autres araignées, prêtes à mordre deux fois. Forêt sombre en arrière-plan. Fils de soie qui brillent.",
     "types": [
       "Bête",
       "Araignée"
@@ -1690,7 +1690,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : Bouclier.\nActif : cendrez 3 cases.",
-    "description_image": "Zarenror'Rith, un dieu assassin à la peau noire comme l'encre et aux longs bras, vêtu d'un manteau de cendre, une lame courbe à chaque main. Il saute en diagonale et derrière lui trois nuages de cendre se posent sur le sol. Une bulle de protection brille autour de lui. Champ de bataille nocturne. Éclat argenté des lames.",
+    "description_image": "Zarenror'Rith, un dieu assassin à la peau noire comme l'encre et aux longs bras, dans un manteau de cendre, une lame courbe à chaque main. Il bondit par-dessus la mêlée et laisse derrière lui trois nuages de cendre posés au sol. Une bulle de protection l'entoure. Champ de bataille nocturne, éclat des lames.",
     "types": [
       "Dieu",
       "Assassin"
@@ -1719,7 +1719,7 @@
     "deplacement": "4 H V",
     "portee": "1 H V",
     "effet": "Passif : Vol.\nActif : vos pions Araignée gagnent +1 ATK.\nActif : invoquez 1 jeton Araignée sur votre zone de déploiement.",
-    "description_image": "Une araignée mère gigantesque à l'abdomen gonflé, entourée de ses œufs et de jeunes araignées qui grimpent sur elle. Elle lève ses pattes avant en un geste protecteur. Nid au fond d'une grotte couverte de toiles. Œufs translucides qui luisent d'un violet pâle.",
+    "description_image": "Une araignée mère gigantesque à l'abdomen gonflé, entourée de ses œufs et de jeunes araignées qui grimpent sur elle. Elle lève ses pattes avant d'un geste protecteur et menaçant. Nid au fond d'une grotte couverte de toiles. Œufs translucides qui luisent doucement.",
     "types": [
       "Bête",
       "Araignée"
@@ -1748,7 +1748,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Vol, Enragé, Bouclier.",
-    "description_image": "Aärakis, un guerrier valrarion à la peau bleu-gris et aux longues ailes noires membraneuses, en armure argentée, armé d'une lance de chasse, plonge en piqué, enragé, au milieu d'une bataille. Une bulle protectrice l'entoure. Ciel déchiré d'éclairs. Pointe de la lance chargée d'une lueur violette.",
+    "description_image": "Aärakis, ange noir aux grandes ailes de plumes sombres, en armure ternie, plonge en piqué au milieu d'une bataille, lance de chasse en avant, le visage tordu de rage. Une bulle protectrice l'entoure. Ciel déchiré d'éclairs. Pointe de la lance chargée de lumière.",
     "types": [
       "Valrarion",
       "Eclaireur"
@@ -1777,7 +1777,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Vol.\nPassif : à son arrivée, s'il a été ressuscité, gagne +5 ATK et +5 PV.",
-    "description_image": "Un spectre du Väal, silhouette vaporeuse et translucide aux longs doigts, vêtue de lambeaux d'ombre, qui s'élève d'un sol de tombes et prend corps en grandissant. Ses yeux sont deux points de lumière. Plaine désolée sous la brume. Contours argentés et lueur violette au cœur du spectre.",
+    "description_image": "Un spectre du Väal, silhouette vaporeuse et translucide aux longs doigts, vêtue de lambeaux d'ombre, s'élève d'un sol de tombes et prend corps en grandissant. Ses yeux sont deux points de lumière. Plaine désolée sous la brume. Contours qui vibrent, lueur au cœur du spectre.",
     "types": [
       "Extérieur",
       "Eclaireur"

@@ -6,7 +6,7 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 
 | Deck | Cartes | Traduites | À relire | Effets spéciaux |
 | --- | --- | --- | --- | --- |
-| Khim Tay | 64 | 50 | 13 | 1 |
+| Khim Tay | 64 | 52 | 11 | 1 |
 | Héra | 58 | 44 | 11 | 3 |
 | Filitus | 59 | 51 | 7 | 1 |
 | Renanda | 60 | 42 | 16 | 2 |
@@ -14,7 +14,7 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 | Récompenses | 3 | 2 | 1 | 0 |
 | Empereurs | 14 | 12 | 2 | 0 |
 | Jetons | 9 | 1 | 1 | 0 |
-| **Total** | **310** | **239** | **57** | **7** |
+| **Total** | **310** | **241** | **55** | **7** |
 
 Erreurs de vérification : 0. Textes modifiés depuis la traduction : 0.
 
@@ -39,8 +39,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 
 ### Khim Tay
 
-- **Soldat des cendres** (Commun, Pion) — « Passif : à sa mort, sa case devient cendrée. »  
-  Ciel cendré ne s'applique que dans votre moitié du plateau : interprétation retenue, si le Soldat des cendres meurt hors de votre moitié, rien ne se passe. Est-ce voulu ?
+- **Soldat des cendres** (Commun, Pion) — « Passif : à sa mort, invoquez 1 jeton Tombe. »  
+  « À sa mort, invoquez 1 jeton Tombe » : interprétation retenue, la Tombe étant un pion bâtiment et la carte ne donnant pas de lieu, elle se pose sur une case libre de vos 4 premières rangées, comme les autres Tombes (Funérailles, Meaver'Sal…), et non sur la case où le Soldat est mort. Est-ce bien cela ?
 - **Voile noire** (Commun, Pion) — « Passif : Ancré. / Passif : occupe 2 cases en largeur. / Passif : vos pions tirent à travers ce pion, et leur attaque inflige alors +2 dégâts. »  
   « Vos pions qui tirent à travers infligent +2 » : interprétation retenue : vos pions tirent par-dessus la Voile noire (comme par-dessus le jeton Muraille), et une attaque qui passe à travers elle inflige +2 dégâts (une fois par Voile traversée). Les pions adverses ne tirent pas à travers elle (sauf Rayon X). Est-ce bien cela ?
 - **Bourreau** (Commun, Pion) — « Passif : quand ce pion élimine un pion ou Empereur, invoquez 1 jeton Tombe sur la case de sa victime. »  
@@ -57,8 +57,6 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Gagne indéfiniment un mot-clé aléatoire » : parmi les 12, ou parmi ceux qu'elle n'a pas ? Interprétation retenue : le mot-clé est tiré parmi ceux qu'elle n'a pas à ce moment, et il est permanent. Selon la note de Julian, un Bouclier consommé est perdu comme tout Bouclier : il peut être tiré de nouveau. Avec les 12 mots-clés, l'actif ne peut plus être utilisé.
 - **Sœur sombre** (Commun, Pion) — « Passif : Rayon X. / Passif : son attaque inflige +1 dégât par pion ou Empereur adverse qu'elle traverse. »  
   « +1 dégât par pion ou Empereur adverse qu'elle traverse » : interprétation retenue : son attaque inflige +1 dégât par pion ou Empereur adverse que la ligne de tir traverse avant sa cible (grâce à Rayon X) ; les alliés traversés ne comptent pas. Est-ce bien cela ?
-- **Calamité** (Épique, Pion) — « Passif : à son arrivée, son ATK et ses PV deviennent égaux à X. »  
-  « Payer X faveur de Khim Tay pour gagner autant d'ATK et de PV » : interprétation retenue, X est le coût de la carte (X faveurs Khim Tay, choisi en la jouant) et le pion arrive avec X ATK et X PV, comme les autres pions X. Est-ce bien cela ?
 - **Spectre du Väal** (Commun, Pion) — « Passif : Vol. / Passif : à son arrivée, s'il a été ressuscité, gagne +5 ATK et +5 PV. »  
   « S'il a été ressuscité, gagne +5 ATK +PV » : le nombre de PV manque ; interprétation retenue, à son arrivée, s'il a été ramené par un effet « ressuscitez » (Tombe, Saa Vie), il gagne +5 ATK et +5 PV ; avec la Crypte de la Cité Éternelle en jeu, il gagne en plus ses +2 ATK, +2 PV et +1 déplacement. Est-ce bien cela ?
 
@@ -171,9 +169,6 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 
 ### Khim Tay
 
-- **Mage de la Mort** (Commun, Pion) — « Actif : invoquez 1 jeton Araignée sur votre zone de déploiement. / Actif : un jeton Araignée allié gagne Hâte. »  
-  « Donne Hâte à un jeton Araignée » : interprétation retenue, un de vos jetons Araignée au choix gagne Hâte pour toujours. Les deux actifs : un seul par tour, au choix. Est-ce bien cela ?
-  **Réponse de Julian :** Julian, 17/12/2026 : l'effet Hâte est retiré de la carte, à reporter avec la prochaine mise à jour de l'atelier (C7). Reste I3.
 - **Don de portée** (Commun, Sort) — « Un pion ou Empereur allié gagne +1 portée. »  
   « Octroie +1 de portée » : bonus permanent ? Interprétation retenue : oui, +1 case de portée jusqu'à la fin de la partie. Il ne change rien à une portée en L (Etel, Kalvan) ni à un pion sans portée (Mur) : le sort peut les viser, sans effet.
   **Réponse de Julian :** Julian, 17/12/2026 : confirmé : +1 portée définitive (C6).

@@ -106,7 +106,7 @@ describe('Khim Tay : cartes rares', () => {
     expect(stats('khim-tay-mage-des-cendres')).toMatchObject({ atk: 3, pv: 2 });
     let e = positionVide('actifs');
     const etel = poser(e, 'khim-tay-mage-des-cendres', 0, 3, 3);
-    const guerrier = poser(e, 'khim-tay-guerrier', 0, 1, 1);
+    const guerrier = poser(e, TEMOIN, 0, 1, 1); // pion sans effet à sa mort
     const araignee = poser(e, 'jeton-araignee', 0, 5, 1);
     poser(e, 'empereur', 0, 3, 0, 'vrai');
     poser(e, 'jeton-araignee', 1, 5, 6);

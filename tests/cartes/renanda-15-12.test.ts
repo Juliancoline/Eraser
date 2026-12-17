@@ -50,9 +50,9 @@ describe('Renanda : cartes du 15/12/2026', () => {
 
     let e = positionVide('actifs');
     const ocean = poserBatiment(e, 'renanda-baie-des-epices', 0, 4);
-    const nash = poser(e, 'renanda-tamponneuse', 0, 2, 1); // Nash Mur
+    const nash = poser(e, 'renanda-mecanicienne-de-bord', 0, 2, 1); // Nash Mur 1/1
     const autre = poser(e, TEMOIN, 0, 3, 1);
-    const adverse = poser(e, 'renanda-tamponneuse', 1, 2, 6);
+    const adverse = poser(e, 'renanda-mecanicienne-de-bord', 1, 2, 6);
     e.joueurs[0].dollars = 10;
     e.joueurs[0].faveurs.renanda = 1;
     refus(e, { type: 'activer', joueur: 0, source: ocean.uid });
@@ -122,7 +122,7 @@ describe('Renanda : cartes du 15/12/2026', () => {
     const q = poser(depart, 'renanda-ingenieur-en-chef', 0, 3, 1);
     expect(q).toMatchObject({ atk: 4, pv: 4 });
     expect(q.deplacement).toMatchObject({ cases: 1 });
-    const nash = poser(depart, 'renanda-tamponneuse', 0, 5, 1); // Nash Mur
+    const nash = poser(depart, 'renanda-mecanicienne-de-bord', 0, 5, 1); // Nash Mur 1/1
     const humain = poser(depart, 'renanda-chevalier', 0, 6, 1); // Humain
     const autre = poser(depart, 'jeton-araignee', 0, 7, 1); // ni Nash Mur ni Humain
     const adverse = poser(depart, 'renanda-chevalier', 1, 6, 6);

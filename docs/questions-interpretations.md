@@ -51,7 +51,7 @@ Le thème K regroupe les traductions déjà réglées ou devenues sans objet. Je
 
 ## C. Durées
 
-> **Répondu par Julian le 17/12/2026, reporté.** Règle générale adoptée : sans durée écrite, un bonus est définitif. Toutes les lectures sont confirmées, sauf : C3, Les trois cœurs d'Animenor cendrent vos 5 premières rangées, comme Terres des nuits Éternelles (traduction, texte et test changés) ; C5, Abordage vaut pour ce tour seulement (texte corrigé : « jusqu'à la fin du tour ») ; C7, Julian a retiré la Hâte du Mage de la Mort, à reporter avec la prochaine mise à jour de l'atelier. Qhaaris (I2), Mage de la Mort (I3) restent ouverts.
+> **Répondu par Julian le 17/12/2026, reporté.** Règle générale adoptée : sans durée écrite, un bonus est définitif. Toutes les lectures sont confirmées, sauf : C3, Les trois cœurs d'Animenor cendrent vos 5 premières rangées, comme Terres des nuits Éternelles (traduction, texte et test changés) ; C5, Abordage vaut pour ce tour seulement (texte corrigé : « jusqu'à la fin du tour ») ; C7, Julian a retiré la Hâte du Mage de la Mort, à reporter avec la prochaine mise à jour de l'atelier. Qhaaris (I2) reste ouvert ; Mage de la Mort (I3) est sans objet (second actif retiré, reporté le 17/12/2026 au soir).
 
 **Règle générale proposée.** Sans durée écrite, un bonus est **définitif**. « Pour le tour prochain » veut dire jusqu'à la fin de votre prochain tour. Un effet « pour ce tour » qui ne protège qu'au tour adverse (Ciel cendré) dure jusqu'au début de votre prochain tour.
 
@@ -168,7 +168,7 @@ Le thème K regroupe les traductions déjà réglées ou devenues sans objet. Je
 | --- | --- | --- |
 | I1 | Père Saltim | Un seul des deux actifs par tour. |
 | I2 | Qhaaris - L'harmonie | Un seul des deux actifs par tour. |
-| I3 | Mage de la Mort | Un seul des deux actifs par tour. |
+| I3 | Mage de la Mort | Sans objet depuis le 17/12/2026 au soir : Julian a retiré son second actif. |
 | I4 | Vasile Davorin | Un seul des deux actifs par tour. |
 | I5 | Neona Raxh | **?** Un seul des deux actifs par tour. Pour la défausse, chaque joueur choisit sa carte. Ou bien la carte défaussée est-elle aléatoire ? |
 | I6 | Umburz, Errol | L'actif s'utilise 2 fois par tour. (La question parlait encore de la limite d'un actif par tour, qui n'existe plus.) |

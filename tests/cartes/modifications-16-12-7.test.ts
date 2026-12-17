@@ -89,18 +89,13 @@ describe('Cartes nouvelles du 16/12/2026 au soir', () => {
     expect(a.motsCles).toEqual(expect.arrayContaining(['Vol', 'Enragé', 'Bouclier']));
   });
 
-  it('khim-tay-mage-de-la-mort (Mage de la Mort) : actif, un jeton Araignée allié gagne Hâte', () => {
+  it('khim-tay-mage-de-la-mort (Mage de la Mort) : un seul actif depuis le 17/12/2026 (la Hâte donnée à une Araignée est retirée)', () => {
     let e = positionVide('actifs');
     const mage = poser(e, 'khim-tay-mage-de-la-mort', 0, 3, 1);
-    const araignee = poser(e, 'jeton-araignee', 0, 5, 2);
-    poser(e, TEMOIN, 0, 6, 1);
-    poser(e, 'jeton-araignee', 1, 5, 6);
-    e = jouer(e, { type: 'activer', joueur: 0, source: mage.uid, capacite: 1 });
-    if (e.decision) {
-      expect(e.decision.options).toEqual([{ pion: araignee.uid }]);
-      e = choisir(e, option(e, { pion: araignee.uid }));
-    }
-    expect(pion(e, araignee.uid)!.motsCles).toContain('Hâte');
+    poser(e, 'jeton-araignee', 0, 5, 2);
+    expect(() => appliquer(e, { type: 'activer', joueur: 0, source: mage.uid, capacite: 1 })).toThrow();
+    e = jouer(e, { type: 'activer', joueur: 0, source: mage.uid, capacite: 0 });
+    expect(e.decision?.joueur).toBe(0); // la case de l'Araignée invoquée
   });
 
   it('universelles-chemin-de-la-victoire (Chemin de la victoire) : produit 1 / 2 / 3 PO ; vos pions infligent +3 dégâts aux pions bâtiments et au bâtiment de sa colonne', () => {
@@ -173,7 +168,7 @@ describe('Empereurs du 16/12/2026 au soir', () => {
     empereur(e, 0, 'empereur-rakrygma-le-pouvoir-et-l-impuissance', 3, 0, 'vrai');
     poser(e, 'empereur', 0, 4, 0, 'faux');
     const humain = poser(e, 'renanda-chevalier', 0, 2, 1); // Humain 2/4
-    const nash = poser(e, 'renanda-tamponneuse', 0, 5, 1); // Nash Mur 1/1
+    const nash = poser(e, 'renanda-mecanicienne-de-bord', 0, 5, 1); // Nash Mur 1/1 (Méduse de Nash)
     const bete = poser(e, 'renanda-bombe-vivante', 0, 6, 1); // Bête 1/1
     const adverse = poser(e, 'renanda-chevalier', 1, 2, 6);
     recalculer(e);
