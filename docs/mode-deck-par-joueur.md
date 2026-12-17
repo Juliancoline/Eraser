@@ -34,11 +34,11 @@ Interface (13/12/2026) : chaque joueur choisit son deck dans le salon (ou les de
 5. Deck vide : fatigue, les Empereurs perdent 1 PV au début du tour.
 6. Le nouveau sens des Prières et de Scan convient. (Les Prières ont ensuite été retirées, le 12/12/2026 au soir.)
 
-## Treize decks de départ (16 et 17/12/2026)
+## Quatorze decks de départ (16 et 17/12/2026)
 
 Demande de Julian : « Réinitialise les decks de départ, tu en feras dix. Tu rajouteras comme convenu un peu plus de bâtiments, entre 8 et 15 en fonction du build. Respecte toujours la parité entre les raretés avec une marge d'erreur si tu veux. Tu peux les faire s'affronter pour me donner des résultats. Tu feras tous tes tests avec les règles de la béta. » Il a donné neuf thèmes, numérotés de 1 à 10 sans le n° 8 : le n° 8 (forteresse et artillerie, Filitus et Renanda) est un choix de Claude, qui reprend l'ancienne Batterie de la Baie.
 
-Un onzième deck, L'Aube d'Eraserias, s'y ajoute le soir même (voir « Le onzième deck »), puis deux bicolores le 17/12/2026 (voir « Deux bicolores de plus »). Les six anciens `id` sont gardés pour les thèmes les plus proches (les comptes désignent leur deck de départ par son `id`) ; cinq sont nouveaux. Chaque deck a exactement 26 communes, 10 rares et 4 épiques (aucune marge n'a été nécessaire) et de 9 à 13 bâtiments, plus pour les decks lents (12 pour les Arbres, 13 pour la forteresse) que pour les decks agressifs (9). Composition revue après les reports de l'atelier et vérifiée le 16/12/2026 au soir (voir « Vérification des decks »). Vérifié par `tests/deck-par-joueur.test.ts`.
+Un onzième deck, L'Aube d'Eraserias, s'y ajoute le soir même (voir « Le onzième deck »), puis deux bicolores le 17/12/2026 (voir « Deux bicolores de plus ») et un deck Khim Tay Rayon X le même jour (voir « Le quatorzième deck »). Les six anciens `id` sont gardés pour les thèmes les plus proches (les comptes désignent leur deck de départ par son `id`) ; huit sont nouveaux. Chaque deck a exactement 26 communes, 10 rares et 4 épiques (aucune marge n'a été nécessaire) et de 9 à 13 bâtiments, plus pour les decks lents (12 pour les Arbres, 13 pour la forteresse) que pour les decks agressifs (9). Composition revue après les reports de l'atelier et vérifiée le 16/12/2026 au soir (voir « Vérification des decks »). Vérifié par `tests/deck-par-joueur.test.ts`.
 
 | N° | Deck | Empereur | Archétype | Pions / sorts / bâtiments | Épiques | Rares |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -55,6 +55,7 @@ Un onzième deck, L'Aube d'Eraserias, s'y ajoute le soir même (voir « Le onzi�
 | 11 | L'Aube d'Eraserias (`depart-filitus-eraserias`) | Eraserias - Créateur de monde | Gain de PV · contrôle | 20 / 9 / 11 | Filitu'Hoi, Iflöris - Reine des fleurs, Rodrygue IV - Roi des hommes, L'épée Vie | Forteresse, Belleville, Colette du bois ×2, Tehual - Messager des dieux ×2, Muraille, Trêve, Égide, L'ère de Filitus |
 | 12 | Le Pacte de chair (`depart-hera-filitus`) | L'inconnue | Sacrifices et renaissance · milieu de partie | 20 / 10 / 10 | Destruction, Zajaex'us, Ahvaïn, L'épée Vie | Framansia, SangRoyal, Portail de Morgul, Recousue ×2, Grâce - la Sacrifiée ×2, Baiser d'Héra ×2, Trêve |
 | 13 | La Brume des contrebandiers (`depart-khim-tay-renanda`) | Renanda - Reine des Profondeurs | Pioche et assassins · agressif | 19 / 12 / 9 | Neona Raxh, Rotas Qhat, Meerymah - Tueuse de dieu, Butin de guerre | Cité turquoise ×2, Sieg Korvin ×2, Zam Man - l'Hypocrisie ×2, Loup Le Baud, Don de mort ×2, Surchauffe |
+| 14 | Les Yeux du Val'Helm (`depart-khim-tay-rayon-x`) | Naäs - Gardienne de la Lune | Rayon X · tir à distance | 24 / 7 / 9 | Dalpha - Enfant de la destruction, Amrar'Ga, Œil de Khim Tay, Vérité | Muraille noire ×2, Sirius Brimstone ×2, Kal'Go ×2, Amon Akar, Don de mort ×2, Bénédiction Zal'Dry |
 
 Choix communs :
 
@@ -144,6 +145,52 @@ Grand tournoi des treize decks (`npm run tournoi -- 6 1 --beta --styles --sans-l
 - À 72 parties par deck, l'incertitude est d'environ ± 11 points : seuls les deux bouts sont nets. La Batterie de la Baie reste au-dessus : les 15 cartes qui gagnent le plus sont toutes des cartes qu'elle seule joue (Canon 83 %, Trébuchet 79 %, Catapulte, Bélier, Hodora…), ce qui mesure le deck plus que chaque carte, et rejoint l'abus n° 3 de `docs/combos-et-abus.md` (l'artillerie qui tire de la rangée du fond). La Toile de Khim Tay reste en dessous : les 8 cartes qui gagnent le moins sont les siennes et celles de La Crypte éternelle (Tiseuse de toile 17 %, Araignée du Val'Helm 19 %, Mère pondeuse 20 %, Le passage d'Ornuk 21 %, Crypte de la Cité Éternelle 22 %…). Ses variantes du 17/12 ne faisaient pas mieux : c'est la force des cartes Araignée, à revoir par Julian, pas la liste.
 - Les deux nouveaux decks sont au milieu, sans affiche impossible : Le Pacte de chair bat Le Bosquet et La Crypte 5 fois sur 6 mais perd 6 fois sur 6 contre les Pirates ; La Brume bat L'Essaim et La Peste rouge 5 fois sur 6 et perd 5 fois sur 6 contre la Couronne, les Pirates, le Bosquet, la Garde et la Batterie.
 - Jamais jouées par l'IA dans une partie décidée : Scarification, Couvée, Pris dans la toile, Champ de mines, Abordage, Oubli, Nécromancie, Pandémie, Rouage sacré, Trêve.
+
+### Le quatorzième deck : Les Yeux du Val'Helm (17/12/2026)
+
+Demande de Julian : « tu peux rajouter un deck khim Tay rayon X, et le tester avec les autres ». Khim Tay est la divinité qui a le plus de pions à Rayon X ; le deck les réunit, avec ce qui les sert.
+
+- 14 · Les Yeux du Val'Helm (`depart-khim-tay-rayon-x`, Khim Tay, Naäs - Gardienne de la Lune ; Rayon X et tir à distance ; 24 pions, 7 sorts, 9 bâtiments ; 26 communes, 10 rares, 4 épiques). Les tireurs à Rayon X : 3 Archers du Val'Helm, 3 Sœurs sombres (+1 dégât par pion adverse traversé), 2 Tours des corbeaux (Rayon X, Double attaque, portée 2-8 H V D), 2 Tireurs d'élite universels, Amrar'Ga et Dalpha. Devant eux, 3 Voiles noires (vos pions tirent à travers, avec +2 dégâts), 2 Sirius Brimstone, Amon Akar, 3 Soldats des cendres et un Guerrier universel, et les Murailles noires. Don de portée ×2, Bénédiction Zal'Dry (Double attaque et Explosif sur un tireur), Œil de Khim Tay, Don de mort ×2 et Vérité (qui dit quel Empereur viser). Bâtiments : Bibliothèques interdites, Cités des exilés, Là où le Soleil ne se lève pas, Antiquaires (PO pour les Tireurs d'élite) et Murailles noires. Ni Catapulte ni Trébuchet : ils ont Rayon X, mais c'est l'abus n° 3 de `docs/combos-et-abus.md` et le cœur de La Batterie de la Baie.
+
+Mise au point (4 parties contre chacun des 14 decks, 56 parties par variante, graine 900000 et suivantes, règles de la Beta) :
+
+| Variante | Victoires |
+| --- | --- |
+| A · première liste, Naäs, IA prudente (« contrôle ») | 38 % |
+| B · A avec l'Empereur Khim Tay (6 PV, Voyance) | 32 % |
+| C · A avec l'IA équilibrée | 41 % |
+| D · A, 2 Gardes du corps, un Marché ambulant, Loup Le Baud et un 2e Amon Akar à la place des Kal'Go, des Tireurs d'élite et de Là où le Soleil ne se lève pas | 34 % |
+| F · A avec l'IA agressive | 32 % |
+| **G · C, un 3e Soldat des cendres et un Guerrier universel à la place des 2 Moissons** | **46 %** |
+| H · G, un Marché ambulant à la place de Là où le Soleil ne se lève pas | 45 % |
+| I · G, Amon Akar et Loup Le Baud à la place des Kal'Go | 38 % |
+
+G est retenue. Naäs (3 PV, mais Rayon X et Camouflage) fait mieux que l'Empereur Khim Tay ; le deck veut des corps bon marché devant ses tireurs (2/1 pour la plupart) plus que de la pioche.
+
+Grand tournoi des quatorze decks (`npm run tournoi -- 6 1 --beta --styles --sans-limite --rapport`, 630 parties, 91 duels et 14 miroirs à 6 parties, règles de la Beta, chaque deck dans son style, parties jusqu'au bout ; `docs/simulations-decks.md`) :
+
+| Rang | Deck | Victoires | V - D | Tournoi des treize (546 parties) |
+| --- | --- | --- | --- | --- |
+| 1 | La Batterie de la Baie | 73 % | 57 - 21 | 76 % |
+| 2 | Les Pirates de la Baie | 68 % | 53 - 25 | 68 % |
+| 3 | La Garde des Hommes | 65 % | 51 - 27 | 69 % |
+| 4 | L'Essaim de la nuit | 64 % | 50 - 28 | 58 % |
+| 4 | L'Aube d'Eraserias | 64 % | 50 - 28 | 46 % |
+| 6 | La Couronne d'épines | 60 % | 47 - 31 | 57 % |
+| 7 | Le Bosquet sacré | 55 % | 43 - 35 | 56 % |
+| 8 | L'Atelier Desäng | 50 % | 39 - 39 | 46 % |
+| 9 | Les Yeux du Val'Helm | 40 % | 31 - 47 | (nouveau) |
+| 10 | La Peste rouge | 38 % | 30 - 48 | 39 % |
+| 10 | Le Pacte de chair | 38 % | 30 - 48 | 43 % |
+| 12 | La Brume des contrebandiers | 37 % | 29 - 49 | 42 % |
+| 13 | La Crypte éternelle | 31 % | 24 - 54 | 35 % |
+| 14 | La Toile de Khim Tay | 15 % | 12 - 66 | 15 % |
+
+- Aucune partie bloquée ; toutes finissent par l'élimination du vrai Empereur, la plus longue en 72 tours de joueur (18,2 en moyenne par joueur). Premier joueur 53 %, second 47 % (miroirs : 54 / 46).
+- À 78 parties par deck, l'incertitude est d'environ ± 11 points : L'Aube d'Eraserias (46 puis 64 %) et L'Essaim de la nuit (58 puis 64 %) bougent dans cette marge, avec d'autres parties tirées.
+- Les Yeux du Val'Helm, 9e, est le meilleur deck Khim Tay seul (La Crypte 31 %, La Toile 15 %). Il bat La Toile, La Crypte et Le Pacte de chair 4 fois sur 6, fait jeu égal avec Le Bosquet, La Batterie de la Baie (un des trois decks qui ne perdent pas contre elle, avec les Pirates et L'Essaim de la nuit) et La Peste rouge, mais perd 6 fois sur 6 contre La Couronne d'épines et 5 fois sur 6 contre L'Aube d'Eraserias et La Brume des contrebandiers : les decks qui foncent sur Naäs (3 PV) ou qui encaissent beaucoup de PV le prennent de vitesse.
+- Vérité n'a jamais été jouée par l'IA dans une partie décidée : l'IA des simulations ne sait pas qu'un Empereur révélé vaut d'être visé. Avec de vrais joueurs, elle dira quel Empereur viser à travers les lignes.
+- Les 15 cartes qui gagnent le plus sont encore celles de La Batterie de la Baie (et Za'Lelelele) ; les 15 qui gagnent le moins sont presque toutes des cartes Khim Tay de La Toile, de La Crypte et de La Brume, plus deux épiques Renanda de La Brume (Neona Raxh, Rotas Qhat). Aucune carte des Yeux du Val'Helm n'est dans l'une ou l'autre liste.
 
 ### Vérification des decks (16/12/2026 au soir)
 

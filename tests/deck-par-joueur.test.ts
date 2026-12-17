@@ -332,17 +332,17 @@ describe('Decks construits', () => {
   });
 });
 
-// Les treize decks de départ (data/decks-depart.json, refaits le 16/12/2026 : dix decks, 8 à 15 bâtiments selon le
-// deck ; un onzième, L'Aube d'Eraserias, le soir même ; deux bicolores de plus le 17/12/2026), que Julian ajuste dans l'atelier, et la liste des cartes à revoir pour ce mode (data/mode-deck-a-revoir.json).
+// Les quatorze decks de départ (data/decks-depart.json, refaits le 16/12/2026 : dix decks, 8 à 15 bâtiments selon le
+// deck ; un onzième, L'Aube d'Eraserias, le soir même ; deux bicolores de plus le 17/12/2026, puis un deck Khim Tay Rayon X), que Julian ajuste dans l'atelier, et la liste des cartes à revoir pour ce mode (data/mode-deck-a-revoir.json).
 describe('decks de départ et cartes à revoir', () => {
   const lire = (chemin: string) => JSON.parse(readFileSync(new URL(`../${chemin}`, import.meta.url), 'utf8'));
   const decks = (lire('data/decks-depart.json') as { decks: { id: string; nom: string; divinite: DeckConstruit['divinite']; cartes: { id: string; n: number }[] }[] }).decks;
   const construit = (d: (typeof decks)[number]): DeckConstruit => ({ divinite: d.divinite, cartes: d.cartes.flatMap((c) => fois(c.n, c.id)) });
 
-  it('treize decks aux noms et aux ids distincts, au moins un d\'une seule divinité pour chacune', () => {
-    expect(decks).toHaveLength(13);
-    expect(new Set(decks.map((d) => d.id)).size).toBe(13);
-    expect(new Set(decks.map((d) => d.nom)).size).toBe(13);
+  it('quatorze decks aux noms et aux ids distincts, au moins un d\'une seule divinité pour chacune', () => {
+    expect(decks).toHaveLength(14);
+    expect(new Set(decks.map((d) => d.id)).size).toBe(14);
+    expect(new Set(decks.map((d) => d.nom)).size).toBe(14);
     const divinitesDu = (d: (typeof decks)[number]) => new Set(d.cartes.flatMap((c) => Object.keys(MODELES.get(c.id)!.coutFaveurs)));
     const seules = decks.filter((d) => divinitesDu(d).size === 1).map((d) => [...divinitesDu(d)][0]);
     expect(new Set(seules)).toEqual(new Set(['khim_tay', 'hera', 'filitus', 'renanda']));
@@ -362,7 +362,7 @@ describe('decks de départ et cartes à revoir', () => {
     expect(nombre('Bâtiment')).toBeLessThanOrEqual(15);
   });
 
-  it('offerts, les treize decks ont la même composition : 26 communes, 10 rares, 4 épiques (demandes de Julian du 15 et du 16/12/2026)', () => {
+  it('offerts, les quatorze decks ont la même composition : 26 communes, 10 rares, 4 épiques (demandes de Julian du 15 et du 16/12/2026)', () => {
     for (const d of decks) {
       const rarete: Record<string, number> = {};
       for (const c of d.cartes) rarete[MODELES.get(c.id)!.rarete] = (rarete[MODELES.get(c.id)!.rarete] ?? 0) + c.n;

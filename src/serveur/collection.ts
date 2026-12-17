@@ -62,7 +62,7 @@ export class Collections {
     return r.obtenues;
   }
 
-  /** Premier choix du joueur : un des treize decks de départ, dont il reçoit toutes les cartes. Une seule fois par compte. */
+  /** Premier choix du joueur : un des quatorze decks de départ, dont il reçoit toutes les cartes. Une seule fois par compte. */
   async choisirDepart(compteId: number, idDeck: unknown): Promise<CollectionVue> {
     const deck = DECKS_DEPART.find((d) => d.id === idDeck);
     if (!deck) throw new ErreurAcces(400, 'Deck de départ inconnu.');

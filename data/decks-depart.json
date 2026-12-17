@@ -1,5 +1,5 @@
 {
-  "_lisezmoi": "Treize decks de départ (le onzième ajouté le 16/12/2026 au soir, revus le 17/12/2026, le douzième et le treizième ajoutés le 17/12/2026), offerts aux joueurs (un au choix à la création du compte). Refaits le 16/12/2026 à la demande de Julian (dix decks, un thème chacun, 8 à 15 bâtiments selon le deck, la même composition pour tous puisqu'ils sont offerts) : chacun de 40 cartes, 26 communes, 10 rares et 4 épiques, rangés dans l'ordre de Julian (le n° 8 est un choix de Claude). Chaque deck : id (les six anciens sont gardés pour les thèmes proches, les comptes s'y réfèrent), nom, divinité (dos des cartes), Empereur (une carte de data/cartes/empereurs.json), archétype, description, plan de jeu, et ses cartes (id du modèle, nombre d'exemplaires). Julian les ajuste dans l'atelier (onglet « Decks de départ ») ; Claude reporte ses changements ici avec outils/atelier/appliquer.ts --decks. Vérifiés par tests/deck-par-joueur.test.ts.",
+  "_lisezmoi": "Quatorze decks de départ (le onzième ajouté le 16/12/2026 au soir, revus le 17/12/2026, le douzième, le treizième et le quatorzième ajoutés le 17/12/2026), offerts aux joueurs (un au choix à la création du compte). Refaits le 16/12/2026 à la demande de Julian (dix decks, un thème chacun, 8 à 15 bâtiments selon le deck, la même composition pour tous puisqu'ils sont offerts) : chacun de 40 cartes, 26 communes, 10 rares et 4 épiques, rangés dans l'ordre de Julian (le n° 8 est un choix de Claude). Chaque deck : id (les six anciens sont gardés pour les thèmes proches, les comptes s'y réfèrent), nom, divinité (dos des cartes), Empereur (une carte de data/cartes/empereurs.json), archétype, description, plan de jeu, et ses cartes (id du modèle, nombre d'exemplaires). Julian les ajuste dans l'atelier (onglet « Decks de départ ») ; Claude reporte ses changements ici avec outils/atelier/appliquer.ts --decks. Vérifiés par tests/deck-par-joueur.test.ts.",
   "empereurs_par_defaut": {
     "_note": "Empereur d'un deck qui n'en nomme pas (parties et decks d'avant les Empereurs-cartes ou d'avant le retrait de l'Empereur témoin) : celui du premier deck de départ de sa divinité au 15/12/2026, figé pour que ces parties se rejouent à l'identique.",
     "khim_tay": "empereur-dirakas-reine-des-chuchotements-mere-des-araignees",
@@ -437,6 +437,39 @@
         { "id": "khim-tay-grand-tribut", "n": 2 },
         { "id": "renanda-surchauffe", "n": 1 },
         { "id": "universelles-butin-de-guerre", "n": 1 }
+      ]
+    },
+    {
+      "id": "depart-khim-tay-rayon-x",
+      "nom": "Les Yeux du Val'Helm",
+      "divinite": "khim_tay",
+      "empereur": "empereur-naas-gardienne-de-la-lune",
+      "archetype": "Rayon X · tir à distance",
+      "description": "Khim Tay : des tireurs qui voient et frappent à travers tout. Archers du Val'Helm, Sœurs sombres, Tours des corbeaux, Tireurs d'élite, Amrar'Ga et Dalpha ont Rayon X : aucun pion ne les arrête, et la Sœur sombre frappe plus fort à chaque pion adverse traversé. Ils tirent derrière les Voiles noires, qui ajoutent +2 dégâts à chaque tir qui les traverse, et derrière les Murailles et Sirius Brimstone. Naäs, l'Empereur, a lui aussi Rayon X et Camouflage, mais seulement 3 PV : il faut le garder loin des coups.",
+      "plan": "Poser les Bibliothèques interdites, les Cités des exilés et les Antiquaires, puis les Murailles noires ; dresser une ligne de Voiles noires devant ses tireurs, tenue par Sirius Brimstone, Amon Akar, les Soldats des cendres et le Guerrier ; placer les Tours des corbeaux et les tireurs derrière, tirer à travers les pions adverses vers les Empereurs ; allonger la portée avec Don de portée, doubler un tireur avec Bénédiction Zal'Dry, le grossir avec Œil de Khim Tay ; Vérité dit quel Empereur viser, Don de mort retire le pion qui gêne.",
+      "cartes": [
+        { "id": "khim-tay-bibliotheque-interdite", "n": 2 },
+        { "id": "khim-tay-comptoir-des-augures", "n": 2 },
+        { "id": "khim-tay-la-ou-le-soleil-ne-se-leve-pas", "n": 1 },
+        { "id": "khim-tay-temple-de-khim-tay", "n": 2 },
+        { "id": "khim-tay-observatoire-de-khim-tay", "n": 2 },
+        { "id": "khim-tay-archer", "n": 3 },
+        { "id": "khim-tay-tireur-d-elite", "n": 3 },
+        { "id": "khim-tay-tour", "n": 2 },
+        { "id": "universelles-tireur-d-elite", "n": 2 },
+        { "id": "khim-tay-mur", "n": 3 },
+        { "id": "khim-tay-guerrier", "n": 3 },
+        { "id": "khim-tay-colosse-de-l-oracle", "n": 2 },
+        { "id": "khim-tay-douaniere-de-naa-dry", "n": 2 },
+        { "id": "khim-tay-chevalier-des-ombres", "n": 1 },
+        { "id": "khim-tay-vigie-de-l-empire", "n": 1 },
+        { "id": "khim-tay-dalpha-enfant-de-la-destruction", "n": 1 },
+        { "id": "khim-tay-tribut", "n": 2 },
+        { "id": "khim-tay-grand-tribut", "n": 2 },
+        { "id": "khim-tay-effacement", "n": 1 },
+        { "id": "khim-tay-grand-oubli", "n": 1 },
+        { "id": "khim-tay-verite-nue", "n": 1 },
+        { "id": "universelles-mercenaire", "n": 1 }
       ]
     }
   ]
