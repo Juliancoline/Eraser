@@ -200,7 +200,7 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
   **Réponse de Julian :** Julian, 17/12/2026 : confirmé (C10).
 - **Lila - l'enfant perdue** (Épique, Pion) — « Passif : vos pions Araignée ont +2 ATK. / Actif : invoquez 3 jetons Araignée sur votre zone de déploiement. »  
   « Vos pions de type Araignée » : aucun pion n'avait ce type. Interprétation retenue : les jetons Araignée ont reçu le type Araignée (en plus de Créature), ils gagnent donc +2 ATK comme avant. L'Araignée du Val'Helm (type Bête) et le Chevaucheur d'araignée n'en profitent pas. Faut-il leur donner aussi le type Araignée ?
-  **Réponse de Julian :** Julian, 17/12/2026 : toutes vos Araignées profitent du bonus (D4) : le jeton Araignée, la Mère pondeuse, la Tiseuse de toile et l'Araignée du Val'Helm, qui ont toutes le type Araignée ; le Chevaucheur d'araignée n'a pas ce type.
+  **Réponse de Julian :** Julian, 17/12/2026 : toutes vos Araignées profitent du bonus (D4) : le jeton Araignée, la Mère pondeuse, la Tiseuse de toile et l'Araignée du Val'Helm, qui ont toutes le type Araignée ; le Chevaucheur d'araignée n'a pas ce type et reste Humain (choix de Julian).
 - **Aktiss Sombr'Hol** (Épique, Pion) — « Passif : à son arrivée, copie les passifs et les actifs d'un autre pion. »  
   « Le passif et l'actif » d'un pion qui a plusieurs passifs ou des mots-clés : les copie-t-elle tous ? Interprétation retenue : elle copie tous ses passifs (mots-clés innés compris) et son actif, de façon permanente.
   **Réponse de Julian :** elle récupère tout le texte, passif ou actif d'un pion allié ou adverse. Si le pion ciblé à plusieurs passif, alors la servitrice de Khim Tay a plusieurs passif également.

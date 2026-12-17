@@ -73,7 +73,7 @@ Le thème K regroupe les traductions déjà réglées ou devenues sans objet. Je
 
 ## D. Auras « vos pions [type] »
 
-> **Répondu par Julian le 17/12/2026, reporté.** Règle générale adoptée (D1 à D3 : cumulables). D4 : toutes les Araignées profitent de Lila ; c'était déjà le cas de la Mère pondeuse, de la Tiseuse de toile et de l'Araignée du Val'Helm, qui ont le type Araignée (le test le vérifie maintenant) ; le Chevaucheur d'araignée n'a pas ce type. D5 : seulement vos Araignées. D6 à D8 : confirmés. D9 : 5 ATK et 5 PV suffisent.
+> **Répondu par Julian le 17/12/2026, reporté.** Règle générale adoptée (D1 à D3 : cumulables). D4 : toutes les Araignées profitent de Lila ; c'était déjà le cas de la Mère pondeuse, de la Tiseuse de toile et de l'Araignée du Val'Helm, qui ont le type Araignée (le test le vérifie maintenant) ; le Chevaucheur d'araignée n'a pas ce type et reste Humain (choix de Julian). D5 : seulement vos Araignées. D6 à D8 : confirmés. D9 : 5 ATK et 5 PV suffisent.
 
 **Règle générale proposée.** L'aura touche tous vos pions de ce type, la carte elle-même comprise si elle en est, jetons compris, pas les Empereurs. Plusieurs exemplaires se cumulent.
 

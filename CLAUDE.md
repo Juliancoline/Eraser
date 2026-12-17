@@ -756,7 +756,7 @@ Réponses au thème A de `docs/questions-interpretations.md` (« qui peut être 
   - Les trois cœurs d'Animenor cendrent vos 5 premières rangées, comme Terres des nuits Éternelles (zone `premieres_rangees`, `hors_moitie`), jusqu'au début de votre prochain tour (C3, texte changé).
   - Abordage vaut pour ce tour seulement (C5, texte : « jusqu'à la fin du tour »).
   - Mage de la Mort : Julian a retiré sa Hâte dans l'atelier ; à reporter avec la prochaine mise à jour (C7).
-  - Lila : toutes vos Araignées profitent de son aura (D4) ; c'était déjà le cas de la Mère pondeuse, de la Tiseuse de toile et de l'Araignée du Val'Helm, qui ont le type Araignée ; le Chevaucheur d'araignée ne l'a pas.
+  - Lila : toutes vos Araignées profitent de son aura (D4) ; c'était déjà le cas de la Mère pondeuse, de la Tiseuse de toile et de l'Araignée du Val'Helm, qui ont le type Araignée ; le Chevaucheur d'araignée ne l'a pas et reste Humain (choix de Julian).
   - Pousse de Golem : au moins 5 ATK et 5 PV suffisent (D9). Rakrygma : « Hesh'Lir » est voulu, des pions de ce type viendront (B6). Kysös ne gagne jamais son bonus avec Eraserias (B7).
 - Qhaaris et Mage de la Mort restent « à relire » pour leurs questions I2 et I3. 57 interprétations restent à relire.
 
