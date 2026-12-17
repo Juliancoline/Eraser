@@ -1018,7 +1018,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : à son arrivée, sacrifiez votre Faux-Empereur pour que ce pion gagne +6 ATK et +6 PV.",
-    "description_image": "Zajaex'us, guerrier demi-dieu immense, torse nu couvert de tatouages rouges, grande épée à deux mains, se dresse au-dessus d'une couronne brisée tombée à ses pieds. La force qu'il en tire gonfle sa silhouette. Champ de ruines. Aura rouge et or qui l'entoure comme une flamme.",
+    "description_image": "Zajaex'us, guerrier demi-dieu immense, torse nu couvert de tatouages rouges, des fétus son greffé sur sa peau, décharné. d'une couronne brisée tombée à ses pieds.",
     "types": [
       "Demi-dieu",
       "Guerrier"
@@ -1047,7 +1047,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : vos jetons ont +X ATK, X étant le nombre de cases infectées du plateau.\nActif : retirez toutes les cases infectées du plateau ; ce pion gagne +1 ATK et +1 PV par case retirée.",
-    "description_image": "Lisvall'Ba, demi-déesse émaciée en robe de lambeaux rouges, longs cheveux couleur de rouille, peau marbrée de peste, tend les bras ; toutes les taches de peste du sol se soulèvent en spirales et viennent s'enrouler autour d'elle. Plaine souillée à perte de vue. Tourbillon de spores rouges et ocre.",
+    "description_image": "Lisvall'Ba, demi-dieu émaciée en robe de lambeaux rouges,  peau marbrée de peste, tend les bras ; toutes les taches de peste du sol se soulèvent en spirales et viennent s'enrouler autour de lui. Plaine souillée à perte de vue. Tourbillon de spores rouges et ocre.",
     "types": [
       "Demi-dieu",
       "Mage",
@@ -1078,7 +1078,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : vos pions Zal'Dry ont +2 déplacement.\nActif : invoquez 2 jetons Zal'Dry sur votre zone de déploiement.",
-    "description_image": "Za'Lelelele, morte décharnée aux longs cheveux blancs, couronnée d'os, robe à capuche en lambeaux, ouvre ses mains osseuses ; devant elle, deux Zal'Dry s'arrachent du sol et s'élancent. Champ de bataille brumeux. Regard spectral violet sous la capuche, lueur rouge autour des Zal'Dry.",
+    "description_image": "Za'Lelelele, Naa dry bossu et viel, couronnée d'os, robe à capuche en lambeaux, ouvre ses mains osseuses.",
     "types": [
       "Naä Dry",
       "Mage"
@@ -1110,7 +1110,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Rapide, Vol, Bouclier.",
-    "description_image": "Rayta, femme-bête alpha des Iondes, mi-humaine mi-louve, crinière sauvage, armure de cuir et crocs découverts, bondit très haut au-dessus de la lande, enveloppée d'un éclat de lumière protecteur. Lande rousse et rochers sous un ciel crépusculaire. Yeux ambrés, reflet doré du bouclier.",
+    "description_image": "Rayta, homme-bête alpha des Iondes, mi-humain mi-loup, crinière sauvage, armure de cuir et crocs découverts, bondit très haut au-dessus de la lande, enveloppée d'un éclat de lumière protecteur. Lande rousse et rochers sous un ciel crépusculaire. Yeux ambrés, reflet doré du bouclier.",
     "types": [
       "Humain",
       "Bête",
@@ -1336,7 +1336,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Actif : infligez 3 dégâts à un autre pion ou Empereur aléatoire, allié ou adverse.",
-    "description_image": "Rosariel, enfant maudit demi-dieu, petit garçon pâle aux cheveux blancs et aux yeux entièrement rouges, chemise de deuil déchirée, flotte à quelques pouces du sol ; des éclairs de magie rouge partent de lui au hasard, vers amis comme ennemis. Champ brumeux. Lueur instable sur son visage triste.",
+    "description_image": "Rosariel, enfant maudit demi-dieu, petite fille pâle aux cheveux blancs et aux yeux entièrement rouges, chemise de deuil déchirée et tachée de sang. Champ brumeux. Lueur instable sur son visage triste.",
     "types": [
       "Demi-dieu",
       "Mage"
@@ -1538,7 +1538,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : chaque fois que vous piochez 1 carte, gagnez 1 faveur Héra.",
-    "description_image": "Mirenred, dieu de l'opportunité, silhouette svelte drapée d'un manteau rouge à capuche, masque d'or souriant, saute par-dessus deux combattants ; des pièces de lumière rouge tombent dans sa main gantée à chaque occasion saisie. Toits d'une ville la nuit. Éclats rouges qui tourbillonnent autour de lui.",
+    "description_image": "Mirenred, déesse de l'opportunité, silhouette svelte drapée d'un manteau rouge à capuche, masque d'or souriante",
     "types": [
       "Dieu",
       "Assassin"
@@ -1618,7 +1618,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Bouclier.\nPassif : peut utiliser son actif autant de fois que vous voulez par tour.\nActif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK, puis se déplace sur une case adjacente.",
-    "description_image": "Destruction, colosse Nim'Or massif enveloppé d'un bouclier de lumière, absorbe un allié qui se dissout en braises contre sa poitrine de roche ; il grandit et fait un pas lourd en avant. Plaine calcinée. Braises qui volent, halo doré du bouclier.",
+    "description_image": "Destruction, colosse Nim'Or massif. L'on de distingue qu'on bout de la créature, qui se mélange dans le ciel.",
     "types": [
       "Nim'Or",
       "Colosse"

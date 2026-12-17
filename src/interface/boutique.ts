@@ -161,7 +161,7 @@ function sectionGains(b: BoutiqueVue): string {
     ? `<p class="meta">Chaque carte tirée a ${pct(v.foil)} de chances d'être foil, ${pct(v.full_art)} d'être full art et ${pct(v.full_art_foil)} d'être full art foil. Une carte que vous avez déjà au complet vous donne une version qui vous manque (foil, puis full art, puis full art foil).</p>`
     : '';
   return `<section class="plaque bq-gains" aria-labelledby="bq-gains-titre">
-    <h2 class="sur-titre" id="bq-gains-titre">Gagner des écus</h2>
+    <h2 class="sur-titre" id="bq-gains-titre">Gagner des ${b.monnaie.pluriel}</h2>
     <ul>${lignes.map((l) => `<li>${l}</li>`).join('')}</ul>
     <p class="bq-jour">Aujourd'hui : ${b.jour.parties} / ${g.parties_par_jour} partie${g.parties_par_jour > 1 ? 's' : ''} récompensée${b.jour.parties > 1 ? 's' : ''}${g.premiere_victoire_du_jour ? ` · première victoire du jour ${b.jour.victoire ? 'faite' : `à faire (+${g.premiere_victoire_du_jour})`}` : ''}.</p>
     ${versions}
@@ -211,7 +211,7 @@ export function ecranBoutique(): string {
   const b = maBoutique();
   const corps = !b
     ? '<p class="meta bq-vide">La boutique se charge… Si rien ne vient, revenez au menu puis réessayez.</p>'
-    : `<section class="plaque bq-solde" aria-label="Vos écus">
+    : `<section class="plaque bq-solde" aria-label="Vos ${b.monnaie.pluriel}">
         ${pieceEcu('bq-piece grande')}
         <span class="bq-solde-texte"><b>${b.ecus}</b> ${b.ecus > 1 ? b.monnaie.pluriel : b.monnaie.singulier}</span>
       </section>
@@ -220,7 +220,7 @@ export function ecranBoutique(): string {
         <h2 class="sur-titre" id="bq-a-ouvrir-titre">Vos paquets à ouvrir${b.aOuvrir.length ? ` (${b.aOuvrir.length})` : ''}</h2>
         ${b.aOuvrir.length
           ? `<ul class="bq-a-ouvrir">${pilesAOuvrir(b.aOuvrir).map((pile) => plaqueAOuvrir(pile, b)).join('')}</ul><p class="meta">Cliquez un paquet pour l'ouvrir.</p>`
-          : '<p class="meta">Aucun paquet à ouvrir. Achetez-en ci-dessous avec vos écus.</p>'}
+          : `<p class="meta">Aucun paquet à ouvrir. Achetez-en ci-dessous avec vos ${b.monnaie.pluriel}.</p>`}
       </section>
       <section class="bq-section" aria-labelledby="bq-acheter-titre">
         <h2 class="sur-titre" id="bq-acheter-titre">Acheter des paquets</h2>

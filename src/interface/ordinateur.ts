@@ -2,7 +2,7 @@
 // puis la partie, tout de suite sur le plateau. L'Ordinateur joue sur le serveur (src/serveur/ordinateur.ts) avec un
 // deck de départ tiré au hasard, ou celui que le joueur lui donne (demande de Julian du 16/12/2026 : « choisir le deck
 // que l'ordinateur va jouer pour tester des affiches » : un deck de départ ou un de ses decks, sans regarder sa
-// collection) ; la partie ne rapporte pas d'écus. Style : ecrans.css.
+// collection) ; la partie ne rapporte rien. Style : ecrans.css.
 
 import { echapper } from './carte.ts';
 import { afficheDecks, ALEATOIRE, deckPourChoix, modifierChoix, raisonChoix, selecteurDeck } from './choix-deck.ts';
@@ -57,7 +57,7 @@ export function ecranOrdinateur(): string {
       <div class="file-types" role="group" aria-labelledby="ordinateur-niveau">
         ${NIVEAUX.map((n) => `<button type="button" class="puce file-type" aria-pressed="${n === niveau}" data-action="ordinateur-niveau" data-niveau="${n}">${NOMS_NIVEAUX[n]}<span class="meta">${DESCRIPTIONS[n]}</span></button>`).join('')}
       </div>
-      <p class="meta file-regles">L'ordinateur ne voit ni votre main, ni votre deck, ni lequel de vos Empereurs est le vrai. Pas de chrono ; la partie ne rapporte pas d'écus et ne compte pas dans votre profil.</p>
+      <p class="meta file-regles">L'ordinateur ne voit ni votre main, ni votre deck, ni lequel de vos Empereurs est le vrai. Pas de chrono ; la partie ne rapporte rien et ne compte pas dans votre profil.</p>
       ${erreur ? `<p class="note erreur">${echapper(erreur)}</p>` : ''}
     </section>
     <div class="ecran-pied">${plaqueBouton('Retour', 'ordinateur-retour')}${plaqueBouton('Commencer la partie', 'ordinateur-commencer', { principal: true, desactive: !actuel || envoi })}</div>

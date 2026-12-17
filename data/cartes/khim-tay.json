@@ -585,7 +585,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Actif : gagnez 1 faveur Khim Tay.\nActif : un pion ou Empereur allié aléatoire gagne +1 ATK et +1 PV.",
-    "description_image": "Kal'Go, un Zal'Dry à la longue robe noire brodée d'argent, lève ses mains griffues tachées de rouge ; une offrande de lumière naît entre ses doigts et file vers un allié au hasard, qui se redresse plus fort. Il sourit de sa bouche fendue. Temple sombre aux piliers fendus, éclat d'une coupe d'offrandes à ses pieds.",
+    "description_image": "Kal'Go, une Zal'Dry sorcière à la longue robe noire brodée d'argent, lève ses mains griffues tachées de rouge. Temple sombre aux piliers fendus, éclat d'une coupe d'offrandes à ses pieds.",
     "types": [
       "Zal'Dry",
       "Mage"
@@ -614,7 +614,7 @@
     "deplacement": "1 H V",
     "portee": "3 H V D",
     "effet": "Passif : chaque fois que vous piochez 1 carte, ce pion gagne +1 ATK.\nActif : piochez 1 carte.",
-    "description_image": "Loup Le Baud, homme maigre à la barbe hirsute, une peau de loup jetée sur les épaules, tire une carte d'un paquet d'une main ; de l'autre, il lance un sortilège dont la force grandit à chaque carte. Ruelle sombre et étroite. Ses yeux brillent comme ceux d'un loup dans la nuit.",
+    "description_image": "Loup Le Baud, homme maigre. Ses yeux brillent comme ceux d'un loup dans la nuit.",
     "types": [
       "Humain",
       "Occultiste"
@@ -673,7 +673,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : chaque fois qu'un pion allié meurt, ce pion gagne +1 ATK.\nActif : sacrifiez un pion allié.",
-    "description_image": "Etel Lefeuvre-Lelenya, une assassine humaine aux cheveux noirs coupés court, visage mince et dur, vêtue de cuir sombre, bondit par-dessus un rempart, dague levée. Des volutes d'âmes s'échappent de corps tombés et viennent s'enrouler autour de sa lame. Nuit sur les remparts, lame qui se charge de lueur.",
+    "description_image": "Etel Lefeuvre-Lelenya, une assassine humaine aux cheveux noirs coupés court, visage mince et dur, vêtue de cuir sombre, psychopathe. Sa lame est en sang.",
     "types": [
       "Humain",
       "Assassin"
@@ -703,7 +703,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Blindé, Ancré.\nPassif : à la fin de votre tour, se soigne de 2 PV.",
-    "description_image": "Sirius Brimstone, un colosse humain au visage balafré et à la barbe grise, engoncé dans une lourde armure de plates noire et rivetée, planté comme un roc, une masse énorme à la main. Ses plaies se referment d'elles-mêmes. Pont-levis d'une forteresse derrière lui. Lumière pâle qui suinte des jointures de l'armure.",
+    "description_image": "Sirius Brimstone, un humain, paladin obscure du Val'Helm, engoncé dans une lourde armure de plates noire et rivetée, planté comme un roc, une masse énorme à la main.",
     "types": [
       "Humain",
       "Colosse"
@@ -1062,7 +1062,7 @@
     "deplacement": "1 H V",
     "portee": "3 H V D",
     "effet": "Passif : coûte 1 faveur de moins par carte dans votre cimetière.\nActif : ressuscitez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière.",
-    "description_image": "Saa Vie, roi naä dry immense, crâne décharné couronné d'os noirs, longs cheveux blancs, manteau royal en lambeaux sur une armure sombre. Il lève un sceptre et des morts sortent de tombes ouvertes autour de lui, entourés de spectres bleutés. Nécropole royale à perte de vue sous une brume épaisse.",
+    "description_image": "Saa Vie, roi naä dry immense, crâne décharné couronné d'os noirs, longs cheveux blancs, manteau royal en lambeaux sur une armure sombre. Nécropole royale à perte de vue sous une brume épaisse.",
     "types": [
       "Naä Dry",
       "Occultiste"
@@ -1093,7 +1093,7 @@
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Passif : Camouflage.\nActif : la prochaine carte que vous jouez ce tour est gratuite.",
-    "description_image": "Sarar, une humaine aux cheveux tressés sous une cape grise qui se fond dans les ombres d'un sous-bois, porte une sarbacane à ses lèvres. De l'autre main, elle tend une pièce d'argent d'un geste complice. On distingue à peine sa silhouette entre les troncs. Rayon de lune sur son seul visage.",
+    "description_image": "Sarar, un humain vieux, petit, aux cheveux court, derrière un bureau. Sur le bureau, il arme à feu est posée. Sarar est un homme puissant et riche et charismatique.",
     "types": [
       "Humain",
       "Archée"
@@ -1690,7 +1690,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : Bouclier.\nActif : cendrez 3 cases.",
-    "description_image": "Zarenror'Rith, un dieu assassin à la peau noire comme l'encre et aux longs bras, dans un manteau de cendre, une lame courbe à chaque main. Il bondit par-dessus la mêlée et laisse derrière lui trois nuages de cendre posés au sol. Une bulle de protection l'entoure. Champ de bataille nocturne, éclat des lames.",
+    "description_image": "Zarenror'Rith, un dieu à la peau noire comme l'encre et aux longs bras, dans un manteau de cendre, une lame courbe à chaque main.",
     "types": [
       "Dieu",
       "Assassin"

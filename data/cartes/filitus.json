@@ -1073,7 +1073,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Blindé, Vol.\nPassif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.",
-    "description_image": "L'Humanité, un immense navire de guerre blindé de bois et de fer, voiles vertes gonflées, vogue dans les airs au ras du champ de bataille. Des soldats descendent ses échelles de corde et se déploient tout autour de sa coque. Plaine poussiéreuse. Lumière dorée sur les plaques de fer.",
+    "description_image": "L'Humanité, un immense navire volant dans les airs. Des soldats descendent ses échelles de corde et se déploient tout autour de sa coque. Plaine poussiéreuse. Lumière dorée sur les plaques de fer.",
     "types": [
       "Pion bâtiment",
       "Véhicule",
@@ -1418,7 +1418,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Vol, Bouclier.\nPassif : les cases où ce pion entre deviennent fleuries.",
-    "description_image": "Iflöris, reine des fleurs, titan immense aux ailes de pétales, couronne de roses et robe de fleurs vivantes, file à toute vitesse au ras d'une plaine ; ses ailes couvrent le ciel et le sol se couvre de fleurs derrière elle. Printemps. Lumière dorée et traînée de pollen lumineux.",
+    "description_image": "Iflöris, reine des fleurs, titan dragon immense aux ailes de pétales, couronne de roses et robe de fleurs vivantes, file à toute vitesse au ras d'une plaine ; ses ailes couvrent le ciel et le sol se couvre de fleurs derrière elle. Printemps. Lumière dorée et traînée de pollen lumineux.",
     "types": [
       "Titan",
       "Eclaireur"

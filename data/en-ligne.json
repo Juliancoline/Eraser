@@ -4,8 +4,8 @@
     "choix_adverse": 30,
     "mulligan": 45,
     "placement": 30,
-    "tour": 90,
-    "tours_manques_abandon": 3
+    "tour": 180,
+    "tours_manques_abandon": 5
   },
   "file": {
     "delai_depart": 5,

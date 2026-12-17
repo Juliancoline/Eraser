@@ -19,6 +19,7 @@ import { chapitresLivret, REGLES_MOTS_CLES } from './livret.ts';
 import type { BlocLivret } from './livret.ts';
 import { clicCompte, ECRANS_COMPTE, ecranImpose, lienMenuCompte, oublierNote, rendreEcranCompte, soumissionCompte } from './compte.ts';
 import { maBoutique, partiesEnCours } from './ma-collection.ts';
+import { REGLES_EN_LIGNE } from '../moteur/en-ligne.ts';
 import { clicBoutique, ecranBoutique, ecusTexte, entrerBoutique } from './boutique.ts';
 import { apresRenduMesDecks, clicMesDecks, ecranMesDecks, ouvrirMesDecks, quitterMesDecks, saisieMesDecks, soumissionMesDecks } from './mes-decks.ts';
 import type { EcranCompte } from './compte.ts';
@@ -255,7 +256,7 @@ function ecranJouer(): string {
   return cadre('jouer', `<main class="ecran-contenu jouer">
     ${titreCentre('Jouer')}
     <div class="jouer-grille">
-      ${choixJouer('Trouver un adversaire', 'Une partie en ligne contre un joueur qui cherche aussi, avec un chrono de 90 secondes par tour.', plaqueBouton('Chercher un adversaire', 'ecran', { principal: true, donnees: { ecran: 'trouver' } }), 0)}
+      ${choixJouer('Trouver un adversaire', `Une partie en ligne contre un joueur qui cherche aussi, avec un chrono de ${REGLES_EN_LIGNE.chrono.tour} secondes par tour.`, plaqueBouton('Chercher un adversaire', 'ecran', { principal: true, donnees: { ecran: 'trouver' } }), 0)}
       ${choixJouer('Contre l\'ordinateur', 'Facile, Normal ou Difficile ; vous choisissez votre deck et le sien.', plaqueBouton('Jouer contre l\'ordinateur', 'ecran', { donnees: { ecran: 'ordinateur' } }), 1)}
       ${choixJouer('Avec un ami', 'Créez une partie et envoyez-lui le code ou le lien, ou entrez le code qu\'il vous a donné.', `${plaqueBouton('Créer une partie', 'creer')}${plaqueBouton('Rejoindre', 'ecran', { donnees: { ecran: 'rejoindre' } })}`, 2)}
       ${choixJouer('Seul', 'Vous jouez les deux camps, avec le bac à sable, pour essayer les cartes et leurs interactions.', plaqueBouton('Jouer seul', 'ecran', { donnees: { ecran: 'jouer-seul' } }), 3)}

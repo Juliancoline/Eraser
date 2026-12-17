@@ -1790,14 +1790,14 @@ function chercherGain(code: string, essai = 0): void {
     const g = d.gain;
     gainFin.texte = g.montant > 0
       ? `+${ecusTexte(g.montant)} : ${g.detail.map((x) => `${x.raison} ${x.montant}`).join(', ')}.`
-      : `Aucun écu pour cette partie : ${g.detail[0]?.raison ?? 'pas de gain'}.`;
+      : `Aucun gain pour cette partie : ${g.detail[0]?.raison ?? 'pas de gain'}.`;
     actualiserBoutique();
     rendre();
   }, () => { /* sans réponse, l'écran de fin ne dit rien des écus */ });
 }
 
 function gainDe(code: string): string | null {
-  if (message?.ordinateur) return 'Partie contre l\'ordinateur : elle ne rapporte pas d\'écus pour l\'instant.';
+  if (message?.ordinateur) return 'Partie contre l\'ordinateur : elle ne rapporte rien pour l\'instant.';
   if (gainFin?.code !== code) { gainFin = { code, texte: null }; chercherGain(code); }
   return gainFin.texte;
 }

@@ -610,7 +610,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : à son arrivée, invoquez 1 faux Leopold sur votre zone de déploiement, puis désignez en secret lequel des deux est le vrai.\nActif : échangez la position de ce pion et de son double.",
-    "description_image": "Leopold De Ponce, gentilhomme aventurier au sourire narquois, longue redingote à boutons dorés, rapière légère à la main, file à travers une rue portuaire. À côté de lui, son double exact, dans la même pose : impossible de dire lequel est le vrai. Petit matin. Un halo léger trouble les deux silhouettes.",
+    "description_image": "Leopold De Ponce, illusionniste au sourire narquois, longue redingote à boutons dorés, rapière légère à la main, file à travers une rue portuaire. À côté de lui, son double exact, dans la même pose : impossible de dire lequel est le vrai. Petit matin. Un halo léger trouble les deux silhouettes.",
     "types": [
       "Humain",
       "Demi-dieu",
@@ -671,7 +671,7 @@
     "deplacement": "3-3 H V",
     "portee": "1 H V D",
     "effet": "Passif : Double attaque, Rapide, Hâte.",
-    "description_image": "Sieg Korvin, moine guerrier au crâne rasé tatoué de vagues, robe de toile nouée à la taille, poings bandés. Saisi en plein enchaînement, il frappe deux fois puis bondit déjà vers l'ennemi suivant, dans des traînées de mouvement. Pont de navire sous la pluie. Les gouttes figées autour de lui brillent comme des perles.",
+    "description_image": "Sieg Korvin, samourai guerrier, robe de toile nouée à la taille, poings bandés. Saisi en plein enchaînement, il frappe deux fois puis bondit déjà vers l'ennemi suivant, dans des traînées de mouvement. Pont de navire sous la pluie. Les gouttes figées autour de lui brillent comme des perles.",
     "types": [
       "Humain",
       "Moine"
@@ -978,7 +978,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : Camouflage, Bouclier, Rapide.\nPassif : quand ce pion élimine un pion adverse, il peut se déplacer et attaquer de nouveau.",
-    "description_image": "Meerymah, assassine au visage voilé de noir, cheveux tressés de fils dorés, deux longues dagues courbes. Elle surgit d'une ombre, achève un ennemi et pivote déjà vers la cible suivante, entourée d'une aura protectrice à peine visible. Temple en ruine. Un rai de lumière froide découpe sa silhouette.",
+    "description_image": "Meerymah, assassine au visage ferme cheveux tressés de fils dorés, deux longues dagues courbes. Elle surgit d'une ombre, achève un ennemi et pivote déjà vers la cible suivante, entourée d'une aura protectrice à peine visible. Temple en ruine. Un rai de lumière froide découpe sa silhouette.",
     "types": [
       "Humain",
       "Assassin"
@@ -1007,7 +1007,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : à son arrivée, éliminez tous les autres pions.",
-    "description_image": "Désespoir, colosse Nim'Or haut comme un navire, au visage de roche sans traits. Il pose le pied sur le champ de bataille et une onde de ténèbres balaie tous les combattants autour de lui, qui s'effacent comme de la cendre. Mer déchaînée derrière lui. Ses fêlures rougeoient comme des braises.",
+    "description_image": "Désespoir, colosse Nim'Or haut comme un navire, au visage de roche sans traits. Il pose le pied sur le champ de bataille et une onde de ténèbres balaie tous les combattants autour de lui, qui s'effacent comme de la cendre. Mer déchaînée derrière lui. Ses fêlures rougeoient comme des braises. Référence à lovecraft. Cthullu.",
     "types": [
       "Nim'Or",
       "Colosse"
@@ -1037,7 +1037,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Blindé.\nPassif : chaque fois qu'un Empereur adverse se déplace, ce pion avance de 1 case vers lui.",
-    "description_image": "Rotas Qhat, géant mort-vivant Naä Dry engoncé dans une lourde armure sombre hérissée de pointes, avance lentement mais sans relâche, le regard spectral fixé sur une silhouette couronnée qui recule au loin. Plaine désolée sous la pluie. Une brume fantomatique traîne derrière chacun de ses pas.",
+    "description_image": "Rotas Qhat, Naä Dry pirate, dans une lourde armure sombre  le regard spectral fixé sur une silhouette couronnée qui recule au loin.",
     "types": [
       "Naä Dry",
       "Colosse"
@@ -1068,7 +1068,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Actif : chaque joueur défausse 1 carte de sa main.\nActif : chaque joueur pioche 1 carte.",
-    "description_image": "Neona Raxh, assassine Naä Dry au crâne décharné, longs cheveux blancs tressés, manteau de corsaire en lambeaux. D'une main elle jette au vent des cartes qui se consument, de l'autre elle en tire de nouvelles d'une sacoche, un poignard entre les dents. Cabine de navire en désordre. Des spectres bleutés tourbillonnent autour d'elle.",
+    "description_image": "Neona Raxh, Naä Dry naine au crâne décharné. Elle est entouré de bandellette pour caché qu'elle est une Naa Dry.",
     "types": [
       "Naä Dry",
       "Assassin"
@@ -1128,7 +1128,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Actif : tous vos pions avancent de 1 case et tous les pions adverses reculent de 1 case.",
-    "description_image": "Ödos, père des titans, géant barbu aux épaules couvertes d'algues et de coquillages, couronné de corail, tient un trident gigantesque. D'un coup de hampe sur le sol, il soulève une vague qui pousse ses troupes en avant et fait reculer les ennemis. Côte battue par l'océan, lumière d'orage sur l'écume.",
+    "description_image": "Ödos, père des titans, Dragon de nuage",
     "types": [
       "Titan",
       "Colosse"
