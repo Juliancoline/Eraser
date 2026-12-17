@@ -19,7 +19,7 @@ import { installerDecks, type Revoir } from './decks.ts';
 import { installerLexique } from './lexique.ts';
 import { installerPaquets } from './paquets.ts';
 import { installerEnLigne } from './en-ligne.ts';
-import { installerImages, type ConsignesImages } from './images.ts';
+import { installerImages, typesDecrits, type ConsignesImages, type TypeTrouve } from './images.ts';
 import { installerQuetes, type Base } from './quetes.ts';
 import { installerStatistiques, type CarteStat } from './statistiques.ts';
 
@@ -607,15 +607,17 @@ function majFiche(): void {
 /** Consignes communes aux images (data/images-cartes.json), lues dans cartes.json ; l'onglet « Images » les remplace par celles qu'il a enregistrées. */
 let consignesImages: ConsignesImages | null = null;
 
-/** Le prompt d'image d'une carte : style commun, format de sa nature, couleur de sa divinité, puis sa description. */
+/** Le prompt d'image d'une carte : style commun, format de sa nature, couleur de sa divinité, ce que sont ses types, puis sa description. */
 function promptComplet(c: Carte, k: ConsignesImages | null = images?.consignes() ?? consignesImages): string {
   const description = String(c.description_image ?? '').trim() || '(description à écrire)';
   if (!k) return description;
   const nature = c._jeton ? 'Jeton' : c._empereur ? 'Empereur' : c.categorie;
   const couleurs = c._jeton || c._empereur || c.deck === 'Universelles' || !(c.decks ?? []).length ? [c.deck] : c.decks;
   const couleur = couleurs.map((d) => k.couleurs[d] ? `${d} : ${k.couleurs[d]}` : '').filter(Boolean).join(' ; ');
+  const types = typesDecrits(Array.isArray(c.types) ? c.types : [], k);
+  const sesTypes = types.length ? `Ce que sont ses types (la description de la carte prime en cas de différence) :\n${types.map((t) => `- ${t.nom} : ${t.texte}`).join('\n')}` : '';
   return [`Carte « ${String(c.nom).trim()} » (${nature}${c._jeton ? '' : `, ${c.rarete}`}, ${c.deck}).`, k.style, k.formats[nature] ?? '',
-    couleur ? `Couleurs de la divinité : ${couleur}.` : '', `À montrer : ${description}`, k.a_eviter].filter(Boolean).join('\n\n');
+    couleur ? `Couleurs de la divinité : ${couleur}.` : '', sesTypes, `À montrer : ${description}`, k.a_eviter].filter(Boolean).join('\n\n');
 }
 
 function erreursDe(c: Carte): Record<string, string> {
@@ -1119,10 +1121,21 @@ async function demarrer(): Promise<void> {
       exemple: (nature, divinite, k) => {
         const genre = (c: Carte) => (c._jeton ? 'Jeton' : c._empereur ? 'Empereur' : c.categorie);
         const decrite = (x: Carte) => !!String(x.description_image ?? '').trim();
+        const typee = (x: Carte) => decrite(x) && typesDecrits(Array.isArray(x.types) ? x.types : [], k).length > 0;
         const liste = cartes.map(effective).filter((c) => genre(c) === nature);
         const siennes = liste.filter((c) => c.deck === divinite);
-        const c = siennes.find(decrite) ?? siennes[0] ?? liste.find(decrite) ?? liste[0];
+        // De préférence une carte décrite dont un type l'est aussi, pour que l'exemple montre tout le prompt.
+        const c = siennes.find(typee) ?? siennes.find(decrite) ?? siennes[0] ?? liste.find(decrite) ?? liste[0];
         return c ? { nom: c.nom, prompt: promptComplet(c, k) } : null;
+      },
+      types: (): TypeTrouve[] => {
+        const par = new Map<string, string[]>();
+        for (const c of cartes.map(effective)) for (const t of Array.isArray(c.types) ? c.types : []) {
+          const nom = String(t).trim();
+          if (nom) par.set(nom, [...(par.get(nom) ?? []), String(c.nom).trim()]);
+        }
+        // L'écriture la plus fréquente d'abord : elle donne son nom au type quand les consignes n'en ont pas.
+        return [...par].sort((a, b) => b[1].length - a[1].length).map(([nom, liste]) => ({ nom, cartes: liste }));
       },
     }, { reportees, jeu: consignesImages });
     reconstruire();

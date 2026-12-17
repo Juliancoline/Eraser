@@ -744,6 +744,11 @@ button.puce[class*="deck-"][aria-pressed="true"] {
 .grille-images .champ-image { margin-bottom: .8rem; }
 .vue-images .titre-analyse { margin-top: 1.2rem; }
 .vue-images .groupe { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
+.sous-titre-images { margin: .9rem 0 .4rem; font-family: var(--police-titre); font-size: 1rem; letter-spacing: .04em; color: var(--ui-or-clair); }
+.sous-titre-images .meta { font-family: var(--police-texte); letter-spacing: 0; }
+.ajout-type { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .2rem 0 1rem; }
+.ajout-type input { width: min(100%, 22rem); padding: .4rem .6rem; font-family: var(--police-texte); font-size: 1rem; color: var(--ui-texte); background: var(--ui-puce); border: 1px solid var(--filet-doux); border-radius: 4px; }
+.ajout-type input:focus { border-color: var(--ui-or); outline: none; }
 .exemple-prompt { max-width: 62rem; margin: .4rem 0 0; padding: .7rem .9rem; white-space: pre-wrap; font-family: var(--police-texte); font-size: .95rem; line-height: 1.45; color: var(--ui-texte); background: var(--ui-puce); border: 1px solid var(--filet-doux); border-radius: 4px; }
 
 /* Archétypes (16/12/2026) : rangée de filtres, nom de l'archétype au pied de la tuile, marque « ≠ » d'un pion hors gabarit. */

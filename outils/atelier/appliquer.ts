@@ -337,12 +337,16 @@ function ecrireImages(brut: unknown): void {
   if (modifie && reportees['paquets/style-images'] === modifie) { console.log('Style des images : déjà reporté, sauté.'); return; }
   const texte = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
   const groupe = (v: unknown, cles: string[]) => Object.fromEntries(cles.map((c) => [c, texte((v as Record<string, unknown> | undefined)?.[c])]));
-  const consignes = { style: texte(d.style), a_eviter: texte(d.a_eviter), formats: groupe(d.formats, NATURES), couleurs: groupe(d.couleurs, DIVINITES) };
-  const manquants = [['style', consignes.style], ['a_eviter', consignes.a_eviter], ...Object.entries(consignes.formats).map(([k, v]) => [`formats.${k}`, v]), ...Object.entries(consignes.couleurs).map(([k, v]) => [`couleurs.${k}`, v])]
+  // Types : un texte par type (peuple, nature, archétype), les vides sont laissés de côté ; un document d'avant les types garde ceux du jeu.
+  const chemin = `${racine}data/images-cartes.json`;
+  const ancien = JSON.parse(readFileSync(chemin, 'utf8')) as { _note?: string; types?: Record<string, string> };
+  const brutTypes = d.types && typeof d.types === 'object' ? Object.entries(d.types as Record<string, unknown>) : Object.entries(ancien.types ?? {});
+  const types = Object.fromEntries(brutTypes.map(([t, v]) => [t.trim().replace(/\s+/g, ' '), texte(v)] as const).filter(([t, v]) => t && v));
+  const typesRefuses = Object.entries(types).filter(([t, v]) => t.length > 60 || v.length > 3000).map(([t]) => `types.${t}`);
+  const consignes = { style: texte(d.style), a_eviter: texte(d.a_eviter), formats: groupe(d.formats, NATURES), couleurs: groupe(d.couleurs, DIVINITES), types };
+  const manquants = [...typesRefuses, ['style', consignes.style], ['a_eviter', consignes.a_eviter], ...Object.entries(consignes.formats).map(([k, v]) => [`formats.${k}`, v]), ...Object.entries(consignes.couleurs).map(([k, v]) => [`couleurs.${k}`, v])]
     .filter(([, v]) => !v || v.length > 3000).map(([k]) => k);
   if (manquants.length) { console.log(`Style des images refusé (texte vide ou trop long) : ${manquants.join(', ')}`); process.exitCode = 1; return; }
-  const chemin = `${racine}data/images-cartes.json`;
-  const ancien = JSON.parse(readFileSync(chemin, 'utf8')) as { _note?: string };
   writeFileSync(chemin, `${JSON.stringify({ _note: ancien._note, ...consignes }, null, 2)}\n`);
   if (texte(d.note)) console.log(`Note de Julian : ${texte(d.note)}`);
   if (modifie) reportees['paquets/style-images'] = modifie;
