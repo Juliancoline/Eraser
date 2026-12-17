@@ -11,8 +11,10 @@ import { tourAffiche } from '../moteur/derive.ts';
 import type { Deck, Modele, OptionsRegles } from '../moteur/types.ts';
 import { ajusterTextes, echapper } from './carte.ts';
 import {
-  iconeDivinite, iconeMotCle, iconeOptions, imageDeFond, installerDessins, jetonPion, logoSvg, MOTS_CLES, PARCHEMIN_CLAIR, PLATEAU, plateauSvg,
+  iconeDivinite, iconeMotCle, iconeOptions, imageDeFond, installerDessins, logoSvg, MOTS_CLES, PARCHEMIN_CLAIR, PLATEAU, plateauSvg,
 } from './dessin.ts';
+import { jetonEmpereur, jetonPion, type Cote } from './jetons.ts';
+import type { Famille } from './dessin.ts';
 import { afficheDecks, clicChoixDeck, decksSeul, selecteurDeck } from './choix-deck.ts';
 import type { ChoixDeck } from './choix-deck.ts';
 import { chapitresLivret, REGLES_MOTS_CLES } from './livret.ts';
@@ -73,8 +75,8 @@ export interface DonneesFin {
   titre: string;
   /** Phrase d'explication, déjà rédigée par main.ts. */
   texte: string;
-  /** Les Empereurs à barrer, dans l'ordre : le joueur 1 joue l'ivoire, le joueur 2 l'ébène. */
-  vaincus: ('ivoire' | 'ebene')[];
+  /** Les Empereurs à barrer, dans l'ordre, avec le côté de l'écran où chacun était (tranche blanche en bas, noire en haut). */
+  vaincus: { cote: Cote; famille: Famille }[];
   tours: number;
   pionsElimines: number;
   cartesJouees: number;
@@ -133,18 +135,18 @@ function jetonsDuFond(): string {
     if (m.deck === 'universelles' || m.recompense || pions.has(m.deck)) continue;
     if (m.categorie === 'Pion' && m.largeur === 1 && m.motsCles.length >= 1 && m.motsCles.length <= 2 && typeof m.atk === 'number' && typeof m.pv === 'number') pions.set(m.deck, m);
   }
-  const places: [number, number, 'ivoire' | 'ebene', Deck | null][] = [
-    [3, 7, 'ivoire', null], [5, 6, 'ivoire', null], [1, 6, 'ivoire', 'khim_tay'], [6, 7, 'ivoire', 'filitus'], [2, 4, 'ivoire', 'renanda'],
-    [4, 0, 'ebene', null], [1, 1, 'ebene', null], [3, 1, 'ebene', 'hera'], [6, 0, 'ebene', 'khim_tay'], [5, 3, 'ebene', 'hera'],
+  const places: [number, number, Cote, Deck | null][] = [
+    [3, 7, 'bas', null], [5, 6, 'bas', null], [1, 6, 'bas', 'khim_tay'], [6, 7, 'bas', 'filitus'], [2, 4, 'bas', 'renanda'],
+    [4, 0, 'haut', null], [1, 1, 'haut', null], [3, 1, 'haut', 'hera'], [6, 0, 'haut', 'khim_tay'], [5, 3, 'haut', 'hera'],
   ];
   const taille = PLATEAU.c * 0.9;
   const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(2)}%`;
-  jetonsFond = places.map(([i, j, camp, deck]) => {
+  jetonsFond = places.map(([i, j, cote, deck]) => {
     const m = deck ? pions.get(deck) : undefined;
     if (deck && !m) return '';
     const dessin = m
-      ? jetonPion({ camp, familles: [m.deck], atk: m.atk, pv: m.pv, motsCles: m.motsCles })
-      : jetonPion({ camp, familles: ['neutre'], atk: null, pv: null, motsCles: [], couronne: true });
+      ? jetonPion({ cote, familles: [m.deck], rarete: m.rarete, atk: m.atk, pv: m.pv })
+      : jetonEmpereur({ cote, famille: cote === 'bas' ? 'filitus' : 'renanda', atk: null, pv: null });
     const x = PLATEAU.x + i * PLATEAU.c + (PLATEAU.c - taille) / 2, y = PLATEAU.y + j * PLATEAU.c + (PLATEAU.c - taille) / 2;
     return `<span class="ecran-jeton" style="left:${pct(x, PLATEAU.largeur)};top:${pct(y, PLATEAU.hauteur)};width:${pct(taille, PLATEAU.largeur)}">${dessin}</span>`;
   }).join('');
@@ -281,7 +283,7 @@ function ecranJouerSeul(ctx: ContexteEcrans): string {
     ${titreCentre('Jouer seul')}
     <section class="plaque ecran-panneau seul-panneau">
       <p class="seul-intro">Une seule personne joue les deux camps dans la même fenêtre, pour essayer les cartes et leurs interactions. Le bac à sable est toujours actif : poser n'importe quelle carte, se donner des ressources, annuler un coup.</p>
-      ${afficheDecks([{ cle: 'seul-0', titre: 'Joueur 1 (ivoire)', choix: decksSeul()[0] }, { cle: 'seul-1', titre: 'Joueur 2 (ébène)', choix: decksSeul()[1] }], coteSeul, 'seul-cote')}
+      ${afficheDecks([{ cle: 'seul-0', titre: 'Joueur 1', choix: decksSeul()[0] }, { cle: 'seul-1', titre: 'Joueur 2', choix: decksSeul()[1] }], coteSeul, 'seul-cote')}
       ${selecteurDeck({ cle: coteSeul ? 'seul-1' : 'seul-0', actuel: decksSeul()[coteSeul] })}
       <div class="seul-actions">
         ${ctx.partieLocaleEnCours ? plaqueBouton('Reprendre la partie en cours', 'reprendre-local', { principal: true }) : ''}
@@ -390,11 +392,10 @@ function saisieCode(ev: Event, cible: HTMLInputElement): boolean {
 const CHRONOS: readonly (number | null)[] = [null, 30, 60, 90, 120];
 const libelleChrono = (s: number | null) => (s === null ? 'Sans limite' : `${s} s`);
 
-/** Disque du camp d'un joueur : ivoire pour le joueur 1, ébène pour le joueur 2 ; cercle pointillé pour un siège libre. */
-const pastilleCamp = (siege: 0 | 1, present: boolean) => `<span class="salon-camp ${present ? (siege === 0 ? 'ivoire' : 'ebene') : 'libre'}" aria-hidden="true"></span>`;
+/** Pastille du siège d'un joueur (son numéro) ; cercle pointillé pour un siège libre. */
+const pastilleCamp = (siege: 0 | 1, present: boolean) => `<span class="salon-camp ${present ? 'occupe' : 'libre'}" aria-hidden="true">${present ? siege + 1 : ''}</span>`;
 
 function ligneJoueur(d: DonneesSalon, siege: 0 | 1): string {
-  const camp = siege === 0 ? 'ivoire' : 'ébène';
   const pseudo = d.pseudos[siege];
   const nom = pseudo
     ? d.moi === siege ? `${echapper(pseudo)} <span class="salon-couleur">(vous)</span>`
@@ -408,7 +409,7 @@ function ligneJoueur(d: DonneesSalon, siege: 0 | 1): string {
   const deckHtml = !deck ? '' : deck.divinite
     ? `<span class="salon-deck deck-${deck.divinite}">${iconeDivinite(deck.divinite, undefined, undefined, 'choix-deck-sceau')}${echapper(deck.nom)}</span>`
     : `<span class="salon-deck deck-cache">${echapper(deck.nom)}</span>`;
-  return `<li class="salon-joueur">${pastilleCamp(siege, true)}<span class="salon-nom">${nom} <span class="salon-couleur">· ${camp}</span></span>${deckHtml}${etat}</li>`;
+  return `<li class="salon-joueur">${pastilleCamp(siege, true)}<span class="salon-nom">${nom}</span>${deckHtml}${etat}</li>`;
 }
 
 /** Écran « Créer une partie » : code à transmettre, joueurs présents, temps par tour, bac à sable, lancement. */
@@ -464,8 +465,8 @@ export function rendreSalon(d: DonneesSalon): string {
 // ---------------------------------------------------------------- fin de partie (maquette 19)
 
 /** Jeton d'Empereur barré d'un trait : l'Empereur vaincu. */
-function empereurBarre(camp: 'ivoire' | 'ebene'): string {
-  return `<span class="fin-empereur">${jetonPion({ camp, familles: ['neutre'], atk: null, pv: null, motsCles: [], couronne: true })}
+function empereurBarre(e: { cote: Cote; famille: Famille }): string {
+  return `<span class="fin-empereur">${jetonEmpereur({ cote: e.cote, famille: e.famille, atk: null, pv: null })}
     <svg class="fin-barre" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path class="fin-trait" d="M-3.3 3.3 L103.3 96.7" pathLength="1"/><path class="fin-reflet" d="M4.7 10 L98 91.3" pathLength="1"/></svg>
   </span>`;
 }
@@ -475,7 +476,7 @@ export function rendreFinDePartie(d: DonneesFin): string {
   installerDessins();
   const entree = dernierRendu !== 'fin';
   dernierRendu = 'fin';
-  // Les camps suivent les joueurs (joueur 1 ivoire, joueur 2 ébène) : main.ts dit quels Empereurs sont tombés.
+  // main.ts dit quels Empereurs sont tombés, et de quel côté de l'écran ils étaient.
   const empereurs = d.vaincus.map(empereurBarre).join('');
   const chiffres: [number, string][] = [[d.tours, d.tours > 1 ? 'Tours' : 'Tour'], [d.pionsElimines, d.pionsElimines > 1 ? 'Pions éliminés' : 'Pion éliminé'], [d.cartesJouees, d.cartesJouees > 1 ? 'Cartes jouées' : 'Carte jouée']];
   return `<section class="fin-partie fin-${d.issue}${d.vaincus.length > 1 ? ' fin-plusieurs' : ''}${entree ? ' entree' : ''}" aria-labelledby="fin-titre">

@@ -14,7 +14,7 @@ import { deckDeListe, diviniteDuDeck, etatDeck } from '../moteur/decks-joueur.ts
 import type { ListeDeck } from '../moteur/decks-joueur.ts';
 import type { Deck, DeckConstruit } from '../moteur/types.ts';
 import { echapper } from './carte.ts';
-import { jetonPion } from './dessin.ts';
+import { familleEmpereur, jetonEmpereur } from './jetons.ts';
 import { pileGabarit } from './gabarit-carte.ts';
 import { allerA } from './ecrans.ts';
 import { collectionChargee, manquesDepart, mesDecks, monDeck } from './ma-collection.ts';
@@ -122,7 +122,7 @@ export function selecteurDeck(o: { cle: string; actuel: ChoixDeck | null; desact
       title="${echapper(`${info}${raison ? `\n\nCe deck ne peut pas être joué : ${raison}.` : ''}`)}">
       <span class="choix-deck-dessin">${pileGabarit(divinite, '', 5)}
         ${divinite === 'neutre' ? '<span class="choix-deck-hasard" aria-hidden="true">?</span>' : ''}
-        ${m ? `<span class="choix-deck-empereur" title="${echapper(`Empereur : ${m.nom}`)}">${jetonPion({ camp: 'ivoire', familles: ['neutre'], atk: m.atk, pv: m.pv, motsCles: m.motsCles, couronne: true })}</span>` : ''}
+        ${m ? `<span class="choix-deck-empereur" title="${echapper(`Empereur : ${m.nom}`)}">${jetonEmpereur({ cote: 'bas', famille: familleEmpereur(m.deck), atk: m.atk, pv: m.pv })}</span>` : ''}
         ${o.actuel === choix ? '<span class="choix-deck-coche" aria-hidden="true">✓</span>' : ''}</span>
       <span class="choix-deck-nom">${echapper(nom)}</span>
       <span class="choix-deck-detail">${echapper(raison ? `Grisé : ${raison}` : detail)}</span>

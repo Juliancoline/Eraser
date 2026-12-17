@@ -29,7 +29,8 @@ import type { DonneesSeul, PointSeul } from './ma-collection.ts';
 import { ajusterTextes, carteHtml, dosHtml, echapper, famillesCadre, ficheModele, fichePion, texteEnrichi } from './carte.ts';
 import { animerChangements, prendreInstantane } from './animations.ts';
 import type { Instantane } from './animations.ts';
-import { iconeDivinite, iconeQuete, MARQUE_FLEUR, MARQUE_INFECTION, MARQUE_PIEGE, voileCendre, iconeRessource, imageDeFond, installerDessins, jetonBatiment, jetonPion, mesuresPlateau, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
+import { iconeDivinite, iconeQuete, MARQUE_FLEUR, MARQUE_INFECTION, MARQUE_PIEGE, voileCendre, iconeRessource, imageDeFond, installerDessins, mesuresPlateau, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
+import { ATK_BAISSE, ATK_HAUSSE, familleEmpereur, jetonBatiment, jetonEmpereur, jetonPion, nomCourt, PV_BLESSE, type Cote } from './jetons.ts';
 import { actualiserBoutique, actualiserParties, demarrerComptes, sessionPerdue } from './compte.ts';
 import { ecusTexte, toucheBoutique } from './boutique.ts';
 import { allerA, apresRenduEcran, clicEcran, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran, soumissionEcran } from './ecrans.ts';
@@ -1270,8 +1271,20 @@ function campDe(j: IdJoueur): 'moi' | 'lui' {
   return j === (session!.joueur ?? 0) ? 'moi' : 'lui';
 }
 
-/** Matière des pions d'un joueur, comme aux échecs : ivoire pour le joueur 1, ébène pour le joueur 2 (charte, section 7). */
-const matiere = (j: IdJoueur): 'ivoire' | 'ebene' => (j === 0 ? 'ivoire' : 'ebene');
+/** Côté du plateau d'un joueur, qui donne la tranche de ses jetons : blanche en bas (soi), noire en haut (charte de décembre 2026). */
+const coteDe = (j: IdJoueur): Cote => (campDe(j) === 'moi' ? 'bas' : 'haut');
+
+/** Jeton d'Empereur d'un joueur : l'écu aux couleurs de la divinité de sa carte Empereur. */
+function dessinEmpereur(v: Vue, j: IdJoueur, o: { marque?: 'vrai' | 'leurre' | null; atk?: number | string | null; pv?: number | string | null; couleurAtk?: string; couleurPv?: string } = {}): string {
+  const stats = statsEmpereur(v, j);
+  return jetonEmpereur({
+    cote: coteDe(j), famille: familleEmpereur(MODELES.get(v.construits.empereurs?.[j] ?? '')?.deck),
+    atk: o.atk === undefined ? stats.atk : o.atk, pv: o.pv === undefined ? stats.pv : o.pv, marque: o.marque ?? null, couleurAtk: o.couleurAtk, couleurPv: o.couleurPv,
+  });
+}
+
+/** Étiquette du nom d'un jeton, montrée au survol et, touche Maj maintenue, sur tous les jetons (charte de décembre 2026). */
+const etiquetteNom = (nom: string) => `<span class="nom-jeton" aria-hidden="true">${echapper(nomCourt(nom))}</span>`;
 
 /** Les ressources d'un joueur : Pièces d'Or et faveurs des quatre divinités. */
 function rendreRessources(v: Vue, j: IdJoueur): string {
@@ -1289,7 +1302,7 @@ function rendreRessources(v: Vue, j: IdJoueur): string {
  * 12/12/2026) : celles de l'adversaire en haut, les vôtres en bas.
  */
 function rendreBlocRessources(v: Vue, j: IdJoueur): string {
-  return `<section class="bloc-ressources ${campDe(j)}" data-joueur="${j}"><i class="matiere ${matiere(j)}" data-info="Ressources ${j === (session!.joueur ?? 0) && !session!.local && session!.joueur !== null ? 'à vous' : `de ${nomCamp(j).toLowerCase()}`}."></i>${rendreRessources(v, j)}</section>`;
+  return `<section class="bloc-ressources ${campDe(j)}" data-joueur="${j}"><i class="matiere ${coteDe(j) === 'bas' ? 'ivoire' : 'ebene'}" data-info="Ressources ${j === (session!.joueur ?? 0) && !session!.local && session!.joueur !== null ? 'à vous' : `de ${nomCamp(j).toLowerCase()}`}."></i>${rendreRessources(v, j)}</section>`;
 }
 
 /** Un joueur sur une ligne : nom ; pour l'adversaire, sa main ; effets en cours. Sur un écran étroit, ses ressources aussi. */
@@ -1298,7 +1311,7 @@ function rendreJoueur(v: Vue, j: IdJoueur): string {
   const actif = !v.resultat && v.joueurActif === j && v.phase !== 'placement';
   const effets = v.modificateurs.filter((m) => 'joueur' in m.cible && m.cible.joueur === j).length;
   return `<section class="portrait ${campDe(j)}${actif ? ' actif' : ''}" data-joueur="${j}">
-    <span class="identite"><i class="matiere ${matiere(j)}" data-info="${nomCamp(j)} : pions à l'intérieur ${j === 0 ? "d'ivoire" : "d'ébène"}."></i><strong>${pseudoDe(j) ? j === session!.joueur ? `${echapper(pseudoDe(j)!)} <span class="meta">(vous)</span>`
+    <span class="identite"><i class="matiere ${coteDe(j) === 'bas' ? 'ivoire' : 'ebene'}" data-info="${nomCamp(j)} : ses jetons ont une tranche ${coteDe(j) === 'bas' ? 'blanche, vers le bas' : 'noire, vers le haut'}."></i><strong>${pseudoDe(j) ? j === session!.joueur ? `${echapper(pseudoDe(j)!)} <span class="meta">(vous)</span>`
       : message?.ordinateur?.joueur === j ? `<span data-info="L'ordinateur : il ne voit ni votre main, ni votre deck, ni votre vrai Empereur.">${echapper(pseudoDe(j)!)}</span>`
       : `<button type="button" class="lien pseudo" data-action="profil" data-pseudo="${echapper(pseudoDe(j)!)}" data-info="Voir le profil de ${echapper(pseudoDe(j)!)} : parties, victoires.">${echapper(pseudoDe(j)!)}</button>` : nomCamp(j)}</strong>${message?.trouvee && !session!.local ? '<span class="meta cote" data-info="Cote du classement : les parties classées arrivent prochainement.">Non classé</span>' : ''}${v.premierJoueur === j && v.tour ? '<span class="meta">1er joueur</span>' : ''}</span>
     ${rendreRessources(v, j)}
@@ -1512,9 +1525,9 @@ function rendreRangee(v: Vue, ind: Indications, j: IdJoueur, cote: 'haut' | 'bas
     if (b && r?.ameliorables.has(b.uid)) classes.push('ameliorable');
     if (b && r?.actifs.has(b.uid)) classes.push('a-un-actif');
     const jeton = b ? jetonBatiment({
-      camp: matiere(j), familles: m ? famillesCadre({ famille: m.deck, coutFaveurs: m.coutFaveurs }) : ['universelles'], niveau: b.niveau, pv: b.pv,
-      motsCles: m?.motsCles ?? [], couleurPv: b.pv < b.pvMax ? '#e8b4a8' : undefined,
-    }) : '';
+      cote, familles: m ? famillesCadre({ famille: m.deck, coutFaveurs: m.coutFaveurs }) : ['universelles'], rarete: m?.rarete, niveau: b.niveau, pv: b.pv,
+      couleurPv: b.pv < b.pvMax ? PV_BLESSE : undefined,
+    }) + etiquetteNom(nomModele(b.modele)) : '';
     const marque = b && r?.ameliorables.has(b.uid) ? `<i class="marque-amelioration" data-info="Amélioration possible : ${v.options.coutAmelioration[(b.niveau + 1) as 2 | 3]} PO. Cliquez le bâtiment, puis « Améliorer ».">${ICONE_AMELIORER}</i>` : '';
     cellules.push(`<button class="${classes.join(' ')}" data-action="emplacement" data-joueur="${j}" data-colonne="${x}"${b ? ` data-uid="${b.uid}" data-apercu="${b.modele}"` : ''} aria-label="${b ? echapper(nomModele(b.modele)) : `Emplacement ${COLONNES[x]}`}">${jeton}${marque}</button>`);
   }
@@ -1591,13 +1604,13 @@ function rendreProvisoire(v: Vue, pr: { case: Case; modele: string }, rang: numb
   if (pr.modele === 'piege') return `<span class="provisoire de-piege" style="${place}" aria-label="Piège posé en ${nomCase(pr.case)}">${MARQUE_PIEGE}</span>`;
   const empereur = pr.modele === 'empereur';
   const dessin = empereur
-    ? jetonPion({ camp: matiere(j), familles: ['neutre'], ...statsEmpereur(v, j), couronne: true, etoile: 'vrai' })
-    : m ? jetonPion({ camp: matiere(j), familles: famillesCadre({ famille: m.deck, coutFaveurs: m.coutFaveurs }), atk: m.atk, pv: m.pv, motsCles: m.motsCles, cases: largeur })
-      : jeton ? jetonPion({ camp: matiere(j), familles: [FAMILLES_JETONS.get(pr.modele) ?? 'universelles'], atk: jeton.atk, pv: jeton.pv, motsCles: jeton.motsCles }) : '';
+    ? dessinEmpereur(v, j, { marque: 'vrai' })
+    : m ? jetonPion({ cote: coteDe(j), familles: famillesCadre({ famille: m.deck, coutFaveurs: m.coutFaveurs }), rarete: m.rarete, atk: m.atk, pv: m.pv, cases: largeur })
+      : jeton ? jetonPion({ cote: coteDe(j), familles: [FAMILLES_JETONS.get(pr.modele) ?? 'universelles'], atk: jeton.atk, pv: jeton.pv }) : '';
   if (!dessin) return '';
   const nom = empereur ? 'Vrai Empereur' : m?.nom ?? jeton?.nom ?? '';
   return `<div class="pion provisoire ${campDe(j)}${empereur ? ' empereur vrai' : ''}${largeur > 1 ? ' large' : ''}" style="${place}" data-info="${echapper(nom)} : déjà placé en ${nomCase(pr.case)}, il arrivera avec les autres.">
-    ${dessin}${empereur ? '<span class="ruban vrai">Vrai</span>' : `<span class="rang-pose">${rang}</span>`}</div>`;
+    ${dessin}${empereur ? '' : `<span class="rang-pose">${rang}</span>`}</div>`;
 }
 
 /** Familles de la bordure d'un pion : la divinité de sa carte (partagée pour un hybride), celle de son jeton, or pour un Empereur. */
@@ -1639,13 +1652,12 @@ function rendrePion(v: Vue, p: VuePion, ind: Indications): string {
   // (la vue donne « inconnu » à l'adversaire et aux spectateurs).
   const fauxDouble = !!p.double && p.leurre === true;
   const vraiDouble = !!p.double && !p.leurre && p.proprietaire === session?.joueur;
-  const jeton = jetonPion({
-    camp: matiere(p.proprietaire), familles: famillesPion(p), atk: p.cache ? null : p.atk, pv: p.cache ? null : p.pv, motsCles: p.motsCles, cases: p.largeur,
-    couronne: !!p.empereur, etoile: p.empereur === 'vrai' ? 'vrai' : p.empereur === 'faux' ? 'leurre' : null,
-    couleurAtk: p.atk > atkBase ? '#f4dd96' : p.atk < atkBase ? '#c9a196' : undefined, couleurPv: p.pv < p.pvMax ? '#e8b4a8' : undefined,
-  });
+  const couleurs = { couleurAtk: p.atk > atkBase ? ATK_HAUSSE : p.atk < atkBase ? ATK_BAISSE : undefined, couleurPv: p.pv < p.pvMax ? PV_BLESSE : undefined };
+  const jeton = p.empereur
+    ? dessinEmpereur(v, p.proprietaire, { marque: p.empereur === 'vrai' ? 'vrai' : p.empereur === 'faux' ? 'leurre' : null, atk: p.atk, pv: p.pv, ...couleurs })
+    : jetonPion({ cote: coteDe(p.proprietaire), familles: famillesPion(p), rarete: p.cache ? undefined : m?.rarete, atk: p.cache ? null : p.atk, pv: p.cache ? null : p.pv, cases: p.largeur, ...couleurs });
   return `<button class="${classes.join(' ')}" style="grid-row:${debut.ligne};grid-column:${colonne} / span ${p.largeur}" data-action="pion" data-uid="${p.uid}" aria-label="${echapper(p.nom)}${p.empereur === 'vrai' ? ' (votre vrai Empereur)' : p.empereur === 'faux' ? ' (votre Faux-Empereur, un leurre)' : vraiDouble ? ' (le vrai)' : fauxDouble ? ' (le faux, un leurre)' : ''}">
-    ${jeton}${p.passager ? '<span class="passager" data-info="Abrite un pion.">⌂</span>' : ''}${p.empereur === 'vrai' || vraiDouble ? '<span class="ruban vrai">Vrai</span>' : p.empereur === 'faux' || fauxDouble ? '<span class="ruban leurre">Leurre</span>' : ''}
+    ${jeton}${etiquetteNom(p.cache ? 'Pion caché' : p.nom || 'Pion')}${p.passager ? '<span class="passager" data-info="Abrite un pion.">⌂</span>' : ''}${vraiDouble ? '<span class="ruban vrai">Vrai</span>' : fauxDouble ? '<span class="ruban leurre">Leurre</span>' : ''}
   </button>`;
 }
 
@@ -1825,8 +1837,8 @@ function donneesFin(v: Vue): DonneesFin {
     texte, tours: tourAffiche(v.tour), pionsElimines: message!.bilan.pionsElimines, cartesJouees: message!.bilan.cartesJouees,
     revanche: moi !== null,
     gain: neutre ? null : gainDe(session!.code),
-    // L'Empereur barré est celui du camp vaincu, dans sa matière (les deux pour une partie nulle).
-    vaincus: r.vainqueur === null ? [matiere(0), matiere(1)] : [matiere(autre(r.vainqueur))],
+    // L'Empereur barré est celui du camp vaincu, avec sa tranche et sa divinité (les deux pour une partie nulle).
+    vaincus: (r.vainqueur === null ? [0, 1] as IdJoueur[] : [autre(r.vainqueur)]).map((j) => ({ cote: coteDe(j), famille: familleEmpereur(MODELES.get(v.construits.empereurs?.[j] ?? '')?.deck) })),
     decks: decksDeLaPartie(v),
     changerDeck: session!.local ? 'jouer-seul' : moi === null ? null : message?.ordinateur ? 'ordinateur' : message?.trouvee ? 'trouver' : null,
   };
@@ -1978,9 +1990,8 @@ const FLECHE_CONSIGNE = '<svg class="fleche-consigne" viewBox="0 0 24 24" aria-h
  * chacun dessiné comme il sera sur le plateau (étoile et « Vrai », masque et « Leurre »).
  */
 function rendreConsignePlacement(v: Vue, moi: IdJoueur): string {
-  const stats = { camp: matiere(moi), familles: ['neutre'] as Famille[], ...statsEmpereur(v, moi), couronne: true };
   const etape = (n: number, etoile: 'vrai' | 'leurre', titre: string, texte: string, etat: 'faite' | 'courante' | 'a-venir') => `<li class="etape ${etat}">
-    <span class="jeton-etape pion">${jetonPion({ ...stats, etoile })}</span>
+    <span class="jeton-etape pion">${dessinEmpereur(v, moi, { marque: etoile })}</span>
     <span class="texte-etape"><strong>${n} · ${titre}</strong><small>${texte}</small></span></li>`;
   const vrai = placementVrai;
   if (seulEmpereur(v, moi)) {
@@ -3225,6 +3236,13 @@ document.addEventListener('keydown', (ev) => {
   else if (ev.key === '-' || ev.key === '_') zoomer(-1);
 });
 
+// Touche Maj maintenue : le nom de tous les jetons du plateau (charte de décembre 2026) ; cachés au relâchement et si la
+// fenêtre perd le focus.
+const nomsTous = (oui: boolean) => document.documentElement.classList.toggle('noms-tous', oui);
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Shift' && !(ev.target as HTMLElement).closest('input, textarea, select')) nomsTous(true); });
+document.addEventListener('keyup', (ev) => { if (ev.key === 'Shift') nomsTous(false); });
+window.addEventListener('blur', () => nomsTous(false));
+
 /** Clic droit sur une carte, un pion ou un bâtiment : la carte en grand. */
 app.addEventListener('contextmenu', (ev) => {
   // Clic droit : on renonce à ce qu'on était en train de viser (actif, pose d'une carte), sans rien dépenser.
@@ -3722,12 +3740,12 @@ function commencerGlisse(g: Glisse): void {
     const niche = app.querySelector('.emplacement')?.getBoundingClientRect();
     if (m?.categorie === 'Pion' && uneCase) {
       f.className = 'fantome de-pion';
-      f.innerHTML = `<div class="pion${m.largeur > 1 ? ' large' : ''}">${jetonPion({ camp: matiere(moi), familles, atk: m.atk, pv: m.pv, motsCles: m.motsCles, cases: m.largeur })}</div>`;
+      f.innerHTML = `<div class="pion${m.largeur > 1 ? ' large' : ''}">${jetonPion({ cote: coteDe(moi), familles, rarete: m.rarete, atk: m.atk, pv: m.pv, cases: m.largeur })}</div>`;
       g.l = uneCase.width * (m.largeur - 0.06); g.h = uneCase.height * 0.94;
     } else if (m?.categorie === 'Bâtiment' && niche && m.pv !== null) {
       f.className = 'fantome de-batiment';
-      f.innerHTML = jetonBatiment({ camp: matiere(moi), familles, niveau: 1, pv: m.pv, motsCles: m.motsCles });
-      g.l = g.h = niche.width;
+      f.innerHTML = jetonBatiment({ cote: coteDe(moi), familles, rarete: m.rarete, niveau: 1, pv: m.pv });
+      g.l = niche.width; g.h = niche.width * 0.68;
     } else {
       f.className = 'fantome de-sort';
       f.innerHTML = c ? carteDe(c, { largeur: '100%' }) : '';

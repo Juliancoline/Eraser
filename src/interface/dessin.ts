@@ -62,27 +62,16 @@ function defsCommuns(): string {
 <radialGradient id="e-vig" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#5a3c14" stop-opacity="0"/><stop offset="1" stop-color="#5a3c14" stop-opacity=".38"/></radialGradient>
 <radialGradient id="e-vig-dos" cx=".5" cy=".5" r=".72"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
 <radialGradient id="e-piece" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ecd08a"/><stop offset=".6" stop-color="#b08a3a"/><stop offset="1" stop-color="#6e4f18"/></radialGradient>
-<linearGradient id="e-acier" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f897d"/><stop offset=".45" stop-color="#ece7da"/><stop offset="1" stop-color="#7a7468"/></linearGradient>
-<linearGradient id="e-fer" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a766e"/><stop offset="1" stop-color="#2a2622"/></linearGradient>
-<linearGradient id="e-rouge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b84650"/><stop offset="1" stop-color="#4a0e14"/></linearGradient>
 <linearGradient id="e-etain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b4aea4"/><stop offset=".5" stop-color="#7f786e"/><stop offset="1" stop-color="#4f4a43"/></linearGradient>
 <linearGradient id="e-argent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f4f5"/><stop offset=".5" stop-color="#b9c1c7"/><stop offset="1" stop-color="#6f7a82"/></linearGradient>
 <linearGradient id="e-or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4dd96"/><stop offset=".5" stop-color="#c49a3e"/><stop offset="1" stop-color="#6e4f18"/></linearGradient>
 <linearGradient id="e-bronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c08a52"/><stop offset=".55" stop-color="#7a4b22"/><stop offset="1" stop-color="#3e2208"/></linearGradient>
 <radialGradient id="e-halo"><stop offset="0" stop-color="#f4dd96" stop-opacity=".75"/><stop offset=".6" stop-color="#f4dd96" stop-opacity=".25"/><stop offset="1" stop-color="#f4dd96" stop-opacity="0"/></radialGradient>
-<radialGradient id="e-ivoire" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#e8dbbb"/><stop offset="1" stop-color="#a8935f"/></radialGradient>
-<radialGradient id="e-ebene" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#7a6556"/><stop offset=".55" stop-color="#33281f"/><stop offset="1" stop-color="#0c0807"/></radialGradient>
-<radialGradient id="e-reflet" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
-<linearGradient id="e-reflet-carre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
-<linearGradient id="e-ivoire-carre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#e8dbbb"/><stop offset="1" stop-color="#b9a370"/></linearGradient>
-<linearGradient id="e-ebene-carre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a5648"/><stop offset=".6" stop-color="#33281f"/><stop offset="1" stop-color="#0c0807"/></linearGradient>
 <filter id="e-rugueux" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter>
-<linearGradient id="e-cadre-neutre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4dd96"/><stop offset=".5" stop-color="#c49a3e"/><stop offset="1" stop-color="#6e4f18"/></linearGradient>
 <linearGradient id="e-cartouche-neutre" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4b22"/><stop offset="1" stop-color="#3e2208"/></linearGradient>
 <linearGradient id="e-illus-neutre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a4b22"/><stop offset="1" stop-color="#3e2208"/></linearGradient>`;
   for (const fs of combinaisons()) {
     const k = cleFamilles(fs);
-    s += `<linearGradient id="e-cadre-${k}" x1="0" y1="0" x2="1" y2="1">${bandes(fs, 'base')}</linearGradient>`;
     s += `<linearGradient id="e-cartouche-${k}" x1="0" y1="0" x2="1" y2="0">${bandes(fs, 'base')}</linearGradient>`;
     s += `<linearGradient id="e-illus-${k}" x1="0" y1="0" x2="1" y2="1">${fs.length > 1 ? bandes(fs, 'fonce') : `<stop offset="0" stop-color="${TEINTES[fs[0]!].milieu}"/><stop offset="1" stop-color="${TEINTES[fs[0]!].fonce}"/>`}</linearGradient>`;
   }
@@ -165,28 +154,10 @@ export const MOTS_CLES = Object.keys(TRACES_MOTS_CLES) as MotCle[];
 const ENCRES = { ivoire: ['#2a2018', '#efe5cc'], ebene: ['#e4d6b6', '#33281f'] } as const;
 export type Camp = keyof typeof ENCRES;
 
-const traceMotCle = (k: MotCle, x: number, y: number, t: number, c: string, bg: string) =>
-  `<g transform="translate(${n2(x - t / 2)} ${n2(y - t / 2)}) scale(${t / 100})">${TRACES_MOTS_CLES[k](c, bg)}</g>`;
-
 /** Icône d'un mot-clé, seule (dans un texte, une liste, une légende). */
 export function iconeMotCle(k: MotCle, support: Camp = 'ivoire', classe = 'icone-mot-cle'): string {
   const [c, bg] = ENCRES[support];
   return TRACES_MOTS_CLES[k] ? svg('0 0 100 100', TRACES_MOTS_CLES[k](c, bg), classe) : '';
-}
-
-/** Icônes au centre d'un jeton : 1 en grand, 2 côte à côte, 3 en triangle, 4 en carré ; au-delà, 3 et « +n ». */
-function centreMotsCles(liste: readonly MotCle[], camp: Camp, cx = 50): string {
-  const [c, bg] = ENCRES[camp];
-  const l = liste.filter((k) => TRACES_MOTS_CLES[k]);
-  const d = cx - 50;
-  if (!l.length) return '';
-  if (l.length === 1) return traceMotCle(l[0]!, cx, 50, 38, c, bg);
-  if (l.length === 2) return traceMotCle(l[0]!, 38 + d, 50, 25, c, bg) + traceMotCle(l[1]!, 62 + d, 50, 25, c, bg);
-  if (l.length === 3) return traceMotCle(l[0]!, cx, 37, 22, c, bg) + traceMotCle(l[1]!, 38 + d, 60, 22, c, bg) + traceMotCle(l[2]!, 62 + d, 60, 22, c, bg);
-  const places = [[39, 39], [61, 39], [39, 61], [61, 61]] as const;
-  let s = places.slice(0, l.length > 4 ? 3 : 4).map(([x, y], i) => traceMotCle(l[i]!, x + d, y, 19, c, bg)).join('');
-  if (l.length > 4) s += `<text x="${61 + d}" y="66" text-anchor="middle" style="${TEXTE}font-weight:700;font-size:15px;fill:${c}">+${l.length - 3}</text>`;
-  return s;
 }
 
 // ---------------------------------------------------------------- icônes des divinités (grille 100 × 100)
@@ -264,26 +235,6 @@ export const gemme = (x: number, y: number, rarete: string) => (GEMMES[rarete] ?
 /** Gemme de rareté seule (filtres, légendes). */
 export const iconeRarete = (rarete: string, classe = 'icone-rarete') => (GEMMES[rarete] ? svg('0 0 40 40', GEMMES[rarete]!, classe) : '');
 
-const epee = (cx: number, cy: number, angle: number, k: number) =>
-  `<g transform="translate(${cx} ${cy}) rotate(${angle}) scale(${k})" stroke="${ENCRE}" stroke-width="${n2(0.9 / k)}"><path d="M-4 12 L-4 -40 L0 -50 L4 -40 L4 12Z" fill="url(#e-acier)"/><line x1="0" y1="-42" x2="0" y2="8" stroke="#6e685c" stroke-width="${n2(0.7 / k)}"/><path d="M-15 12 Q-17 14 -15 17 L15 17 Q17 14 15 12Z" fill="${SEPIA}"/><circle cx="-16" cy="14.5" r="2.4" fill="${SEPIA}"/><circle cx="16" cy="14.5" r="2.4" fill="${SEPIA}"/><rect x="-2.6" y="17" width="5.2" height="14" rx="1.2" fill="#3a2212"/><circle cx="0" cy="34" r="4" fill="${SEPIA}"/></g>`;
-
-function medaille(cx: number, cy: number, r: number, fond: string, rivets: string, n: string | number, couleur?: string): string {
-  let s = `<circle cx="${cx}" cy="${cy}" r="${n2(r * 1.1)}" fill="${ENCRE}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${fond}" stroke="${PARCHEMIN}" stroke-width="${n2(r * 0.1)}"/><circle cx="${cx}" cy="${cy}" r="${n2(r * 0.77)}" fill="none" stroke="#f0d2a4" stroke-opacity=".35" stroke-width="${n2(r * 0.036)}"/>`;
-  for (let i = 0; i < 8; i++) {
-    const a = (i * Math.PI) / 4 + Math.PI / 8;
-    s += `<circle cx="${(cx + Math.cos(a) * r * 0.89).toFixed(2)}" cy="${(cy + Math.sin(a) * r * 0.89).toFixed(2)}" r="${n2(r * 0.056)}" fill="${rivets}"/>`;
-  }
-  return s + chiffre(cx, cy, n, r * 1.18, couleur);
-}
-
-/** Médaillon d'attaque : fer, deux épées croisées derrière (sur les cartes), rivets. */
-export function medaillonAttaque(cx: number, cy: number, r: number, n: string | number, epees = true, couleur?: string): string {
-  return (epees ? epee(cx, cy, -38, r / 31.5) + epee(cx, cy, 38, r / 31.5) : '') + medaille(cx, cy, r, 'url(#e-fer)', '#d9c8a2', n, couleur);
-}
-
-/** Médaillon des points de vie : rouge sang. */
-export const medaillonVie = (cx: number, cy: number, r: number, n: string | number, couleur?: string) => medaille(cx, cy, r, 'url(#e-rouge)', '#e8b4a8', n, couleur);
-
 /** Ornement d'angle des filets d'une carte. */
 export function ornement(x: number, y: number, sx: number, sy: number, couleur: string, epaisseur = 0.9): string {
   return `<g transform="translate(${x} ${y}) scale(${sx} ${sy})" fill="none" stroke="${couleur}" stroke-width="${epaisseur}"><path d="M0 14 L0 0 L14 0"/><path d="M3 10 Q3 3 10 3"/><path d="M0 0 L5 5"/><circle cx="6.5" cy="6.5" r="1.3" fill="${couleur}"/></g>`;
@@ -343,96 +294,6 @@ export function logo(x: number, y: number, taille: number, couleur: string, sous
 /** Logo seul, pour un en-tête ou un écran de menu. */
 export function logoSvg(couleur: string = PARCHEMIN, sousTitre = false, classe = 'logo-eraser'): string {
   return svg(sousTitre ? '28 46 264 92' : '28 46 264 50', logo(160, 88, 48, couleur, sousTitre), classe, 'role="img" aria-label="ERASER"');
-}
-
-// ---------------------------------------------------------------- jetons du plateau
-
-/** Couronne d'un Empereur. `creuse` : celle d'un leurre, réduite à son contour en pointillé. */
-function couronne(cx: number, cy: number, w: number, creuse: Camp | null = null): string {
-  const forme = 'M-17 10 L-19 -12 L-8.5 -2 L0 -16 L8.5 -2 L19 -12 L17 10 Q0 14 -17 10Z';
-  if (creuse) {
-    const trait = creuse === 'ivoire' ? ENCRE : PARCHEMIN;
-    return `<g transform="translate(${cx} ${cy}) scale(${w / 40})" opacity=".7"><path d="${forme}" fill="${trait}" fill-opacity=".1" stroke="${trait}" stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="3.2 2.6"/></g>`;
-  }
-  return `<g transform="translate(${cx} ${cy}) scale(${w / 40})"><path d="${forme}" fill="url(#e-or)" stroke="${ENCRE}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="0" cy="-16.5" r="2.6" fill="url(#e-or)" stroke="${ENCRE}"/><circle cx="-19" cy="-12.5" r="2.2" fill="url(#e-or)" stroke="${ENCRE}"/><circle cx="19" cy="-12.5" r="2.2" fill="url(#e-or)" stroke="${ENCRE}"/><rect x="-15" y="3" width="30" height="3.5" fill="${SEPIA}" opacity=".6"/></g>`;
-}
-
-/**
- * Pastille au sommet d'un Empereur, vue par son propriétaire seulement, de la taille des médaillons d'attaque et de PV :
- * étoile d'or sur fond sombre pour le vrai, masque pâle pour le leurre.
- */
-function marqueEmpereur(cx: number, cy: number, genre: 'vrai' | 'leurre'): string {
-  const fond = `<circle cx="${cx}" cy="${cy + 1}" r="11.5" fill="#000" opacity=".35"/><circle cx="${cx}" cy="${cy}" r="11.5" fill="${ENCRE}" stroke="${genre === 'vrai' ? OR_CLAIR : PARCHEMIN_FONCE}" stroke-width="1.5"/>`;
-  if (genre === 'vrai') {
-    return `${fond}<circle cx="${cx}" cy="${cy}" r="8.6" fill="none" stroke="${OR}" stroke-opacity=".55" stroke-width=".7"/>`
-      + `<path transform="translate(${cx} ${cy + 0.4}) scale(1.28)" d="M0 -6 L1.8 -1.9 L6 -1.5 L2.8 1.4 L3.8 5.6 L0 3.3 L-3.8 5.6 L-2.8 1.4 L-6 -1.5 L-1.8 -1.9Z" fill="url(#e-or)" stroke="${OR_CLAIR}" stroke-width=".5" stroke-linejoin="round"/>`;
-  }
-  return `${fond}<g transform="translate(${cx} ${cy + 0.2}) scale(1.12)"><path d="M-7 -1.6 Q-7 -4 -4.2 -4 Q-1.6 -4 0 -2.4 Q1.6 -4 4.2 -4 Q7 -4 7 -1.6 Q7 3 3.7 3 Q1.5 3 0 1 Q-1.5 3 -3.7 3 Q-7 3 -7 -1.6Z" fill="${PARCHEMIN_CLAIR}" stroke="${PARCHEMIN_FONCE}" stroke-width=".5"/>`
-    + `<ellipse cx="-3.5" cy="-.7" rx="1.9" ry="1.3" fill="${ENCRE}"/><ellipse cx="3.5" cy="-.7" rx="1.9" ry="1.3" fill="${ENCRE}"/></g>`;
-}
-
-/** Remplissage de la bordure d'un jeton : la teinte de base de sa divinité, partagée pour un hybride, or pour un Empereur. */
-function bordure(familles: readonly Famille[]): string {
-  if (familles.length === 1 && familles[0] !== 'neutre') return TEINTES[familles[0]!].base;
-  if (familles.includes('neutre') || !familles.length) return 'url(#e-or)';
-  return `url(#e-cadre-${cleFamilles(familles)})`;
-}
-
-export interface OptionsJeton {
-  camp: Camp;
-  familles: readonly Famille[];
-  atk: number | string | null;
-  pv: number | string | null;
-  motsCles: readonly MotCle[];
-  /** Empereur : bordure dorée et couronne. */
-  couronne?: boolean;
-  etoile?: 'vrai' | 'leurre' | null;
-  /** Nombre de cases en largeur (pions bâtiments larges). */
-  cases?: number;
-  /** Couleur du chiffre de l'attaque ou des PV quand la valeur s'écarte de la carte. */
-  couleurAtk?: string;
-  couleurPv?: string;
-}
-
-/**
- * Jeton rond vu du dessus : bordure de la divinité, intérieur ivoire ou ébène, mots-clés au centre, attaque à 9 h
- * et PV à 3 h. Un pion large (Muraille) s'étire en plaque aux coins arrondis sur toutes ses cases.
- */
-export function jetonPion(o: OptionsJeton): string {
-  const n = Math.max(1, o.cases ?? 1), L = 100 * n;
-  const interieur = o.camp === 'ivoire' ? 'e-ivoire' : 'e-ebene', filet = o.camp === 'ivoire' ? '#4a3a24' : '#000';
-  const bord = o.couronne ? 'url(#e-or)' : bordure(o.familles);
-  let s: string;
-  if (n === 1) {
-    s = `<circle cx="52.5" cy="54" r="45" fill="#000" opacity=".3"/><circle cx="50" cy="50" r="45" fill="${bord}" stroke="${ENCRE}" stroke-width="1.4"/><circle cx="50" cy="50" r="45" fill="url(#e-reflet)"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width=".9"/>`
-      + `<circle cx="50" cy="50" r="35.5" fill="${ENCRE}"/><circle cx="50" cy="50" r="34" fill="url(#${interieur})"/><circle cx="50" cy="50" r="34" fill="none" stroke="${filet}" stroke-width="1"/>`;
-  } else {
-    s = `<rect x="7.5" y="9" width="${L - 10}" height="90" rx="16" fill="#000" opacity=".3"/><rect x="5" y="5" width="${L - 10}" height="90" rx="16" fill="${bord}" stroke="${ENCRE}" stroke-width="1.4"/><rect x="5" y="5" width="${L - 10}" height="90" rx="16" fill="url(#e-reflet-carre)"/><rect x="8.5" y="8.5" width="${L - 17}" height="83" rx="13" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width=".9"/>`
-      + `<rect x="14.5" y="14.5" width="${L - 29}" height="71" rx="8" fill="${ENCRE}"/><rect x="16" y="16" width="${L - 32}" height="68" rx="7" fill="url(#${interieur}-carre)"/>`;
-    for (let i = 1; i < n; i++) s += `<line x1="${100 * i}" y1="20" x2="${100 * i}" y2="80" stroke="${filet}" stroke-opacity=".35" stroke-width="1" stroke-dasharray="3 4"/>`;
-  }
-  s += o.couronne ? couronne(L / 2, 51, 36, o.etoile === 'leurre' ? o.camp : null) : centreMotsCles(o.motsCles, o.camp, L / 2);
-  if (o.etoile) s += marqueEmpereur(L / 2, 11, o.etoile);
-  if (o.atk !== null) s += medaillonAttaque(11, 50, 11.5, o.atk, false, o.couleurAtk);
-  if (o.pv !== null) s += medaillonVie(L - 11, 50, 11.5, o.pv, o.couleurPv);
-  return svg(`0 0 ${L} 100`, s, 'jeton jeton-pion');
-}
-
-/**
- * Jeton carré d'un bâtiment : bordure de la divinité, intérieur ivoire ou ébène, trois losanges de niveau en haut
- * (bronze = atteint), PV à droite.
- */
-export function jetonBatiment(o: { camp: Camp; familles: readonly Famille[]; niveau: number; pv: number | string; motsCles: readonly MotCle[]; couleurPv?: string }): string {
-  const interieur = o.camp === 'ivoire' ? 'e-ivoire-carre' : 'e-ebene-carre';
-  let s = `<rect x="7.5" y="9" width="88" height="88" rx="11" fill="#000" opacity=".3"/><rect x="5" y="5" width="90" height="90" rx="11" fill="${bordure(o.familles)}" stroke="${ENCRE}" stroke-width="1.4"/><rect x="5" y="5" width="90" height="90" rx="11" fill="url(#e-reflet-carre)"/><rect x="8.5" y="8.5" width="83" height="83" rx="8.5" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width=".9"/>`
-    + `<rect x="15.5" y="15.5" width="69" height="69" rx="5" fill="${ENCRE}"/><rect x="17" y="17" width="66" height="66" rx="4" fill="url(#${interieur})"/>`
-    + `<path d="M17 21 V17 H21 M79 17 H83 V21 M83 79 V83 H79 M21 83 H17 V79" fill="none" stroke="${o.camp === 'ivoire' ? '#a8935f' : '#6a5648'}" stroke-width="1"/>`
-    + centreMotsCles(o.motsCles, o.camp);
-  for (let i = 0; i < 3; i++) {
-    const x = 38 + i * 12, atteint = i < o.niveau;
-    s += `<path d="M${x} 1.5 L${x + 4.5} 6 L${x} 10.5 L${x - 4.5} 6Z" fill="${atteint ? 'url(#e-bronze)' : PARCHEMIN_CLAIR}" fill-opacity="${atteint ? 1 : 0.35}" stroke="${ENCRE}" stroke-width="1"/>`;
-  }
-  return svg('0 0 100 100', s + medaillonVie(91, 50, 11.5, o.pv, o.couleurPv), 'jeton jeton-batiment');
 }
 
 // ---------------------------------------------------------------- plateau M4 « dalles sombres gravées »

@@ -44,8 +44,8 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .portrait .identite strong { font-weight: 400; }
 .portrait .identite .meta { font-family: var(--police-texte); font-size: .85rem; letter-spacing: 0; }
 .portrait .matiere { width: 1.55rem; height: 1.55rem; border-radius: 50%; flex: none; border: 1px solid var(--encre); box-shadow: 0 0 0 1px var(--filet), 0 .15rem .4rem #000; transition: box-shadow .4s ease; }
-.portrait .matiere.ivoire { background: var(--pion-ivoire); }
-.portrait .matiere.ebene { background: var(--pion-ebene); }
+.portrait .matiere.ivoire { background: var(--da-papier); }
+.portrait .matiere.ebene { background: #000; }
 .portrait.actif .matiere { box-shadow: 0 0 0 1px var(--ui-or-clair), 0 0 .9rem var(--lueur-or); animation: souffle 2.6s ease-in-out infinite; }
 .portrait.actif .identite { color: var(--ui-or-clair); }
 @keyframes souffle { 50% { box-shadow: 0 0 0 1px var(--ui-or-clair), 0 0 1.5rem var(--lueur-or); } }
@@ -96,8 +96,8 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .bloc-ressources.lui { margin-top: calc(var(--h-table) * 18 / var(--hp)); }
 .bloc-ressources.moi { margin-bottom: calc(var(--h-table) * 20 / var(--hp)); }
 .bloc-ressources .matiere { width: 1.05rem; height: 1.05rem; border-radius: 50%; flex: none; border: 1px solid var(--encre); box-shadow: 0 0 0 1px var(--filet), 0 .15rem .4rem #000; cursor: help; }
-.bloc-ressources .matiere.ivoire { background: var(--pion-ivoire); }
-.bloc-ressources .matiere.ebene { background: var(--pion-ebene); }
+.bloc-ressources .matiere.ivoire { background: var(--da-papier); }
+.bloc-ressources .matiere.ebene { background: #000; }
 .bloc-ressources .ressources { display: inline-flex; align-items: center; gap: clamp(.3rem, .6vw, .6rem); height: 100%; }
 .bloc-ressources .ressource .icone-ressource { --t: clamp(1.7rem, calc(var(--h-rangee) * .86), 3rem); width: var(--t); height: var(--t); }
 .bloc-ressources.lui .ressource .icone-ressource { --t: clamp(1.6rem, calc(var(--h-rangee) * .74), 2.5rem); }
@@ -211,28 +211,29 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .voile-cendre.mien { z-index: 0; opacity: .5; }
 @keyframes cendre-derive { from { background-position: 0% 30%; } to { background-position: 100% 70%; } }
 @media (prefers-reduced-motion: reduce) { .voile-cendre { animation: none; } }
-.pion.cache .jeton { filter: grayscale(.85) brightness(.55) drop-shadow(0 .5cqw .8cqw rgba(0, 0, 0, .55)); }
+.pion.cache .jeton { filter: grayscale(.85) brightness(.55); }
 .marque-piege { left: auto; right: 7%; color: var(--universelles-clair); filter: drop-shadow(0 0 .5cqw #000); animation: scintiller 2.4s ease-in-out infinite; }
 @keyframes scintiller { 50% { opacity: .55; transform: scale(.9); } }
 
-/* Pions : jetons ronds vus du dessus. */
-.pion { position: relative; z-index: 2; margin: 3%; padding: 0; border: 0; background: none; min-width: 0; min-height: 0; cursor: pointer; transition: transform .2s var(--aisance), filter .25s ease; }
-.pion .jeton { position: relative; z-index: 1; pointer-events: none; filter: drop-shadow(0 .5cqw .8cqw rgba(0, 0, 0, .55)); }
-.pion.large { margin: 3% 1%; }
+/* Pions : jetons de la charte de décembre 2026 (jetons.ts) : l'image de la carte dans un cercle au métal de la rareté,
+   la tranche du joueur (blanche vers le bas, noire vers le haut), sans ombre ni contour ; ils occupent 92 % de la case. */
+.pion { position: relative; z-index: 2; margin: 4%; padding: 0; border: 0; background: none; min-width: 0; min-height: 0; cursor: pointer; transition: transform .2s var(--aisance), filter .25s ease; }
+.pion .jeton { position: relative; z-index: 1; display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.pion.large { margin: 4% 1%; }
 .pion::before, .emplacement.occupe::before { content: ''; position: absolute; inset: -16%; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .3s ease; }
 .pion::after, .emplacement.occupe::after { content: ''; position: absolute; inset: 1.5%; border-radius: 50%; pointer-events: none; opacity: 0; z-index: 2; transition: opacity .2s ease, box-shadow .2s ease; }
 .pion.large::before, .pion.large::after { border-radius: 16cqw / 50%; }
-.pion:hover { transform: translateY(-3%) scale(1.05); filter: brightness(1.08); z-index: 3; }
+.pion:hover { transform: translateY(-3%) scale(1.05); z-index: 5; }
+/* Au survol, le jeton reçoit un contour d'or (qui suit sa forme : rond, plaque ou écu). */
+.pion:hover .jeton, .emplacement.occupe:hover .jeton { filter: drop-shadow(.22cqw 0 0 var(--da-or)) drop-shadow(-.22cqw 0 0 var(--da-or)) drop-shadow(0 .22cqw 0 var(--da-or)) drop-shadow(0 -.22cqw 0 var(--da-or)); }
 .pion.deplacable { cursor: grab; }
-/* Empereurs : le vrai porte une lueur d'or, le leurre reste terne (le dessin du jeton fait le reste : étoile ou masque à 12 h). */
-.pion.empereur.vrai .jeton { filter: drop-shadow(0 0 1.1cqw rgba(244, 221, 150, .95)) drop-shadow(0 .5cqw .8cqw rgba(0, 0, 0, .55)); }
-.pion.empereur.leurre .jeton { filter: saturate(.75) drop-shadow(0 .5cqw .8cqw rgba(0, 0, 0, .55)); }
-/* Et, pour son propriétaire seulement, un ruban sous le jeton : « Vrai » en or, « Leurre » en étain. */
+/* Empereurs : un écu ; son propriétaire seul y voit l'étoile (le vrai) ou le masque (le leurre), dessinés dans le jeton.
+   Leopold De Ponce et son double gardent, pour leur propriétaire seulement, un ruban sous le jeton : « Vrai » en or, « Leurre » en étain. */
 .pion .ruban { position: absolute; left: 50%; bottom: -11%; translate: -50% 0; z-index: 3; padding: 0 calc(1 * var(--cq, 1cqw)); font-family: var(--police-titre); font-size: calc(2.15 * var(--cq, 1cqw)); line-height: 1.4; letter-spacing: .08em; white-space: nowrap; color: var(--encre); border-radius: calc(.5 * var(--cq, 1cqw)); box-shadow: 0 0 0 1px rgba(30, 23, 18, .8), 0 calc(.3 * var(--cq, 1cqw)) calc(.7 * var(--cq, 1cqw)) rgba(0, 0, 0, .7); pointer-events: none; }
 .pion .ruban.vrai { background: var(--or-bijou); }
 .pion .ruban.leurre { background: var(--etain); }
 .fantome .passager { display: none; }
-.pion.fatigue .jeton { filter: brightness(.66) saturate(.7) drop-shadow(0 .5cqw .8cqw rgba(0, 0, 0, .55)); }
+.pion.fatigue .jeton { filter: brightness(.66) saturate(.7); }
 /* Actif utilisable maintenant (pas déjà utilisé, coût payable) : léger halo doré. */
 .pion.a-un-actif::before, .emplacement.a-un-actif::before { opacity: 1; background: var(--halo-actif); animation: halo-actif 2.6s ease-in-out infinite; }
 @keyframes halo-actif { 0%, 100% { opacity: .5; transform: scale(.92); } 50% { opacity: .95; transform: scale(1.06); } }
@@ -254,17 +255,27 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .pion.atteignable.survol-depot::after, .emplacement.atteignable.survol-depot::after { box-shadow: 0 0 0 .9cqw #e8b4a8, 0 0 4cqw 1.4cqw rgba(176, 64, 74, .95); outline: none; animation: none; }
 .pion.survol-deplacement::after { opacity: 1; box-shadow: 0 0 0 .5cqw rgba(143, 178, 106, .95); }
 .pion.survol-depot::after, .emplacement.survol-depot::after { opacity: 1; box-shadow: 0 0 0 .9cqw #fff4dc, 0 0 4.4cqw 1.6cqw var(--lueur-or); }
+/* Le nom du jeton : au survol, ou sur tous les jetons tant que la touche Maj est maintenue (raccourci à sa première partie). */
+.nom-jeton { display: none; position: absolute; left: 50%; bottom: 104%; translate: -50% 0; z-index: 6; padding: .25em .6em; border: 1px solid var(--da-or); border-radius: .4em;
+  background: var(--da-encre); color: var(--da-papier); font-family: var(--police-titre); font-size: clamp(.7rem, 1.9cqw, 1rem); line-height: 1; white-space: nowrap; pointer-events: none; box-shadow: 0 .2rem .5rem rgba(0, 0, 0, .6); }
+.nom-jeton::after { content: ''; position: absolute; left: 50%; top: 100%; translate: -50% 0; border: .38em solid transparent; border-top-color: var(--da-or); }
+.pion:hover > .nom-jeton, .emplacement.occupe:hover > .nom-jeton, .noms-tous .pion > .nom-jeton, .noms-tous .emplacement.occupe > .nom-jeton { display: block; }
+.noms-tous .pion:not(:hover) > .nom-jeton, .noms-tous .emplacement.occupe:not(:hover) > .nom-jeton { font-size: clamp(.6rem, 1.5cqw, .8rem); padding: .2em .4em; bottom: 96%; }
+.noms-tous .pion, .noms-tous .emplacement.occupe { z-index: 4; }
+.rangee-batiments.haut .emplacement.occupe > .nom-jeton { bottom: auto; top: 104%; }
+.rangee-batiments.haut .emplacement.occupe > .nom-jeton::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--da-or); }
+.fantome .nom-jeton, .pion.provisoire .nom-jeton { display: none !important; }
 .pion .passager { position: absolute; right: -2%; top: -6%; z-index: 3; width: 34%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; font-size: 3cqw; background: var(--ui-puce); color: var(--ui-or-clair); border: 1px solid var(--filet); }
 
 /* Niches des bâtiments, derrière chaque camp. */
 .rangee-batiments { position: absolute; left: 6.0976%; width: 87.805%; height: calc(3600% / var(--hp)); display: grid; grid-template-columns: repeat(8, 1fr); }
 .rangee-batiments.haut { top: calc(1800% / var(--hp)); }
 .rangee-batiments.bas { top: calc((7600% + 3600% * var(--rangees)) / var(--hp)); }
-.emplacement { position: relative; margin: 0 8.333%; padding: 0; border: 0; background: none; border-radius: 10%; display: grid; place-items: center; cursor: default; min-width: 0; transition: transform .2s var(--aisance), box-shadow .2s ease, background-color .2s ease; }
-.emplacement .jeton { position: relative; z-index: 1; width: 100%; height: auto; aspect-ratio: 1; pointer-events: none; filter: drop-shadow(0 .4cqw .7cqw rgba(0, 0, 0, .6)); }
+.emplacement { position: relative; margin: 0 4%; padding: 0; border: 0; background: none; border-radius: 10%; display: grid; place-items: center; cursor: default; min-width: 0; transition: transform .2s var(--aisance), box-shadow .2s ease, background-color .2s ease; }
+.emplacement .jeton { position: relative; z-index: 1; width: 100%; height: auto; aspect-ratio: 100 / 68; overflow: visible; pointer-events: none; }
 .emplacement.occupe { cursor: pointer; }
 .emplacement.occupe::before { inset: -18%; }
-.emplacement.occupe::after { inset: 8% 2%; border-radius: 12%; }
+.emplacement.occupe::after { inset: 17% 0; border-radius: 16% / 24%; }
 .emplacement.occupe:hover { transform: scale(1.07); z-index: 3; }
 .emplacement.pose { cursor: pointer; background: rgba(201, 169, 106, .16); box-shadow: inset 0 0 0 .4cqw var(--ui-or), 0 0 2.4cqw rgba(244, 221, 150, .3); animation: case-offerte 2s ease-in-out infinite; }
 .emplacement.pose:hover, .emplacement.pose.survol-depot { background: rgba(244, 221, 150, .34); box-shadow: inset 0 0 0 .5cqw var(--ui-or-clair), 0 0 3cqw var(--lueur-or); }

@@ -290,8 +290,7 @@ input.compte-saisie:focus { outline: none; border-color: var(--ui-or-clair); box
 .salon-joueurs { list-style: none; display: grid; gap: .3rem; margin: .55rem 0 0; padding: 0; }
 .salon-joueur { display: flex; align-items: center; gap: .85rem; min-height: 2.1rem; }
 .salon-camp { flex: none; width: 1.55rem; height: 1.55rem; border-radius: 50%; }
-.salon-camp.ivoire { background: var(--pion-ivoire); border: .11rem solid var(--ui-or-clair); }
-.salon-camp.ebene { background: var(--pion-ebene); border: .11rem solid var(--ui-or); }
+.salon-camp.occupe { display: grid; place-items: center; background: var(--da-encre); border: .11rem solid var(--ui-or); color: var(--ui-or-clair); font: 600 .9rem/1 'Barlow Semi Condensed', sans-serif; }
 .salon-camp.libre { border: 1px dashed var(--ui-texte-desactive); animation: salon-tourne 9s linear infinite; }
 @keyframes salon-tourne { to { transform: rotate(1turn); } }
 .salon-nom { font-family: var(--police-titre); font-size: 1.25rem; letter-spacing: .03em; color: var(--parchemin-clair); }

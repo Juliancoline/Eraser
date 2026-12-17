@@ -212,6 +212,31 @@ function illustration(familles: readonly Famille[], h: number, id: string, x0: n
   return `${g}<rect x="${x0}" width="${largeur}" height="${h}" fill="url(#ap-grain)" opacity=".6"/></g>`;
 }
 
+/**
+ * Illustration d'une carte pour un jeton du plateau : la même image que sur la carte (zone de l'illustration d'un pion,
+ * 262 × 196 à partir de x = 58), rangée une fois dans la page ; le jeton n'y fait que référence et la recadre.
+ */
+export function artJeton(familles: readonly Famille[], metal: Metal): string {
+  const cle = `${familles.join('-')}-${metal}`.replace(/[^\w-]/g, '_');
+  return partage(`jt-art-${cle}`, () => illustration(familles, 196, `jt-${cle}`, COLONNE, false, metal));
+}
+
+/**
+ * Définition partagée (découpe, dégradé) rangée une fois dans les définitions de la page sous `id`. Hors navigateur
+ * (tests), elle est renvoyée pour être écrite dans le dessin même.
+ */
+export function definir(id: string, dessin: () => string): string {
+  if (typeof document === 'undefined') return `<defs>${dessin()}</defs>`;
+  if (document.getElementById(id)) return '';
+  const defs = document.querySelector('#dessins-eraser defs');
+  if (!defs) return `<defs>${dessin()}</defs>`;
+  const modele = document.createElement('template');
+  modele.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg">${dessin()}</svg>`;
+  const el = modele.content.querySelector('svg')?.firstElementChild;
+  if (el) defs.append(el);
+  return '';
+}
+
 // ---------------------------------------------------------------- fond de la carte
 
 /** Fond d'une carte : colonne d'encre, filet de métal, illustration, panneau de papier et libellés fixes. */
