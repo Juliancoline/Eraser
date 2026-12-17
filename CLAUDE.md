@@ -743,7 +743,7 @@ Second report de l'atelier du 17/12/2026 (5 documents), après les retouches pro
 - Non retenu des propositions : Empereur Khim Tay à 8 PV (il reste à 6), Tombe au choix (elle reste aléatoire) ; Bourreau et Tueur à gages à 3 faveurs, non à 2.
 - Interprétation appliquée, à confirmer (traduction `a_relire`) : le bonus de la Crypte est définitif, donné à l'arrivée de chaque pion ressuscité tant qu'elle est en jeu (il reste si elle est détruite ensuite ; un pion ressuscité avant sa pose n'a rien) ; les PV gagnés montent le maximum.
 - Decks de départ : listes inchangées ; texte de La Crypte éternelle mis à jour (la Crypte renforce les pions ressuscités au lieu d'en ressusciter).
-- TOURNOI
+- Grand tournoi des quatorze decks après ce report (630 parties, 6 par affiche, règles de la Beta, styles, parties jusqu'au bout, graine 1, `docs/simulations-decks.md`) : La Garde des Hommes 67 %, La Batterie de la Baie 64 %, L'Essaim de la nuit 63 %, Les Pirates de la Baie 62 %, L'Aube d'Eraserias 60 %, La Couronne d'épines 59 %, L'Atelier Desäng 55 %, Le Bosquet sacré 50 %, La Toile de Khim Tay 49 % (28 % avant), La Brume des contrebandiers 38 % (44 %), Le Pacte de chair et Les Yeux du Val'Helm 35 %, La Crypte éternelle 32 % (23 %), La Peste rouge 32 % ; aucune partie bloquée, premier joueur 53 %. La Toile rejoint le milieu du classement ; la Crypte remonte mais reste en bas (Crypte de la Cité Éternelle jouée 22 fois, 27 % de victoires) ; l'écart de la Brume (±12 points) n'est pas significatif.
 
 ## Choix pour la première version en ligne
 

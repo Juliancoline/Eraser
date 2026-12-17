@@ -4,6 +4,16 @@ Demande de Julian du 17/12/2026 : « Propose des retouches ». La question venai
 
 Ce document ne change rien au jeu : ce sont des propositions. Si Julian les retient, il les saisit dans l'atelier. La règle du 16/12/2026 au soir s'applique : un deck de départ ne perd pas une carte pour équilibrer la méta. Les retouches portent donc sur les cartes, jamais sur les listes des decks.
 
+## Ce que Julian a retenu (second report de l'atelier, 17/12/2026)
+
+- Jeton Araignée à 2 ATK et 2 PV : retenu tel quel.
+- Bourreau et Tueur à gages : 3 faveurs (et non 2) et 4 ATK / 3 PV.
+- Fossoyeur du Val'Naär : 2 cartes au lieu de 5, retenu.
+- Crypte de la Cité Éternelle : autre solution que celle proposée. Elle n'a plus d'actif de résurrection ; elle donne +2 ATK, +2 PV et +1 déplacement à chaque pion ressuscité qui arrive.
+- Non retenus : la Tombe reste aléatoire, l'Empereur Khim Tay reste à 6 PV.
+
+Grand tournoi des quatorze decks après ce report (630 parties, `docs/simulations-decks.md`) : La Toile de Khim Tay 49 % (28 % avant), La Crypte éternelle 32 % (23 %), Les Yeux du Val'Helm 35 % (36 %). La Toile rejoint le milieu du classement ; la Crypte remonte mais reste en bas, avec La Peste rouge.
+
 ## Méthode
 
 Chaque retouche a été essayée seule dans une copie du dépôt, sans toucher aux données du jeu.
