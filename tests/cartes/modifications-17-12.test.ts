@@ -28,8 +28,8 @@ describe("Report de l'atelier du 17/12/2026", () => {
     expect(modele('khim-tay-mere-pondeuse').coutFaveurs).toEqual({ khim_tay: 4 });
   });
 
-  it('jeton-araignee (Araignée) : 2 ATK, 1 PV', () => {
-    expect(JETONS.get('jeton-araignee')).toMatchObject({ atk: 2, pv: 1 });
+  it('jeton-araignee (Araignée) : 2 ATK, 2 PV', () => {
+    expect(JETONS.get('jeton-araignee')).toMatchObject({ atk: 2, pv: 2 });
     const e = positionVide('combat');
     const a = poser(e, 'jeton-araignee', 0, 3, 3);
     const cible = poser(e, TEMOIN, 1, 3, 4);

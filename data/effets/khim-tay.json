@@ -1220,8 +1220,8 @@
     "question": "« Pour ce tour uniquement » : Ciel cendré ne protège que pendant le tour adverse (on ne peut pas cibler vos pions cachés par un sort ou un actif). Interprétation retenue : votre moitié reste cendrée jusqu'au début de votre prochain tour. Est-ce bien cela ?"
   },
   "khim-tay-pantheon-des-cendres": {
-    "statut": "traduite",
-    "empreinte": "d59ca0d0",
+    "statut": "a_relire",
+    "empreinte": "653d9009",
     "mots_cles": [],
     "capacites": [
       {
@@ -1238,21 +1238,21 @@
         ]
       },
       {
-        "declencheur": "actif",
+        "declencheur": "allie_ressuscite",
         "effets": [
           {
-            "brique": "invoquer_du_cimetiere",
-            "filtre": {
-              "categorie": "Pion"
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "evenement"
             },
-            "choix": "aleatoire",
-            "destination": "zone_deploiement",
-            "gratuit": true,
-            "ressusciter": true
+            "atk": 2,
+            "pv": 2,
+            "deplacement": 1
           }
         ]
       }
-    ]
+    ],
+    "question": "« Vos pions ressuscités gagnent +2 ATK, +2 PV, +1 déplacement », avec la note « le bonus s'applique lorsque le pion ressuscité arrive sur le plateau » : interprétation retenue, un bonus définitif donné à l'arrivée de chaque pion ressuscité tant que la Crypte est en jeu (il reste si la Crypte est détruite ensuite ; un pion ressuscité avant la pose de la Crypte n'a rien). Les PV gagnés montent aussi le maximum. Est-ce bien cela ?"
   },
   "hera-cauchemar": {
     "statut": "a_relire",
@@ -1394,7 +1394,7 @@
   },
   "khim-tay-fossoyeur-du-val-naar": {
     "statut": "traduite",
-    "empreinte": "12580ddf",
+    "empreinte": "8413eb6f",
     "mots_cles": [],
     "capacites": [
       {
@@ -1403,7 +1403,7 @@
           {
             "brique": "defausser",
             "joueur": "soi",
-            "nombre": 5,
+            "nombre": 2,
             "depuis": "deck"
           }
         ]
@@ -1580,7 +1580,7 @@
   "khim-tay-spectre-du-vaal": {
     "statut": "a_relire",
     "empreinte": "86b40e39",
-    "question": "« S'il a été ressuscité, gagne +5 ATK +PV » : le nombre de PV manque ; interprétation retenue, à son arrivée, s'il a été ramené par un effet « ressuscitez » (Tombe, Crypte de la Cité Éternelle, Saa Vie), il gagne +5 ATK et +5 PV. Est-ce bien cela ?",
+    "question": "« S'il a été ressuscité, gagne +5 ATK +PV » : le nombre de PV manque ; interprétation retenue, à son arrivée, s'il a été ramené par un effet « ressuscitez » (Tombe, Saa Vie), il gagne +5 ATK et +5 PV ; avec la Crypte de la Cité Éternelle en jeu, il gagne en plus ses +2 ATK, +2 PV et +1 déplacement. Est-ce bien cela ?",
     "mots_cles": [
       "Vol"
     ],

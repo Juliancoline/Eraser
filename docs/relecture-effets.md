@@ -6,7 +6,7 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 
 | Deck | Cartes | Traduites | À relire | Effets spéciaux |
 | --- | --- | --- | --- | --- |
-| Khim Tay | 64 | 40 | 23 | 1 |
+| Khim Tay | 64 | 39 | 24 | 1 |
 | Héra | 58 | 38 | 17 | 3 |
 | Filitus | 59 | 44 | 14 | 1 |
 | Renanda | 60 | 34 | 24 | 2 |
@@ -14,7 +14,7 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 | Récompenses | 3 | 1 | 2 | 0 |
 | Empereurs | 14 | 10 | 4 | 0 |
 | Jetons | 9 | 1 | 1 | 0 |
-| **Total** | **310** | **201** | **95** | **7** |
+| **Total** | **310** | **200** | **96** | **7** |
 
 Erreurs de vérification : 0. Textes modifiés depuis la traduction : 0.
 
@@ -73,6 +73,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Prend le contrôle d'un pion adverse » : pour combien de temps, et quels pions ? Interprétation retenue : contrôle définitif d'un pion adverse (jeton ou pion bâtiment compris, pas un Empereur ; Camouflage protège). Le pion reste sur sa case et garde son état (PV, bonus, effets en cours) ; il peut agir dès ce tour comme un pion posé ; à sa mort, sa carte va au cimetière du joueur qui le contrôle.
 - **Les trois cœurs d'Animenor** (Épique, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. / Actif : payez 5 faveurs Khim Tay pour cendrer votre moitié du plateau jusqu'à votre prochain tour. »  
   « Pour ce tour uniquement » : Ciel cendré ne protège que pendant le tour adverse (on ne peut pas cibler vos pions cachés par un sort ou un actif). Interprétation retenue : votre moitié reste cendrée jusqu'au début de votre prochain tour. Est-ce bien cela ?
+- **Crypte de la Cité Éternelle** (Épique, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. / Passif : vos pions ressuscités gagnent +2 ATK, +2 PV et +1 déplacement à leur arrivée. »  
+  « Vos pions ressuscités gagnent +2 ATK, +2 PV, +1 déplacement », avec la note « le bonus s'applique lorsque le pion ressuscité arrive sur le plateau » : interprétation retenue, un bonus définitif donné à l'arrivée de chaque pion ressuscité tant que la Crypte est en jeu (il reste si la Crypte est détruite ensuite ; un pion ressuscité avant la pose de la Crypte n'a rien). Les PV gagnés montent aussi le maximum. Est-ce bien cela ?
 - **Âpreté** (Épique, Pion) — « Actif : ce pion gagne 1 mot-clé aléatoire. »  
   « Gagne indéfiniment un mot-clé aléatoire » : parmi les 12, ou parmi ceux qu'elle n'a pas ? Interprétation retenue : le mot-clé est tiré parmi ceux qu'elle n'a pas à ce moment, et il est permanent. Selon la note de Julian, un Bouclier consommé est perdu comme tout Bouclier : il peut être tiré de nouveau. Avec les 12 mots-clés, l'actif ne peut plus être utilisé.
 - **Araignée du Val'Helm** (Commun, Pion) — « Passif : Vol. / Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Araignée. »  
@@ -82,7 +84,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 - **Calamité** (Épique, Pion) — « Passif : à son arrivée, son ATK et ses PV deviennent égaux à X. »  
   « Payer X faveur de Khim Tay pour gagner autant d'ATK et de PV » : interprétation retenue, X est le coût de la carte (X faveurs Khim Tay, choisi en la jouant) et le pion arrive avec X ATK et X PV, comme les autres pions X. Est-ce bien cela ?
 - **Spectre du Väal** (Commun, Pion) — « Passif : Vol. / Passif : à son arrivée, s'il a été ressuscité, gagne +5 ATK et +5 PV. »  
-  « S'il a été ressuscité, gagne +5 ATK +PV » : le nombre de PV manque ; interprétation retenue, à son arrivée, s'il a été ramené par un effet « ressuscitez » (Tombe, Crypte de la Cité Éternelle, Saa Vie), il gagne +5 ATK et +5 PV. Est-ce bien cela ?
+  « S'il a été ressuscité, gagne +5 ATK +PV » : le nombre de PV manque ; interprétation retenue, à son arrivée, s'il a été ramené par un effet « ressuscitez » (Tombe, Saa Vie), il gagne +5 ATK et +5 PV ; avec la Crypte de la Cité Éternelle en jeu, il gagne en plus ses +2 ATK, +2 PV et +1 déplacement. Est-ce bien cela ?
 
 ### Héra
 

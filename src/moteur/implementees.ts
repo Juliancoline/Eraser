@@ -32,6 +32,6 @@ export const GESTIONNAIRES_IMPLEMENTES: ReadonlySet<string> = new Set([
 
 export const DECLENCHEURS_IMPLEMENTES: ReadonlySet<string> = new Set([
   'jeu', 'arrivee', 'mort', 'debut_tour', 'actif', 'en_main', 'aura', 'elimine', 'apres_attaque', 'inflige_degats',
-  'apres_deplacement', 'entre_sur_case', 'deplace_par_effet', 'pion_meurt', 'pion_sacrifie', 'allie_meurt', 'allie_soigne', 'allie_renforce',
+  'apres_deplacement', 'entre_sur_case', 'deplace_par_effet', 'pion_meurt', 'pion_sacrifie', 'allie_meurt', 'allie_soigne', 'allie_renforce', 'allie_ressuscite',
   'allie_attaque', 'pioche', 'piege_declenche', 'fin_tour', 'subit_degats', 'empereur_adverse_deplace',
 ]);

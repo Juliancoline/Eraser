@@ -1323,6 +1323,13 @@ function invoquerCarte(x: Exec, b: Brique): Ref[] | null {
   ev.push({ type: 'invocation', joueur: j, pion: p.uid, modele: p.modele, case: { ...c } });
   recalculer(e);
   declencher(e, p, 'arrivee', ev);
+  // « Vos pions ressuscités gagnent… » (Crypte de la Cité Éternelle, 17/12/2026) : les autres pions et les bâtiments
+  // de son joueur réagissent à l'arrivée d'un pion ressuscité, qui est l'objet de l'événement.
+  if (p.ressuscite) {
+    for (const o of [...e.pions, ...e.batiments]) {
+      if (o.proprietaire === j && o.uid !== p.uid) declencher(e, o, 'allie_ressuscite', ev, { objet: 'pion', contexte: { evenement: { pion: p.uid } } });
+    }
+  }
   return [{ pion: p.uid }];
 }
 

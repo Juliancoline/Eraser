@@ -274,6 +274,10 @@ Ajoutés avec le report de l'atelier du 17/12/2026 (13 documents) ; testés dans
 - `infliger` avec `"et": sélecteur` : une seconde cible, désignée avant que les dégâts tombent, qui les subit en même temps que la première (Fléau des rois : un de vos Empereurs et un Empereur adverse ; si les deux vrais tombent ensemble, la partie est nulle, comme avec l'ancien Fléau qui touchait tous les Empereurs). Deux briques `infliger` à la suite ne conviennent pas : la première élimine et finit la partie avant le second choix.
 - Aura `bonus_degats` `{"contre": "batiment_ou_pion_batiment", "valeur": 4}` sans `"pour"` : +4 dégâts aux attaques du porteur contre un bâtiment ou un pion bâtiment (Trébuchet, à 0 ATK : il ne blesse plus rien d'autre). Le facteur (`"facteur": 2`, doublement) n'a plus de carte.
 
+### Ajouts du 17/12/2026 (second report)
+
+- Déclencheur `allie_ressuscite` (Crypte de la Cité Éternelle) : un autre pion du même propriétaire arrive ressuscité (brique `invoquer_du_cimetiere` avec `ressusciter` : Tombe, Saa Vie). Il est porté par les autres pions et par les bâtiments de ce joueur, et se déclenche après les effets « à son arrivée » du pion ressuscité (`invoquerCarte` d'`effets.ts`). Le pion ressuscité est l'objet de l'événement (`"qui": "evenement"`) : `{"declencheur": "allie_ressuscite", "effets": [{"brique": "modifier_stats", "cible": {"qui": "evenement"}, "atk": 2, "pv": 2, "deplacement": 1}]}`. Un pion posé depuis la main, un jeton ou une copie ne le déclenche pas.
+
 ## Cartes Récompense et quêtes
 
 Les cartes Récompense (`data/cartes/recompenses.json`) se traduisent comme les autres, dans `data/effets/recompenses.json`. Le moteur les charge avec les cartes des decks (`MODELES`, drapeau `recompense`), mais elles ne sont dans aucun deck (`exemplaires` 0) : seule une quête les donne.

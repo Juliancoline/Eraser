@@ -203,11 +203,11 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 4
+      "khim_tay": 3
     },
     "cout_faveurs_texte": "4",
     "atk": 4,
-    "pv": 2,
+    "pv": 3,
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : quand ce pion élimine un pion ou Empereur, invoquez 1 jeton Tombe sur la case de sa victime.",
@@ -231,11 +231,11 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 4
+      "khim_tay": 3
     },
     "cout_faveurs_texte": "4",
     "atk": 4,
-    "pv": 2,
+    "pv": 3,
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : quand ce pion élimine un pion, un bâtiment ou un Empereur, piochez 1 carte.",
@@ -1273,7 +1273,7 @@
     "pv": 15,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : ressuscitez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nPassif : vos pions ressuscités gagnent +2 ATK, +2 PV et +1 déplacement à leur arrivée.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1281,7 +1281,7 @@
     ],
     "exemplaires": 1,
     "statut": "Nouveau",
-    "note": ""
+    "note": "Le bonus s'applique lorsque le pion ressuscité arrive sur le plateau."
   },
   {
     "id": "hera-cauchemar",
@@ -1494,7 +1494,7 @@
     "pv": 2,
     "deplacement": "1 D",
     "portee": "4 D",
-    "effet": "Actif : défaussez les 5 premières cartes de votre deck.",
+    "effet": "Actif : défaussez les 2 premières cartes de votre deck.",
     "types": [
       "Zal' Dry",
       "Mage"

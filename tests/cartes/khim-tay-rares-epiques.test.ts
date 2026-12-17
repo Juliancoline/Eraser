@@ -809,37 +809,39 @@ describe('Khim Tay : cartes épiques', () => {
     expect(vuePour(f, 1).pions.find((p) => p.uid === mien.uid)!.cache).toBeFalsy();
   });
 
-  it('khim-tay-pantheon-des-cendres (Crypte de la Cité Eternelle) : produit 1 / 2 / 3 faveurs Khim Tay ; actif : invoque gratuitement un pion aléatoire de votre cimetière', () => {
+  it('khim-tay-pantheon-des-cendres (Crypte de la Cité Éternelle) : produit 1 / 2 / 3 faveurs Khim Tay ; vos pions ressuscités gagnent +2 ATK, +2 PV et +1 déplacement à leur arrivée', () => {
     for (const niveau of [1, 2, 3] as const) {
       const e = positionVide('jeu');
       poserBatiment(e, 'khim-tay-pantheon-des-cendres', 0, 6, niveau);
       expect(production(e)).toMatchObject({ dollars: 0, khim_tay: niveau });
     }
-    // Plus de limite de coût : au niveau 1, Dalpha (9 faveurs) peut revenir.
-    const invoques = new Set<string>();
-    for (let hasard = 1; hasard <= 12; hasard++) {
-      let e = positionVide('actifs');
-      e.hasard = hasard * 7919;
-      const crypte = poserBatiment(e, 'khim-tay-pantheon-des-cendres', 0, 6);
-      e.joueurs[0].cimetiere = [carte('cim1', 'khim-tay-toile'), carte('cim2', 'khim-tay-guerrier'), carte('cim5', 'khim-tay-dalpha-enfant-de-la-destruction')];
-      const ressources = structuredClone({ dollars: e.joueurs[0].dollars, faveurs: e.joueurs[0].faveurs });
-      e = jouer(e, { type: 'activer', joueur: 0, source: crypte.uid });
-      // Le joueur ne choisit que la case, pas la carte.
-      expect(e.decision!.options.every((o) => 'case' in o && o.case.y <= 1)).toBe(true);
-      e = choisir(e, option(e, { case: { x: 6, y: 1 } }));
-      const invoque = e.pions.find((p) => p.x === 6 && p.y === 1)!;
-      expect(['cim2', 'cim5']).toContain(invoque.carte!.uid); // un pion, jamais le sort
-      expect(e.joueurs[0].cimetiere.map((c) => c.uid)).not.toContain(invoque.carte!.uid);
-      expect({ dollars: e.joueurs[0].dollars, faveurs: e.joueurs[0].faveurs }).toEqual(ressources);
-      expect(raisonNePeutPasActiver(e, crypte.uid)).toMatch(/déjà utilisé/);
-      invoques.add(invoque.carte!.uid);
-    }
-    expect([...invoques].sort()).toEqual(['cim2', 'cim5']);
-    // Aucun pion au cimetière : refusé.
-    const g = positionVide('actifs');
-    const c2 = poserBatiment(g, 'khim-tay-pantheon-des-cendres', 0, 6);
-    g.joueurs[0].cimetiere = [carte('cim1', 'khim-tay-toile')];
-    refus(g, { type: 'activer', joueur: 0, source: c2.uid });
+    // Plus d'actif depuis le 17/12/2026.
+    expect(modele('khim-tay-pantheon-des-cendres').capacites.some((c) => c.declencheur === 'actif')).toBe(false);
+    // Une Tombe ressuscite le Soldat des cendres (4/3, 2 H V) : avec la Crypte en jeu, il arrive à 6/5 en 3 H V.
+    const ressusciter = (avecCrypte: boolean, id = 'khim-tay-guerrier') => {
+      let e = positionVide('jeu');
+      if (avecCrypte) poserBatiment(e, 'khim-tay-pantheon-des-cendres', 0, 6);
+      e.joueurs[0].cimetiere = [carte('s1', id)];
+      poser(e, 'jeton-tombe', 0, 4, 1);
+      e = passerJusqua(passerJusqua(e, 'jeu', 1), 'jeu', 0);
+      return e.pions.find((p) => p.carte?.uid === 's1')!;
+    };
+    const sans = ressusciter(false);
+    expect(sans).toMatchObject({ atk: 4, pv: 3, ressuscite: true });
+    expect(sans.deplacement).toMatchObject({ cases: 2 });
+    const avec = ressusciter(true);
+    expect(avec).toMatchObject({ atk: 6, pv: 5, ressuscite: true });
+    expect(avec.deplacement).toMatchObject({ cases: 3 });
+    // Le Spectre du Väal (1/1) ressuscité gagne ses +5 / +5, puis les +2 / +2 de la Crypte : 8/8.
+    expect(ressusciter(false, 'khim-tay-spectre-du-vaal')).toMatchObject({ atk: 6, pv: 6 });
+    expect(ressusciter(true, 'khim-tay-spectre-du-vaal')).toMatchObject({ atk: 8, pv: 8 });
+    // Un pion posé depuis la main n'a rien.
+    let f = positionVide('jeu');
+    poserBatiment(f, 'khim-tay-pantheon-des-cendres', 0, 6);
+    const uid = donnerCarte(f, 0, 'khim-tay-guerrier');
+    f.joueurs[0].faveurs.khim_tay = 5;
+    f = jouer(f, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 2, y: 1 } });
+    expect(f.pions.find((p) => p.carte?.uid === uid)).toMatchObject({ atk: 4, pv: 3 });
   });
 
   it("hera-cauchemar (Âpreté) : actif, gagne pour de bon un mot-clé tiré au hasard parmi ceux qu'elle n'a pas", () => {

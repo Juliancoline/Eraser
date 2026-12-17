@@ -69,7 +69,7 @@ describe('Khim Tay : cartes communes', () => {
     expect(pion(r, chevaucheur.uid)).toBeUndefined();
     // Aucun choix : l'Araignée prend la case du Chevaucheur, pour son propriétaire.
     expect(r.decision).toBeNull();
-    expect(r.pions.filter((p) => p.modele === 'jeton-araignee' && p.proprietaire === 1)).toEqual([expect.objectContaining({ x: 3, y: 4, atk: 2, pv: 1 })]);
+    expect(r.pions.filter((p) => p.modele === 'jeton-araignee' && p.proprietaire === 1)).toEqual([expect.objectContaining({ x: 3, y: 4, atk: 2, pv: 2 })]);
   });
 
   it('khim-tay-guerrier (Soldat des cendres) : à sa mort dans votre moitié du plateau, sa case devient Ciel cendré pour vous', () => {
@@ -225,7 +225,7 @@ describe('Khim Tay : cartes communes', () => {
   });
 
   it('khim-tay-inquisiteur (Bourreau) : quand il élimine un pion ou un Empereur, un jeton Tombe arrive sur la case de sa victime', () => {
-    expect(stats('khim-tay-inquisiteur')).toMatchObject({ atk: 4, pv: 2 });
+    expect(stats('khim-tay-inquisiteur')).toMatchObject({ atk: 4, pv: 3 });
     // Blesser sans éliminer : rien.
     const e = positionVide('combat');
     const bourreau = poser(e, 'khim-tay-inquisiteur', 0, 3, 3);
@@ -253,7 +253,7 @@ describe('Khim Tay : cartes communes', () => {
   });
 
   it('khim-tay-chroniqueur (Tueur à gage) : pioche une carte quand il élimine un pion ou un Empereur', () => {
-    expect(stats('khim-tay-chroniqueur')).toMatchObject({ atk: 4, pv: 2 });
+    expect(stats('khim-tay-chroniqueur')).toMatchObject({ atk: 4, pv: 3 });
     const e = positionVide('combat');
     const tueur = poser(e, 'khim-tay-chroniqueur', 0, 3, 3);
     const cible = poser(e, 'jeton-araignee', 1, 1, 5);

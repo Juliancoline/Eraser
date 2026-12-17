@@ -20,6 +20,7 @@
     "pion_sacrifie": "Un pion (de l'un ou l'autre joueur, pas un Empereur) est sacrifié : il meurt par la brique sacrifier (Tribut interdite, 16/12/2026).",
     "allie_soigne": "Un pion allié est soigné.",
     "allie_renforce": "Un autre pion allié (pas un Empereur) reçoit un bonus d'ATK ou de PV : modifier_stats positive, permanente ou temporaire, ou multiplier_stats. Ni un soin ni une aura ; une fois par bonus, même s'il donne ATK et PV ; le bonus gagné par ce déclencheur ne le relance pas. Le pion renforcé est l'objet de l'événement (qui : evenement).",
+    "allie_ressuscite": "Un autre pion de son propriétaire est ressuscité (il arrive par une brique invoquer_du_cimetiere avec ressusciter : Tombe, Saa Vie), après ses effets « à son arrivée ». Le pion ressuscité est l'objet de l'événement (qui : evenement). Crypte de la Cité Éternelle, 17/12/2026.",
     "allie_attaque": "Un autre pion allié attaque.",
     "pioche": "Son propriétaire pioche une carte.",
     "piege_declenche": "Un pion adverse déclenche un piège.",

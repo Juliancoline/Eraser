@@ -184,15 +184,15 @@ describe('Khim Tay : cartes du 15/12/2026', () => {
     expect(r.pions.find((p) => p.modele === 'khim-tay-calamite')).toMatchObject({ atk: 4, pv: 4, pvMax: 4 });
   });
 
-  it('khim-tay-fossoyeur-du-val-naar (Fossoyeur du Val’Naär) : actif, défaussez les 5 premières cartes de votre deck', () => {
+  it('khim-tay-fossoyeur-du-val-naar (Fossoyeur du Val’Naär) : actif, défaussez les 2 premières cartes de votre deck', () => {
     expect(stats('khim-tay-fossoyeur-du-val-naar')).toEqual({ atk: 3, pv: 2 });
     const e = positionVide('actifs');
     const f = poser(e, 'khim-tay-fossoyeur-du-val-naar', 0, 3, 1);
-    const dessus = e.construits.piles[0].slice(0, 5).map((c) => c.uid);
+    const dessus = e.construits.piles[0].slice(0, 2).map((c) => c.uid);
     const taille = e.construits.piles[0].length;
     const adverse = e.construits.piles[1].length;
     const r = jouer(e, { type: 'activer', joueur: 0, source: f.uid });
-    expect(r.construits.piles[0]).toHaveLength(taille - 5);
+    expect(r.construits.piles[0]).toHaveLength(taille - 2);
     expect(r.construits.piles[1]).toHaveLength(adverse);
     expect(r.joueurs[0].cimetiere.map((c) => c.uid)).toEqual(expect.arrayContaining(dessus));
   });
