@@ -19,6 +19,7 @@ import { installerDecks, type Revoir } from './decks.ts';
 import { installerLexique } from './lexique.ts';
 import { installerPaquets } from './paquets.ts';
 import { installerEnLigne } from './en-ligne.ts';
+import { installerImages, type ConsignesImages } from './images.ts';
 import { installerQuetes, type Base } from './quetes.ts';
 import { installerStatistiques, type CarteStat } from './statistiques.ts';
 
@@ -178,6 +179,7 @@ let lexique: ReturnType<typeof installerLexique> | null = null;
 /** L'onglet « Paquets » (étape 6). */
 let paquets: ReturnType<typeof installerPaquets> | null = null;
 let enLigne: ReturnType<typeof installerEnLigne> | null = null;
+let images: ReturnType<typeof installerImages> | null = null;
 let ouverte: string | null = null;
 let brouillon: Carte | null = null;
 let enregistrement = false;
@@ -428,10 +430,10 @@ function majEtat(): void {
     absente: 'enregistrement indisponible : ouvrez la page sur claude.ai, connecté',
     erreur: 'enregistrement en erreur : rechargez la page',
   }[etatBase];
-  const nouvelles = [...modifs.values()].filter((m) => m.nouvelle).length, modifiees = modifs.size - nouvelles, nbQuetes = quetes.liste().length, nbDecks = decks?.modifies().length ?? 0, nbRegles = lexique?.modifies().length ?? 0, nbPaquets = paquets?.modifie() ? 1 : 0, nbEnLigne = enLigne?.modifie() ? 1 : 0;
+  const nouvelles = [...modifs.values()].filter((m) => m.nouvelle).length, modifiees = modifs.size - nouvelles, nbQuetes = quetes.liste().length, nbDecks = decks?.modifies().length ?? 0, nbRegles = lexique?.modifies().length ?? 0, nbPaquets = paquets?.modifie() ? 1 : 0, nbEnLigne = enLigne?.modifie() ? 1 : 0, nbImages = images?.modifie() ? 1 : 0;
   const s = (n: number) => (n > 1 ? 's' : '');
   $('etat').textContent = exportees.length
-    ? `${exportees.filter((c) => !c._jeton).length} cartes et ${exportees.filter((c) => c._jeton).length} jetons dans le jeu (commit ${infoDonnees.commit}) · ${modifiees} modifiée${s(modifiees)}, ${nouvelles} nouvelle${s(nouvelles)}, ${nbQuetes} quête${s(nbQuetes)}, ${nbDecks} deck${s(nbDecks)}, ${nbRegles} règle${s(nbRegles)}${nbPaquets ? ', les paquets' : ''}${nbEnLigne ? ', les parties en ligne' : ''} à reporter · ${enreg}`
+    ? `${exportees.filter((c) => !c._jeton).length} cartes et ${exportees.filter((c) => c._jeton).length} jetons dans le jeu (commit ${infoDonnees.commit}) · ${modifiees} modifiée${s(modifiees)}, ${nouvelles} nouvelle${s(nouvelles)}, ${nbQuetes} quête${s(nbQuetes)}, ${nbDecks} deck${s(nbDecks)}, ${nbRegles} règle${s(nbRegles)}${nbPaquets ? ', les paquets' : ''}${nbEnLigne ? ', les parties en ligne' : ''}${nbImages ? ', le style des images' : ''} à reporter · ${enreg}`
     : $('etat').textContent;
   $('nb-quetes').textContent = String(nbQuetes);
   $('nb-a-revoir').textContent = String(new Set(revoir.cartes.map((r) => r.id)).size);
@@ -602,19 +604,17 @@ function majFiche(): void {
   ($('bouton-annuler') as HTMLButtonElement).disabled = !nonEnregistre;
 }
 
-/** Consignes communes aux images (data/images-cartes.json), lues dans cartes.json. */
-interface ConsignesImages { style: string; a_eviter: string; formats: Record<string, string>; couleurs: Record<string, string> }
+/** Consignes communes aux images (data/images-cartes.json), lues dans cartes.json ; l'onglet « Images » les remplace par celles qu'il a enregistrées. */
 let consignesImages: ConsignesImages | null = null;
 
 /** Le prompt d'image d'une carte : style commun, format de sa nature, couleur de sa divinité, puis sa description. */
-function promptComplet(c: Carte): string {
-  const k = consignesImages;
+function promptComplet(c: Carte, k: ConsignesImages | null = images?.consignes() ?? consignesImages): string {
   const description = String(c.description_image ?? '').trim() || '(description à écrire)';
   if (!k) return description;
   const nature = c._jeton ? 'Jeton' : c._empereur ? 'Empereur' : c.categorie;
   const couleurs = c._jeton || c._empereur || c.deck === 'Universelles' || !(c.decks ?? []).length ? [c.deck] : c.decks;
   const couleur = couleurs.map((d) => k.couleurs[d] ? `${d} : ${k.couleurs[d]}` : '').filter(Boolean).join(' ; ');
-  return [`Carte « ${c.nom} » (${nature}${c._jeton ? '' : `, ${c.rarete}`}, ${c.deck}).`, k.style, k.formats[nature] ?? '',
+  return [`Carte « ${String(c.nom).trim()} » (${nature}${c._jeton ? '' : `, ${c.rarete}`}, ${c.deck}).`, k.style, k.formats[nature] ?? '',
     couleur ? `Couleurs de la divinité : ${couleur}.` : '', `À montrer : ${description}`, k.a_eviter].filter(Boolean).join('\n\n');
 }
 
@@ -752,7 +752,9 @@ function texteResume(): string {
   const paquetsTexte = p ? [`Paquets et économie, modifiés le ${dateLisible(p.modifie_le)} :\n${paquets!.lignes(p).map((l) => `  - ${l}`).join('\n')}`] : [];
   const el = enLigne?.modifie();
   const enLigneTexte = el ? [`Parties en ligne, modifiées le ${dateLisible(el.modifie_le)} :\n${enLigne!.lignes(el).map((l) => `  - ${l}`).join('\n')}`] : [];
-  return [...cartesTexte, ...quetesTexte, ...decksTexte, ...reglesTexte, ...paquetsTexte, ...enLigneTexte].join('\n\n') || 'Aucune carte modifiée, aucune quête, aucun deck, aucune règle.';
+  const im = images?.modifie();
+  const imagesTexte = im ? [`Style des images, modifié le ${dateLisible(im.modifie_le)} :\n${images!.lignes(im).map((l) => `  - ${l}`).join('\n')}`] : [];
+  return [...cartesTexte, ...quetesTexte, ...decksTexte, ...reglesTexte, ...paquetsTexte, ...enLigneTexte, ...imagesTexte].join('\n\n') || 'Aucune carte modifiée, aucune quête, aucun deck, aucune règle.';
 }
 
 const libelleGenre = (m: Modif) => (m.genre === 'jeton' ? 'nouveau jeton' : m.genre === 'recompense' ? 'nouvelle carte Récompense' : m.genre === 'empereur' ? 'nouvel Empereur' : 'nouvelle carte');
@@ -792,11 +794,16 @@ function rendreResume(): void {
       <h3><button class="lien" data-action="ouvrir-paquets-depuis-resume">Parties en ligne</button> <span class="meta">chrono, file et discussion · ${echapper(dateLisible(reglesEnLigne.modifie_le))}</span></h3>
       <ul class="lignes-quete">${enLigne!.lignes(reglesEnLigne).map((l) => `<li>${echapper(l)}</li>`).join('')}</ul>
     </section>` : '';
-  const total = liste.length + listeQuetes.length + listeDecks.length + listeRegles.length + (reglesPaquets ? 1 : 0) + (reglesEnLigne ? 1 : 0);
+  const styleImages = images?.modifie() ?? null;
+  const sectionImages = styleImages ? `<section>
+      <h3><button class="lien" data-action="ouvrir-images-depuis-resume">Style des images</button> <span class="meta">consignes communes aux images · ${echapper(dateLisible(styleImages.modifie_le))}</span></h3>
+      <ul class="lignes-quete">${images!.lignes(styleImages).map((l) => `<li>${echapper(l)}</li>`).join('')}</ul>
+    </section>` : '';
+  const total = liste.length + listeQuetes.length + listeDecks.length + listeRegles.length + (reglesPaquets ? 1 : 0) + (reglesEnLigne ? 1 : 0) + (styleImages ? 1 : 0);
   r.innerHTML = `<div class="boite">
     <div class="tete-resume"><h2>Résumé des modifications (${total})</h2><button class="nav" data-action="fermer-resume" aria-label="Fermer">${ICONES.fermer}</button></div>
     <p class="meta">Ce que Claude reportera dans le jeu quand vous le lui demanderez. Carte modifiée : valeur dans le jeu ${ICONES.devient} nouvelle valeur. Carte créée et quête : tout ce qui est écrit. Deck, mot-clé et effet spécial : ce qui change par rapport au jeu.</p>
-    <div class="liste-resume">${total ? liste.map(section).join('') + listeQuetes.map(sectionQuete).join('') + listeDecks.map(sectionDeck).join('') + listeRegles.map(sectionRegle).join('') + sectionPaquets + sectionEnLigne : '<p class="vide">Aucune carte modifiée ni créée, aucune quête, aucun deck, aucune règle pour l\'instant.</p>'}</div>
+    <div class="liste-resume">${total ? liste.map(section).join('') + listeQuetes.map(sectionQuete).join('') + listeDecks.map(sectionDeck).join('') + listeRegles.map(sectionRegle).join('') + sectionPaquets + sectionEnLigne + sectionImages : '<p class="vide">Aucune carte modifiée ni créée, aucune quête, aucun deck, aucune règle pour l\'instant.</p>'}</div>
     <div class="actions"><button class="bouton principal" data-action="copier-resume"${total ? '' : ' disabled'}>Copier le résumé</button></div>
   </div>`;
   r.hidden = false;
@@ -872,7 +879,7 @@ async function creer(): Promise<void> {
 
 // ------------------------------------------------------------------ onglets et quêtes
 
-type Onglet = 'cartes' | 'quetes' | 'stats' | 'decks' | 'lexique' | 'paquets';
+type Onglet = 'cartes' | 'quetes' | 'stats' | 'decks' | 'lexique' | 'paquets' | 'images';
 function montrerOnglet(o: Onglet): void {
   if (o !== 'cartes' && sale()) { alerteNonEnregistre = true; rendreEditeur(); return; }
   if (o !== 'cartes' && ouverte) fermer(true);
@@ -881,7 +888,7 @@ function montrerOnglet(o: Onglet): void {
   if (o !== 'lexique' && lexique && !lexique.fermer()) return;
   document.body.dataset.onglet = o;
   for (const b of document.querySelectorAll<HTMLElement>('[data-onglet-vers]')) b.setAttribute('aria-selected', String(b.dataset.ongletVers === o));
-  if (o === 'quetes') quetes.rafraichir(); else if (o === 'stats') stats.rafraichir(); else if (o === 'decks') decks?.rafraichir(); else if (o === 'lexique') lexique?.rafraichir(); else if (o === 'paquets') { paquets?.rafraichir(); enLigne?.rafraichir(); } else ajusterTextes($('grille'));
+  if (o === 'quetes') quetes.rafraichir(); else if (o === 'stats') stats.rafraichir(); else if (o === 'decks') decks?.rafraichir(); else if (o === 'lexique') lexique?.rafraichir(); else if (o === 'paquets') { paquets?.rafraichir(); enLigne?.rafraichir(); } else if (o === 'images') images?.rafraichir(); else ajusterTextes($('grille'));
   try { sessionStorage.setItem('atelier-onglet', o); } catch { /* stockage indisponible */ }
   window.scrollTo({ top: 0 });
 }
@@ -948,6 +955,7 @@ document.addEventListener('click', (ev) => {
     case 'fermer-resume': $('resume').hidden = true; break;
     case 'ouvrir-depuis-resume': $('resume').hidden = true; montrerOnglet('cartes'); if (document.body.dataset.onglet === 'cartes') ouvrir(el.dataset.id!); break;
     case 'ouvrir-paquets-depuis-resume': $('resume').hidden = true; montrerOnglet('paquets'); break;
+    case 'ouvrir-images-depuis-resume': $('resume').hidden = true; montrerOnglet('images'); break;
     case 'ouvrir-regle-depuis-resume': $('resume').hidden = true; montrerOnglet('lexique'); if (document.body.dataset.onglet === 'lexique') lexique?.ouvrir(el.dataset.id!); break;
     case 'ouvrir-deck-depuis-resume': $('resume').hidden = true; montrerOnglet('decks'); if (document.body.dataset.onglet === 'decks') decks?.ouvrir(el.dataset.id!); break;
     case 'ouvrir-quete-depuis-resume': $('resume').hidden = true; montrerOnglet('quetes'); if (document.body.dataset.onglet === 'quetes') quetes.ouvrir(el.dataset.id!); break;
@@ -1057,6 +1065,7 @@ async function brancherBase(): Promise<void> {
   lexique?.brancher(base);
   paquets?.brancher(base);
   enLigne?.brancher(base);
+  images?.brancher(base);
 }
 
 async function demarrer(): Promise<void> {
@@ -1104,6 +1113,18 @@ async function demarrer(): Promise<void> {
       notifier,
       apresChangement: () => { majEtat(); if (!$('resume').hidden) rendreResume(); },
     }, { reportees });
+    images = installerImages({
+      notifier,
+      apresChangement: () => { majEtat(); if (!$('resume').hidden) rendreResume(); },
+      exemple: (nature, divinite, k) => {
+        const genre = (c: Carte) => (c._jeton ? 'Jeton' : c._empereur ? 'Empereur' : c.categorie);
+        const decrite = (x: Carte) => !!String(x.description_image ?? '').trim();
+        const liste = cartes.map(effective).filter((c) => genre(c) === nature);
+        const siennes = liste.filter((c) => c.deck === divinite);
+        const c = siennes.find(decrite) ?? siennes[0] ?? liste.find(decrite) ?? liste[0];
+        return c ? { nom: c.nom, prompt: promptComplet(c, k) } : null;
+      },
+    }, { reportees, jeu: consignesImages });
     reconstruire();
     infoDonnees = { commit: donnees.commit, genere_le: donnees.genere_le };
   } catch (e) {
@@ -1112,7 +1133,7 @@ async function demarrer(): Promise<void> {
   }
   rendreGrille();
   let onglet: Onglet = 'cartes';
-  try { const garde = sessionStorage.getItem('atelier-onglet'); if (garde === 'quetes' || garde === 'stats' || garde === 'decks' || garde === 'lexique' || garde === 'paquets') onglet = garde; } catch { /* stockage indisponible */ }
+  try { const garde = sessionStorage.getItem('atelier-onglet'); if (garde === 'quetes' || garde === 'stats' || garde === 'decks' || garde === 'lexique' || garde === 'paquets' || garde === 'images') onglet = garde; } catch { /* stockage indisponible */ }
   montrerOnglet(onglet);
   void brancherBase();
 }

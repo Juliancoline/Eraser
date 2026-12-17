@@ -55,6 +55,7 @@ body[data-onglet="stats"] #a-revoir { display: none; }
 body[data-onglet="decks"] :is(.outils, .compte, .grille-cartes, .vue-quetes), body:not([data-onglet="decks"]) .vue-decks { display: none; }
 body[data-onglet="lexique"] :is(.outils, .compte, .grille-cartes, .vue-quetes), body:not([data-onglet="lexique"]) .vue-lexique { display: none; }
 body[data-onglet="paquets"] :is(.outils, .compte, .grille-cartes, .vue-quetes), body:not([data-onglet="paquets"]) .vue-paquets { display: none; }
+body[data-onglet="images"] :is(.outils, .compte, .grille-cartes, .vue-quetes), body:not([data-onglet="images"]) .vue-images { display: none; }
 
 /* ------------------------------------------------------------------ barre de filtres */
 .outils {
@@ -728,6 +729,22 @@ button.puce[class*="deck-"][aria-pressed="true"] {
 .vue-en-ligne h3 .ruban { position: static; }
 .vue-en-ligne .titre-analyse { margin-top: .4rem; }
 .barre-paquets.en-ligne { margin-top: 1rem; align-items: flex-start; }
+
+/* ------------------------------------------------------------------ onglet « Images » : style commun des images */
+.vue-images { padding: 1rem var(--marge) 3rem; }
+.vue-images .meta { color: var(--ui-texte-secondaire); font-style: italic; font-size: .95rem; line-height: 1.4; }
+.vue-images textarea { width: 100%; padding: .45rem .6rem; resize: vertical; font-family: var(--police-texte); font-size: 1rem; line-height: 1.4; color: var(--ui-texte); background: var(--ui-puce); border: 1px solid var(--filet-doux); border-radius: 4px; }
+.vue-images textarea:focus { border-color: var(--ui-or); outline: none; }
+.vue-images textarea.change { border-color: var(--ui-or); box-shadow: 0 0 0 1px var(--ui-or), 0 0 .7rem var(--lueur-douce); }
+.vue-images .note-paquets { width: min(100%, 50rem); }
+.champ-image { display: flex; flex-direction: column; gap: .25rem; max-width: 62rem; margin-bottom: 1rem; }
+.champ-image .etiquette { font-size: .95rem; color: var(--ui-texte-secondaire); }
+.champ-image.change .etiquette { color: var(--ui-or-clair); font-weight: 700; }
+.grille-images { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 0 1.2rem; max-width: 72rem; }
+.grille-images .champ-image { margin-bottom: .8rem; }
+.vue-images .titre-analyse { margin-top: 1.2rem; }
+.vue-images .groupe { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
+.exemple-prompt { max-width: 62rem; margin: .4rem 0 0; padding: .7rem .9rem; white-space: pre-wrap; font-family: var(--police-texte); font-size: .95rem; line-height: 1.45; color: var(--ui-texte); background: var(--ui-puce); border: 1px solid var(--filet-doux); border-radius: 4px; }
 
 /* Archétypes (16/12/2026) : rangée de filtres, nom de l'archétype au pied de la tuile, marque « ≠ » d'un pion hors gabarit. */
 .groupe-archetype { flex-wrap: wrap; }

@@ -279,7 +279,7 @@ function ecrireLexique(docs: { id: string; genre?: string; cle?: string; nom?: s
  */
 async function ecrirePaquets(brut: unknown): Promise<void> {
   const { erreursPaquets } = await import('../../src/moteur/paquets.ts');
-  const d = (Array.isArray(brut) ? brut.find((x) => (x as { id?: string })?.id === 'regles') ?? brut.find((x) => (x as { id?: string })?.id !== 'en-ligne') : brut) as Record<string, unknown> | undefined;
+  const d = (Array.isArray(brut) ? brut.find((x) => (x as { id?: string })?.id === 'regles') ?? brut.find((x) => !['en-ligne', 'style-images'].includes((x as { id?: string })?.id ?? '')) : brut) as Record<string, unknown> | undefined;
   if (!d) { console.log('Aucun document « regles ».'); return; }
   const reportees = lireReportees();
   const modifie = typeof d.modifie_le === 'string' ? d.modifie_le : '';
@@ -323,6 +323,33 @@ async function ecrireEnLigne(brut: unknown): Promise<void> {
   console.log('Règles des parties en ligne reportées dans data/en-ligne.json. Lancer npm test (tests/en-ligne.test.ts).');
 }
 
+/**
+ * Style des images (onglet « Images ») : le document « style-images » de la collection « paquets » (seul, ou dans une
+ * liste) remplace les consignes de data/images-cartes.json, qui garde sa note. Vérifié par erreursImages
+ * (outils/atelier/images.ts) : rien n'est écrit si un texte manque. Noté sous « paquets/style-images ».
+ */
+function ecrireImages(brut: unknown): void {
+  const NATURES = ['Pion', 'Sort', 'Bâtiment', 'Empereur', 'Jeton'], DIVINITES = ['Khim Tay', 'Héra', 'Filitus', 'Renanda', 'Universelles'];
+  const d = (Array.isArray(brut) ? brut.find((x) => (x as { id?: string })?.id === 'style-images') : brut) as Record<string, unknown> | undefined;
+  if (!d) { console.log('Aucun document « style-images ».'); return; }
+  const reportees = lireReportees();
+  const modifie = typeof d.modifie_le === 'string' ? d.modifie_le : '';
+  if (modifie && reportees['paquets/style-images'] === modifie) { console.log('Style des images : déjà reporté, sauté.'); return; }
+  const texte = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+  const groupe = (v: unknown, cles: string[]) => Object.fromEntries(cles.map((c) => [c, texte((v as Record<string, unknown> | undefined)?.[c])]));
+  const consignes = { style: texte(d.style), a_eviter: texte(d.a_eviter), formats: groupe(d.formats, NATURES), couleurs: groupe(d.couleurs, DIVINITES) };
+  const manquants = [['style', consignes.style], ['a_eviter', consignes.a_eviter], ...Object.entries(consignes.formats).map(([k, v]) => [`formats.${k}`, v]), ...Object.entries(consignes.couleurs).map(([k, v]) => [`couleurs.${k}`, v])]
+    .filter(([, v]) => !v || v.length > 3000).map(([k]) => k);
+  if (manquants.length) { console.log(`Style des images refusé (texte vide ou trop long) : ${manquants.join(', ')}`); process.exitCode = 1; return; }
+  const chemin = `${racine}data/images-cartes.json`;
+  const ancien = JSON.parse(readFileSync(chemin, 'utf8')) as { _note?: string };
+  writeFileSync(chemin, `${JSON.stringify({ _note: ancien._note, ...consignes }, null, 2)}\n`);
+  if (texte(d.note)) console.log(`Note de Julian : ${texte(d.note)}`);
+  if (modifie) reportees['paquets/style-images'] = modifie;
+  writeFileSync(CHEMIN_REPORTEES, `${JSON.stringify(Object.fromEntries(Object.entries(reportees).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`);
+  console.log('Style des images reporté dans data/images-cartes.json. Relancer npm run atelier, puis publier.');
+}
+
 const arg = process.argv[2];
 if (arg === '--csv') { ecrireCsv(); console.log('data/toutes-les-cartes.csv réécrit.'); }
 else if (arg === '--quetes' && process.argv[3]) ecrireQuetes(JSON.parse(readFileSync(process.argv[3], 'utf8')));
@@ -330,5 +357,6 @@ else if (arg === '--decks' && process.argv[3]) ecrireDecks(JSON.parse(readFileSy
 else if (arg === '--lexique' && process.argv[3]) ecrireLexique(JSON.parse(readFileSync(process.argv[3], 'utf8')));
 else if (arg === '--paquets' && process.argv[3]) await ecrirePaquets(JSON.parse(readFileSync(process.argv[3], 'utf8')));
 else if (arg === '--en-ligne' && process.argv[3]) await ecrireEnLigne(JSON.parse(readFileSync(process.argv[3], 'utf8')));
+else if (arg === '--images' && process.argv[3]) ecrireImages(JSON.parse(readFileSync(process.argv[3], 'utf8')));
 else if (arg) appliquer(JSON.parse(readFileSync(arg, 'utf8')));
-else console.log('Usage : appliquer.ts modifs.json | --quetes quetes.json | --decks decks.json | --lexique lexique.json | --paquets paquets.json | --en-ligne en-ligne.json | --csv');
+else console.log('Usage : appliquer.ts modifs.json | --quetes quetes.json | --decks decks.json | --lexique lexique.json | --paquets paquets.json | --en-ligne en-ligne.json | --images style-images.json | --csv');
