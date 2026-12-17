@@ -1505,7 +1505,10 @@ function executer(x: Exec, b: Brique): Ref[] | null {
     }
 
     case 'infliger': {
-      const cibles = designer(x, b.cible, 'Choisissez la cible des dégâts');
+      // « et » : une seconde cible, désignée avant que les dégâts tombent, qui les subit en même temps (Fléau des rois,
+      // 17/12/2026 : un de vos Empereurs et un Empereur adverse ; deux vrais Empereurs tombés ensemble = partie nulle).
+      const premieres = designer(x, b.cible, 'Choisissez la cible des dégâts');
+      const cibles = b.et ? [...premieres, ...designer(x, b.et, 'Choisissez la seconde cible des dégâts')] : premieres;
       const v = valeur(x, b.valeur);
       const touches: (Pion | Batiment)[] = cibles.map((r) => objetDe(e, r)).filter((o): o is Pion | Batiment => !!o);
       const autour = b.zone_autour as { zone?: string; objet?: string; condition?: { x_min?: number } } | undefined;
@@ -2171,8 +2174,10 @@ function executer(x: Exec, b: Brique): Ref[] | null {
     case 'cendrer': {
       // Ciel cendré (15/12/2026) : seulement dans la moitié du plateau de son joueur ; une case déjà cendrée par lui
       // n'est plus proposée. Durée : jusqu'à la fin de la partie, ou jusqu'au début de son prochain tour.
-      const deja = (c: Case) => (e.casesCendrees ?? []).some((z) => z.joueur === j && memeCase(z, c));
-      const permise = (c: Case) => dansMoitie(e, j, c.y) && !deja(c);
+      // « hors_moitie » : la carte nomme elle-même ses cases, au-delà de la moitié (Terres des nuits Éternelles, 17/12/2026 :
+      // vos 5 premières rangées). Une case cendrée par l'adversaire n'est pas reprise.
+      const deja = (c: Case) => (e.casesCendrees ?? []).some((z) => (b.hors_moitie ? true : z.joueur === j) && memeCase(z, c));
+      const permise = (c: Case) => (b.hors_moitie === true || dansMoitie(e, j, c.y)) && !deja(c);
       const refs = designer(x, b.cases, 'Choisissez la case à cendrer', { garder: (r) => 'case' in r && permise(r.case) });
       const cases = refs.flatMap((r) => casesDeRef(e, r)).filter(permise);
       if (!cases.length) return null;

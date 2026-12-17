@@ -13,7 +13,7 @@ const jouerSort = (e: Etat, id: string): Etat => jouer(e, { type: 'jouer_carte',
 describe('Quatrième report du 16/12/2026', () => {
   it('filitus-rempart (Porte verte) : vos pions le traversent ; chaque traversée donne +1 ATK et +1 PV', () => {
     let e = positionVide('combat');
-    poser(e, 'filitus-rempart', 0, 3, 3); // (3,3) et (4,3)
+    poser(e, 'filitus-rempart', 0, 4, 3); // une seule case depuis le 17/12/2026
     const allie = poser(e, TEMOIN, 0, 4, 2); // 2 V
     const atk = allie.atk, pv = allie.pv;
     e = jouer(e, { type: 'deplacer', joueur: 0, pion: allie.uid, vers: { x: 4, y: 4 } });

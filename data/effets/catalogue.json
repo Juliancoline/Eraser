@@ -81,6 +81,7 @@
       "colonne_batiment",
       "zone_deploiement",
       "moitie_alliee",
+      "premieres_rangees",
       "hors_deploiement",
       "case_de_soi"
     ],
@@ -90,6 +91,7 @@
       "camp",
       "zone",
       "distance",
+      "rangees",
       "nombre",
       "filtre",
       "adjacente_a",
@@ -172,9 +174,10 @@
       ],
       "options": [
         "zone_autour",
-        "source"
+        "source",
+        "et"
       ],
-      "description": "Inflige des dégâts (Bouclier et Blindé s'appliquent). zone_autour : {\"zone\": \"adjacent\" ou \"adjacent_8\", \"condition\": {...}} touche aussi les cases autour de la cible."
+      "description": "Inflige des dégâts (Bouclier et Blindé s'appliquent). et : un second sélecteur, désigné avant les dégâts, dont la cible les subit en même temps (Fléau des rois, 17/12/2026). zone_autour : {\"zone\": \"adjacent\" ou \"adjacent_8\", \"condition\": {...}} touche aussi les cases autour de la cible."
     },
     "perdre_pv": {
       "requis": [
@@ -881,9 +884,10 @@
         "cases"
       ],
       "options": [
-        "duree"
+        "duree",
+        "hors_moitie"
       ],
-      "description": "Ciel cendré (15/12/2026) : les cases choisies, dans la moitié du plateau de son joueur seulement, deviennent cendrées. Un pion de ce joueur sur une case cendrée ne peut être ciblé ni par les sorts ni par les actifs adverses (comme Camouflage) et l'adversaire ne voit pas ce qu'il est. Sans durée : jusqu'à la fin de la partie ; avec « jusqu_a_votre_prochain_tour » : jusqu'au début de son prochain tour. Règle dans data/lexique.json (ciel-cendre)."
+      "description": "Ciel cendré (15/12/2026) : les cases choisies, dans la moitié du plateau de son joueur seulement (sauf « hors_moitie » : la carte nomme ses cases au-delà, Terres des nuits Éternelles, 17/12/2026), deviennent cendrées. Un pion de ce joueur sur une case cendrée ne peut être ciblé ni par les sorts ni par les actifs adverses (comme Camouflage) et l'adversaire ne voit pas ce qu'il est. Sans durée : jusqu'à la fin de la partie ; avec « jusqu_a_votre_prochain_tour » : jusqu'au début de son prochain tour. Règle dans data/lexique.json (ciel-cendre)."
     },
     "fleurir": {
       "requis": [

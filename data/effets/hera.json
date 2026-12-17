@@ -793,8 +793,8 @@
     "reponse": "copie d'exacte. Si le pion avait des buff, alors la copie les récupère."
   },
   "hera-fleau-des-rois": {
-    "statut": "traduite",
-    "empreinte": "db2a46bb",
+    "statut": "a_relire",
+    "empreinte": "f93e841f",
     "mots_cles": [],
     "capacites": [
       {
@@ -803,15 +803,22 @@
           {
             "brique": "infliger",
             "cible": {
-              "qui": "tous",
+              "qui": "choix",
               "objet": "empereur",
-              "camp": "tous"
+              "camp": "allie"
+            },
+            "et": {
+              "qui": "choix",
+              "objet": "empereur",
+              "camp": "adverse"
             },
             "valeur": 2
           }
-        ]
+        ],
+        "note": "Les deux Empereurs sont désignés avant que les dégâts tombent, et les subissent ensemble : si les deux vrais Empereurs tombent, la partie est nulle."
       }
-    ]
+    ],
+    "question": "« Infligez 2 dégâts à un Empereur allié et adverse » : interprétation retenue, comme le Pacte de sang : vous choisissez un de vos Empereurs (bluff possible avec le Faux) puis un Empereur adverse, et chacun subit 2 dégâts. Est-ce bien cela, ou les deux Empereurs sont-ils tirés au hasard ?"
   },
   "hera-pacte-de-sang": {
     "statut": "traduite",

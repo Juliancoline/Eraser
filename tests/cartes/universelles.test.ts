@@ -321,7 +321,7 @@ describe('Cartes universelles', () => {
     expect(e.joueurs[1].dollars).toBe(2);
   });
 
-  it('filitus-remparts-de-la-cite (Remparts de la cité, universelle) : produit 1 / 2 / 3 PO ; vos Engins de siège de la colonne de ce bâtiment ont +2 ATK', () => {
+  it('filitus-remparts-de-la-cite (Remparts de la cité, universelle) : produit 1 / 2 / 3 PO ; vos Engins de siège de la colonne de ce bâtiment ont +1 ATK (17/12/2026)', () => {
     expect(modele('filitus-remparts-de-la-cite')).toMatchObject({ deck: 'universelles' });
     let e = positionVide('actifs');
     e.joueurActif = 1;
@@ -330,7 +330,7 @@ describe('Cartes universelles', () => {
     const ailleurs = poser(e, 'universelles-catapulte', 0, 5, 2); // autre colonne
     const pasEngin = poser(e, TEMOIN, 0, 3, 4); // colonne D, mais pas un Engin de siège
     const adverse = poser(e, 'universelles-catapulte', 1, 3, 6);
-    expect(pion(e, dans.uid)!.atk).toBe(4);
+    expect(pion(e, dans.uid)!.atk).toBe(3);
     expect(pion(e, ailleurs.uid)!.atk).toBe(2);
     expect(pion(e, pasEngin.uid)!.atk).toBe(2);
     expect(pion(e, adverse.uid)!.atk).toBe(2);
@@ -342,9 +342,9 @@ describe('Cartes universelles', () => {
     expect(pion(e, dans.uid)!.atk).toBe(2);
   });
 
-  it('filitus-trebuchet (Trébuchet, universelle) : Rayon X, déplacement 1 H, portée de 7 à 9 cases ; dégâts doublés contre les bâtiments et les pions bâtiments', () => {
+  it('filitus-trebuchet (Trébuchet, universelle) : Commun, 5 PO, 0 ATK, Rayon X, déplacement 1 H, portée de 7 à 9 cases ; +4 dégâts contre les bâtiments et les pions bâtiments (17/12/2026)', () => {
     const m = modele('filitus-trebuchet');
-    expect(m).toMatchObject({ deck: 'universelles', atk: 2, pv: 1, coutDollars: 4 });
+    expect(m).toMatchObject({ deck: 'universelles', rarete: 'Commun', atk: 0, pv: 1, coutDollars: 5 });
     expect(m.portee).toMatchObject({ cases: 9, min: 7 });
     // Plateau de 8 rangées : depuis sa rangée 1, un pion à 7 cases et le bâtiment de sa colonne (à 8 cases, la rangée de
     // bâtiments compte comme une rangée de plus) sont à portée, par-dessus les pions (Rayon X).
@@ -357,23 +357,23 @@ describe('Cartes universelles', () => {
     expect(ciblesPossibles(e, t.uid)).toMatchObject({ pions: [loin.uid], batiments: [bat.uid] });
     expect(deplacementsPossibles(e, t.uid).sort((a, b) => a.x - b.x)).toEqual([{ x: 1, y: 0 }, { x: 3, y: 0 }]);
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: t.uid, cible: { batiment: bat.uid } });
-    expect(e.batiments.find((b) => b.uid === bat.uid)!.pv).toBe(15 - 4);
+    expect(e.batiments.find((b) => b.uid === bat.uid)!.pv).toBe(15 - 4); // 0 + 4
     // Depuis sa rangée 2, le bâtiment est à 7 cases : à portée ; un pion à 6 cases ne l'est pas.
     const f = positionVide('combat');
     const t2 = poser(f, 'filitus-trebuchet', 0, 2, 1);
     poser(f, TEMOIN, 1, 2, 7);
     const bat2 = poserBatiment(f, 'filitus-soleil-des-cloitres', 1, 2);
     expect(ciblesPossibles(f, t2.uid)).toMatchObject({ pions: [], batiments: [bat2.uid] });
-    // Plateau de 9 rangées (Beta test) : la 9e rangée est à 8 cases ; un pion bâtiment y subit des dégâts doublés, un pion ordinaire non.
+    // Plateau de 9 rangées (Beta test) : la 9e rangée est à 8 cases ; un pion bâtiment y subit 4 dégâts, un pion ordinaire aucun.
     let g = positionVide('combat', { rangeesPlateau: 9 });
     const t3 = poser(g, 'filitus-trebuchet', 0, 2, 0);
     const t4 = poser(g, 'filitus-trebuchet', 0, 5, 0);
     const rempart = poser(g, 'filitus-rempart', 1, 2, 8); // 6 PV
     const temoin = poser(g, TEMOIN, 1, 5, 8);
     g = jouer(g, { type: 'attaquer', joueur: 0, pion: t3.uid, cible: { pion: rempart.uid } });
-    expect(pion(g, rempart.uid)!.pv).toBe(6 - 2 * 2);
+    expect(pion(g, rempart.uid)!.pv).toBe(6 - 4);
     g = jouer(g, { type: 'attaquer', joueur: 0, pion: t4.uid, cible: { pion: temoin.uid } });
-    expect(pion(g, temoin.uid)).toBeUndefined(); // 2 dégâts sur 2 PV
+    expect(pion(g, temoin.uid)!.pv).toBe(2); // 0 ATK : rien contre un pion ordinaire (ni contre un Empereur)
   });
 
   it('universelles-fortesse (Fortesse) : vos bâtiments ont +2 PV et Blindé', () => {

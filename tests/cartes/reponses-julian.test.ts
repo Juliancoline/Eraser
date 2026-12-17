@@ -191,7 +191,7 @@ describe('Héra', () => {
 });
 
 describe('Filitus', () => {
-  it('filitus-trebuchet (Trébuchet) : ses dégâts sont doublés contre les bâtiments et les pions bâtiments', () => {
+  it('filitus-trebuchet (Trébuchet) : +4 dégâts contre les bâtiments et les pions bâtiments, 0 ATK (17/12/2026, au lieu du doublement)', () => {
     // Portée 8-9 V : sur le plateau de 8 rangées, il n'atteint que la rangée de bâtiments adverse, depuis sa rangée 1.
     let e = positionVide('combat');
     const t = poser(e, 'filitus-trebuchet', 0, 3, 0);
@@ -205,7 +205,7 @@ describe('Filitus', () => {
     const t2 = poser(f, 'filitus-trebuchet', 0, 3, 0);
     const muraille = poser(f, 'filitus-muraille', 1, 2, 8);
     f = jouer(f, { type: 'attaquer', joueur: 0, pion: t2.uid, cible: { pion: muraille.uid } });
-    // 2 ATK doublés = 4, moins 1 pour Blindé (la Muraille est Blindée).
+    // 0 + 4 = 4, moins 1 pour Blindé (la Muraille est Blindée).
     expect(pion(f, muraille.uid)!.motsCles).toContain('Blindé');
     expect(pion(f, muraille.uid)!.pv).toBe(10 - 3);
     let g = positionVide('combat', { rangeesPlateau: 9 });
@@ -213,7 +213,7 @@ describe('Filitus', () => {
     const chevalier = poser(g, TEMOIN, 1, 5, 8);
     fixerStats(g, chevalier, { pv: 10 });
     g = jouer(g, { type: 'attaquer', joueur: 0, pion: t3.uid, cible: { pion: chevalier.uid } });
-    expect(pion(g, chevalier.uid)!.pv).toBe(10 - 2);
+    expect(pion(g, chevalier.uid)!.pv).toBe(10); // 0 ATK : rien contre un pion ordinaire
   });
 
   it('filitus-percepteur-de-la-dime (Erik De Fontaine) : les cartes adverses coûtent 1 faveur de plus (atelier du 16/12/2026, qui remplace la réponse « +1 $ »)', () => {

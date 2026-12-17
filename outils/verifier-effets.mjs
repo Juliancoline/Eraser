@@ -19,7 +19,7 @@ const args = new Set(process.argv.slice(2));
 const DECKS = ['khim-tay', 'hera', 'filitus', 'renanda', 'universelles', 'recompenses', 'empereurs', 'jetons'];
 const catalogue = lire('data/effets/catalogue.json');
 const jetons = new Set(lire('data/cartes/jetons.json').map((j) => j.id));
-const SELECTEURS = new Set(['cible', 'a', 'b', 'de', 'vers', 'source', 'cases', 'ou', 'destination', 'quoi']);
+const SELECTEURS = new Set(['et', 'cible', 'a', 'b', 'de', 'vers', 'source', 'cases', 'ou', 'destination', 'quoi']);
 const EMPLACEMENTS = new Set(['ou', 'destination']);
 const CHAMPS_COUT = new Set(catalogue.champs_cout ?? ['dollars', 'faveurs', 'faveurs_x', 'effets']);
 const CHAMPS_CAPACITE = new Set(catalogue.champs_capacite ?? ['declencheur', 'effets', 'cout', 'condition', 'limite_par_tour', 'optionnel', 'note']);

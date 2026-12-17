@@ -126,7 +126,7 @@
     "pv": 6,
     "deplacement": 0,
     "portee": 0,
-    "effet": "Passif : Ancré.\nPassif : occupe 2 cases en largeur.\nPassif : vos pions peuvent traverser ce pion ; chaque pion qui le traverse gagne +1 ATK et +1 PV.",
+    "effet": "Passif : Ancré.\nPassif : vos pions peuvent traverser ce pion ; chaque pion qui le traverse gagne +1 ATK et +1 PV.",
     "types": [
       "Pion bâtiment",
       "Muraille"
@@ -137,7 +137,7 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": "Ancien Mur vert."
+    "note": "1 case désormais. "
   },
   {
     "id": "filitus-baliste",
@@ -566,7 +566,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 2 faveurs Filitus pour qu'un pion ou Empereur allié gagne +1 ATK et +1 PV.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 2 faveurs Filitus pour qu'un pion ou Empereur allié aléatoire gagne +1 ATK et +1 PV.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1093,7 +1093,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un de vos Empereurs gagne +3 ATK et +6 PV et devient de type Dieu.",
+    "effet": "Un de vos Empereurs gagne +3 ATK, +6 PV et +1 déplacement.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1282,7 +1282,7 @@
     "pv": 1,
     "deplacement": "1 D",
     "portee": "4 D",
-    "effet": "Actif : payez 5 faveurs Khim Tay pour que ce pion gagne +5 ATK.\nActif : payez 5 faveurs Filitus pour que ce pion gagne +5 PV.",
+    "effet": "Passif : Rayon X.\nActif : payez 5 faveurs Khim Tay pour que ce pion gagne +5 ATK.\nActif : payez 5 faveurs Filitus pour que ce pion gagne +5 PV.",
     "types": [
       "Humain",
       "Mage"

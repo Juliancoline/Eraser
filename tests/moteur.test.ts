@@ -516,14 +516,14 @@ describe('Les 12 mots-clés', () => {
     const a = poser(e, TEMOIN, 0, 3, 3); // 2 ATK, 2 PV, Explosif, adjacent à la cible
     a.base.motsCles = ['Explosif'];
     recalculer(e);
-    const cible = poser(e, 'filitus-rempart', 1, 3, 4); // 2 cases de large : (3,4) et (4,4), 0 ATK, 6 PV
+    const cible = poser(e, 'jeton-muraille', 1, 3, 4); // 2 cases de large : (3,4) et (4,4), 0 ATK, 5 PV
     const voisinAdverse = poser(e, TEMOIN, 1, 2, 4);
     const voisinAllie = poser(e, TEMOIN, 0, 3, 5);
     const voisinDeuxiemeCase = poser(e, TEMOIN, 1, 4, 5);
     const diagonale = poser(e, TEMOIN, 1, 2, 5);
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: a.uid, cible: { pion: cible.uid } });
     const pv = (uid: string) => e.pions.find((p) => p.uid === uid)?.pv;
-    expect(pv(cible.uid)).toBe(4);
+    expect(pv(cible.uid)).toBe(3);
     expect(pv(voisinAdverse.uid)).toBeUndefined(); // 2 PV - 2 : éliminé
     expect(pv(voisinAllie.uid)).toBeUndefined();
     expect(pv(voisinDeuxiemeCase.uid)).toBeUndefined();

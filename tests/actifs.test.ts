@@ -91,10 +91,13 @@ describe('Pions bâtiments', () => {
       const merc = donnerCarte(e, j, 'universelles-mercenaire');
       e.joueurs[j].dollars = 10;
       expect(() => appliquer(e, { type: 'jouer_carte', joueur: j, carte: merc, case: { x: 7, y: rangee(3) } })).toThrow(/zone de déploiement/);
-      // Les cases occupées comptent pour toute la largeur.
+      // Les cases occupées comptent pour toute la largeur (une 2e Muraille en x = 0 couvrirait la case 2, déjà prise).
+      const mur2 = donnerCarte(e, j, 'filitus-muraille');
+      expect(() => appliquer(e, { type: 'jouer_carte', joueur: j, carte: mur2, case: { x: 0, y: rangee(4) } })).toThrow(/4 premières rangées/);
+      // Porte verte n'occupe plus qu'une case (17/12/2026) : elle se pose à côté de la Muraille.
       const rempart = donnerCarte(e, j, 'filitus-rempart');
-      expect(() => appliquer(e, { type: 'jouer_carte', joueur: j, carte: rempart, case: { x: 1, y: rangee(4) } })).toThrow(/4 premières rangées/);
-      e = jouer(e, { type: 'jouer_carte', joueur: j, carte: rempart, case: { x: 6, y: rangee(4) } });
+      e = jouer(e, { type: 'jouer_carte', joueur: j, carte: rempart, case: { x: 1, y: rangee(4) } });
+      expect(e.pions.find((q) => q.modele === 'filitus-rempart')!.largeur).toBe(1);
     }
   });
 

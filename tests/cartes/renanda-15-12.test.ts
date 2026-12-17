@@ -127,10 +127,10 @@ describe('Renanda : cartes du 15/12/2026', () => {
     const adverse = poser(depart, 'renanda-chevalier', 1, 6, 6);
     // Premier actif : les Nash Mur.
     let e = jouer(depart, { type: 'activer', joueur: 0, source: q.uid, capacite: 0 });
-    expect([q, nash, humain, autre, adverse].map((x) => pion(e, x.uid)!.atk)).toEqual([4, 2, 2, 1, 2]);
+    expect([q, nash, humain, autre, adverse].map((x) => pion(e, x.uid)!.atk)).toEqual([4, 2, 2, 2, 2]);
     // Second actif : les Humains.
     e = jouer(structuredClone(depart), { type: 'activer', joueur: 0, source: q.uid, capacite: 1 });
-    expect([q, nash, humain, autre, adverse].map((x) => pion(e, x.uid)!.atk)).toEqual([4, 1, 3, 1, 2]);
+    expect([q, nash, humain, autre, adverse].map((x) => pion(e, x.uid)!.atk)).toEqual([4, 1, 3, 2, 2]);
   });
 
   it('renanda-oracle-mecanique (Oracle mécanique) : Voyance, Bouclier ; actif, téléporte un pion ou Empereur sur la case qu\'il occupait avant son dernier déplacement', () => {

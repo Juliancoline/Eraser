@@ -825,7 +825,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Infligez 2 dégâts à tous les Empereurs, les vôtres compris.",
+    "effet": "Infligez 2 dégâts à un de vos Empereurs et à un Empereur adverse.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1202,9 +1202,9 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 2,
-      "khim_tay": 2,
-      "filitus": 2
+      "filitus": 4,
+      "hera": 4,
+      "khim_tay": 4
     },
     "cout_faveurs_texte": "2 Héra + 2 Khim + 2 Fil",
     "atk": null,

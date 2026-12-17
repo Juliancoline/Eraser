@@ -371,25 +371,32 @@ describe('Cartes rares du deck Héra', () => {
   });
 
 
-  it('hera-fleau-des-rois : 2 dégâts à tous les Empereurs, les vôtres compris ; deux vrais Empereurs tombés = partie nulle', () => {
+  it("hera-fleau-des-rois (17/12/2026) : 2 dégâts à un de vos Empereurs et à un Empereur adverse, choisis ; deux vrais Empereurs tombés = partie nulle", () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 3;
-    const emp = empereurs(e);
+    const { vrai0, faux0, vrai1, faux1 } = empereurs(e);
     const p = poser(e, TEMOIN, 1, 2, 5);
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-fleau-des-rois') });
     expect(s.joueurs[0].faveurs.hera).toBe(0);
-    for (const q of Object.values(emp)) expect(pion(s, q.uid)!.pv).toBe(3);
+    // D'abord un de vos Empereurs (le Faux, pour bluffer), puis un Empereur adverse.
+    expect(pionsProposes(s).sort()).toEqual([vrai0.uid, faux0.uid].sort());
+    s = choisir(s, option(s, { pion: faux0.uid }));
+    expect(pionsProposes(s).sort()).toEqual([vrai1.uid, faux1.uid].sort());
+    s = choisir(s, option(s, { pion: vrai1.uid }));
+    expect([vrai0, faux0, vrai1, faux1].map((q) => pion(s, q.uid)!.pv)).toEqual([5, 3, 3, 5]);
     expect(pion(s, p.uid)!.pv).toBe(2);
     expect(s.resultat).toBeNull();
 
     // Les deux vrais Empereurs tombent en même temps : partie nulle.
-    s.joueurs[0].faveurs.hera = 3;
-    s = jouer(s, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(s, 0, 'hera-fleau-des-rois') });
-    expect(s.resultat).toBeNull(); // 1 PV chacun
-    s.joueurs[0].faveurs.hera = 3;
-    s = jouer(s, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(s, 0, 'hera-fleau-des-rois') });
-    expect(s.resultat?.vainqueur).toBeNull();
-    expect(s.phase).toBe('terminee');
+    const f = positionVide('jeu');
+    const emp = empereurs(f);
+    emp.vrai0.pv = 2; emp.vrai1.pv = 2;
+    f.joueurs[0].faveurs.hera = 3;
+    let t = jouer(f, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(f, 0, 'hera-fleau-des-rois') });
+    t = choisir(t, option(t, { pion: emp.vrai0.uid }));
+    t = choisir(t, option(t, { pion: emp.vrai1.uid }));
+    expect(t.resultat?.vainqueur).toBeNull();
+    expect(t.phase).toBe('terminee');
   });
 
 
@@ -813,7 +820,7 @@ describe('Cartes épiques du deck Héra', () => {
 
   it('hera-echange-des-ames : échange les PV actuels d\'un de vos Empereurs et d\'un Empereur adverse', () => {
     const e = positionVide('jeu');
-    Object.assign(e.joueurs[0].faveurs, { hera: 2, khim_tay: 2, filitus: 2 });
+    Object.assign(e.joueurs[0].faveurs, { hera: 4, khim_tay: 4, filitus: 4 }); // 4 faveurs de chaque depuis le 17/12/2026
     const { vrai0, faux0, vrai1, faux1 } = empereurs(e);
     vrai0.pv = 1;
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-echange-des-ames') });
@@ -828,7 +835,7 @@ describe('Cartes épiques du deck Héra', () => {
 
     // PV reçus au-delà du maximum : le maximum est relevé.
     const e2 = positionVide('jeu');
-    Object.assign(e2.joueurs[0].faveurs, { hera: 2, khim_tay: 2, filitus: 2 });
+    Object.assign(e2.joueurs[0].faveurs, { hera: 4, khim_tay: 4, filitus: 4 });
     const m = poser(e2, 'empereur', 0, 3, 0, 'vrai');
     const a = poser(e2, 'empereur', 1, 3, 7, 'vrai');
     fixerStats(e2, a, { pv: 8 });
@@ -840,7 +847,7 @@ describe('Cartes épiques du deck Héra', () => {
 
     // Aucun Empereur adverse ciblable (Camouflage) : le sort est refusé avant d'être payé (audit du 16/12/2026).
     const e3 = positionVide('jeu');
-    Object.assign(e3.joueurs[0].faveurs, { hera: 2, khim_tay: 2, filitus: 2 });
+    Object.assign(e3.joueurs[0].faveurs, { hera: 4, khim_tay: 4, filitus: 4 });
     for (const p of e3.pions.filter((q) => q.empereur && q.proprietaire === 1)) p.base.motsCles = [...p.base.motsCles, 'Camouflage'];
     const c3 = donnerCarte(e3, 0, 'hera-echange-des-ames');
     expect(() => jouer(e3, { type: 'jouer_carte', joueur: 0, carte: c3 })).toThrow(/Aucune cible/);

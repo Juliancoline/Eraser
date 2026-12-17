@@ -228,14 +228,14 @@ describe('Khim Tay : cartes du 15/12/2026', () => {
     expect(pion(jouer(h, { type: 'attaquer', joueur: 0, pion: t2.uid, cible: { pion: c2.uid } }), c2.uid)!.pv).toBe(7);
   });
 
-  it('khim-tay-mere-pondeuse (Mère pondeuse) : pion Rare du deck Khim Tay (et non une Récompense), 7 faveurs Khim Tay ; actif, vos Araignées gagnent +1 ATK ; actif, invoquez 1 jeton Araignée sur votre zone de déploiement', () => {
+  it('khim-tay-mere-pondeuse (Mère pondeuse) : pion Rare du deck Khim Tay (et non une Récompense), 4 faveurs Khim Tay (17/12/2026) ; actif, vos Araignées gagnent +1 ATK ; actif, invoquez 1 jeton Araignée sur votre zone de déploiement', () => {
     const m = modele('khim-tay-mere-pondeuse');
-    expect(m).toMatchObject({ categorie: 'Pion', coutFaveurs: { khim_tay: 7 }, atk: 2, pv: 2 });
+    expect(m).toMatchObject({ categorie: 'Pion', coutFaveurs: { khim_tay: 4 }, atk: 2, pv: 2 });
     let e = positionVide('jeu');
     const uid = donnerCarte(e, 0, m.id);
-    e.joueurs[0].faveurs.khim_tay = 6;
+    e.joueurs[0].faveurs.khim_tay = 3;
     expect(() => appliquer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 3, y: 1 } })).toThrow(ErreurRegle);
-    e.joueurs[0].faveurs.khim_tay = 7;
+    e.joueurs[0].faveurs.khim_tay = 4;
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 3, y: 1 } });
     const mere = e.pions.find((p) => p.modele === m.id)!;
     expect(mere).toMatchObject({ x: 3, y: 1, proprietaire: 0 });
@@ -246,7 +246,7 @@ describe('Khim Tay : cartes du 15/12/2026', () => {
 
     // Premier actif : vos Araignées, pas celles de l'adversaire ; la Mère pondeuse est une Araignée (types du 16/12/2026).
     e = jouer(e, { type: 'activer', joueur: 0, source: mere.uid, capacite: 0 });
-    expect([araignee, adverse].map((p) => pion(e, p.uid)!.atk)).toEqual([2, 1]);
+    expect([araignee, adverse].map((p) => pion(e, p.uid)!.atk)).toEqual([3, 2]); // jeton Araignée à 2 ATK depuis le 17/12/2026
     expect(pion(e, mere.uid)!.atk).toBe(3);
 
     // Second actif : un jeton Araignée sur une case libre de votre zone de déploiement.

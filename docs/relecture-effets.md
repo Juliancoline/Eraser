@@ -6,15 +6,15 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 
 | Deck | Cartes | Traduites | À relire | Effets spéciaux |
 | --- | --- | --- | --- | --- |
-| Khim Tay | 64 | 41 | 22 | 1 |
-| Héra | 58 | 39 | 16 | 3 |
+| Khim Tay | 64 | 40 | 23 | 1 |
+| Héra | 58 | 38 | 17 | 3 |
 | Filitus | 59 | 44 | 14 | 1 |
 | Renanda | 60 | 34 | 24 | 2 |
 | Universelles | 43 | 33 | 10 | 0 |
 | Récompenses | 3 | 1 | 2 | 0 |
 | Empereurs | 14 | 10 | 4 | 0 |
 | Jetons | 9 | 1 | 1 | 0 |
-| **Total** | **310** | **203** | **93** | **7** |
+| **Total** | **310** | **201** | **95** | **7** |
 
 Erreurs de vérification : 0. Textes modifiés depuis la traduction : 0.
 
@@ -49,6 +49,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Invoque un jeton Tombe à son emplacement » : interprétation retenue, sur la case du pion ou de l'Empereur qu'il vient d'éliminer (pas sur la sienne) ; rien quand il détruit un bâtiment, qui n'a pas de case. Est-ce bien cela ?
 - **Don de portée** (Commun, Sort) — « Un pion ou Empereur allié gagne +1 portée. »  
   « Octroie +1 de portée » : bonus permanent ? Interprétation retenue : oui, +1 case de portée jusqu'à la fin de la partie. Il ne change rien à une portée en L (Etel, Kalvan) ni à un pion sans portée (Mur) : le sort peut les viser, sans effet.
+- **Terres des nuits Eternelles. ** (Commun, Sort) — « Cendrez vos 5 premières rangées jusqu'au début de votre prochain tour. »  
+  « Cendre vos cinq premières lignes du plateau pour ce tour-ci uniquement » : interprétation retenue, comme le Trône de Khim Tay : vos 5 premières rangées restent cendrées jusqu'au début de votre prochain tour (sinon la carte ne protège de rien : l'adversaire ne joue que pendant son tour). Les 5 rangées dépassent votre moitié (la rangée du milieu du plateau de 9, ou la 4e rangée adverse sur 8) : la carte l'emporte sur la règle « seulement votre moitié ». Une case déjà cendrée par l'adversaire ne change pas, et une case que vous aviez cendrée pour toute la partie le reste. Est-ce bien cela ?
 - **Bibliothèque interdite** (Commun, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. / Actif : payez 2 faveurs Khim Tay pour qu'un pion allié gagne Voyance jusqu'à la fin de votre prochain tour. »  
   « Donner Voyance à un pion pour le tour prochain seulement » : interprétation retenue, un pion allié a Voyance jusqu'à la fin de votre prochain tour (Voyance ne sert qu'à vos pioches : elle couvre la pioche de votre prochain tour). Est-ce bien cela, et le pion doit-il être allié ?
 - **Sirius Brimstone** (Rare, Pion) — « Passif : Blindé, Ancré. / Passif : à la fin de votre tour, se soigne de 2 PV. »  
@@ -94,6 +96,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Peut se déplacer de nouveau » : interprétation retenue : l'actif donne à la Bête un déplacement de plus ce tour (deux déplacements en tout), qu'elle l'utilise avant ou après son premier déplacement ; comme pour tout actif, elle ne peut plus l'utiliser une fois qu'elle a attaqué.
 - **Scarification** (Rare, Sort) — « Un de vos Empereurs gagne : « Chaque fois qu'il subit des dégâts, piochez 1 carte. » »  
   « Votre Empereur », « pioche une carte » : interprétation retenue : vous choisissez un de vos Empereurs (bluff possible) ; il garde ce passif jusqu'à la fin de la partie ; chaque fois qu'il subit des dégâts (même mortels, pas ceux qu'un Bouclier annule), vous prenez la carte du dessus d'un deck de votre choix. Joué deux fois sur le même Empereur : deux cartes par blessure.
+- **Fléau des rois** (Rare, Sort) — « Infligez 2 dégâts à un de vos Empereurs et à un Empereur adverse. »  
+  « Infligez 2 dégâts à un Empereur allié et adverse » : interprétation retenue, comme le Pacte de sang : vous choisissez un de vos Empereurs (bluff possible avec le Faux) puis un Empereur adverse, et chacun subit 2 dégâts. Est-ce bien cela, ou les deux Empereurs sont-ils tirés au hasard ?
 - **Framansia** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra et 1 / 2 / 3 faveurs Filitus. / Actif : soignez un pion ou Empereur d'autant de PV que vous avez de pions. »  
   Qui peut être soigné, et que vaut X ? Interprétation retenue : un pion ou un Empereur allié ; X = nombre de vos pions en jeu (jetons et pions bâtiments compris, Empereurs non comptés) ; le soin ne dépasse pas les PV maximum.
 - **Lisvall'Ba - la peste vivante** (Épique, Pion) — « Passif : vos jetons ont +X ATK, X étant le nombre de cases infectées du plateau. / Actif : retirez toutes les cases infectées du plateau ; ce pion gagne +1 ATK et +1 PV par case retirée. »  
@@ -110,14 +114,12 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Si votre faux Empereur est mort » : interprétation retenue, dès qu'un de vos Faux-Empereurs a été éliminé (même s'il vous en reste un autre après Usurpation), et jusqu'à la fin de la partie. Avec Eraserias, qui n'a pas de Faux-Empereur, Kysös n'a jamais le bonus.
 - **Mirenred - l'Opportunité** (Épique, Pion) — « Passif : chaque fois que vous piochez 1 carte, gagnez 1 faveur Héra. »  
   « Pour chaque carte piochée » : interprétation retenue, chaque carte que vous piochez (pioche du tour et effets), pas celles de l'adversaire. Est-ce bien cela ?
-- **Sangsue Géante** (Commun, Pion) — « Passif : Magnétique. / Passif : coûte 0 si un de vos Empereurs a subi des dégâts ce tour. »  
-  « Si votre Empereur a subi des dégâts ce tour » : interprétation retenue, un de vos Empereurs (vrai ou faux) a subi des dégâts supérieurs à 0 pendant ce tour (le vôtre ou celui de l'adversaire, pour la carte jouée par un effet) ; la carte coûte alors 0. Est-ce bien cela ?
 - **Destruction** (Épique, Pion) — « Passif : Bouclier. / Passif : peut utiliser son actif autant de fois que vous voulez par tour. / Actif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK, puis se déplace sur une case adjacente. »  
   « Se déplace sur case adjacente choisie » : interprétation retenue : après le sacrifice, ce pion gagne +1 ATK, puis vous le déplacez sur une case libre adjacente (4 cases en croix), sans utiliser un des déplacements du tour ; s'il n'y en a pas, il ne bouge pas. Le gain de déplacement d'avant (+1 déplacement) est retiré.
 
 ### Filitus
 
-- **Porte verte** (Commun, Pion) — « Passif : Ancré. / Passif : occupe 2 cases en largeur. / Passif : vos pions peuvent traverser ce pion ; chaque pion qui le traverse gagne +1 ATK et +1 PV. »  
+- **Porte verte** (Commun, Pion) — « Passif : Ancré. / Passif : vos pions peuvent traverser ce pion ; chaque pion qui le traverse gagne +1 ATK et +1 PV. »  
   « Vos pions peuvent traverser ce pion ; chaque pion qui le traverse gagne +1 ATK et +1 PV » : interprétation retenue : vos pions et vos Empereurs le traversent pendant leur déplacement (sans s'arrêter dessus ni tirer à travers) ; chaque traversée donne +1 ATK et +1 PV pour toujours, à chaque déplacement qui le traverse (un saut en L ne le traverse pas ; sur une case infectée, pas de PV). Est-ce bien cela ?
 - **Forêt** (Commun, Sort) — « Invoquez 2 jetons Arbre, ou transformez 2 de vos jetons Arbre en jetons Dryade. »  
   Interprétation retenue : le joueur choisit l'un des deux effets en jouant le sort. « Transformez 2 Arbre » : 2 de vos jetons Arbre, au choix, deviennent des jetons Dryade sur leur case (comme Marche de la forêt) ; avec un seul Arbre, il est le seul transformé. Les Arbres invoqués suivent la règle des pions bâtiments. Est-ce bien cela ?
@@ -294,6 +296,9 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Échange des âmes** (Épique, Sort) — « Échangez les PV actuels d'un de vos Empereurs avec ceux d'un Empereur adverse. »  
   Les PV reçus peuvent-ils dépasser le maximum de l'Empereur (5 de base) ? Interprétation retenue : oui, le maximum est relevé aux nouveaux PV si besoin.
   **Réponse de Julian :** Je confirme ton interprétation.
+- **Sangsue Géante** (Commun, Pion) — « Passif : Magnétique. / Passif : coûte 0 si un de vos Empereurs a subi des dégâts ce tour. »  
+  « Si votre Empereur a subi des dégâts ce tour » : un de vos Empereurs (vrai ou faux) a subi des dégâts supérieurs à 0 pendant votre tour ou pendant le tour adverse qui vient de finir ; la carte coûte alors 0.
+  **Réponse de Julian :** Note de Julian du 16/12/2026 : « On doit pouvoir la jouer même au tour 1 si on a reçu des dégâts. » Les dégâts reçus pendant le tour adverse comptent donc (option empereurBlesseManche).
 
 ### Filitus
 

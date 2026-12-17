@@ -20,6 +20,8 @@ export interface Selecteur {
   camp?: string;
   zone?: string;
   distance?: number;
+  /** Zone « premieres_rangees » : les N premières rangées du joueur, vues de son camp (Terres des nuits Éternelles : 5). */
+  rangees?: number;
   nombre?: number;
   filtre?: Record<string, unknown>;
   adjacente_a?: Selecteur;
@@ -145,6 +147,10 @@ function casesDeZone(e: Etat, o: Origine, sel: Selecteur): Case[] | null {
     }
     case 'zone_deploiement': return toutesLesCases(e).filter((c) => dansZoneDeploiement(e, o.joueur, c.y));
     case 'moitie_alliee': return toutesLesCases(e).filter((c) => dansMoitie(e, o.joueur, c.y));
+    case 'premieres_rangees': {
+      const n = sel.rangees ?? 1;
+      return toutesLesCases(e).filter((c) => (o.joueur === 0 ? c.y < n : c.y >= hauteur(e) - n));
+    }
     case 'hors_deploiement': return toutesLesCases(e).filter((c) => !dansUneZoneDeploiement(e, c.y));
     case 'case_de_soi': return src;
     default: return null;

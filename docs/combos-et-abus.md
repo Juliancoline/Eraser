@@ -12,6 +12,15 @@ Comment lire les verdicts :
 
 Dans les coûts, « he » veut dire faveurs Héra, « re » Renanda, « kh » Khim Tay, « fi » Filitus. Un « tour » est un tour affiché (les deux joueurs ont joué).
 
+## Retouches de Julian du 17/12/2026
+
+Julian a retouché dans l'atelier les cartes des abus 2.1 à 2.3 (report du 17/12/2026, voir `CLAUDE.md`, « Modifications de Julian du 17/12/2026 ») ; le reste de ce document décrit les cartes d'avant :
+
+- Fléau des rois : « Infligez 2 dégâts à un de vos Empereurs et à un Empereur adverse » (la retouche 1 proposée en 2.1) ; il ne touche plus les deux Empereurs adverses, les combos 2.1 et 2.2 demandent donc de deviner le vrai.
+- Échange des âmes : 12 faveurs (4 he, 4 kh, 4 fi) au lieu de 6 ; la version sûre de 2.2 coûte 22 faveurs.
+- Catapulte : Rare, 6 PO (au lieu de Commune, 3 PO), toujours 2 ATK, Rayon X et Explosif. Trébuchet : Commun, 5 PO, 0 ATK, +4 dégâts aux bâtiments et aux pions bâtiments (il ne blesse plus ni les pions ni les Empereurs). Remparts de la cité : +1 ATK aux engins de siège de sa colonne (au lieu de +2).
+- Restent tels quels : Ymrid (2.4) et l'Assassin royal avec Explosif (2.5).
+
 ## 1. Tableau récapitulatif
 
 | # | Cartes | Mise en place | Ce que ça fait | Verdict |

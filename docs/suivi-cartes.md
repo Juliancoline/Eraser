@@ -26,7 +26,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Canon | `universelles-canon` | Commun | Pion | 1 | oui | testée |
 | Canon de guerre | `renanda-tourelle` | Commun | Pion | 1 | oui | testée |
 | Caserne | `universelles-caserne` | Commun | Bâtiment | 1 | oui | testée |
-| Catapulte | `universelles-catapulte` | Commun | Pion | 1 | oui | testée |
 | Chemin de la victoire | `universelles-chemin-de-la-victoire` | Commun | Bâtiment | 1 | oui | testée |
 | Chevalier | `universelles-chevalier` | Commun | Pion | 1 | oui | testée |
 | Colosse | `universelles-colosse` | Commun | Pion | 1 | oui | testée |
@@ -42,10 +41,12 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Propulseur | `renanda-abordeur` | Commun | Pion | 1 | oui | testée |
 | Remparts de la cité | `filitus-remparts-de-la-cite` | Commun | Bâtiment | 1 | oui | testée |
 | Tireur d'élite | `universelles-tireur-d-elite` | Commun | Pion | 1 | oui | testée |
+| Trébuchet | `filitus-trebuchet` | Commun | Pion | 1 | oui | testée |
 | Assassin royal | `universelles-assassin-royal` | Rare | Pion | 1 | oui | testée |
 | Bélier | `universelles-belier-de-siege` | Rare | Pion | 1 | oui | testée |
 | Belleville | `filitus-maison-des-batisseurs` | Rare | Bâtiment | 1 | oui | testée |
 | Canon supérieur | `renanda-belier-a-vapeur` | Rare | Pion | 1 | oui | testée |
+| Catapulte | `universelles-catapulte` | Rare | Pion | 1 | oui | testée |
 | Dresseur de bête | `universelles-dresseur-de-bete` | Rare | Pion | 1 | oui | testée |
 | Forteresse | `universelles-fortesse` | Rare | Bâtiment | 1 | oui | testée |
 | Marché | `universelles-place-d-armes` | Rare | Bâtiment | 1 | oui | testée |
@@ -54,7 +55,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Port des bandits | `renanda-chaudiere-centrale` | Rare | Bâtiment | 1 | oui | testée |
 | Porte étendard | `universelles-porte-etendard` | Rare | Pion | 1 | oui | testée |
 | Prière ouverte | `universelles-emissaire-des-quatre-cours` | Rare | Sort | 1 | oui | testée |
-| Trébuchet | `filitus-trebuchet` | Rare | Pion | 1 | oui | testée |
 | Athéisme | `universelles-tribut-des-quatre-royaumes` | Épique | Sort | 1 | oui | testée |
 | Butin de guerre | `universelles-butin-de-guerre` | Épique | Sort | 1 | oui | testée |
 | Cœur de la forêt | `filitus-reliquaire-vivant` | Épique | Pion | 1 | oui | testée |
@@ -81,7 +81,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Le passage d'Ornuk | `khim-tay-nid-d-araignees` | Commun | Bâtiment | 1 | oui | testée |
 | Mage de la Mort | `khim-tay-mage-de-la-mort` | Commun | Pion | 1 | oui | testée |
 | Moisson | `khim-tay-presage` | Commun | Sort | 1 | oui | testée |
-| Nécromancie | `khim-tay-exhumation` | Commun | Sort | 1 | oui | testée |
 | Oracle de l'Empire | `khim-tay-oracle-de-l-empire` | Commun | Pion | 1 | oui | testée |
 | Oubli | `khim-tay-oubli` | Commun | Sort | 1 | oui | testée |
 | Pâturage éternel | `khim-tay-ossuaire` | Commun | Bâtiment | 1 | oui | testée |
@@ -90,6 +89,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Sœur sombre | `khim-tay-tireur-d-elite` | Commun | Pion | 1 | oui | testée |
 | Soldat des cendres | `khim-tay-guerrier` | Commun | Pion | 1 | oui | testée |
 | Spectre du Väal | `khim-tay-spectre-du-vaal` | Commun | Pion | 1 | oui | testée |
+| Terres des nuits Eternelles.  | `khim-tay-exhumation` | Commun | Sort | 1 | oui | testée |
 | Toile | `khim-tay-toile` | Commun | Sort | 1 | oui | testée |
 | Tour des corbeaux | `khim-tay-tour` | Commun | Pion | 1 | oui | testée |
 | Tueur à gages | `khim-tay-chroniqueur` | Commun | Pion | 1 | oui | testée |

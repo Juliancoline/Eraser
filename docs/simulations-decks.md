@@ -10,90 +10,90 @@ Parties jouées jusqu'au bout, sans limite de tours : un deck vide fait subir la
 
 ## Decks
 
-6 parties par affiche ; 18.2 tours par joueur en moyenne ; 0 % de parties bloquées.
+6 parties par affiche ; 18.1 tours par joueur en moyenne ; 0 % de parties bloquées.
 
 Victoires du deck de la ligne contre celui de la colonne : pourcentage des parties, puis victoires et défaites (le reste : parties bloquées). « Aux points » compte les parties arrêtées où ce deck dominait nettement, avec les victoires.
 
 | | La Couronne d'épines | La Toile de Khim Tay | Les Pirates de la Baie | Le Bosquet sacré | L'Essaim de la nuit | La Crypte éternelle | La Garde des Hommes | La Batterie de la Baie | La Peste rouge | L'Atelier Desäng | L'Aube d'Eraserias | Le Pacte de chair | La Brume des contrebandiers | Les Yeux du Val'Helm | Total | Aux points |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **La Couronne d'épines** | miroir : 6/6 conclues | 100 % (6-0) | 50 % (3-3) | 33 % (2-4) | 50 % (3-3) | 67 % (4-2) | 50 % (3-3) | 33 % (2-4) | 67 % (4-2) | 83 % (5-1) | 0 % (0-6) | 67 % (4-2) | 83 % (5-1) | 100 % (6-0) | **60 %** (47-31) | 60 % |
-| **La Toile de Khim Tay** | 0 % (0-6) | miroir : 6/6 conclues | 0 % (0-6) | 17 % (1-5) | 0 % (0-6) | 17 % (1-5) | 0 % (0-6) | 0 % (0-6) | 17 % (1-5) | 50 % (3-3) | 0 % (0-6) | 50 % (3-3) | 17 % (1-5) | 33 % (2-4) | **15 %** (12-66) | 15 % |
-| **Les Pirates de la Baie** | 50 % (3-3) | 100 % (6-0) | miroir : 6/6 conclues | 67 % (4-2) | 33 % (2-4) | 100 % (6-0) | 50 % (3-3) | 67 % (4-2) | 83 % (5-1) | 67 % (4-2) | 83 % (5-1) | 83 % (5-1) | 33 % (2-4) | 67 % (4-2) | **68 %** (53-25) | 68 % |
-| **Le Bosquet sacré** | 67 % (4-2) | 83 % (5-1) | 33 % (2-4) | miroir : 6/6 conclues | 67 % (4-2) | 83 % (5-1) | 33 % (2-4) | 33 % (2-4) | 83 % (5-1) | 33 % (2-4) | 33 % (2-4) | 33 % (2-4) | 83 % (5-1) | 50 % (3-3) | **55 %** (43-35) | 55 % |
-| **L'Essaim de la nuit** | 50 % (3-3) | 100 % (6-0) | 67 % (4-2) | 33 % (2-4) | miroir : 6/6 conclues | 33 % (2-4) | 50 % (3-3) | 50 % (3-3) | 83 % (5-1) | 50 % (3-3) | 83 % (5-1) | 100 % (6-0) | 67 % (4-2) | 67 % (4-2) | **64 %** (50-28) | 64 % |
-| **La Crypte éternelle** | 33 % (2-4) | 83 % (5-1) | 0 % (0-6) | 17 % (1-5) | 67 % (4-2) | miroir : 6/6 conclues | 17 % (1-5) | 17 % (1-5) | 67 % (4-2) | 33 % (2-4) | 0 % (0-6) | 0 % (0-6) | 33 % (2-4) | 33 % (2-4) | **31 %** (24-54) | 31 % |
-| **La Garde des Hommes** | 50 % (3-3) | 100 % (6-0) | 50 % (3-3) | 67 % (4-2) | 50 % (3-3) | 83 % (5-1) | miroir : 6/6 conclues | 17 % (1-5) | 67 % (4-2) | 67 % (4-2) | 50 % (3-3) | 83 % (5-1) | 100 % (6-0) | 67 % (4-2) | **65 %** (51-27) | 65 % |
-| **La Batterie de la Baie** | 67 % (4-2) | 100 % (6-0) | 33 % (2-4) | 67 % (4-2) | 50 % (3-3) | 83 % (5-1) | 83 % (5-1) | miroir : 6/6 conclues | 83 % (5-1) | 83 % (5-1) | 83 % (5-1) | 83 % (5-1) | 83 % (5-1) | 50 % (3-3) | **73 %** (57-21) | 73 % |
-| **La Peste rouge** | 33 % (2-4) | 83 % (5-1) | 17 % (1-5) | 17 % (1-5) | 17 % (1-5) | 33 % (2-4) | 33 % (2-4) | 17 % (1-5) | miroir : 6/6 conclues | 67 % (4-2) | 17 % (1-5) | 67 % (4-2) | 50 % (3-3) | 50 % (3-3) | **38 %** (30-48) | 38 % |
-| **L'Atelier Desäng** | 17 % (1-5) | 50 % (3-3) | 33 % (2-4) | 67 % (4-2) | 50 % (3-3) | 67 % (4-2) | 33 % (2-4) | 17 % (1-5) | 33 % (2-4) | miroir : 6/6 conclues | 50 % (3-3) | 100 % (6-0) | 67 % (4-2) | 67 % (4-2) | **50 %** (39-39) | 50 % |
-| **L'Aube d'Eraserias** | 100 % (6-0) | 100 % (6-0) | 17 % (1-5) | 67 % (4-2) | 17 % (1-5) | 100 % (6-0) | 50 % (3-3) | 17 % (1-5) | 83 % (5-1) | 50 % (3-3) | miroir : 6/6 conclues | 50 % (3-3) | 100 % (6-0) | 83 % (5-1) | **64 %** (50-28) | 64 % |
-| **Le Pacte de chair** | 33 % (2-4) | 50 % (3-3) | 17 % (1-5) | 67 % (4-2) | 0 % (0-6) | 100 % (6-0) | 17 % (1-5) | 17 % (1-5) | 33 % (2-4) | 0 % (0-6) | 50 % (3-3) | miroir : 6/6 conclues | 83 % (5-1) | 33 % (2-4) | **38 %** (30-48) | 38 % |
-| **La Brume des contrebandiers** | 17 % (1-5) | 83 % (5-1) | 67 % (4-2) | 17 % (1-5) | 33 % (2-4) | 67 % (4-2) | 0 % (0-6) | 17 % (1-5) | 50 % (3-3) | 33 % (2-4) | 0 % (0-6) | 17 % (1-5) | miroir : 6/6 conclues | 83 % (5-1) | **37 %** (29-49) | 37 % |
-| **Les Yeux du Val'Helm** | 0 % (0-6) | 67 % (4-2) | 33 % (2-4) | 50 % (3-3) | 33 % (2-4) | 67 % (4-2) | 33 % (2-4) | 50 % (3-3) | 50 % (3-3) | 33 % (2-4) | 17 % (1-5) | 67 % (4-2) | 17 % (1-5) | miroir : 6/6 conclues | **40 %** (31-47) | 40 % |
+| **La Couronne d'épines** | miroir : 6/6 conclues | 100 % (6-0) | 33 % (2-4) | 50 % (3-3) | 50 % (3-3) | 83 % (5-1) | 17 % (1-5) | 67 % (4-2) | 67 % (4-2) | 100 % (6-0) | 17 % (1-5) | 50 % (3-3) | 83 % (5-1) | 100 % (6-0) | **63 %** (49-29) | 63 % |
+| **La Toile de Khim Tay** | 0 % (0-6) | miroir : 6/6 conclues | 17 % (1-5) | 50 % (3-3) | 0 % (0-6) | 50 % (3-3) | 17 % (1-5) | 0 % (0-6) | 50 % (3-3) | 33 % (2-4) | 17 % (1-5) | 50 % (3-3) | 17 % (1-5) | 67 % (4-2) | **28 %** (22-56) | 28 % |
+| **Les Pirates de la Baie** | 67 % (4-2) | 83 % (5-1) | miroir : 6/6 conclues | 50 % (3-3) | 33 % (2-4) | 100 % (6-0) | 50 % (3-3) | 67 % (4-2) | 83 % (5-1) | 67 % (4-2) | 83 % (5-1) | 83 % (5-1) | 33 % (2-4) | 67 % (4-2) | **67 %** (52-26) | 67 % |
+| **Le Bosquet sacré** | 50 % (3-3) | 50 % (3-3) | 50 % (3-3) | miroir : 6/6 conclues | 33 % (2-4) | 83 % (5-1) | 50 % (3-3) | 0 % (0-6) | 100 % (6-0) | 33 % (2-4) | 17 % (1-5) | 50 % (3-3) | 67 % (4-2) | 67 % (4-2) | **50 %** (39-39) | 50 % |
+| **L'Essaim de la nuit** | 50 % (3-3) | 100 % (6-0) | 67 % (4-2) | 67 % (4-2) | miroir : 6/6 conclues | 50 % (3-3) | 0 % (0-6) | 67 % (4-2) | 83 % (5-1) | 50 % (3-3) | 67 % (4-2) | 100 % (6-0) | 50 % (3-3) | 67 % (4-2) | **63 %** (49-29) | 63 % |
+| **La Crypte éternelle** | 17 % (1-5) | 50 % (3-3) | 0 % (0-6) | 17 % (1-5) | 50 % (3-3) | miroir : 6/6 conclues | 17 % (1-5) | 0 % (0-6) | 67 % (4-2) | 33 % (2-4) | 0 % (0-6) | 0 % (0-6) | 33 % (2-4) | 17 % (1-5) | **23 %** (18-60) | 23 % |
+| **La Garde des Hommes** | 83 % (5-1) | 83 % (5-1) | 50 % (3-3) | 50 % (3-3) | 100 % (6-0) | 83 % (5-1) | miroir : 6/6 conclues | 17 % (1-5) | 100 % (6-0) | 67 % (4-2) | 17 % (1-5) | 67 % (4-2) | 100 % (6-0) | 83 % (5-1) | **69 %** (54-24) | 69 % |
+| **La Batterie de la Baie** | 33 % (2-4) | 100 % (6-0) | 33 % (2-4) | 100 % (6-0) | 33 % (2-4) | 100 % (6-0) | 83 % (5-1) | miroir : 6/6 conclues | 83 % (5-1) | 67 % (4-2) | 67 % (4-2) | 67 % (4-2) | 67 % (4-2) | 67 % (4-2) | **69 %** (54-24) | 69 % |
+| **La Peste rouge** | 33 % (2-4) | 50 % (3-3) | 17 % (1-5) | 0 % (0-6) | 17 % (1-5) | 33 % (2-4) | 0 % (0-6) | 17 % (1-5) | miroir : 6/6 conclues | 50 % (3-3) | 33 % (2-4) | 100 % (6-0) | 33 % (2-4) | 50 % (3-3) | **33 %** (26-52) | 33 % |
+| **L'Atelier Desäng** | 0 % (0-6) | 67 % (4-2) | 33 % (2-4) | 67 % (4-2) | 50 % (3-3) | 67 % (4-2) | 33 % (2-4) | 33 % (2-4) | 50 % (3-3) | miroir : 6/6 conclues | 83 % (5-1) | 83 % (5-1) | 67 % (4-2) | 67 % (4-2) | **54 %** (42-36) | 54 % |
+| **L'Aube d'Eraserias** | 83 % (5-1) | 83 % (5-1) | 17 % (1-5) | 83 % (5-1) | 33 % (2-4) | 100 % (6-0) | 83 % (5-1) | 33 % (2-4) | 67 % (4-2) | 17 % (1-5) | miroir : 6/6 conclues | 50 % (3-3) | 83 % (5-1) | 83 % (5-1) | **63 %** (49-29) | 63 % |
+| **Le Pacte de chair** | 50 % (3-3) | 50 % (3-3) | 17 % (1-5) | 50 % (3-3) | 0 % (0-6) | 100 % (6-0) | 33 % (2-4) | 33 % (2-4) | 0 % (0-6) | 17 % (1-5) | 50 % (3-3) | miroir : 6/6 conclues | 83 % (5-1) | 17 % (1-5) | **38 %** (30-48) | 38 % |
+| **La Brume des contrebandiers** | 17 % (1-5) | 83 % (5-1) | 67 % (4-2) | 33 % (2-4) | 50 % (3-3) | 67 % (4-2) | 0 % (0-6) | 33 % (2-4) | 67 % (4-2) | 33 % (2-4) | 17 % (1-5) | 17 % (1-5) | miroir : 6/6 conclues | 83 % (5-1) | **44 %** (34-44) | 44 % |
+| **Les Yeux du Val'Helm** | 0 % (0-6) | 33 % (2-4) | 33 % (2-4) | 33 % (2-4) | 33 % (2-4) | 83 % (5-1) | 17 % (1-5) | 33 % (2-4) | 50 % (3-3) | 33 % (2-4) | 17 % (1-5) | 83 % (5-1) | 17 % (1-5) | miroir : 6/6 conclues | **36 %** (28-50) | 36 % |
 
-Classement (victoires) : La Batterie de la Baie 73 %, Les Pirates de la Baie 68 %, La Garde des Hommes 65 %, L'Essaim de la nuit 64 %, L'Aube d'Eraserias 64 %, La Couronne d'épines 60 %, Le Bosquet sacré 55 %, L'Atelier Desäng 50 %, Les Yeux du Val'Helm 40 %, La Peste rouge 38 %, Le Pacte de chair 38 %, La Brume des contrebandiers 37 %, La Crypte éternelle 31 %, La Toile de Khim Tay 15 %.
+Classement (victoires) : La Garde des Hommes 69 %, La Batterie de la Baie 69 %, Les Pirates de la Baie 67 %, La Couronne d'épines 63 %, L'Essaim de la nuit 63 %, L'Aube d'Eraserias 63 %, L'Atelier Desäng 54 %, Le Bosquet sacré 50 %, La Brume des contrebandiers 44 %, Le Pacte de chair 38 %, Les Yeux du Val'Helm 36 %, La Peste rouge 33 %, La Toile de Khim Tay 28 %, La Crypte éternelle 23 %.
 
 ## Premier et second joueur
 
 | Parties | Nombre | Le premier gagne | Le second gagne | Bloquées |
 | --- | --- | --- | --- | --- |
 | Toutes | 630 | 53 % | 47 % | 0 % |
-| Miroirs (même deck des deux côtés) | 84 | 54 % | 46 % | 0 % |
+| Miroirs (même deck des deux côtés) | 84 | 42 % | 58 % | 0 % |
 
 ## Fins de partie
 
 - Le vrai Empereur adverse est éliminé : 630 (100 %).
 
-Durée, en tours de joueur : 121 parties de 20 tours ou moins, 254 de 21 à 40, 227 de 41 à 60, 28 de 61 à 80, 0 de plus de 80 (la plus longue : 72 tours).
+Durée, en tours de joueur : 118 parties de 20 tours ou moins, 256 de 21 à 40, 228 de 41 à 60, 28 de 61 à 80, 0 de plus de 80 (la plus longue : 71 tours).
 
 Parties bloquées (ou arrêtées au garde-fou de 1000 tours), par affiche : aucune.
 
-Vrai Empereur du vainqueur : 12.0 PV restants en moyenne (de 3 à 10 au départ selon l'Empereur). Parties arrêtées : — PV en moyenne, 150 au plus haut.
+Vrai Empereur du vainqueur : 9.4 PV restants en moyenne (de 3 à 10 au départ selon l'Empereur). Parties arrêtées : — PV en moyenne, 51 au plus haut.
 
-Ressources non dépensées à la fin, par joueur : 22.3 PO et 56.2 faveurs en moyenne.
+Ressources non dépensées à la fin, par joueur : 21.4 PO et 57.1 faveurs en moyenne.
 
 ## Cartes
 
-Taux de victoire du joueur qui a joué la carte au moins une fois dans la partie (parties bloquées exclues ; cartes jouées dans 16 parties ou plus : 180 sur 190 jouées). Une carte chère est jouée tard, donc plus souvent par le joueur qui a tenu : à lire avec prudence.
+Taux de victoire du joueur qui a joué la carte au moins une fois dans la partie (parties bloquées exclues ; cartes jouées dans 16 parties ou plus : 183 sur 190 jouées). Une carte chère est jouée tard, donc plus souvent par le joueur qui a tenu : à lire avec prudence.
 
 ### Les 15 plus hautes
 
 | Carte | Divinité | Nature | Parties | Victoires |
 | --- | --- | --- | --- | --- |
-| Hodora | Renanda | Épique bâtiment | 16 | 88 % |
-| Trébuchet | Universelles | Rare pion | 45 | 82 % |
-| Caserne | Universelles | Commun bâtiment | 59 | 81 % |
-| Canon | Universelles | Commun pion | 52 | 81 % |
-| Longue vue | Renanda | Épique sort | 41 | 80 % |
+| Trébuchet | Universelles | Commun pion | 29 | 86 % |
+| Caserne | Universelles | Commun bâtiment | 55 | 84 % |
+| Za'Lelelele | Héra | Épique pion | 29 | 83 % |
 | Tour à vapeur | Renanda | Commun pion | 46 | 80 % |
-| L'Humanité | Filitus | Épique pion | 40 | 80 % |
-| Dynamite | Renanda | Commun sort | 59 | 78 % |
-| Sceau de garde | Filitus | Commun sort | 36 | 78 % |
-| Canon de guerre | Universelles | Commun pion | 67 | 78 % |
-| Catapulte | Universelles | Commun pion | 57 | 77 % |
-| Bélier | Universelles | Rare pion | 64 | 77 % |
-| Capitaine Kraes Miakrevi | Filitus | Rare pion | 55 | 76 % |
-| Za'Lelelele | Héra | Épique pion | 29 | 76 % |
-| Canon supérieur | Universelles | Rare pion | 57 | 74 % |
+| L'Humanité | Filitus | Épique pion | 46 | 80 % |
+| Canon | Universelles | Commun pion | 51 | 80 % |
+| Longue vue | Renanda | Épique sort | 43 | 79 % |
+| Catapulte | Universelles | Rare pion | 45 | 78 % |
+| Dynamite | Renanda | Commun sort | 59 | 76 % |
+| Canon supérieur | Universelles | Rare pion | 58 | 76 % |
+| Sceau de garde | Filitus | Commun sort | 37 | 76 % |
+| Canon de guerre | Universelles | Commun pion | 65 | 75 % |
+| Bélier | Universelles | Rare pion | 60 | 75 % |
+| Capitaine Kraes Miakrevi | Filitus | Rare pion | 52 | 71 % |
+| Ödos - Père des titans | Renanda | Épique pion | 97 | 71 % |
 
 ### Les 15 plus basses
 
 | Carte | Divinité | Nature | Parties | Victoires |
 | --- | --- | --- | --- | --- |
-| Saa Vie - Roi des Immortelles  | Khim Tay | Épique pion | 18 | 17 % |
-| Crypte de la Cité Éternelle | Khim Tay | Épique bâtiment | 22 | 18 % |
-| Tiseuse de toile | Khim Tay | Rare pion | 55 | 20 % |
-| Le passage d'Ornuk | Khim Tay | Commun bâtiment | 75 | 20 % |
-| Spectre du Väal | Khim Tay | Commun pion | 22 | 23 % |
-| Zarenror'Rith | Khim Tay | Épique pion | 48 | 23 % |
-| Chevaucheur d'araignée | Khim Tay | Commun pion | 74 | 23 % |
-| Loup Le Baud | Khim Tay | Rare pion | 79 | 25 % |
-| Araignée du Val'Helm | Khim Tay | Commun pion | 35 | 26 % |
-| Neona Raxh | Renanda | Épique pion | 42 | 26 % |
-| Rotas Qhat | Renanda | Épique pion | 63 | 27 % |
-| Moisson | Khim Tay | Commun sort | 98 | 28 % |
-| Meaver'Sal | Khim Tay | Épique pion | 58 | 28 % |
-| Huacoàlt | Khim Tay | Épique pion | 48 | 29 % |
-| Mère pondeuse | Khim Tay | Rare pion | 26 | 31 % |
+| Crypte de la Cité Éternelle | Khim Tay | Épique bâtiment | 24 | 17 % |
+| Spectre du Väal | Khim Tay | Commun pion | 20 | 20 % |
+| Saa Vie - Roi des Immortelles  | Khim Tay | Épique pion | 18 | 22 % |
+| Huacoàlt | Khim Tay | Épique pion | 51 | 25 % |
+| Pâturage éternel | Khim Tay | Commun bâtiment | 86 | 26 % |
+| Fossoyeur du Val'Naär | Khim Tay | Rare pion | 85 | 26 % |
+| Meaver'Sal | Khim Tay | Épique pion | 61 | 26 % |
+| Bourreau | Khim Tay | Commun pion | 80 | 28 % |
+| Funérailles | Khim Tay | Rare sort | 69 | 28 % |
+| Zarenror'Rith | Khim Tay | Épique pion | 38 | 29 % |
+| Amélia Rasdera | Héra | Rare pion | 17 | 29 % |
+| Rotas Qhat | Renanda | Épique pion | 64 | 31 % |
+| Tueur à gages | Khim Tay | Commun pion | 144 | 31 % |
+| Destruction | Héra | Épique pion | 19 | 32 % |
+| Cité des exilés | Khim Tay | Commun bâtiment | 216 | 32 % |
 
-Cartes des decks de départ jamais jouées par l'IA dans une partie décidée (10) : Scarification, Pris dans la toile, Champ de mines, Abordage, Oubli, Nécromancie, Pandémie, Rouage sacré, Trêve, Vérité.
+Cartes des decks de départ jamais jouées par l'IA dans une partie décidée (10) : Scarification, Pris dans la toile, Champ de mines, Abordage, Oubli, Terres des nuits Eternelles. , Pandémie, Rouage sacré, Trêve, Vérité.

@@ -69,7 +69,7 @@ describe('Khim Tay : cartes communes', () => {
     expect(pion(r, chevaucheur.uid)).toBeUndefined();
     // Aucun choix : l'Araignée prend la case du Chevaucheur, pour son propriétaire.
     expect(r.decision).toBeNull();
-    expect(r.pions.filter((p) => p.modele === 'jeton-araignee' && p.proprietaire === 1)).toEqual([expect.objectContaining({ x: 3, y: 4, atk: 1, pv: 1 })]);
+    expect(r.pions.filter((p) => p.modele === 'jeton-araignee' && p.proprietaire === 1)).toEqual([expect.objectContaining({ x: 3, y: 4, atk: 2, pv: 1 })]);
   });
 
   it('khim-tay-guerrier (Soldat des cendres) : à sa mort dans votre moitié du plateau, sa case devient Ciel cendré pour vous', () => {
@@ -344,29 +344,33 @@ describe('Khim Tay : cartes communes', () => {
     refus(vide, { type: 'jouer_carte', joueur: 0, carte: uid });
   });
 
-  it('khim-tay-exhumation (Nécromancie) : reprend en main une carte tirée au hasard dans votre cimetière', () => {
-    const reprises = new Set<string>();
-    for (let hasard = 1; hasard <= 12; hasard++) {
-      const e = positionVide('jeu');
-      e.hasard = hasard * 7919;
-      e.joueurs[0].cimetiere = [{ uid: 'cim1', modele: 'khim-tay-guerrier' }, { uid: 'cim2', modele: 'khim-tay-toile' }];
-      const { etat } = jouerCarte(e, 'khim-tay-exhumation');
-      expect(etat.decision).toBeNull(); // personne ne choisit
-      const reprise = etat.joueurs[0].main.at(-1)!;
-      expect(['cim1', 'cim2']).toContain(reprise.uid);
-      // Restent au cimetière l'autre carte et le sort lui-même.
-      expect(etat.joueurs[0].cimetiere.map((c) => c.uid)).not.toContain(reprise.uid);
-      expect(etat.joueurs[0].cimetiere).toHaveLength(2);
-      expect(etat.joueurs[0].cimetiere.at(-1)!.modele).toBe('khim-tay-exhumation');
-      reprises.add(reprise.uid);
-    }
-    expect([...reprises].sort()).toEqual(['cim1', 'cim2']);
-    // Cimetière vide : rien à reprendre, le sort est refusé.
-    const vide = positionVide('jeu');
-    vide.joueurs[0].cimetiere = [];
-    const uid = donnerCarte(vide, 0, 'khim-tay-exhumation');
-    vide.joueurs[0].faveurs.khim_tay = 2;
-    refus(vide, { type: 'jouer_carte', joueur: 0, carte: uid });
+  it("khim-tay-exhumation (Terres des nuits Éternelles, ex-Nécromancie, 17/12/2026) : 2 faveurs Khim Tay, cendrez vos 5 premières rangées jusqu'au début de votre prochain tour", () => {
+    expect(modele('khim-tay-exhumation')).toMatchObject({ categorie: 'Sort', coutFaveurs: { khim_tay: 2 } });
+    let e = positionVide('jeu');
+    const mien = poser(e, TEMOIN, 0, 2, 2);
+    const avance = poser(e, TEMOIN, 0, 3, 4); // 5e rangée du joueur 0 : dans la moitié adverse, cendrée quand même
+    const loin = poser(e, TEMOIN, 0, 3, 5); // 6e rangée : non
+    // Une case que vous aviez cendrée pour toute la partie le reste ; une case cendrée par l'adversaire ne change pas.
+    e.casesCendrees = [{ x: 0, y: 0, joueur: 0 }, { x: 7, y: 4, joueur: 1 }];
+    const r = jouerCarte(e, 'khim-tay-exhumation');
+    e = r.etat;
+    expect(e.decision).toBeNull();
+    expect(e.joueurs[0].faveurs.khim_tay).toBe(0);
+    const miennes = e.casesCendrees!.filter((c) => c.joueur === 0);
+    expect(miennes).toHaveLength(39); // 5 rangées de 8 cases, moins celle de l'adversaire (la case permanente comprise)
+    expect(miennes.every((c) => c.y <= 4)).toBe(true);
+    expect(miennes.find((c) => c.x === 0 && c.y === 0)!.jusqua).toBeUndefined();
+    expect(miennes.filter((c) => c.jusqua === e.tour + 2)).toHaveLength(38);
+    expect(e.casesCendrees).toContainEqual({ x: 7, y: 4, joueur: 1 });
+    const vue1 = vuePour(e, 1);
+    expect(vue1.pions.find((p) => p.uid === mien.uid)).toMatchObject({ cache: true, modele: '?' });
+    expect(vue1.pions.find((p) => p.uid === avance.uid)).toMatchObject({ cache: true });
+    expect(vue1.pions.find((p) => p.uid === loin.uid)!.cache).toBeFalsy();
+    // Toujours cendrées pendant le tour adverse, dissipées au début du prochain tour du joueur 0 (sauf la case permanente).
+    e = passerJusqua(e, 'jeu', 1);
+    expect(e.casesCendrees!.filter((c) => c.joueur === 0)).toHaveLength(39);
+    e = passerJusqua(e, 'jeu', 0);
+    expect(e.casesCendrees).toEqual([{ x: 0, y: 0, joueur: 0 }, { x: 7, y: 4, joueur: 1 }]);
   });
 
   it('khim-tay-toile (Toile) : invoque 2 Araignées sur votre zone de déploiement', () => {

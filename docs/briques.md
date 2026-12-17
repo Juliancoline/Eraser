@@ -265,6 +265,15 @@ Ajoutés avec le septième report de l'atelier du 16/12/2026 (54 documents) et l
 - Voyance à 2 cartes (option `voyanceDeuxCartes`) : une source fait choisir parmi 2 cartes, chaque autre source 1 de plus.
 - Condition `empereur_blesse_ce_tour` (Sangsue Géante) : avec l'option `empereurBlesseManche`, les dégâts reçus pendant le tour adverse qui vient de finir comptent aussi (`empereurBlesseRecemment` d'`effets.ts`).
 
+### Ajouts du 17/12/2026
+
+Ajoutés avec le report de l'atelier du 17/12/2026 (13 documents) ; testés dans le fichier de chaque carte et dans `tests/cartes/modifications-17-12.test.ts`.
+
+- Zone de sélecteur `premieres_rangees` avec `"rangees": N` : les N premières rangées du joueur, vues de son camp (`casesDeZone` de `selection.ts`). Ne pas confondre avec l'emplacement `premieres_rangees` des invocations (pose des pions bâtiments).
+- `cendrer` avec `"hors_moitie": true` : la carte nomme elle-même ses cases au-delà de votre moitié du plateau (Terres des nuits Éternelles, ex-Nécromancie : `{"qui": "tous", "objet": "case", "zone": "premieres_rangees", "rangees": 5}`, `"duree": "jusqu_a_votre_prochain_tour"`). Une case déjà cendrée, par vous ou par l'adversaire, n'est pas reprise : une case que vous aviez cendrée pour toute la partie le reste.
+- `infliger` avec `"et": sélecteur` : une seconde cible, désignée avant que les dégâts tombent, qui les subit en même temps que la première (Fléau des rois : un de vos Empereurs et un Empereur adverse ; si les deux vrais tombent ensemble, la partie est nulle, comme avec l'ancien Fléau qui touchait tous les Empereurs). Deux briques `infliger` à la suite ne conviennent pas : la première élimine et finit la partie avant le second choix.
+- Aura `bonus_degats` `{"contre": "batiment_ou_pion_batiment", "valeur": 4}` sans `"pour"` : +4 dégâts aux attaques du porteur contre un bâtiment ou un pion bâtiment (Trébuchet, à 0 ATK : il ne blesse plus rien d'autre). Le facteur (`"facteur": 2`, doublement) n'a plus de carte.
+
 ## Cartes Récompense et quêtes
 
 Les cartes Récompense (`data/cartes/recompenses.json`) se traduisent comme les autres, dans `data/effets/recompenses.json`. Le moteur les charge avec les cartes des decks (`MODELES`, drapeau `recompense`), mais elles ne sont dans aucun deck (`exemplaires` 0) : seule une quête les donne.

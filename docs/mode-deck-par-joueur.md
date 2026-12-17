@@ -65,6 +65,35 @@ Choix communs :
 - L'Empereur d'un deck qui n'en nomme pas (vieilles parties) est figé dans `empereurs_par_defaut` de `data/decks-depart.json` : changer l'ordre ou les Empereurs des decks de départ ne change plus ces parties.
 - Comptes existants : un joueur garde les cartes de l'ancienne version de son deck de départ ; la nouvelle version, s'il lui manque des cartes, est grisée dans le salon (« il vous manque N cartes »).
 
+### Report de l'atelier du 17/12/2026 : artillerie, combos et Khim Tay
+
+Julian a retouché 13 cartes après l'analyse de la méta (détail : `CLAUDE.md`, « Modifications de Julian du 17/12/2026 »). Cartes des decks de départ touchées : Catapulte, Trébuchet et Remparts de la cité (La Batterie de la Baie), Fléau des rois (La Couronne d'épines, La Peste rouge), Mère pondeuse et le jeton Araignée (La Toile de Khim Tay et les autres decks à Araignées), Bénédiction Zal'Dry (L'Essaim de la nuit, Les Yeux du Val'Helm), Nécromancie devenue Terres des nuits Éternelles (La Crypte éternelle), Honneur (La Garde des Hommes, L'Aube d'Eraserias), L'épée Vie (L'Aube d'Eraserias, Le Pacte de chair), Porte verte (Le Bosquet sacré, La Batterie de la Baie).
+
+- Listes : inchangées. La Batterie de la Baie garde 26 / 10 / 4 (2 Catapultes passent de commune à rare, 2 Trébuchets de rare à commune).
+- La Crypte éternelle : Nécromancie (qui vidait le cimetière) est devenue un sort de Ciel cendré. Essai de 2 Oracles de l'Empire à la place des 2 Terres des nuits Éternelles, contre les quatorze decks (6 parties par affiche, 84 parties par version) : 30 % avec Terres, 32 % avec les Oracles, écart non significatif ; la carte de Julian reste. L'IA ne la joue jamais : le résultat de la Crypte la compte comme une carte morte.
+- Textes : la description et le plan de La Crypte éternelle (Terres des nuits Éternelles) et de La Batterie de la Baie (Remparts à +1 ATK, Trébuchets contre les bâtiments).
+
+Grand tournoi des quatorze decks après ce report (630 parties, 6 par affiche, règles de la Beta, styles, parties jusqu'au bout, graine 1, `docs/simulations-decks.md`) :
+
+| Deck | Avant (17/12) | Après |
+| --- | --- | --- |
+| La Garde des Hommes | 65 % | 69 % |
+| La Batterie de la Baie | 73 % | 69 % |
+| Les Pirates de la Baie | 68 % | 67 % |
+| La Couronne d'épines | 60 % | 63 % |
+| L'Essaim de la nuit | 64 % | 63 % |
+| L'Aube d'Eraserias | 64 % | 63 % |
+| L'Atelier Desäng | 50 % | 54 % |
+| Le Bosquet sacré | 55 % | 50 % |
+| La Brume des contrebandiers | 37 % | 44 % |
+| Le Pacte de chair | 38 % | 38 % |
+| Les Yeux du Val'Helm | 40 % | 36 % |
+| La Peste rouge | 38 % | 33 % |
+| La Toile de Khim Tay | 15 % | 28 % |
+| La Crypte éternelle | 31 % | 23 % |
+
+Aucune partie bloquée ; premier joueur 53 %. À 84 parties par deck, l'incertitude est d'environ 10 points : seuls la Toile (+13, Araignées à 2 ATK et Mère pondeuse à 4) et, en sens inverse, la Crypte (−8) bougent nettement. La Batterie n'est plus seule en tête : sans Catapulte bon marché ni Trébuchet qui blesse, elle rejoint la Garde et les Pirates. Khim Tay reste en bas (Toile, Crypte, Yeux du Val'Helm).
+
 ### Revue du 17/12/2026 : les onze decks après les reports du 16/12/2026
 
 Demande de Julian : « Met à jour tous les deck avec toutes les dernières modification pour les améliorer. » C'est un choix de Julian : la règle « un deck ne perd jamais une carte pour équilibrer la méta » ne s'y oppose pas.

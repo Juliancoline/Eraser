@@ -358,20 +358,20 @@
   },
   {
     "id": "khim-tay-exhumation",
-    "nom": "Nécromancie",
+    "nom": "Terres des nuits Eternelles. ",
     "deck": "Khim Tay",
     "rarete": "Commun",
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 1
+      "khim_tay": 2
     },
     "cout_faveurs_texte": "1",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Reprenez en main 1 carte aléatoire de votre cimetière.",
+    "effet": "Cendrez vos 5 premières rangées jusqu'au début de votre prochain tour.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -760,7 +760,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un pion ou Empereur allié gagne Double attaque et Explosif.",
+    "effet": "Un pion ou Empereur allié gagne Double attaque et Hâte.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1650,7 +1650,7 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 7
+      "khim_tay": 4
     },
     "cout_faveurs_texte": "",
     "atk": 2,

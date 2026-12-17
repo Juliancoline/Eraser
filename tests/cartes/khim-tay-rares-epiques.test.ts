@@ -170,7 +170,7 @@ describe('Khim Tay : cartes rares', () => {
     expect(pionsVises(etat)).toEqual([a.uid, b.uid].sort());
   });
 
-  it("khim-tay-effacement (Bénédiction Zal'Dry) : octroie Double attaque et Explosif à un pion ou Empereur allié, sans durée", () => {
+  it("khim-tay-effacement (Bénédiction Zal'Dry) : octroie Double attaque et Hâte à un pion ou Empereur allié, sans durée", () => {
     const e = positionVide('jeu');
     const guerrier = poser(e, 'khim-tay-guerrier', 0, 2, 1);
     const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
@@ -179,11 +179,11 @@ describe('Khim Tay : cartes rares', () => {
     expect(pionsVises(etat)).toEqual([guerrier.uid, empereur.uid].sort());
     etat = choisir(etat, option(etat, { pion: empereur.uid }));
     expect(etat.decision).toBeNull(); // un seul choix pour les deux mots-clés
-    expect(pion(etat, empereur.uid)!.motsCles).toEqual(expect.arrayContaining(['Double attaque', 'Explosif']));
+    expect(pion(etat, empereur.uid)!.motsCles).toEqual(expect.arrayContaining(['Double attaque', 'Hâte']));
     expect(pion(etat, guerrier.uid)!.motsCles).toEqual([]);
     // Les mots-clés restent aux tours suivants.
     etat = tourSuivant(etat, 'combat');
-    expect(pion(etat, empereur.uid)!.motsCles).toEqual(expect.arrayContaining(['Double attaque', 'Explosif']));
+    expect(pion(etat, empereur.uid)!.motsCles).toEqual(expect.arrayContaining(['Double attaque', 'Hâte']));
     // Sans pion ni Empereur allié : refusé.
     const vide = positionVide('jeu');
     poser(vide, 'jeton-araignee', 1, 5, 6);
@@ -445,20 +445,20 @@ describe('Khim Tay : cartes épiques', () => {
     const allie = poser(e, 'jeton-araignee', 0, 5, 1);
     const adverse = poser(e, 'jeton-araignee', 1, 5, 6);
     const guerrier = poser(e, 'khim-tay-guerrier', 0, 6, 1);
-    expect(pion(e, allie.uid)!.atk).toBe(3);
-    expect(pion(e, adverse.uid)!.atk).toBe(1);
+    expect(pion(e, allie.uid)!.atk).toBe(4); // jeton Araignée à 2 ATK depuis le 17/12/2026
+    expect(pion(e, adverse.uid)!.atk).toBe(2);
     expect(pion(e, guerrier.uid)!.atk).toBe(4);
     expect(pion(e, lila.uid)!.atk).toBe(1);
-    expect(pion(e, autreCreature.uid)).toMatchObject({ atk: 1, types: ['Créature'] });
+    expect(pion(e, autreCreature.uid)).toMatchObject({ atk: 2, types: ['Créature'] });
     e = jouer(e, { type: 'activer', joueur: 0, source: lila.uid });
     e = premieresOptions(e);
     const araignees = pionsDe(e, 'jeton-araignee', 0);
     expect(araignees).toHaveLength(4);
-    expect(araignees.every((p) => p.atk === 3 && p.y <= 1)).toBe(true);
+    expect(araignees.every((p) => p.atk === 4 && p.y <= 1)).toBe(true);
     // Sans Lila, le bonus disparaît.
     e.pions = e.pions.filter((p) => p.uid !== lila.uid);
     recalculer(e);
-    expect(pionsDe(e, 'jeton-araignee', 0).every((p) => p.atk === 1)).toBe(true);
+    expect(pionsDe(e, 'jeton-araignee', 0).every((p) => p.atk === 2)).toBe(true);
   });
 
   it('khim-tay-saa-vie (Saa Vie) : 15/15 ; coûte 1 faveur de moins par carte de votre cimetière ; actif : ressuscite un pion aléatoire de votre cimetière', () => {
@@ -553,13 +553,13 @@ describe('Khim Tay : cartes épiques', () => {
     const lila = poser(e, 'khim-tay-lila-l-enfant-perdue', 1, 2, 6);
     const araignee = poser(e, 'jeton-araignee', 0, 5, 1);
     const araigneeAdverse = poser(e, 'jeton-araignee', 1, 6, 6);
-    expect(pion(e, araignee.uid)!.atk).toBe(1);
+    expect(pion(e, araignee.uid)!.atk).toBe(2);
     e = jouerCarte(e, 'khim-tay-servitrice-de-khim-tay', { case: { x: 3, y: 1 } }).etat;
     const kalvan = pionsDe(e, 'khim-tay-servitrice-de-khim-tay')[0];
     expect(pionsVises(e)).toEqual([lila.uid, araignee.uid, araigneeAdverse.uid].sort());
     e = choisir(e, option(e, { pion: lila.uid }));
-    expect(pion(e, araignee.uid)!.atk).toBe(3);
-    expect(pion(e, araigneeAdverse.uid)!.atk).toBe(3); // aura de la vraie Lila
+    expect(pion(e, araignee.uid)!.atk).toBe(4);
+    expect(pion(e, araigneeAdverse.uid)!.atk).toBe(4); // aura de la vraie Lila
     expect(raisonNePeutPasActiver({ ...e, phase: 'actifs' }, kalvan.uid)).toBeNull();
     const apresCopie = e;
     e = jouer(e, { type: 'passer', joueur: 0 }, { type: 'passer', joueur: 0 }, { type: 'activer', joueur: 0, source: kalvan.uid });
@@ -568,11 +568,11 @@ describe('Khim Tay : cartes épiques', () => {
     // La copie est permanente : elle reste quand Lila disparaît.
     e.pions = e.pions.filter((p) => p.uid !== lila.uid);
     recalculer(e);
-    expect(pion(e, araignee.uid)!.atk).toBe(3);
+    expect(pion(e, araignee.uid)!.atk).toBe(4);
     // Privation lui retire aussi ce qu'elle a copié.
     let prive = jouerCarte(apresCopie, 'khim-tay-silence').etat;
     prive = choisir(prive, option(prive, { pion: kalvan.uid }));
-    expect(pion(prive, araignee.uid)!.atk).toBe(1);
+    expect(pion(prive, araignee.uid)!.atk).toBe(2);
     expect(raisonNePeutPasActiver({ ...prive, phase: 'actifs' }, kalvan.uid)).not.toBeNull();
 
     // Copie des mots-clés innés (Ancien Agan : Magnétique).
@@ -754,10 +754,10 @@ describe('Khim Tay : cartes épiques', () => {
     const lila = poser(f, 'khim-tay-lila-l-enfant-perdue', 1, 2, 6);
     const mienne = poser(f, 'jeton-araignee', 0, 1, 1);
     const sienne = poser(f, 'jeton-araignee', 1, 6, 6);
-    expect([mienne, sienne].map((p) => pion(f, p.uid)!.atk)).toEqual([1, 3]);
+    expect([mienne, sienne].map((p) => pion(f, p.uid)!.atk)).toEqual([2, 4]);
     f = jouerCarte(f, 'khim-tay-pacte-des-trois').etat;
     f = choisir(f, option(f, { pion: lila.uid }));
-    expect([mienne, sienne].map((p) => pion(f, p.uid)!.atk)).toEqual([3, 1]);
+    expect([mienne, sienne].map((p) => pion(f, p.uid)!.atk)).toEqual([4, 2]);
 
     // Sans pion adverse (un Empereur ne compte pas) : refusé.
     const vide = positionVide('jeu');

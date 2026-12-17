@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { modele } from '../../src/moteur/cartes.ts';
 import { pionEn } from '../../src/moteur/geometrie.ts';
+import { recalculer } from '../../src/moteur/derive.ts';
 import {
   appliquer, casesDePose, coutCarte, deplacementsPossibles, joueurAttendu,
 } from '../../src/moteur/partie.ts';
@@ -611,15 +612,13 @@ describe('Cartes épiques de Filitus', () => {
 
   // ------------------------------------------------------------------ sorts
 
-  it("filitus-couronne-d-airain (L'épée Vie) : votre Empereur gagne +6 PV et +3 ATK et devient de type Dieu", () => {
+  it("filitus-couronne-d-airain (L'épée Vie, 17/12/2026) : votre Empereur gagne +3 ATK, +6 PV et +1 déplacement", () => {
     let e = positionVide('jeu');
     const vrai = poser(e, 'empereur', 0, 3, 0, 'vrai');
     const faux = poser(e, 'empereur', 0, 4, 0, 'faux');
     const adverse = poser(e, 'empereur', 1, 3, 7, 'vrai');
-    vrai.base.types = ['Empereur'];
-    faux.base.types = ['Empereur'];
-    adverse.base.types = ['Empereur'];
     poser(e, 'filitus-chevalier', 0, 5, 1);
+    const avant = vrai.deplacement.cases;
     const uid = donnerCarte(e, 0, 'filitus-couronne-d-airain');
     e.joueurs[0].faveurs.filitus = 6;
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
@@ -627,11 +626,16 @@ describe('Cartes épiques de Filitus', () => {
     expect(e.decision?.options).toEqual([{ pion: vrai.uid }, { pion: faux.uid }]);
     e = repondre(e, { pion: faux.uid });
     expect(pion(e, faux.uid)).toMatchObject({ atk: 4, pv: 11, pvMax: 11 });
-    expect(pion(e, faux.uid)!.types).toEqual(expect.arrayContaining(['Empereur', 'Dieu']));
+    expect(pion(e, faux.uid)!.deplacement.cases).toBe(avant + 1);
+    expect(pion(e, faux.uid)!.types).not.toContain('Dieu'); // il ne devient plus Dieu
     expect(pion(e, vrai.uid)).toMatchObject({ atk: 1, pv: 5 });
-    expect(pion(e, vrai.uid)!.types).not.toContain('Dieu');
-    expect(pion(e, adverse.uid)!.types).not.toContain('Dieu');
+    expect(pion(e, vrai.uid)!.deplacement.cases).toBe(avant);
+    expect(pion(e, adverse.uid)!.deplacement.cases).toBe(avant);
     expect(e.joueurs[0].faveurs.filitus).toBe(0);
+    // Le bonus est permanent.
+    e.phase = 'combat';
+    recalculer(e);
+    expect(pion(e, faux.uid)!.deplacement.cases).toBe(avant + 1);
   });
 
   it("filitus-perfection (Œil de Filitus) : 15 faveurs Filitus (16/12/2026) ; double l'ATK et les PV d'un de vos pions", () => {

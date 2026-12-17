@@ -129,7 +129,7 @@ describe('Pions universels du 16/12/2026 : un représentant de chaque archétype
     expect(p).toMatchObject({ atk: 2, pv: 2 });
     expect(pion(e, humain.uid)).toMatchObject({ atk: 3, pv: 3 });
     expect(pion(e, adverse.uid)).toMatchObject({ atk: 2, pv: 2 });
-    expect(pion(e, araignee.uid)).toMatchObject({ atk: 1, pv: 1 });
+    expect(pion(e, araignee.uid)).toMatchObject({ atk: 2, pv: 1 });
   });
 });
 

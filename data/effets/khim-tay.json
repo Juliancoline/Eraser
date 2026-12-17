@@ -248,21 +248,28 @@
     ]
   },
   "khim-tay-exhumation": {
-    "statut": "traduite",
-    "empreinte": "a20017f7",
+    "statut": "a_relire",
+    "empreinte": "0b5f3fba",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "reprendre_en_main",
-            "source": "cimetiere",
-            "choix": "aleatoire"
+            "brique": "cendrer",
+            "cases": {
+              "qui": "tous",
+              "objet": "case",
+              "zone": "premieres_rangees",
+              "rangees": 5
+            },
+            "hors_moitie": true,
+            "duree": "jusqu_a_votre_prochain_tour"
           }
         ]
       }
-    ]
+    ],
+    "question": "« Cendre vos cinq premières lignes du plateau pour ce tour-ci uniquement » : interprétation retenue, comme le Trône de Khim Tay : vos 5 premières rangées restent cendrées jusqu'au début de votre prochain tour (sinon la carte ne protège de rien : l'adversaire ne joue que pendant son tour). Les 5 rangées dépassent votre moitié (la rangée du milieu du plateau de 9, ou la 4e rangée adverse sur 8) : la carte l'emporte sur la règle « seulement votre moitié ». Une case déjà cendrée par l'adversaire ne change pas, et une case que vous aviez cendrée pour toute la partie le reste. Est-ce bien cela ?"
   },
   "khim-tay-presage": {
     "statut": "traduite",
@@ -656,7 +663,7 @@
   },
   "khim-tay-effacement": {
     "statut": "traduite",
-    "empreinte": "e8ff06a9",
+    "empreinte": "dca50a17",
     "mots_cles": [],
     "capacites": [
       {
@@ -677,7 +684,7 @@
             "cible": {
               "qui": "cible_precedente"
             },
-            "mot_cle": "Explosif"
+            "mot_cle": "Hâte"
           }
         ]
       }

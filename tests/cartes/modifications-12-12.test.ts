@@ -452,14 +452,14 @@ describe('Production des anciens bâtiments à Prière (PO, ou faveurs depuis le
     expect(lire(e) - avant - (ressource === 'dollars' ? e.options.gainParTour : 0)).toBe(2);
   });
 
-  it('filitus-remparts-de-la-cite : vos Engins de siège de la colonne de ce bâtiment ont +2 ATK', () => {
+  it('filitus-remparts-de-la-cite : vos Engins de siège de la colonne de ce bâtiment ont +1 ATK (17/12/2026)', () => {
     const e = positionConstruite('jeu');
     poserBatiment(e, 'filitus-remparts-de-la-cite', 0, 2);
     const dedans = poser(e, 'universelles-catapulte', 0, 2, 1); // Engin de siège, 2 ATK
     const ailleurs = poser(e, 'universelles-catapulte', 0, 4, 1);
     const autre = poser(e, TEMOIN, 0, 2, 3); // pas un Engin de siège
     const adverse = poser(e, 'universelles-catapulte', 1, 2, 6);
-    expect([dedans, ailleurs, autre, adverse].map((p) => pion(e, p.uid)!.atk)).toEqual([4, 2, 2, 2]);
+    expect([dedans, ailleurs, autre, adverse].map((p) => pion(e, p.uid)!.atk)).toEqual([3, 2, 2, 2]);
   });
 
   it('khim-tay-comptoir-des-augures (Cité des exilés) : actif, défaussez 1 carte pour piocher 1 carte', () => {

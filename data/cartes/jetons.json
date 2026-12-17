@@ -3,7 +3,7 @@
     "id": "jeton-araignee",
     "nom": "Araignée",
     "deck": "Khim Tay",
-    "atk": 1,
+    "atk": 2,
     "pv": 1,
     "deplacement": "4 H V",
     "portee": "1 H V",

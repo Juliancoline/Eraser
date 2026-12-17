@@ -457,7 +457,7 @@
   },
   "filitus-remparts-de-la-cite": {
     "statut": "traduite",
-    "empreinte": "95618747",
+    "empreinte": "676635d6",
     "mots_cles": [],
     "capacites": [
       {
@@ -486,7 +486,7 @@
                 "type": "Engin de siège"
               }
             },
-            "atk": 2
+            "atk": 1
           }
         ]
       }
@@ -494,7 +494,7 @@
   },
   "filitus-trebuchet": {
     "statut": "traduite",
-    "empreinte": "d8a94ba3",
+    "empreinte": "1ea501c6",
     "mots_cles": [
       "Rayon X"
     ],
@@ -504,14 +504,13 @@
         "effets": [
           {
             "brique": "bonus_degats",
-            "contre": "batiment",
-            "facteur": 2
+            "contre": "batiment_ou_pion_batiment",
+            "valeur": 4
           }
         ],
-        "note": "Réponse de Julian du 10/12/2026 : le doublement touche aussi les pions bâtiments."
+        "note": "Modification de Julian du 17/12/2026 : 0 ATK, +4 ATK en attaquant un bâtiment ou un pion bâtiment (au lieu de dégâts doublés). Contre un pion ou un Empereur, il n'inflige rien."
       }
-    ],
-    "reponse": "Réponse de Julian du 12/12/2026 : tous les pions doivent pouvoir infliger des dégâts aux bâtiments s'ils sont à portée. La rangée de bâtiments compte comme une rangée de plus : le Trébuchet vise le bâtiment adverse de sa colonne à 8 cases depuis sa rangée 1 et à 7 depuis sa rangée 2, et ses dégâts y sont doublés."
+    ]
   },
   "renanda-chaudiere-centrale": {
     "statut": "a_relire",

@@ -122,27 +122,26 @@ describe('Cartes communes de Filitus', () => {
     expect(deplacementsPossibles(e, f.uid)).not.toContainEqual({ x: 5, y: 2 });
   });
 
-  it('filitus-rempart (Rempart) : occupe 2 cases en largeur, Ancré ; vos pions peuvent le traverser', () => {
+  it('filitus-rempart (Porte verte) : une seule case depuis le 17/12/2026, Ancré ; vos pions peuvent le traverser', () => {
     let e = positionVide('jeu');
     const uid = donnerCarte(e, 0, 'filitus-rempart');
     e.joueurs[0].faveurs.filitus = 2;
-    erreur(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 7, y: 0 } }); // déborde du plateau
-    e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 6, y: 0 } });
+    e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 7, y: 0 } }); // au bord : il tient sur une case
     const r = e.pions.find((p) => p.modele === 'filitus-rempart')!;
-    expect(r).toMatchObject({ largeur: 2, atk: 0, pv: 6 });
+    expect(r).toMatchObject({ largeur: 1, atk: 0, pv: 6, x: 7, y: 0 });
     expect(r.motsCles).toEqual(['Ancré']);
-    expect(pionEn(e, 7, 0)?.uid).toBe(r.uid);
+    expect(pionEn(e, 6, 0)).toBeUndefined();
     // Plus de Blindé (16/12/2026) : une attaque de 2 en inflige 2.
     e.phase = 'combat';
     // Vos pions le traversent (16/12/2026), pas ceux de l'adversaire ; on ne s'arrête pas dessus.
     const t = positionVide('combat');
-    poser(t, 'filitus-rempart', 0, 3, 3); // (3,3) et (4,3)
+    poser(t, 'filitus-rempart', 0, 4, 3);
     const allie = poser(t, TEMOIN, 0, 4, 2); // 2 V
     expect(deplacementsPossibles(t, allie.uid)).toContainEqual({ x: 4, y: 4 });
     expect(deplacementsPossibles(t, allie.uid)).not.toContainEqual({ x: 4, y: 3 });
-    const ennemi = poser(t, TEMOIN, 1, 3, 4);
+    const ennemi = poser(t, TEMOIN, 1, 4, 4);
     t.joueurActif = 1;
-    expect(deplacementsPossibles(t, ennemi.uid)).not.toContainEqual({ x: 3, y: 2 });
+    expect(deplacementsPossibles(t, ennemi.uid)).not.toContainEqual({ x: 4, y: 2 });
     const archer = poser(e, 'filitus-archer', 1, 7, 4);
     e.joueurActif = 1;
     e = jouer(e, { type: 'attaquer', joueur: 1, pion: archer.uid, cible: { pion: r.uid } });
@@ -466,7 +465,7 @@ describe('Cartes communes de Filitus', () => {
     expect(e.joueurs[0].main.at(-1)).toEqual(dessus);
   });
 
-  it('filitus-forge-sacree (Honneur) : produit 1 / 2 / 3 faveurs Filitus ; actif, payez 2 faveurs Filitus pour qu\'un pion ou Empereur allié gagne +1 ATK et +1 PV', () => {
+  it("filitus-forge-sacree (Honneur) : produit 1 / 2 / 3 faveurs Filitus ; actif, payez 2 faveurs Filitus pour qu'un pion ou Empereur allié aléatoire gagne +1 ATK et +1 PV (17/12/2026)", () => {
     let e = positionVide('jeu');
     const f = poserBatiment(e, 'filitus-forge-sacree', 0, 0, 2);
     const avant = e.joueurs[0].faveurs.filitus;
@@ -474,17 +473,31 @@ describe('Cartes communes de Filitus', () => {
     expect(e.joueurs[0].faveurs.filitus).toBe(avant + 2);
     e = passerJusqua(e, 'actifs', 0);
     const emp = poser(e, 'empereur', 0, 3, 0, 'vrai');
-    poser(e, 'filitus-chevalier', 0, 4, 1);
+    const chevalier = poser(e, 'filitus-chevalier', 0, 4, 1);
+    const adverse = poser(e, 'filitus-chevalier', 1, 4, 6);
     e.joueurs[0].faveurs.filitus = 1;
     erreur(e, { type: 'activer', joueur: 0, source: f.uid });
-    e.joueurs[0].faveurs.filitus = 2;
-    e = jouer(e, { type: 'activer', joueur: 0, source: f.uid });
-    e = repondre(e, { pion: emp.uid });
-    expect(pion(e, emp.uid)).toMatchObject({ atk: 2, pv: 6, pvMax: 6 });
-    expect(e.joueurs[0].faveurs.filitus).toBe(0);
-    // Le bonus est permanent, il reste au tour suivant.
-    e = passerJusqua(e, 'jeu', 1);
-    expect(pion(e, emp.uid)).toMatchObject({ atk: 2, pvMax: 6 });
+    // Tiré au hasard parmi vos pions et vos Empereurs, sans choix ; jamais un pion adverse.
+    const elus = new Set<string>();
+    for (let hasard = 1; hasard <= 12; hasard++) {
+      const g = structuredClone(e);
+      g.hasard = hasard * 7919;
+      g.joueurs[0].faveurs.filitus = 2;
+      const r = jouer(g, { type: 'activer', joueur: 0, source: f.uid });
+      expect(r.decision).toBeNull();
+      expect(r.joueurs[0].faveurs.filitus).toBe(0);
+      const gagnants = [emp, chevalier, adverse].filter((q) => pion(r, q.uid)!.atk > pion(e, q.uid)!.atk);
+      expect(gagnants).toHaveLength(1);
+      expect(gagnants[0].uid).not.toBe(adverse.uid);
+      expect(pion(r, gagnants[0].uid)!.pvMax).toBe(pion(e, gagnants[0].uid)!.pvMax + 1);
+      elus.add(gagnants[0].uid);
+      // Le bonus est permanent, il reste au tour suivant.
+      if (hasard === 1) {
+        const suite = passerJusqua(r, 'jeu', 1);
+        expect(pion(suite, gagnants[0].uid)!.atk).toBe(pion(e, gagnants[0].uid)!.atk + 1);
+      }
+    }
+    expect([...elus].sort()).toEqual([emp.uid, chevalier.uid].sort());
   });
 
 });

@@ -65,7 +65,7 @@
   },
   "filitus-rempart": {
     "statut": "a_relire",
-    "empreinte": "7d3aafb2",
+    "empreinte": "8e4f918e",
     "question": "« Vos pions peuvent traverser ce pion ; chaque pion qui le traverse gagne +1 ATK et +1 PV » : interprétation retenue : vos pions et vos Empereurs le traversent pendant leur déplacement (sans s'arrêter dessus ni tirer à travers) ; chaque traversée donne +1 ATK et +1 PV pour toujours, à chaque déplacement qui le traverse (un saut en L ne le traverse pas ; sur une case infectée, pas de PV). Est-ce bien cela ?",
     "mots_cles": [
       "Ancré"
@@ -74,10 +74,6 @@
       {
         "declencheur": "aura",
         "effets": [
-          {
-            "brique": "largeur",
-            "cases": 2
-          },
           {
             "brique": "traversable_allies"
           },
@@ -527,7 +523,7 @@
   },
   "filitus-forge-sacree": {
     "statut": "traduite",
-    "empreinte": "b867e7bb",
+    "empreinte": "c0bd861f",
     "mots_cles": [],
     "capacites": [
       {
@@ -554,7 +550,7 @@
           {
             "brique": "modifier_stats",
             "cible": {
-              "qui": "choix",
+              "qui": "aleatoire",
               "objet": "pion_ou_empereur",
               "camp": "allie"
             },
@@ -1084,7 +1080,7 @@
   },
   "filitus-couronne-d-airain": {
     "statut": "traduite",
-    "empreinte": "c0286527",
+    "empreinte": "26b1505b",
     "mots_cles": [],
     "capacites": [
       {
@@ -1098,16 +1094,8 @@
               "camp": "allie"
             },
             "atk": 3,
-            "pv": 6
-          },
-          {
-            "brique": "changer_types",
-            "cible": {
-              "qui": "cible_precedente"
-            },
-            "types": [
-              "Dieu"
-            ]
+            "pv": 6,
+            "deplacement": 1
           }
         ],
         "note": "« Votre Empereur » : un de vos deux Empereurs, au choix (bluff possible), comme le Pacte de sang."
@@ -1342,8 +1330,10 @@
   },
   "filitus-sorciere-du-dieu-sans-nom": {
     "statut": "traduite",
-    "empreinte": "65bf266f",
-    "mots_cles": [],
+    "empreinte": "574a9704",
+    "mots_cles": [
+      "Rayon X"
+    ],
     "capacites": [
       {
         "declencheur": "actif",
