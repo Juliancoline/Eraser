@@ -69,7 +69,7 @@ khim-tay-grand-oubli;Khim Tay;Œil de Khim Tay;Épique;Sort;0;X;;;;;Un pion ou E
 khim-tay-eclipse;Khim Tay;Éclipse;Épique;Sort;0;2 Khim + 2 Héra + 2 Ren;;;;;Piochez 1 carte par pion que vous avez en jeu.;;;Khim Tay + Héra + Renanda;1;Nouveau;;;
 khim-tay-pacte-des-trois;Khim Tay;Possession;Épique;Sort;0;3 Khim + 3 Fil + 3 Héra;;;;;Prenez le contrôle d'un pion adverse.;;;Khim Tay + Héra + Filitus;1;Nouveau;;;
 khim-tay-trone-de-khim-tay;Khim Tay;Les trois cœurs d'Animenor;Épique;Bâtiment;5;5;;15;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.
-Actif : payez 5 faveurs Khim Tay pour cendrer votre moitié du plateau jusqu'à votre prochain tour.";;;Khim Tay;1;Nouveau;;;
+Actif : payez 5 faveurs Khim Tay pour cendrer vos 5 premières rangées jusqu'au début de votre prochain tour.";;;Khim Tay;1;Nouveau;;;
 khim-tay-pantheon-des-cendres;Khim Tay;Crypte de la Cité Éternelle;Épique;Bâtiment;5;5;;15;;;"Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.
 Passif : vos pions ressuscités gagnent +2 ATK, +2 PV et +1 déplacement à leur arrivée.";;;Khim Tay;1;Nouveau;Le bonus s'applique lorsque le pion ressuscité arrive sur le plateau.;;
 hera-cauchemar;Khim Tay;Âpreté;Épique;Pion;0;4 Khim + 4 Héra;3;8;3 H V;1 H V;Actif : ce pion gagne 1 mot-clé aléatoire.;Nim'Or, Chevalier;Chevalier;Khim Tay + Héra;1;Complété;Les effets peuvent se cumuler. Les effets temporaires comme bouclier ne sont pas définitif, ils suivent la règle du mot-clé;;
@@ -358,7 +358,7 @@ renanda-vizius-dieu-serpent;Renanda;Vizius - Dieu Serpent;Épique;Pion;0;;1;4;4 
 Passif : après avoir attaqué, repousse sa cible de 3 cases, puis avance de 3 cases vers elle.";Titan, Eclaireur;Eclaireur;Renanda;1;Nouvelle;;;
 hera-traqueur-de-la-meute;Renanda;Moine Maïk;Rare;Pion;0;2 Héra + 2 Ren;2;2;3-3 H V;1 H V D;"Passif : Double attaque, Vol.
 Passif : après avoir attaqué, repousse sa cible de 1 case, puis avance de 1 case.";Humain, Moine;Moine;Héra + Renanda;2;Complété;Archétype Berserker (case vide de ta feuille).;;
-renanda-abordage-2;Renanda;Abordage;Épique;Sort;0;;;;;;Tous vos pions gagnent +3 déplacement.;;;Renanda;3;Nouvelle;;;
+renanda-abordage-2;Renanda;Abordage;Épique;Sort;0;;;;;;Tous vos pions gagnent +3 déplacement jusqu'à la fin du tour.;;;Renanda;3;Nouvelle;;;
 khim-tay-fil-du-destin;Renanda;Tour de passe-passe;Commun;Sort;0;1 Khim + 1 Ren;;;;;Échangez la position de 2 pions adverses.;;;Renanda;3;Nouveau;;;
 universelles-mercenaire;Universelles;Guerrier;Commun;Pion;1;0;4;3;2 H V;1 H V;Aucun effet.;Humain, Guerrier;Guerrier;;1;Repris;Brouillon de la feuille d'intro.;;
 universelles-garde-du-corps;Universelles;Garde du corps;Commun;Pion;3;0;1;5;1 H V;1 H V;Passif : subit à leur place les dégâts infligés à vos Empereurs adjacents.;Humain, Colosse;Colosse;;1;Repris;Peut garder le Faux-Empereur pour bluffer.;;

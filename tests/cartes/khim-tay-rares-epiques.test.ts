@@ -445,7 +445,7 @@ describe('Khim Tay : cartes épiques', () => {
     expect(etat.decision!.options).not.toContainEqual({ pion: d2.uid });
   });
 
-  it("khim-tay-lila-l-enfant-perdue (Lila, l'enfant perdue) : vos Araignées ont +2 ATK ; actif : 3 Araignées sur votre zone de déploiement", () => {
+  it("khim-tay-lila-l-enfant-perdue (Lila, l'enfant perdue) : tous vos pions Araignée (jetons, Mère pondeuse, Tiseuse, Araignée du Val'Helm) ont +2 ATK ; actif : 3 Araignées sur votre zone de déploiement", () => {
     expect(stats('khim-tay-lila-l-enfant-perdue')).toMatchObject({ atk: 1, pv: 1 });
     let e = positionVide('actifs');
     const autreCreature = poser(e, 'jeton-araignee', 0, 7, 1);
@@ -460,6 +460,11 @@ describe('Khim Tay : cartes épiques', () => {
     expect(pion(e, guerrier.uid)!.atk).toBe(4);
     expect(pion(e, lila.uid)!.atk).toBe(1);
     expect(pion(e, autreCreature.uid)).toMatchObject({ atk: 2, types: ['Créature'] });
+    // Toutes vos Araignées en profitent, pas seulement les jetons (réponse de Julian du 17/12/2026, D4).
+    const mere = poser(e, 'khim-tay-mere-pondeuse', 0, 0, 2);
+    const tiseuse = poser(e, 'khim-tay-tiseuse-de-toile', 0, 1, 2);
+    const valHelm = poser(e, 'khim-tay-araignee-du-val-hemu', 0, 3, 2);
+    expect([mere, tiseuse, valHelm].map((p) => pion(e, p.uid)!.atk)).toEqual([2 + 2, 3 + 2, 2 + 2]);
     e = jouer(e, { type: 'activer', joueur: 0, source: lila.uid });
     e = premieresOptions(e);
     const araignees = pionsDe(e, 'jeton-araignee', 0);
@@ -777,7 +782,7 @@ describe('Khim Tay : cartes épiques', () => {
     refus(vide, { type: 'jouer_carte', joueur: 0, carte: uid });
   });
 
-  it("khim-tay-trone-de-khim-tay (Les trois cœurs d'Animenor) : produit 1 / 2 / 3 faveurs Khim Tay ; actif : 5 faveurs Khim Tay, Ciel cendré sur votre moitié du plateau jusqu'à votre prochain tour", () => {
+  it("khim-tay-trone-de-khim-tay (Les trois cœurs d'Animenor) : produit 1 / 2 / 3 faveurs Khim Tay ; actif : 5 faveurs Khim Tay, Ciel cendré sur vos 5 premières rangées jusqu'au début de votre prochain tour (réponse de Julian du 17/12/2026, C3)", () => {
     for (const niveau of [1, 2, 3] as const) {
       const e = positionVide('jeu');
       poserBatiment(e, 'khim-tay-trone-de-khim-tay', 0, 4, niveau);
@@ -787,7 +792,7 @@ describe('Khim Tay : cartes épiques', () => {
     let f = positionVide('actifs');
     const coeurs = poserBatiment(f, 'khim-tay-trone-de-khim-tay', 0, 4);
     const mien = poser(f, TEMOIN, 0, 2, 2);
-    const avance = poser(f, TEMOIN, 0, 2, 5); // dans la moitié adverse
+    const avance = poser(f, TEMOIN, 0, 2, 5); // au-delà de la 5e rangée
     const adverse = poser(f, TEMOIN, 1, 5, 3); // un pion adverse dans votre moitié
     f.joueurs[0].faveurs.khim_tay = 4;
     refus(f, { type: 'activer', joueur: 0, source: coeurs.uid });
@@ -795,9 +800,9 @@ describe('Khim Tay : cartes épiques', () => {
     f = jouer(f, { type: 'activer', joueur: 0, source: coeurs.uid });
     expect(f.decision).toBeNull();
     expect(f.joueurs[0].faveurs.khim_tay).toBe(0);
-    // Les 32 cases des rangées 1 à 4 du joueur 0, cendrées pour lui jusqu'au début de son prochain tour.
-    expect(f.casesCendrees).toHaveLength(32);
-    expect(f.casesCendrees!.every((c) => c.joueur === 0 && c.y <= 3 && c.jusqua === f.tour + 2)).toBe(true);
+    // Les 40 cases des rangées 1 à 5 du joueur 0 (au-delà de sa moitié), cendrées pour lui jusqu'au début de son prochain tour.
+    expect(f.casesCendrees).toHaveLength(40);
+    expect(f.casesCendrees!.every((c) => c.joueur === 0 && c.y <= 4 && c.jusqua === f.tour + 2)).toBe(true);
     // Ses pions y sont cachés à l'adversaire ; le pion adverse et ceux de l'autre moitié, non.
     const vue1 = vuePour(f, 1);
     expect(vue1.pions.find((p) => p.uid === mien.uid)).toMatchObject({ cache: true, modele: '?' });
@@ -806,7 +811,7 @@ describe('Khim Tay : cartes épiques', () => {
     expect(vuePour(f, 0).pions.find((p) => p.uid === adverse.uid)!.cache).toBeFalsy();
     // Pendant le tour adverse, un sort adverse ne peut pas viser ses pions cachés.
     f = passerJusqua(f, 'jeu', 1);
-    expect(f.casesCendrees).toHaveLength(32);
+    expect(f.casesCendrees).toHaveLength(40);
     const uid = donnerCarte(f, 1, 'khim-tay-grand-tribut'); // Don de mort
     f.joueurs[1].faveurs.khim_tay = 8;
     f = jouer(f, { type: 'jouer_carte', joueur: 1, carte: uid });

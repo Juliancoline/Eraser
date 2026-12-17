@@ -64,7 +64,7 @@
     ]
   },
   "filitus-rempart": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "8e4f918e",
     "question": "« Vos pions peuvent traverser ce pion ; chaque pion qui le traverse gagne +1 ATK et +1 PV » : interprétation retenue : vos pions et vos Empereurs le traversent pendant leur déplacement (sans s'arrêter dessus ni tirer à travers) ; chaque traversée donne +1 ATK et +1 PV pour toujours, à chaque déplacement qui le traverse (un saut en L ne le traverse pas ; sur une case infectée, pas de PV). Est-ce bien cela ?",
     "mots_cles": [
@@ -84,7 +84,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Julian, 17/12/2026 : confirmé : +1 ATK et +1 PV définitifs à chaque traversée (C13)."
   },
   "filitus-baliste": {
     "statut": "traduite",
@@ -318,7 +319,7 @@
     ]
   },
   "filitus-grace-collective": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "2215934b",
     "mots_cles": [],
     "capacites": [
@@ -351,7 +352,8 @@
         ]
       }
     ],
-    "question": "« Et empereur » au singulier : interprétation retenue, vos deux Empereurs sont soignés de 2 PV (soigner un seul des deux révélerait lequel est le vrai, ou demanderait un choix)."
+    "question": "« Et empereur » au singulier : interprétation retenue, vos deux Empereurs sont soignés de 2 PV (soigner un seul des deux révélerait lequel est le vrai, ou demanderait un choix).",
+    "reponse": "Julian, 17/12/2026 : vos deux Empereurs sont soignés (B4)."
   },
   "filitus-sceau-de-garde": {
     "statut": "traduite",
@@ -416,7 +418,7 @@
     "reponse": "Julian, 17/12/2026 : interprétation confirmée (A3)."
   },
   "filitus-hospice-de-filitus": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "0b2f3510",
     "mots_cles": [],
     "capacites": [
@@ -454,7 +456,8 @@
         ]
       }
     ],
-    "question": "« Pour le tour prochain seulement » : interprétation retenue, un pion allié a Blindé jusqu'à la fin de votre prochain tour (il est donc protégé pendant le tour adverse). Est-ce bien cela ?"
+    "question": "« Pour le tour prochain seulement » : interprétation retenue, un pion allié a Blindé jusqu'à la fin de votre prochain tour (il est donc protégé pendant le tour adverse). Est-ce bien cela ?",
+    "reponse": "Julian, 17/12/2026 : confirmé (C1)."
   },
   "filitus-jardin-du-cloitre": {
     "statut": "traduite",
@@ -1174,7 +1177,7 @@
     "reponse": "Des jetons neufs (statistiques de base), autant qu'il y a de place (arrondi à l'inférieur)."
   },
   "filitus-soleil-des-cloitres": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "48490d56",
     "mots_cles": [],
     "capacites": [
@@ -1206,7 +1209,8 @@
         ]
       }
     ],
-    "question": "« Donne +2 PV à vos empereurs » : interprétation retenue, un gain permanent (PV actuels et maximum, sans plafond) pour chacun de vos deux Empereurs à chaque début de tour, et non un soin ; quel que soit le niveau du bâtiment."
+    "question": "« Donne +2 PV à vos empereurs » : interprétation retenue, un gain permanent (PV actuels et maximum, sans plafond) pour chacun de vos deux Empereurs à chaque début de tour, et non un soin ; quel que soit le niveau du bâtiment.",
+    "reponse": "Julian, 17/12/2026 : gain de PV sans plafond (B5)."
   },
   "filitus-citadelle-de-filitus": {
     "statut": "traduite",
@@ -1517,7 +1521,7 @@
     ]
   },
   "filitus-marche-de-la-foret": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "2ae5aae4",
     "mots_cles": [],
     "capacites": [
@@ -1552,10 +1556,10 @@
       }
     ],
     "question": "Interprétation retenue : chaque Arbre devient un jeton Dryade neuf sur sa case (5 PV), sans mourir ; puis toutes vos Dryades en jeu gagnent Rapide pour toujours (pas celles qui arriveront ensuite).",
-    "reponse": "Julian, 15/12/2026 : la carte coûte 8 faveurs Filitus (et non 8 PO)."
+    "reponse": "Julian, 15/12/2026 : la carte coûte 8 faveurs Filitus (et non 8 PO). Julian, 17/12/2026 : confirmé (C8)."
   },
   "filitus-pousse-du-premiere-arbre": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "d948f232",
     "mots_cles": [],
     "capacites": [
@@ -1577,7 +1581,8 @@
         ]
       }
     ],
-    "question": "« Au moins une créature avec plus de 5 ATK et 5 PV » : interprétation retenue, un autre de vos pions (pas un Empereur, pas une autre Pousse de Golem) qui a au moins 5 ATK et au moins 5 PV en ce moment (le Golem de pierre, 5/5, suffit). Faut-il « strictement plus de 5 » ?"
+    "question": "« Au moins une créature avec plus de 5 ATK et 5 PV » : interprétation retenue, un autre de vos pions (pas un Empereur, pas une autre Pousse de Golem) qui a au moins 5 ATK et au moins 5 PV en ce moment (le Golem de pierre, 5/5, suffit). Faut-il « strictement plus de 5 » ?",
+    "reponse": "Julian, 17/12/2026 : au moins 5 ATK et 5 PV suffit (D9)."
   },
   "filitus-valee-des-pardonnees": {
     "statut": "traduite",

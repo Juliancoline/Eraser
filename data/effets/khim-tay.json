@@ -142,7 +142,8 @@
         ]
       }
     ],
-    "question": "« Donne Hâte à un jeton Araignée » : interprétation retenue, un de vos jetons Araignée au choix gagne Hâte pour toujours. Les deux actifs : un seul par tour, au choix. Est-ce bien cela ?"
+    "question": "« Donne Hâte à un jeton Araignée » : interprétation retenue, un de vos jetons Araignée au choix gagne Hâte pour toujours. Les deux actifs : un seul par tour, au choix. Est-ce bien cela ?",
+    "reponse": "Julian, 17/12/2026 : l'effet Hâte est retiré de la carte, à reporter avec la prochaine mise à jour de l'atelier (C7). Reste I3."
   },
   "khim-tay-inquisiteur": {
     "statut": "a_relire",
@@ -226,7 +227,7 @@
     ]
   },
   "khim-tay-tribut": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "65ac2995",
     "question": "« Octroie +1 de portée » : bonus permanent ? Interprétation retenue : oui, +1 case de portée jusqu'à la fin de la partie. Il ne change rien à une portée en L (Etel, Kalvan) ni à un pion sans portée (Mur) : le sort peut les viser, sans effet.",
     "mots_cles": [],
@@ -245,10 +246,11 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Julian, 17/12/2026 : confirmé : +1 portée définitive (C6)."
   },
   "khim-tay-exhumation": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "0b5f3fba",
     "mots_cles": [],
     "capacites": [
@@ -269,7 +271,8 @@
         ]
       }
     ],
-    "question": "« Cendre vos cinq premières lignes du plateau pour ce tour-ci uniquement » : interprétation retenue, comme le Trône de Khim Tay : vos 5 premières rangées restent cendrées jusqu'au début de votre prochain tour (sinon la carte ne protège de rien : l'adversaire ne joue que pendant son tour). Les 5 rangées dépassent votre moitié (la rangée du milieu du plateau de 9, ou la 4e rangée adverse sur 8) : la carte l'emporte sur la règle « seulement votre moitié ». Une case déjà cendrée par l'adversaire ne change pas, et une case que vous aviez cendrée pour toute la partie le reste. Est-ce bien cela ?"
+    "question": "« Cendre vos cinq premières lignes du plateau pour ce tour-ci uniquement » : interprétation retenue, comme le Trône de Khim Tay : vos 5 premières rangées restent cendrées jusqu'au début de votre prochain tour (sinon la carte ne protège de rien : l'adversaire ne joue que pendant son tour). Les 5 rangées dépassent votre moitié (la rangée du milieu du plateau de 9, ou la 4e rangée adverse sur 8) : la carte l'emporte sur la règle « seulement votre moitié ». Une case déjà cendrée par l'adversaire ne change pas, et une case que vous aviez cendrée pour toute la partie le reste. Est-ce bien cela ?",
+    "reponse": "Julian, 17/12/2026 : confirmé (C4)."
   },
   "khim-tay-presage": {
     "statut": "traduite",
@@ -329,7 +332,7 @@
     "reponse": "Oui. Silence fait perdre tous les mots clés, passif et actif."
   },
   "khim-tay-bibliotheque-interdite": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "efad586c",
     "mots_cles": [],
     "capacites": [
@@ -367,7 +370,8 @@
         ]
       }
     ],
-    "question": "« Donner Voyance à un pion pour le tour prochain seulement » : interprétation retenue, un pion allié a Voyance jusqu'à la fin de votre prochain tour (Voyance ne sert qu'à vos pioches : elle couvre la pioche de votre prochain tour). Est-ce bien cela, et le pion doit-il être allié ?"
+    "question": "« Donner Voyance à un pion pour le tour prochain seulement » : interprétation retenue, un pion allié a Voyance jusqu'à la fin de votre prochain tour (Voyance ne sert qu'à vos pioches : elle couvre la pioche de votre prochain tour). Est-ce bien cela, et le pion doit-il être allié ?",
+    "reponse": "Julian, 17/12/2026 : confirmé : Voyance jusqu'à la fin de votre prochain tour (C2)."
   },
   "khim-tay-nid-d-araignees": {
     "statut": "traduite",
@@ -923,7 +927,7 @@
     ]
   },
   "khim-tay-dalpha-enfant-de-la-destruction": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "5a872a65",
     "question": "« Ce pion a -3 portée ; actif : ce pion gagne +1 portée » : interprétation retenue : sa portée de 3 H V D devient 0 à son arrivée (il ne peut pas attaquer) ; chaque actif lui donne +1 portée pour toujours (un par tour : 1, 2, 3…). Privation (qui retire ses capacités) lui rend sa portée de base. Est-ce bien cela ?",
     "mots_cles": [
@@ -952,10 +956,11 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Julian, 17/12/2026 : confirmé (C10)."
   },
   "khim-tay-lila-l-enfant-perdue": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "cda5eed0",
     "question": "« Vos pions de type Araignée » : aucun pion n'avait ce type. Interprétation retenue : les jetons Araignée ont reçu le type Araignée (en plus de Créature), ils gagnent donc +2 ATK comme avant. L'Araignée du Val'Helm (type Bête) et le Chevaucheur d'araignée n'en profitent pas. Faut-il leur donner aussi le type Araignée ?",
     "mots_cles": [],
@@ -988,7 +993,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Julian, 17/12/2026 : toutes vos Araignées profitent du bonus (D4) : le jeton Araignée, la Mère pondeuse, la Tiseuse de toile et l'Araignée du Val'Helm, qui ont toutes le type Araignée ; le Chevaucheur d'araignée n'a pas ce type."
   },
   "khim-tay-saa-vie": {
     "statut": "a_relire",
@@ -1183,8 +1189,8 @@
     "reponse": "Julian, 17/12/2026 : « Parfait » (A11)."
   },
   "khim-tay-trone-de-khim-tay": {
-    "statut": "a_relire",
-    "empreinte": "153685be",
+    "statut": "traduite",
+    "empreinte": "f0e4c14a",
     "mots_cles": [],
     "capacites": [
       {
@@ -1213,17 +1219,20 @@
             "cases": {
               "qui": "tous",
               "objet": "case",
-              "zone": "moitie_alliee"
+              "zone": "premieres_rangees",
+              "rangees": 5
             },
+            "hors_moitie": true,
             "duree": "jusqu_a_votre_prochain_tour"
           }
         ]
       }
     ],
-    "question": "« Pour ce tour uniquement » : Ciel cendré ne protège que pendant le tour adverse (on ne peut pas cibler vos pions cachés par un sort ou un actif). Interprétation retenue : votre moitié reste cendrée jusqu'au début de votre prochain tour. Est-ce bien cela ?"
+    "question": "« Pour ce tour uniquement » : Ciel cendré ne protège que pendant le tour adverse (on ne peut pas cibler vos pions cachés par un sort ou un actif). Interprétation retenue : votre moitié reste cendrée jusqu'au début de votre prochain tour. Est-ce bien cela ?",
+    "reponse": "Julian, 17/12/2026 : vos 5 premières rangées, comme Terres des nuits Éternelles, jusqu'au début de votre prochain tour (C3) ; texte de la carte corrigé."
   },
   "khim-tay-pantheon-des-cendres": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "653d9009",
     "mots_cles": [],
     "capacites": [
@@ -1255,7 +1264,8 @@
         ]
       }
     ],
-    "question": "« Vos pions ressuscités gagnent +2 ATK, +2 PV, +1 déplacement », avec la note « le bonus s'applique lorsque le pion ressuscité arrive sur le plateau » : interprétation retenue, un bonus définitif donné à l'arrivée de chaque pion ressuscité tant que la Crypte est en jeu (il reste si la Crypte est détruite ensuite ; un pion ressuscité avant la pose de la Crypte n'a rien). Les PV gagnés montent aussi le maximum. Est-ce bien cela ?"
+    "question": "« Vos pions ressuscités gagnent +2 ATK, +2 PV, +1 déplacement », avec la note « le bonus s'applique lorsque le pion ressuscité arrive sur le plateau » : interprétation retenue, un bonus définitif donné à l'arrivée de chaque pion ressuscité tant que la Crypte est en jeu (il reste si la Crypte est détruite ensuite ; un pion ressuscité avant la pose de la Crypte n'a rien). Les PV gagnés montent aussi le maximum. Est-ce bien cela ?",
+    "reponse": "Julian, 17/12/2026 : confirmé : bonus définitif, donné à l'arrivée de chaque pion ressuscité tant que la Crypte est en jeu (C12)."
   },
   "hera-cauchemar": {
     "statut": "a_relire",
@@ -1276,7 +1286,7 @@
     ]
   },
   "khim-tay-araignee-du-val-hemu": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "d7e29529",
     "question": "« Adjacente à un pion de type Araignée » : interprétation retenue : les 4 cases en croix autour d'un de vos pions ou Empereurs de type Araignée (jetons Araignée, et Dirakäs, Mère des Araignées, qui est un Empereur). Les pions de type Araignée de l'adversaire ne comptent pas. Est-ce bien cela ?",
     "mots_cles": [
@@ -1294,7 +1304,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Julian, 17/12/2026 : confirmé : seulement autour de vos pions ou Empereurs Araignée (D5)."
   },
   "khim-tay-tireur-d-elite": {
     "statut": "a_relire",

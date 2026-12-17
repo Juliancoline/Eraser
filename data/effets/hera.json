@@ -736,7 +736,7 @@
     ]
   },
   "hera-peste-noire": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "3b9f1294",
     "question": "« Votre Empereur », « pioche une carte » : interprétation retenue : vous choisissez un de vos Empereurs (bluff possible) ; il garde ce passif jusqu'à la fin de la partie ; chaque fois qu'il subit des dégâts (même mortels, pas ceux qu'un Bouclier annule), vous prenez la carte du dessus d'un deck de votre choix. Joué deux fois sur le même Empereur : deux cartes par blessure.",
     "mots_cles": [],
@@ -764,7 +764,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Julian, 17/12/2026 : vous choisissez l'Empereur ; le passif est définitif (B2)."
   },
   "hera-resurrection-impie": {
     "statut": "traduite",
@@ -794,7 +795,7 @@
     "reponse": "copie d'exacte. Si le pion avait des buff, alors la copie les récupère."
   },
   "hera-fleau-des-rois": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "f93e841f",
     "mots_cles": [],
     "capacites": [
@@ -819,7 +820,8 @@
         "note": "Les deux Empereurs sont désignés avant que les dégâts tombent, et les subissent ensemble : si les deux vrais Empereurs tombent, la partie est nulle."
       }
     ],
-    "question": "« Infligez 2 dégâts à un Empereur allié et adverse » : interprétation retenue, comme le Pacte de sang : vous choisissez un de vos Empereurs (bluff possible avec le Faux) puis un Empereur adverse, et chacun subit 2 dégâts. Est-ce bien cela, ou les deux Empereurs sont-ils tirés au hasard ?"
+    "question": "« Infligez 2 dégâts à un Empereur allié et adverse » : interprétation retenue, comme le Pacte de sang : vous choisissez un de vos Empereurs (bluff possible avec le Faux) puis un Empereur adverse, et chacun subit 2 dégâts. Est-ce bien cela, ou les deux Empereurs sont-ils tirés au hasard ?",
+    "reponse": "Julian, 17/12/2026 : vous choisissez un de vos Empereurs, puis un Empereur adverse (B1)."
   },
   "hera-pacte-de-sang": {
     "statut": "traduite",
@@ -1034,7 +1036,7 @@
     "reponse": "Je confirme ton interprétation."
   },
   "hera-lisvall-ba-la-peste-vivante": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "30a151e8",
     "mots_cles": [],
     "capacites": [
@@ -1081,7 +1083,8 @@
         ]
       }
     ],
-    "question": "« Vos jetons ont +X ATK » : interprétation retenue, tous vos jetons (Zal'Dry, Araignée, Arbre…), X relu en continu. L'actif retire toutes les cases infectées, puis Lisvall'Ba gagne +1 ATK et +1 PV par case retirée, pour toujours ; vos jetons perdent alors leur bonus. Est-ce bien cela ?"
+    "question": "« Vos jetons ont +X ATK » : interprétation retenue, tous vos jetons (Zal'Dry, Araignée, Arbre…), X relu en continu. L'actif retire toutes les cases infectées, puis Lisvall'Ba gagne +1 ATK et +1 PV par case retirée, pour toujours ; vos jetons perdent alors leur bonus. Est-ce bien cela ?",
+    "reponse": "Julian, 17/12/2026 : confirmé (D6)."
   },
   "hera-rosariel-mere-des-goules": {
     "statut": "traduite",
@@ -1488,7 +1491,7 @@
     "reponse": "Julian, 17/12/2026 : interprétation confirmée (A13)."
   },
   "hera-kysos": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "7aeab3b7",
     "mots_cles": [
       "Vol"
@@ -1508,7 +1511,8 @@
         ]
       }
     ],
-    "question": "« Si votre faux Empereur est mort » : interprétation retenue, dès qu'un de vos Faux-Empereurs a été éliminé (même s'il vous en reste un autre après Usurpation), et jusqu'à la fin de la partie. Avec Eraserias, qui n'a pas de Faux-Empereur, Kysös n'a jamais le bonus."
+    "question": "« Si votre faux Empereur est mort » : interprétation retenue, dès qu'un de vos Faux-Empereurs a été éliminé (même s'il vous en reste un autre après Usurpation), et jusqu'à la fin de la partie. Avec Eraserias, qui n'a pas de Faux-Empereur, Kysös n'a jamais le bonus.",
+    "reponse": "Julian, 17/12/2026 : confirmé : avec Eraserias, qui n'a pas de Faux-Empereur, cette carte ne gagne jamais son bonus (B7)."
   },
   "hera-mirenred-l-opportunite": {
     "statut": "a_relire",

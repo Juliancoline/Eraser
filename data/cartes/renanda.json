@@ -1575,7 +1575,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Tous vos pions gagnent +3 déplacement.",
+    "effet": "Tous vos pions gagnent +3 déplacement jusqu'à la fin du tour.",
     "types": [],
     "decks": [
       "Renanda"

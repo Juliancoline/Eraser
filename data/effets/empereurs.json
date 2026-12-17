@@ -149,7 +149,7 @@
     "reponse": "Julian, 15/12/2026 : 1 carte par instance de dégâts reçue, pas par point de dégât (un sort à 3 dégâts ne fait piocher qu'1 carte)."
   },
   "empereur-khim-tay": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "4e5abc1b",
     "question": "« Si vous n'avez plus de carte dans votre deck, gagne +5 ATK et +5 déplacement » : interprétation retenue, tant que votre deck est vide, chacun de vos Empereurs Khim Tay a +5 ATK et +5 déplacement (une aura, pas un bonus gagné une fois). Il subit de nouveau la fatigue. Est-ce bien cela ?",
     "mots_cles": [
@@ -170,7 +170,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Julian, 17/12/2026 : confirmé : une aura sur ses deux Empereurs tant que le deck est vide (B8)."
   },
   "empereur-mazmur-la-paix-et-la-guerre": {
     "statut": "traduite",
@@ -299,7 +300,7 @@
     ]
   },
   "empereur-rakrygma-le-pouvoir-et-l-impuissance": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "d708b570",
     "question": "« Vos pions Humain, Hesh Lir et Nash Mur ont +1 ATK et +1 PV » : interprétation retenue, une aura sur vos pions de ces types (pas vos Empereurs) ; les deux Empereurs ne la donnent qu'une fois (non cumulable). Plus aucun pion n'est Hesh'Lir depuis ce report, et Capitaine Kraes Miakrevi est écrit « Nash'Mur » : il ne compte pas tant que son type n'est pas écrit « Nash Mur ». Est-ce bien cela ?",
     "mots_cles": [],
@@ -327,6 +328,7 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Julian, 17/12/2026 : aura non cumulable entre ses deux Empereurs ; « Hesh'Lir » est voulu, des pions de ce type viendront plus tard (B6)."
   }
 }

@@ -28,7 +28,7 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : chaque jou
 | `docs/suivi-cartes.md` | Produit par `npm run suivi` : chaque carte implémentée et testée ou non. |
 | `docs/propositions-cartes-14-12.md` | Propositions de cartes du 14/12/2026 (rien dans le jeu) : courbes de coût par archétype, trous, 37 cartes à trier par Julian (n°, priorité, moteur existant ou à créer). |
 | `docs/propositions-khim-tay-17-12.md` | Retouches proposées le 17/12/2026 pour les trois decks Khim Tay (en partie retenues par Julian le même jour, voir « Modifications de Julian du 17/12/2026 (second report) ») : chaque retouche mesurée seule (140 parties), jeton Araignée à 2 PV pour la Toile (23 → 46 %), trois retouches ensemble pour la Crypte (33 → 44 %), rien pour les Yeux du Val'Helm. |
-| `docs/questions-interpretations.md` | Les 96 interprétations « à relire » du 17/12/2026, rangées en 10 thèmes pour Julian (une règle générale par thème, les vraies alternatives marquées **?**, les questions déjà réglées ou sans objet à part). Ses réponses sont à reporter dans les traductions (champ `reponse`), puis `--rapport`. Thème A répondu le 17/12/2026 (voir « Réponses de Julian du 17/12/2026 »). |
+| `docs/questions-interpretations.md` | Les 96 interprétations « à relire » du 17/12/2026, rangées en 10 thèmes pour Julian (une règle générale par thème, les vraies alternatives marquées **?**, les questions déjà réglées ou sans objet à part). Ses réponses sont à reporter dans les traductions (champ `reponse`), puis `--rapport`. Thèmes A à D répondus le 17/12/2026 (voir « Réponses de Julian du 17/12/2026 »). |
 | `docs/combos-et-abus.md` | Chasse aux combos du 16-17/12/2026 dans toute la collection (rien dans le jeu, sauf deux défauts corrigés) : tableau des 18 trouvailles (abus réels, fort mais acceptable, sans danger), preuves par scripts, boucles (aucune infinie possible ; pas de garde-fou dans `resoudre`), écarts entre texte et moteur, le meilleur deck de Claude (« La Batterie des Rois maudits ») et ses résultats, cartes trop fortes ou trop faibles. |
 | `docs/pistes-miroirs.md` | Pistes du 16/12/2026 contre les miroirs et les parties sans fin (rien dans le jeu) : constat du tournoi, causes, 13 pistes (faire coûter le temps, récompenser l'attaque, casser la symétrie, cartes), ordre d'essai proposé. |
 | `docs/audit-13-12.md` | Audit du 13/12/2026 : 2000 parties au hasard (aucun bug), bugs corrigés (Désespoir pris par Possession, Voyance de Naäs), interactions vérifiées, méta (Désespoir, Eraserias), questions pour Julian. |
@@ -742,7 +742,7 @@ Second report de l'atelier du 17/12/2026 (5 documents), après les retouches pro
 - Decks de départ : listes inchangées ; texte de La Crypte éternelle mis à jour (la Crypte renforce les pions ressuscités au lieu d'en ressusciter).
 - Grand tournoi des quatorze decks après ce report (630 parties, 6 par affiche, règles de la Beta, styles, parties jusqu'au bout, graine 1, `docs/simulations-decks.md`) : La Garde des Hommes 67 %, La Batterie de la Baie 64 %, L'Essaim de la nuit 63 %, Les Pirates de la Baie 62 %, L'Aube d'Eraserias 60 %, La Couronne d'épines 59 %, L'Atelier Desäng 55 %, Le Bosquet sacré 50 %, La Toile de Khim Tay 49 % (28 % avant), La Brume des contrebandiers 38 % (44 %), Le Pacte de chair et Les Yeux du Val'Helm 35 %, La Crypte éternelle 32 % (23 %), La Peste rouge 32 % ; aucune partie bloquée, premier joueur 53 %. La Toile rejoint le milieu du classement ; la Crypte remonte mais reste en bas (Crypte de la Cité Éternelle jouée 22 fois, 27 % de victoires) ; l'écart de la Brume (±12 points) n'est pas significatif.
 
-### Réponses de Julian du 17/12/2026 (interprétations, thème A)
+### Réponses de Julian du 17/12/2026 (interprétations, thèmes A à D)
 
 Réponses au thème A de `docs/questions-interpretations.md` (« qui peut être visé »), reportées dans les traductions (champ `reponse`) et testées dans le fichier du deck de chaque carte. Les textes des quatre cartes changées disent maintenant ce que fait le moteur (empreintes refaites).
 
@@ -751,7 +751,14 @@ Réponses au thème A de `docs/questions-interpretations.md` (« qui peut être 
 - Désespoir : confirmé, les pions posés après lui restent, et il n'élimine pas les Empereurs.
 - Homme de science : seulement vos pièges Bombe, déclenchés par un pion adverse (la condition `pion_adverse`, qui comptait les pièges adverses, est retirée).
 - Démolition (`khim-tay-resurrection-noire`) : un bâtiment ou un pion bâtiment adverse (sélecteur `batiment_ou_pion_batiment`).
-- Toutes les autres lectures du thème sont confirmées (Saignée, Œil de Khim Tay, Rituel interdit, Inversement pour la cible, Framansia allié seulement, Surchauffe, Possession, Baiser d'Héra). Inversement et Framansia restent « à relire » pour leurs questions des thèmes C11 et H4. 85 interprétations restent à relire.
+- Toutes les autres lectures du thème sont confirmées (Saignée, Œil de Khim Tay, Rituel interdit, Inversement pour la cible, Framansia allié seulement, Surchauffe, Possession, Baiser d'Héra). Framansia reste « à relire » pour sa question H4.
+- Thèmes B, C et D : les trois règles générales sont adoptées (« un de vos Empereurs » au choix, bluff compris, « vos Empereurs » les deux, aura d'Empereur non cumulable ; sans durée écrite, un bonus est définitif ; une aura « vos pions [type] » touche tous vos pions de ce type, jetons et la carte elle-même compris, et se cumule). Toutes les lectures sont confirmées, sauf :
+  - Les trois cœurs d'Animenor cendrent vos 5 premières rangées, comme Terres des nuits Éternelles (zone `premieres_rangees`, `hors_moitie`), jusqu'au début de votre prochain tour (C3, texte changé).
+  - Abordage vaut pour ce tour seulement (C5, texte : « jusqu'à la fin du tour »).
+  - Mage de la Mort : Julian a retiré sa Hâte dans l'atelier ; à reporter avec la prochaine mise à jour (C7).
+  - Lila : toutes vos Araignées profitent de son aura (D4) ; c'était déjà le cas de la Mère pondeuse, de la Tiseuse de toile et de l'Araignée du Val'Helm, qui ont le type Araignée ; le Chevaucheur d'araignée ne l'a pas.
+  - Pousse de Golem : au moins 5 ATK et 5 PV suffisent (D9). Rakrygma : « Hesh'Lir » est voulu, des pions de ce type viendront (B6). Kysös ne gagne jamais son bonus avec Eraserias (B7).
+- Qhaaris et Mage de la Mort restent « à relire » pour leurs questions I2 et I3. 57 interprétations restent à relire.
 
 ## Choix pour la première version en ligne
 

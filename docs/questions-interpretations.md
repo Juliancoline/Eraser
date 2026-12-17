@@ -34,6 +34,8 @@ Le thème K regroupe les traductions déjà réglées ou devenues sans objet. Je
 
 ## B. Les deux Empereurs du joueur
 
+> **Répondu par Julian le 17/12/2026, reporté.** Règle générale adoptée. B1 : vous choisissez un de vos Empereurs, puis l'Empereur adverse. B2, B3 : définitifs. B4 : les deux Empereurs. B5 : sans plafond. B6 : « Hesh'Lir » est voulu (les pions viendront plus tard), non cumulable. B7 : Kysös ne gagne jamais son bonus avec Eraserias. B8 : confirmé.
+
 **Règle générale proposée.** « Un de vos Empereurs » : le joueur choisit lequel, ce qui permet de bluffer avec le Faux-Empereur. « Vos Empereurs » : les deux. Une aura portée par l'Empereur ne se cumule pas entre ses deux exemplaires.
 
 | N° | Carte | Ce que fait le moteur |
@@ -48,6 +50,8 @@ Le thème K regroupe les traductions déjà réglées ou devenues sans objet. Je
 | B8 | Empereur Khim Tay | Tant que votre deck est vide, chacun de vos deux Empereurs a +5 ATK et +5 déplacement. C'est une aura, pas un bonus gagné une seule fois. Il subit la fatigue. |
 
 ## C. Durées
+
+> **Répondu par Julian le 17/12/2026, reporté.** Règle générale adoptée : sans durée écrite, un bonus est définitif. Toutes les lectures sont confirmées, sauf : C3, Les trois cœurs d'Animenor cendrent vos 5 premières rangées, comme Terres des nuits Éternelles (traduction, texte et test changés) ; C5, Abordage vaut pour ce tour seulement (texte corrigé : « jusqu'à la fin du tour ») ; C7, Julian a retiré la Hâte du Mage de la Mort, à reporter avec la prochaine mise à jour de l'atelier. Qhaaris (I2), Mage de la Mort (I3) restent ouverts.
 
 **Règle générale proposée.** Sans durée écrite, un bonus est **définitif**. « Pour le tour prochain » veut dire jusqu'à la fin de votre prochain tour. Un effet « pour ce tour » qui ne protège qu'au tour adverse (Ciel cendré) dure jusqu'au début de votre prochain tour.
 
@@ -68,6 +72,8 @@ Le thème K regroupe les traductions déjà réglées ou devenues sans objet. Je
 | C13 | Porte verte | +1 ATK et +1 PV définitifs à chaque traversée. Un saut en L ne la traverse pas, et sur une case infectée le gain de PV n'a pas lieu. |
 
 ## D. Auras « vos pions [type] »
+
+> **Répondu par Julian le 17/12/2026, reporté.** Règle générale adoptée (D1 à D3 : cumulables). D4 : toutes les Araignées profitent de Lila ; c'était déjà le cas de la Mère pondeuse, de la Tiseuse de toile et de l'Araignée du Val'Helm, qui ont le type Araignée (le test le vérifie maintenant) ; le Chevaucheur d'araignée n'a pas ce type. D5 : seulement vos Araignées. D6 à D8 : confirmés. D9 : 5 ATK et 5 PV suffisent.
 
 **Règle générale proposée.** L'aura touche tous vos pions de ce type, la carte elle-même comprise si elle en est, jetons compris, pas les Empereurs. Plusieurs exemplaires se cumulent.
 

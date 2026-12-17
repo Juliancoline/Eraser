@@ -744,7 +744,7 @@
     "reponse": "Julian, 17/12/2026 : interprétation confirmée (A7)."
   },
   "renanda-abordage": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "55621e13",
     "question": "Interprétation retenue (choix par défaut annoncé) : le sort échange l'ATK et les PV actuels d'un pion (allié ou adverse, pas un Empereur), sans durée ; ses PV maximum deviennent ses nouveaux PV ; un pion dont les PV tombent à 0 meurt.",
     "mots_cles": [],
@@ -763,7 +763,7 @@
         ]
       }
     ],
-    "reponse": "Julian, 17/12/2026 : cible confirmée (A4) : n'importe quel pion, allié ou adverse, pas un Empereur. La durée reste à confirmer (C11)."
+    "reponse": "Julian, 17/12/2026 : cible confirmée (A4) : n'importe quel pion, allié ou adverse, pas un Empereur ; échange de l'ATK et des PV actuels, sans durée, confirmé (C11)."
   },
   "renanda-repechage": {
     "statut": "traduite",
@@ -868,7 +868,7 @@
     ]
   },
   "renanda-cale-des-pestiferes": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "7d383eb1",
     "mots_cles": [],
     "capacites": [
@@ -908,7 +908,8 @@
         ]
       }
     ],
-    "question": "« Augmente votre nombre de déplacement maximum par pion de 1 » : interprétation retenue, chacun de vos pions se déplace d'une case de plus (pas un pion de plus déplacé par tour). Est-ce bien cela ?"
+    "question": "« Augmente votre nombre de déplacement maximum par pion de 1 » : interprétation retenue, chacun de vos pions se déplace d'une case de plus (pas un pion de plus déplacé par tour). Est-ce bien cela ?",
+    "reponse": "Julian, 17/12/2026 : confirmé : une case de plus pour chacun de vos pions (D7)."
   },
   "renanda-meerymah-tueuse-de-dieu": {
     "statut": "a_relire",
@@ -1415,7 +1416,8 @@
         ]
       }
     ],
-    "question": "Deux actifs : un seul par tour, au choix ; les bonus d'ATK sont définitifs. Est-ce bien cela ?"
+    "question": "Deux actifs : un seul par tour, au choix ; les bonus d'ATK sont définitifs. Est-ce bien cela ?",
+    "reponse": "Julian, 17/12/2026 : bonus d'ATK des deux actifs définitifs, confirmé (C9). Reste I2."
   },
   "renanda-oracle-mecanique": {
     "statut": "traduite",
@@ -1573,8 +1575,8 @@
     "question": "Dans quel sens le Traqueur avance-t-il ? Interprétation retenue : après chaque attaque, la cible est repoussée d'une case (si rien ne la bloque et si elle n'est pas Ancrée), puis le Traqueur avance d'une case vers elle si cette case est libre ; si la cible est morte, il avance sur la case qu'elle occupait."
   },
   "renanda-abordage-2": {
-    "statut": "a_relire",
-    "empreinte": "493f104c",
+    "statut": "traduite",
+    "empreinte": "e8bfe121",
     "mots_cles": [],
     "capacites": [
       {
@@ -1593,7 +1595,8 @@
         ]
       }
     ],
-    "question": "« Tous vos pions gagnent +3 déplacement » : interprétation retenue : pour ce tour seulement, chacun de vos pions en jeu se déplace de 3 cases de plus (rien pour un saut en L ou un pion immobile ; les Empereurs ne sont pas des pions). Ou bien pour toujours ?"
+    "question": "« Tous vos pions gagnent +3 déplacement » : interprétation retenue : pour ce tour seulement, chacun de vos pions en jeu se déplace de 3 cases de plus (rien pour un saut en L ou un pion immobile ; les Empereurs ne sont pas des pions). Ou bien pour toujours ?",
+    "reponse": "Julian, 17/12/2026 : pour ce tour seulement (C5) ; texte de la carte corrigé (« jusqu'à la fin du tour »)."
   },
   "khim-tay-fil-du-destin": {
     "statut": "traduite",

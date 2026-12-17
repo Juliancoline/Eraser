@@ -745,7 +745,7 @@
     "capacites": []
   },
   "universelles-porte-etendard": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "7890dad4",
     "question": "« Vos pions humains ont +1 ATK et +1 PV » : interprétation retenue : tous vos pions de type Humain, celui-ci compris (il est Humain), pas vos Empereurs ; plusieurs Porte étendard se cumulent. Est-ce bien cela ?",
     "mots_cles": [],
@@ -768,7 +768,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Julian, 17/12/2026 : confirmé, cumulable (D1)."
   },
   "renanda-savoir-multiple": {
     "statut": "a_relire",
@@ -824,7 +825,7 @@
     "capacites": []
   },
   "universelles-fleche-des-hommes": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "28ac9d3a",
     "mots_cles": [],
     "capacites": [
@@ -846,10 +847,11 @@
         ]
       }
     ],
-    "question": "« Vos pions Archée ont +1 portée » : interprétation retenue : tous vos pions Archée, celui-ci compris (il est Archée), +1 case à leur portée maximale (2-4 devient 2-5) ; plusieurs Flèches des Hommes se cumulent. Est-ce bien cela ?"
+    "question": "« Vos pions Archée ont +1 portée » : interprétation retenue : tous vos pions Archée, celui-ci compris (il est Archée), +1 case à leur portée maximale (2-4 devient 2-5) ; plusieurs Flèches des Hommes se cumulent. Est-ce bien cela ?",
+    "reponse": "Julian, 17/12/2026 : confirmé, cumulable (D2)."
   },
   "universelles-meneur-de-troupe": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "aa8dd83c",
     "mots_cles": [],
     "capacites": [
@@ -871,7 +873,8 @@
         ]
       }
     ],
-    "question": "« Vos pions Guerrier ont +1 déplacement » : interprétation retenue : tous vos pions Guerrier, celui-ci compris (il est Guerrier), et les jetons Guerrier, se déplacent d'une case de plus ; plusieurs Meneurs de troupe se cumulent. Est-ce bien cela ?"
+    "question": "« Vos pions Guerrier ont +1 déplacement » : interprétation retenue : tous vos pions Guerrier, celui-ci compris (il est Guerrier), et les jetons Guerrier, se déplacent d'une case de plus ; plusieurs Meneurs de troupe se cumulent. Est-ce bien cela ?",
+    "reponse": "Julian, 17/12/2026 : confirmé, cumulable (D3)."
   },
   "renanda-tourelle": {
     "statut": "traduite",
@@ -914,7 +917,7 @@
     "capacites": []
   },
   "universelles-chemin-de-la-victoire": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "5671f6b9",
     "question": "« Vos pions infligent +3 ATK au pion bâtiment et au bâtiment dans la colonne de ce bâtiment » : interprétation retenue, les attaques de vos pions font 3 dégâts de plus aux pions bâtiments adverses qui ont une case dans la colonne de ce bâtiment, et au bâtiment adverse de cette colonne. Est-ce bien cela ?",
     "mots_cles": [],
@@ -943,7 +946,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Julian, 17/12/2026 : confirmé (D8)."
   },
   "universelles-dresseur-de-bete": {
     "statut": "traduite",

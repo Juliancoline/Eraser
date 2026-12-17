@@ -1,6 +1,6 @@
 {
   "recompense-isunis-la-darpha-perdue": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "28c0bfc4",
     "mots_cles": [],
     "question": "Sort (modification de Julian du 12/12/2026). Interprétation retenue : le joueur choisit lequel de ses deux Empereurs (ce qui ne révèle rien) ; le bonus est définitif.",
@@ -22,7 +22,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Julian, 17/12/2026 : vous choisissez l'Empereur ; le bonus est définitif (B3)."
   },
   "recompense-la-compagnie-de-la-rose-ardente": {
     "statut": "a_relire",
