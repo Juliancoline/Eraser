@@ -612,7 +612,10 @@ function promptComplet(c: Carte, k: ConsignesImages | null = images?.consignes()
   const description = String(c.description_image ?? '').trim() || '(description à écrire)';
   if (!k) return description;
   const nature = c._jeton ? 'Jeton' : c._empereur ? 'Empereur' : c.categorie;
-  const couleurs = c._jeton || c._empereur || c.deck === 'Universelles' || !(c.decks ?? []).length ? [c.deck] : c.decks;
+  // Couleurs comme celles du cadre de la carte : les divinités dont elle coûte des faveurs, la sienne d'abord (le champ `decks`
+  // n'est pas toujours à jour après un changement de deck) ; une carte payée en PO prend celle de son deck.
+  const payees = FAVEURS.filter((d) => d.famille in (c.cout_faveurs ?? {})).map((d) => d.nom as string).sort((a, b) => Number(b === c.deck) - Number(a === c.deck));
+  const couleurs = c._jeton || c._empereur || c.deck === 'Universelles' || !payees.length ? [c.deck] : payees;
   const couleur = couleurs.map((d) => k.couleurs[d] ? `${d} : ${k.couleurs[d]}` : '').filter(Boolean).join(' ; ');
   const types = typesDecrits(Array.isArray(c.types) ? c.types : [], k);
   const sesTypes = types.length ? `Ce que sont ses types (la description de la carte prime en cas de différence) :\n${types.map((t) => `- ${t.nom} : ${t.texte}`).join('\n')}` : '';
