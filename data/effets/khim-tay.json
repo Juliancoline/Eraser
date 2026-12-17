@@ -711,8 +711,8 @@
     ]
   },
   "khim-tay-resurrection-noire": {
-    "statut": "a_relire",
-    "empreinte": "533e0909",
+    "statut": "traduite",
+    "empreinte": "42706c95",
     "question": "« Un bâtiment adverse » : aussi les pions bâtiments (Mur, Tour, Muraille…) ? Interprétation retenue : non, seulement un bâtiment de la rangée de bâtiments adverse (Don de mort vise les pions, pions bâtiments compris).",
     "mots_cles": [],
     "capacites": [
@@ -723,13 +723,14 @@
             "brique": "detruire_batiment",
             "cible": {
               "qui": "choix",
-              "objet": "batiment",
+              "objet": "batiment_ou_pion_batiment",
               "camp": "adverse"
             }
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Julian, 17/12/2026 : aussi un pion bâtiment (A12)."
   },
   "khim-tay-couvee": {
     "statut": "traduite",
@@ -1112,7 +1113,7 @@
     ]
   },
   "khim-tay-grand-oubli": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "e56e3518",
     "question": "« À un pion ou empereur » : allié seulement ? Interprétation retenue : la cible est libre (alliée ou adverse). X est le nombre de faveurs Khim Tay payées ; le bonus (+X ATK et +X PV) est permanent.",
     "mots_cles": [],
@@ -1136,7 +1137,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Julian, 17/12/2026 : interprétation confirmée (A2)."
   },
   "khim-tay-eclipse": {
     "statut": "a_relire",
@@ -1159,7 +1161,7 @@
     "question": "« Autant que vous avez de pion sur votre plateau » : interprétation retenue, vos pions en jeu, jetons et pions bâtiments compris, Empereurs exclus (« pion » exclut les Empereurs)."
   },
   "khim-tay-pacte-des-trois": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "23e71de5",
     "question": "« Prend le contrôle d'un pion adverse » : pour combien de temps, et quels pions ? Interprétation retenue : contrôle définitif d'un pion adverse (jeton ou pion bâtiment compris, pas un Empereur ; Camouflage protège). Le pion reste sur sa case et garde son état (PV, bonus, effets en cours) ; il peut agir dès ce tour comme un pion posé ; à sa mort, sa carte va au cimetière du joueur qui le contrôle.",
     "mots_cles": [],
@@ -1177,7 +1179,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Julian, 17/12/2026 : « Parfait » (A11)."
   },
   "khim-tay-trone-de-khim-tay": {
     "statut": "a_relire",

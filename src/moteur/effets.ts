@@ -320,11 +320,10 @@ function conditionRemplie(e: Etat, cond: Record<string, unknown> | undefined, in
   if (cond.ressuscite !== undefined && !!(objet && 'x' in objet && objet.ressuscite) !== cond.ressuscite) return false;
   // Colette du bois : « un autre pion allié » (ni lui-même, ni un Empereur).
   if (cond.autre_pion_allie && (info.empereur || (objet && (info.contexte?.evenement as { pion?: string } | undefined)?.pion === objet.uid))) return false;
-  // Piège déclenché : par défaut, un piège de ce joueur déclenché par un pion adverse ; « pion_adverse » (Homme de
-  // science, 15/12/2026) : n'importe quel piège, quel que soit son poseur, déclenché par un pion adverse.
+  // Piège déclenché : seulement un piège de ce joueur déclenché par un pion adverse (Homme de science : « uniquement
+  // les déclenchements de vos pièges », réponse de Julian du 17/12/2026).
   if (info.piege) {
-    if (cond.pion_adverse) { if (info.piege.pion === proprietaire) return false; }
-    else if (info.piege.proprietaire !== proprietaire || info.piege.pion === proprietaire) return false;
+    if (info.piege.proprietaire !== proprietaire || info.piege.pion === proprietaire) return false;
     if (typeof cond.piege === 'string' && cond.piege !== info.piege.type) return false;
   }
   // Deonna : « lors de la mort de votre Faux-Empereur » (déclencheur allie_meurt).
@@ -1179,7 +1178,6 @@ function degatsPousseeBloquee(e: Etat, p: Pion, manquantes: number, bloqueurs: P
 }
 
 function apresDeplacementForce(e: Etat, p: Pion, de: Case, ev: Evenement[], saut = false): void {
-  p.casePrecedente = { x: de.x, y: de.y };
   ev.push({ type: 'deplacement_force', pion: p.uid, de, vers: { x: p.x, y: p.y } });
   entrerCases(e, p, casesTraversees(e, p, de, saut), ev);
   declencher(e, p, 'deplace_par_effet', ev);
@@ -1213,10 +1211,11 @@ function casesEmplacement(x: Exec, ou: unknown): Case[] {
     case 'colonne_batiment': { const col = colonneSource(e, o); return toutes.filter((c) => c.x === col); }
     case 'case_de_soi': return casesSource(e, o);
     case 'case_de_la_cible': return t.contexte.casesPrecedentes ?? (t.contexte.cibleAttaque ? casesDeRef(e, t.contexte.cibleAttaque) : []);
-    // Oracle mécanique : la case qu'occupait la cible (cible précédente) avant son dernier changement de case.
-    case 'case_precedente': {
+    // Filia Arfirus (réponse de Julian du 17/12/2026) : la case qu'occupait la cible (cible précédente) au début du
+    // dernier tour de son joueur. Un pion arrivé depuis n'en a pas.
+    case 'case_debut_tour_cible': {
       const p = t.contexte.precedentes.map((r) => pionDe(e, r)).find(Boolean);
-      return p?.casePrecedente ? [{ ...p.casePrecedente }] : [];
+      return p?.caseDebutTour ? [{ ...p.caseDebutTour }] : [];
     }
     case 'case_au_debut_du_tour': { const s = objetSource(e, o); return s && 'x' in s && s.caseDebutTour ? [{ ...s.caseDebutTour }] : []; }
     case 'adjacent_soi': return voisines(casesSource(e, o), ORTHOGONALES);
@@ -1388,7 +1387,6 @@ function executerSpecial(x: Exec, b: Brique): Ref[] | null {
       const echanger = (a: Pion, z: Pion) => {
         const da = { x: a.x, y: a.y }, dz = { x: z.x, y: z.y };
         [a.x, a.y, z.x, z.y] = [z.x, z.y, a.x, a.y];
-        a.casePrecedente = da; z.casePrecedente = dz;
         ev.push({ type: 'echange_position', a: a.uid, b: z.uid });
         for (const [q, de0] of [[a, da], [z, dz]] as [Pion, Case][]) {
           entrerCases(e, q, casesTraversees(e, q, de0, true), ev);
@@ -2129,7 +2127,6 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       }
       const dp = { x: p.x, y: p.y }, dq = { x: q.x, y: q.y };
       [p.x, p.y, q.x, q.y] = [q.x, q.y, p.x, p.y];
-      p.casePrecedente = dp; q.casePrecedente = dq;
       ev.push({ type: 'echange_position', a: p.uid, b: q.uid });
       entrerCases(e, p, casesTraversees(e, p, dp, true), ev);
       entrerCases(e, q, casesTraversees(e, q, dq, true), ev);
@@ -2439,7 +2436,6 @@ function executer(x: Exec, b: Brique): Ref[] | null {
           if (!q || q === p || q.empereur || q.largeur !== 1 || (q.proprietaire !== j && q.motsCles.includes('Ancré')) || immunise(e, q, 'deplacement')) break;
           const dq = { x: q.x, y: q.y }, dp = { x: p.x, y: p.y };
           q.x = dp.x; q.y = dp.y; p.x = dq.x; p.y = dq.y; k++;
-          q.casePrecedente = dq;
           ev.push({ type: 'echange_position', a: p.uid, b: q.uid });
           entrerCases(e, q, casesTraversees(e, q, dq, true), ev);
           while (k < n && libre(e, p, p.x + dx, p.y + dy)) { p.x += dx; p.y += dy; k++; }
@@ -2454,7 +2450,6 @@ function executer(x: Exec, b: Brique): Ref[] | null {
           }
         }
         if (k > 0) {
-          p.casePrecedente = de0;
           ev.push({ type: 'deplacement_force', pion: p.uid, de: de0, vers: { x: p.x, y: p.y } });
           entrerCases(e, p, casesTraversees(e, p, de0, false), ev);
           declencher(e, p, 'apres_deplacement', ev);

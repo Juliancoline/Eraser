@@ -218,22 +218,32 @@ describe('Khim Tay : cartes rares', () => {
     refus(vide, { type: 'jouer_carte', joueur: 0, carte: uid });
   });
 
-  it('khim-tay-resurrection-noire (Destruction) : détruit un bâtiment adverse', () => {
+  it('khim-tay-resurrection-noire (Démolition) : détruit un bâtiment ou un pion bâtiment adverse', () => {
     const e = positionVide('jeu');
     const a = poserBatiment(e, 'khim-tay-temple-de-khim-tay', 1, 2);
     const b = poserBatiment(e, 'khim-tay-trone-de-khim-tay', 1, 5, 3);
     const mien = poserBatiment(e, 'khim-tay-nid-d-araignees', 0, 2);
-    const mur = poser(e, 'khim-tay-mur', 1, 2, 5); // un pion bâtiment n'est pas un bâtiment
+    const mur = poser(e, 'khim-tay-mur', 1, 2, 5); // un pion bâtiment adverse (réponse de Julian du 17/12/2026)
+    const monMur = poser(e, 'khim-tay-mur', 0, 4, 2);
+    const fantassin = poser(e, TEMOIN, 1, 6, 5); // un pion ordinaire : non
     let { etat } = jouerCarte(e, 'khim-tay-resurrection-noire');
-    expect(etat.decision!.options.map((o) => ('batiment' in o ? o.batiment : null)).sort()).toEqual([a.uid, b.uid].sort());
-    etat = choisir(etat, option(etat, { batiment: b.uid }));
-    expect(etat.batiments.map((x) => x.uid).sort()).toEqual([a.uid, mien.uid].sort());
-    expect(etat.joueurs[1].cimetiere).toContainEqual(b.carte);
-    expect(pion(etat, mur.uid)).toBeDefined();
-    // Sans bâtiment adverse : refusé.
+    const cles = (x: Etat) => x.decision!.options.map((o) => ('batiment' in o ? o.batiment : 'pion' in o ? o.pion : null)).sort();
+    expect(cles(etat)).toEqual([a.uid, b.uid, mur.uid].sort());
+    let bat = choisir(etat, option(etat, { batiment: b.uid }));
+    expect(bat.batiments.map((x) => x.uid).sort()).toEqual([a.uid, mien.uid].sort());
+    expect(bat.joueurs[1].cimetiere).toContainEqual(b.carte);
+    expect(pion(bat, mur.uid)).toBeDefined();
+    // Le pion bâtiment adverse.
+    bat = choisir(etat, option(etat, { pion: mur.uid }));
+    expect(pion(bat, mur.uid)).toBeUndefined();
+    expect(bat.batiments).toHaveLength(3);
+    expect(pion(bat, monMur.uid)).toBeDefined();
+    expect(pion(bat, fantassin.uid)).toBeDefined();
+    // Sans bâtiment ni pion bâtiment adverse : refusé.
     const vide = positionVide('jeu');
     poserBatiment(vide, 'khim-tay-nid-d-araignees', 0, 2);
-    poser(vide, 'khim-tay-mur', 1, 2, 5);
+    poser(vide, 'khim-tay-mur', 0, 2, 2);
+    poser(vide, TEMOIN, 1, 2, 5);
     const uid = donnerCarte(vide, 0, 'khim-tay-resurrection-noire');
     vide.joueurs[0].faveurs.khim_tay = 5;
     refus(vide, { type: 'jouer_carte', joueur: 0, carte: uid });

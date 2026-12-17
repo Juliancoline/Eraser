@@ -100,7 +100,7 @@ Clés possibles : `objet` (l'objet de l'événement : `pion`, `batiment`…), `s
 - Sur une aura : `faux_empereur_elimine` (Kysös : un Faux-Empereur de son joueur a été éliminé pendant la partie), `autre_allie_stats_min` (`{"atk": 5, "pv": 5}`, Pousse de Golem : un autre pion allié, pas un Empereur ni un pion du même modèle, a au moins ces ATK et PV ; ATK et PV du moment, sans les auras). Une aura dont la condition n'est pas remplie ne s'applique pas.
 - Sur `en_main` (réduction de coût) : `empereur_blesse_ce_tour` (Sangsue géante : un Empereur de ce joueur a subi plus de 0 dégât pendant ce tour).
 - Sur `allie_soigne` : `autre_pion_allie` (Colette du bois : ni le pion lui-même, ni un Empereur).
-- Sur `piege_declenche` : `piege` (type de piège, par exemple `bombe`) et `pion_adverse` (Homme de science). Sans `pion_adverse`, le déclencheur ne vaut que pour un piège de son joueur déclenché par un pion adverse ; avec, pour n'importe quel piège, quel que soit son poseur, déclenché par un pion adverse.
+- Sur `piege_declenche` : `piege` (type de piège, par exemple `bombe`). Le déclencheur ne vaut que pour un piège de son joueur déclenché par un pion adverse (Homme de science, réponse de Julian du 17/12/2026 ; la condition `pion_adverse`, qui comptait les pièges de l'adversaire, est retirée).
 
 ## Mécaniques communes
 
@@ -207,7 +207,7 @@ Ajoutés avec le report de l'atelier du 15/12/2026 (Julian : 147 cartes modifié
 - `compter` et compteur `compte_soi` (Prototype n° 14) : `{"brique": "compter", "valeur": 1}` ajoute à un compteur porté par le pion source (`Pion.compte`), relu par `{"compteur": "compte_soi"}`.
 - Aura `degats_poussee_contre` (Gouffre de la mer) : `{"brique": "degats_poussee_contre", "valeur": 30}`. Un pion repoussé qui bute contre le porteur (poussée bloquée) subit `valeur` dégâts au lieu des dégâts ordinaires ; le porteur subit les siens comme d'habitude.
 - Aura `sans_faux_empereur` (Eraserias, Créateur de monde), sur une carte Empereur : son joueur n'a pas de Faux-Empereur. L'action `placer_empereurs` ne demande alors que `vrai` (`faux` facultatif, ignoré) ; `sansFauxEmpereur` de `effets.ts`.
-- Emplacement `case_precedente` (Oracle mécanique), avec `teleporter` : la case que le pion occupait avant son dernier changement de case (`Pion.casePrecedente`, notée par les déplacements, les déplacements forcés, les échanges, les téléportations et `avancer`), si elle est libre.
+- Emplacement `case_debut_tour_cible` (Filia Arfirus, ex-Oracle mécanique), avec `teleporter` : la case que le pion occupait au début du dernier tour de son joueur (`Pion.caseDebutTour`), si elle est libre (réponse de Julian du 17/12/2026 ; jusque-là `case_precedente`, la case d'avant son dernier changement de case, retiré).
 - `invoquer` avec `"ou": "case_de_la_cible"` après un coût `sacrifier` (L'ensorceleuse) : la case du pion sacrifié. Sur un déclencheur `elimine` (Bourreau) : la case de la victime.
 - `infliger` avec `"zone_autour": {"zone": "adjacent", "objet": "pion"}` (Surchauffe) : la zone épargne les Empereurs.
 - `modifier_cout` avec `"valeur": "gratuit"` sur `en_main` (Sangsue géante) : la carte coûte 0, PO et faveurs.

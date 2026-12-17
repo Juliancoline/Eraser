@@ -810,7 +810,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Détruisez un bâtiment adverse.",
+    "effet": "Détruisez un bâtiment ou un pion bâtiment adverse.",
     "types": [],
     "archetype": null,
     "decks": [

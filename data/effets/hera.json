@@ -211,7 +211,7 @@
     "reponse": "C'est un Actif, sur n'importe quel pion allié (pas de limite de distance)."
   },
   "hera-saignee": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "b90d8c1e",
     "mots_cles": [],
     "capacites": [
@@ -240,7 +240,8 @@
         ]
       }
     ],
-    "question": "La cible est-elle libre ? Interprétation retenue : n'importe quel pion, allié ou adverse (Corrompus compris), pas un Empereur ; la case n'est infectée que si la cible meurt de ces dégâts."
+    "question": "La cible est-elle libre ? Interprétation retenue : n'importe quel pion, allié ou adverse (Corrompus compris), pas un Empereur ; la case n'est infectée que si la cible meurt de ces dégâts.",
+    "reponse": "Julian, 17/12/2026 : interprétation confirmée (A1)."
   },
   "hera-fievre": {
     "statut": "a_relire",
@@ -997,7 +998,8 @@
         ]
       }
     ],
-    "question": "Qui peut être soigné, et que vaut X ? Interprétation retenue : un pion ou un Empereur allié ; X = nombre de vos pions en jeu (jetons et pions bâtiments compris, Empereurs non comptés) ; le soin ne dépasse pas les PV maximum."
+    "question": "Qui peut être soigné, et que vaut X ? Interprétation retenue : un pion ou un Empereur allié ; X = nombre de vos pions en jeu (jetons et pions bâtiments compris, Empereurs non comptés) ; le soin ne dépasse pas les PV maximum.",
+    "reponse": "Julian, 17/12/2026 : allié seulement, comme le fait le moteur (A6). Le compte de X reste à confirmer (H4)."
   },
   "hera-zajaex-us": {
     "statut": "traduite",
@@ -1451,7 +1453,7 @@
     "question": "Le jeton Zal'Dry sacrifié inflige aussi, à sa mort, 1 dégât à un Empereur adverse aléatoire : avec l'actif, cela fait 2 dégâts (tirés séparément). Est-ce voulu ?"
   },
   "hera-baiser-d-hera": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "753161fe",
     "mots_cles": [],
     "capacites": [
@@ -1482,7 +1484,8 @@
         ]
       }
     ],
-    "question": "Interprétation retenue : les 3 dégâts à votre Empereur sont le prix du sort (Bouclier et Blindé s'appliquent) ; « détruire un pion adverse » = l'éliminer, sans dégâts. Un Empereur ne peut pas être visé. Est-ce bien cela ?"
+    "question": "Interprétation retenue : les 3 dégâts à votre Empereur sont le prix du sort (Bouclier et Blindé s'appliquent) ; « détruire un pion adverse » = l'éliminer, sans dégâts. Un Empereur ne peut pas être visé. Est-ce bien cela ?",
+    "reponse": "Julian, 17/12/2026 : interprétation confirmée (A13)."
   },
   "hera-kysos": {
     "statut": "a_relire",

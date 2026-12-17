@@ -968,7 +968,6 @@
     "autre_allie_stats_min",
     "empereur_blesse_ce_tour",
     "piege",
-    "pion_adverse",
     "autre_pion_allie",
     "ressuscite",
     "tour_min",
@@ -998,7 +997,7 @@
     "pose_gratuite",
     "cases_infectees",
     "oppose_a_la_cible",
-    "case_precedente"
+    "case_debut_tour_cible"
   ],
   "cartes_visees": [
     "main",

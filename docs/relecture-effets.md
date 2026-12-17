@@ -6,15 +6,15 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 
 | Deck | Cartes | Traduites | À relire | Effets spéciaux |
 | --- | --- | --- | --- | --- |
-| Khim Tay | 64 | 39 | 24 | 1 |
-| Héra | 58 | 38 | 17 | 3 |
-| Filitus | 59 | 44 | 14 | 1 |
-| Renanda | 60 | 34 | 24 | 2 |
+| Khim Tay | 64 | 42 | 21 | 1 |
+| Héra | 58 | 40 | 15 | 3 |
+| Filitus | 59 | 45 | 13 | 1 |
+| Renanda | 60 | 39 | 19 | 2 |
 | Universelles | 43 | 33 | 10 | 0 |
 | Récompenses | 3 | 1 | 2 | 0 |
 | Empereurs | 14 | 10 | 4 | 0 |
 | Jetons | 9 | 1 | 1 | 0 |
-| **Total** | **310** | **200** | **96** | **7** |
+| **Total** | **310** | **211** | **85** | **7** |
 
 Erreurs de vérification : 0. Textes modifiés depuis la traduction : 0.
 
@@ -55,8 +55,6 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Donner Voyance à un pion pour le tour prochain seulement » : interprétation retenue, un pion allié a Voyance jusqu'à la fin de votre prochain tour (Voyance ne sert qu'à vos pioches : elle couvre la pioche de votre prochain tour). Est-ce bien cela, et le pion doit-il être allié ?
 - **Sirius Brimstone** (Rare, Pion) — « Passif : Blindé, Ancré. / Passif : à la fin de votre tour, se soigne de 2 PV. »  
   « À la fin du tour » : à la fin de chaque tour, ou seulement du tour de son propriétaire ? Interprétation retenue : à la fin du tour de son propriétaire seulement. Le soin ne dépasse pas ses PV maximum.
-- **Démolition** (Rare, Sort) — « Détruisez un bâtiment adverse. »  
-  « Un bâtiment adverse » : aussi les pions bâtiments (Mur, Tour, Muraille…) ? Interprétation retenue : non, seulement un bâtiment de la rangée de bâtiments adverse (Don de mort vise les pions, pions bâtiments compris).
 - **Slaviri** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay et 1 / 2 / 3 faveurs Filitus. / Actif : payez 1 faveur Khim Tay et 1 faveur Filitus pour qu'un pion ou Empereur allié gagne Bouclier. »  
   « Payez 1 faveurs Khim Tay et Filitus » : interprétation retenue, 1 faveur Khim Tay et 1 faveur Filitus ; Bouclier va à un pion ou Empereur allié. La production « 1 / 2 / 3 faveurs Khim Tay et Filitus » donne autant de faveurs de chacune des deux divinités. Est-ce bien cela ?
 - **Dalpha - Enfant de la destruction** (Épique, Pion) — « Passif : Rayon X, Camouflage, Explosif. / Passif : ce pion a -3 portée. / Actif : ce pion gagne +1 portée. »  
@@ -65,12 +63,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Vos pions de type Araignée » : aucun pion n'avait ce type. Interprétation retenue : les jetons Araignée ont reçu le type Araignée (en plus de Créature), ils gagnent donc +2 ATK comme avant. L'Araignée du Val'Helm (type Bête) et le Chevaucheur d'araignée n'en profitent pas. Faut-il leur donner aussi le type Araignée ?
 - **Saa Vie - Roi des Immortelles ** (Épique, Pion) — « Passif : coûte 1 faveur de moins par carte dans votre cimetière. / Actif : ressuscitez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière. »  
   « Invoque une carte aléatoire du cimetière » : quelle carte, de quel cimetière, à quel prix ? Interprétation retenue : un pion tiré au hasard dans votre cimetière, posé gratuitement sur une case libre de votre zone de déploiement, au choix (son effet « à l'arrivée » a lieu). Les sorts et les bâtiments du cimetière ne sont pas tirés.
-- **Œil de Khim Tay** (Épique, Sort) — « Un pion ou Empereur gagne +X ATK et +X PV. »  
-  « À un pion ou empereur » : allié seulement ? Interprétation retenue : la cible est libre (alliée ou adverse). X est le nombre de faveurs Khim Tay payées ; le bonus (+X ATK et +X PV) est permanent.
 - **Éclipse** (Épique, Sort) — « Piochez 1 carte par pion que vous avez en jeu. »  
   « Autant que vous avez de pion sur votre plateau » : interprétation retenue, vos pions en jeu, jetons et pions bâtiments compris, Empereurs exclus (« pion » exclut les Empereurs).
-- **Possession** (Épique, Sort) — « Prenez le contrôle d'un pion adverse. »  
-  « Prend le contrôle d'un pion adverse » : pour combien de temps, et quels pions ? Interprétation retenue : contrôle définitif d'un pion adverse (jeton ou pion bâtiment compris, pas un Empereur ; Camouflage protège). Le pion reste sur sa case et garde son état (PV, bonus, effets en cours) ; il peut agir dès ce tour comme un pion posé ; à sa mort, sa carte va au cimetière du joueur qui le contrôle.
 - **Les trois cœurs d'Animenor** (Épique, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. / Actif : payez 5 faveurs Khim Tay pour cendrer votre moitié du plateau jusqu'à votre prochain tour. »  
   « Pour ce tour uniquement » : Ciel cendré ne protège que pendant le tour adverse (on ne peut pas cibler vos pions cachés par un sort ou un actif). Interprétation retenue : votre moitié reste cendrée jusqu'au début de votre prochain tour. Est-ce bien cela ?
 - **Crypte de la Cité Éternelle** (Épique, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. / Passif : vos pions ressuscités gagnent +2 ATK, +2 PV et +1 déplacement à leur arrivée. »  
@@ -88,20 +82,16 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 
 ### Héra
 
-- **Saignée** (Commun, Sort) — « Infligez 2 dégâts à un pion. S'il meurt, sa case devient infectée. »  
-  La cible est-elle libre ? Interprétation retenue : n'importe quel pion, allié ou adverse (Corrompus compris), pas un Empereur ; la case n'est infectée que si la cible meurt de ces dégâts.
 - **Pandémie** (Commun, Sort) — « Infectez 3 cases. »  
   Quelles cases ? Interprétation retenue : trois cases au choix du joueur, n'importe où sur le plateau, zones de déploiement comprises depuis le 13/12/2026 (occupées ou non), sans condition de distance.
 - **Née pour tuer** (Commun, Sort) — « Un pion ou Empereur allié gagne Enragé. »  
-  Enragé ne compte que dans le mode Beta test (un pion arrivé ce tour peut attaquer les Empereurs) : sur un pion déjà en jeu depuis un tour, ou sur un Empereur, il ne change rien. Le gardez-vous tel quel ?
+  Enragé ne compte qu'au tour où le pion arrive (il peut alors attaquer les Empereurs malgré le mal de l'invocation) : sur un pion déjà en jeu depuis un tour, ou sur un Empereur, il ne change rien. Le gardez-vous tel quel ?
 - **Bête d'Hépo** (Rare, Pion) — « Passif : Rapide, Vol. / Actif : ce pion peut se déplacer de nouveau. »  
   « Peut se déplacer de nouveau » : interprétation retenue : l'actif donne à la Bête un déplacement de plus ce tour (deux déplacements en tout), qu'elle l'utilise avant ou après son premier déplacement ; comme pour tout actif, elle ne peut plus l'utiliser une fois qu'elle a attaqué.
 - **Scarification** (Rare, Sort) — « Un de vos Empereurs gagne : « Chaque fois qu'il subit des dégâts, piochez 1 carte. » »  
   « Votre Empereur », « pioche une carte » : interprétation retenue : vous choisissez un de vos Empereurs (bluff possible) ; il garde ce passif jusqu'à la fin de la partie ; chaque fois qu'il subit des dégâts (même mortels, pas ceux qu'un Bouclier annule), vous prenez la carte du dessus d'un deck de votre choix. Joué deux fois sur le même Empereur : deux cartes par blessure.
 - **Fléau des rois** (Rare, Sort) — « Infligez 2 dégâts à un de vos Empereurs et à un Empereur adverse. »  
   « Infligez 2 dégâts à un Empereur allié et adverse » : interprétation retenue, comme le Pacte de sang : vous choisissez un de vos Empereurs (bluff possible avec le Faux) puis un Empereur adverse, et chacun subit 2 dégâts. Est-ce bien cela, ou les deux Empereurs sont-ils tirés au hasard ?
-- **Framansia** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra et 1 / 2 / 3 faveurs Filitus. / Actif : soignez un pion ou Empereur d'autant de PV que vous avez de pions. »  
-  Qui peut être soigné, et que vaut X ? Interprétation retenue : un pion ou un Empereur allié ; X = nombre de vos pions en jeu (jetons et pions bâtiments compris, Empereurs non comptés) ; le soin ne dépasse pas les PV maximum.
 - **Lisvall'Ba - la peste vivante** (Épique, Pion) — « Passif : vos jetons ont +X ATK, X étant le nombre de cases infectées du plateau. / Actif : retirez toutes les cases infectées du plateau ; ce pion gagne +1 ATK et +1 PV par case retirée. »  
   « Vos jetons ont +X ATK » : interprétation retenue, tous vos jetons (Zal'Dry, Araignée, Arbre…), X relu en continu. L'actif retire toutes les cases infectées, puis Lisvall'Ba gagne +1 ATK et +1 PV par case retirée, pour toujours ; vos jetons perdent alors leur bonus. Est-ce bien cela ?
 - **Umburz - la Contagion** (Épique, Pion) — « Passif : peut utiliser son actif 2 fois par tour. / Actif : infectez 1 case. »  
@@ -110,8 +100,6 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   Interprétation retenue : la copie reprend l'état actuel de l'Empereur copié (PV, bonus, mots-clés) et arrive sur une case libre de votre zone de déploiement ; puis vous désignez en secret, parmi tous vos Empereurs (copie comprise), lequel est le vrai. Votre adversaire ne voit pas ce choix ; si Vérité avait révélé le vrai, il ne le sait plus. Est-ce bien cela ?
 - **Z'bela - le Traître** (Rare, Pion) — « Actif : sacrifiez un de vos jetons Zal'Dry pour infliger 1 dégât à un Empereur adverse aléatoire. »  
   Le jeton Zal'Dry sacrifié inflige aussi, à sa mort, 1 dégât à un Empereur adverse aléatoire : avec l'actif, cela fait 2 dégâts (tirés séparément). Est-ce voulu ?
-- **Baiser d'Héra** (Rare, Sort) — « Infligez 3 dégâts à un de vos Empereurs pour éliminer un pion adverse. »  
-  Interprétation retenue : les 3 dégâts à votre Empereur sont le prix du sort (Bouclier et Blindé s'appliquent) ; « détruire un pion adverse » = l'éliminer, sans dégâts. Un Empereur ne peut pas être visé. Est-ce bien cela ?
 - **Kysös** (Commun, Pion) — « Passif : Vol. / Passif : si un de vos Faux-Empereurs a été éliminé, ce pion a +5 ATK. »  
   « Si votre faux Empereur est mort » : interprétation retenue, dès qu'un de vos Faux-Empereurs a été éliminé (même s'il vous en reste un autre après Usurpation), et jusqu'à la fin de la partie. Avec Eraserias, qui n'a pas de Faux-Empereur, Kysös n'a jamais le bonus.
 - **Mirenred - l'Opportunité** (Épique, Pion) — « Passif : chaque fois que vous piochez 1 carte, gagnez 1 faveur Héra. »  
@@ -127,8 +115,6 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   Interprétation retenue : le joueur choisit l'un des deux effets en jouant le sort. « Transformez 2 Arbre » : 2 de vos jetons Arbre, au choix, deviennent des jetons Dryade sur leur case (comme Marche de la forêt) ; avec un seul Arbre, il est le seul transformé. Les Arbres invoqués suivent la règle des pions bâtiments. Est-ce bien cela ?
 - **Grâce collective** (Commun, Sort) — « Soignez vos pions, bâtiments et Empereurs de 2 PV, puis piochez 1 carte. »  
   « Et empereur » au singulier : interprétation retenue, vos deux Empereurs sont soignés de 2 PV (soigner un seul des deux révélerait lequel est le vrai, ou demanderait un choix).
-- **Rituel interdit** (Commun, Sort) — « Sacrifiez un pion allié pour donner +3 PV à un pion ou Empereur. »  
-  Interprétation retenue : le sacrifice d'un de vos pions (pas un Empereur) est le prix du sort ; puis un pion ou Empereur au choix, allié ou adverse, gagne +3 PV (un gain, qui dépasse ses PV de départ, pas un soin). Est-ce bien cela ?
 - **Arfia** (Commun, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus. / Actif : payez 2 faveurs Filitus pour qu'un pion allié gagne Blindé jusqu'à la fin de votre prochain tour. »  
   « Pour le tour prochain seulement » : interprétation retenue, un pion allié a Blindé jusqu'à la fin de votre prochain tour (il est donc protégé pendant le tour adverse). Est-ce bien cela ?
 - **Muraille** (Rare, Pion) — « Passif : Ancré, Blindé. / Passif : occupe 4 cases en largeur. / Passif : vos pions peuvent traverser ce pion. »  
@@ -168,32 +154,20 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   Deux actifs sur un pion : interprétation retenue (choix par défaut annoncé) : un seul des deux par tour. Le texte ne dit pas où : la case infectée et la case du piège sont au choix, n'importe où sur le plateau, zones de déploiement comprises depuis le 13/12/2026 (le piège sur une case libre).
 - **Ymrid - Premier Huvry'Or** (Rare, Pion) — « Passif : quand ce pion entre sur la dernière rangée, il gagne +15 ATK et +15 PV. »  
   Interprétation retenue (choix par défaut annoncé) : +15 ATK et +15 PV une seule fois dans la partie, quand il entre sur une case de la dernière rangée du plateau (la rangée 8 vue de son propriétaire, celle qui touche les bâtiments adverses), quel que soit le déplacement qui l'y amène (le sien ou un déplacement forcé).
-- **Surchauffe** (Rare, Sort) — « Infligez 5 dégâts à un pion et aux pions adjacents. »  
-  « Inflige 5 dégâts à un pion et 4 cases autour ; n'inflige des dégâts qu'aux pions » : interprétation retenue, 5 dégâts au pion visé et à chaque pion des 4 cases adjacentes (alliés compris), jamais à un Empereur. Est-ce bien cela ?
-- **Inversement** (Rare, Sort) — « Échangez l'ATK et les PV d'un pion. »  
-  Interprétation retenue (choix par défaut annoncé) : le sort échange l'ATK et les PV actuels d'un pion (allié ou adverse, pas un Empereur), sans durée ; ses PV maximum deviennent ses nouveaux PV ; un pion dont les PV tombent à 0 meurt.
 - **Silence** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda et 1 / 2 / 3 faveurs Héra. / Passif : vos pions ont +1 déplacement. »  
   « Augmente votre nombre de déplacement maximum par pion de 1 » : interprétation retenue, chacun de vos pions se déplace d'une case de plus (pas un pion de plus déplacé par tour). Est-ce bien cela ?
 - **Meerymah - Tueuse de dieu** (Épique, Pion) — « Passif : Camouflage, Bouclier, Rapide. / Passif : quand ce pion élimine un pion adverse, il peut se déplacer et attaquer de nouveau. »  
   Le texte n'a plus de plafond (l'ancienne limite de 2 éliminations par tour a disparu). Interprétation retenue : chaque fois qu'elle élimine un pion adverse (un Faux-Empereur compte, pas un bâtiment de la rangée), elle gagne ce tour un déplacement et une attaque de plus, sans limite ; ce déplacement ne compte pas dans la limite de pions déplacés. Sa portée L attaque à un saut de cavalier, par-dessus les pions (réponse du 12/12/2026).
-- **Désespoir** (Épique, Pion) — « Passif : à son arrivée, éliminez tous les autres pions. »  
-  « Passif : détruit tous autres pions sur le plateau » : interprétation retenue : à son arrivée, il élimine tous les autres pions, alliés et adverses, jetons et pions bâtiments compris, mais pas les Empereurs (note de Julian : « n'inflige plus de dégâts aux Empereurs »). Les pions posés ensuite restent en jeu. Ou bien faut-il que tout pion qui arrive tant qu'il est là soit éliminé ?
 - **Rotas Qhat** (Épique, Pion) — « Passif : Blindé. / Passif : chaque fois qu'un Empereur adverse se déplace, ce pion avance de 1 case vers lui. »  
   « Avance d'une case pour chaque déplacement des Empereurs adverses » : interprétation retenue : chaque fois qu'un Empereur adverse se déplace (par son joueur ou par un effet, même pendant votre tour), Rotas Qhat avance de 1 case vers lui, en ligne droite ou en diagonale, s'il n'est pas bloqué. Faut-il plutôt avancer vers le camp adverse ?
 - **Neona Raxh** (Épique, Pion) — « Actif : chaque joueur défausse 1 carte de sa main. / Actif : chaque joueur pioche 1 carte. »  
   « Vous et votre adversaire défaussez une carte » : interprétation retenue : chaque joueur choisit la carte qu'il défausse de sa propre main (un joueur sans carte n'en défausse pas) ; l'autre actif fait piocher 1 carte à chaque joueur. Un seul des deux actifs par tour. Est-ce bien cela, ou la carte défaussée est-elle aléatoire ?
 - **Errol** (Rare, Pion) — « Passif : peut utiliser son actif 2 fois par tour. / Actif : posez 1 piège Bombe. »  
   « Peut utiliser son actif une fois supplémentaire » : interprétation retenue : Errol peut utiliser son actif deux fois par tour, et sa seconde utilisation ne compte pas dans la limite d'un actif de pion par tour. Le texte ne dit plus où va le piège : sur une case libre au choix, n'importe où sur le plateau (zones de déploiement comprises depuis le 13/12/2026).
-- **Homme de science** (Commun, Pion) — « Passif : chaque fois qu'un pion adverse déclenche un piège Bombe, piochez 1 carte. »  
-  Interprétation retenue : chaque piège Bombe déclenché par un pion adverse, quel que soit le joueur qui l'a posé. Est-ce bien cela ?
 - **Qhaaris - L'harmonie** (Rare, Pion) — « Actif : vos pions Nash Mur gagnent +1 ATK. / Actif : vos pions Humain gagnent +1 ATK. »  
   Deux actifs : un seul par tour, au choix ; les bonus d'ATK sont définitifs. Est-ce bien cela ?
-- **Filia Arfirus** (Commun, Pion) — « Passif : Voyance, Bouclier. / Actif : téléportez un pion ou Empereur sur la case qu'il occupait avant son dernier déplacement. »  
-  « Téléporte sur la case précédente » : interprétation retenue, la case que le pion (ou l'Empereur) occupait avant son dernier changement de case (déplacement, poussée, échange, téléportation), s'il l'a déjà quittée et si elle est libre ; sinon rien. N'importe quel pion ou Empereur, allié ou adverse. Le texte disait « Vision » : c'est Voyance.
 - **Echo des abysses** (Commun, Pion) — « Passif : à la fin de votre tour, ce pion gagne 1 charge. / Actif : infligez 1 dégât par charge à un pion adverse adjacent, puis sacrifiez ce pion. »  
   « À chaque fin de tour, compte 1 » : interprétation retenue, à la fin de chacun de vos tours (pas ceux de l'adversaire) ; l'actif inflige 1 dégât par tour compté à un pion adverse adjacent, puis le Prototype est sacrifié. Est-ce bien cela ?
-- **Tentacules du Kraken** (Commun, Pion) — « Passif : Vol, Rapide, Bouclier. / Actif : repoussez tous les pions adjacents de 2 cases. »  
-  « Tous les pions adjacents » : interprétation retenue, les pions des deux camps (Ancrés adverses exceptés), pas les Empereurs ; chacun subit les dégâts de la poussée bloquée s'il bute. Faut-il ne repousser que les pions adverses, ou aussi les Empereurs ?
 - **Vizius - Dieu Serpent** (Épique, Pion) — « Passif : Double attaque, Hâte. / Passif : après avoir attaqué, repousse sa cible de 3 cases, puis avance de 3 cases vers elle. »  
   « Ses attaques repoussent de 3 puis vous attire de trois » : interprétation retenue, après chaque attaque, la cible est repoussée de 3 cases, puis Vizius avance de 3 cases vers elle (comme le Traqueur de la meute). Est-ce bien cela ?
 - **Moine Maïk** (Rare, Pion) — « Passif : Double attaque, Vol. / Passif : après avoir attaqué, repousse sa cible de 1 case, puis avance de 1 case. »  
@@ -256,6 +230,9 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Privation** (Commun, Sort) — « Un pion perd ses passifs et ses actifs. »  
   La perte est maintenant définitive (plus de « jusqu'à votre prochain tour »). Interprétation retenue : le pion reste privé jusqu'à la fin de la partie : il perd ses passifs, ses actifs et tous ses mots-clés (réponse du 10/12/2026), y compris les capacités qu'il a copiées (Kalvan), et il ne peut plus recevoir de mot-clé ensuite. Les effets posés sur lui par d'autres cartes (Fièvre…) restent.
   **Réponse de Julian :** Oui. Silence fait perdre tous les mots clés, passif et actif.
+- **Démolition** (Rare, Sort) — « Détruisez un bâtiment ou un pion bâtiment adverse. »  
+  « Un bâtiment adverse » : aussi les pions bâtiments (Mur, Tour, Muraille…) ? Interprétation retenue : non, seulement un bâtiment de la rangée de bâtiments adverse (Don de mort vise les pions, pions bâtiments compris).
+  **Réponse de Julian :** Julian, 17/12/2026 : aussi un pion bâtiment (A12).
 - **Muraille noire** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. / Actif : payez 3 faveurs Khim Tay pour invoquer 1 jeton Muraille ; vos pions attaquent par-dessus. »  
   Passif ou actif ? Où se pose la Muraille ?
   **Réponse de Julian :** C'est un Actif (3 faveurs Khim Tay). Le jeton Muraille (pion bâtiment 0/5 immobile) se pose sur les 4 premières rangées comme tout pion bâtiment ; les pions de son propriétaire tirent par-dessus comme s'ils avaient Rayon X.
@@ -265,6 +242,12 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Aktiss Sombr'Hol** (Épique, Pion) — « Passif : à son arrivée, copie les passifs et les actifs d'un autre pion. »  
   « Le passif et l'actif » d'un pion qui a plusieurs passifs ou des mots-clés : les copie-t-elle tous ? Interprétation retenue : elle copie tous ses passifs (mots-clés innés compris) et son actif, de façon permanente.
   **Réponse de Julian :** elle récupère tout le texte, passif ou actif d'un pion allié ou adverse. Si le pion ciblé à plusieurs passif, alors la servitrice de Khim Tay a plusieurs passif également.
+- **Œil de Khim Tay** (Épique, Sort) — « Un pion ou Empereur gagne +X ATK et +X PV. »  
+  « À un pion ou empereur » : allié seulement ? Interprétation retenue : la cible est libre (alliée ou adverse). X est le nombre de faveurs Khim Tay payées ; le bonus (+X ATK et +X PV) est permanent.
+  **Réponse de Julian :** Julian, 17/12/2026 : interprétation confirmée (A2).
+- **Possession** (Épique, Sort) — « Prenez le contrôle d'un pion adverse. »  
+  « Prend le contrôle d'un pion adverse » : pour combien de temps, et quels pions ? Interprétation retenue : contrôle définitif d'un pion adverse (jeton ou pion bâtiment compris, pas un Empereur ; Camouflage protège). Le pion reste sur sa case et garde son état (PV, bonus, effets en cours) ; il peut agir dès ce tour comme un pion posé ; à sa mort, sa carte va au cimetière du joueur qui le contrôle.
+  **Réponse de Julian :** Julian, 17/12/2026 : « Parfait » (A11).
 - **Huacoàlt** (Épique, Pion) — « Passif : à son arrivée, son ATK et ses PV deviennent égaux au nombre de pions dans les 2 cimetières. / Passif : Ancré. »  
   ATK et PV recalculés en continu, ou fixés à l'arrivée ?
   **Réponse de Julian :** Uniquement lors de l'arrivé en jeu. Si de nouvelle carte arrivent dans le cimétière, son attaque et sa vie ne pas mise à jour.
@@ -277,6 +260,9 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Sac de chair** (Commun, Pion) — « Actif : infligez 2 dégâts à ce pion pour soigner un autre pion allié de 2 PV. »  
   Le texte saisi disait « Passif » : est-ce un actif, et le pion soigné doit-il être proche ?
   **Réponse de Julian :** C'est un Actif, sur n'importe quel pion allié (pas de limite de distance).
+- **Saignée** (Commun, Sort) — « Infligez 2 dégâts à un pion. S'il meurt, sa case devient infectée. »  
+  La cible est-elle libre ? Interprétation retenue : n'importe quel pion, allié ou adverse (Corrompus compris), pas un Empereur ; la case n'est infectée que si la cible meurt de ces dégâts.
+  **Réponse de Julian :** Julian, 17/12/2026 : interprétation confirmée (A1).
 - **L'ère d'Héra** (Rare, Sort) — « Piochez les 2 premières cartes épiques Héra de votre deck. »  
   « Pioche deux cartes épiques de la divinité d'Héra » : interprétation retenue, le joueur prend dans son deck les 2 premières cartes épiques du deck Héra ; s'il n'y en a qu'une ou aucune, il prend ce qu'il trouve.
   **Réponse de Julian :** Non, 1 tours de jeu est un tour globale : toi + adversaire.
@@ -289,6 +275,9 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Marionnettes de chair** (Rare, Sort) — « Tous vos pions avancent de 3 cases ; un pion arrêté par un autre pion échange de place avec lui. »  
   « Un pion arrêté par un autre pion échange de place avec lui » : interprétation retenue : un de vos pions qui bute sur un pion (allié ou adverse non Ancré, d'une seule case) échange de place avec lui, puis continue d'avancer s'il lui reste des cases (il peut en échanger plusieurs). Arrêté par le bord ou une case détruite, il s'arrête. Le pion échangé recule sans subir de dégâts. Est-ce bien cela ?
   **Réponse de Julian :** Tous vos pions, même immobiles (pions bâtiments compris), avancent de 3 cases et s'arrêtent au premier obstacle. L'ancien effet (jouer les déplacements adverses) disparaît.
+- **Framansia** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra et 1 / 2 / 3 faveurs Filitus. / Actif : soignez un pion ou Empereur d'autant de PV que vous avez de pions. »  
+  Qui peut être soigné, et que vaut X ? Interprétation retenue : un pion ou un Empereur allié ; X = nombre de vos pions en jeu (jetons et pions bâtiments compris, Empereurs non comptés) ; le soin ne dépasse pas les PV maximum.
+  **Réponse de Julian :** Julian, 17/12/2026 : allié seulement, comme le fait le moteur (A6). Le compte de X reste à confirmer (H4).
 - **Zajaex'us** (Épique, Pion) — « Passif : à son arrivée, sacrifiez votre Faux-Empereur pour que ce pion gagne +6 ATK et +6 PV. »  
   Si votre Faux-Empereur est déjà mort, que se passe-t-il ? Interprétation retenue : pas de bonus, Zajaex'us reste 6/6. Le sacrifice révèle à l'adversaire lequel de vos Empereurs est le vrai.
   **Réponse de Julian :** Je confirme ton interprétation.
@@ -298,6 +287,9 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Échange des âmes** (Épique, Sort) — « Échangez les PV actuels d'un de vos Empereurs avec ceux d'un Empereur adverse. »  
   Les PV reçus peuvent-ils dépasser le maximum de l'Empereur (5 de base) ? Interprétation retenue : oui, le maximum est relevé aux nouveaux PV si besoin.
   **Réponse de Julian :** Je confirme ton interprétation.
+- **Baiser d'Héra** (Rare, Sort) — « Infligez 3 dégâts à un de vos Empereurs pour éliminer un pion adverse. »  
+  Interprétation retenue : les 3 dégâts à votre Empereur sont le prix du sort (Bouclier et Blindé s'appliquent) ; « détruire un pion adverse » = l'éliminer, sans dégâts. Un Empereur ne peut pas être visé. Est-ce bien cela ?
+  **Réponse de Julian :** Julian, 17/12/2026 : interprétation confirmée (A13).
 - **Sangsue Géante** (Commun, Pion) — « Passif : Magnétique. / Passif : coûte 0 si un de vos Empereurs a subi des dégâts ce tour. »  
   « Si votre Empereur a subi des dégâts ce tour » : un de vos Empereurs (vrai ou faux) a subi des dégâts supérieurs à 0 pendant votre tour ou pendant le tour adverse qui vient de finir ; la carte coûte alors 0.
   **Réponse de Julian :** Note de Julian du 16/12/2026 : « On doit pouvoir la jouer même au tour 1 si on a reçu des dégâts. » Les dégâts reçus pendant le tour adverse comptent donc (option empereurBlesseManche).
@@ -310,6 +302,9 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **L'ère de Filitus** (Rare, Sort) — « Piochez les 2 premières cartes épiques Filitus de votre deck. »  
   « Pioche deux cartes épiques de la divinité de Filitus » : interprétation retenue, le joueur prend dans son deck les 2 premières cartes épiques du deck Filitus (une hybride compte si elle appartient au deck Filitus) ; s'il n'y en a qu'une ou aucune, il prend ce qu'il trouve. Le deck n'est pas mélangé ensuite.
   **Réponse de Julian :** Non, 1 tours de jeu est un tour globale : toi + adversaire.
+- **Rituel interdit** (Commun, Sort) — « Sacrifiez un pion allié pour donner +3 PV à un pion ou Empereur. »  
+  Interprétation retenue : le sacrifice d'un de vos pions (pas un Empereur) est le prix du sort ; puis un pion ou Empereur au choix, allié ou adverse, gagne +3 PV (un gain, qui dépasse ses PV de départ, pas un soin). Est-ce bien cela ?
+  **Réponse de Julian :** Julian, 17/12/2026 : interprétation confirmée (A3).
 - **Capitaine Kraes Miakrevi** (Rare, Pion) — « Passif : Magnétique. / Actif : attirez jusqu'à ce pion un pion situé en ligne droite à 5 cases ou moins. »  
   « Attirez un pion jusqu'à 5 cases en ligne droite » : interprétation retenue, un pion (allié ou adverse) situé en ligne droite à 5 cases au plus est attiré jusqu'à être adjacent au Colosse (ou arrêté par un obstacle). Les Empereurs sont exclus (convention G3).
   **Réponse de Julian :** Je confirme ton interprétation.
@@ -337,12 +332,30 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Le Sinathesïa** (Rare, Pion) — « Passif : Blindé. / Passif : vos pions peuvent être déployés sur les cases adjacentes à ce pion. »  
   Donnée à vérifier : le Ferrailleur est de type « Pion bâtiment » mais se déplace (1 H V) et n'a pas d'archétype. Interprétation retenue : il garde son déplacement et compte comme pion bâtiment (Baliste, Bélier, Titan d'airain). Est-ce voulu ?
   **Réponse de Julian :** Je confirme ton interprétation.
+- **Surchauffe** (Rare, Sort) — « Infligez 5 dégâts à un pion et aux pions adjacents. »  
+  « Inflige 5 dégâts à un pion et 4 cases autour ; n'inflige des dégâts qu'aux pions » : interprétation retenue, 5 dégâts au pion visé et à chaque pion des 4 cases adjacentes (alliés compris), jamais à un Empereur. Est-ce bien cela ?
+  **Réponse de Julian :** Julian, 17/12/2026 : interprétation confirmée (A7).
+- **Inversement** (Rare, Sort) — « Échangez l'ATK et les PV d'un pion. »  
+  Interprétation retenue (choix par défaut annoncé) : le sort échange l'ATK et les PV actuels d'un pion (allié ou adverse, pas un Empereur), sans durée ; ses PV maximum deviennent ses nouveaux PV ; un pion dont les PV tombent à 0 meurt.
+  **Réponse de Julian :** Julian, 17/12/2026 : cible confirmée (A4) : n'importe quel pion, allié ou adverse, pas un Empereur. La durée reste à confirmer (C11).
+- **Désespoir** (Épique, Pion) — « Passif : à son arrivée, éliminez tous les autres pions. »  
+  « Passif : détruit tous autres pions sur le plateau » : interprétation retenue : à son arrivée, il élimine tous les autres pions, alliés et adverses, jetons et pions bâtiments compris, mais pas les Empereurs (note de Julian : « n'inflige plus de dégâts aux Empereurs »). Les pions posés ensuite restent en jeu. Ou bien faut-il que tout pion qui arrive tant qu'il est là soit éliminé ?
+  **Réponse de Julian :** Julian, 17/12/2026 : les pions posés après Désespoir restent, et il n'élimine pas les Empereurs (A9).
 - **Ödos - Père des titans** (Épique, Pion) — « Actif : tous vos pions avancent de 1 case et tous les pions adverses reculent de 1 case. »  
   Un seul actif, ou deux ?
   **Réponse de Julian :** Réponse de Julian du 12/12/2026 : un seul actif : tous vos pions avancent d'une case et tous les pions adverses reculent d'une case. Réponse de Julian du 14/12/2026 : Ödos fait des dégâts de poussée, aux pions adverses qui reculent comme à vos pions qui avancent et sont bloqués.
 - **Rouage sacré** (Épique, Sort) — « Le prochain sort que vous jouez ce tour est joué 2 fois. »  
   Que signifie « jouée deux fois » pour un pion ? Interprétation retenue : le pion est posé, puis une copie exacte est invoquée sur une autre case libre de la zone de déploiement (la copie n'est pas une carte et ne va pas au cimetière) ; un sort applique deux fois tout son effet, avec de nouveaux choix de cibles.
   **Réponse de Julian :** effet uniquement pour les sorts.
+- **Homme de science** (Commun, Pion) — « Passif : chaque fois qu'un pion adverse déclenche un de vos pièges Bombe, piochez 1 carte. »  
+  Interprétation retenue : chaque piège Bombe déclenché par un pion adverse, quel que soit le joueur qui l'a posé. Est-ce bien cela ?
+  **Réponse de Julian :** Julian, 17/12/2026 : uniquement les déclenchements de vos pièges (A10) : un de vos pièges Bombe déclenché par un pion adverse.
+- **Filia Arfirus** (Commun, Pion) — « Passif : Voyance, Bouclier. / Actif : téléportez un pion ou Empereur sur la case qu'il occupait au début du dernier tour de son joueur. »  
+  « Téléporte sur la case précédente » : interprétation retenue, la case que le pion (ou l'Empereur) occupait avant son dernier changement de case (déplacement, poussée, échange, téléportation), s'il l'a déjà quittée et si elle est libre ; sinon rien. N'importe quel pion ou Empereur, allié ou adverse. Le texte disait « Vision » : c'est Voyance.
+  **Réponse de Julian :** Julian, 17/12/2026 : téléporter là où était le pion au début de son tour (A5). Le moteur prend la case qu'il occupait au début du dernier tour de son joueur, si elle est libre ; un pion arrivé depuis n'en a pas, et rien ne se passe.
+- **Tentacules du Kraken** (Commun, Pion) — « Passif : Vol, Rapide, Bouclier. / Actif : repoussez tous les pions et Empereurs adjacents de 2 cases. »  
+  « Tous les pions adjacents » : interprétation retenue, les pions des deux camps (Ancrés adverses exceptés), pas les Empereurs ; chacun subit les dégâts de la poussée bloquée s'il bute. Faut-il ne repousser que les pions adverses, ou aussi les Empereurs ?
+  **Réponse de Julian :** Julian, 17/12/2026 : repousse aussi les Empereurs (A8). Les pions et Empereurs des deux camps, sauf les adverses Ancrés.
 
 ## Effets spéciaux
 

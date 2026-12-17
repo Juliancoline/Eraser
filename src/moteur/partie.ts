@@ -918,7 +918,6 @@ function deplacer(e: Etat, j: IdJoueur, id: string, vers: Case): Evenement[] {
   const sortie = tourDe(e, p);
   const entree = sortie ? undefined : toursAccessibles(e, p).find((t) => memeCase(t, vers));
   p.x = vers.x; p.y = vers.y; p.aBouge = true;
-  p.casePrecedente = de;
   if (!apresAttaque && !bonus && !aMotCle(p, 'Rapide') && !e.pionsDeplaces.includes(p.uid)) e.pionsDeplaces.push(p.uid);
   const evenements: Evenement[] = [{ type: 'deplacement', pion: p.uid, de, vers: { ...vers } }];
   if (entree) {

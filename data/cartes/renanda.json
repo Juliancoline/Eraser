@@ -1376,7 +1376,7 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "3 H V D",
-    "effet": "Passif : chaque fois qu'un pion adverse déclenche un piège Bombe, piochez 1 carte.",
+    "effet": "Passif : chaque fois qu'un pion adverse déclenche un de vos pièges Bombe, piochez 1 carte.",
     "types": [
       "Humain",
       "Occultiste"
@@ -1432,7 +1432,7 @@
     "pv": 3,
     "deplacement": "L",
     "portee": "L",
-    "effet": "Passif : Voyance, Bouclier.\nActif : téléportez un pion ou Empereur sur la case qu'il occupait avant son dernier déplacement.",
+    "effet": "Passif : Voyance, Bouclier.\nActif : téléportez un pion ou Empereur sur la case qu'il occupait au début du dernier tour de son joueur.",
     "types": [
       "Nash Mur",
       "Assassin"
@@ -1489,7 +1489,7 @@
     "pv": 1,
     "deplacement": "4 H V D",
     "portee": "1 H V",
-    "effet": "Passif : Vol, Rapide, Bouclier.\nActif : repoussez tous les pions adjacents de 2 cases.",
+    "effet": "Passif : Vol, Rapide, Bouclier.\nActif : repoussez tous les pions et Empereurs adjacents de 2 cases.",
     "types": [
       "Nash Mur",
       "Bête",

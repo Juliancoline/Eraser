@@ -188,11 +188,9 @@ export interface Pion {
   /** Attaques et déplacements gagnés ce tour par un effet (briques agir_de_nouveau et attaques_supplementaires), en plus des règles normales. */
   attaquesBonus?: number;
   deplacementsBonus?: number;
-  /** Case qu'il occupait avant son dernier changement de case (déplacement, poussée, échange : Oracle mécanique). */
-  casePrecedente?: Case | null;
   /** Compteur propre du pion (brique compter : Prototype n° 14). */
   compte?: number;
-  /** Case où il se trouvait au début du dernier tour de son propriétaire (Archiviste chrono). */
+  /** Case où il se trouvait au début du dernier tour de son propriétaire (Archiviste chrono, Filia Arfirus). */
   caseDebutTour?: Case | null;
   /** Tour (compté par tour de joueur) où il est arrivé en jeu : condition « tours_depuis_arrivee_min » (Désespoir). */
   arriveTour?: number;

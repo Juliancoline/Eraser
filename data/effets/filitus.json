@@ -382,7 +382,7 @@
     ]
   },
   "filitus-vu-de-silence": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "b07baa76",
     "mots_cles": [],
     "question": "Interprétation retenue : le sacrifice d'un de vos pions (pas un Empereur) est le prix du sort ; puis un pion ou Empereur au choix, allié ou adverse, gagne +3 PV (un gain, qui dépasse ses PV de départ, pas un soin). Est-ce bien cela ?",
@@ -412,7 +412,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Julian, 17/12/2026 : interprétation confirmée (A3)."
   },
   "filitus-hospice-de-filitus": {
     "statut": "a_relire",

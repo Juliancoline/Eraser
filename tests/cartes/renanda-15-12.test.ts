@@ -75,7 +75,7 @@ describe('Renanda : cartes du 15/12/2026', () => {
     expect(e.pieges.map((g) => `${g.x},${g.y},${g.type},${g.proprietaire}`).sort()).toEqual(['1,1,bombe,0', '4,4,bombe,0', '6,7,bombe,0']);
   });
 
-  it('renanda-homme-de-science (Homme de science) : chaque fois qu\'un pion adverse déclenche un piège Bombe, quel que soit son poseur, piochez 1 carte', () => {
+  it('renanda-homme-de-science (Homme de science) : chaque fois qu\'un pion adverse déclenche un de vos pièges Bombe, piochez 1 carte', () => {
     const depart = positionVide('combat');
     const savant = poser(depart, 'renanda-homme-de-science', 0, 0, 0);
     expect(savant).toMatchObject({ atk: 2, pv: 2 });
@@ -92,11 +92,12 @@ describe('Renanda : cartes du 15/12/2026', () => {
     expect(pion(e, marcheur.uid)!.pv).toBe(7);
     expect(e.joueurs[0].main.length).toBe(main + 1);
 
-    // Piège posé par l'adversaire lui-même : 1 carte aussi.
+    // Piège posé par l'adversaire lui-même : rien (réponse de Julian du 17/12/2026 : « uniquement vos pièges »).
     e = structuredClone(depart);
     pieger(e, 1, { x: 3, y: 5 });
     e = marche(e);
-    expect(e.joueurs[0].main.length).toBe(main + 1);
+    expect(pion(e, marcheur.uid)!.pv).toBe(7);
+    expect(e.joueurs[0].main.length).toBe(main);
 
     // Un autre piège que la Bombe (Baril) : rien.
     e = structuredClone(depart);
@@ -133,20 +134,24 @@ describe('Renanda : cartes du 15/12/2026', () => {
     expect([q, nash, humain, autre, adverse].map((x) => pion(e, x.uid)!.atk)).toEqual([4, 1, 3, 2, 2]);
   });
 
-  it('renanda-oracle-mecanique (Oracle mécanique) : Voyance, Bouclier ; actif, téléporte un pion ou Empereur sur la case qu\'il occupait avant son dernier déplacement', () => {
+  it('renanda-oracle-mecanique (Filia Arfirus) : Voyance, Bouclier ; actif, téléporte un pion ou Empereur sur la case qu\'il occupait au début du dernier tour de son joueur', () => {
     let e = positionVide('combat');
     const oracle = poser(e, 'renanda-oracle-mecanique', 0, 0, 1);
     expect(oracle).toMatchObject({ atk: 5, pv: 3 });
     expect(oracle.motsCles).toEqual(expect.arrayContaining(['Voyance', 'Bouclier']));
     const coureur = poser(e, TEMOIN, 1, 3, 6);
     const empereur = poser(e, 'empereur', 1, 5, 6, 'faux');
+    // Début du tour du joueur 1 : chacun de ses pions note sa case.
+    for (const q of [coureur, empereur]) q.caseDebutTour = { x: q.x, y: q.y };
     e.joueurActif = 1;
     e = jouer(e, { type: 'deplacer', joueur: 1, pion: coureur.uid, vers: { x: 3, y: 4 } });
     e = jouer(e, { type: 'deplacer', joueur: 1, pion: empereur.uid, vers: { x: 5, y: 5 } });
+    // Puis un déplacement forcé : la case de départ du tour compte, pas celle d'avant le dernier déplacement.
+    Object.assign(pion(e, coureur.uid)!, { x: 2, y: 4 });
     e.joueurActif = 0;
     e.phase = 'actifs';
 
-    // Le pion revient sur sa case d'avant.
+    // Le pion revient sur sa case du début de son tour.
     let r = jouer(e, { type: 'activer', joueur: 0, source: oracle.uid });
     r = choisir(r, option(r, { pion: coureur.uid }));
     expect(cle(pion(r, coureur.uid)!)).toBe('3,6');
@@ -154,12 +159,17 @@ describe('Renanda : cartes du 15/12/2026', () => {
     r = jouer(e, { type: 'activer', joueur: 0, source: oracle.uid });
     r = choisir(r, option(r, { pion: empereur.uid }));
     expect(cle(pion(r, empereur.uid)!)).toBe('5,6');
-    // Sa case d'avant est occupée : il ne bouge pas.
+    // Sa case du début du tour est occupée : il ne bouge pas.
     const bloqueur = poser(e, TEMOIN, 0, 3, 6);
     r = jouer(e, { type: 'activer', joueur: 0, source: oracle.uid });
     r = choisir(r, option(r, { pion: coureur.uid }));
-    expect(cle(pion(r, coureur.uid)!)).toBe('3,4');
+    expect(cle(pion(r, coureur.uid)!)).toBe('2,4');
     expect(cle(pion(r, bloqueur.uid)!)).toBe('3,6');
+    // Un pion arrivé depuis le début du tour de son joueur n'a pas de case de départ : il ne bouge pas.
+    const nouveau = poser(e, TEMOIN, 1, 6, 5);
+    r = jouer(e, { type: 'activer', joueur: 0, source: oracle.uid });
+    r = choisir(r, option(r, { pion: nouveau.uid }));
+    expect(cle(pion(r, nouveau.uid)!)).toBe('6,5');
   });
 
   it('renanda-prototype-n-14 (Prototype n°14) : 1 charge à la fin de chacun de vos tours ; actif, 1 dégât par charge à un pion adverse adjacent, puis il est sacrifié', () => {
@@ -185,7 +195,7 @@ describe('Renanda : cartes du 15/12/2026', () => {
     expect(pion(e, proto.uid)).toBeUndefined();
   });
 
-  it('renanda-tamponneuse (Tamponneuse) : Vol, Rapide, Bouclier ; actif, repousse de 2 cases tous les pions adjacents, des deux camps', () => {
+  it('renanda-tamponneuse (Tentacules du Kraken) : Vol, Rapide, Bouclier ; actif, repousse de 2 cases tous les pions et Empereurs adjacents, des deux camps', () => {
     let e = positionVide('actifs');
     const tamp = poser(e, 'renanda-tamponneuse', 0, 3, 3);
     expect(tamp).toMatchObject({ atk: 1, pv: 1 });
@@ -203,7 +213,7 @@ describe('Renanda : cartes du 15/12/2026', () => {
     expect(pion(e, droite.uid)).toMatchObject({ x: 5, y: 3, pv: 9 }); // 1 case manquante : 1 dégât
     expect(pion(e, mur.uid)!.pv).toBe(10); // 1 - 1 : rien derrière
     expect(cle(pion(e, diag.uid)!)).toBe('4,4');
-    expect(cle(pion(e, empereur.uid)!)).toBe('3,2'); // pas les Empereurs
+    expect(cle(pion(e, empereur.uid)!)).toBe('3,0'); // les Empereurs aussi (réponse de Julian du 17/12/2026)
   });
 
   it('renanda-vizius-dieu-serpent (Vizius - Dieu Serpent) : Double attaque, Hâte ; après avoir attaqué, repousse sa cible de 3 cases puis avance de 3 cases vers elle', () => {

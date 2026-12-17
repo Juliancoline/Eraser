@@ -12,6 +12,8 @@ Le thème K regroupe les traductions déjà réglées ou devenues sans objet. Je
 
 ## A. Qui peut être visé (allié, adverse, Empereur)
 
+> **Répondu par Julian le 17/12/2026, reporté.** A5 : Filia Arfirus téléporte sur la case du pion au début du tour de son joueur. A8 : Tentacules du Kraken repousse aussi les Empereurs. A9 : les pions posés après Désespoir restent, pas les Empereurs. A10 : Homme de science, seulement vos pièges. A11 : parfait. A12 : Démolition vise aussi les pions bâtiments. Les autres lectures sont confirmées (A6 : allié seulement). Les textes de Filia Arfirus, Tentacules du Kraken, Homme de science et Démolition sont mis à jour. G11 (Filia Arfirus) est réglé du même coup ; C11 (Inversement) et H4 (Framansia) restent ouverts.
+
 **Règle générale proposée.** Une carte qui ne précise pas le camp vise un allié comme un adversaire. « Pion » exclut les Empereurs (vous l'avez déjà tranché le 10/12). Camouflage et Ciel cendré protègent des sorts et actifs adverses.
 
 | N° | Carte | Ce que fait le moteur |
@@ -130,7 +132,7 @@ Le thème K regroupe les traductions déjà réglées ou devenues sans objet. Je
 | G8 | Arquebusier de la Baie | Attaquer, se déplacer d'une case, attaquer de nouveau : oui. Le pas d'une case se fait une fois par tour. |
 | G9 | Ymrid | +15 ATK et +15 PV une seule fois, en entrant sur la dernière rangée (la 9e depuis le plateau de 9 rangées), même par un déplacement forcé. |
 | G10 | Marionnettes de chair | Un de vos pions qui bute sur un pion (allié, ou adverse non Ancré) échange sa place avec lui, puis continue s'il lui reste des cases. Le pion échangé recule sans dégâts. |
-| G11 | Filia Arfirus | La case d'avant le dernier changement de case (déplacement, poussée, échange, téléportation), si elle est libre ; sinon rien. |
+| G11 | Filia Arfirus | *Réglé par A5 : la case du début du dernier tour de son joueur.* |
 
 ## H. Comptes, X et ressources
 
