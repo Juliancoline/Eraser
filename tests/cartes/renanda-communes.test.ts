@@ -421,11 +421,31 @@ describe('Renanda : cartes communes', () => {
     const avant = e;
     e = jouer(e, { type: 'activer', joueur: 0, source: treuil.uid });
     expect(e.decision!.options).toHaveLength(2); // vers votre camp ou vers le camp adverse
-    e = choisir(e, option(e, { choix: 'Vers le camp adverse' }));
+    e = choisir(e, option(e, { choix: 'Repousser (vers le camp adverse)' }));
     expect(pion(e, cible.uid)).toMatchObject({ x: 2, y: 6 });
     e = jouer(avant, { type: 'activer', joueur: 0, source: treuil.uid });
-    e = choisir(e, option(e, { choix: 'Vers votre camp' }));
+    e = choisir(e, option(e, { choix: 'Attirer (vers votre camp)' }));
     expect(pion(e, cible.uid)).toMatchObject({ x: 2, y: 2 });
+    // Attirer n'inflige pas de dégâts de poussée bloquée (audit du 16/12/2026) : collé à un pion, la cible ne subit rien,
+    // et le Siphon des abysses ne la blesse pas.
+    let f = positionVide('actifs');
+    const treuil2 = poserBatiment(f, 'renanda-treuil-du-port', 0, 2);
+    const siphon = poser(f, 'renanda-archiviste-chrono', 0, 2, 3);
+    const attiree = poser(f, TEMOIN, 1, 2, 4);
+    f = jouer(f, { type: 'activer', joueur: 0, source: treuil2.uid });
+    f = choisir(f, option(f, { pion: attiree.uid })); // deux pions dans la colonne : on choisit la cible
+    f = choisir(f, option(f, { choix: 'Attirer (vers votre camp)' }));
+    expect(pion(f, attiree.uid)).toMatchObject({ x: 2, y: 4, pv: 2 });
+    expect(pion(f, siphon.uid)!.pv).toBe(8);
+    // Repoussée contre un pion, elle subit la poussée bloquée comme avant.
+    let g = positionVide('actifs');
+    const treuil3 = poserBatiment(g, 'renanda-treuil-du-port', 0, 2);
+    const poussee = poser(g, TEMOIN, 1, 2, 4);
+    poser(g, TEMOIN, 1, 2, 5);
+    g = jouer(g, { type: 'activer', joueur: 0, source: treuil3.uid });
+    g = choisir(g, option(g, { pion: poussee.uid }));
+    g = choisir(g, option(g, { choix: 'Repousser (vers le camp adverse)' }));
+    expect(pion(g, poussee.uid)).toBeUndefined(); // 2 cases manquantes : 2 dégâts, un TEMOIN à 2 PV meurt
   });
 
   it('renanda-batterie-cotiere (Bateau pirate) : production 1 / 2 / 3 faveurs Renanda ; actif, 1 dégât au premier pion adverse de sa colonne', () => {

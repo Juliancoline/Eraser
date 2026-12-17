@@ -1,5 +1,5 @@
 {
-  "_lisezmoi": "Dix decks de départ, offerts aux joueurs (un au choix à la création du compte). Refaits le 16/12/2026 à la demande de Julian (dix decks, un thème chacun, 8 à 15 bâtiments selon le deck, la même composition pour tous puisqu'ils sont offerts) : chacun de 40 cartes, 26 communes, 10 rares et 4 épiques, rangés dans l'ordre de Julian (le n° 8 est un choix de Claude). Chaque deck : id (les six anciens sont gardés pour les thèmes proches, les comptes s'y réfèrent), nom, divinité (dos des cartes), Empereur (une carte de data/cartes/empereurs.json), archétype, description, plan de jeu, et ses cartes (id du modèle, nombre d'exemplaires). Julian les ajuste dans l'atelier (onglet « Decks de départ ») ; Claude reporte ses changements ici avec outils/atelier/appliquer.ts --decks. Vérifiés par tests/deck-par-joueur.test.ts.",
+  "_lisezmoi": "Onze decks de départ (le onzième ajouté le 16/12/2026 au soir, revus le 17/12/2026), offerts aux joueurs (un au choix à la création du compte). Refaits le 16/12/2026 à la demande de Julian (dix decks, un thème chacun, 8 à 15 bâtiments selon le deck, la même composition pour tous puisqu'ils sont offerts) : chacun de 40 cartes, 26 communes, 10 rares et 4 épiques, rangés dans l'ordre de Julian (le n° 8 est un choix de Claude). Chaque deck : id (les six anciens sont gardés pour les thèmes proches, les comptes s'y réfèrent), nom, divinité (dos des cartes), Empereur (une carte de data/cartes/empereurs.json), archétype, description, plan de jeu, et ses cartes (id du modèle, nombre d'exemplaires). Julian les ajuste dans l'atelier (onglet « Decks de départ ») ; Claude reporte ses changements ici avec outils/atelier/appliquer.ts --decks. Vérifiés par tests/deck-par-joueur.test.ts.",
   "empereurs_par_defaut": {
     "_note": "Empereur d'un deck qui n'en nomme pas (parties et decks d'avant les Empereurs-cartes ou d'avant le retrait de l'Empereur témoin) : celui du premier deck de départ de sa divinité au 15/12/2026, figé pour que ces parties se rejouent à l'identique.",
     "khim_tay": "empereur-dirakas-reine-des-chuchotements-mere-des-araignees",
@@ -14,7 +14,7 @@
       "divinite": "hera",
       "empereur": "empereur-hera",
       "archetype": "Souffrance · agressif",
-      "description": "Héra pioche chaque fois qu'elle souffre : l'Autel du sacrifice, Amélia Rasdera, Tortionnaire et Baiser d'Héra la blessent exprès, Scarification double la pioche, et la Sangsue Géante ne coûte plus rien quand un de vos Empereurs a saigné ce tour. Des pions bon marché, Lune rouge et le Prêcheur de Za'lelelele pour frapper fort et tôt.",
+      "description": "Héra pioche chaque fois qu'elle souffre : l'Autel du sacrifice, Amélia Rasdera, Tortionnaire et Baiser d'Héra la blessent exprès, Scarification double la pioche, et la Sangsue Géante ne coûte plus rien quand un de vos Empereurs a saigné depuis votre dernier tour (même pendant le tour adverse). Des pions bon marché, Lune rouge et le Prêcheur de Za'lelelele pour frapper fort et tôt.",
       "plan": "Poser l'Autel du sacrifice et Pluie de Sang dès le premier tour ; blesser Héra un peu chaque tour (Autel, Tortionnaire, Amélia, Baiser d'Héra) pour piocher et payer les Sangsues Géantes à 0 ; foncer avec les Zal'Dry corrompus, les Kysös et les Sangsues ; Zajaex'us sacrifie le Faux-Empereur, ce qui rend les Kysös énormes ; finir avec Saignée, Fléau des rois et Lune rouge, qui donne +1 ATK, +1 PV et +1 déplacement à tous vos pions. Surveiller les PV d'Héra : Bandages la soigne et pioche.",
       "cartes": [
         { "id": "hera-autel-du-sacrifice", "n": 3 },
@@ -44,8 +44,8 @@
       "divinite": "khim_tay",
       "empereur": "empereur-dirakas-reine-des-chuchotements-mere-des-araignees",
       "archetype": "Araignées · agressif",
-      "description": "Un essaim de jetons Araignée, Rapides grâce à Dirakäs, qui couvre le plateau dès les premiers tours : Toile, Couvée, Le passage d'Ornuk, les Chevaucheurs d'araignée et la Mère pondeuse les font naître, Tiseuse de toile les fait voler, Lila et l'École de Guerre les rendent dangereux.",
-      "plan": "Poser Le passage d'Ornuk et la Bibliothèque interdite ; jouer Toile et les Chevaucheurs d'araignée dès le premier tour, puis déployer les Araignées du Val'Helm au milieu de l'essaim ; avancer vite, les Araignées sont Rapides et ne comptent pas dans les 3 déplacements ; Tiseuse de toile fait passer l'essaim par-dessus les défenses, Lila et Mère pondeuse le renforcent ; Zarenror'Rith et Anemos vont chercher les Empereurs.",
+      "description": "Un essaim de jetons Araignée, Rapides grâce à Dirakäs, qui couvre le plateau dès les premiers tours : Toile, Couvée, Le passage d'Ornuk, les Chevaucheurs d'araignée, les Mages de la Mort et la Mère pondeuse les font naître ; la Tiseuse de toile leur donne Double attaque, le Mage de la Mort Hâte, Lila et l'École de Guerre les rendent dangereux. Dirakäs vole au-dessus de la mêlée.",
+      "plan": "Poser Le passage d'Ornuk et la Bibliothèque interdite ; jouer Toile et les Chevaucheurs d'araignée dès le premier tour, puis déployer les Araignées du Val'Helm au milieu de l'essaim ; avancer vite, les Araignées sont Rapides (4 H V) et ne comptent pas dans les 3 déplacements ; la Tiseuse de toile fait attaquer chaque Araignée deux fois, Pris dans la toile les lance de 2 cases plus loin, Lila et la Mère pondeuse les renforcent ; Zarenror'Rith et Anemos vont chercher les Empereurs.",
       "cartes": [
         { "id": "khim-tay-nid-d-araignees", "n": 3 },
         { "id": "khim-tay-bibliotheque-interdite", "n": 2 },
@@ -77,8 +77,8 @@
       "divinite": "renanda",
       "empereur": "empereur-renanda-reine-des-profondeurs",
       "archetype": "Déplacements et pièges · milieu de partie",
-      "description": "Repousser, attirer et piéger : le Kraken et les Pirates de la Baie déplacent l'adversaire, les Sirènes l'attirent, les pièges Bombe de Poi, d'Errol et des Sans Honneur l'attendent, et le Gouffre de la mer écrase tout pion poussé contre lui. Renanda repousse ou attire elle-même sa cible.",
-      "plan": "Poser Poi et le Kraken, semer des pièges Bombe (Champ de mines, Errol, Sans Honneur) au milieu du plateau ; repousser les pions adverses dans les pièges ou contre vos pions (poussée bloquée) avec les Pirates, les Propulseurs et Jet de vapeur ; les Hommes de science piochent à chaque explosion ; poser le Gouffre de la mer et y précipiter les pions adverses ; Vizius et Ödos ouvrent la route vers les Empereurs, et Abordage lance tous les pions vers eux en un tour.",
+      "description": "Repousser, attirer et piéger : la Mer des naufragés et les Pirates de la Baie déplacent l'adversaire, les Sirènes de Nash le retiennent, les pièges Bombe d'Errol, des Sans Honneur et du Champ de mines l'attendent (même sur sa zone de déploiement : un pion qui y arrive saute aussitôt), et le Siphon des abysses écrase tout pion ou Empereur repoussé contre lui. Renanda repousse ou attire elle-même sa cible.",
+      "plan": "Poser Poi et les Mers des naufragés, semer des pièges Bombe (Champ de mines, Errol, Sans Honneur) au milieu du plateau et sur la zone de déploiement adverse ; repousser les pions adverses dans les pièges ou contre vos pions (poussée bloquée) avec les Pirates, les Propulseurs et Jet de vapeur ; les Hommes de science piochent à chaque explosion ; poser le Siphon des abysses et y repousser les pions adverses (attirer ne les blesse pas : il faut repousser) ; Vizius et Ödos ouvrent la route vers les Empereurs, et Abordage lance tous les pions vers eux en un tour.",
       "cartes": [
         { "id": "renanda-treuil-du-port", "n": 3 },
         { "id": "renanda-arsenal-du-port", "n": 2 },
@@ -176,8 +176,8 @@
       "divinite": "khim_tay",
       "empereur": "empereur-khim-tay",
       "archetype": "Cimetière et Tombes · milieu de partie",
-      "description": "Le cimetière comme seconde main : les Fossoyeurs le remplissent, Nécromancie, la Crypte de la Cité Éternelle et Saa Vie en font revenir les pions, et les jetons Tombe (Pâturage éternel, Bourreau, Funérailles, Meaver'Sal) rappellent un pion sur leur case. Khim Tay soigne ses pions blessés en les frappant.",
-      "plan": "Poser Pâturage éternel, la Cité des exilés et le Marché ambulant (des PO), puis Belleville, qui va chercher les bâtiments ; échanger les mauvaises cartes (Cité des exilés, Oracle de l'Empire) et remplir le cimetière (Fossoyeurs) ; semer des jetons Tombe (des pions bâtiments, sur vos 4 premières rangées), qui ramènent un pion Khim Tay aléatoire du cimetière au début de votre tour ; les Tireurs réanimés grandissent avec les Tombes ; Saa Vie coûte presque rien quand le cimetière est plein, Huacoàlt en tire sa taille.",
+      "description": "Le cimetière comme seconde main : les Fossoyeurs le remplissent, Nécromancie le vide, la Crypte de la Cité Éternelle et Saa Vie en ressuscitent les pions, et les jetons Tombe (Pâturage éternel, Bourreau, Funérailles) en rappellent un sur leur case. Un Spectre du Väal ressuscité revient avec +5 ATK et +5 PV ; un pion ressuscité est exilé à sa mort. Khim Tay a Voyance, et +5 ATK et +5 déplacement quand votre deck est vide.",
+      "plan": "Poser Pâturage éternel, la Cité des exilés et le Marché ambulant (des PO), puis Belleville, qui va chercher les bâtiments ; remplir le cimetière (Fossoyeurs, Cité des exilés) et y jeter les Spectres du Väal ; semer des jetons Tombe (des pions bâtiments, sur vos premières rangées), qui ressuscitent un pion Khim Tay aléatoire du cimetière au début de votre tour : un Spectre devient un 6/6 volant ; tenir la ligne avec Amon Akar, Sirius Brimstone et les Voiles noires, derrière lesquelles les Bourreaux et Tueurs à gages tirent avec +2 dégâts ; Saa Vie coûte presque rien quand le cimetière est plein, Huacoàlt en tire sa taille ; deck vide, Khim Tay part lui-même à l'attaque.",
       "cartes": [
         { "id": "khim-tay-ossuaire", "n": 3 },
         { "id": "khim-tay-comptoir-des-augures", "n": 2 },
@@ -186,22 +186,22 @@
         { "id": "khim-tay-pantheon-des-cendres", "n": 1 },
         { "id": "khim-tay-inquisiteur", "n": 3 },
         { "id": "khim-tay-chroniqueur", "n": 2 },
-        { "id": "khim-tay-oracle-de-l-empire", "n": 2 },
         { "id": "khim-tay-archer", "n": 2 },
         { "id": "khim-tay-guerrier", "n": 3 },
         { "id": "khim-tay-mur", "n": 2 },
-        { "id": "khim-tay-exhumation", "n": 3 },
+        { "id": "khim-tay-exhumation", "n": 2 },
         { "id": "khim-tay-presage", "n": 2 },
-        { "id": "khim-tay-soldat-reanime", "n": 2 },
         { "id": "khim-tay-fossoyeur-du-val-naar", "n": 2 },
         { "id": "filitus-resurrection", "n": 2 },
-        { "id": "khim-tay-chevalier-des-ombres", "n": 1 },
+        { "id": "khim-tay-chevalier-des-ombres", "n": 2 },
         { "id": "khim-tay-grand-tribut", "n": 1 },
         { "id": "khim-tay-saa-vie", "n": 1 },
         { "id": "khim-tay-meaver-sal", "n": 1 },
         { "id": "hera-amalgame-des-damnes", "n": 1 },
         { "id": "universelles-marche-aux-armes", "n": 1 },
-        { "id": "filitus-maison-des-batisseurs", "n": 1 }
+        { "id": "filitus-maison-des-batisseurs", "n": 1 },
+        { "id": "khim-tay-spectre-du-vaal", "n": 3 },
+        { "id": "khim-tay-colosse-de-l-oracle", "n": 1 }
       ]
     },
     {
@@ -244,7 +244,7 @@
       "empereur": "empereur-mazmur-la-paix-et-la-guerre",
       "archetype": "Forteresse et artillerie · contrôle",
       "description": "Une forteresse de bâtiments solides (Forteresse, Remparts de la cité) derrière laquelle tirent les engins de siège : Canons de guerre, Canons (Explosif), Catapultes, Trébuchets, Canons supérieurs et Béliers. Hodora et L'Humanité avancent la zone de déploiement, Longue vue allonge tous les tirs. Filitus et Renanda, avec Mazmur pour les faveurs.",
-      "plan": "Poser beaucoup de bâtiments : les Remparts de la cité (+2 ATK aux engins de siège de leur colonne), la Caserne, le Kraken et le Bateau pirate, puis la Forteresse qui les rend Blindés ; abriter les tireurs derrière les Remparts ; détruire les bâtiments adverses avec Trébuchet, Bélier et Dynamite ; Hodora et L'Humanité rapprochent les canons, Ödos pousse l'adversaire, Longue vue fait tirer toute la batterie de loin.",
+      "plan": "Poser beaucoup de bâtiments : les Remparts de la cité (+2 ATK aux engins de siège de leur colonne), la Caserne, la Mer des naufragés et le Bateau pirate, puis la Forteresse qui les rend Blindés ; abriter les tireurs derrière les Remparts et les Portes vertes ; détruire les bâtiments adverses avec Trébuchet, Bélier et Dynamite ; Hodora (3e rangée pour vos pions) et L'Humanité rapprochent les canons, Ödos pousse l'adversaire, Longue vue fait tirer toute la batterie de loin.",
       "cartes": [
         { "id": "filitus-remparts-de-la-cite", "n": 3 },
         { "id": "universelles-caserne", "n": 2 },
@@ -277,8 +277,8 @@
       "divinite": "hera",
       "empereur": "empereur-hastur-la-perpetuation-l-extinction",
       "archetype": "Infection · agressif",
-      "description": "Le plateau se couvre de cases infectées (Champ pestiféré, Pandémie, Répandeurs de peste, Porteur d'Hépo, Umburz, et Hastur à chaque pas) qui blessent et empêchent les soins de l'adversaire, quand vos Corrompus y passent sans mal : Maladie vivante y grandit, Le fléau en tire sa taille, l'Assassin rouge s'y déploie.",
-      "plan": "Poser le Champ pestiféré et la Fosse aux cadavres ; infecter le milieu du plateau dès les premiers tours (Pandémie, Répandeur de peste) ; avancer les Corrompus, qui ne souffrent pas de l'infection ; Maladie vivante et Le fléau grandissent avec elle, l'Assassin rouge surgit sur une case infectée ; Prêtre Rouge infecte la case de ses victimes ; Lisvall'Ba et la Cité de Sang finissent la partie.",
+      "description": "Le plateau se couvre de cases infectées (Champ pestiféré, Pandémie, Répandeurs de peste, Porteur d'Hépo, Umburz, et Hastur à chaque pas) qui blessent et empêchent les soins de l'adversaire, de plus en plus fort à chaque tour qu'un pion y reste, quand vos Corrompus y passent sans mal : Maladie vivante y grandit, Le fléau en tire sa taille, l'Assassin rouge s'y déploie. Lune rouge donne +1 ATK, +1 PV et +1 déplacement à tous vos pions.",
+      "plan": "Poser le Champ pestiféré et la Fosse aux cadavres ; infecter le milieu du plateau dès les premiers tours (Pandémie, Répandeur de peste) : une case occupée ne s'infecte pas, il faut infecter devant l'adversaire ; avancer les Corrompus, qui ne souffrent pas de l'infection ; Maladie vivante et Le fléau grandissent avec elle, l'Assassin rouge surgit sur une case infectée ; Prêtre Rouge et Saignée infectent la case de leurs victimes ; Lune rouge et la Cité de Sang finissent la partie.",
       "cartes": [
         { "id": "hera-champ-pestifere", "n": 3 },
         { "id": "hera-fosse-aux-cadavres", "n": 2 },
@@ -289,28 +289,27 @@
         { "id": "hera-arpenteur-de-la-fange", "n": 3 },
         { "id": "hera-mage-de-sang", "n": 3 },
         { "id": "hera-fievre", "n": 3 },
-        { "id": "hera-saignee", "n": 2 },
-        { "id": "hera-rite-de-vigueur", "n": 1 },
+        { "id": "hera-saignee", "n": 3 },
         { "id": "hera-assassin-rouge", "n": 2 },
         { "id": "hera-porteur-d-hepo", "n": 2 },
         { "id": "hera-enfant-de-la-fange", "n": 2 },
         { "id": "hera-molosse-pestilent", "n": 1 },
         { "id": "hera-fleau-des-rois", "n": 1 },
         { "id": "hera-elu-d-hera", "n": 1 },
-        { "id": "hera-lisvall-ba-la-peste-vivante", "n": 1 },
         { "id": "hera-zajaex-us", "n": 1 },
         { "id": "universelles-marche-aux-armes", "n": 1 },
-        { "id": "hera-chevalier", "n": 2 }
+        { "id": "hera-chevalier", "n": 2 },
+        { "id": "hera-cathedrale-d-hera", "n": 1 }
       ]
     },
     {
       "id": "depart-renanda-automates",
       "nom": "L'Atelier Desäng",
       "divinite": "renanda",
-      "empereur": "empereur-saalafaiil-la-chance-et-le-controle",
-      "archetype": "Automates et bombes · combo",
-      "description": "Des Nash Mur, créatures de l'Océan Nash, qu'on gonfle d'un coup : l'Océan Nash et Qhaaris - L'harmonie leur donnent de l'ATK pour toute la partie, les Danseuses mécaniques frappent et repartent (Hâte), les Sirènes de Nash attirent leurs cibles, les Ailerons du Léviathan et les Échos des abysses frappent au bon moment, et la Baie des confédérés rejoue les actifs. Saälafaiïl échange sa place avec un allié pour s'abriter ou frapper.",
-      "plan": "Poser l'Océan Nash et Poi ; garder les Nash Mur hors de portée tant qu'ils sont petits, en semant des Bombes (Champ de mines) et en repoussant l'adversaire (Tentacules du Kraken, Jet de vapeur) ; gonfler tous les Nash Mur d'un coup (Océan Nash, Qhaaris, Baie des confédérés), puis les lancer sur un Empereur en un seul tour, Danseuses et Zam Man en tête ; Rouage sacré double un sort décisif, Abordage lance tous vos pions d'un coup (+3 déplacement).",
+      "empereur": "empereur-rakrygma-le-pouvoir-et-l-impuissance",
+      "archetype": "Nash Mur et assassins · combo",
+      "description": "Des Nash Mur, créatures de l'Océan Nash, qu'on gonfle d'un coup : Rakrygma leur donne +1 ATK et +1 PV (et aux Humains : Moine Maïk, Leopold, Meerymah), l'Océan Nash et Qhaaris - L'harmonie leur donnent de l'ATK pour toute la partie. Les Assassins Nash (Enragés) se posent à côté de vos pions, les Danseuses mécaniques frappent et repartent (Hâte), les Sirènes de Nash retiennent leurs cibles, les Ailerons du Léviathan explosent au bon moment, et la Baie des confédérés rejoue les actifs.",
+      "plan": "Poser l'Océan Nash et Poi ; garder les Nash Mur hors de portée tant qu'ils sont petits, en semant des Bombes (Champ de mines) et en repoussant l'adversaire (Jet de vapeur) ; avancer les Méduses et les Moines Maïk, puis poser les Assassins Nash à côté d'eux, au contact des pions adverses ; gonfler tous les Nash Mur d'un coup (Océan Nash, Qhaaris, Baie des confédérés), puis les lancer sur un Empereur en un seul tour, Danseuses et Zam Man en tête ; Rouage sacré double un sort décisif, Abordage lance tous vos pions d'un coup (+3 déplacement).",
       "cartes": [
         { "id": "renanda-baie-des-epices", "n": 3 },
         { "id": "renanda-arsenal-du-port", "n": 2 },
@@ -319,9 +318,8 @@
         { "id": "renanda-salle-des-machines", "n": 2 },
         { "id": "renanda-mecanicienne-de-bord", "n": 3 },
         { "id": "renanda-danseuse-mecanique", "n": 3 },
-        { "id": "renanda-bombe-vivante", "n": 3 },
+        { "id": "renanda-bombe-vivante", "n": 2 },
         { "id": "renanda-ingenieur-en-chef", "n": 2 },
-        { "id": "renanda-prototype-n-14", "n": 2 },
         { "id": "renanda-tamponneuse", "n": 1 },
         { "id": "renanda-oracle-mecanique", "n": 1 },
         { "id": "renanda-grappin", "n": 2 },
@@ -329,12 +327,13 @@
         { "id": "renanda-jet-de-vapeur", "n": 1 },
         { "id": "renanda-grenouille-mecanique", "n": 2 },
         { "id": "renanda-surchauffe", "n": 1 },
-        { "id": "renanda-belier-a-vapeur", "n": 2 },
         { "id": "renanda-rouage-sacre", "n": 1 },
         { "id": "renanda-meerymah-tueuse-de-dieu", "n": 1 },
         { "id": "renanda-ecureuil-mecanique", "n": 1 },
         { "id": "renanda-champ-de-mines", "n": 1 },
-        { "id": "renanda-abordage-2", "n": 1 }
+        { "id": "renanda-abordage-2", "n": 1 },
+        { "id": "hera-traqueur-de-la-meute", "n": 2 },
+        { "id": "renanda-assassin-hesh-lir", "n": 3 }
       ]
     },
     {
@@ -343,8 +342,8 @@
       "divinite": "filitus",
       "empereur": "empereur-eraserias-createur-de-monde",
       "archetype": "Gain de PV · contrôle",
-      "description": "Eraserias ne bouge pas, n'attaque pas et n'a pas de Faux-Empereur, mais tout le deck la fait grandir : Filitu'Hoi (+2 PV à chaque tour), Honneur, les Mages de la terre et L'épée Vie ; les sorts Bouclier la protègent. À 20 PV, elle inflige 100 dégâts à tous les autres pions et aux Empereurs adverses. Les soins ne la font pas dépasser ses PV : il faut des gains de PV.",
-      "plan": "Poser Honneur, Staria et les Écoles de Guerre (les PO de Filitu'Hoi), puis Filitu'Hoi au plus tôt : L'ère de Filitus et Belleville vont le chercher, la Forteresse protège les bâtiments ; entourer Eraserias de Mages de la terre (+2 PV chacun, à chaque tour), de Gardes du corps qui prennent ses coups, de Racines vivantes et de la Muraille ; tenir le centre avec les Soldats Haut-Homme, les Paladins de lumière et Rodrygue IV, ralentir l'adversaire avec Veille sacrée et Trêve ; les soins (Paladins, Grâce collective, cases fleuries de la Vallée et d'Iflöris) font grandir Colette du bois et piocher Tehual ; les sorts Bouclier gardent Eraserias, L'épée Vie donne les derniers PV.",
+      "description": "Eraserias ne bouge pas, n'attaque pas et n'a pas de Faux-Empereur, mais tout le deck la fait grandir : Filitu'Hoi (+2 PV à chaque tour), Honneur, les Mages de la terre et L'épée Vie ; les sorts Bouclier la protègent. Au tour 15, elle se réveille en Eraserias - Destructeur de planète : elle vole, a Explosif et une ATK égale à ses PV. Les soins ne la font pas dépasser ses PV : il faut des gains de PV.",
+      "plan": "Poser Honneur, Staria et les Écoles de Guerre (les PO de Filitu'Hoi), puis Filitu'Hoi au plus tôt : L'ère de Filitus et Belleville vont le chercher, la Forteresse protège les bâtiments ; entourer Eraserias de Mages de la terre (+2 PV chacun, à chaque tour), de Gardes du corps qui prennent ses coups, de Racines vivantes et de la Muraille ; tenir le centre avec les Soldats Haut-Homme, les Paladins de lumière et Rodrygue IV, ralentir l'adversaire avec Veille sacrée et Trêve ; les soins (Paladins, Grâce collective, cases fleuries de la Vallée et d'Iflöris) font grandir Colette du bois et piocher Tehual ; les sorts Bouclier gardent Eraserias jusqu'au tour 15, L'épée Vie donne les derniers PV ; réveillée, elle vole droit sur un Empereur adverse et l'écrase de toute sa masse.",
       "cartes": [
         { "id": "filitus-forge-sacree", "n": 3 },
         { "id": "filitus-jardin-du-cloitre", "n": 2 },

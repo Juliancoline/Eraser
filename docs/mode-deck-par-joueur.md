@@ -44,23 +44,72 @@ Un onzième deck, L'Aube d'Eraserias, s'y ajoute le soir même (voir « Le onzi�
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | La Couronne d'épines (`depart-hera-souffrance`) | Héra - la Jouissance et la Souffrance | Souffrance · agressif | 20 / 10 / 10 | Lune rouge, Zajaex'us, Mirenred - l'Opportunité, Rosariel - l'enfant maudit | Portail de Morgul ×2, Amélia Rasdera ×2, Baiser d'Héra ×2, Scarification ×2, Fléau des rois ×2 |
 | 2 | La Toile de Khim Tay (`depart-khim-tay`) | Dirakäs - Mère des Araignées | Araignées · agressif | 21 / 10 / 9 | Lila - l'enfant perdue, Anemos, Zarenror'Rith, Œil de Khim Tay | Muraille noire, Tiseuse de toile ×2, Mère pondeuse ×2, Couvée ×2, Kal'Go, Loup Le Baud, Pris dans la toile (ex-Interdit) |
-| 3 | Les Pirates de la Baie (`depart-renanda`) | Renanda - Reine des Profondeurs | Déplacements et pièges · milieu de partie | 21 / 10 / 9 | Gouffre de la mer, Vizius - Dieu Serpent, Ödos - Père des titans, Abordage | Port des aventuriers, Baie des confédérés, Champ de mines ×2, Errol ×2, Homme de fer ×2, Surchauffe, Inversement |
+| 3 | Les Pirates de la Baie (`depart-renanda`) | Renanda - Reine des Profondeurs | Déplacements et pièges · milieu de partie | 21 / 10 / 9 | Siphon des abysses, Vizius - Dieu Serpent, Ödos - Père des titans, Abordage | Port des aventuriers, Baie des confédérés, Champ de mines ×2, Errol ×2, Zam Man - l'Hypocrisie ×2, Surchauffe, Inversement |
 | 4 | Le Bosquet sacré (`depart-filitus`) | Filitus - Vie Éternelle | Arbres · contrôle | 20 / 8 / 12 | Filitu'Hoi, Mélène - Mère des Natures, Marche de la forêt, Hyndarr - Reine des montagnes | Premier Arbre ×2, Fôrêt enchanté ×2, Moxya des larmes ×2, Cernutolt ×2, Sœur des feuilles ×2 |
 | 5 | L'Essaim de la nuit (`depart-hera-khim-tay`) | Deonna - l'Équilibre et le Chaos | Zal'Dry et sacrifices · agressif | 15 / 15 / 10 | Lune rouge, Za'Lelelele, Zajaex'us, Âpreté | Cité Rouge ×2, Bel'Gu - Garde royale ×2, Z'bela - le Traître ×2, Etel Lefeuvre-Lelenya, Bénédiction Zal'Dry ×2, Clonage |
-| 6 | La Crypte éternelle (`depart-khim-tay-cimetiere`) | Khim Tay - la Vie et la Mort | Cimetière et Tombes · milieu de partie | 22 / 8 / 10 | Crypte de la Cité Éternelle, Saa Vie - Roi des Immortelles , Meaver'Sal, Huacoàlt | Muraille noire, Tireur réanimé ×2, Fossoyeur du Val'Naär ×2, Funérailles ×2, Amon Akar, Don de mort, Belleville |
+| 6 | La Crypte éternelle (`depart-khim-tay-cimetiere`) | Khim Tay - la Vie et la Mort | Cimetière et Tombes · milieu de partie | 23 / 7 / 10 | Crypte de la Cité Éternelle, Saa Vie - Roi des Immortelles , Meaver'Sal, Huacoàlt | Muraille noire, Fossoyeur du Val'Naär ×2, Funérailles ×2, Amon Akar ×2, Sirius Brimstone, Don de mort, Belleville |
 | 7 | La Garde des Hommes (`depart-filitus-humains`) | Filitus - Vie Éternelle | Humains et grosses cartes · milieu de partie | 25 / 5 / 10 | Ahvaïn, Rodrygue IV - Roi des hommes, Hyndarr - Reine des montagnes, Œil de Filitus | Plaine de la Victoire ×2, Porte étendard ×2, Jathot - le Libérateur ×2, Meneur de troupe, L'ère de Filitus, Égide, Belleville |
 | 8 | La Batterie de la Baie (`depart-filitus-renanda`) | Mazmur - la Paix et la Guerre | Forteresse et artillerie · contrôle | 23 / 4 / 13 | Hodora, L'Humanité, Ödos - Père des titans, Longue vue | Forteresse ×2, Belleville, Trébuchet ×2, Bélier ×2, Canon supérieur ×2, Capitaine Kraes Miakrevi |
-| 9 | La Peste rouge (`depart-hera`) | Hastur - la Perpétuation et l'Extinction | Infection · agressif | 24 / 7 / 9 | Cité de Sang, Umburz - la Contagion, Lisvall'Ba - la peste vivante, Zajaex'us | Portail de Morgul ×2, Assassin rouge ×2, Porteur d'Hépo ×2, Le fléau - Maladie vivante ×2, Bête d'Hépo, Fléau des rois |
-| 10 | L'Atelier Desäng (`depart-renanda-automates`) | Saälafaiïl - la Chance et le Contrôle | Automates et bombes · combo | 21 / 9 / 10 | Rouage sacré, Meerymah - Tueuse de dieu, Leopold De Ponce, Abordage | Baie des confédérés ×2, Homme de fer ×2, Surchauffe ×2, Inversement, Canon supérieur ×2, Champ de mines |
+| 9 | La Peste rouge (`depart-hera`) | Hastur - la Perpétuation et l'Extinction | Infection · agressif | 23 / 7 / 10 | Cité de Sang, Umburz - la Contagion, Zajaex'us, Lune rouge | Portail de Morgul ×2, Assassin rouge ×2, Porteur d'Hépo ×2, Le fléau - Maladie vivante ×2, Bête d'Hépo, Fléau des rois |
+| 10 | L'Atelier Desäng (`depart-renanda-automates`) | Rakrygma - le Pouvoir et l'Impuissance | Nash Mur et assassins · combo | 23 / 7 / 10 | Rouage sacré, Meerymah - Tueuse de dieu, Leopold De Ponce, Abordage | Baie des confédérés ×2, Qhaaris - L'harmonie ×2, Zam Man - l'Hypocrisie ×2, Moine Maïk ×2, Surchauffe, Champ de mines |
 | 11 | L'Aube d'Eraserias (`depart-filitus-eraserias`) | Eraserias - Créateur de monde | Gain de PV · contrôle | 20 / 9 / 11 | Filitu'Hoi, Iflöris - Reine des fleurs, Rodrygue IV - Roi des hommes, L'épée Vie | Forteresse, Belleville, Colette du bois ×2, Tehual - Messager des dieux ×2, Muraille, Trêve, Égide, L'ère de Filitus |
 
 Choix communs :
 
 - Chaque deck a les bâtiments qui produisent les faveurs de ses divinités, et au moins un bâtiment qui produit des PO (Antiquaire, École de Guerre, Marché ambulant, Caserne, Remparts de la cité ou Belleville), pour poser ses bâtiments rares et épiques et les améliorer.
-- Les Empereurs vont avec le thème : Héra pioche chaque fois qu'elle souffre (deck 1), Deonna profite du Faux-Empereur sacrifié par Zajaex'us (deck 5), Khim Tay soigne ses pions en les frappant (deck 6), Filitus - Vie Éternelle se soigne derrière la forêt (deck 4) et derrière les Humains (deck 7), Eraserias balaie le plateau à 20 PV, que les gains de PV l'aident à atteindre (deck 11), Saälafaiïl échange sa place avec un Automate (deck 10).
+- Les Empereurs vont avec le thème : Héra pioche chaque fois qu'elle souffre (deck 1), Deonna profite du Faux-Empereur sacrifié par Zajaex'us (deck 5), Khim Tay a Voyance et part à l'attaque quand le deck est vide (deck 6), Filitus - Vie Éternelle se soigne derrière la forêt (deck 4) et derrière les Humains (deck 7), Eraserias se réveille au tour 15 avec une ATK égale à ses PV, que les gains de PV font monter (deck 11), Rakrygma renforce les Nash Mur et les Humains (deck 10, depuis le 17/12/2026 ; Saälafaiïl avant).
 - Laissées de côté : Assassin royal (1 + 9 dégâts aux Empereurs), Possession et Destruction. Désespoir (refait le 16/12/2026 : il élimine tous les autres pions à son arrivée) a quitté L'Atelier Desäng le 16/12/2026 au soir : il y éliminait les Automates du deck.
 - L'Empereur d'un deck qui n'en nomme pas (vieilles parties) est figé dans `empereurs_par_defaut` de `data/decks-depart.json` : changer l'ordre ou les Empereurs des decks de départ ne change plus ces parties.
 - Comptes existants : un joueur garde les cartes de l'ancienne version de son deck de départ ; la nouvelle version, s'il lui manque des cartes, est grisée dans le salon (« il vous manque N cartes »).
+
+### Revue du 17/12/2026 : les onze decks après les reports du 16/12/2026
+
+Demande de Julian : « Met à jour tous les deck avec toutes les dernières modification pour les améliorer. » C'est un choix de Julian : la règle « un deck ne perd jamais une carte pour équilibrer la méta » ne s'y oppose pas.
+
+Textes : la description, le plan et l'archétype de chaque deck suivent les cartes renommées et changées (Mer des naufragés, Siphon des abysses, Nash Mur, Tiseuse de toile qui donne Double attaque, Mage de la Mort qui donne Hâte, Dirakäs qui vole, Khim Tay et sa Voyance, Eraserias qui se réveille au tour 15, Sangsue Géante, infection croissante, pièges sur la zone de déploiement adverse).
+
+Listes : pour chaque deck dont une carte avait changé de rôle ou de force, une variante a joué contre les onze decks actuels (4 parties par affiche, 44 parties, règles du mode Beta test, styles d'IA, parties jusqu'au bout), à côté de l'ancienne version, avec les mêmes graines. Une variante n'est gardée que si elle fait mieux. À 44 parties, l'incertitude est d'environ 15 points : seules les grosses différences comptent.
+
+| Deck | Variante essayée | Ancienne | Variante | Gardée |
+| --- | --- | --- | --- | --- |
+| La Couronne d'épines | 2 Kysös → 2 Guerriers universels | 66 % | 57 % | non |
+| La Toile de Khim Tay | 2 Archers du Val'Helm → Mage de la Mort, Soldat des cendres | 36 % | 27 % | non |
+| La Toile de Khim Tay | Pris dans la toile → 2e Kal'Go (66 parties) | 36 % | 32 % | non |
+| Le Bosquet sacré | 2 Veilles sacrées → 2 Iondes des jungles | 61 % | 55 % | non |
+| L'Essaim de la nuit | 2 Oublis → Soldat des cendres, Offrande sanglante | 64 % | 45 % | non |
+| La Crypte éternelle | 2 Oracles de l'Empire, 2 Tireurs réanimés, 1 Nécromancie → 3 Spectres du Väal, un 2e Amon Akar, Sirius Brimstone | 18 % | 32 % | **oui** |
+| La Garde des Hommes | Empereur Rakrygma au lieu de Filitus - Vie Éternelle | 52 % | 55 % | non (écart dans le bruit ; Empereur choisi par Julian) |
+| La Peste rouge | Lisvall'Ba, 2 Champs pestiférés, Née pour tuer → Lune rouge, Terreur, Antiquaire, Saignée | 32 % | 36 % | non |
+| La Peste rouge | Lisvall'Ba → Lune rouge, Née pour tuer → 3e Saignée (66 parties) | 32 % | 38 % | **oui** |
+| L'Atelier Desäng | Empereur Rakrygma ; 2 Canons supérieurs, 2 Échos des abysses, 1 Aileron → 2 Moines Maïk, 3 Assassins Nash | 34 % | 48 % | **oui** |
+
+Pourquoi ces trois-là :
+
+- La Crypte éternelle : les Spectres du Väal (2 faveurs, 1/1 Vol) n'ont de sens que ressuscités, où ils reviennent en 6/6 ; c'est exactement ce que font les Tombes du deck. Les Tireurs réanimés et les Oracles ne tenaient pas la ligne ; Amon Akar et Sirius Brimstone la tiennent, derrière les Voiles noires.
+- L'Atelier Desäng : Rakrygma donne +1 ATK et +1 PV aux Nash Mur (13 pions du deck) et aux Humains (Moines Maïk, Leopold, Meerymah). Les Assassins Nash (Enragés, posés à côté d'un pion allié) et les Moines Maïk (Double attaque, Vol) frappent tout de suite ; les Canons supérieurs et les Échos des abysses n'étaient pas des Nash Mur.
+- La Peste rouge : Lisvall'Ba (10 faveurs) ne renforce que les jetons, et le deck n'en a presque pas ; Lune rouge (+1 ATK, +1 PV, +1 déplacement à tous vos pions) sert tout le deck. Née pour tuer (Enragé) ne compte qu'en Beta test, Saignée blesse et infecte.
+
+Les huit autres decks gardent leur liste. Composition inchangée : 40 cartes, 26 communes, 10 rares et 4 épiques, 9 à 13 bâtiments. Un compte qui a reçu l'ancienne version d'un de ces trois decks garde ses cartes : la nouvelle version, s'il lui manque des cartes (ou Rakrygma pour l'Atelier), est grisée.
+
+Tournoi après la revue (`npm run tournoi -- 3 1 --beta --styles --sans-limite --rapport`, 198 parties, même graine que le précédent, `docs/simulations-decks.md`) :
+
+| Deck | Avant | Après |
+| --- | --- | --- |
+| La Batterie de la Baie | 87 % | 77 % |
+| Les Pirates de la Baie | 73 % | 73 % |
+| L'Essaim de la nuit | 73 % | 70 % |
+| La Couronne d'épines | 53 % | 57 % |
+| L'Aube d'Eraserias | 60 % | 57 % |
+| La Garde des Hommes | 57 % | 50 % |
+| Le Bosquet sacré | 43 % | 40 % |
+| La Crypte éternelle | 13 % | 40 % |
+| L'Atelier Desäng | 43 % | 33 % |
+| La Peste rouge | 17 % | 30 % |
+| La Toile de Khim Tay | 30 % | 23 % |
+
+- L'écart entre le premier et le dernier passe de 74 points (13 à 87 %) à 54 (23 à 77 %). Toutes les parties se terminent (aucune bloquée, la plus longue à 67 tours de joueur) ; premier joueur 54 %, second 46 %.
+- À 30 parties par deck, l'incertitude est d'environ 18 points : la Batterie (inchangée) passe de 87 à 77 % par le seul hasard. L'Atelier Desäng perd 10 points ici après en avoir gagné 14 dans l'essai : sur les 74 parties des deux mesures, 38 % avant, 42 % après.
+- Restent faibles : La Toile de Khim Tay (aucune des deux variantes n'a aidé ; Zarenror'Rith, Le passage d'Ornuk, les Chevaucheurs d'araignée et Œil de Khim Tay sont parmi les cartes qui gagnent le moins), et La Peste rouge et L'Atelier Desäng autour de 30 %. Pistes pour Julian, sans rien retirer de leurs thèmes : des jetons Araignée plus solides (1/1 aujourd'hui) ou Dirakäs à plus de PV ; pour l'Atelier, l'IA joue mal ses combos (Rouage sacré, Abordage et le Champ de mines ne sont jamais joués).
 
 ### Vérification des decks (16/12/2026 au soir)
 

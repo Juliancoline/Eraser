@@ -837,6 +837,13 @@ describe('Cartes épiques du deck Héra', () => {
     expect(pion(s, a.uid)!.pv).toBe(5);
     s = jouer(s, { type: 'passer', joueur: 0 });
     expect(pion(s, m.uid)!.pv).toBe(8); // le recalcul ne les retire pas
+
+    // Aucun Empereur adverse ciblable (Camouflage) : le sort est refusé avant d'être payé (audit du 16/12/2026).
+    const e3 = positionVide('jeu');
+    Object.assign(e3.joueurs[0].faveurs, { hera: 2, khim_tay: 2, filitus: 2 });
+    for (const p of e3.pions.filter((q) => q.empereur && q.proprietaire === 1)) p.base.motsCles = [...p.base.motsCles, 'Camouflage'];
+    const c3 = donnerCarte(e3, 0, 'hera-echange-des-ames');
+    expect(() => jouer(e3, { type: 'jouer_carte', joueur: 0, carte: c3 })).toThrow(/Aucune cible/);
   });
 
   it('hera-cathedrale-d-hera (Lune rouge) : produit des faveurs Héra ; vos pions ont +1 ATK, +1 PV et +1 déplacement', () => {

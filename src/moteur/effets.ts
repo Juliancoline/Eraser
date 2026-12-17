@@ -1424,6 +1424,11 @@ function executerSpecial(x: Exec, b: Brique): Ref[] | null {
       return refs;
     }
     case 'hera-echange-des-ames': {
+      // Sans Empereur adverse ciblable (Camouflage, Ciel cendré), le sort est refusé avant d'être payé : la question
+      // sur votre propre Empereur engagerait sinon le sort, qui serait payé pour rien (audit du 16/12/2026).
+      const ciblables = candidats(e, x.o, lireSelecteur({ objet: 'empereur', camp: 'adverse' }))
+        .map((r) => pionDe(e, r)).filter((p): p is Pion => !!p && !p.motsCles.includes('Camouflage') && !cacheA(e, p, x.t.joueur));
+      if (!ciblables.length) { sansCible(x); return null; }
       const mien = designer(x, { qui: 'choix', objet: 'empereur', camp: 'allie' }, 'Choisissez votre Empereur').map((r) => pionDe(e, r)).find(Boolean);
       const sien = designer(x, { qui: 'choix', objet: 'empereur', camp: 'adverse' }, 'Choisissez l\'Empereur adverse').map((r) => pionDe(e, r)).find(Boolean);
       if (!mien || !sien) return null;
@@ -2037,20 +2042,28 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       const direction = b.direction ?? 'loin_de_source';
       const source = casesSource(e, x.o);
       const vecteurs = new Map<string, [number, number]>();
+      // Pions attirés (Mer des naufragés : « attirez ou repoussez ») : comme pour la brique « attirer », pas de dégâts de
+      // poussée bloquée (réponse de Julian du 14/12/2026 : attirer n'en fait pas ; audit du 16/12/2026).
+      const attires = new Set<string>();
       for (const r of cibles) {
         const p = pionDe(e, r);
         if (!p) continue;
         let v: [number, number] = [0, 0];
         if (direction === 'vers_son_camp') v = [0, p.proprietaire === 0 ? -1 : 1];
         else if (direction === 'au_choix') {
-          const verticales: { libelle: string; v: [number, number] }[] = [
-            { libelle: 'Vers votre camp', v: [0, j === 0 ? -1 : 1] }, { libelle: 'Vers le camp adverse', v: [0, j === 0 ? 1 : -1] },
+          const batiment = objetSource(e, x.o) && 'colonne' in objetSource(e, x.o)!;
+          // Depuis un bâtiment, rangé derrière votre camp, « vers votre camp » attire la cible vers lui.
+          const verticales: { libelle: string; v: [number, number]; attire?: boolean }[] = [
+            { libelle: batiment ? 'Attirer (vers votre camp)' : 'Vers votre camp', v: [0, j === 0 ? -1 : 1], attire: !!batiment },
+            { libelle: batiment ? 'Repousser (vers le camp adverse)' : 'Vers le camp adverse', v: [0, j === 0 ? 1 : -1] },
           ];
-          const horizontales: { libelle: string; v: [number, number] }[] = [
+          const horizontales: { libelle: string; v: [number, number]; attire?: boolean }[] = [
             { libelle: 'Vers la colonne A', v: [-1, 0] }, { libelle: 'Vers la colonne H', v: [1, 0] },
           ];
-          const opts = objetSource(e, x.o) && 'colonne' in objetSource(e, x.o)! ? verticales : [...verticales, ...horizontales];
-          v = opts[demander(x, { consigne: 'Choisissez la direction.', options: opts.map((o) => ({ choix: o.libelle, libelle: o.libelle })) })].v;
+          const opts = batiment ? verticales : [...verticales, ...horizontales];
+          const choisie = opts[demander(x, { consigne: 'Choisissez la direction.', options: opts.map((o) => ({ choix: o.libelle, libelle: o.libelle })) })];
+          v = choisie.v;
+          if (choisie.attire) attires.add(p.uid);
         } else if (source.length) {
           const s = source[0];
           const cible = casesDu(p).reduce((a, c) => (Math.abs(c.x - s.x) + Math.abs(c.y - s.y) < Math.abs(a.x - s.x) + Math.abs(a.y - s.y) ? c : a));
@@ -2068,7 +2081,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         const [dx, dy] = vecteurs.get(p.uid)!;
         if (!dx && !dy) continue;
         const r = pousser(e, p, dx, dy, n, ev);
-        if (!r) continue;
+        if (!r || attires.has(p.uid)) continue;
         const parCaseCarte = b.degats_par_case_bloquee ? valeur(x, b.degats_par_case_bloquee) : null;
         degatsPousseeBloquee(e, p, n - r.parcourues, r.bloqueurs, parCaseCarte, t.source ?? t.modele, ev);
       }
