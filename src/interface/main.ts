@@ -1163,14 +1163,28 @@ function avecDefilement(racine: HTMLElement, rendu: () => void): void {
   }
 }
 
+/**
+ * Écrans hors partie et salon : même rendu partiel que la partie (morph.ts) tant que l'écran reste le même (mêmes deux
+ * premières classes de la racine, sans animation d'entrée) ; un autre écran, ou la sortie d'une partie, remplace la page.
+ */
+const racineEcran = (classes: string): string => classes.split(/\s+/).filter((c) => c && c !== 'entree').slice(0, 2).join(' ');
+function poserEcran(html: string): void {
+  const avant = app.firstElementChild;
+  const classes = /^\s*<\w+\s+class="([^"]*)"/.exec(html)?.[1] ?? '';
+  const meme = !!avant && !app.dataset.partie && !/(^|\s)entree(\s|$)/.test(classes) && racineEcran(avant.className) === racineEcran(classes);
+  if (meme) morpher(app, html);
+  else { app.innerHTML = html; delete app.dataset.partie; }
+}
+
 function rendre(): void {
   if (!session) {
-    avecDefilement(app, () => { app.innerHTML = rendreEcran(contexteEcrans()); });
+    avecDefilement(app, () => poserEcran(rendreEcran(contexteEcrans())));
     apresRenduEcran(app);
     return;
   }
   if (!message) {
     app.innerHTML = `<p class="chargement">Connexion à la partie ${echapper(session.code)}…</p>`;
+    delete app.dataset.partie;
     return;
   }
   const v = message.vue;
@@ -1181,7 +1195,7 @@ function rendre(): void {
   if (salonOuvert && !session.local) {
     if (v.nombreActions > 0 || v.resultat) salonOuvert = false;
     else {
-      avecDefilement(app, () => { app.innerHTML = rendreSalon(donneesSalon(v)); });
+      avecDefilement(app, () => poserEcran(rendreSalon(donneesSalon(v))));
       apresRenduEcran(app);
       return;
     }

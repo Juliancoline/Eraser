@@ -544,7 +544,7 @@ function carteCollection(m: Modele): string {
   if (m.empereur) {
     const possede = possedees(m.id) > 0, actuel = ed.liste?.empereur === m.id;
     return carteHtml(ficheModele(m), {
-      action: 'lire-carte', largeur: '100%', donnees: { modele: m.id, possede: actuel ? 'Empereur du deck' : possede ? 'Possédé' : 'Non possédé' },
+      action: 'lire-carte', largeur: '100%', donnees: { uid: `md-${m.id}`, modele: m.id, possede: actuel ? 'Empereur du deck' : possede ? 'Possédé' : 'Non possédé' },
       classes: ['md-carte', 'biblio-carte', 'md-carte-empereur', ...(possede ? [] : ['absente']), ...(actuel ? ['choisie'] : [])],
       titre: !possede ? 'Vous ne possédez pas cet Empereur. Clic droit : le voir en grand.'
         : construit ? 'Cliquez pour en faire l\'Empereur du deck ; clic droit : le voir en grand.' : 'Cliquez pour le voir en grand.',
@@ -559,7 +559,7 @@ function carteCollection(m: Modele): string {
   const versions = p ? [p.foil && 'foil', p.fullArt && 'full art', p.fullArtFoil && 'full art foil'].filter(Boolean).join(', ') : '';
   const pastille = !possede ? 'Non possédée' : construit ? (reste ? `× ${reste}${n ? ` · ${n} dans le deck` : ''}` : 'Toutes dans le deck') : `× ${possede}${versions ? ` · ${versions}` : ''}`;
   return carteHtml(ficheModele(m), {
-    action: 'lire-carte', largeur: '100%', donnees: { modele: m.id, possede: pastille }, version,
+    action: 'lire-carte', largeur: '100%', donnees: { uid: `md-${m.id}`, modele: m.id, possede: pastille }, version,
     classes: ['md-carte', 'biblio-carte', ...(possede ? [] : ['absente']), ...(construit && possede && !reste ? ['epuisee'] : []), ...(construit && n ? ['dans-deck'] : [])],
     titre: !possede ? 'Vous ne possédez pas cette carte. Clic droit : la voir en grand.'
       : construit ? 'Cliquez pour l\'ajouter au deck ; clic droit : la voir en grand.' : 'Cliquez pour la voir en grand.',
@@ -916,6 +916,7 @@ export function soumissionMesDecks(form: HTMLFormElement): boolean {
 // ---------------------------------------------------------------- défilement de la grille
 
 let observateurSuite: IntersectionObserver | null = null;
+const grillesSuivies = new WeakSet<HTMLElement>();
 
 /** Ajoute à la grille le lot de cartes suivant, sans la rendre de nouveau. */
 function chargerSuite(grille: HTMLElement): void {
@@ -942,7 +943,11 @@ function brancherGrille(grille: HTMLElement): void {
   observateurSuite?.disconnect();
   observateurSuite = null;
   grille.scrollTop = ed.defilement;
-  grille.addEventListener('scroll', () => { ed.defilement = grille.scrollTop; }, { passive: true });
+  // Le rendu partiel garde la grille d'un rendu à l'autre : elle n'est suivie qu'une fois.
+  if (!grillesSuivies.has(grille)) {
+    grillesSuivies.add(grille);
+    grille.addEventListener('scroll', () => { ed.defilement = grille.scrollTop; }, { passive: true });
+  }
   const bouton = grille.querySelector('.biblio-suite');
   if (!bouton || typeof IntersectionObserver === 'undefined') return;
   observateurSuite = new IntersectionObserver((entrees) => {

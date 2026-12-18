@@ -192,7 +192,8 @@ function ecranOuverture(o: Ouverture, b: BoutiqueVue | null): string {
   }).join('');
   const suivants = b?.aOuvrir ?? [];
   const dessin = paquetSvg(o.famille, o.metal, echapper(o.nom));
-  return `<div class="bq-ouverture${neuf ? '' : ' deja-vu'}" role="dialog" aria-modal="true" aria-labelledby="bq-ouverture-titre">
+  // data-uid : un autre paquet ouvert est un nouvel élément (rendu partiel), son explosion et ses cartes rejouent.
+  return `<div class="bq-ouverture${neuf ? '' : ' deja-vu'}" data-uid="${echapper(o.cle)}" role="dialog" aria-modal="true" aria-labelledby="bq-ouverture-titre">
     <span class="sur-titre">Paquet ouvert</span>
     <h2 id="bq-ouverture-titre">${echapper(o.nom)}</h2>
     <div class="bq-scene">
