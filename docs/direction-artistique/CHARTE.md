@@ -4,6 +4,8 @@ Référence pour la mise à jour graphique du jeu. Chaque section renvoie à sa 
 
 Direction générale : **encre et parchemin**. Un univers clair, ancien et imprimé, dans une fantasy sombre, usée mais élégante. Rien de brillant, rien de « néon », pas de dégradés criards : des matières (parchemin, pierre, fer, cire, or patiné).
 
+> **Remplacée en partie (18/12/2026).** Les cartes et leurs dos (sections 5 et 6), les pions et les bâtiments du plateau (sections 7 et 8) et le plateau (section 10) suivent la charte de décembre 2026 : `charte-2026-12/README.md`. Ces sections restent ici pour l'histoire. Tout le reste (identité, palette, polices, icônes, interface, menu, écrans) suit encore cette charte-ci.
+
 ---
 
 ## 1. Identité
@@ -61,6 +63,8 @@ Les cartes universelles n'ont **pas** d'icône. Fichiers `assets/icones/divinite
 
 ## 5. Cartes : structure commune
 
+> Remplacée par le gabarit de la charte de décembre 2026 (`charte-2026-12/`, `src/interface/gabarit-carte.ts`).
+
 Format **5:7** (320 × 448 en maquette). Fichiers d'exemple `assets/cartes/` · maquettes `05`, `07`, `08`.
 
 - **Cadre (1b)** : cadre extérieur à la couleur de base de la divinité, coins arrondis. Intérieur en parchemin vieilli (grain, vignettage sépia), double filet sépia, ornements d'angle.
@@ -110,6 +114,8 @@ Fichiers `assets/icones/passif.svg`, `actif*.svg` · maquette `06-passif-actif`.
 
 ## 6. Dos de cartes (D2 « médaillon de divinité »)
 
+> Remplacée par les dos de la charte de décembre 2026 (`dosGabarit` de `src/interface/gabarit-carte.ts`).
+
 Un dos par deck, pour reconnaître les pioches d'un coup d'œil.
 - Fond couleur de base, grain + vignettage sombre ; double filet parchemin et ornements d'angle.
 - Médaillon parchemin central cerclé de la teinte foncée, icône de la divinité en teinte de base, quatre losanges parchemin autour.
@@ -118,6 +124,8 @@ Un dos par deck, pour reconnaître les pioches d'un coup d'œil.
 Fichiers `assets/dos/` · maquette `09-dos`.
 
 ## 7. Pions sur le plateau
+
+> Remplacée : jeton rond avec l'illustration de la carte, trait au métal de la rareté, tranche blanche ou noire, ATK et PV en pastilles, sans mot-clé (`charte-2026-12/LISEZ-MOI.md`, `src/interface/jetons.ts`).
 
 Jetons **ronds vus du dessus** (surtout pas des pièces d'échecs).
 - **Bordure** : couleur de base de la divinité de la carte (partagée pour les hybrides).
@@ -128,6 +136,8 @@ Jetons **ronds vus du dessus** (surtout pas des pièces d'échecs).
 Fichiers `assets/pions/` · maquette `10-pions-et-mots-cles`.
 
 ## 8. Bâtiments sur le plateau
+
+> Remplacée : plaque arrondie, 3 losanges de niveau au métal de la rareté sur le bord tourné vers l'adversaire, PV à droite (`charte-2026-12/LISEZ-MOI.md`, `src/interface/jetons.ts`).
 
 Même format que les pions, en **carré aux coins arrondis**.
 - Bordure = divinité ; intérieur ivoire (J1) / ébène (J2) ; icônes de mots-clés au centre, même disposition.
@@ -141,6 +151,8 @@ Pleines, une seule encre, grille 100 × 100 : Rapide (triple chevron), Riposte (
 Deux versions par icône : `-encre` (pour l'ivoire) et `-clair` (pour l'ébène). Fichiers `assets/icones/mots-cles/`.
 
 ## 10. Plateau (M4 « dalles sombres gravées »)
+
+> Remplacée : table d'encre au filet d'or, cases d'encre sans damier, zones de déploiement hachurées d'or, niches de bronze ; en 3D, la même table épaisse, éclairée (`plateauSvg` de `src/interface/dessin.ts`, `src/interface/plateau3d.ts`).
 
 2D vu du dessus, **pas de 3D**, **pas d'alternance de cases** (on s'éloigne du damier).
 - 64 dalles de pierre sombre, chacune de teinte et d'angle légèrement différents, joints noirs. Zones de déploiement un peu plus sombres côté adverse, un peu plus claires côté joueur.

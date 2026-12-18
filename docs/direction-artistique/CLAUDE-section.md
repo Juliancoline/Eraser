@@ -1,5 +1,7 @@
 ## Direction artistique (validée — ne pas réinventer)
 
+> Section d'origine de la charte « encre et parchemin ». Depuis le 17-18/12/2026, les cartes, les jetons et le plateau suivent `charte-2026-12/` : les règles « Pions », « Bâtiments », « Plateau » et « Cartes » ci-dessous sont remplacées ; celles qui font foi sont dans `CLAUDE.md`, section « Direction artistique ».
+
 La direction artistique du jeu est figée dans `docs/direction-artistique/`. Toute modification visuelle doit la suivre.
 
 - **Règles** : `docs/direction-artistique/CHARTE.md`. La lire avant tout travail sur l'interface, les cartes, les pions, le plateau ou les écrans.

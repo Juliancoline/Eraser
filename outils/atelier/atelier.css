@@ -591,10 +591,11 @@ button.puce[class*="deck-"][aria-pressed="true"] {
 .vignette-lexique.medaillon svg { width: 74%; height: 74%; }
 .vignette-lexique.medaillon b { font-family: var(--police-titre); font-weight: 400; font-size: 1.4rem; color: var(--ui-or-clair); }
 /* Une case du plateau : dalle de pierre sombre au filet d'or, comme sur le plateau de jeu. */
-.case-lexique { border-radius: 4px; background: var(--ui-pierre); border: 1px solid var(--filet); box-shadow: inset 0 0 0 2px var(--ui-fond), 0 .2rem .5rem var(--ombre); color: var(--ui-or-clair); }
+/* Une case du plateau de la charte de décembre 2026 (plateauSvg de dessin.ts) : l'encre des cartes bordée d'un trait plus clair, sur la table. */
+.case-lexique { border-radius: 4px; background: var(--da-hachures); border: 1px solid #3B3731; box-shadow: 0 0 0 3px var(--da-encre), 0 0 0 4px var(--da-bronze), 0 .2rem .5rem var(--ombre); color: var(--ui-or-clair); }
 .case-lexique > .icone-trait { width: 62%; height: 62%; }
-.case-lexique.infectee { background: radial-gradient(ellipse at 50% 50%, rgba(125, 31, 40, .55) 20%, rgba(125, 31, 40, .25) 60%, var(--ui-pierre) 80%); }
-.case-lexique.detruite { background: radial-gradient(ellipse at 50% 55%, #000 30%, #0b0807 55%, var(--ui-pierre) 80%); }
+.case-lexique.infectee { background: radial-gradient(ellipse at 50% 50%, rgba(125, 31, 40, .55) 20%, rgba(125, 31, 40, .25) 60%, var(--da-hachures) 80%); }
+.case-lexique.detruite { background: radial-gradient(ellipse at 50% 55%, #000 30%, #0b0807 55%, var(--da-hachures) 80%); }
 .case-lexique.detruite::after { content: ''; position: absolute; inset: 12%; border-radius: 14%; box-shadow: inset 0 0 .5rem .2rem #000; background: repeating-linear-gradient(118deg, transparent 0 .35rem, rgba(110, 100, 88, .22) .35rem .42rem); }
 .case-lexique .marque-infection, .case-lexique .marque-piege { position: static; width: 64%; height: 64%; }
 .case-lexique .marque-infection { color: var(--hera-clair); }

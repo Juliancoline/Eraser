@@ -1,6 +1,6 @@
 # Charte de décembre 2026 (cartes et jetons)
 
-Nouvelle charte envoyée par Julian le 17/12/2026 (« Ceci est la nouvelle charte, applique-la aux cartes et aux jetons à la place de l'ancienne »). Elle remplace « encre et parchemin » pour les cartes et les jetons ; le plateau la suit depuis les étapes 4 et 5 (2D et 3D) ; le reste de l'interface (écrans, boutons) suit encore `../CHARTE.md`.
+Nouvelle charte envoyée par Julian le 17/12/2026 (« Ceci est la nouvelle charte, applique-la aux cartes et aux jetons à la place de l'ancienne »). Elle remplace « encre et parchemin » pour les cartes et les jetons ; le plateau la suit depuis les étapes 4 et 5 (2D et 3D), l'atelier et les docs depuis l'étape 6 ; le reste de l'interface (écrans, boutons) suit encore `../CHARTE.md`.
 
 | Fichier | Contenu |
 | --- | --- |
@@ -17,7 +17,9 @@ Plan convenu avec Julian le 17/12/2026 :
 3. Les jetons en 2D : illustration dans un cercle au métal de la rareté, ATK et PV en pastilles, plus de mots-clés sur le pion (déplacement et effet au survol), noms au survol et avec Maj. **Fait.**
 4. Plateau 2D et éclairage. Les moitiés aux couleurs du dieu de chaque Empereur sont mises de côté jusqu'au rendu de la 3D (demande de Julian). **Fait** (18/12/2026, `plateauSvg` de `src/interface/dessin.ts`).
 5. Plateau en 3D d'après la maquette (sans animation ni figurine), la 2D en secours. **Fait** (18/12/2026, `src/interface/plateau3d.ts`).
-6. Docs et atelier.
+6. Docs et atelier : renvois de l'ancienne charte vers celle-ci (`../CHARTE.md`, `../README.md`, `../CLAUDE-section.md`), cases de l'onglet « Mots-clés et effets » de l'atelier aux couleurs du nouveau plateau (les cartes de l'atelier suivaient déjà le nouveau gabarit). **Fait** (18/12/2026).
+
+Reste à faire : les moitiés du plateau aux couleurs du dieu de chaque Empereur (mises de côté par Julian jusqu'au rendu de la 3D).
 
 Pas de transition : personne ne joue encore, l'ancienne apparence disparaît sans option pour la garder (réponse de Julian du 17/12/2026).
 

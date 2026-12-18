@@ -1,5 +1,7 @@
 # Paquet direction artistique — ERASER game card
 
+> Depuis le 17-18/12/2026, les cartes, les jetons et le plateau (2D et 3D) suivent la charte de décembre 2026, dans `charte-2026-12/` ; ce paquet reste la référence du reste de l'interface (voir l'avertissement en tête de `CHARTE.md`).
+
 Ce dossier contient toute la direction artistique validée du jeu, prête à être appliquée par Claude Code.
 
 ## Installation
