@@ -220,67 +220,64 @@ function bruit(t: number, graine: number): number {
   return h(i) * (1 - u) + h(i + 1) * u;
 }
 
-/** Un bruit doux à deux dimensions (entre −1 et 1), qui se répète tous les `periode` pas (texture sans couture). */
-function bruit2(x: number, y: number, periode: number): number {
-  const h = (i: number, j: number) => {
-    i = ((i % periode) + periode) % periode; j = ((j % periode) + periode) % periode;
-    const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
-    return (s - Math.floor(s)) * 2 - 1;
-  };
-  const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-  return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v;
-}
-
 /**
- * Le sol : de grandes pierres sombres, irrégulières (cellules de Voronoï), jointoyées d'ombre, usées et tachées, de la
- * même encre que la table pour qu'elle s'y fonde. Une toile de 2048 pixels couvre PIERRES cases et se répète (la brume
- * cache la répétition).
+ * Le sol (demande de Julian du 18/12/2026 : « lisse comme une pierre brute sombre et grise, polie et rugueuse ») : une
+ * seule dalle de pierre grise sombre, sans joints, marbrée de grain sur plusieurs échelles, veinée de fils plus clairs,
+ * piquée de petits cristaux ; polie par endroits (elle accroche la lumière des bougies et de la lune) et rugueuse
+ * ailleurs. Trois toiles de 1024 pixels qui se répètent (couleur, relief, rugosité) couvrent PIERRES cases ; la brume
+ * cache la répétition.
  */
 const PIERRES = 10;
-function texturesSol(): [THREE.CanvasTexture, THREE.CanvasTexture] {
+function texturesSol(): [THREE.CanvasTexture, THREE.CanvasTexture, THREE.CanvasTexture] {
   const l = 1024;
-  const couleur = document.createElement('canvas'), relief = document.createElement('canvas');
-  couleur.width = couleur.height = relief.width = relief.height = l;
-  const g = couleur.getContext('2d')!, r = relief.getContext('2d')!;
-  let s = 11;
-  const alea = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  // Germes des pierres sur une grille déformée (la texture se répète : les distances se mesurent sur un tore).
-  const n = 11, germes: { x: number; y: number; k: number }[] = [];
-  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) germes.push({ x: ((i + 0.15 + alea() * 0.7) / n) * l, y: ((j + 0.15 + alea() * 0.7) / n) * l, k: 0.78 + alea() * 0.34 });
-  const img = g.createImageData(l, l), rel = r.createImageData(l, l);
-  const pas = l / n;
+  const toile = () => { const c = document.createElement('canvas'); c.width = c.height = l; return c; };
+  const couleur = toile(), relief = toile(), rugosite = toile();
+  const g = couleur.getContext('2d')!, r = relief.getContext('2d')!, q = rugosite.getContext('2d')!;
+  const img = g.createImageData(l, l), rel = r.createImageData(l, l), rug = q.createImageData(l, l);
+  let graine = 23;
+  const alea = () => { graine = (graine * 16807) % 2147483647; return graine / 2147483647; };
+  // Bruit doux qui se répète tous les P points (P puissance de 2) : des valeurs tirées une fois, lues dans un tableau
+  // (plus rapide que des sinus : la toile se dessine en un tiers de seconde).
+  const tables: Float32Array[] = [];
+  for (let P = 1; P <= l; P *= 2) tables[P] = Float32Array.from({ length: P * P }, () => alea() * 2 - 1);
+  const doux = (x: number, y: number, P: number) => {
+    const t = tables[P]!, m = P - 1;
+    const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const i0 = i & m, j0 = j & m, i1 = (i0 + 1) & m, j1 = (j0 + 1) & m;
+    return (t[j0 * P + i0]! * (1 - u) + t[j0 * P + i1]! * u) * (1 - v) + (t[j1 * P + i0]! * (1 - u) + t[j1 * P + i1]! * u) * v;
+  };
+  // Bruit sur plusieurs échelles, qui se répète sur la toile (chaque période divise l).
+  const fbm = (x: number, y: number, depart: number, octaves: number) => {
+    let somme = 0, poids = 0.5, s = depart;
+    for (let o = 0; o < octaves; o++) { somme += doux(x / s, y / s, l / s) * poids; poids *= 0.5; s /= 2; }
+    return somme;
+  };
   for (let y = 0; y < l; y++) for (let x = 0; x < l; x++) {
-    let d1 = Infinity, d2 = Infinity, k = 1;
-    const ci = Math.floor(x / pas), cj = Math.floor(y / pas);
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
-      const gi = ((ci + a) % n + n) % n, gj = ((cj + b) % n + n) % n, ge = germes[gi * n + gj]!;
-      let dx = Math.abs(x - ge.x), dy = Math.abs(y - ge.y);
-      dx = Math.min(dx, l - dx); dy = Math.min(dy, l - dy);
-      const d = dx * dx + dy * dy;
-      if (d < d1) { d2 = d1; d1 = d; k = ge.k; } else if (d < d2) d2 = d;
-    }
-    d1 = Math.sqrt(d1); d2 = Math.sqrt(d2);
-    const joint = Math.min(1, Math.max(0, (d2 - d1 - 2) / 7));
-    const grain = (bruit2(x / 16, y / 16, l / 16) * 0.55 + bruit2(x / 64, y / 64, l / 64) * 0.45) * 0.14;
-    const v = (0.105 + grain) * k * (0.3 + 0.7 * joint);
+    const marbre = fbm(x, y, 256, 6);               // grandes taches, nuances de la dalle
+    const grain = fbm(x + 37, y + 91, 8, 2);         // grain fin de la pierre
+    // Veines : les crêtes d'un bruit déformé par un autre, très fines.
+    const dx = fbm(x, y, 128, 2) * 90, dy = fbm(x + 400, y + 200, 128, 2) * 90;
+    const veine = Math.pow(Math.max(0, 1 - Math.abs(doux((x + dx) / 256, (y + dy) / 256, 4) * 2.2)), 14);
+    const fine = Math.pow(Math.max(0, 1 - Math.abs(doux((x - dy) / 64, (y + dx) / 64, 16) * 3)), 22) * 0.5;
+    const cristal = alea() < 0.0035 ? 0.07 + alea() * 0.08 : 0;
+    const v = 0.135 + marbre * 0.05 + grain * 0.035 + (veine + fine) * 0.055 + cristal;
     const o = (y * l + x) * 4;
-    img.data[o] = Math.round(255 * Math.min(1, v * 0.97)); img.data[o + 1] = Math.round(255 * Math.min(1, v * 0.99)); img.data[o + 2] = Math.round(255 * Math.min(1, v * 1.04)); img.data[o + 3] = 255;
-    const h = Math.round(255 * (0.18 + 0.6 * joint + grain));
-    rel.data[o] = rel.data[o + 1] = rel.data[o + 2] = h; rel.data[o + 3] = 255;
+    // Gris froid, à peine bleuté, comme l'ardoise ou le basalte poli.
+    img.data[o] = Math.round(255 * Math.min(1, v * 0.97)); img.data[o + 1] = Math.round(255 * Math.min(1, v * 0.99)); img.data[o + 2] = Math.round(255 * Math.min(1, v * 1.05)); img.data[o + 3] = 255;
+    // Relief : léger (« lisse »), le grain et les veines un peu en creux.
+    const h = 0.5 + grain * 0.5 + marbre * 0.15 - (veine + fine) * 0.12;
+    rel.data[o] = rel.data[o + 1] = rel.data[o + 2] = Math.round(255 * Math.min(1, Math.max(0, h))); rel.data[o + 3] = 255;
+    // Rugosité (canal vert, lu par three.js) : polie au creux des taches, plus mate ailleurs.
+    const k = 0.45 + 0.55 * Math.min(1, Math.max(0, 0.5 + marbre * 0.55 + grain * 0.25 - veine * 0.2));
+    rug.data[o] = rug.data[o + 1] = rug.data[o + 2] = Math.round(255 * k); rug.data[o + 3] = 255;
   }
   g.putImageData(img, 0, 0);
   r.putImageData(rel, 0, 0);
-  // Taches d'usure et de mousse sombre.
-  for (let t = 0; t < 140; t++) {
-    const px = alea() * l, py = alea() * l, rr = 10 + alea() * 46;
-    const d = g.createRadialGradient(px, py, 0, px, py, rr);
-    d.addColorStop(0, alea() < 0.25 ? `rgba(28,34,24,${0.18 + alea() * 0.15})` : `rgba(0,0,0,${0.1 + alea() * 0.14})`); d.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = d; g.fillRect(px - rr, py - rr, rr * 2, rr * 2);
-  }
-  const tc = new THREE.CanvasTexture(couleur), tr = new THREE.CanvasTexture(relief);
+  q.putImageData(rug, 0, 0);
+  const tc = new THREE.CanvasTexture(couleur), tr = new THREE.CanvasTexture(relief), tg = new THREE.CanvasTexture(rugosite);
   tc.colorSpace = THREE.SRGBColorSpace;
-  for (const t of [tc, tr]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = rendu?.capabilities.getMaxAnisotropy() ?? 1; t.repeat.set(SOL / PIERRES, SOL / PIERRES); }
-  return [tc, tr];
+  for (const t of [tc, tr, tg]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = rendu?.capabilities.getMaxAnisotropy() ?? 1; t.repeat.set(SOL / PIERRES, SOL / PIERRES); }
+  return [tc, tr, tg];
 }
 
 /**
@@ -311,8 +308,9 @@ let lune: THREE.DirectionalLight | null = null;
 function construireMonde(): void {
   scene.background = new THREE.Color(BRUME);
   scene.fog = new THREE.Fog(BRUME, 14, 40);
-  const [solCouleur, solRelief] = texturesSol();
-  const sol = new THREE.Mesh(new THREE.PlaneGeometry(SOL, SOL), new THREE.MeshStandardMaterial({ map: solCouleur, bumpMap: solRelief, bumpScale: 2.4, roughness: 0.95, metalness: 0.02 }));
+  const [solCouleur, solRelief, solRugosite] = texturesSol();
+  // Rugosité de 0,35 (poli) à 0,85 (brut) selon la toile : la pierre luit doucement sous les bougies.
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(SOL, SOL), new THREE.MeshStandardMaterial({ map: solCouleur, bumpMap: solRelief, bumpScale: 0.7, roughnessMap: solRugosite, roughness: 0.85, metalness: 0.04 }));
   sol.rotation.x = -Math.PI / 2;
   sol.position.y = NIVEAU_SOL;
   sol.receiveShadow = true;

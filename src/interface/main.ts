@@ -1210,7 +1210,7 @@ function rendre(): void {
   const html = `
     <div class="partie${monTour ? ' mon-tour' : ''}${bacPose ? ' pose-bac' : ''}${plateauAgrandi() && !document.documentElement.classList.contains('plateau-3d') ? ' plateau-agrandi' : ''}">
       <header class="barre-adverse">${rendreJoueur(v, autre(bas))}${rendreQuetesBarre(v)}${rendreEtat(v)}${rendreOutils(v)}</header>
-      <aside class="colonne gauche">${rendreCote(v, bas)}${rendreDetail(v)}</aside>
+      <aside class="colonne gauche">${rendreCote(v, bas)}${rendreConsigne(v)}</aside>
       <section class="centre"><div class="cadre-table"><div class="table">${rendreTable(v, ind)}</div></div></section>
       <aside class="colonne droite${journalOuvert ? ' journal-ouvert' : ''}${ongletGauche === 'discussion' && avecDiscussion() ? ' discussion-ouverte' : ''}">${rendreCote(v, autre(bas))}${rendreColonneBas(v)}</aside>
       <footer class="barre-joueur">${rendreJoueur(v, bas)}${rendreMain(v)}${rendreTour(v)}</footer>
@@ -1412,9 +1412,10 @@ function pileDe(v: Vue, j: IdJoueur): string {
 }
 
 /**
- * Les pions en jeu d'un joueur (demande de Julian du 18/12/2026) : une vignette par sorte de pion (ses Empereurs
- * ensemble, les pions cachés ensemble), son jeton en petit et leur nombre (« × 8 »). Au survol, sa carte s'affiche à
- * gauche et ses pions s'éclairent sur le plateau.
+ * Les pions en jeu d'un joueur (demande de Julian du 18/12/2026), en colonne sur son côté : une ligne par sorte de
+ * pion (ses Empereurs ensemble, les pions cachés ensemble), son jeton, son nom et leur nombre (« × 8 »). Au survol, ses
+ * pions s'éclairent sur le plateau avec leurs déplacements et leur portée (montrerZones) ; un clic montre sa carte en
+ * grand.
  */
 function rendrePionsEnJeu(v: Vue, j: IdJoueur): string {
   const groupes = new Map<string, VuePion[]>();
@@ -1429,7 +1430,7 @@ function rendrePionsEnJeu(v: Vue, j: IdJoueur): string {
     const jeton = cle === 'empereur' ? dessinEmpereur(v, j, { atk: null, pv: null })
       : jetonPion({ cote: coteDe(j), familles: famillesPion(p), rarete: p.cache ? undefined : MODELES.get(p.modele)?.rarete, atk: null, pv: null, cases: 1 });
     const nom = cle === 'cache' ? 'Pions cachés' : cle === 'empereur' ? 'Empereurs' : p.nom || nomModele(p.modele);
-    return `<div class="recap-ligne" data-uid="${p.uid}" data-uids="${ps.map((q) => q.uid).join(' ')}" aria-label="${echapper(nom)} : ${ps.length}"><span class="recap-jeton">${jeton}</span>${ps.length > 1 ? `<span class="recap-nombre">×${ps.length}</span>` : ''}</div>`;
+    return `<div class="recap-ligne" data-uid="${p.uid}" data-uids="${ps.map((q) => q.uid).join(' ')}" aria-label="${echapper(nom)} : ${ps.length}"><span class="recap-jeton">${jeton}</span><span class="recap-nom">${echapper(nom)}</span><span class="recap-nombre${ps.length > 1 ? '' : ' un'}">×${ps.length}</span></div>`;
   }).join('');
   const total = [...groupes.values()].reduce((k, ps) => k + ps.length, 0);
   return `<section class="pions-en-jeu"><h2 class="titre-cote">En jeu <small>${total} pion${total > 1 ? 's' : ''}</small></h2>${vignettes ? `<div class="recap-lignes">${vignettes}</div>` : ''}</section>`;
@@ -1597,7 +1598,7 @@ function rendreRangee(v: Vue, ind: Indications, j: IdJoueur, cote: 'haut' | 'bas
       cote, familles: m ? famillesCadre({ famille: m.deck, coutFaveurs: m.coutFaveurs }) : ['universelles'], rarete: m?.rarete, niveau: b.niveau, pv: b.pv,
       couleurPv: b.pv < b.pvMax ? PV_BLESSE : undefined,
     }) + etiquetteNom(nomModele(b.modele)) : '';
-    const marque = b && r?.ameliorables.has(b.uid) ? `<i class="marque-amelioration" data-info="Amélioration possible : ${v.options.coutAmelioration[(b.niveau + 1) as 2 | 3]} PO. Cliquez le bâtiment, puis « Améliorer ».">${ICONE_AMELIORER}</i>` : '';
+    const marque = b && r?.ameliorables.has(b.uid) ? `<i class="marque-amelioration" data-info="Amélioration possible : ${v.options.coutAmelioration[(b.niveau + 1) as 2 | 3]} PO. Clic droit sur le bâtiment : « Améliorer ».">${ICONE_AMELIORER}</i>` : '';
     cellules.push(`<button class="${classes.join(' ')}" data-action="emplacement" data-joueur="${j}" data-colonne="${x}"${b ? ` data-uid="${b.uid}" data-apercu="${b.modele}"` : ''} aria-label="${b ? echapper(nomModele(b.modele)) : `Emplacement ${COLONNES[x]}`}">${jeton}${marque}</button>`);
   }
   return `<div class="rangee-batiments ${cote}">${cellules.join('')}</div>`;
@@ -2082,11 +2083,11 @@ function rendreConsignePlacement(v: Vue, moi: IdJoueur): string {
 }
 
 /**
- * Colonne de gauche : la carte du pion ou du bâtiment sélectionné, en grand. C'est là qu'on clique un actif
- * (« Activer » au survol) ou le niveau suivant d'un bâtiment (« Améliorer »). Au survol d'un autre pion, sa carte
- * s'y affiche le temps du survol.
+ * Colonne de gauche, sous votre côté : seulement une consigne à suivre (placement des Empereurs, choix à faire sur le
+ * plateau avec la carte qui le demande, carte de la main en cours de pose). La carte d'un pion ou d'un bâtiment ne s'y
+ * lit plus (demande de Julian du 18/12/2026) : un clic sur lui la montre en grand au milieu de l'écran (ficheEnGrand).
  */
-function rendreDetail(v: Vue): string {
+function rendreConsigne(v: Vue): string {
   const e = etatVue(v);
   const moi = session!.joueur;
   const monTour = moi !== null && v.joueurActif === moi && !v.resultat && !v.decision && !v.attente;
@@ -2108,42 +2109,7 @@ function rendreDetail(v: Vue): string {
     return `<section class="fente-carte pleine en-choix avec-sous">
       <div class="fente">${carte || '<div class="fente-vide"><span>Choix à faire</span></div>'}<div class="fente-apercu"></div></div><div class="sous-carte">${sous}</div></section>`;
   }
-  if (selection?.type === 'pion') {
-    const p = pionVue(v, selection.uid);
-    if (p) {
-      const m = MODELES.get(p.modele);
-      carte = carteHtml(ficheDuPion(p), { largeur: '100%', classes: ['lue'], actifs: etatsActifs(v, p.uid) });
-      let raison = '';
-      if (monTour && p.proprietaire === moi && enPhase(v, 'combat') && !p.aBouge) {
-        const reel = e.pions.find((x) => x.uid === p.uid) ?? e.pions.find((x) => x.passager?.uid === p.uid)?.passager;
-        raison = (reel && raisonNePeutPasBouger(e, reel)) || '';
-      }
-      // Mal de l'invocation : arrivé ce tour, il n'attaque pas encore les Empereurs.
-      const reelPion = e.pions.find((x) => x.uid === p.uid);
-      const mal = reelPion && reelPion.proprietaire === v.joueurActif && malInvocation(e, reelPion) ? `<p class="meta mal-invocation">${e.options.malInvocationMoitie
-        ? 'Arrivé ce tour : il peut attaquer les pions, les bâtiments et les Empereurs sortis de leur moitié du plateau, pas encore les autres Empereurs.'
-        : 'Arrivé ce tour : il peut attaquer les pions et les bâtiments, pas encore les Empereurs.'}</p>` : '';
-      sous = `<p class="origine"><strong>${nomCamp(p.proprietaire)}</strong> · case ${nomCase(p)}${p.empereur ? ` · ${p.empereur === 'inconnu' ? 'vrai ou faux ?' : p.empereur === 'vrai' ? 'vrai Empereur' : 'Faux-Empereur'}` : ''}</p>
-        ${mal}${boutonsActifs(v, p.uid, m)}${raison ? `<p class="meta">${echapper(raison)}</p>` : ''}${rendreModificateurs(v, { pion: p.uid })}
-        ${p.passager ? `<p>Abrite : <button class="bouton petit" data-action="pion" data-uid="${p.passager.uid}">${echapper(p.passager.nom)}</button></p>` : ''}
-        ${outilsBac(v, p.uid, p.pv, !!p.empereur)}`;
-    }
-  } else if (selection?.type === 'batiment') {
-    const b = v.batiments.find((x) => x.uid === selection!.uid) as Batiment | undefined;
-    const m = b && MODELES.get(b.modele);
-    if (b && m) {
-      let amelioration: OptionsCarte['amelioration'];
-      const cout = b.niveau < 3 ? v.options.coutAmelioration[(b.niveau + 1) as 2 | 3] : 0;
-      if (monTour && b.proprietaire === moi && enPhase(v, 'jeu') && b.niveau < 3 && !bloqueParPioche(v) && !v.controle) {
-        amelioration = v.joueurs[moi!].dollars >= cout ? { etat: 'disponible', action: 'ameliorer', donnees: { uid: b.uid } }
-          : { etat: 'refuse', mention: `Amélioration : il faut ${cout} PO.` };
-      }
-      const fiche = { ...ficheModele(m, v.options.coutAmelioration), pv: b.pv, pvMax: b.pvMax, niveau: b.niveau };
-      carte = carteHtml(fiche, { largeur: '100%', classes: ['lue'], actifs: etatsActifs(v, b.uid), amelioration });
-      sous = `<p class="origine"><strong>${nomCamp(b.proprietaire)}</strong> · niveau ${b.niveau} · colonne ${COLONNES[b.colonne]}</p>
-        ${boutonsActifs(v, b.uid, m)}${boutonAmelioration(amelioration, b.uid, b.niveau, cout)}${rendreModificateurs(v, { batiment: b.uid })}${outilsBac(v, b.uid, b.pv, false, b.niveau)}`;
-    }
-  } else if (selection?.type === 'carte' && monTour && enPhase(v, 'jeu')) {
+  if (selection?.type === 'carte' && monTour && enPhase(v, 'jeu')) {
     const c = v.main.find((x) => x.uid === selection!.uid);
     const m = c && MODELES.get(c.modele);
     if (c && m) {
@@ -2160,26 +2126,25 @@ function rendreDetail(v: Vue): string {
           <button class="bouton petit discret" data-action="deselectionner">Annuler</button></div>`;
     }
   }
-  // Sans sélection, la place reste vide (plus de cadre en pointillé) : la carte d'un pion survolé s'y montre.
+  // Hors d'une consigne, rien : la carte d'un pion se lit en grand au milieu de l'écran (clic sur le pion).
+  if (!carte && !sous) return '';
   return `<section class="fente-carte${carte ? ' pleine' : ''}${sous ? ' avec-sous' : ''}">
     <div class="fente">${carte}<div class="fente-apercu"></div></div>
     ${sous ? `<div class="sous-carte">${sous}</div>` : ''}</section>`;
 }
 
-/** Sous la carte : les 3 dernières actions, discrètes ; dépliées, tout le journal. */
-function rendreDernieresActions(): string {
+/**
+ * Le journal, déplié depuis le menu ☰ (« Journal ») sous le côté de l'adversaire. Les dernières actions n'y sont plus
+ * montrées d'office (demande de Julian du 18/12/2026 : « enlève l'historique »).
+ */
+function rendreJournal(): string {
   // Une ligne qui a des cartes ou des lieux à montrer se survole : cartes au-dessus d'elle, flèches sur le plateau.
-  const html = (l: LigneJournal, i: number, classe = '') => {
-    const classes = [l.tour ? 'tour' : classe, l.cartes || l.traits || l.marques ? 'a-voir' : ''].filter(Boolean).join(' ');
+  const html = (l: LigneJournal, i: number) => {
+    const classes = [l.tour ? 'tour' : '', l.cartes || l.traits || l.marques ? 'a-voir' : ''].filter(Boolean).join(' ');
     return `<p class="${classes}" data-ligne="${i}">${echapper(l.texte)}</p>`;
   };
-  if (journalOuvert) {
-    return `<section class="dernieres-actions ouvert"><h2 class="titre-colonne">Journal <button class="lien" data-action="basculer-journal">Replier</button></h2>
-      <div class="journal">${journal.map((l, i) => html(l, i)).reverse().join('')}</div></section>`;
-  }
-  const lignes = journal.map((l, i) => ({ l, i })).filter((z) => !z.l.tour).slice(-3);
-  return `<section class="dernieres-actions"><h2 class="titre-colonne">Dernières actions <button class="lien" data-action="basculer-journal">Tout voir</button></h2>
-    <div class="journal">${lignes.length ? lignes.map((z, k) => html(z.l, z.i, k === lignes.length - 1 ? 'recente' : '')).join('') : '<p class="meta">La partie commence.</p>'}</div></section>`;
+  return `<section class="dernieres-actions ouvert"><h2 class="titre-colonne">Journal <button class="lien" data-action="basculer-journal">Fermer</button></h2>
+    <div class="journal">${journal.length ? journal.map((l, i) => html(l, i)).reverse().join('') : '<p class="meta">La partie commence.</p>'}</div></section>`;
 }
 
 // ---------------------------------------------------------------- discussion (étape 7)
@@ -2213,14 +2178,17 @@ async function envoyerDiscussion(): Promise<void> {
   } catch (err) { notifier((err as Error).message); }
 }
 
-/** Bas de la colonne de gauche : les dernières actions, et en ligne un onglet « Discussion ». */
+/**
+ * Bas de la colonne de droite : rien d'office. Le journal s'y déplie depuis le menu ☰ ; en ligne, un bouton
+ * « Discussion » (avec les messages non lus) ouvre la discussion à sa place.
+ */
 function rendreColonneBas(v: Vue): string {
-  if (!avecDiscussion()) return rendreDernieresActions();
-  const onglets = `<nav class="onglets-gauche" role="tablist">
-    <button type="button" role="tab" class="onglet${ongletGauche === 'actions' ? ' actif' : ''}" aria-selected="${ongletGauche === 'actions'}" data-action="onglet-gauche" data-onglet="actions">Dernières actions</button>
-    <button type="button" role="tab" class="onglet${ongletGauche === 'discussion' ? ' actif' : ''}" aria-selected="${ongletGauche === 'discussion'}" data-action="onglet-gauche" data-onglet="discussion">Discussion${nonLus ? ` <span class="non-lus" aria-label="${nonLus} message${nonLus > 1 ? 's' : ''} non lu${nonLus > 1 ? 's' : ''}">${nonLus}</span>` : ''}</button>
-  </nav>`;
-  if (ongletGauche === 'actions') return `<div class="bas-gauche">${onglets}${rendreDernieresActions()}</div>`;
+  if (journalOuvert) return rendreJournal();
+  if (!avecDiscussion()) return '';
+  if (ongletGauche !== 'discussion') {
+    return `<button type="button" class="bouton-discussion" data-action="onglet-gauche" data-onglet="discussion">Discussion${nonLus ? ` <span class="non-lus" aria-label="${nonLus} message${nonLus > 1 ? 's' : ''} non lu${nonLus > 1 ? 's' : ''}">${nonLus}</span>` : ''}</button>`;
+  }
+  const onglets = `<h2 class="titre-colonne">Discussion <button class="lien" data-action="onglet-gauche" data-onglet="actions">Replier</button></h2>`;
   const moi = session!.joueur;
   const lignes = discussion.filter((l) => !(discussionCoupee && l.joueur !== moi));
   const qui = (j: IdJoueur) => echapper(j === moi ? 'Vous' : pseudoDe(j) ?? nomCamp(j));
@@ -2521,9 +2489,30 @@ function cliquerPion(uid: string): void {
     cliquerCase(p.x, p.y);
     return;
   }
-  if (doubleClic(uid)) return activerParDoubleClic(v, { type: 'pion', uid });
-  selection = selection?.type === 'pion' && selection.uid === uid ? null : { type: 'pion', uid };
+  if (doubleClic(uid)) { clearTimeout(ficheDifferee); return activerParDoubleClic(v, { type: 'pion', uid }); }
+  // Un clic : le pion est choisi (ses déplacements et ses cibles s'éclairent) et sa carte se lit en grand au milieu.
+  selection = { type: 'pion', uid };
   rendre();
+  montrerFiche({ type: 'pion', uid });
+}
+
+/** Un pion ou un bâtiment du plateau. */
+type ObjetPlateau = { type: 'pion' | 'batiment'; uid: string };
+const elementPlateau = (o: ObjetPlateau) => app.querySelector<HTMLElement>(o.type === 'pion' ? `.table .pion[data-uid="${o.uid}"]` : `.table .emplacement[data-uid="${o.uid}"]`);
+
+/**
+ * Carte d'un pion ou d'un bâtiment cliqué, en grand au milieu de l'écran (demande de Julian du 18/12/2026 : « lorsqu'on
+ * clique sur un pion ça nous affiche la carte en milieu en grand »). Un de vos pions dont un actif peut servir attend
+ * un instant : un second clic en fait un double-clic, qui utilise l'actif sans ouvrir la carte.
+ */
+let ficheDifferee = 0;
+function montrerFiche(o: ObjetPlateau): void {
+  clearTimeout(ficheDifferee);
+  const v = message?.vue;
+  const t = performance.now();
+  const ouvrir = () => { const el = elementPlateau(o); if (el && message?.vue === v) ouvrirLoupe(el, t); };
+  if (v && etatsActifs(v, o.uid).some((a) => a.etat === 'disponible')) ficheDifferee = window.setTimeout(ouvrir, 260);
+  else ouvrir();
 }
 
 /**
@@ -2541,8 +2530,8 @@ function doubleClic(uid: string): boolean {
 
 /**
  * Utilise l'actif du pion ou du bâtiment double-cliqué. Un seul actif utilisable : il part aussitôt (ses cibles se
- * choisissent ensuite sur le plateau). Plusieurs : la carte reste sélectionnée, on choisit sous elle. Aucun : la
- * raison s'affiche. Ce n'est pas à soi : simple sélection.
+ * choisissent ensuite sur le plateau). Plusieurs : le menu du clic droit s'ouvre sur lui, pour choisir lequel.
+ * Aucun : la raison s'affiche. Ce n'est pas à soi : simple sélection.
  */
 function activerParDoubleClic(v: Vue, objet: { type: 'pion' | 'batiment'; uid: string }): void {
   selection = objet;
@@ -2552,9 +2541,12 @@ function activerParDoubleClic(v: Vue, objet: { type: 'pion' | 'batiment'; uid: s
     const d = dispo[0]!.donnees as { uid: string; index: number };
     return demanderActif(d.uid, d.index);
   }
-  if (dispo.length > 1) notifier('Plusieurs actifs : choisissez lequel sous sa carte, à gauche.');
-  else if (etats.length) notifier(`Actif indisponible : ${etats[0]!.mention ?? 'pas maintenant'}`);
   rendre();
+  if (dispo.length > 1) {
+    // Plusieurs actifs : le menu du clic droit s'ouvre sur le pion, pour choisir lequel.
+    const r = elementPlateau(objet)?.getBoundingClientRect();
+    if (r) ouvrirMenuActifs(objet, r.left + r.width / 2, r.top + r.height / 2);
+  } else if (etats.length) notifier(`Actif indisponible : ${etats[0]!.mention ?? 'pas maintenant'}`);
 }
 
 /**
@@ -2646,9 +2638,10 @@ function cliquerEmplacement(j: IdJoueur, colonne: number): void {
     envoyer({ type: 'jouer_carte', carte: selection.uid, colonne, ...xSiBesoin(selection.uid) });
     return;
   }
-  if (b && doubleClic(b.uid)) return activerParDoubleClic(v, { type: 'batiment', uid: b.uid });
+  if (b && doubleClic(b.uid)) { clearTimeout(ficheDifferee); return activerParDoubleClic(v, { type: 'batiment', uid: b.uid }); }
   selection = b ? { type: 'batiment', uid: b.uid } : null;
   rendre();
+  if (b) montrerFiche({ type: 'batiment', uid: b.uid });
 }
 
 app.addEventListener('click', (ev) => {
@@ -2660,9 +2653,16 @@ app.addEventListener('click', (ev) => {
   const menu = app.querySelector<HTMLDetailsElement>('.menu-deroulant[open]');
   if (menu && !t.closest('.menu-deroulant summary') && !t.closest('[data-action="abandonner"]')) menu.open = false;
   if (abandonAConfirmer && !t.closest('[data-action="abandonner"]')) abandonAConfirmer = false;
-  // Carte lue à gauche : un clic hors d'un actif ou d'un niveau l'affiche en très grand.
+  // Carte lue à gauche (consigne, carte de la main en pose) : un clic l'affiche en très grand.
   const lue = t.closest<HTMLElement>('.fente-carte .carte-jeu');
   if (lue && !t.closest('[data-action]')) return ouvrirLoupe(lue);
+  // Une ligne de « En jeu » : la carte de ce pion en grand.
+  const recap = t.closest<HTMLElement>('.recap-ligne');
+  if (recap) {
+    const pion = app.querySelector<HTMLElement>(`.table .pion[data-uid="${recap.dataset.uid}"]`);
+    if (pion) ouvrirLoupe(pion);
+    return;
+  }
   void traiterClic(ev);
 });
 
@@ -2970,6 +2970,24 @@ function montrerSurvol(uid: string): void {
   if (!v || survole === uid || glisse?.actif || !reglages().aidesSurvol) return;
   effacerSurvol();
   survole = uid;
+  marquerZone(v, uid);
+}
+
+/**
+ * Survol d'une ligne de « En jeu » (demande de Julian du 18/12/2026 : « si un joueur a 8 araignées, passer sa souris
+ * dessus montre tous les pions araignée et leurs déplacements ») : ses pions s'éclairent, avec les déplacements et la
+ * portée de chacun réunis sur le plateau.
+ */
+function montrerZones(uids: string): void {
+  const v = message?.vue;
+  if (!v || survole === `en-jeu:${uids}` || glisse?.actif) return;
+  effacerSurvol();
+  survole = `en-jeu:${uids}`;
+  for (const uid of uids.split(' ').filter(Boolean)) marquerZone(v, uid);
+}
+
+/** Les cases où ce pion peut aller (vert) et celles qu'il menace (rouge), comme au survol. */
+function marquerZone(v: Vue, uid: string): void {
   const e = etatVue(v);
   const p = e.pions.find((x) => x.uid === uid);
   const vp = v.pions.find((x) => x.uid === uid);
@@ -3078,7 +3096,9 @@ function carteEnGrand(el: HTMLElement): string {
   const pion = el.closest<HTMLElement>('.pion[data-uid]');
   if (pion && v) {
     const p = pionVue(v, pion.dataset.uid!);
-    return p ? carteHtml(ficheDuPion(p), { largeur, classes: ['grande'] }) : '';
+    // Un pion du plateau : ses actifs sont cliquables sur la carte (icône), comme sous elle.
+    const actifs = pion.closest('.table') ? etatsActifs(v, p?.uid ?? '') : undefined;
+    return p ? carteHtml(ficheDuPion(p), { largeur, classes: ['grande'], actifs }) : '';
   }
   const carte = el.closest<HTMLElement>('.carte-jeu');
   if (carte) {
@@ -3095,7 +3115,56 @@ function carteEnGrand(el: HTMLElement): string {
   if (!objet || !m) return '';
   const b = v?.batiments.find((z) => z.uid === objet.dataset.uid);
   const fiche = ficheModele(m, v?.options.coutAmelioration);
-  return carteHtml(b ? { ...fiche, pv: b.pv, pvMax: b.pvMax, niveau: b.niveau } : fiche, { largeur, classes: ['grande'] });
+  const plateau = !!b && !!v && !!objet.closest('.table');
+  return carteHtml(b ? { ...fiche, pv: b.pv, pvMax: b.pvMax, niveau: b.niveau } : fiche,
+    { largeur, classes: ['grande'], actifs: plateau ? etatsActifs(v!, b!.uid) : undefined, amelioration: plateau ? ameliorationDe(v!, b!).am : undefined });
+}
+
+/** L'amélioration d'un bâtiment, pour sa carte en grand et le clic droit : possible, refusée (et pourquoi), ou rien. */
+function ameliorationDe(v: Vue, b: Batiment): { am: OptionsCarte['amelioration']; cout: number } {
+  const moi = session!.joueur;
+  const monTour = moi !== null && v.joueurActif === moi && !v.resultat && !v.decision && !v.attente;
+  const cout = b.niveau < 3 ? v.options.coutAmelioration[(b.niveau + 1) as 2 | 3] : 0;
+  if (!monTour || b.proprietaire !== moi || !enPhase(v, 'jeu') || b.niveau >= 3 || bloqueParPioche(v) || v.controle) return { am: undefined, cout };
+  const am: OptionsCarte['amelioration'] = v.joueurs[moi!].dollars >= cout ? { etat: 'disponible', action: 'ameliorer', donnees: { uid: b.uid } }
+    : { etat: 'refuse', mention: `Amélioration : il faut ${cout} PO.` };
+  return { am, cout };
+}
+
+/**
+ * Sous la carte en grand d'un pion ou d'un bâtiment du plateau : à qui il est et où, ce qui l'empêche de bouger, ses
+ * effets en cours, ses actifs et son amélioration en clair, et les outils du bac à sable (ce que montrait la carte lue
+ * à gauche jusqu'au 18/12/2026).
+ */
+function infosPlateau(el: HTMLElement): string {
+  const v = message?.vue;
+  if (!v || !session || !el.closest('.table')) return '';
+  const e = etatVue(v);
+  const moi = session.joueur;
+  const monTour = moi !== null && v.joueurActif === moi && !v.resultat && !v.decision && !v.attente;
+  const pionEl = el.closest<HTMLElement>('.pion[data-uid]');
+  if (pionEl) {
+    const p = pionVue(v, pionEl.dataset.uid!);
+    if (!p) return '';
+    let raison = '';
+    if (monTour && p.proprietaire === moi && enPhase(v, 'combat') && !p.aBouge) {
+      const reel = e.pions.find((x) => x.uid === p.uid) ?? e.pions.find((x) => x.passager?.uid === p.uid)?.passager;
+      raison = (reel && raisonNePeutPasBouger(e, reel)) || '';
+    }
+    // Mal de l'invocation : arrivé ce tour, il n'attaque pas encore les Empereurs.
+    const reelPion = e.pions.find((x) => x.uid === p.uid);
+    const mal = reelPion && reelPion.proprietaire === v.joueurActif && malInvocation(e, reelPion) ? `<p class="meta mal-invocation">${e.options.malInvocationMoitie
+      ? 'Arrivé ce tour : il peut attaquer les pions, les bâtiments et les Empereurs sortis de leur moitié du plateau, pas encore les autres Empereurs.'
+      : 'Arrivé ce tour : il peut attaquer les pions et les bâtiments, pas encore les Empereurs.'}</p>` : '';
+    return `<div class="loupe-infos"><p class="origine"><strong>${nomCamp(p.proprietaire)}</strong> · case ${nomCase(p)}${p.empereur ? ` · ${p.empereur === 'inconnu' ? 'vrai ou faux ?' : p.empereur === 'vrai' ? 'vrai Empereur' : 'Faux-Empereur'}` : ''}</p>
+      ${mal}${boutonsActifs(v, p.uid, MODELES.get(p.modele))}${raison ? `<p class="meta">${echapper(raison)}</p>` : ''}${rendreModificateurs(v, { pion: p.uid })}
+      ${p.passager ? `<p class="meta">Abrite : ${echapper(p.passager.nom)}</p>` : ''}${outilsBac(v, p.uid, p.pv, !!p.empereur)}</div>`;
+  }
+  const b = v.batiments.find((z) => z.uid === el.closest<HTMLElement>('.emplacement[data-uid]')?.dataset.uid) as Batiment | undefined;
+  if (!b) return '';
+  const { am, cout } = ameliorationDe(v, b);
+  return `<div class="loupe-infos"><p class="origine"><strong>${nomCamp(b.proprietaire)}</strong> · niveau ${b.niveau} · colonne ${COLONNES[b.colonne]}</p>
+    ${boutonsActifs(v, b.uid, MODELES.get(b.modele))}${boutonAmelioration(am, b.uid, b.niveau, cout)}${rendreModificateurs(v, { batiment: b.uid })}${outilsBac(v, b.uid, b.pv, false, b.niveau)}</div>`;
 }
 
 /** Sous la carte en grand : ce qu'on peut en faire (la jouer, la garder, la choisir). */
@@ -3168,18 +3237,31 @@ function dosDeLaCarte(html: string): string {
   return dosHtml((DECKS.includes(f as Deck) || f === 'universelles' ? f : 'universelles') as Famille, { classes: ['loupe-dos'] });
 }
 
-function ouvrirLoupe(el: HTMLElement): void {
+/**
+ * Carte montrée en grand depuis un pion ou un bâtiment du plateau, et l'heure du clic qui l'a ouverte : un second clic
+ * à côté de la carte, moins de 400 ms après, fait le double-clic (actif) ; plus tard, il ferme la carte et passe au
+ * plateau s'il tombe sur une case ou une cible.
+ */
+let loupePlateau: (ObjetPlateau & { t: number }) | null = null;
+
+function ouvrirLoupe(el: HTMLElement, tClic = 0): void {
   const html = carteEnGrand(el);
   if (!html) return;
   cacherApercu();
   cacherInfobulle();
+  fermerMenuActifs();
+  const pion = el.closest<HTMLElement>('.table .pion[data-uid]');
+  const batiment = pion ? null : el.closest<HTMLElement>('.table .emplacement[data-uid]');
+  loupePlateau = pion ? { type: 'pion', uid: pion.dataset.uid!, t: tClic } : batiment ? { type: 'batiment', uid: batiment.dataset.uid!, t: tClic } : null;
+  loupe.classList.toggle('depuis-plateau', !!loupePlateau);
+  const infos = infosPlateau(el);
   const actions = actionsLoupe(el);
   loupe.dataset.agit = actions.includes('bouton principal') ? 'oui' : '';
   // La carte est posée dans une scène en 3D (demande de Julian du 13/12/2026) : elle s'incline vers le pointeur, et
   // on la fait tourner en la tirant, jusqu'à voir son dos ; lâchée, elle revient de face.
   const histoire = histoireLoupe(modeleDeLoupe(el));
   loupe.innerHTML = `<div class="loupe-fond" data-action="fermer-loupe"></div>
-    <div class="loupe-contenu${histoire ? ' avec-lore' : ''}"><div class="loupe-colonne"><div class="loupe-scene"><div class="loupe-pivot">${html}${dosDeLaCarte(html)}<span class="loupe-reflet" aria-hidden="true"></span></div></div><div class="actions">${actions}</div>
+    <div class="loupe-contenu${histoire ? ' avec-lore' : ''}"><div class="loupe-colonne"><div class="loupe-scene"><div class="loupe-pivot">${html}${dosDeLaCarte(html)}<span class="loupe-reflet" aria-hidden="true"></span></div></div>${infos}<div class="actions">${actions}</div>
       <p class="aide-loupe">Tirez la carte pour la faire tourner · molette ou touches + et − : taille des cartes · Échap : fermer</p></div>${histoire}</div>
     <button class="loupe-fermer" data-action="fermer-loupe" aria-label="Fermer">✕</button>`;
   loupe.hidden = false;
@@ -3254,7 +3336,8 @@ loupe.addEventListener('pointercancel', lacherCarte);
 let ignorerClicLoupe = false;
 
 function fermerLoupe(): void {
-  loupe.classList.remove('ouverte');
+  loupePlateau = null;
+  loupe.classList.remove('ouverte', 'depuis-plateau');
   loupe.hidden = true;
   loupe.innerHTML = '';
   loupe.dataset.agit = '';
@@ -3274,14 +3357,38 @@ loupe.addEventListener('click', (ev) => {
   if (ignorerClicLoupe) { ignorerClicLoupe = false; return; }
   const t = ev.target as HTMLElement;
   const a = t.closest<HTMLElement>('[data-action]');
+  const depuis = loupePlateau;
+  const aCote = !a || a.classList.contains('loupe-fond');
+  // Le second clic d'un double-clic sur un pion tombe sur sa carte, ouverte au premier : on utilise son actif.
+  if (depuis && aCote && message && performance.now() - depuis.t < 400) {
+    fermerLoupe();
+    dernierClic = { uid: '', t: 0 };
+    activerParDoubleClic(message.vue, { type: depuis.type, uid: depuis.uid });
+    return;
+  }
   if (!a) {
-    if (!t.closest('.loupe-pivot, .actions')) fermerLoupe();
+    if (!t.closest('.loupe-pivot, .actions, .loupe-infos, .loupe-lore')) fermerLoupe();
     return;
   }
   fermerLoupe();
+  if (a.classList.contains('loupe-fond') && depuis) {
+    // Clic à côté de la carte d'un pion : elle se ferme, et le clic passe au plateau s'il tombe sur une case où aller,
+    // une cible ou un autre pion (on peut cliquer le pion, lire sa carte, puis cliquer sa case d'arrivée).
+    const sous = document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null;
+    const cible = sous?.closest<HTMLElement>('[data-action="case"], [data-action="pion"], [data-action="emplacement"]');
+    const utile = cible && app.contains(cible) && (cible.dataset.action === 'case' ? cible.matches('.deplacement, .cible-case, .option, .pose') : cible.dataset.uid && cible.dataset.uid !== depuis.uid);
+    if (utile) cible.click();
+    return;
+  }
   if (a.dataset.action === 'fermer-loupe') return;
   // Les actions des écrans (éditeur de deck) d'abord, puis celles de la partie.
   if (!clicEcran(a, rendre)) void traiterClic(ev);
+});
+
+// Les outils du bac à sable sous la carte d'un pion : le champ des PV.
+loupe.addEventListener('input', (ev) => {
+  const el = ev.target as HTMLInputElement;
+  if (el.dataset.champ === 'bac-pv') bac.pv = Math.max(1, Math.trunc(Number(el.value) || 1));
 });
 
 loupe.addEventListener('wheel', (ev) => {
@@ -3292,6 +3399,7 @@ loupe.addEventListener('wheel', (ev) => {
 document.addEventListener('keydown', (ev) => {
   const t = ev.target as HTMLElement;
   if (t.closest('input, textarea, select') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.key === 'Escape' && !menuActifs.hidden) { fermerMenuActifs(); return; }
   if (ev.key === 'Escape' && !loupe.hidden) { fermerLoupe(); return; }
   if (!session && toucheBoutique(ev)) return;
   if (ev.key === 'Escape' && panneau) { panneau = null; rendre(); return; }
@@ -3310,17 +3418,99 @@ document.addEventListener('keydown', (ev) => { if (ev.key === 'Shift' && !(ev.ta
 document.addEventListener('keyup', (ev) => { if (ev.key === 'Shift') nomsTous(false); });
 window.addEventListener('blur', () => nomsTous(false));
 
-/** Clic droit sur une carte, un pion ou un bâtiment : la carte en grand. */
+/**
+ * Clic droit (demande de Julian du 18/12/2026) : sur un de vos pions ou bâtiments, pendant votre tour, le menu de ses
+ * actifs et de son amélioration ; ailleurs (carte, pion adverse, rien à faire), la carte en grand. Il renonce d'abord à
+ * ce qu'on était en train de viser (actif, pose d'une carte, glissement), sans rien dépenser.
+ */
 app.addEventListener('contextmenu', (ev) => {
-  // Clic droit : on renonce à ce qu'on était en train de viser (actif, pose d'une carte), sans rien dépenser.
   if (visee) { ev.preventDefault(); annulerVisee(); return; }
   if (glisse?.actif) { ev.preventDefault(); lacherGlisse(null); return; }
   if (selection?.type === 'carte' && session && !(ev.target as HTMLElement).closest('.carte-jeu')) { ev.preventDefault(); selection = null; rendre(); return; }
-  const el = (ev.target as HTMLElement).closest<HTMLElement>('.carte-jeu, .pion[data-uid], [data-apercu]');
+  const t = ev.target as HTMLElement;
+  const surPlateau = t.closest<HTMLElement>('.table .pion[data-uid], .table .emplacement[data-uid]');
+  if (surPlateau && message && session) {
+    const o: ObjetPlateau = { type: surPlateau.classList.contains('pion') ? 'pion' : 'batiment', uid: surPlateau.dataset.uid! };
+    if (menuActifsPour(message.vue, o)) { ev.preventDefault(); ouvrirMenuActifs(o, ev.clientX, ev.clientY); return; }
+  }
+  const el = t.closest<HTMLElement>('.carte-jeu, .pion[data-uid], [data-apercu]');
   if (!el) return;
   ev.preventDefault();
   ouvrirLoupe(el);
 });
+
+// ---------------------------------------------------------------- menu du clic droit : actifs et amélioration
+
+const menuActifs = document.createElement('div');
+menuActifs.id = 'menu-actifs';
+menuActifs.hidden = true;
+menuActifs.setAttribute('role', 'menu');
+document.body.appendChild(menuActifs);
+let menuPour: ObjetPlateau | null = null;
+
+/**
+ * Le menu d'un de vos pions ou bâtiments : un article par actif (« Activer », ce qu'il fait, son coût, ou pourquoi il
+ * ne peut pas servir), « Améliorer au niveau II » pour un bâtiment, puis « Voir la carte ». Rien hors de votre tour
+ * ou sans actif ni amélioration : le clic droit montre alors la carte.
+ */
+function menuActifsPour(v: Vue, o: ObjetPlateau): string | null {
+  const etats = etatsActifs(v, o.uid);
+  const b = o.type === 'batiment' ? v.batiments.find((z) => z.uid === o.uid) as Batiment | undefined : undefined;
+  const { am, cout } = b ? ameliorationDe(v, b) : { am: undefined, cout: 0 };
+  if (!etats.length && !am) return null;
+  const modele = o.type === 'pion' ? pionVue(v, o.uid)?.modele : b?.modele;
+  const m = modele ? MODELES.get(modele) : undefined;
+  const nom = o.type === 'pion' ? pionVue(v, o.uid)?.nom ?? '' : nomModele(b!.modele);
+  const lignes = (m?.effet ?? '').split('\n').filter((l) => /^Actif\s*:/.test(l)).map((l) => l.replace(/^Actif\s*:\s*/, ''));
+  const articles = etats.map((a, i) => {
+    const libre = a.etat === 'disponible';
+    const quoi = lignes[i] ? `<span class="quoi">${texteEnrichi(lignes[i].charAt(0).toUpperCase() + lignes[i].slice(1))}</span>` : '';
+    return `<button type="button" class="article${libre ? '' : ' inactif'}" role="menuitem" data-menu="activer" data-index="${i}"${libre ? '' : ' disabled'}>${pastille('actif', libre ? 'disponible' : 'utilise')}<span class="libelle"><strong>${libre ? 'Activer' : a.etat === 'utilise' ? 'Actif utilisé' : 'Actif indisponible'}</strong>${quoi}<small>${texteEnrichi(a.mention ?? 'Sans coût')}</small></span></button>`;
+  });
+  if (am && b) {
+    const libre = am.etat === 'disponible';
+    articles.push(`<button type="button" class="article amelioration${libre ? '' : ' inactif'}" role="menuitem" data-menu="ameliorer"${libre ? '' : ' disabled'}>${ICONE_AMELIORER}<span class="libelle"><strong>Améliorer au niveau ${['I', 'II', 'III'][b.niveau]}</strong><small>${libre ? `Coût : ${cout} PO` : `Il faut ${cout} PO.`}</small></span></button>`);
+  }
+  articles.push('<button type="button" class="article voir" role="menuitem" data-menu="voir"><span class="libelle"><strong>Voir la carte</strong></span></button>');
+  return `<p class="titre-menu">${echapper(nom)}</p>${articles.join('')}`;
+}
+
+function ouvrirMenuActifs(o: ObjetPlateau, x: number, y: number): void {
+  const v = message?.vue;
+  const html = v ? menuActifsPour(v, o) : null;
+  if (!html) return;
+  clearTimeout(ficheDifferee);
+  menuPour = o;
+  menuActifs.innerHTML = html;
+  menuActifs.hidden = false;
+  // Près du pointeur, du côté où il y a de la place.
+  const l = menuActifs.offsetWidth, h = menuActifs.offsetHeight;
+  menuActifs.style.left = `${Math.max(6, x + 8 + l > innerWidth ? x - 8 - l : x + 8)}px`;
+  menuActifs.style.top = `${Math.max(6, Math.min(innerHeight - h - 6, y - 14))}px`;
+  menuActifs.querySelector<HTMLButtonElement>('.article:not([disabled])')?.focus({ preventScroll: true });
+}
+
+function fermerMenuActifs(): void {
+  if (menuActifs.hidden) return;
+  menuActifs.hidden = true;
+  menuActifs.innerHTML = '';
+  menuPour = null;
+}
+
+menuActifs.addEventListener('click', (ev) => {
+  const article = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-menu]');
+  const o = menuPour;
+  if (!article || article.disabled || !o || !message) return;
+  fermerMenuActifs();
+  if (article.dataset.menu === 'activer') { selection = o; demanderActif(o.uid, Number(article.dataset.index ?? 0)); return; }
+  if (article.dataset.menu === 'ameliorer') { void envoyer({ type: 'ameliorer', batiment: o.uid }); return; }
+  const el = elementPlateau(o);
+  if (el) ouvrirLoupe(el);
+});
+menuActifs.addEventListener('contextmenu', (ev) => { ev.preventDefault(); fermerMenuActifs(); });
+// Un clic ailleurs, la molette ou Échap le referment.
+document.addEventListener('pointerdown', (ev) => { if (!menuActifs.hidden && !menuActifs.contains(ev.target as Node)) fermerMenuActifs(); }, true);
+document.addEventListener('wheel', () => fermerMenuActifs(), { passive: true });
 
 /** Place un élément flottant près du pointeur, du côté où il y a de la place. */
 function placer(el: HTMLElement, x: number, y: number, ecart: number): void {
@@ -4046,16 +4236,43 @@ function mettreEnAvant(uids: string): void {
   for (const el of app.querySelectorAll<HTMLElement>('.pion[data-uid]')) el.classList.toggle('mis-en-avant', voulus.has(el.dataset.uid!));
 }
 
+/**
+ * Le nom du pion ou du bâtiment survolé (demande de Julian du 18/12/2026 : « il est trop petit et donc illisible ») :
+ * une étiquette posée au-dessus de lui à l'écran, à taille fixe, hors de la table (en 3D, la table est réduite et vue
+ * en perspective : un nom dessiné dedans rapetissait au fond du plateau).
+ */
+const etiquette = document.createElement('div');
+etiquette.id = 'etiquette-survol';
+etiquette.hidden = true;
+etiquette.setAttribute('aria-hidden', 'true');
+document.body.appendChild(etiquette);
+function montrerEtiquette(el: HTMLElement): void {
+  const nom = el.querySelector(':scope > .nom-jeton')?.textContent;
+  if (!nom || el.classList.contains('provisoire')) return cacherEtiquette();
+  etiquette.textContent = nom;
+  etiquette.hidden = false;
+  const r = el.getBoundingClientRect();
+  const dessous = r.top < 70;
+  etiquette.classList.toggle('dessous', dessous);
+  etiquette.style.left = `${Math.round(r.left + r.width / 2)}px`;
+  etiquette.style.top = `${Math.round(dessous ? r.bottom + 10 : r.top - 10)}px`;
+}
+function cacherEtiquette(): void { etiquette.hidden = true; }
+document.addEventListener('pointerdown', cacherEtiquette, true);
+document.addEventListener('wheel', cacherEtiquette, { passive: true });
+
 app.addEventListener('mouseover', (ev) => {
   if (glisse?.actif) return;
   const t = ev.target as HTMLElement;
   const pion = t.closest<HTMLElement>('.pion[data-uid]');
   if (pion) montrerSurvol(pion.dataset.uid!);
+  const jeton = t.closest<HTMLElement>('.table .pion[data-uid], .table .emplacement.occupe');
+  if (jeton) montrerEtiquette(jeton);
   const batiment = pion ? null : t.closest<HTMLElement>('.emplacement[data-uid]');
   if (batiment) montrerSurvolBatiment(batiment.dataset.uid!);
   const recap = t.closest<HTMLElement>('.recap-ligne');
-  if (recap) mettreEnAvant(recap.dataset.uids ?? '');
-  const objet = pion ?? recap ?? t.closest<HTMLElement>('[data-apercu]');
+  if (recap) { mettreEnAvant(recap.dataset.uids ?? ''); montrerZones(recap.dataset.uids ?? ''); }
+  const objet = pion ?? t.closest<HTMLElement>('[data-apercu]');
   if (objet) montrerApercu(objet);
   const cible = t.closest<HTMLElement>('[data-action="case"], [data-action="pion"], [data-action="emplacement"]');
   montrerPrevision(cible, ev.clientX, ev.clientY);
@@ -4075,11 +4292,13 @@ app.addEventListener('mouseout', (ev) => {
   const vers = ev.relatedTarget as Node | null;
   const pion = t.closest<HTMLElement>('.pion[data-uid]');
   if (pion && !pion.contains(vers)) effacerSurvol();
+  const jeton = t.closest<HTMLElement>('.table .pion[data-uid], .table .emplacement.occupe');
+  if (jeton && !jeton.contains(vers)) cacherEtiquette();
   const batiment = pion ? null : t.closest<HTMLElement>('.emplacement[data-uid]');
   if (batiment && !batiment.contains(vers) && survole === batiment.dataset.uid) effacerSurvol();
   const recap = t.closest<HTMLElement>('.recap-ligne');
-  if (recap && !recap.contains(vers)) mettreEnAvant('');
-  const objet = pion ?? recap ?? t.closest<HTMLElement>('[data-apercu]');
+  if (recap && !recap.contains(vers)) { mettreEnAvant(''); if (survole?.startsWith('en-jeu:')) effacerSurvol(); }
+  const objet = pion ?? t.closest<HTMLElement>('[data-apercu]');
   if (objet && !objet.contains(vers)) cacherApercu();
   const cible = t.closest<HTMLElement>('[data-action="case"], [data-action="pion"], [data-action="emplacement"]');
   if (cible && !cible.contains(vers) && !glisse?.actif) { prevision.classList.remove('visible'); cible.classList.remove('survol-depot'); if (filetMontre) effacerFleches(); }

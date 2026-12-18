@@ -85,10 +85,10 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 @keyframes descendre { from { opacity: 0; transform: translateY(-.4rem); } }
 
 /* ------------------------------------------------------------------ les côtés : vous à gauche, l'adversaire à droite */
-.colonne { grid-row: 2; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: clip; gap: 1rem; padding: .3rem 1rem 0; }
+.colonne { grid-row: 2; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: clip; gap: 1.2rem; padding: .3rem 1rem .8rem; }
 .colonne.gauche { grid-column: 1; padding-left: 1.6rem; }
 .colonne.droite { grid-column: 3; padding-right: 1.6rem; }
-.cote-joueur { flex: none; display: flex; flex-direction: column; gap: .65rem; }
+.cote-joueur { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: .65rem; }
 .cote-nom { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-width: 0; }
 .cote-nom .identite { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .2rem .55rem; min-width: 0; font-family: var(--police-titre); font-size: 1.2rem; letter-spacing: .07em; line-height: 1.15; color: var(--ui-texte); }
 .cote-nom .identite strong { font-weight: 400; overflow-wrap: anywhere; }
@@ -126,19 +126,33 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .cimetiere:hover:not(:disabled) { color: var(--ui-or-clair); }
 .cimetiere:disabled { cursor: default; }
 .cimetiere:disabled b { color: var(--ui-texte-desactive); }
-/* Pions en jeu : une vignette par sorte, son jeton et leur nombre ; au survol, sa carte à gauche et ses pions éclairés. */
-.titre-cote { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 .4rem; padding-bottom: .25rem; font-size: .82rem; letter-spacing: .14em; color: var(--ui-texte-secondaire); border-bottom: 1px solid var(--filet-doux); }
+/* Pions en jeu (demande de Julian du 18/12/2026 : « en colonne », « il faut que ce soit aéré ») : une ligne par sorte
+   de pion, son jeton, son nom et leur nombre ; au survol, ses pions s'éclairent avec leurs déplacements et leur portée. */
+.titre-cote { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 .5rem; padding-bottom: .25rem; font-size: .82rem; letter-spacing: .14em; color: var(--ui-texte-secondaire); border-bottom: 1px solid var(--filet-doux); }
 .titre-cote small { font-family: var(--police-texte); font-style: italic; font-size: .8rem; letter-spacing: 0; color: var(--ui-texte-desactive); }
-.recap-lignes { display: flex; flex-wrap: wrap; gap: .3rem .35rem; max-height: 7.6rem; overflow-y: auto; scrollbar-width: thin; }
-.recap-ligne { position: relative; width: 2.35rem; height: 2.35rem; cursor: help; border-radius: 50%; }
-.recap-jeton { display: block; width: 100%; height: 100%; transition: transform .15s var(--aisance); }
+.pions-en-jeu { flex: 1 1 auto; min-height: 4rem; display: flex; flex-direction: column; margin-top: .45rem; }
+.recap-lignes { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: .32rem; overflow-y: auto; scrollbar-width: thin; padding: .1rem .2rem .3rem 0; }
+.recap-ligne { flex: none; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto; align-items: center; gap: .75rem; padding: .3rem .55rem .3rem .3rem; border-radius: .5rem; cursor: pointer; transition: background-color .15s ease; }
+.recap-ligne:hover { background: rgba(201, 169, 106, .1); }
+.recap-jeton { display: block; width: 2.6rem; height: 2.6rem; transition: transform .15s var(--aisance); }
 .recap-jeton .jeton { display: block; width: 100%; height: 100%; overflow: visible; }
 .recap-jeton .tranche { display: none; }
-.recap-ligne:hover .recap-jeton { transform: scale(1.12); }
-.recap-nombre { position: absolute; right: -.3rem; bottom: -.2rem; min-width: 1.15rem; padding: 0 .2rem; border-radius: .6rem; text-align: center; font-family: var(--police-libelle); font-weight: 700; font-size: .72rem; line-height: 1.35; font-feature-settings: 'lnum'; color: var(--ui-texte); background: var(--ui-puce); box-shadow: 0 0 0 1px var(--filet), 0 .1rem .25rem #000; }
-.recap-ligne:hover .recap-nombre { color: var(--ui-or-clair); }
+.recap-ligne:hover .recap-jeton { transform: scale(1.1); }
+.recap-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--police-titre); font-size: 1rem; letter-spacing: .04em; color: var(--ui-texte); }
+.recap-nombre { font-family: var(--police-libelle); font-weight: 700; font-size: 1rem; font-feature-settings: 'lnum'; color: var(--ui-texte-secondaire); }
+.recap-nombre.un { color: var(--ui-texte-desactive); font-weight: 600; }
+.recap-ligne:hover .recap-nom, .recap-ligne:hover .recap-nombre { color: var(--ui-or-clair); }
+/* L'adversaire, à droite : le jeton à droite de sa ligne, en miroir. */
+.cote-joueur.lui .recap-ligne { grid-template-columns: auto minmax(0, 1fr) 2.6rem; padding: .3rem .3rem .3rem .55rem; }
+.cote-joueur.lui .recap-jeton { grid-column: 3; grid-row: 1; }
+.cote-joueur.lui .recap-nom { grid-column: 2; grid-row: 1; text-align: right; }
+.cote-joueur.lui .recap-nombre { grid-column: 1; grid-row: 1; }
+/* Discussion (en ligne) : un bouton discret sous le côté de l'adversaire, qui la déplie. */
+.bouton-discussion { align-self: flex-end; flex: none; margin-top: auto; background: none; border: 1px solid var(--filet-doux); border-radius: 999px; padding: .3rem .9rem; font-family: var(--police-titre); font-size: .82rem; letter-spacing: .14em; color: var(--ui-texte-secondaire); transition: color .15s ease, border-color .15s ease; }
+.bouton-discussion:hover { color: var(--ui-or-clair); border-color: var(--ui-or); }
+.colonne > .discussion, .colonne > .dernieres-actions { flex: 1 1 0; min-height: 8rem; }
 /* La carte lue (à gauche) : elle prend la place qui reste sous votre côté ; sans sélection, la place reste vide. */
-.fente-carte { flex: 1 1 0; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: .6rem; container-type: size; overflow-y: auto; scrollbar-width: none; }
+.fente-carte { flex: 1 1 0; min-height: 55%; width: 100%; display: flex; flex-direction: column; gap: .6rem; container-type: size; overflow-y: auto; scrollbar-width: none; }
 .fente { position: relative; flex: none; width: min(100%, 100cqh * 320 / 448); aspect-ratio: 320 / 448; }
 .fente-carte.avec-sous .fente { width: min(100%, max(9rem, (100cqh - 7rem) * 320 / 448)); }
 .fente > .carte-jeu { animation: poser-carte .32s var(--aisance) both; cursor: zoom-in; box-shadow: 0 .3rem .7rem rgba(0, 0, 0, .6), 0 1rem 2.4rem rgba(0, 0, 0, .5); }
@@ -285,10 +299,14 @@ body.camera-en-cours, body.camera-en-cours * { cursor: grabbing !important; user
 .pion.survol-depot::after, .emplacement.survol-depot::after { opacity: 1; box-shadow: 0 0 0 .9cqw #fff4dc, 0 0 4.4cqw 1.6cqw var(--lueur-or); }
 /* Le nom du jeton : au survol, ou sur tous les jetons tant que la touche Maj est maintenue (raccourci à sa première partie). */
 .nom-jeton { display: none; position: absolute; left: 50%; bottom: 104%; translate: -50% 0; z-index: 6; padding: .25em .6em; border: 1px solid var(--da-or); border-radius: .4em;
-  background: var(--da-encre); color: var(--da-papier); font-family: var(--police-titre); font-size: clamp(.7rem, 1.9cqw, 1rem); line-height: 1; white-space: nowrap; pointer-events: none; box-shadow: 0 .2rem .5rem rgba(0, 0, 0, .6); }
+  background: var(--da-encre); color: var(--da-papier); font-family: var(--police-titre); font-size: clamp(.85rem, 2.2cqw, 1.3rem); letter-spacing: .03em; line-height: 1; white-space: nowrap; pointer-events: none; box-shadow: 0 .2rem .5rem rgba(0, 0, 0, .6); }
+/* En 3D, la table est dessinée en grand puis réduite par la caméra : les noms (touche Maj) suivent la taille des cases. */
+.plateau-3d .nom-jeton { font-size: 2.4cqw; }
 .nom-jeton::after { content: ''; position: absolute; left: 50%; top: 100%; translate: -50% 0; border: .38em solid transparent; border-top-color: var(--da-or); }
-.pion:hover > .nom-jeton, .emplacement.occupe:hover > .nom-jeton, .noms-tous .pion > .nom-jeton, .noms-tous .emplacement.occupe > .nom-jeton { display: block; }
-.noms-tous .pion:not(:hover) > .nom-jeton, .noms-tous .emplacement.occupe:not(:hover) > .nom-jeton { font-size: clamp(.6rem, 1.5cqw, .8rem); padding: .2em .4em; bottom: 96%; }
+/* Au survol, le nom s'écrit hors de la table, à taille fixe (#etiquette-survol, main.ts) ; Maj montre ceux de tous les jetons. */
+.noms-tous .pion > .nom-jeton, .noms-tous .emplacement.occupe > .nom-jeton { display: block; }
+.noms-tous .pion:hover > .nom-jeton, .noms-tous .emplacement.occupe:hover > .nom-jeton { visibility: hidden; }
+.noms-tous .pion > .nom-jeton, .noms-tous .emplacement.occupe > .nom-jeton { padding: .2em .4em; bottom: 96%; }
 .noms-tous .pion, .noms-tous .emplacement.occupe { z-index: 4; }
 .rangee-batiments.haut .emplacement.occupe > .nom-jeton { bottom: auto; top: 104%; }
 .rangee-batiments.haut .emplacement.occupe > .nom-jeton::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--da-or); }
@@ -859,3 +877,40 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 .menu .bouton.abandon.a-confirmer { background: var(--hera-fonce); color: var(--ui-texte-sur-bronze); border-color: var(--hera-clair); }
 .chrono.impose .temps { font-size: 1.02rem; }
 .chrono.impose.ecoule .temps { font-size: .62rem; line-height: 1; text-align: center; padding: 0 .3rem; }
+
+/* ------------------------------------------------------------------ carte d'un pion en grand, menu du clic droit (18/12/2026) */
+/* Ouverte depuis le plateau : un voile plus léger, pour voir les cases du pion choisi autour de la carte. */
+#loupe.depuis-plateau .loupe-fond { background: rgba(11, 8, 7, .5); backdrop-filter: none; }
+#loupe .loupe-infos { display: flex; flex-direction: column; gap: .4rem; width: min(26rem, 90vw); font-size: .95rem; color: var(--ui-texte-secondaire); }
+#loupe .loupe-infos .origine { text-align: center; }
+#loupe .loupe-infos .origine strong { color: var(--ui-texte); font-weight: 400; font-family: var(--police-titre); letter-spacing: .06em; }
+#loupe .loupe-infos .meta { text-align: center; }
+#menu-actifs { position: fixed; z-index: 120; display: flex; flex-direction: column; gap: .3rem; width: max-content; max-width: min(22rem, 92vw); padding: .55rem; border-radius: .6rem;
+  background: var(--da-encre); border: 1px solid var(--da-or); box-shadow: 0 1rem 2.4rem rgba(0, 0, 0, .7), 0 0 1.4rem rgba(201, 169, 106, .15); animation: ouvrir-menu .14s var(--aisance) both; }
+#menu-actifs[hidden] { display: none; }
+@keyframes ouvrir-menu { from { opacity: 0; transform: translateY(-.25rem) scale(.97); } }
+#menu-actifs .titre-menu { margin: 0 .2rem .15rem; padding-bottom: .3rem; font-family: var(--police-titre); font-size: 1.02rem; letter-spacing: .06em; color: var(--ui-or-clair); border-bottom: 1px solid var(--filet-doux); }
+#menu-actifs .article { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .42rem .6rem; text-align: left; border-radius: .4rem; border: 1px solid transparent; background: none; color: var(--ui-texte); cursor: pointer; transition: background-color .12s ease, border-color .12s ease; }
+#menu-actifs .article:hover:not([disabled]), #menu-actifs .article:focus-visible { background: rgba(201, 169, 106, .14); border-color: var(--filet); outline: none; }
+#menu-actifs .article[disabled] { cursor: default; color: var(--ui-texte-desactive); }
+#menu-actifs .article > .pastille, #menu-actifs .article > .icone-ameliorer { flex: none; width: 1.6rem; height: 1.6rem; overflow: visible; }
+#menu-actifs .article > .icone-ameliorer { padding: .26rem; border-radius: 50%; color: var(--encre); background: var(--or-bijou); box-shadow: 0 0 0 1px var(--encre); }
+#menu-actifs .article.inactif > .pastille, #menu-actifs .article.inactif > .icone-ameliorer { opacity: .5; filter: grayscale(1); }
+#menu-actifs .libelle { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+#menu-actifs .libelle strong { font-family: var(--police-titre); font-weight: 400; font-size: 1.05rem; letter-spacing: .06em; line-height: 1.15; }
+#menu-actifs .libelle .quoi { font-size: .86rem; font-style: italic; line-height: 1.25; color: var(--ui-texte-secondaire); }
+#menu-actifs .libelle small { font-size: .85rem; font-weight: 700; font-feature-settings: 'lnum'; color: var(--ui-or); }
+#menu-actifs .article.inactif .libelle small { font-weight: 400; font-style: italic; color: var(--ui-texte-desactive); }
+#menu-actifs .article.voir { margin-top: .1rem; border-top: 1px solid var(--filet-doux); border-radius: 0 0 .4rem .4rem; padding-left: .7rem; }
+#menu-actifs .article.voir strong { font-size: .92rem; color: var(--ui-texte-secondaire); }
+#etiquette-survol { position: fixed; z-index: 105; translate: -50% -100%; padding: .38em .8em .34em; border: 1px solid var(--da-or); border-radius: .45em; pointer-events: none;
+  background: var(--da-encre); color: var(--da-papier); font-family: var(--police-titre); font-size: 1.2rem; letter-spacing: .04em; line-height: 1; white-space: nowrap;
+  box-shadow: 0 .3rem .9rem rgba(0, 0, 0, .7); }
+#etiquette-survol[hidden] { display: none; }
+#etiquette-survol::after { content: ''; position: absolute; left: 50%; top: 100%; translate: -50% 0; border: .4em solid transparent; border-top-color: var(--da-or); }
+#etiquette-survol.dessous { translate: -50% 0; }
+#etiquette-survol.dessous::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--da-or); }
+/* La carte d'un pion ouverte depuis le plateau : ce qui est écrit sous elle sur un panneau d'encre (le voile y est léger). */
+#loupe.depuis-plateau .loupe-infos { padding: .7rem .9rem; border-radius: .5rem; background: rgba(16, 14, 12, .94); border: 1px solid var(--filet-doux); box-shadow: 0 .6rem 1.6rem rgba(0, 0, 0, .6); }
+#loupe.depuis-plateau .loupe-infos:not(:has(> *)) { display: none; }
+#loupe.depuis-plateau .aide-loupe { display: none; }
