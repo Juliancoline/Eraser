@@ -10,12 +10,18 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
   (456 pour les 9 rangées, 420 pour les 8 rangées des parties d'avant le 17/12/2026). main.ts met --rangees et --hp à jour.
   Plateau : marge 20, case 36, haut des cases à 66 ; niches des bâtiments de 36 de haut, à 18 et à 76 + 36 × rangées.
 */
-:root { --rangees: 8; --hp: 420; }
+:root { --rangees: 8; --hp: 420; --ratio: calc(328 / var(--hp)); }
+/*
+  Plateau en 3D (plateau3d.ts, étape 5 de la charte de décembre 2026) : la table HTML est inclinée et la toile WebGL
+  dessine le plateau dessous. Le cadre prend les proportions du plateau vu en perspective (--ratio-3d, posé par
+  plateau3d.ts) ; la table garde celles du dessin, à la taille et à la place que plateau3d.ts lui donne.
+*/
+:root.plateau-3d { --ratio: var(--ratio-3d, .94); }
 
 .partie {
   --h-haut: 4.4rem; --h-bas: clamp(8rem, 19.5vh, 12.5rem);
-  --h-table: min(calc(100vh - var(--h-haut) - var(--h-bas)), calc((100vw - 31rem) * var(--hp) / 328));
-  --l-table: calc(var(--h-table) * 328 / var(--hp));
+  --h-table: min(calc(100vh - var(--h-haut) - var(--h-bas)), calc((100vw - 31rem) / var(--ratio)));
+  --l-table: calc(var(--h-table) * var(--ratio));
   position: fixed; inset: 0; overflow: clip; display: grid; user-select: none;
   grid-template-columns: minmax(0, 1fr) var(--l-table) minmax(0, 1fr);
   grid-template-rows: var(--h-haut) minmax(0, 1fr) var(--h-bas);
@@ -95,6 +101,9 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .bloc-ressources { --h-rangee: calc(var(--h-table) * 36 / var(--hp)); flex: none; height: var(--h-rangee); display: flex; align-items: center; gap: .7rem; padding-left: 1.1rem; }
 .bloc-ressources.lui { margin-top: calc(var(--h-table) * 18 / var(--hp)); }
 .bloc-ressources.moi { margin-bottom: calc(var(--h-table) * 20 / var(--hp)); }
+/* En 3D, les rangées de bâtiments sont à leur place en perspective (plateau3d.ts, --r3-*). */
+.plateau-3d .partie:not(.plateau-agrandi) .bloc-ressources.lui { --h-rangee: calc(var(--h-table) * var(--r3-h-haut)); margin-top: calc(var(--h-table) * var(--r3-haut)); }
+.plateau-3d .partie:not(.plateau-agrandi) .bloc-ressources.moi { --h-rangee: calc(var(--h-table) * var(--r3-h-bas)); margin-bottom: calc(var(--h-table) * var(--r3-bas)); }
 .bloc-ressources .matiere { width: 1.05rem; height: 1.05rem; border-radius: 50%; flex: none; border: 1px solid var(--encre); box-shadow: 0 0 0 1px var(--filet), 0 .15rem .4rem #000; cursor: help; }
 .bloc-ressources .matiere.ivoire { background: var(--da-papier); }
 .bloc-ressources .matiere.ebene { background: #000; }
@@ -171,6 +180,9 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
   transition: box-shadow .8s ease;
 }
 .mon-tour .table { box-shadow: 0 0 0 1px #0b0807, 0 0 3.6rem rgba(244, 221, 150, .22), 0 0 10rem rgba(201, 169, 106, .13), 0 1.4rem 3rem rgba(0, 0, 0, .75); }
+.plateau-3d .table { position: absolute; background: none; box-shadow: none; transform-origin: 50% 50%; transition: none; }
+.toile-3d { position: absolute; z-index: 0; pointer-events: none; filter: drop-shadow(0 0 2.4rem rgba(201, 169, 106, .12)); transition: filter .8s ease; }
+.mon-tour .toile-3d { filter: drop-shadow(0 0 2.8rem rgba(244, 221, 150, .2)); }
 .plateau { position: absolute; left: 6.0976%; top: calc(6600% / var(--hp)); width: 87.805%; height: calc(3600% * var(--rangees) / var(--hp)); display: grid; grid-template: repeat(var(--rangees), 1fr) / repeat(8, 1fr); }
 .reperes { position: absolute; display: flex; pointer-events: none; font-family: var(--police-titre); font-size: 2.1cqh; line-height: 1; color: var(--ui-or); opacity: .34; }
 .reperes span { flex: 1; display: grid; place-items: center; }
@@ -776,7 +788,7 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 @media not all and (max-aspect-ratio: 5 / 4) {
   .partie.plateau-agrandi {
     --bande-main: 2.9rem;
-    --h-table: min(calc(100vh - 1.2rem - var(--bande-main)), calc((100vw - 31rem) * var(--hp) / 328));
+    --h-table: min(calc(100vh - 1.2rem - var(--bande-main)), calc((100vw - 31rem) / var(--ratio)));
     --repli: calc(var(--h-bas) - var(--bande-main));
   }
   .plateau-agrandi .centre { grid-row: 1 / -1; align-items: start; padding-top: .6rem; }
@@ -793,7 +805,7 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 /* ------------------------------------------------------------------ écrans étroits */
 /* Fenêtre étroite (format portrait) : plus de colonnes ; la main passe au-dessus du portrait et du bouton du tour. */
 @media (max-aspect-ratio: 5 / 4) {
-  .partie { --h-bas: 19.5rem; --h-main: 13rem; --h-table: min(calc(100vh - var(--h-haut) - var(--h-bas)), calc((100vw - 2rem) * var(--hp) / 328)); }
+  .partie { --h-bas: 19.5rem; --h-main: 13rem; --h-table: min(calc(100vh - var(--h-haut) - var(--h-bas)), calc((100vw - 2rem) / var(--ratio))); }
   .colonne, .main-adverse { display: none; }
   .portrait .ressources { display: inline-flex; }
   .barre-joueur > .portrait .ressource .icone-ressource { width: 2.3rem; height: 2.3rem; }

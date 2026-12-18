@@ -1,6 +1,6 @@
 # Charte de décembre 2026 (cartes et jetons)
 
-Nouvelle charte envoyée par Julian le 17/12/2026 (« Ceci est la nouvelle charte, applique-la aux cartes et aux jetons à la place de l'ancienne »). Elle remplace « encre et parchemin » pour les cartes et les jetons ; le reste de l'interface (écrans, boutons, plateau) suit encore `../CHARTE.md` jusqu'au passage à la 3D.
+Nouvelle charte envoyée par Julian le 17/12/2026 (« Ceci est la nouvelle charte, applique-la aux cartes et aux jetons à la place de l'ancienne »). Elle remplace « encre et parchemin » pour les cartes et les jetons ; le plateau la suit depuis les étapes 4 et 5 (2D et 3D) ; le reste de l'interface (écrans, boutons) suit encore `../CHARTE.md`.
 
 | Fichier | Contenu |
 | --- | --- |
@@ -16,7 +16,7 @@ Plan convenu avec Julian le 17/12/2026 :
 2. La nouvelle carte partout (main, loupe, Collection, Boutique, atelier), avec les versions foil et full art, et les Empereurs au même gabarit. **Fait.**
 3. Les jetons en 2D : illustration dans un cercle au métal de la rareté, ATK et PV en pastilles, plus de mots-clés sur le pion (déplacement et effet au survol), noms au survol et avec Maj. **Fait.**
 4. Plateau 2D et éclairage. Les moitiés aux couleurs du dieu de chaque Empereur sont mises de côté jusqu'au rendu de la 3D (demande de Julian). **Fait** (18/12/2026, `plateauSvg` de `src/interface/dessin.ts`).
-5. Plateau en 3D d'après la maquette (sans animation ni figurine), la 2D en secours.
+5. Plateau en 3D d'après la maquette (sans animation ni figurine), la 2D en secours. **Fait** (18/12/2026, `src/interface/plateau3d.ts`).
 6. Docs et atelier.
 
 Pas de transition : personne ne joue encore, l'ancienne apparence disparaît sans option pour la garder (réponse de Julian du 17/12/2026).
@@ -36,5 +36,15 @@ Choix de Claude à l'étape 4, à confirmer :
 - L'éclairage, que la charte ne dessine pas : une lampe chaude au-dessus du centre de la table (halo doux, bords dans l'ombre), une arête de lumière en haut de chaque case et d'ombre en bas, un grain très léger.
 - Les mesures du plateau du jeu sont gardées (marges où vivent les repères A à H et 1 à 9) : la table d'encre a donc plus de bord que sur la capture.
 - La tranche noire d'un Empereur du joueur du haut se voit comme une bande droite au-dessus de l'écu : c'est bien la forme de l'écu (son haut est droit), décalée vers le haut.
+
+Choix de Claude à l'étape 5, à confirmer :
+
+- La caméra est fixe : le plateau est incliné de 30° et vu d'assez loin (perspective de 2,6 largeurs de table), de son camp, sans rotation à la souris. La maquette penche davantage (environ 40°) ; plus penché, les rangées du fond deviennent petites pour cliquer. Les deux réglages sont en tête de `plateau3d.ts` (`INCLINAISON`, `RECUL`).
+- Comment c'est construit : la page garde sa table HTML (cases, jetons, niches, repères), inclinée en CSS ; une toile WebGL glissée dessous dessine le plateau avec la même perspective. Les clics, le survol, le glisser-déposer et les animations sont donc ceux du 2D. Les jetons restent ceux de l'étape 3, posés à plat sur la table ; des jetons invisibles en 3D, plus épais que leur tranche (0,3 case), y portent leur ombre.
+- La lumière : une lampe chaude au-dessus de la table, vers le fond et la gauche (les ombres tombent vers le joueur du bas et la droite, le coin opposé reste dans l'ombre), deux bougies de part et d'autre (leurs lumières seulement : la page n'a pas de table de bois autour pour les poser), un peu de lumière ambiante. Pas de lune ni de jour (maquette) : une seule ambiance.
+- La table : épaisseur de 0,22 case, tranche d'encre, filet d'or sous le dessus (maquette), cases en léger relief, niches creusées, et son ombre sur la page. Le dessus est le dessin de l'étape 4, sans sa lampe peinte.
+- Le cadre du plateau prend les proportions du plateau vu en perspective (presque carré) : le plateau est plus large qu'en 2D ; les ressources des joueurs suivent leurs rangées de bâtiments.
+- Option « Plateau en 3D » (écran Options, allumée par défaut) : coupée, ou si le navigateur n'a pas WebGL, c'est le plateau 2D. three.js n'est chargé qu'à la première partie.
+- Pendant le glissement d'un pion d'une case à l'autre, son ombre est déjà sur la case d'arrivée.
 
 Choix de Claude, à confirmer : la version foil des cartes prend la variante holographique « liquide » de la charte (`FOIL_PAR_DEFAUT` de `gabarit-carte.ts`) ; les autres variantes (laiton, laiton-creme, laiton-vagues, vagues, colonne, fusion, trio) sont prêtes.

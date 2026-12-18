@@ -1095,6 +1095,32 @@ function dessinerPlateau(n: number): void {
   racine.setProperty('--hp', String(mesuresPlateau(n).hauteur));
 }
 
+/**
+ * Plateau en 3D (plateau3d.ts, charte de décembre 2026, étape 5) : chargé à part au premier rendu d'une partie
+ * (three.js ne pèse rien tant qu'on ne joue pas), posé sous la table HTML après chaque rendu. Tant qu'il n'est pas
+ * prêt, sans WebGL ou avec l'option coupée, le plateau 2D reste (classe plateau-3d absente de la racine).
+ */
+let module3d: typeof import('./plateau3d.ts') | null = null;
+let chargement3d = false;
+function plateau3d(): void {
+  const racine = document.documentElement;
+  const cadre = app.querySelector<HTMLElement>('.cadre-table'), table = app.querySelector<HTMLElement>('.table');
+  const voulu = reglages().plateau3d && !!cadre && !!table;
+  if (voulu && !module3d && !chargement3d) {
+    chargement3d = true;
+    import('./plateau3d.ts').then((m) => { module3d = m; plateau3d(); }, () => { /* hors ligne : le 2D reste */ });
+  }
+  if (!voulu || !module3d || !module3d.disponible(rangees(), plateau3d)) {
+    racine.classList.remove('plateau-3d');
+    module3d?.detacher();
+    if (table) { table.removeAttribute('style'); cadre!.style.removeProperty('perspective'); }
+    return;
+  }
+  racine.classList.add('plateau-3d');
+  module3d.brancher(cadre!, table!);
+}
+window.addEventListener('eraser:reglage', (e) => { if ((e as CustomEvent).detail === 'plateau3d') plateau3d(); });
+
 /** Coordonnées d'affichage : chaque joueur voit son camp en bas. */
 function versEcran(x: number, y: number): { ligne: number; colonne: number } {
   return session?.joueur === 1 ? { ligne: y + 1, colonne: LARGEUR - x } : { ligne: rangees() - y, colonne: x + 1 };
@@ -1174,6 +1200,7 @@ function rendre(): void {
     ${rendreSurcouche(v)}
     ${rendreBandeau(v)}
     ${rendrePanneau(v)}`;
+  plateau3d();
   apresRendu();
   const fil = app.querySelector<HTMLElement>('.chat-fil');
   if (fil) fil.scrollTop = fil.scrollHeight;

@@ -12,10 +12,12 @@ export interface Reglages {
   vitesseAnimations: number;
   /** Grand plateau : le plateau entier prend la hauteur de l'écran, la main se replie (main.ts). */
   plateauAgrandi: boolean;
+  /** Plateau en 3D (plateau3d.ts) ; coupé, ou sans WebGL, le plateau 2D (charte de décembre 2026, étape 5). */
+  plateau3d: boolean;
 }
 
 const CLE = 'eraser:reglages';
-const DEFAUT: Reglages = { son: true, confirmerFinTour: false, aidesSurvol: true, vitesseAnimations: 1, plateauAgrandi: false };
+const DEFAUT: Reglages = { son: true, confirmerFinTour: false, aidesSurvol: true, vitesseAnimations: 1, plateauAgrandi: false, plateau3d: true };
 
 function lire(): Reglages {
   try {
@@ -35,6 +37,8 @@ export const reglages = (): Readonly<Reglages> => actuels;
 export function regler<K extends keyof Reglages>(cle: K, valeur: Reglages[K]): void {
   actuels = { ...actuels, [cle]: valeur };
   try { localStorage.setItem(CLE, JSON.stringify(actuels)); } catch { /* navigation privée : le réglage vaut pour cette visite */ }
+  // Ce qui suit un réglage sans attendre le rendu suivant (le plateau 3D, main.ts) l'écoute.
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('eraser:reglage', { detail: cle }));
 }
 
 /** Vitesses proposées dans l'écran des options. */

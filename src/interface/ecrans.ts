@@ -637,8 +637,8 @@ function ecranRegles(ctx: ContexteEcrans): string {
 
 // ---------------------------------------------------------------- options (maquette 22)
 
-type ReglageBascule = 'son' | 'confirmerFinTour' | 'aidesSurvol';
-const BASCULES: readonly ReglageBascule[] = ['son', 'confirmerFinTour', 'aidesSurvol'];
+type ReglageBascule = 'son' | 'confirmerFinTour' | 'aidesSurvol' | 'plateau3d';
+const BASCULES: readonly ReglageBascule[] = ['son', 'confirmerFinTour', 'aidesSurvol', 'plateau3d'];
 let pleinEcranSuivi = false;
 
 const enPleinEcran = () => typeof document !== 'undefined' && !!document.fullscreenElement;
@@ -676,6 +676,7 @@ export function rendrePanneauOptions(): string {
     <section aria-labelledby="options-affichage">
       <h2 class="sur-titre options-section" id="options-affichage">Affichage</h2>
       ${ligneOption('Plein écran', bascule(enPleinEcran(), 'Plein écran', 'plein-ecran', '', !pleinEcranPossible))}
+      ${ligneOption('Plateau en 3D', bascule(r.plateau3d, 'Plateau en 3D', 'option', ' data-cle="plateau3d"'))}
       ${ligneOption('Taille des cartes lues', `<span class="options-zoom" role="group" aria-label="Taille des cartes lues">
         <button type="button" class="bouton petit" data-action="zoom" data-pas="-1" aria-label="Réduire les cartes"${zoom <= ZOOM_MIN ? ' disabled' : ''}>−</button>
         <span class="options-zoom-valeur">${Math.round(zoom * 100)} %</span>
