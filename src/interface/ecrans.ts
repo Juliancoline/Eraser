@@ -14,6 +14,7 @@ import {
   iconeDivinite, iconeMotCle, iconeOptions, imageDeFond, installerDessins, logoSvg, MOTS_CLES, PARCHEMIN_CLAIR, PLATEAU, plateauSvg,
 } from './dessin.ts';
 import { jetonEmpereur, jetonPion, type Cote } from './jetons.ts';
+import { illustrationDe } from './illustrations.ts';
 import type { Famille } from './dessin.ts';
 import { afficheDecks, clicChoixDeck, decksSeul, selecteurDeck } from './choix-deck.ts';
 import type { ChoixDeck } from './choix-deck.ts';
@@ -145,7 +146,7 @@ function jetonsDuFond(): string {
     const m = deck ? pions.get(deck) : undefined;
     if (deck && !m) return '';
     const dessin = m
-      ? jetonPion({ cote, familles: [m.deck], rarete: m.rarete, atk: m.atk, pv: m.pv })
+      ? jetonPion({ cote, familles: [m.deck], rarete: m.rarete, atk: m.atk, pv: m.pv, illustration: illustrationDe(m.id) })
       : jetonEmpereur({ cote, famille: cote === 'bas' ? 'filitus' : 'renanda', atk: null, pv: null });
     const x = PLATEAU.x + i * PLATEAU.c + (PLATEAU.c - taille) / 2, y = PLATEAU.y + j * PLATEAU.c + (PLATEAU.c - taille) / 2;
     return `<span class="ecran-jeton" style="left:${pct(x, PLATEAU.largeur)};top:${pct(y, PLATEAU.hauteur)};width:${pct(taille, PLATEAU.largeur)}">${dessin}</span>`;

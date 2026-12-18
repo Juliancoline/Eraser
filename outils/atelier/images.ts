@@ -10,9 +10,10 @@
 import { echapper } from '../../src/interface/carte.ts';
 import type { Base } from './quetes.ts';
 import { ARCHETYPES } from '../../src/moteur/archetypes.ts';
+import { formeType, type ConsignesImages } from './prompt-image.ts';
 
-/** Consignes communes aux images, telles que data/images-cartes.json les donne (sans sa note). */
-export interface ConsignesImages { style: string; a_eviter: string; formats: Record<string, string>; couleurs: Record<string, string>; types: Record<string, string> }
+export { formeType, typesDecrits, type ConsignesImages } from './prompt-image.ts';
+
 
 /** Un type trouvé dans les cartes : son nom (l'écriture la plus fréquente), les autres écritures et les cartes qui l'ont. */
 export interface TypeTrouve { nom: string; cartes: string[] }
@@ -38,22 +39,9 @@ const trier = (v: unknown): unknown => (Array.isArray(v) ? v.map(trier) : v && t
   ? Object.fromEntries(Object.entries(v as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b)).map(([k, x]) => [k, trier(x)])) : v);
 const json = (v: unknown) => JSON.stringify(trier(v ?? null));
 
-/** La forme d'un type pour le comparer : sans accents, majuscules, espaces ni apostrophes (« Zal' Dry » = « Zal'Dry », « Nash'Mur » = « Nash Mur »). */
-export const formeType = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const FORMES_ARCHETYPES = new Set(ARCHETYPES.map((a) => formeType(a.nom)));
 const estArchetype = (t: string) => FORMES_ARCHETYPES.has(formeType(t));
 
-/** Les descriptions des types d'une carte, dans l'ordre de ses types, une fois chacune (le nom est celui des consignes). */
-export function typesDecrits(types: readonly unknown[] | null | undefined, k: ConsignesImages): { nom: string; texte: string }[] {
-  const parForme = new Map(Object.entries(k.types ?? {}).filter(([, v]) => v.trim()).map(([nom, v]) => [formeType(nom), { nom, texte: v.trim() }]));
-  const vus = new Set<string>();
-  return (types ?? []).flatMap((t) => {
-    const f = formeType(String(t)), d = parForme.get(f);
-    if (!d || vus.has(f)) return [];
-    vus.add(f);
-    return [d];
-  });
-}
 const copie = <T>(v: T): T => structuredClone(v);
 const dateLisible = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? iso : d.toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }); };
 

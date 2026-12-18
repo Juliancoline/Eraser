@@ -27,6 +27,7 @@ import type { Categorie, Deck, Modele, MotCle } from '../moteur/types.ts';
 import { ajusterTextes, carteHtml, COUT_FILTRE_MAX, echapper, ficheModele, infoMotCle } from './carte.ts';
 import { iconeDivinite, iconeMotCle, iconeRarete, MOTS_CLES, PARCHEMIN_CLAIR, TEINTES } from './dessin.ts';
 import { familleEmpereur, jetonEmpereur } from './jetons.ts';
+import { illustrationDe } from './illustrations.ts';
 import { sessionPerdue } from './compte.ts';
 import { allerA, cadre, plaqueBouton, retourCoin } from './ecrans.ts';
 import { bilanCollection, collectionChargee, mesDecks, monDeck, oublierDeck, possedees, retenirDeck } from './ma-collection.ts';
@@ -319,7 +320,7 @@ const quetesDuDeck = (l: Pick<ListeDeck, 'cartes'>): ModeleQuete[] => [...QUETES
 function empereurDuDeck(l: Pick<ListeDeck, 'empereur'>, action?: string): string {
   const m = l.empereur ? MODELES.get(l.empereur) : undefined;
   const contenu = m
-    ? `<span class="md-empereur-jeton">${jetonEmpereur({ cote: 'bas', famille: familleEmpereur(m.deck), atk: m.atk, pv: m.pv })}</span>
+    ? `<span class="md-empereur-jeton">${jetonEmpereur({ cote: 'bas', famille: familleEmpereur(m.deck), atk: m.atk, pv: m.pv, illustration: illustrationDe(m.id) })}</span>
       <span class="md-empereur-texte"><span class="md-empereur-nom">${echapper(m.nom)}</span><span class="md-empereur-stats meta">Empereur · ${m.atk} ATK · ${m.pv} PV</span></span>`
     : `<span class="md-empereur-jeton vide" aria-hidden="true">?</span><span class="md-empereur-texte"><span class="md-empereur-nom">Choisir un Empereur</span><span class="md-empereur-stats meta">Le deck n'est pas jouable sans Empereur.</span></span>`;
   return action

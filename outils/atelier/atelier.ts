@@ -20,6 +20,7 @@ import { installerLexique } from './lexique.ts';
 import { installerPaquets } from './paquets.ts';
 import { installerEnLigne } from './en-ligne.ts';
 import { installerImages, typesDecrits, type ConsignesImages, type TypeTrouve } from './images.ts';
+import { promptComplet as promptImage } from './prompt-image.ts';
 import { installerQuetes, type Base } from './quetes.ts';
 import { installerStatistiques, type CarteStat } from './statistiques.ts';
 
@@ -297,7 +298,7 @@ function fiche(c: Carte): Fiche {
   // Un jeton se dessine comme sur le plateau du jeu : fiche neutre « Jeton », sans coût, avec son effet s'il en a un.
   if (c._jeton) {
     return {
-      nom: c.nom || '(sans nom)', famille: 'neutre', rarete: 'Jeton', categorie: 'Jeton', coutDollars: 0, coutFaveurs: {},
+      id: c.id, nom: c.nom || '(sans nom)', famille: 'neutre', rarete: 'Jeton', categorie: 'Jeton', coutDollars: 0, coutFaveurs: {},
       atk: c.atk, pv: c.pv, deplacement: mouvement(c.deplacement).m, portee: mouvement(c.portee).m,
       types: c.types ?? [], motsCles: (c.mots_cles ?? []).filter((k) => (MOTS_CLES as string[]).includes(k)), effet: c.effet ?? '', ambiance: c.ambiance ?? '', largeur: 1,
     };
@@ -305,7 +306,7 @@ function fiche(c: Carte): Fiche {
   // Un Empereur se dessine comme un pion, coût vide.
   const pion = c.categorie === 'Pion' || c.categorie === 'Empereur';
   return {
-    nom: c.nom || '(sans nom)', famille: c._famille, rarete: c.rarete, categorie: c.categorie,
+    id: c.id, nom: c.nom || '(sans nom)', famille: c._famille, rarete: c.rarete, categorie: c.categorie,
     coutDollars: Number(c.cout_dollars) || 0, coutFaveurs: c.cout_faveurs as Fiche['coutFaveurs'],
     atk: pion ? c.atk : null, pv: c.categorie === 'Sort' ? null : c.pv,
     deplacement: pion ? mouvement(c.deplacement).m : undefined, portee: pion ? mouvement(c.portee).m : undefined,
@@ -607,21 +608,8 @@ function majFiche(): void {
 /** Consignes communes aux images (data/images-cartes.json), lues dans cartes.json ; l'onglet « Images » les remplace par celles qu'il a enregistrées. */
 let consignesImages: ConsignesImages | null = null;
 
-/** Le prompt d'image d'une carte : style commun, format de sa nature, couleur de sa divinité, ce que sont ses types, puis sa description. */
-function promptComplet(c: Carte, k: ConsignesImages | null = images?.consignes() ?? consignesImages): string {
-  const description = String(c.description_image ?? '').trim() || '(description à écrire)';
-  if (!k) return description;
-  const nature = c._jeton ? 'Jeton' : c._empereur ? 'Empereur' : c.categorie;
-  // Couleurs comme celles du cadre de la carte : les divinités dont elle coûte des faveurs, la sienne d'abord (le champ `decks`
-  // n'est pas toujours à jour après un changement de deck) ; une carte payée en PO prend celle de son deck.
-  const payees = FAVEURS.filter((d) => d.famille in (c.cout_faveurs ?? {})).map((d) => d.nom as string).sort((a, b) => Number(b === c.deck) - Number(a === c.deck));
-  const couleurs = c._jeton || c._empereur || c.deck === 'Universelles' || !payees.length ? [c.deck] : payees;
-  const couleur = couleurs.map((d) => k.couleurs[d] ? `${d} : ${k.couleurs[d]}` : '').filter(Boolean).join(' ; ');
-  const types = typesDecrits(Array.isArray(c.types) ? c.types : [], k);
-  const sesTypes = types.length ? `Ce que sont ses types (la description de la carte prime en cas de différence) :\n${types.map((t) => `- ${t.nom} : ${t.texte}`).join('\n')}` : '';
-  return [`Carte « ${String(c.nom).trim()} » (${nature}${c._jeton ? '' : `, ${c.rarete}`}, ${c.deck}).`, k.style, k.formats[nature] ?? '',
-    couleur ? `Couleurs de la divinité : ${couleur}.` : '', sesTypes, `À montrer : ${description}`, k.a_eviter].filter(Boolean).join('\n\n');
-}
+/** Le prompt d'image d'une carte (prompt-image.ts, partagé avec l'outil qui génère les illustrations). */
+const promptComplet = (c: Carte, k: ConsignesImages | null = images?.consignes() ?? consignesImages): string => promptImage(c, k);
 
 function erreursDe(c: Carte): Record<string, string> {
   const r: Record<string, string> = {};

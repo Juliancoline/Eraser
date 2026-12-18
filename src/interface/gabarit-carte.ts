@@ -103,6 +103,8 @@ export function defsGabarit(): string {
   for (const [m, v] of Object.entries(METAUX)) s += degrade(`ap-g-${m}`, v.stops, 'x1="0" y1="0" x2="1" y2="1"');
   for (const [m, v] of Object.entries(METAUX)) s += degrade(`ap-m-${m}`, v.stops, 'gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="320" y2="448"');
   s += `<pattern id="ap-hachures-nuit" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width=".7" height="5" fill="${HACHURES}"/></pattern>`;
+  s += '<linearGradient id="ap-voile-image" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></linearGradient>';
+  s += '<linearGradient id="ap-voile-image-fa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset=".25" stop-color="#000" stop-opacity="0"/></linearGradient>';
   s += '<linearGradient id="ap-voile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>';
   s += '<filter id="ap-grain-f" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="13"/><feColorMatrix values="0 0 0 0 .95  0 0 0 0 .85  0 0 0 0 .65  0 0 0 -1.7 1.05"/></filter>';
   s += '<pattern id="ap-grain" width="160" height="160" patternUnits="userSpaceOnUse"><rect width="160" height="160" filter="url(#ap-grain-f)" opacity=".22"/></pattern>';
@@ -196,8 +198,16 @@ function bandeOblique(k: number, n: number, x0: number, h: number): string {
 }
 
 /** Illustration provisoire, de `x0` au bord droit et sur la hauteur `h`. */
-function illustration(familles: readonly Famille[], h: number, id: string, x0: number, fullArt: boolean, metal: Metal): string {
+function illustration(familles: readonly Famille[], h: number, id: string, x0: number, fullArt: boolean, metal: Metal, image?: string): string {
   const n = familles.length, largeur = 320 - x0, decoupe = `ap-bloc-${id}`;
+  // Image générée (18/12/2026) : posée sur la zone, recadrée au centre, sous un voile qui assombrit le bas (le nom y est
+  // écrit) ; le fond de la divinité reste dessous le temps qu'elle arrive.
+  if (image) {
+    return `<clipPath id="${decoupe}"><rect x="${x0}" y="0" width="${largeur}" height="${h}"/></clipPath><g clip-path="url(#${decoupe})">`
+      + `<rect x="${x0}" width="${largeur}" height="${h}" fill="${CAMAIEUX[familles[0]!].fond}"/>`
+      + `<image href="${image}" x="${x0}" y="0" width="${largeur}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`
+      + `<rect x="${x0}" width="${largeur}" height="${h}" fill="url(#ap-voile-image${fullArt ? '-fa' : ''})"/></g>`;
+  }
   const kx = largeur / 272, hauteurRubans = fullArt ? 36 + h / kx : 206, ky = fullArt ? kx : h / (hauteurRubans - 36);
   const repere = `transform="translate(${x0} 0) scale(${x2(kx)} ${x2(ky)}) translate(-24 -36)"`;
   let g = `<clipPath id="${decoupe}"><rect x="${x0}" y="0" width="${largeur}" height="${h}"/></clipPath><g clip-path="url(#${decoupe})">`;
@@ -216,9 +226,9 @@ function illustration(familles: readonly Famille[], h: number, id: string, x0: n
  * Illustration d'une carte pour un jeton du plateau : la même image que sur la carte (zone de l'illustration d'un pion,
  * 262 × 196 à partir de x = 58), rangée une fois dans la page ; le jeton n'y fait que référence et la recadre.
  */
-export function artJeton(familles: readonly Famille[], metal: Metal): string {
-  const cle = `${familles.join('-')}-${metal}`.replace(/[^\w-]/g, '_');
-  return partage(`jt-art-${cle}`, () => illustration(familles, 196, `jt-${cle}`, COLONNE, false, metal));
+export function artJeton(familles: readonly Famille[], metal: Metal, image?: string): string {
+  const cle = `${familles.join('-')}-${metal}${image ? `-${empreinte(image)}` : ''}`.replace(/[^\w-]/g, '_');
+  return partage(`jt-art-${cle}`, () => illustration(familles, 196, `jt-${cle}`, COLONNE, false, metal, image));
 }
 
 /**
@@ -240,15 +250,15 @@ export function definir(id: string, dessin: () => string): string {
 // ---------------------------------------------------------------- fond de la carte
 
 /** Fond d'une carte : colonne d'encre, filet de métal, illustration, panneau de papier et libellés fixes. */
-function fond(familles: readonly Famille[], gabarit: Gabarit, ambiance: boolean, fullArt: boolean, metal: Metal): string {
+function fond(familles: readonly Famille[], gabarit: Gabarit, ambiance: boolean, fullArt: boolean, metal: Metal, image?: string): string {
   const filet = metalFilet(metal, fullArt), cle = `${familles.join('-')}-${gabarit}`.replace(/[^\w-]/g, '_'), haut = HAUT_PANNEAU[gabarit];
   let s = '<g clip-path="url(#ap-carte)">';
   if (fullArt) {
-    s += illustration(familles, 448, `${cle}-fa-${metal}`, 0, true, metal);
+    s += illustration(familles, 448, `${cle}-fa-${metal}${image ? `-${empreinte(image)}` : ''}`, 0, true, metal, image);
     s += `<rect x="${COLONNE}" y="${haut}" width="262" height="${448 - haut}" fill="${ENCRE_NUIT}" opacity=".76"/><rect x="${COLONNE}" y="${haut}" width="262" height="1" fill="${metalUrl(metal)}" opacity=".85"/>`;
     s += `<rect width="${COLONNE}" height="448" fill="${ENCRE_NUIT}" opacity=".62"/><rect width="${COLONNE}" height="448" fill="url(#ap-hachures-nuit)"/><rect x="${COLONNE}" width="${FILET}" height="448" fill="${metalUrl(metal)}"/>`;
   } else {
-    s += `<rect x="${COLONNE}" y="${haut}" width="262" height="${448 - haut}" fill="${PAPIER}"/>${illustration(familles, haut, `${cle}-${metal}`, COLONNE, false, metal)}`;
+    s += `<rect x="${COLONNE}" y="${haut}" width="262" height="${448 - haut}" fill="${PAPIER}"/>${illustration(familles, haut, `${cle}-${metal}${image ? `-${empreinte(image)}` : ''}`, COLONNE, false, metal, image)}`;
     s += `<rect width="${COLONNE}" height="448" fill="${ENCRE_NUIT}"/><rect width="${COLONNE}" height="448" fill="url(#ap-hachures-nuit)"/><rect x="${COLONNE}" width="${FILET}" height="448" fill="${metalUrl(metal)}"/>`;
   }
   s += libelle(29, 30, 'COÛT', metalUrl(metal));
@@ -332,6 +342,8 @@ export interface DonneesGabarit {
   ambiance: boolean;
   niveau?: number;
   coutAmelioration?: { 2: number; 3: number };
+  /** Adresse de l'illustration générée de la carte (illustrations.ts) ; sans elle, les rubans de sa divinité. */
+  illustration?: string;
 }
 
 /** Interactions de la carte lue (bâtiment posé) : le niveau suivant devient cliquable, ou dit pourquoi il ne l'est pas. */
@@ -412,7 +424,7 @@ export const gabaritDe = (d: Pick<DonneesGabarit, 'categorie' | 'deplacement' | 
 export function dessinGabarit(d: DonneesGabarit, fullArt = false, amelioration?: AmeliorationCarte): string {
   const familles = d.familles, gabarit = gabaritDe(d), couleur = COULEUR_DIVINITE[familles[0]!], haut = HAUT_PANNEAU[gabarit];
   const p = fullArt ? PALETTE_FULL_ART : PALETTE_PAPIER, metal = metalDe(d.rarete), prefixe = fullArt ? 'apfa' : 'ap';
-  let s = partage(`${prefixe}-fond-${familles.join('-')}-${gabarit}-${d.ambiance ? 'a' : ''}-${metal}`.replace(/[^\w-]/g, '_'), () => fond(familles, gabarit, d.ambiance, fullArt, metal));
+  let s = partage(`${prefixe}-fond-${familles.join('-')}-${gabarit}-${d.ambiance ? 'a' : ''}-${metal}${d.illustration ? `-${empreinte(d.illustration)}` : ''}`.replace(/[^\w-]/g, '_'), () => fond(familles, gabarit, d.ambiance, fullArt, metal, d.illustration));
   s += couts(d) + banniereRarete(d.rarete);
   const blesse = d.pvMax !== undefined && typeof d.pv === 'number' && d.pv < d.pvMax;
   const vie = d.pv === null ? '' : `<g data-info="Points de vie${d.pvMax !== undefined ? ` (maximum ${d.pvMax})` : ''} : à 0, ${d.categorie === 'Bâtiment' ? 'le bâtiment est détruit' : 'le pion est éliminé'}.">${chiffre(29, 428, String(d.pv), blesse ? SABLE : ROSE_PV)}</g>`;

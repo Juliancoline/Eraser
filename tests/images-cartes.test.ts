@@ -28,3 +28,45 @@ describe('Consignes des images', () => {
     expect(typesDecrits(['Humain'], { ...consignes, types: { Humain: '  ' } })).toEqual([]);
   });
 });
+
+// Illustrations générées (18/12/2026) : le prompt complet est celui de l'atelier, et chaque image du manifeste existe.
+describe('Illustrations des cartes', () => {
+  it('le prompt d\'une carte suit les consignes de sa nature et les couleurs des faveurs qu\'elle coûte', async () => {
+    const { promptComplet, natureImage } = await import('../outils/atelier/prompt-image.ts');
+    const carte = { nom: 'Essai', deck: 'Khim Tay', rarete: 'Rare', categorie: 'Sort', cout_faveurs: { hera: 1, khim_tay: 2 }, types: [], description_image: 'Une lune noire.' };
+    const p = promptComplet(carte, consignes);
+    expect(natureImage(carte)).toBe('Sort');
+    expect(p.startsWith('Carte « Essai » (Sort, Rare, Khim Tay).')).toBe(true);
+    expect(p).toContain(consignes.formats.Sort);
+    expect(p).toContain(`Couleurs de la divinité : Khim Tay : ${consignes.couleurs['Khim Tay']} ; Héra : ${consignes.couleurs['Héra']}.`);
+    expect(p).toContain('À montrer : Une lune noire.');
+    expect(natureImage({ ...carte, _jeton: true })).toBe('Jeton');
+    expect(natureImage({ ...carte, _empereur: true })).toBe('Empereur');
+  });
+
+  it('chaque image du manifeste est dans public/illustrations, et une carte sans image n\'a pas d\'adresse', async () => {
+    const { existsSync } = await import('node:fs');
+    const manifeste = JSON.parse(readFileSync(new URL('../data/illustrations.json', import.meta.url), 'utf8')) as { images: Record<string, { fichier: string; empreinte: string }> };
+    for (const [id, e] of Object.entries(manifeste.images)) {
+      expect(existsSync(new URL(`../src/interface/public/illustrations/${e.fichier}`, import.meta.url)), id).toBe(true);
+    }
+    const { illustrationDe } = await import('../src/interface/illustrations.ts');
+    expect(illustrationDe('carte-qui-n-existe-pas')).toBeUndefined();
+    expect(illustrationDe(undefined)).toBeUndefined();
+    const [id, e] = Object.entries(manifeste.images)[0] ?? [];
+    if (id) expect(illustrationDe(id)).toBe(`illustrations/${e!.fichier}?v=${e!.empreinte}`);
+  });
+});
+
+describe('Illustration dans la carte et le jeton', () => {
+  it('une carte et un pion avec une image la posent recadrée au centre ; sans image, les rubans restent', async () => {
+    const { dessinGabarit } = await import('../src/interface/gabarit-carte.ts');
+    const { jetonPion } = await import('../src/interface/jetons.ts');
+    const d = { familles: ['khim_tay'] as const, rarete: 'Rare', categorie: 'Sort', coutDollars: 0, coutFaveurs: { khim_tay: 2 }, atk: null, pv: null, ambiance: false };
+    const avec = dessinGabarit({ ...d, illustration: 'illustrations/x.webp?v=1' });
+    expect(avec).toContain('<image href="illustrations/x.webp?v=1"');
+    expect(avec).toContain('preserveAspectRatio="xMidYMid slice"');
+    expect(dessinGabarit(d)).not.toContain('<image href="illustrations/');
+    expect(jetonPion({ cote: 'bas', familles: ['khim_tay'], atk: 1, pv: 1, illustration: 'illustrations/y.webp?v=2' })).toContain('illustrations/y.webp?v=2');
+  });
+});

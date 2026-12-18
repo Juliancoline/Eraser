@@ -14,6 +14,7 @@ import type { VuePion } from '../moteur/vue.ts';
 import { grille, iconeMotCle, installerDessins, MOTS_CLES, PARCHEMIN_CLAIR, ROUGE, VERT } from './dessin.ts';
 import { dessinGabarit, dosGabarit, FOIL_PAR_DEFAUT, installerGabarit, motif, pastilleCarte, surcoucheGabarit } from './gabarit-carte.ts';
 import type { Famille } from './dessin.ts';
+import { illustrationDe } from './illustrations.ts';
 
 export type { Famille } from './dessin.ts';
 
@@ -210,6 +211,8 @@ export function texteRegles(effet: string, _categorie = '', actifs: readonly Eta
 
 /** Ce qu'il faut pour dessiner une carte : un modèle, ou un pion du plateau avec ses valeurs actuelles. */
 export interface Fiche {
+  /** Id de la carte, de l'Empereur ou du jeton (son illustration, illustrations.ts) ; absent pour un pion caché. */
+  id?: string;
   nom: string;
   famille: Famille;
   rarete: string;
@@ -243,7 +246,7 @@ export function ficheModele(m: Modele, coutAmelioration = REGLES_PAR_DEFAUT.cout
   // Un Empereur se dessine comme un pion ; un Empereur sans divinité a le cadre d'or des Empereurs.
   const pion = m.categorie === 'Pion' || m.empereur;
   return {
-    nom: m.nom, famille: m.empereur && m.deck === 'universelles' ? 'neutre' : m.deck, rarete: m.rarete, categorie: m.categorie, coutDollars: m.coutDollars, coutFaveurs: m.coutFaveurs,
+    id: m.id, nom: m.nom, famille: m.empereur && m.deck === 'universelles' ? 'neutre' : m.deck, rarete: m.rarete, categorie: m.categorie, coutDollars: m.coutDollars, coutFaveurs: m.coutFaveurs,
     atk: pion ? m.atk : null, pv: m.categorie === 'Sort' ? null : m.pv,
     deplacement: pion ? m.deplacement : undefined, portee: pion ? m.portee : undefined,
     types: m.types, motsCles: m.motsCles, effet: m.effet, ambiance: m.ambiance, largeur: m.largeur,
@@ -268,7 +271,7 @@ export function fichePion(p: VuePion, m: Modele | undefined, nomJeton?: string, 
   const gagnes = p.motsCles.filter((k) => !effet.includes(k));
   if (gagnes.length) effet += `${effet ? '\n' : ''}Passif : ${gagnes.join(', ')}.`;
   return {
-    nom: p.nom || nomJeton || 'Pion', famille: p.empereur ? 'neutre' : base?.famille ?? familleJeton ?? 'universelles', rarete: base?.rarete ?? (p.empereur ? 'Empereur' : 'Jeton'),
+    id: p.modele, nom: p.nom || nomJeton || 'Pion', famille: p.empereur ? 'neutre' : base?.famille ?? familleJeton ?? 'universelles', rarete: base?.rarete ?? (p.empereur ? 'Empereur' : 'Jeton'),
     categorie: p.empereur ? 'Empereur' : base ? 'Pion' : 'Jeton', coutDollars: base?.coutDollars ?? 0, coutFaveurs: base?.coutFaveurs ?? {},
     atk: p.atk, pv: p.pv, pvMax: p.pvMax, deplacement: p.deplacement, portee: p.portee, types: p.types, motsCles: p.motsCles,
     effet, ambiance: base?.ambiance ?? ambianceJeton, largeur: p.largeur, ecartAtk: Math.sign(p.atk - atkBase),
@@ -310,7 +313,7 @@ export type VersionCarte = 'normale' | 'foil' | 'full_art' | 'full_art_foil';
 
 /** Le dessin d'une carte (gabarit de la charte de décembre 2026, gabarit-carte.ts). */
 function dessinCarte(f: Fiche, o: OptionsCarte, fullArt: boolean): string {
-  return dessinGabarit({ ...f, familles: famillesCadre(f), ambiance: !!(f.ambiance ?? '').trim() }, fullArt, o.amelioration);
+  return dessinGabarit({ ...f, familles: famillesCadre(f), ambiance: !!(f.ambiance ?? '').trim(), illustration: illustrationDe(f.id) }, fullArt, o.amelioration);
 }
 
 /** Tailles déjà ajustées (en unités de la maquette), par nom et par texte : évite de remesurer à chaque rendu. */

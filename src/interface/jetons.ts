@@ -55,9 +55,9 @@ function preparer(): void {
 const trait = (m: Metal) => `url(#ap-g-${m})`;
 
 /** L'image de la carte, recadrée : la zone [x, y, côté] de l'illustration (262 × 196, à partir de x = 58) posée dans [bx, by, largeur]. */
-function image(familles: readonly Famille[], metal: Metal, decoupe: string, zone: [number, number, number], boite: [number, number, number]): string {
+function image(familles: readonly Famille[], metal: Metal, decoupe: string, zone: [number, number, number], boite: [number, number, number], illustration?: string): string {
   const [zx, zy, zl] = zone, [bx, by, bl] = boite, k = x2(bl / zl);
-  return `<g clip-path="url(#${decoupe})"><rect x="${bx}" y="${by}" width="${bl}" height="${bl * 2}" fill="${ENCRE_NUIT}"/><g transform="translate(${bx} ${by}) scale(${k}) translate(${-zx} ${-zy})">${artJeton(familles, metal)}</g></g>`;
+  return `<g clip-path="url(#${decoupe})"><rect x="${bx}" y="${by}" width="${bl}" height="${bl * 2}" fill="${ENCRE_NUIT}"/><g transform="translate(${bx} ${by}) scale(${k}) translate(${-zx} ${-zy})">${artJeton(familles, metal, illustration)}</g></g>`;
 }
 
 export interface OptionsPion {
@@ -72,6 +72,8 @@ export interface OptionsPion {
   cases?: number;
   couleurAtk?: string;
   couleurPv?: string;
+  /** Adresse de l'illustration de sa carte (illustrations.ts) ; sans elle, les rubans de sa divinité. */
+  illustration?: string;
 }
 
 /** Un pion : l'image de sa carte dans un cercle, le trait de sa rareté, sa tranche, l'ATK et les PV. */
@@ -82,7 +84,7 @@ export function jetonPion(o: OptionsPion): string {
   const decoupe = 'jt-decoupe-rond';
   const defs = definir(decoupe, () => `<clipPath id="${decoupe}"><circle cx="50" cy="50" r="45.5"/></clipPath>`);
   const tranche = o.cote === 'bas' ? `<circle class="tranche" cx="50" cy="57" r="48" fill="${PAPIER}"/>` : '<circle class="tranche" cx="50" cy="40" r="48" fill="#000"/>';
-  let s = `${defs}${tranche}<circle cx="50" cy="50" r="48" fill="${trait(metal)}"/>${image(o.familles, metal, decoupe, [104, 8, 169], [4.5, 4.5, 91])}`;
+  let s = `${defs}${tranche}<circle cx="50" cy="50" r="48" fill="${trait(metal)}"/>${image(o.familles, metal, decoupe, [104, 8, 169], [4.5, 4.5, 91], o.illustration)}`;
   if (o.atk !== null) s += pastille(7, 50, 12, o.atk, o.couleurAtk ?? CREME_NUIT);
   if (o.pv !== null) s += pastille(93, 50, 12, o.pv, o.couleurPv ?? ROSE_PV);
   return svg('0 0 100 100', s, 'jeton jeton-pion', 'overflow="visible"');
@@ -93,19 +95,19 @@ function plaque(o: OptionsPion, n: number, metal: Metal): string {
   const L = 100 * n, decoupe = `jt-decoupe-large-${n}`;
   const defs = definir(decoupe, () => `<clipPath id="${decoupe}"><rect x="4.5" y="4.5" width="${L - 9}" height="91" rx="15"/></clipPath>`);
   const tranche = o.cote === 'bas' ? `<rect class="tranche" x="2" y="9" width="${L - 4}" height="96" rx="17" fill="${PAPIER}"/>` : `<rect class="tranche" x="2" y="-8" width="${L - 4}" height="96" rx="17" fill="#000"/>`;
-  let s = `${defs}${tranche}<rect x="2" y="2" width="${L - 4}" height="96" rx="17" fill="${trait(metal)}"/>${image(o.familles, metal, decoupe, [58, 6, 262], [4.5, 4.5, L - 9])}`;
+  let s = `${defs}${tranche}<rect x="2" y="2" width="${L - 4}" height="96" rx="17" fill="${trait(metal)}"/>${image(o.familles, metal, decoupe, [58, 6, 262], [4.5, 4.5, L - 9], o.illustration)}`;
   if (o.atk !== null) s += pastille(7, 50, 12, o.atk, o.couleurAtk ?? CREME_NUIT);
   if (o.pv !== null) s += pastille(L - 7, 50, 12, o.pv, o.couleurPv ?? ROSE_PV);
   return svg(`0 0 ${L} 100`, s, 'jeton jeton-pion jeton-large', 'overflow="visible"');
 }
 
 /** Un bâtiment : plaque de 100 × 68, image de sa carte, trait de rareté, tranche, losanges de niveau, PV à droite. */
-export function jetonBatiment(o: { cote: Cote; familles: readonly Famille[]; rarete?: string; niveau: number; pv: number | string; couleurPv?: string }): string {
+export function jetonBatiment(o: { cote: Cote; familles: readonly Famille[]; rarete?: string; niveau: number; pv: number | string; couleurPv?: string; illustration?: string }): string {
   preparer();
   const metal = metalDe(o.rarete ?? ''), decoupe = 'jt-decoupe-plaque';
   const defs = definir(decoupe, () => `<clipPath id="${decoupe}"><rect x="4.5" y="4.5" width="91" height="59" rx="13" ry="13"/></clipPath>`);
   const tranche = o.cote === 'bas' ? `<rect class="tranche" x="2" y="6.8" width="96" height="64" rx="16" ry="15.4" fill="${PAPIER}"/>` : `<rect class="tranche" x="2" y="-4.8" width="96" height="64" rx="16" ry="15.4" fill="#000"/>`;
-  let s = `${defs}${tranche}<rect x="2" y="2" width="96" height="64" rx="16" ry="15.4" fill="${trait(metal)}"/>${image(o.familles, metal, decoupe, [80, 20, 210], [4.5, 4.5, 91])}`;
+  let s = `${defs}${tranche}<rect x="2" y="2" width="96" height="64" rx="16" ry="15.4" fill="${trait(metal)}"/>${image(o.familles, metal, decoupe, [80, 20, 210], [4.5, 4.5, 91], o.illustration)}`;
   // Les losanges du niveau, sur le bord du côté de l'adversaire : en haut pour le joueur du bas, en bas pour celui du haut.
   const y = o.cote === 'bas' ? 1.4 : 66.6, r = 6, plein = METAUX[metal].stops[2]!;
   for (let i = 0; i < 3; i++) {
@@ -154,6 +156,8 @@ export interface OptionsEmpereur {
   marque?: 'vrai' | 'leurre' | null;
   couleurAtk?: string;
   couleurPv?: string;
+  /** Adresse de l'illustration de sa carte d'Empereur (illustrations.ts). */
+  illustration?: string;
 }
 
 /** Un Empereur : l'écu peint aux couleurs de sa divinité, la couronne d'or, le trait d'or, la tranche de son joueur. */
@@ -162,7 +166,7 @@ export function jetonEmpereur(o: OptionsEmpereur): string {
   const decoupe = 'jt-decoupe-ecu';
   const defs = definir(decoupe, () => `<clipPath id="${decoupe}"><polygon points="${ecu(6)}"/></clipPath>`);
   const tranche = o.cote === 'bas' ? `<polygon class="tranche" points="${ecu(2, 7)}" fill="${PAPIER}"/>` : `<polygon class="tranche" points="${ecu(2, -10)}" fill="#000"/>`;
-  let s = `${defs}${tranche}<polygon points="${ecu(2)}" fill="${trait('or')}"/>${image([o.famille], 'or', decoupe, [111, 17, 139], [6, 6, 88])}`;
+  let s = `${defs}${tranche}<polygon points="${ecu(2)}" fill="${trait('or')}"/>${image([o.famille], 'or', decoupe, [111, 17, 139], [6, 6, 88], o.illustration)}`;
   s += couronne(50, 42, 60);
   if (o.marque) s += marque(50, 76, 11, o.marque);
   if (o.atk !== null) s += pastille(7, 50, 12, o.atk, o.couleurAtk ?? CREME_NUIT);

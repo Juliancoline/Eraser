@@ -14,6 +14,7 @@
     "tournoi": "node --experimental-strip-types --no-warnings outils/tournoi.ts",
     "ia": "node --experimental-strip-types --no-warnings outils/ia.ts",
     "suivi": "node --experimental-strip-types outils/suivi-cartes.ts --rapport",
+    "illustrations": "NODE_USE_ENV_PROXY=1 node --experimental-strip-types --no-warnings outils/illustrations.ts",
     "serveur": "node --experimental-strip-types src/serveur/serveur.ts",
     "start": "node --experimental-strip-types src/serveur/serveur.ts",
     "atelier": "vite build --config outils/atelier/vite.config.ts && node --experimental-strip-types outils/atelier/exporter.ts"
@@ -22,6 +23,7 @@
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "@types/three": "^0.187.0",
+    "sharp": "^0.35.6",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
