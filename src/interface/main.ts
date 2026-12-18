@@ -1096,16 +1096,18 @@ function dessinerPlateau(n: number): void {
 }
 
 /**
- * Plateau en 3D (plateau3d.ts, charte de décembre 2026, étape 5) : chargé à part au premier rendu d'une partie
- * (three.js ne pèse rien tant qu'on ne joue pas), posé sous la table HTML après chaque rendu. Tant qu'il n'est pas
- * prêt, sans WebGL ou avec l'option coupée, le plateau 2D reste (classe plateau-3d absente de la racine).
+ * Plateau en 3D (plateau3d.ts, charte de décembre 2026, refait le 18/12/2026) : chargé à part au premier rendu d'une
+ * partie (three.js ne pèse rien tant qu'on ne joue pas) ; la scène remplit l'écran derrière l'interface et la table
+ * HTML est posée dessus après chaque rendu. Tant qu'il n'est pas prêt, sans WebGL ou avec l'option coupée, le plateau
+ * 2D reste (classe plateau-3d absente de la racine). En 3D, la caméra remplace le grand plateau.
  */
 let module3d: typeof import('./plateau3d.ts') | null = null;
 let chargement3d = false;
 function plateau3d(): void {
   const racine = document.documentElement;
+  const partie = app.querySelector<HTMLElement>('.partie');
   const cadre = app.querySelector<HTMLElement>('.cadre-table'), table = app.querySelector<HTMLElement>('.table');
-  const voulu = reglages().plateau3d && !!cadre && !!table;
+  const voulu = reglages().plateau3d && !!partie && !!cadre && !!table;
   if (voulu && !module3d && !chargement3d) {
     chargement3d = true;
     import('./plateau3d.ts').then((m) => { module3d = m; plateau3d(); }, () => { /* hors ligne : le 2D reste */ });
@@ -1113,11 +1115,13 @@ function plateau3d(): void {
   if (!voulu || !module3d || !module3d.disponible(rangees(), plateau3d)) {
     racine.classList.remove('plateau-3d');
     module3d?.detacher();
-    if (table) { table.removeAttribute('style'); cadre!.style.removeProperty('perspective'); }
+    table?.removeAttribute('style');
+    if (partie && plateauAgrandi()) partie.classList.add('plateau-agrandi');
     return;
   }
   racine.classList.add('plateau-3d');
-  module3d.brancher(cadre!, table!);
+  partie!.classList.remove('plateau-agrandi');
+  module3d.brancher(partie!, cadre!, table!);
 }
 window.addEventListener('eraser:reglage', (e) => { if ((e as CustomEvent).detail === 'plateau3d') plateau3d(); });
 
@@ -1188,11 +1192,11 @@ function rendre(): void {
   const curseur = champ ? [champ.selectionStart ?? brouillon.length, champ.selectionEnd ?? brouillon.length] as const : null;
   const monTour = !v.resultat && session.joueur !== null && (v.decision ? v.decision.joueur : v.joueurActif) === session.joueur;
   app.innerHTML = `
-    <div class="partie${monTour ? ' mon-tour' : ''}${bacPose ? ' pose-bac' : ''}${plateauAgrandi() ? ' plateau-agrandi' : ''}">
+    <div class="partie${monTour ? ' mon-tour' : ''}${bacPose ? ' pose-bac' : ''}${plateauAgrandi() && !document.documentElement.classList.contains('plateau-3d') ? ' plateau-agrandi' : ''}">
       <header class="barre-adverse">${rendreJoueur(v, autre(bas))}${rendreEtat(v)}${rendreOutils(v)}</header>
       ${rendreMainAdverse(v, autre(bas))}
       <aside class="colonne gauche${journalOuvert ? ' journal-ouvert' : ''}${ongletGauche === 'discussion' && avecDiscussion() ? ' discussion-ouverte' : ''}">${rendreDetail(v)}${rendreColonneBas(v)}</aside>
-      <section class="centre"><div class="cadre-table"><div class="table">${rendreTable(v, ind)}</div></div></section>
+      <section class="centre"><div class="cadre-table"><div class="table">${rendreTable(v, ind)}</div></div>${rendreRecaps(v)}</section>
       <aside class="colonne droite">${rendreBlocRessources(v, autre(bas))}<div class="milieu-droite">${rendreRail(v)}${rendrePiles(v)}${rendreCimetieres(v)}</div>${rendreBlocRessources(v, bas)}</aside>
       <footer class="barre-joueur">${rendreJoueur(v, bas)}${rendreMain(v)}${rendreTour(v)}</footer>
     </div>
@@ -2241,11 +2245,41 @@ function rendreQuetes(v: Vue): string {
 }
 
 /**
- * Rail entre le plateau et les pioches : en haut les quêtes apparues (une pastille par quête, qui s'agrandit au survol
- * et déplie la quête : cartes à jouer, deck où les trouver, récompense), en bas le zoom du plateau.
+ * Rail entre le plateau et les pioches : les quêtes apparues (une pastille par quête, qui s'agrandit au survol et
+ * déplie la quête : cartes à jouer, deck où les trouver, récompense). Les boutons du zoom du plateau (« + », loupe,
+ * « − ») ont été retirés le 18/12/2026 (demande de Julian) : la molette suffit.
  */
 function rendreRail(v: Vue): string {
-  return `<div class="rail"><div class="rail-quetes">${rendreQuetes(v)}</div><div class="rail-zoom">${rendreRailZoom()}</div></div>`;
+  return `<div class="rail"><div class="rail-quetes">${rendreQuetes(v)}</div></div>`;
+}
+
+/**
+ * Récapitulatif des pions de chaque joueur (demande de Julian du 18/12/2026), de part et d'autre du plateau en 3D :
+ * vous à gauche, l'adversaire à droite. Une ligne par sorte de pion (ses Empereurs ensemble, les pions cachés
+ * ensemble) : son jeton en petit et leur nombre (« × 8 »). Au survol, sa carte s'affiche à gauche et ses pions
+ * s'éclairent sur le plateau.
+ */
+function rendreRecaps(v: Vue): string {
+  const bas = session?.joueur ?? 0;
+  const recap = (j: IdJoueur, cote: 'gauche' | 'droite') => {
+    const groupes = new Map<string, VuePion[]>();
+    for (const p of v.pions) {
+      if (p.proprietaire !== j) continue;
+      const cle = p.cache ? 'cache' : p.empereur ? 'empereur' : p.modele;
+      groupes.set(cle, [...(groupes.get(cle) ?? []), p]);
+    }
+    const ordre = [...groupes.entries()].sort(([a, x], [b, y]) => Number(b === 'empereur') - Number(a === 'empereur') || y.length - x.length || nomModele(x[0].modele).localeCompare(nomModele(y[0].modele)));
+    const lignes = ordre.map(([cle, ps]) => {
+      const p = ps[0];
+      const jeton = cle === 'empereur' ? dessinEmpereur(v, j, { atk: null, pv: null })
+        : jetonPion({ cote: coteDe(j), familles: famillesPion(p), rarete: p.cache ? undefined : MODELES.get(p.modele)?.rarete, atk: null, pv: null, cases: 1 });
+      const nom = cle === 'cache' ? 'Pions cachés' : cle === 'empereur' ? 'Empereurs' : p.nom || nomModele(p.modele);
+      return `<div class="recap-ligne" data-uid="${p.uid}" data-uids="${ps.map((q) => q.uid).join(' ')}" aria-label="${echapper(nom)} : ${ps.length}"><span class="recap-jeton">${jeton}</span><span class="recap-nombre">×${ps.length}</span></div>`;
+    }).join('');
+    const total = [...groupes.values()].reduce((n, ps) => n + ps.length, 0);
+    return `<div class="recap ${cote} ${campDe(j)}"><p class="recap-titre">${echapper(nomJoueur(j))}<small>${total} pion${total > 1 ? 's' : ''}</small></p><div class="recap-lignes">${lignes}</div></div>`;
+  };
+  return recap(bas, 'gauche') + recap(autre(bas), 'droite');
 }
 
 /** Panneau « Quêtes » : pour chaque quête apparue, les cartes à jouer (et qui les a jouées), puis la récompense. */
@@ -2806,7 +2840,6 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
       return;
     }
     case 'zoom': return zoomer(Number(d.pas));
-    case 'zoom-plateau': return agrandirPlateau(Number(d.pas) > 0);
     case 'marquer':
       if (aDefausser.has(d.uid!)) aDefausser.delete(d.uid!);
       else {
@@ -2999,7 +3032,7 @@ function montrerApercu(el: HTMLElement): void {
   if (selection && selection.type !== 'carte' && selection.uid === cle) return cacherApercu();
   if (fente.dataset.pour === cle) return;
   let html = '';
-  if (el.classList.contains('pion')) {
+  if (el.classList.contains('pion') || el.classList.contains('recap-ligne')) {
     const p = v.pions.find((q) => q.uid === el.dataset.uid);
     if (p) html = carteHtml(ficheDuPion(p), { largeur: '100%', classes: ['lue'] });
   } else if (el.dataset.apercu) {
@@ -3655,23 +3688,10 @@ function agrandirPlateau(oui: boolean): void {
   }
 }
 
-/** Commandes du grand plateau, dans le rail à droite du plateau. */
-function rendreRailZoom(): string {
-  const a = plateauAgrandi();
-  const aide = a
-    ? 'Grand plateau : tout le plateau prend la hauteur de l\'écran ; la main est repliée en bas, survolez une carte pour la lire. « − » ou molette vers vous pour revenir.'
-    : 'Agrandir le plateau : il prend toute la hauteur de l\'écran, sans rien couper ; la main se replie en bas. « + » ou molette sur le plateau.';
-  return `<div class="boutons-zoom${a ? ' actif' : ''}" data-info="${aide}">
-    <button class="bouton-zoom" data-action="zoom-plateau" data-pas="1" aria-label="Agrandir le plateau"${a ? ' disabled' : ''}>+</button>
-    <span class="niveau-zoom">${ICONE_LOUPE}</span>
-    <button class="bouton-zoom" data-action="zoom-plateau" data-pas="-1" aria-label="Réduire le plateau"${a ? '' : ' disabled'}>−</button>
-  </div>`;
-}
-
 /** Molette sur le plateau : vers l'avant, grand plateau ; vers soi, taille normale (un cran à la fois). */
 let molettePlateau = 0;
 app.addEventListener('wheel', (ev) => {
-  if (!(ev.target as HTMLElement).closest('.cadre-table') || glisse?.actif || ev.ctrlKey || ecranEtroit()) return;
+  if (!(ev.target as HTMLElement).closest('.cadre-table') || glisse?.actif || ev.ctrlKey || ecranEtroit() || document.documentElement.classList.contains('plateau-3d')) return;
   ev.preventDefault();
   if (Math.abs(ev.deltaY) < 4 || performance.now() < molettePlateau) return;
   molettePlateau = performance.now() + 450;
@@ -4013,6 +4033,12 @@ document.addEventListener('pointercancel', (ev) => {
   lacherGlisse(null);
 });
 
+/** Les pions d'une ligne du récapitulatif s'éclairent sur le plateau (uids séparés par des espaces ; vide : aucun). */
+function mettreEnAvant(uids: string): void {
+  const voulus = new Set(uids.split(' ').filter(Boolean));
+  for (const el of app.querySelectorAll<HTMLElement>('.pion[data-uid]')) el.classList.toggle('mis-en-avant', voulus.has(el.dataset.uid!));
+}
+
 app.addEventListener('mouseover', (ev) => {
   if (glisse?.actif) return;
   const t = ev.target as HTMLElement;
@@ -4020,7 +4046,9 @@ app.addEventListener('mouseover', (ev) => {
   if (pion) montrerSurvol(pion.dataset.uid!);
   const batiment = pion ? null : t.closest<HTMLElement>('.emplacement[data-uid]');
   if (batiment) montrerSurvolBatiment(batiment.dataset.uid!);
-  const objet = pion ?? t.closest<HTMLElement>('[data-apercu]');
+  const recap = t.closest<HTMLElement>('.recap-ligne');
+  if (recap) mettreEnAvant(recap.dataset.uids ?? '');
+  const objet = pion ?? recap ?? t.closest<HTMLElement>('[data-apercu]');
   if (objet) montrerApercu(objet);
   const cible = t.closest<HTMLElement>('[data-action="case"], [data-action="pion"], [data-action="emplacement"]');
   montrerPrevision(cible, ev.clientX, ev.clientY);
@@ -4042,7 +4070,9 @@ app.addEventListener('mouseout', (ev) => {
   if (pion && !pion.contains(vers)) effacerSurvol();
   const batiment = pion ? null : t.closest<HTMLElement>('.emplacement[data-uid]');
   if (batiment && !batiment.contains(vers) && survole === batiment.dataset.uid) effacerSurvol();
-  const objet = pion ?? t.closest<HTMLElement>('[data-apercu]');
+  const recap = t.closest<HTMLElement>('.recap-ligne');
+  if (recap && !recap.contains(vers)) mettreEnAvant('');
+  const objet = pion ?? recap ?? t.closest<HTMLElement>('[data-apercu]');
   if (objet && !objet.contains(vers)) cacherApercu();
   const cible = t.closest<HTMLElement>('[data-action="case"], [data-action="pion"], [data-action="emplacement"]');
   if (cible && !cible.contains(vers) && !glisse?.actif) { prevision.classList.remove('visible'); cible.classList.remove('survol-depot'); if (filetMontre) effacerFleches(); }

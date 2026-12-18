@@ -81,7 +81,7 @@ export function jetonPion(o: OptionsPion): string {
   if (n > 1) return plaque(o, n, metal);
   const decoupe = 'jt-decoupe-rond';
   const defs = definir(decoupe, () => `<clipPath id="${decoupe}"><circle cx="50" cy="50" r="45.5"/></clipPath>`);
-  const tranche = o.cote === 'bas' ? `<circle cx="50" cy="57" r="48" fill="${PAPIER}"/>` : '<circle cx="50" cy="40" r="48" fill="#000"/>';
+  const tranche = o.cote === 'bas' ? `<circle class="tranche" cx="50" cy="57" r="48" fill="${PAPIER}"/>` : '<circle class="tranche" cx="50" cy="40" r="48" fill="#000"/>';
   let s = `${defs}${tranche}<circle cx="50" cy="50" r="48" fill="${trait(metal)}"/>${image(o.familles, metal, decoupe, [104, 8, 169], [4.5, 4.5, 91])}`;
   if (o.atk !== null) s += pastille(7, 50, 12, o.atk, o.couleurAtk ?? CREME_NUIT);
   if (o.pv !== null) s += pastille(93, 50, 12, o.pv, o.couleurPv ?? ROSE_PV);
@@ -92,7 +92,7 @@ export function jetonPion(o: OptionsPion): string {
 function plaque(o: OptionsPion, n: number, metal: Metal): string {
   const L = 100 * n, decoupe = `jt-decoupe-large-${n}`;
   const defs = definir(decoupe, () => `<clipPath id="${decoupe}"><rect x="4.5" y="4.5" width="${L - 9}" height="91" rx="15"/></clipPath>`);
-  const tranche = o.cote === 'bas' ? `<rect x="2" y="9" width="${L - 4}" height="96" rx="17" fill="${PAPIER}"/>` : `<rect x="2" y="-8" width="${L - 4}" height="96" rx="17" fill="#000"/>`;
+  const tranche = o.cote === 'bas' ? `<rect class="tranche" x="2" y="9" width="${L - 4}" height="96" rx="17" fill="${PAPIER}"/>` : `<rect class="tranche" x="2" y="-8" width="${L - 4}" height="96" rx="17" fill="#000"/>`;
   let s = `${defs}${tranche}<rect x="2" y="2" width="${L - 4}" height="96" rx="17" fill="${trait(metal)}"/>${image(o.familles, metal, decoupe, [58, 6, 262], [4.5, 4.5, L - 9])}`;
   if (o.atk !== null) s += pastille(7, 50, 12, o.atk, o.couleurAtk ?? CREME_NUIT);
   if (o.pv !== null) s += pastille(L - 7, 50, 12, o.pv, o.couleurPv ?? ROSE_PV);
@@ -104,7 +104,7 @@ export function jetonBatiment(o: { cote: Cote; familles: readonly Famille[]; rar
   preparer();
   const metal = metalDe(o.rarete ?? ''), decoupe = 'jt-decoupe-plaque';
   const defs = definir(decoupe, () => `<clipPath id="${decoupe}"><rect x="4.5" y="4.5" width="91" height="59" rx="13" ry="13"/></clipPath>`);
-  const tranche = o.cote === 'bas' ? `<rect x="2" y="6.8" width="96" height="64" rx="16" ry="15.4" fill="${PAPIER}"/>` : `<rect x="2" y="-4.8" width="96" height="64" rx="16" ry="15.4" fill="#000"/>`;
+  const tranche = o.cote === 'bas' ? `<rect class="tranche" x="2" y="6.8" width="96" height="64" rx="16" ry="15.4" fill="${PAPIER}"/>` : `<rect class="tranche" x="2" y="-4.8" width="96" height="64" rx="16" ry="15.4" fill="#000"/>`;
   let s = `${defs}${tranche}<rect x="2" y="2" width="96" height="64" rx="16" ry="15.4" fill="${trait(metal)}"/>${image(o.familles, metal, decoupe, [80, 20, 210], [4.5, 4.5, 91])}`;
   // Les losanges du niveau, sur le bord du côté de l'adversaire : en haut pour le joueur du bas, en bas pour celui du haut.
   const y = o.cote === 'bas' ? 1.4 : 66.6, r = 6, plein = METAUX[metal].stops[2]!;
@@ -161,7 +161,7 @@ export function jetonEmpereur(o: OptionsEmpereur): string {
   preparer();
   const decoupe = 'jt-decoupe-ecu';
   const defs = definir(decoupe, () => `<clipPath id="${decoupe}"><polygon points="${ecu(6)}"/></clipPath>`);
-  const tranche = o.cote === 'bas' ? `<polygon points="${ecu(2, 7)}" fill="${PAPIER}"/>` : `<polygon points="${ecu(2, -10)}" fill="#000"/>`;
+  const tranche = o.cote === 'bas' ? `<polygon class="tranche" points="${ecu(2, 7)}" fill="${PAPIER}"/>` : `<polygon class="tranche" points="${ecu(2, -10)}" fill="#000"/>`;
   let s = `${defs}${tranche}<polygon points="${ecu(2)}" fill="${trait('or')}"/>${image([o.famille], 'or', decoupe, [111, 17, 139], [6, 6, 88])}`;
   s += couronne(50, 42, 60);
   if (o.marque) s += marque(50, 76, 11, o.marque);

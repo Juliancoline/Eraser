@@ -13,6 +13,8 @@ export interface Instantane {
   vue: Vue | null;
   pointDeVue: IdJoueur | null;
   objets: Map<string, DOMRect>;
+  /** Place des mêmes dans la table de la page, sans sa transformation (pour les glissements, en 2D comme en 3D). */
+  locaux?: Map<string, { x: number; y: number }>;
   main: Map<string, { rect: DOMRect; html: string }>;
   places: Map<string, DOMRect>;
 }
@@ -47,17 +49,41 @@ export const mouvementReduit = () => matchMedia('(prefers-reduced-motion: reduce
 
 export function prendreInstantane(app: HTMLElement, vue: Vue | null, pointDeVue: IdJoueur | null): Instantane {
   const objets = new Map<string, DOMRect>();
-  for (const el of app.querySelectorAll<HTMLElement>('.pion[data-uid], .emplacement[data-uid]')) objets.set(el.dataset.uid!, el.getBoundingClientRect());
+  const locaux = new Map<string, { x: number; y: number }>();
+  for (const el of app.querySelectorAll<HTMLElement>('.pion[data-uid], .emplacement[data-uid]')) {
+    objets.set(el.dataset.uid!, el.getBoundingClientRect());
+    const l = placeLocale(el);
+    if (l) locaux.set(el.dataset.uid!, l);
+  }
   const main = new Map<string, { rect: DOMRect; html: string }>();
   const places = new Map<string, DOMRect>();
   for (const el of app.querySelectorAll<HTMLElement>('.main-joueur .carte-jeu[data-uid]')) {
     main.set(el.dataset.uid!, { rect: el.getBoundingClientRect(), html: el.outerHTML });
     if (el.parentElement) places.set(el.dataset.uid!, el.parentElement.getBoundingClientRect());
   }
-  return { vue, pointDeVue, objets, main, places };
+  return { vue, pointDeVue, objets, locaux, main, places };
 }
 
 // ---------------------------------------------------------------- petits outils
+
+/**
+ * Place d'un pion ou d'un bâtiment dans la table de la page, sans transformation (offsetLeft, offsetTop) : en 3D, la
+ * table est posée en perspective, et un glissement se compte dans ses pixels à elle, pas dans ceux de l'écran.
+ */
+function placeLocale(el: HTMLElement): { x: number; y: number } | null {
+  let x = 0, y = 0, e: HTMLElement | null = el;
+  while (e && !e.classList.contains('table')) {
+    x += e.offsetLeft; y += e.offsetTop;
+    e = e.offsetParent as HTMLElement | null;
+  }
+  return e ? { x, y } : null;
+}
+
+/** Un écart à l'écran, ramené aux pixels de l'élément (en 3D, la table est vue en perspective). */
+function versLocal(el: HTMLElement, dx: number, dy: number): { dx: number; dy: number } {
+  const r = el.getBoundingClientRect();
+  return { dx: r.width ? (dx * el.offsetWidth) / r.width : dx, dy: r.height ? (dy * el.offsetHeight) / r.height : dy };
+}
 
 const centre = (r: DOMRect) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
 
@@ -355,7 +381,8 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
       const ancien = avant!.objets.get(uid);
       const delai = delaiObjet.get(uid) ?? 0;
       if (ancien) {
-        const dx = ancien.left - r.left, dy = ancien.top - r.top;
+        const l0 = avant!.locaux?.get(uid), l1 = placeLocale(el);
+        const dx = l0 && l1 ? l0.x - l1.x : ancien.left - r.left, dy = l0 && l1 ? l0.y - l1.y : ancien.top - r.top;
         if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
           el.animate([{ translate: `${dx}px ${dy}px`, zIndex: 5 }, { translate: '0 0', zIndex: 5 }],
             { duration: d(Math.min(520, 220 + Math.hypot(dx, dy) * 0.5)), delay: delai, easing: 'cubic-bezier(0.25, 0.8, 0.3, 1)', fill: 'backwards' });
@@ -444,7 +471,8 @@ function attaque(app: HTMLElement, avant: Instantane | null, de: string, vers: s
   const dx = b.x - a.x, dy = b.y - a.y;
   const contact = Math.hypot(dx, dy) < Math.max(ra.width, ra.height) * 1.6;
   if (contact && el) {
-    el.animate([{ translate: '0 0' }, { translate: `${dx * 0.38}px ${dy * 0.38}px`, offset: 0.45 }, { translate: '0 0' }], { duration: d(260), easing: 'ease-in-out' });
+    const l = versLocal(el, dx, dy);
+    el.animate([{ translate: '0 0' }, { translate: `${l.dx * 0.38}px ${l.dy * 0.38}px`, offset: 0.45 }, { translate: '0 0' }], { duration: d(260), easing: 'ease-in-out' });
   } else {
     el?.animate([{ scale: 1 }, { scale: 1.1, offset: 0.3 }, { scale: 1 }], { duration: d(240) });
     projectile(ra, rb, 'attaque');
