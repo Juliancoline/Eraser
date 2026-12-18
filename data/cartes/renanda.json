@@ -1157,7 +1157,7 @@
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Passif : peut utiliser son actif 2 fois par tour.\nActif : posez 1 piège Bombe.",
-    "description_image": "Errol, saboteur au sourire espiègle, lunettes sur le front, tablier de cuir garni de mèches et de petits outils. Accroupi, il enterre une bombe de fonte et en tient déjà une seconde sous le bras, son mousquet court posé à côté de lui. Ruines au crépuscule. Les mèches enroulées à son bras rougeoient.",
+    "description_image": "Errol, saboteur au sourire espiègle, lunettes de cuivre sur le front, tablier de cuir garni de rouages, de cordelettes et de petits outils. Accroupi dans les gravats, il dissimule un piège mécanique de fonte et de ressorts et tient un second engin semblable sous le bras, son mousquet court posé à côté de lui. Ruines au crépuscule. Les cordelettes enroulées à son bras rougeoient comme des braises.",
     "types": [
       "Humain",
       "Archée"

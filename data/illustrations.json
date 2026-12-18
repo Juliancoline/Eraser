@@ -984,6 +984,14 @@
       "qualite": "medium",
       "le": "2026-12-18T19:22:40.735Z"
     },
+    "hera-peste-noire": {
+      "fichier": "hera-peste-noire.webp",
+      "empreinte": "81203eff70",
+      "prompt": "ff19223a59",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T20:03:26.958Z"
+    },
     "hera-pluie-de-sang": {
       "fichier": "hera-pluie-de-sang.webp",
       "empreinte": "0024c7efc6",
@@ -2178,6 +2186,14 @@
       "modele": "gpt-image-2",
       "qualite": "medium",
       "le": "2026-12-18T18:55:38.688Z"
+    },
+    "renanda-saboteuse": {
+      "fichier": "renanda-saboteuse.webp",
+      "empreinte": "ff31a67b8a",
+      "prompt": "bd8d8654e1",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T20:03:22.736Z"
     },
     "renanda-salle-des-machines": {
       "fichier": "renanda-salle-des-machines.webp",
