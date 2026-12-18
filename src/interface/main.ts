@@ -2386,6 +2386,38 @@ function rendreModificateurs(v: Vue, cible: CibleModificateur): string {
 
 const texteModificateurs = (v: Vue, cible: CibleModificateur) => `Effets en cours : ${lignesModificateurs(v, cible).join(' ; ')}`;
 
+/**
+ * Carte de la main levée (agrandie pour être lue). Elle ne suit pas :hover : la carte agrandie couvre ses voisines,
+ * et la souris restait « dessus » en glissant vers la suivante (demande de Julian du 18/12/2026 : « certaines restent
+ * affichées en passant à l'autre »). leverMain choisit la carte d'après la place de la souris sur la rangée, à la
+ * position des cartes au repos ; au-dessus de la rangée, la carte levée le reste tant que la souris est sur elle.
+ */
+let mainLevee: string | null = null;
+
+function leverMain(x: number, y: number): void {
+  const eventail = app.querySelector<HTMLElement>('.main-joueur .eventail');
+  const places = eventail ? [...eventail.querySelectorAll<HTMLElement>(':scope > .place-main')] : [];
+  let choisie: HTMLElement | null = null;
+  if (eventail && places.length) {
+    const er = eventail.getBoundingClientRect();
+    const gauche = (p: HTMLElement) => er.left + p.offsetLeft;
+    const premiere = places[0], derniere = places[places.length - 1];
+    const dansRangee = y >= er.top + premiere.offsetTop && x >= gauche(premiere) && x < gauche(derniere) + derniere.offsetWidth;
+    if (dansRangee) {
+      // Chaque carte couvre la précédente : la place visible d'une carte va de son bord gauche à celui de la suivante.
+      for (const p of places) if (x >= gauche(p)) choisie = p;
+    } else {
+      const levee = places.find((p) => p.classList.contains('levee'));
+      const r = levee?.getBoundingClientRect();
+      if (levee && r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) choisie = levee;
+    }
+  }
+  const uid = choisie?.querySelector<HTMLElement>('.carte-jeu[data-uid]')?.dataset.uid ?? null;
+  if (uid === mainLevee && (!choisie || choisie.classList.contains('levee'))) return;
+  mainLevee = uid;
+  for (const p of places) p.classList.toggle('levee', p === choisie);
+}
+
 /** La main, en éventail au bas de l'écran ; une carte survolée se lève et grandit pour être lue. */
 function rendreMain(v: Vue): string {
   const moi = session!.joueur;
@@ -2402,7 +2434,7 @@ function rendreMain(v: Vue): string {
     if (e && m && jouable(e, moi, c, m)) classes.push('jouable');
     if (selection?.type === 'carte' && selection.uid === c.uid) classes.push('selection');
     if (aDefausser.has(c.uid)) classes.push('marquee');
-    return `<div class="place-main" style="--a:${(r * pas).toFixed(2)}deg;--y:${(r * r * 0.07).toFixed(2)}rem;z-index:${i + 1}">${carteDe(c, { action, classes, largeur: '8.6rem' })}</div>`;
+    return `<div class="place-main${c.uid === mainLevee ? ' levee' : ''}" style="--a:${(r * pas).toFixed(2)}deg;--y:${(r * r * 0.07).toFixed(2)}rem;z-index:${i + 1}">${carteDe(c, { action, classes, largeur: '8.6rem' })}</div>`;
   }).join('');
   // Une carte choisie pour être posée : la main s'abaisse et ne s'agrandit plus, pour laisser tout le plateau libre.
   const pose = selection?.type === 'carte' && !defausse;
@@ -4406,6 +4438,14 @@ app.addEventListener('mouseover', (ev) => {
   const ligne = t.closest<HTMLElement>('.journal p[data-ligne]');
   if (ligne) montrerLigne(ligne);
 });
+
+// Carte levée de la main (leverMain) : la souris seulement (au doigt, un appui ouvre la loupe).
+document.addEventListener('pointermove', (ev) => {
+  if (ev.pointerType === 'touch' || glisse?.actif) return;
+  if (!mainLevee && !(ev.target as HTMLElement | null)?.closest?.('.main-joueur')) return;
+  leverMain(ev.clientX, ev.clientY);
+}, { passive: true });
+document.documentElement.addEventListener('mouseleave', () => { if (mainLevee) leverMain(-1, -1); });
 
 app.addEventListener('mouseout', (ev) => {
   const t = ev.target as HTMLElement;

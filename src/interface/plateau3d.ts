@@ -203,7 +203,7 @@ function creerRendu(): THREE.WebGLRenderer | null {
     rendu.shadowMap.enabled = true;
     rendu.shadowMap.type = THREE.PCFShadowMap;
     rendu.toneMapping = THREE.ACESFilmicToneMapping;
-    rendu.toneMappingExposure = 1.18;
+    rendu.toneMappingExposure = 1.4;
     toile.addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
     construireMonde();
   } catch {
@@ -320,9 +320,9 @@ function construireMonde(): void {
   ombreTable.position.y = NIVEAU_SOL + 0.002;
   scene.add(ombreTable);
 
-  scene.add(new THREE.AmbientLight('#ffffff', 0.08));
-  scene.add(new THREE.HemisphereLight('#7d8aa8', '#24190f', 0.42));
-  lune = new THREE.DirectionalLight('#aab9dc', 0.5);
+  scene.add(new THREE.AmbientLight('#ffffff', 0.32));
+  scene.add(new THREE.HemisphereLight('#8f9bb8', '#3a2a1a', 0.95));
+  lune = new THREE.DirectionalLight('#aab9dc', 0.95);
   lune.position.set(-7, 14, -9);
   lune.castShadow = true;
   Object.assign(lune.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 40 });
@@ -335,9 +335,9 @@ function construireMonde(): void {
   rendu!.shadowMap.autoUpdate = false;
 
   // La lumière de deux bougies, hors du cadre : vers le fond, à gauche de la table et derrière elle à droite.
-  const places: [number, number, number, number][] = [[-6.4, 1.7, -4.6, 34], [5.6, 1.9, -7.8, 28]];
+  const places: [number, number, number, number][] = [[-6.4, 1.7, -4.6, 60], [5.6, 1.9, -7.8, 50]];
   places.forEach(([x, y, z, force], i) => {
-    const lumiere = new THREE.PointLight('#ffb466', force, 34, 1.6);
+    const lumiere = new THREE.PointLight('#ffb466', force, 44, 1.45);
     lumiere.position.set(x, y, z);
     scene.add(lumiere);
     bougies.push({ lumiere, x, y, z, force, graine: i * 7.3 + 1 });
@@ -709,7 +709,7 @@ function image(t: number, seule = false): void {
     dernierVacillement = t;
     const lueur = vaciller(t / 1000);
     // Le voile assombrit un peu les faces des jetons quand la flamme baisse.
-    const o = Math.min(0.14, Math.max(0, 0.05 + (1 - lueur) * 0.3)).toFixed(2);
+    const o = Math.min(0.1, Math.max(0, 0.02 + (1 - lueur) * 0.3)).toFixed(2);
     if (voile && o !== opaciteVoile) { voile.style.opacity = o; opaciteVoile = o; }
     if (filetActif) {
       const voulu = partieActive.classList.contains('mon-tour') ? 0.9 : 0.35;

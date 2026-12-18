@@ -358,7 +358,8 @@ body.camera-en-cours, body.camera-en-cours * { cursor: grabbing !important; user
 .place-main { position: relative; pointer-events: auto; margin-left: var(--m, 0); transform: translateY(var(--y, 0)) rotate(var(--a, 0deg)); transform-origin: 50% 130%; transition: transform .26s var(--aisance), margin .26s var(--aisance); animation: distribuer .5s var(--aisance) both; }
 @keyframes distribuer { from { opacity: 0; transform: translateY(4rem) rotate(var(--a, 0deg)); } }
 .place-main .carte-jeu { transition: box-shadow .2s ease, filter .25s ease; }
-.place-main:hover { z-index: 60 !important; transform: translateY(calc(var(--h-main, var(--h-bas)) - 12.04rem - 1.1rem)) scale(var(--zoom-main, 1.85)); transform-origin: 50% 100%; }
+/* Carte levée : choisie par main.ts d'après la place de la souris sur la rangée (leverMain), pas par :hover. */
+.place-main.levee { z-index: 60 !important; transform: translateY(calc(var(--h-main, var(--h-bas)) - 12.04rem - 1.1rem)) scale(var(--zoom-main, 1.85)); transform-origin: 50% 100%; }
 @media (max-height: 800px) { .place-main { --zoom-main: 1.62; } }
 /*
   Pose en cours (carte choisie ou glissée) : la main s'abaisse et ne s'agrandit plus, pour que rien ne couvre le
@@ -366,22 +367,22 @@ body.camera-en-cours, body.camera-en-cours * { cursor: grabbing !important; user
 */
 .main-joueur.pose .eventail { translate: -50% 2.6rem; animation: abaisser-main .28s var(--aisance) both; }
 @keyframes abaisser-main { from { translate: -50% 0; } }
-.main-joueur.pose .place-main:hover { z-index: auto !important; transform: translateY(calc(var(--y, 0rem) - .7rem)) rotate(var(--a, 0deg)); transform-origin: 50% 130%; }
-.main-joueur.pose .place-main:hover + .place-main { margin-left: var(--m, 0); }
+.main-joueur.pose .place-main.levee { z-index: auto !important; transform: translateY(calc(var(--y, 0rem) - .7rem)) rotate(var(--a, 0deg)); transform-origin: 50% 130%; }
+.main-joueur.pose .place-main.levee + .place-main { margin-left: var(--m, 0); }
 .main-joueur.pose .place-main:has(.selection) { z-index: 60 !important; transform: translateY(calc(var(--y, 0rem) - 1.5rem)) rotate(var(--a, 0deg)); transform-origin: 50% 130%; }
 .main-joueur.pose .carte-jeu:not(.selection) { filter: brightness(.58) saturate(.7) !important; }
 .main-joueur .carte-jeu.souleve { opacity: .32; }
 body.glisse-en-cours .place-main { pointer-events: none; }
 .pion.deplacable, .main-joueur .carte-jeu { touch-action: none; }
-.place-main:hover + .place-main { margin-left: calc(var(--m, 0rem) + 2.6rem); }
-.place-main:hover .carte-jeu { box-shadow: 0 .6rem 2.2rem #000, 0 0 2rem rgba(244, 221, 150, .2); }
+.place-main.levee + .place-main { margin-left: calc(var(--m, 0rem) + 2.6rem); }
+.place-main.levee .carte-jeu { box-shadow: 0 .6rem 2.2rem #000, 0 0 2rem rgba(244, 221, 150, .2); }
 .mon-tour .main-joueur:not(.defausse) .carte-jeu:not(.jouable) { filter: brightness(.74) saturate(.8); }
-.mon-tour .main-joueur .place-main:hover .carte-jeu, .main-joueur.defausse .carte-jeu { filter: none; }
+.mon-tour .main-joueur .place-main.levee .carte-jeu, .main-joueur.defausse .carte-jeu { filter: none; }
 .main-joueur .carte-jeu.jouable { box-shadow: 0 0 0 .1rem rgba(244, 221, 150, .85), 0 0 1.3rem rgba(244, 221, 150, .45), 0 .5rem 1.2rem rgba(0, 0, 0, .5); cursor: grab; }
 .main-joueur .carte-jeu.selection { box-shadow: 0 0 0 .14rem var(--ui-or-clair), 0 0 2.2rem var(--lueur-or), 0 .6rem 2rem #000; }
 .main-joueur.defausse .carte-jeu.marquee { filter: grayscale(.85) brightness(.5); box-shadow: 0 0 0 .16rem var(--hera-clair), 0 0 1.2rem rgba(0, 0, 0, .8); }
 /* Une carte marquée pour la défausse s'enfonce sous les autres. */
-.main-joueur.defausse .place-main:has(.marquee):not(:hover) { transform: translateY(calc(var(--y, 0rem) + 2.2rem)) rotate(var(--a, 0deg)); }
+.main-joueur.defausse .place-main:has(.marquee):not(.levee) { transform: translateY(calc(var(--y, 0rem) + 2.2rem)) rotate(var(--a, 0deg)); }
 .main-joueur.defausse .carte-jeu { cursor: pointer; }
 
 .tour { grid-column: 3; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: .9rem; padding: 0 1.6rem 1.5rem 0; }
@@ -839,7 +840,7 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
   .plateau-agrandi .barre-adverse { pointer-events: none; }
   .plateau-agrandi .barre-adverse > * { pointer-events: auto; }
   .plateau-agrandi .main-joueur:not(.defausse) .eventail { translate: -50% var(--repli); animation: none; transition: translate .26s var(--aisance); }
-  .plateau-agrandi .main-joueur:not(.defausse, .pose) .place-main:hover { transform: translateY(calc(var(--h-main, var(--h-bas)) - 12.04rem - 1.1rem - var(--repli))) scale(var(--zoom-main, 1.85)); }
+  .plateau-agrandi .main-joueur:not(.defausse, .pose) .place-main.levee { transform: translateY(calc(var(--h-main, var(--h-bas)) - 12.04rem - 1.1rem - var(--repli))) scale(var(--zoom-main, 1.85)); }
 }
 
 /* ------------------------------------------------------------------ écrans étroits */
