@@ -18,3 +18,6 @@ export function illustrationDe(id: string | undefined | null): string | undefine
 
 /** Nombre d'illustrations disponibles. */
 export const nombreIllustrations = () => Object.keys(images).length;
+
+/** L'empreinte de l'image d'une carte (elle change quand l'image est refaite), ou undefined. L'atelier y attache l'avis de Julian. */
+export const empreinteIllustration = (id: string): string | undefined => images[id]?.empreinte;

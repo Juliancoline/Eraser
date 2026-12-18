@@ -5,6 +5,7 @@
 //   node --experimental-strip-types outils/atelier/appliquer.ts --decks decks.json     reporte les decks dans data/decks-depart.json
 //   node --experimental-strip-types outils/atelier/appliquer.ts --lexique lexique.json reporte les mots-clés et effets dans data/lexique.json
 //   node --experimental-strip-types outils/atelier/appliquer.ts --paquets paquets.json reporte les règles des paquets dans data/paquets.json
+//   node --experimental-strip-types outils/atelier/appliquer.ts --avis avis.json       reporte les avis sur les illustrations dans data/illustrations.json
 //   node --experimental-strip-types outils/atelier/appliquer.ts --csv                  réécrit seulement le CSV
 //
 // modifs.json : un tableau de { id, champs, modifie_le } (les documents de la collection « modifs » de l'atelier), cartes
@@ -355,6 +356,37 @@ function ecrireImages(brut: unknown): void {
   console.log('Style des images reporté dans data/images-cartes.json. Relancer npm run atelier, puis publier.');
 }
 
+/**
+ * Avis de Julian sur les illustrations (18/12/2026, collection « avis-illustrations » de l'atelier : un document par carte,
+ * { avis: belle | moyenne | moche, empreinte, modifie_le }). Ils sont recopiés dans data/illustrations.json (champ « avis »
+ * de chaque image) ; un avis donné sur une image refaite depuis (empreinte différente) est ignoré, et une image sans avis
+ * dans la base perd le sien. Les documents restent dans la base, qui en garde la trace : rien n'est noté dans reportees.json.
+ * Accepte un tableau ou un fichier de db_list (une ligne JSON par document, { id, data }).
+ */
+function ecrireAvis(chemin: string): void {
+  const texte = readFileSync(chemin, 'utf8').trim();
+  const brut: unknown[] = texte.startsWith('[') ? JSON.parse(texte) : texte.split('\n').filter((l) => l.trim().startsWith('{')).map((l) => JSON.parse(l));
+  const docs = brut.map((x) => x as { id?: string; data?: Record<string, unknown> } & Record<string, unknown>)
+    .map((x) => ({ id: String(x.id ?? ''), ...(x.data ?? x) } as { id: string; avis?: unknown; empreinte?: unknown }));
+  const cheminManifeste = `${racine}data/illustrations.json`;
+  const manifeste = JSON.parse(readFileSync(cheminManifeste, 'utf8')) as { images: Record<string, { empreinte: string; avis?: string }> };
+  const compte: Record<string, number> = { belle: 0, moyenne: 0, moche: 0 };
+  const perimes: string[] = [];
+  for (const e of Object.values(manifeste.images)) delete e.avis;
+  for (const d of docs) {
+    const e = manifeste.images[d.id];
+    if (!e || !['belle', 'moyenne', 'moche'].includes(String(d.avis))) continue;
+    if (d.empreinte !== e.empreinte) { perimes.push(d.id); continue; }
+    e.avis = String(d.avis);
+    compte[e.avis]++;
+  }
+  writeFileSync(cheminManifeste, `${JSON.stringify(manifeste, null, 2)}\n`);
+  const total = Object.keys(manifeste.images).length;
+  console.log(`Avis reportés : ${compte.belle} belles, ${compte.moyenne} moyennes, ${compte.moche} moches, ${total - compte.belle - compte.moyenne - compte.moche} à noter (sur ${total} images).`);
+  if (perimes.length) console.log(`Avis sur une image refaite depuis, ignorés : ${perimes.join(', ')}.`);
+  if (compte.moche) console.log(`Moches : ${Object.entries(manifeste.images).filter(([, e]) => e.avis === 'moche').map(([id]) => id).join(', ')}.`);
+}
+
 const arg = process.argv[2];
 if (arg === '--csv') { ecrireCsv(); console.log('data/toutes-les-cartes.csv réécrit.'); }
 else if (arg === '--quetes' && process.argv[3]) ecrireQuetes(JSON.parse(readFileSync(process.argv[3], 'utf8')));
@@ -362,6 +394,7 @@ else if (arg === '--decks' && process.argv[3]) ecrireDecks(JSON.parse(readFileSy
 else if (arg === '--lexique' && process.argv[3]) ecrireLexique(JSON.parse(readFileSync(process.argv[3], 'utf8')));
 else if (arg === '--paquets' && process.argv[3]) await ecrirePaquets(JSON.parse(readFileSync(process.argv[3], 'utf8')));
 else if (arg === '--en-ligne' && process.argv[3]) await ecrireEnLigne(JSON.parse(readFileSync(process.argv[3], 'utf8')));
+else if (arg === '--avis' && process.argv[3]) ecrireAvis(process.argv[3]);
 else if (arg === '--images' && process.argv[3]) ecrireImages(JSON.parse(readFileSync(process.argv[3], 'utf8')));
 else if (arg) appliquer(JSON.parse(readFileSync(arg, 'utf8')));
-else console.log('Usage : appliquer.ts modifs.json | --quetes quetes.json | --decks decks.json | --lexique lexique.json | --paquets paquets.json | --en-ligne en-ligne.json | --images style-images.json | --csv');
+else console.log('Usage : appliquer.ts modifs.json | --quetes quetes.json | --decks decks.json | --lexique lexique.json | --paquets paquets.json | --en-ligne en-ligne.json | --images style-images.json | --avis avis.json | --csv');

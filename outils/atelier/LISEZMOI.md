@@ -126,6 +126,21 @@ Section « Parties en ligne » (`en-ligne.ts`, étape 7, 13/12/2026), sous le si
 
 Pour les reporter : lire le document (`db_get` de `paquets/en-ligne`), l'enregistrer dans un fichier, puis `node --experimental-strip-types outils/atelier/appliquer.ts --en-ligne en-ligne.json`. L'outil vérifie les règles (rien n'est écrit si elles ne sont pas bonnes), réécrit `data/en-ligne.json` en gardant son texte d'explication, affiche la note de Julian et note le document sous `paquets/en-ligne`. Puis `npm test` (`tests/en-ligne.test.ts`).
 
+## Avis sur les illustrations
+
+Demande de Julian du 18/12/2026 : « des cases à cocher sur chaque carte pour trier les illustrations belles, les moyennes et les moches. Pour les moches, on retravaillera le prompt, puis quand je te le dirai, on relancera toutes les moches. Tu t'inspireras des belles à chaque fois. »
+
+- Sous chaque carte qui a une illustration, trois cases « Belle », « Moyenne », « Moche » (une seule cochée ; recliquer la case cochée retire l'avis). Les mêmes dans la fiche, section « Description de l'image », au-dessus du prompt complet, là où l'on retravaille le prompt.
+- Rangée « Illustration » des filtres : « Belle », « Moyenne », « Moche », « À noter » (pas encore notée, ou refaite depuis son avis), « Sans image », chacune avec son nombre ; tri « Illustration (belles d'abord) ».
+- Base : collection `avis-illustrations`, un document par carte, `{ avis, empreinte, modifie_le }`. L'avis vaut pour l'image notée : `empreinte` est celle de son fichier (`data/illustrations.json`) ; une image refaite redevient « À noter ». Les documents restent dans la base (rien dans `reportees.json`).
+
+Relancer les moches (quand Julian le dit) :
+
+1. Reporter d'abord les modifications de l'atelier (descriptions d'image retravaillées), comme d'habitude.
+2. Lire la collection `avis-illustrations` (`db_list`, `as_file`), puis `node --experimental-strip-types outils/atelier/appliquer.ts --avis <fichier>` : recopie les avis dans `data/illustrations.json` (champ `avis` de chaque image ; un avis sur une image refaite depuis est ignoré) et liste les moches.
+3. Regarder les belles (leur prompt, leur image) et ce qu'elles ont en commun ; s'en servir pour le style commun, les variations ou la description des moches, avec l'accord de Julian.
+4. `npm run illustrations -- --avis moche` (`--essai` d'abord) : refait toutes les moches, même si leur prompt n'a pas changé. Une belle n'est jamais refaite sans `--forcer`. Une image refaite perd son avis.
+
 ## Construire et publier
 
 ```bash
@@ -134,7 +149,7 @@ npm run atelier
 
 Construit `dist-atelier/` : `index.html`, `assets/`, et `cartes.json` (les cartes et les jetons de `data/cartes`, avec la largeur et les mots-clés lus dans `data/effets`, puis les cartes de `data/cartes/recompenses.json` s'il existe). On publie ces fichiers sur l'artefact existant (slug noté dans `docs/feuille-de-route.md`), en mode `replace` pour retirer les anciens `assets/`.
 
-La base de l'artefact déclare cinq collections, `modifs`, `quetes`, `decks`, `lexique` et `paquets`, toutes lisibles par qui voit la page et modifiables par Julian seul (`{"path":"modifs","read":"view","write":"admin"}`, de même pour `quetes`, `decks`, `lexique` et `paquets`), plus la capacité `ui`. Avant de redéclarer les capacités, lire la déclaration en place et la reprendre en entier.
+La base de l'artefact déclare six collections, `modifs`, `quetes`, `decks`, `lexique`, `paquets` et `avis-illustrations` (depuis le 18/12/2026), toutes lisibles par qui voit la page et modifiables par Julian seul (`{"path":"modifs","read":"view","write":"admin"}`, de même pour les autres), plus la capacité `ui`. Avant de redéclarer les capacités, lire la déclaration en place et la reprendre en entier.
 
 ## Reporter les modifications dans le jeu (quand Julian le demande)
 

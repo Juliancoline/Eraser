@@ -756,3 +756,23 @@ button.puce[class*="deck-"][aria-pressed="true"] {
 .groupe-archetype { flex-wrap: wrap; }
 .pied-tuile .archetype-tuile { font-weight: 400; color: var(--ui-texte-secondaire); }
 .pied-tuile .archetype-tuile.hors-gabarit { color: var(--hera-clair); font-weight: 700; }
+
+/* Avis sur les illustrations (18/12/2026) : trois cases sous chaque carte, belle (or), moyenne (étain), moche (rouge d'Héra).
+   Le mot est toujours écrit à côté de la couleur. */
+.avis-illustration { display: flex; gap: .2rem; min-width: var(--taille-carte); width: max-content; justify-content: center; }
+.case-avis { --avis: var(--ui-or); flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .3em; min-width: 0; padding: .2em .35em;
+  font: inherit; font-size: .74rem; color: var(--ui-texte-secondaire); background: transparent; border: 1px solid color-mix(in srgb, var(--avis) 35%, transparent);
+  border-radius: .3rem; cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; }
+.case-avis.avis-moyenne, .puce-avis.avis-moyenne { --avis: #B4AEA4; } /* teinte claire de l'étain (--etain est un dégradé) */
+.case-avis.avis-moche, .puce-avis.avis-moche { --avis: var(--hera-clair); }
+.puce-avis.avis-belle { --avis: var(--ui-or); }
+.puce-avis { border-color: color-mix(in srgb, var(--avis) 45%, transparent); }
+.case-avis .coche { flex: none; width: .8em; height: .8em; border: 1.5px solid var(--avis); border-radius: .15em; }
+.case-avis:hover:not(:disabled) { color: var(--ui-texte); border-color: var(--avis); }
+.case-avis[aria-pressed="true"] { color: var(--ui-texte); background: color-mix(in srgb, var(--avis) 22%, transparent); border-color: var(--avis); }
+.case-avis[aria-pressed="true"] .coche { background: var(--avis); box-shadow: inset 0 0 0 .14em var(--ui-fond, #14110e); }
+.case-avis:disabled { cursor: default; opacity: .45; }
+.avis-illustration.grandes { width: auto; justify-content: flex-start; }
+.avis-illustration.grandes .case-avis { flex: none; font-size: .9rem; padding: .35em .8em; }
+.avis-fiche { display: flex; flex-direction: column; gap: .35rem; margin: .6rem 0; }
+.avis-vide { margin: 0; font-style: italic; color: var(--ui-texte-secondaire); }

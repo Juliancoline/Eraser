@@ -1,5 +1,5 @@
 {
-  "_note": "Illustrations des cartes, générées par outils/illustrations.ts (gpt-image-2) à partir du prompt complet de l'atelier. Une entrée par image de src/interface/public/illustrations/ : empreinte du fichier (cache des navigateurs), empreinte du prompt (une image dont le prompt change est refaite), modèle, qualité, date ; « garder » : une image retenue parmi les plus belles, refaite seulement avec --forcer. Lu par src/interface/illustrations.ts.",
+  "_note": "Illustrations des cartes, générées par outils/illustrations.ts (gpt-image-2) à partir du prompt complet de l'atelier. Une entrée par image de src/interface/public/illustrations/ : empreinte du fichier (cache des navigateurs), empreinte du prompt (une image dont le prompt change est refaite), modèle, qualité, date ; « garder » : une image retenue parmi les plus belles, refaite seulement avec --forcer ; « avis » : la note de Julian dans l'atelier (belle, moyenne, moche ; appliquer.ts --avis), perdue quand l'image est refaite. Lu par src/interface/illustrations.ts.",
   "images": {
     "empereur-deonna-l-equilibre-et-le-chaos": {
       "fichier": "empereur-deonna-l-equilibre-et-le-chaos.webp",
