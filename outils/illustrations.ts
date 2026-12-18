@@ -1,5 +1,5 @@
 // Illustrations des cartes (18/12/2026, demande de Julian : « On attaque les illustrations ») : génère l'image de chaque
-// carte, Empereur et jeton avec l'API d'images d'OpenAI (gpt-image-1), à partir du prompt complet de l'atelier
+// carte, Empereur et jeton avec l'API d'images d'OpenAI (gpt-image-2), à partir du prompt complet de l'atelier
 // (outils/atelier/prompt-image.ts : style commun, format de sa nature, couleurs, types, description de l'image).
 //
 // Usage :
@@ -7,7 +7,7 @@
 //   npm run illustrations -- --carte id1,id2             des cartes précises (cartes, récompenses, Empereurs, jetons)
 //   npm run illustrations -- --tout                      toute la collection
 // Options : --essai (n'appelle pas l'API : liste ce qui serait généré et le premier prompt), --forcer (refait même une
-// image à jour), --qualite low|medium|high (medium par défaut), --modele gpt-image-1, --paralleles 3.
+// image à jour), --qualite low|medium|high (medium par défaut), --modele gpt-image-2, --paralleles 3.
 //
 // Une image est refaite quand le prompt de sa carte a changé (description, consignes…) ; sinon elle est gardée.
 // Écrit src/interface/public/illustrations/<id>.webp (1024 px de large au plus, servie avec la page) et
@@ -39,7 +39,7 @@ const args = process.argv.slice(2);
 const option = (nom: string) => { const i = args.indexOf(`--${nom}`); return i < 0 ? undefined : args[i + 1]; };
 const drapeau = (nom: string) => args.includes(`--${nom}`);
 const essai = drapeau('essai'), forcer = drapeau('forcer');
-const qualite = option('qualite') ?? 'medium', modele = option('modele') ?? 'gpt-image-1';
+const qualite = option('qualite') ?? 'medium', modele = option('modele') ?? 'gpt-image-2';
 const paralleles = Math.max(1, Number(option('paralleles') ?? 3));
 if (!['low', 'medium', 'high'].includes(qualite)) throw new Error('--qualite : low, medium ou high.');
 
@@ -101,7 +101,7 @@ async function generer(c: Carte, prompt: string): Promise<Buffer> {
 
 async function main(): Promise<void> {
   const manifeste: Manifeste = existsSync(MANIFESTE) ? JSON.parse(readFileSync(MANIFESTE, 'utf8')) : { _note: '', images: {} };
-  manifeste._note = 'Illustrations des cartes, générées par outils/illustrations.ts (gpt-image-1) à partir du prompt complet de l\'atelier. Une entrée par image de src/interface/public/illustrations/ : empreinte du fichier (cache des navigateurs), empreinte du prompt (une image dont le prompt change est refaite), modèle, qualité, date. Lu par src/interface/illustrations.ts.';
+  manifeste._note = 'Illustrations des cartes, générées par outils/illustrations.ts (gpt-image-2) à partir du prompt complet de l\'atelier. Une entrée par image de src/interface/public/illustrations/ : empreinte du fichier (cache des navigateurs), empreinte du prompt (une image dont le prompt change est refaite), modèle, qualité, date. Lu par src/interface/illustrations.ts.';
   const liste = aGenerer().map((c) => ({ c, prompt: promptComplet(c, consignes) }));
   const sansDescription = liste.filter(({ c }) => !String(c.description_image ?? '').trim());
   const afaire = liste.filter(({ c, prompt }) => String(c.description_image ?? '').trim()

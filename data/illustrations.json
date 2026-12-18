@@ -1,4 +1,37 @@
 {
-  "_note": "Illustrations des cartes, générées par outils/illustrations.ts. Lu par src/interface/illustrations.ts.",
-  "images": {}
+  "_note": "Illustrations des cartes, générées par outils/illustrations.ts (gpt-image-2) à partir du prompt complet de l'atelier. Une entrée par image de src/interface/public/illustrations/ : empreinte du fichier (cache des navigateurs), empreinte du prompt (une image dont le prompt change est refaite), modèle, qualité, date. Lu par src/interface/illustrations.ts.",
+  "images": {
+    "empereur-dirakas-reine-des-chuchotements-mere-des-araignees": {
+      "fichier": "empereur-dirakas-reine-des-chuchotements-mere-des-araignees.webp",
+      "empreinte": "dc8456945a",
+      "prompt": "51f9d5d3e1",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T16:51:24.350Z"
+    },
+    "jeton-araignee": {
+      "fichier": "jeton-araignee.webp",
+      "empreinte": "7cb13f194b",
+      "prompt": "2dd58f030e",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T16:52:28.970Z"
+    },
+    "khim-tay-anemos": {
+      "fichier": "khim-tay-anemos.webp",
+      "empreinte": "08acce545a",
+      "prompt": "3f89d885aa",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T16:51:23.270Z"
+    },
+    "khim-tay-couvee": {
+      "fichier": "khim-tay-couvee.webp",
+      "empreinte": "9ded4bee70",
+      "prompt": "6ffd0a4734",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T16:51:31.734Z"
+    }
+  }
 }

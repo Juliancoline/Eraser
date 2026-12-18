@@ -7,7 +7,7 @@
     "Sort": "Carré, recadré un peu plus haut que large sur la carte : le sujet au centre, rien d'important sur les bords gauche et droit. Fond sombre qui se fond dans le noir sur les bords. Le tiers du bas reste dans l'ombre, sans détail important (le nom de la carte y est écrit). Le coin en haut à droite reste calme (bannière de rareté).",
     "Bâtiment": "Paysage 3:2, recadré en 5:4 sur la carte et en plaque sur le plateau : le lieu vu de face ou de trois quarts, en plan large, au centre. Fond sombre qui se fond dans le noir sur les bords. Le tiers du bas reste dans l'ombre, sans détail important (le nom de la carte y est écrit). Le coin en haut à droite reste calme (bannière de rareté).",
     "Empereur": "Paysage 3:2, recadré en 4:3 sur la carte et en écu sur le plateau : portrait en majesté à mi-corps, le visage au centre de l'image, regard vers le spectateur, attributs de son pouvoir bien visibles. Fond sombre qui se fond dans le noir sur les bords. Le tiers du bas reste dans l'ombre, sans détail important (le nom de la carte y est écrit). Le coin en haut à droite reste calme (bannière de rareté).",
-    "Jeton": "Carré, dessiné dans un pion rond : le sujet seul, centré, vu un peu de dessus, qui remplit le cercle, sur un fond sombre uni."
+    "Jeton": "Carré, recadré en rond par le jeu pour le pion du plateau : le sujet seul, centré, vu un peu de dessus, qui remplit le centre de l'image, sur un fond sombre uni jusqu'aux bords. Ne dessiner ni cercle, ni cadre, ni bordure de parchemin : l'image remplit tout le carré."
   },
   "couleurs": {
     "Khim Tay": "violet profond, noir et argent froid",
