@@ -1560,7 +1560,7 @@ function rendreTour(v: Vue): string {
       ${jeton('batiment', resteBat, [...r.actifs].some((u) => e.batiments.some((b) => b.uid === u)))}`;
   const bouton = bloque
     ? '<button class="bouton-tour pioche" data-action="piocher"><span class="lueur-tour" aria-hidden="true"></span><span class="reflet-tour" aria-hidden="true"></span>Piocher</button>'
-    : `<button class="bouton-tour${r.pionsActifs.size || r.actifs.size || r.cartesJouables ? '' : ' plus-rien'}${finAConfirmer ? ' a-confirmer' : ''}" data-action="passer"><span class="lueur-tour" aria-hidden="true"></span><span class="reflet-tour" aria-hidden="true"></span>${finAConfirmer ? 'Confirmer ?' : libelle}</button>`;
+    : `<button class="bouton-tour${r.pionsActifs.size || r.actifs.size || r.cartesJouables ? '' : ' plus-rien'}${finAConfirmer ? ' a-confirmer' : ''}" data-action="passer" data-info="Finir le tour. Raccourcis : Espace finit le tour, Tab choisit le pion suivant qui peut agir, A utilise l'actif du pion choisi."><span class="lueur-tour" aria-hidden="true"></span><span class="reflet-tour" aria-hidden="true"></span>${finAConfirmer ? 'Confirmer ?' : libelle}</button>`;
   return `<section class="tour ${camp} a-moi"><div class="indicateurs-tour">${indicateurs}${chronoHtml}</div>${bouton}</section>`;
 }
 
@@ -3380,9 +3380,50 @@ document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && visee) { annulerVisee(); return; }
   if (ev.key === 'Escape' && selection && session) { selection = null; rendre(); return; }
   if (!session) return;
+  if (raccourciPartie(ev)) { ev.preventDefault(); return; }
   if (ev.key === '+' || ev.key === '=') zoomer(1);
   else if (ev.key === '-' || ev.key === '_') zoomer(-1);
 });
+
+/**
+ * Raccourcis de la partie (demande de Julian du 18/12/2026, « Raccourcis clavier ») : Tab (Maj + Tab à rebours)
+ * choisit le pion suivant qui peut encore agir (losange d'or ou halo d'actif), dans l'ordre de l'écran ; A utilise
+ * l'actif du pion ou du bâtiment choisi (comme le double-clic) ; Espace finit le tour (le bouton du tour, avec sa
+ * confirmation si elle est demandée). Rien quand une loupe, un panneau ou un choix est ouvert, ni hors de votre tour
+ * (Tab garde alors son rôle habituel).
+ */
+function raccourciPartie(ev: KeyboardEvent): boolean {
+  const v = message?.vue;
+  if (!v || panneau || !loupe.hidden || !bulle.hidden || glisse?.actif || visee) return false;
+  if (ev.key === 'Tab') {
+    const pions = [...app.querySelectorAll<HTMLElement>('.table .pion.peut-agir[data-uid], .table .pion.a-un-actif[data-uid]')];
+    if (!pions.length) return false;
+    const places = pions.map((el) => ({ uid: el.dataset.uid!, r: el.getBoundingClientRect() }))
+      .sort((a, b) => Math.abs(a.r.top - b.r.top) > 4 ? a.r.top - b.r.top : a.r.left - b.r.left);
+    const ici = selection?.type === 'pion' ? places.findIndex((x) => x.uid === selection!.uid) : -1;
+    const n = places.length;
+    const suivant = ici < 0 ? (ev.shiftKey ? n - 1 : 0) : (ici + (ev.shiftKey ? n - 1 : 1)) % n;
+    selection = { type: 'pion', uid: places[suivant]!.uid };
+    cacherInfobulle();
+    rendre();
+    return true;
+  }
+  if (ev.repeat) return false;
+  if (ev.key === ' ' || ev.code === 'Space') {
+    const bouton = app.querySelector<HTMLButtonElement>('.bouton-tour[data-action="passer"], .bouton-tour[data-action="piocher"]');
+    if (!bouton || bouton.disabled) return false;
+    // Un bouton qui a le focus serait aussi activé par l'espace au relâchement.
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    bouton.click();
+    return true;
+  }
+  if ((ev.key === 'a' || ev.key === 'A') && (selection?.type === 'pion' || selection?.type === 'batiment')) {
+    if (!etatsActifs(v, selection.uid).length) return false;
+    activerParDoubleClic(v, { type: selection.type, uid: selection.uid });
+    return true;
+  }
+  return false;
+}
 
 // Touche Maj maintenue : le nom de tous les jetons du plateau (charte de décembre 2026) ; cachés au relâchement et si la
 // fenêtre perd le focus.
