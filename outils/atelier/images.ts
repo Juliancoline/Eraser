@@ -88,7 +88,7 @@ function propres(o: unknown, defaut?: ConsignesImages): ConsignesImages {
 function variationsDe(v: unknown): VariationsImages | undefined {
   const g = (v && typeof v === 'object' ? v : null) as Record<string, unknown> | null;
   const liste = (l: unknown) => (Array.isArray(l) ? l.filter((x): x is string => typeof x === 'string' && !!x.trim()) : []);
-  return g ? { rendus: liste(g.rendus), tons: liste(g.tons), lumieres: liste(g.lumieres), cadrages: liste(g.cadrages) } : undefined;
+  return g ? { rendus: liste(g.rendus), tons: liste(g.tons), lumieres: liste(g.lumieres), cadrages: liste(g.cadrages), cadrages_lointains: liste(g.cadrages_lointains) } : undefined;
 }
 let VARIATIONS: VariationsImages | undefined;
 

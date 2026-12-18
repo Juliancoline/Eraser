@@ -8,7 +8,7 @@
  * un rendu, des tons, une lumière et un cadrage de ces listes, tirés de son id, donc toujours les mêmes pour elle.
  * Rendu et tons ajoutés le soir même (« varier les tons, les degrés de réalisme, la lumière ») ; facultatifs.
  */
-export interface VariationsImages { rendus?: string[]; tons?: string[]; lumieres: string[]; cadrages: string[] }
+export interface VariationsImages { rendus?: string[]; tons?: string[]; lumieres: string[]; cadrages: string[]; cadrages_lointains?: string[] }
 /** Les listes des variations, dans l'ordre de la ligne « Pour cette carte » du prompt, avec leur libellé. */
 const LISTES_VARIATIONS = [
   { cle: 'rendus', champ: 'rendu', libelle: 'rendu' }, { cle: 'tons', champ: 'tons', libelle: 'tons' },
@@ -63,14 +63,17 @@ function empreinteTexte(t: string): number {
 }
 
 /** Le rendu, les tons, la lumière et le cadrage d'une carte, toujours les mêmes pour son id (un tirage par liste) ; rien sans id ni listes.
- *  Un jeton n'a pas de cadrage tiré : il devient un pion du plateau, son format le veut seul au centre sur un fond uni. */
+ *  Un jeton n'a pas de cadrage tiré : il devient un pion du plateau, son format le veut seul au centre sur un fond uni.
+ *  Les cadrages vus de très loin (cadrages_lointains) ne sont tirés que pour un sort ou un bâtiment : un pion ou un
+ *  Empereur devient aussi un jeton rond du plateau, où une silhouette lointaine ne se lit plus (18/12/2026). */
 export function variationDe(c: CartePrompt, k: ConsignesImages | null): VariationCarte {
   const v = k?.variations, id = typeof c.id === 'string' ? c.id : '';
   if (!v || !id) return {};
   const r: VariationCarte = {};
   for (const { cle, champ } of LISTES_VARIATIONS) {
     if (cle === 'cadrages' && c._jeton) continue;
-    const l = (v[cle] ?? []).filter((x) => x.trim());
+    const lointains = cle === 'cadrages' && ['Sort', 'Bâtiment'].includes(natureImage(c)) ? v.cadrages_lointains ?? [] : [];
+    const l = [...(v[cle] ?? []), ...lointains].filter((x) => x.trim());
     if (l.length) r[champ] = l[empreinteTexte(`${id}|${cle}`) % l.length];
   }
   return r;

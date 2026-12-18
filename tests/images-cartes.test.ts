@@ -66,13 +66,21 @@ describe('Illustrations des cartes', () => {
     expect(jeton.rendu).toBe(a.rendu);
     // Des cadrages du très gros plan au plan vu de très loin.
     expect(v.cadrages.some((c) => c.startsWith('très gros plan'))).toBe(true);
-    expect(v.cadrages.some((c) => c.includes('de très loin'))).toBe(true);
-    // Sur toutes les cartes, chaque lumière et chaque cadrage servent.
+    expect(v.cadrages_lointains!.length).toBeGreaterThan(0);
+    expect(v.cadrages_lointains!.every((c) => c.includes('de très loin'))).toBe(true);
+    // Sur toutes les cartes, chaque lumière et chaque cadrage servent : les cadrages vus de très loin pour un sort ou un
+    // bâtiment seulement, jamais pour un pion ou un Empereur (ils deviennent aussi un jeton rond du plateau).
     const ids = Array.from({ length: 300 }, (_, i) => `carte-${i}`);
     for (const [cle, champ] of [['rendus', 'rendu'], ['tons', 'tons'], ['lumieres', 'lumiere'], ['cadrages', 'cadrage']] as const) {
       const vues = new Set(ids.map((id) => variationDe({ ...carte, id }, consignes)[champ]));
-      expect(vues.size, cle).toBe(v[cle]!.length);
+      expect(vues.size, cle).toBe(v[cle]!.length + (cle === 'cadrages' ? v.cadrages_lointains!.length : 0));
     }
+    for (const nature of [{ categorie: 'Pion' }, { categorie: 'Sort', _empereur: true }]) {
+      const vues = new Set(ids.map((id) => variationDe({ ...carte, ...nature, id }, consignes).cadrage));
+      expect([...vues].every((c) => v.cadrages.includes(c!)), JSON.stringify(nature)).toBe(true);
+    }
+    const batiment = new Set(ids.map((id) => variationDe({ ...carte, categorie: 'Bâtiment', id }, consignes).cadrage));
+    expect(v.cadrages_lointains!.every((c) => batiment.has(c))).toBe(true);
   });
 
   it('chaque image du manifeste est dans public/illustrations, et une carte sans image n\'a pas d\'adresse', async () => {

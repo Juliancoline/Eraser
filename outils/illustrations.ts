@@ -9,7 +9,8 @@
 // Options : --essai (n'appelle pas l'API : liste ce qui serait généré et le premier prompt), --forcer (refait même une
 // image à jour), --qualite low|medium|high (medium par défaut), --modele gpt-image-2, --paralleles 3.
 //
-// Une image est refaite quand le prompt de sa carte a changé (description, consignes…) ; sinon elle est gardée.
+// Une image est refaite quand le prompt de sa carte a changé (description, consignes…) ; sinon elle est gardée. Une image
+// marquée « garder » dans data/illustrations.json (une des plus belles, choisie avec Julian) n'est refaite qu'avec --forcer.
 // Écrit src/interface/public/illustrations/<id>.webp (1024 px de large au plus, servie avec la page) et
 // data/illustrations.json (une entrée par image : empreinte du fichier pour le cache, empreinte du prompt, modèle,
 // qualité, date). L'original en PNG est gardé hors du dépôt, dans donnees/illustrations-originales/.
@@ -30,7 +31,7 @@ const MANIFESTE = join(racine, 'data/illustrations.json');
 const LARGEUR_MAX = 1024;
 
 type Carte = CartePrompt & { id: string; invoque_par?: string[] };
-interface Entree { fichier: string; empreinte: string; prompt: string; modele: string; qualite: string; le: string }
+interface Entree { fichier: string; empreinte: string; prompt: string; modele: string; qualite: string; le: string; garder?: boolean }
 interface Manifeste { _note: string; images: Record<string, Entree> }
 
 // ---------------------------------------------------------------- arguments
@@ -101,11 +102,15 @@ async function generer(c: Carte, prompt: string): Promise<Buffer> {
 
 async function main(): Promise<void> {
   const manifeste: Manifeste = existsSync(MANIFESTE) ? JSON.parse(readFileSync(MANIFESTE, 'utf8')) : { _note: '', images: {} };
-  manifeste._note = 'Illustrations des cartes, générées par outils/illustrations.ts (gpt-image-2) à partir du prompt complet de l\'atelier. Une entrée par image de src/interface/public/illustrations/ : empreinte du fichier (cache des navigateurs), empreinte du prompt (une image dont le prompt change est refaite), modèle, qualité, date. Lu par src/interface/illustrations.ts.';
+  manifeste._note = 'Illustrations des cartes, générées par outils/illustrations.ts (gpt-image-2) à partir du prompt complet de l\'atelier. Une entrée par image de src/interface/public/illustrations/ : empreinte du fichier (cache des navigateurs), empreinte du prompt (une image dont le prompt change est refaite), modèle, qualité, date ; « garder » : une image retenue parmi les plus belles, refaite seulement avec --forcer. Lu par src/interface/illustrations.ts.';
   const liste = aGenerer().map((c) => ({ c, prompt: promptComplet(c, consignes) }));
   const sansDescription = liste.filter(({ c }) => !String(c.description_image ?? '').trim());
-  const afaire = liste.filter(({ c, prompt }) => String(c.description_image ?? '').trim()
-    && (forcer || manifeste.images[c.id]?.prompt !== empreinte(prompt) || !existsSync(join(DOSSIER_IMAGES, `${c.id}.webp`))));
+  const perimee = (c: Carte, prompt: string) => {
+    const e = manifeste.images[c.id];
+    if (!existsSync(join(DOSSIER_IMAGES, `${c.id}.webp`))) return true;
+    return forcer || (!e?.garder && e?.prompt !== empreinte(prompt));
+  };
+  const afaire = liste.filter(({ c, prompt }) => String(c.description_image ?? '').trim() && perimee(c, prompt));
   console.log(`${liste.length} cartes, ${afaire.length} image${afaire.length > 1 ? 's' : ''} à générer (${qualite}, ${modele})${sansDescription.length ? ` ; sans description, sautées : ${sansDescription.map(({ c }) => c.id).join(', ')}` : ''}.`);
   if (essai) {
     for (const { c } of afaire) console.log(`  ${c.id} (${natureImage(c)}, ${tailleDe(c)})`);
