@@ -2489,31 +2489,15 @@ function cliquerPion(uid: string): void {
     cliquerCase(p.x, p.y);
     return;
   }
-  if (doubleClic(uid)) { clearTimeout(ficheDifferee); return activerParDoubleClic(v, { type: 'pion', uid }); }
-  // Un clic : le pion est choisi (ses déplacements et ses cibles s'éclairent) et sa carte se lit en grand au milieu.
+  if (doubleClic(uid)) return activerParDoubleClic(v, { type: 'pion', uid });
+  // Un clic : le pion est choisi (ses déplacements et ses cibles s'éclairent). Sa carte se lit au clic droit.
   selection = { type: 'pion', uid };
   rendre();
-  montrerFiche({ type: 'pion', uid });
 }
 
 /** Un pion ou un bâtiment du plateau. */
 type ObjetPlateau = { type: 'pion' | 'batiment'; uid: string };
 const elementPlateau = (o: ObjetPlateau) => app.querySelector<HTMLElement>(o.type === 'pion' ? `.table .pion[data-uid="${o.uid}"]` : `.table .emplacement[data-uid="${o.uid}"]`);
-
-/**
- * Carte d'un pion ou d'un bâtiment cliqué, en grand au milieu de l'écran (demande de Julian du 18/12/2026 : « lorsqu'on
- * clique sur un pion ça nous affiche la carte en milieu en grand »). Un de vos pions dont un actif peut servir attend
- * un instant : un second clic en fait un double-clic, qui utilise l'actif sans ouvrir la carte.
- */
-let ficheDifferee = 0;
-function montrerFiche(o: ObjetPlateau): void {
-  clearTimeout(ficheDifferee);
-  const v = message?.vue;
-  const t = performance.now();
-  const ouvrir = () => { const el = elementPlateau(o); if (el && message?.vue === v) ouvrirLoupe(el, t); };
-  if (v && etatsActifs(v, o.uid).some((a) => a.etat === 'disponible')) ficheDifferee = window.setTimeout(ouvrir, 260);
-  else ouvrir();
-}
 
 /**
  * Double-clic sur un pion ou un bâtiment (demande de Julian du 15/12/2026) : le rendu réécrit la page à chaque clic,
@@ -2530,7 +2514,7 @@ function doubleClic(uid: string): boolean {
 
 /**
  * Utilise l'actif du pion ou du bâtiment double-cliqué. Un seul actif utilisable : il part aussitôt (ses cibles se
- * choisissent ensuite sur le plateau). Plusieurs : le menu du clic droit s'ouvre sur lui, pour choisir lequel.
+ * choisissent ensuite sur le plateau). Plusieurs : sa carte s'ouvre en grand, avec un bouton « Activer » par actif.
  * Aucun : la raison s'affiche. Ce n'est pas à soi : simple sélection.
  */
 function activerParDoubleClic(v: Vue, objet: { type: 'pion' | 'batiment'; uid: string }): void {
@@ -2543,9 +2527,9 @@ function activerParDoubleClic(v: Vue, objet: { type: 'pion' | 'batiment'; uid: s
   }
   rendre();
   if (dispo.length > 1) {
-    // Plusieurs actifs : le menu du clic droit s'ouvre sur le pion, pour choisir lequel.
-    const r = elementPlateau(objet)?.getBoundingClientRect();
-    if (r) ouvrirMenuActifs(objet, r.left + r.width / 2, r.top + r.height / 2);
+    // Plusieurs actifs : sa carte en grand, pour choisir lequel.
+    const el = elementPlateau(objet);
+    if (el) ouvrirLoupe(el);
   } else if (etats.length) notifier(`Actif indisponible : ${etats[0]!.mention ?? 'pas maintenant'}`);
 }
 
@@ -2638,10 +2622,9 @@ function cliquerEmplacement(j: IdJoueur, colonne: number): void {
     envoyer({ type: 'jouer_carte', carte: selection.uid, colonne, ...xSiBesoin(selection.uid) });
     return;
   }
-  if (b && doubleClic(b.uid)) { clearTimeout(ficheDifferee); return activerParDoubleClic(v, { type: 'batiment', uid: b.uid }); }
+  if (b && doubleClic(b.uid)) return activerParDoubleClic(v, { type: 'batiment', uid: b.uid });
   selection = b ? { type: 'batiment', uid: b.uid } : null;
   rendre();
-  if (b) montrerFiche({ type: 'batiment', uid: b.uid });
 }
 
 app.addEventListener('click', (ev) => {
@@ -3238,21 +3221,19 @@ function dosDeLaCarte(html: string): string {
 }
 
 /**
- * Carte montrée en grand depuis un pion ou un bâtiment du plateau, et l'heure du clic qui l'a ouverte : un second clic
- * à côté de la carte, moins de 400 ms après, fait le double-clic (actif) ; plus tard, il ferme la carte et passe au
+ * Pion ou bâtiment du plateau dont la carte est montrée en grand : un clic à côté de la carte la ferme et passe au
  * plateau s'il tombe sur une case ou une cible.
  */
-let loupePlateau: (ObjetPlateau & { t: number }) | null = null;
+let loupePlateau: ObjetPlateau | null = null;
 
-function ouvrirLoupe(el: HTMLElement, tClic = 0): void {
+function ouvrirLoupe(el: HTMLElement): void {
   const html = carteEnGrand(el);
   if (!html) return;
   cacherApercu();
   cacherInfobulle();
-  fermerMenuActifs();
   const pion = el.closest<HTMLElement>('.table .pion[data-uid]');
   const batiment = pion ? null : el.closest<HTMLElement>('.table .emplacement[data-uid]');
-  loupePlateau = pion ? { type: 'pion', uid: pion.dataset.uid!, t: tClic } : batiment ? { type: 'batiment', uid: batiment.dataset.uid!, t: tClic } : null;
+  loupePlateau = pion ? { type: 'pion', uid: pion.dataset.uid! } : batiment ? { type: 'batiment', uid: batiment.dataset.uid! } : null;
   loupe.classList.toggle('depuis-plateau', !!loupePlateau);
   const infos = infosPlateau(el);
   const actions = actionsLoupe(el);
@@ -3358,14 +3339,6 @@ loupe.addEventListener('click', (ev) => {
   const t = ev.target as HTMLElement;
   const a = t.closest<HTMLElement>('[data-action]');
   const depuis = loupePlateau;
-  const aCote = !a || a.classList.contains('loupe-fond');
-  // Le second clic d'un double-clic sur un pion tombe sur sa carte, ouverte au premier : on utilise son actif.
-  if (depuis && aCote && message && performance.now() - depuis.t < 400) {
-    fermerLoupe();
-    dernierClic = { uid: '', t: 0 };
-    activerParDoubleClic(message.vue, { type: depuis.type, uid: depuis.uid });
-    return;
-  }
   if (!a) {
     if (!t.closest('.loupe-pivot, .actions, .loupe-infos, .loupe-lore')) fermerLoupe();
     return;
@@ -3399,7 +3372,6 @@ loupe.addEventListener('wheel', (ev) => {
 document.addEventListener('keydown', (ev) => {
   const t = ev.target as HTMLElement;
   if (t.closest('input, textarea, select') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-  if (ev.key === 'Escape' && !menuActifs.hidden) { fermerMenuActifs(); return; }
   if (ev.key === 'Escape' && !loupe.hidden) { fermerLoupe(); return; }
   if (!session && toucheBoutique(ev)) return;
   if (ev.key === 'Escape' && panneau) { panneau = null; rendre(); return; }
@@ -3419,98 +3391,20 @@ document.addEventListener('keyup', (ev) => { if (ev.key === 'Shift') nomsTous(fa
 window.addEventListener('blur', () => nomsTous(false));
 
 /**
- * Clic droit (demande de Julian du 18/12/2026) : sur un de vos pions ou bâtiments, pendant votre tour, le menu de ses
- * actifs et de son amélioration ; ailleurs (carte, pion adverse, rien à faire), la carte en grand. Il renonce d'abord à
- * ce qu'on était en train de viser (actif, pose d'une carte, glissement), sans rien dépenser.
+ * Clic droit (demande de Julian du 18/12/2026 : « fais le clic droit, pas le même clic que pour déplacer le pion ») :
+ * la carte en grand, celle d'un pion ou d'un bâtiment avec, sous elle, ses actifs et son amélioration. Il renonce
+ * d'abord à ce qu'on était en train de viser (actif, pose d'une carte, glissement), sans rien dépenser.
  */
 app.addEventListener('contextmenu', (ev) => {
   if (visee) { ev.preventDefault(); annulerVisee(); return; }
   if (glisse?.actif) { ev.preventDefault(); lacherGlisse(null); return; }
   if (selection?.type === 'carte' && session && !(ev.target as HTMLElement).closest('.carte-jeu')) { ev.preventDefault(); selection = null; rendre(); return; }
   const t = ev.target as HTMLElement;
-  const surPlateau = t.closest<HTMLElement>('.table .pion[data-uid], .table .emplacement[data-uid]');
-  if (surPlateau && message && session) {
-    const o: ObjetPlateau = { type: surPlateau.classList.contains('pion') ? 'pion' : 'batiment', uid: surPlateau.dataset.uid! };
-    if (menuActifsPour(message.vue, o)) { ev.preventDefault(); ouvrirMenuActifs(o, ev.clientX, ev.clientY); return; }
-  }
-  const el = t.closest<HTMLElement>('.carte-jeu, .pion[data-uid], [data-apercu]');
+  const el = t.closest<HTMLElement>('.carte-jeu, .pion[data-uid], .table .emplacement.occupe[data-uid], [data-apercu]');
   if (!el) return;
   ev.preventDefault();
   ouvrirLoupe(el);
 });
-
-// ---------------------------------------------------------------- menu du clic droit : actifs et amélioration
-
-const menuActifs = document.createElement('div');
-menuActifs.id = 'menu-actifs';
-menuActifs.hidden = true;
-menuActifs.setAttribute('role', 'menu');
-document.body.appendChild(menuActifs);
-let menuPour: ObjetPlateau | null = null;
-
-/**
- * Le menu d'un de vos pions ou bâtiments : un article par actif (« Activer », ce qu'il fait, son coût, ou pourquoi il
- * ne peut pas servir), « Améliorer au niveau II » pour un bâtiment, puis « Voir la carte ». Rien hors de votre tour
- * ou sans actif ni amélioration : le clic droit montre alors la carte.
- */
-function menuActifsPour(v: Vue, o: ObjetPlateau): string | null {
-  const etats = etatsActifs(v, o.uid);
-  const b = o.type === 'batiment' ? v.batiments.find((z) => z.uid === o.uid) as Batiment | undefined : undefined;
-  const { am, cout } = b ? ameliorationDe(v, b) : { am: undefined, cout: 0 };
-  if (!etats.length && !am) return null;
-  const modele = o.type === 'pion' ? pionVue(v, o.uid)?.modele : b?.modele;
-  const m = modele ? MODELES.get(modele) : undefined;
-  const nom = o.type === 'pion' ? pionVue(v, o.uid)?.nom ?? '' : nomModele(b!.modele);
-  const lignes = (m?.effet ?? '').split('\n').filter((l) => /^Actif\s*:/.test(l)).map((l) => l.replace(/^Actif\s*:\s*/, ''));
-  const articles = etats.map((a, i) => {
-    const libre = a.etat === 'disponible';
-    const quoi = lignes[i] ? `<span class="quoi">${texteEnrichi(lignes[i].charAt(0).toUpperCase() + lignes[i].slice(1))}</span>` : '';
-    return `<button type="button" class="article${libre ? '' : ' inactif'}" role="menuitem" data-menu="activer" data-index="${i}"${libre ? '' : ' disabled'}>${pastille('actif', libre ? 'disponible' : 'utilise')}<span class="libelle"><strong>${libre ? 'Activer' : a.etat === 'utilise' ? 'Actif utilisé' : 'Actif indisponible'}</strong>${quoi}<small>${texteEnrichi(a.mention ?? 'Sans coût')}</small></span></button>`;
-  });
-  if (am && b) {
-    const libre = am.etat === 'disponible';
-    articles.push(`<button type="button" class="article amelioration${libre ? '' : ' inactif'}" role="menuitem" data-menu="ameliorer"${libre ? '' : ' disabled'}>${ICONE_AMELIORER}<span class="libelle"><strong>Améliorer au niveau ${['I', 'II', 'III'][b.niveau]}</strong><small>${libre ? `Coût : ${cout} PO` : `Il faut ${cout} PO.`}</small></span></button>`);
-  }
-  articles.push('<button type="button" class="article voir" role="menuitem" data-menu="voir"><span class="libelle"><strong>Voir la carte</strong></span></button>');
-  return `<p class="titre-menu">${echapper(nom)}</p>${articles.join('')}`;
-}
-
-function ouvrirMenuActifs(o: ObjetPlateau, x: number, y: number): void {
-  const v = message?.vue;
-  const html = v ? menuActifsPour(v, o) : null;
-  if (!html) return;
-  clearTimeout(ficheDifferee);
-  menuPour = o;
-  menuActifs.innerHTML = html;
-  menuActifs.hidden = false;
-  // Près du pointeur, du côté où il y a de la place.
-  const l = menuActifs.offsetWidth, h = menuActifs.offsetHeight;
-  menuActifs.style.left = `${Math.max(6, x + 8 + l > innerWidth ? x - 8 - l : x + 8)}px`;
-  menuActifs.style.top = `${Math.max(6, Math.min(innerHeight - h - 6, y - 14))}px`;
-  menuActifs.querySelector<HTMLButtonElement>('.article:not([disabled])')?.focus({ preventScroll: true });
-}
-
-function fermerMenuActifs(): void {
-  if (menuActifs.hidden) return;
-  menuActifs.hidden = true;
-  menuActifs.innerHTML = '';
-  menuPour = null;
-}
-
-menuActifs.addEventListener('click', (ev) => {
-  const article = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-menu]');
-  const o = menuPour;
-  if (!article || article.disabled || !o || !message) return;
-  fermerMenuActifs();
-  if (article.dataset.menu === 'activer') { selection = o; demanderActif(o.uid, Number(article.dataset.index ?? 0)); return; }
-  if (article.dataset.menu === 'ameliorer') { void envoyer({ type: 'ameliorer', batiment: o.uid }); return; }
-  const el = elementPlateau(o);
-  if (el) ouvrirLoupe(el);
-});
-menuActifs.addEventListener('contextmenu', (ev) => { ev.preventDefault(); fermerMenuActifs(); });
-// Un clic ailleurs, la molette ou Échap le referment.
-document.addEventListener('pointerdown', (ev) => { if (!menuActifs.hidden && !menuActifs.contains(ev.target as Node)) fermerMenuActifs(); }, true);
-document.addEventListener('wheel', () => fermerMenuActifs(), { passive: true });
 
 /** Place un élément flottant près du pointeur, du côté où il y a de la place. */
 function placer(el: HTMLElement, x: number, y: number, ecart: number): void {

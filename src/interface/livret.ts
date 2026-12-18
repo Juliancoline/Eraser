@@ -329,7 +329,7 @@ function actifsEtBatiments(o: ReglesLivret): ChapitreLivret {
       titre('Passifs et actifs'),
       p("Le texte d'une carte distingue ses <b>passifs</b>, qui s'appliquent d'eux-mêmes, et ses <b>actifs</b>, que vous choisissez d'utiliser pendant votre tour."),
       liste(...regles),
-      note("Double-cliquez un pion ou un bâtiment entouré d'un halo doré pour utiliser son actif. Un clic droit sur lui ouvre le menu de ses actifs (pour choisir quand il en a deux) et, pour un bâtiment, « Améliorer » ; un simple clic montre sa carte en grand. Quand l'actif demande une cible, le pion ou le bâtiment est entouré d'or et un filet part de lui jusqu'à la cible que vous survolez."),
+      note("Double-cliquez un pion ou un bâtiment entouré d'un halo doré pour utiliser son actif. Un clic le choisit (ses déplacements et ses cibles s'éclairent). Un clic droit montre sa carte en grand, avec dessous un bouton « Activer » par actif (pour choisir quand il en a deux) et, pour un bâtiment, « Améliorer ». Quand l'actif demande une cible, le pion ou le bâtiment est entouré d'or et un filet part de lui jusqu'à la cible que vous survolez."),
       titre('Poser un bâtiment'),
       p('Un bâtiment se pose pendant votre tour sur un emplacement libre de votre rangée de bâtiments. Il arrive au niveau 1.'),
       tableau(['Rareté', 'Coût de pose', 'PV'],

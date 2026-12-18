@@ -885,24 +885,6 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 #loupe .loupe-infos .origine { text-align: center; }
 #loupe .loupe-infos .origine strong { color: var(--ui-texte); font-weight: 400; font-family: var(--police-titre); letter-spacing: .06em; }
 #loupe .loupe-infos .meta { text-align: center; }
-#menu-actifs { position: fixed; z-index: 120; display: flex; flex-direction: column; gap: .3rem; width: max-content; max-width: min(22rem, 92vw); padding: .55rem; border-radius: .6rem;
-  background: var(--da-encre); border: 1px solid var(--da-or); box-shadow: 0 1rem 2.4rem rgba(0, 0, 0, .7), 0 0 1.4rem rgba(201, 169, 106, .15); animation: ouvrir-menu .14s var(--aisance) both; }
-#menu-actifs[hidden] { display: none; }
-@keyframes ouvrir-menu { from { opacity: 0; transform: translateY(-.25rem) scale(.97); } }
-#menu-actifs .titre-menu { margin: 0 .2rem .15rem; padding-bottom: .3rem; font-family: var(--police-titre); font-size: 1.02rem; letter-spacing: .06em; color: var(--ui-or-clair); border-bottom: 1px solid var(--filet-doux); }
-#menu-actifs .article { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .42rem .6rem; text-align: left; border-radius: .4rem; border: 1px solid transparent; background: none; color: var(--ui-texte); cursor: pointer; transition: background-color .12s ease, border-color .12s ease; }
-#menu-actifs .article:hover:not([disabled]), #menu-actifs .article:focus-visible { background: rgba(201, 169, 106, .14); border-color: var(--filet); outline: none; }
-#menu-actifs .article[disabled] { cursor: default; color: var(--ui-texte-desactive); }
-#menu-actifs .article > .pastille, #menu-actifs .article > .icone-ameliorer { flex: none; width: 1.6rem; height: 1.6rem; overflow: visible; }
-#menu-actifs .article > .icone-ameliorer { padding: .26rem; border-radius: 50%; color: var(--encre); background: var(--or-bijou); box-shadow: 0 0 0 1px var(--encre); }
-#menu-actifs .article.inactif > .pastille, #menu-actifs .article.inactif > .icone-ameliorer { opacity: .5; filter: grayscale(1); }
-#menu-actifs .libelle { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
-#menu-actifs .libelle strong { font-family: var(--police-titre); font-weight: 400; font-size: 1.05rem; letter-spacing: .06em; line-height: 1.15; }
-#menu-actifs .libelle .quoi { font-size: .86rem; font-style: italic; line-height: 1.25; color: var(--ui-texte-secondaire); }
-#menu-actifs .libelle small { font-size: .85rem; font-weight: 700; font-feature-settings: 'lnum'; color: var(--ui-or); }
-#menu-actifs .article.inactif .libelle small { font-weight: 400; font-style: italic; color: var(--ui-texte-desactive); }
-#menu-actifs .article.voir { margin-top: .1rem; border-top: 1px solid var(--filet-doux); border-radius: 0 0 .4rem .4rem; padding-left: .7rem; }
-#menu-actifs .article.voir strong { font-size: .92rem; color: var(--ui-texte-secondaire); }
 #etiquette-survol { position: fixed; z-index: 105; translate: -50% -100%; padding: .38em .8em .34em; border: 1px solid var(--da-or); border-radius: .45em; pointer-events: none;
   background: var(--da-encre); color: var(--da-papier); font-family: var(--police-titre); font-size: 1.2rem; letter-spacing: .04em; line-height: 1; white-space: nowrap;
   box-shadow: 0 .3rem .9rem rgba(0, 0, 0, .7); }
