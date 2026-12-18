@@ -1,8 +1,8 @@
 /*
-  ERASER · écran de partie (charte, section 11) : l'adversaire sur une ligne en haut, le plateau de pierre au centre
-  dans un léger halo doré, la carte sélectionnée et les dernières actions à gauche, les pioches et les cimetières à
-  droite, la main, les ressources et le bouton du tour en bas. Puis les surcouches (pioche, choix, fin), les panneaux
-  et les animations posées par-dessus (src/interface/animations.ts).
+  ERASER · écran de partie : le plateau au centre ; chaque joueur sur son côté (demande de Julian du 18/12/2026),
+  vous à gauche (nom, ressources, deck, cimetière, pions en jeu, puis la carte lue), l'adversaire à droite (les mêmes,
+  sa main, puis le journal ou la discussion) ; en haut les quêtes, le tour et le menu ; en bas la main et le bouton du
+  tour. Puis les surcouches (pioche, choix, fin), les panneaux et les animations posées par-dessus (animations.ts).
 */
 body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user-select: none; }
 /*
@@ -19,11 +19,11 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 :root.plateau-3d { --ratio: 1.3; }
 
 .partie {
-  --h-haut: 4.4rem; --h-bas: clamp(8rem, 19.5vh, 12.5rem);
-  --h-table: min(calc(100vh - var(--h-haut) - var(--h-bas)), calc((100vw - 31rem) / var(--ratio)));
+  --h-haut: 4rem; --h-bas: clamp(8rem, 19.5vh, 12.5rem); --l-cote: clamp(15rem, 19vw, 20rem);
+  --h-table: min(calc(100vh - var(--h-haut) - var(--h-bas)), calc((100vw - 2 * var(--l-cote) - 2rem) / var(--ratio)));
   --l-table: calc(var(--h-table) * var(--ratio));
   position: fixed; inset: 0; overflow: clip; display: grid; user-select: none;
-  grid-template-columns: minmax(0, 1fr) var(--l-table) minmax(0, 1fr);
+  grid-template-columns: var(--l-cote) minmax(0, 1fr) var(--l-cote);
   grid-template-rows: var(--h-haut) minmax(0, 1fr) var(--h-bas);
   animation: entree-partie .7s ease both;
 }
@@ -44,7 +44,9 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .lien:hover { color: var(--ui-or-clair); }
 
 /* ------------------------------------------------------------------ barre du haut : l'adversaire, le tour, les outils */
-.barre-adverse { grid-column: 1 / -1; grid-row: 1; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 0 1.6rem 0 2.6rem; z-index: 6; }
+.barre-adverse { grid-column: 1 / -1; grid-row: 1; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 0 1.6rem 0 1.6rem; z-index: 6; }
+/* Sur un écran large, chaque joueur est sur son côté (.cote-joueur) : les portraits des barres ne servent qu'aux écrans étroits. */
+@media not all and (max-aspect-ratio: 5 / 4) { .barre-adverse > .portrait, .barre-joueur > .portrait { display: none; } }
 .portrait { display: flex; align-items: center; gap: 1.1rem; min-width: 0; }
 .portrait .identite { display: inline-flex; align-items: center; gap: .65rem; font-family: var(--police-titre); font-size: 1.4rem; letter-spacing: .08em; color: var(--ui-texte); }
 .portrait .identite strong { font-weight: 400; }
@@ -52,10 +54,8 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .portrait .matiere { width: 1.55rem; height: 1.55rem; border-radius: 50%; flex: none; border: 1px solid var(--encre); box-shadow: 0 0 0 1px var(--filet), 0 .15rem .4rem #000; transition: box-shadow .4s ease; }
 .portrait .matiere.ivoire { background: var(--da-papier); }
 .portrait .matiere.ebene { background: #000; }
-.portrait.actif .matiere { box-shadow: 0 0 0 1px var(--ui-or-clair), 0 0 .9rem var(--lueur-or); animation: souffle 2.6s ease-in-out infinite; }
 .portrait.actif .identite { color: var(--ui-or-clair); }
-@keyframes souffle { 50% { box-shadow: 0 0 0 1px var(--ui-or-clair), 0 0 1.5rem var(--lueur-or); } }
-/* Les ressources sont à droite du plateau (.bloc-ressources) ; dans le portrait seulement sur un écran étroit. */
+/* Les ressources sont sur le côté du joueur (.cote-joueur) ; dans le portrait seulement sur un écran étroit. */
 .portrait .ressources { display: none; align-items: center; gap: .45rem; }
 .ressource { display: inline-grid; place-items: center; transition: opacity .3s ease, filter .3s ease; }
 .ressource .icone-ressource { width: 1.75rem; height: 1.75rem; vertical-align: 0; filter: drop-shadow(0 .12rem .2rem rgba(0, 0, 0, .7)); }
@@ -84,45 +84,65 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .menu-deroulant .menu .bouton { justify-content: flex-start; width: 100%; box-shadow: none; }
 @keyframes descendre { from { opacity: 0; transform: translateY(-.4rem); } }
 
-/* Main adverse : le dos de ses cartes dépasse du bord haut de l'écran. */
-.main-adverse { position: absolute; top: 0; left: 50%; z-index: 5; display: flex; justify-content: center; translate: -50% -46%; transition: translate .35s var(--aisance); cursor: help; }
-.main-adverse:hover { translate: -50% -30%; }
-.main-adverse .place-dos { width: 2.9rem; margin-inline: -.28rem; transform: translateY(var(--y)) rotate(var(--a)); transform-origin: 50% -150%; }
-.main-adverse .dos-carte { box-shadow: 0 .2rem .5rem rgba(0, 0, 0, .7); }
-
-/* ------------------------------------------------------------------ colonne de gauche : carte sélectionnée, dernières actions */
-.colonne { grid-row: 2; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: clip; }
-.colonne.gauche { grid-column: 1; align-items: flex-start; gap: 1.3rem; padding: .6rem 1.6rem 0 2.6rem; }
-.colonne.droite { grid-column: 3; align-self: center; height: var(--h-table); align-items: stretch; gap: 0; padding: 0 2.6rem 0 0; overflow: visible; }
-/*
-  Ressources de chaque joueur, contre le plateau, à la hauteur de sa rangée de bâtiments (mêmes proportions que
-  .rangee-batiments : 36 unités de haut, à 18 du haut et à 20 du bas, sur --hp).
-*/
-.bloc-ressources { --h-rangee: calc(var(--h-table) * 36 / var(--hp)); flex: none; height: var(--h-rangee); display: flex; align-items: center; gap: .7rem; padding-left: 1.1rem; }
-.bloc-ressources.lui { margin-top: calc(var(--h-table) * 18 / var(--hp)); }
-.bloc-ressources.moi { margin-bottom: calc(var(--h-table) * 20 / var(--hp)); }
-/* En 3D, la caméra bouge : les ressources restent en haut et en bas de la colonne, à hauteur fixe. */
-.plateau-3d .colonne.droite { align-self: stretch; height: auto; }
-.plateau-3d .bloc-ressources { --h-rangee: 3.2rem; }
-.plateau-3d .bloc-ressources.lui { margin-top: .4rem; }
-.plateau-3d .bloc-ressources.moi { margin-bottom: .4rem; }
-.bloc-ressources .matiere { width: 1.05rem; height: 1.05rem; border-radius: 50%; flex: none; border: 1px solid var(--encre); box-shadow: 0 0 0 1px var(--filet), 0 .15rem .4rem #000; cursor: help; }
-.bloc-ressources .matiere.ivoire { background: var(--da-papier); }
-.bloc-ressources .matiere.ebene { background: #000; }
-.bloc-ressources .ressources { display: inline-flex; align-items: center; gap: clamp(.3rem, .6vw, .6rem); height: 100%; }
-.bloc-ressources .ressource .icone-ressource { --t: clamp(1.7rem, calc(var(--h-rangee) * .86), 3rem); width: var(--t); height: var(--t); }
-.bloc-ressources.lui .ressource .icone-ressource { --t: clamp(1.6rem, calc(var(--h-rangee) * .74), 2.5rem); }
-.milieu-droite { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: clamp(.5rem, 2.5cqh, 1.4rem); padding: .4rem 0 .4rem 1.6rem; container-type: size; }
-.fente-carte { --l-fente: min(21rem, 100%, calc((var(--h-table) - 9.5rem) * 320 / 448)); width: var(--l-fente); flex: none; display: flex; flex-direction: column; gap: .6rem; }
-.fente { position: relative; width: 100%; aspect-ratio: 320 / 448; }
-.fente > .carte-jeu { animation: poser-carte .32s var(--aisance) both; cursor: zoom-in; box-shadow: 0 .3rem .7rem rgba(0, 0, 0, .6), 0 1rem 2.4rem rgba(0, 0, 0, .5), 0 0 2.6rem rgba(201, 169, 106, .12); }
+/* ------------------------------------------------------------------ les côtés : vous à gauche, l'adversaire à droite */
+.colonne { grid-row: 2; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: clip; gap: 1rem; padding: .3rem 1rem 0; }
+.colonne.gauche { grid-column: 1; padding-left: 1.6rem; }
+.colonne.droite { grid-column: 3; padding-right: 1.6rem; }
+.cote-joueur { flex: none; display: flex; flex-direction: column; gap: .65rem; }
+.cote-nom { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-width: 0; }
+.cote-nom .identite { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .2rem .55rem; min-width: 0; font-family: var(--police-titre); font-size: 1.2rem; letter-spacing: .07em; line-height: 1.15; color: var(--ui-texte); }
+.cote-nom .identite strong { font-weight: 400; overflow-wrap: anywhere; }
+.cote-nom .identite .meta { font-family: var(--police-texte); font-size: .8rem; letter-spacing: 0; }
+.cote-nom .puce.effets { flex: none; font-size: .78rem; color: var(--ui-or); cursor: help; }
+.cote-joueur.actif .cote-nom .identite { color: var(--ui-or-clair); }
+.matiere { width: 1.15rem; height: 1.15rem; border-radius: 50%; flex: none; border: 1px solid var(--encre); box-shadow: 0 0 0 1px var(--filet), 0 .15rem .4rem #000; cursor: help; }
+.matiere.ivoire { background: var(--da-papier); }
+.matiere.ebene { background: #000; }
+/* Le joueur dont c'est le tour : un anneau d'or fixe autour de sa matière (sans animation, qui repeindrait sans cesse). */
+.actif .matiere { box-shadow: 0 0 0 1px var(--ui-or-clair), 0 0 .8rem var(--lueur-or); }
+.cote-joueur .ressources { display: flex; align-items: center; justify-content: space-between; gap: .2rem; }
+.cote-joueur .ressource .icone-ressource { width: clamp(1.8rem, 2.3vw, 2.35rem); height: clamp(1.8rem, 2.3vw, 2.35rem); }
+.cote-joueur .ressource.res-dollars { margin-right: 0; }
+/* Deck, main et cimetière sur une ligne : une petite pile, des dos, un crâne, chacun avec son nombre et son nom en petit. */
+.cote-materiel { display: flex; align-items: flex-end; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.cote-joueur.moi .cote-materiel { justify-content: flex-start; gap: .5rem 1.6rem; }
+.pile, .cimetiere, .main-adverse { position: relative; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; align-items: end; column-gap: .45rem; padding: 0; border: 0; background: none; text-align: left; color: var(--ui-texte); }
+.pile b, .cimetiere b, .main-adverse b { grid-column: 2; grid-row: 1; font-family: var(--police-libelle); font-weight: 700; font-size: 1.15rem; line-height: 1; font-feature-settings: 'lnum'; }
+.pile small, .cimetiere small, .main-adverse small { grid-column: 2; grid-row: 2; font-style: italic; font-size: .72rem; line-height: 1.2; color: var(--ui-texte-desactive); }
+.pile-dos { grid-row: 1 / 3; display: block; width: 1.9rem; }
+.pile .dos-carte { box-shadow: .1rem .1rem 0 #0b0807, .2rem .2rem 0 rgba(11, 8, 7, .85), .2rem .4rem .7rem rgba(0, 0, 0, .6); }
+.pile { transition: transform .22s var(--aisance), filter .22s ease; }
+.pile:disabled { cursor: default; }
+.pile.vide .pile-dos { filter: grayscale(.8) brightness(.5); }
+/* Pioche possible : un anneau d'or fixe, qui s'éclaire au survol (pas d'animation sans fin). */
+.pile.choisissable { cursor: pointer; }
+.pile.choisissable .pile-dos { filter: drop-shadow(0 0 .5rem var(--lueur-or)); }
+.pile.choisissable:hover { transform: translateY(-.2rem); filter: brightness(1.15); }
+.pile.en-cours .pile-dos { filter: brightness(1.15) drop-shadow(0 0 .6rem var(--lueur-or)); }
+.main-adverse { cursor: help; grid-template-columns: 2.5rem auto; }
+.main-adverse .place-dos { grid-row: 1 / 3; grid-column: 1; align-self: end; width: 1.55rem; transform: translateX(calc(var(--i) * .45rem)) rotate(calc((var(--i) - 1) * 7deg)); transform-origin: 50% 120%; }
+.main-adverse .dos-carte { box-shadow: 0 .15rem .4rem rgba(0, 0, 0, .7); }
+.cimetiere .icone-crane { grid-row: 1 / 3; width: 1.5rem; height: 1.5rem; }
+.cimetiere:hover:not(:disabled) { color: var(--ui-or-clair); }
+.cimetiere:disabled { cursor: default; }
+.cimetiere:disabled b { color: var(--ui-texte-desactive); }
+/* Pions en jeu : une vignette par sorte, son jeton et leur nombre ; au survol, sa carte à gauche et ses pions éclairés. */
+.titre-cote { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 .4rem; padding-bottom: .25rem; font-size: .82rem; letter-spacing: .14em; color: var(--ui-texte-secondaire); border-bottom: 1px solid var(--filet-doux); }
+.titre-cote small { font-family: var(--police-texte); font-style: italic; font-size: .8rem; letter-spacing: 0; color: var(--ui-texte-desactive); }
+.recap-lignes { display: flex; flex-wrap: wrap; gap: .3rem .35rem; max-height: 7.6rem; overflow-y: auto; scrollbar-width: thin; }
+.recap-ligne { position: relative; width: 2.35rem; height: 2.35rem; cursor: help; border-radius: 50%; }
+.recap-jeton { display: block; width: 100%; height: 100%; transition: transform .15s var(--aisance); }
+.recap-jeton .jeton { display: block; width: 100%; height: 100%; overflow: visible; }
+.recap-jeton .tranche { display: none; }
+.recap-ligne:hover .recap-jeton { transform: scale(1.12); }
+.recap-nombre { position: absolute; right: -.3rem; bottom: -.2rem; min-width: 1.15rem; padding: 0 .2rem; border-radius: .6rem; text-align: center; font-family: var(--police-libelle); font-weight: 700; font-size: .72rem; line-height: 1.35; font-feature-settings: 'lnum'; color: var(--ui-texte); background: var(--ui-puce); box-shadow: 0 0 0 1px var(--filet), 0 .1rem .25rem #000; }
+.recap-ligne:hover .recap-nombre { color: var(--ui-or-clair); }
+/* La carte lue (à gauche) : elle prend la place qui reste sous votre côté ; sans sélection, la place reste vide. */
+.fente-carte { flex: 1 1 0; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: .6rem; container-type: size; overflow-y: auto; scrollbar-width: none; }
+.fente { position: relative; flex: none; width: min(100%, 100cqh * 320 / 448); aspect-ratio: 320 / 448; }
+.fente-carte.avec-sous .fente { width: min(100%, max(9rem, (100cqh - 7rem) * 320 / 448)); }
+.fente > .carte-jeu { animation: poser-carte .32s var(--aisance) both; cursor: zoom-in; box-shadow: 0 .3rem .7rem rgba(0, 0, 0, .6), 0 1rem 2.4rem rgba(0, 0, 0, .5); }
 @keyframes poser-carte { from { opacity: 0; transform: translateY(.5rem) scale(.975); } }
-.fente-vide {
-  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; padding: 1.6rem; text-align: center;
-  border: 1px dashed var(--filet-doux); border-radius: 4.69% / 3.35%; color: var(--ui-texte-desactive); background: rgba(21, 17, 14, .35);
-}
-.fente-vide span { font-family: var(--police-titre); letter-spacing: .14em; font-size: .95rem; }
-.fente-vide small { font-style: italic; font-size: .88rem; line-height: 1.3; }
 .fente-apercu { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transform: translateX(-.4rem); transition: opacity .13s ease, transform .2s var(--aisance); }
 .fente-apercu.visible { opacity: 1; transform: none; }
 .fente-apercu .carte-jeu { box-shadow: 0 .3rem .7rem rgba(0, 0, 0, .6), 0 1rem 2.4rem rgba(0, 0, 0, .6); }
@@ -132,44 +152,21 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .modificateurs { margin: 0; padding-left: 1.1rem; font-size: .9rem; font-style: italic; color: var(--ui-or); }
 .outils-bac { margin-top: .2rem; padding-top: .45rem; border-top: 1px dashed var(--filet-doux); }
 .outils-bac h3 { font-size: .8rem; letter-spacing: .14em; color: var(--ui-texte-desactive); margin-bottom: .3rem; }
-.dernieres-actions { width: min(21rem, 100%); flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding-bottom: .6rem; -webkit-mask-image: linear-gradient(#000 calc(100% - 1.6rem), transparent); mask-image: linear-gradient(#000 calc(100% - 1.6rem), transparent); }
-.dernieres-actions .journal { display: flex; flex-direction: column; gap: .28rem; min-height: 0; }
+.colonne > .consigne-placement { flex: none; max-height: 100%; overflow-y: auto; scrollbar-width: none; }
+/* Journal (à droite, sous l'adversaire) : les 3 dernières actions, discrètes ; déplié, tout le journal. */
+.dernieres-actions { width: 100%; flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding-bottom: .6rem; -webkit-mask-image: linear-gradient(#000 calc(100% - 1.6rem), transparent); mask-image: linear-gradient(#000 calc(100% - 1.6rem), transparent); }
+.dernieres-actions .titre-colonne { font-size: .82rem; margin-bottom: .5rem; padding-bottom: .25rem; }
+.dernieres-actions .journal { display: flex; flex-direction: column; gap: .28rem; min-height: 0; font-size: .92rem; }
 .dernieres-actions .journal p { color: var(--ui-texte-desactive); line-height: 1.25; transition: color .4s ease; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: none; }
-.dernieres-actions .journal p.recente { color: var(--ui-texte); animation: nouvelle-ligne .45s var(--aisance) both; }
+.dernieres-actions .journal p.recente { color: var(--ui-texte-secondaire); animation: nouvelle-ligne .45s var(--aisance) both; }
 /* Ligne qui a des cartes ou des lieux à montrer : au survol, ses cartes s'affichent et des flèches la situent sur le plateau. */
 .dernieres-actions .journal p.a-voir { cursor: help; border-left: 2px solid transparent; padding-left: .45rem; margin-left: -.55rem; transition: color .15s ease, border-color .15s ease, background-color .15s ease; }
 .dernieres-actions .journal p.a-voir:hover, .dernieres-actions .journal p.survolee { color: var(--ui-or-clair); border-left-color: var(--ui-or); background: rgba(201, 169, 106, .1); }
 @keyframes nouvelle-ligne { from { opacity: 0; transform: translateX(-.5rem); } }
 .dernieres-actions.ouvert .journal p { display: block; }
-/* Journal déplié : la carte se fait petite pour lui laisser la colonne. */
-.colonne.gauche.journal-ouvert .fente-carte { --l-fente: min(9.5rem, 100%); }
-.colonne.gauche.journal-ouvert .outils-bac { display: none; }
-.dernieres-actions.ouvert .journal { overflow-y: auto; padding-right: .4rem; font-size: .92rem; }
+.dernieres-actions.ouvert .journal { overflow-y: auto; padding-right: .4rem; }
 .dernieres-actions.ouvert .journal p { color: var(--ui-texte-secondaire); }
-.dernieres-actions .journal p.tour { margin-top: .35rem; font-family: var(--police-titre); letter-spacing: .1em; color: var(--ui-or); font-size: .88rem; }
-
-/* ------------------------------------------------------------------ colonne de droite : pioches, cimetières */
-/* Entre les deux blocs de ressources, les piles se réduisent si la hauteur manque (2 rangées de piles + le reste ≈ 11 rem). */
-.pioches, .cimetieres { width: min(15.5rem, 100%, max(9rem, (100cqh - 11.5rem) / 1.4 + 2.9rem)); }
-.pioches .piles { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2.1rem; padding: .3rem .6rem 0 .2rem; }
-.pile { position: relative; padding: 0; border: 0; background: none; display: block; transition: transform .22s var(--aisance), filter .22s ease; }
-.pile .dos-carte { box-shadow: .14rem .14rem 0 #0b0807, .3rem .3rem 0 rgba(11, 8, 7, .85), .46rem .46rem 0 rgba(11, 8, 7, .6), .3rem .6rem 1.2rem rgba(0, 0, 0, .6); }
-.pile-taille {
-  position: absolute; left: 50%; bottom: -.6rem; translate: -50% 0; min-width: 2.7rem; padding: .05rem .6rem; text-align: center; border-radius: 999px;
-  font-weight: 700; font-size: 1.02rem; color: var(--ui-texte); background: var(--ui-puce); border: 1px solid var(--filet); box-shadow: 0 .2rem .5rem #000;
-}
-.pile:disabled { cursor: default; }
-.pile.vide { filter: grayscale(.8) brightness(.5); }
-.pile.choisissable { cursor: pointer; animation: appel-pile 2.2s ease-in-out infinite; }
-.pile.choisissable:hover { transform: translateY(-.3rem) scale(1.04); filter: brightness(1.12); }
-.pile.en-cours { filter: brightness(1.15) drop-shadow(0 0 .8rem var(--lueur-or)); }
-@keyframes appel-pile { 50% { filter: drop-shadow(0 0 .7rem var(--lueur-or)); } }
-.cimetieres { display: flex; flex-direction: column; gap: .3rem; padding-top: .6rem; border-top: 1px solid var(--filet-doux); }
-.cimetiere { display: flex; align-items: center; gap: .6rem; padding: .15rem 0; background: none; border: 0; text-align: left; font-size: 1.05rem; color: var(--ui-texte); transition: color .15s ease, transform .2s var(--aisance); }
-.cimetiere b { font-weight: 700; }
-.cimetiere .icone-crane { width: 1.35rem; height: 1.35rem; flex: none; }
-.cimetiere:hover:not(:disabled) { color: var(--ui-or-clair); transform: translateX(.2rem); }
-.cimetiere:disabled { color: var(--ui-texte-desactive); cursor: default; }
+.dernieres-actions .journal p.tour { margin-top: .35rem; font-family: var(--police-titre); letter-spacing: .1em; color: var(--ui-or); font-size: .85rem; }
 
 /* ------------------------------------------------------------------ la table : plateau gravé et niches des bâtiments */
 .centre { grid-column: 2; grid-row: 2; display: grid; place-items: center; min-width: 0; min-height: 0; }
@@ -186,34 +183,17 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .partie > .toile-3d { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
 .plateau-3d .partie > .centre { grid-area: 1 / 1 / -1 / -1; z-index: 0; display: block; }
 .plateau-3d .cadre-table { position: absolute; inset: 0; width: auto; height: auto; border-radius: 0; overflow: hidden; cursor: grab; }
-.plateau-3d .table { position: absolute; left: 0; top: 0; background: none; box-shadow: none; transform-origin: 0 0; transition: none; filter: brightness(var(--lueur, 1)); }
+.plateau-3d .table { position: absolute; left: 0; top: 0; background: none; box-shadow: none; transform-origin: 0 0; transition: none; }
+/* Lueur des bougies sur les faces des jetons (plateau3d.ts) : un voile dont seule l'opacité change, sans repeindre la page. */
+.voile-bougie { position: absolute; inset: 0; z-index: 8; border-radius: 1.8%; background: #000; opacity: .05; pointer-events: none; will-change: opacity; }
+:root:not(.plateau-3d) .voile-bougie { display: none; }
 /* En 3D, la tranche des jetons est leur corps dans la scène : celle du dessin s'efface. */
 .plateau-3d .table .tranche { display: none; }
 body.camera-en-cours, body.camera-en-cours * { cursor: grabbing !important; user-select: none; }
-/* Les colonnes se détachent de la scène quand on approche la caméra : un voile de nuit derrière elles. */
+/* Les côtés se détachent de la scène quand on approche la caméra : un voile de nuit derrière eux. */
 .plateau-3d .colonne.gauche { background: linear-gradient(90deg, rgba(11, 12, 16, .88), rgba(11, 12, 16, .7) 82%, transparent); }
 .plateau-3d .colonne.droite { background: linear-gradient(270deg, rgba(11, 12, 16, .88), rgba(11, 12, 16, .7) 82%, transparent); }
 
-/*
-  Récapitulatif des pions (main.ts, rendreRecaps) : de part et d'autre du plateau en 3D, vous à gauche, l'adversaire à
-  droite ; une ligne par sorte de pion, son jeton en petit et leur nombre. Au survol, la carte à gauche et les pions
-  éclairés sur le plateau. Les bords suivent la place de la table (--z-*, posés par plateau3d.ts).
-*/
-.recap { position: absolute; z-index: 3; top: calc(var(--z-h, 4.4rem) + .6rem); bottom: calc(var(--z-b, 12rem) + .6rem); width: 4.6rem; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: .4rem; pointer-events: none; }
-:root:not(.plateau-3d) .recap { display: none; }
-.recap.gauche { left: calc(var(--z-g, 0px) + .3rem); }
-.recap.droite { right: calc(var(--z-d, 0px) + .3rem); }
-.recap-titre { margin: 0; display: flex; flex-direction: column; align-items: center; gap: .1rem; text-align: center; font-family: var(--police-titre); font-size: .78rem; letter-spacing: .08em; line-height: 1.15; color: var(--ui-texte-secondaire); overflow-wrap: anywhere; text-shadow: 0 .1rem .3rem #000; }
-.recap-titre small { font-family: var(--police-texte); font-style: italic; font-size: .75rem; letter-spacing: 0; color: var(--ui-texte-desactive); }
-.recap-lignes { display: flex; flex-direction: column; gap: .3rem; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: .35rem .3rem; border-radius: .7rem; background: rgba(21, 17, 14, .62); border: 1px solid var(--filet-doux); box-shadow: 0 .3rem .9rem rgba(0, 0, 0, .5); pointer-events: auto; }
-.recap-lignes:empty { display: none; }
-.recap-ligne { display: grid; grid-template-columns: 2.3rem 1fr; align-items: center; gap: .15rem; padding: .12rem .15rem; border-radius: .5rem; cursor: help; transition: background-color .15s ease; }
-.recap-ligne:hover { background: var(--ui-pierre-survol); }
-.recap-jeton { display: block; width: 2.3rem; height: 2.3rem; }
-.recap-jeton .jeton { display: block; width: 100%; height: 100%; overflow: visible; }
-.recap-jeton .tranche { display: none; }
-.recap-nombre { font-family: var(--police-libelle); font-weight: 700; font-size: 1.1rem; color: var(--ui-texte); text-align: center; font-feature-settings: 'lnum'; }
-.recap-ligne:hover .recap-nombre { color: var(--ui-or-clair); }
 .pion.mis-en-avant::after { opacity: 1; box-shadow: 0 0 0 .7cqw var(--ui-or-clair), 0 0 3.6cqw 1.2cqw var(--lueur-or); }
 .plateau { position: absolute; left: 6.0976%; top: calc(6600% / var(--hp)); width: 87.805%; height: calc(3600% * var(--rangees) / var(--hp)); display: grid; grid-template: repeat(var(--rangees), 1fr) / repeat(8, 1fr); }
 .reperes { position: absolute; display: flex; pointer-events: none; font-family: var(--police-titre); font-size: 2.1cqh; line-height: 1; color: var(--ui-or); opacity: .34; }
@@ -232,7 +212,7 @@ body.camera-en-cours, body.camera-en-cours * { cursor: grabbing !important; user
 .case.choisie::before { opacity: 1; background: rgba(244, 221, 150, .4); box-shadow: inset 0 0 0 .7cqw var(--ui-or-clair); }
 .case.empreinte::before { opacity: 1; background: rgba(244, 221, 150, .34); box-shadow: inset 0 0 0 .6cqw var(--ui-or-clair); }
 .case.deplacement:hover::before, .case.pose:hover::before { filter: brightness(1.35); }
-@keyframes case-offerte { 50% { filter: brightness(1.22); } }
+@keyframes case-offerte { 50% { opacity: .72; } }
 /* Survol d'un pion : où il peut aller (liseré vert), ce qu'il menace (hachures rouges). */
 .case.survol-deplacement::before { opacity: 1; box-shadow: inset 0 0 0 .45cqw rgba(143, 178, 106, .9); background: rgba(66, 97, 42, .28); }
 .case.survol-portee::after { content: ''; position: absolute; inset: 5.5%; border-radius: 9%; pointer-events: none; background: repeating-linear-gradient(45deg, rgba(176, 64, 74, .5) 0 .5cqw, transparent .5cqw 1.5cqw); box-shadow: inset 0 0 0 .3cqw rgba(176, 64, 74, .75); }
@@ -251,10 +231,12 @@ body.camera-en-cours, body.camera-en-cours * { cursor: grabbing !important; user
 /* Ciel cendré (15/12/2026) : un voile de fumée sombre qui dérive lentement sur la case. */
 .voile-cendre { position: absolute; inset: 4%; border-radius: 14%; pointer-events: none; z-index: 3; opacity: .78;
   background: radial-gradient(ellipse at 30% 35%, rgba(46, 41, 37, .95) 0 22%, transparent 48%), radial-gradient(ellipse at 70% 60%, rgba(21, 17, 14, .95) 0 26%, transparent 55%), radial-gradient(ellipse at 45% 80%, rgba(110, 100, 88, .55) 0 18%, transparent 45%), rgba(21, 17, 14, .55);
-  background-size: 160% 160%; animation: cendre-derive 9s ease-in-out infinite alternate; }
+  background-size: 160% 160%; overflow: hidden; }
+/* La fumée qui dérive : un calque plus grand que la case, déplacé (transform) plutôt que repeint à chaque image. */
+.voile-cendre::before { content: ''; position: absolute; inset: -35%; background: radial-gradient(ellipse at 35% 40%, rgba(46, 41, 37, .8) 0 14%, transparent 34%), radial-gradient(ellipse at 65% 62%, rgba(110, 100, 88, .35) 0 12%, transparent 32%); animation: cendre-derive 9s ease-in-out infinite alternate; }
 .voile-cendre.mien { z-index: 0; opacity: .5; }
-@keyframes cendre-derive { from { background-position: 0% 30%; } to { background-position: 100% 70%; } }
-@media (prefers-reduced-motion: reduce) { .voile-cendre { animation: none; } }
+@keyframes cendre-derive { from { transform: translate(-12%, -6%); } to { transform: translate(12%, 6%); } }
+@media (prefers-reduced-motion: reduce) { .voile-cendre::before { animation: none; } }
 .pion.cache .jeton { filter: grayscale(.85) brightness(.55); }
 .marque-piege { left: auto; right: 7%; color: var(--universelles-clair); filter: drop-shadow(0 0 .5cqw #000); animation: scintiller 2.4s ease-in-out infinite; }
 @keyframes scintiller { 50% { opacity: .55; transform: scale(.9); } }
@@ -268,6 +250,8 @@ body.camera-en-cours, body.camera-en-cours * { cursor: grabbing !important; user
 .pion::after, .emplacement.occupe::after { content: ''; position: absolute; inset: 1.5%; border-radius: 50%; pointer-events: none; opacity: 0; z-index: 2; transition: opacity .2s ease, box-shadow .2s ease; }
 .pion.large::before, .pion.large::after { border-radius: 16cqw / 50%; }
 .pion:hover { transform: translateY(-3%) scale(1.05); z-index: 5; }
+/* Le dessin d'un jeton ne reçoit pas la souris : c'est le pion ou la niche qui la reçoit (le navigateur n'a plus à tester chaque tracé). */
+.table .jeton, .table .jeton *, .recap-jeton * { pointer-events: none; }
 /* Au survol, le jeton reçoit un contour d'or (qui suit sa forme : rond, plaque ou écu). */
 .pion:hover .jeton, .emplacement.occupe:hover .jeton { filter: drop-shadow(.22cqw 0 0 var(--da-or)) drop-shadow(-.22cqw 0 0 var(--da-or)) drop-shadow(0 .22cqw 0 var(--da-or)) drop-shadow(0 -.22cqw 0 var(--da-or)); }
 .pion.deplacable { cursor: grab; }
@@ -286,9 +270,9 @@ body.camera-en-cours, body.camera-en-cours * { cursor: grabbing !important; user
 .pion.selection::after, .emplacement.selection::after { opacity: 1; box-shadow: 0 0 0 .7cqw var(--ui-or-clair), 0 0 0 1.1cqw rgba(30, 23, 18, .8), 0 0 3.4cqw 1cqw var(--lueur-or); }
 .pion.cible, .pion.survol-cible, .emplacement.cible, .emplacement.survol-cible { cursor: crosshair; }
 .pion.cible::after, .pion.survol-cible::after, .emplacement.cible::after, .emplacement.survol-cible::after { opacity: 1; box-shadow: 0 0 0 .65cqw #d46a6a, 0 0 3cqw .8cqw rgba(176, 64, 74, .8); animation: viser 1.2s ease-in-out infinite; }
-@keyframes viser { 50% { box-shadow: 0 0 0 .9cqw #e8b4a8, 0 0 4cqw 1.4cqw rgba(176, 64, 74, .95); } }
+@keyframes viser { 50% { opacity: .6; } }
 .pion.option::after, .emplacement.option::after { opacity: 1; box-shadow: 0 0 0 .65cqw var(--ui-or-clair), 0 0 3cqw 1cqw var(--lueur-or); animation: choisir 1.4s ease-in-out infinite; }
-@keyframes choisir { 50% { box-shadow: 0 0 0 .95cqw #fff4dc, 0 0 4.4cqw 1.6cqw var(--lueur-or); } }
+@keyframes choisir { 50% { opacity: .6; } }
 /* Pion ou bâtiment dont l'effet demande le choix en cours : anneau d'or fixe ; le filet de visée part de lui. */
 .pion.source-choix::after, .emplacement.source-choix::after { opacity: 1; box-shadow: 0 0 0 .55cqw var(--ui-or), 0 0 0 1.05cqw rgba(30, 23, 18, .8), 0 0 3.2cqw .8cqw var(--lueur-or); animation: none; }
 .pion.survol-portee::after, .emplacement.survol-portee::after { opacity: 1; box-shadow: 0 0 0 .4cqw rgba(176, 64, 74, .85); }
@@ -325,11 +309,11 @@ body.camera-en-cours, body.camera-en-cours * { cursor: grabbing !important; user
 .emplacement.pose:hover, .emplacement.pose.survol-depot { background: rgba(244, 221, 150, .34); box-shadow: inset 0 0 0 .5cqw var(--ui-or-clair), 0 0 3cqw var(--lueur-or); }
 
 /* ------------------------------------------------------------------ barre du bas : vous, la main, le tour */
-.barre-joueur { grid-column: 1 / -1; grid-row: 3; display: grid; grid-template-columns: minmax(0, 1fr) var(--l-table) minmax(0, 1fr); z-index: 7; pointer-events: none; }
+.barre-joueur { grid-column: 1 / -1; grid-row: 3; display: grid; grid-template-columns: var(--l-cote) minmax(0, 1fr) var(--l-cote); z-index: 7; pointer-events: none; }
 .barre-joueur > * { pointer-events: auto; }
-.main-joueur { position: relative; z-index: 2; pointer-events: none; }
+.main-joueur { grid-column: 2; position: relative; z-index: 2; pointer-events: none; }
 /* Les cartes (8,6 rem) se chevauchent pour tenir entre le portrait et le bouton du tour. */
-.main-joueur .eventail { --l-main: clamp(20rem, 100vw - 49rem, 42rem); --m: min(-.5rem, (var(--l-main) - 8.6rem) / (var(--n, 2) - 1) - 8.6rem); position: absolute; left: 50%; top: .2rem; translate: -50% 0; display: flex; justify-content: center; width: max-content; pointer-events: none; }
+.main-joueur .eventail { --l-main: clamp(20rem, 100vw - 2 * var(--l-cote) - 8rem, 46rem); --m: min(-.5rem, (var(--l-main) - 8.6rem) / (var(--n, 2) - 1) - 8.6rem); position: absolute; left: 50%; top: .2rem; translate: -50% 0; display: flex; justify-content: center; width: max-content; pointer-events: none; }
 .place-main:first-child { --m: 0rem; }
 .place-main { position: relative; pointer-events: auto; margin-left: var(--m, 0); transform: translateY(var(--y, 0)) rotate(var(--a, 0deg)); transform-origin: 50% 130%; transition: transform .26s var(--aisance), margin .26s var(--aisance); animation: distribuer .5s var(--aisance) both; }
 @keyframes distribuer { from { opacity: 0; transform: translateY(4rem) rotate(var(--a, 0deg)); } }
@@ -360,21 +344,21 @@ body.glisse-en-cours .place-main { pointer-events: none; }
 .main-joueur.defausse .place-main:has(.marquee):not(:hover) { transform: translateY(calc(var(--y, 0rem) + 2.2rem)) rotate(var(--a, 0deg)); }
 .main-joueur.defausse .carte-jeu { cursor: pointer; }
 
-.tour { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: .9rem; padding: 0 2.6rem 1.5rem 1rem; }
-.indicateurs-tour { display: flex; align-items: center; justify-content: flex-end; gap: 1.1rem; min-height: 3.2rem; }
+.tour { grid-column: 3; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: .9rem; padding: 0 1.6rem 1.5rem 0; }
+.indicateurs-tour { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem 1.1rem; min-height: 3.2rem; }
 .losanges { display: inline-flex; align-items: center; gap: .75rem; padding: 0 .3rem; }
 .losanges::before { content: 'Déplacements'; font-style: italic; color: var(--ui-texte-secondaire); margin-right: .4rem; }
 .losange { width: .82rem; height: .82rem; rotate: 45deg; border: 1.5px solid var(--parchemin); opacity: .8; transition: background .3s ease, box-shadow .3s ease, opacity .3s ease; }
 .losange.on { background: var(--bronze); border-color: #c08a52; opacity: 1; box-shadow: 0 0 .5rem rgba(192, 138, 82, .6); }
 .losanges.dispo .losange.on { animation: luire 2.4s ease-in-out infinite; }
-@keyframes luire { 50% { box-shadow: 0 0 .9rem rgba(244, 221, 150, .75); } }
+@keyframes luire { 50% { opacity: .65; } }
 .jeton-tour { display: inline-flex; align-items: center; gap: .3rem; font-style: italic; font-size: .92rem; color: var(--ui-texte-secondaire); cursor: help; }
 .jeton-tour b { font-weight: 400; }
 .jeton-tour .pastille { width: 1.5rem; height: 1.5rem; overflow: visible; }
 .jeton-tour.epuise { color: var(--ui-texte-desactive); }
 .jeton-tour.epuise .pastille { opacity: .5; }
 .jeton-tour.dispo { color: var(--ui-or-clair); }
-.jeton-tour.dispo .pastille .halo { animation: halo-pastille 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.jeton-tour.dispo .pastille .halo { opacity: .9; }
 .chrono { --part: 1; position: relative; width: 3.5rem; height: 3.5rem; flex: none; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--ui-or) calc(var(--part) * 360deg), rgba(201, 169, 106, .16) 0); box-shadow: 0 0 1rem rgba(0, 0, 0, .6); }
 .chrono::before { content: ''; position: absolute; inset: .2rem; border-radius: 50%; background: var(--ui-puce); }
 .chrono .temps { position: relative; font-weight: 700; font-size: 1.12rem; color: var(--ui-texte); font-variant-numeric: tabular-nums; }
@@ -389,17 +373,21 @@ body.glisse-en-cours .place-main { pointer-events: none; }
   transition: transform .18s var(--aisance), filter .2s ease, box-shadow .3s ease;
 }
 /* Reflet qui passe sur le bronze. */
-.bouton-tour::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255, 244, 220, .32), transparent); transform: skewX(-18deg); opacity: 0; }
+.bouton-tour .reflet-tour::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255, 244, 220, .32), transparent); transform: skewX(-18deg); opacity: 0; }
+/* Appel du bouton (plus rien à faire) : une lueur sur un calque à part dont seule l'opacité varie. */
+.tour .bouton-tour { overflow: visible; }
+.bouton-tour .lueur-tour { position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; box-shadow: 0 0 2rem rgba(244, 221, 150, .5), inset 0 0 0 1px rgba(255, 244, 220, .5); opacity: 0; }
+.bouton-tour.plus-rien .lueur-tour, .bouton-tour.pioche .lueur-tour { animation: appel-tour 2s ease-in-out infinite; }
+.bouton-tour .reflet-tour { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .bouton-tour:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.12); box-shadow: inset 0 0 0 1px rgba(255, 244, 220, .45), inset 0 0 0 3px rgba(62, 34, 8, .35), 0 .6rem 1.4rem rgba(0, 0, 0, .65), 0 0 1.6rem rgba(244, 221, 150, .3); }
-.bouton-tour:hover:not(:disabled)::after { animation: reflet .7s ease-out; }
+.bouton-tour:hover:not(:disabled) .reflet-tour::after { animation: reflet .7s ease-out; }
 .bouton-tour:active:not(:disabled) { transform: translateY(1px); }
-.bouton-tour.plus-rien, .bouton-tour.pioche { animation: appel-tour 2s ease-in-out infinite; }
-.bouton-tour.plus-rien::after, .bouton-tour.pioche::after { animation: reflet 2.6s ease-in-out infinite; }
+.bouton-tour.plus-rien .reflet-tour::after, .bouton-tour.pioche .reflet-tour::after { animation: reflet 2.6s ease-in-out infinite; }
 .bouton-tour.a-confirmer { background: var(--rouge-pv); }
 .bouton-tour.attente { background: var(--ui-pierre); color: var(--ui-texte-secondaire); text-shadow: none; border-color: var(--filet-doux); box-shadow: inset 0 0 0 3px var(--ui-pierre), inset 0 0 0 4px var(--filet-doux); font-size: 1.15rem; }
 .bouton-tour.attente:disabled { cursor: default; }
-@keyframes appel-tour { 50% { box-shadow: inset 0 0 0 1px rgba(255, 244, 220, .5), inset 0 0 0 3px rgba(62, 34, 8, .35), 0 .4rem 1rem rgba(0, 0, 0, .6), 0 0 2rem rgba(244, 221, 150, .5); } }
-@keyframes reflet { 0% { left: -60%; opacity: 0; } 20% { opacity: 1; } 60%, 100% { left: 120%; opacity: 0; } }
+@keyframes appel-tour { 50% { opacity: 1; } }
+@keyframes reflet { 0% { transform: translateX(0) skewX(-18deg); opacity: 0; } 20% { opacity: 1; } 60%, 100% { transform: translateX(400%) skewX(-18deg); opacity: 0; } }
 .tour .consigne { max-width: 16.5rem; text-align: right; font-style: italic; font-size: .92rem; color: var(--ui-texte-secondaire); }
 
 /* ------------------------------------------------------------------ surcouches : pioche, choix, fin de partie */
@@ -519,20 +507,14 @@ body.glisse-en-cours .place-main { pointer-events: none; }
 .liste-cartes .carte-jeu { cursor: zoom-in; transition: transform .2s var(--aisance); }
 .liste-cartes .carte-jeu:hover { transform: translateY(-.3rem); }
 
-/* ------------------------------------------------------------------ rail entre le plateau et les pioches */
-/*
-  Rail (main.ts, rendreRail) : en haut une pastille par quête apparue, en bas les commandes du zoom du plateau.
-  Il est posé contre le plateau, dans la marge gauche de la colonne de droite.
-*/
-.rail { position: absolute; left: .55rem; top: .4rem; bottom: .4rem; z-index: 6; width: 3.5rem; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: .6rem; pointer-events: none; }
-.rail > * { pointer-events: auto; }
-.rail-quetes { display: flex; flex-direction: column; align-items: center; gap: .55rem; }
-
+/* ------------------------------------------------------------------ quêtes, dans la barre du haut à gauche */
+.quetes-barre { display: flex; align-items: center; gap: .9rem; margin-right: auto; }
+@media (max-aspect-ratio: 5 / 4) { .quetes-barre { display: none; } }
 /* Quête : une pastille (anneau d'avancement, parchemin à l'étoile, « 1/4 ») qui grandit au survol et déplie la quête. */
 .quete-rail { position: relative; animation: quete-apparait 1.1s var(--aisance) both; }
 .quete-rail.deja-la { animation: none; }
 .pastille-quete {
-  position: relative; display: grid; place-items: center; width: 3.1rem; height: 3.1rem; padding: 0; border-radius: 50%; color: var(--ui-or-clair);
+  position: relative; display: grid; place-items: center; width: 2.7rem; height: 2.7rem; padding: 0; border-radius: 50%; color: var(--ui-or-clair);
   background: radial-gradient(circle at 38% 30%, var(--ui-pierre-survol), var(--ui-puce) 78%); border: 1px solid var(--encre);
   box-shadow: 0 0 0 1px var(--filet), 0 .25rem .7rem rgba(0, 0, 0, .65); transition: transform .22s var(--aisance), box-shadow .22s ease;
 }
@@ -548,12 +530,12 @@ body.glisse-en-cours .place-main { pointer-events: none; }
 .quete-rail:hover, .quete-rail:focus-within { z-index: 3; }
 .quete-rail.finie .pastille-quete { box-shadow: 0 0 0 1px var(--ui-or), 0 0 .9rem rgba(244, 221, 150, .35), 0 .25rem .7rem rgba(0, 0, 0, .65); }
 .quete-rail.finie .anneau-quete .avance { stroke: var(--ui-or); }
-/* La bulle : la quête dépliée, à droite de la pastille (elle recouvre les pioches le temps du survol). */
+/* La bulle : la quête dépliée, sous la pastille. */
 .bulle-quete {
-  position: absolute; left: calc(100% + 1rem); top: -.5rem; z-index: 40; width: min(19.5rem, calc(100cqw - 5.2rem)); padding: .8rem 1rem .85rem; text-align: left; color: var(--ui-texte);
+  position: absolute; left: -.4rem; top: calc(100% + .8rem); z-index: 40; width: 19.5rem; padding: .8rem 1rem .85rem; text-align: left; color: var(--ui-texte);
   background: rgba(26, 23, 20, .98); border: 1px solid var(--ui-or); border-radius: 5px;
   box-shadow: inset 0 0 0 3px rgba(26, 23, 20, .98), inset 0 0 0 4px var(--filet-doux), 0 .7rem 2rem #000, 0 0 2.2rem rgba(244, 221, 150, .16);
-  opacity: 0; visibility: hidden; transform: translateX(-.5rem) scale(.96); transform-origin: 0 1.6rem; transition: opacity .16s ease, transform .22s var(--aisance), visibility 0s linear .22s; pointer-events: none;
+  opacity: 0; visibility: hidden; transform: translateY(-.5rem) scale(.96); transform-origin: 1.6rem 0; transition: opacity .16s ease, transform .22s var(--aisance), visibility 0s linear .22s; pointer-events: none;
 }
 .quete-rail:hover .bulle-quete, .quete-rail:focus-within .bulle-quete { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
 .bulle-quete h3 { margin: .1rem 0 .3rem; font-size: 1.12rem; line-height: 1.2; color: var(--ui-or-clair); }
@@ -579,7 +561,6 @@ body.glisse-en-cours .place-main { pointer-events: none; }
   100% { transform: none; filter: drop-shadow(0 0 0 transparent); }
 }
 
-/* Commandes du grand plateau, dans le rail : agrandir, réduire. */
 
 /* ------------------------------------------------------------------ boutons sous la carte lue : activer, améliorer */
 .bouton-carte {
@@ -587,8 +568,10 @@ body.glisse-en-cours .place-main { pointer-events: none; }
   background: var(--bronze); border: 1px solid var(--encre); box-shadow: inset 0 0 0 1px rgba(255, 244, 220, .3), 0 .25rem .7rem rgba(0, 0, 0, .5);
   transition: filter .18s ease, transform .18s var(--aisance), box-shadow .18s ease;
 }
-button.bouton-carte { cursor: pointer; animation: appel-bouton 2.4s ease-in-out infinite; }
-button.bouton-carte:hover { filter: brightness(1.16); transform: translateY(-1px); box-shadow: inset 0 0 0 1px rgba(255, 244, 220, .5), 0 .4rem 1rem rgba(0, 0, 0, .55), 0 0 1.3rem rgba(244, 221, 150, .35); animation: none; }
+button.bouton-carte { cursor: pointer; }
+button.bouton-carte::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; box-shadow: 0 0 1.1rem rgba(244, 221, 150, .4), inset 0 0 0 1px rgba(255, 244, 220, .5); opacity: 0; animation: appel-bouton 2.4s ease-in-out infinite; }
+button.bouton-carte:hover::after { animation: none; }
+button.bouton-carte:hover { filter: brightness(1.16); transform: translateY(-1px); box-shadow: inset 0 0 0 1px rgba(255, 244, 220, .5), 0 .4rem 1rem rgba(0, 0, 0, .55), 0 0 1.3rem rgba(244, 221, 150, .35); }
 button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95); }
 .bouton-carte > .pastille, .bouton-carte > .icone-ameliorer { flex: none; width: 1.75rem; height: 1.75rem; overflow: visible; }
 .bouton-carte > .icone-ameliorer { padding: .28rem; border-radius: 50%; color: var(--encre); background: var(--or-bijou); box-shadow: 0 0 0 1px var(--encre); }
@@ -601,7 +584,7 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 .bouton-carte.inactif small { font-weight: 400; font-style: italic; color: var(--ui-texte-secondaire); }
 .bouton-carte.inactif .quoi { color: var(--ui-texte-desactive); }
 .bouton-carte.inactif > .pastille, .bouton-carte.inactif > .icone-ameliorer { opacity: .5; filter: grayscale(1); }
-@keyframes appel-bouton { 50% { box-shadow: inset 0 0 0 1px rgba(255, 244, 220, .5), 0 .25rem .7rem rgba(0, 0, 0, .5), 0 0 1.1rem rgba(244, 221, 150, .4); } }
+@keyframes appel-bouton { 50% { opacity: 1; } }
 .refus-carte { color: var(--hera-clair); }
 /* Bâtiment qu'on peut améliorer : une petite flèche d'or au coin, sans halo (le halo dit « actif utilisable »). */
 .marque-amelioration { position: absolute; right: -9%; top: -9%; z-index: 3; display: grid; place-items: center; width: 36%; aspect-ratio: 1; border-radius: 50%; color: var(--encre); background: var(--or-bijou); box-shadow: 0 0 0 1px var(--encre), 0 .2cqw .6cqw rgba(0, 0, 0, .7); animation: monter-marque 1.8s ease-in-out infinite; }
@@ -619,7 +602,7 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 .provisoire.de-piege { position: relative; z-index: 2; pointer-events: none; }
 .provisoire.de-piege::after { content: ''; position: absolute; inset: 8%; border-radius: 9%; outline: .45cqw dashed var(--ui-or-clair); outline-offset: -.3cqw; }
 .provisoire.de-piege .marque-piege { left: 50%; right: auto; top: 50%; translate: -50% -50%; width: 46%; height: 46%; color: var(--ui-or-clair); }
-@keyframes provisoire { 50% { filter: brightness(1.18) drop-shadow(0 0 1.4cqw var(--lueur-or)); } }
+@keyframes provisoire { 50% { opacity: .7; } }
 
 /* Colonne de gauche pendant un placement ou un choix sur le plateau : quoi faire, écrit en clair. */
 .consigne-placement, .consigne-choix {
@@ -632,7 +615,7 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 .consigne-placement p, .consigne-choix p { margin: 0; }
 .etapes { list-style: none; margin: .2rem 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
 .etape { display: flex; align-items: center; gap: .75rem; padding: .5rem .65rem; border-radius: 5px; border: 1px solid var(--filet-doux); background: rgba(21, 17, 14, .5); transition: opacity .25s ease, border-color .25s ease, background-color .25s ease; }
-.etape.courante { border-color: var(--ui-or-clair); background: rgba(201, 169, 106, .14); animation: souffle 2.2s ease-in-out infinite; }
+.etape.courante { border-color: var(--ui-or-clair); background: rgba(201, 169, 106, .14); box-shadow: 0 0 0 1px var(--ui-or-clair), 0 0 1.2rem var(--lueur-or); }
 .etape.a-venir { opacity: .5; }
 .etape.faite { border-style: dashed; }
 .etape.faite .texte-etape strong::after { content: ' ✓'; color: var(--ui-or-clair); }
@@ -649,7 +632,6 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 .consigne-choix .quoi { font-size: 1.08rem; line-height: 1.3; color: var(--ui-or-clair); }
 .consigne-choix .comment { font-size: .95rem; line-height: 1.3; }
 .fente-carte.en-choix .fente > .carte-jeu { box-shadow: 0 0 0 2px var(--ui-or), 0 0 1.6rem var(--lueur-or), 0 1rem 2.4rem rgba(0, 0, 0, .5); }
-.colonne.gauche.journal-ouvert .consigne-placement .meta, .colonne.gauche.journal-ouvert .consigne-choix .comment { display: none; }
 .panneau.genre-quetes { width: min(70rem, 100%); }
 .fiche-quete { padding: .2rem 0 1.2rem; animation: monter .3s var(--aisance) both; }
 .fiche-quete.deja-la { animation: none; }
@@ -803,32 +785,28 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 
 /*
   Grand plateau (main.ts, demande de Julian du 15/12/2026, à la place du zoom qui coupait les bords) : le plateau entier
-  prend la hauteur de la fenêtre. Il couvre les trois rangées de la grille dans sa colonne ; les colonnes et les coins
-  des barres gardent leur place. La main adverse se cache ; la sienne se replie en un bandeau de --bande-main au bas de
+  prend la hauteur de la fenêtre. Il couvre les trois rangées de la grille dans sa colonne ; les côtés et les coins
+  des barres gardent leur place. La main se replie en un bandeau de --bande-main au bas de
   l'écran, et une carte survolée se lève comme d'habitude. Écrans larges seulement.
 */
 @media not all and (max-aspect-ratio: 5 / 4) {
   .partie.plateau-agrandi {
     --bande-main: 2.9rem;
-    --h-table: min(calc(100vh - 1.2rem - var(--bande-main)), calc((100vw - 31rem) / var(--ratio)));
+    --h-table: min(calc(100vh - 1.2rem - var(--bande-main)), calc((100vw - 2 * var(--l-cote) - 2rem) / var(--ratio)));
     --repli: calc(var(--h-bas) - var(--bande-main));
   }
   .plateau-agrandi .centre { grid-row: 1 / -1; align-items: start; padding-top: .6rem; }
   .plateau-agrandi .barre-adverse { pointer-events: none; }
   .plateau-agrandi .barre-adverse > * { pointer-events: auto; }
-  .plateau-agrandi .main-adverse { display: none; }
-  .plateau-agrandi .colonne.droite { align-self: stretch; height: auto; }
-  .plateau-agrandi .bloc-ressources.lui { margin-top: 0; }
-  .plateau-agrandi .bloc-ressources.moi { margin-bottom: .3rem; }
   .plateau-agrandi .main-joueur:not(.defausse) .eventail { translate: -50% var(--repli); animation: none; transition: translate .26s var(--aisance); }
   .plateau-agrandi .main-joueur:not(.defausse, .pose) .place-main:hover { transform: translateY(calc(var(--h-main, var(--h-bas)) - 12.04rem - 1.1rem - var(--repli))) scale(var(--zoom-main, 1.85)); }
 }
 
 /* ------------------------------------------------------------------ écrans étroits */
-/* Fenêtre étroite (format portrait) : plus de colonnes ; la main passe au-dessus du portrait et du bouton du tour. */
+/* Fenêtre étroite (format portrait) : plus de côtés ; la main passe au-dessus du portrait et du bouton du tour. */
 @media (max-aspect-ratio: 5 / 4) {
   .partie { --h-bas: 19.5rem; --h-main: 13rem; --h-table: min(calc(100vh - var(--h-haut) - var(--h-bas)), calc((100vw - 2rem) / var(--ratio))); }
-  .colonne, .main-adverse { display: none; }
+  .colonne { display: none; }
   .portrait .ressources { display: inline-flex; }
   .barre-joueur > .portrait .ressource .icone-ressource { width: 2.3rem; height: 2.3rem; }
   .barre-joueur > .portrait .ressources { gap: .55rem; }
@@ -836,6 +814,7 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
   .barre-adverse .portrait { flex-wrap: nowrap; white-space: nowrap; }
   .barre-joueur { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: var(--h-main) minmax(0, 1fr); }
   .barre-joueur > .main-joueur { grid-column: 1 / -1; grid-row: 1; }
+  .barre-joueur > .tour { grid-column: 2; }
   .barre-joueur > .portrait { grid-column: 1; grid-row: 2; flex-direction: row; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: .5rem 1.2rem; padding: 0 0 .6rem 1rem; }
   .barre-joueur > .tour { grid-column: 2; grid-row: 2; flex-direction: row; align-items: center; gap: 1rem; padding: 0 1rem .6rem; }
   .main-joueur .eventail { --l-main: clamp(18rem, 100vw - 12rem, 42rem); }
@@ -854,15 +833,13 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
   display: grid; place-items: center; width: 4.2rem; height: 4.2rem; border-radius: 50%; font-size: 2.6rem; line-height: 1;
   color: var(--ui-or-clair); background: rgba(21, 17, 14, .82); border: .12rem solid var(--ui-or); box-shadow: 0 0 1.2rem rgba(0, 0, 0, .7);
 }
-/* Les deux decks des joueurs, l'adversaire en haut. */
-.pioches .piles.deux { grid-template-columns: minmax(0, 7.2rem); justify-content: center; gap: 1.6rem; }
 
 /* ------------------------------------------------------------------ parties en ligne (étape 7) : discussion, abandon, chrono imposé */
-.bas-gauche { width: min(21rem, 100%); flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.bas-gauche { width: 100%; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
 .bas-gauche .dernieres-actions { width: 100%; }
 .bas-gauche .dernieres-actions .titre-colonne { display: none; }
 .onglets-gauche { display: flex; gap: 1rem; margin: 0 0 .6rem; border-bottom: 1px solid var(--filet-doux); }
-.onglets-gauche .onglet { background: none; border: 0; padding: 0 0 .35rem; margin-bottom: -1px; border-bottom: 2px solid transparent; font-family: var(--police-titre); font-size: .95rem; letter-spacing: .14em; color: var(--ui-texte-desactive); transition: color .15s ease, border-color .15s ease; }
+.onglets-gauche .onglet { background: none; border: 0; padding: 0 0 .3rem; margin-bottom: -1px; border-bottom: 2px solid transparent; font-family: var(--police-titre); font-size: .82rem; letter-spacing: .14em; color: var(--ui-texte-desactive); transition: color .15s ease, border-color .15s ease; }
 .onglets-gauche .onglet:hover { color: var(--ui-texte); }
 .onglets-gauche .onglet.actif { color: var(--ui-texte-secondaire); border-bottom-color: var(--ui-or); }
 .non-lus { display: inline-grid; place-items: center; min-width: 1.2rem; height: 1.2rem; padding: 0 .3rem; margin-left: .3rem; border-radius: 999px; background: var(--hera); color: var(--ui-texte-sur-bronze); font-family: var(--police-texte); font-weight: 700; font-size: .78rem; letter-spacing: 0; animation: battre 1.4s ease-in-out 2; }
@@ -875,10 +852,9 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 .chat-form { display: flex; gap: .4rem; }
 .chat-champ { flex: 1; min-width: 0; font-family: var(--police-texte); font-size: .95rem; }
 .discussion .couper { align-self: flex-start; font-size: .8rem; }
-.colonne.gauche.discussion-ouverte .fente-carte { --l-fente: min(11rem, 100%); }
-.portrait .identite .lien.pseudo { font-family: var(--police-titre); font-style: normal; font-size: inherit; letter-spacing: inherit; color: var(--ui-texte); text-decoration: underline dotted var(--filet); text-underline-offset: .22em; }
-.portrait .identite .lien.pseudo:hover { color: var(--ui-or-clair); }
-.portrait .identite .cote { font-style: italic; }
+.identite .lien.pseudo { font-family: var(--police-titre); font-style: normal; font-size: inherit; letter-spacing: inherit; color: var(--ui-texte); text-decoration: underline dotted var(--filet); text-underline-offset: .22em; }
+.identite .lien.pseudo:hover { color: var(--ui-or-clair); }
+.identite .cote { font-style: italic; }
 .menu .bouton.abandon { color: var(--hera-clair); }
 .menu .bouton.abandon.a-confirmer { background: var(--hera-fonce); color: var(--ui-texte-sur-bronze); border-color: var(--hera-clair); }
 .chrono.impose .temps { font-size: 1.02rem; }

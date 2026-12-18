@@ -1,14 +1,21 @@
 // Plateau en 3D (charte de décembre 2026), refait le 18/12/2026 d'après la maquette 3D de la charte, à la demande de
 // Julian (« le plateau en 3D n'a rien à voir avec la maquette 3D ») : une vraie scène qui remplit l'écran derrière
-// l'interface. La table d'encre épaisse, au filet d'or, est posée dehors, la nuit, sur un dallage aux cases du plateau
-// qui se perd dans la brume ; deux bougies vacillent (lumière et ombres mouvantes) sous la lune. Chaque jeton a un
-// corps en relief (sa tranche, blanche pour le joueur du bas, noire pour celui du haut) qui porte son ombre.
+// l'interface. La table d'encre, au filet d'or, est enchâssée dehors, la nuit, dans un sol de pierre sombre qui se
+// perd dans la brume ; la lumière de deux bougies, hors du cadre, vacille sous la lune (retouche de Julian du même
+// soir : « seulement une lumière vacillante à la bougie, enlève les bougies du cadre », sol « de pierre sombre qui se
+// fond avec le plateau, comme s'il était ancré dans le sol »). Chaque jeton a un corps en relief (sa tranche, blanche
+// pour le joueur du bas, noire pour celui du haut) qui porte son ombre.
 //
 // Construction : la page garde sa table HTML (cases, jetons dessinés par jetons.ts, niches, repères), qui reçoit les
 // clics, les survols, le glisser-déposer et les animations. En 3D, elle est posée exactement sur le dessus des jetons
 // de la scène par une matrice CSS (matrix3d) tirée de la caméra : chaque face de jeton dessinée par la page tombe sur
 // son corps 3D, et chaque case sur sa case. Les corps suivent les jetons de la page à chaque image (glissements,
-// survol), et la toile se redessine en continu tant que le plateau 3D est là (bougies).
+// survol).
+//
+// Lenteurs (demande de Julian du 18/12/2026) : la toile ne se redessine que si quelque chose a changé (caméra, jetons,
+// taille), et la lumière des bougies vacille à 30 images par seconde au plus ; les ombres (la lune seule) ne se
+// recalculent que quand un jeton bouge ; la finesse de l'image est plafonnée (1,5 pixel par pixel de l'écran) ; rien
+// n'est écrit dans le style de la page à chaque image, et les mesures de la page sont gardées d'une image à l'autre.
 //
 // Caméra : molette pour zoomer vers le pointeur (de très loin à tout près) ; glisser sur le plateau ou le sol pour
 // basculer entre la vue du joueur et la vue de dessus (seul axe permis, demande de Julian) ; Maj + glisser, ou le
@@ -29,7 +36,7 @@ export const EPAISSEUR = 0.22, HAUT_JETON = 0.08;
 const FOV = 30;
 /** La nuit et sa brume. */
 const BRUME = '#0b0c10';
-const NUIT = '#191817', CASE = '#2C2925', BORD_CASE = '#3B3731', OR = '#D3A96A';
+const NUIT = '#191817', OR = '#D3A96A';
 const TRANCHE_BAS = '#EDE6D6', TRANCHE_HAUT = '#0d0c0b';
 
 /** Ce que voit la caméra : bascule (degrés), grossissement, point visé sur la table (en cases, x vers la droite, z vers le joueur). */
@@ -180,7 +187,7 @@ let tableActive: THREE.Group | null = null;
 let filetActif: THREE.MeshStandardMaterial | null = null;
 const reduit = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-interface Bougie { lumiere: THREE.PointLight; flamme: THREE.Mesh; halo: THREE.Sprite; x: number; z: number; force: number; graine: number }
+interface Bougie { lumiere: THREE.PointLight; x: number; y: number; z: number; force: number; graine: number }
 const bougies: Bougie[] = [];
 
 function creerRendu(): THREE.WebGLRenderer | null {
@@ -211,77 +218,111 @@ function bruit(t: number, graine: number): number {
   return h(i) * (1 - u) + h(i + 1) * u;
 }
 
-/** Une petite lueur ronde, pour le halo des flammes. */
-function lueur(couleur: string): THREE.CanvasTexture {
-  const t = document.createElement('canvas');
-  t.width = t.height = 128;
-  const g = t.getContext('2d')!, d = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  d.addColorStop(0, couleur); d.addColorStop(0.25, couleur + '99'); d.addColorStop(1, couleur + '00');
-  g.fillStyle = d;
-  g.fillRect(0, 0, 128, 128);
-  const tx = new THREE.CanvasTexture(t);
-  tx.colorSpace = THREE.SRGBColorSpace;
-  return tx;
+/** Un bruit doux à deux dimensions (entre −1 et 1), qui se répète tous les `periode` pas (texture sans couture). */
+function bruit2(x: number, y: number, periode: number): number {
+  const h = (i: number, j: number) => {
+    i = ((i % periode) + periode) % periode; j = ((j % periode) + periode) % periode;
+    const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
+    return (s - Math.floor(s)) * 2 - 1;
+  };
+  const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v;
 }
 
 /**
- * Le dallage : 8 × 8 cases de l'encre du plateau (128 pixels par case), usées et fendues ici et là, pour un sol qui
- * prolonge la grille de la table à l'infini.
+ * Le sol : de grandes pierres sombres, irrégulières (cellules de Voronoï), jointoyées d'ombre, usées et tachées, de la
+ * même encre que la table pour qu'elle s'y fonde. Une toile de 2048 pixels couvre PIERRES cases et se répète (la brume
+ * cache la répétition).
  */
+const PIERRES = 10;
 function texturesSol(): [THREE.CanvasTexture, THREE.CanvasTexture] {
-  const n = 8, c = 128, l = n * c;
+  const l = 1024;
   const couleur = document.createElement('canvas'), relief = document.createElement('canvas');
   couleur.width = couleur.height = relief.width = relief.height = l;
   const g = couleur.getContext('2d')!, r = relief.getContext('2d')!;
-  let s = 7;
+  let s = 11;
   const alea = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  g.fillStyle = '#121110'; g.fillRect(0, 0, l, l);
-  r.fillStyle = '#2a2a2a'; r.fillRect(0, 0, l, l);
-  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-    const x = i * c, y = j * c, k = 0.82 + alea() * 0.3;
-    const ton = (h: string) => { const v = parseInt(h.slice(1), 16); return `rgb(${Math.round(((v >> 16) & 255) * k)},${Math.round(((v >> 8) & 255) * k)},${Math.round((v & 255) * k)})`; };
-    g.beginPath(); g.roundRect(x + 4, y + 4, c - 8, c - 8, 10); g.fillStyle = ton(CASE); g.fill();
-    g.lineWidth = 3; g.strokeStyle = ton(BORD_CASE); g.beginPath(); g.roundRect(x + 5.5, y + 5.5, c - 11, c - 11, 9); g.stroke();
-    r.beginPath(); r.roundRect(x + 4, y + 4, c - 8, c - 8, 10); r.fillStyle = '#c4c4c4'; r.fill();
-    // Usure : quelques taches et, sur une dalle sur trois, une fente.
-    for (let t = 0; t < 5; t++) {
-      const px = x + 12 + alea() * (c - 24), py = y + 12 + alea() * (c - 24), rr = 6 + alea() * 18;
-      const d = g.createRadialGradient(px, py, 0, px, py, rr);
-      d.addColorStop(0, `rgba(0,0,0,${0.12 + alea() * 0.12})`); d.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = d; g.fillRect(px - rr, py - rr, rr * 2, rr * 2);
+  // Germes des pierres sur une grille déformée (la texture se répète : les distances se mesurent sur un tore).
+  const n = 11, germes: { x: number; y: number; k: number }[] = [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) germes.push({ x: ((i + 0.15 + alea() * 0.7) / n) * l, y: ((j + 0.15 + alea() * 0.7) / n) * l, k: 0.78 + alea() * 0.34 });
+  const img = g.createImageData(l, l), rel = r.createImageData(l, l);
+  const pas = l / n;
+  for (let y = 0; y < l; y++) for (let x = 0; x < l; x++) {
+    let d1 = Infinity, d2 = Infinity, k = 1;
+    const ci = Math.floor(x / pas), cj = Math.floor(y / pas);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+      const gi = ((ci + a) % n + n) % n, gj = ((cj + b) % n + n) % n, ge = germes[gi * n + gj]!;
+      let dx = Math.abs(x - ge.x), dy = Math.abs(y - ge.y);
+      dx = Math.min(dx, l - dx); dy = Math.min(dy, l - dy);
+      const d = dx * dx + dy * dy;
+      if (d < d1) { d2 = d1; d1 = d; k = ge.k; } else if (d < d2) d2 = d;
     }
-    if (alea() < 0.34) {
-      let px = x + 14 + alea() * (c - 28), py = y + 10;
-      g.strokeStyle = 'rgba(8,7,6,.75)'; r.strokeStyle = '#3a3a3a'; g.lineWidth = r.lineWidth = 1.6;
-      g.beginPath(); r.beginPath(); g.moveTo(px, py); r.moveTo(px, py);
-      while (py < y + c - 14) { px += (alea() - 0.5) * 16; py += 8 + alea() * 12; g.lineTo(px, py); r.lineTo(px, py); }
-      g.stroke(); r.stroke();
-    }
+    d1 = Math.sqrt(d1); d2 = Math.sqrt(d2);
+    const joint = Math.min(1, Math.max(0, (d2 - d1 - 2) / 7));
+    const grain = (bruit2(x / 16, y / 16, l / 16) * 0.55 + bruit2(x / 64, y / 64, l / 64) * 0.45) * 0.14;
+    const v = (0.105 + grain) * k * (0.3 + 0.7 * joint);
+    const o = (y * l + x) * 4;
+    img.data[o] = Math.round(255 * Math.min(1, v * 0.97)); img.data[o + 1] = Math.round(255 * Math.min(1, v * 0.99)); img.data[o + 2] = Math.round(255 * Math.min(1, v * 1.04)); img.data[o + 3] = 255;
+    const h = Math.round(255 * (0.18 + 0.6 * joint + grain));
+    rel.data[o] = rel.data[o + 1] = rel.data[o + 2] = h; rel.data[o + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  r.putImageData(rel, 0, 0);
+  // Taches d'usure et de mousse sombre.
+  for (let t = 0; t < 140; t++) {
+    const px = alea() * l, py = alea() * l, rr = 10 + alea() * 46;
+    const d = g.createRadialGradient(px, py, 0, px, py, rr);
+    d.addColorStop(0, alea() < 0.25 ? `rgba(28,34,24,${0.18 + alea() * 0.15})` : `rgba(0,0,0,${0.1 + alea() * 0.14})`); d.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = d; g.fillRect(px - rr, py - rr, rr * 2, rr * 2);
   }
   const tc = new THREE.CanvasTexture(couleur), tr = new THREE.CanvasTexture(relief);
   tc.colorSpace = THREE.SRGBColorSpace;
-  for (const t of [tc, tr]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = rendu?.capabilities.getMaxAnisotropy() ?? 1; }
+  for (const t of [tc, tr]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = rendu?.capabilities.getMaxAnisotropy() ?? 1; t.repeat.set(SOL / PIERRES, SOL / PIERRES); }
   return [tc, tr];
+}
+
+/**
+ * L'ombre de contact autour de la table (L × P cases) : un rectangle flou qui la fond dans le sol, comme si elle y
+ * était enchâssée ; rend la texture et la taille du plan qui la porte (en cases).
+ */
+function ombreDeContact(L: number, P: number): { texture: THREE.CanvasTexture; l: number; h: number } {
+  const m = 1.2, px = 48;
+  const t = document.createElement('canvas');
+  t.width = Math.round((L + 2 * m) * px);
+  t.height = Math.round((P + 2 * m) * px);
+  const g = t.getContext('2d')!;
+  g.shadowColor = 'rgba(0,0,0,1)';
+  g.shadowBlur = px * 0.9;
+  g.fillStyle = '#000';
+  for (let i = 0; i < 2; i++) { g.beginPath(); g.roundRect(m * px, m * px, L * px, P * px, px * 0.35); g.fill(); }
+  return { texture: new THREE.CanvasTexture(t), l: L + 2 * m, h: P + 2 * m };
 }
 
 /** Taille du sol, en cases (il se perd dans la brume bien avant son bord). */
 const SOL = 400;
-let solCouleur: THREE.Texture | null = null, solRelief: THREE.Texture | null = null;
+/** Le sol, juste sous le dessus de la table : elle n'en dépasse que de son filet d'or. */
+const NIVEAU_SOL = -0.045;
+let ombreTable: THREE.Mesh | null = null;
+let lune: THREE.DirectionalLight | null = null;
 
-/** Le monde : brume, sol, lune, ciel, bougies. */
+/** Le monde : brume, sol de pierre, lune, lumière des bougies (hors du cadre). */
 function construireMonde(): void {
   scene.background = new THREE.Color(BRUME);
   scene.fog = new THREE.Fog(BRUME, 14, 40);
-  [solCouleur, solRelief] = texturesSol();
-  const sol = new THREE.Mesh(new THREE.PlaneGeometry(SOL, SOL), new THREE.MeshStandardMaterial({ map: solCouleur, bumpMap: solRelief, bumpScale: 1.4, roughness: 0.92, metalness: 0.02, color: '#b9b2a6' }));
+  const [solCouleur, solRelief] = texturesSol();
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(SOL, SOL), new THREE.MeshStandardMaterial({ map: solCouleur, bumpMap: solRelief, bumpScale: 2.4, roughness: 0.95, metalness: 0.02 }));
   sol.rotation.x = -Math.PI / 2;
-  sol.position.y = -EPAISSEUR;
+  sol.position.y = NIVEAU_SOL;
   sol.receiveShadow = true;
   scene.add(sol);
+  ombreTable = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0.85 }));
+  ombreTable.rotation.x = -Math.PI / 2;
+  ombreTable.position.y = NIVEAU_SOL + 0.002;
+  scene.add(ombreTable);
 
   scene.add(new THREE.AmbientLight('#ffffff', 0.08));
   scene.add(new THREE.HemisphereLight('#7d8aa8', '#24190f', 0.42));
-  const lune = new THREE.DirectionalLight('#aab9dc', 0.55);
+  lune = new THREE.DirectionalLight('#aab9dc', 0.5);
   lune.position.set(-7, 14, -9);
   lune.castShadow = true;
   Object.assign(lune.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 40 });
@@ -290,51 +331,28 @@ function construireMonde(): void {
   lune.shadow.normalBias = 0.02;
   lune.shadow.radius = 4;
   scene.add(lune, lune.target);
+  // Les ombres ne se recalculent que quand un jeton bouge (image(), ombresAJour).
+  rendu!.shadowMap.autoUpdate = false;
 
-  const halo = lueur('#ffb85c');
-  const cire = new THREE.MeshStandardMaterial({ color: '#efe6d2', roughness: 0.5, emissive: '#5a3c14', emissiveIntensity: 0.3 });
-  const coupe = new THREE.MeshStandardMaterial({ color: OR, metalness: 0.85, roughness: 0.35 });
-  const flammeM = new THREE.MeshBasicMaterial({ color: '#ffd9a0' });
-  // Toutes deux vers le fond (à gauche de la table, derrière elle à droite) : les ombres des jetons tombent vers le joueur.
-  const places: [number, number, number, boolean][] = [[-5.9, -4.4, 26, true], [4.9, -7.4, 21, false]];
-  places.forEach(([x, z, force, ombre], i) => {
-    const b = new THREE.Group();
-    const corps = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 1.2, 24), cire);
-    corps.position.y = 0.66; corps.castShadow = true;
-    const pied = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.1, 28), coupe);
-    pied.position.y = 0.05; pied.receiveShadow = true;
-    const flamme = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), flammeM);
-    flamme.scale.set(1, 2.2, 1); flamme.position.y = 1.36;
-    const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    h.scale.set(1.4, 1.4, 1); h.position.y = 1.36;
-    b.add(corps, pied, flamme, h);
-    b.position.set(x, -EPAISSEUR, z);
-    scene.add(b);
-    const lumiere = new THREE.PointLight('#ffb466', force, 30, 1.6);
-    lumiere.position.set(x, -EPAISSEUR + 1.5, z);
-    if (ombre) {
-      lumiere.castShadow = true;
-      lumiere.shadow.mapSize.set(1024, 1024);
-      lumiere.shadow.bias = -0.002;
-      lumiere.shadow.radius = 3;
-    }
+  // La lumière de deux bougies, hors du cadre : vers le fond, à gauche de la table et derrière elle à droite.
+  const places: [number, number, number, number][] = [[-6.4, 1.7, -4.6, 34], [5.6, 1.9, -7.8, 28]];
+  places.forEach(([x, y, z, force], i) => {
+    const lumiere = new THREE.PointLight('#ffb466', force, 34, 1.6);
+    lumiere.position.set(x, y, z);
     scene.add(lumiere);
-    bougies.push({ lumiere, flamme, halo: h, x, z, force, graine: i * 7.3 + 1 });
+    bougies.push({ lumiere, x, y, z, force, graine: i * 7.3 + 1 });
   });
 }
 
-/** Les flammes vacillent : intensité, place de la lumière (les ombres bougent) et taille de la flamme. */
+/** La lumière des bougies vacille : intensité et place de la lumière ; rend la force moyenne (1 au repos). */
 function vaciller(t: number): number {
   let total = 0;
   for (const b of bougies) {
     const k = reduit ? 0.25 : 1;
     const n1 = bruit(t * 2.1, b.graine), n2 = bruit(t * 7.3, b.graine + 3), n3 = bruit(t * 1.3, b.graine + 9);
-    const f = 1 + k * (0.13 * n1 + 0.07 * n2);
+    const f = 1 + k * (0.16 * n1 + 0.08 * n2);
     b.lumiere.intensity = b.force * f;
-    b.lumiere.position.set(b.x + k * 0.06 * n3, -EPAISSEUR + 1.5 + k * 0.03 * n2, b.z + k * 0.06 * bruit(t * 1.7, b.graine + 5));
-    b.flamme.scale.set(1 + k * 0.08 * n2, 2.2 * (1 + k * 0.14 * n1), 1);
-    b.flamme.position.x = k * 0.012 * n3;
-    b.halo.material.opacity = 0.78 + k * 0.2 * n1;
+    b.lumiere.position.set(b.x + k * 0.08 * n3, b.y + k * 0.04 * n2, b.z + k * 0.08 * bruit(t * 1.7, b.graine + 5));
     total += f;
   }
   return total / Math.max(1, bougies.length);
@@ -495,10 +513,11 @@ function mouvement(el: HTMLElement): { dx: number; dy: number; k: number; visibl
   return { dx, dy, k, visible: parseFloat(st.opacity) > 0.35 && st.visibility !== 'hidden' };
 }
 
-/** Les corps 3D suivent les jetons de la page. */
-function suivre(releves: Releve[], Lt: number, L: number, P: number): void {
-  while (corps.children.length > releves.length) corps.remove(corps.children[corps.children.length - 1]);
+/** Les corps 3D suivent les jetons de la page ; rend une empreinte de leurs places, pour savoir si rien n'a bougé. */
+function suivre(releves: Releve[], Lt: number, L: number, P: number): string {
+  while (corps.children.length > releves.length) corps.remove(corps.children[corps.children.length - 1]!);
   const k = L / Lt;
+  let empreinte = '';
   releves.forEach((r, i) => {
     let m = corps.children[i] as THREE.Mesh | undefined;
     if (!m) { m = new THREE.Mesh(geometrie('disque'), [CHAPEAU, TRANCHES.bas]); m.castShadow = true; m.receiveShadow = true; corps.add(m); }
@@ -511,7 +530,9 @@ function suivre(releves: Releve[], Lt: number, L: number, P: number): void {
     m.position.set(cx * k - L / 2, 0, cy * k - P / 2);
     const e = ((r.l * k) / g.userData.l) * mv.k;
     m.scale.set(e, 1, e);
+    empreinte += `${r.forme}${r.camp}${mv.visible ? 1 : 0}:${Math.round(cx)},${Math.round(cy)},${e.toFixed(3)};`;
   });
+  return empreinte;
 }
 
 // ---------------------------------------------------------------- branchement à la page
@@ -549,10 +570,17 @@ export function disponible(rangees: number, relancer: () => void): boolean {
   }
   if (rangees !== rangeesActives) {
     rangeesActives = rangees;
-    // La grille du sol prolonge celle de la table : bords des cases aux x entiers, et aux z entiers ou demi-entiers
-    // selon le nombre de rangées (haut des cases à 66 unités du haut du dessin).
-    const { P } = tailleTable(rangees), z0 = 66 / 36 - P / 2, decalage = ((z0 % 1) + 1) % 1;
-    for (const t2 of [solCouleur, solRelief]) if (t2) { t2.repeat.set(SOL / 8, SOL / 8); t2.offset.set(0, -decalage / 8); }
+    // L'ombre de contact suit la taille de la table.
+    if (ombreTable) {
+      const { L, P } = tailleTable(rangees), o = ombreDeContact(L, P);
+      ombreTable.geometry.dispose();
+      ombreTable.geometry = new THREE.PlaneGeometry(o.l, o.h);
+      const mat = ombreTable.material as THREE.MeshBasicMaterial;
+      mat.map?.dispose();
+      mat.map = o.texture;
+      mat.needsUpdate = true;
+    }
+    ombresAJour = false;
     but = { ...VUE_DEPART }; vue = { ...VUE_DEPART };
   }
   return true;
@@ -567,8 +595,7 @@ export function detacher(): void {
   boucle = 0;
   rendu?.domElement.remove();
   derniereMatrice = '';
-  document.documentElement.style.removeProperty('--z-g');
-  document.documentElement.style.removeProperty('--z-d');
+  tailleToile = '';
 }
 
 /**
@@ -579,21 +606,34 @@ export function brancher(partie: HTMLElement, cadre: HTMLElement, table: HTMLEle
   if (!rendu || !tableActive) return;
   const toile = rendu.domElement;
   if (toile.parentElement !== partie) partie.prepend(toile);
+  const nouvellePartie = partie !== partieActive;
   partieActive = partie; cadreActif = cadre; tableHtml = table;
-  observateur?.disconnect();
-  observateur = new ResizeObserver(() => { mesurer(); });
-  observateur.observe(partie);
+  if (nouvellePartie) {
+    observateur?.disconnect();
+    observateur = new ResizeObserver(() => { mesurer(); });
+    observateur.observe(partie);
+  }
   brancherCommandes();
+  // La lueur des bougies sur les faces des jetons : un voile posé sur la table, dont seule l'opacité change
+  // (le navigateur la règle sans repeindre la page).
+  voile = document.createElement('div');
+  voile.className = 'voile-bougie';
+  voile.setAttribute('aria-hidden', 'true');
+  table.append(voile);
+  opaciteVoile = '';
   derniereMatrice = '';
-  lueurPosee = '';
   mesurer();
-  releves = relever(table);
   // Une image tout de suite, pour que la table de la page ne paraisse jamais à plat.
   image(performance.now(), true);
   if (!boucle) boucle = requestAnimationFrame(image);
 }
 
-/** La place de la table à l'écran : entre les colonnes et les barres, moins les récapitulatifs des pions. */
+let tailleToile = '';
+/** Coin de la toile dans la page, et coin de la table de la page avant sa transformation (gardés entre deux mesures). */
+let coinToile = { x: 0, y: 0 }, coinTable = { x: 0, y: 0 };
+let voile: HTMLElement | null = null, opaciteVoile = '';
+
+/** La place de la table à l'écran : entre les colonnes et les barres. */
 function mesurer(): void {
   if (!rendu || !partieActive || !tableHtml) return;
   const p = partieActive.getBoundingClientRect();
@@ -602,62 +642,80 @@ function mesurer(): void {
   const g = rect('.colonne.gauche'), d = rect('.colonne.droite'), h = rect('.barre-adverse'), b = rect('.barre-joueur');
   let x0 = g ? g.right - p.left : 0, x1 = d ? d.left - p.left : p.width;
   const y0 = h ? h.bottom - p.top : 0, y1 = b ? b.top - p.top : p.height;
-  const racine = document.documentElement.style;
-  racine.setProperty('--z-g', `${x0}px`);
-  racine.setProperty('--z-d', `${p.width - x1}px`);
-  racine.setProperty('--z-h', `${y0}px`);
-  racine.setProperty('--z-b', `${p.height - y1}px`);
-  const rg = partieActive.querySelector<HTMLElement>('.recap.gauche'), rd = partieActive.querySelector<HTMLElement>('.recap.droite');
-  if (rg?.offsetWidth) x0 += rg.offsetWidth + 10;
-  if (rd?.offsetWidth) x1 -= rd.offsetWidth + 10;
   if (x1 - x0 < 120) { x0 = 0; x1 = p.width; }
   ecran = { W: p.width, H: p.height, zone: { x: x0, y: y0, l: x1 - x0, h: Math.max(80, y1 - y0) } };
-  rendu.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  rendu.setSize(p.width, p.height, false);
+  // La toile ne change de taille (ce qui la vide et la recrée) que si la fenêtre a changé.
+  const ratio = Math.min(window.devicePixelRatio || 1, 1.5), taille = `${p.width}x${p.height}@${ratio}`;
+  if (taille !== tailleToile) {
+    tailleToile = taille;
+    rendu.setPixelRatio(ratio);
+    rendu.setSize(p.width, p.height, false);
+  }
   // La table HTML : assez grande pour rester nette de près, aux proportions du dessin.
   const m = mesuresPlateau(rangeesActives);
   Lt = Math.max(900, Math.round(Math.min(p.width, 1600)));
   Object.assign(tableHtml.style, { width: `${Lt}px`, height: `${(Lt * m.hauteur) / m.largeur}px`, left: '0px', top: '0px' });
+  const c = cadreActif!.getBoundingClientRect();
+  coinToile = { x: p.left, y: p.top };
+  coinTable = { x: c.left + tableHtml.offsetLeft, y: c.top + tableHtml.offsetTop };
   derniereMatrice = '';
   releves = relever(tableHtml);
+  sale = true;
 }
 
 let avant = 0;
-let lueurPosee = '';
-/** Une image : vacillement des bougies, vue qui rejoint la vue voulue, table HTML posée, corps des jetons, rendu. */
+/** La toile doit être redessinée ; les ombres sont-elles à jour ; dernier vacillement ; empreinte des jetons. */
+let sale = true, ombresAJour = false, dernierVacillement = 0, empreinteCorps = '';
+/**
+ * Une image : vacillement des bougies (30 fois par seconde au plus), vue qui rejoint la vue voulue, table HTML posée,
+ * corps des jetons ; la toile n'est redessinée que si l'un d'eux a changé.
+ */
 function image(t: number, seule = false): void {
   if (!seule) boucle = requestAnimationFrame(image);
   if (!rendu || !tableActive || !ecran || !tableHtml || !partieActive || !tableHtml.isConnected) return;
   const dt = Math.min(0.1, Math.max(0, (t - (avant || t)) / 1000));
   avant = t;
   const { L, P } = tailleTable(rangeesActives);
-  // La vue rejoint la vue voulue (le grossissement en échelle logarithmique).
-  const a = seule ? 0 : 1 - Math.exp(-dt * 14);
-  vue = {
-    pivot: vue.pivot + (but.pivot - vue.pivot) * a,
-    zoom: Math.exp(Math.log(vue.zoom) + (Math.log(but.zoom) - Math.log(vue.zoom)) * a),
-    cx: vue.cx + (but.cx - vue.cx) * a,
-    cz: vue.cz + (but.cz - vue.cz) * a,
-  };
-  const d = poserCamera(camera, ecran, vue, L, P);
-  const brume = scene.fog as THREE.Fog;
-  brume.near = d * 1.15 + 6;
-  brume.far = d * 3.2 + 30;
-  const lueur = vaciller(t / 1000);
-  // La table de la page reçoit un peu de la lumière des bougies (par petits pas, pour ménager la page).
-  const l = (Math.round((0.95 + (lueur - 1) * 0.5) * 100) / 100).toFixed(2);
-  if (l !== lueurPosee) { tableHtml.style.setProperty('--lueur', l); lueurPosee = l; }
-  if (filetActif) {
-    const voulu = partieActive.classList.contains('mon-tour') ? 0.9 : 0.35;
-    filetActif.emissiveIntensity += (voulu - filetActif.emissiveIntensity) * Math.min(1, dt * 3 || 1);
+  // La vue rejoint la vue voulue (le grossissement en échelle logarithmique), puis s'y arrête.
+  const ecart = Math.abs(but.pivot - vue.pivot) + Math.abs(Math.log(but.zoom / vue.zoom)) + Math.abs(but.cx - vue.cx) + Math.abs(but.cz - vue.cz);
+  if (ecart > 1e-4) {
+    const a = seule ? 0 : 1 - Math.exp(-dt * 14);
+    vue = ecart < 2e-3 ? { ...but } : {
+      pivot: vue.pivot + (but.pivot - vue.pivot) * a,
+      zoom: Math.exp(Math.log(vue.zoom) + (Math.log(but.zoom) - Math.log(vue.zoom)) * a),
+      cx: vue.cx + (but.cx - vue.cx) * a,
+      cz: vue.cz + (but.cz - vue.cz) * a,
+    };
+    sale = true;
   }
-  const pt = partieActive.getBoundingClientRect(), cadre = cadreActif!.getBoundingClientRect();
-  const mat = matriceTable(camera, ecran, { x: pt.left, y: pt.top }, { x: cadre.left + tableHtml.offsetLeft, y: cadre.top + tableHtml.offsetTop }, Lt, L, P);
-  const css = `matrix3d(${mat.map((x) => +x.toPrecision(10)).join(',')})`;
-  if (css !== derniereMatrice) { tableHtml.style.transform = css; derniereMatrice = css; }
+  if (sale || !derniereMatrice) {
+    const d = poserCamera(camera, ecran, vue, L, P);
+    const brume = scene.fog as THREE.Fog;
+    brume.near = d * 1.15 + 6;
+    brume.far = d * 3.2 + 30;
+    const mat = matriceTable(camera, ecran, coinToile, coinTable, Lt, L, P);
+    const css = `matrix3d(${mat.map((x) => +x.toPrecision(10)).join(',')})`;
+    if (css !== derniereMatrice) { tableHtml.style.transform = css; derniereMatrice = css; }
+  }
+  if (t - dernierVacillement > 33 || seule) {
+    dernierVacillement = t;
+    const lueur = vaciller(t / 1000);
+    // Le voile assombrit un peu les faces des jetons quand la flamme baisse.
+    const o = Math.min(0.14, Math.max(0, 0.05 + (1 - lueur) * 0.3)).toFixed(2);
+    if (voile && o !== opaciteVoile) { voile.style.opacity = o; opaciteVoile = o; }
+    if (filetActif) {
+      const voulu = partieActive.classList.contains('mon-tour') ? 0.9 : 0.35;
+      filetActif.emissiveIntensity += (voulu - filetActif.emissiveIntensity) * 0.1;
+    }
+    sale = true;
+  }
   if (releves.some((r) => !r.el.isConnected)) releves = relever(tableHtml);
-  suivre(releves, Lt, L, P);
+  const empreinte = suivre(releves, Lt, L, P);
+  if (empreinte !== empreinteCorps) { empreinteCorps = empreinte; ombresAJour = false; sale = true; }
+  if (!sale) return;
+  if (!ombresAJour) { rendu.shadowMap.needsUpdate = true; ombresAJour = true; }
   rendu.render(scene, camera);
+  sale = false;
 }
 
 // ---------------------------------------------------------------- commandes de la caméra
@@ -708,11 +766,11 @@ function pivoter(depart: Vue3d, dy: number): void {
   but = borner({ ...but, pivot: depart.pivot - dy * 0.22 }, L, P);
 }
 
-/** On peut prendre la caméra ici : sur le plateau ou le sol, pas sur un jeton, un récapitulatif ou un bouton. */
+/** On peut prendre la caméra ici : sur le plateau ou le sol, pas sur un jeton ou un bouton. */
 function libre(cible: EventTarget | null): boolean {
   const el = cible instanceof Element ? cible : null;
   if (!el || !cadreActif?.contains(el)) return false;
-  return !el.closest('.pion, .emplacement.occupe, .recap, .rail, a, input');
+  return !el.closest('.pion, .emplacement.occupe, a, input');
 }
 
 let commandes = false;
@@ -723,7 +781,7 @@ function brancherCommandes(): void {
   if (commandes) return;
   commandes = true;
   window.addEventListener('wheel', (ev) => {
-    if (!actif() || ev.ctrlKey || !cadreActif?.contains(ev.target as Node) || (ev.target as Element).closest?.('.recap')) return;
+    if (!actif() || ev.ctrlKey || !cadreActif?.contains(ev.target as Node)) return;
     ev.preventDefault();
     ev.stopPropagation();
     const pas = ev.deltaMode === 1 ? ev.deltaY * 16 : ev.deltaMode === 2 ? ev.deltaY * 400 : ev.deltaY;

@@ -1193,11 +1193,10 @@ function rendre(): void {
   const monTour = !v.resultat && session.joueur !== null && (v.decision ? v.decision.joueur : v.joueurActif) === session.joueur;
   app.innerHTML = `
     <div class="partie${monTour ? ' mon-tour' : ''}${bacPose ? ' pose-bac' : ''}${plateauAgrandi() && !document.documentElement.classList.contains('plateau-3d') ? ' plateau-agrandi' : ''}">
-      <header class="barre-adverse">${rendreJoueur(v, autre(bas))}${rendreEtat(v)}${rendreOutils(v)}</header>
-      ${rendreMainAdverse(v, autre(bas))}
-      <aside class="colonne gauche${journalOuvert ? ' journal-ouvert' : ''}${ongletGauche === 'discussion' && avecDiscussion() ? ' discussion-ouverte' : ''}">${rendreDetail(v)}${rendreColonneBas(v)}</aside>
-      <section class="centre"><div class="cadre-table"><div class="table">${rendreTable(v, ind)}</div></div>${rendreRecaps(v)}</section>
-      <aside class="colonne droite">${rendreBlocRessources(v, autre(bas))}<div class="milieu-droite">${rendreRail(v)}${rendrePiles(v)}${rendreCimetieres(v)}</div>${rendreBlocRessources(v, bas)}</aside>
+      <header class="barre-adverse">${rendreJoueur(v, autre(bas))}${rendreQuetesBarre(v)}${rendreEtat(v)}${rendreOutils(v)}</header>
+      <aside class="colonne gauche">${rendreCote(v, bas)}${rendreDetail(v)}</aside>
+      <section class="centre"><div class="cadre-table"><div class="table">${rendreTable(v, ind)}</div></div></section>
+      <aside class="colonne droite${journalOuvert ? ' journal-ouvert' : ''}${ongletGauche === 'discussion' && avecDiscussion() ? ' discussion-ouverte' : ''}">${rendreCote(v, autre(bas))}${rendreColonneBas(v)}</aside>
       <footer class="barre-joueur">${rendreJoueur(v, bas)}${rendreMain(v)}${rendreTour(v)}</footer>
     </div>
     ${rendreBacASable(v)}
@@ -1328,23 +1327,20 @@ function rendreRessources(v: Vue, j: IdJoueur): string {
     </span>`;
 }
 
-/**
- * Les ressources d'un joueur, à droite du plateau, à la hauteur de sa rangée de bâtiments (demande de Julian du
- * 12/12/2026) : celles de l'adversaire en haut, les vôtres en bas.
- */
-function rendreBlocRessources(v: Vue, j: IdJoueur): string {
-  return `<section class="bloc-ressources ${campDe(j)}" data-joueur="${j}"><i class="matiere ${coteDe(j) === 'bas' ? 'ivoire' : 'ebene'}" data-info="Ressources ${j === (session!.joueur ?? 0) && !session!.local && session!.joueur !== null ? 'à vous' : `de ${nomCamp(j).toLowerCase()}`}."></i>${rendreRessources(v, j)}</section>`;
+/** Nom d'un joueur : la matière de ses jetons (ivoire ou ébène), son pseudo (un clic ouvre son profil), 1er joueur. */
+function identiteJoueur(v: Vue, j: IdJoueur): string {
+  return `<span class="identite"><i class="matiere ${coteDe(j) === 'bas' ? 'ivoire' : 'ebene'}" data-info="${nomCamp(j)} : ses jetons ont une tranche ${coteDe(j) === 'bas' ? 'blanche, vers le bas' : 'noire, vers le haut'}."></i><strong>${pseudoDe(j) ? j === session!.joueur ? `${echapper(pseudoDe(j)!)} <span class="meta">(vous)</span>`
+      : message?.ordinateur?.joueur === j ? `<span data-info="L'ordinateur : il ne voit ni votre main, ni votre deck, ni votre vrai Empereur.">${echapper(pseudoDe(j)!)}</span>`
+      : `<button type="button" class="lien pseudo" data-action="profil" data-pseudo="${echapper(pseudoDe(j)!)}" data-info="Voir le profil de ${echapper(pseudoDe(j)!)} : parties, victoires.">${echapper(pseudoDe(j)!)}</button>` : nomCamp(j)}</strong>${message?.trouvee && !session!.local ? '<span class="meta cote" data-info="Cote du classement : les parties classées arrivent prochainement.">Non classé</span>' : ''}${v.premierJoueur === j && v.tour ? '<span class="meta">1er joueur</span>' : ''}</span>`;
 }
 
-/** Un joueur sur une ligne : nom ; pour l'adversaire, sa main ; effets en cours. Sur un écran étroit, ses ressources aussi. */
+/** Un joueur sur une ligne, dans les barres du haut et du bas, sur un écran étroit seulement (sinon : rendreCote). */
 function rendreJoueur(v: Vue, j: IdJoueur): string {
   const r = v.joueurs[j];
   const actif = !v.resultat && v.joueurActif === j && v.phase !== 'placement';
   const effets = v.modificateurs.filter((m) => 'joueur' in m.cible && m.cible.joueur === j).length;
   return `<section class="portrait ${campDe(j)}${actif ? ' actif' : ''}" data-joueur="${j}">
-    <span class="identite"><i class="matiere ${coteDe(j) === 'bas' ? 'ivoire' : 'ebene'}" data-info="${nomCamp(j)} : ses jetons ont une tranche ${coteDe(j) === 'bas' ? 'blanche, vers le bas' : 'noire, vers le haut'}."></i><strong>${pseudoDe(j) ? j === session!.joueur ? `${echapper(pseudoDe(j)!)} <span class="meta">(vous)</span>`
-      : message?.ordinateur?.joueur === j ? `<span data-info="L'ordinateur : il ne voit ni votre main, ni votre deck, ni votre vrai Empereur.">${echapper(pseudoDe(j)!)}</span>`
-      : `<button type="button" class="lien pseudo" data-action="profil" data-pseudo="${echapper(pseudoDe(j)!)}" data-info="Voir le profil de ${echapper(pseudoDe(j)!)} : parties, victoires.">${echapper(pseudoDe(j)!)}</button>` : nomCamp(j)}</strong>${message?.trouvee && !session!.local ? '<span class="meta cote" data-info="Cote du classement : les parties classées arrivent prochainement.">Non classé</span>' : ''}${v.premierJoueur === j && v.tour ? '<span class="meta">1er joueur</span>' : ''}</span>
+    ${identiteJoueur(v, j)}
     ${rendreRessources(v, j)}
     ${campDe(j) === 'lui' || session!.joueur === null ? `<span class="compte-main" data-info="Cartes en main.">${r.tailleMain} carte${r.tailleMain > 1 ? 's' : ''}</span>` : ''}
     ${effets ? `<span class="puce effets" data-info="${echapper(texteModificateurs(v, { joueur: j }))}">${effets} effet${effets > 1 ? 's' : ''} en cours</span>` : ''}
@@ -1353,34 +1349,69 @@ function rendreJoueur(v: Vue, j: IdJoueur): string {
 }
 
 /**
- * Les decks des deux joueurs, avec leur nombre de cartes : celui de l'adversaire en haut, le vôtre en bas ; le vôtre
- * s'illumine quand vous pouvez piocher (un clic pioche).
+ * Le côté d'un joueur (demande de Julian du 18/12/2026 : « mettre toutes les infos des joueurs de chaque côté, droite
+ * et gauche », « l'interface actuelle est trop chargée ») : vous à gauche, l'adversaire à droite. De haut en bas : son
+ * nom, ses ressources, son deck (un clic pioche quand c'est permis), sa main (l'adversaire), son cimetière, puis ses
+ * pions en jeu, une vignette par sorte avec leur nombre (au survol : sa carte et ses pions éclairés sur le plateau).
  */
-function rendrePiles(v: Vue): string {
-  const bas = session!.joueur ?? 0;
-  const peut = doitPiocher(v);
-  const pile = (j: IdJoueur) => {
-    // Le deck adverse montre le dos du joueur, sans couleur : on ne sait pas quelle divinité il joue.
-    const d = v.construits.divinites[j] ?? 'neutre';
-    const n = v.construits.piles[j];
-    const nom = v.options.decksConstruits?.[j]?.nom ?? (d === 'neutre' ? `Deck ${j === v.moi ? 'du joueur' : 'adverse'}` : `Deck ${NOMS_DECKS[d]}`);
-    const ok = peut && j === v.joueurActif;
-    const info = `${nom} (${nomCamp(j).toLowerCase()}) : ${n} carte${n > 1 ? 's' : ''}.${n ? '' : v.options.fatigueCroissante ? ` Deck vide : au début de chaque tour, ${v.options.fatigue} dégât${v.options.fatigue > 1 ? 's' : ''} à chaque pion et Empereur, puis le double à chaque tour.` : ` Deck vide : au début de chaque tour, ${v.options.fatigue} dégât${v.options.fatigue > 1 ? 's' : ''} à chaque Empereur.`}${ok ? ' Cliquez pour piocher.' : ''}`;
-    return `<button class="pile deck-${d}${j === bas ? ' a-moi' : ' a-lui'}${ok ? ' choisissable' : ''}${v.pioche?.joueur === j ? ' en-cours' : ''}${n ? '' : ' vide'}" data-action="piocher" ${ok ? '' : 'disabled'} data-info="${echapper(info)}">
-      ${dosHtml(d, { largeur: '100%' })}<span class="pile-taille">${n}</span></button>`;
-  };
-  return `<section class="pioches${peut ? ' pioche-possible' : ''}"><h2 class="titre-colonne">Decks</h2><div class="piles deux">${pile(autre(bas))}${pile(bas)}</div></section>`;
+function rendreCote(v: Vue, j: IdJoueur): string {
+  const r = v.joueurs[j];
+  const camp = campDe(j);
+  const actif = !v.resultat && v.joueurActif === j && v.phase !== 'placement';
+  const effets = v.modificateurs.filter((m) => 'joueur' in m.cible && m.cible.joueur === j).length;
+  const n = r.tailleMain;
+  const pleine = v.options.mainPleineDetruite && n >= v.options.tailleMainMax ? ' Main pleine : la prochaine carte qui y arrive sera détruite.' : '';
+  // La main se compte pour l'adversaire (la vôtre est en bas de l'écran) : trois dos en éventail et le nombre.
+  const main = camp === 'lui' || session!.joueur === null
+    ? `<span class="main-adverse ${camp}" data-info="${nomCamp(j)} : ${n} carte${n > 1 ? 's' : ''} en main.${pleine}">${Array.from({ length: Math.min(n, 3) }, (_, i) =>
+      `<span class="place-dos" style="--i:${i}">${dosHtml((r.dosMain?.[i] ?? 'neutre') as Famille, { largeur: '100%' })}</span>`).join('')}<b>${n}</b><small>en main</small></span>` : '';
+  const nc = r.cimetiere.length;
+  const cimetiere = `<button class="cimetiere ${camp}" data-action="liste" data-liste="cimetiere" data-joueur="${j}" ${nc ? '' : 'disabled'} data-info="Cimetière : pions éliminés, sorts joués, bâtiments détruits et cartes défaussées.${nc ? ' Cliquez pour les voir.' : ''}">
+      ${iconeDivinite('khim_tay', '#8a7f70', '#15110e', 'icone-crane')}<b>${nc}</b><small>cimetière</small></button>`;
+  return `<section class="cote-joueur ${camp}${actif ? ' actif' : ''}" data-joueur="${j}">
+    <header class="cote-nom">${identiteJoueur(v, j)}${effets ? `<span class="puce effets" data-info="${echapper(texteModificateurs(v, { joueur: j }))}">${effets} effet${effets > 1 ? 's' : ''}</span>` : ''}</header>
+    ${rendreRessources(v, j)}
+    <div class="cote-materiel">${pileDe(v, j)}${main}${cimetiere}
+      ${r.mainRevelee && j !== session!.joueur ? `<button class="puce" data-action="liste" data-liste="main" data-joueur="${j}">Main révélée · ${r.mainRevelee.length}</button>` : ''}</div>
+    ${rendrePionsEnJeu(v, j)}
+  </section>`;
 }
 
-/** Les deux cimetières, en deux lignes discrètes ; un clic ouvre la liste des cartes. */
-function rendreCimetieres(v: Vue): string {
+/** Le deck d'un joueur, en petite pile avec son nombre de cartes ; le vôtre s'illumine quand vous pouvez piocher (un clic pioche). */
+function pileDe(v: Vue, j: IdJoueur): string {
   const bas = session!.joueur ?? 0;
-  const ligne = (j: IdJoueur) => {
-    const n = v.joueurs[j].cimetiere.length;
-    return `<button class="cimetiere ${campDe(j)}" data-action="liste" data-liste="cimetiere" data-joueur="${j}" ${n ? '' : 'disabled'} data-info="Cimetière : pions éliminés, sorts joués, bâtiments détruits et cartes défaussées. Cliquez pour les voir.">
-      ${iconeDivinite('khim_tay', '#8a7f70', '#15110e', 'icone-crane')}<span>Cimetière : <b>${n}</b> (${nomCamp(j).toLowerCase()})</span></button>`;
-  };
-  return `<section class="cimetieres">${ligne(bas)}${ligne(autre(bas))}</section>`;
+  // Le deck adverse montre le dos du joueur, sans couleur : on ne sait pas quelle divinité il joue.
+  const d = v.construits.divinites[j] ?? 'neutre';
+  const n = v.construits.piles[j];
+  const nom = v.options.decksConstruits?.[j]?.nom ?? (d === 'neutre' ? `Deck ${j === v.moi ? 'du joueur' : 'adverse'}` : `Deck ${NOMS_DECKS[d]}`);
+  const ok = doitPiocher(v) && j === v.joueurActif;
+  const info = `${nom} (${nomCamp(j).toLowerCase()}) : ${n} carte${n > 1 ? 's' : ''}.${n ? '' : v.options.fatigueCroissante ? ` Deck vide : au début de chaque tour, ${v.options.fatigue} dégât${v.options.fatigue > 1 ? 's' : ''} à chaque pion et Empereur, puis le double à chaque tour.` : ` Deck vide : au début de chaque tour, ${v.options.fatigue} dégât${v.options.fatigue > 1 ? 's' : ''} à chaque Empereur.`}${ok ? ' Cliquez pour piocher.' : ''}`;
+  return `<button class="pile deck-${d}${j === bas ? ' a-moi' : ' a-lui'}${ok ? ' choisissable' : ''}${v.pioche?.joueur === j ? ' en-cours' : ''}${n ? '' : ' vide'}" data-action="piocher" ${ok ? '' : 'disabled'} data-info="${echapper(info)}">
+      <span class="pile-dos">${dosHtml(d, { largeur: '100%' })}</span><b>${n}</b><small>deck</small></button>`;
+}
+
+/**
+ * Les pions en jeu d'un joueur (demande de Julian du 18/12/2026) : une vignette par sorte de pion (ses Empereurs
+ * ensemble, les pions cachés ensemble), son jeton en petit et leur nombre (« × 8 »). Au survol, sa carte s'affiche à
+ * gauche et ses pions s'éclairent sur le plateau.
+ */
+function rendrePionsEnJeu(v: Vue, j: IdJoueur): string {
+  const groupes = new Map<string, VuePion[]>();
+  for (const p of v.pions) {
+    if (p.proprietaire !== j) continue;
+    const cle = p.cache ? 'cache' : p.empereur ? 'empereur' : p.modele;
+    groupes.set(cle, [...(groupes.get(cle) ?? []), p]);
+  }
+  const ordre = [...groupes.entries()].sort(([a, x], [b, y]) => Number(b === 'empereur') - Number(a === 'empereur') || y.length - x.length || nomModele(x[0].modele).localeCompare(nomModele(y[0].modele)));
+  const vignettes = ordre.map(([cle, ps]) => {
+    const p = ps[0];
+    const jeton = cle === 'empereur' ? dessinEmpereur(v, j, { atk: null, pv: null })
+      : jetonPion({ cote: coteDe(j), familles: famillesPion(p), rarete: p.cache ? undefined : MODELES.get(p.modele)?.rarete, atk: null, pv: null, cases: 1 });
+    const nom = cle === 'cache' ? 'Pions cachés' : cle === 'empereur' ? 'Empereurs' : p.nom || nomModele(p.modele);
+    return `<div class="recap-ligne" data-uid="${p.uid}" data-uids="${ps.map((q) => q.uid).join(' ')}" aria-label="${echapper(nom)} : ${ps.length}"><span class="recap-jeton">${jeton}</span>${ps.length > 1 ? `<span class="recap-nombre">×${ps.length}</span>` : ''}</div>`;
+  }).join('');
+  const total = [...groupes.values()].reduce((k, ps) => k + ps.length, 0);
+  return `<section class="pions-en-jeu"><h2 class="titre-cote">En jeu <small>${total} pion${total > 1 ? 's' : ''}</small></h2>${vignettes ? `<div class="recap-lignes">${vignettes}</div>` : ''}</section>`;
 }
 
 /** Doit-on (ou peut-on) faire la pioche du tour maintenant ? */
@@ -1388,20 +1419,6 @@ function doitPiocher(v: Vue): boolean {
   const moi = session!.joueur;
   if (moi === null || v.resultat || v.decision || v.attente || v.controle || v.joueurActif !== moi || v.pioche) return false;
   return v.phase === 'pioche' || piocheARester(etatVue(v));
-}
-
-/** Main adverse : le dos de ses cartes dépasse du bord haut de l'écran, chacune au dos du deck où elle a été piochée. */
-function rendreMainAdverse(v: Vue, j: IdJoueur): string {
-  const r = v.joueurs[j];
-  const n = r.tailleMain;
-  const montrees = Math.min(n, 14);
-  const dosDe = (i: number) => (r.dosMain?.[i] ?? 'neutre') as Famille;
-  const dos = Array.from({ length: montrees }, (_, i) => {
-    const k = i - (montrees - 1) / 2;
-    return `<span class="place-dos" style="--a:${(-k * 2.4).toFixed(1)}deg;--y:${(-k * k * 0.035).toFixed(2)}rem">${dosHtml(dosDe(i), { largeur: '100%' })}</span>`;
-  }).join('');
-  const pleine = v.options.mainPleineDetruite && n >= v.options.tailleMainMax ? ` Main pleine : la prochaine carte qui y arrive sera détruite.` : '';
-  return `<div class="main-adverse ${campDe(j)}" data-info="${nomCamp(j)} : ${n} carte${n > 1 ? 's' : ''} en main.${pleine}">${dos}</div>`;
 }
 
 /** Ce qui reste à faire au joueur actif dans son tour, calculé sur l'état visible. */
@@ -1520,8 +1537,8 @@ function rendreTour(v: Vue): string {
       ${jeton('pion', restePions, [...r.actifs].some((u) => e.pions.some((p) => p.uid === u)))}
       ${jeton('batiment', resteBat, [...r.actifs].some((u) => e.batiments.some((b) => b.uid === u)))}`;
   const bouton = bloque
-    ? '<button class="bouton-tour pioche" data-action="piocher">Piocher</button>'
-    : `<button class="bouton-tour${r.pionsActifs.size || r.actifs.size || r.cartesJouables ? '' : ' plus-rien'}${finAConfirmer ? ' a-confirmer' : ''}" data-action="passer">${finAConfirmer ? 'Confirmer ?' : libelle}</button>`;
+    ? '<button class="bouton-tour pioche" data-action="piocher"><span class="lueur-tour" aria-hidden="true"></span><span class="reflet-tour" aria-hidden="true"></span>Piocher</button>'
+    : `<button class="bouton-tour${r.pionsActifs.size || r.actifs.size || r.cartesJouables ? '' : ' plus-rien'}${finAConfirmer ? ' a-confirmer' : ''}" data-action="passer"><span class="lueur-tour" aria-hidden="true"></span><span class="reflet-tour" aria-hidden="true"></span>${finAConfirmer ? 'Confirmer ?' : libelle}</button>`;
   return `<section class="tour ${camp} a-moi"><div class="indicateurs-tour">${indicateurs}${chronoHtml}</div>${bouton}</section>`;
 }
 
@@ -2026,7 +2043,7 @@ function rendreConsignePlacement(v: Vue, moi: IdJoueur): string {
     <span class="texte-etape"><strong>${n} · ${titre}</strong><small>${texte}</small></span></li>`;
   const vrai = placementVrai;
   if (seulEmpereur(v, moi)) {
-    return `<section class="fente-carte pleine en-choix"><div class="consigne-placement">
+    return `<section class="fente-carte pleine en-choix avec-sous"><div class="consigne-placement">
     <span class="sur-titre">Avant de commencer</span><h2>Placez votre Empereur</h2>
     <ol class="etapes">${etape(1, 'vrai', 'Empereur', `${FLECHE_CONSIGNE} Cliquez une case dorée de votre zone de déploiement.`, 'courante')}</ol>
     <p class="meta">${echapper(nomModele(v.construits.empereurs?.[moi] ?? ''))} n'a pas de Faux-Empereur : votre adversaire gagne s'il l'élimine.</p>
@@ -2067,7 +2084,7 @@ function rendreDetail(v: Vue): string {
     sous = `<div class="consigne-choix"><span class="sur-titre">Choix à faire${m ? '' : ` · ${echapper(nomModele(d.modele))}`}</span>
       <p class="quoi">${echapper(d.consigne)}</p><p class="comment">${FLECHE_CONSIGNE} Cliquez sur le plateau un des éléments entourés d'or.</p>${places}
       ${autres.length ? `<div class="actions">${autres.join('')}</div>` : ''}</div>`;
-    return `<section class="fente-carte pleine en-choix">
+    return `<section class="fente-carte pleine en-choix avec-sous">
       <div class="fente">${carte || '<div class="fente-vide"><span>Choix à faire</span></div>'}<div class="fente-apercu"></div></div><div class="sous-carte">${sous}</div></section>`;
   }
   if (selection?.type === 'pion') {
@@ -2122,8 +2139,9 @@ function rendreDetail(v: Vue): string {
           <button class="bouton petit discret" data-action="deselectionner">Annuler</button></div>`;
     }
   }
-  return `<section class="fente-carte${carte ? ' pleine' : ''}">
-    <div class="fente">${carte || '<div class="fente-vide"><span>Carte sélectionnée</span><small>Survolez ou cliquez un pion ou un bâtiment pour lire sa carte.</small></div>'}<div class="fente-apercu"></div></div>
+  // Sans sélection, la place reste vide (plus de cadre en pointillé) : la carte d'un pion survolé s'y montre.
+  return `<section class="fente-carte${carte ? ' pleine' : ''}${sous ? ' avec-sous' : ''}">
+    <div class="fente">${carte}<div class="fente-apercu"></div></div>
     ${sous ? `<div class="sous-carte">${sous}</div>` : ''}</section>`;
 }
 
@@ -2244,42 +2262,10 @@ function rendreQuetes(v: Vue): string {
   }).join('');
 }
 
-/**
- * Rail entre le plateau et les pioches : les quêtes apparues (une pastille par quête, qui s'agrandit au survol et
- * déplie la quête : cartes à jouer, deck où les trouver, récompense). Les boutons du zoom du plateau (« + », loupe,
- * « − ») ont été retirés le 18/12/2026 (demande de Julian) : la molette suffit.
- */
-function rendreRail(v: Vue): string {
-  return `<div class="rail"><div class="rail-quetes">${rendreQuetes(v)}</div></div>`;
-}
-
-/**
- * Récapitulatif des pions de chaque joueur (demande de Julian du 18/12/2026), de part et d'autre du plateau en 3D :
- * vous à gauche, l'adversaire à droite. Une ligne par sorte de pion (ses Empereurs ensemble, les pions cachés
- * ensemble) : son jeton en petit et leur nombre (« × 8 »). Au survol, sa carte s'affiche à gauche et ses pions
- * s'éclairent sur le plateau.
- */
-function rendreRecaps(v: Vue): string {
-  const bas = session?.joueur ?? 0;
-  const recap = (j: IdJoueur, cote: 'gauche' | 'droite') => {
-    const groupes = new Map<string, VuePion[]>();
-    for (const p of v.pions) {
-      if (p.proprietaire !== j) continue;
-      const cle = p.cache ? 'cache' : p.empereur ? 'empereur' : p.modele;
-      groupes.set(cle, [...(groupes.get(cle) ?? []), p]);
-    }
-    const ordre = [...groupes.entries()].sort(([a, x], [b, y]) => Number(b === 'empereur') - Number(a === 'empereur') || y.length - x.length || nomModele(x[0].modele).localeCompare(nomModele(y[0].modele)));
-    const lignes = ordre.map(([cle, ps]) => {
-      const p = ps[0];
-      const jeton = cle === 'empereur' ? dessinEmpereur(v, j, { atk: null, pv: null })
-        : jetonPion({ cote: coteDe(j), familles: famillesPion(p), rarete: p.cache ? undefined : MODELES.get(p.modele)?.rarete, atk: null, pv: null, cases: 1 });
-      const nom = cle === 'cache' ? 'Pions cachés' : cle === 'empereur' ? 'Empereurs' : p.nom || nomModele(p.modele);
-      return `<div class="recap-ligne" data-uid="${p.uid}" data-uids="${ps.map((q) => q.uid).join(' ')}" aria-label="${echapper(nom)} : ${ps.length}"><span class="recap-jeton">${jeton}</span><span class="recap-nombre">×${ps.length}</span></div>`;
-    }).join('');
-    const total = [...groupes.values()].reduce((n, ps) => n + ps.length, 0);
-    return `<div class="recap ${cote} ${campDe(j)}"><p class="recap-titre">${echapper(nomJoueur(j))}<small>${total} pion${total > 1 ? 's' : ''}</small></p><div class="recap-lignes">${lignes}</div></div>`;
-  };
-  return recap(bas, 'gauche') + recap(autre(bas), 'droite');
+/** Barre du haut, à gauche : une pastille par quête apparue, qui déplie la quête au survol (cartes à jouer, récompense). */
+function rendreQuetesBarre(v: Vue): string {
+  const html = rendreQuetes(v);
+  return html ? `<div class="quetes-barre">${html}</div>` : '';
 }
 
 /** Panneau « Quêtes » : pour chaque quête apparue, les cartes à jouer (et qui les a jouées), puis la récompense. */
