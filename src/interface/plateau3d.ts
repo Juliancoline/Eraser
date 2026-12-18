@@ -195,6 +195,8 @@ function creerRendu(): THREE.WebGLRenderer | null {
   try {
     const toile = document.createElement('canvas');
     toile.className = 'toile-3d';
+    // Le rendu partiel de la page (morph.ts) ne la retire pas : elle n'est pas dans le HTML écrit par le rendu.
+    toile.setAttribute('data-hors-rendu', '');
     toile.setAttribute('aria-hidden', 'true');
     rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: false });
     rendu.setClearColor(BRUME, 1);
@@ -594,6 +596,8 @@ export function detacher(): void {
   cancelAnimationFrame(boucle);
   boucle = 0;
   rendu?.domElement.remove();
+  voile?.remove();
+  voile = null;
   derniereMatrice = '';
   tailleToile = '';
 }
@@ -616,11 +620,17 @@ export function brancher(partie: HTMLElement, cadre: HTMLElement, table: HTMLEle
   brancherCommandes();
   // La lueur des bougies sur les faces des jetons : un voile posé sur la table, dont seule l'opacité change
   // (le navigateur la règle sans repeindre la page).
-  voile = document.createElement('div');
-  voile.className = 'voile-bougie';
-  voile.setAttribute('aria-hidden', 'true');
-  table.append(voile);
-  opaciteVoile = '';
+  // Le rendu partiel garde la table d'un rendu à l'autre : le voile aussi, s'il y est encore.
+  if (!voile || voile.parentElement !== table) {
+    voile = document.createElement('div');
+    voile.className = 'voile-bougie';
+    voile.setAttribute('aria-hidden', 'true');
+    voile.setAttribute('data-hors-rendu', '');
+    table.append(voile);
+    opaciteVoile = '';
+  }
+  // La place de la table (taille, matrice) est posée ici, pas par le rendu : il la garde.
+  table.setAttribute('data-garde-style', '');
   derniereMatrice = '';
   mesurer();
   // Une image tout de suite, pour que la table de la page ne paraisse jamais à plat.

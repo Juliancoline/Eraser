@@ -28,6 +28,7 @@ import { partiesEnCours, retenirSeul, retenirSeulEnCours, seulDuCompte } from '.
 import type { DonneesSeul, PointSeul } from './ma-collection.ts';
 import { ajusterTextes, carteHtml, dosHtml, echapper, famillesCadre, ficheModele, fichePion, texteEnrichi } from './carte.ts';
 import { animerChangements, prendreInstantane } from './animations.ts';
+import { morpher } from './morph.ts';
 import type { Instantane } from './animations.ts';
 import { iconeDivinite, iconeQuete, MARQUE_FLEUR, MARQUE_INFECTION, MARQUE_PIEGE, voileCendre, iconeRessource, imageDeFond, installerDessins, mesuresPlateau, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
 import { ATK_BAISSE, ATK_HAUSSE, familleEmpereur, jetonBatiment, jetonEmpereur, jetonPion, nomCourt, PV_BLESSE, type Cote } from './jetons.ts';
@@ -1116,6 +1117,7 @@ function plateau3d(): void {
     racine.classList.remove('plateau-3d');
     module3d?.detacher();
     table?.removeAttribute('style');
+    table?.removeAttribute('data-garde-style');
     if (partie && plateauAgrandi()) partie.classList.add('plateau-agrandi');
     return;
   }
@@ -1187,11 +1189,11 @@ function rendre(): void {
   const ind = indications(v);
   const bas: IdJoueur = session.joueur ?? 0;
   pointDeVueRendu = session.joueur;
-  // Le champ de la discussion garde la main et le curseur malgré le rendu complet de la page.
+  // Le champ de la discussion garde la main et le curseur (le rendu partiel le garde ; une page remplacée, non).
   const champ = document.activeElement instanceof HTMLInputElement && document.activeElement.classList.contains('chat-champ') ? document.activeElement : null;
   const curseur = champ ? [champ.selectionStart ?? brouillon.length, champ.selectionEnd ?? brouillon.length] as const : null;
   const monTour = !v.resultat && session.joueur !== null && (v.decision ? v.decision.joueur : v.joueurActif) === session.joueur;
-  app.innerHTML = `
+  const html = `
     <div class="partie${monTour ? ' mon-tour' : ''}${bacPose ? ' pose-bac' : ''}${plateauAgrandi() && !document.documentElement.classList.contains('plateau-3d') ? ' plateau-agrandi' : ''}">
       <header class="barre-adverse">${rendreJoueur(v, autre(bas))}${rendreQuetesBarre(v)}${rendreEtat(v)}${rendreOutils(v)}</header>
       <aside class="colonne gauche">${rendreCote(v, bas)}${rendreDetail(v)}</aside>
@@ -1203,6 +1205,11 @@ function rendre(): void {
     ${rendreSurcouche(v)}
     ${rendreBandeau(v)}
     ${rendrePanneau(v)}`;
+  // Rendu partiel (morph.ts) : sur la même partie, seul ce qui change est touché ; sinon, la page est remplacée.
+  if (app.dataset.partie === session.code && app.firstElementChild?.classList.contains('partie')) morpher(app, html);
+  else { app.innerHTML = html; app.dataset.partie = session.code; }
+  // Avant toute mesure de la page (la 3D en fait) : les animations d'entrée déjà jouées restent coupées.
+  calmerEntrees();
   plateau3d();
   apresRendu();
   const fil = app.querySelector<HTMLElement>('.chat-fil');
@@ -4067,9 +4074,10 @@ app.addEventListener('mouseout', (ev) => {
 });
 
 /**
- * Le rendu réécrit toute la page : sans précaution, chaque animation d'entrée (écran qui apparaît, main distribuée,
- * carte posée à gauche, surcouche) rejouerait à chaque clic, et l'écran clignoterait. Chaque élément animé a donc une
- * clé ; s'il était déjà là au rendu précédent, son animation d'entrée est coupée.
+ * Le rendu partiel (morph.ts) remet à chaque rendu les classes écrites par le rendu : sans précaution, une animation
+ * d'entrée (écran qui apparaît, main distribuée, carte posée à gauche, surcouche) rejouerait à chaque clic, et l'écran
+ * clignoterait (de même quand la page est remplacée). Chaque élément animé a donc une clé ; s'il était déjà là au rendu
+ * précédent, son animation d'entrée est coupée (classe deja-la, remise avant toute mesure de la page).
  */
 const ENTREES: [string, (el: HTMLElement) => string][] = [
   ['.partie', () => session?.code ?? ''],
@@ -4104,7 +4112,6 @@ function calmerEntrees(): void {
 
 /** Après chaque rendu : animations d'entrée calmées, textes des cartes ajustés, survol en cours retracé, chrono remis à l'heure. */
 function apresRendu(): void {
-  calmerEntrees();
   const paquet = app.querySelector<HTMLElement>('.paquet:not(.deja-la)');
   if (paquet && paquet.dataset.cle !== paquetSonne) {
     paquetSonne = paquet.dataset.cle ?? '';
