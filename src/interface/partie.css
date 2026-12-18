@@ -896,3 +896,30 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 #loupe.depuis-plateau .loupe-infos { padding: .7rem .9rem; border-radius: .5rem; background: rgba(16, 14, 12, .94); border: 1px solid var(--filet-doux); box-shadow: 0 .6rem 1.6rem rgba(0, 0, 0, .6); }
 #loupe.depuis-plateau .loupe-infos:not(:has(> *)) { display: none; }
 #loupe.depuis-plateau .aide-loupe { display: none; }
+
+/* Bulle du maintien de clic sur un bâtiment (18/12/2026) : elle part du bâtiment, sa pointe posée sur lui. */
+#bulle-actions { position: fixed; z-index: 120; display: flex; flex-direction: column; gap: .25rem; width: max-content; max-width: min(21rem, 92vw); padding: .45rem; border-radius: .7rem;
+  background: var(--da-encre); border: 1px solid var(--da-or); box-shadow: 0 1rem 2.4rem rgba(0, 0, 0, .7), 0 0 1.4rem rgba(201, 169, 106, .18);
+  transform-origin: var(--pointe, 50%) calc(100% + .7rem); animation: ouvrir-bulle .16s var(--aisance) both; user-select: none; -webkit-user-select: none; }
+#bulle-actions.dessous { transform-origin: var(--pointe, 50%) -.7rem; }
+#bulle-actions[hidden] { display: none; }
+#bulle-actions::after { content: ''; position: absolute; left: var(--pointe, 50%); top: 100%; width: .9rem; height: .9rem; translate: -50% -50%; rotate: 45deg;
+  background: var(--da-encre); border: solid var(--da-or); border-width: 0 1px 1px 0; }
+#bulle-actions.dessous::after { top: 0; border-width: 1px 0 0 1px; }
+@keyframes ouvrir-bulle { from { opacity: 0; transform: scale(.6); } }
+#bulle-actions .option-bulle { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .45rem .65rem; text-align: left; border-radius: .45rem; border: 1px solid transparent; background: none;
+  color: var(--ui-texte); cursor: pointer; transition: background-color .1s ease, border-color .1s ease; }
+#bulle-actions .option-bulle:hover:not([disabled]), #bulle-actions .option-bulle.visee, #bulle-actions .option-bulle:focus-visible { background: rgba(201, 169, 106, .2); border-color: var(--da-or); outline: none; }
+#bulle-actions .option-bulle[disabled] { cursor: default; color: var(--ui-texte-desactive); }
+#bulle-actions .option-bulle > .pastille, #bulle-actions .option-bulle > .icone-ameliorer { flex: none; width: 1.7rem; height: 1.7rem; overflow: visible; }
+#bulle-actions .option-bulle > .icone-ameliorer { padding: .28rem; border-radius: 50%; color: var(--encre); background: var(--or-bijou); box-shadow: 0 0 0 1px var(--encre); }
+#bulle-actions .option-bulle[disabled] > .pastille, #bulle-actions .option-bulle[disabled] > .icone-ameliorer { opacity: .5; filter: grayscale(1); }
+#bulle-actions .libelle { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+#bulle-actions .libelle strong { font-family: var(--police-titre); font-weight: 400; font-size: 1.05rem; letter-spacing: .06em; line-height: 1.15; }
+#bulle-actions .libelle .quoi { font-size: .86rem; font-style: italic; line-height: 1.25; color: var(--ui-texte-secondaire); }
+#bulle-actions .libelle small { font-size: .85rem; font-weight: 700; font-feature-settings: 'lnum'; color: var(--ui-or); }
+#bulle-actions .option-bulle[disabled] .libelle small { font-weight: 400; font-style: italic; color: var(--ui-texte-desactive); }
+/* Pendant le maintien, le bâtiment s'enfonce un peu ; bulle ouverte, il garde l'anneau d'or. */
+.table .emplacement.occupe { -webkit-touch-callout: none; }
+.table .emplacement.maintien > * { transition: scale .32s ease-out; scale: .94; }
+.table .emplacement.bulle-ouverte { outline: 2px solid var(--da-or); outline-offset: 2px; border-radius: .5rem; }

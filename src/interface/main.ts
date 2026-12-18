@@ -1598,7 +1598,7 @@ function rendreRangee(v: Vue, ind: Indications, j: IdJoueur, cote: 'haut' | 'bas
       cote, familles: m ? famillesCadre({ famille: m.deck, coutFaveurs: m.coutFaveurs }) : ['universelles'], rarete: m?.rarete, niveau: b.niveau, pv: b.pv,
       couleurPv: b.pv < b.pvMax ? PV_BLESSE : undefined,
     }) + etiquetteNom(nomModele(b.modele)) : '';
-    const marque = b && r?.ameliorables.has(b.uid) ? `<i class="marque-amelioration" data-info="Amélioration possible : ${v.options.coutAmelioration[(b.niveau + 1) as 2 | 3]} PO. Clic droit sur le bâtiment : « Améliorer ».">${ICONE_AMELIORER}</i>` : '';
+    const marque = b && r?.ameliorables.has(b.uid) ? `<i class="marque-amelioration" data-info="Amélioration possible : ${v.options.coutAmelioration[(b.niveau + 1) as 2 | 3]} PO. Maintenez le clic sur le bâtiment, puis relâchez sur « Améliorer ».">${ICONE_AMELIORER}</i>` : '';
     cellules.push(`<button class="${classes.join(' ')}" data-action="emplacement" data-joueur="${j}" data-colonne="${x}"${b ? ` data-uid="${b.uid}" data-apercu="${b.modele}"` : ''} aria-label="${b ? echapper(nomModele(b.modele)) : `Emplacement ${COLONNES[x]}`}">${jeton}${marque}</button>`);
   }
   return `<div class="rangee-batiments ${cote}">${cellules.join('')}</div>`;
@@ -3372,6 +3372,7 @@ loupe.addEventListener('wheel', (ev) => {
 document.addEventListener('keydown', (ev) => {
   const t = ev.target as HTMLElement;
   if (t.closest('input, textarea, select') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.key === 'Escape' && !bulle.hidden) { fermerBulle(); return; }
   if (ev.key === 'Escape' && !loupe.hidden) { fermerLoupe(); return; }
   if (!session && toucheBoutique(ev)) return;
   if (ev.key === 'Escape' && panneau) { panneau = null; rendre(); return; }
@@ -3396,6 +3397,8 @@ window.addEventListener('blur', () => nomsTous(false));
  * d'abord à ce qu'on était en train de viser (actif, pose d'une carte, glissement), sans rien dépenser.
  */
 app.addEventListener('contextmenu', (ev) => {
+  // Un appui long tactile donne aussi un clic droit : la bulle du maintien garde la main.
+  if (maintien || !bulle.hidden) { ev.preventDefault(); return; }
   if (visee) { ev.preventDefault(); annulerVisee(); return; }
   if (glisse?.actif) { ev.preventDefault(); lacherGlisse(null); return; }
   if (selection?.type === 'carte' && session && !(ev.target as HTMLElement).closest('.carte-jeu')) { ev.preventDefault(); selection = null; rendre(); return; }
@@ -4123,6 +4126,139 @@ document.addEventListener('pointercancel', (ev) => {
   if (!glisse.actif) { glisse = null; return; }
   lacherGlisse(null);
 });
+
+// ---------------------------------------------------------------- bulle du maintien sur un bâtiment
+
+/**
+ * Maintien du clic sur un de vos bâtiments (demande de Julian du 18/12/2026 : « avec un maintien de clic apparaît une
+ * extension du pion, une sorte de petite infobulle qui part du pion avec les différentes possibilités ; en relâchant
+ * sur améliorer, le bâtiment s'améliore ») : une bulle part du bâtiment, avec un article par actif et « Améliorer ».
+ * On glisse jusqu'à un article et on relâche : il s'exécute. Relâché sur le bâtiment, la bulle reste ouverte et se
+ * choisit d'un clic ; ailleurs, elle se ferme sans rien faire. Le clic droit montre toujours la carte en grand.
+ */
+const bulle = document.createElement('div');
+bulle.id = 'bulle-actions';
+bulle.hidden = true;
+bulle.setAttribute('role', 'menu');
+document.body.appendChild(bulle);
+const MAINTIEN_MS = 320;
+let maintien: { pointeur: number; x0: number; y0: number; uid: string; el: HTMLElement; minuteur: number } | null = null;
+/** Bâtiment dont la bulle est ouverte ; `presse` : le bouton est encore enfoncé depuis le maintien. */
+let bulleDe: { uid: string; presse: boolean } | null = null;
+
+function articlesBulle(v: Vue, uid: string): string | null {
+  const b = v.batiments.find((z) => z.uid === uid) as Batiment | undefined;
+  if (!b) return null;
+  const etats = etatsActifs(v, uid);
+  const { am, cout } = ameliorationDe(v, b);
+  if (!etats.length && !am) return null;
+  const lignes = (MODELES.get(b.modele)?.effet ?? '').split('\n').filter((l) => /^Actif\s*:/.test(l)).map((l) => l.replace(/^Actif\s*:\s*/, ''));
+  const articles = etats.map((a, i) => {
+    const libre = a.etat === 'disponible';
+    const quoi = lignes[i] ? `<span class="quoi">${texteEnrichi(lignes[i].charAt(0).toUpperCase() + lignes[i].slice(1))}</span>` : '';
+    return `<button type="button" class="option-bulle" role="menuitem" data-bulle="activer" data-index="${i}"${libre ? '' : ' disabled'}>${pastille('actif', libre ? 'disponible' : 'utilise')}<span class="libelle"><strong>${libre ? 'Activer' : a.etat === 'utilise' ? 'Actif utilisé' : 'Actif indisponible'}</strong><small>${texteEnrichi(a.mention ?? 'Sans coût')}</small>${quoi}</span></button>`;
+  });
+  if (am) {
+    const libre = am.etat === 'disponible';
+    articles.push(`<button type="button" class="option-bulle amelioration" role="menuitem" data-bulle="ameliorer"${libre ? '' : ' disabled'}>${ICONE_AMELIORER}<span class="libelle"><strong>Améliorer au niveau ${['I', 'II', 'III'][b.niveau]}</strong><small>${libre ? `Coût : ${cout} PO` : `Il faut ${cout} PO.`}</small></span></button>`);
+  }
+  return articles.join('');
+}
+
+function ouvrirBulle(uid: string, el: HTMLElement, presse: boolean): void {
+  const v = message?.vue;
+  const html = v ? articlesBulle(v, uid) : null;
+  if (!html) return;
+  cacherEtiquette();
+  cacherInfobulle();
+  bulle.innerHTML = html;
+  bulle.hidden = false;
+  bulleDe = { uid, presse };
+  // Au-dessus du bâtiment (vers le plateau), sa pointe sur lui ; en dessous s'il n'y a pas la place.
+  const r = el.getBoundingClientRect();
+  const l = bulle.offsetWidth, h = bulle.offsetHeight;
+  const cx = r.left + r.width / 2;
+  const dessous = r.top - h - 16 < 6;
+  const gauche = Math.max(6, Math.min(innerWidth - l - 6, cx - l / 2));
+  bulle.classList.toggle('dessous', dessous);
+  bulle.style.left = `${gauche}px`;
+  bulle.style.top = `${dessous ? r.bottom + 14 : r.top - h - 14}px`;
+  bulle.style.setProperty('--pointe', `${Math.max(14, Math.min(l - 14, cx - gauche))}px`);
+  el.classList.add('bulle-ouverte');
+}
+
+function fermerBulle(): void {
+  if (bulle.hidden) return;
+  bulle.hidden = true;
+  bulle.innerHTML = '';
+  bulleDe = null;
+  app.querySelectorAll('.bulle-ouverte').forEach((e) => e.classList.remove('bulle-ouverte'));
+}
+
+function annulerMaintien(): void {
+  if (!maintien) return;
+  clearTimeout(maintien.minuteur);
+  maintien.el.classList.remove('maintien');
+  maintien = null;
+}
+
+/** Exécute l'article choisi de la bulle (actif ou amélioration du bâtiment). */
+function choisirDansBulle(article: HTMLButtonElement): void {
+  const uid = bulleDe?.uid;
+  fermerBulle();
+  if (!uid || article.disabled || !message) return;
+  if (article.dataset.bulle === 'activer') { selection = { type: 'batiment', uid }; demanderActif(uid, Number(article.dataset.index ?? 0)); return; }
+  if (article.dataset.bulle === 'ameliorer') void envoyer({ type: 'ameliorer', batiment: uid });
+}
+
+const articleSous = (x: number, y: number) => (document.elementFromPoint(x, y) as HTMLElement | null)?.closest<HTMLButtonElement>('#bulle-actions .option-bulle') ?? null;
+
+app.addEventListener('pointerdown', (ev) => {
+  if (ev.button !== 0 || !message || !session || glisse || visee || selection?.type === 'carte') return;
+  const el = (ev.target as HTMLElement).closest<HTMLElement>('.table .emplacement.occupe[data-uid]');
+  if (!el) return;
+  const uid = el.dataset.uid!;
+  const b = message.vue.batiments.find((z) => z.uid === uid);
+  if (!b || b.proprietaire !== session.joueur || !articlesBulle(message.vue, uid)) return;
+  annulerMaintien();
+  el.classList.add('maintien');
+  maintien = { pointeur: ev.pointerId, x0: ev.clientX, y0: ev.clientY, uid, el, minuteur: window.setTimeout(() => {
+    const m = maintien;
+    if (!m) return;
+    m.el.classList.remove('maintien');
+    maintien = null;
+    ouvrirBulle(m.uid, m.el, true);
+  }, MAINTIEN_MS) };
+});
+
+document.addEventListener('pointermove', (ev) => {
+  if (maintien && ev.pointerId === maintien.pointeur && Math.hypot(ev.clientX - maintien.x0, ev.clientY - maintien.y0) > 8) annulerMaintien();
+  if (!bulleDe?.presse) return;
+  const sous = articleSous(ev.clientX, ev.clientY);
+  bulle.querySelectorAll('.option-bulle').forEach((a) => a.classList.toggle('visee', a === sous && !(a as HTMLButtonElement).disabled));
+});
+
+document.addEventListener('pointerup', (ev) => {
+  if (maintien && ev.pointerId === maintien.pointeur) { annulerMaintien(); return; }
+  if (!bulleDe?.presse) return;
+  bulleDe.presse = false;
+  // Le clic qui suit le relâchement ne choisit pas le bâtiment (ni ne compte pour un double-clic).
+  ignorerClic = true;
+  setTimeout(() => { ignorerClic = false; }, 60);
+  const article = articleSous(ev.clientX, ev.clientY);
+  if (article) { if (!article.disabled) choisirDansBulle(article); return; }
+  const surBatiment = (document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null)?.closest(`.table .emplacement[data-uid="${bulleDe.uid}"]`);
+  if (!surBatiment) fermerBulle();
+});
+
+bulle.addEventListener('click', (ev) => {
+  const article = (ev.target as HTMLElement).closest<HTMLButtonElement>('.option-bulle');
+  if (article && !bulleDe?.presse) choisirDansBulle(article);
+});
+bulle.addEventListener('contextmenu', (ev) => { ev.preventDefault(); fermerBulle(); });
+// Un appui ailleurs, la molette ou Échap la referment.
+document.addEventListener('pointerdown', (ev) => { if (!bulle.hidden && !bulle.contains(ev.target as Node)) fermerBulle(); }, true);
+document.addEventListener('wheel', () => { annulerMaintien(); fermerBulle(); }, { passive: true });
 
 /** Les pions d'une ligne du récapitulatif s'éclairent sur le plateau (uids séparés par des espaces ; vide : aucun). */
 function mettreEnAvant(uids: string): void {
