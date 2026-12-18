@@ -276,6 +276,14 @@ body.camera-en-cours, body.camera-en-cours * { cursor: grabbing !important; user
 .pion .ruban.leurre { background: var(--etain); }
 .fantome .passager { display: none; }
 .pion.fatigue .jeton { filter: brightness(.66) saturate(.7); }
+/* Pendant votre tour, un pion qui peut encore se déplacer ou attaquer porte un petit losange d'or au-dessus de lui
+   (cœur rouge s'il a une cible à portée) ; les autres, sans actif à utiliser, sont éteints (.fatigue). */
+.pion .marque-agir { position: absolute; z-index: 3; left: 50%; top: -11%; width: 20%; aspect-ratio: 1; translate: -50% 0; rotate: 45deg; background: var(--ui-or-clair); border-radius: 12%; box-shadow: 0 0 0 1.5px rgba(30, 23, 18, .9); pointer-events: none; animation: marque-agir 2.2s ease-in-out infinite; }
+.pion .marque-agir.attaque { background: radial-gradient(circle, #b0404a 0 36%, var(--ui-or-clair) 40%); }
+.pion.large .marque-agir { width: calc(20% / 2); }
+@keyframes marque-agir { 50% { opacity: .55; } }
+.fantome .marque-agir, .pion.selection .marque-agir { display: none; }
+@media (prefers-reduced-motion: reduce) { .pion .marque-agir { animation: none; } }
 /* Actif utilisable maintenant (pas déjà utilisé, coût payable) : léger halo doré. */
 .pion.a-un-actif::before, .emplacement.a-un-actif::before { opacity: 1; background: var(--halo-actif); animation: halo-actif 2.6s ease-in-out infinite; }
 @keyframes halo-actif { 0%, 100% { opacity: .5; transform: scale(.92); } 50% { opacity: .95; transform: scale(1.06); } }
@@ -897,7 +905,7 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 #loupe.depuis-plateau .loupe-infos:not(:has(> *)) { display: none; }
 #loupe.depuis-plateau .aide-loupe { display: none; }
 
-/* Bulle du maintien de clic sur un bâtiment (18/12/2026) : elle part du bâtiment, sa pointe posée sur lui. */
+/* Bulle du maintien de clic sur un bâtiment ou un pion (18/12/2026) : elle part du bâtiment, sa pointe posée sur lui. */
 #bulle-actions { position: fixed; z-index: 120; display: flex; flex-direction: column; gap: .25rem; width: max-content; max-width: min(21rem, 92vw); padding: .45rem; border-radius: .7rem;
   background: var(--da-encre); border: 1px solid var(--da-or); box-shadow: 0 1rem 2.4rem rgba(0, 0, 0, .7), 0 0 1.4rem rgba(201, 169, 106, .18);
   transform-origin: var(--pointe, 50%) calc(100% + .7rem); animation: ouvrir-bulle .16s var(--aisance) both; user-select: none; -webkit-user-select: none; }
@@ -919,7 +927,9 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 #bulle-actions .libelle .quoi { font-size: .86rem; font-style: italic; line-height: 1.25; color: var(--ui-texte-secondaire); }
 #bulle-actions .libelle small { font-size: .85rem; font-weight: 700; font-feature-settings: 'lnum'; color: var(--ui-or); }
 #bulle-actions .option-bulle[disabled] .libelle small { font-weight: 400; font-style: italic; color: var(--ui-texte-desactive); }
-/* Pendant le maintien, le bâtiment s'enfonce un peu ; bulle ouverte, il garde l'anneau d'or. */
-.table .emplacement.occupe { -webkit-touch-callout: none; }
-.table .emplacement.maintien > * { transition: scale .32s ease-out; scale: .94; }
+/* Pendant le maintien, le bâtiment ou le pion s'enfonce un peu ; bulle ouverte, il garde l'anneau d'or. */
+.table .emplacement.occupe, .table .pion { -webkit-touch-callout: none; }
+.table .emplacement.maintien > *, .table .pion.maintien > .jeton { transition: scale .32s ease-out; scale: .94; }
 .table .emplacement.bulle-ouverte { outline: 2px solid var(--da-or); outline-offset: 2px; border-radius: .5rem; }
+.table .pion.bulle-ouverte { outline: 2px solid var(--da-or); outline-offset: 2px; border-radius: 50%; }
+.table .pion.large.bulle-ouverte { border-radius: .5rem; }

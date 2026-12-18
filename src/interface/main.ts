@@ -1727,7 +1727,7 @@ function rendrePion(v: Vue, p: VuePion, ind: Indications): string {
     ? dessinEmpereur(v, p.proprietaire, { marque: p.empereur === 'vrai' ? 'vrai' : p.empereur === 'faux' ? 'leurre' : null, atk: p.atk, pv: p.pv, ...couleurs })
     : jetonPion({ cote: coteDe(p.proprietaire), familles: famillesPion(p), rarete: p.cache ? undefined : m?.rarete, atk: p.cache ? null : p.atk, pv: p.cache ? null : p.pv, cases: p.largeur, ...couleurs });
   return `<button class="${classes.join(' ')}" style="grid-row:${debut.ligne};grid-column:${colonne} / span ${p.largeur}" data-action="pion" data-uid="${p.uid}" aria-label="${echapper(p.nom)}${p.empereur === 'vrai' ? ' (votre vrai Empereur)' : p.empereur === 'faux' ? ' (votre Faux-Empereur, un leurre)' : vraiDouble ? ' (le vrai)' : fauxDouble ? ' (le faux, un leurre)' : ''}">
-    ${jeton}${etiquetteNom(p.cache ? 'Pion caché' : p.nom || 'Pion')}${p.passager ? '<span class="passager" data-info="Abrite un pion.">⌂</span>' : ''}${vraiDouble ? '<span class="ruban vrai">Vrai</span>' : fauxDouble ? '<span class="ruban leurre">Leurre</span>' : ''}
+    ${jeton}${classes.includes('peut-agir') ? `<span class="marque-agir${r?.attaquants.has(p.uid) ? ' attaque' : ''}"></span>` : ''}${etiquetteNom(p.cache ? 'Pion caché' : p.nom || 'Pion')}${p.passager ? '<span class="passager" data-info="Abrite un pion.">⌂</span>' : ''}${vraiDouble ? '<span class="ruban vrai">Vrai</span>' : fauxDouble ? '<span class="ruban leurre">Leurre</span>' : ''}
   </button>`;
 }
 
@@ -4127,7 +4127,7 @@ document.addEventListener('pointercancel', (ev) => {
   lacherGlisse(null);
 });
 
-// ---------------------------------------------------------------- bulle du maintien sur un bâtiment
+// ---------------------------------------------------------------- bulle du maintien sur un bâtiment ou un pion
 
 /**
  * Maintien du clic sur un de vos bâtiments (demande de Julian du 18/12/2026 : « avec un maintien de clic apparaît une
@@ -4144,21 +4144,22 @@ document.body.appendChild(bulle);
 const MAINTIEN_MS = 320;
 let maintien: { pointeur: number; x0: number; y0: number; uid: string; el: HTMLElement; minuteur: number } | null = null;
 /** Bâtiment dont la bulle est ouverte ; `presse` : le bouton est encore enfoncé depuis le maintien. */
-let bulleDe: { uid: string; presse: boolean } | null = null;
+let bulleDe: { uid: string; type: 'pion' | 'batiment'; presse: boolean } | null = null;
 
 function articlesBulle(v: Vue, uid: string): string | null {
   const b = v.batiments.find((z) => z.uid === uid) as Batiment | undefined;
-  if (!b) return null;
+  const p = b ? undefined : v.pions.find((z) => z.uid === uid);
+  if (!b && (!p || p.cache)) return null;
   const etats = etatsActifs(v, uid);
-  const { am, cout } = ameliorationDe(v, b);
+  const { am, cout } = b ? ameliorationDe(v, b) : { am: null, cout: 0 };
   if (!etats.length && !am) return null;
-  const lignes = (MODELES.get(b.modele)?.effet ?? '').split('\n').filter((l) => /^Actif\s*:/.test(l)).map((l) => l.replace(/^Actif\s*:\s*/, ''));
+  const lignes = (MODELES.get((b ?? p)!.modele)?.effet ?? '').split('\n').filter((l) => /^Actif\s*:/.test(l)).map((l) => l.replace(/^Actif\s*:\s*/, ''));
   const articles = etats.map((a, i) => {
     const libre = a.etat === 'disponible';
     const quoi = lignes[i] ? `<span class="quoi">${texteEnrichi(lignes[i].charAt(0).toUpperCase() + lignes[i].slice(1))}</span>` : '';
     return `<button type="button" class="option-bulle" role="menuitem" data-bulle="activer" data-index="${i}"${libre ? '' : ' disabled'}>${pastille('actif', libre ? 'disponible' : 'utilise')}<span class="libelle"><strong>${libre ? 'Activer' : a.etat === 'utilise' ? 'Actif utilisé' : 'Actif indisponible'}</strong><small>${texteEnrichi(a.mention ?? 'Sans coût')}</small>${quoi}</span></button>`;
   });
-  if (am) {
+  if (am && b) {
     const libre = am.etat === 'disponible';
     articles.push(`<button type="button" class="option-bulle amelioration" role="menuitem" data-bulle="ameliorer"${libre ? '' : ' disabled'}>${ICONE_AMELIORER}<span class="libelle"><strong>Améliorer au niveau ${['I', 'II', 'III'][b.niveau]}</strong><small>${libre ? `Coût : ${cout} PO` : `Il faut ${cout} PO.`}</small></span></button>`);
   }
@@ -4166,6 +4167,7 @@ function articlesBulle(v: Vue, uid: string): string | null {
 }
 
 function ouvrirBulle(uid: string, el: HTMLElement, presse: boolean): void {
+  const type = el.classList.contains('pion') ? 'pion' : 'batiment';
   const v = message?.vue;
   const html = v ? articlesBulle(v, uid) : null;
   if (!html) return;
@@ -4173,8 +4175,8 @@ function ouvrirBulle(uid: string, el: HTMLElement, presse: boolean): void {
   cacherInfobulle();
   bulle.innerHTML = html;
   bulle.hidden = false;
-  bulleDe = { uid, presse };
-  // Au-dessus du bâtiment (vers le plateau), sa pointe sur lui ; en dessous s'il n'y a pas la place.
+  bulleDe = { uid, type, presse };
+  // Au-dessus du pion ou du bâtiment (vers le plateau), sa pointe sur lui ; en dessous s'il n'y a pas la place.
   const r = el.getBoundingClientRect();
   const l = bulle.offsetWidth, h = bulle.offsetHeight;
   const cx = r.left + r.width / 2;
@@ -4202,24 +4204,26 @@ function annulerMaintien(): void {
   maintien = null;
 }
 
-/** Exécute l'article choisi de la bulle (actif ou amélioration du bâtiment). */
+/** Exécute l'article choisi de la bulle (actif du pion ou du bâtiment, amélioration du bâtiment). */
 function choisirDansBulle(article: HTMLButtonElement): void {
-  const uid = bulleDe?.uid;
+  const uid = bulleDe?.uid, type = bulleDe?.type ?? 'batiment';
   fermerBulle();
   if (!uid || article.disabled || !message) return;
-  if (article.dataset.bulle === 'activer') { selection = { type: 'batiment', uid }; demanderActif(uid, Number(article.dataset.index ?? 0)); return; }
+  if (article.dataset.bulle === 'activer') { selection = { type, uid }; demanderActif(uid, Number(article.dataset.index ?? 0)); return; }
   if (article.dataset.bulle === 'ameliorer') void envoyer({ type: 'ameliorer', batiment: uid });
 }
 
 const articleSous = (x: number, y: number) => (document.elementFromPoint(x, y) as HTMLElement | null)?.closest<HTMLButtonElement>('#bulle-actions .option-bulle') ?? null;
 
+// Le glissement d'un pion (écouteur posé plus haut) a déjà noté son départ : tant qu'il n'a pas commencé (6 pixels),
+// le maintien peut encore ouvrir la bulle ; dès que le pointeur bouge, c'est le glisser-déposer habituel.
 app.addEventListener('pointerdown', (ev) => {
-  if (ev.button !== 0 || !message || !session || glisse || visee || selection?.type === 'carte') return;
-  const el = (ev.target as HTMLElement).closest<HTMLElement>('.table .emplacement.occupe[data-uid]');
+  if (ev.button !== 0 || !message || !session || glisse?.actif || visee || selection?.type === 'carte') return;
+  const el = (ev.target as HTMLElement).closest<HTMLElement>('.table .emplacement.occupe[data-uid], .table .pion[data-uid]');
   if (!el) return;
   const uid = el.dataset.uid!;
-  const b = message.vue.batiments.find((z) => z.uid === uid);
-  if (!b || b.proprietaire !== session.joueur || !articlesBulle(message.vue, uid)) return;
+  const o = message.vue.batiments.find((z) => z.uid === uid) ?? message.vue.pions.find((z) => z.uid === uid);
+  if (!o || o.proprietaire !== session.joueur || !articlesBulle(message.vue, uid)) return;
   annulerMaintien();
   el.classList.add('maintien');
   maintien = { pointeur: ev.pointerId, x0: ev.clientX, y0: ev.clientY, uid, el, minuteur: window.setTimeout(() => {
@@ -4227,12 +4231,15 @@ app.addEventListener('pointerdown', (ev) => {
     if (!m) return;
     m.el.classList.remove('maintien');
     maintien = null;
+    if (glisse?.actif) return;
+    // Le pion pris n'est plus glissé : la bulle garde la main jusqu'au relâchement.
+    if (glisse?.pointeur === m.pointeur) glisse = null;
     ouvrirBulle(m.uid, m.el, true);
   }, MAINTIEN_MS) };
 });
 
 document.addEventListener('pointermove', (ev) => {
-  if (maintien && ev.pointerId === maintien.pointeur && Math.hypot(ev.clientX - maintien.x0, ev.clientY - maintien.y0) > 8) annulerMaintien();
+  if (maintien && ev.pointerId === maintien.pointeur && Math.hypot(ev.clientX - maintien.x0, ev.clientY - maintien.y0) >= 6) annulerMaintien();
   if (!bulleDe?.presse) return;
   const sous = articleSous(ev.clientX, ev.clientY);
   bulle.querySelectorAll('.option-bulle').forEach((a) => a.classList.toggle('visee', a === sous && !(a as HTMLButtonElement).disabled));
@@ -4247,8 +4254,8 @@ document.addEventListener('pointerup', (ev) => {
   setTimeout(() => { ignorerClic = false; }, 60);
   const article = articleSous(ev.clientX, ev.clientY);
   if (article) { if (!article.disabled) choisirDansBulle(article); return; }
-  const surBatiment = (document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null)?.closest(`.table .emplacement[data-uid="${bulleDe.uid}"]`);
-  if (!surBatiment) fermerBulle();
+  const surObjet = (document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null)?.closest(`.table [data-uid="${bulleDe.uid}"]`);
+  if (!surObjet) fermerBulle();
 });
 
 bulle.addEventListener('click', (ev) => {
