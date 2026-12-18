@@ -3466,11 +3466,16 @@ function nomObjet(v: Vue, uid: string): string {
   return b ? nomModele(b.modele) : noms.get(uid) ?? 'un pion';
 }
 
+/** Ce qu'une action ferait à chaque pion ou bâtiment touché, pour la marque posée sur son jeton. */
+interface Prevu { perte: number; soin: number; annule: boolean; mort: boolean }
+
 /**
  * Prévision d'une action, calculée en la jouant sur une copie de l'état visible : dégâts, Riposte, Bouclier,
  * éliminations. Les informations cachées (vrai Empereur, pièges adverses, hasard) peuvent changer le résultat réel.
  */
-function prevoir(v: Vue, action: Intention, puis?: Intention): string[] {
+function prevoirTout(v: Vue, action: Intention, puis?: Intention): { lignes: string[]; effets: Map<string, Prevu> } {
+  const effets = new Map<string, Prevu>();
+  const effet = (uid: string) => { let x = effets.get(uid); if (!x) effets.set(uid, x = { perte: 0, soin: 0, annule: false, mort: false }); return x; };
   try {
     const joueur = joueurAttendu(etatVue(v));
     const r = appliquer(etatVue(v), { ...action, joueur } as Action);
@@ -3487,18 +3492,65 @@ function prevoir(v: Vue, action: Intention, puis?: Intention): string[] {
         continue;
       }
       if (ev.type === 'degats') {
+        if (ev.annule) effet(ev.victime).annule = true; else effet(ev.victime).perte += ev.montant;
         const raison = ev.raison === 'riposte' ? ' (Riposte)' : ev.raison === 'explosion' ? ' (Explosif)' : ev.raison === 'infection' ? ' (case infectée)' : ev.raison === 'piege' ? ' (piège)' : '';
         lignes.push(ev.annule ? `${nomObjet(v, ev.victime)} : ${ev.annule} annule les dégâts${raison}` : `${nomObjet(v, ev.victime)} : −${ev.montant} PV${raison}`);
       } else if (ev.type === 'elimination') {
+        effet(ev.victime).mort = true;
         lignes.push(`<b>${nomObjet(v, ev.victime)} est éliminé</b>`);
       } else if (ev.type === 'soin') {
+        effet(ev.cible).soin += ev.montant;
         lignes.push(`${nomObjet(v, ev.cible)} : +${ev.montant} PV`);
       }
     }
-    return lignes;
+    return { lignes, effets };
   } catch {
-    return [];
+    return { lignes: [], effets };
   }
+}
+
+/**
+ * Aperçu des dégâts (demande de Julian du 18/12/2026) : en plus de la bulle de prévision, chaque pion ou bâtiment que
+ * l'action toucherait porte sur son jeton ce qu'il perdrait (« −3 », ses PV restants dessous), ce qu'il gagnerait
+ * (« +2 »), « Bouclier » si ses dégâts sont annulés, et un crâne s'il serait éliminé (riposte comprise). Les marques
+ * s'effacent avec la bulle, et au rendu suivant.
+ */
+function montrerPrevision(titre: string, res: { lignes: string[]; effets: Map<string, Prevu> }, attaque: boolean, x: number, y: number, r: number): void {
+  effacerPrevu();
+  const v = message?.vue;
+  prevision.innerHTML = `<strong>${echapper(titre)}</strong>${res.lignes.map((l) => `<span>${l}</span>`).join('')}${attaque && !res.lignes.length ? '<span>Aucun dégât prévu.</span>' : ''}`;
+  placer(prevision, x, y, r);
+  prevision.classList.add('visible');
+  etiquette.classList.add('sous-prevision'); // la bulle nomme déjà la cible : l'étiquette cacherait sa marque
+  if (!v) return;
+  for (const [uid, e] of res.effets) {
+    const el = app.querySelector<HTMLElement>(`.table .pion[data-uid="${uid}"], .table .emplacement[data-uid="${uid}"]`);
+    if (!el) continue;
+    const o = v.pions.find((q) => q.uid === uid) ?? v.batiments.find((q) => q.uid === uid);
+    const pv = o && typeof o.pv === 'number' ? Math.max(0, o.pv - e.perte + e.soin) : null;
+    const net = e.soin - e.perte;
+    const texte = e.mort ? '' : net < 0 ? `−${-net}` : net > 0 ? `+${net}` : e.annule ? 'Bouclier' : '';
+    if (!texte && !e.mort) continue;
+    const marque = document.createElement('span');
+    marque.className = `prevu${e.mort ? ' mort' : net > 0 ? ' soin' : !net && e.annule ? ' annule' : ''}`;
+    marque.setAttribute('aria-hidden', 'true');
+    marque.innerHTML = e.mort
+      ? `<span class="prevu-crane">${iconeDivinite('khim_tay', PARCHEMIN_CLAIR, '#1e1712', 'crane-dessin')}</span>`
+      : `<span class="prevu-valeur">${texte}</span>${pv !== null && net ? `<span class="prevu-pv">${pv} PV</span>` : ''}`;
+    el.appendChild(marque);
+    el.classList.add(e.mort ? 'prevu-elimine' : 'prevu-touche');
+  }
+}
+
+function effacerPrevu(): void {
+  app.querySelectorAll('.table .prevu').forEach((m) => m.remove());
+  app.querySelectorAll('.prevu-elimine, .prevu-touche').forEach((el) => el.classList.remove('prevu-elimine', 'prevu-touche'));
+}
+
+function cacherPrevision(): void {
+  prevision.classList.remove('visible');
+  etiquette.classList.remove('sous-prevision');
+  effacerPrevu();
 }
 
 /**
@@ -3585,16 +3637,16 @@ function intentionSur(v: Vue, cible: HTMLElement, point?: Point): IntentionVisee
   return null;
 }
 
-function montrerPrevision(cible: HTMLElement | null, x: number, y: number): void {
+function prevoirAuSurvol(cible: HTMLElement | null): void {
   const v = message?.vue;
   app.querySelectorAll('.survol-depot').forEach((el) => el.classList.remove('survol-depot'));
   const i = v && cible ? intentionSur(v, cible) : null;
-  if (!v || !cible || !i) { prevision.classList.remove('visible'); return; }
+  if (!v || !cible || !i) { cacherPrevision(); return; }
   cible.classList.add('survol-depot');
-  const lignes = i.action.type === 'jouer_carte' ? [] : prevoir(v, i.action);
-  prevision.innerHTML = `<strong>${echapper(i.titre)}</strong>${lignes.map((l) => `<span>${l}</span>`).join('')}${i.action.type === 'attaquer' && !lignes.length ? '<span>Aucun dégât prévu.</span>' : ''}`;
-  placer(prevision, x, y, 18);
-  prevision.classList.add('visible');
+  const res = i.action.type === 'jouer_carte' ? { lignes: [], effets: new Map<string, Prevu>() } : prevoirTout(v, i.action, i.puis);
+  // La bulle se pose à côté de la cible, pas sous le pointeur : elle laisse voir les marques posées sur les jetons.
+  const r = cible.getBoundingClientRect();
+  montrerPrevision(i.titre, res, i.action.type === 'attaquer' || !!i.puis, r.left + r.width / 2, r.top + r.height / 2, r.width * .7 + 10);
 }
 
 // ---------------------------------------------------------------- flèches sur le plateau (historique, glisser-déposer)
@@ -3814,7 +3866,7 @@ function agrandirPlateau(oui: boolean): void {
   if (oui === plateauAgrandi() || ecranEtroit()) return;
   regler('plateauAgrandi', oui);
   effacerFleches();
-  prevision.classList.remove('visible');
+  cacherPrevision();
   rendre();
   // Le plateau passe d'une taille à l'autre en douceur (sauf animations coupées).
   const table = app.querySelector<HTMLElement>('.cadre-table');
@@ -3998,7 +4050,7 @@ function viserGlisse(g: Glisse): void {
   montrerEmpreinte(sous);
   effacerFleches();
   const i = v && sous ? intentionSur(v, sous, point) : null;
-  if (!v || !sous || !i) { prevision.classList.remove('visible'); return; }
+  if (!v || !sous || !i) { cacherPrevision(); return; }
   sous.classList.add('survol-depot');
   const a = i.action;
   const r = sous.getBoundingClientRect();
@@ -4011,10 +4063,7 @@ function viserGlisse(g: Glisse): void {
       app.querySelector(`.case[data-x="${a.vers.x}"][data-y="${a.vers.y}"]`)?.classList.add('survol-depot');
       tracer([{ de: g.origine, vers: etape, genre: 'deplacement' }, { de: etape, vers: but, genre: 'attaque' }], [], true);
     }
-    const prevues = prevoir(v, a, i.puis);
-    prevision.innerHTML = `<strong>${echapper(i.titre)}</strong>${prevues.map((l) => `<span>${l}</span>`).join('')}${prevues.length ? '' : '<span>Aucun dégât prévu.</span>'}`;
-    placer(prevision, but.x, but.y, but.r + 14);
-    prevision.classList.add('visible');
+    montrerPrevision(i.titre, prevoirTout(v, a, i.puis), true, but.x, but.y, but.r + 14);
     return;
   }
   let zone: Zone | null = null;
@@ -4030,11 +4079,9 @@ function viserGlisse(g: Glisse): void {
   } else if (zone) g.aimant = { x: zone.x, y: zone.y };
   if (g.type === 'pion' && g.origine) tracer([{ de: g.origine, vers, genre: a.type === 'attaquer' ? 'attaque' : 'deplacement' }], [], true);
   // La prévision se tient à côté de la cible, pas sous le pointeur ; un simple déplacement sans conséquence n'en a pas.
-  const lignes = a.type === 'jouer_carte' ? [] : prevoir(v, a);
-  if (!lignes.length && a.type !== 'attaquer') { prevision.classList.remove('visible'); return; }
-  prevision.innerHTML = `<strong>${echapper(i.titre)}</strong>${lignes.map((l) => `<span>${l}</span>`).join('')}${a.type === 'attaquer' && !lignes.length ? '<span>Aucun dégât prévu.</span>' : ''}`;
-  placer(prevision, vers.x, vers.y, vers.r + 14);
-  prevision.classList.add('visible');
+  const res = a.type === 'jouer_carte' ? { lignes: [], effets: new Map<string, Prevu>() } : prevoirTout(v, a);
+  if (!res.lignes.length && a.type !== 'attaquer') { cacherPrevision(); return; }
+  montrerPrevision(i.titre, res, a.type === 'attaquer', vers.x, vers.y, vers.r + 14);
 }
 
 document.addEventListener('pointermove', (ev) => {
@@ -4056,7 +4103,7 @@ function lacherGlisse(ou: Point | null): void {
   cancelAnimationFrame(g.image);
   try { app.releasePointerCapture(g.pointeur); } catch { /* déjà relâché */ }
   document.body.classList.remove('glisse-en-cours');
-  prevision.classList.remove('visible');
+  cacherPrevision();
   effacerFleches();
   app.querySelectorAll('.survol-depot, .empreinte, .atteignable').forEach((el) => el.classList.remove('survol-depot', 'empreinte', 'atteignable'));
   ignorerClic = true;
@@ -4353,16 +4400,11 @@ app.addEventListener('mouseover', (ev) => {
   const objet = pion ?? t.closest<HTMLElement>('[data-apercu]');
   if (objet) montrerApercu(objet);
   const cible = t.closest<HTMLElement>('[data-action="case"], [data-action="pion"], [data-action="emplacement"]');
-  montrerPrevision(cible, ev.clientX, ev.clientY);
+  prevoirAuSurvol(cible);
   montrerVisee(cible);
   montrerEmpreinte(t.closest<HTMLElement>('.case'));
   const ligne = t.closest<HTMLElement>('.journal p[data-ligne]');
   if (ligne) montrerLigne(ligne);
-});
-
-app.addEventListener('mousemove', (ev) => {
-  if (glisse?.actif) return;
-  if (prevision.classList.contains('visible')) placer(prevision, ev.clientX, ev.clientY, 18);
 });
 
 app.addEventListener('mouseout', (ev) => {
@@ -4379,7 +4421,7 @@ app.addEventListener('mouseout', (ev) => {
   const objet = pion ?? t.closest<HTMLElement>('[data-apercu]');
   if (objet && !objet.contains(vers)) cacherApercu();
   const cible = t.closest<HTMLElement>('[data-action="case"], [data-action="pion"], [data-action="emplacement"]');
-  if (cible && !cible.contains(vers) && !glisse?.actif) { prevision.classList.remove('visible'); cible.classList.remove('survol-depot'); if (filetMontre) effacerFleches(); }
+  if (cible && !cible.contains(vers) && !glisse?.actif) { cacherPrevision(); cible.classList.remove('survol-depot'); if (filetMontre) effacerFleches(); }
   const ligne = t.closest<HTMLElement>('.journal p[data-ligne]');
   if (ligne && !ligne.contains(vers)) cacherLigne();
 });
@@ -4436,7 +4478,7 @@ function apresRendu(): void {
   else if (s && app.querySelector(`.emplacement[data-uid="${s}"]:hover`)) montrerSurvolBatiment(s);
   if (sous) montrerApercu(sous);
   if (glisse?.actif) reprendreGlisse(glisse);
-  else prevision.classList.remove('visible');
+  else cacherPrevision();
   const ligne = glisse?.actif ? null : app.querySelector<HTMLElement>('.journal p[data-ligne]:hover');
   if (ligne) montrerLigne(ligne, true);
   else cacherLigne();
