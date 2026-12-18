@@ -124,6 +124,14 @@
       "qualite": "medium",
       "le": "2026-12-18T18:57:12.744Z"
     },
+    "filitus-archer": {
+      "fichier": "filitus-archer.webp",
+      "empreinte": "64d5747f68",
+      "prompt": "9252173d74",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:12:30.927Z"
+    },
     "filitus-baliste": {
       "fichier": "filitus-baliste.webp",
       "empreinte": "764c148fdb",
@@ -212,6 +220,14 @@
       "qualite": "medium",
       "le": "2026-12-18T18:47:03.107Z"
     },
+    "filitus-frere-soigneur": {
+      "fichier": "filitus-frere-soigneur.webp",
+      "empreinte": "df2385f81c",
+      "prompt": "0b4185ea42",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:12:59.591Z"
+    },
     "filitus-golem-de-pierre": {
       "fichier": "filitus-golem-de-pierre.webp",
       "empreinte": "007058bf5b",
@@ -251,6 +267,14 @@
       "modele": "gpt-image-2",
       "qualite": "medium",
       "le": "2026-12-18T18:42:53.166Z"
+    },
+    "filitus-hospice-de-filitus": {
+      "fichier": "filitus-hospice-de-filitus.webp",
+      "empreinte": "f5e6eb7c82",
+      "prompt": "dfd9c2fc87",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:13:06.158Z"
     },
     "filitus-ifloris-reine-des-fleurs": {
       "fichier": "filitus-ifloris-reine-des-fleurs.webp",
@@ -332,6 +356,14 @@
       "qualite": "medium",
       "le": "2026-12-18T18:58:32.659Z"
     },
+    "filitus-moisson": {
+      "fichier": "filitus-moisson.webp",
+      "empreinte": "06588969c8",
+      "prompt": "94c1258384",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:13:15.097Z"
+    },
     "filitus-muraille": {
       "fichier": "filitus-muraille.webp",
       "empreinte": "3754ca0d9c",
@@ -387,6 +419,22 @@
       "modele": "gpt-image-2",
       "qualite": "medium",
       "le": "2026-12-18T18:41:50.842Z"
+    },
+    "filitus-puits-benit": {
+      "fichier": "filitus-puits-benit.webp",
+      "empreinte": "52080363b1",
+      "prompt": "dac1706499",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:13:05.056Z"
+    },
+    "filitus-reconstruction": {
+      "fichier": "filitus-reconstruction.webp",
+      "empreinte": "5c259fbe61",
+      "prompt": "3551fe8a68",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:13:53.606Z"
     },
     "filitus-rempart": {
       "fichier": "filitus-rempart.webp",
@@ -452,6 +500,14 @@
       "qualite": "medium",
       "le": "2026-12-18T18:41:04.272Z"
     },
+    "filitus-sorciere-du-dieu-sans-nom": {
+      "fichier": "filitus-sorciere-du-dieu-sans-nom.webp",
+      "empreinte": "137d992f29",
+      "prompt": "53c2898177",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:13:40.884Z"
+    },
     "filitus-titan-d-airain": {
       "fichier": "filitus-titan-d-airain.webp",
       "empreinte": "670f868988",
@@ -515,6 +571,14 @@
       "modele": "gpt-image-2",
       "qualite": "medium",
       "le": "2026-12-18T18:46:00.033Z"
+    },
+    "hera-archer": {
+      "fichier": "hera-archer.webp",
+      "empreinte": "2807d1ee67",
+      "prompt": "064db25899",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:11:45.853Z"
     },
     "hera-arpenteur-de-la-fange": {
       "fichier": "hera-arpenteur-de-la-fange.webp",
@@ -635,6 +699,14 @@
       "qualite": "medium",
       "le": "2026-12-18T18:09:58.191Z",
       "garder": true
+    },
+    "hera-elixir-de-corruption": {
+      "fichier": "hera-elixir-de-corruption.webp",
+      "empreinte": "adf694d532",
+      "prompt": "e7218fbd62",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:12:34.787Z"
     },
     "hera-elu-d-hera": {
       "fichier": "hera-elu-d-hera.webp",
@@ -759,6 +831,14 @@
       "qualite": "medium",
       "le": "2026-12-18T18:53:46.773Z"
     },
+    "hera-mur": {
+      "fichier": "hera-mur.webp",
+      "empreinte": "52ac66eb5f",
+      "prompt": "aafd079320",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:11:59.715Z"
+    },
     "hera-offrande-sanglante": {
       "fichier": "hera-offrande-sanglante.webp",
       "empreinte": "0be69fa96f",
@@ -825,6 +905,14 @@
       "qualite": "medium",
       "le": "2026-12-18T18:58:34.819Z"
     },
+    "hera-rite-de-vigueur": {
+      "fichier": "hera-rite-de-vigueur.webp",
+      "empreinte": "dc0d1d688f",
+      "prompt": "3509114642",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:12:26.028Z"
+    },
     "hera-rosariel-mere-des-goules": {
       "fichier": "hera-rosariel-mere-des-goules.webp",
       "empreinte": "25856e90e7",
@@ -860,6 +948,14 @@
       "le": "2026-12-18T18:11:35.060Z",
       "garder": true
     },
+    "hera-tour": {
+      "fichier": "hera-tour.webp",
+      "empreinte": "8ba2c9552d",
+      "prompt": "053ee1bf17",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:11:54.380Z"
+    },
     "hera-traqueur-de-la-meute": {
       "fichier": "hera-traqueur-de-la-meute.webp",
       "empreinte": "6f823435e4",
@@ -875,6 +971,14 @@
       "modele": "gpt-image-2",
       "qualite": "medium",
       "le": "2026-12-18T18:59:18.081Z"
+    },
+    "hera-vampire-des-beants": {
+      "fichier": "hera-vampire-des-beants.webp",
+      "empreinte": "4596505daf",
+      "prompt": "5b21bf24c1",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:12:29.330Z"
     },
     "hera-zajaex-us": {
       "fichier": "hera-zajaex-us.webp",
@@ -959,6 +1063,14 @@
       "modele": "gpt-image-2",
       "qualite": "medium",
       "le": "2026-12-18T18:46:27.877Z"
+    },
+    "khim-tay-aarakis-le-tueur-de-dieux": {
+      "fichier": "khim-tay-aarakis-le-tueur-de-dieux.webp",
+      "empreinte": "259e7b21c3",
+      "prompt": "fa0ea43e99",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:11:44.324Z"
     },
     "khim-tay-anemos": {
       "fichier": "khim-tay-anemos.webp",
@@ -1086,6 +1198,14 @@
       "qualite": "medium",
       "le": "2026-12-18T18:44:56.792Z"
     },
+    "khim-tay-fil-du-destin": {
+      "fichier": "khim-tay-fil-du-destin.webp",
+      "empreinte": "1b12c4ae70",
+      "prompt": "6077e274e3",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:15:08.686Z"
+    },
     "khim-tay-fossoyeur-du-val-naar": {
       "fichier": "khim-tay-fossoyeur-du-val-naar.webp",
       "empreinte": "c80a4055dc",
@@ -1093,6 +1213,14 @@
       "modele": "gpt-image-2",
       "qualite": "medium",
       "le": "2026-12-18T18:45:13.342Z"
+    },
+    "khim-tay-geolier": {
+      "fichier": "khim-tay-geolier.webp",
+      "empreinte": "2d7abbd2ad",
+      "prompt": "90673ee9d2",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:11:11.556Z"
     },
     "khim-tay-grand-oubli": {
       "fichier": "khim-tay-grand-oubli.webp",
@@ -1222,6 +1350,14 @@
       "le": "2026-12-18T18:15:48.661Z",
       "garder": true
     },
+    "khim-tay-oracle-de-l-empire": {
+      "fichier": "khim-tay-oracle-de-l-empire.webp",
+      "empreinte": "7ff2f2e0a7",
+      "prompt": "f1ae20a7cf",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:11:11.427Z"
+    },
     "khim-tay-ossuaire": {
       "fichier": "khim-tay-ossuaire.webp",
       "empreinte": "dc57ba6fe8",
@@ -1264,6 +1400,14 @@
       "le": "2026-12-18T18:16:28.655Z",
       "garder": true
     },
+    "khim-tay-revelation": {
+      "fichier": "khim-tay-revelation.webp",
+      "empreinte": "1c03fe5e0c",
+      "prompt": "a49d2d80fe",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:11:22.379Z"
+    },
     "khim-tay-saa-vie": {
       "fichier": "khim-tay-saa-vie.webp",
       "empreinte": "8570849b5d",
@@ -1271,6 +1415,14 @@
       "modele": "gpt-image-2",
       "qualite": "medium",
       "le": "2026-12-18T18:45:44.559Z"
+    },
+    "khim-tay-silence": {
+      "fichier": "khim-tay-silence.webp",
+      "empreinte": "c1f7a91ab9",
+      "prompt": "3549127d90",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:11:23.142Z"
     },
     "khim-tay-spectre-du-vaal": {
       "fichier": "khim-tay-spectre-du-vaal.webp",
@@ -1451,6 +1603,14 @@
       "qualite": "medium",
       "le": "2026-12-18T18:51:06.124Z"
     },
+    "renanda-bombe": {
+      "fichier": "renanda-bombe.webp",
+      "empreinte": "73ad461487",
+      "prompt": "a8cc7e2e41",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:14:22.847Z"
+    },
     "renanda-bombe-vivante": {
       "fichier": "renanda-bombe-vivante.webp",
       "empreinte": "f9e9be8f50",
@@ -1466,6 +1626,14 @@
       "modele": "gpt-image-2",
       "qualite": "medium",
       "le": "2026-12-18T18:51:44.912Z"
+    },
+    "renanda-chaine-d-ancre": {
+      "fichier": "renanda-chaine-d-ancre.webp",
+      "empreinte": "95162ebf02",
+      "prompt": "93f5e5f028",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:13:58.293Z"
     },
     "renanda-champ-de-mines": {
       "fichier": "renanda-champ-de-mines.webp",
@@ -1490,6 +1658,14 @@
       "modele": "gpt-image-2",
       "qualite": "medium",
       "le": "2026-12-18T18:37:23.692Z"
+    },
+    "renanda-contrebandiere": {
+      "fichier": "renanda-contrebandiere.webp",
+      "empreinte": "dbbd31f5d9",
+      "prompt": "ae8a4cea9c",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:13:40.749Z"
     },
     "renanda-danseuse-mecanique": {
       "fichier": "renanda-danseuse-mecanique.webp",
@@ -1554,6 +1730,14 @@
       "modele": "gpt-image-2",
       "qualite": "medium",
       "le": "2026-12-18T18:37:21.063Z"
+    },
+    "renanda-harnais-volant": {
+      "fichier": "renanda-harnais-volant.webp",
+      "empreinte": "2009a8d615",
+      "prompt": "29e373fa8a",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:14:35.252Z"
     },
     "renanda-homme-de-science": {
       "fichier": "renanda-homme-de-science.webp",
@@ -1635,6 +1819,14 @@
       "qualite": "medium",
       "le": "2026-12-18T18:55:40.207Z"
     },
+    "renanda-prototype-n-14": {
+      "fichier": "renanda-prototype-n-14.webp",
+      "empreinte": "40ee936f06",
+      "prompt": "b50335e8aa",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:14:32.579Z"
+    },
     "renanda-rotas-qhat": {
       "fichier": "renanda-rotas-qhat.webp",
       "empreinte": "1668bfcc83",
@@ -1675,6 +1867,14 @@
       "qualite": "medium",
       "le": "2026-12-18T18:54:57.451Z"
     },
+    "renanda-telepherique": {
+      "fichier": "renanda-telepherique.webp",
+      "empreinte": "74ccaa9634",
+      "prompt": "0679bed34f",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:14:24.445Z"
+    },
     "renanda-tour-a-vapeur": {
       "fichier": "renanda-tour-a-vapeur.webp",
       "empreinte": "c861a66e0c",
@@ -1706,6 +1906,30 @@
       "modele": "gpt-image-2",
       "qualite": "medium",
       "le": "2026-12-18T18:39:15.693Z"
+    },
+    "universelles-archer": {
+      "fichier": "universelles-archer.webp",
+      "empreinte": "89ba85922b",
+      "prompt": "775385510a",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:15:02.622Z"
+    },
+    "universelles-assassin": {
+      "fichier": "universelles-assassin.webp",
+      "empreinte": "6c5f416b2e",
+      "prompt": "ef82b88ab8",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:15:39.952Z"
+    },
+    "universelles-avant-poste": {
+      "fichier": "universelles-avant-poste.webp",
+      "empreinte": "b8158f17e9",
+      "prompt": "6f234260f5",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:14:57.891Z"
     },
     "universelles-bandages-de-campagne": {
       "fichier": "universelles-bandages-de-campagne.webp",
@@ -1755,6 +1979,46 @@
       "qualite": "medium",
       "le": "2026-12-18T18:50:15.398Z"
     },
+    "universelles-chemin-de-la-victoire": {
+      "fichier": "universelles-chemin-de-la-victoire.webp",
+      "empreinte": "726376b328",
+      "prompt": "8ef506d8ff",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:16:20.108Z"
+    },
+    "universelles-chevalier": {
+      "fichier": "universelles-chevalier.webp",
+      "empreinte": "559ae933ad",
+      "prompt": "bb367ba547",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:15:11.520Z"
+    },
+    "universelles-colosse": {
+      "fichier": "universelles-colosse.webp",
+      "empreinte": "33c68e9efc",
+      "prompt": "83f3be8bf9",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:15:47.147Z"
+    },
+    "universelles-eclaireur": {
+      "fichier": "universelles-eclaireur.webp",
+      "empreinte": "c698f567ce",
+      "prompt": "42b2d65bfc",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:16:00.202Z"
+    },
+    "universelles-fleche-des-hommes": {
+      "fichier": "universelles-fleche-des-hommes.webp",
+      "empreinte": "7d81582d76",
+      "prompt": "c9df434c9d",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:16:10.300Z"
+    },
     "universelles-fortesse": {
       "fichier": "universelles-fortesse.webp",
       "empreinte": "ef8b622524",
@@ -1770,6 +2034,14 @@
       "modele": "gpt-image-2",
       "qualite": "medium",
       "le": "2026-12-18T18:57:08.204Z"
+    },
+    "universelles-mage": {
+      "fichier": "universelles-mage.webp",
+      "empreinte": "a02e5d9592",
+      "prompt": "79eadece62",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:15:28.776Z"
     },
     "universelles-marche-aux-armes": {
       "fichier": "universelles-marche-aux-armes.webp",
@@ -1796,6 +2068,14 @@
       "qualite": "medium",
       "le": "2026-12-18T18:47:32.319Z"
     },
+    "universelles-moine-2": {
+      "fichier": "universelles-moine-2.webp",
+      "empreinte": "0ce611236e",
+      "prompt": "9549858917",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:16:08.000Z"
+    },
     "universelles-porte-etendard": {
       "fichier": "universelles-porte-etendard.webp",
       "empreinte": "4069757c79",
@@ -1803,6 +2083,14 @@
       "modele": "gpt-image-2",
       "qualite": "medium",
       "le": "2026-12-18T18:48:03.708Z"
+    },
+    "universelles-precheur-de-la-bonne-parole": {
+      "fichier": "universelles-precheur-de-la-bonne-parole.webp",
+      "empreinte": "601d5cd4a9",
+      "prompt": "f4882b949a",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T19:15:33.315Z"
     },
     "universelles-tireur-d-elite": {
       "fichier": "universelles-tireur-d-elite.webp",
