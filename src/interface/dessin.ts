@@ -296,7 +296,7 @@ export function logoSvg(couleur: string = PARCHEMIN, sousTitre = false, classe =
   return svg(sousTitre ? '28 46 264 92' : '28 46 264 50', logo(160, 88, 48, couleur, sousTitre), classe, 'role="img" aria-label="ERASER"');
 }
 
-// ---------------------------------------------------------------- plateau M4 « dalles sombres gravées »
+// ---------------------------------------------------------------- plateau : la table d'encre (charte de décembre 2026)
 
 /**
  * Mesures du plateau, dans les unités de son dessin : case, marge, hauteur d'une rangée de niches. W est la largeur
@@ -309,36 +309,54 @@ export function mesuresPlateau(rangees = 8) {
 }
 export const PLATEAU = mesuresPlateau(8);
 
-/** Le plateau entier (cadre, dalles, gravures à l'or, niches des bâtiments), en dessin autonome. */
+// Couleurs de la table (da.json et LISEZ-MOI.md de la charte de décembre 2026).
+const TABLE = { encre: '#191817', filet: '#D3A96A', caseFond: '#2C2925', caseBord: '#3B3731', bronze: '#927640' };
+
+/**
+ * Le plateau entier, en dessin autonome, d'après la charte de décembre 2026 (étape 4, 18/12/2026) : la table d'encre
+ * cerclée d'un filet d'or, les cases de l'encre des cartes bordées d'un trait plus clair, les zones de déploiement
+ * (2 premières rangées de chaque camp) à fines hachures dorées et séparées du centre par un pointillé d'or, les niches
+ * des bâtiments en haut et en bas (encre cerclée de bronze, 0,74 case de haut). Sur un fond 36 unités par case, les
+ * mesures de la charte (case de 78 px) sont ramenées à l'échelle : 1 px y vaut 0,46 unité.
+ * L'éclairage, ajouté au dessin plat de la charte : une lampe chaude au-dessus du centre de la table (halo doux sur
+ * les cases, bords dans l'ombre), une arête de lumière en haut de chaque case et d'ombre en bas, et un grain très léger.
+ */
 export function plateauSvg(rangees = 8): string {
-  const { c, W, H, largeur: FW, hauteur: FH, x: bx, y: by, nichesHaut, nichesBas, nicheL, nicheH } = mesuresPlateau(rangees);
-  let etat = 7;
-  const hasard = () => { etat = (etat * 16807) % 2147483647; return (etat - 1) / 2147483646; };
-  const dalle = (x: number, y: number, w: number, h: number, couleur: string) => {
-    const rot = (hasard() - 0.5) * 2.2, ins = 1.6 + hasard() * 1.2;
-    return `<g transform="rotate(${rot.toFixed(2)} ${x + w / 2} ${y + h / 2})"><rect x="${n2(x + ins)}" y="${n2(y + ins)}" width="${n2(w - 2 * ins)}" height="${n2(h - 2 * ins)}" rx="${n2(2 + hasard() * 3)}" fill="${couleur}"/><path d="M${n2(x + ins)} ${n2(y + h - ins - 3)} V${n2(y + ins + 3)} Q${n2(x + ins)} ${n2(y + ins)} ${n2(x + ins + 3)} ${n2(y + ins)} H${n2(x + w - ins - 3)}" stroke="#fff" stroke-opacity=".25" fill="none"/></g>`;
-  };
-  let s = `<defs><filter id="pierre" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="4" seed="9"/><feColorMatrix values="0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .06 0 0 0 .45 0"/></filter></defs>`;
-  s += `<rect width="${FW}" height="${FH}" rx="6" fill="#1e1b18"/>`;
-  // Rangées du haut (adversaire) un peu plus sombres, rangées du bas (joueur) un peu plus claires.
+  const { c, W, H, largeur: FW, hauteur: FH, x: bx, y: by, nichesHaut, nichesBas } = mesuresPlateau(rangees);
+  const px = 36 / 78, jeu = 3 * px / 2, rc = 4 * px, rn = 5 * px, trait = px;
+  let s = '<defs>'
+    // Lumière de la table : une lampe au-dessus du centre, un peu vers le haut.
+    + `<radialGradient id="pl-lampe" gradientUnits="userSpaceOnUse" cx="${FW / 2}" cy="${n2(FH * 0.46)}" r="${n2(FH * 0.62)}"><stop offset="0" stop-color="#FFE9C2" stop-opacity=".11"/><stop offset=".45" stop-color="#FFE9C2" stop-opacity=".045"/><stop offset=".8" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></radialGradient>`
+    + `<radialGradient id="pl-table" gradientUnits="userSpaceOnUse" cx="${FW / 2}" cy="${n2(FH * 0.46)}" r="${n2(FH * 0.7)}"><stop offset="0" stop-color="#211F1D"/><stop offset="1" stop-color="${TABLE.encre}"/></radialGradient>`
+    // Arêtes d'une case : la lumière vient d'en haut.
+    + `<linearGradient id="pl-arete" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1D6" stop-opacity=".07"/><stop offset=".18" stop-color="#FFF1D6" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>`
+    // Fines hachures dorées des zones de déploiement (135°, 1 px tous les 6 px).
+    + `<pattern id="pl-hachures" width="${n2(6 * px)}" height="${n2(6 * px)}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${n2(px)}" height="${n2(6 * px)}" fill="${TABLE.filet}" fill-opacity=".09"/></pattern>`
+    // Grain de la matière, presque invisible.
+    + `<filter id="pl-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 .92 0 0 0 0 .8 0 0 0 .05 0"/></filter>`
+    + '</defs>';
+  // La table d'encre et son filet d'or.
+  s += `<rect x="${n2(trait / 2)}" y="${n2(trait / 2)}" width="${n2(FW - trait)}" height="${n2(FH - trait)}" rx="${n2(10 * px)}" fill="url(#pl-table)" stroke="${TABLE.filet}" stroke-width="${n2(trait)}"/>`;
+  // Les cases.
   for (let j = 0; j < rangees; j++) {
+    const zone = j < 2 || j >= rangees - 2;
     for (let i = 0; i < 8; i++) {
-      const v = [78, 86, 72, 82, 90][Math.floor(hasard() * 5)]!, dz = j < 2 ? -8 : j >= rangees - 2 ? 8 : 0;
-      s += dalle(bx + i * c, by + j * c, c, c, `rgb(${v + dz},${v - 4 + dz},${v - 10 + dz})`);
+      const x = n2(bx + i * c + jeu), y = n2(by + j * c + jeu), t = n2(c - 2 * jeu);
+      s += `<rect x="${x}" y="${y}" width="${t}" height="${t}" rx="${n2(rc)}" fill="${TABLE.caseFond}"/>`;
+      if (zone) s += `<rect x="${x}" y="${y}" width="${t}" height="${t}" rx="${n2(rc)}" fill="url(#pl-hachures)"/>`;
+      s += `<rect x="${x}" y="${y}" width="${t}" height="${t}" rx="${n2(rc)}" fill="url(#pl-arete)" stroke="${TABLE.caseBord}" stroke-width="${n2(trait)}"/>`;
     }
   }
-  s += `<rect x="${bx}" y="${by}" width="${W}" height="${H}" filter="url(#pierre)"/>`;
-  // Courbes de relief d'une carte d'état-major.
-  for (let k = 0; k < Math.floor(H / 42); k++) {
-    let d = `M${bx} ${by + 30 + k * 42}`;
-    for (let x = 0; x <= W - 40; x += 40) d += ` Q${bx + x + 20} ${n2(by + 30 + k * 42 + (hasard() * 24 - 12))} ${bx + x + 40} ${n2(by + 30 + k * 42 + (hasard() * 16 - 8))}`;
-    s += `<path d="${d}" fill="none" stroke="${OR}" stroke-opacity=".22" stroke-width="1"/>`;
+  // Les pointillés d'or entre les zones de déploiement et le centre.
+  for (const y of [by + 2 * c, by + (rangees - 2) * c]) s += `<path d="M${bx + jeu} ${y} H${bx + W - jeu}" stroke="${TABLE.filet}" stroke-width="${n2(1.4 * px)}" stroke-dasharray="${n2(4 * px)} ${n2(3 * px)}" stroke-opacity=".9"/>`;
+  // Les niches des bâtiments : 0,74 case de haut, au milieu de leur rangée.
+  const hn = 0.74 * c;
+  for (const y of [nichesHaut, nichesBas]) for (let i = 0; i < 8; i++) {
+    s += `<rect x="${n2(bx + i * c + jeu + trait / 2)}" y="${n2(y + (c - hn) / 2)}" width="${n2(c - 2 * jeu - trait)}" height="${n2(hn)}" rx="${n2(rn)}" fill="${TABLE.encre}" stroke="${TABLE.bronze}" stroke-width="${n2(trait)}"/>`;
   }
-  for (let j = 1; j < rangees; j++) for (let i = 1; i < 8; i++) s += `<path d="M${bx + i * c - 3} ${by + j * c} h6 M${bx + i * c} ${by + j * c - 3} v6" stroke="${OR}" stroke-width="1" opacity=".6"/>`;
-  s += `<path d="M${bx - 2} ${by + 2 * c} H${bx + W + 2} M${bx - 2} ${by + (rangees - 2) * c} H${bx + W + 2}" stroke="${OR}" stroke-width="1.4" stroke-dasharray="6 3"/>`;
-  s += `<rect x="1.5" y="1.5" width="${FW - 3}" height="${FH - 3}" rx="6" fill="none" stroke="#4a4038" stroke-width="3"/><rect x="6" y="6" width="${FW - 12}" height="${FH - 12}" rx="4" fill="none" stroke="${OR}" stroke-opacity=".4" stroke-width=".8"/>`;
-  for (const y of [nichesHaut, nichesBas]) for (let i = 0; i < 8; i++) s += `<rect x="${bx + i * c + 3}" y="${y}" width="${nicheL}" height="${nicheH}" rx="3" fill="#141210" stroke="${OR}" stroke-opacity=".7" stroke-width="1"/>`;
-  s += `<g transform="translate(${FW - 11} ${FH - 11}) scale(.62)" fill="${OR}" opacity=".7"><path d="M0 -12 L3 0 L0 12 L-3 0Z"/><path d="M-12 0 L0 -3 L12 0 L0 3Z" opacity=".6"/><circle r="2" fill="#1e1b18" stroke="${OR}"/></g>`;
+  // L'éclairage, par-dessus les cases et les niches.
+  s += `<rect x="${n2(trait)}" y="${n2(trait)}" width="${n2(FW - 2 * trait)}" height="${n2(FH - 2 * trait)}" rx="${n2(10 * px)}" fill="url(#pl-lampe)"/>`;
+  s += `<rect x="${bx}" y="${by}" width="${W}" height="${H}" filter="url(#pl-grain)"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${FW * 3}" height="${FH * 3}" viewBox="0 0 ${FW} ${FH}">${s}</svg>`;
 }
 

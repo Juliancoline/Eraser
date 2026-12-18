@@ -166,7 +166,7 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .cadre-table { position: relative; width: var(--l-table); height: var(--h-table); border-radius: 1.8%; }
 .table {
   position: relative; width: 100%; height: 100%; border-radius: 1.8%; container-type: size; transform-origin: 0 0;
-  background: var(--plateau) center / 100% 100% no-repeat, #1e1b18;
+  background: var(--plateau) center / 100% 100% no-repeat, #191817;
   box-shadow: 0 0 0 1px #0b0807, 0 0 3.2rem rgba(201, 169, 106, .16), 0 0 9rem rgba(201, 169, 106, .09), 0 1.4rem 3rem rgba(0, 0, 0, .75);
   transition: box-shadow .8s ease;
 }
