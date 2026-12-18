@@ -470,7 +470,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Invoquez 3 jetons Zal'Dry sur votre zone de déploiement.",
-    "description_image": "Trois Zal'Dry s'extirpent ensemble de la terre éventrée, robes noires maculées de boue, mains griffues en avant, bouches fendues ouvertes sur leurs dents. Ils se redressent déjà pour charger. Champ de bataille fumant. Lueur rouge qui monte des fissures et découpe leurs silhouettes décharnées.",
+    "description_image": "Trois Zal'Dry s'extirpent ensemble de la terre éventrée, armure maculées de boue, mains griffues en avant, épée à la main. Champ de bataille fumant. Lueur rouge qui monte des fissures et découpe leurs silhouettes décharnées.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1078,7 +1078,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : vos pions Zal'Dry ont +2 déplacement.\nActif : invoquez 2 jetons Zal'Dry sur votre zone de déploiement.",
-    "description_image": "Za'Lelelele, Naa dry bossu et viel, couronnée d'os, robe à capuche en lambeaux, ouvre ses mains osseuses.",
+    "description_image": "Za'Lelelele est un mort au rictus décharné, coiffé d'une haute parure de bronze ouvragé. Plusieurs mains noires et desséchées enserrent son crâne et couvrent ses orbites. Une autre main recueille une sphère de lumière pâle. Il est drapé de lourdes robes brodées d'or et porte de longs colliers de perles.",
     "types": [
       "Naä Dry",
       "Mage"

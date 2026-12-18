@@ -62,12 +62,14 @@ function empreinteTexte(t: string): number {
   return (h ^ (h >>> 16)) >>> 0;
 }
 
-/** Le rendu, les tons, la lumière et le cadrage d'une carte, toujours les mêmes pour son id (un tirage par liste) ; rien sans id ni listes. */
+/** Le rendu, les tons, la lumière et le cadrage d'une carte, toujours les mêmes pour son id (un tirage par liste) ; rien sans id ni listes.
+ *  Un jeton n'a pas de cadrage tiré : il devient un pion du plateau, son format le veut seul au centre sur un fond uni. */
 export function variationDe(c: CartePrompt, k: ConsignesImages | null): VariationCarte {
   const v = k?.variations, id = typeof c.id === 'string' ? c.id : '';
   if (!v || !id) return {};
   const r: VariationCarte = {};
   for (const { cle, champ } of LISTES_VARIATIONS) {
+    if (cle === 'cadrages' && c._jeton) continue;
     const l = (v[cle] ?? []).filter((x) => x.trim());
     if (l.length) r[champ] = l[empreinteTexte(`${id}|${cle}`) % l.length];
   }

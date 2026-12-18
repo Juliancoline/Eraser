@@ -3,10 +3,10 @@
   "style": "Illustration de carte à jouer à collectionner, univers de dark fantasy médiévale. Peinture riche et soignée, à la matière nette : pas de grain de papier, pas d'aspect de vieux parchemin, de gravure ou de lavis délavé. L'ambiance est sombre, mais l'image est contrastée et vivante : des noirs profonds et des lumières franches, des couleurs qui existent, de la profondeur entre le premier plan et le fond. Chaque carte a son propre rendu, ses propres tons et sa propre lumière (donnés plus bas, « Pour cette carte ») : deux cartes d'une même divinité ne doivent pas se ressembler. La couleur de la divinité apparaît en accent (lumière, magie, étoffes, reflets), jamais comme un filtre posé sur toute l'image. Un sujet principal net et lisible même en petit, silhouette claire. Les cartes peuvent être gore si nécessaire.",
   "a_eviter": "Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune signature, aucun cadre ni bordure. Pas de style dessin animé, ni de rendu photographique, ni de 3D lisse. Pas de grain de papier, de teinte sépia ni de filtre de couleur uniforme sur toute l'image ; pas d'image terne, grise ou délavée.",
   "formats": {
-    "Pion": "Paysage 3:2, recadré en 4:3 sur la carte et en rond au centre pour le pion du plateau : le personnage ou la créature cadré à mi-corps ou en pied, au centre, la tête dans le tiers du haut, l'arrière-plan qui suggère son lieu. Le tiers du bas reste sans détail important (le nom de la carte y est écrit, sur un voile sombre). Le coin en haut à droite reste calme (bannière de rareté).",
-    "Sort": "Carré, recadré un peu plus haut que large sur la carte : le sujet au centre, rien d'important sur les bords gauche et droit. Le tiers du bas reste sans détail important (le nom de la carte y est écrit, sur un voile sombre). Le coin en haut à droite reste calme (bannière de rareté).",
-    "Bâtiment": "Paysage 3:2, recadré en 5:4 sur la carte et en plaque sur le plateau : le lieu au centre, vu de face ou de trois quarts ; un détail proche (porte, salle, habitants, créature) plutôt qu'un château lointain. Le tiers du bas reste sans détail important (le nom de la carte y est écrit, sur un voile sombre). Le coin en haut à droite reste calme (bannière de rareté).",
-    "Empereur": "Paysage 3:2, recadré en 4:3 sur la carte et en écu sur le plateau : la figure en majesté, à mi-corps ou en entier selon sa taille, la tête au centre de l'image et dans le tiers du haut, les attributs de son pouvoir bien visibles. Le tiers du bas reste sans détail important (le nom de la carte y est écrit, sur un voile sombre). Le coin en haut à droite reste calme (bannière de rareté).",
+    "Pion": "Paysage 3:2, recadré en 4:3 sur la carte et en rond au centre pour le pion du plateau : le personnage ou la créature au centre, l'arrière-plan qui suggère son lieu. Le cadrage varie d'une carte à l'autre (voir « Pour cette carte ») : du très gros plan sur un détail au plan vu de très loin où le sujet n'est qu'une silhouette dans un paysage immense ; dans tous les cas, le sujet reste au centre de l'image et reconnaissable. Le tiers du bas reste sans détail important (le nom de la carte y est écrit, sur un voile sombre). Le coin en haut à droite reste calme (bannière de rareté).",
+    "Sort": "Carré, recadré un peu plus haut que large sur la carte : le sujet au centre, rien d'important sur les bords gauche et droit. Le cadrage varie d'une carte à l'autre (voir « Pour cette carte ») : du très gros plan sur un détail au plan vu de très loin où le sujet n'est qu'une silhouette dans un paysage immense ; dans tous les cas, le sujet reste au centre de l'image et reconnaissable. Le tiers du bas reste sans détail important (le nom de la carte y est écrit, sur un voile sombre). Le coin en haut à droite reste calme (bannière de rareté).",
+    "Bâtiment": "Paysage 3:2, recadré en 5:4 sur la carte et en plaque sur le plateau : le lieu au centre. Le cadrage varie d'une carte à l'autre (voir « Pour cette carte ») : un détail tout proche (porte, salle, habitants, créature), ou au contraire le lieu entier vu de très loin dans un paysage immense ; dans tous les cas, le lieu reste au centre de l'image et reconnaissable. Le tiers du bas reste sans détail important (le nom de la carte y est écrit, sur un voile sombre). Le coin en haut à droite reste calme (bannière de rareté).",
+    "Empereur": "Paysage 3:2, recadré en 4:3 sur la carte et en écu sur le plateau : la figure en majesté au centre, les attributs de son pouvoir bien visibles. Le cadrage varie d'une carte à l'autre (voir « Pour cette carte ») : du très gros plan sur un détail au plan vu de très loin où le sujet n'est qu'une silhouette dans un paysage immense ; dans tous les cas, le sujet reste au centre de l'image et reconnaissable. Le tiers du bas reste sans détail important (le nom de la carte y est écrit, sur un voile sombre). Le coin en haut à droite reste calme (bannière de rareté).",
     "Jeton": "Paysage 3:2, recadré comme un pion : en 4:3 sur sa carte et en rond au centre pour le pion du plateau. Le sujet seul, au centre, la tête ou le corps dans le tiers du haut, vu un peu de dessus, sur un fond sombre uni jusqu'aux bords. Ne dessiner ni cercle, ni cadre, ni bordure de parchemin : l'image remplit tout le cadre. Le tiers du bas reste dans l'ombre, sans détail important (le nom du jeton y est écrit)."
   },
   "couleurs": {
@@ -45,7 +45,7 @@
     "Zal'Dry": "Grands et décharnés, les Zal Dry ont une peau blafarde, couleur d'os, tendue sur un crâne lisse et sans yeux, parfois prolongé de cornes ou d'une crête. Seule une bouche fendue, garnie de dents acérées, anime leur visage. Ils se drapent de longues robes noires effilochées, souvent à col haut, d'où sortent des mains griffues tachées de rouge."
   },
   "variations": {
-    "_note": "Pour que les cartes ne se ressemblent pas : chaque carte reçoit un rendu, des tons, une lumière et un cadrage de ces listes, toujours les mêmes pour une carte (tirés de son id). Ajoutés par Claude le 18/12/2026 à la demande de Julian (lumière et cadrage, puis rendu et tons le soir même : « varier les tons, les degrés de réalisme, la lumière »).",
+    "_note": "Pour que les cartes ne se ressemblent pas : chaque carte reçoit un rendu, des tons, une lumière et un cadrage de ces listes, toujours les mêmes pour une carte (tirés de son id ; un jeton n'a pas de cadrage tiré). Ajoutés par Claude le 18/12/2026 à la demande de Julian (lumière et cadrage, puis rendu et tons le soir même : « varier les tons, les degrés de réalisme, la lumière » ; puis des cadrages du très gros plan au plan vu d'extrêmement loin et plus de palettes : « des plans rapprochés ou au contraire des plans vus d'extrêmement loin »).",
     "rendus": [
       "peinture à l'huile réaliste, matière riche et détails fins, comme un tableau de maître",
       "peinture numérique semi-réaliste, formes nettes et contrastes francs",
@@ -63,7 +63,16 @@
       "riches et saturés de la nuit : émeraude, pourpre, or",
       "de cendre et d'acier, éclairés de blancs éclatants",
       "de crépuscule : rose, mauve et or sur un fond sombre",
-      "verts et jaunes acides, lumière malade"
+      "verts et jaunes acides, lumière malade",
+      "bleus glacés et blancs de givre, avec une touche de rouge sang",
+      "turquoise et cuivre, reflets de vieux bronze",
+      "rouges profonds et noirs laqués, éclats d'or",
+      "violets électriques et magenta sur un noir bleuté",
+      "ocres de désert, terre de Sienne et ciel indigo",
+      "vert sapin, brun de mousse et lumière dorée de sous-bois",
+      "jade et ivoire, ombres d'encre bleue",
+      "orangés de feu contre un bleu de nuit profond",
+      "nacrés : opale, lavande et argent, ombres prune"
     ],
     "lumieres": [
       "lumière froide de lune, venue d'en haut sur un côté",
@@ -77,12 +86,16 @@
       "lueurs pâles de feux follets qui flottent autour du sujet"
     ],
     "cadrages": [
+      "très gros plan : un détail du sujet (visage, œil, main, arme, gueule) emplit tout le cadre, le reste se devine",
+      "gros plan serré : le sujet vu de tout près (la tête et les épaules pour un personnage), coupé par les bords",
+      "plan rapproché, le sujet emplit le cadre",
       "vue de face, le sujet bien droit, frontal",
       "vue de trois quarts, le sujet saisi en mouvement",
-      "légère contre-plongée qui le grandit",
-      "légère plongée, vu d'un peu au-dessus",
-      "plan rapproché, le sujet emplit le cadre",
-      "plan un peu plus large, le sujet dans son décor, toujours lisible au centre"
+      "forte contre-plongée, vu d'en bas, monumental et écrasant",
+      "forte plongée, vu d'en haut comme par un oiseau",
+      "plan large, le sujet dans son décor, toujours lisible au centre",
+      "plan très large vu de très loin : le sujet n'est qu'une silhouette nette et reconnaissable au centre d'un paysage immense (ciel, montagnes, plaine, ruines, armée)",
+      "plan d'ensemble épique vu de très haut et de très loin : le lieu ou la bataille entière, le sujet repérable au centre par sa lumière ou sa couleur"
     ]
   }
 }

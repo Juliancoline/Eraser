@@ -60,6 +60,13 @@ describe('Illustrations des cartes', () => {
     expect(variationDe({ ...carte }, consignes)).toEqual(a);
     expect(promptComplet(carte, consignes)).toContain(`Pour cette carte (sauf si la description dit autre chose) : rendu : ${a.rendu} ; tons : ${a.tons} ; lumière : ${a.lumiere} ; cadrage : ${a.cadrage}.`);
     expect(variationDe({ ...carte, id: undefined }, consignes)).toEqual({});
+    // Un jeton n'a pas de cadrage tiré (il devient un pion du plateau, seul au centre) ; le reste, si.
+    const jeton = variationDe({ ...carte, _jeton: true }, consignes);
+    expect(jeton.cadrage).toBeUndefined();
+    expect(jeton.rendu).toBe(a.rendu);
+    // Des cadrages du très gros plan au plan vu de très loin.
+    expect(v.cadrages.some((c) => c.startsWith('très gros plan'))).toBe(true);
+    expect(v.cadrages.some((c) => c.includes('de très loin'))).toBe(true);
     // Sur toutes les cartes, chaque lumière et chaque cadrage servent.
     const ids = Array.from({ length: 300 }, (_, i) => `carte-${i}`);
     for (const [cle, champ] of [['rendus', 'rendu'], ['tons', 'tons'], ['lumieres', 'lumiere'], ['cadrages', 'cadrage']] as const) {
