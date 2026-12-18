@@ -74,8 +74,8 @@ function aGenerer(): Carte[] {
 
 // ---------------------------------------------------------------- génération
 
-/** Taille demandée à l'API : paysage 3:2 pour un pion, un bâtiment ou un Empereur, carré pour un sort ou un jeton. */
-const tailleDe = (c: Carte) => (['Sort', 'Jeton'].includes(natureImage(c)) ? '1024x1024' : '1536x1024');
+/** Taille demandée à l'API : paysage 3:2 pour un pion, un jeton, un bâtiment ou un Empereur, carré pour un sort. */
+const tailleDe = (c: Carte) => (natureImage(c) === 'Sort' ? '1024x1024' : '1536x1024');
 const empreinte = (texte: string | Buffer) => createHash('sha256').update(texte).digest('hex').slice(0, 10);
 
 async function generer(c: Carte, prompt: string): Promise<Buffer> {

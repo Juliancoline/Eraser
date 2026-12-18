@@ -316,7 +316,7 @@ export function actionsLoupeDeck(id: string | undefined): string {
 /** Quêtes dont toutes les cartes sont dans ce deck. */
 const quetesDuDeck = (l: Pick<ListeDeck, 'cartes'>): ModeleQuete[] => [...QUETES.values()].filter((q) => q.cartes.every((c) => (l.cartes[c.modele] ?? 0) > 0));
 
-/** Le jeton de l'Empereur d'un deck (couronne d'or), et son nom et ses statistiques. */
+/** Le jeton de l'Empereur d'un deck (écu à l'illustration de sa carte), et son nom et ses statistiques. */
 function empereurDuDeck(l: Pick<ListeDeck, 'empereur'>, action?: string): string {
   const m = l.empereur ? MODELES.get(l.empereur) : undefined;
   const contenu = m

@@ -8,8 +8,8 @@
  *   noire vers le haut pour le joueur du haut (la blanche plus fine : 7 % contre 10 %) ;
  * - bâtiment : une plaque plus large que haute (0,68), de la forme de sa niche, trois losanges de niveau sur le bord
  *   du côté de l'adversaire, les PV à droite ;
- * - Empereur : un écu à la couronne d'or, au trait d'or, peint aux couleurs de sa divinité ; son propriétaire seul y
- *   voit une étoile (le vrai) ou un masque (le leurre).
+ * - Empereur : un écu au trait d'or, peint de l'illustration de sa carte (sans couronne depuis le 18/12/2026, demande
+ *   de Julian) ; son propriétaire seul y voit une étoile (le vrai) ou un masque (le leurre).
  *
  * Tous sont des `<svg>` de 100 unités de large ; les pastilles et la tranche débordent de la boîte (overflow visible).
  */
@@ -126,14 +126,6 @@ function ecu(a: number, dy = 0): string {
   return [p(0, 0), p(100, 0), p(100, 48), p(93, 70), p(76, 87), p(50, 100), p(24, 87), p(7, 70), p(0, 48)].join(' ');
 }
 
-const COURONNE = 'M-17 10 L-19 -12 L-8.5 -2 L0 -16 L8.5 -2 L19 -12 L17 10 Q0 14 -17 10Z';
-function couronne(cx: number, cy: number, largeur: number): string {
-  const k = x2(largeur / 46), or = METAUX.or.stops;
-  return `<g transform="translate(${cx} ${cy}) scale(${k})"><g stroke="${NOIR_FUMEE}" stroke-width="3.4" stroke-linejoin="round" fill="${NOIR_FUMEE}"><path d="${COURONNE}"/><circle cx="0" cy="-16.5" r="2.6"/><circle cx="-19" cy="-12.5" r="2.2"/><circle cx="19" cy="-12.5" r="2.2"/></g>`
-    + `<g fill="url(#ap-g-or)" stroke="${ENCRE_NUIT}" stroke-width="1.6" stroke-linejoin="round"><path d="${COURONNE}"/><circle cx="0" cy="-16.5" r="2.6" stroke-width="1"/><circle cx="-19" cy="-12.5" r="2.2" stroke-width="1"/><circle cx="19" cy="-12.5" r="2.2" stroke-width="1"/></g>`
-    + `<rect x="-15" y="3" width="30" height="3.5" fill="${or[3]}" opacity=".7"/></g>`;
-}
-
 /** Marque du propriétaire, en bas de l'écu : étoile d'or (le vrai) ou masque (le leurre). */
 function marque(cx: number, cy: number, r: number, genre: 'vrai' | 'leurre'): string {
   const k = x2(r / 12), or = METAUX.or.stops;
@@ -160,14 +152,16 @@ export interface OptionsEmpereur {
   illustration?: string;
 }
 
-/** Un Empereur : l'écu peint aux couleurs de sa divinité, la couronne d'or, le trait d'or, la tranche de son joueur. */
+/**
+ * Un Empereur : l'écu peint aux couleurs de sa divinité (l'illustration de sa carte), le trait d'or, la tranche de son
+ * joueur. Sans couronne depuis le 18/12/2026 (demande de Julian : elle cachait l'illustration).
+ */
 export function jetonEmpereur(o: OptionsEmpereur): string {
   preparer();
   const decoupe = 'jt-decoupe-ecu';
   const defs = definir(decoupe, () => `<clipPath id="${decoupe}"><polygon points="${ecu(6)}"/></clipPath>`);
   const tranche = o.cote === 'bas' ? `<polygon class="tranche" points="${ecu(2, 7)}" fill="${PAPIER}"/>` : `<polygon class="tranche" points="${ecu(2, -10)}" fill="#000"/>`;
   let s = `${defs}${tranche}<polygon points="${ecu(2)}" fill="${trait('or')}"/>${image([o.famille], 'or', decoupe, [111, 17, 139], [6, 6, 88], o.illustration)}`;
-  s += couronne(50, 42, 60);
   if (o.marque) s += marque(50, 76, 11, o.marque);
   if (o.atk !== null) s += pastille(7, 50, 12, o.atk, o.couleurAtk ?? CREME_NUIT);
   if (o.pv !== null) s += pastille(93, 50, 12, o.pv, o.couleurPv ?? ROSE_PV);
