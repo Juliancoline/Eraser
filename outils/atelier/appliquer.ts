@@ -347,7 +347,7 @@ function ecrireImages(brut: unknown): void {
   const manquants = [...typesRefuses, ['style', consignes.style], ['a_eviter', consignes.a_eviter], ...Object.entries(consignes.formats).map(([k, v]) => [`formats.${k}`, v]), ...Object.entries(consignes.couleurs).map(([k, v]) => [`couleurs.${k}`, v])]
     .filter(([, v]) => !v || v.length > 3000).map(([k]) => k);
   if (manquants.length) { console.log(`Style des images refusé (texte vide ou trop long) : ${manquants.join(', ')}`); process.exitCode = 1; return; }
-  // Les variations (lumières, cadrages) ne se règlent pas encore dans l'onglet : celles du jeu sont gardées.
+  // Les variations (rendus, tons, lumières, cadrages) ne se règlent pas encore dans l'onglet : celles du jeu sont gardées.
   writeFileSync(chemin, `${JSON.stringify({ _note: ancien._note, ...consignes, ...(ancien.variations ? { variations: ancien.variations } : {}) }, null, 2)}\n`);
   if (texte(d.note)) console.log(`Note de Julian : ${texte(d.note)}`);
   if (modifie) reportees['paquets/style-images'] = modifie;

@@ -44,22 +44,28 @@ describe('Illustrations des cartes', () => {
     expect(natureImage({ ...carte, _empereur: true })).toBe('Empereur');
   });
 
-  it('chaque carte reçoit une lumière et un cadrage des listes, toujours les mêmes pour son id', async () => {
+  it('chaque carte reçoit un rendu, des tons, une lumière et un cadrage des listes, toujours les mêmes pour son id', async () => {
     const { promptComplet, variationDe } = await import('../outils/atelier/prompt-image.ts');
     const v = consignes.variations!;
     expect(v.lumieres.length).toBeGreaterThan(3);
     expect(v.cadrages.length).toBeGreaterThan(3);
+    expect(v.rendus!.length).toBeGreaterThan(3);
+    expect(v.tons!.length).toBeGreaterThan(3);
     const carte = { id: 'khim-tay-toile', nom: 'Toile', deck: 'Khim Tay', rarete: 'Commun', categorie: 'Sort', types: [], description_image: 'Une toile.' };
     const a = variationDe(carte, consignes);
     expect(v.lumieres).toContain(a.lumiere);
     expect(v.cadrages).toContain(a.cadrage);
+    expect(v.rendus).toContain(a.rendu);
+    expect(v.tons).toContain(a.tons);
     expect(variationDe({ ...carte }, consignes)).toEqual(a);
-    expect(promptComplet(carte, consignes)).toContain(`Pour cette carte : lumière : ${a.lumiere} ; cadrage : ${a.cadrage}`);
+    expect(promptComplet(carte, consignes)).toContain(`Pour cette carte (sauf si la description dit autre chose) : rendu : ${a.rendu} ; tons : ${a.tons} ; lumière : ${a.lumiere} ; cadrage : ${a.cadrage}.`);
     expect(variationDe({ ...carte, id: undefined }, consignes)).toEqual({});
     // Sur toutes les cartes, chaque lumière et chaque cadrage servent.
     const ids = Array.from({ length: 300 }, (_, i) => `carte-${i}`);
-    const vues = new Set(ids.map((id) => variationDe({ ...carte, id }, consignes).lumiere));
-    expect(vues.size).toBe(v.lumieres.length);
+    for (const [cle, champ] of [['rendus', 'rendu'], ['tons', 'tons'], ['lumieres', 'lumiere'], ['cadrages', 'cadrage']] as const) {
+      const vues = new Set(ids.map((id) => variationDe({ ...carte, id }, consignes)[champ]));
+      expect(vues.size, cle).toBe(v[cle]!.length);
+    }
   });
 
   it('chaque image du manifeste est dans public/illustrations, et une carte sans image n\'a pas d\'adresse', async () => {

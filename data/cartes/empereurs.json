@@ -13,7 +13,7 @@
     "deplacement": "1 H V D",
     "portee": "1 H V D",
     "effet": "Passif : à la mort de votre Faux-Empereur, votre vrai Empereur gagne +5 ATK, +5 PV, +1 déplacement et +1 portée.",
-    "description_image": "Deonna, déesse au visage partagé en deux : une moitié calme et lisse, l'autre fendue de craquelures d'où suinte une lueur rouge. Elle tient une balance de bronze dont un plateau reste immobile et l'autre brûle. Derrière elle, une seconde silhouette couronnée se dissout en cendres et sa force passe en elle. Ciel d'orage brun, éclats rouges autour de sa couronne.",
+    "description_image": "Deonna plane entre ciel étoilé et mer de nuages. Sa silhouette est longiligne, enveloppée d'une cape à capuche bleu nuit dont les pans s'étirent comme des tentacules. Au-dessus de sa tête sans visage tourne une figure géométrique de cercles et de lignes lumineuses. Une lueur dorée palpite dans sa poitrine, et il tient un long bâton terminé par une fourche.",
     "types": [
       "Empereur"
     ],
@@ -37,7 +37,7 @@
     "deplacement": "3 H V D",
     "portee": "1 H V",
     "effet": "Passif : Vol.\nPassif : vos pions Araignée ont Rapide.",
-    "description_image": "Dirakäs, reine titanesque des araignées, immense et terrifiante : une vague forme royale faite de chitine noire luisante, sans visage humain, la tête réduite à une couronne de pointes de chitine hérissées où brillent huit yeux d'argent. De longues pattes chitineuses se déploient autour d'elle comme un trône vivant, et un voile de soie noire tombe de ses épaules. Elle flotte suspendue à des fils tendus dans le vide, tandis que des araignées noires filent à toute allure sur la toile autour d'elle. Grotte immense, lueur argentée qui perle sur les fils.",
+    "description_image": "Dirakäs, araignée titanesque, immense et terrifiante :.des araignées noires filent à toute allure sur la toile autour d'elle. Grotte immense, lueur argentée qui perle sur les fils. À ses pieds, de minuscules guerriers paraissent dérisoires.",
     "types": [
       "Empereur",
       "Titan",
@@ -63,7 +63,7 @@
     "deplacement": 0,
     "portee": 0,
     "effet": "Passif : Ancré.\nPassif : ne peut ni attaquer ni se déplacer.\nPassif : vous n'avez pas de Faux-Empereur.\nPassif : au tour 15, se réveille et se transforme en Eraserias - Destructeur de planète.",
-    "description_image": "Eraserias, dragon primordial endormi au centre de la terre, lové en cercle immense dans une caverne de roche en fusion. Écailles de pierre pâle veinée d'or, paupières closes. Entre ses griffes repliées, il couve un monde naissant, minuscule sphère verte et lumineuse. Mousse et racines poussent sur son corps immobile. Lueur d'or chaud qui monte du magma.",
+    "description_image": "Erasesias est un colosse draconique couleur terre, enroulé au-dessus d'un portail de temple antique. Il baisse vers le sol une tête immense, allongée et striée, sans yeux visibles, terminée par une gueule plissée. Des membranes épineuses se déploient sur son dos, et sa longue queue écailleuse s'enroule autour de l'édifice. À ses pieds, de minuscules guerriers paraissent dérisoires.",
     "types": [
       "Empereur",
       "Noc'Sautra",
@@ -89,7 +89,7 @@
     "deplacement": "1 H V D",
     "portee": "1 H V D",
     "effet": "Actif : se soigne de 1 PV.",
-    "description_image": "Filitus, dieu de la vie sans âge, robe de mousse et de fils d'or pâle, couronné de feuilles vivantes, tient un bâton de bois blanc d'où sortent de jeunes pousses. Une lumière verte coule de sa main posée sur sa poitrine et referme une fêlure de sa peau. Sanctuaire de pierre claire envahi de fleurs. Halo doré, pétales en suspension.",
+    "description_image": "Filitus trône dans l'ombre d'une foret. C'est une silhouette noire et voilée, couronnée de ramures tordues comme des branches mortes, aux yeux luisants. Une lueur verte brille sur sa poitrine. Ses mains reposent sur une longue épée plantée devant lui, dont la lame irradie une lumière verte glacée.",
     "types": [
       "Empereur",
       "Dieu"
@@ -114,7 +114,7 @@
     "deplacement": "1 H V D",
     "portee": "1 H V D",
     "effet": "Passif : Rapide.\nPassif : les cases où cet Empereur entre deviennent infectées.",
-    "description_image": "Hastur, dieu décharné couronné d'épines d'os, chair marbrée de taches de peste, robe rouille en lambeaux qui traîne au sol. Il marche à grands pas rapides, et chaque pas laisse sur les dalles une tache rouge brun qui s'étend comme une moisissure. Un essaim de mouches tourne autour de lui. Champs morts sous un ciel ocre, lueur rouge sourde sous ses pieds.",
+    "description_image": "Hastur se dresse devant des monolithes sombres, sous un ciel rouge sang où luit un croissant pâle. Ce colosse sans visage, aux petites cornes recourbées, est drapé de haillons jaunâtres et de longues mèches filandreuses. De son corps naissent des bras multiples et des tentacules qui se déploient comme des racines. L'une de ses mains tient un bâton recourbé.",
     "types": [
       "Empereur",
       "Dieu",
@@ -140,7 +140,7 @@
     "deplacement": "1 H V D",
     "portee": "1 H V D",
     "effet": "Passif : chaque fois que cet Empereur subit des dégâts, piochez 1 carte.",
-    "description_image": "Héra, déesse d'une beauté inquiétante, sourire extatique et yeux mi-clos, couronnée de roses noires aux épines rouges. Sa peau parfaite est marbrée de taches de peste et ouverte de plaies fraîches qu'elle caresse avec délice. Dans sa main, une coupe d'où montent des volutes pourpres. Temple tendu de voiles brun sang, lumière rouge qui éclaire son visage par en dessous.",
+    "description_image": "Hera est un colosse pâle assis parmi des rochers flottants, entouré de minuscules pèlerins à ses pieds. Sa tête se ramifie comme un arbre aux veines rouges, couronné d'un feuillage rose et nuageux. Sa cage thoracique est ouverte et rougeoyante. Ses branches portent des chaînes écarlates où pendent des poids, comme les plateaux d'une balance.",
     "types": [
       "Empereur",
       "Dieu",
@@ -166,7 +166,7 @@
     "deplacement": "1 H V",
     "portee": "3 H V D",
     "effet": "Passif : Voyance.\nPassif : si votre deck est vide, a +5 ATK et +5 déplacement.",
-    "description_image": "Khim Tay, dieu de la vie et de la mort, au visage partagé : une moitié jeune et vivante, l'autre un crâne d'os pâle. Ses yeux violets fixent un point très lointain, comme s'il voyait déjà ce qui vient. Longue robe noire brodée d'argent ; d'une main une lanterne où dansent des âmes, de l'autre une branche en fleur. Nuit violette, reflets d'argent froid sur l'os.",
+    "description_image": "Khim Tay flotte au-dessus des nuées. C'est une silhouette immense et décharnée, au crâne pâle couronné de deux longues cornes et nimbé d'un halo de lumière. Son corps d'os se fond dans des voiles cendrés qui ondulent comme de la fumée. En son sein brûle un cœur écarlate d'où jaillissent des flammes violette. Ses mains osseuses tiennent une longue épée pointée vers la terre.",
     "types": [
       "Empereur",
       "Dieu",
@@ -192,7 +192,7 @@
     "deplacement": "1 H V D",
     "portee": "1 H V D",
     "effet": "Actif : gagnez 1 faveur Filitus.",
-    "description_image": "Mazmur, dieu à la double nature : une moitié du corps en robe claire de prêtre, l'autre en armure de guerre gravée. Il tient un rameau d'olivier d'une main et une épée au fourreau de l'autre. Au-dessus de sa paume s'élève une petite flamme verte et or, une faveur offerte. Remparts de pierre claire derrière lui, lumière de fin d'après-midi.",
+    "description_image": "Mazmur se tient au sommet d'un rocher battu par la brume, sous un ciel d'orage où flotte une lune cuivrée. Sa tête porte deux visages dos à dos : l'un est pâle et serein, avec une chevelure dorée qui ondule comme des tentacules, l'autre est sombre et bleuté. Un disque doré l'auréole. Ses épaules sont couvertes d'une armure d'or ciselée, et sa longue robe blanche se dissout en volutes de fumée.",
     "types": [
       "Empereur",
       "Dieu"
@@ -293,7 +293,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V D",
     "effet": "Passif : Rapide, Vol, Bouclier.",
-    "description_image": "Zemo, dieu agile et léger suspendu dans les airs, la bouche à moitié cousue de fil de laiton. Il souffle dans un cor de cuivre torsadé d'où sortent des ondes sonores visibles qui forment une bulle protectrice autour de lui. Sa cape sarcelle flotte au vent de sa vitesse. Ciel nocturne au-dessus d'une baie, notes de lumière cuivrée éparpillées.",
+    "description_image": "Zemo flotte au-dessus de pics noirs et acérés, dans une brume dorée. Sa silhouette élancée, d'un gris d'ardoise liseré d'or, porte une tête effilée couronnée d'un anneau doré d'où s'échappe une fumée claire. Il tient une longue trompe d'or pointée vers la terre. Derrière lui se courbe une grande aile sombre en forme de croissant.",
     "types": [
       "Empereur",
       "Dieu"
@@ -318,7 +318,7 @@
     "deplacement": "1 H V D",
     "portee": "1 H V D",
     "effet": "Actif : gagnez 1 faveur au choix.",
-    "description_image": "L'inconnue, femme mystérieuse au visage entièrement caché par un voile d'étain sans traits, robe de cuir sombre et d'acier ciselé. Au-dessus de sa paume tendue tournent quatre petites sphères, violette, rouge, verte et bleu sarcelle. Elle se tient au seuil d'une porte ouverte sur l'obscurité. Lumière grise ; seules les sphères colorent le voile.",
+    "description_image": "L'Inconnue est enveloppée d'une longue robe sombre, et sous son capuchon il n'y a pas de visage, seulement une lumière chaude et dorée. Un mince halo bleu flotte au-dessus de sa tête.",
     "types": [
       "Dieu"
     ],
@@ -341,7 +341,7 @@
     "deplacement": "1 H V D",
     "portee": "1 H V D",
     "effet": "Passif : vos pions Humain, Hesh'Lir et Nash Mur ont +1 ATK et +1 PV.",
-    "description_image": "Rakrygma, souverain couronné d'étain, en manteau de cuir et d'acier. Son bras droit, puissant, se lève pour commander ; son bras gauche, flétri, pend enchaîné à son trône. Derrière lui se redressent à son geste des soldats humains et des guerriers Nash Mur aux carapaces luisantes et aux colliers de dents. Salle de guerre aux bannières usées, lumière d'acier venue d'en haut.",
+    "description_image": "Rakrygma se dresse parmi des ruines, devant un immense soleil pâle. Son corps gris est lisse et son visage n'a pas de traits. Ses mains sont jointes sur la poitrine, et de l'or fondu ruisselle de sa peau. Trois couronnes dorées flottent autour de sa tête et fondent goutte à goutte. Sa longue robe noire se perd dans l'ombre à ses pieds.",
     "types": [
       "Dieu"
     ],

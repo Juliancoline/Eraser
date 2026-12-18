@@ -1,12 +1,12 @@
 {
-  "_note": "Consignes communes aux images des cartes (proposition de Claude du 17/12/2026, à régler par Julian). Le prompt d'une carte = ce style, puis le format de sa nature, les couleurs de sa divinité, la description de ses types (champ types : un texte par type de pion, peuple ou nature ; les archétypes peuvent en avoir un aussi), puis sa « description de l'image » (champ description_image de data/cartes/*.json, écrit dans l'atelier). Formats revus le 18/12/2026 pour la carte de la charte de décembre 2026 (accord de Julian). Les images sont générées par outils/illustrations.ts (data/illustrations.json).",
-  "style": "Illustration de carte à jouer, univers de dark fantasy médiévale. Peinture numérique à l'aspect d'une gravure à l'encre rehaussée d'aquarelle sur parchemin vieilli : traits d'encre sépia, hachures, lavis sourds, grain du papier visible. Lumière dramatique en clair-obscur, palette retenue, la couleur de la divinité de la carte en accent (lumière, magie, étoffes, reflets) plutôt qu'en fond uniforme : le décor garde ses propres teintes, pour que les cartes d'une même divinité ne se ressemblent pas toutes. Ambiance grave, mystique, usée. Un sujet principal net et lisible même en petit, silhouette claire, fond simple et atmosphérique. Les cartes peuvent être gore ni nécessaire.",
-  "a_eviter": "Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune signature, aucun cadre ni bordure. Pas de style dessin animé, ni de rendu photographique, ni de 3D lisse.",
+  "_note": "Consignes communes aux images des cartes (proposition de Claude du 17/12/2026, à régler par Julian). Le prompt d'une carte = ce style, puis le format de sa nature, les couleurs de sa divinité, la description de ses types (champ types : un texte par type de pion, peuple ou nature ; les archétypes peuvent en avoir un aussi), puis sa « description de l'image » (champ description_image de data/cartes/*.json, écrit dans l'atelier). Style revu le 18/12/2026 au soir (demande de Julian : plus de teinte ni de grain communs, des tons, des rendus et des lumières variés). Formats revus le 18/12/2026 pour la carte de la charte de décembre 2026 (accord de Julian). Les images sont générées par outils/illustrations.ts (data/illustrations.json).",
+  "style": "Illustration de carte à jouer à collectionner, univers de dark fantasy médiévale. Peinture riche et soignée, à la matière nette : pas de grain de papier, pas d'aspect de vieux parchemin, de gravure ou de lavis délavé. L'ambiance est sombre, mais l'image est contrastée et vivante : des noirs profonds et des lumières franches, des couleurs qui existent, de la profondeur entre le premier plan et le fond. Chaque carte a son propre rendu, ses propres tons et sa propre lumière (donnés plus bas, « Pour cette carte ») : deux cartes d'une même divinité ne doivent pas se ressembler. La couleur de la divinité apparaît en accent (lumière, magie, étoffes, reflets), jamais comme un filtre posé sur toute l'image. Un sujet principal net et lisible même en petit, silhouette claire. Les cartes peuvent être gore si nécessaire.",
+  "a_eviter": "Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune signature, aucun cadre ni bordure. Pas de style dessin animé, ni de rendu photographique, ni de 3D lisse. Pas de grain de papier, de teinte sépia ni de filtre de couleur uniforme sur toute l'image ; pas d'image terne, grise ou délavée.",
   "formats": {
-    "Pion": "Paysage 3:2, recadré en 4:3 sur la carte et en rond au centre pour le pion du plateau : le personnage ou la créature cadré à mi-corps ou en pied, au centre, la tête dans le tiers du haut, l'arrière-plan qui suggère son lieu. Fond sombre qui se fond dans le noir sur les bords. Le tiers du bas reste dans l'ombre, sans détail important (le nom de la carte y est écrit). Le coin en haut à droite reste calme (bannière de rareté).",
-    "Sort": "Carré, recadré un peu plus haut que large sur la carte : le sujet au centre, rien d'important sur les bords gauche et droit. Fond sombre qui se fond dans le noir sur les bords. Le tiers du bas reste dans l'ombre, sans détail important (le nom de la carte y est écrit). Le coin en haut à droite reste calme (bannière de rareté).",
-    "Bâtiment": "Paysage 3:2, recadré en 5:4 sur la carte et en plaque sur le plateau : le lieu vu de face ou de trois quarts, en plan large, au centre. Fond sombre qui se fond dans le noir sur les bords. Le tiers du bas reste dans l'ombre, sans détail important (le nom de la carte y est écrit). Le coin en haut à droite reste calme (bannière de rareté).",
-    "Empereur": "Paysage 3:2, recadré en 4:3 sur la carte et en écu sur le plateau : portrait en majesté à mi-corps, le visage au centre de l'image, regard vers le spectateur, attributs de son pouvoir bien visibles. Fond sombre qui se fond dans le noir sur les bords. Le tiers du bas reste dans l'ombre, sans détail important (le nom de la carte y est écrit). Le coin en haut à droite reste calme (bannière de rareté).",
+    "Pion": "Paysage 3:2, recadré en 4:3 sur la carte et en rond au centre pour le pion du plateau : le personnage ou la créature cadré à mi-corps ou en pied, au centre, la tête dans le tiers du haut, l'arrière-plan qui suggère son lieu. Le tiers du bas reste sans détail important (le nom de la carte y est écrit, sur un voile sombre). Le coin en haut à droite reste calme (bannière de rareté).",
+    "Sort": "Carré, recadré un peu plus haut que large sur la carte : le sujet au centre, rien d'important sur les bords gauche et droit. Le tiers du bas reste sans détail important (le nom de la carte y est écrit, sur un voile sombre). Le coin en haut à droite reste calme (bannière de rareté).",
+    "Bâtiment": "Paysage 3:2, recadré en 5:4 sur la carte et en plaque sur le plateau : le lieu au centre, vu de face ou de trois quarts ; un détail proche (porte, salle, habitants, créature) plutôt qu'un château lointain. Le tiers du bas reste sans détail important (le nom de la carte y est écrit, sur un voile sombre). Le coin en haut à droite reste calme (bannière de rareté).",
+    "Empereur": "Paysage 3:2, recadré en 4:3 sur la carte et en écu sur le plateau : la figure en majesté, à mi-corps ou en entier selon sa taille, la tête au centre de l'image et dans le tiers du haut, les attributs de son pouvoir bien visibles. Le tiers du bas reste sans détail important (le nom de la carte y est écrit, sur un voile sombre). Le coin en haut à droite reste calme (bannière de rareté).",
     "Jeton": "Paysage 3:2, recadré comme un pion : en 4:3 sur sa carte et en rond au centre pour le pion du plateau. Le sujet seul, au centre, la tête ou le corps dans le tiers du haut, vu un peu de dessus, sur un fond sombre uni jusqu'aux bords. Ne dessiner ni cercle, ni cadre, ni bordure de parchemin : l'image remplit tout le cadre. Le tiers du bas reste dans l'ombre, sans détail important (le nom du jeton y est écrit)."
   },
   "couleurs": {
@@ -45,13 +45,32 @@
     "Zal'Dry": "Grands et décharnés, les Zal Dry ont une peau blafarde, couleur d'os, tendue sur un crâne lisse et sans yeux, parfois prolongé de cornes ou d'une crête. Seule une bouche fendue, garnie de dents acérées, anime leur visage. Ils se drapent de longues robes noires effilochées, souvent à col haut, d'où sortent des mains griffues tachées de rouge."
   },
   "variations": {
-    "_note": "Pour que les cartes ne se ressemblent pas : chaque carte reçoit une lumière et un cadrage de ces listes, toujours les mêmes pour une carte (tirés de son id). Ajoutés par Claude le 18/12/2026 à la demande de Julian.",
+    "_note": "Pour que les cartes ne se ressemblent pas : chaque carte reçoit un rendu, des tons, une lumière et un cadrage de ces listes, toujours les mêmes pour une carte (tirés de son id). Ajoutés par Claude le 18/12/2026 à la demande de Julian (lumière et cadrage, puis rendu et tons le soir même : « varier les tons, les degrés de réalisme, la lumière »).",
+    "rendus": [
+      "peinture à l'huile réaliste, matière riche et détails fins, comme un tableau de maître",
+      "peinture numérique semi-réaliste, formes nettes et contrastes francs",
+      "illustration stylisée : aplats de couleur, contours marqués, formes simplifiées et graphiques",
+      "peinture expressive à larges coups de pinceau visibles, contours qui se perdent dans l'ombre",
+      "rendu cinématographique : profondeur de champ, lumière volumétrique, détails précis",
+      "gouache dense aux couleurs franches, volumes sculptés par la lumière",
+      "peinture symboliste presque onirique, couleurs irréelles et formes élégantes"
+    ],
+    "tons": [
+      "froids, bleus de nuit et violets, avec un seul accent chaud",
+      "chauds, ambres, ocres et rouges brûlés",
+      "complémentaires : ombres bleu-vert, lumières orangées",
+      "presque monochrome sombre, d'où éclate une seule couleur vive",
+      "riches et saturés de la nuit : émeraude, pourpre, or",
+      "de cendre et d'acier, éclairés de blancs éclatants",
+      "de crépuscule : rose, mauve et or sur un fond sombre",
+      "verts et jaunes acides, lumière malade"
+    ],
     "lumieres": [
       "lumière froide de lune, venue d'en haut sur un côté",
       "lueur chaude de braises ou de torches, venue d'en bas",
       "contre-jour : le sujet en silhouette devant une source de lumière pâle, ses contours éclairés",
       "lumière magique qui émane du sujet lui-même et éclaire son entourage",
-      "aube brumeuse, lumière grise et diffuse, couleurs presque éteintes",
+      "brume épaisse traversée de rais de lumière vive",
       "éclair d'orage qui découpe le sujet d'une lumière blanche et dure",
       "rayon de lumière étroit qui tombe d'une ouverture et isole le sujet dans le noir",
       "crépuscule rougeoyant, ciel ambré bas derrière le sujet",

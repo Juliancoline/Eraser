@@ -1,13 +1,149 @@
 {
   "_note": "Illustrations des cartes, générées par outils/illustrations.ts (gpt-image-2) à partir du prompt complet de l'atelier. Une entrée par image de src/interface/public/illustrations/ : empreinte du fichier (cache des navigateurs), empreinte du prompt (une image dont le prompt change est refaite), modèle, qualité, date. Lu par src/interface/illustrations.ts.",
   "images": {
-    "empereur-dirakas-reine-des-chuchotements-mere-des-araignees": {
-      "fichier": "empereur-dirakas-reine-des-chuchotements-mere-des-araignees.webp",
-      "empreinte": "896d6cbed8",
-      "prompt": "a5fa50cad9",
+    "empereur-deonna-l-equilibre-et-le-chaos": {
+      "fichier": "empereur-deonna-l-equilibre-et-le-chaos.webp",
+      "empreinte": "e783711ae0",
+      "prompt": "1031dca79b",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-18T17:13:47.099Z"
+      "le": "2026-12-18T17:41:55.767Z"
+    },
+    "empereur-dirakas-reine-des-chuchotements-mere-des-araignees": {
+      "fichier": "empereur-dirakas-reine-des-chuchotements-mere-des-araignees.webp",
+      "empreinte": "07641800ed",
+      "prompt": "a36a292cf4",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:42:38.264Z"
+    },
+    "empereur-eraserias-createur-de-monde": {
+      "fichier": "empereur-eraserias-createur-de-monde.webp",
+      "empreinte": "215e2df35e",
+      "prompt": "b00bbad760",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:42:36.025Z"
+    },
+    "empereur-filitus-vie-eternelle": {
+      "fichier": "empereur-filitus-vie-eternelle.webp",
+      "empreinte": "47de9a0083",
+      "prompt": "be5e9664b7",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:42:36.566Z"
+    },
+    "empereur-hastur-la-perpetuation-l-extinction": {
+      "fichier": "empereur-hastur-la-perpetuation-l-extinction.webp",
+      "empreinte": "0648d244c5",
+      "prompt": "a03e6aa10c",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:43:13.393Z"
+    },
+    "empereur-hera": {
+      "fichier": "empereur-hera.webp",
+      "empreinte": "271e427b47",
+      "prompt": "94c8097818",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:43:11.779Z"
+    },
+    "empereur-khim-tay": {
+      "fichier": "empereur-khim-tay.webp",
+      "empreinte": "506fa0f44c",
+      "prompt": "6a23fbd9ac",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:43:13.439Z"
+    },
+    "empereur-l-inconnue": {
+      "fichier": "empereur-l-inconnue.webp",
+      "empreinte": "4800830061",
+      "prompt": "b3f51de640",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:43:44.746Z"
+    },
+    "empereur-mazmur-la-paix-et-la-guerre": {
+      "fichier": "empereur-mazmur-la-paix-et-la-guerre.webp",
+      "empreinte": "4fb58574b0",
+      "prompt": "c39c6ff105",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:43:52.993Z"
+    },
+    "empereur-rakrygma-le-pouvoir-et-l-impuissance": {
+      "fichier": "empereur-rakrygma-le-pouvoir-et-l-impuissance.webp",
+      "empreinte": "4bc84f674e",
+      "prompt": "3138f4e56a",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:43:46.992Z"
+    },
+    "empereur-zemo-le-silence-ou-la-musique": {
+      "fichier": "empereur-zemo-le-silence-ou-la-musique.webp",
+      "empreinte": "99dffc3f53",
+      "prompt": "20179cb800",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:44:16.910Z"
+    },
+    "hera-augure-des-charognes": {
+      "fichier": "hera-augure-des-charognes.webp",
+      "empreinte": "325f348832",
+      "prompt": "b91dfe3387",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:39:51.813Z"
+    },
+    "hera-ba-hal-traitre-zal-dry": {
+      "fichier": "hera-ba-hal-traitre-zal-dry.webp",
+      "empreinte": "00039e67c7",
+      "prompt": "f9e45baa07",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:40:11.620Z"
+    },
+    "hera-cathedrale-d-hera": {
+      "fichier": "hera-cathedrale-d-hera.webp",
+      "empreinte": "eb38e0dcfa",
+      "prompt": "1928d1bd9b",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:37:54.871Z"
+    },
+    "hera-cauchemar": {
+      "fichier": "hera-cauchemar.webp",
+      "empreinte": "93e7d46593",
+      "prompt": "5d3ba8fa60",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:41:28.463Z"
+    },
+    "hera-chapelle-des-goules": {
+      "fichier": "hera-chapelle-des-goules.webp",
+      "empreinte": "cbfb9d0e7d",
+      "prompt": "aabfe66c1a",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:37:25.684Z"
+    },
+    "hera-charnier": {
+      "fichier": "hera-charnier.webp",
+      "empreinte": "6149612441",
+      "prompt": "cfacf92118",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:39:16.974Z"
+    },
+    "hera-chevalier": {
+      "fichier": "hera-chevalier.webp",
+      "empreinte": "890edee055",
+      "prompt": "736943847a",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:38:31.347Z"
     },
     "hera-cuves-de-sang": {
       "fichier": "hera-cuves-de-sang.webp",
@@ -17,6 +153,78 @@
       "qualite": "medium",
       "le": "2026-12-18T17:10:08.611Z"
     },
+    "hera-fosse-aux-cadavres": {
+      "fichier": "hera-fosse-aux-cadavres.webp",
+      "empreinte": "7671cd2ef4",
+      "prompt": "fc562bf294",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:37:24.137Z"
+    },
+    "hera-guerrier": {
+      "fichier": "hera-guerrier.webp",
+      "empreinte": "ba23f0eddc",
+      "prompt": "a11c1cd19a",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:38:06.306Z"
+    },
+    "hera-maree-de-goules": {
+      "fichier": "hera-maree-de-goules.webp",
+      "empreinte": "6c0547c1fe",
+      "prompt": "deb2a092e6",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:38:52.437Z"
+    },
+    "hera-offrande-sanglante": {
+      "fichier": "hera-offrande-sanglante.webp",
+      "empreinte": "3bc14b662b",
+      "prompt": "7ad90109bb",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:39:15.278Z"
+    },
+    "hera-resurrection-impie": {
+      "fichier": "hera-resurrection-impie.webp",
+      "empreinte": "43da0f0444",
+      "prompt": "8866c3278c",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:40:51.987Z"
+    },
+    "hera-rosariel-mere-des-goules": {
+      "fichier": "hera-rosariel-mere-des-goules.webp",
+      "empreinte": "863ce94fa0",
+      "prompt": "aba74470b4",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:41:05.755Z"
+    },
+    "hera-saignee": {
+      "fichier": "hera-saignee.webp",
+      "empreinte": "6e0144d62a",
+      "prompt": "de29f64483",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:39:39.069Z"
+    },
+    "hera-scriptorium-pestifere": {
+      "fichier": "hera-scriptorium-pestifere.webp",
+      "empreinte": "30a361327b",
+      "prompt": "6dc3b48601",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:37:59.795Z"
+    },
+    "hera-zajaex-us": {
+      "fichier": "hera-zajaex-us.webp",
+      "empreinte": "4c4a572cbd",
+      "prompt": "08653da9ff",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:41:21.752Z"
+    },
     "jeton-araignee": {
       "fichier": "jeton-araignee.webp",
       "empreinte": "bdc1c58cbb",
@@ -24,6 +232,14 @@
       "modele": "gpt-image-2",
       "qualite": "medium",
       "le": "2026-12-18T17:13:58.622Z"
+    },
+    "jeton-goule": {
+      "fichier": "jeton-goule.webp",
+      "empreinte": "082e24c404",
+      "prompt": "c56c372274",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:42:01.049Z"
     },
     "jeton-muraille": {
       "fichier": "jeton-muraille.webp",
@@ -59,11 +275,11 @@
     },
     "khim-tay-bibliotheque-interdite": {
       "fichier": "khim-tay-bibliotheque-interdite.webp",
-      "empreinte": "5531511fac",
-      "prompt": "280d345ee7",
+      "empreinte": "d3191bab90",
+      "prompt": "823e2ea428",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-18T17:09:35.447Z"
+      "le": "2026-12-18T17:37:30.502Z"
     },
     "khim-tay-chevalier": {
       "fichier": "khim-tay-chevalier.webp",
@@ -97,6 +313,14 @@
       "qualite": "medium",
       "le": "2026-12-18T17:12:21.831Z"
     },
+    "khim-tay-effacement": {
+      "fichier": "khim-tay-effacement.webp",
+      "empreinte": "b4bfde1d9f",
+      "prompt": "6eb53f8002",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:40:50.114Z"
+    },
     "khim-tay-grand-oubli": {
       "fichier": "khim-tay-grand-oubli.webp",
       "empreinte": "924b5b754c",
@@ -107,11 +331,11 @@
     },
     "khim-tay-guerrier": {
       "fichier": "khim-tay-guerrier.webp",
-      "empreinte": "0b285565c8",
-      "prompt": "2edee7cf1a",
+      "empreinte": "a9d1e41c89",
+      "prompt": "6a35c3c526",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-18T17:10:47.616Z"
+      "le": "2026-12-18T17:38:33.033Z"
     },
     "khim-tay-interdit": {
       "fichier": "khim-tay-interdit.webp",
@@ -145,6 +369,14 @@
       "qualite": "medium",
       "le": "2026-12-18T17:11:14.030Z"
     },
+    "khim-tay-mage-des-cendres": {
+      "fichier": "khim-tay-mage-des-cendres.webp",
+      "empreinte": "57f8a93dde",
+      "prompt": "c9b7f26d53",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:40:27.613Z"
+    },
     "khim-tay-mere-pondeuse": {
       "fichier": "khim-tay-mere-pondeuse.webp",
       "empreinte": "44632b2aad",
@@ -168,6 +400,14 @@
       "modele": "gpt-image-2",
       "qualite": "medium",
       "le": "2026-12-18T17:10:11.635Z"
+    },
+    "khim-tay-oubli": {
+      "fichier": "khim-tay-oubli.webp",
+      "empreinte": "d39966b1c7",
+      "prompt": "f58ebecc3c",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:40:06.007Z"
     },
     "khim-tay-presage": {
       "fichier": "khim-tay-presage.webp",
@@ -200,6 +440,14 @@
       "modele": "gpt-image-2",
       "qualite": "medium",
       "le": "2026-12-18T17:13:27.542Z"
+    },
+    "universelles-marche-aux-armes": {
+      "fichier": "universelles-marche-aux-armes.webp",
+      "empreinte": "49843dcabe",
+      "prompt": "2e9a7dfa22",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:41:37.567Z"
     }
   }
 }
