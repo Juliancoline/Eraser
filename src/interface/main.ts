@@ -1209,7 +1209,7 @@ function rendre(): void {
   const monTour = !v.resultat && session.joueur !== null && (v.decision ? v.decision.joueur : v.joueurActif) === session.joueur;
   const html = `
     <div class="partie${monTour ? ' mon-tour' : ''}${bacPose ? ' pose-bac' : ''}${plateauAgrandi() && !document.documentElement.classList.contains('plateau-3d') ? ' plateau-agrandi' : ''}">
-      <header class="barre-adverse">${rendreJoueur(v, autre(bas))}${rendreQuetesBarre(v)}${rendreEtat(v)}${rendreOutils(v)}</header>
+      <header class="barre-adverse">${rendreJoueur(v, autre(bas))}${rendreQuetesBarre(v)}${deplacementsBarre(v)}${rendreEtat(v)}${rendreOutils(v)}</header>
       <aside class="colonne gauche">${rendreCote(v, bas)}${rendreConsigne(v)}</aside>
       <section class="centre"><div class="cadre-table"><div class="table">${rendreTable(v, ind)}</div></div></section>
       <aside class="colonne droite${journalOuvert ? ' journal-ouvert' : ''}${ongletGauche === 'discussion' && avecDiscussion() ? ' discussion-ouverte' : ''}">${rendreCote(v, autre(bas))}${rendreColonneBas(v)}</aside>
@@ -1383,21 +1383,18 @@ function rendreCote(v: Vue, j: IdJoueur): string {
   const n = r.tailleMain;
   const pleine = v.options.mainPleineDetruite && n >= v.options.tailleMainMax ? ' Main pleine : la prochaine carte qui y arrive sera détruite.' : '';
   // La main se compte pour l'adversaire (la vôtre est en bas de l'écran) : trois dos en éventail et le nombre.
-  const main = camp === 'lui' || session!.joueur === null
-    ? `<span class="main-adverse ${camp}" data-info="${nomCamp(j)} : ${n} carte${n > 1 ? 's' : ''} en main.${pleine}">${Array.from({ length: Math.min(n, 3) }, (_, i) =>
-      `<span class="place-dos" style="--i:${i}">${dosHtml((r.dosMain?.[i] ?? 'neutre') as Famille, { largeur: '100%' })}</span>`).join('')}<b>${n}</b><small>en main</small></span>` : '';
+  // La main de chaque joueur se compte à côté de son cimetière (demande de Julian du 18/12/2026) : trois dos en éventail et le nombre.
+  const dosMain = (i: number) => (camp === 'moi' && session!.joueur !== null ? v.construits.divinites[j] ?? 'neutre' : r.dosMain?.[i] ?? 'neutre') as Famille;
+  const main = `<span class="main-adverse ${camp}" data-info="${nomCamp(j)} : ${n} carte${n > 1 ? 's' : ''} en main.${pleine}">${Array.from({ length: Math.min(n, 3) }, (_, i) =>
+      `<span class="place-dos" style="--i:${i}">${dosHtml(dosMain(i), { largeur: '100%' })}</span>`).join('')}<b>${n}</b><small>en main</small></span>`;
   const nc = r.cimetiere.length;
   const cimetiere = `<button class="cimetiere ${camp}" data-action="liste" data-liste="cimetiere" data-joueur="${j}" ${nc ? '' : 'disabled'} data-info="Cimetière : pions éliminés, sorts joués, bâtiments détruits et cartes défaussées.${nc ? ' Cliquez pour les voir.' : ''}">
       ${iconeDivinite('khim_tay', '#8a7f70', '#15110e', 'icone-crane')}<b>${nc}</b><small>cimetière</small></button>`;
-  // Les déplacements restants, en grand, sur le côté du joueur qui peut agir.
-  const rt = camp === 'moi' && j === v.joueurActif ? restant(v) : null;
-  const deplacements = rt && rt.pioche !== 'a_faire' ? rendreDeplacements(v, rt) : '';
   return `<section class="cote-joueur ${camp}${actif ? ' actif' : ''}" data-joueur="${j}">
     <header class="cote-nom">${identiteJoueur(v, j)}${effets ? `<span class="puce effets" data-info="${echapper(texteModificateurs(v, { joueur: j }))}">${effets} effet${effets > 1 ? 's' : ''}</span>` : ''}</header>
     ${rendreRessources(v, j)}
     <div class="cote-materiel">${pileDe(v, j)}${main}${cimetiere}
       ${r.mainRevelee && j !== session!.joueur ? `<button class="puce" data-action="liste" data-liste="main" data-joueur="${j}">Main révélée · ${r.mainRevelee.length}</button>` : ''}</div>
-    ${deplacements}
     ${rendrePionsEnJeu(v, j)}
   </section>`;
 }
@@ -1533,9 +1530,9 @@ function texteChronoImpose(c: NonNullable<typeof chronoImpose>): string {
 
 /**
  * Les déplacements restants du tour (demande de Julian du 18/12/2026 : les actifs ne se comptent plus, « seuls les trois
- * déplacements restent », « plus en valeur ») : une plaque « Déplacements » avec un grand losange d'or par déplacement
- * restant (et un losange vide par déplacement fait), et « 2 / 3 ». Elle est sur le côté du joueur dont c'est le tour, et
- * près du bouton du tour sur un écran étroit (côtés masqués).
+ * déplacements restent », « plus en valeur », puis « tout en haut », pour la symétrie) : une plaque « Déplacements » avec
+ * un grand losange d'or par déplacement restant (et un losange vide par déplacement fait), et « 2/3 ». Elle est au milieu
+ * de la barre du haut pendant votre tour, et près du bouton du tour sur un écran étroit.
  */
 function rendreDeplacements(v: Vue, r: Restant, e = etatVue(v)): string {
   const max = deplacementsMax(e, v.joueurActif);
@@ -1545,6 +1542,13 @@ function rendreDeplacements(v: Vue, r: Restant, e = etatVue(v)): string {
     <span class="deplacements-titre">Déplacements</span>
     <span class="losanges">${Array.from({ length: max }, (_, i) => losange(i < n)).join('')}</span>
     <span class="deplacements-compte"><b>${n}</b>/${max}</span></div>`;
+}
+
+/** Les déplacements restants en haut de l'écran, au milieu, seulement pendant votre tour (rien pendant le tour adverse). */
+function deplacementsBarre(v: Vue): string {
+  if (v.resultat || v.joueurActif !== (session!.joueur ?? 0)) return '';
+  const r = restant(v);
+  return r && r.pioche !== 'a_faire' ? rendreDeplacements(v, r) : '';
 }
 
 /** Coin bas droit : chrono, bouton « Piocher » ou « Fin du tour » (les déplacements restants sont sur votre côté, sauf sur un écran étroit). */
