@@ -387,19 +387,27 @@ body.glisse-en-cours .place-main { pointer-events: none; }
 
 .tour { grid-column: 3; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: .9rem; padding: 0 1.6rem 1.5rem 0; }
 .indicateurs-tour { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem 1.1rem; min-height: 3.2rem; }
-.losanges { display: inline-flex; align-items: center; gap: .75rem; padding: 0 .3rem; }
-.losanges::before { content: 'Déplacements'; font-style: italic; color: var(--ui-texte-secondaire); margin-right: .4rem; }
-.losange { width: .82rem; height: .82rem; rotate: 45deg; border: 1.5px solid var(--parchemin); opacity: .8; transition: background .3s ease, box-shadow .3s ease, opacity .3s ease; }
-.losange.on { background: var(--bronze); border-color: #c08a52; opacity: 1; box-shadow: 0 0 .5rem rgba(192, 138, 82, .6); }
-.losanges.dispo .losange.on { animation: luire 2.4s ease-in-out infinite; }
-@keyframes luire { 50% { opacity: .65; } }
-.jeton-tour { display: inline-flex; align-items: center; gap: .3rem; font-style: italic; font-size: .92rem; color: var(--ui-texte-secondaire); cursor: help; }
-.jeton-tour b { font-weight: 400; }
-.jeton-tour .pastille { width: 1.5rem; height: 1.5rem; overflow: visible; }
-.jeton-tour.epuise { color: var(--ui-texte-desactive); }
-.jeton-tour.epuise .pastille { opacity: .5; }
-.jeton-tour.dispo { color: var(--ui-or-clair); }
-.jeton-tour.dispo .pastille .halo { opacity: .9; }
+/*
+  Déplacements restants (18/12/2026 : les actifs ne se comptent plus) : une plaque sur le côté du joueur dont c'est le
+  tour, un grand losange d'or par déplacement restant, « 2/3 » ; près du bouton du tour seulement sur un écran étroit.
+*/
+.deplacements-tour { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; gap: .35rem .8rem; padding: .6rem .9rem .7rem; border: 1px solid var(--filet); border-radius: .55rem; background: linear-gradient(180deg, rgba(42, 31, 20, .72), rgba(16, 12, 9, .72)); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5), 0 .3rem 1rem rgba(0, 0, 0, .45); cursor: help; transition: border-color .3s ease; }
+.deplacements-titre { grid-column: 1 / -1; font-family: var(--police-titre); font-size: .95rem; letter-spacing: .16em; color: var(--ui-or); }
+.losanges { display: inline-flex; align-items: center; gap: 1.05rem; padding: .35rem .45rem; flex-wrap: wrap; }
+.losange { width: 1.35rem; height: 1.35rem; rotate: 45deg; border: 1.5px solid rgba(201, 169, 106, .45); border-radius: .12rem; background: rgba(0, 0, 0, .35); transition: background .3s ease, border-color .3s ease, opacity .3s ease; }
+.losange.on { background: linear-gradient(135deg, var(--ui-or-clair), var(--ui-or) 45%, #7A4B22); border-color: var(--ui-or-clair); box-shadow: 0 0 .75rem rgba(244, 221, 150, .45); }
+.deplacements-tour.dispo .losange.on { animation: luire 2.4s ease-in-out infinite; }
+@keyframes luire { 50% { opacity: .72; } }
+.deplacements-compte { justify-self: end; font-family: var(--police-libelle); font-size: 1rem; color: var(--ui-texte-secondaire); font-feature-settings: 'lnum'; white-space: nowrap; }
+.deplacements-compte b { font-weight: 700; font-size: 1.7rem; line-height: 1; color: var(--ui-or-clair); margin-right: .1rem; }
+.deplacements-tour.epuise { border-color: var(--filet-doux); }
+.deplacements-tour.epuise .deplacements-titre, .deplacements-tour.epuise .deplacements-compte b { color: var(--ui-texte-desactive); }
+@media (prefers-reduced-motion: reduce) { .deplacements-tour.dispo .losange.on { animation: none; } }
+/* Sur un écran large, la plaque est sur le côté du joueur : rien près du bouton du tour. */
+@media not all and (max-aspect-ratio: 5 / 4) { .tour .deplacements-tour { display: none; } }
+.tour .deplacements-tour { grid-template-columns: auto auto; grid-template-rows: auto; padding: .4rem .7rem; }
+.tour .deplacements-titre { display: none; }
+.tour .losange { width: 1.05rem; height: 1.05rem; }
 .chrono { --part: 1; position: relative; width: 3.5rem; height: 3.5rem; flex: none; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--ui-or) calc(var(--part) * 360deg), rgba(201, 169, 106, .16) 0); box-shadow: 0 0 1rem rgba(0, 0, 0, .6); }
 .chrono::before { content: ''; position: absolute; inset: .2rem; border-radius: 50%; background: var(--ui-puce); }
 .chrono .temps { position: relative; font-weight: 700; font-size: 1.12rem; color: var(--ui-texte); font-variant-numeric: tabular-nums; }

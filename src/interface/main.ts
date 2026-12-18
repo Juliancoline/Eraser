@@ -3,7 +3,7 @@
 
 import { JETONS, MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
 import { adversaire, casesDeploiement, casesDu, casesPortee, colonnesBatimentsAPortee, dansPlateau, dansZoneDeploiement, destinations, estDetruite, hauteur, LARGEUR, malInvocation, pionEn, TAILLE } from '../moteur/geometrie.ts';
-import { capacitesDe, deplacementsMax, diviniteFaveur, limiteActifs, tourAffiche } from '../moteur/derive.ts';
+import { capacitesDe, deplacementsMax, diviniteFaveur, tourAffiche } from '../moteur/derive.ts';
 import {
   appliquer, casesDePose, ciblesPossibles, colonnesLibres, coutCapacite, coutCarte, coutDe, creerPartie, deplacementsPossibles, enPhase, joueurAttendu,
   cartesAPiocher, peutPayer, piocheARester, piocheAvantTout, raisonCarteInjouable, raisonNePeutPasActiver, raisonNePeutPasBouger,
@@ -1389,11 +1389,15 @@ function rendreCote(v: Vue, j: IdJoueur): string {
   const nc = r.cimetiere.length;
   const cimetiere = `<button class="cimetiere ${camp}" data-action="liste" data-liste="cimetiere" data-joueur="${j}" ${nc ? '' : 'disabled'} data-info="Cimetière : pions éliminés, sorts joués, bâtiments détruits et cartes défaussées.${nc ? ' Cliquez pour les voir.' : ''}">
       ${iconeDivinite('khim_tay', '#8a7f70', '#15110e', 'icone-crane')}<b>${nc}</b><small>cimetière</small></button>`;
+  // Les déplacements restants, en grand, sur le côté du joueur qui peut agir.
+  const rt = camp === 'moi' && j === v.joueurActif ? restant(v) : null;
+  const deplacements = rt && rt.pioche !== 'a_faire' ? rendreDeplacements(v, rt) : '';
   return `<section class="cote-joueur ${camp}${actif ? ' actif' : ''}" data-joueur="${j}">
     <header class="cote-nom">${identiteJoueur(v, j)}${effets ? `<span class="puce effets" data-info="${echapper(texteModificateurs(v, { joueur: j }))}">${effets} effet${effets > 1 ? 's' : ''}</span>` : ''}</header>
     ${rendreRessources(v, j)}
     <div class="cote-materiel">${pileDe(v, j)}${main}${cimetiere}
       ${r.mainRevelee && j !== session!.joueur ? `<button class="puce" data-action="liste" data-liste="main" data-joueur="${j}">Main révélée · ${r.mainRevelee.length}</button>` : ''}</div>
+    ${deplacements}
     ${rendrePionsEnJeu(v, j)}
   </section>`;
 }
@@ -1527,7 +1531,23 @@ function texteChronoImpose(c: NonNullable<typeof chronoImpose>): string {
   return `${qui} ${quoi} : ${c.limite} secondes, imposé dans les parties trouvées. À zéro, ${suite}.`;
 }
 
-/** Coin bas droit : déplacements restants (losanges), actifs restants, chrono, bouton « Piocher » ou « Fin du tour ». */
+/**
+ * Les déplacements restants du tour (demande de Julian du 18/12/2026 : les actifs ne se comptent plus, « seuls les trois
+ * déplacements restent », « plus en valeur ») : une plaque « Déplacements » avec un grand losange d'or par déplacement
+ * restant (et un losange vide par déplacement fait), et « 2 / 3 ». Elle est sur le côté du joueur dont c'est le tour, et
+ * près du bouton du tour sur un écran étroit (côtés masqués).
+ */
+function rendreDeplacements(v: Vue, r: Restant, e = etatVue(v)): string {
+  const max = deplacementsMax(e, v.joueurActif);
+  const n = r.deplacementsRestants;
+  const dispo = n > 0 && r.pionsActifs.size > 0;
+  return `<div class="deplacements-tour${dispo ? ' dispo' : ''}${n ? '' : ' epuise'}" data-info="Déplacements : ${n} sur ${max} restants ce tour. Chaque pion déplacé en consomme un (sauf Rapide).">
+    <span class="deplacements-titre">Déplacements</span>
+    <span class="losanges">${Array.from({ length: max }, (_, i) => losange(i < n)).join('')}</span>
+    <span class="deplacements-compte"><b>${n}</b>/${max}</span></div>`;
+}
+
+/** Coin bas droit : chrono, bouton « Piocher » ou « Fin du tour » (les déplacements restants sont sur votre côté, sauf sur un écran étroit). */
 function rendreTour(v: Vue): string {
   const moi = session!.joueur;
   const r = restant(v);
@@ -1548,16 +1568,8 @@ function rendreTour(v: Vue): string {
   const bloque = r.pioche === 'a_faire';
   const suivant: Partial<Record<Phase, string>> = { jeu: 'Au combat', combat: 'Aux actifs', actifs: 'Fin du tour' };
   const libelle = v.options.tourLibre ? 'Fin du tour' : suivant[v.phase] ?? 'Suite';
-  const reste = (lim: number | null | undefined, utilises: number) => (lim === null || lim === undefined ? null : Math.max(0, lim - utilises));
-  // Les limites du tour suivent les effets qui les relèvent (La Bourde : trois actifs de bâtiment ; Silence : six déplacements).
-  const restePions = reste(limiteActifs(e, v.joueurActif, 'pions'), v.actifsDuTour?.pions ?? 0);
-  const resteBat = reste(limiteActifs(e, v.joueurActif, 'batiments'), v.actifsDuTour?.batiments ?? 0);
-  const deplMax = deplacementsMax(e, v.joueurActif);
-  const jeton = (genre: 'pion' | 'batiment', n: number | null, possible: boolean) =>
-    `<span class="jeton-tour${possible ? ' dispo' : ''}${n === 0 ? ' epuise' : ''}" data-info="Actif de ${genre === 'pion' ? 'pion' : 'bâtiment'} : ${n === null ? `un par ${genre === 'pion' ? 'pion' : 'bâtiment'}` : `${n} restant ce tour`}. Double-cliquez ${genre === 'pion' ? 'un pion' : 'un bâtiment'} entouré d'un halo doré pour utiliser son actif, ou sélectionnez-le puis cliquez « Activer » sous sa carte.">${pastille('actif', n === 0 ? 'utilise' : possible ? 'disponible' : 'neutre')}<b>${genre === 'pion' ? 'Pion' : 'Bât.'}</b></span>`;
-  const indicateurs = bloque ? '' : `<span class="losanges${r.deplacementsRestants && r.pionsActifs.size ? ' dispo' : ''}" data-info="Déplacements : ${r.deplacementsRestants} sur ${deplMax} restants ce tour.">${Array.from({ length: deplMax }, (_, i) => losange(i < r.deplacementsRestants)).join('')}</span>
-      ${jeton('pion', restePions, [...r.actifs].some((u) => e.pions.some((p) => p.uid === u)))}
-      ${jeton('batiment', resteBat, [...r.actifs].some((u) => e.batiments.some((b) => b.uid === u)))}`;
+  // Les actifs ne sont plus comptés (tous se déclenchent) : seuls les déplacements restent, sur votre côté ; ici, pour un écran étroit.
+  const indicateurs = bloque ? '' : rendreDeplacements(v, r, e);
   const bouton = bloque
     ? '<button class="bouton-tour pioche" data-action="piocher"><span class="lueur-tour" aria-hidden="true"></span><span class="reflet-tour" aria-hidden="true"></span>Piocher</button>'
     : `<button class="bouton-tour${r.pionsActifs.size || r.actifs.size || r.cartesJouables ? '' : ' plus-rien'}${finAConfirmer ? ' a-confirmer' : ''}" data-action="passer" data-info="Finir le tour. Raccourcis : Espace finit le tour, Tab choisit le pion suivant qui peut agir, A utilise l'actif du pion choisi."><span class="lueur-tour" aria-hidden="true"></span><span class="reflet-tour" aria-hidden="true"></span>${finAConfirmer ? 'Confirmer ?' : libelle}</button>`;
