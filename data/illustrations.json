@@ -3,35 +3,203 @@
   "images": {
     "empereur-dirakas-reine-des-chuchotements-mere-des-araignees": {
       "fichier": "empereur-dirakas-reine-des-chuchotements-mere-des-araignees.webp",
-      "empreinte": "dc8456945a",
-      "prompt": "51f9d5d3e1",
+      "empreinte": "896d6cbed8",
+      "prompt": "a5fa50cad9",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-18T16:51:24.350Z"
+      "le": "2026-12-18T17:13:47.099Z"
+    },
+    "hera-cuves-de-sang": {
+      "fichier": "hera-cuves-de-sang.webp",
+      "empreinte": "9225dec4f7",
+      "prompt": "6693a92a29",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:10:08.611Z"
     },
     "jeton-araignee": {
       "fichier": "jeton-araignee.webp",
-      "empreinte": "882dfaa014",
-      "prompt": "e4d0365752",
+      "empreinte": "bdc1c58cbb",
+      "prompt": "580f0a7af3",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-18T16:57:54.587Z"
+      "le": "2026-12-18T17:13:58.622Z"
+    },
+    "jeton-muraille": {
+      "fichier": "jeton-muraille.webp",
+      "empreinte": "13b0f2c42e",
+      "prompt": "0a4a69a719",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:14:15.027Z"
     },
     "khim-tay-anemos": {
       "fichier": "khim-tay-anemos.webp",
-      "empreinte": "08acce545a",
-      "prompt": "3f89d885aa",
+      "empreinte": "d249991e5c",
+      "prompt": "79149105e3",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-18T16:51:23.270Z"
+      "le": "2026-12-18T17:13:10.472Z"
+    },
+    "khim-tay-araignee-du-val-hemu": {
+      "fichier": "khim-tay-araignee-du-val-hemu.webp",
+      "empreinte": "05ae4bc849",
+      "prompt": "da41337ede",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:10:43.824Z"
+    },
+    "khim-tay-archer": {
+      "fichier": "khim-tay-archer.webp",
+      "empreinte": "3a3b53fbfb",
+      "prompt": "532ba684a2",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:10:47.673Z"
+    },
+    "khim-tay-bibliotheque-interdite": {
+      "fichier": "khim-tay-bibliotheque-interdite.webp",
+      "empreinte": "5531511fac",
+      "prompt": "280d345ee7",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:09:35.447Z"
+    },
+    "khim-tay-chevalier": {
+      "fichier": "khim-tay-chevalier.webp",
+      "empreinte": "2447075134",
+      "prompt": "fbc587abb0",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:10:12.526Z"
+    },
+    "khim-tay-comptoir-des-augures": {
+      "fichier": "khim-tay-comptoir-des-augures.webp",
+      "empreinte": "2644995b18",
+      "prompt": "ff941d53e0",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:09:40.171Z"
     },
     "khim-tay-couvee": {
       "fichier": "khim-tay-couvee.webp",
-      "empreinte": "9ded4bee70",
-      "prompt": "6ffd0a4734",
+      "empreinte": "1af3be0571",
+      "prompt": "7483d331e8",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-18T16:51:31.734Z"
+      "le": "2026-12-18T17:12:17.650Z"
+    },
+    "khim-tay-douaniere-de-naa-dry": {
+      "fichier": "khim-tay-douaniere-de-naa-dry.webp",
+      "empreinte": "6bde145a34",
+      "prompt": "3cde2ba6fa",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:12:21.831Z"
+    },
+    "khim-tay-grand-oubli": {
+      "fichier": "khim-tay-grand-oubli.webp",
+      "empreinte": "924b5b754c",
+      "prompt": "48ac2d111b",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:13:43.081Z"
+    },
+    "khim-tay-guerrier": {
+      "fichier": "khim-tay-guerrier.webp",
+      "empreinte": "0b285565c8",
+      "prompt": "2edee7cf1a",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:10:47.616Z"
+    },
+    "khim-tay-interdit": {
+      "fichier": "khim-tay-interdit.webp",
+      "empreinte": "61a06b5d23",
+      "prompt": "2b4e6d017c",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:13:00.657Z"
+    },
+    "khim-tay-lame-furtive": {
+      "fichier": "khim-tay-lame-furtive.webp",
+      "empreinte": "7b642cfdcc",
+      "prompt": "415b61105d",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:12:37.915Z"
+    },
+    "khim-tay-lila-l-enfant-perdue": {
+      "fichier": "khim-tay-lila-l-enfant-perdue.webp",
+      "empreinte": "f70eb976cd",
+      "prompt": "7403b9c4f4",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:12:55.938Z"
+    },
+    "khim-tay-mage-de-la-mort": {
+      "fichier": "khim-tay-mage-de-la-mort.webp",
+      "empreinte": "fb351d2121",
+      "prompt": "fe22d2f329",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:11:14.030Z"
+    },
+    "khim-tay-mere-pondeuse": {
+      "fichier": "khim-tay-mere-pondeuse.webp",
+      "empreinte": "44632b2aad",
+      "prompt": "922b9c94c2",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:12:03.955Z"
+    },
+    "khim-tay-nid-d-araignees": {
+      "fichier": "khim-tay-nid-d-araignees.webp",
+      "empreinte": "765f7a193e",
+      "prompt": "fdd4d6ca37",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:09:39.145Z"
+    },
+    "khim-tay-observatoire-de-khim-tay": {
+      "fichier": "khim-tay-observatoire-de-khim-tay.webp",
+      "empreinte": "124ffae50d",
+      "prompt": "dee775ee99",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:10:11.635Z"
+    },
+    "khim-tay-presage": {
+      "fichier": "khim-tay-presage.webp",
+      "empreinte": "b7b6094584",
+      "prompt": "9cca3c31fe",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:11:30.998Z"
+    },
+    "khim-tay-tiseuse-de-toile": {
+      "fichier": "khim-tay-tiseuse-de-toile.webp",
+      "empreinte": "168f5f4966",
+      "prompt": "38f2a87128",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:11:45.639Z"
+    },
+    "khim-tay-toile": {
+      "fichier": "khim-tay-toile.webp",
+      "empreinte": "58058459a2",
+      "prompt": "f4fb61a691",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:11:32.201Z"
+    },
+    "khim-tay-zarenror-rith": {
+      "fichier": "khim-tay-zarenror-rith.webp",
+      "empreinte": "09d585d631",
+      "prompt": "b20922896a",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-18T17:13:27.542Z"
     }
   }
 }

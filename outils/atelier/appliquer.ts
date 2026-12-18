@@ -339,7 +339,7 @@ function ecrireImages(brut: unknown): void {
   const groupe = (v: unknown, cles: string[]) => Object.fromEntries(cles.map((c) => [c, texte((v as Record<string, unknown> | undefined)?.[c])]));
   // Types : un texte par type (peuple, nature, archétype), les vides sont laissés de côté ; un document d'avant les types garde ceux du jeu.
   const chemin = `${racine}data/images-cartes.json`;
-  const ancien = JSON.parse(readFileSync(chemin, 'utf8')) as { _note?: string; types?: Record<string, string> };
+  const ancien = JSON.parse(readFileSync(chemin, 'utf8')) as { _note?: string; types?: Record<string, string>; variations?: unknown };
   const brutTypes = d.types && typeof d.types === 'object' ? Object.entries(d.types as Record<string, unknown>) : Object.entries(ancien.types ?? {});
   const types = Object.fromEntries(brutTypes.map(([t, v]) => [t.trim().replace(/\s+/g, ' '), texte(v)] as const).filter(([t, v]) => t && v));
   const typesRefuses = Object.entries(types).filter(([t, v]) => t.length > 60 || v.length > 3000).map(([t]) => `types.${t}`);
@@ -347,7 +347,8 @@ function ecrireImages(brut: unknown): void {
   const manquants = [...typesRefuses, ['style', consignes.style], ['a_eviter', consignes.a_eviter], ...Object.entries(consignes.formats).map(([k, v]) => [`formats.${k}`, v]), ...Object.entries(consignes.couleurs).map(([k, v]) => [`couleurs.${k}`, v])]
     .filter(([, v]) => !v || v.length > 3000).map(([k]) => k);
   if (manquants.length) { console.log(`Style des images refusé (texte vide ou trop long) : ${manquants.join(', ')}`); process.exitCode = 1; return; }
-  writeFileSync(chemin, `${JSON.stringify({ _note: ancien._note, ...consignes }, null, 2)}\n`);
+  // Les variations (lumières, cadrages) ne se règlent pas encore dans l'onglet : celles du jeu sont gardées.
+  writeFileSync(chemin, `${JSON.stringify({ _note: ancien._note, ...consignes, ...(ancien.variations ? { variations: ancien.variations } : {}) }, null, 2)}\n`);
   if (texte(d.note)) console.log(`Note de Julian : ${texte(d.note)}`);
   if (modifie) reportees['paquets/style-images'] = modifie;
   writeFileSync(CHEMIN_REPORTEES, `${JSON.stringify(Object.fromEntries(Object.entries(reportees).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`);

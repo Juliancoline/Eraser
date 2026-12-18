@@ -10,7 +10,7 @@
 import { echapper } from '../../src/interface/carte.ts';
 import type { Base } from './quetes.ts';
 import { ARCHETYPES } from '../../src/moteur/archetypes.ts';
-import { formeType, type ConsignesImages } from './prompt-image.ts';
+import { formeType, type ConsignesImages, type VariationsImages } from './prompt-image.ts';
 
 export { formeType, typesDecrits, type ConsignesImages } from './prompt-image.ts';
 
@@ -80,13 +80,23 @@ function propres(o: unknown, defaut?: ConsignesImages): ConsignesImages {
   return {
     style: texte(x.style, defaut?.style), a_eviter: texte(x.a_eviter, defaut?.a_eviter),
     formats: groupe(x.formats, NATURES, defaut?.formats), couleurs: groupe(x.couleurs, DIVINITES, defaut?.couleurs), types,
+    ...(variationsDe(x.variations) ? { variations: variationsDe(x.variations) } : {}),
   };
 }
+
+/** Les lumières et cadrages du jeu (data/images-cartes.json), qui ne se règlent pas encore dans l'onglet. */
+function variationsDe(v: unknown): VariationsImages | undefined {
+  const g = (v && typeof v === 'object' ? v : null) as Record<string, unknown> | null;
+  const liste = (l: unknown) => (Array.isArray(l) ? l.filter((x): x is string => typeof x === 'string' && !!x.trim()) : []);
+  return g ? { lumieres: liste(g.lumieres), cadrages: liste(g.cadrages) } : undefined;
+}
+let VARIATIONS: VariationsImages | undefined;
 
 /** Les consignes d'un document ou d'un brouillon, sans les types laissés vides. */
 const consignes = (d: Doc): ConsignesImages => ({
   style: d.style, a_eviter: d.a_eviter, formats: d.formats, couleurs: d.couleurs,
   types: Object.fromEntries(Object.entries(d.types).filter(([, v]) => v.trim())),
+  ...(VARIATIONS ? { variations: VARIATIONS } : {}),
 });
 
 /** Les champs de l'onglet, dans l'ordre : leur chemin dans les consignes, leur nom et leur aide. */
@@ -110,6 +120,7 @@ const ecrire = (k: ConsignesImages, chemin: string, v: string): void => {
 
 export function installerImages(ctx: ContexteImages, donnees: { reportees: Record<string, string>; jeu: ConsignesImages | null }) {
   const DU_JEU: ConsignesImages = propres(donnees.jeu);
+  VARIATIONS = DU_JEU.variations;
   const vierge = (): Doc => ({ ...copie(DU_JEU), note: '', modifie_le: '' });
   let doc: Doc | null = null;
   let base: Base | null = null;

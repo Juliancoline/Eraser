@@ -3,7 +3,12 @@
 // générée suive exactement le prompt que Julian lit dans l'atelier.
 
 /** Consignes communes aux images, telles que data/images-cartes.json les donne (sans sa note). */
-export interface ConsignesImages { style: string; a_eviter: string; formats: Record<string, string>; couleurs: Record<string, string>; types: Record<string, string> }
+/**
+ * Variations (demande de Julian du 18/12/2026 : que les cartes d'une divinité ne se ressemblent pas) : chaque carte reçoit
+ * une lumière et un cadrage de ces listes, tirés de son id, donc toujours les mêmes pour elle.
+ */
+export interface VariationsImages { lumieres: string[]; cadrages: string[] }
+export interface ConsignesImages { style: string; a_eviter: string; formats: Record<string, string>; couleurs: Record<string, string>; types: Record<string, string>; variations?: VariationsImages }
 
 /** La forme d'un type pour le comparer : sans accents, majuscules, espaces ni apostrophes (« Zal' Dry » = « Zal'Dry », « Nash'Mur » = « Nash Mur »). */
 export const formeType = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -27,6 +32,7 @@ const DIVINITES_FAVEURS = [
 
 /** Ce que le prompt lit d'une carte, d'un Empereur ou d'un jeton, tels que data/cartes/*.json les donnent. */
 export interface CartePrompt {
+  id?: unknown;
   nom?: unknown;
   deck: string;
   rarete?: unknown;
@@ -37,6 +43,24 @@ export interface CartePrompt {
   /** Un jeton (data/cartes/jetons.json) ou un Empereur (data/cartes/empereurs.json). */
   _jeton?: boolean;
   _empereur?: boolean;
+}
+
+/** Empreinte stable d'un texte (FNV-1a sur 32 bits), pour tirer la variation d'une carte. */
+function empreinteTexte(t: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x01000193) >>> 0;
+  // Brassage final (celui de MurmurHash3), pour que des ids proches donnent des tirages bien répartis.
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0;
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+/** La lumière et le cadrage d'une carte, toujours les mêmes pour son id ; rien sans id ni listes. */
+export function variationDe(c: CartePrompt, k: ConsignesImages | null): { lumiere?: string; cadrage?: string } {
+  const v = k?.variations, id = typeof c.id === 'string' ? c.id : '';
+  if (!v || !id) return {};
+  const h = empreinteTexte(id), l = v.lumieres.filter((x) => x.trim()), d = v.cadrages.filter((x) => x.trim());
+  return { lumiere: l.length ? l[h % l.length] : undefined, cadrage: d.length ? d[Math.floor(h / 65536) % d.length] : undefined };
 }
 
 /** La nature d'une carte pour les consignes : « Jeton », « Empereur », ou sa catégorie (Pion, Sort, Bâtiment). */
@@ -54,6 +78,8 @@ export function promptComplet(c: CartePrompt, k: ConsignesImages | null): string
   const couleur = couleurs.map((d) => k.couleurs[d] ? `${d} : ${k.couleurs[d]}` : '').filter(Boolean).join(' ; ');
   const types = typesDecrits(Array.isArray(c.types) ? c.types : [], k);
   const sesTypes = types.length ? `Ce que sont ses types (la description de la carte prime en cas de différence) :\n${types.map((t) => `- ${t.nom} : ${t.texte}`).join('\n')}` : '';
+  const { lumiere, cadrage } = variationDe(c, k);
+  const variation = lumiere || cadrage ? `Pour cette carte : ${[lumiere && `lumière : ${lumiere}`, cadrage && `cadrage : ${cadrage}`].filter(Boolean).join(' ; ')} (sauf si la description dit autre chose).` : '';
   return [`Carte « ${String(c.nom).trim()} » (${nature}${c._jeton ? '' : `, ${c.rarete}`}, ${c.deck}).`, k.style, k.formats[nature] ?? '',
-    couleur ? `Couleurs de la divinité : ${couleur}.` : '', sesTypes, `À montrer : ${description}`, k.a_eviter].filter(Boolean).join('\n\n');
+    couleur ? `Couleurs de la divinité : ${couleur}.` : '', variation, sesTypes, `À montrer : ${description}`, k.a_eviter].filter(Boolean).join('\n\n');
 }
