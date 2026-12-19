@@ -941,7 +941,6 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 /* La carte d'un pion ouverte depuis le plateau : ce qui est écrit sous elle sur un panneau d'encre (le voile y est léger). */
 #loupe.depuis-plateau .loupe-infos { padding: .7rem .9rem; border-radius: .5rem; background: rgba(16, 14, 12, .94); border: 1px solid var(--filet-doux); box-shadow: 0 .6rem 1.6rem rgba(0, 0, 0, .6); }
 #loupe.depuis-plateau .loupe-infos:not(:has(> *)) { display: none; }
-#loupe.depuis-plateau .aide-loupe { display: none; }
 
 /* Bulle du maintien de clic sur un bâtiment ou un pion (18/12/2026) : elle part du bâtiment, sa pointe posée sur lui. */
 #bulle-actions { position: fixed; z-index: 120; display: flex; flex-direction: column; gap: .25rem; width: max-content; max-width: min(21rem, 92vw); padding: .45rem; border-radius: .7rem;

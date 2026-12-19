@@ -350,7 +350,6 @@ button[data-info], [data-action][data-info] { cursor: pointer; }
 }
 #loupe .actions { justify-content: center; }
 #loupe .actions .meta { color: var(--hera-clair); }
-#loupe .aide-loupe { font-size: .85rem; font-style: italic; color: var(--ui-texte-secondaire); }
 #loupe .loupe-fermer { position: absolute; top: 1rem; right: 1rem; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--filet); background: var(--ui-puce); color: var(--ui-or-clair); font-size: 1.1rem; }
 
 @media (prefers-reduced-motion: reduce) {

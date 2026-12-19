@@ -1471,6 +1471,19 @@
   .md-editeur.col.construction .md-outils .md-tri {
     margin-left: auto;
   }
+}
+/* Fenêtre de moins de 1 340 px (1 280 × 800…) : la rangée des filtres ne tient plus sur une ligne ; le tri passe dessous, à
+   droite, comme pendant la construction d'un deck (dans la maquette, il glissait sous le rail des decks). */
+@media (min-width: 900px) and (max-width: 1339px) {
+  .md-editeur.col .md-outils {
+    flex-wrap: wrap;
+    row-gap: 0.8rem;
+  }
+  .md-editeur.col .md-outils .md-tri {
+    margin-left: auto;
+  }
+}
+@media (min-width: 900px) {
   .md-emp-scene {
     display: flex;
     flex-direction: column;
@@ -5982,9 +5995,6 @@
   color: #faf7ef;
   text-shadow: 0 calc(6 * var(--q)) calc(30 * var(--q)) #000;
   white-space: nowrap;
-}
-.zf-titre.long {
-  font-size: calc(76 * var(--q));
 }
 .zf-victoire .zf-titre {
   color: var(--sable);

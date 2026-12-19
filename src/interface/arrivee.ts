@@ -150,6 +150,16 @@ function panneau(c: JoueurFin, classe: string, i: number): string {
 const actionFin = (texte: string, action: string, attributs = '', leger = false) =>
   `<button type="button" class="zf-act${leger ? ' l' : ''}" data-action="${action}"${attributs}><b>${texte}</b><u aria-hidden="true">›</u></button>`;
 
+/**
+ * Taille du titre de la fin : 118 unités pour « Victoire » ou « Défaite » ; plus petit pour un titre plus long (« Partie
+ * nulle », « Joueur 2 l'emporte » en « Jouer seul »), qui sortait de l'écran. Il reste environ 480 unités entre le fil
+ * d'or et le bord, et une lettre de ces capitales fait à peu près une demi-hauteur de police.
+ */
+function tailleTitre(titre: string): string {
+  const taille = Math.min(118, Math.floor(940 / Math.max(1, titre.length)));
+  return taille < 118 ? ` style="font-size:calc(${taille} * var(--q))"` : '';
+}
+
 /** L'écran de fin, posé dans la surcouche de la partie. */
 export function htmlFin(d: DonneesFinScene): string {
   let rang = 0;
@@ -167,7 +177,7 @@ export function htmlFin(d: DonneesFinScene): string {
     : d.gain === null ? `<p class="zf-sans">${echapper(d.sansGain ?? 'Cette partie ne rapporte rien.')}</p>` : '';
   const suite = `${d.revanche ? actionFin('Revanche', 'revanche') : ''}<div class="zf-duo">${d.changerDeck ? actionFin('Changer de deck', 'changer-deck', ` data-ecran="${d.changerDeck}"`, true) : ''}${actionFin('Menu principal', 'menu-principal', '', true)}</div>`;
   return `<section class="zf zf-${d.issue}" aria-labelledby="zf-titre"><div class="zf-scene">${panneaux}<i class="zf-fil"></i>
- ${section(64, 'Fin de partie', `<h2 class="zf-titre${d.titre.length > 12 ? ' long' : ''}" id="zf-titre">${echapper(d.titre)}</h2><p class="zf-texte">${echapper(d.texte)}</p>`, true)}
+ ${section(64, 'Fin de partie', `<h2 class="zf-titre"${tailleTitre(d.titre)} id="zf-titre">${echapper(d.titre)}</h2><p class="zf-texte">${echapper(d.texte)}</p>`, true)}
  ${section(350, 'Bilan', `<dl class="zf-ch">${chiffres.map(([n, l]) => `<div><dt>${l}</dt><dd>${n}</dd></div>`).join('')}</dl>`)}
  ${section(500, d.gain === undefined ? '' : echapper(d.monnaie ?? 'Pièces d\'or'), gain)}
  ${section(640, 'Suite', suite, true)}
