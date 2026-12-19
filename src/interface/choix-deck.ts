@@ -50,10 +50,10 @@ export function raisonChoix(choix: ChoixDeck, libre = false): string | null {
 }
 
 /** Tous les choix, dans l'ordre du sélecteur : ses decks, puis les decks de départ. */
-const tousLesChoix = (): ChoixDeck[] => [...mesDecks().map((d) => `mien:${d.id}`), ...DECKS_DEPART.map((d) => `depart:${d.id}`)];
+export const tousLesChoix = (): ChoixDeck[] => [...mesDecks().map((d) => `mien:${d.id}`), ...DECKS_DEPART.map((d) => `depart:${d.id}`)];
 
 /** Le premier choix jouable (son deck de départ, le plus souvent). */
-const premierJouable = (): ChoixDeck => tousLesChoix().find((c) => raisonChoix(c) === null) ?? `depart:${DECKS_DEPART[0]!.id}`;
+export const premierJouable = (): ChoixDeck => tousLesChoix().find((c) => raisonChoix(c) === null) ?? `depart:${DECKS_DEPART[0]!.id}`;
 
 /** Ce que le serveur attend pour ce choix. */
 export function deckPourChoix(choix: ChoixDeck): { mien: number } | { depart: string } {
@@ -89,7 +89,7 @@ const vus = new Map<string, ChoixDeck>();
 const messages = new Map<string, string>();
 
 /** La liste d'un choix : celle d'un deck du joueur, ou celle d'un deck de départ. */
-function listeDuChoix(choix: ChoixDeck): (ListeDeck & { divinite: Deck }) | null {
+export function listeDuChoix(choix: ChoixDeck): (ListeDeck & { divinite: Deck }) | null {
   const mien = idMien(choix);
   if (mien !== null) {
     const d = monDeck(mien);
@@ -147,35 +147,6 @@ export function selecteurDeck(o: { cle: string; actuel: ChoixDeck | null; desact
 }
 
 /** Un côté de l'affiche : la clé de son sélecteur, son titre (« Vous », « Ordinateur »…) et son choix. */
-export interface CoteAffiche { cle: string; titre: string; choix: ChoixDeck | null; libre?: boolean }
-
-/**
- * L'affiche d'une partie à deux decks (« Jouer contre l'ordinateur », « Jouer seul », demande de Julian du 16/12/2026 :
- * améliorer le choix des decks) : les deux decks face à face, chacun en petite pile avec son nom et son Empereur. Un
- * clic sur un côté l'ouvre (data-action=action, data-cote=0 ou 1) : son sélecteur s'affiche dessous, seul, au lieu de
- * deux longues listes l'une sous l'autre.
- */
-export function afficheDecks(cotes: [CoteAffiche, CoteAffiche], actif: 0 | 1, action: string): string {
-  const cote = (c: CoteAffiche, i: 0 | 1) => {
-    const l = c.choix && c.choix !== ALEATOIRE ? listeDuChoix(c.choix) : null;
-    const m = l?.empereur ? MODELES.get(l.empereur) : undefined;
-    const raison = c.choix ? raisonChoix(c.choix, !!c.libre) : 'aucun deck jouable';
-    const nom = c.choix === ALEATOIRE ? 'Aléatoire' : l?.nom ?? 'Aucun deck';
-    const detail = c.choix === ALEATOIRE ? 'Un des quatorze decks de départ' : raison ? `Grisé : ${raison}` : m ? `Empereur : ${m.nom}` : '';
-    return `<button type="button" class="affiche-cote${l ? ` deck-${l.divinite}` : ''}${i === actif ? ' actif' : ''}" data-action="${action}" data-cote="${i}" aria-pressed="${i === actif}"
-      title="${i === actif ? 'Choisissez ce deck ci-dessous.' : 'Cliquez pour choisir ce deck.'}">
-      <span class="affiche-pile">${pileGabarit(l ? l.divinite : 'neutre', '', 3)}${c.choix === ALEATOIRE ? '<span class="choix-deck-hasard" aria-hidden="true">?</span>' : ''}</span>
-      <span class="affiche-texte">
-        <span class="sur-titre">${echapper(c.titre)}</span>
-        <span class="affiche-nom">${echapper(nom)}</span>
-        <span class="affiche-detail meta">${echapper(detail)}</span>
-        <span class="affiche-changer">${i === actif ? 'Choix en cours ▾' : 'Changer de deck'}</span>
-      </span>
-    </button>`;
-  };
-  return `<div class="affiche" role="group" aria-label="Les deux decks de la partie">${cote(cotes[0], 0)}<span class="affiche-contre" aria-hidden="true">contre</span>${cote(cotes[1], 1)}</div>`;
-}
-
 /** La liste du deck regardé, à droite des piles. */
 function panneauListe(cle: string, choix: ChoixDeck, actuel: ChoixDeck | null, desactive: boolean, libre = false): string {
   const raison = raisonChoix(choix, libre);

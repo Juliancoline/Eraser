@@ -22,9 +22,10 @@ import jetonsBruts from '../../data/cartes/jetons.json' with { type: 'json' };
 import { bilanVide, compterBilan } from '../moteur/bilan.ts';
 import type { Bilan } from '../moteur/bilan.ts';
 import { REGLES_PAR_DEFAUT } from '../moteur/regles.ts';
-import { choixDe, deckComplet, deckPourChoix, decksSeul, modifierChoix, raisonChoix } from './choix-deck.ts';
-import { actionsLoupeDeck } from './mes-decks.ts';
-import { partiesEnCours, retenirSeul, retenirSeulEnCours, seulDuCompte } from './ma-collection.ts';
+import { choixDe, deckComplet, deckPourChoix, decksSeul, listeDuChoix, modifierChoix, raisonChoix } from './choix-deck.ts';
+import type { ChoixDeck } from './choix-deck.ts';
+import { actionsLoupeDeck, deckEnConstruction } from './mes-decks.ts';
+import { maBoutique, partiesEnCours, possedees, retenirSeul, retenirSeulEnCours, seulDuCompte } from './ma-collection.ts';
 import type { DonneesSeul, PointSeul } from './ma-collection.ts';
 import { ajusterTextes, carteHtml, dosHtml, echapper, famillesCadre, ficheModele, fichePion, texteEnrichi } from './carte.ts';
 import { illustrationDe } from './illustrations.ts';
@@ -34,11 +35,11 @@ import { decor2d } from './decor.ts';
 import type { Instantane } from './animations.ts';
 import { iconeDivinite, iconeQuete, MARQUE_FLEUR, MARQUE_INFECTION, MARQUE_PIEGE, voileCendre, iconeRessource, imageDeFond, installerDessins, mesuresPlateau, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
 import { ATK_BAISSE, ATK_HAUSSE, familleEmpereur, jetonBatiment, jetonEmpereur, jetonPion, nomCourt, PV_BLESSE, type Cote } from './jetons.ts';
-import { actualiserBoutique, actualiserParties, demarrerComptes, sessionPerdue } from './compte.ts';
-import { ecusTexte, toucheBoutique } from './boutique.ts';
-import { allerA, apresRenduEcran, clicEcran, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran, soumissionEcran } from './ecrans.ts';
+import { actualiserBoutique, actualiserParties, compteActuel, demarrerComptes, sessionPerdue } from './compte.ts';
+import { toucheBoutique } from './boutique.ts';
+import { allerA, apresRenduEcran, clicEcran, ecranCourant, reglagesAmi, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran, soumissionEcran } from './ecrans.ts';
 import type { ContexteEcrans, DonneesFin, DonneesSalon, Ecran } from './ecrans.ts';
-import { reglages, regler } from './options.ts';
+import { marquerAnimations, reglages, regler } from './options.ts';
 import { contexteAudio, jouerSonPaquet, paquetQuiExplose } from './paquet.ts';
 import { appliquerZoom, cacherInfobulle, changerZoom, installerInfobulles, tailleZoomee } from './zoom.ts';
 import type { EtatActif, Famille, OptionsCarte } from './carte.ts';
@@ -47,6 +48,10 @@ import type { LigneChat, Message } from '../serveur/parties.ts';
 import { brancherMiseEnRelation } from './mise-en-relation.ts';
 import { brancherOrdinateur } from './ordinateur.ts';
 import { REGLES_EN_LIGNE } from '../moteur/en-ligne.ts';
+import { NOMS_NIVEAUX } from '../ia/niveaux.ts';
+import { lancerArrivee, lancerRetour, sousDeck } from './arrivee.ts';
+import type { DonneesArrivee, JoueurArrivee, JoueurFin } from './arrivee.ts';
+import { installerSceneMenu } from './scene-menu.ts';
 
 // ---------------------------------------------------------------- état de la page
 
@@ -1875,7 +1880,7 @@ function draftPioche(v: Vue, cle: string): string {
 }
 
 /** Écus gagnés par la partie en ligne qui vient de finir (étape 6), cherchés une fois par partie. */
-let gainFin: { code: string; texte: string | null } | null = null;
+let gainFin: { code: string; gain: { montant: number; detail: string } | null; sans: string | null } | null = null;
 
 function chercherGain(code: string, essai = 0): void {
   void fetch(`/api/boutique/gain?partie=${encodeURIComponent(code)}`).then((r) => (r.ok ? r.json() : null)).then((d: { gain: { montant: number; detail: { raison: string; montant: number }[] } | null } | null) => {
@@ -1883,21 +1888,21 @@ function chercherGain(code: string, essai = 0): void {
     // Le serveur compte les gains juste après la fin : on lui laisse un instant.
     if (!d?.gain) { if (essai < 5) setTimeout(() => chercherGain(code, essai + 1), 700); return; }
     const g = d.gain;
-    gainFin.texte = g.montant > 0
-      ? `+${ecusTexte(g.montant)} : ${g.detail.map((x) => `${x.raison} ${x.montant}`).join(', ')}.`
-      : `Aucun gain pour cette partie : ${g.detail[0]?.raison ?? 'pas de gain'}.`;
+    if (g.montant > 0) gainFin.gain = { montant: g.montant, detail: g.detail.map((x) => `${x.raison} ${x.montant}`).join(' · ') };
+    else gainFin.sans = `Aucune ${maBoutique()?.monnaie.singulier ?? 'pièce d\'or'} pour cette partie : ${g.detail[0]?.raison ?? 'pas de gain'}.`;
     actualiserBoutique();
     rendre();
-  }, () => { /* sans réponse, l'écran de fin ne dit rien des écus */ });
+  }, () => { /* sans réponse, l'écran de fin ne dit rien des pièces d'or */ });
 }
 
-function gainDe(code: string): string | null {
-  if (message?.ordinateur) return 'Partie contre l\'ordinateur : elle ne rapporte rien pour l\'instant.';
-  if (gainFin?.code !== code) { gainFin = { code, texte: null }; chercherGain(code); }
-  return gainFin.texte;
+/** Les pièces d'or de la partie terminée : undefined pour une partie sans enjeu (seul, spectateur). */
+function gainDe(code: string): Pick<DonneesFin, 'gain' | 'sansGain'> {
+  if (message?.ordinateur) return { gain: null, sansGain: `Contre l'ordinateur : aucune ${maBoutique()?.monnaie.singulier ?? 'pièce d\'or'} pour l'instant.` };
+  if (gainFin?.code !== code) { gainFin = { code, gain: null, sans: null }; chercherGain(code); }
+  return gainFin.gain ? { gain: gainFin.gain } : { gain: null, sansGain: gainFin.sans ?? 'Décompte en cours…' };
 }
 
-/** Fin de partie : issue, phrase, trois chiffres. */
+/** Fin de partie (consignes d'Eliot du 19/12/2026) : issue, phrase, les deux joueurs et leurs Empereurs, bilan, gains. */
 function donneesFin(v: Vue): DonneesFin {
   const r = v.resultat!;
   const moi = session!.joueur;
@@ -1912,30 +1917,30 @@ function donneesFin(v: Vue): DonneesFin {
     ? neutre ? `Abandon de ${nomPerdant}${parTemps ? ' : trop de tours finis par le chrono' : ''}.`
       : r.vainqueur === moi ? `Victoire par abandon : ${parTemps ? `${nomPerdant} a laissé le chrono finir ${REGLES_EN_LIGNE.chrono.tours_manques_abandon} tours de suite` : `${nomPerdant} a abandonné`}.`
         : parTemps ? `Défaite par abandon : le chrono a fini ${REGLES_EN_LIGNE.chrono.tours_manques_abandon} de vos tours de suite.` : 'Vous avez abandonné la partie.'
+    : r.vainqueur === null && /vrai/.test(r.raison) ? 'Les deux véritables Empereurs ont été effacés.'
     : !efface ? r.raison : neutre ? `Le véritable Empereur du joueur ${autre(r.vainqueur!) + 1} a été effacé.`
     : r.vainqueur === moi ? 'Le véritable Empereur adverse a été effacé.' : 'Votre véritable Empereur a été effacé.';
+  // À gauche vous (ou le joueur 1), à droite l'adversaire ; leurs decks sont révélés à la fin.
+  const [gauche, droite]: [IdJoueur, IdJoueur] = moi === 1 ? [1, 0] : [0, 1];
+  const decks = v.options.decksConstruits;
+  const joueur = (j: IdJoueur): JoueurFin => {
+    const emp = v.construits.empereurs?.[j] ?? decks?.[j]?.empereur ?? null;
+    const lab = neutre ? `Joueur ${j + 1}` : j === moi ? 'Vous' : message?.ordinateur ? `Ordinateur · ${NOMS_NIVEAUX[message.ordinateur.niveau]}` : message?.trouvee ? 'Adversaire · non classé' : 'Votre ami';
+    const nom = session!.local ? `Joueur ${j + 1}` : message?.ordinateur?.joueur === j ? 'Ordinateur' : pseudoDe(j) ?? (j === moi ? compteActuel()?.pseudo ?? 'Vous' : `Joueur ${j + 1}`);
+    return { lab, nom, deck: decks?.[j]?.nom ?? '', emp, empNom: emp ? MODELES.get(emp)?.nom ?? '' : '' };
+  };
+  const monnaie = maBoutique()?.monnaie.pluriel ?? 'pièces d\'or';
   return {
     issue: r.vainqueur === null ? 'nulle' : neutre ? 'neutre' : r.vainqueur === moi ? 'victoire' : 'defaite',
     titre: r.vainqueur === null ? 'Partie nulle' : neutre ? `Joueur ${r.vainqueur + 1} l'emporte` : r.vainqueur === moi ? 'Victoire' : 'Défaite',
     texte, tours: tourAffiche(v.tour), pionsElimines: message!.bilan.pionsElimines, cartesJouees: message!.bilan.cartesJouees,
+    joueurs: [joueur(gauche), joueur(droite)],
+    vainqueur: r.vainqueur === null ? null : r.vainqueur === gauche ? 0 : 1,
+    ...(neutre ? {} : gainDe(session!.code)),
+    monnaie: monnaie.charAt(0).toUpperCase() + monnaie.slice(1),
     revanche: moi !== null,
-    gain: neutre ? null : gainDe(session!.code),
-    // L'Empereur barré est celui du camp vaincu, avec sa tranche et sa divinité (les deux pour une partie nulle).
-    vaincus: (r.vainqueur === null ? [0, 1] as IdJoueur[] : [autre(r.vainqueur)]).map((j) => ({ cote: coteDe(j), famille: familleEmpereur(MODELES.get(v.construits.empereurs?.[j] ?? '')?.deck) })),
-    decks: decksDeLaPartie(v),
-    changerDeck: session!.local ? 'jouer-seul' : moi === null ? null : message?.ordinateur ? 'ordinateur' : message?.trouvee ? 'trouver' : null,
+    changerDeck: session!.local ? 'jouer-seul' : moi === null ? null : message?.ordinateur ? 'ordinateur' : message?.trouvee ? 'trouver' : 'rejoindre',
   };
-}
-
-/** « Vous : La Garde des Hommes — Ordinateur (Normal) : Le Bosquet sacré » : les deux decks, révélés à la fin de la partie. */
-function decksDeLaPartie(v: Vue): string | null {
-  const decks = v.options.decksConstruits;
-  if (!decks) return null;
-  const moi = session!.joueur;
-  const qui = (j: IdJoueur) => session!.local ? `Joueur ${j + 1}` : j === moi ? 'Vous' : pseudoDe(j) ?? (moi === null ? `Joueur ${j + 1}` : 'Adversaire');
-  const nom = (j: IdJoueur) => `${qui(j)} : ${decks[j]?.nom || 'deck inconnu'}`;
-  const [a, b]: [IdJoueur, IdJoueur] = moi === 1 ? [1, 0] : [0, 1];
-  return `${nom(a)} — ${nom(b)}`;
 }
 
 function rendreSurcouche(v: Vue): string {
@@ -2708,6 +2713,69 @@ app.addEventListener('click', (ev) => {
 /** Fin de tour demandée une première fois (réglage « confirmer la fin du tour ») : le bouton attend un second clic. */
 let finAConfirmer = false;
 
+// ---------------------------------------------------------------- arrivée au plateau, retour au menu (arrivee.ts)
+
+/** Ce que l'arrivée a montré : repris au retour au menu (le deck adverse reste caché tant que la partie dure). */
+let arrivee: DonneesArrivee | null = null;
+
+/** Un joueur de l'arrivée, d'après un choix de deck : « La Garde des Hommes · Filitus - Vie Éternelle ». */
+function joueurDuChoix(lab: string, nom: string, choix: ChoixDeck | null | undefined): JoueurArrivee {
+  const l = choix ? listeDuChoix(choix) : null;
+  return { lab, nom, sous: sousDeck(l?.nom, l?.empereur), emp: l?.empereur ?? null };
+}
+
+const pseudoMoi = () => compteActuel()?.pseudo ?? 'Vous';
+
+/** L'écran de chargement : les moitiés se referment, `demarrer` ouvre la partie, elles s'écartent sur le plateau. */
+function arriver(d: DonneesArrivee, demarrer: () => void | Promise<void>, quandPrete?: (voile: HTMLElement) => void): Promise<void> {
+  arrivee = d;
+  return lancerArrivee(d, demarrer, () => !session || (!!message && !!app.querySelector('.partie, .salon')), quandPrete);
+}
+
+/** Ce que montre le retour au menu : l'arrivée de cette partie, ou ce qu'on en sait (partie reprise). */
+function donneesRetour(): DonneesArrivee {
+  const v = message?.vue;
+  const decks = v?.options.decksConstruits;
+  const moi = session?.joueur ?? 0;
+  const autreJ = (moi === 1 ? 0 : 1) as IdJoueur;
+  const fini = !!v?.resultat;
+  const c = (j: IdJoueur, connu: JoueurArrivee | undefined): JoueurArrivee => {
+    if (connu?.cache && !fini) return { ...connu };
+    const emp = v?.construits.empereurs?.[j] ?? decks?.[j]?.empereur ?? null;
+    return { lab: connu?.lab ?? `Joueur ${j + 1}`, nom: connu?.nom ?? pseudoDe(j) ?? `Joueur ${j + 1}`, sous: sousDeck(decks?.[j]?.nom, emp), emp };
+  };
+  const base = arrivee;
+  return {
+    num: base?.num ?? (session?.local ? 'IV' : message?.ordinateur ? 'II' : message?.trouvee ? 'I' : 'III'),
+    mode: base?.mode ?? (session?.local ? 'Jouer seul' : message?.ordinateur ? 'Contre l\'ordinateur' : message?.trouvee ? 'Trouver un adversaire' : 'Avec un ami'),
+    statut: 'Retour au menu',
+    moi: c(session?.local ? 0 : moi, base?.moi ?? (session?.local ? { lab: 'Joueur 1 · camp du bas', nom: 'Joueur 1', sous: '', emp: null } : { lab: 'Vous', nom: pseudoMoi(), sous: '', emp: null })),
+    adv: c(session?.local ? 1 : autreJ, base?.adv ?? (session?.local ? { lab: 'Joueur 2 · camp du haut', nom: 'Joueur 2', sous: '', emp: null } : { lab: 'Adversaire', nom: pseudoDe(autreJ) ?? 'Adversaire', sous: 'Deck caché jusqu\'à la fin', emp: null, cache: true })),
+  };
+}
+
+/** Quitte la partie derrière le voile du retour (les moitiés se referment sur le plateau, puis s'ouvrent sur le menu). */
+function revenirAuMenu(suite: () => void): void {
+  if (!session) { suite(); return; }
+  void lancerRetour(donneesRetour(), () => { suite(); arrivee = null; });
+}
+
+/** L'arrivée d'une partie « Jouer seul » : les deux camps, joueur 1 en bas. */
+function arriveeSeul(s: SauvegardeLocale, reprise: boolean, statut?: string): DonneesArrivee {
+  const dc = s.options.decksConstruits ?? [];
+  const camp = (i: 0 | 1): JoueurArrivee => ({ lab: `Joueur ${i + 1} · camp du ${i ? 'haut' : 'bas'}`, nom: `Joueur ${i + 1}`, sous: sousDeck(dc[i]?.nom, dc[i]?.empereur), emp: dc[i]?.empereur ?? null });
+  return { num: 'IV', mode: reprise ? 'Jouer seul · reprise' : 'Jouer seul · les deux camps', statut: statut ?? (reprise ? 'Reprise de la partie' : 'Préparation du plateau'), moi: camp(0), adv: camp(1), solo: true };
+}
+
+/** Écrit le pseudo de l'ami sur le voile de l'arrivée, une fois la partie ouverte. */
+function nommerAmi(voile: HTMLElement): void {
+  const j = session?.joueur;
+  const pseudo = j === null || j === undefined ? null : message?.pseudos?.[j === 0 ? 1 : 0];
+  const b = voile.querySelector('.zp-d .zp-id b');
+  if (pseudo && b) b.textContent = pseudo;
+  if (pseudo && arrivee) arrivee.adv.nom = pseudo;
+}
+
 /** Quitte la partie affichée et revient au menu principal (ou à l'écran donné). */
 function quitterPartie(vers: Ecran = 'menu'): void {
   source?.close(); source = null; viderFileMessages();
@@ -2771,10 +2839,35 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
     case 'couper-discussion': discussionCoupee = !discussionCoupee; rendre(); return;
     case 'regler-chrono': return reglerPartie({ chronoSecondes: d.secondes ? Number(d.secondes) : null });
     case 'regler-bac': return reglerPartie({ bacASable: !message?.vue.options.bacASable });
-    case 'lancer-partie': salonOuvert = false; rendre(); return;
+    case 'lancer-partie': {
+      // Salon d'une partie entre amis : l'arrivée au plateau, avec l'ami qui a rejoint.
+      if (!session || session.local) { salonOuvert = false; rendre(); return; }
+      const moi = session.joueur ?? 0;
+      const ami = message?.pseudos?.[moi === 0 ? 1 : 0] ?? 'Votre ami';
+      const createur = moi === 0;
+      await arriver({
+        num: 'III', mode: `Avec un ami · ${createur ? 'partie' : 'code'} ${session.code}`, statut: createur ? 'Votre ami a rejoint la partie' : 'Préparation du plateau',
+        moi: (() => { const dk = message?.vue.options.decksConstruits?.[moi]; return { lab: 'Vous', nom: pseudoMoi(), sous: sousDeck(dk?.nom, dk?.empereur), emp: dk?.empereur ?? null }; })(),
+        adv: { lab: 'Votre ami', nom: ami, sous: 'Deck caché jusqu\'à la fin', emp: null, cache: true },
+      }, () => { salonOuvert = false; rendre(); });
+      return;
+    }
+    case 'zx-creer': {
+      // « Avec un ami » : la partie est créée avec le deck et les réglages choisis sur la table, puis le salon s'ouvre.
+      const r0 = reglagesAmi();
+      try {
+        const r = await requete<{ code: string; jeton: string; joueur: IdJoueur }>('/api/parties', { deck: deckPourChoix(r0.deck), options: { chronoSecondes: r0.chronoSecondes, bacASable: r0.bacASable } });
+        salonOuvert = true;
+        connecter(r);
+      } catch (err) { notifier((err as Error).message); }
+      return;
+    }
     case 'quitter-salon': return quitterSalon();
     case 'revanche': {
-      if (session?.local) return demarrerLocal({ graine: Math.floor(Math.random() * 2 ** 32), options: etatLocal?.options ?? { bacASable: true }, actions: [] });
+      if (session?.local) {
+        const nouvelle: SauvegardeLocale = { graine: Math.floor(Math.random() * 2 ** 32), options: etatLocal?.options ?? { bacASable: true }, actions: [] };
+        return void arriver(arriveeSeul(nouvelle, false, 'Revanche'), () => demarrerLocal(nouvelle));
+      }
       if (!session?.jeton) return;
       try {
         const r = await requete<{ code: string; jeton: string; joueur: IdJoueur }>(`/api/parties/${session.code}/revanche`, { jeton: session.jeton });
@@ -2790,7 +2883,8 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
       if (sauvegardeLocale()?.actions.length && !confirm('Remplacer la partie en cours sur cet écran ?')) return;
       const [a, b] = decksSeul();
       const options: Partial<OptionsRegles> = { bacASable: true, decksConstruits: [deckComplet(a), deckComplet(b)] };
-      return demarrerLocal({ graine: Math.floor(Math.random() * 2 ** 32), options, actions: [] });
+      const nouvelle: SauvegardeLocale = { graine: Math.floor(Math.random() * 2 ** 32), options, actions: [] };
+      return void arriver(arriveeSeul(nouvelle, false), () => demarrerLocal(nouvelle));
     }
     case 'choisir-deck': {
       // Salon : le deck choisi est envoyé au serveur, qui recrée la partie (les choix de « Jouer seul » sont traités par les écrans).
@@ -2817,24 +2911,26 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
     case 'reprendre-partie': if (d.code) await ouvrir(d.code); return;
     case 'reprendre-local': {
       const s = sauvegardeLocale();
-      if (s) demarrerLocal(s);
+      if (s) await arriver(arriveeSeul(s, true), () => demarrerLocal(s));
       return;
     }
     case 'annuler-local': return annulerLocal();
-    case 'menu-en-ligne': quitterPartie(); notifier('Vous avez quitté la partie ; vous pourrez la reprendre avec son code.'); return;
-    case 'quitter-local': return quitterPartie();
+    case 'menu-en-ligne': return revenirAuMenu(() => { quitterPartie(); notifier('Vous avez quitté la partie ; vous pourrez la reprendre avec son code.'); });
+    case 'quitter-local': return revenirAuMenu(() => quitterPartie());
     case 'changer-deck': {
       // Fin de partie (16/12/2026) : retour au choix des decks du même mode, pour enchaîner une autre affiche.
-      if (session?.local && message?.vue.resultat) ecrireSeul(null, true);
-      quitterPartie();
-      allerA((d.ecran ?? 'menu') as Ecran);
-      rendre();
-      return;
+      const vers = (d.ecran ?? 'menu') as Ecran;
+      return revenirAuMenu(() => {
+        if (session?.local && message?.vue.resultat) ecrireSeul(null, true);
+        quitterPartie(vers);
+      });
     }
     case 'menu-principal':
     case 'nouvelle':
-      if (session?.local && message?.vue.resultat) ecrireSeul(null, true);
-      return quitterPartie();
+      return revenirAuMenu(() => {
+        if (session?.local && message?.vue.resultat) ecrireSeul(null, true);
+        quitterPartie();
+      });
     case 'panneau': panneau = d.panneau === 'options' ? { genre: 'options' } : { genre: 'regles' }; rendre(); return;
     case 'quetes': panneau = { genre: 'quetes' }; rendre(); return;
     case 'liste': panneau = { genre: d.liste === 'main' ? 'main' : 'cimetiere', joueur: Number(d.joueur) as IdJoueur }; rendre(); return;
@@ -3271,12 +3367,6 @@ function histoireLoupe(m: Modele | undefined): string {
   </aside>`;
 }
 
-/** Le dos à montrer derrière la carte en grand : celui de sa divinité (la première, pour une carte hybride). */
-function dosDeLaCarte(html: string): string {
-  const f = /class="carte-jeu deck-([a-z_]+)/.exec(html)?.[1] ?? 'universelles';
-  return dosHtml((DECKS.includes(f as Deck) || f === 'universelles' ? f : 'universelles') as Famille, { classes: ['loupe-dos'] });
-}
-
 /**
  * Pion ou bâtiment du plateau dont la carte est montrée en grand : un clic à côté de la carte la ferme et passe au
  * plateau s'il tombe sur une case ou une cible.
@@ -3295,87 +3385,96 @@ function ouvrirLoupe(el: HTMLElement): void {
   const infos = infosPlateau(el);
   const actions = actionsLoupe(el);
   loupe.dataset.agit = actions.includes('bouton principal') ? 'oui' : '';
-  // La carte est posée dans une scène en 3D (demande de Julian du 13/12/2026) : elle s'incline vers le pointeur, et
-  // on la fait tourner en la tirant, jusqu'à voir son dos ; lâchée, elle revient de face.
+  // La carte est de face, sans rotation, sans reflet ni aide écrite (maquette d'Eliot du 19/12/2026).
+  loupeModele = el.closest<HTMLElement>('[data-modele]')?.dataset.modele ?? null;
   const histoire = histoireLoupe(modeleDeLoupe(el));
   loupe.innerHTML = `<div class="loupe-fond" data-action="fermer-loupe"></div>
-    <div class="loupe-contenu${histoire ? ' avec-lore' : ''}"><div class="loupe-colonne"><div class="loupe-scene"><div class="loupe-pivot">${html}${dosDeLaCarte(html)}<span class="loupe-reflet" aria-hidden="true"></span></div></div>${infos}<div class="actions">${actions}</div>
-      <p class="aide-loupe">Tirez la carte pour la faire tourner · molette ou touches + et − : taille des cartes · Échap : fermer</p></div>${histoire}</div>
+    <div class="loupe-contenu${histoire ? ' avec-lore' : ''}"><div class="loupe-colonne"><div class="loupe-scene"><div class="loupe-pivot">${html}</div></div>${infos}<div class="actions">${actions}</div></div>${histoire}</div>
     <button class="loupe-fermer" data-action="fermer-loupe" aria-label="Fermer">✕</button>`;
   loupe.hidden = false;
+  completerLoupeCollection(el, html);
   ajusterTextes(loupe);
   loupe.getBoundingClientRect();
   loupe.classList.add('ouverte');
-  tourner = { rx: 0, ry: 0, tire: null };
 }
 
-// ---------------------------------------------------------------- loupe en 3D
+// ---------------------------------------------------------------- carte en grand de la Collection
 
-/** Rotation de la carte en grand : inclinaison (degrés) et tirage en cours (pointeur, rotation au départ). */
-let tourner: { rx: number; ry: number; tire: { id: number; x: number; y: number; rx: number; ry: number; bouge: boolean } | null } = { rx: 0, ry: 0, tire: null };
-const mouvementReduit = () => reglages().vitesseAnimations === 0 || matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** La carte de la Collection montrée en grand (son modèle), pour passer à la voisine avec les flèches. */
+let loupeModele: string | null = null;
 
-function poserRotation(rx: number, ry: number, ressort: boolean): void {
-  const pivot = loupe.querySelector<HTMLElement>('.loupe-pivot');
-  if (!pivot) return;
-  pivot.classList.toggle('ressort', ressort && !mouvementReduit());
-  pivot.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
-  pivot.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
-  // Le reflet glisse à l'opposé de l'inclinaison, comme une lumière fixe sur une carte qui tourne.
-  const face = Math.cos((ry * Math.PI) / 180) >= 0;
-  pivot.style.setProperty('--reflet-x', `${50 - ry * 1.6}%`);
-  pivot.style.setProperty('--reflet-y', `${50 + rx * 1.8}%`);
-  pivot.classList.toggle('de-dos', !face);
-}
+/** Les cartes de la grille de la Collection, dans l'ordre de l'écran (donc du tri et des filtres). */
+const cartesDeLaGrille = () => [...document.querySelectorAll<HTMLElement>('.md-grille .md-carte[data-modele]')];
 
-loupe.addEventListener('pointermove', (ev) => {
-  const pivot = loupe.querySelector<HTMLElement>('.loupe-pivot');
-  if (!pivot) return;
-  const t = tourner.tire;
-  if (t && t.id === ev.pointerId) {
-    if (!t.bouge && Math.hypot(ev.clientX - t.x, ev.clientY - t.y) < 4) return;
-    t.bouge = true;
-    tourner.ry = t.ry + (ev.clientX - t.x) * 0.55;
-    tourner.rx = Math.max(-70, Math.min(70, t.rx - (ev.clientY - t.y) * 0.4));
-    poserRotation(tourner.rx, tourner.ry, false);
-    return;
+/**
+ * Carte en grand ouverte depuis la grille de la Collection (maquette d'Eliot du 19/12/2026) : à droite, la nature, le
+ * nom, les types, les mots-clés et effets de la carte (leurs rappels), puis son histoire ; de part et d'autre, des flèches
+ * en losange vers la carte voisine ; en bas, ce qu'on en possède, le bouton du deck en construction et le rappel des touches.
+ */
+function completerLoupeCollection(el: HTMLElement, html: string): void {
+  loupe.classList.remove('zlp');
+  if (!loupeModele || !el.closest('.md-grille')) return;
+  const m = MODELES.get(loupeModele);
+  if (!m) return;
+  loupe.classList.add('zlp');
+  const lore = loupe.querySelector<HTMLElement>('.loupe-lore');
+  if (lore) {
+    // Les mots-clés et les effets du plateau du texte de la carte, avec leur rappel (data-info des infobulles).
+    const vus = new Set<string>();
+    const lignes: string[] = [];
+    const texte = html.slice(Math.max(0, html.indexOf('class="texte"')));
+    for (const r of texte.matchAll(/data-info="([^"]*)"/g)) {
+      const v = r[1]!.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+      const i = v.indexOf(' : ');
+      if (i < 0) continue;
+      const nom = v.slice(0, i), regle = v.slice(i + 3);
+      if (vus.has(nom) || /^faveurs?\b/i.test(nom)) continue;
+      vus.add(nom);
+      lignes.push(`<div class="zl-mk"><b>${echapper(nom)}</b><span>${echapper(regle)}</span></div>`);
+    }
+    const nature = lore.querySelector('.loupe-lore-nature');
+    if (nature) lore.prepend(nature);
+    const titre = lore.querySelector('h3');
+    if (lignes.length && titre) titre.insertAdjacentHTML('beforebegin', `<h3>Mots-clés et effets</h3>${lignes.join('')}`);
   }
-  if (t || mouvementReduit()) return;
-  // Au survol : la carte s'incline doucement vers le pointeur.
-  const r = pivot.getBoundingClientRect();
-  if (ev.clientX < r.left - 40 || ev.clientX > r.right + 40 || ev.clientY < r.top - 40 || ev.clientY > r.bottom + 40) return poserRotation(0, 0, true);
-  const px = (ev.clientX - r.left) / r.width - 0.5, py = (ev.clientY - r.top) / r.height - 0.5;
-  poserRotation(-py * 16, px * 20, true);
-});
-
-loupe.addEventListener('pointerdown', (ev) => {
-  const t = ev.target as HTMLElement;
-  if (ev.button !== 0 || !t.closest('.loupe-pivot') || t.closest('[data-action], button, a, input')) return;
-  tourner.tire = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, rx: tourner.rx, ry: tourner.ry, bouge: false };
-  loupe.querySelector<HTMLElement>('.loupe-pivot')?.setPointerCapture(ev.pointerId);
-  loupe.classList.add('tire');
-});
-
-function lacherCarte(ev: PointerEvent): void {
-  const t = tourner.tire;
-  if (!t || t.id !== ev.pointerId) return;
-  tourner.tire = null;
-  loupe.classList.remove('tire');
-  // Lâchée, elle revient de face par le chemin le plus court, avec un léger rebond.
-  const tours = Math.round(tourner.ry / 360);
-  tourner.ry = tours * 360;
-  tourner.rx = 0;
-  poserRotation(0, tourner.ry, true);
-  if (t.bouge) ignorerClicLoupe = true;
+  const cartes = cartesDeLaGrille();
+  const i = cartes.findIndex((x) => x.dataset.modele === loupeModele);
+  const deck = deckEnConstruction();
+  const actions = loupe.querySelector<HTMLElement>('.loupe-colonne > .actions');
+  const boutons = actions ? [...actions.querySelectorAll<HTMLElement>('[data-action^="deck-"], .meta')].map((x) => x.outerHTML).join('') : '';
+  loupe.insertAdjacentHTML('beforeend', `<button class="zl-fl g" data-zl="-1" aria-label="Carte précédente"${i <= 0 ? ' disabled' : ''}><span>‹</span></button><button class="zl-fl d" data-zl="1" aria-label="Carte suivante"${i < 0 || i >= cartes.length - 1 ? ' disabled' : ''}><span>›</span></button><div class="zl-bas"><span class="zl-pos">${m.empereur ? '' : `Possédée × ${possedees(loupeModele)}`}${deck ? `<em>dont ${deck.cartes[loupeModele] ?? 0} dans ${echapper(deck.nom)}</em>` : ''}</span>${boutons}<span class="zl-nav"><span class="zl-kb">←</span><span class="zl-kb">→</span> dans l'ordre du tri</span></div>`);
 }
-loupe.addEventListener('pointerup', lacherCarte);
-loupe.addEventListener('pointercancel', lacherCarte);
-/** Le clic qui termine une rotation ne ferme pas la loupe. */
-let ignorerClicLoupe = false;
+
+/** Passe à la carte voisine de la grille (d = −1 ou 1). Faux si la carte en grand ne vient pas de la grille. */
+function carteVoisine(d: number): boolean {
+  const cartes = cartesDeLaGrille();
+  const i = cartes.findIndex((x) => x.dataset.modele === loupeModele);
+  if (i < 0) return false;
+  const voisine = cartes[i + d];
+  if (!voisine) return true;
+  voisine.scrollIntoView({ block: 'nearest' });
+  ouvrirLoupe(voisine);
+  return true;
+}
+
+document.addEventListener('keydown', (ev) => {
+  if (loupe.hidden || !loupeModele || (ev.target as HTMLElement | null)?.closest?.('input, textarea, select')) return;
+  const d = ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? 1 : ev.key === 'ArrowLeft' || ev.key === 'ArrowUp' ? -1 : 0;
+  if (d && carteVoisine(d)) { ev.preventDefault(); ev.stopImmediatePropagation(); }
+}, true);
+
+document.addEventListener('click', (ev) => {
+  const b = (ev.target as HTMLElement | null)?.closest?.<HTMLElement>('#loupe .zl-fl');
+  if (!b) return;
+  ev.preventDefault();
+  ev.stopImmediatePropagation();
+  carteVoisine(Number(b.dataset.zl));
+}, true);
 
 function fermerLoupe(): void {
   loupePlateau = null;
-  loupe.classList.remove('ouverte', 'depuis-plateau');
+  loupeModele = null;
+  loupe.classList.remove('ouverte', 'depuis-plateau', 'zlp');
   loupe.hidden = true;
   loupe.innerHTML = '';
   loupe.dataset.agit = '';
@@ -3392,7 +3491,6 @@ function zoomer(pas: number): void {
 }
 
 loupe.addEventListener('click', (ev) => {
-  if (ignorerClicLoupe) { ignorerClicLoupe = false; return; }
   const t = ev.target as HTMLElement;
   const a = t.closest<HTMLElement>('[data-action]');
   const depuis = loupePlateau;
@@ -4666,7 +4764,7 @@ app.addEventListener('submit', async (ev) => {
   if (form.classList.contains('chat-form')) return void envoyerDiscussion();
   if (soumissionEcran(form)) return;
   const code = String(new FormData(form).get('code') ?? '').trim().toUpperCase();
-  if (code) await ouvrir(code);
+  if (code) await ouvrir(code, ecranCourant() === 'rejoindre' ? reglagesAmi().deck : undefined);
 });
 
 /** Connexion perdue : si la partie n'existe plus sur le serveur (redémarrage), revenir au menu au lieu de réessayer sans fin. */
@@ -4694,7 +4792,7 @@ function retourMenu(texte?: string): void {
  * Ouvre une partie : reprend le siège du compte (sa liste de parties, gardée sur le serveur), sinon prend le siège
  * libre (le serveur rend aussi le siège que le compte tient déjà), sinon regarde en spectateur.
  */
-async function ouvrir(code: string): Promise<void> {
+async function ouvrir(code: string, deck?: ChoixDeck): Promise<void> {
   const connue = retrouver(code);
   if (connue) {
     // La partie a pu être effacée (30 jours sans mouvement) : vérifier qu'elle existe encore.
@@ -4707,8 +4805,17 @@ async function ouvrir(code: string): Promise<void> {
     return connecter(connue);
   }
   try {
-    const r = await requete<{ code: string; jeton: string; joueur: IdJoueur }>(`/api/parties/${code}/rejoindre`);
-    // Le salon laisse au joueur qui arrive le temps de choisir son deck ; il se ferme quand la partie commence.
+    const r = await requete<{ code: string; jeton: string; joueur: IdJoueur }>(`/api/parties/${code}/rejoindre`, deck ? { deck: deckPourChoix(deck) } : undefined);
+    if (deck) {
+      // Table « Avec un ami » : le deck est déjà choisi, l'arrivée mène droit au plateau.
+      await arriver({
+        num: 'III', mode: `Avec un ami · code ${code}`, statut: 'Préparation du plateau',
+        moi: joueurDuChoix('Vous', pseudoMoi(), deck),
+        adv: { lab: 'Votre ami', nom: 'Votre ami', sous: 'Deck caché jusqu\'à la fin', emp: null, cache: true },
+      }, () => { allerA('menu'); salonOuvert = false; connecter(r); }, nommerAmi);
+      return;
+    }
+    // Lien d'invitation : le salon laisse au joueur qui arrive le temps de choisir son deck ; il se ferme quand la partie commence.
     salonOuvert = true;
     connecter(r);
   } catch (err) {
@@ -4722,18 +4829,31 @@ async function ouvrir(code: string): Promise<void> {
   }
 }
 
+/** Ouvre une partie trouvée ou contre l'ordinateur : droit au plateau (placement des Empereurs), sans salon. */
+function ouvrirSansSalon(s: { code: string; jeton: string; joueur: IdJoueur }): void {
+  allerA('menu'); salonOuvert = false; salonAuRetour = false; journal.length = 0; actualiserParties();
+  connecter({ code: s.code, jeton: s.jeton, joueur: s.joueur });
+}
+
 brancherMiseEnRelation({
   rerendre: () => { if (!session) rendre(); },
-  // Partie trouvée : droit au plateau (placement des Empereurs), sans passer par le salon.
-  ouvrirPartie: (s) => { allerA('menu'); salonOuvert = false; salonAuRetour = false; journal.length = 0; actualiserParties(); connecter(s); },
+  ouvrirPartie: (s) => void arriver({
+    num: 'I', mode: 'Trouver un adversaire · partie amicale', statut: 'Préparation du plateau',
+    moi: joueurDuChoix('Vous', pseudoMoi(), s.deck),
+    adv: { lab: 'Adversaire · non classé', nom: s.adversaire ?? 'Adversaire', sous: 'Deck caché jusqu\'à la fin', emp: null, cache: true },
+  }, () => ouvrirSansSalon(s)),
 });
-// Partie contre l'ordinateur : droit au plateau, elle aussi.
 brancherOrdinateur({
   rerendre: () => { if (!session) rendre(); },
-  ouvrirPartie: (s) => { allerA('menu'); salonOuvert = false; salonAuRetour = false; journal.length = 0; actualiserParties(); connecter(s); },
+  ouvrirPartie: (s) => {
+    const adverse = s.deckOrdinateur ? joueurDuChoix(`Ordinateur · ${s.niveau}`, 'Ordinateur', s.deckOrdinateur) : { lab: `Ordinateur · ${s.niveau}`, nom: 'Ordinateur', sous: 'Deck aléatoire', emp: null, cache: true };
+    void arriver({ num: 'II', mode: `Contre l'ordinateur · ${s.niveau}`, statut: 'Préparation du plateau', moi: joueurDuChoix('Vous', pseudoMoi(), s.deck), adv: adverse }, () => ouvrirSansSalon(s));
+  },
 });
 
 appliquerZoom();
+marquerAnimations();
+installerSceneMenu(app);
 installerInfobulles();
 installerDessins();
 // Le plateau de pierre gravée (charte, section 10) sert de fond à la table ; redessiné si une partie a 9 rangées.

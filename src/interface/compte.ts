@@ -248,7 +248,7 @@ function ecranInscription(): string {
       ${note()}
       ${champ({ nom: 'pseudo', libelle: 'Pseudo', autocomplete: 'username', min: PSEUDO_MIN, max: PSEUDO_MAX, aide: `De ${PSEUDO_MIN} à ${PSEUDO_MAX} caractères : lettres, chiffres, espace, tiret, apostrophe. Vos adversaires le verront.` })}
       ${champ({ nom: 'email', libelle: 'Adresse e-mail', type: 'email', autocomplete: 'email', aide: 'Pour confirmer le compte et retrouver un mot de passe oublié. Elle n\'est montrée à personne.' })}
-      ${champ({ nom: 'motDePasse', libelle: 'Mot de passe', type: 'password', autocomplete: 'new-password', min: MDP_MIN, aide: `${MDP_MIN} caractères au moins.` })}
+      ${champ({ nom: 'motDePasse', libelle: 'Mot de passe', type: 'password', autocomplete: 'new-password', min: MDP_MIN })}
       ${champ({ nom: 'motDePasse2', libelle: 'Mot de passe, encore une fois', type: 'password', autocomplete: 'new-password', min: MDP_MIN })}
       ${soumettre('Créer mon compte')}
       <div class="compte-liens">${lien("J'ai déjà un compte", 'connexion')}</div>
@@ -333,6 +333,46 @@ function ecranMonCompte(): string {
         </form>
       </details>
     </section>`, `${boutonRetour()}${plaqueBouton('Se déconnecter', 'compte-deconnexion')}`, { retour: retourCoin() });
+}
+
+// « Mon compte » dans la scène du menu (consignes d'Eliot du 19/12/2026) : à gauche, le sceau du pseudo et ses
+// chiffres (lus dans son profil, GET /api/profil) ; à droite, l'adresse, la collection et les formulaires.
+let statsPseudo: string | null = null;
+let stats: Record<string, unknown> | null = null;
+
+/** Écrit les chiffres du profil arrivés après le rendu, sans redessiner l'écran. */
+function remplirStats(): void {
+  if (!stats || typeof document === 'undefined') return;
+  for (const b of document.querySelectorAll<HTMLElement>('.zc [data-zc]')) b.textContent = String(stats[b.dataset.zc ?? ''] ?? '—');
+}
+
+/** Le contenu de « Mon compte » posé sur la scène du menu ; `fond` : l'illustration de l'Empereur du menu. */
+export function sceneCompte(fond: string | null): string {
+  const c = etat.compte;
+  if (!c) return '';
+  const d = new Date(c.creeLe);
+  const date = Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const co = collectionChargee();
+  const depart = co ? DECKS_DEPART.find((x) => x.id === co.deckDepart) : undefined;
+  if (statsPseudo !== c.pseudo && typeof fetch === 'function') {
+    statsPseudo = c.pseudo;
+    stats = null;
+    fetch(`/api/profil?pseudo=${encodeURIComponent(c.pseudo)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: Record<string, unknown> | null) => { if (j) { stats = j; remplirStats(); } })
+      .catch(() => undefined);
+  }
+  const chiffre = (cle: string, libelle: string, classe = '') => `<div${classe ? ` class="${classe}"` : ''}><b data-zc="${cle}">${echapper(String(stats?.[cle] ?? '—'))}</b><span>${libelle}</span></div>`;
+  const collection = [depart ? 'deck de départ' : '', co?.accesComplet ? 'toutes les cartes (testeur)' : ''].filter(Boolean).join(' · ');
+  const bouton = (libelle: string, o = '') => `<button type="submit" class="zj-bt${o}"><i></i><span>${libelle}</span></button>`;
+  return `<div class="zc"><div class="zc-fond"${fond ? ` style="background-image:url('${fond}')"` : ''}></div>
+<button type="button" class="zj-retour" data-action="ecran" data-ecran="menu" aria-label="Retour au menu"></button><header class="zc-titre"><h1>Mon compte</h1></header>
+<section class="zc-g"><div class="zc-sceau" aria-hidden="true"><span>${echapper(c.pseudo.charAt(0).toUpperCase())}</span></div><h2>${echapper(c.pseudo)}</h2><p class="zc-it">${date ? `Inscrit le ${date} · ` : ''}non classé</p>
+<div class="zc-stats">${chiffre('parties', 'Parties')}${chiffre('victoires', 'Victoires', 'v')}${chiffre('defaites', 'Défaites')}${chiffre('nulles', 'Nulles')}</div></section>
+<section class="zc-d">${note()}<h3 class="zc-sec">Compte</h3><dl class="zc-fiche"><div><dt>Adresse</dt><dd>${echapper(c.email)}</dd></div>${collection ? `<div><dt>Collection</dt><dd>${depart ? echapper(depart.nom) : 'Toutes les cartes'}<span>${collection}</span></dd></div>` : ''}</dl>
+<form class="compte-formulaire zc-form" data-action="compte-mot-de-passe" novalidate><h3 class="zc-sec">Changer de mot de passe</h3><input type="text" name="pseudo" autocomplete="username" value="${echapper(c.pseudo)}" hidden><div class="zc-deux">${champ({ nom: 'ancien', libelle: 'Actuel', type: 'password', autocomplete: 'current-password' })}${champ({ nom: 'nouveau', libelle: 'Nouveau', type: 'password', autocomplete: 'new-password', min: MDP_MIN })}</div>${bouton('Changer', ' leger')}</form>
+${co?.accesComplet ? '' : `<form class="compte-formulaire zc-form" data-action="compte-code" novalidate><h3 class="zc-sec">Code des testeurs</h3><div class="zc-ligne">${champ({ nom: 'code', libelle: 'Le code donné par l\'auteur', type: 'password', autocomplete: 'off' })}${bouton('Débloquer', ' leger')}</div></form>`}
+<div class="zc-pied"><button type="button" class="zj-bt" data-action="compte-deconnexion"><i></i><span>Se déconnecter</span></button><details class="zc-sup"><summary>Supprimer mon compte</summary><form class="compte-formulaire zc-form" data-action="compte-supprimer" novalidate><p>Le compte, son adresse et ses sessions sont effacés pour de bon. Les parties en cours restent jouables, sans votre pseudo.</p><div class="zc-ligne">${champ({ nom: 'motDePasse', libelle: 'Mot de passe', type: 'password', autocomplete: 'current-password' })}${bouton('Supprimer', ' zc-danger')}</div></form></details></div></section></div>`;
 }
 
 /** La ligne « Collection » de « Mon compte » : deck de départ reçu, accès des testeurs. */

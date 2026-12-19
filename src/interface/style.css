@@ -177,20 +177,20 @@ input[type=number].x { width: 4.2em; }
   font-family: var(--police-libelle); font-style: normal; font-weight: 700; font-size: calc(10 * var(--u)); line-height: calc(14 * var(--u));
   letter-spacing: calc(1.8 * var(--u)); color: var(--da-sable); filter: drop-shadow(0 calc(.6 * var(--u)) calc(1.2 * var(--u)) rgba(13, 11, 10, .9));
 }
-.carte-jeu.gabarit-sort .nom { top: calc(236 * var(--u)); }
-.carte-jeu.gabarit-sort .type { top: calc(221 * var(--u)); }
-.carte-jeu.gabarit-batiment .nom { top: calc(184 * var(--u)); }
-.carte-jeu.gabarit-batiment .type { top: calc(169 * var(--u)); }
+.carte-jeu.gabarit-sort .nom { top: calc(150 * var(--u)); }
+.carte-jeu.gabarit-sort .type { top: calc(135 * var(--u)); }
+.carte-jeu.gabarit-batiment .nom { top: calc(150 * var(--u)); }
+.carte-jeu.gabarit-batiment .type { top: calc(135 * var(--u)); }
 .carte-jeu .texte {
   position: absolute; left: calc(76 * var(--u)); width: calc(228 * var(--u)); top: calc(314 * var(--u)); height: calc(118 * var(--u));
   display: flex; flex-direction: column; justify-content: center; text-align: left;
   font-family: var(--police-texte); font-weight: 500; font-size: calc(var(--taille, 16) * var(--u)); line-height: 1.18; color: var(--da-encre-texte);
 }
 .carte-jeu.avec-ambiance .texte { height: calc(84 * var(--u)); }
-.carte-jeu.gabarit-sort .texte { top: calc(298 * var(--u)); height: calc(134 * var(--u)); }
-.carte-jeu.gabarit-sort.avec-ambiance .texte { height: calc(100 * var(--u)); }
-.carte-jeu.gabarit-batiment .texte { top: calc(302 * var(--u)); height: calc(130 * var(--u)); }
-.carte-jeu.gabarit-batiment.avec-ambiance .texte { height: calc(96 * var(--u)); }
+.carte-jeu.gabarit-sort .texte { top: calc(212 * var(--u)); height: calc(220 * var(--u)); }
+.carte-jeu.gabarit-sort.avec-ambiance .texte { height: calc(186 * var(--u)); }
+.carte-jeu.gabarit-batiment .texte { top: calc(268 * var(--u)); height: calc(164 * var(--u)); }
+.carte-jeu.gabarit-batiment.avec-ambiance .texte { height: calc(130 * var(--u)); }
 /* Texte d'ambiance : en italique au bas du panneau, sous un petit filet de métal. */
 .carte-jeu .ambiance {
   position: absolute; left: calc(76 * var(--u)); width: calc(228 * var(--u)); top: calc(404 * var(--u)); height: calc(30 * var(--u));
@@ -324,22 +324,8 @@ button[data-info], [data-action][data-info] { cursor: pointer; }
 #loupe .loupe-contenu { position: relative; display: flex; flex-direction: column; align-items: center; gap: .9rem; transform: scale(.88) translateY(1rem); opacity: 0; transition: transform .26s var(--aisance), opacity .18s ease; }
 #loupe.ouverte .loupe-contenu { transform: none; opacity: 1; }
 #loupe .carte-jeu { box-shadow: 0 1.5rem 4rem #000, 0 0 3rem rgba(244, 221, 150, .12); cursor: default; }
-/* La carte en grand en 3D (demande de Julian du 13/12/2026) : elle s'incline vers le pointeur, tourne quand on la tire,
-   montre au revers le dos de sa divinité, et revient de face avec un léger rebond. */
-#loupe .loupe-scene { perspective: 1700px; }
-#loupe .loupe-pivot { position: relative; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .14s ease-out; cursor: grab; touch-action: none; user-select: none; }
-#loupe .loupe-pivot.ressort { transition: transform .75s cubic-bezier(.2, 1.35, .35, 1); }
-#loupe.tire .loupe-pivot { transition: none; cursor: grabbing; }
-#loupe .loupe-pivot > .carte-jeu { backface-visibility: hidden; cursor: inherit; }
-#loupe .loupe-dos { --l: 100%; position: absolute; inset: 0; transform: rotateY(180deg); backface-visibility: hidden; box-shadow: 0 1.5rem 4rem #000; }
-#loupe .loupe-reflet {
-  position: absolute; inset: 0; pointer-events: none; border-radius: 4.69% / 3.35%; backface-visibility: hidden; transform: translateZ(1px);
-  background: radial-gradient(circle at var(--reflet-x, 50%) var(--reflet-y, 30%), rgba(239, 229, 204, .26) 0%, rgba(244, 221, 150, .08) 30%, rgba(244, 221, 150, 0) 58%);
-  mix-blend-mode: screen; opacity: 0; transition: opacity .3s ease;
-}
-#loupe .loupe-scene:hover .loupe-reflet, #loupe.tire .loupe-reflet { opacity: 1; }
-#loupe .loupe-pivot.de-dos .loupe-reflet { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { #loupe .loupe-pivot, #loupe .loupe-pivot.ressort { transition: none; } }
+/* La carte en grand est de face, sans rotation ni reflet (maquette d'Eliot du 19/12/2026). */
+#loupe .loupe-pivot { position: relative; }
 #loupe .loupe-colonne { display: flex; flex-direction: column; align-items: center; gap: .9rem; }
 /* L'histoire de la carte (lore), à côté de la carte en grand (demande de Julian du 14/12/2026). */
 #loupe .loupe-contenu.avec-lore { flex-direction: row; align-items: center; gap: 2.2rem; }
@@ -364,7 +350,6 @@ button[data-info], [data-action][data-info] { cursor: pointer; }
 }
 #loupe .actions { justify-content: center; }
 #loupe .actions .meta { color: var(--hera-clair); }
-#loupe .aide-loupe { font-size: .85rem; font-style: italic; color: var(--ui-texte-secondaire); }
 #loupe .loupe-fermer { position: absolute; top: 1rem; right: 1rem; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--filet); background: var(--ui-puce); color: var(--ui-or-clair); font-size: 1.1rem; }
 
 @media (prefers-reduced-motion: reduce) {
