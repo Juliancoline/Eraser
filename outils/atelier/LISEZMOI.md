@@ -140,6 +140,7 @@ Relancer les moches (quand Julian le dit) :
 2. Lire la collection `avis-illustrations` (`db_list`, `as_file`), puis `node --experimental-strip-types outils/atelier/appliquer.ts --avis <fichier>` : recopie les avis dans `data/illustrations.json` (champ `avis` de chaque image ; un avis sur une image refaite depuis est ignoré) et liste les moches.
 3. Regarder les belles (leur prompt, leur image) et ce qu'elles ont en commun ; s'en servir pour le style commun, les variations ou la description des moches, avec l'accord de Julian.
 4. `npm run illustrations -- --avis moche` (`--essai` d'abord) : refait les moches dont le prompt a changé, et liste les autres. Pour un même prompt, le modèle rend presque la même image (constaté le 19/12/2026 sur 50 moches relancées telles quelles) : une moche ne vaut d'être refaite qu'une fois sa description réécrite (une retouche du style commun ne suffit pas). Une belle n'est jamais refaite sans `--forcer` ; une image marquée « garder » puis notée « moche » se refait comme les autres. Une image refaite perd son avis.
+5. Un style nommé peut remplacer le tirage de certaines cartes (19/12/2026) : `variations.styles` de `data/images-cartes.json` (par exemple `encre`, le style d'Œil de Khim Tay, rendu et lumière) et `variations.par_carte` (id de la carte → nom du style). Les champs que le style ne donne pas restent tirés de l'id. L'onglet « Images » ne les règle pas encore ; `appliquer.ts --images` les garde.
 
 ## Construire et publier
 

@@ -88,7 +88,10 @@ function propres(o: unknown, defaut?: ConsignesImages): ConsignesImages {
 function variationsDe(v: unknown): VariationsImages | undefined {
   const g = (v && typeof v === 'object' ? v : null) as Record<string, unknown> | null;
   const liste = (l: unknown) => (Array.isArray(l) ? l.filter((x): x is string => typeof x === 'string' && !!x.trim()) : []);
-  return g ? { rendus: liste(g.rendus), tons: liste(g.tons), lumieres: liste(g.lumieres), cadrages: liste(g.cadrages), cadrages_lointains: liste(g.cadrages_lointains) } : undefined;
+  const objet = (o: unknown) => (o && typeof o === 'object' && !Array.isArray(o) ? o as Record<string, unknown> : {});
+  const styles = Object.fromEntries(Object.entries(objet(g?.styles)).map(([nom, st]) => [nom, Object.fromEntries(Object.entries(objet(st)).filter(([, x]) => typeof x === 'string'))]));
+  const parCarte = Object.fromEntries(Object.entries(objet(g?.par_carte)).filter(([, x]) => typeof x === 'string')) as Record<string, string>;
+  return g ? { rendus: liste(g.rendus), tons: liste(g.tons), lumieres: liste(g.lumieres), cadrages: liste(g.cadrages), cadrages_lointains: liste(g.cadrages_lointains), styles, par_carte: parCarte } : undefined;
 }
 let VARIATIONS: VariationsImages | undefined;
 

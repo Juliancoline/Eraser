@@ -83,6 +83,19 @@ describe('Illustrations des cartes', () => {
     expect(v.cadrages_lointains!.every((c) => batiment.has(c))).toBe(true);
   });
 
+  it('un style nommé remplace le tirage des cartes qui le portent, et seulement les champs qu\'il donne', async () => {
+    const { variationDe } = await import('../outils/atelier/prompt-image.ts');
+    const v = consignes.variations!;
+    const style = { rendu: 'encre', lumiere: 'contre-jour' };
+    const k = { ...consignes, variations: { ...v, styles: { encre: style }, par_carte: { 'carte-a': 'encre', 'carte-b': 'inconnu' } } };
+    const carte = { nom: 'A', deck: 'Khim Tay', rarete: 'Commun', categorie: 'Sort', types: [], description_image: 'A.' };
+    const tire = variationDe({ ...carte, id: 'carte-a' }, consignes);
+    expect(variationDe({ ...carte, id: 'carte-a' }, k)).toEqual({ ...tire, ...style });
+    expect(variationDe({ ...carte, id: 'carte-b' }, k)).toEqual(variationDe({ ...carte, id: 'carte-b' }, consignes));
+    // Les styles du jeu ne nomment que des styles qui existent.
+    for (const [id, nom] of Object.entries(v.par_carte ?? {})) expect(v.styles?.[nom], id).toBeTruthy();
+  });
+
   it('chaque image du manifeste est dans public/illustrations, et une carte sans image n\'a pas d\'adresse', async () => {
     const { existsSync } = await import('node:fs');
     const manifeste = JSON.parse(readFileSync(new URL('../data/illustrations.json', import.meta.url), 'utf8')) as { images: Record<string, { fichier: string; empreinte: string }> };

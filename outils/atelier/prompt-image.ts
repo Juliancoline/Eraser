@@ -8,7 +8,12 @@
  * un rendu, des tons, une lumière et un cadrage de ces listes, tirés de son id, donc toujours les mêmes pour elle.
  * Rendu et tons ajoutés le soir même (« varier les tons, les degrés de réalisme, la lumière ») ; facultatifs.
  */
-export interface VariationsImages { rendus?: string[]; tons?: string[]; lumieres: string[]; cadrages: string[]; cadrages_lointains?: string[] }
+export interface VariationsImages {
+  rendus?: string[]; tons?: string[]; lumieres: string[]; cadrages: string[]; cadrages_lointains?: string[];
+  /** Styles nommés qui remplacent tout ou partie du tirage d'une carte (19/12/2026 : celui d'Œil de Khim Tay, que Julian
+   *  préfère « parce qu'elle détonne », donné aux moches à refaire), et la carte qui en porte un (id → nom du style). */
+  styles?: Record<string, VariationCarte>; par_carte?: Record<string, string>;
+}
 /** Les listes des variations, dans l'ordre de la ligne « Pour cette carte » du prompt, avec leur libellé. */
 const LISTES_VARIATIONS = [
   { cle: 'rendus', champ: 'rendu', libelle: 'rendu' }, { cle: 'tons', champ: 'tons', libelle: 'tons' },
@@ -76,6 +81,8 @@ export function variationDe(c: CartePrompt, k: ConsignesImages | null): Variatio
     const l = [...(v[cle] ?? []), ...lointains].filter((x) => x.trim());
     if (l.length) r[champ] = l[empreinteTexte(`${id}|${cle}`) % l.length];
   }
+  const impose = v.styles?.[v.par_carte?.[id] ?? ''];
+  for (const { champ } of LISTES_VARIATIONS) if (impose?.[champ]?.trim() && !(champ === 'cadrage' && c._jeton)) r[champ] = impose[champ];
   return r;
 }
 

@@ -219,7 +219,7 @@
     "deplacement": "1 H V",
     "portee": "3 H V D",
     "effet": "Passif : chaque fois qu'un pion est sacrifié, ce pion gagne +1 ATK et +1 PV.",
-    "description_image": "Une prêtresse humaine aux cheveux roux tressés, le corps couvert de tatouages de ronces, se tient debout dans un cercle de pierres levées, une faucille d'argent à la main. Derrière elle brûle un grand feu rituel. Forêt sombre, nuit sans lune.",
+    "description_image": "Une prêtresse humaine maigre, au crâne rasé couvert de tatouages de ronces, agenouillée devant un autel de pierre fendu ; elle boit à deux mains dans une coupe d'os pendant qu'une fumée rouge monte de l'autel et s'enroule autour d'elle. Vue de profil, en contre-jour devant une grande lune pâle. Ruines d'un temple dans les marais.",
     "types": [
       "Humain",
       "Occultiste"
@@ -438,7 +438,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Soignez vos pions, bâtiments et Empereurs de 2 PV, puis piochez 1 carte.",
-    "description_image": "Paysage : une prairie au bord d'une rivière après la bataille, sous une pluie de pétales lumineux. Des soldats blessés se relèvent entre les tentes de soin. Lumière dorée du soir.",
+    "description_image": "Une guérisseuse humaine en robe verte, debout sur un tertre au milieu d'un champ de bataille, lève les deux bras : une onde de lumière verte et dorée se répand d'elle en cercle sur l'herbe, et autour d'elle des soldats couchés se redressent. Vue de loin, sa silhouette au centre, sous un ciel immense et clair.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -643,7 +643,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : vos jetons Arbre ont +1 PV.\nPassif : vos jetons Dryade ont +1 ATK.",
-    "description_image": "Moxya, magicienne humaine aux longs cheveux mêlés de lierre et à la robe tissée de feuilles, marche pieds nus dans une forêt sous la pluie. Derrière elle, à chacun de ses pas, de jeunes arbres sortent de terre. Elle se retourne vers nous, le visage triste.",
+    "description_image": "Moxya, magicienne humaine aux longs cheveux vert d'eau, pleure à genoux dans une clairière ; ses larmes tombent dans la terre et, autour d'elle, de jeunes arbres et de minuscules dryades jaillissent en cercle. Une main posée sur le sol, l'autre sur le cœur. Vue de côté, en contre-jour devant une cascade blanche.",
     "types": [
       "Humain",
       "Mage"
@@ -703,7 +703,7 @@
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Passif : les cartes de votre adversaire coûtent 1 faveur de plus.",
-    "description_image": "Erik De Fontaine, percepteur humain en pourpoint vert et or, moustache soignée, vise à l'arbalète depuis le haut d'une tour de péage une caravane de marchands sur la route en contrebas. Vu de derrière son épaule. Coucher de soleil.",
+    "description_image": "Erik De Fontaine, percepteur humain au chapeau à plume et au manteau vert brodé d'or, se tient au milieu d'un pont-levis, un pied posé sur une malle de pièces ; son arbalète repose sur son épaule et il tend une main gantée, paume ouverte, vers un convoi de voyageurs arrêté devant lui. Vue en contre-plongée, la porte fortifiée derrière lui.",
     "types": [
       "Humain",
       "Archée"
@@ -1043,7 +1043,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : vos jetons Arbre et Dryade ont +3 ATK et Riposte.\nActif : invoquez 2 jetons Arbre.",
-    "description_image": "Mélène, mère des natures, titan douce et immense au corps de terre, d'écorce et de fleurs, ouvre les bras ; deux arbres jaillissent de ses paumes tandis que des dryades et des arbres armés se dressent à ses pieds, prêts au combat. Forêt profonde. Lumière verte et or ruisselante.",
+    "description_image": "Mélène, titan aussi haute qu'une colline, faite de terre, d'écorce et de racines, sans visage humain : à la place de la tête, une couronne de branches en fleurs. Elle avance à grands pas dans une vallée ; à chacun de ses pas, des arbres armés et des dryades surgissent du sol et marchent avec elle. Vue d'en bas, depuis l'herbe, sa silhouette coupe un ciel pâle.",
     "types": [
       "Titan",
       "Colosse"
@@ -1274,7 +1274,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus, Héra et Khim Tay.\nActif : jusqu'à votre prochain tour, tous vos pions gagnent Bouclier (1 faveur Filitus), Rapide (1 faveur Héra) ou Camouflage (1 faveur Khim Tay).",
-    "description_image": "Agiastiada, citadelle pirate immense, portuaire.",
+    "description_image": "Agiastiada, immense citadelle pirate bâtie sur un rocher au milieu de la mer : tours de pierre blanche hérissées de mâts, de passerelles et de voiles rapiécées, un port fortifié où s'entassent des dizaines de navires. Vue depuis la mer, au ras des vagues : la citadelle se dresse en silhouette sombre devant un ciel de fin de jour très clair. Une seule bannière claque au sommet de la plus haute tour.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1578,7 +1578,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : sacrifiez un jeton Arbre de la colonne de ce bâtiment pour invoquer 1 jeton Dryade sur sa case.",
-    "description_image": "Paysage : une forêt enchantée aux arbres blancs et tordus, dont les feuilles brillent comme des lucioles vertes et dorées. Un sentier de pierre s'enfonce dans la brume entre les troncs. Nuit.",
+    "description_image": "Paysage : un arbre immense, blanc comme l'os, au tronc tordu en spirale, seul au milieu d'une clairière. Ses racines plongent dans un étang immobile ; à son pied, une dryade à demi sortie de l'écorce tend la main vers l'eau. Brume pâle tout autour, nuée de lucioles vertes qui montent de l'étang.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1604,7 +1604,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : à son arrivée, son ATK et ses PV deviennent ceux du pion qui a le plus de PV.",
-    "description_image": "Jathot, le libérateur, guerrier humain musclé, chaînes brisées aux poignets, armure dépareillée, épée longue à deux mains, fait face à un colosse ; sa silhouette grandit jusqu'à égaler celle de son adversaire. Carrière de pierre claire. Éclat doré sur ses chaînes rompues.",
+    "description_image": "Jathot, guerrier humain massif, les chaînes brisées pendant à ses poignets, lève son épée longue au-dessus de sa tête en criant ; son ombre, projetée sur la paroi d'une falaise derrière lui, est celle d'un géant. Vue en contre-plongée, en contre-jour devant un soleil blanc.",
     "types": [
       "Humain",
       "Guerrier"

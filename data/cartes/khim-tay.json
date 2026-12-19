@@ -131,7 +131,7 @@
     "deplacement": 0,
     "portee": 0,
     "effet": "Passif : Ancré.\nPassif : occupe 2 cases en largeur.\nPassif : vos pions tirent à travers ce pion, et leur attaque inflige alors +2 dégâts.",
-    "description_image": "Un haut mur de voiles noirs tendus entre deux poteaux d'ébène, large et immobile, ancré au sol par de lourdes chaînes. Les voiles ondulent comme de la fumée, et des traits venus de l'arrière les traversent en gagnant de l'éclat. Lande sombre et ventée. Filets argentés le long des lignes de tir.",
+    "description_image": "Une grande voile noire déchirée, tendue entre deux mâts brisés plantés dans la lande comme un rempart. Le vent la gonfle ; à travers ses déchirures, des flèches lumineuses tirées de derrière elle filent vers l'ennemi. Vue de face, la voile se découpe sur un ciel blanc d'orage.",
     "types": [
       "Pion bâtiment",
       "Muraille"
@@ -189,7 +189,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Actif : invoquez 1 jeton Araignée sur votre zone de déploiement.",
-    "description_image": "Un mage humain émacié en robe noire effrangée, capuche relevée, tend un bâton de bois mort vers un cercle de runes tracé dans la terre, d'où sort une araignée noire de la taille d'un chien. Cimetière brumeux aux pierres penchées. Lueur qui monte du cercle et éclaire ses mains osseuses.",
+    "description_image": "Un mage humain squelettique, capuche noire, debout au sommet d'une pierre tombale ; de sa main tendue tombent des fils noirs au bout desquels descendent des dizaines d'araignées. Vu en contre-plongée, en silhouette devant une lune pâle énorme. Cimetière en dessous.",
     "types": [
       "Humain",
       "Mage"
@@ -333,7 +333,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Votre adversaire défausse 1 carte aléatoire.",
-    "description_image": "Paysage : une bibliothèque en ruine dont les livres brûlent ; les pages enflammées s'envolent en cendres par le toit effondré, vers un ciel de nuit. Personne. La seule lumière vient des braises.",
+    "description_image": "Objet : un grand livre ouvert sur un lutrin de pierre, dont les pages s'effacent : les lettres se détachent et s'envolent comme des cendres noires, emportées par le vent. Une main squelettique tourne une page déjà vierge. Fond de brume pâle.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -535,7 +535,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 3 faveurs Khim Tay pour invoquer 1 jeton Tombe.",
-    "description_image": "Le paysage montre une mer de tombe à perte d'horizon. Ciel sans soleil ni lune.",
+    "description_image": "Paysage : une vallée entière couverte de tombes, à perte d'horizon, comme un champ de pierres grises plantées à l'infini. Au premier plan, un berger encapuchonné, appuyé sur sa houlette, garde un troupeau de moutons squelettiques qui paissent entre les tombes. Ciel blanc et vide, sans soleil ni lune.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1348,7 +1348,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Actif : ce pion gagne 1 mot-clé aléatoire.",
-    "description_image": "Entité se nourrissant de corps pour grandir. Boule chair géante et destructrice.",
+    "description_image": "Âpreté, une masse de chair gigantesque et ronde, faite de corps soudés, roule à travers un camp de guerre en écrasant tentes et palissades ; des soldats sont happés dans sa masse, qui grossit à vue d'œil. Vue de face, au ras du sol : la boule de chair emplit presque toute l'image devant un ciel blanc de poussière.",
     "types": [
       "Nim'Or",
       "Chevalier"
@@ -1436,7 +1436,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Invoquez 2 jetons Tombe.",
-    "description_image": "Un cortège de pleureuses en robes noires dépose des fleurs devant deux pierres tombales qui sortent de terre au même instant, soulevant la terre fraîche. Cimetière à flanc de colline, cyprès en silhouette. Lueur pâle qui suinte des tombes neuves.",
+    "description_image": "Deux tombes de pierre noire jaillissent de la terre d'une colline nue, soulevant mottes et racines ; une silhouette encapuchonnée, de dos, se tient entre elles, une lanterne à la main. Par la terre fendue, des mains osseuses agrippent déjà le bord des tombes. Ciel immense et pâle derrière, un vol de corbeaux.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1492,7 +1492,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Vol, Bouclier, Voyance.",
-    "description_image": "Paysage : Anemos, un grand corbeau mort vivant aux plumes noires et aux yeux vide, les ailes déployées, plane au-dessus des forêt noir.",
+    "description_image": "Anemos, un corbeau mort-vivant grand comme un cheval, aux plumes noires déchirées qui laissent voir les os, aux orbites vides, plonge en piqué, ailes repliées, vers une forêt noire. Vue de dessus, juste derrière lui : la forêt et une rivière d'argent loin en dessous, sous un ciel pâle de petit matin.",
     "types": [
       "Bête",
       "Eclaireur"

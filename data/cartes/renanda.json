@@ -580,7 +580,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : après avoir attaqué, téléporte sa cible sur la case symétrique, de l'autre côté de ce pion. Si un pion s'y trouve, ils échangent leurs places ; si cette case est hors du plateau, sa cible échange sa place avec ce pion.",
-    "description_image": "Zam Man, demi-dieu nash mur à la peau gris-bleu écaillée et aux oreilles en nageoire, porte un masque de nacre à deux visages, l'un souriant, l'autre grimaçant. Accroupi en haut d'un mât au-dessus d'un port, la nuit, il tient deux dagues courbes. Pleine lune derrière lui.",
+    "description_image": "Zam'Man est une silhouette longiligne à la peau gris-bleu, coiffée de larges cornes en forme de croissant. Son torse est maigre et ses longues mains effilées sont croisées sur un bâton fin. Il est drapé d'une longue étoffe sombre et se tient devant un losange doré gravé d'un cercle de runes.",
     "types": [
       "Demi-dieu",
       "Nash Mur",
@@ -816,7 +816,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Infligez 5 dégâts à un pion et aux pions adjacents.",
-    "description_image": "Une chaudière rivetée rougit, se gonfle et éclate au milieu d'un groupe de soldats ennemis, projetant autour d'elle une vague de vapeur brûlante et de métal fondu. Les rivets sautent comme des balles. Atelier en ruine. Le métal chauffé à blanc tranche sur le bleu froid de la vapeur.",
+    "description_image": "Un canon à vapeur trop chauffé explose au milieu d'une escouade ennemie : boule de vapeur blanche, rivets et éclats de métal rougeoyant projetés en cercle, soldats soufflés. Vue de loin, la colonne de vapeur monte en champignon vers le ciel.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -978,7 +978,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : Camouflage, Bouclier, Rapide.\nPassif : quand ce pion élimine un pion adverse, il peut se déplacer et attaquer de nouveau.",
-    "description_image": "Meerymah, assassine au visage ferme cheveux tressés de fils dorés, deux longues dagues courbes. Elle surgit d'une ombre, achève un ennemi et pivote déjà vers la cible suivante, entourée d'une aura protectrice à peine visible. Temple en ruine. Un rai de lumière froide découpe sa silhouette.",
+    "description_image": "Meerymah, assassine humaine aux tresses mêlées de fils d'or, bondit au-dessus d'un ennemi qui s'effondre, ses deux dagues courbes déjà tendues vers un second ennemi. Vue de côté : toute sa silhouette en mouvement se découpe sur l'immense fenêtre ronde d'un temple, blanche de lumière.",
     "types": [
       "Humain",
       "Assassin"
@@ -1099,7 +1099,7 @@
     "deplacement": 0,
     "portee": 0,
     "effet": "Passif : Ancré, Blindé.\nPassif : un pion ou Empereur repoussé contre ce pion subit 30 dégâts.",
-    "description_image": "Un gouffre béant au fond de l'océan : un tourbillon d'eau noire qui aspire des épaves de navires vers les profondeurs. Sur ses bords, des rochers couverts de corail en forme de crocs. Vue plongeante depuis la surface, des rayons de lumière bleue qui disparaissent dans le noir.",
+    "description_image": "Un gigantesque tourbillon noir creusé dans l'océan, vu d'en haut, aspire un navire pirate qui bascule dans le vide ; sur les bords du gouffre, des récifs en forme de crocs. Écume blanche en spirale, mer pâle et argentée tout autour.",
     "types": [
       "Pion bâtiment",
       "Fixe"
@@ -1376,7 +1376,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : payez 2 faveurs Renanda pour que vos pions Nash Mur gagnent +1 ATK.",
-    "description_image": "Etendu d'eau. Paysage d'océan.",
+    "description_image": "Paysage : un océan sans fin sous un ciel blanc ; une seule vague immense se dresse au centre, et dans sa paroi translucide on devine une cité engloutie des Nash Mur et des silhouettes qui nagent. Au premier plan, une petite barque.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1515,7 +1515,7 @@
     "deplacement": 0,
     "portee": 0,
     "effet": "Passif : à la fin de votre tour, ce pion gagne 1 charge.\nActif : infligez 1 dégât par charge à un pion adverse adjacent, puis sacrifiez ce pion.",
-    "description_image": "Une créature géante des abysses, mi-crustacé mi-poisson des profondeurs, tapie dans une crevasse, la gueule pleine de crocs translucides grande ouverte. Un leurre lumineux pend au-dessus de sa tête et attire des poissons. Eau noire des abysses.",
+    "description_image": "Une créature des abysses géante, mi-crustacé mi-poisson, aux crocs translucides, enroulée sur elle-même dans une crevasse ; son corps se gonfle de lumière bleue, de plus en plus fort, prêt à éclater. Au premier plan, un minuscule plongeur nash mur s'enfuit à la nage. Eau claire et pâle au-dessus.",
     "types": [
       "Pion bâtiment",
       "Bête",

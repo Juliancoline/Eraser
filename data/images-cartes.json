@@ -98,6 +98,39 @@
     "cadrages_lointains": [
       "plan très large vu de très loin : le sujet n'est qu'une silhouette nette et reconnaissable au centre d'un paysage immense (ciel, montagnes, plaine, ruines, armée)",
       "plan d'ensemble épique vu de très haut et de très loin : le lieu ou la bataille entière, le sujet repérable au centre par sa lumière ou sa couleur"
-    ]
+    ],
+    "styles": {
+      "encre": {
+        "rendu": "illustration à l'encre stylisée, un tout petit peu animée, comme la case peinte d'une bande dessinée : grands coups de pinceau calligraphiques et éclaboussures d'encre, aplats francs, contours vifs, formes simplifiées et dynamiques, palette réduite à trois ou quatre tons",
+        "lumiere": "contre-jour : le sujet, sombre et dense, se découpe sur un fond clair, pâle et lumineux (ciel, brume ou mur de lumière), ses contours éclairés d'un liseré vif"
+      }
+    },
+    "par_carte": {
+      "filitus-citadelle-de-filitus": "encre",
+      "filitus-foret-enchante": "encre",
+      "filitus-grace-collective": "encre",
+      "filitus-hal-go-le-batisseur": "encre",
+      "filitus-maitre-d-armes": "encre",
+      "filitus-percepteur-de-la-dime": "encre",
+      "filitus-resurrection": "encre",
+      "filitus-sanatorium-des-fievres": "encre",
+      "filitus-titan-d-airain": "encre",
+      "hera-cauchemar": "encre",
+      "khim-tay-anemos": "encre",
+      "khim-tay-mage-de-la-mort": "encre",
+      "khim-tay-mur": "encre",
+      "khim-tay-ossuaire": "encre",
+      "khim-tay-oubli": "encre",
+      "khim-tay-premiere-epee-de-naa-dry": "encre",
+      "renanda-archiviste-chrono": "encre",
+      "renanda-baie-des-epices": "encre",
+      "renanda-grenouille-mecanique": "encre",
+      "renanda-meerymah-tueuse-de-dieu": "encre",
+      "renanda-prototype-n-14": "encre",
+      "renanda-savoir-multiple": "encre",
+      "renanda-surchauffe": "encre",
+      "universelles-butin-de-guerre": "encre",
+      "universelles-tribut-des-quatre-royaumes": "encre"
+    }
   }
 }
