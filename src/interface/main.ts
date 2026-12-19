@@ -52,6 +52,8 @@ import { NOMS_NIVEAUX } from '../ia/niveaux.ts';
 import { lancerArrivee, lancerRetour, sousDeck } from './arrivee.ts';
 import type { DonneesArrivee, JoueurArrivee, JoueurFin } from './arrivee.ts';
 import { installerSceneMenu } from './scene-menu.ts';
+import { installerPleinEcran } from './plein-ecran.ts';
+import { figerChargement, fondreChargement, htmlChargement } from './chargement.ts';
 
 // ---------------------------------------------------------------- état de la page
 
@@ -1183,7 +1185,13 @@ function poserEcran(html: string): void {
   const classes = /^\s*<\w+\s+class="([^"]*)"/.exec(html)?.[1] ?? '';
   const meme = !!avant && !app.dataset.partie && !/(^|\s)entree(\s|$)/.test(classes) && racineEcran(avant.className) === racineEcran(classes);
   if (meme) morpher(app, html);
-  else { app.innerHTML = html; delete app.dataset.partie; }
+  else {
+    // L'écran de chargement se fond dans le suivant (chargement.ts) au lieu de disparaître d'un coup.
+    const chargement = avant ? figerChargement(avant) : null;
+    app.innerHTML = html;
+    delete app.dataset.partie;
+    if (chargement) fondreChargement(app, chargement);
+  }
 }
 
 function rendre(): void {
@@ -1193,8 +1201,7 @@ function rendre(): void {
     return;
   }
   if (!message) {
-    app.innerHTML = `<p class="chargement">Connexion à la partie ${echapper(session.code)}…</p>`;
-    delete app.dataset.partie;
+    poserEcran(htmlChargement(`Connexion à la partie ${session.code}`));
     return;
   }
   const v = message.vue;
@@ -1231,7 +1238,12 @@ function rendre(): void {
     ${rendrePanneau(v)}`;
   // Rendu partiel (morph.ts) : sur la même partie, seul ce qui change est touché ; sinon, la page est remplacée.
   if (app.dataset.partie === session.code && app.firstElementChild?.classList.contains('partie')) morpher(app, html);
-  else { app.innerHTML = html; app.dataset.partie = session.code; }
+  else {
+    const chargement = app.firstElementChild ? figerChargement(app.firstElementChild) : null;
+    app.innerHTML = html;
+    app.dataset.partie = session.code;
+    if (chargement) fondreChargement(app, chargement);
+  }
   // Avant toute mesure de la page (la 3D en fait) : les animations d'entrée déjà jouées restent coupées.
   calmerEntrees();
   plateau3d();
@@ -4853,6 +4865,7 @@ brancherOrdinateur({
 
 appliquerZoom();
 marquerAnimations();
+installerPleinEcran();
 installerSceneMenu(app);
 installerInfobulles();
 installerDessins();

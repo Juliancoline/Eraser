@@ -239,7 +239,6 @@ input.compte-saisie:focus { outline: none; border-color: var(--ui-or-clair); box
 .compte-pied { grid-auto-columns: minmax(0, 15rem); justify-content: center; }
 /* Logo au-dessus de la connexion : c'est le premier écran que voit un visiteur. */
 .compte-logo { width: min(17rem, 60vw); margin: 0 0 -.6rem; }
-.compte-logo + .chargement { padding: 1rem; }
 .compte.large { --largeur: 58rem; justify-content: safe flex-start; padding-top: 2.2rem; }
 .compte-testeurs > summary { cursor: pointer; color: var(--ui-or); }
 .compte-testeurs[open] > summary { margin-bottom: 1rem; }
@@ -366,7 +365,6 @@ input.biblio-champ::placeholder { font-style: italic; color: #7a6a56; opacity: 1
 .biblio-groupe .puce { padding: 0 1em; }
 .biblio-divinites { gap: 1.05rem; padding-left: .15rem; }
 .biblio-sceau { position: relative; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; padding: 0; border-radius: 50%; background: var(--teinte); border: 1px solid var(--encre); color: var(--parchemin-clair); font-weight: 700; font-size: .95rem; transition: transform .2s var(--aisance), box-shadow .22s ease, filter .2s ease; }
-.biblio-sceau .icone-divinite { width: 1.6rem; height: 1.6rem; vertical-align: 0; }
 .biblio-sceau:hover { transform: translateY(-1px) scale(1.07); filter: brightness(1.18); }
 .biblio-sceau[aria-pressed="true"] { box-shadow: 0 0 0 .22rem var(--ui-pierre), 0 0 0 .32rem var(--ui-or-clair), 0 0 1.1rem rgba(244, 221, 150, .4); }
 .biblio-raretes { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: .3rem; }
@@ -687,7 +685,6 @@ button.md-empereur:hover { border-color: var(--ui-or-clair); filter: brightness(
 .md-recherche { flex: 1 1 16rem; max-width: 24rem; }
 .md-groupe { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .md-groupe .biblio-sceau { width: 2rem; height: 2rem; }
-.md-groupe .biblio-sceau .icone-divinite { width: 1.4rem; height: 1.4rem; }
 .ecran .md-raretes .puce.biblio-rarete { padding: 0 .45em; }
 .ecran .puce.md-cout-filtre { min-width: 1.9rem; justify-content: center; padding: 0 .35em; font-weight: 700; font-feature-settings: 'lnum'; }
 .md-mots-cles { display: grid; grid-template-columns: repeat(auto-fill, 2.4rem); gap: .4rem; }

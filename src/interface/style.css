@@ -100,7 +100,6 @@ button { cursor: pointer; }
 * { scrollbar-width: thin; scrollbar-color: var(--ui-pierre-survol) transparent; }
 :focus-visible { outline: 2px solid var(--ui-or-clair); outline-offset: 2px; }
 .meta { color: var(--ui-texte-secondaire); font-size: .92em; font-style: italic; }
-.chargement { padding: 3rem; text-align: center; font-family: var(--police-titre); color: var(--ui-or); letter-spacing: .08em; }
 
 /* ------------------------------------------------------------------ plaques de pierre, puces, boutons */
 .plaque {
@@ -355,3 +354,18 @@ button[data-info], [data-action][data-info] { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ------------------------------------------------------------------ plein écran (plein-ecran.ts) */
+/* Demande d'Eliot du 19/12/2026 : un petit losange d'or, discret, toujours au même endroit (en haut à droite de la
+   fenêtre, au-dessus de tout), sur chaque écran ; aussi la touche F. Caché si le navigateur ne permet pas le plein écran. */
+.plein-ecran {
+  position: fixed; top: 17px; right: 17px; z-index: 9500; width: 24px; height: 24px; padding: 0;
+  display: grid; place-items: center; rotate: 45deg; cursor: pointer;
+  border: 1px solid rgba(211, 169, 106, .55); background: rgba(13, 11, 10, .72); opacity: .7;
+  transition: opacity .2s, background .2s, box-shadow .2s, border-color .2s;
+}
+.plein-ecran[hidden] { display: none; }
+.plein-ecran:hover, .plein-ecran:focus-visible { opacity: 1; border-color: #d3a96a; background: #2a2622; box-shadow: 0 0 14px rgba(211, 169, 106, .35); }
+.plein-ecran svg { width: 13px; height: 13px; rotate: -45deg; fill: none; stroke: #f6d49b; stroke-width: 2.2; stroke-linecap: square; }
+.plein-ecran .pe-sortir, .plein-ecran[aria-pressed="true"] .pe-entrer { display: none; }
+.plein-ecran[aria-pressed="true"] .pe-sortir { display: inline; }

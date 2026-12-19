@@ -2,7 +2,7 @@
  * Écrans hors du plateau, validés par Eliot le 19/12/2026 (direction artistique de l'interface, voir CLAUDE.md,
  * « Direction artistique ») : menu principal en scène (.zm), tiroir des Options, Jouer et ses quatre portes (.zj),
  * les quatre tables (.zx), Mon compte (.zc), Règles (.zr), Boutique (.zb), Collection (.md-*, .zdk, .znv, .zq, .zg,
- * .zl), arrivée sur le plateau et retour au menu (.zp), fin de partie (.zf).
+ * .zl), arrivée sur le plateau et retour au menu (.zp), fin de partie (.zf), écran de chargement (.zch).
  * Unités : la scène fait 1600 × 900 unités (--p, 1/1600 de sa largeur) ; l'arrivée et la fin, --q.
  * La couture à 18° (skewX(-18.3deg), pente 0,3307) donne l'angle des plaques, des panneaux et des fils d'or.
  * Animations : transform et opacity seulement ; coupées par prefers-reduced-motion et par l'option « Animations »
@@ -851,10 +851,6 @@
     height: 1.45rem;
     border: 0;
     font-size: 0.7rem;
-  }
-  .md-outils .biblio-sceau .icone-divinite {
-    width: 1rem;
-    height: 1rem;
   }
   .md-outils .biblio-sceau[aria-pressed="true"] {
     box-shadow:
@@ -6288,6 +6284,12 @@
   .zf * {
     animation: none !important;
   }
+  .zch-fil {
+    animation: none !important;
+  }
+  .zch-etincelle {
+    display: none;
+  }
   .zp-prog {
     transform: skewX(-18.3deg) scaleY(1);
   }
@@ -6299,7 +6301,131 @@
   }
 }
 
+/* Écran de chargement « La couture » (piste choisie par Eliot le 19/12/2026 ; chargement.ts) : la scène du menu sans
+   Empereur, « ERASER » et « Game Card » à leur place, et la couture d'or qui se trace de haut en bas, d'un bord à
+   l'autre de la fenêtre. Le fil (.zch-fil) est vertical puis penché par skewX(-18.3deg) depuis son haut, comme
+   .zp-prog : scaleY dit jusqu'où il est tracé, et l'étincelle suit son bout. Il file vite jusqu'aux 4/5, puis
+   avance de plus en plus lentement tant que le chargement dure ; à la fin, il finit sa course (chargement.ts). */
+.zch {
+  background: radial-gradient(ellipse 60% 70% at 26% 48%, #221f1b 0%, #161412 50%, #0d0b0a 100%);
+}
+.zch-ombre {
+  position: absolute;
+  inset: calc(-1 * var(--by)) calc(-1 * var(--bx));
+  background: #070605;
+  opacity: 0.55;
+  clip-path: polygon(
+    calc(var(--bx) + 992 * var(--p) + 0.3307 * var(--by)) 0,
+    100% 0,
+    100% 100%,
+    calc(var(--bx) + 694 * var(--p) - 0.3307 * var(--by)) 100%
+  );
+}
+.zch-trace line {
+  stroke: var(--or);
+  stroke-opacity: 0.13;
+  stroke-width: 4;
+}
+.zch-fil,
+.zch-etincelle {
+  --h: calc(900 * var(--p) + 2 * var(--by));
+  position: absolute;
+  pointer-events: none;
+}
+.zch-fil {
+  left: calc(992 * var(--p) + 0.3307 * var(--by) - 2 * var(--p));
+  top: calc(-1 * var(--by));
+  width: calc(4 * var(--p));
+  height: var(--h);
+  background: linear-gradient(#f7e2a4, #a9802f 50%, #f4da98);
+  box-shadow: 0 0 calc(12 * var(--p)) rgba(247, 226, 164, 0.35);
+  transform-origin: 50% 0;
+  transform: skewX(-18.3deg);
+  animation: zch-fil 9s both;
+}
+@keyframes zch-fil {
+  0% {
+    transform: skewX(-18.3deg) scaleY(0);
+    animation-timing-function: cubic-bezier(0.3, 0.6, 0.3, 1);
+  }
+  25% {
+    transform: skewX(-18.3deg) scaleY(0.8);
+    animation-timing-function: cubic-bezier(0.2, 0.5, 0.4, 1);
+  }
+  100% {
+    transform: skewX(-18.3deg) scaleY(0.94);
+  }
+}
+.zch-etincelle {
+  left: calc(992 * var(--p) + 0.3307 * var(--by) - 36 * var(--p));
+  top: calc(-1 * var(--by) - 36 * var(--p));
+  width: calc(72 * var(--p));
+  height: calc(72 * var(--p));
+  animation: zch-etincelle 9s both;
+}
+.zch-etincelle::before,
+.zch-etincelle::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+.zch-etincelle::before {
+  inset: 0;
+  background: radial-gradient(closest-side, rgba(247, 226, 164, 0.55), rgba(247, 226, 164, 0.18) 55%, transparent);
+  animation: zch-souffle 1.4s ease-in-out infinite alternate;
+}
+.zch-etincelle::after {
+  inset: calc(32 * var(--p));
+  background: #fff6dc;
+  box-shadow: 0 0 calc(8 * var(--p)) #f7e2a4;
+}
+@keyframes zch-etincelle {
+  0% {
+    transform: translate(0, 0);
+    animation-timing-function: cubic-bezier(0.3, 0.6, 0.3, 1);
+  }
+  25% {
+    transform: translate(calc(-0.3307 * 0.8 * var(--h)), calc(0.8 * var(--h)));
+    animation-timing-function: cubic-bezier(0.2, 0.5, 0.4, 1);
+  }
+  100% {
+    transform: translate(calc(-0.3307 * 0.94 * var(--h)), calc(0.94 * var(--h)));
+  }
+}
+@keyframes zch-souffle {
+  from {
+    opacity: 0.55;
+  }
+}
+.zch .zm-titre {
+  animation: 0.6s backwards ecran-fondu;
+}
+.zch-statut {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--p));
+}
+.zch-statut i {
+  width: calc(8 * var(--p));
+  height: calc(8 * var(--p));
+  background: var(--or);
+  box-shadow: 0 0 calc(10 * var(--p)) rgba(247, 226, 164, 0.6);
+  transform: rotate(45deg);
+  animation: zch-souffle 0.9s ease-in-out infinite alternate;
+}
+/* Le chargement figé, reposé par-dessus l'écran suivant le temps de s'y fondre. */
+.ecran-chargement.zch-sortie {
+  z-index: 50;
+  pointer-events: none;
+}
+
 /* Animations coupées (option « Animations » du jeu, ou réglage du système) : chaque écran passe à son état final. */
+:is(.sans-animations) .zch-fil {
+  animation: none !important;
+}
+:is(.sans-animations) .zch-etincelle {
+  display: none;
+}
 :is(.sans-animations) :is(.zm, .zp, .zf, .zm-ouverture),
 :is(.sans-animations) :is(.zm, .zp, .zf, .zm-ouverture) * {
   animation-duration: 1ms !important;
