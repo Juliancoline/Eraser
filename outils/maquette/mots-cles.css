@@ -1,124 +1,201 @@
-/* Animations des mots-clés, à l'essai (mots-cles.ts). Couleurs de la charte seulement. */
+/* Mots-clés passifs sur les pions, à l'essai (mots-cles.ts). Couleurs de la charte seulement.
+   Les boucles n'animent que l'opacité, la position, la taille et la rotation des calques (règle « Lenteurs »). */
 
-/* Le sceau : médaillon d'encre au filet d'or, l'icône du mot-clé en parchemin, son nom dessous. */
-.anim.mc-sceau { z-index: 67; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-.mc-sceau .mc-disque {
-  display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #3a2f26, #15110e 70%); border: 2px solid var(--ui-or);
-  box-shadow: 0 0 0 2px #15110e, 0 0 1.2rem var(--lueur-or), 0 .4rem .8rem rgba(0, 0, 0, .6);
+.table .pion > .mc-passifs { position: absolute; inset: 0; pointer-events: none; --mc-v: var(--mc-vitesse, 1); }
+.mc-passifs .mc-p { position: absolute; inset: 0; pointer-events: none; }
+.mc-passifs .mc-fond { z-index: 0; }
+.mc-passifs .mc-dessus { z-index: 2; }
+.mc-passifs svg { position: absolute; overflow: visible; }
+.mc-passifs b, .mc-passifs i { position: absolute; display: block; }
+
+@keyframes mc-tourne { to { rotate: 360deg; } }
+@keyframes mc-respire { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
+
+/* Rapide : lignes d'or qui filent derrière le pion (vers son camp). */
+.mc-rapide i {
+  width: 8%; height: 60%; top: 62%; border-radius: 99px;
+  background: linear-gradient(180deg, #fff4dc, rgba(244, 221, 150, .9) 35%, rgba(244, 221, 150, 0));
+  box-shadow: 0 0 8px rgba(244, 221, 150, .7);
+  animation: mc-filer calc(.9s / var(--mc-v)) linear infinite;
 }
-.mc-sceau .mc-disque svg { width: 62%; height: 62%; }
-.mc-sceau .mc-nom {
-  padding: 1px 8px; border-radius: 3px; white-space: nowrap; background: rgba(21, 17, 14, .92); border: 1px solid var(--filet);
-  color: var(--ui-or-clair); font-family: var(--police-titre); font-size: 14px; letter-spacing: .06em;
+.mc-rapide i:nth-child(1) { left: 22%; animation-delay: calc(-.2s / var(--mc-v)); }
+.mc-rapide i:nth-child(2) { left: 38%; animation-delay: calc(-.55s / var(--mc-v)); height: 75%; }
+.mc-rapide i:nth-child(3) { left: 56%; animation-delay: calc(-.05s / var(--mc-v)); height: 75%; }
+.mc-rapide i:nth-child(4) { left: 72%; animation-delay: calc(-.7s / var(--mc-v)); }
+@keyframes mc-filer { 0% { translate: 0 -20%; opacity: 0; } 20% { opacity: 1; } 100% { translate: 0 55%; opacity: 0; } }
+.pion.lui .mc-rapide { rotate: 180deg; }
+
+/* Riposte : couronne d'épines rouges qui tourne lentement. */
+.mc-riposte svg { inset: -6%; width: 112%; height: 112%; filter: drop-shadow(0 0 3px rgba(176, 64, 74, .8)); animation: mc-tourne calc(14s / var(--mc-v)) linear infinite; }
+.mc-riposte circle { fill: none; stroke: #7d1f28; stroke-width: 3; }
+.mc-riposte path { fill: #b0404a; stroke: #e8b4a8; stroke-width: .8; stroke-linejoin: round; }
+
+/* Bouclier : bulle d'argent qui respire, un reflet en fait le tour. */
+.mc-bouclier .bulle {
+  inset: -9%; border-radius: 50%;
+  background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 22%),
+    radial-gradient(circle, rgba(242, 244, 245, 0) 60%, rgba(242, 244, 245, .2) 66%, rgba(242, 244, 245, .7) 70.5%, rgba(185, 193, 199, .25) 72%, transparent 72.5%);
+  box-shadow: 0 0 10px rgba(242, 244, 245, .35);
+  animation: mc-respire calc(2.6s / var(--mc-v)) ease-in-out infinite;
 }
-/* Le filet du sceau prend la couleur de l'effet. */
-.mc-sceau.mc-riposte .mc-disque, .mc-sceau.mc-enrage .mc-disque { border-color: #b0404a; box-shadow: 0 0 0 2px #15110e, 0 0 1.2rem rgba(176, 64, 74, .7), 0 .4rem .8rem rgba(0, 0, 0, .6); }
-.mc-sceau.mc-bouclier .mc-disque, .mc-sceau.mc-blinde .mc-disque { border-color: #b9c1c7; box-shadow: 0 0 0 2px #15110e, 0 0 1.2rem rgba(242, 244, 245, .5), 0 .4rem .8rem rgba(0, 0, 0, .6); }
-.mc-sceau.mc-voyance .mc-disque, .mc-sceau.mc-rayon-x .mc-disque { border-color: var(--khim-tay-clair); box-shadow: 0 0 0 2px #15110e, 0 0 1.2rem rgba(185, 169, 180, .7), 0 .4rem .8rem rgba(0, 0, 0, .6); }
-.mc-sceau.mc-magnetique .mc-disque, .mc-sceau.mc-camouflage .mc-disque { border-color: var(--renanda-clair); box-shadow: 0 0 0 2px #15110e, 0 0 1.2rem rgba(169, 180, 162, .6), 0 .4rem .8rem rgba(0, 0, 0, .6); }
-.mc-sceau.mc-hate .mc-disque, .mc-sceau.mc-vol .mc-disque { border-color: var(--filitus-clair); box-shadow: 0 0 0 2px #15110e, 0 0 1.2rem rgba(178, 180, 142, .6), 0 .4rem .8rem rgba(0, 0, 0, .6); }
-
-/* Textes flottants propres aux mots-clés (le jeu fournit déjà degats, bouclier…). */
-.anim.flottant.mc-or { color: var(--ui-or-clair); font-size: 1.1rem; }
-.anim.flottant.mc-brume { color: var(--renanda-clair); font-size: 1.1rem; font-style: italic; }
-.anim.flottant.mc-voyance { color: var(--khim-tay-clair); font-size: 1.05rem; }
-.anim.flottant.mc-magnetique { color: var(--renanda-clair); font-size: 1rem; }
-.anim.flottant.mc-hate { color: var(--filitus-clair); font-size: 1.05rem; }
-.anim.flottant.mc-enrage { color: #e8b4a8; font-size: 1.05rem; }
-.anim.flottant.mc-blinde { color: #dfe4e7; }
-.anim.flottant.mc-blinde s { opacity: .55; margin-right: .3em; font-size: .85em; }
-.anim.flottant.riposte { color: #e8b4a8; }
-
-/* Formes communes. */
-.anim.mc-impact, .anim.mc-onde, .anim.mc-bulle, .anim.mc-boule, .anim.mc-plaque, .anim.mc-fureur, .anim.mc-ombre { border-radius: 50%; translate: -50% -50%; }
-.anim.mc-impact { background: radial-gradient(#fff4dc 0 15%, #f4dd96 30%, rgba(176, 64, 74, .55) 55%, transparent 70%); }
-.anim.mc-impact.riposte { background: radial-gradient(#fff4dc 0 12%, #e8b4a8 30%, rgba(125, 31, 40, .7) 55%, transparent 70%); }
-.anim.mc-projectile { border-radius: 50%; }
-.anim.mc-projectile.attaque { background: radial-gradient(#fff4dc, #c08a52 40%, #7d1f28 75%, transparent); box-shadow: 0 0 .9rem #b0404a; }
-.anim.mc-projectile.feu { background: radial-gradient(#fff4dc, #ecd08a 35%, #c08a52 60%, #7d1f28 85%, transparent); box-shadow: 0 0 1.2rem #c08a52; }
-.anim.mc-projectile.sort { background: radial-gradient(#fff4dc, #b9a9b4 40%, #4e3570 75%, transparent); box-shadow: 0 0 1rem #b9a9b4; }
-.anim.mc-projectile.poussee { background: radial-gradient(rgba(255, 244, 220, .9), rgba(201, 169, 106, .6) 45%, transparent 72%); }
-.anim.mc-trait { transform-origin: 0 50%; translate: 0 -50%; border-radius: 99px; }
-.anim.mc-eclat { translate: -50% -50%; }
-
-.anim.mc-onde { border: 3px solid var(--ui-or-clair); box-shadow: 0 0 .8rem var(--lueur-or); }
-.anim.mc-onde.rapide, .anim.mc-onde.vol { border-color: var(--parchemin-clair); box-shadow: 0 0 .8rem rgba(239, 229, 204, .5); border-width: 2px; }
-.anim.mc-onde.bouclier { border-color: #f2f4f5; box-shadow: 0 0 1rem #b9c1c7; }
-.anim.mc-onde.brume { border: 0; background: radial-gradient(rgba(169, 180, 162, .55), rgba(31, 90, 94, .25) 55%, transparent 72%); }
-.anim.mc-onde.rayon-x { border-color: var(--khim-tay-clair); box-shadow: 0 0 1rem var(--khim-tay-clair); }
-.anim.mc-onde.voyance { border-color: var(--khim-tay-clair); box-shadow: 0 0 1rem #4e3570, inset 0 0 .6rem #4e3570; }
-.anim.mc-onde.ancre { border: 4px solid #7a4b22; box-shadow: 0 0 .6rem #c08a52, inset 0 0 .8rem rgba(0, 0, 0, .6); }
-.anim.mc-onde.magnetique { border-color: var(--renanda-clair); border-style: dashed; box-shadow: 0 0 1rem var(--renanda); border-width: 2px; }
-.anim.mc-onde.enrage { border-color: #b0404a; box-shadow: 0 0 1.2rem #7d1f28; }
-
-/* Rapide, Hâte : lignes de vitesse. */
-.anim.mc-trait.rapide { background: linear-gradient(90deg, transparent, rgba(244, 221, 150, .9)); box-shadow: 0 0 .4rem var(--lueur-or); }
-.anim.mc-trait.hate { background: linear-gradient(90deg, transparent, rgba(178, 180, 142, .9)); box-shadow: 0 0 .4rem rgba(178, 180, 142, .6); }
-.anim.mc-bourrasque { translate: -50% -50%; }
-.mc-bourrasque svg, .mc-volute svg { width: 100%; height: 100%; overflow: visible; }
-.mc-bourrasque path { fill: none; stroke: var(--filitus-clair); stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(178, 180, 142, .8)); }
-
-/* Riposte : croissant de lame rouge. */
-.anim.mc-croissant svg { width: 100%; height: 100%; overflow: visible; }
-.mc-croissant path { fill: #e8b4a8; filter: drop-shadow(0 0 4px #b0404a) drop-shadow(0 0 10px #7d1f28); }
-.anim.mc-trait.riposte { background: linear-gradient(90deg, rgba(125, 31, 40, 0), #e8b4a8); }
-
-/* Bouclier : bulle d'argent, éclats de verre. */
-.anim.mc-bulle {
-  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, .55), rgba(242, 244, 245, .12) 30%, rgba(185, 193, 199, .1) 60%, rgba(242, 244, 245, .45) 72%, transparent 74%);
-  box-shadow: 0 0 1.2rem rgba(242, 244, 245, .35);
+.mc-bouclier .reflet {
+  inset: -9%; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 72%, rgba(255, 255, 255, .9) 80%, transparent 88%);
+  -webkit-mask: radial-gradient(closest-side, transparent 88%, #000 92% 99%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 88%, #000 92% 99%, transparent 100%);
+  animation: mc-tourne calc(3.4s / var(--mc-v)) linear infinite;
 }
-.anim.mc-eclat.bouclier { clip-path: polygon(50% 0, 100% 70%, 20% 100%); background: linear-gradient(135deg, #fff, #b9c1c7); box-shadow: 0 0 6px #f2f4f5; }
 
-/* Vol : ombre au sol, volutes d'air. */
-.anim.mc-ombre { background: radial-gradient(rgba(0, 0, 0, .55), transparent 70%); }
-.anim.mc-volute { translate: -50% -50%; }
-.mc-volute path { fill: none; stroke: var(--parchemin-clair); stroke-width: 4; stroke-linecap: round; opacity: .85; }
+/* Camouflage : brume sarcelle qui dérive sur lui (le jeton s'estompe, voir le script). */
+.mc-camouflage i {
+  width: 70%; height: 46%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(214, 222, 205, .85), rgba(169, 180, 162, .5) 45%, rgba(31, 90, 94, .2) 70%, transparent);
+  animation: mc-deriver calc(4.2s / var(--mc-v)) ease-in-out infinite;
+}
+.mc-camouflage i:nth-child(1) { left: -12%; top: 10%; }
+.mc-camouflage i:nth-child(2) { left: 40%; top: 40%; animation-delay: calc(-1.4s / var(--mc-v)); animation-direction: reverse; }
+.mc-camouflage i:nth-child(3) { left: 8%; top: 62%; animation-delay: calc(-2.8s / var(--mc-v)); }
+@keyframes mc-deriver { 0%, 100% { translate: 0 0; opacity: .35; } 50% { translate: 22% -6%; opacity: .95; } }
 
-/* Explosif : boule de feu, langues de flamme vers les 4 cases. */
-.anim.mc-boule { background: radial-gradient(#fff4dc 0 10%, #ecd08a 25%, #c08a52 45%, rgba(125, 31, 40, .8) 65%, transparent 72%); mix-blend-mode: screen; }
-.anim.mc-trait.feu { background: linear-gradient(90deg, rgba(236, 208, 138, .9), rgba(192, 138, 82, .8) 60%, rgba(125, 31, 40, 0)); filter: blur(1px); }
-.anim.mc-eclat.feu { border-radius: 50%; background: radial-gradient(#fff4dc, #ecd08a 40%, #c08a52 70%, transparent); }
+/* Vol : son ombre reste au sol et rétrécit quand il monte ; deux volutes d'air. */
+.mc-vol .ombre {
+  left: 10%; right: 10%; bottom: -14%; height: 30%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .85), rgba(0, 0, 0, .5) 55%, rgba(0, 0, 0, 0));
+  opacity: .9; /* rétrécit quand le jeton monte : animée par le script, en phase avec lui */
+}
+.mc-vol svg { inset: 0; width: 100%; height: 100%; animation: mc-battre calc(1.3s / var(--mc-v)) ease-in-out infinite; }
+.mc-vol path { fill: none; stroke: #fff4dc; stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(239, 229, 204, .9)); }
+@keyframes mc-battre { 0%, 100% { translate: 0 0; opacity: .5; } 50% { translate: 0 -8%; opacity: 1; } }
 
-/* Double attaque : lames d'acier. */
-.anim.mc-lame { translate: -50% -50%; }
-.mc-lame svg { width: 100%; height: 100%; }
-.mc-lame path { fill: #ece7da; filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px #8f897d); }
+/* Explosif : lueur de feu qui vacille, braises qui montent. */
+.mc-explosif .lueur {
+  inset: -14%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(236, 208, 138, 0) 48%, rgba(236, 208, 138, .9) 58%, rgba(192, 138, 82, .75) 64%, rgba(125, 31, 40, .45) 70%, transparent 74%);
+  animation: mc-vaciller calc(1.6s / var(--mc-v)) steps(1) infinite;
+}
+@keyframes mc-vaciller { 0% { opacity: .55; } 18% { opacity: .9; } 34% { opacity: .65; } 52% { opacity: 1; } 70% { opacity: .6; } 86% { opacity: .85; } }
+.mc-explosif i {
+  width: 10%; height: 10%; border-radius: 50%; bottom: 8%;
+  background: radial-gradient(#fff4dc, #ecd08a 45%, #c08a52 75%, transparent);
+  box-shadow: 0 0 8px #ecd08a, 0 0 14px #c08a52;
+  animation: mc-braise calc(1.8s / var(--mc-v)) ease-out infinite;
+}
+.mc-explosif i:nth-child(1) { left: 4%; bottom: 30%; animation-delay: calc(-.3s / var(--mc-v)); }
+.mc-explosif i:nth-child(2) { left: 18%; animation-delay: calc(-1.1s / var(--mc-v)); }
+.mc-explosif i:nth-child(3) { left: 40%; bottom: 0; animation-delay: calc(-.7s / var(--mc-v)); }
+.mc-explosif i:nth-child(4) { left: 62%; bottom: 2%; animation-delay: calc(-1.5s / var(--mc-v)); }
+.mc-explosif i:nth-child(5) { left: 80%; animation-delay: calc(0s / var(--mc-v)); }
+.mc-explosif i:nth-child(6) { left: 92%; bottom: 34%; animation-delay: calc(-.9s / var(--mc-v)); }
+@keyframes mc-braise { 0% { translate: 0 0; scale: 1; opacity: 0; } 15% { opacity: 1; } 100% { translate: 40% -900%; scale: .3; opacity: 0; } }
 
-/* Voyance : œil violet, rayon vers le deck, dos de cartes. */
-.anim.mc-oeil { translate: -50% -50%; filter: drop-shadow(0 0 10px #4e3570); }
-.mc-oeil svg { width: 100%; height: 100%; overflow: visible; }
-.mc-oeil .paupiere { fill: #efe5cc; stroke: var(--khim-tay-clair); stroke-width: 2; }
-.mc-oeil .iris { fill: #4e3570; }
-.mc-oeil .pupille { fill: #15110e; }
-.anim.mc-trait.voyance { background: linear-gradient(90deg, rgba(185, 169, 180, .9), rgba(78, 53, 112, .9)); box-shadow: 0 0 .6rem #b9a9b4; }
-.anim.mc-dos { aspect-ratio: 5 / 7; height: auto !important; border-radius: 6px; background: linear-gradient(135deg, #4e3570, #2a1c3e); border: 2px solid var(--ui-or); box-shadow: 0 0 .8rem #b9a9b4; }
+/* Double attaque : deux lames croisées derrière lui, qui brillent l'une après l'autre. */
+.mc-double-attaque svg { inset: -22%; width: 144%; height: 144%; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .8)); }
+.mc-double-attaque path { fill: #d7d3c8; stroke: #6f6a60; stroke-width: .8; }
+.mc-double-attaque path.garde { fill: var(--ui-or); stroke: #5a4320; }
+.mc-double-attaque .l1 { animation: mc-luire calc(2s / var(--mc-v)) ease-in-out infinite; }
+.mc-double-attaque .l2 { animation: mc-luire calc(2s / var(--mc-v)) ease-in-out infinite; animation-delay: calc(-1s / var(--mc-v)); }
+@keyframes mc-luire { 0%, 100% { opacity: .55; } 25% { opacity: 1; } }
 
-/* Rayon X : rayon violet pâle au cœur blanc. */
-.anim.mc-trait.rayon-x { background: linear-gradient(90deg, rgba(185, 169, 180, .3), rgba(185, 169, 180, .85) 20%, rgba(185, 169, 180, .85)); box-shadow: 0 0 1rem #b9a9b4, 0 0 2rem #4e3570; }
-.anim.mc-trait.rayon-x.coeur { background: #fff4dc; box-shadow: 0 0 .5rem #fff; }
+/* Voyance : un œil violet au-dessus de lui, qui cligne ; halo violet. */
+.mc-voyance .halo {
+  inset: -16%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(185, 169, 180, 0) 50%, rgba(185, 169, 180, .55) 62%, rgba(78, 53, 112, .4) 70%, transparent 74%);
+  animation: mc-respire calc(3s / var(--mc-v)) ease-in-out infinite;
+}
+.mc-voyance .oeil { left: 50%; top: -30%; width: 52%; height: auto; aspect-ratio: 100 / 60; translate: -50% 0; filter: drop-shadow(0 0 5px #4e3570) drop-shadow(0 0 2px #b9a9b4); animation: mc-cligner calc(4.5s / var(--mc-v)) ease-in-out infinite; }
+.mc-voyance .paupiere { fill: #efe5cc; stroke: var(--khim-tay-clair); stroke-width: 3; }
+.mc-voyance .iris { fill: #4e3570; }
+.mc-voyance .pupille { fill: #15110e; }
+@keyframes mc-cligner { 0%, 86%, 100% { scale: 1 1; } 90% { scale: 1 .08; } 94% { scale: 1 1; } }
 
-/* Ancré : l'ancre de bronze, le sol fendu. */
-.anim.mc-ancre { display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a2f26, #15110e 70%); border: 2px solid #c08a52; box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .7); }
-.mc-ancre svg { width: 62%; height: 62%; }
-.anim.mc-fissure { translate: -50% -50%; }
-.mc-fissure svg { width: 100%; height: 100%; overflow: visible; }
-.mc-fissure path { fill: none; stroke: #15110e; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 2px #c08a52); }
+/* Rayon X : un balayage violet pâle tourne autour de lui ; une ligne de lumière traverse le jeton. */
+.mc-rayon-x .radar {
+  inset: -12%; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 55%, rgba(185, 169, 180, .25) 72%, #f2ecf4 99%, transparent 100%);
+  -webkit-mask: radial-gradient(closest-side, transparent 72%, #000 76% 99%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 72%, #000 76% 99%, transparent 100%);
+  animation: mc-tourne calc(2.4s / var(--mc-v)) linear infinite;
+}
+.mc-rayon-x .face { inset: 4%; border-radius: 50%; overflow: hidden; }
+.mc-rayon-x .face i {
+  left: 0; right: 0; top: 50%; height: 5%;
+  background: linear-gradient(90deg, transparent, rgba(230, 220, 236, .75) 30% 70%, transparent);
+  box-shadow: 0 0 8px rgba(185, 169, 180, .8);
+  animation: mc-scanner calc(2.4s / var(--mc-v)) ease-in-out infinite alternate;
+}
+@keyframes mc-scanner { from { translate: 0 -900%; opacity: .2; } 50% { opacity: .9; } to { translate: 0 900%; opacity: .2; } }
 
-/* Blindé : plaque d'acier, étincelles. */
-.anim.mc-plaque { background: radial-gradient(circle at 40% 30%, rgba(242, 244, 245, .7), rgba(185, 193, 199, .45) 45%, rgba(111, 122, 130, .35) 65%, transparent 72%); }
-.anim.mc-eclat.etincelle { border-radius: 50%; background: #fff4dc; box-shadow: 0 0 6px #ecd08a, 0 0 12px #c08a52; }
+/* Ancré : sol fendu sous lui, une ancre de bronze qui pend et se balance un peu. */
+.mc-ancre .sol { inset: -18%; width: 136%; height: 136%; }
+.mc-ancre .sol path { fill: none; stroke: #15110e; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 1.5px #c08a52); opacity: .9; }
+.mc-ancre .ancre {
+  left: 50%; bottom: -30%; width: 30%; height: auto; aspect-ratio: 40 / 50; translate: -50% 0;
+  transform-origin: 50% 0; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .8));
+  animation: mc-balancer calc(3.2s / var(--mc-v)) ease-in-out infinite;
+}
+.mc-ancre .ancre circle, .mc-ancre .ancre path { fill: none; stroke: #c08a52; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes mc-balancer { 0%, 100% { rotate: -6deg; } 50% { rotate: 6deg; } }
 
-/* Magnétique : arcs électriques sarcelle. */
-.anim.mc-arc { transform-origin: 0 50%; translate: 0 -50%; }
-.mc-arc svg { width: 100%; height: 100%; overflow: visible; }
-.mc-arc path { fill: none; stroke: var(--renanda-clair); stroke-width: 3; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px #1f5a5e) drop-shadow(0 0 6px var(--renanda-clair)); }
-.mc-arc path.fin { stroke: #efe5cc; stroke-width: 1.5; opacity: .8; }
+/* Blindé : collier d'acier riveté, un éclat de lumière en fait le tour. */
+.mc-blinde svg { inset: -8%; width: 116%; height: 116%; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .8)); }
+.mc-blinde .plaque { fill: none; stroke: #8d969c; stroke-width: 7; }
+.mc-blinde .rivets { fill: #dfe4e7; stroke: #4a5258; stroke-width: .6; }
+.mc-blinde .eclat {
+  inset: -8%; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 80%, rgba(255, 255, 255, .95) 88%, transparent 94%);
+  -webkit-mask: radial-gradient(closest-side, transparent 87%, #000 88% 100%);
+  mask: radial-gradient(closest-side, transparent 87%, #000 88% 100%);
+  animation: mc-tourne calc(4s / var(--mc-v)) linear infinite;
+}
 
-/* Enragé : flammes rouges. */
-.anim.mc-fureur { background: radial-gradient(transparent 38%, rgba(176, 64, 74, .7) 52%, rgba(125, 31, 40, .45) 64%, transparent 72%); box-shadow: 0 0 1.6rem rgba(176, 64, 74, .6); mix-blend-mode: screen; }
-.anim.mc-trait.enrage { background: repeating-linear-gradient(90deg, #b0404a 0 10px, transparent 10px 18px); box-shadow: 0 0 .6rem #7d1f28; }
+/* Magnétique : ondes sarcelle qui partent de lui, chevrons sur ses 4 cases voisines qui pointent vers lui. */
+.mc-magnetique .onde {
+  inset: 0; border-radius: 50%; border: 3px dashed var(--renanda-clair);
+  box-shadow: 0 0 8px rgba(31, 90, 94, .9);
+  animation: mc-onde calc(2.4s / var(--mc-v)) ease-out infinite;
+}
+.mc-magnetique .onde:nth-child(2) { animation-delay: calc(-.8s / var(--mc-v)); }
+.mc-magnetique .onde:nth-child(3) { animation-delay: calc(-1.6s / var(--mc-v)); }
+@keyframes mc-onde { from { scale: .95; opacity: .9; } to { scale: 2.1; opacity: 0; } }
+.mc-magnetique i {
+  width: 22%; height: 22%; left: 39%; top: 39%;
+  border-left: 4px solid var(--renanda-clair); border-top: 4px solid var(--renanda-clair);
+  filter: drop-shadow(0 0 3px #1f5a5e);
+  animation: calc(1.4s / var(--mc-v)) ease-in infinite;
+}
+/* Chacun pointe vers le pion (le coin du chevron tourné vers lui) et glisse de la case voisine vers lui. */
+.mc-magnetique i.n { rotate: 225deg; animation-name: mc-attirer-n; }
+.mc-magnetique i.s { rotate: 45deg; animation-name: mc-attirer-s; }
+.mc-magnetique i.e { rotate: -45deg; animation-name: mc-attirer-e; }
+.mc-magnetique i.o { rotate: 135deg; animation-name: mc-attirer-o; }
+@keyframes mc-attirer-n { 0% { translate: 0 -470%; opacity: 0; } 35% { opacity: 1; } 100% { translate: 0 -270%; opacity: 0; } }
+@keyframes mc-attirer-s { 0% { translate: 0 470%; opacity: 0; } 35% { opacity: 1; } 100% { translate: 0 270%; opacity: 0; } }
+@keyframes mc-attirer-e { 0% { translate: 470% 0; opacity: 0; } 35% { opacity: 1; } 100% { translate: 270% 0; opacity: 0; } }
+@keyframes mc-attirer-o { 0% { translate: -470% 0; opacity: 0; } 35% { opacity: 1; } 100% { translate: -270% 0; opacity: 0; } }
+
+/* Hâte : un tourbillon de vent tourne autour de lui. */
+.mc-hate svg { inset: -16%; width: 132%; height: 132%; animation: mc-tourne calc(1.8s / var(--mc-v)) linear infinite; filter: drop-shadow(0 0 3px rgba(178, 180, 142, .8)); }
+.mc-hate path { fill: none; stroke: var(--filitus-clair); stroke-width: 3.5; stroke-linecap: round; }
+.mc-hate path.fin { stroke: var(--parchemin-clair); stroke-width: 1.8; opacity: .8; }
+
+/* Enragé : lueur rouge qui bat comme un cœur en colère, cerne rouge sur le bord. */
+.mc-enrage .coeur {
+  inset: -18%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(176, 64, 74, .85) 45%, rgba(125, 31, 40, .45) 60%, transparent 71%);
+  animation: mc-battement calc(1.3s / var(--mc-v)) ease-out infinite;
+}
+@keyframes mc-battement { 0% { scale: .92; opacity: .55; } 12% { scale: 1.08; opacity: 1; } 24% { scale: .96; opacity: .7; } 36% { scale: 1.05; opacity: .95; } 60%, 100% { scale: .92; opacity: .55; } }
+.mc-enrage .cerne {
+  inset: -2%; border-radius: 50%; border: 2px solid #b0404a; box-shadow: 0 0 8px #7d1f28, inset 0 0 8px rgba(176, 64, 74, .6);
+  animation: mc-battement calc(1.3s / var(--mc-v)) ease-out infinite;
+}
+
+/* Un pion large (plaque) : les effets ronds suivent sa forme. */
+.table .pion.large .mc-passifs :is(.bulle, .reflet, .lueur, .halo, .radar, .face, .eclat, .onde, .coeur, .cerne) { border-radius: 14%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-passifs *, .mc-passifs *::before { animation: none !important; }
+}
 
 /* Panneau : la grille des mots-clés. */
 .maquette-section { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--filet-doux); }
@@ -129,10 +206,12 @@
   background: radial-gradient(circle at 35% 30%, #3a2f26, #15110e 70%); border: 1px solid var(--filet);
 }
 .maquette-mots-cles button:hover, .maquette-mots-cles button:focus-visible { border-color: var(--ui-or-clair); box-shadow: 0 0 .6rem var(--lueur-or); outline: none; }
-.maquette-mots-cles button.en-cours { border-color: var(--ui-or-clair); box-shadow: 0 0 0 2px var(--ui-or); }
+.maquette-mots-cles button[aria-pressed="true"] { border-color: var(--ui-or-clair); box-shadow: 0 0 0 2px var(--ui-or); }
+.maquette-mots-cles button.reel { border-style: dashed; border-color: var(--ui-or); }
 .maquette-mots-cles svg { width: 100%; height: 100%; }
 .maquette-regle { min-height: 3.9em; margin: 8px 0 6px !important; font-size: 13px; }
 .maquette-regle strong { color: var(--ui-or-clair); font-weight: 600; }
-.maquette-ligne { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; }
+.maquette-ligne { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; margin-top: 6px; }
 .maquette-ligne select { background: var(--ui-puce); color: var(--ui-texte); border: 1px solid var(--filet); border-radius: 4px; font: inherit; padding: 1px 4px; }
+.maquette-ligne input { accent-color: var(--ui-or); }
 .maquette-source { font-size: 12.5px; opacity: .85; margin: 6px 0 0 !important; }

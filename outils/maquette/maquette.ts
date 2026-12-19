@@ -1,7 +1,7 @@
 // Maquette, espace d'essai (19/12/2026, demande de Julian : « reprends l'artefact Maquette et remets-le à jour sur la
 // base du jeu pour reprendre un espace d'essai ») : le vrai client du jeu, avec son moteur, sans serveur ni compte.
-// La page s'ouvre sur une partie d'essai (scene.ts) ; on y essaie les animations des mots-clés (mots-cles.ts, demande
-// de Julian : « Mots-clés d'abord ») puis des attaques, avant de les mettre dans le jeu. Les figurines 3D et les jetons
+// La page s'ouvre sur une partie d'essai (scene.ts) ; on y essaie les animations des mots-clés, passives sur les
+// pions (mots-cles.ts, demande de Julian : « Mots-clés d'abord ») puis des attaques, avant de les mettre dans le jeu. Les figurines 3D et les jetons
 // par archétype de l'ancienne maquette sont abandonnés.
 
 import './faux-serveur.ts';
@@ -9,7 +9,7 @@ import '../../src/interface/main.ts';
 import { iconeMotCle, MOTS_CLES } from '../../src/interface/dessin.ts';
 import { motCle } from '../../src/moteur/lexique.ts';
 import type { MotCle } from '../../src/moteur/types.ts';
-import { jouer, regler, situationPour, type Situation } from './mots-cles.ts';
+import { motsReels, regler, synchroniser } from './mots-cles.ts';
 
 const echapper = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -25,88 +25,105 @@ panneau.innerHTML = `
       <button class="bouton petit" type="button" data-maquette="bac">Bac à sable</button>
     </div>
     <section class="maquette-section">
-      <h3>Animations des mots-clés</h3>
-      <div class="maquette-mots-cles">${MOTS_CLES.map((k) => `<button type="button" data-mot-cle="${echapper(k)}" title="${echapper(k)}" aria-label="Jouer ${echapper(k)}">${iconeMotCle(k, 'ebene')}</button>`).join('')}</div>
-      <p class="maquette-regle">Cliquez un mot-clé : il se joue en situation sur le plateau. Survolez-en un pour lire sa règle.</p>
+      <h3>Mots-clés sur les pions</h3>
+      <div class="maquette-mots-cles">${MOTS_CLES.map((k) => `<button type="button" data-mot-cle="${echapper(k)}" title="${echapper(k)}" aria-label="${echapper(k)}" aria-pressed="false">${iconeMotCle(k, 'ebene')}</button>`).join('')}</div>
+      <p class="maquette-regle">Chaque pion montre en continu les mots-clés qu'il a. Cliquez un pion du plateau, puis un mot-clé pour le lui ajouter ou le retirer. Survolez un mot-clé pour lire sa règle.</p>
+      <p class="maquette-source">Pion : <span data-maquette="pion">aucun (cliquez-en un sur le plateau)</span></p>
       <div class="maquette-ligne">
-        <label>Vitesse <select data-maquette="vitesse"><option value="0.4">× 0,4</option><option value="0.7">× 0,7</option><option value="1" selected>× 1</option><option value="1.6">× 1,6</option></select></label>
-        <button class="bouton petit" type="button" data-maquette="tout">Tout enchaîner</button>
+        <label><input type="checkbox" data-maquette="reels" checked> Mots-clés réels des pions</label>
       </div>
-      <p class="maquette-source">Pion : <span data-maquette="pion">choisi pour chaque mot-clé</span>. Cliquez un pion du plateau pour le jouer sur lui. <button class="bouton petit discret" type="button" data-maquette="auto" hidden>Choix automatique</button></p>
+      <div class="maquette-ligne">
+        <button class="bouton petit" type="button" data-maquette="un-par-pion">Un mot-clé par pion</button>
+        <button class="bouton petit" type="button" data-maquette="retirer">Tout retirer</button>
+        <label>Vitesse <select data-maquette="vitesse"><option value="0.4">× 0,4</option><option value="0.7">× 0,7</option><option value="1" selected>× 1</option><option value="1.6">× 1,6</option></select></label>
+      </div>
     </section>
   </div>`;
 document.body.append(panneau);
 
 const regle = panneau.querySelector<HTMLElement>('.maquette-regle')!;
+const consigne = regle.innerHTML;
 const nomPion = panneau.querySelector<HTMLElement>('[data-maquette="pion"]')!;
-const boutonAuto = panneau.querySelector<HTMLElement>('[data-maquette="auto"]')!;
+const caseReels = panneau.querySelector<HTMLInputElement>('[data-maquette="reels"]')!;
 const texteRegle = (k: MotCle) => `<strong>${echapper(k)}</strong> : ${echapper(motCle(k)?.regle ?? '')}`;
 
-// ---------------------------------------------------------------- le pion sur lequel jouer
+// ---------------------------------------------------------------- les mots-clés de chaque pion
 
-/** Le pion choisi en cliquant le plateau (son identifiant, car le rendu recrée les éléments). */
+/** Mots-clés ajoutés à l'essai, par pion (son identifiant : le rendu peut recréer l'élément). */
+const essais = new Map<string, Set<MotCle>>();
+/** Mots-clés réels retirés à l'essai, par pion. */
+const retires = new Map<string, Set<MotCle>>();
 let choisi: string | null = null;
 const pionDe = (uid: string) => document.querySelector<HTMLElement>(`.table .pion[data-uid="${uid}"]`);
 const nom = (p: HTMLElement) => (p.getAttribute('aria-label') ?? 'Pion').replace(/\s*\(.*$/, '');
+const ens = (m: Map<string, Set<MotCle>>, uid: string) => { let e = m.get(uid); if (!e) m.set(uid, (e = new Set())); return e; };
+
+function motsDe(p: HTMLElement): MotCle[] {
+  const uid = p.dataset.uid!;
+  const reels = caseReels.checked ? motsReels(p).filter((k) => !retires.get(uid)?.has(k)) : [];
+  return [...new Set([...reels, ...(essais.get(uid) ?? [])])];
+}
+
+/** Boutons enfoncés : les mots-clés du pion choisi (en pointillé : ceux que le moteur lui donne). */
+function boutons(): void {
+  const p = choisi ? pionDe(choisi) : null;
+  const mots = p ? motsDe(p) : [];
+  const reels = p ? motsReels(p) : [];
+  for (const b of panneau.querySelectorAll<HTMLElement>('[data-mot-cle]')) {
+    const k = b.dataset.motCle as MotCle;
+    b.setAttribute('aria-pressed', String(mots.includes(k)));
+    b.classList.toggle('reel', reels.includes(k));
+  }
+}
+
+let prevu = 0;
+function rafraichir(): void {
+  if (prevu) return;
+  prevu = requestAnimationFrame(() => { prevu = 0; synchroniser(motsDe); boutons(); });
+}
+// Le rendu de la partie réécrit le plateau à chaque action : on repose les effets après lui.
+const nous = (n: Node) => (n as Element).classList?.contains('mc-passifs');
+new MutationObserver((liste) => {
+  if (liste.some((m) => m.type === 'attributes' || (!(m.target as Element).closest?.('.mc-passifs') && ![...m.addedNodes, ...m.removedNodes].every(nous)))) rafraichir();
+}).observe(document.getElementById('app') ?? document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-mots-cles', 'data-uid'] });
+rafraichir();
 
 document.addEventListener('pointerdown', (ev) => {
   const p = (ev.target as HTMLElement).closest<HTMLElement>('.table .pion[data-uid]');
   if (!p || p.classList.contains('provisoire')) return;
   choisi = p.dataset.uid!;
   nomPion.textContent = nom(p);
-  boutonAuto.hidden = false;
+  boutons();
 }, true);
 
-/** Sans pion choisi, le meilleur pion du joueur du bas pour montrer ce mot-clé. */
-function pionPour(k: MotCle): HTMLElement | null {
-  if (choisi) { const p = pionDe(choisi); if (p) return p; }
-  const miens = [...document.querySelectorAll<HTMLElement>('.table .pion.moi[data-uid]')];
-  if (k === 'Voyance') return miens.find((p) => p.classList.contains('empereur')) ?? miens[0] ?? null;
-  const pions = miens.filter((p) => !p.classList.contains('empereur'));
-  const essais = pions.map((p) => ({ p, s: situationPour(k, p) }));
-  const proche = (s: Situation) => {
-    if (!s.cible) return Infinity;
-    const a = s.source.getBoundingClientRect(), b = s.cible.getBoundingClientRect();
-    return Math.hypot(a.x - b.x, a.y - b.y);
-  };
-  const bon = (s: Situation) => {
-    switch (k) {
-      case 'Vol': return !!s.saut;
-      case 'Rapide': case 'Hâte': return !!s.libre;
-      case 'Rayon X': return s.traverses.length > 0;
-      case 'Magnétique': return s.voisinsSource.some((v) => v.classList.contains('lui'));
-      case 'Explosif': return s.casesAutourCible.length > 0;
-      default: return !!s.cible;
-    }
-  };
-  essais.sort((a, b) => proche(a.s) - proche(b.s));
-  return (essais.find((e) => bon(e.s)) ?? essais[0])?.p ?? null;
-}
-
-// ---------------------------------------------------------------- jouer
-
-let occupe = false;
-async function jouerMotCle(k: MotCle): Promise<void> {
-  const p = pionPour(k);
-  if (!p) { regle.textContent = 'Aucun pion sur le plateau.'; return; }
-  regle.innerHTML = texteRegle(k);
-  const bouton = panneau.querySelector(`[data-mot-cle="${CSS.escape(k)}"]`);
-  bouton?.classList.add('en-cours');
-  // Repère pour les captures d'essai : le pion joué (sans effet à l'écran).
-  document.body.dataset.mcSource = p.dataset.uid;
-  const duree = jouer(k, situationPour(k, p));
-  await new Promise((r) => setTimeout(r, duree));
-  bouton?.classList.remove('en-cours');
-}
-
-async function toutEnchainer(): Promise<void> {
-  for (const k of MOTS_CLES) {
-    await jouerMotCle(k);
-    await new Promise((r) => setTimeout(r, 300));
+/** Ajoute ou retire un mot-clé au pion choisi. */
+function basculer(k: MotCle): void {
+  const p = choisi ? pionDe(choisi) : null;
+  if (!p) { regle.innerHTML = `${texteRegle(k)}<br><em>Cliquez d'abord un pion du plateau.</em>`; return; }
+  const uid = p.dataset.uid!;
+  if (motsDe(p).includes(k)) {
+    essais.get(uid)?.delete(k);
+    if (motsReels(p).includes(k)) ens(retires, uid).add(k);
+  } else {
+    retires.get(uid)?.delete(k);
+    if (!(caseReels.checked && motsReels(p).includes(k))) ens(essais, uid).add(k);
   }
+  regle.innerHTML = texteRegle(k);
+  rafraichir();
 }
 
-panneau.addEventListener('click', async (ev) => {
+/** Les quatorze mots-clés répartis sur les pions du plateau (un chacun, d'abord ceux du bas), pour les comparer. */
+function unParPion(): void {
+  essais.clear();
+  retires.clear();
+  caseReels.checked = false;
+  const pions = [...document.querySelectorAll<HTMLElement>('.table .pion[data-uid]:not(.provisoire)')]
+    .sort((a, b) => Number(b.classList.contains('moi')) - Number(a.classList.contains('moi')) || Number(a.classList.contains('empereur')) - Number(b.classList.contains('empereur')));
+  MOTS_CLES.forEach((k, i) => { const p = pions[i]; if (p) essais.set(p.dataset.uid!, new Set([k])); });
+  rafraichir();
+}
+
+panneau.addEventListener('click', (ev) => {
   const bouton = (ev.target as HTMLElement).closest<HTMLElement>('button');
   if (!bouton) return;
   if (bouton.classList.contains('maquette-titre')) {
@@ -117,22 +134,24 @@ panneau.addEventListener('click', async (ev) => {
   } else if (bouton.dataset.maquette === 'bac') {
     // Le bouton du menu ☰ de la partie : il ouvre ou ferme le panneau du bac à sable.
     document.querySelector<HTMLElement>('#app [data-action="basculer-bac"]')?.click();
-  } else if (bouton.dataset.maquette === 'auto') {
-    choisi = null;
-    nomPion.textContent = 'choisi pour chaque mot-clé';
-    boutonAuto.hidden = true;
-  } else if (bouton.dataset.motCle && !occupe) {
-    occupe = true;
-    try { await jouerMotCle(bouton.dataset.motCle as MotCle); } finally { occupe = false; }
-  } else if (bouton.dataset.maquette === 'tout' && !occupe) {
-    occupe = true;
-    try { await toutEnchainer(); } finally { occupe = false; }
+  } else if (bouton.dataset.maquette === 'un-par-pion') {
+    unParPion();
+  } else if (bouton.dataset.maquette === 'retirer') {
+    essais.clear();
+    retires.clear();
+    caseReels.checked = false;
+    rafraichir();
+  } else if (bouton.dataset.motCle) {
+    basculer(bouton.dataset.motCle as MotCle);
   }
 });
 
+caseReels.addEventListener('change', () => { retires.clear(); rafraichir(); });
+
 panneau.addEventListener('pointerover', (ev) => {
   const k = (ev.target as HTMLElement).closest<HTMLElement>('[data-mot-cle]')?.dataset.motCle as MotCle | undefined;
-  if (k && !occupe) regle.innerHTML = texteRegle(k);
+  regle.innerHTML = k ? texteRegle(k) : regle.innerHTML;
 });
+panneau.addEventListener('pointerleave', () => { regle.innerHTML = consigne; });
 
 panneau.querySelector<HTMLSelectElement>('[data-maquette="vitesse"]')!.addEventListener('change', (ev) => regler(Number((ev.target as HTMLSelectElement).value)));
