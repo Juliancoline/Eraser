@@ -1,0 +1,138 @@
+/* Animations des mots-clés, à l'essai (mots-cles.ts). Couleurs de la charte seulement. */
+
+/* Le sceau : médaillon d'encre au filet d'or, l'icône du mot-clé en parchemin, son nom dessous. */
+.anim.mc-sceau { z-index: 67; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.mc-sceau .mc-disque {
+  display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #3a2f26, #15110e 70%); border: 2px solid var(--ui-or);
+  box-shadow: 0 0 0 2px #15110e, 0 0 1.2rem var(--lueur-or), 0 .4rem .8rem rgba(0, 0, 0, .6);
+}
+.mc-sceau .mc-disque svg { width: 62%; height: 62%; }
+.mc-sceau .mc-nom {
+  padding: 1px 8px; border-radius: 3px; white-space: nowrap; background: rgba(21, 17, 14, .92); border: 1px solid var(--filet);
+  color: var(--ui-or-clair); font-family: var(--police-titre); font-size: 14px; letter-spacing: .06em;
+}
+/* Le filet du sceau prend la couleur de l'effet. */
+.mc-sceau.mc-riposte .mc-disque, .mc-sceau.mc-enrage .mc-disque { border-color: #b0404a; box-shadow: 0 0 0 2px #15110e, 0 0 1.2rem rgba(176, 64, 74, .7), 0 .4rem .8rem rgba(0, 0, 0, .6); }
+.mc-sceau.mc-bouclier .mc-disque, .mc-sceau.mc-blinde .mc-disque { border-color: #b9c1c7; box-shadow: 0 0 0 2px #15110e, 0 0 1.2rem rgba(242, 244, 245, .5), 0 .4rem .8rem rgba(0, 0, 0, .6); }
+.mc-sceau.mc-voyance .mc-disque, .mc-sceau.mc-rayon-x .mc-disque { border-color: var(--khim-tay-clair); box-shadow: 0 0 0 2px #15110e, 0 0 1.2rem rgba(185, 169, 180, .7), 0 .4rem .8rem rgba(0, 0, 0, .6); }
+.mc-sceau.mc-magnetique .mc-disque, .mc-sceau.mc-camouflage .mc-disque { border-color: var(--renanda-clair); box-shadow: 0 0 0 2px #15110e, 0 0 1.2rem rgba(169, 180, 162, .6), 0 .4rem .8rem rgba(0, 0, 0, .6); }
+.mc-sceau.mc-hate .mc-disque, .mc-sceau.mc-vol .mc-disque { border-color: var(--filitus-clair); box-shadow: 0 0 0 2px #15110e, 0 0 1.2rem rgba(178, 180, 142, .6), 0 .4rem .8rem rgba(0, 0, 0, .6); }
+
+/* Textes flottants propres aux mots-clés (le jeu fournit déjà degats, bouclier…). */
+.anim.flottant.mc-or { color: var(--ui-or-clair); font-size: 1.1rem; }
+.anim.flottant.mc-brume { color: var(--renanda-clair); font-size: 1.1rem; font-style: italic; }
+.anim.flottant.mc-voyance { color: var(--khim-tay-clair); font-size: 1.05rem; }
+.anim.flottant.mc-magnetique { color: var(--renanda-clair); font-size: 1rem; }
+.anim.flottant.mc-hate { color: var(--filitus-clair); font-size: 1.05rem; }
+.anim.flottant.mc-enrage { color: #e8b4a8; font-size: 1.05rem; }
+.anim.flottant.mc-blinde { color: #dfe4e7; }
+.anim.flottant.mc-blinde s { opacity: .55; margin-right: .3em; font-size: .85em; }
+.anim.flottant.riposte { color: #e8b4a8; }
+
+/* Formes communes. */
+.anim.mc-impact, .anim.mc-onde, .anim.mc-bulle, .anim.mc-boule, .anim.mc-plaque, .anim.mc-fureur, .anim.mc-ombre { border-radius: 50%; translate: -50% -50%; }
+.anim.mc-impact { background: radial-gradient(#fff4dc 0 15%, #f4dd96 30%, rgba(176, 64, 74, .55) 55%, transparent 70%); }
+.anim.mc-impact.riposte { background: radial-gradient(#fff4dc 0 12%, #e8b4a8 30%, rgba(125, 31, 40, .7) 55%, transparent 70%); }
+.anim.mc-projectile { border-radius: 50%; }
+.anim.mc-projectile.attaque { background: radial-gradient(#fff4dc, #c08a52 40%, #7d1f28 75%, transparent); box-shadow: 0 0 .9rem #b0404a; }
+.anim.mc-projectile.feu { background: radial-gradient(#fff4dc, #ecd08a 35%, #c08a52 60%, #7d1f28 85%, transparent); box-shadow: 0 0 1.2rem #c08a52; }
+.anim.mc-projectile.sort { background: radial-gradient(#fff4dc, #b9a9b4 40%, #4e3570 75%, transparent); box-shadow: 0 0 1rem #b9a9b4; }
+.anim.mc-projectile.poussee { background: radial-gradient(rgba(255, 244, 220, .9), rgba(201, 169, 106, .6) 45%, transparent 72%); }
+.anim.mc-trait { transform-origin: 0 50%; translate: 0 -50%; border-radius: 99px; }
+.anim.mc-eclat { translate: -50% -50%; }
+
+.anim.mc-onde { border: 3px solid var(--ui-or-clair); box-shadow: 0 0 .8rem var(--lueur-or); }
+.anim.mc-onde.rapide, .anim.mc-onde.vol { border-color: var(--parchemin-clair); box-shadow: 0 0 .8rem rgba(239, 229, 204, .5); border-width: 2px; }
+.anim.mc-onde.bouclier { border-color: #f2f4f5; box-shadow: 0 0 1rem #b9c1c7; }
+.anim.mc-onde.brume { border: 0; background: radial-gradient(rgba(169, 180, 162, .55), rgba(31, 90, 94, .25) 55%, transparent 72%); }
+.anim.mc-onde.rayon-x { border-color: var(--khim-tay-clair); box-shadow: 0 0 1rem var(--khim-tay-clair); }
+.anim.mc-onde.voyance { border-color: var(--khim-tay-clair); box-shadow: 0 0 1rem #4e3570, inset 0 0 .6rem #4e3570; }
+.anim.mc-onde.ancre { border: 4px solid #7a4b22; box-shadow: 0 0 .6rem #c08a52, inset 0 0 .8rem rgba(0, 0, 0, .6); }
+.anim.mc-onde.magnetique { border-color: var(--renanda-clair); border-style: dashed; box-shadow: 0 0 1rem var(--renanda); border-width: 2px; }
+.anim.mc-onde.enrage { border-color: #b0404a; box-shadow: 0 0 1.2rem #7d1f28; }
+
+/* Rapide, Hâte : lignes de vitesse. */
+.anim.mc-trait.rapide { background: linear-gradient(90deg, transparent, rgba(244, 221, 150, .9)); box-shadow: 0 0 .4rem var(--lueur-or); }
+.anim.mc-trait.hate { background: linear-gradient(90deg, transparent, rgba(178, 180, 142, .9)); box-shadow: 0 0 .4rem rgba(178, 180, 142, .6); }
+.anim.mc-bourrasque { translate: -50% -50%; }
+.mc-bourrasque svg, .mc-volute svg { width: 100%; height: 100%; overflow: visible; }
+.mc-bourrasque path { fill: none; stroke: var(--filitus-clair); stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(178, 180, 142, .8)); }
+
+/* Riposte : croissant de lame rouge. */
+.anim.mc-croissant svg { width: 100%; height: 100%; overflow: visible; }
+.mc-croissant path { fill: #e8b4a8; filter: drop-shadow(0 0 4px #b0404a) drop-shadow(0 0 10px #7d1f28); }
+.anim.mc-trait.riposte { background: linear-gradient(90deg, rgba(125, 31, 40, 0), #e8b4a8); }
+
+/* Bouclier : bulle d'argent, éclats de verre. */
+.anim.mc-bulle {
+  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, .55), rgba(242, 244, 245, .12) 30%, rgba(185, 193, 199, .1) 60%, rgba(242, 244, 245, .45) 72%, transparent 74%);
+  box-shadow: 0 0 1.2rem rgba(242, 244, 245, .35);
+}
+.anim.mc-eclat.bouclier { clip-path: polygon(50% 0, 100% 70%, 20% 100%); background: linear-gradient(135deg, #fff, #b9c1c7); box-shadow: 0 0 6px #f2f4f5; }
+
+/* Vol : ombre au sol, volutes d'air. */
+.anim.mc-ombre { background: radial-gradient(rgba(0, 0, 0, .55), transparent 70%); }
+.anim.mc-volute { translate: -50% -50%; }
+.mc-volute path { fill: none; stroke: var(--parchemin-clair); stroke-width: 4; stroke-linecap: round; opacity: .85; }
+
+/* Explosif : boule de feu, langues de flamme vers les 4 cases. */
+.anim.mc-boule { background: radial-gradient(#fff4dc 0 10%, #ecd08a 25%, #c08a52 45%, rgba(125, 31, 40, .8) 65%, transparent 72%); mix-blend-mode: screen; }
+.anim.mc-trait.feu { background: linear-gradient(90deg, rgba(236, 208, 138, .9), rgba(192, 138, 82, .8) 60%, rgba(125, 31, 40, 0)); filter: blur(1px); }
+.anim.mc-eclat.feu { border-radius: 50%; background: radial-gradient(#fff4dc, #ecd08a 40%, #c08a52 70%, transparent); }
+
+/* Double attaque : lames d'acier. */
+.anim.mc-lame { translate: -50% -50%; }
+.mc-lame svg { width: 100%; height: 100%; }
+.mc-lame path { fill: #ece7da; filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px #8f897d); }
+
+/* Voyance : œil violet, rayon vers le deck, dos de cartes. */
+.anim.mc-oeil { translate: -50% -50%; filter: drop-shadow(0 0 10px #4e3570); }
+.mc-oeil svg { width: 100%; height: 100%; overflow: visible; }
+.mc-oeil .paupiere { fill: #efe5cc; stroke: var(--khim-tay-clair); stroke-width: 2; }
+.mc-oeil .iris { fill: #4e3570; }
+.mc-oeil .pupille { fill: #15110e; }
+.anim.mc-trait.voyance { background: linear-gradient(90deg, rgba(185, 169, 180, .9), rgba(78, 53, 112, .9)); box-shadow: 0 0 .6rem #b9a9b4; }
+.anim.mc-dos { aspect-ratio: 5 / 7; height: auto !important; border-radius: 6px; background: linear-gradient(135deg, #4e3570, #2a1c3e); border: 2px solid var(--ui-or); box-shadow: 0 0 .8rem #b9a9b4; }
+
+/* Rayon X : rayon violet pâle au cœur blanc. */
+.anim.mc-trait.rayon-x { background: linear-gradient(90deg, rgba(185, 169, 180, .3), rgba(185, 169, 180, .85) 20%, rgba(185, 169, 180, .85)); box-shadow: 0 0 1rem #b9a9b4, 0 0 2rem #4e3570; }
+.anim.mc-trait.rayon-x.coeur { background: #fff4dc; box-shadow: 0 0 .5rem #fff; }
+
+/* Ancré : l'ancre de bronze, le sol fendu. */
+.anim.mc-ancre { display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a2f26, #15110e 70%); border: 2px solid #c08a52; box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .7); }
+.mc-ancre svg { width: 62%; height: 62%; }
+.anim.mc-fissure { translate: -50% -50%; }
+.mc-fissure svg { width: 100%; height: 100%; overflow: visible; }
+.mc-fissure path { fill: none; stroke: #15110e; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 2px #c08a52); }
+
+/* Blindé : plaque d'acier, étincelles. */
+.anim.mc-plaque { background: radial-gradient(circle at 40% 30%, rgba(242, 244, 245, .7), rgba(185, 193, 199, .45) 45%, rgba(111, 122, 130, .35) 65%, transparent 72%); }
+.anim.mc-eclat.etincelle { border-radius: 50%; background: #fff4dc; box-shadow: 0 0 6px #ecd08a, 0 0 12px #c08a52; }
+
+/* Magnétique : arcs électriques sarcelle. */
+.anim.mc-arc { transform-origin: 0 50%; translate: 0 -50%; }
+.mc-arc svg { width: 100%; height: 100%; overflow: visible; }
+.mc-arc path { fill: none; stroke: var(--renanda-clair); stroke-width: 3; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px #1f5a5e) drop-shadow(0 0 6px var(--renanda-clair)); }
+.mc-arc path.fin { stroke: #efe5cc; stroke-width: 1.5; opacity: .8; }
+
+/* Enragé : flammes rouges. */
+.anim.mc-fureur { background: radial-gradient(transparent 38%, rgba(176, 64, 74, .7) 52%, rgba(125, 31, 40, .45) 64%, transparent 72%); box-shadow: 0 0 1.6rem rgba(176, 64, 74, .6); mix-blend-mode: screen; }
+.anim.mc-trait.enrage { background: repeating-linear-gradient(90deg, #b0404a 0 10px, transparent 10px 18px); box-shadow: 0 0 .6rem #7d1f28; }
+
+/* Panneau : la grille des mots-clés. */
+.maquette-section { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--filet-doux); }
+.maquette-section h3 { margin: 0 0 6px; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 14px; color: var(--ui-or); }
+.maquette-mots-cles { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.maquette-mots-cles button {
+  display: grid; place-items: center; aspect-ratio: 1; padding: 4px; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, #3a2f26, #15110e 70%); border: 1px solid var(--filet);
+}
+.maquette-mots-cles button:hover, .maquette-mots-cles button:focus-visible { border-color: var(--ui-or-clair); box-shadow: 0 0 .6rem var(--lueur-or); outline: none; }
+.maquette-mots-cles button.en-cours { border-color: var(--ui-or-clair); box-shadow: 0 0 0 2px var(--ui-or); }
+.maquette-mots-cles svg { width: 100%; height: 100%; }
+.maquette-regle { min-height: 3.9em; margin: 8px 0 6px !important; font-size: 13px; }
+.maquette-regle strong { color: var(--ui-or-clair); font-weight: 600; }
+.maquette-ligne { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; }
+.maquette-ligne select { background: var(--ui-puce); color: var(--ui-texte); border: 1px solid var(--filet); border-radius: 4px; font: inherit; padding: 1px 4px; }
+.maquette-source { font-size: 12.5px; opacity: .85; margin: 6px 0 0 !important; }

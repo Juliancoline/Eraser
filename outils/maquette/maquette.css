@@ -1,6 +1,6 @@
 /* Maquette, espace d'essai : le panneau discret, en bas à gauche, aux couleurs de la charte. */
 .maquette-panneau {
-  position: fixed; left: 12px; bottom: 12px; z-index: 60; width: 240px;
+  position: fixed; left: 12px; bottom: 12px; z-index: 60; width: 300px;
   background: var(--ui-fond); color: var(--ui-texte);
   border: 1px solid var(--ui-or); border-radius: 8px; box-shadow: 0 6px 24px rgba(0, 0, 0, .5);
   font-family: 'EB Garamond', serif; font-size: 14px; line-height: 1.35;
