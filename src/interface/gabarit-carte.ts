@@ -487,7 +487,9 @@ function masqueFoil(d: DonneesGabarit, fullArt: boolean, partie: string): string
     if (fullArt) return '';
     s = `<rect x="62" y="${haut}" width="258" height="${448 - haut}" fill="#fff"/>`;
   } else if (partie === 'vagues') {
-    s = rubansMasque(familles, fullArt ? 448 : haut, fullArt ? 0 : COLONNE, fullArt);
+    // Une carte illustrée n'a plus de vagues : le foil ne se pose pas sur son image (demande du 19/12/2026).
+    if (d.illustration) return '';
+    s =rubansMasque(familles, fullArt ? 448 : haut, fullArt ? 0 : COLONNE, fullArt);
     if (fullArt) s = `<clipPath id="v"><rect x="62" width="258" height="${haut}"/></clipPath><g clip-path="url(#v)">${s}</g>`;
   } else if (partie === 'laiton') {
     s = `<rect x="${COLONNE}" width="${FILET}" height="448" fill="#fff"/>`;
