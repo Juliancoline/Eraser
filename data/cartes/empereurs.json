@@ -62,7 +62,7 @@
     "pv": 10,
     "deplacement": 0,
     "portee": 0,
-    "effet": "Passif : Ancré.\nPassif : ne peut ni attaquer ni se déplacer.\nPassif : vous n'avez pas de Faux-Empereur.\nPassif : au tour 15, se réveille et se transforme en Eraserias - Destructeur de planète.",
+    "effet": "Passif : Ancré.\nPassif : ne peut ni attaquer ni se déplacer.\nPassif : vous n'avez pas de Faux-Empereur.\nPassif : au tour 10, se réveille et se transforme en Eraserias - Destructeur de planète.",
     "description_image": "Erasesias est un colosse draconique couleur terre, enroulé au centre la terre. Il baisse vers le sol une tête immense, allongée et striée, sans yeux visibles, terminée par une gueule plissée. Des membranes épineuses se déploient sur son dos, et sa longue queue écailleuse s'enroule autour de l'édifice. À ses pieds, de minuscules guerriers paraissent dérisoires.",
     "types": [
       "Empereur",

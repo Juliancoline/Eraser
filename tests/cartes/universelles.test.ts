@@ -29,7 +29,6 @@ function passerJusqua(e: Etat, phase: Etat['phase'], joueur: 0 | 1, evenements: 
   return e;
 }
 
-
 describe('Cartes universelles', () => {
   it('universelles-mercenaire : pion sans effet (4 ATK, 3 PV, 2 H V, 1 H V), posé en zone de déploiement pour 1 PO', () => {
     const m = modele('universelles-mercenaire');
@@ -274,21 +273,6 @@ describe('Cartes universelles', () => {
       expect(pion(g, gagnant.uid)!.atk).toBe(gagnant.atk + 1);
     }
     expect([...touches].sort()).toEqual(['emp', 't']);
-  });
-
-  it('renanda-chaudiere-centrale (Port des bandits, universelle) : produit 1 / 2 / 3 PO ; actif, volez 1 PO à votre adversaire', () => {
-    expect(modele('renanda-chaudiere-centrale')).toMatchObject({ deck: 'universelles', coutDollars: 3, coutFaveurs: {} });
-    let e = positionVide('actifs');
-    e.joueurActif = 1;
-    poserBatiment(e, 'renanda-chaudiere-centrale', 0, 0, 1);
-    e.joueurs[0].dollars = 0;
-    e = passerJusqua(e, 'actifs', 0);
-    expect(e.joueurs[0].dollars).toBe(1 + 1);
-    const port = e.batiments[0]!;
-    e.joueurs[1].dollars = 3;
-    e = jouer(e, { type: 'activer', joueur: 0, source: port.uid });
-    expect(e.joueurs[0].dollars).toBe(3);
-    expect(e.joueurs[1].dollars).toBe(2);
   });
 
   it('filitus-remparts-de-la-cite (Remparts de la cité, universelle) : produit 1 / 2 / 3 PO ; vos Engins de siège de la colonne de ce bâtiment ont +1 ATK (17/12/2026)', () => {

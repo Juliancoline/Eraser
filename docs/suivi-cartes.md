@@ -10,8 +10,8 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | --- | --- | --- | --- | --- |
 | Vague 1 | 150 | 150 | 150 | 0 |
 | Vague 2 | 76 | 76 | 76 | 0 |
-| Vague 3 | 72 | 72 | 72 | 0 |
-| Total | 298 | 298 | 298 | 0 |
+| Vague 3 | 73 | 73 | 73 | 0 |
+| Total | 299 | 299 | 299 | 0 |
 | Récompenses | 3 | 3 | 3 | 0 |
 
 ## Universelles
@@ -183,6 +183,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | SangRoyal | `filitus-sanatorium-des-fievres` | Rare | Bâtiment | 2 | oui | testée |
 | Scarification | `hera-peste-noire` | Rare | Sort | 2 | oui | testée |
 | Z'bela - le Traître | `hera-ba-hal-traitre-zal-dry` | Rare | Pion | 2 | oui | testée |
+| Adlmarad - la Domination | `hera-adlmarad-la-domination` | Épique | Pion | 3 | oui | testée |
 | Cité de Sang | `hera-gibet-des-rois` | Épique | Bâtiment | 3 | oui | testée |
 | Colonisation | `hera-echange-des-ames` | Épique | Sort | 3 | oui | testée |
 | Deonna - l'Équilibre et le Chaos | `empereur-deonna-l-equilibre-et-le-chaos` | Épique | Empereur | 3 | oui | testée |

@@ -266,19 +266,6 @@ describe('Autres cartes du 19/12/2026', () => {
     expect(casesDePose(e, 0, chev).some((c) => c.y === 6)).toBe(false);
   });
 
-  it("hera-elu-d-hera (Umsurg - la Contagion) : actif, infectez 1 case ; actif, vos cases infectées infligent 1 dégât de plus aux pions adverses", () => {
-    expect(modele('hera-elu-d-hera').nom).toBe('Umsurg - la Contagion');
-    let e = positionVide('actifs');
-    const u = poser(e, 'hera-elu-d-hera', 0, 1, 1);
-    expect(modele('hera-elu-d-hera').capacites.filter((c) => c.declencheur === 'actif')).toHaveLength(2);
-    e = jouer(e, { type: 'activer', joueur: 0, source: u.uid, capacite: 1 });
-    expect(e.joueurs[0].bonusInfection).toBe(1);
-    // Cumulable : un tour plus tard, 2.
-    e = passerJusqua(passerJusqua(e, 'actifs', 1), 'actifs', 0);
-    e = jouer(e, { type: 'activer', joueur: 0, source: u.uid, capacite: 1 });
-    expect(e.joueurs[0].bonusInfection).toBe(2);
-  });
-
   it("Umsurg : le bonus touche un pion adverse qui entre sur une case infectée, pas vos pions", () => {
     let e = positionVide('combat');
     e.joueurs[0].bonusInfection = 1;

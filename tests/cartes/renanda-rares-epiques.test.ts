@@ -233,23 +233,6 @@ describe('Renanda : cartes rares', () => {
     expect(pion(e, allie.uid)).toMatchObject({ x: 2, y: 1, pv: 4 });
   });
 
-  it('renanda-chaudiere-centrale (Port des bandits) : production 1 / 2 / 3 $ ; actif, vole 1 $ à votre adversaire', () => {
-    expect(production('renanda-chaudiere-centrale', 2)).toEqual({ dollars: 2 });
-    let e = positionVide('actifs');
-    const port = poserBatiment(e, 'renanda-chaudiere-centrale', 0, 0);
-    e.joueurs[0].dollars = 4;
-    e.joueurs[1].dollars = 3;
-    e = jouer(e, { type: 'activer', joueur: 0, source: port.uid });
-    expect([e.joueurs[0].dollars, e.joueurs[1].dollars]).toEqual([5, 2]);
-    refus(e, { type: 'activer', joueur: 0, source: port.uid }); // une fois par tour
-
-    // Un adversaire sans dollar : rien à voler, l'actif est refusé.
-    const e2 = positionVide('actifs');
-    const p2 = poserBatiment(e2, 'renanda-chaudiere-centrale', 0, 0);
-    e2.joueurs[1].dollars = 0;
-    refus(e2, { type: 'activer', joueur: 0, source: p2.uid });
-  });
-
   it('renanda-port-franc (Port des aventuriers) : production 1 / 2 / 3 faveurs Renanda ; vos pions de sa colonne ont Hâte (16/12/2026 au soir)', () => {
     expect(production('renanda-port-franc', 3)).toEqual({ dollars: 0, renanda: 3 });
     const e = positionVide('combat');

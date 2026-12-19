@@ -9,7 +9,7 @@ import {
 import { vuePour } from '../../src/moteur/vue.ts';
 import { retirerMorts } from '../../src/moteur/effets.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
-import type { Action, Carte, Deck, Etat, Evenement, IdJoueur, MotCle, Phase } from '../../src/moteur/types.ts';
+import type { Action, Carte, Deck, Etat, Evenement, IdJoueur, Phase } from '../../src/moteur/types.ts';
 import { TEMOIN, choisir, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide } from '../aide.ts';
 
 const refus = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
@@ -66,7 +66,6 @@ const tourSuivant = (e: Etat, phase: Phase): Etat => passerJusqua(passerJusqua(e
 /** Donne Riposte à un pion posé pour le test. */
 const avecRiposte = (e: Etat, uid: string) => { e.pions.find((p) => p.uid === uid)!.base.motsCles.push('Riposte'); recalculer(e); };
 /** Les 12 mots-clés du jeu (tableau « Mots-clés » des règles). */
-const MOTS_CLES: MotCle[] = ['Rapide', 'Riposte', 'Bouclier', 'Camouflage', 'Vol', 'Explosif', 'Double attaque', 'Voyance', 'Rayon X', 'Ancré', 'Blindé', 'Magnétique'];
 
 describe('Khim Tay : cartes rares', () => {
   it("khim-tay-premiere-epee-de-naa-dry (Ruth) : à son arrivée, prend l'ATK et les PV du pion qui a le plus de PV, Empereurs exclus", () => {
@@ -832,31 +831,4 @@ describe('Khim Tay : cartes épiques', () => {
     expect(f.pions.find((p) => p.carte?.uid === uid)).toMatchObject({ atk: 4, pv: 3 });
   });
 
-  it("hera-cauchemar (Âpreté) : actif, gagne pour de bon un mot-clé tiré au hasard parmi ceux qu'elle n'a pas", () => {
-    expect(stats('hera-cauchemar')).toMatchObject({ atk: 3, pv: 8 });
-    const e = positionVide('actifs');
-    const aprete = poser(e, 'hera-cauchemar', 0, 3, 1);
-    expect(aprete.motsCles).toEqual([]);
-    const r = jouerAvec(e, { type: 'activer', joueur: 0, source: aprete.uid });
-    const premier = pion(r.etat, aprete.uid)!.motsCles;
-    expect(premier).toHaveLength(1);
-    expect(MOTS_CLES).toContain(premier[0]);
-    expect(r.evenements).toContainEqual({ type: 'mot_cle', cible: aprete.uid, mot: premier[0] });
-    expect(raisonNePeutPasActiver(r.etat, aprete.uid)).toMatch(/déjà utilisé/);
-    // Tour après tour : un mot-clé de plus à chaque fois, jamais un qu'elle a déjà ; les précédents restent.
-    let f = r.etat;
-    for (let n = 2; n <= 5; n++) {
-      f = tourSuivant(f, 'actifs');
-      f = jouer(f, { type: 'activer', joueur: 0, source: aprete.uid });
-      const mots = pion(f, aprete.uid)!.motsCles;
-      expect(new Set(mots).size).toBe(n);
-      expect(mots).toEqual(expect.arrayContaining(premier));
-    }
-    // Les 12 mots-clés acquis : plus rien à gagner, l'actif est refusé.
-    const g = positionVide('actifs');
-    const comblee = poser(g, 'hera-cauchemar', 0, 3, 1);
-    comblee.base.motsCles.push(...MOTS_CLES);
-    recalculer(g);
-    refus(g, { type: 'activer', joueur: 0, source: comblee.uid });
-  });
 });

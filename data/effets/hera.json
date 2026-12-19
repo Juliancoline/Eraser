@@ -771,7 +771,7 @@
   },
   "hera-fleau-des-rois": {
     "statut": "traduite",
-    "empreinte": "f93e841f",
+    "empreinte": "176e7457",
     "mots_cles": [],
     "capacites": [
       {
@@ -789,13 +789,13 @@
               "objet": "empereur",
               "camp": "adverse"
             },
-            "valeur": 2
+            "valeur": 1
           }
         ],
         "note": "Les deux Empereurs sont désignés avant que les dégâts tombent, et les subissent ensemble : si les deux vrais Empereurs tombent, la partie est nulle."
       }
     ],
-    "question": "« Infligez 2 dégâts à un Empereur allié et adverse » : interprétation retenue, comme le Pacte de sang : vous choisissez un de vos Empereurs (bluff possible avec le Faux) puis un Empereur adverse, et chacun subit 2 dégâts. Est-ce bien cela, ou les deux Empereurs sont-ils tirés au hasard ?",
+    "question": "« Infligez 1 dégât à un Empereur allié et adverse » : interprétation retenue, comme le Pacte de sang : vous choisissez un de vos Empereurs (bluff possible avec le Faux) puis un Empereur adverse, et chacun subit 1 dégât. Est-ce bien cela, ou les deux Empereurs sont-ils tirés au hasard ?",
     "reponse": "Julian, 17/12/2026 : vous choisissez un de vos Empereurs, puis un Empereur adverse (B1)."
   },
   "hera-pacte-de-sang": {
@@ -1104,9 +1104,9 @@
   },
   "hera-elu-d-hera": {
     "statut": "a_relire",
-    "empreinte": "a994074f",
+    "empreinte": "5a116600",
     "mots_cles": [],
-    "question": "Umsurg : « augmente les dégâts de vos cases infectées de 1 ». Le jeu ne sait pas qui a infecté une case : interprétation retenue, chaque utilisation de l'actif ajoute 1 dégât, pour toute la partie et cumulable, à ce que les cases infectées infligent aux pions et Empereurs adverses (en y entrant comme au début de leur tour) ; vos pions non Corrompus subissent les dégâts normaux. Est-ce bien cela ?",
+    "question": "Umsurg : « vos cases infectées infligent 1 dégât de plus » (passif depuis le 19/12/2026). Le jeu ne sait pas qui a infecté une case : interprétation retenue, tant qu'Umsurg est en jeu, les cases infectées infligent 1 dégât de plus aux pions et Empereurs adverses (en y entrant comme à la fin de leur tour) ; vos pions non Corrompus subissent les dégâts normaux ; deux Umsurg se cumulent. Est-ce bien cela ?",
     "capacites": [
       {
         "declencheur": "actif",
@@ -1121,13 +1121,14 @@
         ]
       },
       {
-        "declencheur": "actif",
+        "declencheur": "aura",
         "effets": [
           {
             "brique": "bonus_infection",
             "valeur": 1
           }
-        ]
+        ],
+        "note": "Passif depuis le 19/12/2026 (Julian, atelier) : tant que ce pion est en jeu, les cases infectées infligent 1 dégât de plus aux pions et Empereurs adverses ; deux Umsurg font +2."
       }
     ]
   },
@@ -1645,5 +1646,27 @@
         "note": "Équipement : « il devient X à la place de son archétype » est appliqué en premier (déplacement et portée du gabarit de X, archétype remplacé dans ses types), puis les autres effets de la carte s'y ajoutent."
       }
     ]
+  },
+  "hera-adlmarad-la-domination": {
+    "statut": "a_relire",
+    "empreinte": "06bb335d",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "pioche",
+        "effets": [
+          {
+            "brique": "infliger",
+            "cible": {
+              "qui": "aleatoire",
+              "objet": "pion_ou_empereur",
+              "camp": "adverse"
+            },
+            "valeur": 1
+          }
+        ]
+      }
+    ],
+    "question": "Adlmarad : « chaque fois que vous piochez une carte » : interprétation retenue, chaque carte que vous piochez (la pioche du tour et les pioches des effets, comme le Fidèle de la fange), pas celles de l'adversaire ; une carte détruite par une main pleine ne compte pas (comme pour Neona Raxh), ni les cartes regardées par Voyance et mises au cimetière. Le pion ou Empereur adverse est tiré au hasard parmi tous, Camouflage compris (l'effet ne cible pas). Est-ce bien cela ?"
   }
 }

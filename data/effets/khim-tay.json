@@ -557,8 +557,10 @@
   },
   "khim-tay-mage-des-cendres": {
     "statut": "traduite",
-    "empreinte": "6580c54b",
-    "mots_cles": [],
+    "empreinte": "8b9c6183",
+    "mots_cles": [
+      "Hâte"
+    ],
     "capacites": [
       {
         "declencheur": "allie_meurt",
@@ -1254,8 +1256,8 @@
   },
   "hera-cauchemar": {
     "statut": "a_relire",
-    "empreinte": "7f8e31e8",
-    "question": "« Gagne indéfiniment un mot-clé aléatoire » : parmi les 12, ou parmi ceux qu'elle n'a pas ? Interprétation retenue : le mot-clé est tiré parmi ceux qu'elle n'a pas à ce moment, et il est permanent. Selon la note de Julian, un Bouclier consommé est perdu comme tout Bouclier : il peut être tiré de nouveau. Avec les 12 mots-clés, l'actif ne peut plus être utilisé.",
+    "empreinte": "8b0ac48f",
+    "question": "Âpreté (19/12/2026) : « gagne 1 mot-clé aléatoire ; s'il l'a déjà, il gagne +1 ATK et +1 PV » : interprétation retenue, le mot-clé est tiré au d12 parmi les 12 (comme Élixir de corruption : ni Enragé ni Hâte) ; il est permanent ; s'il l'a déjà, il gagne +1 ATK et +1 PV, pour toujours (les PV gagnés montent son maximum). Est-ce bien cela ?",
     "mots_cles": [],
     "capacites": [
       {
@@ -1264,7 +1266,14 @@
           {
             "brique": "mot_cle_aleatoire",
             "cible": "soi",
-            "parmi_absents": true
+            "si_deja": [
+              {
+                "brique": "modifier_stats",
+                "cible": "soi",
+                "atk": 1,
+                "pv": 1
+              }
+            ]
           }
         ]
       }

@@ -7,16 +7,16 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 | Deck | Cartes | Traduites | À relire | Effets spéciaux |
 | --- | --- | --- | --- | --- |
 | Khim Tay | 64 | 51 | 12 | 1 |
-| Héra | 58 | 44 | 12 | 2 |
+| Héra | 59 | 44 | 13 | 2 |
 | Filitus | 59 | 51 | 7 | 1 |
 | Renanda | 60 | 44 | 15 | 1 |
-| Universelles | 43 | 37 | 6 | 0 |
+| Universelles | 43 | 38 | 5 | 0 |
 | Récompenses | 3 | 2 | 1 | 0 |
 | Empereurs | 14 | 12 | 2 | 0 |
 | Jetons | 9 | 1 | 1 | 0 |
-| **Total** | **310** | **242** | **56** | **5** |
+| **Total** | **311** | **243** | **56** | **5** |
 
-Erreurs de vérification : 0. Textes modifiés depuis la traduction : 36.
+Erreurs de vérification : 0. Textes modifiés depuis la traduction : 0.
 
 ## Questions générales
 
@@ -55,8 +55,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   Œil de Khim Tay : interprétation retenue : quand un effet le fait défausser de votre main (Révélation, Neona Raxh…), il est joué gratuitement pour vous, même pendant le tour adverse, et vous choisissez sa cible (alliée ou adverse). Une carte détruite par une main pleine, ou mise au cimetière depuis le deck (Fossoyeur, Voyance), n'est pas « défaussée ». Est-ce bien cela ?
 - **Éclipse** (Épique, Sort) — « Piochez 1 carte par pion que vous avez en jeu. »  
   « Autant que vous avez de pion sur votre plateau » : interprétation retenue, vos pions en jeu, jetons et pions bâtiments compris, Empereurs exclus (« pion » exclut les Empereurs).
-- **Âpreté** (Épique, Pion) — « Actif : ce pion gagne 1 mot-clé aléatoire. »  
-  « Gagne indéfiniment un mot-clé aléatoire » : parmi les 12, ou parmi ceux qu'elle n'a pas ? Interprétation retenue : le mot-clé est tiré parmi ceux qu'elle n'a pas à ce moment, et il est permanent. Selon la note de Julian, un Bouclier consommé est perdu comme tout Bouclier : il peut être tiré de nouveau. Avec les 12 mots-clés, l'actif ne peut plus être utilisé.
+- **Âpreté** (Épique, Pion) — « Actif : ce pion gagne 1 mot-clé aléatoire ; s'il l'a déjà, il gagne +1 ATK et +1 PV. »  
+  Âpreté (19/12/2026) : « gagne 1 mot-clé aléatoire ; s'il l'a déjà, il gagne +1 ATK et +1 PV » : interprétation retenue, le mot-clé est tiré au d12 parmi les 12 (comme Élixir de corruption : ni Enragé ni Hâte) ; il est permanent ; s'il l'a déjà, il gagne +1 ATK et +1 PV, pour toujours (les PV gagnés montent son maximum). Est-ce bien cela ?
 - **Sœur sombre** (Commun, Pion) — « Passif : Rayon X. / Passif : son attaque inflige +1 dégât par pion ou Empereur adverse qu'elle traverse. »  
   « +1 dégât par pion ou Empereur adverse qu'elle traverse » : interprétation retenue : son attaque inflige +1 dégât par pion ou Empereur adverse que la ligne de tir traverse avant sa cible (grâce à Rayon X) ; les alliés traversés ne comptent pas. Est-ce bien cela ?
 - **Spectre du Väal** (Commun, Pion) — « Passif : Vol. / Passif : à son arrivée, s'il a été ressuscité, gagne +5 ATK et +5 PV. »  
@@ -70,8 +70,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Peut se déplacer de nouveau » : interprétation retenue : l'actif donne à la Bête un déplacement de plus ce tour (deux déplacements en tout), qu'elle l'utilise avant ou après son premier déplacement ; comme pour tout actif, elle ne peut plus l'utiliser une fois qu'elle a attaqué.
 - **Sang** (Épique, Sort) — « Un pion allié gagne +10 ATK et Enragé, et meurt à la fin du tour. / Il devient Assassin à la place de son archétype. »  
   Sang : interprétation retenue : le pion meurt à la fin de votre tour (éliminé, ce n'est pas un sacrifice ; ses effets « à sa mort » jouent). Les +10 ATK sont définitifs, mais il ne survit pas au tour. Est-ce bien cela ?
-- **Umsurg - la Contagion** (Épique, Pion) — « Actif : infectez 1 case. / Actif : vos cases infectées infligent 1 dégât de plus. »  
-  Umsurg : « augmente les dégâts de vos cases infectées de 1 ». Le jeu ne sait pas qui a infecté une case : interprétation retenue, chaque utilisation de l'actif ajoute 1 dégât, pour toute la partie et cumulable, à ce que les cases infectées infligent aux pions et Empereurs adverses (en y entrant comme au début de leur tour) ; vos pions non Corrompus subissent les dégâts normaux. Est-ce bien cela ?
+- **Umsurg - la Contagion** (Épique, Pion) — « Actif : infectez 1 case. / Passif : vos cases infectées infligent 1 dégât de plus. »  
+  Umsurg : « vos cases infectées infligent 1 dégât de plus » (passif depuis le 19/12/2026). Le jeu ne sait pas qui a infecté une case : interprétation retenue, tant qu'Umsurg est en jeu, les cases infectées infligent 1 dégât de plus aux pions et Empereurs adverses (en y entrant comme à la fin de leur tour) ; vos pions non Corrompus subissent les dégâts normaux ; deux Umsurg se cumulent. Est-ce bien cela ?
 - **Usurpation** (Épique, Sort) — « Invoquez sur votre zone de déploiement une copie d'un de vos Empereurs, puis désignez en secret lequel de vos Empereurs est le vrai. »  
   Interprétation retenue : la copie reprend l'état actuel de l'Empereur copié (PV, bonus, mots-clés) et arrive sur une case libre de votre zone de déploiement ; puis vous désignez en secret, parmi tous vos Empereurs (copie comprise), lequel est le vrai. Votre adversaire ne voit pas ce choix ; si Vérité avait révélé le vrai, il ne le sait plus. Est-ce bien cela ?
 - **Colonisation** (Épique, Sort) — « Ce tour, vous pouvez invoquer vos pions et vos pions bâtiments sur n'importe quelle case libre du plateau. »  
@@ -82,6 +82,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Pour chaque carte piochée » : interprétation retenue, chaque carte que vous piochez (pioche du tour et effets), pas celles de l'adversaire. Est-ce bien cela ?
 - **Destruction** (Épique, Pion) — « Passif : Bouclier. / Passif : peut utiliser son actif autant de fois que vous voulez par tour. / Actif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK, puis se déplace sur une case adjacente. »  
   « Se déplace sur case adjacente choisie » : interprétation retenue : après le sacrifice, ce pion gagne +1 ATK, puis vous le déplacez sur une case libre adjacente (4 cases en croix), sans utiliser un des déplacements du tour ; s'il n'y en a pas, il ne bouge pas. Le gain de déplacement d'avant (+1 déplacement) est retiré.
+- **Adlmarad - la Domination** (Épique, Pion) — « Passif : chaque fois que vous piochez une carte, infligez 1 dégât à un pion ou Empereur adverse aléatoire. »  
+  Adlmarad : « chaque fois que vous piochez une carte » : interprétation retenue, chaque carte que vous piochez (la pioche du tour et les pioches des effets, comme le Fidèle de la fange), pas celles de l'adversaire ; une carte détruite par une main pleine ne compte pas (comme pour Neona Raxh), ni les cartes regardées par Voyance et mises au cimetière. Le pion ou Empereur adverse est tiré au hasard parmi tous, Camouflage compris (l'effet ne cible pas). Est-ce bien cela ?
 
 ### Filitus
 
@@ -141,8 +143,6 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   Soudoiement : interprétation retenue : l'ATK de base du pion passe à 0, pour toute la partie ; les auras et les bonus temporaires (Chef de guerre, Lila…) s'y ajoutent encore. Est-ce bien cela ?
 - **Marché** (Rare, Bâtiment) — « Actif : payez 5 / 4 / 2 PO pour piocher la première carte commune de votre deck. / Actif : payez 10 / 9 / 7 PO pour piocher la première carte rare de votre deck. / Actif : payez 15 / 14 / 12 PO pour piocher la première carte épique de votre deck. »  
   Note de Julian : « en augmentant de niveau ce bâtiment, réduit de 1 PO au niveau 2, et réduit de 3 PO au niveau 3 le coût de ses actifs ». Interprétation retenue : 3 PO de moins au niveau 3 en tout (5 / 4 / 2, 10 / 9 / 7, 15 / 14 / 12), et non 1 + 3 = 4. Le Marché ne produit plus de PO. Un seul actif de bâtiment par tour, comme les autres.
-- **Port des bandits** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 PO. / Actif : volez 1 PO à votre adversaire. »  
-  Interprétation retenue : l'adversaire perd 1 $ et vous gagnez 1 $ ; s'il n'a aucun dollar, l'actif ne peut pas être utilisé. Est-ce bien cela ?
 - **Prêcheur de la bonne parole** (Commun, Pion) — « Actif : gagnez 2 faveurs au choix. »  
   « Deux faveurs de votre choix » : interprétation retenue, 2 faveurs d'une même divinité choisie (comme Prière ouverte).
 - **Polythéiste** (Épique, Sort) — « Piochez 1 carte de chaque divinité de votre deck. »  
@@ -155,8 +155,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 
 ### Empereurs
 
-- **Eraserias - Créateur de monde** (Épique, Empereur) — « Passif : Ancré. / Passif : ne peut ni attaquer ni se déplacer. / Passif : vous n'avez pas de Faux-Empereur. / Passif : au tour 15, se réveille et se transforme en Eraserias - Destructeur de planète. »  
-  « Au tour 15, se réveille et se transforme en Eraserias - Destructeur de planète » : interprétation retenue, au début du tour de son joueur dans la 15e manche (« Tour 15 » à l'écran), l'Empereur prend la carte Eraserias - Destructeur de planète : son déplacement (4 H V D), sa portée (1 H V), Vol, Explosif et son ATK égale à ses PV ; il garde ses PV actuels (et ceux qu'il a gagnés), reste le vrai Empereur, et n'est plus Ancré ni immobile. Est-ce bien cela ?
+- **Eraserias - Créateur de monde** (Épique, Empereur) — « Passif : Ancré. / Passif : ne peut ni attaquer ni se déplacer. / Passif : vous n'avez pas de Faux-Empereur. / Passif : au tour 10, se réveille et se transforme en Eraserias - Destructeur de planète. »  
+  « Au tour 10, se réveille et se transforme en Eraserias - Destructeur de planète » : interprétation retenue, au début du tour de son joueur dans la 10e manche (« Tour 10 » à l'écran), l'Empereur prend la carte Eraserias - Destructeur de planète : son déplacement (4 H V D), sa portée (1 H V), Vol, Explosif, Blindé et ses 10 ATK ; il garde ses PV actuels (et ceux qu'il a gagnés), reste le vrai Empereur, et n'est plus Ancré ni immobile. Est-ce bien cela ?
 - **L'inconnue** (Épique, Empereur) — « Actif : gagnez 1 faveur au choix. »  
   L'inconnue appartient aux universelles : elle ne donne pas de faveur de divinité au début du tour (la faveur du tour suit alors la divinité la plus présente dans le deck). Son actif donne 1 faveur d'une divinité au choix. Est-ce bien cela ?
 
@@ -231,8 +231,8 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Clonage** (Rare, Sort) — « Invoquez sur votre zone de déploiement une copie exacte d'un pion allié (hors pions bâtiments). »  
   « Copie exacte » : copie-t-on l'état actuel du pion (PV restants, bonus et mots-clés acquis) ou la carte d'origine ? Interprétation retenue : l'état actuel, posé sur votre zone de déploiement ; la copie d'un jeton est un jeton.
   **Réponse de Julian :** copie d'exacte. Si le pion avait des buff, alors la copie les récupère.
-- **Fléau des rois** (Rare, Sort) — « Infligez 2 dégâts à un de vos Empereurs et à un Empereur adverse. »  
-  « Infligez 2 dégâts à un Empereur allié et adverse » : interprétation retenue, comme le Pacte de sang : vous choisissez un de vos Empereurs (bluff possible avec le Faux) puis un Empereur adverse, et chacun subit 2 dégâts. Est-ce bien cela, ou les deux Empereurs sont-ils tirés au hasard ?
+- **Fléau des rois** (Rare, Sort) — « Infligez 1 dégât à un de vos Empereurs et à un Empereur adverse. »  
+  « Infligez 1 dégât à un Empereur allié et adverse » : interprétation retenue, comme le Pacte de sang : vous choisissez un de vos Empereurs (bluff possible avec le Faux) puis un Empereur adverse, et chacun subit 1 dégât. Est-ce bien cela, ou les deux Empereurs sont-ils tirés au hasard ?
   **Réponse de Julian :** Julian, 17/12/2026 : vous choisissez un de vos Empereurs, puis un Empereur adverse (B1).
 - **Marionnettes de chair** (Rare, Sort) — « Tous vos pions avancent de 3 cases ; un pion arrêté par un autre pion échange de place avec lui. »  
   « Un pion arrêté par un autre pion échange de place avec lui » : interprétation retenue : un de vos pions qui bute sur un pion (allié ou adverse non Ancré, d'une seule case) échange de place avec lui, puis continue d'avancer s'il lui reste des cases (il peut en échanger plusieurs). Arrêté par le bord ou une case détruite, il s'arrête. Le pion échangé recule sans subir de dégâts. Est-ce bien cela ?

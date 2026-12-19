@@ -284,10 +284,19 @@ Ajoutés avec le second report de l'atelier du 19/12/2026 (37 documents) ; test�
 
 - Brique `changer_archetype` `{"cible": …, "archetype": "Colosse"}` (les Équipements) : le déplacement et la portée de base de la cible deviennent ceux du gabarit de l'archétype (`ARCHETYPES` d'`archetypes.ts`), et le type d'archétype de ses types est remplacé (`archetypeDuType`). Elle vient en tête des effets du sort, avant les bonus : un bonus permanent de déplacement ou de portée reçu avant est perdu ; les mots-clés du représentant ne sont pas donnés.
 - Brique `pose_libre` : en aura d'un jeton (Tombe), le jeton se pose sur n'importe quelle case libre du plateau (`ModeleJeton.poseLibre`, lu par `invoquer` quand l'emplacement est la zone de déploiement ou les premières rangées) ; dans un sort (Colonisation), modificateur du joueur `{"genre": "pose_libre"}`, ce tour par défaut : ses poses depuis la main (`casesDePose` de `partie.ts`) et ses invocations (`BRIQUES_D_INVOCATION`, `casesEmplacement` d'`effets.ts`) visent toute case libre.
-- Brique `bonus_infection` `{"valeur": 1}` (Umsurg) : les cases infectées infligent N dégâts de plus aux pions adverses du joueur, à l'entrée comme au début du tour (`EtatJoueur.bonusInfection`, `bonusInfectionContre` d'`effets.ts`), cumulable et définitif.
+- Brique `bonus_infection` `{"valeur": 1}` (Umsurg, actif jusqu'au troisième report) : les cases infectées infligent N dégâts de plus aux pions adverses du joueur, à l'entrée comme au début du tour (`EtatJoueur.bonusInfection`, `bonusInfectionContre` d'`effets.ts`), cumulable et définitif. Depuis le troisième report, une aura (voir plus bas).
 - `defausser` avec `"choisit": "lanceur"` (Révélation) : le lanceur voit la main de l'adversaire et choisit la carte qu'il défausse.
 - Déclencheur `defaussee` (Œil de Khim Tay) : une capacité d'un sort défaussé de la main par un effet ; ses effets sont lancés gratuitement, engagés comme un sort joué (`jouerSiDefaussee`). Un sort peut donc avoir, à côté de sa capacité `jeu`, une capacité `defaussee` (`outils/verifier-effets.mjs` l'accepte).
 - Déclencheur `adverse_entre_case_infectee` (Vasile Davorin) : porté par les pions et bâtiments du joueur, chaque fois qu'un pion adverse entre sur une case infectée (`entrerCases`), avec `{pion, case}` dans le contexte de l'événement.
+
+### Ajouts du 19/12/2026 (troisième report)
+
+Ajoutés avec le troisième report de l'atelier du 19/12/2026 et les règles des cases du même soir ; testés dans `tests/cartes/modifications-19-12-3.test.ts`.
+
+- `bonus_infection` en aura (Umsurg, passif) : tant que son porteur est en jeu, les cases infectées infligent N dégâts de plus aux pions et Empereurs adverses de son joueur (`bonusInfectionContre` additionne les auras et l'ancien bonus gagné par la brique jouée, gardé pour les parties d'avant).
+- `mot_cle_aleatoire` avec `si_deja` (Âpreté, comme Élixir de corruption) : d12 ; si le pion a déjà le mot-clé tiré, les briques de `si_deja` sont jouées à la place (Âpreté : `modifier_stats` +1 ATK et +1 PV sur soi).
+- Déclencheur `pioche` sur un pion (Adlmarad) : une fois par carte piochée par son joueur, pioche du tour et pioches des effets.
+- Règles des cases (options de règle, pas de brique) : `infectionFinDeTour` (dégâts des cases infectées à la fin du tour du joueur du pion, `degatsCasesInfectees` de `partie.ts`) et `effetCaseUnique` (`remplacerEffetsCase` d'`effets.ts`, appelé par `infecter`, `fleurir`, `cendrer`, `detruire_case` et l'attaque d'une case vide : la case perd ses autres effets ; les pièges ne sont pas touchés).
 
 ## Cartes Récompense et quêtes
 
