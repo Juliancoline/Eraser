@@ -567,6 +567,19 @@ export interface OptionsRegles {
    * (sauf la case du pion qui produit l'effet : Hastur, et le piège Baril sous sa victime). Absent des parties d'avant.
    */
   infectionCasesLibres?: boolean;
+  /**
+   * Infection en fin de tour (demande de Julian du 19/12/2026 : « les cases infectées ont leurs dégâts en fin de tour et
+   * non au début ») : un pion qui finit le tour de son joueur sur une case infectée en perd les PV (2, puis 3, 4… avec
+   * infectionCroissante) ; entrer sur la case coûte toujours 1 PV. Absent des parties d'avant : au début de son tour.
+   */
+  infectionFinDeTour?: boolean;
+  /**
+   * Un seul effet par case (demande de Julian du 19/12/2026 : « toutes les altérations ou effets de case prennent le pas
+   * et enlèvent le dernier effet de la case ») : une case infectée, fleurie, cendrée ou détruite perd l'effet qu'elle
+   * avait en recevant un autre (fleurir une case infectée la désinfecte). Les pièges, cachés, n'en retirent ni n'en
+   * perdent. Absent des parties d'avant : les effets se cumulent.
+   */
+  effetCaseUnique?: boolean;
 }
 
 /** Avancement d'une quête dans une partie (son modèle est dans src/moteur/quetes.ts). */

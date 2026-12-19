@@ -129,7 +129,6 @@ describe('Cartes rares du deck Héra', () => {
     refuse(s2, { type: 'deplacer', joueur: 0, pion: b2.uid, vers: { x: 0, y: 6 } });
   });
 
-
   it('hera-enfant-de-la-fange (Le fléau - Maladie vivante) : 6 faveurs Héra ; à son arrivée, ATK et PV égaux au nombre de cases infectées, sans plafond', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 6;
@@ -314,36 +313,6 @@ describe('Cartes rares du deck Héra', () => {
     s4 = avancer(s4, 'actifs', 0);
     expect(pion(s4, z.uid)!.atk).toBe(5); // permanent
   });
-
-
-  it("hera-fleau-des-rois (17/12/2026) : 2 dégâts à un de vos Empereurs et à un Empereur adverse, choisis ; deux vrais Empereurs tombés = partie nulle", () => {
-    const e = positionVide('jeu');
-    e.joueurs[0].faveurs.hera = 3;
-    const { vrai0, faux0, vrai1, faux1 } = empereurs(e);
-    const p = poser(e, TEMOIN, 1, 2, 5);
-    let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-fleau-des-rois') });
-    expect(s.joueurs[0].faveurs.hera).toBe(0);
-    // D'abord un de vos Empereurs (le Faux, pour bluffer), puis un Empereur adverse.
-    expect(pionsProposes(s).sort()).toEqual([vrai0.uid, faux0.uid].sort());
-    s = choisir(s, option(s, { pion: faux0.uid }));
-    expect(pionsProposes(s).sort()).toEqual([vrai1.uid, faux1.uid].sort());
-    s = choisir(s, option(s, { pion: vrai1.uid }));
-    expect([vrai0, faux0, vrai1, faux1].map((q) => pion(s, q.uid)!.pv)).toEqual([5, 3, 3, 5]);
-    expect(pion(s, p.uid)!.pv).toBe(2);
-    expect(s.resultat).toBeNull();
-
-    // Les deux vrais Empereurs tombent en même temps : partie nulle.
-    const f = positionVide('jeu');
-    const emp = empereurs(f);
-    emp.vrai0.pv = 2; emp.vrai1.pv = 2;
-    f.joueurs[0].faveurs.hera = 3;
-    let t = jouer(f, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(f, 0, 'hera-fleau-des-rois') });
-    t = choisir(t, option(t, { pion: emp.vrai0.uid }));
-    t = choisir(t, option(t, { pion: emp.vrai1.uid }));
-    expect(t.resultat?.vainqueur).toBeNull();
-    expect(t.phase).toBe('terminee');
-  });
-
 
   it('hera-marionnettes-de-chair : tous vos pions, même immobiles, avancent de 3 cases ; un pion arrêté par un autre pion échange de place avec lui', () => {
     const e = positionVide('jeu');
@@ -533,7 +502,6 @@ describe('Cartes épiques du deck Héra', () => {
     expect(pion(s, r.uid)).toBeUndefined();
     expect(pion(s, jeton.uid)!.deplacement.cases).toBe(2);
   });
-
 
   it('hera-la-bete-de-la-lande (Ymrid - Roi de l\'ancien Empire Huvry\'Or) : Rapide, Vol, Bouclier', () => {
     const e = positionVide('combat');

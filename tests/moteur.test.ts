@@ -15,9 +15,9 @@ const cases = (liste: { x: number; y: number }[]) => liste.map((c) => `${c.x},${
 const erreur = (etat: Etat, action: Action) => expect(() => appliquer(etat, action)).toThrow(ErreurRegle);
 
 describe('Données et notation', () => {
-  it('charge les 284 modèles des decks (et les cartes Récompense et les Empereurs, hors des decks) et compose les decks partagés selon les exemplaires', () => {
+  it('charge les 285 modèles des decks (et les cartes Récompense et les Empereurs, hors des decks) et compose les decks partagés selon les exemplaires', () => {
     const modeles = [...MODELES.values()].filter((m) => !m.empereur);
-    expect(modeles.filter((m) => !m.recompense)).toHaveLength(284);
+    expect(modeles.filter((m) => !m.recompense)).toHaveLength(285);
     expect([...MODELES.values()].filter((m) => m.empereur).every((m) => m.categorie === 'Empereur' && !m.recompense)).toBe(true);
     expect(modeles.filter((m) => m.recompense).length).toBeGreaterThan(0);
     for (const d of ['khim_tay', 'hera', 'filitus', 'renanda'] as const) {

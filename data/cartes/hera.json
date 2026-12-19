@@ -829,7 +829,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Infligez 2 dégâts à un de vos Empereurs et à un Empereur adverse.",
+    "effet": "Infligez 1 dégât à un de vos Empereurs et à un Empereur adverse.",
     "description_image": "Paysage : un champ de bataille au crépuscule où gisent deux rois tombés face à face, leurs couronnes roulées dans la boue. Une nuée de mouches noires et une brume rouge s'élèvent au-dessus d'eux. Ciel de cendre.",
     "types": [],
     "archetype": null,
@@ -1117,7 +1117,7 @@
     "pv": 4,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Actif : infectez 1 case.\nActif : vos cases infectées infligent 1 dégât de plus.",
+    "effet": "Actif : infectez 1 case.\nPassif : vos cases infectées infligent 1 dégât de plus.",
     "description_image": "Umburz, dieu de la contagion, le visage longiligne, la peau noir drapé d'une longue robe royale royale.",
     "types": [
       "Dieu",
@@ -1634,5 +1634,34 @@
     "exemplaires": 2,
     "statut": "Nouveau",
     "note": ""
+  },
+  {
+    "id": "hera-adlmarad-la-domination",
+    "nom": "Adlmarad - la Domination",
+    "deck": "Héra",
+    "rarete": "Épique",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "hera": 8
+    },
+    "cout_faveurs_texte": "",
+    "atk": 6,
+    "pv": 3,
+    "deplacement": "1 H V",
+    "portee": "3 H V D",
+    "effet": "Passif : chaque fois que vous piochez une carte, infligez 1 dégât à un pion ou Empereur adverse aléatoire.",
+    "description_image": "Adlmarad se dresse dans la brume, enveloppé d'amples robes écarlates qui tourbillonnent autour de lui. Une couronne hérissée ceint sa tête. De ses manches sortent de longs doigts griffus, fins comme des pattes d'araignée. À chacun pend un fil rouge qui fait danser des pantins de bois aux membres désarticulés et aux visages figés, tandis que des silhouettes pourpres se pressent derrière lui.",
+    "types": [
+      "Dieu",
+      "Occultiste"
+    ],
+    "decks": [
+      "Héra"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouvelle",
+    "note": "",
+    "archetype": "Occultiste"
   }
 ]

@@ -1132,9 +1132,48 @@ const occupeeNonInfectable = (e: Etat, c: Case, sauf?: Pion | null) => {
   return !!p && p !== sauf;
 };
 
+/** Les effets de case qu'une case ne cumule pas (option effetCaseUnique). */
+export type EffetCase = 'infectee' | 'fleurie' | 'cendree' | 'detruite';
+
+/**
+ * Un seul effet par case (demande de Julian du 19/12/2026 : « toutes les altérations ou effets de case prennent le pas
+ * et enlèvent le dernier effet de la case ; les cases fleuries enlèvent infectées par exemple, sauf les bombes, qui sont
+ * cachées ») : avant de poser l'effet « garde » sur ces cases, retire les autres. Une case détruite le reste (elle ne
+ * reçoit plus d'autre effet, detruiteFixe) ; les pièges, cachés, ne sont jamais touchés. Sans l'option (parties d'avant), rien n'est retiré.
+ */
+export function remplacerEffetsCase(e: Etat, cases: Case[], garde: EffetCase, ev: Evenement[]): void {
+  if (!e.options.effetCaseUnique || !cases.length) return;
+  const visee = (c: Case) => cases.some((d) => memeCase(c, d));
+  if (garde !== 'infectee') {
+    const retirees = e.casesInfectees.filter(visee);
+    if (retirees.length) {
+      e.casesInfectees = e.casesInfectees.filter((c) => !visee(c));
+      ev.push({ type: 'desinfection', cases: retirees.map((c) => ({ x: c.x, y: c.y })) });
+    }
+  }
+  if (garde !== 'fleurie' && e.casesFleuries?.some(visee)) e.casesFleuries = e.casesFleuries.filter((c) => !visee(c));
+  if (garde !== 'cendree') {
+    const retirees = (e.casesCendrees ?? []).filter(visee);
+    if (retirees.length) {
+      e.casesCendrees = e.casesCendrees!.filter((c) => !visee(c));
+      for (const q of [0, 1] as IdJoueur[]) {
+        const du = retirees.filter((z) => z.joueur === q).map((z) => ({ x: z.x, y: z.y }));
+        if (du.length) ev.push({ type: 'cendre', joueur: q, cases: du, dissipe: true });
+      }
+    }
+  }
+}
+
+/**
+ * Une case détruite reste détruite (réponse de Julian du 19/12/2026) : avec un seul effet par case, on ne peut plus
+ * l'infecter, la fleurir ni la cendrer (rien ne lui retire sa destruction).
+ */
+const detruiteFixe = (e: Etat, c: Case) => !!e.options.effetCaseUnique && estDetruite(e, c.x, c.y);
+
 function infecterCases(e: Etat, cases: Case[], ev: Evenement[], sauf?: Pion | null): Case[] {
-  const nouvelles = cases.filter((c) => !nonInfectable(e, c) && !occupeeNonInfectable(e, c, sauf) && !e.casesInfectees.some((i) => memeCase(i, c)));
+  const nouvelles = cases.filter((c) => !detruiteFixe(e, c) && !nonInfectable(e, c) && !occupeeNonInfectable(e, c, sauf) && !e.casesInfectees.some((i) => memeCase(i, c)));
   if (!nouvelles.length) return [];
+  remplacerEffetsCase(e, nouvelles, 'infectee', ev);
   e.casesInfectees.push(...nouvelles.map((c) => ({ ...c })));
   ev.push({ type: 'infection', cases: nouvelles.map((c) => ({ ...c })) });
   return nouvelles;
@@ -1208,7 +1247,13 @@ export const poseLibre = (e: Etat, j: IdJoueur) =>
   e.modificateurs.some((m) => m.effet.genre === 'pose_libre' && 'joueur' in m.cible && m.cible.joueur === j);
 
 /** Dégâts de plus des cases infectées contre ce pion (Umsurg - la Contagion : bonus de son adversaire). */
-export const bonusInfectionContre = (e: Etat, p: Pion) => e.joueurs[(1 - p.proprietaire) as IdJoueur]?.bonusInfection ?? 0;
+/**
+ * Dégâts de plus des cases infectées contre le pion p : ceux qu'a gagnés l'adversaire (brique bonus_infection jouée,
+ * parties d'avant le 19/12/2026) et l'aura bonus_infection de ses pions en jeu (Umsurg - la Contagion, passif depuis le
+ * 19/12/2026 ; deux Umsurg se cumulent).
+ */
+export const bonusInfectionContre = (e: Etat, p: Pion) => (e.joueurs[(1 - p.proprietaire) as IdJoueur]?.bonusInfection ?? 0)
+  + auras(e, 'bonus_infection').filter((a) => a.porteur.proprietaire !== p.proprietaire).reduce((n, a) => n + (typeof a.b.valeur === 'number' ? a.b.valeur : 1), 0);
 
 function casesEmplacement(x: Exec, ou: unknown): Case[] {
   const { e, t, o } = x;
@@ -2229,7 +2274,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       if (siMorte && !t.contexte.precedentes.some((r) => !('case' in r) && !objetDe(e, r))) return null;
       const sel = lireSelecteur(b.cases);
       const soi = e.pions.find((p) => p.uid === x.o.source) ?? null;
-      const filtre = (r: Ref) => 'case' in r && !nonInfectable(e, r.case) && !occupeeNonInfectable(e, r.case, soi) && !e.casesInfectees.some((i) => memeCase(i, r.case));
+      const filtre = (r: Ref) => 'case' in r && !detruiteFixe(e, r.case) && !nonInfectable(e, r.case) && !occupeeNonInfectable(e, r.case, soi) && !e.casesInfectees.some((i) => memeCase(i, r.case));
       const refs = designer(x, b.cases, 'Choisissez la case à infecter', { garder: sel.qui === 'choix' || !sel.qui ? filtre : undefined });
       infecterCases(e, refs.flatMap((r) => casesDeRef(e, r)), ev, soi);
       return null;
@@ -2253,11 +2298,12 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       // « hors_moitie » : la carte nomme elle-même ses cases, au-delà de la moitié (Terres des nuits Éternelles, 17/12/2026 :
       // vos 5 premières rangées). Une case cendrée par l'adversaire n'est pas reprise.
       const deja = (c: Case) => (e.casesCendrees ?? []).some((z) => (b.hors_moitie ? true : z.joueur === j) && memeCase(z, c));
-      const permise = (c: Case) => (b.hors_moitie === true || dansMoitie(e, j, c.y)) && !deja(c);
+      const permise = (c: Case) => (b.hors_moitie === true || dansMoitie(e, j, c.y)) && !deja(c) && !detruiteFixe(e, c);
       const refs = designer(x, b.cases, 'Choisissez la case à cendrer', { garder: (r) => 'case' in r && permise(r.case) });
       const cases = refs.flatMap((r) => casesDeRef(e, r)).filter(permise);
       if (!cases.length) return null;
       const fin = b.duree ? expiration(e, b.duree, j, j) : null;
+      remplacerEffetsCase(e, cases, 'cendree', ev);
       e.casesCendrees = (e.casesCendrees ?? []).filter((z) => !cases.some((c) => memeCase(c, z)));
       e.casesCendrees.push(...cases.map((c) => ({ x: c.x, y: c.y, joueur: j, ...(fin && 'debutTour' in fin ? { jusqua: fin.debutTour } : {}) })));
       ev.push({ type: 'cendre', joueur: j, cases: cases.map((c) => ({ ...c })) });
@@ -2265,10 +2311,11 @@ function executer(x: Exec, b: Brique): Ref[] | null {
     }
     case 'fleurir': {
       // Case fleurie (15/12/2026) : toute case du plateau ; une case déjà fleurie n'est plus proposée.
-      const deja = (c: Case) => (e.casesFleuries ?? []).some((z) => memeCase(z, c));
+      const deja = (c: Case) => (e.casesFleuries ?? []).some((z) => memeCase(z, c)) || detruiteFixe(e, c);
       const refs = designer(x, b.cases, 'Choisissez la case à fleurir', { garder: (r) => 'case' in r && !deja(r.case) });
       const cases = refs.flatMap((r) => casesDeRef(e, r)).filter((c) => !deja(c));
       if (!cases.length) return null;
+      remplacerEffetsCase(e, cases, 'fleurie', ev);
       (e.casesFleuries ??= []).push(...cases.map((c) => ({ x: c.x, y: c.y })));
       ev.push({ type: 'floraison', cases: cases.map((c) => ({ ...c })) });
       return null;
@@ -2326,7 +2373,11 @@ function executer(x: Exec, b: Brique): Ref[] | null {
     }
     case 'detruire_case': {
       const refs = designer(x, b.cases, 'Choisissez la case à détruire', { garder: (r) => 'case' in r && caseLibre(e, r.case) });
-      for (const c of refs.flatMap((r) => casesDeRef(e, r))) if (!estDetruite(e, c.x, c.y)) e.casesDetruites.push({ ...c });
+      for (const c of refs.flatMap((r) => casesDeRef(e, r))) {
+        if (estDetruite(e, c.x, c.y)) continue;
+        remplacerEffetsCase(e, [c], 'detruite', ev);
+        e.casesDetruites.push({ ...c });
+      }
       return null;
     }
     case 'ameliorer_batiment': {

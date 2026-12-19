@@ -79,6 +79,9 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   effetsCaseArrivee: true,
   infectionCroissante: true,
   infectionCasesLibres: true,
+  // Demandes de Julian du 19/12/2026 (voir types.ts).
+  infectionFinDeTour: true,
+  effetCaseUnique: true,
 };
 
 /**

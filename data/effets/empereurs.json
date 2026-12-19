@@ -50,7 +50,7 @@
   },
   "empereur-eraserias-createur-de-monde": {
     "statut": "a_relire",
-    "empreinte": "7a94146f",
+    "empreinte": "2fe48222",
     "mots_cles": [
       "Ancré"
     ],
@@ -79,7 +79,7 @@
       {
         "declencheur": "debut_tour",
         "condition": {
-          "tour_min": 15
+          "tour_min": 10
         },
         "effets": [
           {
@@ -89,7 +89,7 @@
         ]
       }
     ],
-    "question": "« Au tour 15, se réveille et se transforme en Eraserias - Destructeur de planète » : interprétation retenue, au début du tour de son joueur dans la 15e manche (« Tour 15 » à l'écran), l'Empereur prend la carte Eraserias - Destructeur de planète : son déplacement (4 H V D), sa portée (1 H V), Vol, Explosif et son ATK égale à ses PV ; il garde ses PV actuels (et ceux qu'il a gagnés), reste le vrai Empereur, et n'est plus Ancré ni immobile. Est-ce bien cela ?"
+    "question": "« Au tour 10, se réveille et se transforme en Eraserias - Destructeur de planète » : interprétation retenue, au début du tour de son joueur dans la 10e manche (« Tour 10 » à l'écran), l'Empereur prend la carte Eraserias - Destructeur de planète : son déplacement (4 H V D), sa portée (1 H V), Vol, Explosif, Blindé et ses 10 ATK ; il garde ses PV actuels (et ceux qu'il a gagnés), reste le vrai Empereur, et n'est plus Ancré ni immobile. Est-ce bien cela ?"
   },
   "empereur-filitus-vie-eternelle": {
     "statut": "traduite",

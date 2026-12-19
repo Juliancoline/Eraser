@@ -523,9 +523,8 @@
     ]
   },
   "renanda-chaudiere-centrale": {
-    "statut": "a_relire",
-    "empreinte": "1935a6c5",
-    "question": "Interprétation retenue : l'adversaire perd 1 $ et vous gagnez 1 $ ; s'il n'a aucun dollar, l'actif ne peut pas être utilisé. Est-ce bien cela ?",
+    "statut": "traduite",
+    "empreinte": "f9010eea",
     "mots_cles": [],
     "capacites": [
       {
@@ -544,7 +543,7 @@
         "declencheur": "actif",
         "effets": [
           {
-            "brique": "voler",
+            "brique": "gagner",
             "ressource": "dollars",
             "valeur": 1
           }

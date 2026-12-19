@@ -9,7 +9,7 @@ import { auras, capacitesDe, deplacementsMax, diviniteFaveur, immunise, limiteAc
 import {
   apresPioche, aUnCoutRessources, casesTraversees, consommerReductions, coutCapacite, coutCarte, coutDe, creerPion, declencher, decksAutorises, entrerCases,
   expirer, lancer, payer, peutPayer, pionDepuisJeton, pionDepuisModele, pionEmpereur, repondre, resoudre, retoursEnMain, signalerDeplacementEmpereur,
-  bonusInfectionContre, poseLibre, sansFauxEmpereur, soignerObjet, uid,
+  bonusInfectionContre, poseLibre, remplacerEffetsCase, sansFauxEmpereur, soignerObjet, uid,
 } from './effets.ts';
 import type { Cout } from './effets.ts';
 import {
@@ -510,18 +510,32 @@ function casesAuDebutDuTour(e: Etat, j: IdJoueur): Evenement[] {
     }
   }
   if (!e.options.casesAuDebutDuTour) return evenements;
-  const sur = (p: Pion, liste: Case[]) => casesDu(p).some((c) => liste.some((z) => memeCase(z, c)));
+  // Infection en fin de tour (19/12/2026) : les dégâts tombent à la fin du tour du joueur (finTourOuDefausse).
+  if (!e.options.infectionFinDeTour) evenements.push(...degatsCasesInfectees(e, j));
+  for (const p of e.pions.filter((x) => x.proprietaire === j)) {
+    if (p.pv > 0 && surCases(p, e.casesFleuries ?? [])) soignerObjet(e, p, valeurEffet('case-fleurie', 'soin', 1), evenements);
+  }
+  return evenements;
+}
+
+const surCases = (p: Pion, liste: Case[]) => casesDu(p).some((c) => liste.some((z) => memeCase(z, c)));
+
+/**
+ * Un pion de j non Corrompu resté sur une case infectée en perd des PV : au début du tour de j dans les parties d'avant
+ * le 19/12/2026, à la fin de son tour depuis (option infectionFinDeTour).
+ */
+function degatsCasesInfectees(e: Etat, j: IdJoueur): Evenement[] {
+  const evenements: Evenement[] = [];
   for (const p of e.pions.filter((x) => x.proprietaire === j)) {
     if (p.pv <= 0) continue;
-    if (!sur(p, e.casesInfectees)) delete p.toursInfecte;
+    if (!surCases(p, e.casesInfectees)) delete p.toursInfecte;
     else if (!p.types.includes('Corrompu') && !immunise(e, p, 'infection')) {
-      // Infection croissante (16/12/2026) : 2 PV au premier début de tour passé sur la case, puis 3, 4, 5…
+      // Infection croissante (16/12/2026) : 2 PV au premier tour passé sur la case, puis 3, 4, 5…
       const n = (p.toursInfecte ?? 0) + 1;
       if (e.options.infectionCroissante) p.toursInfecte = n;
       const base = valeurEffet('case-infectee', 'degats', 1);
       evenements.push(infliger(e, { victime: p, montant: (e.options.infectionCroissante ? base + n : base) + bonusInfectionContre(e, p), source: 'infection', raison: 'infection' }));
     }
-    if (p.pv > 0 && sur(p, e.casesFleuries ?? [])) soignerObjet(e, p, valeurEffet('case-fleurie', 'soin', 1), evenements);
   }
   return evenements;
 }
@@ -606,8 +620,11 @@ function passer(e: Etat): Evenement[] {
 function finTourOuDefausse(e: Etat): Evenement[] {
   const j = e.joueurActif;
   const evenements: Evenement[] = [];
+  // Infection en fin de tour (demande de Julian du 19/12/2026) : avant les capacités « à la fin de votre tour ».
+  const infection = e.options.casesAuDebutDuTour && e.options.infectionFinDeTour ? degatsCasesInfectees(e, j) : [];
+  evenements.push(...infection);
   for (const o of [...e.pions, ...e.batiments]) if (o.proprietaire === j) declencher(e, o, 'fin_tour', evenements);
-  if (e.file.length > 0) {
+  if (e.file.length > 0 || infection.some((x) => x.type === 'degats' && x.montant > 0)) {
     e.finTourEnCours = true;
     resoudre(e, evenements);
     if (e.decision || e.resultat) return evenements;
@@ -1032,9 +1049,10 @@ function attaquer(e: Etat, j: IdJoueur, id: string, cibleBrute: { pion: string }
     const c = cibleBrute.case;
     if (!possibles.cases.some((d) => memeCase(c, d))) throw new ErreurRegle('Case hors de portée, occupée ou déjà détruite.');
     p.attaques += 1;
+    const evenements: Evenement[] = [{ type: 'case_detruite', pion: p.uid, case: { x: c.x, y: c.y } }];
+    remplacerEffetsCase(e, [c], 'detruite', evenements);
     e.casesDetruites.push({ x: c.x, y: c.y });
     hate(p);
-    const evenements: Evenement[] = [{ type: 'case_detruite', pion: p.uid, case: { x: c.x, y: c.y } }];
     for (const q of e.pions) if (q.proprietaire === j && q !== p) declencher(e, q, 'allie_attaque', evenements, { contexte: { evenement: { pion: p.uid } } });
     return evenements;
   }

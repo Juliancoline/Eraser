@@ -674,7 +674,7 @@
     "pv": 2,
     "deplacement": "L",
     "portee": "L",
-    "effet": "Passif : chaque fois qu'un pion allié meurt, ce pion gagne +1 ATK.\nActif : sacrifiez un pion allié.",
+    "effet": "Passif : Hâte.\nPassif : chaque fois qu'un pion allié meurt, ce pion gagne +1 ATK.\nActif : sacrifiez un pion allié.",
     "description_image": "Etel Lefeuvre-Lelenya, assassine humaine aux cheveux noirs coupés court, visage mince et dur au sourire de psychopathe, vêtue de cuir sombre, bondit d'un toit à l'autre, sa lame en sang tendue derrière elle ; des gouttes de sang volent dans son sillage. Derrière elle, les toits d'une ville endormie et une lune énorme et pâle.",
     "types": [
       "Humain",
@@ -1325,7 +1325,7 @@
     "pv": 8,
     "deplacement": "3 H V",
     "portee": "1 H V",
-    "effet": "Actif : ce pion gagne 1 mot-clé aléatoire.",
+    "effet": "Actif : ce pion gagne 1 mot-clé aléatoire ; s'il l'a déjà, il gagne +1 ATK et +1 PV.",
     "description_image": "Âpreté, une masse de chair gigantesque et ronde, faite de corps soudés, roule à travers un camp de guerre en écrasant tentes et palissades ; des soldats sont happés dans sa masse, qui grossit à vue d'œil. Vue de face, au ras du sol : la boule de chair emplit presque toute l'image devant un ciel blanc de poussière.",
     "types": [
       "Nim'Or",

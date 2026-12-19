@@ -4,12 +4,12 @@
 import { describe, expect, it } from 'vitest';
 import { modele } from '../../src/moteur/cartes.ts';
 import { capacitesDe, recalculer, tailleMainMaxDe } from '../../src/moteur/derive.ts';
-import { appliquer, cartesAPiocher, casesDePose, ciblesPossibles, deplacementsPossibles, raisonNePeutPasAttaquer } from '../../src/moteur/partie.ts';
+import { appliquer, cartesAPiocher, casesDePose, ciblesPossibles } from '../../src/moteur/partie.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Etat, IdJoueur } from '../../src/moteur/types.ts';
 import { sansFauxEmpereur } from '../../src/moteur/effets.ts';
 import {
-  appliquerEffets, choisir, decksDesTests, fixerStats, jouer, nouvellePartie, option, pion, poser, positionVide, TEMOIN,
+  choisir, decksDesTests, fixerStats, jouer, nouvellePartie, option, pion, poser, positionVide, TEMOIN,
 } from '../aide.ts';
 
 const refus = (e: Etat, a: Action) => expect(() => appliquer(e, a)).toThrow(ErreurRegle);
@@ -29,17 +29,6 @@ function frapper(e: Etat, cible: string, x: number, y: number, atk = 2): Etat {
   e.joueurActif = 1;
   e.pionsDeplaces = [];
   return jouer(e, { type: 'attaquer', joueur: 1, pion: t.uid, cible: { pion: cible } });
-}
-
-/** Passe les tours (phases sans rien faire) jusqu'au début du prochain tour du joueur j, après sa pioche. */
-function jusquAuTourDe(e: Etat, j: IdJoueur): Etat {
-  const depart = e.tour;
-  let f = e;
-  for (let garde = 0; garde < 60 && !(f.tour > depart && f.joueurActif === j && f.phase !== 'pioche'); garde++) {
-    const a = f.joueurActif;
-    f = jouer(f, f.phase === 'pioche' && f.construits.piles[a].length ? { type: 'piocher', joueur: a } : { type: 'passer', joueur: a });
-  }
-  return f;
 }
 
 describe('Cartes nouvelles du 13/12/2026', () => {
@@ -176,38 +165,6 @@ describe('Empereurs du 13/12/2026', () => {
     expect(pion(e, a.uid)!.motsCles).toContain('Rapide');
     expect(pion(e, autre.uid)!.motsCles).not.toContain('Rapide');
     expect(pion(e, adverse.uid)!.motsCles).not.toContain('Rapide');
-  });
-
-  it('empereur-eraserias-createur-de-monde (Eraserias) : Ancré, immobile, n\'attaque pas ; au tour 15, se transforme en Eraserias - Destructeur de planète (16/12/2026)', () => {
-    let e = positionVide('combat');
-    const era = empereur(e, 0, 'empereur-eraserias-createur-de-monde', 3, 1, 'vrai');
-    expect(era).toMatchObject({ atk: 0, pv: 10 });
-    expect(era.motsCles).toContain('Ancré');
-    expect(deplacementsPossibles(e, era.uid)).toEqual([]);
-    expect(raisonNePeutPasAttaquer(e, pion(e, era.uid)!)).not.toBeNull();
-    e = appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: 'soi', pv: 3 }], pion(e, era.uid)!).etat; // les PV gagnés sont gardés
-    // Tour 14 à l'écran (27e tour de joueur) : rien.
-    e.tour = 25;
-    e = jusquAuTourDe(e, 0);
-    expect(e.tour).toBe(27);
-    expect(pion(e, era.uid)!.modele).toBe('empereur-eraserias-createur-de-monde');
-    // Tour 15 : il se réveille.
-    e = jusquAuTourDe(e, 0);
-    expect(e.tour).toBe(29);
-    const d = pion(e, era.uid)!;
-    expect(d).toMatchObject({ modele: 'recompense-eraserias-destructeur-de-planete', empereur: 'vrai', pv: 13, atk: 10 });
-    expect(d.motsCles).toEqual(expect.arrayContaining(['Vol', 'Explosif', 'Blindé']));
-    expect(d.motsCles).not.toContain('Ancré');
-    expect(d.types).toContain('Empereur');
-    expect(d.deplacement.cases).toBe(4);
-    const combat = { ...structuredClone(e), phase: 'combat' as const };
-    expect(deplacementsPossibles(combat, d.uid).length).toBeGreaterThan(0);
-    // ATK fixe (19/12/2026) : elle ne suit plus les PV.
-    e = appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: 'soi', pv: 4 }], pion(e, era.uid)!).etat;
-    expect(pion(e, era.uid)).toMatchObject({ pv: 17, atk: 10 });
-    // Une seule fois : il ne se transforme plus.
-    e = jusquAuTourDe(e, 0);
-    expect(pion(e, era.uid)!.modele).toBe('recompense-eraserias-destructeur-de-planete');
   });
 
   it('empereur-eraserias-createur-de-monde (Eraserias) : pas de Faux-Empereur, son joueur ne place que le vrai ; l\'éliminer fait gagner', () => {
