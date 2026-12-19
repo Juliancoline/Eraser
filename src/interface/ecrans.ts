@@ -23,6 +23,7 @@ import { clicBoutique, entrerBoutique, sceneBoutique } from './boutique.ts';
 import { apresRenduMesDecks, clicMesDecks, ecranMesDecks, ouvrirMesDecks, quitterMesDecks, saisieMesDecks, soumissionMesDecks } from './mes-decks.ts';
 import type { EcranCompte } from './compte.ts';
 import { reglages, regler, VITESSES } from './options.ts';
+import { basculerPleinEcran, enPleinEcran } from './plein-ecran.ts';
 import { clicTrouver, entrerTrouver, ouvrirProfil, quitterTrouver, tableTrouver } from './mise-en-relation.ts';
 import { clicOrdinateur, tableOrdinateur } from './ordinateur.ts';
 import { ZOOM_MAX, ZOOM_MIN, zoomActuel } from './zoom.ts';
@@ -527,24 +528,10 @@ function clicLivret(el: HTMLElement): boolean {
 
 type ReglageBascule = 'son' | 'confirmerFinTour' | 'aidesSurvol' | 'plateau3d';
 const BASCULES: readonly ReglageBascule[] = ['son', 'confirmerFinTour', 'aidesSurvol', 'plateau3d'];
-let pleinEcranSuivi = false;
-
-const enPleinEcran = () => typeof document !== 'undefined' && !!document.fullscreenElement;
-
-/** Tient l'interrupteur « Plein écran » à jour quand on en sort par la touche Échap. */
-function suivrePleinEcran(): void {
-  if (pleinEcranSuivi || typeof document === 'undefined') return;
-  pleinEcranSuivi = true;
-  document.addEventListener('fullscreenchange', () => {
-    for (const b of document.querySelectorAll('[data-action="plein-ecran"]')) b.setAttribute('aria-pressed', String(enPleinEcran()));
-  });
-}
-
 const ligneOption = (libelle: string, controle: string, classe = '') => `<div class="options-ligne${classe ? ` ${classe}` : ''}"><span class="options-libelle">${libelle}</span>${controle}</div>`;
 
 /** Le contenu de l'écran Options, sans le cadre d'écran : il sert aussi en surcouche pendant une partie. */
 export function rendrePanneauOptions(): string {
-  suivrePleinEcran();
   const r = reglages();
   const zoom = zoomActuel();
   const pleinEcranPossible = typeof document !== 'undefined' && document.fullscreenEnabled;
@@ -595,12 +582,10 @@ function clicOptions(el: HTMLElement): boolean {
       for (const b of document.querySelectorAll<HTMLElement>('[data-action="option-vitesse"]')) b.setAttribute('aria-pressed', String(b.dataset.valeur === d.valeur));
       return true;
     }
-    case 'plein-ecran': {
-      // L'interrupteur suit l'évènement fullscreenchange : le navigateur peut refuser.
-      const demande = enPleinEcran() ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-      demande.catch(() => { /* refusé par le navigateur : l'interrupteur reste où il est */ });
+    case 'plein-ecran':
+      // L'interrupteur suit l'évènement fullscreenchange (plein-ecran.ts) : le navigateur peut refuser.
+      basculerPleinEcran();
       return true;
-    }
     default: return false;
   }
 }

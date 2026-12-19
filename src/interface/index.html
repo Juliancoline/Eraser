@@ -4,13 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ERASER · Game card</title>
+  <link rel="preload" href="./polices/im-fell-english-sc-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./polices/barlow-semi-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./partie.css">
   <link rel="stylesheet" href="./ecrans.css">
   <link rel="stylesheet" href="./menu.css">
 </head>
 <body>
-  <div id="app"><p class="chargement">Chargement…</p></div>
+  <!-- Écran de chargement « La couture » : le même que htmlChargement() de chargement.ts (un test le vérifie). -->
+  <div id="app"><div class="ecran ecran-chargement"><div class="zm zch"><div class="zm-scene"><div class="zch-ombre"></div><svg class="zm-couture zch-trace" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><line x1="1290" y1="-900" x2="396" y2="1800"/></svg><div class="zch-fil" aria-hidden="true"></div><div class="zch-etincelle" aria-hidden="true"></div><header class="zm-titre"><h1>ERASER</h1><p class="zm-sous">Game Card</p></header><p class="zm-nom zch-statut" role="status"><i aria-hidden="true"></i>Chargement</p></div></div></div></div>
+  <!-- Plein écran (plein-ecran.ts) : toujours au même endroit, hors de #app ; caché si le navigateur ne le permet pas. -->
+  <button id="plein-ecran" class="plein-ecran" type="button" aria-label="Plein écran" aria-pressed="false" title="Plein écran (F)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pe-entrer" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="pe-sortir" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
   <div id="notification" role="status" aria-live="polite"></div>
   <div id="apercu" aria-hidden="true"></div>
   <div id="prevision" aria-hidden="true"></div>

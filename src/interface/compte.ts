@@ -17,6 +17,7 @@ import { DECKS_DEPART } from '../moteur/decks-depart.ts';
 import { echapper } from './carte.ts';
 import { iconeDivinite, logoSvg, PARCHEMIN_CLAIR } from './dessin.ts';
 import { allerA, boutonRetour, cadre, plaqueBouton, retourCoin, titreCentre } from './ecrans.ts';
+import { htmlChargement } from './chargement.ts';
 import type { DeckJoueur } from '../moteur/decks-joueur.ts';
 import { collectionChargee, retenirBoutique, retenirCollection, retenirDecks, retenirParties, retenirSeul } from './ma-collection.ts';
 import type { BoutiqueVue } from '../serveur/boutique.ts';
@@ -384,12 +385,8 @@ function ligneCollection(): string {
   return texte ? `<div><dt class="sur-titre">Collection</dt><dd>${texte}</dd></div>` : '';
 }
 
-function ecranChargement(): string {
-  return cadre('chargement', `<main class="ecran-contenu compte">
-    <p class="compte-logo" aria-hidden="true">${logoSvg(PARCHEMIN_CLAIR)}</p>
-    <p class="chargement" role="status">Chargement…</p>
-  </main>`);
-}
+/** L'écran de chargement « La couture » (chargement.ts), le même que celui de index.html : rien ne saute. */
+const ecranChargement = (): string => htmlChargement();
 
 function ecranCollectionPerdue(): string {
   return ecranCompte('collection-perdue', 'Collection', `<section class="plaque ecran-panneau compte-panneau">
