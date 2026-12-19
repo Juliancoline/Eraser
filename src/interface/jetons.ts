@@ -15,13 +15,12 @@
  */
 import type { Famille } from './carte.ts';
 import { installerDessins, svg } from './dessin.ts';
-import { artJeton, CREME_NUIT, definir, installerGabarit, ENCRE_NUIT, METAUX, metalDe, NOIR_FUMEE, PAPIER, ROSE_PV, SABLE, type Metal } from './gabarit-carte.ts';
+import { artJeton, BORDEAUX, CREME_NUIT, definir, installerGabarit, ENCRE_NUIT, METAUX, metalDe, NOIR_FUMEE, OR_DA, PAPIER, ROSE_PV, SABLE, type Metal } from './gabarit-carte.ts';
 
 /** Côté du plateau où se tient le joueur du jeton (et donc côté de sa tranche). */
 export type Cote = 'bas' | 'haut';
 
 const LIBELLE = "font-family:'Barlow Semi Condensed',sans-serif;font-weight:600;";
-const BORD_PASTILLE = '#3B3731';
 const x2 = (v: number) => Number(v.toFixed(2));
 const echapper = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
@@ -34,16 +33,26 @@ export const PV_BLESSE = SABLE;
 export const nomCourt = (nom: string) => (nom.split(/ - |, /)[0] ?? nom).trim();
 
 /**
- * Pastille d'encre à cheval sur le bord, avec son chiffre (ATK crème, PV rose). Un peu plus à l'intérieur que sur la
- * maquette de la charte (centre à 7 % du bord au lieu de 2 %) : sinon, les pastilles de deux pions voisins se couvrent.
+ * Pastilles de l'ATK et des PV, grandes et en bas du jeton (demande de Julian du 19/12/2026 : « la vie et l'attaque ne
+ * sont pas assez lisibles ») : l'ATK sur l'encre cerclée d'or, les PV sur le bordeaux cerclé de rose, chiffres gras.
+ * `genre` choisit la matière ; `couleur` le chiffre (une valeur qui s'écarte de la carte change de couleur).
  */
-function pastille(cx: number, cy: number, r: number, n: string | number, couleur: string): string {
+function pastille(cx: number, cy: number, r: number, n: string | number, couleur: string, genre: 'atk' | 'pv' = 'atk'): string {
   const t = String(n);
-  const taille = x2(r * (t.length > 2 ? 0.95 : t.length > 1 ? 1.15 : 1.3));
-  return `<circle cx="${cx}" cy="${x2(cy + r * 0.16)}" r="${r}" fill="${NOIR_FUMEE}" opacity=".5"/>`
-    + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${ENCRE_NUIT}" stroke="${BORD_PASTILLE}" stroke-width="${x2(r * 0.11)}"/>`
-    + `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" style="${LIBELLE}font-size:${taille}px;fill:${couleur}">${echapper(t)}</text>`;
+  const taille = x2(r * (t.length > 2 ? 0.98 : t.length > 1 ? 1.18 : 1.42));
+  const fond = genre === 'pv' ? BORDEAUX : ENCRE_NUIT, bord = genre === 'pv' ? ROSE_PV : OR_DA;
+  return `<circle cx="${cx}" cy="${x2(cy + r * 0.2)}" r="${x2(r * 1.04)}" fill="${NOIR_FUMEE}" opacity=".6"/>`
+    + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fond}" stroke="${bord}" stroke-width="${x2(r * 0.17)}"/>`
+    + `<text x="${cx}" y="${x2(cy + r * 0.04)}" text-anchor="middle" dominant-baseline="central" style="${LIBELLE}font-weight:700;font-size:${taille}px;fill:${couleur};paint-order:stroke;stroke:${NOIR_FUMEE};stroke-width:${x2(r * 0.12)}px">${echapper(t)}</text>`;
 }
+/** Les deux pastilles d'un jeton de largeur l : ATK en bas à gauche, PV en bas à droite. */
+function pastilles(o: { atk: number | string | null; pv: number | string | null; couleurAtk?: string; couleurPv?: string }, l: number, cy: number, dx = 13): string {
+  let s = '';
+  if (o.atk !== null) s += pastille(dx, cy, R_PASTILLE, o.atk, o.couleurAtk ?? CREME_NUIT, 'atk');
+  if (o.pv !== null) s += pastille(l - dx, cy, R_PASTILLE, o.pv, o.couleurPv ?? PAPIER, 'pv');
+  return s;
+}
+const R_PASTILLE = 17;
 
 /** Les dégradés et motifs que les jetons partagent avec les cartes, placés une fois dans la page. */
 function preparer(): void {
@@ -85,8 +94,7 @@ export function jetonPion(o: OptionsPion): string {
   const defs = definir(decoupe, () => `<clipPath id="${decoupe}"><circle cx="50" cy="50" r="45.5"/></clipPath>`);
   const tranche = o.cote === 'bas' ? `<circle class="tranche" cx="50" cy="57" r="48" fill="${PAPIER}"/>` : '<circle class="tranche" cx="50" cy="40" r="48" fill="#000"/>';
   let s = `${defs}${tranche}<circle cx="50" cy="50" r="48" fill="${trait(metal)}"/>${image(o.familles, metal, decoupe, [104, 8, 169], [4.5, 4.5, 91], o.illustration)}`;
-  if (o.atk !== null) s += pastille(7, 50, 12, o.atk, o.couleurAtk ?? CREME_NUIT);
-  if (o.pv !== null) s += pastille(93, 50, 12, o.pv, o.couleurPv ?? ROSE_PV);
+  s += pastilles(o, 100, 80);
   return svg('0 0 100 100', s, 'jeton jeton-pion', 'overflow="visible"');
 }
 
@@ -96,8 +104,7 @@ function plaque(o: OptionsPion, n: number, metal: Metal): string {
   const defs = definir(decoupe, () => `<clipPath id="${decoupe}"><rect x="4.5" y="4.5" width="${L - 9}" height="91" rx="15"/></clipPath>`);
   const tranche = o.cote === 'bas' ? `<rect class="tranche" x="2" y="9" width="${L - 4}" height="96" rx="17" fill="${PAPIER}"/>` : `<rect class="tranche" x="2" y="-8" width="${L - 4}" height="96" rx="17" fill="#000"/>`;
   let s = `${defs}${tranche}<rect x="2" y="2" width="${L - 4}" height="96" rx="17" fill="${trait(metal)}"/>${image(o.familles, metal, decoupe, [58, 6, 262], [4.5, 4.5, L - 9], o.illustration)}`;
-  if (o.atk !== null) s += pastille(7, 50, 12, o.atk, o.couleurAtk ?? CREME_NUIT);
-  if (o.pv !== null) s += pastille(L - 7, 50, 12, o.pv, o.couleurPv ?? ROSE_PV);
+  s += pastilles(o, L, 80);
   return svg(`0 0 ${L} 100`, s, 'jeton jeton-pion jeton-large', 'overflow="visible"');
 }
 
@@ -114,7 +121,7 @@ export function jetonBatiment(o: { cote: Cote; familles: readonly Famille[]; rar
     const cx = 50 + (i - 1) * 15.5, atteint = i < o.niveau;
     s += `<path d="M${cx} ${x2(y - r)} L${x2(cx + r)} ${y} L${cx} ${x2(y + r)} L${x2(cx - r)} ${y}Z" fill="${atteint ? trait(metal) : ENCRE_NUIT}" stroke="${atteint ? ENCRE_NUIT : plein}" stroke-width="1.4" stroke-linejoin="round"/>`;
   }
-  s += pastille(100, 34, 12.5, o.pv, o.couleurPv ?? ROSE_PV);
+  s += pastille(94, 50, R_PASTILLE, o.pv, o.couleurPv ?? PAPIER, 'pv');
   return svg('0 0 100 68', s, 'jeton jeton-batiment', 'overflow="visible"');
 }
 
@@ -162,9 +169,11 @@ export function jetonEmpereur(o: OptionsEmpereur): string {
   const defs = definir(decoupe, () => `<clipPath id="${decoupe}"><polygon points="${ecu(6)}"/></clipPath>`);
   const tranche = o.cote === 'bas' ? `<polygon class="tranche" points="${ecu(2, 7)}" fill="${PAPIER}"/>` : `<polygon class="tranche" points="${ecu(2, -10)}" fill="#000"/>`;
   let s = `${defs}${tranche}<polygon points="${ecu(2)}" fill="${trait('or')}"/>${image([o.famille], 'or', decoupe, [111, 17, 139], [6, 6, 88], o.illustration)}`;
-  if (o.marque) s += marque(50, 76, 11, o.marque);
-  if (o.atk !== null) s += pastille(7, 50, 12, o.atk, o.couleurAtk ?? CREME_NUIT);
-  if (o.pv !== null) s += pastille(93, 50, 12, o.pv, o.couleurPv ?? ROSE_PV);
+  // Vrai ou leurre, pour son propriétaire : un liseré autour de l'écu (or plein, ou pointillé pâle) et une grande marque.
+  if (o.marque === 'vrai') s += `<polygon points="${ecu(-3)}" fill="none" stroke="${METAUX.or.stops[2]}" stroke-width="4.5" stroke-linejoin="round"/>`;
+  if (o.marque === 'leurre') s += `<polygon points="${ecu(-3)}" fill="none" stroke="#D1C6B4" stroke-width="3.5" stroke-dasharray="7 5" stroke-linejoin="round"/>`;
+  if (o.marque) s += marque(50, 80, 17, o.marque);
+  s += pastilles(o, 100, 66, 8);
   return svg('0 0 100 100', s, 'jeton jeton-empereur', 'overflow="visible"');
 }
 

@@ -19,7 +19,7 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 :root.plateau-3d { --ratio: 1.3; }
 
 .partie {
-  --h-haut: 4rem; --h-bas: clamp(8rem, 19.5vh, 12.5rem); --l-cote: clamp(15rem, 19vw, 20rem);
+  --h-haut: 4rem; --h-bas: clamp(8rem, 19.5vh, 12.5rem); --l-cote: clamp(17rem, 23vw, 27rem);
   --h-table: min(calc(100vh - var(--h-haut) - var(--h-bas)), calc((100vw - 2 * var(--l-cote) - 2rem) / var(--ratio)));
   --l-table: calc(var(--h-table) * var(--ratio));
   position: fixed; inset: 0; overflow: clip; display: grid; user-select: none;
@@ -85,12 +85,25 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 @keyframes descendre { from { opacity: 0; transform: translateY(-.4rem); } }
 
 /* ------------------------------------------------------------------ les côtés : vous à gauche, l'adversaire à droite */
-.colonne { grid-row: 2; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: clip; gap: 1.2rem; padding: .3rem 1rem .8rem; }
-.colonne.gauche { grid-column: 1; padding-left: 1.6rem; }
+/* Les côtés des joueurs sont de vraies colonnes (demande de Julian du 19/12/2026 : « dans le style des cartes, la bande
+   noire ») : du haut au bas de l'écran, l'encre hachurée de la colonne des cartes, bordée côté plateau d'un filet d'or ;
+   leur contenu commence sous la barre du haut et s'arrête au-dessus de la main. */
+.colonne {
+  grid-row: 1 / -1; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: clip; gap: 1.2rem;
+  padding: calc(var(--h-haut) + .6rem) 1.3rem calc(var(--h-bas) + .4rem);
+  background: repeating-linear-gradient(128deg, var(--da-hachures) 0 1.4px, transparent 1.4px 7px), linear-gradient(180deg, #1d1b19, var(--da-encre) 40%, #121110);
+  box-shadow: 0 0 2.4rem rgba(0, 0, 0, .7);
+}
+.colonne::after { content: ''; position: absolute; top: 0; bottom: 0; width: 3px; pointer-events: none; background: linear-gradient(180deg, transparent, var(--da-laiton) 6%, var(--da-or) 30%, var(--da-sable) 50%, var(--da-or) 70%, var(--da-laiton) 94%, transparent); box-shadow: 0 0 .8rem rgba(211, 169, 106, .25); }
+.colonne.gauche { grid-column: 1; padding-left: 1.6rem; padding-bottom: 1.2rem; }
+.colonne.gauche::after { right: 0; }
 .colonne.droite { grid-column: 3; padding-right: 1.6rem; }
-.cote-joueur { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: .65rem; }
+.colonne.droite::after { left: 0; }
+/* Le joueur dont c'est le tour : son filet s'éclaire. */
+.colonne:has(.cote-joueur.actif)::after { width: 4px; box-shadow: 0 0 1.4rem rgba(246, 212, 155, .45); }
+.cote-joueur { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: .9rem; }
 .cote-nom { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-width: 0; }
-.cote-nom .identite { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .2rem .55rem; min-width: 0; font-family: var(--police-titre); font-size: 1.2rem; letter-spacing: .07em; line-height: 1.15; color: var(--ui-texte); }
+.cote-nom .identite { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .2rem .55rem; min-width: 0; font-family: var(--police-titre); font-size: 1.45rem; letter-spacing: .07em; line-height: 1.15; color: var(--ui-texte); }
 .cote-nom .identite strong { font-weight: 400; overflow-wrap: anywhere; }
 .cote-nom .identite .meta { font-family: var(--police-texte); font-size: .8rem; letter-spacing: 0; }
 .cote-nom .puce.effets { flex: none; font-size: .78rem; color: var(--ui-or); cursor: help; }
@@ -101,14 +114,14 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 /* Le joueur dont c'est le tour : un anneau d'or fixe autour de sa matière (sans animation, qui repeindrait sans cesse). */
 .actif .matiere { box-shadow: 0 0 0 1px var(--ui-or-clair), 0 0 .8rem var(--lueur-or); }
 .cote-joueur .ressources { display: flex; align-items: center; justify-content: space-between; gap: .2rem; }
-.cote-joueur .ressource .icone-ressource { width: clamp(1.8rem, 2.3vw, 2.35rem); height: clamp(1.8rem, 2.3vw, 2.35rem); }
+.cote-joueur .ressource .icone-ressource { width: clamp(2.1rem, 2.7vw, 2.8rem); height: clamp(2.1rem, 2.7vw, 2.8rem); }
 .cote-joueur .ressource.res-dollars { margin-right: 0; }
 /* Deck, main et cimetière sur une ligne : une petite pile, des dos, un crâne, chacun avec son nombre et son nom en petit. */
 .cote-materiel { display: flex; align-items: flex-end; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
 .pile, .cimetiere, .main-adverse { position: relative; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; align-items: end; column-gap: .35rem; padding: 0; border: 0; background: none; text-align: left; color: var(--ui-texte); }
-.pile b, .cimetiere b, .main-adverse b { grid-column: 2; grid-row: 1; font-family: var(--police-libelle); font-weight: 700; font-size: 1.15rem; line-height: 1; font-feature-settings: 'lnum'; }
+.pile b, .cimetiere b, .main-adverse b { grid-column: 2; grid-row: 1; font-family: var(--police-libelle); font-weight: 700; font-size: 1.4rem; line-height: 1; font-feature-settings: 'lnum'; }
 .pile small, .cimetiere small, .main-adverse small { grid-column: 2; grid-row: 2; font-style: italic; font-size: .72rem; line-height: 1.2; color: var(--ui-texte-desactive); }
-.pile-dos { grid-row: 1 / 3; display: block; width: 1.9rem; }
+.pile-dos { grid-row: 1 / 3; display: block; width: 2.3rem; }
 .pile .dos-carte { box-shadow: .1rem .1rem 0 #0b0807, .2rem .2rem 0 rgba(11, 8, 7, .85), .2rem .4rem .7rem rgba(0, 0, 0, .6); }
 .pile { transition: transform .22s var(--aisance), filter .22s ease; }
 .pile:disabled { cursor: default; }
@@ -127,22 +140,22 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .cimetiere:disabled b { color: var(--ui-texte-desactive); }
 /* Pions en jeu (demande de Julian du 18/12/2026 : « en colonne », « il faut que ce soit aéré ») : une ligne par sorte
    de pion, son jeton, son nom et leur nombre ; au survol, ses pions s'éclairent avec leurs déplacements et leur portée. */
-.titre-cote { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 .5rem; padding-bottom: .25rem; font-size: .82rem; letter-spacing: .14em; color: var(--ui-texte-secondaire); border-bottom: 1px solid var(--filet-doux); }
+.titre-cote { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 .6rem; padding-bottom: .3rem; font-size: .95rem; letter-spacing: .14em; color: var(--ui-texte-secondaire); border-bottom: 1px solid var(--filet-doux); }
 .titre-cote small { font-family: var(--police-texte); font-style: italic; font-size: .8rem; letter-spacing: 0; color: var(--ui-texte-desactive); }
 .pions-en-jeu { flex: 1 1 auto; min-height: 4rem; display: flex; flex-direction: column; margin-top: .45rem; }
 .recap-lignes { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: .32rem; overflow-y: auto; scrollbar-width: thin; padding: .1rem .2rem .3rem 0; }
-.recap-ligne { flex: none; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto; align-items: center; gap: .75rem; padding: .3rem .55rem .3rem .3rem; border-radius: .5rem; cursor: pointer; transition: background-color .15s ease; }
+.recap-ligne { flex: none; display: grid; grid-template-columns: 3.3rem minmax(0, 1fr) auto; align-items: center; gap: .9rem; padding: .35rem .6rem .35rem .35rem; background: rgba(0, 0, 0, .22); box-shadow: inset 0 0 0 1px rgba(211, 169, 106, .08); border-radius: .5rem; cursor: pointer; transition: background-color .15s ease; }
 .recap-ligne:hover { background: rgba(201, 169, 106, .1); }
-.recap-jeton { display: block; width: 2.6rem; height: 2.6rem; transition: transform .15s var(--aisance); }
+.recap-jeton { display: block; width: 3.3rem; height: 3.3rem; transition: transform .15s var(--aisance); }
 .recap-jeton .jeton { display: block; width: 100%; height: 100%; overflow: visible; }
 .recap-jeton .tranche { display: none; }
 .recap-ligne:hover .recap-jeton { transform: scale(1.1); }
-.recap-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--police-titre); font-size: 1rem; letter-spacing: .04em; color: var(--ui-texte); }
-.recap-nombre { font-family: var(--police-libelle); font-weight: 700; font-size: 1rem; font-feature-settings: 'lnum'; color: var(--ui-texte-secondaire); }
+.recap-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--police-titre); font-size: 1.15rem; letter-spacing: .04em; color: var(--ui-texte); }
+.recap-nombre { font-family: var(--police-libelle); font-weight: 700; font-size: 1.25rem; font-feature-settings: 'lnum'; color: var(--ui-texte-secondaire); }
 .recap-nombre.un { color: var(--ui-texte-desactive); font-weight: 600; }
 .recap-ligne:hover .recap-nom, .recap-ligne:hover .recap-nombre { color: var(--ui-or-clair); }
 /* L'adversaire, à droite : le jeton à droite de sa ligne, en miroir. */
-.cote-joueur.lui .recap-ligne { grid-template-columns: auto minmax(0, 1fr) 2.6rem; padding: .3rem .3rem .3rem .55rem; }
+.cote-joueur.lui .recap-ligne { grid-template-columns: auto minmax(0, 1fr) 3.3rem; padding: .35rem .35rem .35rem .6rem; }
 .cote-joueur.lui .recap-jeton { grid-column: 3; grid-row: 1; }
 .cote-joueur.lui .recap-nom { grid-column: 2; grid-row: 1; text-align: right; }
 .cote-joueur.lui .recap-nombre { grid-column: 1; grid-row: 1; }
@@ -204,8 +217,7 @@ body.glisse-en-cours, body.glisse-en-cours * { cursor: grabbing !important; user
 .plateau-3d .table .tranche { display: none; }
 body.camera-en-cours, body.camera-en-cours * { cursor: grabbing !important; user-select: none; }
 /* Les côtés se détachent de la scène quand on approche la caméra : un voile de nuit derrière eux. */
-.plateau-3d .colonne.gauche { background: linear-gradient(90deg, rgba(11, 12, 16, .88), rgba(11, 12, 16, .7) 82%, transparent); }
-.plateau-3d .colonne.droite { background: linear-gradient(270deg, rgba(11, 12, 16, .88), rgba(11, 12, 16, .7) 82%, transparent); }
+
 
 .pion.mis-en-avant::after { opacity: 1; box-shadow: 0 0 0 .7cqw var(--ui-or-clair), 0 0 3.6cqw 1.2cqw var(--lueur-or); }
 .plateau { position: absolute; left: 6.0976%; top: calc(6600% / var(--hp)); width: 87.805%; height: calc(3600% * var(--rangees) / var(--hp)); display: grid; grid-template: repeat(var(--rangees), 1fr) / repeat(8, 1fr); }
@@ -959,3 +971,8 @@ button.bouton-carte:active { transform: translateY(1px); filter: brightness(.95)
 .table .emplacement.bulle-ouverte { outline: 2px solid var(--da-or); outline-offset: 2px; border-radius: .5rem; }
 .table .pion.bulle-ouverte { outline: 2px solid var(--da-or); outline-offset: 2px; border-radius: 50%; }
 .table .pion.large.bulle-ouverte { border-radius: .5rem; }
+/* Survol prolongé d'un pion ou d'un bâtiment : sa carte en tête de la bulle, ses actifs dessous (main.ts, survolLong). */
+#bulle-actions { --l-carte-bulle: clamp(13rem, 15vw, 16.5rem); }
+#bulle-actions.avec-carte { max-width: none; width: calc(var(--l-carte-bulle) + .9rem); }
+#bulle-actions .carte-bulle { display: block; width: var(--l-carte-bulle); margin-bottom: .2rem; pointer-events: none; }
+#bulle-actions .carte-bulle .carte-jeu { box-shadow: 0 .6rem 1.6rem rgba(0, 0, 0, .7); }

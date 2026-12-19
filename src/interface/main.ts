@@ -4291,7 +4291,7 @@ document.body.appendChild(bulle);
 const MAINTIEN_MS = 320;
 let maintien: { pointeur: number; x0: number; y0: number; uid: string; el: HTMLElement; minuteur: number } | null = null;
 /** Bâtiment dont la bulle est ouverte ; `presse` : le bouton est encore enfoncé depuis le maintien. */
-let bulleDe: { uid: string; type: 'pion' | 'batiment'; presse: boolean } | null = null;
+let bulleDe: { uid: string; type: 'pion' | 'batiment'; presse: boolean; survol?: boolean } | null = null;
 
 function articlesBulle(v: Vue, uid: string): string | null {
   const b = v.batiments.find((z) => z.uid === uid) as Batiment | undefined;
@@ -4313,25 +4313,43 @@ function articlesBulle(v: Vue, uid: string): string | null {
   return articles.join('');
 }
 
-function ouvrirBulle(uid: string, el: HTMLElement, presse: boolean): void {
+/** La carte d'un pion ou d'un bâtiment du plateau, telle qu'on la lit (PV et niveau du moment). */
+function carteDeLObjet(v: Vue, el: HTMLElement): string {
+  const uid = el.dataset.uid;
+  const p = v.pions.find((q) => q.uid === uid);
+  if (p) return carteHtml(ficheDuPion(p), { largeur: 'var(--l-carte-bulle)', classes: ['lue'] });
+  const b = v.batiments.find((z) => z.uid === uid);
+  const m = b ? MODELES.get(b.modele) : undefined;
+  if (!b || !m) return '';
+  const fiche = ficheModele(m, v.options.coutAmelioration);
+  return carteHtml({ ...fiche, pv: b.pv, pvMax: b.pvMax, niveau: b.niveau }, { largeur: 'var(--l-carte-bulle)', classes: ['lue'] });
+}
+
+function ouvrirBulle(uid: string, el: HTMLElement, presse: boolean, survol = false): void {
   const type = el.classList.contains('pion') ? 'pion' : 'batiment';
   const v = message?.vue;
-  const html = v ? articlesBulle(v, uid) : null;
-  if (!html) return;
+  if (!v) return;
+  const o = v.batiments.find((z) => z.uid === uid) ?? v.pions.find((z) => z.uid === uid);
+  const articles = o && o.proprietaire === session?.joueur ? articlesBulle(v, uid) : null;
+  // Au survol prolongé, la carte du pion ou du bâtiment vient en tête de la bulle (demande de Julian du 19/12/2026).
+  const carte = survol ? carteDeLObjet(v, el) : '';
+  if (!articles && !carte) return;
   cacherEtiquette();
   cacherInfobulle();
-  bulle.innerHTML = html;
+  bulle.innerHTML = `${carte ? `<div class="carte-bulle">${carte}</div>` : ''}${articles ?? ''}`;
+  bulle.classList.toggle('avec-carte', !!carte);
   bulle.hidden = false;
-  bulleDe = { uid, type, presse };
+  if (carte) ajusterTextes(bulle);
+  bulleDe = { uid, type, presse, survol };
   // Au-dessus du pion ou du bâtiment (vers le plateau), sa pointe sur lui ; en dessous s'il n'y a pas la place.
   const r = el.getBoundingClientRect();
   const l = bulle.offsetWidth, h = bulle.offsetHeight;
   const cx = r.left + r.width / 2;
-  const dessous = r.top - h - 16 < 6;
+  const dessous = r.top - h - 16 < 6 && r.bottom + h + 16 < innerHeight;
   const gauche = Math.max(6, Math.min(innerWidth - l - 6, cx - l / 2));
   bulle.classList.toggle('dessous', dessous);
   bulle.style.left = `${gauche}px`;
-  bulle.style.top = `${dessous ? r.bottom + 14 : r.top - h - 14}px`;
+  bulle.style.top = `${Math.max(6, dessous ? r.bottom + 14 : r.top - h - 14)}px`;
   bulle.style.setProperty('--pointe', `${Math.max(14, Math.min(l - 14, cx - gauche))}px`);
   el.classList.add('bulle-ouverte');
 }
@@ -4413,6 +4431,39 @@ bulle.addEventListener('contextmenu', (ev) => { ev.preventDefault(); fermerBulle
 // Un appui ailleurs, la molette ou Échap la referment.
 document.addEventListener('pointerdown', (ev) => { if (!bulle.hidden && !bulle.contains(ev.target as Node)) fermerBulle(); }, true);
 document.addEventListener('wheel', () => { annulerMaintien(); fermerBulle(); }, { passive: true });
+
+/**
+ * Survol prolongé (demande de Julian du 19/12/2026 : « lorsqu'on reste la souris dessus un pion ou bâtiment, ça nous
+ * affiche la carte au-dessus du pion ainsi que l'infobulle comme quand on reste appuyé ») : au bout de 0,6 seconde
+ * sans bouger sur un pion ou un bâtiment, la bulle s'ouvre avec sa carte, et pour les vôtres ses actifs et son
+ * amélioration, qui se choisissent d'un clic. Elle se ferme quand la souris quitte le pion et la bulle.
+ */
+const SURVOL_LONG_MS = 600;
+let survolLong: { el: HTMLElement; minuteur: number } | null = null;
+let fermetureSurvol = 0;
+function annulerSurvolLong(): void { if (survolLong) clearTimeout(survolLong.minuteur); survolLong = null; }
+app.addEventListener('pointermove', (ev) => {
+  if (ev.pointerType !== 'mouse' || ev.buttons || glisse?.actif || visee || maintien) return annulerSurvolLong();
+  const el = (ev.target as HTMLElement).closest<HTMLElement>('.table .pion[data-uid]:not(.provisoire), .table .emplacement.occupe[data-uid]');
+  if (el && bulleDe?.survol && bulleDe.uid === el.dataset.uid) { clearTimeout(fermetureSurvol); return; }
+  if (!el) { annulerSurvolLong(); return; }
+  // Le minuteur repart à chaque mouvement : il faut rester immobile sur le pion.
+  annulerSurvolLong();
+  survolLong = { el, minuteur: window.setTimeout(() => {
+    const s = survolLong;
+    survolLong = null;
+    if (!s || !s.el.isConnected || !bulle.hidden && !bulleDe?.survol) return;
+    ouvrirBulle(s.el.dataset.uid!, s.el, false, true);
+  }, SURVOL_LONG_MS) };
+});
+// En quittant le pion et la bulle, elle se referme (un court délai laisse passer de l'un à l'autre).
+document.addEventListener('pointermove', (ev) => {
+  if (!bulleDe?.survol) return;
+  const t = ev.target as HTMLElement;
+  if (bulle.contains(t) || t.closest?.(`.table [data-uid="${bulleDe.uid}"]`)) { clearTimeout(fermetureSurvol); return; }
+  clearTimeout(fermetureSurvol);
+  fermetureSurvol = window.setTimeout(() => { if (bulleDe?.survol) fermerBulle(); }, 220);
+});
 
 /** Les pions d'une ligne du récapitulatif s'éclairent sur le plateau (uids séparés par des espaces ; vide : aucun). */
 function mettreEnAvant(uids: string): void {
