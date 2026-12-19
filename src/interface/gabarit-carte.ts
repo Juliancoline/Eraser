@@ -76,7 +76,7 @@ const PREMIER_COUT = 52;
 const ECART_COUTS = 34;
 /** Haut du panneau de papier selon le gabarit. */
 export type Gabarit = 'grilles' | 'sort' | 'plein';
-const HAUT_PANNEAU: Record<Gabarit, number> = { grilles: 196, sort: 282, plein: 230 };
+const HAUT_PANNEAU: Record<Gabarit, number> = { grilles: 196, sort: 196, plein: 196 };
 const GRILLES_X = [78, 194] as const;
 const GRILLES_DY = 30;
 const CASE_GRILLE = 9;
@@ -310,6 +310,16 @@ function grilleCarte(x: number, y: number, c: number, m: ReturnType<typeof motif
     s += `<path transform="translate(${x2(cx)} ${x2(cy)}) rotate(${x2(a)}) scale(${x2(c / 6.4)})" d="M-2.2 -2.8 L2.4 0 L-2.2 2.8Z" fill="${genre === 'dep' ? p.encre : p.portee}"/>`;
   }
   return s;
+}
+
+/**
+ * Petite grille de déplacement ou de portée posée hors d'une carte, sur l'encre (fiche d'un Empereur de la Collection,
+ * maquette d'Eliot du 19/12/2026), avec son chiffre à côté. `famille` : la couleur des cases de déplacement.
+ */
+export function grilleSeule(m: Mouvement | null | undefined, genre: 'dep' | 'por', famille: Famille): string {
+  if (!m) return '<b>0</b>';
+  const mo = motif(m);
+  return `<span class="zg-l"><svg viewBox="-9 -9 67 67" class="zg-svg" aria-hidden="true">${grilleCarte(0, 0, 7, mo, genre, COULEUR_DIVINITE[famille] ?? OR_DA, PALETTE_FULL_ART)}</svg><b>${echapper(mo.nombre)}</b></span>`;
 }
 
 const losange = (cx: number, cy: number, r: number) => `M${cx} ${x2(cy - r)} L${x2(cx + r * 0.78)} ${cy} L${cx} ${x2(cy + r)} L${x2(cx - r * 0.78)} ${cy}Z`;

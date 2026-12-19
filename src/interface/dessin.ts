@@ -437,15 +437,6 @@ export function iconeQuete(classe = 'icone-quete'): string {
     + `<path d="M20.5 13 L22.5 18.6 L28.1 20.6 L22.5 22.6 L20.5 28.2 L18.5 22.6 L12.9 20.6 L18.5 18.6Z" fill="${OR}" stroke="${SEPIA}" stroke-width=".9" stroke-linejoin="round"/>`, classe);
 }
 
-// ---------------------------------------------------------------- options
-
-/** Options : une roue dentée d'or, percée au centre (bouton du coin du menu principal, 17/12/2026). */
-export function iconeOptions(classe = 'icone-options'): string {
-  return svg('0 0 40 40',
-    `<path d="M31.4 16.9 L35.3 17.5 L35.3 22.5 L31.4 23.1 L30.3 25.8 L32.6 29.0 L29.0 32.6 L25.8 30.3 L23.1 31.4 L22.5 35.3 L17.5 35.3 L16.9 31.4 L14.2 30.3 L11.0 32.6 L7.4 29.0 L9.7 25.8 L8.6 23.1 L4.7 22.5 L4.7 17.5 L8.6 16.9 L9.7 14.2 L7.4 11.0 L11.0 7.4 L14.2 9.7 L16.9 8.6 L17.5 4.7 L22.5 4.7 L23.1 8.6 L25.8 9.7 L29.0 7.4 L32.6 11.0 L30.3 14.2Z" fill="currentColor" stroke="${SEPIA}" stroke-width="1.2" stroke-linejoin="round"/>`
-    + `<circle cx="20" cy="20" r="5" fill="${ENCRE}" stroke="${SEPIA}" stroke-width="1.2"/>`, classe);
-}
-
 // ---------------------------------------------------------------- pastilles des ressources
 
 /** Ressource en pastille (barre des joueurs, coûts dans un bouton) : sceau d'une divinité ou Pièce d'Or. */

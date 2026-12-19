@@ -73,7 +73,7 @@ interface ChronoPartie {
 }
 
 /** Une partie en cours d'un compte, pour la reprendre de n'importe quel appareil. */
-export interface PartieDuCompte extends Siege { adversaire: string | null; commencee: boolean; tour: number; creeeLe: string; ordinateur?: true }
+export interface PartieDuCompte extends Siege { adversaire: string | null; commencee: boolean; tour: number; creeeLe: string; ordinateur?: true; trouvee?: true }
 
 /** Siège d'un joueur : ce que renvoient creer, rejoindre et revanche. */
 export interface Siege { code: string; jeton: string; joueur: IdJoueur }
@@ -389,6 +389,7 @@ export class Parties {
         code: p.code, jeton: p.jetons[joueur]!, joueur: joueur as IdJoueur, adversaire: this.pseudos(p)[joueur === 0 ? 1 : 0],
         commencee: p.etat.historique.length > 0 || p.trouvee || !!p.ordinateur, tour: p.etat.tour, creeeLe: p.creeeLe,
         ...(p.ordinateur ? { ordinateur: true as const } : {}),
+        ...(p.trouvee ? { trouvee: true as const } : {}),
       });
     }
     return liste.sort((a, b) => b.creeeLe.localeCompare(a.creeeLe));
