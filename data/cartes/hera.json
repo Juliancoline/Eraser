@@ -470,7 +470,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Invoquez 3 jetons Zal'Dry sur votre zone de déploiement.",
-    "description_image": "Trois Zal'Dry s'extirpent ensemble de la terre éventrée, armure maculées de boue, mains griffues en avant, épée à la main. Champ de bataille fumant. Lueur rouge qui monte des fissures et découpe leurs silhouettes décharnées.",
+    "description_image": "Une horde de Zal'Dry sans yeux, peau couleur d'os, robes noires déchirées et mains griffues, charge à travers un champ de bataille en flammes, épées levées. Vue d'en haut, la horde s'étire jusqu'à l'horizon.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -497,7 +497,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Vos pions et Empereurs gagnent +1 ATK et +1 PV.",
-    "description_image": "Au-dessus d'une fosse de terre retournée, une brume rouge s'élève et enveloppe une rangée de guerriers et deux figures couronnées ; tous se redressent, plus larges, plus forts. Lande sous un crépuscule lourd. Halo rouge sombre qui monte du sol vers chaque silhouette.",
+    "description_image": "Paysage : une immense fosse commune à ciel ouvert au milieu d'une lande, remplie d'os et d'armures rouillées. Des corbeaux tournent au-dessus. Une fumée rouge monte de la fosse vers un ciel de crépuscule.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -804,7 +804,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un de vos Empereurs gagne : « Chaque fois qu'il subit des dégâts, piochez 1 carte. »",
-    "description_image": "Un Empereur couronné, vu de dos, dont le bras porte des marques rituelles qui luisent d'un rouge sourd ; de chacune s'échappe un filet de lumière qui se change en feuillet de parchemin vierge flottant. Chambre sombre éclairée de cierges. Reflets rouges sur sa couronne d'or terni.",
+    "description_image": "Objet : un couteau rituel courbe à la lame noire, posé sur un drap rouge à côté d'un bol de cendres et d'un collier de dents. Chambre sombre éclairée de cierges.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -856,7 +856,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Infligez 2 dégâts à un de vos Empereurs et à un Empereur adverse.",
-    "description_image": "Deux couronnes d'or flottent face à face au-dessus d'un champ de bataille ; un même éclair rouge les frappe toutes deux en même temps et les fêle. Ciel d'orage. Éclair rouge sang qui se partage en deux branches, couronnes qui se ternissent.",
+    "description_image": "Paysage : un champ de bataille au crépuscule où gisent deux rois tombés face à face, leurs couronnes roulées dans la boue. Une nuée de mouches noires et une brume rouge s'élèvent au-dessus d'eux. Ciel de cendre.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -882,7 +882,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Ce tour, les dégâts infligés à un de vos Empereurs sont subis à sa place par un Empereur adverse.",
-    "description_image": "Deux Empereurs rivaux, chacun à un bout de la scène, sont reliés par une chaîne de lumière rouge qui sort de leur poitrine ; l'un porte la main à une entaille, mais c'est sur l'autre que le sang coule. Plaine nue sous un ciel rouge. Gouttes de lumière qui parcourent la chaîne.",
+    "description_image": "Objet : un poignard rituel en os à la lame rouge, planté dans une coupe de bronze pleine de sang, sur un autel de pierre noire. Deux couronnes d'or reposent de part et d'autre de la coupe. Temple en ruine éclairé de bougies rouges.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -936,7 +936,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : payez 3 faveurs Héra pour invoquer 1 jeton Être du néant sur votre zone de déploiement, dans la colonne de ce bâtiment.",
-    "description_image": "Un portail de pierre noire en arche, gravé de runes, s'ouvre sur un vide d'encre ; un être du néant ailé, sombre et luisant, enveloppé d'un bouclier de lumière, en sort en déployant ses ailes. Plateau rocheux nu. Runes rougeoyantes, intérieur du portail d'un noir total.",
+    "description_image": "Le Portail de Morgul, arche géante de pierre noire au sommet d'un plateau rocheux, gravée de runes rouges. Son ouverture donne sur un vide d'encre d'où sort une nuée d'êtres ailés. Ciel d'orage.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -991,7 +991,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra et 1 / 2 / 3 faveurs Filitus.\nActif : soignez un pion ou Empereur d'autant de PV que vous avez de pions.",
-    "description_image": "Un grand hospice de pierre claire tachée de rouille, entouré d'un jardin d'herbes ; dans la cour, des soignants masqués penchés sur une foule de blessés font naître une lumière douce entre leurs mains. Colline sous un ciel gris. Lueur verte apaisante mêlée de rouge sourd sur les murs.",
+    "description_image": "Framansia, ville-hospice bâtie dans les ruines d'une cathédrale, ses jardins de plantes médicinales envahissant les nefs effondrées. Des malades et des soignants masqués circulent entre les lits. Lumière de fin d'après-midi par les vitraux brisés.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1018,7 +1018,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : à son arrivée, sacrifiez votre Faux-Empereur pour que ce pion gagne +6 ATK et +6 PV.",
-    "description_image": "Zajaex'us, guerrier demi-dieu immense, torse nu couvert de tatouages rouges, des fétus son greffé sur sa peau, décharné. d'une couronne brisée tombée à ses pieds.",
+    "description_image": "Zajaex'us, demi-dieu géant et décharné, torse nu couvert de tatouages rouges et de cicatrices, des visages de fœtus greffés sous sa peau. Debout sur une montagne de cadavres, il brandit une couronne brisée au-dessus de sa tête. Ciel rouge sang, vu en contre-plongée.",
     "types": [
       "Demi-dieu",
       "Guerrier"
@@ -1078,7 +1078,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : vos pions Zal'Dry ont +2 déplacement.\nActif : invoquez 2 jetons Zal'Dry sur votre zone de déploiement.",
-    "description_image": "Za'Lelelele est un mort au rictus décharné, coiffé d'une haute parure de bronze ouvragé. Plusieurs mains noires et desséchées enserrent son crâne et couvrent ses orbites. Une autre main recueille une sphère de lumière pâle. Il est drapé de lourdes robes brodées d'or et porte de longs colliers de perles.",
+    "description_image": "Za'Lelelele, mort décharné au rictus figé, coiffé d'une haute parure de bronze ouvragé, plusieurs mains noires et desséchées enserrant son crâne et couvrant ses orbites. Debout au milieu d'une crypte, il lève une sphère de lumière pâle, et des Zal'Dry sortent des sarcophages ouverts autour de lui. Robes brodées d'or, longs colliers de perles.",
     "types": [
       "Naä Dry",
       "Mage"
@@ -1226,7 +1226,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Vos bâtiments deviennent des pions bâtiments : ils gagnent autant d'ATK que de PV, gardent production et actif et se déplacent de 2 V, portée 1 V.",
-    "description_image": "Des bâtiments s'arrachent à leurs fondations : une chapelle et une tour se dressent sur des jambes de roche, toits et fenêtres allumées intacts, et marchent vers l'ennemi. Plaine qui tremble, poussière en suspension. Fissures qui rougeoient dans la pierre.",
+    "description_image": "Paysage : une ville fortifiée dont les tours et les remparts se sont levés sur des jambes de roche et marchent à travers une plaine, laissant des cratères derrière eux. Poussière, ciel rouge.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1483,7 +1483,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Infligez 3 dégâts à un de vos Empereurs pour éliminer un pion adverse.",
-    "description_image": "La déesse Héra, silhouette féminine immense et spectrale au voile rouge, se penche et pose un baiser sur le front d'un ennemi qui se fige et s'effondre. Derrière, un Empereur porte la main à sa poitrine, blessé. Brume rouge. Lèvres et voile lumineux dans un clair-obscur profond.",
+    "description_image": "Héra, déesse spectrale immense au voile rouge, sans visage humain, se penche au-dessus d'un champ de bataille et embrasse le casque d'un chevalier qui tombe à genoux, changé en pierre grise. Brume rouge, ciel d'orage.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1509,7 +1509,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Vol.\nPassif : si un de vos Faux-Empereurs a été éliminé, ce pion a +5 ATK.",
-    "description_image": "Kysös, petite créature venue d'ailleurs, mi-insecte mi-oiseau, ailes translucides et corps chitineux nacré aux contours qui vibrent, file au-dessus d'un champ de bataille, l'œil fixé sur une couronne brisée tombée au sol. Ciel étrange aux nuages en spirale. Reflets irisés et froids sur fond rouge.",
+    "description_image": "Kysös, créature venue d'ailleurs, mi-insecte mi-oiseau, aux ailes translucides et au corps de nacre, fond en piqué sur un champ de bataille, griffes tendues vers un soldat. Ciel aux nuages en spirale, lumière irisée.",
     "types": [
       "Extérieur",
       "Eclaireur"

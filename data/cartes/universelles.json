@@ -290,7 +290,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Gagnez X PO.",
-    "description_image": "Dans un temple abandonné, un homme sans foi, robe grise et sourire froid, tend les mains vers quatre statues divines voilées et brisées. Les lueurs violette, rouge, verte et bleu sarcelle s'éteignent au-dessus des autels et retombent en pluie de pièces d'or à ses pieds. Vitraux noircis, poussière. L'or est le seul éclat chaud du temple gris.",
+    "description_image": "Paysage : un temple abandonné envahi par les herbes, ses quatre statues de dieux renversées et brisées. Au milieu des ruines, un coffre ouvert déborde de pièces d'or. Un rayon de soleil tombe du toit effondré.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -382,7 +382,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Actif : payez 5 / 4 / 2 PO pour piocher la première carte commune de votre deck.\nActif : payez 10 / 9 / 7 PO pour piocher la première carte rare de votre deck.\nActif : payez 15 / 14 / 12 PO pour piocher la première carte épique de votre deck.",
-    "description_image": "Une grande place de marché d'une cité fortifiée, sous des halles de bois sculpté. Sur trois étals alignés, la valeur monte : objets de fer simples, pièces d'argent ouvragées, puis un reliquaire d'or veillé par un garde. Foule en capes, bourse à la main. Le soleil couchant fait luire l'or du dernier étal.",
+    "description_image": "Un grand marché couvert d'une cité portuaire, la nuit, éclairé de lanternes. Des marchands vendent armes, potions et reliques sous des halles de bois. Foule dense, fumée des braseros.",
     "types": [],
     "archetype": null,
     "decks": [],
@@ -668,7 +668,7 @@
     "deplacement": "0 H V",
     "portee": "0 H V",
     "effet": "Passif : Camouflage.\nActif : gagnez 1 à 4 faveurs de chaque divinité (nombre aléatoire pour chacune).",
-    "description_image": "Au cœur d'une forêt primitive, un arbre-dieu immense au tronc noueux, où se devine un visage ancien aux yeux clos, à demi fondu dans l'écorce et la mousse. Ses racines enlacent quatre sources de lumière, violette, rouge, verte et bleu sarcelle, qui pulsent sous la terre. Un feuillage dense le cache presque. Rais de lumière verdâtre entre les branches.",
+    "description_image": "Un arbre colossal, plus haut que les montagnes, au cœur d'une forêt primitive. Ses racines plongent dans quatre rivières de couleurs différentes : violette, rouge, verte et bleu sarcelle. Des oiseaux tournent autour de sa cime dans la brume. Vu depuis le pied du tronc.",
     "types": [
       "Dieu",
       "Fixe"

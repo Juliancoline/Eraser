@@ -139,7 +139,7 @@ Relancer les moches (quand Julian le dit) :
 1. Reporter d'abord les modifications de l'atelier (descriptions d'image retravaillées), comme d'habitude.
 2. Lire la collection `avis-illustrations` (`db_list`, `as_file`), puis `node --experimental-strip-types outils/atelier/appliquer.ts --avis <fichier>` : recopie les avis dans `data/illustrations.json` (champ `avis` de chaque image ; un avis sur une image refaite depuis est ignoré) et liste les moches.
 3. Regarder les belles (leur prompt, leur image) et ce qu'elles ont en commun ; s'en servir pour le style commun, les variations ou la description des moches, avec l'accord de Julian.
-4. `npm run illustrations -- --avis moche` (`--essai` d'abord) : refait les moches dont le prompt a changé, et liste les autres. Pour un même prompt, le modèle rend presque la même image (constaté le 19/12/2026 sur 50 moches relancées telles quelles) : une moche ne vaut d'être refaite qu'une fois sa description réécrite (une retouche du style commun ne suffit pas). Une belle n'est jamais refaite sans `--forcer`. Une image refaite perd son avis.
+4. `npm run illustrations -- --avis moche` (`--essai` d'abord) : refait les moches dont le prompt a changé, et liste les autres. Pour un même prompt, le modèle rend presque la même image (constaté le 19/12/2026 sur 50 moches relancées telles quelles) : une moche ne vaut d'être refaite qu'une fois sa description réécrite (une retouche du style commun ne suffit pas). Une belle n'est jamais refaite sans `--forcer` ; une image marquée « garder » puis notée « moche » se refait comme les autres. Une image refaite perd son avis.
 
 ## Construire et publier
 

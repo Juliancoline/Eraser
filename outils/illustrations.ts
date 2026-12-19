@@ -119,7 +119,8 @@ async function main(): Promise<void> {
     // Une belle, comme une image gardée, n'est refaite qu'avec --forcer. Une moche ne l'est que si son prompt a changé :
     // le modèle rend presque la même image pour le même prompt (constaté le 19/12/2026 sur 50 moches relancées telles quelles).
     if (forcer) return true;
-    return !e?.garder && e?.avis !== 'belle' && e?.prompt !== empreinte(prompt);
+    // L'avis de Julian l'emporte sur « garder » : une image gardée puis notée « moche » se refait comme une autre.
+    return (!e?.garder || e?.avis === 'moche') && e?.avis !== 'belle' && e?.prompt !== empreinte(prompt);
   };
   const afaire = liste.filter(({ c, prompt }) => String(c.description_image ?? '').trim() && perimee(c, prompt));
   const mochesIntactes = liste.filter(({ c, prompt }) => manifeste.images[c.id]?.avis === 'moche' && !afaire.some((a) => a.c.id === c.id) && manifeste.images[c.id]?.prompt === empreinte(prompt));

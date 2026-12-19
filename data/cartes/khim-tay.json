@@ -218,7 +218,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : quand ce pion élimine un pion ou Empereur, invoquez 1 jeton Tombe sur la case de sa victime.",
-    "description_image": "Un bourreau naä dry dans une lourde armure sombre hérissée, cagoule de cuir sur un crâne décharné, hache d'exécution à l'épaule. Il tend une main griffue vers une victime lointaine, et à l'endroit où elle tombe une pierre tombale sort de terre. Place d'exécution déserte, potence en silhouette, brume fantomatique au ras du sol.",
+    "description_image": "Un bourreau naä dry, crâne décharné, longs cheveux blancs et regard spectral rouge, manteau de corsaire noir en lambeaux, la hache d'exécution sur l'épaule. Il descend les marches d'un échafaud sous la pluie. Vu en contre-plongée, une lanterne rouge derrière lui.",
     "types": [
       "Naä Dry",
       "Mage"
@@ -307,7 +307,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Regardez la main de votre adversaire.",
-    "description_image": "Une grande main spectrale aux doigts longs écarte un rideau de fumée noire et dévoile une main de cartes vues de dos, en éventail, que fixe un œil géant entrouvert. Fond de ténèbres. Lumière argentée qui jaillit de l'œil et frappe les cartes d'un coup.",
+    "description_image": "Une espionne naä dry au crâne décharné et aux longs cheveux blancs, accroupie sur une poutre dans les combles d'une salle de conseil, observe en contrebas un roi et ses généraux penchés sur leurs plans de bataille. Ses yeux brillent d'un vert spectral dans l'ombre. Lumière de chandelles en contrebas.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -333,7 +333,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Votre adversaire défausse 1 carte aléatoire.",
-    "description_image": "Une main qui s'efface en poussière laisse échapper une carte vue de dos, qui se défait en volutes de fumée. Autour, des fragments de souvenirs s'éparpillent comme des cendres emportées par le vent. Fond sombre et vide, couleurs délavées presque grises là où elles disparaissent.",
+    "description_image": "Paysage : une bibliothèque en ruine dont les livres brûlent ; les pages enflammées s'envolent en cendres par le toit effondré, vers un ciel de nuit. Personne. La seule lumière vient des braises.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -411,7 +411,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Piochez 2 cartes.",
-    "description_image": "Deux cartes vues de dos s'élèvent d'un champ de blé noir, portées par un tourbillon de graines argentées. Une faux est posée contre une gerbe au premier plan. Nuit de pleine lune, épis et tranches des cartes qui brillent d'argent.",
+    "description_image": "Paysage : un champ de blé noir sous la pleine lune, une faux plantée dans la terre au premier plan. Au loin, un moulin dont les ailes tournent. Épis argentés.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -437,7 +437,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Invoquez 2 jetons Araignée sur votre zone de déploiement.",
-    "description_image": "Deux araignées noires de la taille d'un chien descendent d'une immense toile tendue entre deux arbres morts et se posent sur le sol. Sous-bois brumeux. Fils qui brillent sous la lune, gouttes de rosée violacée perlant le long de la soie.",
+    "description_image": "Paysage : une forêt morte entièrement couverte de toiles d'araignée géantes, tendues d'arbre en arbre comme des voiles. Deux araignées noires de la taille d'un cheval descendent le long des fils vers le sol. Pleine lune derrière la brume.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -789,7 +789,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un pion ou Empereur allié gagne Double attaque et Hâte.",
-    "description_image": "Un prêtre zal'dry en robe noire à col haut pose sa main griffue, tachée de rouge, sur le front d'un guerrier agenouillé. Les deux lames du guerrier se dédoublent en traînées, comme s'il frappait déjà deux fois. Autel de pierre noire dans une crypte basse. Flammes froides sur les lames.",
+    "description_image": "Objet : deux épées courbes jumelles en fer noir, croisées sur un autel d'os et liées par un ruban rouge. Une flamme pâle danse sur leurs lames. Crypte zal'dry éclairée de bougies noires.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1378,7 +1378,7 @@
     "deplacement": "4 H V",
     "portee": "1 H V",
     "effet": "Passif : Vol.\nPassif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Araignée.",
-    "description_image": "Une araignée noire et élancée du Val'Helm, aux pattes fines et à l'abdomen marqué d'un dessin argenté, saute d'une falaise à l'autre en planant au bout d'un fil de soie. Vallée brumeuse en contrebas, aube grise. Reflets sur sa carapace.",
+    "description_image": "Une araignée noire et élancée du Val'Helm, aux pattes fines et à l'abdomen marqué d'un dessin argenté, tapie sur sa toile au sommet d'une tour en ruine, prête à bondir. Gros plan, ses huit yeux reflètent la lune.",
     "types": [
       "Bête",
       "Araignée"
@@ -1603,7 +1603,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : Camouflage.\nActif : invoquez 2 jetons Tombe.",
-    "description_image": "Meaver'Sal, un dieu voilé, silhouette très grande et mince enveloppée d'un linceul gris, le visage invisible sous un capuchon d'ombre. Il ouvre les bras et deux tombes sortent de terre à ses côtés. Il se fond presque dans la brume d'un cimetière en colline. Seules ses mains pâles sont nettes.",
+    "description_image": "Meaver'Sal, dieu sans visage, silhouette immense drapée d'un linceul gris dont le capuchon ne contient que du vide, se dresse au sommet d'une colline couverte de tombes, bras ouverts. Vu d'en bas, entre deux pierres tombales. Brume au ras du sol, lune pâle derrière lui.",
     "types": [
       "Dieu",
       "Mage"
@@ -1642,7 +1642,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "description_image": "Un archer naä dry, crâne décharné, longs cheveux blancs et regard spectral vert, manteau de corsaire usé, veille debout sur le mur d'un cimetière du Val'Naär, arc bandé. Derrière lui, des tombes dans la brume."
   },
   {
     "id": "khim-tay-tiseuse-de-toile",

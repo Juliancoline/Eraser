@@ -275,7 +275,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un pion allié gagne +2 ATK, puis piochez 1 carte.",
-    "description_image": "Une main gantée verse une traînée de poudre noire scintillante sur la lame d'un sabre, qui s'embrase d'une flamme sourde. Le pirate qui le tient se redresse, plus menaçant. Cale enfumée encombrée de barils. Des étincelles orangées et des volutes noires montent de l'acier.",
+    "description_image": "Objet : un baril de poudre noire éventré dans la cale d'un navire, la poudre répandue sur le plancher ; une mèche allumée grésille juste à côté. Lanternes, cordages, ombres de pirates qui s'enfuient vers l'échelle.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -554,7 +554,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : un pion allié gagne Vol jusqu'à votre prochain tour.",
-    "description_image": "Une citadelle de pierre et de métal perchée au-dessus des nuages, suspendue à d'immenses ballons de toile et portée par des hélices. Des passerelles et des harnais de vol pendent de ses flancs, d'où s'élancent de petites silhouettes. Ciel immense, soleil levant qui rosit les nuages.",
+    "description_image": "La Citadelle des Nuages, cité volante portée par d'immenses ballons et des hélices, vue depuis le pont d'un dirigeable qui s'en approche, de nuit. Ses quais et ses fenêtres sont illuminés de lanternes. Ciel étoilé.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -580,7 +580,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : après avoir attaqué, téléporte sa cible sur la case symétrique, de l'autre côté de ce pion. Si un pion s'y trouve, ils échangent leurs places ; si cette case est hors du plateau, sa cible échange sa place avec ce pion.",
-    "description_image": "Zam Man, demi-dieu Nash Mur, porte un masque de nacre à deux visages, l'un souriant, l'autre grimaçant. Il bondit par-dessus un adversaire et, d'un geste, le fait basculer de l'autre côté de lui dans un tourbillon d'eau. Quai désert. Sa silhouette se dédouble en reflet inversé sur les dalles mouillées.",
+    "description_image": "Zam Man, demi-dieu nash mur à la peau gris-bleu écaillée et aux oreilles en nageoire, porte un masque de nacre à deux visages, l'un souriant, l'autre grimaçant. Accroupi en haut d'un mât au-dessus d'un port, la nuit, il tient deux dagues courbes. Pleine lune derrière lui.",
     "types": [
       "Demi-dieu",
       "Nash Mur",
@@ -610,7 +610,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : à son arrivée, invoquez 1 faux Leopold sur votre zone de déploiement, puis désignez en secret lequel des deux est le vrai.\nActif : échangez la position de ce pion et de son double.",
-    "description_image": "Leopold De Ponce, illusionniste au sourire narquois, longue redingote à boutons dorés, rapière légère à la main, file à travers une rue portuaire. À côté de lui, son double exact, dans la même pose : impossible de dire lequel est le vrai. Petit matin. Un halo léger trouble les deux silhouettes.",
+    "description_image": "Leopold De Ponce, illusionniste humain au sourire narquois, longue redingote rouge à boutons dorés et haut-de-forme, salue d'une révérence théâtrale sur la scène d'un vieux théâtre. Sur le rideau derrière lui, son ombre fait un autre geste que lui. Un seul projecteur l'éclaire.",
     "types": [
       "Humain",
       "Demi-dieu",
@@ -671,7 +671,7 @@
     "deplacement": "3-3 H V",
     "portee": "1 H V D",
     "effet": "Passif : Double attaque, Rapide, Hâte.",
-    "description_image": "Sieg Korvin, samourai guerrier, robe de toile nouée à la taille, poings bandés. Saisi en plein enchaînement, il frappe deux fois puis bondit déjà vers l'ennemi suivant, dans des traînées de mouvement. Pont de navire sous la pluie. Les gouttes figées autour de lui brillent comme des perles.",
+    "description_image": "Sieg Korvin, samouraï humain en kimono sombre noué à la taille, frappe au sabre en plein élan sur le pont d'un navire pirate sous la pluie, entre deux ennemis déjà désarmés. Gouttes de pluie et étincelles autour de la lame.",
     "types": [
       "Humain",
       "Moine"
@@ -764,7 +764,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Chaque joueur défausse sa main, puis pioche 5 cartes.",
-    "description_image": "Une immense vague s'abat sur le pont d'un navire et emporte coffres, cartes et instruments, tandis que la mer en rejette d'autres à leur place. Mâts et cordages ruissellent. Tempête. Une trouée dans les nuages laisse tomber un rayon de lumière claire sur le pont lavé, comme un recommencement.",
+    "description_image": "Paysage : une plage après la tempête, à l'aube. Les débris d'un navire échoué jonchent le sable ; au large, un navire neuf toutes voiles dehors s'éloigne vers le soleil levant.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -842,7 +842,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Échangez l'ATK et les PV d'un pion.",
-    "description_image": "Un soldat ennemi pris dans un sablier géant qui pivote sur lui-même : son épée devient bouclier et son armure se hérisse de lames, comme si sa force et sa résistance s'étaient inversées. Fond sombre et nuageux. Deux courants de lumière, l'un rouge, l'autre bleu, s'enroulent en sens contraires.",
+    "description_image": "Paysage : un lac parfaitement immobile qui reflète un château à l'envers ; dans le reflet, le château est en ruine, alors qu'au-dessus de l'eau il est intact. Aube froide.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1099,7 +1099,7 @@
     "deplacement": 0,
     "portee": 0,
     "effet": "Passif : Ancré, Blindé.\nPassif : un pion ou Empereur repoussé contre ce pion subit 30 dégâts.",
-    "description_image": "Un immense siphon de roche et de corail planté au fond de la mer, gueule béante en spirale bordée de dents d'os, qui aspire tout dans un tourbillon violent. Un soldat projeté contre son bord est broyé par le courant. Abysses sombres. Une lueur pulse au cœur du tourbillon, entre les bulles et les débris.",
+    "description_image": "Un gouffre béant au fond de l'océan : un tourbillon d'eau noire qui aspire des épaves de navires vers les profondeurs. Sur ses bords, des rochers couverts de corail en forme de crocs. Vue plongeante depuis la surface, des rayons de lumière bleue qui disparaissent dans le noir.",
     "types": [
       "Pion bâtiment",
       "Fixe"
@@ -1186,7 +1186,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Le prochain sort que vous jouez ce tour est joué 2 fois.",
-    "description_image": "Un immense rouage de laiton orné de motifs sacrés flotte dans les airs et tourne lentement ; en le traversant, un éclair de magie se dédouble en deux rayons jumeaux. De plus petits engrenages gravitent autour comme des astres. Ciel nocturne. Une lumière dorée jaillit du moyeu.",
+    "description_image": "Objet : une horloge astronomique de laiton et de verre aux engrenages dorés, au sommet d'une tour d'observation. Ses deux aiguilles tournent en sens contraire. Ciel étoilé derrière la verrière.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1457,7 +1457,7 @@
     "deplacement": "1 H V",
     "portee": "3 H V D",
     "effet": "Actif : vos pions Nash Mur gagnent +1 ATK.\nActif : vos pions Humain gagnent +1 ATK.",
-    "description_image": "Qhaaris, divinité de l'harmonie, silhouette sereine et androgyne dont une moitié du visage est humaine et l'autre écaillée, à nageoire. Bras écartés, elle insuffle une lueur à un guerrier humain d'une main, à un guerrier Nash Mur de l'autre, réunis à ses pieds. Temple marin à colonnes. Un halo double se forme au-dessus de sa tête.",
+    "description_image": "Qhaaris, divinité de l'harmonie sans visage, silhouette fluide faite d'eau et de lumière, flotte au-dessus d'un temple marin à colonnes, entourée d'anneaux d'eau en lévitation. À ses pieds, des humains et des nash mur sont agenouillés côte à côte. Lumière turquoise et dorée.",
     "types": [
       "Dieu",
       "Occultiste"
@@ -1515,7 +1515,7 @@
     "deplacement": 0,
     "portee": 0,
     "effet": "Passif : à la fin de votre tour, ce pion gagne 1 charge.\nActif : infligez 1 dégât par charge à un pion adverse adjacent, puis sacrifiez ce pion.",
-    "description_image": "Une créature des abysses enfouie dans la roche, coquille ronde et cuirassée d'où dépassent de longues antennes, qui accumule une énergie grandissante. Des anneaux lumineux s'empilent autour d'elle à chaque pulsation, prêts à frapper un ennemi tout proche. Grotte sous-marine. Une lueur de plus en plus vive palpite dans sa coquille entrouverte.",
+    "description_image": "Une créature géante des abysses, mi-crustacé mi-poisson des profondeurs, tapie dans une crevasse, la gueule pleine de crocs translucides grande ouverte. Un leurre lumineux pend au-dessus de sa tête et attire des poissons. Eau noire des abysses.",
     "types": [
       "Pion bâtiment",
       "Bête",
@@ -1574,7 +1574,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Double attaque, Hâte.\nPassif : après avoir attaqué, repousse sa cible de 3 cases, puis avance de 3 cases vers elle.",
-    "description_image": "Vizius, dieu serpent titanesque aux écailles irisées et aux crêtes de corail, la gueule ouverte sur de longs crochets. D'un coup de tête, il envoie un ennemi voler au loin, puis s'élance déjà à sa poursuite en ondulant. Mer houleuse et falaises. Ses yeux d'or brillent dans la lumière d'orage.",
+    "description_image": "Vizius, serpent de mer titanesque aux écailles irisées et aux crêtes de corail, surgit de l'océan et s'enroule autour d'un navire de guerre qu'il brise en deux. Vu depuis une chaloupe, il emplit le ciel. Tempête, éclairs.",
     "types": [
       "Titan",
       "Eclaireur"
@@ -1659,7 +1659,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Échangez la position de 2 pions adverses.",
-    "description_image": "Deux soldats ennemis se retrouvent soudain chacun à la place de l'autre, dans un tourbillon de fumée, l'air ahuri. Au centre, les mains gantées d'un illusionniste font virevolter un foulard de soie. Place de port. Des volutes de fumée et des paillettes dorées tracent un double arc entre les deux silhouettes.",
+    "description_image": "Un illusionniste pirate au tricorne et à la cape rouge, sur le pont d'un navire, fait jaillir de sa manche un nuage de fumée et de paillettes dorées. Autour de lui, des matelots stupéfaits. Nuit, lanternes.",
     "types": [],
     "archetype": null,
     "decks": [

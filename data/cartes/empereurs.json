@@ -140,7 +140,7 @@
     "deplacement": "1 H V D",
     "portee": "1 H V D",
     "effet": "Passif : chaque fois que cet Empereur subit des dégâts, piochez 1 carte.",
-    "description_image": "Hera est un colosse pâle assis parmi des rochers flottants, entouré de minuscules pèlerins à ses pieds. Sa tête se ramifie comme un arbre aux veines rouges, couronné d'un feuillage rose et nuageux. Sa cage thoracique est ouverte et rougeoyante. Ses branches portent des chaînes écarlates où pendent des poids, comme les plateaux d'une balance.",
+    "description_image": "Héra est un colosse pâle et décharné, assis sur un trône de rochers flottants au-dessus d'un gouffre. Sa tête se ramifie comme un arbre aux veines rouges, couronnée d'un feuillage rose et nuageux, et sa cage thoracique ouverte rougeoie comme une braise. Des chaînes écarlates pendent de ses branches. Vu d'en bas, depuis une foule de minuscules pèlerins agenouillés, il paraît immense.",
     "types": [
       "Empereur",
       "Dieu",
@@ -192,7 +192,7 @@
     "deplacement": "1 H V D",
     "portee": "1 H V D",
     "effet": "Actif : gagnez 1 faveur Filitus.",
-    "description_image": "Mazmur se tient au sommet d'un rocher battu par la brume, sous un ciel d'orage où flotte une lune cuivrée. Sa tête porte deux visages dos à dos : l'un est pâle et serein, avec une chevelure dorée qui ondule comme des tentacules, l'autre est sombre et bleuté. Un disque doré l'auréole. Ses épaules sont couvertes d'une armure d'or ciselée, et sa longue robe blanche se dissout en volutes de fumée.",
+    "description_image": "Mazmur, dieu à deux visages dos à dos, l'un pâle et serein aux cheveux d'or qui ondulent comme des tentacules, l'autre sombre et bleuté, marche entre deux armées qui se font face : d'un côté la plaine est en paix et fleurie, de l'autre elle brûle. Armure d'or ciselée, longue robe blanche qui se dissout en fumée. Ciel d'orage à la lune cuivrée.",
     "types": [
       "Empereur",
       "Dieu"
