@@ -78,7 +78,7 @@
       "nom": "Case infectée",
       "famille": "Case",
       "deck": "hera",
-      "regle": "Elle le reste jusqu'à la fin de la partie, sauf effet contraire. Un pion non Corrompu qui y entre perd 1 PV. S'il y finit le tour de son joueur, il perd 2 PV, puis 3, 4, 5… à chaque tour qu'il y finit ; se déplacer remet ce compte à zéro. Tant qu'il s'y trouve, il ne peut être ni soigné ni gagner de PV. Toute case du plateau peut être infectée, zones de déploiement comprises, mais pas une case occupée par un pion, allié ou adverse (sauf la case du pion dont l'effet l'infecte : Hastur, le piège Baril). Une case n'a qu'un effet : infectée, fleurie, cendrée ou détruite, elle perd le précédent en en recevant un autre (fleurir une case infectée la désinfecte) ; un piège, caché, n'en retire aucun.",
+      "regle": "Elle le reste jusqu'à la fin de la partie, sauf effet contraire. Un pion non Corrompu qui y entre perd 1 PV. S'il y finit le tour de son joueur, il perd 2 PV, puis 3, 4, 5… à chaque tour qu'il y finit ; se déplacer remet ce compte à zéro. Tant qu'il s'y trouve, il ne peut être ni soigné ni gagner de PV. Toute case du plateau peut être infectée, zones de déploiement comprises, mais pas une case occupée par un pion, allié ou adverse (sauf la case du pion dont l'effet l'infecte : Hastur, le piège Baril). Une case n'a qu'un effet : infectée, fleurie ou cendrée, elle perd le précédent en en recevant un autre (fleurir une case infectée la désinfecte) ; détruite, elle le reste et ne reçoit plus d'autre effet ; un piège, caché, n'en retire aucun.",
       "rappel": "un pion non Corrompu qui y entre perd 1 PV ; s'il y finit le tour de son joueur, 2, puis 3, 4… ; il n'y est pas soigné",
       "valeurs": {
         "degats": 1
@@ -89,7 +89,7 @@
       "id": "case-detruite",
       "nom": "Case détruite",
       "famille": "Case",
-      "regle": "Plus aucun pion ne peut y entrer, sauf avec Vol, qui la traverse et peut s'y arrêter. Une case n'a qu'un effet : infectée, fleurie, cendrée ou détruite, elle perd le précédent en en recevant un autre (fleurir une case infectée la désinfecte) ; un piège, caché, n'en retire aucun.",
+      "regle": "Plus aucun pion ne peut y entrer, sauf avec Vol, qui la traverse et peut s'y arrêter. Une case n'a qu'un effet : infectée, fleurie ou cendrée, elle perd le précédent en en recevant un autre (fleurir une case infectée la désinfecte) ; détruite, elle le reste et ne reçoit plus d'autre effet ; un piège, caché, n'en retire aucun.",
       "rappel": "plus aucun pion ne peut y entrer, sauf avec Vol",
       "motif": "case (?:est )?détruite|cases détruites|pour la détruire|détruisez"
     },
@@ -155,7 +155,7 @@
       "id": "case-fleurie",
       "nom": "Case fleurie",
       "famille": "Case",
-      "regle": "Elle le reste jusqu'à la fin de la partie, sauf effet contraire. Un pion qui y entre se soigne de 1 PV, et de même s'il y commence le tour de son joueur. Toute case du plateau peut être fleurie. Une case n'a qu'un effet : infectée, fleurie, cendrée ou détruite, elle perd le précédent en en recevant un autre (fleurir une case infectée la désinfecte) ; un piège, caché, n'en retire aucun.",
+      "regle": "Elle le reste jusqu'à la fin de la partie, sauf effet contraire. Un pion qui y entre se soigne de 1 PV, et de même s'il y commence le tour de son joueur. Toute case du plateau peut être fleurie. Une case n'a qu'un effet : infectée, fleurie ou cendrée, elle perd le précédent en en recevant un autre (fleurir une case infectée la désinfecte) ; détruite, elle le reste et ne reçoit plus d'autre effet ; un piège, caché, n'en retire aucun.",
       "rappel": "un pion qui y entre ou y commence le tour de son joueur se soigne de 1 PV",
       "motif": "fleuri",
       "deck": "filitus",
@@ -167,7 +167,7 @@
       "id": "ciel-cendre",
       "nom": "Ciel cendré",
       "famille": "Case",
-      "regle": "Un joueur ne cendre que des cases de sa moitié du plateau. Pour son adversaire, la case est couverte d'un nuage noir : il voit qu'un pion s'y trouve, mais ni sa carte, ni ses caractéristiques, ni ses mots-clés, Empereurs compris. Il peut l'attaquer avec ses pions, mais pas le cibler par un sort ou un actif. Son propre pion, il le voit. La case reste cendrée jusqu'à la fin de la partie, sauf si la carte donne une durée. Une case n'a qu'un effet : infectée, fleurie, cendrée ou détruite, elle perd le précédent en en recevant un autre (fleurir une case infectée la désinfecte) ; un piège, caché, n'en retire aucun.",
+      "regle": "Un joueur ne cendre que des cases de sa moitié du plateau. Pour son adversaire, la case est couverte d'un nuage noir : il voit qu'un pion s'y trouve, mais ni sa carte, ni ses caractéristiques, ni ses mots-clés, Empereurs compris. Il peut l'attaquer avec ses pions, mais pas le cibler par un sort ou un actif. Son propre pion, il le voit. La case reste cendrée jusqu'à la fin de la partie, sauf si la carte donne une durée. Une case n'a qu'un effet : infectée, fleurie ou cendrée, elle perd le précédent en en recevant un autre (fleurir une case infectée la désinfecte) ; détruite, elle le reste et ne reçoit plus d'autre effet ; un piège, caché, n'en retire aucun.",
       "rappel": "l'adversaire ne voit pas le pion qui s'y trouve et ne peut pas le cibler par un sort ou un actif",
       "motif": "cendr",
       "deck": "khim_tay"

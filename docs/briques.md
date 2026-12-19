@@ -296,7 +296,7 @@ Ajoutés avec le troisième report de l'atelier du 19/12/2026 et les règles des
 - `bonus_infection` en aura (Umsurg, passif) : tant que son porteur est en jeu, les cases infectées infligent N dégâts de plus aux pions et Empereurs adverses de son joueur (`bonusInfectionContre` additionne les auras et l'ancien bonus gagné par la brique jouée, gardé pour les parties d'avant).
 - `mot_cle_aleatoire` avec `si_deja` (Âpreté, comme Élixir de corruption) : d12 ; si le pion a déjà le mot-clé tiré, les briques de `si_deja` sont jouées à la place (Âpreté : `modifier_stats` +1 ATK et +1 PV sur soi).
 - Déclencheur `pioche` sur un pion (Adlmarad) : une fois par carte piochée par son joueur, pioche du tour et pioches des effets.
-- Règles des cases (options de règle, pas de brique) : `infectionFinDeTour` (dégâts des cases infectées à la fin du tour du joueur du pion, `degatsCasesInfectees` de `partie.ts`) et `effetCaseUnique` (`remplacerEffetsCase` d'`effets.ts`, appelé par `infecter`, `fleurir`, `cendrer`, `detruire_case` et l'attaque d'une case vide : la case perd ses autres effets ; les pièges ne sont pas touchés).
+- Règles des cases (options de règle, pas de brique) : `infectionFinDeTour` (dégâts des cases infectées à la fin du tour du joueur du pion, `degatsCasesInfectees` de `partie.ts`) et `effetCaseUnique` (`remplacerEffetsCase` d'`effets.ts`, appelé par `infecter`, `fleurir`, `cendrer`, `detruire_case` et l'attaque d'une case vide : la case perd ses autres effets ; une case détruite le reste et ne reçoit plus d'autre effet, `detruiteFixe` ; les pièges ne sont pas touchés).
 
 ## Cartes Récompense et quêtes
 

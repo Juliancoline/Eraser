@@ -265,8 +265,17 @@ describe('Un seul effet par case (demande de Julian du 19/12/2026)', () => {
     expect(effetsDe(e, c)).toEqual(['cendree']);
     e = surLaCase(e, 0, 'detruire_case', c);
     expect(effetsDe(e, c)).toEqual(['detruite']);
-    e = surLaCase(e, 0, 'fleurir', c);
-    expect(effetsDe(e, c)).toEqual(['fleurie']);
+  });
+
+  it("une case détruite le reste : on ne peut plus l'infecter, la fleurir ni la cendrer (réponse de Julian du 19/12/2026)", () => {
+    const e = positionVide('jeu');
+    e.casesDetruites = [{ ...c }];
+    e.casesInfectees = [{ x: 5, y: 2 }]; // une autre case, pour que l'effet ait une cible
+    for (const brique of ['fleurir', 'infecter', 'cendrer']) {
+      const s = appliquerEffets(e, 0, [{ brique, cases: { qui: 'choix', objet: 'case' } } as Brique]).etat;
+      if (s.decision) expect(s.decision.options.some((o) => 'case' in o && memeCase(c)(o.case))).toBe(false);
+      expect(effetsDe(s, c)).toEqual(['detruite']);
+    }
   });
 
   it("un piège, caché, ne retire pas l'effet de sa case et ne le perd pas", () => {
