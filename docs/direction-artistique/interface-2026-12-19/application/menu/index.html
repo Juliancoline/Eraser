@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERASER · Menu principal</title>
+<style>
+@import url(../../commun/polices.css);
+@font-face{font-family:'Barlow SC';src:url(../../commun/polices/barlow-semi-condensed-latin-600-normal.woff2) format('woff2');font-weight:600}
+@font-face{font-family:'Barlow SC';src:url(../../commun/polices/barlow-semi-condensed-latin-700-normal.woff2) format('woff2');font-weight:700}
+:root{--fumee:#0D0B0A;--papier:#FAF7EF;--creme:#EEE7DA;--mention:#6D645A;--or:#D3A96A;--sable:#F6D49B;--rose:#E89186;
+--or-metal:linear-gradient(115deg,#F7E2A4 0%,#A9802F 30%,#E6C27A 50%,#8C6620 72%,#F4DA98 100%)}
+*{box-sizing:border-box;margin:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d0b0a}
+/* L'écran est dessiné à 1600 × 900, puis mis à l'échelle de la fenêtre. */
+#ecran{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;color:var(--creme);font-family:'EB Garamond',serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+.moitie{position:absolute;top:0;bottom:0;width:62%;background-size:cover;background-position:center 25%}
+.vrai{left:0;clip-path:polygon(0 0,100% 0,70% 100%,0 100%)}
+.reflet{right:0;clip-path:polygon(0 0,61.3% 0,91.3% 100%,0 100%);transform:scaleX(-1);filter:grayscale(.85) brightness(.55) contrast(1.1)}
+.voile{position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,11,10,.45),rgba(13,11,10,0) 35%,rgba(13,11,10,0) 45%,rgba(13,11,10,.5) 75%,rgba(13,11,10,.8))}
+svg.couture{position:absolute;inset:0}
+.titre{position:absolute;left:84px;top:300px}
+h1{font-family:'IM Fell English SC',serif;font-weight:400;font-size:170px;line-height:.8;color:var(--papier);letter-spacing:2px;text-shadow:0 10px 50px #000}
+.sous{margin-top:22px;font-family:'Barlow SC';font-weight:700;letter-spacing:10px;font-size:22px;color:var(--sable);text-transform:uppercase;text-shadow:0 2px 10px #000;display:flex;align-items:center;gap:18px}
+.sous::before,.sous::after{content:'';flex:1;height:2px;background:var(--or-metal)}
+/* Menu : plaques d'encre hachurées, inclinées comme la couture, en escalier le long de sa diagonale. */
+.menu{position:absolute;left:1270px;top:300px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.menu a{position:relative;display:flex;align-items:center;gap:12px;width:232px;height:56px;padding-left:56px;cursor:pointer;text-decoration:none;
+  font-family:'Barlow SC';font-weight:700;text-transform:uppercase;letter-spacing:4px;font-size:21px;color:var(--creme);
+  transform:skewX(-18.3deg);background-color:rgba(25,24,23,.88);background-image:repeating-linear-gradient(135deg,transparent 0 7px,rgba(44,41,37,.9) 7px 8px);
+  border-left:2px solid rgba(211,169,106,.6);transition:color .15s,box-shadow .15s,border-color .15s}
+.menu a>*{transform:skewX(18.3deg)}
+.menu a::before{content:'';position:absolute;left:24px;top:50%;width:10px;height:10px;transform:translateY(-50%) skewX(18.3deg) rotate(45deg);border:1.5px solid var(--or)}
+.menu a:nth-child(2){margin-left:-22.5px}.menu a:nth-child(3){margin-left:-45px}.menu a:nth-child(4){margin-left:-67.5px}.menu a:nth-child(5){margin-left:-90px}
+.menu a.on,.menu a:hover{color:var(--sable);border-left:4px solid var(--or);box-shadow:inset 70px 0 60px -40px rgba(211,169,106,.28)}
+.menu a.on::before,.menu a:hover::before{background:var(--or-metal);border:0;width:12px;height:12px}
+.menu em{font-style:normal;font-size:13px;background:var(--rose);color:var(--fumee);border-radius:99px;padding:2px 9px;letter-spacing:1px}
+.bourse{position:absolute;top:40px;right:60px;display:flex;align-items:center;gap:12px;padding:8px 22px 8px 10px;background:rgba(13,11,10,.8);border:1px solid rgba(255,255,255,.12);border-radius:99px;font-family:'Barlow SC';font-weight:700;font-size:24px;color:var(--papier)}
+.bourse i{width:34px;height:34px;border-radius:50%;background:var(--or-metal);box-shadow:inset 0 0 0 3px rgba(0,0,0,.25),0 2px 6px #000}
+.bourse small{font-size:12px;letter-spacing:2px;color:var(--mention);text-transform:uppercase;margin-left:4px}
+.compte{position:absolute;bottom:40px;right:100px;font-family:'Barlow SC';font-weight:600;letter-spacing:2px;font-size:13px;color:var(--mention)}
+.nom{position:absolute;left:84px;bottom:56px;font-family:'Barlow SC';font-weight:700;letter-spacing:3px;font-size:13px;color:var(--sable);text-transform:uppercase;text-shadow:0 2px 8px #000}
+
+/* Options : le côté droit du menu se transforme en tiroir, sur le même Empereur (validé le 19/12/2026). */
+#ecran.options .menu,#ecran.options .bourse,#ecran.options .compte{visibility:hidden}
+#ecran.options .vrai{filter:none}
+
+.vrai,.titre{transition:filter .4s,opacity .4s}
+.hors,.tiroir{display:none}
+#ecran.options .hors{display:block;position:absolute;inset:0;background:transparent}
+#ecran.options .tiroir{display:block;position:absolute;inset:0;clip-path:polygon(62% 0,100% 0,100% 100%,43.375% 100%);background-color:#141311;animation:tiroir .45s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes tiroir{from{transform:translateX(18%);opacity:0}}
+#ecran.options.ferme .tiroir{animation:tiroir-ferme .3s cubic-bezier(.5,0,.8,.2) forwards}
+@keyframes tiroir-ferme{to{transform:translateX(18%);opacity:0}}
+.tiroir .cont{position:absolute;left:1030px;right:60px;top:60px}
+.tiroir .sur{font-family:'Barlow SC';font-weight:700;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--or)}
+.tiroir h2{font-family:'IM Fell English SC';font-weight:400;font-size:50px;line-height:1;color:var(--papier);margin-top:6px}
+.tiroir .sec{display:flex;align-items:center;gap:12px;margin:22px 0 4px;font-family:'Barlow SC';font-weight:700;font-size:13px;letter-spacing:3.5px;text-transform:uppercase;color:var(--or)}
+.tiroir .sec::after{content:'';flex:1;height:1px;background:rgba(211,169,106,.25)}
+.tiroir .opt{display:flex;align-items:center;justify-content:space-between;height:52px;border-bottom:1px solid rgba(255,255,255,.06);font-size:17px}
+.tiroir .opt.off{opacity:.4}.tiroir .opt em{font-size:14px;color:#8f8576;margin-left:6px}
+.tg{position:relative;width:58px;height:26px;transform:skewX(-18.3deg);border:1px solid rgba(238,231,218,.2);background:rgba(13,11,10,.6);cursor:pointer;padding:0}
+.tg::after{content:'';position:absolute;left:4px;top:4px;width:20px;height:16px;background:#5a534a;transition:left .2s}
+.tg[aria-pressed=true]{border-color:var(--or)}.tg[aria-pressed=true]::after{left:32px;background:var(--or)}
+.seg{display:flex}.seg button{font-family:'Barlow SC';font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase;padding:7px 11px;border:1px solid rgba(238,231,218,.15);margin-left:-1px;color:#a99f8e;background:none;transform:skewX(-18.3deg);cursor:pointer}
+.seg button[aria-pressed=true]{background:rgba(211,169,106,.12);color:var(--sable);border-color:var(--or);position:relative;z-index:1}
+.stp{display:flex;align-items:center;gap:14px;font-family:'Barlow SC';font-weight:700;font-size:18px}.stp button{width:30px;height:30px;border:1px solid rgba(211,169,106,.5);background:none;transform:rotate(45deg);cursor:pointer;color:var(--or);padding:0}.stp button span{display:block;transform:rotate(-45deg);font:700 16px 'Barlow SC'}
+.fermer{position:absolute;right:64px;top:64px;width:40px;height:40px;border:1px solid rgba(211,169,106,.5);background:none;transform:rotate(45deg);cursor:pointer}
+.fermer::before,.fermer::after{content:'';position:absolute;left:50%;top:50%;width:14px;height:2px;background:var(--or);transform:translate(-50%,-50%)}.fermer::after{transform:translate(-50%,-50%) rotate(90deg)}
+.tiroir .pied{position:absolute;left:790px;right:70px;bottom:40px;display:flex;justify-content:space-between;font-style:italic;font-size:15px;color:#8f8576}
+.tiroir .pied b{font-family:'Barlow SC';font-style:normal;font-weight:700;letter-spacing:2.5px;font-size:13px;color:var(--or);text-transform:uppercase}
+.ouverture{position:fixed;inset:0;z-index:50;overflow:hidden;background:#0d0b0a;cursor:pointer}
+.ouverture .suite{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ouverture .part{position:absolute;inset:0;will-change:transform}
+.ouverture .clip{position:absolute;inset:0}
+
+/* ------------------------------------------------ Jouer : le menu se resserre dans la première porte */
+#ecran .menu,#ecran .titre,#ecran .nom,#ecran .compte,#ecran .voile,#ecran .reflet{transition:opacity .25s}
+#ecran.jouer .menu,#ecran.jouer .titre,#ecran.jouer .nom,#ecran.jouer .compte{opacity:0;pointer-events:none}
+#ecran.jouer .voile{opacity:0}
+#ecran.jouer .reflet{opacity:0;transition:opacity .55s}
+#ecran.jouer .vrai,#ecran.jouer>svg.couture{visibility:hidden}
+.jo{position:absolute;inset:0;display:none}
+#ecran.jouer .jo{display:block}
+.porte{position:absolute;top:0;height:900px;overflow:hidden}
+.porte .im{position:absolute;inset:0;background-size:cover;background-position:center 25%;filter:grayscale(.9) brightness(.35);transition:filter .45s}
+.porte.on .im{filter:none}
+.porte::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 38%,rgba(13,11,10,.95) 80%);pointer-events:none}
+.jo.anim .porte{transition:left .85s cubic-bezier(.72,0,.22,1),width .85s cubic-bezier(.72,0,.22,1),clip-path .85s cubic-bezier(.72,0,.22,1),transform .85s cubic-bezier(.72,0,.22,1),opacity .6s}
+.jo.vite .porte{transition:left .45s cubic-bezier(.3,.7,.2,1),width .45s cubic-bezier(.3,.7,.2,1),clip-path .45s cubic-bezier(.3,.7,.2,1)}
+.sep{position:absolute;top:-20px;height:940px;width:3px;margin-left:-1.5px;transform:skewX(-18.3deg);background:linear-gradient(#F7E2A4,#A9802F 50%,#F4DA98);z-index:2;pointer-events:none}
+.jo.anim .sep{transition:left .85s cubic-bezier(.72,0,.22,1),transform .85s cubic-bezier(.72,0,.22,1),opacity .6s}
+.jo.vite .sep{transition:left .45s cubic-bezier(.3,.7,.2,1)}
+.ct{position:absolute;bottom:64px;z-index:2;transition:opacity .35s}
+.jo.cache .ct,.jo.cache .jh{opacity:0}
+.ct .n{font-family:'Barlow SC';font-weight:700;color:var(--or);letter-spacing:4px;font-size:14px}
+.ct h2{font-family:'IM Fell English SC';font-weight:400;font-size:32px;line-height:1.05;color:#d8d0c2;margin:8px 0 10px;transition:font-size .3s,color .3s}
+.porte.on .ct h2{font-size:42px;color:var(--papier)}
+.ct p{font-size:17px;line-height:1.45;color:#cfc6b6}
+.acts{display:flex;gap:14px;margin-top:22px;margin-left:12px;opacity:0;max-height:0;overflow:visible;transition:opacity .3s}
+.porte.on .acts{opacity:1;max-height:80px}
+.porte:not(.on) .acts{pointer-events:none}
+.bt{display:inline-flex;align-items:center;gap:11px;height:46px;padding:0 24px;transform:skew(-18.3deg);background:rgba(25,24,23,.92);border:2px solid var(--or);color:var(--sable);font-family:'Barlow SC';font-weight:700;font-size:14px;letter-spacing:3.5px;text-transform:uppercase;cursor:pointer;box-shadow:0 0 24px rgba(211,169,106,.18);white-space:nowrap}
+.bt>*{transform:skew(18.3deg)}
+.bt i{width:9px;height:9px;background:var(--or);transform:skew(18.3deg) rotate(45deg)}
+.bt:hover{background:#2a2622}
+.bt.leger{border:1px solid rgba(211,169,106,.35);color:#a99f8e;box-shadow:none;background:rgba(13,11,10,.6)}
+.bt.leger i{background:none;border:1px solid rgba(211,169,106,.6)}
+.bientot{align-self:center;font-family:'Barlow SC';font-weight:700;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:#6d645a}
+.jh{transition:opacity .35s,transform .45s}
+.jo.cache .jh.bas{transform:translateY(80px)}
+.jtitre{position:absolute;left:120px;top:38px;z-index:4;display:flex;align-items:baseline;gap:18px}
+.jtitre h1{font-family:'IM Fell English SC';font-weight:400;font-size:46px;color:var(--papier);text-shadow:0 4px 20px #000}
+.jtitre span{font-family:'Barlow SC';font-weight:700;text-transform:uppercase;letter-spacing:3px;font-size:13px;color:#a99f8e}
+.jretour{position:absolute;left:52px;top:46px;width:32px;height:32px;border:1px solid rgba(211,169,106,.6);background:rgba(13,11,10,.5);transform:rotate(45deg);cursor:pointer;z-index:5;padding:0}
+.jretour::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;border-left:2px solid var(--or);border-bottom:2px solid var(--or);transform:translate(-35%,-50%)}
+.jhaut{position:absolute;left:0;right:0;top:0;height:130px;background:linear-gradient(rgba(13,11,10,.8),transparent);z-index:3;pointer-events:none}
+.encours{position:absolute;left:0;right:0;bottom:0;height:74px;z-index:4;display:flex;align-items:center;gap:34px;padding:0 52px;white-space:nowrap;background:rgba(13,11,10,.94);border-top:1px solid rgba(211,169,106,.28)}
+.encours>.l{font-family:'Barlow SC';font-weight:700;text-transform:uppercase;letter-spacing:3px;font-size:12px;color:#8f8576}
+.ep{display:flex;align-items:center;gap:11px;font-size:15px}
+.ep .lo{width:9px;height:9px;transform:rotate(45deg);border:1.5px solid var(--or)}
+.ep b{font-family:'Barlow SC';letter-spacing:2px;font-size:13px;color:var(--sable);text-transform:uppercase}
+.ep em{color:#8f8576;font-style:italic}
+.ep .r{font-family:'Barlow SC';font-weight:700;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--or);cursor:pointer;margin-left:4px}.ep .r:hover{color:var(--sable)}
+#ecran.jouer .bourse{z-index:6}
+
+/* ------------------------------------------------ Règles : le côté sombre se resserre vers la droite */
+.rg{position:absolute;inset:0;display:none}
+#ecran.regles .rg{display:block}
+#ecran.regles .menu,#ecran.regles .titre,#ecran.regles .nom,#ecran.regles .compte,#ecran.regles .voile{opacity:0;pointer-events:none}
+#ecran.regles .reflet,#ecran.regles>svg.couture{visibility:hidden}
+#ecran .vrai{transition:filter .4s,opacity .55s}
+#ecran.regles .vrai{opacity:0}
+.rcote{position:absolute;top:0;height:900px;overflow:hidden}
+.rcote .im{position:absolute;top:0;height:900px;background-size:cover;background-position:center 25%;transform:scaleX(-1);filter:grayscale(.85) brightness(.55) contrast(1.1)}
+.rcote::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,15,13,.7),transparent 45%);pointer-events:none}
+.rg.anim .rcote,.rg.anim .rcote .im,.rg.anim .rsep{transition:all .85s cubic-bezier(.72,0,.22,1)}
+.rsep{position:absolute;top:-20px;height:940px;width:3px;margin-left:-1.5px;transform:skewX(-18.3deg);background:linear-gradient(#F7E2A4,#A9802F 50%,#F4DA98);z-index:2}
+.rg .rj{transition:opacity .4s,transform .5s}
+.rg.cache .rj{opacity:0}.rg.cache .rj.g{transform:translateX(-30px)}
+.rail{position:absolute;left:0;top:0;bottom:0;width:330px;padding:150px 0 0 56px;border-right:1px solid rgba(211,169,106,.14)}
+.rail h1{font-family:'IM Fell English SC';font-weight:400;font-size:38px;line-height:1.1;letter-spacing:0;text-shadow:none;color:var(--papier);margin-bottom:26px}
+.chp{display:flex;align-items:center;gap:16px;height:45px;font-size:18px;color:#a99f8e;cursor:pointer}
+.chp .n{width:36px;font-family:'IM Fell English SC';font-size:18px;color:#6d645a}
+.chp.fait{color:#cfc6b6}.chp.fait .n{color:var(--or)}
+.chp.on{color:var(--sable);position:relative}.chp.on .n{color:var(--sable)}
+.chp.on::before{content:'';position:absolute;left:-56px;width:3px;height:28px;background:var(--or)}
+.rech{position:absolute;left:56px;bottom:46px;width:230px;border-bottom:1px solid rgba(211,169,106,.3);padding:8px 0;font-style:italic;color:#8f8576;font-size:16px}
+.lec{position:absolute;left:410px;top:110px;width:600px}
+.lec .k{font-family:'Barlow SC';font-weight:700;letter-spacing:4px;font-size:13px;color:var(--or);text-transform:uppercase}
+.lec h2{font-family:'IM Fell English SC';font-weight:400;font-size:54px;line-height:1;color:var(--papier);margin:10px 0 8px}
+.lec .ch2{font-style:italic;color:#8f8576;font-size:19px;margin-bottom:26px}
+.lec p{font-size:18.5px;line-height:1.6;color:#ddd5c6;margin-bottom:15px}
+.lec b{color:var(--sable);font-weight:500}
+.lec h3{font-family:'Barlow SC';font-weight:700;letter-spacing:3px;font-size:14px;color:var(--or);text-transform:uppercase;margin:24px 0 10px}
+.enc{border-left:2px solid var(--or);padding:8px 0 8px 20px;font-style:italic;color:#bdb3a3;font-size:17px;margin:18px 0}
+.schema{position:absolute;right:76px;top:300px;display:grid;grid-template-columns:repeat(5,44px);gap:4px;padding:16px;background:rgba(13,11,10,.82);border:1px solid rgba(211,169,106,.3);z-index:3}
+.schema i{width:44px;height:44px;background:rgba(238,231,218,.06)}
+.schema i.v{background:rgba(178,180,142,.35)}.schema i.p{background:var(--or);border-radius:50%}.schema i.r{box-shadow:inset 0 0 0 2px #C9A196}
+.schema span{grid-column:1/-1;font-family:'Barlow SC';font-weight:700;font-size:11px;letter-spacing:2px;color:#8f8576;text-transform:uppercase;margin-top:6px}
+.rnav{position:absolute;left:410px;width:530px;bottom:40px;display:flex;justify-content:space-between;align-items:center;font-family:'Barlow SC';font-weight:700;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--or)}
+.rnav .pg{color:#8f8576;font-family:'IM Fell English SC';letter-spacing:1px;font-size:16px;text-transform:none}
+#rretour{left:52px}
+#ecran.regles .bourse{opacity:0}
+
+.enc-b{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:none;border:0;padding:0;cursor:pointer;font-family:'Barlow SC';font-weight:700;font-size:11.5px;letter-spacing:2.5px;text-transform:uppercase;color:#a99f8e}
+.enc-b i{width:7px;height:7px;transform:rotate(45deg);border:1.5px solid var(--or)}
+.enc-b:hover,.enc-b[aria-expanded=true]{color:var(--sable)}
+.enc-l{display:none;margin-top:10px;padding:6px 0;border-top:1px solid rgba(211,169,106,.22)}
+.enc-b[aria-expanded=true]+.enc-l{display:block}
+.enc-l div{display:flex;align-items:baseline;gap:10px;padding:5px 0;font-size:15px;white-space:nowrap}
+.enc-l b{font-family:'Barlow SC';letter-spacing:1.5px;font-size:12.5px;color:var(--sable);text-transform:uppercase}
+.enc-l em{color:#8f8576;font-style:italic;font-size:14px}
+.enc-l span{margin-left:auto;font-family:'Barlow SC';font-weight:700;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--or);cursor:pointer}
+.enc-l span:hover{color:var(--sable)}
+.porte:not(.on) .enc-l{display:none}
+
+/* ------------------------------------------------ Boutique : deux panneaux arrivent, un de chaque côté de la couture */
+.bq{position:absolute;inset:0;display:none;pointer-events:none}
+#ecran.boutique .bq{display:block}
+#ecran.boutique .menu,#ecran.boutique .titre,#ecran.boutique .nom,#ecran.boutique .compte{opacity:0;pointer-events:none}
+.bq-g,.bq-d{position:absolute;inset:0;pointer-events:auto;transition:transform .8s cubic-bezier(.72,0,.22,1)}
+.bq-g{clip-path:polygon(0 0,992px 0,694px 900px,0 900px);background:radial-gradient(ellipse at 35% 45%,#3a2c1b,#120f0c 70%)}
+.bq-d{clip-path:polygon(992px 0,1600px 0,1600px 900px,694px 900px);background:#0f0e0c}
+.bq.cache .bq-g{transform:translateX(-1000px)}.bq.cache .bq-d{transform:translateX(920px)}
+#ecran.boutique>svg.couture{z-index:3}
+.bq .jretour{pointer-events:auto}
+.bq-tete{position:absolute;left:130px;top:34px}.bq-tete h1{font-family:'IM Fell English SC';font-weight:400;font-size:46px;color:var(--papier);text-shadow:none;letter-spacing:0;line-height:1.2}
+.eventail{position:absolute;left:150px;top:210px;width:520px;height:360px}
+.eventail>div{position:absolute;left:180px;top:20px;transform-origin:50% 120%}
+.ouv{position:absolute;left:110px;top:640px;width:560px}
+.ouv .k{font-family:'Barlow SC';font-weight:700;letter-spacing:3px;font-size:13px;text-transform:uppercase;color:var(--or)}
+.ouv h2{font-family:'IM Fell English SC';font-weight:400;font-size:40px;color:var(--papier);line-height:1;margin-top:6px}
+.ouv p{color:#cfc6b6;font-size:17px;margin:8px 0 22px;max-width:430px}
+.bq-liste{position:absolute;left:1020px;top:150px;display:flex;flex-direction:column;gap:14px}
+.bq-liste a{position:relative;display:flex;align-items:center;gap:18px;width:500px;height:118px;padding:0 26px 0 30px;transform:skewX(-18.3deg);background-color:rgba(25,24,23,.92);background-image:repeating-linear-gradient(135deg,transparent 0 7px,rgba(44,41,37,.9) 7px 8px);border-left:2px solid rgba(211,169,106,.6);cursor:pointer}
+.bq-liste a>*{transform:skewX(18.3deg)}
+.bq-liste a:nth-child(2){margin-left:-38px}.bq-liste a:nth-child(3){margin-left:-76px}.bq-liste a:nth-child(4){margin-left:-114px}
+.bq-liste a:hover{border-left:4px solid var(--or);box-shadow:inset 110px 0 80px -50px rgba(211,169,106,.25)}
+.bq-liste .t b{display:block;font-family:'Barlow SC';font-weight:700;font-size:17px;letter-spacing:3.5px;text-transform:uppercase;color:var(--creme)}
+.bq-liste a:hover .t b{color:var(--sable)}
+.bq-liste .t span{font-size:14.5px;color:#8f8576;font-style:italic;display:block;line-height:1.3;margin-top:3px}
+.bq-liste .t em{font-style:normal;font-family:'Barlow SC';font-weight:600;font-size:12px;letter-spacing:1.5px;color:#a99f8e}
+.bq-liste .p{margin-left:auto;display:flex;align-items:center;gap:8px;font-family:'Barlow SC';font-weight:700;font-size:22px;color:var(--papier)}
+.bq-liste .p i{width:20px;height:20px;border-radius:50%;background:var(--or-metal)}
+.bq-liste a.non{cursor:default}.bq-liste a.non .p{opacity:.4}
+.gains{position:absolute;right:56px;bottom:40px;font-size:15px;color:#8f8576;text-align:right;font-style:italic}
+.gains b{font-family:'Barlow SC';font-style:normal;color:var(--sable)}
+.pq{position:relative;width:var(--w,150px);aspect-ratio:3/4.3;flex:none;font-size:calc(var(--w,150px)/150*10px);filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
+.pq .corps{position:absolute;inset:4% 0;background:linear-gradient(160deg,var(--c1),var(--c2));clip-path:polygon(0 3%,5% 0,10% 3%,15% 0,20% 3%,25% 0,30% 3%,35% 0,40% 3%,45% 0,50% 3%,55% 0,60% 3%,65% 0,70% 3%,75% 0,80% 3%,85% 0,90% 3%,95% 0,100% 3%,100% 97%,95% 100%,90% 97%,85% 100%,80% 97%,75% 100%,70% 97%,65% 100%,60% 97%,55% 100%,50% 97%,45% 100%,40% 97%,35% 100%,30% 97%,25% 100%,20% 97%,15% 100%,10% 97%,5% 100%,0 97%)}
+.pq .corps::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 7px,rgba(44,41,37,.9) 7px 8px);opacity:.5}
+.pq .med{position:absolute;left:50%;top:22%;width:42%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(#2a2622,#141210);box-shadow:0 0 0 .25em var(--bord),0 0 0 .45em rgba(0,0,0,.4);display:grid;place-items:center;font-family:'IM Fell English SC';font-size:1.25em;color:var(--sable)}
+.pq .bande{position:absolute;left:0;right:0;top:60%;height:13%;background:var(--bande);display:grid;place-items:center;font:700 .85em 'Barlow SC';letter-spacing:.2em;text-transform:uppercase;color:#1a1714}
+.pq .er{position:absolute;left:0;right:0;bottom:12%;text-align:center;font:700 .75em 'Barlow SC';letter-spacing:.4em;color:rgba(246,212,155,.75)}
+.pq{--bord:var(--or);--bande:#e9dfcc;--c1:#3a332b;--c2:#16130f}
+.pq.kt{--c1:#5b3f82;--c2:#1c1229}.pq.he{--c1:#8e2630;--c2:#2b0b0e}.pq.fi{--c1:#4f7232;--c2:#16230e}.pq.re{--c1:#246a6f;--c2:#0a2224}
+.pq.argent{--bande:linear-gradient(115deg,#f2f2ef,#9a9a96 30%,#e1e1dc 50%,#7d7d79 72%,#f0f0ec)}
+.pq.ordor{--bande:var(--or-metal)}
+.pq.tiny .er,.pq.tiny .bande{display:none}.pq.tiny .med{top:30%;width:55%}
+.bq .bt-grand{height:54px;padding:0 40px;font-size:15px}
+@keyframes zj-fondu{from{opacity:0}}
+@keyframes zj-efface{to{opacity:0}}
+.zj-retour{position:absolute;left:calc(52 * var(--p));top:calc(46 * var(--p));width:calc(32 * var(--p));height:calc(32 * var(--p));border:1px solid rgba(211,169,106,.6);background:rgba(13,11,10,.5);transform:rotate(45deg);cursor:pointer;z-index:6;padding:0}
+.zj-retour::after{content:'';position:absolute;left:50%;top:50%;width:calc(8 * var(--p));height:calc(8 * var(--p));border-left:2px solid var(--or);border-bottom:2px solid var(--or);transform:translate(-35%,-50%)}
+.zj-retour:hover{background:#2a2622}
+.zj-bt{display:inline-flex;align-items:center;gap:calc(11 * var(--p));height:calc(46 * var(--p));padding:0 calc(24 * var(--p));transform:skew(-18.3deg);background:rgba(25,24,23,.92);border:2px solid var(--or);color:var(--sable);font-family:var(--police-libelle);font-weight:700;font-size:calc(14 * var(--p));letter-spacing:calc(3.5 * var(--p));text-transform:uppercase;cursor:pointer;box-shadow:0 0 calc(24 * var(--p)) rgba(211,169,106,.18);white-space:nowrap}
+.zj-bt>*{transform:skew(18.3deg)}
+.zj-bt i{width:calc(9 * var(--p));height:calc(9 * var(--p));background:var(--or);transform:skew(18.3deg) rotate(45deg)}
+.zj-bt:hover{background:#2a2622}
+.zj-bt[disabled]{opacity:.5;cursor:default}
+.zj-bt.leger{border:1px solid rgba(211,169,106,.35);color:#a99f8e;box-shadow:none;background:rgba(13,11,10,.6)}
+.zj-bt.leger i{background:none;border:1px solid rgba(211,169,106,.6)}
+.zj-retour{animation:zj-fondu .4s .5s backwards}
+.zj-retour{animation:zj-efface .2s forwards}
+.zj-retour{animation:zj-efface .2s forwards}
+.zj-bt{margin-bottom:2px}
+.zj-retour{z-index:7}
+.zj-retour{animation:zj-fondu .4s .45s backwards}
+.zx{position:absolute;inset:0;z-index:5;text-transform:none;letter-spacing:0;font-family:var(--police-texte);font-weight:400;color:#e8e1d3}
+.zx-pan{position:absolute;top:0;height:100%;left:calc(540 * var(--p));width:calc(520 * var(--p));transform:skewX(-18.3deg);overflow:hidden;z-index:4;border-left:calc(3 * var(--p)) solid var(--or);border-right:calc(3 * var(--p)) solid var(--or);box-shadow:calc(-30 * var(--p)) 0 calc(40 * var(--p)) rgba(0,0,0,.65);animation:zx-pan .7s cubic-bezier(.6,0,.2,1) backwards}
+.zx-direct .zx-pan{animation:zj-fondu .4s backwards}
+@keyframes zx-pan{from{left:calc(var(--g0) * var(--p));width:calc((var(--d0) - var(--g0)) * var(--p));border-color:transparent;box-shadow:none}}
+.zm-ferme .zx-pan{animation:zx-pan-sortie .6s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes zx-pan-sortie{to{left:calc(var(--g1) * var(--p));width:calc((var(--d1) - var(--g1)) * var(--p));border-color:transparent;box-shadow:none}}
+.zx-im{position:absolute;top:0;bottom:0;left:calc(-320 * var(--p));right:calc(-320 * var(--p));transform:skewX(18.3deg);background-size:cover;background-position:50% 22%}
+.zx-pan::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(13,11,10,.92) 90%);animation:zj-fondu .5s .4s backwards}
+.zx-cap{position:absolute;left:calc(560 * var(--p));bottom:calc(80 * var(--p));z-index:5;width:calc(300 * var(--p))}
+.zx-cap span{font-family:var(--police-libelle);font-weight:700;color:var(--or);letter-spacing:calc(4 * var(--p));font-size:calc(13 * var(--p))}
+.zx-cap p{margin:calc(4 * var(--p)) 0 0;font-style:italic;font-size:calc(17 * var(--p));color:#cfc6b6}
+.zx-fil{position:absolute;left:calc(1120 * var(--p));top:0;width:1px;height:100%;background:linear-gradient(transparent 10%,rgba(211,169,106,.35) 20%,rgba(211,169,106,.35) 85%,transparent);transform:skewX(-18.3deg);z-index:3}
+.zx-h1{position:absolute;left:calc(120 * var(--p));top:calc(30 * var(--p));margin:0;z-index:6;font-family:var(--police-titre);font-weight:400;font-size:calc(46 * var(--p));color:#faf7ef;text-transform:none;white-space:nowrap;text-shadow:0 calc(4 * var(--p)) calc(20 * var(--p)) #000}
+.zx-gk,.zx-gk2,.zx-lab{font-family:var(--police-libelle);font-weight:700;font-size:calc(13 * var(--p));letter-spacing:calc(3.5 * var(--p));text-transform:uppercase;color:var(--or);margin:0}
+.zx-gk{position:absolute;left:calc(74 * var(--p));top:calc(150 * var(--p));z-index:2;display:flex;gap:calc(18 * var(--p));align-items:baseline}
+.zx-gk2{margin:calc(30 * var(--p)) 0 calc(6 * var(--p)) calc(14 * var(--p))}
+.zx-g{position:absolute;left:calc(60 * var(--p));top:calc(186 * var(--p));bottom:0;width:calc(760 * var(--p));overflow-y:auto;scrollbar-width:none;z-index:1;-webkit-mask:linear-gradient(transparent,#000 calc(18 * var(--p)),#000 84%,transparent);mask:linear-gradient(transparent,#000 calc(18 * var(--p)),#000 84%,transparent)}
+.zx-g::-webkit-scrollbar{display:none}
+.zx-in{padding:calc(10 * var(--p)) 0 calc(200 * var(--p))}
+.zx-row{display:flex;align-items:center;gap:calc(14 * var(--p));width:100%;height:calc(62 * var(--p));padding:0 calc(14 * var(--p));border:0;border-bottom:1px solid rgba(255,255,255,.05);border-left:calc(3 * var(--p)) solid transparent;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.zx-row:hover{background:linear-gradient(90deg,rgba(211,169,106,.08),transparent 60%)}
+.zx-row.on{background:linear-gradient(90deg,rgba(211,169,106,.16),rgba(211,169,106,.04) 60%);border-left-color:var(--or)}
+.zx-row.off{opacity:.45;cursor:default}
+.zx-n{line-height:1.15;white-space:nowrap;display:block}
+.zx-n b{display:block;font-weight:400;font-size:calc(17 * var(--p));color:#e8e1d3}.zx-row.on .zx-n b{color:var(--sable)}
+.zx-n span{font-size:calc(13 * var(--p));color:#8f8576;font-style:italic}
+.zx-n em{font-style:normal;font-family:var(--police-libelle);font-weight:700;font-size:calc(10 * var(--p));letter-spacing:calc(2 * var(--p));color:#857b6c;text-transform:uppercase;margin-left:calc(8 * var(--p))}
+.zx-jt{width:calc(42 * var(--p));height:calc(42 * var(--p));border-radius:50%;flex:none;background:#24211e center 22%/cover;box-shadow:0 0 0 calc(2 * var(--p)) var(--or),0 0 0 calc(4 * var(--p)) #0d0b0a}
+.zx-jt.gris{filter:grayscale(.5) brightness(.8);box-shadow:0 0 0 1px rgba(211,169,106,.35),0 0 0 calc(4 * var(--p)) #0d0b0a}
+.zx-pt{cursor:default}.zx-ls{width:calc(9 * var(--p));height:calc(9 * var(--p));transform:rotate(45deg);border:1.5px solid var(--or);flex:none;margin:0 calc(8 * var(--p))}
+.zx-lien{background:none;border:0;padding:0;cursor:pointer;font-family:var(--police-libelle);font-weight:700;font-size:calc(12 * var(--p));letter-spacing:calc(2.5 * var(--p));text-transform:uppercase;color:var(--or);margin-left:calc(18 * var(--p))}
+.zx-lien:hover{color:var(--sable)}.zx-lien.x{color:#6d645a;margin-left:calc(12 * var(--p))}.zx-lien.x:hover{color:#E89186}
+.zx-vide{font-style:italic;color:#8f8576;font-size:calc(15 * var(--p));margin:calc(6 * var(--p)) calc(14 * var(--p))}
+.zx-reg{display:flex;align-items:center;gap:calc(18 * var(--p));height:calc(52 * var(--p));padding:0 calc(14 * var(--p));border-bottom:1px solid rgba(255,255,255,.05);font-size:calc(16 * var(--p))}
+.zx-reg>span:first-child{width:calc(150 * var(--p))}
+.zx-reg .zx-seg{margin:0}.zx-reg .zx-seg button{flex:none;padding:calc(7 * var(--p)) calc(12 * var(--p));font-size:calc(11 * var(--p))}
+.zx-tg{width:calc(50 * var(--p));height:calc(22 * var(--p));transform:skewX(-18.3deg);border:1px solid rgba(238,231,218,.2);background:none;position:relative;cursor:pointer;padding:0}
+.zx-tg::after{content:'';position:absolute;left:calc(4 * var(--p));top:calc(3 * var(--p));width:calc(17 * var(--p));height:calc(14 * var(--p));background:#5a534a;transition:left .2s,background .2s}
+.zx-tg.on{border-color:var(--or)}.zx-tg.on::after{left:calc(27 * var(--p));background:var(--or)}
+.zx-d{position:absolute;inset:0;z-index:3;pointer-events:none}
+.zx-s{position:absolute;right:calc(60 * var(--p));pointer-events:auto}
+.zx-lab{display:flex;align-items:center;gap:calc(12 * var(--p));margin-left:calc(-36 * var(--p))}
+.zx-lab i{width:calc(9 * var(--p));height:calc(9 * var(--p));transform:rotate(45deg);background:#0d0b0a;border:1.5px solid var(--or);flex:none}
+.zx-lab.p i{background:var(--or)}
+.zx-lab::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(211,169,106,.3),transparent)}
+.zx-titre{font-family:var(--police-titre);color:#faf7ef;font-size:calc(38 * var(--p));line-height:1.02;margin:calc(10 * var(--p)) 0 calc(4 * var(--p))}
+.zx-sous{font-style:italic;color:#9a907f;font-size:calc(16 * var(--p));margin:calc(8 * var(--p)) 0 0}
+.zx-sous b{font-style:normal;color:var(--sable);font-family:var(--police-libelle)}
+.zx-contre{font-family:var(--police-texte);font-size:calc(20 * var(--p));color:var(--or)}
+.zx-act{display:flex;align-items:center;justify-content:space-between;width:100%;height:calc(60 * var(--p));padding:0 calc(26 * var(--p)) 0 calc(30 * var(--p));transform:skewX(-18.3deg);border:1.5px solid var(--or);background:linear-gradient(90deg,rgba(211,169,106,.16),rgba(211,169,106,.04));margin-top:calc(22 * var(--p));font-family:var(--police-libelle);font-weight:700;font-size:calc(17 * var(--p));letter-spacing:calc(4 * var(--p));text-transform:uppercase;color:var(--sable);cursor:pointer;transition:background .2s}
+.zx-act>*{transform:skewX(18.3deg)}
+.zx-act:hover{background:linear-gradient(90deg,rgba(211,169,106,.28),rgba(211,169,106,.08))}
+.zx-act[disabled]{opacity:.45;cursor:default}
+.zx-act b{font-weight:700;display:flex;align-items:center;gap:calc(14 * var(--p))}.zx-act b::before{content:'';width:calc(9 * var(--p));height:calc(9 * var(--p));background:var(--or);transform:rotate(45deg)}
+.zx-act u{text-decoration:none;font-family:var(--police-texte);font-size:calc(26 * var(--p));letter-spacing:0;color:var(--or);line-height:1}
+.zx-act.l{border:1px solid rgba(211,169,106,.32);background:none;color:#b3a894;height:calc(52 * var(--p));font-size:calc(15 * var(--p))}.zx-act.l b::before{background:none;border:1px solid var(--or)}
+.zx-act.l:hover{background:rgba(211,169,106,.08)}
+.zx-meta{display:flex;gap:calc(26 * var(--p));margin:calc(14 * var(--p)) 0 0;font-family:var(--police-libelle);font-weight:700;font-size:calc(11 * var(--p));letter-spacing:calc(2.5 * var(--p));text-transform:uppercase;color:#857b6c}.zx-meta b{color:var(--sable);margin-right:calc(6 * var(--p))}
+.zx-err{color:#E89186;font-size:calc(15 * var(--p));margin:calc(10 * var(--p)) 0 0}
+.zx-seg{display:flex;margin-top:calc(12 * var(--p))}
+.zx-seg button{flex:1;text-align:center;font-family:var(--police-libelle);font-weight:700;font-size:calc(13 * var(--p));letter-spacing:calc(2.5 * var(--p));text-transform:uppercase;padding:calc(11 * var(--p)) calc(10 * var(--p));border:1px solid rgba(238,231,218,.14);margin-left:-1px;color:#a99f8e;transform:skewX(-18.3deg);background:none;cursor:pointer}
+.zx-seg button em{display:inline-block;transform:skewX(18.3deg);font-style:normal}
+.zx-seg button.on{background:rgba(211,169,106,.13);color:var(--sable);border-color:var(--or);position:relative;z-index:1}
+.zx-seg button[disabled]:not(.on){opacity:.4;cursor:default}.zx-seg button[disabled].on{cursor:default}
+.zx-son{display:flex;align-items:center;gap:calc(16 * var(--p));margin-top:calc(10 * var(--p))}.zx-son .zx-jt{width:calc(54 * var(--p));height:calc(54 * var(--p))}.zx-son .zx-titre{margin:0}.zx-son .zx-lien{margin:0;font-size:calc(11 * var(--p))}
+.zx-code{display:flex;gap:calc(8 * var(--p));margin-top:calc(14 * var(--p))}
+.zx-code .rejoindre-boite{display:block;width:calc(44 * var(--p));height:calc(52 * var(--p));transform:skewX(-18.3deg);border-bottom:calc(2 * var(--p)) solid rgba(211,169,106,.5);background:rgba(255,255,255,.03)}
+.zx-code .rejoindre-case{width:100%;height:100%;transform:skewX(18.3deg);background:none;border:0;outline:0;text-align:center;font-family:var(--police-libelle);font-weight:700;font-size:calc(24 * var(--p));color:#faf7ef;text-transform:uppercase;padding:0}
+.zx-code .rejoindre-boite:focus-within{border-bottom-color:var(--or);background:rgba(211,169,106,.08)}
+.zx-fic{display:inline-block;margin:calc(16 * var(--p)) 0 0}
+.zx-sablier{display:block;width:calc(16 * var(--p));height:calc(16 * var(--p));margin-top:calc(20 * var(--p));transform:rotate(45deg);border:calc(2 * var(--p)) solid var(--or);animation:zx-tourne 1.6s linear infinite}
+@keyframes zx-tourne{to{transform:rotate(405deg)}}
+.zx-enc summary{display:inline-flex;align-items:center;gap:calc(10 * var(--p));list-style:none;cursor:pointer;font-family:var(--police-libelle);font-weight:700;font-size:calc(11.5 * var(--p));letter-spacing:calc(2.5 * var(--p));text-transform:uppercase;color:#a99f8e;padding:calc(8 * var(--p)) calc(14 * var(--p));border:1px solid rgba(255,255,255,.1);border-radius:99px}
+.zx-enc summary::-webkit-details-marker{display:none}
+.zx-enc summary i{width:calc(7 * var(--p));height:calc(7 * var(--p));border-radius:50%;background:var(--or);box-shadow:0 0 calc(8 * var(--p)) var(--or)}
+.zx-enc summary:hover,.zx-enc[open] summary{color:var(--sable);border-color:rgba(211,169,106,.4)}
+.zx-enc-l{margin-top:calc(10 * var(--p));padding:calc(8 * var(--p)) calc(14 * var(--p));background:rgba(13,11,10,.85);border:1px solid rgba(211,169,106,.2)}
+.zx-enc-l div{display:flex;align-items:baseline;gap:calc(10 * var(--p));padding:calc(5 * var(--p)) 0;white-space:nowrap}
+.zx-enc-l b{font-family:var(--police-libelle);letter-spacing:calc(1.5 * var(--p));font-size:calc(12.5 * var(--p));color:var(--sable);text-transform:uppercase}
+.zx-enc-l em{color:#8f8576;font-size:calc(14 * var(--p))}
+.zx-enc-l button{margin-left:auto;background:none;border:0;padding:0;cursor:pointer;font-family:var(--police-libelle);font-weight:700;font-size:calc(11 * var(--p));letter-spacing:calc(2.5 * var(--p));text-transform:uppercase;color:var(--or)}
+.zx .zj-retour{z-index:7}
+.zx-h1,.zx-gk,.zx-g,.zx-d,.zx-cap,.zx-fil,.zx .zj-retour{animation:zj-fondu .4s .45s backwards}
+.zm-ferme .zx-h1,.zm-ferme .zx-gk,.zm-ferme .zx-g,.zm-ferme .zx-d,.zm-ferme .zx-cap,.zm-ferme .zx-fil,.zm-ferme .zx .zj-retour,.zm-ferme .zx-pan::after{animation:zj-efface .2s forwards}
+
+
+.zc{position:absolute;inset:0;z-index:5;background:#141311;text-transform:none;letter-spacing:0;font-family:var(--police-texte);font-weight:400;animation:zc-in .5s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes zc-in{from{transform:translateX(18%);opacity:0}}
+
+.zm-ferme .zc{animation:zc-out .34s cubic-bezier(.5,0,.8,.2) forwards}
+@keyframes zc-out{to{transform:translateX(18%);opacity:0}}
+
+.zc-fond{position:absolute;left:0;top:0;width:calc(820 * var(--p));height:100%;background-size:cover;background-position:center 25%;filter:grayscale(.85) brightness(.3);-webkit-mask-image:linear-gradient(90deg,#000 35%,transparent);mask-image:linear-gradient(90deg,#000 35%,transparent)}
+
+.zc-titre{position:absolute;left:calc(118 * var(--p));top:calc(30 * var(--p))}
+
+.zc-titre h1{margin:0;font-family:var(--police-titre);font-weight:400;font-size:calc(46 * var(--p));line-height:1.3;color:#faf7ef;text-shadow:none;letter-spacing:0}
+
+.zc-g{position:absolute;left:calc(110 * var(--p));top:calc(190 * var(--p))}
+
+.zc-sceau{width:calc(130 * var(--p));height:calc(130 * var(--p));margin-left:calc(25 * var(--p));transform:rotate(45deg);border:2px solid var(--or);display:grid;place-items:center;background:#141311;box-shadow:0 0 calc(40 * var(--p)) rgba(211,169,106,.2)}
+
+.zc-sceau span{transform:rotate(-45deg);font-family:var(--police-titre);font-size:calc(64 * var(--p));color:var(--sable)}
+
+.zc-g h2{margin:calc(58 * var(--p)) 0 calc(8 * var(--p));font-family:var(--police-titre);font-weight:400;font-size:calc(84 * var(--p));line-height:1;color:#faf7ef}
+
+.zc-it{margin:0;font-style:italic;color:#8f8576;font-size:calc(18 * var(--p))}
+
+.zc-stats{display:flex;margin-top:calc(50 * var(--p))}
+
+.zc-stats div{width:calc(130 * var(--p));padding-left:calc(18 * var(--p));border-left:1px solid rgba(211,169,106,.3)}
+
+.zc-stats b{display:block;font-family:var(--police-libelle);font-weight:700;font-size:calc(44 * var(--p));color:#faf7ef;line-height:1}
+
+.zc-stats .v b{color:var(--sable)}
+
+.zc-stats span{font-family:var(--police-libelle);font-weight:700;font-size:calc(11 * var(--p));letter-spacing:calc(2.5 * var(--p));color:#8f8576;text-transform:uppercase}
+
+.zc-d{position:absolute;left:calc(880 * var(--p));right:calc(70 * var(--p));top:calc(140 * var(--p));font-family:var(--police-texte,'EB Garamond',serif);color:var(--creme)}
+
+.zc-d .compte-message{margin:0;min-height:0;font-size:calc(15 * var(--p))}
+
+.zc-d .compte-message:empty{display:none}
+
+.zc-sec{display:flex;align-items:center;gap:calc(12 * var(--p));margin:calc(22 * var(--p)) 0 calc(4 * var(--p));font-family:var(--police-libelle);font-weight:700;font-size:calc(13 * var(--p));letter-spacing:calc(3.5 * var(--p));text-transform:uppercase;color:var(--or)}
+
+.zc-sec::after{content:'';flex:1;height:1px;background:rgba(211,169,106,.25)}
+
+.zc-fiche{margin:0}
+
+.zc-fiche div{display:flex;align-items:center;min-height:calc(52 * var(--p));border-bottom:1px solid rgba(255,255,255,.06);font-size:calc(17 * var(--p))}
+
+.zc-fiche dt{width:calc(160 * var(--p));font-family:var(--police-libelle);font-weight:700;font-size:calc(12 * var(--p));letter-spacing:calc(2.5 * var(--p));text-transform:uppercase;color:#8f8576}
+
+.zc-fiche dd{margin:0;line-height:1.15}
+.zc-fiche dd span{display:block;font-size:calc(13 * var(--p));color:#8f8576;font-style:italic}
+
+.zc-form{display:block;margin:0;padding:0;background:none;border:0;box-shadow:none}
+
+.zc-deux,.zc-ligne{display:flex;gap:calc(26 * var(--p));align-items:flex-end;margin-bottom:calc(14 * var(--p))}
+
+.zc-deux .compte-champ,.zc-ligne .compte-champ{flex:1;display:flex;flex-direction:column;gap:2px;margin:0}
+
+.zc .compte-champ .sur-titre{font-family:var(--police-libelle);font-weight:700;font-size:calc(11 * var(--p));letter-spacing:calc(2.5 * var(--p));text-transform:uppercase;color:#8f8576}
+
+.zc .compte-saisie{width:100%;height:calc(42 * var(--p));padding:0 0 calc(4 * var(--p));background:none;border:0;border-bottom:1px solid rgba(238,231,218,.22);border-radius:0;color:var(--papier);font-size:calc(18 * var(--p));font-family:inherit;box-shadow:none;outline:none}
+
+.zc .compte-saisie:focus{border-bottom-color:var(--or)}
+
+.zc .compte-champ .meta{font-size:calc(13 * var(--p));font-style:italic;color:#6d645a}
+
+.zc-ligne .zj-bt{margin-bottom:2px}
+
+.zc-pied{display:flex;gap:calc(30 * var(--p));align-items:flex-start;margin-top:calc(34 * var(--p))}
+
+.zc-sup{flex:1}
+
+.zc-sup summary{list-style:none;cursor:pointer;margin-top:calc(15 * var(--p));font-family:var(--police-libelle);font-weight:700;font-size:calc(12 * var(--p));letter-spacing:calc(2.5 * var(--p));text-transform:uppercase;color:#E89186}
+
+.zc-sup summary::-webkit-details-marker{display:none}
+
+.zc-sup p{font-size:calc(14 * var(--p));font-style:italic;color:#8f8576;margin:calc(10 * var(--p)) 0}
+
+.zc-danger{border-color:#E89186!important;color:#E89186!important}
+.zc-danger i{background:#E89186!important}
+
+.zc .zj-retour,.zc-titre,.zc-g,.zc-d{animation:zj-fondu .4s .3s backwards}
+
+
+.zc h1,.zc h2{text-transform:none;font-weight:400}
+.zc-g h2,.zc-titre h1{font-family:var(--police-titre)}
+.zc dd,.zc p,.zc .zc-it{text-transform:none}
+
+.zx-hasard,.zx-jt.hasard{display:grid;place-items:center;font-family:var(--police-titre);color:var(--or);font-size:24px;background:radial-gradient(circle at 50% 40%,#24211e,#0d0b0a 70%)}
+#ecran{--p:1px;--police-titre:'IM Fell English SC',serif;--police-texte:'EB Garamond',serif;--police-libelle:'Barlow SC'}
+#tbw,#cpw{position:absolute;inset:0;z-index:5;pointer-events:none}#tbw>*,#cpw>*{pointer-events:auto}
+#tbw.cache,#cpw.cache{display:none}
+#tbw .zx{background:#141311}
+#ecran.table .jo{visibility:hidden}
+#ecran.table .bourse,#ecran.mcpt .bourse{z-index:7}
+.zx h1,.zc h1,.zc h2{letter-spacing:0;text-shadow:none}
+.zx-h1{text-shadow:0 4px 20px #000}
+.compte-champ{display:flex;flex-direction:column;gap:.4rem}
+.zm-cpt{position:absolute;top:48px;right:68px;width:36px;height:36px;transform:rotate(45deg);border:1.5px solid var(--or);background:rgba(13,11,10,.8);display:grid;place-items:center;padding:0;cursor:pointer;z-index:8;transition:background .2s,box-shadow .2s,opacity .25s}
+.zm-cpt span{transform:rotate(-45deg);font-family:'IM Fell English SC',serif;font-size:19px;color:var(--sable);line-height:1}
+.zm-cpt:hover{background:#2a2622;box-shadow:0 0 16px rgba(211,169,106,.35)}
+#ecran .bourse{right:124px}
+#ecran.options .zm-cpt,#ecran.mcpt .zm-cpt,#ecran.boutique .zm-cpt{opacity:0;pointer-events:none}
+.porte.zx-pars{transition:opacity .28s!important;opacity:0!important}
+/* Tables, 19/12/2026 au soir : l'image glisse et s'élargit (rideaux et image en translation seule), puis les côtés apparaissent ; au retour, l'inverse. */
+.zx-pan{animation:zx-cache-ouv .7s backwards}
+.zx-direct .zx-pan{animation:zj-fondu .4s backwards}
+@keyframes zx-cache-ouv{0%,99.9%{opacity:0}}
+.zm-ferme .zx-pan{animation:zx-cache-fin .01s .24s forwards}
+@keyframes zx-cache-fin{to{opacity:0}}
+.zx-anim{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden;opacity:0;animation:zx-anim-ouv .7s}
+@keyframes zx-anim-ouv{0%,99.9%{opacity:1}100%{opacity:0}}
+.zx-direct .zx-anim{display:none}
+.zm-ferme .zx-anim{animation:zx-vis .01s .24s forwards}
+@keyframes zx-vis{to{opacity:1}}
+.zx-anim>*{position:absolute;top:0;height:100%;will-change:transform}
+.zx-ai{left:calc(125 * var(--p));width:calc(1350 * var(--p));background-size:cover;background-position:50% 25%;animation:zx-ai-ouv .7s cubic-bezier(.65,0,.25,1) backwards}
+@keyframes zx-ai-ouv{from{transform:translateX(calc(var(--c0) * var(--p)))}}
+.zx-ag{left:0;width:100%;background:linear-gradient(transparent 50%,rgba(13,11,10,.92) 90%);animation:zj-fondu .7s cubic-bezier(.65,0,.25,1) backwards}
+.zx-cg,.zx-cd{width:calc(3000 * var(--p));background:#141311}
+.zx-cg{left:calc(-2460 * var(--p));border-right:calc(3 * var(--p)) solid var(--or);transform:skewX(-18.3deg);animation:zx-cg-ouv .7s cubic-bezier(.65,0,.25,1) backwards}
+.zx-cd{left:calc(1057 * var(--p));border-left:calc(3 * var(--p)) solid var(--or);transform:skewX(-18.3deg);animation:zx-cd-ouv .7s cubic-bezier(.65,0,.25,1) backwards}
+@keyframes zx-cg-ouv{from{transform:translateX(calc(var(--g0) * var(--p))) skewX(-18.3deg)}}
+@keyframes zx-cd-ouv{from{transform:translateX(calc(var(--d0) * var(--p))) skewX(-18.3deg)}}
+.zm-ferme .zx-ai{animation:zx-ai-fin .66s .24s cubic-bezier(.65,0,.25,1) forwards}
+.zm-ferme .zx-ag{animation:zj-efface .66s .24s forwards}
+.zm-ferme .zx-cg{animation:zx-cg-fin .66s .24s cubic-bezier(.65,0,.25,1) forwards}
+.zm-ferme .zx-cd{animation:zx-cd-fin .66s .24s cubic-bezier(.65,0,.25,1) forwards}
+@keyframes zx-ai-fin{to{transform:translateX(calc(var(--c1) * var(--p)))}}
+@keyframes zx-cg-fin{to{transform:translateX(calc(var(--g1) * var(--p))) skewX(-18.3deg)}}
+@keyframes zx-cd-fin{to{transform:translateX(calc(var(--d1) * var(--p))) skewX(-18.3deg)}}
+.zx-h1,.zx-gk,.zx-g,.zx-d,.zx-cap,.zx-fil,.zx .zj-retour{animation:zx-cote .45s .62s cubic-bezier(.2,.8,.2,1) backwards}
+.zx-g,.zx-gk{animation-name:zx-cote-g}
+@keyframes zx-cote{from{opacity:0;transform:translateX(calc(24 * var(--p)))}}
+@keyframes zx-cote-g{from{opacity:0;transform:translateX(calc(-24 * var(--p)))}}
+.zx-fil{animation-name:zj-fondu}
+.zx-direct .zx-h1,.zx-direct .zx-gk,.zx-direct .zx-g,.zx-direct .zx-d,.zx-direct .zx-cap,.zx-direct .zx-fil,.zx-direct .zj-retour{animation-delay:.1s}
+.zm-ferme .zx-h1,.zm-ferme .zx-gk,.zm-ferme .zx-g,.zm-ferme .zx-d,.zm-ferme .zx-cap,.zm-ferme .zx-fil,.zm-ferme .zx .zj-retour{animation:zj-efface .22s forwards}
+.zm-ferme .zc{animation:zc-sortie .4s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes zc-sortie{to{transform:translateX(30%);opacity:0}}
+.zm-ferme .zc .zj-retour,.zm-ferme .zc-titre,.zm-ferme .zc-g,.zm-ferme .zc-d{animation:none}
+.zc{will-change:transform}
+
+.zx-fil{left:calc(1240 * var(--p));height:calc(900 * var(--p));transform-origin:0 0}
+
+
+/* ===== Arrivée sur le plateau, retour au menu (zp) ; fin de partie (zf) — 19/12/2026 ===== */
+.zp,.zf{--q:min(calc(100vw / 1600),calc(100vh / 900));--or:#d3a96a;--sable:#f6d49b;--or-metal:linear-gradient(115deg,#f7e2a4 0%,#a9802f 30%,#e6c27a 50%,#8c6620 72%,#f4da98 100%);--k:16.54vh;font-family:var(--police-texte);color:#e8e1d3;-webkit-font-smoothing:antialiased}
+.zp{position:fixed;inset:0;z-index:1000;overflow:hidden;cursor:progress}
+.zp-part{pointer-events:none}
+.zp-m{position:absolute;inset:0;overflow:hidden}
+.zp-g{clip-path:polygon(0 0,calc(50% + var(--k) + 1px) 0,calc(50% - var(--k) + 1px) 100%,0 100%)}
+.zp-d{clip-path:polygon(calc(50% + var(--k)) 0,100% 0,100% 100%,calc(50% - var(--k)) 100%)}
+.zp-im{position:absolute;top:0;bottom:0;background:#141311 center 24%/cover}
+.zp-g .zp-im{left:0;right:calc(50% - var(--k))}
+.zp-d .zp-im{left:calc(50% - var(--k));right:0}
+.zp-inc{display:grid;place-items:center;background:#141311}
+.zp-inc span{font-family:var(--police-titre);font-size:calc(420 * var(--q));line-height:1;color:rgba(211,169,106,.09);transform:translateX(calc(60 * var(--q)))}
+.zp-voile{position:absolute;inset:0}
+.zp-g .zp-voile{background:linear-gradient(to top,rgba(13,11,10,.96),rgba(13,11,10,.45) 48%,rgba(13,11,10,.12) 75%,rgba(13,11,10,.5))}
+.zp-d .zp-voile{background:linear-gradient(to bottom,rgba(13,11,10,.96),rgba(13,11,10,.45) 48%,rgba(13,11,10,.12) 75%,rgba(13,11,10,.5))}
+.zp-id{position:absolute;max-width:calc(560 * var(--q))}
+.zp-g .zp-id{left:calc(96 * var(--q));bottom:calc(92 * var(--q))}
+.zp-d .zp-id{right:calc(96 * var(--q));top:calc(92 * var(--q));text-align:right}
+.zp-lab,.zp-mode,.zp-statut,.zp-marque{font-family:var(--police-libelle);font-weight:700;text-transform:uppercase;margin:0}
+.zp-lab{display:block;font-size:calc(13 * var(--q));letter-spacing:calc(3.5 * var(--q));color:var(--or)}
+.zp-id b{display:block;font-family:var(--police-titre);font-weight:400;font-size:calc(60 * var(--q));line-height:1;color:#faf7ef;margin-top:calc(12 * var(--q));text-shadow:0 calc(4 * var(--q)) calc(24 * var(--q)) #000}
+.zp-id em{display:block;font-size:calc(19 * var(--q));color:#cfc6b6;margin-top:calc(10 * var(--q))}
+.zp-mode{position:absolute;left:calc(96 * var(--q));top:calc(64 * var(--q));font-size:calc(13 * var(--q));letter-spacing:calc(3.5 * var(--q));color:#b3a894;display:flex;gap:calc(16 * var(--q))}
+.zp-mode span{color:var(--or)}
+.zp-marque{position:absolute;right:calc(96 * var(--q));bottom:calc(64 * var(--q));font-family:var(--police-titre);font-weight:400;font-size:calc(26 * var(--q));letter-spacing:calc(2 * var(--q));text-transform:none;color:#faf7ef;display:flex;align-items:baseline;gap:calc(14 * var(--q))}
+.zp-marque span{font-family:var(--police-libelle);font-weight:700;font-size:calc(11 * var(--q));letter-spacing:calc(5 * var(--q));text-transform:uppercase;color:var(--sable)}
+.zp-cou{position:absolute;top:0;left:calc(50% + var(--k));width:calc(3 * var(--q));height:100%;margin-left:calc(-1.5 * var(--q));transform-origin:0 0;transform:skewX(-18.3deg);background:rgba(211,169,106,.2);z-index:2}
+.zp-prog{background:linear-gradient(#f7e2a4,#d3a96a 55%,#a9802f);box-shadow:0 0 calc(14 * var(--q)) rgba(211,169,106,.45);transform:skewX(-18.3deg) scaleY(0);animation:zp-prog 1.9s .7s cubic-bezier(.45,0,.25,1) forwards}
+@keyframes zp-prog{to{transform:skewX(-18.3deg) scaleY(1)}}
+.zp-retour .zp-prog,.zp-part .zp-prog{transform:skewX(-18.3deg) scaleY(1)}
+.zp-retour .zp-prog{animation:none}
+.zp-contre{position:absolute;left:50%;top:50%;z-index:3;transform:translate(-50%,-50%) skewX(-18.3deg);background:#141311;border:1px solid var(--or);padding:calc(10 * var(--q)) calc(36 * var(--q));box-shadow:0 calc(10 * var(--q)) calc(40 * var(--q)) rgba(0,0,0,.7)}
+.zp-contre span{display:block;transform:skewX(18.3deg);font-style:italic;font-size:calc(28 * var(--q));color:var(--sable);line-height:1.1}
+.zp-statut{position:absolute;left:50%;top:calc(50% + 60 * var(--q));z-index:3;margin-left:calc(-2 * var(--q));font-size:calc(12 * var(--q));letter-spacing:calc(4 * var(--q));color:#b3a894;white-space:nowrap;text-shadow:0 0 calc(10 * var(--q)) #000}
+.zp-statut::after{content:'…';display:inline-block;animation:zp-pouls 1.2s ease-in-out infinite}
+@keyframes zp-pouls{50%{opacity:.25}}
+/* Les moitiés se referment, puis le reste apparaît. */
+.zp-g{animation:zp-g-in .75s cubic-bezier(.72,0,.22,1) backwards}
+.zp-d{animation:zp-d-in .75s cubic-bezier(.72,0,.22,1) backwards}
+@keyframes zp-g-in{from{transform:translateX(-72vw)}}
+@keyframes zp-d-in{from{transform:translateX(72vw)}}
+.zp-id,.zp-mode,.zp-marque{animation:zp-texte .5s .5s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes zp-texte{from{opacity:0;transform:translateY(calc(14 * var(--q)))}}
+.zp-cou:not(.zp-prog){animation:zp-fondu .35s .55s backwards}
+.zp-contre,.zp-statut{animation:zp-fondu .4s .62s backwards}
+@keyframes zp-fondu{from{opacity:0}}
+/* Puis elles s'écartent sur le plateau (ou sur le menu). */
+.zp-part .zp-cou,.zp-part .zp-contre,.zp-part .zp-statut{animation:zp-efface .22s forwards}
+@keyframes zp-efface{to{opacity:0}}
+.zp-part .zp-g{animation:zp-g-out .9s .18s cubic-bezier(.72,0,.22,1) forwards}
+.zp-part .zp-d{animation:zp-d-out .9s .18s cubic-bezier(.72,0,.22,1) forwards}
+@keyframes zp-g-out{to{transform:translateX(-72vw)}}
+@keyframes zp-d-out{to{transform:translateX(72vw)}}
+
+/* ----- Fin de partie ----- */
+.zf-cadre .zf-x{padding:0;display:block;background:rgba(13,11,10,.97);-webkit-backdrop-filter:none;backdrop-filter:none;overflow:hidden}
+.zf-apercu{z-index:90}
+.zf{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 30% 50%,#1a1815,#0d0b0a 75%)}
+.zf-scene{position:absolute;left:50%;top:50%;width:calc(1600 * var(--q));height:calc(900 * var(--q));transform:translate(-50%,-50%)}
+.zf-pan{position:absolute;top:calc(-200 * var(--q));height:calc(1300 * var(--q));width:calc(330 * var(--q));transform:skewX(-18.3deg);overflow:hidden;border-left:calc(3 * var(--q)) solid var(--or);border-right:calc(3 * var(--q)) solid var(--or);box-shadow:calc(-24 * var(--q)) 0 calc(40 * var(--q)) rgba(0,0,0,.6);background:#24211e}
+.zf-p0{left:calc(150 * var(--q))}
+.zf-p1{left:calc(510 * var(--q))}
+.zf-vaincu{border-color:rgba(211,169,106,.28)}
+.zf-im{position:absolute;top:0;bottom:0;left:calc(-260 * var(--q));right:calc(-260 * var(--q));transform:skewX(18.3deg);background:center 30%/cover}
+.zf-gris{filter:grayscale(1) brightness(.78);opacity:1}
+.zf-pan::before{content:'';position:absolute;inset:0;background:#0d0b0a;opacity:0;z-index:1}
+.zf-pan::after{content:'';position:absolute;inset:0;z-index:2;background:linear-gradient(transparent 55%,rgba(13,11,10,.94) 82%)}
+.zf-cap{position:absolute;bottom:calc(64 * var(--q));width:calc(270 * var(--q));z-index:3;line-height:1.15}
+.zf-c0{left:calc(72 * var(--q))}
+.zf-c1{left:calc(432 * var(--q))}
+.zf-cap span{font-family:var(--police-libelle);font-weight:700;font-size:calc(12 * var(--q));letter-spacing:calc(3 * var(--q));text-transform:uppercase;color:var(--or)}
+.zf-cap b{display:block;font-family:var(--police-titre);font-weight:400;font-size:calc(32 * var(--q));color:#faf7ef;margin-top:calc(6 * var(--q))}
+.zf-cap em{display:block;font-size:calc(16 * var(--q));color:#cfc6b6;margin-top:calc(4 * var(--q))}
+.zf-cap small{display:block;font-size:calc(13 * var(--q));color:#8f8576;font-style:italic}
+.zf-vaincu+.zf-cap b{color:#9a907f}
+.zf-fil{position:absolute;left:calc(900 * var(--q));top:calc(-200 * var(--q));width:1px;height:calc(1300 * var(--q));transform:skewX(-18.3deg);background:linear-gradient(transparent 14%,rgba(211,169,106,.35) 22%,rgba(211,169,106,.35) 84%,transparent)}
+.zf-s{position:absolute;right:calc(60 * var(--q))}
+.zf-lab{display:flex;align-items:center;gap:calc(12 * var(--q));margin:0 0 0 calc(-36 * var(--q));font-family:var(--police-libelle);font-weight:700;font-size:calc(13 * var(--q));letter-spacing:calc(3.5 * var(--q));text-transform:uppercase;color:var(--or)}
+.zf-lab i{width:calc(9 * var(--q));height:calc(9 * var(--q));transform:rotate(45deg);background:#0d0b0a;border:1.5px solid var(--or);flex:none}
+.zf-lab.p i{background:var(--or)}
+.zf-lab::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(211,169,106,.3),transparent)}
+.zf-titre{margin:calc(14 * var(--q)) 0 0;font-family:var(--police-titre);font-weight:400;font-size:calc(118 * var(--q));line-height:.95;color:#faf7ef;text-shadow:0 calc(6 * var(--q)) calc(30 * var(--q)) #000;white-space:nowrap}
+.zf-titre.long{font-size:calc(76 * var(--q))}
+.zf-victoire .zf-titre{color:var(--sable);text-shadow:0 0 calc(50 * var(--q)) rgba(211,169,106,.3),0 calc(6 * var(--q)) calc(30 * var(--q)) #000}
+.zf-defaite .zf-titre{color:#cfc6b6}
+.zf-texte{margin:calc(14 * var(--q)) 0 0;font-style:italic;font-size:calc(20 * var(--q));color:#b3a894}
+.zf-ch{display:flex;gap:calc(48 * var(--q));margin:calc(18 * var(--q)) 0 0}
+.zf-ch div{display:flex;flex-direction:column-reverse}
+.zf-ch dd{margin:0;font-family:var(--police-libelle);font-weight:700;font-size:calc(46 * var(--q));line-height:1;color:#faf7ef}
+.zf-ch dt{margin-top:calc(6 * var(--q));font-family:var(--police-libelle);font-weight:700;font-size:calc(11 * var(--q));letter-spacing:calc(2.5 * var(--q));text-transform:uppercase;color:#8f8576}
+.zf-gain{display:flex;align-items:center;gap:calc(14 * var(--q));margin:calc(18 * var(--q)) 0 0}
+.zf-gain i{width:calc(38 * var(--q));height:calc(38 * var(--q));border-radius:50%;background:var(--or-metal);box-shadow:inset 0 0 0 calc(3 * var(--q)) #00000040,0 2px 6px #000;flex:none}
+.zf-gain b{font-family:var(--police-libelle);font-weight:700;font-size:calc(40 * var(--q));line-height:1;color:#faf7ef}
+.zf-gain span{font-style:italic;font-size:calc(16 * var(--q));color:#9a907f}
+.zf-sans{margin:calc(18 * var(--q)) 0 0;font-style:italic;font-size:calc(17 * var(--q));color:#9a907f}
+.zf-act{display:flex;align-items:center;justify-content:space-between;width:100%;height:calc(60 * var(--q));padding:0 calc(26 * var(--q)) 0 calc(30 * var(--q));transform:skewX(-18.3deg);border:1.5px solid var(--or);background:linear-gradient(90deg,rgba(211,169,106,.16),rgba(211,169,106,.04));margin-top:calc(22 * var(--q));font-family:var(--police-libelle);font-weight:700;font-size:calc(17 * var(--q));letter-spacing:calc(4 * var(--q));text-transform:uppercase;color:var(--sable);cursor:pointer;transition:background .2s}
+.zf-act>*{transform:skewX(18.3deg)}
+.zf-act:hover{background:linear-gradient(90deg,rgba(211,169,106,.28),rgba(211,169,106,.08))}
+.zf-act b{font-weight:700;display:flex;align-items:center;gap:calc(14 * var(--q))}
+.zf-act b::before{content:'';width:calc(9 * var(--q));height:calc(9 * var(--q));background:var(--or);transform:rotate(45deg)}
+.zf-act u{text-decoration:none;font-family:var(--police-texte);font-size:calc(26 * var(--q));letter-spacing:0;color:var(--or);line-height:1}
+.zf-act.l{border:1px solid rgba(211,169,106,.32);background:none;color:#b3a894;height:calc(50 * var(--q));font-size:calc(14 * var(--q));letter-spacing:calc(3 * var(--q));margin-top:calc(14 * var(--q));padding:0 calc(20 * var(--q)) 0 calc(24 * var(--q))}
+.zf-act.l b::before{background:none;border:1px solid var(--or)}
+.zf-act.l:hover{background:rgba(211,169,106,.08)}
+.zf-duo{display:flex;gap:calc(14 * var(--q));transform:translateX(calc(-22.8 * var(--q)))}
+.zf-duo .zf-act{flex:1}
+.zf-voir{position:absolute;right:calc(60 * var(--q));bottom:calc(36 * var(--q));background:none;border:0;padding:calc(6 * var(--q)) 0;font-family:var(--police-libelle);font-weight:700;font-size:calc(12 * var(--q));letter-spacing:calc(3 * var(--q));text-transform:uppercase;color:#8f8576;cursor:pointer}
+.zf-voir:hover{color:var(--sable)}
+/* Entrée : les deux Empereurs ternes, puis le vainqueur reprend ses couleurs et le vaincu s'assombrit, puis la colonne. */
+.zf-p0{animation:zf-pan .8s .05s cubic-bezier(.2,.8,.2,1) backwards}
+.zf-p1{animation:zf-pan .8s .17s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes zf-pan{from{opacity:0;transform:translateX(calc(-90 * var(--q))) skewX(-18.3deg)}}
+.zf-cap{animation:zf-monte .5s .55s cubic-bezier(.2,.8,.2,1) backwards}
+.zf-gagne .zf-gris{animation:zf-ravive 1s .95s ease-out forwards}
+@keyframes zf-ravive{to{opacity:0}}
+.zf-vaincu::before{animation:zf-assombrit 1s .95s ease-out forwards}
+@keyframes zf-assombrit{to{opacity:.6}}
+.zf-fil{animation:zf-fondu .5s .35s backwards}
+.zf-s{animation:zf-monte .55s calc(.4s + var(--i) * .1s) cubic-bezier(.2,.8,.2,1) backwards}
+.zf-voir{animation:zf-fondu .5s 1s backwards}
+@keyframes zf-monte{from{opacity:0;transform:translateY(calc(16 * var(--q)))}}
+@keyframes zf-fondu{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.zp *,.zf *{animation:none!important}.zp-prog{transform:skewX(-18.3deg) scaleY(1)}.zf-gagne .zf-gris{opacity:0}.zf-vaincu::before{opacity:.6}}
+.zp-plateau{position:fixed;inset:0;z-index:800;background:#0d0b0a}
+.zp-plateau img{width:100%;height:100%;object-fit:cover;display:block}
+.zp-outils{position:absolute;right:24px;bottom:24px;display:flex;gap:10px}
+.zp-outils button{font:700 12px/1 var(--police-libelle),sans-serif;letter-spacing:2.5px;text-transform:uppercase;color:#f6d49b;background:rgba(13,11,10,.85);border:1px solid rgba(211,169,106,.5);padding:10px 14px;cursor:pointer}
+.zp-outils button:hover{background:#2a2622}
+.zf-cadre{position:fixed;inset:0;z-index:900;background:rgba(13,11,10,.97);animation:zf-fondu .3s backwards}
+</style></head>
+<body>
+<div id="ecran">
+  <div class="moitie vrai"></div><div class="moitie reflet"></div><div class="voile"></div>
+  <div class="hors" data-fermer></div>
+  <aside class="tiroir" aria-label="Options"><div class="cont"><div class="sur">Sans quitter le menu</div><h2>Options</h2>
+    <div class="sec">Son</div>
+    <div class="opt off"><span>Musique<em>à venir</em></span><button class="tg" aria-pressed="false" disabled></button></div>
+    <div class="opt"><span>Effets sonores</span><button class="tg" aria-pressed="true"></button></div>
+    <div class="sec">Jeu</div>
+    <div class="opt"><span>Confirmer avant « Fin du tour »</span><button class="tg" aria-pressed="false"></button></div>
+    <div class="opt"><span>Afficher les aides au survol</span><button class="tg" aria-pressed="true"></button></div>
+    <div class="opt"><span>Vitesse des animations</span><div class="seg"><button aria-pressed="false">Coupées</button><button aria-pressed="false">Rapides</button><button aria-pressed="true">Normales</button><button aria-pressed="false">Lentes</button></div></div>
+    <div class="sec">Affichage</div>
+    <div class="opt"><span>Plein écran</span><button class="tg" aria-pressed="false"></button></div>
+    <div class="opt"><span>Plateau en 3D</span><button class="tg" aria-pressed="true"></button></div>
+    <div class="opt"><span>Taille des cartes lues</span><div class="stp"><button data-pas="-10"><span>−</span></button><b id="zoom">100 %</b><button data-pas="10"><span>+</span></button></div></div>
+    <div class="opt off"><span>Langue</span><span style="font-family:'Barlow SC';font-weight:700;font-size:13px;letter-spacing:3px">FRANÇAIS</span></div>
+  </div><button class="fermer" data-fermer aria-label="Fermer les options"></button>
+  <div class="pied"><span>Enregistré aussitôt, dans ce navigateur.</span><b>Mon compte ›</b></div></aside>
+
+  <div class="bq cache" id="bq">
+    <div class="bq-g"><button class="jretour" id="bretour" aria-label="Retour au menu"></button><div class="bq-tete"><h1>Boutique</h1></div><div class="eventail" id="ev"></div>
+      <div class="ouv"><div class="k">À ouvrir</div><h2>5 paquets de divinité</h2><p>Offerts à votre arrivée. Vous choisissez la divinité au moment d'ouvrir chacun.</p><button class="bt bt-grand"><i></i><span>Ouvrir</span></button></div></div>
+    <div class="bq-d"><nav class="bq-liste" id="bql"></nav><div class="gains">Victoire <b>50</b> · défaite <b>15</b> · nulle <b>25</b> · première victoire du jour <b>+100</b></div></div>
+  </div>
+  <svg class="couture" viewBox="0 0 1600 900"><defs><linearGradient id="o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E2A4"/><stop offset=".5" stop-color="#A9802F"/><stop offset="1" stop-color="#F4DA98"/></linearGradient></defs><line x1="992" y1="0" x2="694" y2="900" stroke="url(#o)" stroke-width="4"/></svg>
+  <div class="titre"><h1>ERASER</h1><div class="sous">Game Card</div></div>
+  <nav class="menu"><a class="on"><span>Jouer</span></a><a><span>Collection</span></a><a><span>Boutique</span><em>5</em></a><a><span>Règles</span></a><a data-options><span>Options</span></a></nav>
+
+
+  <div class="rg cache" id="rg">
+    <div class="rcote" id="rcote"><div class="im"></div></div><i class="rsep" id="rsep"></i>
+    <button class="jretour rj" id="rretour" aria-label="Retour au menu"></button>
+    <div class="rail rj g"><h1>Règles du jeu</h1><div id="chaps"></div><div class="rech">Chercher dans les règles…</div></div>
+    <div class="lec rj"><div class="k">Chapitre VI</div><h2>Déplacer et attaquer</h2><div class="ch2">Trois pions par tour, un pas avant le coup.</div>
+      <p>À chaque tour, vous déplacez <b>jusqu'à 3 pions</b>, Empereurs compris, chacun une seule fois. Un pion se déplace avant d'attaquer ; une fois qu'il a attaqué, il ne bouge plus ce tour.</p>
+      <p>Les attaques suivent la <b>portée</b> de la carte, en ligne droite. La ligne de tir s'arrête au premier pion rencontré, allié ou adverse, sauf Rayon X.</p>
+      <div class="enc">Un pion arrivé ce tour attaque les pions et les bâtiments, mais pas un Empereur resté dans sa moitié du plateau.</div>
+      <h3>Les bâtiments</h3><p>La rangée de bâtiments compte comme une rangée de plus derrière la rangée 1 : tout pion peut viser le bâtiment de sa colonne s'il est à portée.</p></div>
+    <div class="schema rj" id="schema"></div>
+    <div class="rnav rj"><span>‹ Pioche et ressources</span><span class="pg">6 / 10</span><span>Actifs et bâtiments ›</span></div>
+  </div>
+  <div class="jo cache" id="jo">
+    <div id="portes"></div>
+    <div class="jhaut"></div>
+    <button class="jretour jh" id="jretour" aria-label="Retour au menu"></button>
+    <div class="jtitre jh"><h1>Jouer</h1><span>Choisissez une table</span></div>
+  </div>
+  <div class="bourse"><i></i>120<small>pièces d'or</small></div>
+  <button class="zm-cpt" id="cpt" aria-label="Mon compte" title="Mon compte"><span>T</span></button>
+  <div id="tbw" class="cache"></div><div id="cpw" class="cache"></div>
+  <div class="nom" id="nom"></div>
+</div>
+<script>
+// À chaque ouverture, un des Empereurs du jeu (tous, possédés ou non), jamais deux fois de suite le même.
+const POSSEDES = {"empereur-deonna-l-equilibre-et-le-chaos":"Deonna - l'Équilibre et le Chaos","empereur-dirakas-reine-des-chuchotements-mere-des-araignees":"Dirakäs - Mère des Araignées","empereur-eraserias-createur-de-monde":"Eraserias - Créateur de monde","empereur-filitus-vie-eternelle":"Filitus - Vie Éternelle","empereur-hastur-la-perpetuation-l-extinction":"Hastur - la Perpétuation et l'Extinction","empereur-hera":"Héra - la Jouissance et la Souffrance","empereur-khim-tay":"Khim Tay - la Vie et la Mort","empereur-mazmur-la-paix-et-la-guerre":"Mazmur - la Paix et la Guerre","empereur-naas-gardienne-de-la-lune":"Naäs - Gardienne de la Lune","empereur-renanda-reine-des-profondeurs":"Renanda - Reine des Profondeurs","empereur-saalafaiil-la-chance-et-le-controle":"Saälafaiïl - la Chance et le Contrôle","empereur-zemo-le-silence-ou-la-musique":"Zemo - le Silence et la Musique","empereur-l-inconnue":"L'inconnue","empereur-rakrygma-le-pouvoir-et-l-impuissance":"Rakrygma - le Pouvoir et l'Impuissance"};
+const ids = Object.keys(POSSEDES);
+let prec = null; try { prec = localStorage.getItem('menu-eraser:empereur'); } catch {}
+let choix = location.hash.slice(1);
+if (!POSSEDES[choix]) { const autres = ids.filter((i) => i !== prec); choix = autres[Math.floor(Math.random() * autres.length)]; }
+try { localStorage.setItem('menu-eraser:empereur', choix); } catch {}
+for (const m of document.querySelectorAll('.moitie')) m.style.backgroundImage = `url(../../maquette/illustrations/${choix}.webp)`;
+document.getElementById('nom').textContent = POSSEDES[choix];
+// Mise à l'échelle.
+const ecran = document.getElementById('ecran');
+const ajuster = () => { const k = Math.max(innerWidth / 1600, innerHeight / 900); ecran.style.transform = `translate(-50%,-50%) scale(${k})`; };
+addEventListener('resize', ajuster); ajuster();
+// Survol : la plaque survolée prend la place de Jouer.
+const plaques = [...document.querySelectorAll('.menu a')];
+for (const a of plaques) a.addEventListener('mouseenter', () => { if (!ecran.classList.contains('options')) plaques.forEach((b) => b.classList.toggle('on', b === a)); });
+
+// Options : le côté droit du menu devient le tiroir des options ; même Empereur. Échap, la croix ou un clic à gauche le ferment.
+const ouvrir = (on) => { if (!on && ecran.classList.contains('options') && !ecran.classList.contains('ferme') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { ecran.classList.add('ferme'); setTimeout(() => { ecran.classList.remove('ferme', 'options'); plaques.forEach((b) => b.classList.toggle('on', b === plaques[0])); }, 300); return; } ecran.classList.toggle('options', on); plaques.forEach((b) => b.classList.toggle('on', on ? b.hasAttribute('data-options') : b === plaques[0])); };
+document.querySelector('[data-options]').addEventListener('click', () => ouvrir(true));
+for (const f of document.querySelectorAll('[data-fermer]')) f.addEventListener('click', () => ouvrir(false));
+addEventListener('keydown', (e) => { if (e.key === 'Escape') ouvrir(false); });
+for (const t of document.querySelectorAll('.tg:not([disabled])')) t.addEventListener('click', () => t.setAttribute('aria-pressed', String(t.getAttribute('aria-pressed') !== 'true')));
+for (const b of document.querySelectorAll('.seg button')) b.addEventListener('click', () => b.parentElement.querySelectorAll('button').forEach((o) => o.setAttribute('aria-pressed', String(o === b))));
+let zoom = 100; for (const b of document.querySelectorAll('.stp button')) b.addEventListener('click', () => { zoom = Math.min(200, Math.max(80, zoom + +b.dataset.pas)); document.getElementById('zoom').textContent = zoom + ' %'; });
+if (location.search.includes('options')) ouvrir(true);
+// Collection : le menu se fend en deux le long de la couture et découvre la Collection (ici, sa capture). Un clic ou Échap y revient.
+const collection = plaques.find((a) => a.textContent.trim() === 'Collection');
+collection.addEventListener('click', () => {
+  if (document.querySelector('.ouverture')) return;
+  const r = ecran.getBoundingClientRect(), H = innerHeight, W = innerWidth;
+  const xa = r.left + r.width * 992 / 1600, xb = r.left + r.width * 694 / 1600, ya = r.top, yb = r.bottom;
+  const xAt = (y) => xa + (xb - xa) * (y - ya) / (yb - ya), x0 = xAt(0), x1 = xAt(H);
+  const o = document.createElement('div'); o.className = 'ouverture';
+  o.innerHTML = '<img class="suite" src="../captures/collection.webp" alt="La Collection">';
+  const moitie = (clip, cote) => { const d = document.createElement('div'); d.className = 'part ' + cote; const n = document.createElement('div'); n.className = 'clip'; n.style.clipPath = clip; n.appendChild(ecran.cloneNode(true)); d.appendChild(n); o.appendChild(d); return d; };
+  const g = moitie(`polygon(0 0,${x0 + 4}px 0,${x1 + 4}px ${H}px,0 ${H}px)`, 'g'), d = moitie(`polygon(${x0}px 0,${W}px 0,${W}px ${H}px,${x1}px ${H}px)`, 'd');
+  d.querySelectorAll('.couture').forEach((c) => c.remove());
+  document.body.appendChild(o); ecran.style.visibility = 'hidden';
+  const f = { duration: 900, delay: 140, easing: 'cubic-bezier(.72,0,.22,1)', fill: 'forwards' };
+  const lent = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const A = [{ transform: 'none' }, { transform: 'translateX(-66vw)' }], B = [{ transform: 'none' }, { transform: 'translateX(60vw)' }];
+  if (lent) { g.animate(A, f); d.animate(B, f); } else { g.style.visibility = d.style.visibility = 'hidden'; }
+  // Retour au menu : les deux moitiés se referment sur la Collection.
+  let ferme = false;
+  const fermer = () => { if (ferme) return; ferme = true; removeEventListener('keydown', echap);
+    const fin = () => { o.remove(); ecran.style.visibility = ''; };
+    if (!lent) return fin();
+    g.animate([...A].reverse(), { duration: 820, easing: 'cubic-bezier(.72,0,.22,1)', fill: 'both' });
+    d.animate([...B].reverse(), { duration: 820, easing: 'cubic-bezier(.72,0,.22,1)', fill: 'both' }).finished.then(fin); };
+  const echap = (e) => { if (e.key === 'Escape') fermer(); };
+  setTimeout(() => { o.addEventListener('click', fermer); addEventListener('keydown', echap); }, 400);
+});
+
+// ------------------------------------------------ Jouer : le menu se resserre dans la première porte ; les trois autres
+// portent des Empereurs tirés au hasard, en gris, et arrivent de la droite.
+const T = 298, MID = 450; // décalage de la couture sur la hauteur (18,3°)
+const PORTES = [
+  ['I', 'Trouver un adversaire', 'Une partie en ligne contre un joueur qui cherche aussi. Chrono de 180 secondes par tour.', '<button class="bt"><i></i><span>Chercher</span></button><span class="bientot">Classée · bientôt</span>'],
+  ['II', 'Contre l\'ordinateur', 'Facile, Normal ou Difficile. Vous choisissez votre deck et le sien.', '<button class="bt"><i></i><span>Choisir les decks</span></button>'],
+  ['III', 'Avec un ami', 'Créez une partie et envoyez le code, ou entrez le sien.', '<button class="bt"><i></i><span>Jouer avec un ami</span></button>'],
+  ['IV', 'Seul', 'Les deux camps et le bac à sable, pour essayer les cartes.', '<button class="bt"><i></i><span>Jouer seul</span></button>'],
+];
+// Parties en cours, rangées par façon de jouer : chaque porte a son petit bouton (absent s'il n'y en a pas).
+const EN_COURS = [[['Contre Morwenn', 'tour 7']], [['Ordinateur', 'Normal · tour 3']], [['Avec Lucas', 'au salon']], [['Partie seule', 'tour 5']]];
+const jo = document.getElementById('jo'), portesEl = document.getElementById('portes');
+const autres = ids.filter((i) => i !== choix).sort(() => Math.random() - .5);
+const images = [choix, autres[0], autres[1], autres[2]];
+portesEl.innerHTML = PORTES.map(([n, t, d, a], i) => `<div class="porte" data-i="${i}"><div class="im" style="background-image:url(../../maquette/illustrations/${images[i]}.webp)"></div><div class="ct"><div class="n">${n}</div><h2>${t}</h2><p>${d}</p><div class="acts">${a}</div>${EN_COURS[i].length ? `<button class="enc-b" aria-expanded="false"><i></i>${EN_COURS[i].length} en cours</button><div class="enc-l">${EN_COURS[i].map(([q, m]) => `<div><b>${q}</b><em>${m}</em><span>Reprendre ›</span></div>`).join('')}</div>` : ''}</div></div>`).join('') + '<i class="sep"></i><i class="sep"></i><i class="sep"></i>';
+for (const b of portesEl.querySelectorAll('.enc-b')) b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')));
+const portes = [...portesEl.querySelectorAll('.porte')], seps = [...portesEl.querySelectorAll('.sep')];
+let actif = 0;
+// Bords au milieu de la hauteur : la porte active est plus large.
+function bords(a) { const poids = [0, 1, 2, 3].map((i) => (i === a ? 1.55 : 1)); const tot = poids.reduce((x, y) => x + y); const b = [0]; let x = 0; for (const p of poids) { x += 1600 * p / tot; b.push(x); } return b; }
+function poser(a, depart) {
+  const b = bords(a);
+  portes.forEach((el, i) => {
+    let L, w, clip;
+    if (i === 0) { w = depart ? 992 : b[1] + T / 2; L = 0; clip = `polygon(0 0,${w}px 0,${w - T}px 900px,0 900px)`; }
+    else { L = b[i] - T / 2; w = b[i + 1] - b[i] + T; clip = i === 3 ? `polygon(${T}px 0,${w}px 0,${w}px 900px,0 900px)` : `polygon(${T}px 0,${w}px 0,${w - T}px 900px,0 900px)`; }
+    el.style.left = L + 'px'; el.style.width = w + 'px'; el.style.clipPath = clip;
+    el.style.transform = depart && i ? 'translateX(760px)' : 'none'; el.style.opacity = depart && i ? '0' : '1';
+    el.classList.toggle('on', i === a);
+    const ct = el.querySelector('.ct');
+    if (i === 0) { ct.style.left = '92px'; ct.style.width = (b[1] - 92 - 125) + 'px'; }
+    else { ct.style.left = (T / 2 - 10) + 'px'; ct.style.width = (b[i + 1] - b[i] - (i === 3 ? 60 : 125)) + 'px'; }
+    el.style.zIndex = 1;
+  });
+  seps.forEach((s, i) => { s.style.left = (depart && i === 0 ? 843 : b[i + 1]) + 'px'; s.style.transform = `skewX(-18.3deg)${depart && i ? ' translateX(760px)' : ''}`; s.style.opacity = depart && i ? '0' : '1'; });
+}
+let bouge = false; addEventListener('mousemove', (e) => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) bouge = true; });
+portes.forEach((el, i) => el.addEventListener('mousemove', (e) => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) bouge = true; if (!bouge || jo.classList.contains('cache') || actif === i) return; actif = i; jo.classList.remove('anim'); jo.classList.add('vite'); poser(i); }));
+const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function versJouer() {
+  if (ecran.classList.contains('jouer')) return;
+  actif = 0; bouge = false; jo.classList.remove('vite', 'anim'); jo.classList.add('cache'); poser(0, true);
+  ecran.classList.add('jouer');
+  if (reduit()) { poser(0); jo.classList.remove('cache'); return; }
+  void jo.offsetWidth; jo.classList.add('anim');
+  requestAnimationFrame(() => { poser(0); portes.slice(1).forEach((p, i) => p.style.transitionDelay = `${120 + i * 70}ms`); seps.slice(1).forEach((p, i) => p.style.transitionDelay = `${120 + i * 70}ms`); });
+  setTimeout(() => jo.classList.remove('cache'), 620);
+  setTimeout(() => { portes.forEach((p) => p.style.transitionDelay = ''); seps.forEach((p) => p.style.transitionDelay = ''); }, 1200);
+}
+function versMenu() {
+  if (!ecran.classList.contains('jouer')) return;
+  if (reduit()) { ecran.classList.remove('jouer'); return; }
+  jo.classList.add('cache'); jo.classList.remove('vite');
+  setTimeout(() => { jo.classList.add('anim'); actif = 0; poser(0, true); }, 180);
+  setTimeout(() => ecran.classList.remove('jouer'), 180 + 900);
+}
+plaques[0].addEventListener('click', versJouer);
+document.getElementById('jretour').addEventListener('click', versMenu);
+addEventListener('keydown', (e) => { if (e.key === 'Escape') versMenu(); });
+if (location.search.includes('jouer')) versJouer();
+
+// ------------------------------------------------ Règles : le reflet gris de l'Empereur se resserre vers la droite.
+const rg = document.getElementById('rg'), rcote = document.getElementById('rcote'), rim = rcote.querySelector('.im'), rsep = document.getElementById('rsep');
+rim.style.backgroundImage = `url(../../maquette/illustrations/${choix}.webp)`;
+const CHS = ['But du jeu', 'Mise en place', 'Déroulement d\'un tour', 'Pioche et ressources', 'Jouer des cartes', 'Déplacer et attaquer', 'Actifs et bâtiments', 'Les Empereurs', 'Mots-clés', 'Glossaire'], RN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+document.getElementById('chaps').innerHTML = CHS.map((c, i) => `<div class="chp ${i < 5 ? 'fait' : ''} ${i === 5 ? 'on' : ''}"><span class="n">${RN[i]}</span>${c}</div>`).join('');
+let sh = ''; for (let i = 0; i < 25; i++) { const x = i % 5, y = Math.floor(i / 5); sh += `<i class="${x === 2 && y === 2 ? 'p' : (x === 2 || y === 2) && Math.abs(x - 2) + Math.abs(y - 2) <= 3 ? 'v' : ''} ${x === 2 && y === 0 ? 'r' : ''}"></i>`; }
+document.getElementById('schema').innerHTML = sh + '<span>Chevalier · 3 H V</span>';
+// cx : la couture au milieu de la hauteur (843 dans le menu, 1119 dans les règles).
+function poserR(cx) { const L = cx - T / 2, w = 1600 - L; rcote.style.left = L + 'px'; rcote.style.width = w + 'px'; rcote.style.clipPath = `polygon(${T}px 0,${w}px 0,${w}px 900px,0 900px)`;
+  const menu = cx === 843; rim.style.left = (menu ? 608 - L : 0) + 'px'; rim.style.width = (menu ? 992 : w) + 'px'; rsep.style.left = cx + 'px'; }
+function versRegles() {
+  if (ecran.classList.contains('regles')) return;
+  rg.classList.remove('anim'); rg.classList.add('cache'); poserR(843); ecran.classList.add('regles');
+  if (reduit()) { poserR(1119); rg.classList.remove('cache'); return; }
+  void rg.offsetWidth; rg.classList.add('anim'); requestAnimationFrame(() => poserR(1119));
+  setTimeout(() => rg.classList.remove('cache'), 600);
+}
+function reglesVersMenu() {
+  if (!ecran.classList.contains('regles')) return;
+  if (reduit()) { ecran.classList.remove('regles'); return; }
+  rg.classList.add('cache'); setTimeout(() => poserR(843), 180);
+  setTimeout(() => { ecran.classList.remove('regles'); }, 180 + 650);
+}
+plaques.find((a) => a.textContent.trim() === 'Règles').addEventListener('click', versRegles);
+document.getElementById('rretour').addEventListener('click', reglesVersMenu);
+addEventListener('keydown', (e) => { if (e.key === 'Escape') reglesVersMenu(); });
+if (location.search.includes('regles')) versRegles();
+
+// ------------------------------------------------ Boutique : un panneau entre par la gauche, l'autre par la droite.
+const paquet = (cls, w, med = 'E', bande = 'Paquet') => `<div class="pq ${cls}" style="--w:${w}px"><div class="corps"></div><div class="med">${med}</div><div class="bande">${bande}</div><div class="er">ERASER</div></div>`;
+document.getElementById('ev').innerHTML = [['fi', -24], ['he', -12], ['kt', 0], ['re', 12], ['', 24]].map(([c, r]) => `<div style="transform:rotate(${r}deg)">${paquet(c, 170, '?', 'Divinité')}</div>`).join('');
+document.getElementById('bql').innerHTML = [['', 'E', 'Paquet d\'ERASER', 'Toutes les divinités et les universelles.', '74 · 21 · 5 %', 100], ['kt', '✦', 'Paquet de divinité', 'Une divinité choisie à l\'achat.', '74 · 21 · 5 %', 120], ['argent', '✧', 'Paquet d\'argent', 'La dernière carte est rare ou mieux.', 'dernière 95 · 5 %', 200], ['ordor', '✦', 'Paquet d\'or', 'La dernière carte est épique.', 'dernière épique', 500]]
+  .map(([c, md, n, d, t, p]) => `<a class="${p > 120 ? 'non' : ''}"><div>${paquet(c + ' tiny', 62, md, '')}</div><div class="t"><b>${n}</b><span>${d}</span><em>${t}</em></div><div class="p"><i></i>${p}</div></a>`).join('');
+const bq = document.getElementById('bq');
+function versBoutique() {
+  if (ecran.classList.contains('boutique')) return;
+  bq.classList.add('cache'); ecran.classList.add('boutique');
+  if (reduit()) { bq.classList.remove('cache'); return; }
+  void bq.offsetWidth; requestAnimationFrame(() => bq.classList.remove('cache'));
+}
+function boutiqueVersMenu() {
+  if (!ecran.classList.contains('boutique')) return;
+  if (reduit()) { ecran.classList.remove('boutique'); return; }
+  bq.classList.add('cache'); setTimeout(() => ecran.classList.remove('boutique'), 800);
+}
+plaques.find((a) => a.textContent.trim().startsWith('Boutique')).addEventListener('click', versBoutique);
+document.getElementById('bretour').addEventListener('click', boutiqueVersMenu);
+addEventListener('keydown', (e) => { if (e.key === 'Escape') boutiqueVersMenu(); });
+if (location.search.includes('boutique')) versBoutique();
+
+const ZX = {"trouver": "<div class=\"zx\" style=\"--g0:-400;--d0:545.05;--g1:-400;--d1:545.05\"><div class=\"zx-pan\"><div class=\"zx-im\" style=\"background-image:url('../../maquette/illustrations/empereur-deonna-l-equilibre-et-le-chaos.webp')\"></div></div><i class=\"zx-fil\"></i>\n<div class=\"zx-cap\"><span>I</span><p>En ligne, 180 secondes par tour</p></div>\n<button type=\"button\" class=\"zj-retour\" data-action=\"file-retour\" data-zx-retour=\"1\" aria-label=\"Retour\"></button><h1 class=\"zx-h1\">Trouver un adversaire</h1>\n<h2 class=\"zx-gk\">Votre deck</h2><div class=\"zx-g\"><div class=\"zx-in\"><button type=\"button\" class=\"zx-row on\" data-action=\"choisir-deck\" data-cle=\"file\" data-deck=\"mien:1\"><span class=\"zx-jt\" style=\"background-image:url('../../maquette/illustrations/empereur-filitus-vie-eternelle.webp')\"></span><span class=\"zx-n\"><b>Ma Garde</b><span>Filitus - Vie Éternelle</span><em>Mes decks</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"file\" data-deck=\"depart:depart-hera-souffrance\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-hera.webp')\"></span><span class=\"zx-n\"><b>La Couronne d'épines</b><span>Héra - la Jouissance et la Souffrance</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"file\" data-deck=\"depart:depart-khim-tay\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-dirakas-reine-des-chuchotements-mere-des-araignees.webp')\"></span><span class=\"zx-n\"><b>La Toile de Khim Tay</b><span>Dirakäs - Mère des Araignées</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"file\" data-deck=\"depart:depart-renanda\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-renanda-reine-des-profondeurs.webp')\"></span><span class=\"zx-n\"><b>Les Pirates de la Baie</b><span>Renanda - Reine des Profondeurs</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"file\" data-deck=\"depart:depart-filitus\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-filitus-vie-eternelle.webp')\"></span><span class=\"zx-n\"><b>Le Bosquet sacré</b><span>Filitus - Vie Éternelle</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"file\" data-deck=\"depart:depart-hera-khim-tay\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-deonna-l-equilibre-et-le-chaos.webp')\"></span><span class=\"zx-n\"><b>L'Essaim de la nuit</b><span>Deonna - l'Équilibre et le Chaos</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"file\" data-deck=\"depart:depart-khim-tay-cimetiere\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-khim-tay.webp')\"></span><span class=\"zx-n\"><b>La Crypte éternelle</b><span>Khim Tay - la Vie et la Mort</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"file\" data-deck=\"depart:depart-filitus-humains\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-filitus-vie-eternelle.webp')\"></span><span class=\"zx-n\"><b>La Garde des Hommes</b><span>Filitus - Vie Éternelle</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"file\" data-deck=\"depart:depart-filitus-renanda\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-mazmur-la-paix-et-la-guerre.webp')\"></span><span class=\"zx-n\"><b>La Batterie de la Baie</b><span>Mazmur - la Paix et la Guerre</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"file\" data-deck=\"depart:depart-hera\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-hastur-la-perpetuation-l-extinction.webp')\"></span><span class=\"zx-n\"><b>La Peste rouge</b><span>Hastur - la Perpétuation et l'Extinction</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"file\" data-deck=\"depart:depart-renanda-automates\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-rakrygma-le-pouvoir-et-l-impuissance.webp')\"></span><span class=\"zx-n\"><b>L'Atelier Desäng</b><span>Rakrygma - le Pouvoir et l'Impuissance</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"file\" data-deck=\"depart:depart-filitus-eraserias\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-eraserias-createur-de-monde.webp')\"></span><span class=\"zx-n\"><b>L'Aube d'Eraserias</b><span>Eraserias - Créateur de monde</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"file\" data-deck=\"depart:depart-hera-filitus\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-l-inconnue.webp')\"></span><span class=\"zx-n\"><b>Le Pacte de chair</b><span>L'inconnue</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"file\" data-deck=\"depart:depart-khim-tay-renanda\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-renanda-reine-des-profondeurs.webp')\"></span><span class=\"zx-n\"><b>La Brume des contrebandiers</b><span>Renanda - Reine des Profondeurs</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"file\" data-deck=\"depart:depart-khim-tay-rayon-x\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-naas-gardienne-de-la-lune.webp')\"></span><span class=\"zx-n\"><b>Les Yeux du Val'Helm</b><span>Naäs - Gardienne de la Lune</span><em>Départ</em></span></button></div></div><div class=\"zx-d\"><section class=\"zx-s\" style=\"top:calc(150 * var(--p));left:calc(1219.4 * var(--p))\"><h2 class=\"zx-lab p\"><i></i>Deck choisi</h2><p class=\"zx-titre\">Ma Garde</p><p class=\"zx-sous\">Filitus - Vie Éternelle · 40 cartes</p></section><section class=\"zx-s\" style=\"top:calc(330 * var(--p));left:calc(1159.9 * var(--p))\"><h2 class=\"zx-lab\"><i></i>Type de partie</h2><div class=\"zx-seg\"><button type=\"button\" class=\"on\" disabled=\"\"><em>Amicale</em></button><button type=\"button\" class=\"\" disabled=\"\"><em>Classée · bientôt</em></button></div></section><section class=\"zx-s\" style=\"top:calc(470 * var(--p));left:calc(1113.6 * var(--p))\"><h2 class=\"zx-lab p\"><i></i>Recherche</h2><button type=\"button\" class=\"zx-act\" data-action=\"file-chercher\"><b>Chercher un adversaire</b><u aria-hidden=\"true\">›</u></button><p class=\"zx-meta\"><span><b>180 s</b>par tour</span><span>imposé</span></p></section><section class=\"zx-s\" style=\"top:calc(740 * var(--p));left:calc(1024.3 * var(--p))\"></section></div></div>", "ordinateur": "<div class=\"zx\" style=\"--g0:351.65;--d0:896.7;--g1:545.05;--d1:896.7\"><div class=\"zx-pan\"><div class=\"zx-im\" style=\"background-image:url('../../maquette/illustrations/empereur-zemo-le-silence-ou-la-musique.webp')\"></div></div><i class=\"zx-fil\"></i>\n<div class=\"zx-cap\"><span>II</span><p>Facile, Normal ou Difficile</p></div>\n<button type=\"button\" class=\"zj-retour\" data-action=\"ordinateur-retour\" data-zx-retour=\"1\" aria-label=\"Retour\"></button><h1 class=\"zx-h1\">Contre l'ordinateur</h1>\n<h2 class=\"zx-gk\">Votre deck</h2><div class=\"zx-g\"><div class=\"zx-in\"><button type=\"button\" class=\"zx-row on\" data-action=\"choisir-deck\" data-cle=\"ordinateur\" data-deck=\"mien:1\"><span class=\"zx-jt\" style=\"background-image:url('../../maquette/illustrations/empereur-filitus-vie-eternelle.webp')\"></span><span class=\"zx-n\"><b>Ma Garde</b><span>Filitus - Vie Éternelle</span><em>Mes decks</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"ordinateur\" data-deck=\"depart:depart-hera-souffrance\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-hera.webp')\"></span><span class=\"zx-n\"><b>La Couronne d'épines</b><span>Héra - la Jouissance et la Souffrance</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"ordinateur\" data-deck=\"depart:depart-khim-tay\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-dirakas-reine-des-chuchotements-mere-des-araignees.webp')\"></span><span class=\"zx-n\"><b>La Toile de Khim Tay</b><span>Dirakäs - Mère des Araignées</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"ordinateur\" data-deck=\"depart:depart-renanda\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-renanda-reine-des-profondeurs.webp')\"></span><span class=\"zx-n\"><b>Les Pirates de la Baie</b><span>Renanda - Reine des Profondeurs</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"ordinateur\" data-deck=\"depart:depart-filitus\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-filitus-vie-eternelle.webp')\"></span><span class=\"zx-n\"><b>Le Bosquet sacré</b><span>Filitus - Vie Éternelle</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"ordinateur\" data-deck=\"depart:depart-hera-khim-tay\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-deonna-l-equilibre-et-le-chaos.webp')\"></span><span class=\"zx-n\"><b>L'Essaim de la nuit</b><span>Deonna - l'Équilibre et le Chaos</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"ordinateur\" data-deck=\"depart:depart-khim-tay-cimetiere\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-khim-tay.webp')\"></span><span class=\"zx-n\"><b>La Crypte éternelle</b><span>Khim Tay - la Vie et la Mort</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"ordinateur\" data-deck=\"depart:depart-filitus-humains\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-filitus-vie-eternelle.webp')\"></span><span class=\"zx-n\"><b>La Garde des Hommes</b><span>Filitus - Vie Éternelle</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"ordinateur\" data-deck=\"depart:depart-filitus-renanda\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-mazmur-la-paix-et-la-guerre.webp')\"></span><span class=\"zx-n\"><b>La Batterie de la Baie</b><span>Mazmur - la Paix et la Guerre</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"ordinateur\" data-deck=\"depart:depart-hera\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-hastur-la-perpetuation-l-extinction.webp')\"></span><span class=\"zx-n\"><b>La Peste rouge</b><span>Hastur - la Perpétuation et l'Extinction</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"ordinateur\" data-deck=\"depart:depart-renanda-automates\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-rakrygma-le-pouvoir-et-l-impuissance.webp')\"></span><span class=\"zx-n\"><b>L'Atelier Desäng</b><span>Rakrygma - le Pouvoir et l'Impuissance</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"ordinateur\" data-deck=\"depart:depart-filitus-eraserias\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-eraserias-createur-de-monde.webp')\"></span><span class=\"zx-n\"><b>L'Aube d'Eraserias</b><span>Eraserias - Créateur de monde</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"ordinateur\" data-deck=\"depart:depart-hera-filitus\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-l-inconnue.webp')\"></span><span class=\"zx-n\"><b>Le Pacte de chair</b><span>L'inconnue</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"ordinateur\" data-deck=\"depart:depart-khim-tay-renanda\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-renanda-reine-des-profondeurs.webp')\"></span><span class=\"zx-n\"><b>La Brume des contrebandiers</b><span>Renanda - Reine des Profondeurs</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"ordinateur\" data-deck=\"depart:depart-khim-tay-rayon-x\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-naas-gardienne-de-la-lune.webp')\"></span><span class=\"zx-n\"><b>Les Yeux du Val'Helm</b><span>Naäs - Gardienne de la Lune</span><em>Départ</em></span></button></div></div><div class=\"zx-d\"><section class=\"zx-s\" style=\"top:calc(150 * var(--p));left:calc(1219.4 * var(--p))\"><h2 class=\"zx-lab p\"><i></i>Son deck</h2><div class=\"zx-son\"><span class=\"zx-jt hasard\">?</span><div><p class=\"zx-titre\">Aléatoire</p><p class=\"zx-sous\">un deck de départ · <button type=\"button\" class=\"zx-lien\" data-action=\"ordinateur-cote\" data-cote=\"1\">changer</button></p></div></div></section><section class=\"zx-s\" style=\"top:calc(330 * var(--p));left:calc(1159.9 * var(--p))\"><h2 class=\"zx-lab\"><i></i>Niveau</h2><div class=\"zx-seg\"><button type=\"button\" class=\"\" data-action=\"ordinateur-niveau\" data-niveau=\"facile\"><em>Facile</em></button><button type=\"button\" class=\"on\" data-action=\"ordinateur-niveau\" data-niveau=\"normal\"><em>Normal</em></button><button type=\"button\" class=\"\" data-action=\"ordinateur-niveau\" data-niveau=\"difficile\"><em>Difficile</em></button></div><p class=\"zx-sous\">Il prépare son tour entier et regarde votre réponse.</p></section><section class=\"zx-s\" style=\"top:calc(520 * var(--p));left:calc(1097.0 * var(--p))\"><h2 class=\"zx-lab p\"><i></i>Partie</h2><button type=\"button\" class=\"zx-act\" data-action=\"ordinateur-commencer\"><b>Commencer</b><u aria-hidden=\"true\">›</u></button><p class=\"zx-meta\"><span>Pas de chrono</span><span>ne compte pas au profil</span></p></section><section class=\"zx-s\" style=\"top:calc(740 * var(--p));left:calc(1024.3 * var(--p))\"></section></div></div>", "rejoindre": "<div class=\"zx\" style=\"--g0:703.3;--d0:1248.35;--g1:896.7;--d1:1248.35\"><div class=\"zx-pan\"><div class=\"zx-im\" style=\"background-image:url('../../maquette/illustrations/empereur-dirakas-reine-des-chuchotements-mere-des-araignees.webp')\"></div></div><i class=\"zx-fil\"></i>\n<div class=\"zx-cap\"><span>III</span><p>Par un code</p></div>\n<button type=\"button\" class=\"zj-retour\" data-action=\"ecran\" data-ecran=\"jouer\" data-zx-retour=\"1\" aria-label=\"Retour\"></button><h1 class=\"zx-h1\">Avec un ami</h1>\n<h2 class=\"zx-gk\">Réglages du salon</h2><div class=\"zx-g\"><div class=\"zx-in\"><div class=\"zx-reg\"><span>Chrono par tour</span><div class=\"zx-seg\"><button type=\"button\" class=\"on\" data-action=\"zx-ami-chrono\" data-secondes=\"\"><em>Sans limite</em></button><button type=\"button\" class=\"\" data-action=\"zx-ami-chrono\" data-secondes=\"30\"><em>30 s</em></button><button type=\"button\" class=\"\" data-action=\"zx-ami-chrono\" data-secondes=\"60\"><em>60 s</em></button><button type=\"button\" class=\"\" data-action=\"zx-ami-chrono\" data-secondes=\"90\"><em>90 s</em></button><button type=\"button\" class=\"\" data-action=\"zx-ami-chrono\" data-secondes=\"120\"><em>120 s</em></button></div></div><div class=\"zx-reg\"><span>Bac à sable</span><button type=\"button\" class=\"zx-tg\" data-action=\"zx-ami-bac\" aria-pressed=\"false\"></button><span class=\"zx-sous\">désactivé</span></div><h3 class=\"zx-gk2\">Votre deck</h3><button type=\"button\" class=\"zx-row on\" data-action=\"zx-ami-deck\" data-cle=\"ami\" data-deck=\"mien:1\"><span class=\"zx-jt\" style=\"background-image:url('../../maquette/illustrations/empereur-filitus-vie-eternelle.webp')\"></span><span class=\"zx-n\"><b>Ma Garde</b><span>Filitus - Vie Éternelle</span><em>Mes decks</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"zx-ami-deck\" data-cle=\"ami\" data-deck=\"depart:depart-hera-souffrance\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-hera.webp')\"></span><span class=\"zx-n\"><b>La Couronne d'épines</b><span>Héra - la Jouissance et la Souffrance</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"zx-ami-deck\" data-cle=\"ami\" data-deck=\"depart:depart-khim-tay\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-dirakas-reine-des-chuchotements-mere-des-araignees.webp')\"></span><span class=\"zx-n\"><b>La Toile de Khim Tay</b><span>Dirakäs - Mère des Araignées</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"zx-ami-deck\" data-cle=\"ami\" data-deck=\"depart:depart-renanda\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-renanda-reine-des-profondeurs.webp')\"></span><span class=\"zx-n\"><b>Les Pirates de la Baie</b><span>Renanda - Reine des Profondeurs</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"zx-ami-deck\" data-cle=\"ami\" data-deck=\"depart:depart-filitus\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-filitus-vie-eternelle.webp')\"></span><span class=\"zx-n\"><b>Le Bosquet sacré</b><span>Filitus - Vie Éternelle</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"zx-ami-deck\" data-cle=\"ami\" data-deck=\"depart:depart-hera-khim-tay\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-deonna-l-equilibre-et-le-chaos.webp')\"></span><span class=\"zx-n\"><b>L'Essaim de la nuit</b><span>Deonna - l'Équilibre et le Chaos</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"zx-ami-deck\" data-cle=\"ami\" data-deck=\"depart:depart-khim-tay-cimetiere\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-khim-tay.webp')\"></span><span class=\"zx-n\"><b>La Crypte éternelle</b><span>Khim Tay - la Vie et la Mort</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"zx-ami-deck\" data-cle=\"ami\" data-deck=\"depart:depart-filitus-humains\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-filitus-vie-eternelle.webp')\"></span><span class=\"zx-n\"><b>La Garde des Hommes</b><span>Filitus - Vie Éternelle</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"zx-ami-deck\" data-cle=\"ami\" data-deck=\"depart:depart-filitus-renanda\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-mazmur-la-paix-et-la-guerre.webp')\"></span><span class=\"zx-n\"><b>La Batterie de la Baie</b><span>Mazmur - la Paix et la Guerre</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"zx-ami-deck\" data-cle=\"ami\" data-deck=\"depart:depart-hera\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-hastur-la-perpetuation-l-extinction.webp')\"></span><span class=\"zx-n\"><b>La Peste rouge</b><span>Hastur - la Perpétuation et l'Extinction</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"zx-ami-deck\" data-cle=\"ami\" data-deck=\"depart:depart-renanda-automates\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-rakrygma-le-pouvoir-et-l-impuissance.webp')\"></span><span class=\"zx-n\"><b>L'Atelier Desäng</b><span>Rakrygma - le Pouvoir et l'Impuissance</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"zx-ami-deck\" data-cle=\"ami\" data-deck=\"depart:depart-filitus-eraserias\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-eraserias-createur-de-monde.webp')\"></span><span class=\"zx-n\"><b>L'Aube d'Eraserias</b><span>Eraserias - Créateur de monde</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"zx-ami-deck\" data-cle=\"ami\" data-deck=\"depart:depart-hera-filitus\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-l-inconnue.webp')\"></span><span class=\"zx-n\"><b>Le Pacte de chair</b><span>L'inconnue</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"zx-ami-deck\" data-cle=\"ami\" data-deck=\"depart:depart-khim-tay-renanda\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-renanda-reine-des-profondeurs.webp')\"></span><span class=\"zx-n\"><b>La Brume des contrebandiers</b><span>Renanda - Reine des Profondeurs</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"zx-ami-deck\" data-cle=\"ami\" data-deck=\"depart:depart-khim-tay-rayon-x\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-naas-gardienne-de-la-lune.webp')\"></span><span class=\"zx-n\"><b>Les Yeux du Val'Helm</b><span>Naäs - Gardienne de la Lune</span><em>Départ</em></span></button></div></div><div class=\"zx-d\"><section class=\"zx-s\" style=\"top:calc(150 * var(--p));left:calc(1219.4 * var(--p))\"><h2 class=\"zx-lab p\"><i></i>Créer une partie</h2><p class=\"zx-sous\">Vous recevez un code et un lien à envoyer.</p><button type=\"button\" class=\"zx-act\" data-action=\"zx-creer\"><b>Créer</b><u aria-hidden=\"true\">›</u></button></section><section class=\"zx-s\" style=\"top:calc(400 * var(--p));left:calc(1136.7 * var(--p))\"><h2 class=\"zx-lab\"><i></i>Rejoindre</h2><form class=\"zx-rej\" data-action=\"rejoindre-form\" autocomplete=\"off\" novalidate=\"\"><div class=\"rejoindre-cases zx-code\"><span class=\"rejoindre-boite\"><input class=\"rejoindre-case\" type=\"text\" inputmode=\"text\" autocapitalize=\"characters\" autocomplete=\"off\" autocorrect=\"off\" spellcheck=\"false\" placeholder=\" \" data-rang=\"0\" aria-label=\"Caractère 1 sur 6\" value=\"\"></span><span class=\"rejoindre-boite\"><input class=\"rejoindre-case\" type=\"text\" inputmode=\"text\" autocapitalize=\"characters\" autocomplete=\"off\" autocorrect=\"off\" spellcheck=\"false\" placeholder=\" \" data-rang=\"1\" aria-label=\"Caractère 2 sur 6\" value=\"\"></span><span class=\"rejoindre-boite\"><input class=\"rejoindre-case\" type=\"text\" inputmode=\"text\" autocapitalize=\"characters\" autocomplete=\"off\" autocorrect=\"off\" spellcheck=\"false\" placeholder=\" \" data-rang=\"2\" aria-label=\"Caractère 3 sur 6\" value=\"\"></span><span class=\"rejoindre-boite\"><input class=\"rejoindre-case\" type=\"text\" inputmode=\"text\" autocapitalize=\"characters\" autocomplete=\"off\" autocorrect=\"off\" spellcheck=\"false\" placeholder=\" \" data-rang=\"3\" aria-label=\"Caractère 4 sur 6\" value=\"\"></span><span class=\"rejoindre-boite\"><input class=\"rejoindre-case\" type=\"text\" inputmode=\"text\" autocapitalize=\"characters\" autocomplete=\"off\" autocorrect=\"off\" spellcheck=\"false\" placeholder=\" \" data-rang=\"4\" aria-label=\"Caractère 5 sur 6\" value=\"\"></span><span class=\"rejoindre-boite\"><input class=\"rejoindre-case\" type=\"text\" inputmode=\"text\" autocapitalize=\"characters\" autocomplete=\"off\" autocorrect=\"off\" spellcheck=\"false\" placeholder=\" \" data-rang=\"5\" aria-label=\"Caractère 6 sur 6\" value=\"\"></span></div><input type=\"hidden\" name=\"code\" value=\"\"><button type=\"submit\" class=\"zx-act l\" disabled=\"\"><b>Rejoindre</b><u aria-hidden=\"true\">›</u></button></form></section><section class=\"zx-s\" style=\"top:calc(740 * var(--p));left:calc(1024.3 * var(--p))\"></section></div></div>", "jouer-seul": "<div class=\"zx\" style=\"--g0:1054.95;--d0:2000;--g1:1248.35;--d1:2000\"><div class=\"zx-pan\"><div class=\"zx-im\" style=\"background-image:url('../../maquette/illustrations/empereur-eraserias-createur-de-monde.webp')\"></div></div><i class=\"zx-fil\"></i>\n<div class=\"zx-cap\"><span>IV</span><p>Les deux camps, bac à sable</p></div>\n<button type=\"button\" class=\"zj-retour\" data-action=\"ecran\" data-ecran=\"jouer\" data-zx-retour=\"1\" aria-label=\"Retour\"></button><h1 class=\"zx-h1\">Jouer seul</h1>\n<h2 class=\"zx-gk\">Les deux camps</h2><div class=\"zx-g\"><div class=\"zx-in\"><button type=\"button\" class=\"zx-row on\" data-action=\"seul-cote\" data-cote=\"0\"><span class=\"zx-jt\" style=\"background-image:url('../../maquette/illustrations/empereur-filitus-vie-eternelle.webp')\"></span><span class=\"zx-n\"><b>Ma Garde</b><span>Joueur 1 · camp du bas</span><em>choix en cours</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"seul-cote\" data-cote=\"1\"><span class=\"zx-jt\" style=\"background-image:url('../../maquette/illustrations/empereur-filitus-vie-eternelle.webp')\"></span><span class=\"zx-n\"><b>Ma Garde</b><span>Joueur 2 · camp du haut</span><em>changer</em></span></button><h3 class=\"zx-gk2\">Deck du joueur 1</h3><button type=\"button\" class=\"zx-row on\" data-action=\"choisir-deck\" data-cle=\"seul-0\" data-deck=\"mien:1\"><span class=\"zx-jt\" style=\"background-image:url('../../maquette/illustrations/empereur-filitus-vie-eternelle.webp')\"></span><span class=\"zx-n\"><b>Ma Garde</b><span>Filitus - Vie Éternelle</span><em>Mes decks</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"seul-0\" data-deck=\"depart:depart-hera-souffrance\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-hera.webp')\"></span><span class=\"zx-n\"><b>La Couronne d'épines</b><span>Héra - la Jouissance et la Souffrance</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"seul-0\" data-deck=\"depart:depart-khim-tay\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-dirakas-reine-des-chuchotements-mere-des-araignees.webp')\"></span><span class=\"zx-n\"><b>La Toile de Khim Tay</b><span>Dirakäs - Mère des Araignées</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"seul-0\" data-deck=\"depart:depart-renanda\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-renanda-reine-des-profondeurs.webp')\"></span><span class=\"zx-n\"><b>Les Pirates de la Baie</b><span>Renanda - Reine des Profondeurs</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"seul-0\" data-deck=\"depart:depart-filitus\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-filitus-vie-eternelle.webp')\"></span><span class=\"zx-n\"><b>Le Bosquet sacré</b><span>Filitus - Vie Éternelle</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"seul-0\" data-deck=\"depart:depart-hera-khim-tay\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-deonna-l-equilibre-et-le-chaos.webp')\"></span><span class=\"zx-n\"><b>L'Essaim de la nuit</b><span>Deonna - l'Équilibre et le Chaos</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"seul-0\" data-deck=\"depart:depart-khim-tay-cimetiere\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-khim-tay.webp')\"></span><span class=\"zx-n\"><b>La Crypte éternelle</b><span>Khim Tay - la Vie et la Mort</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"seul-0\" data-deck=\"depart:depart-filitus-humains\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-filitus-vie-eternelle.webp')\"></span><span class=\"zx-n\"><b>La Garde des Hommes</b><span>Filitus - Vie Éternelle</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"seul-0\" data-deck=\"depart:depart-filitus-renanda\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-mazmur-la-paix-et-la-guerre.webp')\"></span><span class=\"zx-n\"><b>La Batterie de la Baie</b><span>Mazmur - la Paix et la Guerre</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"seul-0\" data-deck=\"depart:depart-hera\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-hastur-la-perpetuation-l-extinction.webp')\"></span><span class=\"zx-n\"><b>La Peste rouge</b><span>Hastur - la Perpétuation et l'Extinction</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"seul-0\" data-deck=\"depart:depart-renanda-automates\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-rakrygma-le-pouvoir-et-l-impuissance.webp')\"></span><span class=\"zx-n\"><b>L'Atelier Desäng</b><span>Rakrygma - le Pouvoir et l'Impuissance</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"seul-0\" data-deck=\"depart:depart-filitus-eraserias\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-eraserias-createur-de-monde.webp')\"></span><span class=\"zx-n\"><b>L'Aube d'Eraserias</b><span>Eraserias - Créateur de monde</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"seul-0\" data-deck=\"depart:depart-hera-filitus\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-l-inconnue.webp')\"></span><span class=\"zx-n\"><b>Le Pacte de chair</b><span>L'inconnue</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"seul-0\" data-deck=\"depart:depart-khim-tay-renanda\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-renanda-reine-des-profondeurs.webp')\"></span><span class=\"zx-n\"><b>La Brume des contrebandiers</b><span>Renanda - Reine des Profondeurs</span><em>Départ</em></span></button><button type=\"button\" class=\"zx-row\" data-action=\"choisir-deck\" data-cle=\"seul-0\" data-deck=\"depart:depart-khim-tay-rayon-x\"><span class=\"zx-jt gris\" style=\"background-image:url('../../maquette/illustrations/empereur-naas-gardienne-de-la-lune.webp')\"></span><span class=\"zx-n\"><b>Les Yeux du Val'Helm</b><span>Naäs - Gardienne de la Lune</span><em>Départ</em></span></button><h3 class=\"zx-gk2\">Points de sauvegarde</h3><p class=\"zx-vide\">Aucun point. Pendant une partie, le menu « Sauvegarde » en crée.</p></div></div><div class=\"zx-d\"><section class=\"zx-s\" style=\"top:calc(150 * var(--p));left:calc(1219.4 * var(--p))\"><h2 class=\"zx-lab p\"><i></i>Partie en cours</h2><p class=\"zx-titre\">Partie seule</p><p class=\"zx-sous\">gardée sur votre compte</p><button type=\"button\" class=\"zx-act\" data-action=\"reprendre-local\"><b>Reprendre</b><u aria-hidden=\"true\">›</u></button></section><section class=\"zx-s\" style=\"top:calc(450 * var(--p));left:calc(1120.2 * var(--p))\"><h2 class=\"zx-lab\"><i></i>Nouvelle partie</h2><p class=\"zx-sous\">Bac à sable toujours actif.</p><button type=\"button\" class=\"zx-act l\" data-action=\"local\"><b>Nouvelle partie</b><u aria-hidden=\"true\">›</u></button><label class=\"zx-lien zx-fic\" tabindex=\"0\" role=\"button\">Charger un fichier<input type=\"file\" accept=\".json,application/json\" data-action=\"importer\" hidden=\"\"></label></section></div></div>", "compte": "<div class=\"zc\"><div class=\"zc-fond\" style=\"background-image:url('../../maquette/illustrations/empereur-deonna-l-equilibre-et-le-chaos.webp')\"></div>\n<button type=\"button\" class=\"zj-retour\" data-action=\"ecran\" data-ecran=\"menu\" aria-label=\"Retour au menu\"></button><header class=\"zc-titre\"><h1>Mon compte</h1></header>\n<section class=\"zc-g\"><div class=\"zc-sceau\" aria-hidden=\"true\"><span>T</span></div><h2>Testeur</h2><p class=\"zc-it\">Inscrit le 19 décembre 2026 · non classé</p>\n<div class=\"zc-stats\"><div><b data-zc=\"parties\">24</b><span>Parties</span></div><div class=\"v\"><b data-zc=\"victoires\">14</b><span>Victoires</span></div><div><b data-zc=\"defaites\">9</b><span>Défaites</span></div><div><b data-zc=\"nulles\">1</b><span>Nulles</span></div></div></section>\n<section class=\"zc-d\"><p class=\"compte-message\" role=\"status\" aria-live=\"polite\"></p><h3 class=\"zc-sec\">Compte</h3><dl class=\"zc-fiche\"><div><dt>Adresse</dt><dd>testeur@exemple.fr</dd></div><div><dt>Collection</dt><dd>La Toile de Khim Tay<span>deck de départ · toutes les cartes (testeur)</span></dd></div></dl>\n<form class=\"compte-formulaire zc-form\" data-action=\"compte-mot-de-passe\" novalidate=\"\"><h3 class=\"zc-sec\">Changer de mot de passe</h3><input type=\"text\" name=\"pseudo\" autocomplete=\"username\" value=\"Testeur\" hidden=\"\"><div class=\"zc-deux\"><label class=\"compte-champ\" for=\"compte-ancien\">\n    <span class=\"sur-titre\">Actuel</span>\n    <input class=\"compte-saisie\" id=\"compte-ancien\" name=\"ancien\" type=\"password\" autocomplete=\"current-password\" required=\"\" spellcheck=\"false\" autocapitalize=\"off\">\n    \n  </label><label class=\"compte-champ\" for=\"compte-nouveau\">\n    <span class=\"sur-titre\">Nouveau</span>\n    <input class=\"compte-saisie\" id=\"compte-nouveau\" name=\"nouveau\" type=\"password\" autocomplete=\"new-password\" required=\"\" minlength=\"8\" spellcheck=\"false\" autocapitalize=\"off\">\n    \n  </label></div><button type=\"submit\" class=\"zj-bt leger\"><i></i><span>Changer</span></button></form>\n\n<div class=\"zc-pied\"><button type=\"button\" class=\"zj-bt\" data-action=\"compte-deconnexion\"><i></i><span>Se déconnecter</span></button><details class=\"zc-sup\"><summary>Supprimer mon compte</summary><form class=\"compte-formulaire zc-form\" data-action=\"compte-supprimer\" novalidate=\"\"><p>Le compte, son adresse et ses sessions sont effacés pour de bon. Les parties en cours restent jouables, sans votre pseudo.</p><div class=\"zc-ligne\"><label class=\"compte-champ\" for=\"compte-motDePasse\">\n    <span class=\"sur-titre\">Mot de passe</span>\n    <input class=\"compte-saisie\" id=\"compte-motDePasse\" name=\"motDePasse\" type=\"password\" autocomplete=\"current-password\" required=\"\" spellcheck=\"false\" autocapitalize=\"off\">\n    \n  </label><button type=\"submit\" class=\"zj-bt zc-danger\"><i></i><span>Supprimer</span></button></div></form></details></div></section></div>"};
+// ------------------------------------------------ Tables de jeu : la porte cliquée glisse au centre et s'élargit ;
+// les autres s'effacent. Le retour la ramène à sa place. Mêmes écrans que la maquette (choix, colonnes).
+const tbw = document.getElementById('tbw'), CLES = ['trouver', 'ordinateur', 'rejoindre', 'jouer-seul'];
+let table = -1;
+// Centre de l'image d'une porte (la porte I commence au bord gauche, la IV finit au bord droit).
+const centre = (b, i) => i === 0 ? (b[1] + T / 2) / 2 : i === 3 ? (b[3] - T / 2 + 1600) / 2 : (b[i] + b[i + 1]) / 2;
+function versTable(i) {
+  if (table >= 0 || jo.classList.contains('cache')) return;
+  table = i; const b = bords(actif), g0 = i ? b[i] : -400, d0 = i < 3 ? b[i + 1] : 2000, c0 = centre(b, i);
+  tbw.innerHTML = ZX[CLES[i]];
+  const zx = tbw.firstElementChild; zx.classList.remove('zx-direct');
+  const bd = bords(i), g1 = i ? bd[i] : -400, d1 = i < 3 ? bd[i + 1] : 2000, c1 = centre(bd, i);
+  zx.style.cssText = `--g0:${g0 - 540};--d0:${d0 - 1060};--c0:${c0 - 800};--g1:${g1 - 540};--d1:${d1 - 1060};--c1:${c1 - 800}`;
+  const url = `url(../../maquette/illustrations/${images[i]}.webp)`;
+  zx.querySelector('.zx-im').style.backgroundImage = url;
+  zx.querySelector('.zx-pan').insertAdjacentHTML('afterend', `<div class="zx-anim" aria-hidden="true"><div class="zx-ai" style="background-image:${url}"></div><i class="zx-ag"></i><i class="zx-cg"></i><i class="zx-cd"></i></div>`);
+  const go = () => { tbw.classList.remove('cache'); ecran.classList.add('table'); portes.forEach((p) => p.classList.remove('zx-pars')); };
+  if (reduit()) { zx.classList.add('zx-direct'); return go(); }
+  portes.forEach((p, k) => k !== i && p.classList.add('zx-pars')); seps.forEach((s) => { s.style.transition = 'opacity .28s'; s.style.opacity = 0; });
+  jo.querySelectorAll('.jh,.jhaut').forEach((e) => { e.style.transition = 'opacity .28s'; e.style.opacity = 0; });
+  portes[i].querySelector('.ct').style.opacity = 0;
+  setTimeout(go, 300);
+}
+function tableVersJouer() {
+  if (table < 0) return; const i = table;
+  const fin = () => { tbw.classList.add('cache'); tbw.classList.remove('zm-ferme'); tbw.innerHTML = ''; ecran.classList.remove('table'); table = -1;
+    seps.forEach((s) => { s.style.transition = 'opacity .45s'; s.style.opacity = 1; });
+    jo.querySelectorAll('.jh,.jhaut').forEach((e) => { e.style.opacity = ''; });
+    portes[i].querySelector('.ct').style.opacity = '';
+    portes.forEach((p, k) => { if (k !== i) { p.style.transition = 'opacity .45s'; p.style.opacity = 0; requestAnimationFrame(() => requestAnimationFrame(() => { p.style.opacity = 1; })); } });
+    setTimeout(() => { portes.forEach((p) => { p.style.transition = ''; }); seps.forEach((s) => { s.style.transition = ''; }); }, 600); };
+  if (reduit()) return fin();
+  tbw.classList.add('zm-ferme'); setTimeout(fin, 900);
+}
+portes.forEach((p, i) => p.querySelector('.acts .bt:not(.leger)').addEventListener('click', () => versTable(i)));
+tbw.addEventListener('click', (e) => {
+  const t = e.target;
+  if (t.closest('.zj-retour')) return tableVersJouer();
+  const r = t.closest('.zx-row'); if (r && !r.disabled && !t.closest('.zx-lien')) { const l = r.parentElement.querySelectorAll('.zx-row'); const groupe = [...l].filter((x) => x.dataset.cle === r.dataset.cle); if (r.dataset.cle) { groupe.forEach((x) => { x.classList.toggle('on', x === r); x.querySelector('.zx-jt')?.classList.toggle('gris', x !== r); }); } }
+  const s = t.closest('.zx-seg button'); if (s && !s.disabled) s.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === s));
+  const tg = t.closest('.zx-tg'); if (tg) { const on = tg.classList.toggle('on'); const n = tg.nextElementSibling; if (n) n.textContent = on ? 'annulation et outils de test' : 'désactivé'; }
+});
+tbw.addEventListener('submit', (e) => e.preventDefault());
+
+// ------------------------------------------------ Mon compte : la fiche entre par la droite et prend tout l'écran.
+const cpw = document.getElementById('cpw');
+function versCompte() {
+  if (!cpw.classList.contains('cache')) return;
+  if (ecran.classList.contains('options')) { ecran.classList.remove('options', 'ferme'); plaques.forEach((b) => b.classList.toggle('on', b === plaques[0])); }
+  cpw.innerHTML = ZX.compte; cpw.querySelector('.zc-fond').style.backgroundImage = `url(../../maquette/illustrations/${choix}.webp)`;
+  cpw.classList.remove('cache'); ecran.classList.add('mcpt');
+}
+function compteVersMenu() {
+  if (cpw.classList.contains('cache')) return;
+  const fin = () => { cpw.classList.add('cache'); cpw.classList.remove('zm-ferme'); cpw.innerHTML = ''; ecran.classList.remove('mcpt'); };
+  if (reduit()) return fin(); ecran.classList.remove('mcpt'); cpw.classList.add('zm-ferme'); setTimeout(fin, 400);
+}
+document.getElementById('cpt').addEventListener('click', versCompte);
+document.querySelector('.tiroir .pied b').addEventListener('click', versCompte);
+cpw.addEventListener('click', (e) => { if (e.target.closest('.zj-retour')) compteVersMenu(); });
+cpw.addEventListener('submit', (e) => e.preventDefault());
+addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!cpw.classList.contains('cache')) { e.stopImmediatePropagation(); compteVersMenu(); } else if (table >= 0) { e.stopImmediatePropagation(); tableVersJouer(); } }, true);
+if (location.search.includes('compte')) versCompte();
+{ const m = /table=(\d)/.exec(location.search); if (m) { versJouer(); setTimeout(() => versTable(+m[1]), 1400); } }
+
+
+// Arrivée sur le plateau, retour au menu et fin de partie (19/12/2026), comme dans la maquette. Ici, le plateau est une capture.
+{
+  const ill = (id) => `../../maquette/illustrations/${id}.webp`;
+  const att = (ms) => new Promise((r) => setTimeout(r, ms));
+  const lent = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MODES = [['I', 'Trouver un adversaire · partie amicale'], ['II', "Contre l'ordinateur · Normal"], ['III', 'Avec un ami'], ['IV', 'Jouer seul · les deux camps']];
+  const moitie = (c, cote, x) => `<div class="zp-m zp-${cote}"><div class="zp-im${c.img ? '' : ' zp-inc'}"${c.img ? ` style="background-image:url('${c.img}')"` : ''}>${c.img ? '' : '<span aria-hidden="true">?</span>'}</div><i class="zp-voile"></i><div class="zp-id"><span class="zp-lab">${c.lab}</span><b>${c.nom}</b><em>${c.sous}</em></div>${x}</div>`;
+  const voile = (d, cls) => { const o = document.createElement('div'); o.className = 'zp ' + cls; o.innerHTML = moitie(d.moi, 'g', `<p class="zp-mode"><span>${d.num}</span>${d.mode}</p>`) + moitie(d.adv, 'd', '<p class="zp-marque">ERASER <span>Game Card</span></p>') + `<i class="zp-cou"></i><i class="zp-cou zp-prog"></i><div class="zp-contre"><span>contre</span></div><p class="zp-statut">${d.statut}</p>`; document.body.appendChild(o); return o; };
+  let plateau = null, donnees = null, occupe = false;
+  const finFermer = () => document.querySelectorAll('.zf-cadre').forEach((x) => x.remove());
+  async function arriver(i) {
+    if (occupe) return; occupe = true;
+    const id = images[i], seul = i === 3;
+    donnees = { i, num: MODES[i][0], mode: MODES[i][1], statut: i === 2 ? 'Votre ami a rejoint la partie' : 'Préparation du plateau',
+      moi: { lab: seul ? 'Joueur 1 · camp du bas' : 'Vous', nom: seul ? 'Joueur 1' : 'Testeur', sous: POSSEDES[id], img: ill(id), id },
+      adv: seul ? { lab: 'Joueur 2 · camp du haut', nom: 'Joueur 2', sous: POSSEDES[images[0]], img: ill(images[0]), id: images[0] }
+        : { lab: ['Adversaire · non classé', 'Ordinateur · Normal', 'Votre ami'][i], nom: ['Corvin', 'Ordinateur', 'Sélène'][i], sous: i === 1 ? 'Deck aléatoire' : "Deck caché jusqu'à la fin", img: null, id: images[i === 0 ? 1 : 2] } };
+    const l = lent(), o = voile(donnees, 'zp-arrive');
+    await att(l ? 760 : 60);
+    finFermer();
+    if (!plateau) { plateau = document.createElement('div'); plateau.className = 'zp-plateau'; plateau.innerHTML = '<img src="../captures/partie-3d.webp" alt="La partie"><div class="zp-outils"><button type="button" data-fin="victoire">Aperçu : victoire</button><button type="button" data-fin="defaite">Aperçu : défaite</button><button type="button" data-retour>Menu principal</button></div>'; document.body.appendChild(plateau); }
+    await att(l ? 1500 : 100); o.classList.add('zp-part'); await att(l ? 1100 : 10); o.remove(); occupe = false;
+  }
+  async function revenir() {
+    if (occupe || !plateau) return; occupe = true;
+    const l = lent(), o = voile({ ...donnees, statut: 'Retour au menu' }, 'zp-retour');
+    await att(l ? 820 : 10); finFermer(); plateau.remove(); plateau = null;
+    await att(l ? 420 : 10); o.classList.add('zp-part'); await att(l ? 1100 : 10); o.remove(); occupe = false;
+  }
+  const sec = (k, y, lab, h, pl) => `<section class="zf-s" style="top:calc(${y} * var(--q));left:calc(${(1077.7 - 0.3307 * y).toFixed(1)} * var(--q));--i:${k}"><h3 class="zf-lab${pl ? ' p' : ''}"><i></i>${lab}</h3>${h}</section>`;
+  const act = (t, a, l) => `<button type="button" class="zf-act${l ? ' l' : ''}" data-zf="${a}"><b>${t}</b><u aria-hidden="true">›</u></button>`;
+  function fin(issue) {
+    finFermer(); const d = donnees, v = issue === 'victoire' ? 0 : 1, seul = d.i === 3;
+    const j = [d.moi, { ...d.adv, img: ill(d.adv.id), sous: POSSEDES[d.adv.id] }];
+    const pan = j.map((c, i) => `<div class="zf-pan zf-p${i} ${i === v ? 'zf-gagne' : 'zf-vaincu'}"><div class="zf-im" style="background-image:url('${c.img}')"></div><div class="zf-im zf-gris" style="background-image:url('${c.img}')"></div></div><div class="zf-cap zf-c${i}"><span>${c.lab}</span><b>${c.nom}</b><small>${c.sous}</small></div>`).join('');
+    const titre = seul ? `Joueur ${v + 1} l'emporte` : issue === 'victoire' ? 'Victoire' : 'Défaite';
+    const texte = seul ? `Le véritable Empereur du joueur ${2 - v} a été effacé.` : issue === 'victoire' ? 'Le véritable Empereur adverse a été effacé.' : 'Votre véritable Empereur a été effacé.';
+    const ch = issue === 'victoire' ? [[12, 'Tours'], [9, 'Pions éliminés'], [23, 'Cartes jouées']] : [[12, 'Tours'], [6, 'Pions éliminés'], [19, 'Cartes jouées']];
+    const gain = d.i === 1 ? `<p class="zf-sans">Contre l'ordinateur : aucune pièce d'or pour l'instant.</p>` : seul ? `<p class="zf-sans">Jouer seul ne rapporte rien.</p>` : issue === 'victoire' ? '<p class="zf-gain"><i aria-hidden="true"></i><b>+150</b><span>victoire 50 · première victoire du jour 100</span></p>' : '<p class="zf-gain"><i aria-hidden="true"></i><b>+15</b><span>défaite 15</span></p>';
+    const o = document.createElement('div'); o.className = 'zf-cadre';
+    o.innerHTML = `<section class="zf zf-${seul ? 'neutre' : issue}"><div class="zf-scene">${pan}<i class="zf-fil"></i>${sec(0, 64, 'Fin de partie · aperçu', `<h2 class="zf-titre${titre.length > 12 ? ' long' : ''}">${titre}</h2><p class="zf-texte">${texte}</p>`, 1)}${sec(1, 350, 'Bilan', `<dl class="zf-ch">${ch.map(([n, l]) => `<div><dt>${l}</dt><dd>${n}</dd></div>`).join('')}</dl>`)}${sec(2, 500, "Pièces d'or", gain)}${sec(3, 640, 'Suite', act('Revanche', 'revanche') + `<div class="zf-duo">${act('Changer de deck', 'menu', 1)}${act('Menu principal', 'menu', 1)}</div>`, 1)}<button type="button" class="zf-voir" data-zf="voir">Voir le plateau</button></div></section>`;
+    document.body.appendChild(o);
+  }
+  document.addEventListener('click', (e) => {
+    const t = e.target; if (!t.closest) return;
+    let a = t.closest('#tbw [data-action="file-chercher"],#tbw [data-action="ordinateur-commencer"],#tbw [data-action="zx-creer"],#tbw [data-action="local"],#tbw [data-action="reprendre-local"]');
+    if (a && table >= 0) { e.preventDefault(); e.stopImmediatePropagation(); arriver(table); return; }
+    a = t.closest('.zp-plateau [data-fin]'); if (a) { fin(a.dataset.fin); return; }
+    if (t.closest('.zp-plateau [data-retour]')) { revenir(); return; }
+    a = t.closest('.zf-cadre [data-zf]'); if (a) { const k = a.dataset.zf; if (k === 'voir') finFermer(); else if (k === 'revanche') arriver(donnees.i); else revenir(); }
+  }, true);
+  document.addEventListener('submit', (e) => { if (e.target.closest?.('#tbw .zx-rej')) { e.preventDefault(); e.stopImmediatePropagation(); if (table >= 0) arriver(table); } }, true);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && (plateau || document.querySelector('.zp'))) { e.stopImmediatePropagation(); if (document.querySelector('.zf-cadre')) finFermer(); } }, true);
+}
+</script>
+</body></html>

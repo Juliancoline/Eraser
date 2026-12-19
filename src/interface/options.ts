@@ -39,7 +39,17 @@ export function regler<K extends keyof Reglages>(cle: K, valeur: Reglages[K]): v
   try { localStorage.setItem(CLE, JSON.stringify(actuels)); } catch { /* navigation privée : le réglage vaut pour cette visite */ }
   // Ce qui suit un réglage sans attendre le rendu suivant (le plateau 3D, main.ts) l'écoute.
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('eraser:reglage', { detail: cle }));
+  if (cle === 'vitesseAnimations') marquerAnimations();
 }
+
+/** Classe sans-animations de <html> quand l'option « Animations » les coupe : les écrans du menu passent à leur état final (menu.css). */
+export function marquerAnimations(): void {
+  if (typeof document !== 'undefined') document.documentElement.classList.toggle('sans-animations', actuels.vitesseAnimations === 0);
+}
+
+/** Les animations des écrans hors du plateau peuvent jouer : ni l'option « Animations » ni le système ne les coupent. */
+export const animationsPermises = (): boolean => actuels.vitesseAnimations > 0
+  && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 /** Vitesses proposées dans l'écran des options. */
 export const VITESSES: { valeur: number; libelle: string }[] = [

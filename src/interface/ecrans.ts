@@ -7,29 +7,30 @@
 // par un attribut data-action que main.ts traite. Style : ecrans.css.
 
 import { MODELES } from '../moteur/cartes.ts';
-import { tourAffiche } from '../moteur/derive.ts';
 import type { Deck, Modele, OptionsRegles } from '../moteur/types.ts';
 import { ajusterTextes, echapper } from './carte.ts';
-import {
-  iconeDivinite, iconeMotCle, iconeOptions, imageDeFond, installerDessins, logoSvg, MOTS_CLES, PARCHEMIN_CLAIR, PLATEAU, plateauSvg,
-} from './dessin.ts';
+import { iconeDivinite, iconeMotCle, imageDeFond, installerDessins, MOTS_CLES, PLATEAU, plateauSvg } from './dessin.ts';
 import { jetonEmpereur, jetonPion, type Cote } from './jetons.ts';
 import { illustrationDe } from './illustrations.ts';
-import type { Famille } from './dessin.ts';
-import { afficheDecks, clicChoixDeck, decksSeul, selecteurDeck } from './choix-deck.ts';
+import { clicChoixDeck, decksSeul, listeDuChoix, premierJouable, raisonChoix, selecteurDeck } from './choix-deck.ts';
 import type { ChoixDeck } from './choix-deck.ts';
 import { chapitresLivret, REGLES_MOTS_CLES } from './livret.ts';
 import type { BlocLivret } from './livret.ts';
-import { clicCompte, ECRANS_COMPTE, ecranImpose, lienMenuCompte, oublierNote, rendreEcranCompte, soumissionCompte } from './compte.ts';
-import { maBoutique, partiesEnCours } from './ma-collection.ts';
+import { clicCompte, compteActuel, ECRANS_COMPTE, ecranImpose, oublierNote, rendreEcranCompte, sceneCompte, soumissionCompte } from './compte.ts';
+import { partiesEnCours } from './ma-collection.ts';
 import { REGLES_EN_LIGNE } from '../moteur/en-ligne.ts';
-import { clicBoutique, ecranBoutique, ecusTexte, entrerBoutique } from './boutique.ts';
+import { clicBoutique, entrerBoutique, sceneBoutique } from './boutique.ts';
 import { apresRenduMesDecks, clicMesDecks, ecranMesDecks, ouvrirMesDecks, quitterMesDecks, saisieMesDecks, soumissionMesDecks } from './mes-decks.ts';
 import type { EcranCompte } from './compte.ts';
 import { reglages, regler, VITESSES } from './options.ts';
-import { clicTrouver, ecranTrouver, entrerTrouver, ouvrirProfil, quitterTrouver } from './mise-en-relation.ts';
-import { clicOrdinateur, ecranOrdinateur } from './ordinateur.ts';
+import { clicTrouver, entrerTrouver, ouvrirProfil, quitterTrouver, tableTrouver } from './mise-en-relation.ts';
+import { clicOrdinateur, tableOrdinateur } from './ordinateur.ts';
 import { ZOOM_MAX, ZOOM_MIN, zoomActuel } from './zoom.ts';
+import { actionTable, cadreTable, enCoursTable, jetonTable, listeDecksTable, portesJouer, reglesScene, sceneGardee, sceneMenu, sectionTable, segmentsTable, tiroirOptions } from './scene-menu.ts';
+import type { SousEcran } from './scene-menu.ts';
+import { empereurDuMenu } from './tirage-empereurs.ts';
+import { htmlFin } from './arrivee.ts';
+import type { DonneesFinScene } from './arrivee.ts';
 
 // ---------------------------------------------------------------- contrat avec main.ts
 
@@ -69,27 +70,7 @@ export interface DonneesSalon {
   peutChoisirDeck: boolean;
 }
 
-export interface DonneesFin {
-  /** neutre : spectateur ou partie sur un seul écran. */
-  issue: 'victoire' | 'defaite' | 'nulle' | 'neutre';
-  /** « Victoire », « Défaite », « Partie nulle », « Victoire du joueur 2 »… */
-  titre: string;
-  /** Phrase d'explication, déjà rédigée par main.ts. */
-  texte: string;
-  /** Les Empereurs à barrer, dans l'ordre, avec le côté de l'écran où chacun était (tranche blanche en bas, noire en haut). */
-  vaincus: { cote: Cote; famille: Famille }[];
-  tours: number;
-  pionsElimines: number;
-  cartesJouees: number;
-  /** Afficher le bouton « Revanche ». */
-  revanche: boolean;
-  /** Écus gagnés par la partie en ligne (étape 6) : « +80 écus : victoire… », ou null tant qu'on ne le sait pas. */
-  gain?: string | null;
-  /** Les deux decks de la partie, rédigés par main.ts (« Vous : La Garde des Hommes — Ordinateur (Normal) : Le Bosquet sacré »). */
-  decks?: string | null;
-  /** « Changer de deck » mène à cet écran de choix (« Jouer seul », « Jouer contre l'ordinateur », « Trouver un adversaire »). */
-  changerDeck?: Ecran | null;
-}
+export type { DonneesFinScene as DonneesFin } from './arrivee.ts';
 
 // ---------------------------------------------------------------- état des écrans
 
@@ -166,10 +147,10 @@ function fond(o: { voile?: boolean; braises?: boolean } = {}): string {
 // cadre, titreCentre, plaqueBouton et boutonRetour servent aussi aux écrans de compte (compte.ts).
 
 /** Cadre d'un écran complet. L'animation d'entrée (classe « entree ») ne joue qu'au changement d'écran. */
-export function cadre(cle: string, contenu: string, o: { voile?: boolean; braises?: boolean; retour?: string } = {}): string {
+export function cadre(cle: string, contenu: string, o: { voile?: boolean; braises?: boolean; retour?: string; sansFond?: boolean } = {}): string {
   const entree = cle !== dernierRendu;
   dernierRendu = cle;
-  return `<div class="ecran ecran-${cle}${entree ? ' entree' : ''}">${fond(o)}${contenu}${o.retour ?? ''}</div>`;
+  return `<div class="ecran ecran-${cle}${entree ? ' entree' : ''}">${o.sansFond ? '' : fond(o)}${contenu}${o.retour ?? ''}</div>`;
 }
 
 /**
@@ -201,128 +182,63 @@ export function bascule(active: boolean, libelle: string, action: string, donnee
 
 const pluriel = (n: number, mot: string, pl = `${mot}s`) => `${n} ${n > 1 ? pl : mot}`;
 
-// ---------------------------------------------------------------- menu principal (maquette 16)
-
-/** Entrée « Boutique » du menu : le nombre de paquets à ouvrir dans une pastille, et les écus en dessous. */
-function boutonMenuBoutique(): string {
-  const b = maBoutique();
-  if (!b) return 'Boutique';
-  const n = b.aOuvrir.length;
-  return `Boutique${n ? ` <span class="menu-pastille" aria-label="${n} paquet${n > 1 ? 's' : ''} à ouvrir">${n}</span>` : ''}<span class="menu-ecus">${ecusTexte(b.ecus, b)}</span>`;
-}
+// ---------------------------------------------------------------- la scène du menu
 
 /**
- * Menu principal, réduit au minimum (demande de Julian du 17/12/2026) : « Jouer » en tête, qui ouvre le choix de la
- * façon de jouer, puis la collection, la boutique et les règles ; les options dans le coin, à gauche.
+ * Le menu et ce qui s'ouvre dans sa scène (Jouer et ses tables, Règles, Boutique, Mon compte, Options) : tout se rend
+ * sous la même clé « menu », pour que le rendu partiel garde la scène et que ses transitions jouent (scene-menu.ts).
+ * L'Empereur n'est tiré de nouveau qu'en arrivant au menu d'ailleurs (Collection, partie, connexion).
  */
-function ecranMenu(ctx: ContexteEcrans): string {
-  const entrees: [string, string, Ecran | null][] = [
-    ['Jouer', 'ecran', 'jouer'], ['Collection', 'mes-decks', null], [boutonMenuBoutique(), 'ecran', 'boutique'], ['Règles du jeu', 'ecran', 'regles'],
-  ];
-  const parties = partiesEnCours();
-  const reprises = parties.length ? `<section class="plaque menu-parties" aria-label="Vos parties en cours">
-      <h2 class="sur-titre">Vos parties en cours</h2>
-      <ul>${parties.slice(0, 4).map((p) => `<li><span class="menu-partie-code">${p.code}</span>
-        <span class="meta">${p.adversaire ? p.ordinateur ? `contre ${echapper(p.adversaire)}` : `contre <button type="button" class="lien" data-action="profil" data-pseudo="${echapper(p.adversaire)}">${echapper(p.adversaire)}</button>` : 'en attente d\'un adversaire'} · ${p.commencee ? `tour ${tourAffiche(p.tour)}` : 'au salon'}</span>
-        <button type="button" class="bouton petit" data-action="reprendre-partie" data-code="${p.code}">Reprendre</button></li>`).join('')}</ul>
-    </section>` : '';
-  return cadre('menu', `<main class="ecran-contenu menu">
-    <header class="menu-entete">
-      <span class="menu-lueur" aria-hidden="true"></span>
-      <h1 class="menu-logo">${logoSvg(PARCHEMIN_CLAIR)}</h1>
-      <span class="ecran-filet menu-filet" aria-hidden="true"><i></i></span>
-      <p class="menu-sous-titre">game card</p>
-    </header>
-    <nav class="menu-entrees" aria-label="Menu principal">
-      ${entrees.map(([libelle, action, vers], i) => plaqueBouton(libelle, action, { rang: i, principal: i === 0, donnees: vers ? { ecran: vers } : {} })).join('')}
-    </nav>
-    ${reprises}
-  </main>
-  <button type="button" class="menu-compte menu-options" data-action="ecran" data-ecran="options" aria-label="Options">${iconeOptions()}Options</button>
-  ${lienMenuCompte()}
-  <p class="menu-version">Version ${echapper(ctx.version)}</p>`, { braises: true });
+function scene(ctx: ContexteEcrans, sous: SousEcran, contenu: (empereur: string | null) => string = () => ''): string {
+  const empereur = empereurDuMenu(!(sous || dernierRendu === 'menu' || sceneGardee()));
+  return cadre('menu', sceneMenu({ empereur, sous, contenu: contenu(empereur), version: ctx.version }), { sansFond: true });
 }
 
-// ---------------------------------------------------------------- jouer : les quatre façons de jouer
+// ---------------------------------------------------------------- tables III et IV : avec un ami, seul
 
-/** Une façon de jouer : titre, phrase, et son ou ses boutons. */
-function choixJouer(titre: string, texte: string, boutons: string, i: number): string {
-  return `<section class="plaque jouer-choix" style="--i:${i}">
-    <h2 class="jouer-titre">${titre}</h2>
-    <p class="jouer-texte">${texte}</p>
-    <div class="jouer-boutons">${boutons}</div>
-  </section>`;
+/** « Avec un ami » : le deck et les réglages du salon de la partie que l'on crée (gardés le temps de la visite). */
+const ami: { deck: ChoixDeck | null; chrono: number | null; bac: boolean } = { deck: null, chrono: null, bac: false };
+
+/** Le deck choisi pour « Avec un ami » (le premier jouable s'il n'y en a pas), et les réglages du salon. */
+export function reglagesAmi(): { deck: ChoixDeck; chronoSecondes: number | null; bacASable: boolean } {
+  if (!ami.deck || raisonChoix(ami.deck) !== null) ami.deck = premierJouable();
+  return { deck: ami.deck, chronoSecondes: ami.chrono, bacASable: ami.bac };
 }
 
-/** « Jouer » (17/12/2026) : contre un joueur trouvé en ligne, contre l'ordinateur, avec un ami par un code, ou seul. */
-function ecranJouer(): string {
-  return cadre('jouer', `<main class="ecran-contenu jouer">
-    ${titreCentre('Jouer')}
-    <div class="jouer-grille">
-      ${choixJouer('Trouver un adversaire', `Une partie en ligne contre un joueur qui cherche aussi, avec un chrono de ${REGLES_EN_LIGNE.chrono.tour} secondes par tour.`, plaqueBouton('Chercher un adversaire', 'ecran', { principal: true, donnees: { ecran: 'trouver' } }), 0)}
-      ${choixJouer('Contre l\'ordinateur', 'Facile, Normal ou Difficile ; vous choisissez votre deck et le sien.', plaqueBouton('Jouer contre l\'ordinateur', 'ecran', { donnees: { ecran: 'ordinateur' } }), 1)}
-      ${choixJouer('Avec un ami', 'Créez une partie et envoyez-lui le code ou le lien, ou entrez le code qu\'il vous a donné.', `${plaqueBouton('Créer une partie', 'creer')}${plaqueBouton('Rejoindre', 'ecran', { donnees: { ecran: 'rejoindre' } })}`, 2)}
-      ${choixJouer('Seul', 'Vous jouez les deux camps, avec le bac à sable, pour essayer les cartes et leurs interactions.', plaqueBouton('Jouer seul', 'ecran', { donnees: { ecran: 'jouer-seul' } }), 3)}
-    </div>
-    <div class="ecran-pied">${boutonRetour()}</div>
-  </main>`, { retour: retourCoin() });
+/** Table III : créer une partie (deck, chrono, bac à sable), ou en rejoindre une par son code. */
+function tableAmi(empereur: string | null): string {
+  const { deck } = reglagesAmi();
+  const cases = codeSaisi.map((c, i) => `<span class="rejoindre-boite"><input class="rejoindre-case" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder=" " data-rang="${i}" aria-label="Caractère ${i + 1} sur ${LONGUEUR_CODE}" value="${echapper(c)}"></span>`).join('');
+  const gauche = `<div class="zx-reg"><span>Chrono par tour</span>${segmentsTable(CHRONOS.map((v) => [libelleChrono(v), v === ami.chrono, 'zx-ami-chrono', ` data-secondes="${v ?? ''}"`]))}</div>`
+    + `<div class="zx-reg"><span>Bac à sable</span><button type="button" class="zx-tg${ami.bac ? ' on' : ''}" data-action="zx-ami-bac" aria-pressed="${ami.bac}"></button><span class="zx-sous">${ami.bac ? 'annulation et outils de test' : 'désactivé'}</span></div>`
+    + `<h3 class="zx-gk2">Votre deck</h3>${listeDecksTable(deck, 'zx-ami-deck', 'ami')}`;
+  const droite = sectionTable(150, 'Créer une partie', `<p class="zx-sous">Vous recevez un code et un lien à envoyer.</p>${actionTable('Créer', 'zx-creer')}`, true)
+    + sectionTable(400, 'Rejoindre', `<form class="zx-rej" data-action="rejoindre-form" autocomplete="off" novalidate><div class="rejoindre-cases zx-code">${cases}</div><input type="hidden" name="code" value="${echapper(codeSaisi.join(''))}"><button type="submit" class="zx-act l"${codeSaisi.every(Boolean) ? '' : ' disabled'}><b>Rejoindre</b><u aria-hidden="true">›</u></button></form>`)
+    + sectionTable(740, '', enCoursTable(partiesEnCours().filter((p) => !p.ordinateur && !p.trouvee)));
+  return cadreTable({ porte: 3, empereurMenu: empereur, titre: 'Avec un ami', legende: ['III', 'Par un code'], retour: 'data-action="ecran" data-ecran="jouer"', intitule: 'Réglages du salon', gauche, droite });
 }
 
-// ---------------------------------------------------------------- jouer seul
-
-function ecranJouerSeul(ctx: ContexteEcrans): string {
-  const points = ctx.pointsSauvegarde;
-  const liste = points.length
-    ? `<ul class="seul-points">${points.map((p) => `<li>
-        <span class="seul-point-nom">${echapper(p.nom)}</span>
-        <span class="meta">${echapper(p.date)} · ${pluriel(p.actions, 'action')}</span>
-        <button type="button" class="bouton petit" data-action="charger-point" data-id="${p.id}" aria-label="Charger le point « ${echapper(p.nom)} »">Charger</button>
-        <button type="button" class="bouton petit discret" data-action="supprimer-point" data-id="${p.id}" data-nom="${echapper(p.nom)}" aria-label="Supprimer le point « ${echapper(p.nom)} »">Supprimer</button>
-      </li>`).join('')}</ul>`
-    : '<p class="meta seul-vide">Aucun point de sauvegarde. Pendant une partie, le menu « Sauvegarde » en crée ; ils sont gardés sur votre compte.</p>';
-  return cadre('jouer-seul', `<main class="ecran-contenu seul">
-    ${titreCentre('Jouer seul')}
-    <section class="plaque ecran-panneau seul-panneau">
-      <p class="seul-intro">Une seule personne joue les deux camps dans la même fenêtre, pour essayer les cartes et leurs interactions. Le bac à sable est toujours actif : poser n'importe quelle carte, se donner des ressources, annuler un coup.</p>
-      ${afficheDecks([{ cle: 'seul-0', titre: 'Joueur 1', choix: decksSeul()[0] }, { cle: 'seul-1', titre: 'Joueur 2', choix: decksSeul()[1] }], coteSeul, 'seul-cote')}
-      ${selecteurDeck({ cle: coteSeul ? 'seul-1' : 'seul-0', actuel: decksSeul()[coteSeul] })}
-      <div class="seul-actions">
-        ${ctx.partieLocaleEnCours ? plaqueBouton('Reprendre la partie en cours', 'reprendre-local', { principal: true }) : ''}
-        ${plaqueBouton('Nouvelle partie', 'local', { principal: !ctx.partieLocaleEnCours })}
-        <label class="bouton ecran-bouton seul-fichier" tabindex="0" role="button">Charger un fichier<input type="file" accept=".json,application/json" data-action="importer" hidden></label>
-      </div>
-      <hr class="ecran-separateur">
-      <h2 class="sur-titre">Points de sauvegarde</h2>
-      ${liste}
-    </section>
-    <div class="ecran-pied seul-pied">${boutonRetour('jouer')}</div>
-  </main>`, { retour: retourCoin('jouer') });
+/** Table IV : les deux camps (un clic sur l'un ouvre ses decks), les points de sauvegarde, la partie seule en cours. */
+function tableSeul(ctx: ContexteEcrans, empereur: string | null): string {
+  const decks = decksSeul();
+  const camps = decks.map((k, i) => {
+    const l = listeDuChoix(k);
+    return `<button type="button" class="zx-row${coteSeul === i ? ' on' : ''}" data-action="seul-cote" data-cote="${i}">${jetonTable(l?.empereur)}<span class="zx-n"><b>${echapper(l?.nom ?? 'Aucun deck')}</b><span>Joueur ${i + 1} · camp du ${i ? 'haut' : 'bas'}</span><em>${coteSeul === i ? 'choix en cours' : 'changer'}</em></span></button>`;
+  }).join('');
+  const points = ctx.pointsSauvegarde.length
+    ? ctx.pointsSauvegarde.map((p) => `<div class="zx-row zx-pt"><span class="zx-ls"></span><span class="zx-n"><b>${echapper(p.nom)}</b><span>${echapper(p.date)} · ${pluriel(p.actions, 'action')}</span></span><button type="button" class="zx-lien" data-action="charger-point" data-id="${p.id}">Charger</button><button type="button" class="zx-lien x" data-action="supprimer-point" data-id="${p.id}" data-nom="${echapper(p.nom)}" aria-label="Supprimer">✕</button></div>`).join('')
+    : '<p class="zx-vide">Aucun point. Pendant une partie, le menu « Sauvegarde » en crée.</p>';
+  const gauche = `${camps}<h3 class="zx-gk2">Deck du joueur ${coteSeul + 1}</h3>${listeDecksTable(decks[coteSeul], 'choisir-deck', coteSeul ? 'seul-1' : 'seul-0')}<h3 class="zx-gk2">Points de sauvegarde</h3>${points}`;
+  const enCours = ctx.partieLocaleEnCours;
+  const droite = (enCours ? sectionTable(150, 'Partie en cours', `<p class="zx-titre">Partie seule</p><p class="zx-sous">gardée sur votre compte</p>${actionTable('Reprendre', 'reprendre-local')}`, true) : '')
+    + sectionTable(enCours ? 450 : 150, 'Nouvelle partie', `<p class="zx-sous">Bac à sable toujours actif.</p>${actionTable('Nouvelle partie', 'local', { leger: enCours })}<label class="zx-lien zx-fic" tabindex="0" role="button">Charger un fichier<input type="file" accept=".json,application/json" data-action="importer" hidden></label>`, !enCours);
+  return cadreTable({ porte: 4, empereurMenu: empereur, titre: 'Jouer seul', legende: ['IV', 'Les deux camps, bac à sable'], retour: 'data-action="ecran" data-ecran="jouer"', intitule: 'Les deux camps', gauche, droite });
 }
 
-/** « Jouer seul » : le côté de l'affiche dont le sélecteur est ouvert (0 : joueur 1, 1 : joueur 2). */
+/** « Jouer seul » : le côté dont les decks sont ouverts (0 : joueur 1, 1 : joueur 2). */
 let coteSeul: 0 | 1 = 0;
 
-// ---------------------------------------------------------------- rejoindre une partie (maquette 18)
-
-function ecranRejoindre(): string {
-  const complet = codeSaisi.every(Boolean);
-  const cases = codeSaisi.map((c, i) => `<span class="rejoindre-boite${i === 3 ? ' ecart' : ''}"><input class="rejoindre-case" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder=" " data-rang="${i}" aria-label="Caractère ${i + 1} sur ${LONGUEUR_CODE}" value="${echapper(c)}"><i aria-hidden="true"></i></span>`).join('');
-  return cadre('rejoindre', `<main class="ecran-contenu rejoindre">
-    ${titreCentre('Rejoindre une partie')}
-    <form class="rejoindre-formulaire" data-action="rejoindre-form" autocomplete="off" novalidate>
-      <section class="plaque ecran-panneau rejoindre-panneau">
-        <span class="sur-titre" id="rejoindre-libelle">Code reçu de votre adversaire</span>
-        <div class="rejoindre-cases" role="group" aria-labelledby="rejoindre-libelle">${cases}</div>
-        <input type="hidden" name="code" value="${echapper(codeSaisi.join(''))}">
-        <p class="meta">${LONGUEUR_CODE} caractères, sans tenir compte des majuscules.</p>
-      </section>
-      <div class="ecran-pied">
-        ${boutonRetour('jouer')}
-        <button type="submit" class="bouton ecran-bouton principal"${complet ? '' : ' disabled'}>Rejoindre</button>
-      </div>
-    </form>
-  </main>`, { retour: retourCoin('jouer') });
-}
+// ---------------------------------------------------------------- rejoindre une partie (code)
 
 /** Garde les lettres et les chiffres, en majuscules. Un lien d'invitation collé donne son code. */
 function nettoyerCode(brut: string): string {
@@ -466,35 +382,10 @@ export function rendreSalon(d: DonneesSalon): string {
 // ---------------------------------------------------------------- fin de partie (maquette 19)
 
 /** Jeton d'Empereur barré d'un trait : l'Empereur vaincu. */
-function empereurBarre(e: { cote: Cote; famille: Famille }): string {
-  return `<span class="fin-empereur">${jetonEmpereur({ cote: e.cote, famille: e.famille, atk: null, pv: null })}
-    <svg class="fin-barre" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path class="fin-trait" d="M-3.3 3.3 L103.3 96.7" pathLength="1"/><path class="fin-reflet" d="M4.7 10 L98 91.3" pathLength="1"/></svg>
-  </span>`;
-}
-
-/** Panneau de fin de partie, à placer dans une surcouche : Empereur vaincu, issue, trois chiffres, suite à donner. */
-export function rendreFinDePartie(d: DonneesFin): string {
-  installerDessins();
-  const entree = dernierRendu !== 'fin';
+/** Fin de partie (consignes d'Eliot du 19/12/2026), à placer dans la surcouche de la partie : voir arrivee.ts. */
+export function rendreFinDePartie(d: DonneesFinScene): string {
   dernierRendu = 'fin';
-  // main.ts dit quels Empereurs sont tombés, et de quel côté de l'écran ils étaient.
-  const empereurs = d.vaincus.map(empereurBarre).join('');
-  const chiffres: [number, string][] = [[d.tours, d.tours > 1 ? 'Tours' : 'Tour'], [d.pionsElimines, d.pionsElimines > 1 ? 'Pions éliminés' : 'Pion éliminé'], [d.cartesJouees, d.cartesJouees > 1 ? 'Cartes jouées' : 'Carte jouée']];
-  return `<section class="fin-partie fin-${d.issue}${d.vaincus.length > 1 ? ' fin-plusieurs' : ''}${entree ? ' entree' : ''}" aria-labelledby="fin-titre">
-    <span class="fin-halo" aria-hidden="true"></span>
-    ${empereurs ? `<div class="fin-empereurs" aria-hidden="true">${empereurs}</div>` : ''}
-    <h2 class="fin-titre${d.titre.length > 14 ? ' long' : ''}" id="fin-titre">${echapper(d.titre)}</h2>
-    <p class="fin-texte">${echapper(d.texte)}</p>
-    <dl class="plaque ecran-panneau fin-chiffres">${chiffres.map(([n, libelle]) => `<div><dt>${libelle}</dt><dd>${n}</dd></div>`).join('')}</dl>
-    ${d.decks ? `<p class="fin-decks">${echapper(d.decks)}</p>` : ''}
-    ${d.gain ? `<p class="fin-gain">${echapper(d.gain)}</p>` : ''}
-    <div class="fin-actions">
-      ${plaqueBouton('Menu principal', 'menu-principal')}
-      ${d.changerDeck ? plaqueBouton('Changer de deck', 'changer-deck', { donnees: { ecran: d.changerDeck } }) : ''}
-      ${d.revanche ? plaqueBouton('Revanche', 'revanche', { principal: true }) : ''}
-    </div>
-    <button type="button" class="bouton discret fin-voir" data-action="masquer-surcouche">Voir le plateau</button>
-  </section>`;
+  return htmlFin(d);
 }
 
 // ---------------------------------------------------------------- livret de règles (maquette 21)
@@ -521,6 +412,9 @@ function blocLivret(b: BlocLivret): string {
   }
 }
 
+/** Numéros des chapitres du livret, écrits au-dessus du titre (« Chapitre IV »). */
+const ROMAINS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+
 /**
  * Le livret : sommaire à gauche, chapitre ouvert sur une double page de parchemin. Le texte coule en colonnes ; un
  * chapitre plus long que la double page se feuillette (« Suivant »), puis on passe au chapitre suivant.
@@ -536,12 +430,12 @@ export function rendreLivret(o: Omit<OptionsRegles, 'decksConstruits'>): string 
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(mesurerLivret);
   return `<div class="livret">
     <nav class="plaque ecran-panneau livret-sommaire" aria-label="Sommaire des règles"><ol>
-      ${chapitres.map((ch, i) => `<li><button type="button" class="livret-chapitre" data-action="livret-chapitre" data-index="${i}"${i === livret.chapitre ? ' aria-current="true"' : ''}>${i + 1}. ${ch.titre}</button></li>`).join('')}
+      ${chapitres.map((ch, i) => `<li><button type="button" class="livret-chapitre" data-action="livret-chapitre" data-index="${i}"${i === livret.chapitre ? ' aria-current="true"' : ''}>${ch.titre}</button></li>`).join('')}
     </ol></nav>
     <article class="livret-feuille" aria-label="Chapitre ${livret.chapitre + 1} : ${echapper(c.titre.replace(/<[^>]+>/g, ''))}">
       ${coins}
       <div class="livret-fenetre"><div class="livret-colonnes" data-page="${page}" style="--page:${page}">
-        <h2 class="livret-titre">${livret.chapitre + 1}. ${typo(c.titre)}</h2>
+        <p class="zr-k">Chapitre ${ROMAINS[livret.chapitre] ?? livret.chapitre + 1}</p><h2 class="livret-titre">${typo(c.titre)}</h2>
         <p class="livret-sous-titre">${typo(c.sousTitre)}</p>
         ${c.blocs.map(blocLivret).join('')}
       </div></div>
@@ -628,13 +522,6 @@ function clicLivret(el: HTMLElement): boolean {
   return true;
 }
 
-function ecranRegles(ctx: ContexteEcrans): string {
-  return cadre('regles', `<main class="regles">
-    <h1 class="ecran-titre-gauche">Règles du jeu</h1>
-    ${rendreLivret(ctx.optionsRegles)}
-    <footer class="regles-pied">${boutonRetour()}<p class="meta">Les flèches ← et → du clavier tournent les pages.</p></footer>
-  </main>`, { voile: true });
-}
 
 // ---------------------------------------------------------------- options (maquette 22)
 
@@ -688,13 +575,6 @@ export function rendrePanneauOptions(): string {
   </div>`;
 }
 
-function ecranOptions(): string {
-  return cadre('options', `<main class="ecran-contenu options">
-    ${titreCentre('Options')}
-    ${rendrePanneauOptions()}
-    <div class="ecran-pied options-pied">${boutonRetour()}<p class="meta">Chaque réglage est enregistré aussitôt, dans ce navigateur.</p></div>
-  </main>`, { retour: retourCoin() });
-}
 
 function clicOptions(el: HTMLElement): boolean {
   const d = el.dataset;
@@ -732,16 +612,17 @@ export function rendreEcran(ctx: ContexteEcrans): string {
   const impose = ecranImpose(ecran);
   if (impose !== null) return impose;
   switch (ecran) {
-    case 'menu': return ecranMenu(ctx);
-    case 'trouver': return ecranTrouver();
-    case 'ordinateur': return ecranOrdinateur();
-    case 'jouer': return ecranJouer();
-    case 'jouer-seul': return ecranJouerSeul(ctx);
-    case 'rejoindre': return ecranRejoindre();
+    case 'menu': return scene(ctx, '');
+    case 'options': return scene(ctx, 'options', () => tiroirOptions(rendrePanneauOptions()));
+    case 'jouer': return scene(ctx, 'jouer', () => portesJouer({ partieLocaleEnCours: ctx.partieLocaleEnCours, tempsTour: REGLES_EN_LIGNE.chrono.tour }));
+    case 'trouver': return scene(ctx, 'trouver', tableTrouver);
+    case 'ordinateur': return scene(ctx, 'ordinateur', tableOrdinateur);
+    case 'rejoindre': return scene(ctx, 'rejoindre', tableAmi);
+    case 'jouer-seul': return scene(ctx, 'jouer-seul', (e) => tableSeul(ctx, e));
+    case 'boutique': return scene(ctx, 'boutique', () => sceneBoutique());
+    case 'regles': return scene(ctx, 'regles', () => reglesScene(rendreLivret(ctx.optionsRegles)));
+    case 'compte': return compteActuel() ? scene(ctx, 'compte', (e) => sceneCompte(e ? illustrationDe(e) ?? null : null)) : rendreEcranCompte('compte');
     case 'mes-decks': return ecranMesDecks();
-    case 'boutique': return ecranBoutique();
-    case 'regles': return ecranRegles(ctx);
-    case 'options': return ecranOptions();
     default: return rendreEcranCompte(ecran);
   }
 }
@@ -773,6 +654,9 @@ export function clicEcran(cible: HTMLElement, rerendre: () => void): boolean {
   switch (el.dataset.action) {
     case 'profil': if (el.dataset.pseudo) void ouvrirProfil(el.dataset.pseudo); return true;
     case 'seul-cote': coteSeul = el.dataset.cote === '1' ? 1 : 0; rerendre(); return true;
+    case 'zx-ami-deck': if (el.dataset.deck) ami.deck = el.dataset.deck; rerendre(); return true;
+    case 'zx-ami-chrono': ami.chrono = el.dataset.secondes ? Number(el.dataset.secondes) : null; rerendre(); return true;
+    case 'zx-ami-bac': ami.bac = !ami.bac; rerendre(); return true;
     case 'mes-decks': ouvrirMesDecks(); rerendre(); return true;
     case 'ecran': {
       // ECRANS_COMPTE est lu ici, pas au chargement : compte.ts et ce fichier s'importent l'un l'autre.

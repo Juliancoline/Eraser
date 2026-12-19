@@ -10,13 +10,14 @@
 // La page interroge le serveur toutes les 2 secondes (GET /api/file) ; si le serveur a perdu la recherche
 // (redémarrage), elle la relance toute seule. Style : ecrans.css.
 
+import { MODELES } from '../moteur/cartes.ts';
 import { echapper, dosHtml } from './carte.ts';
 import { compteActuel } from './compte.ts';
-import { deckPourChoix, modifierChoix, raisonChoix, selecteurDeck } from './choix-deck.ts';
+import { deckPourChoix, listeDuChoix, modifierChoix, premierJouable, raisonChoix } from './choix-deck.ts';
 import type { ChoixDeck } from './choix-deck.ts';
-import { mesDecks } from './ma-collection.ts';
-import { DECKS_DEPART } from '../moteur/decks-depart.ts';
-import { allerA, cadre, plaqueBouton, retourCoin, titreCentre } from './ecrans.ts';
+import { partiesEnCours } from './ma-collection.ts';
+import { allerA } from './ecrans.ts';
+import { actionTable, cadreTable, enCoursTable, ligneDeckTable, listeDecksTable, sectionTable, segmentsTable } from './scene-menu.ts';
 import { REGLES_EN_LIGNE } from '../moteur/en-ligne.ts';
 import type { IdJoueur } from '../moteur/types.ts';
 
@@ -31,7 +32,8 @@ type Recherche =
   | { statut: 'recherche'; debut: number }
   | { statut: 'trouvee'; code: string; jeton: string; joueur: IdJoueur; adversaire: { pseudo: string; cote: number | null }; depart: number };
 
-export interface SiegeTrouve { code: string; jeton: string; joueur: IdJoueur }
+/** Le siège de la partie trouvée, avec ce que l'arrivée au plateau montre : le pseudo de l'adversaire et votre deck. */
+export interface SiegeTrouve { code: string; jeton: string; joueur: IdJoueur; adversaire?: string; deck?: ChoixDeck | null }
 
 let recherche: Recherche = { statut: 'choix' };
 let choix: ChoixDeck | null = null;
@@ -51,8 +53,8 @@ const rerendre = () => branche?.rerendre();
 /** Le deck choisi, ou le premier jouable (ses decks, puis les decks de départ). */
 function deckChoisi(): ChoixDeck | null {
   if (choix && raisonChoix(choix) === null) return choix;
-  const tous = [...mesDecks().map((d) => `mien:${d.id}`), ...DECKS_DEPART.map((d) => `depart:${d.id}`)];
-  return tous.find((c) => raisonChoix(c) === null) ?? null;
+  const premier = premierJouable();
+  return raisonChoix(premier) === null ? premier : null;
 }
 
 async function appel<T>(chemin: string, corps?: unknown): Promise<T> {
@@ -67,64 +69,37 @@ const formatTemps = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-// ---------------------------------------------------------------- écran
+// ---------------------------------------------------------------- table « Trouver un adversaire »
 
-/** Plaque d'un joueur sur l'écran « Adversaire trouvé » : dos de carte (sans divinité), pseudo, cote. */
-function plaqueJoueur(pseudo: string, cote: number | null, soi: boolean): string {
-  const nom = soi ? `${echapper(pseudo)} <span class="meta">(vous)</span>`
-    : `<button type="button" class="lien trouve-pseudo" data-action="profil" data-pseudo="${echapper(pseudo)}" data-info="Voir le profil de ${echapper(pseudo)}.">${echapper(pseudo)}</button>`;
-  return `<div class="trouve-joueur${soi ? ' soi' : ''}">
-    ${dosHtml('neutre', { largeur: '8.5rem', classes: ['trouve-dos'] })}
-    <span class="trouve-nom">${nom}</span>
-    <span class="trouve-cote">${cote === null ? 'Non classé' : `Cote ${cote}`}</span>
-  </div>`;
-}
-
-export function ecranTrouver(): string {
-  let contenu: string;
-  let pied: string;
-  if (recherche.statut === 'trouvee') {
-    const moi = compteActuel()?.pseudo ?? 'Vous';
-    contenu = `<section class="plaque ecran-panneau trouve-panneau" aria-live="polite">
-      <p class="sur-titre">Adversaire trouvé</p>
-      <div class="trouve-duel">
-        ${plaqueJoueur(moi, null, true)}
-        <span class="trouve-contre" aria-hidden="true">contre</span>
-        ${plaqueJoueur(recherche.adversaire.pseudo, recherche.adversaire.cote, false)}
-      </div>
-      <p class="trouve-depart">Arrivée au plateau dans <b data-file-compte>${Math.max(0, Math.ceil((recherche.depart - Date.now()) / 1000))}</b> s</p>
-      <p class="meta">Partie amicale · ${tempsTour()} par tour, imposé : à la fin du temps, le tour se termine tout seul.</p>
-    </section>`;
-    pied = '';
-  } else if (recherche.statut === 'recherche') {
-    contenu = `<section class="plaque ecran-panneau file-panneau" aria-live="polite">
-      <span class="file-sablier" aria-hidden="true"></span>
-      <p class="file-titre">Recherche d'un adversaire…</p>
-      <p class="file-temps">Temps écoulé : <b data-file-temps>${formatTemps(Date.now() - recherche.debut)}</b></p>
-      <p class="meta">Partie amicale. Vous pouvez laisser cette page ouverte : la partie s'ouvrira d'elle-même.</p>
-    </section>`;
-    pied = plaqueBouton('Annuler la recherche', 'file-annuler', { principal: true });
+/**
+ * La table I de Jouer (consignes d'Eliot du 19/12/2026) : à gauche les decks, à droite le deck choisi, le type de
+ * partie et la recherche ; puis « Recherche d'un adversaire… » et « Adversaire trouvé », avec le compte à rebours du
+ * serveur avant l'arrivée au plateau. `empereurMenu` : l'Empereur de la porte I.
+ */
+export function tableTrouver(empereurMenu: string | null): string {
+  const k = deckChoisi();
+  const l = k ? listeDuChoix(k) : null;
+  const empereur = l?.empereur ? MODELES.get(l.empereur) : undefined;
+  let gauche: string;
+  let droite: string;
+  if (recherche.statut === 'choix') {
+    gauche = listeDecksTable(k, 'choisir-deck', 'file');
+    droite = sectionTable(150, 'Deck choisi', l ? `<p class="zx-titre">${echapper(l.nom)}</p><p class="zx-sous">${empereur ? `${echapper(empereur.nom)} · ` : ''}40 cartes</p>` : '<p class="zx-sous">Aucun deck jouable.</p>', true)
+      + sectionTable(330, 'Type de partie', segmentsTable([['Amicale', true, null], ['Classée · bientôt', false, null]]))
+      + sectionTable(470, 'Recherche', actionTable('Chercher un adversaire', 'file-chercher', { attributs: !k || envoiEnCours ? ' disabled' : '' })
+        + `<p class="zx-meta"><span><b>${REGLES_EN_LIGNE.chrono.tour} s</b>par tour</span><span>imposé</span></p>${erreur ? `<p class="zx-err">${echapper(erreur)}</p>` : ''}`, true)
+      + sectionTable(740, '', enCoursTable(partiesEnCours().filter((p) => !p.ordinateur && p.trouvee)));
   } else {
-    const actuel = deckChoisi();
-    contenu = `<section class="plaque ecran-panneau file-panneau choix">
-      <h2 class="sur-titre">Votre deck</h2>
-      ${selecteurDeck({ cle: 'file', actuel })}
-      <hr class="ecran-separateur">
-      <h2 class="sur-titre" id="file-type">Type de partie</h2>
-      <div class="file-types" role="group" aria-labelledby="file-type">
-        <button type="button" class="puce file-type" aria-pressed="true">Partie amicale<span class="meta">sans classement</span></button>
-        <button type="button" class="puce file-type" disabled aria-disabled="true" data-info="Les parties classées arrivent prochainement.">Partie classée<span class="meta">Prochainement</span></button>
-      </div>
-      <p class="meta file-regles">Votre adversaire voit votre pseudo et votre dos de carte, pas la divinité de votre deck. Le temps est imposé : ${tempsTour()} par tour.</p>
-      ${erreur ? `<p class="note erreur">${echapper(erreur)}</p>` : ''}
-    </section>`;
-    pied = plaqueBouton('Chercher un adversaire', 'file-chercher', { principal: true, desactive: !actuel || envoiEnCours });
+    gauche = k ? ligneDeckTable(k, true, 'voir-deck', 'file') : '';
+    droite = recherche.statut === 'recherche'
+      ? sectionTable(150, 'Recherche', `<p class="zx-titre">Recherche d'un adversaire…</p><p class="zx-sous">Temps écoulé : <b data-file-temps>${formatTemps(Date.now() - recherche.debut)}</b></p><span class="zx-sablier" aria-hidden="true"></span>`, true)
+        + sectionTable(470, '', actionTable('Annuler la recherche', 'file-annuler', { leger: true }))
+      : sectionTable(150, 'Adversaire trouvé', `<p class="zx-titre">${echapper(compteActuel()?.pseudo ?? 'Vous')} <i class="zx-contre">contre</i> ${echapper(recherche.adversaire.pseudo)}</p><p class="zx-sous">Arrivée au plateau dans <b data-file-compte>${Math.max(0, Math.ceil((recherche.depart - Date.now()) / 1000))}</b> s</p>`, true);
   }
-  return cadre(`trouver-${recherche.statut}`, `<main class="ecran-contenu trouver">
-    ${titreCentre('Trouver un adversaire')}
-    ${contenu}
-    <div class="ecran-pied">${recherche.statut === 'trouvee' ? '' : plaqueBouton('Retour', 'file-retour')}${pied}</div>
-  </main>`, recherche.statut === 'trouvee' ? {} : { retour: retourCoin({ action: 'file-retour' }) });
+  return cadreTable({
+    porte: 1, empereurMenu, titre: 'Trouver un adversaire', legende: ['I', `En ligne, ${tempsTour()} par tour`],
+    retour: recherche.statut === 'trouvee' ? '' : 'data-action="file-retour"', intitule: 'Votre deck', gauche, droite,
+  });
 }
 
 /** Le temps d'un tour imposé (data/en-ligne.json). */
@@ -167,10 +142,10 @@ function battre(): void {
     const el = document.querySelector('[data-file-compte]');
     if (el) el.textContent = String(Math.max(0, Math.ceil(reste / 1000)));
     if (reste <= 0) {
-      const { code, jeton, joueur } = recherche;
+      const { code, jeton, joueur, adversaire } = recherche;
       arreter();
       recherche = { statut: 'choix' };
-      branche?.ouvrirPartie({ code, jeton, joueur });
+      branche?.ouvrirPartie({ code, jeton, joueur, adversaire: adversaire.pseudo, deck: deckChoisi() });
     }
   } else arreter();
 }

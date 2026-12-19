@@ -14,9 +14,10 @@ import { metalPaquet } from '../moteur/paquets.ts';
 import type { TypePaquet } from '../moteur/paquets.ts';
 import { carteHtml, echapper, ficheModele } from './carte.ts';
 import { sessionPerdue } from './compte.ts';
-import { iconeDivinite, iconeRarete, installerDessins, paquetSvg, PARCHEMIN_CLAIR, piece, svg } from './dessin.ts';
+import { iconeDivinite, installerDessins, paquetSvg, PARCHEMIN_CLAIR, piece, svg } from './dessin.ts';
 import type { Famille } from './dessin.ts';
-import { boutonRetour, cadre, plaqueBouton, retourCoin, titreCentre } from './ecrans.ts';
+import { plaqueBouton } from './ecrans.ts';
+import { boutonScene, retourScene } from './scene-menu.ts';
 import { collectionChargee, maBoutique, retenirBoutique, retenirCollection } from './ma-collection.ts';
 import type { MaCollection } from './ma-collection.ts';
 import { reglages } from './options.ts';
@@ -37,7 +38,6 @@ async function appeler<T>(chemin: string, corps?: unknown): Promise<T> {
 
 const RANGS: Record<string, number> = { Commun: 0, Rare: 1, Épique: 2 };
 const CLASSES_TIRAGE = ['commun', 'rare', 'epique'];
-const pct = (n: number) => `${String(+n.toFixed(2)).replace('.', ',')} %`;
 
 /** Le nombre d'écus en toutes lettres : « 1 écu », « 30 écus ». */
 export function ecusTexte(n: number, b: BoutiqueVue | null = maBoutique()): string {
@@ -104,70 +104,6 @@ function pilesAOuvrir(liste: readonly PaquetAOuvrir[]): PaquetAOuvrir[][] {
   return [...piles.values()];
 }
 
-function plaqueAOuvrir(pile: PaquetAOuvrir[], b: BoutiqueVue): string {
-  const p = pile[0]!;
-  const t = b.paquets.find((x) => x.id === p.type);
-  if (!t) return '';
-  const offerts = pile.filter((x) => x.origine === 'cadeau').length;
-  const origine = offerts === pile.length ? (pile.length > 1 ? 'Offerts' : 'Offert') : offerts ? `${offerts} offert${offerts > 1 ? 's' : ''}` : (pile.length > 1 ? 'Achetés' : 'Acheté');
-  return `<li class="bq-a-ouvrir-paquet${pile.length > 1 ? ' pile' : ''}" style="--pile:${Math.min(pile.length, 4) - 1}">
-    <button type="button" class="bq-ouvrir" data-action="bq-ouvrir" data-id="${p.id}" aria-label="Ouvrir : ${echapper(p.nom)}${pile.length > 1 ? ` (${pile.length} à ouvrir)` : ''}"${occupe ? ' disabled' : ''}>
-      ${dessinPaquet(t, p.divinite, p.nom)}
-      ${pile.length > 1 ? `<span class="bq-nombre">× ${pile.length}</span>` : ''}
-    </button>
-    <span class="bq-a-ouvrir-nom">${echapper(p.nom)}</span>
-    <span class="meta">${origine}${t.divinite && !p.divinite ? ' · divinité à choisir' : ''}</span>
-  </li>`;
-}
-
-function lignesTaux(t: TypePaquet): string {
-  const taux = (x: TypePaquet['taux']) => (['Commun', 'Rare', 'Épique'] as const).filter((r) => x[r] > 0)
-    .map((r) => `<span class="bq-taux">${iconeRarete(r)}${pct(x[r])}</span>`).join('');
-  return `<p class="bq-taux-ligne"><span class="meta">${t.derniere_carte ? `${t.cartes - 1} premières` : 'Chaque carte'}</span>${taux(t.taux)}</p>`
-    + (t.derniere_carte ? `<p class="bq-taux-ligne"><span class="meta">Dernière</span>${taux(t.derniere_carte)}</p>` : '');
-}
-
-function plaqueType(t: TypePaquet, b: BoutiqueVue): string {
-  const dv = t.divinite ? divinite : null;
-  const nom = nomType(t, dv, b);
-  const manque = t.prix - b.ecus;
-  const choix = t.divinite ? `<div class="bq-divinites" role="group" aria-label="Divinité du paquet">${b.divinites.map((d) =>
-    `<button type="button" class="bq-divinite" data-action="bq-divinite" data-deck="${d.id}" aria-pressed="${d.id === divinite}" title="${echapper(d.nom)}">${iconeDivinite(d.id, undefined, PARCHEMIN_CLAIR)}<span>${echapper(d.nom)}</span></button>`).join('')}</div>` : '';
-  return `<article class="plaque bq-type">
-    ${dessinPaquet(t, dv, nom)}
-    <div class="bq-type-texte">
-      <h3>${echapper(nom)}</h3>
-      <p>${echapper(t.description)}</p>
-      ${choix}
-      ${lignesTaux(t)}
-      <div class="bq-achat">
-        <span class="bq-prix">${pieceEcu()}${ecusTexte(t.prix, b)}</span>
-        ${plaqueBouton('Acheter', 'bq-acheter', { principal: manque <= 0, desactive: manque > 0 || occupe, donnees: { paquet: t.id } })}
-      </div>
-      ${manque > 0 ? `<p class="meta bq-manque">Il vous manque ${ecusTexte(manque, b)}.</p>` : ''}
-    </div>
-  </article>`;
-}
-
-function sectionGains(b: BoutiqueVue): string {
-  const g = b.gains;
-  const lignes = [
-    `Une victoire en ligne : <b>${ecusTexte(g.victoire, b)}</b>${g.premiere_victoire_du_jour ? `, et <b>${ecusTexte(g.premiere_victoire_du_jour, b)}</b> de plus pour la première victoire du jour` : ''}.`,
-    `Une défaite : <b>${ecusTexte(g.defaite, b)}</b> ; une partie nulle : <b>${ecusTexte(g.nulle, b)}</b>.`,
-    `Seules les parties en ligne contre un autre joueur, sans bac à sable, d'au moins ${g.tours_minimum} tours, rapportent : ${g.parties_par_jour} par jour au plus (le compte repart à minuit, heure de Paris). « Jouer seul » ne rapporte rien.`,
-  ];
-  const v = b.versions;
-  const versions = v.foil + v.full_art + v.full_art_foil > 0
-    ? `<p class="meta">Chaque carte tirée a ${pct(v.foil)} de chances d'être foil, ${pct(v.full_art)} d'être full art et ${pct(v.full_art_foil)} d'être full art foil. Une carte que vous avez déjà au complet vous donne une version qui vous manque (foil, puis full art, puis full art foil).</p>`
-    : '';
-  return `<section class="plaque bq-gains" aria-labelledby="bq-gains-titre">
-    <h2 class="sur-titre" id="bq-gains-titre">Gagner des ${b.monnaie.pluriel}</h2>
-    <ul>${lignes.map((l) => `<li>${l}</li>`).join('')}</ul>
-    <p class="bq-jour">Aujourd'hui : ${b.jour.parties} / ${g.parties_par_jour} partie${g.parties_par_jour > 1 ? 's' : ''} récompensée${b.jour.parties > 1 ? 's' : ''}${g.premiere_victoire_du_jour ? ` · première victoire du jour ${b.jour.victoire ? 'faite' : `à faire (+${g.premiere_victoire_du_jour})`}` : ''}.</p>
-    ${versions}
-  </section>`;
-}
-
 const MOTS_VERSION: Record<Version, string> = { normale: '', foil: 'Foil', full_art: 'Full art', full_art_foil: 'Full art foil' };
 
 function ecranOuverture(o: Ouverture, b: BoutiqueVue | null): string {
@@ -208,31 +144,38 @@ function ecranOuverture(o: Ouverture, b: BoutiqueVue | null): string {
   </div>`;
 }
 
-export function ecranBoutique(): string {
+/**
+ * La Boutique dans la scène du menu (consignes d'Eliot du 19/12/2026) : à gauche de la couture, les paquets à ouvrir en
+ * éventail et « Ouvrir » ; à droite, le solde, les paquets à acheter (prix sur la pièce) et ce que rapporte une partie.
+ */
+export function sceneBoutique(): string {
   const b = maBoutique();
-  const corps = !b
-    ? '<p class="meta bq-vide">La boutique se charge… Si rien ne vient, revenez au menu puis réessayez.</p>'
-    : `<section class="plaque bq-solde" aria-label="Vos ${b.monnaie.pluriel}">
-        ${pieceEcu('bq-piece grande')}
-        <span class="bq-solde-texte"><b>${b.ecus}</b> ${b.ecus > 1 ? b.monnaie.pluriel : b.monnaie.singulier}</span>
-      </section>
-      <p class="bq-message${message ? ` ${message.genre}` : ''}" role="status" aria-live="polite">${message ? echapper(message.texte) : ''}</p>
-      <section class="bq-section" aria-labelledby="bq-a-ouvrir-titre">
-        <h2 class="sur-titre" id="bq-a-ouvrir-titre">Vos paquets à ouvrir${b.aOuvrir.length ? ` (${b.aOuvrir.length})` : ''}</h2>
-        ${b.aOuvrir.length
-          ? `<ul class="bq-a-ouvrir">${pilesAOuvrir(b.aOuvrir).map((pile) => plaqueAOuvrir(pile, b)).join('')}</ul><p class="meta">Cliquez un paquet pour l'ouvrir.</p>`
-          : `<p class="meta">Aucun paquet à ouvrir. Achetez-en ci-dessous avec vos ${b.monnaie.pluriel}.</p>`}
-      </section>
-      <section class="bq-section" aria-labelledby="bq-acheter-titre">
-        <h2 class="sur-titre" id="bq-acheter-titre">Acheter des paquets</h2>
-        <div class="bq-types">${b.paquets.map((t) => plaqueType(t, b)).join('')}</div>
-      </section>
-      ${sectionGains(b)}`;
-  return cadre('boutique', `<main class="ecran-contenu bq">
-    ${titreCentre('Boutique')}
-    ${corps}
-    <div class="ecran-actions">${boutonRetour()}</div>
-  </main>${ouverture ? ecranOuverture(ouverture, b) : ''}${choixHtml(b)}`, { voile: true, retour: ouverture || aChoisir !== null ? '' : retourCoin() });
+  if (!b) return `<div class="zb"><div class="zb-g">${retourScene()}<h1 class="zb-titre">Boutique</h1><p class="zb-vide">La boutique se charge…</p></div><div class="zb-d"></div></div>`;
+  const piles = pilesAOuvrir(b.aOuvrir);
+  const premier = piles[0]?.[0];
+  const type = premier ? b.paquets.find((x) => x.id === premier.type) : undefined;
+  const total = b.aOuvrir.length;
+  const eventail = b.aOuvrir.slice(0, 5).map((x, i, l) => {
+    const t = b.paquets.find((y) => y.id === x.type);
+    return t ? `<div style="--rot:${(i - (l.length - 1) / 2) * 12}deg">${dessinPaquet(t, x.divinite, x.nom)}</div>` : '';
+  }).join('');
+  const titre = piles.length === 1 ? (total > 1 ? `${total} ${echapper(premier!.nom.replace(/^Paquet/, 'paquets'))}` : echapper(premier!.nom)) : `${total} paquets`;
+  const detail = `${piles.length > 1 ? `${piles.map((l) => `${l.length} × ${echapper(l[0]!.nom)}`).join(' · ')}. ` : ''}${b.aOuvrir.every((x) => x.origine === 'cadeau') ? 'Offerts à votre arrivée. ' : ''}${type?.divinite && !premier?.divinite ? 'Vous choisissez la divinité au moment d\'ouvrir chacun.' : ''}`;
+  const gauche = total
+    ? `<div class="zb-ev">${eventail}</div><div class="zb-ouv"><div class="zb-k">À ouvrir</div><h2>${titre}</h2><p>${detail}</p>${boutonScene('Ouvrir', 'bq-ouvrir', ` data-id="${premier!.id}"${occupe ? ' disabled' : ''}`, ' zb-grand')}</div>`
+    : `<div class="zb-ouv"><div class="zb-k">À ouvrir</div><h2>Aucun paquet</h2><p>Achetez-en à droite avec vos ${echapper(b.monnaie.pluriel)}.</p></div>`;
+  const liste = b.paquets.map((t) => {
+    const dv = t.divinite ? divinite : null;
+    const nom = nomType(t, dv, b);
+    const manque = t.prix - b.ecus;
+    const choix = t.divinite ? `<span class="zb-div">${b.divinites.map((d) => `<button type="button" data-action="bq-divinite" data-deck="${d.id}" aria-pressed="${d.id === divinite}" title="${echapper(d.nom)}">${iconeDivinite(d.id, undefined, PARCHEMIN_CLAIR)}</button>`).join('')}</span>` : '';
+    return `<div class="zb-type${manque > 0 ? ' non' : ''}"><div class="zb-pq">${dessinPaquet(t, dv, nom)}</div><div class="zb-t"><b>${echapper(nom)}</b><span>${echapper(t.description)}</span>${choix}</div><button type="button" class="zb-prix" data-action="bq-acheter" data-paquet="${t.id}"${manque > 0 || occupe ? ' disabled' : ''} title="${manque > 0 ? `Il vous manque ${ecusTexte(manque, b)}` : 'Acheter'}">${pieceEcu()}${t.prix}</button></div>`;
+  }).join('');
+  const g = b.gains;
+  return `<div class="zb"><div class="zb-g">${retourScene()}<h1 class="zb-titre">Boutique</h1>${gauche}</div>
+<div class="zb-d"><div class="zb-solde">${pieceEcu()}<b>${b.ecus}</b><small>${echapper(b.ecus > 1 ? b.monnaie.pluriel : b.monnaie.singulier)}</small></div><nav class="zb-liste">${liste}</nav>
+<p class="zb-msg${message ? ` ${message.genre}` : ''}" role="status" aria-live="polite">${message ? echapper(message.texte) : ''}</p>
+<p class="zb-gains">Victoire <b>${g.victoire}</b> · défaite <b>${g.defaite}</b> · nulle <b>${g.nulle}</b>${g.premiere_victoire_du_jour ? ` · première victoire du jour <b>+${g.premiere_victoire_du_jour}</b>` : ''}</p></div></div>${ouverture ? ecranOuverture(ouverture, b) : ''}${choixHtml(b)}`;
 }
 
 function choixHtml(b: BoutiqueVue | null): string {

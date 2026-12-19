@@ -4,12 +4,13 @@
 // que l'ordinateur va jouer pour tester des affiches » : un deck de départ ou un de ses decks, sans regarder sa
 // collection) ; la partie ne rapporte rien. Style : ecrans.css.
 
+import { MODELES } from '../moteur/cartes.ts';
 import { echapper } from './carte.ts';
-import { afficheDecks, ALEATOIRE, deckPourChoix, modifierChoix, raisonChoix, selecteurDeck } from './choix-deck.ts';
+import { ALEATOIRE, deckPourChoix, listeDuChoix, modifierChoix, premierJouable, raisonChoix } from './choix-deck.ts';
 import type { ChoixDeck } from './choix-deck.ts';
-import { allerA, cadre, plaqueBouton, retourCoin, titreCentre } from './ecrans.ts';
-import { mesDecks } from './ma-collection.ts';
-import { DECKS_DEPART } from '../moteur/decks-depart.ts';
+import { allerA } from './ecrans.ts';
+import { partiesEnCours } from './ma-collection.ts';
+import { actionTable, cadreTable, enCoursTable, jetonTable, listeDecksTable, sectionTable, segmentsTable } from './scene-menu.ts';
 import { NIVEAUX, NOMS_NIVEAUX } from '../ia/niveaux.ts';
 import type { Niveau } from '../ia/niveaux.ts';
 import type { IdJoueur } from '../moteur/types.ts';
@@ -22,7 +23,6 @@ const DESCRIPTIONS: Record<Niveau, string> = {
 
 let choix: ChoixDeck | null = null;
 /** Le deck de l'Ordinateur : « aleatoire », ou un choix (deck de départ, un de ses decks), gardé le temps de la visite. */
-// Valeur écrite en clair : ALEATOIRE vient de choix-deck.ts, qui importe ce fichier par ecrans.ts (import circulaire).
 let choixOrdinateur: ChoixDeck = 'aleatoire';
 let niveau: Niveau = 'normal';
 /** Le côté de l'affiche dont le sélecteur est ouvert : 0, votre deck ; 1, celui de l'ordinateur. */
@@ -30,7 +30,10 @@ let cote: 0 | 1 = 0;
 let envoi = false;
 let erreur: string | null = null;
 
-let branche: { rerendre: () => void; ouvrirPartie: (s: { code: string; jeton: string; joueur: IdJoueur }) => void } | null = null;
+/** La partie créée, avec ce que l'arrivée au plateau montre : les deux decks (null : aléatoire) et le niveau. */
+export interface PartieOrdinateur { code: string; jeton: string; joueur: IdJoueur; deck: ChoixDeck; deckOrdinateur: ChoixDeck | null; niveau: string }
+
+let branche: { rerendre: () => void; ouvrirPartie: (s: PartieOrdinateur) => void } | null = null;
 
 /** Ce que main.ts fournit : redessiner la page, et ouvrir la partie créée. */
 export function brancherOrdinateur(b: NonNullable<typeof branche>): void { branche = b; }
@@ -38,30 +41,27 @@ export function brancherOrdinateur(b: NonNullable<typeof branche>): void { branc
 /** Le deck choisi, ou le premier jouable (ses decks, puis les decks de départ). */
 function deckChoisi(): ChoixDeck | null {
   if (choix && raisonChoix(choix) === null) return choix;
-  const tous = [...mesDecks().map((d) => `mien:${d.id}`), ...DECKS_DEPART.map((d) => `depart:${d.id}`)];
-  return tous.find((c) => raisonChoix(c) === null) ?? null;
+  const premier = premierJouable();
+  return raisonChoix(premier) === null ? premier : null;
 }
 
-export function ecranOrdinateur(): string {
-  const actuel = deckChoisi();
-  return cadre('ordinateur', `<main class="ecran-contenu ordinateur">
-    ${titreCentre('Jouer contre l\'ordinateur')}
-    <section class="plaque ecran-panneau file-panneau choix">
-      ${afficheDecks([{ cle: 'ordinateur', titre: 'Votre deck', choix: actuel }, { cle: 'ordinateur-adverse', titre: 'Deck de l\'ordinateur', choix: deckOrdinateur(), libre: true }], cote, 'ordinateur-cote')}
-      ${cote === 0
-        ? selecteurDeck({ cle: 'ordinateur', actuel })
-        : `<p class="meta affiche-aide">Choisissez un deck précis pour tester une affiche : l'ordinateur peut jouer n'importe quel deck de départ ou un de vos decks, même si vous n'en avez pas les cartes.</p>
-          ${selecteurDeck({ cle: 'ordinateur-adverse', actuel: deckOrdinateur(), libre: true })}`}
-      <hr class="ecran-separateur">
-      <h2 class="sur-titre" id="ordinateur-niveau">Niveau de l'ordinateur</h2>
-      <div class="file-types" role="group" aria-labelledby="ordinateur-niveau">
-        ${NIVEAUX.map((n) => `<button type="button" class="puce file-type" aria-pressed="${n === niveau}" data-action="ordinateur-niveau" data-niveau="${n}">${NOMS_NIVEAUX[n]}<span class="meta">${DESCRIPTIONS[n]}</span></button>`).join('')}
-      </div>
-      <p class="meta file-regles">L'ordinateur ne voit ni votre main, ni votre deck, ni lequel de vos Empereurs est le vrai. Pas de chrono ; la partie ne rapporte rien et ne compte pas dans votre profil.</p>
-      ${erreur ? `<p class="note erreur">${echapper(erreur)}</p>` : ''}
-    </section>
-    <div class="ecran-pied">${plaqueBouton('Retour', 'ordinateur-retour')}${plaqueBouton('Commencer la partie', 'ordinateur-commencer', { principal: true, desactive: !actuel || envoi })}</div>
-  </main>`, { retour: retourCoin({ action: 'ordinateur-retour' }) });
+/**
+ * La table II de Jouer (consignes d'Eliot du 19/12/2026) : à gauche votre deck (ou, en changeant de côté, celui de
+ * l'ordinateur, « Aléatoire » en tête), à droite son deck, le niveau et « Commencer ». `empereurMenu` : pour le cadre.
+ */
+export function tableOrdinateur(empereurMenu: string | null): string {
+  const k = deckChoisi();
+  const a = deckOrdinateur();
+  const la = a === ALEATOIRE ? null : listeDuChoix(a);
+  const ea = la?.empereur ? MODELES.get(la.empereur) : undefined;
+  const [intitule, gauche] = cote === 0
+    ? ['Votre deck', listeDecksTable(k, 'choisir-deck', 'ordinateur')]
+    : ['Deck de l\'ordinateur <button type="button" class="zx-lien" data-action="ordinateur-cote" data-cote="0">‹ le vôtre</button>', listeDecksTable(a, 'choisir-deck', 'ordinateur-adverse', true)];
+  const droite = sectionTable(150, 'Son deck', `<div class="zx-son">${jetonTable(la?.empereur)}<div><p class="zx-titre">${a === ALEATOIRE ? 'Aléatoire' : echapper(la?.nom ?? '')}</p><p class="zx-sous">${a === ALEATOIRE ? 'un deck de départ' : echapper(ea?.nom ?? '')} · <button type="button" class="zx-lien" data-action="ordinateur-cote" data-cote="${cote ? 0 : 1}">${cote ? 'fini' : 'changer'}</button></p></div></div>`, true)
+    + sectionTable(330, 'Niveau', segmentsTable(NIVEAUX.map((n) => [NOMS_NIVEAUX[n], n === niveau, 'ordinateur-niveau', ` data-niveau="${n}"`])) + `<p class="zx-sous">${echapper(DESCRIPTIONS[niveau])}</p>`)
+    + sectionTable(520, 'Partie', actionTable('Commencer', 'ordinateur-commencer', { attributs: !k || envoi ? ' disabled' : '' }) + (erreur ? `<p class="zx-err">${echapper(erreur)}</p>` : '') + '<p class="zx-meta"><span>Pas de chrono</span><span>ne compte pas au profil</span></p>', true)
+    + sectionTable(740, '', enCoursTable(partiesEnCours().filter((p) => p.ordinateur)));
+  return cadreTable({ porte: 2, empereurMenu, titre: 'Contre l\'ordinateur', legende: ['II', 'Facile, Normal ou Difficile'], retour: 'data-action="ordinateur-retour"', intitule, gauche, droite });
 }
 
 /** Le deck de l'Ordinateur, s'il peut toujours être joué (sinon : aléatoire). */
@@ -79,7 +79,8 @@ async function commencer(): Promise<void> {
     const r = await fetch('/api/ordinateur', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deck: deckPourChoix(deck), niveau, ...(deckOrdinateur() === ALEATOIRE ? {} : { deckOrdinateur: deckPourChoix(deckOrdinateur()) }) }) });
     const donnees = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(donnees.erreur ?? `Erreur ${r.status}`);
-    branche?.ouvrirPartie(donnees as { code: string; jeton: string; joueur: IdJoueur });
+    const adverse = deckOrdinateur();
+    branche?.ouvrirPartie({ ...(donnees as { code: string; jeton: string; joueur: IdJoueur }), deck, deckOrdinateur: adverse === ALEATOIRE ? null : adverse, niveau: NOMS_NIVEAUX[niveau] });
   } catch (err) {
     erreur = (err as Error).message;
   } finally {
