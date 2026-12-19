@@ -27,6 +27,7 @@
     "src",
     "tests",
     "outils/atelier",
+    "outils/maquette",
     "vite.config.ts"
   ]
 }
