@@ -268,7 +268,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Actif : échangez la position de cet Empereur et d'un pion ou Empereur allié.",
-    "description_image": "Saälafaiïl, dieu sans visage humain : une haute silhouette drapée d'un long manteau sarcelle à boutons de laiton, dont le capuchon ne laisse voir qu'un tourbillon d'étoiles et de cuivre ; il fait rouler des dés d'une longue main et tient de l'autre des fils de marionnettiste qui sortent du cadre. Sa silhouette se dédouble dans un tourbillon de lumière, comme s'il échangeait sa place avec un allié. Quai de port embrumé, éclats de cuivre dans la brume.",
+    "description_image": "Saälafaiïl, dieu du hasard, sans visage humain : une haute silhouette drapée d'un long manteau sarcelle à boutons de laiton, dont le capuchon s'ouvre sur un vide où tournent des étoiles de cuivre. Debout sur le beaupré d'un navire qui fend la brume, il jette en l'air une poignée de dés d'os, figés en plein vol et brillants comme des étoiles. Son manteau claque au vent. Derrière lui, une brume pâle et un soleil blanc voilé.",
     "types": [
       "Empereur",
       "Dieu"

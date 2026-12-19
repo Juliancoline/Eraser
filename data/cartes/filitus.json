@@ -102,7 +102,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : ce pion traverse les jetons Arbre comme s'il avait Vol.",
-    "description_image": "Un grand loup géant des jungles, mi-homme mi-loup, pelage tacheté de vert mousse et bois couverts de lianes, bondit à travers le tronc d'un arbre qui s'ouvre devant lui comme un rideau. Jungle dense et humide. Rais de soleil doré dans le feuillage, yeux d'ambre.",
+    "description_image": "Un Ionde des jungles, grand loup sauvage au pelage tacheté de vert mousse, des bois de cerf couverts de lianes sur le crâne, bondit au galop à travers un rideau de lianes et de troncs qui s'écartent sur son passage comme de la fumée. Derrière lui, une clairière noyée de brume lumineuse ; ses yeux d'ambre brillent.",
     "types": [
       "Bête",
       "Chevalier"
@@ -1043,7 +1043,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : vos jetons Arbre et Dryade ont +3 ATK et Riposte.\nActif : invoquez 2 jetons Arbre.",
-    "description_image": "Mélène, titan aussi haute qu'une colline, faite de terre, d'écorce et de racines, sans visage humain : à la place de la tête, une couronne de branches en fleurs. Elle avance à grands pas dans une vallée ; à chacun de ses pas, des arbres armés et des dryades surgissent du sol et marchent avec elle. Vue d'en bas, depuis l'herbe, sa silhouette coupe un ciel pâle.",
+    "description_image": "Mélène, mère des natures, titan douce et immense au corps de terre, d'écorce, de mousse et de fleurs blanches, sans visage humain : une couronne de branches fleuries à la place des traits. Au cœur d'une forêt profonde, elle ouvre grand les bras ; de ses paumes jaillissent deux jeunes arbres gorgés de lumière dorée, et à ses pieds des dryades et des arbres armés se dressent, prêts au combat. Une trouée dans les feuillages fait tomber sur elle une lumière d'or qui tranche avec la pénombre verte de la forêt.",
     "types": [
       "Titan",
       "Colosse"

@@ -117,12 +117,11 @@
     },
     "empereur-saalafaiil-la-chance-et-le-controle": {
       "fichier": "empereur-saalafaiil-la-chance-et-le-controle.webp",
-      "empreinte": "e56864cfe7",
-      "prompt": "fb56f3ed50",
+      "empreinte": "3d23ddb93a",
+      "prompt": "d5e64c167e",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-18T19:21:27.340Z",
-      "avis": "moyenne"
+      "le": "2026-12-19T14:06:39.094Z"
     },
     "empereur-zemo-le-silence-ou-la-musique": {
       "fichier": "empereur-zemo-le-silence-ou-la-musique.webp",
@@ -212,7 +211,8 @@
       "prompt": "dab522ef89",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:49:08.281Z"
+      "le": "2026-12-19T13:49:08.281Z",
+      "avis": "belle"
     },
     "filitus-colosse-aux-chaines": {
       "fichier": "filitus-colosse-aux-chaines.webp",
@@ -265,7 +265,8 @@
       "prompt": "c362a13fbd",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:49:24.587Z"
+      "le": "2026-12-19T13:49:24.587Z",
+      "avis": "belle"
     },
     "filitus-forge-sacree": {
       "fichier": "filitus-forge-sacree.webp",
@@ -278,12 +279,11 @@
     },
     "filitus-frere-soigneur": {
       "fichier": "filitus-frere-soigneur.webp",
-      "empreinte": "822e49c88a",
-      "prompt": "f971331af4",
+      "empreinte": "3dab287ee7",
+      "prompt": "b0f4206079",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T12:45:42.764Z",
-      "avis": "moyenne"
+      "le": "2026-12-19T14:05:58.536Z"
     },
     "filitus-golem-de-pierre": {
       "fichier": "filitus-golem-de-pierre.webp",
@@ -309,7 +309,8 @@
       "prompt": "da351f21c5",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:48:35.709Z"
+      "le": "2026-12-19T13:48:35.709Z",
+      "avis": "belle"
     },
     "filitus-guerrier": {
       "fichier": "filitus-guerrier.webp",
@@ -322,11 +323,11 @@
     },
     "filitus-hal-go-le-batisseur": {
       "fichier": "filitus-hal-go-le-batisseur.webp",
-      "empreinte": "33c00d5464",
-      "prompt": "4ff71f3fde",
+      "empreinte": "671ef402ef",
+      "prompt": "bb7f329b4a",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:49:05.934Z"
+      "le": "2026-12-19T14:07:45.305Z"
     },
     "filitus-hospice-de-filitus": {
       "fichier": "filitus-hospice-de-filitus.webp",
@@ -397,7 +398,8 @@
       "prompt": "43b1ec6202",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:48:18.139Z"
+      "le": "2026-12-19T13:48:18.139Z",
+      "avis": "belle"
     },
     "filitus-marche-de-la-foret": {
       "fichier": "filitus-marche-de-la-foret.webp",
@@ -468,7 +470,8 @@
       "prompt": "b6ff24625b",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:48:51.675Z"
+      "le": "2026-12-19T13:48:51.675Z",
+      "avis": "moyenne"
     },
     "filitus-perfection": {
       "fichier": "filitus-perfection.webp",
@@ -566,7 +569,8 @@
       "prompt": "245b7b9413",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:47:45.039Z"
+      "le": "2026-12-19T13:47:45.039Z",
+      "avis": "belle"
     },
     "filitus-sanatorium-des-fievres": {
       "fichier": "filitus-sanatorium-des-fievres.webp",
@@ -574,7 +578,8 @@
       "prompt": "5529df8026",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:47:59.634Z"
+      "le": "2026-12-19T13:47:59.634Z",
+      "avis": "moyenne"
     },
     "filitus-sanctuaire-inviolable": {
       "fichier": "filitus-sanctuaire-inviolable.webp",
@@ -636,7 +641,8 @@
       "prompt": "05c821fb59",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:48:34.059Z"
+      "le": "2026-12-19T13:48:34.059Z",
+      "avis": "moyenne"
     },
     "filitus-tour-de-siege": {
       "fichier": "filitus-tour-de-siege.webp",
@@ -782,7 +788,8 @@
       "prompt": "d4433fd8b9",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:47:27.891Z"
+      "le": "2026-12-19T13:47:27.891Z",
+      "avis": "moyenne"
     },
     "hera-chair-recousue": {
       "fichier": "hera-chair-recousue.webp",
@@ -979,12 +986,11 @@
     },
     "hera-la-bete-de-la-lande": {
       "fichier": "hera-la-bete-de-la-lande.webp",
-      "empreinte": "deab2b8c7c",
-      "prompt": "88e72e1fdf",
+      "empreinte": "96a3624738",
+      "prompt": "ed762c5c02",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T12:50:48.336Z",
-      "avis": "moyenne"
+      "le": "2026-12-19T14:05:31.224Z"
     },
     "hera-lisvall-ba-la-peste-vivante": {
       "fichier": "hera-lisvall-ba-la-peste-vivante.webp",
@@ -1161,12 +1167,11 @@
     },
     "hera-rosariel-mere-des-goules": {
       "fichier": "hera-rosariel-mere-des-goules.webp",
-      "empreinte": "6af5346a0e",
-      "prompt": "cc91673bfb",
+      "empreinte": "54f166560b",
+      "prompt": "d95d4473df",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:22:20.766Z",
-      "avis": "moyenne"
+      "le": "2026-12-19T14:05:22.744Z"
     },
     "hera-saignee": {
       "fichier": "hera-saignee.webp",
@@ -1208,12 +1213,11 @@
     },
     "hera-traqueur-de-la-meute": {
       "fichier": "hera-traqueur-de-la-meute.webp",
-      "empreinte": "6f823435e4",
-      "prompt": "7259015739",
+      "empreinte": "19f016abb9",
+      "prompt": "f5ff43dcff",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-18T18:56:17.563Z",
-      "avis": "moyenne"
+      "le": "2026-12-19T14:06:37.935Z"
     },
     "hera-unathamas": {
       "fichier": "hera-unathamas.webp",
@@ -1263,12 +1267,11 @@
     },
     "jeton-arbre-gardien": {
       "fichier": "jeton-arbre-gardien.webp",
-      "empreinte": "1ac8de842f",
-      "prompt": "36891acc9f",
+      "empreinte": "6e0e119a20",
+      "prompt": "3d9cc816d5",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-18T18:43:25.409Z",
-      "avis": "moyenne"
+      "le": "2026-12-19T14:07:06.069Z"
     },
     "jeton-colosse": {
       "fichier": "jeton-colosse.webp",
@@ -1349,7 +1352,8 @@
       "prompt": "e1c2c1b2eb",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:47:52.496Z"
+      "le": "2026-12-19T13:47:52.496Z",
+      "avis": "belle"
     },
     "khim-tay-araignee-du-val-hemu": {
       "fichier": "khim-tay-araignee-du-val-hemu.webp",
@@ -1408,21 +1412,19 @@
     },
     "khim-tay-chevalier": {
       "fichier": "khim-tay-chevalier.webp",
-      "empreinte": "6d0adf687b",
-      "prompt": "012013b096",
+      "empreinte": "9321a01158",
+      "prompt": "c2e2941b59",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-18T19:03:26.318Z",
-      "avis": "moyenne"
+      "le": "2026-12-19T14:04:21.658Z"
     },
     "khim-tay-chevalier-des-ombres": {
       "fichier": "khim-tay-chevalier-des-ombres.webp",
-      "empreinte": "5e0dc201d5",
-      "prompt": "573f64a8c7",
+      "empreinte": "e5dcc2459d",
+      "prompt": "acae3377de",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T12:53:01.839Z",
-      "avis": "moyenne"
+      "le": "2026-12-19T14:04:56.762Z"
     },
     "khim-tay-chroniqueur": {
       "fichier": "khim-tay-chroniqueur.webp",
@@ -1473,13 +1475,11 @@
     },
     "khim-tay-douaniere-de-naa-dry": {
       "fichier": "khim-tay-douaniere-de-naa-dry.webp",
-      "empreinte": "bd6690eed6",
-      "prompt": "ad5104eee0",
+      "empreinte": "cc6b0c8a73",
+      "prompt": "11a5a56ead",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-18T18:13:46.715Z",
-      "garder": true,
-      "avis": "moyenne"
+      "le": "2026-12-19T14:04:49.721Z"
     },
     "khim-tay-eclipse": {
       "fichier": "khim-tay-eclipse.webp",
@@ -1615,16 +1615,16 @@
       "prompt": "19e553ed0b",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:46:53.253Z"
+      "le": "2026-12-19T13:46:53.253Z",
+      "avis": "belle"
     },
     "khim-tay-mage-des-cendres": {
       "fichier": "khim-tay-mage-des-cendres.webp",
-      "empreinte": "717c2d5c7f",
-      "prompt": "7dce070546",
+      "empreinte": "035bd6ed37",
+      "prompt": "0621fd203c",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-18T18:15:17.665Z",
-      "avis": "moyenne"
+      "le": "2026-12-19T14:04:54.910Z"
     },
     "khim-tay-meaver-sal": {
       "fichier": "khim-tay-meaver-sal.webp",
@@ -1651,7 +1651,8 @@
       "prompt": "8674c51fab",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:46:51.879Z"
+      "le": "2026-12-19T13:46:51.879Z",
+      "avis": "belle"
     },
     "khim-tay-nid-d-araignees": {
       "fichier": "khim-tay-nid-d-araignees.webp",
@@ -1674,20 +1675,19 @@
     },
     "khim-tay-oracle-de-l-empire": {
       "fichier": "khim-tay-oracle-de-l-empire.webp",
-      "empreinte": "7ff2f2e0a7",
-      "prompt": "f1ae20a7cf",
+      "empreinte": "4e2ddfef04",
+      "prompt": "0f17ec338a",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-18T19:11:11.427Z",
-      "avis": "moyenne"
+      "le": "2026-12-19T14:04:21.809Z"
     },
     "khim-tay-ossuaire": {
       "fichier": "khim-tay-ossuaire.webp",
-      "empreinte": "16c569cb2b",
-      "prompt": "1a7fc7253c",
+      "empreinte": "6173b2fceb",
+      "prompt": "f3ef832072",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:47:21.165Z"
+      "le": "2026-12-19T14:04:19.107Z"
     },
     "khim-tay-oubli": {
       "fichier": "khim-tay-oubli.webp",
@@ -1695,7 +1695,8 @@
       "prompt": "2942c51ffc",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:47:00.543Z"
+      "le": "2026-12-19T13:47:00.543Z",
+      "avis": "belle"
     },
     "khim-tay-pacte-des-trois": {
       "fichier": "khim-tay-pacte-des-trois.webp",
@@ -1721,7 +1722,8 @@
       "prompt": "f4002da05e",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:49:38.713Z"
+      "le": "2026-12-19T13:49:38.713Z",
+      "avis": "moyenne"
     },
     "khim-tay-presage": {
       "fichier": "khim-tay-presage.webp",
@@ -1906,12 +1908,11 @@
     },
     "khim-tay-za-lelelele": {
       "fichier": "khim-tay-za-lelelele.webp",
-      "empreinte": "61daf52f58",
-      "prompt": "68e34aedeb",
+      "empreinte": "7749e6b7b4",
+      "prompt": "469032fe4a",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T12:57:18.391Z",
-      "avis": "moyenne"
+      "le": "2026-12-19T14:05:29.999Z"
     },
     "khim-tay-zarenror-rith": {
       "fichier": "khim-tay-zarenror-rith.webp",
@@ -1992,7 +1993,8 @@
       "prompt": "e1e459725d",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:50:15.045Z"
+      "le": "2026-12-19T13:50:15.045Z",
+      "avis": "belle"
     },
     "renanda-arsenal-du-port": {
       "fichier": "renanda-arsenal-du-port.webp",
@@ -2014,11 +2016,11 @@
     },
     "renanda-baie-des-epices": {
       "fichier": "renanda-baie-des-epices.webp",
-      "empreinte": "8daec0858b",
-      "prompt": "c6aeb1e0cd",
+      "empreinte": "7206677fde",
+      "prompt": "ad46d4eea9",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:50:39.118Z"
+      "le": "2026-12-19T14:06:02.094Z"
     },
     "renanda-baril-de-peste": {
       "fichier": "renanda-baril-de-peste.webp",
@@ -2242,7 +2244,8 @@
       "prompt": "cc977ae8ff",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:49:41.753Z"
+      "le": "2026-12-19T13:49:41.753Z",
+      "avis": "belle"
     },
     "renanda-guerrier": {
       "fichier": "renanda-guerrier.webp",
@@ -2322,16 +2325,16 @@
       "prompt": "686137aaa5",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:50:08.874Z"
+      "le": "2026-12-19T13:50:08.874Z",
+      "avis": "belle"
     },
     "renanda-navigatrice-des-brumes": {
       "fichier": "renanda-navigatrice-des-brumes.webp",
-      "empreinte": "55f5772728",
-      "prompt": "6698980ed2",
+      "empreinte": "fe8bc335dc",
+      "prompt": "2d46cc814b",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:26:24.311Z",
-      "avis": "moyenne"
+      "le": "2026-12-19T14:06:03.674Z"
     },
     "renanda-oracle-mecanique": {
       "fichier": "renanda-oracle-mecanique.webp",
@@ -2371,11 +2374,11 @@
     },
     "renanda-prototype-n-14": {
       "fichier": "renanda-prototype-n-14.webp",
-      "empreinte": "dc1c97a116",
-      "prompt": "ea7ea83062",
+      "empreinte": "2e31fe7c25",
+      "prompt": "69248a3ed2",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:50:44.576Z"
+      "le": "2026-12-19T14:06:31.968Z"
     },
     "renanda-rail": {
       "fichier": "renanda-rail.webp",
@@ -2437,7 +2440,8 @@
       "prompt": "a4aeabb47a",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:51:26.291Z"
+      "le": "2026-12-19T13:51:26.291Z",
+      "avis": "belle"
     },
     "renanda-scaphandrier": {
       "fichier": "renanda-scaphandrier.webp",
@@ -2454,7 +2458,8 @@
       "prompt": "033ec4bd72",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:50:08.618Z"
+      "le": "2026-12-19T13:50:08.618Z",
+      "avis": "belle"
     },
     "renanda-tamponneuse": {
       "fichier": "renanda-tamponneuse.webp",
@@ -2570,7 +2575,8 @@
       "prompt": "795683812c",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:51:01.449Z"
+      "le": "2026-12-19T13:51:01.449Z",
+      "avis": "moyenne"
     },
     "universelles-canon": {
       "fichier": "universelles-canon.webp",
@@ -2795,7 +2801,8 @@
       "prompt": "632a7fcc8b",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:51:23.491Z"
+      "le": "2026-12-19T13:51:23.491Z",
+      "avis": "moyenne"
     }
   }
 }

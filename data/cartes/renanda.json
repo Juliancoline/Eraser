@@ -671,7 +671,7 @@
     "deplacement": "3-3 H V",
     "portee": "1 H V D",
     "effet": "Passif : Double attaque, Rapide, Hâte.",
-    "description_image": "Sieg Korvin, samouraï humain en kimono sombre noué à la taille, frappe au sabre en plein élan sur le pont d'un navire pirate sous la pluie, entre deux ennemis déjà désarmés. Gouttes de pluie et étincelles autour de la lame.",
+    "description_image": "Sieg Korvin, samouraï humain en kimono sombre noué à la taille, cheveux noués, file d'un bond sur le pont d'un navire pirate sous une pluie battante, son sabre tracé en un éclair blanc ; derrière lui, deux pirates s'effondrent, leurs armes en l'air. Un ciel d'orage clair, déchiré d'un éclair.",
     "types": [
       "Humain",
       "Moine"
@@ -1376,7 +1376,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : payez 2 faveurs Renanda pour que vos pions Nash Mur gagnent +1 ATK.",
-    "description_image": "Paysage : un océan sans fin sous un ciel blanc ; une seule vague immense se dresse au centre, et dans sa paroi translucide on devine une cité engloutie des Nash Mur et des silhouettes qui nagent. Au premier plan, une petite barque.",
+    "description_image": "Paysage : un océan sans fin sous un couché de soleil. Au loin, un navire à l'horizon en petit.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1515,7 +1515,7 @@
     "deplacement": 0,
     "portee": 0,
     "effet": "Passif : à la fin de votre tour, ce pion gagne 1 charge.\nActif : infligez 1 dégât par charge à un pion adverse adjacent, puis sacrifiez ce pion.",
-    "description_image": "Une créature des abysses géante, mi-crustacé mi-poisson, aux crocs translucides, enroulée sur elle-même dans une crevasse ; son corps se gonfle de lumière bleue, de plus en plus fort, prêt à éclater. Au premier plan, un minuscule plongeur nash mur s'enfuit à la nage. Eau claire et pâle au-dessus.",
+    "description_image": "Vu du dessus, seul une silhouette d'une créateur marine nage en profondeur.",
     "types": [
       "Pion bâtiment",
       "Bête",
@@ -1603,7 +1603,7 @@
     "deplacement": "3-3 H V",
     "portee": "1 H V D",
     "effet": "Passif : Double attaque, Vol.\nPassif : après avoir attaqué, repousse sa cible de 1 case, puis avance de 1 case.",
-    "description_image": "Un moine Maïk au crâne rasé, robe ample de toile et sandales, flotte légèrement au-dessus du sol. D'un coup de paume, il repousse un adversaire et glisse aussitôt en avant pour le suivre, prêt au second coup. Monastère accroché à une falaise. Le vent fait claquer sa robe sous une lumière claire de matin.",
+    "description_image": "Un moine Maïk au crâne rasé tatoué de vagues, robe ample de toile serrée par une corde de marin, pieds nus, frappe d'un coup de paume en plein bond au-dessus d'un ponton battu par les embruns ; son adversaire est projeté en arrière dans une gerbe d'écume. Derrière lui, la mer et un ciel d'aube pâle.",
     "types": [
       "Humain",
       "Moine"

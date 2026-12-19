@@ -15,7 +15,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : à sa mort, invoquez 1 jeton Araignée sur sa case.",
-    "description_image": "Un cavalier humain en cuir noir clouté, juché sur une araignée géante aux longues pattes velues, lance basse, charge à travers une forêt de troncs morts drapés de toiles. Des fils de soie flottent derrière eux. Reflets froids sur les huit yeux de la monture.",
+    "description_image": "Un cavalier humain de l'Empire, cape noire et armure de cuir clouté, lance basse, chevauche une araignée géante aux longues pattes velues qui escalade à toute vitesse une falaise à pic. Vus de côté, en pleine course ; derrière eux, un ciel blanc de brume, et des fils de soie qui flottent dans leur sillage.",
     "types": [
       "Humain",
       "Chevalier"
@@ -102,7 +102,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : Voyance.\nActif : défaussez 1 carte pour piocher 1 carte.",
-    "description_image": "Un oracle naä dry voûté sous une robe à capuche brodée d'yeux, crâne à demi décharné, tient entre ses doigts osseux une carte qu'il laisse tomber en cendre pendant qu'une autre monte vers lui. Il tire en biais un trait de brume spectrale. Escalier de marbre noir de l'Empire, lueur du regard sur ses pommettes.",
+    "description_image": "Un oracle naä dry voûté sous une robe à capuche, crâne à demi décharné, longs cheveux blancs, regard d'un vert spectral, se tient au bord d'un haut balcon de l'Empire et scrute l'horizon, une main osseuse levée ; une nuée de corbeaux s'envole de sa manche. Derrière lui, un ciel immense et pâle.",
     "types": [
       "Naä Dry",
       "Mage"
@@ -535,7 +535,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 3 faveurs Khim Tay pour invoquer 1 jeton Tombe.",
-    "description_image": "Paysage : une vallée entière couverte de tombes, à perte d'horizon, comme un champ de pierres grises plantées à l'infini. Au premier plan, un berger encapuchonné, appuyé sur sa houlette, garde un troupeau de moutons squelettiques qui paissent entre les tombes. Ciel blanc et vide, sans soleil ni lune.",
+    "description_image": "Paysage : une vallée entière couverte de tombes, à perte d'horizon, comme un champ de pierres grises plantées à l'infini. Ciel nuages et cendre qui tombe et vide, sans soleil ni lune.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -585,7 +585,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Actif : gagnez 1 faveur Khim Tay.\nActif : un pion ou Empereur allié aléatoire gagne +1 ATK et +1 PV.",
-    "description_image": "Kal'Go, une Zal'Dry sorcière à la longue robe noire brodée d'argent, lève ses mains griffues tachées de rouge. Temple sombre aux piliers fendus, éclat d'une coupe d'offrandes à ses pieds.",
+    "description_image": "Kal'Go, sorcière zal'dry, grande et décharnée, crâne lisse sans yeux, longue robe noire effilochée brodée d'argent, lève à deux mains griffues une coupe d'offrandes d'où monte une flamme violette. Debout au sommet des marches d'un temple en ruine, elle se découpe sur un ciel pâle ; des cendres tourbillonnent autour d'elle.",
     "types": [
       "Zal'Dry",
       "Mage"
@@ -643,7 +643,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : à sa mort, sa case est détruite.",
-    "description_image": "Amon Akar, chevalier naä dry au crâne décharné dans une armure noire hérissée de pointes. Son crane est aussi decouvert de quelques pointes. Le plan est en contre plongeât pour le rendre terrifiant.",
+    "description_image": "Amon Akar, chevalier naä dry au crâne décharné hérissé de pointes de fer, longs cheveux blancs, regard d'un violet spectral, armure noire couverte d'épines. Vu en contre-plongée, depuis le sol, pour le rendre terrifiant, il plante une immense épée dans la terre, qui se fend et s'effondre autour de lui. Derrière lui, un ciel blanc de cendre.",
     "types": [
       "Naä Dry",
       "Chevalier"
@@ -673,7 +673,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : chaque fois qu'un pion allié meurt, ce pion gagne +1 ATK.\nActif : sacrifiez un pion allié.",
-    "description_image": "Etel Lefeuvre-Lelenya, une assassine humaine aux cheveux noirs coupés court, visage mince et dur, vêtue de cuir sombre, psychopathe. Sa lame est en sang.",
+    "description_image": "Etel Lefeuvre-Lelenya, assassine humaine aux cheveux noirs coupés court, visage mince et dur au sourire de psychopathe, vêtue de cuir sombre, bondit d'un toit à l'autre, sa lame en sang tendue derrière elle ; des gouttes de sang volent dans son sillage. Derrière elle, les toits d'une ville endormie et une lune énorme et pâle.",
     "types": [
       "Humain",
       "Assassin"

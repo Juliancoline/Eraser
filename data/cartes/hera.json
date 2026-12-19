@@ -1078,7 +1078,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : vos pions Zal'Dry ont +2 déplacement.\nActif : invoquez 2 jetons Zal'Dry sur votre zone de déploiement.",
-    "description_image": "Za'Lelelele, mort décharné au rictus figé, coiffé d'une haute parure de bronze ouvragé, plusieurs mains noires et desséchées enserrant son crâne et couvrant ses orbites. Debout au milieu d'une crypte, il lève une sphère de lumière pâle, et des Zal'Dry sortent des sarcophages ouverts autour de lui. Robes brodées d'or, longs colliers de perles.",
+    "description_image": "Za'Lelelele, mort décharné au rictus figé, coiffé d'une haute parure de bronze ouvragé ; plusieurs mains noires et desséchées enserrent son crâne et couvrent ses orbites. Debout sur les marches d'une crypte ouverte, en robe brodée d'or et longs colliers de perles, il lève les bras : derrière lui, des Zal'Dry sortent en rampant des sarcophages. Une lumière blanche et froide tombe sur lui d'une ouverture dans la voûte.",
     "types": [
       "Naä Dry",
       "Mage"
@@ -1110,7 +1110,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Rapide, Vol, Bouclier.",
-    "description_image": "Rayta, homme-bête alpha des Iondes, mi-humain mi-loup, crinière sauvage, armure de cuir et crocs découverts, bondit vers la caméra la gueule béante",
+    "description_image": "Rayta, alpha des Iondes, homme-bête mi-humain mi-loup à la crinière sauvage, armure de cuir lacée et peintures de guerre rouges, bondit du haut d'une crête rocheuse vers le spectateur, la gueule béante et les griffes en avant. Derrière lui, sa meute de loups dévale la pente dans un nuage de poussière, sous un ciel blanc de lande.",
     "types": [
       "Humain",
       "Bête",
@@ -1336,7 +1336,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Actif : infligez 3 dégâts à un autre pion ou Empereur aléatoire, allié ou adverse.",
-    "description_image": "Rosariel, enfant maudit demi-dieu, petite fille pâle aux cheveux blancs et aux yeux entièrement rouges, chemise de deuil déchirée. Champ brumeux. Lueur instable sur son visage triste. Elle est assise les genoux pliée comme si elle avait fait une bêtise. Sur les murs et le sol, des taches de sang un peu partout.",
+    "description_image": "Rosariel, l'enfant maudit, petite fille demi-déesse à la peau pâle, aux longs cheveux blancs et aux yeux entièrement rouges, en chemise de deuil déchirée, assise par terre les genoux repliés contre elle, l'air coupable, comme si elle avait fait une bêtise. Autour d'elle, dans un champ de blé brumeux, du sang éclaboussé sur les épis et des corbeaux morts. Derrière elle, un ciel blanc.",
     "types": [
       "Demi-dieu",
       "Mage"
