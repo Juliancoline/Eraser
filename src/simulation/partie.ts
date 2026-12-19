@@ -75,6 +75,8 @@ export interface ResultatPartieIA {
   reserve: [{ po: number; faveurs: number }, { po: number; faveurs: number }];
   /** Partie sans vainqueur et sans limite (arretBlocage) : ce qui s'est passé pendant ses derniers tours. */
   blocage?: DiagnosticBlocage;
+  /** Actions acceptées par le moteur, par joueur et par type (« jouer_carte », « deplacer »…), pour estimer la durée d'une partie. */
+  actions: [Record<string, number>, Record<string, number>];
 }
 
 /** Ce qui s'est passé pendant les derniers tours d'une partie sans fin, pour en donner la cause. */
@@ -455,6 +457,7 @@ export function jouerPartieIA(o: OptionsPartieIA): ResultatPartieIA {
   const premier = o.premier === undefined ? {} : { premierJoueur: o.premier };
   let e = creerPartie({ graine: o.graine, options: { ...o.regles, decksConstruits: o.decks, ...premier } });
   const jouees: [string[], string[]] = [[], []];
+  const actions: [Record<string, number>, Record<string, number>] = [{}, {}];
   let tour = e.tour, actif = e.joueurActif, refus = 0;
   // Blocage : pions et bâtiments présents et PV des Empereurs au tour de référence.
   let presents = new Set<string>(), pvEmp = new Map<string, number>(), reference = -1, bloquee = false;
@@ -495,6 +498,7 @@ export function jouerPartieIA(o: OptionsPartieIA): ResultatPartieIA {
       if (o.arretBlocage) observer(e, r.etat, r.evenements, a);
       e = r.etat;
       refus = 0;
+      if ('joueur' in a) actions[a.joueur][a.type] = (actions[a.joueur][a.type] ?? 0) + 1;
       for (const ev of r.evenements) if (ev.type === 'carte_jouee') jouees[ev.joueur].push(ev.carte.modele);
     } catch (err) {
       if (!(err instanceof ErreurRegle)) throw new Error(`graine ${o.graine}, action ${JSON.stringify(a)} : ${(err as Error).stack}`);
@@ -576,7 +580,7 @@ export function jouerPartieIA(o: OptionsPartieIA): ResultatPartieIA {
   return {
     vainqueur: e.resultat?.vainqueur ?? null, raison: e.resultat?.raison ?? (bloquee ? 'partie bloquée' : 'limite de tours'), tours: e.tour, premier: e.premierJoueur,
     avantage: e.resultat ? e.resultat.vainqueur : Math.abs(ecart) >= ECART_NET ? (ecart > 0 ? 0 : 1) : null,
-    reserve: [reserve(0), reserve(1)],
+    reserve: [reserve(0), reserve(1)], actions,
     jouees, pvEmpereur: [pv(0), pv(1)], ...(o.etatFinal ? { etat: e } : {}),
     ...(o.arretBlocage && !e.resultat ? { blocage: diagnostic() } : {}),
   };

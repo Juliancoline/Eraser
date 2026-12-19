@@ -1,0 +1,294 @@
+{
+  "_lisezmoi": "Decks d'essai de Claude pour les tournois (npm run tournoi -- … --avec data/decks-libres.json), demande de Julian du 18/12/2026 : les meilleurs archétypes possibles, sans la parité des raretés des decks de départ (26 communes, 10 rares, 4 épiques). Ils suivent les règles de construction du jeu (40 cartes, 3 / 2 / 1 exemplaires selon la rareté). Le jeu ne les propose pas.",
+  "decks": [
+    {
+      "id": "libre-legion",
+      "nom": "La Légion dorée",
+      "divinite": "filitus",
+      "empereur": "empereur-filitus-vie-eternelle",
+      "archetype": "Humains et Golems · milieu de partie",
+      "description": "Des Humains et des Golems costauds, soutenus par trois Casernes qui donnent un jeton Guerrier par tour, et les plus grosses épiques de Filitus : Rodrygue IV, Ahvaïn, Hyndarr, L'Humanité, Œil de Filitus.",
+      "plan": "Poser Casernes et Marchés ambulants les premiers tours ; un 4/3 par tour (Mercenaire, Soldat Haut-Homme) et les jetons Guerrier tiennent le milieu ; Golems de pierre puis Pousses de Golem (6/6) ; Porte étendard et Meneur de troupe pour pousser les Humains ; une épique par tour ensuite, Œil de Filitus sur le plus gros pion.",
+      "cartes": [
+        {
+          "id": "universelles-caserne",
+          "n": 3
+        },
+        {
+          "id": "universelles-marche-aux-armes",
+          "n": 2
+        },
+        {
+          "id": "filitus-jardin-du-cloitre",
+          "n": 2
+        },
+        {
+          "id": "hera-ossuaire-d-hera",
+          "n": 2
+        },
+        {
+          "id": "filitus-citadelle-de-filitus",
+          "n": 1
+        },
+        {
+          "id": "filitus-golem-de-pierre-2",
+          "n": 3
+        },
+        {
+          "id": "universelles-mercenaire",
+          "n": 3
+        },
+        {
+          "id": "universelles-moine-2",
+          "n": 2
+        },
+        {
+          "id": "filitus-golem-de-pierre",
+          "n": 2
+        },
+        {
+          "id": "filitus-pousse-du-premiere-arbre",
+          "n": 3
+        },
+        {
+          "id": "filitus-guerrier",
+          "n": 3
+        },
+        {
+          "id": "khim-tay-premiere-epee-de-naa-dry",
+          "n": 2
+        },
+        {
+          "id": "universelles-meneur-de-troupe",
+          "n": 1
+        },
+        {
+          "id": "universelles-porte-etendard",
+          "n": 2
+        },
+        {
+          "id": "filitus-paladin-de-l-aube",
+          "n": 1
+        },
+        {
+          "id": "filitus-l-elue",
+          "n": 1
+        },
+        {
+          "id": "filitus-tour-de-siege",
+          "n": 1
+        },
+        {
+          "id": "filitus-le-moissonneur-d-airain",
+          "n": 1
+        },
+        {
+          "id": "filitus-benediction",
+          "n": 2
+        },
+        {
+          "id": "universelles-conseil-de-guerre",
+          "n": 1
+        },
+        {
+          "id": "filitus-couronne-d-airain",
+          "n": 1
+        },
+        {
+          "id": "filitus-perfection",
+          "n": 1
+        }
+      ]
+    },
+    {
+      "id": "libre-nuee",
+      "nom": "La Nuée écarlate",
+      "divinite": "hera",
+      "empereur": "empereur-hera",
+      "archetype": "Zal'Dry · agressif",
+      "description": "Les Zal'Dry d'Héra et de Khim Tay en nombre : jetons de Terreur, de Renfort, de Bel'Gu et de Za'Lelelele, rendus forts par la Cité Rouge, la Lune rouge, les Prêcheurs et le Charnier, et des Êtres du néant des Portails de Morgul.",
+      "plan": "Terreur et Cité Rouge d'abord ; Zal'Dry corrompus et Soldats des cendres à 1 faveur ; Renfort Zal'Dry et Charnier quand le plateau est plein ; Z'bela sacrifie les jetons sur les Empereurs ; Âpreté, Zajaex'us et Umburz pour finir. L'Empereur Héra pioche quand il est blessé.",
+      "cartes": [
+        {
+          "id": "universelles-caserne",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-comptoir-des-augures",
+          "n": 1
+        },
+        {
+          "id": "hera-chapelle-des-goules",
+          "n": 3
+        },
+        {
+          "id": "hera-scriptorium-pestifere",
+          "n": 2
+        },
+        {
+          "id": "hera-cathedrale-d-hera",
+          "n": 1
+        },
+        {
+          "id": "hera-puits-des-engeances",
+          "n": 2
+        },
+        {
+          "id": "hera-chevalier",
+          "n": 3
+        },
+        {
+          "id": "khim-tay-guerrier",
+          "n": 3
+        },
+        {
+          "id": "hera-guerrier",
+          "n": 3
+        },
+        {
+          "id": "hera-augure-des-charognes",
+          "n": 2
+        },
+        {
+          "id": "hera-ba-hal-traitre-zal-dry",
+          "n": 2
+        },
+        {
+          "id": "hera-elu-d-hera",
+          "n": 1
+        },
+        {
+          "id": "hera-rosariel-mere-des-goules",
+          "n": 1
+        },
+        {
+          "id": "hera-zajaex-us",
+          "n": 1
+        },
+        {
+          "id": "hera-cauchemar",
+          "n": 1
+        },
+        {
+          "id": "hera-charnier",
+          "n": 3
+        },
+        {
+          "id": "hera-offrande-sanglante",
+          "n": 1
+        },
+        {
+          "id": "hera-maree-de-goules",
+          "n": 3
+        },
+        {
+          "id": "hera-saignee",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-effacement",
+          "n": 2
+        },
+        {
+          "id": "hera-resurrection-impie",
+          "n": 1
+        }
+      ]
+    },
+    {
+      "id": "libre-arsenal",
+      "nom": "L'Arsenal",
+      "divinite": "renanda",
+      "empereur": "empereur-mazmur-la-paix-et-la-guerre",
+      "archetype": "Canons et artillerie · contrôle",
+      "description": "Les canons universels et de Renanda (Canon, Canon de guerre, Canon supérieur, Catapulte, Tour à vapeur) derrière des Casernes et des Remparts, L'Humanité pour avancer le déploiement, Ödos, Vizius et Longue vue pour le coup final.",
+      "plan": "Casernes, Remparts et Bateaux pirates d'abord ; un canon par tour dans la colonne d'un Remparts ou d'un Port des aventuriers (Hâte) ; Béliers et Propulseurs contre les bâtiments et les pions qui approchent ; Jet de vapeur et Ödos pour repousser ; Longue vue quand tous les canons sont en place.",
+      "cartes": [
+        {
+          "id": "renanda-batterie-cotiere",
+          "n": 2
+        },
+        {
+          "id": "universelles-caserne",
+          "n": 3
+        },
+        {
+          "id": "filitus-remparts-de-la-cite",
+          "n": 2
+        },
+        {
+          "id": "renanda-port-franc",
+          "n": 2
+        },
+        {
+          "id": "renanda-docks-avances",
+          "n": 1
+        },
+        {
+          "id": "universelles-canon",
+          "n": 3
+        },
+        {
+          "id": "renanda-tourelle",
+          "n": 3
+        },
+        {
+          "id": "universelles-mercenaire",
+          "n": 2
+        },
+        {
+          "id": "renanda-abordeur",
+          "n": 2
+        },
+        {
+          "id": "renanda-guerrier",
+          "n": 2
+        },
+        {
+          "id": "renanda-tour-a-vapeur",
+          "n": 3
+        },
+        {
+          "id": "universelles-belier-de-siege",
+          "n": 2
+        },
+        {
+          "id": "renanda-belier-a-vapeur",
+          "n": 2
+        },
+        {
+          "id": "universelles-catapulte",
+          "n": 2
+        },
+        {
+          "id": "filitus-tour-de-siege",
+          "n": 1
+        },
+        {
+          "id": "renanda-vizius-dieu-serpent",
+          "n": 1
+        },
+        {
+          "id": "renanda-leviathan-d-acier",
+          "n": 1
+        },
+        {
+          "id": "renanda-dynamite",
+          "n": 2
+        },
+        {
+          "id": "renanda-baril-de-peste",
+          "n": 1
+        },
+        {
+          "id": "renanda-jet-de-vapeur",
+          "n": 2
+        },
+        {
+          "id": "renanda-bordee",
+          "n": 1
+        }
+      ]
+    }
+  ]
+}
