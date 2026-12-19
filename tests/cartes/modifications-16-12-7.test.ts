@@ -139,15 +139,16 @@ describe('Cartes nouvelles du 16/12/2026 au soir', () => {
     expect(casesDePose(e, 1, modele('universelles-avant-poste'))).not.toContainEqual({ x: 0, y: 2 });
   });
 
-  it('recompense-eraserias-destructeur-de-planete (Eraserias - Destructeur de planète) : Vol, Explosif ; ATK égale à ses PV', () => {
-    expect(modele('recompense-eraserias-destructeur-de-planete')).toMatchObject({ pv: 10, categorie: 'Pion' });
+  it('recompense-eraserias-destructeur-de-planete (Eraserias - Destructeur de planète) : 10/10, Vol, Explosif, Blindé (19/12/2026 : ATK fixe)', () => {
+    expect(modele('recompense-eraserias-destructeur-de-planete')).toMatchObject({ atk: 10, pv: 10, categorie: 'Pion' });
     const e = positionVide('combat');
     const d = poser(e, 'recompense-eraserias-destructeur-de-planete', 0, 3, 1);
     expect(d).toMatchObject({ atk: 10, pv: 10 });
-    expect(d.motsCles).toEqual(expect.arrayContaining(['Vol', 'Explosif']));
+    expect(d.motsCles).toEqual(expect.arrayContaining(['Vol', 'Explosif', 'Blindé']));
+    // L'ATK ne suit plus les PV.
     fixerStats(e, d, { pv: 4 });
     recalculer(e);
-    expect(pion(e, d.uid)).toMatchObject({ atk: 4, pv: 4 });
+    expect(pion(e, d.uid)).toMatchObject({ atk: 10, pv: 4 });
   });
 });
 

@@ -102,7 +102,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : ce pion traverse les jetons Arbre comme s'il avait Vol.",
-    "description_image": "Un grand fauve des jungles, mi-jaguar mi-cerf, pelage tacheté de vert mousse et bois couverts de lianes, bondit à travers le tronc d'un arbre qui s'ouvre devant lui comme un rideau. Jungle dense et humide. Rais de soleil doré dans le feuillage, yeux d'ambre.",
+    "description_image": "Un grand loup géant des jungles, mi-homme mi-loup, pelage tacheté de vert mousse et bois couverts de lianes, bondit à travers le tronc d'un arbre qui s'ouvre devant lui comme un rideau. Jungle dense et humide. Rais de soleil doré dans le feuillage, yeux d'ambre.",
     "types": [
       "Bête",
       "Chevalier"
@@ -552,7 +552,7 @@
   },
   {
     "id": "filitus-puits-benit",
-    "nom": "Temple des Dix",
+    "nom": "Temple des Neuf",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Bâtiment",
@@ -766,7 +766,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Magnétique.\nActif : attirez jusqu'à ce pion un pion situé en ligne droite à 5 cases ou moins.",
-    "description_image": "Le capitaine Kraes Miakrevi, Nash Mur massif et trapu, carapace de crabe sur les épaules, collier de dents de requin, lance une lourde chaîne terminée par un harpon qui ramène vers lui un ennemi traîné sur le sol. Quai de pierre au bord d'une forêt. Reflets verts sur ses écailles humides.",
+    "description_image": "Le capitaine Kraes Miakrevi, Nash Mur massif et trapu à la tête de requin, lance une lourde chaîne terminée par un harpon qui ramène vers lui un ennemi traîné sur le sol. Dans son autre main, une lanterne mystique brille d'une loueur turquoise.",
     "types": [
       "Nash'Mur",
       "Colosse"
@@ -1104,7 +1104,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : Bouclier, Rapide.\nPassif : quand ce pion élimine un pion, il se soigne entièrement.",
-    "description_image": "Ahvaïn, demi-dieu, grand cerf blanc aux bois d'or entrelacés de lierre, entouré d'un halo protecteur, bondit à pleine vitesse ; un ennemi tombe sous ses sabots et ses propres blessures se referment dans un éclat de lumière. Lisière de forêt à l'aube. Lumière dorée éclatante.",
+    "description_image": "Ahvaïn, demi-dieu, mi humanoïde ni bœuf. Dans une plaine luxuriante. Lumière dorée éclatante.",
     "types": [
       "Demi-dieu",
       "Bête",
@@ -1160,7 +1160,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Doublez l'ATK et les PV d'un pion allié.",
-    "description_image": "Un œil immense de feuillage et de lumière dorée s'ouvre dans le ciel et pose son regard sur un guerrier ; sa silhouette se dédouble en lumière et il atteint deux fois sa taille. Forêt minuscule en contrebas. Rayon vert émeraude qui tombe de la pupille.",
+    "description_image": "Objet : une sphère d'un vert, bleu éclatant. Artefact magique d'un puissance redoutable.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1274,7 +1274,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus, Héra et Khim Tay.\nActif : jusqu'à votre prochain tour, tous vos pions gagnent Bouclier (1 faveur Filitus), Rapide (1 faveur Héra) ou Camouflage (1 faveur Khim Tay).",
-    "description_image": "Agiastiada, citadelle immense aux trois tours : la plus haute de pierre claire et de lierre, une tour rouge sombre et une tour violette sous la brume. Un pont relie les trois au-dessus d'un ravin. Bannières vertes au vent. Lumière dorée sur la tour centrale, lueurs rouge et violette sur les autres.",
+    "description_image": "Agiastiada, citadelle pirate immense, portuaire.",
     "types": [],
     "archetype": null,
     "decks": [

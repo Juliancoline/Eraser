@@ -117,7 +117,7 @@
   },
   {
     "id": "renanda-danseuse-mecanique",
-    "nom": "Danseuse mécanique",
+    "nom": "Danseuse de l'écume",
     "deck": "Renanda",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -640,7 +640,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : Blindé.\nPassif : vos pions peuvent être déployés sur les cases adjacentes à ce pion.",
-    "description_image": "Le Sinathesïa, navire de guerre à la coque cuirassée de plaques rivetées, glisse à toute allure sur une mer de brume au ras d'une plaine. Ses rampes latérales s'abaissent et des soldats alliés en descendent juste à côté de lui. Ciel gris. Les braises de ses chaudières rougeoient entre les plaques.",
+    "description_image": "Le Sinathesïa, navire pirate au voile multicouleur.  Ciel gris",
     "types": [
       "Pion bâtiment",
       "Véhicule",
@@ -1007,7 +1007,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : à son arrivée, éliminez tous les autres pions.",
-    "description_image": "Désespoir, colosse Nim'Or haut comme un navire, au visage de roche sans traits. Il pose le pied sur le champ de bataille et une onde de ténèbres balaie tous les combattants autour de lui, qui s'effacent comme de la cendre. Mer déchaînée derrière lui. Ses fêlures rougeoient comme des braises. Référence à lovecraft. Cthullu.",
+    "description_image": "Désespoir, colosse Nim'Or haut comme un navire, au visage de roche sans traits . Mer déchaînée derrière lui. Référence à lovecraft. Cthullu.",
     "types": [
       "Nim'Or",
       "Colosse"
@@ -1037,7 +1037,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Blindé.\nPassif : chaque fois qu'un Empereur adverse se déplace, ce pion avance de 1 case vers lui.",
-    "description_image": "Rotas Qhat, Naä Dry pirate, dans une lourde armure sombre  le regard spectral fixé sur une silhouette couronnée qui recule au loin.",
+    "description_image": "Rotas Qhat, Naä Dry pirate, dans une lourde armure sombre  le regard spectral fixé sur une silhouette couronnée qui recule au loin. Un tricorne sur la tête et un cache oeil. Il fume une pipe.",
     "types": [
       "Naä Dry",
       "Colosse"
@@ -1068,7 +1068,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Actif : chaque joueur défausse 1 carte de sa main.\nActif : chaque joueur pioche 1 carte.",
-    "description_image": "Neona Raxh, Naä Dry naine au crâne décharné. Elle est entouré de bandellette pour caché qu'elle est une Naa Dry.",
+    "description_image": "Neona Raxh, petite Naä Dry entouré de bandelette pour caché qu'elle est une Naa Dry. Il est assis et tiens un sourire malin.",
     "types": [
       "Naä Dry",
       "Assassin"
@@ -1128,7 +1128,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Actif : tous vos pions avancent de 1 case et tous les pions adverses reculent de 1 case.",
-    "description_image": "Ödos, père des titans, Dragon de nuage",
+    "description_image": "Ödos, père des titans, Dragon de nuage blanc. Il vole au dessus d'une mer de nuages sous un soleil éclatant.",
     "types": [
       "Titan",
       "Colosse"
@@ -1268,7 +1268,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nPassif : votre 3e rangée est aussi une zone de déploiement pour vos pions, et votre 6e rangée pour vos pions bâtiments.",
-    "description_image": "Hodora, immense port fortifié dont les docks sur pilotis s'avancent loin dans la mer ; de grandes grues déposent troupes et tours directement sur la ligne de front. Des navires accostent à chaque jetée. Mer agitée. Le soleil couchant fait flamboyer les structures et jette de longues ombres sur l'eau.",
+    "description_image": "Hodora, ville sous marine",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1294,7 +1294,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 PO.\nActif : infligez 2 dégâts aux pions et Empereurs adverses situés dans votre moitié du plateau.",
-    "description_image": "La Bourde, gigantesque tour-horloge de pierre au mécanisme apparent, dont le balancier colossal balaie le sol devant elle et renverse les ennemis trop proches. Ses cloches sonnent à toute volée. Cité portuaire. Des pièces d'or tombent d'une trappe de son socle, une lumière dorée filtre entre ses rouages.",
+    "description_image": "La Bourde, gigantesque Cité portuaire portuaire.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1376,7 +1376,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : payez 2 faveurs Renanda pour que vos pions Nash Mur gagnent +1 ATK.",
-    "description_image": "Une lagune sombre semée de récifs de corail creusés en habitations, où des Nash Mur forgent des lames d'os et polissent des carapaces. Des colonnes de bulles montent des profondeurs. Horizon brumeux. Une lueur pâle venue du fond dessine leurs silhouettes sous la surface.",
+    "description_image": "Etendu d'eau. Paysage d'océan.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1486,7 +1486,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : Voyance, Bouclier.\nActif : téléportez un pion ou Empereur sur la case qu'il occupait au début du dernier tour de son joueur.",
-    "description_image": "Filia Arfirus, oracle Nash Mur gracile, colliers de coquillages, enveloppée d'une bulle d'eau qui la protège. D'un geste, elle renvoie un adversaire là où il se tenait un instant plus tôt, laissant derrière lui une trace fantôme. Pont de navire. Ses yeux noirs reflètent des volutes en spirale, comme un temps qui recule.",
+    "description_image": "Filia Arfirus, oracle Nash Mur a la peau rosé, colliers de coquillages, enveloppée. Ses yeux noirs reflètent des volutes en spirale",
     "types": [
       "Nash Mur",
       "Assassin"

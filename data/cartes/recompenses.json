@@ -16,7 +16,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un de vos Empereurs gagne +4 ATK, +4 PV, +4 déplacement et +4 portée.",
-    "description_image": "Dans le ciel s'ouvrent deux yeux immenses, l'un violet, l'autre vert. Entre eux descend Isunis, la Darpha perdue, femme translucide aux longs voiles de lumière, revenue de l'oubli. Elle pose les mains sur les épaules d'un Empereur couronné qui se redresse, grandit et s'embrase de force. Plaine de pierre au crépuscule, rayons d'argent et d'or pâle.",
+    "description_image": "Objet : L'orbe réunifié : sphère verte et noir (au reflet violet). De cette sphère émane une silhouette divine. Objet d'une puissance infini.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -44,7 +44,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Invoquez Errol, Sirius Brimstone, Umis Grise et Sieg Korvin sur votre zone de déploiement. Ils gagnent +3 ATK et +3 PV.",
-    "description_image": "Quatre héros surgissent ensemble sous une bannière brodée d'une rose en flammes : un colosse humain en armure noire, masse au poing ; un moine au crâne rasé, poings bandés ; un saboteur aux lunettes de laiton, une bombe à la main ; une femme à l'œil unique et immense. Des pétales de feu tourbillonnent autour d'eux et les gonflent de force. Champ de bataille enfumé, lueur violette.",
+    "description_image": "Quatre héros humains surgissent ensemble sous une bannière brodée d'une rose en flammes : un paladin obscure en armure noire et au crane chauve, masse au poing ; un samouraï, son sabre sur son épaule ; un roublard aux lunettes de laiton, une bombe à la main ; une femme, oracle. Des pétales de feu tourbillonnent autour d'eux et les gonflent de force. Champ de bataille enfumé, lueur violette. Au loin un brasier brule et une fumée s'élève.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -64,11 +64,11 @@
     "cout_dollars": 0,
     "cout_faveurs": {},
     "cout_faveurs_texte": "",
-    "atk": "X",
+    "atk": 10,
     "pv": 10,
     "deplacement": "4 H V D",
     "portee": "1 H V",
-    "effet": "Passif : Vol, Explosif.\nPassif : a une ATK égale à ses PV.",
+    "effet": "Passif : Vol, Explosif, Blindé.",
     "description_image": "Eraserias réveillé : le dragon primordial a jailli du centre de la terre et plane au-dessus d'un monde fendu, écailles de pierre pâle veinée d'or, yeux brûlants. Entre ses griffes, il broie une planète qui éclate en fragments incandescents. Ciel déchiré, explosions vertes et dorées, débris de roche en fusion qui retombent.",
     "types": [
       "Empereur",

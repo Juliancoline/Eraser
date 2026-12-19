@@ -69,6 +69,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Carte | Id | Rareté | Catégorie | Vague | Implémentée | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | Aärakis - Le tueur de Dieux | `khim-tay-aarakis-le-tueur-de-dieux` | Commun | Pion | 1 | oui | testée |
+| Amrar'Ga - Cité maudite | `khim-tay-la-ou-le-soleil-ne-se-leve-pas` | Commun | Bâtiment | 1 | oui | testée |
 | Araignée du Val'Helm | `khim-tay-araignee-du-val-hemu` | Commun | Pion | 1 | oui | testée |
 | Archer du Val'Helm | `khim-tay-archer` | Commun | Pion | 1 | oui | testée |
 | Bibliothèque interdite | `khim-tay-bibliotheque-interdite` | Commun | Bâtiment | 1 | oui | testée |
@@ -77,7 +78,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Cité des exilés | `khim-tay-comptoir-des-augures` | Commun | Bâtiment | 1 | oui | testée |
 | Don de portée | `khim-tay-tribut` | Commun | Sort | 1 | oui | testée |
 | Dryade maudite | `khim-tay-geolier` | Commun | Pion | 1 | oui | testée |
-| Là où le Soleil ne se lève pas | `khim-tay-la-ou-le-soleil-ne-se-leve-pas` | Commun | Bâtiment | 1 | oui | testée |
 | Le passage d'Ornuk | `khim-tay-nid-d-araignees` | Commun | Bâtiment | 1 | oui | testée |
 | Mage de la Mort | `khim-tay-mage-de-la-mort` | Commun | Pion | 1 | oui | testée |
 | Moisson | `khim-tay-presage` | Commun | Sort | 1 | oui | testée |
@@ -109,11 +109,11 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Mère pondeuse | `khim-tay-mere-pondeuse` | Rare | Pion | 2 | oui | testée |
 | Muraille noire | `khim-tay-observatoire-de-khim-tay` | Rare | Bâtiment | 2 | oui | testée |
 | Pris dans la toile | `khim-tay-interdit` | Rare | Sort | 2 | oui | testée |
+| Protecteur du Val'Naär | `khim-tay-soldat-reanime` | Rare | Pion | 2 | oui | testée |
 | Sirius Brimstone | `khim-tay-colosse-de-l-oracle` | Rare | Pion | 2 | oui | testée |
 | Slaviri | `khim-tay-sanctuaire-des-voiles` | Rare | Bâtiment | 2 | oui | testée |
-| Tireur réanimé | `khim-tay-soldat-reanime` | Rare | Pion | 2 | oui | testée |
 | Tiseuse de toile | `khim-tay-tiseuse-de-toile` | Rare | Pion | 2 | oui | testée |
-| Umis Grise - l'Œil du Chaos | `khim-tay-tisseuse-de-toile` | Rare | Pion | 2 | oui | testée |
+| Umis Grise | `khim-tay-tisseuse-de-toile` | Rare | Pion | 2 | oui | testée |
 | Aktiss Sombr'Hol | `khim-tay-servitrice-de-khim-tay` | Épique | Pion | 3 | oui | testée |
 | Amrar'Ga | `khim-tay-vigie-de-l-empire` | Épique | Pion | 3 | oui | testée |
 | Anemos | `khim-tay-anemos` | Épique | Pion | 3 | oui | testée |
@@ -229,7 +229,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Sorcière Cir'Hoi | `filitus-sorciere-cir-hoi` | Commun | Pion | 1 | oui | testée |
 | Sorcière Yül | `filitus-sorciere-du-dieu-sans-nom` | Commun | Pion | 1 | oui | testée |
 | Staria | `filitus-jardin-du-cloitre` | Commun | Bâtiment | 1 | oui | testée |
-| Temple des Dix | `filitus-puits-benit` | Commun | Bâtiment | 1 | oui | testée |
+| Temple des Neuf | `filitus-puits-benit` | Commun | Bâtiment | 1 | oui | testée |
 | Trésor | `filitus-moisson` | Commun | Sort | 1 | oui | testée |
 | Tribut interdite | `filitus-maitre-d-armes` | Commun | Pion | 1 | oui | testée |
 | Vallée des pardonnées | `filitus-valee-des-pardonnees` | Commun | Bâtiment | 1 | oui | testée |
@@ -281,7 +281,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Chaîne d'ancre | `renanda-chaine-d-ancre` | Commun | Sort | 1 | oui | testée |
 | Citadelle des Nuages | `renanda-chantier-naval` | Commun | Bâtiment | 1 | oui | testée |
 | Contrebandière | `renanda-contrebandiere` | Commun | Pion | 1 | oui | testée |
-| Danseuse mécanique | `renanda-danseuse-mecanique` | Commun | Pion | 1 | oui | testée |
+| Danseuse de l'écume | `renanda-danseuse-mecanique` | Commun | Pion | 1 | oui | testée |
 | Décharge | `renanda-baril-de-peste` | Commun | Sort | 1 | oui | testée |
 | Dynamite | `renanda-dynamite` | Commun | Sort | 1 | oui | testée |
 | Echo des abysses | `renanda-prototype-n-14` | Commun | Pion | 1 | oui | testée |

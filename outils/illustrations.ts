@@ -12,7 +12,7 @@
 //
 // Une image est refaite quand le prompt de sa carte a changé (description, consignes…) ; sinon elle est gardée. Une image
 // marquée « garder » dans data/illustrations.json (une des plus belles, choisie avec Julian), ou notée « belle » par Julian
-// dans l'atelier, n'est refaite qu'avec --forcer ; une image notée « moche » l'est toujours (--avis moche). Une image refaite
+// dans l'atelier, n'est refaite qu'avec --forcer ; une image notée « moche » l'est si son prompt a changé (--avis moche : toutes les moches à la description réécrite). Une image refaite
 // perd son avis.
 // Écrit src/interface/public/illustrations/<id>.webp (1024 px de large au plus, servie avec la page) et
 // data/illustrations.json (une entrée par image : empreinte du fichier pour le cache, empreinte du prompt, modèle,
@@ -116,11 +116,14 @@ async function main(): Promise<void> {
   const perimee = (c: Carte, prompt: string) => {
     const e = manifeste.images[c.id];
     if (!existsSync(join(DOSSIER_IMAGES, `${c.id}.webp`))) return true;
-    // Une moche (avis de Julian) est refaite même si son prompt n'a pas changé ; une belle, comme une image gardée, seulement avec --forcer.
-    if (forcer || e?.avis === 'moche') return true;
+    // Une belle, comme une image gardée, n'est refaite qu'avec --forcer. Une moche ne l'est que si son prompt a changé :
+    // le modèle rend presque la même image pour le même prompt (constaté le 19/12/2026 sur 50 moches relancées telles quelles).
+    if (forcer) return true;
     return !e?.garder && e?.avis !== 'belle' && e?.prompt !== empreinte(prompt);
   };
   const afaire = liste.filter(({ c, prompt }) => String(c.description_image ?? '').trim() && perimee(c, prompt));
+  const mochesIntactes = liste.filter(({ c, prompt }) => manifeste.images[c.id]?.avis === 'moche' && !afaire.some((a) => a.c.id === c.id) && manifeste.images[c.id]?.prompt === empreinte(prompt));
+  if (mochesIntactes.length) console.log(`Moches non refaites, leur prompt n'a pas changé (réécrire leur description, ou --forcer) : ${mochesIntactes.map(({ c }) => c.id).join(', ')}.`);
   console.log(`${liste.length} cartes, ${afaire.length} image${afaire.length > 1 ? 's' : ''} à générer (${qualite}, ${modele})${sansDescription.length ? ` ; sans description, sautées : ${sansDescription.map(({ c }) => c.id).join(', ')}` : ''}.`);
   if (essai) {
     for (const { c } of afaire) console.log(`  ${c.id} (${natureImage(c)}, ${tailleDe(c)})`);

@@ -37,7 +37,7 @@
     "deplacement": "3 H V D",
     "portee": "1 H V",
     "effet": "Passif : Vol.\nPassif : vos pions Araignée ont Rapide.",
-    "description_image": "Dirakäs, araignée titanesque, immense et terrifiante :.des araignées noires filent à toute allure sur la toile autour d'elle. Grotte immense, lueur argentée qui perle sur les fils. À ses pieds, de minuscules guerriers paraissent dérisoires.",
+    "description_image": "Dirakäs, araignée titanesque, immense et terrifiante :.des araignées noires filent à toute allure sur la toile autour d'elle. Grotte immense, lueur argentée qui perle sur les fils. À ses pieds, de minuscules guerriers paraissent dérisoires. L'image est vu d'un point de vu d'humain ce qui la rend terrifiante. Son corps n'est pas cadré en entier tellement elle est grande.",
     "types": [
       "Empereur",
       "Titan",
@@ -63,7 +63,7 @@
     "deplacement": 0,
     "portee": 0,
     "effet": "Passif : Ancré.\nPassif : ne peut ni attaquer ni se déplacer.\nPassif : vous n'avez pas de Faux-Empereur.\nPassif : au tour 15, se réveille et se transforme en Eraserias - Destructeur de planète.",
-    "description_image": "Erasesias est un colosse draconique couleur terre, enroulé au-dessus d'un portail de temple antique. Il baisse vers le sol une tête immense, allongée et striée, sans yeux visibles, terminée par une gueule plissée. Des membranes épineuses se déploient sur son dos, et sa longue queue écailleuse s'enroule autour de l'édifice. À ses pieds, de minuscules guerriers paraissent dérisoires.",
+    "description_image": "Erasesias est un colosse draconique couleur terre, enroulé au centre la terre. Il baisse vers le sol une tête immense, allongée et striée, sans yeux visibles, terminée par une gueule plissée. Des membranes épineuses se déploient sur son dos, et sa longue queue écailleuse s'enroule autour de l'édifice. À ses pieds, de minuscules guerriers paraissent dérisoires.",
     "types": [
       "Empereur",
       "Noc'Sautra",
@@ -217,7 +217,7 @@
     "deplacement": "1 H V",
     "portee": "4-6 H V D",
     "effet": "Passif : Rayon X, Camouflage.",
-    "description_image": "Naäs, déesse mince et fragile, encapuchonnée de noir, sa cape fondue dans la nuit. Bras tendu, deux doigts pointés, elle lance un rayon de lune très fin qui file au loin et traverse les remparts comme s'ils n'existaient pas. Ses yeux brillent d'argent pâle. Immense croissant de lune sur un ciel violet profond.",
+    "description_image": "Naäs, déesse mince et fragile, encapuchonnée de noir, sa cape fondue dans la nuit. Bras tendu, deux doigts pointés, elle lance un rayon de lune très fin qui file au loin et traverse les remparts comme s'ils n'existaient pas. Ses yeux brillent d'argent pâle. Immense pleine lune sur un ciel violet profond.",
     "types": [
       "Empereur",
       "Dieu",
@@ -243,7 +243,7 @@
     "deplacement": "1 H V D",
     "portee": "4 H V",
     "effet": "Passif : Ancré.\nPassif : après avoir attaqué, repousse ou attire sa cible de 1 case, au choix.",
-    "description_image": "Renanda, reine titanesque qui émerge de la mer jusqu'à la taille, couronne de corail et de laiton, chevelure ondoyante comme des tentacules. Une lourde ancre enchaînée à sa taille la tient immobile. D'une main elle repousse les flots en une vague, de l'autre elle attire un tourbillon. Mer sombre sous l'orage, reflets sarcelle sur l'eau.",
+    "description_image": "Renanda est un immense monstre de mer qui ondule dans les eaux bleutées des abysses. Son corps est couvert d'écailles sombres aux reflets turquoise, et une crête de nageoires épineuses le hérisse. Sa tête draconique porte des cornes, des barbillons et des membranes orangées.",
     "types": [
       "Empereur",
       "Titan"

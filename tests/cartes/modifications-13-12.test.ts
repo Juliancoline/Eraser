@@ -195,16 +195,16 @@ describe('Empereurs du 13/12/2026', () => {
     e = jusquAuTourDe(e, 0);
     expect(e.tour).toBe(29);
     const d = pion(e, era.uid)!;
-    expect(d).toMatchObject({ modele: 'recompense-eraserias-destructeur-de-planete', empereur: 'vrai', pv: 13, atk: 13 });
-    expect(d.motsCles).toEqual(expect.arrayContaining(['Vol', 'Explosif']));
+    expect(d).toMatchObject({ modele: 'recompense-eraserias-destructeur-de-planete', empereur: 'vrai', pv: 13, atk: 10 });
+    expect(d.motsCles).toEqual(expect.arrayContaining(['Vol', 'Explosif', 'Blindé']));
     expect(d.motsCles).not.toContain('Ancré');
     expect(d.types).toContain('Empereur');
     expect(d.deplacement.cases).toBe(4);
     const combat = { ...structuredClone(e), phase: 'combat' as const };
     expect(deplacementsPossibles(combat, d.uid).length).toBeGreaterThan(0);
-    // ATK égale à ses PV : elle suit les PV.
+    // ATK fixe (19/12/2026) : elle ne suit plus les PV.
     e = appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: 'soi', pv: 4 }], pion(e, era.uid)!).etat;
-    expect(pion(e, era.uid)).toMatchObject({ pv: 17, atk: 17 });
+    expect(pion(e, era.uid)).toMatchObject({ pv: 17, atk: 10 });
     // Une seule fois : il ne se transforme plus.
     e = jusquAuTourDe(e, 0);
     expect(pion(e, era.uid)!.modele).toBe('recompense-eraserias-destructeur-de-planete');

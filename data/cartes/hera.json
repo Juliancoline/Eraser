@@ -522,7 +522,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra.\nActif : payez 2 faveurs Héra pour invoquer 1 jeton Zal'Dry sur votre zone de déploiement.",
-    "description_image": "Une chapelle basse en pierre noire, au toit effondré ; par sa porte béante, un Zal'Dry de haute taille sort courbé, ses griffes rouges posées sur le chambranle. Des cierges rouges brûlent sur les marches, des ex-voto d'os pendent aux murs. Cimetière d'herbes sèches. Lumière rouge vacillante venue de l'intérieur.",
+    "description_image": "Ville souterraine. Ville Zal'Dry",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1110,7 +1110,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Rapide, Vol, Bouclier.",
-    "description_image": "Rayta, homme-bête alpha des Iondes, mi-humain mi-loup, crinière sauvage, armure de cuir et crocs découverts, bondit très haut au-dessus de la lande, enveloppée d'un éclat de lumière protecteur. Lande rousse et rochers sous un ciel crépusculaire. Yeux ambrés, reflet doré du bouclier.",
+    "description_image": "Rayta, homme-bête alpha des Iondes, mi-humain mi-loup, crinière sauvage, armure de cuir et crocs découverts, bondit vers la caméra la gueule béante",
     "types": [
       "Humain",
       "Bête",
@@ -1142,7 +1142,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : peut utiliser son actif 2 fois par tour.\nActif : infectez 1 case.",
-    "description_image": "Umburz, dieu de la contagion, géant à la peau couverte de pustules et de lichens rouges, une masse rouillée sur l'épaule, frappe deux fois le sol de sa main libre : deux foyers de peste éclatent coup sur coup autour de lui. Ville en ruine. Nuages de spores ocre, lueur rouge qui le cerne.",
+    "description_image": "Umburz, dieu de la contagion, le visage longiligne, la peau noir drapé d'une longue robe royale royale.",
     "types": [
       "Dieu",
       "Corrompu",
@@ -1336,7 +1336,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Actif : infligez 3 dégâts à un autre pion ou Empereur aléatoire, allié ou adverse.",
-    "description_image": "Rosariel, enfant maudit demi-dieu, petite fille pâle aux cheveux blancs et aux yeux entièrement rouges, chemise de deuil déchirée et tachée de sang. Champ brumeux. Lueur instable sur son visage triste.",
+    "description_image": "Rosariel, enfant maudit demi-dieu, petite fille pâle aux cheveux blancs et aux yeux entièrement rouges, chemise de deuil déchirée. Champ brumeux. Lueur instable sur son visage triste. Elle est assise les genoux pliée comme si elle avait fait une bêtise. Sur les murs et le sol, des taches de sang un peu partout.",
     "types": [
       "Demi-dieu",
       "Mage"
@@ -1426,7 +1426,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus et 1 / 2 / 3 faveurs Héra.\nActif : sacrifiez un pion allié pour soigner vos autres pions de 2 PV.",
-    "description_image": "Un sanatorium de pierre claire et de bois, fenêtres tendues de draps rouges, au cœur d'un jardin de plantes médicinales. Dans la cour, un soldat étendu sur une dalle se dissout en lumière qui retombe sur un cercle de blessés qui se redressent. Collines brumeuses. Lumière verte apaisante et lueur rouge sacrificielle.",
+    "description_image": "Capitale de l'empire du centre. Immense ville médiéval.",
     "types": [],
     "archetype": null,
     "decks": [

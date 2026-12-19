@@ -511,7 +511,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 2 faveurs Khim Tay pour invoquer 1 jeton Araignée sur votre zone de déploiement.",
-    "description_image": "L'entrée d'un étroit défilé rocheux tapissé de toiles épaisses, d'où sortent des araignées noires. Des cocons pendent aux parois et les fils barrent le passage comme des rideaux. Montagnes sombres et enneigées autour. Lueur sourde qui monte du fond du passage.",
+    "description_image": "Intérieur d'une grotte immense. Des cocons pendent aux parois et les fils barrent le passage comme des rideaux. Lueur sourde qui monte du fond du passage.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -535,7 +535,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 3 faveurs Khim Tay pour invoquer 1 jeton Tombe.",
-    "description_image": "Une prairie d'herbes pâles semée de pierres tombales anciennes, où des bergers morts aux longs cheveux blancs mènent un troupeau fantomatique. Au premier plan, une tombe neuve vient de sortir de terre. Collines douces sous la nuit. Brume bleutée au ras des tombes.",
+    "description_image": "Le paysage montre une mer de tombe à perte d'horizon. Ciel sans soleil ni lune.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -643,7 +643,7 @@
     "deplacement": "3 H V",
     "portee": "1 H V",
     "effet": "Passif : à sa mort, sa case est détruite.",
-    "description_image": "Amon Akar, chevalier naä dry au crâne décharné et aux longs cheveux blancs, dans une armure noire hérissée de pointes, charge à pied, lame basse, à travers un champ de bataille. Derrière lui, le sol se fend et s'effondre dans un gouffre sans fond. Brume fantomatique dans les fissures.",
+    "description_image": "Amon Akar, chevalier naä dry au crâne décharné dans une armure noire hérissée de pointes. Son crane est aussi decouvert de quelques pointes. Le plan est en contre plongeât pour le rendre terrifiant.",
     "types": [
       "Naä Dry",
       "Chevalier"
@@ -703,7 +703,7 @@
     "deplacement": "1 H V",
     "portee": "1 H V",
     "effet": "Passif : Blindé, Ancré.\nPassif : à la fin de votre tour, se soigne de 2 PV.",
-    "description_image": "Sirius Brimstone, un humain, paladin obscure du Val'Helm, engoncé dans une lourde armure de plates noire et rivetée, planté comme un roc, une masse énorme à la main.",
+    "description_image": "Sirius Brimstone, un humain au crane chauve, paladin obscure du Val'Helm, engoncé dans une lourde armure de plates noire et rivetée, planté comme un roc, une masse énorme à la main.",
     "types": [
       "Humain",
       "Colosse"
@@ -718,7 +718,7 @@
   },
   {
     "id": "khim-tay-tisseuse-de-toile",
-    "nom": "Umis Grise - l'Œil du Chaos",
+    "nom": "Umis Grise",
     "deck": "Khim Tay",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -733,9 +733,9 @@
     "deplacement": "1 H V",
     "portee": "3 H V D",
     "effet": "Passif : Voyance.\nActif : piochez 2 cartes.",
-    "description_image": "Umis Grise, femme aberrante à la chair grise gonflée et cousue de gros fils noirs, dont le visage n'est qu'un œil immense entouré de petites pupilles éparses. Des cartes vues de dos tournoient autour d'elle et viennent à sa main. Débris flottant dans le vide. Iris qui tourne comme un vortex.",
+    "description_image": "Umis Grise, oracle",
     "types": [
-      "Aberration",
+      "Humain",
       "Occultiste"
     ],
     "archetype": "Occultiste",
@@ -947,7 +947,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay et 1 / 2 / 3 faveurs Filitus.\nActif : payez 1 faveur Khim Tay et 1 faveur Filitus pour qu'un pion ou Empereur allié gagne Bouclier.",
-    "description_image": "Un sanctuaire de marbre blanc mêlé de pierre noire, envahi de lierre, où des voiles violets et verts tombent des arches. Au centre, un bassin d'où monte un dôme de lumière protectrice. Jardin calme au crépuscule. Reflets d'argent et d'or pâle mêlés sur l'eau.",
+    "description_image": "Une ville immense qui s'étant en hauteur jusqu'au dessus des nuages noir.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1032,7 +1032,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : vos pions Araignée ont +2 ATK.\nActif : invoquez 3 jetons Araignée sur votre zone de déploiement.",
-    "description_image": "Lila, petite fille demi-déesse aux cheveux noirs emmêlés et au teint pâle, pieds nus dans une robe grise, serre une poupée de chiffon. Trois araignées géantes se penchent sur elle comme des gardiennes, crocs luisants. Forêt sombre couverte de toiles. Même lueur dans les yeux de l'enfant et des araignées.",
+    "description_image": "Lila, petite fille demi-déesse aux cheveux noirs emmêlés et au teint pâle, pieds nus dans une robe grise. Trois araignées géantes se penchent sur elle comme des gardiennes, crocs luisants. Caverne sombre. Même lueur dans les yeux de l'enfant et des araignées.",
     "types": [
       "Humain",
       "Demi-dieu",
@@ -1062,7 +1062,7 @@
     "deplacement": "1 H V",
     "portee": "3 H V D",
     "effet": "Passif : coûte 1 faveur de moins par carte dans votre cimetière.\nActif : ressuscitez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière.",
-    "description_image": "Saa Vie, roi naä dry immense, crâne décharné couronné d'os noirs, longs cheveux blancs, manteau royal en lambeaux sur une armure sombre. Nécropole royale à perte de vue sous une brume épaisse.",
+    "description_image": "Saa Vie, roi naä dry immense, crâne décharné couronné d'os noirs, longs cheveux blancs, manteau royal en lambeaux sur une armure sombre, il est assit sur son trône en posture royale.",
     "types": [
       "Naä Dry",
       "Occultiste"
@@ -1093,7 +1093,7 @@
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Passif : Camouflage.\nActif : la prochaine carte que vous jouez ce tour est gratuite.",
-    "description_image": "Sarar, un humain vieux, petit, aux cheveux court, derrière un bureau. Sur le bureau, il arme à feu est posée. Sarar est un homme puissant et riche et charismatique.",
+    "description_image": "Sarar, un humain vieux, petit, aux cheveux court, derrière un bureau. Sur le bureau,. Sarar est un homme puissant et riche et charismatique. Son regard regard nous regard droit dans les yeux.",
     "types": [
       "Humain",
       "Archée"
@@ -1209,7 +1209,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Un pion ou Empereur gagne +X ATK et +X PV.",
-    "description_image": "Une sphere d'un noir absolue,",
+    "description_image": "Objet : Une sphère d'un noir absolue. Objet d'une puissance redoutable et obscure.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1237,7 +1237,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Piochez 1 carte par pion que vous avez en jeu.",
-    "description_image": "Une éclipse totale au-dessus d'un champ de bataille : la lune noire masque le soleil, bordée d'un anneau de lumière. Sous cette couronne, des cartes vues de dos descendent vers une armée rangée en ordre de bataille, une pour chaque soldat. L'anneau de l'éclipse est la seule lumière.",
+    "description_image": "Une éclipse totale au-dessus d'un champ de bataille : la lune noire masque le soleil, bordée d'un anneau de lumière.  L'anneau de l'éclipse est la seule lumière.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1295,7 +1295,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : payez 5 faveurs Khim Tay pour cendrer vos 5 premières rangées jusqu'au début de votre prochain tour.",
-    "description_image": "Une salle de trône immense en pierre noire où trois grands cœurs de cristal battent à l'unisson au-dessus d'un trône vide. Des nuées de cendre s'en échappent et roulent vers les portes. Colonnes gravées d'yeux. Chaque battement illumine la cendre.",
+    "description_image": "Un paysage : trois volcans immenses en éruption. Un ciel noir, et de la cendre. Pas de lune ni de soleil.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1407,7 +1407,7 @@
     "deplacement": "1 H V",
     "portee": "4-6 H V D",
     "effet": "Passif : Rayon X.\nPassif : son attaque inflige +1 dégât par pion ou Empereur adverse qu'elle traverse.",
-    "description_image": "Une sœur sombre naä dry, crâne décharné sous un tricorne, long manteau de corsaire en lambeaux, épaule un long mousquet depuis les créneaux d'un rempart. Sa balle spectrale transperce trois ennemis alignés et grossit à chacun. Nuit sans lune, traînée lumineuse de plus en plus vive.",
+    "description_image": "Une sœur sombre naä dry, crâne décharné sous un tricorne, long manteau de corsaire en lambeaux, de son bras tendu émande un rayon violet destructeur.",
     "types": [
       "Naä Dry",
       "Tireur d'élite"
@@ -1492,7 +1492,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Vol, Bouclier, Voyance.",
-    "description_image": "Anemos, un grand corbeau mort vivant aux plumes noires et aux yeux vide, les ailes déployées, plane au-dessus des forêt noir.",
+    "description_image": "Paysage : Anemos, un grand corbeau mort vivant aux plumes noires et aux yeux vide, les ailes déployées, plane au-dessus des forêt noir.",
     "types": [
       "Bête",
       "Eclaireur"
@@ -1550,7 +1550,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Actif : défaussez les 2 premières cartes de votre deck.",
-    "description_image": "Un fossoyeur zal'dry à la robe noire effilochée, pelle à l'épaule, jette sans regarder des parchemins scellés dans une fosse ouverte ; une lanterne pend à sa ceinture. Sa main griffue est tachée de terre et de rouge. Cimetière du Val'Naär sous la brume. Flamme froide de la lanterne.",
+    "description_image": "Un fossoyeur zal'dry à aux dos courbés, pelle à l'épaule  ; une lanterne pend à sa ceinture. Cimetière du Val'Naär sous la brume. Flamme froide de la lanterne. On ne distingue que sa silhoute dans ce cimétière ou règne une brume bleuté.",
     "types": [
       "Zal' Dry",
       "Mage"
@@ -1565,7 +1565,7 @@
   },
   {
     "id": "khim-tay-la-ou-le-soleil-ne-se-leve-pas",
-    "nom": "Là où le Soleil ne se lève pas",
+    "nom": "Amrar'Ga - Cité maudite",
     "deck": "Khim Tay",
     "rarete": "Commun",
     "categorie": "Bâtiment",
@@ -1577,7 +1577,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nActif : cendrez 1 case.",
-    "description_image": "Une citadelle de pierre noire au fond d'une vallée encaissée, éternellement dans l'ombre, sous un ciel où l'aube ne vient jamais. Un nuage de cendre s'en échappe et retombe en une seule colonne sur le terrain. Montagnes à pic qui cachent l'horizon. Lueur froide aux fenêtres.",
+    "description_image": "Une citadelle de pierre noire au pied d'un volcan. Ciel noir sans lune ni soleil.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1618,7 +1618,7 @@
   },
   {
     "id": "khim-tay-soldat-reanime",
-    "nom": "Tireur réanimé",
+    "nom": "Protecteur du Val'Naär",
     "deck": "Khim Tay",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -1632,9 +1632,8 @@
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Passif : ce pion a +1 ATK par jeton Tombe que vous avez en jeu.",
-    "description_image": "Un tireur humain ramené de la mort, corps desséché dans une armure rouillée, épaule une vieille arbalète au milieu de pierres tombales. Plus les tombes sont nombreuses autour de lui, plus son carreau s'embrase. Cimetière nocturne. Yeux et carreau brûlant d'une flamme froide.",
     "types": [
-      "Humain",
+      "Naä Dry",
       "Archée"
     ],
     "archetype": "Archée",
@@ -1748,7 +1747,7 @@
     "deplacement": "4 H V D",
     "portee": "1 H V",
     "effet": "Passif : Vol, Enragé, Bouclier.",
-    "description_image": "Aärakis, ange noir aux grandes ailes de plumes sombres, en armure ternie, plonge en piqué au milieu d'une bataille, lance de chasse en avant, le visage tordu de rage. Une bulle protectrice l'entoure. Ciel déchiré d'éclairs. Pointe de la lance chargée de lumière.",
+    "description_image": "Aärakis plane devant une muraille grise, entouré d'une couronne de grandes ailes noires déployées en étoile. Son corps pâle porte plusieurs paires de bras : les uns sont joints au-dessus de sa tête, d'autres s'étendent sur les côtés, et deux mains tiennent contre sa poitrine une braise rougeoyante et un livre sombre. Sa robe noire s'effiloche vers le bas en longues traînées de fumée.",
     "types": [
       "Valrarion",
       "Eclaireur"
