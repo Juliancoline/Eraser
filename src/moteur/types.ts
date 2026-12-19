@@ -656,6 +656,12 @@ export interface Etat {
   prochainUid: number;
   /** Toutes les actions appliquées depuis la création : avec la graine et les options, elles suffisent à rejouer la partie. */
   historique: Action[];
+  /**
+   * Actif engagé qu'on peut encore annuler (demande de Julian du 19/12/2026 : « annuler au clic droit si on change
+   * d'avis » pendant le choix d'une cible) : l'état d'avant l'actif, gardé tant que son joueur n'a fait que des choix
+   * et que rien de caché ni de hasard n'est apparu (voir appliquer de partie.ts). Jamais envoyé aux joueurs.
+   */
+  renonciation?: { joueur: IdJoueur; source: string; avant: Etat };
 }
 
 // ---------------------------------------------------------------- actions
@@ -681,7 +687,9 @@ export type Action =
   /** motif « temps » : le serveur l'applique après trop de tours finis par le chrono imposé (étape 7). */
   | { type: 'abandonner'; joueur: IdJoueur; motif?: 'temps' }
   /** Bac à sable (option bacASable) : ordre de test, permis à tout moment et à chaque joueur. */
-  | { type: 'bac_a_sable'; joueur: IdJoueur; ordre: OrdreBacASable };
+  | { type: 'bac_a_sable'; joueur: IdJoueur; ordre: OrdreBacASable }
+  /** Annule l'actif engagé dont on choisit la cible : la partie revient à l'état d'avant l'actif (Etat.renonciation). */
+  | { type: 'renoncer'; joueur: IdJoueur };
 
 /** Ordres du bac à sable : poser une carte ou un jeton, donner une carte, des ressources, retirer, fixer des PV ou un niveau. */
 export type OrdreBacASable =
@@ -756,6 +764,7 @@ export type Evenement =
   | { type: 'mulligan'; joueur: IdJoueur; rendues: Carte[]; recues: Carte[] }
   | { type: 'fin_tour'; joueur: IdJoueur }
   | { type: 'fin_partie'; resultat: Resultat }
+  | { type: 'actif_annule'; joueur: IdJoueur; source: string }
   | { type: 'bac_a_sable'; joueur: IdJoueur; ordre: OrdreBacASable };
 
 export class ErreurRegle extends Error {

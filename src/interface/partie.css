@@ -209,10 +209,6 @@ body.camera-en-cours, body.camera-en-cours * { cursor: grabbing !important; user
 
 .pion.mis-en-avant::after { opacity: 1; box-shadow: 0 0 0 .7cqw var(--ui-or-clair), 0 0 3.6cqw 1.2cqw var(--lueur-or); }
 .plateau { position: absolute; left: 6.0976%; top: calc(6600% / var(--hp)); width: 87.805%; height: calc(3600% * var(--rangees) / var(--hp)); display: grid; grid-template: repeat(var(--rangees), 1fr) / repeat(8, 1fr); }
-.reperes { position: absolute; display: flex; pointer-events: none; font-family: var(--police-titre); font-size: 2.1cqh; line-height: 1; color: var(--ui-or); opacity: .34; }
-.reperes span { flex: 1; display: grid; place-items: center; }
-.reperes.lettres { left: 6.0976%; width: 87.805%; top: calc(5439% / var(--hp)); height: calc(1134% / var(--hp)); }
-.reperes.chiffres { flex-direction: column; left: 1.9%; width: 4%; top: calc(6600% / var(--hp)); height: calc(3600% * var(--rangees) / var(--hp)); }
 
 .case { position: relative; padding: 0; border: 0; background: none; cursor: default; min-width: 0; min-height: 0; }
 .case::before { content: ''; position: absolute; inset: 5.5%; border-radius: 9%; pointer-events: none; opacity: 0; transition: opacity .16s ease, background-color .16s ease, box-shadow .16s ease; }

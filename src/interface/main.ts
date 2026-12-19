@@ -30,6 +30,7 @@ import { ajusterTextes, carteHtml, dosHtml, echapper, famillesCadre, ficheModele
 import { illustrationDe } from './illustrations.ts';
 import { animerChangements, prendreInstantane } from './animations.ts';
 import { morpher } from './morph.ts';
+import { decor2d } from './decor.ts';
 import type { Instantane } from './animations.ts';
 import { iconeDivinite, iconeQuete, MARQUE_FLEUR, MARQUE_INFECTION, MARQUE_PIEGE, voileCendre, iconeRessource, imageDeFond, installerDessins, mesuresPlateau, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
 import { ATK_BAISSE, ATK_HAUSSE, familleEmpereur, jetonBatiment, jetonEmpereur, jetonPion, nomCourt, PV_BLESSE, type Cote } from './jetons.ts';
@@ -837,6 +838,7 @@ function decrire(ev: Evenement): string | null {
     case 'fin_tour': return null;
     case 'fin_partie': return ev.resultat.raison;
     case 'bac_a_sable': return `Bac à sable (${nomJoueur(ev.joueur, false)}) : ${texteOrdre(ev.ordre)}`;
+    case 'actif_annule': return `${sujet(ev.joueur, 'annule', 'annulez')} l'actif de ${nom(ev.source)} : rien n'est dépensé.`;
   }
 }
 
@@ -1092,6 +1094,8 @@ function dessinerPlateau(n: number): void {
   rangeesDessinees = n;
   const racine = document.documentElement.style;
   racine.setProperty('--plateau', imageDeFond(plateauSvg(n)));
+  // Le décor de la battlemap (decor.ts), dessiné en quelques dixièmes de seconde, remplace le dessin simple dès qu'il est prêt.
+  setTimeout(() => void decor2d(n).then((url) => { if (rangeesDessinees === n) racine.setProperty('--plateau', `url("${url}")`); }, () => {}), 60);
   // Mesures de la table (partie.css) : rangées et hauteur du dessin, dans ses unités (420 pour 8 rangées).
   racine.setProperty('--rangees', String(n));
   racine.setProperty('--hp', String(mesuresPlateau(n).hauteur));
@@ -1209,7 +1213,7 @@ function rendre(): void {
   const curseur = champ ? [champ.selectionStart ?? brouillon.length, champ.selectionEnd ?? brouillon.length] as const : null;
   const monTour = !v.resultat && session.joueur !== null && (v.decision ? v.decision.joueur : v.joueurActif) === session.joueur;
   const html = `
-    <div class="partie${monTour ? ' mon-tour' : ''}${bacPose ? ' pose-bac' : ''}${plateauAgrandi() && !document.documentElement.classList.contains('plateau-3d') ? ' plateau-agrandi' : ''}">
+    <div class="partie${monTour ? ' mon-tour' : !v.resultat ? ' tour-adverse' : ''}${bacPose ? ' pose-bac' : ''}${plateauAgrandi() && !document.documentElement.classList.contains('plateau-3d') ? ' plateau-agrandi' : ''}">
       <header class="barre-adverse">${rendreJoueur(v, autre(bas))}${rendreQuetesBarre(v)}${deplacementsBarre(v)}${rendreEtat(v)}${rendreOutils(v)}</header>
       <aside class="colonne gauche">${rendreCote(v, bas)}${rendreConsigne(v)}</aside>
       <section class="centre"><div class="cadre-table"><div class="table">${rendreTable(v, ind)}</div></div></section>
@@ -1581,17 +1585,9 @@ function rendreTour(v: Vue): string {
   return `<section class="tour ${camp} a-moi"><div class="indicateurs-tour">${indicateurs}${chronoHtml}</div>${bouton}</section>`;
 }
 
-/** Repères du plateau, très discrets dans la marge : ils servent à lire le journal (« A1 → A3 »). */
-function rendreReperes(): string {
-  const n = rangees();
-  const lettres = Array.from({ length: LARGEUR }, (_, i) => `<span>${COLONNES[session?.joueur === 1 ? LARGEUR - 1 - i : i]}</span>`).join('');
-  const chiffres = Array.from({ length: n }, (_, i) => `<span>${session?.joueur === 1 ? i + 1 : n - i}</span>`).join('');
-  return `<div class="reperes lettres" aria-hidden="true">${lettres}</div><div class="reperes chiffres" aria-hidden="true">${chiffres}</div>`;
-}
-
 function rendreTable(v: Vue, ind: Indications): string {
   const bas = session!.joueur ?? 0;
-  return `${rendreRangee(v, ind, autre(bas), 'haut')}${rendrePlateau(v, ind)}${rendreRangee(v, ind, bas, 'bas')}${rendreReperes()}`;
+  return `${rendreRangee(v, ind, autre(bas), 'haut')}${rendrePlateau(v, ind)}${rendreRangee(v, ind, bas, 'bas')}`;
 }
 
 /** Les 8 niches d'un camp : un bâtiment y est un jeton carré (niveau en losanges, PV à droite). */
@@ -1969,7 +1965,7 @@ function rendreSurcouche(v: Vue): string {
     const origine = origineChoix(v, d);
     contenu = `<div class="draft choix-simple${carte ? ' avec-carte' : ''}">${carte}<div class="texte-du-choix"><span class="sur-titre">${estConfirmation(d) ? 'Effet facultatif' : 'Choix à faire'}</span><h2>${echapper(nomModele(d.modele))}</h2><p class="question">${echapper(question)}</p>${origine ? `<p class="meta">${origine}</p>` : ''}
       <div class="actions grands-choix">${boutonsDecision(d)}</div>
-      <div class="actions">${visee ? BOUTON_ANNULER_VISEE : ''}<button class="bouton petit discret" data-action="masquer-surcouche">Voir le plateau</button></div></div></div>`;
+      <div class="actions">${boutonAnnulerActif(v)}<button class="bouton petit discret" data-action="masquer-surcouche">Voir le plateau</button></div></div></div>`;
   } else if (moi !== null && !d && v.phase === 'production' && v.joueurActif === moi) {
     cle = `production:${v.nombreActions}`;
     contenu = `<div class="draft choix-simple"><span class="sur-titre">Tour ${tourAffiche(v.tour)} · début du tour</span><h2>Production</h2><p>Choisissez les faveurs produites par chaque bâtiment.</p>
@@ -1992,6 +1988,17 @@ function rendreSurcouche(v: Vue): string {
 
 /** Pendant la visée d'un actif : le quitter sans rien dépenser (comme le clic droit ou Échap). */
 const BOUTON_ANNULER_VISEE = '<button class="bouton petit discret" data-action="annuler-visee" data-info="Rien n\'est encore parti : l\'actif n\'est ni payé ni utilisé. Clic droit ou Échap font de même.">Annuler l\'actif (clic droit)</button>';
+const BOUTON_RENONCER = '<button class="bouton petit discret" data-action="renoncer" data-info="L\'actif est annulé : son coût est rendu et il pourra servir de nouveau. Clic droit ou Échap font de même.">Annuler l\'actif (clic droit)</button>';
+/** Le bouton qui annule l'actif dont on choisit la cible : avant qu'il parte (visée), ou une fois engagé (renonciation). */
+function boutonAnnulerActif(v: Vue): string {
+  return visee ? BOUTON_ANNULER_VISEE : v.peutRenoncer ? BOUTON_RENONCER : '';
+}
+/** Annule l'actif engagé (le serveur revient à l'état d'avant l'actif). */
+function renoncerActif(): boolean {
+  if (!message?.vue.peutRenoncer) return false;
+  void envoyer({ type: 'renoncer' }).then((ok) => { if (ok) notifier('Actif annulé : rien n\'a été dépensé.'); });
+  return true;
+}
 
 /** Le choix porte-t-il sur des éléments du plateau (pions, bâtiments, cases) ? */
 function decisionSurPlateau(d: Decision): boolean {
@@ -2014,7 +2021,7 @@ function rendreBandeau(v: Vue): string {
     const autres = d.options.map((o, i) => ({ o, i })).filter(({ o }) => !('pion' in o || 'batiment' in o || 'case' in o || 'carte' in o))
       .map(({ o, i }) => `<button class="bouton" data-action="choisir" data-index="${i}">${echapper(texteOption(o))}</button>`);
     if (d.facultatif) autres.push(boutonRefus(d));
-    if (visee) autres.push(BOUTON_ANNULER_VISEE);
+    if (visee || v.peutRenoncer) autres.push(boutonAnnulerActif(v));
     const origine = origineChoix(v, d);
     return bandeau(echapper(nomModele(d.modele)), `${echapper(d.consigne)} <em>Cliquez sur le plateau un des éléments entourés d'or.</em>${origine ? ` <small class="origine-choix">${origine} Il est entouré d'or ; survolez une cible, un filet part de lui.</small>` : ''}`, autres.join(''));
   }
@@ -2117,7 +2124,7 @@ function rendreConsigne(v: Vue): string {
     const autres = d.options.map((o, i) => ({ o, i })).filter(({ o }) => !('pion' in o || 'batiment' in o || 'case' in o || 'carte' in o))
       .map(({ o, i }) => `<button class="bouton petit" data-action="choisir" data-index="${i}">${echapper(texteOption(o))}</button>`);
     if (d.facultatif) autres.push(boutonRefus(d, true));
-    if (visee) autres.push(BOUTON_ANNULER_VISEE);
+    if (visee || v.peutRenoncer) autres.push(boutonAnnulerActif(v));
     const places = d.poses?.length ? `<p class="meta">Déjà placé${d.poses.length > 1 ? 's' : ''} : ${d.poses.map((z) => nomCase(z.case)).join(', ')}.</p>` : '';
     if (m) carte = carteHtml(ficheModele(m), { largeur: '100%', classes: ['lue'] });
     sous = `<div class="consigne-choix"><span class="sur-titre">Choix à faire${m ? '' : ` · ${echapper(nomModele(d.modele))}`}</span>
@@ -2896,6 +2903,7 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
     case 'ameliorer': return void envoyer({ type: 'ameliorer', batiment: d.uid! });
     case 'activer': return demanderActif(d.uid!, Number(d.index ?? 0));
     case 'annuler-visee': annulerVisee(); return;
+    case 'renoncer': renoncerActif(); return;
     case 'choisir': return void envoyer({ type: 'choisir', option: Number(d.index) });
     case 'selectionner': {
       const v = message!.vue;
@@ -3427,6 +3435,7 @@ document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && panneau) { panneau = null; rendre(); return; }
   if (ev.key === 'Escape' && glisse?.actif) { lacherGlisse(null); return; }
   if (ev.key === 'Escape' && visee) { annulerVisee(); return; }
+  if (ev.key === 'Escape' && renoncerActif()) return;
   if (ev.key === 'Escape' && selection && session) { selection = null; rendre(); return; }
   if (!session) return;
   if (raccourciPartie(ev)) { ev.preventDefault(); return; }
@@ -3490,6 +3499,7 @@ app.addEventListener('contextmenu', (ev) => {
   // Un appui long tactile donne aussi un clic droit : la bulle du maintien garde la main.
   if (maintien || !bulle.hidden) { ev.preventDefault(); return; }
   if (visee) { ev.preventDefault(); annulerVisee(); return; }
+  if (message?.vue.peutRenoncer && session) { ev.preventDefault(); renoncerActif(); return; }
   if (glisse?.actif) { ev.preventDefault(); lacherGlisse(null); return; }
   if (selection?.type === 'carte' && session && !(ev.target as HTMLElement).closest('.carte-jeu')) { ev.preventDefault(); selection = null; rendre(); return; }
   const t = ev.target as HTMLElement;

@@ -1,42 +1,48 @@
-// Plateau en 3D (charte de décembre 2026), refait le 18/12/2026 d'après la maquette 3D de la charte, à la demande de
-// Julian (« le plateau en 3D n'a rien à voir avec la maquette 3D ») : une vraie scène qui remplit l'écran derrière
-// l'interface. La table d'encre, au filet d'or, est enchâssée dehors, la nuit, dans un sol de pierre sombre qui se
-// perd dans la brume ; la lumière de deux bougies, hors du cadre, vacille sous la lune (retouche de Julian du même
-// soir : « seulement une lumière vacillante à la bougie, enlève les bougies du cadre », sol « de pierre sombre qui se
-// fond avec le plateau, comme s'il était ancré dans le sol »). Chaque jeton a un corps en relief (sa tranche, blanche
-// pour le joueur du bas, noire pour celui du haut) qui porte son ombre.
+// Plateau en 3D : une scène three.js qui remplit l'écran derrière l'interface.
 //
-// Construction : la page garde sa table HTML (cases, jetons dessinés par jetons.ts, niches, repères), qui reçoit les
+// Le décor (demande de Julian du 19/12/2026 : « Je ne veux plus de plateau, mais un vrai décor où les cases et les
+// zones font partie de l'environnement, dans un style de battlemap ») : plus de table ni de filet d'or, mais une place
+// dallée au milieu d'une lande, la nuit (decor.ts) : les cases sont ses dalles, les camps ses dallages de calcaire
+// (en bas) et de basalte (en haut), les niches des bâtiments des fondations sur une terrasse derrière chaque camp.
+// Autour, la terre et l'herbe se perdent dans la brume ; quelques rochers et menhirs donnent de la profondeur.
+//
+// L'éclairage, refait le même jour : la lune, froide, porte les ombres ; une lumière douce et chaude tombe sur la
+// place (elle reste plus claire que la lande, on la lit bien) ; derrière chaque camp, hors du cadre, un feu de camp
+// vacille, et celui du joueur dont c'est le tour brûle plus fort.
+//
+// Construction : la page garde sa table HTML (cases, jetons dessinés par jetons.ts, fondations), qui reçoit les
 // clics, les survols, le glisser-déposer et les animations. En 3D, elle est posée exactement sur le dessus des jetons
 // de la scène par une matrice CSS (matrix3d) tirée de la caméra : chaque face de jeton dessinée par la page tombe sur
-// son corps 3D, et chaque case sur sa case. Les corps suivent les jetons de la page à chaque image (glissements,
+// son corps 3D, et chaque case sur sa dalle. Les corps suivent les jetons de la page à chaque image (glissements,
 // survol).
 //
 // Lenteurs (demande de Julian du 18/12/2026) : la toile ne se redessine que si quelque chose a changé (caméra, jetons,
-// taille), et la lumière des bougies vacille à 30 images par seconde au plus ; les ombres (la lune seule) ne se
-// recalculent que quand un jeton bouge ; la finesse de l'image est plafonnée (1,5 pixel par pixel de l'écran) ; rien
-// n'est écrit dans le style de la page à chaque image, et les mesures de la page sont gardées d'une image à l'autre.
+// taille), et les feux vacillent à 30 images par seconde au plus ; les ombres ne se recalculent que quand un jeton
+// bouge ; la finesse de l'image est plafonnée (1,5 pixel par pixel de l'écran) ; rien n'est écrit dans le style de la
+// page à chaque image, et les mesures de la page sont gardées d'une image à l'autre.
 //
-// Caméra : molette pour zoomer vers le pointeur (de très loin à tout près) ; glisser sur le plateau ou le sol pour
-// basculer entre la vue du joueur et la vue de dessus (seul axe permis, demande de Julian) ; Maj + glisser, ou le
-// bouton du milieu, pour déplacer la vue ; double-clic hors des cases pour revenir à la vue de départ.
+// Caméra : molette pour zoomer vers le pointeur (de × 0,85 à × 32 : on ne recule pas plus loin, demande de Julian du
+// 19/12/2026) ; glisser sur le sol pour basculer entre la vue du joueur et la vue de dessus (seul axe permis) ;
+// Maj + glisser, ou le bouton du milieu, pour déplacer la vue ; double-clic hors des cases pour la vue de départ.
 //
-// Sans WebGL (ou option « Plateau en 3D » coupée, options.ts), main.ts garde le plateau 2D (plateauSvg de dessin.ts).
+// Sans WebGL (ou option « Plateau en 3D » coupée, options.ts), main.ts garde le plateau 2D, qui montre le même décor
+// éclairé d'avance (decor2d de decor.ts).
 
 import * as THREE from 'three';
-import { mesuresPlateau, plateauRelief, plateauSvg } from './dessin.ts';
+import { dessinerDecor } from './decor.ts';
+import { mesuresPlateau } from './dessin.ts';
 
 /** Vue du joueur : angle de la caméra depuis la verticale, en degrés (0 : vue de dessus). Maquette : 41°. */
 export const PIVOT_JOUEUR = 42;
-/** Grossissement : 1 montre toute la table dans la place du plateau ; on peut reculer et approcher presque sans fin. */
-export const ZOOM_MIN = 0.3, ZOOM_MAX = 32;
-/** Épaisseur de la table (maquette : 0,22) et hauteur des jetons, en cases. */
-export const EPAISSEUR = 0.22, HAUT_JETON = 0.08;
+/** Grossissement : 1 montre toute la place dans la place du plateau ; on recule à peine plus loin, on approche jusqu'à × 32. */
+export const ZOOM_MIN = 0.85, ZOOM_MAX = 32;
+/** Hauteur des jetons, en cases (ils sont posés sur les dalles, au niveau 0). */
+export const HAUT_JETON = 0.08;
 /** Champ de la caméra, en degrés. */
 const FOV = 30;
 /** La nuit et sa brume. */
-const BRUME = '#0b0c10';
-const NUIT = '#191817', OR = '#D3A96A';
+const BRUME = '#0c0e13';
+const NUIT = '#191817';
 const TRANCHE_BAS = '#EDE6D6', TRANCHE_HAUT = '#0d0c0b';
 
 /** Ce que voit la caméra : bascule (degrés), grossissement, point visé sur la table (en cases, x vers la droite, z vers le joueur). */
@@ -80,7 +86,7 @@ const v3 = new THREE.Vector3();
 function enveloppe(cam: THREE.PerspectiveCamera, e: Ecran, pivot: number, d: number, L: number, P: number): { x0: number; x1: number; y0: number; y1: number } | null {
   placer(cam, pivot, d, 0, 0);
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const x of [-L / 2, L / 2]) for (const z of [-P / 2, P / 2]) for (const y of [HAUT_JETON, -EPAISSEUR]) {
+  for (const x of [-L / 2, L / 2]) for (const z of [-P / 2, P / 2]) for (const y of [HAUT_JETON, 0]) {
     v3.set(x, y, z).applyMatrix4(cam.matrixWorldInverse);
     if (v3.z > -cam.near) return null;
     v3.applyMatrix4(cam.projectionMatrix);
@@ -184,11 +190,11 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 400);
 const tables = new Map<number, THREE.Group | 'chargement'>();
 let tableActive: THREE.Group | null = null;
-let filetActif: THREE.MeshStandardMaterial | null = null;
 const reduit = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-interface Bougie { lumiere: THREE.PointLight; x: number; y: number; z: number; force: number; graine: number }
-const bougies: Bougie[] = [];
+/** Un feu de camp hors du cadre : sa lumière, sa place, sa force au repos et le camp qu'il éclaire (bas : le vôtre). */
+interface Feu { lumiere: THREE.PointLight; x: number; y: number; z: number; force: number; graine: number; camp: 'bas' | 'haut'; vif: number }
+const feux: Feu[] = [];
 
 function creerRendu(): THREE.WebGLRenderer | null {
   if (rendu || echec) return rendu;
@@ -203,7 +209,7 @@ function creerRendu(): THREE.WebGLRenderer | null {
     rendu.shadowMap.enabled = true;
     rendu.shadowMap.type = THREE.PCFShadowMap;
     rendu.toneMapping = THREE.ACESFilmicToneMapping;
-    rendu.toneMappingExposure = 1.4;
+    rendu.toneMappingExposure = 1.3;
     toile.addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
     construireMonde();
   } catch {
@@ -221,23 +227,16 @@ function bruit(t: number, graine: number): number {
 }
 
 /**
- * Le sol (demande de Julian du 18/12/2026 : « lisse comme une pierre brute sombre et grise, polie et rugueuse ») : une
- * seule dalle de pierre grise sombre, sans joints, marbrée de grain sur plusieurs échelles, veinée de fils plus clairs,
- * piquée de petits cristaux ; polie par endroits (elle accroche la lumière des bougies et de la lune) et rugueuse
- * ailleurs. Trois toiles de 1024 pixels qui se répètent (couleur, relief, rugosité) couvrent PIERRES cases ; la brume
- * cache la répétition.
+ * La lande autour de la place : terre sombre, herbe rase et boue, en une toile de 512 pixels qui se répète tous les
+ * LANDE cases ; ses teintes sont celles du bord du décor (decor.ts), qui s'y fond. La brume cache la répétition.
  */
-const PIERRES = 10;
-function texturesSol(): [THREE.CanvasTexture, THREE.CanvasTexture, THREE.CanvasTexture] {
-  const l = 1024;
-  const toile = () => { const c = document.createElement('canvas'); c.width = c.height = l; return c; };
-  const couleur = toile(), relief = toile(), rugosite = toile();
-  const g = couleur.getContext('2d')!, r = relief.getContext('2d')!, q = rugosite.getContext('2d')!;
-  const img = g.createImageData(l, l), rel = r.createImageData(l, l), rug = q.createImageData(l, l);
-  let graine = 23;
+const LANDE = 8;
+function textureLande(): THREE.CanvasTexture {
+  const l = 512, c = document.createElement('canvas');
+  c.width = c.height = l;
+  const g = c.getContext('2d')!, img = g.createImageData(l, l);
+  let graine = 41;
   const alea = () => { graine = (graine * 16807) % 2147483647; return graine / 2147483647; };
-  // Bruit doux qui se répète tous les P points (P puissance de 2) : des valeurs tirées une fois, lues dans un tableau
-  // (plus rapide que des sinus : la toile se dessine en un tiers de seconde).
   const tables: Float32Array[] = [];
   for (let P = 1; P <= l; P *= 2) tables[P] = Float32Array.from({ length: P * P }, () => alea() * 2 - 1);
   const doux = (x: number, y: number, P: number) => {
@@ -246,137 +245,95 @@ function texturesSol(): [THREE.CanvasTexture, THREE.CanvasTexture, THREE.CanvasT
     const i0 = i & m, j0 = j & m, i1 = (i0 + 1) & m, j1 = (j0 + 1) & m;
     return (t[j0 * P + i0]! * (1 - u) + t[j0 * P + i1]! * u) * (1 - v) + (t[j1 * P + i0]! * (1 - u) + t[j1 * P + i1]! * u) * v;
   };
-  // Bruit sur plusieurs échelles, qui se répète sur la toile (chaque période divise l).
   const fbm = (x: number, y: number, depart: number, octaves: number) => {
     let somme = 0, poids = 0.5, s = depart;
     for (let o = 0; o < octaves; o++) { somme += doux(x / s, y / s, l / s) * poids; poids *= 0.5; s /= 2; }
     return somme;
   };
   for (let y = 0; y < l; y++) for (let x = 0; x < l; x++) {
-    const marbre = fbm(x, y, 256, 6);               // grandes taches, nuances de la dalle
-    const grain = fbm(x + 37, y + 91, 8, 2);         // grain fin de la pierre
-    // Veines : les crêtes d'un bruit déformé par un autre, très fines.
-    const dx = fbm(x, y, 128, 2) * 90, dy = fbm(x + 400, y + 200, 128, 2) * 90;
-    const veine = Math.pow(Math.max(0, 1 - Math.abs(doux((x + dx) / 256, (y + dy) / 256, 4) * 2.2)), 14);
-    const fine = Math.pow(Math.max(0, 1 - Math.abs(doux((x - dy) / 64, (y + dx) / 64, 16) * 3)), 22) * 0.5;
-    const cristal = alea() < 0.0035 ? 0.07 + alea() * 0.08 : 0;
-    const v = 0.135 + marbre * 0.05 + grain * 0.035 + (veine + fine) * 0.055 + cristal;
+    const herbe = Math.max(0, Math.min(1, fbm(x, y, 128, 4) * 1.8 + 0.35)), grain = fbm(x + 50, y + 70, 8, 3);
+    const boue = Math.max(0, fbm(x + 300, y + 11, 64, 3) - 0.18) * 2;
+    const k = 1 + grain * 0.35 - boue * 0.4;
     const o = (y * l + x) * 4;
-    // Gris froid, à peine bleuté, comme l'ardoise ou le basalte poli.
-    img.data[o] = Math.round(255 * Math.min(1, v * 0.97)); img.data[o + 1] = Math.round(255 * Math.min(1, v * 0.99)); img.data[o + 2] = Math.round(255 * Math.min(1, v * 1.05)); img.data[o + 3] = 255;
-    // Relief : léger (« lisse »), le grain et les veines un peu en creux.
-    const h = 0.5 + grain * 0.5 + marbre * 0.15 - (veine + fine) * 0.12;
-    rel.data[o] = rel.data[o + 1] = rel.data[o + 2] = Math.round(255 * Math.min(1, Math.max(0, h))); rel.data[o + 3] = 255;
-    // Rugosité (canal vert, lu par three.js) : polie au creux des taches, plus mate ailleurs.
-    const k = 0.45 + 0.55 * Math.min(1, Math.max(0, 0.5 + marbre * 0.55 + grain * 0.25 - veine * 0.2));
-    rug.data[o] = rug.data[o + 1] = rug.data[o + 2] = Math.round(255 * k); rug.data[o + 3] = 255;
+    img.data[o] = Math.round((45 * (1 - herbe) + 50 * herbe) * k);
+    img.data[o + 1] = Math.round((39 * (1 - herbe) + 58 * herbe) * k);
+    img.data[o + 2] = Math.round((31 * (1 - herbe) + 36 * herbe) * k);
+    img.data[o + 3] = 255;
   }
   g.putImageData(img, 0, 0);
-  r.putImageData(rel, 0, 0);
-  q.putImageData(rug, 0, 0);
-  const tc = new THREE.CanvasTexture(couleur), tr = new THREE.CanvasTexture(relief), tg = new THREE.CanvasTexture(rugosite);
-  tc.colorSpace = THREE.SRGBColorSpace;
-  for (const t of [tc, tr, tg]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = rendu?.capabilities.getMaxAnisotropy() ?? 1; t.repeat.set(SOL / PIERRES, SOL / PIERRES); }
-  return [tc, tr, tg];
-}
-
-/**
- * L'ombre de contact autour de la table (L × P cases) : un rectangle flou qui la fond dans le sol, comme si elle y
- * était enchâssée ; rend la texture et la taille du plan qui la porte (en cases).
- */
-function ombreDeContact(L: number, P: number): { texture: THREE.CanvasTexture; l: number; h: number } {
-  const m = 1.2, px = 48;
-  const t = document.createElement('canvas');
-  t.width = Math.round((L + 2 * m) * px);
-  t.height = Math.round((P + 2 * m) * px);
-  const g = t.getContext('2d')!;
-  g.shadowColor = 'rgba(0,0,0,1)';
-  g.shadowBlur = px * 0.9;
-  g.fillStyle = '#000';
-  for (let i = 0; i < 2; i++) { g.beginPath(); g.roundRect(m * px, m * px, L * px, P * px, px * 0.35); g.fill(); }
-  return { texture: new THREE.CanvasTexture(t), l: L + 2 * m, h: P + 2 * m };
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = rendu?.capabilities.getMaxAnisotropy() ?? 1;
+  t.repeat.set(SOL / LANDE, SOL / LANDE);
+  return t;
 }
 
 /** Taille du sol, en cases (il se perd dans la brume bien avant son bord). */
 const SOL = 400;
-/** Le sol, juste sous le dessus de la table : elle n'en dépasse que de son filet d'or. */
-const NIVEAU_SOL = -0.045;
-let ombreTable: THREE.Mesh | null = null;
 let lune: THREE.DirectionalLight | null = null;
+let lumierePlace: THREE.SpotLight | null = null;
 
-/** Le monde : brume, sol de pierre, lune, lumière des bougies (hors du cadre). */
+/**
+ * Le monde, la nuit (éclairage refait le 19/12/2026) : la lande et sa brume ; la lune, froide, qui porte les ombres ;
+ * le ciel et le sol, qui débouchent les ombres sans les effacer ; une lumière chaude et douce au-dessus de la place,
+ * pour qu'elle reste plus claire que la lande ; un feu de camp derrière chaque camp, hors du cadre.
+ */
 function construireMonde(): void {
   scene.background = new THREE.Color(BRUME);
   scene.fog = new THREE.Fog(BRUME, 14, 40);
-  const [solCouleur, solRelief, solRugosite] = texturesSol();
-  // Rugosité de 0,35 (poli) à 0,85 (brut) selon la toile : la pierre luit doucement sous les bougies.
-  const sol = new THREE.Mesh(new THREE.PlaneGeometry(SOL, SOL), new THREE.MeshStandardMaterial({ map: solCouleur, bumpMap: solRelief, bumpScale: 0.7, roughnessMap: solRugosite, roughness: 0.85, metalness: 0.04 }));
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(SOL, SOL), new THREE.MeshStandardMaterial({ map: textureLande(), roughness: 0.95, metalness: 0 }));
   sol.rotation.x = -Math.PI / 2;
-  sol.position.y = NIVEAU_SOL;
+  sol.position.y = -0.012;
   sol.receiveShadow = true;
   scene.add(sol);
-  ombreTable = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0.85 }));
-  ombreTable.rotation.x = -Math.PI / 2;
-  ombreTable.position.y = NIVEAU_SOL + 0.002;
-  scene.add(ombreTable);
 
-  scene.add(new THREE.AmbientLight('#ffffff', 0.32));
-  scene.add(new THREE.HemisphereLight('#8f9bb8', '#3a2a1a', 0.95));
-  lune = new THREE.DirectionalLight('#aab9dc', 0.95);
-  lune.position.set(-7, 14, -9);
+  scene.add(new THREE.AmbientLight('#cdd5e6', 0.16));
+  scene.add(new THREE.HemisphereLight('#8090b4', '#2c2219', 0.8));
+  lune = new THREE.DirectionalLight('#c6d2f2', 1.1);
+  lune.position.set(-8, 15, -9);
   lune.castShadow = true;
-  Object.assign(lune.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 40 });
+  Object.assign(lune.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 50 });
   lune.shadow.mapSize.set(2048, 2048);
   lune.shadow.bias = -0.0004;
   lune.shadow.normalBias = 0.02;
-  lune.shadow.radius = 4;
+  lune.shadow.radius = 5;
   scene.add(lune, lune.target);
+  // La place : une grande lumière douce, un peu chaude, presque à la verticale.
+  lumierePlace = new THREE.SpotLight('#ffe3bf', 420, 0, 0.55, 0.9, 2);
+  lumierePlace.position.set(0, 15, 1.2);
+  scene.add(lumierePlace, lumierePlace.target);
   // Les ombres ne se recalculent que quand un jeton bouge (image(), ombresAJour).
   rendu!.shadowMap.autoUpdate = false;
-
-  // La lumière de deux bougies, hors du cadre : vers le fond, à gauche de la table et derrière elle à droite.
-  const places: [number, number, number, number][] = [[-6.4, 1.7, -4.6, 60], [5.6, 1.9, -7.8, 50]];
-  places.forEach(([x, y, z, force], i) => {
-    const lumiere = new THREE.PointLight('#ffb466', force, 44, 1.45);
+  // Les feux de camp, hors du cadre : derrière la terrasse de chaque camp, un peu de côté.
+  const places: [number, number, number, number, 'bas' | 'haut'][] = [[-2.6, 1.5, 9.6, 60, 'bas'], [2.4, 1.5, -9.6, 60, 'haut']];
+  places.forEach(([x, y, z, force, camp], i) => {
+    const lumiere = new THREE.PointLight('#ff9a52', force, 18, 1.6);
     lumiere.position.set(x, y, z);
     scene.add(lumiere);
-    bougies.push({ lumiere, x, y, z, force, graine: i * 7.3 + 1 });
+    feux.push({ lumiere, x, y, z, force, graine: i * 7.3 + 1, camp, vif: 1 });
   });
 }
 
-/** La lumière des bougies vacille : intensité et place de la lumière ; rend la force moyenne (1 au repos). */
-function vaciller(t: number): number {
+/**
+ * Les feux vacillent : intensité et place de la lumière ; celui du camp dont c'est le tour brûle plus fort (vif, qui
+ * rejoint sa valeur en douceur). Rend la force moyenne (1 au repos).
+ */
+function vaciller(t: number, campDuTour: 'bas' | 'haut' | null): number {
   let total = 0;
-  for (const b of bougies) {
+  for (const b of feux) {
     const k = reduit ? 0.25 : 1;
     const n1 = bruit(t * 2.1, b.graine), n2 = bruit(t * 7.3, b.graine + 3), n3 = bruit(t * 1.3, b.graine + 9);
-    const f = 1 + k * (0.16 * n1 + 0.08 * n2);
-    b.lumiere.intensity = b.force * f;
-    b.lumiere.position.set(b.x + k * 0.08 * n3, b.y + k * 0.04 * n2, b.z + k * 0.08 * bruit(t * 1.7, b.graine + 5));
+    const voulu = campDuTour === null ? 1 : campDuTour === b.camp ? 1.45 : 0.75;
+    b.vif += (voulu - b.vif) * 0.06;
+    const f = 1 + k * (0.18 * n1 + 0.09 * n2);
+    b.lumiere.intensity = b.force * f * b.vif;
+    b.lumiere.position.set(b.x + k * 0.12 * n3, b.y + k * 0.06 * n2, b.z + k * 0.12 * bruit(t * 1.7, b.graine + 5));
     total += f;
   }
-  return total / Math.max(1, bougies.length);
+  return total / Math.max(1, feux.length);
 }
 
-/** Charge un dessin SVG dans une toile, pour en faire une texture. */
-async function texture(dessin: string, largeur: number, couleur: boolean): Promise<THREE.CanvasTexture> {
-  const url = URL.createObjectURL(new Blob([dessin], { type: 'image/svg+xml' }));
-  try {
-    const image = new Image();
-    image.src = url;
-    await image.decode();
-    const toile = document.createElement('canvas');
-    toile.width = largeur;
-    toile.height = Math.round((largeur * image.naturalHeight) / image.naturalWidth);
-    toile.getContext('2d')!.drawImage(image, 0, 0, toile.width, toile.height);
-    const t = new THREE.CanvasTexture(toile);
-    if (couleur) t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = rendu?.capabilities.getMaxAnisotropy() ?? 1;
-    return t;
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
 
 /** Rectangle à coins arrondis, centré. */
 function rectangleArrondi(l: number, h: number, r: number): THREE.Shape {
@@ -389,41 +346,88 @@ function rectangleArrondi(l: number, h: number, r: number): THREE.Shape {
   return s;
 }
 
-/** Extrusion d'un rectangle arrondi, le dessus à z = haut ; les coordonnées de texture suivent le dessus entier. */
-function dalle(l: number, h: number, r: number, epaisseur: number, haut: number): THREE.ExtrudeGeometry {
-  const g = new THREE.ExtrudeGeometry(rectangleArrondi(l, h, r), { depth: epaisseur, bevelEnabled: false, curveSegments: 10 });
-  g.translate(0, 0, haut - epaisseur);
-  const pos = g.attributes.position, uv = g.attributes.uv;
-  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / l + 0.5, pos.getY(i) / h + 0.5);
-  uv.needsUpdate = true;
+/**
+ * Le décor d'un nombre de rangées (decor.ts) posé au sol, la table HTML tombant sur ses dalles, avec ce qui l'entoure
+ * en relief : des rochers dans la lande et trois menhirs au loin, derrière le camp du haut. Construit à plat, puis
+ * couché dans la scène (y en haut, z vers le joueur).
+ */
+async function construireTable(rangees: number): Promise<THREE.Group> {
+  // Laisser la page respirer avant de dessiner le décor (un quart de seconde de calcul).
+  await new Promise((ok) => setTimeout(ok, 0));
+  const d = dessinerDecor(rangees, { px: 96, marge: 4 });
+  const texture = (c: HTMLCanvasElement, couleur: boolean) => {
+    const t = new THREE.CanvasTexture(c);
+    if (couleur) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = rendu?.capabilities.getMaxAnisotropy() ?? 1;
+    return t;
+  };
+  const g = new THREE.Group();
+  const place = new THREE.Mesh(new THREE.PlaneGeometry(d.largeur, d.hauteur), new THREE.MeshStandardMaterial({
+    map: texture(d.couleur, true), bumpMap: texture(d.relief, false), bumpScale: 1.6, roughnessMap: texture(d.rugosite, false),
+    roughness: 1, metalness: 0.02, transparent: true, depthWrite: true,
+  }));
+  place.rotation.x = -Math.PI / 2;
+  place.receiveShadow = true;
+  g.add(place);
+  g.add(rochers(rangees), menhirs(rangees));
   return g;
 }
 
-/**
- * La table d'un nombre de rangées : dessus dessiné et en relief, tranche d'encre, filet d'or. Construite à plat
- * (x à droite, y vers le fond, z vers le haut) puis couchée dans la scène (y en haut, z vers le joueur).
- */
-async function construireTable(rangees: number): Promise<THREE.Group> {
-  const { L, P } = tailleTable(rangees), r = 10 / 78;
-  const [dessus, relief] = await Promise.all([
-    texture(plateauSvg(rangees, { eclairage: false }), 2304, true),
-    texture(plateauRelief(rangees), 1152, false),
-  ]);
-  const g = new THREE.Group();
-  const tranche = new THREE.MeshStandardMaterial({ color: '#141312', roughness: 0.62, metalness: 0.1 });
-  const table = new THREE.Mesh(dalle(L, P, r, EPAISSEUR, 0), [
-    new THREE.MeshStandardMaterial({ map: dessus, bumpMap: relief, bumpScale: 2.2, roughness: 0.8, metalness: 0.02 }),
-    tranche,
-  ]);
-  table.receiveShadow = true;
-  table.castShadow = true;
-  const or = new THREE.MeshStandardMaterial({ color: OR, roughness: 0.34, metalness: 0.75, emissive: '#3a2a10', emissiveIntensity: 0.35 });
-  const filet = new THREE.Mesh(dalle(L + 0.035, P + 0.035, r + 0.0175, 0.025, -0.035), or);
-  g.add(table, filet);
-  g.rotation.x = -Math.PI / 2;
-  g.userData.filet = or;
+/** Une pierre brute : un icosaèdre bosselé, toujours le même pour une même graine. */
+function pierreBrute(graine: number): THREE.BufferGeometry {
+  const geo = new THREE.IcosahedronGeometry(1, 1), pos = geo.attributes.position, h = (n: number) => { const x = Math.sin(n * 91.7 + graine * 13.1) * 43758.5; return x - Math.floor(x); };
+  for (let i = 0; i < pos.count; i++) {
+    const k = 0.78 + h(Math.round(pos.getX(i) * 7) * 3 + Math.round(pos.getY(i) * 7) * 5 + Math.round(pos.getZ(i) * 7) * 11) * 0.38;
+    pos.setXYZ(i, pos.getX(i) * k, pos.getY(i) * k, pos.getZ(i) * k);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Rochers dans la lande, autour de la place, jamais sur elle ni sur les terrasses ; plus gros et plus hauts au loin. */
+function rochers(rangees: number): THREE.InstancedMesh {
+  const { L, P } = tailleTable(rangees), n = 70;
+  const m = new THREE.InstancedMesh(pierreBrute(3), new THREE.MeshStandardMaterial({ color: '#6b665c', roughness: 1, flatShading: true }), n);
+  let graine = 17;
+  const alea = () => { graine = (graine * 16807) % 2147483647; return graine / 2147483647; };
+  const o = new THREE.Object3D();
+  let k = 0;
+  for (let essai = 0; essai < 2000 && k < n; essai++) {
+    const x = (alea() - 0.5) * (L + 14), z = (alea() - 0.5) * (P + 14);
+    const dx = Math.max(0, Math.abs(x) - L / 2), dz = Math.max(0, Math.abs(z) - P / 2), d = Math.hypot(dx, dz);
+    if (d < 1.1) continue;
+    // Devant le camp du bas (côté caméra), seulement des cailloux : rien ne doit cacher les bâtiments du joueur.
+    const proche = z > P / 2;
+    const taille = (0.07 + alea() * 0.18) * (proche ? 0.7 : 1 + Math.min(2.6, d * 0.45));
+    o.position.set(x, taille * 0.08, z);
+    o.rotation.set(alea() * 0.6, alea() * Math.PI * 2, alea() * 0.6);
+    o.scale.set(taille * (1 + alea() * 0.6), taille * (0.45 + alea() * 0.35), taille);
+    o.updateMatrix();
+    m.setMatrixAt(k++, o.matrix);
+  }
+  m.count = k;
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+
+/** Trois menhirs au loin, derrière le camp du haut : de la profondeur, et de longues ombres sous la lune. */
+function menhirs(rangees: number): THREE.Group {
+  const { L, P } = tailleTable(rangees), g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: '#4d4a45', roughness: 0.9, flatShading: true });
+  for (const [x, z, h, a] of [[-L / 2 - 1.6, -P / 2 - 2.2, 2.2, 0.2], [L / 2 + 2.3, -P / 2 - 1.4, 1.6, -0.35], [L / 2 + 3.4, -P / 2 - 3.2, 2.6, 0.5]] as const) {
+    const geo = pierreBrute(x * 3 + z);
+    const menhir = new THREE.Mesh(geo, mat);
+    menhir.scale.set(0.32, h / 2, 0.22);
+    menhir.position.set(x, h / 2 - 0.12, z);
+    menhir.rotation.set(0.04, a, -0.05);
+    menhir.castShadow = true;
+    menhir.receiveShadow = true;
+    g.add(menhir);
+  }
   return g;
 }
+
 
 // ---------------------------------------------------------------- corps des jetons
 
@@ -566,20 +570,9 @@ export function disponible(rangees: number, relancer: () => void): boolean {
     if (tableActive) scene.remove(tableActive);
     scene.add(t);
     tableActive = t;
-    filetActif = t.userData.filet as THREE.MeshStandardMaterial;
   }
   if (rangees !== rangeesActives) {
     rangeesActives = rangees;
-    // L'ombre de contact suit la taille de la table.
-    if (ombreTable) {
-      const { L, P } = tailleTable(rangees), o = ombreDeContact(L, P);
-      ombreTable.geometry.dispose();
-      ombreTable.geometry = new THREE.PlaneGeometry(o.l, o.h);
-      const mat = ombreTable.material as THREE.MeshBasicMaterial;
-      mat.map?.dispose();
-      mat.map = o.texture;
-      mat.needsUpdate = true;
-    }
     ombresAJour = false;
     but = { ...VUE_DEPART }; vue = { ...VUE_DEPART };
   }
@@ -616,7 +609,7 @@ export function brancher(partie: HTMLElement, cadre: HTMLElement, table: HTMLEle
     observateur.observe(partie);
   }
   brancherCommandes();
-  // La lueur des bougies sur les faces des jetons : un voile posé sur la table, dont seule l'opacité change
+  // La lueur des feux sur les faces des jetons : un voile posé sur la table, dont seule l'opacité change
   // (le navigateur la règle sans repeindre la page).
   // Le rendu partiel garde la table d'un rendu à l'autre : le voile aussi, s'il y est encore.
   if (!voile || voile.parentElement !== table) {
@@ -675,7 +668,7 @@ let avant = 0;
 /** La toile doit être redessinée ; les ombres sont-elles à jour ; dernier vacillement ; empreinte des jetons. */
 let sale = true, ombresAJour = false, dernierVacillement = 0, empreinteCorps = '';
 /**
- * Une image : vacillement des bougies (30 fois par seconde au plus), vue qui rejoint la vue voulue, table HTML posée,
+ * Une image : vacillement des feux (30 fois par seconde au plus), vue qui rejoint la vue voulue, table HTML posée,
  * corps des jetons ; la toile n'est redessinée que si l'un d'eux a changé.
  */
 function image(t: number, seule = false): void {
@@ -707,14 +700,11 @@ function image(t: number, seule = false): void {
   }
   if (t - dernierVacillement > 33 || seule) {
     dernierVacillement = t;
-    const lueur = vaciller(t / 1000);
-    // Le voile assombrit un peu les faces des jetons quand la flamme baisse.
+    const campDuTour = partieActive.classList.contains('mon-tour') ? 'bas' : partieActive.classList.contains('tour-adverse') ? 'haut' : null;
+    const lueur = vaciller(t / 1000, campDuTour);
+    // Le voile assombrit un peu les faces des jetons quand les flammes baissent.
     const o = Math.min(0.1, Math.max(0, 0.02 + (1 - lueur) * 0.3)).toFixed(2);
     if (voile && o !== opaciteVoile) { voile.style.opacity = o; opaciteVoile = o; }
-    if (filetActif) {
-      const voulu = partieActive.classList.contains('mon-tour') ? 0.9 : 0.35;
-      filetActif.emissiveIntensity += (voulu - filetActif.emissiveIntensity) * 0.1;
-    }
     sale = true;
   }
   if (releves.some((r) => !r.el.isConnected)) releves = relever(tableHtml);

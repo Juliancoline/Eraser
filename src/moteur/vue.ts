@@ -4,7 +4,7 @@
 
 import { empereurParDefaut } from './decks-depart.ts';
 import { auras, cacheA } from './derive.ts';
-import { marionnettesActives } from './partie.ts';
+import { marionnettesActives, peutRenoncer } from './partie.ts';
 import type {
   Batiment, Carte, Case, CaseCendree, Deck, DeckConstruit, Decision, Etat, Evenement, IdJoueur, Modificateur, OptionsRegles, Phase, Piege, Pion,
   ProductionEnAttente, Rail, Resultat,
@@ -92,6 +92,8 @@ export interface Vue {
   quetes: VueQuete[];
   resultat: Resultat | null;
   nombreActions: number;
+  /** Le joueur peut annuler l'actif dont il choisit la cible (Etat.renonciation). */
+  peutRenoncer?: boolean;
 }
 
 /** Une quête visible : son modèle (nom, cartes, récompenses) se lit dans QUETES (src/moteur/quetes.ts). */
@@ -178,6 +180,7 @@ export function vuePour(e: Etat, moi: IdJoueur | null): Vue {
     quetes: Object.entries(e.quetes ?? {}).filter(([, q]) => q.revelee).map(([id, q]) => ({ id, jouees: q.jouees, terminee: q.terminee })),
     resultat: e.resultat,
     nombreActions: e.historique.length,
+    peutRenoncer: peutRenoncer(e, moi),
   };
 }
 

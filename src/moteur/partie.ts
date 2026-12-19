@@ -174,6 +174,7 @@ const ACTIONS_MARIONNETTES: Action['type'][] = ['deplacer', 'passer', 'choisir',
 
 export function appliquer(etat: Etat, action: Action): Resolution {
   if (etat.resultat) throw new ErreurRegle('La partie est terminée.');
+  if (action.type === 'renoncer') return renoncer(etat, action.joueur, action);
   // Pioche automatique : une pioche demandée alors qu'elle est déjà faite (historique d'une partie d'avant, ou un
   // second clic) ne change rien.
   if (action.type === 'piocher' && etat.options.piocheAuto && (etat.piocheFaite || etat.pioche)) return { etat, evenements: [] };
@@ -186,6 +187,8 @@ export function appliquer(etat: Etat, action: Action): Resolution {
     if (piocheAvantTout(etat) && !ACTIONS_AVANT_PIOCHE.includes(action.type)) throw new ErreurRegle('Piochez d\'abord votre carte du tour.');
     if (marionnettesActives(etat) && !ACTIONS_MARIONNETTES.includes(action.type)) throw new ErreurRegle('Marionnettes de chair : terminez d\'abord les déplacements adverses.');
   }
+  // L'état d'avant un actif, pour pouvoir y renoncer pendant le choix de sa cible.
+  const avant = action.type === 'activer' ? structuredClone(etat) : null;
   const e = structuredClone(etat);
   const evenements = executer(e, action);
   if (action.type !== 'choisir' && action.type !== 'abandonner') resoudre(e, evenements);
@@ -200,8 +203,45 @@ export function appliquer(etat: Etat, action: Action): Resolution {
   }
   if (e.resultat) delete e.finTourEnCours;
   recalculer(e);
+  garderRenonciation(e, action, avant, evenements);
   e.historique.push(action);
   return { etat: e, evenements };
+}
+
+/**
+ * Ce qui, apparu pendant un actif, interdit d'y renoncer : une carte vue, piochée, reprise, défaussée ou détruite,
+ * un dé, un deck remis en ordre, un Empereur ou une quête révélés, un piège déclenché. Renoncer ne doit rien apprendre.
+ */
+const REVELATIONS = new Set<Evenement['type']>(['cartes_regardees', 'main_regardee', 'pioche_effet', 'carte_reprise', 'carte_detruite',
+  'de', 'echange_cartes', 'deck_reordonne', 'empereur_revele', 'quete_revelee', 'defausse', 'piege_declenche', 'fin_partie']);
+
+/**
+ * Renonciation (demande de Julian du 19/12/2026) : un actif engagé reste annulable tant que son joueur doit encore
+ * choisir (une cible, une case, une option) et que rien de caché ni de hasard n'est apparu depuis qu'il l'a lancé :
+ * le hasard de la partie n'a pas bougé, aucune carte n'a été vue ni n'a changé de place, le choix ne montre pas de
+ * cartes. Toute autre action efface la possibilité.
+ */
+function garderRenonciation(e: Etat, action: Action, avant: Etat | null, evenements: Evenement[]): void {
+  const base = action.type === 'activer' && avant ? { joueur: action.joueur, source: action.source, avant: (({ renonciation: _r, ...x }) => x as Etat)(avant) }
+    : action.type === 'choisir' ? e.renonciation : undefined;
+  const d = e.decision;
+  if (base && d && d.joueur === base.joueur && !e.resultat && !d.cartes?.length && !d.options.some((o) => 'carte' in o)
+    && e.hasard === base.avant.hasard && !evenements.some((ev) => REVELATIONS.has(ev.type))) e.renonciation = base;
+  else delete e.renonciation;
+}
+
+/** Revient à l'état d'avant l'actif engagé ; l'historique garde l'actif, ses choix et la renonciation (rejouables). */
+function renoncer(etat: Etat, joueur: IdJoueur, action: Action): Resolution {
+  const r = etat.renonciation;
+  if (!r || !etat.decision || r.joueur !== joueur || etat.decision.joueur !== joueur) throw new ErreurRegle('Aucun actif à annuler.');
+  const e = structuredClone(r.avant);
+  e.historique = [...etat.historique, action];
+  return { etat: e, evenements: [{ type: 'actif_annule', joueur, source: r.source }] };
+}
+
+/** Peut-on renoncer à l'actif en cours (pour l'interface) ? */
+export function peutRenoncer(e: Etat, joueur: IdJoueur | null): boolean {
+  return joueur !== null && !!e.renonciation && e.renonciation.joueur === joueur && e.decision?.joueur === joueur;
 }
 
 /** Rejoue une partie depuis sa graine, ses options et son historique. */
@@ -228,6 +268,7 @@ function executer(e: Etat, a: Action): Evenement[] {
     case 'activer': return activer(e, a.joueur, a.source, a.capacite ?? 0);
     case 'choisir': { const ev: Evenement[] = []; repondre(e, a.joueur, a.option, ev); return ev; }
     case 'passer': return passer(e);
+    case 'renoncer': throw new ErreurRegle('Aucun actif à annuler.');
     case 'bac_a_sable': return bacASable(e, a.joueur, a.ordre);
     case 'defausser': return defausser(e, a.joueur, a.cartes);
     case 'mulligan': return mulligan(e, a.joueur, a.cartes);

@@ -3,7 +3,7 @@
 // qui lui correspond ; la table entière doit tenir dans sa place au grossissement 1 ; la vue reste dans ses bornes.
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { ajustement, borner, EPAISSEUR, HAUT_JETON, matriceTable, PIVOT_JOUEUR, poserCamera, tailleTable, VUE_DEPART, ZOOM_MAX, ZOOM_MIN, type Ecran } from '../src/interface/plateau3d.ts';
+import { ajustement, borner, HAUT_JETON, matriceTable, PIVOT_JOUEUR, poserCamera, tailleTable, VUE_DEPART, ZOOM_MAX, ZOOM_MIN, type Ecran } from '../src/interface/plateau3d.ts';
 
 const ecran: Ecran = { W: 1600, H: 900, zone: { x: 380, y: 70, l: 820, h: 620 } };
 
@@ -43,7 +43,7 @@ describe('plateau 3D : caméra et table de la page', () => {
         const { d } = ajustement(cam, ecran, pivot, L, P);
         poserCamera(cam, ecran, { pivot, zoom: 1, cx: 0, cz: 0 }, L, P);
         const xs: number[] = [], ys: number[] = [];
-        for (const x of [-L / 2, L / 2]) for (const z of [-P / 2, P / 2]) for (const y of [HAUT_JETON, -EPAISSEUR]) {
+        for (const x of [-L / 2, L / 2]) for (const z of [-P / 2, P / 2]) for (const y of [HAUT_JETON, 0]) {
           const s = parCamera(cam, new THREE.Vector3(x, y, z), { x: 0, y: 0 });
           xs.push(s.x); ys.push(s.y);
         }
