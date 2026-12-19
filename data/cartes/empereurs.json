@@ -140,7 +140,7 @@
     "deplacement": "1 H V D",
     "portee": "1 H V D",
     "effet": "Passif : chaque fois que cet Empereur subit des dégâts, piochez 1 carte.",
-    "description_image": "Héra est un colosse pâle et décharné, assis sur un trône de rochers flottants au-dessus d'un gouffre. Sa tête se ramifie comme un arbre aux veines rouges, couronnée d'un feuillage rose et nuageux, et sa cage thoracique ouverte rougeoie comme une braise. Des chaînes écarlates pendent de ses branches. Vu d'en bas, depuis une foule de minuscules pèlerins agenouillés, il paraît immense.",
+    "description_image": "Héra surgit d'un monolithe de pierre gravé d'un cercle de runes, au fond d'un canyon noyé de brume rose. Son corps pâle et décharné est voûté, avec de longs bras qui pendent jusqu'au sol. Un bandeau lui couvre les yeux, sous une chevelure dressée comme une couronne. Des éclaboussures rouge sang maculent sa robe en lambeaux et les rochers autour d'elle.",
     "types": [
       "Empereur",
       "Dieu",

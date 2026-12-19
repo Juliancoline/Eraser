@@ -1407,7 +1407,7 @@
     "deplacement": "1 H V",
     "portee": "4-6 H V D",
     "effet": "Passif : Rayon X.\nPassif : son attaque inflige +1 dégât par pion ou Empereur adverse qu'elle traverse.",
-    "description_image": "Une sœur sombre naä dry, crâne décharné sous un tricorne, long manteau de corsaire en lambeaux, de son bras tendu émande un rayon violet destructeur.",
+    "description_image": "Une sœur sombre naä dry, crâne décharné sous une capuche, long manteau de corsaire en lambeaux, de son bras tendu émande un rayon violet destructeur.",
     "types": [
       "Naä Dry",
       "Tireur d'élite"
