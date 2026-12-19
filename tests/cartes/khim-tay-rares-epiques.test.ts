@@ -675,35 +675,8 @@ describe('Khim Tay : cartes épiques', () => {
     expect(vue(etat, 1, monVrai.uid)).toBe('inconnu');
   });
 
-  it('khim-tay-grand-oubli (Puissance de Darpha) : coûte X faveurs Khim Tay ; octroie +X ATK et +X PV à un pion ou Empereur', () => {
-    let e = positionVide('jeu');
-    const guerrier = poser(e, 'khim-tay-guerrier', 0, 2, 1);
-    const adverse = poser(e, 'jeton-araignee', 1, 5, 6);
-    const empereur = poser(e, 'empereur', 1, 3, 7, 'vrai');
-    const uid = donnerCarte(e, 0, 'khim-tay-grand-oubli');
-    e.joueurs[0].faveurs.khim_tay = 5;
-    refus(e, { type: 'jouer_carte', joueur: 0, carte: uid, x: 6 }); // X plus grand que ses faveurs
-    e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, x: 3 });
-    expect(e.joueurs[0].faveurs.khim_tay).toBe(2);
-    // N'importe quel pion ou Empereur, allié ou adverse.
-    expect(pionsVises(e)).toEqual([guerrier.uid, adverse.uid, empereur.uid].sort());
-    e = choisir(e, option(e, { pion: guerrier.uid }));
-    expect(pion(e, guerrier.uid)).toMatchObject({ atk: guerrier.atk + 3, pv: guerrier.pv + 3 });
-    // Sans durée : toujours là aux tours suivants.
-    e = tourSuivant(e, 'jeu');
-    expect(pion(e, guerrier.uid)).toMatchObject({ atk: guerrier.atk + 3, pv: guerrier.pv + 3 });
-
-    // Sur un Empereur.
-    let f = positionVide('jeu');
-    const mien = poser(f, 'empereur', 0, 3, 0, 'vrai');
-    const u2 = donnerCarte(f, 0, 'khim-tay-grand-oubli');
-    f.joueurs[0].faveurs.khim_tay = 2;
-    f = jouer(f, { type: 'jouer_carte', joueur: 0, carte: u2, x: 2 }); // seule cible : choisie d'office
-    expect(pion(f, mien.uid)).toMatchObject({ atk: mien.atk + 2, pv: mien.pv + 2 });
-  });
-
   it('khim-tay-eclipse (Éclipse) : piochez 1 carte par pion que vous avez en jeu (jetons compris, Empereurs exclus)', () => {
-    expect(modele('khim-tay-eclipse').coutFaveurs).toEqual({ filitus: 2, hera: 2, khim_tay: 2 });
+    expect(modele('khim-tay-eclipse').coutFaveurs).toEqual({ filitus: 1, hera: 1, khim_tay: 1 });
     const e = positionVide('jeu');
     poser(e, 'empereur', 0, 3, 0, 'vrai');
     poser(e, 'empereur', 0, 4, 0, 'faux');
@@ -715,7 +688,7 @@ describe('Khim Tay : cartes épiques', () => {
     const dessus = e.construits.piles[0].slice(0, 3).map((c) => c.uid);
     const { etat } = jouerCarte(e, 'khim-tay-eclipse');
     expect(etat.decision).toBeNull();
-    expect(etat.joueurs[0].faveurs).toMatchObject({ khim_tay: e.joueurs[0].faveurs.khim_tay - 2, hera: e.joueurs[0].faveurs.hera - 2, filitus: e.joueurs[0].faveurs.filitus - 2 });
+    expect(etat.joueurs[0].faveurs).toMatchObject({ khim_tay: e.joueurs[0].faveurs.khim_tay - 1, hera: e.joueurs[0].faveurs.hera - 1, filitus: e.joueurs[0].faveurs.filitus - 1 });
     // Main : - Éclipse + 3 cartes, celles du dessus du deck.
     expect(etat.joueurs[0].main).toHaveLength(main + 3);
     expect(etat.joueurs[0].main.slice(-3).map((c) => c.uid)).toEqual(dessus);

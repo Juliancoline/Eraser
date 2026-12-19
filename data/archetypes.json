@@ -11,7 +11,7 @@
     { "nom": "Eclaireur", "deplacement": "4 H V D", "portee": "1 H V", "representant": "universelles-eclaireur" },
     { "nom": "Moine", "deplacement": "3-3 H V", "portee": "1 H V D", "representant": "universelles-moine-2" },
     { "nom": "Occultiste", "deplacement": "1 H V", "portee": "3 H V D", "representant": null },
-    { "nom": "Araignée", "deplacement": "4 H V", "portee": "1 H V", "representant": null },
+    { "nom": "Vermine", "deplacement": "4 H V", "portee": "1 H V", "representant": null },
     { "nom": "Canon", "deplacement": "2 H", "portee": "4 V", "representant": null },
     { "nom": "Bélier", "deplacement": "3 V", "portee": "1 V", "representant": null },
     { "nom": "Engin de siège", "deplacement": "1 H", "portee": "7-9 V", "representant": null },

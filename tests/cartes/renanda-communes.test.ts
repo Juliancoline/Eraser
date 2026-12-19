@@ -288,35 +288,8 @@ describe('Renanda : cartes communes', () => {
     const cachee = poser(e2, 'renanda-contrebandiere', 1, 3, 4);
     const visible = poser(e2, TEMOIN, 1, 5, 4);
     e2 = jouerCarte(e2, 'renanda-chaine-d-ancre');
-    expect(pion(e2, visible.uid)!.interdits).toContain('deplacer');
-    expect(pion(e2, cachee.uid)!.interdits).not.toContain('deplacer');
-  });
-
-  it('renanda-chaine-d-ancre (Chaîne d\'ancre) : le pion ciblé ne peut plus du tout se déplacer jusqu\'à la fin de son prochain tour (réponse de Julian)', () => {
-    let e = positionVide('jeu');
-    const cible = poser(e, 'renanda-chevalier', 1, 3, 4);
-    e = jouerCarte(e, 'renanda-chaine-d-ancre');
-    expect(pion(e, cible.uid)!.interdits).toContain('deplacer');
-    // Pendant son tour, aucun déplacement.
-    e = jusqua(e, 'combat', 1);
-    expect(deplacementsPossibles(e, cible.uid)).toEqual([]);
-    // Fin de son prochain tour : l'effet s'arrête.
-    e = jusqua(e, 'jeu', 0);
-    expect(pion(e, cible.uid)!.interdits).not.toContain('deplacer');
-    expect(pion(e, cible.uid)!.deplacement.cases).toBe(3);
-  });
-
-  it('renanda-poudre-noire (Poudre noire) : un pion allié gagne +2 ATK, puis piochez une carte', () => {
-    let e = positionVide('jeu');
-    const allie = poser(e, TEMOIN, 0, 3, 1);
-    poser(e, TEMOIN, 1, 3, 6);
-    const dessus = e.construits.piles[0][0]!;
-    const main = e.joueurs[0].main.length;
-    e = jouerCarte(e, 'renanda-poudre-noire');
-    expect(pion(e, allie.uid)!.atk).toBe(4);
-    expect(pion(e, allie.uid)!.base.atk).toBe(4); // permanent
-    expect(e.joueurs[0].main).toHaveLength(main + 1); // une carte piochée (la Poudre noire, donnée puis jouée, ne compte pas)
-    expect(e.joueurs[0].main.at(-1)).toEqual(dessus);
+    expect(pion(e2, visible.uid)!.types).toContain('Colosse');
+    expect(pion(e2, cachee.uid)!.types).not.toContain('Colosse');
   });
 
   it('renanda-bombe (Bombe) : piège Bombe sur la case de votre choix, 3 dégâts au premier pion qui y entre', () => {
@@ -359,20 +332,6 @@ describe('Renanda : cartes communes', () => {
     e = choisir(e, option(e, { pion: vrai.uid }));
     expect(pion(e, vrai.uid)).toMatchObject({ x: 6, y: 1 });
     expect(pion(e, faux.uid)).toMatchObject({ x: 3, y: 0 });
-  });
-
-  it('renanda-harnais-volant (Harnais volant) : un pion allié gagne Vol et +1 déplacement, puis piochez une carte', () => {
-    let e = positionVide('jeu');
-    const allie = poser(e, TEMOIN, 0, 3, 1); // déplacement 2 V
-    poser(e, TEMOIN, 0, 3, 2);
-    const main = e.joueurs[0].main.length;
-    e = jouerCarte(e, 'renanda-harnais-volant');
-    e = choisir(e, option(e, { pion: allie.uid }));
-    expect(pion(e, allie.uid)!.motsCles).toContain('Vol');
-    expect(pion(e, allie.uid)!.deplacement.cases).toBe(3);
-    expect(e.joueurs[0].main).toHaveLength(main + 1);
-    e = jusqua(e, 'combat', 0);
-    expect(deplacementsPossibles(e, allie.uid)).toContainEqual({ x: 3, y: 4 }); // par-dessus le pion en (3,2)
   });
 
   it('renanda-dynamite (Dynamite) : inflige 5 dégâts à un bâtiment adverse', () => {
@@ -480,21 +439,4 @@ describe('Renanda : cartes communes', () => {
     expect(e.pieges).toEqual([expect.objectContaining({ x: 1, y: 4, type: 'bombe', proprietaire: 0 })]);
   });
 
-  it('renanda-chantier-naval (Citadelle des Nuages) : production 1 / 2 / 3 faveurs Renanda ; actif, un pion allié gagne Vol jusqu\'à votre prochain tour', () => {
-    expect(production('renanda-chantier-naval', 2)).toEqual({ dollars: 0, renanda: 2 });
-    let e = positionVide('actifs');
-    const chantier = poserBatiment(e, 'renanda-chantier-naval', 0, 4);
-    const allie = poser(e, TEMOIN, 0, 0, 2); // hors de la colonne du bâtiment : n'importe quel pion allié
-    const autre = poser(e, TEMOIN, 0, 5, 2);
-    poser(e, TEMOIN, 1, 4, 5);
-    e = jouer(e, { type: 'activer', joueur: 0, source: chantier.uid });
-    expect(e.decision!.options).toHaveLength(2); // vos pions seulement
-    e = choisir(e, option(e, { pion: allie.uid }));
-    expect(pion(e, allie.uid)!.motsCles).toContain('Vol');
-    expect(pion(e, autre.uid)!.motsCles).not.toContain('Vol');
-    e = jusqua(e, 'combat', 1);
-    expect(pion(e, allie.uid)!.motsCles).toContain('Vol');
-    e = jusqua(e, 'jeu', 0);
-    expect(pion(e, allie.uid)!.motsCles).not.toContain('Vol');
-  });
 });

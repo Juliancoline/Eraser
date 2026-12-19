@@ -264,28 +264,6 @@
       }
     ]
   },
-  "hera-rite-de-vigueur": {
-    "statut": "a_relire",
-    "empreinte": "6cb3a0d6",
-    "mots_cles": [],
-    "capacites": [
-      {
-        "declencheur": "jeu",
-        "effets": [
-          {
-            "brique": "donner_mot_cle",
-            "cible": {
-              "qui": "choix",
-              "objet": "pion_ou_empereur",
-              "camp": "allie"
-            },
-            "mot_cle": "Enragé"
-          }
-        ]
-      }
-    ],
-    "question": "Enragé ne compte qu'au tour où le pion arrive (il peut alors attaquer les Empereurs malgré le mal de l'invocation) : sur un pion déjà en jeu depuis un tour, ou sur un Empereur, il ne change rien. Le gardez-vous tel quel ?"
-  },
   "hera-elixir-de-corruption": {
     "statut": "traduite",
     "empreinte": "3a331130",
@@ -737,35 +715,32 @@
   },
   "hera-peste-noire": {
     "statut": "traduite",
-    "empreinte": "3b9f1294",
-    "question": "« Votre Empereur », « pioche une carte » : interprétation retenue : vous choisissez un de vos Empereurs (bluff possible) ; il garde ce passif jusqu'à la fin de la partie ; chaque fois qu'il subit des dégâts (même mortels, pas ceux qu'un Bouclier annule), vous prenez la carte du dessus d'un deck de votre choix. Joué deux fois sur le même Empereur : deux cartes par blessure.",
+    "empreinte": "805c84ea",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "donner_capacite",
+            "brique": "infliger",
             "cible": {
               "qui": "choix",
               "objet": "empereur",
               "camp": "allie"
             },
-            "capacite": {
-              "declencheur": "subit_degats",
-              "effets": [
-                {
-                  "brique": "piocher",
-                  "nombre": 1,
-                  "deck": "choix"
-                }
-              ]
-            }
+            "valeur": 3
+          },
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "cible_precedente"
+            },
+            "deplacement": 2
           }
-        ]
+        ],
+        "note": "« Un de vos Empereurs » : au choix (bluff possible). Le bonus de déplacement est définitif."
       }
-    ],
-    "reponse": "Julian, 17/12/2026 : vous choisissez l'Empereur ; le passif est définitif (B2)."
+    ]
   },
   "hera-resurrection-impie": {
     "statut": "traduite",
@@ -824,33 +799,56 @@
     "reponse": "Julian, 17/12/2026 : vous choisissez un de vos Empereurs, puis un Empereur adverse (B1)."
   },
   "hera-pacte-de-sang": {
-    "statut": "traduite",
-    "empreinte": "b5ba3557",
-    "question": "« Votre Empereur » : un seul de vos Empereurs, choisi, ou les deux ? Interprétation retenue : les dégâts subis par vos deux Empereurs ce tour sont subis par l'Empereur adverse choisi (choisir un seul Empereur révélerait lequel vous protégez).",
+    "statut": "a_relire",
+    "empreinte": "abcfbc40",
     "mots_cles": [],
+    "question": "Sang : interprétation retenue : le pion meurt à la fin de votre tour (éliminé, ce n'est pas un sacrifice ; ses effets « à sa mort » jouent). Les +10 ATK sont définitifs, mais il ne survit pas au tour. Est-ce bien cela ?",
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "rediriger_degats",
-            "de": {
+            "brique": "changer_archetype",
+            "cible": {
               "qui": "choix",
-              "objet": "empereur",
+              "objet": "pion",
               "camp": "allie"
             },
-            "vers": {
-              "qui": "choix",
-              "objet": "empereur",
-              "camp": "adverse"
+            "archetype": "Assassin"
+          },
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "cible_precedente"
             },
-            "duree": "ce_tour"
+            "atk": 10
+          },
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "cible_precedente"
+            },
+            "mot_cle": "Enragé"
+          },
+          {
+            "brique": "donner_capacite",
+            "cible": {
+              "qui": "cible_precedente"
+            },
+            "capacite": {
+              "declencheur": "fin_tour",
+              "effets": [
+                {
+                  "brique": "eliminer",
+                  "cible": "soi"
+                }
+              ]
+            }
           }
         ],
-        "note": "Réponse de Julian : on choisit un de ses Empereurs (on peut bluffer avec le Faux) et un Empereur adverse."
+        "note": "Équipement : « il devient X à la place de son archétype » est appliqué en premier (déplacement et portée du gabarit de X, archétype remplacé dans ses types), puis les autres effets de la carte s'y ajoutent."
       }
-    ],
-    "reponse": "Non, il faut choisir un empereur et un empereur adverse. Tu peux bluffer."
+    ]
   },
   "hera-marionnettes-de-chair": {
     "statut": "a_relire",
@@ -1037,7 +1035,7 @@
   },
   "hera-lisvall-ba-la-peste-vivante": {
     "statut": "traduite",
-    "empreinte": "30a151e8",
+    "empreinte": "427629f5",
     "mots_cles": [],
     "capacites": [
       {
@@ -1045,46 +1043,18 @@
         "effets": [
           {
             "brique": "modifier_stats",
-            "cible": {
-              "qui": "tous",
-              "objet": "jeton",
-              "camp": "allie"
-            },
+            "cible": "soi",
             "atk": {
+              "compteur": "cases_infectees"
+            },
+            "pv": {
               "compteur": "cases_infectees"
             }
           }
-        ]
-      },
-      {
-        "declencheur": "actif",
-        "effets": [
-          {
-            "brique": "desinfecter",
-            "cases": {
-              "qui": "tous",
-              "objet": "case",
-              "filtre": {
-                "infectee": true
-              }
-            },
-            "compter": true
-          },
-          {
-            "brique": "modifier_stats",
-            "cible": "soi",
-            "atk": {
-              "compteur": "cases_retirees"
-            },
-            "pv": {
-              "compteur": "cases_retirees"
-            }
-          }
-        ]
+        ],
+        "note": "« Par case infectée sur votre plateau » : toutes les cases infectées du plateau, relues en continu (une aura : le bonus suit le nombre de cases)."
       }
-    ],
-    "question": "« Vos jetons ont +X ATK » : interprétation retenue, tous vos jetons (Zal'Dry, Araignée, Arbre…), X relu en continu. L'actif retire toutes les cases infectées, puis Lisvall'Ba gagne +1 ATK et +1 PV par case retirée, pour toujours ; vos jetons perdent alors leur bonus. Est-ce bien cela ?",
-    "reponse": "Julian, 17/12/2026 : confirmé (D6)."
+    ]
   },
   "hera-rosariel-mere-des-goules": {
     "statut": "traduite",
@@ -1134,13 +1104,12 @@
   },
   "hera-elu-d-hera": {
     "statut": "a_relire",
-    "empreinte": "df8f33bc",
-    "question": "« Peut utiliser son actif une fois supplémentaire », « une case sur le plateau » : interprétation retenue : Umburz peut utiliser son actif deux fois par tour (la seconde ne compte pas dans la limite d'un actif de pion par tour) ; il infecte une case au choix, n'importe où sur le plateau (zones de déploiement comprises depuis le 13/12/2026).",
+    "empreinte": "a994074f",
     "mots_cles": [],
+    "question": "Umsurg : « augmente les dégâts de vos cases infectées de 1 ». Le jeu ne sait pas qui a infecté une case : interprétation retenue, chaque utilisation de l'actif ajoute 1 dégât, pour toute la partie et cumulable, à ce que les cases infectées infligent aux pions et Empereurs adverses (en y entrant comme au début de leur tour) ; vos pions non Corrompus subissent les dégâts normaux. Est-ce bien cela ?",
     "capacites": [
       {
         "declencheur": "actif",
-        "utilisations_par_tour": 2,
         "effets": [
           {
             "brique": "infecter",
@@ -1148,6 +1117,15 @@
               "qui": "choix",
               "objet": "case"
             }
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
+          {
+            "brique": "bonus_infection",
+            "valeur": 1
           }
         ]
       }
@@ -1212,23 +1190,21 @@
     "reponse": "Non, il gagne leurs production et leurs actif. Il deviennent des pions mobile pouvant se déplacer comme un guerrier."
   },
   "hera-echange-des-ames": {
-    "statut": "effet_special",
-    "empreinte": "9d76a6b5",
-    "question": "Les PV reçus peuvent-ils dépasser le maximum de l'Empereur (5 de base) ? Interprétation retenue : oui, le maximum est relevé aux nouveaux PV si besoin.",
+    "statut": "a_relire",
+    "empreinte": "77eb96bf",
     "mots_cles": [],
+    "question": "Colonisation : interprétation retenue : jusqu'à la fin du tour, vos pions et vos pions bâtiments posés depuis la main, et ceux que vos effets invoquent sur votre zone de déploiement ou vos premières rangées (jetons compris), vont sur n'importe quelle case libre du plateau. Un effet qui donne un autre lieu (« sur sa case ») le garde ; une téléportation n'est pas une invocation. Le mal de l'invocation s'applique comme d'habitude. Est-ce bien cela ?",
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "special",
-            "gestionnaire": "hera-echange-des-ames",
-            "resume": "Échange les PV actuels d'un de vos Empereurs et d'un Empereur adverse (pas de brique d'échange de PV)."
+            "brique": "pose_libre",
+            "duree": "ce_tour"
           }
         ]
       }
-    ],
-    "reponse": "Je confirme ton interprétation."
+    ]
   },
   "hera-cathedrale-d-hera": {
     "statut": "traduite",
@@ -1631,6 +1607,42 @@
           }
         ],
         "utilisations_par_tour": 99
+      }
+    ]
+  },
+  "khim-tay-effacement": {
+    "statut": "traduite",
+    "empreinte": "942a6061",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "changer_archetype",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion_ou_empereur",
+              "camp": "allie"
+            },
+            "archetype": "Guerrier"
+          },
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "cible_precedente"
+            },
+            "mot_cle": "Double attaque"
+          },
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "cible_precedente"
+            },
+            "mot_cle": "Hâte"
+          }
+        ],
+        "note": "Équipement : « il devient X à la place de son archétype » est appliqué en premier (déplacement et portée du gabarit de X, archétype remplacé dans ses types), puis les autres effets de la carte s'y ajoutent."
       }
     ]
   }

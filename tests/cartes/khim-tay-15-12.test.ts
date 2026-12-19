@@ -143,20 +143,6 @@ describe('Khim Tay : cartes du 15/12/2026', () => {
     expect(pion(jouer(e, { type: 'passer', joueur: 0 }), tireur.uid)!.atk).toBe(4);
   });
 
-  it('khim-tay-tiseuse-de-toile (Tiseuse de toile) : Vol ; vos pions Araignée ont Double attaque (16/12/2026 ; Vol avant)', () => {
-    expect(stats('khim-tay-tiseuse-de-toile')).toEqual({ atk: 3, pv: 2 });
-    const e = positionVide('combat');
-    const tiseuse = poser(e, 'khim-tay-tiseuse-de-toile', 0, 7, 0);
-    const mienne = poser(e, 'jeton-araignee', 0, 3, 1);
-    const sienne = poser(e, 'jeton-araignee', 1, 3, 6);
-    const autre = poser(e, TEMOIN, 0, 5, 1);
-    const f = jouer(e, { type: 'passer', joueur: 0 });
-    expect(pion(f, tiseuse.uid)!.motsCles).toEqual(expect.arrayContaining(['Vol', 'Double attaque'])); // elle-même est une Araignée
-    expect(pion(f, mienne.uid)!.motsCles).toEqual(expect.arrayContaining(['Vol', 'Double attaque'])); // le jeton a Vol depuis le 16/12/2026
-    expect(pion(f, sienne.uid)!.motsCles).not.toContain('Double attaque');
-    expect(pion(f, autre.uid)!.motsCles).not.toContain('Double attaque');
-  });
-
   it('khim-tay-anemos (Anemos) : Vol, Bouclier, Voyance ; un Eclaireur (4 H V D, portée 1 H V)', () => {
     expect(stats('khim-tay-anemos')).toEqual({ atk: 1, pv: 1 });
     const e = positionVide('combat');

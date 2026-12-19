@@ -102,17 +102,6 @@ describe('Pioches : la carte du dessus de son deck', () => {
     expect(pion(e, loup.uid)!.atk).toBe(loup.atk + 1);
   });
 
-  it('khim-tay-tisseuse-de-toile (Umis Grise) : Voyance ; actif, piochez 2 cartes (les 2 du dessus : la Voyance ne joue qu\'à la pioche du tour)', () => {
-    let e = positionConstruite('actifs');
-    const umis = poser(e, 'khim-tay-tisseuse-de-toile', 0, 2, 1);
-    expect(modele('khim-tay-tisseuse-de-toile').coutFaveurs).toEqual({ khim_tay: 2, renanda: 2 });
-    fixerDeck(e, 0, ['khim-tay-chevalier', 'khim-tay-guerrier', 'khim-tay-archer', 'khim-tay-mur']);
-    fixerDeck(e, 1, ['hera-guerrier']);
-    e = activer(e, umis.uid);
-    expect(mainDe(e, 0)).toEqual(['khim-tay-chevalier', 'khim-tay-guerrier']);
-    expect(mainDe(e, 1)).toEqual([]); // l'adversaire ne pioche plus
-  });
-
   it('renanda-desespoir (Neona Raxh) : actif, chaque joueur défausse 1 carte de sa main, au choix de chacun', () => {
     expect(modele('renanda-desespoir')).toMatchObject({ atk: 3, pv: 2, coutFaveurs: { khim_tay: 1, renanda: 2 } });
     let e = positionConstruite('actifs');
@@ -425,15 +414,6 @@ describe('Faveurs de la divinité de votre choix', () => {
     expect([...vus].sort()).toEqual([1, 2, 3, 4]);
   });
 
-  it('universelles-tribut-des-quatre-royaumes (Athéisme) : épique, coûte X faveurs de chaque divinité ; gagnez X PO', () => {
-    expect(modele('universelles-tribut-des-quatre-royaumes')).toMatchObject({ nom: 'Athéisme', rarete: 'Épique', coutDollars: 0 });
-    let e = positionConstruite('jeu');
-    e.joueurs[0].faveurs = { khim_tay: 3, hera: 3, filitus: 3, renanda: 5 };
-    e.joueurs[0].dollars = 0;
-    e = jouerCarte(e, 'universelles-tribut-des-quatre-royaumes', { x: 3 });
-    expect(e.joueurs[0].faveurs).toEqual({ ...sansFaveurs(), renanda: 2 });
-    expect(e.joueurs[0].dollars).toBe(3);
-  });
 });
 
 describe('Production des anciens bâtiments à Prière (PO, ou faveurs depuis le 15/12/2026)', () => {

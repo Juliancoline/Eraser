@@ -278,6 +278,17 @@ Ajoutés avec le report de l'atelier du 17/12/2026 (13 documents) ; testés dans
 
 - Déclencheur `allie_ressuscite` (Crypte de la Cité Éternelle) : un autre pion du même propriétaire arrive ressuscité (brique `invoquer_du_cimetiere` avec `ressusciter` : Tombe, Saa Vie). Il est porté par les autres pions et par les bâtiments de ce joueur, et se déclenche après les effets « à son arrivée » du pion ressuscité (`invoquerCarte` d'`effets.ts`). Le pion ressuscité est l'objet de l'événement (`"qui": "evenement"`) : `{"declencheur": "allie_ressuscite", "effets": [{"brique": "modifier_stats", "cible": {"qui": "evenement"}, "atk": 2, "pv": 2, "deplacement": 1}]}`. Un pion posé depuis la main, un jeton ou une copie ne le déclenche pas.
 
+### Ajouts du 19/12/2026 (second report)
+
+Ajoutés avec le second report de l'atelier du 19/12/2026 (37 documents) ; testés dans `tests/cartes/modifications-19-12-2.test.ts`.
+
+- Brique `changer_archetype` `{"cible": …, "archetype": "Colosse"}` (les Équipements) : le déplacement et la portée de base de la cible deviennent ceux du gabarit de l'archétype (`ARCHETYPES` d'`archetypes.ts`), et le type d'archétype de ses types est remplacé (`archetypeDuType`). Elle vient en tête des effets du sort, avant les bonus : un bonus permanent de déplacement ou de portée reçu avant est perdu ; les mots-clés du représentant ne sont pas donnés.
+- Brique `pose_libre` : en aura d'un jeton (Tombe), le jeton se pose sur n'importe quelle case libre du plateau (`ModeleJeton.poseLibre`, lu par `invoquer` quand l'emplacement est la zone de déploiement ou les premières rangées) ; dans un sort (Colonisation), modificateur du joueur `{"genre": "pose_libre"}`, ce tour par défaut : ses poses depuis la main (`casesDePose` de `partie.ts`) et ses invocations (`BRIQUES_D_INVOCATION`, `casesEmplacement` d'`effets.ts`) visent toute case libre.
+- Brique `bonus_infection` `{"valeur": 1}` (Umsurg) : les cases infectées infligent N dégâts de plus aux pions adverses du joueur, à l'entrée comme au début du tour (`EtatJoueur.bonusInfection`, `bonusInfectionContre` d'`effets.ts`), cumulable et définitif.
+- `defausser` avec `"choisit": "lanceur"` (Révélation) : le lanceur voit la main de l'adversaire et choisit la carte qu'il défausse.
+- Déclencheur `defaussee` (Œil de Khim Tay) : une capacité d'un sort défaussé de la main par un effet ; ses effets sont lancés gratuitement, engagés comme un sort joué (`jouerSiDefaussee`). Un sort peut donc avoir, à côté de sa capacité `jeu`, une capacité `defaussee` (`outils/verifier-effets.mjs` l'accepte).
+- Déclencheur `adverse_entre_case_infectee` (Vasile Davorin) : porté par les pions et bâtiments du joueur, chaque fois qu'un pion adverse entre sur une case infectée (`entrerCases`), avec `{pion, case}` dans le contexte de l'événement.
+
 ## Cartes Récompense et quêtes
 
 Les cartes Récompense (`data/cartes/recompenses.json`) se traduisent comme les autres, dans `data/effets/recompenses.json`. Le moteur les charge avec les cartes des decks (`MODELES`, drapeau `recompense`), mais elles ne sont dans aucun deck (`exemplaires` 0) : seule une quête les donne.

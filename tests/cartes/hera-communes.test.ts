@@ -404,24 +404,6 @@ describe('Cartes communes du deck Héra', () => {
     expect(pion(s, occupant.uid)!.pv).toBe(2);
   });
 
-  it('hera-rite-de-vigueur (Née pour tuer) : un pion ou Empereur allié gagne Enragé', () => {
-    const e = positionVide('jeu');
-    e.joueurs[0].faveurs.hera = 2;
-    const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
-    const guerrier = poser(e, 'hera-guerrier', 0, 5, 1);
-    const adverse = poser(e, 'hera-guerrier', 1, 4, 6);
-    let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-rite-de-vigueur') });
-    expect(s.joueurs[0].faveurs.hera).toBe(0); // 2 faveurs Héra
-    expect(pionsProposes(s)).toContain(empereur.uid);
-    expect(pionsProposes(s)).toContain(guerrier.uid);
-    expect(pionsProposes(s)).not.toContain(adverse.uid);
-    s = choisir(s, option(s, { pion: guerrier.uid }));
-    expect(s.decision).toBeNull();
-    expect(pion(s, guerrier.uid)!.motsCles).toContain('Enragé');
-    expect(pion(s, empereur.uid)!.motsCles).not.toContain('Enragé');
-    expect(pion(s, guerrier.uid)!.motsCles).not.toContain('Rapide');
-  });
-
   it('hera-elixir-de-corruption : mot-clé aléatoire (d12), le pion devient Corrompu en plus de ses autres types', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 4;

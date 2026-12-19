@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { modele } from '../../src/moteur/cartes.ts';
 import {
-  appliquer, casesDePose, ciblesPossibles, deplacementsMax, deplacementsPossibles, raisonNePeutPasActiver, raisonNePeutPasAttaquer,
+  appliquer, casesDePose, ciblesPossibles, deplacementsMax, deplacementsPossibles, raisonNePeutPasAttaquer,
 } from '../../src/moteur/partie.ts';
 import { evenementsPour, vuePour } from '../../src/moteur/vue.ts';
 import { DECKS, ErreurRegle } from '../../src/moteur/types.ts';
@@ -144,27 +144,6 @@ describe('Renanda : cartes rares', () => {
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: sieg.uid, cible: { pion: b.uid } }); // en diagonale, à 1 case
     expect([a, b].map((p) => pion(e, p.uid)!.pv)).toEqual([15, 15]);
     expect(raisonNePeutPasAttaquer(e, pion(e, sieg.uid)!)).not.toBeNull();
-  });
-
-  it('renanda-cavalier-mutagene (Vasile Davorin) : deux actifs, un seul par tour : infecter une case, ou poser un piège Bombe', () => {
-    const depart = positionVide('actifs');
-    const vasile = poser(depart, 'renanda-cavalier-mutagene', 0, 3, 1);
-    expect(vasile).toMatchObject({ atk: 4, pv: 3 });
-    expect(vasile.types).toContain('Corrompu');
-
-    let e = jouer(depart, { type: 'activer', joueur: 0, source: vasile.uid, capacite: 0 });
-    expect(e.decision!.options).toHaveLength(64); // toute case, zones de déploiement comprises
-    e = choisir(e, option(e, { case: { x: 4, y: 4 } }));
-    expect(e.casesInfectees).toContainEqual({ x: 4, y: 4 });
-    // Un seul des deux actifs par tour.
-    expect(raisonNePeutPasActiver(e, vasile.uid, 1)).not.toBeNull();
-    refus(e, { type: 'activer', joueur: 0, source: vasile.uid, capacite: 1 });
-
-    e = jouer(depart, { type: 'activer', joueur: 0, source: vasile.uid, capacite: 1 });
-    e = choisir(e, option(e, { case: { x: 2, y: 3 } }));
-    expect(e.pieges).toEqual([expect.objectContaining({ x: 2, y: 3, type: 'bombe', proprietaire: 0 })]);
-    expect(e.casesInfectees).toEqual([]);
-    refus(e, { type: 'activer', joueur: 0, source: vasile.uid, capacite: 0 });
   });
 
   it('renanda-scaphandrier (Ymrid, premier Huvry\'Or) : en arrivant sur la dernière rangée, +15 ATK et +15 PV, une seule fois', () => {
@@ -581,65 +560,6 @@ describe('Renanda : cartes épiques', () => {
     expect(pion(e, bloque.uid)).toMatchObject({ x: 6, y: 3, pv: 1 });
     expect(pion(e, face.uid)!.pv).toBe(2);
     expect(pion(e, allie.uid)!.pv).toBe(2);
-  });
-
-  it('renanda-rouage-sacre (Rouage sacré) : le prochain sort que vous jouez ce tour est joué deux fois', () => {
-    let e = positionVide('jeu');
-    const allie = poser(e, TEMOIN, 0, 3, 1);
-    e = jouerCarte(e, 'renanda-rouage-sacre');
-    const main = e.joueurs[0].main.length;
-    e = jouerCarte(e, 'renanda-poudre-noire'); // +2 ATK puis une pioche, deux fois
-    expect(pion(e, allie.uid)!.atk).toBe(6);
-    expect(e.joueurs[0].main).toHaveLength(main + 2);
-    // Le sort suivant n'est joué qu'une fois.
-    e = jouerCarte(e, 'renanda-poudre-noire');
-    expect(pion(e, allie.uid)!.atk).toBe(8);
-  });
-
-  it('renanda-bordee (Longue vue) : tous vos pions gagnent +3 de portée ce tour', () => {
-    let e = positionVide('jeu');
-    const a = poser(e, TEMOIN, 0, 2, 1); // portée 1 H V
-    const sauteuse = poser(e, 'renanda-danseuse-mecanique', 0, 6, 1); // portée L : inchangée
-    const cible = poser(e, TEMOIN, 1, 2, 5);
-    fixerStats(e, cible, { pv: 10 });
-    e = jouerCarte(e, 'renanda-bordee');
-    expect(pion(e, a.uid)!.portee.cases).toBe(4);
-    expect(pion(e, cible.uid)!.portee.cases).toBe(1);
-    expect(pion(e, sauteuse.uid)!.portee).toEqual(sauteuse.portee);
-    e = jouer(e, { type: 'passer', joueur: 0 });
-    e = jouer(e, { type: 'attaquer', joueur: 0, pion: a.uid, cible: { pion: cible.uid } }); // à 4 cases
-    expect(pion(e, cible.uid)!.pv).toBe(8);
-    e = jusqua(e, 'combat', 1);
-    expect(pion(e, a.uid)!.portee.cases).toBe(1);
-  });
-
-  it('renanda-grande-maree (Grande marée) : repousse tous les pions adverses de 3 cases vers leur camp, puis vos pions avancent de 2 cases', () => {
-    let e = positionVide('jeu');
-    const e1 = poser(e, TEMOIN, 1, 3, 4);
-    const e2 = poser(e, TEMOIN, 1, 5, 5);
-    const ancre = poser(e, TEMOIN, 1, 1, 3);
-    ancre.base.motsCles.push('Ancré');
-    fixerStats(e, ancre, {});
-    const a = poser(e, TEMOIN, 0, 3, 1);
-    const b = poser(e, TEMOIN, 0, 1, 1);
-    e = jouerCarte(e, 'renanda-grande-maree');
-    expect(pion(e, e1.uid)).toMatchObject({ x: 3, y: 7, pv: 2 });
-    expect(pion(e, e2.uid)).toMatchObject({ x: 5, y: 7, pv: 1 }); // 1 case manquante : poussée bloquée
-    expect(pion(e, ancre.uid)).toMatchObject({ x: 1, y: 3, pv: 2 });
-    expect(pion(e, a.uid)).toMatchObject({ x: 3, y: 3, pv: 2 });
-    expect(pion(e, b.uid)).toMatchObject({ x: 1, y: 2, pv: 1 }); // arrêté devant le pion Ancré : 1 dégât, 0 au pion Ancré
-
-    // Vos pions aussi subissent la poussée bloquée (réponse de Julian du 14/12/2026) : collé à un pion adverse Ancré,
-    // votre pion ne fait aucune de ses 2 cases (2 dégâts) et le pion Ancré en subit 1.
-    let f = positionVide('jeu');
-    const mur = poser(f, TEMOIN, 1, 4, 2);
-    mur.base.motsCles.push('Ancré');
-    fixerStats(f, mur, { pv: 5 });
-    const colle = poser(f, TEMOIN, 0, 4, 1);
-    fixerStats(f, colle, { pv: 5 });
-    f = jouerCarte(f, 'renanda-grande-maree');
-    expect(pion(f, colle.uid)).toMatchObject({ x: 4, y: 1, pv: 3 });
-    expect(pion(f, mur.uid)).toMatchObject({ x: 4, y: 2, pv: 4 });
   });
 
   it('renanda-docks-avances (Hodora) : production 1 / 2 / 3 faveurs Renanda ; votre 3e rangée devient une zone de déploiement', () => {

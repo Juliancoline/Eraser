@@ -350,32 +350,6 @@
     "note": "Inspiré du sort « V » de l'addon Bio."
   },
   {
-    "id": "hera-rite-de-vigueur",
-    "nom": "Née pour tuer",
-    "deck": "Héra",
-    "rarete": "Commun",
-    "categorie": "Sort",
-    "cout_dollars": 0,
-    "cout_faveurs": {
-      "hera": 2
-    },
-    "cout_faveurs_texte": "1",
-    "atk": null,
-    "pv": null,
-    "deplacement": null,
-    "portee": null,
-    "effet": "Un pion ou Empereur allié gagne Enragé.",
-    "description_image": "Un guerrier agenouillé reçoit sur le front une marque de sang tracée par la main griffue d'un prêtre Zal'Dry. Ses muscles se tendent, sa bouche s'ouvre sur un hurlement, il est sur le point de bondir. Autel de pierre dans une crypte. Lueur rouge vif qui jaillit de la marque.",
-    "types": [],
-    "archetype": null,
-    "decks": [
-      "Héra"
-    ],
-    "exemplaires": 3,
-    "statut": "Nouveau",
-    "note": "Inspiré de Greffe bénéfique."
-  },
-  {
     "id": "hera-elixir-de-corruption",
     "nom": "Élixir de corruption",
     "deck": "Héra",
@@ -803,7 +777,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un de vos Empereurs gagne : « Chaque fois qu'il subit des dégâts, piochez 1 carte. »",
+    "effet": "Infligez 3 dégâts à un de vos Empereurs ; il gagne +2 déplacement.",
     "description_image": "Objet : un couteau rituel courbe à la lame noire, posé sur un drap rouge à côté d'un bol de cendres et d'un collier de dents. Chambre sombre éclairée de cierges.",
     "types": [],
     "archetype": null,
@@ -868,7 +842,7 @@
   },
   {
     "id": "hera-pacte-de-sang",
-    "nom": "Pacte de sang",
+    "nom": "Sang",
     "deck": "Héra",
     "rarete": "Épique",
     "categorie": "Sort",
@@ -881,9 +855,11 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Ce tour, les dégâts infligés à un de vos Empereurs sont subis à sa place par un Empereur adverse.",
-    "description_image": "Objet : un poignard rituel en os à la lame rouge, planté dans une coupe de bronze pleine de sang, sur un autel de pierre noire. Deux couronnes d'or reposent de part et d'autre de la coupe. Temple en ruine éclairé de bougies rouges.",
-    "types": [],
+    "effet": "Un pion allié gagne +10 ATK et Enragé, et meurt à la fin du tour.\nIl devient Assassin à la place de son archétype.",
+    "description_image": "Objet : une dague rituel à la lame rouge. Elle est posé dans une main où l'on ne voit que le bras son homme visiblement mort à la tenant",
+    "types": [
+      "Equipement"
+    ],
     "archetype": null,
     "decks": [
       "Héra"
@@ -1044,16 +1020,16 @@
     "cout_faveurs_texte": "10",
     "atk": 1,
     "pv": 6,
-    "deplacement": "1 D",
-    "portee": "4 D",
-    "effet": "Passif : vos jetons ont +X ATK, X étant le nombre de cases infectées du plateau.\nActif : retirez toutes les cases infectées du plateau ; ce pion gagne +1 ATK et +1 PV par case retirée.",
+    "deplacement": "4 H V D",
+    "portee": "1 H V",
+    "effet": "Passif : ce pion a +1 ATK et +1 PV par case infectée du plateau.",
     "description_image": "Lisvall'Ba, demi-dieu émaciée en robe de lambeaux rouges,  peau marbrée de peste, tend les bras ; toutes les taches de peste du sol se soulèvent en spirales et viennent s'enrouler autour de lui. Plaine souillée à perte de vue. Tourbillon de spores rouges et ocre.",
     "types": [
       "Demi-dieu",
-      "Mage",
-      "Corrompu"
+      "Corrompu",
+      "Eclaireur"
     ],
-    "archetype": "Mage",
+    "archetype": "Eclaireur",
     "decks": [
       "Héra"
     ],
@@ -1128,7 +1104,7 @@
   },
   {
     "id": "hera-elu-d-hera",
-    "nom": "Umburz - la Contagion",
+    "nom": "Umsurg - la Contagion",
     "deck": "Héra",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1141,7 +1117,7 @@
     "pv": 4,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : peut utiliser son actif 2 fois par tour.\nActif : infectez 1 case.",
+    "effet": "Actif : infectez 1 case.\nActif : vos cases infectées infligent 1 dégât de plus.",
     "description_image": "Umburz, dieu de la contagion, le visage longiligne, la peau noir drapé d'une longue robe royale royale.",
     "types": [
       "Dieu",
@@ -1240,7 +1216,7 @@
   },
   {
     "id": "hera-echange-des-ames",
-    "nom": "Échange des âmes",
+    "nom": "Colonisation",
     "deck": "Héra",
     "rarete": "Épique",
     "categorie": "Sort",
@@ -1255,8 +1231,8 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Échangez les PV actuels d'un de vos Empereurs avec ceux d'un Empereur adverse.",
-    "description_image": "Deux Empereurs face à face, à genoux, la tête renversée en arrière ; leurs âmes sortent de leur poitrine en deux flammes, l'une rouge, l'autre pâle, et se croisent au centre pour changer de corps. Cercle rituel de pierre. Flammes vives sur un fond presque noir.",
+    "effet": "Ce tour, vous pouvez invoquer vos pions et vos pions bâtiments sur n'importe quelle case libre du plateau.",
+    "description_image": "Paysage : une plaine noircie au cœur du territoire ennemi ; des portails de lumière rouge s'ouvrent dans le sol, et des guerriers Zal'Dry en surgissent en courant, derrière les lignes adverses, pour planter leurs étendards. Ciel d'orage pâle, les silhouettes découpées en noir sur l'horizon clair.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1483,7 +1459,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Infligez 3 dégâts à un de vos Empereurs pour éliminer un pion adverse.",
-    "description_image": "Héra, déesse spectrale immense au voile rouge, sans visage humain, se penche au-dessus d'un champ de bataille et embrasse le casque d'un chevalier qui tombe à genoux, changé en pierre grise. Brume rouge, ciel d'orage.",
+    "description_image": "Un guerrier agenouillé reçoit sur le front une marque de sang tracée par la main griffue d'un prêtre Zal'Dry. Ses muscles se tendent, sa bouche s'ouvre sur un hurlement, il est sur le point de bondir. Autel de pierre dans une crypte. Lueur rouge vif qui jaillit de la marque.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1629,6 +1605,34 @@
     ],
     "exemplaires": 1,
     "statut": "Nouvelle",
+    "note": ""
+  },
+  {
+    "id": "khim-tay-effacement",
+    "nom": "Bénédiction Zal'Dry",
+    "deck": "Héra",
+    "rarete": "Rare",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "hera": 3
+    },
+    "cout_faveurs_texte": "3",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Un pion ou Empereur allié gagne Double attaque et Hâte.\nIl devient Guerrier à la place de son archétype.",
+    "description_image": "Rituel Zal'Dry. Vu de profil. Un Zal'Dry a genoux, une sorcière le bénit sur magie obscure.",
+    "types": [
+      "Equipement"
+    ],
+    "archetype": null,
+    "decks": [
+      "Khim Tay"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
     "note": ""
   }
 ]

@@ -9,7 +9,7 @@
     "portee": "1 H V",
     "types": [
       "Créature",
-      "Araignée"
+      "Vermine"
     ],
     "invoque_par": [
       "Chevaucheur d'araignée",
@@ -172,7 +172,7 @@
       "Pâturage éternel",
       "Meaver'Sal"
     ],
-    "effet": "Passif : au début de votre prochain tour, éliminez ce pion, puis ressuscitez gratuitement sur sa case 1 pion Khim Tay aléatoire de votre cimetière.",
+    "effet": "Passif : se pose sur n'importe quelle case libre du plateau.\nPassif : au début de votre prochain tour, éliminez ce pion, puis ressuscitez gratuitement sur sa case 1 pion Khim Tay aléatoire de votre cimetière.",
     "description_image": "Une pierre tombale de granit noir, penchée et fissurée, plantée dans une terre fraîchement retournée. La terre se soulève à son pied : une main décharnée à la chair grise perce les mottes. Une brume violette s'échappe des fissures, et un reflet spectral bleuté filtre de dessous."
   },
   {

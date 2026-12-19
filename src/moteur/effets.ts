@@ -8,6 +8,7 @@ import catalogue from '../../data/effets/catalogue.json' with { type: 'json' };
 import { definitionPiege, valeurEffet } from './lexique.ts';
 import { infliger as infligerInstance } from './combat.ts';
 import { empereurDisparu, JETONS, MODELES, NOMS_DECKS } from './cartes.ts';
+import { archetypeDuType, ARCHETYPES } from './archetypes.ts';
 import { empereurParDefaut } from './decks-depart.ts';
 import { auras, avecBonus, cacheA, capacitesDe, ciblesAura, immunise, prendreEnMain, recalculer, soinsBloques, tailleMainMaxDe, tourAffiche } from './derive.ts';
 import {
@@ -1072,8 +1073,15 @@ export function entrerCases(e: Etat, p: Pion, cases: Case[], ev: Evenement[]): v
   for (const c of cases) {
     if (p.pv <= 0) return;
     // Réponse de Julian (G2) : « perd 1 PV » est une instance de dégâts ordinaire (Bouclier et Blindé s'appliquent).
-    if (e.casesInfectees.some((i) => memeCase(i, c)) && !p.types.includes('Corrompu') && !immunise(e, p, 'infection')) {
-      ev.push(infligerInstance(e, { victime: p, montant: valeurEffet('case-infectee', 'degats', 1), source: 'infection', raison: 'infection' }));
+    const infectee = e.casesInfectees.some((i) => memeCase(i, c));
+    if (infectee && !p.types.includes('Corrompu') && !immunise(e, p, 'infection')) {
+      ev.push(infligerInstance(e, { victime: p, montant: valeurEffet('case-infectee', 'degats', 1) + bonusInfectionContre(e, p), source: 'infection', raison: 'infection' }));
+    }
+    // « Chaque fois qu'un pion adverse entre sur une case infectée » (Vasile Davorin, 19/12/2026) : Corrompu compris.
+    if (infectee) {
+      for (const o of [...e.pions, ...e.batiments]) {
+        if (o.proprietaire !== p.proprietaire && o.pv > 0) declencher(e, o, 'adverse_entre_case_infectee', ev, { contexte: { evenement: { pion: p.uid, case: { ...c } } } });
+      }
     }
     // Case fleurie (15/12/2026) : le pion qui y entre se soigne.
     if ((e.casesFleuries ?? []).some((f) => memeCase(f, c))) soignerObjet(e, p, valeurEffet('case-fleurie', 'soin', 1), ev);
@@ -1193,12 +1201,26 @@ const deplacable = (e: Etat, j: IdJoueur) => (r: Ref) => {
 
 // ---------------------------------------------------------------- emplacements
 
+const BRIQUES_D_INVOCATION = new Set(['invoquer', 'invoquer_du_cimetiere', 'jouer_gratuitement', 'invoquer_double']);
+
+/** Colonisation (19/12/2026) : ce tour, le joueur pose et invoque ses pions sur n'importe quelle case libre. */
+export const poseLibre = (e: Etat, j: IdJoueur) =>
+  e.modificateurs.some((m) => m.effet.genre === 'pose_libre' && 'joueur' in m.cible && m.cible.joueur === j);
+
+/** Dégâts de plus des cases infectées contre ce pion (Umsurg - la Contagion : bonus de son adversaire). */
+export const bonusInfectionContre = (e: Etat, p: Pion) => e.joueurs[(1 - p.proprietaire) as IdJoueur]?.bonusInfection ?? 0;
+
 function casesEmplacement(x: Exec, ou: unknown): Case[] {
   const { e, t, o } = x;
   if (ou && typeof ou === 'object') return candidats(e, o, { objet: 'case', ...(ou as object) }).flatMap((r) => casesDeRef(e, r));
   const toutes = toutesLesCases(e);
   const voisines = (base: Case[], dirs: readonly (readonly [number, number])[]) => toutes.filter((c) => !base.some((b) => memeCase(b, c))
     && base.some((b) => dirs.some(([dx, dy]) => b.x + dx === c.x && b.y + dy === c.y)));
+  // Colonisation (19/12/2026) : ce tour, le joueur invoque ses pions et ses pions bâtiments sur toute case du plateau.
+  // Seulement pour invoquer (pas pour une téléportation vers la zone de déploiement).
+  if (((ou ?? 'zone_deploiement') === 'zone_deploiement' || ou === 'premieres_rangees') && BRIQUES_D_INVOCATION.has(String(t.effets[t.index]?.brique))) {
+    if (poseLibre(e, t.joueur)) return toutes;
+  }
   switch (ou ?? 'zone_deploiement') {
     case 'zone_deploiement': return toutes.filter((c) => dansZoneDeploiement(e, t.joueur, c.y));
     // Là où se posent les pions bâtiments : les N premières rangées du camp (option rangeesPionsBatiments).
@@ -1330,6 +1352,19 @@ function invoquerCarte(x: Exec, b: Brique): Ref[] | null {
     }
   }
   return [{ pion: p.uid }];
+}
+
+/**
+ * « Quand ce sort est défaussé, il est joué gratuitement » (Œil de Khim Tay, 19/12/2026) : une carte défaussée de la
+ * main par un effet lance ses capacités « defaussee », pour son propriétaire, sans rien payer. Une carte détruite par
+ * une main pleine, ou mise au cimetière depuis le deck, n'est pas défaussée de la main.
+ */
+function jouerSiDefaussee(e: Etat, q: IdJoueur, carte: Carte, ev: Evenement[]): void {
+  const m = MODELES.get(carte.modele);
+  for (const cap of m?.capacites ?? []) {
+    if (cap.declencheur !== 'defaussee') continue;
+    lancer(e, { joueur: q, modele: m!.id, source: null, capacite: cap, declencheur: 'defaussee', engage: true, contexte: { carteJouee: carte.uid } }, ev);
+  }
 }
 
 // ---------------------------------------------------------------- effets spéciaux (gestionnaires par carte)
@@ -1663,6 +1698,37 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       if (typeof b.devient_type === 'string' && !p.base.types.includes(b.devient_type)) p.base.types.push(b.devient_type);
       return cibles;
     }
+    case 'changer_archetype': {
+      // Équipements (19/12/2026) : « il devient X à la place de son archétype ». Le pion prend le déplacement et la
+      // portée du gabarit de l'archétype X (data/archetypes.json) et X remplace son archétype dans ses types ; ses
+      // bonus de déplacement et de portée permanents d'avant sont perdus, les bonus temporaires et les auras restent.
+      // La traduction le place avant les autres effets de la carte, qui s'ajoutent au gabarit.
+      const g = ARCHETYPES.find((a) => a.nom === b.archetype);
+      if (!g) { ev.push({ type: 'effet_non_implemente', joueur: j, source: t.source ?? t.modele, modele: t.modele, brique: b.brique }); return null; }
+      const cibles = designer(x, b.cible, 'Choisissez qui s\'équipe');
+      for (const r of cibles) {
+        const p = pionDe(e, r);
+        if (!p) continue;
+        p.base.deplacement = lireMouvement(g.deplacement);
+        p.base.portee = lireMouvement(g.portee);
+        p.base.types = [...p.base.types.filter((ty) => !archetypeDuType(ty)), g.nom];
+        ev.push({ type: 'types', cible: p.uid, types: p.base.types });
+      }
+      return cibles;
+    }
+    case 'pose_libre': {
+      // Colonisation : un sort qui pose la règle pour son joueur ; sur un jeton (Tombe), une aura lue par cartes.ts.
+      if (t.declencheur === 'aura') return null;
+      ajouterModificateur(x, { joueur: j }, { genre: 'pose_libre' }, b.duree ?? 'ce_tour');
+      return null;
+    }
+    case 'bonus_infection': {
+      // Umsurg - la Contagion : les cases infectées infligent N dégâts de plus aux pions et Empereurs adverses, pour
+      // toute la partie, cumulable.
+      const v = valeur(x, b.valeur ?? 1);
+      e.joueurs[j].bonusInfection = (e.joueurs[j].bonusInfection ?? 0) + v;
+      return null;
+    }
     case 'changer_types': {
       const cibles = designer(x, b.cible, 'Choisissez le pion');
       for (const r of cibles) {
@@ -1830,7 +1896,10 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         else {
           for (let i = 0; i < n; i++) {
             const reste = main.filter((c) => !choisies.includes(c));
-            const k = demander(x, { consigne: `Choisissez la carte à défausser${n > 1 ? ` (${i + 1} / ${n})` : ''}.`, options: reste.map((carte) => ({ carte })), joueur: q });
+            // Révélation (19/12/2026) : le lanceur choisit la carte que son adversaire défausse.
+            const k = b.choisit === 'lanceur'
+              ? demander(x, { consigne: `Choisissez la carte que votre adversaire défausse${n > 1 ? ` (${i + 1} / ${n})` : ''}.`, options: reste.map((carte) => ({ carte })), cartes: [...main] })
+              : demander(x, { consigne: `Choisissez la carte à défausser${n > 1 ? ` (${i + 1} / ${n})` : ''}.`, options: reste.map((carte) => ({ carte })), joueur: q });
             choisies.push(reste[k]);
           }
         }
@@ -1840,6 +1909,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         e.joueurs[q].main = e.joueurs[q].main.filter((c) => !choisies.includes(c));
         e.joueurs[q].cimetiere.push(...choisies);
         ev.push({ type: 'defausse', joueur: q, cartes: choisies });
+        for (const carte of choisies) jouerSiDefaussee(e, q, carte, ev);
       }
       return null;
     }
@@ -2007,7 +2077,9 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       }
       const n = valeur(x, b.nombre ?? 1);
       // Dans la colonne d'un bâtiment : sur la zone de déploiement du joueur (Puits des engeances).
-      const emplacement = casesEmplacement(x, b.ou).filter((c) => b.ou !== 'colonne_batiment' || dansZoneDeploiement(e, j, c.y));
+      // Tombe (19/12/2026) : « se pose sur n'importe quelle case libre du plateau », sauf si la carte donne un lieu précis.
+      const partout = jeton.poseLibre && (b.ou === undefined || b.ou === 'zone_deploiement' || b.ou === 'premieres_rangees');
+      const emplacement = (partout ? toutesLesCases(e) : casesEmplacement(x, b.ou)).filter((c) => b.ou !== 'colonne_batiment' || dansZoneDeploiement(e, j, c.y));
       // Un jeton large (Muraille) se pose où toutes ses cases sont libres, et deux jetons ne se chevauchent pas.
       const tient = (c: Case, prises: Case[]) => casesDu({ ...c, largeur: jeton.largeur })
         .every((z) => dansPlateau(e, z.x, z.y) && caseLibre(e, z) && !prises.some((d) => casesDu({ ...d, largeur: jeton.largeur }).some((w) => memeCase(w, z))));

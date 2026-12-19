@@ -4,7 +4,6 @@
 import { describe, expect, it } from 'vitest';
 import { modele } from '../../src/moteur/cartes.ts';
 import { pionEn } from '../../src/moteur/geometrie.ts';
-import { recalculer } from '../../src/moteur/derive.ts';
 import {
   appliquer, casesDePose, coutCarte, deplacementsPossibles, joueurAttendu,
 } from '../../src/moteur/partie.ts';
@@ -248,7 +247,8 @@ describe('Cartes rares de Filitus', () => {
     expect(modele('filitus-resurrection')).toMatchObject({ deck: 'khim_tay', coutFaveurs: { khim_tay: 4 } });
     e.joueurs[0].faveurs.khim_tay = 4;
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    expect(e.decision!.options.every((o) => 'case' in o && o.case.y <= 3)).toBe(true); // 4 premières rangées
+    // Depuis le 19/12/2026, la Tombe se pose sur n'importe quelle case libre du plateau.
+    expect(e.decision!.options.some((o) => 'case' in o && o.case.y >= 6)).toBe(true);
     expect(e.decision!.options.some((o) => 'case' in o && o.case.y === 3)).toBe(true);
     e = repondre(e, { case: { x: 2, y: 3 } });
     e = repondre(e, { case: { x: 5, y: 0 } });
@@ -612,32 +612,6 @@ describe('Cartes épiques de Filitus', () => {
 
   // ------------------------------------------------------------------ sorts
 
-  it("filitus-couronne-d-airain (L'épée Vie, 17/12/2026) : votre Empereur gagne +3 ATK, +6 PV et +1 déplacement", () => {
-    let e = positionVide('jeu');
-    const vrai = poser(e, 'empereur', 0, 3, 0, 'vrai');
-    const faux = poser(e, 'empereur', 0, 4, 0, 'faux');
-    const adverse = poser(e, 'empereur', 1, 3, 7, 'vrai');
-    poser(e, 'filitus-chevalier', 0, 5, 1);
-    const avant = vrai.deplacement.cases;
-    const uid = donnerCarte(e, 0, 'filitus-couronne-d-airain');
-    e.joueurs[0].faveurs.filitus = 6;
-    e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    // « Votre Empereur » : l'un des deux, au choix (bluff possible).
-    expect(e.decision?.options).toEqual([{ pion: vrai.uid }, { pion: faux.uid }]);
-    e = repondre(e, { pion: faux.uid });
-    expect(pion(e, faux.uid)).toMatchObject({ atk: 4, pv: 11, pvMax: 11 });
-    expect(pion(e, faux.uid)!.deplacement.cases).toBe(avant + 1);
-    expect(pion(e, faux.uid)!.types).not.toContain('Dieu'); // il ne devient plus Dieu
-    expect(pion(e, vrai.uid)).toMatchObject({ atk: 1, pv: 5 });
-    expect(pion(e, vrai.uid)!.deplacement.cases).toBe(avant);
-    expect(pion(e, adverse.uid)!.deplacement.cases).toBe(avant);
-    expect(e.joueurs[0].faveurs.filitus).toBe(0);
-    // Le bonus est permanent.
-    e.phase = 'combat';
-    recalculer(e);
-    expect(pion(e, faux.uid)!.deplacement.cases).toBe(avant + 1);
-  });
-
   it("filitus-perfection (Œil de Filitus) : 15 faveurs Filitus (16/12/2026) ; double l'ATK et les PV d'un de vos pions", () => {
     expect(modele('filitus-perfection').coutFaveurs).toEqual({ filitus: 15 });
     let e = positionVide('jeu');
@@ -652,28 +626,6 @@ describe('Cartes épiques de Filitus', () => {
     expect(pion(e, c.uid)).toMatchObject({ atk: 4, pv: 6, pvMax: 8 });
     expect(pion(e, emp.uid)).toMatchObject({ atk: 1, pv: 5 });
     expect(pion(e, ennemi.uid)).toMatchObject({ atk: 2, pv: 4 });
-  });
-
-  it('filitus-concile-des-trois (Souffle de vie) : soigne entièrement tous vos pions et Empereurs', () => {
-    let e = positionVide('jeu');
-    const c = poser(e, 'filitus-chevalier', 0, 3, 1);
-    const emp = poser(e, 'empereur', 0, 4, 0, 'vrai');
-    const leurre = poser(e, 'empereur', 0, 5, 0, 'faux');
-    const ennemi = poser(e, 'filitus-chevalier', 1, 3, 6);
-    c.pv = 1; emp.pv = 1; leurre.pv = 2; ennemi.pv = 1;
-    const mainAdverse = e.joueurs[1].main.length;
-    const uid = donnerCarte(e, 0, 'filitus-concile-des-trois');
-    e.joueurs[0].faveurs = { khim_tay: 1, hera: 0, filitus: 1, renanda: 0 };
-    erreur(e, { type: 'jouer_carte', joueur: 0, carte: uid }); // il manque la faveur Renanda
-    e.joueurs[0].faveurs.renanda = 1;
-    e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    expect(e.decision).toBeNull(); // plus de défausse adverse
-    expect(pion(e, c.uid)!.pv).toBe(4);
-    expect(pion(e, emp.uid)!.pv).toBe(5);
-    expect(pion(e, leurre.uid)!.pv).toBe(5);
-    expect(pion(e, ennemi.uid)!.pv).toBe(1);
-    expect(e.joueurs[1].main).toHaveLength(mainAdverse);
-    expect(e.joueurs[0].faveurs).toEqual({ khim_tay: 0, hera: 0, filitus: 0, renanda: 0 });
   });
 
   it('filitus-sanctuaire-inviolable (Sanctuaire inviolable) : double vos jetons, les nouveaux apparaissent sur votre zone de déploiement', () => {

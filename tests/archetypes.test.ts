@@ -49,10 +49,11 @@ describe('Archétypes', () => {
     expect(ecartsArchetype(belier)).toEqual(['Plusieurs archétypes : Engin de siège, Bélier.']);
   });
 
-  it('ménage du 16/12/2026 : Archer et Cavalier retirés (Archée et Chevalier), Araignée et Fixe ajoutés ; chaque archétype a des pions', () => {
+  it('ménage du 16/12/2026 : Archer et Cavalier retirés (Archée et Chevalier), Fixe ajouté, Araignée devenue Vermine (19/12/2026) ; chaque archétype a des pions', () => {
     expect(archetypeDuType('Archer')).toBeUndefined();
     expect(archetypeDuType('Cavalier')).toBeUndefined();
-    expect(archetypeDuType('Araignée')).toMatchObject({ deplacement: '4 H V', portee: '1 H V' });
+    expect(archetypeDuType('Araignée')).toBeUndefined();
+    expect(archetypeDuType('Vermine')).toMatchObject({ deplacement: '4 H V', portee: '1 H V' });
     expect(archetypeDuType('Fixe')).toMatchObject({ deplacement: '0', portee: '0' });
     const pions = readdirSync('data/cartes').filter((n) => n.endsWith('.json') && n !== 'empereurs.json') // jetons compris
       .flatMap((f) => JSON.parse(readFileSync(`data/cartes/${f}`, 'utf8')) as { categorie?: string; types?: string[]; deplacement?: unknown; portee?: unknown }[])

@@ -208,19 +208,26 @@
   },
   "universelles-tribut-des-quatre-royaumes": {
     "statut": "a_relire",
-    "empreinte": "1416efdb",
+    "empreinte": "46fc43fb",
     "mots_cles": [],
-    "question": "Coût saisi : X faveurs de chacune des 4 divinités (4 sceaux « X »), effet « gagnez autant de PO que X ». Interprétation retenue, celle du coût tel qu'il est écrit : le joueur choisit X, paie X faveurs de chaque divinité (4 × X en tout) et gagne X PO ; dans un deck d'une seule divinité, X vaut donc 0. Ne voulais-tu pas plutôt « payez X faveurs, de n'importe quelles divinités, pour gagner X PO » ?",
+    "question": "Soudoiement : interprétation retenue : l'ATK de base du pion passe à 0, pour toute la partie ; les auras et les bonus temporaires (Chef de guerre, Lila…) s'y ajoutent encore. Est-ce bien cela ?",
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "gagner",
-            "ressource": "dollars",
-            "valeur": {
-              "compteur": "x_choisi"
-            }
+            "brique": "fixer_stats",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion",
+              "camp": "adverse"
+            },
+            "atk": 0
+          },
+          {
+            "brique": "piocher",
+            "nombre": 1,
+            "deck": "choix"
           }
         ]
       }
@@ -264,7 +271,7 @@
   },
   "universelles-caserne": {
     "statut": "traduite",
-    "empreinte": "b66ecb6c",
+    "empreinte": "67bd6a40",
     "mots_cles": [],
     "capacites": [
       {
@@ -288,7 +295,10 @@
             "nombre": 1,
             "ou": "zone_deploiement"
           }
-        ]
+        ],
+        "cout": {
+          "dollars": 2
+        }
       }
     ]
   },

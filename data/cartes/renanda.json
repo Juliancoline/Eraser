@@ -248,22 +248,24 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un pion ne peut pas se déplacer jusqu'à la fin de son prochain tour.",
+    "effet": "Un pion ou Empereur devient Colosse à la place de son archétype.",
     "description_image": "Une lourde chaîne d'ancre rouillée jaillit du sol et s'enroule autour des jambes d'un soldat ennemi, le clouant sur place malgré ses efforts. L'ancre massive s'est fichée devant lui dans les dalles fendues. Brume marine. Des gouttes d'eau de mer perlent sur les maillons.",
-    "types": [],
+    "types": [
+      "Equipement"
+    ],
     "archetype": null,
     "decks": [
       "Renanda"
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": "Ancienne Chaîne, limitée à un tour."
+    "note": "Peut cliquer un pion ou empereur adverse bien sure. "
   },
   {
     "id": "renanda-poudre-noire",
-    "nom": "Poudre noire",
+    "nom": "Arme à feu",
     "deck": "Renanda",
-    "rarete": "Commun",
+    "rarete": "Rare",
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
@@ -274,9 +276,11 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un pion allié gagne +2 ATK, puis piochez 1 carte.",
-    "description_image": "Objet : un baril de poudre noire éventré dans la cale d'un navire, la poudre répandue sur le plancher ; une mèche allumée grésille juste à côté. Lanternes, cordages, ombres de pirates qui s'enfuient vers l'échelle.",
-    "types": [],
+    "effet": "Un pion allié gagne +1 ATK.\nIl devient Archée à la place de son archétype.",
+    "description_image": "Un pirate Nash Mur, peau gris-bleu et écailles, oreilles en nageoire, épaule un long mousquet ouvragé et fait feu : l'éclair de la poudre illumine son visage, la fumée part en volutes. Pont d'un navire, ciel pâle de l'aube derrière lui.",
+    "types": [
+      "Equipement"
+    ],
     "archetype": null,
     "decks": [
       "Renanda"
@@ -352,7 +356,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Échangez la position de vos 2 Empereurs.",
+    "effet": "Échangez la position de 2 de vos pions ou Empereurs.",
     "description_image": "Deux nacelles de bois et de métal se croisent en plein ciel sur un câble tendu entre deux falaises, chacune portant une silhouette couronnée drapée d'un manteau. Poulies fumantes au sommet des pylônes, mer agitée en contrebas. Lumière d'aube froide.",
     "types": [],
     "archetype": null,
@@ -367,20 +371,22 @@
     "id": "renanda-harnais-volant",
     "nom": "Harnais volant",
     "deck": "Renanda",
-    "rarete": "Commun",
+    "rarete": "Rare",
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "renanda": 4
+      "renanda": 5
     },
     "cout_faveurs_texte": "2",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un pion allié gagne Vol et +1 déplacement, puis piochez 1 carte.",
+    "effet": "Un pion ou Empereur allié gagne Vol.\nIl devient Eclaireur à la place de son archétype.",
     "description_image": "Un pirate sanglé dans un harnais de cuir, accroché à un petit ballon de toile rapiécée, s'élève au-dessus de la mêlée en riant, une jambe pendante. De petites hélices à vapeur tournent dans son dos. Ciel chargé au-dessus des toits d'un port, un rayon de soleil perce les nuages.",
-    "types": [],
+    "types": [
+      "Equipement"
+    ],
     "archetype": null,
     "decks": [
       "Renanda"
@@ -405,7 +411,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Infligez 5 dégâts à un bâtiment adverse.",
-    "description_image": "Un fagot de bâtons de dynamite ficelés de corde, mèche enflammée, vient d'être lancé contre la porte d'une tour ennemie, dont la pierre se fissure déjà. Débris et éclats volent. Muraille dans la nuit. Une gerbe d'étincelles orangées éclaire la pierre et les cordes goudronnées.",
+    "description_image": "Objet : des bâtons de dynamite ficelés ensemble, la mèche allumée qui grésille, glissés au pied d'une muraille de forteresse ; la lueur de la mèche éclaire les grosses pierres et les étincelles volent. Plus loin, les ombres de pirates qui courent se mettre à l'abri.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -553,7 +559,7 @@
     "pv": 5,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nActif : un pion allié gagne Vol jusqu'à votre prochain tour.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nPassif : vos pions et Empereurs de la colonne de ce bâtiment ont Vol et +1 déplacement.",
     "description_image": "La Citadelle des Nuages, cité volante portée par d'immenses ballons et des hélices, vue depuis le pont d'un dirigeable qui s'en approche, de nuit. Ses quais et ses fenêtres sont illuminés de lanternes. Ciel étoilé.",
     "types": [],
     "archetype": null,
@@ -693,15 +699,14 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "renanda": 1,
-      "hera": 1
+      "hera": 4
     },
     "cout_faveurs_texte": "1 Ren + 1 Héra",
     "atk": 4,
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Actif : infectez 1 case.\nActif : posez 1 piège Bombe.",
+    "effet": "Passif : chaque fois qu'un pion adverse entre sur une case infectée, ce pion gagne +1 PV.\nActif : infectez 1 case.",
     "description_image": "Vasile Davorin, vampire maigre en longue cape noire doublée de rouge, le cou marbré de taches de peste. D'une main griffue il sème une poudre qui pourrit les pavés ; de l'autre il pose une bombe de fonte à la mèche allumée. Ruelle portuaire, la nuit. Une brume ocre et malade monte du sol infecté.",
     "types": [
       "Vampire",
@@ -895,7 +900,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nPassif : vos pions de la colonne de ce bâtiment ont Hâte.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nPassif : vos pions de la colonne de ce bâtiment ont Hâte et Double attaque.",
     "description_image": "Un port animé aux quais de bois, plein de navires prêts à partir et d'aventuriers pressés qui courent vers les passerelles, sac à l'épaule. Une grande arche de pierre ouvre sur la mer. Le vent gonfle les voiles et la lumière vive du matin fait briller les cloches de bord.",
     "types": [],
     "archetype": null,
@@ -1172,7 +1177,7 @@
   },
   {
     "id": "renanda-rouage-sacre",
-    "nom": "Rouage sacré",
+    "nom": "Tenue Maïk",
     "deck": "Renanda",
     "rarete": "Épique",
     "categorie": "Sort",
@@ -1185,9 +1190,11 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Le prochain sort que vous jouez ce tour est joué 2 fois.",
-    "description_image": "Objet : une horloge astronomique de laiton et de verre aux engrenages dorés, au sommet d'une tour d'observation. Ses deux aiguilles tournent en sens contraire. Ciel étoilé derrière la verrière.",
-    "types": [],
+    "effet": "Un pion ou Empereur allié gagne Hâte et Vol.\nIl devient Moine à la place de son archétype.",
+    "description_image": "Un moine Maïk en tenue légère de toile claire, longues bandes de tissu flottant derrière lui, bondit d'un mât à l'autre au-dessus du pont d'un navire, jambes repliées, un poing en avant. Contre-jour d'un ciel blanc d'écume.",
+    "types": [
+      "Equipement"
+    ],
     "archetype": null,
     "decks": [
       "Renanda"
@@ -1204,16 +1211,18 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "renanda": 6
+      "renanda": 8
     },
     "cout_faveurs_texte": "6",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Tous vos pions gagnent +3 portée ce tour.",
+    "effet": "Un pion ou Empereur gagne Rayon X.\nIl devient Tireur d'élite à la place de son archétype.",
     "description_image": "Un capitaine en manteau de mer braque une longue-vue ciselée vers un horizon lointain, où les silhouettes ennemies apparaissent nettement. Derrière lui, des tireurs épaulent leurs armes dans la même direction. Vue du haut d'un mât sur une mer immense. Un éclat de soleil frappe la lentille.",
-    "types": [],
+    "types": [
+      "Equipement"
+    ],
     "archetype": null,
     "decks": [
       "Renanda"
@@ -1239,7 +1248,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Repoussez tous les pions adverses de 3 cases vers leur camp, puis tous vos pions avancent de 2 cases.",
+    "effet": "Repoussez tous les pions adverses de 3 cases vers leur camp, puis tous vos pions avancent de 3 cases.",
     "description_image": "Une gigantesque marée déferle sur le champ de bataille et emporte les rangs ennemis, tandis que pirates et guerriers Nash Mur avancent dans son sillage, portés par la crête de la vague. Rochers et débris roulent dans l'écume. Ciel d'orage. La lumière perce l'eau dressée et la rend translucide.",
     "types": [],
     "archetype": null,
@@ -1659,7 +1668,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Échangez la position de 2 pions adverses.",
-    "description_image": "Un illusionniste pirate au tricorne et à la cape rouge, sur le pont d'un navire, fait jaillir de sa manche un nuage de fumée et de paillettes dorées. Autour de lui, des matelots stupéfaits. Nuit, lanternes.",
+    "description_image": "Un illusionniste pirate en long manteau, sourire en coin, fait un tour de magie : entre ses mains écartées, deux soldats ennemis minuscules échangent leur place dans un tourbillon de fumée bleue et d'étincelles. Derrière lui, des marins ébahis sur un quai éclairé de lanternes.",
     "types": [],
     "archetype": null,
     "decks": [

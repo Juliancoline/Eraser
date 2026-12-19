@@ -22,6 +22,8 @@ export const BRIQUES_IMPLEMENTEES: ReadonlySet<string> = new Set([
   'sans_fatigue', 'bonus_traversant',
   // 16/12/2026 (septième report) : ATK égale aux PV, transformation d'un Empereur (Eraserias).
   'atk_egale_pv', 'transformer_empereur',
+  // 19/12/2026 : Équipements (devenir un autre archétype), Colonisation, Umsurg, Tombe posée partout.
+  'changer_archetype', 'pose_libre', 'bonus_infection',
 ]);
 
 /** Effets spéciaux (brique « special ») qui ont leur gestionnaire dans effets.ts et partie.ts, par id de carte. */
@@ -34,4 +36,6 @@ export const DECLENCHEURS_IMPLEMENTES: ReadonlySet<string> = new Set([
   'jeu', 'arrivee', 'mort', 'debut_tour', 'actif', 'en_main', 'aura', 'elimine', 'apres_attaque', 'inflige_degats',
   'apres_deplacement', 'entre_sur_case', 'deplace_par_effet', 'pion_meurt', 'pion_sacrifie', 'allie_meurt', 'allie_soigne', 'allie_renforce', 'allie_ressuscite',
   'allie_attaque', 'pioche', 'piege_declenche', 'fin_tour', 'subit_degats', 'empereur_adverse_deplace',
+  // 19/12/2026 : sort joué quand il est défaussé (Œil de Khim Tay), pion adverse qui entre sur une case infectée (Vasile Davorin).
+  'defaussee', 'adverse_entre_case_infectee',
 ]);

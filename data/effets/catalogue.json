@@ -26,7 +26,9 @@
     "piege_declenche": "Un pion adverse déclenche un piège.",
     "fin_tour": "À la fin du tour de son propriétaire (pion ou bâtiment), quand il déclare la fin du tour : avant la défausse et avant que les effets « ce tour » ne tombent.",
     "subit_degats": "Ce pion, cet Empereur ou ce bâtiment subit des dégâts supérieurs à 0 (attaque, Riposte, effet, piège, case infectée), même s'il en meurt. Un Bouclier ou une immunité qui annule les dégâts ne déclenche rien. L'auteur des dégâts, si c'est un pion, est l'objet de l'événement (qui : evenement).",
-    "empereur_adverse_deplace": "Un Empereur adverse se déplace (par son joueur ou par un effet). L'Empereur est l'objet de l'événement (Rotas Qhat)."
+    "empereur_adverse_deplace": "Un Empereur adverse se déplace (par son joueur ou par un effet). L'Empereur est l'objet de l'événement (Rotas Qhat).",
+    "defaussee": "Cette carte (un sort) est défaussée de la main de son propriétaire par un effet : la capacité est lancée pour lui, sans rien payer (Œil de Khim Tay, 19/12/2026). Ni une main pleine, ni le deck vers le cimetière.",
+    "adverse_entre_case_infectee": "Un pion ou Empereur adverse entre sur une case infectée (déplacement, poussée, arrivée), Corrompu compris (Vasile Davorin, 19/12/2026). Le pion qui entre est l'objet de l'événement."
   },
   "mots_cles": [
     "Rapide",
@@ -487,9 +489,10 @@
       ],
       "options": [
         "choix",
-        "depuis"
+        "depuis",
+        "choisit"
       ],
-      "description": "Défausse. nombre \"tout\" = toute la main. choix : proprietaire, aleatoire. depuis \"deck\" : les N cartes du dessus du deck vont au cimetière (Contrebandière)."
+      "description": "Défausse. nombre \"tout\" = toute la main. choix : proprietaire, aleatoire. depuis \"deck\" : les N cartes du dessus du deck vont au cimetière (Contrebandière). choisit \"lanceur\" : le joueur de la carte choisit la carte que l'autre défausse (Révélation, 19/12/2026)."
     },
     "regarder_main": {
       "requis": [
@@ -950,6 +953,28 @@
       ],
       "options": [],
       "description": "(16/12/2026) L'Empereur source prend la carte « en » (déplacement, portée, mots-clés, types, capacités) et garde ses PV (Eraserias - Créateur de monde)."
+    },
+    "changer_archetype": {
+      "requis": [
+        "cible",
+        "archetype"
+      ],
+      "options": [],
+      "description": "(19/12/2026) Équipement : « il devient X à la place de son archétype ». La cible prend le déplacement et la portée du gabarit de l'archétype X (data/archetypes.json), et X remplace son archétype dans ses types. Ses bonus permanents de déplacement et de portée d'avant sont perdus ; bonus temporaires et auras restent. À placer avant les autres effets de la carte, qui s'ajoutent au gabarit."
+    },
+    "pose_libre": {
+      "requis": [],
+      "options": [
+        "duree"
+      ],
+      "description": "(19/12/2026) Jouée par un sort (Colonisation, duree ce_tour) : son joueur pose depuis la main et invoque sur votre zone de déploiement ou vos premières rangées sur n'importe quelle case libre. En aura d'un jeton (Tombe) : il s'invoque sur n'importe quelle case libre du plateau, sauf si la carte donne un lieu précis."
+    },
+    "bonus_infection": {
+      "requis": [],
+      "options": [
+        "valeur"
+      ],
+      "description": "(19/12/2026) Les cases infectées infligent N dégâts de plus (1 par défaut) aux pions et Empereurs adverses, pour toute la partie, cumulable (Umsurg - la Contagion)."
     }
   },
   "conditions": [

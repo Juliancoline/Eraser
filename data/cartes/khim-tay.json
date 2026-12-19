@@ -306,7 +306,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Regardez la main de votre adversaire.",
+    "effet": "Regardez la main de votre adversaire et choisissez 1 carte qu'il défausse.",
     "description_image": "Une espionne naä dry au crâne décharné et aux longs cheveux blancs, accroupie sur une poutre dans les combles d'une salle de conseil, observe en contrebas un roi et ses généraux penchés sur leurs plans de bataille. Ses yeux brillent d'un vert spectral dans l'ombre. Lumière de chandelles en contrebas.",
     "types": [],
     "archetype": null,
@@ -345,7 +345,7 @@
   },
   {
     "id": "khim-tay-tribut",
-    "nom": "Don de portée",
+    "nom": "Voile des muettes",
     "deck": "Khim Tay",
     "rarete": "Commun",
     "categorie": "Sort",
@@ -358,9 +358,11 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un pion ou Empereur allié gagne +1 portée.",
-    "description_image": "Un lanceur de javelot en armure sombre, bras en arrière, vise un point très lointain ; un ruban de lumière argentée s'enroule autour de son arme et prolonge sa ligne de mire jusqu'à l'horizon, où des repères s'allument un à un. Plaine nocturne sous un ciel clair.",
-    "types": [],
+    "effet": "Un pion ou Empereur allié gagne Voyance.\nIl devient Mage à la place de son archétype.",
+    "description_image": "Une prêtresse Naä Dry, crâne aux longs cheveux blancs, la bouche cousue sous un voile noir, lève une main ouverte : son regard spectral violet s'allume et une vision lumineuse se déploie devant elle comme un rideau de brume. Vue de profil, sur un fond de brume pâle.",
+    "types": [
+      "Equipement"
+    ],
     "archetype": null,
     "decks": [
       "Khim Tay"
@@ -732,7 +734,7 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "3 H V D",
-    "effet": "Passif : Voyance.\nActif : piochez 2 cartes.",
+    "effet": "Passif : Voyance.\nActif : piochez 1 carte.",
     "description_image": "Umis Grise, oracle",
     "types": [
       "Humain",
@@ -762,7 +764,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Vos pions Araignée gagnent +2 déplacement jusqu'à la fin du tour.",
+    "effet": "Vos pions Vermine gagnent +2 déplacement jusqu'à la fin du tour.",
     "description_image": "Une meute d'araignées noires court à toute vitesse sur une immense toile tendue au-dessus d'un ravin, laissant des traînées de mouvement derrière elles. Les fils vibrent sous leurs pattes. Gorge rocheuse noyée de brume. La soie scintille à chaque secousse.",
     "types": [],
     "archetype": null,
@@ -774,34 +776,8 @@
     "note": ""
   },
   {
-    "id": "khim-tay-effacement",
-    "nom": "Bénédiction Zal'Dry",
-    "deck": "Khim Tay",
-    "rarete": "Rare",
-    "categorie": "Sort",
-    "cout_dollars": 0,
-    "cout_faveurs": {
-      "khim_tay": 3
-    },
-    "cout_faveurs_texte": "3",
-    "atk": null,
-    "pv": null,
-    "deplacement": null,
-    "portee": null,
-    "effet": "Un pion ou Empereur allié gagne Double attaque et Hâte.",
-    "description_image": "Objet : deux épées courbes jumelles en fer noir, croisées sur un autel d'os et liées par un ruban rouge. Une flamme pâle danse sur leurs lames. Crypte zal'dry éclairée de bougies noires.",
-    "types": [],
-    "archetype": null,
-    "decks": [
-      "Khim Tay"
-    ],
-    "exemplaires": 2,
-    "statut": "Nouveau",
-    "note": ""
-  },
-  {
     "id": "khim-tay-grand-tribut",
-    "nom": "Don de mort",
+    "nom": "Mort",
     "deck": "Khim Tay",
     "rarete": "Rare",
     "categorie": "Sort",
@@ -1031,7 +1007,7 @@
     "pv": 1,
     "deplacement": "1 D",
     "portee": "4 D",
-    "effet": "Passif : vos pions Araignée ont +2 ATK.\nActif : invoquez 3 jetons Araignée sur votre zone de déploiement.",
+    "effet": "Passif : vos pions Vermine ont +2 ATK.\nActif : invoquez 3 jetons Araignée sur votre zone de déploiement.",
     "description_image": "Lila, petite fille demi-déesse aux cheveux noirs emmêlés et au teint pâle, pieds nus dans une robe grise. Trois araignées géantes se penchent sur elle comme des gardiennes, crocs luisants. Caverne sombre. Même lueur dans les yeux de l'enfant et des araignées.",
     "types": [
       "Humain",
@@ -1201,16 +1177,18 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": "X"
+      "khim_tay": 10
     },
     "cout_faveurs_texte": "X",
     "atk": null,
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un pion ou Empereur gagne +X ATK et +X PV.",
+    "effet": "Quand ce sort est défaussé, il est joué gratuitement.\nUn pion ou Empereur gagne +5 ATK et +5 PV.\nIl devient Tireur d'élite à la place de son archétype.",
     "description_image": "Objet : Une sphère d'un noir absolue. Objet d'une puissance redoutable et obscure.",
-    "types": [],
+    "types": [
+      "Equipement"
+    ],
     "archetype": null,
     "decks": [
       "Khim Tay"
@@ -1227,9 +1205,9 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 2,
-      "hera": 2,
-      "khim_tay": 2
+      "filitus": 1,
+      "hera": 1,
+      "khim_tay": 1
     },
     "cout_faveurs_texte": "2 Khim + 2 Héra + 2 Ren",
     "atk": null,
@@ -1377,13 +1355,13 @@
     "pv": 1,
     "deplacement": "4 H V",
     "portee": "1 H V",
-    "effet": "Passif : Vol.\nPassif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Araignée.",
+    "effet": "Passif : Vol.\nPassif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Vermine.",
     "description_image": "Une araignée noire et élancée du Val'Helm, aux pattes fines et à l'abdomen marqué d'un dessin argenté, tapie sur sa toile au sommet d'une tour en ruine, prête à bondir. Gros plan, ses huit yeux reflètent la lune.",
     "types": [
       "Bête",
-      "Araignée"
+      "Vermine"
     ],
-    "archetype": "Araignée",
+    "archetype": "Vermine",
     "decks": [
       "Khim Tay"
     ],
@@ -1660,13 +1638,13 @@
     "pv": 2,
     "deplacement": "4 H V",
     "portee": "1 H V",
-    "effet": "Passif : Vol.\nPassif : vos pions Araignée ont Double attaque.",
+    "effet": "Passif : Vol.\nActif : ce pion gagne +1 déplacement.",
     "description_image": "Une grande araignée tisseuse au corps noir lustré marqué de motifs argentés, suspendue sur une toile immense, tisse de ses pattes avant un fil lumineux qui relie d'autres araignées, prêtes à mordre deux fois. Forêt sombre en arrière-plan. Fils de soie qui brillent.",
     "types": [
       "Bête",
-      "Araignée"
+      "Vermine"
     ],
-    "archetype": "Araignée",
+    "archetype": "Vermine",
     "decks": [
       "Khim Tay"
     ],
@@ -1718,13 +1696,13 @@
     "pv": 2,
     "deplacement": "4 H V",
     "portee": "1 H V",
-    "effet": "Passif : Vol.\nActif : vos pions Araignée gagnent +1 ATK.\nActif : invoquez 1 jeton Araignée sur votre zone de déploiement.",
+    "effet": "Passif : Vol.\nActif : vos pions Vermine gagnent +1 ATK.\nActif : invoquez 1 jeton Araignée sur votre zone de déploiement.",
     "description_image": "Une araignée mère gigantesque à l'abdomen gonflé, entourée de ses œufs et de jeunes araignées qui grimpent sur elle. Elle lève ses pattes avant d'un geste protecteur et menaçant. Nid au fond d'une grotte couverte de toiles. Œufs translucides qui luisent doucement.",
     "types": [
       "Bête",
-      "Araignée"
+      "Vermine"
     ],
-    "archetype": "Araignée",
+    "archetype": "Vermine",
     "decks": [
       "Khim Tay"
     ],
@@ -1789,5 +1767,33 @@
     "statut": "Nouvelle",
     "note": "",
     "archetype": "Eclaireur"
+  },
+  {
+    "id": "hera-rite-de-vigueur",
+    "nom": "Piqure de Dirakäs",
+    "deck": "Khim Tay",
+    "rarete": "Commun",
+    "categorie": "Sort",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "khim_tay": 5
+    },
+    "cout_faveurs_texte": "1",
+    "atk": null,
+    "pv": null,
+    "deplacement": null,
+    "portee": null,
+    "effet": "Un pion ou Empereur allié gagne Vol.\nIl devient Vermine à la place de son archétype.",
+    "description_image": "Dirakäs, immense araignée noire aux pattes velues, plante ses crochets dans l'épaule d'un guerrier agenouillé ; ses veines noircissent et deux longues pattes commencent à percer son dos. Toiles tendues dans une caverne, lumière froide qui tombe d'une faille.",
+    "types": [
+      "Equipement"
+    ],
+    "archetype": null,
+    "decks": [
+      "Héra"
+    ],
+    "exemplaires": 3,
+    "statut": "Nouveau",
+    "note": "Inspiré de Greffe bénéfique."
   }
 ]

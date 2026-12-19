@@ -315,61 +315,6 @@ describe('Cartes rares du deck Héra', () => {
     expect(pion(s4, z.uid)!.atk).toBe(5); // permanent
   });
 
-  it('hera-peste-noire (Scarification) : un de vos Empereurs fait piocher une carte chaque fois qu\'il subit des dégâts', () => {
-    const e = positionVide('jeu');
-    e.joueurs[0].faveurs.hera = 3;
-    const { vrai0, faux0, vrai1 } = empereurs(e);
-    poser(e, 'hera-guerrier', 0, 6, 1);
-    let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-peste-noire') });
-    expect(s.joueurs[0].faveurs.hera).toBe(0);
-    expect(pionsProposes(s).sort()).toEqual([vrai0.uid, faux0.uid].sort()); // un de vos Empereurs, au choix
-    s = choisir(s, option(s, { pion: faux0.uid }));
-    expect(s.decision).toBeNull();
-
-    // Pendant le tour adverse : l'Empereur marqué est blessé, son propriétaire pioche dans le deck de son choix.
-    const a1 = poser(s, TEMOIN, 1, 4, 1);
-    const a2 = poser(s, TEMOIN, 1, 5, 0);
-    const a3 = poser(s, TEMOIN, 1, 3, 1);
-    s.phase = 'combat';
-    s.joueurActif = 1;
-    const main = s.joueurs[0].main.length;
-    const dessus = s.construits.piles[0][0]!;
-    s = jouer(s, { type: 'attaquer', joueur: 1, pion: a1.uid, cible: { pion: faux0.uid } });
-    expect(pion(s, faux0.uid)!.pv).toBe(3);
-    expect(s.joueurs[0].main).toHaveLength(main + 1);
-    expect(s.joueurs[0].main.at(-1)).toEqual(dessus);
-    // Chaque blessure fait piocher : le passif est permanent et n'a pas de limite par tour.
-    s = jouer(s, { type: 'attaquer', joueur: 1, pion: a2.uid, cible: { pion: faux0.uid } });
-    expect(s.joueurs[0].main).toHaveLength(main + 2);
-    // L'autre Empereur n'a pas reçu le passif.
-    s = jouer(s, { type: 'attaquer', joueur: 1, pion: a3.uid, cible: { pion: vrai0.uid } });
-    expect(pion(s, vrai0.uid)!.pv).toBe(3);
-    expect(s.decision).toBeNull();
-    expect(s.joueurs[0].main).toHaveLength(main + 2);
-    expect(s.joueurs[1].main).toHaveLength(e.joueurs[1].main.length);
-    expect(pion(s, vrai1.uid)!.pv).toBe(5);
-
-    // Des dégâts annulés par un Bouclier ne font pas piocher.
-    const e2 = positionVide('jeu');
-    e2.joueurs[0].faveurs.hera = 3;
-    const seul = poser(e2, 'empereur', 0, 3, 0, 'vrai');
-    seul.base.motsCles.push('Bouclier');
-    let s2 = jouer(e2, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e2, 0, 'hera-peste-noire') }); // seul Empereur : choisi d'office
-    const b1 = poser(s2, TEMOIN, 1, 3, 1);
-    s2.phase = 'combat';
-    s2.joueurActif = 1;
-    const main2 = s2.joueurs[0].main.length;
-    s2 = jouer(s2, { type: 'attaquer', joueur: 1, pion: b1.uid, cible: { pion: seul.uid } });
-    expect(pion(s2, seul.uid)!.pv).toBe(5);
-    expect(s2.decision).toBeNull();
-    expect(s2.joueurs[0].main).toHaveLength(main2);
-
-    // Sans Empereur allié en jeu, le sort est refusé.
-    const e3 = positionVide('jeu');
-    e3.joueurs[0].faveurs.hera = 3;
-    refuse(e3, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e3, 0, 'hera-peste-noire') });
-  });
-
 
   it("hera-fleau-des-rois (17/12/2026) : 2 dégâts à un de vos Empereurs et à un Empereur adverse, choisis ; deux vrais Empereurs tombés = partie nulle", () => {
     const e = positionVide('jeu');
@@ -564,49 +509,6 @@ describe('Cartes épiques du deck Héra', () => {
     expect(s.resultat).toBeNull();
   });
 
-  it('hera-lisvall-ba-la-peste-vivante : vos jetons ont +X ATK (X = cases infectées) ; actif, retire toutes les cases infectées et gagne +1 ATK et +1 PV par case', () => {
-    const e = positionVide('actifs');
-    expect(coutCarte(e, 0, { uid: 'x', modele: 'hera-lisvall-ba-la-peste-vivante' }).faveurs).toEqual({ hera: 10 });
-    e.casesInfectees.push({ x: 0, y: 3 }, { x: 1, y: 4 }, { x: 6, y: 5 });
-    const l = poser(e, 'hera-lisvall-ba-la-peste-vivante', 0, 2, 1);
-    expect([l.atk, l.pv]).toEqual([1, 6]);
-    const jeton = poser(e, 'jeton-goule', 0, 4, 2);
-    const autreJeton = poser(e, 'jeton-araignee', 0, 5, 2);
-    const pionAllie = poser(e, TEMOIN, 0, 6, 2);
-    const jetonAdverse = poser(e, 'jeton-goule', 1, 4, 6);
-    const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
-    // X = 3 : tous vos jetons, et seulement eux.
-    expect(pion(e, jeton.uid)!.atk).toBe(4 + 3);
-    expect(pion(e, autreJeton.uid)!.atk).toBe(Number(pion(e, autreJeton.uid)!.base.atk) + 3);
-    expect(pion(e, pionAllie.uid)!.atk).toBe(2);
-    expect(pion(e, jetonAdverse.uid)!.atk).toBe(4);
-    expect(pion(e, empereur.uid)!.atk).toBe(1);
-    expect(pion(e, l.uid)!.atk).toBe(1);
-    // X se relit en continu.
-    e.casesInfectees.push({ x: 7, y: 6 });
-    let s = jouer(e, { type: 'passer', joueur: 0 }); // le recalcul suit
-    expect(pion(s, jeton.uid)!.atk).toBe(4 + 4);
-    // Actif : les 4 cases infectées sont retirées, Lisvall'Ba gagne +4 ATK et +4 PV pour toujours ; les jetons perdent leur bonus.
-    s = positionVide('actifs');
-    s.casesInfectees.push({ x: 0, y: 3 }, { x: 1, y: 4 }, { x: 6, y: 5 }, { x: 7, y: 6 });
-    const l2 = poser(s, 'hera-lisvall-ba-la-peste-vivante', 0, 2, 1);
-    const j2 = poser(s, 'jeton-goule', 0, 4, 2);
-    s = jouer(s, { type: 'activer', joueur: 0, source: l2.uid });
-    expect(s.casesInfectees).toEqual([]);
-    expect([pion(s, l2.uid)!.atk, pion(s, l2.uid)!.pv, pion(s, l2.uid)!.pvMax]).toEqual([5, 10, 10]);
-    expect(pion(s, j2.uid)!.atk).toBe(4);
-    // Une nouvelle infection redonne +1 aux jetons, le gain de Lisvall'Ba reste.
-    s.casesInfectees.push({ x: 4, y: 4 });
-    s = jouer(s, { type: 'passer', joueur: 0 });
-    expect(pion(s, j2.uid)!.atk).toBe(5);
-    expect(pion(s, l2.uid)!.atk).toBe(5);
-    // Aucune case infectée : il gagne 0.
-    const e3 = positionVide('actifs');
-    const l3 = poser(e3, 'hera-lisvall-ba-la-peste-vivante', 0, 2, 1);
-    const s3 = jouer(e3, { type: 'activer', joueur: 0, source: l3.uid });
-    expect([pion(s3, l3.uid)!.atk, pion(s3, l3.uid)!.pv]).toEqual([1, 6]);
-  });
-
   it('hera-rosariel-mere-des-goules (Za\'Lelelele) : vos pions Zal\'Dry ont +2 déplacement ; actif, invoque 2 jetons Zal\'Dry', () => {
     const e = positionVide('actifs');
     const r = poser(e, 'hera-rosariel-mere-des-goules', 0, 3, 2);
@@ -656,45 +558,6 @@ describe('Cartes épiques du deck Héra', () => {
     s = jouer(s, { type: 'attaquer', joueur: 1, pion: agresseur.uid, cible: { pion: y.uid } });
     expect(pion(s, y.uid)!.pv).toBe(1);
     expect(pion(s, obstacle.uid)!.pv).toBe(2);
-  });
-
-  it('hera-elu-d-hera (Umburz, la contagion) : actif, infecte une case du plateau ; utilisable deux fois par tour', () => {
-    const e = positionVide('actifs');
-    const u = poser(e, 'hera-elu-d-hera', 0, 3, 2);
-    expect([u.atk, u.pv]).toEqual([5, 4]);
-    e.casesInfectees.push({ x: 0, y: 2 });
-    const occupant = poser(e, TEMOIN, 1, 4, 4);
-    let s = jouer(e, { type: 'activer', joueur: 0, source: u.uid });
-    const cases = casesProposees(s);
-    expect(cases).toHaveLength(62); // tout le plateau, zones de déploiement comprises, moins la case déjà infectée et celle de l'occupant
-    expect(cases).not.toContainEqual({ x: 4, y: 4 }); // pas sous un pion (16/12/2026)
-    s = choisir(s, option(s, { case: { x: 4, y: 3 } })); // à n'importe quelle distance
-    expect(s.casesInfectees).toEqual([{ x: 0, y: 2 }, { x: 4, y: 3 }]);
-    expect(pion(s, occupant.uid)!.pv).toBe(2);
-    // Une fois supplémentaire dans le même tour, pas davantage.
-    s = jouer(s, { type: 'activer', joueur: 0, source: u.uid });
-    s = choisir(s, option(s, { case: { x: 7, y: 5 } }));
-    expect(s.casesInfectees).toHaveLength(3);
-    refuse(s, { type: 'activer', joueur: 0, source: u.uid });
-    // Au tour suivant, il en retrouve deux.
-    s = avancer(s, 'actifs', 0);
-    s = jouer(s, { type: 'activer', joueur: 0, source: u.uid });
-    s = choisir(s, option(s, { case: { x: 1, y: 3 } }));
-    s = jouer(s, { type: 'activer', joueur: 0, source: u.uid });
-    s = choisir(s, option(s, { case: { x: 2, y: 3 } }));
-    expect(s.casesInfectees).toHaveLength(5);
-    refuse(s, { type: 'activer', joueur: 0, source: u.uid });
-
-    // Avec « un seul actif de pion par tour » : ses deux utilisations passent, celle d'un autre pion est refusée.
-    const e2 = positionVide('actifs', { actifsPionsParTour: 1 });
-    const u2 = poser(e2, 'hera-elu-d-hera', 0, 3, 2);
-    const autre = poser(e2, 'hera-augure-des-charognes', 0, 5, 2);
-    let s2 = jouer(e2, { type: 'activer', joueur: 0, source: u2.uid });
-    s2 = choisir(s2, option(s2, { case: { x: 1, y: 3 } }));
-    s2 = jouer(s2, { type: 'activer', joueur: 0, source: u2.uid });
-    s2 = choisir(s2, option(s2, { case: { x: 2, y: 3 } }));
-    expect(s2.casesInfectees).toHaveLength(2);
-    refuse(s2, { type: 'activer', joueur: 0, source: autre.uid });
   });
 
   it('khim-tay-za-lelelele (Rosariel, l\'enfant maudit) : actif, 3 dégâts à un pion ou Empereur aléatoire, les vôtres compris, sauf elle', () => {
@@ -816,41 +679,6 @@ describe('Cartes épiques du deck Héra', () => {
     empereurs(e3);
     for (let x = 0; x < 8; x++) for (let y = 0; y < 2; y++) if (!pionEn(e3, x, y)) poser(e3, TEMOIN, 0, x, y);
     refuse(e3, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e3, 0, 'hera-usurpation') });
-  });
-
-  it('hera-echange-des-ames : échange les PV actuels d\'un de vos Empereurs et d\'un Empereur adverse', () => {
-    const e = positionVide('jeu');
-    Object.assign(e.joueurs[0].faveurs, { hera: 4, khim_tay: 4, filitus: 4 }); // 4 faveurs de chaque depuis le 17/12/2026
-    const { vrai0, faux0, vrai1, faux1 } = empereurs(e);
-    vrai0.pv = 1;
-    let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e, 0, 'hera-echange-des-ames') });
-    expect(s.joueurs[0].faveurs).toMatchObject({ hera: 0, khim_tay: 0, filitus: 0 });
-    expect(pionsProposes(s).sort()).toEqual([vrai0.uid, faux0.uid].sort());
-    s = choisir(s, option(s, { pion: vrai0.uid }));
-    expect(pionsProposes(s).sort()).toEqual([vrai1.uid, faux1.uid].sort());
-    s = choisir(s, option(s, { pion: faux1.uid }));
-    expect(pion(s, vrai0.uid)!.pv).toBe(5);
-    expect(pion(s, faux1.uid)!.pv).toBe(1);
-    expect(pion(s, faux0.uid)!.pv).toBe(5);
-
-    // PV reçus au-delà du maximum : le maximum est relevé.
-    const e2 = positionVide('jeu');
-    Object.assign(e2.joueurs[0].faveurs, { hera: 4, khim_tay: 4, filitus: 4 });
-    const m = poser(e2, 'empereur', 0, 3, 0, 'vrai');
-    const a = poser(e2, 'empereur', 1, 3, 7, 'vrai');
-    fixerStats(e2, a, { pv: 8 });
-    s = jouer(e2, { type: 'jouer_carte', joueur: 0, carte: donnerCarte(e2, 0, 'hera-echange-des-ames') });
-    expect([pion(s, m.uid)!.pv, pion(s, m.uid)!.pvMax]).toEqual([8, 8]);
-    expect(pion(s, a.uid)!.pv).toBe(5);
-    s = jouer(s, { type: 'passer', joueur: 0 });
-    expect(pion(s, m.uid)!.pv).toBe(8); // le recalcul ne les retire pas
-
-    // Aucun Empereur adverse ciblable (Camouflage) : le sort est refusé avant d'être payé (audit du 16/12/2026).
-    const e3 = positionVide('jeu');
-    Object.assign(e3.joueurs[0].faveurs, { hera: 4, khim_tay: 4, filitus: 4 });
-    for (const p of e3.pions.filter((q) => q.empereur && q.proprietaire === 1)) p.base.motsCles = [...p.base.motsCles, 'Camouflage'];
-    const c3 = donnerCarte(e3, 0, 'hera-echange-des-ames');
-    expect(() => jouer(e3, { type: 'jouer_carte', joueur: 0, carte: c3 })).toThrow(/Aucune cible/);
   });
 
   it('hera-cathedrale-d-hera (Lune rouge) : produit des faveurs Héra ; vos pions ont +1 ATK, +1 PV et +1 déplacement', () => {

@@ -450,7 +450,7 @@
   },
   {
     "id": "filitus-sceau-de-garde",
-    "nom": "Sceau de garde",
+    "nom": "Armure lourde",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Sort",
@@ -463,8 +463,8 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un pion ou Empereur allié gagne Blindé et Magnétique.",
-    "description_image": "Objet : un grand bouclier rond de pierre claire, gravé de runes végétales, planté dans le sol devant la porte d'une forteresse ; des lianes vertes s'enroulent autour. Lumière d'aube.",
+    "effet": "Un pion ou Empereur allié gagne Blindé, Magnétique et +2 PV.\nIl devient Colosse à la place de son archétype.",
+    "description_image": "Objet : une armure lourde de plates, vide, dressée sur un mannequin de bois au milieu d'une forge Huvry'Or ; le métal épais rougeoie encore de la trempe, et une lumière d'or tombe d'une haute fenêtre sur le plastron massif. Marteaux et enclume dans l'ombre autour.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -490,7 +490,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Sacrifiez un pion allié pour donner +3 PV à un pion ou Empereur.",
+    "effet": "Sacrifiez un pion allié pour donner +2 ATK et +2 PV à un pion ou Empereur.",
     "description_image": "Dans un cercle de pierres levées, une prêtresse encapuchonnée tend les mains au-dessus d'une silhouette agenouillée qui se dissout en brume verte ; la brume s'envole vers un guerrier qui en sort plus vigoureux. Nuit sans lune, forêt noire autour. Lueur verte froide teintée d'un rouge sourd.",
     "types": [],
     "archetype": null,
@@ -1133,9 +1133,11 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un de vos Empereurs gagne +3 ATK, +6 PV et +1 déplacement.",
+    "effet": "Un de vos Empereurs gagne +3 ATK, +3 PV et +1 déplacement.\nIl devient Guerrier à la place de son archétype.",
     "description_image": "Une épée longue de lumière verte, la garde faite de racines dorées, descend du ciel et se pose dans la main d'un Empereur couronné qui grandit et se redresse, l'armure resplendissante, prêt à marcher. Feuilles en spirale autour de la lame. Ciel ouvert au-dessus d'une forêt. Éclat d'or le long du tranchant.",
-    "types": [],
+    "types": [
+      "Equipement"
+    ],
     "archetype": null,
     "decks": [
       "Filitus"
@@ -1159,9 +1161,11 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Doublez l'ATK et les PV d'un pion allié.",
+    "effet": "Doublez l'ATK et les PV d'un pion allié.\nIl devient Chevalier à la place de son archétype.",
     "description_image": "Objet : une sphère d'un vert, bleu éclatant. Artefact magique d'un puissance redoutable.",
-    "types": [],
+    "types": [
+      "Equipement"
+    ],
     "archetype": null,
     "decks": [
       "Filitus"
@@ -1187,7 +1191,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Soignez entièrement vos pions et Empereurs.",
+    "effet": "Soignez entièrement vos pions et Empereurs, puis ils gagnent +3 PV.",
     "description_image": "Un souffle de vent chargé de pétales et de lumière dorée traverse le champ de bataille, relève les soldats blessés, referme leurs plaies et ranime deux Empereurs couronnés. L'herbe reverdit sur son passage. Ciel clair. Traînée lumineuse verte qui serpente entre les combattants.",
     "types": [],
     "archetype": null,
@@ -1202,7 +1206,7 @@
   },
   {
     "id": "filitus-sanctuaire-inviolable",
-    "nom": "Sanctuaire inviolable",
+    "nom": "Prolifération",
     "deck": "Filitus",
     "rarete": "Épique",
     "categorie": "Sort",
@@ -1218,7 +1222,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Doublez le nombre de vos jetons : les nouveaux sont invoqués sur votre zone de déploiement.",
-    "description_image": "Dans un sanctuaire à ciel ouvert entouré de pierres claires, des arbres et des dryades se dédoublent : chaque silhouette laisse naître une copie lumineuse qui prend forme à côté d'elle. Clairière protégée par une coupole de lumière. Lueur dorée dans le ciel, reflets verts au sol.",
+    "description_image": "Paysage : une vallée de brume vue de haut, où une petite armée se dédouble : à côté de chaque soldat, de chaque araignée et de chaque arbre vivant surgit son double exact, fait d'une lumière pâle qui prend chair. Une trouée dans les nuages laisse tomber un grand rai de lumière dorée sur la foule qui se multiplie.",
     "types": [],
     "archetype": null,
     "decks": [

@@ -373,51 +373,6 @@ describe('Cartes communes de Filitus', () => {
     expect(e.joueurs[0].faveurs.filitus).toBe(0);
   });
 
-  it('filitus-sceau-de-garde (Sceau de garde) : un pion ou Empereur allié gagne Blindé et Magnétique', () => {
-    let e = positionVide('jeu');
-    const emp = poser(e, 'empereur', 0, 3, 0, 'vrai');
-    const c = poser(e, 'filitus-chevalier', 0, 4, 3);
-    const ennemi = poser(e, 'filitus-chevalier', 1, 4, 4);
-    const uid = donnerCarte(e, 0, 'filitus-sceau-de-garde');
-    e.joueurs[0].faveurs.filitus = 2;
-    e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    expect(e.decision?.options).toEqual(expect.arrayContaining([{ pion: emp.uid }, { pion: c.uid }]));
-    expect(e.decision?.options).toHaveLength(2);
-    e = repondre(e, { pion: c.uid });
-    expect(e.decision).toBeNull(); // un seul choix pour les deux mots-clés
-    expect(pion(e, c.uid)!.motsCles).toEqual(expect.arrayContaining(['Blindé', 'Magnétique']));
-    expect(pion(e, emp.uid)!.motsCles).toEqual([]);
-    expect(e.joueurs[0].faveurs.filitus).toBe(0);
-    // Magnétique : le pion adverse adjacent ne bouge plus ; Blindé : son attaque de 2 n'inflige que 1.
-    e = passerJusqua(e, 'combat', 1);
-    expect(deplacementsPossibles(e, ennemi.uid)).toEqual([]);
-    e = jouer(e, { type: 'attaquer', joueur: 1, pion: ennemi.uid, cible: { pion: c.uid } });
-    expect(pion(e, c.uid)!.pv).toBe(3);
-    // Les mots-clés sont permanents.
-    e = passerJusqua(passerJusqua(e, 'combat', 0), 'combat', 1);
-    expect(pion(e, c.uid)!.motsCles).toEqual(expect.arrayContaining(['Blindé', 'Magnétique']));
-  });
-
-  it('filitus-vu-de-silence (Rituel interdit) : 1 faveur Filitus et 1 Héra ; sacrifiez un pion allié pour donner +3 PV à un pion ou Empereur (16/12/2026)', () => {
-    expect(modele('filitus-vu-de-silence')).toMatchObject({ nom: 'Rituel interdit', coutFaveurs: { filitus: 1, hera: 1 } });
-    let e = positionVide('jeu');
-    const emp = poser(e, 'empereur', 0, 3, 0, 'vrai');
-    const uid = donnerCarte(e, 0, 'filitus-vu-de-silence');
-    e.joueurs[0].faveurs = { khim_tay: 0, hera: 1, filitus: 1, renanda: 0 };
-    // Sans pion allié à sacrifier, le sort est refusé avant d'être payé.
-    erreur(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    const victime = poser(e, TEMOIN, 0, 5, 1);
-    poser(e, TEMOIN, 0, 6, 1);
-    e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
-    e = repondre(e, { pion: victime.uid });
-    expect(pion(e, victime.uid)).toBeUndefined();
-    e = repondre(e, { pion: emp.uid });
-    expect(e.decision).toBeNull();
-    // Un gain, pas un soin : il dépasse les PV de départ.
-    expect(pion(e, emp.uid)).toMatchObject({ pv: emp.pv + 3, pvMax: emp.pvMax + 3 });
-    expect(e.joueurs[0].faveurs).toMatchObject({ filitus: 0, hera: 0 });
-  });
-
   it("filitus-hospice-de-filitus (Arfia) : produit 1 / 2 / 3 faveurs Filitus ; actif, payez 2 faveurs Filitus pour qu'un pion allié gagne Blindé jusqu'à la fin de votre prochain tour", () => {
     let e = positionVide('jeu');
     const h = poserBatiment(e, 'filitus-hospice-de-filitus', 0, 0, 2);

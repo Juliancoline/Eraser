@@ -1,29 +1,33 @@
 {
   "recompense-isunis-la-darpha-perdue": {
     "statut": "traduite",
-    "empreinte": "28c0bfc4",
+    "empreinte": "0fe06baa",
     "mots_cles": [],
-    "question": "Sort (modification de Julian du 12/12/2026). Interprétation retenue : le joueur choisit lequel de ses deux Empereurs (ce qui ne révèle rien) ; le bonus est définitif.",
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "modifier_stats",
+            "brique": "changer_archetype",
             "cible": {
               "qui": "choix",
               "objet": "empereur",
               "camp": "allie"
             },
+            "archetype": "Occultiste"
+          },
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "cible_precedente"
+            },
             "atk": 4,
-            "pv": 4,
-            "deplacement": 4,
             "portee": 4
           }
-        ]
+        ],
+        "note": "Équipement : « il devient X à la place de son archétype » est appliqué en premier (déplacement et portée du gabarit de X, archétype remplacé dans ses types), puis les autres effets de la carte s'y ajoutent."
       }
-    ],
-    "reponse": "Julian, 17/12/2026 : vous choisissez l'Empereur ; le bonus est définitif (B3)."
+    ]
   },
   "recompense-la-compagnie-de-la-rose-ardente": {
     "statut": "a_relire",

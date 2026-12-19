@@ -174,17 +174,20 @@
   },
   "khim-tay-revelation": {
     "statut": "traduite",
-    "empreinte": "d806488d",
+    "empreinte": "773f1c79",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "regarder_main",
-            "joueur": "adversaire"
+            "brique": "defausser",
+            "joueur": "adversaire",
+            "nombre": 1,
+            "choisit": "lanceur"
           }
-        ]
+        ],
+        "note": "Le lanceur voit la main adverse et choisit la carte défaussée."
       }
     ]
   },
@@ -208,26 +211,32 @@
   },
   "khim-tay-tribut": {
     "statut": "traduite",
-    "empreinte": "65ac2995",
-    "question": "« Octroie +1 de portée » : bonus permanent ? Interprétation retenue : oui, +1 case de portée jusqu'à la fin de la partie. Il ne change rien à une portée en L (Etel, Kalvan) ni à un pion sans portée (Mur) : le sort peut les viser, sans effet.",
+    "empreinte": "d0cffa88",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "modifier_stats",
+            "brique": "changer_archetype",
             "cible": {
               "qui": "choix",
               "objet": "pion_ou_empereur",
               "camp": "allie"
             },
-            "portee": 1
+            "archetype": "Mage"
+          },
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "cible_precedente"
+            },
+            "mot_cle": "Voyance"
           }
-        ]
+        ],
+        "note": "Équipement : « il devient X à la place de son archétype » est appliqué en premier (déplacement et portée du gabarit de X, archétype remplacé dans ses types), puis les autres effets de la carte s'y ajoutent."
       }
-    ],
-    "reponse": "Julian, 17/12/2026 : confirmé : +1 portée définitive (C6)."
+    ]
   },
   "khim-tay-exhumation": {
     "statut": "traduite",
@@ -603,7 +612,7 @@
   },
   "khim-tay-tisseuse-de-toile": {
     "statut": "traduite",
-    "empreinte": "d004a14c",
+    "empreinte": "b69aeb76",
     "mots_cles": [
       "Voyance"
     ],
@@ -613,7 +622,7 @@
         "effets": [
           {
             "brique": "piocher",
-            "nombre": 2,
+            "nombre": 1,
             "deck": "choix"
           }
         ]
@@ -622,7 +631,7 @@
   },
   "khim-tay-interdit": {
     "statut": "traduite",
-    "empreinte": "2653c517",
+    "empreinte": "35911f29",
     "mots_cles": [],
     "capacites": [
       {
@@ -635,40 +644,11 @@
               "objet": "pion",
               "camp": "allie",
               "filtre": {
-                "type": "Araignée"
+                "type": "Vermine"
               }
             },
             "deplacement": 2,
             "duree": "ce_tour"
-          }
-        ]
-      }
-    ]
-  },
-  "khim-tay-effacement": {
-    "statut": "traduite",
-    "empreinte": "dca50a17",
-    "mots_cles": [],
-    "capacites": [
-      {
-        "declencheur": "jeu",
-        "note": "« Octroie » : donné de façon permanente (pas de durée écrite).",
-        "effets": [
-          {
-            "brique": "donner_mot_cle",
-            "cible": {
-              "qui": "choix",
-              "objet": "pion_ou_empereur",
-              "camp": "allie"
-            },
-            "mot_cle": "Double attaque"
-          },
-          {
-            "brique": "donner_mot_cle",
-            "cible": {
-              "qui": "cible_precedente"
-            },
-            "mot_cle": "Hâte"
           }
         ]
       }
@@ -941,7 +921,7 @@
   },
   "khim-tay-lila-l-enfant-perdue": {
     "statut": "traduite",
-    "empreinte": "cda5eed0",
+    "empreinte": "e08278c0",
     "question": "« Vos pions de type Araignée » : aucun pion n'avait ce type. Interprétation retenue : les jetons Araignée ont reçu le type Araignée (en plus de Créature), ils gagnent donc +2 ATK comme avant. L'Araignée du Val'Helm (type Bête) et le Chevaucheur d'araignée n'en profitent pas. Faut-il leur donner aussi le type Araignée ?",
     "mots_cles": [],
     "capacites": [
@@ -955,7 +935,7 @@
               "objet": "pion",
               "camp": "allie",
               "filtre": {
-                "type": "Araignée"
+                "type": "Vermine"
               }
             },
             "atk": 2
@@ -1099,32 +1079,57 @@
     ]
   },
   "khim-tay-grand-oubli": {
-    "statut": "traduite",
-    "empreinte": "e56e3518",
-    "question": "« À un pion ou empereur » : allié seulement ? Interprétation retenue : la cible est libre (alliée ou adverse). X est le nombre de faveurs Khim Tay payées ; le bonus (+X ATK et +X PV) est permanent.",
+    "statut": "a_relire",
+    "empreinte": "d4259586",
     "mots_cles": [],
+    "question": "Œil de Khim Tay : interprétation retenue : quand un effet le fait défausser de votre main (Révélation, Neona Raxh…), il est joué gratuitement pour vous, même pendant le tour adverse, et vous choisissez sa cible (alliée ou adverse). Une carte détruite par une main pleine, ou mise au cimetière depuis le deck (Fossoyeur, Voyance), n'est pas « défaussée ». Est-ce bien cela ?",
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "modifier_stats",
+            "brique": "changer_archetype",
             "cible": {
               "qui": "choix",
               "objet": "pion_ou_empereur",
               "camp": "tous"
             },
-            "atk": {
-              "compteur": "x_choisi"
+            "archetype": "Tireur d'élite"
+          },
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "cible_precedente"
             },
-            "pv": {
-              "compteur": "x_choisi"
-            }
+            "atk": 5,
+            "pv": 5
+          }
+        ],
+        "note": "Équipement : « il devient X à la place de son archétype » est appliqué en premier (déplacement et portée du gabarit de X, archétype remplacé dans ses types), puis les autres effets de la carte s'y ajoutent."
+      },
+      {
+        "declencheur": "defaussee",
+        "effets": [
+          {
+            "brique": "changer_archetype",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion_ou_empereur",
+              "camp": "tous"
+            },
+            "archetype": "Tireur d'élite"
+          },
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "cible_precedente"
+            },
+            "atk": 5,
+            "pv": 5
           }
         ]
       }
-    ],
-    "reponse": "Julian, 17/12/2026 : interprétation confirmée (A2)."
+    ]
   },
   "khim-tay-eclipse": {
     "statut": "a_relire",
@@ -1267,7 +1272,7 @@
   },
   "khim-tay-araignee-du-val-hemu": {
     "statut": "traduite",
-    "empreinte": "d7e29529",
+    "empreinte": "fe44fbe8",
     "question": "« Adjacente à un pion de type Araignée » : interprétation retenue : les 4 cases en croix autour d'un de vos pions ou Empereurs de type Araignée (jetons Araignée, et Dirakäs, Mère des Araignées, qui est un Empereur). Les pions de type Araignée de l'adversaire ne comptent pas. Est-ce bien cela ?",
     "mots_cles": [
       "Vol"
@@ -1279,7 +1284,7 @@
           {
             "brique": "zone_deploiement",
             "cases": "adjacent_type",
-            "type": "Araignée",
+            "type": "Vermine",
             "pour": "soi"
           }
         ]
@@ -1462,27 +1467,21 @@
   },
   "khim-tay-tiseuse-de-toile": {
     "statut": "traduite",
-    "empreinte": "504572b6",
+    "empreinte": "db91a01e",
     "mots_cles": [
       "Vol"
     ],
     "capacites": [
       {
-        "declencheur": "aura",
+        "declencheur": "actif",
         "effets": [
           {
-            "brique": "donner_mot_cle",
-            "cible": {
-              "qui": "tous",
-              "objet": "pion",
-              "camp": "allie",
-              "filtre": {
-                "type": "Araignée"
-              }
-            },
-            "mot_cle": "Double attaque"
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "deplacement": 1
           }
-        ]
+        ],
+        "note": "Le bonus est définitif (pas de durée écrite)."
       }
     ]
   },
@@ -1510,7 +1509,7 @@
   },
   "khim-tay-mere-pondeuse": {
     "statut": "traduite",
-    "empreinte": "fa7260be",
+    "empreinte": "aaea7fd9",
     "mots_cles": [
       "Vol"
     ],
@@ -1525,7 +1524,7 @@
               "objet": "pion",
               "camp": "allie",
               "filtre": {
-                "type": "Araignée"
+                "type": "Vermine"
               }
             },
             "atk": 1
@@ -1576,6 +1575,35 @@
             "pv": 5
           }
         ]
+      }
+    ]
+  },
+  "hera-rite-de-vigueur": {
+    "statut": "traduite",
+    "empreinte": "38bf73e6",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "jeu",
+        "effets": [
+          {
+            "brique": "changer_archetype",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion_ou_empereur",
+              "camp": "allie"
+            },
+            "archetype": "Vermine"
+          },
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "cible_precedente"
+            },
+            "mot_cle": "Vol"
+          }
+        ],
+        "note": "Équipement : « il devient X à la place de son archétype » est appliqué en premier (déplacement et portée du gabarit de X, archétype remplacé dans ses types), puis les autres effets de la carte s'y ajoutent."
       }
     ]
   }

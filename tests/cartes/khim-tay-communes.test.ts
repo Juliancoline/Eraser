@@ -81,10 +81,10 @@ describe('Khim Tay : cartes communes', () => {
     e.joueurActif = 1;
     e = jouer(e, { type: 'attaquer', joueur: 1, pion: tueur.uid, cible: { pion: soldat.uid } });
     expect(pion(e, soldat.uid)).toBeUndefined();
-    // Le joueur du Soldat choisit la case (pion bâtiment : ses 4 premières rangées).
+    // Le joueur du Soldat choisit la case (Tombe, 19/12/2026 : n'importe quelle case libre du plateau).
     expect(e.decision?.joueur).toBe(0);
     expect(e.decision!.options.length).toBeGreaterThan(0);
-    expect(e.decision!.options.every((o) => 'case' in o && o.case.y <= 3)).toBe(true);
+    expect(e.decision!.options.some((o) => 'case' in o && o.case.y >= 5)).toBe(true);
     e = choisir(e, option(e, { case: { x: 5, y: 2 } }));
     expect(e.pions.filter((p) => p.modele === 'jeton-tombe')).toEqual([expect.objectContaining({ proprietaire: 0, x: 5, y: 2 })]);
     expect(e.casesCendrees ?? []).toEqual([]);
@@ -272,18 +272,6 @@ describe('Khim Tay : cartes communes', () => {
     expect(pion(r, colle.uid)!.pv).toBe(3);
   });
 
-  it('khim-tay-revelation (Révélation) : montre la main adverse au joueur', () => {
-    const e = positionVide('jeu');
-    const main = structuredClone(e.joueurs[1].main);
-    expect(main.length).toBeGreaterThan(0);
-    const { etat } = jouerCarte(e, 'khim-tay-revelation');
-    expect(etat.decision).toMatchObject({ joueur: 0, cartes: main });
-    const { etat: fin, evenements } = jouerAvec(etat, { type: 'choisir', joueur: 0, option: 0 });
-    expect(evenements).toContainEqual({ type: 'main_regardee', joueur: 0, cible: 1 });
-    expect(fin.decision).toBeNull();
-    expect(fin.joueurs[1].main).toEqual(main);
-  });
-
   it("khim-tay-oubli (Oubli) : l'adversaire défausse une carte tirée au hasard", () => {
     const e = positionVide('jeu');
     const main = structuredClone(e.joueurs[1].main);
@@ -298,30 +286,6 @@ describe('Khim Tay : cartes communes', () => {
     const vide = positionVide('jeu');
     vide.joueurs[1].main = [];
     const uid = donnerCarte(vide, 0, 'khim-tay-oubli');
-    vide.joueurs[0].faveurs.khim_tay = 5;
-    refus(vide, { type: 'jouer_carte', joueur: 0, carte: uid });
-  });
-
-  it('khim-tay-tribut (Don de portée) : +1 de portée à un pion ou Empereur allié, sans durée', () => {
-    const e = positionVide('jeu');
-    const guerrier = poser(e, 'khim-tay-guerrier', 0, 3, 3);
-    const empereur = poser(e, 'empereur', 0, 4, 0, 'vrai');
-    const adverse = poser(e, 'jeton-araignee', 1, 3, 5); // à 2 cases du Guerrier
-    expect(ciblesPossibles({ ...e, phase: 'combat' }, guerrier.uid).pions).toEqual([]);
-    let { etat } = jouerCarte(e, 'khim-tay-tribut');
-    expect(pionsVises(etat)).toEqual([guerrier.uid, empereur.uid].sort());
-    etat = choisir(etat, option(etat, { pion: guerrier.uid }));
-    expect(pion(etat, guerrier.uid)!.portee.cases).toBe(guerrier.portee.cases + 1);
-    expect(pion(etat, empereur.uid)!.portee.cases).toBe(empereur.portee.cases);
-    etat = jouer(etat, { type: 'passer', joueur: 0 });
-    expect(ciblesPossibles(etat, guerrier.uid).pions).toEqual([adverse.uid]);
-    // Le bonus reste aux tours suivants.
-    etat = tourSuivant(etat, 'combat');
-    expect(pion(etat, guerrier.uid)!.portee.cases).toBe(guerrier.portee.cases + 1);
-    // Sans pion ni Empereur allié : refusé.
-    const vide = positionVide('jeu');
-    poser(vide, 'jeton-araignee', 1, 3, 5);
-    const uid = donnerCarte(vide, 0, 'khim-tay-tribut');
     vide.joueurs[0].faveurs.khim_tay = 5;
     refus(vide, { type: 'jouer_carte', joueur: 0, carte: uid });
   });
@@ -491,7 +455,7 @@ describe('Khim Tay : cartes communes', () => {
     f.joueurs[0].faveurs.khim_tay = 3;
     f = jouer(f, { type: 'activer', joueur: 0, source: paturage.uid });
     expect(f.joueurs[0].faveurs.khim_tay).toBe(0);
-    expect(f.decision!.options.every((o) => 'case' in o && o.case.y <= 3)).toBe(true); // 4 premières rangées
+    expect(f.decision!.options.some((o) => 'case' in o && o.case.y >= 5)).toBe(true); // tout le plateau (19/12/2026)
     f = choisir(f, option(f, { case: { x: 6, y: 3 } }));
     const tombe = f.pions.find((p) => p.modele === 'jeton-tombe')!;
     expect(tombe).toMatchObject({ proprietaire: 0, x: 6, y: 3, atk: 0, pv: 1 });

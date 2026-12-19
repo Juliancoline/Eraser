@@ -14,7 +14,7 @@
       "divinite": "hera",
       "empereur": "empereur-hera",
       "archetype": "Souffrance · agressif",
-      "description": "Héra pioche chaque fois qu'elle souffre : l'Autel du sacrifice, Amélia Rasdera, Tortionnaire et Baiser d'Héra la blessent exprès, Scarification double la pioche, et la Sangsue Géante ne coûte plus rien quand un de vos Empereurs a saigné depuis votre dernier tour (même pendant le tour adverse). Des pions bon marché, Lune rouge et le Prêcheur de Za'lelelele pour frapper fort et tôt.",
+      "description": "Héra pioche chaque fois qu'elle souffre : l'Autel du sacrifice, Amélia Rasdera, Tortionnaire et Baiser d'Héra la blessent exprès, Scarification les blesse aussi et les fait courir, et la Sangsue Géante ne coûte plus rien quand un de vos Empereurs a saigné depuis votre dernier tour (même pendant le tour adverse). Des pions bon marché, Lune rouge et le Prêcheur de Za'lelelele pour frapper fort et tôt.",
       "plan": "Poser l'Autel du sacrifice et Pluie de Sang dès le premier tour ; blesser Héra un peu chaque tour (Autel, Tortionnaire, Amélia, Baiser d'Héra) pour piocher et payer les Sangsues Géantes à 0 ; foncer avec les Zal'Dry corrompus, les Kysös et les Sangsues ; Zajaex'us sacrifie le Faux-Empereur, ce qui rend les Kysös énormes ; finir avec Saignée, Fléau des rois et Lune rouge, qui donne +1 ATK, +1 PV et +1 déplacement à tous vos pions. Surveiller les PV d'Héra : Bandages la soigne et pioche.",
       "cartes": [
         { "id": "hera-autel-du-sacrifice", "n": 3 },
@@ -243,8 +243,8 @@
       "divinite": "filitus",
       "empereur": "empereur-mazmur-la-paix-et-la-guerre",
       "archetype": "Forteresse et artillerie · contrôle",
-      "description": "Une forteresse de bâtiments solides (Forteresse, Remparts de la cité) derrière laquelle tirent les engins de siège : Canons de guerre, Canons (Explosif), Catapultes, Trébuchets, Canons supérieurs et Béliers. Hodora et L'Humanité avancent la zone de déploiement, Longue vue allonge tous les tirs. Filitus et Renanda, avec Mazmur pour les faveurs.",
-      "plan": "Poser beaucoup de bâtiments : les Remparts de la cité (+1 ATK aux engins de siège de leur colonne), la Caserne, la Mer des naufragés et le Bateau pirate, puis la Forteresse qui les rend Blindés ; abriter les tireurs derrière les Remparts et les Portes vertes ; détruire les bâtiments adverses avec les Trébuchets (+4 dégâts contre eux), le Bélier et Dynamite ; Hodora (3e rangée pour vos pions) et L'Humanité rapprochent les canons, Ödos pousse l'adversaire, Longue vue fait tirer toute la batterie de loin.",
+      "description": "Une forteresse de bâtiments solides (Forteresse, Remparts de la cité) derrière laquelle tirent les engins de siège : Canons de guerre, Canons (Explosif), Catapultes, Trébuchets, Canons supérieurs et Béliers. Hodora et L'Humanité avancent la zone de déploiement, Butin de guerre joue gratuitement la carte qu'il pioche. Filitus et Renanda, avec Mazmur pour les faveurs.",
+      "plan": "Poser beaucoup de bâtiments : les Remparts de la cité (+1 ATK aux engins de siège de leur colonne), la Caserne, la Mer des naufragés et le Bateau pirate, puis la Forteresse qui les rend Blindés ; abriter les tireurs derrière les Remparts et les Portes vertes ; détruire les bâtiments adverses avec les Trébuchets (+4 dégâts contre eux), le Bélier et Dynamite ; Hodora (3e rangée pour vos pions) et L'Humanité rapprochent les canons, Ödos pousse l'adversaire, Butin de guerre pose gratuitement un engin de plus.",
       "cartes": [
         { "id": "filitus-remparts-de-la-cite", "n": 3 },
         { "id": "universelles-caserne", "n": 2 },
@@ -267,8 +267,8 @@
         { "id": "filitus-colosse-aux-chaines", "n": 1 },
         { "id": "filitus-tour-de-siege", "n": 1 },
         { "id": "renanda-leviathan-d-acier", "n": 1 },
-        { "id": "renanda-bordee", "n": 1 },
-        { "id": "universelles-canon", "n": 2 }
+        { "id": "universelles-canon", "n": 2 },
+        { "id": "universelles-butin-de-guerre", "n": 1 }
       ]
     },
     {
@@ -277,7 +277,7 @@
       "divinite": "hera",
       "empereur": "empereur-hastur-la-perpetuation-l-extinction",
       "archetype": "Infection · agressif",
-      "description": "Le plateau se couvre de cases infectées (Champ pestiféré, Pandémie, Répandeurs de peste, Porteur d'Hépo, Umburz, et Hastur à chaque pas) qui blessent et empêchent les soins de l'adversaire, de plus en plus fort à chaque tour qu'un pion y reste, quand vos Corrompus y passent sans mal : Maladie vivante y grandit, Le fléau en tire sa taille, l'Assassin rouge s'y déploie. Lune rouge donne +1 ATK, +1 PV et +1 déplacement à tous vos pions.",
+      "description": "Le plateau se couvre de cases infectées (Champ pestiféré, Pandémie, Répandeurs de peste, Porteur d'Hépo, Umsurg, et Hastur à chaque pas) qui blessent et empêchent les soins de l'adversaire, de plus en plus fort à chaque tour qu'un pion y reste, quand vos Corrompus y passent sans mal : Maladie vivante y grandit, Le fléau en tire sa taille, l'Assassin rouge s'y déploie. Lune rouge donne +1 ATK, +1 PV et +1 déplacement à tous vos pions.",
       "plan": "Poser le Champ pestiféré et la Fosse aux cadavres ; infecter le milieu du plateau dès les premiers tours (Pandémie, Répandeur de peste) : une case occupée ne s'infecte pas, il faut infecter devant l'adversaire ; avancer les Corrompus, qui ne souffrent pas de l'infection ; Maladie vivante et Le fléau grandissent avec elle, l'Assassin rouge surgit sur une case infectée ; Prêtre Rouge et Saignée infectent la case de leurs victimes ; Lune rouge et la Cité de Sang finissent la partie.",
       "cartes": [
         { "id": "hera-champ-pestifere", "n": 3 },
@@ -323,7 +323,6 @@
         { "id": "renanda-tamponneuse", "n": 1 },
         { "id": "renanda-oracle-mecanique", "n": 1 },
         { "id": "renanda-grappin", "n": 2 },
-        { "id": "renanda-poudre-noire", "n": 2 },
         { "id": "renanda-jet-de-vapeur", "n": 1 },
         { "id": "renanda-grenouille-mecanique", "n": 2 },
         { "id": "renanda-surchauffe", "n": 1 },
@@ -333,7 +332,8 @@
         { "id": "renanda-champ-de-mines", "n": 1 },
         { "id": "renanda-abordage-2", "n": 1 },
         { "id": "hera-traqueur-de-la-meute", "n": 2 },
-        { "id": "renanda-assassin-hesh-lir", "n": 3 }
+        { "id": "renanda-assassin-hesh-lir", "n": 3 },
+        { "id": "renanda-baril-de-peste", "n": 2 }
       ]
     },
     {
@@ -411,8 +411,8 @@
       "divinite": "renanda",
       "empereur": "empereur-renanda-reine-des-profondeurs",
       "archetype": "Pioche et assassins · agressif",
-      "description": "Khim Tay et Renanda : des contrebandiers qui piochent sans cesse et frappent vite. Moisson, Poudre noire, Décharge et l'Antiquaire remplissent la main ; Loup Le Baud grandit à chaque carte piochée et les Tueurs à gages piochent à chaque victime. Sieg Korvin et les Danseuses mécaniques frappent et repartent (Hâte), Meerymah enchaîne les éliminations, Rotas Qhat suit l'Empereur adverse partout où il va, et Don de mort et Surchauffe ouvrent la voie. Renanda - Reine des Profondeurs, Ancrée, repousse ou attire ce qu'elle frappe.",
-      "plan": "Poser les Cités turquoise (faveurs Khim Tay et Renanda), les Antiquaires et le Marché ambulant pour les PO, puis la Bibliothèque interdite, Poi et le Bateau pirate ; tenir le milieu avec les Soldats des cendres et les Arquebusiers ; piocher beaucoup (Moisson, Poudre noire, Décharge) pour faire grandir Loup Le Baud ; lancer Sieg Korvin, les Danseuses et Zam Man sur les pions qui protègent les Empereurs, Jet de vapeur pour ouvrir la voie ; Don de mort, Surchauffe et Butin de guerre pour le coup décisif.",
+      "description": "Khim Tay et Renanda : des contrebandiers qui piochent sans cesse et frappent vite. Moisson, Décharge et l'Antiquaire remplissent la main ; Loup Le Baud grandit à chaque carte piochée et les Tueurs à gages piochent à chaque victime. Sieg Korvin et les Danseuses mécaniques frappent et repartent (Hâte), Meerymah enchaîne les éliminations, Rotas Qhat suit l'Empereur adverse partout où il va, et Mort et Surchauffe ouvrent la voie. Renanda - Reine des Profondeurs, Ancrée, repousse ou attire ce qu'elle frappe.",
+      "plan": "Poser les Cités turquoise (faveurs Khim Tay et Renanda), les Antiquaires et le Marché ambulant pour les PO, puis la Bibliothèque interdite, Poi et le Bateau pirate ; tenir le milieu avec les Soldats des cendres et les Arquebusiers ; piocher beaucoup (Moisson, Décharge) pour faire grandir Loup Le Baud ; lancer Sieg Korvin, les Danseuses et Zam Man sur les pions qui protègent les Empereurs, Jet de vapeur pour ouvrir la voie ; Mort, Surchauffe et Butin de guerre pour le coup décisif.",
       "cartes": [
         { "id": "khim-tay-carrefour-des-destins", "n": 2 },
         { "id": "khim-tay-temple-de-khim-tay", "n": 2 },
@@ -430,10 +430,9 @@
         { "id": "renanda-desespoir", "n": 1 },
         { "id": "renanda-rotas-qhat", "n": 1 },
         { "id": "renanda-meerymah-tueuse-de-dieu", "n": 1 },
-        { "id": "khim-tay-presage", "n": 2 },
-        { "id": "renanda-poudre-noire", "n": 3 },
-        { "id": "renanda-baril-de-peste", "n": 2 },
-        { "id": "renanda-jet-de-vapeur", "n": 1 },
+        { "id": "khim-tay-presage", "n": 3 },
+        { "id": "renanda-baril-de-peste", "n": 3 },
+        { "id": "renanda-jet-de-vapeur", "n": 2 },
         { "id": "khim-tay-grand-tribut", "n": 2 },
         { "id": "renanda-surchauffe", "n": 1 },
         { "id": "universelles-butin-de-guerre", "n": 1 }
@@ -446,7 +445,7 @@
       "empereur": "empereur-naas-gardienne-de-la-lune",
       "archetype": "Rayon X · tir à distance",
       "description": "Khim Tay : des tireurs qui voient et frappent à travers tout. Archers du Val'Helm, Sœurs sombres, Tours des corbeaux, Tireurs d'élite, Amrar'Ga et Dalpha ont Rayon X : aucun pion ne les arrête, et la Sœur sombre frappe plus fort à chaque pion adverse traversé. Ils tirent derrière les Voiles noires, qui ajoutent +2 dégâts à chaque tir qui les traverse, et derrière les Murailles et Sirius Brimstone. Naäs, l'Empereur, a lui aussi Rayon X et Camouflage, mais seulement 3 PV : il faut le garder loin des coups.",
-      "plan": "Poser les Bibliothèques interdites, les Cités des exilés et les Antiquaires, puis les Murailles noires ; dresser une ligne de Voiles noires devant ses tireurs, tenue par Sirius Brimstone, Amon Akar, les Soldats des cendres et le Guerrier ; placer les Tours des corbeaux et les tireurs derrière, tirer à travers les pions adverses vers les Empereurs ; allonger la portée avec Don de portée, doubler un tireur avec Bénédiction Zal'Dry, le grossir avec Œil de Khim Tay ; Vérité dit quel Empereur viser, Don de mort retire le pion qui gêne.",
+      "plan": "Poser les Bibliothèques interdites, les Cités des exilés et les Antiquaires, puis les Murailles noires ; dresser une ligne de Voiles noires devant ses tireurs, tenue par Sirius Brimstone, Amon Akar, les Soldats des cendres et le Guerrier ; placer les Tours des corbeaux et les tireurs derrière, tirer à travers les pions adverses vers les Empereurs ; grossir un tireur avec Œil de Khim Tay ; Vérité dit quel Empereur viser, Mort retire le pion qui gêne.",
       "cartes": [
         { "id": "khim-tay-bibliotheque-interdite", "n": 2 },
         { "id": "khim-tay-comptoir-des-augures", "n": 2 },
@@ -455,18 +454,16 @@
         { "id": "khim-tay-observatoire-de-khim-tay", "n": 2 },
         { "id": "khim-tay-archer", "n": 3 },
         { "id": "khim-tay-tireur-d-elite", "n": 3 },
-        { "id": "khim-tay-tour", "n": 2 },
-        { "id": "universelles-tireur-d-elite", "n": 2 },
+        { "id": "khim-tay-tour", "n": 3 },
+        { "id": "universelles-tireur-d-elite", "n": 3 },
         { "id": "khim-tay-mur", "n": 3 },
         { "id": "khim-tay-guerrier", "n": 3 },
         { "id": "khim-tay-colosse-de-l-oracle", "n": 2 },
         { "id": "khim-tay-douaniere-de-naa-dry", "n": 2 },
-        { "id": "khim-tay-chevalier-des-ombres", "n": 1 },
+        { "id": "khim-tay-chevalier-des-ombres", "n": 2 },
         { "id": "khim-tay-vigie-de-l-empire", "n": 1 },
         { "id": "khim-tay-dalpha-enfant-de-la-destruction", "n": 1 },
-        { "id": "khim-tay-tribut", "n": 2 },
         { "id": "khim-tay-grand-tribut", "n": 2 },
-        { "id": "khim-tay-effacement", "n": 1 },
         { "id": "khim-tay-grand-oubli", "n": 1 },
         { "id": "khim-tay-verite-nue", "n": 1 },
         { "id": "universelles-mercenaire", "n": 1 }

@@ -132,7 +132,7 @@ function construireModele(c: CarteExport, deck: Deck | 'universelles', recompens
     offert: c.offert_a_tous === true,
     aUnActif: (traduction?.capacites ?? []).some((cap) => cap.declencheur === 'actif'),
     aDesEffets: (traduction?.capacites ?? []).some((cap) => !cap.effets.every((e) =>
-      e.brique === 'largeur' || (cap.declencheur === 'debut_tour' && e.brique === 'gagner'))),
+      e.brique === 'largeur' || e.brique === 'pose_libre' || (cap.declencheur === 'debut_tour' && e.brique === 'gagner'))),
     production: c.categorie === 'Bâtiment' ? lireProduction(traduction) : null,
     capacites: traduction?.capacites ?? [],
     implemente: estImplemente(traduction?.capacites ?? []),
@@ -188,6 +188,8 @@ export const JETONS: ReadonlyMap<string, ModeleJeton> = new Map(
       // Capacités d'un jeton (15/12/2026) : traduites dans data/effets/jetons.json comme celles d'une carte.
       capacites: (effetsJetons as unknown as Record<string, Traduction>)[j.id]?.capacites ?? [],
       largeur: lireLargeur((effetsJetons as unknown as Record<string, Traduction>)[j.id]),
+      poseLibre: ((effetsJetons as unknown as Record<string, Traduction>)[j.id]?.capacites ?? [])
+        .some((cap) => cap.declencheur === 'aura' && cap.effets.some((b) => b.brique === 'pose_libre')),
     }]),
 );
 

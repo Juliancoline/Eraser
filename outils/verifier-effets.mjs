@@ -154,7 +154,7 @@ for (const [id, t] of traductions) {
   for (const m of t.mots_cles ?? []) if (!catalogue.mots_cles.includes(m)) erreurs.push(`${id} : mot-clé inconnu « ${m} »`);
   const specials = [];
   (t.capacites ?? []).forEach((cap, i) => verifierCapacite(cap, `${id} › capacité ${i + 1}`, specials));
-  if (carte.categorie === 'Sort' && (t.capacites ?? []).some((c) => c.declencheur !== 'jeu')) erreurs.push(`${id} : un sort n'a que des capacités « jeu »`);
+  if (carte.categorie === 'Sort' && (t.capacites ?? []).some((c) => c.declencheur !== 'jeu' && c.declencheur !== 'defaussee')) erreurs.push(`${id} : un sort n'a que des capacités « jeu » (ou « defaussee »)`);
   if (carte.categorie === 'Empereur' && carte.fichier !== 'empereurs') erreurs.push(`${id} : un Empereur va dans data/cartes/empereurs.json`);
   if (carte.categorie !== 'Sort' && (t.capacites ?? []).some((c) => c.declencheur === 'jeu')) erreurs.push(`${id} : « jeu » est réservé aux sorts`);
   if (specials.length && t.statut !== 'effet_special') erreurs.push(`${id} : contient un effet spécial, le statut doit être « effet_special »`);

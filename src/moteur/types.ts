@@ -114,6 +114,8 @@ export interface ModeleJeton {
    * de jetons.json : Muraille). Il arrête toujours les tirs adverses et tous les déplacements.
    */
   tirAllieParDessus: boolean;
+  /** Il s'invoque sur n'importe quelle case libre du plateau (brique pose_libre de sa traduction : Tombe, 19/12/2026). */
+  poseLibre: boolean;
   /** Texte d'ambiance du jeton (champ ambiance de jetons.json), sans effet sur le jeu. */
   ambiance: string;
   /** Texte de ses capacités (champ effet de jetons.json, 15/12/2026 : Zal'Dry, Tombe) ; vide s'il n'en a pas. */
@@ -246,6 +248,8 @@ export type EffetTemporaire =
   | { genre: 'interdire_deck'; deck: Deck }
   /** Interdit : ce joueur ne fait pas la pioche de son tour. */
   | { genre: 'sans_pioche' }
+  /** Colonisation (19/12/2026) : ses pions et ses pions bâtiments se posent et s'invoquent sur toute case libre. */
+  | { genre: 'pose_libre' }
   | { genre: 'reduction'; carte: string | null; prochaine: boolean; valeur: number | 'gratuit'; monnaie: 'faveurs' | 'toutes' | 'dollars'; deck?: string }
   /** Pacte de sang : les dégâts que subit ce pion sont subis à sa place par le pion « vers ». */
   | { genre: 'redirection'; vers: string }
@@ -360,6 +364,11 @@ export interface EtatJoueur {
   fauxEmpereurElimine?: boolean;
   /** Tours de fatigue déjà subis (fatigue croissante, 16/12/2026 : 1, puis 2, 4, 8…). */
   fatigues?: number;
+  /**
+   * Dégâts de plus que les cases infectées infligent aux pions et aux Empereurs de son adversaire (Umsurg - la
+   * Contagion, 19/12/2026 : chaque actif ajoute 1, pour toute la partie).
+   */
+  bonusInfection?: number;
 }
 
 /**

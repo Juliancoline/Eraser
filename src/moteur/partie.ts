@@ -9,12 +9,12 @@ import { auras, capacitesDe, deplacementsMax, diviniteFaveur, immunise, limiteAc
 import {
   apresPioche, aUnCoutRessources, casesTraversees, consommerReductions, coutCapacite, coutCarte, coutDe, creerPion, declencher, decksAutorises, entrerCases,
   expirer, lancer, payer, peutPayer, pionDepuisJeton, pionDepuisModele, pionEmpereur, repondre, resoudre, retoursEnMain, signalerDeplacementEmpereur,
-  sansFauxEmpereur, soignerObjet, uid,
+  bonusInfectionContre, poseLibre, sansFauxEmpereur, soignerObjet, uid,
 } from './effets.ts';
 import type { Cout } from './effets.ts';
 import {
   adversaire, aMotCle, arreteLeTir, casesDeploiement, casesDu, ciblesBatiments, ciblesPions, dansPlateau, dansZoneDeploiement,
-  destinations, estDetruite, estImmobilise, LARGEUR, memeCase, pionEn, rangeeAbsolue, soignable,
+  destinations, estDetruite, estImmobilise, LARGEUR, memeCase, pionEn, rangeeAbsolue, soignable, toutesLesCases,
 } from './geometrie.ts';
 import { entier, melanger } from './hasard.ts';
 import { valeurEffet } from './lexique.ts';
@@ -519,7 +519,7 @@ function casesAuDebutDuTour(e: Etat, j: IdJoueur): Evenement[] {
       const n = (p.toursInfecte ?? 0) + 1;
       if (e.options.infectionCroissante) p.toursInfecte = n;
       const base = valeurEffet('case-infectee', 'degats', 1);
-      evenements.push(infliger(e, { victime: p, montant: e.options.infectionCroissante ? base + n : base, source: 'infection', raison: 'infection' }));
+      evenements.push(infliger(e, { victime: p, montant: (e.options.infectionCroissante ? base + n : base) + bonusInfectionContre(e, p), source: 'infection', raison: 'infection' }));
     }
     if (p.pv > 0 && sur(p, e.casesFleuries ?? [])) soignerObjet(e, p, valeurEffet('case-fleurie', 'soin', 1), evenements);
   }
@@ -671,6 +671,13 @@ export function colonnesLibres(e: Etat, j: IdJoueur): number[] {
 /** Cases où ce pion peut être posé : zone de déploiement, plus les cases que ses capacités ou les auras ajoutent. */
 export function casesDePose(e: Etat, j: IdJoueur, m: Modele): Case[] {
   const resultat = casesDeploiement(e, j, m.largeur);
+  // Colonisation (19/12/2026) : ce tour, toute case libre du plateau.
+  if (poseLibre(e, j)) {
+    for (const c of toutesLesCases(e)) {
+      if (!resultat.some((r) => memeCase(r, c)) && casesDu({ ...c, largeur: m.largeur }).every((z) => dansPlateau(e, z.x, z.y) && !pionEn(e, z.x, z.y) && !estDetruite(e, z.x, z.y))) resultat.push(c);
+    }
+    return resultat;
+  }
   const supplementaires: string[] = [];
   // Pions bâtiments : les N premières rangées de son camp (option rangeesPionsBatiments).
   const rangees = m.types.includes('Pion bâtiment') ? e.options.rangeesPionsBatiments : null;

@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { modele } from '../../src/moteur/cartes.ts';
-import { appliquer, ciblesPossibles, deplacementsPossibles, raisonNePeutPasActiver } from '../../src/moteur/partie.ts';
+import { appliquer, ciblesPossibles, deplacementsPossibles } from '../../src/moteur/partie.ts';
 import { recalculer } from '../../src/moteur/derive.ts';
 import { DECKS, ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Etat, Evenement } from '../../src/moteur/types.ts';
@@ -225,36 +225,6 @@ describe('Cartes universelles', () => {
     let e2 = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
     e2 = jouer(e2, { type: 'choisir', joueur: 0, option: option(e2, { pion: faux.uid }) });
     expect(pion(e2, faux.uid)!.pv).toBe(5);
-  });
-
-  it('universelles-caserne : 3 PO, produit 1 / 2 / 3 PO au début du tour ; actif, invoquez 1 jeton Guerrier (ex-Milicien, 4/3) sur votre zone de déploiement', () => {
-    // Production au niveau 2 : +1 PO de gain du tour, +2 PO de la Caserne.
-    let e = positionVide('actifs');
-    e.joueurActif = 1;
-    const bat = poserBatiment(e, 'universelles-caserne', 0, 0, 2);
-    e.joueurs[0].dollars = 0;
-    const ev: Evenement[] = [];
-    e = passerJusqua(e, 'jeu', 0, ev);
-    expect(e.joueurs[0].dollars).toBe(3);
-    expect(ev).toContainEqual(expect.objectContaining({ type: 'gain', joueur: 0, ressource: 'dollars', valeur: 2, source: bat.uid }));
-
-    // Actif, gratuit.
-    const a = positionVide('actifs');
-    const caserne = poserBatiment(a, 'universelles-caserne', 0, 0, 1);
-    a.joueurs[0].dollars = 0;
-    let apres = jouer(a, { type: 'activer', joueur: 0, source: caserne.uid });
-    expect(apres.decision?.options.every((o) => 'case' in o && o.case.y <= 1)).toBe(true);
-    expect(apres.decision?.options).toHaveLength(16);
-    apres = jouer(apres, { type: 'choisir', joueur: 0, option: option(apres, { case: { x: 5, y: 1 } }) });
-    const milicien = apres.pions.find((p) => p.modele === 'jeton-milicien')!;
-    expect(milicien).toMatchObject({ x: 5, y: 1, proprietaire: 0, atk: 4, pv: 3, carte: null });
-    expect(apres.joueurs[0].dollars).toBe(0);
-    expect(raisonNePeutPasActiver(apres, caserne.uid)).not.toBeNull(); // une fois par tour
-
-    // Zone de déploiement pleine : l'actif est refusé.
-    const pleine = structuredClone(a);
-    for (let x = 0; x < 8; x++) for (let y = 0; y < 2; y++) poser(pleine, 'jeton-milicien', 0, x, y);
-    expect(() => appliquer(pleine, { type: 'activer', joueur: 0, source: caserne.uid })).toThrow(ErreurRegle);
   });
 
   it('khim-tay-temple-de-khim-tay (Antiquaire, universelle) : produit 1 / 2 / 3 PO ; actif, payez 2 PO pour piocher 1 carte', () => {

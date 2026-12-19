@@ -15,9 +15,11 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un de vos Empereurs gagne +4 ATK, +4 PV, +4 déplacement et +4 portée.",
+    "effet": "Un de vos Empereurs gagne +4 ATK et +4 portée.\nIl devient Occultiste à la place de son archétype.",
     "description_image": "Objet : L'orbe réunifié : sphère verte et noir (au reflet violet). De cette sphère émane une silhouette divine. Objet d'une puissance infini.",
-    "types": [],
+    "types": [
+      "Equipement"
+    ],
     "archetype": null,
     "decks": [
       "Khim Tay",

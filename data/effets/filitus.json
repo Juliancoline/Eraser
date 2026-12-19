@@ -357,18 +357,25 @@
   },
   "filitus-sceau-de-garde": {
     "statut": "traduite",
-    "empreinte": "9a35d1d3",
+    "empreinte": "157860d8",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "donner_mot_cle",
+            "brique": "changer_archetype",
             "cible": {
               "qui": "choix",
               "objet": "pion_ou_empereur",
               "camp": "allie"
+            },
+            "archetype": "Colosse"
+          },
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "cible_precedente"
             },
             "mot_cle": "Blindé"
           },
@@ -378,16 +385,24 @@
               "qui": "cible_precedente"
             },
             "mot_cle": "Magnétique"
+          },
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "cible_precedente"
+            },
+            "pv": 2
           }
-        ]
+        ],
+        "note": "Équipement : « il devient X à la place de son archétype » est appliqué en premier (déplacement et portée du gabarit de X, archétype remplacé dans ses types), puis les autres effets de la carte s'y ajoutent."
       }
     ]
   },
   "filitus-vu-de-silence": {
     "statut": "traduite",
-    "empreinte": "b07baa76",
+    "empreinte": "d7ee76c3",
     "mots_cles": [],
-    "question": "Interprétation retenue : le sacrifice d'un de vos pions (pas un Empereur) est le prix du sort ; puis un pion ou Empereur au choix, allié ou adverse, gagne +3 PV (un gain, qui dépasse ses PV de départ, pas un soin). Est-ce bien cela ?",
+    "question": "Interprétation retenue : le sacrifice d'un de vos pions (pas un Empereur) est le prix du sort ; puis un pion ou Empereur au choix, allié ou adverse, gagne +2 ATK et +2 PV (un gain, qui dépasse ses PV de départ, pas un soin). Est-ce bien cela ?",
     "capacites": [
       {
         "declencheur": "jeu",
@@ -410,7 +425,8 @@
               "qui": "choix",
               "objet": "pion_ou_empereur"
             },
-            "pv": 3
+            "pv": 2,
+            "atk": 2
           }
         ]
       }
@@ -1084,54 +1100,67 @@
   },
   "filitus-couronne-d-airain": {
     "statut": "traduite",
-    "empreinte": "26b1505b",
+    "empreinte": "5b685dc3",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "modifier_stats",
+            "brique": "changer_archetype",
             "cible": {
               "qui": "choix",
               "objet": "empereur",
               "camp": "allie"
             },
+            "archetype": "Guerrier"
+          },
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "cible_precedente"
+            },
             "atk": 3,
-            "pv": 6,
+            "pv": 3,
             "deplacement": 1
           }
         ],
-        "note": "« Votre Empereur » : un de vos deux Empereurs, au choix (bluff possible), comme le Pacte de sang."
+        "note": "Équipement : « il devient X à la place de son archétype » est appliqué en premier (déplacement et portée du gabarit de X, archétype remplacé dans ses types), puis les autres effets de la carte s'y ajoutent."
       }
     ]
   },
   "filitus-perfection": {
     "statut": "traduite",
-    "empreinte": "a78eb00a",
+    "empreinte": "a9831659",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "multiplier_stats",
+            "brique": "changer_archetype",
             "cible": {
               "qui": "choix",
               "objet": "pion",
               "camp": "allie"
             },
+            "archetype": "Chevalier"
+          },
+          {
+            "brique": "multiplier_stats",
+            "cible": {
+              "qui": "cible_precedente"
+            },
             "facteur": 2
           }
-        ]
+        ],
+        "note": "Équipement : « il devient X à la place de son archétype » est appliqué en premier (déplacement et portée du gabarit de X, archétype remplacé dans ses types), puis les autres effets de la carte s'y ajoutent."
       }
-    ],
-    "question": "Pour un pion blessé, doubler les PV double-t-il les PV actuels et le maximum (interprétation retenue), ou seulement le maximum ?",
-    "reponse": "il double ses points de vie actuelle."
+    ]
   },
   "filitus-concile-des-trois": {
     "statut": "traduite",
-    "empreinte": "a9d48194",
+    "empreinte": "d8b00f53",
     "mots_cles": [],
     "capacites": [
       {
@@ -1145,6 +1174,15 @@
               "camp": "allie"
             },
             "valeur": "complet"
+          },
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion_ou_empereur",
+              "camp": "allie"
+            },
+            "pv": 3
           }
         ]
       }

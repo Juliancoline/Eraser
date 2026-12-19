@@ -4,7 +4,6 @@
 
 import { describe, expect, it } from 'vitest';
 import { appliquer, coutCarte, deplacementsPossibles } from '../../src/moteur/partie.ts';
-import { infliger } from '../../src/moteur/combat.ts';
 import { recalculer } from '../../src/moteur/derive.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Etat, IdJoueur, Phase, Pion } from '../../src/moteur/types.ts';
@@ -114,31 +113,6 @@ describe('Héra', () => {
     expect([pion(e, copie.uid)!.atk, pion(e, m.uid)!.atk]).toEqual([2, 2]);
   });
 
-  it('hera-pacte-de-sang : on choisit un de ses Empereurs et un Empereur adverse, qui subit ses dégâts ce tour', () => {
-    let e = positionVide('jeu');
-    e.joueurs[0].faveurs.hera = 8;
-    const vrai0 = poser(e, 'empereur', 0, 3, 0, 'vrai');
-    const faux0 = poser(e, 'empereur', 0, 4, 0, 'faux');
-    const vrai1 = poser(e, 'empereur', 1, 3, 7, 'vrai');
-    poser(e, 'empereur', 1, 4, 7, 'faux');
-    e = jouerCarte(e, 'hera-pacte-de-sang').etat;
-    // On peut bluffer : protéger le Faux-Empereur.
-    expect(e.decision?.options).toHaveLength(2);
-    e = choisir(e, option(e, { pion: faux0.uid }));
-    e = choisir(e, option(e, { pion: vrai1.uid }));
-    const s = structuredClone(e);
-    const ev = infliger(s, { victime: pion(s, faux0.uid)!, montant: 2, source: 'test', raison: 'effet' });
-    expect(ev).toMatchObject({ victime: vrai1.uid, redirige: faux0.uid });
-    expect([pion(s, faux0.uid)!.pv, pion(s, vrai1.uid)!.pv]).toEqual([5, 3]);
-    // L'autre Empereur n'est pas protégé.
-    infliger(s, { victime: pion(s, vrai0.uid)!, montant: 1, source: 'test', raison: 'effet' });
-    expect(pion(s, vrai0.uid)!.pv).toBe(4);
-    // Fin du tour : la protection s'arrête.
-    e = avancer(e, 'jeu', 1);
-    infliger(e, { victime: pion(e, faux0.uid)!, montant: 2, source: 'test', raison: 'effet' });
-    expect([pion(e, faux0.uid)!.pv, pion(e, vrai1.uid)!.pv]).toEqual([3, 5]);
-  });
-
   it('hera-amalgame-des-damnes (Huacoàlt) : Ancré ; ATK et PV égaux au nombre de pions des deux cimetières, fixés à son arrivée', () => {
     const e = positionVide('jeu');
     e.joueurs[0].cimetiere = [
@@ -226,23 +200,3 @@ describe('Filitus', () => {
   });
 });
 
-describe('Renanda', () => {
-  it('renanda-rouage-sacre (Rouage sacré) : seul le prochain sort est joué deux fois ; un pion joué entre-temps ne le consomme pas', () => {
-    let e = positionVide('jeu');
-    e.joueurs[0].faveurs.renanda = 9;
-    e.joueurs[0].dollars = 10;
-    const adverse = poser(e, TEMOIN, 1, 3, 2);
-    e = jouerCarte(e, 'renanda-rouage-sacre').etat;
-    const { etat, carte } = jouerCarte(e, 'universelles-mercenaire', { x: 2, y: 1 });
-    e = etat;
-    expect(e.pions.filter((p) => p.modele === 'universelles-mercenaire' && p.proprietaire === 0)).toHaveLength(1);
-    expect(pionDeCarte(e, carte)).toBeDefined();
-    // Jet de vapeur (repousse les pions adverses de 2 cases) joué deux fois : 4 cases.
-    e = jouerCarte(e, 'renanda-jet-de-vapeur').etat;
-    expect(pion(e, adverse.uid)).toMatchObject({ x: 3, y: 6 });
-    // Consommé : le sort suivant n'est joué qu'une fois.
-    pion(e, adverse.uid)!.y = 2;
-    e = jouerCarte(e, 'renanda-jet-de-vapeur').etat;
-    expect(pion(e, adverse.uid)).toMatchObject({ x: 3, y: 4 });
-  });
-});

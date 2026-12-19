@@ -1,9 +1,17 @@
 {
   "jeton-tombe": {
     "statut": "a_relire",
-    "empreinte": "7bc0d3d1",
+    "empreinte": "c6a62555",
     "mots_cles": [],
     "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "pose_libre"
+          }
+        ]
+      },
       {
         "declencheur": "debut_tour",
         "condition": {
@@ -28,7 +36,7 @@
         ]
       }
     ],
-    "question": "Interprétation retenue : au début du prochain tour de son propriétaire, la Tombe est éliminée, puis un pion Khim Tay tiré au hasard dans son cimetière est posé gratuitement sur la case de la Tombe (ses effets « à son arrivée » jouent). Sans pion Khim Tay au cimetière, la Tombe disparaît sans rien invoquer. La Tombe est un pion bâtiment : elle arrive sur une case libre des 4 premières rangées de son camp."
+    "question": "Interprétation retenue : la Tombe s'invoque sur n'importe quelle case libre du plateau (sauf si la carte qui l'invoque donne un lieu précis). Au début du prochain tour de son propriétaire, elle est éliminée, puis un pion Khim Tay tiré au hasard dans son cimetière est posé gratuitement sur sa case (ses effets « à son arrivée » jouent). Sans pion Khim Tay au cimetière, la Tombe disparaît sans rien invoquer."
   },
   "jeton-muraille": {
     "statut": "traduite",

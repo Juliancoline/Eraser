@@ -36,12 +36,12 @@
     "pv": 5,
     "deplacement": "3 H V D",
     "portee": "1 H V",
-    "effet": "Passif : Vol.\nPassif : vos pions Araignée ont Rapide.",
+    "effet": "Passif : Vol.\nPassif : vos pions Vermine ont Rapide.",
     "description_image": "Dirakäs, araignée titanesque, immense et terrifiante :.des araignées noires filent à toute allure sur la toile autour d'elle. Grotte immense, lueur argentée qui perle sur les fils. À ses pieds, de minuscules guerriers paraissent dérisoires. L'image est vu d'un point de vu d'humain ce qui la rend terrifiante. Son corps n'est pas cadré en entier tellement elle est grande.",
     "types": [
       "Empereur",
       "Titan",
-      "Araignée"
+      "Vermine"
     ],
     "archetype": null,
     "decks": [],

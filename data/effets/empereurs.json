@@ -24,7 +24,7 @@
   },
   "empereur-dirakas-reine-des-chuchotements-mere-des-araignees": {
     "statut": "traduite",
-    "empreinte": "d5c19e3f",
+    "empreinte": "8c0053ba",
     "mots_cles": [
       "Vol"
     ],
@@ -39,7 +39,7 @@
               "objet": "pion",
               "camp": "allie",
               "filtre": {
-                "type": "Araignée"
+                "type": "Vermine"
               }
             },
             "mot_cle": "Rapide"

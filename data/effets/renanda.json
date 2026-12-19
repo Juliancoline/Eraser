@@ -168,54 +168,52 @@
   },
   "renanda-chaine-d-ancre": {
     "statut": "traduite",
-    "empreinte": "2f06aed4",
-    "question": "Donner Ancré à un pion adverse le protège ensuite de vos propres repousser, attirer et échanger jusqu'à la fin de son prochain tour. Interprétation retenue : la carte peut viser n'importe quel pion, comme écrit ; est-ce voulu ?",
+    "empreinte": "ff902213",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "interdire",
+            "brique": "changer_archetype",
             "cible": {
               "qui": "choix",
-              "objet": "pion",
+              "objet": "pion_ou_empereur",
               "camp": "tous"
             },
-            "actions": [
-              "deplacer"
-            ],
-            "duree": "fin_de_son_prochain_tour"
+            "archetype": "Colosse"
           }
         ],
-        "note": "Réponse de Julian : le pion ne peut plus du tout se déplacer pendant son prochain tour."
+        "note": "Allié ou adverse (note de Julian du 19/12/2026)."
       }
-    ],
-    "reponse": "chaque l'effet de la carte : le pion ne peut plus du tout se déplacer pendant 1 tour."
+    ]
   },
   "renanda-poudre-noire": {
     "statut": "traduite",
-    "empreinte": "bb51ed0a",
+    "empreinte": "dd95a0ef",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "modifier_stats",
+            "brique": "changer_archetype",
             "cible": {
               "qui": "choix",
               "objet": "pion",
               "camp": "allie"
             },
-            "atk": 2
+            "archetype": "Archée"
           },
           {
-            "brique": "piocher",
-            "nombre": 1,
-            "deck": "choix"
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "cible_precedente"
+            },
+            "atk": 1
           }
-        ]
+        ],
+        "note": "Équipement : « il devient X à la place de son archétype » est appliqué en premier (déplacement et portée du gabarit de X, archétype remplacé dans ses types), puis les autres effets de la carte s'y ajoutent."
       }
     ]
   },
@@ -260,7 +258,7 @@
   },
   "renanda-telepherique": {
     "statut": "traduite",
-    "empreinte": "cb403e44",
+    "empreinte": "47d3a81e",
     "mots_cles": [],
     "capacites": [
       {
@@ -270,12 +268,12 @@
             "brique": "echanger_position",
             "a": {
               "qui": "choix",
-              "objet": "empereur",
+              "objet": "pion_ou_empereur",
               "camp": "allie"
             },
             "b": {
               "qui": "choix",
-              "objet": "empereur",
+              "objet": "pion_ou_empereur",
               "camp": "allie"
             }
           }
@@ -285,34 +283,30 @@
   },
   "renanda-harnais-volant": {
     "statut": "traduite",
-    "empreinte": "e779f586",
+    "empreinte": "2f8a2847",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "donner_mot_cle",
+            "brique": "changer_archetype",
             "cible": {
               "qui": "choix",
-              "objet": "pion",
+              "objet": "pion_ou_empereur",
               "camp": "allie"
             },
-            "mot_cle": "Vol"
+            "archetype": "Eclaireur"
           },
           {
-            "brique": "modifier_stats",
+            "brique": "donner_mot_cle",
             "cible": {
               "qui": "cible_precedente"
             },
-            "deplacement": 1
-          },
-          {
-            "brique": "piocher",
-            "nombre": 1,
-            "deck": "choix"
+            "mot_cle": "Vol"
           }
-        ]
+        ],
+        "note": "Équipement : « il devient X à la place de son archétype » est appliqué en premier (déplacement et portée du gabarit de X, archétype remplacé dans ses types), puis les autres effets de la carte s'y ajoutent."
       }
     ]
   },
@@ -509,7 +503,7 @@
   },
   "renanda-chantier-naval": {
     "statut": "traduite",
-    "empreinte": "07d69e73",
+    "empreinte": "8b2a4cd0",
     "mots_cles": [],
     "capacites": [
       {
@@ -526,17 +520,27 @@
         ]
       },
       {
-        "declencheur": "actif",
+        "declencheur": "aura",
         "effets": [
           {
             "brique": "donner_mot_cle",
             "cible": {
-              "qui": "choix",
-              "objet": "pion",
-              "camp": "allie"
+              "qui": "tous",
+              "objet": "pion_ou_empereur",
+              "camp": "allie",
+              "zone": "colonne_batiment"
             },
-            "mot_cle": "Vol",
-            "duree": "jusqu_a_votre_prochain_tour"
+            "mot_cle": "Vol"
+          },
+          {
+            "brique": "modifier_stats",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion_ou_empereur",
+              "camp": "allie",
+              "zone": "colonne_batiment"
+            },
+            "deplacement": 1
           }
         ]
       }
@@ -620,11 +624,21 @@
     "capacites": []
   },
   "renanda-cavalier-mutagene": {
-    "statut": "a_relire",
-    "empreinte": "e726b8e0",
-    "question": "Deux actifs sur un pion : interprétation retenue (choix par défaut annoncé) : un seul des deux par tour. Le texte ne dit pas où : la case infectée et la case du piège sont au choix, n'importe où sur le plateau, zones de déploiement comprises depuis le 13/12/2026 (le piège sur une case libre).",
+    "statut": "traduite",
+    "empreinte": "857643a2",
     "mots_cles": [],
     "capacites": [
+      {
+        "declencheur": "adverse_entre_case_infectee",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "pv": 1
+          }
+        ],
+        "note": "Chaque entrée d'un pion adverse (ou Empereur adverse) sur une case infectée, Corrompu compris : un gain de +1 PV, définitif."
+      },
       {
         "declencheur": "actif",
         "effets": [
@@ -634,16 +648,6 @@
               "qui": "choix",
               "objet": "case"
             }
-          }
-        ]
-      },
-      {
-        "declencheur": "actif",
-        "effets": [
-          {
-            "brique": "poser_piege",
-            "piege": "bombe",
-            "ou": "plateau"
           }
         ]
       }
@@ -795,7 +799,7 @@
   },
   "renanda-port-franc": {
     "statut": "traduite",
-    "empreinte": "abac1a6e",
+    "empreinte": "5d12488d",
     "mots_cles": [],
     "capacites": [
       {
@@ -823,6 +827,16 @@
               "zone": "colonne_batiment"
             },
             "mot_cle": "Hâte"
+          },
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "tous",
+              "objet": "pion",
+              "camp": "allie",
+              "zone": "colonne_batiment"
+            },
+            "mot_cle": "Double attaque"
           }
         ]
       }
@@ -1088,49 +1102,73 @@
     ]
   },
   "renanda-rouage-sacre": {
-    "statut": "effet_special",
-    "empreinte": "1effc1d9",
-    "question": "Que signifie « jouée deux fois » pour un pion ? Interprétation retenue : le pion est posé, puis une copie exacte est invoquée sur une autre case libre de la zone de déploiement (la copie n'est pas une carte et ne va pas au cimetière) ; un sort applique deux fois tout son effet, avec de nouveaux choix de cibles.",
+    "statut": "traduite",
+    "empreinte": "495a7f3f",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "special",
-            "gestionnaire": "renanda-rouage-sacre",
-            "resume": "Le prochain sort joué ce tour est joué deux fois (réponse de Julian : sorts seulement)."
+            "brique": "changer_archetype",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion_ou_empereur",
+              "camp": "allie"
+            },
+            "archetype": "Moine"
+          },
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "cible_precedente"
+            },
+            "mot_cle": "Hâte"
+          },
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "cible_precedente"
+            },
+            "mot_cle": "Vol"
           }
-        ]
+        ],
+        "note": "Équipement : « il devient X à la place de son archétype » est appliqué en premier (déplacement et portée du gabarit de X, archétype remplacé dans ses types), puis les autres effets de la carte s'y ajoutent."
       }
-    ],
-    "reponse": "effet uniquement pour les sorts."
+    ]
   },
   "renanda-bordee": {
     "statut": "traduite",
-    "empreinte": "97a4b1ca",
+    "empreinte": "662e3a86",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "jeu",
         "effets": [
           {
-            "brique": "modifier_stats",
+            "brique": "changer_archetype",
             "cible": {
-              "qui": "tous",
-              "objet": "pion",
-              "camp": "allie"
+              "qui": "choix",
+              "objet": "pion_ou_empereur",
+              "camp": "tous"
             },
-            "portee": 3,
-            "duree": "ce_tour"
+            "archetype": "Tireur d'élite"
+          },
+          {
+            "brique": "donner_mot_cle",
+            "cible": {
+              "qui": "cible_precedente"
+            },
+            "mot_cle": "Rayon X"
           }
-        ]
+        ],
+        "note": "Équipement : « il devient X à la place de son archétype » est appliqué en premier (déplacement et portée du gabarit de X, archétype remplacé dans ses types), puis les autres effets de la carte s'y ajoutent. « Un pion ou Empereur » : allié ou adverse."
       }
     ]
   },
   "renanda-grande-maree": {
     "statut": "traduite",
-    "empreinte": "262a19bc",
+    "empreinte": "acd1b1fc",
     "mots_cles": [],
     "capacites": [
       {
@@ -1153,7 +1191,7 @@
               "objet": "pion",
               "camp": "allie"
             },
-            "cases": 2,
+            "cases": 3,
             "degats_poussee": true
           }
         ]
