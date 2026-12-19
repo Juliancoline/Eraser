@@ -7,7 +7,20 @@
  * La couture à 18° (skewX(-18.3deg), pente 0,3307) donne l'angle des plaques, des panneaux et des fils d'or.
  * Animations : transform et opacity seulement ; coupées par prefers-reduced-motion et par l'option « Animations »
  * (classe sans-animations de <html>).
+ * Toute la fenêtre (demande d'Eliot du 19/12/2026) : la scène reste entière, en 16:9, et ses fonds débordent dans les
+ * bandes qui restent autour d'elle, --bx à gauche et à droite, --by en haut et en bas (0 dans une fenêtre en 16:9) ;
+ * les textes et les boutons restent dans la scène. Pente des lignes inclinées : 0,3307 (couture) ou 0,3311 (portes).
  */
+@property --bx {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --by {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
 .zm {
   background: #0d0b0a;
   position: absolute;
@@ -18,8 +31,10 @@
 .zm-scene {
   aspect-ratio: 16/9;
   color: #eee7da;
-  /* Toujours entière (consigne d'Eliot) : en 16:10, des bandes d'encre en haut et en bas plutôt que des bords coupés. */
+  /* Toujours entière (consigne d'Eliot) ; ses fonds débordent dans les bandes (--bx, --by, comptées sur .zm). */
   width: min(100cqw, 177.78cqh);
+  --bx: max(0px, (100cqw - 177.78cqh) / 2);
+  --by: max(0px, (100cqh - 56.25cqw) / 2);
   font-family: var(--police-texte);
   -webkit-font-smoothing: antialiased;
   --p: calc(100cqw / 1600);
@@ -37,39 +52,47 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  overflow: hidden;
+  overflow: visible;
   transform: translate(-50%, -50%);
   container-type: inline-size;
 }
+/* --lm : largeur de la moitié dans la scène (992 sur 1600) ; elle déborde de --bx sur son côté et de --by en haut et
+   en bas. L'image (3:2) reste centrée sur la moitié de la scène, comme sans bande. */
 .zm-moitie {
+  --lm: 992;
   background-color: #1a1512;
-  background-position: 50% 25%;
+  background-position: min(0px, calc(var(--bx) + (var(--lm) / 2 - 675) * var(--p) - 1.5 * var(--by))) 25%;
   background-size: cover;
-  width: 62%;
+  width: calc(var(--lm) * var(--p) + var(--bx) + 0.3307 * var(--by));
   position: absolute;
-  top: 0;
-  bottom: 0;
+  top: calc(-1 * var(--by));
+  bottom: calc(-1 * var(--by));
 }
 .zm-vrai {
-  clip-path: polygon(0 0, 100% 0, 70% 100%, 0 100%);
-  left: 0;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 297.6 * var(--p) - 0.6614 * var(--by)) 100%, 0 100%);
+  left: calc(-1 * var(--bx));
 }
 .zm-reflet {
-  clip-path: polygon(0 0, 61.3% 0, 91.3% 100%, 0 100%);
+  clip-path: polygon(
+    0 0,
+    calc(608.1 * var(--p) + var(--bx) - 0.3307 * var(--by)) 0,
+    calc(905.7 * var(--p) + var(--bx) + 0.3307 * var(--by)) 100%,
+    0 100%
+  );
   filter: grayscale(0.85) brightness(0.55) contrast(1.1);
-  right: 0;
+  right: calc(-1 * var(--bx));
   transform: scaleX(-1);
 }
 .zm-voile {
   background: linear-gradient(
     90deg,
-    #0d0b0a73,
-    #0d0b0a00 35% 45%,
-    #0d0b0a80 75%,
-    #0d0b0acc
+    #0d0b0a73 var(--bx),
+    #0d0b0a00 calc(var(--bx) + 560 * var(--p)) calc(var(--bx) + 720 * var(--p)),
+    #0d0b0a80 calc(var(--bx) + 1200 * var(--p)),
+    #0d0b0acc calc(var(--bx) + 1600 * var(--p))
   );
   position: absolute;
-  inset: 0;
+  inset: calc(-1 * var(--by)) calc(-1 * var(--bx));
 }
 .zm-couture {
   pointer-events: none;
@@ -77,6 +100,7 @@
   height: 100%;
   position: absolute;
   inset: 0;
+  overflow: visible;
 }
 .zm-titre {
   left: calc(84 * var(--p));
@@ -355,7 +379,7 @@
 }
 .zm-hors {
   position: absolute;
-  inset: 0;
+  inset: calc(-1 * var(--by)) calc(-1 * var(--bx));
   background: #0d0b0a59;
   border: 0;
   padding: 0;
@@ -364,8 +388,13 @@
 }
 .zm-tiroir {
   position: absolute;
-  inset: 0;
-  clip-path: polygon(62% 0, 100% 0, 100% 100%, 43.375% 100%);
+  inset: calc(-1 * var(--by)) calc(-1 * var(--bx));
+  clip-path: polygon(
+    calc(var(--bx) + 992 * var(--p) + 0.3307 * var(--by)) 0,
+    100% 0,
+    100% 100%,
+    calc(var(--bx) + 694 * var(--p) - 0.3307 * var(--by)) 100%
+  );
   background-color: #141311f7;
   background-image: repeating-linear-gradient(
     135deg,
@@ -377,9 +406,15 @@
 }
 @keyframes zm-tiroir {
   from {
-    transform: translateX(18%);
+    transform: translateX(calc(288 * var(--p)));
     opacity: 0;
   }
+}
+/* Le tiroir déborde de la scène : son contenu y est replacé. */
+.zm-tiroir-contenu,
+.zm-fermer,
+.zm-tiroir-pied {
+  margin: var(--by) var(--bx);
 }
 .zm-tiroir-contenu {
   position: absolute;
@@ -1915,7 +1950,7 @@
 }
 @keyframes zm-tiroir-ferme {
   to {
-    transform: translateX(18%);
+    transform: translateX(calc(288 * var(--p)));
     opacity: 0;
   }
 }
@@ -3201,8 +3236,8 @@
 }
 .zj-sep {
   position: absolute;
-  top: calc(-20 * var(--p));
-  height: calc(940 * var(--p));
+  top: calc(-20 * var(--p) - var(--by));
+  height: calc(940 * var(--p) + 2 * var(--by));
   width: calc(3 * var(--p));
   margin-left: calc(-1.5 * var(--p));
   transform: skewX(-18.3deg);
@@ -3279,13 +3314,9 @@
   opacity: 1;
 }
 .zm-jouer .zm-vrai {
-  width: calc((var(--b1) + 149) * var(--p));
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    calc(100% - calc(298 * var(--p))) 100%,
-    0 100%
-  );
+  --lm: calc(var(--b1) + 149);
+  width: calc((var(--b1) + 149) * var(--p) + var(--bx) + 0.3311 * var(--by));
+  clip-path: polygon(0 0, 100% 0, calc(100% - 298 * var(--p) - 0.6622 * var(--by)) 100%, 0 100%);
 }
 .zj-pret .zm-scene:has(.zj-p2:hover, .zj-p3:hover, .zj-p4:hover) .zm-vrai {
   filter: grayscale(0.9) brightness(0.35);
@@ -3296,8 +3327,8 @@
 }
 .zj-porte {
   position: absolute;
-  top: 0;
-  height: 100%;
+  top: calc(-1 * var(--by));
+  height: calc(100% + 2 * var(--by));
   overflow: hidden;
 }
 .zj-porte::after {
@@ -3308,39 +3339,38 @@
   pointer-events: none;
 }
 .zj-p1 {
-  left: 0;
-  width: calc((var(--b1) + 149) * var(--p));
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    calc(100% - calc(298 * var(--p))) 100%,
-    0 100%
-  );
+  left: calc(-1 * var(--bx));
+  width: calc((var(--b1) + 149) * var(--p) + var(--bx) + 0.3311 * var(--by));
+  clip-path: polygon(0 0, 100% 0, calc(100% - 298 * var(--p) - 0.6622 * var(--by)) 100%, 0 100%);
 }
 .zj-p2 {
-  left: calc((var(--b1) - 149) * var(--p));
-  width: calc((var(--b2) - var(--b1) + 298) * var(--p));
+  left: calc((var(--b1) - 149) * var(--p) - 0.3311 * var(--by));
+  width: calc((var(--b2) - var(--b1) + 298) * var(--p) + 0.6622 * var(--by));
   clip-path: polygon(
-    calc(298 * var(--p)) 0,
+    calc(298 * var(--p) + 0.6622 * var(--by)) 0,
     100% 0,
-    calc(100% - calc(298 * var(--p))) 100%,
+    calc(100% - 298 * var(--p) - 0.6622 * var(--by)) 100%,
     0 100%
   );
 }
 .zj-p3 {
-  left: calc((var(--b2) - 149) * var(--p));
-  width: calc((var(--b3) - var(--b2) + 298) * var(--p));
+  left: calc((var(--b2) - 149) * var(--p) - 0.3311 * var(--by));
+  width: calc((var(--b3) - var(--b2) + 298) * var(--p) + 0.6622 * var(--by));
   clip-path: polygon(
-    calc(298 * var(--p)) 0,
+    calc(298 * var(--p) + 0.6622 * var(--by)) 0,
     100% 0,
-    calc(100% - calc(298 * var(--p))) 100%,
+    calc(100% - 298 * var(--p) - 0.6622 * var(--by)) 100%,
     0 100%
   );
 }
 .zj-p4 {
-  left: calc((var(--b3) - 149) * var(--p));
-  right: 0;
-  clip-path: polygon(calc(298 * var(--p)) 0, 100% 0, 100% 100%, 0 100%);
+  left: calc((var(--b3) - 149) * var(--p) - 0.3311 * var(--by));
+  right: calc(-1 * var(--bx));
+  clip-path: polygon(calc(298 * var(--p) + 0.6622 * var(--by)) 0, 100% 0, 100% 100%, 0 100%);
+}
+/* L'image de la porte IV reste centrée sur sa part de la scène. */
+.zj-p4 .zj-im {
+  background-position: min(0px, calc((1749 - var(--b3)) / 2 * var(--p) - 675 * var(--p) - 1.1689 * var(--by))) 25%;
 }
 .zj-im {
   position: absolute;
@@ -3389,7 +3419,7 @@
 }
 .zj-ct {
   position: absolute;
-  bottom: calc(64 * var(--p));
+  bottom: calc(64 * var(--p) + var(--by));
   z-index: 2;
   animation: zj-fondu 0.4s 0.6s backwards;
 }
@@ -3400,13 +3430,13 @@
   animation: zj-efface 0.2s forwards;
 }
 .zj-p1 .zj-ct {
-  left: calc(92 * var(--p));
+  left: calc(92 * var(--p) + var(--bx));
   width: calc((var(--b1) - 217) * var(--p));
 }
 .zj-p2 .zj-ct,
 .zj-p3 .zj-ct,
 .zj-p4 .zj-ct {
-  left: calc(139 * var(--p));
+  left: calc(139 * var(--p) + 0.3311 * var(--by));
 }
 .zj-p2 .zj-ct {
   width: calc((var(--b2) - var(--b1) - 125) * var(--p));
@@ -3548,10 +3578,10 @@
 }
 .zj-haut {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: calc(130 * var(--p));
+  left: calc(-1 * var(--bx));
+  right: calc(-1 * var(--bx));
+  top: calc(-1 * var(--by));
+  height: calc(130 * var(--p) + var(--by));
   background: linear-gradient(rgba(13, 11, 10, 0.8), transparent);
   z-index: 3;
   pointer-events: none;
@@ -3612,11 +3642,11 @@
   opacity: 1;
 }
 .zm-regles .zm-reflet {
-  width: calc((992 - (var(--r) - 843) * 1.3116) * var(--p));
+  --lm: calc(992 - (var(--r) - 843) * 1.3116);
   clip-path: polygon(
     0 0,
-    calc((1451 - var(--r)) * var(--p)) 0,
-    calc((1749 - var(--r)) * var(--p)) 100%,
+    calc((1451 - var(--r)) * var(--p) + var(--bx) - 0.3311 * var(--by)) 0,
+    calc((1749 - var(--r)) * var(--p) + var(--bx) + 0.3311 * var(--by)) 100%,
     0 100%
   );
 }
@@ -3828,35 +3858,55 @@
 .zb-d {
   position: absolute;
   inset: 0;
+  isolation: isolate;
+}
+/* Chaque panneau est coupé le long de la couture, prolongée jusqu'aux bords de la fenêtre ; son fond (::before)
+   déborde de la scène, son contenu y reste. */
+.zb-g::before,
+.zb-d::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--by)) calc(-1 * var(--bx));
+  z-index: -1;
+  pointer-events: none;
 }
 .zb-g {
   clip-path: polygon(
-    0 0,
-    calc(992 * var(--p)) 0,
-    calc(694 * var(--p)) 100%,
-    0 100%
+    calc(-1 * var(--bx)) calc(-1 * var(--by)),
+    calc(992 * var(--p) + 0.3311 * var(--by)) calc(-1 * var(--by)),
+    calc(694 * var(--p) - 0.3311 * var(--by)) calc(100% + var(--by)),
+    calc(-1 * var(--bx)) calc(100% + var(--by))
   );
-  background: radial-gradient(ellipse at 35% 45%, #3a2c1b, #120f0c 70%);
   animation: zb-g 0.8s cubic-bezier(0.72, 0, 0.22, 1) backwards;
+}
+.zb-g::before {
+  /* La même ellipse que « ellipse at 35% 45% » sur la scène seule (1245 × 900), prolongée au-delà. */
+  background: radial-gradient(
+    calc(1245 * var(--p)) calc(900 * var(--p)) at calc(var(--bx) + 560 * var(--p)) calc(var(--by) + 405 * var(--p)),
+    #3a2c1b,
+    #120f0c 70%
+  );
 }
 .zb-d {
   clip-path: polygon(
-    calc(992 * var(--p)) 0,
-    100% 0,
-    100% 100%,
-    calc(694 * var(--p)) 100%
+    calc(992 * var(--p) + 0.3311 * var(--by)) calc(-1 * var(--by)),
+    calc(100% + var(--bx)) calc(-1 * var(--by)),
+    calc(100% + var(--bx)) calc(100% + var(--by)),
+    calc(694 * var(--p) - 0.3311 * var(--by)) calc(100% + var(--by))
   );
-  background: #0f0e0c;
   animation: zb-d 0.8s cubic-bezier(0.72, 0, 0.22, 1) backwards;
+}
+.zb-d::before {
+  background: #0f0e0c;
 }
 @keyframes zb-g {
   from {
-    translate: calc(-1000 * var(--p)) 0;
+    translate: calc(-1000 * var(--p) - var(--bx) - 0.3311 * var(--by)) 0;
   }
 }
 @keyframes zb-d {
   from {
-    translate: calc(920 * var(--p)) 0;
+    translate: calc(920 * var(--p) + var(--bx) + 0.3311 * var(--by)) 0;
   }
 }
 .zm-ferme .zb-g {
@@ -3867,12 +3917,12 @@
 }
 @keyframes zb-g-s {
   to {
-    translate: calc(-1000 * var(--p)) 0;
+    translate: calc(-1000 * var(--p) - var(--bx) - 0.3311 * var(--by)) 0;
   }
 }
 @keyframes zb-d-s {
   to {
-    translate: calc(920 * var(--p)) 0;
+    translate: calc(920 * var(--p) + var(--bx) + 0.3311 * var(--by)) 0;
   }
 }
 .zb-titre {
@@ -4184,7 +4234,6 @@
   position: absolute;
   inset: 0;
   z-index: 5;
-  background: #141311;
   text-transform: none;
   letter-spacing: 0;
   font-family: var(--police-texte);
@@ -4206,17 +4255,26 @@
     opacity: 0;
   }
 }
+/* La fiche couvre toute la fenêtre ; son contenu reste dans la scène. */
+.zc::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--by)) calc(-1 * var(--bx));
+  z-index: -1;
+  background: #141311;
+  pointer-events: none;
+}
 .zc-fond {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: calc(820 * var(--p));
-  height: 100%;
+  left: calc(-1 * var(--bx));
+  top: calc(-1 * var(--by));
+  width: calc(820 * var(--p) + var(--bx));
+  height: calc(100% + 2 * var(--by));
   background-size: cover;
-  background-position: center 25%;
+  background-position: min(0px, calc(var(--bx) + (410 - 675) * var(--p) - 1.5 * var(--by))) 25%;
   filter: grayscale(0.85) brightness(0.3);
-  -webkit-mask-image: linear-gradient(90deg, #000 35%, transparent);
-  mask-image: linear-gradient(90deg, #000 35%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--bx) + 287 * var(--p)), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(var(--bx) + 287 * var(--p)), transparent);
 }
 .zc-titre {
   position: absolute;
@@ -4482,6 +4540,7 @@
   opacity: 0 !important;
   transition: none !important;
 }
+.zm-table,
 .zm-table .zm-scene {
   background: #141311;
 }
@@ -4497,8 +4556,8 @@
 }
 .zx-pan {
   position: absolute;
-  top: 0;
-  height: 100%;
+  top: calc(-1 * var(--by));
+  height: calc(100% + 2 * var(--by));
   left: calc(540 * var(--p));
   width: calc(520 * var(--p));
   transform: skewX(-18.3deg);
@@ -4624,7 +4683,7 @@
   position: absolute;
   left: calc(60 * var(--p));
   top: calc(186 * var(--p));
-  bottom: 0;
+  bottom: calc(-1 * var(--by));
   width: calc(760 * var(--p));
   overflow-y: auto;
   scrollbar-width: none;
@@ -5294,7 +5353,7 @@
 }
 .zx-anim {
   position: absolute;
-  inset: 0;
+  inset: calc(-1 * var(--by)) calc(-1 * var(--bx));
   z-index: 6;
   pointer-events: none;
   overflow: hidden;
@@ -5325,6 +5384,7 @@
   position: absolute;
   top: 0;
   height: 100%;
+  margin-left: var(--bx);
   will-change: transform;
 }
 .zx-ai {
@@ -5342,6 +5402,7 @@
 .zx-ag {
   left: 0;
   width: 100%;
+  margin-left: 0;
   background: linear-gradient(transparent 50%, rgba(13, 11, 10, 0.92) 90%);
   animation: zj-fondu 0.7s cubic-bezier(0.65, 0, 0.25, 1) backwards;
 }

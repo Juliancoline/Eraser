@@ -84,7 +84,7 @@ export function sceneMenu(o: { empereur: string | null; sous: SousEcran; contenu
   const classes = `zm${options ? ' zm-options' : ''}${ecranOuvert ? ` zm-ecran zm-${ecranOuvert}${ecranOuvert === 'jouer' && jouerPret ? ' zj-pret' : ''}${ecranOuvert === 'jouer' && jouerRevient ? ' zj-revient' : ''}${estTable(ecranOuvert) ? ' zm-table' : ''}` : ''}`;
   return `<div class="${classes}"${ecranOuvert === 'jouer' && jouerRevient ? ` data-zxp="${jouerRevient}"` : ''} aria-hidden="false"><div class="zm-scene">
     <div class="zm-moitie zm-vrai"${fond}></div><div class="zm-moitie zm-reflet"${fond}></div><div class="zm-voile"></div>${o.contenu ?? ''}
-    <svg class="zm-couture" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="zm-or" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E2A4"/><stop offset=".5" stop-color="#A9802F"/><stop offset="1" stop-color="#F4DA98"/></linearGradient></defs><line x1="992" y1="0" x2="694" y2="900" stroke="url(#zm-or)" stroke-width="4"/></svg>
+    <svg class="zm-couture" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="zm-or" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="900"><stop offset="0" stop-color="#F7E2A4"/><stop offset=".5" stop-color="#A9802F"/><stop offset="1" stop-color="#F4DA98"/></linearGradient></defs><line x1="1290" y1="-900" x2="396" y2="1800" stroke="url(#zm-or)" stroke-width="4"/></svg>
     <header class="zm-titre"><h1>ERASER</h1><p class="zm-sous">Game Card</p></header>
     <nav class="zm-menu" aria-label="Menu principal">
       ${plaques.map(([libelle, action, vers, extra], i) => `<button type="button" class="zm-plaque${(options ? i === 4 : i === 0) ? ' on' : ''}" data-action="${action}"${vers ? ` data-ecran="${options && i === 4 ? 'menu' : vers}"` : ''} style="--i:${i}"><span>${libelle}</span>${extra}</button>`).join('')}
@@ -223,12 +223,11 @@ export function cadreTable(o: { porte: 1 | 2 | 3 | 4; empereurMenu: string | nul
 function fendre(menu: HTMLElement, ouvre: boolean): HTMLElement {
   const o = document.createElement('div');
   o.className = 'zm-ouverture';
-  const moitie = (clip: string, cote: 'g' | 'd') => {
+  const moitie = (cote: 'g' | 'd') => {
     const d = document.createElement('div');
     d.className = `zm-moitie-ouv ${cote}`;
     const n = document.createElement('div');
     n.className = 'zm-clip';
-    n.style.clipPath = clip;
     const x = menu.cloneNode(true) as HTMLElement;
     x.removeAttribute('id');
     if (cote === 'd') x.querySelectorAll('.zm-couture').forEach((e) => e.remove());
@@ -237,11 +236,21 @@ function fendre(menu: HTMLElement, ouvre: boolean): HTMLElement {
     o.append(d);
     return d;
   };
-  const g = moitie('polygon(0 0,calc(62% + 4px) 0,calc(43.375% + 4px) 100%,0 100%)', 'g');
-  const d = moitie('polygon(62% 0,100% 0,100% 100%,43.375% 100%)', 'd');
+  const g = moitie('g');
+  const d = moitie('d');
   document.body.append(o);
-  const a = [{ transform: 'none' }, { transform: 'translateX(-66vw)' }];
-  const b = [{ transform: 'none' }, { transform: 'translateX(60vw)' }];
+  // La couture, lue sur la scène copiée, qui peut laisser des bandes autour d'elle : de (992, 0) à (694, 900) sur
+  // 1600 × 900, prolongée jusqu'au haut et au bas de la fenêtre.
+  const l = o.clientWidth, h = o.clientHeight;
+  const r = g.querySelector('.zm-scene')?.getBoundingClientRect();
+  const k = r ? r.width / 1600 : l / 1600;
+  const xa = (r?.left ?? 0) + 992 * k, ya = r?.top ?? 0, pente = 298 / 900;
+  const x0 = xa + pente * ya, x1 = xa - pente * (h - ya);
+  (g.firstElementChild as HTMLElement).style.clipPath = `polygon(0 0,${x0 + 4}px 0,${x1 + 4}px 100%,0 100%)`;
+  (d.firstElementChild as HTMLElement).style.clipPath = `polygon(${x0}px 0,100% 0,100% 100%,${x1}px 100%)`;
+  // Chaque moitié sort entièrement de la fenêtre (au moins les 66 % et 60 % de la largeur d'origine).
+  const a = [{ transform: 'none' }, { transform: `translateX(${-Math.max(0.66 * l, x0 + 12)}px)` }];
+  const b = [{ transform: 'none' }, { transform: `translateX(${Math.max(0.6 * l, l - x1 + 12)}px)` }];
   if (!ouvre) { a.reverse(); b.reverse(); }
   const temps: KeyframeAnimationOptions = { duration: 820, delay: ouvre ? 140 : 0, easing: 'cubic-bezier(.72,0,.22,1)', fill: 'both' };
   g.animate(a, temps);
