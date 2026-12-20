@@ -17,7 +17,7 @@ import { jetonPion } from '../../src/interface/jetons.ts';
 import { illustrationDe } from '../../src/interface/illustrations.ts';
 import { gesteAttaque } from '../../src/interface/animations.ts';
 import { ARCHETYPES_ATTAQUE, arreter, CARTES, GESTES, lirePion, NOMS_RARETES, PLACES, RARETES, scene, type Niveau } from './attaques.ts';
-import { reglerBruitages } from './bruitages.ts';
+import { prechargerBruitages, reglerBruitages } from './bruitages.ts';
 
 const echapper = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -199,6 +199,8 @@ const caseBruitages = panneau.querySelector<HTMLInputElement>('[data-maquette="b
 const curseurVolume = panneau.querySelector<HTMLInputElement>('[data-maquette="volume"]')!;
 caseBruitages.addEventListener('change', () => reglerBruitages({ actif: caseBruitages.checked }));
 curseurVolume.addEventListener('input', () => reglerBruitages({ volume: Number(curseurVolume.value) }));
+// Les sons enregistrés se chargent dès l'ouverture, pour que la première attaque ne soit pas muette.
+void prechargerBruitages();
 
 /** Les corps 3D des jetons suivent la table : on leur signale les jetons ajoutés ou retirés hors du rendu. */
 function releverCorps(): void {
