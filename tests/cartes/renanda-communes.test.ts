@@ -51,7 +51,7 @@ describe('Renanda : cartes communes', () => {
   it('renanda-chevalier (Pirate de la Baie) : Rapide ; après avoir attaqué, repousse sa cible d\'une case (pas un pion Ancré adverse)', () => {
     let e = positionVide('combat');
     const chevalier = poser(e, 'renanda-chevalier', 0, 3, 1);
-    expect(chevalier).toMatchObject({ atk: 2, pv: 4, motsCles: ['Rapide'] });
+    expect(chevalier).toMatchObject({ atk: 2, pv: 4, motsCles: ['Rapide', 'Conquérant'] });
     const cible = poser(e, TEMOIN, 1, 3, 4);
     fixerStats(e, cible, { pv: 5 });
     // Rapide : son déplacement ne compte pas dans la limite du tour.
@@ -83,7 +83,7 @@ describe('Renanda : cartes communes', () => {
 
   it('renanda-guerrier (Roublard) : à sa mort, son propriétaire pose un piège Bombe sur la case de son choix', () => {
     let e = positionVide('combat');
-    const attaquant = poser(e, 'renanda-chevalier', 0, 3, 3);
+    const attaquant = poser(e, TEMOIN, 0, 3, 3);
     fixerStats(e, attaquant, { atk: 5 });
     const guerrier = poser(e, 'renanda-guerrier', 1, 3, 4);
     expect(guerrier).toMatchObject({ atk: 4, pv: 3 });
@@ -107,7 +107,7 @@ describe('Renanda : cartes communes', () => {
   it('renanda-archer (Arquebusier de la Baie) : portée 2 à 4 H V ; Double attaque ; peut se déplacer d\'une case après avoir attaqué, sans compter dans les 3 déplacements', () => {
     let e = positionVide('combat');
     const archer = poser(e, 'renanda-archer', 0, 3, 2);
-    expect(archer).toMatchObject({ atk: 2, pv: 1, motsCles: ['Double attaque'] });
+    expect(archer).toMatchObject({ atk: 2, pv: 2, motsCles: ['Double attaque'] });
     const cible = poser(e, TEMOIN, 1, 3, 6);
     fixerStats(e, cible, { pv: 10 });
     const autres = [0, 1, 2].map((x) => poser(e, TEMOIN, 0, x, 0));
@@ -191,7 +191,7 @@ describe('Renanda : cartes communes', () => {
   it('renanda-bombe-vivante (Bombe vivante) : actif, se sacrifie ; à sa mort, 2 dégâts sur les 8 cases autour, Empereurs compris', () => {
     let e = positionVide('actifs');
     const bombe = poser(e, 'renanda-bombe-vivante', 0, 3, 3);
-    expect(bombe).toMatchObject({ atk: 1, pv: 1 });
+    expect(bombe).toMatchObject({ atk: 0, pv: 2 });
     const diag = poser(e, TEMOIN, 1, 4, 4);
     const allie = poser(e, TEMOIN, 0, 3, 2);
     const loin = poser(e, TEMOIN, 1, 3, 5);

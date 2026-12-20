@@ -29,7 +29,7 @@ describe('Quatrième report du 16/12/2026', () => {
   });
 
   it('filitus-soeur-des-feuilles (Sœur des feuilles) : Filitus, Rare, 5 faveurs Filitus, 2/1, portée 4-6 H V D, Rayon X ; +1 dégât par pion ou Empereur allié traversé', () => {
-    expect(modele('filitus-soeur-des-feuilles')).toMatchObject({ deck: 'filitus', rarete: 'Rare', coutFaveurs: { filitus: 5 }, atk: 2, pv: 1 });
+    expect(modele('filitus-soeur-des-feuilles')).toMatchObject({ deck: 'filitus', rarete: 'Rare', coutFaveurs: { filitus: 5 }, atk: 2, pv: 2 });
     const e = positionVide('combat');
     const s = poser(e, 'filitus-soeur-des-feuilles', 0, 3, 1);
     expect(s.motsCles).toEqual(['Rayon X']);
@@ -81,7 +81,7 @@ describe('Quatrième report du 16/12/2026', () => {
   });
 
   it('universelles-fleche-des-hommes (Flèche des Hommes) : 4 PO, 2/1, Archée ; vos pions Archée ont +1 portée, lui compris', () => {
-    expect(modele('universelles-fleche-des-hommes')).toMatchObject({ deck: 'universelles', coutDollars: 4, atk: 2, pv: 1 });
+    expect(modele('universelles-fleche-des-hommes')).toMatchObject({ deck: 'universelles', coutDollars: 4, atk: 2, pv: 2 });
     const e = positionVide('combat');
     const archer = poser(e, 'universelles-archer', 0, 1, 1);
     const portee = archer.portee.cases;

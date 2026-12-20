@@ -84,7 +84,8 @@
       "prompt": "0bc289cf05",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-20T11:18:58.131Z"
+      "le": "2026-12-20T11:18:58.131Z",
+      "avis": "moyenne"
     },
     "empereur-naas-gardienne-de-la-lune": {
       "fichier": "empereur-naas-gardienne-de-la-lune.webp",
@@ -92,7 +93,8 @@
       "prompt": "fc246175a4",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-20T11:18:57.762Z"
+      "le": "2026-12-20T11:18:57.762Z",
+      "avis": "moyenne"
     },
     "empereur-rakrygma-le-pouvoir-et-l-impuissance": {
       "fichier": "empereur-rakrygma-le-pouvoir-et-l-impuissance.webp",
@@ -705,7 +707,8 @@
       "prompt": "1992c44742",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-20T11:15:47.744Z"
+      "le": "2026-12-20T11:15:47.744Z",
+      "avis": "belle"
     },
     "hera-amalgame-des-damnes": {
       "fichier": "hera-amalgame-des-damnes.webp",
@@ -1182,7 +1185,8 @@
       "prompt": "30231051ce",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-20T14:51:43.002Z"
+      "le": "2026-12-20T14:51:43.002Z",
+      "avis": "moyenne"
     },
     "hera-saignee": {
       "fichier": "hera-saignee.webp",
@@ -1264,7 +1268,8 @@
       "prompt": "9d4ff44f6f",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-20T14:51:43.103Z"
+      "le": "2026-12-20T14:51:43.103Z",
+      "avis": "belle"
     },
     "jeton-araignee": {
       "fichier": "jeton-araignee.webp",
@@ -1346,7 +1351,8 @@
       "prompt": "4df2042eb5",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-20T11:15:47.876Z"
+      "le": "2026-12-20T11:15:47.876Z",
+      "avis": "belle"
     },
     "jeton-tombe": {
       "fichier": "jeton-tombe.webp",

@@ -71,7 +71,7 @@
     },
     "cout_faveurs_texte": "1",
     "atk": 2,
-    "pv": 1,
+    "pv": 2,
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Passif : Explosif.\nPassif : ses attaques blessent aussi vos pions et Empereurs.",
@@ -191,7 +191,7 @@
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : chaque fois que ce pion entre sur une case infectée, il gagne +1 ATK et +1 PV.",
+    "effet": "Passif : Conquérant.\nPassif : chaque fois que ce pion entre sur une case infectée, il gagne +1 ATK et +1 PV.",
     "description_image": "Une masse de chair gonflée et de boue, vaguement humaine, avance en titubant dans un marécage aux flaques rouges. À chaque pas dans la fange infectée, son corps enfle, se raffermit et se couvre de nouvelles pustules. Lueur ocre qui monte des flaques et luit sur sa peau humide.",
     "types": [
       "Aberration",
@@ -218,7 +218,7 @@
     },
     "cout_faveurs_texte": "3",
     "atk": 3,
-    "pv": 1,
+    "pv": 2,
     "deplacement": "L",
     "portee": "L",
     "effet": "Passif : peut être déployé sur n'importe quelle case infectée.\nPassif : Riposte.",
@@ -991,15 +991,15 @@
     "cout_faveurs_texte": "5",
     "atk": 6,
     "pv": 6,
-    "deplacement": "2 H V",
-    "portee": "1 H V",
-    "effet": "Passif : à son arrivée, sacrifiez votre Faux-Empereur pour que ce pion gagne +6 ATK et +6 PV.",
+    "deplacement": "1 H V D",
+    "portee": "1 H V D",
+    "effet": "Passif : Conquérant.\nPassif : à son arrivée, sacrifiez votre Faux-Empereur pour que ce pion gagne +6 ATK, +6 PV et +2 déplacement.",
     "description_image": "Zajaex'Us avance dans une brume rougeoyante. Il est vêtu d'un long manteau à capuche couleur de rouille, sous lequel on devine un torse pâle et musclé. Son visage reste noyé d'ombre. D'une main, il tient levée une fœtus blafarde suspendue à des boyaux, tandis que des rubans rouges flottent autour de lui comme des filaments de sang.",
     "types": [
       "Demi-dieu",
-      "Guerrier"
+      "Colosse"
     ],
-    "archetype": "Guerrier",
+    "archetype": "Colosse",
     "decks": [
       "Héra"
     ],
@@ -1294,7 +1294,7 @@
     ],
     "exemplaires": 1,
     "statut": "Nouveau",
-    "note": "Ancienne Invention finale (3 → 2 dégâts)."
+    "note": "Les dégats sur l'empereur ne se font qu'à partir du deuxième tour comme pour les pions (applique cette règle partout)"
   },
   {
     "id": "khim-tay-za-lelelele",
@@ -1365,8 +1365,8 @@
       "renanda": 1
     },
     "cout_faveurs_texte": "1 Héra + 1 Ren",
-    "atk": 2,
-    "pv": 1,
+    "atk": 3,
+    "pv": 2,
     "deplacement": "3-3 H V",
     "portee": "1 H V D",
     "effet": "Passif : Double attaque, Hâte.",
@@ -1425,8 +1425,8 @@
       "khim_tay": 2
     },
     "cout_faveurs_texte": "",
-    "atk": 3,
-    "pv": 1,
+    "atk": 4,
+    "pv": 2,
     "deplacement": "1 H V",
     "portee": "2-4 H V",
     "effet": "Actif : sacrifiez un de vos jetons Zal'Dry pour infliger 1 dégât à un Empereur adverse aléatoire.",
@@ -1593,7 +1593,7 @@
     "pv": 1,
     "deplacement": "1 H V D",
     "portee": "1 H V D",
-    "effet": "Passif : Bouclier.\nPassif : peut utiliser son actif autant de fois que vous voulez par tour.\nActif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK et +1 PV, puis se déplace sur une case adjacente.",
+    "effet": "Passif : Bouclier, Conquérant.\nPassif : peut utiliser son actif autant de fois que vous voulez par tour.\nActif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK et +1 PV, puis se déplace sur une case adjacente.",
     "description_image": "Destruction, colosse Nim'Or massif. L'on de distingue qu'on bout de la créature, qui se mélange dans le ciel.",
     "types": [
       "Nim'Or",

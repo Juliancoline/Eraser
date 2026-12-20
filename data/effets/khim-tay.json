@@ -1248,9 +1248,11 @@
   },
   "hera-cauchemar": {
     "statut": "a_relire",
-    "empreinte": "8b0ac48f",
+    "empreinte": "aa9061f4",
     "question": "Âpreté (19/12/2026) : « gagne 1 mot-clé aléatoire ; s'il l'a déjà, il gagne +1 ATK et +1 PV » : interprétation retenue, le mot-clé est tiré au d12 parmi les 12 (comme Élixir de corruption : ni Enragé ni Hâte) ; il est permanent ; s'il l'a déjà, il gagne +1 ATK et +1 PV, pour toujours (les PV gagnés montent son maximum). Est-ce bien cela ?",
-    "mots_cles": [],
+    "mots_cles": [
+      "Conquérant"
+    ],
     "capacites": [
       {
         "declencheur": "actif",
@@ -1315,10 +1317,10 @@
   },
   "hera-amalgame-des-damnes": {
     "statut": "traduite",
-    "empreinte": "e2b2989d",
+    "empreinte": "8fe83c07",
     "question": "ATK et PV recalculés en continu, ou fixés à l'arrivée ?",
     "mots_cles": [
-      "Ancré"
+      "Conquérant"
     ],
     "capacites": [
       {

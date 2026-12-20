@@ -117,8 +117,10 @@
   },
   "hera-arpenteur-de-la-fange": {
     "statut": "traduite",
-    "empreinte": "ef5f33b3",
-    "mots_cles": [],
+    "empreinte": "f86c5025",
+    "mots_cles": [
+      "Conquérant"
+    ],
     "capacites": [
       {
         "declencheur": "entre_sur_case",
@@ -1014,9 +1016,11 @@
   },
   "hera-zajaex-us": {
     "statut": "traduite",
-    "empreinte": "bed7d1e5",
+    "empreinte": "f9cf949c",
     "question": "Si votre Faux-Empereur est déjà mort, que se passe-t-il ? Interprétation retenue : pas de bonus, Zajaex'us reste 6/6. Le sacrifice révèle à l'adversaire lequel de vos Empereurs est le vrai.",
-    "mots_cles": [],
+    "mots_cles": [
+      "Conquérant"
+    ],
     "capacites": [
       {
         "declencheur": "arrivee",
@@ -1037,7 +1041,8 @@
             "brique": "modifier_stats",
             "cible": "soi",
             "atk": 6,
-            "pv": 6
+            "pv": 6,
+            "deplacement": 2
           }
         ]
       }
@@ -1574,10 +1579,11 @@
   },
   "hera-unathamas": {
     "statut": "a_relire",
-    "empreinte": "cee66d2b",
+    "empreinte": "783824a5",
     "question": "« Se déplace sur case adjacente choisie » : interprétation retenue : après le sacrifice, ce pion gagne +1 ATK, puis vous le déplacez sur une case libre adjacente (4 cases en croix), sans utiliser un des déplacements du tour ; s'il n'y en a pas, il ne bouge pas. Le gain de déplacement d'avant (+1 déplacement) est retiré.",
     "mots_cles": [
-      "Bouclier"
+      "Bouclier",
+      "Conquérant"
     ],
     "capacites": [
       {

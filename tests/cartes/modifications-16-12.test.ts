@@ -58,7 +58,7 @@ describe('Hâte (16/12/2026)', () => {
 describe('Pions universels du 16/12/2026 : un représentant de chaque archétype', () => {
   it('universelles-assassin (Assassin) : 3 PO, 3/1, Enragé, déplacement et portée en L', () => {
     const m = modele('universelles-assassin');
-    expect(m).toMatchObject({ coutDollars: 3, atk: 3, pv: 1 });
+    expect(m).toMatchObject({ coutDollars: 3, atk: 3, pv: 2 });
     const e = positionVide('combat');
     const a = poser(e, 'universelles-assassin', 0, 3, 3);
     expect(a.motsCles).toEqual(['Enragé']);
@@ -108,7 +108,7 @@ describe('Pions universels du 16/12/2026 : un représentant de chaque archétype
   });
 
   it("universelles-tireur-d-elite (Tireur d'élite) : 5 PO, 2/1, Rayon X, portée 4 à 6 H V D (3 à 6 H V jusqu'au 16/12/2026)", () => {
-    expect(modele('universelles-tireur-d-elite')).toMatchObject({ coutDollars: 5, atk: 2, pv: 1 });
+    expect(modele('universelles-tireur-d-elite')).toMatchObject({ coutDollars: 5, atk: 2, pv: 2 });
     const e = positionVide('combat');
     const t = poser(e, 'universelles-tireur-d-elite', 0, 3, 0);
     expect(t.motsCles).toEqual(['Rayon X']);
@@ -120,13 +120,13 @@ describe('Pions universels du 16/12/2026 : un représentant de chaque archétype
   });
 
   it('universelles-porte-etendard (Porte étendard) : 5 PO, 1/1 ; vos pions Humain ont +1 ATK et +1 PV, lui compris', () => {
-    expect(modele('universelles-porte-etendard')).toMatchObject({ coutDollars: 5, atk: 1, pv: 1 });
+    expect(modele('universelles-porte-etendard')).toMatchObject({ coutDollars: 5, atk: 1, pv: 2 });
     const e = positionVide('combat');
     const humain = poser(e, TEMOIN, 0, 2, 2); // le témoin est Humain
     const adverse = poser(e, TEMOIN, 1, 2, 5);
     const araignee = poser(e, 'jeton-araignee', 0, 5, 2);
     const p = poser(e, 'universelles-porte-etendard', 0, 3, 2);
-    expect(p).toMatchObject({ atk: 2, pv: 2 });
+    expect(p).toMatchObject({ atk: 2, pv: 3 });
     expect(pion(e, humain.uid)).toMatchObject({ atk: 3, pv: 3 });
     expect(pion(e, adverse.uid)).toMatchObject({ atk: 2, pv: 2 });
     expect(pion(e, araignee.uid)).toMatchObject({ atk: 2, pv: 2 });

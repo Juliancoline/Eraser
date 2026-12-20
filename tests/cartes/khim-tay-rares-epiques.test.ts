@@ -408,7 +408,7 @@ describe('Khim Tay : cartes rares', () => {
 
 describe('Khim Tay : cartes épiques', () => {
   it('khim-tay-dalpha-enfant-de-la-destruction (Dalpha - Enfant de la destruction) : Rayon X, Camouflage, Explosif ; -3 portée ; actif, +1 portée', () => {
-    expect(stats('khim-tay-dalpha-enfant-de-la-destruction')).toMatchObject({ atk: 5, pv: 1 });
+    expect(stats('khim-tay-dalpha-enfant-de-la-destruction')).toMatchObject({ atk: 5, pv: 2 });
     // Portée 3 H V D, moins 3 : elle arrive sans pouvoir attaquer.
     let e = positionVide('actifs');
     const dalpha = poser(e, 'khim-tay-dalpha-enfant-de-la-destruction', 0, 3, 1);
@@ -445,7 +445,7 @@ describe('Khim Tay : cartes épiques', () => {
   });
 
   it("khim-tay-lila-l-enfant-perdue (Lila, l'enfant perdue) : tous vos pions Araignée (jetons, Mère pondeuse, Tiseuse, Araignée du Val'Helm) ont +2 ATK ; actif : 3 Araignées sur votre zone de déploiement", () => {
-    expect(stats('khim-tay-lila-l-enfant-perdue')).toMatchObject({ atk: 1, pv: 1 });
+    expect(stats('khim-tay-lila-l-enfant-perdue')).toMatchObject({ atk: 1, pv: 2 });
     let e = positionVide('actifs');
     const autreCreature = poser(e, 'jeton-araignee', 0, 7, 1);
     autreCreature.modele = 'jeton-milicien'; // une Créature qui n'est pas une Araignée
@@ -561,7 +561,7 @@ describe('Khim Tay : cartes épiques', () => {
   });
 
   it("khim-tay-servitrice-de-khim-tay (Kalvan - La justice et le crime) : à son arrivée, gagne les passifs et l'actif d'un pion allié ou adverse ; attaque au saut du cavalier", () => {
-    expect(stats('khim-tay-servitrice-de-khim-tay')).toMatchObject({ atk: 6, pv: 1 });
+    expect(stats('khim-tay-servitrice-de-khim-tay')).toMatchObject({ atk: 6, pv: 2 });
     // Copie de Lila (adverse) : son aura profite aux Araignées de Kalvan, et son actif devient le sien.
     let e = positionVide('jeu');
     const lila = poser(e, 'khim-tay-lila-l-enfant-perdue', 1, 2, 6);
@@ -626,7 +626,7 @@ describe('Khim Tay : cartes épiques', () => {
   });
 
   it("khim-tay-vigie-de-l-empire (Amrar'Ga) : Rayon X ; peut attaquer une case vide, qui est alors détruite", () => {
-    expect(stats('khim-tay-vigie-de-l-empire')).toMatchObject({ atk: 5, pv: 1 });
+    expect(stats('khim-tay-vigie-de-l-empire')).toMatchObject({ atk: 5, pv: 2 });
     let e = positionVide('combat');
     const amrarga = poser(e, 'khim-tay-vigie-de-l-empire', 0, 3, 0);
     expect(amrarga.motsCles).toContain('Rayon X');

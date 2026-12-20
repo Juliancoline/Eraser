@@ -298,7 +298,7 @@ describe('Cartes universelles', () => {
 
   it('filitus-trebuchet (Trébuchet, universelle) : Commun, 5 PO, 0 ATK, Rayon X, déplacement 1 H, portée de 7 à 9 cases ; +4 dégâts contre les bâtiments et les pions bâtiments (17/12/2026)', () => {
     const m = modele('filitus-trebuchet');
-    expect(m).toMatchObject({ deck: 'universelles', rarete: 'Commun', atk: 0, pv: 1, coutDollars: 5 });
+    expect(m).toMatchObject({ deck: 'universelles', rarete: 'Commun', atk: 0, pv: 2, coutDollars: 5 });
     expect(m.portee).toMatchObject({ cases: 9, min: 7 });
     // Plateau de 8 rangées : depuis sa rangée 1, un pion à 7 cases et le bâtiment de sa colonne (à 8 cases, la rangée de
     // bâtiments compte comme une rangée de plus) sont à portée, par-dessus les pions (Rayon X).
@@ -363,7 +363,7 @@ describe('Cartes universelles', () => {
 
   it('universelles-archer, universelles-chevalier, universelles-mage : pions sans effet, payés en PO', () => {
     const archer = modele('universelles-archer');
-    expect(archer).toMatchObject({ atk: 2, pv: 1, coutDollars: 1, coutFaveurs: {}, capacites: [], motsCles: [] });
+    expect(archer).toMatchObject({ atk: 2, pv: 2, coutDollars: 1, coutFaveurs: {}, capacites: [], motsCles: [] });
     expect(archer.deplacement).toMatchObject({ cases: 1 });
     expect(archer.portee).toMatchObject({ cases: 4, min: 2 });
     const chevalier = modele('universelles-chevalier');
@@ -371,7 +371,7 @@ describe('Cartes universelles', () => {
     expect(chevalier.deplacement).toMatchObject({ cases: 3 });
     expect(chevalier.deplacement.directions).toHaveLength(4);
     const mage = modele('universelles-mage');
-    expect(mage).toMatchObject({ atk: 3, pv: 1, coutDollars: 1, capacites: [] });
+    expect(mage).toMatchObject({ atk: 3, pv: 2, coutDollars: 1, capacites: [] });
     expect(mage.portee).toMatchObject({ cases: 4 });
     expect(mage.portee.directions).toHaveLength(4); // diagonales
     // L'Archer tire de 2 à 4 cases, pas au contact.
@@ -392,7 +392,7 @@ describe('Cartes universelles', () => {
     const uid = donnerCarte(g, 0, 'universelles-archer');
     const apres = jouer(g, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 0, y: 0 } });
     expect(apres.joueurs[0].dollars).toBe(0);
-    expect(apres.pions.find((q) => q.carte?.uid === uid)).toMatchObject({ modele: 'universelles-archer', atk: 2, pv: 1 });
+    expect(apres.pions.find((q) => q.carte?.uid === uid)).toMatchObject({ modele: 'universelles-archer', atk: 2, pv: 2 });
   });
 
   it('universelles-chevalier : 2 ATK, 4 PV, se déplace de 3 cases H V (réponse de Julian du 16/12/2026) et frappe au contact', () => {
@@ -407,7 +407,7 @@ describe('Cartes universelles', () => {
   it('universelles-mage : 3 ATK, 1 PV, tire en diagonale jusqu\'à 3 cases', () => {
     const e = positionVide('combat');
     const m = poser(e, 'universelles-mage', 0, 3, 1);
-    expect(m).toMatchObject({ atk: 3, pv: 1 });
+    expect(m).toMatchObject({ atk: 3, pv: 2 });
     const loin = poser(e, TEMOIN, 1, 6, 4);
     poser(e, TEMOIN, 1, 3, 4);
     expect(ciblesPossibles(e, m.uid).pions).toEqual([loin.uid]);

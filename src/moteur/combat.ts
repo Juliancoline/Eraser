@@ -1,7 +1,7 @@
 // Dégâts et attaques. Les éliminations et leurs déclencheurs sont traités ensuite par effets.ts (retirerMorts).
 
 import { auras, ciblesAura, immunise } from './derive.ts';
-import { aMotCle, bonusTirAllie, casesAutour, casesDu, empereurEpargne, pionEn, pionsTraverses, rangeeBatiments } from './geometrie.ts';
+import { aMotCle, bonusTirAllie, casesAutour, casesDu, dansSaMoitie, empereurEpargne, pionEn, pionsTraverses, rangeeBatiments } from './geometrie.ts';
 import { estEmpereur, estPionBatiment } from './selection.ts';
 import type { Batiment, CibleAttaque, Etat, Evenement, Pion } from './types.ts';
 
@@ -83,12 +83,27 @@ function batimentBlinde(e: Etat, b: Batiment): boolean {
  * Applique une instance de dégâts : redirection, Bouclier (annule), Blindé (−1, minimum 1 ; une attaque à 0 reste à 0).
  * Les dégâts réellement subis (plus de 0) sont notés dans e.degatsATraiter pour le déclencheur « subit_degats ».
  */
+/**
+ * Mal de l'invocation des effets (option malInvocationEffets, note de Julian du 20/12/2026) : les dégâts d'un effet dont
+ * la source est un pion (non Enragé) ou un bâtiment arrivé en jeu ce tour épargnent un Empereur resté dans sa moitié.
+ */
+function effetEpargne(e: Etat, victime: Pion | Batiment, source: string, raison: RaisonDegats): boolean {
+  if (!e.options.malInvocationEffets || raison !== 'effet' || !estPion(victime) || !estEmpereur(victime)) return false;
+  const p = e.pions.find((q) => q.uid === source);
+  if (p) return empereurEpargne(e, p, victime);
+  const b = e.batiments.find((q) => q.uid === source);
+  return !!b && b.arriveTour === e.tour && (!e.options.malInvocationMoitie || dansSaMoitie(e, victime));
+}
+
 export function infliger(e: Etat, instance: Instance): Evenement {
   const { source, raison } = instance;
   const garde = redirection(e, instance.victime);
   const victime = garde ?? instance.victime;
   const redirige = garde ? { redirige: instance.victime.uid } : {};
   let montant = instance.montant;
+  if (montant > 0 && effetEpargne(e, victime, source, raison)) {
+    return { type: 'degats', victime: victime.uid, montant: 0, source, raison, annule: "Mal de l'invocation", ...redirige };
+  }
   if (estPion(victime) && montant > 0 && immunise(e, victime, 'degats')) {
     return { type: 'degats', victime: victime.uid, montant: 0, source, raison, annule: 'Immunité', ...redirige };
   }

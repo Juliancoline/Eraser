@@ -123,7 +123,7 @@ describe('Cartes nouvelles du 16/12/2026 au soir', () => {
     const bete = poser(e, 'renanda-bombe-vivante', 0, 2, 1); // Bête
     const autre = poser(e, TEMOIN, 0, 3, 1);
     const adverse = poser(e, 'renanda-bombe-vivante', 1, 2, 6);
-    expect([bete, autre, adverse].map((q) => pion(e, q.uid)!.atk)).toEqual([2, 2, 1]);
+    expect([bete, autre, adverse].map((q) => pion(e, q.uid)!.atk)).toEqual([1, 2, 0]);
   });
 
   it('renanda-docks-avances (Hodora) : votre 3e rangée est une zone de déploiement pour vos pions, et votre 6e rangée pour vos pions bâtiments', () => {
@@ -175,7 +175,7 @@ describe('Empereurs du 16/12/2026 au soir', () => {
     recalculer(e);
     expect(pion(e, humain.uid)).toMatchObject({ atk: 3, pv: 5 });
     expect(pion(e, nash.uid)).toMatchObject({ atk: 2, pv: 2 });
-    expect(pion(e, bete.uid)).toMatchObject({ atk: 1, pv: 1 });
+    expect(pion(e, bete.uid)).toMatchObject({ atk: 0, pv: 2 });
     expect(pion(e, adverse.uid)).toMatchObject({ atk: 2, pv: 4 });
   });
 });

@@ -91,7 +91,7 @@ describe('Khim Tay : cartes communes', () => {
   });
 
   it("khim-tay-archer (Archer du Val'Helm) : Rayon X, ses tirs traversent les pions interposés", () => {
-    expect(stats('khim-tay-archer')).toMatchObject({ atk: 2, pv: 1 });
+    expect(stats('khim-tay-archer')).toMatchObject({ atk: 2, pv: 2 });
     const e = positionVide('combat');
     const archer = poser(e, 'khim-tay-archer', 0, 3, 1);
     expect(archer.motsCles).toContain('Rayon X');

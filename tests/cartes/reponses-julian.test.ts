@@ -130,7 +130,7 @@ describe('Héra', () => {
     let { etat, carte } = jouerCarte(e, 'hera-amalgame-des-damnes', { x: 2, y: 1 });
     expect(etat.joueurs[0].faveurs.khim_tay).toBe(0);
     expect([pionDeCarte(etat, carte).atk, pionDeCarte(etat, carte).pv]).toEqual([10, 10]);
-    expect(pionDeCarte(etat, carte).motsCles).toEqual(['Ancré']); // plus de Camouflage
+    expect(pionDeCarte(etat, carte).motsCles).toEqual(['Conquérant']); // plus d'Ancré (20/12/2026)
     etat.joueurs[0].cimetiere.push({ uid: 'k5', modele: 'hera-guerrier' }, { uid: 'k6', modele: 'hera-guerrier' });
     etat = avancer(etat, 'jeu', 1);
     expect([pionDeCarte(etat, carte).atk, pionDeCarte(etat, carte).pv]).toEqual([10, 10]);

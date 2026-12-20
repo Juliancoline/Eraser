@@ -70,6 +70,11 @@
       "nom": "Hâte",
       "regle": "Après chacune de ses attaques, ce pion peut se déplacer de nouveau, même s'il s'est déjà déplacé ce tour (se déplacer, attaquer, se déplacer). Ce déplacement de plus est facultatif et ne compte pas dans les déplacements du tour.",
       "rappel": "peut se déplacer de nouveau après avoir attaqué"
+    },
+    {
+      "nom": "Conquérant",
+      "regle": "Quand ce pion élimine un pion par son attaque, il prend aussitôt sa place, de près comme de loin, si elle est libre. Ce n'est pas un des déplacements du tour ; il entre sur la case (case infectée, piège). Un Empereur éliminé ne compte pas.",
+      "rappel": "prend la place du pion qu'il élimine par son attaque"
     }
   ],
   "effets": [

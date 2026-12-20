@@ -11,7 +11,9 @@ export type MotCle =
   // Enragé (demande de Julian du 14/12/2026) : hors du d12 ; il ne compte qu'avec malInvocationEmpereurs.
   | 'Enragé'
   // Hâte (demande de Julian du 16/12/2026) : hors du d12 ; peut se déplacer de nouveau après avoir attaqué.
-  | 'Hâte';
+  | 'Hâte'
+  // Conquérant (demande de Julian du 20/12/2026) : hors du d12 ; prend la place du pion qu'il élimine par son attaque.
+  | 'Conquérant';
 
 /** Une case du plateau. x : colonne 0 à 7 (A à H). y : rangée absolue 0 à 7 ; y = 0 est la rangée 1 du joueur 0. */
 export interface Case { x: number; y: number }
@@ -228,6 +230,8 @@ export interface Batiment {
   pvMaxBase: number;
   bonusPv: number;
   blessePar: string | null;
+  /** Tour où il est arrivé en jeu (mal de l'invocation de ses effets, malInvocationEffets) ; absent des parties d'avant. */
+  arriveTour?: number;
 }
 
 /** Piège posé face cachée (Renanda) : caché à l'adversaire. */
@@ -458,6 +462,14 @@ export interface OptionsRegles {
    * partout.
    */
   malInvocationMoitie?: boolean;
+  /**
+   * Mal de l'invocation des effets (note de Julian du 20/12/2026 sur la Cité de Sang : « les dégâts sur l'Empereur ne se
+   * font qu'à partir du deuxième tour comme pour les pions, applique cette règle partout ») : un pion (non Enragé) ou un
+   * bâtiment arrivé en jeu ce tour n'inflige aucun dégât par ses effets (actifs, « à son arrivée », passifs) à un
+   * Empereur resté dans la moitié du plateau de son joueur ; les dégâts sont annulés. Les sorts ne sont pas concernés.
+   * Absent des parties d'avant : non.
+   */
+  malInvocationEffets?: boolean;
   /**
    * Poussée bloquée (demande de Julian du 14/12/2026, data/lexique.json, entrée « deplacement-force ») : un pion
    * repoussé qui ne peut pas parcourir toutes ses cases subit `parCase` dégâts par case non parcourue ; le pion qui le
@@ -794,7 +806,7 @@ export type Evenement =
   | { type: 'abri'; pion: string; tour: string; entre: boolean }
   | { type: 'controle'; joueur: IdJoueur; tour: number }
   | { type: 'eveil'; batiment: string; pion: string }
-  | { type: 'degats'; victime: string; montant: number; source: string; raison: 'attaque' | 'explosion' | 'riposte' | 'effet' | 'piege' | 'infection' | 'fatigue' | 'poussee'; annule?: 'Bouclier' | 'Immunité'; reduit?: 'Blindé'; redirige?: string }
+  | { type: 'degats'; victime: string; montant: number; source: string; raison: 'attaque' | 'explosion' | 'riposte' | 'effet' | 'piege' | 'infection' | 'fatigue' | 'poussee'; annule?: 'Bouclier' | 'Immunité' | 'Mal de l\'invocation'; reduit?: 'Blindé'; redirige?: string }
   | { type: 'elimination'; victime: string; modele: string; proprietaire: IdJoueur; batiment?: boolean; exil?: boolean }
   | { type: 'defausse'; joueur: IdJoueur; cartes: Carte[]; depuis?: 'deck' }
   /** Mode « un deck par joueur » : main de départ distribuée, puis mulligan (cartes rendues et reçues). */

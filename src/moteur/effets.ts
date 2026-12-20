@@ -1886,7 +1886,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         const col = libres[demander(x, { consigne: 'Choisissez l\'emplacement du bâtiment.', options: libres.map((c) => ({ choix: String(c), libelle: `Colonne ${'ABCDEFGH'[c]}` })) })];
         const [carte] = pile.splice(i, 1);
         const pv = Number(MODELES.get(carte.modele)!.pv);
-        const bat: Batiment = { uid: uid(e, 'b'), modele: carte.modele, proprietaire: j, colonne: col, niveau: 1, pv, pvMax: pv, pvMaxBase: pv, bonusPv: 0, blessePar: null, carte, actifUtilise: false };
+        const bat: Batiment = { uid: uid(e, 'b'), modele: carte.modele, proprietaire: j, colonne: col, niveau: 1, pv, pvMax: pv, pvMaxBase: pv, bonusPv: 0, blessePar: null, carte, actifUtilise: false, arriveTour: e.tour };
         e.batiments.push(bat);
         ev.push({ type: 'carte_jouee', joueur: j, carte, categorie: 'Bâtiment', batiment: bat.uid });
         return [{ batiment: bat.uid }];

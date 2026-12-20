@@ -29,7 +29,7 @@ export function bacASable(e: Etat, j: IdJoueur, ordre: OrdreBacASable): Evenemen
         const pv = Number(m.pv);
         const b = {
           uid: uid(e, 'b'), modele: m.id, proprietaire: ordre.pour, colonne: col, niveau: 1 as const, pv, pvMax: pv, pvMaxBase: pv,
-          bonusPv: 0, blessePar: null, carte: { uid: uid(e, 'c'), modele: m.id }, actifUtilise: false,
+          bonusPv: 0, blessePar: null, carte: { uid: uid(e, 'c'), modele: m.id }, actifUtilise: false, arriveTour: e.tour,
         };
         e.batiments.push(b);
         return ev;

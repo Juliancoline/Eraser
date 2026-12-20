@@ -1,9 +1,10 @@
 {
   "renanda-chevalier": {
     "statut": "traduite",
-    "empreinte": "591f46bc",
+    "empreinte": "5be29060",
     "mots_cles": [
-      "Rapide"
+      "Rapide",
+      "Conquérant"
     ],
     "capacites": [
       {
@@ -930,9 +931,11 @@
   },
   "renanda-errol-capitaine-du-leviathan": {
     "statut": "traduite",
-    "empreinte": "8d579ba2",
+    "empreinte": "81d891b4",
     "question": "« Passif : détruit tous autres pions sur le plateau » : interprétation retenue : à son arrivée, il élimine tous les autres pions, alliés et adverses, jetons et pions bâtiments compris, mais pas les Empereurs (note de Julian : « n'inflige plus de dégâts aux Empereurs »). Les pions posés ensuite restent en jeu. Ou bien faut-il que tout pion qui arrive tant qu'il est là soit éliminé ?",
-    "mots_cles": [],
+    "mots_cles": [
+      "Conquérant"
+    ],
     "capacites": [
       {
         "declencheur": "arrivee",

@@ -146,6 +146,8 @@ const TRACES_MOTS_CLES: Record<MotCle, Trace> = {
   Enragé: (c, bg) => `<path d="M26 40 C14 32 10 18 14 6 C22 18 30 24 40 28Z M74 40 C86 32 90 18 86 6 C78 18 70 24 60 28Z" fill="${c}"/><path d="M50 24 C70 24 82 38 82 56 C82 76 68 92 50 92 C32 92 18 76 18 56 C18 38 30 24 50 24Z" fill="${c}"/><path d="M28 46 L44 54 L30 58Z M72 46 L56 54 L70 58Z" fill="${bg}"/><path d="M34 70 H66 L62 80 L56 72 L50 82 L44 72 L38 80Z" fill="${bg}" opacity=".85"/>`,
   // Hâte (16/12/2026) : une botte ailée.
   Hâte: (c, bg) => `<path d="M36 12 H58 V54 L80 62 C90 65 94 72 92 84 H32 V74 L36 70Z" fill="${c}"/><path d="M36 76 H90" stroke="${bg}" stroke-width="3" opacity=".55"/><path d="M36 26 C24 22 14 14 8 4 C20 8 28 10 36 12Z M36 40 C22 38 12 32 6 24 C18 26 28 28 36 28Z M36 54 C24 54 16 48 10 42 C20 44 28 44 36 42Z" fill="${c}"/>`,
+  // Conquérant (20/12/2026) : un étendard planté sur un tertre.
+  Conquérant: (c, bg) => `<path d="M30 8 H36 V82 H30Z" fill="${c}"/><path d="M36 12 C52 6 64 20 82 12 V46 C64 54 52 40 36 46Z" fill="${c}"/><path d="M48 22 L56 30 L48 38 L40 30Z" fill="${bg}" opacity=".8"/><path d="M8 94 C22 76 44 76 58 84 C70 90 82 88 92 94Z" fill="${c}"/>`,
 };
 
 export const MOTS_CLES = Object.keys(TRACES_MOTS_CLES) as MotCle[];

@@ -779,7 +779,7 @@ function jouerCarte(e: Etat, j: IdJoueur, id: string, a: { case?: Case; colonne?
     payer(e, j, cout);
     e.joueurs[j].main = main.filter((x) => x.uid !== id);
     const pv = Number(m.pv);
-    const b = { uid: uid(e, 'b'), modele: m.id, proprietaire: j, colonne: col, niveau: 1 as const, pv, pvMax: pv, pvMaxBase: pv, bonusPv: 0, blessePar: null, carte, actifUtilise: false };
+    const b = { uid: uid(e, 'b'), modele: m.id, proprietaire: j, colonne: col, niveau: 1 as const, pv, pvMax: pv, pvMaxBase: pv, bonusPv: 0, blessePar: null, carte, actifUtilise: false, arriveTour: e.tour };
     e.batiments.push(b);
     evenements.push({ type: 'carte_jouee', joueur: j, carte, categorie: 'Bâtiment', batiment: b.uid });
   } else {
@@ -1043,6 +1043,29 @@ function hate(p: Pion): void {
   if (aMotCle(p, 'Hâte')) p.deplacementsBonus = (p.deplacementsBonus ?? 0) + 1;
 }
 
+/**
+ * Conquérant (demande de Julian du 20/12/2026, « Vous prenez la place du pion éliminé ») : quand ce pion élimine par son
+ * attaque le pion qu'il visait (pas un Empereur ni un bâtiment), il prend aussitôt sa place, de près comme de loin, si
+ * elle est libre (un pion large tient sur toutes ses cases ; une case détruite seulement avec Vol). Ce n'est pas un des
+ * déplacements du tour ; il entre sur sa nouvelle case (case infectée, piège, case fleurie), sans les cases entre deux.
+ */
+function conquerir(e: Etat, p: Pion, visee: Pion | undefined, evenements: Evenement[]): void {
+  if (!visee) return;
+  // La victime, à 0 PV, n'est retirée du plateau qu'ensuite (retirerMorts) : sa case compte déjà comme libre.
+  const eliminee = !e.pions.includes(visee) || visee.pv <= 0;
+  if (!visee || visee.empereur || !eliminee || p.pv <= 0 || !e.pions.includes(p) || !aMotCle(p, 'Conquérant')) return;
+  const arrivee = casesDu({ x: visee.x, y: visee.y, largeur: p.largeur });
+  const libre = arrivee.every((c) => {
+    if (!dansPlateau(e, c.x, c.y) || (estDetruite(e, c.x, c.y) && !aMotCle(p, 'Vol'))) return false;
+    return e.pions.every((q) => q === p || q.pv <= 0 || !casesDu(q).some((d) => memeCase(c, d)));
+  });
+  if (!libre || (p.x === visee.x && p.y === visee.y)) return;
+  const de = { x: p.x, y: p.y };
+  p.x = visee.x; p.y = visee.y;
+  evenements.push({ type: 'deplacement', pion: p.uid, de, vers: { x: p.x, y: p.y } });
+  entrerCases(e, p, casesTraversees(e, p, de, true), evenements);
+}
+
 function attaquer(e: Etat, j: IdJoueur, id: string, cibleBrute: { pion: string } | { batiment: string } | { case: Case }): Evenement[] {
   exigerPhase(e, 'combat');
   const p = pionDu(e, j, id);
@@ -1078,6 +1101,7 @@ function attaquer(e: Etat, j: IdJoueur, id: string, cibleBrute: { pion: string }
     return evenements;
   }
   const evenements = resoudreAttaque(e, p, cible);
+  conquerir(e, p, visee, evenements);
   // Déclencheurs : après l'attaque, dégâts infligés, attaque d'un allié.
   for (const ev of evenements) {
     if (ev.type !== 'degats' || ev.montant <= 0) continue;

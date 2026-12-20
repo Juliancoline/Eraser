@@ -36,6 +36,9 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   rangeesPlateau: 9,
   malInvocationEmpereurs: true,
   malInvocationMoitie: true,
+  // Les effets d'un pion ou d'un bâtiment arrivé ce tour épargnent les Empereurs restés dans leur moitié (note de
+  // Julian du 20/12/2026 sur la Cité de Sang).
+  malInvocationEffets: true,
   // Poussée bloquée (demande de Julian du 14/12/2026) : valeurs de data/lexique.json, entrée « deplacement-force ».
   degatsPoussee: {
     parCase: valeurEffet('deplacement-force', 'degats_par_case', 1),
@@ -96,7 +99,7 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
 const AVANT_LES_OPTIONS_BETA: Partial<OptionsRegles> = {
   rangeesPlateau: 8, malInvocationEmpereurs: false, malInvocationMoitie: false,
   // Règles du 19 et du 20/12/2026 : une partie enregistrée avant les garde absentes.
-  infectionFinDeTour: false, effetCaseUnique: false, infectionEpargneTourEntree: false, voyanceSousLeDeck: false,
+  infectionFinDeTour: false, effetCaseUnique: false, infectionEpargneTourEntree: false, voyanceSousLeDeck: false, malInvocationEffets: false,
 };
 
 /**

@@ -198,7 +198,7 @@ describe('Renanda : cartes du 15/12/2026', () => {
   it('renanda-tamponneuse (Tentacules du Kraken) : Vol, Rapide, Bouclier ; actif, repousse de 2 cases tous les pions et Empereurs adjacents, des deux camps', () => {
     let e = positionVide('actifs');
     const tamp = poser(e, 'renanda-tamponneuse', 0, 3, 3);
-    expect(tamp).toMatchObject({ atk: 1, pv: 1 });
+    expect(tamp).toMatchObject({ atk: 2, pv: 2 });
     expect(tamp.motsCles).toEqual(expect.arrayContaining(['Vol', 'Rapide', 'Bouclier']));
     const haut = poser(e, TEMOIN, 1, 3, 4);
     const gauche = poser(e, TEMOIN, 0, 2, 3);

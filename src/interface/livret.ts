@@ -87,6 +87,7 @@ function phraseMalInvocation(o: ReglesLivret): string {
   if (!o.malInvocationEmpereurs) return '';
   return o.malInvocationMoitie
     ? "Un pion arrivé ce tour (posé, invoqué ou passé sous votre contrôle) peut se déplacer et attaquer les pions et les bâtiments, mais pas un Empereur resté dans la moitié du plateau de son joueur : c'est le <b>mal de l'invocation</b>. Dès votre tour suivant, il attaque les Empereurs normalement. Un pion <b>Enragé</b> y échappe."
+      + (o.malInvocationEffets ? " De même, un pion ou un bâtiment arrivé ce tour n'inflige aucun dégât par ses effets (actifs, « à son arrivée »…) à un Empereur resté dans sa moitié du plateau ; les sorts ne sont pas concernés." : '')
     : "Un pion arrivé ce tour (posé, invoqué ou passé sous votre contrôle) peut se déplacer et attaquer les pions et les bâtiments, mais pas les Empereurs : c'est le <b>mal de l'invocation</b>. Dès votre tour suivant, il les attaque normalement. Un pion <b>Enragé</b> y échappe.";
 }
 

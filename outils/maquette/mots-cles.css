@@ -190,6 +190,12 @@
   animation: mc-battement calc(1.3s / var(--mc-v)) ease-out infinite;
 }
 
+/* Conquérant : un étendard d'or planté au bord du jeton, qui claque au vent. */
+.mc-conquerant .etendard { inset: auto; left: 62%; top: -38%; width: 34%; height: 51%; overflow: visible; transform-origin: 15% 97%; animation: mc-etendard calc(2.4s / var(--mc-v)) ease-in-out infinite; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .7)); }
+.mc-conquerant .hampe { fill: none; stroke: #6e5228; stroke-width: 3; stroke-linecap: round; }
+.mc-conquerant .drapeau { fill: var(--da-or, #D3A96A); stroke: #f6d49b; stroke-width: 1; }
+@keyframes mc-etendard { 0%, 100% { rotate: -4deg; } 50% { rotate: 5deg; } }
+
 /* Un pion large (plaque) : les effets ronds suivent sa forme. */
 .table .pion.large .mc-passifs :is(.bulle, .reflet, .lueur, .halo, .radar, .face, .eclat, .onde, .coeur, .cerne) { border-radius: 14%; }
 

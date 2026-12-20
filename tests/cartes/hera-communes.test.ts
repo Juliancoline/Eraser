@@ -118,7 +118,7 @@ describe('Cartes communes du deck Héra', () => {
     const e = positionVide('combat');
     const archer = poser(e, 'hera-archer', 0, 3, 1);
     expect(archer.motsCles).toContain('Explosif');
-    expect([archer.atk, archer.pv, archer.portee.cases]).toEqual([2, 1, 4]);
+    expect([archer.atk, archer.pv, archer.portee.cases]).toEqual([2, 2, 4]);
     const cible = poser(e, TEMOIN, 1, 3, 5);
     const gauche = poser(e, TEMOIN, 1, 2, 5);
     const allie = poser(e, TEMOIN, 0, 4, 5);
@@ -131,7 +131,7 @@ describe('Cartes communes du deck Héra', () => {
     expect(pion(s, allie.uid)!.pv).toBe(3);
     expect(pion(s, derriere.uid)!.pv).toBe(3);
     expect(pion(s, loin.uid)!.pv).toBe(5);
-    expect(pion(s, archer.uid)!.pv).toBe(1);
+    expect(pion(s, archer.uid)!.pv).toBe(2);
 
     // Il peut attaquer aussi les pions alliés (réponse de Julian du 16/12/2026), pas les Empereurs.
     const f = positionVide('combat');
@@ -265,7 +265,7 @@ describe('Cartes communes du deck Héra', () => {
     const uid = donnerCarte(e, 0, 'hera-assassin-rouge');
     let s = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 4, y: 4 } });
     const a = s.pions.find((p) => p.carte?.uid === uid)!;
-    expect([a.x, a.y, a.pv]).toEqual([4, 4, 1]);
+    expect([a.x, a.y, a.pv]).toEqual([4, 4, 2]);
     expect(a.motsCles).toContain('Riposte');
     expect(a.deplacement.saut).toBe(true);
     // Riposte même s'il meurt de l'attaque.
@@ -481,7 +481,7 @@ describe('Cartes communes du deck Héra', () => {
       expect(g.nom).toBe(modele('hera-maree-de-goules').nom.replace('Renfort ', ''));
       expect(g.types).toContain('Corrompu');
       expect([g.atk, g.pv]).toEqual([4, 3]);
-      expect(g.motsCles).toContain('Enragé');
+      expect(g.motsCles).toContain('Conquérant');
     }
     expect(jetons.map((g) => [g.x, g.y])).toEqual([[0, 0], [7, 1], [3, 0]]);
   });

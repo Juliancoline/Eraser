@@ -833,7 +833,7 @@ function decrire(ev: Evenement): string | null {
     case 'attaque': return `${nom(ev.pion)} attaque ${'pion' in ev.cible ? nom(ev.cible.pion) : nom(ev.cible.batiment)}.`;
     case 'degats': {
       const raison = ev.raison === 'riposte' ? ' (Riposte)' : ev.raison === 'explosion' ? ' (Explosif)' : ev.raison === 'piege' ? ' (piège)' : ev.raison === 'infection' ? ' (case infectée)' : ev.raison === 'fatigue' ? ' (fatigue : deck vide)' : ev.raison === 'poussee' ? ' (poussée bloquée)' : '';
-      if (ev.annule) return `${nom(ev.victime)} : ${ev.annule === 'Bouclier' ? 'le Bouclier annule' : 'immunisé contre'} les dégâts${raison}.`;
+      if (ev.annule) return `${nom(ev.victime)} : ${ev.annule === 'Bouclier' ? 'le Bouclier annule' : ev.annule === 'Immunité' ? 'immunisé contre' : "le mal de l'invocation annule"} les dégâts${raison}.`;
       return `${nom(ev.victime)} subit ${ev.montant} dégât${ev.montant > 1 ? 's' : ''}${raison}${ev.reduit ? ' (Blindé)' : ''}${ev.redirige ? ` à la place de ${nom(ev.redirige)}` : ''}.`;
     }
     case 'elimination': return `${nomModele(ev.modele)} (${nomJoueur(ev.proprietaire, false)}) est éliminé${ev.exil ? ' et exilé (ressuscité, il ne retourne pas au cimetière)' : ''}.`;

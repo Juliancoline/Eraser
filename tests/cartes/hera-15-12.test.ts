@@ -172,7 +172,7 @@ describe('Pions d\'Héra créés ou refaits le 15/12/2026', () => {
   it('hera-ba-hal-traitre-zal-dry (Z\'bela - le Traître) : actif, sacrifiez un jeton Zal\'Dry pour 1 dégât à un Empereur adverse aléatoire', () => {
     const e = positionVide('actifs');
     const b = poser(e, 'hera-ba-hal-traitre-zal-dry', 0, 3, 2);
-    expect([b.atk, b.pv]).toEqual([3, 1]);
+    expect([b.atk, b.pv]).toEqual([4, 2]);
     expect(coutCarte(e, 0, { uid: 'x', modele: 'hera-ba-hal-traitre-zal-dry' }).faveurs).toEqual({ hera: 2, khim_tay: 2 });
     const goule = poser(e, 'jeton-goule', 0, 5, 2);
     const autre = poser(e, TEMOIN, 0, 6, 2);
@@ -281,7 +281,7 @@ describe('Pions d\'Héra créés ou refaits le 15/12/2026', () => {
     expect(coutCarte(e, 0, { uid: 'x', modele: 'hera-unathamas' }).faveurs).toEqual({ filitus: 7, hera: 7 });
     const u = poser(e, 'hera-unathamas', 0, 3, 2);
     expect([u.atk, u.pv, u.deplacement.cases]).toEqual([1, 1, 1]);
-    expect(u.motsCles).toEqual(['Bouclier']);
+    expect(u.motsCles).toEqual(['Bouclier', 'Conquérant']);
     const a = poser(e, TEMOIN, 0, 1, 2);
     const b = poser(e, 'jeton-goule', 0, 5, 2); // un jeton se sacrifie aussi
     const c = poser(e, TEMOIN, 0, 6, 2);
@@ -355,7 +355,7 @@ describe('Jeton Zal\'Dry (15/12/2026)', () => {
     const e = positionVide('combat');
     const em = empereurs(e);
     const goule = poser(e, 'jeton-goule', 1, 3, 4);
-    expect(goule.motsCles).toEqual(['Enragé']);
+    expect(goule.motsCles).toEqual(['Conquérant']);
     expect([goule.atk, goule.pv]).toEqual([4, 3]);
     const tueur = poser(e, TEMOIN, 0, 3, 3);
     fixerStats(e, tueur, { atk: 3 });

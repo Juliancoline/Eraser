@@ -94,7 +94,7 @@ describe('Filitus : cartes du 15/12/2026', () => {
   it("filitus-ifloris-reine-des-fleurs (Iflöris - Reine des fleurs) : Vol, Bouclier ; les cases où elle entre deviennent fleuries", () => {
     let e = positionVide('combat');
     const f = poser(e, 'filitus-ifloris-reine-des-fleurs', 0, 0, 0);
-    expect(f).toMatchObject({ atk: 2, pv: 1 });
+    expect(f).toMatchObject({ atk: 3, pv: 3 });
     expect(f.motsCles).toEqual(expect.arrayContaining(['Vol', 'Bouclier']));
     expect(fleurie(e, 0, 0)).toBe(false); // posée : elle n'est pas « entrée » sur sa case
     poser(e, TEMOIN, 1, 0, 2); // Vol : elle passe par-dessus

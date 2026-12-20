@@ -73,9 +73,9 @@ describe('Cartes du 19/12/2026 (troisième report)', () => {
   it("hera-cauchemar (Âpreté) : actif, gagne 1 mot-clé tiré au d12 ; s'il l'a déjà, il gagne +1 ATK et +1 PV", () => {
     const e = positionVide('actifs');
     const aprete = poser(e, 'hera-cauchemar', 0, 3, 1);
-    expect(aprete.motsCles).toEqual([]);
+    expect(aprete.motsCles).toEqual(['Conquérant']);
     const r = jouerAvec(e, { type: 'activer', joueur: 0, source: aprete.uid });
-    const mots = pion(r.etat, aprete.uid)!.motsCles;
+    const mots = pion(r.etat, aprete.uid)!.motsCles.filter((m) => m !== 'Conquérant');
     expect(mots).toHaveLength(1);
     expect(D12).toContain(mots[0]);
     expect(r.evenements.some((v) => v.type === 'de' && v.faces === 12)).toBe(true);
@@ -87,7 +87,7 @@ describe('Cartes du 19/12/2026 (troisième report)', () => {
     recalculer(g);
     const s = jouer(g, { type: 'activer', joueur: 0, source: comblee.uid });
     expect(pion(s, comblee.uid)).toMatchObject({ atk: 4, pv: 9 });
-    expect(pion(s, comblee.uid)!.motsCles).toHaveLength(12);
+    expect(pion(s, comblee.uid)!.motsCles).toHaveLength(13);
     refus(s, { type: 'activer', joueur: 0, source: comblee.uid }); // une fois par tour
   });
 

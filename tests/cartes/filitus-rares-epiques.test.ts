@@ -409,7 +409,7 @@ describe('Cartes épiques de Filitus', () => {
   it("filitus-compagnon-d-airain (Colette du bois) : +1 ATK et +1 PV chaque fois qu'un autre pion allié est soigné ; actif, transfère ses bonus à un pion allié adjacent", () => {
     let e = positionVide('actifs');
     const col = poser(e, 'filitus-compagnon-d-airain', 0, 3, 1);
-    expect(col).toMatchObject({ atk: 1, pv: 1 });
+    expect(col).toMatchObject({ atk: 2, pv: 2 });
     const voisin = poser(e, 'filitus-chevalier', 0, 3, 0);
     const paladin = poser(e, 'filitus-golem-de-pierre', 0, 6, 3); // actif : se soigne de 2 PV
     const emp = poser(e, 'empereur', 0, 0, 0, 'vrai');
@@ -424,20 +424,20 @@ describe('Cartes épiques de Filitus', () => {
     pion(e, paladin.uid)!.pv = 2;
     e = jouer(e, { type: 'activer', joueur: 0, source: paladin.uid });
     expect(pion(e, paladin.uid)!.pv).toBe(4);
-    expect(pion(e, col.uid)).toMatchObject({ atk: 2, pv: 2, pvMax: 2 });
+    expect(pion(e, col.uid)).toMatchObject({ atk: 3, pv: 3, pvMax: 3 });
     // Un soin par un sort ou un effet compte aussi.
     pion(e, voisin.uid)!.pv = 1;
     e = soin(e, voisin.uid);
-    expect(stats(e, col.uid)).toEqual([3, 3]);
+    expect(stats(e, col.uid)).toEqual([4, 4]);
     // Un soin qui ne rend aucun PV ne compte pas (pion déjà au maximum).
     e = soin(e, paladin.uid);
     expect(pion(e, paladin.uid)!.pv).toBe(5);
-    expect(stats(e, col.uid)).toEqual([4, 4]);
+    expect(stats(e, col.uid)).toEqual([5, 5]);
     e = soin(e, paladin.uid);
     expect(pion(e, paladin.uid)!.pv).toBe(6);
-    expect(stats(e, col.uid)).toEqual([5, 5]);
+    expect(stats(e, col.uid)).toEqual([6, 6]);
     e = soin(e, paladin.uid); // déjà à 6 / 6
-    expect(stats(e, col.uid)).toEqual([5, 5]);
+    expect(stats(e, col.uid)).toEqual([6, 6]);
     // Ni un Empereur, ni un pion adverse, ni elle-même.
     pion(e, emp.uid)!.pv = 1;
     e = soin(e, emp.uid);
@@ -446,12 +446,12 @@ describe('Cartes épiques de Filitus', () => {
     e = soin(e, ennemi.uid);
     pion(e, col.uid)!.pv = 1;
     e = soin(e, col.uid);
-    expect(stats(e, col.uid)).toEqual([5, 5]);
-    // Actif : tout ce qu'elle a au-delà de sa carte (1 / 1) passe au pion allié adjacent choisi.
+    expect(stats(e, col.uid)).toEqual([6, 6]);
+    // Actif : tout ce qu'elle a au-delà de sa carte (2 / 2) passe au pion allié adjacent choisi.
     e = jouer(e, { type: 'activer', joueur: 0, source: col.uid });
     expect(e.decision).toBeNull(); // un seul pion allié adjacent (l'Empereur n'est pas un pion)
     expect(stats(e, voisin.uid)).toEqual([2 + 4, 4 + 4]);
-    expect(stats(e, col.uid)).toEqual([1, 1]);
+    expect(stats(e, col.uid)).toEqual([2, 2]);
   });
 
   it("filitus-l-elue (Hyndarr - Reine des montagnes) : 16 ATK, 16 PV, Ancré ; à sa mort, invoque 1 jeton Colosse sur la zone de déploiement", () => {
@@ -521,7 +521,7 @@ describe('Cartes épiques de Filitus', () => {
   it("filitus-tour-de-siege (L'Humanité) : Blindé, Vol ; ses cases adjacentes sont pour vous des cases de déploiement", () => {
     let e = positionVide('jeu');
     const h = poser(e, 'filitus-tour-de-siege', 0, 4, 4);
-    expect(h).toMatchObject({ atk: 0, pv: 12 });
+    expect(h).toMatchObject({ atk: 0, pv: 10 });
     expect(h.motsCles).toEqual(expect.arrayContaining(['Blindé', 'Vol']));
     const chevalier = modele('filitus-chevalier');
     const occupant = poser(e, 'filitus-archer', 0, 3, 4);
@@ -553,7 +553,7 @@ describe('Cartes épiques de Filitus', () => {
     e = passerJusqua(e, 'combat', 1);
     const g = poser(e, 'filitus-guerrier', 1, 5, 6);
     e = jouer(e, { type: 'attaquer', joueur: 1, pion: g.uid, cible: { pion: h.uid } });
-    expect(pion(e, h.uid)!.pv).toBe(9);
+    expect(pion(e, h.uid)!.pv).toBe(7);
   });
 
   it("filitus-paladin-de-l-aube (Ahvaïn) : Bouclier, Rapide ; se soigne entièrement chaque fois qu'il élimine un pion", () => {

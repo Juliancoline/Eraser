@@ -217,7 +217,7 @@ describe('Cartes communes de Filitus', () => {
   it("filitus-medecin-de-peste (Nouveau Huvry'Or) : +1 ATK et +1 PV pour chaque pion allié qui meurt", () => {
     let e = positionVide('combat');
     const h = poser(e, 'filitus-medecin-de-peste', 1, 0, 7);
-    expect(h).toMatchObject({ atk: 1, pv: 1 });
+    expect(h).toMatchObject({ atk: 2, pv: 2 });
     const temoin = poser(e, 'filitus-medecin-de-peste', 0, 0, 0); // celui de l'adversaire ne gagne rien
     const victime = poser(e, 'filitus-archer', 1, 3, 4); // 1 PV
     const victime2 = poser(e, 'filitus-archer', 1, 5, 4);
@@ -225,17 +225,17 @@ describe('Cartes communes de Filitus', () => {
     const g2 = poser(e, 'universelles-mercenaire', 0, 5, 3);
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: g1.uid, cible: { pion: victime.uid } });
     expect(pion(e, victime.uid)).toBeUndefined();
-    expect(pion(e, h.uid)).toMatchObject({ atk: 2, pv: 2, pvMax: 2 });
-    e = jouer(e, { type: 'attaquer', joueur: 0, pion: g2.uid, cible: { pion: victime2.uid } });
     expect(pion(e, h.uid)).toMatchObject({ atk: 3, pv: 3, pvMax: 3 });
-    expect(pion(e, temoin.uid)).toMatchObject({ atk: 1, pv: 1 });
+    e = jouer(e, { type: 'attaquer', joueur: 0, pion: g2.uid, cible: { pion: victime2.uid } });
+    expect(pion(e, h.uid)).toMatchObject({ atk: 4, pv: 4, pvMax: 4 });
+    expect(pion(e, temoin.uid)).toMatchObject({ atk: 2, pv: 2 });
     // La mort d'un pion adverse ne lui donne rien.
     e = passerJusqua(e, 'combat', 1);
     const g3 = poser(e, 'universelles-mercenaire', 1, 4, 3);
     e = jouer(e, { type: 'attaquer', joueur: 1, pion: g3.uid, cible: { pion: g1.uid } }); // 4 dégâts sur 3 PV
     expect(pion(e, g1.uid)).toBeUndefined();
-    expect(pion(e, h.uid)).toMatchObject({ atk: 3, pv: 3 });
-    expect(pion(e, temoin.uid)).toMatchObject({ atk: 2, pv: 2 });
+    expect(pion(e, h.uid)).toMatchObject({ atk: 4, pv: 4 });
+    expect(pion(e, temoin.uid)).toMatchObject({ atk: 3, pv: 3 });
   });
 
   // ------------------------------------------------------------------ sorts

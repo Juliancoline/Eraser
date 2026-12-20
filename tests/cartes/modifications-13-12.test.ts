@@ -54,7 +54,7 @@ describe('Cartes nouvelles du 13/12/2026', () => {
   it('khim-tay-tireur-d-elite (Tireur d\'élite) : Rayon X, ses tirs traversent les pions', () => {
     const e = positionVide('combat');
     const tireur = poser(e, 'khim-tay-tireur-d-elite', 0, 3, 1);
-    expect(tireur).toMatchObject({ atk: 2, pv: 1, motsCles: ['Rayon X'] });
+    expect(tireur).toMatchObject({ atk: 2, pv: 2, motsCles: ['Rayon X'] });
     poser(e, TEMOIN, 1, 3, 3);
     const derriere = poser(e, TEMOIN, 1, 3, 6);
     expect(ciblesPossibles(e, tireur.uid).pions).toContain(derriere.uid);
@@ -75,7 +75,7 @@ describe('Cartes nouvelles du 13/12/2026', () => {
   it('hera-vampire-des-beants (Vampire des Béants) : Double attaque, Hâte', () => {
     const e = positionVide('combat');
     const v = poser(e, 'hera-vampire-des-beants', 0, 3, 1);
-    expect(v).toMatchObject({ atk: 2, pv: 1 });
+    expect(v).toMatchObject({ atk: 3, pv: 2 });
     expect(v.motsCles).toEqual(expect.arrayContaining(['Double attaque', 'Hâte']));
     expect(v.motsCles).not.toContain('Rapide');
     expect(modele('hera-vampire-des-beants').coutFaveurs).toEqual({ hera: 1, renanda: 1 });
@@ -94,25 +94,25 @@ describe('Cartes nouvelles du 13/12/2026', () => {
   it('filitus-sorciere-du-dieu-sans-nom (Sorcière Yül) : 5 faveurs Khim Tay pour +5 ATK, ou 5 faveurs Filitus pour +5 PV (un des deux par tour)', () => {
     let e = positionVide('actifs');
     const y = poser(e, 'filitus-sorciere-du-dieu-sans-nom', 0, 3, 1);
-    expect(y).toMatchObject({ atk: 1, pv: 1 });
+    expect(y).toMatchObject({ atk: 2, pv: 2 });
     refus(e, { type: 'activer', joueur: 0, source: y.uid, capacite: 0 });
     e.joueurs[0].faveurs.khim_tay = 5;
     e.joueurs[0].faveurs.filitus = 5;
     const avant = structuredClone(e);
     e = activer(e, y.uid, 0);
-    expect(pion(e, y.uid)).toMatchObject({ atk: 6, pv: 1 });
+    expect(pion(e, y.uid)).toMatchObject({ atk: 7, pv: 2 });
     expect(e.joueurs[0].faveurs.khim_tay).toBe(0);
     // Deux actifs sur un pion : un seul des deux par tour.
     refus(e, { type: 'activer', joueur: 0, source: y.uid, capacite: 1 });
     e = activer(avant, y.uid, 1);
-    expect(pion(e, y.uid)).toMatchObject({ atk: 1, pv: 6 });
+    expect(pion(e, y.uid)).toMatchObject({ atk: 2, pv: 7 });
     expect(e.joueurs[0].faveurs.filitus).toBe(0);
   });
 
   it('renanda-assassin-hesh-lir (Assassin Hesh\'Lir) : se déploie aussi à côté de vos pions et Empereurs', () => {
     const e = positionVide('jeu');
     const m = modele('renanda-assassin-hesh-lir');
-    expect(m).toMatchObject({ atk: 3, pv: 1 });
+    expect(m).toMatchObject({ atk: 3, pv: 2 });
     poser(e, TEMOIN, 0, 4, 5);
     poser(e, 'empereur', 0, 0, 3, 'vrai');
     poser(e, TEMOIN, 1, 6, 4); // pion adverse : non

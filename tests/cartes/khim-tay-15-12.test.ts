@@ -133,7 +133,7 @@ describe('Khim Tay : cartes du 15/12/2026', () => {
   });
 
   it('khim-tay-soldat-reanime (Tireur réanimé) : +1 ATK par jeton Tombe que vous avez en jeu', () => {
-    expect(stats('khim-tay-soldat-reanime')).toEqual({ atk: 2, pv: 1 });
+    expect(stats('khim-tay-soldat-reanime')).toEqual({ atk: 2, pv: 2 });
     const e = positionVide('combat');
     const tireur = poser(e, 'khim-tay-soldat-reanime', 0, 3, 1);
     expect(pion(e, tireur.uid)!.atk).toBe(2);
@@ -190,7 +190,7 @@ describe('Khim Tay : cartes du 15/12/2026', () => {
   it("khim-tay-tireur-d-elite (Sœur sombre) : portée de 4 à 6 cases H V D, Rayon X ; +1 dégât par pion ou Empereur adverse traversé", () => {
     const e = positionVide('combat');
     const tireur = poser(e, 'khim-tay-tireur-d-elite', 0, 3, 1);
-    expect([tireur.atk, tireur.pv]).toEqual([2, 1]);
+    expect([tireur.atk, tireur.pv]).toEqual([2, 2]);
     expect(tireur.motsCles).toEqual(['Rayon X']);
     const pres = poser(e, TEMOIN, 1, 3, 4); // à 3 cases : trop près depuis le 16/12/2026
     expect(ciblesPossibles(e, tireur.uid).pions).toEqual([]);

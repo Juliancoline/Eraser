@@ -66,6 +66,8 @@ const CALQUES: Record<MotCle, { fond?: string; dessus?: string }> = {
   Hâte: { fond: '<svg viewBox="0 0 100 100"><path d="M50 3 A47 47 0 0 1 94 36"/><path d="M50 97 A47 47 0 0 1 6 64"/><path class="fin" d="M88 70 A43 43 0 0 1 62 93"/><path class="fin" d="M12 30 A43 43 0 0 1 38 7"/></svg>' },
   // Lueur rouge qui bat comme un cœur en colère.
   Enragé: { fond: '<b class="coeur"></b>', dessus: '<b class="cerne"></b>' },
+  // Un étendard d'or planté au bord du jeton, qui claque au vent : il prend la place de ce qu'il abat.
+  Conquérant: { dessus: '<svg class="etendard" viewBox="0 0 40 60"><path class="hampe" d="M6 4 V58"/><path class="drapeau" d="M7 6 C17 2 25 12 36 7 V27 C25 32 17 22 7 27Z"/></svg>' },
 };
 
 /** Le HTML des effets d'une liste de mots-clés, dans l'ordre du d12 (le rendu d'un pion pourra l'écrire tel quel). */

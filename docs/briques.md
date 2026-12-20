@@ -306,6 +306,8 @@ Ajoutés avec le troisième report de l'atelier du 19/12/2026 et les règles des
 - Voyance : option `voyanceSousLeDeck` (les cartes regardées et non gardées repassent sous le deck), avec `voyanceCimetiere` (Voyance seulement à la pioche du tour).
 - Infection : option `infectionEpargneTourEntree` (`Pion.entreInfecteeTour`), pas de dégâts de fin de tour le tour où le pion entre sur la case.
 - `avancer` prend `attaquer_bloque: true` (Rotas Qhat, second report du 20/12/2026) : arrêté par un pion ou un Empereur adverse sur la case où il allait, le pion l'attaque (`resoudreAttaque` : ses dégâts, Riposte, Explosif) ; cette attaque ne compte pas parmi les siennes du tour.
+- Mot-clé `Conquérant` (troisième report du 20/12/2026) : `conquerir` de `partie.ts`, après l'attaque d'un pion qui l'a ; si la cible (un pion, pas un Empereur) est à 0 PV, l'attaquant prend sa case si elle tient toutes ses cases libres, et y entre (`entrerCases`), sans compter dans les déplacements du tour.
+- Option `malInvocationEffets` : `infliger` de `combat.ts` annule (« Mal de l'invocation ») les dégâts de raison `effet` dont la source est un pion arrivé ce tour (`empereurEpargne`) ou un bâtiment arrivé ce tour (`Batiment.arriveTour`), contre un Empereur resté dans sa moitié.
 
 ## Cartes Récompense et quêtes
 

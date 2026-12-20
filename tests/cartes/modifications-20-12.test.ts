@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { modele } from '../../src/moteur/cartes.ts';
+import { recalculer } from '../../src/moteur/derive.ts';
 import { appliquer, casesDePose, deplacementsPossibles } from '../../src/moteur/partie.ts';
 import { ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Case, Etat, OptionDecision } from '../../src/moteur/types.ts';
@@ -175,5 +176,140 @@ describe('Cartes du 20/12/2026', () => {
     const r2 = jouerAvec(r.etat, { type: 'attaquer', joueur: 0, pion: b.uid, cible: { pion: loin.uid } });
     expect(pion(r2.etat, loin.uid)).toBeUndefined();
     expect(pion(r2.etat, garde.uid)!.pv).toBe(pvGarde - 2);
+  });
+});
+
+// Troisième report du 20/12/2026 : mot-clé Conquérant, statistiques changées, note de Julian sur la Cité de Sang.
+describe('Conquérant et mal de l\'invocation des effets (20/12/2026, troisième report)', () => {
+  const conquerant = (e: Etat, p: { uid: string }) => {
+    const q = pion(e, p.uid)!;
+    q.base.motsCles.push('Conquérant');
+    recalculer(e);
+    return q;
+  };
+
+  it('Conquérant : il prend la place du pion qu\'il élimine par son attaque, au contact comme de loin', () => {
+    let e = positionVide('combat');
+    const g = conquerant(e, poser(e, TEMOIN, 0, 3, 3));
+    const cible = poser(e, TEMOIN, 1, 3, 4);
+    fixerStats(e, cible, { pv: 1 });
+    e = jouer(e, { type: 'attaquer', joueur: 0, pion: g.uid, cible: { pion: cible.uid } });
+    expect(pion(e, cible.uid)).toBeUndefined();
+    expect(pion(e, g.uid)).toMatchObject({ x: 3, y: 4 });
+    // Ce n'est pas un des déplacements du tour.
+    expect(e.pionsDeplaces).not.toContain(g.uid);
+
+    // De loin : l'Archer saute sur la case de sa victime ; il entre sur la case (case infectée : 1 dégât).
+    let f = positionVide('combat');
+    const a = conquerant(f, poser(f, 'universelles-archer', 0, 3, 1));
+    const loin = poser(f, TEMOIN, 1, 3, 4);
+    fixerStats(f, loin, { pv: 1 });
+    f.casesInfectees.push({ x: 3, y: 4 });
+    f = jouer(f, { type: 'attaquer', joueur: 0, pion: a.uid, cible: { pion: loin.uid } });
+    expect(pion(f, a.uid)).toMatchObject({ x: 3, y: 4, pv: 1 });
+  });
+
+  it('Conquérant : rien si la cible survit, ni pour un Empereur ; sans le mot-clé, rien', () => {
+    let e = positionVide('combat');
+    const g = conquerant(e, poser(e, TEMOIN, 0, 3, 3));
+    const solide = poser(e, TEMOIN, 1, 3, 4);
+    fixerStats(e, solide, { pv: 9 });
+    e = jouer(e, { type: 'attaquer', joueur: 0, pion: g.uid, cible: { pion: solide.uid } });
+    expect(pion(e, g.uid)).toMatchObject({ x: 3, y: 3 });
+
+    let f = positionVide('combat');
+    const h = conquerant(f, poser(f, TEMOIN, 0, 3, 3));
+    const faux = poser(f, 'empereur', 1, 3, 4, 'faux');
+    fixerStats(f, faux, { pv: 1 });
+    f = jouer(f, { type: 'attaquer', joueur: 0, pion: h.uid, cible: { pion: faux.uid } });
+    expect(pion(f, faux.uid)).toBeUndefined();
+    expect(pion(f, h.uid)).toMatchObject({ x: 3, y: 3 });
+
+    let s = positionVide('combat');
+    const t = poser(s, TEMOIN, 0, 3, 3);
+    const v = poser(s, TEMOIN, 1, 3, 4);
+    fixerStats(s, v, { pv: 1 });
+    s = jouer(s, { type: 'attaquer', joueur: 0, pion: t.uid, cible: { pion: v.uid } });
+    expect(pion(s, t.uid)).toMatchObject({ x: 3, y: 3 });
+  });
+
+  it('cartes Conquérant : jeton Zal\'Dry (sans Enragé), Huacoàlt (sans Ancré), Zajaex\'us (+2 déplacement, Colosse)', () => {
+    const e = positionVide('combat');
+    expect(poser(e, 'jeton-goule', 0, 1, 1).motsCles).toEqual(['Conquérant']);
+    for (const id of ['filitus-golem-de-pierre', 'hera-arpenteur-de-la-fange', 'hera-cauchemar', 'hera-unathamas', 'renanda-chevalier', 'renanda-errol-capitaine-du-leviathan']) {
+      expect(modele(id).motsCles, id).toContain('Conquérant');
+    }
+    expect(modele('hera-amalgame-des-damnes').motsCles).toEqual(['Conquérant']);
+    expect(modele('hera-amalgame-des-damnes').nom).toBe('Huacoàlt - Misère');
+    const z = modele('hera-zajaex-us');
+    expect(z.motsCles).toEqual(['Conquérant']);
+    expect(z.deplacement).toMatchObject({ cases: 1 });
+    expect(z.deplacement.directions).toHaveLength(8);
+    let f = positionVide('jeu');
+    f.joueurs[0].faveurs.hera = 20;
+    poser(f, 'empereur', 0, 1, 0, 'vrai');
+    const faux = poser(f, 'empereur', 0, 6, 0, 'faux');
+    const uid = donnerCarte(f, 0, 'hera-zajaex-us');
+    f = jouer(f, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 3, y: 1 } });
+    while (f.decision) f = choisir(f, option(f, { pion: faux.uid }));
+    const zp = f.pions.find((p) => p.modele === 'hera-zajaex-us')!;
+    expect(zp.deplacement.cases).toBe(3);
+  });
+
+  it("Cité de Sang posée ce tour : ses dégâts n'atteignent pas un Empereur resté dans sa moitié ; le tour suivant, si", () => {
+    const regles = { malInvocationEmpereurs: true, malInvocationMoitie: true, malInvocationEffets: true };
+    const e = positionVide('actifs', regles);
+    const cite = poserBatiment(e, 'hera-gibet-des-rois', 0, 3);
+    cite.arriveTour = e.tour;
+    const emp = poser(e, 'empereur', 1, 3, 7, 'vrai');
+    fixerStats(e, emp, { pv: 10 });
+    const r = jouerAvec(e, { type: 'activer', joueur: 0, source: cite.uid });
+    expect(pion(r.etat, emp.uid)!.pv).toBe(10);
+    expect(r.evenements).toContainEqual(expect.objectContaining({ type: 'degats', victime: emp.uid, montant: 0, annule: "Mal de l'invocation" }));
+    // Un pion, lui, est touché.
+    const f = positionVide('actifs', regles);
+    const c2 = poserBatiment(f, 'hera-gibet-des-rois', 0, 3);
+    c2.arriveTour = f.tour;
+    const p = poser(f, TEMOIN, 1, 3, 7);
+    fixerStats(f, p, { pv: 10 });
+    expect(pion(jouer(f, { type: 'activer', joueur: 0, source: c2.uid }), p.uid)!.pv).toBe(5);
+    // Posée à un tour d'avant : l'Empereur est touché.
+    const g = positionVide('actifs', regles);
+    const c3 = poserBatiment(g, 'hera-gibet-des-rois', 0, 3);
+    c3.arriveTour = g.tour - 2;
+    const emp2 = poser(g, 'empereur', 1, 3, 7, 'vrai');
+    fixerStats(g, emp2, { pv: 10 });
+    expect(pion(jouer(g, { type: 'activer', joueur: 0, source: c3.uid }), emp2.uid)!.pv).toBe(5);
+    // Un Empereur sorti de sa moitié n'est plus protégé.
+    const h = positionVide('actifs', regles);
+    const c4 = poserBatiment(h, 'hera-gibet-des-rois', 0, 3);
+    c4.arriveTour = h.tour;
+    const emp3 = poser(h, 'empereur', 1, 3, 2, 'vrai');
+    fixerStats(h, emp3, { pv: 10 });
+    expect(pion(jouer(h, { type: 'activer', joueur: 0, source: c4.uid }), emp3.uid)!.pv).toBe(5);
+  });
+
+  it("un pion arrivé ce tour n'inflige pas de dégâts par ses effets à un Empereur resté dans sa moitié (Enragé y échappe)", () => {
+    const regles = { malInvocationEmpereurs: true, malInvocationMoitie: true, malInvocationEffets: true };
+    const e = positionVide('actifs', regles);
+    const source = poser(e, TEMOIN, 0, 3, 1);
+    source.arriveTour = e.tour;
+    const emp = poser(e, 'empereur', 1, 3, 7, 'vrai');
+    fixerStats(e, emp, { pv: 10 });
+    const frapper = [{ brique: 'infliger', cible: { qui: 'tous', objet: 'empereur', camp: 'adverse' }, valeur: 3 }];
+    expect(pion(appliquerEffets(e, 0, frapper, source).etat, emp.uid)!.pv).toBe(10);
+    // Un sort n'est pas concerné.
+    expect(pion(appliquerEffets(e, 0, frapper).etat, emp.uid)!.pv).toBe(7);
+    // Enragé y échappe.
+    source.base.motsCles.push('Enragé');
+    recalculer(e);
+    expect(pion(appliquerEffets(e, 0, frapper, source).etat, emp.uid)!.pv).toBe(7);
+    // Sans l'option (parties d'avant), rien ne change.
+    const f = positionVide('actifs', { malInvocationEmpereurs: true, malInvocationMoitie: true, malInvocationEffets: false });
+    const s2 = poser(f, TEMOIN, 0, 3, 1);
+    s2.arriveTour = f.tour;
+    const emp2 = poser(f, 'empereur', 1, 3, 7, 'vrai');
+    fixerStats(f, emp2, { pv: 10 });
+    expect(pion(appliquerEffets(f, 0, frapper, s2).etat, emp2.uid)!.pv).toBe(7);
   });
 });

@@ -53,7 +53,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Invoque une carte aléatoire du cimetière » : quelle carte, de quel cimetière, à quel prix ? Interprétation retenue : un pion tiré au hasard dans votre cimetière, posé gratuitement sur une case libre de votre zone de déploiement, au choix (son effet « à l'arrivée » a lieu). Les sorts et les bâtiments du cimetière ne sont pas tirés.
 - **Éclipse** (Épique, Sort) — « Piochez 1 carte par pion que vous avez en jeu. »  
   « Autant que vous avez de pion sur votre plateau » : interprétation retenue, vos pions en jeu, jetons et pions bâtiments compris, Empereurs exclus (« pion » exclut les Empereurs).
-- **Âpreté** (Épique, Pion) — « Actif : ce pion gagne 1 mot-clé aléatoire ; s'il l'a déjà, il gagne +1 ATK et +1 PV. »  
+- **Âpreté** (Épique, Pion) — « Passif : Conquérant. / Actif : ce pion gagne 1 mot-clé aléatoire ; s'il l'a déjà, il gagne +1 ATK et +1 PV. »  
   Âpreté (19/12/2026) : « gagne 1 mot-clé aléatoire ; s'il l'a déjà, il gagne +1 ATK et +1 PV » : interprétation retenue, le mot-clé est tiré au d12 parmi les 12 (comme Élixir de corruption : ni Enragé ni Hâte) ; il est permanent ; s'il l'a déjà, il gagne +1 ATK et +1 PV, pour toujours (les PV gagnés montent son maximum). Est-ce bien cela ?
 - **Sœur sombre** (Commun, Pion) — « Passif : Rayon X. / Passif : son attaque inflige +1 par pion ou Empereur adverse qu'elle traverse. »  
   « +1 dégât par pion ou Empereur adverse qu'elle traverse » : interprétation retenue : son attaque inflige +1 dégât par pion ou Empereur adverse que la ligne de tir traverse avant sa cible (grâce à Rayon X) ; les alliés traversés ne comptent pas. Est-ce bien cela ?
@@ -84,7 +84,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   Le jeton Zal'Dry sacrifié inflige aussi, à sa mort, 1 dégât à un Empereur adverse aléatoire : avec l'actif, cela fait 2 dégâts (tirés séparément). Est-ce voulu ?
 - **Mirenred - l'Opportunité** (Épique, Pion) — « Passif : chaque fois que vous piochez 1 carte, gagnez 1 faveur Héra. »  
   « Pour chaque carte piochée » : interprétation retenue, chaque carte que vous piochez (pioche du tour et effets), pas celles de l'adversaire. Est-ce bien cela ?
-- **Destruction** (Épique, Pion) — « Passif : Bouclier. / Passif : peut utiliser son actif autant de fois que vous voulez par tour. / Actif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK et +1 PV, puis se déplace sur une case adjacente. »  
+- **Destruction** (Épique, Pion) — « Passif : Bouclier, Conquérant. / Passif : peut utiliser son actif autant de fois que vous voulez par tour. / Actif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK et +1 PV, puis se déplace sur une case adjacente. »  
   « Se déplace sur case adjacente choisie » : interprétation retenue : après le sacrifice, ce pion gagne +1 ATK, puis vous le déplacez sur une case libre adjacente (4 cases en croix), sans utiliser un des déplacements du tour ; s'il n'y en a pas, il ne bouge pas. Le gain de déplacement d'avant (+1 déplacement) est retiré.
 - **Adlmarad - la Domination** (Épique, Pion) — « Passif : chaque fois que vous piochez une carte, invoquez 1 jeton Pantin sur votre zone de déploiement. »  
   Adlmarad (20/12/2026) : « chaque fois que vous piochez une carte, invoquez 1 jeton Pantin » : chaque carte que vous piochez (la pioche du tour et les pioches des effets), pas celles de l'adversaire ; une carte détruite par une main pleine ne compte pas, ni les cartes regardées par Voyance. Sans case libre dans votre zone de déploiement, rien n'arrive. Le texte de l'atelier disait « jeton Patin » : lu comme le jeton Pantin créé le même jour. Est-ce bien cela ?
@@ -218,7 +218,7 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Araignée du Val'Helm** (Commun, Pion) — « Passif : Vol. / Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Vermine. »  
   « Adjacente à un pion de type Araignée » : interprétation retenue : les 4 cases en croix autour d'un de vos pions ou Empereurs de type Araignée (jetons Araignée, et Dirakäs, Mère des Araignées, qui est un Empereur). Les pions de type Araignée de l'adversaire ne comptent pas. Est-ce bien cela ?
   **Réponse de Julian :** Julian, 17/12/2026 : confirmé : seulement autour de vos pions ou Empereurs Araignée (D5).
-- **Huacoàlt** (Épique, Pion) — « Passif : à son arrivée, son ATK et ses PV deviennent égaux au nombre de pions dans les 2 cimetières. / Passif : Ancré. »  
+- **Huacoàlt - Misère** (Épique, Pion) — « Passif : Conquérant. / Passif : à son arrivée, son ATK et ses PV deviennent égaux au nombre de pions dans les 2 cimetières. »  
   ATK et PV recalculés en continu, ou fixés à l'arrivée ?
   **Réponse de Julian :** Uniquement lors de l'arrivé en jeu. Si de nouvelle carte arrivent dans le cimétière, son attaque et sa vie ne pas mise à jour.
 
@@ -245,7 +245,7 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Marionnettes de chair** (Rare, Sort) — « Tous vos pions avancent de 3 cases ; un pion arrêté par un autre pion échange de place avec lui. »  
   « Un pion arrêté par un autre pion échange de place avec lui » : interprétation retenue : un de vos pions qui bute sur un pion (allié ou adverse non Ancré, d'une seule case) échange de place avec lui, puis continue d'avancer s'il lui reste des cases (il peut en échanger plusieurs). Arrêté par le bord ou une case détruite, il s'arrête. Le pion échangé recule sans subir de dégâts. Est-ce bien cela ?
   **Réponse de Julian :** Tous vos pions, même immobiles (pions bâtiments compris), avancent de 3 cases et s'arrêtent au premier obstacle. L'ancien effet (jouer les déplacements adverses) disparaît.
-- **Zajaex'us** (Épique, Pion) — « Passif : à son arrivée, sacrifiez votre Faux-Empereur pour que ce pion gagne +6 ATK et +6 PV. »  
+- **Zajaex'us** (Épique, Pion) — « Passif : Conquérant. / Passif : à son arrivée, sacrifiez votre Faux-Empereur pour que ce pion gagne +6 ATK, +6 PV et +2 déplacement. »  
   Si votre Faux-Empereur est déjà mort, que se passe-t-il ? Interprétation retenue : pas de bonus, Zajaex'us reste 6/6. Le sacrifice révèle à l'adversaire lequel de vos Empereurs est le vrai.
   **Réponse de Julian :** Je confirme ton interprétation.
 - **Éveil des pierres** (Épique, Sort) — « Vos bâtiments deviennent des pions bâtiments : ils gagnent autant d'ATK que de PV, gardent production et actif et se déplacent de 2 V, portée 1 V. »  
@@ -317,7 +317,7 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Silence** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda et 1 / 2 / 3 faveurs Héra. / Passif : vos pions ont +1 déplacement. »  
   « Augmente votre nombre de déplacement maximum par pion de 1 » : interprétation retenue, chacun de vos pions se déplace d'une case de plus (pas un pion de plus déplacé par tour). Est-ce bien cela ?
   **Réponse de Julian :** Julian, 17/12/2026 : confirmé : une case de plus pour chacun de vos pions (D7).
-- **Désespoir** (Épique, Pion) — « Passif : à son arrivée, éliminez tous les autres pions. »  
+- **Désespoir** (Épique, Pion) — « Passif : Conquérant. / Passif : à son arrivée, éliminez tous les autres pions. »  
   « Passif : détruit tous autres pions sur le plateau » : interprétation retenue : à son arrivée, il élimine tous les autres pions, alliés et adverses, jetons et pions bâtiments compris, mais pas les Empereurs (note de Julian : « n'inflige plus de dégâts aux Empereurs »). Les pions posés ensuite restent en jeu. Ou bien faut-il que tout pion qui arrive tant qu'il est là soit éliminé ?
   **Réponse de Julian :** Julian, 17/12/2026 : les pions posés après Désespoir restent, et il n'élimine pas les Empereurs (A9).
 - **Ödos - Père des titans** (Épique, Pion) — « Actif : tous vos pions avancent de 1 case et tous les pions adverses reculent de 1 case. »  

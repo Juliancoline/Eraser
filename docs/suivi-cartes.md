@@ -83,6 +83,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Oracle de l'Empire | `khim-tay-oracle-de-l-empire` | Commun | Pion | 1 | oui | testée |
 | Oubli | `khim-tay-oubli` | Commun | Sort | 1 | oui | testée |
 | Pâturage éternel | `khim-tay-ossuaire` | Commun | Bâtiment | 1 | oui | testée |
+| Percepteur de l'empire | `khim-tay-chroniqueur` | Commun | Pion | 1 | oui | testée |
 | Piqure de Dirakäs | `hera-rite-de-vigueur` | Commun | Sort | 1 | oui | testée |
 | Privation | `khim-tay-silence` | Commun | Sort | 1 | oui | testée |
 | Révélation | `khim-tay-revelation` | Commun | Sort | 1 | oui | testée |
@@ -92,7 +93,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Terres des nuits Eternelles.  | `khim-tay-exhumation` | Commun | Sort | 1 | oui | testée |
 | Toile | `khim-tay-toile` | Commun | Sort | 1 | oui | testée |
 | Tour des corbeaux | `khim-tay-tour` | Commun | Pion | 1 | oui | testée |
-| Tueur à gages | `khim-tay-chroniqueur` | Commun | Pion | 1 | oui | testée |
 | Voile des muettes | `khim-tay-tribut` | Commun | Sort | 1 | oui | testée |
 | Voile noire | `khim-tay-mur` | Commun | Pion | 1 | oui | testée |
 | Amon Akar | `khim-tay-chevalier-des-ombres` | Rare | Pion | 2 | oui | testée |
@@ -123,7 +123,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Dalpha - Enfant de la destruction | `khim-tay-dalpha-enfant-de-la-destruction` | Épique | Pion | 3 | oui | testée |
 | Dirakäs - Mère des Araignées | `empereur-dirakas-reine-des-chuchotements-mere-des-araignees` | Épique | Empereur | 3 | oui | testée |
 | Éclipse | `khim-tay-eclipse` | Épique | Sort | 3 | oui | testée |
-| Huacoàlt | `hera-amalgame-des-damnes` | Épique | Pion | 3 | oui | testée |
+| Huacoàlt - Misère | `hera-amalgame-des-damnes` | Épique | Pion | 3 | oui | testée |
 | Khim Tay - la Vie et la Mort | `empereur-khim-tay` | Épique | Empereur | 3 | oui | testée |
 | Les trois cœurs d'Animenor | `khim-tay-trone-de-khim-tay` | Épique | Bâtiment | 3 | oui | testée |
 | Lila - l'enfant perdue | `khim-tay-lila-l-enfant-perdue` | Épique | Pion | 3 | oui | testée |
