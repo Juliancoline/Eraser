@@ -2439,6 +2439,15 @@
   overflow-y: auto;
   padding: 0.2rem;
 }
+.znv-groupe {
+  grid-column: 1 / -1;
+  font-family: var(--police-titre);
+  font-size: 0.86rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--da-or);
+  margin-top: 0.4rem;
+}
 .znv-dep {
   display: flex;
   align-items: center;

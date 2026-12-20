@@ -6,7 +6,7 @@ import {
   appliquer, casesDePose, ciblesPossibles, colonnesLibres, creerPartie, deplacementsPossibles, joueurAttendu, rejouer,
 } from '../src/moteur/partie.ts';
 import { EMPEREURS, MODELES } from '../src/moteur/cartes.ts';
-import { DECKS_DEPART, deckDepart } from '../src/moteur/decks-depart.ts';
+import { DECKS_DU_JEU as DECKS_DEPART, deckDepart } from '../src/moteur/decks-depart.ts';
 import { DECKS, ErreurRegle, type Action, type DeckConstruit, type Etat, type IdJoueur, type OptionsRegles } from '../src/moteur/types.ts';
 import { creerAlea } from '../src/simulation/commun.ts';
 import { hauteur } from '../src/moteur/geometrie.ts';

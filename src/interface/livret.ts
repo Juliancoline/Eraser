@@ -3,7 +3,7 @@
 // Les textes ne contiennent que les balises <b> et <i>.
 
 import { NOMS_DECKS } from '../moteur/cartes.ts';
-import { DECKS_DEPART } from '../moteur/decks-depart.ts';
+import { DECKS_DEPART, DECKS_REFERENCE } from '../moteur/decks-depart.ts';
 import { effetSpecial, EFFETS_SPECIAUX, LEXIQUE_MOTS_CLES } from '../moteur/lexique.ts';
 import type { MotCle, OptionsRegles } from '../moteur/types.ts';
 
@@ -117,7 +117,7 @@ function butDuJeu(o: ReglesLivret): ChapitreLivret {
         [NOMS_DECKS.filitus, 'Défensif : soins, Bouclier, bâtiments'],
         [NOMS_DECKS.renanda, 'Déplacements : repousser, attirer, pièges']),
       p('Les cartes <b>universelles</b> (soldats, mercenaires et engins de siège) vont dans tous les decks et se paient en Pièces d\'Or (PO).'),
-      note(`${DECKS_DEPART.length} decks de départ sont proposés, d'une ou de deux divinités. Vous composez aussi vos propres decks (six au plus) dans la Collection, avec les cartes que vous possédez.`),
+      note(`${DECKS_DEPART.length} decks de départ sont proposés, d'une ou de deux divinités : vous en choisissez un à votre arrivée et recevez ses cartes. ${DECKS_REFERENCE.length} decks de référence servent à mesurer l'équilibrage : l'ordinateur les joue, et vous pouvez les copier dans vos decks. Vous composez aussi vos propres decks (six au plus) dans la Collection, avec les cartes que vous possédez.`),
       titre('Trois sortes de cartes'),
       liste(
         '<b>Pion</b> : une pièce posée sur le plateau, qui se déplace et attaque.',

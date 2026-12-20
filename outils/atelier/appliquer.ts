@@ -213,7 +213,7 @@ function ecrireQuetes(quetes: { id: string }[]): void {
  * remplacé, un deck créé est ajouté à la fin. Chaque document reporté est noté dans reportees.json sous « decks/<id> »,
  * comme les cartes. Les decks sont ensuite vérifiés par tests/deck-par-joueur.test.ts (taille, exemplaires, ids).
  */
-function ecrireDecks(docs: { id: string; nom?: string; divinite?: string; empereur?: string; archetype?: string; description?: string; plan?: string; note?: string; cartes?: { id: string; n: number }[]; modifie_le?: string }[]): void {
+function ecrireDecks(docs: { id: string; nom?: string; depart?: boolean; divinite?: string; empereur?: string; archetype?: string; description?: string; plan?: string; note?: string; cartes?: { id: string; n: number }[]; modifie_le?: string }[]): void {
   const chemin = `${racine}data/decks-depart.json`;
   const fichier = JSON.parse(readFileSync(chemin, 'utf8')) as { decks: Record<string, unknown>[] };
   const reportees = lireReportees();
@@ -221,7 +221,7 @@ function ecrireDecks(docs: { id: string; nom?: string; divinite?: string; empere
   for (const d of docs) {
     if (d.modifie_le && reportees[`decks/${d.id}`] === d.modifie_le) { console.log(`Deck ${d.id} : déjà reporté, sauté.`); continue; }
     const propre = {
-      id: d.id, nom: (d.nom ?? '').trim(), divinite: d.divinite, ...((d.empereur ?? '').trim() ? { empereur: d.empereur!.trim() } : {}), archetype: (d.archetype ?? '').trim(), description: (d.description ?? '').trim(), plan: (d.plan ?? '').trim(),
+      id: d.id, nom: (d.nom ?? '').trim(), depart: d.depart === true, divinite: d.divinite, ...((d.empereur ?? '').trim() ? { empereur: d.empereur!.trim() } : {}), archetype: (d.archetype ?? '').trim(), description: (d.description ?? '').trim(), plan: (d.plan ?? '').trim(),
       ...((d.note ?? '').trim() ? { note: d.note!.trim() } : {}),
       cartes: (d.cartes ?? []).filter((c) => c.n > 0).map((c) => ({ id: c.id, n: c.n })),
     };

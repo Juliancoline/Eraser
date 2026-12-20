@@ -13,7 +13,7 @@
 // été tapé reste dans les champs. Les liens reçus par e-mail ouvrent la page avec ?confirmer=… ou ?reinitialiser=….
 
 import { NOMS_DECKS } from '../moteur/cartes.ts';
-import { DECKS_DEPART } from '../moteur/decks-depart.ts';
+import { DECKS_DEPART, DECKS_DU_JEU } from '../moteur/decks-depart.ts';
 import { echapper } from './carte.ts';
 import { iconeDivinite, logoSvg, PARCHEMIN_CLAIR } from './dessin.ts';
 import { allerA, boutonRetour, cadre, plaqueBouton, retourCoin, titreCentre } from './ecrans.ts';
@@ -354,7 +354,7 @@ export function sceneCompte(fond: string | null): string {
   const d = new Date(c.creeLe);
   const date = Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   const co = collectionChargee();
-  const depart = co ? DECKS_DEPART.find((x) => x.id === co.deckDepart) : undefined;
+  const depart = co ? DECKS_DU_JEU.find((x) => x.id === co.deckDepart) : undefined;
   if (statsPseudo !== c.pseudo && typeof fetch === 'function') {
     statsPseudo = c.pseudo;
     stats = null;
@@ -380,7 +380,7 @@ ${co?.accesComplet ? '' : `<form class="compte-formulaire zc-form" data-action="
 function ligneCollection(): string {
   const c = collectionChargee();
   if (!c) return '';
-  const depart = DECKS_DEPART.find((d) => d.id === c.deckDepart);
+  const depart = DECKS_DU_JEU.find((d) => d.id === c.deckDepart);
   const texte = [depart ? `deck de départ « ${echapper(depart.nom)} »` : '', c.accesComplet ? 'toutes les cartes (code des testeurs)' : ''].filter(Boolean).join(', ');
   return texte ? `<div><dt class="sur-titre">Collection</dt><dd>${texte}</dd></div>` : '';
 }
@@ -394,7 +394,7 @@ function ecranCollectionPerdue(): string {
     </section>`, `${plaqueBouton('Se déconnecter', 'compte-deconnexion')}${plaqueBouton('Réessayer', 'compte-recharger', { principal: true })}`);
 }
 
-/** Premier choix du joueur : un des quatorze decks de départ, dont il reçoit toutes les cartes. */
+/** Premier choix du joueur : un des decks de départ (pas un deck de référence), dont il reçoit toutes les cartes. */
 function ecranDepart(): string {
   const vise = DECKS_DEPART.find((d) => d.id === etat.departVise) ?? null;
   const plaques = DECKS_DEPART.map((d) => `<button type="button" class="depart-deck deck-${d.divinite}" data-action="compte-depart-viser" data-deck="${d.id}" aria-pressed="${vise?.id === d.id}">
@@ -411,7 +411,7 @@ function ecranDepart(): string {
       </div>`
     : '<p class="meta depart-detail">Cliquez sur un deck pour lire sa description et son plan de jeu.</p>';
   return ecranCompte('depart', 'Choisissez votre deck de départ', `<section class="plaque ecran-panneau compte-panneau depart">
-      <p class="compte-texte">Bienvenue, <strong>${echapper(etat.compte?.pseudo ?? '')}</strong>. Pour commencer, choisissez un des quatorze decks de départ : vous recevrez toutes ses cartes dans votre collection.</p>
+      <p class="compte-texte">Bienvenue, <strong>${echapper(etat.compte?.pseudo ?? '')}</strong>. Pour commencer, choisissez un des ${DECKS_DEPART.length} decks de départ : vous recevrez toutes ses cartes dans votre collection.</p>
       ${note()}
       <div class="depart-decks" role="group" aria-label="Decks de départ">${plaques}</div>
       ${detail}
@@ -501,7 +501,7 @@ export function clicCompte(el: HTMLElement): boolean {
       etat.departVise = null;
       allerA('menu');
       rerendre();
-      annoncer(`Les cartes de « ${DECKS_DEPART.find((d) => d.id === deck)?.nom ?? deck} » sont dans votre collection.`);
+      annoncer(`Les cartes de « ${DECKS_DU_JEU.find((d) => d.id === deck)?.nom ?? deck} » sont dans votre collection.`);
       signalerSiPret();
     }).catch((err: Error) => {
       // Déjà choisi (autre onglet) : la collection à jour dit ce qu'il en est.

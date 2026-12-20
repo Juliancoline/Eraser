@@ -62,7 +62,7 @@ export class Collections {
     return r.obtenues;
   }
 
-  /** Premier choix du joueur : un des quatorze decks de départ, dont il reçoit toutes les cartes. Une seule fois par compte. */
+  /** Premier choix du joueur : un des decks de départ (pas un deck de référence), dont il reçoit toutes les cartes. Une seule fois par compte. */
   async choisirDepart(compteId: number, idDeck: unknown): Promise<CollectionVue> {
     const deck = DECKS_DEPART.find((d) => d.id === idDeck);
     if (!deck) throw new ErreurAcces(400, 'Deck de départ inconnu.');
@@ -86,7 +86,7 @@ export class Collections {
     return this.lire(compteId);
   }
 
-  /** Le deck donné d'office à un joueur qui n'en envoie pas : son deck de départ (le premier des six pour un testeur qui n'en a pas). */
+  /** Le deck donné d'office à un joueur qui n'en envoie pas : son deck de départ (le premier deck de départ pour un testeur qui n'en a pas ; un deck de référence reçu avant le 20/12/2026 reste le sien). */
   async deckParDefaut(compteId: number): Promise<{ depart: string }> {
     const vue = await this.lire(compteId);
     if (vue.deckDepart) return { depart: vue.deckDepart };

@@ -17,7 +17,7 @@
 //   récompense et les decks qui les contiennent ; « Ajouter les cartes au deck » y met d'un coup celles qui manquent.
 
 import { EMPEREURS, MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
-import { DECKS_DEPART, empereurParDefaut } from '../moteur/decks-depart.ts';
+import { DECKS_DU_JEU, empereurParDefaut } from '../moteur/decks-depart.ts';
 import { codeDeck, DECKS_MAX, diviniteDuDeck, etatDeck, lireCodeDeck, maxDansDeck, NOM_MAX, TAILLE_DECK, totalListe } from '../moteur/decks-joueur.ts';
 import type { DeckJoueur, ListeDeck } from '../moteur/decks-joueur.ts';
 import { QUETES } from '../moteur/quetes.ts';
@@ -219,11 +219,11 @@ export function modifierDepuisPartie(id: number, retour: RetourEditeur): boolean
   return true;
 }
 
-/** Copie un deck de départ dans « Mes decks » (pour le modifier) : le deck créé, ou une erreur (six decks déjà…). */
+/** Copie un deck du jeu (de départ ou de référence) dans « Mes decks » (pour le modifier) : le deck créé, ou une erreur (six decks déjà…). */
 export async function copierDepart(idDepart: string): Promise<DeckJoueur> {
-  const dep = DECKS_DEPART.find((x) => x.id === idDepart);
-  if (!dep) throw new ErreurDeck('Deck de départ inconnu.');
-  if (mesDecks().length >= DECKS_MAX) throw new ErreurDeck(`Vous avez déjà ${DECKS_MAX} decks : supprimez-en un dans la Collection pour copier ce deck de départ.`);
+  const dep = DECKS_DU_JEU.find((x) => x.id === idDepart);
+  if (!dep) throw new ErreurDeck('Deck inconnu.');
+  if (mesDecks().length >= DECKS_MAX) throw new ErreurDeck(`Vous avez déjà ${DECKS_MAX} decks : supprimez-en un dans la Collection pour copier ce deck.`);
   const d = await appeler<DeckJoueur>('/api/decks', { nom: dep.nom, empereur: dep.empereur ?? empereurParDefaut(dep.divinite), cartes: Object.fromEntries(dep.cartes.map((c) => [c.id, c.n])) });
   retenirDeck(d);
   return d;
@@ -474,11 +474,11 @@ function panneauDeck(): string {
   </aside>`;
 }
 
-/** L'Empereur montré sur un deck de départ (le sien, sinon celui de sa divinité). */
-const empereurDepart = (d: (typeof DECKS_DEPART)[number]) => d.empereur ?? empereurParDefaut(d.divinite);
+/** L'Empereur montré sur un deck du jeu (le sien, sinon celui de sa divinité). */
+const empereurDepart = (d: (typeof DECKS_DU_JEU)[number]) => d.empereur ?? empereurParDefaut(d.divinite);
 
 /**
- * « Nouveau deck » : trois portes illustrées (I Partir de rien, II Copier un deck de départ, III Coller un code), la porte
+ * « Nouveau deck » : trois portes illustrées (I Partir de rien, II Copier un deck du jeu, de départ ou de référence, III Coller un code), la porte
  * choisie cerclée d'or ; le bas de la fenêtre suit la porte.
  */
 function fenetreCreation(): string {
@@ -489,12 +489,12 @@ function fenetreCreation(): string {
   const bas = choix === 'vide'
     ? '<div class="znv-bas"><button type="button" class="zdk-lien" data-action="deck-creation-fermer">Annuler</button><button type="button" class="md-emp-bouton" data-action="deck-creer-vide"><i></i><span>Créer le deck vide</span></button></div>'
     : choix === 'depart'
-      ? `<div class="znv-departs">${DECKS_DEPART.map((d) => `<button type="button" class="znv-dep" data-action="deck-creer-depart" data-deck="${d.id}"><span class="znv-j" style="background-image:url(${illustrationAbsolue(empereurDepart(d))})"></span><span><b>${echapper(d.nom)}</b><small>${echapper(d.archetype ?? NOMS_DECKS[d.divinite])}</small></span></button>`).join('')}</div><div class="znv-bas"><span class="znv-aide">Un clic sur un deck le copie. Les cartes qui vous manquent restent grisées.</span><button type="button" class="zdk-lien" data-action="deck-creation-fermer">Annuler</button></div>`
+      ? `<div class="znv-departs">${DECKS_DU_JEU.map((d, i) => `${i === 0 ? '<span class="znv-groupe">Decks de départ</span>' : d.depart || DECKS_DU_JEU[i - 1]!.depart === false ? '' : '<span class="znv-groupe" title="Des decks pour mesurer l\'équilibrage, que l\'ordinateur joue aussi.">Decks de référence</span>'}<button type="button" class="znv-dep" data-action="deck-creer-depart" data-deck="${d.id}"><span class="znv-j" style="background-image:url(${illustrationAbsolue(empereurDepart(d))})"></span><span><b>${echapper(d.nom)}</b><small>${echapper(d.archetype ?? NOMS_DECKS[d.divinite])}</small></span></button>`).join('')}</div><div class="znv-bas"><span class="znv-aide">Un clic sur un deck le copie. Les cartes qui vous manquent restent grisées.</span><button type="button" class="zdk-lien" data-action="deck-creation-fermer">Annuler</button></div>`
       : `<form class="md-code znv-code" data-action="deck-creer-code" novalidate><textarea class="md-code-champ" name="code" rows="2" placeholder="ERASER1…" spellcheck="false" aria-label="Code de deck" data-champ="deck-code">${echapper(codeColle)}</textarea><div class="znv-bas"><p class="compte-message erreur" role="status">${echapper(messageCreation)}</p><button type="button" class="zdk-lien" data-action="deck-creation-fermer">Annuler</button><button type="submit" class="md-emp-bouton"><i></i><span>Créer depuis ce code</span></button></div></form>`;
-  const pile = `<span class="znv-pile">${DECKS_DEPART.slice(0, 6).map((d) => `<i style="background-image:url(${illustrationAbsolue(empereurDepart(d))})"></i>`).join('')}</span>`;
+  const pile = `<span class="znv-pile">${DECKS_DU_JEU.slice(0, 6).map((d) => `<i style="background-image:url(${illustrationAbsolue(empereurDepart(d))})"></i>`).join('')}</span>`;
   return `<div class="md-fenetre-fond" data-action="deck-creation-fermer"><section class="md-fenetre znv" role="dialog" aria-label="Nouveau deck">
     <h2>Nouveau deck</h2><p class="znv-sous">Votre ${mesDecks().length + 1}e deck sur ${DECKS_MAX}. Il est enregistré sur votre compte dès sa création.</p>
-    <div class="znv-portes">${porte('vide', 'I', 'empereur-l-inconnue', 'Partir de rien', 'Un deck vide, avec votre premier Empereur. Vous le changez dans l\'onglet Empereurs, puis vous ajoutez vos cartes une à une.')}${porte('depart', 'II', 'empereur-hastur-la-perpetuation-l-extinction', 'Copier un deck de départ', `Un des ${DECKS_DEPART.length} decks de départ, à modifier ensuite à votre goût.`, pile)}${porte('code', 'III', 'empereur-renanda-reine-des-profondeurs', 'Coller un code', 'La liste d\'un autre joueur. Les cartes que vous n\'avez pas restent grisées.')}</div>
+    <div class="znv-portes">${porte('vide', 'I', 'empereur-l-inconnue', 'Partir de rien', 'Un deck vide, avec votre premier Empereur. Vous le changez dans l\'onglet Empereurs, puis vous ajoutez vos cartes une à une.')}${porte('depart', 'II', 'empereur-hastur-la-perpetuation-l-extinction', 'Copier un deck du jeu', `Un des ${DECKS_DU_JEU.length} decks de départ ou de référence, à modifier ensuite à votre goût.`, pile)}${porte('code', 'III', 'empereur-renanda-reine-des-profondeurs', 'Coller un code', 'La liste d\'un autre joueur. Les cartes que vous n\'avez pas restent grisées.')}</div>
     ${bas}
   </section></div>`;
 }
@@ -853,7 +853,7 @@ export function clicMesDecks(el: HTMLElement, cible: EventTarget | null, rerendr
       return true;
     }
     case 'deck-creer-depart': {
-      const dep = DECKS_DEPART.find((x) => x.id === d.deck);
+      const dep = DECKS_DU_JEU.find((x) => x.id === d.deck);
       if (dep) void creer({ nom: dep.nom, empereur: dep.empereur ?? empereurParDefaut(dep.divinite), cartes: Object.fromEntries(dep.cartes.map((c) => [c.id, c.n])) });
       return true;
     }

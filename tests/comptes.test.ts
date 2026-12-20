@@ -18,7 +18,7 @@ import { DECKS_MAX, LISTE_MAX, TAILLE_DECK, codeDeck, etatDeck, lireCodeDeck, li
 import type { ListeDeck } from '../src/moteur/decks-joueur.ts';
 import { CARTES_COLLECTION, collectionComplete, limiteExemplaires } from '../src/moteur/collection.ts';
 import { EMPEREURS, MODELES } from '../src/moteur/cartes.ts';
-import { DECKS_DEPART, empereurParDefaut } from '../src/moteur/decks-depart.ts';
+import { DECKS_DEPART, DECKS_DU_JEU, empereurParDefaut } from '../src/moteur/decks-depart.ts';
 import type { Sql } from '../src/serveur/base.ts';
 import { Comptes, hacherMotDePasse, Limiteur, lirePseudo, verifierMotDePasse } from '../src/serveur/comptes.ts';
 import { expediteurMemoire, mettreEnPage } from '../src/serveur/courriel.ts';
@@ -770,7 +770,7 @@ describe('Contre l\'ordinateur', () => {
     const p = interne(code);
     expect(p.ordinateur).toMatchObject({ joueur: 1, niveau: 'facile' });
     expect(p.comptes[1]).toBeNull();
-    expect(DECKS_DEPART.map((d) => d.nom)).toContain(p.etat.options.decksConstruits![1]!.nom);
+    expect(DECKS_DU_JEU.map((d) => d.nom)).toContain(p.etat.options.decksConstruits![1]!.nom);
     // Ni salon, ni réglages, ni changement de deck.
     expect((await a.n.appel(`/api/parties/${code}/options`, { jeton, options: { bacASable: true } })).statut).toBe(403);
     expect((await a.n.appel(`/api/parties/${code}/deck`, { jeton, deck: { depart: DECKS_DEPART[2]!.id } })).statut).toBe(403);
@@ -796,7 +796,7 @@ describe('Contre l\'ordinateur', () => {
   // Demande de Julian du 16/12/2026 : choisir le deck de l'Ordinateur pour tester une affiche, même sans en avoir les cartes.
   it('le joueur choisit le deck de l\'Ordinateur (deck de départ ou un de ses decks), sans regarder sa collection', async () => {
     const a = await compteConfirme('affiche', DECKS_DEPART[2]!.id);
-    const sien = DECKS_DEPART[6]!;
+    const sien = DECKS_DU_JEU[6]!; // un deck de référence : l'Ordinateur joue aussi ceux-là
     const r = await a.n.appel('/api/ordinateur', { deck: { depart: DECKS_DEPART[2]!.id }, niveau: 'facile', deckOrdinateur: { depart: sien.id } });
     expect(r.statut).toBe(201);
     expect(interne((r.corps as { code: string }).code).etat.options.decksConstruits![1]!.nom).toBe(sien.nom);

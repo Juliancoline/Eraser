@@ -8,7 +8,7 @@
 // Le même SQL sert partout : ce qui passe les tests passe sur Railway.
 
 import { mkdirSync } from 'node:fs';
-import { DECKS_DEPART, empereurParDefaut } from '../moteur/decks-depart.ts';
+import { DECKS_DU_JEU, empereurParDefaut } from '../moteur/decks-depart.ts';
 import { DECKS } from '../moteur/types.ts';
 
 /** Ce que le serveur demande à la base : des requêtes à paramètres ($1, $2…) qui renvoient des lignes. */
@@ -195,7 +195,7 @@ function litteral(id: string): string {
 
 /** CASE SQL : l'Empereur du deck de départ nommé par la colonne (NULL si aucun). */
 function casDepart(colonne: string): string {
-  const cas = DECKS_DEPART.filter((d) => d.empereur).map((d) => `WHEN ${litteral(d.id)} THEN ${litteral(d.empereur!)}`).join(' ');
+  const cas = DECKS_DU_JEU.filter((d) => d.empereur).map((d) => `WHEN ${litteral(d.id)} THEN ${litteral(d.empereur!)}`).join(' ');
   return cas ? `(CASE ${colonne} ${cas} END)` : 'NULL';
 }
 

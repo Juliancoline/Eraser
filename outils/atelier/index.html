@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ERASER · Atelier des cartes</title>
-  <meta name="claude:search" content="Atelier des cartes du jeu ERASER : les 224 cartes et les jetons dessinés comme en jeu, à trier et filtrer par deck, rareté, catégorie et statistiques. Un clic ouvre la fiche d'une carte, dont chaque champ se modifie avec un aperçu en direct ; on y crée aussi de nouvelles cartes, des jetons et des cartes Récompense, l'onglet Quêtes sert à écrire les quêtes (cartes à jouer, récompense), l'onglet Statistiques montre en graphiques la répartition des cartes, leurs coûts et leurs valeurs par deck et par rareté, et l'onglet Decks de départ présente six decks construits (mode un deck par joueur) à ajuster carte par carte, avec la liste des cartes à rééquilibrer pour ce mode, et l'onglet Mots-clés et effets permet de modifier la règle des mots-clés (Vol, Bouclier, Riposte…) et des effets spéciaux du plateau (case infectée, case détruite, pièges Bombe et Baril, déplacement forcé, fatigue), avec leurs valeurs et les cartes qui les emploient. Les cartes modifiées ou créées gardent leur étiquette jusqu'à leur report dans le jeu. Sorte d'éditeur de cartes ou de base de cartes d'un jeu de cartes à collectionner.">
+  <meta name="claude:search" content="Atelier des cartes du jeu ERASER : les 224 cartes et les jetons dessinés comme en jeu, à trier et filtrer par deck, rareté, catégorie et statistiques. Un clic ouvre la fiche d'une carte, dont chaque champ se modifie avec un aperçu en direct ; on y crée aussi de nouvelles cartes, des jetons et des cartes Récompense, l'onglet Quêtes sert à écrire les quêtes (cartes à jouer, récompense), l'onglet Statistiques montre en graphiques la répartition des cartes, leurs coûts et leurs valeurs par deck et par rareté, et l'onglet Decks présente les decks du jeu (decks de départ offerts aux nouveaux joueurs et decks de référence pour l'équilibrage) à ajuster carte par carte, avec la liste des cartes à rééquilibrer pour ce mode, et l'onglet Mots-clés et effets permet de modifier la règle des mots-clés (Vol, Bouclier, Riposte…) et des effets spéciaux du plateau (case infectée, case détruite, pièges Bombe et Baril, déplacement forcé, fatigue), avec leurs valeurs et les cartes qui les emploient. Les cartes modifiées ou créées gardent leur étiquette jusqu'à leur report dans le jeu. Sorte d'éditeur de cartes ou de base de cartes d'un jeu de cartes à collectionner.">
   <link rel="stylesheet" href="../../src/interface/style.css">
   <link rel="stylesheet" href="./atelier.css">
 </head>
@@ -20,7 +20,7 @@
     <button role="tab" data-action="onglet" data-onglet-vers="cartes" aria-selected="true">Cartes</button>
     <button role="tab" data-action="onglet" data-onglet-vers="quetes" aria-selected="false">Quêtes <b id="nb-quetes">0</b></button>
     <button role="tab" data-action="onglet" data-onglet-vers="stats" aria-selected="false">Statistiques</button>
-    <button role="tab" data-action="onglet" data-onglet-vers="decks" aria-selected="false">Decks de départ</button>
+    <button role="tab" data-action="onglet" data-onglet-vers="decks" aria-selected="false">Decks</button>
     <button role="tab" data-action="onglet" data-onglet-vers="lexique" aria-selected="false">Mots-clés et effets</button>
     <button role="tab" data-action="onglet" data-onglet-vers="paquets" aria-selected="false">Paquets</button>
     <button role="tab" data-action="onglet" data-onglet-vers="images" aria-selected="false">Images</button>
@@ -58,7 +58,7 @@
   <main id="grille" class="grille-cartes" aria-live="polite"></main>
   <section id="vue-quetes" class="vue-quetes" aria-label="Quêtes"></section>
   <section id="vue-stats" class="vue-stats" aria-label="Statistiques des cartes"></section>
-  <section id="vue-decks" class="vue-decks" aria-label="Decks de départ et cartes à revoir"></section>
+  <section id="vue-decks" class="vue-decks" aria-label="Decks du jeu et cartes à revoir"></section>
   <section id="vue-lexique" class="vue-lexique" aria-label="Mots-clés et effets spéciaux du plateau"></section>
   <section id="vue-paquets" class="vue-paquets" aria-label="Paquets et économie"></section>
   <section id="vue-en-ligne" class="vue-paquets vue-en-ligne" aria-label="Parties en ligne"></section>

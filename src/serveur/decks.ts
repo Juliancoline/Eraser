@@ -5,7 +5,7 @@
 //   et le deck qu'il apporte à une partie (un de ses decks, ou un deck de départ), vérifié contre sa collection ;
 // - Sauvegardes : ses parties « Jouer seul » (graine, options, actions) : celle en cours, et ses points de sauvegarde.
 
-import { DECKS_DEPART, deckDepart } from '../moteur/decks-depart.ts';
+import { DECKS_DU_JEU, deckDepart } from '../moteur/decks-depart.ts';
 import { DECKS_MAX, deckDeListe, diviniteDuDeck, estEmpereur, etatDeck, lireListe } from '../moteur/decks-joueur.ts';
 import type { DeckJoueur, ListeDeck } from '../moteur/decks-joueur.ts';
 import { ErreurRegle } from '../moteur/types.ts';
@@ -87,7 +87,7 @@ export class DecksJoueurs {
       deck = deckDeListe(l, `mien:${l.id}`);
     } else {
       const id = typeof choix.depart === 'string' ? choix.depart : (await this.collections.deckParDefaut(compteId)).depart;
-      if (!DECKS_DEPART.some((d) => d.id === id)) throw new ErreurAcces(400, 'Deck de départ inconnu.');
+      if (!DECKS_DU_JEU.some((d) => d.id === id)) throw new ErreurAcces(400, 'Deck inconnu.');
       deck = { ...deckDepart(id), ref: `depart:${id}` };
     }
     await this.collections.verifierDeck(compteId, deck);
@@ -109,7 +109,7 @@ export class DecksJoueurs {
       if (!etat.jouable) throw new ErreurAcces(400, `L'ordinateur ne peut pas jouer « ${l.nom} » : ${etat.raison}.`, 'deck_incomplet');
       return deckDeListe(l, `mien:${l.id}`);
     }
-    if (typeof choix.depart !== 'string' || !DECKS_DEPART.some((d) => d.id === choix.depart)) throw new ErreurAcces(400, 'Deck de l\'ordinateur inconnu.');
+    if (typeof choix.depart !== 'string' || !DECKS_DU_JEU.some((d) => d.id === choix.depart)) throw new ErreurAcces(400, 'Deck de l\'ordinateur inconnu.');
     return { ...deckDepart(choix.depart), ref: `depart:${choix.depart}` };
   }
 }

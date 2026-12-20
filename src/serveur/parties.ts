@@ -10,7 +10,7 @@ import { REGLES_EN_LIGNE } from '../moteur/en-ligne.ts';
 import type { ReglesEnLigne } from '../moteur/en-ligne.ts';
 import type { Bilan } from '../moteur/bilan.ts';
 import { appliquer, creerPartie } from '../moteur/partie.ts';
-import { DECKS_DEPART, deckDepart, decksParDefaut, lireDeck } from '../moteur/decks-depart.ts';
+import { DECKS_DU_JEU, deckDepart, decksParDefaut, lireDeck } from '../moteur/decks-depart.ts';
 import { NIVEAUX, NOMS_NIVEAUX } from '../ia/ia.ts';
 import type { MemoireIA, Niveau } from '../ia/ia.ts';
 import { evenementsPour, vuePour } from '../moteur/vue.ts';
@@ -316,7 +316,7 @@ export class Parties {
    */
   creerContreOrdinateur(deck: DeckConstruit, compte: JoueurCompte, niveau: unknown, deckOrdinateur?: DeckConstruit): Siege {
     if (!NIVEAUX.includes(niveau as Niveau)) throw new ErreurAcces(400, `Niveau inconnu : ${String(niveau)}.`);
-    const sien = deckOrdinateur ?? deckDepart(DECKS_DEPART[randomInt(DECKS_DEPART.length)]!.id);
+    const sien = deckOrdinateur ?? deckDepart(DECKS_DU_JEU[randomInt(DECKS_DU_JEU.length)]!.id);
     const siege = this.creer({ bacASable: false, decksConstruits: [deck, sien] }, undefined, compte);
     const p = this.partie(siege.code);
     p.jetons[1] = randomBytes(24).toString('hex');

@@ -1,5 +1,5 @@
 // Choix du deck avant une partie (salon, « Jouer seul », « Trouver un adversaire ») : un des decks du joueur (« Mes decks », 6 au plus, gardés
-// sur son compte) ou un des quatorze decks de départ. Un deck ne se choisit que s'il est jouable : 40 cartes, toutes dans
+// sur son compte) ou un des decks du jeu (de départ ou de référence). Un deck ne se choisit que s'il est jouable : 40 cartes, toutes dans
 // la collection du joueur (le serveur le vérifie aussi). Les autres sont grisés, avec la raison. Le deck libre de
 // l'étape 4 a été retiré à l'étape 5 (demande de Julian du 13/12/2026), et plus rien n'est gardé dans le navigateur :
 // les choix de « Jouer seul » ne durent que le temps de la visite.
@@ -9,7 +9,7 @@
 // Ce fichier rend le sélecteur et traite ses clics ; main.ts envoie au serveur le deck choisi dans le salon.
 
 import { MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
-import { DECKS_DEPART, deckDepart, empereurParDefaut } from '../moteur/decks-depart.ts';
+import { DECKS_DU_JEU, deckDepart, empereurParDefaut } from '../moteur/decks-depart.ts';
 import { deckDeListe, diviniteDuDeck, etatDeck } from '../moteur/decks-joueur.ts';
 import type { ListeDeck } from '../moteur/decks-joueur.ts';
 import type { Deck, DeckConstruit } from '../moteur/types.ts';
@@ -27,7 +27,7 @@ export type ChoixDeck = string;
 const idMien = (choix: ChoixDeck): number | null => (choix.startsWith('mien:') ? Number(choix.slice(5)) : null);
 const idDepart = (choix: ChoixDeck): string | null => (choix.startsWith('depart:') ? choix.slice(7) : null);
 
-/** Le choix « Aléatoire » (deck de l'Ordinateur tiré au hasard parmi les decks de départ). */
+/** Le choix « Aléatoire » (deck de l'Ordinateur tiré au hasard parmi les decks du jeu, de départ et de référence). */
 export const ALEATOIRE = 'aleatoire';
 
 /**
@@ -43,22 +43,22 @@ export function raisonChoix(choix: ChoixDeck, libre = false): string | null {
     return etatDeck(d, libre ? null : collectionChargee()?.cartes ?? null).raison;
   }
   const dep = idDepart(choix);
-  if (!dep || !DECKS_DEPART.some((d) => d.id === dep)) return 'deck inconnu';
+  if (!dep || !DECKS_DU_JEU.some((d) => d.id === dep)) return 'deck inconnu';
   if (libre) return null;
   const manque = manquesDepart(dep);
   return manque ? `manque ${manque} carte${manque > 1 ? 's' : ''}` : null;
 }
 
-/** Tous les choix, dans l'ordre du sélecteur : ses decks, puis les decks de départ. */
-export const tousLesChoix = (): ChoixDeck[] => [...mesDecks().map((d) => `mien:${d.id}`), ...DECKS_DEPART.map((d) => `depart:${d.id}`)];
+/** Tous les choix, dans l'ordre du sélecteur : ses decks, puis les decks de départ, puis les decks de référence. */
+export const tousLesChoix = (): ChoixDeck[] => [...mesDecks().map((d) => `mien:${d.id}`), ...DECKS_DU_JEU.map((d) => `depart:${d.id}`)];
 
 /** Le premier choix jouable (son deck de départ, le plus souvent). */
-export const premierJouable = (): ChoixDeck => tousLesChoix().find((c) => raisonChoix(c) === null) ?? `depart:${DECKS_DEPART[0]!.id}`;
+export const premierJouable = (): ChoixDeck => tousLesChoix().find((c) => raisonChoix(c) === null) ?? `depart:${DECKS_DU_JEU[0]!.id}`;
 
 /** Ce que le serveur attend pour ce choix. */
 export function deckPourChoix(choix: ChoixDeck): { mien: number } | { depart: string } {
   const mien = idMien(choix);
-  return mien !== null ? { mien } : { depart: idDepart(choix) ?? DECKS_DEPART[0]!.id };
+  return mien !== null ? { mien } : { depart: idDepart(choix) ?? DECKS_DU_JEU[0]!.id };
 }
 
 /** Le deck complet de ce choix (pour « Jouer seul », où le moteur tourne dans le navigateur). */
@@ -66,8 +66,8 @@ export function deckComplet(choix: ChoixDeck): DeckConstruit {
   const mien = idMien(choix);
   const d = mien !== null ? monDeck(mien) : undefined;
   if (d) return deckDeListe(d, choix);
-  const dep = idDepart(choix) ?? DECKS_DEPART[0]!.id;
-  return { ...deckDepart(DECKS_DEPART.some((x) => x.id === dep) ? dep : DECKS_DEPART[0]!.id), ref: `depart:${dep}` };
+  const dep = idDepart(choix) ?? DECKS_DU_JEU[0]!.id;
+  return { ...deckDepart(DECKS_DU_JEU.some((x) => x.id === dep) ? dep : DECKS_DU_JEU[0]!.id), ref: `depart:${dep}` };
 }
 
 /** Choix des deux decks de « Jouer seul », pour la visite : un choix devenu injouable revient au premier jouable. */
@@ -78,7 +78,7 @@ export const decksSeul = (): [ChoixDeck, ChoixDeck] => seul.map((c) => (c && rai
 export function choixDe(d: DeckConstruit | null | undefined): ChoixDeck | null {
   if (!d) return null;
   if (d.ref) return d.ref;
-  const dep = DECKS_DEPART.find((x) => x.nom === d.nom);
+  const dep = DECKS_DU_JEU.find((x) => x.nom === d.nom);
   return dep ? `depart:${dep.id}` : null;
 }
 
@@ -88,14 +88,14 @@ export function choixDe(d: DeckConstruit | null | undefined): ChoixDeck | null {
 const vus = new Map<string, ChoixDeck>();
 const messages = new Map<string, string>();
 
-/** La liste d'un choix : celle d'un deck du joueur, ou celle d'un deck de départ. */
+/** La liste d'un choix : celle d'un deck du joueur, ou celle d'un deck du jeu (de départ ou de référence). */
 export function listeDuChoix(choix: ChoixDeck): (ListeDeck & { divinite: Deck }) | null {
   const mien = idMien(choix);
   if (mien !== null) {
     const d = monDeck(mien);
     return d ? { nom: d.nom, empereur: d.empereur, cartes: { ...d.cartes }, divinite: diviniteDuDeck(d) } : null;
   }
-  const dep = DECKS_DEPART.find((x) => x.id === idDepart(choix));
+  const dep = DECKS_DU_JEU.find((x) => x.id === idDepart(choix));
   return dep ? { nom: dep.nom, empereur: dep.empereur ?? empereurParDefaut(dep.divinite), cartes: Object.fromEntries(dep.cartes.map((c) => [c.id, c.n])), divinite: dep.divinite } : null;
 }
 
@@ -133,14 +133,17 @@ export function selecteurDeck(o: { cle: string; actuel: ChoixDeck | null; desact
     const empereur = MODELES.get(d.empereur ?? '')?.nom ?? 'sans Empereur';
     return pile(`mien:${d.id}`, diviniteDuDeck(d), d.nom, empereur, `Votre deck « ${d.nom} » (Empereur : ${empereur}).`, d.empereur);
   });
-  const departs = DECKS_DEPART.map((d) => pile(`depart:${d.id}`, d.divinite, d.nom, d.archetype ?? NOMS_DECKS[d.divinite],
-    `${d.description ?? ''}${d.plan ? `\n\n${d.plan}` : ''}`, d.empereur ?? empereurParDefaut(d.divinite)));
-  const hasard = libre ? `${pile(ALEATOIRE, 'neutre', 'Aléatoire', 'Un des quatorze decks de départ', 'L\'ordinateur tire un des quatorze decks de départ au hasard.', null)}` : '';
+  const duJeu = (d: (typeof DECKS_DU_JEU)[number]) => pile(`depart:${d.id}`, d.divinite, d.nom, d.archetype ?? NOMS_DECKS[d.divinite],
+    `${d.description ?? ''}${d.plan ? `\n\n${d.plan}` : ''}`, d.empereur ?? empereurParDefaut(d.divinite));
+  const departs = DECKS_DU_JEU.filter((d) => d.depart).map(duJeu);
+  const references = DECKS_DU_JEU.filter((d) => !d.depart).map(duJeu);
+  const hasard = libre ? `${pile(ALEATOIRE, 'neutre', 'Aléatoire', `Un des ${DECKS_DU_JEU.length} decks du jeu`, `L'ordinateur tire au hasard un des ${DECKS_DU_JEU.length} decks du jeu (de départ ou de référence).`, null)}` : '';
   return `<div class="choix-deck-cadre">
     <div class="choix-deck" role="group">
       ${miens.length ? `<span class="choix-deck-groupe sur-titre">Mes decks</span>${miens.join('')}` : ''}
       <span class="choix-deck-groupe sur-titre">Decks de départ</span>${hasard}${departs.join('')}
-      ${miens.length || libre ? '' : '<p class="meta choix-deck-aide">Composez vos propres decks depuis « Collection », au menu principal, ou copiez un deck de départ avec « Copier et modifier ».</p>'}
+      ${references.length ? `<span class="choix-deck-groupe sur-titre" title="Des decks pour mesurer l'équilibrage : l'ordinateur les joue ; vous les copiez, et les jouez si vous en possédez toutes les cartes.">Decks de référence</span>${references.join('')}` : ''}
+      ${miens.length || libre ? '' : '<p class="meta choix-deck-aide">Composez vos propres decks depuis « Collection », au menu principal, ou copiez un deck du jeu avec « Copier et modifier ».</p>'}
     </div>
     ${vu ? panneauListe(o.cle, vu, o.actuel, !!o.desactive, libre) : ''}
   </div>`;
@@ -156,18 +159,18 @@ function panneauListe(cle: string, choix: ChoixDeck, actuel: ChoixDeck | null, d
   if (choix === ALEATOIRE) {
     return `<aside class="choix-deck-liste plaque" aria-label="Deck aléatoire">
       <div class="choix-deck-liste-tete"><span class="sur-titre">Au hasard</span><h3 class="choix-deck-liste-nom">Aléatoire</h3></div>
-      <p class="meta choix-deck-hasard-texte">L'ordinateur jouera un des quatorze decks de départ, tiré au hasard au début de la partie. Choisissez un deck précis pour tester une affiche.</p>
+      <p class="meta choix-deck-hasard-texte">L'ordinateur jouera un des ${DECKS_DU_JEU.length} decks du jeu (de départ ou de référence), tiré au hasard au début de la partie. Choisissez un deck précis pour tester une affiche.</p>
       <div class="choix-deck-liste-actions">${choisir}</div>
     </aside>`;
   }
   const l = listeDuChoix(choix)!;
   const mien = idMien(choix) !== null;
   const modifier = desactive || libre ? '' : `<button type="button" class="bouton petit" data-action="modifier-deck" data-cle="${cle}" data-deck="${choix}"
-      title="${mien ? 'Ouvre ce deck dans l\'éditeur de « Mes decks » ; « Terminé » vous ramène ici.' : 'Copie ce deck de départ dans « Mes decks » et l\'ouvre dans l\'éditeur ; « Terminé » vous ramène ici avec la copie.'}">${mien ? 'Modifier' : 'Copier et modifier'}</button>`;
+      title="${mien ? 'Ouvre ce deck dans l\'éditeur de « Mes decks » ; « Terminé » vous ramène ici.' : 'Copie ce deck dans « Mes decks » et l\'ouvre dans l\'éditeur ; « Terminé » vous ramène ici avec la copie.'}">${mien ? 'Modifier' : 'Copier et modifier'}</button>`;
   const message = messages.get(cle);
   return `<aside class="choix-deck-liste plaque deck-${l.divinite}" aria-label="Liste du deck ${echapper(l.nom)}">
     <div class="choix-deck-liste-tete">
-      <span class="sur-titre">${mien ? 'Mon deck' : 'Deck de départ'}</span>
+      <span class="sur-titre">${mien ? 'Mon deck' : DECKS_DU_JEU.find((x) => x.id === idDepart(choix))?.depart ? 'Deck de départ' : 'Deck de référence'}</span>
       <h3 class="choix-deck-liste-nom">${echapper(l.nom)}</h3>
     </div>
     ${listeEnLecture(l, libre)}

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { actionIA, NIVEAUX } from '../src/ia/ia.ts';
 import { CARTE_INCONNUE, croyances, mondePour } from '../src/ia/monde.ts';
-import { DECKS_DEPART, deckDepart } from '../src/moteur/decks-depart.ts';
+import { deckDepart } from '../src/moteur/decks-depart.ts';
 import { MODELES } from '../src/moteur/cartes.ts';
 import { appliquer, creerPartie, joueurAttendu } from '../src/moteur/partie.ts';
 import type { Etat, IdJoueur } from '../src/moteur/types.ts';
@@ -14,7 +14,9 @@ import { jouerDuel } from '../src/simulation/duel-ia.ts';
 import { contexteIA, prochaineAction } from '../src/simulation/partie.ts';
 import { poser, positionConstruite, TEMOIN } from './aide.ts';
 
-const decks = (a: number, b: number) => [deckDepart(DECKS_DEPART[a]!.id), deckDepart(DECKS_DEPART[b]!.id)] as [ReturnType<typeof deckDepart>, ReturnType<typeof deckDepart>];
+// Decks fixes (l'ordre de data/decks-depart.json a changé le 20/12/2026 : decks de départ d'abord, puis de référence).
+const IDS = ['depart-hera-souffrance', 'depart-khim-tay', 'depart-renanda', 'depart-filitus', 'depart-hera-khim-tay', 'depart-khim-tay-cimetiere'];
+const decks = (a: number, b: number) => [deckDepart(IDS[a]!), deckDepart(IDS[b]!)] as [ReturnType<typeof deckDepart>, ReturnType<typeof deckDepart>];
 
 /** Une partie avancée par l'IA Facile des deux côtés jusqu'au tour donné. */
 function partieAuTour(tour: number, graine = 3): Etat {

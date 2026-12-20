@@ -1,5 +1,5 @@
-// Onglet « Decks » de l'atelier (demande de Julian du 12/12/2026) : les quatorze decks de départ du mode « un deck par
-// joueur » (data/decks-depart.json), que Julian ajuste à la marge, et la liste des cartes à revoir pour ce mode
+// Onglet « Decks » de l'atelier (demande de Julian du 12/12/2026) : les decks du jeu (data/decks-depart.json), decks de
+// départ offerts aux nouveaux joueurs et, depuis le 20/12/2026, decks de référence pour l'équilibrage, que Julian ajuste, et la liste des cartes à revoir pour ce mode
 // (data/mode-deck-a-revoir.json). Un deck modifié ou créé ici est un document de la collection « decks » de la base de
 // l'artefact ; Claude le reporte dans data/decks-depart.json (outils/atelier/appliquer.ts --decks, voir LISEZMOI.md).
 
@@ -21,6 +21,8 @@ export interface DeckAtelier {
   /** L'Empereur du deck (id d'une carte de data/cartes/empereurs.json), hors des 40 cartes ; vide : le premier Empereur de sa divinité. */
   empereur: string;
   cartes: Ligne[]; modifie_le: string;
+  /** Deck de départ, offert au premier passage d'un joueur (true), ou deck de référence (false, 20/12/2026). */
+  depart: boolean;
   /** Deck créé dans l'atelier (absent de data/decks-depart.json). */
   nouveau: boolean;
 }
@@ -68,7 +70,7 @@ const texte = (v: unknown) => (typeof v === 'string' ? v : '');
 const s = (n: number) => (n > 1 ? 's' : '');
 const nomDivinite = (f: string) => DIVINITES.find((d) => d.famille === f)?.nom ?? f;
 
-const vierge = (): DeckAtelier => ({ id: '', nom: '', divinite: 'khim_tay', empereur: '', archetype: '', description: '', plan: '', note: '', cartes: [], modifie_le: '', nouveau: true });
+const vierge = (): DeckAtelier => ({ id: '', nom: '', divinite: 'khim_tay', empereur: '', archetype: '', description: '', plan: '', note: '', cartes: [], modifie_le: '', depart: false, nouveau: true });
 
 /** Un deck lu dans data/ ou dans la base, remis en forme : ce sont des données, jamais du code ni du HTML. */
 function normaliser(id: string, d: unknown, nouveau: boolean): DeckAtelier {
@@ -79,7 +81,7 @@ function normaliser(id: string, d: unknown, nouveau: boolean): DeckAtelier {
   return {
     id, nom: texte(o.nom), divinite: DIVINITES.some((x) => x.famille === o.divinite) ? o.divinite as string : 'khim_tay',
     empereur: texte(o.empereur), archetype: texte(o.archetype), description: texte(o.description), plan: texte(o.plan), note: texte(o.note),
-    cartes: lignes, modifie_le: texte(o.modifie_le), nouveau,
+    cartes: lignes, modifie_le: texte(o.modifie_le), depart: o.depart === true, nouveau,
   };
 }
 
@@ -173,10 +175,11 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
     const l: string[] = [];
     const avant = deDonnees(d.id);
     if (!avant) {
-      l.push(`Nouveau deck, divinité ${nomDivinite(d.divinite)}, Empereur ${nomEmpereur(d)}, ${total(d)} cartes.`);
+      l.push(`Nouveau ${d.depart ? 'deck de départ' : 'deck de référence'}, divinité ${nomDivinite(d.divinite)}, Empereur ${nomEmpereur(d)}, ${total(d)} cartes.`);
       if (d.archetype.trim()) l.push(`Archétype : ${d.archetype.trim()}`);
       l.push(`Cartes : ${d.cartes.map((x) => `${nomDe(x)} ×${x.n}`).join(', ')}`);
     } else {
+      if (avant.depart !== d.depart) l.push(d.depart ? 'Devient un deck de départ (offert aux nouveaux joueurs).' : 'Devient un deck de référence (plus offert).');
       if (avant.divinite !== d.divinite) l.push(`Divinité : ${nomDivinite(avant.divinite)} → ${nomDivinite(d.divinite)}`);
       if (avant.empereur !== d.empereur) l.push(`Empereur : ${nomEmpereur(avant)} → ${nomEmpereur(d)}`);
       for (const k of TEXTES) if (avant[k].trim() !== d[k].trim()) l.push(`${({ nom: 'Nom', archetype: 'Archétype', description: 'Description', plan: 'Plan de jeu', note: 'Note' } as const)[k]} : ${avant[k].trim() || '(vide)'} → ${d[k].trim() || '(vide)'}`);
@@ -210,7 +213,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
       .sort((x, y) => RARETES.indexOf(y.c!.rarete) - RARETES.indexOf(x.c!.rarete) || y.c!.cout - x.c!.cout).slice(0, 5);
     const divs = a.faveurs.filter((f) => f.cartes > 0).map((f) => f.famille);
     return `<article class="plaque-deck${doc ? ' modifiee' : ''}" data-action="deck-ouvrir" data-id="${echapper(d.id)}" role="button" tabindex="0" title="Ouvrir le deck">
-      ${ruban}
+      ${ruban}<span class="sorte-deck">${d.depart ? 'Deck de départ' : 'Deck de référence'}</span>
       <header><span class="sceau-deck">${sceau(d.divinite)}</span><div><h3>${echapper(d.nom.trim() || '(sans nom)')}</h3>
         <span class="meta">${echapper(d.archetype || 'Archétype à écrire')} · divinité ${echapper(nomDivinite(d.divinite))} · Empereur ${echapper(nomEmpereur(d))}${divs.length > 1 ? ` · faveurs ${divs.map(nomDivinite).join(' et ')}` : ''}</span></div></header>
       <div class="vedettes">${vedettes.map((x) => `<span class="vedette">${ctx.dessin(x.l.id, '4.4rem')}</span>`).join('')}</div>
@@ -241,12 +244,15 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
   function rendreListe(): void {
     const vue = $('vue-decks');
     vue.innerHTML = `<div class="tete-quetes">
-        <p class="meta">Les quatorze decks de départ du mode « un deck par joueur », dans l'ordre de Julian : un thème chacun, au moins un deck d'une seule divinité pour chacune. Chaque deck se modifie à la marge (cartes, nombre d'exemplaires, divinité, nom) ; un deck enregistré porte l'étiquette « Modifié » jusqu'à ce que Claude le reporte dans le jeu.
+        <p class="meta">Les decks du jeu. Les <b>decks de départ</b> sont offerts : un nouveau joueur en choisit un et reçoit ses cartes. Les <b>decks de référence</b> servent à mesurer l'équilibrage : l'ordinateur et les tournois les jouent, un joueur les copie et les joue s'il en possède les cartes ; aucune parité de raretés ne leur est imposée. Chaque deck se modifie (cartes, nombre d'exemplaires, Empereur, divinité, nom, sorte) ; un deck enregistré porte l'étiquette « Modifié » jusqu'à ce que Claude le reporte dans le jeu.
           Règles de construction : ${ctx.regles.tailleDeck.min === ctx.regles.tailleDeck.max ? ctx.regles.tailleDeck.min : `de ${ctx.regles.tailleDeck.min} à ${ctx.regles.tailleDeck.max}`} cartes, ${ctx.regles.exemplairesParRarete['Commun']} exemplaires au plus d'une commune, ${ctx.regles.exemplairesParRarete['Rare']} d'une rare, ${ctx.regles.exemplairesParRarete['Épique']} d'une épique ; la divinité choisie donne 1 faveur au début de chaque tour.</p>
         <button class="bouton principal" data-action="deck-nouveau"${pret ? '' : ' disabled'}>${ICONES.plus} Nouveau deck</button>
       </div>
       ${pret ? '' : '<p class="meta attente">Les decks se lisent ici ; ils s\'enregistrent une fois la page ouverte sur claude.ai, connecté.</p>'}
-      <div class="liste-decks">${liste().map(plaque).join('')}</div>
+      <h2 class="titre-sorte-deck">Decks de départ <b>${liste().filter((d) => d.depart).length}</b></h2>
+      <div class="liste-decks">${liste().filter((d) => d.depart).map(plaque).join('')}</div>
+      <h2 class="titre-sorte-deck">Decks de référence <b>${liste().filter((d) => !d.depart).length}</b></h2>
+      <div class="liste-decks">${liste().filter((d) => !d.depart).map(plaque).join('')}</div>
       ${rendreRevoir()}`;
     ajusterTextes(vue);
   }
@@ -263,7 +269,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
     vue.innerHTML = `<div class="editeur-deck">
       <div class="tete-deck">
         <button class="bouton" data-action="deck-fermer">${ICONES.retour} Tous les decks</button>
-        <div class="titre-fiche"><h2 id="titre-deck"></h2><span class="meta">${d.id ? `id <code>${echapper(d.id)}</code> · ` : ''}${avant ? 'deck de départ proposé' : 'deck créé dans l\'atelier'}${docs.get(d.id) ? ` · modifié le ${echapper(new Date(docs.get(d.id)!.modifie_le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }))}` : ''}</span></div>
+        <div class="titre-fiche"><h2 id="titre-deck"></h2><span class="meta">${d.id ? `id <code>${echapper(d.id)}</code> · ` : ''}${avant ? 'deck du jeu' : 'deck créé dans l\'atelier'}${docs.get(d.id) ? ` · modifié le ${echapper(new Date(docs.get(d.id)!.modifie_le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }))}` : ''}</span></div>
       </div>
       <div class="corps-deck">
         <div class="cartes-deck">
@@ -274,6 +280,8 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
         <aside class="bilan-deck">
           <form class="formulaire" id="formulaire-deck" autocomplete="off">
             ${champ('nom', 'Nom du deck', 1)}
+            <div class="champ large"><span class="etiquette">Sorte</span>
+              <span class="cases-decks"><label><input type="radio" name="sorte" data-sorte="depart"${d.depart ? ' checked' : ''}> Deck de départ (offert aux nouveaux joueurs)</label><label><input type="radio" name="sorte" data-sorte="reference"${d.depart ? '' : ' checked'}> Deck de référence (équilibrage)</label></span></div>
             <div class="champ large"><label class="etiquette" for="d-empereur">Empereur (hors des 40 cartes ; le Faux-Empereur en est la copie)</label>
               <select id="d-empereur" data-empereur-choix="1"><option value=""${d.empereur ? '' : ' selected'}>— à choisir —</option>${empereurs().map((c) => `<option value="${echapper(c.id)}"${d.empereur === c.id ? ' selected' : ''}>${echapper(c.nom)}</option>`).join('')}</select></div>
             <div class="champ large"><span class="etiquette">Divinité (couleur du deck et dos des cartes ; la faveur du début du tour vient de l'Empereur)</span>
@@ -355,7 +363,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
     $('statut-deck').textContent = e.length ? `Avant d'enregistrer : ${e.join(' ; ')}.`
       : !pret ? 'Enregistrement indisponible : ouvrez la page sur claude.ai, connecté.'
       : modifie ? `Changements non enregistrés.${a.erreurs.length ? ' Le deck peut être enregistré tel quel, même s\'il n\'est pas encore jouable.' : ''}`
-      : docs.get(d.id) ? 'Deck enregistré : Claude le reportera dans le jeu quand vous le lui demanderez.' : 'Deck de départ tel qu\'il est dans le jeu.';
+      : docs.get(d.id) ? 'Deck enregistré : Claude le reportera dans le jeu quand vous le lui demanderez.' : 'Deck tel qu\'il est dans le jeu.';
     ($('bouton-enregistrer-deck') as HTMLButtonElement).disabled = !modifie || e.length > 0 || enregistrement || !pret;
     ($('bouton-annuler-deck') as HTMLButtonElement).disabled = !modifie;
   }
@@ -501,6 +509,7 @@ export function installerDecks(ctx: ContexteDecks, donnees: { decks: unknown[]; 
     if (!brouillon) return;
     if (el.dataset.d) { brouillon[el.dataset.d as (typeof TEXTES)[number]] = el.value; majBilan(); }
     else if (el.dataset.divinite && el.checked) { brouillon.divinite = el.dataset.divinite; majBilan(); }
+    else if (el.dataset.sorte && el.checked) { brouillon.depart = el.dataset.sorte === 'depart'; majBilan(); }
     else if (el.dataset.empereurChoix) { brouillon.empereur = (el as unknown as HTMLSelectElement).value; majBilan(); }
     else if (el.id === 'd-chercher') proposer();
   });

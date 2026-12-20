@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { ErreurAcces, Parties } from '../src/serveur/parties.ts';
 import type { Message, Siege } from '../src/serveur/parties.ts';
 import { modele } from '../src/moteur/cartes.ts';
-import { DECKS_DEPART, deckDepart } from '../src/moteur/decks-depart.ts';
+import { DECKS_DU_JEU, DECKS_DU_JEU as DECKS_DEPART, deckDepart } from '../src/moteur/decks-depart.ts';
 import type { OptionsRegles } from '../src/moteur/types.ts';
 
 function partieADeux(dossier: string | null = null) {
@@ -108,10 +108,10 @@ describe('Serveur : dos de la main adverse', () => {
   it('envoie à chacun le dos des deux mains : la divinité de son propre deck, le dos sans couleur pour celui des autres', () => {
     const { recus } = partieEnCours();
     const [a, b, spectateur] = [recus.a.at(-1)!, recus.b.at(-1)!, recus.spectateur.at(-1)!];
-    expect(a.vue.joueurs[0].dosMain).toEqual(Array(8).fill('hera'));
+    expect(a.vue.joueurs[0].dosMain).toEqual(Array(8).fill(DECKS_DU_JEU[0]!.divinite));
     expect(a.vue.joueurs[1].dosMain).toEqual(Array(7).fill(null));
     expect(b.vue.joueurs[0].dosMain).toEqual(Array(8).fill(null));
-    expect(b.vue.joueurs[1].dosMain).toEqual(Array(7).fill('khim_tay'));
+    expect(b.vue.joueurs[1].dosMain).toEqual(Array(7).fill(DECKS_DU_JEU[1]!.divinite));
     expect(spectateur.vue.joueurs.map((j) => j.dosMain)).toEqual([Array(8).fill(null), Array(7).fill(null)]);
     for (const m of [a, b, spectateur]) {
       for (const j of [0, 1] as const) expect(m.vue.joueurs[j].dosMain).toHaveLength(m.vue.joueurs[j].tailleMain);

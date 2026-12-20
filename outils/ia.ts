@@ -9,7 +9,7 @@
 import { spawn } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { DECKS_DEPART, deckDepart } from '../src/moteur/decks-depart.ts';
+import { DECKS_DU_JEU as DECKS_DEPART, deckDepart } from '../src/moteur/decks-depart.ts';
 import type { IdJoueur } from '../src/moteur/types.ts';
 import { jouerDuel } from '../src/simulation/duel-ia.ts';
 import type { Joueur, ResultatDuel } from '../src/simulation/duel-ia.ts';
