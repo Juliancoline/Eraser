@@ -36,8 +36,8 @@
     "cout_faveurs_texte": "0",
     "atk": 1,
     "pv": 5,
-    "deplacement": "1 H V",
-    "portee": "1 H V",
+    "deplacement": "1 H V D",
+    "portee": "1 H V D",
     "effet": "Passif : subit à leur place les dégâts infligés à vos pions ou Empereurs adjacents.",
     "description_image": "Un garde du corps massif en armure de plates épaisse, planté comme un mur, couvre de son grand pavois d'acier une silhouette couronnée à demi cachée derrière lui. Des traits sont fichés dans le pavois ; il encaisse sans reculer d'un pas. Cour de château sous la pluie. Étincelles orangées là où un carreau vient de frapper.",
     "types": [
@@ -714,8 +714,8 @@
     "cout_faveurs_texte": "",
     "atk": 2,
     "pv": 8,
-    "deplacement": "1 H V",
-    "portee": "1 H V",
+    "deplacement": "1 H V D",
+    "portee": "1 H V D",
     "effet": "Passif : Blindé.",
     "description_image": "Un guerrier géant entièrement bardé de plaques d'acier rivetées, heaume fermé sans visage visible, franchit lentement la brèche d'une muraille, une énorme masse d'armes à la main. Les traits ricochent sur lui sans l'arrêter. Gravats et poussière autour de ses pieds. Gerbes d'étincelles sur l'acier.",
     "types": [
@@ -1043,8 +1043,8 @@
     "cout_faveurs_texte": "",
     "atk": 1,
     "pv": 5,
-    "deplacement": "1 H V",
-    "portee": "1 H V",
+    "deplacement": "1 H V D",
+    "portee": "1 H V D",
     "effet": "Passif : vos pions Bête ont +1 ATK.",
     "description_image": "Un dresseur humain massif, lent et solide comme un tronc, torse couvert de cuir épais et de fourrures, retient d'une chaîne deux grands molosses de guerre cuirassés qui tirent et grondent vers l'ennemi. Enclos de bois au bord d'un camp, cages en arrière-plan. La lumière des torches fait luire les yeux des bêtes.",
     "types": [

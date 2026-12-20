@@ -6,6 +6,7 @@
 //   node --experimental-strip-types outils/atelier/appliquer.ts --lexique lexique.json reporte les mots-clés et effets dans data/lexique.json
 //   node --experimental-strip-types outils/atelier/appliquer.ts --paquets paquets.json reporte les règles des paquets dans data/paquets.json
 //   node --experimental-strip-types outils/atelier/appliquer.ts --avis avis.json       reporte les avis sur les illustrations dans data/illustrations.json
+//   node --experimental-strip-types outils/atelier/appliquer.ts --archetypes a.json    reporte les gabarits des archétypes (data/archetypes.json) et les pions qui les suivaient
 //   node --experimental-strip-types outils/atelier/appliquer.ts --csv                  réécrit seulement le CSV
 //
 // modifs.json : un tableau de { id, champs, modifie_le } (les documents de la collection « modifs » de l'atelier), cartes
@@ -21,7 +22,8 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { archetypeDe } from '../../src/moteur/archetypes.ts';
+import { ARCHETYPES, archetypeDe, notationArchetype, suitGabarit } from '../../src/moteur/archetypes.ts';
+import { lireMouvement } from '../../src/moteur/notation.ts';
 
 const racine = fileURLToPath(new URL('../../', import.meta.url));
 const FICHIERS = ['khim-tay', 'hera', 'filitus', 'renanda', 'universelles'] as const;
@@ -63,7 +65,7 @@ const CHEMIN_REPORTEES = `${racine}outils/atelier/reportees.json`;
 const lireReportees = () => (existsSync(CHEMIN_REPORTEES) ? JSON.parse(readFileSync(CHEMIN_REPORTEES, 'utf8')) : {}) as Record<string, string>;
 const chemin = (f: string) => `${racine}data/cartes/${f}.json`;
 const lire = (f: string) => JSON.parse(readFileSync(chemin(f), 'utf8')) as Carte[];
-const ecrire = (f: string, cartes: Carte[]) => writeFileSync(chemin(f), JSON.stringify(cartes, null, 2));
+const ecrire = (f: string, cartes: Carte[]) => writeFileSync(chemin(f), `${JSON.stringify(cartes, null, 2)}\n`);
 
 /** Réécrit data/toutes-les-cartes.csv à partir des fichiers JSON (même format que l'export : « ; », UTF-8 avec BOM, lignes terminées par CRLF). */
 export function ecrireCsv(): void {
@@ -387,6 +389,66 @@ function ecrireAvis(chemin: string): void {
   if (compte.moche) console.log(`Moches : ${Object.entries(manifeste.images).filter(([, e]) => e.avis === 'moche').map(([id]) => id).join(', ')}.`);
 }
 
+/**
+ * Gabarits des archétypes (onglet « Archétypes », 20/12/2026) : le document « archetypes » de la collection « paquets »
+ * (seul, ou dans une liste), { gabarits: { <archétype>: { deplacement, portee } }, note, modifie_le }. Chaque gabarit
+ * changé remplace celui de data/archetypes.json, et le déplacement et la portée de chaque pion, jeton ou Empereur de cet
+ * archétype qui suivait l'ancien gabarit (data/cartes/*.json) ; les pions hors gabarit gardent les leurs et sont listés.
+ * À lancer avant le report des modifications des cartes (une fiche qui change le déplacement ou la portée prime).
+ * Noté sous « paquets/archetypes ».
+ */
+function ecrireArchetypes(brut: unknown): void {
+  const d = (Array.isArray(brut) ? brut.find((x) => (x as { id?: string })?.id === 'archetypes') : brut) as Record<string, unknown> | undefined;
+  if (!d) { console.log('Aucun document « archetypes ».'); return; }
+  const reportees = lireReportees();
+  const modifie = typeof d.modifie_le === 'string' ? d.modifie_le : '';
+  if (modifie && reportees['paquets/archetypes'] === modifie) { console.log('Archétypes : déjà reportés, sautés.'); return; }
+  const propre = (v: unknown) => String(v ?? '').replace(/\s+/g, ' ').trim().toUpperCase().replace(/^0 .*$/, '0');
+  const anciens = new Map(ARCHETYPES.map((a) => [a.nom, { ...a }]));
+  const gabarits = new Map<string, { deplacement: string; portee: string }>();
+  const erreurs: string[] = [];
+  for (const [nom, g] of Object.entries((d.gabarits ?? {}) as Record<string, Record<string, unknown>>)) {
+    const a = anciens.get(nom);
+    if (!a) { erreurs.push(`archétype inconnu : ${nom}`); continue; }
+    const x = { deplacement: propre(g?.deplacement), portee: propre(g?.portee) };
+    for (const [cle, v] of Object.entries(x)) {
+      try { if (!v || v.length > 20) throw new Error('vide ou trop long'); lireMouvement(v); } catch (e) { erreurs.push(`${nom}, ${cle} « ${v} » : ${(e as Error).message}`); }
+    }
+    if (notationArchetype(x.deplacement) !== notationArchetype(a.deplacement) || notationArchetype(x.portee) !== notationArchetype(a.portee)) gabarits.set(nom, x);
+  }
+  if (erreurs.length) { console.log(`Archétypes refusés : ${erreurs.join(' ; ')}`); process.exitCode = 1; return; }
+  // Les pions qui suivaient l'ancien gabarit prennent le nouveau ; les autres sont listés.
+  const fichiers = [...FICHIERS, 'jetons', 'recompenses', 'empereurs'].filter((f) => existsSync(chemin(f)));
+  const suivis: string[] = [], ecartes: string[] = [];
+  for (const f of fichiers) {
+    const cartes = lire(f);
+    let change = false;
+    for (const c of cartes) {
+      if (!Array.isArray(c.types)) continue;
+      const nom = archetypeDe(c.types as string[], c as { deplacement?: unknown; portee?: unknown });
+      const g = nom ? gabarits.get(nom) : undefined;
+      if (!nom || !g) continue;
+      if (!suitGabarit(anciens.get(nom)!, c as { deplacement?: unknown; portee?: unknown })) { ecartes.push(`${c.nom} (${c.id}) : ${c.deplacement} | ${c.portee}`); continue; }
+      c.deplacement = g.deplacement; c.portee = g.portee; change = true;
+      suivis.push(`${c.nom} (${c.id})`);
+    }
+    if (change) ecrire(f, cartes);
+  }
+  // data/archetypes.json : une ligne par archétype, comme le fichier d'origine.
+  const cheminArch = `${racine}data/archetypes.json`;
+  const fichier = JSON.parse(readFileSync(cheminArch, 'utf8')) as { description: string; archetypes: { nom: string; deplacement: string; portee: string; representant: string | null }[] };
+  for (const a of fichier.archetypes) { const g = gabarits.get(a.nom); if (g) { a.deplacement = g.deplacement; a.portee = g.portee; } }
+  writeFileSync(cheminArch, `{\n  "description": ${JSON.stringify(fichier.description)},\n  "archetypes": [\n${fichier.archetypes.map((a) => `    { "nom": ${JSON.stringify(a.nom)}, "deplacement": ${JSON.stringify(a.deplacement)}, "portee": ${JSON.stringify(a.portee)}, "representant": ${JSON.stringify(a.representant)} }`).join(',\n')}\n  ]\n}\n`);
+  ecrireCsv();
+  for (const [nom, g] of gabarits) { const a = anciens.get(nom)!; console.log(`${nom} : déplacement ${a.deplacement} → ${g.deplacement}, portée ${a.portee} → ${g.portee}`); }
+  console.log(`${suivis.length} pion(s) prennent leur nouveau gabarit${suivis.length ? ` : ${suivis.join(', ')}` : ''}.`);
+  if (ecartes.length) console.log(`Hors gabarit, inchangés : ${ecartes.join(' ; ')}.`);
+  if (typeof d.note === 'string' && d.note.trim()) console.log(`Note de Julian : ${d.note.trim()}`);
+  if (modifie) reportees['paquets/archetypes'] = modifie;
+  writeFileSync(CHEMIN_REPORTEES, `${JSON.stringify(Object.fromEntries(Object.entries(reportees).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`);
+  console.log('Archétypes reportés dans data/archetypes.json et data/cartes. Puis : tests des cartes touchées, npm run atelier, publier.');
+}
+
 const arg = process.argv[2];
 if (arg === '--csv') { ecrireCsv(); console.log('data/toutes-les-cartes.csv réécrit.'); }
 else if (arg === '--quetes' && process.argv[3]) ecrireQuetes(JSON.parse(readFileSync(process.argv[3], 'utf8')));
@@ -396,5 +458,6 @@ else if (arg === '--paquets' && process.argv[3]) await ecrirePaquets(JSON.parse(
 else if (arg === '--en-ligne' && process.argv[3]) await ecrireEnLigne(JSON.parse(readFileSync(process.argv[3], 'utf8')));
 else if (arg === '--avis' && process.argv[3]) ecrireAvis(process.argv[3]);
 else if (arg === '--images' && process.argv[3]) ecrireImages(JSON.parse(readFileSync(process.argv[3], 'utf8')));
+else if (arg === '--archetypes' && process.argv[3]) ecrireArchetypes(JSON.parse(readFileSync(process.argv[3], 'utf8')));
 else if (arg) appliquer(JSON.parse(readFileSync(arg, 'utf8')));
-else console.log('Usage : appliquer.ts modifs.json | --quetes quetes.json | --decks decks.json | --lexique lexique.json | --paquets paquets.json | --en-ligne en-ligne.json | --images style-images.json | --avis avis.json | --csv');
+else console.log('Usage : appliquer.ts modifs.json | --quetes quetes.json | --decks decks.json | --lexique lexique.json | --paquets paquets.json | --en-ligne en-ligne.json | --images style-images.json | --avis avis.json | --archetypes archetypes.json | --csv');

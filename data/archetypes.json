@@ -3,7 +3,7 @@
   "archetypes": [
     { "nom": "Guerrier", "deplacement": "2 H V", "portee": "1 H V", "representant": "universelles-mercenaire" },
     { "nom": "Chevalier", "deplacement": "3 H V", "portee": "1 H V", "representant": "universelles-chevalier" },
-    { "nom": "Colosse", "deplacement": "1 H V", "portee": "1 H V", "representant": "universelles-colosse" },
+    { "nom": "Colosse", "deplacement": "1 H V D", "portee": "1 H V D", "representant": "universelles-colosse" },
     { "nom": "Archée", "deplacement": "1 H V", "portee": "2-4 H V", "representant": "universelles-archer" },
     { "nom": "Tireur d'élite", "deplacement": "1 H V", "portee": "4-6 H V D", "representant": "universelles-tireur-d-elite" },
     { "nom": "Mage", "deplacement": "1 D", "portee": "4 D", "representant": "universelles-mage" },

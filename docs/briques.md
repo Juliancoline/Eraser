@@ -305,6 +305,7 @@ Ajoutés avec le troisième report de l'atelier du 19/12/2026 et les règles des
 - Jeton Pantin (`jeton-pantin`) : capacité `mort` qui inflige 1 dégât à un pion ou Empereur adverse aléatoire ; invoqué par Adlmarad (déclencheur `pioche`).
 - Voyance : option `voyanceSousLeDeck` (les cartes regardées et non gardées repassent sous le deck), avec `voyanceCimetiere` (Voyance seulement à la pioche du tour).
 - Infection : option `infectionEpargneTourEntree` (`Pion.entreInfecteeTour`), pas de dégâts de fin de tour le tour où le pion entre sur la case.
+- `avancer` prend `attaquer_bloque: true` (Rotas Qhat, second report du 20/12/2026) : arrêté par un pion ou un Empereur adverse sur la case où il allait, le pion l'attaque (`resoudreAttaque` : ses dégâts, Riposte, Explosif) ; cette attaque ne compte pas parmi les siennes du tour.
 
 ## Cartes Récompense et quêtes
 

@@ -68,12 +68,12 @@ describe('Pions universels du 16/12/2026 : un représentant de chaque archétype
     expect(ciblesPossibles(e, a.uid).pions).toEqual([loin.uid]);
   });
 
-  it('universelles-colosse (Colosse) : 3 PO (5 jusqu\'au 20/12/2026), 2/8, Blindé, 1 H V', () => {
+  it('universelles-colosse (Colosse) : 3 PO (5 jusqu\'au 20/12/2026), 2/8, Blindé, 1 H V D (1 H V jusqu\'au 20/12/2026 au soir)', () => {
     expect(modele('universelles-colosse')).toMatchObject({ coutDollars: 3, atk: 2, pv: 8 });
     const e = positionVide('combat');
     const c = poser(e, 'universelles-colosse', 0, 3, 3);
     expect(c.motsCles).toEqual(['Blindé']);
-    expect(cases(deplacementsPossibles(e, c.uid))).toEqual(['2,3', '3,2', '3,4', '4,3']);
+    expect(cases(deplacementsPossibles(e, c.uid))).toEqual(['2,2', '2,3', '2,4', '3,2', '3,4', '4,2', '4,3', '4,4']);
   });
 
   it('universelles-eclaireur (Eclaireur) : 2 PO (1 jusqu\'au 16/12/2026 au soir), 1/1, Vol, 4 H V D', () => {

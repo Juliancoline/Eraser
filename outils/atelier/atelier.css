@@ -56,6 +56,7 @@ body[data-onglet="decks"] :is(.outils, .compte, .grille-cartes, .vue-quetes), bo
 body[data-onglet="lexique"] :is(.outils, .compte, .grille-cartes, .vue-quetes), body:not([data-onglet="lexique"]) .vue-lexique { display: none; }
 body[data-onglet="paquets"] :is(.outils, .compte, .grille-cartes, .vue-quetes), body:not([data-onglet="paquets"]) .vue-paquets { display: none; }
 body[data-onglet="images"] :is(.outils, .compte, .grille-cartes, .vue-quetes), body:not([data-onglet="images"]) .vue-images { display: none; }
+body[data-onglet="archetypes"] :is(.outils, .compte, .grille-cartes, .vue-quetes), body:not([data-onglet="archetypes"]) .vue-archetypes { display: none; }
 
 /* ------------------------------------------------------------------ barre de filtres */
 .outils {
@@ -776,3 +777,28 @@ button.puce[class*="deck-"][aria-pressed="true"] {
 .avis-illustration.grandes .case-avis { flex: none; font-size: .9rem; padding: .35em .8em; }
 .avis-fiche { display: flex; flex-direction: column; gap: .35rem; margin: .6rem 0; }
 .avis-vide { margin: 0; font-style: italic; color: var(--ui-texte-secondaire); }
+
+/* Onglet « Archétypes » (20/12/2026) : une plaque par archétype, déplacement et portée avec leur grille. */
+.vue-archetypes { padding: 1rem var(--marge) 3rem; }
+.vue-archetypes .meta { color: var(--ui-texte-secondaire); font-style: italic; font-size: .95rem; line-height: 1.4; }
+.vue-archetypes .note-paquets { width: min(100%, 50rem); padding: .45rem .6rem; font-family: var(--police-texte); font-size: 1rem; color: var(--ui-texte); background: var(--ui-puce); border: 1px solid var(--filet-doux); border-radius: 4px; }
+.vue-archetypes .titre-analyse { margin-top: 1.2rem; }
+.grille-plaques-archetypes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); gap: 1rem; max-width: 90rem; margin-top: 1rem; }
+.plaque-archetype { padding: .8rem 1rem; border: 1px solid var(--filet-doux); border-radius: 6px; background: var(--ui-puce); }
+.plaque-archetype.change { border-color: var(--ui-or); box-shadow: 0 0 0 1px var(--ui-or), 0 0 .7rem var(--lueur-douce); }
+.plaque-archetype h4 { margin: 0 0 .2rem; font-family: var(--police-titre); font-size: 1.25rem; font-weight: 400; color: var(--ui-texte); }
+.plaque-archetype .ruban { font-size: .75rem; vertical-align: middle; }
+.champs-archetype { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: .6rem 0; }
+.champ-archetype { display: flex; flex-direction: column; gap: .25rem; }
+.champ-archetype .etiquette { font-size: .95rem; color: var(--ui-texte-secondaire); }
+.champ-archetype.change .etiquette { color: var(--ui-or-clair); font-weight: 700; }
+.champ-archetype .meta { font-size: .85rem; }
+.saisie-archetype { display: flex; align-items: center; gap: .5rem; }
+.saisie-archetype input { width: 7.5rem; padding: .35rem .5rem; font-family: var(--police-chiffres, var(--police-texte)); font-size: 1.05rem; letter-spacing: .03em; color: var(--ui-texte); background: var(--ui-fond, transparent); border: 1px solid var(--filet-doux); border-radius: 4px; }
+.saisie-archetype input:focus { border-color: var(--ui-or); outline: none; }
+.saisie-archetype input.change { border-color: var(--ui-or); box-shadow: 0 0 0 1px var(--ui-or); }
+.grille-archetype .zg-l { display: inline-flex; align-items: center; gap: .3rem; }
+.grille-archetype .zg-svg { width: 3.4rem; height: 3.4rem; }
+.grille-archetype b { font-size: .9rem; color: var(--ui-texte-secondaire); }
+.pions-archetype { margin: .35rem 0 0; font-size: .95rem; line-height: 1.45; }
+.pions-archetype .lien { font-size: inherit; }

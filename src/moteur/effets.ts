@@ -6,7 +6,7 @@
 
 import catalogue from '../../data/effets/catalogue.json' with { type: 'json' };
 import { definitionPiege, valeurEffet } from './lexique.ts';
-import { infliger as infligerInstance } from './combat.ts';
+import { infliger as infligerInstance, resoudreAttaque } from './combat.ts';
 import { empereurDisparu, JETONS, MODELES, NOMS_DECKS } from './cartes.ts';
 import { archetypeDuType, ARCHETYPES } from './archetypes.ts';
 import { empereurParDefaut } from './decks-depart.ts';
@@ -2582,6 +2582,17 @@ function executer(x: Exec, b: Brique): Ref[] | null {
           signalerDeplacementEmpereur(e, p, ev);
         }
         if (b.degats_poussee && e.pions.includes(p)) degatsPousseeBloquee(e, p, n - k, bloqueurs, null, t.source ?? t.modele, ev);
+        // attaquer_bloque (Rotas Qhat, 20/12/2026) : arrêté par un pion ou un Empereur adverse sur la case où il allait,
+        // le pion l'attaque (ses dégâts, Riposte et Explosif comme une attaque). Cette attaque ne compte pas parmi les
+        // siennes du tour : elle ne l'empêche ni d'attaquer ni d'utiliser son actif ensuite.
+        if (b.attaquer_bloque && k < n && e.pions.includes(p) && p.pv > 0 && p.atk > 0) {
+          const q = dansPlateau(e, p.x + dx, p.y + dy) ? pionEn(e, p.x + dx, p.y + dy) : undefined;
+          if (q && q !== p && q.proprietaire !== p.proprietaire && q.pv > 0) {
+            const attaques = p.attaques;
+            ev.push(...resoudreAttaque(e, p, { pion: q.uid }));
+            p.attaques = attaques;
+          }
+        }
       }
       return cibles;
     }

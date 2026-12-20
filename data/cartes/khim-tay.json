@@ -274,8 +274,8 @@
     "cout_faveurs_texte": "2 Khim + 2 Fil",
     "atk": 8,
     "pv": 8,
-    "deplacement": "1 H V",
-    "portee": "1 H V",
+    "deplacement": "1 H V D",
+    "portee": "1 H V D",
     "effet": "Passif : ne peut ni se déplacer ni attaquer.\nPassif : Magnétique, Riposte.",
     "description_image": "Une dryade colossale à moitié arbre, écorce noire craquelée, branches tordues en guise de bras, visage de femme figé dans le chagrin. Des racines épaisses jaillissent autour d'elle et clouent sur place des soldats qui ne peuvent plus bouger. Forêt morte et brumeuse. Sève sombre qui suinte de ses fissures.",
     "types": [
@@ -702,8 +702,8 @@
     "cout_faveurs_texte": "5",
     "atk": 2,
     "pv": 8,
-    "deplacement": "1 H V",
-    "portee": "1 H V",
+    "deplacement": "1 H V D",
+    "portee": "1 H V D",
     "effet": "Passif : Blindé, Ancré.\nPassif : à la fin de votre tour, se soigne de 2 PV.",
     "description_image": "Sirius Brimstone, un humain au crane chauve, paladin obscure du Val'Helm, engoncé dans une lourde armure de plates noire et rivetée, planté comme un roc, une masse énorme à la main.",
     "types": [
@@ -1437,8 +1437,8 @@
     "cout_faveurs_texte": "8",
     "atk": "X",
     "pv": "X",
-    "deplacement": "1 H V",
-    "portee": "1 H V",
+    "deplacement": "1 H V D",
+    "portee": "1 H V D",
     "effet": "Passif : à son arrivée, son ATK et ses PV deviennent égaux au nombre de pions dans les 2 cimetières.\nPassif : Ancré.",
     "description_image": "Huacoàlt, géant demi-dieu à l'allure d'homme, torse nu couvert de visages de morts qui affleurent sous sa peau, pieds enracinés dans un amas de tombes. Il aspire les âmes qui montent des deux côtés du champ de bataille et grossit à vue d'œil. Ciel lourd, brume épaisse autour de lui.",
     "types": [

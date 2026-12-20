@@ -642,9 +642,10 @@
         "immobiles",
         "vers",
         "degats_poussee",
-        "echanger_bloque"
+        "echanger_bloque",
+        "attaquer_bloque"
       ],
-      "description": "Fait avancer vers le camp adverse, d'une à N cases, jusqu'au premier obstacle. immobiles: true : les pions immobiles (pions bâtiments compris) avancent aussi. vers: \"cible_attaque\" : le pion avance vers la cible de l'attaque en cours (ou vers la case qu'elle occupait si elle en est morte) au lieu du camp adverse. vers: \"evenement\" : vers l'objet de l'événement (Rotas Qhat : l'Empereur adverse qui s'est déplacé). degats_poussee: true : un pion bloqué subit les dégâts de la poussée bloquée, et le pion qui l'arrête 1 de moins (Grande marée, Ödos). echanger_bloque: true : un pion arrêté par un autre pion (d'une case, non Ancré s'il est adverse) échange de place avec lui puis continue d'avancer (Marionnettes de chair, 16/12/2026)."
+      "description": "Fait avancer vers le camp adverse, d'une à N cases, jusqu'au premier obstacle. immobiles: true : les pions immobiles (pions bâtiments compris) avancent aussi. vers: \"cible_attaque\" : le pion avance vers la cible de l'attaque en cours (ou vers la case qu'elle occupait si elle en est morte) au lieu du camp adverse. vers: \"evenement\" : vers l'objet de l'événement (Rotas Qhat : l'Empereur adverse qui s'est déplacé). degats_poussee: true : un pion bloqué subit les dégâts de la poussée bloquée, et le pion qui l'arrête 1 de moins (Grande marée, Ödos). echanger_bloque: true : un pion arrêté par un autre pion (d'une case, non Ancré s'il est adverse) échange de place avec lui puis continue d'avancer (Marionnettes de chair, 16/12/2026). attaquer_bloque: true : un pion arrêté par un pion ou Empereur adverse sur la case où il allait l'attaque, sans que cette attaque compte parmi les siennes du tour (Rotas Qhat, 20/12/2026)."
     },
     "infecter": {
       "requis": [

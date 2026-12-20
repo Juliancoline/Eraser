@@ -955,8 +955,8 @@
   },
   "renanda-rotas-qhat": {
     "statut": "a_relire",
-    "empreinte": "ab07a499",
-    "question": "« Avance d'une case pour chaque déplacement des Empereurs adverses » : interprétation retenue : chaque fois qu'un Empereur adverse se déplace (par son joueur ou par un effet, même pendant votre tour), Rotas Qhat avance de 1 case vers lui, en ligne droite ou en diagonale, s'il n'est pas bloqué. Faut-il plutôt avancer vers le camp adverse ?",
+    "empreinte": "4bb0c8e8",
+    "question": "« Avance d'une case pour chaque déplacement des Empereurs adverses » : interprétation retenue : chaque fois qu'un Empereur adverse se déplace (par son joueur ou par un effet, même pendant votre tour), Rotas Qhat avance de 1 case vers lui, en ligne droite ou en diagonale, s'il n'est pas bloqué. Faut-il plutôt avancer vers le camp adverse ? Report du 20/12/2026 (« si la case est occupée par un pion ou Empereur adverse, ce pion l'attaque ») : interprétation retenue : l'attaque se fait seulement quand l'avance est bloquée par un pion ou un Empereur adverse sur la case visée (pas par un allié, une case détruite ou le bord) ; c'est une vraie attaque (Riposte, Explosif), qui ne compte pas parmi ses attaques du tour.",
     "mots_cles": [
       "Blindé"
     ],
@@ -968,7 +968,8 @@
             "brique": "avancer",
             "cible": "soi",
             "cases": 1,
-            "vers": "evenement"
+            "vers": "evenement",
+            "attaquer_bloque": true
           }
         ]
       }

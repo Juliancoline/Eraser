@@ -21,6 +21,7 @@ import { installerLexique } from './lexique.ts';
 import { installerPaquets } from './paquets.ts';
 import { installerEnLigne } from './en-ligne.ts';
 import { installerImages, typesDecrits, type ConsignesImages, type TypeTrouve } from './images.ts';
+import { installerArchetypes, type PionDuJeu } from './archetypes.ts';
 import { promptComplet as promptImage } from './prompt-image.ts';
 import { installerQuetes, type Base } from './quetes.ts';
 import { installerStatistiques, type CarteStat } from './statistiques.ts';
@@ -49,6 +50,8 @@ interface Carte {
   _empereur?: boolean;
   /** Carte créée dans l'atelier, pas encore dans le jeu. */
   _nouvelle?: boolean;
+  /** Déplacement et portée pris du gabarit de son archétype, changé dans l'onglet « Archétypes » et pas encore reporté. */
+  _gabaritAtelier?: boolean;
   [champ: string]: unknown;
 }
 /** Ce qu'on crée : une carte d'un deck, une carte « Récompense », un Empereur, un jeton. */
@@ -167,9 +170,11 @@ const filtres = { texte: '', deck: new Set<string>(), rarete: new Set<string>(),
  */
 const SANS_ARCHETYPE = 'Sans archétype';
 const aDesArchetypes = (c: Carte) => c.categorie === 'Pion' || !!c._jeton;
-const archetypeCarte = (c: Carte) => (aDesArchetypes(c) ? archetypeDe(c.types, c) : null);
+// Les gabarits sont ceux de l'onglet « Archétypes » quand Julian en a changé (20/12/2026), sinon ceux du jeu.
+const listeArchetypes = () => archetypesAtelier?.liste() ?? ARCHETYPES;
+const archetypeCarte = (c: Carte) => (aDesArchetypes(c) ? archetypeDe(c.types, c, listeArchetypes()) : null);
 /** Écarts d'un pion à son archétype (gabarit de déplacement et de portée, type mal écrit, pas d'archétype). Les jetons n'en ont pas forcément. */
-const ecartsCarte = (c: Carte) => (c.categorie === 'Pion' && !c._jeton && !c._empereur ? ecartsArchetype(c) : []);
+const ecartsCarte = (c: Carte) => (c.categorie === 'Pion' && !c._jeton && !c._empereur ? ecartsArchetype(c, listeArchetypes()) : []);
 /** Cartes à revoir pour le mode « un deck par joueur » (data/mode-deck-a-revoir.json). */
 let revoir: Revoir = { groupes: [], cartes: [] };
 const raisonsRevoir = (id: string) => revoir.cartes.filter((r) => r.id === id);
@@ -242,6 +247,8 @@ let lexique: ReturnType<typeof installerLexique> | null = null;
 let paquets: ReturnType<typeof installerPaquets> | null = null;
 let enLigne: ReturnType<typeof installerEnLigne> | null = null;
 let images: ReturnType<typeof installerImages> | null = null;
+/** L'onglet « Archétypes » (20/12/2026) : les gabarits de déplacement et de portée de chaque archétype. */
+let archetypesAtelier: ReturnType<typeof installerArchetypes> | null = null;
 let ouverte: string | null = null;
 let brouillon: Carte | null = null;
 let enregistrement = false;
@@ -258,6 +265,10 @@ const copie = <T>(v: T): T => structuredClone(v);
 function effective(c: Carte): Carte {
   const m = modifs.get(c.id);
   const e = { ...c, ...(m ? copie(m.champs) : {}) } as Carte;
+  // Un gabarit d'archétype changé dans l'onglet « Archétypes » s'applique au pion qui suivait l'ancien, sauf si sa fiche
+  // change elle-même son déplacement ou sa portée.
+  const g = archetypesAtelier?.nouveauGabarit(c);
+  if (g && !(m && ('deplacement' in m.champs || 'portee' in m.champs))) { e.deplacement = g.deplacement; e.portee = g.portee; e._gabaritAtelier = true; }
   e._famille = (DECKS.find((d) => d.nom === e.deck)?.famille ?? c._famille) as Famille;
   if (e._nouvelle || e._recompense || e._empereur) completer(e);
   return e;
@@ -386,7 +397,7 @@ const nombre = (v: unknown) => (typeof v === 'number' ? v : Number.isFinite(Numb
 
 function rangArchetype(c: Carte): number {
   const a = archetypeCarte(c);
-  return a ? ARCHETYPES.findIndex((x) => x.nom === a) : aDesArchetypes(c) ? ARCHETYPES.length : ARCHETYPES.length + 1;
+  return a ? listeArchetypes().findIndex((x) => x.nom === a) : aDesArchetypes(c) ? ARCHETYPES.length : ARCHETYPES.length + 1;
 }
 
 function trier(liste: Carte[]): Carte[] {
@@ -450,7 +461,7 @@ function rendreGrille(): void {
       ${ruban}${c._recompense ? `<span class="sceau-recompense" title="Carte Récompense : obtenue par une quête">${ICONES.etoile}</span>` : ''}
       ${raisonsRevoir(c.id).length ? `<span class="marque-revoir tuile-revoir" title="${echapper(`À revoir pour le mode « un deck par joueur » : ${raisonsRevoir(c.id).map((r) => titreGroupe(r.groupe)).join(', ')}.`)}">${ICONES.drapeau}<span>à revoir</span></span>` : ''}
       ${casesAvis(c.id)}
-      <span class="pied-tuile"><span>${echapper(c.id)}</span><span>${archetypeCarte(c) ? `<span class="archetype-tuile${ecartsCarte(c).length ? ' hors-gabarit' : ''}" title="${echapper(ecartsCarte(c).length ? `Hors gabarit : ${ecartsCarte(c).join(' ')}` : `Archétype ${archetypeCarte(c)}`)}">${echapper(archetypeCarte(c)!)}${ecartsCarte(c).length ? ' ≠' : ''}</span> ` : ''}${exemplaires}</span></span>
+      <span class="pied-tuile"><span>${echapper(c.id)}</span><span>${archetypeCarte(c) ? `<span class="archetype-tuile${ecartsCarte(c).length ? ' hors-gabarit' : ''}" title="${echapper(ecartsCarte(c).length ? `Hors gabarit : ${ecartsCarte(c).join(' ')}` : `Archétype ${archetypeCarte(c)}${c._gabaritAtelier ? ' : déplacement et portée du gabarit changé dans l\'onglet « Archétypes », pas encore reporté' : ''}`)}">${echapper(archetypeCarte(c)!)}${ecartsCarte(c).length ? ' ≠' : ''}${c._gabaritAtelier ? ' ✎' : ''}</span> ` : ''}${exemplaires}</span></span>
     </article>`;
   }).join('') : '<p class="vide">Aucune carte ne correspond à ces filtres.</p>';
   ajusterTextes($('grille'));
@@ -476,8 +487,8 @@ function rendrePuces(): void {
     return `<button class="puce cout-filtre" data-filtre="filtre-cout" data-valeur="${v}" aria-pressed="${actif}" aria-label="Coût ${n}${n === COUT_FILTRE_MAX ? ' ou plus' : ''}" title="Cartes de coût ${n}${n === COUT_FILTRE_MAX ? ' ou plus' : ''} (PO et faveurs additionnées ; X compte pour 0)">${n === COUT_FILTRE_MAX ? `${n}+` : n}</button>`;
   }).join('')}`;
   // Archétypes (16/12/2026) : un bouton par archétype de data/archetypes.json, « Sans archétype », puis « Hors gabarit ».
-  $('filtre-archetype').innerHTML = `<span class="libelle-groupe">Archétype</span>${[...ARCHETYPES.map((a) => a.nom), SANS_ARCHETYPE].map((v) => {
-    const a = ARCHETYPES.find((x) => x.nom === v);
+  $('filtre-archetype').innerHTML = `<span class="libelle-groupe">Archétype</span>${[...listeArchetypes().map((a) => a.nom), SANS_ARCHETYPE].map((v) => {
+    const a = listeArchetypes().find((x) => x.nom === v);
     return `<button class="puce" data-filtre="filtre-archetype" data-valeur="${echapper(v)}" aria-pressed="${filtres.archetype.has(v)}" title="${echapper(a ? `${a.nom} : déplacement ${a.deplacement}, portée ${a.portee}` : 'Pions dont aucun type n\'est un archétype')}">${echapper(v)}</button>`;
   }).join('')}<button class="puce bascule" id="hors-gabarit" data-action="hors-gabarit" aria-pressed="${filtres.horsGabarit}" title="Pions dont le déplacement, la portée ou les types s'écartent de leur archétype">Hors gabarit <b>${cartes.map(effective).filter((c) => ecartsCarte(c).length).length}</b></button>`;
   // Illustrations (18/12/2026) : les avis de Julian, les images à noter, les cartes sans image, avec leur nombre.
@@ -499,10 +510,10 @@ function majEtat(): void {
     absente: 'enregistrement indisponible : ouvrez la page sur claude.ai, connecté',
     erreur: 'enregistrement en erreur : rechargez la page',
   }[etatBase];
-  const nouvelles = [...modifs.values()].filter((m) => m.nouvelle).length, modifiees = modifs.size - nouvelles, nbQuetes = quetes.liste().length, nbDecks = decks?.modifies().length ?? 0, nbRegles = lexique?.modifies().length ?? 0, nbPaquets = paquets?.modifie() ? 1 : 0, nbEnLigne = enLigne?.modifie() ? 1 : 0, nbImages = images?.modifie() ? 1 : 0;
+  const nouvelles = [...modifs.values()].filter((m) => m.nouvelle).length, modifiees = modifs.size - nouvelles, nbQuetes = quetes.liste().length, nbDecks = decks?.modifies().length ?? 0, nbRegles = lexique?.modifies().length ?? 0, nbPaquets = paquets?.modifie() ? 1 : 0, nbEnLigne = enLigne?.modifie() ? 1 : 0, nbImages = images?.modifie() ? 1 : 0, nbArchetypes = archetypesAtelier?.modifie() ? 1 : 0;
   const s = (n: number) => (n > 1 ? 's' : '');
   $('etat').textContent = exportees.length
-    ? `${exportees.filter((c) => !c._jeton).length} cartes et ${exportees.filter((c) => c._jeton).length} jetons dans le jeu (commit ${infoDonnees.commit}) · ${modifiees} modifiée${s(modifiees)}, ${nouvelles} nouvelle${s(nouvelles)}, ${nbQuetes} quête${s(nbQuetes)}, ${nbDecks} deck${s(nbDecks)}, ${nbRegles} règle${s(nbRegles)}${nbPaquets ? ', les paquets' : ''}${nbEnLigne ? ', les parties en ligne' : ''}${nbImages ? ', le style des images' : ''} à reporter · ${enreg}`
+    ? `${exportees.filter((c) => !c._jeton).length} cartes et ${exportees.filter((c) => c._jeton).length} jetons dans le jeu (commit ${infoDonnees.commit}) · ${modifiees} modifiée${s(modifiees)}, ${nouvelles} nouvelle${s(nouvelles)}, ${nbQuetes} quête${s(nbQuetes)}, ${nbDecks} deck${s(nbDecks)}, ${nbRegles} règle${s(nbRegles)}${nbPaquets ? ', les paquets' : ''}${nbEnLigne ? ', les parties en ligne' : ''}${nbImages ? ', le style des images' : ''}${nbArchetypes ? ', les archétypes' : ''} à reporter · ${enreg}`
     : $('etat').textContent;
   $('nb-quetes').textContent = String(nbQuetes);
   $('nb-a-revoir').textContent = String(new Set(revoir.cartes.map((r) => r.id)).size);
@@ -816,7 +827,9 @@ function texteResume(): string {
   const enLigneTexte = el ? [`Parties en ligne, modifiées le ${dateLisible(el.modifie_le)} :\n${enLigne!.lignes(el).map((l) => `  - ${l}`).join('\n')}`] : [];
   const im = images?.modifie();
   const imagesTexte = im ? [`Style des images, modifié le ${dateLisible(im.modifie_le)} :\n${images!.lignes(im).map((l) => `  - ${l}`).join('\n')}`] : [];
-  return [...cartesTexte, ...quetesTexte, ...decksTexte, ...reglesTexte, ...paquetsTexte, ...enLigneTexte, ...imagesTexte].join('\n\n') || 'Aucune carte modifiée, aucune quête, aucun deck, aucune règle.';
+  const ar = archetypesAtelier?.modifie();
+  const archetypesTexte = ar ? [`Archétypes, modifiés le ${dateLisible(ar.modifie_le)} :\n${archetypesAtelier!.lignes(ar).map((l) => `  - ${l}`).join('\n')}`] : [];
+  return [...cartesTexte, ...quetesTexte, ...decksTexte, ...reglesTexte, ...paquetsTexte, ...enLigneTexte, ...imagesTexte, ...archetypesTexte].join('\n\n') || 'Aucune carte modifiée, aucune quête, aucun deck, aucune règle.';
 }
 
 const libelleGenre = (m: Modif) => (m.genre === 'jeton' ? 'nouveau jeton' : m.genre === 'recompense' ? 'nouvelle carte Récompense' : m.genre === 'empereur' ? 'nouvel Empereur' : 'nouvelle carte');
@@ -861,11 +874,16 @@ function rendreResume(): void {
       <h3><button class="lien" data-action="ouvrir-images-depuis-resume">Style des images</button> <span class="meta">consignes communes aux images · ${echapper(dateLisible(styleImages.modifie_le))}</span></h3>
       <ul class="lignes-quete">${images!.lignes(styleImages).map((l) => `<li>${echapper(l)}</li>`).join('')}</ul>
     </section>` : '';
-  const total = liste.length + listeQuetes.length + listeDecks.length + listeRegles.length + (reglesPaquets ? 1 : 0) + (reglesEnLigne ? 1 : 0) + (styleImages ? 1 : 0);
+  const gabarits = archetypesAtelier?.modifie() ?? null;
+  const sectionArchetypes = gabarits ? `<section>
+      <h3><button class="lien" data-action="ouvrir-archetypes-depuis-resume">Archétypes</button> <span class="meta">gabarits de déplacement et de portée · ${echapper(dateLisible(gabarits.modifie_le))}</span></h3>
+      <ul class="lignes-quete">${archetypesAtelier!.lignes(gabarits).map((l) => `<li>${echapper(l)}</li>`).join('')}</ul>
+    </section>` : '';
+  const total = liste.length + listeQuetes.length + listeDecks.length + listeRegles.length + (reglesPaquets ? 1 : 0) + (reglesEnLigne ? 1 : 0) + (styleImages ? 1 : 0) + (gabarits ? 1 : 0);
   r.innerHTML = `<div class="boite">
     <div class="tete-resume"><h2>Résumé des modifications (${total})</h2><button class="nav" data-action="fermer-resume" aria-label="Fermer">${ICONES.fermer}</button></div>
     <p class="meta">Ce que Claude reportera dans le jeu quand vous le lui demanderez. Carte modifiée : valeur dans le jeu ${ICONES.devient} nouvelle valeur. Carte créée et quête : tout ce qui est écrit. Deck, mot-clé et effet spécial : ce qui change par rapport au jeu.</p>
-    <div class="liste-resume">${total ? liste.map(section).join('') + listeQuetes.map(sectionQuete).join('') + listeDecks.map(sectionDeck).join('') + listeRegles.map(sectionRegle).join('') + sectionPaquets + sectionEnLigne + sectionImages : '<p class="vide">Aucune carte modifiée ni créée, aucune quête, aucun deck, aucune règle pour l\'instant.</p>'}</div>
+    <div class="liste-resume">${total ? liste.map(section).join('') + listeQuetes.map(sectionQuete).join('') + listeDecks.map(sectionDeck).join('') + listeRegles.map(sectionRegle).join('') + sectionPaquets + sectionEnLigne + sectionImages + sectionArchetypes : '<p class="vide">Aucune carte modifiée ni créée, aucune quête, aucun deck, aucune règle pour l\'instant.</p>'}</div>
     <div class="actions"><button class="bouton principal" data-action="copier-resume"${total ? '' : ' disabled'}>Copier le résumé</button></div>
   </div>`;
   r.hidden = false;
@@ -941,7 +959,7 @@ async function creer(): Promise<void> {
 
 // ------------------------------------------------------------------ onglets et quêtes
 
-type Onglet = 'cartes' | 'quetes' | 'stats' | 'decks' | 'lexique' | 'paquets' | 'images';
+type Onglet = 'cartes' | 'quetes' | 'stats' | 'decks' | 'lexique' | 'paquets' | 'images' | 'archetypes';
 function montrerOnglet(o: Onglet): void {
   if (o !== 'cartes' && sale()) { alerteNonEnregistre = true; rendreEditeur(); return; }
   if (o !== 'cartes' && ouverte) fermer(true);
@@ -950,7 +968,7 @@ function montrerOnglet(o: Onglet): void {
   if (o !== 'lexique' && lexique && !lexique.fermer()) return;
   document.body.dataset.onglet = o;
   for (const b of document.querySelectorAll<HTMLElement>('[data-onglet-vers]')) b.setAttribute('aria-selected', String(b.dataset.ongletVers === o));
-  if (o === 'quetes') quetes.rafraichir(); else if (o === 'stats') stats.rafraichir(); else if (o === 'decks') decks?.rafraichir(); else if (o === 'lexique') lexique?.rafraichir(); else if (o === 'paquets') { paquets?.rafraichir(); enLigne?.rafraichir(); } else if (o === 'images') images?.rafraichir(); else ajusterTextes($('grille'));
+  if (o === 'quetes') quetes.rafraichir(); else if (o === 'stats') stats.rafraichir(); else if (o === 'decks') decks?.rafraichir(); else if (o === 'lexique') lexique?.rafraichir(); else if (o === 'paquets') { paquets?.rafraichir(); enLigne?.rafraichir(); } else if (o === 'images') images?.rafraichir(); else if (o === 'archetypes') archetypesAtelier?.rafraichir(); else ajusterTextes($('grille'));
   try { sessionStorage.setItem('atelier-onglet', o); } catch { /* stockage indisponible */ }
   window.scrollTo({ top: 0 });
 }
@@ -1018,6 +1036,7 @@ document.addEventListener('click', (ev) => {
     case 'ouvrir-depuis-resume': $('resume').hidden = true; montrerOnglet('cartes'); if (document.body.dataset.onglet === 'cartes') ouvrir(el.dataset.id!); break;
     case 'ouvrir-paquets-depuis-resume': $('resume').hidden = true; montrerOnglet('paquets'); break;
     case 'ouvrir-images-depuis-resume': $('resume').hidden = true; montrerOnglet('images'); break;
+    case 'ouvrir-archetypes-depuis-resume': $('resume').hidden = true; montrerOnglet('archetypes'); break;
     case 'ouvrir-regle-depuis-resume': $('resume').hidden = true; montrerOnglet('lexique'); if (document.body.dataset.onglet === 'lexique') lexique?.ouvrir(el.dataset.id!); break;
     case 'ouvrir-deck-depuis-resume': $('resume').hidden = true; montrerOnglet('decks'); if (document.body.dataset.onglet === 'decks') decks?.ouvrir(el.dataset.id!); break;
     case 'ouvrir-quete-depuis-resume': $('resume').hidden = true; montrerOnglet('quetes'); if (document.body.dataset.onglet === 'quetes') quetes.ouvrir(el.dataset.id!); break;
@@ -1136,6 +1155,7 @@ async function brancherBase(): Promise<void> {
   paquets?.brancher(base);
   enLigne?.brancher(base);
   images?.brancher(base);
+  archetypesAtelier?.brancher(base);
 }
 
 async function demarrer(): Promise<void> {
@@ -1206,6 +1226,21 @@ async function demarrer(): Promise<void> {
         return [...par].sort((a, b) => b[1].length - a[1].length).map(([nom, liste]) => ({ nom, cartes: liste }));
       },
     }, { reportees, jeu: consignesImages });
+    archetypesAtelier = installerArchetypes({
+      notifier,
+      // Un gabarit changé redessine les cartes de l'onglet « Cartes » (déplacement, portée, hors gabarit).
+      apresChangement: () => { rendrePuces(); rendreGrille(); majEtat(); if (!$('resume').hidden) rendreResume(); },
+      pions: (): PionDuJeu[] => cartes.filter((c) => aDesArchetypes(c) || c._empereur).map((c) => {
+        const m = modifs.get(c.id);
+        return {
+          id: c.id, nom: String(c.nom || '(sans nom)'), types: Array.isArray(c.types) ? c.types : [], deplacement: c.deplacement, portee: c.portee,
+          genre: c._jeton ? 'jeton' : c._empereur ? 'empereur' : 'pion',
+          ficheModifiee: !!m && ('deplacement' in m.champs || 'portee' in m.champs),
+        };
+      }),
+      ouvrirCarte: (id) => { montrerOnglet('cartes'); if (document.body.dataset.onglet === 'cartes') ouvrir(id); },
+      enClair: (cle, m) => enClair(cle, m),
+    }, { reportees });
     reconstruire();
     infoDonnees = { commit: donnees.commit, genere_le: donnees.genere_le };
   } catch (e) {
@@ -1214,7 +1249,7 @@ async function demarrer(): Promise<void> {
   }
   rendreGrille();
   let onglet: Onglet = 'cartes';
-  try { const garde = sessionStorage.getItem('atelier-onglet'); if (garde === 'quetes' || garde === 'stats' || garde === 'decks' || garde === 'lexique' || garde === 'paquets' || garde === 'images') onglet = garde; } catch { /* stockage indisponible */ }
+  try { const garde = sessionStorage.getItem('atelier-onglet'); if (garde === 'quetes' || garde === 'stats' || garde === 'decks' || garde === 'lexique' || garde === 'paquets' || garde === 'images' || garde === 'archetypes') onglet = garde; } catch { /* stockage indisponible */ }
   montrerOnglet(onglet);
   void brancherBase();
 }

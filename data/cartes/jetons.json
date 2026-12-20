@@ -181,8 +181,8 @@
     "deck": "Filitus",
     "atk": 8,
     "pv": 8,
-    "deplacement": "1 H V",
-    "portee": "1 H V",
+    "deplacement": "1 H V D",
+    "portee": "1 H V D",
     "types": [
       "Golem",
       "Colosse"

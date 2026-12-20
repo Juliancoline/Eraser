@@ -280,8 +280,8 @@
     "cout_faveurs_texte": "1 Héra + 1 Fil",
     "atk": 0,
     "pv": 10,
-    "deplacement": "1 H V",
-    "portee": "1 H V",
+    "deplacement": "1 H V D",
+    "portee": "1 H V D",
     "effet": "Actif : infligez 2 dégâts à ce pion pour soigner un autre pion allié de 2 PV.",
     "description_image": "Un géant de chairs cousues, couturé de gros fils noirs, lent et énorme, s'arrache une poignée de sa propre substance et la presse contre la plaie d'un soldat allié, qui se referme. Campement de guerre sous la pluie. Lueur rouge chaude qui passe de son corps à la blessure.",
     "types": [
@@ -732,7 +732,7 @@
   },
   {
     "id": "hera-augure-des-charognes",
-    "nom": "Bel'Gu - Garde royale",
+    "nom": "Bel'Gu - le Fidèle",
     "deck": "Héra",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -994,7 +994,7 @@
     "deplacement": "2 H V",
     "portee": "1 H V",
     "effet": "Passif : à son arrivée, sacrifiez votre Faux-Empereur pour que ce pion gagne +6 ATK et +6 PV.",
-    "description_image": "Zajaex'us, demi-dieu géant et décharné, torse nu couvert de tatouages rouges et de cicatrices, des visages de fœtus greffés sous sa peau. Debout sur une montagne de cadavres, il brandit une couronne brisée au-dessus de sa tête. Ciel rouge sang, vu en contre-plongée.",
+    "description_image": "Zajaex'Us avance dans une brume rougeoyante. Il est vêtu d'un long manteau à capuche couleur de rouille, sous lequel on devine un torse pâle et musclé. Son visage reste noyé d'ombre. D'une main, il tient levée une fœtus blafarde suspendue à des boyaux, tandis que des rubans rouges flottent autour de lui comme des filaments de sang.",
     "types": [
       "Demi-dieu",
       "Guerrier"
@@ -1054,7 +1054,7 @@
     "deplacement": "1 D",
     "portee": "4 D",
     "effet": "Passif : vos pions Zal'Dry ont +2 déplacement.\nActif : invoquez 2 jetons Zal'Dry sur votre zone de déploiement.",
-    "description_image": "Za'Lelelele, mort décharné au rictus figé, coiffé d'une haute parure de bronze ouvragé ; plusieurs mains noires et desséchées enserrent son crâne et couvrent ses orbites. Debout sur les marches d'une crypte ouverte, en robe brodée d'or et longs colliers de perles, il lève les bras : derrière lui, des Zal'Dry sortent en rampant des sarcophages. Une lumière blanche et froide tombe sur lui d'une ouverture dans la voûte.",
+    "description_image": "Za'Lelelele, mort décharné au rictus figé, coiffé d'une couronne ; le dos courbés, il avance à l'aide d'une canne. Devant lui, une armée de Zal'Dry l'acclame. Un air sinistre de dégage de ce personnage, vieux, fatiguée et au demeurant impuissant, il est le leader de la plus grande armée du monde.",
     "types": [
       "Naä Dry",
       "Mage"
@@ -1591,8 +1591,8 @@
     "cout_faveurs_texte": "",
     "atk": 1,
     "pv": 1,
-    "deplacement": "1 H V",
-    "portee": "1 H V",
+    "deplacement": "1 H V D",
+    "portee": "1 H V D",
     "effet": "Passif : Bouclier.\nPassif : peut utiliser son actif autant de fois que vous voulez par tour.\nActif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK et +1 PV, puis se déplace sur une case adjacente.",
     "description_image": "Destruction, colosse Nim'Or massif. L'on de distingue qu'on bout de la créature, qui se mélange dans le ciel.",
     "types": [
@@ -1678,8 +1678,8 @@
     "cout_faveurs_texte": "2 Ren + 1 Fil",
     "atk": 2,
     "pv": 2,
-    "deplacement": "1 H V",
-    "portee": "1 H V",
+    "deplacement": "1 H V D",
+    "portee": "1 H V D",
     "effet": "Passif : quand ce pion entre sur la dernière rangée, il gagne +15 ATK et +15 PV.",
     "description_image": "Ymrid, premier des Huvry'Or, trapu, diadème doré terni au front, avance pas à pas sur le fond de la mer, ses longs cheveux noirs flottant dans l'eau. Au moment où il pose le pied sur la rive ennemie, son corps se met à grandir et ses craquelures s'embrasent. Eaux troubles, bulles et lumière ambrée.",
     "types": [

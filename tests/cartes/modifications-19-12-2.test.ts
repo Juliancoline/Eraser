@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { JETONS, modele } from '../../src/moteur/cartes.ts';
 import { lireMouvement } from '../../src/moteur/notation.ts';
+import { ARCHETYPES } from '../../src/moteur/archetypes.ts';
 import { appliquer, casesDePose, joueurAttendu } from '../../src/moteur/partie.ts';
 import { DECKS, ErreurRegle } from '../../src/moteur/types.ts';
 import type { Action, Etat, IdJoueur } from '../../src/moteur/types.ts';
@@ -44,6 +45,11 @@ function jouerCarte(e: Etat, id: string, extra: { case?: { x: number; y: number 
 }
 
 const mvt = (n: string) => lireMouvement(n);
+// Gabarit d'un archétype, tel que data/archetypes.json le donne (Julian le règle dans l'atelier, onglet « Archétypes »).
+const gabarit = (nom: string) => {
+  const a = ARCHETYPES.find((x) => x.nom === nom)!;
+  return { deplacement: mvt(a.deplacement), portee: mvt(a.portee) };
+};
 
 describe("Archétype Vermine (19/12/2026, demande de Julian : « Vermine, plus générique »)", () => {
   it("les araignées gardent leur nom et leurs déplacements, leur type Araignée devient Vermine ; les effets « vos pions Vermine » les touchent", () => {
@@ -81,7 +87,7 @@ describe('Équipements : « il devient X à la place de son archétype »', () =
     let e = positionVide('jeu');
     const g = poser(e, TEMOIN, 0, 3, 1);
     e = jouerCarte(e, 'filitus-perfection');
-    expect(pion(e, g.uid)).toMatchObject({ atk: 4, pv: 4, deplacement: mvt('3 H V'), portee: mvt('1 H V') });
+    expect(pion(e, g.uid)).toMatchObject({ atk: 4, pv: 4, ...gabarit("Chevalier") });
     expect(pion(e, g.uid)!.types).toContain('Chevalier');
     expect(pion(e, g.uid)!.types).not.toContain('Guerrier');
   });
@@ -93,7 +99,7 @@ describe('Équipements : « il devient X à la place de son archétype »', () =
     e = jouerCarte(e, 'filitus-sceau-de-garde');
     const p = pion(e, g.uid)!;
     expect(p.motsCles).toEqual(expect.arrayContaining(['Blindé', 'Magnétique']));
-    expect(p).toMatchObject({ pv: 4, pvMax: 4, deplacement: mvt('1 H V'), portee: mvt('1 H V') });
+    expect(p).toMatchObject({ pv: 4, pvMax: 4, ...gabarit("Colosse") });
     expect(p.types).toContain('Colosse');
   });
 
@@ -117,7 +123,7 @@ describe('Équipements : « il devient X à la place de son archétype »', () =
     const g = poser(e, TEMOIN, 0, 3, 1);
     e = jouerCarte(e, 'hera-rite-de-vigueur');
     expect(pion(e, g.uid)!.motsCles).toContain('Vol');
-    expect(pion(e, g.uid)).toMatchObject({ deplacement: mvt('4 H V'), portee: mvt('1 H V') });
+    expect(pion(e, g.uid)).toMatchObject({ ...gabarit("Vermine") });
     expect(pion(e, g.uid)!.types).toContain('Vermine');
   });
 
@@ -127,7 +133,7 @@ describe('Équipements : « il devient X à la place de son archétype »', () =
     const g = poser(e, 'universelles-archer', 0, 3, 1);
     e = jouerCarte(e, 'khim-tay-effacement');
     expect(pion(e, g.uid)!.motsCles).toEqual(expect.arrayContaining(['Double attaque', 'Hâte']));
-    expect(pion(e, g.uid)).toMatchObject({ deplacement: mvt('2 H V'), portee: mvt('1 H V') });
+    expect(pion(e, g.uid)).toMatchObject({ ...gabarit("Guerrier") });
     expect(pion(e, g.uid)!.types).toContain('Guerrier');
     expect(pion(e, g.uid)!.types).not.toContain('Archée');
   });
@@ -153,7 +159,7 @@ describe('Équipements : « il devient X à la place de son archétype »', () =
     e = jouerCarte(e, 'renanda-bordee');
     e = repondre(e, { pion: ennemi.uid });
     expect(pion(e, ennemi.uid)!.motsCles).toContain('Rayon X');
-    expect(pion(e, ennemi.uid)).toMatchObject({ deplacement: mvt('1 H V'), portee: mvt('4-6 H V D') });
+    expect(pion(e, ennemi.uid)).toMatchObject({ ...gabarit("Tireur d'élite") });
   });
 
   it("renanda-chaine-d-ancre (Chaîne d'ancre) : un pion ou Empereur, même adverse, devient Colosse", () => {
@@ -161,7 +167,7 @@ describe('Équipements : « il devient X à la place de son archétype »', () =
     const ennemi = poser(e, 'universelles-chevalier', 1, 3, 5);
     e = jouerCarte(e, 'renanda-chaine-d-ancre');
     e = repondre(e, { pion: ennemi.uid });
-    expect(pion(e, ennemi.uid)).toMatchObject({ deplacement: mvt('1 H V'), portee: mvt('1 H V') });
+    expect(pion(e, ennemi.uid)).toMatchObject({ ...gabarit("Colosse") });
     expect(pion(e, ennemi.uid)!.types).toContain('Colosse');
     expect(pion(e, ennemi.uid)!.types).not.toContain('Chevalier');
   });
@@ -172,7 +178,7 @@ describe('Équipements : « il devient X à la place de son archétype »', () =
     const g = poser(e, TEMOIN, 0, 3, 1);
     e = jouerCarte(e, 'renanda-harnais-volant');
     expect(pion(e, g.uid)!.motsCles).toContain('Vol');
-    expect(pion(e, g.uid)).toMatchObject({ deplacement: mvt('4 H V D'), portee: mvt('1 H V') });
+    expect(pion(e, g.uid)).toMatchObject({ ...gabarit("Eclaireur") });
   });
 
   it("renanda-poudre-noire (Arme à feu) : Rare ; +1 ATK, il devient Archée", () => {
@@ -181,7 +187,7 @@ describe('Équipements : « il devient X à la place de son archétype »', () =
     const g = poser(e, TEMOIN, 0, 3, 1);
     const main = e.joueurs[0].main.length;
     e = jouerCarte(e, 'renanda-poudre-noire');
-    expect(pion(e, g.uid)).toMatchObject({ atk: 3, deplacement: mvt('1 H V'), portee: mvt('2-4 H V') });
+    expect(pion(e, g.uid)).toMatchObject({ atk: 3, ...gabarit("Archée") });
     expect(e.joueurs[0].main).toHaveLength(main); // plus de pioche
   });
 
@@ -199,7 +205,7 @@ describe('Équipements : « il devient X à la place de son archétype »', () =
     const g = poser(e, TEMOIN, 0, 3, 1);
     e = jouerCarte(e, 'khim-tay-grand-oubli');
     e = repondre(e, { pion: g.uid });
-    expect(pion(e, g.uid)).toMatchObject({ atk: 7, pv: 7, deplacement: mvt('1 H V'), portee: mvt('4-6 H V D') });
+    expect(pion(e, g.uid)).toMatchObject({ atk: 7, pv: 7, ...gabarit("Tireur d'élite") });
 
     // Défaussé par Révélation (jouée par l'adversaire) : il va au cimetière, sans être joué (retiré le 20/12/2026).
     let f = positionVide('jeu');

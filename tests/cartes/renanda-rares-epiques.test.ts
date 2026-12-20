@@ -480,6 +480,37 @@ describe('Renanda : cartes épiques', () => {
     b.joueurActif = 1;
     b = jouer(b, { type: 'attaquer', joueur: 1, pion: attaquant.uid, cible: { pion: r2.uid } });
     expect(pion(b, r2.uid)!.pv).toBe(9);
+
+    // Report du 20/12/2026 : Colosse en 1 H V D ; si la case où il va est occupée par un pion ou Empereur adverse, il
+    // l'attaque (une vraie attaque, qui ne compte pas parmi les siennes du tour).
+    expect(modele('renanda-rotas-qhat').deplacement).toMatchObject({ cases: 1 });
+    expect(modele('renanda-rotas-qhat').deplacement.directions).toHaveLength(8);
+    let g = positionVide('combat');
+    const r4 = poser(g, 'renanda-rotas-qhat', 0, 3, 4);
+    const emp4 = poser(g, 'empereur', 1, 3, 6, 'faux');
+    const bloqueur = poser(g, TEMOIN, 1, 3, 5);
+    g.joueurActif = 1;
+    g = jouer(g, { type: 'deplacer', joueur: 1, pion: emp4.uid, vers: { x: 3, y: 7 } });
+    expect(pion(g, bloqueur.uid)).toBeUndefined(); // 5 dégâts sur un témoin à 2 PV
+    expect(pion(g, r4.uid)).toMatchObject({ x: 3, y: 4, attaques: 0 });
+    // Collé à l'Empereur qui s'écarte en diagonale : la case visée est la sienne, il l'attaque.
+    let h = positionVide('combat');
+    const r5 = poser(h, 'renanda-rotas-qhat', 0, 3, 5);
+    const emp5 = poser(h, 'empereur', 1, 3, 6, 'faux');
+    fixerStats(h, emp5, { pv: 40 });
+    h.joueurActif = 1;
+    h = jouer(h, { type: 'deplacer', joueur: 1, pion: emp5.uid, vers: { x: 4, y: 6 } });
+    expect(pion(h, emp5.uid)!.pv).toBe(35);
+    expect(pion(h, r5.uid)).toMatchObject({ x: 3, y: 5 });
+    // Bloqué par un pion allié : il n'attaque pas.
+    let k = positionVide('combat');
+    const r6 = poser(k, 'renanda-rotas-qhat', 0, 3, 4);
+    const emp6 = poser(k, 'empereur', 1, 3, 6, 'faux');
+    const ami = poser(k, TEMOIN, 0, 3, 5);
+    k.joueurActif = 1;
+    k = jouer(k, { type: 'deplacer', joueur: 1, pion: emp6.uid, vers: { x: 3, y: 7 } });
+    expect(pion(k, ami.uid)!.pv).toBe(2);
+    expect(pion(k, r6.uid)).toMatchObject({ x: 3, y: 4 });
   });
 
   it('renanda-archiviste-chrono (Gouffre de la mer) : 10 faveurs Renanda ; Ancré, Blindé ; un pion ou Empereur repoussé contre lui subit 30 dégâts', () => {

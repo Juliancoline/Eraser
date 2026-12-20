@@ -20,28 +20,32 @@ export const ARCHETYPES: readonly Archetype[] = (donnees as { archetypes: Archet
 /** Forme comparable d'un nom : sans accent, sans espace en trop, en minuscules (« Éclaireur » = « eclaireur »). */
 export const formeArchetype = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
 
+// Chaque fonction prend en dernier une autre liste d'archétypes, facultative : l'atelier y passe les gabarits que
+// Julian a changés dans l'onglet « Archétypes » et pas encore reportés (20/12/2026).
 const PAR_FORME = new Map(ARCHETYPES.map((a) => [formeArchetype(a.nom), a]));
+const parForme = (liste: readonly Archetype[]) => (liste === ARCHETYPES ? PAR_FORME : new Map(liste.map((a) => [formeArchetype(a.nom), a])));
 
 /** L'archétype désigné par ce type, ou undefined (type de race ou de peuple). Accents, casse et espaces ne comptent pas. */
-export const archetypeDuType = (type: string) => PAR_FORME.get(formeArchetype(type));
+export const archetypeDuType = (type: string, liste: readonly Archetype[] = ARCHETYPES) => parForme(liste).get(formeArchetype(type));
 
 /** Les archétypes d'un pion, dans l'ordre de ses types (normalement un seul). */
-export const archetypesDe = (types: readonly string[] | undefined | null) =>
-  (types ?? []).map(archetypeDuType).filter((a): a is Archetype => !!a).filter((a, i, l) => l.indexOf(a) === i);
+export const archetypesDe = (types: readonly string[] | undefined | null, liste: readonly Archetype[] = ARCHETYPES) =>
+  (types ?? []).map((t) => archetypeDuType(t, liste)).filter((a): a is Archetype => !!a).filter((a, i, l) => l.indexOf(a) === i);
 
 /** Notation comparable d'un déplacement ou d'une portée (« 2-2 H V » et « 2 H V » restent différents). */
-const notation = (v: unknown) => String(v ?? '0').replace(/\s+/g, ' ').trim().toUpperCase().replace(/^0 .*$/, '0');
+export const notationArchetype = (v: unknown) => String(v ?? '0').replace(/\s+/g, ' ').trim().toUpperCase().replace(/^0 .*$/, '0');
+const notation = notationArchetype;
 
 /** Le pion suit-il exactement le gabarit de cet archétype ? */
-const suitGabarit = (a: Archetype, c: { deplacement?: unknown; portee?: unknown }) =>
+export const suitGabarit = (a: { deplacement: unknown; portee: unknown }, c: { deplacement?: unknown; portee?: unknown }) =>
   notation(c.deplacement) === notation(a.deplacement) && notation(c.portee) === notation(a.portee);
 
 /**
  * L'archétype d'un pion, ou null : le premier de ses types qui en est un ; s'il en a plusieurs (le Bélier est « Engin
  * de siège » et « Bélier », 16/12/2026), le premier dont il suit le gabarit, quand on donne son déplacement et sa portée.
  */
-export const archetypeDe = (types: readonly string[] | undefined | null, c?: { deplacement?: unknown; portee?: unknown }) => {
-  const liste = archetypesDe(types);
+export const archetypeDe = (types: readonly string[] | undefined | null, c?: { deplacement?: unknown; portee?: unknown }, archetypes: readonly Archetype[] = ARCHETYPES) => {
+  const liste = archetypesDe(types, archetypes);
   return ((c && liste.find((a) => suitGabarit(a, c))) || liste[0])?.nom ?? null;
 };
 
@@ -49,14 +53,14 @@ export const archetypeDe = (types: readonly string[] | undefined | null, c?: { d
  * Écarts d'un pion à son gabarit : ses types qui ne sont pas écrits comme l'archétype (accent, majuscule, espace),
  * plusieurs archétypes, pas d'archétype, déplacement ou portée différents. Liste vide : le pion suit son archétype.
  */
-export function ecartsArchetype(c: { types?: readonly string[] | null; deplacement?: unknown; portee?: unknown }): string[] {
+export function ecartsArchetype(c: { types?: readonly string[] | null; deplacement?: unknown; portee?: unknown }, archetypes: readonly Archetype[] = ARCHETYPES): string[] {
   const ecarts: string[] = [];
   const types = c.types ?? [];
-  const liste = archetypesDe(types);
+  const liste = archetypesDe(types, archetypes);
   if (!liste.length) return ['Aucun archétype dans ses types.'];
   if (liste.length > 1) ecarts.push(`Plusieurs archétypes : ${liste.map((a) => a.nom).join(', ')}.`);
   for (const t of types) {
-    const a = archetypeDuType(t);
+    const a = archetypeDuType(t, archetypes);
     if (a && t !== a.nom) ecarts.push(`Type « ${t} » écrit autrement que l'archétype « ${a.nom} ».`);
   }
   const a = liste.find((x) => suitGabarit(x, c)) ?? liste[0];
