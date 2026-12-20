@@ -696,6 +696,14 @@
       "le": "2026-12-18T18:59:50.812Z",
       "avis": "belle"
     },
+    "hera-adlmarad-la-domination": {
+      "fichier": "hera-adlmarad-la-domination.webp",
+      "empreinte": "da596ee6b7",
+      "prompt": "1992c44742",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-20T11:15:47.744Z"
+    },
     "hera-amalgame-des-damnes": {
       "fichier": "hera-amalgame-des-damnes.webp",
       "empreinte": "23083b97cb",
@@ -1322,6 +1330,14 @@
       "qualite": "medium",
       "le": "2026-12-19T13:29:15.437Z",
       "avis": "belle"
+    },
+    "jeton-pantin": {
+      "fichier": "jeton-pantin.webp",
+      "empreinte": "fd73f68e66",
+      "prompt": "4df2042eb5",
+      "modele": "gpt-image-2",
+      "qualite": "medium",
+      "le": "2026-12-20T11:15:47.876Z"
     },
     "jeton-tombe": {
       "fichier": "jeton-tombe.webp",
