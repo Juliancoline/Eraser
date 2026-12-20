@@ -7,8 +7,8 @@
       "divinite": "filitus",
       "empereur": "empereur-filitus-vie-eternelle",
       "archetype": "Humains et Golems · milieu de partie",
-      "description": "Des Humains et des Golems costauds, soutenus par trois Casernes qui donnent un jeton Guerrier par tour, et les plus grosses épiques de Filitus : Rodrygue IV, Ahvaïn, Hyndarr, L'Humanité, Œil de Filitus.",
-      "plan": "Poser Casernes et Marchés ambulants les premiers tours ; un 4/3 par tour (Mercenaire, Soldat Haut-Homme) et les jetons Guerrier tiennent le milieu ; Golems de pierre puis Pousses de Golem (6/6) ; Porte étendard et Meneur de troupe pour pousser les Humains ; une épique par tour ensuite, Œil de Filitus sur le plus gros pion.",
+      "description": "Des Humains et des Golems costauds, soutenus par trois Casernes qui donnent un jeton Guerrier par tour pour 2 PO, et les plus grosses épiques de Filitus : Rodrygue IV, Ahvaïn, Hyndarr, L'Humanité, Œil de Filitus.",
+      "plan": "Poser Casernes et Marchés ambulants les premiers tours ; un 4/3 par tour (Guerrier, Soldat Haut-Homme) et les jetons Guerrier tiennent le milieu ; Golems de pierre puis Pousses de Golem (6/6) ; Porte étendard et Meneur de troupe pour pousser les Humains ; une épique par tour ensuite, Œil de Filitus sur le plus gros pion.",
       "cartes": [
         {
           "id": "universelles-caserne",
@@ -201,8 +201,8 @@
       "divinite": "renanda",
       "empereur": "empereur-mazmur-la-paix-et-la-guerre",
       "archetype": "Canons et artillerie · contrôle",
-      "description": "Les canons universels et de Renanda (Canon, Canon de guerre, Canon supérieur, Catapulte, Tour à vapeur) derrière des Casernes et des Remparts, L'Humanité pour avancer le déploiement, Ödos, Vizius et La Bourde pour le coup final.",
-      "plan": "Casernes, Remparts et Bateaux pirates d'abord ; un canon par tour dans la colonne d'un Remparts ou d'un Port des aventuriers (Hâte) ; Béliers et Propulseurs contre les bâtiments et les pions qui approchent ; Jet de vapeur et Ödos pour repousser ; La Bourde quand tous les canons sont en place.",
+      "description": "Les canons universels et de Renanda (Canon, Canon de guerre, Canon supérieur, Catapulte, Tour à vapeur) derrière des Casernes et des Marchés ambulants qui paient les canons, L'Humanité pour avancer le déploiement, Ödos, Vizius et La Bourde pour le coup final.",
+      "plan": "Casernes, Marchés ambulants et Bateaux pirates d'abord ; un canon par tour dans la colonne d'un Port des aventuriers (Hâte et Double attaque) ; Béliers et Propulseurs contre les bâtiments et les pions qui approchent ; Jet de vapeur et Ödos pour repousser ; La Bourde quand tous les canons sont en place.",
       "cartes": [
         {
           "id": "renanda-batterie-cotiere",
@@ -213,7 +213,7 @@
           "n": 3
         },
         {
-          "id": "filitus-remparts-de-la-cite",
+          "id": "universelles-marche-aux-armes",
           "n": 2
         },
         {
