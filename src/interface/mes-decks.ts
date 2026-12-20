@@ -26,7 +26,7 @@ import { DECKS } from '../moteur/types.ts';
 import type { Categorie, Deck, Modele, MotCle } from '../moteur/types.ts';
 import { ajusterTextes, carteHtml, COUT_FILTRE_MAX, echapper, ficheModele, infoMotCle } from './carte.ts';
 import { grilleSeule } from './gabarit-carte.ts';
-import { iconeDivinite, iconeMotCle, iconeRarete, MOTS_CLES, PARCHEMIN_CLAIR, TEINTES } from './dessin.ts';
+import { iconeMotCle, iconeRarete, MOTS_CLES, TEINTES } from './dessin.ts';
 import type { Famille } from './dessin.ts';
 import { familleEmpereur, jetonEmpereur } from './jetons.ts';
 import { illustrationDe } from './illustrations.ts';
@@ -606,7 +606,8 @@ function filtresCollection(): string {
   }
   const bouton = (groupe: string, valeur: string, presse: boolean, classe: string, contenu: string, attributs = '') =>
     `<button type="button" class="${classe}" data-action="deck-filtre" data-groupe="${groupe}" data-valeur="${echapper(valeur)}" aria-pressed="${presse}"${attributs}>${contenu}</button>`;
-  const familles = FAMILLES.map((f) => bouton('famille', f, ed.familles.has(f), 'biblio-sceau', f === 'universelles' ? 'U' : iconeDivinite(f, PARCHEMIN_CLAIR, TEINTES[f].base),
+  // De simples ronds de couleur, sans icône ni lettre (demande d'Eliot du 19/12/2026) : le nom vient au survol.
+  const familles = FAMILLES.map((f) => bouton('famille', f, ed.familles.has(f), 'biblio-sceau', '',
     ` style="--teinte:${TEINTES[f].base}" aria-label="${nomFamille(f)}" data-info="${nomFamille(f)} (plusieurs divinités : les cartes qui les ont toutes)"`)).join('');
   const categories = CATEGORIES.map((c) => bouton('categorie', c, ed.categories.has(c), 'puce', c)).join('');
   const raretes = RARETES.map((r) => bouton('rarete', r, ed.raretes.has(r), 'puce biblio-rarete', iconeRarete(r), ` aria-label="${r}" data-info="${r}"`)).join('');
