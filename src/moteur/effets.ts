@@ -260,7 +260,8 @@ export function lancer(e: Etat, l: Lancement, ev: Evenement[]): void {
   if (l.declencheur === 'debut_tour') effets = effets.filter((b) => !estProduction(b));
   if (effets.length === 0) return;
   if (cap.limite_par_tour) {
-    const cle = `${l.source ?? l.modele}:${l.declencheur}:${(MODELES.get(l.modele)?.capacites ?? []).indexOf(cap)}`;
+    // À sa mort, le compte suit l'exemplaire de la carte (Recousue, 20/12/2026 : « une fois par tour » ; rejouée, elle a un autre pion).
+    const cle = `${l.contexte?.carteMorte ?? l.source ?? l.modele}:${l.declencheur}:${(MODELES.get(l.modele)?.capacites ?? []).indexOf(cap)}`;
     if ((e.limites[cle] ?? 0) >= cap.limite_par_tour) return;
     e.limites[cle] = (e.limites[cle] ?? 0) + 1;
   }

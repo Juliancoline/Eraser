@@ -67,7 +67,7 @@ describe('Données et notation', () => {
 
   it('lit la largeur, les mots-clés et la production depuis les traductions', () => {
     expect(modele('khim-tay-mur').largeur).toBe(2);
-    expect(modele('khim-tay-geolier').motsCles).toEqual(['Magnétique']);
+    expect(modele('khim-tay-geolier').motsCles).toEqual(['Magnétique', 'Riposte']);
     expect(modele('khim-tay-bibliotheque-interdite').production).toEqual({ ressource: 'faveur', decks: ['khim_tay'] });
     expect(modele('khim-tay-temple-de-khim-tay').production).toEqual({ ressource: 'dollars', decks: [] });
     expect(modele('universelles-caserne').production).toEqual({ ressource: 'dollars', decks: [] });
@@ -117,18 +117,30 @@ describe('Pioche', () => {
     expect(e.phase).toBe('jeu');
   });
 
-  it('Voyance : la carte se choisit parmi 2 (3 avant le 16/12/2026 au soir), l\'autre va au cimetière (règle du 16/12/2026)', () => {
+  it('Voyance : la carte se choisit parmi 2 (3 avant le 16/12/2026 au soir), l\'autre repasse sous le deck (demande de Julian du 20/12/2026)', () => {
     let e = partieLancee();
     poser(e, 'khim-tay-oracle-de-l-empire', 0, 5, 1);
     const avant = e.construits.piles[0].slice(0, 2);
     const taille = e.construits.piles[0].length;
+    const cimetiere = e.joueurs[0].cimetiere.length;
     e = jouer(e, { type: 'piocher', joueur: 0 });
     expect(e.pioche?.cartes).toHaveLength(2);
     e = jouer(e, { type: 'garder_carte', joueur: 0, index: 1 });
     expect(e.joueurs[0].main.at(-1)).toEqual(avant[1]);
-    expect(e.joueurs[0].cimetiere.slice(-1)).toEqual([avant[0]]);
-    expect(e.construits.piles[0]).toHaveLength(taille - 2);
+    expect(e.construits.piles[0].at(-1)).toEqual(avant[0]);
+    expect(e.construits.piles[0]).toHaveLength(taille - 1);
+    expect(e.joueurs[0].cimetiere).toHaveLength(cimetiere);
     expect(e.phase).toBe('jeu');
+  });
+
+  it('Voyance : une partie du 16 au 20/12/2026 (sans voyanceSousLeDeck) met encore les autres cartes au cimetière', () => {
+    let e = partieLancee();
+    e.options.voyanceSousLeDeck = false;
+    poser(e, 'khim-tay-oracle-de-l-empire', 0, 5, 1);
+    const avant = e.construits.piles[0].slice(0, 2);
+    e = jouer(e, { type: 'piocher', joueur: 0 });
+    e = jouer(e, { type: 'garder_carte', joueur: 0, index: 1 });
+    expect(e.joueurs[0].cimetiere.slice(-1)).toEqual([avant[0]]);
   });
 
   it("refuse un deck vide, une deuxième pioche et l'action d'un joueur qui n'est pas actif", () => {

@@ -65,6 +65,19 @@ Choix communs :
 - L'Empereur d'un deck qui n'en nomme pas (vieilles parties) est figé dans `empereurs_par_defaut` de `data/decks-depart.json` : changer l'ordre ou les Empereurs des decks de départ ne change plus ces parties.
 - Comptes existants : un joueur garde les cartes de l'ancienne version de son deck de départ ; la nouvelle version, s'il lui manque des cartes, est grisée dans le salon (« il vous manque N cartes »).
 
+### Decks refaits par Julian dans l'atelier (20/12/2026)
+
+Julian a changé quatre decks de départ dans l'atelier, reportés tels quels (`appliquer.ts --decks`) ; ils ne suivent plus la parité 26 / 10 / 4.
+
+| Deck | Retirées | Ajoutées | Raretés |
+| --- | --- | --- | --- |
+| La Couronne d'épines | Lune rouge, 3 Zal'Dry corrompus, Zajaex'us | Mirenred, 3 Gardes du corps, un 3e Antiquaire | 27 / 10 / 3 |
+| La Toile de Khim Tay | Œil de Khim Tay, Loup Le Baud, Zarenror'Rith | une 2e École de Guerre, un 3e Mage de la Mort, Piqûre de Dirakäs | 29 / 9 / 2 |
+| La Crypte éternelle | Calamité | Aärakis | 27 / 10 / 3 |
+| L'Aube d'Eraserias | 3 Soldats Haut-Homme, Iflöris, Rodrygue IV, Belleville, Vallée des pardonnées, 2 Écoles de Guerre, 2 Forteresses | 3 Flèches de la forêt, 2 Premiers Arbres, Mélène, 3 Marchés ambulants | 28 / 9 / 3 |
+
+L'Aube d'Eraserias n'avait que 38 cartes (sans doute deux cartes refusées par la limite de leur rareté) : Claude a ajouté une 2e Grâce collective et une 2e Veille sacrée, deux communes de soin et de contrôle dans l'esprit du deck, à remplacer si Julian veut autre chose. Les descriptions et les plans de jeu des quatre decks ont été réécrits pour ne citer que leurs cartes.
+
 ### Revue du 20/12/2026 : les dix-sept decks après les reports du 17 au 19/12/2026
 
 Demande de Julian : « Relance un gros tournoi avec tous les decks », puis « Avant de lancer le tournoi, tu mettras à jour tous les decks en les améliorant, en prenant en compte les dernières modifications des cartes. » Comme le 17/12/2026, c'est un choix de Julian : la règle « un deck ne perd jamais une carte pour équilibrer la méta » ne s'y oppose pas.

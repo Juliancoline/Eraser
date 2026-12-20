@@ -194,5 +194,22 @@
       "Ancré"
     ],
     "description_image": "Un golem colossal de blocs de pierre claire couverts de mousse, poings énormes comme des rochers, planté au sol, immobile et lourd, les jambes enfoncées dans la terre. Les runes vertes gravées sur son torse s'allument une à une. Lumière dorée de montagne sur sa tête."
+  },
+  {
+    "id": "jeton-pantin",
+    "nom": "Pantin",
+    "deck": "Universelles",
+    "atk": 1,
+    "pv": 1,
+    "deplacement": "0",
+    "portee": "0",
+    "types": [
+      "Fixe"
+    ],
+    "mots_cles": [],
+    "effet": "Passif : à sa mort, infligez 1 dégât à un pion ou Empereur adverse aléatoire.",
+    "invoque_par": [
+      "Adlmarad - la Domination"
+    ]
   }
 ]

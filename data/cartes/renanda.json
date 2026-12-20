@@ -723,37 +723,6 @@
     "note": "Ancien hybride Steam/Bio. Plafond +6 ajouté."
   },
   {
-    "id": "renanda-scaphandrier",
-    "nom": "Ymrid - Premier Huvry'Or",
-    "deck": "Renanda",
-    "rarete": "Rare",
-    "categorie": "Pion",
-    "cout_dollars": 0,
-    "cout_faveurs": {
-      "renanda": 2,
-      "filitus": 1
-    },
-    "cout_faveurs_texte": "2 Ren + 1 Fil",
-    "atk": 2,
-    "pv": 2,
-    "deplacement": "1 H V",
-    "portee": "1 H V",
-    "effet": "Passif : quand ce pion entre sur la dernière rangée, il gagne +15 ATK et +15 PV.",
-    "description_image": "Ymrid, premier des Huvry'Or, trapu, diadème doré terni au front, avance pas à pas sur le fond de la mer, ses longs cheveux noirs flottant dans l'eau. Au moment où il pose le pied sur la rive ennemie, son corps se met à grandir et ses craquelures s'embrasent. Eaux troubles, bulles et lumière ambrée.",
-    "types": [
-      "Huvry'Or",
-      "Colosse"
-    ],
-    "archetype": "Colosse",
-    "decks": [
-      "Renanda",
-      "Filitus"
-    ],
-    "exemplaires": 2,
-    "statut": "Nouveau",
-    "note": null
-  },
-  {
     "id": "renanda-rail",
     "nom": "Nouveau départ",
     "deck": "Renanda",

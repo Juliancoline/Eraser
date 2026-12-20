@@ -25,6 +25,8 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   mainPleineDetruite: true,
   // Voyance seulement à la pioche du tour, les cartes écartées au cimetière (règle de Julian du 16/12/2026).
   voyanceCimetiere: true,
+  // … mais les cartes écartées repassent sous le deck (demande de Julian du 20/12/2026).
+  voyanceSousLeDeck: true,
   voyanceDeuxCartes: true,
   empereurBlesseManche: true,
   cartesRegardees: 1,
@@ -91,7 +93,11 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
  * partie se rejoue sur le plateau de 8 rangées, sans mal de l'invocation (les règles du jeu sont celles de l'ancien
  * mode Beta test depuis le 17/12/2026).
  */
-const AVANT_LES_OPTIONS_BETA: Partial<OptionsRegles> = { rangeesPlateau: 8, malInvocationEmpereurs: false, malInvocationMoitie: false };
+const AVANT_LES_OPTIONS_BETA: Partial<OptionsRegles> = {
+  rangeesPlateau: 8, malInvocationEmpereurs: false, malInvocationMoitie: false,
+  // Règles du 19 et du 20/12/2026 : une partie enregistrée avant les garde absentes.
+  infectionFinDeTour: false, effetCaseUnique: false, infectionEpargneTourEntree: false, voyanceSousLeDeck: false,
+};
 
 /**
  * Les règles d'une partie : celles du jeu, puis les options données. La partie garde le résultat dans ses options : la

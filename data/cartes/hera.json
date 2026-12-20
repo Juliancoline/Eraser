@@ -714,7 +714,7 @@
     "pv": 3,
     "deplacement": "2 H V",
     "portee": "1 H V",
-    "effet": "Passif : à sa mort, ce pion retourne dans votre main.",
+    "effet": "Passif : à sa mort, ce pion retourne dans votre main (une fois par tour).",
     "description_image": "Une guerrière humaine recousue de partout, fils noirs sur le visage et les bras, armure dépareillée, serre une épée courte. Un pan de son corps se défait en lambeaux de brume qui semblent déjà revenir en arrière. Champ de bataille au crépuscule. Coutures luisant d'un rouge sourd.",
     "types": [
       "Humain",
@@ -966,7 +966,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra et 1 / 2 / 3 faveurs Filitus.\nActif : soignez un pion ou Empereur d'autant de PV que vous avez de pions.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra et 1 / 2 / 3 faveurs Filitus.\nActif : sacrifiez un pion allié ; vos pions et Empereurs gagnent +1 ATK.",
     "description_image": "Framansia, ville-hospice bâtie dans les ruines d'une cathédrale, ses jardins de plantes médicinales envahissant les nefs effondrées. Des malades et des soignants masqués circulent entre les lits. Lumière de fin d'après-midi par les vitraux brisés.",
     "types": [],
     "archetype": null,
@@ -1340,7 +1340,7 @@
     "pv": 2,
     "deplacement": "1 D",
     "portee": "4 D",
-    "effet": "Actif : infligez 1 dégât à un pion ou Empereur allié ; il gagne +1 ATK.",
+    "effet": "Actif : infligez 1 à un pion ou Empereur allié ; il gagne +1 ATK.",
     "description_image": "Un tortionnaire en tablier de cuir et masque de fer pique le bras d'un soldat allié d'une fine aiguille luisante ; la douleur fait gonfler les muscles du soldat et rougeoyer son arme. Cachot voûté aux chaînes pendantes. Lueur rouge sur l'aiguille et la lame, le reste dans l'ombre.",
     "types": [
       "Mage"
@@ -1401,7 +1401,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus et 1 / 2 / 3 faveurs Héra.\nActif : sacrifiez un pion allié pour soigner vos autres pions de 2 PV.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus et 1 / 2 / 3 faveurs Héra.\nPassif : vos pions et pions bâtiments de la colonne de ce bâtiment peuvent être invoqués sur une rangée de déploiement de plus.",
     "description_image": "SangRoyal, capitale de l'empire du centre : une immense ville médiévale étagée sur une colline, ses remparts rouges et ses toits serrés montent jusqu'à une cathédrale aux flèches de pierre sombre. Une rivière rouge traverse la ville. Vue de loin, depuis la route qui y mène, une file de pèlerins au premier plan.",
     "types": [],
     "archetype": null,
@@ -1561,15 +1561,15 @@
     "cout_faveurs_texte": "",
     "atk": 3,
     "pv": 4,
-    "deplacement": "3 H V",
+    "deplacement": "4 H V",
     "portee": "1 H V",
     "effet": "Passif : Magnétique.\nPassif : coûte 0 si un de vos Empereurs a subi des dégâts ce tour.",
     "description_image": "Une sangsue géante, longue comme un cheval, corps annelé luisant et bouche ronde garnie de cercles de dents, ondule vite dans un marais rouge. Autour d'elle, des soldats ennemis, comme collés à la vase, ne parviennent plus à s'éloigner. Reflets humides sur sa peau, brume rouge autour de la bouche.",
     "types": [
       "Bête",
-      "Chevalier"
+      "Vermine"
     ],
-    "archetype": "Chevalier",
+    "archetype": "Vermine",
     "decks": [
       "Héra"
     ],
@@ -1593,7 +1593,7 @@
     "pv": 1,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : Bouclier.\nPassif : peut utiliser son actif autant de fois que vous voulez par tour.\nActif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK, puis se déplace sur une case adjacente.",
+    "effet": "Passif : Bouclier.\nPassif : peut utiliser son actif autant de fois que vous voulez par tour.\nActif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK et +1 PV, puis se déplace sur une case adjacente.",
     "description_image": "Destruction, colosse Nim'Or massif. L'on de distingue qu'on bout de la créature, qui se mélange dans le ciel.",
     "types": [
       "Nim'Or",
@@ -1643,14 +1643,14 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 8
+      "hera": 10
     },
     "cout_faveurs_texte": "",
     "atk": 6,
     "pv": 3,
     "deplacement": "1 H V",
     "portee": "3 H V D",
-    "effet": "Passif : chaque fois que vous piochez une carte, infligez 1 dégât à un pion ou Empereur adverse aléatoire.",
+    "effet": "Passif : chaque fois que vous piochez une carte, invoquez 1 jeton Pantin sur votre zone de déploiement.",
     "description_image": "Adlmarad se dresse dans la brume, enveloppé d'amples robes écarlates qui tourbillonnent autour de lui. Une couronne hérissée ceint sa tête. De ses manches sortent de longs doigts griffus, fins comme des pattes d'araignée. À chacun pend un fil rouge qui fait danser des pantins de bois aux membres désarticulés et aux visages figés, tandis que des silhouettes pourpres se pressent derrière lui.",
     "types": [
       "Dieu",
@@ -1663,5 +1663,36 @@
     "statut": "Nouvelle",
     "note": "",
     "archetype": "Occultiste"
+  },
+  {
+    "id": "renanda-scaphandrier",
+    "nom": "Ymrid - Premier Huvry'Or",
+    "deck": "Héra",
+    "rarete": "Rare",
+    "categorie": "Pion",
+    "cout_dollars": 0,
+    "cout_faveurs": {
+      "filitus": 1,
+      "hera": 2
+    },
+    "cout_faveurs_texte": "2 Ren + 1 Fil",
+    "atk": 2,
+    "pv": 2,
+    "deplacement": "1 H V",
+    "portee": "1 H V",
+    "effet": "Passif : quand ce pion entre sur la dernière rangée, il gagne +15 ATK et +15 PV.",
+    "description_image": "Ymrid, premier des Huvry'Or, trapu, diadème doré terni au front, avance pas à pas sur le fond de la mer, ses longs cheveux noirs flottant dans l'eau. Au moment où il pose le pied sur la rive ennemie, son corps se met à grandir et ses craquelures s'embrasent. Eaux troubles, bulles et lumière ambrée.",
+    "types": [
+      "Huvry'Or",
+      "Colosse"
+    ],
+    "archetype": "Colosse",
+    "decks": [
+      "Renanda",
+      "Filitus"
+    ],
+    "exemplaires": 2,
+    "statut": "Nouveau",
+    "note": null
   }
 ]

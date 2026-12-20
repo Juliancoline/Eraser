@@ -38,7 +38,7 @@
     "pv": 5,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : subit à leur place les dégâts infligés à vos Empereurs adjacents.",
+    "effet": "Passif : subit à leur place les dégâts infligés à vos pions ou Empereurs adjacents.",
     "description_image": "Un garde du corps massif en armure de plates épaisse, planté comme un mur, couvre de son grand pavois d'acier une silhouette couronnée à demi cachée derrière lui. Des traits sont fichés dans le pavois ; il encaisse sans reculer d'un pas. Cour de château sous la pluie. Étincelles orangées là où un carreau vient de frapper.",
     "types": [
       "Humain",
@@ -709,7 +709,7 @@
     "deck": "Universelles",
     "rarete": "Commun",
     "categorie": "Pion",
-    "cout_dollars": 5,
+    "cout_dollars": 3,
     "cout_faveurs": {},
     "cout_faveurs_texte": "",
     "atk": 2,

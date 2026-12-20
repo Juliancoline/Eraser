@@ -272,11 +272,11 @@
       "khim_tay": 2
     },
     "cout_faveurs_texte": "2 Khim + 2 Fil",
-    "atk": 1,
+    "atk": 8,
     "pv": 8,
     "deplacement": "1 H V",
     "portee": "1 H V",
-    "effet": "Passif : Magnétique.",
+    "effet": "Passif : ne peut ni se déplacer ni attaquer.\nPassif : Magnétique, Riposte.",
     "description_image": "Une dryade colossale à moitié arbre, écorce noire craquelée, branches tordues en guise de bras, visage de femme figé dans le chagrin. Des racines épaisses jaillissent autour d'elle et clouent sur place des soldats qui ne peuvent plus bouger. Forêt morte et brumeuse. Sève sombre qui suinte de ses fissures.",
     "types": [
       "Dryade",
@@ -1184,7 +1184,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Quand ce sort est défaussé, il est joué gratuitement.\nUn pion ou Empereur gagne +5 ATK et +5 PV.\nIl devient Tireur d'élite à la place de son archétype.",
+    "effet": "Un pion ou Empereur gagne +5 ATK et +5 PV.\nIl devient Tireur d'élite à la place de son archétype.",
     "description_image": "Objet : Une sphère d'un noir absolue. Objet d'une puissance redoutable et obscure.",
     "types": [
       "Equipement"
@@ -1384,7 +1384,7 @@
     "pv": 1,
     "deplacement": "1 H V",
     "portee": "4-6 H V D",
-    "effet": "Passif : Rayon X.\nPassif : son attaque inflige +1 dégât par pion ou Empereur adverse qu'elle traverse.",
+    "effet": "Passif : Rayon X.\nPassif : son attaque inflige +1 par pion ou Empereur adverse qu'elle traverse.",
     "description_image": "Une sœur sombre naä dry, crâne décharné sous une capuche, long manteau de corsaire en lambeaux, de son bras tendu émande un rayon violet destructeur.",
     "types": [
       "Naä Dry",

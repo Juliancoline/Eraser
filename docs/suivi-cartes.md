@@ -182,6 +182,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Recousue | `hera-revenant` | Rare | Pion | 2 | oui | testée |
 | SangRoyal | `filitus-sanatorium-des-fievres` | Rare | Bâtiment | 2 | oui | testée |
 | Scarification | `hera-peste-noire` | Rare | Sort | 2 | oui | testée |
+| Ymrid - Premier Huvry'Or | `renanda-scaphandrier` | Rare | Pion | 2 | oui | testée |
 | Z'bela - le Traître | `hera-ba-hal-traitre-zal-dry` | Rare | Pion | 2 | oui | testée |
 | Adlmarad - la Domination | `hera-adlmarad-la-domination` | Épique | Pion | 3 | oui | testée |
 | Cité de Sang | `hera-gibet-des-rois` | Épique | Bâtiment | 3 | oui | testée |
@@ -207,11 +208,11 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 
 | Carte | Id | Rareté | Catégorie | Vague | Implémentée | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| Archer | `filitus-archer` | Commun | Pion | 1 | oui | testée |
 | Arfia | `filitus-hospice-de-filitus` | Commun | Bâtiment | 1 | oui | testée |
 | Armure lourde | `filitus-sceau-de-garde` | Commun | Sort | 1 | oui | testée |
 | Bouclier | `filitus-benediction` | Commun | Sort | 1 | oui | testée |
 | Dryade | `filitus-chevalier` | Commun | Pion | 1 | oui | testée |
+| Flèche de la forêt   | `filitus-archer` | Commun | Pion | 1 | oui | testée |
 | Forêt | `filitus-priere-de-guerison` | Commun | Sort | 1 | oui | testée |
 | Golem de pierre | `filitus-golem-de-pierre-2` | Commun | Pion | 1 | oui | testée |
 | Grâce collective | `filitus-grace-collective` | Commun | Sort | 1 | oui | testée |
@@ -318,7 +319,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Silence | `renanda-cale-des-pestiferes` | Rare | Bâtiment | 2 | oui | testée |
 | Surchauffe | `renanda-surchauffe` | Rare | Sort | 2 | oui | testée |
 | Vasile Davorin | `renanda-cavalier-mutagene` | Rare | Pion | 2 | oui | testée |
-| Ymrid - Premier Huvry'Or | `renanda-scaphandrier` | Rare | Pion | 2 | oui | testée |
 | Zam Man - l'Hypocrisie | `renanda-grenouille-mecanique` | Rare | Pion | 2 | oui | testée |
 | Abordage | `renanda-abordage-2` | Épique | Sort | 3 | oui | testée |
 | Désespoir | `renanda-errol-capitaine-du-leviathan` | Épique | Pion | 3 | oui | testée |

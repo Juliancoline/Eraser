@@ -76,14 +76,20 @@ export function positionVide(phase: Phase = 'combat', options: Partial<OptionsRe
  * Il garde le modèle du Mercenaire (Humain, Guerrier depuis le 16/12/2026, aucune capacité).
  */
 export const TEMOIN = 'temoin';
+/**
+ * Pion témoin solide : 1 ATK, 5 PV, déplacement et portée 1 H V, sans capacité. Les tests des mécaniques prenaient le
+ * Garde du corps, qui depuis le 20/12/2026 prend aussi les dégâts des pions adjacents.
+ */
+export const SOLIDE = 'temoin-solide';
 
 export function poser(e: Etat, modele: string, joueur: IdJoueur, x: number, y: number, empereur: 'vrai' | 'faux' | null = null) {
-  if (modele !== TEMOIN) return poserPion(e, modele, joueur, { x, y }, empereur);
+  if (modele !== TEMOIN && modele !== SOLIDE) return poserPion(e, modele, joueur, { x, y }, empereur);
+  const solide = modele === SOLIDE;
   const p = poserPion(e, 'universelles-mercenaire', joueur, { x, y });
-  p.base.atk = 2;
-  p.base.pvMax = 2;
-  p.pv = 2;
-  p.base.deplacement = lireMouvement('2 V');
+  p.base.atk = solide ? 1 : 2;
+  p.base.pvMax = solide ? 5 : 2;
+  p.pv = solide ? 5 : 2;
+  p.base.deplacement = lireMouvement(solide ? '1 H V' : '2 V');
   p.base.portee = lireMouvement('1 H V');
   recalculer(e);
   return p;

@@ -53,5 +53,27 @@
         ]
       }
     ]
+  },
+  "jeton-pantin": {
+    "statut": "a_relire",
+    "empreinte": "fbcd444c",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "mort",
+        "effets": [
+          {
+            "brique": "infliger",
+            "cible": {
+              "qui": "aleatoire",
+              "objet": "pion_ou_empereur",
+              "camp": "adverse"
+            },
+            "valeur": 1
+          }
+        ]
+      }
+    ],
+    "question": "Pantin (20/12/2026) : « à sa mort, inflige 1 à un pion ou Empereur aléatoire » : lu comme un pion ou Empereur adverse (les effets qui blessent un allié le disent), tiré au hasard parmi tous, Camouflage compris. Est-ce bien cela ?"
   }
 }

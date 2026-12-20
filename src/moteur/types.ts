@@ -420,6 +420,12 @@ export interface OptionsRegles {
    */
   voyanceCimetiere?: boolean;
   /**
+   * Voyance : les cartes regardées qu'on ne garde pas repassent sous le deck au lieu d'aller au cimetière (demande de
+   * Julian du 20/12/2026 : « Voyance ne fait plus aller les cartes au cimetière mais sous le deck »). Voyance reste
+   * réservée à la pioche du tour (voyanceCimetiere). Absente des parties d'avant : le cimetière.
+   */
+  voyanceSousLeDeck?: boolean;
+  /**
    * Voyance à 2 cartes (note de Julian du 16/12/2026, onglet « Mots-clés et effets ») : une source de Voyance fait
    * choisir la carte du tour parmi 2 cartes (et non plus 3), chaque autre source 1 de plus. Absent des parties d'avant.
    */

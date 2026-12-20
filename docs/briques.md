@@ -298,6 +298,14 @@ Ajoutés avec le troisième report de l'atelier du 19/12/2026 et les règles des
 - Déclencheur `pioche` sur un pion (Adlmarad) : une fois par carte piochée par son joueur, pioche du tour et pioches des effets.
 - Règles des cases (options de règle, pas de brique) : `infectionFinDeTour` (dégâts des cases infectées à la fin du tour du joueur du pion, `degatsCasesInfectees` de `partie.ts`) et `effetCaseUnique` (`remplacerEffetsCase` d'`effets.ts`, appelé par `infecter`, `fleurir`, `cendrer`, `detruire_case` et l'attaque d'une case vide : la case perd ses autres effets ; une case détruite le reste et ne reçoit plus d'autre effet, `detruiteFixe` ; les pièges ne sont pas touchés).
 
+### Ajouts du 20/12/2026
+
+- `zone_deploiement` prend `colonne: true` (SangRoyal) : sur un bâtiment, seule la case de sa colonne s'ajoute (`rangee_3` pour les pions, `rangee_6` avec `pions: "pions_batiments"`). `casesDePose` de `partie.ts`.
+- `limite_par_tour` d'une capacité `mort` se compte par exemplaire de la carte (`contexte.carteMorte`) et non par pion : une Recousue rejouée le même tour ne revient pas une seconde fois (`lancer` d'`effets.ts`).
+- Jeton Pantin (`jeton-pantin`) : capacité `mort` qui inflige 1 dégât à un pion ou Empereur adverse aléatoire ; invoqué par Adlmarad (déclencheur `pioche`).
+- Voyance : option `voyanceSousLeDeck` (les cartes regardées et non gardées repassent sous le deck), avec `voyanceCimetiere` (Voyance seulement à la pioche du tour).
+- Infection : option `infectionEpargneTourEntree` (`Pion.entreInfecteeTour`), pas de dégâts de fin de tour le tour où le pion entre sur la case.
+
 ## Cartes Récompense et quêtes
 
 Les cartes Récompense (`data/cartes/recompenses.json`) se traduisent comme les autres, dans `data/effets/recompenses.json`. Le moteur les charge avec les cartes des decks (`MODELES`, drapeau `recompense`), mais elles ne sont dans aucun deck (`exemplaires` 0) : seule une quête les donne.

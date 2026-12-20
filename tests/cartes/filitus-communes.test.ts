@@ -86,26 +86,6 @@ describe('Cartes communes de Filitus', () => {
     expect(pion(e, g.uid)!.pv).toBe(1);
   });
 
-  it('filitus-archer (Archer) : portée de 2 à 4 cases ; actif, gagnez 1 faveur Filitus', () => {
-    let e = positionVide('actifs');
-    const a = poser(e, 'filitus-archer', 0, 0, 0);
-    expect(a).toMatchObject({ atk: 2, pv: 1 });
-    expect(modele('filitus-archer').portee).toMatchObject({ cases: 4, min: 2 });
-    const avant = e.joueurs[0].faveurs.filitus;
-    e = jouer(e, { type: 'activer', joueur: 0, source: a.uid });
-    expect(e.decision).toBeNull();
-    expect(e.joueurs[0].faveurs.filitus).toBe(avant + 1);
-    // Une fois par tour : l'actif est utilisé.
-    expect(raisonNePeutPasActiver(e, a.uid)).not.toBeNull();
-    // Portée 2-4 : un pion adjacent n'est pas une cible, un pion à 2 cases l'est.
-    const f = positionVide('combat');
-    const a2 = poser(f, 'filitus-archer', 0, 3, 1);
-    const contact = poser(f, TEMOIN, 1, 3, 2);
-    const loin = poser(f, TEMOIN, 1, 5, 1);
-    expect(ciblesPossibles(f, a2.uid).pions).toEqual([loin.uid]);
-    expect(ciblesPossibles(f, a2.uid).pions).not.toContain(contact.uid);
-  });
-
   it("filitus-frere-soigneur (Ionde des jungles) : traverse les jetons Arbre comme s'il avait Vol, pas les autres pions", () => {
     const e = positionVide('combat');
     const f = poser(e, 'filitus-frere-soigneur', 0, 3, 2);
@@ -192,7 +172,7 @@ describe('Cartes communes de Filitus', () => {
     expect(pion(e3, g3.uid)!.pv).toBe(3);
   });
 
-  it("filitus-maitre-d-armes (Tribut interdite) : chaque fois que vous sacrifiez un pion, +1 ATK et +1 PV", () => {
+  it("filitus-maitre-d-armes (Tribut interdite) : chaque fois que vous sacrifiez un pion, +2 ATK et +2 PV (20/12/2026)", () => {
     const e = positionVide('actifs');
     const t = poser(e, 'filitus-maitre-d-armes', 0, 0, 1);
     expect(t).toMatchObject({ atk: 4, pv: 2 });
@@ -200,7 +180,7 @@ describe('Cartes communes de Filitus', () => {
     const zbela = poser(e, 'hera-ba-hal-traitre-zal-dry', 0, 3, 2);
     poser(e, 'jeton-goule', 0, 5, 2);
     let s = jouer(e, { type: 'activer', joueur: 0, source: zbela.uid }); // sacrifie le Zal'Dry
-    expect(pion(s, t.uid)).toMatchObject({ atk: 5, pv: 3, pvMax: 3 });
+    expect(pion(s, t.uid)).toMatchObject({ atk: 6, pv: 4, pvMax: 4 });
     expect(pion(s, tAdverse.uid)).toMatchObject({ atk: 4, pv: 2 });
     // Un pion éliminé par une attaque n'est pas sacrifié.
     s = positionVide('combat');

@@ -6,8 +6,8 @@
     "capacites": []
   },
   "universelles-garde-du-corps": {
-    "statut": "traduite",
-    "empreinte": "55a86104",
+    "statut": "a_relire",
+    "empreinte": "a47e808c",
     "mots_cles": [],
     "capacites": [
       {
@@ -17,7 +17,7 @@
             "brique": "rediriger_degats",
             "de": {
               "qui": "tous",
-              "objet": "empereur",
+              "objet": "pion_ou_empereur",
               "camp": "allie",
               "zone": "adjacent"
             },
@@ -25,7 +25,8 @@
           }
         ]
       }
-    ]
+    ],
+    "question": "Garde du corps (20/12/2026) : il subit à leur place les dégâts infligés à vos pions et Empereurs adjacents (4 cases en croix). Interprétation retenue : un seul report (un Garde du corps blessé à la place d'un autre ne passe pas ses dégâts à un second Garde du corps) ; s'il en a plusieurs autour d'elle, la victime est couverte par le premier trouvé. Est-ce bien cela ?"
   },
   "universelles-avant-poste": {
     "statut": "traduite",

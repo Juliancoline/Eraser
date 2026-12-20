@@ -18,11 +18,11 @@ import { bataille } from '../src/simulation/armees.ts';
 import { DECKS } from '../src/moteur/types.ts';
 import type { Brique, Capacite, Deck, Etat, MotCle, Pion } from '../src/moteur/types.ts';
 import {
-  appliquerEffets, choisir, donnerCapacite, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide, TEMOIN,
+  appliquerEffets, choisir, donnerCapacite, donnerCarte, fixerStats, jouer, jouerAvec, option, pion, poser, poserBatiment, positionVide, SOLIDE, TEMOIN,
 } from './aide.ts';
 
 const SOLDAT = 'universelles-mercenaire'; // la carte du Mercenaire, aucun effet
-const GARDE = 'universelles-garde-du-corps'; // 1 / 5, déplacement 1 H V, portée 1 H V
+const GARDE = SOLIDE; // 1 / 5, déplacement 1 H V, portée 1 H V, sans capacité
 const FORT = 'universelles-avant-poste'; // pion bâtiment immobile, longue portée
 const BATIMENT = 'universelles-caserne';
 

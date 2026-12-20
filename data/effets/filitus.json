@@ -29,16 +29,19 @@
   },
   "filitus-archer": {
     "statut": "traduite",
-    "empreinte": "7fff87d6",
+    "empreinte": "fcce95fe",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "actif",
         "effets": [
           {
-            "brique": "gagner",
-            "ressource": "faveur",
-            "deck": "filitus",
+            "brique": "soigner",
+            "cible": {
+              "qui": "choix",
+              "objet": "pion_ou_empereur",
+              "camp": "allie"
+            },
             "valeur": 1
           }
         ]
@@ -117,7 +120,7 @@
   },
   "filitus-maitre-d-armes": {
     "statut": "traduite",
-    "empreinte": "943b4358",
+    "empreinte": "7cff5a86",
     "mots_cles": [],
     "capacites": [
       {
@@ -126,8 +129,8 @@
           {
             "brique": "modifier_stats",
             "cible": "soi",
-            "atk": 1,
-            "pv": 1
+            "atk": 2,
+            "pv": 2
           }
         ]
       }

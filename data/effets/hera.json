@@ -662,8 +662,8 @@
     ]
   },
   "hera-revenant": {
-    "statut": "traduite",
-    "empreinte": "a3cbcdf2",
+    "statut": "a_relire",
+    "empreinte": "9360b9ea",
     "mots_cles": [],
     "capacites": [
       {
@@ -673,9 +673,11 @@
             "brique": "reprendre_en_main",
             "source": "soi"
           }
-        ]
+        ],
+        "limite_par_tour": 1
       }
-    ]
+    ],
+    "question": "Recousue (20/12/2026) : « une fois par tour » compté par carte : un même exemplaire ne revient en main qu'une fois par tour (s'il est rejoué et meurt de nouveau le même tour, il va au cimetière) ; deux exemplaires différents reviennent chacun. Le compte repart à chaque tour de joueur. Est-ce bien cela ?"
   },
   "hera-augure-des-charognes": {
     "statut": "traduite",
@@ -957,7 +959,7 @@
   },
   "hera-hospice-des-lepreux": {
     "statut": "a_relire",
-    "empreinte": "a88836eb",
+    "empreinte": "8b71c4e6",
     "mots_cles": [],
     "capacites": [
       {
@@ -983,23 +985,32 @@
       },
       {
         "declencheur": "actif",
+        "cout": {
+          "effets": [
+            {
+              "brique": "sacrifier",
+              "cible": {
+                "qui": "choix",
+                "objet": "pion",
+                "camp": "allie"
+              }
+            }
+          ]
+        },
         "effets": [
           {
-            "brique": "soigner",
+            "brique": "modifier_stats",
             "cible": {
-              "qui": "choix",
+              "qui": "tous",
               "objet": "pion_ou_empereur",
               "camp": "allie"
             },
-            "valeur": {
-              "compteur": "pions_allies"
-            }
+            "atk": 1
           }
         ]
       }
     ],
-    "question": "Qui peut être soigné, et que vaut X ? Interprétation retenue : un pion ou un Empereur allié ; X = nombre de vos pions en jeu (jetons et pions bâtiments compris, Empereurs non comptés) ; le soin ne dépasse pas les PV maximum.",
-    "reponse": "Julian, 17/12/2026 : allié seulement, comme le fait le moteur (A6). Le compte de X reste à confirmer (H4)."
+    "question": "Framansia (20/12/2026) : interprétation retenue : le sacrifice est le prix de l'actif (sans pion allié à sacrifier, il ne s'utilise pas) ; tous vos pions et vos deux Empereurs gagnent +1 ATK pour toute la partie (pas les pions posés ensuite), jetons et pions bâtiments compris. Est-ce bien cela ?"
   },
   "hera-zajaex-us": {
     "statut": "traduite",
@@ -1306,7 +1317,7 @@
   },
   "hera-mage-de-sang-2": {
     "statut": "traduite",
-    "empreinte": "3a701351",
+    "empreinte": "8b59be95",
     "mots_cles": [],
     "capacites": [
       {
@@ -1342,8 +1353,8 @@
     "capacites": []
   },
   "filitus-sanatorium-des-fievres": {
-    "statut": "traduite",
-    "empreinte": "353e28e2",
+    "statut": "a_relire",
+    "empreinte": "5b3b4ab1",
     "mots_cles": [],
     "capacites": [
       {
@@ -1368,32 +1379,23 @@
         ]
       },
       {
-        "declencheur": "actif",
-        "cout": {
-          "effets": [
-            {
-              "brique": "sacrifier",
-              "cible": {
-                "qui": "choix",
-                "objet": "pion",
-                "camp": "allie"
-              }
-            }
-          ]
-        },
+        "declencheur": "aura",
         "effets": [
           {
-            "brique": "soigner",
-            "cible": {
-              "qui": "tous",
-              "objet": "pion",
-              "camp": "allie"
-            },
-            "valeur": 2
+            "brique": "zone_deploiement",
+            "cases": "rangee_3",
+            "colonne": true
+          },
+          {
+            "brique": "zone_deploiement",
+            "cases": "rangee_6",
+            "pions": "pions_batiments",
+            "colonne": true
           }
         ]
       }
-    ]
+    ],
+    "question": "SangRoyal (20/12/2026) : « une rangée de déploiement de plus » dans la colonne du bâtiment. Interprétation retenue : la case de la colonne du bâtiment sur votre 3e rangée s'ajoute à la zone où vous posez vos pions, et celle de votre 6e rangée à la zone de vos pions bâtiments (qui vont jusqu'à la 5e), comme Hodora sur toute la largeur. Cela vaut pour les pions posés depuis la main ; un pion invoqué par un effet garde le lieu que donne son effet. Est-ce bien cela ?"
   },
   "hera-ba-hal-traitre-zal-dry": {
     "statut": "a_relire",
@@ -1572,7 +1574,7 @@
   },
   "hera-unathamas": {
     "statut": "a_relire",
-    "empreinte": "f0f2b10f",
+    "empreinte": "cee66d2b",
     "question": "« Se déplace sur case adjacente choisie » : interprétation retenue : après le sacrifice, ce pion gagne +1 ATK, puis vous le déplacez sur une case libre adjacente (4 cases en croix), sans utiliser un des déplacements du tour ; s'il n'y en a pas, il ne bouge pas. Le gain de déplacement d'avant (+1 déplacement) est retiré.",
     "mots_cles": [
       "Bouclier"
@@ -1599,7 +1601,8 @@
           {
             "brique": "modifier_stats",
             "cible": "soi",
-            "atk": 1
+            "atk": 1,
+            "pv": 1
           },
           {
             "brique": "deplacer",
@@ -1649,24 +1652,44 @@
   },
   "hera-adlmarad-la-domination": {
     "statut": "a_relire",
-    "empreinte": "06bb335d",
+    "empreinte": "bc3056c4",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "pioche",
         "effets": [
           {
-            "brique": "infliger",
-            "cible": {
-              "qui": "aleatoire",
-              "objet": "pion_ou_empereur",
-              "camp": "adverse"
-            },
-            "valeur": 1
+            "brique": "invoquer",
+            "quoi": "jeton-pantin",
+            "nombre": 1,
+            "ou": "zone_deploiement"
           }
         ]
       }
     ],
-    "question": "Adlmarad : « chaque fois que vous piochez une carte » : interprétation retenue, chaque carte que vous piochez (la pioche du tour et les pioches des effets, comme le Fidèle de la fange), pas celles de l'adversaire ; une carte détruite par une main pleine ne compte pas (comme pour Neona Raxh), ni les cartes regardées par Voyance et mises au cimetière. Le pion ou Empereur adverse est tiré au hasard parmi tous, Camouflage compris (l'effet ne cible pas). Est-ce bien cela ?"
+    "question": "Adlmarad (20/12/2026) : « chaque fois que vous piochez une carte, invoquez 1 jeton Pantin » : chaque carte que vous piochez (la pioche du tour et les pioches des effets), pas celles de l'adversaire ; une carte détruite par une main pleine ne compte pas, ni les cartes regardées par Voyance. Sans case libre dans votre zone de déploiement, rien n'arrive. Le texte de l'atelier disait « jeton Patin » : lu comme le jeton Pantin créé le même jour. Est-ce bien cela ?"
+  },
+  "renanda-scaphandrier": {
+    "statut": "a_relire",
+    "empreinte": "35270ff0",
+    "question": "Interprétation retenue (choix par défaut annoncé) : +15 ATK et +15 PV une seule fois dans la partie, quand il entre sur une case de la dernière rangée du plateau (la rangée 8 vue de son propriétaire, celle qui touche les bâtiments adverses), quel que soit le déplacement qui l'y amène (le sien ou un déplacement forcé).",
+    "mots_cles": [],
+    "capacites": [
+      {
+        "declencheur": "entre_sur_case",
+        "condition": {
+          "derniere_rangee": true
+        },
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "atk": 15,
+            "pv": 15,
+            "max_cumul": 15
+          }
+        ]
+      }
+    ]
   }
 }

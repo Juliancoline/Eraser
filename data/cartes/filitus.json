@@ -59,7 +59,7 @@
   },
   {
     "id": "filitus-archer",
-    "nom": "Archer",
+    "nom": "Flèche de la forêt  ",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -72,7 +72,7 @@
     "pv": 1,
     "deplacement": "1 H V",
     "portee": "2-4 H V",
-    "effet": "Actif : gagnez 1 faveur Filitus.",
+    "effet": "Actif : soignez un pion ou Empereur allié de 1 PV.",
     "description_image": "Un archer humain en gambison de cuir et capuche verte, un genou au sol derrière une haie de pierres moussues, tend son arc vers une cible lointaine. À sa ceinture, une petite amulette en feuille d'or luit doucement, offrande à sa divinité. Champ brumeux au petit matin. Lumière pâle sur la pointe de la flèche.",
     "types": [
       "Humain",
@@ -218,7 +218,7 @@
     "pv": 2,
     "deplacement": "1 H V",
     "portee": "3 H V D",
-    "effet": "Passif : chaque fois qu'un pion est sacrifié, ce pion gagne +1 ATK et +1 PV.",
+    "effet": "Passif : chaque fois qu'un pion est sacrifié, ce pion gagne +2 ATK et +2 PV.",
     "description_image": "Une prêtresse humaine maigre, au crâne rasé couvert de tatouages de ronces, agenouillée devant un autel de pierre fendu ; elle boit à deux mains dans une coupe d'os pendant qu'une fumée rouge monte de l'autel et s'enroule autour d'elle. Vue de profil, en contre-jour devant une grande lune pâle. Ruines d'un temple dans les marais.",
     "types": [
       "Humain",

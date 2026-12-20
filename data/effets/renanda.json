@@ -653,29 +653,6 @@
       }
     ]
   },
-  "renanda-scaphandrier": {
-    "statut": "a_relire",
-    "empreinte": "35270ff0",
-    "question": "Interprétation retenue (choix par défaut annoncé) : +15 ATK et +15 PV une seule fois dans la partie, quand il entre sur une case de la dernière rangée du plateau (la rangée 8 vue de son propriétaire, celle qui touche les bâtiments adverses), quel que soit le déplacement qui l'y amène (le sien ou un déplacement forcé).",
-    "mots_cles": [],
-    "capacites": [
-      {
-        "declencheur": "entre_sur_case",
-        "condition": {
-          "derniere_rangee": true
-        },
-        "effets": [
-          {
-            "brique": "modifier_stats",
-            "cible": "soi",
-            "atk": 15,
-            "pv": 15,
-            "max_cumul": 15
-          }
-        ]
-      }
-    ]
-  },
   "renanda-rail": {
     "statut": "traduite",
     "empreinte": "22e0f8b5",

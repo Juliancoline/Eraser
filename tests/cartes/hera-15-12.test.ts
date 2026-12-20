@@ -276,7 +276,7 @@ describe('Pions d\'Héra créés ou refaits le 15/12/2026', () => {
     expect(coutCarte(w, 0, w.joueurs[0].main.find((c) => c.uid === autre)!).faveurs).toEqual({ hera: 4 });
   });
 
-  it('hera-unathamas (Destruction) : Bouclier ; actif, sacrifiez un autre pion allié, ce pion gagne +1 ATK puis se déplace sur une case adjacente, autant de fois que voulu', () => {
+  it('hera-unathamas (Destruction) : Bouclier ; actif, sacrifiez un autre pion allié, ce pion gagne +1 ATK et +1 PV (20/12/2026) puis se déplace sur une case adjacente, autant de fois que voulu', () => {
     const e = positionVide('actifs');
     expect(coutCarte(e, 0, { uid: 'x', modele: 'hera-unathamas' }).faveurs).toEqual({ filitus: 7, hera: 7 });
     const u = poser(e, 'hera-unathamas', 0, 3, 2);
@@ -292,7 +292,7 @@ describe('Pions d\'Héra créés ou refaits le 15/12/2026', () => {
     expect(pionsProposes(s)).not.toContain(em.vrai0.uid);
     s = choisir(s, option(s, { pion: a.uid }));
     expect(pion(s, a.uid)).toBeUndefined();
-    expect(pion(s, u.uid)!.atk).toBe(2);
+    expect(pion(s, u.uid)).toMatchObject({ atk: 2, pv: 2 });
     // Puis il se déplace sur une case adjacente libre, au choix (sans utiliser un déplacement du tour).
     expect(casesProposees(s).sort((p, q) => p.x - q.x || p.y - q.y)).toEqual([{ x: 2, y: 2 }, { x: 3, y: 1 }, { x: 3, y: 3 }, { x: 4, y: 2 }]);
     s = choisir(s, option(s, { case: { x: 3, y: 3 } }));
@@ -304,7 +304,7 @@ describe('Pions d\'Héra créés ou refaits le 15/12/2026', () => {
     s = jouer(s, { type: 'activer', joueur: 0, source: u.uid }); // un seul pion restant : choisi d'office
     s = choisir(s, option(s, { case: { x: 4, y: 4 } }));
     expect(s.decision).toBeNull();
-    expect(pion(s, u.uid)).toMatchObject({ atk: 4, pv: 1, x: 4, y: 4 });
+    expect(pion(s, u.uid)).toMatchObject({ atk: 4, pv: 4, x: 4, y: 4 });
     // Plus d'autre pion allié : refusé.
     refuse(s, { type: 'activer', joueur: 0, source: u.uid });
   });

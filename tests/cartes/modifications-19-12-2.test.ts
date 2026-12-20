@@ -193,7 +193,7 @@ describe('Équipements : « il devient X à la place de son archétype »', () =
     expect(pion(e, g.uid)).toMatchObject({ deplacement: mvt('3-3 H V'), portee: mvt('1 H V D') });
   });
 
-  it("khim-tay-grand-oubli (Œil de Khim Tay) : 10 faveurs ; +5 ATK et +5 PV, il devient Tireur d'élite ; défaussé, il est joué gratuitement", () => {
+  it("khim-tay-grand-oubli (Œil de Khim Tay) : 10 faveurs ; +5 ATK et +5 PV, il devient Tireur d'élite ; défaussé, il ne fait plus rien (20/12/2026)", () => {
     expect(modele('khim-tay-grand-oubli').coutFaveurs).toEqual({ khim_tay: 10 });
     let e = positionVide('jeu');
     const g = poser(e, TEMOIN, 0, 3, 1);
@@ -201,24 +201,19 @@ describe('Équipements : « il devient X à la place de son archétype »', () =
     e = repondre(e, { pion: g.uid });
     expect(pion(e, g.uid)).toMatchObject({ atk: 7, pv: 7, deplacement: mvt('1 H V'), portee: mvt('4-6 H V D') });
 
-    // Défaussé par Révélation (jouée par l'adversaire) : il est joué pour son propriétaire, sans rien payer.
+    // Défaussé par Révélation (jouée par l'adversaire) : il va au cimetière, sans être joué (retiré le 20/12/2026).
     let f = positionVide('jeu');
     const mien = poser(f, TEMOIN, 0, 3, 1);
     poser(f, TEMOIN, 1, 3, 6);
     const oeil = donnerCarte(f, 0, 'khim-tay-grand-oubli');
     f.joueurActif = 1;
     f.joueurs[1].faveurs.khim_tay = 5;
-    f.joueurs[0].faveurs.khim_tay = 0;
     const rev = donnerCarte(f, 1, 'khim-tay-revelation');
     f = jouer(f, { type: 'jouer_carte', joueur: 1, carte: rev });
-    expect(f.decision?.joueur).toBe(1);
     f = repondre(f, { carte: oeil });
-    expect(f.joueurs[0].main.some((c) => c.uid === oeil)).toBe(false);
-    // Le propriétaire choisit la cible.
-    expect(f.decision?.joueur).toBe(0);
-    f = repondre(f, { pion: mien.uid });
-    expect(pion(f, mien.uid)).toMatchObject({ atk: 7, pv: 7 });
-    expect(f.joueurs[0].faveurs.khim_tay).toBe(0);
+    expect(f.decision).toBeNull();
+    expect(f.joueurs[0].cimetiere.some((c) => c.uid === oeil)).toBe(true);
+    expect(pion(f, mien.uid)).toMatchObject({ atk: 2, pv: 2 });
   });
 });
 

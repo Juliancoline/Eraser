@@ -735,9 +735,10 @@
       "options": [
         "pour",
         "type",
-        "pions"
+        "pions",
+        "colonne"
       ],
-      "description": "Cases de déploiement supplémentaires (adjacent_soi, cases_infectees, rangee_3 ; en_main : adjacent_allies = les 4 cases autour de vos pions et Empereurs, adjacent_type avec type = autour de ceux de ce type). En aura : pour tous vos pions ; avec pour = \"soi\" (déclencheur en_main) : seulement pour cette carte."
+      "description": "Cases de déploiement supplémentaires (adjacent_soi, cases_infectees, rangee_3 ; en_main : adjacent_allies = les 4 cases autour de vos pions et Empereurs, adjacent_type avec type = autour de ceux de ce type). En aura : pour tous vos pions ; avec pour = \"soi\" (déclencheur en_main) : seulement pour cette carte. Avec colonne = true (aura d'un bâtiment, SangRoyal, 20/12/2026) : seulement la case de la colonne de ce bâtiment."
     },
     "ameliorer_batiment": {
       "requis": [

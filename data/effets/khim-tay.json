@@ -166,11 +166,26 @@
   },
   "khim-tay-geolier": {
     "statut": "traduite",
-    "empreinte": "ca2bc85d",
+    "empreinte": "62733f0a",
     "mots_cles": [
-      "Magnétique"
+      "Magnétique",
+      "Riposte"
     ],
-    "capacites": []
+    "capacites": [
+      {
+        "declencheur": "aura",
+        "effets": [
+          {
+            "brique": "interdire",
+            "cible": "soi",
+            "actions": [
+              "attaquer",
+              "deplacer"
+            ]
+          }
+        ]
+      }
+    ]
   },
   "khim-tay-revelation": {
     "statut": "traduite",
@@ -1081,10 +1096,9 @@
     ]
   },
   "khim-tay-grand-oubli": {
-    "statut": "a_relire",
-    "empreinte": "d4259586",
+    "statut": "traduite",
+    "empreinte": "26a99ace",
     "mots_cles": [],
-    "question": "Œil de Khim Tay : interprétation retenue : quand un effet le fait défausser de votre main (Révélation, Neona Raxh…), il est joué gratuitement pour vous, même pendant le tour adverse, et vous choisissez sa cible (alliée ou adverse). Une carte détruite par une main pleine, ou mise au cimetière depuis le deck (Fossoyeur, Voyance), n'est pas « défaussée ». Est-ce bien cela ?",
     "capacites": [
       {
         "declencheur": "jeu",
@@ -1108,28 +1122,6 @@
           }
         ],
         "note": "Équipement : « il devient X à la place de son archétype » est appliqué en premier (déplacement et portée du gabarit de X, archétype remplacé dans ses types), puis les autres effets de la carte s'y ajoutent."
-      },
-      {
-        "declencheur": "defaussee",
-        "effets": [
-          {
-            "brique": "changer_archetype",
-            "cible": {
-              "qui": "choix",
-              "objet": "pion_ou_empereur",
-              "camp": "tous"
-            },
-            "archetype": "Tireur d'élite"
-          },
-          {
-            "brique": "modifier_stats",
-            "cible": {
-              "qui": "cible_precedente"
-            },
-            "atk": 5,
-            "pv": 5
-          }
-        ]
       }
     ]
   },
@@ -1303,7 +1295,7 @@
   },
   "khim-tay-tireur-d-elite": {
     "statut": "a_relire",
-    "empreinte": "94905a23",
+    "empreinte": "a75b6219",
     "question": "« +1 dégât par pion ou Empereur adverse qu'elle traverse » : interprétation retenue : son attaque inflige +1 dégât par pion ou Empereur adverse que la ligne de tir traverse avant sa cible (grâce à Rayon X) ; les alliés traversés ne comptent pas. Est-ce bien cela ?",
     "mots_cles": [
       "Rayon X"

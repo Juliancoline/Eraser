@@ -6,15 +6,15 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 
 | Deck | Cartes | Traduites | À relire | Effets spéciaux |
 | --- | --- | --- | --- | --- |
-| Khim Tay | 64 | 51 | 12 | 1 |
-| Héra | 59 | 44 | 13 | 2 |
+| Khim Tay | 64 | 52 | 11 | 1 |
+| Héra | 60 | 42 | 16 | 2 |
 | Filitus | 59 | 51 | 7 | 1 |
-| Renanda | 60 | 44 | 15 | 1 |
-| Universelles | 43 | 38 | 5 | 0 |
+| Renanda | 59 | 44 | 14 | 1 |
+| Universelles | 43 | 37 | 6 | 0 |
 | Récompenses | 3 | 2 | 1 | 0 |
 | Empereurs | 14 | 12 | 2 | 0 |
-| Jetons | 9 | 1 | 1 | 0 |
-| **Total** | **311** | **243** | **56** | **5** |
+| Jetons | 10 | 1 | 2 | 0 |
+| **Total** | **312** | **241** | **59** | **5** |
 
 Erreurs de vérification : 0. Textes modifiés depuis la traduction : 0.
 
@@ -51,13 +51,11 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Payez 1 faveurs Khim Tay et Filitus » : interprétation retenue, 1 faveur Khim Tay et 1 faveur Filitus ; Bouclier va à un pion ou Empereur allié. La production « 1 / 2 / 3 faveurs Khim Tay et Filitus » donne autant de faveurs de chacune des deux divinités. Est-ce bien cela ?
 - **Saa Vie - Roi des Immortelles ** (Épique, Pion) — « Passif : coûte 1 faveur de moins par carte dans votre cimetière. / Actif : ressuscitez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière. »  
   « Invoque une carte aléatoire du cimetière » : quelle carte, de quel cimetière, à quel prix ? Interprétation retenue : un pion tiré au hasard dans votre cimetière, posé gratuitement sur une case libre de votre zone de déploiement, au choix (son effet « à l'arrivée » a lieu). Les sorts et les bâtiments du cimetière ne sont pas tirés.
-- **Œil de Khim Tay** (Épique, Sort) — « Quand ce sort est défaussé, il est joué gratuitement. / Un pion ou Empereur gagne +5 ATK et +5 PV. / Il devient Tireur d'élite à la place de son archétype. »  
-  Œil de Khim Tay : interprétation retenue : quand un effet le fait défausser de votre main (Révélation, Neona Raxh…), il est joué gratuitement pour vous, même pendant le tour adverse, et vous choisissez sa cible (alliée ou adverse). Une carte détruite par une main pleine, ou mise au cimetière depuis le deck (Fossoyeur, Voyance), n'est pas « défaussée ». Est-ce bien cela ?
 - **Éclipse** (Épique, Sort) — « Piochez 1 carte par pion que vous avez en jeu. »  
   « Autant que vous avez de pion sur votre plateau » : interprétation retenue, vos pions en jeu, jetons et pions bâtiments compris, Empereurs exclus (« pion » exclut les Empereurs).
 - **Âpreté** (Épique, Pion) — « Actif : ce pion gagne 1 mot-clé aléatoire ; s'il l'a déjà, il gagne +1 ATK et +1 PV. »  
   Âpreté (19/12/2026) : « gagne 1 mot-clé aléatoire ; s'il l'a déjà, il gagne +1 ATK et +1 PV » : interprétation retenue, le mot-clé est tiré au d12 parmi les 12 (comme Élixir de corruption : ni Enragé ni Hâte) ; il est permanent ; s'il l'a déjà, il gagne +1 ATK et +1 PV, pour toujours (les PV gagnés montent son maximum). Est-ce bien cela ?
-- **Sœur sombre** (Commun, Pion) — « Passif : Rayon X. / Passif : son attaque inflige +1 dégât par pion ou Empereur adverse qu'elle traverse. »  
+- **Sœur sombre** (Commun, Pion) — « Passif : Rayon X. / Passif : son attaque inflige +1 par pion ou Empereur adverse qu'elle traverse. »  
   « +1 dégât par pion ou Empereur adverse qu'elle traverse » : interprétation retenue : son attaque inflige +1 dégât par pion ou Empereur adverse que la ligne de tir traverse avant sa cible (grâce à Rayon X) ; les alliés traversés ne comptent pas. Est-ce bien cela ?
 - **Spectre du Väal** (Commun, Pion) — « Passif : Vol. / Passif : à son arrivée, s'il a été ressuscité, gagne +5 ATK et +5 PV. »  
   « S'il a été ressuscité, gagne +5 ATK +PV » : le nombre de PV manque ; interprétation retenue, à son arrivée, s'il a été ramené par un effet « ressuscitez » (Tombe, Saa Vie), il gagne +5 ATK et +5 PV ; avec la Crypte de la Cité Éternelle en jeu, il gagne en plus ses +2 ATK, +2 PV et +1 déplacement. Est-ce bien cela ?
@@ -68,22 +66,30 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   Quelles cases ? Interprétation retenue : trois cases au choix du joueur, n'importe où sur le plateau, zones de déploiement comprises depuis le 13/12/2026 (occupées ou non), sans condition de distance.
 - **Bête d'Hépo** (Rare, Pion) — « Passif : Rapide, Vol. / Actif : ce pion peut se déplacer de nouveau. »  
   « Peut se déplacer de nouveau » : interprétation retenue : l'actif donne à la Bête un déplacement de plus ce tour (deux déplacements en tout), qu'elle l'utilise avant ou après son premier déplacement ; comme pour tout actif, elle ne peut plus l'utiliser une fois qu'elle a attaqué.
+- **Recousue** (Rare, Pion) — « Passif : à sa mort, ce pion retourne dans votre main (une fois par tour). »  
+  Recousue (20/12/2026) : « une fois par tour » compté par carte : un même exemplaire ne revient en main qu'une fois par tour (s'il est rejoué et meurt de nouveau le même tour, il va au cimetière) ; deux exemplaires différents reviennent chacun. Le compte repart à chaque tour de joueur. Est-ce bien cela ?
 - **Sang** (Épique, Sort) — « Un pion allié gagne +10 ATK et Enragé, et meurt à la fin du tour. / Il devient Assassin à la place de son archétype. »  
   Sang : interprétation retenue : le pion meurt à la fin de votre tour (éliminé, ce n'est pas un sacrifice ; ses effets « à sa mort » jouent). Les +10 ATK sont définitifs, mais il ne survit pas au tour. Est-ce bien cela ?
+- **Framansia** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra et 1 / 2 / 3 faveurs Filitus. / Actif : sacrifiez un pion allié ; vos pions et Empereurs gagnent +1 ATK. »  
+  Framansia (20/12/2026) : interprétation retenue : le sacrifice est le prix de l'actif (sans pion allié à sacrifier, il ne s'utilise pas) ; tous vos pions et vos deux Empereurs gagnent +1 ATK pour toute la partie (pas les pions posés ensuite), jetons et pions bâtiments compris. Est-ce bien cela ?
 - **Umsurg - la Contagion** (Épique, Pion) — « Actif : infectez 1 case. / Passif : vos cases infectées infligent 1 dégât de plus. »  
   Umsurg : « vos cases infectées infligent 1 dégât de plus » (passif depuis le 19/12/2026). Le jeu ne sait pas qui a infecté une case : interprétation retenue, tant qu'Umsurg est en jeu, les cases infectées infligent 1 dégât de plus aux pions et Empereurs adverses (en y entrant comme à la fin de leur tour) ; vos pions non Corrompus subissent les dégâts normaux ; deux Umsurg se cumulent. Est-ce bien cela ?
 - **Usurpation** (Épique, Sort) — « Invoquez sur votre zone de déploiement une copie d'un de vos Empereurs, puis désignez en secret lequel de vos Empereurs est le vrai. »  
   Interprétation retenue : la copie reprend l'état actuel de l'Empereur copié (PV, bonus, mots-clés) et arrive sur une case libre de votre zone de déploiement ; puis vous désignez en secret, parmi tous vos Empereurs (copie comprise), lequel est le vrai. Votre adversaire ne voit pas ce choix ; si Vérité avait révélé le vrai, il ne le sait plus. Est-ce bien cela ?
 - **Colonisation** (Épique, Sort) — « Ce tour, vous pouvez invoquer vos pions et vos pions bâtiments sur n'importe quelle case libre du plateau. »  
   Colonisation : interprétation retenue : jusqu'à la fin du tour, vos pions et vos pions bâtiments posés depuis la main, et ceux que vos effets invoquent sur votre zone de déploiement ou vos premières rangées (jetons compris), vont sur n'importe quelle case libre du plateau. Un effet qui donne un autre lieu (« sur sa case ») le garde ; une téléportation n'est pas une invocation. Le mal de l'invocation s'applique comme d'habitude. Est-ce bien cela ?
+- **SangRoyal** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus et 1 / 2 / 3 faveurs Héra. / Passif : vos pions et pions bâtiments de la colonne de ce bâtiment peuvent être invoqués sur une rangée de déploiement de plus. »  
+  SangRoyal (20/12/2026) : « une rangée de déploiement de plus » dans la colonne du bâtiment. Interprétation retenue : la case de la colonne du bâtiment sur votre 3e rangée s'ajoute à la zone où vous posez vos pions, et celle de votre 6e rangée à la zone de vos pions bâtiments (qui vont jusqu'à la 5e), comme Hodora sur toute la largeur. Cela vaut pour les pions posés depuis la main ; un pion invoqué par un effet garde le lieu que donne son effet. Est-ce bien cela ?
 - **Z'bela - le Traître** (Rare, Pion) — « Actif : sacrifiez un de vos jetons Zal'Dry pour infliger 1 dégât à un Empereur adverse aléatoire. »  
   Le jeton Zal'Dry sacrifié inflige aussi, à sa mort, 1 dégât à un Empereur adverse aléatoire : avec l'actif, cela fait 2 dégâts (tirés séparément). Est-ce voulu ?
 - **Mirenred - l'Opportunité** (Épique, Pion) — « Passif : chaque fois que vous piochez 1 carte, gagnez 1 faveur Héra. »  
   « Pour chaque carte piochée » : interprétation retenue, chaque carte que vous piochez (pioche du tour et effets), pas celles de l'adversaire. Est-ce bien cela ?
-- **Destruction** (Épique, Pion) — « Passif : Bouclier. / Passif : peut utiliser son actif autant de fois que vous voulez par tour. / Actif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK, puis se déplace sur une case adjacente. »  
+- **Destruction** (Épique, Pion) — « Passif : Bouclier. / Passif : peut utiliser son actif autant de fois que vous voulez par tour. / Actif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK et +1 PV, puis se déplace sur une case adjacente. »  
   « Se déplace sur case adjacente choisie » : interprétation retenue : après le sacrifice, ce pion gagne +1 ATK, puis vous le déplacez sur une case libre adjacente (4 cases en croix), sans utiliser un des déplacements du tour ; s'il n'y en a pas, il ne bouge pas. Le gain de déplacement d'avant (+1 déplacement) est retiré.
-- **Adlmarad - la Domination** (Épique, Pion) — « Passif : chaque fois que vous piochez une carte, infligez 1 dégât à un pion ou Empereur adverse aléatoire. »  
-  Adlmarad : « chaque fois que vous piochez une carte » : interprétation retenue, chaque carte que vous piochez (la pioche du tour et les pioches des effets, comme le Fidèle de la fange), pas celles de l'adversaire ; une carte détruite par une main pleine ne compte pas (comme pour Neona Raxh), ni les cartes regardées par Voyance et mises au cimetière. Le pion ou Empereur adverse est tiré au hasard parmi tous, Camouflage compris (l'effet ne cible pas). Est-ce bien cela ?
+- **Adlmarad - la Domination** (Épique, Pion) — « Passif : chaque fois que vous piochez une carte, invoquez 1 jeton Pantin sur votre zone de déploiement. »  
+  Adlmarad (20/12/2026) : « chaque fois que vous piochez une carte, invoquez 1 jeton Pantin » : chaque carte que vous piochez (la pioche du tour et les pioches des effets), pas celles de l'adversaire ; une carte détruite par une main pleine ne compte pas, ni les cartes regardées par Voyance. Sans case libre dans votre zone de déploiement, rien n'arrive. Le texte de l'atelier disait « jeton Patin » : lu comme le jeton Pantin créé le même jour. Est-ce bien cela ?
+- **Ymrid - Premier Huvry'Or** (Rare, Pion) — « Passif : quand ce pion entre sur la dernière rangée, il gagne +15 ATK et +15 PV. »  
+  Interprétation retenue (choix par défaut annoncé) : +15 ATK et +15 PV une seule fois dans la partie, quand il entre sur une case de la dernière rangée du plateau (la rangée 8 vue de son propriétaire, celle qui touche les bâtiments adverses), quel que soit le déplacement qui l'y amène (le sien ou un déplacement forcé).
 
 ### Filitus
 
@@ -118,8 +124,6 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   Interprétation retenue (texte et note de l'atelier) : la case d'arrivée est la symétrique de la cible par rapport à l'Homme de fer. Si un pion l'occupe, la cible et lui échangent leurs places ; si elle est hors du plateau ou détruite, la cible échange sa place avec l'Homme de fer. Rien si la cible est morte, Ancrée (adverse) ou large, ni après l'attaque d'un bâtiment. Est-ce bien cela ?
 - **Leopold De Ponce** (Épique, Pion) — « Passif : à son arrivée, invoquez 1 faux Leopold sur votre zone de déploiement, puis désignez en secret lequel des deux est le vrai. / Actif : échangez la position de ce pion et de son double. »  
   Réponses de Julian du 12/12/2026 appliquées : si le vrai meurt, le faux meurt aussi ; « le faux Leopold utilise le même principe que les Empereurs, le joueur adverse ne sait pas lequel est le vrai. Le faux Leopold disparaît instantanément aux premiers dégâts subis. Tant qu'il est sur le terrain, il peut infliger des dégâts et utiliser son actif comme le vrai. » Points que le texte ne dit pas, interprétation retenue : le faux arrive sur une case libre de la zone de déploiement, au choix ; le joueur désigne ensuite en secret lequel des deux pions est le vrai ; le faux a les statistiques de la carte, se déplace et attaque normalement et n'est pas une carte (il ne va pas au cimetière) ; des dégâts annulés par un Bouclier ne le font pas disparaître ; l'échange de place est visible de l'adversaire (qui ne sait toujours pas lequel est le vrai) ; sans double en jeu, l'actif est refusé ; sans case de déploiement libre, Leopold arrive seul. Est-ce bien cela ?
-- **Ymrid - Premier Huvry'Or** (Rare, Pion) — « Passif : quand ce pion entre sur la dernière rangée, il gagne +15 ATK et +15 PV. »  
-  Interprétation retenue (choix par défaut annoncé) : +15 ATK et +15 PV une seule fois dans la partie, quand il entre sur une case de la dernière rangée du plateau (la rangée 8 vue de son propriétaire, celle qui touche les bâtiments adverses), quel que soit le déplacement qui l'y amène (le sien ou un déplacement forcé).
 - **Meerymah - Tueuse de dieu** (Épique, Pion) — « Passif : Camouflage, Bouclier, Rapide. / Passif : quand ce pion élimine un pion adverse, il peut se déplacer et attaquer de nouveau. »  
   Le texte n'a plus de plafond (l'ancienne limite de 2 éliminations par tour a disparu). Interprétation retenue : chaque fois qu'elle élimine un pion adverse (un Faux-Empereur compte, pas un bâtiment de la rangée), elle gagne ce tour un déplacement et une attaque de plus, sans limite ; ce déplacement ne compte pas dans la limite de pions déplacés. Sa portée L attaque à un saut de cavalier, par-dessus les pions (réponse du 12/12/2026).
 - **Rotas Qhat** (Épique, Pion) — « Passif : Blindé. / Passif : chaque fois qu'un Empereur adverse se déplace, ce pion avance de 1 case vers lui. »  
@@ -137,6 +141,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 
 ### Universelles
 
+- **Garde du corps** (Commun, Pion) — « Passif : subit à leur place les dégâts infligés à vos pions ou Empereurs adjacents. »  
+  Garde du corps (20/12/2026) : il subit à leur place les dégâts infligés à vos pions et Empereurs adjacents (4 cases en croix). Interprétation retenue : un seul report (un Garde du corps blessé à la place d'un autre ne passe pas ses dégâts à un second Garde du corps) ; s'il en a plusieurs autour d'elle, la victime est couverte par le premier trouvé. Est-ce bien cela ?
 - **Père Saltim** (Épique, Pion) — « Actif : gagnez 10 faveurs au choix. / Actif : piochez 2 cartes. »  
   Deux actifs : interprétation retenue, un seul des deux par tour (comme les autres pions à deux actifs).
 - **Soudoiement** (Commun, Sort) — « Ramenez l'ATK d'un pion adverse à 0, puis piochez 1 carte. »  
@@ -164,6 +170,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 
 - **Tombe** (undefined, undefined) — « Passif : se pose sur n'importe quelle case libre du plateau. / Passif : au début de votre prochain tour, éliminez ce pion, puis ressuscitez gratuitement sur sa case 1 pion Khim Tay aléatoire de votre cimetière. »  
   Interprétation retenue : la Tombe s'invoque sur n'importe quelle case libre du plateau (sauf si la carte qui l'invoque donne un lieu précis). Au début du prochain tour de son propriétaire, elle est éliminée, puis un pion Khim Tay tiré au hasard dans son cimetière est posé gratuitement sur sa case (ses effets « à son arrivée » jouent). Sans pion Khim Tay au cimetière, la Tombe disparaît sans rien invoquer.
+- **Pantin** (undefined, undefined) — « Passif : à sa mort, infligez 1 dégât à un pion ou Empereur adverse aléatoire. »  
+  Pantin (20/12/2026) : « à sa mort, inflige 1 à un pion ou Empereur aléatoire » : lu comme un pion ou Empereur adverse (les effets qui blessent un allié le disent), tiré au hasard parmi tous, Camouflage compris. Est-ce bien cela ?
 
 ## Réponses de Julian
 
@@ -237,9 +245,6 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Marionnettes de chair** (Rare, Sort) — « Tous vos pions avancent de 3 cases ; un pion arrêté par un autre pion échange de place avec lui. »  
   « Un pion arrêté par un autre pion échange de place avec lui » : interprétation retenue : un de vos pions qui bute sur un pion (allié ou adverse non Ancré, d'une seule case) échange de place avec lui, puis continue d'avancer s'il lui reste des cases (il peut en échanger plusieurs). Arrêté par le bord ou une case détruite, il s'arrête. Le pion échangé recule sans subir de dégâts. Est-ce bien cela ?
   **Réponse de Julian :** Tous vos pions, même immobiles (pions bâtiments compris), avancent de 3 cases et s'arrêtent au premier obstacle. L'ancien effet (jouer les déplacements adverses) disparaît.
-- **Framansia** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Héra et 1 / 2 / 3 faveurs Filitus. / Actif : soignez un pion ou Empereur d'autant de PV que vous avez de pions. »  
-  Qui peut être soigné, et que vaut X ? Interprétation retenue : un pion ou un Empereur allié ; X = nombre de vos pions en jeu (jetons et pions bâtiments compris, Empereurs non comptés) ; le soin ne dépasse pas les PV maximum.
-  **Réponse de Julian :** Julian, 17/12/2026 : allié seulement, comme le fait le moteur (A6). Le compte de X reste à confirmer (H4).
 - **Zajaex'us** (Épique, Pion) — « Passif : à son arrivée, sacrifiez votre Faux-Empereur pour que ce pion gagne +6 ATK et +6 PV. »  
   Si votre Faux-Empereur est déjà mort, que se passe-t-il ? Interprétation retenue : pas de bonus, Zajaex'us reste 6/6. Le sacrifice révèle à l'adversaire lequel de vos Empereurs est le vrai.
   **Réponse de Julian :** Je confirme ton interprétation.

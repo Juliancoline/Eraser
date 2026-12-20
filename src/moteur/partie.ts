@@ -384,8 +384,8 @@ const finirMainDepart = (e: Etat): Evenement[] => debutTour(e, e.premierJoueur);
 
 /**
  * Pioche du tour, dans son deck : la carte du dessus va dans la main. Avec Voyance, le joueur regarde plusieurs cartes
- * (cartesAPiocher), en garde une (garder_carte) ; les autres vont au cimetière (option voyanceCimetiere, 16/12/2026),
- * ou passent sous son deck (parties d'avant).
+ * (cartesAPiocher), en garde une (garder_carte) ; les autres passent sous son deck (option voyanceSousLeDeck,
+ * 20/12/2026), comme avant le 16/12/2026, ou vont au cimetière (option voyanceCimetiere seule, du 16 au 20/12/2026).
  */
 function piocher(e: Etat, j: IdJoueur): Evenement[] {
   if (e.phase === 'pioche_depart') throw new ErreurRegle('Main de départ : gardez votre main ou faites votre mulligan.');
@@ -417,7 +417,7 @@ function garderCarte(e: Etat, j: IdJoueur, index: number): Evenement[] {
   const [carte] = p.cartes.splice(index, 1);
   e.pioche = null;
   const evenements: Evenement[] = [];
-  if (e.options.voyanceCimetiere) {
+  if (e.options.voyanceCimetiere && !e.options.voyanceSousLeDeck) {
     e.joueurs[j].cimetiere.push(...p.cartes);
     if (p.cartes.length) evenements.push({ type: 'defausse', joueur: j, cartes: p.cartes, depuis: 'deck' });
   } else e.construits.piles[j].push(...p.cartes); // les autres passent sous le deck
@@ -713,17 +713,20 @@ export function casesDePose(e: Etat, j: IdJoueur, m: Modele): Case[] {
         if (b.brique !== 'zone_deploiement' || b.pour === 'soi') continue;
         // Hodora (16/12/2026) : « votre 6e rangée pour vos pions bâtiments ».
         if (b.pions === 'pions_batiments' && !m.types.includes('Pion bâtiment')) continue;
-        supplementaires.push(`${b.cases}:${o.uid}`);
+        // SangRoyal (20/12/2026) : « dans la colonne de ce bâtiment » seulement.
+        supplementaires.push(`${b.cases}:${o.uid}${b.colonne ? ':colonne' : ''}`);
       }
     }
   }
   const libre = (x: number, y: number) => casesDu({ x, y, largeur: m.largeur }).every((c) => dansPlateau(e, c.x, c.y) && !pionEn(e, c.x, c.y) && !estDetruite(e, c.x, c.y));
   const ajouter = (c: Case) => { if (libre(c.x, c.y) && !resultat.some((r) => memeCase(r, c))) resultat.push(c); };
   for (const s of supplementaires) {
-    const [nom, source] = s.split(':');
+    const [nom, source, colonne] = s.split(':');
     if (nom === 'cases_infectees') e.casesInfectees.forEach(ajouter);
     const rangee = /^rangee_(\d+)$/.exec(nom);
-    if (rangee) for (let x = 0; x < LARGEUR; x++) ajouter({ x, y: rangeeAbsolue(e, j, Number(rangee[1])) });
+    const col = colonne ? e.batiments.find((z) => z.uid === source)?.colonne : undefined;
+    if (rangee && colonne) { if (col !== undefined) ajouter({ x: col, y: rangeeAbsolue(e, j, Number(rangee[1])) }); }
+    else if (rangee) for (let x = 0; x < LARGEUR; x++) ajouter({ x, y: rangeeAbsolue(e, j, Number(rangee[1])) });
     if (nom === 'premieres_rangees') for (let r = 1; r <= rangees!; r++) for (let x = 0; x < LARGEUR; x++) ajouter({ x, y: rangeeAbsolue(e, j, r) });
     // Les 4 cases en croix autour de vos pions et de vos Empereurs (Assassin Hesh'Lir), ou de ceux d'un type (Araignée du
     // Val'Helm : « adjacent à un pion de type Araignée » ; un Empereur de ce type compte, Dirakäs).

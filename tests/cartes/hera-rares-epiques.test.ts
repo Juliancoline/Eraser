@@ -401,52 +401,6 @@ describe('Cartes rares du deck Héra', () => {
     expect(pion(s2, allie.uid)!.atk).toBe(2);
   });
 
-  it('hera-hospice-des-lepreux (Framansia) : produit 1 / 2 / 3 faveurs Héra et autant de faveurs Filitus ; actif, soigne un pion ou Empereur d\'autant de PV que vous avez de pions', () => {
-    expect(gainProduction('hera-hospice-des-lepreux', 'hera')).toBe(3);
-    const ep = positionVide('actifs');
-    poserBatiment(ep, 'hera-hospice-des-lepreux', 0, 4, 3);
-    const filitus = ep.joueurs[0].faveurs.filitus;
-    const sp = avancer(ep, 'jeu', 0);
-    expect(sp.productionEnAttente).toEqual([]);
-    expect(sp.joueurs[0].faveurs.filitus - filitus).toBe(3);
-    const e = positionVide('actifs');
-    const b = poserBatiment(e, 'hera-hospice-des-lepreux', 0, 2);
-    const empereur = poser(e, 'empereur', 0, 3, 0, 'vrai');
-    empereur.pv = 1;
-    const g = poser(e, 'hera-guerrier', 0, 2, 2);
-    const humain = poser(e, TEMOIN, 0, 4, 2);
-    const jeton = poser(e, 'jeton-goule', 0, 6, 1); // les jetons comptent comme des pions
-    const adverse = poser(e, 'hera-guerrier', 1, 2, 5);
-    poser(e, TEMOIN, 1, 5, 5);
-    const empereurAdverse = poser(e, 'empereur', 1, 3, 7, 'vrai');
-    let s = jouer(e, { type: 'activer', joueur: 0, source: b.uid });
-    expect(pionsProposes(s).sort()).toEqual([empereur, g, humain, jeton].map((p) => p.uid).sort()); // plus seulement les Corrompus
-    expect(pionsProposes(s)).not.toContain(adverse.uid);
-    expect(pionsProposes(s)).not.toContain(empereurAdverse.uid);
-    s = choisir(s, option(s, { pion: empereur.uid }));
-    expect(pion(s, empereur.uid)!.pv).toBe(4); // 3 pions alliés (l'Empereur n'en est pas un) : 3 PV
-    refuse(s, { type: 'activer', joueur: 0, source: b.uid });
-
-    // Le soin ne dépasse pas le maximum.
-    const e2 = positionVide('actifs');
-    const b2 = poserBatiment(e2, 'hera-hospice-des-lepreux', 0, 2);
-    const blesse = poser(e2, TEMOIN, 0, 4, 2);
-    fixerStats(e2, blesse, { pv: 9 });
-    blesse.pv = 1;
-    for (const x of [0, 1, 2, 3, 5]) poser(e2, TEMOIN, 0, x, 1);
-    s = jouer(e2, { type: 'activer', joueur: 0, source: b2.uid });
-    s = choisir(s, option(s, { pion: blesse.uid }));
-    expect(pion(s, blesse.uid)!.pv).toBe(7); // 6 pions : 6 PV
-    const e3 = positionVide('actifs');
-    const b3 = poserBatiment(e3, 'hera-hospice-des-lepreux', 0, 2);
-    const a3 = poser(e3, 'hera-archer', 0, 4, 2);
-    fixerStats(e3, a3, { pv: 3 });
-    a3.pv = 2;
-    poser(e3, TEMOIN, 0, 1, 1);
-    s = jouer(e3, { type: 'activer', joueur: 0, source: b3.uid });
-    s = choisir(s, option(s, { pion: a3.uid }));
-    expect(pion(s, a3.uid)!.pv).toBe(3);
-  });
 });
 
 // ---------------------------------------------------------------- épiques

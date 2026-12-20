@@ -378,31 +378,6 @@ describe('Cartes rares de Filitus', () => {
     expect(e.joueurs[0].faveurs.khim_tay).toBe(kt + 2);
   });
 
-  it('filitus-sanatorium-des-fievres (SangRoyal, Héra) : produit 1 / 2 / 3 faveurs Filitus et autant de faveurs Héra ; actif, sacrifiez un pion allié pour soigner vos autres pions de 2 PV', () => {
-    let e = positionVide('jeu');
-    const s = poserBatiment(e, 'filitus-sanatorium-des-fievres', 0, 0, 1);
-    const { filitus, hera } = e.joueurs[0].faveurs;
-    e = passerJusqua(passerJusqua(e, 'jeu', 1), 'jeu', 0);
-    expect(e.joueurs[0].faveurs.filitus).toBe(filitus + 1);
-    expect(e.joueurs[0].faveurs.hera).toBe(hera + 1);
-    e = passerJusqua(e, 'actifs', 0);
-    const sacrifie = poser(e, 'filitus-archer', 0, 0, 0);
-    const a = poser(e, 'filitus-chevalier', 0, 3, 3);
-    const b = poser(e, 'filitus-golem-de-pierre', 0, 5, 3);
-    const emp = poser(e, 'empereur', 0, 4, 0, 'vrai');
-    const ennemi = poser(e, 'filitus-chevalier', 1, 3, 6);
-    for (const p of [a, b, ennemi]) p.pv = 1;
-    emp.pv = 1;
-    e = jouer(e, { type: 'activer', joueur: 0, source: s.uid });
-    e = repondre(e, { pion: sacrifie.uid });
-    expect(e.decision).toBeNull();
-    expect(pion(e, sacrifie.uid)).toBeUndefined();
-    expect(pion(e, a.uid)!.pv).toBe(3);
-    expect(pion(e, b.uid)!.pv).toBe(3);
-    expect(pion(e, emp.uid)!.pv).toBe(1); // « pions » : sans les Empereurs
-    expect(pion(e, ennemi.uid)!.pv).toBe(1);
-  });
-
 });
 
 describe('Cartes épiques de Filitus', () => {

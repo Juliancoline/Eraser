@@ -70,26 +70,6 @@ function effetsDe(e: Etat, c: Case): string[] {
 }
 
 describe('Cartes du 19/12/2026 (troisième report)', () => {
-  it('hera-adlmarad-la-domination (Adlmarad - la Domination) : 6 / 3, 8 faveurs Héra ; chaque carte que vous piochez inflige 1 dégât à un pion ou Empereur adverse aléatoire', () => {
-    expect(modele('hera-adlmarad-la-domination')).toMatchObject({ deck: 'hera', rarete: 'Épique', atk: 6, pv: 3, coutFaveurs: { hera: 8 } });
-    let e = positionVide('pioche');
-    poser(e, 'hera-adlmarad-la-domination', 0, 2, 1);
-    const cible = poser(e, TEMOIN, 1, 5, 5);
-    fixerStats(e, cible, { pv: 6 });
-    const allie = poser(e, TEMOIN, 0, 5, 2);
-    // La pioche du tour : 1 dégât au seul pion adverse ; vos pions ne sont pas touchés.
-    e = jouer(e, { type: 'piocher', joueur: 0 });
-    if (e.pioche) e = jouer(e, { type: 'garder_carte', joueur: 0, index: 0 });
-    expect(pion(e, cible.uid)!.pv).toBe(5);
-    expect(pion(e, allie.uid)!.pv).toBe(2);
-    // Une carte piochée par un effet compte aussi, une par carte.
-    e = appliquerEffets(e, 0, [{ brique: 'piocher', nombre: 2 }]).etat;
-    expect(pion(e, cible.uid)!.pv).toBe(3);
-    // Les cartes que pioche l'adversaire ne comptent pas.
-    e = appliquerEffets(e, 1, [{ brique: 'piocher', nombre: 1 }]).etat;
-    expect(pion(e, cible.uid)!.pv).toBe(3);
-  });
-
   it("hera-cauchemar (Âpreté) : actif, gagne 1 mot-clé tiré au d12 ; s'il l'a déjà, il gagne +1 ATK et +1 PV", () => {
     const e = positionVide('actifs');
     const aprete = poser(e, 'hera-cauchemar', 0, 3, 1);

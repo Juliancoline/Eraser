@@ -254,24 +254,6 @@ describe('Khim Tay : cartes communes', () => {
     expect(r.joueurs[0].main).toHaveLength(f.joueurs[0].main.length + 1);
   });
 
-  it('khim-tay-geolier (Ancien Agan) : Magnétique, les pions adverses adjacents ne bougent pas ; plus de Riposte', () => {
-    expect(stats('khim-tay-geolier')).toMatchObject({ atk: 1, pv: 8 });
-    const e = positionVide('combat');
-    const agan = poser(e, 'khim-tay-geolier', 1, 3, 4);
-    expect(agan.motsCles).toEqual(['Magnétique']);
-    const colle = poser(e, 'khim-tay-guerrier', 0, 3, 3);
-    const libre = poser(e, 'khim-tay-guerrier', 0, 6, 3);
-    const allie = poser(e, 'jeton-araignee', 1, 4, 4);
-    expect(deplacementsPossibles(e, colle.uid)).toEqual([]);
-    expect(deplacementsPossibles(e, libre.uid).length).toBeGreaterThan(0);
-    // Ses alliés adjacents ne sont pas bloqués.
-    expect(deplacementsPossibles({ ...e, joueurActif: 1 }, allie.uid).length).toBeGreaterThan(0);
-    // Il ne riposte pas : l'attaquant ne subit rien.
-    const r = jouer(e, { type: 'attaquer', joueur: 0, pion: colle.uid, cible: { pion: agan.uid } });
-    expect(pion(r, agan.uid)!.pv).toBe(4);
-    expect(pion(r, colle.uid)!.pv).toBe(3);
-  });
-
   it("khim-tay-oubli (Oubli) : l'adversaire défausse une carte tirée au hasard", () => {
     const e = positionVide('jeu');
     const main = structuredClone(e.joueurs[1].main);
