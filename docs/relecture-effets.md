@@ -99,8 +99,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   Comme le Rempart : vos pions et vos Empereurs traversent la Muraille pendant leur déplacement, sans pouvoir s'arrêter dessus ; ils ne tirent pas à travers elle.
 - **Erik De Fontaine** (Rare, Pion) — « Passif : les cartes de votre adversaire coûtent 1 faveur de plus. »  
   Interprétation retenue : une carte adverse qui coûte des faveurs coûte 1 faveur de plus, de la divinité de son coût (pour une hybride, la première de son coût). Les cartes payées seulement en PO (universelles, bâtiments communs) ne coûtent rien de plus. Est-ce bien cela ?
-- **Colette du bois** (Rare, Pion) — « Passif : chaque fois qu'un autre pion allié est soigné, ce pion gagne +1 ATK et +1 PV. / Actif : transférez tous les bonus de ce pion à un pion allié adjacent. »  
-  « Chaque fois qu'un autre pion allié se soigne » : interprétation retenue, chaque soin reçu par un autre de vos pions (pas un Empereur), quelle qu'en soit la source, s'il lui rend au moins 1 PV. Est-ce bien cela ?
+- **Colette du bois** (Rare, Pion) — « Passif : chaque fois qu'un autre pion ou Empereur allié est soigné ou gagne des PV, ce pion gagne +1 ATK et +1 PV. / Actif : transférez tous les bonus de ce pion à un pion allié adjacent. »  
+  « Chaque fois qu'un autre pion ou Empereur allié est soigné ou gagne des PV » : interprétation retenue, chaque soin qui rend au moins 1 PV à un autre de vos pions ou Empereurs, et chaque bonus de PV qu'il reçoit (pas une aura) ; un même effet qui soigne et donne des PV compte deux fois. Les PV gagnés par Colette elle-même par ce passif ne relancent pas celui d'une autre Colette. Est-ce bien cela ?
 - **Hyndarr - Reine des montagnes** (Épique, Pion) — « Passif : Ancré. / Passif : à sa mort, invoquez 1 jeton Colosse sur votre zone de déploiement. »  
   « À sa mort, invoque 8/8 colosse Ancré » : il n'y avait pas de jeton Colosse ; Claude l'a créé (jeton-colosse : 8 ATK, 8 PV, Ancré, déplacement et portée 1 H V, comme l'archétype Colosse). À ajuster dans l'onglet « Cartes » de l'atelier (filtre Jeton).
 - **Fôrêt enchanté** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus. / Actif : sacrifiez un jeton Arbre de la colonne de ce bâtiment pour invoquer 1 jeton Dryade sur sa case. »  
@@ -212,7 +212,7 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Les trois cœurs d'Animenor** (Épique, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. / Actif : payez 5 faveurs Khim Tay pour cendrer vos 5 premières rangées jusqu'au début de votre prochain tour. »  
   « Pour ce tour uniquement » : Ciel cendré ne protège que pendant le tour adverse (on ne peut pas cibler vos pions cachés par un sort ou un actif). Interprétation retenue : votre moitié reste cendrée jusqu'au début de votre prochain tour. Est-ce bien cela ?
   **Réponse de Julian :** Julian, 17/12/2026 : vos 5 premières rangées, comme Terres des nuits Éternelles, jusqu'au début de votre prochain tour (C3) ; texte de la carte corrigé.
-- **Crypte de la Cité Éternelle** (Épique, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. / Passif : vos pions ressuscités gagnent +2 ATK, +2 PV et +1 déplacement à leur arrivée. »  
+- **Cité Éternelle** (Épique, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay. / Passif : vos pions ressuscités gagnent +2 ATK, +2 PV et +1 déplacement à leur arrivée. »  
   « Vos pions ressuscités gagnent +2 ATK, +2 PV, +1 déplacement », avec la note « le bonus s'applique lorsque le pion ressuscité arrive sur le plateau » : interprétation retenue, un bonus définitif donné à l'arrivée de chaque pion ressuscité tant que la Crypte est en jeu (il reste si la Crypte est détruite ensuite ; un pion ressuscité avant la pose de la Crypte n'a rien). Les PV gagnés montent aussi le maximum. Est-ce bien cela ?
   **Réponse de Julian :** Julian, 17/12/2026 : confirmé : bonus définitif, donné à l'arrivée de chaque pion ressuscité tant que la Crypte est en jeu (C12).
 - **Araignée du Val'Helm** (Commun, Pion) — « Passif : Vol. / Passif : peut être déployé sur une case adjacente à un de vos pions ou Empereurs Vermine. »  
@@ -263,7 +263,7 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 
 ### Filitus
 
-- **Dryade** (Commun, Pion) — « Passif : à sa mort, invoquez 1 jeton Arbre sur sa case. »  
+- **Soldat des forêts** (Commun, Pion) — « Passif : à sa mort, invoquez 1 jeton Arbre sur sa case. »  
   Où apparaît l'Arbre du Chevalier ?
   **Réponse de Julian :** Tous les jetons Arbre apparaissent comme des pions bâtiments : case libre au choix des 4 premières rangées de leur camp. Exception : le Chevalier de Filitus, dont l'Arbre apparaît sur sa case, à sa mort.
 - **Porte verte** (Commun, Pion) — « Passif : Ancré. / Passif : vos pions peuvent traverser ce pion ; chaque pion qui le traverse gagne +1 ATK et +1 PV. »  

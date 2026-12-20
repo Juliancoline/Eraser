@@ -87,13 +87,13 @@ describe('Cartes rares de Filitus', () => {
     const adverse = poser(e, ARBRE, 1, 0, 6);
     const chevalier = poser(e, 'filitus-chevalier', 0, 1, 0);
     expect(pion(e, arbre.uid)).toMatchObject({ pv: 4, pvMax: 4 });
-    expect(pion(e, dryade.uid)).toMatchObject({ atk: 2, pv: 4 });
+    expect(pion(e, dryade.uid)).toMatchObject({ atk: 2, pv: 5 });
     const m = poser(e, 'filitus-titan-d-airain', 0, 3, 1);
     expect(m).toMatchObject({ atk: 2, pv: 2 });
     expect(modele('filitus-titan-d-airain').capacites.some((c) => c.declencheur === 'actif')).toBe(false);
     // Passif : seulement vos jetons.
     expect(pion(e, arbre.uid)).toMatchObject({ atk: 0, pv: 5, pvMax: 5 });
-    expect(pion(e, dryade.uid)).toMatchObject({ atk: 3, pv: 4, pvMax: 4 });
+    expect(pion(e, dryade.uid)).toMatchObject({ atk: 3, pv: 5, pvMax: 5 });
     expect(pion(e, adverse.uid)).toMatchObject({ pv: 4, pvMax: 4 });
     expect(pion(e, chevalier.uid)).toMatchObject({ atk: 2, pvMax: 4 });
     // Moxya éliminée : le bonus disparaît.
@@ -103,7 +103,7 @@ describe('Cartes rares de Filitus', () => {
     expect(pion(e, dryade.uid)!.atk).toBe(2);
   });
 
-  it('filitus-abbesse-de-filitus (Tehual - Messager des dieux) : une fois par tour, quand un pion allié est soigné, piochez une carte', () => {
+  it("filitus-abbesse-de-filitus (Tehual - Messager des dieux) : chaque fois qu'un pion ou Empereur allié est soigné, piochez une carte (20/12/2026 : plus de limite par tour)", () => {
     let e = positionVide('actifs');
     poser(e, 'filitus-abbesse-de-filitus', 0, 0, 0);
     const g1 = poser(e, 'filitus-golem-de-pierre', 0, 3, 3);
@@ -117,11 +117,18 @@ describe('Cartes rares de Filitus', () => {
     expect(pion(e, g1.uid)!.pv).toBe(4);
     expect(e.joueurs[0].main).toHaveLength(taille + 1);
     expect(e.joueurs[0].main.at(-1)).toEqual(dessus);
-    // Deuxième soin du même tour : pas de pioche.
+    // Deuxième soin du même tour : une carte de plus (plus de limite depuis le 20/12/2026).
     e = jouer(e, { type: 'activer', joueur: 0, source: g2.uid });
     expect(e.decision).toBeNull();
     expect(pion(e, g2.uid)!.pv).toBe(4);
-    expect(e.joueurs[0].main).toHaveLength(taille + 1);
+    expect(e.joueurs[0].main).toHaveLength(taille + 2);
+    // Un Empereur allié soigné compte aussi.
+    const emp = poser(e, 'empereur', 0, 7, 0, 'vrai');
+    emp.pv = 1;
+    e = appliquerEffets(e, 0, [{ brique: 'soigner', cible: { qui: 'choix', objet: 'pion_ou_empereur', camp: 'allie' }, valeur: 1 }]).etat;
+    if (e.decision) e = repondre(e, { pion: emp.uid });
+    expect(pion(e, emp.uid)!.pv).toBe(2);
+    expect(e.joueurs[0].main).toHaveLength(taille + 3);
     // Au tour suivant, un soin d'un pion adverse ne fait pas piocher ; le sien, si.
     e = passerJusqua(e, 'actifs', 1);
     const mainAvant = e.joueurs[0].main.length;
@@ -406,7 +413,7 @@ describe('Cartes épiques de Filitus', () => {
     expect(pion(e, m.uid)!.motsCles).toContain('Bouclier');
   });
 
-  it("filitus-compagnon-d-airain (Colette du bois) : +1 ATK et +1 PV chaque fois qu'un autre pion allié est soigné ; actif, transfère ses bonus à un pion allié adjacent", () => {
+  it("filitus-compagnon-d-airain (Colette du bois) : +1 ATK et +1 PV chaque fois qu'un autre pion ou Empereur allié est soigné ou gagne des PV ; actif, transfère ses bonus à un pion allié adjacent", () => {
     let e = positionVide('actifs');
     const col = poser(e, 'filitus-compagnon-d-airain', 0, 3, 1);
     expect(col).toMatchObject({ atk: 2, pv: 2 });
@@ -438,19 +445,32 @@ describe('Cartes épiques de Filitus', () => {
     expect(stats(e, col.uid)).toEqual([6, 6]);
     e = soin(e, paladin.uid); // déjà à 6 / 6
     expect(stats(e, col.uid)).toEqual([6, 6]);
-    // Ni un Empereur, ni un pion adverse, ni elle-même.
-    pion(e, emp.uid)!.pv = 1;
-    e = soin(e, emp.uid);
-    expect(pion(e, emp.uid)!.pv).toBe(2);
+    // Ni un pion adverse, ni elle-même.
     pion(e, ennemi.uid)!.pv = 1;
     e = soin(e, ennemi.uid);
     pion(e, col.uid)!.pv = 1;
     e = soin(e, col.uid);
+    pion(e, col.uid)!.pv = 6;
     expect(stats(e, col.uid)).toEqual([6, 6]);
+    // Un Empereur allié soigné compte (20/12/2026).
+    pion(e, emp.uid)!.pv = 1;
+    e = soin(e, emp.uid);
+    expect(pion(e, emp.uid)!.pv).toBe(2);
+    expect(stats(e, col.uid)).toEqual([7, 7]);
+    // Un pion ou Empereur allié qui gagne des PV compte aussi ; elle-même, non.
+    e = appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: { qui: 'choix', objet: 'pion_ou_empereur', camp: 'allie' }, pv: 2 }]).etat;
+    e = repondre(e, { pion: emp.uid });
+    expect(stats(e, col.uid)).toEqual([8, 8]);
+    e = appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: { qui: 'choix', objet: 'pion_ou_empereur', camp: 'allie' }, atk: 1 }]).etat;
+    e = repondre(e, { pion: voisin.uid });
+    expect(stats(e, col.uid)).toEqual([8, 8]); // de l'ATK seulement : rien
+    e = appliquerEffets(e, 0, [{ brique: 'modifier_stats', cible: { qui: 'choix', objet: 'pion_ou_empereur', camp: 'allie' }, pv: 1 }]).etat;
+    e = repondre(e, { pion: col.uid });
+    expect(stats(e, col.uid)).toEqual([8, 9]);
     // Actif : tout ce qu'elle a au-delà de sa carte (2 / 2) passe au pion allié adjacent choisi.
     e = jouer(e, { type: 'activer', joueur: 0, source: col.uid });
     expect(e.decision).toBeNull(); // un seul pion allié adjacent (l'Empereur n'est pas un pion)
-    expect(stats(e, voisin.uid)).toEqual([2 + 4, 4 + 4]);
+    expect(stats(e, voisin.uid)).toEqual([3 + 6, 4 + 7]);
     expect(stats(e, col.uid)).toEqual([2, 2]);
   });
 

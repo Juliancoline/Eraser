@@ -322,6 +322,8 @@ function conditionRemplie(e: Etat, cond: Record<string, unknown> | undefined, in
   if (cond.ressuscite !== undefined && !!(objet && 'x' in objet && objet.ressuscite) !== cond.ressuscite) return false;
   // Colette du bois : « un autre pion allié » (ni lui-même, ni un Empereur).
   if (cond.autre_pion_allie && (info.empereur || (objet && (info.contexte?.evenement as { pion?: string } | undefined)?.pion === objet.uid))) return false;
+  // « Un autre pion ou Empereur allié » (Colette du bois, 20/12/2026) : tout allié sauf lui-même.
+  if (cond.autre_allie && objet && (info.contexte?.evenement as { pion?: string } | undefined)?.pion === objet.uid) return false;
   // Piège déclenché : seulement un piège de ce joueur déclenché par un pion adverse (Homme de science : « uniquement
   // les déclenchements de vos pièges », réponse de Julian du 17/12/2026).
   if (info.piege) {
@@ -362,7 +364,13 @@ function declencherAllies(e: Etat, proprietaire: IdJoueur, sauf: string, declenc
  * ce déclencheur ne le relance pas (deux Colette ne se répondent pas sans fin).
  */
 function signalerRenfort(x: Exec, o: Pion | Batiment, atk: number, pv: number): void {
-  if (!('x' in o) || o.empereur || (atk <= 0 && pv <= 0) || x.t.declencheur === 'allie_renforce') return;
+  if (!('x' in o)) return;
+  // « Gagne des PV » (Colette du bois, 20/12/2026) : un pion ou un Empereur reçoit un bonus de PV ; les autres pions de
+  // son propriétaire réagissent. Le bonus gagné par ce déclencheur ne le relance pas.
+  if (pv > 0 && x.t.declencheur !== 'allie_gagne_pv') {
+    declencherAllies(x.e, o.proprietaire, o.uid, 'allie_gagne_pv', x.ev, { objet: 'pion', empereur: !!o.empereur, contexte: { evenement: { pion: o.uid } } });
+  }
+  if (o.empereur || (atk <= 0 && pv <= 0) || x.t.declencheur === 'allie_renforce') return;
   declencherAllies(x.e, o.proprietaire, o.uid, 'allie_renforce', x.ev, { objet: 'pion', contexte: { evenement: { pion: o.uid } } });
 }
 

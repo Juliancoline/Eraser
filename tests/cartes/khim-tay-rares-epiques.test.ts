@@ -101,7 +101,7 @@ describe('Khim Tay : cartes rares', () => {
     expect(ciblesPossibles(e, archer.uid).pions).toEqual([cible.uid]);
   });
 
-  it("khim-tay-mage-des-cendres (Etel Lefeuvre-Lelenya) : attaque au saut du cavalier ; +1 ATK à chaque mort d'un pion allié ; actif : sacrifier un pion allié", () => {
+  it("khim-tay-mage-des-cendres (Etel Lefeuvre-Lelenya) : attaque au saut du cavalier ; +2 ATK à chaque mort d'un pion allié ; actif : sacrifier un pion allié", () => {
     expect(stats('khim-tay-mage-des-cendres')).toMatchObject({ atk: 3, pv: 2 });
     let e = positionVide('actifs');
     const etel = poser(e, 'khim-tay-mage-des-cendres', 0, 3, 3);
@@ -114,7 +114,7 @@ describe('Khim Tay : cartes rares', () => {
     expect(pionsVises(e)).toEqual([guerrier.uid, araignee.uid].sort());
     e = choisir(e, option(e, { pion: guerrier.uid }));
     expect(pion(e, guerrier.uid)).toBeUndefined();
-    expect(pion(e, etel.uid)!.atk).toBe(4);
+    expect(pion(e, etel.uid)!.atk).toBe(5);
 
     // Un allié tué par une Riposte compte ; un pion adverse éliminé, non.
     let f = positionVide('combat');
@@ -132,10 +132,10 @@ describe('Khim Tay : cartes rares', () => {
     expect(ciblesPossibles(f, etel2.uid).pions).toEqual([proie.uid]);
     f = jouer(f, { type: 'attaquer', joueur: 0, pion: fragile.uid, cible: { pion: riposteur.uid } });
     expect(pion(f, fragile.uid)).toBeUndefined();
-    expect(pion(f, etel2.uid)!.atk).toBe(4);
+    expect(pion(f, etel2.uid)!.atk).toBe(5);
     f = jouer(f, { type: 'attaquer', joueur: 0, pion: etel2.uid, cible: { pion: proie.uid } });
     expect(pion(f, proie.uid)).toBeUndefined();
-    expect(pion(f, etel2.uid)!.atk).toBe(4);
+    expect(pion(f, etel2.uid)!.atk).toBe(5);
   });
 
   it('khim-tay-colosse-de-l-oracle (Sirius Brimstone) : Blindé, Ancré ; se soigne de 2 PV à la fin du tour de son propriétaire', () => {

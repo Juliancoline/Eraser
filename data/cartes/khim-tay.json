@@ -262,7 +262,7 @@
   },
   {
     "id": "khim-tay-geolier",
-    "nom": "Dryade maudite",
+    "nom": "Wryäd",
     "deck": "Khim Tay",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -279,7 +279,7 @@
     "effet": "Passif : ne peut ni se déplacer ni attaquer.\nPassif : Magnétique, Riposte.",
     "description_image": "Une dryade colossale à moitié arbre, écorce noire craquelée, branches tordues en guise de bras, visage de femme figé dans le chagrin. Des racines épaisses jaillissent autour d'elle et clouent sur place des soldats qui ne peuvent plus bouger. Forêt morte et brumeuse. Sève sombre qui suinte de ses fissures.",
     "types": [
-      "Dryade",
+      "Nymphe",
       "Colosse"
     ],
     "archetype": "Colosse",
@@ -674,7 +674,7 @@
     "pv": 2,
     "deplacement": "L",
     "portee": "L",
-    "effet": "Passif : Hâte.\nPassif : chaque fois qu'un pion allié meurt, ce pion gagne +1 ATK.\nActif : sacrifiez un pion allié.",
+    "effet": "Passif : Hâte.\nPassif : chaque fois qu'un pion allié meurt, ce pion gagne +2 ATK.\nActif : sacrifiez un pion allié.",
     "description_image": "Etel Lefeuvre-Lelenya, assassine humaine aux cheveux noirs coupés court, visage mince et dur au sourire de psychopathe, vêtue de cuir sombre, bondit d'un toit à l'autre, sa lame en sang tendue derrière elle ; des gouttes de sang volent dans son sillage. Derrière elle, les toits d'une ville endormie et une lune énorme et pâle.",
     "types": [
       "Humain",
@@ -1285,7 +1285,7 @@
   },
   {
     "id": "khim-tay-pantheon-des-cendres",
-    "nom": "Crypte de la Cité Éternelle",
+    "nom": "Cité Éternelle",
     "deck": "Khim Tay",
     "rarete": "Épique",
     "categorie": "Bâtiment",
@@ -1299,7 +1299,6 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay.\nPassif : vos pions ressuscités gagnent +2 ATK, +2 PV et +1 déplacement à leur arrivée.",
-    "description_image": "Une crypte monumentale taillée dans une montagne noire, gardée par des statues de rois aux visages voilés. Par ses portes ouvertes sortent des morts en armures sombres, plus grands et plus forts que de leur vivant, auréolés de brume. Escalier de pierre usé. Lumière froide qui coule des portes.",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1307,7 +1306,8 @@
     ],
     "exemplaires": 1,
     "statut": "Nouveau",
-    "note": "Le bonus s'applique lorsque le pion ressuscité arrive sur le plateau."
+    "note": "Le bonus s'applique lorsque le pion ressuscité arrive sur le plateau.",
+    "description_image": "Paysage : la Cité Éternelle des Naä Dry, ville de tours noires effilées accrochée au flanc d'une montagne, au-dessus d'une mer de brume. Des processions de morts aux longs cheveux blancs et au regard spectral vert montent ses escaliers sans fin vers des portes béantes. Vue de loin, en légère contre-plongée, un ciel pâle d'aube derrière les tours."
   },
   {
     "id": "hera-cauchemar",

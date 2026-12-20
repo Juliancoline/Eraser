@@ -139,7 +139,7 @@
     "nom": "Dryade",
     "deck": "Filitus",
     "atk": 2,
-    "pv": 4,
+    "pv": 5,
     "deplacement": "2 V",
     "portee": "1 V",
     "types": [

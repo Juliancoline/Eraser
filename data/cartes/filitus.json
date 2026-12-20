@@ -1,7 +1,7 @@
 [
   {
     "id": "filitus-chevalier",
-    "nom": "Dryade",
+    "nom": "Soldat des forêts",
     "deck": "Filitus",
     "rarete": "Commun",
     "categorie": "Pion",
@@ -671,10 +671,10 @@
     "pv": 5,
     "deplacement": "1 H V",
     "portee": "3 H V D",
-    "effet": "Passif : une fois par tour, quand un pion allié est soigné, piochez 1 carte.",
+    "effet": "Passif : quand un pion ou Empereur allié est soigné, piochez 1 carte.",
     "description_image": "Tehual, messager des dieux, corps à moitié arbre, peau d'écorce argentée, branches en couronne et racines à la place des pieds, tend un rameau fleuri vers un soldat blessé qui guérit au loin. Des feuilles lumineuses tombent autour de lui comme des messages. Sommet d'une colline sacrée. Lumière céleste dorée.",
     "types": [
-      "Demi-dieu",
+      "Dieu",
       "Arbre",
       "Occultiste"
     ],
@@ -984,8 +984,8 @@
     "pv": 2,
     "deplacement": "1 D",
     "portee": "4 D",
-    "effet": "Passif : chaque fois qu'un autre pion allié est soigné, ce pion gagne +1 ATK et +1 PV.\nActif : transférez tous les bonus de ce pion à un pion allié adjacent.",
-    "description_image": "Colette du bois, jeune magicienne au visage taché de son, robe de mousse et capuche de feuilles, un petit bâton de saule à la main, tend un fil de lumière verte vers un soldat posté à côté d'elle. Lisière d'un bois. Des fleurs s'ouvrent à son passage, lumière dorée de printemps.",
+    "effet": "Passif : chaque fois qu'un autre pion ou Empereur allié est soigné ou gagne des PV, ce pion gagne +1 ATK et +1 PV.\nActif : transférez tous les bonus de ce pion à un pion allié adjacent.",
+    "description_image": "Colette du bois, sorcière dans un marais. Un sourire tordu laisse entrevoir des dents noirs. Ses onglets aussi sont noir.",
     "types": [
       "Humain",
       "Mage"

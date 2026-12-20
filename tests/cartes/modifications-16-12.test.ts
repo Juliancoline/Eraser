@@ -153,7 +153,7 @@ describe('Fôrêt enchantée et jeton Muraille (16/12/2026)', () => {
     if (e.decision) e = choisir(e, option(e, { pion: arbre.uid }));
     expect(pion(e, arbre.uid)).toBeUndefined();
     expect(pion(e, ailleurs.uid)).toBeDefined();
-    expect(pionEn(e, 3, 2)).toMatchObject({ modele: 'jeton-dryade', atk: 2, pv: 4 });
+    expect(pionEn(e, 3, 2)).toMatchObject({ modele: 'jeton-dryade', atk: 2, pv: 5 });
   });
 
   it('jeton-muraille (Muraille) : occupe 2 cases en largeur, posé où les deux sont libres', () => {

@@ -646,12 +646,11 @@
   },
   "filitus-abbesse-de-filitus": {
     "statut": "traduite",
-    "empreinte": "dd37d35e",
+    "empreinte": "b6b63796",
     "mots_cles": [],
     "capacites": [
       {
         "declencheur": "allie_soigne",
-        "limite_par_tour": 1,
         "effets": [
           {
             "brique": "piocher",
@@ -937,7 +936,7 @@
   },
   "filitus-compagnon-d-airain": {
     "statut": "effet_special",
-    "empreinte": "709afd58",
+    "empreinte": "70dac16e",
     "mots_cles": [],
     "capacites": [
       {
@@ -951,7 +950,21 @@
           }
         ],
         "condition": {
-          "autre_pion_allie": true
+          "autre_allie": true
+        }
+      },
+      {
+        "declencheur": "allie_gagne_pv",
+        "effets": [
+          {
+            "brique": "modifier_stats",
+            "cible": "soi",
+            "atk": 1,
+            "pv": 1
+          }
+        ],
+        "condition": {
+          "autre_allie": true
         }
       },
       {
@@ -965,7 +978,7 @@
         ]
       }
     ],
-    "question": "« Chaque fois qu'un autre pion allié se soigne » : interprétation retenue, chaque soin reçu par un autre de vos pions (pas un Empereur), quelle qu'en soit la source, s'il lui rend au moins 1 PV. Est-ce bien cela ?"
+    "question": "« Chaque fois qu'un autre pion ou Empereur allié est soigné ou gagne des PV » : interprétation retenue, chaque soin qui rend au moins 1 PV à un autre de vos pions ou Empereurs, et chaque bonus de PV qu'il reçoit (pas une aura) ; un même effet qui soigne et donne des PV compte deux fois. Les PV gagnés par Colette elle-même par ce passif ne relancent pas celui d'une autre Colette. Est-ce bien cela ?"
   },
   "filitus-l-elue": {
     "statut": "a_relire",

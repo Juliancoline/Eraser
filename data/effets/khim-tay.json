@@ -572,7 +572,7 @@
   },
   "khim-tay-mage-des-cendres": {
     "statut": "traduite",
-    "empreinte": "8b9c6183",
+    "empreinte": "63d6a9a2",
     "mots_cles": [
       "Hâte"
     ],
@@ -584,7 +584,7 @@
           {
             "brique": "modifier_stats",
             "cible": "soi",
-            "atk": 1
+            "atk": 2
           }
         ]
       },

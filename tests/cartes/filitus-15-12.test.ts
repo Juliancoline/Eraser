@@ -165,7 +165,7 @@ describe('Filitus : cartes du 15/12/2026', () => {
     e = repondre(e, { pion: a1.uid });
     expect(e.decision).toBeNull();
     expect(pion(e, a1.uid)).toBeUndefined();
-    expect(pionEn(e, 3, 3)).toMatchObject({ modele: DRYADE, proprietaire: 0, atk: 2, pv: 4, carte: null });
+    expect(pionEn(e, 3, 3)).toMatchObject({ modele: DRYADE, proprietaire: 0, atk: 2, pv: 5, carte: null });
     expect(jetons(e, ARBRE, 0)).toHaveLength(2);
   });
 
@@ -185,7 +185,7 @@ describe('Filitus : cartes du 15/12/2026', () => {
     expect(e.decision).toBeNull();
     expect(e.joueurs[0].faveurs.filitus).toBe(0);
     for (const [p, x, y] of [[a1, 2, 3], [a2, 5, 1]] as const) {
-      expect(pion(e, p.uid)).toMatchObject({ modele: DRYADE, x, y, atk: 2, pv: 4, pvMax: 4 });
+      expect(pion(e, p.uid)).toMatchObject({ modele: DRYADE, x, y, atk: 2, pv: 5, pvMax: 5 });
       expect(pion(e, p.uid)!.motsCles).toContain('Rapide');
       expect(pion(e, p.uid)!.motsCles).not.toContain('Ancré');
     }

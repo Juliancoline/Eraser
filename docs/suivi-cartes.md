@@ -76,7 +76,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Bourreau | `khim-tay-inquisiteur` | Commun | Pion | 1 | oui | testée |
 | Chevaucheur d'araignée | `khim-tay-chevalier` | Commun | Pion | 1 | oui | testée |
 | Cité des exilés | `khim-tay-comptoir-des-augures` | Commun | Bâtiment | 1 | oui | testée |
-| Dryade maudite | `khim-tay-geolier` | Commun | Pion | 1 | oui | testée |
 | Le passage d'Ornuk | `khim-tay-nid-d-araignees` | Commun | Bâtiment | 1 | oui | testée |
 | Mage de la Mort | `khim-tay-mage-de-la-mort` | Commun | Pion | 1 | oui | testée |
 | Moisson | `khim-tay-presage` | Commun | Sort | 1 | oui | testée |
@@ -95,6 +94,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Tour des corbeaux | `khim-tay-tour` | Commun | Pion | 1 | oui | testée |
 | Voile des muettes | `khim-tay-tribut` | Commun | Sort | 1 | oui | testée |
 | Voile noire | `khim-tay-mur` | Commun | Pion | 1 | oui | testée |
+| Wryäd | `khim-tay-geolier` | Commun | Pion | 1 | oui | testée |
 | Amon Akar | `khim-tay-chevalier-des-ombres` | Rare | Pion | 2 | oui | testée |
 | Cité des corbeaux | `khim-tay-archives-de-naa-dry` | Rare | Bâtiment | 2 | oui | testée |
 | Cité turquoise | `khim-tay-carrefour-des-destins` | Rare | Bâtiment | 2 | oui | testée |
@@ -119,7 +119,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Anemos | `khim-tay-anemos` | Épique | Pion | 3 | oui | testée |
 | Âpreté | `hera-cauchemar` | Épique | Pion | 3 | oui | testée |
 | Calamité | `khim-tay-calamite` | Épique | Pion | 3 | oui | testée |
-| Crypte de la Cité Éternelle | `khim-tay-pantheon-des-cendres` | Épique | Bâtiment | 3 | oui | testée |
+| Cité Éternelle | `khim-tay-pantheon-des-cendres` | Épique | Bâtiment | 3 | oui | testée |
 | Dalpha - Enfant de la destruction | `khim-tay-dalpha-enfant-de-la-destruction` | Épique | Pion | 3 | oui | testée |
 | Dirakäs - Mère des Araignées | `empereur-dirakas-reine-des-chuchotements-mere-des-araignees` | Épique | Empereur | 3 | oui | testée |
 | Éclipse | `khim-tay-eclipse` | Épique | Sort | 3 | oui | testée |
@@ -211,7 +211,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Arfia | `filitus-hospice-de-filitus` | Commun | Bâtiment | 1 | oui | testée |
 | Armure lourde | `filitus-sceau-de-garde` | Commun | Sort | 1 | oui | testée |
 | Bouclier | `filitus-benediction` | Commun | Sort | 1 | oui | testée |
-| Dryade | `filitus-chevalier` | Commun | Pion | 1 | oui | testée |
 | Flèche de la forêt   | `filitus-archer` | Commun | Pion | 1 | oui | testée |
 | Forêt | `filitus-priere-de-guerison` | Commun | Sort | 1 | oui | testée |
 | Golem de pierre | `filitus-golem-de-pierre-2` | Commun | Pion | 1 | oui | testée |
@@ -227,6 +226,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Racine vivante | `filitus-baliste` | Commun | Pion | 1 | oui | testée |
 | Reconstruction | `filitus-reconstruction` | Commun | Sort | 1 | oui | testée |
 | Rituel interdit | `filitus-vu-de-silence` | Commun | Sort | 1 | oui | testée |
+| Soldat des forêts | `filitus-chevalier` | Commun | Pion | 1 | oui | testée |
 | Soldat Haut-Homme | `filitus-guerrier` | Commun | Pion | 1 | oui | testée |
 | Sorcière Cir'Hoi | `filitus-sorciere-cir-hoi` | Commun | Pion | 1 | oui | testée |
 | Sorcière Yül | `filitus-sorciere-du-dieu-sans-nom` | Commun | Pion | 1 | oui | testée |

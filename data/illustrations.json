@@ -226,12 +226,11 @@
     },
     "filitus-compagnon-d-airain": {
       "fichier": "filitus-compagnon-d-airain.webp",
-      "empreinte": "4128b42f90",
-      "prompt": "765ce31975",
+      "empreinte": "0862db1961",
+      "prompt": "1d14deb868",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-18T18:57:08.907Z",
-      "avis": "moyenne"
+      "le": "2026-12-20T18:13:36.935Z"
     },
     "filitus-concile-des-trois": {
       "fichier": "filitus-concile-des-trois.webp",
@@ -981,12 +980,11 @@
     },
     "hera-hospice-des-lepreux": {
       "fichier": "hera-hospice-des-lepreux.webp",
-      "empreinte": "ae9f9eba3c",
-      "prompt": "7fdcf87a8c",
+      "empreinte": "22f7ac531f",
+      "prompt": "387f60f249",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:22:11.173Z",
-      "avis": "belle"
+      "le": "2026-12-20T18:13:37.474Z"
     },
     "hera-kysos": {
       "fichier": "hera-kysos.webp",
@@ -1741,12 +1739,11 @@
     },
     "khim-tay-pantheon-des-cendres": {
       "fichier": "khim-tay-pantheon-des-cendres.webp",
-      "empreinte": "98c109fa04",
-      "prompt": "8682e3e28d",
+      "empreinte": "24b2872067",
+      "prompt": "f7077946c1",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-18T18:44:09.900Z",
-      "avis": "moyenne"
+      "le": "2026-12-20T18:13:34.029Z"
     },
     "khim-tay-premiere-epee-de-naa-dry": {
       "fichier": "khim-tay-premiere-epee-de-naa-dry.webp",
