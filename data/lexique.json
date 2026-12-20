@@ -78,8 +78,8 @@
       "nom": "Case infectée",
       "famille": "Case",
       "deck": "hera",
-      "regle": "Elle le reste jusqu'à la fin de la partie, sauf effet contraire. Un pion non Corrompu qui y entre perd 1 PV. S'il y finit le tour de son joueur, il perd 2 PV, puis 3, 4, 5… à chaque tour qu'il y finit ; se déplacer remet ce compte à zéro. Tant qu'il s'y trouve, il ne peut être ni soigné ni gagner de PV. Toute case du plateau peut être infectée, zones de déploiement comprises, mais pas une case occupée par un pion, allié ou adverse (sauf la case du pion dont l'effet l'infecte : Hastur, le piège Baril). Une case n'a qu'un effet : infectée, fleurie ou cendrée, elle perd le précédent en en recevant un autre (fleurir une case infectée la désinfecte) ; détruite, elle le reste et ne reçoit plus d'autre effet ; un piège, caché, n'en retire aucun.",
-      "rappel": "un pion non Corrompu qui y entre perd 1 PV ; s'il y finit le tour de son joueur, 2, puis 3, 4… ; il n'y est pas soigné",
+      "regle": "Elle le reste jusqu'à la fin de la partie, sauf effet contraire. Un pion non Corrompu qui y entre perd 1 PV. S'il y finit le tour de son joueur, il perd 2 PV, puis 3, 4, 5… à chaque tour qu'il y finit, sauf le tour où il y est entré (il n'a perdu que le PV de l'entrée) ; se déplacer remet ce compte à zéro. Tant qu'il s'y trouve, il ne peut être ni soigné ni gagner de PV. Toute case du plateau peut être infectée, zones de déploiement comprises, mais pas une case occupée par un pion, allié ou adverse (sauf la case du pion dont l'effet l'infecte : Hastur, le piège Baril). Une case n'a qu'un effet : infectée, fleurie ou cendrée, elle perd le précédent en en recevant un autre (fleurir une case infectée la désinfecte) ; détruite, elle le reste et ne reçoit plus d'autre effet ; un piège, caché, n'en retire aucun.",
+      "rappel": "un pion non Corrompu qui y entre perd 1 PV ; s'il y finit un tour de son joueur (pas celui où il est entré), 2, puis 3, 4… ; il n'y est pas soigné",
       "valeurs": {
         "degats": 1
       },

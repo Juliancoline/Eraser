@@ -1148,9 +1148,12 @@ describe('Infection croissante et cases occupées (note de Julian du 16/12/2026)
       pertes.push(avant - pion(e, p.uid)!.pv);
     }
     expect(pertes).toEqual([2, 3, 4]);
-    // Il sort puis revient sur une case infectée : 1 PV en y entrant, et le compte repart à 2.
+    // Il sort puis revient sur une case infectée : 1 PV en y entrant, rien de plus à la fin de ce tour-là
+    // (demande de Julian du 20/12/2026), et le compte repart à 2 au tour suivant.
     e.phase = 'combat';
     e = jouer(e, { type: 'deplacer', joueur: 0, pion: p.uid, vers: { x: 3, y: 3 } });
+    expect(pion(e, p.uid)!.pv).toBe(30 - 9 - 1);
+    e = finirTour(finirTour(e));
     expect(pion(e, p.uid)!.pv).toBe(30 - 9 - 1);
     e = finirTour(finirTour(e));
     expect(pion(e, p.uid)!.pv).toBe(30 - 9 - 1 - 2);

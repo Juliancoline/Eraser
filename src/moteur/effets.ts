@@ -1096,6 +1096,8 @@ export function entrerCases(e: Etat, p: Pion, cases: Case[], ev: Evenement[]): v
       const info = { piege: { type: piege.type, proprietaire: piege.proprietaire, pion: p.proprietaire }, contexte: { evenement: { pion: p.uid } } };
       for (const o of [...e.pions, ...e.batiments]) declencher(e, o, 'piege_declenche', ev, info);
     }
+    // Entré ce tour-ci sur une case infectée (le piège Baril compris) : pas de dégâts de la case à la fin du tour (20/12/2026).
+    if (e.options.infectionEpargneTourEntree && e.casesInfectees.some((i) => memeCase(i, c))) p.entreInfecteeTour = e.tour;
     // L'événement est la case où il entre : « sa case » désigne celle-ci, pas sa case d'arrivée (Porteur d'Hépo).
     declencher(e, p, 'entre_sur_case', ev, { case: c, contexte: { evenement: { case: { ...c } } } });
   }

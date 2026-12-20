@@ -187,6 +187,8 @@ export interface Pion {
   ressuscite?: boolean;
   /** Débuts de tour passés sur une case infectée sans bouger (infection croissante, 16/12/2026) ; remis à zéro quand il se déplace. */
   toursInfecte?: number;
+  /** Tour où il est entré sur une case infectée (infectionEpargneTourEntree, 20/12/2026) : pas de dégâts de la case à la fin de ce tour-là. */
+  entreInfecteeTour?: number;
   /** Attaques et déplacements gagnés ce tour par un effet (briques agir_de_nouveau et attaques_supplementaires), en plus des règles normales. */
   attaquesBonus?: number;
   deplacementsBonus?: number;
@@ -573,6 +575,14 @@ export interface OptionsRegles {
    * infectionCroissante) ; entrer sur la case coûte toujours 1 PV. Absent des parties d'avant : au début de son tour.
    */
   infectionFinDeTour?: boolean;
+  /**
+   * Pas de double peine le tour où l'on entre (demande de Julian du 20/12/2026 : « les dégâts d'infection s'appliquent
+   * à la fin du tour, sauf le premier tour, sinon la case inflige directement 3 PV dès le tour un à un pion ») : un pion
+   * entré ce tour-ci sur une case infectée (déplacement, poussée, arrivée en jeu, piège Baril) n'en subit que le PV de
+   * l'entrée ; les dégâts de fin de tour (2, puis 3, 4…) commencent à la fin du tour suivant de son joueur où il y est
+   * encore. Absent des parties d'avant : 1 PV à l'entrée et 2 à la fin du même tour.
+   */
+  infectionEpargneTourEntree?: boolean;
   /**
    * Un seul effet par case (demande de Julian du 19/12/2026 : « toutes les altérations ou effets de case prennent le pas
    * et enlèvent le dernier effet de la case ») : une case infectée, fleurie, cendrée ou détruite perd l'effet qu'elle

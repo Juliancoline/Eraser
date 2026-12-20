@@ -529,6 +529,8 @@ function degatsCasesInfectees(e: Etat, j: IdJoueur): Evenement[] {
   for (const p of e.pions.filter((x) => x.proprietaire === j)) {
     if (p.pv <= 0) continue;
     if (!surCases(p, e.casesInfectees)) delete p.toursInfecte;
+    // Entré sur la case ce tour-ci (20/12/2026) : il a déjà perdu le PV de l'entrée, la case ne le blesse pas de nouveau.
+    else if (e.options.infectionEpargneTourEntree && p.entreInfecteeTour === e.tour) continue;
     else if (!p.types.includes('Corrompu') && !immunise(e, p, 'infection')) {
       // Infection croissante (16/12/2026) : 2 PV au premier tour passé sur la case, puis 3, 4, 5…
       const n = (p.toursInfecte ?? 0) + 1;

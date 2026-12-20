@@ -237,6 +237,29 @@ describe('Cases infectées : dégâts à la fin du tour (demande de Julian du 19
     expect(s.resultat?.vainqueur).toBe(1);
   });
 
+  it("le tour où il entre sur la case, il ne perd que le PV de l'entrée (demande de Julian du 20/12/2026)", () => {
+    const e = positionVide('combat');
+    const p = poser(e, TEMOIN, 0, 2, 2);
+    fixerStats(e, p, { pv: 10 });
+    e.casesInfectees = [{ x: 2, y: 3 }];
+    let s = jouer(e, { type: 'deplacer', joueur: 0, pion: p.uid, vers: { x: 2, y: 3 } });
+    expect(pion(s, p.uid)!.pv).toBe(9);
+    s = finirLeTour(s); // fin du tour où il est entré : rien de plus
+    expect(pion(s, p.uid)!.pv).toBe(9);
+    s = jusquAuTourDe(s, 0);
+    s = finirLeTour(s); // il y est resté un tour : 2 PV
+    expect(pion(s, p.uid)!.pv).toBe(7);
+  });
+
+  it("une partie d'avant (sans l'option du 20/12/2026) garde 1 PV à l'entrée et 2 à la fin du même tour", () => {
+    const e = positionVide('combat', { infectionEpargneTourEntree: false });
+    const p = poser(e, TEMOIN, 0, 2, 2);
+    fixerStats(e, p, { pv: 10 });
+    e.casesInfectees = [{ x: 2, y: 3 }];
+    const s = finirLeTour(jouer(e, { type: 'deplacer', joueur: 0, pion: p.uid, vers: { x: 2, y: 3 } }));
+    expect(pion(s, p.uid)!.pv).toBe(7);
+  });
+
   it("une partie d'avant (sans l'option) garde les dégâts au début du tour", () => {
     const { e, p } = pionInfecte({ infectionFinDeTour: false });
     let s = finirLeTour(e);

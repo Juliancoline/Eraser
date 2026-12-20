@@ -81,6 +81,8 @@ export const REGLES_PAR_DEFAUT: OptionsRegles = {
   infectionCasesLibres: true,
   // Demandes de Julian du 19/12/2026 (voir types.ts).
   infectionFinDeTour: true,
+  // Demande de Julian du 20/12/2026 (voir types.ts).
+  infectionEpargneTourEntree: true,
   effetCaseUnique: true,
 };
 
