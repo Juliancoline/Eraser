@@ -308,6 +308,8 @@ Ajoutés avec le troisième report de l'atelier du 19/12/2026 et les règles des
 - `avancer` prend `attaquer_bloque: true` (Rotas Qhat, second report du 20/12/2026) : arrêté par un pion ou un Empereur adverse sur la case où il allait, le pion l'attaque (`resoudreAttaque` : ses dégâts, Riposte, Explosif) ; cette attaque ne compte pas parmi les siennes du tour.
 - Mot-clé `Conquérant` (troisième report du 20/12/2026) : `conquerir` de `partie.ts`, après l'attaque d'un pion qui l'a ; si la cible (un pion, pas un Empereur) est à 0 PV, l'attaquant prend sa case si elle tient toutes ses cases libres, et y entre (`entrerCases`), sans compter dans les déplacements du tour.
 - Option `malInvocationEffets` : `infliger` de `combat.ts` annule (« Mal de l'invocation ») les dégâts de raison `effet` dont la source est un pion arrivé ce tour (`empereurEpargne`) ou un bâtiment arrivé ce tour (`Batiment.arriveTour`), contre un Empereur resté dans sa moitié.
+- Déclencheur `allie_gagne_pv` (Colette du bois, quatrième report du 20/12/2026) : un pion ou un Empereur allié gagne des PV par une brique `modifier_stats` (ou `multiplier_stats`) dont les PV montent, permanente ou temporaire ; un soin n'en est pas un (il passe par `allie_soigne`). Lancé par `signalerRenfort` d'`effets.ts`, comme `allie_renforce`, avec le pion qui gagne les PV comme objet de l'événement ; le gain qu'un pion reçoit par ce déclencheur ne le relance pas.
+- `allie_soigne` vaut aussi pour les Empereurs (Tehual, Colette du bois). Condition `autre_allie: true` : l'objet de l'événement n'est pas le pion qui porte la capacité (Colette ne compte ni ses propres soins ni ses propres gains), Empereurs compris (`conditionRemplie` d'`effets.ts`).
 
 ## Cartes Récompense et quêtes
 

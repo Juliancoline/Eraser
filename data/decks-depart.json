@@ -775,8 +775,8 @@
       "divinite": "khim_tay",
       "empereur": "empereur-khim-tay",
       "archetype": "Cimetière et Tombes · milieu de partie",
-      "description": "Le cimetière comme seconde main : les Fossoyeurs le remplissent, Saa Vie en ressuscite les pions, et les jetons Tombe (Pâturage éternel, Bourreau, Soldat des cendres, Funérailles) en rappellent un sur leur case ; la Crypte de la Cité Éternelle donne +2 ATK, +2 PV et +1 déplacement à chaque pion ressuscité. Un Spectre du Väal ressuscité revient avec +5 ATK et +5 PV ; un pion ressuscité est exilé à sa mort. Khim Tay a Voyance, et +5 ATK et +5 déplacement quand votre deck est vide.",
-      "plan": "Poser Pâturage éternel, la Cité des exilés et le Marché ambulant (des PO), puis Belleville, qui va chercher les bâtiments ; remplir le cimetière (Fossoyeurs, Cité des exilés) et y jeter les Spectres du Väal ; avant une attaque adverse, Terres des nuits Éternelles couvre vos 5 premières rangées d'un Ciel cendré jusqu'à votre prochain tour : l'adversaire ne voit plus vos pions ni vos Empereurs et ne peut plus les viser par un sort ou un actif ; semer des jetons Tombe (des pions bâtiments, sur vos premières rangées), qui ressuscitent un pion Khim Tay aléatoire du cimetière au début de votre tour : un Spectre devient un 6/6 volant, un 8/8 avec la Crypte ; tenir la ligne avec Amon Akar, Sirius Brimstone et les Voiles noires, derrière lesquelles les Bourreaux et Tueurs à gages tirent avec +2 dégâts ; Saa Vie coûte presque rien quand le cimetière est plein ; Aärakis, un 5/5 volant, Enragé et au Bouclier, va chercher un Empereur dès son arrivée ; deck vide, Khim Tay part lui-même à l'attaque.",
+      "description": "Le cimetière comme seconde main : les Fossoyeurs le remplissent, Saa Vie en ressuscite les pions, et les jetons Tombe (Pâturage éternel, Bourreau, Soldat des cendres, Funérailles) en rappellent un sur leur case ; la Cité Éternelle donne +2 ATK, +2 PV et +1 déplacement à chaque pion ressuscité. Un Spectre du Väal ressuscité revient avec +5 ATK et +5 PV ; un pion ressuscité est exilé à sa mort. Les Protecteurs du Val'Naär gagnent +1 ATK par jeton Tombe en jeu. Khim Tay a Voyance, et +5 ATK et +5 déplacement quand votre deck est vide.",
+      "plan": "Poser Pâturage éternel, la Cité des exilés, le Marché ambulant et les Casernes (des PO, et des jetons Guerrier), puis Belleville, qui va chercher les bâtiments ; remplir le cimetière (Fossoyeurs, Cité des exilés) et y jeter le Spectre du Väal ; avant une attaque adverse, Terres des nuits Éternelles couvre vos 5 premières rangées d'un Ciel cendré jusqu'à votre prochain tour : l'adversaire ne voit plus vos pions ni vos Empereurs et ne peut plus les viser par un sort ou un actif ; semer des jetons Tombe (des pions bâtiments, sur vos premières rangées), qui ressuscitent un pion Khim Tay aléatoire du cimetière au début de votre tour : un Spectre devient un 6/6 volant, un 8/8 avec la Crypte ; tenir la ligne avec Amon Akar, Sirius Brimstone et les Voiles noires, derrière lesquelles les Bourreaux, les Percepteurs de l'empire et les Protecteurs du Val'Naär tirent avec +2 dégâts ; Saa Vie coûte presque rien quand le cimetière est plein ; Aärakis, un 5/5 volant, Enragé et au Bouclier, va chercher un Empereur dès son arrivée ; deck vide, Khim Tay part lui-même à l'attaque.",
       "cartes": [
         {
           "id": "khim-tay-ossuaire",
@@ -788,10 +788,6 @@
         },
         {
           "id": "khim-tay-bibliotheque-interdite",
-          "n": 1
-        },
-        {
-          "id": "khim-tay-observatoire-de-khim-tay",
           "n": 1
         },
         {
@@ -808,7 +804,7 @@
         },
         {
           "id": "khim-tay-archer",
-          "n": 2
+          "n": 3
         },
         {
           "id": "khim-tay-guerrier",
@@ -820,10 +816,6 @@
         },
         {
           "id": "khim-tay-exhumation",
-          "n": 2
-        },
-        {
-          "id": "khim-tay-presage",
           "n": 2
         },
         {
@@ -860,7 +852,7 @@
         },
         {
           "id": "khim-tay-spectre-du-vaal",
-          "n": 3
+          "n": 1
         },
         {
           "id": "khim-tay-colosse-de-l-oracle",
@@ -869,6 +861,14 @@
         {
           "id": "khim-tay-aarakis-le-tueur-de-dieux",
           "n": 1
+        },
+        {
+          "id": "khim-tay-soldat-reanime",
+          "n": 2
+        },
+        {
+          "id": "universelles-caserne",
+          "n": 2
         }
       ]
     },
@@ -879,8 +879,8 @@
       "divinite": "filitus",
       "empereur": "empereur-mazmur-la-paix-et-la-guerre",
       "archetype": "Forteresse et artillerie · contrôle",
-      "description": "Une forteresse de bâtiments solides (Forteresse, Remparts de la cité) derrière laquelle tirent les engins de siège : Canons de guerre, Canons (Explosif), Catapultes, Trébuchets, Canons supérieurs et Béliers. Hodora et L'Humanité avancent la zone de déploiement, Butin de guerre joue gratuitement la carte qu'il pioche. Filitus et Renanda, avec Mazmur pour les faveurs.",
-      "plan": "Poser beaucoup de bâtiments : les Remparts de la cité (+1 ATK aux engins de siège de leur colonne), la Caserne, la Mer des naufragés et le Bateau pirate, puis la Forteresse qui les rend Blindés ; abriter les tireurs derrière les Remparts et les Portes vertes ; détruire les bâtiments adverses avec les Trébuchets (+4 dégâts contre eux), le Bélier et Dynamite ; Hodora (3e rangée pour vos pions) et L'Humanité rapprochent les canons, Ödos pousse l'adversaire, Butin de guerre pose gratuitement un engin de plus.",
+      "description": "Une forteresse de bâtiments solides (Forteresse, Remparts de la cité) derrière laquelle tirent les engins de siège : Canons de guerre, Canons (Explosif), Catapultes, le Trébuchet, Canons supérieurs et Béliers. Hodora et L'Humanité avancent la zone de déploiement. Filitus et Renanda, avec Mazmur pour les faveurs.",
+      "plan": "Poser beaucoup de bâtiments : les Remparts de la cité (+1 ATK aux engins de siège de leur colonne), les Casernes, la Mer des naufragés et le Bateau pirate, puis la Forteresse qui les rend Blindés ; abriter les tireurs derrière les Remparts et les Portes vertes ; détruire les bâtiments adverses avec le Trébuchet (+4 dégâts contre eux), le Bélier et Dynamite ; Hodora (3e rangée pour vos pions) et L'Humanité rapprochent les canons, Ödos pousse l'adversaire.",
       "cartes": [
         {
           "id": "filitus-remparts-de-la-cite",
@@ -888,7 +888,7 @@
         },
         {
           "id": "universelles-caserne",
-          "n": 2
+          "n": 3
         },
         {
           "id": "renanda-treuil-du-port",
@@ -944,7 +944,7 @@
         },
         {
           "id": "filitus-trebuchet",
-          "n": 2
+          "n": 1
         },
         {
           "id": "universelles-belier-de-siege",
@@ -968,11 +968,7 @@
         },
         {
           "id": "universelles-canon",
-          "n": 2
-        },
-        {
-          "id": "universelles-butin-de-guerre",
-          "n": 1
+          "n": 3
         }
       ]
     },
@@ -984,7 +980,7 @@
       "empereur": "empereur-rakrygma-le-pouvoir-et-l-impuissance",
       "archetype": "Nash Mur et assassins · combo",
       "description": "Des Nash Mur, créatures de l'Océan Nash, qu'on gonfle d'un coup : Rakrygma leur donne +1 ATK et +1 PV (et aux Humains : Moine Maïk, Leopold, Meerymah), l'Océan Nash et Qhaaris - L'harmonie leur donnent de l'ATK pour toute la partie. Les Assassins Nash (Enragés) se posent à côté de vos pions, les Danseuses de l'écume frappent et repartent (Hâte), les Sirènes de Nash retiennent leurs cibles, les Ailerons du Léviathan explosent au bon moment, et la Baie des confédérés rejoue les actifs.",
-      "plan": "Poser l'Océan Nash et Poi ; garder les Nash Mur hors de portée tant qu'ils sont petits, en semant des Bombes (Champ de mines) et en repoussant l'adversaire (Jet de vapeur) ; avancer les Méduses et les Moines Maïk, puis poser les Assassins Nash à côté d'eux, au contact des pions adverses ; gonfler tous les Nash Mur d'un coup (Océan Nash, Qhaaris, Baie des confédérés), puis les lancer sur un Empereur en un seul tour, Danseuses et Zam Man en tête, Harnais volant pour en faire passer un par-dessus la mêlée ; Tenue Maïk fait d'un pion un Moine qui vole et frappe puis repart (Hâte), Abordage lance tous vos pions d'un coup (+3 déplacement).",
+      "plan": "Poser l'Océan Nash et Poi ; garder les Nash Mur hors de portée tant qu'ils sont petits, en semant des Bombes (Poi, et les Sans Honneur à leur mort) et en repoussant l'adversaire (Jet de vapeur) ; avancer les Méduses et les Moines Maïk, puis poser les Assassins Nash à côté d'eux, au contact des pions adverses ; gonfler tous les Nash Mur d'un coup (Océan Nash, Qhaaris, Baie des confédérés), puis les lancer sur un Empereur en un seul tour, Danseuses et Zam Man en tête, Harnais volant pour en faire passer un par-dessus la mêlée ; Tenue Maïk fait d'un pion un Moine qui vole et frappe puis repart (Hâte).",
       "cartes": [
         {
           "id": "renanda-baie-des-epices",
@@ -1059,14 +1055,6 @@
           "n": 1
         },
         {
-          "id": "renanda-champ-de-mines",
-          "n": 1
-        },
-        {
-          "id": "renanda-abordage-2",
-          "n": 1
-        },
-        {
           "id": "hera-traqueur-de-la-meute",
           "n": 2
         },
@@ -1076,6 +1064,10 @@
         },
         {
           "id": "renanda-baril-de-peste",
+          "n": 2
+        },
+        {
+          "id": "renanda-guerrier",
           "n": 2
         }
       ]
@@ -1087,8 +1079,8 @@
       "divinite": "hera",
       "empereur": "empereur-l-inconnue",
       "archetype": "Sacrifices et renaissance · milieu de partie",
-      "description": "Héra et Filitus : des pions qu'on sacrifie sans regret, parce que tout revient. Recousue retourne en main à sa mort, la Dryade laisse un Arbre, les Zal'Dry corrompus infectent leur case ; les Nouveaux Huvry'Or grandissent à chaque mort alliée, la Tribut interdite à chaque sacrifice, et Destruction avance en dévorant ses alliés. Les sacrifices piochent (Fosse aux cadavres), soignent (SangRoyal), renforcent (Rituel interdit : +2 ATK et +2 PV) ou frappent (Offrande sanglante). L'inconnue, à 10 PV, donne 1 faveur au choix par tour.",
-      "plan": "Poser Framansia et SangRoyal (faveurs Héra et Filitus), les Fosses aux cadavres, Staria et les Marchés ambulants ; déployer beaucoup de petits pions (Dryades, Zal'Dry corrompus, Nouveaux Huvry'Or, Sacs de chair) et les échanger contre des cartes, des soins ou des dégâts quand ils sont blessés ; Bénédiction Zal'Dry fait frapper deux fois un Zal'Dry corrompu, qui repart ensuite (Hâte) ; garder Grâce - la Sacrifiée collée à un de vos Empereurs ; faire grandir la Tribut interdite et les Huvry'Or, puis Zajaex'us (il sacrifie le Faux-Empereur : 12/12) et Destruction ; Ahvaïn et L'épée Vie pour la fin de partie.",
+      "description": "Héra et Filitus : des pions qu'on sacrifie sans regret, parce que tout revient. Recousue retourne en main à sa mort, le Soldat des forêts laisse un Arbre, les Zal'Dry corrompus infectent leur case ; le Nouveau Huvry'Or grandit à chaque mort alliée, la Tribut interdite à chaque sacrifice, et Destruction avance en dévorant ses alliés ; Ymrid devient un 17/17 s'il atteint la dernière rangée, et Rayta, Rapide et volante, va le chercher. Les sacrifices piochent (Fosse aux cadavres), soignent (SangRoyal), renforcent (Rituel interdit : +2 ATK et +2 PV) ou frappent (Offrande sanglante). L'inconnue, à 10 PV, donne 1 faveur au choix par tour.",
+      "plan": "Poser Framansia et SangRoyal (faveurs Héra et Filitus), les Fosses aux cadavres, Staria et les Marchés ambulants ; déployer beaucoup de petits pions (Soldats des forêts, Zal'Dry corrompus, Nouveau Huvry'Or, Sacs de chair) et les échanger contre des cartes, des soins ou des dégâts quand ils sont blessés ; Bénédiction Zal'Dry fait frapper deux fois un Zal'Dry corrompu, qui repart ensuite (Hâte) ; garder Grâce - la Sacrifiée collée à un de vos Empereurs ; faire grandir la Tribut interdite et le Nouveau Huvry'Or, pousser Ymrid jusqu'à la dernière rangée, puis Zajaex'us (il sacrifie le Faux-Empereur : 12/12) et Destruction ; Ahvaïn et L'épée Vie pour la fin de partie.",
       "cartes": [
         {
           "id": "hera-hospice-des-lepreux",
@@ -1120,7 +1112,7 @@
         },
         {
           "id": "filitus-medecin-de-peste",
-          "n": 3
+          "n": 1
         },
         {
           "id": "hera-revenant",
@@ -1180,6 +1172,14 @@
         },
         {
           "id": "filitus-couronne-d-airain",
+          "n": 1
+        },
+        {
+          "id": "renanda-scaphandrier",
+          "n": 1
+        },
+        {
+          "id": "hera-la-bete-de-la-lande",
           "n": 1
         }
       ]
@@ -1665,6 +1665,486 @@
         {
           "id": "renanda-horloge-du-monde",
           "n": 1
+        }
+      ]
+    },
+    {
+      "id": "reference-compagnie-franche",
+      "nom": "La Compagnie franche",
+      "depart": false,
+      "divinite": "filitus",
+      "empereur": "empereur-rakrygma-le-pouvoir-et-l-impuissance",
+      "archetype": "Humains universels · agressif",
+      "description": "Une troupe de mercenaires payée en Pièces d'Or : Guerriers, Chevaliers, Archers et Mages à 1 PO, que Rakrygma et les Porte étendard rendent bien plus solides, appuyés par des Moines, des Catapultes et des Assassins royaux.",
+      "plan": "Poser les Chemins de la victoire, les Casernes et les Ports des bandits, déployer chaque tour plusieurs Humains à 1 PO, puis les Porte étendard et le Meneur de troupe ; les Assassins royaux et les Catapultes finissent les Empereurs adverses.",
+      "cartes": [
+        {
+          "id": "universelles-caserne",
+          "n": 3
+        },
+        {
+          "id": "universelles-chemin-de-la-victoire",
+          "n": 3
+        },
+        {
+          "id": "renanda-chaudiere-centrale",
+          "n": 2
+        },
+        {
+          "id": "universelles-mercenaire",
+          "n": 3
+        },
+        {
+          "id": "universelles-canon",
+          "n": 3
+        },
+        {
+          "id": "filitus-guerrier",
+          "n": 2
+        },
+        {
+          "id": "universelles-archer",
+          "n": 3
+        },
+        {
+          "id": "universelles-mage",
+          "n": 3
+        },
+        {
+          "id": "universelles-porte-etendard",
+          "n": 2
+        },
+        {
+          "id": "universelles-meneur-de-troupe",
+          "n": 1
+        },
+        {
+          "id": "universelles-fleche-des-hommes",
+          "n": 2
+        },
+        {
+          "id": "universelles-assassin",
+          "n": 2
+        },
+        {
+          "id": "universelles-assassin-royal",
+          "n": 2
+        },
+        {
+          "id": "universelles-moine-2",
+          "n": 3
+        },
+        {
+          "id": "universelles-catapulte",
+          "n": 2
+        },
+        {
+          "id": "universelles-le-connetable",
+          "n": 1
+        },
+        {
+          "id": "universelles-tribut-des-quatre-royaumes",
+          "n": 1
+        },
+        {
+          "id": "filitus-benediction",
+          "n": 1
+        },
+        {
+          "id": "universelles-avant-poste",
+          "n": 1
+        }
+      ]
+    },
+    {
+      "id": "reference-conclave-des-voiles",
+      "nom": "Le Conclave des voiles",
+      "depart": false,
+      "divinite": "khim_tay",
+      "empereur": "empereur-khim-tay",
+      "archetype": "Contrôle de Khim Tay · contrôle",
+      "description": "Les mages de l'Empire défont ce que l'adversaire construit : Privation, Révélation, Démolition et Mort, des Oracles et Umis Grise pour trouver la bonne réponse, Aktiss, Amrar'Ga et Zarenror'Rith pour frapper.",
+      "plan": "Poser les Bibliothèques et les Mers des sirènes, garder la ligne avec les Soldats des cendres et les Archers du Val'Helm, répondre à chaque menace par un sort, puis lancer les épiques quand l'adversaire n'a plus rien.",
+      "cartes": [
+        {
+          "id": "khim-tay-bibliotheque-interdite",
+          "n": 3
+        },
+        {
+          "id": "renanda-batterie-cotiere",
+          "n": 2
+        },
+        {
+          "id": "renanda-phare-des-naufrageurs",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-archives-de-naa-dry",
+          "n": 1
+        },
+        {
+          "id": "khim-tay-trone-de-khim-tay",
+          "n": 1
+        },
+        {
+          "id": "universelles-marche-aux-armes",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-guerrier",
+          "n": 3
+        },
+        {
+          "id": "khim-tay-archer",
+          "n": 3
+        },
+        {
+          "id": "khim-tay-oracle-de-l-empire",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-soldat-reanime",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-tisseuse-de-toile",
+          "n": 2
+        },
+        {
+          "id": "renanda-contrebandiere",
+          "n": 1
+        },
+        {
+          "id": "khim-tay-tour",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-calamite",
+          "n": 1
+        },
+        {
+          "id": "khim-tay-colosse-de-l-oracle",
+          "n": 1
+        },
+        {
+          "id": "khim-tay-servitrice-de-khim-tay",
+          "n": 1
+        },
+        {
+          "id": "khim-tay-vigie-de-l-empire",
+          "n": 1
+        },
+        {
+          "id": "khim-tay-zarenror-rith",
+          "n": 1
+        },
+        {
+          "id": "hera-amalgame-des-damnes",
+          "n": 1
+        },
+        {
+          "id": "khim-tay-chevalier-des-ombres",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-chroniqueur",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-silence",
+          "n": 1
+        },
+        {
+          "id": "khim-tay-resurrection-noire",
+          "n": 1
+        },
+        {
+          "id": "khim-tay-grand-tribut",
+          "n": 2
+        }
+      ]
+    },
+    {
+      "id": "reference-jardins-de-slaviri",
+      "nom": "Les Jardins de Slaviri",
+      "depart": false,
+      "divinite": "filitus",
+      "empereur": "empereur-khim-tay",
+      "archetype": "Murs et soins · contrôle",
+      "description": "Filitus et Khim Tay ensemble : les Wryäd, immobiles et Magnétiques, tiennent le centre, Mer des Hommes renforce chaque pion, Erik fait payer l'adversaire, les Sorcières Yül grandissent derrière les murs.",
+      "plan": "Poser Slaviri, Mer des Hommes, Temples et Arfia, fermer le milieu avec les Wryäd, tirer avec les Archers et les Sorcières Yül, Trêve contre les decks de sorts, puis Iflöris, Calamité et les Ionde pour finir.",
+      "cartes": [
+        {
+          "id": "khim-tay-sanctuaire-des-voiles",
+          "n": 2
+        },
+        {
+          "id": "filitus-archives-du-cloitre",
+          "n": 2
+        },
+        {
+          "id": "filitus-puits-benit",
+          "n": 2
+        },
+        {
+          "id": "filitus-hospice-de-filitus",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-geolier",
+          "n": 3
+        },
+        {
+          "id": "filitus-sorciere-du-dieu-sans-nom",
+          "n": 3
+        },
+        {
+          "id": "filitus-percepteur-de-la-dime",
+          "n": 2
+        },
+        {
+          "id": "filitus-ifloris-reine-des-fleurs",
+          "n": 1
+        },
+        {
+          "id": "filitus-frere-soigneur",
+          "n": 2
+        },
+        {
+          "id": "filitus-guerrier",
+          "n": 3
+        },
+        {
+          "id": "khim-tay-archer",
+          "n": 3
+        },
+        {
+          "id": "khim-tay-guerrier",
+          "n": 3
+        },
+        {
+          "id": "filitus-golem-de-pierre-2",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-chevalier-des-ombres",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-calamite",
+          "n": 1
+        },
+        {
+          "id": "filitus-moisson",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-tour",
+          "n": 2
+        },
+        {
+          "id": "filitus-reconstruction",
+          "n": 1
+        },
+        {
+          "id": "khim-tay-grand-tribut",
+          "n": 2
+        }
+      ]
+    },
+    {
+      "id": "reference-sabbat-de-sang",
+      "nom": "Le Sabbat de sang",
+      "depart": false,
+      "divinite": "hera",
+      "empereur": "empereur-hera",
+      "archetype": "Sang et sacrifices · agressif",
+      "description": "Héra et Renanda : les Vampires des Béants frappent deux fois, les Fidèles d'Héra font exploser la mêlée, la Cité de Sang et les Tours rouges tiennent les colonnes ; Sang, Usurpation et Grande peste renversent une partie.",
+      "plan": "Poser les Autels et le Silence, blesser son Empereur pour piocher et poser les Sangsues gratuitement, envoyer les Vampires et les Zal'Dry, puis Marionnettes de chair pour tout jeter vers l'Empereur adverse.",
+      "cartes": [
+        {
+          "id": "hera-gibet-des-rois",
+          "n": 1
+        },
+        {
+          "id": "renanda-cale-des-pestiferes",
+          "n": 2
+        },
+        {
+          "id": "renanda-batterie-cotiere",
+          "n": 2
+        },
+        {
+          "id": "hera-autel-du-sacrifice",
+          "n": 3
+        },
+        {
+          "id": "hera-pluie-de-sang",
+          "n": 2
+        },
+        {
+          "id": "khim-tay-temple-de-khim-tay",
+          "n": 2
+        },
+        {
+          "id": "hera-vampire-des-beants",
+          "n": 3
+        },
+        {
+          "id": "hera-archer",
+          "n": 2
+        },
+        {
+          "id": "hera-tour",
+          "n": 2
+        },
+        {
+          "id": "hera-mur",
+          "n": 1
+        },
+        {
+          "id": "hera-sangsue-geante",
+          "n": 3
+        },
+        {
+          "id": "hera-guerrier",
+          "n": 3
+        },
+        {
+          "id": "hera-flagellant",
+          "n": 1
+        },
+        {
+          "id": "hera-chevalier",
+          "n": 3
+        },
+        {
+          "id": "hera-pacte-de-sang",
+          "n": 1
+        },
+        {
+          "id": "hera-usurpation",
+          "n": 1
+        },
+        {
+          "id": "hera-resurrection-impie",
+          "n": 1
+        },
+        {
+          "id": "hera-marionnettes-de-chair",
+          "n": 2
+        },
+        {
+          "id": "hera-edit-d-hera",
+          "n": 1
+        },
+        {
+          "id": "hera-saignee",
+          "n": 2
+        },
+        {
+          "id": "hera-baiser-d-hera",
+          "n": 2
+        }
+      ]
+    },
+    {
+      "id": "reference-naufrageurs",
+      "nom": "Les Naufrageurs",
+      "depart": false,
+      "divinite": "renanda",
+      "empereur": "empereur-renanda-reine-des-profondeurs",
+      "archetype": "Bombes et Désespoir · milieu de partie",
+      "description": "Renanda sème des bombes partout : Poi, Errol, Sans Honneur et Bombe en posent, l'Homme de science pioche à chaque piège, les Tours à vapeur et Le Sinathesïa repoussent l'adversaire dessus, et Désespoir vide le plateau.",
+      "plan": "Poser Poi, Bateaux pirates et Mers des naufragés, couvrir le milieu de bombes, repousser et attirer les pions adverses dessus, puis jouer Désespoir quand l'adversaire a plus de pions que vous.",
+      "cartes": [
+        {
+          "id": "renanda-arsenal-du-port",
+          "n": 3
+        },
+        {
+          "id": "renanda-batterie-cotiere",
+          "n": 2
+        },
+        {
+          "id": "renanda-treuil-du-port",
+          "n": 2
+        },
+        {
+          "id": "renanda-port-franc",
+          "n": 2
+        },
+        {
+          "id": "renanda-docks-avances",
+          "n": 1
+        },
+        {
+          "id": "renanda-guerrier",
+          "n": 3
+        },
+        {
+          "id": "renanda-chevalier",
+          "n": 3
+        },
+        {
+          "id": "renanda-archer",
+          "n": 3
+        },
+        {
+          "id": "renanda-ferrailleur",
+          "n": 2
+        },
+        {
+          "id": "renanda-prototype-n-14",
+          "n": 2
+        },
+        {
+          "id": "renanda-errol-capitaine-du-leviathan",
+          "n": 1
+        },
+        {
+          "id": "renanda-saboteuse",
+          "n": 2
+        },
+        {
+          "id": "renanda-homme-de-science",
+          "n": 2
+        },
+        {
+          "id": "renanda-vizius-dieu-serpent",
+          "n": 1
+        },
+        {
+          "id": "renanda-tour-a-vapeur",
+          "n": 3
+        },
+        {
+          "id": "renanda-bombe",
+          "n": 1
+        },
+        {
+          "id": "renanda-telepherique",
+          "n": 1
+        },
+        {
+          "id": "renanda-chaine-d-ancre",
+          "n": 1
+        },
+        {
+          "id": "renanda-dereglement",
+          "n": 1
+        },
+        {
+          "id": "renanda-bordee",
+          "n": 1
+        },
+        {
+          "id": "renanda-rail",
+          "n": 1
+        },
+        {
+          "id": "renanda-poudre-noire",
+          "n": 2
         }
       ]
     }

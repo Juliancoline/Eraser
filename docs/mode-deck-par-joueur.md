@@ -34,6 +34,79 @@ Interface (13/12/2026) : chaque joueur choisit son deck dans le salon (ou les de
 5. Deck vide : fatigue, les Empereurs perdent 1 PV au début du tour.
 6. Le nouveau sens des Prières et de Scan convient. (Les Prières ont ensuite été retirées, le 12/12/2026 au soir.)
 
+## Decks de départ et decks de référence (20/12/2026)
+
+Demande de Julian : « Arrêtons de les appeler des decks de départ. Ces decks n'ont pas vocation à être destinés au nouveau joueur mais seulement à tester l'équilibrage. Laisse seulement cinq deck de départ (khim tay araignée, Hera infection, Filitus erasias, Renanda mouvement piege, Filitus humain, Khim Tay/hera zal'dry). Tous les autres ne seront plus disponible gratuitement […] ce seront des deck de référence. Ces deck de référence ne seront pas limiter par un nombre fixe de rare ou épique. Tu peux tous les retravailler pour les améliorer et tente d'inclure le maximum de carte. […] Essaie toujours de faire les decks les plus forts possible. »
+
+- Decks de départ (offerts à la création du compte, `"depart": true`) : les six de la liste de Julian (il en annonce cinq et en nomme six ; les six sont gardés) : La Toile de Khim Tay, La Peste rouge, L'Aube d'Eraserias, Les Pirates de la Baie, La Garde des Hommes, L'Essaim de la nuit. Leurs listes ne changent pas (règle du 16/12/2026 : un deck de départ ne perd pas de carte pour la méta).
+- Decks de référence (16) : pas offerts, jouables par l'Ordinateur, copiables par un joueur qui a les cartes. 40 cartes et les limites d'exemplaires (3 / 2 / 1), sans parité des raretés. Les huit autres anciens decks de départ, les trois anciens decks libres (`data/decks-libres.json` est retiré) et cinq decks nouveaux.
+
+### Mesures
+
+Petites séries contre des adversaires fixes (les six decks de départ, La Légion dorée, La Nuée écarlate et L'Arsenal, plus le miroir), 4 parties par affiche (36 parties décidées par deck, environ ± 16 points), styles de l'IA selon l'archétype, parties jusqu'au bout. Les chiffres comparent des versions entre elles ; le grand tournoi viendra au signal de Julian.
+
+| Deck | Première version | Version retenue |
+| --- | --- | --- |
+| La Compagnie franche | 25 % (44 % contre tous les decks) | 58 % |
+| Le Conclave des voiles | 39 % | 50 % |
+| Les Jardins de Slaviri | 25 % (Empereur Filitus : les cartes à faveur Khim Tay ne se jouaient pas) | 81 % (Empereur Khim Tay) |
+| Le Sabbat de sang | 28 % (aucune faveur Renanda : Vampires, Silence et Marionnettes injouables) | 53 % |
+| Les Naufrageurs | 66 % contre tous les decks | 81 % puis 75 % |
+
+Les cinq premières versions avaient des cartes mortes, faute de la faveur qu'elles demandent : chaque deck nouveau a maintenant un bâtiment à 1 PO qui produit chacune des faveurs qu'il dépense (Bateau pirate pour le Conclave et le Sabbat), ou un Empereur de la bonne divinité.
+
+### Les cinq decks nouveaux
+
+**La Compagnie franche** (`reference-compagnie-franche`, Humains universels · agressif ; Empereur Rakrygma - le Pouvoir et l'Impuissance). Une troupe de mercenaires payée en Pièces d'Or : Guerriers, Chevaliers, Archers et Mages à 1 PO, que Rakrygma et les Porte étendard rendent bien plus solides, appuyés par des Moines, des Catapultes et des Assassins royaux.
+
+Plan : Poser les Chemins de la victoire, les Casernes et les Ports des bandits, déployer chaque tour plusieurs Humains à 1 PO, puis les Porte étendard et le Meneur de troupe ; les Assassins royaux et les Catapultes finissent les Empereurs adverses.
+
+Pions : 3 Guerrier, 3 Canon, 2 Soldat Haut-Homme, 3 Archer, 3 Mage, 2 Porte étendard, 1 Meneur de troupe, 2 Flèche des Hommes, 2 Assassin, 2 Assassin royal, 3 Moine, 2 Catapulte, 1 Père Saltim, 1 Avant-poste. Sorts : 1 Soudoiement, 1 Bouclier. Bâtiments : 3 Caserne, 3 Chemin de la victoire, 2 Port des bandits.
+
+**Le Conclave des voiles** (`reference-conclave-des-voiles`, Contrôle de Khim Tay · contrôle ; Empereur Khim Tay - la Vie et la Mort). Les mages de l'Empire défont ce que l'adversaire construit : Privation, Révélation, Démolition et Mort, des Oracles et Umis Grise pour trouver la bonne réponse, Aktiss, Amrar'Ga et Zarenror'Rith pour frapper.
+
+Plan : Poser les Bibliothèques et les Mers des sirènes, garder la ligne avec les Soldats des cendres et les Archers du Val'Helm, répondre à chaque menace par un sort, puis lancer les épiques quand l'adversaire n'a plus rien.
+
+Pions : 3 Soldat des cendres, 3 Archer du Val'Helm, 2 Oracle de l'Empire, 2 Protecteur du Val'Naär, 2 Umis Grise, 1 Contrebandière, 2 Tour des corbeaux, 1 Calamité, 1 Sirius Brimstone, 1 Aktiss Sombr'Hol, 1 Amrar'Ga, 1 Zarenror'Rith, 1 Huacoàlt - Misère, 2 Amon Akar, 2 Percepteur de l'empire. Sorts : 1 Privation, 1 Démolition, 2 Mort. Bâtiments : 3 Bibliothèque interdite, 2 Bateau pirate, 2 Mer des sirènes, 1 Cité des corbeaux, 1 Les trois cœurs d'Animenor, 2 Marché ambulant.
+
+**Les Jardins de Slaviri** (`reference-jardins-de-slaviri`, Murs et soins · contrôle ; Empereur Khim Tay - la Vie et la Mort). Filitus et Khim Tay ensemble : les Wryäd, immobiles et Magnétiques, tiennent le centre, Mer des Hommes renforce chaque pion, Erik fait payer l'adversaire, les Sorcières Yül grandissent derrière les murs.
+
+Plan : Poser Slaviri, Mer des Hommes, Temples et Arfia, fermer le milieu avec les Wryäd, tirer avec les Archers et les Sorcières Yül, Trêve contre les decks de sorts, puis Iflöris, Calamité et les Ionde pour finir.
+
+Pions : 3 Wryäd, 3 Sorcière Yül, 2 Erik De Fontaine, 1 Iflöris - Reine des fleurs, 2 Ionde des jungles, 3 Soldat Haut-Homme, 3 Archer du Val'Helm, 3 Soldat des cendres, 2 Golem de pierre, 2 Amon Akar, 1 Calamité, 2 Tour des corbeaux. Sorts : 2 Trésor, 1 Reconstruction, 2 Mort. Bâtiments : 2 Slaviri, 2 Mer des Hommes, 2 Temple des Neuf, 2 Arfia.
+
+**Le Sabbat de sang** (`reference-sabbat-de-sang`, Sang et sacrifices · agressif ; Empereur Héra - la Jouissance et la Souffrance). Héra et Renanda : les Vampires des Béants frappent deux fois, les Fidèles d'Héra font exploser la mêlée, la Cité de Sang et les Tours rouges tiennent les colonnes ; Sang, Usurpation et Grande peste renversent une partie.
+
+Plan : Poser les Autels et le Silence, blesser son Empereur pour piocher et poser les Sangsues gratuitement, envoyer les Vampires et les Zal'Dry, puis Marionnettes de chair pour tout jeter vers l'Empereur adverse.
+
+Pions : 3 Vampire des Béants, 2 Fidèle d'Héra, 2 Tour rouge, 1 Mur de ronces, 3 Sangsue Géante, 3 Zal'Dry corrompu, 1 Amélia Rasdera, 3 Prêcheur de Za'lelelele. Sorts : 1 Sang, 1 Usurpation, 1 Clonage, 2 Marionnettes de chair, 1 L'ère d'Héra, 2 Saignée, 2 Baiser d'Héra. Bâtiments : 1 Cité de Sang, 2 Silence, 2 Bateau pirate, 3 Autel du sacrifice, 2 Pluie de Sang, 2 Antiquaire.
+
+**Les Naufrageurs** (`reference-naufrageurs`, Bombes et Désespoir · milieu de partie ; Empereur Renanda - Reine des Profondeurs). Renanda sème des bombes partout : Poi, Errol, Sans Honneur et Bombe en posent, l'Homme de science pioche à chaque piège, les Tours à vapeur et Le Sinathesïa repoussent l'adversaire dessus, et Désespoir vide le plateau.
+
+Plan : Poser Poi, Bateaux pirates et Mers des naufragés, couvrir le milieu de bombes, repousser et attirer les pions adverses dessus, puis jouer Désespoir quand l'adversaire a plus de pions que vous.
+
+Pions : 3 Sans Honneur, 3 Pirate de la Baie, 3 Arquebusier de la Baie, 2 Le Sinathesïa, 2 Echo des abysses, 1 Désespoir, 2 Errol, 2 Homme de science, 1 Vizius - Dieu Serpent, 3 Tour à vapeur. Sorts : 1 Bombe, 1 Téléphérique, 1 Chaîne d'ancre, 1 Explosif, 1 Longue vue, 1 Nouveau départ, 2 Arme à feu. Bâtiments : 3 Poi, 2 Bateau pirate, 2 Mer des naufragés, 2 Port des aventuriers, 1 Hodora.
+
+### Decks de référence retouchés
+
+Chaque retouche mesurée contre la version d'avant (mêmes adversaires, deux séries de 36 parties pour la version d'avant, une pour la nouvelle), gardée si elle fait au moins aussi bien ; un exemplaire des cartes qui ne sont dans aucun autre deck est gardé (Saa Vie, Trébuchet, Nouveau Huvry'Or) :
+
+- La Crypte éternelle (64 % → 72 %) : 2 Moissons (presque jamais jouées), la Muraille noire et 2 Spectres du Väal remplacés par 2 Protecteurs du Val'Naär (+1 ATK par jeton Tombe), 2 Casernes et un 3e Archer du Val'Helm.
+- La Batterie de la Baie (46 % → 50 %) : Butin de guerre (jamais joué par l'IA) et un Trébuchet remplacés par un 3e Canon et une 3e Caserne.
+- L'Atelier Desäng (52 % → 64 %) : Champ de mines et Abordage (jamais joués par l'IA) remplacés par 2 Sans Honneur.
+- Le Pacte de chair (33 % → 44 %) : 2 Nouveaux Huvry'Or remplacés par Ymrid - Premier Huvry'Or et Rayta - Alpha Iondes.
+- Essayées sans être retenues : La Couronne d'épines (Cité de Sang et Tour rouge à la place des Amélia : 61 % contre 52 %, dans le bruit de la mesure, et c'est un deck refait par Julian le matin même : à lui de choisir), Le Bosquet sacré (Iflöris et Ionde des jungles à la place de Marche de la forêt et de Grâce collective : 31 % contre 33 %, et Marche de la forêt n'est dans aucun autre deck), La Brume des contrebandiers (Umis Grise, Contrebandières, Mer des sirènes et Amon Akar à la place de Moisson, Loup Le Baud, Neona Raxh et Butin de guerre : 33 % contre 44 %), Les Yeux du Val'Helm (Amrar'Ga à la place de Vérité : 56 % contre 62 %).
+- La Légion dorée, La Nuée écarlate et L'Arsenal ne changent pas (déjà parmi les plus forts).
+
+### Cartes dans aucun deck
+
+27 cartes sur 285 (82 avant). Elles n'ont pas trouvé de place sans affaiblir un deck :
+
+- Coût de trois divinités, qui demanderait un deck à trois couleurs (avec L'inconnue, par exemple) : Prolifération, Souffle de vie, Colonisation, Éveil des pierres, Possession, Sarar, Éclipse, Grande marée, Polythéiste, Cœur de la forêt, et dans une moindre mesure Repli ordonné et Repêchage (Filitus et Renanda).
+- Jamais jouées par l'IA quand elles étaient dans un deck : Trêve, Révélation, Plan de la ville, Tour de passe-passe.
+- Essayées puis retirées, parce qu'elles affaiblissaient leur deck : Grande peste (elle tue aussi vos pions), Élixir de corruption, Voile des muettes, Chevalier, Colosse.
+- Sans deck à leur mesure : Le fléau - Maladie vivante (il faut beaucoup de cases infectées : La Peste rouge, deck de départ, ne change pas), Dresseur de bête (aucun deck de Bêtes), Marché, Prière ouverte, Prêcheur de la bonne parole, Eclaireur.
+
 ## Quatorze decks de départ (16 et 17/12/2026)
 
 Demande de Julian : « Réinitialise les decks de départ, tu en feras dix. Tu rajouteras comme convenu un peu plus de bâtiments, entre 8 et 15 en fonction du build. Respecte toujours la parité entre les raretés avec une marge d'erreur si tu veux. Tu peux les faire s'affronter pour me donner des résultats. Tu feras tous tes tests avec les règles de la béta. » Il a donné neuf thèmes, numérotés de 1 à 10 sans le n° 8 : le n° 8 (forteresse et artillerie, Filitus et Renanda) est un choix de Claude, qui reprend l'ancienne Batterie de la Baie.
