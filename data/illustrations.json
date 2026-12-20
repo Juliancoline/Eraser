@@ -1178,12 +1178,11 @@
     },
     "hera-rosariel-mere-des-goules": {
       "fichier": "hera-rosariel-mere-des-goules.webp",
-      "empreinte": "54f166560b",
-      "prompt": "d95d4473df",
+      "empreinte": "6e59da405e",
+      "prompt": "30231051ce",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T14:05:22.744Z",
-      "avis": "moche"
+      "le": "2026-12-20T14:51:43.002Z"
     },
     "hera-saignee": {
       "fichier": "hera-saignee.webp",
@@ -1261,12 +1260,11 @@
     },
     "hera-zajaex-us": {
       "fichier": "hera-zajaex-us.webp",
-      "empreinte": "2d8a86efe4",
-      "prompt": "bc26da4bc0",
+      "empreinte": "7cb23402ad",
+      "prompt": "9d4ff44f6f",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:22:12.225Z",
-      "avis": "moche"
+      "le": "2026-12-20T14:51:43.103Z"
     },
     "jeton-araignee": {
       "fichier": "jeton-araignee.webp",

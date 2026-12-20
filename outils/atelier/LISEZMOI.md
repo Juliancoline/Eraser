@@ -142,6 +142,12 @@ Relancer les moches (quand Julian le dit) :
 4. `npm run illustrations -- --avis moche` (`--essai` d'abord) : refait les moches dont le prompt a changé, et liste les autres. Pour un même prompt, le modèle rend presque la même image (constaté le 19/12/2026 sur 50 moches relancées telles quelles) : une moche ne vaut d'être refaite qu'une fois sa description réécrite (une retouche du style commun ne suffit pas). Une belle n'est jamais refaite sans `--forcer` ; une image marquée « garder » puis notée « moche » se refait comme les autres. Une image refaite perd son avis.
 5. Un style nommé peut remplacer le tirage de certaines cartes (19/12/2026) : `variations.styles` de `data/images-cartes.json` (par exemple `encre`, le style d'Œil de Khim Tay, rendu et lumière) et `variations.par_carte` (id de la carte → nom du style). Les champs que le style ne donne pas restent tirés de l'id. L'onglet « Images » ne les règle pas encore ; `appliquer.ts --images` les garde.
 
+## Archétypes
+
+Onglet « Archétypes » (20/12/2026, demande de Julian : « une partie dans l'atelier où je peux modifier directement les déplacements / portées des archétypes au lieu de les modifier à la main pour chaque carte ») : une plaque par archétype de `data/archetypes.json`, avec son représentant, son déplacement et sa portée (champ de notation, petite grille, lecture en clair), les pions qui suivent son gabarit, ceux dont la fiche change déjà le déplacement ou la portée, et ceux qui sont hors gabarit. Un gabarit changé et enregistré s'applique aussitôt, dans l'onglet « Cartes », à tous les pions, jetons et Empereurs de cet archétype qui suivaient l'ancien (marque « ✎ » après l'archétype sous la tuile) ; les pions hors gabarit gardent le leur, et une fiche qui change elle-même le déplacement ou la portée d'un pion prime. Un seul document, `archetypes`, de la collection `paquets` : `{ gabarits: { <archétype>: { deplacement, portee } }, note, modifie_le }` (seulement les archétypes qui changent).
+
+Report, avant celui des cartes : lire la collection `paquets` (`db_list`), puis `node --experimental-strip-types outils/atelier/appliquer.ts --archetypes paquets.json` (le document seul, ou la liste qui le contient). L'outil vérifie chaque notation (refuse tout si l'une est illisible), remplace le gabarit dans `data/archetypes.json`, le déplacement et la portée de chaque pion de `data/cartes/*.json` qui suivait l'ancien gabarit, liste ceux qui le prennent et les hors gabarit laissés tels quels, réécrit le CSV et note `paquets/archetypes` dans `reportees.json`. Le jeu lit les nouveaux gabarits partout (cartes, Équipements qui donnent le gabarit d'un archétype). Ensuite : les tests des cartes touchées (un test qui vérifie un déplacement ou une portée), `npm test`, `npm run atelier` et publier.
+
 ## Construire et publier
 
 ```bash
@@ -150,7 +156,7 @@ npm run atelier
 
 Construit `dist-atelier/` : `index.html`, `assets/`, et `cartes.json` (les cartes et les jetons de `data/cartes`, avec la largeur et les mots-clés lus dans `data/effets`, puis les cartes de `data/cartes/recompenses.json` s'il existe). On publie ces fichiers sur l'artefact existant (slug noté dans `docs/feuille-de-route.md`), en mode `replace` pour retirer les anciens `assets/`.
 
-La base de l'artefact déclare six collections, `modifs`, `quetes`, `decks`, `lexique`, `paquets` et `avis-illustrations` (depuis le 18/12/2026), toutes lisibles par qui voit la page et modifiables par Julian seul (`{"path":"modifs","read":"view","write":"admin"}`, de même pour les autres), plus la capacité `ui`. Avant de redéclarer les capacités, lire la déclaration en place et la reprendre en entier.
+La base de l'artefact déclare six collections (la collection `paquets` porte aussi les documents `en-ligne`, `style-images` et, depuis le 20/12/2026, `archetypes`), `modifs`, `quetes`, `decks`, `lexique`, `paquets` et `avis-illustrations` (depuis le 18/12/2026), toutes lisibles par qui voit la page et modifiables par Julian seul (`{"path":"modifs","read":"view","write":"admin"}`, de même pour les autres), plus la capacité `ui`. Avant de redéclarer les capacités, lire la déclaration en place et la reprendre en entier.
 
 ## Reporter les modifications dans le jeu (quand Julian le demande)
 

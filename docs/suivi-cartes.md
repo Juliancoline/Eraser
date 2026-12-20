@@ -167,7 +167,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Amélia Rasdera | `hera-flagellant` | Rare | Pion | 2 | oui | testée |
 | Assassin rouge | `hera-assassin-rouge` | Rare | Pion | 2 | oui | testée |
 | Baiser d'Héra | `hera-baiser-d-hera` | Rare | Sort | 2 | oui | testée |
-| Bel'Gu - Garde royale | `hera-augure-des-charognes` | Rare | Pion | 2 | oui | testée |
+| Bel'Gu - le Fidèle | `hera-augure-des-charognes` | Rare | Pion | 2 | oui | testée |
 | Bénédiction Zal'Dry | `khim-tay-effacement` | Rare | Sort | 2 | oui | testée |
 | Bête d'Hépo | `hera-molosse-pestilent` | Rare | Pion | 2 | oui | testée |
 | Cité Rouge | `hera-scriptorium-pestifere` | Rare | Bâtiment | 2 | oui | testée |

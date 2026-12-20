@@ -2,7 +2,7 @@
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ARCHETYPES, archetypeDe, archetypeDuType, ecartsArchetype } from '../src/moteur/archetypes.ts';
+import { ARCHETYPES, archetypeDe, archetypeDuType, ecartsArchetype, suitGabarit } from '../src/moteur/archetypes.ts';
 import { MODELES } from '../src/moteur/cartes.ts';
 
 describe('Archétypes', () => {
@@ -84,5 +84,16 @@ describe('Archétypes', () => {
         expect([c.id, c.archetype || null]).toEqual([c.id, archetypeDe(c.types, c)]);
       }
     }
+  });
+
+  it("l'atelier peut passer d'autres gabarits (onglet « Archétypes », 20/12/2026) : archétype et écarts suivent la liste donnée", () => {
+    const liste = ARCHETYPES.map((a) => (a.nom === 'Mage' ? { ...a, deplacement: '2 D' } : a));
+    const mage = { types: ['Humain', 'Mage'], deplacement: '1 D', portee: '4 D' };
+    expect(ecartsArchetype(mage)).toEqual([]);
+    expect(ecartsArchetype(mage, liste)).toEqual(['Déplacement 1 D au lieu de 2 D (Mage).']);
+    expect(ecartsArchetype({ ...mage, deplacement: '2 D' }, liste)).toEqual([]);
+    expect(archetypeDe(mage.types, mage, liste)).toBe('Mage');
+    expect(archetypeDuType('mage', liste)?.deplacement).toBe('2 D');
+    expect(suitGabarit({ deplacement: '1 h v', portee: '0' }, { deplacement: '1 H V', portee: '0 H V' })).toBe(true);
   });
 });
