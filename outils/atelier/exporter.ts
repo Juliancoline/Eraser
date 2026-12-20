@@ -48,10 +48,10 @@ try { commit = execSync('git rev-parse --short HEAD', { cwd: racine, stdio: ['ig
 // comme des modifications en attente (ils ne peuvent pas toujours être effacés de la base, voir LISEZMOI.md).
 const reportees = existsSync(racine + 'outils/atelier/reportees.json') ? lire('outils/atelier/reportees.json') as Record<string, string> : {};
 // Les decks de départ du mode « un deck par joueur » et les cartes à revoir pour ce mode (onglet « Decks » de l'atelier).
-const decksDepart = existsSync(racine + 'data/decks-depart.json') ? (lire('data/decks-depart.json') as { decks: unknown[] }).decks : [];
+const decksDepart = existsSync(racine + 'data/decks-depart.json') ? (lire('data/decks-depart.json') as { decks: { depart?: boolean }[] }).decks : [];
 const aRevoir = existsSync(racine + 'data/mode-deck-a-revoir.json') ? lire('data/mode-deck-a-revoir.json') as { groupes: unknown[]; cartes: unknown[] } : { groupes: [], cartes: [] };
 // Consignes communes aux images des cartes (17/12/2026) : l'atelier les ajoute à la description de chaque carte.
 const images = existsSync(racine + 'data/images-cartes.json') ? lire('data/images-cartes.json') : null;
 const sortie = { images, genere_le: new Date().toISOString(), commit, cartes: [...cartes, ...recompenses, ...empereurs, ...jetons], reportees, decks_depart: decksDepart, a_revoir: { groupes: aRevoir.groupes, cartes: aRevoir.cartes } };
 writeFileSync(racine + 'dist-atelier/cartes.json', JSON.stringify(sortie));
-console.log(`dist-atelier/cartes.json : ${cartes.length} cartes, ${recompenses.length} récompense(s), ${empereurs.length} Empereur(s) et ${jetons.length} jetons, ${decksDepart.length} decks du jeu (${decksDepart.filter((d: { depart?: boolean }) => d.depart).length} de départ), ${aRevoir.cartes.length} cartes à revoir, ${Object.keys(reportees).length} document(s) déjà reporté(s) (commit ${commit}).`);
+console.log(`dist-atelier/cartes.json : ${cartes.length} cartes, ${recompenses.length} récompense(s), ${empereurs.length} Empereur(s) et ${jetons.length} jetons, ${decksDepart.length} decks du jeu (${decksDepart.filter((d) => d.depart).length} de départ), ${aRevoir.cartes.length} cartes à revoir, ${Object.keys(reportees).length} document(s) déjà reporté(s) (commit ${commit}).`);
