@@ -17,6 +17,7 @@
 import { archetypeDe } from '../../src/moteur/archetypes.ts';
 import { JETONS, MODELES } from '../../src/moteur/cartes.ts';
 import { METAUX, type Metal } from '../../src/interface/gabarit-carte.ts';
+import { B } from './bruitages.ts';
 
 export type Niveau = 0 | 1 | 2;
 export const RARETES = ['Commun', 'Rare', 'Épique'] as const;
@@ -101,6 +102,11 @@ function geste(s: Scene, el: HTMLElement, t: number, ms: number, poses: Pose[], 
     });
     el.animate(frames, { duration: ms * s.k, easing: 'ease-in-out', id: 'atq' });
   });
+}
+
+/** Un bruitage (bruitages.ts) au temps t du geste ; `fn` reçoit sec(), qui change des ms du geste en secondes ralenties. */
+function son(s: Scene, t: number, fn: (sec: (ms: number) => number) => void): void {
+  plus(s, t, () => fn((ms) => (ms * s.k) / 1000));
 }
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -347,6 +353,7 @@ function coup(s: Scene, t: number, p: P, n: Niveau, o: { force?: number; couleur
   etincelles(s, t, p, (o.eclats ?? 7) + 4 * n, n ? m.clair : c, 0.65 + 0.18 * n, 0.08, { vers: angle(s), ouverture: 200 });
   if (n >= 1) onde(s, t + 30, p, 0.85, m.plat, 480);
   if (n === 2) { rayons(s, t, p, 1.2, m.clair); onde(s, t + 120, p, 1.35, m.clair, 600, 0.05); }
+  son(s, t, () => B.impact(n, o.force ?? 1, o.secondaire));
   if (s.demo) encaisser(s, t, o.force ?? 1, !o.secondaire);
 }
 
@@ -382,7 +389,7 @@ export interface Geste {
 const ELAN = 560;
 const elan = (n: Niveau) => (n === 2 ? ELAN : 0);
 /** Les épiques prennent leur élan : la lumière converge vers le pion. */
-function prendreElan(s: Scene, n: Niveau): void { if (n === 2) charge(s, 0, s.a, metal(2).clair, ELAN); }
+function prendreElan(s: Scene, n: Niveau): void { if (n === 2) { charge(s, 0, s.a, metal(2).clair, ELAN); son(s, 0, (sec) => B.elan(sec(ELAN))); } }
 
 const BRUN = '#8a6a48', POISON = '#86c26a', ARCANE = '#a8b8ff', OMBRE = '#7f4fb3', FEU = '#f0a050', VENT = '#d8e6ee', FOUDRE = '#bfe2ff';
 
@@ -394,6 +401,9 @@ export const GESTES: Record<string, Geste> = {
       prendreElan(s, n);
       const t = elan(n), m = metal(n), deg = angle(s) + 90;
       geste(s, s.A, t, 520, [{ o: 0 }, { o: 0.4, f: -0.18, r: -14 }, { o: 0.62, f: 0.5, r: 12, e: 'cubic-bezier(.2,.8,.3,1)' }, { o: 0.8, f: 0.42, r: 6 }, { o: 1 }]);
+      son(s, t + 40, () => B.armer());
+      son(s, t + 150, () => B.taille());
+      if (n >= 1) son(s, t + 240, () => B.taille(1.2, 0.8));
       entaille(s, t + 290, s.b, deg - 25, n === 2 ? 1.6 : 1.15, n ? m.clair : '#f2eee6');
       if (n >= 1) entaille(s, t + 380, s.b, deg + 35, n === 2 ? 1.5 : 1.05, m.clair);
       coup(s, t + 320, s.b, n, { force: 1.2 });
@@ -407,6 +417,9 @@ export const GESTES: Record<string, Geste> = {
       prendreElan(s, n);
       const t = elan(n), m = metal(n), d = angle(s);
       geste(s, s.A, t, 740, [{ o: 0 }, { o: 0.33, f: -0.42, s: 1.04 }, { o: 0.54, f: 0.55, s: 1.08, e: 'cubic-bezier(.2,.9,.3,1)' }, { o: 0.7, f: 0.45 }, { o: 1 }]);
+      son(s, t, () => B.armer());
+      son(s, t + 160, (sec) => B.charge(sec(240)));
+      son(s, t + 390, () => B.lance());
       for (let i = 0; i < 5; i++) trait(s, t + 270 + i * 18, point(s, s.a, -0.6, rnd(-0.35, 0.35)), point(s, s.a, -1.6, rnd(-0.35, 0.35)), n ? m.clair : '#e8e2d6', 0.025, 260);
       if (n >= 1) for (const [i, f] of [-0.25, 0.05, 0.3].entries()) fantome(s, t + 280 + i * 35, point(s, s.a, f), 0.45, 320);
       trait(s, t + 360, point(s, s.a, 0.35), point(s, s.b, 0.3), n === 2 ? m.clair : n ? m.plat : '#f2eee6', n === 2 ? 0.08 : 0.045, 260);
@@ -423,6 +436,8 @@ export const GESTES: Record<string, Geste> = {
       prendreElan(s, n);
       const t = elan(n), m = metal(n), sol = point(s, s.a, 0.55);
       geste(s, s.A, t, 920, [{ o: 0 }, { o: 0.45, f: -0.05, s: 1.3, e: 'ease-out' }, { o: 0.6, f: 0.1, s: 1.32, e: 'cubic-bezier(.7,0,1,.6)' }, { o: 0.71, f: 0.35, s: 0.94 }, { o: 0.8, f: 0.3, s: 1.03 }, { o: 1 }]);
+      son(s, t, (sec) => B.dresser(sec(560)));
+      son(s, t + 650, () => B.sol(1 + 0.2 * n));
       onde(s, t + 650, sol, 1.4, n ? m.plat : '#c9c4ba', 620, 0.09);
       fissures(s, t + 650, s.b, 0.75 + 0.15 * n);
       if (n >= 1) { etincelles(s, t + 660, sol, 10, BRUN, 1, 0.1, undefined, 'eclat'); onde(s, t + 760, sol, 1.9, m.clair, 700, 0.05); }
@@ -439,6 +454,10 @@ export const GESTES: Record<string, Geste> = {
       const t = elan(n), m = metal(n), ms = vol(s, 120, 70), depart = point(s, s.a, 0.3);
       geste(s, s.A, t, 620, [{ o: 0 }, { o: 0.5, f: -0.12, s: 1.04 }, { o: 0.56, f: 0.06 }, { o: 1 }]);
       const fleche = (d: number, decal: number, classe: string) => projectile(s, t + 330 + d, depart, point(s, s.b, -0.25, decal), FLECHE, { l: 0.75, h: 0.15, ms, arc: 0.35 + Math.abs(decal), haut: 0.35, classe, trainee: n === 2 ? m.clair : undefined });
+      son(s, t + 60, () => B.armer());
+      const corde = (d: number, vol: number) => { son(s, t + 330 + d, () => B.arc()); son(s, t + 330 + d, (sec) => B.sifflement(sec(ms), 1, vol)); son(s, t + 330 + d + ms, () => B.plante()); };
+      corde(0, 1);
+      if (n === 1) { corde(80, 0.7); corde(160, 0.7); }
       fleche(0, 0, n === 2 ? 'or' : n ? 'cuivre' : '');
       if (n === 1) { fleche(80, 0.3, 'cuivre'); fleche(160, -0.3, 'cuivre'); coup(s, t + 330 + ms + 160, point(s, s.b, 0, -0.25), 0, { eclats: 3, force: 0.5, secondaire: true }); }
       coup(s, t + 330 + ms, s.b, n);
@@ -452,6 +471,8 @@ export const GESTES: Record<string, Geste> = {
       prendreElan(s, n);
       const t = elan(n), m = metal(n), bouche = point(s, s.a, 0.45);
       reticule(s, t, s.b, n ? m.clair : '#e8b0a0', 700);
+      son(s, t, (sec) => B.viser(sec(620)));
+      son(s, t + 620, () => B.tir(1 + 0.2 * n));
       geste(s, s.A, t + 620, 420, [{ o: 0 }, { o: 0.12, f: -0.14 }, { o: 1 }]);
       eclat(s, t + 620, bouche, 0.3, '#fff3d8', 200);
       trait(s, t + 620, bouche, n === 2 ? point(s, s.b, 2.2) : s.b, n === 2 ? m.clair : n ? m.clair : '#fff6e6', n === 2 ? 0.07 : 0.035, 360);
@@ -468,6 +489,7 @@ export const GESTES: Record<string, Geste> = {
       const t = elan(n), m = metal(n), ms = vol(s, 150, 60), couleur = n === 2 ? m.clair : ARCANE;
       geste(s, s.A, t, 700, [{ o: 0 }, { o: 0.4, s: 1.12 }, { o: 0.55, s: 0.97, f: 0.08 }, { o: 1 }]);
       eclat(s, t + 60, s.a, 0.7, couleur, 600);
+      son(s, t, (sec) => B.magie(sec(n === 1 ? 560 : 380), n === 2 ? 0.75 : 1));
       const orbe = (d: number, depart: P) => projectile(s, t + d, depart, s.b, '', { l: n === 2 ? 0.5 : 0.34, ms, classe: `orbe${n === 2 ? ' or' : ''}`, tourne: false, trainee: couleur });
       if (n === 1) {
         for (let i = 0; i < 3; i++) {
@@ -477,10 +499,11 @@ export const GESTES: Record<string, Geste> = {
             jouerPuisRetirer(s, el, [0, 0.33, 0.66, 1].map((f) => ({ transform: `rotate(${a + f * 360}deg) translateX(${(0.55 * s.u).toFixed(1)}px)` })), 500, 'linear');
           });
         }
-        for (let i = 0; i < 3; i++) orbe(560 + i * 90, point(s, s.a, 0.45, (i - 1) * 0.3));
-      } else orbe(360, point(s, s.a, 0.4));
+        for (let i = 0; i < 3; i++) { orbe(560 + i * 90, point(s, s.a, 0.45, (i - 1) * 0.3)); son(s, t + 560 + i * 90, (sec) => B.orbe(sec(ms))); }
+      } else { orbe(360, point(s, s.a, 0.4)); son(s, t + 360, (sec) => B.orbe(sec(ms))); }
       const tImpact = t + (n === 1 ? 560 : 360) + ms;
       sceau(s, tImpact, s.b, 0.75, couleur, 620, 1, true);
+      son(s, tImpact, () => B.runes());
       coup(s, tImpact, s.b, n, { couleur });
       return tImpact + 900;
     },
@@ -494,6 +517,11 @@ export const GESTES: Record<string, Geste> = {
       const vecteur = { x: (derriere.x - s.a.x) / s.u, y: (derriere.y - s.a.y) / s.u }, lg = Math.hypot(vecteur.x, vecteur.y);
       const u = { x: vecteur.x / lg, y: vecteur.y / lg };
       fumee(s, t, s.a, 4, '#86807a', 0.3, 700);
+      son(s, t, () => B.fumee());
+      son(s, t + 150, () => B.surgir());
+      son(s, t + 240, () => B.taille(1.3, 0.8));
+      son(s, t + 300, () => B.taille(1.4, 0.8));
+      son(s, t + 680, () => B.fumee(0.7));
       geste(s, s.A, t, 940, [
         { o: 0, f: 0 }, { o: 0.14, f: 0, op: 0, s: 0.8 }, { o: 0.16, f: lg, op: 0, s: 0.8 }, { o: 0.3, f: lg, op: 1, s: 1 },
         { o: 0.44, f: lg - 0.35 }, { o: 0.6, f: lg }, { o: 0.72, f: lg, op: 0, s: 0.8 }, { o: 0.74, f: 0, op: 0, s: 0.8 }, { o: 0.88, f: 0, op: 1, s: 1 }, { o: 1, f: 0 },
@@ -506,6 +534,8 @@ export const GESTES: Record<string, Geste> = {
         const devant = point(s, s.b, -0.85);
         fumee(s, t + 280, devant, 2, '#6e6862', 0.22, 500);
         fantome(s, t + 300, devant, 0.6, 520);
+        son(s, t + 280, () => B.fumee(0.6));
+        son(s, t + 370, () => B.taille(1.1, 0.7));
         entaille(s, t + 520, s.b, x, 1.1, m.plat, 280);
       }
       if (n === 2) eclat(s, t + 440, s.b, 0.9, '#ffe9b8', 300);
@@ -525,6 +555,8 @@ export const GESTES: Record<string, Geste> = {
       decalages.forEach((p, i) => {
         const t0 = t + i * ms * 0.85;
         geste(s, s.A, t0, ms, [{ o: 0 }, { o: 0.4, f: c - 0.5, p, e: 'cubic-bezier(.3,0,.2,1)' }, { o: 0.5, f: c - 0.55, p }, { o: 1 }]);
+        son(s, t0, (sec) => B.passage(sec(0.42 * ms)));
+        son(s, t0 + 0.38 * ms - 150, () => B.taille(1.25, 0.6));
         for (let j = 1; j <= 3; j++) fantome(s, t0 + j * ms * 0.1, point(s, s.a, (c - 0.5) * (j / 4), p * (j / 4)), 0.4, 300);
         if (i > 0) coup(s, t0 + 0.4 * ms, point(s, s.b, 0, p * 0.3), 0, { eclats: 4, force: 0.6, couleur: m.clair, secondaire: true });
         entaille(s, t0 + 0.38 * ms, s.b, angle(s) + 90 + p * 60, 0.9, n ? m.clair : '#f2eee6', 240);
@@ -547,10 +579,12 @@ export const GESTES: Record<string, Geste> = {
         const ici = point(s, s.b, -0.25, rnd(-0.25, 0.25));
         eclat(s, t + 200 + i * 80 + 40, ici, 0.22, n ? m.clair : VENT, 220);
         etincelles(s, t + 200 + i * 80 + 40, ici, 2, n ? m.clair : VENT, 0.35, 0.06);
+        son(s, t + 200 + i * 80 + 40, () => B.poing());
       }
       const paume = 200 + coups * 80;
       poses.push({ o: (paume + 60) / ms, f: 0.55, s: 1.08 }, { o: 1 });
       geste(s, s.A, t, ms, poses);
+      son(s, t + paume + 20, () => B.souffle(n === 2));
       onde(s, t + paume + 60, point(s, s.b, -0.2), n === 2 ? 1.6 : 1.05, n === 2 ? m.clair : VENT, 560, 0.08);
       if (n === 2) { onde(s, t + paume + 160, point(s, s.b, 0.6), 1.3, m.clair, 560, 0.06); rayons(s, t + paume + 60, s.b, 1.2, m.clair); }
       coup(s, t + paume + 60, s.b, n === 2 ? 1 : n, { force: 1.5, couleur: VENT });
@@ -565,6 +599,8 @@ export const GESTES: Record<string, Geste> = {
       const t = elan(n), m = metal(n), couleur = n === 2 ? m.clair : OMBRE;
       geste(s, s.A, t, 900, [{ o: 0 }, { o: 0.4, s: 1.1, f: -0.05 }, { o: 0.8, s: 1.1 }, { o: 1 }]);
       eclat(s, t, s.a, 0.6, OMBRE, 800);
+      son(s, t, (sec) => B.occulte(sec(760)));
+      if (n >= 1) son(s, t + 300, (sec) => B.chaine(sec(600)));
       sceau(s, t + 80, s.b, 0.85, couleur, 1000, 1, true);
       if (n >= 1) { sceau(s, t + 160, s.b, 1.15, m.plat, 960, -1, true); trait(s, t + 300, point(s, s.a, 0.4), s.b, OMBRE, 0.05, 700, 0.12); }
       plus(s, t + 220, () => {
@@ -587,6 +623,10 @@ export const GESTES: Record<string, Geste> = {
       prendreElan(s, n);
       const t = elan(n), m = metal(n);
       geste(s, s.A, t, 520, [{ o: 0 }, { o: 0.22, f: 0.15, p: 0.2 }, { o: 0.45, f: 0.3, p: -0.2 }, { o: 0.69, f: 0.5, s: 1.06 }, { o: 0.8, f: 0.42 }, { o: 1 }]);
+      son(s, t, (sec) => B.pattes(sec(300)));
+      son(s, t + 290, () => B.morsure());
+      son(s, t + 380, (sec) => B.venin(n >= 1 ? sec(1200) : 0.5));
+      if (n === 2) son(s, t + 120, (sec) => B.essaim(sec(560)));
       crocs(s, t + 300, s.b, n === 2 ? m.clair : '#ece4d4');
       etincelles(s, t + 380, s.b, 6, POISON, 0.5, 0.08);
       if (n >= 1) fumee(s, t + 380, s.b, 5, '#5d8a45', 0.35, 1400);
@@ -613,6 +653,9 @@ export const GESTES: Record<string, Geste> = {
       const tir = (d: number, decal: number, classe: string) => {
         geste(s, s.A, t + d, 520, [{ o: 0 }, { o: 0.1, f: -0.28 }, { o: 1 }]);
         eclat(s, t + d, bouche, 0.42, FEU, 240);
+        son(s, t + d, () => B.canon());
+        son(s, t + d, (sec) => B.sifflement(sec(ms), 0.55, 0.8));
+        son(s, t + d + ms, () => B.explosion(1 + 0.25 * n));
         fumee(s, t + d, bouche, 4, '#6c665e', 0.25, 900);
         projectile(s, t + d, bouche, point(s, s.b, 0, decal), '', { l: n === 2 ? 0.34 : 0.28, ms, arc: 0.2, haut: 0.5, tourne: false, ombre: true, classe });
         const ici = point(s, s.b, 0, decal);
@@ -636,6 +679,9 @@ export const GESTES: Record<string, Geste> = {
       for (let i = 0; i < coups; i++) {
         const t0 = t + i * 620;
         geste(s, s.A, t0, 900, [{ o: 0 }, { o: 0.45, f: -0.4, e: 'ease-out' }, { o: 0.62, f: 0.45, s: 1.04, e: 'cubic-bezier(.6,0,1,.6)' }, { o: 0.72, f: 0.35 }, { o: 1 }]);
+        son(s, t0, (sec) => B.grincement(sec(400)));
+        son(s, t0 + 420, (sec) => B.passage(sec(150)));
+        son(s, t0 + 560, () => B.bois());
         etincelles(s, t0 + 560, point(s, s.b, -0.35), 9, BRUN, 0.9, 0.1, { vers: angle(s), ouverture: 150 }, 'eclat');
         if (i) coup(s, t0 + 560, s.b, 0, { force: 1.5, couleur: '#e4dccd', secondaire: true });
       }
@@ -651,6 +697,12 @@ export const GESTES: Record<string, Geste> = {
       prendreElan(s, n);
       const t = elan(n), m = metal(n), ms = vol(s, 420, 45), depart = point(s, s.a, 0.3);
       geste(s, s.A, t, 760, [{ o: 0 }, { o: 0.3, f: -0.1, r: -9 }, { o: 0.4, f: 0.06, r: 7 }, { o: 0.6, r: -3 }, { o: 1 }]);
+      son(s, t, (sec) => B.grincement(sec(260)));
+      son(s, t + 280, () => B.catapulte());
+      son(s, t + 280, (sec) => B.sifflement(sec(ms), 0.45, 1.3));
+      if (n === 1) son(s, t + 280, (sec) => B.flammes(sec(ms)));
+      son(s, t + 280 + ms, () => B.sol(1.3));
+      if (n === 2) son(s, t + 280 + ms + 360, () => B.explosion(0.5));
       projectile(s, t + 280, depart, s.b, '', { l: 0.42, ms, arc: 0.4, haut: 1.5, tourne: false, ombre: true, classe: `rocher${n === 1 ? ' feu' : n === 2 ? ' or' : ''}`, trainee: n === 1 ? FEU : n === 2 ? m.clair : undefined });
       const ti = t + 280 + ms;
       onde(s, ti, s.b, 1.8, n ? m.clair : '#d9d0c0', 700, 0.1);
@@ -680,6 +732,9 @@ export const GESTES: Record<string, Geste> = {
       geste(s, s.A, t, 700, [{ o: 0 }, { o: 0.5, s: 1.08 }, { o: 0.62, s: 0.98 }, { o: 1 }]);
       eclat(s, t, s.a, 0.65, couleur, 520);
       etincelles(s, t + 120, s.a, 6, couleur, 0.5, 0.06);
+      son(s, t, (sec) => B.chargeFoudre(sec(400)));
+      son(s, t + 400, () => B.foudre());
+      if (n >= 1) son(s, t + 460, () => B.foudre(0.3));
       trait(s, t + 400, haut, s.b, couleur, n === 2 ? 0.06 : 0.04, 460, 0.2);
       if (n >= 1) trait(s, t + 460, haut, s.b, m.clair, 0.03, 420, 0.28);
       coup(s, t + 420, s.b, n, { couleur });

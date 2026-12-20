@@ -17,6 +17,7 @@ import { jetonPion } from '../../src/interface/jetons.ts';
 import { illustrationDe } from '../../src/interface/illustrations.ts';
 import { gesteAttaque } from '../../src/interface/animations.ts';
 import { ARCHETYPES_ATTAQUE, arreter, CARTES, GESTES, lirePion, NOMS_RARETES, PLACES, RARETES, scene, type Niveau } from './attaques.ts';
+import { reglerBruitages } from './bruitages.ts';
 
 const echapper = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -58,6 +59,10 @@ panneau.innerHTML = `
       <div class="maquette-ligne">
         <label>Ralenti <select data-maquette="ralenti"><option value="1" selected>× 1</option><option value="2">× 2</option><option value="4">× 4</option></select></label>
         <label><input type="checkbox" data-maquette="gestes-partie" checked> Gestes dans la partie</label>
+      </div>
+      <div class="maquette-ligne">
+        <label><input type="checkbox" data-maquette="bruitages" checked> Bruitages</label>
+        <label>Volume <input type="range" data-maquette="volume" min="0" max="1" step="0.05" value="0.8"></label>
       </div>
       <p class="maquette-texte-attaque">Choisissez un archétype : son geste se joue dans l'arène. Les attaques de la partie d'essai jouent aussi le geste de leur pion.</p>
     </section>
@@ -190,6 +195,10 @@ const texteAttaque = panneau.querySelector<HTMLElement>('.maquette-texte-attaque
 const ralenti = panneau.querySelector<HTMLSelectElement>('[data-maquette="ralenti"]')!;
 const gestesPartie = panneau.querySelector<HTMLInputElement>('[data-maquette="gestes-partie"]')!;
 const CIBLE = 'universelles-colosse';
+const caseBruitages = panneau.querySelector<HTMLInputElement>('[data-maquette="bruitages"]')!;
+const curseurVolume = panneau.querySelector<HTMLInputElement>('[data-maquette="volume"]')!;
+caseBruitages.addEventListener('change', () => reglerBruitages({ actif: caseBruitages.checked }));
+curseurVolume.addEventListener('input', () => reglerBruitages({ volume: Number(curseurVolume.value) }));
 
 /** Les corps 3D des jetons suivent la table : on leur signale les jetons ajoutés ou retirés hors du rendu. */
 function releverCorps(): void {
