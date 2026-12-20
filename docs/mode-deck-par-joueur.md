@@ -104,6 +104,7 @@ Cartes nouvelles ou changées essayées : Adlmarad - la Domination (1 dégât à
 - Adlmarad gagne beaucoup dans les decks qui piochent souvent (Héra pioche à chaque blessure dans La Couronne d'épines). À surveiller : c'est une épique à 8 faveurs qui transforme chaque carte piochée en dégât, sans limite ; et sa carte porte 3 exemplaires (une épique en a 1 ; le jeu suit la rareté).
 - Cartes que l'IA ne joue jamais (elle ne joue une carte que si la position s'améliore tout de suite) : Pandémie, Terres des nuits Éternelles, Vérité, Trêve, Pris dans la toile, Anemos, le Trébuchet (0 ATK : il ne frappe que les bâtiments), Scarification, Champ de mines, Abordage, Oubli. Elles restent dans les decks quand elles en font le thème (Pandémie pour La Peste rouge, Terres des nuits Éternelles pour La Crypte éternelle) : pour un joueur humain elles servent. Les chiffres de ces decks sont donc un peu sous-estimés.
 - Inchangés : Le Bosquet sacré, La Garde des Hommes, La Batterie de la Baie, La Toile de Khim Tay, Les Pirates de la Baie, La Légion dorée, La Nuée écarlate.
+- Grand tournoi après la revue (4 590 parties, 30 par affiche) : `docs/meta-20-12.md`. La Couronne d'épines passe en tête (72 %) ; La Batterie de la Baie, inchangée, tombe à 43 % (Butin de guerre n'y est presque jamais joué : à remplacer à la prochaine revue).
 
 Composition inchangée : 40 cartes, 26 communes, 10 rares et 4 épiques. Un compte qui a reçu l'ancienne version d'un de ces decks garde ses cartes : la nouvelle version, s'il lui manque des cartes, est grisée.
 
