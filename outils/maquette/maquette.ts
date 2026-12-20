@@ -1,7 +1,8 @@
 // Maquette, espace d'essai (19/12/2026, demande de Julian : « reprends l'artefact Maquette et remets-le à jour sur la
 // base du jeu pour reprendre un espace d'essai ») : le vrai client du jeu, avec son moteur, sans serveur ni compte.
 // La page s'ouvre sur une partie d'essai (scene.ts) ; on y essaie les animations des mots-clés, passives sur les
-// pions (mots-cles.ts, demande de Julian : « Mots-clés d'abord ») puis des attaques, avant de les mettre dans le jeu. Les figurines 3D et les jetons
+// pions (mots-cles.ts, demande de Julian : « Mots-clés d'abord ») puis celles des attaques (attaques.ts : un geste par
+// archétype, des couches par rareté), avant de les mettre dans le jeu. Les figurines 3D et les jetons
 // par archétype de l'ancienne maquette sont abandonnés.
 
 import './faux-serveur.ts';
@@ -10,6 +11,12 @@ import { iconeMotCle, MOTS_CLES } from '../../src/interface/dessin.ts';
 import { motCle } from '../../src/moteur/lexique.ts';
 import type { MotCle } from '../../src/moteur/types.ts';
 import { motsReels, regler, synchroniser } from './mots-cles.ts';
+import { MODELES } from '../../src/moteur/cartes.ts';
+import { famillesCadre } from '../../src/interface/carte.ts';
+import { jetonPion } from '../../src/interface/jetons.ts';
+import { illustrationDe } from '../../src/interface/illustrations.ts';
+import { gesteAttaque } from '../../src/interface/animations.ts';
+import { ARCHETYPES_ATTAQUE, arreter, CARTES, GESTES, lirePion, NOMS_RARETES, PLACES, RARETES, scene, type Niveau } from './attaques.ts';
 
 const echapper = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -37,6 +44,22 @@ panneau.innerHTML = `
         <button class="bouton petit" type="button" data-maquette="retirer">Tout retirer</button>
         <label>Vitesse <select data-maquette="vitesse"><option value="0.4">× 0,4</option><option value="0.7">× 0,7</option><option value="1" selected>× 1</option><option value="1.6">× 1,6</option></select></label>
       </div>
+    </section>
+    <section class="maquette-section">
+      <h3>Attaques</h3>
+      <p>Un geste par archétype ; la rareté ajoute des couches (fer, cuivre, or). L'arène efface les pions de la partie le temps de l'essai.</p>
+      <div class="maquette-archetypes">${ARCHETYPES_ATTAQUE.map((a, i) => `<button type="button" data-archetype="${echapper(a)}" aria-pressed="${i === 0}">${echapper(a)}</button>`).join('')}</div>
+      <div class="maquette-raretes">${NOMS_RARETES.map((r, i) => `<button type="button" data-niveau="${i}" aria-pressed="${i === 0}">${r}</button>`).join('')}</div>
+      <div class="maquette-ligne">
+        <button class="bouton petit" type="button" data-maquette="rejouer">Rejouer</button>
+        <button class="bouton petit" type="button" data-maquette="trois">Les 3 raretés</button>
+        <button class="bouton petit" type="button" data-maquette="quitter-arene">Quitter l'arène</button>
+      </div>
+      <div class="maquette-ligne">
+        <label>Ralenti <select data-maquette="ralenti"><option value="1" selected>× 1</option><option value="2">× 2</option><option value="4">× 4</option></select></label>
+        <label><input type="checkbox" data-maquette="gestes-partie" checked> Gestes dans la partie</label>
+      </div>
+      <p class="maquette-texte-attaque">Choisissez un archétype : son geste se joue dans l'arène. Les attaques de la partie d'essai jouent aussi le geste de leur pion.</p>
     </section>
   </div>`;
 document.body.append(panneau);
@@ -82,9 +105,10 @@ function rafraichir(): void {
   prevu = requestAnimationFrame(() => { prevu = 0; synchroniser(motsDe); boutons(); });
 }
 // Le rendu de la partie réécrit le plateau à chaque action : on repose les effets après lui.
-const nous = (n: Node) => (n as Element).classList?.contains('mc-passifs');
+// Les calques des mots-clés et des attaques sont à nous : ils ne demandent pas de reposer les effets.
+const nous = (n: Node) => !!(n as Element).classList && ['mc-passifs', 'atq', 'atq-calque', 'atq-pion'].some((c) => (n as Element).classList.contains(c));
 new MutationObserver((liste) => {
-  if (liste.some((m) => m.type === 'attributes' || (!(m.target as Element).closest?.('.mc-passifs') && ![...m.addedNodes, ...m.removedNodes].every(nous)))) rafraichir();
+  if (liste.some((m) => m.type === 'attributes' || (!(m.target as Element).closest?.('.mc-passifs, .atq-calque') && ![...m.addedNodes, ...m.removedNodes].every(nous)))) rafraichir();
 }).observe(document.getElementById('app') ?? document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-mots-cles', 'data-uid'] });
 rafraichir();
 
@@ -155,3 +179,109 @@ panneau.addEventListener('pointerover', (ev) => {
 panneau.addEventListener('pointerleave', () => { regle.innerHTML = consigne; });
 
 panneau.querySelector<HTMLSelectElement>('[data-maquette="vitesse"]')!.addEventListener('change', (ev) => regler(Number((ev.target as HTMLSelectElement).value)));
+
+// ---------------------------------------------------------------- attaques
+
+let archetype = ARCHETYPES_ATTAQUE[0]!;
+let niveau: Niveau = 0;
+/** Chaque essai lancé a son numéro : « Les 3 raretés » s'arrête si on en lance un autre. */
+let essai = 0;
+const texteAttaque = panneau.querySelector<HTMLElement>('.maquette-texte-attaque')!;
+const ralenti = panneau.querySelector<HTMLSelectElement>('[data-maquette="ralenti"]')!;
+const gestesPartie = panneau.querySelector<HTMLInputElement>('[data-maquette="gestes-partie"]')!;
+const CIBLE = 'universelles-colosse';
+
+/** Les corps 3D des jetons suivent la table : on leur signale les jetons ajoutés ou retirés hors du rendu. */
+function releverCorps(): void {
+  if (document.documentElement.classList.contains('plateau-3d')) void import('../../src/interface/plateau3d.ts').then((m) => m.releverJetons());
+}
+
+/** Un jeton de démonstration, à la case donnée de la grille du plateau. */
+function jetonArene(id: string, cote: 'bas' | 'haut', rarete: string, ligne: number, colonne: number): HTMLElement {
+  const m = MODELES.get(id)!;
+  const el = document.createElement('div');
+  el.className = `pion ${cote === 'bas' ? 'moi' : 'lui'} atq-pion`;
+  el.setAttribute('data-hors-rendu', '');
+  el.style.cssText = `grid-row:${ligne};grid-column:${colonne}`;
+  el.innerHTML = jetonPion({ cote, familles: famillesCadre({ famille: m.deck, coutFaveurs: m.coutFaveurs }), rarete, atk: m.atk, pv: m.pv, illustration: illustrationDe(m.id) });
+  return el;
+}
+
+/** Ouvre l'arène : les pions de la partie s'effacent, l'attaquant et sa cible sont posés à la bonne distance. */
+function poserArene(): { A: HTMLElement; C: HTMLElement } | null {
+  const plateau = document.querySelector<HTMLElement>('#app .table .plateau');
+  if (!plateau) return null;
+  arreter(document.querySelector<HTMLElement>('#app .table .atq-calque'));
+  for (const e of plateau.querySelectorAll('.atq-pion')) e.remove();
+  document.documentElement.classList.add('maquette-arene');
+  const rangees = getComputedStyle(plateau).gridTemplateRows.split(' ').length || 9;
+  const [[ra, ca], [rb, cb]] = PLACES[archetype]!;
+  const A = jetonArene(CARTES[archetype]![niveau], 'bas', RARETES[niveau], rangees + 1 - ra, ca);
+  const C = jetonArene(CIBLE, 'haut', 'Commun', rangees + 1 - rb, cb);
+  plateau.append(A, C);
+  releverCorps();
+  return { A, C };
+}
+
+function quitterArene(): void {
+  essai++;
+  arreter(document.querySelector<HTMLElement>('#app .table .atq-calque'));
+  for (const e of document.querySelectorAll('#app .atq-pion')) e.remove();
+  document.documentElement.classList.remove('maquette-arene');
+  releverCorps();
+}
+
+function boutonsAttaque(): void {
+  for (const b of panneau.querySelectorAll<HTMLElement>('[data-archetype]')) b.setAttribute('aria-pressed', String(b.dataset.archetype === archetype));
+  for (const b of panneau.querySelectorAll<HTMLElement>('[data-niveau]')) b.setAttribute('aria-pressed', String(Number(b.dataset.niveau) === niveau));
+}
+
+/** Joue le geste choisi dans l'arène ; rend sa durée (ms), ou 0 s'il n'y a pas de plateau. */
+function jouerAttaque(): Promise<number> {
+  const n = ++essai;
+  boutonsAttaque();
+  const places = poserArene();
+  const m = MODELES.get(CARTES[archetype]![niveau])!;
+  const autre = m.rarete !== RARETES[niveau] ? ` (carte ${m.rarete.toLowerCase()}, cerclée du métal ${NOMS_RARETES[niveau].toLowerCase()})` : '';
+  texteAttaque.innerHTML = `<strong>${echapper(archetype)} · ${NOMS_RARETES[niveau]}</strong> : ${echapper(m.nom)}${echapper(autre)}.<br>${echapper(GESTES[archetype]!.texte)}`;
+  if (!places) { texteAttaque.innerHTML += '<br><em>Ouvrez d\'abord la partie d\'essai.</em>'; return Promise.resolve(0); }
+  // Deux images : le temps que la grille place les jetons.
+  return new Promise((fin) => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const s = n === essai ? scene(places.A, places.C, { k: Number(ralenti.value), demo: true, degats: String(m.atk) }) : null;
+    fin(s ? GESTES[archetype]!.jouer(s, niveau) * s.k : 0);
+  })));
+}
+
+async function troisRaretes(): Promise<void> {
+  const n = essai + 1;
+  for (const r of [0, 1, 2] as Niveau[]) {
+    niveau = r;
+    const duree = await jouerAttaque();
+    if (essai !== n + r || !duree) return;
+    await new Promise((ok) => setTimeout(ok, duree + 350));
+    if (essai !== n + r) return;
+  }
+}
+
+panneau.addEventListener('click', (ev) => {
+  const b = (ev.target as HTMLElement).closest<HTMLElement>('button');
+  if (!b) return;
+  if (b.dataset.archetype) { archetype = b.dataset.archetype; void jouerAttaque(); }
+  else if (b.dataset.niveau) { niveau = Number(b.dataset.niveau) as Niveau; void jouerAttaque(); }
+  else if (b.dataset.maquette === 'rejouer') void jouerAttaque();
+  else if (b.dataset.maquette === 'trois') void troisRaretes();
+  else if (b.dataset.maquette === 'quitter-arene') quitterArene();
+});
+
+// Les attaques de la partie d'essai jouent le geste de l'archétype et de la rareté du pion qui attaque.
+gesteAttaque.duree = (de, cible) => {
+  const info = gestesPartie.checked ? lirePion(de) : null;
+  const s = info ? scene(de, cible, { k: 1, demo: false, degats: '' }) : null;
+  return info && s ? GESTES[info.archetype]!.impact(s, info.niveau) : null;
+};
+gesteAttaque.jouer = (de, cible, lent) => {
+  const info = lirePion(de);
+  const s = info ? scene(de, cible, { k: lent, demo: false, degats: '' }) : null;
+  if (info && s) GESTES[info.archetype]!.jouer(s, info.niveau);
+};
+

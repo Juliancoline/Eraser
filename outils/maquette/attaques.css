@@ -1,0 +1,71 @@
+/* Animations des attaques, à l'essai (attaques.ts). Les calques ne sont animés qu'en opacité et en transformation ;
+   leurs dégradés et leurs ombres sont fixes (règle « Lenteurs »). */
+.atq-calque, .atq-sol { position: absolute; inset: 0; z-index: 9; pointer-events: none; overflow: visible; }
+/* Sous les pions (z-index 2 dans la table) mais au-dessus des cases. */
+.atq-sol { z-index: 1; }
+.atq { position: absolute; pointer-events: none; will-change: transform, opacity; }
+.atq svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.atq-etincelle.rond { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, var(--c) 42%, transparent 72%); }
+.atq-etincelle.eclat { border-radius: 30%; background: var(--c); box-shadow: 0 0 .2rem rgba(0, 0, 0, .5); }
+.atq-onde { border-radius: 50%; border: 3px solid var(--c); box-shadow: 0 0 .6rem var(--c), inset 0 0 .6rem var(--c); }
+.atq-eclat { border-radius: 50%; background: radial-gradient(circle, #fff 0 12%, var(--c) 34%, color-mix(in srgb, var(--c) 40%, transparent) 55%, transparent 72%); mix-blend-mode: screen; }
+.atq-entaille { mix-blend-mode: screen; }
+.atq-entaille path { fill: var(--c); filter: drop-shadow(0 0 .35rem var(--c)); }
+.atq-trait { border-radius: 999px; background: linear-gradient(90deg, transparent, var(--c) 18%, #fff 60%, var(--c)); box-shadow: 0 0 .5rem var(--c); mix-blend-mode: screen; }
+.atq-trait.foudre { background: none; box-shadow: none; }
+.atq-trait.foudre polyline { fill: none; stroke: var(--c); stroke-linejoin: bevel; filter: drop-shadow(0 0 .3rem var(--c)) drop-shadow(0 0 .1rem #fff); }
+.atq-fumee { border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 85%, transparent) 0 30%, color-mix(in srgb, var(--c) 40%, transparent) 55%, transparent 72%); }
+.atq-rayons path { fill: var(--c); opacity: .8; }
+.atq-rayons { mix-blend-mode: screen; }
+.atq-fantome { opacity: .5; }
+.atq-fantome .jeton { width: 100%; height: 100%; }
+.atq-sceau circle, .atq-sceau path { fill: none; stroke: var(--c); stroke-width: 1.6; }
+.atq-sceau rect { fill: var(--c); }
+.atq-sceau svg { filter: drop-shadow(0 0 .3rem var(--c)); }
+.atq-reticule circle, .atq-reticule path { fill: none; stroke: var(--c); stroke-width: 2.4; }
+.atq-reticule .point { fill: var(--c); }
+.atq-reticule svg { filter: drop-shadow(0 0 .2rem #000); }
+.atq-croc path { fill: var(--c); stroke: #1a1410; stroke-width: 2; }
+.atq-fissures path { fill: none; stroke: #120e0b; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.atq-rouge { border-radius: 50%; background: radial-gradient(circle, rgba(220, 40, 40, .55) 0 48%, transparent 70%); mix-blend-mode: multiply; }
+.atq-chiffre { display: grid; place-items: center; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; color: #E89186; text-shadow: 0 0 .25rem #000, 0 .1rem .2rem #000; white-space: nowrap; }
+.atq-ombre { border-radius: 50%; background: radial-gradient(circle, rgba(0, 0, 0, .7) 0 30%, transparent 70%); }
+.atq-vermine { border-radius: 45% 45% 50% 50%; background: radial-gradient(circle at 40% 35%, #8a7a66, #2a211a 70%); box-shadow: 0 0 .2rem #000; }
+
+/* Projectiles */
+.atq-projectile .hampe { stroke: #e8dcc4; stroke-width: 3; }
+.atq-projectile .pointe { fill: #c9c4ba; }
+.atq-projectile .plumes { stroke: #b0402e; stroke-width: 2.4; fill: none; }
+.atq-projectile.cuivre .pointe { fill: #E39A74; }
+.atq-projectile.or .hampe { stroke: #F6D49B; }
+.atq-projectile.or .pointe { fill: #F6D49B; }
+.atq-projectile.or svg { filter: drop-shadow(0 0 .3rem #F6D49B); }
+.atq-projectile.orbe { border-radius: 50%; background: radial-gradient(circle, #fff 0 20%, #a8b8ff 45%, rgba(120, 140, 255, .35) 62%, transparent 72%); }
+.atq-projectile.orbe.cuivre { background: radial-gradient(circle, #fff 0 20%, #E39A74 45%, rgba(184, 100, 62, .35) 62%, transparent 72%); }
+.atq-projectile.orbe.or { background: radial-gradient(circle, #fff 0 22%, #F6D49B 45%, rgba(211, 169, 106, .4) 62%, transparent 72%); }
+.atq-projectile.boulet { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #77726a, #1b1816 70%); box-shadow: 0 0 .15rem #000; }
+.atq-projectile.boulet.or { background: radial-gradient(circle at 35% 30%, #F7E2A4, #8C6620 75%); box-shadow: 0 0 .5rem #D3A96A; }
+.atq-projectile.rocher { border-radius: 42% 55% 48% 52%; background: radial-gradient(circle at 35% 30%, #a49b8c, #4d463e 65%, #2a2520); box-shadow: 0 .1rem .3rem rgba(0, 0, 0, .6); }
+.atq-projectile.rocher.feu { box-shadow: 0 0 .6rem #f0a050, 0 0 .2rem #fff3d8; }
+.atq-projectile.rocher.or { background: radial-gradient(circle at 35% 30%, #F7E2A4, #A9802F 60%, #5c4316); box-shadow: 0 0 .6rem #D3A96A; }
+
+/* L'arène : les vrais pions s'effacent le temps de l'essai (et leurs corps 3D avec eux). */
+html.maquette-arene .table .plateau > .pion:not(.atq-pion) { opacity: 0 !important; pointer-events: none; }
+.atq-pion { pointer-events: none; }
+
+/* Le panneau : il défile s'il est plus haut que la fenêtre. */
+.maquette-corps { max-height: calc(100vh - 70px); overflow-y: auto; }
+.maquette-archetypes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 8px; }
+.maquette-archetypes button, .maquette-raretes button {
+  padding: 3px 4px; border: 1px solid var(--filet-doux); border-radius: 4px; background: rgba(0, 0, 0, .25);
+  color: var(--ui-texte); font: inherit; font-size: 12.5px; line-height: 1.2; cursor: pointer;
+}
+.maquette-archetypes button:hover, .maquette-raretes button:hover { border-color: var(--ui-or-clair); }
+.maquette-archetypes button[aria-pressed="true"], .maquette-raretes button[aria-pressed="true"] { border-color: var(--ui-or-clair); box-shadow: 0 0 0 1px var(--ui-or); color: var(--ui-or-clair); }
+.maquette-raretes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 8px; }
+.maquette-raretes button[data-niveau="0"] { border-left: 3px solid #9C978E; }
+.maquette-raretes button[data-niveau="1"] { border-left: 3px solid #B8643E; }
+.maquette-raretes button[data-niveau="2"] { border-left: 3px solid #D3A96A; }
+.maquette-texte-attaque { min-height: 4.2em; margin: 8px 0 6px !important; font-size: 13px; }
+.maquette-texte-attaque strong { color: var(--ui-or-clair); font-weight: 600; }

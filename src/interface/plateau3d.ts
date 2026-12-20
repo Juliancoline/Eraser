@@ -629,6 +629,13 @@ export function brancher(partie: HTMLElement, cadre: HTMLElement, table: HTMLEle
   if (!boucle) boucle = requestAnimationFrame(image);
 }
 
+/** Relève de nouveau les jetons de la table (la maquette en ajoute hors du rendu). */
+export function releverJetons(): void {
+  if (!tableHtml) return;
+  releves = relever(tableHtml);
+  sale = true;
+}
+
 let tailleToile = '';
 /** Coin de la toile dans la page, et coin de la table de la page avant sa transformation (gardés entre deux mesures). */
 let coinToile = { x: 0, y: 0 }, coinTable = { x: 0, y: 0 };

@@ -14,7 +14,7 @@ export interface Instantane {
   pointDeVue: IdJoueur | null;
   objets: Map<string, DOMRect>;
   /** Place des mêmes dans la table de la page, sans sa transformation (pour les glissements, en 2D comme en 3D). */
-  locaux?: Map<string, { x: number; y: number }>;
+  locaux?: Map<string, { x: number; y: number; l?: number; h?: number }>;
   main: Map<string, { rect: DOMRect; html: string }>;
   places: Map<string, DOMRect>;
 }
@@ -40,6 +40,18 @@ export interface OutilsAnimation {
   legendeDetruite?: (joueur: IdJoueur) => string;
 }
 
+/**
+ * Essais de la maquette (outils/maquette/attaques.ts, 20/12/2026) : un autre geste pour l'attaque d'un pion. `duree`
+ * rend le temps jusqu'au coup (ms, avant ralenti), ou null pour garder le geste du jeu ; `jouer` le lance, avec le
+ * facteur de durée. Le jeu ne le remplit pas.
+ */
+export const gesteAttaque: {
+  duree?: (de: HTMLElement, cible: CibleGeste) => number | null;
+  jouer?: (de: HTMLElement, cible: CibleGeste, lent: number) => void;
+} = {};
+/** La cible d'un geste : son élément s'il est encore sur la page, et son centre dans la table avant le coup. */
+export interface CibleGeste { el: HTMLElement | null; centre: { x: number; y: number } | null }
+
 /** Facteur de durée des animations en cours : 1 pour ses propres actions, plus lent pour celles de l'adversaire. */
 let lent = 1;
 const RALENTI = 2.2;
@@ -49,11 +61,11 @@ export const mouvementReduit = () => matchMedia('(prefers-reduced-motion: reduce
 
 export function prendreInstantane(app: HTMLElement, vue: Vue | null, pointDeVue: IdJoueur | null): Instantane {
   const objets = new Map<string, DOMRect>();
-  const locaux = new Map<string, { x: number; y: number }>();
+  const locaux = new Map<string, { x: number; y: number; l?: number; h?: number }>();
   for (const el of app.querySelectorAll<HTMLElement>('.pion[data-uid], .emplacement[data-uid]')) {
     objets.set(el.dataset.uid!, el.getBoundingClientRect());
     const l = placeLocale(el);
-    if (l) locaux.set(el.dataset.uid!, l);
+    if (l) locaux.set(el.dataset.uid!, { ...l, l: el.offsetWidth, h: el.offsetHeight });
   }
   const main = new Map<string, { rect: DOMRect; html: string }>();
   const places = new Map<string, DOMRect>();
@@ -289,9 +301,21 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
       case 'attaque': {
         const de = ev.pion;
         const cible = 'pion' in ev.cible ? ev.cible.pion : ev.cible.batiment;
-        a(t, () => attaque(app, avant, de, cible));
+        // Un geste à l'essai (maquette) remplace celui du jeu, s'il en propose un : les dégâts tombent à son coup.
+        // La cible éliminée par le coup n'est plus sur la page : on lui donne sa place d'avant.
+        const elDe = elementDe(app, de), loc = avant?.locaux?.get(cible);
+        const centre = loc ? { x: loc.x + (loc.l ?? 0) / 2, y: loc.y + (loc.h ?? 0) / 2 } : null;
+        const visee = (): CibleGeste => ({ el: elementDe(app, cible), centre });
+        const essai = elDe && gesteAttaque.duree ? gesteAttaque.duree(elDe, visee()) : null;
+        if (essai !== null) {
+          const l = lent;
+          a(t, () => { const x = elementDe(app, de); if (x) gesteAttaque.jouer?.(x, visee(), l); });
+          t += d(essai);
+        } else {
+          a(t, () => attaque(app, avant, de, cible));
+          t += d(230);
+        }
         source = de;
-        t += d(230);
         break;
       }
       case 'degats': {
