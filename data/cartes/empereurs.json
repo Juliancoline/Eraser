@@ -192,7 +192,7 @@
     "deplacement": "1 H V D",
     "portee": "1 H V D",
     "effet": "Actif : gagnez 1 faveur Filitus.",
-    "description_image": "Mazmur, dieu à deux visages dos à dos, l'un pâle et serein aux cheveux d'or qui ondulent comme des tentacules, l'autre sombre et bleuté, marche entre deux armées qui se font face : d'un côté la plaine est en paix et fleurie, de l'autre elle brûle. Armure d'or ciselée, longue robe blanche qui se dissout en fumée. Ciel d'orage à la lune cuivrée.",
+    "description_image": "Mazmur se détache sur des nuées roses et violettes. Son profil pâle est serein, couronné de boucles blanches, et un grand anneau doré s'arque derrière sa tête. Son corps clair est strié comme une carapace, et de petites créatures dorées s'accrochent à ses épaules. Entre ses longs doigts, il fait naître une sphère de lumière rose.",
     "types": [
       "Empereur",
       "Dieu"
@@ -217,7 +217,7 @@
     "deplacement": "1 H V",
     "portee": "4-6 H V D",
     "effet": "Passif : Rayon X, Camouflage.",
-    "description_image": "Naäs, déesse mince et fragile, encapuchonnée de noir, sa cape fondue dans la nuit. Bras tendu, deux doigts pointés, elle lance un rayon de lune très fin qui file au loin et traverse les remparts comme s'ils n'existaient pas. Ses yeux brillent d'argent pâle. Immense pleine lune sur un ciel violet profond.",
+    "description_image": "Naäs flotte dans la nuit étoilée, au-dessus de la courbe d'un monde endormi. Une grande lune argentée brille derrière elle. Sa tête porte une couronne dorée et lumineuse, ramifiée comme des bois de cerf, et sa longue chevelure d'argent s'étire derrière elle comme une traîne. Ses robes gris-bleu aux pans effilés ondulent dans le vide, entourées de petites lueurs bleues qui flottent comme des étoiles.",
     "types": [
       "Empereur",
       "Dieu",

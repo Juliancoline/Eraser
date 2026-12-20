@@ -80,21 +80,19 @@
     },
     "empereur-mazmur-la-paix-et-la-guerre": {
       "fichier": "empereur-mazmur-la-paix-et-la-guerre.webp",
-      "empreinte": "2ac5f33d01",
-      "prompt": "3916ee07c7",
+      "empreinte": "997ff65eb6",
+      "prompt": "0bc289cf05",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:29:04.881Z",
-      "avis": "belle"
+      "le": "2026-12-20T11:18:58.131Z"
     },
     "empereur-naas-gardienne-de-la-lune": {
       "fichier": "empereur-naas-gardienne-de-la-lune.webp",
-      "empreinte": "c6ce21aee5",
-      "prompt": "56db69565e",
+      "empreinte": "d459a24b15",
+      "prompt": "fc246175a4",
       "modele": "gpt-image-2",
       "qualite": "medium",
-      "le": "2026-12-19T13:02:40.915Z",
-      "avis": "moyenne"
+      "le": "2026-12-20T11:18:57.762Z"
     },
     "empereur-rakrygma-le-pouvoir-et-l-impuissance": {
       "fichier": "empereur-rakrygma-le-pouvoir-et-l-impuissance.webp",
