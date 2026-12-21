@@ -442,7 +442,7 @@ function menhirs(rangees: number): THREE.Group {
 
 // ---------------------------------------------------------------- corps des jetons
 
-type Forme = 'disque' | 'ecu' | 'batiment' | `large-${number}`;
+export type Forme = 'disque' | 'ecu' | 'batiment' | `large-${number}`;
 const formes = new Map<Forme, THREE.ExtrudeGeometry>();
 
 /** Le contour d'un jeton, dans les unités de son dessin (jetons.ts : 100 de large ; 100 × n pour un pion large). */
@@ -482,6 +482,26 @@ const TRANCHES = {
 };
 const corps = new THREE.Group();
 scene.add(corps);
+/** Une ancre par jeton, à sa place, à l'échelle de sa largeur : les effets d'une extension s'y posent. */
+const ancres = new THREE.Group();
+scene.add(ancres);
+
+/**
+ * Un jeton de la scène, tel qu'une extension (la maquette, demande de Julian du 21/12/2026 : les effets des mots-clés
+ * en 3D, comme dans la toute première maquette) le reçoit à chaque image, après que les corps ont suivi la page.
+ * `corps` est posé à plat sur la table à chaque image : l'extension peut le lever, l'incliner, le grossir, changer ses
+ * matières. `ancre` est à sa place, à l'échelle de sa largeur (1 = la largeur du jeton) ; `haut` est son épaisseur et
+ * `pas` le pas d'une case, dans cette unité.
+ */
+export interface Jeton3d { el: HTMLElement; forme: Forme; camp: 'bas' | 'haut'; corps: THREE.Mesh; ancre: THREE.Group; haut: number; pas: number; unite: number }
+export type Extension3d = (s: number, dt: number, jetons: Jeton3d[]) => void;
+let extension: Extension3d | null = null;
+/** Branche (ou retire) une extension ; tant qu'elle est là, la scène est redessinée à chaque image. Rend la scène. */
+export function etendre(f: Extension3d | null): THREE.Scene {
+  extension = f;
+  sale = true;
+  return scene;
+}
 
 interface Releve { forme: Forme; camp: 'bas' | 'haut'; x: number; y: number; l: number; h: number; el: HTMLElement }
 
@@ -531,6 +551,7 @@ function mouvement(el: HTMLElement): { dx: number; dy: number; k: number; visibl
 /** Les corps 3D suivent les jetons de la page ; rend une empreinte de leurs places, pour savoir si rien n'a bougé. */
 function suivre(releves: Releve[], Lt: number, L: number, P: number): string {
   while (corps.children.length > releves.length) corps.remove(corps.children[corps.children.length - 1]!);
+  while (ancres.children.length > releves.length) ancres.remove(ancres.children[ancres.children.length - 1]!);
   const k = L / Lt;
   let empreinte = '';
   releves.forEach((r, i) => {
@@ -545,6 +566,12 @@ function suivre(releves: Releve[], Lt: number, L: number, P: number): string {
     m.position.set(cx * k - L / 2, 0, cy * k - P / 2);
     const e = ((r.l * k) / g.userData.l) * mv.k;
     m.scale.set(e, 1, e);
+    m.rotation.set(0, 0, 0);
+    let a = ancres.children[i] as THREE.Group | undefined;
+    if (!a) { a = new THREE.Group(); ancres.add(a); }
+    a.position.copy(m.position);
+    a.scale.setScalar(Math.max(1e-6, e * g.userData.l));
+    a.visible = m.visible;
     empreinte += `${r.forme}${r.camp}${mv.visible ? 1 : 0}:${Math.round(cx)},${Math.round(cy)},${e.toFixed(3)};`;
   });
   return empreinte;
@@ -728,6 +755,14 @@ function image(t: number, seule = false): void {
   if (releves.some((r) => !r.el.isConnected)) releves = relever(tableHtml);
   const empreinte = suivre(releves, Lt, L, P);
   if (empreinte !== empreinteCorps) { empreinteCorps = empreinte; ombresAJour = false; sale = true; }
+  if (extension) {
+    extension(t / 1000, dt, releves.map((r, i) => {
+      const m = corps.children[i] as THREE.Mesh, a = ancres.children[i] as THREE.Group, u = a.scale.x;
+      return { el: r.el, forme: r.forme, camp: r.camp, corps: m, ancre: a, haut: hautJeton / u, pas: 1 / u, unite: u };
+    }));
+    sale = true;
+    ombresAJour = false;
+  }
   if (!sale) return;
   if (!ombresAJour) { rendu.shadowMap.needsUpdate = true; ombresAJour = true; }
   rendu.render(scene, camera);

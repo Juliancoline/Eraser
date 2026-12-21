@@ -16,19 +16,27 @@
 .maquette-corps p { margin: 0 0 10px; opacity: .85; }
 .maquette-boutons { display: flex; flex-wrap: wrap; gap: 6px; }
 
-/* Essai du 21/12/2026 (demande de Julian : « Rajoute aussi une bordure sur chaque joueur. Le joueur aura toujours le
-   blanc. L'adversaire : le noir. ») : un liseré autour de chaque jeton, qui suit sa forme (rond, plaque, écu), blanc
-   pour le joueur du bas, noir pour celui du haut ; au survol, le cerne d'or du jeu passe autour. */
-.table .pion.moi:not(.provisoire) .jeton {
-  --lisere: #f3efe6;
-  filter: drop-shadow(.45cqw 0 0 var(--lisere)) drop-shadow(-.45cqw 0 0 var(--lisere)) drop-shadow(0 .45cqw 0 var(--lisere)) drop-shadow(0 -.45cqw 0 var(--lisere));
+/* Panneau : la grille des mots-clés. */
+.maquette-section { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--filet-doux); }
+.maquette-section h3 { margin: 0 0 6px; font-family: 'IM Fell English SC', serif; font-weight: 400; font-size: 14px; color: var(--ui-or); }
+.maquette-mots-cles { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.maquette-mots-cles button {
+  display: grid; place-items: center; aspect-ratio: 1; padding: 4px; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, #3a2f26, #15110e 70%); border: 1px solid var(--filet);
 }
-.table .pion.lui:not(.provisoire) .jeton {
-  --lisere: #0d0c0b;
-  filter: drop-shadow(.45cqw 0 0 var(--lisere)) drop-shadow(-.45cqw 0 0 var(--lisere)) drop-shadow(0 .45cqw 0 var(--lisere)) drop-shadow(0 -.45cqw 0 var(--lisere));
-}
-.table .pion:is(.moi, .lui):not(.provisoire):hover .jeton {
-  filter: drop-shadow(.45cqw 0 0 var(--lisere)) drop-shadow(-.45cqw 0 0 var(--lisere)) drop-shadow(0 .45cqw 0 var(--lisere)) drop-shadow(0 -.45cqw 0 var(--lisere))
-    drop-shadow(.22cqw 0 0 var(--da-or)) drop-shadow(-.22cqw 0 0 var(--da-or)) drop-shadow(0 .22cqw 0 var(--da-or)) drop-shadow(0 -.22cqw 0 var(--da-or));
-}
-.table .pion.fatigue:is(.moi, .lui) .jeton { opacity: .75; }
+.maquette-mots-cles button:hover, .maquette-mots-cles button:focus-visible { border-color: var(--ui-or-clair); box-shadow: 0 0 .6rem var(--lueur-or); outline: none; }
+.maquette-mots-cles button[aria-pressed="true"] { border-color: var(--ui-or-clair); box-shadow: 0 0 0 2px var(--ui-or); }
+.maquette-mots-cles button.reel { border-style: dashed; border-color: var(--ui-or); }
+.maquette-mots-cles svg { width: 100%; height: 100%; }
+.maquette-regle { min-height: 3.9em; margin: 8px 0 6px !important; font-size: 13px; }
+.maquette-regle strong { color: var(--ui-or-clair); font-weight: 600; }
+.maquette-ligne { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; margin-top: 6px; }
+.maquette-ligne select { background: var(--ui-puce); color: var(--ui-texte); border: 1px solid var(--filet); border-radius: 4px; font: inherit; padding: 1px 4px; }
+.maquette-ligne input { accent-color: var(--ui-or); }
+.maquette-source { font-size: 12.5px; opacity: .85; margin: 6px 0 0 !important; }
+.maquette-corps { max-height: calc(100vh - 70px); overflow-y: auto; }
+
+/* Essai du 21/12/2026 (demande de Julian : « agrandir la taille de toutes les cases ») : les jetons prennent moins de
+   place dans leur case (marge de 7 % au lieu de 4 %), la vue 3D de départ est plus proche (maquette.ts) : les cases
+   sont plus grandes à l'écran et laissent la place aux effets des mots-clés, les jetons gardent à peu près leur taille. */
+.table .plateau > .pion { margin: 7%; }
