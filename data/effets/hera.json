@@ -1660,7 +1660,7 @@
   },
   "hera-adlmarad-la-domination": {
     "statut": "a_relire",
-    "empreinte": "bc3056c4",
+    "empreinte": "564b47eb",
     "mots_cles": [],
     "capacites": [
       {
@@ -1670,18 +1670,20 @@
             "brique": "invoquer",
             "quoi": "jeton-pantin",
             "nombre": 1,
-            "ou": "zone_deploiement"
+            "ou": "premieres_rangees"
           }
         ]
       }
     ],
-    "question": "Adlmarad (20/12/2026) : « chaque fois que vous piochez une carte, invoquez 1 jeton Pantin » : chaque carte que vous piochez (la pioche du tour et les pioches des effets), pas celles de l'adversaire ; une carte détruite par une main pleine ne compte pas, ni les cartes regardées par Voyance. Sans case libre dans votre zone de déploiement, rien n'arrive. Le texte de l'atelier disait « jeton Patin » : lu comme le jeton Pantin créé le même jour. Est-ce bien cela ?"
+    "question": "Adlmarad : « chaque fois que vous piochez une carte, invoquez 1 jeton Pantin » : chaque carte que vous piochez (la pioche du tour et les pioches des effets), pas celles de l'adversaire ; une carte détruite par une main pleine ne compte pas, ni les cartes regardées par Voyance. Le Pantin, pion bâtiment depuis le 21/12/2026, se pose comme eux, sur vos 5 premières rangées ; sans case libre, rien n'arrive. Est-ce bien cela ?"
   },
   "renanda-scaphandrier": {
     "statut": "a_relire",
-    "empreinte": "35270ff0",
+    "empreinte": "7385accc",
     "question": "Interprétation retenue (choix par défaut annoncé) : +15 ATK et +15 PV une seule fois dans la partie, quand il entre sur une case de la dernière rangée du plateau (la rangée 8 vue de son propriétaire, celle qui touche les bâtiments adverses), quel que soit le déplacement qui l'y amène (le sien ou un déplacement forcé).",
-    "mots_cles": [],
+    "mots_cles": [
+      "Conquérant"
+    ],
     "capacites": [
       {
         "declencheur": "entre_sur_case",
@@ -1690,13 +1692,19 @@
         },
         "effets": [
           {
+            "brique": "changer_archetype",
+            "cible": "soi",
+            "archetype": "Eclaireur"
+          },
+          {
             "brique": "modifier_stats",
             "cible": "soi",
             "atk": 15,
             "pv": 15,
             "max_cumul": 15
           }
-        ]
+        ],
+        "note": "21/12/2026 : il devient Eclaireur (déplacement et portée du gabarit, archétype remplacé dans ses types), puis gagne +15 ATK et +15 PV, une seule fois."
       }
     ]
   }

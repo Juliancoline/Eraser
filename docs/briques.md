@@ -302,7 +302,12 @@ Ajoutés avec le troisième report de l'atelier du 19/12/2026 et les règles des
 
 - `zone_deploiement` prend `colonne: true` (SangRoyal) : sur un bâtiment, seule la case de sa colonne s'ajoute (`rangee_3` pour les pions, `rangee_6` avec `pions: "pions_batiments"`). `casesDePose` de `partie.ts`.
 - `limite_par_tour` d'une capacité `mort` se compte par exemplaire de la carte (`contexte.carteMorte`) et non par pion : une Recousue rejouée le même tour ne revient pas une seconde fois (`lancer` d'`effets.ts`).
-- Jeton Pantin (`jeton-pantin`) : capacité `mort` qui inflige 1 dégât à un pion ou Empereur adverse aléatoire ; invoqué par Adlmarad (déclencheur `pioche`).
+- Jeton Pantin (`jeton-pantin`) : capacité `mort` qui inflige 1 dégât à un pion ou Empereur adverse aléatoire ; invoqué par Adlmarad (déclencheur `pioche`). Depuis le 21/12/2026 : pion bâtiment, actif `echanger_position` (`a: "soi"`, `b` : un autre pion ou Empereur allié au choix), plus de capacité `mort` ; Adlmarad l'invoque avec `ou: "premieres_rangees"`.
+
+### Ajouts du 21/12/2026 (second report)
+
+- Ymrid - Premier Huvry'Or : `changer_archetype` avec `cible: "soi"` dans sa capacité `entre_sur_case` (dernière rangée), avant le `modifier_stats` à `max_cumul`.
+- Voile noire : `largeur` à 3 et `tir_allie_par_dessus` avec `bonus: 1`.
 - Voyance : option `voyanceSousLeDeck` (les cartes regardées et non gardées repassent sous le deck), avec `voyanceCimetiere` (Voyance seulement à la pioche du tour).
 - Infection : option `infectionEpargneTourEntree` (`Pion.entreInfecteeTour`), pas de dégâts de fin de tour le tour où le pion entre sur la case.
 - `avancer` prend `attaquer_bloque: true` (Rotas Qhat, second report du 20/12/2026) : arrêté par un pion ou un Empereur adverse sur la case où il allait, le pion l'attaque (`resoudreAttaque` : ses dégâts, Riposte, Explosif) ; cette attaque ne compte pas parmi les siennes du tour.

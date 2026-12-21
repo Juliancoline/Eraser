@@ -1124,7 +1124,7 @@
   },
   "filitus-couronne-d-airain": {
     "statut": "traduite",
-    "empreinte": "5b685dc3",
+    "empreinte": "d40a4382",
     "mots_cles": [],
     "capacites": [
       {
@@ -1134,7 +1134,7 @@
             "brique": "changer_archetype",
             "cible": {
               "qui": "choix",
-              "objet": "empereur",
+              "objet": "pion_ou_empereur",
               "camp": "allie"
             },
             "archetype": "Guerrier"
@@ -1475,7 +1475,7 @@
   },
   "filitus-cernutolt": {
     "statut": "traduite",
-    "empreinte": "eef38fe5",
+    "empreinte": "d7d08194",
     "mots_cles": [],
     "capacites": [
       {
@@ -1488,7 +1488,6 @@
                 "qui": "choix",
                 "objet": "pion",
                 "camp": "allie",
-                "zone": "adjacent",
                 "filtre": {
                   "jeton": "jeton-arbre-gardien"
                 }
@@ -1502,7 +1501,8 @@
             "nombre": 2,
             "deck": "choix"
           }
-        ]
+        ],
+        "note": "21/12/2026 : n'importe lequel de vos jetons Arbre (il n'a plus à être adjacent)."
       }
     ]
   },

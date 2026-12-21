@@ -66,7 +66,7 @@ describe('Données et notation', () => {
   });
 
   it('lit la largeur, les mots-clés et la production depuis les traductions', () => {
-    expect(modele('khim-tay-mur').largeur).toBe(2);
+    expect(modele('khim-tay-mur').largeur).toBe(3);
     expect(modele('khim-tay-geolier').motsCles).toEqual(['Magnétique', 'Riposte']);
     expect(modele('khim-tay-bibliotheque-interdite').production).toEqual({ ressource: 'faveur', decks: ['khim_tay'] });
     expect(modele('khim-tay-temple-de-khim-tay').production).toEqual({ ressource: 'dollars', decks: [] });
@@ -173,10 +173,10 @@ describe('Ressources, cartes et bâtiments', () => {
     const e = positionVide('jeu');
     const uid = donnerCarte(e, 0, 'khim-tay-mur');
     e.joueurs[0].faveurs.khim_tay = 20;
-    erreur(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 7, y: 0 } });
-    const apres = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 6, y: 0 } });
+    erreur(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 6, y: 0 } });
+    const apres = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 5, y: 0 } });
     const mur = apres.pions.find((p) => p.modele === 'khim-tay-mur')!;
-    expect(mur.largeur).toBe(2);
+    expect(mur.largeur).toBe(3);
     poser(apres, 'hera-guerrier', 1, 7, 3);
     expect(ciblesPossibles({ ...apres, phase: 'combat' }, mur.uid).pions).toEqual([]); // portée 0
   });

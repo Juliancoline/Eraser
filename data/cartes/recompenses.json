@@ -27,7 +27,8 @@
     ],
     "exemplaires": 0,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Isunis est une Dar'Pha, une entité cosmique à la puissance colossale, écrasée sur Eraser aux temps reculés. Le choc l'a brisée : de ses fragments sont nés les Naädris et les Huvry'Or. Elle ne redeviendra elle-même que le jour où ses deux fragments seront rassemblés."
   },
   {
     "id": "recompense-la-compagnie-de-la-rose-ardente",
@@ -55,7 +56,8 @@
     ],
     "exemplaires": 0,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "L'illustre inquisition à la solde de l'impératrice du Val'Helm. La Compagnie de la Rose Ardente fait ses armes pendant la révolte Rasdera ; on compte parmi ses membres Sirius Brimstone, Umis Grise, Sieg Korvin, Errol. Halliriel IV fait bâtir le château de la Rose Ardente, mémorial de l'Inquisition qui tient les mines de saphir. Ses membres connaîtront de funestes destins."
   },
   {
     "id": "recompense-eraserias-destructeur-de-planete",
@@ -81,6 +83,7 @@
     "exemplaires": 0,
     "statut": "Nouvelle",
     "note": "",
-    "archetype": "Eclaireur"
+    "archetype": "Eclaireur",
+    "lore": "L'annonciateur de la fin du monde. Le jour où Eraserias, la Noc'Sotra endormie, ouvrira les yeux, sa carapace de terre et d'eau se brisera, et Eraser avec elle. Une église rêve de ce réveil et veut tuer les Neuf pour le hâter."
   }
 ]

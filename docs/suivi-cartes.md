@@ -73,9 +73,9 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Archer du Val'Helm | `khim-tay-archer` | Commun | Pion | 1 | oui | testée |
 | Bibliothèque interdite | `khim-tay-bibliotheque-interdite` | Commun | Bâtiment | 1 | oui | testée |
 | Bourreau | `khim-tay-inquisiteur` | Commun | Pion | 1 | oui | testée |
+| Caverne d'Araknokdir | `khim-tay-nid-d-araignees` | Commun | Bâtiment | 1 | oui | testée |
 | Chevaucheur d'araignée | `khim-tay-chevalier` | Commun | Pion | 1 | oui | testée |
 | Cité des exilés | `khim-tay-comptoir-des-augures` | Commun | Bâtiment | 1 | oui | testée |
-| Le passage d'Ornuk | `khim-tay-nid-d-araignees` | Commun | Bâtiment | 1 | oui | testée |
 | Mage de la Mort | `khim-tay-mage-de-la-mort` | Commun | Pion | 1 | oui | testée |
 | Moisson | `khim-tay-presage` | Commun | Sort | 1 | oui | testée |
 | Oracle de l'Empire | `khim-tay-oracle-de-l-empire` | Commun | Pion | 1 | oui | testée |
@@ -238,10 +238,10 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Veille sacrée | `filitus-veille-sacree` | Commun | Sort | 1 | oui | testée |
 | Ahvaïn | `filitus-paladin-de-l-aube` | Rare | Pion | 2 | oui | testée |
 | Capitaine Kraes Miakrevi | `filitus-colosse-aux-chaines` | Rare | Pion | 2 | oui | testée |
-| Cernutolt | `filitus-cernutolt` | Rare | Pion | 2 | oui | testée |
 | Colette du bois | `filitus-compagnon-d-airain` | Rare | Pion | 2 | oui | testée |
 | Enraciné | `filitus-egide` | Rare | Sort | 2 | oui | testée |
 | Erik De Fontaine | `filitus-percepteur-de-la-dime` | Rare | Pion | 2 | oui | testée |
+| Ernutholt - Marin du Sinathesïa | `filitus-cernutolt` | Rare | Pion | 2 | oui | testée |
 | Fôrêt enchanté | `filitus-foret-enchante` | Rare | Bâtiment | 2 | oui | testée |
 | Grâce - la Sacrifiée | `filitus-martyr` | Rare | Pion | 2 | oui | testée |
 | Jathot - le Libérateur | `khim-tay-premiere-epee-de-naa-dry` | Rare | Pion | 2 | oui | testée |
@@ -249,7 +249,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Mer des Hommes | `filitus-archives-du-cloitre` | Rare | Bâtiment | 2 | oui | testée |
 | Moxya des larmes | `filitus-titan-d-airain` | Rare | Pion | 2 | oui | testée |
 | Muraille | `filitus-muraille` | Rare | Pion | 2 | oui | testée |
-| Plaine de la Victoire | `hera-ossuaire-d-hera` | Rare | Bâtiment | 2 | oui | testée |
+| Plaine des hommes | `hera-ossuaire-d-hera` | Rare | Bâtiment | 2 | oui | testée |
 | Premier Arbre | `filitus-bosquet-sacre` | Rare | Bâtiment | 2 | oui | testée |
 | Repli ordonné | `filitus-repli-ordonne` | Rare | Sort | 2 | oui | testée |
 | Sœur des feuilles | `filitus-soeur-des-feuilles` | Rare | Pion | 2 | oui | testée |
@@ -324,7 +324,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Abordage | `renanda-abordage-2` | Épique | Sort | 3 | oui | testée |
 | Désespoir | `renanda-errol-capitaine-du-leviathan` | Épique | Pion | 3 | oui | testée |
 | Grande marée | `renanda-grande-maree` | Épique | Sort | 3 | oui | testée |
-| Hodora | `renanda-docks-avances` | Épique | Bâtiment | 3 | oui | testée |
+| Hodara | `renanda-docks-avances` | Épique | Bâtiment | 3 | oui | testée |
 | La Bourde | `renanda-horloge-du-monde` | Épique | Bâtiment | 3 | oui | testée |
 | Leopold De Ponce | `renanda-ecureuil-mecanique` | Épique | Pion | 3 | oui | testée |
 | Longue vue | `renanda-bordee` | Épique | Sort | 3 | oui | testée |

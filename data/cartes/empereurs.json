@@ -21,7 +21,8 @@
     "decks": [],
     "exemplaires": 0,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Elle siège parmi les gardien·nes d'Eraser, mais n'en est pas une : venue d'Odaser, une autre Noc'Sotra, et du plan de ce qui ne devrait pas exister, elle est Hépo, le père d'Azazir. Hastur l'a choisie pour tous les sauver."
   },
   {
     "id": "empereur-dirakas-reine-des-chuchotements-mere-des-araignees",
@@ -47,7 +48,8 @@
     "decks": [],
     "exemplaires": 0,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Quand Vagemus ne peut plus porter les secrets des dix gardien·nes, il supplie Rakrygma de créer une entité qui garde tout ce qu'on lui confie : ainsi naît Dirakäs, la reine des secrets. Dès ses premières secondes, des milliers d'araignées sortent de son corps pour récolter les secrets qui pèsent sur le monde ; plus elle en garde, plus elle grossit. Trahie par ses chuchoteuses, qui livrent à Héra les secrets de Khim Tay, elle leur verdit la peau, vole le corps du gardien et le mène aux Dunaäy du Sud. Elle seule connaît le vrai père d'Azazir. Dans ses profondeurs, elle a recueilli Lila, l'enfant perdue."
   },
   {
     "id": "empereur-eraserias-createur-de-monde",
@@ -73,7 +75,8 @@
     "decks": [],
     "exemplaires": 0,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Eraserias, la Noc'Sotra endormie dont la carapace de terre et d'eau est le monde d'Eraser, autour de sa Dar'Pha. Son réveil annoncerait la fin du monde."
   },
   {
     "id": "empereur-filitus-vie-eternelle",
@@ -98,7 +101,8 @@
     "decks": [],
     "exemplaires": 0,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Filitus, la Pureté : divinité de la vie, du pardon et de la clémence, priée par humains et orcs. Le Filitisme naît de ses livres ; l'épée Vie et l'Éclat portent son nom."
   },
   {
     "id": "empereur-hastur-la-perpetuation-l-extinction",
@@ -124,7 +128,8 @@
     "decks": [],
     "exemplaires": 0,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Le gardien de la planète Odaser. Pour une faute jamais révélée, les neuf gardiens universels ont détruit sa planète et son peuple ; incapable de s'éteindre, il a condamné sa planète à errer dans l'entre-deux. Ce sont eux que l'on appelle les démons. Leur but : faire entendre leur justice."
   },
   {
     "id": "empereur-hera",
@@ -150,7 +155,8 @@
     "decks": [],
     "exemplaires": 0,
     "statut": "Nouvelle",
-    "note": "(subit par ce pion)"
+    "note": "(subit par ce pion)",
+    "lore": "Gardienne de la jouissance et de la souffrance, Héra veut un peuple à son image. Unie à Ilimiafor, elle enfante Unathmas, Rodyde, Miranred, Aldmarad et Umsurg, et place les onze enfants de Miranred dans l'Assemblée, qui devient pourpre. Elle fait torturer les araignées pour percer les secrets de Khim Tay, manipule Rakrygma pour lui prendre le pouvoir de la Vie et crée avec lui les Huvry'Or, dont Rodyde s'attribue le mérite."
   },
   {
     "id": "empereur-khim-tay",
@@ -176,7 +182,8 @@
     "decks": [],
     "exemplaires": 0,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Seul gardien jamais jugé, maître de la résurrection, Khim Tay ramène quiconque à la vie. Jaloux des peuples des autres dieux et incapable d'en créer un seul, il relève les Orarion tombés en Valrarion, peuple sa cité de Val'Soul, puis trouve l'Œil, éclat d'étoile tombé du ciel : avec ses fils, il torture deux humains pendant deux siècles pour faire naître les Naädris (649 du 1er âge). Il ressuscite en secret, enseigne la résurrection aux Dunaäy du Sud et enferme Mazmur à la bataille du sable noir. En 669, il disparait, l'âme aspirée par Misère."
   },
   {
     "id": "empereur-mazmur-la-paix-et-la-guerre",
@@ -201,7 +208,8 @@
     "decks": [],
     "exemplaires": 0,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Gardienne de la paix et de la guerre. Elle lève l'armée des dieux contre Mélène, puis, après le Déluge, prend la place de Rénandä dans les océans et donne la parole aux créatures d'Adaröd, les Hesh'Lir. Pendant la guerre du blanc et du noir, elle éveille les créatures de Rénandä : les Nashärä deviennent les Nash'Mur, si pacifiques qu'ils refusent de se battre pour elle, les Lurïn deviennent les Lhundar et les Trikon, les Trakiar. De son amour pour Zemo naît Voldana, le Pardon ; de Miterin, Zam'Man. Partisane de la guerre totale contre Khim Tay, elle l'affronte à la bataille du sable noir et y est enfermée."
   },
   {
     "id": "empereur-naas-gardienne-de-la-lune",
@@ -227,7 +235,8 @@
     "decks": [],
     "exemplaires": 0,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "La Miséricorde et la Rancœur. Gardienne de la lune, Naäs veille sur Eraser par les yeux de ses hiboux. Elle fait naître Lär et Rär des cendres de Vélarus et aime Khim Tay, dont elle a un fils mortel, Ulrïs."
   },
   {
     "id": "empereur-renanda-reine-des-profondeurs",
@@ -252,7 +261,8 @@
     "decks": [],
     "exemplaires": 0,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Créée par Rakrygma pour veiller sur les tréfonds et l'océan de lave, Rénandä crée les Agan pour l'aider. Quand le cataclysme des Abîmes gronde, seule Vizius descend combattre à ses côtés ; les dieux la punissent pourtant de son échec et la lient aux profondeurs. Sa rage engendre tempêtes et cyclones, puis le Kraken, le Léviathan et les Trikon ; les larmes de Vizius, devenues méduses, l'apaisent enfin, et elle crée « mille et un poissons ». Quand La'Tay lui vole ses méduses, de l'affront naît son dernier enfant, jamais nommé : il déclenche le Déluge, et Rénandä ne lui survit pas. Les marins libres la prient encore."
   },
   {
     "id": "empereur-saalafaiil-la-chance-et-le-controle",
@@ -277,7 +287,8 @@
     "decks": [],
     "exemplaires": 0,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Un gardien venu d'une planète inconnue, sur Eraser pour s'amuser avec les mortels. Il est enfermé depuis des siècles à la Cité des Corbeaux. Mais l'est-il vraiment ?"
   },
   {
     "id": "empereur-zemo-le-silence-ou-la-musique",
@@ -302,7 +313,8 @@
     "decks": [],
     "exemplaires": 0,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Gardien du silence et de la musique. Après le Déluge, il crée la Boîte de Zemo, qui contient toutes les notes qu'il a inventées : ainsi naît la musique, et la Sainte Symphonie. Mazmur en tombe amoureuse ; de leur amour naît Voldana, le Pardon. À la fin de l'âge des pluies, Kalvan force la Cité des Dix et l'achève de sa main : c'est le premier gardien tué. Toutes les notes sont libérées pour que les mortels se souviennent de lui, et la Boîte, qui ne contient plus que le silence absolu, est enterrée avec lui dans le Tombeau du Silence."
   },
   {
     "id": "empereur-l-inconnue",
@@ -325,7 +337,8 @@
     "decks": [],
     "exemplaires": 0,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "L'Inconnue arpente les forêts. Son pouvoir, d'origine divine, peut exaucer n'importe quel vœu. Gardienne anonyme ou autre chose ? Nul ne connaît sa véritable identité… à part les araignées."
   },
   {
     "id": "empereur-rakrygma-le-pouvoir-et-l-impuissance",
@@ -348,6 +361,7 @@
     "decks": [],
     "exemplaires": 0,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Gardien·ne de la puissance et de l'impuissance, seul·e gardien·ne capable de créer la vie. De ses mains naissent Rénandä, les reines des Cieux avec Odös, Hyndarr et Dirakäs ; avec l'Orarion Valaïs, elle fonde la lignée rakrienne, dont les larmes donnent l'Or Blanc. Manipulé·e par Héra, elle lui cède le pouvoir de la Vie. Elle tue Mélène de sa main et condamne Hyndarr à créer des golems sans fin. Pour arrêter Margorn, elle l'attire dans la brèche vers le cœur du monde et succombe à sa colère ; seules ses cendres reposent au Tombeau du Silence."
   }
 ]

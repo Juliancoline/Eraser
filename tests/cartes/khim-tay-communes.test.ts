@@ -131,27 +131,27 @@ describe('Khim Tay : cartes communes', () => {
     expect(r.construits.piles[0][0]).not.toEqual(dessus);
   });
 
-  it('khim-tay-mur (Voile noire) : Ancré, occupe 2 cases ; vos pions tirent à travers, et leur attaque inflige alors +2 dégâts', () => {
+  it('khim-tay-mur (Voile noire) : Ancré, occupe 3 cases ; vos pions tirent à travers, et leur attaque inflige alors +1 dégât', () => {
     const e = positionVide('jeu');
     const { etat } = jouerCarte(e, 'khim-tay-mur', { case: { x: 2, y: 1 } });
     const mur = etat.pions.find((p) => p.modele === 'khim-tay-mur')!;
-    expect(mur).toMatchObject({ largeur: 2, pv: 3, atk: 0 });
+    expect(mur).toMatchObject({ largeur: 3, pv: 3, atk: 0 });
     expect(mur.motsCles).toEqual(['Ancré']);
     expect(mur.deplacement.cases).toBe(0);
-    // Les 2 cases (2,1) et (3,1) sont occupées.
+    // Les 3 cases (2,1), (3,1) et (4,1) sont occupées (21/12/2026 : 3 cases au lieu de 2).
     const pose = donnerCarte(etat, 0, 'khim-tay-archer');
     etat.joueurs[0].faveurs.khim_tay += 1;
-    for (const x of [2, 3]) refus(etat, { type: 'jouer_carte', joueur: 0, carte: pose, case: { x, y: 1 } });
+    for (const x of [2, 3, 4]) refus(etat, { type: 'jouer_carte', joueur: 0, carte: pose, case: { x, y: 1 } });
 
-    // Un Archer allié tire à travers la Voile : 2 + 2 dégâts ; la Voile n'est pas touchée.
+    // Un Archer allié tire à travers la Voile : 2 + 1 dégâts (21/12/2026 : +1 au lieu de +2) ; la Voile n'est pas touchée.
     const f = positionVide('combat');
-    const voile = poser(f, 'khim-tay-mur', 0, 2, 2); // (2,2) et (3,2)
+    const voile = poser(f, 'khim-tay-mur', 0, 2, 2); // (2,2), (3,2) et (4,2)
     const archer = poser(f, 'universelles-archer', 0, 3, 0);
     const cible = poser(f, TEMOIN, 1, 3, 4);
     fixerStats(f, cible, { pv: 9 });
     expect(ciblesPossibles(f, archer.uid).pions).toEqual([cible.uid]);
     const r = jouer(f, { type: 'attaquer', joueur: 0, pion: archer.uid, cible: { pion: cible.uid } });
-    expect(pion(r, cible.uid)!.pv).toBe(9 - 4);
+    expect(pion(r, cible.uid)!.pv).toBe(9 - 3);
     expect(pion(r, voile.uid)!.pv).toBe(3);
     // Sans la Voile entre eux : 2 dégâts.
     const g = positionVide('combat');

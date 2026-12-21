@@ -15,8 +15,8 @@
       "divinite": "khim_tay",
       "empereur": "empereur-dirakas-reine-des-chuchotements-mere-des-araignees",
       "archetype": "Araignées · agressif",
-      "description": "Un essaim de jetons Araignée, Rapides grâce à Dirakäs, qui couvre le plateau dès les premiers tours : Toile, Couvée, Le passage d'Ornuk, les Chevaucheurs d'araignée, les Mages de la Mort et la Mère pondeuse les font naître ; la Tiseuse de toile leur donne Double attaque, Lila et les Écoles de Guerre les rendent dangereux. Dirakäs vole au-dessus de la mêlée.",
-      "plan": "Poser Le passage d'Ornuk, la Bibliothèque interdite et les Écoles de Guerre ; jouer Toile et les Chevaucheurs d'araignée dès le premier tour, puis déployer les Araignées du Val'Helm au milieu de l'essaim ; avancer vite, les Araignées sont Rapides (4 H V) et ne comptent pas dans les 3 déplacements ; la Tiseuse de toile fait attaquer chaque Araignée deux fois, Pris dans la toile les lance de 2 cases plus loin, Lila et la Mère pondeuse les renforcent ; Piqûre de Dirakäs fait voler un pion jusqu'aux Empereurs adverses, qu'Anemos va chercher aussi.",
+      "description": "Un essaim de jetons Araignée, Rapides grâce à Dirakäs, qui couvre le plateau dès les premiers tours : Toile, Couvée, La Caverne d'Araknokdir, les Chevaucheurs d'araignée, les Mages de la Mort et la Mère pondeuse les font naître ; la Tiseuse de toile leur donne Double attaque, Lila et les Écoles de Guerre les rendent dangereux. Dirakäs vole au-dessus de la mêlée.",
+      "plan": "Poser La Caverne d'Araknokdir, la Bibliothèque interdite et les Écoles de Guerre ; jouer Toile et les Chevaucheurs d'araignée dès le premier tour, puis déployer les Araignées du Val'Helm au milieu de l'essaim ; avancer vite, les Araignées sont Rapides (4 H V) et ne comptent pas dans les 3 déplacements ; la Tiseuse de toile fait attaquer chaque Araignée deux fois, Pris dans la toile les lance de 2 cases plus loin, Lila et la Mère pondeuse les renforcent ; Piqûre de Dirakäs fait voler un pion jusqu'aux Empereurs adverses, qu'Anemos va chercher aussi.",
       "cartes": [
         {
           "id": "khim-tay-nid-d-araignees",
@@ -395,8 +395,8 @@
       "divinite": "filitus",
       "empereur": "empereur-filitus-vie-eternelle",
       "archetype": "Humains et grosses cartes · milieu de partie",
-      "description": "Une armée d'Humains solides (Soldats Haut-Homme, Paladins, Guerriers) que les Porte étendard et Honneur renforcent, que le Meneur de troupe fait avancer plus vite et que les Mages de la terre font durer, puis de grosses cartes : Golems de pierre et Pousses de Golem, Jathot, Ahvaïn, Rodrygue IV et Hyndarr, que la Plaine de la Victoire pose gratuitement et qu'Œil de Filitus double.",
-      "plan": "Poser Honneur, Staria, le Marché ambulant, les Écoles de Guerre et Belleville (les PO des Porte étendard, du Meneur de troupe et des Guerriers) ; tenir la ligne avec les Soldats Haut-Homme (Bouclier) et les Paladins, qu'Enraciné rend Magnétiques, renforcés par les Porte étendard (+1 ATK et +1 PV à tous les Humains) et accélérés par le Meneur de troupe (+1 déplacement aux Guerriers) ; la Plaine de la Victoire sort le premier pion du deck gratuitement ; Pousse de Golem devient un 6/6 dès qu'un Golem de pierre est en jeu ; Jathot copie le plus gros pion ; Ahvaïn, Rodrygue IV et Hyndarr, puis Œil de Filitus, pour la fin de partie.",
+      "description": "Une armée d'Humains solides (Soldats Haut-Homme, Paladins, Guerriers) que les Porte étendard et Honneur renforcent, que le Meneur de troupe fait avancer plus vite et que les Mages de la terre font durer, puis de grosses cartes : Golems de pierre et Pousses de Golem, Jathot, Ahvaïn, Rodrygue IV et Hyndarr, que la Plaine des hommes pose gratuitement et qu'Œil de Filitus double.",
+      "plan": "Poser Honneur, Staria, le Marché ambulant, les Écoles de Guerre et Belleville (les PO des Porte étendard, du Meneur de troupe et des Guerriers) ; tenir la ligne avec les Soldats Haut-Homme (Bouclier) et les Paladins, qu'Enraciné rend Magnétiques, renforcés par les Porte étendard (+1 ATK et +1 PV à tous les Humains) et accélérés par le Meneur de troupe (+1 déplacement aux Guerriers) ; la Plaine des hommes sort le premier pion du deck gratuitement ; Pousse de Golem devient un 6/6 dès qu'un Golem de pierre est en jeu ; Jathot copie le plus gros pion ; Ahvaïn, Rodrygue IV et Hyndarr, puis Œil de Filitus, pour la fin de partie.",
       "cartes": [
         {
           "id": "filitus-forge-sacree",
@@ -680,7 +680,7 @@
       "empereur": "empereur-filitus-vie-eternelle",
       "archetype": "Arbres · contrôle",
       "description": "Une forêt qui pousse : jetons Arbre de Forêt (qui peut aussi changer 2 Arbres en Dryades), du Premier Arbre, des Dryades et de Mélène, transformés en Dryades par la Fôrêt enchantée, l'Ensorceleuse et Marche de la forêt. Filitus - Vie Éternelle se soigne derrière les Racines vivantes et les Portes vertes, et Filitu'Hoi fait grandir ses Empereurs.",
-      "plan": "Poser beaucoup de bâtiments (Staria pour piocher, Vallée des pardonnées, et les Marchés ambulants pour les PO du Premier Arbre, de la Fôrêt enchantée et de Filitu'Hoi) ; entourer les Empereurs de Racines vivantes, de Portes vertes et d'Arbres ; gêner l'adversaire avec Veille sacrée ; les Sœurs des feuilles tirent à travers la forêt (Rayon X), plus fort à chaque allié traversé ; les Sorcières Cir'Hoi et Moxya grandissent avec les Arbres, Cernutolt les échange contre des cartes ; Mélène et Marche de la forêt changent la forêt en armée qui marche sur les Empereurs adverses ; Hyndarr tient le centre.",
+      "plan": "Poser beaucoup de bâtiments (Staria pour piocher, Vallée des pardonnées, et les Marchés ambulants pour les PO du Premier Arbre, de la Fôrêt enchantée et de Filitu'Hoi) ; entourer les Empereurs de Racines vivantes, de Portes vertes et d'Arbres ; gêner l'adversaire avec Veille sacrée ; les Sœurs des feuilles tirent à travers la forêt (Rayon X), plus fort à chaque allié traversé ; les Sorcières Cir'Hoi et Moxya grandissent avec les Arbres, Ernutholt les échange contre des cartes ; Mélène et Marche de la forêt changent la forêt en armée qui marche sur les Empereurs adverses ; Hyndarr tient le centre.",
       "cartes": [
         {
           "id": "filitus-valee-des-pardonnees",
@@ -879,8 +879,8 @@
       "divinite": "filitus",
       "empereur": "empereur-mazmur-la-paix-et-la-guerre",
       "archetype": "Forteresse et artillerie · contrôle",
-      "description": "Une forteresse de bâtiments solides (Forteresse, Remparts de la cité) derrière laquelle tirent les engins de siège : Canons de guerre, Canons (Explosif), Catapultes, le Trébuchet, Canons supérieurs et Béliers. Hodora et L'Humanité avancent la zone de déploiement. Filitus et Renanda, avec Mazmur pour les faveurs.",
-      "plan": "Poser beaucoup de bâtiments : les Remparts de la cité (+1 ATK aux engins de siège de leur colonne), les Casernes, la Mer des naufragés et le Bateau pirate, puis la Forteresse qui les rend Blindés ; abriter les tireurs derrière les Remparts et les Portes vertes ; détruire les bâtiments adverses avec le Trébuchet (+4 dégâts contre eux), le Bélier et Dynamite ; Hodora (3e rangée pour vos pions) et L'Humanité rapprochent les canons, Ödos pousse l'adversaire.",
+      "description": "Une forteresse de bâtiments solides (Forteresse, Remparts de la cité) derrière laquelle tirent les engins de siège : Canons de guerre, Canons (Explosif), Catapultes, le Trébuchet, Canons supérieurs et Béliers. Hodara et L'Humanité avancent la zone de déploiement. Filitus et Renanda, avec Mazmur pour les faveurs.",
+      "plan": "Poser beaucoup de bâtiments : les Remparts de la cité (+1 ATK aux engins de siège de leur colonne), les Casernes, la Mer des naufragés et le Bateau pirate, puis la Forteresse qui les rend Blindés ; abriter les tireurs derrière les Remparts et les Portes vertes ; détruire les bâtiments adverses avec le Trébuchet (+4 dégâts contre eux), le Bélier et Dynamite ; Hodara (3e rangée pour vos pions) et L'Humanité rapprochent les canons, Ödos pousse l'adversaire.",
       "cartes": [
         {
           "id": "filitus-remparts-de-la-cite",

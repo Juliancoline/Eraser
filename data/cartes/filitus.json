@@ -26,7 +26,8 @@
     ],
     "exemplaires": 3,
     "statut": "Repris",
-    "note": null
+    "note": null,
+    "lore": "Les Dryades sont nées des amours des Tréants de Mélène et des Dunaäy : des nymphes qui protègent la nature."
   },
   {
     "id": "filitus-guerrier",
@@ -55,7 +56,8 @@
     ],
     "exemplaires": 3,
     "statut": "Complété",
-    "note": "Effet ajouté (case vide). Pas de Bouclier : en simulation, un Guerrier à Bouclier gagnait 75 % de ses duels."
+    "note": "Effet ajouté (case vide). Pas de Bouclier : en simulation, un Guerrier à Bouclier gagnait 75 % de ses duels.",
+    "lore": "Les Haut-Hommes, héritiers des Haüt et peuple de la sainte lignée Rodrygue, remportent la Grande Conquête en 520 du 4e âge. Leurs soldats tiennent les Terres du Centre."
   },
   {
     "id": "filitus-archer",
@@ -84,7 +86,8 @@
     ],
     "exemplaires": 3,
     "statut": "Complété",
-    "note": "Effet ajouté. Choix à chaque tour : tirer ou soigner."
+    "note": "Effet ajouté. Choix à chaque tour : tirer ou soigner.",
+    "lore": "Les archers des forêts Cir'Hoites, héritiers des Dlyäde. On ne les voit pas tirer : on entend la flèche, puis plus rien."
   },
   {
     "id": "filitus-frere-soigneur",
@@ -113,7 +116,8 @@
     ],
     "exemplaires": 3,
     "statut": "Complété",
-    "note": "« Mage » sans effet dans ta feuille. Inspiré du Robot de soutien."
+    "note": "« Mage » sans effet dans ta feuille. Inspiré du Robot de soutien.",
+    "lore": "Les Iondes sont des humanoïdes bestiaux des jungles d'Ymrid, parmi les créatures les plus dangereuses de ces forêts mortelles. Capables de traquer leurs proies sur des kilomètres, ce sont les meilleurs chasseurs du continent."
   },
   {
     "id": "filitus-rempart",
@@ -290,7 +294,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": ""
+    "note": "",
+    "lore": "Nés du sang corrompu d'Umsurg, les nouveaux Huvry'Or sont des humains transformés de force pour dominer les hommes et régner sur les Terres du Centre."
   },
   {
     "id": "filitus-benediction",
@@ -316,7 +321,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": "Ancienne Armure plasma."
+    "note": "Ancienne Armure plasma.",
+    "ambiance": "Qui a dit qu'on en trouvait jamais ?"
   },
   {
     "id": "filitus-priere-de-guerison",
@@ -420,7 +426,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": "Ancienne Utopie."
+    "note": "Ancienne Utopie.",
+    "lore": "Filitus, la Pureté : divinité de la vie, du pardon et de la clémence, priée par humains et orcs. Sa voix guidait les porteurs de l'Éclat de Filitus, mais son existence reste incertaine."
   },
   {
     "id": "filitus-grace-collective",
@@ -524,7 +531,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": "Ancien Laboratoire suspendu."
+    "note": "Ancien Laboratoire suspendu.",
+    "lore": "Ville des forêts orcs, capitale de l'Arfi'Hoi, où vit une tribu humaine Cir'Hoi : les Arfiens, ouverts au commerce. C'est l'une des seules villes à commercer avec les peuples inconnus de l'extrême nord-ouest, par-delà les gorges d'Âpre."
   },
   {
     "id": "filitus-jardin-du-cloitre",
@@ -548,7 +556,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": "Ancien Champ gravitationnel (2 → 3 faveurs)."
+    "note": "Ancien Champ gravitationnel (2 → 3 faveurs).",
+    "lore": "Capitale de la Principauté d'Amboise, dans les Terres du Centre, reliée à Shagva. Le prince d'Amboise y vit dans la luxure, et la ville excelle dans les nouvelles formes d'art : les meilleurs peintres du monde en viennent."
   },
   {
     "id": "filitus-puits-benit",
@@ -572,7 +581,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": null
+    "note": null,
+    "lore": "Le culte des Neuf naît de la découverte de la Cité de Rodyde (−90 avant le 1er âge), où se dressent les statues des neuf divinités. Les Yflör l'adoptent ; ceux qui refusent fondent les Dlyäde."
   },
   {
     "id": "filitus-forge-sacree",
@@ -596,7 +606,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": "Bâtiment de l'addon Solar."
+    "note": "Bâtiment de l'addon Solar.",
+    "lore": "Cité de l'Île du phoque, dans les Terres du Centre, reliée à Beaugeaux ; non loin, le village de la Retraite du guerrier. Edward Double dirige la cité et la flotte royale."
   },
   {
     "id": "filitus-muraille",
@@ -635,7 +646,7 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 4
+      "filitus": 6
     },
     "cout_faveurs_texte": "4",
     "atk": 2,
@@ -654,7 +665,8 @@
     ],
     "exemplaires": 2,
     "statut": "Modifié",
-    "note": "Le token arbre est un pion bâtiment. "
+    "note": "Le token arbre est un pion bâtiment. ",
+    "lore": "Dirigeante de la cité d'Ayotl, descendante de la sainte lignée, Moxya porte le sang de Filitus. Elle voue sa vie à la protection des forêts. Victime d'une malédiction de tristesse éternelle, elle pleure sans fin, et de ses larmes naissent des arbres."
   },
   {
     "id": "filitus-abbesse-de-filitus",
@@ -684,7 +696,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": "Ancien Néo androïde."
+    "note": "Ancien Néo androïde.",
+    "lore": "Tehualt, le gardien des forêts. Quand Ymrid s'attire à nouveau la colère des dieux, Tehualt le traque pour l'enfermer et le force à fuir vers le monde inconnu. Il est l'un des seuls dieux à fouler encore le monde connu, vestige d'un temps que lui seul a connu."
   },
   {
     "id": "filitus-percepteur-de-la-dime",
@@ -715,7 +728,8 @@
     ],
     "exemplaires": 2,
     "statut": "Modifié",
-    "note": "Ancien Percepteur (+1 $ → +1 faveur)."
+    "note": "Ancien Percepteur (+1 $ → +1 faveur).",
+    "lore": "Le jeune Erik De Fontaine mène la maison De Fontaine. En 1006, il prend le contrôle de l'île de l'Exil, jette Dame Lelenya en prison et dirige depuis la Cité des exilés."
   },
   {
     "id": "filitus-martyr",
@@ -747,7 +761,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": "Reprend l'idée de l'Horreur digitale à l'échelle d'un pion."
+    "note": "Reprend l'idée de l'Horreur digitale à l'échelle d'un pion.",
+    "lore": "Née humaine, Grâce subit le rituel de transformation qui fait d'elle une Huvry'Or. Par son sang royal, elle est choisie pour gouverner le nouvel Empire huvry'or des Terres du Centre. Son seul désir est la liberté."
   },
   {
     "id": "filitus-colosse-aux-chaines",
@@ -778,7 +793,8 @@
     ],
     "exemplaires": 2,
     "statut": "Repris",
-    "note": "Ancien Colosse magnétique."
+    "note": "Ancien Colosse magnétique.",
+    "lore": "Redoutable capitaine du Rax-Dia, cruel, sans pitié, ne laissant aucun survivant. La légende dit qu'il est l'un des seuls Nash'Mur nés hors de l'eau, et qu'il ne sait pas nager. On raconte aussi qu'il a tué l'un des sept Nim'Or, sans que personne sache lequel, et que la lanterne dont il ne se sépare jamais renferme l'âme d'un dieu. Il y a une dizaine d'années, Miakrevi aurait défié Rotas Qhat en duel à l'épée, pour une raison inconnue, et l'aurait vaincu."
   },
   {
     "id": "filitus-treve-sacree",
@@ -910,7 +926,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": "Ancienne Forêt artificielle."
+    "note": "Ancienne Forêt artificielle.",
+    "lore": "L'arbre géant né du corps de Mélène, mère de toutes les forêts. Siège du Conseil Sylvestre dès l'an 0 du 1er âge, ensanglanté par les Umatl en 97, tyrannisé par Keene, il est rasé par Ymrid en 1616."
   },
   {
     "id": "filitus-archives-du-cloitre",
@@ -938,7 +955,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": null
+    "note": null,
+    "lore": "Une mer de l'océan Nash, au large des Terres du Centre."
   },
   {
     "id": "filitus-le-moissonneur-d-airain",
@@ -967,7 +985,8 @@
     ],
     "exemplaires": 1,
     "statut": "Repris",
-    "note": "Ancien Moissonneur, payé en faveurs seules (3 $ + hybride → 7 faveurs Filitus)."
+    "note": "Ancien Moissonneur, payé en faveurs seules (3 $ + hybride → 7 faveurs Filitus).",
+    "lore": "Roi des Haut-Hommes et maître de l'Empire du Centre, héritier de la lignée Rodrygue. Rodrygue IV se bat pour la souveraineté de son peuple et lutte contre l'ascension des nouveaux Huvry'Or."
   },
   {
     "id": "filitus-compagnon-d-airain",
@@ -996,7 +1015,8 @@
     ],
     "exemplaires": 1,
     "statut": "Plafonné",
-    "note": "Ancien Robot de compagnie. Plafond +8 ajouté."
+    "note": "Ancien Robot de compagnie. Plafond +8 ajouté.",
+    "lore": "Sorcière des jungles d'Ymrid, Colette du bois tisse par sa magie des connexions interdites. On la cite parmi les grandes puissances du monde connu."
   },
   {
     "id": "filitus-l-elue",
@@ -1025,7 +1045,8 @@
     ],
     "exemplaires": 1,
     "statut": "Modifié",
-    "note": ""
+    "note": "",
+    "lore": "Reine des montagnes et de la glace, créée par Rakrygma. Elle dresse les trois pics célestes, élève la Cité des Dix et engendre les golems ; glacée de chagrin, elle est exilée sur les Océans éternels."
   },
   {
     "id": "filitus-hal-go-le-batisseur",
@@ -1035,7 +1056,7 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 6
+      "filitus": 7
     },
     "cout_faveurs_texte": "6",
     "atk": 2,
@@ -1054,7 +1075,8 @@
     ],
     "exemplaires": 1,
     "statut": "Nouveau",
-    "note": "Les arbres ne peuvent pas attaquer. L'attaque sert juste pour la Riposte."
+    "note": "Les arbres ne peuvent pas attaquer. L'attaque sert juste pour la Riposte.",
+    "lore": "Reine des racines, née de la terre trempée par la pluie d'Odös. Elle crée les Tréants et mène la guerre des forêts ; tuée par Rakrygma, son corps devient le Premier Arbre et les grandes forêts."
   },
   {
     "id": "filitus-tour-de-siege",
@@ -1116,7 +1138,8 @@
     ],
     "exemplaires": 1,
     "statut": "Nouveau",
-    "note": null
+    "note": null,
+    "lore": "Ahviän, la Sérénité, fille de Qhaaris et d'un phaener. Pour avoir choisi la nature plutôt que les dieux, elle est enfermée dans le labyrinthe des Agoniäs."
   },
   {
     "id": "filitus-couronne-d-airain",
@@ -1133,7 +1156,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Un de vos Empereurs gagne +3 ATK, +3 PV et +1 déplacement.\nIl devient Guerrier à la place de son archétype.",
+    "effet": "Un de vos pions ou Empereurs gagne +3 ATK, +3 PV et +1 déplacement.\nIl devient Guerrier à la place de son archétype.",
     "description_image": "Une épée longue de lumière verte, la garde faite de racines dorées, descend du ciel et se pose dans la main d'un Empereur couronné qui grandit et se redresse, l'armure resplendissante, prêt à marcher. Feuilles en spirale autour de la lame. Ciel ouvert au-dessus d'une forêt. Éclat d'or le long du tranchant.",
     "types": [
       "Equipement"
@@ -1144,7 +1167,8 @@
     ],
     "exemplaires": 1,
     "statut": "Modifié",
-    "note": "Ancien Néo empereur (+10 PV / +4 ATK → +6 / +3), pour désamorcer le combo avec la Citadelle."
+    "note": "Ancien Néo empereur (+10 PV / +4 ATK → +6 / +3), pour désamorcer le combo avec la Citadelle.",
+    "lore": "Vie, l'épée de Filitus, trouvée dans la Cité Oubliée par Haätl Zü : elle rend immortel son porteur. Ayotl Levert la rapporte au Conseil."
   },
   {
     "id": "filitus-perfection",
@@ -1172,7 +1196,8 @@
     ],
     "exemplaires": 1,
     "statut": "Nouveau",
-    "note": "Ancien Nouvel élément."
+    "note": "Ancien Nouvel élément.",
+    "lore": "L'Éclat de Filitus, fragment d'une Dar'Pha : un éclat que Keene trouve et par lequel la voix de Filitus guide ses porteurs."
   },
   {
     "id": "filitus-concile-des-trois",
@@ -1258,7 +1283,8 @@
     ],
     "exemplaires": 1,
     "statut": "Modifié",
-    "note": "Ancien Soleil artificiel (6 $ + 6 → 3 $ + 5). Limité aux pions à 4 faveurs ou moins."
+    "note": "Ancien Soleil artificiel (6 $ + 6 → 3 $ + 5). Limité aux pions à 4 faveurs ou moins.",
+    "lore": "La cité cachée des forêts Cir'Hoites, lieu des grands rites Cir'Hoi ; nul étranger n'en trouve l'entrée. Le roi haüt Esabel II et Roysia Levert, cheffe des Filitois, la bâtissent en 1670 du 1er âge pour accueillir les réfugiés chassés par la chute du Conseil Sylvestre. L'alliance ne dure que vingt-cinq ans : Louïlt Rodrygue prend la cité, tue Roysia et chasse les Filitois vers Ayotl, ce qui déclenche une guerre des forêts perdue par les Haüt."
   },
   {
     "id": "filitus-citadelle-de-filitus",
@@ -1286,7 +1312,8 @@
     ],
     "exemplaires": 1,
     "statut": "Modifié",
-    "note": "Ancienne Cité des nuages. Un seul mode par tour (un actif par bâtiment)."
+    "note": "Ancienne Cité des nuages. Un seul mode par tour (un actif par bâtiment).",
+    "lore": "La seule démocratie connue : une cité-État de la Baie des Pirates, de l'autre côté de l'océan Nash. Fondée vers 700 du 4e âge, elle vit une explosion scientifique (vaccin, téléphérique, lanternes) et s'ouvre sur l'intérieur des terres."
   },
   {
     "id": "filitus-sorciere-cir-hoi",
@@ -1315,7 +1342,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouvelle",
-    "note": "S'actualise en fonction des arbres sur le plateau."
+    "note": "S'actualise en fonction des arbres sur le plateau.",
+    "lore": "Les Cir'Hoi, tribus des forêts héritières des Dlyäde, n'ont pas de genre et prennent un signe solaire selon leur mois de naissance. Leurs sorcières veillent sur les grands rites de Filitu'Hoi."
   },
   {
     "id": "filitus-sorciere-du-dieu-sans-nom",
@@ -1346,11 +1374,12 @@
     ],
     "exemplaires": 3,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Les Yül sont une tribu matriarcale de sorcières (80 → 1216 du 1er âge) qui migre vers les terres sans soleil. Elles sont les ancêtres des Humaines de Val'Helm et des Maga."
   },
   {
     "id": "filitus-cernutolt",
-    "nom": "Cernutolt",
+    "nom": "Ernutholt - Marin du Sinathesïa",
     "deck": "Filitus",
     "rarete": "Rare",
     "categorie": "Pion",
@@ -1363,7 +1392,7 @@
     "pv": 4,
     "deplacement": "1 D",
     "portee": "4 D",
-    "effet": "Actif : sacrifiez un jeton Arbre adjacent pour piocher 2 cartes.",
+    "effet": "Actif : sacrifiez un jeton Arbre pour piocher 2 cartes.",
     "description_image": "Cernutolt, vieux mage barbu aux cheveux blancs tressés de lierre, robe de mousse, pose la main sur un tronc d'arbre qui se dissout en lumière et en feuilles ; deux feuilles dorées montent vers ses mains. Bois sacré au crépuscule. Lueur dorée sur son visage ridé.",
     "types": [
       "Humain",
@@ -1375,7 +1404,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Marin du Sinathesïa, mage de la terre et fidèle de Rotas Qhat. Cir'Hoi, pirate et médecin, Ernutholt suit son capitaine depuis des années."
   },
   {
     "id": "filitus-golem-de-pierre-2",
@@ -1404,7 +1434,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Les golems sont les enfants d'Hyndarr. Ils ignorent la peur et la souffrance, pas la tristesse ; leurs corps tombés ont formé montagnes et collines."
   },
   {
     "id": "filitus-ifloris-reine-des-fleurs",
@@ -1433,7 +1464,8 @@
     ],
     "exemplaires": 1,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Reine des fleurs née du premier soleil. Pour apaiser les volcans, elle change des âmes en êtres de lumière, les fées ; Valaäs l'exécute à la bataille des âmes. Sa tombe, à l'est, guérit les nouveau-nés."
   },
   {
     "id": "filitus-l-ensorceleuse",
@@ -1472,7 +1504,7 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "filitus": 8
+      "filitus": 9
     },
     "cout_faveurs_texte": "",
     "atk": null,
@@ -1517,7 +1549,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Un éclat de roche qui roule, s'arrête, se relève. Le jeune golem deviendra une montagne."
   },
   {
     "id": "filitus-valee-des-pardonnees",
@@ -1538,11 +1571,12 @@
     ],
     "exemplaires": 3,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "La terre des Nor'Hoi, un peuple pacifiste. La vallée des Pardonnées accueille quiconque cherche un refuge."
   },
   {
     "id": "hera-ossuaire-d-hera",
-    "nom": "Plaine de la Victoire",
+    "nom": "Plaine des hommes",
     "deck": "Filitus",
     "rarete": "Rare",
     "categorie": "Bâtiment",
@@ -1564,7 +1598,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": "Bâtiment rare de l'addon Bio."
+    "note": "Bâtiment rare de l'addon Bio.",
+    "lore": "Au 2e âge, orcs et humains s'y affrontent dans une bataille épique. La plaine en garde le nom, et l'herbe y pousse encore plus drue qu'ailleurs."
   },
   {
     "id": "filitus-foret-enchante",
@@ -1619,7 +1654,8 @@
     ],
     "exemplaires": 2,
     "statut": "Précisé",
-    "note": "Valeurs figées à l'arrivée, sinon elles changent à chaque coup."
+    "note": "Valeurs figées à l'arrivée, sinon elles changent à chaque coup.",
+    "lore": "Archer hors pair et passionné d'écriture, Jathot épouse à quinze ans Huacoàtl et Animenor. Quand Huacoàtl est exilé dans les terres sans soleil, ses maris le suivent ; après 27 ans, ils trouvent la cité de Khim Tay (485), où ses maris sont capturés : Jathot fuit avec l'épée Nuit. Accueilli en prophète à Atrophy, il inspire la migration des Yül, puis tue Keene le fidèle après trois jours de duel et libère les Dlyäde. Il épouse Ayotl Levert, fonde la cité d'Ayotl en 578 et y élève des tombes pour ses trois maris. Il meurt en 611, à 171 ans ; il est le premier à avoir vu l'« Enfer »."
   },
   {
     "id": "filitus-soeur-des-feuilles",
@@ -1648,6 +1684,7 @@
     "exemplaires": 3,
     "statut": "Nouvelle",
     "note": "",
-    "archetype": "Tireur d'élite"
+    "archetype": "Tireur d'élite",
+    "lore": "Prêtresses des forêts. On leur attribue le pouvoir d'entendre tout ce qui se dit, partout dans la forêt ; jamais pourtant elles n'ont divulgué le moindre secret."
   }
 ]

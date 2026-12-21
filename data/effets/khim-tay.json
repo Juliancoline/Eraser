@@ -75,8 +75,8 @@
   },
   "khim-tay-mur": {
     "statut": "a_relire",
-    "empreinte": "9c6603df",
-    "question": "« Vos pions qui tirent à travers infligent +2 » : interprétation retenue : vos pions tirent par-dessus la Voile noire (comme par-dessus le jeton Muraille), et une attaque qui passe à travers elle inflige +2 dégâts (une fois par Voile traversée). Les pions adverses ne tirent pas à travers elle (sauf Rayon X). Est-ce bien cela ?",
+    "empreinte": "485122e1",
+    "question": "« Vos pions qui tirent à travers infligent +1 » : interprétation retenue : vos pions tirent par-dessus la Voile noire (comme par-dessus le jeton Muraille), et une attaque qui passe à travers elle inflige +1 dégâts (une fois par Voile traversée). Les pions adverses ne tirent pas à travers elle (sauf Rayon X). Est-ce bien cela ?",
     "mots_cles": [
       "Ancré"
     ],
@@ -86,11 +86,11 @@
         "effets": [
           {
             "brique": "largeur",
-            "cases": 2
+            "cases": 3
           },
           {
             "brique": "tir_allie_par_dessus",
-            "bonus": 2
+            "bonus": 1
           }
         ]
       }

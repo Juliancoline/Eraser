@@ -200,7 +200,8 @@
     "exemplaires": 1,
     "exemplaires_par": "deck",
     "statut": "Complété",
-    "note": null
+    "note": null,
+    "lore": "Gardien d'une planète inconnue, le Père Saltim arpente l'espace et le temps à la recherche d'une anomalie qui ne semble se produire qu'à la période des fêtes…"
   },
   {
     "id": "universelles-bandages-de-campagne",
@@ -474,7 +475,8 @@
     "decks": [],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": ""
+    "note": "",
+    "lore": "Une boutique sans enseigne où chaque objet a une histoire, et chaque histoire un prix. L'antiquaire sait d'où vient tout ce qu'il vend ; il ne dit jamais qui le lui a vendu."
   },
   {
     "id": "renanda-chaudiere-centrale",
@@ -496,7 +498,8 @@
     "decks": [],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": "Bâtiment rare du Steam."
+    "note": "Bâtiment rare du Steam.",
+    "lore": "Un village de l'île de l'Exil, au bord du détroit des défunts, entre les Mines mouvantes et le Bois croupis."
   },
   {
     "id": "universelles-archer",
@@ -642,7 +645,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": "Ancienne Gare."
+    "note": "Ancienne Gare.",
+    "lore": "Cité de la Haute-Île, dans les Terres du Centre. Ses façades blanches et ses jardins suspendus descendent jusqu'à la mer ; non loin dorment le Palais des rêves et le Bois royal."
   },
   {
     "id": "filitus-reliquaire-vivant",
@@ -905,7 +909,8 @@
     "exemplaires": 3,
     "statut": "Nouvelle",
     "note": "",
-    "archetype": "Archée"
+    "archetype": "Archée",
+    "lore": "Les archers des Haut-Hommes, peuple de la sainte lignée Rodrygue, vainqueur de la Grande Conquête."
   },
   {
     "id": "universelles-meneur-de-troupe",

@@ -58,8 +58,8 @@ describe('Cartes du 20/12/2026', () => {
     refus(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 3, y: 2 } });
   });
 
-  it('hera-adlmarad-la-domination (Adlmarad) : 10 faveurs Héra ; chaque carte que vous piochez invoque 1 jeton Pantin', () => {
-    expect(modele('hera-adlmarad-la-domination')).toMatchObject({ coutFaveurs: { hera: 10 } });
+  it('hera-adlmarad-la-domination (Adlmarad) : 8 faveurs Héra ; chaque carte que vous piochez invoque 1 jeton Pantin', () => {
+    expect(modele('hera-adlmarad-la-domination')).toMatchObject({ coutFaveurs: { hera: 8 } });
     let e = positionVide('pioche');
     poser(e, 'hera-adlmarad-la-domination', 0, 7, 0);
     const pantins = (s: Etat) => s.pions.filter((p) => p.modele === 'jeton-pantin' && p.proprietaire === 0);
@@ -67,8 +67,9 @@ describe('Cartes du 20/12/2026', () => {
     if (e.pioche) e = jouer(e, { type: 'garder_carte', joueur: 0, index: 0 });
     if (e.decision) e = choisir(e, 0);
     expect(pantins(e)).toHaveLength(1);
-    // Sur votre zone de déploiement.
-    expect(pantins(e)[0].y).toBeLessThan(2);
+    // Pion bâtiment (21/12/2026) : il se pose comme eux, sur vos premières rangées (4 aux règles des tests).
+    expect(pantins(e)[0].types).toContain('Pion bâtiment');
+    expect(pantins(e)[0].y).toBeLessThan(e.options.rangeesPionsBatiments!);
     // Une pioche d'effet compte aussi, une carte par Pantin ; pas celles de l'adversaire.
     let r = appliquerEffets(e, 0, [{ brique: 'piocher', nombre: 2 }]).etat;
     while (r.decision) r = choisir(r, 0);
@@ -77,20 +78,30 @@ describe('Cartes du 20/12/2026', () => {
     expect(pantins(r)).toHaveLength(3);
   });
 
-  it('jeton-pantin (Pantin) : 1/1, immobile ; à sa mort, 1 dégât à un pion ou Empereur adverse aléatoire', () => {
-    const e = positionVide('combat');
+  it('jeton-pantin (Pantin, 21/12/2026) : 1/1, pion bâtiment immobile ; actif, échange sa place avec un pion ou Empereur allié', () => {
+    let e = positionVide('actifs');
     const p = poser(e, 'jeton-pantin', 0, 3, 1);
     expect([p.atk, p.pv, p.deplacement.cases]).toEqual([1, 1, 0]);
+    expect(p.types).toEqual(['Pion bâtiment', 'Fixe']);
     expect(deplacementsPossibles(e, p.uid)).toEqual([]);
-    const allie = poser(e, TEMOIN, 0, 5, 1);
-    const tueur = poser(e, TEMOIN, 1, 3, 2);
-    fixerStats(e, tueur, { atk: 3, pv: 9 });
-    e.joueurActif = 1;
-    const s = jouer(e, { type: 'attaquer', joueur: 1, pion: tueur.uid, cible: { pion: p.uid } });
-    expect(pion(s, p.uid)).toBeUndefined();
-    // Le seul pion adverse (vu du Pantin) est le tueur ; votre pion n'est pas touché.
-    expect(pion(s, tueur.uid)!.pv).toBe(8);
-    expect(pion(s, allie.uid)!.pv).toBe(2);
+    const allie = poser(e, TEMOIN, 0, 6, 3);
+    const emp = poser(e, 'empereur', 0, 0, 0, 'vrai');
+    poser(e, TEMOIN, 1, 4, 5); // un pion adverse n'est pas proposé
+    e = jouer(e, { type: 'activer', joueur: 0, source: p.uid });
+    expect(e.decision!.options).toHaveLength(2);
+    e = choisir(e, e.decision!.options.findIndex((o) => 'pion' in o && o.pion === allie.uid));
+    expect(pion(e, p.uid)).toMatchObject({ x: 6, y: 3 });
+    expect(pion(e, allie.uid)).toMatchObject({ x: 3, y: 1 });
+    expect(pion(e, emp.uid)).toMatchObject({ x: 0, y: 0 });
+    // Plus d'effet à sa mort.
+    const f = positionVide('combat');
+    const q = poser(f, 'jeton-pantin', 0, 3, 1);
+    const tueur = poser(f, TEMOIN, 1, 3, 2);
+    fixerStats(f, tueur, { atk: 3, pv: 9 });
+    f.joueurActif = 1;
+    const s = jouer(f, { type: 'attaquer', joueur: 1, pion: tueur.uid, cible: { pion: q.uid } });
+    expect(pion(s, q.uid)).toBeUndefined();
+    expect(pion(s, tueur.uid)!.pv).toBe(9);
   });
 
   it('hera-hospice-des-lepreux (Framansia) : actif, sacrifiez un pion allié ; vos pions et Empereurs gagnent +1 ATK', () => {

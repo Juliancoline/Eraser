@@ -56,24 +56,27 @@
   },
   "jeton-pantin": {
     "statut": "a_relire",
-    "empreinte": "fbcd444c",
+    "empreinte": "4849e33d",
     "mots_cles": [],
     "capacites": [
       {
-        "declencheur": "mort",
+        "declencheur": "actif",
         "effets": [
           {
-            "brique": "infliger",
-            "cible": {
-              "qui": "aleatoire",
+            "brique": "echanger_position",
+            "a": "soi",
+            "b": {
+              "qui": "choix",
               "objet": "pion_ou_empereur",
-              "camp": "adverse"
-            },
-            "valeur": 1
+              "camp": "allie",
+              "filtre": {
+                "sauf_soi": true
+              }
+            }
           }
         ]
       }
     ],
-    "question": "Pantin (20/12/2026) : « à sa mort, inflige 1 à un pion ou Empereur aléatoire » : lu comme un pion ou Empereur adverse (les effets qui blessent un allié le disent), tiré au hasard parmi tous, Camouflage compris. Est-ce bien cela ?"
+    "question": "Pantin (21/12/2026) : pion bâtiment, il n'a plus d'effet à sa mort ; « Actif : échange de place avec un pion ou Empereur allié » : il échange sa place avec un autre pion ou Empereur allié, au choix, où qu'il soit sur le plateau (un pion Ancré compris, l'effet étant allié). Est-ce bien cela ?"
   }
 }

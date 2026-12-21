@@ -27,7 +27,8 @@
     ],
     "exemplaires": 3,
     "statut": "Précisé",
-    "note": ""
+    "note": "",
+    "lore": "Recueillis par Za'lelelelele en 614 du 4e âge, les Zal'Dry vénèrent leur sauveur comme un dieu. Ses prêcheurs répandent la parole de la fausse idole, qui se fait passer pour la voix de Khim Tay."
   },
   {
     "id": "hera-guerrier",
@@ -57,7 +58,8 @@
     ],
     "exemplaires": 3,
     "statut": "Repris",
-    "note": null
+    "note": null,
+    "lore": "Les Zal'Dry sont des Orcs d'Um recueillis par Za'lelelelele en 614, puis déformés et asservis par les Naädris. Libres depuis la seconde guerre noire, ils sont maîtres de la Cité Éternelle."
   },
   {
     "id": "hera-archer",
@@ -86,7 +88,8 @@
     ],
     "exemplaires": 3,
     "statut": "Repris",
-    "note": "Explosif touche aussi vos propres pions voisins de la cible."
+    "note": "Explosif touche aussi vos propres pions voisins de la cible.",
+    "lore": "Héra veut un peuple à son image. Ses fidèles suivent les cultes de sang qu'Umsurg, son fils, sème à travers les âges."
   },
   {
     "id": "hera-repandeur-de-peste",
@@ -116,7 +119,8 @@
     ],
     "exemplaires": 3,
     "statut": "Précisé",
-    "note": "Portée limitée à 3 cases : infecter n'importe où pour 1 faveur était trop fort."
+    "note": "Portée limitée à 3 cases : infecter n'importe où pour 1 faveur était trop fort.",
+    "lore": "Serviteur de Lisvall'Ba pendant la guerre du sang, il sème la maladie. Hépo, la plus redoutée, déforme les phalanges et troue la peau : elle est mortelle à coup sûr."
   },
   {
     "id": "hera-mur",
@@ -264,7 +268,8 @@
     ],
     "exemplaires": 3,
     "statut": "Repris",
-    "note": null
+    "note": null,
+    "lore": "Un prêtre de la magie du sang, la magie d'Umsurg, cinquième enfant d'Héra, qui sème ses cultes à travers les âges."
   },
   {
     "id": "hera-chair-recousue",
@@ -399,7 +404,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": "Inspiré de Dictature."
+    "note": "Inspiré de Dictature.",
+    "lore": "Héra, la Jouissance et la Souffrance, veut un peuple à son image. Elle crée les Huvry'Or avec le pouvoir de la Vie pris à Rakrygma, et ses enfants Rodyde, Umsurg et Miranred étendent son pouvoir sur l'Assemblée divine."
   },
   {
     "id": "hera-offrande-sanglante",
@@ -452,7 +458,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": "Les goules remplacent les clones de l'ancien deck."
+    "note": "Les goules remplacent les clones de l'ancien deck.",
+    "lore": "Ils sortent des cimetières du Val'Naär au son des cors d'os, une marée de dos voûtés et de bouches tordues. Za'lelelelele a promis l'éternité ; les Zal'Dry viennent la réclamer."
   },
   {
     "id": "hera-charnier",
@@ -504,7 +511,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": "Inspiré du Centre de clonage."
+    "note": "Inspiré du Centre de clonage.",
+    "lore": "Place forte du nouvel empire de Za'lelelelele, Terreur est une ville zal'dry souterraine des Terres des Nuits Éternelles."
   },
   {
     "id": "hera-fosse-aux-cadavres",
@@ -606,7 +614,8 @@
     ],
     "exemplaires": 2,
     "statut": "Repris",
-    "note": "Ancien Porteur de spores."
+    "note": "Ancien Porteur de spores.",
+    "lore": "Hépo est née de la main de Lisvall'Ba. Phalanges déformées, trous dans la peau, démangeaisons, douleurs atroces : très contagieuse et toujours mortelle, elle a frappé la capitale des Haut-Hommes en 614 ; Arimzenel Ros'ne en est morte."
   },
   {
     "id": "hera-molosse-pestilent",
@@ -636,7 +645,8 @@
     ],
     "exemplaires": 2,
     "statut": "Complété",
-    "note": "Stats de ta feuille (2 faveurs, 2 ATK, 4 PV), effet ajouté."
+    "note": "Stats de ta feuille (2 faveurs, 2 ATK, 4 PV), effet ajouté.",
+    "lore": "Une expérience occulte menée par les savants d'Uazhul sur des Lär : elle a donné vie à une créature maudite, porteuse d'Hépo. Partout où on la voit, on annonce une catastrophe."
   },
   {
     "id": "hera-enfant-de-la-fange",
@@ -696,7 +706,8 @@
     ],
     "exemplaires": 2,
     "statut": "Modifié",
-    "note": "Commun 4 faveurs → Rare 3 faveurs, comme dans l'addon Bio. Se limite seul : l'Empereur n'a que 5 PV."
+    "note": "Commun 4 faveurs → Rare 3 faveurs, comme dans l'addon Bio. Se limite seul : l'Empereur n'a que 5 PV.",
+    "lore": "Dirigeante de la Cité Rouge, Amélia Rasdera se proclame impératrice du Daärar et déclenche la révolte Rasdera. Elle revendique Héra comme seule vraie divinité et accuse l'impératrice en place de se soumettre aux Naädris. Elle meurt d'une magie occulte ; son corps n'a jamais été retrouvé."
   },
   {
     "id": "hera-revenant",
@@ -760,7 +771,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": null
+    "note": null,
+    "lore": "Garde personnel de Za'lelelelele, Bel'Gu voue à son maître une adoration sans bornes. Il sait que Kal'Go prépare en secret la révolte des Zal'Dry, et il reste fidèle au roi en trahissant les siens."
   },
   {
     "id": "hera-peste-noire",
@@ -894,7 +906,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nommé",
-    "note": "Effet de ta feuille."
+    "note": "Effet de ta feuille.",
+    "lore": "Des fragments de l'âme d'Aldmarad peuplent le monde connu, logés dans des objets animés de toutes sortes. Un pantin qui cligne, une poupée qui se retourne : le père des pantins n'est jamais tout à fait mort."
   },
   {
     "id": "hera-puits-des-engeances",
@@ -920,7 +933,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": "Inspiré du Laboratoire interdit."
+    "note": "Inspiré du Laboratoire interdit.",
+    "lore": "Près du village de Morgul, en Edaï, au bord de la Forêt des morts-vivants, s'ouvre une brèche entre ce qui existe et ce qui n'est pas censé exister. Quiconque s'en approche fait d'horribles cauchemars."
   },
   {
     "id": "hera-scriptorium-pestifere",
@@ -948,7 +962,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": null
+    "note": null,
+    "lore": "Cité du Daärar, dans les Terres des Nuits Éternelles, où règne la famille Rasdera. Elle revendique son indépendance en 992 du 4e âge ; c'est de là qu'Amélia Rasdera lance la révolte."
   },
   {
     "id": "hera-hospice-des-lepreux",
@@ -976,7 +991,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": null
+    "note": null,
+    "lore": "Capitale du Val'Ulris, Framansia devient indépendante à la chute de l'Empire du Sang. C'est aujourd'hui une place forte, connue pour sa contrebande d'Élixir de Vie."
   },
   {
     "id": "hera-zajaex-us",
@@ -1005,7 +1021,8 @@
     ],
     "exemplaires": 1,
     "statut": "Repris",
-    "note": "Pion épique de l'addon Bio, coût 2 BIO → 5 faveurs : il devient 12/12."
+    "note": "Pion épique de l'addon Bio, coût 2 BIO → 5 faveurs : il devient 12/12.",
+    "lore": "Fils de Lisvall'Ba. Après la défaite et la mort de son père, Zajaex'us règne sur la Cité de Sang, où il torture des inconnus pour son plaisir. Il a recueilli Rosarielle pour s'en servir un jour à reprendre les anciennes terres de l'Empire du Sang : un jour, l'Empire renaîtra."
   },
   {
     "id": "hera-lisvall-ba-la-peste-vivante",
@@ -1035,7 +1052,8 @@
     ],
     "exemplaires": 1,
     "statut": "Modifié",
-    "note": "Ancienne Peste vivante (20 BIO → 10 faveurs). Actif ajouté pour que l'adversaire ne puisse pas simplement l'ignorer."
+    "note": "Ancienne Peste vivante (20 BIO → 10 faveurs). Actif ajouté pour que l'adversaire ne puisse pas simplement l'ignorer.",
+    "lore": "Le mage de sang le plus emblématique du monde connu (214–614 du 4e âge). Fils d'Umsurg, qui tue sa mère à sa naissance, l'élève et le torture, il prend la tête de l'Empire du Sang en 241, forge le poignard Silence et crée Hépo. Il est responsable de la plus grande épidémie que le monde ait jamais connue et déclenche la guerre du sang en 614, l'année où il disparaît. Son fils Zajaex'us règne aujourd'hui sur la Cité de Sang."
   },
   {
     "id": "hera-rosariel-mere-des-goules",
@@ -1066,7 +1084,8 @@
     ],
     "exemplaires": 1,
     "statut": "Complété",
-    "note": "Nom de ta feuille, effet ajouté."
+    "note": "Nom de ta feuille, effet ajouté.",
+    "lore": "Un Naädry qui agit dans l'ombre depuis des siècles : il gouverne comme un dieu sans en être un. Vénéré par les Zal'Dry, il se fait passer pour la voix de Khim Tay, pousse Alize A'Diel à massacrer les Naädris et se fait couronner roi de la Cité Éternelle en 1006."
   },
   {
     "id": "hera-la-bete-de-la-lande",
@@ -1100,7 +1119,8 @@
     ],
     "exemplaires": 1,
     "statut": "Nouveau",
-    "note": "Inspirée de la Bête immonde."
+    "note": "Inspirée de la Bête immonde.",
+    "lore": "Nor'Hoi exilé pour une injustice, Rayta s'engage comme acteur dans la troupe de théâtre du Ciel Noir. Il y rencontre Dalpa, puis devient un compagnon de route de Meerymah. Mordu par une Ionde dans les jungles d'Ymrid, il se transforme et prend le commandement d'une meute. Nul ne sait si, derrière la bête, Rayta est toujours là."
   },
   {
     "id": "hera-elu-d-hera",
@@ -1130,7 +1150,8 @@
     ],
     "exemplaires": 1,
     "statut": "Nouveau",
-    "note": "Ancienne Expérience 42."
+    "note": "Ancienne Expérience 42.",
+    "lore": "Cinquième enfant d'Héra et d'Ilimiafor, maître de la magie du sang. Il fonde l'Empire du Sang en 2102 du 2e âge, tue son frère Aldmarad, engendre les enfants maudits et traverse les âges en semant les cultes de sang, avant de disparaître en 241 du 4e âge."
   },
   {
     "id": "hera-grande-peste",
@@ -1294,7 +1315,8 @@
     ],
     "exemplaires": 1,
     "statut": "Nouveau",
-    "note": "Les dégats sur l'empereur ne se font qu'à partir du deuxième tour comme pour les pions (applique cette règle partout)"
+    "note": "Les dégats sur l'empereur ne se font qu'à partir du deuxième tour comme pour les pions (applique cette règle partout)",
+    "lore": "La cité du sang, au nord du Val'Helm, dans le Silençia. Pendant la Grande Guerre, Mofla Vavart la gouverne ; en 489, Nallmorri Rin'Dri et Rotas Qhat l'assiègent, et Nallmorri y meurt en sauvant Rotas. Aujourd'hui, Zajaex'us la gouverne d'une main cruelle, et des milliers de Kysös tournent autour de ses tours."
   },
   {
     "id": "khim-tay-za-lelelele",
@@ -1323,7 +1345,8 @@
     ],
     "exemplaires": 1,
     "statut": "Complété",
-    "note": ""
+    "note": "",
+    "lore": "L'une des enfants maudits d'Umsurg, sœur de Dalpa, de Lisvall'Ba et de Lila. Zajaex'us l'a recueillie pour en faire son héritière, et l'arme qui lui rendra un jour ses terres. Son pouvoir a déjà causé la mort de toute une ville ; elle n'en contrôle rien."
   },
   {
     "id": "hera-mage-de-sang-2",
@@ -1383,7 +1406,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Un vampire de l'Ordre des Béants, fondé par Vasile Davorin. Depuis quatre siècles, l'ordre tient une part du marché noir des Terres des Nuits Éternelles : trafic d'humains et d'organes."
   },
   {
     "id": "filitus-sanatorium-des-fievres",
@@ -1411,7 +1435,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": null
+    "note": null,
+    "lore": "Capitale des Terres du Centre, construite au siècle d'or, autrefois nommée « roi du sang ». Orcs et Haut-Hommes y vivent ensemble jusqu'au 16 mili de l'an 80 du 3e âge : ce jour-là, la garde d'Atis Premier descend dans les rues, et au matin la ville est rouge, 4 800 orcs et 284 Haut-Hommes morts. Le lendemain, Atis proclame depuis la capitale la Grande Conquête. Siège des rois Rodrygue, elle reste le cœur de l'Empire du Centre."
   },
   {
     "id": "hera-ba-hal-traitre-zal-dry",
@@ -1441,7 +1466,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Ancien conseiller de Za'lelelelele, Z'bela se rallie à Kal'Go et prend la tête du soulèvement des Zal'Dry contre le roi qu'il servait."
   },
   {
     "id": "hera-baiser-d-hera",
@@ -1496,7 +1522,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouvelle",
-    "note": "Cette "
+    "note": "Cette ",
+    "lore": "Créatures spectrales d'origine immatérielle. Les Kysös apparaissent dans notre réalité sur les lieux qui ont connu une grande souffrance, pour absorber l'âme des mortels. Des milliers tournent autour de la Cité de Sang comme des corbeaux."
   },
   {
     "id": "hera-mirenred-l-opportunite",
@@ -1525,7 +1552,8 @@
     ],
     "exemplaires": 1,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Miranred, l'Opportunité, troisième enfant d'Héra, née de l'ambition de sa mère quand Rodyde lui refuse le pouvoir. Avec Veddon, elle a onze enfants et les fait entrer dans l'Assemblée divine, qui devient pour la première fois majoritairement pourpre. Elle travaille au rêve de sa mère, un peuple à son image, mais Veddon fait voter contre : trahie, elle entre en guerre froide avec lui."
   },
   {
     "id": "hera-pluie-de-sang",
@@ -1605,7 +1633,8 @@
     ],
     "exemplaires": 1,
     "statut": "Nouvelle",
-    "note": "L'empereur d'averse le plus proche."
+    "note": "L'empereur d'averse le plus proche.",
+    "lore": "L'un des sept Nim'Or : une créature divine qui tombe du ciel dans un nuage épais pour couler des navires entiers."
   },
   {
     "id": "khim-tay-effacement",
@@ -1633,7 +1662,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": ""
+    "note": "",
+    "lore": "La bénédiction que les Zal'Dry reçoivent de Za'lelelelele : la promesse d'une vie éternelle, murmurée par la fausse idole à ceux qui ont tout perdu."
   },
   {
     "id": "hera-adlmarad-la-domination",
@@ -1643,14 +1673,14 @@
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "hera": 10
+      "hera": 8
     },
     "cout_faveurs_texte": "",
     "atk": 6,
     "pv": 3,
     "deplacement": "1 H V",
     "portee": "3 H V D",
-    "effet": "Passif : chaque fois que vous piochez une carte, invoquez 1 jeton Pantin sur votre zone de déploiement.",
+    "effet": "Passif : chaque fois que vous piochez une carte, invoquez 1 jeton Pantin.",
     "description_image": "Adlmarad se dresse dans la brume, enveloppé d'amples robes écarlates qui tourbillonnent autour de lui. Une couronne hérissée ceint sa tête. De ses manches sortent de longs doigts griffus, fins comme des pattes d'araignée. À chacun pend un fil rouge qui fait danser des pantins de bois aux membres désarticulés et aux visages figés, tandis que des silhouettes pourpres se pressent derrière lui.",
     "types": [
       "Dieu",
@@ -1662,7 +1692,8 @@
     "exemplaires": 3,
     "statut": "Nouvelle",
     "note": "",
-    "archetype": "Occultiste"
+    "archetype": "Occultiste",
+    "lore": "Aldmarad, la Domination, quatrième enfant d'Héra, conçu pour torturer : il fait parler Azazir et les araignées de Dirakäs, puis gouverne les Huvry'Or de −1301 à −1224 avant le 1er âge. À la chute de la cité des dieux, il devient un être errant d'une puissance colossale, capable de projeter son esprit dans les objets pour leur donner vie : on l'appelle le père des pantins. Son frère Umsurg, jaloux, le tue ; des centaines d'objets maudits, peut-être des fragments de lui-même, parcourent encore le monde."
   },
   {
     "id": "renanda-scaphandrier",
@@ -1680,7 +1711,7 @@
     "pv": 2,
     "deplacement": "1 H V D",
     "portee": "1 H V D",
-    "effet": "Passif : quand ce pion entre sur la dernière rangée, il gagne +15 ATK et +15 PV.",
+    "effet": "Passif : Conquérant.\nPassif : quand ce pion entre sur la dernière rangée, il gagne +15 ATK et +15 PV, et il devient Eclaireur à la place de son archétype.",
     "description_image": "Ymrid, premier des Huvry'Or, trapu, diadème doré terni au front, avance pas à pas sur le fond de la mer, ses longs cheveux noirs flottant dans l'eau. Au moment où il pose le pied sur la rive ennemie, son corps se met à grandir et ses craquelures s'embrasent. Eaux troubles, bulles et lumière ambrée.",
     "types": [
       "Huvry'Or",
@@ -1693,6 +1724,7 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": null
+    "note": null,
+    "lore": "Le premier Huvry'Or, empereur, survivant du Fléau des Dieux. Destitué par Héra au profit d'Aldmarad, traqué par Tehualt, il s'exile et règne sur les Pür'Or ; il revient en 1616 du 1er âge raser le Premier Arbre."
   }
 ]

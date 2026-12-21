@@ -70,7 +70,7 @@ describe("Archétype Vermine (19/12/2026, demande de Julian : « Vermine, plus g
 });
 
 describe('Équipements : « il devient X à la place de son archétype »', () => {
-  it("filitus-couronne-d-airain (L'épée Vie) : un de vos Empereurs devient Guerrier, puis gagne +3 ATK, +3 PV et +1 déplacement", () => {
+  it("filitus-couronne-d-airain (L'épée Vie) : un de vos pions ou Empereurs devient Guerrier, puis gagne +3 ATK, +3 PV et +1 déplacement", () => {
     expect(modele('filitus-couronne-d-airain').types).toEqual(['Equipement']);
     let e = positionVide('jeu');
     const emp = poser(e, 'empereur', 0, 3, 0, 'vrai');
@@ -81,6 +81,11 @@ describe('Équipements : « il devient X à la place de son archétype »', () =
     expect(p.deplacement).toEqual(mvt('3 H V'));
     expect(p.portee).toEqual(mvt('1 H V'));
     expect(p.types).toContain('Guerrier');
+    // 21/12/2026 : un de vos pions aussi.
+    let f = positionVide('jeu');
+    const g = poser(f, TEMOIN, 0, 3, 1);
+    f = jouerCarte(f, 'filitus-couronne-d-airain');
+    expect(pion(f, g.uid)).toMatchObject({ atk: g.atk + 3, pv: g.pv + 3, deplacement: mvt('3 H V') });
   });
 
   it("filitus-perfection (Œil de Filitus) : doublez l'ATK et les PV d'un pion allié, qui devient Chevalier", () => {

@@ -41,8 +41,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 
 - **Soldat des cendres** (Commun, Pion) — « Passif : à sa mort, invoquez 1 jeton Tombe. »  
   « À sa mort, invoquez 1 jeton Tombe » : interprétation retenue, la Tombe étant un pion bâtiment et la carte ne donnant pas de lieu, elle se pose sur une case libre de vos 4 premières rangées, comme les autres Tombes (Funérailles, Meaver'Sal…), et non sur la case où le Soldat est mort. Est-ce bien cela ?
-- **Voile noire** (Commun, Pion) — « Passif : Ancré. / Passif : occupe 2 cases en largeur. / Passif : vos pions tirent à travers ce pion, et leur attaque inflige alors +2 dégâts. »  
-  « Vos pions qui tirent à travers infligent +2 » : interprétation retenue : vos pions tirent par-dessus la Voile noire (comme par-dessus le jeton Muraille), et une attaque qui passe à travers elle inflige +2 dégâts (une fois par Voile traversée). Les pions adverses ne tirent pas à travers elle (sauf Rayon X). Est-ce bien cela ?
+- **Voile noire** (Commun, Pion) — « Passif : Ancré. / Passif : occupe 3 cases en largeur. / Passif : vos pions tirent à travers ce pion, et leur attaque inflige alors +1 dégât. »  
+  « Vos pions qui tirent à travers infligent +1 » : interprétation retenue : vos pions tirent par-dessus la Voile noire (comme par-dessus le jeton Muraille), et une attaque qui passe à travers elle inflige +1 dégâts (une fois par Voile traversée). Les pions adverses ne tirent pas à travers elle (sauf Rayon X). Est-ce bien cela ?
 - **Bourreau** (Commun, Pion) — « Passif : quand ce pion élimine un pion ou Empereur, invoquez 1 jeton Tombe sur la case de sa victime. »  
   « Invoque un jeton Tombe à son emplacement » : interprétation retenue, sur la case du pion ou de l'Empereur qu'il vient d'éliminer (pas sur la sienne) ; rien quand il détruit un bâtiment, qui n'a pas de case. Est-ce bien cela ?
 - **Sirius Brimstone** (Rare, Pion) — « Passif : Blindé, Ancré. / Passif : à la fin de votre tour, se soigne de 2 PV. »  
@@ -88,9 +88,9 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Pour chaque carte piochée » : interprétation retenue, chaque carte que vous piochez (pioche du tour et effets), pas celles de l'adversaire. Est-ce bien cela ?
 - **Destruction** (Épique, Pion) — « Passif : Bouclier, Conquérant. / Passif : peut utiliser son actif autant de fois que vous voulez par tour. / Actif : sacrifiez un autre pion allié ; ce pion gagne +2 ATK et +2 PV, puis avance de 1 case vers l'Empereur adverse le plus proche ; si cette case est occupée par un pion ou Empereur adverse, il l'attaque. »  
   Report du 21/12/2026 (« avance de 1 case vers l'Empereur adverse ; si cette case est occupée par un pion ou Empereur adverse, il l'attaque », note de Julian : « l'Empereur adverse le plus proche ») : interprétation retenue, comme Rotas Qhat : il avance de 1 case vers l'Empereur adverse le plus proche (en ligne droite ou en diagonale, sans utiliser un des déplacements du tour) ; s'il est bloqué par un pion ou un Empereur adverse sur cette case, il l'attaque (vraie attaque : Riposte, Explosif, Conquérant), sans que cela compte parmi ses attaques du tour ; bloqué par un allié, le bord ou une case détruite, il ne fait rien. Le bonus passe à +2 ATK et +2 PV, définitif.
-- **Adlmarad - la Domination** (Épique, Pion) — « Passif : chaque fois que vous piochez une carte, invoquez 1 jeton Pantin sur votre zone de déploiement. »  
-  Adlmarad (20/12/2026) : « chaque fois que vous piochez une carte, invoquez 1 jeton Pantin » : chaque carte que vous piochez (la pioche du tour et les pioches des effets), pas celles de l'adversaire ; une carte détruite par une main pleine ne compte pas, ni les cartes regardées par Voyance. Sans case libre dans votre zone de déploiement, rien n'arrive. Le texte de l'atelier disait « jeton Patin » : lu comme le jeton Pantin créé le même jour. Est-ce bien cela ?
-- **Ymrid - Premier Huvry'Or** (Rare, Pion) — « Passif : quand ce pion entre sur la dernière rangée, il gagne +15 ATK et +15 PV. »  
+- **Adlmarad - la Domination** (Épique, Pion) — « Passif : chaque fois que vous piochez une carte, invoquez 1 jeton Pantin. »  
+  Adlmarad : « chaque fois que vous piochez une carte, invoquez 1 jeton Pantin » : chaque carte que vous piochez (la pioche du tour et les pioches des effets), pas celles de l'adversaire ; une carte détruite par une main pleine ne compte pas, ni les cartes regardées par Voyance. Le Pantin, pion bâtiment depuis le 21/12/2026, se pose comme eux, sur vos 5 premières rangées ; sans case libre, rien n'arrive. Est-ce bien cela ?
+- **Ymrid - Premier Huvry'Or** (Rare, Pion) — « Passif : Conquérant. / Passif : quand ce pion entre sur la dernière rangée, il gagne +15 ATK et +15 PV, et il devient Eclaireur à la place de son archétype. »  
   Interprétation retenue (choix par défaut annoncé) : +15 ATK et +15 PV une seule fois dans la partie, quand il entre sur une case de la dernière rangée du plateau (la rangée 8 vue de son propriétaire, celle qui touche les bâtiments adverses), quel que soit le déplacement qui l'y amène (le sien ou un déplacement forcé).
 
 ### Filitus
@@ -100,7 +100,7 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 - **Muraille** (Rare, Pion) — « Passif : Ancré, Blindé. / Passif : occupe 4 cases en largeur. / Passif : vos pions peuvent traverser ce pion. »  
   Comme le Rempart : vos pions et vos Empereurs traversent la Muraille pendant leur déplacement, sans pouvoir s'arrêter dessus ; ils ne tirent pas à travers elle.
 - **Moxya des larmes** (Rare, Pion) — « Actif : vos jetons Arbre gagnent +1 PV. / Actif : vos jetons Dryade gagnent +1 ATK. »  
-  Report du 21/12/2026 : les deux passifs sont devenus des actifs (« Actif : vos jetons Arbre ont +1 PV »). Interprétation retenue : chaque actif donne pour toujours +1 PV à vos jetons Arbre en jeu (ou +1 ATK à vos jetons Dryade en jeu) ; les jetons posés ensuite n'ont rien ; sans jeton de ce genre, l'actif est refusé. Texte mis à la convention (« gagnent »). Est-ce bien cela, ou le bonus ne dure-t-il que ce tour ?
+  Report du 21/12/2026 : les deux passifs sont devenus des actifs (« Actif : vos jetons Arbre ont +1 PV »). Interprétation retenue : chaque actif donne pour toujours +1 PV à vos jetons Arbre en jeu (ou +1 ATK à vos jetons Dryade en jeu) ; les jetons posés ensuite n'ont rien ; sans jeton de ce genre, l'actif se joue sans rien faire. Texte mis à la convention (« gagnent »). Est-ce bien cela, ou le bonus ne dure-t-il que ce tour ?
 - **Erik De Fontaine** (Rare, Pion) — « Passif : les cartes de votre adversaire coûtent 1 faveur de plus. »  
   Interprétation retenue : une carte adverse qui coûte des faveurs coûte 1 faveur de plus, de la divinité de son coût (pour une hybride, la première de son coût). Les cartes payées seulement en PO (universelles, bâtiments communs) ne coûtent rien de plus. Est-ce bien cela ?
 - **Colette du bois** (Rare, Pion) — « Passif : chaque fois qu'un autre pion ou Empereur allié est soigné ou gagne des PV, ce pion gagne +1 ATK et +1 PV. / Actif : transférez tous les bonus de ce pion à un pion allié adjacent. »  
@@ -170,8 +170,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 
 - **Tombe** (undefined, undefined) — « Passif : se pose sur n'importe quelle case libre du plateau. / Passif : au début de votre prochain tour, éliminez ce pion, puis ressuscitez gratuitement sur sa case 1 pion Khim Tay aléatoire de votre cimetière. »  
   Interprétation retenue : la Tombe s'invoque sur n'importe quelle case libre du plateau (sauf si la carte qui l'invoque donne un lieu précis). Au début du prochain tour de son propriétaire, elle est éliminée, puis un pion Khim Tay tiré au hasard dans son cimetière est posé gratuitement sur sa case (ses effets « à son arrivée » jouent). Sans pion Khim Tay au cimetière, la Tombe disparaît sans rien invoquer.
-- **Pantin** (undefined, undefined) — « Passif : à sa mort, infligez 1 dégât à un pion ou Empereur adverse aléatoire. »  
-  Pantin (20/12/2026) : « à sa mort, inflige 1 à un pion ou Empereur aléatoire » : lu comme un pion ou Empereur adverse (les effets qui blessent un allié le disent), tiré au hasard parmi tous, Camouflage compris. Est-ce bien cela ?
+- **Pantin** (undefined, undefined) — « Actif : échange sa place avec un pion ou Empereur allié. »  
+  Pantin (21/12/2026) : pion bâtiment, il n'a plus d'effet à sa mort ; « Actif : échange de place avec un pion ou Empereur allié » : il échange sa place avec un autre pion ou Empereur allié, au choix, où qu'il soit sur le plateau (un pion Ancré compris, l'effet étant allié). Est-ce bien cela ?
 
 ## Réponses de Julian
 

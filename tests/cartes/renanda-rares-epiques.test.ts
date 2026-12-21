@@ -146,16 +146,21 @@ describe('Renanda : cartes rares', () => {
     expect(raisonNePeutPasAttaquer(e, pion(e, sieg.uid)!)).not.toBeNull();
   });
 
-  it('renanda-scaphandrier (Ymrid, premier Huvry\'Or) : en arrivant sur la dernière rangée, +15 ATK et +15 PV, une seule fois', () => {
+  it('renanda-scaphandrier (Ymrid, premier Huvry\'Or) : Conquérant ; sur la dernière rangée, +15 ATK et +15 PV une seule fois, et il devient Eclaireur', () => {
     let e = positionVide('combat');
     const ymrid = poser(e, 'renanda-scaphandrier', 0, 3, 5);
-    expect(ymrid).toMatchObject({ atk: 2, pv: 2, motsCles: [] });
+    expect(ymrid).toMatchObject({ atk: 2, pv: 2, motsCles: ['Conquérant'] });
+    expect(ymrid.types).toContain('Colosse');
     e = jouer(e, { type: 'deplacer', joueur: 0, pion: ymrid.uid, vers: { x: 3, y: 6 } });
     expect(pion(e, ymrid.uid)).toMatchObject({ atk: 2, pv: 2 }); // avant-dernière rangée : rien
     const p = pion(e, ymrid.uid)!;
     p.aBouge = false; e.pionsDeplaces = [];
     e = jouer(e, { type: 'deplacer', joueur: 0, pion: ymrid.uid, vers: { x: 3, y: 7 } });
     expect(pion(e, ymrid.uid)).toMatchObject({ atk: 17, pv: 17, pvMax: 17 });
+    // 21/12/2026 : il devient Eclaireur (4 H V D, portée 1 H V) à la place de Colosse.
+    expect(pion(e, ymrid.uid)!.types).toContain('Eclaireur');
+    expect(pion(e, ymrid.uid)!.types).not.toContain('Colosse');
+    expect(pion(e, ymrid.uid)!.deplacement).toMatchObject({ cases: 4 });
     // Il en sort et y revient : pas de second bonus.
     const q = pion(e, ymrid.uid)!;
     q.y = 6; q.aBouge = false; e.pionsDeplaces = [];

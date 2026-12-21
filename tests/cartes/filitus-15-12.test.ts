@@ -71,20 +71,20 @@ describe('Filitus : cartes du 15/12/2026', () => {
     expect(raisonNePeutPasActiver(e, t.uid)).not.toBeNull();
   });
 
-  it('filitus-cernutolt (Cernutolt) : actif, sacrifiez un jeton Arbre adjacent pour piocher 2 cartes', () => {
+  it('filitus-cernutolt (Ernutholt - Marin du Sinathesïa) : actif, sacrifiez un de vos jetons Arbre pour piocher 2 cartes', () => {
     let e = positionVide('actifs');
     const c = poser(e, 'filitus-cernutolt', 0, 3, 2);
-    expect(c).toMatchObject({ atk: 2, pv: 4 });
-    // Un Arbre en diagonale n'est pas adjacent, un Arbre adverse ne se sacrifie pas : l'actif est refusé.
-    poser(e, ARBRE, 0, 4, 3);
+    expect(c).toMatchObject({ atk: 2, pv: 4, nom: 'Ernutholt - Marin du Sinathesïa' });
+    // Un Arbre adverse ne se sacrifie pas : l'actif est refusé.
     poser(e, ARBRE, 1, 3, 3);
     erreur(e, { type: 'activer', joueur: 0, source: c.uid });
-    const arbre = poser(e, ARBRE, 0, 2, 2);
+    // 21/12/2026 : n'importe lequel de vos jetons Arbre, même loin de lui.
+    const arbre = poser(e, ARBRE, 0, 7, 0);
     const autre = poser(e, TEMOIN, 0, 3, 1); // pion allié adjacent, mais pas un Arbre
     const taille = e.joueurs[0].main.length;
     const dessus = e.construits.piles[0].slice(0, 2);
     e = jouer(e, { type: 'activer', joueur: 0, source: c.uid });
-    expect(e.decision).toBeNull(); // un seul Arbre allié adjacent
+    expect(e.decision).toBeNull(); // un seul Arbre allié
     expect(pion(e, arbre.uid)).toBeUndefined();
     expect(pion(e, autre.uid)).toBeDefined();
     expect(e.joueurs[0].main).toHaveLength(taille + 2);
@@ -179,9 +179,9 @@ describe('Filitus : cartes du 15/12/2026', () => {
     const adverse = poser(e, ARBRE, 1, 4, 6);
     const autre = poser(e, TEMOIN, 0, 7, 0);
     const uid = donnerCarte(e, 0, 'filitus-marche-de-la-foret');
-    // Julian, 15/12/2026 : 8 faveurs Filitus (et non 8 PO).
-    expect(modele('filitus-marche-de-la-foret')).toMatchObject({ coutDollars: 0, coutFaveurs: { filitus: 8 } });
-    e.joueurs[0].faveurs.filitus = 8;
+    // Julian, 15/12/2026 : des faveurs Filitus (et non des PO) ; 9 depuis le 21/12/2026.
+    expect(modele('filitus-marche-de-la-foret')).toMatchObject({ coutDollars: 0, coutFaveurs: { filitus: 9 } });
+    e.joueurs[0].faveurs.filitus = 9;
     e = jouer(e, { type: 'jouer_carte', joueur: 0, carte: uid });
     expect(e.decision).toBeNull();
     expect(e.joueurs[0].faveurs.filitus).toBe(0);

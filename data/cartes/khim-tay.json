@@ -26,7 +26,8 @@
     ],
     "exemplaires": 3,
     "statut": "Repris",
-    "note": "Stats du triangle conservées ; l'araignée compense la mort contre le Guerrier."
+    "note": "Stats du triangle conservées ; l'araignée compense la mort contre le Guerrier.",
+    "lore": "Cavaliers du Val'Helm montés sur les araignées géantes des Terres des Nuits Éternelles. Là où aucun cheval ne passe, falaises et gouffres sans lumière, leurs montures escaladent à pic et laissent derrière elles des fils de soie que le vent glacial fait chanter."
   },
   {
     "id": "khim-tay-guerrier",
@@ -84,7 +85,8 @@
     ],
     "exemplaires": 3,
     "statut": "Repris",
-    "note": "À surveiller : Rayon X dès le tour 1. Si trop fort, passer à 1 faveur."
+    "note": "À surveiller : Rayon X dès le tour 1. Si trop fort, passer à 1 faveur.",
+    "lore": "Archères de l'Empire du Val'Helm, recrutées parmi les Humaines de Val'Helm. Sous un ciel où le soleil ne se lève jamais, elles apprennent à tirer dans le noir, à l'oreille et au souffle de la cible."
   },
   {
     "id": "khim-tay-oracle-de-l-empire",
@@ -113,7 +115,8 @@
     ],
     "exemplaires": 3,
     "statut": "Modifié",
-    "note": "« Vision » remplacé par le mot-clé Scan, renommé Voyance le 13/12/2026. Pioche gratuite chaque tour trop forte à 1 faveur : devient un filtrage (défausse puis pioche)."
+    "note": "« Vision » remplacé par le mot-clé Scan, renommé Voyance le 13/12/2026. Pioche gratuite chaque tour trop forte à 1 faveur : devient un filtrage (défausse puis pioche).",
+    "lore": "Les Naädris, enfants de Khim Tay et maîtres de la magie de la mort, connaissent l'art des prophéties : le jeune Ruff se cache à bord du Sinathesïa pour fuir la sienne."
   },
   {
     "id": "khim-tay-mur",
@@ -130,7 +133,7 @@
     "pv": 3,
     "deplacement": 0,
     "portee": 0,
-    "effet": "Passif : Ancré.\nPassif : occupe 2 cases en largeur.\nPassif : vos pions tirent à travers ce pion, et leur attaque inflige alors +2 dégâts.",
+    "effet": "Passif : Ancré.\nPassif : occupe 3 cases en largeur.\nPassif : vos pions tirent à travers ce pion, et leur attaque inflige alors +1 dégât.",
     "description_image": "Une grande voile noire déchirée, tendue entre deux mâts brisés plantés dans la lande comme un rempart. Le vent la gonfle ; à travers ses déchirures, des flèches lumineuses tirées de derrière elle filent vers l'ennemi. Vue de face, la voile se découpe sur un ciel blanc d'orage.",
     "types": [
       "Pion bâtiment",
@@ -200,7 +203,8 @@
     ],
     "exemplaires": 3,
     "statut": "Repris",
-    "note": ""
+    "note": "",
+    "lore": "La magie de la mort est celle des Naädris, les enfants de Khim Tay, maître de la résurrection. Quelques humains du Val'Helm osent la pratiquer à leur tour, au prix de leur sommeil et de leur ombre."
   },
   {
     "id": "khim-tay-inquisiteur",
@@ -229,7 +233,8 @@
     ],
     "exemplaires": 3,
     "statut": "Repris",
-    "note": "« Pièces d'or » = dollars."
+    "note": "« Pièces d'or » = dollars.",
+    "lore": "Un bourreau naädry de la Cité Éternelle. Chez les Naädris, la sentence tombe sans appel : quand l'équipage du Lönirïa pardonne à Rotas Qhat, Amon Akar traque les matelots jusqu'au dernier et les livre à la Crypte."
   },
   {
     "id": "khim-tay-chroniqueur",
@@ -289,7 +294,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": "Archétype Gardien. 1 ATK au lieu de 0 pour que sa Riposte inflige des dégâts."
+    "note": "Archétype Gardien. 1 ATK au lieu de 0 pour que sa Riposte inflige des dégâts.",
+    "lore": "Pendant la guerre des forêts, Unathmas, la Déviance, est envoyé corrompre les Dryades nées de Mélène. Celles qu'il rend folles deviennent les Wryäd : des nymphes colossales, sans empathie, que le chagrin a figées dans l'écorce."
   },
   {
     "id": "khim-tay-revelation",
@@ -395,7 +401,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": ""
+    "note": "",
+    "lore": "Le ciel y prend une allure anthracite, tapissé d'une mer infinie de nuages noirs venus des Cœurs d'Animenor, trois immenses volcans qui n'ont jamais cessé d'entrer en éruption depuis l'Âge des Dieux. Plongée dans un perpétuel hiver volcanique, balayée d'un vent glacial, la région est rude et hostile. C'est là, au sud-est du monde connu, que s'étend l'Empire du Val'Helm, sous une nuit totale."
   },
   {
     "id": "khim-tay-presage",
@@ -497,11 +504,12 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": ""
+    "note": "",
+    "lore": "Dans la Cité Éternelle, les Naädris gardent une bibliothèque secrète. C'est là qu'ils enferment le Lyslät, le livre que les Narar refusaient de rendre et qu'Erika Ve avait volé pour les Humaines de Val'Helm."
   },
   {
     "id": "khim-tay-nid-d-araignees",
-    "nom": "Le passage d'Ornuk",
+    "nom": "Caverne d'Araknokdir",
     "deck": "Khim Tay",
     "rarete": "Commun",
     "categorie": "Bâtiment",
@@ -521,7 +529,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": ""
+    "note": "",
+    "lore": "Une grotte sans fond du Val'Naär, tapissée de cocons, où se croisent les fils des enfants de Dirakäs. C'est ici, dans les profondeurs, que vit Lila, l'enfant perdue : on entend parfois sa voix monter des ténèbres, et le claquement des squelettes qu'elle fait danser."
   },
   {
     "id": "khim-tay-ossuaire",
@@ -545,7 +554,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": ""
+    "note": "",
+    "lore": "Selon les rites du Val'Helm, les morts lavés et drapés partent pour un dernier voyage : celui qui les mène aux Pâturages de la Cité Éternelle, auprès de Khim Tay. Dans le Val'Naär, les tombes s'y comptent à perte de vue."
   },
   {
     "id": "khim-tay-comptoir-des-augures",
@@ -569,7 +579,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": ""
+    "note": "",
+    "lore": "La ville la plus criminelle du monde connu. Fondée par Samuello le Magnifique en 140 du 4e âge sur l'île de l'Exil, refuge de pirates puis de tous les bannis, elle fait partie du pacte des sept. Depuis la chute de Dame Lelenya, en 1006, Erik De Fontaine la dirige."
   },
   {
     "id": "khim-tay-douaniere-de-naa-dry",
@@ -598,7 +609,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nommé",
-    "note": ""
+    "note": "",
+    "lore": "Sorcière zal'dry et sous-cheffe de l'armée de Za'lelelelele, Kal'Go est une calculatrice redoutable. Elle sert son maître en public et fomente contre lui en secret : son seul but est l'indépendance des Zal'Dry, envers et contre tous."
   },
   {
     "id": "khim-tay-lame-furtive",
@@ -627,7 +639,8 @@
     ],
     "exemplaires": 2,
     "statut": "Modifié",
-    "note": "Modifié par Julian dans le tableur : +1 ATK seulement, sans plafond."
+    "note": "Modifié par Julian dans le tableur : +1 ATK seulement, sans plafond.",
+    "lore": "Puissant nécromancien de la Compagnie de la Rose. En 957 du 4e âge, Loup Le Baud part explorer pour elle les déserts sans fin de l'extrême ouest et n'en revient jamais. On le dit retenu prisonnier à Dachaï, l'ancienne capitale des Dunaäy du Sud ; quiconque le libérera fera de nouveau peser sur le monde connu un danger redoutable."
   },
   {
     "id": "khim-tay-chevalier-des-ombres",
@@ -656,7 +669,8 @@
     ],
     "exemplaires": 2,
     "statut": "Repris",
-    "note": ""
+    "note": "",
+    "lore": "La Première Épée de Miras Naälis, la Cité Éternelle, et l'émissaire des Naädris. Dans l'armure de Füriel Dynadör, Amon Akar traque les déserteuses de l'Ordre des Servitrices et l'exilé·e Rotas Qhat, dont il a condamné les matelots jusqu'au dernier. Au solstice de l'Affliction, il tente d'emmener la prophétesse Alize A'Diel ; Meerymah l'en empêche."
   },
   {
     "id": "khim-tay-mage-des-cendres",
@@ -687,7 +701,8 @@
     ],
     "exemplaires": 2,
     "statut": "Modifié",
-    "note": "Modifié par Julian dans le tableur : +1 ATK seulement, sans plafond."
+    "note": "Modifié par Julian dans le tableur : +1 ATK seulement, sans plafond.",
+    "lore": "Femme de main de Sarar et épouse de Dame Lelenya, Etel Lefeuvre-Lelenya est une psychopathe sanguinaire. Servitrice de Khim Tay, elle peut prendre l'apparence de n'importe qui : nul ne sait combien de visages elle a portés au service du Prince de Jade."
   },
   {
     "id": "khim-tay-colosse-de-l-oracle",
@@ -716,7 +731,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": "Archétype Colosse avec la vision de Khim Tay."
+    "note": "Archétype Colosse avec la vision de Khim Tay.",
+    "lore": "Paladin sombre et inquisiteur de la Compagnie de la Rose Ardente, à la solde de l'Empire du Val'Helm. Sirius Brimstone se bat aux côtés de ses compagnons pendant la révolte Rasdera ; après la chute du Prince de Jade, l'impératrice Halliriel IV anoblit les Brimstone."
   },
   {
     "id": "khim-tay-tisseuse-de-toile",
@@ -747,7 +763,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": ""
+    "note": "",
+    "lore": "Inquisitrice de la Compagnie de la Rose Ardente, Umis Grise se bat aux côtés de l'Empire pendant la révolte Rasdera. Le sang d'Hépo coule dans ses veines, et elle lutte contre ses origines occultes. Accusée de trahison par l'Empire, son esprit fusionne avec le monde qui n'est pas censé exister : elle devient une entité inconnue, capable d'observer quiconque fait un cauchemar. On l'appelle « l'œil de la destruction »."
   },
   {
     "id": "khim-tay-interdit",
@@ -904,7 +921,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": ""
+    "note": "",
+    "lore": "Fondée par Nallriel Ga'Diel en 2505 du 2e âge, la Cité des Corbeaux est la capitale d'Edaï et de l'Empire du Val'Helm. Ses tours noires dominent les Terres des Nuits Éternelles ; dans ses profondeurs, dit-on, un gardien venu d'ailleurs est enfermé depuis des siècles."
   },
   {
     "id": "khim-tay-sanctuaire-des-voiles",
@@ -932,7 +950,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": ""
+    "note": "",
+    "lore": "La cité libre du pays de Slavar, bâtie en pic sur une presqu'île de falaises. Ancienne Umbaröd, capitale de l'Empire du Sang, elle est donnée à Gloris Azema après la bataille rouge (614) ; il la renomme Slaviri et y fonde l'ordre des Maïk."
   },
   {
     "id": "khim-tay-carrefour-des-destins",
@@ -960,7 +979,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": ""
+    "note": "",
+    "lore": "Cité côtière, capitale de son territoire, voisine du palais de Sarar et des mines de saphir. Après la chute du Prince de Jade (1005), les mines passent à l'Inquisition d'Halliriel IV, qui élève le château de la Rose Ardente sur les ruines du palais."
   },
   {
     "id": "khim-tay-dalpha-enfant-de-la-destruction",
@@ -990,7 +1010,8 @@
     ],
     "exemplaires": 1,
     "statut": "Repris",
-    "note": ""
+    "note": "",
+    "lore": "Dalpa Ve, fille d'Halliriel II Ga'Diel, conçue par un sort de fécondation d'Umsurg (274 du 4e âge). Seule survivante du massacre de sa famille par les Ve, élevée par eux, elle contrôle les ombres et vieillit très lentement. Son pouvoir fait peur : l'Empire l'enferme des siècles dans un asile et s'en sert comme d'une arme, et on lui efface la mémoire tant de fois qu'elle a vécu plusieurs vies sans s'en souvenir. Vers 980, les Rasdera la reprennent sous le nom d'Abigael, « l'enfant de la destruction », pour préparer leur révolte. L'une des enfants maudits, elle se cache aujourd'hui pour empêcher le retour de Lisvall'Ba."
   },
   {
     "id": "khim-tay-lila-l-enfant-perdue",
@@ -1020,7 +1041,8 @@
     ],
     "exemplaires": 1,
     "statut": "Modifié",
-    "note": "+3 → +2 ATK : avec l'actif, 3 araignées à 4 ATK par tour étaient incontrôlables."
+    "note": "+3 → +2 ATK : avec l'actif, 3 araignées à 4 ATK par tour étaient incontrôlables.",
+    "lore": "L'une des enfants maudits d'Umsurg, sœur de Dalpa, de Lisvall'Ba et de Rosarielle. Adoptée par Dirakäs, elle vit depuis des siècles dans les profondeurs de la caverne d'Araknokdir, où elle chante et fait danser les squelettes. Sa peau est translucide, son corps couvert de piqûres ; privée de soleil, elle est aveugle."
   },
   {
     "id": "khim-tay-saa-vie",
@@ -1049,7 +1071,8 @@
     ],
     "exemplaires": 1,
     "statut": "Complété",
-    "note": "Stats et actif ajoutés (cases vides)."
+    "note": "Stats et actif ajoutés (cases vides).",
+    "lore": "Säa Vie règne sur les Naädris depuis l'apparition de son peuple, en 649 du 1er âge. Il charge Arrendïor de sauver les siens d'ennemis qu'on ne doit pas nommer. Il meurt dans le massacre des Naädris, en 1002 du 4e âge."
   },
   {
     "id": "khim-tay-sarar",
@@ -1082,7 +1105,8 @@
     ],
     "exemplaires": 1,
     "statut": "Repris",
-    "note": ""
+    "note": "",
+    "lore": "Le Prince de Jade. Pendant la guerre civile du Val'Helm, il bâtit depuis son palais un empire parallèle de corruption et finance en secret les inventeurs de la technologie ; Etel Lefeuvre-Lelenya est sa femme de main. Vaincu par Halliriel IV en 1005, il disparaît : suicide, exil ou retour, nul ne sait. Les vestiges de son marché noir lui survivent."
   },
   {
     "id": "khim-tay-servitrice-de-khim-tay",
@@ -1111,7 +1135,8 @@
     ],
     "exemplaires": 1,
     "statut": "Modifié",
-    "note": "Commun 3 faveurs → Épique 5 faveurs : 6 ATK en saut en L plus une copie de pouvoir."
+    "note": "Commun 3 faveurs → Épique 5 faveurs : 6 ATK en saut en L plus une copie de pouvoir.",
+    "lore": "Assassine de l'Ordre des Servitrices de Khim Tay, Aktiss Sombr'Hol a grandi dans l'ombre de Meerymah Ael'Flède, sa rivale de toujours. Quand Meerymah déserte, Amon Akar choisit Aktiss pour la retrouver : il ne lui demande pas de la ramener, mais de lui apporter sa tête."
   },
   {
     "id": "khim-tay-vigie-de-l-empire",
@@ -1141,7 +1166,8 @@
     "statut": "Modifié",
     "note": "Modifié par Julian dans le tableur : l'actif de révélation d'Empereur est remplacé par la destruction de case.",
     "ambiance": "Fils de Khim Tay",
-    "description_image": "Amrar'Ga, fils de Khim Tay, dieu d'obscurité et de mort, au visage rieur."
+    "description_image": "Amrar'Ga, fils de Khim Tay, dieu d'obscurité et de mort, au visage rieur.",
+    "lore": "La Déception, fils cadet de Khim Tay, né de l'Œil. Jaloux de l'œuvre de son frère Zarenror'Rith, il fait d'Huacoàtl le monstre Misère pour détruire les Naädris. Vaincu à la première guerre noire, il est privé de ses pouvoirs en 669 du 1er âge ; sa cité n'est plus qu'une ruine près des Trois Cœurs d'Animenor."
   },
   {
     "id": "khim-tay-verite-nue",
@@ -1195,7 +1221,8 @@
     ],
     "exemplaires": 1,
     "statut": "Nouveau",
-    "note": ""
+    "note": "",
+    "lore": "Un éclat de Dar'Pha, fragment d'étoile tombé du ciel : peut-être un morceau d'Isunis. Il donne à Khim Tay ses trois enfants, aux Naädris leur naissance, et enferme Misère."
   },
   {
     "id": "khim-tay-eclipse",
@@ -1281,7 +1308,8 @@
     ],
     "exemplaires": 1,
     "statut": "Nouveau",
-    "note": ""
+    "note": "",
+    "lore": "Trois volcans en éruption perpétuelle au sud-est du Val'Helm, nommés par les Naädris en hommage à Animenor, le mari de Jathot. Leurs nuages noirs couvrent les Terres des Nuits Éternelles depuis l'Âge des Dieux ; près d'eux s'étendent l'île et les ruines d'Amrar'Ga."
   },
   {
     "id": "khim-tay-pantheon-des-cendres",
@@ -1307,7 +1335,8 @@
     "exemplaires": 1,
     "statut": "Nouveau",
     "note": "Le bonus s'applique lorsque le pion ressuscité arrive sur le plateau.",
-    "description_image": "Paysage : la Cité Éternelle des Naä Dry, ville de tours noires effilées accrochée au flanc d'une montagne, au-dessus d'une mer de brume. Des processions de morts aux longs cheveux blancs et au regard spectral vert montent ses escaliers sans fin vers des portes béantes. Vue de loin, en légère contre-plongée, un ciel pâle d'aube derrière les tours."
+    "description_image": "Paysage : la Cité Éternelle des Naä Dry, ville de tours noires effilées accrochée au flanc d'une montagne, au-dessus d'une mer de brume. Des processions de morts aux longs cheveux blancs et au regard spectral vert montent ses escaliers sans fin vers des portes béantes. Vue de loin, en légère contre-plongée, un ciel pâle d'aube derrière les tours.",
+    "lore": "Miras Naälis, la cité unique des Naädris et la cité de Khim Tay, dans le Val'Naär. Les Zal'Dry s'en emparent pendant la seconde guerre noire ; en 1006, Za'lelelelele s'y fait couronner roi."
   },
   {
     "id": "hera-cauchemar",
@@ -1338,7 +1367,8 @@
     ],
     "exemplaires": 1,
     "statut": "Complété",
-    "note": "Les effets peuvent se cumuler. Les effets temporaires comme bouclier ne sont pas définitif, ils suivent la règle du mot-clé"
+    "note": "Les effets peuvent se cumuler. Les effets temporaires comme bouclier ne sont pas définitif, ils suivent la règle du mot-clé",
+    "lore": "L'un des sept Nim'Or, d'une violence sans nom : elle absorbe les entrailles de ses victimes pour grandir. On la dit née d'une Dar'Pha et on la signale au-delà des Trois Cœurs."
   },
   {
     "id": "khim-tay-araignee-du-val-hemu",
@@ -1367,7 +1397,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Les araignées géantes des Terres des Nuits Éternelles, enfants de Dirakäs, la reine des secrets. Elles nichent dans les crêtes d'Osaï et les cavernes du Val'Naär, et tout ce qu'on murmure près d'elles finit un jour dans la toile de leur mère."
   },
   {
     "id": "khim-tay-tireur-d-elite",
@@ -1422,7 +1453,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": "Ancienne Réanimation."
+    "note": "Ancienne Réanimation.",
+    "lore": "Au Val'Helm, on apprend aux filles les soins mortuaires : laver les corps, les draper d'un tissu propre pour leur dernier voyage, celui qui les mènera aux Pâturages de la Cité Éternelle, auprès de Khim Tay."
   },
   {
     "id": "hera-amalgame-des-damnes",
@@ -1452,7 +1484,8 @@
     ],
     "exemplaires": 1,
     "statut": "Nouveau",
-    "note": "Inspiré de l'Amalgame de chair."
+    "note": "Inspiré de l'Amalgame de chair.",
+    "lore": "Huacoàtl, mari de Jathot, est exilé pour un meurtre qu'il niait. Khim Tay le torture des siècles pour créer les Naädris ; puis Amrar'Ga, jaloux, en fait le monstre Misère, qui rejoint les six autres Nim'Or. L'Œil de Khim Tay l'enferme."
   },
   {
     "id": "khim-tay-anemos",
@@ -1481,7 +1514,8 @@
     ],
     "exemplaires": 1,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Le compagnon de Meerymah : un corbeau mort, au corps troué laissant voir ses os, qui ne l'a plus quittée depuis la nuit où elle a commis l'irréparable. Son nom signifie, en ancien val'helmien, « le chagrin d'une lourde perte ». Il connaît aussi Dalpa après sa séparation avec Meerymah."
   },
   {
     "id": "khim-tay-calamite",
@@ -1510,7 +1544,8 @@
     ],
     "exemplaires": 1,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Une entité cosmique, née de la souffrance de Meerymah et d'une Dar'Pha."
   },
   {
     "id": "khim-tay-fossoyeur-du-val-naar",
@@ -1539,7 +1574,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Depuis la seconde guerre noire, les Zal'Dry peuplent le Val'Naär et ses cimetières sans fin. Leurs fossoyeurs creusent sous la brume bleue de la Cité Éternelle, et certains jurent que les tombes se rouvrent la nuit."
   },
   {
     "id": "khim-tay-la-ou-le-soleil-ne-se-leve-pas",
@@ -1563,7 +1599,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouvelle",
-    "note": "(Nouvelle mécanique : Ciel Cendré)"
+    "note": "(Nouvelle mécanique : Ciel Cendré)",
+    "lore": "La cité d'Amrar'Ga, le fils cadet de Khim Tay, n'est plus que ruines sur une île près des Trois Cœurs d'Animenor. On la dit maudite depuis que son maître a été privé de ses pouvoirs (669 du 1er âge)."
   },
   {
     "id": "khim-tay-meaver-sal",
@@ -1592,7 +1629,8 @@
     ],
     "exemplaires": 1,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Mea'Versal, la Constance, premier enfant de Khim Tay, né de l'Œil. Là où son frère Zarenror'Rith crée et où Amrar'Ga jalouse, Mea'Versal demeure : il est la part de Khim Tay qui ne change pas, l'aîné qui veille sur la cité de son père pendant que ses frères se déchirent."
   },
   {
     "id": "khim-tay-soldat-reanime",
@@ -1621,7 +1659,8 @@
     "exemplaires": 2,
     "statut": "Nouvelle",
     "note": "",
-    "description_image": "Un archer naä dry, crâne décharné, longs cheveux blancs et regard spectral vert, manteau de corsaire usé, veille debout sur le mur d'un cimetière du Val'Naär, arc bandé. Derrière lui, des tombes dans la brume."
+    "description_image": "Un archer naä dry, crâne décharné, longs cheveux blancs et regard spectral vert, manteau de corsaire usé, veille debout sur le mur d'un cimetière du Val'Naär, arc bandé. Derrière lui, des tombes dans la brume.",
+    "lore": "Les archers naädris veillent sur les murs des cimetières du Val'Naär, autour de la Cité Éternelle. Depuis la prise de la cité par les Zal'Dry, ils sont parmi les derniers de leur peuple."
   },
   {
     "id": "khim-tay-tiseuse-de-toile",
@@ -1650,7 +1689,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Des milliers de tisseuses peuplent le bois de la Veuve et tendent une toiture de soie sur toute la forêt. Sous elle, il ne fait jamais tout à fait jour."
   },
   {
     "id": "khim-tay-zarenror-rith",
@@ -1679,7 +1719,8 @@
     ],
     "exemplaires": 1,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "L'Avènement, fils aîné de Khim Tay. Son père lui confie le pouvoir de créer la vie : avec l'Œil et l'inspiration tirée des deux humains torturés, il fait naître les Naädris, dont le premier est Néaa, un peuple doué de volonté et éternel. Gardien de la capitale et des rites magiques, il voit son frère Amrar'Ga lancer Misère contre son œuvre. Pendant la première guerre noire, il s'interpose quand Misère s'apprête à tuer Néaa, et meurt pour le sauver (669 du 1er âge)."
   },
   {
     "id": "khim-tay-mere-pondeuse",
@@ -1708,7 +1749,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouvelle",
-    "note": "Créée dans l'atelier le 14/12/2026 comme carte Récompense ; c'est une carte du deck Khim Tay (Julian, 15/12/2026)."
+    "note": "Créée dans l'atelier le 14/12/2026 comme carte Récompense ; c'est une carte du deck Khim Tay (Julian, 15/12/2026).",
+    "lore": "Tapie dans les crêtes écartelées d'Osaï, la mère pondeuse est une fille de Dirakäs. Ses enfants peuplent les cavernes et récoltent les secrets du monde."
   },
   {
     "id": "khim-tay-aarakis-le-tueur-de-dieux",
@@ -1737,7 +1779,8 @@
     "exemplaires": 3,
     "statut": "Nouvelle",
     "note": "",
-    "archetype": "Eclaireur"
+    "archetype": "Eclaireur",
+    "lore": "Simple soldat Orarion, Aärakis entre dans l'histoire au procès de Khim Tay et en garde le surnom de « tueur de dieux ». Quand les dieux envoient leurs meilleurs soldats reprendre le gardien ressuscité, c'est lui qui les mène ; vaincu, il voit Khim Tay arracher le cœur des Orarion tombés pour les relever en Valrarion. Il devient le plus fidèle serviteur de celui qu'il avait combattu et l'empereur de ce nouveau peuple. Veddon lui envoie sa fille Hidorh, qui lui donne Korbiäs ; avec Valaäs, il a une fille, Virïa."
   },
   {
     "id": "khim-tay-spectre-du-vaal",
@@ -1766,7 +1809,8 @@
     "exemplaires": 3,
     "statut": "Nouvelle",
     "note": "",
-    "archetype": "Eclaireur"
+    "archetype": "Eclaireur",
+    "lore": "Âmes errantes des Dunaäy du Sud. Pendant la bataille des larmes jaunes, ils attendent l'aide de Khim Tay, à qui ils avaient tout donné ; il ne vient jamais, et les Dunaäy sont exterminés. Leur propre magie les maudit : ils ne peuvent plus jamais quitter tout à fait ce monde."
   },
   {
     "id": "hera-rite-de-vigueur",
@@ -1794,6 +1838,7 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": "Inspiré de Greffe bénéfique."
+    "note": "Inspiré de Greffe bénéfique.",
+    "lore": "D'abord une piqûre, presque rien. Puis la peau se tend et se fend le long de l'échine, des pattes noires percent les côtes une à une, les yeux se multiplient dans des orbites qui craquent, et la mâchoire s'ouvre en deux crochets humides. Quand le cri s'arrête, il ne reste qu'une araignée de plus, qui retourne vers Dirakäs."
   }
 ]

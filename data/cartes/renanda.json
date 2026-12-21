@@ -26,7 +26,8 @@
     ],
     "exemplaires": 3,
     "statut": "Complété",
-    "note": "Effet ajouté (case vide)."
+    "note": "Effet ajouté (case vide).",
+    "lore": "La Baie des Pirates, de l'autre côté de l'océan Nash, est le refuge des parias depuis Raoul Qhat : une terre de cités-États hérétiques et un carrefour de commerce."
   },
   {
     "id": "renanda-guerrier",
@@ -84,7 +85,8 @@
     ],
     "exemplaires": 3,
     "statut": "Complété",
-    "note": "Exception volontaire à la règle « pas de mouvement après l'attaque » : c'est l'identité de Renanda."
+    "note": "Exception volontaire à la règle « pas de mouvement après l'attaque » : c'est l'identité de Renanda.",
+    "lore": "La Baie des Pirates est devenue le refuge des inventeurs : les armes à feu y viennent de la technologie, déclarée hérétique partout ailleurs."
   },
   {
     "id": "renanda-mecanicienne-de-bord",
@@ -113,7 +115,8 @@
     ],
     "exemplaires": 3,
     "statut": "Complété",
-    "note": "Sans limite de portée. "
+    "note": "Sans limite de portée. ",
+    "lore": "Les larmes de Vizius sont devenues les méduses, qui apaisent la colère de Rénandä. Elles peuplent l'océan Nash."
   },
   {
     "id": "renanda-danseuse-mecanique",
@@ -142,7 +145,8 @@
     ],
     "exemplaires": 3,
     "statut": "Repris",
-    "note": ""
+    "note": "",
+    "lore": "Les Nash'Mur, peuple des eaux éveillé par Mazmur, vivent dans l'océan Nash ; leur capitale sous-marine est Hodara."
   },
   {
     "id": "renanda-bombe-vivante",
@@ -171,7 +175,8 @@
     ],
     "exemplaires": 3,
     "statut": "Modifié",
-    "note": ""
+    "note": "",
+    "lore": "Une ombre passe sous la coque, plus longue que le navire. Puis l'aileron fend l'eau. Pour chasser toute création étrangère, Rénandä a créé le Léviathan, et les profondeurs ne l'ont jamais oublié."
   },
   {
     "id": "renanda-grappin",
@@ -200,7 +205,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": null
+    "note": null,
+    "lore": "Les sirènes hantent la mer des Sirènes, dans l'océan Obscur, et les chants des marins de la Baie."
   },
   {
     "id": "renanda-contrebandiere",
@@ -231,7 +237,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": "Reprend l'ancien sort Turbine."
+    "note": "Reprend l'ancien sort Turbine.",
+    "lore": "Le marché noir prospère partout dans le monde connu, des Béants du Val'Helm aux contrebandiers d'Agiastiada."
   },
   {
     "id": "renanda-chaine-d-ancre",
@@ -287,7 +294,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": "Ancienne Arme à feu."
+    "note": "Ancienne Arme à feu.",
+    "lore": "Un fruit de la technologie : des machines de métal mues par des énergies brutes, sans magie. Financée par Sarar, déclarée hérétique au Val'Helm en 1005, elle prospère dans la Baie des Pirates."
   },
   {
     "id": "renanda-bombe",
@@ -313,7 +321,8 @@
     ],
     "exemplaires": 3,
     "statut": "Repris",
-    "note": null
+    "note": null,
+    "lore": "Un fruit de la technologie : des machines de métal mues par des énergies brutes, sans magie."
   },
   {
     "id": "renanda-jet-de-vapeur",
@@ -339,7 +348,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": "Ancienne Vapeur."
+    "note": "Ancienne Vapeur.",
+    "lore": "La soupape cède avec un cri de bête. Le nuage brûlant balaie le pont, et quand il retombe, il ne reste que le métal qui fume."
   },
   {
     "id": "renanda-telepherique",
@@ -365,7 +375,8 @@
     ],
     "exemplaires": 3,
     "statut": "Repris",
-    "note": null
+    "note": null,
+    "lore": "À Agiastiada, le téléphérique emmène les explorateurs vers l'intérieur des terres. Ses chaudières brûlent une huile tirée des glandes de créatures."
   },
   {
     "id": "renanda-harnais-volant",
@@ -393,7 +404,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": "Ancien Jetpack."
+    "note": "Ancien Jetpack.",
+    "lore": "Des sangles de cuir, une toile tendue sur des baleines d'acier et un réservoir qui crache. Le premier qui sauta de la falaise d'Agiastiada vola trente pas ; le second, trois cents."
   },
   {
     "id": "renanda-dynamite",
@@ -419,7 +431,8 @@
     ],
     "exemplaires": 3,
     "statut": "Repris",
-    "note": "3 $ + 3 → 2 faveurs."
+    "note": "3 $ + 3 → 2 faveurs.",
+    "lore": "Un bâton rouge, une mèche, un sourire. Dans les mines de la Baie, on compte les secondes à voix haute ; ceux qui comptent trop vite ne comptent plus."
   },
   {
     "id": "renanda-baril-de-peste",
@@ -446,7 +459,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": null
+    "note": null,
+    "lore": "Un éclair bleu jaillit de la bobine de cuivre et court sur le pont mouillé. Les inventeurs appellent cela une décharge ; les marins, la colère de Rénandä en bouteille."
   },
   {
     "id": "renanda-treuil-du-port",
@@ -494,7 +508,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": "Bâtiment Steam."
+    "note": "Bâtiment Steam.",
+    "lore": "Les navires de la Baie des Pirates, refuge des parias depuis Raoul Qhat."
   },
   {
     "id": "renanda-arsenal-du-port",
@@ -518,7 +533,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": "Bâtiment de l'addon Steam."
+    "note": "Bâtiment de l'addon Steam.",
+    "lore": "Fondé pendant le siècle d'or par Poi, un orc albinos pirate et contrebandier, le village devient une plaque tournante de la poudre à canon, et sa richesse grandit à une allure folle."
   },
   {
     "id": "renanda-salle-des-machines",
@@ -544,7 +560,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": "Exception voulue à la règle d'un actif par pion."
+    "note": "Exception voulue à la règle d'un actif par pion.",
+    "lore": "Réunifiées à la fin du 2e âge, les cités-États de la Baie des Confédérés, sur les terres de l'Ouest, deviennent indépendantes. Les rites des humains et des orcs du désert y ont fusionné, jusqu'à ne plus former qu'un seul et même peuple, à la culture éparse."
   },
   {
     "id": "renanda-chantier-naval",
@@ -568,7 +585,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouveau",
-    "note": null
+    "note": null,
+    "lore": "La capitale du royaume des nuages, gouverné par Adaröd, Vizius et Margorn, et la capitale des Hesh'Lir. Elle connaît à l'âge des pluies son second et dernier apogée, avant qu'Azazir ne la brûle à la bataille des Serpents blancs. La statue pétrifiée d'Adaröd y veille ; Margorn y règne seul jusqu'à la Guerre du Ciel."
   },
   {
     "id": "renanda-grenouille-mecanique",
@@ -598,7 +616,8 @@
     ],
     "exemplaires": 2,
     "statut": "Repris",
-    "note": "Passif : après avoir attaqué, téléporte la cible de manière symétrique. Si un pion se trouve être sur la case d'arrivé de la pion, alors celle ci échange de place avec elle. Si la cible ait sensé atterrir dans un mur, alors celle-ci échange de place avec vous.  "
+    "note": "Passif : après avoir attaqué, téléporte la cible de manière symétrique. Si un pion se trouve être sur la case d'arrivé de la pion, alors celle ci échange de place avec elle. Si la cible ait sensé atterrir dans un mur, alors celle-ci échange de place avec vous.  ",
+    "lore": "Zam'Man, l'Hypocrisie, enfant de Mazmur et de Miterin. Il vit aux côtés de sa mère tout en servant en secret les ambitions de son grand-père Veddon : espion au cœur de la famille, il trahit sa propre mère. Les Hesh'Lir le prient encore dans le culte de Vi."
   },
   {
     "id": "renanda-ecureuil-mecanique",
@@ -628,7 +647,8 @@
     ],
     "exemplaires": 1,
     "statut": "Repris",
-    "note": "Le faux Leopold utilise le meme principe que les empereurs, le joueurs adverse ne sait pas lequel est le vrai. Le faux Leopold disparait instantément aux premiers dégats subis. Tant qu'il est sur le terrain, il peut infliger des dégats et utiliser son actif comme le vrai. "
+    "note": "Le faux Leopold utilise le meme principe que les empereurs, le joueurs adverse ne sait pas lequel est le vrai. Le faux Leopold disparait instantément aux premiers dégats subis. Tant qu'il est sur le terrain, il peut infliger des dégats et utiliser son actif comme le vrai. ",
+    "lore": "Explorateur de la Compagnie de la Rose, philanthrope, séducteur, menteur et directeur d'un spectacle de monstres, Leopold De Ponce est un illusionniste illustre. Né d'une mère mortelle et de Thallan, la Triche, il passe sa vie à escroquer et à voler pour tout reperdre ensuite."
   },
   {
     "id": "renanda-ferrailleur",
@@ -658,7 +678,8 @@
     ],
     "exemplaires": 2,
     "statut": "Repris",
-    "note": "Zone de déploiement mobile."
+    "note": "Zone de déploiement mobile.",
+    "lore": "Le plus grand et le plus beau des Neuf Nador, bâti par Arrendïor, le roi charpentier naädry. Jadis nommé Lönirïa, c'est le navire libre de Rotas Qhat."
   },
   {
     "id": "renanda-navigatrice-des-brumes",
@@ -689,7 +710,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": null
+    "note": null,
+    "lore": "Illustre membre de la Compagnie de la Rose Ardente, l'inquisition à la solde du Val'Helm. On raconte qu'il a entretenu une liaison secrète avec l'impératrice. Il est porté disparu après la guerre."
   },
   {
     "id": "renanda-cavalier-mutagene",
@@ -720,7 +742,8 @@
     ],
     "exemplaires": 2,
     "statut": "Plafonné",
-    "note": "Ancien hybride Steam/Bio. Plafond +6 ajouté."
+    "note": "Ancien hybride Steam/Bio. Plafond +6 ajouté.",
+    "lore": "Vampire issu d'une famille notoire, fondateur et chef de l'Ordre des Béants. Depuis quatre siècles, il sévit dans les Terres des Nuits Éternelles et compte parmi les maîtres du marché noir : trafic d'humains et d'organes."
   },
   {
     "id": "renanda-rail",
@@ -772,7 +795,8 @@
     ],
     "exemplaires": 2,
     "statut": "Repris",
-    "note": null
+    "note": null,
+    "lore": "On l'a glissé dans une caisse de vin, sous une selle, au fond d'un coffre de dot. Dans la Baie, on n'ouvre plus un cadeau sans l'avoir d'abord écouté."
   },
   {
     "id": "renanda-surchauffe",
@@ -798,7 +822,8 @@
     ],
     "exemplaires": 2,
     "statut": "Repris",
-    "note": "N'inflige que des dégâts aux pions"
+    "note": "N'inflige que des dégâts aux pions",
+    "lore": "L'aiguille dépasse le rouge, le fer chante, les rivets sautent un à un. Il faut choisir : couper la machine, ou tenir encore dix secondes."
   },
   {
     "id": "renanda-abordage",
@@ -878,7 +903,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": "Bâtiment rare du Steam."
+    "note": "Bâtiment rare du Steam.",
+    "lore": "Cité de la péninsule du Kraken, dans la Baie des Pirates. Les quais y sentent le goudron et la poudre ; on y engage un équipage en une nuit, et on l'y perd de même."
   },
   {
     "id": "renanda-phare-des-naufrageurs",
@@ -906,7 +932,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": null
+    "note": null,
+    "lore": "Une mer de l'océan Obscur, calme comme un miroir. Les marins y bouchent leurs oreilles à la cire et s'attachent aux mâts ; le Sinathesïa l'a traversée, et tout l'équipage n'en est pas revenu."
   },
   {
     "id": "renanda-cale-des-pestiferes",
@@ -934,7 +961,8 @@
     ],
     "exemplaires": 2,
     "statut": "Nouveau",
-    "note": null
+    "note": null,
+    "lore": "Silence est la capitale du Silençia, au nord des Terres des Nuits Éternelles, où règne la duchesse Violette. Depuis la chute de l'Empire du Sang, la cité se proclame capitale des vestiges de l'empire d'Umsurg, sans succès."
   },
   {
     "id": "renanda-meerymah-tueuse-de-dieu",
@@ -963,7 +991,8 @@
     ],
     "exemplaires": 1,
     "statut": "Précisé",
-    "note": "Actif « Camouflage pour ce tour » inutile en phase 5 : prolongé jusqu'au prochain tour. Chaîne limitée à 2 éliminations bonus."
+    "note": "Actif « Camouflage pour ce tour » inutile en phase 5 : prolongé jusqu'au prochain tour. Chaîne limitée à 2 éliminations bonus.",
+    "lore": "Val'Helmienne d'Osaï, de la maison Ael'Flède. La nuit de son baptême funèbre, où sa mère est sacrifiée, elle entend pour la première fois la voix de Khim Tay, qui lui ordonne de déserter l'Ordre des Servitrices. Traquée par l'Empire, capturée sur l'île de l'Exil chez Dame Lelenya, elle est sauvée par Rotas Qhat et embarque sur le Sinathesïa pour Slaviri, avec Anemos, son corbeau mort. Au solstice de l'Affliction, la voix choisit Alize A'Diel à sa place ; brûlée au visage, Meerymah la protège pourtant d'Amon Akar. Elle cheminera ensuite avec Dalpa et une troupe de théâtre ; Filia Arfirus la cherche, et Aktiss veut sa tête."
   },
   {
     "id": "renanda-errol-capitaine-du-leviathan",
@@ -992,7 +1021,8 @@
     ],
     "exemplaires": 1,
     "statut": "Complété",
-    "note": "N'inflige plus de dégâts au Empereur. "
+    "note": "N'inflige plus de dégâts au Empereur. ",
+    "lore": "L'un des sept Nim'Or : une créature énorme de l'océan Inconnu qui rend fou quiconque croise son regard. Les marins disent l'avoir aperçue par-delà l'asile des non-saints."
   },
   {
     "id": "renanda-rotas-qhat",
@@ -1023,7 +1053,8 @@
     ],
     "exemplaires": 1,
     "statut": "Complété",
-    "note": "Le déplacement est automatique pour le rapproché de l'Empereur qui a avancer. S'il ne peut pas bouger, alors il ne bouge pas. "
+    "note": "Le déplacement est automatique pour le rapproché de l'Empereur qui a avancer. S'il ne peut pas bouger, alors il ne bouge pas. ",
+    "lore": "Naädry exilé·e depuis des siècles, Rotas Qhat est condamné·e à quitter son pays pour toujours à bord du Lönirïa. Dans l'océan Nash, iel vainc Dakirion, le seigneur des Océans passé, et l'équipage en fait son capitaine ; Amon Akar fait payer ce pardon à chaque matelot. Pendant la Guerre aux Mille Batailles, iel aide Deliäca Desiäli à reprendre Ma'Ver, et la maison Desiäli lui doit toujours asile. Capitaine du Sinathesïa et porteur·se de l'épée Destinée, iel doute que la voix qui parle aux déserteuses soit celle de Khim Tay. On dit qu'iel a emporté l'Œil de Khim Tay, et que Kraes Miakrevi l'a un jour vaincu·e en duel."
   },
   {
     "id": "renanda-desespoir",
@@ -1055,7 +1086,8 @@
     ],
     "exemplaires": 1,
     "statut": "Complété",
-    "note": "Nom de ta feuille, effet ajouté."
+    "note": "Nom de ta feuille, effet ajouté.",
+    "lore": "Neona Raxh est d'abord l'apprentie de Za'lelelelele dans les Pâturages infinis. Après le massacre de son peuple et l'ascension de son maître, elle fuit vers les forêts Cir'Hoites, couvre de bandages sa peau d'ivoire et se fait passer pour une enfant, à la faveur de sa petite taille. Mais ses origines occultes et l'ombre de Za'lelelelele ne la laisseront jamais tranquille."
   },
   {
     "id": "renanda-archiviste-chrono",
@@ -1113,7 +1145,8 @@
     ],
     "exemplaires": 1,
     "statut": "Repris",
-    "note": "Ancien épique 6/6 du Steam."
+    "note": "Ancien épique 6/6 du Steam.",
+    "lore": "Odös, reine des nuages et mère des vents, première création des dix gardien·nes. Elle élève les îles volantes et se sacrifie pour éteindre le cataclysme des Abîmes, ouvrant l'âge des pluies perpétuelles."
   },
   {
     "id": "renanda-saboteuse",
@@ -1142,7 +1175,8 @@
     ],
     "exemplaires": 2,
     "statut": "Modifié",
-    "note": ""
+    "note": "",
+    "lore": "Membre de l'Inquisition de la Rose Ardente, Errol finit par trahir son impératrice. On raconte qu'il est devenu un puissant marchand d'armes sur les vestiges du marché noir de Sarar."
   },
   {
     "id": "renanda-rouage-sacre",
@@ -1170,7 +1204,8 @@
     ],
     "exemplaires": 1,
     "statut": "Repris",
-    "note": null
+    "note": null,
+    "lore": "La tenue de l'ordre des Maïk, fondé à Slaviri par Gloris Azema : chaque année, un soldat maïk part servir l'impératrice du Val'Helm."
   },
   {
     "id": "renanda-bordee",
@@ -1232,7 +1267,7 @@
   },
   {
     "id": "renanda-docks-avances",
-    "nom": "Hodora",
+    "nom": "Hodara",
     "deck": "Renanda",
     "rarete": "Épique",
     "categorie": "Bâtiment",
@@ -1254,7 +1289,8 @@
     ],
     "exemplaires": 1,
     "statut": "Modifié",
-    "note": "Ancien bâtiment épique Steam (2e rangée → 3e rangée, la 2e étant déjà une zone de déploiement)."
+    "note": "Ancien bâtiment épique Steam (2e rangée → 3e rangée, la 2e étant déjà une zone de déploiement).",
+    "lore": "Hodara, la capitale sous-marine des Nash'Mur dans l'océan Nash, aux temples de Mazmur. On dit qu'elle cache un des sept Nim'Or."
   },
   {
     "id": "renanda-horloge-du-monde",
@@ -1280,7 +1316,8 @@
     ],
     "exemplaires": 1,
     "statut": "Modifié",
-    "note": "Ancien bâtiment quadruple Steam, rendu jouable avec l'actif en phase 5."
+    "note": "Ancien bâtiment quadruple Steam, rendu jouable avec l'actif en phase 5.",
+    "lore": "La troisième plus grande ville du monde, carrefour du monde connu. Fondée en 578 du 2e âge par l'Empire du Centre, elle n'est d'abord qu'un avant-poste et symbolise l'alliance commerciale des Hesh'Lir et des Haut-Hommes. Son premier dirigeant, un cadet du roi, sombre vite dans la corruption et proclame sur son lit de mort l'indépendance de la cité."
   },
   {
     "id": "renanda-assassin-hesh-lir",
@@ -1309,7 +1346,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Il sort de l'eau sans un bruit, la peau encore luisante, et y retourne avant que le corps ne tombe. Les Nash'Mur passent pour pacifiques ; ceux qui en doutent ne le disent qu'une fois."
   },
   {
     "id": "renanda-tour-a-vapeur",
@@ -1338,7 +1376,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Une tour de fer qui siffle jour et nuit, crachant une vapeur blanche au-dessus des toits. Les inventeurs que Sarar finançait en secret l'ont bâtie ; ceux qui vivent en dessous n'entendent plus le bruit."
   },
   {
     "id": "renanda-baie-des-epices",
@@ -1362,7 +1401,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "L'océan qui sépare le monde connu de la Baie des Pirates : six mois à un an de traversée. La ligne de Raoul, ancienne limite du monde connu, le traverse ; les Nash'Mur y vivent."
   },
   {
     "id": "renanda-champ-de-mines",
@@ -1417,7 +1457,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Les savants de la Baie des Pirates excellent dans cette discipline nouvelle qu'est la technologie, au risque de quelques dégâts. En 1006, le premier duel entre un mage et un savant tourne à l'avantage de la science."
   },
   {
     "id": "renanda-ingenieur-en-chef",
@@ -1446,7 +1487,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "L'Harmonie, enfant de Nysna, qui choisit les Dunaäy et la nature. Mère d'Ydros, d'Ahviän et de Veddon, nés de l'océan, de la terre et du ciel pour réconcilier dieux et mortels."
   },
   {
     "id": "renanda-oracle-mecanique",
@@ -1475,7 +1517,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "Nash'Mur pieuse dotée du don de voyance, Filia Arfirus quitte Hodara après ses visions de la fin des temps. Elle arpente les ports pour trouver celle qui pourra tous les sauver : Meerymah Ael'Flède."
   },
   {
     "id": "renanda-prototype-n-14",
@@ -1534,7 +1577,8 @@
     ],
     "exemplaires": 3,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "D'abord une ventouse sur le bastingage, large comme un bouclier. Puis une autre. Le Kraken est l'une des créatures que Rénandä créa pour chasser de ses océans toute création étrangère, et un navire en est une."
   },
   {
     "id": "renanda-vizius-dieu-serpent",
@@ -1563,7 +1607,8 @@
     ],
     "exemplaires": 1,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "",
+    "lore": "La reine des Cieux, seule à secourir Rénandä pendant le cataclysme des Abîmes ; ses larmes deviennent les méduses. Maudite par Azazir, son regard change le vivant en pierre : elle pétrifie Adaröd et s'exile sur la Terre des Serpents."
   },
   {
     "id": "hera-traqueur-de-la-meute",
@@ -1593,7 +1638,8 @@
     ],
     "exemplaires": 2,
     "statut": "Complété",
-    "note": "Archétype Berserker (case vide de ta feuille)."
+    "note": "Archétype Berserker (case vide de ta feuille).",
+    "lore": "Un moine de l'ordre des Maïk, fondé à Slaviri par Gloris Azema après la bataille rouge (614 du 4e âge). Chaque année, l'un d'eux part servir l'impératrice du Val'Helm."
   },
   {
     "id": "renanda-abordage-2",
