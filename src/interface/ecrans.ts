@@ -207,7 +207,7 @@ export function reglagesAmi(): { deck: ChoixDeck; chronoSecondes: number | null;
 }
 
 /** Table III : créer une partie (deck, chrono, bac à sable), ou en rejoindre une par son code. */
-function tableAmi(empereur: string | null): string {
+function tableAmi(): string {
   const { deck } = reglagesAmi();
   const cases = codeSaisi.map((c, i) => `<span class="rejoindre-boite"><input class="rejoindre-case" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder=" " data-rang="${i}" aria-label="Caractère ${i + 1} sur ${LONGUEUR_CODE}" value="${echapper(c)}"></span>`).join('');
   const gauche = `<div class="zx-reg"><span>Chrono par tour</span>${segmentsTable(CHRONOS.map((v) => [libelleChrono(v), v === ami.chrono, 'zx-ami-chrono', ` data-secondes="${v ?? ''}"`]))}</div>`
@@ -216,11 +216,11 @@ function tableAmi(empereur: string | null): string {
   const droite = sectionTable(150, 'Créer une partie', `<p class="zx-sous">Vous recevez un code et un lien à envoyer.</p>${actionTable('Créer', 'zx-creer')}`, true)
     + sectionTable(400, 'Rejoindre', `<form class="zx-rej" data-action="rejoindre-form" autocomplete="off" novalidate><div class="rejoindre-cases zx-code">${cases}</div><input type="hidden" name="code" value="${echapper(codeSaisi.join(''))}"><button type="submit" class="zx-act l"${codeSaisi.every(Boolean) ? '' : ' disabled'}><b>Rejoindre</b><u aria-hidden="true">›</u></button></form>`)
     + sectionTable(740, '', enCoursTable(partiesEnCours().filter((p) => !p.ordinateur && !p.trouvee)));
-  return cadreTable({ porte: 3, empereurMenu: empereur, titre: 'Avec un ami', legende: ['III', 'Par un code'], retour: 'data-action="ecran" data-ecran="jouer"', intitule: 'Réglages du salon', gauche, droite });
+  return cadreTable({ porte: 3, empereur: listeDuChoix(deck)?.empereur, titre: 'Avec un ami', legende: ['III', 'Par un code'], retour: 'data-action="ecran" data-ecran="jouer"', intitule: 'Réglages du salon', gauche, droite });
 }
 
 /** Table IV : les deux camps (un clic sur l'un ouvre ses decks), les points de sauvegarde, la partie seule en cours. */
-function tableSeul(ctx: ContexteEcrans, empereur: string | null): string {
+function tableSeul(ctx: ContexteEcrans): string {
   const decks = decksSeul();
   const camps = decks.map((k, i) => {
     const l = listeDuChoix(k);
@@ -233,7 +233,7 @@ function tableSeul(ctx: ContexteEcrans, empereur: string | null): string {
   const enCours = ctx.partieLocaleEnCours;
   const droite = (enCours ? sectionTable(150, 'Partie en cours', `<p class="zx-titre">Partie seule</p><p class="zx-sous">gardée sur votre compte</p>${actionTable('Reprendre', 'reprendre-local')}`, true) : '')
     + sectionTable(enCours ? 450 : 150, 'Nouvelle partie', `<p class="zx-sous">Bac à sable toujours actif.</p>${actionTable('Nouvelle partie', 'local', { leger: enCours })}<label class="zx-lien zx-fic" tabindex="0" role="button">Charger un fichier<input type="file" accept=".json,application/json" data-action="importer" hidden></label>`, !enCours);
-  return cadreTable({ porte: 4, empereurMenu: empereur, titre: 'Jouer seul', legende: ['IV', 'Les deux camps, bac à sable'], retour: 'data-action="ecran" data-ecran="jouer"', intitule: 'Les deux camps', gauche, droite });
+  return cadreTable({ porte: 4, empereur: listeDuChoix(decks[coteSeul])?.empereur, titre: 'Jouer seul', legende: ['IV', 'Les deux camps, bac à sable'], retour: 'data-action="ecran" data-ecran="jouer"', intitule: 'Les deux camps', gauche, droite });
 }
 
 /** « Jouer seul » : le côté dont les decks sont ouverts (0 : joueur 1, 1 : joueur 2). */
@@ -340,10 +340,10 @@ function siegeSalon(d: DonneesSalon, siege: 0 | 1): string {
  */
 export function rendreSalon(d: DonneesSalon, version: string): string {
   const empereur = empereurDuMenu(false);
-  return cadre('menu', sceneMenu({ empereur, sous: 'rejoindre', contenu: tableSalon(d, empereur), version }), { sansFond: true });
+  return cadre('menu', sceneMenu({ empereur, sous: 'rejoindre', contenu: tableSalon(d), version }), { sansFond: true });
 }
 
-function tableSalon(d: DonneesSalon, empereur: string | null): string {
+function tableSalon(d: DonneesSalon): string {
   const code = d.code.length === LONGUEUR_CODE ? `${echapper(d.code.slice(0, 3))}<span aria-hidden="true">·</span>${echapper(d.code.slice(3))}` : echapper(d.code);
   const chronos = CHRONOS.includes(d.chronoSecondes) ? CHRONOS : [...CHRONOS, d.chronoSecondes];
   const complet = d.sieges[0] && d.sieges[1];
@@ -365,7 +365,7 @@ function tableSalon(d: DonneesSalon, empereur: string | null): string {
     + sectionTable(330, 'Joueurs', `${siegeSalon(d, 0)}${siegeSalon(d, 1)}`)
     + sectionTable(530, 'Réglages', reglages)
     + sectionTable(740, '', lancement);
-  return cadreTable({ porte: 3, empereurMenu: empereur, titre: 'Avec un ami', legende: ['III', `Salon · partie ${d.code}`], retour: 'data-action="quitter-salon"', intitule: d.moi === null ? 'Spectateur' : 'Votre deck', gauche, droite });
+  return cadreTable({ porte: 3, empereur: d.moi !== null && d.monDeck ? listeDuChoix(d.monDeck)?.empereur : null, titre: 'Avec un ami', legende: ['III', `Salon · partie ${d.code}`], retour: 'data-action="quitter-salon"', intitule: d.moi === null ? 'Spectateur' : 'Votre deck', gauche, droite });
 }
 
 // ---------------------------------------------------------------- fin de partie (maquette 19)
@@ -591,7 +591,7 @@ export function rendreEcran(ctx: ContexteEcrans): string {
     case 'trouver': return scene(ctx, 'trouver', tableTrouver);
     case 'ordinateur': return scene(ctx, 'ordinateur', tableOrdinateur);
     case 'rejoindre': return scene(ctx, 'rejoindre', tableAmi);
-    case 'jouer-seul': return scene(ctx, 'jouer-seul', (e) => tableSeul(ctx, e));
+    case 'jouer-seul': return scene(ctx, 'jouer-seul', () => tableSeul(ctx));
     case 'boutique': return scene(ctx, 'boutique', () => sceneBoutique());
     case 'regles': return scene(ctx, 'regles', () => reglesScene(rendreLivret(ctx.optionsRegles)));
     case 'compte': return compteActuel() ? scene(ctx, 'compte', (e) => sceneCompte(e ? illustrationDe(e) ?? null : null)) : rendreEcranCompte('compte');

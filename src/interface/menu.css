@@ -7180,3 +7180,36 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/* Jouer, 21/12/2026 (demande de Julian) : les quatre portes ont des illustrations fixes (Rotas Qhat, Adlmarad,
+   Rodrygue IV, Leopold De Ponce). La I, en couleur, se pose en fondu sur l'Empereur du menu qui se resserre dessous,
+   et s'efface au retour au menu ; elle passe en gris quand on survole une autre porte. */
+.zj-p1 .zj-im {
+  filter: none;
+  animation: zj-fondu 0.45s 0.3s backwards;
+}
+.zj-pret .zm-scene:has(.zj-p2:hover, .zj-p3:hover, .zj-p4:hover) .zj-p1 .zj-im {
+  filter: grayscale(0.9) brightness(0.35);
+}
+.zm-ferme .zj-p1 .zj-im {
+  animation: zj-efface 0.35s forwards;
+}
+.zx-part[data-zxp="1"] .zj-p1 {
+  opacity: 1 !important;
+}
+.zj-revient[data-zxp="1"]:not(.zm-ferme) .zj-p1,
+.zj-revient:not(.zm-ferme) .zj-p1 .zj-im {
+  animation: none;
+}
+
+/* Tables : l'Empereur du deck choisi se pose en fondu sur l'image de la porte, une fois la table ouverte, puis à
+   chaque changement de deck (un autre Empereur est un nouvel élément, data-uid). */
+.zx-imd {
+  animation: zj-fondu 0.45s backwards;
+}
+.zx-imd-arrive {
+  animation: zj-fondu 0.5s 0.7s backwards;
+}
+.zx-direct .zx-imd-arrive {
+  animation-delay: 0.1s;
+}

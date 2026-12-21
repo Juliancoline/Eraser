@@ -1,5 +1,6 @@
 // Empereurs tirés au hasard pour l'affichage des écrans du menu (décision d'Eliot du 19/12/2026) : le menu principal en
-// montre un en plein écran, coupé par la couture d'or ; Jouer en montre trois autres, en gris, dans ses portes II à IV.
+// montre un en plein écran, coupé par la couture d'or. Les quatre portes de Jouer ont des illustrations fixes depuis le
+// 21/12/2026 (ILLUSTRATIONS_PORTES), et ses tables montrent l'Empereur du deck choisi.
 // Le tirage se fait parmi tous les Empereurs du jeu qui ont une illustration, possédés ou non : un nouveau joueur n'en
 // possède qu'un, et le menu doit quand même varier. Rien de cela ne touche la partie : Math.random, jamais le hasard
 // du moteur. L'Empereur d'un deck, celui des joueurs à l'arrivée et à la fin ne sont jamais tirés.
@@ -22,18 +23,14 @@ export function tirerEmpereurMenu(ids: readonly string[], dernier: string | null
   return possibles[Math.min(possibles.length - 1, Math.floor(alea() * possibles.length))] ?? null;
 }
 
-/** `n` Empereurs tous différents parmi `ids`, sans celui du menu (mélange de Fisher-Yates). */
-export function tirerEmpereursPortes(ids: readonly string[], menu: string | null, n = 3, alea: Alea = Math.random): string[] {
-  const l = ids.filter((id) => id !== menu);
-  for (let i = l.length - 1; i > 0; i--) {
-    const j = Math.min(i, Math.floor(alea() * (i + 1)));
-    [l[i], l[j]] = [l[j]!, l[i]!];
-  }
-  return l.slice(0, n);
-}
+/**
+ * Les illustrations des quatre portes de Jouer (demande de Julian du 21/12/2026 : « remplace les quatre illustrations
+ * par des fixes ») : I Rotas Qhat, II Adlmarad, III Rodrygue IV, IV Leopold De Ponce. Ce sont des cartes, pas des
+ * Empereurs ; une table sans deck choisi montre celle de sa porte.
+ */
+export const ILLUSTRATIONS_PORTES = ['renanda-rotas-qhat', 'hera-adlmarad-la-domination', 'filitus-le-moissonneur-d-airain', 'renanda-ecureuil-mecanique'] as const;
 
 let duMenu: string | null = null;
-let portes: { menu: string | null; ids: string[] } | null = null;
 
 function lireDernier(): string | null {
   try { return localStorage.getItem(CLE_EMPEREUR_MENU); } catch { return null; }
@@ -49,11 +46,4 @@ export function empereurDuMenu(nouveau: boolean): string | null {
   duMenu = tirerEmpereurMenu(empereursIllustres(), duMenu ?? lireDernier());
   try { if (duMenu) localStorage.setItem(CLE_EMPEREUR_MENU, duMenu); } catch { /* navigation privée : on garde le tirage pour cette visite */ }
   return duMenu;
-}
-
-/** Les Empereurs des portes II à IV de Jouer : trois autres que celui du menu, retirés quand il change. */
-export function empereursDesPortes(): string[] {
-  const menu = empereurDuMenu(false);
-  if (!portes || portes.menu !== menu) portes = { menu, ids: tirerEmpereursPortes(empereursIllustres(), menu) };
-  return portes.ids;
 }

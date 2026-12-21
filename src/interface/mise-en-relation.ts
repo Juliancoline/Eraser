@@ -75,9 +75,9 @@ const formatTemps = (ms: number) => {
 /**
  * La table I de Jouer (consignes d'Eliot du 19/12/2026) : à gauche les decks, à droite le deck choisi, le type de
  * partie et la recherche ; puis « Recherche d'un adversaire… » et « Adversaire trouvé », avec le compte à rebours du
- * serveur avant l'arrivée au plateau. `empereurMenu` : l'Empereur de la porte I.
+ * serveur avant l'arrivée au plateau. L'image du centre montre l'Empereur du deck choisi.
  */
-export function tableTrouver(empereurMenu: string | null): string {
+export function tableTrouver(): string {
   const k = deckChoisi();
   const l = k ? listeDuChoix(k) : null;
   const empereur = l?.empereur ? MODELES.get(l.empereur) : undefined;
@@ -98,7 +98,7 @@ export function tableTrouver(empereurMenu: string | null): string {
       : sectionTable(150, 'Adversaire trouvé', `<p class="zx-titre">${echapper(compteActuel()?.pseudo ?? 'Vous')} <i class="zx-contre">contre</i> ${echapper(recherche.adversaire.pseudo)}</p><p class="zx-sous">Arrivée au plateau dans <b data-file-compte>${Math.max(0, Math.ceil((recherche.depart - Date.now()) / 1000))}</b> s</p>`, true);
   }
   return cadreTable({
-    porte: 1, empereurMenu, titre: 'Trouver un adversaire', legende: ['I', `En ligne, ${tempsTour()} par tour`],
+    porte: 1, empereur: l?.empereur, titre: 'Trouver un adversaire', legende: ['I', `En ligne, ${tempsTour()} par tour`],
     retour: recherche.statut === 'trouvee' ? '' : 'data-action="file-retour"', intitule: 'Votre deck', gauche, droite,
   });
 }

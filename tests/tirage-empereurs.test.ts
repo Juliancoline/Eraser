@@ -1,11 +1,11 @@
 // Empereurs tirés au hasard pour les écrans du menu (décision d'Eliot du 19/12/2026, src/interface/tirage-empereurs.ts) :
-// tous les Empereurs du jeu qui ont une illustration peuvent sortir, jamais deux fois de suite le même au menu ; les
-// portes de Jouer en montrent trois autres, tous différents et jamais celui du menu.
+// tous les Empereurs du jeu qui ont une illustration peuvent sortir, jamais deux fois de suite le même au menu. Les
+// portes de Jouer ont des illustrations fixes depuis le 21/12/2026 (Rotas Qhat, Adlmarad, Rodrygue IV, Leopold De Ponce).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { EMPEREURS } from '../src/moteur/cartes.ts';
+import { EMPEREURS, MODELES } from '../src/moteur/cartes.ts';
 import { illustrationDe } from '../src/interface/illustrations.ts';
 import {
-  CLE_EMPEREUR_MENU, empereurDuMenu, empereursDesPortes, empereursIllustres, tirerEmpereurMenu, tirerEmpereursPortes,
+  CLE_EMPEREUR_MENU, ILLUSTRATIONS_PORTES, empereurDuMenu, empereursIllustres, tirerEmpereurMenu,
 } from '../src/interface/tirage-empereurs.ts';
 
 /** Un générateur à graine (mulberry32), pour des tirages reproductibles. */
@@ -49,19 +49,9 @@ describe('Empereurs tirés au hasard (écrans du menu)', () => {
     expect(tirerEmpereurMenu([], null)).toBeNull();
   });
 
-  it('les portes montrent trois Empereurs tous différents, jamais celui du menu', () => {
-    const ids = empereursIllustres();
-    const alea = graine(3);
-    const vus = new Set<string>();
-    for (let i = 0; i < 1000; i++) {
-      const menu = ids[i % ids.length]!;
-      const p = tirerEmpereursPortes(ids, menu, 3, alea);
-      expect(p).toHaveLength(3);
-      expect(new Set(p).size).toBe(3);
-      expect(p).not.toContain(menu);
-      for (const id of p) { expect(ids).toContain(id); vus.add(id); }
-    }
-    expect(vus.size).toBe(ids.length);
+  it('les quatre portes de Jouer ont leurs illustrations fixes, toutes générées', () => {
+    expect(ILLUSTRATIONS_PORTES.map((id) => MODELES.get(id)?.nom.split(' ')[0])).toEqual(['Rotas', 'Adlmarad', 'Rodrygue', 'Leopold']);
+    for (const id of ILLUSTRATIONS_PORTES) expect(illustrationDe(id)).toBeTruthy();
   });
 
   describe('dans le navigateur', () => {
@@ -85,16 +75,6 @@ describe('Empereurs tirés au hasard (écrans du menu)', () => {
       const second = empereurDuMenu(true);
       expect(second).not.toBe(premier);
       expect(stock.get(CLE_EMPEREUR_MENU)).toBe(second);
-    });
-
-    it('les portes suivent l\'Empereur du menu, et changent avec lui', () => {
-      const menu = empereurDuMenu(true);
-      const p = empereursDesPortes();
-      expect(p).toHaveLength(3);
-      expect(p).not.toContain(menu);
-      expect(empereursDesPortes()).toBe(p);
-      const autre = empereurDuMenu(true);
-      expect(empereursDesPortes()).not.toContain(autre);
     });
   });
 });

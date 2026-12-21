@@ -21,7 +21,7 @@ import type { ListeDeck } from '../moteur/decks-joueur.ts';
 import { maBoutique, partiesEnCours } from './ma-collection.ts';
 import type { PartieEnCours } from './ma-collection.ts';
 import { animationsPermises } from './options.ts';
-import { empereursDesPortes } from './tirage-empereurs.ts';
+import { ILLUSTRATIONS_PORTES } from './tirage-empereurs.ts';
 
 /** Ce que la scène montre par-dessus l'Empereur (rien : le menu principal). */
 export type SousEcran = '' | 'options' | 'jouer' | 'regles' | 'boutique' | 'compte' | 'trouver' | 'ordinateur' | 'rejoindre' | 'jouer-seul';
@@ -63,6 +63,7 @@ const milieuPorte = (b: readonly number[], i: number): number =>
  */
 export function sceneMenu(o: { empereur: string | null; sous: SousEcran; contenu?: string; version: string }): string {
   const { sous } = o;
+  if (!estTable(sous)) tableAffichee = 0;
   const options = sous === 'options';
   const ecranOuvert = sous && !options ? sous : '';
   const m = o.empereur ? MODELES.get(o.empereur) : undefined;
@@ -124,9 +125,12 @@ function enCoursPorte(liste: PartieEnCours[], extra = ''): string {
   return n ? `<details class="zj-enc"><summary><i></i>${n} en cours</summary><div class="zj-enc-l">${liste.map(ligneEnCours).join('')}${extra}</div></details>` : '';
 }
 
-/** Jouer : quatre portes le long de la couture ; la I montre l'Empereur du menu, les II à IV trois autres, en gris. */
+/**
+ * Jouer : quatre portes le long de la couture, chacune son illustration fixe (ILLUSTRATIONS_PORTES : Rotas Qhat,
+ * Adlmarad, Rodrygue IV, Leopold De Ponce ; demande de Julian du 21/12/2026). La I, en couleur, se pose en fondu sur
+ * l'Empereur du menu, qui se resserre dessous ; les II à IV sont en gris jusqu'au survol.
+ */
 export function portesJouer(o: { partieLocaleEnCours: boolean; tempsTour: number }): string {
-  const images = empereursDesPortes();
   const parties = partiesEnCours();
   const seul = o.partieLocaleEnCours ? '<div><b>Partie seule</b><em>gardée sur le compte</em><button type="button" data-action="reprendre-local">Reprendre ›</button></div>' : '';
   const portes: [string, string, string, string, string][] = [
@@ -140,8 +144,8 @@ export function portesJouer(o: { partieLocaleEnCours: boolean; tempsTour: number
       boutonScene('Jouer seul', 'ecran', ' data-ecran="jouer-seul"'), enCoursPorte([], seul)],
   ];
   return `<div class="zj">${portes.map(([n, titre, texte, actions, encours], i) => {
-    const image = i ? illustrationDe(images[i - 1] ?? '') : undefined;
-    return `<section class="zj-porte zj-p${i + 1}">${i ? `<div class="zj-im"${image ? ` style="background-image:url('${image}')"` : ''}></div>` : ''}<div class="zj-ct"><div class="zj-n">${n}</div><h2>${titre}</h2><p>${texte}</p><div class="zj-acts">${actions}</div>${encours}</div></section>`;
+    const image = illustrationDe(ILLUSTRATIONS_PORTES[i]!);
+    return `<section class="zj-porte zj-p${i + 1}"><div class="zj-im"${image ? ` style="background-image:url('${image}')"` : ''}></div><div class="zj-ct"><div class="zj-n">${n}</div><h2>${titre}</h2><p>${texte}</p><div class="zj-acts">${actions}</div>${encours}</div></section>`;
   }).join('')}<i class="zj-sep zj-s1"></i><i class="zj-sep zj-s2"></i><i class="zj-sep zj-s3"></i>
 <div class="zj-haut"></div>${retourScene()}<header class="zj-titre"><h1>Jouer</h1><span>Choisissez une table</span></header></div>`;
 }
@@ -204,20 +208,30 @@ export function enCoursTable(liste: PartieEnCours[], extra = ''): string {
   return `<details class="zx-enc"><summary><i></i>${n} partie${n > 1 ? 's' : ''} en cours · reprendre</summary><div class="zx-enc-l">${liste.map(ligneEnCours).join('')}${extra}</div></details>`;
 }
 
+/** La dernière table rendue (1 à 4 ; 0 hors des tables), pour savoir si l'Empereur du deck arrive avec la table. */
+let tableAffichee = 0;
+
 /**
- * Le cadre d'une table : l'Empereur de sa porte (la I montre celui du menu), le fil d'or, la légende, le titre, la
+ * Le cadre d'une table : l'illustration de sa porte (ILLUSTRATIONS_PORTES), le fil d'or, la légende, le titre, la
  * colonne de gauche (`gauche`, sous l'intitulé `intitule`) et la colonne de droite (`droite`, des sectionTable).
+ * `empereur` : l'Empereur du deck choisi (demande de Julian du 21/12/2026 : « affiche l'Empereur du deck sélectionné
+ * sur l'image au lieu d'un Empereur aléatoire ») ; il se pose en fondu sur l'image de la porte, une fois la table
+ * ouverte, puis à chaque changement de deck (`data-uid` : un autre Empereur est un nouvel élément, qui rejoue son
+ * fondu). Sans deck (« Aléatoire », spectateur), l'image de la porte reste.
  * `retour` : les attributs du bouton retour (vide : pas de retour, pendant « Adversaire trouvé »).
  */
-export function cadreTable(o: { porte: 1 | 2 | 3 | 4; empereurMenu: string | null; titre: string; legende: [string, string]; retour: string; intitule: string; gauche: string; droite: string }): string {
-  const images = empereursDesPortes();
-  const image = illustrationDe((o.porte === 1 ? o.empereurMenu : images[o.porte - 2]) ?? '') ?? '';
+export function cadreTable(o: { porte: 1 | 2 | 3 | 4; empereur: string | null | undefined; titre: string; legende: [string, string]; retour: string; intitule: string; gauche: string; droite: string }): string {
+  const image = illustrationDe(ILLUSTRATIONS_PORTES[o.porte - 1]) ?? '';
+  const deck = o.empereur ? illustrationDe(o.empereur) : undefined;
+  const arrive = tableAffichee !== o.porte;
+  tableAffichee = o.porte;
   if (porte && porte.i !== o.porte) porte = null;
   // Positions de départ (la porte cliquée) et d'arrivée (la place de la porte dans la table), comptées depuis la table.
   const g = porte ? porte.g : 540, d = porte ? porte.d : 1060, c = porte ? porte.c : 800;
   const g1 = BORDS[o.porte - 1]!, d1 = BORDS[o.porte]!, c1 = milieuPorte(BORDS, o.porte);
   const fond = image ? ` style="background-image:url('${image}')"` : '';
-  return `<div class="zx${porte ? '' : ' zx-direct'}" style="--g0:${g - 540};--d0:${d - 1060};--c0:${c - 800};--g1:${g1 - 540};--d1:${d1 - 1060};--c1:${c1 - 800}"><div class="zx-pan"><div class="zx-im"${fond}></div></div><div class="zx-anim" aria-hidden="true"><div class="zx-ai"${fond}></div><i class="zx-ag"></i><i class="zx-cg"></i><i class="zx-cd"></i></div><i class="zx-fil"></i>
+  const imDeck = deck ? `<div class="zx-im zx-imd${arrive ? ' zx-imd-arrive' : ''}" data-uid="zx-imd-${o.empereur}" style="background-image:url('${deck}')"></div>` : '';
+  return `<div class="zx${porte ? '' : ' zx-direct'}" style="--g0:${g - 540};--d0:${d - 1060};--c0:${c - 800};--g1:${g1 - 540};--d1:${d1 - 1060};--c1:${c1 - 800}"><div class="zx-pan"><div class="zx-im"${fond}></div>${imDeck}</div><div class="zx-anim" aria-hidden="true"><div class="zx-ai"${fond}></div><i class="zx-ag"></i><i class="zx-cg"></i><i class="zx-cd"></i></div><i class="zx-fil"></i>
 <div class="zx-cap"><span>${o.legende[0]}</span><p>${o.legende[1]}</p></div>
 <button type="button" class="zj-retour" ${o.retour} data-zx-retour="1" aria-label="Retour"${o.retour ? '' : ' hidden'}></button><h1 class="zx-h1">${o.titre}</h1>
 <h2 class="zx-gk">${o.intitule}</h2><div class="zx-g"><div class="zx-in">${o.gauche}</div></div><div class="zx-d">${o.droite}</div></div>`;

@@ -47,9 +47,9 @@ function deckChoisi(): ChoixDeck | null {
 
 /**
  * La table II de Jouer (consignes d'Eliot du 19/12/2026) : à gauche votre deck (ou, en changeant de côté, celui de
- * l'ordinateur, « Aléatoire » en tête), à droite son deck, le niveau et « Commencer ». `empereurMenu` : pour le cadre.
+ * l'ordinateur, « Aléatoire » en tête), à droite son deck, le niveau et « Commencer ». L'image du centre montre l'Empereur du deck en cours de choix (le vôtre, ou le sien).
  */
-export function tableOrdinateur(empereurMenu: string | null): string {
+export function tableOrdinateur(): string {
   const k = deckChoisi();
   const a = deckOrdinateur();
   const la = a === ALEATOIRE ? null : listeDuChoix(a);
@@ -61,7 +61,7 @@ export function tableOrdinateur(empereurMenu: string | null): string {
     + sectionTable(330, 'Niveau', segmentsTable(NIVEAUX.map((n) => [NOMS_NIVEAUX[n], n === niveau, 'ordinateur-niveau', ` data-niveau="${n}"`])) + `<p class="zx-sous">${echapper(DESCRIPTIONS[niveau])}</p>`)
     + sectionTable(520, 'Partie', actionTable('Commencer', 'ordinateur-commencer', { attributs: !k || envoi ? ' disabled' : '' }) + (erreur ? `<p class="zx-err">${echapper(erreur)}</p>` : '') + '<p class="zx-meta"><span>Pas de chrono</span><span>ne compte pas au profil</span></p>', true)
     + sectionTable(740, '', enCoursTable(partiesEnCours().filter((p) => p.ordinateur)));
-  return cadreTable({ porte: 2, empereurMenu, titre: 'Contre l\'ordinateur', legende: ['II', 'Facile, Normal ou Difficile'], retour: 'data-action="ordinateur-retour"', intitule, gauche, droite });
+  return cadreTable({ porte: 2, empereur: cote === 0 ? (k ? listeDuChoix(k)?.empereur : null) : la?.empereur, titre: 'Contre l\'ordinateur', legende: ['II', 'Facile, Normal ou Difficile'], retour: 'data-action="ordinateur-retour"', intitule, gauche, droite });
 }
 
 /** Le deck de l'Ordinateur, s'il peut toujours être joué (sinon : aléatoire). */
