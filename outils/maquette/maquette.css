@@ -15,3 +15,20 @@
 .maquette-corps { padding: 0 12px 12px; }
 .maquette-corps p { margin: 0 0 10px; opacity: .85; }
 .maquette-boutons { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Essai du 21/12/2026 (demande de Julian : « Rajoute aussi une bordure sur chaque joueur. Le joueur aura toujours le
+   blanc. L'adversaire : le noir. ») : un liseré autour de chaque jeton, qui suit sa forme (rond, plaque, écu), blanc
+   pour le joueur du bas, noir pour celui du haut ; au survol, le cerne d'or du jeu passe autour. */
+.table .pion.moi:not(.provisoire) .jeton {
+  --lisere: #f3efe6;
+  filter: drop-shadow(.45cqw 0 0 var(--lisere)) drop-shadow(-.45cqw 0 0 var(--lisere)) drop-shadow(0 .45cqw 0 var(--lisere)) drop-shadow(0 -.45cqw 0 var(--lisere));
+}
+.table .pion.lui:not(.provisoire) .jeton {
+  --lisere: #0d0c0b;
+  filter: drop-shadow(.45cqw 0 0 var(--lisere)) drop-shadow(-.45cqw 0 0 var(--lisere)) drop-shadow(0 .45cqw 0 var(--lisere)) drop-shadow(0 -.45cqw 0 var(--lisere));
+}
+.table .pion:is(.moi, .lui):not(.provisoire):hover .jeton {
+  filter: drop-shadow(.45cqw 0 0 var(--lisere)) drop-shadow(-.45cqw 0 0 var(--lisere)) drop-shadow(0 .45cqw 0 var(--lisere)) drop-shadow(0 -.45cqw 0 var(--lisere))
+    drop-shadow(.22cqw 0 0 var(--da-or)) drop-shadow(-.22cqw 0 0 var(--da-or)) drop-shadow(0 .22cqw 0 var(--da-or)) drop-shadow(0 -.22cqw 0 var(--da-or));
+}
+.table .pion.fatigue:is(.moi, .lui) .jeton { opacity: .75; }

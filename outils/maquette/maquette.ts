@@ -19,6 +19,10 @@ import { gesteAttaque } from '../../src/interface/animations.ts';
 import { ARCHETYPES_ATTAQUE, arreter, CARTES, GESTES, lirePion, NOMS_RARETES, PLACES, RARETES, scene, type Niveau } from './attaques.ts';
 import { prechargerBruitages, reglerBruitages } from './bruitages.ts';
 
+// Essai du 21/12/2026 (demande de Julian : « agrandir la taille de toutes les cases, et d'épaissir les pions ») : en
+// 3D, la vue de départ est plus proche (cases plus grandes) et les jetons deux fois plus épais.
+void import('../../src/interface/plateau3d.ts').then((m) => m.reglerEssai({ epaisseur: 0.16, vue: { zoom: 1.3 } }));
+
 const echapper = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 const panneau = document.createElement('aside');

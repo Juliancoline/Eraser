@@ -50,6 +50,17 @@ export interface Vue3d { pivot: number; zoom: number; cx: number; cz: number }
 /** L'écran : taille de la toile, et la place où la table doit tenir au grossissement 1 (en pixels de la toile). */
 export interface Ecran { W: number; H: number; zone: { x: number; y: number; l: number; h: number } }
 export const VUE_DEPART: Vue3d = { pivot: PIVOT_JOUEUR, zoom: 1, cx: 0, cz: 0 };
+/**
+ * Hauteur des jetons et vue de départ en cours : celles du jeu, sauf si la maquette (espace d'essai) les change avec
+ * reglerEssai avant la première partie (demande de Julian du 21/12/2026 : « agrandir la taille de toutes les cases,
+ * et épaissir les pions » pour juger les animations).
+ */
+let hautJeton = HAUT_JETON, vueDepart: Vue3d = { ...VUE_DEPART };
+export function reglerEssai(o: { epaisseur?: number; vue?: Partial<Vue3d> }): void {
+  if (o.epaisseur) { hautJeton = o.epaisseur; for (const g of formes.values()) g.dispose(); formes.clear(); }
+  if (o.vue) { vueDepart = { ...VUE_DEPART, ...o.vue }; but = { ...vueDepart }; vue = { ...vueDepart }; }
+  derniereMatrice = ''; sale = true; ombresAJour = false;
+}
 
 const RAD = Math.PI / 180;
 
@@ -86,7 +97,7 @@ const v3 = new THREE.Vector3();
 function enveloppe(cam: THREE.PerspectiveCamera, e: Ecran, pivot: number, d: number, L: number, P: number): { x0: number; x1: number; y0: number; y1: number } | null {
   placer(cam, pivot, d, 0, 0);
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const x of [-L / 2, L / 2]) for (const z of [-P / 2, P / 2]) for (const y of [HAUT_JETON, 0]) {
+  for (const x of [-L / 2, L / 2]) for (const z of [-P / 2, P / 2]) for (const y of [hautJeton, 0]) {
     v3.set(x, y, z).applyMatrix4(cam.matrixWorldInverse);
     if (v3.z > -cam.near) return null;
     v3.applyMatrix4(cam.projectionMatrix);
@@ -172,7 +183,7 @@ const A = new THREE.Matrix4(), S = new THREE.Matrix4(), F = new THREE.Matrix4();
  */
 export function matriceTable(cam: THREE.PerspectiveCamera, e: Ecran, o: { x: number; y: number }, b: { x: number; y: number }, Lt: number, L: number, P: number): number[] {
   const k = L / Lt;
-  A.set(k, 0, 0, -L / 2, 0, 0, k, HAUT_JETON, 0, k, 0, -P / 2, 0, 0, 0, 1);
+  A.set(k, 0, 0, -L / 2, 0, 0, k, hautJeton, 0, k, 0, -P / 2, 0, 0, 0, 1);
   S.set(e.W / 2, 0, 0, e.W / 2 + o.x - b.x, 0, -e.H / 2, 0, e.H / 2 + o.y - b.y, 0, 0, 0, 0, 0, 0, 0, 1);
   F.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).premultiply(S).multiply(A);
   const m = F.elements;
@@ -456,9 +467,9 @@ function geometrie(forme: Forme): THREE.ExtrudeGeometry {
   }
   // Extrusion vers le bas : le dessus du jeton à y = HAUT_JETON, son pied sur la table (y = 0) ; le contour suit le
   // dessin (y du dessin vers le joueur).
-  const g = new THREE.ExtrudeGeometry(s, { depth: HAUT_JETON, bevelEnabled: false, curveSegments: 40 });
+  const g = new THREE.ExtrudeGeometry(s, { depth: hautJeton, bevelEnabled: false, curveSegments: 40 });
   g.rotateX(Math.PI / 2);
-  g.translate(0, HAUT_JETON, 0);
+  g.translate(0, hautJeton, 0);
   g.userData = { l, h };
   formes.set(forme, g);
   return g;
@@ -574,7 +585,7 @@ export function disponible(rangees: number, relancer: () => void): boolean {
   if (rangees !== rangeesActives) {
     rangeesActives = rangees;
     ombresAJour = false;
-    but = { ...VUE_DEPART }; vue = { ...VUE_DEPART };
+    but = { ...vueDepart }; vue = { ...vueDepart };
   }
   return true;
 }
@@ -826,7 +837,7 @@ function brancherCommandes(): void {
     if (avalerClic) { ev.preventDefault(); ev.stopPropagation(); avalerClic = false; return; }
     if (!actif() || !libre(ev.target) || (ev.target as Element).closest('.case')) { dernier.t = 0; return; }
     const t = performance.now();
-    if (t - dernier.t < 400 && Math.hypot(ev.clientX - dernier.x, ev.clientY - dernier.y) < 8) { but = { ...VUE_DEPART }; dernier.t = 0; }
+    if (t - dernier.t < 400 && Math.hypot(ev.clientX - dernier.x, ev.clientY - dernier.y) < 8) { but = { ...vueDepart }; dernier.t = 0; }
     else dernier = { t, x: ev.clientX, y: ev.clientY };
   }, true);
   window.addEventListener('auxclick', (ev) => { if (actif() && ev.button === 1 && libre(ev.target)) ev.preventDefault(); }, true);
