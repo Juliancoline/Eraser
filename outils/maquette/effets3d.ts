@@ -544,9 +544,11 @@ function vider(g: THREE.Object3D): void {
 }
 
 /** Matières propres à un jeton (pour l'estomper seul) et le carré de sa face. */
-interface Habit { chapeau: THREE.MeshStandardMaterial; tranche: THREE.MeshStandardMaterial; face: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>; cle: string; derniere: Face | null }
+interface Habit { chapeau: THREE.MeshStandardMaterial; tranche: THREE.MeshStandardMaterial; face: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; cle: string; derniere: Face | null }
 const habits = new WeakMap<THREE.Mesh, Habit>();
-const FACE_VIDE = new THREE.MeshStandardMaterial({ visible: false });
+/** Assombrissement des faces (1 : les couleurs exactes du dessin). */
+const TEINTE_FACE = 0.92;
+const FACE_VIDE = new THREE.MeshBasicMaterial({ visible: false });
 
 function habiller(j: Jeton3d): Habit {
   let h = habits.get(j.corps);
@@ -560,7 +562,13 @@ function habiller(j: Jeton3d): Habit {
     habits.set(j.corps, h);
   }
   const cle = j.camp;
-  if (h.cle !== cle) { h.tranche.copy(mats[1]!); h.cle = cle; }
+  if (h.cle !== cle) {
+    h.tranche.copy(mats[1]!);
+    // Les jetons de la maquette sont deux fois plus épais : la tranche ivoire du joueur du bas, mate et un peu plus
+    // sourde que celle du jeu, ne fait plus sous chaque pion une grande bande pâle qui délave le jeton.
+    if (cle === 'bas') { h.tranche.color.multiplyScalar(0.72); h.tranche.roughness = 0.85; }
+    h.cle = cle;
+  }
   return h;
 }
 
@@ -576,7 +584,10 @@ export function image(sReel: number, dt: number, jetons: Jeton3d[]): void {
     const svg = j.el.querySelector<SVGElement>('svg.jeton');
     if (face) {
       if (h.derniere !== face) {
-        const m = new THREE.MeshStandardMaterial({ map: face.texture, transparent: true, depthWrite: false, roughness: 0.55, metalness: 0.02, polygonOffset: true, polygonOffsetFactor: -2 });
+        // Ni éclairée ni passée par le rendu des couleurs de la scène : éclairée par la lumière chaude de la place et
+        // ternie par ce rendu (ACES, exposition 1,3), l'illustration sortait pâle et voilée. La face garde donc les
+        // couleurs de son dessin, à peine assombrie pour rester dans la nuit.
+        const m = new THREE.MeshBasicMaterial({ map: face.texture, color: new THREE.Color(TEINTE_FACE, TEINTE_FACE, TEINTE_FACE), transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 });
         h.face.material.dispose();
         h.face.material = m;
         h.derniere = face;
