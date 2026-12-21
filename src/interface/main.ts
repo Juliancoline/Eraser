@@ -8,6 +8,7 @@ import {
   appliquer, casesDePose, ciblesPossibles, colonnesLibres, coutCapacite, coutCarte, coutDe, creerPartie, deplacementsPossibles, enPhase, joueurAttendu,
   cartesAPiocher, peutPayer, piocheARester, piocheAvantTout, raisonCarteInjouable, raisonNePeutPasActiver, raisonNePeutPasBouger,
 } from '../moteur/partie.ts';
+import type { Resolution } from '../moteur/partie.ts';
 import { QUETES } from '../moteur/quetes.ts';
 import { effetSpecial } from '../moteur/lexique.ts';
 import { DECKS, ErreurRegle } from '../moteur/types.ts';
@@ -59,8 +60,11 @@ import { figerChargement, fondreChargement, htmlChargement } from './chargement.
 
 // ---------------------------------------------------------------- état de la page
 
-/** `local` : partie sur cet écran, sans serveur ; `joueur` suit alors le joueur actif. */
-interface Session { code: string; jeton: string | null; joueur: IdJoueur | null; local?: boolean }
+/**
+ * `local` : partie sur cet écran, sans serveur ; `joueur` suit alors le joueur actif. `pilote` : partie pilotée sur cet
+ * écran (tutoriel), toujours vue du joueur 0, l'adversaire joué par le pilote (voir « partie pilotée »).
+ */
+interface Session { code: string; jeton: string | null; joueur: IdJoueur | null; local?: boolean; pilote?: boolean }
 
 type Selection =
   | { type: 'carte'; uid: string }
@@ -230,6 +234,7 @@ async function envoyer(action: Intention): Promise<boolean> {
     if (action.type === 'choisir') return validerVisee(action.option);
     annulerVisee(false);
   }
+  if (session?.pilote) return envoyerPilote(action);
   if (session?.local) return envoyerLocal(action);
   if (!session?.jeton) return false;
   try {
@@ -741,6 +746,113 @@ function envoyerLocal(action: Intention): boolean {
     return false;
   }
 }
+
+// ---------------------------------------------------------------- partie pilotée (tutoriel)
+
+/**
+ * Partie pilotée (tutoriel, 21/12/2026, demande de Julian : « travaille sur une première version du tuto ») : une partie
+ * jouée sur cet écran avec le vrai moteur, toujours vue du joueur 0 (le joueur humain), sans rien garder sur le compte.
+ * Le pilote dit quelles actions du joueur sont permises et joue lui-même l'adversaire (jouerPilote) ; ses actions
+ * passent par la file des messages, ralenties comme celles de l'Ordinateur. Le jeu ne s'en sert pas encore : seul
+ * l'artefact du tutoriel (outils/tutoriel/) en ouvre une.
+ */
+export interface Pilote {
+  /** Nom de l'adversaire, écrit dans sa colonne et sur l'écran de fin. */
+  adversaire: string;
+  /** Refuse une action du joueur (le message s'affiche), ou la laisse passer (null). */
+  autoriser(a: Action, e: Etat): string | null;
+  /** Le moteur a refusé une action que le pilote avait laissée passer. */
+  refuse?(a: Action): void;
+  /** Après chaque action appliquée, du joueur ou de l'adversaire. */
+  apres?(e: Etat, evenements: Evenement[], joueur: IdJoueur): void;
+  /** Après chaque rendu de la partie. */
+  rendu?(): void;
+  /** Le joueur quitte la partie par le menu ☰ (libellé du bouton). */
+  quitter?(): void;
+  quitterLibelle?: string;
+  /** Phrase de l'écran de fin à la place des pièces d'or. */
+  sansGain?: string;
+}
+let pilote: Pilote | null = null;
+
+function messagePilote(e: Etat, evenements: Evenement[]): Message {
+  return { vue: vuePour(e, 0), evenements, sieges: [true, true], connectes: [true, true], code: 'TUTORIEL', bilan: bilanLocal, pseudos: [pseudoMoi(), pilote?.adversaire ?? 'Adversaire'] };
+}
+
+/** Ouvre une partie pilotée, créée de la graine et des options données (après l'écran d'arrivée s'il est donné). */
+export function demarrerPilote(graine: number, options: Partial<OptionsRegles>, p: Pilote, arrive?: DonneesArrivee): void {
+  const ouvrir = () => {
+    source?.close(); source = null;
+    viderFileMessages();
+    journal.length = 0;
+    oublierLieux();
+    bilanLocal = bilanVide();
+    panneau = null; noms.clear(); selection = null; bacPose = false; placementVrai = null;
+    pilote = p;
+    const e = creerPartie({ graine, options });
+    etatLocal = e;
+    session = { code: 'TUTORIEL', jeton: null, joueur: 0, pilote: true };
+    message = null;
+    recevoir(messagePilote(e, []));
+    p.apres?.(e, [], 0);
+  };
+  if (arrive) void arriver(arrive, ouvrir); else ouvrir();
+}
+
+/** L'état complet de la partie pilotée (null hors d'elle). */
+export const etatPilote = (): Etat | null => (session?.pilote ? etatLocal : null);
+
+/** Applique une action pour le compte du pilote (l'adversaire, ou un choix demandé à l'adversaire) ; faux si refusée. */
+export function jouerPilote(a: Action): boolean {
+  if (!session?.pilote || !etatLocal) return false;
+  let r: Resolution;
+  try { r = appliquer(etatLocal, a); } catch (err) {
+    console.warn('Partie pilotée : action refusée', a, err);
+    return false;
+  }
+  etatLocal = r.etat;
+  bilanLocal = compterBilan(bilanLocal, r.evenements);
+  // Le pilote passe d'abord à l'étape suivante : le message reçu peut déclencher aussitôt un choix différé (visée).
+  pilote?.apres?.(r.etat, r.evenements, a.joueur);
+  recevoirEnFile(messagePilote(r.etat, r.evenements));
+  return true;
+}
+
+/** Attend que les actions déjà jouées aient fini de s'animer (file des messages vide, animations finies). */
+export function attendreCalme(): Promise<void> {
+  return new Promise((ok) => {
+    const voir = () => (fileMessages.length || performance.now() < occupeJusqua ? setTimeout(voir, 120) : ok());
+    voir();
+  });
+}
+
+function envoyerPilote(action: Intention): boolean {
+  const e = etatLocal;
+  if (!e || !pilote) return false;
+  const complete = { ...action, joueur: 0 } as Action;
+  const refus = pilote.autoriser(complete, e);
+  if (refus) { notifier(refus); return false; }
+  let r: Resolution;
+  try { noterEtat(e); r = appliquer(e, complete); } catch (err) {
+    pilote.refuse?.(complete);
+    notifier((err as Error).message);
+    return false;
+  }
+  etatLocal = r.etat;
+  bilanLocal = compterBilan(bilanLocal, r.evenements);
+  pilote.apres?.(r.etat, r.evenements, 0);
+  recevoirEnFile(messagePilote(r.etat, r.evenements));
+  return true;
+}
+
+function quitterPilote(): void {
+  const p = pilote;
+  revenirAuMenu(() => { pilote = null; quitterPartie(); p?.quitter?.(); });
+}
+
+/** Remplace l'ouverture de la page une fois le compte chargé (l'artefact du tutoriel y ouvre sa partie). */
+let demarrageRemplace: (() => void) | null = null;
+export function remplacerDemarrage(f: () => void): void { demarrageRemplace = f; }
 
 function annulerLocal(): void {
   const e = etatLocal;
@@ -1277,6 +1389,7 @@ function rendre(): void {
   calmerEntrees();
   plateau3d();
   apresRendu();
+  if (session.pilote) pilote?.rendu?.();
   const fil = app.querySelector<HTMLElement>('.chat-fil');
   if (fil) fil.scrollTop = fil.scrollHeight;
   if (curseur) {
@@ -1340,6 +1453,13 @@ const ICONE_LOUPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10"
 function rendreOutils(v: Vue): string {
   const moi = session!.joueur;
   const local = !!session!.local;
+  if (session!.pilote) {
+    return `<div class="outils-partie"><details class="menu-deroulant"><summary class="bouton petit discret" aria-label="Menu de la partie">☰ Menu</summary><div class="menu plaque">
+      <button class="bouton petit" data-action="basculer-journal">Journal</button>
+      <button class="bouton petit" data-action="panneau" data-panneau="regles">Règles du jeu</button>
+      <button class="bouton petit" data-action="panneau" data-panneau="options">Options</button>
+      <button class="bouton petit" data-action="quitter-pilote">${echapper(pilote?.quitterLibelle ?? 'Menu principal')}</button></div></details></div>`;
+  }
   const lien = `${location.origin}${location.pathname}?partie=${session!.code}`;
   const annuler = local ? `<button class="bouton petit discret" data-action="annuler-local" ${etatLocal?.historique.length ? '' : 'disabled'} data-info="Annule la dernière action (la partie est rejouée depuis le début).">↶ Annuler</button>`
     : v.options.bacASable && moi !== null ? '<button class="bouton petit discret" data-action="annuler-en-ligne" data-info="Annule la dernière action (bac à sable).">↶ Annuler</button>' : '';
@@ -1402,6 +1522,7 @@ function rendreRessources(v: Vue, j: IdJoueur): string {
 /** Nom d'un joueur : la matière de ses jetons (ivoire ou ébène), son pseudo (un clic ouvre son profil), 1er joueur. */
 function identiteJoueur(v: Vue, j: IdJoueur): string {
   return `<span class="identite"><i class="matiere ${coteDe(j) === 'bas' ? 'ivoire' : 'ebene'}" data-info="${nomCamp(j)} : ses jetons ont une tranche ${coteDe(j) === 'bas' ? 'blanche, vers le bas' : 'noire, vers le haut'}."></i><strong>${pseudoDe(j) ? j === session!.joueur ? `${echapper(pseudoDe(j)!)} <span class="meta">(vous)</span>`
+      : session?.pilote && j !== session.joueur ? `<span>${echapper(pseudoDe(j)!)}</span>`
       : message?.ordinateur?.joueur === j ? `<span data-info="L'ordinateur : il ne voit ni votre main, ni votre deck, ni votre vrai Empereur.">${echapper(pseudoDe(j)!)}</span>`
       : `<button type="button" class="lien pseudo" data-action="profil" data-pseudo="${echapper(pseudoDe(j)!)}" data-info="Voir le profil de ${echapper(pseudoDe(j)!)} : parties, victoires.">${echapper(pseudoDe(j)!)}</button>` : nomCamp(j)}</strong>${message?.trouvee && !session!.local ? '<span class="meta cote" data-info="Cote du classement : les parties classées arrivent prochainement.">Non classé</span>' : ''}${v.premierJoueur === j && v.tour ? '<span class="meta">1er joueur</span>' : ''}</span>`;
 }
@@ -1938,6 +2059,7 @@ function chercherGain(code: string, essai = 0): void {
 
 /** Les pièces d'or de la partie terminée : undefined pour une partie sans enjeu (seul, spectateur). */
 function gainDe(code: string): Pick<DonneesFin, 'gain' | 'sansGain'> {
+  if (session?.pilote) return { gain: null, sansGain: pilote?.sansGain ?? 'Partie d\'entraînement.' };
   if (message?.ordinateur) return { gain: null, sansGain: `Contre l'ordinateur : aucune ${maBoutique()?.monnaie.singulier ?? 'pièce d\'or'} pour l'instant.` };
   if (gainFin?.code !== code) { gainFin = { code, gain: null, sans: null }; chercherGain(code); }
   return gainFin.gain ? { gain: gainFin.gain } : { gain: null, sansGain: gainFin.sans ?? 'Décompte en cours…' };
@@ -1979,9 +2101,9 @@ function donneesFin(v: Vue): DonneesFin {
     vainqueur: r.vainqueur === null ? null : r.vainqueur === gauche ? 0 : 1,
     ...(neutre ? {} : gainDe(session!.code)),
     monnaie: monnaie.charAt(0).toUpperCase() + monnaie.slice(1),
-    revanche: moi !== null,
-    choixRevanche: revancheDeck && !session!.local ? htmlChoixRevanche() : '',
-    changerDeck: session!.local ? 'jouer-seul' : moi === null ? null : message?.ordinateur ? 'ordinateur' : message?.trouvee ? 'trouver' : 'rejoindre',
+    revanche: moi !== null && !session!.pilote,
+    choixRevanche: revancheDeck && !session!.local && !session!.pilote ? htmlChoixRevanche() : '',
+    changerDeck: session!.pilote ? null : session!.local ? 'jouer-seul' : moi === null ? null : message?.ordinateur ? 'ordinateur' : message?.trouvee ? 'trouver' : 'rejoindre',
   };
 }
 
@@ -2239,7 +2361,7 @@ function rendreJournal(): string {
 // ---------------------------------------------------------------- discussion (étape 7)
 
 /** La discussion existe dans les parties en ligne (pas « Jouer seul »). */
-const avecDiscussion = () => !!session && !session.local && !message?.ordinateur;
+const avecDiscussion = () => !!session && !session.local && !session.pilote && !message?.ordinateur;
 
 /** Lignes reçues : toutes dans un message initial, sinon les nouvelles ; une ligne de l'adversaire s'annonce. */
 function recevoirDiscussion(m: Message): void {
@@ -2626,8 +2748,10 @@ const elementPlateau = (o: ObjetPlateau) => app.querySelector<HTMLElement>(o.typ
  * en tiennent lieu.
  */
 let dernierClic = { uid: '', t: 0 };
+/** Heure du clic en cours, prise sur l'événement : une page lente à traiter le premier clic ne casse pas le double-clic. */
+let instantClic = 0;
 function doubleClic(uid: string): boolean {
-  const t = performance.now();
+  const t = instantClic || performance.now();
   const double = dernierClic.uid === uid && t - dernierClic.t < 400;
   dernierClic = double ? { uid: '', t: 0 } : { uid, t };
   return double;
@@ -2749,6 +2873,7 @@ function cliquerEmplacement(j: IdJoueur, colonne: number): void {
 }
 
 app.addEventListener('click', (ev) => {
+  instantClic = ev.timeStamp;
   if (ignorerClic) { ignorerClic = false; return; }
   const t = ev.target as HTMLElement;
   // Écrans hors partie, livret des règles et options : ils traitent leurs propres actions.
@@ -2819,7 +2944,7 @@ function quitterPartie(vers: Ecran = 'menu'): void {
   source?.close(); source = null; viderFileMessages();
   session = null; message = null; etatLocal = null; journal.length = 0;
   salonOuvert = false; salonAuRetour = false; panneau = null; selection = null; bacPose = false;
-  chronoImpose = null; abandonAConfirmer = false;
+  chronoImpose = null; abandonAConfirmer = false; pilote = null;
   history.replaceState(null, '', location.pathname);
   allerA(vers);
   envoyerSeul();
@@ -2971,6 +3096,7 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
     case 'annuler-local': return annulerLocal();
     case 'menu-en-ligne': return revenirAuMenu(() => { quitterPartie(); notifier('Vous avez quitté la partie ; vous pourrez la reprendre avec son code.'); });
     case 'quitter-local': return revenirAuMenu(() => quitterPartie());
+    case 'quitter-pilote': return quitterPilote();
     case 'changer-deck': {
       // Fin de partie (16/12/2026) : retour au choix des decks du même mode, pour enchaîner une autre affiche.
       const vers = (d.ecran ?? 'menu') as Ecran;
@@ -2981,6 +3107,7 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
     }
     case 'menu-principal':
     case 'nouvelle':
+      if (session?.pilote) return quitterPilote();
       return revenirAuMenu(() => {
         if (session?.local && message?.vue.resultat) ecrireSeul(null, true);
         quitterPartie();
@@ -4607,6 +4734,8 @@ app.addEventListener('pointermove', (ev) => {
     const s = survolLong;
     survolLong = null;
     if (!s || !s.el.isConnected || !bulle.hidden && !bulleDe?.survol) return;
+    // Un choix ouvert entre-temps (visée d'un actif, décision du moteur) passe avant : pas de carte par-dessus.
+    if (visee || app.querySelector('.surcouche')) return;
     ouvrirBulle(s.el.dataset.uid!, s.el, false, true);
   }, SURVOL_LONG_MS) };
 });
@@ -4939,6 +5068,7 @@ demarrerComptes(parametres, {
   annoncer: notifier,
   quandPret: () => {
     if (session) return;
+    if (demarrageRemplace) { demarrageRemplace(); return; }
     const sauvegarde = reprendreSeul ? sauvegardeLocale() : null;
     if (sauvegarde) demarrerLocal(sauvegarde);
     else if (codeUrl) void ouvrir(codeUrl);

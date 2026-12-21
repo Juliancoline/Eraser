@@ -1,0 +1,57 @@
+/* Tutoriel, première version (21/12/2026) : la bulle du guide et le cercle d'or posé sur ce qu'il faut cliquer.
+   Couleurs et polices de la charte d'Eliot (encre, or, sable) ; les animations sans fin ne changent que l'opacité et la
+   taille d'un calque (règle « Lenteurs »). */
+
+#tuto { position: fixed; inset: 0; z-index: 110; pointer-events: none; }
+#tuto [hidden] { display: none !important; }
+
+.tuto-cercle, .tuto-voile { position: fixed; left: 0; top: 0; pointer-events: none; }
+.tuto-voile { box-shadow: 0 0 0 200vmax rgba(5, 4, 3, .5); transition: box-shadow .3s ease; }
+.tuto-cercle { border: 2px solid var(--da-sable); box-shadow: 0 0 .9rem rgba(246, 212, 155, .55), inset 0 0 .6rem rgba(246, 212, 155, .25); }
+.tuto-cercle::after {
+  content: ''; position: absolute; inset: -6px; border-radius: inherit; border: 2px solid var(--da-or);
+  animation: tuto-pouls 1.4s ease-out infinite;
+}
+@keyframes tuto-pouls { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.35); } }
+:root.sans-animations .tuto-cercle::after { animation: none; opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .tuto-cercle::after { animation: none; opacity: .6; } }
+
+.tuto-bulle {
+  position: fixed; left: 0; top: 0; width: min(23rem, 90vw); pointer-events: auto;
+  background: #141311; color: var(--da-creme-nuit); border: 1px solid var(--da-or); border-radius: 4px;
+  box-shadow: 0 1.2rem 3rem rgba(0, 0, 0, .75), 0 0 0 1px rgba(0, 0, 0, .6);
+  font-family: var(--police-texte); font-size: 1.02rem; line-height: 1.38;
+  transition: transform .28s var(--aisance);
+}
+.tuto-bulle header {
+  display: flex; align-items: center; justify-content: space-between; gap: .8rem;
+  padding: .5rem .9rem .45rem; border-bottom: 1px solid rgba(211, 169, 106, .35);
+}
+.tuto-chapitre { font-family: var(--police-titre); color: var(--da-or); font-size: .86rem; letter-spacing: .06em; text-transform: uppercase; }
+.tuto-puces { display: flex; gap: .3rem; }
+.tuto-puces i { width: .45rem; height: .45rem; rotate: 45deg; border: 1px solid var(--da-or); }
+.tuto-puces i.fait { background: var(--da-or); opacity: .55; }
+.tuto-puces i.courant { background: var(--da-sable); }
+.tuto-corps { padding: .7rem .95rem .2rem; }
+.tuto-corps h2 { margin: 0 0 .45rem; font-family: var(--police-titre); font-weight: 400; font-size: 1.32rem; color: var(--da-sable); }
+.tuto-corps p { margin: 0 0 .6rem; }
+.tuto-corps b { color: var(--da-sable); font-weight: 600; }
+.tuto-suite { color: #CFC6B6; font-size: .95rem; }
+.tuto-bulle footer { display: flex; justify-content: flex-end; align-items: center; gap: .6rem; padding: .35rem .95rem .8rem; }
+.tuto-attente { font-style: italic; color: var(--da-or); animation: tuto-attente 1.2s ease-in-out infinite alternate; }
+@keyframes tuto-attente { from { opacity: .45; } to { opacity: 1; } }
+
+/* Partie libre : une bulle discrète en haut à gauche, qu'on replie. */
+.tuto-bulle.libre { width: min(20rem, 80vw); font-size: .96rem; }
+.tuto-bulle.replie .tuto-corps { padding-bottom: 0; }
+.tuto-bulle.replie .tuto-corps h2 { font-size: 1.1rem; }
+/* Fin : au milieu de l'écran, par-dessus l'écran de fin. */
+.tuto-bulle.fin { width: min(30rem, 92vw); }
+
+.tuto-relancer {
+  position: fixed; left: 1rem; bottom: 1rem; z-index: 110; padding: .55rem 1.1rem;
+  background: #141311; color: var(--da-sable); border: 1px solid var(--da-or); border-radius: 3px;
+  font-family: var(--police-titre); font-size: 1rem; cursor: pointer;
+}
+.tuto-relancer::before { content: '◆'; color: var(--da-or); margin-right: .5rem; font-size: .7em; vertical-align: .15em; }
+.tuto-relancer:hover { background: #221F1B; }

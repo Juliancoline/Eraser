@@ -101,7 +101,7 @@ function creerDecksConstruits(etat: Etat, decks: [DeckConstruit, DeckConstruit])
     const { min, max } = etat.options.tailleDeck;
     if (!deck.libre && (ids.length < min || ids.length > max)) throw new ErreurRegle(`${nom} a ${ids.length} cartes : il en faut ${min === max ? min : `de ${min} à ${max}`}.`);
     const pile: Carte[] = ids.map((id) => ({ uid: uid(etat, 'c'), modele: id }));
-    melanger(etat, pile);
+    if (!deck.ordonne) melanger(etat, pile);
     return pile;
   }) as [Carte[], Carte[]];
   const empereurs = decks.map((deck, j) => {

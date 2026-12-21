@@ -631,6 +631,8 @@ export interface DeckConstruit {
   empereur?: string;
   /** D'où vient le deck, pour que la page le retrouve dans son sélecteur : « depart:<id> » ou « mien:<id> » (étape 5). */
   ref?: string;
+  /** Tutoriel (21/12/2026) : le deck n'est pas mélangé, la première carte de la liste est le dessus de la pile. */
+  ordonne?: boolean;
 }
 
 /**

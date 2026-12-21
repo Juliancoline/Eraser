@@ -18,7 +18,8 @@
     "serveur": "node --experimental-strip-types src/serveur/serveur.ts",
     "start": "node --experimental-strip-types src/serveur/serveur.ts",
     "atelier": "vite build --config outils/atelier/vite.config.ts && node --experimental-strip-types outils/atelier/exporter.ts",
-    "maquette": "vite build --config outils/maquette/vite.config.ts"
+    "maquette": "vite build --config outils/maquette/vite.config.ts",
+    "tutoriel": "vite build --config outils/tutoriel/vite.config.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

@@ -1,0 +1,347 @@
+// Tutoriel, première version (21/12/2026) : le guide à l'écran. Il ouvre une partie pilotée (main.ts, « partie
+// pilotée ») avec le scénario (scenario.ts), montre une bulle à chaque étape et cercle d'or ce qu'il faut cliquer ou
+// regarder ; il ne laisse passer que le coup attendu, joue l'adversaire (son script, puis l'IA des simulations dans la
+// partie libre) et réagit à la fin de la partie. Le jeu ne l'ouvre pas encore : seul l'artefact du tutoriel
+// (outils/tutoriel/) l'importe, en attendant que Julian le valide.
+
+import { attendreCalme, demarrerPilote, etatPilote, jouerPilote, type Pilote } from '../main.ts';
+import { joueurAttendu } from '../../moteur/partie.ts';
+import { NOMS_DECKS } from '../../moteur/cartes.ts';
+import type { Action, Etat, Evenement, IdJoueur } from '../../moteur/types.ts';
+import { contexteIA, prochaineAction } from '../../simulation/partie.ts';
+import {
+  conforme, DEBUT_LIBRE, DECKS_TUTORIEL, EMPEREUR_ADVERSAIRE, EMPEREUR_JOUEUR, ETAPES, GRAINE_TUTORIEL, indexChoix,
+  NOM_ADVERSAIRE, OPTIONS_TUTORIEL, pionDe, resoudre, type Choix, type Coup, type Etape, type Montrer, type Ref,
+} from './scenario.ts';
+
+const pause = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
+const CHAPITRES = ETAPES.filter((e) => e.chapitre).map((e) => e.chapitre!);
+
+// ---------------------------------------------------------------- état du guide
+
+let etape = 0;
+/** L'étape en cours vient de recevoir son coup : apres() passe à la suivante. */
+let coupFait = false;
+let iaEnCours = false;
+/** Fin de la partie vue par le guide (victoire, défaite), et message de la partie libre (leurre éliminé…). */
+let fin: 'victoire' | 'defaite' | 'nulle' | null = null;
+let remarque: string | null = null;
+/** Le leurre adverse, noté au début de la partie libre pour reconnaître sa mort. */
+let leurreAdverse: string | null = null;
+let replie = false;
+/** Numéro de la partie : un script lancé pour une partie abandonnée s'arrête. */
+let partie = 0;
+const ctxIA = contexteIA(DECKS_TUTORIEL, GRAINE_TUTORIEL);
+
+// ---------------------------------------------------------------- la bulle et le cercle
+
+const racine = document.createElement('div');
+racine.id = 'tuto';
+racine.innerHTML = '<div class="tuto-voile" hidden></div><div class="tuto-cercle" hidden></div><section class="tuto-bulle" hidden aria-live="polite"></section>';
+document.body.append(racine);
+const voile = racine.querySelector<HTMLElement>('.tuto-voile')!;
+const cercle = racine.querySelector<HTMLElement>('.tuto-cercle')!;
+const bulle = racine.querySelector<HTMLElement>('.tuto-bulle')!;
+const relancer = document.createElement('button');
+relancer.className = 'tuto-relancer';
+relancer.type = 'button';
+relancer.textContent = 'Lancer le tutoriel';
+relancer.hidden = true;
+document.body.append(relancer);
+relancer.addEventListener('click', () => lancerTutoriel());
+
+const enCours = () => !!etatPilote();
+const libre = () => etape >= DEBUT_LIBRE;
+
+function chapitreDe(i: number): { n: number; titre: string } {
+  let n = 0;
+  for (let k = 0; k <= i && k < ETAPES.length; k++) if (ETAPES[k]!.chapitre) n++;
+  return { n, titre: CHAPITRES[n - 1] ?? '' };
+}
+
+function dessinerBulle(): void {
+  if (!enCours() && !fin) { bulle.hidden = true; return; }
+  bulle.hidden = false;
+  const e = ETAPES[Math.min(etape, ETAPES.length - 1)]!;
+  const ch = chapitreDe(etape);
+  const puces = CHAPITRES.map((_, k) => `<i class="${k + 1 < ch.n ? 'fait' : k + 1 === ch.n ? 'courant' : ''}"></i>`).join('');
+  let corps: string, boutons = '';
+  if (fin) {
+    corps = fin === 'victoire'
+      ? `<h2>Victoire !</h2><p>Le vrai Empereur du Culte de la peste est tombé. Vous savez jouer à ERASER.</p>
+        <p class="tuto-suite">À découvrir ensuite : la <b>Collection</b> et vos <b>decks</b> (40 cartes, un Empereur), les cartes de chaque divinité et leurs <b>mots-clés</b>, les <b>pièges</b> de Renanda, les <b>quêtes</b>, les <b>paquets</b> de la Boutique, et des adversaires en ligne.</p>`
+      : fin === 'defaite'
+        ? '<h2>Défaite…</h2><p>Votre vrai Empereur est tombé. Cela arrive aux meilleurs : protégez-le, il ne se remplace pas.</p>'
+        : '<h2>Partie nulle</h2><p>Les deux vrais Empereurs sont tombés en même temps.</p>';
+    boutons = '<button class="bouton principal" data-tuto="recommencer">Recommencer le tutoriel</button><button class="bouton" data-tuto="fermer">Fermer</button>';
+  } else if (libre()) {
+    corps = replie ? '<h2>Trouvez le vrai Empereur</h2>' : `<h2>${e.titre ?? ''}</h2><p>${remarque ?? e.texte}</p>`;
+    boutons = `<button class="bouton petit" data-tuto="replier">${replie ? 'Déplier' : 'Replier'}</button>`;
+  } else {
+    corps = `<h2>${e.titre ?? ''}</h2><p>${e.texte}</p>`;
+    if (!e.attendu && !e.adversaire) boutons = '<button class="bouton principal" data-tuto="continuer">Continuer ›</button>';
+    else if (e.adversaire) boutons = '<span class="tuto-attente">L\'adversaire joue…</span>';
+  }
+  bulle.className = `tuto-bulle${libre() && !fin ? ' libre' : ''}${fin ? ' fin' : ''}${replie && libre() && !fin ? ' replie' : ''}`;
+  bulle.innerHTML = `<header><span class="tuto-chapitre">${fin ? 'Tutoriel' : `${ch.n} · ${ch.titre}`}</span><span class="tuto-puces">${puces}</span></header>
+    <div class="tuto-corps">${corps}</div>${boutons ? `<footer>${boutons}</footer>` : ''}`;
+}
+
+bulle.addEventListener('click', (ev) => {
+  const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-tuto]');
+  if (!b) return;
+  switch (b.dataset.tuto) {
+    case 'continuer': avancer(); break;
+    case 'replier': replie = !replie; dessinerBulle(); break;
+    case 'recommencer': lancerTutoriel(); break;
+    case 'fermer': fin = null; dessinerBulle(); break;
+  }
+});
+
+// ---------------------------------------------------------------- ce qu'il faut montrer
+
+const table = (sel: string) => document.querySelector<HTMLElement>(`.table ${sel}`);
+const visible = (el: Element | null): el is HTMLElement => !!el && (el as HTMLElement).getClientRects().length > 0;
+
+function elementRef(e: Etat, r: Ref): HTMLElement | null {
+  const uid = pionDe(e, r);
+  if (!uid) return null;
+  return 'batiment' in r ? table(`.emplacement[data-uid="${uid}"]`) : table(`.pion[data-uid="${uid}"]`);
+}
+const elementCase = (c: { x: number; y: number }) => table(`[data-action="case"][data-x="${c.x}"][data-y="${c.y}"]`);
+const elementCarte = (e: Etat, modele: string) => {
+  const uid = e.joueurs[0].main.find((k) => k.modele === modele)?.uid;
+  return uid ? document.querySelector<HTMLElement>(`.main-joueur [data-uid="${uid}"]`) : null;
+};
+/** Un bouton de choix visible dont le libellé est celui-là (choix d'une divinité, d'une visée). */
+const boutonChoix = (libelle: string) => [...document.querySelectorAll<HTMLElement>('[data-action="choisir"]')].find((b) => visible(b) && b.textContent?.trim() === libelle) ?? null;
+
+function elementChoix(e: Etat, c: Choix): HTMLElement | null {
+  if ('deck' in c) return boutonChoix(NOMS_DECKS[c.deck]);
+  if ('case' in c) return elementCase(c.case);
+  return elementRef(e, c.cible);
+}
+
+function elementMontre(e: Etat, m: Montrer): HTMLElement | null {
+  if ('element' in m) return document.querySelector<HTMLElement>(m.element);
+  if ('ref' in m) return elementRef(e, m.ref);
+  if ('case' in m) return elementCase(m.case);
+  if ('emplacement' in m) return table(`.emplacement[data-joueur="${m.emplacement.joueur}"][data-colonne="${m.emplacement.colonne}"]`);
+  return elementCarte(e, m.carte);
+}
+
+function elementAttendu(e: Etat, c: Coup): HTMLElement | null {
+  switch (c.type) {
+    case 'placer_empereurs': return elementCase(document.querySelector('.table .pion.provisoire') ? c.faux : c.vrai);
+    case 'mulligan': return document.querySelector<HTMLElement>('[data-action="mulligan"]');
+    case 'passer': return document.querySelector<HTMLElement>('.bouton-tour');
+    case 'jouer_carte': {
+      // La carte lue en grand : son bouton « Poser… » ou « Jouer ce sort ».
+      const poser = [...document.querySelectorAll<HTMLElement>('[data-action="choisir-carte"], [data-action="jouer-carte"], [data-action="jouer-sort"]')].find(visible);
+      if (poser) return poser;
+      const choisie = document.querySelector('.main-joueur .selection');
+      if (choisie && c.case) return elementCase(c.case);
+      if (choisie && c.colonne !== undefined) return table(`.emplacement[data-joueur="0"][data-colonne="${c.colonne}"]`);
+      return elementCarte(e, c.carte);
+    }
+    case 'deplacer': {
+      const uid = pionDe(e, c.pion);
+      return document.querySelector(`.table .pion.selection[data-uid="${uid}"]`) ? elementCase(c.vers) : elementRef(e, c.pion);
+    }
+    case 'attaquer': {
+      const uid = pionDe(e, c.pion);
+      return document.querySelector(`.table .pion.selection[data-uid="${uid}"]`) ? elementRef(e, c.cible) : elementRef(e, c.pion);
+    }
+    case 'activer': {
+      const choix = c.choix && elementChoix(e, c.choix);
+      if (visible(choix ?? null)) return choix!;
+      const bouton = [...document.querySelectorAll<HTMLElement>('[data-action="activer"]')].find(visible);
+      return bouton ?? elementRef(e, c.source);
+    }
+    case 'choisir': return elementChoix(e, c.choix);
+    case 'ameliorer': {
+      const bouton = [...document.querySelectorAll<HTMLElement>('[data-action="ameliorer"]')].find(visible);
+      return bouton ?? elementRef(e, c.batiment);
+    }
+  }
+}
+
+function cibleCourante(): { el: HTMLElement; voile: boolean } | null {
+  const e = etatPilote();
+  if (!e || fin || libre()) return null;
+  const et = ETAPES[etape]!;
+  if (et.attendu) { const el = elementAttendu(e, et.attendu); return visible(el) ? { el, voile: false } : null; }
+  if (et.montrer) { const el = elementMontre(e, et.montrer); return visible(el) ? { el, voile: true } : null; }
+  return null;
+}
+
+// Le cercle et la bulle suivent leur cible à chaque image (la caméra 3D, la main qui se lève, les animations).
+let derniere = '';
+function suivre(): void {
+  requestAnimationFrame(suivre);
+  if (bulle.hidden) { cercle.hidden = true; voile.hidden = true; return; }
+  const c = cibleCourante();
+  const r = c?.el.getBoundingClientRect();
+  const W = innerWidth, H = innerHeight;
+  const bw = bulle.offsetWidth, bh = bulle.offsetHeight;
+  let x: number, y: number;
+  if (r) {
+    const m = 18;
+    // La place la plus large autour de la cible : à droite, à gauche, au-dessus, au-dessous.
+    const places = [
+      { x: r.right + m, y: r.top + r.height / 2 - bh / 2, libre: W - r.right },
+      { x: r.left - m - bw, y: r.top + r.height / 2 - bh / 2, libre: r.left },
+      { x: r.left + r.width / 2 - bw / 2, y: r.top - m - bh, libre: r.top * (bw / bh) },
+      { x: r.left + r.width / 2 - bw / 2, y: r.bottom + m, libre: (H - r.bottom) * (bw / bh) },
+    ];
+    const tient = places.filter((p) => p.x >= 8 && p.x + bw <= W - 8 && p.y >= 8 && p.y + bh <= H - 8);
+    const p = (tient.length ? tient : places).sort((a, b) => b.libre - a.libre)[0]!;
+    x = p.x; y = p.y;
+  } else if (libre() && !fin) {
+    // En bas de votre colonne, sous « En jeu » : ni vos ressources ni le plateau ne sont couverts.
+    x = 16; y = H - bh - 16;
+  } else {
+    x = W / 2 - bw / 2; y = fin ? H / 2 - bh / 2 : 72;
+  }
+  x = Math.max(8, Math.min(W - bw - 8, x)); y = Math.max(8, Math.min(H - bh - 8, y));
+  const cle = `${Math.round(x)},${Math.round(y)},${r ? [r.left, r.top, r.width, r.height].map(Math.round).join(',') : ''},${c?.voile}`;
+  if (cle === derniere) return;
+  derniere = cle;
+  bulle.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  cercle.hidden = !r;
+  voile.hidden = !(r && c?.voile);
+  if (r) {
+    const rond = c!.el.matches('.pion') ;
+    const pad = rond ? 6 : 5;
+    const s = cercle.style;
+    s.transform = `translate(${Math.round(r.left - pad)}px, ${Math.round(r.top - pad)}px)`;
+    s.width = `${Math.round(r.width + pad * 2)}px`; s.height = `${Math.round(r.height + pad * 2)}px`;
+    s.borderRadius = rond ? '50%' : '8px';
+    const v = voile.style;
+    v.transform = s.transform; v.width = s.width; v.height = s.height; v.borderRadius = s.borderRadius;
+  }
+}
+requestAnimationFrame(suivre);
+
+// ---------------------------------------------------------------- les étapes
+
+function avancer(): void {
+  etape++;
+  coupFait = false;
+  remarque = null;
+  entrer();
+}
+
+function entrer(): void {
+  dessinerBulle();
+  derniere = '';
+  const e = ETAPES[etape];
+  if (!e) return;
+  if (e.adversaire) void jouerScript(e.adversaire);
+  if (e.libre) {
+    const s = etatPilote();
+    leurreAdverse = s ? pionDe(s, { empereur: 'faux', joueur: 1 }) : null;
+    void tourIA();
+  }
+}
+
+async function jouerScript(coups: Coup[]): Promise<void> {
+  const n = partie;
+  for (const c of coups) {
+    await attendreCalme();
+    await pause(450);
+    if (n !== partie) return;
+    const e = etatPilote();
+    if (!e) return;
+    const a = resoudre(e, 1, c);
+    if (!a || !jouerPilote(a)) { console.warn('Tutoriel : coup de l\'adversaire impossible', c); continue; }
+    if (c.type === 'activer' && c.choix) {
+      await attendreCalme();
+      const s = etatPilote();
+      if (s?.decision) {
+        await pause(400);
+        jouerPilote({ type: 'choisir', joueur: 1, option: Math.max(0, indexChoix(s.decision.options, s, c.choix)) });
+      }
+    }
+  }
+  await attendreCalme();
+  if (n === partie) avancer();
+}
+
+/** Partie libre : l'IA des simulations joue l'adversaire, une action à la fois, tant que c'est à lui. */
+async function tourIA(): Promise<void> {
+  if (iaEnCours) return;
+  iaEnCours = true;
+  const n = partie;
+  let tour = -1;
+  try {
+    for (let garde = 0; garde < 300; garde++) {
+      await attendreCalme();
+      await pause(380);
+      const e = etatPilote();
+      if (n !== partie || !e || e.resultat || joueurAttendu(e) !== 1) break;
+      if (e.tour !== tour) { tour = e.tour; ctxIA.essais = 0; }
+      let a: Action;
+      try { a = prochaineAction(e, 1, ctxIA); } catch { a = { type: 'passer', joueur: 1 }; }
+      if (!jouerPilote(a) && !jouerPilote({ type: 'passer', joueur: 1 })) break;
+    }
+  } finally {
+    iaEnCours = false;
+  }
+}
+
+// ---------------------------------------------------------------- le pilote
+
+function refus(et: Etape | undefined): string {
+  if (!et) return 'Le tutoriel est terminé.';
+  if (et.adversaire) return 'Patience : c\'est au tour de l\'adversaire.';
+  if (!et.attendu) return 'Lisez la bulle, puis cliquez « Continuer ».';
+  return 'Pas tout de suite : suivez la bulle, ce qu\'il faut faire est cerclé d\'or.';
+}
+
+const pilote: Pilote = {
+  adversaire: NOM_ADVERSAIRE,
+  quitterLibelle: 'Quitter le tutoriel',
+  sansGain: 'Tutoriel : partie d\'entraînement.',
+  autoriser(a: Action, e: Etat): string | null {
+    if (a.type === 'renoncer' || a.type === 'piocher') return null;
+    if (libre()) return null;
+    const et = ETAPES[etape];
+    if (et?.attendu && !coupFait && conforme(a, e, et.attendu)) { coupFait = true; return null; }
+    return refus(et);
+  },
+  refuse: () => { coupFait = false; },
+  apres(e: Etat, evenements: Evenement[], joueur: IdJoueur): void {
+    if (joueur === 0 && coupFait && !libre()) { avancer(); return; }
+    if (!libre()) return;
+    const fini = evenements.find((v) => v.type === 'fin_partie');
+    if (fini && fini.type === 'fin_partie') {
+      fin = fini.resultat.vainqueur === 0 ? 'victoire' : fini.resultat.vainqueur === 1 ? 'defaite' : 'nulle';
+      // L'écran de fin de la partie s'ouvre d'abord ; la bulle se pose dessus.
+      setTimeout(dessinerBulle, 2600);
+      return;
+    }
+    if (leurreAdverse && evenements.some((v) => v.type === 'elimination' && v.victime === leurreAdverse)) {
+      remarque = `<b>C'était le leurre !</b> Le Faux-Empereur tombe sans rien changer… sauf que vous savez maintenant où est le vrai. Finissez-en.`;
+      replie = false;
+      leurreAdverse = null;
+      dessinerBulle();
+    }
+    if (joueurAttendu(e) === 1 && !e.resultat) void tourIA();
+  },
+  rendu: () => { derniere = ''; if (bulle.hidden && !fin) dessinerBulle(); },
+  quitter: () => { partie++; fin = null; bulle.hidden = true; relancer.hidden = false; },
+};
+
+/** Ouvre (ou rouvre) la partie du tutoriel, après l'écran d'arrivée. */
+export function lancerTutoriel(): void {
+  partie++;
+  etape = 0; coupFait = false; fin = null; remarque = null; replie = false; leurreAdverse = null;
+  relancer.hidden = true;
+  demarrerPilote(GRAINE_TUTORIEL, OPTIONS_TUTORIEL, pilote, {
+    num: 'I', mode: 'Tutoriel', statut: 'Préparation du plateau',
+    moi: { lab: 'Vous', nom: 'La Garde', sous: 'Tutoriel', emp: EMPEREUR_JOUEUR },
+    adv: { lab: 'Adversaire', nom: NOM_ADVERSAIRE, sous: 'Héra', emp: EMPEREUR_ADVERSAIRE },
+  });
+  entrer();
+}
