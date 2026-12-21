@@ -276,37 +276,49 @@ describe('Pions d\'Héra créés ou refaits le 15/12/2026', () => {
     expect(coutCarte(w, 0, w.joueurs[0].main.find((c) => c.uid === autre)!).faveurs).toEqual({ hera: 4 });
   });
 
-  it('hera-unathamas (Destruction) : Bouclier ; actif, sacrifiez un autre pion allié, ce pion gagne +1 ATK et +1 PV (20/12/2026) puis se déplace sur une case adjacente, autant de fois que voulu', () => {
+  it("hera-unathamas (Destruction, 21/12/2026) : Bouclier, Conquérant ; actif, sacrifiez un autre pion allié, ce pion gagne +2 ATK et +2 PV puis avance de 1 case vers l'Empereur adverse le plus proche, qu'il attaque s'il le bloque, autant de fois que voulu", () => {
     const e = positionVide('actifs');
     expect(coutCarte(e, 0, { uid: 'x', modele: 'hera-unathamas' }).faveurs).toEqual({ filitus: 7, hera: 7 });
     const u = poser(e, 'hera-unathamas', 0, 3, 2);
-    expect([u.atk, u.pv, u.deplacement.cases]).toEqual([1, 1, 1]);
+    expect([u.atk, u.pv]).toEqual([1, 1]);
     expect(u.motsCles).toEqual(['Bouclier', 'Conquérant']);
     const a = poser(e, TEMOIN, 0, 1, 2);
     const b = poser(e, 'jeton-goule', 0, 5, 2); // un jeton se sacrifie aussi
     const c = poser(e, TEMOIN, 0, 6, 2);
-    const em = empereurs(e);
-    poser(e, TEMOIN, 1, 2, 5);
+    const proche = poser(e, 'empereur', 1, 3, 5, 'vrai');
+    poser(e, 'empereur', 1, 7, 7, 'faux');
+    const mien = poser(e, 'empereur', 0, 0, 0, 'vrai');
     let s = jouer(e, { type: 'activer', joueur: 0, source: u.uid });
     expect(pionsProposes(s).sort()).toEqual([a.uid, b.uid, c.uid].sort()); // ni lui-même, ni un Empereur, ni un adverse
-    expect(pionsProposes(s)).not.toContain(em.vrai0.uid);
+    expect(pionsProposes(s)).not.toContain(mien.uid);
     s = choisir(s, option(s, { pion: a.uid }));
     expect(pion(s, a.uid)).toBeUndefined();
-    expect(pion(s, u.uid)).toMatchObject({ atk: 2, pv: 2 });
-    // Puis il se déplace sur une case adjacente libre, au choix (sans utiliser un déplacement du tour).
-    expect(casesProposees(s).sort((p, q) => p.x - q.x || p.y - q.y)).toEqual([{ x: 2, y: 2 }, { x: 3, y: 1 }, { x: 3, y: 3 }, { x: 4, y: 2 }]);
-    s = choisir(s, option(s, { case: { x: 3, y: 3 } }));
-    expect(pion(s, u.uid)).toMatchObject({ x: 3, y: 3 });
-    // Encore, dans le même tour.
+    // +2 ATK et +2 PV, puis 1 case vers l'Empereur adverse le plus proche (en 3,5), sans choix.
+    expect(s.decision).toBeNull();
+    expect(pion(s, u.uid)).toMatchObject({ atk: 3, pv: 3, x: 3, y: 3 });
     s = jouer(s, { type: 'activer', joueur: 0, source: u.uid });
     s = choisir(s, option(s, { pion: b.uid }));
-    s = choisir(s, option(s, { case: { x: 4, y: 3 } }));
+    expect(pion(s, u.uid)).toMatchObject({ atk: 5, pv: 5, x: 3, y: 4 });
+    // Bloqué par l'Empereur adverse : il l'attaque.
+    const pvAvant = pion(s, proche.uid)!.pv;
     s = jouer(s, { type: 'activer', joueur: 0, source: u.uid }); // un seul pion restant : choisi d'office
-    s = choisir(s, option(s, { case: { x: 4, y: 4 } }));
     expect(s.decision).toBeNull();
-    expect(pion(s, u.uid)).toMatchObject({ atk: 4, pv: 4, x: 4, y: 4 });
+    expect(pion(s, u.uid)).toMatchObject({ atk: 7, pv: 7, x: 3, y: 4 });
+    expect(pion(s, proche.uid)?.pv ?? 0).toBe(Math.max(0, pvAvant - 7));
     // Plus d'autre pion allié : refusé.
     refuse(s, { type: 'activer', joueur: 0, source: u.uid });
+  });
+
+  it('hera-unathamas (Destruction) : bloqué par un allié, il ne bouge pas et n\'attaque pas', () => {
+    const e = positionVide('actifs');
+    const u = poser(e, 'hera-unathamas', 0, 3, 2);
+    const a = poser(e, TEMOIN, 0, 1, 2);
+    const allie = poser(e, TEMOIN, 0, 3, 3);
+    poser(e, 'empereur', 1, 3, 6, 'vrai');
+    let s = jouer(e, { type: 'activer', joueur: 0, source: u.uid });
+    s = choisir(s, option(s, { pion: a.uid }));
+    expect(pion(s, u.uid)).toMatchObject({ atk: 3, pv: 3, x: 3, y: 2 });
+    expect(pion(s, allie.uid)!.pv).toBe(allie.pv);
   });
 });
 

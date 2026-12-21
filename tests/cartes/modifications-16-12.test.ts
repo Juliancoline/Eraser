@@ -134,7 +134,7 @@ describe('Pions universels du 16/12/2026 : un représentant de chaque archétype
 });
 
 describe('Fôrêt enchantée et jeton Muraille (16/12/2026)', () => {
-  it('filitus-foret-enchante (Fôrêt enchantée) : produit 1 / 2 / 3 faveurs Filitus ; actif : sacrifie un Arbre de sa colonne pour une Dryade sur sa case', () => {
+  it('filitus-foret-enchante (Fôrêt enchantée) : produit 1 / 2 / 3 faveurs Filitus ; actif : sacrifie un de vos Arbres (21/12/2026 : où qu\'il soit) pour une Dryade sur sa case', () => {
     for (const niveau of [1, 2, 3] as const) {
       let e = positionVide('jeu');
       poserBatiment(e, 'filitus-foret-enchante', 0, 3, niveau);
@@ -145,15 +145,16 @@ describe('Fôrêt enchantée et jeton Muraille (16/12/2026)', () => {
 
     let e = positionVide('actifs');
     const foret = poserBatiment(e, 'filitus-foret-enchante', 0, 3);
-    const ailleurs = poser(e, 'jeton-arbre-gardien', 0, 5, 2);
-    // Sans Arbre dans sa colonne, l'actif n'a pas de cible.
+    poser(e, 'jeton-arbre-gardien', 1, 5, 6); // adverse
+    // Sans Arbre allié, l'actif n'a pas de cible.
     expect(() => appliquer(e, { type: 'activer', joueur: 0, source: foret.uid })).toThrow(ErreurRegle);
-    const arbre = poser(e, 'jeton-arbre-gardien', 0, 3, 2);
+    const ailleurs = poser(e, 'jeton-arbre-gardien', 0, 3, 2);
+    const arbre = poser(e, 'jeton-arbre-gardien', 0, 6, 3); // hors de sa colonne
     e = jouer(e, { type: 'activer', joueur: 0, source: foret.uid });
-    if (e.decision) e = choisir(e, option(e, { pion: arbre.uid }));
+    e = choisir(e, option(e, { pion: arbre.uid }));
     expect(pion(e, arbre.uid)).toBeUndefined();
     expect(pion(e, ailleurs.uid)).toBeDefined();
-    expect(pionEn(e, 3, 2)).toMatchObject({ modele: 'jeton-dryade', atk: 2, pv: 5 });
+    expect(pionEn(e, 6, 3)).toMatchObject({ modele: 'jeton-dryade', atk: 2, pv: 5 });
   });
 
   it('jeton-muraille (Muraille) : occupe 2 cases en largeur, posé où les deux sont libres', () => {

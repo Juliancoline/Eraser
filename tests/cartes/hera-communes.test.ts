@@ -304,7 +304,7 @@ describe('Cartes communes du deck Héra', () => {
     expect(s3.casesInfectees).toEqual([{ x: 7, y: 6 }]);
   });
 
-  it('hera-chair-recousue (Sac de chair) : actif, s\'inflige 2 dégâts pour soigner 2 PV à un pion allié, à n\'importe quelle distance', () => {
+  it('hera-chair-recousue (Sac de chair) : actif, s\'inflige 2 dégâts pour soigner 2 PV à un pion ou Empereur allié (21/12/2026), à n\'importe quelle distance', () => {
     const e = positionVide('jeu');
     e.joueurs[0].faveurs.hera = 1;
     e.joueurs[0].faveurs.filitus = 1;
@@ -325,9 +325,8 @@ describe('Cartes communes du deck Héra', () => {
     const empereur = poser(e2, 'empereur', 0, 3, 0, 'vrai');
     const adverse = poser(e2, TEMOIN, 1, 4, 5);
     let s = jouer(e2, { type: 'activer', joueur: 0, source: sac.uid });
-    expect(pionsProposes(s).sort()).toEqual([blesse.uid, autreAllie.uid].sort());
+    expect(pionsProposes(s).sort()).toEqual([blesse.uid, autreAllie.uid, empereur.uid].sort());
     expect(pionsProposes(s)).not.toContain(sac.uid);
-    expect(pionsProposes(s)).not.toContain(empereur.uid); // un Empereur n'est pas un pion
     expect(pionsProposes(s)).not.toContain(adverse.uid);
     s = choisir(s, option(s, { pion: blesse.uid }));
     expect(pion(s, blesse.uid)!.pv).toBe(3);

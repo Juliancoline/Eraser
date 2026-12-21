@@ -609,12 +609,12 @@
     ]
   },
   "filitus-titan-d-airain": {
-    "statut": "traduite",
-    "empreinte": "00c0c80d",
+    "statut": "a_relire",
+    "empreinte": "4b84c678",
     "mots_cles": [],
     "capacites": [
       {
-        "declencheur": "aura",
+        "declencheur": "actif",
         "effets": [
           {
             "brique": "modifier_stats",
@@ -627,7 +627,12 @@
               }
             },
             "pv": 1
-          },
+          }
+        ]
+      },
+      {
+        "declencheur": "actif",
+        "effets": [
           {
             "brique": "modifier_stats",
             "cible": {
@@ -642,7 +647,8 @@
           }
         ]
       }
-    ]
+    ],
+    "question": "Report du 21/12/2026 : les deux passifs sont devenus des actifs (« Actif : vos jetons Arbre ont +1 PV »). Interprétation retenue : chaque actif donne pour toujours +1 PV à vos jetons Arbre en jeu (ou +1 ATK à vos jetons Dryade en jeu) ; les jetons posés ensuite n'ont rien ; sans jeton de ce genre, l'actif se joue sans rien faire. Texte mis à la convention (« gagnent »). Est-ce bien cela, ou le bonus ne dure-t-il que ce tour ?"
   },
   "filitus-abbesse-de-filitus": {
     "statut": "traduite",
@@ -836,7 +842,7 @@
   },
   "filitus-bosquet-sacre": {
     "statut": "traduite",
-    "empreinte": "04edfd76",
+    "empreinte": "97dd987a",
     "mots_cles": [],
     "capacites": [
       {
@@ -856,7 +862,7 @@
         "declencheur": "actif",
         "cout": {
           "faveurs": {
-            "filitus": 3
+            "filitus": 2
           }
         },
         "effets": [
@@ -982,10 +988,11 @@
   },
   "filitus-l-elue": {
     "statut": "a_relire",
-    "empreinte": "405f724c",
+    "empreinte": "086266a3",
     "question": "« À sa mort, invoque 8/8 colosse Ancré » : il n'y avait pas de jeton Colosse ; Claude l'a créé (jeton-colosse : 8 ATK, 8 PV, Ancré, déplacement et portée 1 H V, comme l'archétype Colosse). À ajuster dans l'onglet « Cartes » de l'atelier (filtre Jeton).",
     "mots_cles": [
-      "Ancré"
+      "Ancré",
+      "Conquérant"
     ],
     "capacites": [
       {
@@ -1532,7 +1539,7 @@
   },
   "filitus-l-ensorceleuse": {
     "statut": "traduite",
-    "empreinte": "39952f26",
+    "empreinte": "f8b8703c",
     "mots_cles": [],
     "capacites": [
       {
@@ -1556,7 +1563,6 @@
                 "qui": "choix",
                 "objet": "pion",
                 "camp": "allie",
-                "zone": "adjacent",
                 "filtre": {
                   "jeton": "jeton-arbre-gardien"
                 }
@@ -1571,7 +1577,8 @@
             "nombre": 1,
             "ou": "case_de_la_cible"
           }
-        ]
+        ],
+        "note": "Report du 21/12/2026 : n'importe lequel de vos jetons Arbre (plus seulement un Arbre adjacent) ; la Dryade arrive sur sa case."
       }
     ]
   },
@@ -1696,9 +1703,8 @@
     "reponse": "si plusieurs ont le meme nombre de points de vie : le choix est aléatoire"
   },
   "filitus-foret-enchante": {
-    "statut": "a_relire",
-    "empreinte": "c1922575",
-    "question": "« Sacrifiez un jeton Arbre adjacent … dans la ligne de ce bâtiment » : un bâtiment est hors du plateau, rien ne lui est adjacent ; interprétation retenue : un de vos jetons Arbre de la colonne de ce bâtiment (n'importe quelle rangée), remplacé par une Dryade sur sa case. Est-ce bien cela ?",
+    "statut": "traduite",
+    "empreinte": "46d51e1a",
     "mots_cles": [],
     "capacites": [
       {
@@ -1724,7 +1730,6 @@
                 "qui": "choix",
                 "objet": "pion",
                 "camp": "allie",
-                "zone": "colonne_batiment",
                 "filtre": {
                   "jeton": "jeton-arbre-gardien"
                 }
@@ -1739,7 +1744,8 @@
             "nombre": 1,
             "ou": "case_de_la_cible"
           }
-        ]
+        ],
+        "note": "Report du 21/12/2026 : n'importe lequel de vos jetons Arbre, où qu'il soit sur le plateau ; la Dryade arrive sur sa case."
       }
     ]
   },

@@ -311,6 +311,10 @@ Ajoutés avec le troisième report de l'atelier du 19/12/2026 et les règles des
 - Déclencheur `allie_gagne_pv` (Colette du bois, quatrième report du 20/12/2026) : un pion ou un Empereur allié gagne des PV par une brique `modifier_stats` (ou `multiplier_stats`) dont les PV montent, permanente ou temporaire ; un soin n'en est pas un (il passe par `allie_soigne`). Lancé par `signalerRenfort` d'`effets.ts`, comme `allie_renforce`, avec le pion qui gagne les PV comme objet de l'événement ; le gain qu'un pion reçoit par ce déclencheur ne le relance pas.
 - `allie_soigne` vaut aussi pour les Empereurs (Tehual, Colette du bois). Condition `autre_allie: true` : l'objet de l'événement n'est pas le pion qui porte la capacité (Colette ne compte ni ses propres soins ni ses propres gains), Empereurs compris (`conditionRemplie` d'`effets.ts`).
 
+### Ajouts du 21/12/2026
+
+- `avancer` prend `"vers": "empereur_adverse_proche"` (Destruction) : chaque pion avance vers l'Empereur adverse le plus proche (distance en pas horizontaux et verticaux), en ligne droite ou en diagonale ; avec `attaquer_bloque`, il attaque le pion ou l'Empereur adverse qui le bloque.
+
 ## Cartes Récompense et quêtes
 
 Les cartes Récompense (`data/cartes/recompenses.json`) se traduisent comme les autres, dans `data/effets/recompenses.json`. Le moteur les charge avec les cartes des decks (`MODELES`, drapeau `recompense`), mais elles ne sont dans aucun deck (`exemplaires` 0) : seule une quête les donne.

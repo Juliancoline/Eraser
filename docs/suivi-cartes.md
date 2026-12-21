@@ -8,9 +8,9 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 
 | | Cartes | Implémentées | Testées | Test en attente |
 | --- | --- | --- | --- | --- |
-| Vague 1 | 150 | 150 | 150 | 0 |
-| Vague 2 | 76 | 76 | 76 | 0 |
-| Vague 3 | 73 | 73 | 73 | 0 |
+| Vague 1 | 149 | 149 | 149 | 0 |
+| Vague 2 | 82 | 82 | 82 | 0 |
+| Vague 3 | 68 | 68 | 68 | 0 |
 | Total | 299 | 299 | 299 | 0 |
 | Récompenses | 3 | 3 | 3 | 0 |
 
@@ -68,7 +68,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 
 | Carte | Id | Rareté | Catégorie | Vague | Implémentée | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| Aärakis - Le tueur de Dieux | `khim-tay-aarakis-le-tueur-de-dieux` | Commun | Pion | 1 | oui | testée |
 | Amrar'Ga - Cité maudite | `khim-tay-la-ou-le-soleil-ne-se-leve-pas` | Commun | Bâtiment | 1 | oui | testée |
 | Araignée du Val'Helm | `khim-tay-araignee-du-val-hemu` | Commun | Pion | 1 | oui | testée |
 | Archer du Val'Helm | `khim-tay-archer` | Commun | Pion | 1 | oui | testée |
@@ -95,7 +94,10 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Voile des muettes | `khim-tay-tribut` | Commun | Sort | 1 | oui | testée |
 | Voile noire | `khim-tay-mur` | Commun | Pion | 1 | oui | testée |
 | Wryäd | `khim-tay-geolier` | Commun | Pion | 1 | oui | testée |
+| Aärakis - Le tueur de Dieux | `khim-tay-aarakis-le-tueur-de-dieux` | Rare | Pion | 2 | oui | testée |
+| Aktiss Sombr'Hol | `khim-tay-servitrice-de-khim-tay` | Rare | Pion | 2 | oui | testée |
 | Amon Akar | `khim-tay-chevalier-des-ombres` | Rare | Pion | 2 | oui | testée |
+| Anemos | `khim-tay-anemos` | Rare | Pion | 2 | oui | testée |
 | Cité des corbeaux | `khim-tay-archives-de-naa-dry` | Rare | Bâtiment | 2 | oui | testée |
 | Cité turquoise | `khim-tay-carrefour-des-destins` | Rare | Bâtiment | 2 | oui | testée |
 | Couvée | `khim-tay-couvee` | Rare | Sort | 2 | oui | testée |
@@ -114,9 +116,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Slaviri | `khim-tay-sanctuaire-des-voiles` | Rare | Bâtiment | 2 | oui | testée |
 | Tiseuse de toile | `khim-tay-tiseuse-de-toile` | Rare | Pion | 2 | oui | testée |
 | Umis Grise | `khim-tay-tisseuse-de-toile` | Rare | Pion | 2 | oui | testée |
-| Aktiss Sombr'Hol | `khim-tay-servitrice-de-khim-tay` | Épique | Pion | 3 | oui | testée |
 | Amrar'Ga | `khim-tay-vigie-de-l-empire` | Épique | Pion | 3 | oui | testée |
-| Anemos | `khim-tay-anemos` | Épique | Pion | 3 | oui | testée |
 | Âpreté | `hera-cauchemar` | Épique | Pion | 3 | oui | testée |
 | Calamité | `khim-tay-calamite` | Épique | Pion | 3 | oui | testée |
 | Cité Éternelle | `khim-tay-pantheon-des-cendres` | Épique | Bâtiment | 3 | oui | testée |
@@ -179,6 +179,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Marionnettes de chair | `hera-marionnettes-de-chair` | Rare | Sort | 2 | oui | testée |
 | Portail de Morgul | `hera-puits-des-engeances` | Rare | Bâtiment | 2 | oui | testée |
 | Porteur d'Hépo | `hera-porteur-d-hepo` | Rare | Pion | 2 | oui | testée |
+| Rayta - Alpha Iondes | `hera-la-bete-de-la-lande` | Rare | Pion | 2 | oui | testée |
 | Recousue | `hera-revenant` | Rare | Pion | 2 | oui | testée |
 | SangRoyal | `filitus-sanatorium-des-fievres` | Rare | Bâtiment | 2 | oui | testée |
 | Scarification | `hera-peste-noire` | Rare | Sort | 2 | oui | testée |
@@ -196,7 +197,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Lisvall'Ba - la peste vivante | `hera-lisvall-ba-la-peste-vivante` | Épique | Pion | 3 | oui | testée |
 | Lune rouge | `hera-cathedrale-d-hera` | Épique | Bâtiment | 3 | oui | testée |
 | Mirenred - l'Opportunité | `hera-mirenred-l-opportunite` | Épique | Pion | 3 | oui | testée |
-| Rayta - Alpha Iondes | `hera-la-bete-de-la-lande` | Épique | Pion | 3 | oui | testée |
 | Rosariel - l'enfant maudit | `khim-tay-za-lelelele` | Épique | Pion | 3 | oui | testée |
 | Sang | `hera-pacte-de-sang` | Épique | Sort | 3 | oui | testée |
 | Umsurg - la Contagion | `hera-elu-d-hera` | Épique | Pion | 3 | oui | testée |
@@ -236,6 +236,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Tribut interdite | `filitus-maitre-d-armes` | Commun | Pion | 1 | oui | testée |
 | Vallée des pardonnées | `filitus-valee-des-pardonnees` | Commun | Bâtiment | 1 | oui | testée |
 | Veille sacrée | `filitus-veille-sacree` | Commun | Sort | 1 | oui | testée |
+| Ahvaïn | `filitus-paladin-de-l-aube` | Rare | Pion | 2 | oui | testée |
 | Capitaine Kraes Miakrevi | `filitus-colosse-aux-chaines` | Rare | Pion | 2 | oui | testée |
 | Cernutolt | `filitus-cernutolt` | Rare | Pion | 2 | oui | testée |
 | Colette du bois | `filitus-compagnon-d-airain` | Rare | Pion | 2 | oui | testée |
@@ -255,7 +256,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Tehual - Messager des dieux | `filitus-abbesse-de-filitus` | Rare | Pion | 2 | oui | testée |
 | Trêve | `filitus-treve-sacree` | Rare | Sort | 2 | oui | testée |
 | Agiastiada | `filitus-citadelle-de-filitus` | Épique | Bâtiment | 3 | oui | testée |
-| Ahvaïn | `filitus-paladin-de-l-aube` | Épique | Pion | 3 | oui | testée |
 | Eraserias - Créateur de monde | `empereur-eraserias-createur-de-monde` | Épique | Empereur | 3 | oui | testée |
 | Filitu'Hoi | `filitus-soleil-des-cloitres` | Épique | Bâtiment | 3 | oui | testée |
 | Filitus - Vie Éternelle | `empereur-filitus-vie-eternelle` | Épique | Empereur | 3 | oui | testée |
@@ -311,6 +311,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Le Sinathesïa | `renanda-ferrailleur` | Rare | Pion | 2 | oui | testée |
 | Mer des sirènes | `renanda-phare-des-naufrageurs` | Rare | Bâtiment | 2 | oui | testée |
 | Moine Maïk | `hera-traqueur-de-la-meute` | Rare | Pion | 2 | oui | testée |
+| Neona Raxh | `renanda-desespoir` | Rare | Pion | 2 | oui | testée |
 | Nouveau départ | `renanda-rail` | Rare | Sort | 2 | oui | testée |
 | Port des aventuriers | `renanda-port-franc` | Rare | Bâtiment | 2 | oui | testée |
 | Qhaaris - L'harmonie | `renanda-ingenieur-en-chef` | Rare | Pion | 2 | oui | testée |
@@ -328,7 +329,6 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Leopold De Ponce | `renanda-ecureuil-mecanique` | Épique | Pion | 3 | oui | testée |
 | Longue vue | `renanda-bordee` | Épique | Sort | 3 | oui | testée |
 | Meerymah - Tueuse de dieu | `renanda-meerymah-tueuse-de-dieu` | Épique | Pion | 3 | oui | testée |
-| Neona Raxh | `renanda-desespoir` | Épique | Pion | 3 | oui | testée |
 | Ödos - Père des titans | `renanda-leviathan-d-acier` | Épique | Pion | 3 | oui | testée |
 | Renanda - Reine des Profondeurs | `empereur-renanda-reine-des-profondeurs` | Épique | Empereur | 3 | oui | testée |
 | Rotas Qhat | `renanda-rotas-qhat` | Épique | Pion | 3 | oui | testée |

@@ -299,7 +299,7 @@
     "categorie": "Sort",
     "cout_dollars": 0,
     "cout_faveurs": {
-      "khim_tay": 1
+      "khim_tay": 5
     },
     "cout_faveurs_texte": "1",
     "atk": null,
@@ -764,7 +764,7 @@
     "pv": null,
     "deplacement": null,
     "portee": null,
-    "effet": "Vos pions Vermine gagnent +2 déplacement jusqu'à la fin du tour.",
+    "effet": "Vos pions Vermine gagnent +2 déplacement.",
     "description_image": "Une meute d'araignées noires court à toute vitesse sur une immense toile tendue au-dessus d'un ravin, laissant des traînées de mouvement derrière elles. Les fils vibrent sous leurs pattes. Gorge rocheuse noyée de brume. La soie scintille à chaque secousse.",
     "types": [],
     "archetype": null,
@@ -1088,7 +1088,7 @@
     "id": "khim-tay-servitrice-de-khim-tay",
     "nom": "Aktiss Sombr'Hol",
     "deck": "Khim Tay",
-    "rarete": "Épique",
+    "rarete": "Rare",
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
@@ -1458,7 +1458,7 @@
     "id": "khim-tay-anemos",
     "nom": "Anemos",
     "deck": "Khim Tay",
-    "rarete": "Épique",
+    "rarete": "Rare",
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
@@ -1714,7 +1714,7 @@
     "id": "khim-tay-aarakis-le-tueur-de-dieux",
     "nom": "Aärakis - Le tueur de Dieux",
     "deck": "Khim Tay",
-    "rarete": "Commun",
+    "rarete": "Rare",
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {

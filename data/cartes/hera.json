@@ -282,7 +282,7 @@
     "pv": 10,
     "deplacement": "1 H V D",
     "portee": "1 H V D",
-    "effet": "Actif : infligez 2 dégâts à ce pion pour soigner un autre pion allié de 2 PV.",
+    "effet": "Actif : infligez 2 dégâts à ce pion pour soigner un autre pion ou Empereur allié de 2 PV.",
     "description_image": "Un géant de chairs cousues, couturé de gros fils noirs, lent et énorme, s'arrache une poignée de sa propre substance et la presse contre la plaie d'un soldat allié, qui se referme. Campement de guerre sous la pluie. Lueur rouge chaude qui passe de son corps à la blessure.",
     "types": [
       "Aberration",
@@ -1072,7 +1072,7 @@
     "id": "hera-la-bete-de-la-lande",
     "nom": "Rayta - Alpha Iondes",
     "deck": "Héra",
-    "rarete": "Épique",
+    "rarete": "Rare",
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
@@ -1593,7 +1593,7 @@
     "pv": 1,
     "deplacement": "1 H V D",
     "portee": "1 H V D",
-    "effet": "Passif : Bouclier, Conquérant.\nPassif : peut utiliser son actif autant de fois que vous voulez par tour.\nActif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK et +1 PV, puis se déplace sur une case adjacente.",
+    "effet": "Passif : Bouclier, Conquérant.\nPassif : peut utiliser son actif autant de fois que vous voulez par tour.\nActif : sacrifiez un autre pion allié ; ce pion gagne +2 ATK et +2 PV, puis avance de 1 case vers l'Empereur adverse le plus proche ; si cette case est occupée par un pion ou Empereur adverse, il l'attaque.",
     "description_image": "Destruction, colosse Nim'Or massif. L'on de distingue qu'on bout de la créature, qui se mélange dans le ciel.",
     "types": [
       "Nim'Or",
@@ -1605,7 +1605,7 @@
     ],
     "exemplaires": 1,
     "statut": "Nouvelle",
-    "note": ""
+    "note": "L'empereur d'averse le plus proche."
   },
   {
     "id": "khim-tay-effacement",

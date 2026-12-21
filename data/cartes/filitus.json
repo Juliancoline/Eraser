@@ -642,7 +642,7 @@
     "pv": 2,
     "deplacement": "1 D",
     "portee": "4 D",
-    "effet": "Passif : vos jetons Arbre ont +1 PV.\nPassif : vos jetons Dryade ont +1 ATK.",
+    "effet": "Actif : vos jetons Arbre gagnent +1 PV.\nActif : vos jetons Dryade gagnent +1 ATK.",
     "description_image": "Moxya, magicienne humaine aux longs cheveux vert d'eau, pleure à genoux dans une clairière ; ses larmes tombent dans la terre et, autour d'elle, de jeunes arbres et de minuscules dryades jaillissent en cercle. Une main posée sur le sol, l'autre sur le cœur. Vue de côté, en contre-jour devant une cascade blanche.",
     "types": [
       "Humain",
@@ -901,7 +901,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 3 faveurs Filitus pour invoquer 1 jeton Arbre.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : payez 2 faveurs Filitus pour invoquer 1 jeton Arbre.",
     "description_image": "Un arbre colossal et millénaire au tronc large comme une tour, ses racines formant des arches et des escaliers où vivent des moines. À son pied, de jeunes pousses jaillissent et deviennent de nouveaux arbres. Clairière sacrée. Une lumière dorée descend de sa canopée immense.",
     "types": [],
     "archetype": null,
@@ -1013,7 +1013,7 @@
     "pv": 16,
     "deplacement": "1 H V D",
     "portee": "1 H V D",
-    "effet": "Passif : Ancré.\nPassif : à sa mort, invoquez 1 jeton Colosse sur votre zone de déploiement.",
+    "effet": "Passif : Ancré, Conquérant.\nPassif : à sa mort, invoquez 1 jeton Colosse sur votre zone de déploiement.",
     "description_image": "Hyndarr, reine des montagnes, titan de granit sans visage humain : une montagne vivante couronnée de pics enneigés, qui se lève lentement d'une chaîne de montagnes. Une armée minuscule fuit dans la vallée à ses pieds. Lumière d'aube dorée.",
     "types": [
       "Titan",
@@ -1092,7 +1092,7 @@
     "id": "filitus-paladin-de-l-aube",
     "nom": "Ahvaïn",
     "deck": "Filitus",
-    "rarete": "Épique",
+    "rarete": "Rare",
     "categorie": "Pion",
     "cout_dollars": 0,
     "cout_faveurs": {
@@ -1450,7 +1450,7 @@
     "pv": 4,
     "deplacement": "1 H V",
     "portee": "3 H V D",
-    "effet": "Actif : invoquez 1 jeton Arbre.\nActif : sacrifiez un jeton Arbre adjacent pour invoquer 1 jeton Dryade sur sa case.",
+    "effet": "Actif : invoquez 1 jeton Arbre.\nActif : sacrifiez un jeton Arbre pour invoquer 1 jeton Dryade sur sa case.",
     "description_image": "Une nymphe ensorceleuse à la peau d'écorce claire et à la chevelure de lierre chante, les bras levés : un jeune arbre surgit à côté d'elle, un autre se courbe et devient une dryade. Forêt profonde et brumeuse. Lueur vert émeraude autour de ses mains.",
     "types": [
       "Nymphe",
@@ -1581,7 +1581,7 @@
     "pv": 10,
     "deplacement": null,
     "portee": null,
-    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : sacrifiez un jeton Arbre de la colonne de ce bâtiment pour invoquer 1 jeton Dryade sur sa case.",
+    "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus.\nActif : sacrifiez un jeton Arbre pour invoquer 1 jeton Dryade sur sa case.",
     "description_image": "Paysage : un arbre immense, blanc comme l'os, au tronc tordu en spirale, seul au milieu d'une clairière. Ses racines plongent dans un étang immobile ; à son pied, une dryade à demi sortie de l'écorce tend la main vers l'eau. Brume pâle tout autour, nuée de lucioles vertes qui montent de l'étang.",
     "types": [],
     "archetype": null,

@@ -182,7 +182,7 @@
   },
   "hera-chair-recousue": {
     "statut": "traduite",
-    "empreinte": "d94e3f27",
+    "empreinte": "4d3de7ea",
     "question": "Le texte saisi disait « Passif » : est-ce un actif, et le pion soigné doit-il être proche ?",
     "mots_cles": [],
     "capacites": [
@@ -193,7 +193,7 @@
             "brique": "soigner",
             "cible": {
               "qui": "choix",
-              "objet": "pion",
+              "objet": "pion_ou_empereur",
               "camp": "allie",
               "filtre": {
                 "sauf_soi": true
@@ -207,7 +207,7 @@
             "valeur": 2
           }
         ],
-        "note": "Réponse de Julian : un actif, sur n'importe quel pion allié, sans limite de distance. Le pion à soigner est choisi d'abord (sans autre pion allié, l'actif est refusé), puis le Sac de chair subit ses 2 dégâts."
+        "note": "Réponse de Julian : un actif, sur n'importe quel pion allié, sans limite de distance ; depuis le 21/12/2026, aussi sur un de vos Empereurs. La cible est choisie d'abord (sans autre pion ni Empereur allié, l'actif est refusé), puis le Sac de chair subit ses 2 dégâts."
       }
     ],
     "reponse": "C'est un Actif, sur n'importe quel pion allié (pas de limite de distance)."
@@ -1579,8 +1579,8 @@
   },
   "hera-unathamas": {
     "statut": "a_relire",
-    "empreinte": "783824a5",
-    "question": "« Se déplace sur case adjacente choisie » : interprétation retenue : après le sacrifice, ce pion gagne +1 ATK, puis vous le déplacez sur une case libre adjacente (4 cases en croix), sans utiliser un des déplacements du tour ; s'il n'y en a pas, il ne bouge pas. Le gain de déplacement d'avant (+1 déplacement) est retiré.",
+    "empreinte": "633b037e",
+    "question": "Report du 21/12/2026 (« avance de 1 case vers l'Empereur adverse ; si cette case est occupée par un pion ou Empereur adverse, il l'attaque », note de Julian : « l'Empereur adverse le plus proche ») : interprétation retenue, comme Rotas Qhat : il avance de 1 case vers l'Empereur adverse le plus proche (en ligne droite ou en diagonale, sans utiliser un des déplacements du tour) ; s'il est bloqué par un pion ou un Empereur adverse sur cette case, il l'attaque (vraie attaque : Riposte, Explosif, Conquérant), sans que cela compte parmi ses attaques du tour ; bloqué par un allié, le bord ou une case détruite, il ne fait rien. Le bonus passe à +2 ATK et +2 PV, définitif.",
     "mots_cles": [
       "Bouclier",
       "Conquérant"
@@ -1607,13 +1607,15 @@
           {
             "brique": "modifier_stats",
             "cible": "soi",
-            "atk": 1,
-            "pv": 1
+            "atk": 2,
+            "pv": 2
           },
           {
-            "brique": "deplacer",
+            "brique": "avancer",
             "cible": "soi",
-            "cases": 1
+            "cases": 1,
+            "vers": "empereur_adverse_proche",
+            "attaquer_bloque": true
           }
         ],
         "utilisations_par_tour": 99

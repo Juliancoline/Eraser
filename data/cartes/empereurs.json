@@ -113,7 +113,7 @@
     "pv": 5,
     "deplacement": "1 H V D",
     "portee": "1 H V D",
-    "effet": "Passif : Rapide.\nPassif : les cases où cet Empereur entre deviennent infectées.",
+    "effet": "Passif : Rapide.\nPassif : les cases où cet Empereur passe deviennent infectées.",
     "description_image": "Hastur se dresse devant des monolithes sombres, sous un ciel rouge sang où luit un croissant pâle. Ce colosse sans visage, aux petites cornes recourbées, est drapé de haillons jaunâtres et de longues mèches filandreuses. De son corps naissent des bras multiples et des tentacules qui se déploient comme des racines. L'une de ses mains tient un bâton recourbé.",
     "types": [
       "Empereur",

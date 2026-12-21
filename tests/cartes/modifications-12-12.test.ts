@@ -109,8 +109,8 @@ describe('Pioches : la carte du dessus de son deck', () => {
     expect(pion(e, loup.uid)!.atk).toBe(loup.atk + 1);
   });
 
-  it('renanda-desespoir (Neona Raxh) : actif, chaque joueur défausse 1 carte de sa main, au choix de chacun', () => {
-    expect(modele('renanda-desespoir')).toMatchObject({ atk: 3, pv: 2, coutFaveurs: { khim_tay: 1, renanda: 2 } });
+  it('renanda-desespoir (Neona Raxh, 21/12/2026) : actif, chaque joueur défausse 1 carte aléatoire de sa main', () => {
+    expect(modele('renanda-desespoir')).toMatchObject({ atk: 3, pv: 2, rarete: 'Rare', coutFaveurs: { khim_tay: 1, renanda: 2 } });
     let e = positionConstruite('actifs');
     const neona = poser(e, 'renanda-desespoir', 0, 2, 1);
     e.joueurs[0].main = [];
@@ -118,17 +118,24 @@ describe('Pioches : la carte du dessus de son deck', () => {
     donnerCarte(e, 0, 'renanda-archer'); donnerCarte(e, 0, 'renanda-chevalier');
     donnerCarte(e, 1, 'hera-guerrier'); donnerCarte(e, 1, 'hera-archer');
     e = activer(e, neona.uid, 0);
-    const joueurs = new Set<number>();
-    for (let n = 0; e.decision && n < 4; n++) {
-      joueurs.add(e.decision.joueur);
-      const j = e.decision.joueur;
-      e = jouer(e, { type: 'choisir', joueur: j, option: option(e, { carte: j === 0 ? 'renanda-chevalier' : 'hera-archer' }) });
+    expect(e.decision).toBeNull(); // personne ne choisit
+    expect(e.joueurs[0].main).toHaveLength(1);
+    expect(e.joueurs[1].main).toHaveLength(1);
+    expect(e.joueurs[0].cimetiere.map((c) => c.modele).filter((m) => ['renanda-archer', 'renanda-chevalier'].includes(m))).toHaveLength(1);
+    expect(e.joueurs[1].cimetiere.map((c) => c.modele).filter((m) => ['hera-guerrier', 'hera-archer'].includes(m))).toHaveLength(1);
+    // Le tirage varie avec la graine.
+    const tirees = new Set<string>();
+    for (let g = 1; g <= 12; g++) {
+      let f = positionConstruite('actifs');
+      f.hasard = (g * 2654435761) >>> 0;
+      const n = poser(f, 'renanda-desespoir', 0, 2, 1);
+      f.joueurs[0].main = [];
+      f.joueurs[1].main = [];
+      donnerCarte(f, 0, 'renanda-archer'); donnerCarte(f, 0, 'renanda-chevalier');
+      f = activer(f, n.uid, 0);
+      tirees.add(mainDe(f, 0)[0]);
     }
-    expect([...joueurs].sort()).toEqual([0, 1]); // chacun choisit dans sa main
-    expect(mainDe(e, 0)).toEqual(['renanda-archer']);
-    expect(mainDe(e, 1)).toEqual(['hera-guerrier']);
-    expect(e.joueurs[0].cimetiere.map((c) => c.modele)).toContain('renanda-chevalier');
-    expect(e.joueurs[1].cimetiere.map((c) => c.modele)).toContain('hera-archer');
+    expect(tirees.size).toBe(2);
     // Un joueur sans carte n'en défausse pas : l'actif sert quand même.
     let f = positionConstruite('actifs');
     const n2 = poser(f, 'renanda-desespoir', 0, 2, 1);
@@ -136,7 +143,6 @@ describe('Pioches : la carte du dessus de son deck', () => {
     f.joueurs[1].main = [];
     donnerCarte(f, 1, 'hera-guerrier');
     f = activer(f, n2.uid, 0);
-    expect(f.decision).toBeNull(); // une seule carte : choisie d'office
     expect(mainDe(f, 1)).toEqual([]);
   });
 
@@ -194,7 +200,7 @@ describe('Pioches : la carte du dessus de son deck', () => {
     expect(e.pions.some((p) => p.modele === 'khim-tay-chevalier')).toBe(true);
   });
 
-  it('khim-tay-interdit (Pris dans la toile, 16/12/2026) : Rare, 5 faveurs Khim Tay ; vos pions Araignée gagnent +2 déplacement jusqu\'à la fin du tour', () => {
+  it('khim-tay-interdit (Pris dans la toile, 16/12/2026) : Rare, 5 faveurs Khim Tay ; vos pions Vermine gagnent +2 déplacement, pour toujours depuis le 21/12/2026', () => {
     expect(modele('khim-tay-interdit')).toMatchObject({ nom: 'Pris dans la toile', rarete: 'Rare', coutFaveurs: { khim_tay: 5 } });
     let e = positionConstruite('jeu');
     poser(e, 'empereur', 0, 3, 0, 'vrai'); poser(e, 'empereur', 1, 3, 7, 'vrai');
@@ -210,7 +216,8 @@ describe('Pioches : la carte du dessus de son deck', () => {
     expect(pion(e, autre.uid)!.deplacement.cases).toBe(2);
     expect(pion(e, adverse.uid)!.deplacement.cases).toBe(4);
     e = avancer(e, 'jeu', 1);
-    expect(pion(e, araignee.uid)!.deplacement.cases).toBe(4); // jusqu'à la fin du tour
+    expect(pion(e, araignee.uid)!.deplacement.cases).toBe(6); // définitif
+    expect(pion(e, jeton.uid)!.deplacement.cases).toBe(6);
   });
 });
 

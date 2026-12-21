@@ -979,9 +979,8 @@
     ]
   },
   "renanda-desespoir": {
-    "statut": "a_relire",
-    "empreinte": "9628606c",
-    "question": "« Vous et votre adversaire défaussez une carte » : interprétation retenue : chaque joueur choisit la carte qu'il défausse de sa propre main (un joueur sans carte n'en défausse pas) ; l'autre actif fait piocher 1 carte à chaque joueur. Un seul des deux actifs par tour. Est-ce bien cela, ou la carte défaussée est-elle aléatoire ?",
+    "statut": "traduite",
+    "empreinte": "4a4cee08",
     "mots_cles": [],
     "capacites": [
       {
@@ -991,7 +990,7 @@
             "brique": "defausser",
             "joueur": "tous",
             "nombre": 1,
-            "choix": "proprietaire"
+            "choix": "aleatoire"
           }
         ]
       },
@@ -1006,7 +1005,8 @@
           }
         ]
       }
-    ]
+    ],
+    "reponse": "Report du 21/12/2026 : la carte défaussée est aléatoire (« chaque joueur défausse aléatoire 1 carte de sa main »)."
   },
   "renanda-archiviste-chrono": {
     "statut": "traduite",

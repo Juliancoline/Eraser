@@ -6,10 +6,10 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 
 | Deck | Cartes | Traduites | À relire | Effets spéciaux |
 | --- | --- | --- | --- | --- |
-| Khim Tay | 64 | 52 | 11 | 1 |
+| Khim Tay | 64 | 51 | 12 | 1 |
 | Héra | 60 | 42 | 16 | 2 |
 | Filitus | 59 | 51 | 7 | 1 |
-| Renanda | 59 | 44 | 14 | 1 |
+| Renanda | 59 | 45 | 13 | 1 |
 | Universelles | 43 | 37 | 6 | 0 |
 | Récompenses | 3 | 2 | 1 | 0 |
 | Empereurs | 14 | 12 | 2 | 0 |
@@ -47,6 +47,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Invoque un jeton Tombe à son emplacement » : interprétation retenue, sur la case du pion ou de l'Empereur qu'il vient d'éliminer (pas sur la sienne) ; rien quand il détruit un bâtiment, qui n'a pas de case. Est-ce bien cela ?
 - **Sirius Brimstone** (Rare, Pion) — « Passif : Blindé, Ancré. / Passif : à la fin de votre tour, se soigne de 2 PV. »  
   « À la fin du tour » : à la fin de chaque tour, ou seulement du tour de son propriétaire ? Interprétation retenue : à la fin du tour de son propriétaire seulement. Le soin ne dépasse pas ses PV maximum.
+- **Pris dans la toile** (Rare, Sort) — « Vos pions Vermine gagnent +2 déplacement. »  
+  Report du 21/12/2026 : « jusqu'à la fin du tour » est retiré du texte. Selon la règle générale (sans durée écrite, un bonus est définitif), vos pions Vermine en jeu gagnent +2 déplacement pour toute la partie ; les Vermines posées ensuite n'ont rien. Est-ce bien cela ?
 - **Slaviri** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Khim Tay et 1 / 2 / 3 faveurs Filitus. / Actif : payez 1 faveur Khim Tay et 1 faveur Filitus pour qu'un pion ou Empereur allié gagne Bouclier. »  
   « Payez 1 faveurs Khim Tay et Filitus » : interprétation retenue, 1 faveur Khim Tay et 1 faveur Filitus ; Bouclier va à un pion ou Empereur allié. La production « 1 / 2 / 3 faveurs Khim Tay et Filitus » donne autant de faveurs de chacune des deux divinités. Est-ce bien cela ?
 - **Saa Vie - Roi des Immortelles ** (Épique, Pion) — « Passif : coûte 1 faveur de moins par carte dans votre cimetière. / Actif : ressuscitez gratuitement sur votre zone de déploiement 1 pion aléatoire de votre cimetière. »  
@@ -84,8 +86,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   Le jeton Zal'Dry sacrifié inflige aussi, à sa mort, 1 dégât à un Empereur adverse aléatoire : avec l'actif, cela fait 2 dégâts (tirés séparément). Est-ce voulu ?
 - **Mirenred - l'Opportunité** (Épique, Pion) — « Passif : chaque fois que vous piochez 1 carte, gagnez 1 faveur Héra. »  
   « Pour chaque carte piochée » : interprétation retenue, chaque carte que vous piochez (pioche du tour et effets), pas celles de l'adversaire. Est-ce bien cela ?
-- **Destruction** (Épique, Pion) — « Passif : Bouclier, Conquérant. / Passif : peut utiliser son actif autant de fois que vous voulez par tour. / Actif : sacrifiez un autre pion allié ; ce pion gagne +1 ATK et +1 PV, puis se déplace sur une case adjacente. »  
-  « Se déplace sur case adjacente choisie » : interprétation retenue : après le sacrifice, ce pion gagne +1 ATK, puis vous le déplacez sur une case libre adjacente (4 cases en croix), sans utiliser un des déplacements du tour ; s'il n'y en a pas, il ne bouge pas. Le gain de déplacement d'avant (+1 déplacement) est retiré.
+- **Destruction** (Épique, Pion) — « Passif : Bouclier, Conquérant. / Passif : peut utiliser son actif autant de fois que vous voulez par tour. / Actif : sacrifiez un autre pion allié ; ce pion gagne +2 ATK et +2 PV, puis avance de 1 case vers l'Empereur adverse le plus proche ; si cette case est occupée par un pion ou Empereur adverse, il l'attaque. »  
+  Report du 21/12/2026 (« avance de 1 case vers l'Empereur adverse ; si cette case est occupée par un pion ou Empereur adverse, il l'attaque », note de Julian : « l'Empereur adverse le plus proche ») : interprétation retenue, comme Rotas Qhat : il avance de 1 case vers l'Empereur adverse le plus proche (en ligne droite ou en diagonale, sans utiliser un des déplacements du tour) ; s'il est bloqué par un pion ou un Empereur adverse sur cette case, il l'attaque (vraie attaque : Riposte, Explosif, Conquérant), sans que cela compte parmi ses attaques du tour ; bloqué par un allié, le bord ou une case détruite, il ne fait rien. Le bonus passe à +2 ATK et +2 PV, définitif.
 - **Adlmarad - la Domination** (Épique, Pion) — « Passif : chaque fois que vous piochez une carte, invoquez 1 jeton Pantin sur votre zone de déploiement. »  
   Adlmarad (20/12/2026) : « chaque fois que vous piochez une carte, invoquez 1 jeton Pantin » : chaque carte que vous piochez (la pioche du tour et les pioches des effets), pas celles de l'adversaire ; une carte détruite par une main pleine ne compte pas, ni les cartes regardées par Voyance. Sans case libre dans votre zone de déploiement, rien n'arrive. Le texte de l'atelier disait « jeton Patin » : lu comme le jeton Pantin créé le même jour. Est-ce bien cela ?
 - **Ymrid - Premier Huvry'Or** (Rare, Pion) — « Passif : quand ce pion entre sur la dernière rangée, il gagne +15 ATK et +15 PV. »  
@@ -97,14 +99,14 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   Interprétation retenue : le joueur choisit l'un des deux effets en jouant le sort. « Transformez 2 Arbre » : 2 de vos jetons Arbre, au choix, deviennent des jetons Dryade sur leur case (comme Marche de la forêt) ; avec un seul Arbre, il est le seul transformé. Les Arbres invoqués suivent la règle des pions bâtiments. Est-ce bien cela ?
 - **Muraille** (Rare, Pion) — « Passif : Ancré, Blindé. / Passif : occupe 4 cases en largeur. / Passif : vos pions peuvent traverser ce pion. »  
   Comme le Rempart : vos pions et vos Empereurs traversent la Muraille pendant leur déplacement, sans pouvoir s'arrêter dessus ; ils ne tirent pas à travers elle.
+- **Moxya des larmes** (Rare, Pion) — « Actif : vos jetons Arbre gagnent +1 PV. / Actif : vos jetons Dryade gagnent +1 ATK. »  
+  Report du 21/12/2026 : les deux passifs sont devenus des actifs (« Actif : vos jetons Arbre ont +1 PV »). Interprétation retenue : chaque actif donne pour toujours +1 PV à vos jetons Arbre en jeu (ou +1 ATK à vos jetons Dryade en jeu) ; les jetons posés ensuite n'ont rien ; sans jeton de ce genre, l'actif est refusé. Texte mis à la convention (« gagnent »). Est-ce bien cela, ou le bonus ne dure-t-il que ce tour ?
 - **Erik De Fontaine** (Rare, Pion) — « Passif : les cartes de votre adversaire coûtent 1 faveur de plus. »  
   Interprétation retenue : une carte adverse qui coûte des faveurs coûte 1 faveur de plus, de la divinité de son coût (pour une hybride, la première de son coût). Les cartes payées seulement en PO (universelles, bâtiments communs) ne coûtent rien de plus. Est-ce bien cela ?
 - **Colette du bois** (Rare, Pion) — « Passif : chaque fois qu'un autre pion ou Empereur allié est soigné ou gagne des PV, ce pion gagne +1 ATK et +1 PV. / Actif : transférez tous les bonus de ce pion à un pion allié adjacent. »  
   « Chaque fois qu'un autre pion ou Empereur allié est soigné ou gagne des PV » : interprétation retenue, chaque soin qui rend au moins 1 PV à un autre de vos pions ou Empereurs, et chaque bonus de PV qu'il reçoit (pas une aura) ; un même effet qui soigne et donne des PV compte deux fois. Les PV gagnés par Colette elle-même par ce passif ne relancent pas celui d'une autre Colette. Est-ce bien cela ?
-- **Hyndarr - Reine des montagnes** (Épique, Pion) — « Passif : Ancré. / Passif : à sa mort, invoquez 1 jeton Colosse sur votre zone de déploiement. »  
+- **Hyndarr - Reine des montagnes** (Épique, Pion) — « Passif : Ancré, Conquérant. / Passif : à sa mort, invoquez 1 jeton Colosse sur votre zone de déploiement. »  
   « À sa mort, invoque 8/8 colosse Ancré » : il n'y avait pas de jeton Colosse ; Claude l'a créé (jeton-colosse : 8 ATK, 8 PV, Ancré, déplacement et portée 1 H V, comme l'archétype Colosse). À ajuster dans l'onglet « Cartes » de l'atelier (filtre Jeton).
-- **Fôrêt enchanté** (Rare, Bâtiment) — « Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Filitus. / Actif : sacrifiez un jeton Arbre de la colonne de ce bâtiment pour invoquer 1 jeton Dryade sur sa case. »  
-  « Sacrifiez un jeton Arbre adjacent … dans la ligne de ce bâtiment » : un bâtiment est hors du plateau, rien ne lui est adjacent ; interprétation retenue : un de vos jetons Arbre de la colonne de ce bâtiment (n'importe quelle rangée), remplacé par une Dryade sur sa case. Est-ce bien cela ?
 - **Sœur des feuilles** (Rare, Pion) — « Passif : Rayon X. / Passif : son attaque inflige +1 dégât par pion ou Empereur allié qu'elle traverse. »  
   « +1 dégât par pion ou Empereur allié qu'elle traverse » : interprétation retenue : comme Sœur sombre, son attaque (grâce à Rayon X) inflige +1 dégât par pion ou Empereur allié que la ligne de tir traverse avant sa cible ; les adverses traversés ne comptent pas. Est-ce bien cela ?
 
@@ -128,8 +130,6 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   Le texte n'a plus de plafond (l'ancienne limite de 2 éliminations par tour a disparu). Interprétation retenue : chaque fois qu'elle élimine un pion adverse (un Faux-Empereur compte, pas un bâtiment de la rangée), elle gagne ce tour un déplacement et une attaque de plus, sans limite ; ce déplacement ne compte pas dans la limite de pions déplacés. Sa portée L attaque à un saut de cavalier, par-dessus les pions (réponse du 12/12/2026).
 - **Rotas Qhat** (Épique, Pion) — « Passif : Blindé. / Passif : chaque fois qu'un Empereur adverse se déplace, ce pion avance de 1 case vers lui ; si cette case est occupée par un pion ou Empereur adverse, il l'attaque. »  
   « Avance d'une case pour chaque déplacement des Empereurs adverses » : interprétation retenue : chaque fois qu'un Empereur adverse se déplace (par son joueur ou par un effet, même pendant votre tour), Rotas Qhat avance de 1 case vers lui, en ligne droite ou en diagonale, s'il n'est pas bloqué. Faut-il plutôt avancer vers le camp adverse ? Report du 20/12/2026 (« si la case est occupée par un pion ou Empereur adverse, ce pion l'attaque ») : interprétation retenue : l'attaque se fait seulement quand l'avance est bloquée par un pion ou un Empereur adverse sur la case visée (pas par un allié, une case détruite ou le bord) ; c'est une vraie attaque (Riposte, Explosif), qui ne compte pas parmi ses attaques du tour.
-- **Neona Raxh** (Épique, Pion) — « Actif : chaque joueur défausse 1 carte de sa main. / Actif : chaque joueur pioche 1 carte. »  
-  « Vous et votre adversaire défaussez une carte » : interprétation retenue : chaque joueur choisit la carte qu'il défausse de sa propre main (un joueur sans carte n'en défausse pas) ; l'autre actif fait piocher 1 carte à chaque joueur. Un seul des deux actifs par tour. Est-ce bien cela, ou la carte défaussée est-elle aléatoire ?
 - **Errol** (Rare, Pion) — « Passif : peut utiliser son actif 2 fois par tour. / Actif : posez 1 piège Bombe. »  
   « Peut utiliser son actif une fois supplémentaire » : interprétation retenue : Errol peut utiliser son actif deux fois par tour, et sa seconde utilisation ne compte pas dans la limite d'un actif de pion par tour. Le texte ne dit plus où va le piège : sur une case libre au choix, n'importe où sur le plateau (zones de déploiement comprises depuis le 13/12/2026).
 - **Echo des abysses** (Commun, Pion) — « Passif : à la fin de votre tour, ce pion gagne 1 charge. / Actif : infligez 1 dégât par charge à un pion adverse adjacent, puis sacrifiez ce pion. »  
@@ -203,7 +203,7 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Lila - l'enfant perdue** (Épique, Pion) — « Passif : vos pions Vermine ont +2 ATK. / Actif : invoquez 3 jetons Araignée sur votre zone de déploiement. »  
   « Vos pions de type Araignée » : aucun pion n'avait ce type. Interprétation retenue : les jetons Araignée ont reçu le type Araignée (en plus de Créature), ils gagnent donc +2 ATK comme avant. L'Araignée du Val'Helm (type Bête) et le Chevaucheur d'araignée n'en profitent pas. Faut-il leur donner aussi le type Araignée ?
   **Réponse de Julian :** Julian, 17/12/2026 : toutes vos Araignées profitent du bonus (D4) : le jeton Araignée, la Mère pondeuse, la Tiseuse de toile et l'Araignée du Val'Helm, qui ont toutes le type Araignée ; le Chevaucheur d'araignée n'a pas ce type et reste Humain (choix de Julian).
-- **Aktiss Sombr'Hol** (Épique, Pion) — « Passif : à son arrivée, copie les passifs et les actifs d'un autre pion. »  
+- **Aktiss Sombr'Hol** (Rare, Pion) — « Passif : à son arrivée, copie les passifs et les actifs d'un autre pion. »  
   « Le passif et l'actif » d'un pion qui a plusieurs passifs ou des mots-clés : les copie-t-elle tous ? Interprétation retenue : elle copie tous ses passifs (mots-clés innés compris) et son actif, de façon permanente.
   **Réponse de Julian :** elle récupère tout le texte, passif ou actif d'un pion allié ou adverse. Si le pion ciblé à plusieurs passif, alors la servitrice de Khim Tay a plusieurs passif également.
 - **Possession** (Épique, Sort) — « Prenez le contrôle d'un pion adverse. »  
@@ -227,7 +227,7 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Tour rouge** (Commun, Pion) — « Passif : Ancré, Riposte, Explosif. »  
   Riposte et Explosif ensemble : la Riposte touche-t-elle aussi les cases autour de l'attaquant ? Interprétation retenue : non, la Riposte n'est pas une attaque, Explosif ne s'applique qu'aux attaques de la Tour.
   **Réponse de Julian :** Je confirme ton interprétation.
-- **Sac de chair** (Commun, Pion) — « Actif : infligez 2 dégâts à ce pion pour soigner un autre pion allié de 2 PV. »  
+- **Sac de chair** (Commun, Pion) — « Actif : infligez 2 dégâts à ce pion pour soigner un autre pion ou Empereur allié de 2 PV. »  
   Le texte saisi disait « Passif » : est-ce un actif, et le pion soigné doit-il être proche ?
   **Réponse de Julian :** C'est un Actif, sur n'importe quel pion allié (pas de limite de distance).
 - **Saignée** (Commun, Sort) — « Infligez 2 dégâts à un pion. S'il meurt, sa case devient infectée. »  

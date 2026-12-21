@@ -2548,10 +2548,14 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       // vers « cible_attaque » : au lieu du camp adverse, vers la cible de l'attaque, ou vers la case qu'elle occupait
       // si elle en est morte (Traqueur de la meute).
       // vers « evenement » : vers l'objet de l'événement (Rotas Qhat : vers l'Empereur adverse qui vient de se déplacer).
-      const versCible = b.vers === 'cible_attaque' || b.vers === 'evenement';
+      // vers « empereur_adverse_proche » : vers l'Empereur adverse le plus proche de chaque pion (Destruction, 21/12/2026).
+      const versEmpereur = b.vers === 'empereur_adverse_proche';
+      const versCible = b.vers === 'cible_attaque' || b.vers === 'evenement' || versEmpereur;
       const reference = b.vers === 'evenement' ? t.contexte.evenement : t.contexte.cibleAttaque;
-      const vivante = versCible && reference ? casesDeRef(e, reference) : [];
-      const but = vivante.length ? vivante : b.vers === 'evenement' ? [] : (t.contexte.casesCibleAttaque ?? []);
+      const vivante = versEmpereur
+        ? e.pions.filter((q) => q.empereur && q.proprietaire !== j && q.pv > 0).flatMap((q) => casesDu(q))
+        : versCible && reference ? casesDeRef(e, reference) : [];
+      const but = vivante.length ? vivante : b.vers === 'evenement' || versEmpereur ? [] : (t.contexte.casesCibleAttaque ?? []);
       for (const p of pions.sort((a, c) => (a.proprietaire === 0 ? c.y - a.y : a.y - c.y))) {
         let dx = 0, dy = p.proprietaire === 0 ? 1 : -1;
         if (versCible) {

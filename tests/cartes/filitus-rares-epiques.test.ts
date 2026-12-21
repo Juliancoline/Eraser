@@ -80,7 +80,7 @@ describe('Cartes rares de Filitus', () => {
     expect(deplacementsPossibles(t, ennemi.uid)).not.toContainEqual({ x: 4, y: 2 });
   });
 
-  it('filitus-titan-d-airain (Moxya des larmes) : vos jetons Arbre ont +1 PV, vos jetons Dryade +1 ATK', () => {
+  it('filitus-titan-d-airain (Moxya des larmes, 21/12/2026) : actif, vos jetons Arbre gagnent +1 PV ; actif, vos jetons Dryade gagnent +1 ATK', () => {
     let e = positionVide('actifs');
     const arbre = poser(e, ARBRE, 0, 0, 2);
     const dryade = poser(e, DRYADE, 0, 1, 2);
@@ -90,17 +90,23 @@ describe('Cartes rares de Filitus', () => {
     expect(pion(e, dryade.uid)).toMatchObject({ atk: 2, pv: 5 });
     const m = poser(e, 'filitus-titan-d-airain', 0, 3, 1);
     expect(m).toMatchObject({ atk: 2, pv: 2 });
-    expect(modele('filitus-titan-d-airain').capacites.some((c) => c.declencheur === 'actif')).toBe(false);
-    // Passif : seulement vos jetons.
+    // Plus de passif : rien tant qu'un actif n'est pas utilisé.
+    expect(pion(e, arbre.uid)).toMatchObject({ pv: 4, pvMax: 4 });
+    expect(modele('filitus-titan-d-airain').capacites.filter((c) => c.declencheur === 'actif')).toHaveLength(2);
+    e = jouer(e, { type: 'activer', joueur: 0, source: m.uid, capacite: 0 });
     expect(pion(e, arbre.uid)).toMatchObject({ atk: 0, pv: 5, pvMax: 5 });
-    expect(pion(e, dryade.uid)).toMatchObject({ atk: 3, pv: 5, pvMax: 5 });
     expect(pion(e, adverse.uid)).toMatchObject({ pv: 4, pvMax: 4 });
-    expect(pion(e, chevalier.uid)).toMatchObject({ atk: 2, pvMax: 4 });
-    // Moxya éliminée : le bonus disparaît.
+    expect(pion(e, chevalier.uid)!.pvMax).toBe(4);
+    expect(pion(e, dryade.uid)).toMatchObject({ atk: 2, pv: 5 });
+    e = passerJusqua(passerJusqua(e, 'jeu', 1), 'actifs', 0); // un actif par pion et par tour dans les règles des tests
+    expect(pion(e, arbre.uid)).toMatchObject({ pv: 5, pvMax: 5 }); // définitif
+    e = jouer(e, { type: 'activer', joueur: 0, source: m.uid, capacite: 1 });
+    expect(pion(e, dryade.uid)).toMatchObject({ atk: 3, pv: 5 });
+    // Définitif : il reste après la mort de Moxya.
     e.pions = e.pions.filter((p) => p.uid !== m.uid);
     e = jouer(e, { type: 'passer', joueur: 0 });
-    expect(pion(e, arbre.uid)).toMatchObject({ pv: 4, pvMax: 4 });
-    expect(pion(e, dryade.uid)!.atk).toBe(2);
+    expect(pion(e, arbre.uid)).toMatchObject({ pv: 5, pvMax: 5 });
+    expect(pion(e, dryade.uid)!.atk).toBe(3);
   });
 
   it("filitus-abbesse-de-filitus (Tehual - Messager des dieux) : chaque fois qu'un pion ou Empereur allié est soigné, piochez une carte (20/12/2026 : plus de limite par tour)", () => {
@@ -324,7 +330,7 @@ describe('Cartes rares de Filitus', () => {
 
   // ------------------------------------------------------------------ bâtiments
 
-  it('filitus-bosquet-sacre (Premier Arbre) : produit 1 / 2 / 3 faveurs Filitus ; actif, payez 3 faveurs pour un jeton Arbre sur votre moitié du plateau', () => {
+  it('filitus-bosquet-sacre (Premier Arbre) : produit 1 / 2 / 3 faveurs Filitus ; actif, payez 2 faveurs (21/12/2026) pour un jeton Arbre sur votre moitié du plateau', () => {
     let e = positionVide('jeu');
     const b = poserBatiment(e, 'filitus-bosquet-sacre', 0, 0, 2);
     expect(b.pv).toBe(10);
@@ -332,9 +338,9 @@ describe('Cartes rares de Filitus', () => {
     e = passerJusqua(passerJusqua(e, 'jeu', 1), 'jeu', 0);
     expect(e.joueurs[0].faveurs.filitus).toBe(avant + 2);
     e = passerJusqua(e, 'actifs', 0);
-    e.joueurs[0].faveurs.filitus = 2;
+    e.joueurs[0].faveurs.filitus = 1;
     erreur(e, { type: 'activer', joueur: 0, source: b.uid });
-    e.joueurs[0].faveurs.filitus = 3;
+    e.joueurs[0].faveurs.filitus = 2;
     e = jouer(e, { type: 'activer', joueur: 0, source: b.uid });
     const cases = e.decision!.options.map((o) => ('case' in o ? o.case : null));
     expect(cases.every((c) => c !== null && c.y <= 3)).toBe(true);
@@ -474,19 +480,20 @@ describe('Cartes épiques de Filitus', () => {
     expect(stats(e, col.uid)).toEqual([2, 2]);
   });
 
-  it("filitus-l-elue (Hyndarr - Reine des montagnes) : 16 ATK, 16 PV, Ancré ; à sa mort, invoque 1 jeton Colosse sur la zone de déploiement", () => {
+  it("filitus-l-elue (Hyndarr - Reine des montagnes) : 16 ATK, 16 PV, Ancré, Conquérant (21/12/2026) ; à sa mort, invoque 1 jeton Colosse sur la zone de déploiement", () => {
     let e = positionVide('combat');
     const l = poser(e, 'filitus-l-elue', 0, 3, 3);
     expect(l).toMatchObject({ atk: 16, pv: 16 });
-    expect(l.motsCles).toEqual(['Ancré']);
+    expect(l.motsCles).toEqual(['Ancré', 'Conquérant']);
     // Il se déplace (1 H V) et attaque (1 H V) comme un pion ordinaire.
     expect(deplacementsPossibles(e, l.uid)).toEqual(expect.arrayContaining([{ x: 3, y: 4 }, { x: 2, y: 3 }]));
     const cible = poser(e, 'filitus-golem-de-pierre', 1, 3, 4);
     e = jouer(e, { type: 'attaquer', joueur: 0, pion: l.uid, cible: { pion: cible.uid } });
     expect(pion(e, cible.uid)).toBeUndefined();
+    expect(pion(e, l.uid)).toMatchObject({ x: 3, y: 4 }); // Conquérant : il prend sa place
     // Ancré : un effet adverse ne le déplace pas.
     const r = appliquerEffets(e, 1, [{ brique: 'repousser', cible: { qui: 'tous', objet: 'pion', camp: 'adverse' }, cases: 2, direction: 'vers_son_camp' }]);
-    expect(pion(r.etat, l.uid)).toMatchObject({ x: 3, y: 3 });
+    expect(pion(r.etat, l.uid)).toMatchObject({ x: 3, y: 4 });
     // À sa mort : un jeton Colosse (8 ATK, 8 PV, Ancré) sur une case libre de sa zone de déploiement, au choix.
     let f = positionVide('combat');
     const h = poser(f, 'filitus-l-elue', 1, 3, 3);

@@ -647,8 +647,8 @@
     ]
   },
   "khim-tay-interdit": {
-    "statut": "traduite",
-    "empreinte": "35911f29",
+    "statut": "a_relire",
+    "empreinte": "7a58e235",
     "mots_cles": [],
     "capacites": [
       {
@@ -664,12 +664,12 @@
                 "type": "Vermine"
               }
             },
-            "deplacement": 2,
-            "duree": "ce_tour"
+            "deplacement": 2
           }
         ]
       }
-    ]
+    ],
+    "question": "Report du 21/12/2026 : « jusqu'à la fin du tour » est retiré du texte. Selon la règle générale (sans durée écrite, un bonus est définitif), vos pions Vermine en jeu gagnent +2 déplacement pour toute la partie ; les Vermines posées ensuite n'ont rien. Est-ce bien cela ?"
   },
   "khim-tay-grand-tribut": {
     "statut": "traduite",

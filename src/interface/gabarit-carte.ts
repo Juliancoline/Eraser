@@ -45,6 +45,28 @@ export const CAMAIEUX: Record<Famille, Camaieu> = {
   neutre: { fond: '#2a2019', ombre: '#4d3522', milieu: '#8a5f33', lumiere: '#d6a65e' },
 };
 
+/**
+ * Teinte de la colonne de gauche (demande de Julian du 21/12/2026 : « change la couleur noire du côté gauche des cartes
+ * en la couleur de la divinité de la carte ; les bicolores ou tricolores, tu les feras dorées ») : un dégradé sombre de la
+ * divinité, du haut (coûts) vers le bas (ATK et PV), assez sombre pour que les chiffres clairs restent lisibles.
+ * `or` : carte qui coûte des faveurs de plusieurs divinités.
+ */
+export type TeinteColonne = Famille | 'or';
+export const TEINTES_COLONNE: Record<TeinteColonne, { haut: string; bas: string }> = {
+  khim_tay: { haut: '#5a3f6a', bas: '#2a1f31' },
+  hera: { haut: '#6e2a1e', bas: '#2e1511' },
+  filitus: { haut: '#4c5529', bas: '#22261a' },
+  renanda: { haut: '#2f5450', bas: '#152423' },
+  universelles: { haut: '#5a4029', bas: '#281d15' },
+  neutre: { haut: '#5a4029', bas: '#281d15' },
+  or: { haut: '#b38b3c', bas: '#4a3615' },
+};
+/** Teinte de la colonne d'une carte : l'or si elle coûte des faveurs de plusieurs divinités, sinon sa divinité. */
+export function teinteColonne(familles: readonly Famille[], coutFaveurs: Partial<Record<Deck, unknown>> = {}): TeinteColonne {
+  const divinites = new Set<string>([...familles.filter((f) => f !== 'universelles' && f !== 'neutre'), ...DECKS.filter((d) => coutFaveurs[d] !== undefined)]);
+  return divinites.size > 1 ? 'or' : familles[0] ?? 'neutre';
+}
+
 /** Les trois métaux de rareté, en cinq arrêts. */
 export type Metal = 'fer' | 'cuivre' | 'or';
 export const METAUX: Record<Metal, { plat: string; clair: string; stops: string[] }> = {
@@ -103,6 +125,9 @@ export function defsGabarit(): string {
   for (const [m, v] of Object.entries(METAUX)) s += degrade(`ap-g-${m}`, v.stops, 'x1="0" y1="0" x2="1" y2="1"');
   for (const [m, v] of Object.entries(METAUX)) s += degrade(`ap-m-${m}`, v.stops, 'gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="320" y2="448"');
   s += `<pattern id="ap-hachures-nuit" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width=".7" height="5" fill="${HACHURES}"/></pattern>`;
+  s += '<pattern id="ap-hachures-teinte" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width=".8" height="5" fill="#000" fill-opacity=".26"/></pattern>';
+  for (const [t, c] of Object.entries(TEINTES_COLONNE)) s += `<linearGradient id="ap-col-${t}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="448"><stop offset="0" stop-color="${c.haut}"/><stop offset=".55" stop-color="${c.bas}"/><stop offset="1" stop-color="${c.bas}"/></linearGradient>`;
+  s += '<linearGradient id="ap-col-or-reflet" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="58" y2="0"><stop offset="0" stop-color="#F7E2A4" stop-opacity="0"/><stop offset=".45" stop-color="#F7E2A4" stop-opacity=".22"/><stop offset=".7" stop-color="#F7E2A4" stop-opacity="0"/></linearGradient>';
   s += '<linearGradient id="ap-voile-image" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></linearGradient>';
   s += '<linearGradient id="ap-voile-image-fa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset=".25" stop-color="#000" stop-opacity="0"/></linearGradient>';
   s += '<linearGradient id="ap-voile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>';
@@ -250,18 +275,32 @@ export function definir(id: string, dessin: () => string): string {
 // ---------------------------------------------------------------- fond de la carte
 
 /** Fond d'une carte : colonne d'encre, filet de métal, illustration, panneau de papier et libellés fixes. */
-function fond(familles: readonly Famille[], gabarit: Gabarit, ambiance: boolean, fullArt: boolean, metal: Metal, image?: string): string {
+/** Colonne de gauche teinte (voir TEINTES_COLONNE), hachurée ; l'or a un reflet. */
+function colonne(teinte: TeinteColonne, opacite = 1): string {
+  return `<rect width="${COLONNE}" height="448" fill="url(#ap-col-${teinte})"${opacite < 1 ? ` opacity="${opacite}"` : ''}/>`
+    + (teinte === 'or' ? `<rect width="${COLONNE}" height="448" fill="url(#ap-col-or-reflet)"/>` : '')
+    + `<rect width="${COLONNE}" height="448" fill="url(#ap-hachures-teinte)"/>`;
+}
+
+/** Plaque sombre sous l'ATK et les PV, pour qu'ils restent lisibles sur toutes les teintes. */
+function plaqueStats(gabarit: Gabarit): string {
+  const y = gabarit === 'grilles' ? 330 : 384;
+  return `<rect x="5" y="${y}" width="${COLONNE - 10}" height="${440 - y}" rx="5" fill="${NOIR_FUMEE}" fill-opacity=".62"/>`;
+}
+
+function fond(familles: readonly Famille[], gabarit: Gabarit, ambiance: boolean, fullArt: boolean, metal: Metal, teinte: TeinteColonne, image?: string): string {
   const filet = metalFilet(metal, fullArt), cle = `${familles.join('-')}-${gabarit}`.replace(/[^\w-]/g, '_'), haut = HAUT_PANNEAU[gabarit];
   let s = '<g clip-path="url(#ap-carte)">';
   if (fullArt) {
     s += illustration(familles, 448, `${cle}-fa-${metal}${image ? `-${empreinte(image)}` : ''}`, 0, true, metal, image);
     s += `<rect x="${COLONNE}" y="${haut}" width="262" height="${448 - haut}" fill="${ENCRE_NUIT}" opacity=".76"/><rect x="${COLONNE}" y="${haut}" width="262" height="1" fill="${metalUrl(metal)}" opacity=".85"/>`;
-    s += `<rect width="${COLONNE}" height="448" fill="${ENCRE_NUIT}" opacity=".62"/><rect width="${COLONNE}" height="448" fill="url(#ap-hachures-nuit)"/><rect x="${COLONNE}" width="${FILET}" height="448" fill="${metalUrl(metal)}"/>`;
+    s += `${colonne(teinte, 0.8)}<rect x="${COLONNE}" width="${FILET}" height="448" fill="${metalUrl(metal)}"/>`;
   } else {
     s += `<rect x="${COLONNE}" y="${haut}" width="262" height="${448 - haut}" fill="${PAPIER}"/>${illustration(familles, haut, `${cle}-${metal}${image ? `-${empreinte(image)}` : ''}`, COLONNE, false, metal, image)}`;
-    s += `<rect width="${COLONNE}" height="448" fill="${ENCRE_NUIT}"/><rect width="${COLONNE}" height="448" fill="url(#ap-hachures-nuit)"/><rect x="${COLONNE}" width="${FILET}" height="448" fill="${metalUrl(metal)}"/>`;
+    s += `${colonne(teinte)}<rect x="${COLONNE}" width="${FILET}" height="448" fill="${metalUrl(metal)}"/>`;
   }
-  s += libelle(29, 30, 'COÛT', metalUrl(metal));
+  if (gabarit !== 'sort') s += plaqueStats(gabarit);
+  s += `<rect x="9" y="20" width="${COLONNE - 18}" height="14" rx="3" fill="${NOIR_FUMEE}" fill-opacity=".55"/>` + libelle(29, 30.5, 'COÛT', metalUrl(metal));
   if (gabarit === 'grilles') {
     s += libelle(29, 344, 'ATK', metalUrl(metal)) + libelle(29, 398, 'PV', metalUrl(metal));
     s += libelle(GRILLES_X[0] + 31.5, haut + 19, 'DÉPLACEMENT', filet) + libelle(GRILLES_X[1] + 31.5, haut + 19, 'PORTÉE', filet);
@@ -375,7 +414,7 @@ function couts(d: DonneesGabarit): string {
   let y = PREMIER_COUT, s = '';
   const reel = d.coutReel;
   const sphere = (n: string, couleur: string, info: string, avant?: number) => {
-    s += `<g data-info="${info}"><circle cx="29" cy="${y}" r="13" fill="${couleur}"/>${chiffre(29, y + 6.3, n, PAPIER, n.length > 1 ? 15 : 18)}`;
+    s += `<g data-info="${info}"><circle cx="29" cy="${y}" r="15.2" fill="${NOIR_FUMEE}" fill-opacity=".7"/><circle cx="29" cy="${y}" r="13" fill="${couleur}" stroke="${PAPIER}" stroke-opacity=".55" stroke-width="1"/>${chiffre(29, y + 6.3, n, PAPIER, n.length > 1 ? 15 : 18)}`;
     if (avant !== undefined) s += coutChange(y, avant, Number(n) < avant);
     s += '</g>';
     y += avant !== undefined ? ECART_COUTS + 16 : ECART_COUTS;
@@ -389,7 +428,7 @@ function couts(d: DonneesGabarit): string {
   const po = reel && reel.dollars !== d.coutDollars ? reel.dollars : d.coutDollars;
   if (po || (reel && reel.dollars !== d.coutDollars)) {
     const n = String(po), change = reel && reel.dollars !== d.coutDollars;
-    s += `<g data-info="${change ? `Coût changé : ${po} PO au lieu de ${d.coutDollars}.` : `${po} PO (Pièces d'Or).`}"><circle cx="29" cy="${y}" r="13" fill="${SABLE}"/>`
+    s += `<g data-info="${change ? `Coût changé : ${po} PO au lieu de ${d.coutDollars}.` : `${po} PO (Pièces d'Or).`}"><circle cx="29" cy="${y}" r="15.2" fill="${NOIR_FUMEE}" fill-opacity=".7"/><circle cx="29" cy="${y}" r="13" fill="${SABLE}"/>`
       + `<text x="29" y="${y + 4.6}" text-anchor="middle" style="${LIBELLE}font-size:${n.length > 1 ? 11 : 13}px;fill:${ENCRE_NUIT}">${n}<tspan style="font-size:6.5px" dx="1">PO</tspan></text>`
       + `${change ? coutChange(y, d.coutDollars, po < d.coutDollars) : ''}</g>`;
   }
@@ -434,7 +473,8 @@ export const gabaritDe = (d: Pick<DonneesGabarit, 'categorie' | 'deplacement' | 
 export function dessinGabarit(d: DonneesGabarit, fullArt = false, amelioration?: AmeliorationCarte): string {
   const familles = d.familles, gabarit = gabaritDe(d), couleur = COULEUR_DIVINITE[familles[0]!], haut = HAUT_PANNEAU[gabarit];
   const p = fullArt ? PALETTE_FULL_ART : PALETTE_PAPIER, metal = metalDe(d.rarete), prefixe = fullArt ? 'apfa' : 'ap';
-  let s = partage(`${prefixe}-fond-${familles.join('-')}-${gabarit}-${d.ambiance ? 'a' : ''}-${metal}${d.illustration ? `-${empreinte(d.illustration)}` : ''}`.replace(/[^\w-]/g, '_'), () => fond(familles, gabarit, d.ambiance, fullArt, metal, d.illustration));
+  const teinte = teinteColonne(familles, d.coutFaveurs);
+  let s = partage(`${prefixe}-fond-${familles.join('-')}-${teinte}-${gabarit}-${d.ambiance ? 'a' : ''}-${metal}${d.illustration ? `-${empreinte(d.illustration)}` : ''}`.replace(/[^\w-]/g, '_'), () => fond(familles, gabarit, d.ambiance, fullArt, metal, teinte, d.illustration));
   s += couts(d) + banniereRarete(d.rarete);
   const blesse = d.pvMax !== undefined && typeof d.pv === 'number' && d.pv < d.pvMax;
   const vie = d.pv === null ? '' : `<g data-info="Points de vie${d.pvMax !== undefined ? ` (maximum ${d.pvMax})` : ''} : à 0, ${d.categorie === 'Bâtiment' ? 'le bâtiment est détruit' : 'le pion est éliminé'}.">${chiffre(29, 428, String(d.pv), blesse ? SABLE : ROSE_PV)}</g>`;
