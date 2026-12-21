@@ -456,6 +456,9 @@ function habiller(j: Jeton3d): Habit {
     const face = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), FACE_VIDE.clone());
     face.rotation.x = -Math.PI / 2;
     face.receiveShadow = true;
+    // Après le sol (transparent, trié avec les faces) : sans quoi, pour les jetons du fond, le sol passait après la face
+    // et coupait ce qui déborde du corps (les pastilles de l'ATK et des PV des Empereurs).
+    face.renderOrder = 3;
     j.corps.add(face);
     h = { chapeau: mats[0]!.clone(), tranche: mats[1]!.clone(), face: face as Habit['face'], cle: '', derniere: null };
     habits.set(j.corps, h);
@@ -523,6 +526,9 @@ export function image(sReel: number, dt: number, jetons: Jeton3d[]): void {
       e.force += (1 - e.force) * Math.min(1, dt * 4);
       for (const f of e.effets) f(s, e.force);
     }
+    // Le pion pris en main reste à sa place, estompé, comme le dessin de la page (son double suit le pointeur).
+    if (j.opacite < 0.999) d.opacite *= Math.max(0, j.opacite);
+    if (e) e.fx.visible = j.opacite > 0.5;
     // Survol : le jeton se soulève un peu (le cerne d'or du dessin de la page est effacé avec lui).
     if (j.el.matches(':hover')) { d.y += 0.06; d.s *= 1.04; }
     // Ce que les effets font au corps (et à sa face, qui en est l'enfant).

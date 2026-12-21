@@ -27,14 +27,14 @@ import type { ChoixDeck } from './choix-deck.ts';
 import { actionsLoupeDeck, deckEnConstruction } from './mes-decks.ts';
 import { maBoutique, partiesEnCours, possedees, retenirSeul, retenirSeulEnCours, seulDuCompte } from './ma-collection.ts';
 import type { DonneesSeul, PointSeul } from './ma-collection.ts';
-import { ajusterTextes, carteHtml, dosHtml, echapper, famillesCadre, ficheModele, fichePion, texteEnrichi } from './carte.ts';
+import { ajusterTextes, carteHtml, dosHtml, echapper, famillesCadre, ficheModele, fichePion, statsBase, texteEnrichi } from './carte.ts';
 import { illustrationDe } from './illustrations.ts';
 import { animerChangements, prendreInstantane } from './animations.ts';
 import { morpher } from './morph.ts';
 import { decor2d } from './decor.ts';
 import type { Instantane } from './animations.ts';
 import { iconeDivinite, iconeQuete, MARQUE_FLEUR, MARQUE_INFECTION, MARQUE_PIEGE, voileCendre, iconeRessource, imageDeFond, installerDessins, mesuresPlateau, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
-import { ATK_BAISSE, ATK_HAUSSE, familleEmpereur, jetonBatiment, jetonEmpereur, jetonPion, nomCourt, PV_BLESSE, type Cote } from './jetons.ts';
+import { BAISSE, couleurAtk, couleurPv, familleEmpereur, jetonBatiment, jetonEmpereur, jetonPion, nomCourt, type Cote } from './jetons.ts';
 import { actualiserBoutique, actualiserParties, compteActuel, demarrerComptes, sessionPerdue } from './compte.ts';
 import { brancherAmis } from './amis.ts';
 import type { BranchementAmis } from './amis.ts';
@@ -1655,7 +1655,7 @@ function rendreRangee(v: Vue, ind: Indications, j: IdJoueur, cote: 'haut' | 'bas
     if (b && r?.actifs.has(b.uid)) classes.push('a-un-actif');
     const jeton = b ? jetonBatiment({
       cote, familles: m ? famillesCadre({ famille: m.deck, coutFaveurs: m.coutFaveurs }) : ['universelles'], rarete: m?.rarete, niveau: b.niveau, pv: b.pv,
-      couleurPv: b.pv < b.pvMax ? PV_BLESSE : undefined, illustration: illustrationDe(b.modele),
+      couleurPv: b.pv < b.pvMax ? BAISSE : undefined, illustration: illustrationDe(b.modele),
     }) + etiquetteNom(nomModele(b.modele)) : '';
     const marque = b && r?.ameliorables.has(b.uid) ? `<i class="marque-amelioration" data-info="Amélioration possible : ${v.options.coutAmelioration[(b.niveau + 1) as 2 | 3]} PO. Maintenez le clic sur le bâtiment, puis relâchez sur « Améliorer ».">${ICONE_AMELIORER}</i>` : '';
     cellules.push(`<button class="${classes.join(' ')}" data-action="emplacement" data-joueur="${j}" data-colonne="${x}"${b ? ` data-uid="${b.uid}" data-apercu="${b.modele}"` : ''} aria-label="${b ? echapper(nomModele(b.modele)) : `Emplacement ${COLONNES[x]}`}">${jeton}${marque}</button>`);
@@ -1776,12 +1776,12 @@ function rendrePion(v: Vue, p: VuePion, ind: Indications): string {
     if (r.actifs.has(p.uid)) classes.push('a-un-actif');
   }
   if (deplacable(v, p)) classes.push('deplacable');
-  const atkBase = typeof m?.atk === 'number' ? m.atk : p.atk;
+  const base = statsBase(p);
   // Pion et son double (Leopold De Ponce) : comme pour les Empereurs, seul leur propriétaire sait lequel est le vrai
   // (la vue donne « inconnu » à l'adversaire et aux spectateurs).
   const fauxDouble = !!p.double && p.leurre === true;
   const vraiDouble = !!p.double && !p.leurre && p.proprietaire === session?.joueur;
-  const couleurs = { couleurAtk: p.atk > atkBase ? ATK_HAUSSE : p.atk < atkBase ? ATK_BAISSE : undefined, couleurPv: p.pv < p.pvMax ? PV_BLESSE : undefined };
+  const couleurs = { couleurAtk: couleurAtk(p.atk, base.atk), couleurPv: couleurPv(p.pv, p.pvMax, base.pv) };
   const jeton = p.empereur
     ? dessinEmpereur(v, p.proprietaire, { marque: p.empereur === 'vrai' ? 'vrai' : p.empereur === 'faux' ? 'leurre' : null, atk: p.atk, pv: p.pv, ...couleurs })
     : jetonPion({ cote: coteDe(p.proprietaire), familles: famillesPion(p), rarete: p.cache ? undefined : m?.rarete, atk: p.cache ? null : p.atk, pv: p.cache ? null : p.pv, cases: p.largeur, ...couleurs, illustration: p.cache ? undefined : illustrationDe(p.modele) });
@@ -4169,6 +4169,8 @@ function commencerGlisse(g: Glisse): void {
     if (copie) {
       for (const attribut of ['style', 'data-uid', 'data-action', 'aria-label']) copie.removeAttribute(attribut);
       copie.className = `pion${copie.classList.contains('large') ? ' large' : ''}`;
+      // Les effets 3D cachent le dessin de la page (la face est peinte dans la scène) : le double, hors de la scène, le montre.
+      copie.querySelector<SVGElement>('svg.jeton')?.style.removeProperty('opacity');
       f.append(copie);
     }
     f.className = 'fantome de-pion';

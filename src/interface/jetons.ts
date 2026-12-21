@@ -15,7 +15,7 @@
  */
 import type { Famille } from './carte.ts';
 import { installerDessins, svg } from './dessin.ts';
-import { artJeton, BORDEAUX, CREME_NUIT, definir, installerGabarit, ENCRE_NUIT, METAUX, metalDe, NOIR_FUMEE, OR_DA, PAPIER, ROSE_PV, SABLE, type Metal } from './gabarit-carte.ts';
+import { artJeton, BAISSE_CARTE, BORDEAUX, CREME_NUIT, definir, installerGabarit, ENCRE_NUIT, HAUSSE_CARTE, METAUX, metalDe, NOIR_FUMEE, OR_DA, PAPIER, ROSE_PV, type Metal } from './gabarit-carte.ts';
 
 /** Côté du plateau où se tient le joueur du jeton (et donc côté de sa tranche). */
 export type Cote = 'bas' | 'haut';
@@ -24,10 +24,18 @@ const LIBELLE = "font-family:'Barlow Semi Condensed',sans-serif;font-weight:600;
 const x2 = (v: number) => Number(v.toFixed(2));
 const echapper = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
-/** Couleurs des chiffres quand la valeur s'écarte de la carte : ATK accrue ou réduite, PV entamés (comme sur la carte). */
-export const ATK_HAUSSE = SABLE;
-export const ATK_BAISSE = '#b9ae9c';
-export const PV_BLESSE = SABLE;
+/**
+ * Couleurs des chiffres qui s'écartent de la carte (demande de Julian du 21/12/2026 : « un pion blessé doit avoir sa vie
+ * en rouge, un pion au-delà de son ATK ou PV doit l'avoir en vert ») : rouge pour des PV entamés ou une ATK réduite,
+ * vert pour une ATK ou des PV au-dessus de ceux de sa carte. Vifs, pour se lire sur l'encre et sur le bordeaux (le
+ * chiffre garde son trait noir).
+ */
+export const HAUSSE = HAUSSE_CARTE;
+export const BAISSE = BAISSE_CARTE;
+/** Couleur de l'ATK d'un pion (undefined : celle de la carte). */
+export const couleurAtk = (atk: number, base: number): string | undefined => (atk > base ? HAUSSE : atk < base ? BAISSE : undefined);
+/** Couleur des PV : rouge s'il est blessé (sous ses PV max), sinon vert au-dessus des PV de sa carte. */
+export const couleurPv = (pv: number, pvMax: number, base: number): string | undefined => (pv < pvMax ? BAISSE : pv > base ? HAUSSE : undefined);
 
 /** Nom court d'un jeton, coupé à sa première partie : « Mélène - Mère des Natures » devient « Mélène ». */
 export const nomCourt = (nom: string) => (nom.split(/ - |, /)[0] ?? nom).trim();
@@ -40,7 +48,9 @@ export const nomCourt = (nom: string) => (nom.split(/ - |, /)[0] ?? nom).trim();
 function pastille(cx: number, cy: number, r: number, n: string | number, couleur: string, genre: 'atk' | 'pv' = 'atk'): string {
   const t = String(n);
   const taille = x2(r * (t.length > 2 ? 0.98 : t.length > 1 ? 1.18 : 1.42));
-  const fond = genre === 'pv' ? BORDEAUX : ENCRE_NUIT, bord = genre === 'pv' ? ROSE_PV : OR_DA;
+  // Des PV rouges ou verts se lisent mal sur le bordeaux : leur pastille passe à l'encre, gardant son cercle rose.
+  const ecart = couleur === HAUSSE || couleur === BAISSE;
+  const fond = genre === 'pv' && !ecart ? BORDEAUX : ENCRE_NUIT, bord = genre === 'pv' ? ROSE_PV : OR_DA;
   return `<circle cx="${cx}" cy="${x2(cy + r * 0.2)}" r="${x2(r * 1.04)}" fill="${NOIR_FUMEE}" opacity=".6"/>`
     + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fond}" stroke="${bord}" stroke-width="${x2(r * 0.17)}"/>`
     + `<text class="${genre}" x="${cx}" y="${x2(cy + r * 0.04)}" text-anchor="middle" dominant-baseline="central" style="${LIBELLE}font-weight:700;font-size:${taille}px;fill:${couleur};paint-order:stroke;stroke:${NOIR_FUMEE};stroke-width:${x2(r * 0.12)}px">${echapper(t)}</text>`;

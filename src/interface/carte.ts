@@ -5,7 +5,7 @@
 // texte d'ambiance en italique au bas de la carte (demande de Julian du 12/12/2026).
 // Tout vient des données des cartes : aucun texte ni statistique de carte n'est écrit ici.
 
-import { JETONS, NOMS_DECKS } from '../moteur/cartes.ts';
+import { JETONS, MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
 import { effetSpecial, LEXIQUE_MOTS_CLES } from '../moteur/lexique.ts';
 import { REGLES_PAR_DEFAUT } from '../moteur/regles.ts';
 import { DECKS } from '../moteur/types.ts';
@@ -232,6 +232,8 @@ export interface Fiche {
   largeur: number;
   /** Écart avec la carte d'origine (pion du plateau) : +1 ou −1. */
   ecartAtk?: number;
+  /** -1 : PV entamés ; 1 : au-dessus des PV de la carte. */
+  ecartPv?: number;
   /**
    * Coût réel d'une carte de la main quand un effet le change (Sangsue Géante, Erik De Fontaine, Inflation, auras de
    * réduction…) : la valeur réelle est dans le sceau, l'ancienne barrée à côté (demande de Julian du 16/12/2026).
@@ -254,6 +256,15 @@ export function ficheModele(m: Modele, coutAmelioration = REGLES_PAR_DEFAUT.cout
   };
 }
 
+/**
+ * ATK et PV de la carte (ou du jeton) d'un pion, auxquels comparer ses valeurs du moment. Une carte à statistiques X,
+ * ou un pion sans modèle connu, se compare à ses valeurs du moment (ATK) et à ses PV max.
+ */
+export function statsBase(p: Pick<VuePion, 'modele' | 'atk' | 'pvMax'>): { atk: number; pv: number } {
+  const m: { atk: unknown; pv: unknown } | undefined = MODELES.get(p.modele) ?? JETONS.get(p.modele);
+  return { atk: typeof m?.atk === 'number' ? m.atk : p.atk, pv: typeof m?.pv === 'number' ? m.pv : p.pvMax };
+}
+
 /** Fiche d'un pion du plateau : valeurs actuelles, effet de sa carte s'il en a une. `familleJeton`, `ambianceJeton` : deck et texte d'ambiance d'un jeton. */
 export function fichePion(p: VuePion, m: Modele | undefined, nomJeton?: string, familleJeton?: Famille, ambianceJeton?: string, effetJeton?: string): Fiche {
   // Pion caché par le Ciel cendré (15/12/2026) : l'adversaire n'en sait rien de plus que sa place.
@@ -264,7 +275,7 @@ export function fichePion(p: VuePion, m: Modele | undefined, nomJeton?: string, 
     };
   }
   const base = m ? ficheModele(m) : null;
-  const atkBase = typeof m?.atk === 'number' ? m.atk : p.atk;
+  const stats = statsBase(p);
   const rappelEmpereur = 'Si votre vrai Empereur est éliminé, vous perdez la partie.';
   let effet = p.empereur && (!base || /^Aucun effet/.test(base.effet)) ? rappelEmpereur : base?.effet ?? effetJeton ?? '';
   // Mots-clés gagnés en jeu, absents du texte de la carte.
@@ -274,7 +285,7 @@ export function fichePion(p: VuePion, m: Modele | undefined, nomJeton?: string, 
     id: p.modele, nom: p.nom || nomJeton || 'Pion', famille: p.empereur ? 'neutre' : base?.famille ?? familleJeton ?? 'universelles', rarete: base?.rarete ?? (p.empereur ? 'Empereur' : 'Jeton'),
     categorie: p.empereur ? 'Empereur' : base ? 'Pion' : 'Jeton', coutDollars: base?.coutDollars ?? 0, coutFaveurs: base?.coutFaveurs ?? {},
     atk: p.atk, pv: p.pv, pvMax: p.pvMax, deplacement: p.deplacement, portee: p.portee, types: p.types, motsCles: p.motsCles,
-    effet, ambiance: base?.ambiance ?? ambianceJeton, largeur: p.largeur, ecartAtk: Math.sign(p.atk - atkBase),
+    effet, ambiance: base?.ambiance ?? ambianceJeton, largeur: p.largeur, ecartAtk: Math.sign(p.atk - stats.atk), ecartPv: p.pv < p.pvMax ? -1 : Math.sign(p.pv - stats.pv),
   };
 }
 

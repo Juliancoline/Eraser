@@ -5,9 +5,10 @@
 // carré au-dessus de son corps ; le dessin de la page devient invisible (il reste là pour les clics, le survol et le
 // glisser-déposer). La face suit ainsi le corps quand un effet le lève, l'incline ou l'estompe.
 //
-// Le dessin du jeton prend ses dégradés et ses découpes dans les définitions communes de la page, et ses chiffres dans
-// la police Barlow Semi Condensed : une image SVG ne voit ni les unes ni l'autre. On les recopie dedans (seulement les
-// définitions qu'il cite), avec les illustrations et la police en données.
+// Le dessin du jeton prend ses dégradés et ses découpes dans les définitions communes de la page : une image SVG ne
+// les voit pas. On les recopie dedans (seulement celles qu'il cite), avec les illustrations en données. Ses chiffres,
+// eux, sont retirés de l'image et écrits ensuite sur la toile, avec la police de la page : une police en données dans
+// une image SVG n'est pas toujours prête quand l'image est rendue, et les chiffres manquaient alors (Empereurs, 21/12/2026).
 //
 // Le liseré du joueur (demande de Julian du 21/12/2026 : « une bordure sur chaque joueur. Le joueur aura toujours le
 // blanc. L'adversaire : le noir ») est tracé autour de la face, dans la texture.
@@ -34,30 +35,10 @@ function enDonnees(url: string): Promise<string> {
   return p;
 }
 
-/** La police des chiffres, en @font-face avec ses fichiers en données (lue une fois dans les feuilles de la page). */
-let polices: Promise<string> | null = null;
-function lirePolices(): Promise<string> {
-  polices ??= (async () => {
-    const regles: string[] = [];
-    for (const feuille of [...document.styleSheets]) {
-      let liste: CSSRuleList;
-      try { liste = feuille.cssRules; } catch { continue; }
-      for (const r of [...liste]) {
-        if (!(r instanceof CSSFontFaceRule) || !/Barlow Semi Condensed/.test(r.style.getPropertyValue('font-family'))) continue;
-        const src = r.style.getPropertyValue('src');
-        const url = /url\(["']?([^"')]+)["']?\)/.exec(src)?.[1];
-        if (!url) continue;
-        const absolue = new URL(url, feuille.href ?? location.href).href;
-        try {
-          const d = await enDonnees(absolue);
-          regles.push(`@font-face{font-family:'Barlow Semi Condensed';font-weight:${r.style.getPropertyValue('font-weight') || '400'};font-style:normal;src:url(${d}) format('woff2');}`);
-        } catch { /* sans la police, les chiffres prennent celle par défaut */ }
-      }
-    }
-    return regles.join('');
-  })();
-  return polices;
-}
+/** Un chiffre du dessin (ATK, PV), dessiné sur la toile avec la police de la page. */
+interface Chiffre { x: number; y: number; texte: string; taille: number; fond: string; trait: string; epaisseur: number; ancre: string }
+const POLICE = "'Barlow Semi Condensed'";
+let policePrete: Promise<unknown> | null = null;
 
 const REFS = /url\(#([^)"'\s]+)\)|href="#([^"]+)"/g;
 /** Les définitions de la page que cite un dessin, et celles qu'elles citent à leur tour. */
@@ -130,12 +111,23 @@ async function dessiner(svg: SVGSVGElement, camp: 'bas' | 'haut'): Promise<Face 
   const m = MARGE * vb.width, l = vb.width + 2 * m, h = vb.height + 2 * m;
   const copie = svg.cloneNode(true) as SVGSVGElement;
   for (const t of copie.querySelectorAll('.tranche')) t.remove();
+  const chiffres: Chiffre[] = [];
+  for (const t of copie.querySelectorAll<SVGTextElement>('text')) {
+    const st = t.style;
+    chiffres.push({
+      x: parseFloat(t.getAttribute('x') ?? '0'), y: parseFloat(t.getAttribute('y') ?? '0'), texte: t.textContent ?? '',
+      taille: parseFloat(st.fontSize) || 10, fond: st.fill || '#fff', trait: st.stroke || 'none', epaisseur: parseFloat(st.strokeWidth) || 0,
+      ancre: t.getAttribute('text-anchor') ?? 'start',
+    });
+    t.remove();
+  }
   let interieur = '';
   for (const n of [...copie.childNodes]) interieur += serialiser.serializeToString(n);
   const defs = definitions(interieur);
-  const [police, corps] = await Promise.all([lirePolices(), imagesEnDonnees(defs + '\u0000' + interieur)]);
+  policePrete ??= document.fonts.load(`700 20px ${POLICE}`).catch(() => null);
+  const [, corps] = await Promise.all([policePrete, imagesEnDonnees(defs + '\u0000' + interieur)]);
   const [defsD, interieurD] = corps.split('\u0000') as [string, string];
-  const texte = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="${XLINK}" viewBox="${vb.x - m} ${vb.y - m} ${l} ${h}" width="${Math.round(l * PX)}" height="${Math.round(h * PX)}"><style>${police}</style><defs>${defsD}</defs>${interieurD}</svg>`;
+  const texte = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="${XLINK}" viewBox="${vb.x - m} ${vb.y - m} ${l} ${h}" width="${Math.round(l * PX)}" height="${Math.round(h * PX)}"><defs>${defsD}</defs>${interieurD}</svg>`;
   const url = URL.createObjectURL(new Blob([texte], { type: 'image/svg+xml' }));
   try {
     const img = new Image();
@@ -150,6 +142,17 @@ async function dessiner(svg: SVGSVGElement, camp: 'bas' | 'haut'): Promise<Face 
     g.drawImage(img, 0, 0, toile.width, toile.height);
     g.filter = 'none';
     g.drawImage(img, 0, 0, toile.width, toile.height);
+    // Les chiffres, comme le dessin les écrit : centrés, trait noir sous la couleur.
+    g.textBaseline = 'middle';
+    g.lineJoin = 'round';
+    for (const c of chiffres) {
+      const x = (c.x - vb.x + m) * PX, y = (c.y - vb.y + m) * PX;
+      g.font = `700 ${c.taille * PX}px ${POLICE}, sans-serif`;
+      g.textAlign = c.ancre === 'middle' ? 'center' : c.ancre === 'end' ? 'right' : 'left';
+      if (c.trait !== 'none' && c.epaisseur > 0) { g.strokeStyle = c.trait; g.lineWidth = c.epaisseur * PX; g.strokeText(c.texte, x, y); }
+      g.fillStyle = c.fond;
+      g.fillText(c.texte, x, y);
+    }
     const t = new THREE.CanvasTexture(toile);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
@@ -165,7 +168,8 @@ async function dessiner(svg: SVGSVGElement, camp: 'bas' | 'haut'): Promise<Face 
 export function faceDe(el: HTMLElement, camp: 'bas' | 'haut'): Face | null {
   const svg = el.querySelector<SVGSVGElement>('svg.jeton');
   if (!svg) return null;
-  const cle = camp + svg.outerHTML;
+  // Sans l'attribut style du dessin, que les effets 3D changent (sinon chaque jeton aurait deux faces identiques).
+  const cle = `${camp}${svg.getAttribute('viewBox')}${svg.innerHTML}`;
   const prete = pretes.get(cle);
   if (prete) return prete;
   if (!faces.has(cle)) {

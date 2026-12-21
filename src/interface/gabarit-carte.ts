@@ -28,6 +28,9 @@ export const OR_DA = '#D3A96A';
 export const SABLE = '#F6D49B';
 export const ROSE_PV = '#E89186';
 export const LAITON = '#9A7A3E';
+/** Chiffres de l'ATK et des PV qui s'écartent de la carte : vert au-dessus, rouge en dessous (repris par jetons.ts). */
+export const HAUSSE_CARTE = '#8FDB6E';
+export const BAISSE_CARTE = '#FF5E52';
 
 /** Couleur pleine d'une divinité : sphères des coûts, cases de déplacement, niveau actuel d'un bâtiment. */
 export const COULEUR_DIVINITE: Record<Famille, string> = {
@@ -386,6 +389,7 @@ export interface DonneesGabarit {
   pv: number | string | null;
   pvMax?: number;
   ecartAtk?: number;
+  ecartPv?: number;
   deplacement?: Mouvement;
   portee?: Mouvement;
   ambiance: boolean;
@@ -477,12 +481,14 @@ export function dessinGabarit(d: DonneesGabarit, fullArt = false, amelioration?:
   let s = partage(`${prefixe}-fond-${familles.join('-')}-${teinte}-${gabarit}-${d.ambiance ? 'a' : ''}-${metal}${d.illustration ? `-${empreinte(d.illustration)}` : ''}`.replace(/[^\w-]/g, '_'), () => fond(familles, gabarit, d.ambiance, fullArt, metal, teinte, d.illustration));
   s += couts(d) + banniereRarete(d.rarete);
   const blesse = d.pvMax !== undefined && typeof d.pv === 'number' && d.pv < d.pvMax;
-  const vie = d.pv === null ? '' : `<g data-info="Points de vie${d.pvMax !== undefined ? ` (maximum ${d.pvMax})` : ''} : à 0, ${d.categorie === 'Bâtiment' ? 'le bâtiment est détruit' : 'le pion est éliminé'}.">${chiffre(29, 428, String(d.pv), blesse ? SABLE : ROSE_PV)}</g>`;
+  // Comme sur les jetons du plateau : rouge pour des PV entamés ou une ATK réduite, vert au-dessus de la carte.
+  const couleurVie = blesse || (d.ecartPv ?? 0) < 0 ? BAISSE_CARTE : (d.ecartPv ?? 0) > 0 ? HAUSSE_CARTE : ROSE_PV;
+  const vie = d.pv === null ? '' : `<g data-info="Points de vie${d.pvMax !== undefined ? ` (maximum ${d.pvMax})` : ''} : à 0, ${d.categorie === 'Bâtiment' ? 'le bâtiment est détruit' : 'le pion est éliminé'}.">${chiffre(29, 428, String(d.pv), couleurVie)}</g>`;
   if (gabarit === 'grilles') {
     const dep = motif(d.deplacement!), por = motif(d.portee!), y = haut + GRILLES_DY;
     s += `<g data-info="Déplacement : ${notation(d.deplacement!)} (H V = horizontal et vertical, D = diagonale, L = saut du cavalier).">${partageParContenu(`${prefixe}-gd`, grilleCarte(GRILLES_X[0], y, CASE_GRILLE, dep, 'dep', fullArt ? CAMAIEUX[familles[0]!].lumiere : couleur, p))}${chiffre(GRILLES_X[0] + ecartChiffre(dep), y + 41, dep.nombre, p.encre, 26, 'start')}</g>`;
     s += `<g data-info="Portée : ${notation(d.portee!)} (${d.portee!.saut ? 'saut du cavalier, par-dessus les pions' : "la ligne de tir s'arrête au premier pion"}).">${partageParContenu(`${prefixe}-gp`, grilleCarte(GRILLES_X[1], y, CASE_GRILLE, por, 'por', couleur, p))}${chiffre(GRILLES_X[1] + ecartChiffre(por), y + 41, por.nombre, p.portee, 26, 'start')}</g>`;
-    const couleurAtk = d.ecartAtk ? (d.ecartAtk > 0 ? SABLE : '#b9ae9c') : CREME_NUIT;
+    const couleurAtk = d.ecartAtk ? (d.ecartAtk > 0 ? HAUSSE_CARTE : BAISSE_CARTE) : CREME_NUIT;
     s += `<g data-info="Attaque : dégâts infligés par chaque attaque.">${chiffre(29, 374, String(d.atk), couleurAtk)}</g>${vie}`;
   } else if (gabarit === 'plein') {
     if (d.coutAmelioration) s += niveaux(d, haut, couleur, p, metal, fullArt, amelioration);

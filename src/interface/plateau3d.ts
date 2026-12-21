@@ -493,7 +493,8 @@ scene.add(ancres);
  * matières. `ancre` est à sa place, à l'échelle de sa largeur (1 = la largeur du jeton) ; `haut` est son épaisseur et
  * `pas` le pas d'une case, dans cette unité.
  */
-export interface Jeton3d { el: HTMLElement; forme: Forme; camp: 'bas' | 'haut'; corps: THREE.Mesh; ancre: THREE.Group; haut: number; pas: number; unite: number }
+/** `opacite` : celle que la page donne au jeton (0,3 pour un pion pris en main, estompé tant que son double est en l'air). */
+export interface Jeton3d { el: HTMLElement; forme: Forme; camp: 'bas' | 'haut'; corps: THREE.Mesh; ancre: THREE.Group; haut: number; pas: number; unite: number; opacite: number }
 export type Extension3d = (s: number, dt: number, jetons: Jeton3d[]) => void;
 let extension: Extension3d | null = null;
 /**
@@ -539,7 +540,7 @@ function relever(table: HTMLElement): Releve[] {
 }
 
 /** Le déplacement et l'échelle que la page donne en ce moment à un jeton (glissement, survol, apparition). */
-function mouvement(el: HTMLElement): { dx: number; dy: number; k: number; visible: boolean } {
+function mouvement(el: HTMLElement): { dx: number; dy: number; k: number; opacite: number } {
   const st = getComputedStyle(el);
   let dx = 0, dy = 0, k = 1;
   if (st.translate && st.translate !== 'none') {
@@ -551,7 +552,17 @@ function mouvement(el: HTMLElement): { dx: number; dy: number; k: number; visibl
     dx += m.e; dy += m.f; k *= Math.hypot(m.a, m.b);
   }
   if (st.scale && st.scale !== 'none') k *= parseFloat(st.scale) || 1;
-  return { dx, dy, k, visible: parseFloat(st.opacity) > 0.35 && st.visibility !== 'hidden' };
+  return { dx, dy, k, opacite: st.visibility === 'hidden' ? 0 : parseFloat(st.opacity) };
+}
+
+/** Opacité de chaque jeton relevé (pour l'extension). */
+const opacites: number[] = [];
+/**
+ * Un jeton estompé (pion pris en main) est caché : ses matières sont communes à tous les jetons. Une extension, qui
+ * habille chaque corps de ses propres matières, le montre estompé (sans quoi le pion pris disparaissait du plateau).
+ */
+function visibleA(o: number): boolean {
+  return o > (extension ? 0.02 : 0.35);
 }
 
 /** Les corps 3D suivent les jetons de la page ; rend une empreinte de leurs places, pour savoir si rien n'a bougé. */
@@ -567,7 +578,8 @@ function suivre(releves: Releve[], Lt: number, L: number, P: number): string {
     m.geometry = g;
     (m.material as THREE.Material[])[1] = TRANCHES[r.camp];
     const mv = mouvement(r.el);
-    m.visible = mv.visible;
+    opacites[i] = mv.opacite;
+    m.visible = visibleA(mv.opacite);
     const cx = r.x + r.l / 2 + mv.dx, cy = r.y + r.h / 2 + mv.dy;
     m.position.set(cx * k - L / 2, 0, cy * k - P / 2);
     const e = ((r.l * k) / g.userData.l) * mv.k;
@@ -578,7 +590,7 @@ function suivre(releves: Releve[], Lt: number, L: number, P: number): string {
     a.position.copy(m.position);
     a.scale.setScalar(Math.max(1e-6, e * g.userData.l));
     a.visible = m.visible;
-    empreinte += `${r.forme}${r.camp}${mv.visible ? 1 : 0}:${Math.round(cx)},${Math.round(cy)},${e.toFixed(3)};`;
+    empreinte += `${r.forme}${r.camp}${mv.opacite.toFixed(2)}:${Math.round(cx)},${Math.round(cy)},${e.toFixed(3)};`;
   });
   return empreinte;
 }
@@ -764,7 +776,7 @@ function image(t: number, seule = false): void {
   if (extension) {
     extension(t / 1000, dt, releves.map((r, i) => {
       const m = corps.children[i] as THREE.Mesh, a = ancres.children[i] as THREE.Group, u = a.scale.x;
-      return { el: r.el, forme: r.forme, camp: r.camp, corps: m, ancre: a, haut: hautJeton / u, pas: 1 / u, unite: u };
+      return { el: r.el, forme: r.forme, camp: r.camp, corps: m, ancre: a, haut: hautJeton / u, pas: 1 / u, unite: u, opacite: opacites[i] ?? 1 };
     }));
     sale = true;
     // Les ombres suivent les jetons que l'extension lève ou déplace, 15 fois par seconde au plus (les recalculer à
