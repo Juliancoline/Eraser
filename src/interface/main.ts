@@ -558,7 +558,11 @@ function saisirMorts(evenements: Evenement[]): Mort[] {
     if (ev.type !== 'elimination') continue;
     const el = app.querySelector<HTMLElement>(`.pion[data-uid="${ev.victime}"], .emplacement[data-uid="${ev.victime}"]`);
     if (!el) continue;
-    morts.push({ html: el.innerHTML, rect: el.getBoundingClientRect(), batiment: el.classList.contains('emplacement') });
+    // Avec les effets 3D, le dessin du jeton est invisible dans la page (sa face est dans la scène) : la copie qui se
+    // brise le montre.
+    const copie = el.cloneNode(true) as HTMLElement;
+    copie.querySelector<SVGElement>('svg.jeton')?.style.removeProperty('opacity');
+    morts.push({ html: copie.innerHTML, rect: el.getBoundingClientRect(), batiment: el.classList.contains('emplacement') });
   }
   return morts;
 }
@@ -1129,6 +1133,7 @@ function plateau3d(): void {
   }
   if (!voulu || !module3d || !module3d.disponible(rangees(), plateau3d)) {
     racine.classList.remove('plateau-3d');
+    effets3d();
     module3d?.detacher();
     table?.removeAttribute('style');
     table?.removeAttribute('data-garde-style');
@@ -1138,8 +1143,27 @@ function plateau3d(): void {
   racine.classList.add('plateau-3d');
   partie!.classList.remove('plateau-agrandi');
   module3d.brancher(partie!, cadre!, table!);
+  effets3d();
 }
-window.addEventListener('eraser:reglage', (e) => { if ((e as CustomEvent).detail === 'plateau3d') plateau3d(); });
+window.addEventListener('eraser:reglage', (e) => {
+  const cle = (e as CustomEvent).detail;
+  if (cle === 'plateau3d' || cle === 'effets3d' || cle === 'vitesseAnimations') plateau3d();
+});
+
+/**
+ * Effets 3D (effets-partie.ts, 21/12/2026) : les mots-clés autour des pions et les gestes des attaques, sur le plateau
+ * 3D seulement, chargés avec lui si l'option « Effets 3D » est allumée.
+ */
+let moduleEffets: typeof import('./effets-partie.ts') | null = null;
+let chargementEffets = false;
+function effets3d(): void {
+  const voulu = reglages().effets3d && !!module3d && document.documentElement.classList.contains('plateau-3d');
+  if (voulu && !moduleEffets && !chargementEffets) {
+    chargementEffets = true;
+    import('./effets-partie.ts').then((m) => { moduleEffets = m; effets3d(); }, () => { chargementEffets = false; });
+  }
+  if (moduleEffets && module3d) moduleEffets.activer(module3d, voulu, reglages().vitesseAnimations === 0);
+}
 
 /** Coordonnées d'affichage : chaque joueur voit son camp en bas. */
 function versEcran(x: number, y: number): { ligne: number; colonne: number } {

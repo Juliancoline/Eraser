@@ -496,10 +496,16 @@ scene.add(ancres);
 export interface Jeton3d { el: HTMLElement; forme: Forme; camp: 'bas' | 'haut'; corps: THREE.Mesh; ancre: THREE.Group; haut: number; pas: number; unite: number }
 export type Extension3d = (s: number, dt: number, jetons: Jeton3d[]) => void;
 let extension: Extension3d | null = null;
-/** Branche (ou retire) une extension ; tant qu'elle est là, la scène est redessinée à chaque image. Rend la scène. */
+/**
+ * Branche (ou retire) une extension ; tant qu'elle est là, la scène est redessinée à chaque image. Rend la scène.
+ * Les corps des jetons et leurs ancres sont refaits : une extension change leurs matières et leur ajoute des objets
+ * (la face peinte des effets 3D), qui ne doivent pas rester quand elle s'en va.
+ */
 export function etendre(f: Extension3d | null): THREE.Scene {
+  if (f !== extension) { corps.clear(); ancres.clear(); }
   extension = f;
   sale = true;
+  ombresAJour = false;
   return scene;
 }
 
@@ -711,7 +717,7 @@ function mesurer(): void {
 
 let avant = 0;
 /** La toile doit être redessinée ; les ombres sont-elles à jour ; dernier vacillement ; empreinte des jetons. */
-let sale = true, ombresAJour = false, dernierVacillement = 0, empreinteCorps = '';
+let sale = true, ombresAJour = false, dernierVacillement = 0, empreinteCorps = '', derniereOmbre = 0;
 /**
  * Une image : vacillement des feux (30 fois par seconde au plus), vue qui rejoint la vue voulue, table HTML posée,
  * corps des jetons ; la toile n'est redessinée que si l'un d'eux a changé.
@@ -761,7 +767,9 @@ function image(t: number, seule = false): void {
       return { el: r.el, forme: r.forme, camp: r.camp, corps: m, ancre: a, haut: hautJeton / u, pas: 1 / u, unite: u };
     }));
     sale = true;
-    ombresAJour = false;
+    // Les ombres suivent les jetons que l'extension lève ou déplace, 15 fois par seconde au plus (les recalculer à
+    // chaque image coûte cher).
+    if (t - derniereOmbre > 66) { ombresAJour = false; derniereOmbre = t; }
   }
   if (!sale) return;
   if (!ombresAJour) { rendu.shadowMap.needsUpdate = true; ombresAJour = true; }

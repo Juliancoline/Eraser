@@ -41,16 +41,29 @@ export interface OutilsAnimation {
 }
 
 /**
- * Essais de la maquette (outils/maquette/attaques.ts, 20/12/2026) : un autre geste pour l'attaque d'un pion. `duree`
- * rend le temps jusqu'au coup (ms, avant ralenti), ou null pour garder le geste du jeu ; `jouer` le lance, avec le
- * facteur de durée. Le jeu ne le remplit pas.
+ * Gestes des attaques en 3D (attaques3d.ts, branchés par effets-partie.ts quand l'option « Effets 3D » est allumée) :
+ * un autre geste pour l'attaque d'un pion. `duree` rend le temps jusqu'au coup (ms, avant ralenti), ou null pour garder
+ * l'élan du jeu ; `jouer` le lance, avec le facteur de durée. Vide en 2D ou l'option coupée.
  */
 export const gesteAttaque: {
   duree?: (de: HTMLElement, cible: CibleGeste) => number | null;
   jouer?: (de: HTMLElement, cible: CibleGeste, lent: number) => void;
 } = {};
-/** La cible d'un geste : son élément s'il est encore sur la page, et son centre dans la table avant le coup. */
-export interface CibleGeste { el: HTMLElement | null; centre: { x: number; y: number } | null }
+/**
+ * La cible d'un geste : son élément s'il est encore sur la page, son centre dans la table avant le coup, et les dégâts
+ * que le moteur annonce pour ce coup (le palier du geste en dépend ; null si l'attaque n'en annonce pas).
+ */
+export interface CibleGeste { el: HTMLElement | null; centre: { x: number; y: number } | null; degats: number | null }
+
+/** Les dégâts infligés par une attaque : le premier événement « degats » de son coup (0 s'il est annulé, Bouclier…). */
+export function degatsDuCoup(evenements: Evenement[], i: number, de: string): number | null {
+  for (let k = i + 1; k < evenements.length; k++) {
+    const e = evenements[k]!;
+    if (e.type === 'attaque') break;
+    if (e.type === 'degats' && e.raison === 'attaque' && e.source === de) return e.annule ? 0 : e.montant;
+  }
+  return null;
+}
 
 /** Facteur de durée des animations en cours : 1 pour ses propres actions, plus lent pour celles de l'adversaire. */
 let lent = 1;
@@ -229,7 +242,7 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
     t += d(150);
   };
 
-  for (const ev of evenements) {
+  for (const [i, ev] of evenements.entries()) {
     switch (ev.type) {
       case 'debut_tour': {
         const texte = outils.banniere(ev.joueur, ev.tour);
@@ -301,11 +314,12 @@ export function animerChangements(app: HTMLElement, avant: Instantane | null, vu
       case 'attaque': {
         const de = ev.pion;
         const cible = 'pion' in ev.cible ? ev.cible.pion : ev.cible.batiment;
-        // Un geste à l'essai (maquette) remplace celui du jeu, s'il en propose un : les dégâts tombent à son coup.
-        // La cible éliminée par le coup n'est plus sur la page : on lui donne sa place d'avant.
+        // Un geste en 3D remplace l'élan du jeu, s'il en propose un : les dégâts tombent à son coup. La cible éliminée
+        // par le coup n'est plus sur la page : on lui donne sa place d'avant.
         const elDe = elementDe(app, de), loc = avant?.locaux?.get(cible);
         const centre = loc ? { x: loc.x + (loc.l ?? 0) / 2, y: loc.y + (loc.h ?? 0) / 2 } : null;
-        const visee = (): CibleGeste => ({ el: elementDe(app, cible), centre });
+        const degats = degatsDuCoup(evenements, i, de);
+        const visee = (): CibleGeste => ({ el: elementDe(app, cible), centre, degats });
         const essai = elDe && gesteAttaque.duree ? gesteAttaque.duree(elDe, visee()) : null;
         if (essai !== null) {
           const l = lent;

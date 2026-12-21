@@ -1,7 +1,8 @@
-// Effets des mots-clés en 3D, à l'essai dans la maquette (21/12/2026). Demande de Julian, après deux séries d'effets
-// dessinés en CSS autour des jetons : « Pourquoi tu n'arrives pas à me refaire comme la toute première maquette 3D
-// pour les animations ? Supprime toutes les animations (même celles des attaques) et recommence d'abord avec les
-// animations 3D des mots-clés. »
+// Effets des mots-clés en 3D (21/12/2026). Demande de Julian, après deux séries d'effets dessinés en CSS autour des
+// jetons : « Pourquoi tu n'arrives pas à me refaire comme la toute première maquette 3D pour les animations ?
+// Supprime toutes les animations (même celles des attaques) et recommence d'abord avec les animations 3D des
+// mots-clés. » Essayés dans la maquette, puis mis dans le jeu le même jour (« tentons une intégration dans le jeu sur la
+// base de ces modèles », effets-partie.ts) : chaque pion montre les mots-clés que le moteur lui donne (data-mots-cles).
 //
 // Ce sont donc les effets de la toute première maquette (la page three.js du 15-16/12/2026), repris tels quels, dans la
 // scène du plateau 3D du jeu (plateau3d.ts, point d'extension `etendre`) : de vrais objets 3D posés autour de chaque
@@ -28,9 +29,9 @@
 // Toutes les unités sont celles du jeton : 1 = sa largeur (rayon d'un pion 0,48), `haut` son épaisseur, `pas` une case.
 
 import * as THREE from 'three';
-import type { Forme, Jeton3d } from '../../src/interface/plateau3d.ts';
-import type { MotCle } from '../../src/moteur/types.ts';
-import { faceDe, type Face } from './faces3d.ts';
+import type { Forme, Jeton3d } from './plateau3d.ts';
+import type { MotCle } from '../moteur/types.ts';
+import { faceDe, menageFaces, toucher, type Face } from './faces3d.ts';
 import { texLueur, texTrait, texFumee, texEntaille, texAnneau, texSpirale, texCarre, texCoins, texOeil, texEmbleme, additif, voile, aPlat, lumiere, VERTEX_DOME, FRAGMENT_DOME } from './textures3d.ts';
 
 type Genre = 'pion' | 'empereur' | 'batiment';
@@ -416,11 +417,15 @@ function placeDe(el: HTMLElement): [number, number, number] {
 
 interface Etat { cle: string; fx: THREE.Group; effets: Maj[]; force: number; d: Decor }
 const etats = new WeakMap<HTMLElement, Etat>();
-/** Les mots-clés montrés pour chaque pion (la maquette les choisit : réels, ajoutés ou retirés à l'essai). */
-let motsPour: (el: HTMLElement) => readonly MotCle[] = () => [];
+/** Les mots-clés que le moteur donne à un pion (écrits par le rendu dans data-mots-cles). */
+export const motsDuPion = (el: HTMLElement): MotCle[] => (el.dataset.motsCles ? (el.dataset.motsCles.split(',') as MotCle[]) : []);
+/** Les mots-clés montrés pour chaque pion : ceux du moteur (la maquette en ajoute ou en retire à l'essai). */
+let motsPour: (el: HTMLElement) => readonly MotCle[] = motsDuPion;
 let vitesse = 1;
 let temps = 0;
-const calme = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Effets figés dans une pose (le système demande moins d'animations, ou l'option « Animations » les coupe). */
+let calme = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+export function figer(oui: boolean): void { calme = oui; }
 const ORDRE: MotCle[] = ['Rapide', 'Riposte', 'Bouclier', 'Camouflage', 'Vol', 'Explosif', 'Double attaque', 'Voyance', 'Rayon X', 'Ancré', 'Blindé', 'Magnétique', 'Hâte', 'Enragé', 'Conquérant'];
 
 export function choisirMots(f: (el: HTMLElement) => readonly MotCle[]): void { motsPour = f; }
@@ -458,8 +463,8 @@ function habiller(j: Jeton3d): Habit {
   const cle = j.camp;
   if (h.cle !== cle) {
     h.tranche.copy(mats[1]!);
-    // Les jetons de la maquette sont deux fois plus épais : la tranche ivoire du joueur du bas, mate et un peu plus
-    // sourde que celle du jeu, ne fait plus sous chaque pion une grande bande pâle qui délave le jeton.
+    // La tranche ivoire du joueur du bas, mate et un peu plus sourde que sans les effets : sous la face peinte (non
+    // éclairée), elle faisait une bande pâle qui délavait le jeton (surtout avec les jetons épais de la maquette).
     if (cle === 'bas') { h.tranche.color.multiplyScalar(0.72); h.tranche.roughness = 0.85; }
     h.cle = cle;
   }
@@ -477,6 +482,7 @@ export function image(sReel: number, dt: number, jetons: Jeton3d[]): void {
     const face = faceDe(j.el, j.camp) ?? h.derniere;
     const svg = j.el.querySelector<SVGElement>('svg.jeton');
     if (face) {
+      toucher(face);
       if (h.derniere !== face) {
         // Ni éclairée ni passée par le rendu des couleurs de la scène : éclairée par la lumière chaude de la place et
         // ternie par ce rendu (ACES, exposition 1,3), l'illustration sortait pâle et voilée. La face garde donc les
@@ -530,5 +536,10 @@ export function image(sReel: number, dt: number, jetons: Jeton3d[]): void {
   }
   // Effets des jetons qui ne sont plus là.
   for (const j of jetons) for (const g of [...j.ancre.children]) if (!vus.has(g as THREE.Group)) g.removeFromParent();
-  void sReel;
+  menageFaces(sReel);
+}
+
+/** Les effets sont retirés (option coupée) : le dessin des jetons de la page reprend sa place. */
+export function rendreDessins(): void {
+  for (const svg of document.querySelectorAll<SVGElement>('.table svg.jeton')) svg.style.removeProperty('opacity');
 }

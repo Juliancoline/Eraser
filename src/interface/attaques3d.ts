@@ -1,12 +1,14 @@
-// Attaques en 3D, à l'essai dans la maquette (21/12/2026). Demande de Julian, après les mots-clés en 3D : « Passer aux
-// attaques 3D ». Il avait demandé de tout reprendre « comme la toute première maquette 3D » : ce sont donc les combats
-// par archétype de cette maquette (la page three.js du 15-16/12/2026, « Combats par archétype »), repris dans la scène
-// du plateau 3D du jeu (plateau3d.ts, point d'extension `etendre`).
+// Attaques en 3D (21/12/2026). Demande de Julian, après les mots-clés en 3D : « Passer aux attaques 3D ». Il avait
+// demandé de tout reprendre « comme la toute première maquette 3D » : ce sont donc les combats par archétype de cette
+// maquette (la page three.js du 15-16/12/2026, « Combats par archétype »), repris dans la scène du plateau 3D du jeu
+// (plateau3d.ts, point d'extension `etendre`), essayés dans la maquette puis mis dans le jeu le même jour (« tentons
+// une intégration dans le jeu sur la base de ces modèles », effets-partie.ts).
 //
-// Un geste par façon de se battre, et la rareté de la carte ajoute des couches, au métal de la charte : fer pour une
-// commune, cuivre pour une rare (traînées, poussière, lueur), or pour une épique (l'élan : la lumière converge vers le
-// pion, puis le temps ralentit à l'impact, le plateau se fend). Les douze gestes de la première maquette servent les
-// quinze archétypes du jeu :
+// Un geste par façon de se battre, et la force du coup ajoute des couches, au métal de la charte : fer de 1 à 3 dégâts
+// infligés, cuivre de 4 à 6 (traînées, poussière, lueur), or à 7 et plus (l'élan : la lumière converge vers le pion,
+// puis le temps ralentit à l'impact, le plateau se fend). Demande de Julian du 21/12/2026 : « au lieu de faire la
+// gradation par rareté, on va la faire par 3 [dégâts] infligés » ; la rareté de la carte ne compte plus. Les douze
+// gestes de la première maquette servent les quinze archétypes du jeu :
 //
 // - Guerrier : le coup de taille, de haut en bas (il recule, se dresse et abat son arme) ;
 // - Chevalier : la charge en ligne droite ;
@@ -23,26 +25,32 @@
 //   Canon, plus haut pour un Engin de siège) ;
 // - un Empereur frappe comme un Guerrier.
 //
-// Deux usages : les attaques de la partie d'essai (crochet `gesteAttaque` d'animations.ts : le geste du pion qui
-// attaque, le jeu écrit les dégâts au moment du coup), et le panneau de la maquette, qui fait jouer un geste choisi au
-// pion choisi contre le pion adverse le plus proche, sans rien changer à la partie.
+// Deux usages : les attaques des parties (crochet `gesteAttaque` d'animations.ts : le geste du pion qui attaque, au
+// palier des dégâts que le moteur annonce pour ce coup ; le jeu écrit les dégâts au moment du coup), et le panneau de la
+// maquette, qui fait jouer un geste choisi au pion choisi contre le pion adverse le plus proche, sans rien changer à la
+// partie.
 //
 // Unités : celles de la scène, 1 = une case ; le dessus de la table est à y = 0.
 
 import * as THREE from 'three';
-import type { Jeton3d } from '../../src/interface/plateau3d.ts';
-import { archetypeDe } from '../../src/moteur/archetypes.ts';
-import { JETONS, MODELES } from '../../src/moteur/cartes.ts';
+import type { Jeton3d } from './plateau3d.ts';
+import { archetypeDe } from '../moteur/archetypes.ts';
+import { JETONS, MODELES } from '../moteur/cartes.ts';
 import { TEINTE_FACE } from './effets3d.ts';
 import { additif, aPlat, FRAGMENT_DOME, memo, texAnneau, texEntaille, texFumee, texLueur, toileTex, VERTEX_DOME } from './textures3d.ts';
 
 export type Niveau = 0 | 1 | 2;
-export const NOMS_NIVEAUX = ['Commune', 'Rare', 'Épique'] as const;
+/** Les trois paliers, par dégâts infligés (demande de Julian du 21/12/2026). */
+export const NOMS_NIVEAUX = ['1 à 3 dégâts', '4 à 6 dégâts', '7 dégâts et plus'] as const;
+/** Le palier d'un coup : 1 à 3 dégâts (0 compris, un coup annulé), 4 à 6, 7 et plus. */
+export const palier = (degats: number): Niveau => (degats >= 7 ? 2 : degats >= 4 ? 1 : 0);
+/** Les dégâts montrés par un geste joué depuis le panneau, quand on force un palier que l'ATK du pion n'atteint pas. */
+const DEGATS_TYPE = [2, 5, 8] as const;
 
 const V3 = THREE.Vector3;
 type V3 = THREE.Vector3;
 const HAUT = new V3(0, 1, 0);
-/** Fer clair, cuivre, or : la couleur des éclats selon la rareté. */
+/** Fer clair, cuivre, or : la couleur des éclats selon le palier. */
 const ECLAT = ['#D9D4CA', '#E08A5C', '#F2CF8E'] as const;
 const ROUGE = '#E89186';
 const LUMIERE_DECK: Record<string, string> = { khim_tay: '#C7A6C9', hera: '#E0A06E', filitus: '#C8C27A', renanda: '#A9CDB8', universelles: '#D6A65E' };
@@ -361,7 +369,7 @@ function proches(p: V3, r: number, sauf: Corps[]): Corps[] {
 
 // ---------------------------------------------------------------- les gestes
 
-/** Ce que le geste reçoit : l'attaquant, la cible, la rareté, les dégâts, la couleur de sa divinité. */
+/** Ce que le geste reçoit : l'attaquant, la cible, le palier, les dégâts, la couleur de sa divinité. */
 interface Coup { A: Corps; C: Corps; niv: Niveau; n: number | null; coul: string }
 interface Geste {
   /** Ce que fait le geste, puis ce qu'ajoutent le cuivre et l'or. */
@@ -859,7 +867,7 @@ export const ORIGINE: Record<string, string> = {
 let demo = false;
 let enCours = 0;
 
-/** L'archétype, la rareté et la couleur du pion d'un élément du plateau (data-modele). */
+/** L'archétype, le palier de son ATK et la couleur du pion d'un élément du plateau (data-modele). */
 export function lirePion(el: HTMLElement): { archetype: string; niveau: Niveau; coul: string; atk: number } | null {
   const id = el.dataset.modele;
   if (!id) return null;
@@ -867,9 +875,11 @@ export function lirePion(el: HTMLElement): { archetype: string; niveau: Niveau; 
   let archetype = m ? (m.empereur ? 'Guerrier' : archetypeDe(m.types, m)) : j ? archetypeDe(j.types, j) : null;
   if (archetype && !GESTES[archetype]) archetype = null;
   if (!archetype) return null;
-  const r = ['Commun', 'Rare', 'Épique'].indexOf(m?.rarete ?? 'Commun');
-  const atk = Number(m?.atk ?? j?.atk ?? 0);
-  return { archetype, niveau: (r < 0 ? 0 : r) as Niveau, coul: LUMIERE_DECK[m?.deck ?? 'universelles'] ?? LUMIERE_DECK.universelles!, atk: Number.isFinite(atk) ? atk : 0 };
+  // L'ATK lue sur le jeton (pastille de la page) : celle du moment, bonus compris ; sinon celle de la carte.
+  const lue = Number(el.querySelector('svg.jeton text.atk')?.textContent ?? NaN);
+  const atk = Number.isFinite(lue) ? lue : Number(m?.atk ?? j?.atk ?? 0);
+  const a = Number.isFinite(atk) ? atk : 0;
+  return { archetype, niveau: palier(a), coul: LUMIERE_DECK[m?.deck ?? 'universelles'] ?? LUMIERE_DECK.universelles!, atk: a };
 }
 
 /** Centre d'un élément dans la table de la page (pixels de la table, sans sa transformation). */
@@ -887,11 +897,20 @@ function placeDepuis(j: Jeton3d, el: HTMLElement, centre: { x: number; y: number
   return new V3(j.ancre.position.x + (centre.x - c.x) * k, 0, j.ancre.position.z + (centre.y - c.y) * k);
 }
 
-export interface Cible { el: HTMLElement | null; centre: { x: number; y: number } | null }
+/** La cible d'un geste ; `degats` : ce que le moteur annonce pour ce coup (le palier du geste en dépend). */
+export interface Cible { el: HTMLElement | null; centre: { x: number; y: number } | null; degats?: number | null }
+
+/** Le geste et le palier d'un coup : choisis (panneau), sinon l'archétype du pion et les dégâts du coup (ou son ATK). */
+function geste(de: HTMLElement, cible: Cible, choix?: { archetype: string; niveau: Niveau }): { archetype: string; niveau: Niveau } | null {
+  if (choix) return choix;
+  const info = lirePion(de);
+  if (!info) return null;
+  return { archetype: info.archetype, niveau: cible.degats != null ? palier(cible.degats) : info.niveau };
+}
 
 /** Temps jusqu'au coup d'un geste (ms, avant le facteur de durée), ou null si le pion n'en a pas. */
 export function dureeCoup(de: HTMLElement, cible: Cible, choix?: { archetype: string; niveau: Niveau }): number | null {
-  const info = choix ?? lirePion(de);
+  const info = geste(de, cible, choix);
   const a = jetonsVus.find((j) => j.el === de);
   if (!info || !a || !monde) return null;
   const b = cible.el ? jetonsVus.find((j) => j.el === cible.el)?.ancre.position : cible.centre ? placeDepuis(a, de, cible.centre) : null;
@@ -901,11 +920,11 @@ export function dureeCoup(de: HTMLElement, cible: Cible, choix?: { archetype: st
 
 /**
  * Joue le geste du pion `de` contre sa cible. `k` : facteur de durée du jeu (1, ou plus lent pour l'adversaire) ;
- * `choix` force un archétype et une rareté (panneau) ; `essai` : sans partie derrière, le geste écrit lui-même les dégâts.
+ * `choix` force un archétype et un palier (panneau) ; `essai` : sans partie derrière, le geste écrit lui-même les dégâts.
  */
 export function jouer(de: HTMLElement, cible: Cible, o: { k?: number; choix?: { archetype: string; niveau: Niveau }; essai?: boolean } = {}): boolean {
   const info = lirePion(de);
-  const choix = o.choix ?? info;
+  const choix = geste(de, cible, o.choix);
   const a = jetonsVus.find((j) => j.el === de);
   if (!choix || !a || !monde) return false;
   const b = cible.el ? jetonsVus.find((j) => j.el === cible.el)?.ancre.position : cible.centre ? placeDepuis(a, de, cible.centre) : null;
@@ -913,7 +932,9 @@ export function jouer(de: HTMLElement, cible: Cible, o: { k?: number; choix?: { 
   lent = o.k ?? 1;
   demo = !!o.essai;
   const A = corpsDe(de, a.ancre.position), C = corpsDe(cible.el, b);
-  const coup: Coup = { A, C, niv: choix.niveau, n: info ? info.atk : null, coul: info?.coul ?? LUMIERE_DECK.universelles! };
+  // Les dégâts écrits par le geste (panneau seulement) : l'ATK du pion, ou un nombre du palier forcé.
+  const n = cible.degats ?? (info && palier(info.atk) === choix.niveau ? info.atk : DEGATS_TYPE[choix.niveau]);
+  const coup: Coup = { A, C, niv: choix.niveau, n, coul: info?.coul ?? LUMIERE_DECK.universelles! };
   enCours++;
   void GESTES[choix.archetype]!.jouer(coup).finally(() => {
     enCours--;

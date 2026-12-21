@@ -1,7 +1,7 @@
-// Faces des jetons dans la scène 3D (maquette, 21/12/2026). Dans le jeu, la face d'un jeton est le dessin de la page
-// (jetons.ts), posé par-dessus la toile WebGL : rien de la scène ne peut passer devant, ni le lever. Pour les effets des
-// mots-clés en 3D (demande de Julian : « refaire comme la toute première maquette 3D »), la maquette dessine la face
-// dans la scène, comme le faisait l'ancienne maquette : le SVG du jeton est rendu dans une texture, posée sur un
+// Faces des jetons dans la scène 3D (maquette, puis jeu, 21/12/2026). Sans les effets 3D, la face d'un jeton est le
+// dessin de la page (jetons.ts), posé par-dessus la toile WebGL : rien de la scène ne peut passer devant, ni le lever.
+// Pour les effets des mots-clés en 3D (demande de Julian : « refaire comme la toute première maquette 3D »), la face
+// est dessinée dans la scène, comme le faisait l'ancienne maquette : le SVG du jeton est rendu dans une texture, posée sur un
 // carré au-dessus de son corps ; le dessin de la page devient invisible (il reste là pour les clics, le survol et le
 // glisser-déposer). La face suit ainsi le corps quand un effet le lève, l'incline ou l'estompe.
 //
@@ -15,7 +15,8 @@
 import * as THREE from 'three';
 
 const XLINK = 'http://www.w3.org/1999/xlink';
-const serialiser = new XMLSerializer();
+let serialiseur: XMLSerializer | null = null;
+const serialiser = { serializeToString: (n: Node) => (serialiseur ??= new XMLSerializer()).serializeToString(n) };
 
 /** Une adresse en données (data:), gardée : chaque illustration n'est lue qu'une fois. */
 const donnees = new Map<string, Promise<string>>();
@@ -102,6 +103,25 @@ const PX = 5;
 
 const faces = new Map<string, Promise<Face | null>>();
 const pretes = new Map<string, Face>();
+/** Dernière image (secondes de la scène) où chaque face a servi. */
+const vues = new Map<Face, number>();
+let maintenant = 0, dernierMenage = 0;
+/** Une face sert à cette image. */
+export function toucher(f: Face): void { vues.set(f, maintenant); }
+/**
+ * Chaque état d'un jeton (PV, ATK, nouvelle illustration) a sa face : au fil d'une partie, elles s'accumuleraient dans
+ * la carte graphique. Une face qui n'a plus servi depuis 20 secondes est oubliée (refaite si l'état revient).
+ */
+export function menageFaces(s: number): void {
+  maintenant = s;
+  if (s - dernierMenage < 5) return;
+  dernierMenage = s;
+  for (const [cle, f] of pretes) {
+    if (s - (vues.get(f) ?? s) < 20) { if (!vues.has(f)) vues.set(f, s); continue; }
+    f.texture.dispose();
+    pretes.delete(cle); faces.delete(cle); vues.delete(f);
+  }
+}
 
 /** Rend la face d'un jeton dans une toile, avec le liseré de son joueur. */
 async function dessiner(svg: SVGSVGElement, camp: 'bas' | 'haut'): Promise<Face | null> {

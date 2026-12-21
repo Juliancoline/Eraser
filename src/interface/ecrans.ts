@@ -514,8 +514,8 @@ function clicLivret(el: HTMLElement): boolean {
 
 // ---------------------------------------------------------------- options (maquette 22)
 
-type ReglageBascule = 'son' | 'confirmerFinTour' | 'aidesSurvol' | 'plateau3d';
-const BASCULES: readonly ReglageBascule[] = ['son', 'confirmerFinTour', 'aidesSurvol', 'plateau3d'];
+type ReglageBascule = 'son' | 'confirmerFinTour' | 'aidesSurvol' | 'plateau3d' | 'effets3d';
+const BASCULES: readonly ReglageBascule[] = ['son', 'confirmerFinTour', 'aidesSurvol', 'plateau3d', 'effets3d'];
 const ligneOption = (libelle: string, controle: string, classe = '') => `<div class="options-ligne${classe ? ` ${classe}` : ''}"><span class="options-libelle">${libelle}</span>${controle}</div>`;
 
 /** Le contenu de l'écran Options, sans le cadre d'écran : il sert aussi en surcouche pendant une partie. */
@@ -540,6 +540,7 @@ export function rendrePanneauOptions(): string {
       <h2 class="sur-titre options-section" id="options-affichage">Affichage</h2>
       ${ligneOption('Plein écran', bascule(enPleinEcran(), 'Plein écran', 'plein-ecran', '', !pleinEcranPossible))}
       ${ligneOption('Plateau en 3D', bascule(r.plateau3d, 'Plateau en 3D', 'option', ' data-cle="plateau3d"'))}
+      ${ligneOption('Effets 3D <em class="meta">mots-clés, attaques</em>', bascule(r.effets3d, 'Effets 3D des mots-clés et des attaques', 'option', ' data-cle="effets3d"', !r.plateau3d))}
       ${ligneOption('Taille des cartes lues', `<span class="options-zoom" role="group" aria-label="Taille des cartes lues">
         <button type="button" class="bouton petit" data-action="zoom" data-pas="-1" aria-label="Réduire les cartes"${zoom <= ZOOM_MIN ? ' disabled' : ''}>−</button>
         <span class="options-zoom-valeur">${Math.round(zoom * 100)} %</span>

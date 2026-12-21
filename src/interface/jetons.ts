@@ -43,7 +43,7 @@ function pastille(cx: number, cy: number, r: number, n: string | number, couleur
   const fond = genre === 'pv' ? BORDEAUX : ENCRE_NUIT, bord = genre === 'pv' ? ROSE_PV : OR_DA;
   return `<circle cx="${cx}" cy="${x2(cy + r * 0.2)}" r="${x2(r * 1.04)}" fill="${NOIR_FUMEE}" opacity=".6"/>`
     + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fond}" stroke="${bord}" stroke-width="${x2(r * 0.17)}"/>`
-    + `<text x="${cx}" y="${x2(cy + r * 0.04)}" text-anchor="middle" dominant-baseline="central" style="${LIBELLE}font-weight:700;font-size:${taille}px;fill:${couleur};paint-order:stroke;stroke:${NOIR_FUMEE};stroke-width:${x2(r * 0.12)}px">${echapper(t)}</text>`;
+    + `<text class="${genre}" x="${cx}" y="${x2(cy + r * 0.04)}" text-anchor="middle" dominant-baseline="central" style="${LIBELLE}font-weight:700;font-size:${taille}px;fill:${couleur};paint-order:stroke;stroke:${NOIR_FUMEE};stroke-width:${x2(r * 0.12)}px">${echapper(t)}</text>`;
 }
 /** Les deux pastilles d'un jeton de largeur l : ATK en bas à gauche, PV en bas à droite. */
 function pastilles(o: { atk: number | string | null; pv: number | string | null; couleurAtk?: string; couleurPv?: string }, l: number, cy: number, dx = 13): string {

@@ -14,10 +14,12 @@ export interface Reglages {
   plateauAgrandi: boolean;
   /** Plateau en 3D (plateau3d.ts) ; coupé, ou sans WebGL, le plateau 2D (charte de décembre 2026, étape 5). */
   plateau3d: boolean;
+  /** Effets 3D sur le plateau 3D : mots-clés autour des pions, gestes des attaques (effets-partie.ts, 21/12/2026). */
+  effets3d: boolean;
 }
 
 const CLE = 'eraser:reglages';
-const DEFAUT: Reglages = { son: true, confirmerFinTour: false, aidesSurvol: true, vitesseAnimations: 1, plateauAgrandi: false, plateau3d: true };
+const DEFAUT: Reglages = { son: true, confirmerFinTour: false, aidesSurvol: true, vitesseAnimations: 1, plateauAgrandi: false, plateau3d: true, effets3d: true };
 
 function lire(): Reglages {
   try {
