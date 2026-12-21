@@ -1085,7 +1085,7 @@
     "exemplaires": 1,
     "statut": "Complété",
     "note": "Nom de ta feuille, effet ajouté.",
-    "lore": "Un Naädry qui agit dans l'ombre depuis des siècles : il gouverne comme un dieu sans en être un. Vénéré par les Zal'Dry, il se fait passer pour la voix de Khim Tay, pousse Alize A'Diel à massacrer les Naädris et se fait couronner roi de la Cité Éternelle en 1006."
+    "lore": "Un Naä Dry qui agit dans l'ombre depuis des siècles : il gouverne comme un dieu sans en être un. Vénéré par les Zal'Dry, il se fait passer pour la voix de Khim Tay, pousse Alize A'Diel à massacrer les Naädris et se fait couronner roi de la Cité Éternelle en 1006."
   },
   {
     "id": "hera-la-bete-de-la-lande",
@@ -1667,7 +1667,7 @@
   },
   {
     "id": "hera-adlmarad-la-domination",
-    "nom": "Adlmarad - la Domination",
+    "nom": "Aldmarad - la Domination",
     "deck": "Héra",
     "rarete": "Épique",
     "categorie": "Pion",
@@ -1681,7 +1681,7 @@
     "deplacement": "1 H V",
     "portee": "3 H V D",
     "effet": "Passif : chaque fois que vous piochez une carte, invoquez 1 jeton Pantin.",
-    "description_image": "Adlmarad se dresse dans la brume, enveloppé d'amples robes écarlates qui tourbillonnent autour de lui. Une couronne hérissée ceint sa tête. De ses manches sortent de longs doigts griffus, fins comme des pattes d'araignée. À chacun pend un fil rouge qui fait danser des pantins de bois aux membres désarticulés et aux visages figés, tandis que des silhouettes pourpres se pressent derrière lui.",
+    "description_image": "Aldmarad se dresse dans la brume, enveloppé d'amples robes écarlates qui tourbillonnent autour de lui. Une couronne hérissée ceint sa tête. De ses manches sortent de longs doigts griffus, fins comme des pattes d'araignée. À chacun pend un fil rouge qui fait danser des pantins de bois aux membres désarticulés et aux visages figés, tandis que des silhouettes pourpres se pressent derrière lui.",
     "types": [
       "Dieu",
       "Occultiste"

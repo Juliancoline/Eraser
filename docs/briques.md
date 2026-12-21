@@ -295,14 +295,14 @@ Ajoutés avec le troisième report de l'atelier du 19/12/2026 et les règles des
 
 - `bonus_infection` en aura (Umsurg, passif) : tant que son porteur est en jeu, les cases infectées infligent N dégâts de plus aux pions et Empereurs adverses de son joueur (`bonusInfectionContre` additionne les auras et l'ancien bonus gagné par la brique jouée, gardé pour les parties d'avant).
 - `mot_cle_aleatoire` avec `si_deja` (Âpreté, comme Élixir de corruption) : d12 ; si le pion a déjà le mot-clé tiré, les briques de `si_deja` sont jouées à la place (Âpreté : `modifier_stats` +1 ATK et +1 PV sur soi).
-- Déclencheur `pioche` sur un pion (Adlmarad) : une fois par carte piochée par son joueur, pioche du tour et pioches des effets.
+- Déclencheur `pioche` sur un pion (Aldmarad) : une fois par carte piochée par son joueur, pioche du tour et pioches des effets.
 - Règles des cases (options de règle, pas de brique) : `infectionFinDeTour` (dégâts des cases infectées à la fin du tour du joueur du pion, `degatsCasesInfectees` de `partie.ts`) et `effetCaseUnique` (`remplacerEffetsCase` d'`effets.ts`, appelé par `infecter`, `fleurir`, `cendrer`, `detruire_case` et l'attaque d'une case vide : la case perd ses autres effets ; une case détruite le reste et ne reçoit plus d'autre effet, `detruiteFixe` ; les pièges ne sont pas touchés).
 
 ### Ajouts du 20/12/2026
 
 - `zone_deploiement` prend `colonne: true` (SangRoyal) : sur un bâtiment, seule la case de sa colonne s'ajoute (`rangee_3` pour les pions, `rangee_6` avec `pions: "pions_batiments"`). `casesDePose` de `partie.ts`.
 - `limite_par_tour` d'une capacité `mort` se compte par exemplaire de la carte (`contexte.carteMorte`) et non par pion : une Recousue rejouée le même tour ne revient pas une seconde fois (`lancer` d'`effets.ts`).
-- Jeton Pantin (`jeton-pantin`) : capacité `mort` qui inflige 1 dégât à un pion ou Empereur adverse aléatoire ; invoqué par Adlmarad (déclencheur `pioche`). Depuis le 21/12/2026 : pion bâtiment, actif `echanger_position` (`a: "soi"`, `b` : un autre pion ou Empereur allié au choix), plus de capacité `mort` ; Adlmarad l'invoque avec `ou: "premieres_rangees"`.
+- Jeton Pantin (`jeton-pantin`) : capacité `mort` qui inflige 1 dégât à un pion ou Empereur adverse aléatoire ; invoqué par Aldmarad (déclencheur `pioche`). Depuis le 21/12/2026 : pion bâtiment, actif `echanger_position` (`a: "soi"`, `b` : un autre pion ou Empereur allié au choix), plus de capacité `mort` ; Aldmarad l'invoque avec `ou: "premieres_rangees"`.
 
 ### Ajouts du 21/12/2026 (second report)
 

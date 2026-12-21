@@ -115,11 +115,11 @@ Un onzième deck, L'Aube d'Eraserias, s'y ajoute le soir même (voir « Le onzi�
 
 | N° | Deck | Empereur | Archétype | Pions / sorts / bâtiments | Épiques | Rares |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | La Couronne d'épines (`depart-hera-souffrance`) | Héra - la Jouissance et la Souffrance | Souffrance · agressif | 20 / 10 / 10 | Lune rouge, Zajaex'us, Adlmarad - la Domination, Rosariel - l'enfant maudit | Portail de Morgul ×2, Amélia Rasdera ×2, Baiser d'Héra ×2, Scarification ×2, Bénédiction Zal'Dry ×2 |
+| 1 | La Couronne d'épines (`depart-hera-souffrance`) | Héra - la Jouissance et la Souffrance | Souffrance · agressif | 20 / 10 / 10 | Lune rouge, Zajaex'us, Aldmarad - la Domination, Rosariel - l'enfant maudit | Portail de Morgul ×2, Amélia Rasdera ×2, Baiser d'Héra ×2, Scarification ×2, Bénédiction Zal'Dry ×2 |
 | 2 | La Toile de Khim Tay (`depart-khim-tay`) | Dirakäs - Mère des Araignées | Araignées · agressif | 21 / 10 / 9 | Lila - l'enfant perdue, Anemos, Zarenror'Rith, Œil de Khim Tay | Muraille noire, Tiseuse de toile ×2, Mère pondeuse ×2, Couvée ×2, Kal'Go, Loup Le Baud, Pris dans la toile |
 | 3 | Les Pirates de la Baie (`depart-renanda`) | Renanda - Reine des Profondeurs | Déplacements et pièges · milieu de partie | 21 / 10 / 9 | Siphon des abysses, Vizius - Dieu Serpent, Ödos - Père des titans, Abordage | Port des aventuriers, Baie des confédérés, Champ de mines ×2, Errol ×2, Zam Man - l'Hypocrisie ×2, Surchauffe, Inversement |
 | 4 | Le Bosquet sacré (`depart-filitus`) | Filitus - Vie Éternelle | Arbres · contrôle | 20 / 8 / 12 | Filitu'Hoi, Mélène - Mère des Natures, Marche de la forêt, Hyndarr - Reine des montagnes | Premier Arbre ×2, Fôrêt enchanté ×2, Moxya des larmes ×2, Cernutolt ×2, Sœur des feuilles ×2 |
-| 5 | L'Essaim de la nuit (`depart-hera-khim-tay`) | Deonna - l'Équilibre et le Chaos | Zal'Dry et sacrifices · agressif | 15 / 15 / 10 | Lune rouge, Za'Lelelele, Zajaex'us, Adlmarad - la Domination | Cité Rouge ×2, Bel'Gu - Garde royale ×2, Z'bela - le Traître ×2, Etel Lefeuvre-Lelenya, Bénédiction Zal'Dry ×2, Clonage |
+| 5 | L'Essaim de la nuit (`depart-hera-khim-tay`) | Deonna - l'Équilibre et le Chaos | Zal'Dry et sacrifices · agressif | 15 / 15 / 10 | Lune rouge, Za'Lelelele, Zajaex'us, Aldmarad - la Domination | Cité Rouge ×2, Bel'Gu - Garde royale ×2, Z'bela - le Traître ×2, Etel Lefeuvre-Lelenya, Bénédiction Zal'Dry ×2, Clonage |
 | 6 | La Crypte éternelle (`depart-khim-tay-cimetiere`) | Khim Tay - la Vie et la Mort | Cimetière et Tombes · milieu de partie | 23 / 7 / 10 | Crypte de la Cité Éternelle, Saa Vie - Roi des Immortelles, Meaver'Sal, Calamité | Muraille noire, Fossoyeur du Val'Naär ×2, Funérailles ×2, Amon Akar ×2, Mort, Belleville, Sirius Brimstone |
 | 7 | La Garde des Hommes (`depart-filitus-humains`) | Filitus - Vie Éternelle | Humains et grosses cartes · milieu de partie | 25 / 5 / 10 | Ahvaïn, Rodrygue IV - Roi des hommes, Hyndarr - Reine des montagnes, Œil de Filitus | Plaine de la Victoire ×2, Porte étendard ×2, Jathot - le Libérateur ×2, Meneur de troupe, L'ère de Filitus, Enraciné, Belleville |
 | 8 | La Batterie de la Baie (`depart-filitus-renanda`) | Mazmur - la Paix et la Guerre | Forteresse et artillerie · contrôle | 23 / 4 / 13 | Hodora, L'Humanité, Ödos - Père des titans, Butin de guerre | Forteresse ×2, Belleville, Catapulte ×2, Bélier ×2, Canon supérieur ×2, Capitaine Kraes Miakrevi |
@@ -163,16 +163,16 @@ Méthode :
 - Variantes : chacune contre les 17 decks de la référence, 8 parties par affiche (136 parties ; graines 42 et 43). Une variante de deck de départ garde la parité des raretés (une carte remplacée par une carte de même rareté).
 - Incertitude : environ 8 points sur un deck. Une variante n'est gardée que si elle fait nettement mieux, ou si elle remplace une carte que l'IA ne joue jamais par une carte du même rôle.
 
-Cartes nouvelles ou changées essayées : Adlmarad - la Domination (1 dégât à un pion ou Empereur adverse aléatoire à chaque carte piochée), Calamité (10/10, Bouclier, 4 H V D), Lisvall'Ba (+1 ATK et +1 PV par case infectée, 4 H V D), Vasile Davorin (4 faveurs Héra, infecte une case), Bénédiction Zal'Dry (passée à Héra), les Équipements (Harnais volant, Armure lourde), Soudoiement, Port des aventuriers (Double attaque en plus de Hâte), et la Caserne et les Remparts de la cité, devenus plus chers.
+Cartes nouvelles ou changées essayées : Aldmarad - la Domination (1 dégât à un pion ou Empereur adverse aléatoire à chaque carte piochée), Calamité (10/10, Bouclier, 4 H V D), Lisvall'Ba (+1 ATK et +1 PV par case infectée, 4 H V D), Vasile Davorin (4 faveurs Héra, infecte une case), Bénédiction Zal'Dry (passée à Héra), les Équipements (Harnais volant, Armure lourde), Soudoiement, Port des aventuriers (Double attaque en plus de Hâte), et la Caserne et les Remparts de la cité, devenus plus chers.
 
 | Deck | Variante essayée | Référence | Variante | Gardée |
 | --- | --- | --- | --- | --- |
-| La Couronne d'épines | Mirenred → Adlmarad | 55 % | 72 % | — |
-| La Couronne d'épines | Mirenred → Adlmarad ; 2 Fléaux des rois (1 dégât) → 2 Bénédictions Zal'Dry | 55 % | 74 % | **oui** |
+| La Couronne d'épines | Mirenred → Aldmarad | 55 % | 72 % | — |
+| La Couronne d'épines | Mirenred → Aldmarad ; 2 Fléaux des rois (1 dégât) → 2 Bénédictions Zal'Dry | 55 % | 74 % | **oui** |
 | La Toile de Khim Tay | Œil de Khim Tay → Calamité | 47 % | 46 % | non |
 | La Toile de Khim Tay | Anemos (jouée 1 fois sur 128) → Calamité ; 2 Mages de la Mort → 2 Bourreaux | 47 % | 43 % | non |
 | Les Pirates de la Baie | Baie des confédérés → 2e Port des aventuriers | 56 % | 58 % | non (dans le bruit) |
-| L'Essaim de la nuit | Âpreté → Adlmarad | 57 % | 63 % | **oui** |
+| L'Essaim de la nuit | Âpreté → Aldmarad | 57 % | 63 % | **oui** |
 | La Crypte éternelle | Huacoàlt → Calamité | 40 % | 49 % | **oui** |
 | La Peste rouge | Cité de Sang → Lisvall'Ba | 21 % | 31 % | — |
 | La Peste rouge | Cité de Sang → Lisvall'Ba ; 2 Fléaux - Maladie vivante → 2 Vasile Davorin | 21 % | 34 % | **oui** |
@@ -182,12 +182,12 @@ Cartes nouvelles ou changées essayées : Adlmarad - la Domination (1 dégât à
 | Le Pacte de chair | Trêve → Bénédiction Zal'Dry | 43 % | 54 % | **oui** |
 | La Brume des contrebandiers | 2 Jets de vapeur → 2 Soudoiements | 38 % | 43 % | **oui** (même rôle, et ils piochent) |
 | Les Yeux du Val'Helm | Vérité (jamais jouée) → Calamité | 45 % | 52 % | en partie (voir plus bas) |
-| La Nuée écarlate (libre) | Clonage → Adlmarad | 75 % | 65 % | non |
+| La Nuée écarlate (libre) | Clonage → Aldmarad | 75 % | 65 % | non |
 | L'Arsenal (libre) | 2 Remparts de la cité (3 PO depuis le 19/12) → 2 Marchés ambulants | 42 % | 68 % | **oui** |
 | L'Arsenal (libre) | la même, et La Bourde → Antiquaire | 42 % | 66 % | non |
 
 - Les Yeux du Val'Helm : sans Vérité, le deck n'avait plus que 3 sorts, sous le minimum de 4 que vérifie `tests/deck-par-joueur.test.ts`. Vérité reste (elle dit au joueur humain quel Empereur viser, ce que l'IA ne sait pas faire) et Calamité prend la place d'Amrar'Ga. Cette version n'a pas été mesurée seule : le grand tournoi la mesure.
-- Adlmarad gagne beaucoup dans les decks qui piochent souvent (Héra pioche à chaque blessure dans La Couronne d'épines). À surveiller : c'est une épique à 8 faveurs qui transforme chaque carte piochée en dégât, sans limite ; et sa carte porte 3 exemplaires (une épique en a 1 ; le jeu suit la rareté).
+- Aldmarad gagne beaucoup dans les decks qui piochent souvent (Héra pioche à chaque blessure dans La Couronne d'épines). À surveiller : c'est une épique à 8 faveurs qui transforme chaque carte piochée en dégât, sans limite ; et sa carte porte 3 exemplaires (une épique en a 1 ; le jeu suit la rareté).
 - Cartes que l'IA ne joue jamais (elle ne joue une carte que si la position s'améliore tout de suite) : Pandémie, Terres des nuits Éternelles, Vérité, Trêve, Pris dans la toile, Anemos, le Trébuchet (0 ATK : il ne frappe que les bâtiments), Scarification, Champ de mines, Abordage, Oubli. Elles restent dans les decks quand elles en font le thème (Pandémie pour La Peste rouge, Terres des nuits Éternelles pour La Crypte éternelle) : pour un joueur humain elles servent. Les chiffres de ces decks sont donc un peu sous-estimés.
 - Inchangés : Le Bosquet sacré, La Garde des Hommes, La Batterie de la Baie, La Toile de Khim Tay, Les Pirates de la Baie, La Légion dorée, La Nuée écarlate.
 - Grand tournoi après la revue (4 590 parties, 30 par affiche) : `docs/meta-20-12.md`. La Couronne d'épines passe en tête (72 %) ; La Batterie de la Baie, inchangée, tombe à 43 % (Butin de guerre n'y est presque jamais joué : à remplacer à la prochaine revue).

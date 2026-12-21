@@ -1,4 +1,4 @@
-// Report de l'atelier du 20/12/2026 : cartes refaites par Julian (Flèche de la forêt, SangRoyal, Adlmarad et le jeton
+// Report de l'atelier du 20/12/2026 : cartes refaites par Julian (Flèche de la forêt, SangRoyal, Aldmarad et le jeton
 // Pantin, Framansia, Recousue, Dryade maudite, Garde du corps). Ces tests remplacent ceux des anciennes versions,
 // retirés des fichiers de leur deck ; les cartes dont seule une valeur change (Tribut interdite, Destruction, Colosse,
 // Œil de Khim Tay) gardent leur test, mis à jour.
@@ -58,7 +58,7 @@ describe('Cartes du 20/12/2026', () => {
     refus(e, { type: 'jouer_carte', joueur: 0, carte: uid, case: { x: 3, y: 2 } });
   });
 
-  it('hera-adlmarad-la-domination (Adlmarad) : 8 faveurs Héra ; chaque carte que vous piochez invoque 1 jeton Pantin', () => {
+  it('hera-adlmarad-la-domination (Aldmarad) : 8 faveurs Héra ; chaque carte que vous piochez invoque 1 jeton Pantin', () => {
     expect(modele('hera-adlmarad-la-domination')).toMatchObject({ coutFaveurs: { hera: 8 } });
     let e = positionVide('pioche');
     poser(e, 'hera-adlmarad-la-domination', 0, 7, 0);

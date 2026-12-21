@@ -55,7 +55,7 @@
     ]
   },
   "jeton-pantin": {
-    "statut": "a_relire",
+    "statut": "traduite",
     "empreinte": "4849e33d",
     "mots_cles": [],
     "capacites": [
@@ -77,6 +77,7 @@
         ]
       }
     ],
-    "question": "Pantin (21/12/2026) : pion bâtiment, il n'a plus d'effet à sa mort ; « Actif : échange de place avec un pion ou Empereur allié » : il échange sa place avec un autre pion ou Empereur allié, au choix, où qu'il soit sur le plateau (un pion Ancré compris, l'effet étant allié). Est-ce bien cela ?"
+    "question": "Pantin (21/12/2026) : pion bâtiment, il n'a plus d'effet à sa mort ; « Actif : échange de place avec un pion ou Empereur allié » : il échange sa place avec un autre pion ou Empereur allié, au choix, où qu'il soit sur le plateau (un pion Ancré compris, l'effet étant allié). Est-ce bien cela ?",
+    "reponse": "Julian, 21/12/2026 : « tout est bon, c'est ok » (pose sur les 5 premières rangées, échange avec n'importe quel allié, même Ancré)."
   }
 }

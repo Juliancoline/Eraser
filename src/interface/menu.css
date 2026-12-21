@@ -7181,7 +7181,7 @@
   pointer-events: none;
 }
 
-/* Jouer, 21/12/2026 (demande de Julian) : les quatre portes ont des illustrations fixes (Rotas Qhat, Adlmarad,
+/* Jouer, 21/12/2026 (demande de Julian) : les quatre portes ont des illustrations fixes (Rotas Qhat, Aldmarad,
    Rodrygue IV, Leopold De Ponce). La I, en couleur, se pose en fondu sur l'Empereur du menu qui se resserre dessous,
    et s'efface au retour au menu ; elle passe en gris quand on survole une autre porte. */
 .zj-p1 .zj-im {

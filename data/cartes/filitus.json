@@ -783,7 +783,7 @@
     "effet": "Passif : Magnétique.\nActif : attirez jusqu'à ce pion un pion situé en ligne droite à 5 cases ou moins.",
     "description_image": "Le capitaine Kraes Miakrevi, Nash Mur massif et trapu à la tête de requin, lance une lourde chaîne terminée par un harpon qui ramène vers lui un ennemi traîné sur le sol. Dans son autre main, une lanterne mystique brille d'une loueur turquoise.",
     "types": [
-      "Nash'Mur",
+      "Nash Mur",
       "Colosse"
     ],
     "archetype": "Colosse",
@@ -794,7 +794,7 @@
     "exemplaires": 2,
     "statut": "Repris",
     "note": "Ancien Colosse magnétique.",
-    "lore": "Redoutable capitaine du Rax-Dia, cruel, sans pitié, ne laissant aucun survivant. La légende dit qu'il est l'un des seuls Nash'Mur nés hors de l'eau, et qu'il ne sait pas nager. On raconte aussi qu'il a tué l'un des sept Nim'Or, sans que personne sache lequel, et que la lanterne dont il ne se sépare jamais renferme l'âme d'un dieu. Il y a une dizaine d'années, Miakrevi aurait défié Rotas Qhat en duel à l'épée, pour une raison inconnue, et l'aurait vaincu."
+    "lore": "Redoutable capitaine du Rax-Dia, cruel, sans pitié, ne laissant aucun survivant. La légende dit qu'il est l'un des seuls Nash Mur nés hors de l'eau, et qu'il ne sait pas nager. On raconte aussi qu'il a tué l'un des sept Nim'Or, sans que personne sache lequel, et que la lanterne dont il ne se sépare jamais renferme l'âme d'un dieu. Il y a une dizaine d'années, Miakrevi aurait défié Rotas Qhat en duel à l'épée, pour une raison inconnue, et l'aurait vaincu."
   },
   {
     "id": "filitus-treve-sacree",

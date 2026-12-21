@@ -146,7 +146,7 @@
     "exemplaires": 3,
     "statut": "Repris",
     "note": "",
-    "lore": "Les Nash'Mur, peuple des eaux éveillé par Mazmur, vivent dans l'océan Nash ; leur capitale sous-marine est Hodara."
+    "lore": "Les Nash Mur, peuple des eaux éveillé par Mazmur, vivent dans l'océan Nash ; leur capitale sous-marine est Hodara."
   },
   {
     "id": "renanda-bombe-vivante",
@@ -1054,7 +1054,7 @@
     "exemplaires": 1,
     "statut": "Complété",
     "note": "Le déplacement est automatique pour le rapproché de l'Empereur qui a avancer. S'il ne peut pas bouger, alors il ne bouge pas. ",
-    "lore": "Naädry exilé·e depuis des siècles, Rotas Qhat est condamné·e à quitter son pays pour toujours à bord du Lönirïa. Dans l'océan Nash, iel vainc Dakirion, le seigneur des Océans passé, et l'équipage en fait son capitaine ; Amon Akar fait payer ce pardon à chaque matelot. Pendant la Guerre aux Mille Batailles, iel aide Deliäca Desiäli à reprendre Ma'Ver, et la maison Desiäli lui doit toujours asile. Capitaine du Sinathesïa et porteur·se de l'épée Destinée, iel doute que la voix qui parle aux déserteuses soit celle de Khim Tay. On dit qu'iel a emporté l'Œil de Khim Tay, et que Kraes Miakrevi l'a un jour vaincu·e en duel."
+    "lore": "Naä Dry exilé·e depuis des siècles, Rotas Qhat est condamné·e à quitter son pays pour toujours à bord du Lönirïa. Dans l'océan Nash, iel vainc Dakirion, le seigneur des Océans passé, et l'équipage en fait son capitaine ; Amon Akar fait payer ce pardon à chaque matelot. Pendant la Guerre aux Mille Batailles, iel aide Deliäca Desiäli à reprendre Ma'Ver, et la maison Desiäli lui doit toujours asile. Capitaine du Sinathesïa et porteur·se de l'épée Destinée, iel doute que la voix qui parle aux déserteuses soit celle de Khim Tay. On dit qu'iel a emporté l'Œil de Khim Tay, et que Kraes Miakrevi l'a un jour vaincu·e en duel."
   },
   {
     "id": "renanda-desespoir",
@@ -1073,7 +1073,7 @@
     "deplacement": "L",
     "portee": "L",
     "effet": "Actif : chaque joueur défausse 1 carte aléatoire de sa main.\nActif : chaque joueur pioche 1 carte.",
-    "description_image": "Neona Raxh, petite Naä Dry entouré de bandelette pour caché qu'elle est une Naa Dry. Il est assis et tiens un sourire malin.",
+    "description_image": "Neona Raxh, petite Naä Dry entouré de bandelette pour caché qu'elle est une Naä Dry. Il est assis et tiens un sourire malin.",
     "types": [
       "Naä Dry",
       "Assassin"
@@ -1281,7 +1281,7 @@
     "deplacement": null,
     "portee": null,
     "effet": "Passif : au début de votre tour, gagnez 1 / 2 / 3 faveurs Renanda.\nPassif : votre 3e rangée est aussi une zone de déploiement pour vos pions, et votre 6e rangée pour vos pions bâtiments.",
-    "description_image": "Hodora, ville sous marine",
+    "description_image": "Hodara, ville sous marine",
     "types": [],
     "archetype": null,
     "decks": [
@@ -1290,7 +1290,7 @@
     "exemplaires": 1,
     "statut": "Modifié",
     "note": "Ancien bâtiment épique Steam (2e rangée → 3e rangée, la 2e étant déjà une zone de déploiement).",
-    "lore": "Hodara, la capitale sous-marine des Nash'Mur dans l'océan Nash, aux temples de Mazmur. On dit qu'elle cache un des sept Nim'Or."
+    "lore": "Hodara, la capitale sous-marine des Nash Mur dans l'océan Nash, aux temples de Mazmur. On dit qu'elle cache un des sept Nim'Or."
   },
   {
     "id": "renanda-horloge-du-monde",
@@ -1347,7 +1347,7 @@
     "exemplaires": 3,
     "statut": "Nouvelle",
     "note": "",
-    "lore": "Il sort de l'eau sans un bruit, la peau encore luisante, et y retourne avant que le corps ne tombe. Les Nash'Mur passent pour pacifiques ; ceux qui en doutent ne le disent qu'une fois."
+    "lore": "Il sort de l'eau sans un bruit, la peau encore luisante, et y retourne avant que le corps ne tombe. Les Nash Mur passent pour pacifiques ; ceux qui en doutent ne le disent qu'une fois."
   },
   {
     "id": "renanda-tour-a-vapeur",
@@ -1402,7 +1402,7 @@
     "exemplaires": 3,
     "statut": "Nouvelle",
     "note": "",
-    "lore": "L'océan qui sépare le monde connu de la Baie des Pirates : six mois à un an de traversée. La ligne de Raoul, ancienne limite du monde connu, le traverse ; les Nash'Mur y vivent."
+    "lore": "L'océan qui sépare le monde connu de la Baie des Pirates : six mois à un an de traversée. La ligne de Raoul, ancienne limite du monde connu, le traverse ; les Nash Mur y vivent."
   },
   {
     "id": "renanda-champ-de-mines",
@@ -1518,7 +1518,7 @@
     "exemplaires": 3,
     "statut": "Nouvelle",
     "note": "",
-    "lore": "Nash'Mur pieuse dotée du don de voyance, Filia Arfirus quitte Hodara après ses visions de la fin des temps. Elle arpente les ports pour trouver celle qui pourra tous les sauver : Meerymah Ael'Flède."
+    "lore": "Nash Mur pieuse dotée du don de voyance, Filia Arfirus quitte Hodara après ses visions de la fin des temps. Elle arpente les ports pour trouver celle qui pourra tous les sauver : Meerymah Ael'Flède."
   },
   {
     "id": "renanda-prototype-n-14",

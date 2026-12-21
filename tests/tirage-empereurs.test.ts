@@ -1,6 +1,6 @@
 // Empereurs tirés au hasard pour les écrans du menu (décision d'Eliot du 19/12/2026, src/interface/tirage-empereurs.ts) :
 // tous les Empereurs du jeu qui ont une illustration peuvent sortir, jamais deux fois de suite le même au menu. Les
-// portes de Jouer ont des illustrations fixes depuis le 21/12/2026 (Rotas Qhat, Adlmarad, Rodrygue IV, Leopold De Ponce).
+// portes de Jouer ont des illustrations fixes depuis le 21/12/2026 (Rotas Qhat, Aldmarad, Rodrygue IV, Leopold De Ponce).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EMPEREURS, MODELES } from '../src/moteur/cartes.ts';
 import { illustrationDe } from '../src/interface/illustrations.ts';
@@ -50,7 +50,7 @@ describe('Empereurs tirés au hasard (écrans du menu)', () => {
   });
 
   it('les quatre portes de Jouer ont leurs illustrations fixes, toutes générées', () => {
-    expect(ILLUSTRATIONS_PORTES.map((id) => MODELES.get(id)?.nom.split(' ')[0])).toEqual(['Rotas', 'Adlmarad', 'Rodrygue', 'Leopold']);
+    expect(ILLUSTRATIONS_PORTES.map((id) => MODELES.get(id)?.nom.split(' ')[0])).toEqual(['Rotas', 'Aldmarad', 'Rodrygue', 'Leopold']);
     for (const id of ILLUSTRATIONS_PORTES) expect(illustrationDe(id)).toBeTruthy();
   });
 

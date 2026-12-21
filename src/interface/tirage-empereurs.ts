@@ -25,7 +25,7 @@ export function tirerEmpereurMenu(ids: readonly string[], dernier: string | null
 
 /**
  * Les illustrations des quatre portes de Jouer (demande de Julian du 21/12/2026 : « remplace les quatre illustrations
- * par des fixes ») : I Rotas Qhat, II Adlmarad, III Rodrygue IV, IV Leopold De Ponce. Ce sont des cartes, pas des
+ * par des fixes ») : I Rotas Qhat, II Aldmarad, III Rodrygue IV, IV Leopold De Ponce. Ce sont des cartes, pas des
  * Empereurs ; une table sans deck choisi montre celle de sa porte.
  */
 export const ILLUSTRATIONS_PORTES = ['renanda-rotas-qhat', 'hera-adlmarad-la-domination', 'filitus-le-moissonneur-d-airain', 'renanda-ecureuil-mecanique'] as const;

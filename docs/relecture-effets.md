@@ -13,8 +13,8 @@ Fichier produit par `node outils/verifier-effets.mjs --rapport` : ne pas le modi
 | Universelles | 43 | 37 | 6 | 0 |
 | Récompenses | 3 | 2 | 1 | 0 |
 | Empereurs | 14 | 12 | 2 | 0 |
-| Jetons | 10 | 1 | 2 | 0 |
-| **Total** | **312** | **241** | **59** | **5** |
+| Jetons | 10 | 2 | 1 | 0 |
+| **Total** | **312** | **242** | **58** | **5** |
 
 Erreurs de vérification : 0. Textes modifiés depuis la traduction : 0.
 
@@ -88,8 +88,8 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
   « Pour chaque carte piochée » : interprétation retenue, chaque carte que vous piochez (pioche du tour et effets), pas celles de l'adversaire. Est-ce bien cela ?
 - **Destruction** (Épique, Pion) — « Passif : Bouclier, Conquérant. / Passif : peut utiliser son actif autant de fois que vous voulez par tour. / Actif : sacrifiez un autre pion allié ; ce pion gagne +2 ATK et +2 PV, puis avance de 1 case vers l'Empereur adverse le plus proche ; si cette case est occupée par un pion ou Empereur adverse, il l'attaque. »  
   Report du 21/12/2026 (« avance de 1 case vers l'Empereur adverse ; si cette case est occupée par un pion ou Empereur adverse, il l'attaque », note de Julian : « l'Empereur adverse le plus proche ») : interprétation retenue, comme Rotas Qhat : il avance de 1 case vers l'Empereur adverse le plus proche (en ligne droite ou en diagonale, sans utiliser un des déplacements du tour) ; s'il est bloqué par un pion ou un Empereur adverse sur cette case, il l'attaque (vraie attaque : Riposte, Explosif, Conquérant), sans que cela compte parmi ses attaques du tour ; bloqué par un allié, le bord ou une case détruite, il ne fait rien. Le bonus passe à +2 ATK et +2 PV, définitif.
-- **Adlmarad - la Domination** (Épique, Pion) — « Passif : chaque fois que vous piochez une carte, invoquez 1 jeton Pantin. »  
-  Adlmarad : « chaque fois que vous piochez une carte, invoquez 1 jeton Pantin » : chaque carte que vous piochez (la pioche du tour et les pioches des effets), pas celles de l'adversaire ; une carte détruite par une main pleine ne compte pas, ni les cartes regardées par Voyance. Le Pantin, pion bâtiment depuis le 21/12/2026, se pose comme eux, sur vos 5 premières rangées ; sans case libre, rien n'arrive. Est-ce bien cela ?
+- **Aldmarad - la Domination** (Épique, Pion) — « Passif : chaque fois que vous piochez une carte, invoquez 1 jeton Pantin. »  
+  Aldmarad : « chaque fois que vous piochez une carte, invoquez 1 jeton Pantin » : chaque carte que vous piochez (la pioche du tour et les pioches des effets), pas celles de l'adversaire ; une carte détruite par une main pleine ne compte pas, ni les cartes regardées par Voyance. Le Pantin, pion bâtiment depuis le 21/12/2026, se pose comme eux, sur vos 5 premières rangées ; sans case libre, rien n'arrive. Est-ce bien cela ?
 - **Ymrid - Premier Huvry'Or** (Rare, Pion) — « Passif : Conquérant. / Passif : quand ce pion entre sur la dernière rangée, il gagne +15 ATK et +15 PV, et il devient Eclaireur à la place de son archétype. »  
   Interprétation retenue (choix par défaut annoncé) : +15 ATK et +15 PV une seule fois dans la partie, quand il entre sur une case de la dernière rangée du plateau (la rangée 8 vue de son propriétaire, celle qui touche les bâtiments adverses), quel que soit le déplacement qui l'y amène (le sien ou un déplacement forcé).
 
@@ -170,8 +170,6 @@ Chaque carte est traduite avec l'interprétation indiquée ; il suffit de la con
 
 - **Tombe** (undefined, undefined) — « Passif : se pose sur n'importe quelle case libre du plateau. / Passif : au début de votre prochain tour, éliminez ce pion, puis ressuscitez gratuitement sur sa case 1 pion Khim Tay aléatoire de votre cimetière. »  
   Interprétation retenue : la Tombe s'invoque sur n'importe quelle case libre du plateau (sauf si la carte qui l'invoque donne un lieu précis). Au début du prochain tour de son propriétaire, elle est éliminée, puis un pion Khim Tay tiré au hasard dans son cimetière est posé gratuitement sur sa case (ses effets « à son arrivée » jouent). Sans pion Khim Tay au cimetière, la Tombe disparaît sans rien invoquer.
-- **Pantin** (undefined, undefined) — « Actif : échange sa place avec un pion ou Empereur allié. »  
-  Pantin (21/12/2026) : pion bâtiment, il n'a plus d'effet à sa mort ; « Actif : échange de place avec un pion ou Empereur allié » : il échange sa place avec un autre pion ou Empereur allié, au choix, où qu'il soit sur le plateau (un pion Ancré compris, l'effet étant allié). Est-ce bien cela ?
 
 ## Réponses de Julian
 
@@ -362,6 +360,12 @@ Questions tranchées : la traduction et le moteur suivent la réponse.
 - **Rakrygma - le Pouvoir et l'Impuissance** (Épique, Empereur) — « Passif : vos pions Humain, Hesh'Lir et Nash Mur ont +1 ATK et +1 PV. »  
   « Vos pions Humain, Hesh Lir et Nash Mur ont +1 ATK et +1 PV » : interprétation retenue, une aura sur vos pions de ces types (pas vos Empereurs) ; les deux Empereurs ne la donnent qu'une fois (non cumulable). Plus aucun pion n'est Hesh'Lir depuis ce report, et Capitaine Kraes Miakrevi est écrit « Nash'Mur » : il ne compte pas tant que son type n'est pas écrit « Nash Mur ». Est-ce bien cela ?
   **Réponse de Julian :** Julian, 17/12/2026 : aura non cumulable entre ses deux Empereurs ; « Hesh'Lir » est voulu, des pions de ce type viendront plus tard (B6).
+
+### Jetons
+
+- **Pantin** (undefined, undefined) — « Actif : échange sa place avec un pion ou Empereur allié. »  
+  Pantin (21/12/2026) : pion bâtiment, il n'a plus d'effet à sa mort ; « Actif : échange de place avec un pion ou Empereur allié » : il échange sa place avec un autre pion ou Empereur allié, au choix, où qu'il soit sur le plateau (un pion Ancré compris, l'effet étant allié). Est-ce bien cela ?
+  **Réponse de Julian :** Julian, 21/12/2026 : « tout est bon, c'est ok » (pose sur les 5 premières rangées, échange avec n'importe quel allié, même Ancré).
 
 ## Effets spéciaux
 

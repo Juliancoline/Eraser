@@ -495,7 +495,7 @@
       "divinite": "hera",
       "empereur": "empereur-deonna-l-equilibre-et-le-chaos",
       "archetype": "Zal'Dry et sacrifices · agressif",
-      "description": "Des jetons Zal'Dry à foison (Terreur, Renfort Zal'Dry, Bel'Gu, Za'Lelelele), qu'on sacrifie pour piocher (Fosse aux cadavres), frapper (Offrande sanglante, Z'bela) ou faire grandir Etel. Deonna profite du sacrifice du Faux-Empereur par Zajaex'us. Héra et Khim Tay, avec la Cité Rouge et Lune rouge pour l'attaque, et Adlmarad, qui blesse un pion ou Empereur adverse à chaque carte piochée.",
+      "description": "Des jetons Zal'Dry à foison (Terreur, Renfort Zal'Dry, Bel'Gu, Za'Lelelele), qu'on sacrifie pour piocher (Fosse aux cadavres), frapper (Offrande sanglante, Z'bela) ou faire grandir Etel. Deonna profite du sacrifice du Faux-Empereur par Zajaex'us. Héra et Khim Tay, avec la Cité Rouge et Lune rouge pour l'attaque, et Aldmarad, qui blesse un pion ou Empereur adverse à chaque carte piochée.",
       "plan": "Poser Terreur et la Bibliothèque interdite, puis la Cité Rouge pour les deux faveurs ; inonder le plateau de Zal'Dry (Renfort Zal'Dry, Bel'Gu, Za'Lelelele qui les renforce) ; Charnier et Lune rouge font de chaque jeton une menace ; sacrifier les pions blessés pour piocher ou frapper ; Zajaex'us sacrifie le Faux-Empereur : il gagne +6/+6, et Deonna donne +5 ATK et +5 PV au vrai.",
       "cartes": [
         {
@@ -595,8 +595,8 @@
       "divinite": "hera",
       "empereur": "empereur-hera",
       "archetype": "Souffrance · agressif",
-      "description": "Héra pioche chaque fois qu'elle souffre : l'Autel du sacrifice, Amélia Rasdera, Tortionnaire et Baiser d'Héra la blessent exprès, Scarification les blesse aussi et les fait courir, et la Sangsue Géante ne coûte plus rien quand un de vos Empereurs a saigné depuis votre dernier tour (même pendant le tour adverse). Chaque carte piochée devient un jeton Pantin avec Adlmarad et une faveur Héra avec Mirenred. Les Gardes du corps encaissent à la place d'Héra.",
-      "plan": "Poser l'Autel du sacrifice, Pluie de Sang et les Antiquaires dès le premier tour ; blesser Héra un peu chaque tour (Autel, Tortionnaire, Amélia, Baiser d'Héra) pour piocher et payer les Sangsues Géantes à 0 ; foncer avec les Kysös et les Sangsues (Vermines en 4 H V) ; Mirenred change chaque carte piochée en faveur Héra, Adlmarad en jeton Pantin, qui blesse un pion ou Empereur adverse à sa mort ; Bénédiction Zal'Dry fait frapper deux fois un pion, qui repart ensuite (Hâte) ; les Gardes du corps, collés à Héra, prennent les coups à sa place ; finir avec Saignée. Surveiller les PV d'Héra : Bandages la soigne et pioche.",
+      "description": "Héra pioche chaque fois qu'elle souffre : l'Autel du sacrifice, Amélia Rasdera, Tortionnaire et Baiser d'Héra la blessent exprès, Scarification les blesse aussi et les fait courir, et la Sangsue Géante ne coûte plus rien quand un de vos Empereurs a saigné depuis votre dernier tour (même pendant le tour adverse). Chaque carte piochée devient un jeton Pantin avec Aldmarad et une faveur Héra avec Mirenred. Les Gardes du corps encaissent à la place d'Héra.",
+      "plan": "Poser l'Autel du sacrifice, Pluie de Sang et les Antiquaires dès le premier tour ; blesser Héra un peu chaque tour (Autel, Tortionnaire, Amélia, Baiser d'Héra) pour piocher et payer les Sangsues Géantes à 0 ; foncer avec les Kysös et les Sangsues (Vermines en 4 H V) ; Mirenred change chaque carte piochée en faveur Héra, Aldmarad en jeton Pantin, qui blesse un pion ou Empereur adverse à sa mort ; Bénédiction Zal'Dry fait frapper deux fois un pion, qui repart ensuite (Hâte) ; les Gardes du corps, collés à Héra, prennent les coups à sa place ; finir avec Saignée. Surveiller les PV d'Héra : Bandages la soigne et pioche.",
       "cartes": [
         {
           "id": "hera-autel-du-sacrifice",

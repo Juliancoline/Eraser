@@ -711,7 +711,7 @@ export function casesDePose(e: Etat, j: IdJoueur, m: Modele): Case[] {
       if (cap.declencheur !== 'aura') continue;
       for (const b of cap.effets) {
         if (b.brique !== 'zone_deploiement' || b.pour === 'soi') continue;
-        // Hodora (16/12/2026) : « votre 6e rangée pour vos pions bâtiments ».
+        // Hodara (ex-Hodora, 16/12/2026) : « votre 6e rangée pour vos pions bâtiments ».
         if (b.pions === 'pions_batiments' && !m.types.includes('Pion bâtiment')) continue;
         // SangRoyal (20/12/2026) : « dans la colonne de ce bâtiment » seulement.
         supplementaires.push(`${b.cases}:${o.uid}${b.colonne ? ':colonne' : ''}`);

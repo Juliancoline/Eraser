@@ -185,7 +185,7 @@ Produit par `node outils/suivi-cartes.ts --rapport` : ne pas modifier à la main
 | Scarification | `hera-peste-noire` | Rare | Sort | 2 | oui | testée |
 | Ymrid - Premier Huvry'Or | `renanda-scaphandrier` | Rare | Pion | 2 | oui | testée |
 | Z'bela - le Traître | `hera-ba-hal-traitre-zal-dry` | Rare | Pion | 2 | oui | testée |
-| Adlmarad - la Domination | `hera-adlmarad-la-domination` | Épique | Pion | 3 | oui | testée |
+| Aldmarad - la Domination | `hera-adlmarad-la-domination` | Épique | Pion | 3 | oui | testée |
 | Cité de Sang | `hera-gibet-des-rois` | Épique | Bâtiment | 3 | oui | testée |
 | Colonisation | `hera-echange-des-ames` | Épique | Sort | 3 | oui | testée |
 | Deonna - l'Équilibre et le Chaos | `empereur-deonna-l-equilibre-et-le-chaos` | Épique | Empereur | 3 | oui | testée |

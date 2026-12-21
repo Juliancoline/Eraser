@@ -127,7 +127,7 @@ function enCoursPorte(liste: PartieEnCours[], extra = ''): string {
 
 /**
  * Jouer : quatre portes le long de la couture, chacune son illustration fixe (ILLUSTRATIONS_PORTES : Rotas Qhat,
- * Adlmarad, Rodrygue IV, Leopold De Ponce ; demande de Julian du 21/12/2026). La I, en couleur, se pose en fondu sur
+ * Aldmarad, Rodrygue IV, Leopold De Ponce ; demande de Julian du 21/12/2026). La I, en couleur, se pose en fondu sur
  * l'Empereur du menu, qui se resserre dessous ; les II à IV sont en gris jusqu'au survol.
  */
 export function portesJouer(o: { partieLocaleEnCours: boolean; tempsTour: number }): string {
