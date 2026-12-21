@@ -30,6 +30,7 @@ import { iconeMotCle, iconeRarete, MOTS_CLES, TEINTES } from './dessin.ts';
 import type { Famille } from './dessin.ts';
 import { familleEmpereur, jetonEmpereur } from './jetons.ts';
 import { illustrationDe } from './illustrations.ts';
+import { COULEUR_NEUTRE, COULEURS_VIVES, nomsDivinites, partsDivinites, styleAnneau } from './couleurs-deck.ts';
 import { sessionPerdue } from './compte.ts';
 import { allerA, cadre, retourCoin } from './ecrans.ts';
 import { bilanCollection, collectionChargee, mesDecks, monDeck, oublierDeck, possedees, retenirDeck } from './ma-collection.ts';
@@ -420,6 +421,9 @@ function statutDeck(l: ListeDeck, libre = false): string {
 
 // ---------------------------------------------------------------- à droite : les decks en jetons, ou le deck ouvert
 
+/** Petit crayon : renommer un deck. */
+const CRAYON = '<svg class="md-crayon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l.8-3.6L13.6 3.6l2.8 2.8-8.8 8.8L4 16zM12 5.2l2.8 2.8"/></svg>';
+
 /** Adresse absolue de l'illustration d'une carte, ou '' : elle passe dans une variable CSS lue par menu.css (servi ailleurs). */
 const illustrationAbsolue = (id: string | null | undefined): string => {
   const src = illustrationDe(id);
@@ -438,10 +442,13 @@ function railDecks(): string {
   return `<aside class="md-rail" aria-label="Mes decks">
     <p class="md-rail-titre">Mes decks<b>${decks.length} / ${DECKS_MAX}</b></p>
     ${decks.map((d) => {
-      const e = etatDeck(d, collectionChargee()?.cartes ?? null);
-      const image = illustrationDe(d.empereur);
-      const empereur = MODELES.get(d.empereur ?? '')?.nom ?? 'sans Empereur';
-      return `<button type="button" class="md-rail-deck deck-${diviniteDuDeck(d)}${e.jouable ? '' : ' incomplet'}${ouvert === d.id ? ' choisi' : ''}" data-action="deck-ouvrir" data-id="${d.id}" aria-label="${echapper(d.nom)}" data-info="${echapper(`${d.nom} · ${empereur} · ${e.jouable ? 'Jouable' : `Grisé : ${e.raison ?? ''}`}`)}"><span class="md-rail-jeton"${image ? ` style="background-image:url(${image})"` : ''}></span><small>${e.total}/${TAILLE_DECK}</small></button>`;
+      // Le deck ouvert montre sa liste en cours (nom et cartes tapés depuis l'ouverture).
+      const l = ouvert === d.id && ed.liste ? ed.liste : d;
+      const e = etatDeck(l, collectionChargee()?.cartes ?? null);
+      const image = illustrationDe(l.empereur);
+      const empereur = MODELES.get(l.empereur ?? '')?.nom ?? 'sans Empereur';
+      const couleurs = nomsDivinites(partsDivinites(l));
+      return `<div class="md-rail-item${ouvert === d.id ? ' choisi' : ''}"><button type="button" class="md-rail-deck${e.jouable ? '' : ' incomplet'}${ouvert === d.id ? ' choisi' : ''}" style="${styleAnneau(l)}" data-action="deck-ouvrir" data-id="${d.id}" aria-label="${echapper(l.nom)}" data-info="${echapper(`${l.nom} · ${couleurs} · ${empereur} · ${e.jouable ? 'Jouable' : `Grisé : ${e.raison ?? ''}`}`)}"><span class="md-rail-jeton"${image ? ` style="background-image:url(${image})"` : ''}></span><small>${e.total}/${TAILLE_DECK}</small></button><span class="md-rail-nom"><b>${echapper(l.nom)}</b><button type="button" class="md-rail-renommer" data-action="deck-renommer" data-id="${d.id}" aria-label="Renommer « ${echapper(l.nom)} »" data-info="Renommer ce deck">${CRAYON}</button></span></div>`;
     }).join('')}
     ${plein ? '' : '<button type="button" class="md-rail-deck nouveau" data-action="deck-creation" aria-label="Nouveau deck" data-info="Nouveau deck"><span class="md-rail-jeton">+</span></button>'}
     <p class="meta md-rail-aide">${plein ? `Vous avez ${DECKS_MAX} decks : supprimez-en un pour en créer un autre. ` : ''}Un clic sur un deck pour le construire.</p>
@@ -462,9 +469,9 @@ function panneauDeck(): string {
     const ill = illustrationAbsolue(id);
     return `${ill ? `style="--ill:url(${ill})" ` : ''}data-id="${id}" data-apercu`;
   });
-  return `<aside class="plaque ecran-panneau md-deck zdk deck-${diviniteDuDeck(l)}" data-zone="deck" aria-label="Le deck">
+  return `<aside class="plaque ecran-panneau md-deck zdk deck-${diviniteDuDeck(l)}" style="${styleAnneau(l)}" data-zone="deck" aria-label="Le deck">
     <header class="zdk-ban${m ? '' : ' vide'}" style="--ill:url(${illustrationAbsolue(m?.id)})">
-      <input class="md-nom" type="text" maxlength="${NOM_MAX}" value="${echapper(l.nom)}" data-champ="deck-nom" aria-label="Nom du deck" spellcheck="false"><span class="md-statut">${statutDeck(l)}</span>
+      <label class="md-nom-cadre" data-info="Cliquez pour renommer le deck"><input class="md-nom" type="text" maxlength="${NOM_MAX}" value="${echapper(l.nom)}" data-champ="deck-nom" aria-label="Nom du deck" spellcheck="false">${CRAYON}</label><span class="md-statut">${statutDeck(l)}</span>
       <button type="button" class="zdk-emp" data-action="deck-onglet" data-onglet="empereurs"${m ? ` data-apercu="${m.id}"` : ''} title="Choisir l'Empereur du deck"><em>${m ? echapper(m.nom) : 'Empereur à choisir'}</em></button>
     </header>
     <ul class="md-liste">${lignes || '<li class="md-liste-vide meta">Cliquez une carte de la collection pour l\'ajouter au deck, ou glissez-la ici.</li>'}</ul>
@@ -669,7 +676,9 @@ function ongletEmpereurs(liste: Modele[]): string {
   const e = MODELES.get(id)!;
   const possede = possedees(id) > 0;
   const [nom, ...titre] = e.nom.split(' - ');
-  const couleur = TEINTES[e.deck as Famille]?.base ?? '#6f6a62';
+  // Couleurs vives (demande de Julian du 21/12/2026 : « on ne distingue pas assez de quelles couleurs sont les Empereurs »).
+  const couleurDe = (m: Modele) => (m.deck === 'universelles' ? COULEUR_NEUTRE : COULEURS_VIVES[m.deck as Deck] ?? COULEUR_NEUTRE);
+  const couleur = couleurDe(e);
   const ill = illustrationAbsolue(id);
   const divinite = e.deck === 'universelles' ? 'Universel' : NOMS_DECKS[e.deck as Deck] ?? '';
   const decks = mesDecks()
@@ -687,12 +696,14 @@ function ongletEmpereurs(liste: Modele[]): string {
         : '<span class="md-emp-bouton fait"><span>Non possédé</span></span>'
     : possede ? `<button type="button" class="md-emp-bouton" data-action="emp-nouveau" data-id="${id}"><i></i><span>Nouveau deck avec cet Empereur</span></button>`
       : '<span class="md-emp-bouton fait"><span>Non possédé</span></span>';
-  const jetons = liste.map((x) => `<button type="button" class="md-emp-item${possedees(x.id) > 0 ? '' : ' absent'}${x.id === id ? ' vu' : ''}" data-action="emp-voir" data-id="${x.id}" style="--c:${TEINTES[x.deck as Famille]?.base ?? '#6f6a62'}"><span class="md-emp-jeton"${fondImage(x.id)}></span><span>${echapper(x.nom.split(' - ')[0]!)}</span></button>`).join('');
+  // Les jetons rangés par divinité, sous le nom de chacune, à sa couleur.
+  const groupes = [...DECKS, 'universelles' as const].map((g) => [g, liste.filter((x) => x.deck === g)] as const).filter(([, l]) => l.length);
+  const jetons = groupes.map(([g, l]) => `<p class="md-emp-groupe" style="--c:${g === 'universelles' ? COULEUR_NEUTRE : COULEURS_VIVES[g]}"><i></i>${g === 'universelles' ? 'Sans divinité' : NOMS_DECKS[g]}</p>${l.map((x) => `<button type="button" class="md-emp-item${possedees(x.id) > 0 ? '' : ' absent'}${x.id === id ? ' vu' : ''}" data-action="emp-voir" data-id="${x.id}" style="--c:${couleurDe(x)}"><span class="md-emp-jeton"${fondImage(x.id)}></span><span>${echapper(x.nom.split(' - ')[0]!)}</span></button>`).join('')}`).join('');
   return `<div class="md-grille md-emp" data-zone="collection">
     <section class="md-emp-scene${possede ? '' : ' absent'}" style="--c:${couleur}${ill ? `;--ill:url(${ill})` : ''}">
       <div class="md-emp-im"></div><div class="md-emp-reflet"></div><div class="md-emp-voile"></div><i class="md-emp-couture"></i>
       <div class="md-emp-fiche">
-        <p class="md-emp-sur"><span class="md-emp-sphere"></span>${echapper(divinite)} · ${echapper(e.types.join(', '))}</p>
+        <p class="md-emp-sur"><span class="md-emp-sphere"></span><b class="md-emp-div">${echapper(divinite)}</b>${echapper(e.types.join(', '))}</p>
         <h2>${echapper(nom!)}</h2>${titre.length ? `<p class="md-emp-titre">${echapper(titre.join(' - '))}</p>` : ''}
         <div class="md-emp-chiffres"><span><small>ATK</small><b>${e.atk}</b></span><span class="pv"><small>PV</small><b>${e.pv}</b></span><span class="dp zg"><small>Déplacement</small>${grilleSeule(e.deplacement, 'dep', famille)}</span><span class="dp zg"><small>Portée</small>${grilleSeule(e.portee, 'por', famille)}</span></div>
         <div class="md-emp-capa">${capacites || '<p>Aucun effet.</p>'}</div>
@@ -759,9 +770,8 @@ export function ecranMesDecks(): string {
   if (ed.id !== null && !monDeck(ed.id)) { ed.id = null; ed.liste = null; }
   const construit = editeurDeckOuvert();
   const liste = ed.onglet === 'quetes' ? [] : listeCourante();
-  const aide = construit
-    ? `Construction de « ${echapper(ed.liste!.nom)} » : cliquez une carte pour l'ajouter, une ligne du deck pour la retirer ; clic droit : la carte en grand.`
-    : 'Cliquez une carte pour la voir en grand, ou un deck à droite pour le construire.';
+  // Pendant la construction, plus de phrase sous la grille (demande de Julian du 21/12/2026).
+  const aide = construit ? '' : 'Cliquez une carte pour la voir en grand, ou un deck à droite pour le construire.';
   return cadre('collection', `<main class="md-editeur col${construit ? ' construction' : ''}">
     <header class="md-entete">
       <div class="md-titre-ligne">
@@ -773,7 +783,7 @@ export function ecranMesDecks(): string {
       <div class="md-outils">${filtresCollection()}${trisCollection(liste.length)}</div>
     </header>
     ${grilleCollection(liste)}
-    <p class="md-aide meta">${aide}</p>
+    ${aide ? `<p class="md-aide meta">${aide}</p>` : ''}
     ${construit ? panneauDeck() : ''}${railDecks()}
   </main>${fenetreCreation()}`, { voile: true });
 }
@@ -857,9 +867,15 @@ export function clicMesDecks(el: HTMLElement, cible: EventTarget | null, rerendr
       if (dep) void creer({ nom: dep.nom, empereur: dep.empereur ?? empereurParDefaut(dep.divinite), cartes: Object.fromEntries(dep.cartes.map((c) => [c.id, c.n])) });
       return true;
     }
-    case 'deck-ouvrir': {
+    case 'deck-ouvrir': case 'deck-renommer': {
       const deck = monDeck(Number(d.id));
-      if (deck) { messageListe = ''; editer(deck); cacherApercu(); rerendre(); }
+      if (!deck) return true;
+      messageListe = '';
+      if (ed.id !== deck.id || !editeurDeckOuvert()) editer(deck);
+      cacherApercu();
+      // « Renommer » ouvre le deck, son nom choisi dans le champ, prêt à être tapé.
+      if (d.action === 'deck-renommer') ed.champ = 'nom';
+      rerendre();
       return true;
     }
     case 'deck-onglet':
@@ -1046,6 +1062,10 @@ export function apresRenduMesDecks(racine: HTMLElement): void {
       const n = Math.min(ed.curseur, champ.value.length);
       champ.setSelectionRange(n, n);
     }
+  }
+  if (ed.champ === 'nom') {
+    const champ = racine.querySelector<HTMLInputElement>('[data-champ="deck-nom"]');
+    if (champ) { champ.focus({ preventScroll: true }); champ.select(); }
   }
   ed.champ = '';
   ed.curseur = null;

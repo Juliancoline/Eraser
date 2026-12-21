@@ -19,7 +19,7 @@
 //                                                             créateur supprime la partie, l'autre libère son siège)
 //   POST /api/parties/:code/options   { jeton, options }    → { ok: true } (créateur, avant la première action ;
 //                                                             options : chronoSecondes et bacASable seulement)
-//   POST /api/parties/:code/revanche  { jeton }             → { code, jeton, joueur } dans la nouvelle partie
+//   POST /api/parties/:code/revanche  { jeton, deck? }      → { code, jeton, joueur } dans la nouvelle partie (deck : en changer)
 //   POST /api/parties/:code/chat      { jeton, texte }      → { ok: true } (discussion ; les deux joueurs seulement)
 // Créer, rejoindre une partie ou y changer de deck demande d'être connecté (décision de Julian du 13/12/2026 : sans
 // compte, on ne joue pas) ; le joueur y est inscrit sous son pseudo. Le deck est un de ses decks (40 cartes) ou un deck
@@ -55,6 +55,14 @@
 //   POST /api/seul/points             { nom, donnees }      → 201 le point
 //   GET  /api/seul/points/:id                               → { donnees }
 //   POST /api/seul/points/:id/supprimer                     → { ok: true }
+//
+// Amis (amis.ts, 21/12/2026), joueur connecté :
+//   GET  /api/amis                                          → { amis: [{ pseudo, enLigne, activite, defiEnvoye }], recues, envoyees, defis }
+//   POST /api/amis/demander           { pseudo }            → la liste (demande, ou acceptation si l'autre vous a demandé)
+//   POST /api/amis/accepter           { pseudo }            → la liste
+//   POST /api/amis/retirer            { pseudo }            → la liste (refuser, annuler une demande, retirer un ami)
+//   POST /api/amis/defier             { pseudo, deck?, options? } → 201 { code, jeton, joueur: 0 } (partie proposée à l'ami)
+//   POST /api/amis/refuser-defi       { code }              → la liste
 //
 // Boutique (boutique.ts, règles dans data/paquets.json et src/moteur/paquets.ts), joueur connecté :
 //   GET  /api/boutique                                      → { ecus, monnaie, paquets, versions, divinites, aOuvrir,
@@ -92,6 +100,7 @@ import { TAILLE_SAUVEGARDE_MAX } from './decks.ts';
 import type { DecksJoueurs, Sauvegardes } from './decks.ts';
 import type { FileAttente } from './file-attente.ts';
 import type { Profils } from './profils.ts';
+import type { Amis } from './amis.ts';
 import { DUREE_SESSION_JOURS } from './comptes.ts';
 import type { CompteConnecte, Comptes, Connexion } from './comptes.ts';
 import { ErreurAcces, lireOptionsReglables } from './parties.ts';
@@ -106,6 +115,7 @@ export interface ContexteApplication {
   boutique: Boutique;
   file: FileAttente;
   profils: Profils;
+  amis: Amis;
   /** Dossier de la page construite (dist). */
   dossierPage: string;
   /** Cookie de session réservé au https (en ligne) ; faux en local, en http. */
@@ -158,7 +168,7 @@ function ipDe(req: IncomingMessage): string {
 }
 
 export function creerApplication(ctx: ContexteApplication): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
-  const { parties, comptes, collections, decks, sauvegardes, boutique, file, profils } = ctx;
+  const { parties, comptes, collections, decks, sauvegardes, boutique, file, profils, amis } = ctx;
 
   const cookieSession = (valeur: string, ageSecondes: number) =>
     `${COOKIE}=${encodeURIComponent(valeur)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${ageSecondes}${ctx.cookieSecurise ? '; Secure' : ''}`;
@@ -171,6 +181,8 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
   async function exigerCompte(req: IncomingMessage): Promise<CompteConnecte> {
     const c = await compteDe(req);
     if (!c) throw new ErreurAcces(401, 'Connectez-vous d\'abord.');
+    // Présence pour les amis : le compte vient de parler au serveur.
+    amis.vu(c.id);
     return c;
   }
 
@@ -329,6 +341,30 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
     return repondre(res, 404, { erreur: 'Adresse inconnue.' });
   }
 
+  /** Amis (amis.ts) : liste et présence, demandes, défis. */
+  async function routeAmis(req: IncomingMessage, res: ServerResponse, quoi: string | undefined): Promise<void> {
+    const c = await exigerCompte(req);
+    if (req.method === 'GET' && !quoi) return repondre(res, 200, await amis.lire(c.id));
+    if (req.method !== 'POST') return repondre(res, 404, { erreur: 'Adresse inconnue.' });
+    const corps = await lireCorps(req);
+    switch (quoi) {
+      case 'demander': return repondre(res, 200, await amis.demander(c.id, corps.pseudo));
+      case 'accepter': return repondre(res, 200, await amis.accepter(c.id, corps.pseudo));
+      case 'retirer': return repondre(res, 200, await amis.retirer(c.id, corps.pseudo));
+      case 'defier': {
+        // Une partie comme « Avec un ami » (deck et réglages du salon), proposée à l'ami, qui la rejoint par son code.
+        const ami = await amis.ami(c.id, corps.pseudo);
+        const siege = parties.creer(lireOptionsReglables(corps.options), await deckDuJoueur(c, corps.deck), joueur(c));
+        amis.noterDefi(siege.code, { id: c.id, pseudo: c.pseudo }, ami.id);
+        return repondre(res, 201, siege);
+      }
+      case 'refuser-defi':
+        amis.refuserDefi(c.id, corps.code);
+        return repondre(res, 200, await amis.lire(c.id));
+    }
+    return repondre(res, 404, { erreur: 'Adresse inconnue.' });
+  }
+
   async function routePartie(req: IncomingMessage, res: ServerResponse, morceaux: string[], url: URL): Promise<void> {
     // GET /api/parties : les parties en cours du compte.
     if (req.method === 'GET' && morceaux.length === 2) return repondre(res, 200, { parties: parties.miennes((await exigerCompte(req)).id) });
@@ -366,8 +402,11 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
       case 'options':
         parties.regler(code, exigerJeton(), corps.options);
         return repondre(res, 200, { ok: true });
-      case 'revanche':
-        return repondre(res, 200, parties.revanche(code, jeton));
+      case 'revanche': {
+        // { jeton, deck? } : sans deck, chacun garde le sien ; avec, il est vérifié comme à la création (collection).
+        const deck = corps.deck === undefined || corps.deck === null ? undefined : await deckDuJoueur(await exigerCompte(req), corps.deck);
+        return repondre(res, 200, parties.revanche(code, jeton, deck));
+      }
       case 'chat':
         parties.discuter(code, exigerJeton(), corps.texte);
         return repondre(res, 200, { ok: true });
@@ -402,6 +441,7 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
         return repondre(res, 200, await profils.lire(url.searchParams.get('pseudo')));
       }
       if (morceaux[1] === 'decks' && morceaux.length <= 4) return await routeDecks(req, res, morceaux);
+      if (morceaux[1] === 'amis' && morceaux.length <= 3) return await routeAmis(req, res, morceaux[2]);
       if (morceaux[1] === 'seul' && morceaux.length <= 5) return await routeSeul(req, res, morceaux);
       if (morceaux[1] === 'parties') return await routePartie(req, res, morceaux, url);
       repondre(res, 404, { erreur: 'Adresse inconnue.' });

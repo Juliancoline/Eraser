@@ -22,7 +22,7 @@ import jetonsBruts from '../../data/cartes/jetons.json' with { type: 'json' };
 import { bilanVide, compterBilan } from '../moteur/bilan.ts';
 import type { Bilan } from '../moteur/bilan.ts';
 import { REGLES_PAR_DEFAUT } from '../moteur/regles.ts';
-import { choixDe, deckComplet, deckPourChoix, decksSeul, listeDuChoix, modifierChoix, raisonChoix } from './choix-deck.ts';
+import { choixDe, deckComplet, deckPourChoix, decksSeul, lignesDecksCompactes, listeDuChoix, modifierChoix, premierJouable, raisonChoix } from './choix-deck.ts';
 import type { ChoixDeck } from './choix-deck.ts';
 import { actionsLoupeDeck, deckEnConstruction } from './mes-decks.ts';
 import { maBoutique, partiesEnCours, possedees, retenirSeul, retenirSeulEnCours, seulDuCompte } from './ma-collection.ts';
@@ -36,6 +36,8 @@ import type { Instantane } from './animations.ts';
 import { iconeDivinite, iconeQuete, MARQUE_FLEUR, MARQUE_INFECTION, MARQUE_PIEGE, voileCendre, iconeRessource, imageDeFond, installerDessins, mesuresPlateau, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
 import { ATK_BAISSE, ATK_HAUSSE, familleEmpereur, jetonBatiment, jetonEmpereur, jetonPion, nomCourt, PV_BLESSE, type Cote } from './jetons.ts';
 import { actualiserBoutique, actualiserParties, compteActuel, demarrerComptes, sessionPerdue } from './compte.ts';
+import { brancherAmis } from './amis.ts';
+import type { BranchementAmis } from './amis.ts';
 import { toucheBoutique } from './boutique.ts';
 import { allerA, apresRenduEcran, clicEcran, ecranCourant, reglagesAmi, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran, soumissionEcran } from './ecrans.ts';
 import type { ContexteEcrans, DonneesFin, DonneesSalon, Ecran } from './ecrans.ts';
@@ -45,7 +47,7 @@ import { appliquerZoom, cacherInfobulle, changerZoom, installerInfobulles, taill
 import type { EtatActif, Famille, OptionsCarte } from './carte.ts';
 import type { Vue, VuePion, VueQuete } from '../moteur/vue.ts';
 import type { LigneChat, Message } from '../serveur/parties.ts';
-import { brancherMiseEnRelation } from './mise-en-relation.ts';
+import { brancherMiseEnRelation, ouvrirProfil } from './mise-en-relation.ts';
 import { brancherOrdinateur } from './ordinateur.ts';
 import { REGLES_EN_LIGNE } from '../moteur/en-ligne.ts';
 import { NOMS_NIVEAUX } from '../ia/niveaux.ts';
@@ -1201,6 +1203,9 @@ function rendre(): void {
     return;
   }
   if (!message) {
+    // Une partie créée depuis la table « Avec un ami » : la table reste le temps que le salon arrive (il est dessiné
+    // dans la même table), sans écran de chargement entre les deux.
+    if (salonOuvert && app.querySelector('.zm-table')) return;
     poserEcran(htmlChargement(`Connexion à la partie ${session.code}`));
     return;
   }
@@ -1212,7 +1217,7 @@ function rendre(): void {
   if (salonOuvert && !session.local) {
     if (v.nombreActions > 0 || v.resultat) salonOuvert = false;
     else {
-      avecDefilement(app, () => poserEcran(rendreSalon(donneesSalon(v))));
+      avecDefilement(app, () => poserEcran(rendreSalon(donneesSalon(v), contexteEcrans().version)));
       apresRenduEcran(app);
       return;
     }
@@ -1951,8 +1956,27 @@ function donneesFin(v: Vue): DonneesFin {
     ...(neutre ? {} : gainDe(session!.code)),
     monnaie: monnaie.charAt(0).toUpperCase() + monnaie.slice(1),
     revanche: moi !== null,
+    choixRevanche: revancheDeck && !session!.local ? htmlChoixRevanche() : '',
     changerDeck: session!.local ? 'jouer-seul' : moi === null ? null : message?.ordinateur ? 'ordinateur' : message?.trouvee ? 'trouver' : 'rejoindre',
   };
+}
+
+/**
+ * Revanche (demande de Julian du 21/12/2026 : « revanche doit nous fournir la possibilité de changer de deck ») : le
+ * deck choisi pour la revanche ; null tant que le choix n'est pas ouvert. « Revanche » ouvre ce choix sur l'écran de fin
+ * (le deck de la partie déjà coché), « Lancer la revanche » l'envoie au serveur avec ce deck.
+ */
+let revancheDeck: ChoixDeck | null = null;
+
+function htmlChoixRevanche(): string {
+  const autreJ = session?.joueur === 1 ? 0 : 1;
+  const propose = message?.revanche ? `${pseudoDe(autreJ as IdJoueur) ?? 'Votre adversaire'} vous propose une revanche. ` : '';
+  const texte = message?.ordinateur ? 'L\'ordinateur garde son deck.' : `${propose}Votre adversaire garde le sien, ou en choisit un autre de son côté.`;
+  return `<div class="zrv-fond" data-action="revanche-fermer"><section class="zrv" role="dialog" aria-label="Revanche : choisir son deck">
+    <p class="zrv-sur">Revanche</p><h2>Avec quel deck ?</h2><p class="zrv-texte">${echapper(texte)}</p>
+    <div class="zrv-liste">${lignesDecksCompactes({ actuel: revancheDeck, action: 'revanche-deck', cle: 'revanche' })}</div>
+    <div class="zrv-bas"><button type="button" class="zrv-annuler" data-action="revanche-fermer">Annuler</button><button type="button" class="zrv-go" data-action="revanche-lancer"${revancheDeck && raisonChoix(revancheDeck) === null ? '' : ' disabled'}><b>Lancer la revanche</b><u aria-hidden="true">›</u></button></div>
+  </section></div>`;
 }
 
 function rendreSurcouche(v: Vue): string {
@@ -2744,32 +2768,10 @@ function arriver(d: DonneesArrivee, demarrer: () => void | Promise<void>, quandP
   return lancerArrivee(d, demarrer, () => !session || (!!message && !!app.querySelector('.partie, .salon')), quandPrete);
 }
 
-/** Ce que montre le retour au menu : l'arrivée de cette partie, ou ce qu'on en sait (partie reprise). */
-function donneesRetour(): DonneesArrivee {
-  const v = message?.vue;
-  const decks = v?.options.decksConstruits;
-  const moi = session?.joueur ?? 0;
-  const autreJ = (moi === 1 ? 0 : 1) as IdJoueur;
-  const fini = !!v?.resultat;
-  const c = (j: IdJoueur, connu: JoueurArrivee | undefined): JoueurArrivee => {
-    if (connu?.cache && !fini) return { ...connu };
-    const emp = v?.construits.empereurs?.[j] ?? decks?.[j]?.empereur ?? null;
-    return { lab: connu?.lab ?? `Joueur ${j + 1}`, nom: connu?.nom ?? pseudoDe(j) ?? `Joueur ${j + 1}`, sous: sousDeck(decks?.[j]?.nom, emp), emp };
-  };
-  const base = arrivee;
-  return {
-    num: base?.num ?? (session?.local ? 'IV' : message?.ordinateur ? 'II' : message?.trouvee ? 'I' : 'III'),
-    mode: base?.mode ?? (session?.local ? 'Jouer seul' : message?.ordinateur ? 'Contre l\'ordinateur' : message?.trouvee ? 'Trouver un adversaire' : 'Avec un ami'),
-    statut: 'Retour au menu',
-    moi: c(session?.local ? 0 : moi, base?.moi ?? (session?.local ? { lab: 'Joueur 1 · camp du bas', nom: 'Joueur 1', sous: '', emp: null } : { lab: 'Vous', nom: pseudoMoi(), sous: '', emp: null })),
-    adv: c(session?.local ? 1 : autreJ, base?.adv ?? (session?.local ? { lab: 'Joueur 2 · camp du haut', nom: 'Joueur 2', sous: '', emp: null } : { lab: 'Adversaire', nom: pseudoDe(autreJ) ?? 'Adversaire', sous: 'Deck caché jusqu\'à la fin', emp: null, cache: true })),
-  };
-}
-
-/** Quitte la partie derrière le voile du retour (les moitiés se referment sur le plateau, puis s'ouvrent sur le menu). */
-function revenirAuMenu(suite: () => void): void {
+/** Quitte la partie derrière l'écran de chargement du menu (arrivee.ts), qui se fond dans le menu ou la table. */
+function revenirAuMenu(suite: () => void, statut = 'Retour au menu'): void {
   if (!session) { suite(); return; }
-  void lancerRetour(donneesRetour(), () => { suite(); arrivee = null; });
+  void lancerRetour(statut, () => { suite(); arrivee = null; });
 }
 
 /** L'arrivée d'une partie « Jouer seul » : les deux camps, joueur 1 en bas. */
@@ -2880,10 +2882,26 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
         const nouvelle: SauvegardeLocale = { graine: Math.floor(Math.random() * 2 ** 32), options: etatLocal?.options ?? { bacASable: true }, actions: [] };
         return void arriver(arriveeSeul(nouvelle, false, 'Revanche'), () => demarrerLocal(nouvelle));
       }
-      if (!session?.jeton) return;
+      if (!session?.jeton || session.joueur === null) return;
+      // Le choix du deck de la revanche s'ouvre, le deck de la partie coché.
+      const actuel = choixDe(message?.vue.options.decksConstruits?.[session.joueur] as DeckConstruit | undefined);
+      revancheDeck = actuel && raisonChoix(actuel) === null ? actuel : premierJouable();
+      rendre();
+      return;
+    }
+    case 'revanche-deck': if (d.deck && raisonChoix(d.deck) === null) { revancheDeck = d.deck; rendre(); } return;
+    case 'revanche-fermer':
+      if (cible.classList.contains('zrv-fond') && ev.target !== cible) return;
+      revancheDeck = null; rendre(); return;
+    case 'revanche-lancer': {
+      if (!session?.jeton || !revancheDeck) return;
       try {
-        const r = await requete<{ code: string; jeton: string; joueur: IdJoueur }>(`/api/parties/${session.code}/revanche`, { jeton: session.jeton });
+        const r = await requete<{ code: string; jeton: string; joueur: IdJoueur }>(`/api/parties/${session.code}/revanche`, { jeton: session.jeton, deck: deckPourChoix(revancheDeck) });
+        // Entre amis, la revanche s'ouvre sur son salon : on y voit l'ami arriver, et chacun peut encore changer de deck.
+        const entreAmis = !message?.trouvee && !message?.ordinateur;
+        revancheDeck = null;
         journal.length = 0;
+        salonOuvert = entreAmis;
         connecter(r);
       } catch (err) { notifier((err as Error).message); }
       return;
@@ -2935,7 +2953,7 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
       return revenirAuMenu(() => {
         if (session?.local && message?.vue.resultat) ecrireSeul(null, true);
         quitterPartie(vers);
-      });
+      }, 'Choix des decks');
     }
     case 'menu-principal':
     case 'nouvelle':
@@ -4881,8 +4899,17 @@ const reprendreSeul = parametres.has('local');
 // de partie reçu, ou la partie « Jouer seul » en cours (gardée sur le compte), qu'une fois le joueur connecté et ses
 // données chargées. Les liens reçus par e-mail (confirmation, nouveau mot de passe) sont suivis aussi ; une partie
 // ouverte ne se redessine pas.
+/** Le tiroir des amis (amis.ts) : un défi envoyé ouvre le salon, un défi relevé rejoint la partie. */
+const branchementAmis: BranchementAmis = {
+  arriverAuSalon: (siege) => { allerA('menu'); salonOuvert = true; connecter(siege); },
+  rejoindre: (code, deck) => void ouvrir(code, deck),
+  profil: (pseudo) => void ouvrirProfil(pseudo),
+  changement: () => { if (!session) rendre(); },
+  enPartie: () => session !== null,
+};
+
 demarrerComptes(parametres, {
-  rerendre: () => { if (!session) rendre(); },
+  rerendre: () => { if (compteActuel()) brancherAmis(branchementAmis); if (!session) rendre(); },
   annoncer: notifier,
   quandPret: () => {
     if (session) return;

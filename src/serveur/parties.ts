@@ -395,6 +395,28 @@ export class Parties {
     return liste.sort((a, b) => b.creeeLe.localeCompare(a.creeeLe));
   }
 
+  /**
+   * Ce que fait un compte en ce moment, pour ses amis : « en partie » s'il est branché sur une partie commencée et pas
+   * finie, « au salon » s'il est branché sur une partie pas encore commencée, sinon null.
+   */
+  activite(compteId: number): 'partie' | 'salon' | null {
+    let salon = false;
+    for (const p of this.parties.values()) {
+      const joueur = p.comptes.findIndex((c) => c?.id === compteId);
+      if (joueur < 0 || p.etat.resultat) continue;
+      if (![...p.abonnes].some((a) => a.joueur === joueur)) continue;
+      if (p.etat.historique.length > 0 || p.trouvee || p.ordinateur) return 'partie';
+      salon = true;
+    }
+    return salon ? 'salon' : null;
+  }
+
+  /** La partie existe-t-elle encore, pas commencée, avec un siège libre ? (un défi d'ami qui attend) */
+  ouverte(code: string): boolean {
+    const p = this.parties.get(code);
+    return !!p && !p.etat.resultat && !p.etat.historique.length && !p.jetons[1];
+  }
+
   /** Joueur correspondant au jeton (null pour un spectateur sans jeton). */
   joueurDe(code: string, jeton: string | null): IdJoueur | null {
     const p = this.partie(code);
@@ -644,19 +666,29 @@ export class Parties {
    * nouvelle graine) où il prend le siège 0 ; l'autre joueur, en la demandant à son tour, y prend le siège 1. Un joueur
    * qui la redemande retrouve son siège. Les abonnés de l'ancienne partie reçoivent le code dans le champ revanche.
    */
-  revanche(code: string, jeton: string | null): Siege {
+  revanche(code: string, jeton: string | null, deck?: DeckConstruit): Siege {
     const p = this.partie(code);
     const joueur = this.joueurDe(code, jeton);
     if (joueur === null) throw new ErreurAcces(403, 'Seuls les deux joueurs de cette partie peuvent demander une revanche.');
     if (!p.etat.resultat) throw new ErreurAcces(400, 'La partie n\'est pas terminée.');
     const deja = p.revanche?.sieges[joueur];
-    if (deja) return deja;
+    if (deja) {
+      // Redemandée avec un autre deck (demande de Julian du 21/12/2026 : « revanche doit nous fournir la possibilité
+      // de changer de deck ») : tant que la revanche n'a pas commencé, le deck du joueur change.
+      const r = this.parties.get(deja.code);
+      if (deck && r && !r.etat.historique.length && !r.ordinateur) {
+        this.recreer(r, { decksConstruits: this.avecDeck(r, deja.joueur, deck) });
+        this.sauver(r);
+        this.diffuser(r, []);
+      }
+      return deja;
+    }
     if (p.ordinateur) {
-      // Contre l'ordinateur : une nouvelle partie, même niveau, mêmes decks.
+      // Contre l'ordinateur : une nouvelle partie, même niveau, même deck pour lui ; le joueur peut changer le sien.
       const decks = p.etat.options.decksConstruits ?? decksParDefaut();
       const humain = joueur;
       if (!p.comptes[humain]) throw new ErreurAcces(403, 'Connectez-vous d\'abord.');
-      const siege = this.creerContreOrdinateur(decks[humain], p.comptes[humain]!, p.ordinateur.niveau, decks[p.ordinateur.joueur]);
+      const siege = this.creerContreOrdinateur(deck ?? decks[humain], p.comptes[humain]!, p.ordinateur.niveau, decks[p.ordinateur.joueur]);
       p.revanche = { code: siege.code, sieges: [null, null] };
       p.revanche.sieges[humain] = siege;
       this.sauver(p);
@@ -664,16 +696,16 @@ export class Parties {
       return siege;
     }
     if (!p.revanche) {
-      // Chacun garde son deck : celui qui demande la revanche le premier prend le siège 0.
+      // Chacun garde son deck, sauf s'il en choisit un autre : celui qui demande la revanche le premier prend le siège 0.
       const anciens = p.etat.options.decksConstruits ?? decksParDefaut();
       // Chaque siège garde aussi son compte.
       // Les règles du jeu du moment, avec le chrono, le bac à sable et le premier joueur de la partie (null : tiré au sort).
       const { chronoSecondes, bacASable, premierJoueur } = p.etat.options;
-      const siege = this.creer({ chronoSecondes, bacASable, premierJoueur, decksConstruits: [anciens[joueur], anciens[joueur === 0 ? 1 : 0]] }, undefined, p.comptes[joueur], p.trouvee);
+      const siege = this.creer({ chronoSecondes, bacASable, premierJoueur, decksConstruits: [deck ?? anciens[joueur], anciens[joueur === 0 ? 1 : 0]] }, undefined, p.comptes[joueur], p.trouvee);
       p.revanche = { code: siege.code, sieges: [null, null] };
       p.revanche.sieges[joueur] = siege;
     } else {
-      p.revanche.sieges[joueur] = this.rejoindre(p.revanche.code, undefined, p.comptes[joueur]);
+      p.revanche.sieges[joueur] = this.rejoindre(p.revanche.code, deck, p.comptes[joueur]);
     }
     this.sauver(p);
     this.diffuser(p, []);

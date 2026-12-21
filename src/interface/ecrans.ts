@@ -9,10 +9,10 @@
 import { MODELES } from '../moteur/cartes.ts';
 import type { Deck, Modele, OptionsRegles } from '../moteur/types.ts';
 import { ajusterTextes, echapper } from './carte.ts';
-import { iconeDivinite, iconeMotCle, imageDeFond, installerDessins, MOTS_CLES, PLATEAU, plateauSvg } from './dessin.ts';
+import { iconeMotCle, imageDeFond, installerDessins, MOTS_CLES, PLATEAU, plateauSvg } from './dessin.ts';
 import { jetonEmpereur, jetonPion, type Cote } from './jetons.ts';
 import { illustrationDe } from './illustrations.ts';
-import { clicChoixDeck, decksSeul, listeDuChoix, premierJouable, raisonChoix, selecteurDeck } from './choix-deck.ts';
+import { clicChoixDeck, decksSeul, listeDuChoix, premierJouable, raisonChoix } from './choix-deck.ts';
 import type { ChoixDeck } from './choix-deck.ts';
 import { chapitresLivret, REGLES_MOTS_CLES } from './livret.ts';
 import type { BlocLivret } from './livret.ts';
@@ -27,7 +27,7 @@ import { basculerPleinEcran, enPleinEcran } from './plein-ecran.ts';
 import { clicTrouver, entrerTrouver, ouvrirProfil, quitterTrouver, tableTrouver } from './mise-en-relation.ts';
 import { clicOrdinateur, tableOrdinateur } from './ordinateur.ts';
 import { ZOOM_MAX, ZOOM_MIN, zoomActuel } from './zoom.ts';
-import { actionTable, cadreTable, enCoursTable, jetonTable, listeDecksTable, portesJouer, reglesScene, sceneGardee, sceneMenu, sectionTable, segmentsTable, tiroirOptions } from './scene-menu.ts';
+import { actionTable, cadreTable, enCoursTable, jetonTable, ligneDeckTable, listeDecksTable, portesJouer, reglesScene, sceneGardee, sceneMenu, sectionTable, segmentsTable, tiroirOptions } from './scene-menu.ts';
 import type { SousEcran } from './scene-menu.ts';
 import { empereurDuMenu } from './tirage-empereurs.ts';
 import { htmlFin } from './arrivee.ts';
@@ -224,7 +224,7 @@ function tableSeul(ctx: ContexteEcrans, empereur: string | null): string {
   const decks = decksSeul();
   const camps = decks.map((k, i) => {
     const l = listeDuChoix(k);
-    return `<button type="button" class="zx-row${coteSeul === i ? ' on' : ''}" data-action="seul-cote" data-cote="${i}">${jetonTable(l?.empereur)}<span class="zx-n"><b>${echapper(l?.nom ?? 'Aucun deck')}</b><span>Joueur ${i + 1} · camp du ${i ? 'haut' : 'bas'}</span><em>${coteSeul === i ? 'choix en cours' : 'changer'}</em></span></button>`;
+    return `<button type="button" class="zx-row${coteSeul === i ? ' on' : ''}" data-action="seul-cote" data-cote="${i}">${jetonTable(l?.empereur, false, l)}<span class="zx-n"><b>${echapper(l?.nom ?? 'Aucun deck')}</b><span>Joueur ${i + 1} · camp du ${i ? 'haut' : 'bas'}</span><em>${coteSeul === i ? 'choix en cours' : 'changer'}</em></span></button>`;
   }).join('');
   const points = ctx.pointsSauvegarde.length
     ? ctx.pointsSauvegarde.map((p) => `<div class="zx-row zx-pt"><span class="zx-ls"></span><span class="zx-n"><b>${echapper(p.nom)}</b><span>${echapper(p.date)} · ${pluriel(p.actions, 'action')}</span></span><button type="button" class="zx-lien" data-action="charger-point" data-id="${p.id}">Charger</button><button type="button" class="zx-lien x" data-action="supprimer-point" data-id="${p.id}" data-nom="${echapper(p.nom)}" aria-label="Supprimer">✕</button></div>`).join('')
@@ -310,74 +310,62 @@ function saisieCode(ev: Event, cible: HTMLInputElement): boolean {
 const CHRONOS: readonly (number | null)[] = [null, 30, 60, 90, 120];
 const libelleChrono = (s: number | null) => (s === null ? 'Sans limite' : `${s} s`);
 
-/** Pastille du siège d'un joueur (son numéro) ; cercle pointillé pour un siège libre. */
-const pastilleCamp = (siege: 0 | 1, present: boolean) => `<span class="salon-camp ${present ? 'occupe' : 'libre'}" aria-hidden="true">${present ? siege + 1 : ''}</span>`;
-
-function ligneJoueur(d: DonneesSalon, siege: 0 | 1): string {
+/**
+ * Un siège du salon, en ligne de table : le jeton de l'Empereur du deck cerclé de ses couleurs (le deck adverse reste
+ * caché : « ? »), le pseudo (qui ouvre son profil), son deck et son état.
+ */
+function siegeSalon(d: DonneesSalon, siege: 0 | 1): string {
   const pseudo = d.pseudos[siege];
-  const nom = pseudo
-    ? d.moi === siege ? `${echapper(pseudo)} <span class="salon-couleur">(vous)</span>`
-      : `<button type="button" class="lien" data-action="profil" data-pseudo="${echapper(pseudo)}" data-info="Voir le profil de ${echapper(pseudo)}.">${echapper(pseudo)}</button>`
-    : d.moi === null ? `Joueur ${siege + 1}` : d.moi === siege ? 'Vous' : 'Adversaire';
+  const moi = d.moi === siege;
   if (!d.sieges[siege]) {
-    return `<li class="salon-joueur attente">${pastilleCamp(siege, false)}<span class="salon-attente">En attente ${d.moi === null ? `du joueur ${siege + 1}` : "d'un adversaire"}…</span></li>`;
+    return `<div class="zx-row zx-pt zs-siege libre"><span class="zx-jt hasard">…</span><span class="zx-n"><b>En attente ${d.moi === null ? `du joueur ${siege + 1}` : 'de votre ami'}</b><span>Il rejoint avec le code ou le lien.</span><em>Joueur ${siege + 1}</em></span></div>`;
   }
-  const etat = d.connectes[siege] ? '<span class="salon-etat pret">prêt</span>' : '<span class="salon-etat absent">déconnecté</span>';
+  const nom = pseudo
+    ? moi ? `${echapper(pseudo)} <small>(vous)</small>` : `<button type="button" class="lien" data-action="profil" data-pseudo="${echapper(pseudo)}" data-info="Voir le profil de ${echapper(pseudo)}.">${echapper(pseudo)}</button>`
+    : d.moi === null ? `Joueur ${siege + 1}` : moi ? 'Vous' : 'Votre ami';
+  const l = moi && d.monDeck ? listeDuChoix(d.monDeck) : null;
   const deck = d.decks[siege];
-  const deckHtml = !deck ? '' : deck.divinite
-    ? `<span class="salon-deck deck-${deck.divinite}">${iconeDivinite(deck.divinite, undefined, undefined, 'choix-deck-sceau')}${echapper(deck.nom)}</span>`
-    : `<span class="salon-deck deck-cache">${echapper(deck.nom)}</span>`;
-  return `<li class="salon-joueur">${pastilleCamp(siege, true)}<span class="salon-nom">${nom}</span>${deckHtml}${etat}</li>`;
+  const jeton = l ? jetonTable(l.empereur, false, l) : '<span class="zx-jt hasard">?</span>';
+  const deckTexte = l ? l.nom : deck ? (deck.divinite ? deck.nom : 'Deck choisi, caché jusqu\'à la fin') : 'Pas encore de deck';
+  const etat = d.connectes[siege] ? '<i class="zs-etat pret">connecté</i>' : '<i class="zs-etat absent">déconnecté</i>';
+  return `<div class="zx-row zx-pt zs-siege${moi ? ' moi' : ''}">${jeton}<span class="zx-n"><b>${nom}</b><span>${echapper(deckTexte)}</span><em>Joueur ${siege + 1}</em></span>${etat}</div>`;
 }
 
-/** Écran « Créer une partie » : code à transmettre, joueurs présents, temps par tour, bac à sable, lancement. */
-export function rendreSalon(d: DonneesSalon): string {
-  const code = d.code.length === LONGUEUR_CODE ? `${d.code.slice(0, 3)}<span class="salon-point" aria-hidden="true">·</span>${d.code.slice(3)}` : echapper(d.code);
+/**
+ * Le salon d'une partie entre amis (refait le 21/12/2026, demande de Julian : « la partie créer une partie n'a pas du
+ * tout été mise à jour avec le reste du site ») : la table III de « Jouer », comme « Avec un ami ». À gauche, votre deck
+ * parmi les vôtres (jeton cerclé de ses couleurs) ; à droite, sur le fil d'or, le code à envoyer, les deux joueurs, les
+ * réglages et le lancement. Les actions restent celles que main.ts traite (choisir-deck, regler-*, lancer-partie,
+ * quitter-salon, copier).
+ */
+export function rendreSalon(d: DonneesSalon, version: string): string {
+  const empereur = empereurDuMenu(false);
+  return cadre('menu', sceneMenu({ empereur, sous: 'rejoindre', contenu: tableSalon(d, empereur), version }), { sansFond: true });
+}
+
+function tableSalon(d: DonneesSalon, empereur: string | null): string {
+  const code = d.code.length === LONGUEUR_CODE ? `${echapper(d.code.slice(0, 3))}<span aria-hidden="true">·</span>${echapper(d.code.slice(3))}` : echapper(d.code);
   const chronos = CHRONOS.includes(d.chronoSecondes) ? CHRONOS : [...CHRONOS, d.chronoSecondes];
   const complet = d.sieges[0] && d.sieges[1];
-  const titre = d.moi === 1 ? 'Rejoindre une partie' : d.moi === null ? 'Partie en préparation' : 'Créer une partie';
-  const consigne = complet ? 'Les deux joueurs sont là.' : d.moi === null ? 'La partie attend encore un joueur.' : 'Envoyez ce code ou ce lien à votre adversaire pour qu\'il vous rejoigne.';
-  const lancement = d.peutRegler
-    ? plaqueBouton('Lancer la partie', 'lancer-partie', { principal: complet, desactive: !complet })
-    : d.moi === null
-      ? '<p class="salon-patience">Vous regardez cette partie : elle commencera quand son créateur la lancera.</p>'
-      // Le joueur qui a rejoint choisit son deck, puis va au plateau (il peut avoir à placer ses Empereurs le premier).
-      : `<p class="salon-patience">Choisissez votre deck, puis allez au plateau : le premier joueur y place ses Empereurs.</p>${plaqueBouton('Aller au plateau', 'lancer-partie', { principal: complet, desactive: !complet })}`;
-  return cadre('salon', `<main class="ecran-contenu salon">
-    ${titreCentre(titre)}
-    <section class="plaque ecran-panneau salon-panneau">
-      <div class="salon-code">
-        <div>
-          <span class="sur-titre">Code de la partie</span>
-          <p class="salon-code-valeur" aria-label="${echapper([...d.code].join(' '))}">${code}</p>
-        </div>
-        <button type="button" class="puce salon-copier" data-action="copier" data-lien="${echapper(d.lien)}">Copier le lien</button>
-      </div>
-      <p class="salon-lien" title="${echapper(d.lien)}">${echapper(d.lien)}</p>
-      <p class="meta">${consigne}</p>
-      <hr class="ecran-separateur">
-      <h2 class="sur-titre">Joueurs</h2>
-      <ul class="salon-joueurs">${ligneJoueur(d, 0)}${ligneJoueur(d, 1)}</ul>
-      ${d.moi === null ? '' : `<hr class="ecran-separateur">
-      <h2 class="sur-titre">Votre deck</h2>
-      ${selecteurDeck({ cle: 'salon', actuel: d.monDeck, desactive: !d.peutChoisirDeck })}`}
-      <hr class="ecran-separateur">
-      <div class="salon-reglage">
-        <span class="sur-titre" id="salon-chrono">Temps par tour</span>
-        <div class="salon-puces" role="group" aria-labelledby="salon-chrono">
-          ${chronos.map((s) => `<button type="button" class="puce" data-action="regler-chrono" data-secondes="${s ?? ''}" aria-pressed="${s === d.chronoSecondes}"${d.peutRegler ? '' : ' disabled'}>${libelleChrono(s)}</button>`).join('')}
-        </div>
-      </div>
-      <div class="salon-reglage">
-        <span class="salon-reglage-texte"><span class="sur-titre">Bac à sable</span><span class="meta">Outils de test et annulation pour les deux joueurs.</span></span>
-        ${bascule(d.bacASable, 'Bac à sable', 'regler-bac', '', !d.peutRegler)}
-      </div>
-    </section>
-    <div class="ecran-pied">
-      ${plaqueBouton('Retour', 'quitter-salon')}
-      ${lancement}
-    </div>
-  </main>`, { retour: retourCoin({ action: 'quitter-salon' }) });
+  const createur = d.moi === 0;
+  // À gauche : les decks du joueur (un clic le choisit, le serveur recrée la partie) ; figé une fois la partie commencée.
+  const gauche = d.moi === null
+    ? '<p class="zx-vide">Vous regardez cette partie : elle commencera quand son créateur la lancera.</p>'
+    : d.peutChoisirDeck
+      ? listeDecksTable(d.monDeck, 'choisir-deck', 'salon')
+      : d.monDeck ? ligneDeckTable(d.monDeck, true, 'voir-deck', 'salon') : '';
+  const consigne = complet ? 'Les deux joueurs sont là.' : d.moi === null ? 'La partie attend encore un joueur.' : 'Envoyez ce code ou le lien à votre ami.';
+  const reglages = `<div class="zx-reg"><span>Chrono par tour</span>${segmentsTable(chronos.map((s) => [libelleChrono(s), s === d.chronoSecondes, d.peutRegler ? 'regler-chrono' : null, ` data-secondes="${s ?? ''}"`]))}</div>`
+    + `<div class="zx-reg"><span>Bac à sable</span><button type="button" class="zx-tg${d.bacASable ? ' on' : ''}" data-action="regler-bac" aria-pressed="${d.bacASable}"${d.peutRegler ? '' : ' disabled'}></button><span class="zx-sous">${d.bacASable ? 'annulation et outils de test' : 'désactivé'}</span></div>`
+    + (d.peutRegler ? '' : '<p class="zx-sous">Seul le créateur de la partie règle le salon.</p>');
+  const lancement = createur
+    ? actionTable('Lancer la partie', complet ? 'lancer-partie' : 'attendre-ami', complet ? {} : { attributs: ' disabled', leger: true })
+    : d.moi === null ? '' : actionTable('Aller au plateau', complet ? 'lancer-partie' : 'attendre-ami', complet ? {} : { attributs: ' disabled', leger: true });
+  const droite = sectionTable(120, 'Code de la partie', `<p class="zs-code" aria-label="${echapper([...d.code].join(' '))}">${code}</p><p class="zx-sous">${consigne}</p><button type="button" class="zx-lien" data-action="copier" data-lien="${echapper(d.lien)}">Copier le lien</button>`, true)
+    + sectionTable(330, 'Joueurs', `${siegeSalon(d, 0)}${siegeSalon(d, 1)}`)
+    + sectionTable(530, 'Réglages', reglages)
+    + sectionTable(740, '', lancement);
+  return cadreTable({ porte: 3, empereurMenu: empereur, titre: 'Avec un ami', legende: ['III', `Salon · partie ${d.code}`], retour: 'data-action="quitter-salon"', intitule: d.moi === null ? 'Spectateur' : 'Votre deck', gauche, droite });
 }
 
 // ---------------------------------------------------------------- fin de partie (maquette 19)

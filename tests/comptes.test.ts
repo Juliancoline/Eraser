@@ -28,6 +28,7 @@ import { actionsForcees, attente } from '../src/moteur/chrono.ts';
 import type { Etat } from '../src/moteur/types.ts';
 import { FileAttente } from '../src/serveur/file-attente.ts';
 import { Profils } from '../src/serveur/profils.ts';
+import { Amis } from '../src/serveur/amis.ts';
 import type { Message } from '../src/serveur/parties.ts';
 import { StockageBase } from '../src/serveur/stockage.ts';
 
@@ -55,7 +56,7 @@ beforeAll(async () => {
   parties.surFin = async (fin) => { await profils.enregistrer(fin); await boutique.recompenser(fin); };
   serveur = createServer(creerApplication({
     parties, comptes, collections, decks: new DecksJoueurs(sql, collections), sauvegardes: new Sauvegardes(sql), boutique, file, profils,
-    dossierPage: '/nulle-part', cookieSecurise: false,
+    amis: new Amis(sql, parties), dossierPage: '/nulle-part', cookieSecurise: false,
   }));
   await new Promise<void>((ok) => serveur.listen(0, '127.0.0.1', ok));
   adresse = `http://127.0.0.1:${(serveur.address() as AddressInfo).port}`;
@@ -831,5 +832,67 @@ describe('Contre l\'ordinateur', () => {
     if (attente(e0)?.joueur === 1) await vi.waitFor(() => expect(interneRelue().etat.historique.length).toBeGreaterThan(0), { timeout: 20_000 });
     else expect(attente(interneRelue().etat)?.joueur).toBe(0);
     await relue.vider();
+  });
+});
+
+describe('Amis (21/12/2026) et revanche avec un autre deck', () => {
+  const internes = () => (parties as unknown as { parties: Map<string, { etat: { resultat: unknown; tour: number; options: { decksConstruits?: { nom: string }[] } } }> }).parties;
+
+  it('demande, acceptation, présence, défi relevé ou refusé, retrait', async () => {
+    const a = await compteConfirme('ami', DECKS_DEPART[0]!.id);
+    const b = await compteConfirme('amie', DECKS_DEPART[1]!.id);
+    const c = await compteConfirme('inconnu', DECKS_DEPART[2]!.id);
+    expect((await navigateur('10.9.9.7').appel('/api/amis')).statut).toBe(401);
+    // Demande (le pseudo sans tenir compte des majuscules), refus de soi-même, d'un inconnu, d'un doublon.
+    expect((await a.n.appel('/api/amis/demander', { pseudo: b.pseudo.toUpperCase() })).corps.envoyees).toEqual([b.pseudo]);
+    expect((await a.n.appel('/api/amis/demander', { pseudo: a.pseudo })).statut).toBe(400);
+    expect((await a.n.appel('/api/amis/demander', { pseudo: 'personne-ici' })).statut).toBe(404);
+    expect((await a.n.appel('/api/amis/demander', { pseudo: b.pseudo })).statut).toBeGreaterThanOrEqual(400);
+    expect((await b.n.appel('/api/amis')).corps.recues).toEqual([a.pseudo]);
+    // Demander en retour accepte : les deux sont amis, et en ligne (ils viennent de parler au serveur).
+    const vb = (await b.n.appel('/api/amis/demander', { pseudo: a.pseudo })).corps;
+    expect(vb.recues).toEqual([]);
+    expect(vb.amis).toEqual([{ pseudo: a.pseudo, enLigne: true, activite: null, defiEnvoye: null }]);
+    expect((await a.n.appel('/api/amis')).corps.amis).toEqual([expect.objectContaining({ pseudo: b.pseudo, enLigne: true })]);
+    // On ne défie qu'un ami.
+    expect((await a.n.appel('/api/amis/defier', { pseudo: c.pseudo })).statut).toBe(403);
+    // Défi : la partie est créée avec le deck choisi ; l'ami la voit, la refuse.
+    const d1 = await a.n.appel('/api/amis/defier', { pseudo: b.pseudo, deck: { depart: DECKS_DEPART[0]!.id } });
+    expect(d1.statut).toBe(201);
+    expect((await b.n.appel('/api/amis')).corps.defis).toEqual([{ pseudo: a.pseudo, code: d1.corps.code }]);
+    expect((await a.n.appel('/api/amis')).corps.amis[0].defiEnvoye).toBe(d1.corps.code);
+    expect((await b.n.appel('/api/amis/refuser-defi', { code: d1.corps.code })).corps.defis).toEqual([]);
+    // Second défi : l'ami le relève (rejoint la partie par son code), le défi disparaît ; au salon, puis en partie.
+    const d2 = await a.n.appel('/api/amis/defier', { pseudo: b.pseudo, deck: { depart: DECKS_DEPART[0]!.id } });
+    const fin = parties.abonner(d2.corps.code, { joueur: 0, envoyer: () => {} });
+    expect((await b.n.appel('/api/amis')).corps.amis[0].activite).toBe('salon');
+    expect((await b.n.appel(`/api/parties/${d2.corps.code}/rejoindre`, { deck: { depart: DECKS_DEPART[1]!.id } })).statut).toBe(200);
+    expect((await b.n.appel('/api/amis')).corps.defis).toEqual([]);
+    fin();
+    // Retirer : plus amis, des deux côtés.
+    expect((await b.n.appel('/api/amis/retirer', { pseudo: a.pseudo })).corps.amis).toEqual([]);
+    expect((await a.n.appel('/api/amis')).corps.amis).toEqual([]);
+  });
+
+  it('la revanche se demande avec un autre deck, même après l\'avoir demandée', async () => {
+    const a = await compteConfirme('revanche', DECKS_DEPART[0]!.id);
+    const b = await compteConfirme('revanchee', DECKS_DEPART[1]!.id);
+    expect((await a.n.appel('/api/collection/code', { code: CODE })).statut).toBe(200);
+    const creee = await a.n.appel('/api/parties', { deck: { depart: DECKS_DEPART[0]!.id } });
+    const rejoint = await b.n.appel(`/api/parties/${creee.corps.code}/rejoindre`, { deck: { depart: DECKS_DEPART[1]!.id } });
+    const p = internes().get(creee.corps.code)!;
+    p.etat = { ...p.etat, resultat: { vainqueur: 0, raison: 'test' }, tour: 20 };
+    const r1 = await a.n.appel(`/api/parties/${creee.corps.code}/revanche`, { jeton: creee.corps.jeton, deck: { depart: DECKS_DEPART[2]!.id } });
+    expect(r1.statut).toBe(200);
+    const decks = () => internes().get(r1.corps.code)!.etat.options.decksConstruits!.map((d) => d.nom);
+    expect(decks()).toEqual([DECKS_DEPART[2]!.nom, DECKS_DEPART[1]!.nom]);
+    // Il change encore d'avis : même partie, autre deck.
+    const r2 = await a.n.appel(`/api/parties/${creee.corps.code}/revanche`, { jeton: creee.corps.jeton, deck: { depart: DECKS_DEPART[3]!.id } });
+    expect(r2.corps.code).toBe(r1.corps.code);
+    expect(decks()[0]).toBe(DECKS_DEPART[3]!.nom);
+    // L'adversaire la rejoint sans rien dire : il garde son deck. Un deck qu'il n'a pas est refusé.
+    expect((await b.n.appel(`/api/parties/${creee.corps.code}/revanche`, { jeton: rejoint.corps.jeton, deck: { depart: DECKS_DEPART[4]!.id } })).statut).toBe(403);
+    expect((await b.n.appel(`/api/parties/${creee.corps.code}/revanche`, { jeton: rejoint.corps.jeton })).statut).toBe(200);
+    expect(decks()).toEqual([DECKS_DEPART[3]!.nom, DECKS_DEPART[1]!.nom]);
   });
 });

@@ -8,12 +8,16 @@
 // elles se coupent avec l'option « Animations » du jeu et la préférence du système.
 
 import { MODELES } from '../moteur/cartes.ts';
+import { DECKS_DU_JEU } from '../moteur/decks-depart.ts';
 import { tourAffiche } from '../moteur/derive.ts';
 import { echapper } from './carte.ts';
 import { listeDuChoix, raisonChoix, tousLesChoix } from './choix-deck.ts';
 import type { ChoixDeck } from './choix-deck.ts';
 import { compteActuel, comptesDisponibles, lienMenuCompte } from './compte.ts';
 import { illustrationDe } from './illustrations.ts';
+import { boutonAmis } from './amis.ts';
+import { nomsDivinites, partsDivinites, styleAnneau } from './couleurs-deck.ts';
+import type { ListeDeck } from '../moteur/decks-joueur.ts';
 import { maBoutique, partiesEnCours } from './ma-collection.ts';
 import type { PartieEnCours } from './ma-collection.ts';
 import { animationsPermises } from './options.ts';
@@ -89,7 +93,7 @@ export function sceneMenu(o: { empereur: string | null; sous: SousEcran; contenu
     <nav class="zm-menu" aria-label="Menu principal">
       ${plaques.map(([libelle, action, vers, extra], i) => `<button type="button" class="zm-plaque${(options ? i === 4 : i === 0) ? ' on' : ''}" data-action="${action}"${vers ? ` data-ecran="${options && i === 4 ? 'menu' : vers}"` : ''} style="--i:${i}"><span>${libelle}</span>${extra}</button>`).join('')}
     </nav>
-    ${b ? `<div class="zm-bourse"><i aria-hidden="true"></i>${b.ecus}<small>${echapper(Math.abs(b.ecus) > 1 ? b.monnaie.pluriel : b.monnaie.singulier)}</small></div>` : ''}${compte ? `<button type="button" class="zm-cpt" data-action="ecran" data-ecran="compte" aria-label="Mon compte : ${echapper(compte.pseudo)}" title="Mon compte"><span>${echapper(compte.pseudo.charAt(0).toUpperCase())}</span></button>` : ''}
+    ${b ? `<div class="zm-bourse"><i aria-hidden="true"></i>${b.ecus}<small>${echapper(Math.abs(b.ecus) > 1 ? b.monnaie.pluriel : b.monnaie.singulier)}</small></div>` : ''}${compte ? `<button type="button" class="zm-cpt" data-action="ecran" data-ecran="compte" aria-label="Mon compte : ${echapper(compte.pseudo)}" title="Mon compte"><span>${echapper(compte.pseudo.charAt(0).toUpperCase())}</span></button>` : ''}${boutonAmis()}
     ${m ? `<p class="zm-nom">${echapper(m.nom)}</p>` : ''}
     <div class="zm-bas">${reprises}${lienMenuCompte()}<p class="menu-version">Version ${echapper(o.version)}</p></div>
   </div></div>`;
@@ -159,10 +163,14 @@ export function actionTable(texte: string, action: string, o: { attributs?: stri
   return `<button type="button" class="zx-act${o.leger ? ' l' : ''}" data-action="${action}"${o.attributs ?? ''}><b>${texte}</b><u aria-hidden="true">›</u></button>`;
 }
 
-/** Petit jeton rond de l'Empereur d'un deck ; `gris` : deck qui n'est pas celui choisi. */
-export function jetonTable(id: string | null | undefined, gris = false): string {
+/**
+ * Petit jeton rond de l'Empereur d'un deck ; `gris` : deck qui n'est pas celui choisi. Avec la liste du deck, le jeton
+ * est cerclé du camembert de ses divinités (couleurs-deck.ts), pour qu'on voie de quelles couleurs il est.
+ */
+export function jetonTable(id: string | null | undefined, gris = false, liste?: Pick<ListeDeck, 'cartes' | 'empereur'> | null): string {
   const image = id ? illustrationDe(id) : undefined;
-  return image ? `<span class="zx-jt${gris ? ' gris' : ''}" style="background-image:url('${image}')"></span>` : `<span class="zx-jt hasard${gris ? ' gris' : ''}">?</span>`;
+  const jeton = image ? `<span class="zx-jt${gris ? ' gris' : ''}" style="background-image:url('${image}')"></span>` : `<span class="zx-jt hasard${gris ? ' gris' : ''}">?</span>`;
+  return liste ? `<span class="zx-ja" style="${styleAnneau(liste)}" title="${echapper(nomsDivinites(partsDivinites(liste)))}">${jeton}</span>` : jeton;
 }
 
 /** Une ligne de deck : son Empereur, son nom, ce qui le grise. `libre` : le deck de l'Ordinateur (« Aléatoire » en tête). */
@@ -172,9 +180,10 @@ export function ligneDeckTable(choix: ChoixDeck, choisi: boolean, action: string
   const empereur = l?.empereur ? MODELES.get(l.empereur) : undefined;
   const raison = raisonChoix(choix, libre);
   const nom = aleatoire ? 'Aléatoire' : l?.nom ?? 'Deck inconnu';
-  const sous = aleatoire ? 'Un des decks de départ' : raison ? `Grisé : ${raison}` : empereur?.nom ?? '';
-  const etiquette = aleatoire ? '' : choix.startsWith('mien:') ? 'Mes decks' : 'Départ';
-  return `<button type="button" class="zx-row${choisi ? ' on' : ''}${raison ? ' off' : ''}" data-action="${raison ? 'voir-deck' : action}" data-cle="${cle}" data-deck="${choix}"${raison ? ' disabled' : ''}>${jetonTable(l?.empereur, !choisi)}<span class="zx-n"><b>${echapper(nom)}</b><span>${echapper(sous)}</span><em>${etiquette}</em></span></button>`;
+  const couleurs = l ? nomsDivinites(partsDivinites(l)) : '';
+  const sous = aleatoire ? 'Un des decks du jeu' : raison ? `Grisé : ${raison}` : [couleurs, empereur?.nom].filter(Boolean).join(' · ');
+  const etiquette = aleatoire ? '' : choix.startsWith('mien:') ? 'Mes decks' : DECKS_DU_JEU.find((d) => `depart:${d.id}` === choix)?.depart ? 'Départ' : 'Référence';
+  return `<button type="button" class="zx-row${choisi ? ' on' : ''}${raison ? ' off' : ''}" data-action="${raison ? 'voir-deck' : action}" data-cle="${cle}" data-deck="${choix}"${raison ? ' disabled' : ''}>${jetonTable(l?.empereur, !choisi, l)}<span class="zx-n"><b>${echapper(nom)}</b><span>${echapper(sous)}</span><em>${etiquette}</em></span></button>`;
 }
 
 /** Tous les decks du joueur puis les decks de départ ; `choisi` est marqué. */

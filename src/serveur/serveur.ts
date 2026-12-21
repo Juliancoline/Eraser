@@ -26,6 +26,7 @@ import { Boutique } from './boutique.ts';
 import { Comptes } from './comptes.ts';
 import { FileAttente } from './file-attente.ts';
 import { Profils } from './profils.ts';
+import { Amis } from './amis.ts';
 import { expediteurJournal, expediteurResend } from './courriel.ts';
 import { PenseurFils } from './ordinateur.ts';
 import { Parties } from './parties.ts';
@@ -52,6 +53,7 @@ const decks = new DecksJoueurs(sql, collections);
 const sauvegardes = new Sauvegardes(sql);
 const boutique = new Boutique(sql, collections);
 const profils = new Profils(sql);
+const amis = new Amis(sql, parties);
 // L'Ordinateur réfléchit dans des fils à part (src/serveur/ordinateur.ts).
 const penseur = new PenseurFils();
 parties.brancherOrdinateur(penseur);
@@ -63,7 +65,7 @@ parties.surFin = async (fin) => {
   for (const x of [r, g]) if (x.status === 'rejected') console.error('Fin de partie :', x.reason);
 };
 
-const serveur = createServer(creerApplication({ parties, comptes, collections, decks, sauvegardes, boutique, file, profils, dossierPage: join(racine, 'dist'), cookieSecurise: adresse.startsWith('https://') }));
+const serveur = createServer(creerApplication({ parties, comptes, collections, decks, sauvegardes, boutique, file, profils, amis, dossierPage: join(racine, 'dist'), cookieSecurise: adresse.startsWith('https://') }));
 
 serveur.listen(port, () => {
   console.log(`ERASER : serveur prêt sur le port ${port}, adresse ${adresse} (base ${sql.genre}, ${parties.nombre} partie(s) chargée(s), e-mails ${env.RESEND_API_KEY ? 'par Resend' : 'dans le journal'}).`);

@@ -944,3 +944,5 @@ body.md-glisse, body.md-glisse * { cursor: grabbing !important; }
 .profil-details { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: .15rem; }
 .profil-fiche > .meta { margin: 0; font-size: .85rem; }
 .profil-fiche > .bouton { align-self: flex-end; }
+.profil-bas { display: flex; justify-content: flex-end; align-items: center; gap: .8rem; }
+.profil-ami { font-style: italic; color: var(--or, #d3a96a); font-size: .9rem; }

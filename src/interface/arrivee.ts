@@ -4,7 +4,7 @@
 //
 // - L'arrivée est l'écran de chargement : les moitiés se referment, la partie se prépare dessous, et elles ne
 //   s'écartent sur le plateau qu'une fois la partie prête, au moins 1,5 seconde après le début.
-// - Le retour joue l'inverse : les moitiés se referment sur le plateau, le menu se prépare dessous, elles s'écartent.
+// - Le retour au menu montre l'écran de chargement du menu (« La couture »), depuis le 21/12/2026.
 // - La fin de partie pose les deux Empereurs de part et d'autre du fil d'or (le vaincu en gris), le bilan, les pièces
 //   d'or de la partie et la suite (revanche, changer de deck, menu).
 //
@@ -14,6 +14,7 @@ import { MODELES } from '../moteur/cartes.ts';
 import { echapper } from './carte.ts';
 import { illustrationDe } from './illustrations.ts';
 import { animationsPermises } from './options.ts';
+import { figerChargement, fondreChargement, htmlChargement } from './chargement.ts';
 
 /** Un joueur sur l'écran d'arrivée : libellé, nom, ligne du dessous, Empereur (caché : un « ? »). */
 export interface JoueurArrivee { lab: string; nom: string; sous: string; emp: string | null; cache?: boolean }
@@ -87,20 +88,30 @@ export async function lancerArrivee(d: DonneesArrivee, demarrer: () => void | Pr
   }
 }
 
-/** Retour au menu : les moitiés se referment sur le plateau, `suite` prépare le menu dessous, puis elles s'écartent. */
-export async function lancerRetour(d: DonneesArrivee, suite: () => void): Promise<void> {
+/**
+ * Retour au menu (ou à une table de « Jouer ») : plus les deux moitiés de l'arrivée, qui faisaient croire à l'entrée
+ * d'une nouvelle partie (demande de Julian du 21/12/2026), mais l'écran de chargement du menu, « La couture »
+ * (chargement.ts) : il se pose en fondu sur le plateau, `suite` prépare l'écran suivant dessous, le fil finit sa course
+ * sur la couture et le tout se fond dans le menu. `statut` est écrit en bas à gauche.
+ */
+export async function lancerRetour(statut: string, suite: () => void): Promise<void> {
   if (occupe) { suite(); return; }
   occupe = true;
   const lent = animationsPermises();
-  const o = voile(d, 'zp-retour');
+  const hote = document.createElement('div');
+  hote.innerHTML = htmlChargement(statut);
+  const ecran = hote.firstElementChild as HTMLElement;
+  ecran.classList.add('zch-retour');
+  document.body.append(ecran);
   try {
-    await attendre(lent ? 820 : 10);
+    if (lent) await ecran.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: 'ease-out', fill: 'both' }).finished.catch(() => undefined);
     suite();
-    await attendre(lent ? 420 : 10);
-    o.classList.add('zp-part');
-    await attendre(lent ? 1100 : 10);
+    await attendre(lent ? 520 : 10);
+    const app = document.getElementById('app');
+    const fige = app ? figerChargement(ecran) : null;
+    if (app && fige) fondreChargement(app, fige);
+    else ecran.remove();
   } finally {
-    o.remove();
     occupe = false;
   }
 }
@@ -135,6 +146,8 @@ export interface DonneesFinScene {
   revanche: boolean;
   /** « Changer de deck » mène à cet écran ; null : pas de bouton. */
   changerDeck: string | null;
+  /** Le choix du deck de la revanche, posé par-dessus l'écran de fin (vide : fermé). */
+  choixRevanche?: string;
 }
 
 /** Abscisse du fil d'or de la fin, à la hauteur y (sur 900). */
@@ -181,5 +194,5 @@ export function htmlFin(d: DonneesFinScene): string {
  ${section(350, 'Bilan', `<dl class="zf-ch">${chiffres.map(([n, l]) => `<div><dt>${l}</dt><dd>${n}</dd></div>`).join('')}</dl>`)}
  ${section(500, d.gain === undefined ? '' : echapper(d.monnaie ?? 'Pièces d\'or'), gain)}
  ${section(640, 'Suite', suite, true)}
- <button type="button" class="zf-voir" data-action="masquer-surcouche">Voir le plateau</button></div></section>`;
+ <button type="button" class="zf-voir" data-action="masquer-surcouche">Voir le plateau</button></div>${d.choixRevanche ?? ''}</section>`;
 }

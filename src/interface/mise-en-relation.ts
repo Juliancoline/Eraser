@@ -13,6 +13,7 @@
 import { MODELES } from '../moteur/cartes.ts';
 import { echapper, dosHtml } from './carte.ts';
 import { compteActuel } from './compte.ts';
+import { relationAvec } from './amis.ts';
 import { deckPourChoix, listeDuChoix, modifierChoix, premierJouable, raisonChoix } from './choix-deck.ts';
 import type { ChoixDeck } from './choix-deck.ts';
 import { partiesEnCours } from './ma-collection.ts';
@@ -238,6 +239,15 @@ export function fermerProfil(): boolean {
 }
 
 /** Ouvre la fiche du profil d'un joueur, par-dessus la page (elle survit aux rendus de la partie). */
+/** Sur la fiche d'un autre joueur : l'ajouter en ami, ou ce qu'il est déjà (amis.ts). */
+function boutonAmiProfil(pseudo: string): string {
+  if (compteActuel()?.pseudo.toLocaleLowerCase('fr') === pseudo.toLocaleLowerCase('fr')) return '';
+  const r = relationAvec(pseudo);
+  if (r === 'ami') return '<span class="profil-ami">Votre ami</span>';
+  if (r === 'envoyee') return '<span class="profil-ami">Demande envoyée</span>';
+  return `<button type="button" class="bouton petit" data-amis="${r === 'recue' ? 'accepter' : 'demander'}" data-pseudo="${echapper(pseudo)}" data-fermer-profil>${r === 'recue' ? 'Accepter sa demande' : 'Ajouter en ami'}</button>`;
+}
+
 export async function ouvrirProfil(pseudo: string): Promise<void> {
   fermerProfil();
   const el = document.createElement('div');
@@ -275,7 +285,7 @@ export async function ouvrirProfil(pseudo: string): Promise<void> {
       <li>${p.derniereLe ? `Dernière partie le ${date(p.derniereLe)}` : 'Aucune partie en ligne terminée'}</li>
     </ul>
     <p class="meta">Parties en ligne terminées entre deux comptes, hors bac à sable.</p>
-    <button type="button" class="bouton petit" data-fermer-profil>Fermer</button>`;
+    <div class="profil-bas">${boutonAmiProfil(p.pseudo)}<button type="button" class="bouton petit" data-fermer-profil>Fermer</button></div>`;
   el.querySelector<HTMLElement>('[data-fermer-profil]')?.focus();
 }
 

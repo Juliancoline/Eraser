@@ -17,6 +17,7 @@ import { echapper } from './carte.ts';
 import { familleEmpereur, jetonEmpereur } from './jetons.ts';
 import { illustrationDe } from './illustrations.ts';
 import { pileGabarit } from './gabarit-carte.ts';
+import { nomsDivinites, partsDivinites, styleAnneau } from './couleurs-deck.ts';
 import { allerA } from './ecrans.ts';
 import { collectionChargee, manquesDepart, mesDecks, monDeck } from './ma-collection.ts';
 import { copierDepart, installerApercu, listeEnLecture, modifierDepuisPartie } from './mes-decks.ts';
@@ -231,4 +232,29 @@ export function clicChoixDeck(el: HTMLElement, rerendre: () => void): boolean {
     }
     default: return false;
   }
+}
+
+// ---------------------------------------------------------------- liste compacte (revanche)
+
+/**
+ * Les decks du joueur puis ceux du jeu, en lignes compactes : le jeton de l'Empereur cerclé du camembert des
+ * divinités du deck (couleurs-deck.ts), son nom, ses couleurs et son Empereur ; un deck injouable est grisé avec sa
+ * raison. Sert au choix du deck de la revanche (demande de Julian du 21/12/2026), posé sur l'écran de fin.
+ */
+export function lignesDecksCompactes(o: { actuel: ChoixDeck | null; action: string; cle: string }): string {
+  const groupes: [string, ChoixDeck[]][] = [
+    ['Mes decks', mesDecks().map((d) => `mien:${d.id}`)],
+    ['Decks de départ', DECKS_DU_JEU.filter((d) => d.depart).map((d) => `depart:${d.id}`)],
+    ['Decks de référence', DECKS_DU_JEU.filter((d) => !d.depart).map((d) => `depart:${d.id}`)],
+  ];
+  const ligne = (c: ChoixDeck) => {
+    const l = listeDuChoix(c);
+    if (!l) return '';
+    const raison = raisonChoix(c);
+    const image = illustrationDe(l.empereur);
+    const empereur = l.empereur ? MODELES.get(l.empereur)?.nom ?? '' : '';
+    const sous = raison ? `Grisé : ${raison}` : [nomsDivinites(partsDivinites(l)), empereur].filter(Boolean).join(' · ');
+    return `<button type="button" class="cdc-ligne${c === o.actuel ? ' on' : ''}${raison ? ' off' : ''}"${raison ? ' disabled' : ` data-action="${o.action}"`} data-cle="${o.cle}" data-deck="${c}"><span class="cdc-anneau" style="${styleAnneau(l)}"><span class="cdc-jeton"${image ? ` style="background-image:url('${image}')"` : ''}></span></span><span class="cdc-n"><b>${echapper(l.nom)}</b><small>${echapper(sous)}</small></span>${c === o.actuel ? '<i class="cdc-coche" aria-hidden="true">✓</i>' : ''}</button>`;
+  };
+  return groupes.filter(([, l]) => l.length).map(([titre, l]) => `<p class="cdc-groupe">${titre}</p>${l.map(ligne).join('')}`).join('');
 }

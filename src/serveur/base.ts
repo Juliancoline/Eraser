@@ -185,6 +185,17 @@ export const MIGRATIONS: readonly string[] = [
      WHERE donnees::text LIKE '%khim-tay-s-ur-verte%';
    UPDATE paquets SET cartes = replace(cartes::text, '"khim-tay-s-ur-verte"', '"filitus-soeur-des-feuilles"')::jsonb
      WHERE cartes::text LIKE '%khim-tay-s-ur-verte%';`,
+  // Version 9 (21/12/2026) : les amis (demande de Julian). Une ligne par paire : la demande va de demandeur à receveur ;
+  // acceptée, les deux sont amis. Un compte supprimé emporte ses lignes.
+  `CREATE TABLE amis (
+     demandeur_id INTEGER NOT NULL REFERENCES comptes(id) ON DELETE CASCADE,
+     receveur_id INTEGER NOT NULL REFERENCES comptes(id) ON DELETE CASCADE,
+     accepte BOOLEAN NOT NULL DEFAULT FALSE,
+     le TIMESTAMPTZ NOT NULL DEFAULT now(),
+     PRIMARY KEY (demandeur_id, receveur_id),
+     CHECK (demandeur_id <> receveur_id)
+   );
+   CREATE INDEX amis_receveur ON amis(receveur_id);`,
 ];
 
 /** Texte SQL sûr d'un id de data/ (lettres, chiffres, tirets, soulignés). */
