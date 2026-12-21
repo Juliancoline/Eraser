@@ -3,16 +3,20 @@
 // La page s'ouvre sur une partie d'essai (scene.ts). On y essaie les animations des mots-clés en 3D (effets3d.ts,
 // 21/12/2026, demande de Julian : « recommence d'abord avec les animations 3D des mots-clés », comme dans la toute
 // première maquette) : les faces des jetons sont dessinées dans la scène (faces3d.ts), et chaque mot-clé y pose ses
-// objets autour du jeton. Les animations des attaques et leurs bruitages sont retirés en attendant (les sons, sous
-// CC0, restent dans sons/).
+// objets autour du jeton. Puis les attaques en 3D (attaques3d.ts, même jour, « Passer aux attaques 3D ») : les
+// combats par archétype de la première maquette, joués aux attaques de la partie d'essai et depuis le panneau. Les
+// bruitages ne sont pas encore repris (les sons, sous CC0, restent dans sons/).
 
 import './faux-serveur.ts';
 import '../../src/interface/main.ts';
+import { gesteAttaque } from '../../src/interface/animations.ts';
 import { iconeMotCle, MOTS_CLES } from '../../src/interface/dessin.ts';
 import { motCle } from '../../src/moteur/lexique.ts';
 import type { MotCle } from '../../src/moteur/types.ts';
 
 
+/** Les archétypes du panneau des attaques (ceux du jeu ; le module des gestes se charge avec la 3D). */
+const ARCHETYPES_PANNEAU = ['Guerrier', 'Chevalier', 'Colosse', 'Archée', "Tireur d'élite", 'Mage', 'Occultiste', 'Assassin', 'Eclaireur', 'Moine', 'Vermine', 'Bélier', 'Canon', 'Engin de siège', 'Tour'];
 const echapper = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 const panneau = document.createElement('aside');
@@ -38,6 +42,26 @@ panneau.innerHTML = `
         <button class="bouton petit" type="button" data-maquette="un-par-pion">Un mot-clé par pion</button>
         <button class="bouton petit" type="button" data-maquette="retirer">Tout retirer</button>
         <label>Vitesse <select data-maquette="vitesse"><option value="0.4">× 0,4</option><option value="0.7">× 0,7</option><option value="1" selected>× 1</option><option value="1.6">× 1,6</option></select></label>
+      </div>
+    </section>
+    <section class="maquette-section">
+      <h3>Attaques en 3D</h3>
+      <div class="maquette-ligne">
+        <label><input type="checkbox" data-maquette="gestes" checked> Pendant la partie</label>
+      </div>
+      <p class="maquette-regle maquette-texte-attaque">Les attaques de la partie jouent le geste de l'archétype du pion qui attaque ; la rareté de sa carte ajoute le cuivre ou l'or. Ou bien choisissez un geste et une rareté ici : le pion choisi (ou un des vôtres) attaque le pion adverse le plus proche, pour voir, sans rien changer à la partie.</p>
+      <div class="maquette-archetypes">
+        <button type="button" data-archetype="" aria-pressed="true">Le sien</button>
+        ${ARCHETYPES_PANNEAU.map((a) => `<button type="button" data-archetype="${echapper(a)}" aria-pressed="false">${echapper(a)}</button>`).join('')}
+      </div>
+      <div class="maquette-ligne maquette-raretes">
+        <button type="button" data-niveau="" aria-pressed="true">La sienne</button>
+        <button type="button" data-niveau="0" aria-pressed="false">Commune</button>
+        <button type="button" data-niveau="1" aria-pressed="false">Rare</button>
+        <button type="button" data-niveau="2" aria-pressed="false">Épique</button>
+      </div>
+      <div class="maquette-ligne">
+        <button class="bouton petit" type="button" data-maquette="attaquer">Jouer l'attaque</button>
       </div>
     </section>
   </div>`;
@@ -161,13 +185,72 @@ panneau.addEventListener('pointerleave', () => { regle.innerHTML = consigne; });
 // Essai du 21/12/2026 (demande de Julian : « agrandir la taille de toutes les cases, et d'épaissir les pions ») :
 // les jetons sont deux fois plus épais, et la vue de départ plus proche (les cases, plus grandes que les jetons dans
 // la maquette, voir maquette.css, gardent ainsi des jetons de taille lisible).
-void Promise.all([import('../../src/interface/plateau3d.ts'), import('./effets3d.ts')]).then(([p3d, fx]) => {
+void Promise.all([import('../../src/interface/plateau3d.ts'), import('./effets3d.ts'), import('./attaques3d.ts')]).then(([p3d, fx, atq]) => {
   p3d.reglerEssai({ epaisseur: 0.16, vue: { zoom: 1.45 } });
   fx.choisirMots(motsDe);
   // Pour les captures de vérification : les mots-clés montrés par un pion.
   (window as unknown as { motsMaquette?: typeof motsDe }).motsMaquette = motsDe;
-  (window as unknown as { sceneMaquette?: unknown }).sceneMaquette = p3d.etendre(fx.image);
-  vitesseEffets = fx.reglerVitesse;
+  const scene = p3d.etendre((s, dt, jetons) => { fx.image(s, dt, jetons); atq.image(dt, jetons); });
+  (window as unknown as { sceneMaquette?: unknown }).sceneMaquette = scene;
+  atq.brancher(scene);
+  attaques = atq;
+  vitesseEffets = (v) => { fx.reglerVitesse(v); atq.reglerVitesse(v); };
+  // Les attaques de la partie d'essai : le geste 3D du pion qui attaque, à la place de celui du jeu ; le jeu écrit
+  // les dégâts au moment du coup.
+  gesteAttaque.duree = (de, cible) => (caseGestes.checked ? atq.dureeCoup(de, cible) : null);
+  gesteAttaque.jouer = (de, cible, lent) => { atq.jouer(de, cible, { k: lent }); };
 });
 let vitesseEffets: (v: number) => void = () => {};
 panneau.querySelector<HTMLSelectElement>('[data-maquette="vitesse"]')!.addEventListener('change', (ev) => vitesseEffets(Number((ev.target as HTMLSelectElement).value)));
+
+// ---------------------------------------------------------------- les attaques du panneau
+
+let attaques: typeof import('./attaques3d.ts') | null = null;
+const caseGestes = panneau.querySelector<HTMLInputElement>('[data-maquette="gestes"]')!;
+const texteAttaque = panneau.querySelector<HTMLElement>('.maquette-texte-attaque')!;
+let archetypeChoisi = '', niveauChoisi = '';
+
+function presser(attribut: string, valeur: string): void {
+  for (const b of panneau.querySelectorAll<HTMLElement>(`[${attribut}]`)) b.setAttribute('aria-pressed', String(b.getAttribute(attribut) === valeur));
+}
+/** Le texte du geste choisi (ou de celui du pion choisi). */
+function decrireAttaque(): void {
+  if (!attaques) return;
+  const p = choisi ? pionDe(choisi) : null;
+  const info = p ? attaques.lirePion(p) : null;
+  const arch = archetypeChoisi || info?.archetype;
+  const niv = (niveauChoisi === '' ? info?.niveau ?? 0 : Number(niveauChoisi)) as 0 | 1 | 2;
+  const g = arch ? attaques.GESTES[arch] : null;
+  if (!g || !arch) return;
+  const origine = attaques.ORIGINE[arch];
+  texteAttaque.innerHTML = `<strong>${echapper(arch)} · ${attaques.NOMS_NIVEAUX[niv]}</strong> : ${echapper(g.texte[0])} ${echapper(g.texte[niv + 1]!)}.${origine && origine !== arch ? ` <em>(geste du ${echapper(origine)} de la première maquette)</em>` : ''}`;
+}
+
+/** Le pion qui attaque (le pion choisi, sinon un des vôtres) et le pion de l'autre camp le plus proche. */
+function duel(): { de: HTMLElement; cible: HTMLElement } | null {
+  const tous = [...document.querySelectorAll<HTMLElement>('.table .plateau > .pion[data-uid]:not(.provisoire)')];
+  const choix = choisi ? pionDe(choisi) : null;
+  const de = choix && !choix.classList.contains('empereur') ? choix : tous.find((p) => p.classList.contains('moi') && !p.classList.contains('empereur'));
+  if (!de) return null;
+  const camp = de.classList.contains('lui') ? 'moi' : 'lui';
+  const r = de.getBoundingClientRect();
+  const loin = (p: HTMLElement) => { const q = p.getBoundingClientRect(); return Math.hypot(q.x - r.x, q.y - r.y); };
+  const cible = tous.filter((p) => p.classList.contains(camp) && !p.classList.contains('empereur')).sort((a, b) => loin(a) - loin(b))[0];
+  return cible ? { de, cible } : null;
+}
+
+panneau.addEventListener('click', (ev) => {
+  const b = (ev.target as HTMLElement).closest<HTMLElement>('button');
+  if (!b) return;
+  if (b.dataset.archetype !== undefined) { archetypeChoisi = b.dataset.archetype; presser('data-archetype', archetypeChoisi); decrireAttaque(); }
+  else if (b.dataset.niveau !== undefined) { niveauChoisi = b.dataset.niveau; presser('data-niveau', niveauChoisi); decrireAttaque(); }
+  else if (b.dataset.maquette === 'attaquer' && attaques) {
+    const d = duel();
+    if (!d) { texteAttaque.textContent = 'Il faut un pion de chaque camp sur le plateau (le plateau en 3D).'; return; }
+    const info = attaques.lirePion(d.de);
+    const archetype = archetypeChoisi || info?.archetype || 'Guerrier';
+    const niveau = (niveauChoisi === '' ? info?.niveau ?? 0 : Number(niveauChoisi)) as 0 | 1 | 2;
+    if (!attaques.jouer(d.de, { el: d.cible, centre: null }, { choix: { archetype, niveau }, essai: true })) texteAttaque.textContent = 'Le plateau en 3D n\'est pas prêt (Options : Plateau en 3D).';
+  }
+});
+document.addEventListener('pointerdown', () => requestAnimationFrame(decrireAttaque), true);

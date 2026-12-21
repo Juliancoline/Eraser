@@ -40,3 +40,13 @@
    place dans leur case (marge de 7 % au lieu de 4 %), la vue 3D de départ est plus proche (maquette.ts) : les cases
    sont plus grandes à l'écran et laissent la place aux effets des mots-clés, les jetons gardent à peu près leur taille. */
 .table .plateau > .pion { margin: 7%; }
+
+/* Panneau : les gestes des attaques (21/12/2026). */
+.maquette-archetypes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 4px; }
+.maquette-archetypes button, .maquette-raretes button {
+  padding: 3px 4px; border-radius: 4px; cursor: pointer; font: inherit; font-size: 12.5px; line-height: 1.15;
+  background: var(--ui-puce); color: var(--ui-texte); border: 1px solid var(--filet);
+}
+.maquette-archetypes button:hover, .maquette-raretes button:hover { border-color: var(--ui-or-clair); }
+.maquette-archetypes button[aria-pressed="true"], .maquette-raretes button[aria-pressed="true"] { border-color: var(--ui-or-clair); box-shadow: 0 0 0 1px var(--ui-or); color: var(--ui-or-clair); }
+.maquette-texte-attaque em { opacity: .75; }
