@@ -35,6 +35,14 @@ export interface PartieOrdinateur { code: string; jeton: string; joueur: IdJoueu
 
 let branche: { rerendre: () => void; ouvrirPartie: (s: PartieOrdinateur) => void } | null = null;
 
+/** Le compte change : les decks choisis (les siens et celui de l'Ordinateur) ne le suivent pas. */
+export function oublierOrdinateur(): void {
+  choix = null;
+  choixOrdinateur = 'aleatoire';
+  cote = 0;
+  erreur = null;
+}
+
 /** Ce que main.ts fournit : redessiner la page, et ouvrir la partie créée. */
 export function brancherOrdinateur(b: NonNullable<typeof branche>): void { branche = b; }
 

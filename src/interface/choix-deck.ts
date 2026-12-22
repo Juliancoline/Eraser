@@ -87,6 +87,13 @@ export function choixDe(d: DeckConstruit | null | undefined): ChoixDeck | null {
 const vus = new Map<string, ChoixDeck>();
 const messages = new Map<string, string>();
 
+/** Le compte change : ses choix de decks (« Jouer seul », decks regardés) ne le suivent pas. */
+export function oublierChoixDecks(): void {
+  seul = [null, null];
+  vus.clear();
+  messages.clear();
+}
+
 /** La liste d'un choix : celle d'un deck du joueur, ou celle d'un deck du jeu (de départ ou de référence). */
 export function listeDuChoix(choix: ChoixDeck): (ListeDeck & { divinite: Deck }) | null {
   const mien = idMien(choix);

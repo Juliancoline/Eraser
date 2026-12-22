@@ -130,6 +130,24 @@ export function quitterTrouver(): void {
   recherche = { statut: 'choix' };
 }
 
+/** Avant la déconnexion, tant que la session est ouverte : sortir de la file d'attente. */
+export async function quitterFile(): Promise<void> {
+  const enFile = recherche.statut === 'recherche' || envoiEnCours;
+  oublierFile();
+  if (enFile) await appel('/api/file/quitter', {}).catch(() => undefined);
+}
+
+/** Le compte change : plus de recherche, de deck choisi ni de fiche de profil ouverte. */
+export function oublierFile(): void {
+  generation++;
+  arreter();
+  recherche = { statut: 'choix' };
+  choix = null;
+  erreur = null;
+  fiche?.remove();
+  fiche = null;
+}
+
 function arreter(): void {
   clearInterval(interrogation);
   clearInterval(horloge);

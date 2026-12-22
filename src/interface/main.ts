@@ -23,9 +23,9 @@ import jetonsBruts from '../../data/cartes/jetons.json' with { type: 'json' };
 import { bilanVide, compterBilan } from '../moteur/bilan.ts';
 import type { Bilan } from '../moteur/bilan.ts';
 import { REGLES_PAR_DEFAUT } from '../moteur/regles.ts';
-import { choixDe, deckComplet, deckPourChoix, decksSeul, lignesDecksCompactes, listeDuChoix, modifierChoix, premierJouable, raisonChoix } from './choix-deck.ts';
+import { choixDe, deckComplet, deckPourChoix, decksSeul, lignesDecksCompactes, listeDuChoix, modifierChoix, oublierChoixDecks, premierJouable, raisonChoix } from './choix-deck.ts';
 import type { ChoixDeck } from './choix-deck.ts';
-import { actionsLoupeDeck, deckEnConstruction } from './mes-decks.ts';
+import { actionsLoupeDeck, deckEnConstruction, finirDecks, oublierDecks } from './mes-decks.ts';
 import { maBoutique, partiesEnCours, possedees, retenirSeul, retenirSeulEnCours, seulDuCompte } from './ma-collection.ts';
 import type { DonneesSeul, PointSeul } from './ma-collection.ts';
 import { ajusterTextes, carteHtml, dosHtml, echapper, famillesCadre, ficheModele, fichePion, statsBase, texteEnrichi } from './carte.ts';
@@ -37,10 +37,10 @@ import type { Instantane } from './animations.ts';
 import { iconeDivinite, iconeQuete, MARQUE_FLEUR, MARQUE_INFECTION, MARQUE_PIEGE, voileCendre, iconeRessource, imageDeFond, installerDessins, mesuresPlateau, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
 import { BAISSE, couleurAtk, couleurPv, familleEmpereur, jetonBatiment, jetonEmpereur, jetonPion, nomCourt, type Cote } from './jetons.ts';
 import { actualiserBoutique, actualiserParties, compteActuel, comptesDisponibles, demarrerComptes, sessionPerdue } from './compte.ts';
-import { brancherAmis } from './amis.ts';
+import { brancherAmis, oublierAmis } from './amis.ts';
 import type { BranchementAmis } from './amis.ts';
-import { toucheBoutique } from './boutique.ts';
-import { allerA, apresRenduEcran, clicEcran, ecranCourant, reglagesAmi, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran, soumissionEcran } from './ecrans.ts';
+import { oublierBoutique, toucheBoutique } from './boutique.ts';
+import { allerA, apresRenduEcran, oublierTables, clicEcran, ecranCourant, reglagesAmi, rendreEcran, rendreFinDePartie, rendreLivret, rendrePanneauOptions, rendreSalon, saisieEcran, soumissionEcran } from './ecrans.ts';
 import type { ContexteEcrans, DonneesFin, DonneesSalon, Ecran } from './ecrans.ts';
 import { marquerAnimations, reglages, regler } from './options.ts';
 import { contexteAudio, jouerSonPaquet, paquetQuiExplose } from './paquet.ts';
@@ -48,8 +48,8 @@ import { appliquerZoom, cacherInfobulle, changerZoom, installerInfobulles, taill
 import type { EtatActif, Famille, OptionsCarte } from './carte.ts';
 import type { Vue, VuePion, VueQuete } from '../moteur/vue.ts';
 import type { LigneChat, Message } from '../serveur/parties.ts';
-import { brancherMiseEnRelation, ouvrirProfil } from './mise-en-relation.ts';
-import { brancherOrdinateur } from './ordinateur.ts';
+import { brancherMiseEnRelation, oublierFile, ouvrirProfil, quitterFile } from './mise-en-relation.ts';
+import { brancherOrdinateur, oublierOrdinateur } from './ordinateur.ts';
 import { REGLES_EN_LIGNE } from '../moteur/en-ligne.ts';
 import { NOMS_NIVEAUX } from '../ia/niveaux.ts';
 import { jouerMusique } from './musique.ts';
@@ -5111,6 +5111,9 @@ const branchementAmis: BranchementAmis = {
 demarrerComptes(parametres, {
   rerendre: () => { if (compteActuel()) brancherAmis(branchementAmis); if (!session) rendre(); },
   annoncer: notifier,
+  // Déconnexion, suppression, session perdue ou autre compte : rien du compte précédent ne reste à l'écran.
+  oublier: () => { oublierAmis(); oublierFile(); oublierOrdinateur(); oublierChoixDecks(); oublierTables(); oublierBoutique(); oublierDecks(); },
+  avantDeconnexion: async () => { await Promise.all([finirDecks(), quitterFile()]); },
   // Personne n'est connecté : le visiteur arrive au menu, où il peut lancer le tutoriel ; l'invité d'un lien de
   // partie arrive à la connexion.
   sansCompte: () => {

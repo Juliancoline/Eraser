@@ -60,6 +60,15 @@ const etat = {
 
 let rerendre: () => void = () => {};
 let annoncer: (texte: string) => void = () => {};
+/**
+ * Changement de compte (22/12/2026, relecture du code) : `oublier` efface ce que les écrans gardent du compte
+ * précédent (amis, decks choisis, recherche d'adversaire, paquet ouvert…), `avantDeconnexion` finit ce qui doit
+ * l'être tant que la session est ouverte (deck en cours d'enregistrement, sortie de la file). Fournis par main.ts.
+ */
+let oublierEcrans: () => void = () => {};
+let avantDeconnexion: () => Promise<void> = async () => {};
+/** Change à chaque changement de compte : une réponse du serveur demandée pour le compte d'avant est ignorée. */
+let generation = 0;
 /** À faire une fois, quand le joueur peut jouer (connecté, collection chargée) : ouvrir le lien de partie reçu, par exemple. */
 let quandPret: (() => void) | null = null;
 
@@ -109,6 +118,7 @@ let chargementCollection: Promise<void> | null = null;
 
 /** Charge ce que le compte garde (collection, decks, « Jouer seul », parties en cours), puis redessine. */
 function chargerCollection(): Promise<void> {
+  const g = generation;
   chargementCollection ??= Promise.all([
     appeler<MaCollection>('/api/collection'),
     appeler<{ decks: DeckJoueur[] }>('/api/decks'),
@@ -116,27 +126,35 @@ function chargerCollection(): Promise<void> {
     appeler<{ parties: PartieEnCours[] }>('/api/parties'),
     appeler<BoutiqueVue>('/api/boutique'),
   ]).then(([c, d, seul, p, b]) => {
+    if (g !== generation) return;
     retenirCollection(c);
     retenirBoutique(b);
     retenirDecks(d.decks);
     retenirSeul(seul);
     retenirParties(p.parties);
-  }, () => retenirCollection(etat.compte ? null : undefined))
-    .finally(() => { chargementCollection = null; rerendre(); signalerSiPret(); });
+  }, () => { if (g === generation) retenirCollection(etat.compte ? null : undefined); })
+    .finally(() => {
+      if (g !== generation) return;
+      chargementCollection = null;
+      rerendre();
+      signalerSiPret();
+    });
   return chargementCollection;
 }
 
 /** Remet à jour la liste des parties en ligne du compte et ses écus (retour au menu après une partie). */
 export function actualiserParties(): void {
   if (!etat.compte) return;
-  void appeler<{ parties: PartieEnCours[] }>('/api/parties').then((p) => { retenirParties(p.parties); rerendre(); }, () => { /* la liste reste celle d'avant */ });
+  const g = generation;
+  void appeler<{ parties: PartieEnCours[] }>('/api/parties').then((p) => { if (g === generation) { retenirParties(p.parties); rerendre(); } }, () => { /* la liste reste celle d'avant */ });
   actualiserBoutique();
 }
 
 /** Remet à jour les écus et les paquets à ouvrir (cadeau de départ, gains d'une partie). */
 export function actualiserBoutique(): void {
   if (!etat.compte) return;
-  void appeler<BoutiqueVue>('/api/boutique').then((b) => { retenirBoutique(b); rerendre(); }, () => { /* les écus restent ceux d'avant */ });
+  const g = generation;
+  void appeler<BoutiqueVue>('/api/boutique').then((b) => { if (g === generation) { retenirBoutique(b); rerendre(); } }, () => { /* les écus restent ceux d'avant */ });
 }
 
 /** Code de la partie d'un lien d'invitation ouvert sans compte : envoyé avec l'inscription, il revient dans le lien de confirmation. */
@@ -144,16 +162,29 @@ let invitation: string | null = null;
 
 /** Un joueur vient de se connecter (connexion, confirmation de l'adresse, nouveau mot de passe). */
 function connecte(c: CompteVu): void {
-  etat.compte = c;
-  retenirCollection(undefined);
+  changerCompte(c);
   void chargerCollection();
+}
+
+/**
+ * Le compte change (connexion, déconnexion, suppression, session perdue) : rien de ce que la page gardait du compte
+ * précédent ne reste, ni à l'écran ni dans une réponse du serveur encore en route.
+ */
+function changerCompte(c: CompteVu | null): void {
+  generation++;
+  chargementCollection = null;
+  etat.compte = c;
+  etat.departVise = null;
+  statsPseudo = null;
+  stats = null;
+  retenirCollection(undefined);
+  oublierEcrans();
 }
 
 /** Le serveur ne reconnaît plus la session (401) : retour à la connexion. */
 export function sessionPerdue(): void {
   if (!etat.compte) return;
-  etat.compte = null;
-  retenirCollection(undefined);
+  changerCompte(null);
   allerA('connexion');
   etat.note = { texte: 'Votre session a pris fin : reconnectez-vous.', genre: 'info' };
   rerendre();
@@ -163,9 +194,11 @@ export function sessionPerdue(): void {
  * À appeler une fois au chargement de la page : demande au serveur qui est connecté, et suit un lien reçu par e-mail
  * (?confirmer=… ou ?reinitialiser=…). Renvoie vrai si un de ces liens a ouvert un écran de compte.
  */
-export function demarrerComptes(parametres: URLSearchParams, o: { rerendre: () => void; annoncer: (texte: string) => void; quandPret?: () => void; sansCompte?: () => void }): boolean {
+export function demarrerComptes(parametres: URLSearchParams, o: { rerendre: () => void; annoncer: (texte: string) => void; quandPret?: () => void; sansCompte?: () => void; oublier?: () => void; avantDeconnexion?: () => Promise<void> }): boolean {
   rerendre = o.rerendre;
   annoncer = o.annoncer;
+  if (o.oublier) oublierEcrans = o.oublier;
+  if (o.avantDeconnexion) avantDeconnexion = o.avantDeconnexion;
   quandPret = o.quandPret ?? null;
   invitation = /^[A-Za-z0-9]{6}$/.test(parametres.get('partie') ?? '') ? parametres.get('partie')!.toUpperCase() : null;
   const confirmer = parametres.get('confirmer');
@@ -347,11 +380,12 @@ export function sceneCompte(fond: string | null): string {
   const co = collectionChargee();
   const depart = co ? DECKS_DU_JEU.find((x) => x.id === co.deckDepart) : undefined;
   if (statsPseudo !== c.pseudo && typeof fetch === 'function') {
-    statsPseudo = c.pseudo;
+    const pseudo = c.pseudo;
+    statsPseudo = pseudo;
     stats = null;
-    fetch(`/api/profil?pseudo=${encodeURIComponent(c.pseudo)}`)
+    fetch(`/api/profil?pseudo=${encodeURIComponent(pseudo)}`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((j: Record<string, unknown> | null) => { if (j) { stats = j; remplirStats(); } })
+      .then((j: Record<string, unknown> | null) => { if (j && statsPseudo === pseudo) { stats = j; remplirStats(); } })
       .catch(() => undefined);
   }
   const chiffre = (cle: string, libelle: string, classe = '') => `<div${classe ? ` class="${classe}"` : ''}><b data-zc="${cle}">${echapper(String(stats?.[cle] ?? '—'))}</b><span>${libelle}</span></div>`;
@@ -493,16 +527,21 @@ export function clicCompte(el: HTMLElement): boolean {
     return true;
   }
   if (el.dataset.action !== 'compte-deconnexion') return false;
-  void poster('deconnexion').catch(() => { /* la session est déjà close côté serveur : rien à dire */ }).finally(() => {
-    etat.compte = null;
-    retenirCollection(undefined);
-    etat.departVise = null;
+  if (deconnexionEnCours) return true;
+  deconnexionEnCours = true;
+  void avantDeconnexion().catch(() => undefined)
+    .then(() => poster('deconnexion'))
+    .catch(() => { /* la session est déjà close côté serveur : rien à dire */ }).finally(() => {
+    deconnexionEnCours = false;
+    changerCompte(null);
     allerA('menu');
     rerendre();
     annoncer('Vous êtes déconnecté.');
   });
   return true;
 }
+
+let deconnexionEnCours = false;
 
 /** Envoi d'un formulaire des écrans de compte : vrai s'il a été traité. */
 export function soumissionCompte(form: HTMLFormElement): boolean {
@@ -606,8 +645,7 @@ export function soumissionCompte(form: HTMLFormElement): boolean {
         if (!confirm('Supprimer votre compte pour de bon ? Rien ne pourra être récupéré.')) return;
         try {
           await poster('supprimer', { motDePasse: brut('motDePasse') });
-          etat.compte = null;
-          retenirCollection(undefined);
+          changerCompte(null);
           allerA('menu');
           rerendre();
           annoncer('Votre compte est supprimé.');

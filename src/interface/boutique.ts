@@ -71,6 +71,14 @@ let ouvertureVue = '';
 /** Paquet de divinité offert, sans divinité, dont le joueur choisit la divinité avant de l'ouvrir. */
 let aChoisir: number | null = null;
 
+/** Le compte change : le paquet ouvert et les messages de la Boutique s'en vont avec lui. */
+export function oublierBoutique(): void {
+  message = null;
+  ouverture = null;
+  ouvertureVue = '';
+  aChoisir = null;
+}
+
 export function entrerBoutique(rerendre: () => void): void {
   rerendreEcran = rerendre;
   message = null;

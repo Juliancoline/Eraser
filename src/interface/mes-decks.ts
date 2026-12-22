@@ -192,6 +192,28 @@ async function enregistrer(): Promise<void> {
   await envoiEnCours;
 }
 
+/** Avant la déconnexion, tant que la session est ouverte : le deck en construction est enregistré sur son compte. */
+export async function finirDecks(): Promise<void> {
+  await enregistrer();
+}
+
+/** Le compte change : plus de deck en construction ni de fenêtre « Nouveau deck » (les filtres de la grille restent). */
+export function oublierDecks(): void {
+  clearTimeout(minuterie);
+  ed.id = null;
+  ed.liste = null;
+  ed.retour = null;
+  ed.enregistrement = 'a-jour';
+  ed.message = '';
+  ed.empVu = null;
+  ed.queVu = null;
+  creation = false;
+  codeColle = '';
+  messageCreation = '';
+  messageListe = '';
+  reinitialiserGrille();
+}
+
 /** Ferme le deck après avoir enregistré ce qui reste : la droite montre de nouveau les decks. */
 async function terminer(): Promise<void> {
   await enregistrer();

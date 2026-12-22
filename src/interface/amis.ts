@@ -91,9 +91,12 @@ export function brancherAmis(b: BranchementAmis): void {
 }
 
 async function actualiser(): Promise<void> {
-  if (!compteActuel()) { vue = null; return; }
+  const compte = compteActuel();
+  if (!compte) { vue = null; return; }
   try {
-    poser(await appeler<VueAmis>('/api/amis'));
+    const v = await appeler<VueAmis>('/api/amis');
+    // Réponse demandée pour un compte qui n'est plus celui de la page (déconnexion entre-temps) : ignorée.
+    if (compteActuel() === compte) poser(v);
   } catch {
     // Pas de réseau ou serveur en redémarrage : on réessaie au prochain tour.
   }
@@ -111,6 +114,19 @@ function poser(v: VueAmis): void {
     if (!tiroir && !branchement?.enPartie()) bandeau(d.pseudo);
   }
   dessiner();
+}
+
+/** Le compte change (déconnexion, autre compte) : ses amis, ses défis et le tiroir s'en vont avec lui. */
+export function oublierAmis(): void {
+  vue = null;
+  choix = null;
+  deckChoisi = null;
+  note = null;
+  retraitAConfirmer = null;
+  annonces.clear();
+  tiroir?.remove();
+  tiroir = null;
+  document.getElementById('amis-bandeau')?.remove();
 }
 
 // ---------------------------------------------------------------- le tiroir

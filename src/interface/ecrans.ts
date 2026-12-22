@@ -244,6 +244,15 @@ function tableSeul(ctx: ContexteEcrans): string {
 /** « Jouer seul » : le côté dont les decks sont ouverts (0 : joueur 1, 1 : joueur 2). */
 let coteSeul: 0 | 1 = 0;
 
+/** Le compte change : le deck et les réglages d'« Avec un ami », le code saisi et le camp de « Jouer seul » s'effacent. */
+export function oublierTables(): void {
+  ami.deck = null;
+  ami.chrono = null;
+  ami.bac = false;
+  codeSaisi = codeSaisi.map(() => '');
+  coteSeul = 0;
+}
+
 // ---------------------------------------------------------------- rejoindre une partie (code)
 
 /** Garde les lettres et les chiffres, en majuscules. Un lien d'invitation collé donne son code. */
