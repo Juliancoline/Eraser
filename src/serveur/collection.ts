@@ -48,7 +48,22 @@ export class Collections {
   }
 
   /** Ajoute des cartes à la collection (un id par exemplaire) : ce que chacune est devenue (version, ou null si plus rien à gagner). */
-  async ajouter(compteId: number, ids: readonly (string | { id: string; version: Version })[]): Promise<{ id: string; version: Version | null; nouvelle: boolean }[]> {
+  /**
+   * Ajouts à la collection d'un compte faits l'un après l'autre (le serveur n'a qu'un processus) : chacun lit la
+   * collection puis écrit des nombres ; deux paquets ouverts en même temps avec la même carte en perdaient un exemplaire.
+   */
+  private readonly verrous = new Map<number, Promise<unknown>>();
+
+  ajouter(compteId: number, ids: readonly (string | { id: string; version: Version })[]): Promise<{ id: string; version: Version | null; nouvelle: boolean }[]> {
+    const avant = this.verrous.get(compteId) ?? Promise.resolve();
+    const suite = avant.then(() => this.ajouterSeul(compteId, ids));
+    const fin = suite.catch(() => undefined);
+    this.verrous.set(compteId, fin);
+    void fin.then(() => { if (this.verrous.get(compteId) === fin) this.verrous.delete(compteId); });
+    return suite;
+  }
+
+  private async ajouterSeul(compteId: number, ids: readonly (string | { id: string; version: Version })[]): Promise<{ id: string; version: Version | null; nouvelle: boolean }[]> {
     const lignes = await this.sql.requete<LigneCollection>('SELECT carte, normal, foil, full_art, full_art_foil FROM collection WHERE compte_id = $1', [compteId]);
     const actuelle: Collection = Object.fromEntries(lignes.map((l) => [l.carte, { normal: l.normal, foil: l.foil, fullArt: l.full_art, fullArtFoil: l.full_art_foil }]));
     const r = ajouterCartes(actuelle, ids);

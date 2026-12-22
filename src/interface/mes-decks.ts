@@ -28,7 +28,6 @@ import { ajusterTextes, carteHtml, COUT_FILTRE_MAX, echapper, ficheModele, infoM
 import { grilleSeule } from './gabarit-carte.ts';
 import { iconeMotCle, iconeRarete, MOTS_CLES, TEINTES } from './dessin.ts';
 import type { Famille } from './dessin.ts';
-import { familleEmpereur, jetonEmpereur } from './jetons.ts';
 import { illustrationDe } from './illustrations.ts';
 import { COULEUR_NEUTRE, COULEURS_VIVES, nomsDivinites, partsDivinites, styleAnneau } from './couleurs-deck.ts';
 import { sessionPerdue } from './compte.ts';
@@ -177,8 +176,9 @@ function enregistrerBientot(): void {
 
 async function enregistrer(): Promise<void> {
   clearTimeout(minuterie);
+  // Deux appels qui attendaient le même envoi repartaient tous deux avec la même liste : chacun revérifie après l'attente.
+  while (envoiEnCours) await envoiEnCours;
   if (ed.id === null || !ed.liste || ed.enregistrement === 'a-jour') return;
-  if (envoiEnCours) await envoiEnCours;
   const id = ed.id, liste = { ...ed.liste, cartes: { ...ed.liste.cartes } };
   ed.enregistrement = 'envoi';
   majStatut();
@@ -228,14 +228,6 @@ export async function copierDepart(idDepart: string): Promise<DeckJoueur> {
   const d = await appeler<DeckJoueur>('/api/decks', { nom: dep.nom, empereur: dep.empereur ?? empereurParDefaut(dep.divinite), cartes: Object.fromEntries(dep.cartes.map((c) => [c.id, c.n])) });
   retenirDeck(d);
   return d;
-}
-
-/** La liste d'un deck en lecture (choix du deck d'une partie) : son Empereur, son état, le nombre de chaque nature et ses cartes. */
-export function listeEnLecture(l: ListeDeck, libre = false): string {
-  return `${empereurDuDeck(l)}
-    <div class="md-statut">${statutDeck(l, libre)}</div>
-    ${comptesNatures(l)}
-    <ul class="md-liste lecture">${lignesDe(l, false) || '<li class="md-liste-vide meta">Ce deck est vide.</li>'}</ul>`;
 }
 
 // ---------------------------------------------------------------- ajouter, retirer
@@ -327,44 +319,12 @@ export function actionsLoupeDeck(id: string | undefined): string {
 /** Quêtes dont toutes les cartes sont dans ce deck. */
 const quetesDuDeck = (l: Pick<ListeDeck, 'cartes'>): ModeleQuete[] => [...QUETES.values()].filter((q) => q.cartes.every((c) => (l.cartes[c.modele] ?? 0) > 0));
 
-/** Le jeton de l'Empereur d'un deck (écu à l'illustration de sa carte), et son nom et ses statistiques. */
-function empereurDuDeck(l: Pick<ListeDeck, 'empereur'>, action?: string): string {
-  const m = l.empereur ? MODELES.get(l.empereur) : undefined;
-  const contenu = m
-    ? `<span class="md-empereur-jeton">${jetonEmpereur({ cote: 'bas', famille: familleEmpereur(m.deck), atk: m.atk, pv: m.pv, illustration: illustrationDe(m.id) })}</span>
-      <span class="md-empereur-texte"><span class="md-empereur-nom">${echapper(m.nom)}</span><span class="md-empereur-stats meta">Empereur · ${m.atk} ATK · ${m.pv} PV</span></span>`
-    : `<span class="md-empereur-jeton vide" aria-hidden="true">?</span><span class="md-empereur-texte"><span class="md-empereur-nom">Choisir un Empereur</span><span class="md-empereur-stats meta">Le deck n'est pas jouable sans Empereur.</span></span>`;
-  return action
-    ? `<button type="button" class="md-empereur${m ? '' : ' vide'}" data-action="${action}" data-onglet="empereurs"${m ? ` data-apercu="${m.id}"` : ''} title="Choisir l'Empereur du deck">${contenu}</button>`
-    : `<div class="md-empereur${m ? '' : ' vide'}"${m ? ` data-apercu="${m.id}"` : ''}>${contenu}</div>`;
-}
-
 /** Les natures de la liste d'un deck, dans l'ordre demandé par Julian (l'Empereur est à part, au-dessus). */
 const NATURES: readonly { categorie: Categorie; titre: string; un: string }[] = [
   { categorie: 'Pion', titre: 'Pions', un: 'Pion' },
   { categorie: 'Sort', titre: 'Sorts', un: 'Sort' },
   { categorie: 'Bâtiment', titre: 'Bâtiments', un: 'Bâtiment' },
 ];
-
-/** Nombre de cartes de chaque nature d'un deck. */
-function parNature(l: Pick<ListeDeck, 'cartes'>): Record<string, number> {
-  const n: Record<string, number> = { Pion: 0, Sort: 0, 'Bâtiment': 0 };
-  for (const [id, k] of Object.entries(l.cartes)) {
-    const m = MODELES.get(id);
-    if (m) n[m.categorie] = (n[m.categorie] ?? 0) + k;
-  }
-  return n;
-}
-
-/** Le nombre de chaque nature, en gros chiffres : Empereur, pions, sorts, bâtiments. */
-function comptesNatures(l: ListeDeck): string {
-  const n = parNature(l);
-  const case_ = (nombre: number, libelle: string, classe: string, info: string) => `<span class="md-nature ${classe}${nombre ? '' : ' zero'}" data-info="${echapper(info)}"><b>${nombre}</b><small>${libelle}</small></span>`;
-  return `<div class="md-natures" aria-label="Nombre de cartes de chaque nature">
-    ${case_(l.empereur ? 1 : 0, 'Empereur', 'empereur', l.empereur ? 'L\'Empereur du deck : il ne compte pas dans les 40 cartes.' : 'Ce deck n\'a pas encore d\'Empereur.')}
-    ${NATURES.map((x) => case_(n[x.categorie] ?? 0, (n[x.categorie] ?? 0) > 1 ? x.titre : x.un, `categorie-${x.categorie === 'Bâtiment' ? 'batiment' : x.categorie.toLowerCase()}`, `${pluriel(n[x.categorie] ?? 0, x.un.toLowerCase())} dans le deck.`)).join('')}
-  </div>`;
-}
 
 /** Les lignes d'une liste de deck, rangées par nature (pions, sorts, bâtiments), puis par coût et par nom. */
 function lignesDe(l: ListeDeck, interactives: boolean): string {

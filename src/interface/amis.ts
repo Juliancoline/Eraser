@@ -56,9 +56,6 @@ async function appeler<T>(chemin: string, corps?: unknown): Promise<T> {
   return d as T;
 }
 
-/** Les amis connus de la page (null tant que le serveur n'a pas répondu). */
-export const mesAmis = (): VueAmis | null => vue;
-
 /** Ce qui attend le joueur : demandes reçues et défis. */
 export const aTraiter = (): number => (vue ? vue.recues.length + vue.defis.length : 0);
 
@@ -159,9 +156,9 @@ function corpsListe(v: VueAmis | null): string {
   const section = (titre: string, contenu: string) => `<section class="za-section"><h3>${titre}</h3><ul>${contenu}</ul></section>`;
   const defis = v.defis.length ? section('Défis reçus', v.defis.map((d) => `<li class="za-ami en-ligne za-defi">
       <i class="za-point" aria-hidden="true"></i>
-      <span class="za-qui"><b>${echapper(d.pseudo)}</b><small>vous défie · partie ${d.code}</small></span>
-      <span class="za-actions"><button type="button" class="za-bt or" data-amis="relever" data-pseudo="${echapper(d.pseudo)}" data-code="${d.code}">Relever le défi</button>
-      <button type="button" class="za-bt" data-amis="refuser-defi" data-code="${d.code}">Refuser</button></span></li>`).join('')) : '';
+      <span class="za-qui"><b>${echapper(d.pseudo)}</b><small>vous défie · partie ${echapper(d.code)}</small></span>
+      <span class="za-actions"><button type="button" class="za-bt or" data-amis="relever" data-pseudo="${echapper(d.pseudo)}" data-code="${echapper(d.code)}">Relever le défi</button>
+      <button type="button" class="za-bt" data-amis="refuser-defi" data-code="${echapper(d.code)}">Refuser</button></span></li>`).join('')) : '';
   const recues = v.recues.length ? section('Demandes reçues', v.recues.map((p) => `<li class="za-ami">
       <i class="za-point vide" aria-hidden="true"></i>
       <span class="za-qui"><button type="button" class="za-pseudo" data-amis="profil" data-pseudo="${echapper(p)}">${echapper(p)}</button><small>veut être votre ami</small></span>
@@ -329,11 +326,4 @@ function bandeau(pseudo: string): void {
     <button type="button" class="za-croix" data-amis="bandeau-fermer" aria-label="Fermer">×</button>`;
   document.body.append(el);
   window.setTimeout(() => el.remove(), 30_000);
-}
-
-/** Pour les tests : oublie tout. */
-export function oublierAmis(): void {
-  vue = null;
-  annonces.clear();
-  fermer();
 }

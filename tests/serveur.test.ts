@@ -353,6 +353,19 @@ describe('Serveur : quitter le salon (« Retour »)', () => {
     expect(parties.rejoindre(a.code, undefined, { id: 3, pseudo: 'Chloé' }).joueur).toBe(1);
   });
 
+  it("le flux encore ouvert de celui qui part ne reçoit plus la vue du siège 1 (ni la main du joueur suivant)", () => {
+    const parties = new Parties(null);
+    const a = parties.creer({ premierJoueur: 0 }, undefined, { id: 1, pseudo: 'Alice' });
+    const b = parties.rejoindre(a.code, undefined, { id: 2, pseudo: 'Bob' });
+    const recus: Message[] = [];
+    parties.abonner(a.code, { joueur: 1, envoyer: (m) => recus.push(m) });
+    expect(recus.at(-1)!.vue.moi).toBe(1);
+    parties.quitter(a.code, b.jeton);
+    parties.rejoindre(a.code, undefined, { id: 3, pseudo: 'Chloé' });
+    expect(recus.at(-1)!.vue.moi).toBeNull();
+    expect(recus.at(-1)!.connectes).toEqual([false, false]);
+  });
+
   it('refuse une partie commencée (400) et un jeton inconnu (403)', () => {
     const { parties, a } = partieADeux();
     expect(() => parties.quitter(a.code, 'faux')).toThrow(ErreurAcces);
@@ -382,10 +395,10 @@ describe('Serveur : revanche', () => {
     expect(ra.code).not.toBe(p.code);
     expect(ra.jeton).not.toBe(p.a.jeton);
     expect(p.parties.nombre).toBe(2);
-    // Tous les abonnés de l'ancienne partie reçoivent le code.
+    // Les deux joueurs de l'ancienne partie reçoivent le code ; le spectateur, non (il prendrait la place).
     [p.recus.a, p.recus.b, p.recus.spectateur].forEach((r, i) => {
       expect(r.length).toBe(nombres[i] + 1);
-      expect(r.at(-1)!.revanche).toBe(ra.code);
+      expect(r.at(-1)!.revanche).toBe(i < 2 ? ra.code : undefined);
       expect(r.at(-1)!.code).toBe(p.code);
     });
 
@@ -443,9 +456,9 @@ describe('Serveur : revanche', () => {
     const p = partieTerminee({}, dossier);
     const ra = p.parties.revanche(p.code, p.a.jeton);
     const tardif: Message[] = [];
-    const quitter = p.parties.abonner(p.code, { joueur: null, envoyer: (m) => tardif.push(m) });
+    const quitter = p.parties.abonner(p.code, { joueur: 1, envoyer: (m) => tardif.push(m) });
     expect(tardif[0]).toMatchObject({ initial: true, revanche: ra.code });
-    quitter(); // un départ diffuse la présence : ce message aussi porte le code
+    quitter(); // le départ d'un joueur diffuse la présence : ce message aussi porte le code
     expect(p.recus.b.at(-1)!.revanche).toBe(ra.code);
     // Après un redémarrage du serveur : le code et les sièges sont retrouvés.
     const relancee = new Parties(dossier);
@@ -474,5 +487,28 @@ describe('Serveur : revanche', () => {
     expect(statut(() => p.parties.revanche('ZZZZZZ', p.a.jeton))).toBe(404);
     expect(p.parties.nombre).toBe(1);
     expect(p.recus.spectateur.at(-1)!.revanche).toBeUndefined();
+  });
+});
+
+describe('Serveur : spectateurs', () => {
+  it("un spectateur qui se branche ne fait rien renvoyer aux autres ; au-delà de la limite, il est refusé", () => {
+    const { parties, a } = partieADeux();
+    const recus: Message[] = [];
+    parties.abonner(a.code, { joueur: 0, envoyer: (m) => recus.push(m) });
+    const n = recus.length;
+    for (let i = 0; i < Parties.SPECTATEURS_MAX; i++) parties.abonner(a.code, { joueur: null, envoyer: () => {} });
+    expect(recus.length).toBe(n);
+    expect(parties.placeSpectateur(a.code)).toBe(false);
+  });
+
+  it("la revanche d'une partie entre deux comptes est réservée à l'ancien adversaire", () => {
+    const parties = new Parties(null);
+    const a = parties.creer({ premierJoueur: 0 }, undefined, { id: 1, pseudo: 'Alice' });
+    const b = parties.rejoindre(a.code, undefined, { id: 2, pseudo: 'Bob' });
+    parties.agir(a.code, a.jeton, { type: 'abandonner', joueur: 0 });
+    const ra = parties.revanche(a.code, a.jeton);
+    expect(() => parties.rejoindre(ra.code, undefined, { id: 3, pseudo: 'Chloé' })).toThrow(/réservée/);
+    expect(() => parties.rejoindre(ra.code)).toThrow(/réservée/);
+    expect(parties.revanche(a.code, b.jeton)).toMatchObject({ code: ra.code, joueur: 1 });
   });
 });

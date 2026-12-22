@@ -112,6 +112,11 @@ interface Partie {
   memoire?: MemoireIA | null;
   pense?: boolean;
   echecs?: number;
+  /**
+   * Revanche : le compte de l'ancien adversaire, seul à pouvoir prendre le siège 1 (gardé en mémoire ; sans lui,
+   * un spectateur qui aurait lu le code pouvait prendre la place).
+   */
+  reservee?: number;
   /** Pas sauvegardés : la minuterie du chrono, et l'heure des derniers messages de chaque joueur (limite par minute). */
   minuterie?: ReturnType<typeof setTimeout>;
   envois: [number[], number[]];
@@ -280,6 +285,7 @@ export class Parties {
     const sien = compte ? p.comptes.findIndex((c) => c?.id === compte.id) : -1;
     if (sien >= 0 && p.jetons[sien]) return { code: p.code, jeton: p.jetons[sien]!, joueur: sien as IdJoueur };
     if (p.jetons[1]) throw new ErreurAcces(409, 'Cette partie a déjà deux joueurs.');
+    if (p.reservee !== undefined && compte?.id !== p.reservee) throw new ErreurAcces(403, 'Cette revanche est réservée à l\'adversaire de la partie.');
     if (deck !== undefined && !p.etat.historique.length) this.recreer(p, { decksConstruits: this.avecDeck(p, 1, deck) });
     const jeton = randomBytes(24).toString('hex');
     p.jetons[1] = jeton;
@@ -353,17 +359,22 @@ export class Parties {
       if (p.etat.historique.length !== longueur) { p.memoire = null; this.relancer(p); return; }
       let r: Resolution | null = null;
       if (action) {
+        // Toute erreur est rattrapée : levée dans une minuterie, elle ferait tomber le serveur.
         try { r = appliquer(p.etat, { ...action, joueur: o.joueur } as Action); } catch (err) {
-          if (!(err instanceof ErreurRegle)) throw err;
-          console.error(`Ordinateur (${p.code}) : action refusée, ${err.message}`, JSON.stringify(action));
+          console.error(`Ordinateur (${p.code}) : action refusée, ${err instanceof Error ? err.message : err}`, JSON.stringify(action));
         }
       }
       p.memoire = r ? memoire : null;
       // Une action refusée (ou une réflexion en échec) : le serveur joue l'action la plus simple, comme le chrono.
       if (!r) {
         p.echecs = (p.echecs ?? 0) + 1;
-        r = forcer(p.etat, (n) => randomInt(n));
-        if (!r || p.echecs > 20) { console.error(`Ordinateur (${p.code}) : bloqué.`); return; }
+        try { r = forcer(p.etat, (n) => randomInt(n)); } catch (err) { console.error(`Ordinateur (${p.code}) :`, err); r = null; }
+        if (!r || p.echecs > 20) {
+          // Bloqué : il abandonne, plutôt que de laisser la partie sans fin.
+          console.error(`Ordinateur (${p.code}) : bloqué, il abandonne.`);
+          try { this.enregistrer(p, appliquer(p.etat, { type: 'abandonner', joueur: o.joueur })); } catch (err) { console.error(err); }
+          return;
+        }
       } else p.echecs = 0;
       this.enregistrer(p, r);
     };
@@ -426,14 +437,26 @@ export class Parties {
     return i as IdJoueur;
   }
 
+  /** Nombre de spectateurs d'une partie au-delà duquel un nouveau est refusé. */
+  static readonly SPECTATEURS_MAX = 30;
+
+  /** Un spectateur de plus peut-il regarder cette partie ? */
+  placeSpectateur(code: string): boolean {
+    let n = 0;
+    for (const a of this.partie(code).abonnes) if (a.joueur === null) n++;
+    return n < Parties.SPECTATEURS_MAX;
+  }
+
   abonner(code: string, abonne: Abonne): () => void {
     const p = this.partie(code);
     abonne.envoyer({ ...this.message(p, abonne.joueur, evenementsPour(p.evenements, abonne.joueur)), initial: true, noms: p.noms, chat: p.chat });
     p.abonnes.add(abonne);
-    this.diffuser(p, []);
+    // Seul un joueur qui se branche ou se débranche change ce que voient les autres (« connecté ») : un spectateur
+    // ne rediffuse rien (sans quoi 400 spectateurs faisaient envoyer des centaines de mégaoctets).
+    if (abonne.joueur !== null) this.diffuser(p, []);
     return () => {
       p.abonnes.delete(abonne);
-      this.diffuser(p, []);
+      if (abonne.joueur !== null) this.diffuser(p, []);
     };
   }
 
@@ -510,12 +533,22 @@ export class Parties {
    * tours_manques_abandon tours manqués de suite, le joueur perd par abandon.
    */
   private expirer(p: Partie): void {
+    // Levée dans une minuterie, une erreur ferait tomber le serveur : elle est écrite au journal, et le chrono repart.
+    try { this.expirerSansErreur(p); } catch (err) {
+      console.error(`Chrono (${p.code}) :`, err);
+      if (p.chrono) p.chrono.fin = Date.now() + p.chrono.limite * 1000;
+      if (!p.minuterie) this.armer(p);
+    }
+  }
+
+  private expirerSansErreur(p: Partie): void {
     p.minuterie = undefined;
     if (this.parties.get(p.code) !== p) return;
     const a = attente(p.etat);
     if (!a || !p.chrono || p.chrono.cle !== a.cle || Date.now() < p.chrono.fin) { this.armer(p); return; }
     const finDeTour = a.genre === 'tour' && !a.adverse;
     const tour = p.etat.tour;
+    const longueur = p.etat.historique.length;
     for (let i = 0; i < 200; i++) {
       const b = attente(p.etat);
       if (!b || b.joueur !== a.joueur || b.genre !== a.genre || b.adverse !== a.adverse) break;
@@ -529,6 +562,11 @@ export class Parties {
       if (p.manques[a.joueur] >= this.reglesEnLigne.chrono.tours_manques_abandon) {
         this.enregistrer(p, appliquer(p.etat, { type: 'abandonner', joueur: a.joueur, motif: 'temps' }));
       } else this.sauver(p);
+    }
+    // Rien n'a pu être joué à sa place : le chrono repart pour une durée entière (sinon il expirait aussitôt, en boucle).
+    if (p.etat.historique.length === longueur && p.chrono?.cle === a.cle) {
+      console.error(`Chrono (${p.code}) : aucune action à jouer pour le joueur ${a.joueur + 1}.`);
+      p.chrono.fin = Date.now() + p.chrono.limite * 1000;
     }
     if (!p.minuterie) this.armer(p);
   }
@@ -574,6 +612,7 @@ export class Parties {
       for (const pion of etat.pions) noms[pion.uid] = pion.nom;
     }
     p.etat = etat;
+    if (!etat.resultat) p.revanche = null; // la fin de partie annulée emporte sa revanche
     p.bilan = compterBilan(bilanVide(), evenements); // tous les événements du rejeu, avant de n'en garder que les derniers
     p.evenements = evenements.slice(-EVENEMENTS_GARDES);
     p.noms = noms;
@@ -602,6 +641,8 @@ export class Parties {
     }
     p.jetons[1] = null;
     p.comptes[1] = null;
+    // Le flux encore ouvert de celui qui part ne doit plus recevoir la vue du siège 1 (la main et le deck du suivant).
+    for (const a of p.abonnes) if (a.joueur === 1) a.joueur = null;
     this.sauver(p);
     this.diffuser(p, []);
   }
@@ -671,6 +712,8 @@ export class Parties {
     const joueur = this.joueurDe(code, jeton);
     if (joueur === null) throw new ErreurAcces(403, 'Seuls les deux joueurs de cette partie peuvent demander une revanche.');
     if (!p.etat.resultat) throw new ErreurAcces(400, 'La partie n\'est pas terminée.');
+    // La revanche a été effacée (son créateur a quitté son salon) : une nouvelle se crée.
+    if (p.revanche && !this.parties.has(p.revanche.code)) p.revanche = null;
     const deja = p.revanche?.sieges[joueur];
     if (deja) {
       // Redemandée avec un autre deck (demande de Julian du 21/12/2026 : « revanche doit nous fournir la possibilité
@@ -704,6 +747,9 @@ export class Parties {
       const siege = this.creer({ chronoSecondes, bacASable, premierJoueur, decksConstruits: [deck ?? anciens[joueur], anciens[joueur === 0 ? 1 : 0]] }, undefined, p.comptes[joueur], p.trouvee);
       p.revanche = { code: siege.code, sieges: [null, null] };
       p.revanche.sieges[joueur] = siege;
+      const autre = p.comptes[joueur === 0 ? 1 : 0];
+      const r = this.parties.get(siege.code);
+      if (r && autre) r.reservee = autre.id;
     } else {
       p.revanche.sieges[joueur] = this.rejoindre(p.revanche.code, deck, p.comptes[joueur]);
     }
@@ -739,7 +785,7 @@ export class Parties {
     if (p.ordinateur) connectes[p.ordinateur.joueur] = true;
     return {
       vue: vuePour(p.etat, joueur), evenements, sieges: [p.jetons[0] !== null, p.jetons[1] !== null], connectes, code: p.code,
-      bilan: p.bilan, ...(p.revanche ? { revanche: p.revanche.code } : {}),
+      bilan: p.bilan, ...(p.revanche && joueur !== null ? { revanche: p.revanche.code } : {}),
       pseudos: this.pseudos(p),
       ...(p.trouvee ? { trouvee: true as const } : {}),
       ...(p.ordinateur ? { ordinateur: { joueur: p.ordinateur.joueur, niveau: p.ordinateur.niveau } } : {}),

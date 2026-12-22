@@ -8,19 +8,17 @@
 // pour un deck de départ, qui en fait d'abord une copie dans « Mes decks »).
 // Ce fichier rend le sélecteur et traite ses clics ; main.ts envoie au serveur le deck choisi dans le salon.
 
-import { MODELES, NOMS_DECKS } from '../moteur/cartes.ts';
+import { MODELES } from '../moteur/cartes.ts';
 import { DECKS_DU_JEU, deckDepart, empereurParDefaut } from '../moteur/decks-depart.ts';
 import { deckDeListe, diviniteDuDeck, etatDeck } from '../moteur/decks-joueur.ts';
 import type { ListeDeck } from '../moteur/decks-joueur.ts';
 import type { Deck, DeckConstruit } from '../moteur/types.ts';
 import { echapper } from './carte.ts';
-import { familleEmpereur, jetonEmpereur } from './jetons.ts';
 import { illustrationDe } from './illustrations.ts';
-import { pileGabarit } from './gabarit-carte.ts';
 import { nomsDivinites, partsDivinites, styleAnneau } from './couleurs-deck.ts';
 import { allerA } from './ecrans.ts';
 import { collectionChargee, manquesDepart, mesDecks, monDeck } from './ma-collection.ts';
-import { copierDepart, installerApercu, listeEnLecture, modifierDepuisPartie } from './mes-decks.ts';
+import { copierDepart, modifierDepuisPartie } from './mes-decks.ts';
 
 /** Valeur d'un choix : « mien:<id> » (un deck du joueur) ou « depart:<id> » (un deck de départ). */
 export type ChoixDeck = string;
@@ -98,86 +96,6 @@ export function listeDuChoix(choix: ChoixDeck): (ListeDeck & { divinite: Deck })
   }
   const dep = DECKS_DU_JEU.find((x) => x.id === idDepart(choix));
   return dep ? { nom: dep.nom, empereur: dep.empereur ?? empereurParDefaut(dep.divinite), cartes: Object.fromEntries(dep.cartes.map((c) => [c.id, c.n])), divinite: dep.divinite } : null;
-}
-
-/**
- * Les decks proposés, dessinés en piles de cartes (le dos de leur divinité, leur Empereur posé dessus), et à droite la
- * liste du deck regardé, avec « Modifier » (l'éditeur de « Mes decks », qui ramène ici avec ce deck). Un clic sur un
- * deck jouable le choisit ; un deck grisé ne se choisit pas, mais sa liste se lit. cle dit où le choix sert
- * (« seul-0 », « seul-1 », « salon », « file », « ordinateur », « ordinateur-adverse ») ; actuel est le choix en cours.
- * libre : le deck de l'Ordinateur (sans regarder la collection, sans « Modifier »), avec la pile « Aléatoire » en tête.
- */
-export function selecteurDeck(o: { cle: string; actuel: ChoixDeck | null; desactive?: boolean; libre?: boolean }): string {
-  installerApercu();
-  const libre = !!o.libre;
-  const lisible = (c: ChoixDeck | null | undefined): c is ChoixDeck => !!c && (listeDuChoix(c) !== null || (libre && c === ALEATOIRE));
-  const vu = (() => {
-    const v = vus.get(o.cle);
-    return lisible(v) ? v : lisible(o.actuel) ? o.actuel : tousLesChoix()[0] ?? null;
-  })();
-  const pile = (choix: ChoixDeck, divinite: Deck | 'neutre', nom: string, detail: string, info: string, empereur: string | null) => {
-    const raison = raisonChoix(choix, libre);
-    const choisissable = !o.desactive && !raison;
-    const m = empereur ? MODELES.get(empereur) : undefined;
-    return `<button type="button" class="choix-deck-pile${divinite === 'neutre' ? '' : ` deck-${divinite}`}${raison ? ' incomplet' : ''}${vu === choix ? ' vu' : ''}"
-      data-action="${choisissable ? 'choisir-deck' : 'voir-deck'}" data-cle="${o.cle}" data-deck="${choix}" aria-pressed="${o.actuel === choix}"
-      title="${echapper(`${info}${raison ? `\n\nCe deck ne peut pas être joué : ${raison}.` : ''}`)}">
-      <span class="choix-deck-dessin">${pileGabarit(divinite, '', 5)}
-        ${divinite === 'neutre' ? '<span class="choix-deck-hasard" aria-hidden="true">?</span>' : ''}
-        ${m ? `<span class="choix-deck-empereur" title="${echapper(`Empereur : ${m.nom}`)}">${jetonEmpereur({ cote: 'bas', famille: familleEmpereur(m.deck), atk: m.atk, pv: m.pv, illustration: illustrationDe(m.id) })}</span>` : ''}
-        ${o.actuel === choix ? '<span class="choix-deck-coche" aria-hidden="true">✓</span>' : ''}</span>
-      <span class="choix-deck-nom">${echapper(nom)}</span>
-      <span class="choix-deck-detail">${echapper(raison ? `Grisé : ${raison}` : detail)}</span>
-    </button>`;
-  };
-  const miens = mesDecks().map((d) => {
-    const empereur = MODELES.get(d.empereur ?? '')?.nom ?? 'sans Empereur';
-    return pile(`mien:${d.id}`, diviniteDuDeck(d), d.nom, empereur, `Votre deck « ${d.nom} » (Empereur : ${empereur}).`, d.empereur);
-  });
-  const duJeu = (d: (typeof DECKS_DU_JEU)[number]) => pile(`depart:${d.id}`, d.divinite, d.nom, d.archetype ?? NOMS_DECKS[d.divinite],
-    `${d.description ?? ''}${d.plan ? `\n\n${d.plan}` : ''}`, d.empereur ?? empereurParDefaut(d.divinite));
-  const departs = DECKS_DU_JEU.filter((d) => d.depart).map(duJeu);
-  const references = DECKS_DU_JEU.filter((d) => !d.depart).map(duJeu);
-  const hasard = libre ? `${pile(ALEATOIRE, 'neutre', 'Aléatoire', `Un des ${DECKS_DU_JEU.length} decks du jeu`, `L'ordinateur tire au hasard un des ${DECKS_DU_JEU.length} decks du jeu (de départ ou de référence).`, null)}` : '';
-  return `<div class="choix-deck-cadre">
-    <div class="choix-deck" role="group">
-      ${miens.length ? `<span class="choix-deck-groupe sur-titre">Mes decks</span>${miens.join('')}` : ''}
-      <span class="choix-deck-groupe sur-titre">Decks de départ</span>${hasard}${departs.join('')}
-      ${references.length ? `<span class="choix-deck-groupe sur-titre" title="Des decks pour mesurer l'équilibrage : l'ordinateur les joue ; vous les copiez, et les jouez si vous en possédez toutes les cartes.">Decks de référence</span>${references.join('')}` : ''}
-      ${miens.length || libre ? '' : '<p class="meta choix-deck-aide">Composez vos propres decks depuis « Collection », au menu principal, ou copiez un deck du jeu avec « Copier et modifier ».</p>'}
-    </div>
-    ${vu ? panneauListe(o.cle, vu, o.actuel, !!o.desactive, libre) : ''}
-  </div>`;
-}
-
-/** Un côté de l'affiche : la clé de son sélecteur, son titre (« Vous », « Ordinateur »…) et son choix. */
-/** La liste du deck regardé, à droite des piles. */
-function panneauListe(cle: string, choix: ChoixDeck, actuel: ChoixDeck | null, desactive: boolean, libre = false): string {
-  const raison = raisonChoix(choix, libre);
-  const choisir = choix === actuel
-    ? '<span class="choix-deck-etat meta">✓ Deck choisi</span>'
-    : !desactive && !raison ? `<button type="button" class="bouton petit principal" data-action="choisir-deck" data-cle="${cle}" data-deck="${choix}">Choisir ce deck</button>` : '';
-  if (choix === ALEATOIRE) {
-    return `<aside class="choix-deck-liste plaque" aria-label="Deck aléatoire">
-      <div class="choix-deck-liste-tete"><span class="sur-titre">Au hasard</span><h3 class="choix-deck-liste-nom">Aléatoire</h3></div>
-      <p class="meta choix-deck-hasard-texte">L'ordinateur jouera un des ${DECKS_DU_JEU.length} decks du jeu (de départ ou de référence), tiré au hasard au début de la partie. Choisissez un deck précis pour tester une affiche.</p>
-      <div class="choix-deck-liste-actions">${choisir}</div>
-    </aside>`;
-  }
-  const l = listeDuChoix(choix)!;
-  const mien = idMien(choix) !== null;
-  const modifier = desactive || libre ? '' : `<button type="button" class="bouton petit" data-action="modifier-deck" data-cle="${cle}" data-deck="${choix}"
-      title="${mien ? 'Ouvre ce deck dans l\'éditeur de « Mes decks » ; « Terminé » vous ramène ici.' : 'Copie ce deck dans « Mes decks » et l\'ouvre dans l\'éditeur ; « Terminé » vous ramène ici avec la copie.'}">${mien ? 'Modifier' : 'Copier et modifier'}</button>`;
-  const message = messages.get(cle);
-  return `<aside class="choix-deck-liste plaque deck-${l.divinite}" aria-label="Liste du deck ${echapper(l.nom)}">
-    <div class="choix-deck-liste-tete">
-      <span class="sur-titre">${mien ? 'Mon deck' : DECKS_DU_JEU.find((x) => x.id === idDepart(choix))?.depart ? 'Deck de départ' : 'Deck de référence'}</span>
-      <h3 class="choix-deck-liste-nom">${echapper(l.nom)}</h3>
-    </div>
-    ${listeEnLecture(l, libre)}
-    <div class="choix-deck-liste-actions">${choisir}${modifier}</div>
-    ${message ? `<p class="choix-deck-message" role="status">${echapper(message)}</p>` : ''}
-  </aside>`;
 }
 
 /**

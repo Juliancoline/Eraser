@@ -42,6 +42,9 @@ function attributs(ancien: Element, nouveau: Element): void {
   for (let i = ancien.attributes.length - 1; i >= 0; i--) {
     const a = ancien.attributes[i];
     if (garderStyle && (a.name === 'style' || a.name === GARDE_STYLE)) continue;
+    // Un <details> ouvert par le joueur (menu ☰ de la partie) le reste : le rendu ne l'écrit ouvert que s'il l'impose,
+    // et le refermait à chaque message du serveur. Les clics à côté le ferment (main.ts).
+    if (a.name === 'open' && ancien.tagName === 'DETAILS') continue;
     if (!nouveau.hasAttributeNS(a.namespaceURI, a.localName)) ancien.removeAttributeNS(a.namespaceURI, a.localName);
   }
   for (const a of nouveau.attributes) {

@@ -12,7 +12,7 @@ import { archetypeDuType, ARCHETYPES } from './archetypes.ts';
 import { empereurParDefaut } from './decks-depart.ts';
 import { auras, avecBonus, cacheA, capacitesDe, ciblesAura, immunise, prendreEnMain, recalculer, soinsBloques, tailleMainMaxDe, tourAffiche } from './derive.ts';
 import {
-  adversaire, casesDu, dansPlateau, dansZoneDeploiement, estDetruite, hauteur, LARGEUR, memeCase, pionEn, rangeeAbsolue, toutesLesCases,
+  adversaire, aMotCle, casesDu, dansPlateau, dansZoneDeploiement, empereurEpargne, estDetruite, hauteur, LARGEUR, memeCase, pionEn, rangeeAbsolue, toutesLesCases,
 } from './geometrie.ts';
 import { de, entier } from './hasard.ts';
 import { HUIT_DIRECTIONS, lireMouvement, ORTHOGONALES } from './notation.ts';
@@ -182,9 +182,14 @@ function invoquerJetonsNeufs(x: Exec, b: Brique): Ref[] | null {
   const libres = casesEmplacement(x, b.ou).filter((c) => caseLibre(e, c));
   if (!aPoser.length || !libres.length) { sansCible(x); return null; }
   // Toutes les cases sont choisies avant de poser le premier jeton (la brique est rejouée à chaque réponse).
+  // Un jeton large (Muraille) doit tenir en entier, sans chevaucher un pion ni un jeton déjà placé : seule sa première
+  // case était vérifiée, et une Muraille doublée pouvait recouvrir un pion (parties au hasard, relecture du 22/12/2026).
   const cases: Case[] = [];
+  const prises = (): Case[] => cases.flatMap((d, k) => casesDu({ ...d, largeur: aPoser[k]!.largeur }));
   for (const [i, jeton] of aPoser.entries()) {
-    const restantes = libres.filter((c) => !cases.some((d) => memeCase(c, d)));
+    const dejaPrises = prises();
+    const restantes = libres.filter((c) => casesDu({ ...c, largeur: jeton.largeur })
+      .every((z) => dansPlateau(e, z.x, z.y) && caseLibre(e, z) && !dejaPrises.some((d) => memeCase(d, z))));
     if (!restantes.length) break;
     cases.push(restantes[demander(x, { consigne: `Choisissez la case du jeton ${jeton.nom} (${i + 1} / ${aPoser.length}).`, options: restantes.map((c) => ({ case: c })), poses: cases.map((c, k) => ({ case: c, modele: aPoser[k].id })) })]);
   }
@@ -2373,7 +2378,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
     }
     case 'poser_piege': {
       const n = valeur(x, b.nombre ?? 1);
-      const possibles = casesEmplacement(x, b.ou).filter((c) => !sansPiege(e, c) && caseLibre(e, c) && !e.pieges.some((p) => p.x === c.x && p.y === c.y));
+      const possibles = casesEmplacement(x, b.ou).filter((c) => !sansPiege(e, c) && caseLibre(e, c) && !piegeConnu(e, j, c));
       if (!possibles.length) { sansCible(x); return null; }
       for (const c of choisirCases(x, possibles, n, 'Choisissez la case du piège', 'piege')) {
         const piege = { uid: uid(e, 'g'), proprietaire: j, x: c.x, y: c.y, type: String(b.piege), source: t.modele };
@@ -2507,7 +2512,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       const n = valeur(x, b.cases ?? 1);
       const possibles = toutesLesCases(e)
         .filter((c) => Math.abs(c.x - g.x) + Math.abs(c.y - g.y) <= n && !(c.x === g.x && c.y === g.y))
-        .filter((c) => !sansPiege(e, c) && caseLibre(e, c) && !e.pieges.some((z) => z.x === c.x && z.y === c.y));
+        .filter((c) => !sansPiege(e, c) && caseLibre(e, c) && !piegeConnu(e, j, c));
       if (!possibles.length) { sansCible(x); return null; }
       const vers = possibles[demander(x, { consigne: 'Choisissez la nouvelle case du piège.', options: possibles.map((c) => ({ case: c })) })];
       const de0 = { x: g.x, y: g.y };
@@ -2597,12 +2602,15 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         // attaquer_bloque (Rotas Qhat, 20/12/2026) : arrêté par un pion ou un Empereur adverse sur la case où il allait,
         // le pion l'attaque (ses dégâts, Riposte et Explosif comme une attaque). Cette attaque ne compte pas parmi les
         // siennes du tour : elle ne l'empêche ni d'attaquer ni d'utiliser son actif ensuite.
-        if (b.attaquer_bloque && k < n && e.pions.includes(p) && p.pv > 0 && p.atk > 0) {
+        // Comme une attaque ordinaire : pas pour un pion qui ne peut pas attaquer, ni contre un Empereur que le mal de
+        // l'invocation épargne ; Conquérant prend la place du pion éliminé (22/12/2026, relecture du moteur).
+        if (b.attaquer_bloque && k < n && e.pions.includes(p) && p.pv > 0 && p.atk > 0 && !p.interdits.includes('attaquer')) {
           const q = dansPlateau(e, p.x + dx, p.y + dy) ? pionEn(e, p.x + dx, p.y + dy) : undefined;
-          if (q && q !== p && q.proprietaire !== p.proprietaire && q.pv > 0) {
+          if (q && q !== p && q.proprietaire !== p.proprietaire && q.pv > 0 && !empereurEpargne(e, p, q)) {
             const attaques = p.attaques;
             ev.push(...resoudreAttaque(e, p, { pion: q.uid }));
             p.attaques = attaques;
+            conquerir(e, p, q, ev);
           }
         }
       }
@@ -2693,4 +2701,36 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       ev.push({ type: 'effet_non_implemente', joueur: j, source: t.source ?? t.modele, modele: t.modele, brique: b.brique });
       return null;
   }
+}
+
+/**
+ * Un piège que ce joueur sait être sur cette case : un des siens, ou un de l'adversaire s'il voit les pièges
+ * (Navigatrice des brumes). Les cases où poser ou déplacer un piège n'écartent que ceux-là : écarter aussi les pièges
+ * cachés de l'adversaire révélait leur place (la case manquait à la liste proposée).
+ */
+function piegeConnu(e: Etat, j: IdJoueur, c: Case): boolean {
+  return e.pieges.some((g) => g.x === c.x && g.y === c.y && (g.proprietaire === j || auras(e, 'voir_pieges').some((a) => a.porteur.proprietaire === j)));
+}
+
+/**
+ * Conquérant (demande de Julian du 20/12/2026, « Vous prenez la place du pion éliminé ») : quand ce pion élimine par son
+ * attaque le pion qu'il visait (pas un Empereur ni un bâtiment), il prend aussitôt sa place, de près comme de loin, si
+ * elle est libre (un pion large tient sur toutes ses cases ; une case détruite seulement avec Vol). Ce n'est pas un des
+ * déplacements du tour ; il entre sur sa nouvelle case (case infectée, piège, case fleurie), sans les cases entre deux.
+ */
+export function conquerir(e: Etat, p: Pion, visee: Pion | undefined, evenements: Evenement[]): void {
+  if (!visee) return;
+  // La victime, à 0 PV, n'est retirée du plateau qu'ensuite (retirerMorts) : sa case compte déjà comme libre.
+  const eliminee = !e.pions.includes(visee) || visee.pv <= 0;
+  if (!visee || visee.empereur || !eliminee || p.pv <= 0 || !e.pions.includes(p) || !aMotCle(p, 'Conquérant')) return;
+  const arrivee = casesDu({ x: visee.x, y: visee.y, largeur: p.largeur });
+  const libre = arrivee.every((c) => {
+    if (!dansPlateau(e, c.x, c.y) || (estDetruite(e, c.x, c.y) && !aMotCle(p, 'Vol'))) return false;
+    return e.pions.every((q) => q === p || q.pv <= 0 || !casesDu(q).some((d) => memeCase(c, d)));
+  });
+  if (!libre || (p.x === visee.x && p.y === visee.y)) return;
+  const de = { x: p.x, y: p.y };
+  p.x = visee.x; p.y = visee.y;
+  evenements.push({ type: 'deplacement', pion: p.uid, de, vers: { x: p.x, y: p.y } });
+  entrerCases(e, p, casesTraversees(e, p, de, true), evenements);
 }

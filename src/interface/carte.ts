@@ -11,7 +11,7 @@ import { REGLES_PAR_DEFAUT } from '../moteur/regles.ts';
 import { DECKS } from '../moteur/types.ts';
 import type { Deck, Modele, MotCle, Mouvement } from '../moteur/types.ts';
 import type { VuePion } from '../moteur/vue.ts';
-import { grille, iconeMotCle, installerDessins, MOTS_CLES, PARCHEMIN_CLAIR, ROUGE, VERT } from './dessin.ts';
+import { grille, installerDessins, MOTS_CLES, PARCHEMIN_CLAIR, ROUGE, VERT } from './dessin.ts';
 import { dessinGabarit, dosGabarit, FOIL_PAR_DEFAUT, installerGabarit, motif, pastilleCarte, surcoucheGabarit } from './gabarit-carte.ts';
 import type { Famille } from './dessin.ts';
 import { illustrationDe } from './illustrations.ts';
@@ -19,14 +19,6 @@ import { illustrationDe } from './illustrations.ts';
 export type { Famille } from './dessin.ts';
 
 export const echapper = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
-
-/** Identité des decks (CLAUDE.md, « Univers et identité des decks »), affichée sous les pioches. */
-export const THEMES: Record<Deck, string> = {
-  khim_tay: 'Contrôle · vision, défausse, cimetière',
-  hera: 'Agressif · infection, sacrifices, Zal\'Dry',
-  filitus: 'Défensif · soins, Bouclier, Arbres',
-  renanda: 'Déplacements · repousser, pièges, vapeur',
-};
 
 /** Rappel de règle des mots-clés (data/lexique.json, modifiable dans l'atelier), affiché en infobulle. */
 export const RAPPELS_MOTS_CLES = Object.fromEntries(LEXIQUE_MOTS_CLES.map((m) => [m.nom, m.rappel])) as Record<MotCle, string>;
@@ -37,9 +29,6 @@ export function infoMotCle(mot: string): string {
   const r = RAPPELS_MOTS_CLES[k];
   return r ? `${k} : ${r.charAt(0).toUpperCase()}${r.slice(1)}.` : k;
 }
-
-/** Abréviation d'un deck (« KHI »), tirée de son nom. */
-export const abreviation = (d: Deck) => NOMS_DECKS[d].slice(0, 3).toUpperCase();
 
 export function notation(m: Mouvement): string {
   if (m.saut) return 'L';
@@ -449,11 +438,6 @@ export function dosHtml(famille: Famille | null, o: { largeur?: string; classes?
   // Le dos « neutre » est celui du jeu, sans couleur de divinité (deck et main de l'adversaire, étape 7).
   const nom = f === 'neutre' ? 'Game card' : f === 'universelles' ? 'Universelles' : NOMS_DECKS[f];
   return `<div class="dos-carte deck-${f} ${(o.classes ?? []).join(' ')}"${style}>${dosGabarit(f, nom)}</div>`;
-}
-
-/** Icône d'un mot-clé avec son infobulle (légendes, filtres de la bibliothèque). */
-export function motCleHtml(k: MotCle, support: 'ivoire' | 'ebene' = 'ebene'): string {
-  return `<span class="mot-cle-icone" data-info="${echapper(infoMotCle(k))}">${iconeMotCle(k, support)}</span>`;
 }
 
 export { PARCHEMIN_CLAIR };

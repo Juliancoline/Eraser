@@ -11,6 +11,9 @@ export type Piste = 'menu' | 'combat';
 
 const FONDU_MS = 1200;
 const lecteurs = new Map<Piste, HTMLAudioElement>();
+// Le volume de chaque piste est suivi ici : sur iPhone et iPad, `volume` est en lecture seule (toujours 1), et le
+// fondu qui le relisait n'arrivait jamais au bout (les deux pistes jouaient ensemble, le minuteur ne s'arrêtait pas).
+const niveaux = new Map<Piste, number>();
 let voulue: Piste | null = null;
 let bloquee = false;
 let minuteur: ReturnType<typeof setInterval> | null = null;
@@ -23,6 +26,7 @@ function lecteur(p: Piste): HTMLAudioElement {
     a.preload = 'none';
     a.volume = 0;
     lecteurs.set(p, a);
+    niveaux.set(p, 0);
   }
   return a;
 }
@@ -42,9 +46,11 @@ function suivre(): void {
   const pas = 50 / FONDU_MS;
   for (const [p, a] of lecteurs) {
     const but = p === voulue && !bloquee ? cible : 0;
-    const v = a.volume + Math.max(-pas, Math.min(pas, but - a.volume));
-    a.volume = Math.max(0, Math.min(1, v));
-    if (Math.abs(a.volume - but) > 0.001) calme = false;
+    const avant = niveaux.get(p) ?? 0;
+    const v = Math.max(0, Math.min(1, avant + Math.max(-pas, Math.min(pas, but - avant))));
+    niveaux.set(p, v);
+    a.volume = v;
+    if (Math.abs(v - but) > 0.001) calme = false;
     else if (but === 0 && !a.paused) a.pause();
   }
   if (calme && minuteur) { clearInterval(minuteur); minuteur = null; }

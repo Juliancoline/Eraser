@@ -60,9 +60,6 @@ function voile(d: DonneesArrivee, classe: string): HTMLElement {
 
 let occupe = false;
 
-/** Une arrivée ou un retour se joue (les clics de la page attendent). */
-export const transitionEnCours = (): boolean => occupe;
-
 /**
  * Arrivée sur le plateau : `demarrer` ouvre la partie (sous le voile), `prete` dit quand le plateau est là (au plus
  * 20 secondes d'attente : au-delà, ou si la partie n'a pas pu s'ouvrir, les moitiés s'écartent quand même).

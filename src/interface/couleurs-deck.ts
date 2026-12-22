@@ -89,10 +89,3 @@ export function styleAnneau(l: Pick<ListeDeck, 'cartes' | 'empereur'> | null | u
   const parts = partsDivinites(l);
   return `--anneau:${camembert(parts)};--bande:${bande(parts)}`;
 }
-
-/** Petites pastilles de couleur des divinités d'un deck, avec leur nom au survol. */
-export function pastillesDivinites(l: Pick<ListeDeck, 'cartes' | 'empereur'>): string {
-  const parts = partsDivinites(l);
-  if (!parts.length) return `<span class="deck-pastilles" title="Sans divinité"><i style="background:${COULEUR_NEUTRE}"></i></span>`;
-  return `<span class="deck-pastilles" title="${nomsDivinites(parts)}">${parts.map((p) => `<i style="background:${COULEURS_VIVES[p.divinite]}"></i>`).join('')}</span>`;
-}

@@ -541,7 +541,8 @@ export function image(sReel: number, dt: number, jetons: Jeton3d[]): void {
     for (const m of [h.chapeau, h.tranche, h.face.material]) { m.opacity = d.opacite; m.transparent = m === h.face.material || transparent; m.depthWrite = !transparent && m !== h.face.material; }
   }
   // Effets des jetons qui ne sont plus là.
-  for (const j of jetons) for (const g of [...j.ancre.children]) if (!vus.has(g as THREE.Group)) g.removeFromParent();
+  // Libérés, et pas seulement retirés : leurs géométries et matières restaient dans la carte graphique.
+  for (const j of jetons) for (const g of [...j.ancre.children]) if (!vus.has(g as THREE.Group)) vider(g);
   menageFaces(sReel);
 }
 

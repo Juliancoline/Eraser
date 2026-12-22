@@ -132,7 +132,9 @@ describe('parties jouées au hasard (règles par défaut)', () => {
       const { etat, appliquees } = partieAuHasard(graine, 30, decksAuHasard);
       const types = etat.historique.reduce((acc, a) => ((acc[a.type] = (acc[a.type] ?? 0) + 1), acc), {} as Record<string, number>);
       if (process.env.PARTIES_ALEATOIRES) console.log('STATS', graine, Date.now() - t0, 'ms', etat.tour, etat.resultat?.raison ?? '-', JSON.stringify(types));
-      expect(appliquees).toBeGreaterThan(30);
+      // Assez d'actions pour que la partie ait vraiment été jouée, sauf victoire très rapide (les 25 PO et faveurs du
+      // départ permettent de tuer un Empereur dès le premier tour : graine 251, decks tirés parmi toutes les cartes).
+      if (!etat.resultat) expect(appliquees).toBeGreaterThan(30);
       // La partie n'est pas restée bloquée : terminée, ou arrivée au nombre de tours prévu.
       expect(etat.resultat !== null || etat.tour > 30).toBe(true);
       // Invariants : PV des pions vivants positifs, pions dans le plateau de 9 rangées, cases distinctes.

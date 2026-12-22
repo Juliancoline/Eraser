@@ -25,7 +25,7 @@ import {
   piocheARester, raisonNePeutPasActiver,
 } from '../moteur/partie.ts';
 import { coutCarte, peutPayer } from '../moteur/effets.ts';
-import { diviniteFaveur, tailleMainMaxDe } from '../moteur/derive.ts';
+import { cacheA, diviniteFaveur, tailleMainMaxDe } from '../moteur/derive.ts';
 import { DECKS, ErreurRegle } from '../moteur/types.ts';
 import type { Action, Batiment, Case, Deck, Etat, IdJoueur, Modele, Pion } from '../moteur/types.ts';
 import { avancees, cartesAuMulligan, creerAlea, sacrifieSansContrepartie } from '../simulation/commun.ts';
@@ -53,7 +53,12 @@ const REGLAGES: Record<Niveau, Reglage> = {
 };
 
 /** Ce que l'IA garde d'une action à l'autre : le reste du plan de son tour, et l'état attendu avant chaque action. */
-export interface MemoireIA { tour: number; actif: IdJoueur; plan: { action: Action; avant: string }[] }
+/**
+ * Mémoire de l'Ordinateur entre deux actions : le reste de son plan, chaque action avec la position où elle se joue,
+ * et la position où le plan mène (fin) : arrivé là, il finit son tour sans tout recalculer (une réflexion complète à
+ * chaque plan fini prenait un tiers de son temps, pour passer le plus souvent ; relecture du 22/12/2026).
+ */
+export interface MemoireIA { tour: number; actif: IdJoueur; plan: { action: Action; avant: string }[]; fin?: string }
 
 export interface OptionsIA { niveau: Niveau; graine: number; memoire?: MemoireIA | null }
 
@@ -205,12 +210,22 @@ function interetCarte(e: Etat, j: IdJoueur, m: Modele, mesDecks: Deck[]): number
   return rarete + nature + (manque === 0 ? 2 : -0.5 * manque);
 }
 
-/** Divinités dont les cartes d'un deck demandent des faveurs, celle du deck d'abord. */
-function divinitesDe(e: Etat, j: IdJoueur): Deck[] {
+/**
+ * Divinités dont les cartes d'un deck demandent des faveurs, celle du deck d'abord. Pour son propre deck, la liste de
+ * ses cartes ; pour l'adversaire, seulement ce qui s'est vu (la vue cache son deck et sa main jusqu'à la fin de la
+ * partie) : la divinité de son Empereur, ses pions, ses bâtiments et son cimetière.
+ */
+function divinitesDe(e: Etat, j: IdJoueur, moi: IdJoueur): Deck[] {
   const deck = e.options.decksConstruits?.[j];
-  const vues = new Set<Deck>(deck ? [deck.divinite] : []);
-  for (const id of [...(deck?.cartes ?? []), ...e.joueurs[j].main.map((c) => c.modele)]) {
-    for (const d of Object.keys(MODELES.get(id)?.coutFaveurs ?? {}) as Deck[]) if (DECKS.includes(d)) vues.add(d);
+  const vues = new Set<Deck>(j === moi && deck ? [deck.divinite] : []);
+  const ids = j === moi
+    ? [...(deck?.cartes ?? []), ...e.joueurs[j].main.map((c) => c.modele)]
+    : [...e.pions.filter((p) => p.proprietaire === j && !cacheA(e, p, moi)).map((p) => p.modele), ...e.batiments.filter((b) => b.proprietaire === j).map((b) => b.modele),
+      ...e.joueurs[j].cimetiere.map((c) => c.modele)];
+  for (const id of ids) {
+    const m = MODELES.get(id);
+    if (m?.empereur && m.deck && DECKS.includes(m.deck as Deck)) vues.add(m.deck as Deck);
+    for (const d of Object.keys(m?.coutFaveurs ?? {}) as Deck[]) if (DECKS.includes(d)) vues.add(d);
   }
   return [...vues];
 }
@@ -374,7 +389,7 @@ function repliqueAdverse(s: Etat, ctx: Contexte): Etat {
 interface Noeud { etat: Etat; plan: { action: Action; avant: string }[]; note: number }
 
 /** Le meilleur tour de `j` dans le monde `w` : une suite d'actions (vide : finir le tour aussitôt). */
-function planifierTour(w: Etat, ctx: Contexte): Noeud['plan'] {
+function planifierTour(w: Etat, ctx: Contexte): { plan: Noeud['plan']; fin: string } {
   const { j, reglage } = ctx;
   const racine: Noeud = { etat: w, plan: [], note: noterPosition(w, j, ctx) };
   let faisceau: Noeud[] = [racine];
@@ -405,10 +420,14 @@ function planifierTour(w: Etat, ctx: Contexte): Noeud['plan'] {
     faisceau = enfants.slice(0, reglage.largeur);
     fins.push(...faisceau);
     // Une victoire trouvée : inutile de chercher plus loin.
-    if (faisceau[0]?.etat.resultat?.vainqueur === j) return faisceau[0].plan;
+    if (faisceau[0]?.etat.resultat?.vainqueur === j) return { plan: faisceau[0].plan, fin: signature(faisceau[0].etat) };
   }
   fins.sort((a, b) => b.note - a.note);
-  if (!reglage.repliques) return [...fins[0]!.plan, ...avanceeForcee(fins[0]!.etat, ctx, fins[0]!.note, fin)];
+  const avecAvancee = (n: Noeud, note: number) => {
+    const a = avanceeForcee(n.etat, ctx, note, fin);
+    return { plan: [...n.plan, ...a.plan], fin: signature(a.etat) };
+  };
+  if (!reglage.repliques) return avecAvancee(fins[0]!, fins[0]!.note);
   // Les meilleures fins de tour : on joue la réplique adverse, et l'on garde la fin qui la supporte le mieux.
   const notees: { f: Noeud; note: number }[] = [];
   for (const f of fins.slice(0, reglage.repliques)) notees.push({ f, note: noteApresReplique(f.etat, ctx, f.note) });
@@ -416,7 +435,7 @@ function planifierTour(w: Etat, ctx: Contexte): Noeud['plan'] {
   // Un peu de variété, comme un joueur : entre des fins presque aussi bonnes, une au hasard.
   const proches = notees.filter((n) => n.note >= meilleure - VARIETE && Math.abs(meilleure) < VICTOIRE / 4);
   const choisi = proches.length > 1 ? proches[Math.floor(ctx.alea() * proches.length)]! : notees.find((n) => n.note === meilleure)!;
-  return [...choisi.f.plan, ...avanceeForcee(choisi.f.etat, ctx, choisi.note, fin)];
+  return avecAvancee(choisi.f, choisi.note);
 }
 
 /** Note d'une fin de tour après la réplique adverse (ou sans réplique au niveau Facile). */
@@ -437,19 +456,20 @@ const TOLERANCE_AVANCEE = 3;
  * humaine »). Le meilleur déplacement qui rapproche, réplique adverse comprise, s'il ne mène pas le pion à une mort
  * sans contrepartie et ne coûte pas plus que TOLERANCE_AVANCEE ; sinon rien.
  */
-function avanceeForcee(s: Etat, ctx: Contexte, reference: number, fin: number): Noeud['plan'] {
+function avanceeForcee(s: Etat, ctx: Contexte, reference: number, fin: number): { plan: Noeud['plan']; etat: Etat } {
   const { j } = ctx;
-  if (s.resultat || s.joueurActif !== j || s.decision || s.pioche) return [];
-  if (s.pionsDeplaces.some((uid) => s.pions.some((p) => p.uid === uid && p.proprietaire === j && !p.empereur))) return [];
-  let mieux: { a: Action; note: number } | null = null;
+  const rien = { plan: [], etat: s };
+  if (s.resultat || s.joueurActif !== j || s.decision || s.pioche) return rien;
+  if (s.pionsDeplaces.some((uid) => s.pions.some((p) => p.uid === uid && p.proprietaire === j && !p.empereur))) return rien;
+  let mieux: { a: Action; note: number; suite: Etat } | null = null;
   for (const a of avancees(s, j, 6)) {
     if (Date.now() > fin + 1000) break;
     const suite = essayer(s, j, a, ctx);
     if (!suite || suite.joueurActif !== j || sacrifieSansContrepartie(suite, j, a.pion, menaces)) continue;
     const note = noteApresReplique(suite, ctx, noterPosition(suite, j, ctx));
-    if (note >= reference - TOLERANCE_AVANCEE && (!mieux || note > mieux.note)) mieux = { a, note };
+    if (note >= reference - TOLERANCE_AVANCEE && (!mieux || note > mieux.note)) mieux = { a, note, suite };
   }
-  return mieux ? [{ action: mieux.a, avant: signature(s) }] : [];
+  return mieux ? { plan: [{ action: mieux.a, avant: signature(s) }], etat: mieux.suite } : rien;
 }
 
 // ---------------------------------------------------------------- décisions hors du tour
@@ -483,7 +503,7 @@ export function contexte(e: Etat, j: IdJoueur, o: OptionsIA): Contexte {
     j, reglage: REGLAGES[o.niveau], alea: creerAlea((o.graine ^ (e.historique.length * 2654435761)) >>> 0), essais: 0,
     vues: j === 0 ? [vueMoi, croyancesAdverses(e, j, vueMoi)] : [croyancesAdverses(e, j, vueMoi), vueMoi],
     proprietaires: new Map(e.pions.filter((p) => p.empereur).map((p) => [p.uid, p.proprietaire])),
-    divinites: [divinitesDe(e, 0), divinitesDe(e, 1)],
+    divinites: [divinitesDe(e, 0, j), divinitesDe(e, 1, j)],
   };
 }
 
@@ -520,7 +540,9 @@ export function actionIA(e: Etat, j: IdJoueur, o: OptionsIA): { action: Action; 
   if (m && m.tour === e.tour && m.actif === j && m.plan.length && m.plan[0]!.avant === sig) {
     return { action: m.plan[0]!.action, memoire: { ...m, plan: m.plan.slice(1) } };
   }
-  const plan = planifierTour(w, ctx);
+  // Plan fini, et la partie est là où il menait : rien de mieux à faire ce tour.
+  if (m && m.tour === e.tour && m.actif === j && !m.plan.length && m.fin === sig) return { action: { type: 'passer', joueur: j }, memoire: null };
+  const { plan, fin } = planifierTour(w, ctx);
   if (!plan.length) return { action: { type: 'passer', joueur: j }, memoire: null };
-  return { action: plan[0]!.action, memoire: { tour: e.tour, actif: j, plan: plan.slice(1) } };
+  return { action: plan[0]!.action, memoire: { tour: e.tour, actif: j, plan: plan.slice(1), fin } };
 }

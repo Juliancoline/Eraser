@@ -9,7 +9,6 @@
 // coordonnées du moteur (x de 0 à 7, y de 0 à 8, le joueur 0 en bas) ; resoudre() en tire l'action exacte.
 // tests/tutoriel.test.ts joue toutes les étapes avec le vrai moteur.
 
-import { DECKS } from '../../moteur/types.ts';
 import type { Action, Case, Deck, DeckConstruit, Etat, IdJoueur, OptionDecision, OptionsRegles } from '../../moteur/types.ts';
 
 export const GRAINE_TUTORIEL = 20261221;
@@ -442,6 +441,3 @@ export function conforme(a: Action, e: Etat, c: Coup): boolean {
     default: return false;
   }
 }
-
-/** Les quatre divinités, dans l'ordre où le moteur propose leurs faveurs. */
-export const ORDRE_DECKS = DECKS;

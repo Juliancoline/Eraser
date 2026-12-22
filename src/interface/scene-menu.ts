@@ -92,9 +92,9 @@ export function sceneMenu(o: { empereur: string | null; sous: SousEcran; contenu
   const parties = partiesEnCours();
   const reprises = parties.length ? `<section class="zm-parties" aria-label="Vos parties en cours">
       <h2>Vos parties en cours</h2>
-      <ul>${parties.slice(0, 3).map((p) => `<li><span class="menu-partie-code">${p.code}</span>
+      <ul>${parties.slice(0, 3).map((p) => `<li><span class="menu-partie-code">${echapper(p.code)}</span>
         <span class="meta">${p.adversaire ? (p.ordinateur ? `contre ${echapper(p.adversaire)}` : `contre <button type="button" class="lien" data-action="profil" data-pseudo="${echapper(p.adversaire)}">${echapper(p.adversaire)}</button>`) : 'en attente'} · ${p.commencee ? `tour ${tourAffiche(p.tour)}` : 'au salon'}</span>
-        <button type="button" class="zm-reprendre" data-action="reprendre-partie" data-code="${p.code}">Reprendre</button></li>`).join('')}</ul>
+        <button type="button" class="zm-reprendre" data-action="reprendre-partie" data-code="${echapper(p.code)}">Reprendre</button></li>`).join('')}</ul>
     </section>` : '';
   const compte = compteActuel();
   const classes = `zm${options || acces ? ' zm-options' : ''}${acces ? ' zm-acces' : ''}${ecranOuvert ? ` zm-ecran zm-${ecranOuvert}${ecranOuvert === 'jouer' && jouerPret ? ' zj-pret' : ''}${ecranOuvert === 'jouer' && jouerRevient ? ' zj-revient' : ''}${estTable(ecranOuvert) ? ' zm-table' : ''}` : ''}`;
@@ -139,7 +139,7 @@ export const retourScene = (attributs = 'data-action="ecran" data-ecran="menu"',
 // ---------------------------------------------------------------- Jouer : les quatre portes
 
 const ligneEnCours = (p: PartieEnCours) =>
-  `<div><b>${p.ordinateur ? 'Ordinateur' : p.adversaire ? echapper(p.adversaire) : 'En attente'}</b><em>${p.commencee ? `tour ${tourAffiche(p.tour)}` : 'au salon'}</em><button type="button" data-action="reprendre-partie" data-code="${p.code}">Reprendre ›</button></div>`;
+  `<div><b>${p.ordinateur ? 'Ordinateur' : p.adversaire ? echapper(p.adversaire) : 'En attente'}</b><em>${p.commencee ? `tour ${tourAffiche(p.tour)}` : 'au salon'}</em><button type="button" data-action="reprendre-partie" data-code="${echapper(p.code)}">Reprendre ›</button></div>`;
 
 /** Les parties en cours d'une façon de jouer : « n en cours », qui se déplie (pas de bandeau, consigne d'Eliot). */
 function enCoursPorte(liste: PartieEnCours[], extra = ''): string {

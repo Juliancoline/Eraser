@@ -854,7 +854,6 @@ export const GESTES: Record<string, Geste> = {
   'Engin de siège': bombarde(0.45, (c) => 450 + 60 * c, 'La pierre lancée très haut, qui retombe et touche en croix.'),
   Tour: tirEnCloche,
 };
-export const ARCHETYPES_ATTAQUE = Object.keys(GESTES);
 /** De quel geste de la première maquette vient celui d'un archétype (pour le panneau). */
 export const ORIGINE: Record<string, string> = {
   'Archée': 'Archer', Tour: 'Archer', "Tireur d'élite": 'Tireur d\'élite', Mage: 'Mage', Occultiste: 'Mage', Assassin: 'Assassin',

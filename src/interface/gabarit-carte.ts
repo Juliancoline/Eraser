@@ -9,7 +9,7 @@
 import logoEraser from './logo-eraser.webp?inline';
 import { DECKS } from '../moteur/types.ts';
 import type { Deck, Mouvement } from '../moteur/types.ts';
-import { installerDessins, svg } from './dessin.ts';
+import { svg } from './dessin.ts';
 import type { Famille } from './dessin.ts';
 
 // ---------------------------------------------------------------- couleurs (da.json)
@@ -21,8 +21,6 @@ export const PAPIER = '#FAF7EF';
 export const CASES = '#E6DDCC';
 export const ENCRE_TEXTE = '#211E1A';
 export const BORDEAUX = '#7F3430';
-export const BRONZE = '#927640';
-export const MENTION = '#6D645A';
 export const CREME_NUIT = '#EEE7DA';
 export const OR_DA = '#D3A96A';
 export const SABLE = '#F6D49B';
@@ -588,22 +586,6 @@ export function surcoucheGabarit(d: DonneesGabarit, fullArt: boolean, foil: stri
  */
 export function dosGabarit(famille: Famille, titre: string): string {
   return svg('0 0 320 448', contenuDos(famille, titre), 'dessin-dos');
-}
-
-/**
- * Un deck vu de face, en pile (choix du deck avant une partie) : le dos de sa divinité sur le dessus, et dessous
- * des tranches de papier, d'autant plus nombreuses que `epaisseur` est grand (de 1 à 6).
- */
-export function pileGabarit(famille: Famille, titre: string, epaisseur = 5): string {
-  installerDessins();
-  installerGabarit();
-  const n = Math.max(1, Math.min(6, Math.round(epaisseur)));
-  let tranches = '';
-  for (let k = n; k >= 1; k--) {
-    tranches += `<rect x="${x2(k * 2.4)}" y="${x2(k * 3.4)}" width="320" height="448" rx="15" fill="${k % 2 ? CASES : PAPIER}" stroke="${ENCRE_NUIT}" stroke-opacity=".6" stroke-width="1.2"/>`;
-  }
-  const ombre = `<rect x="${x2(n * 2.4 + 4)}" y="${x2(n * 3.4 + 8)}" width="320" height="448" rx="15" fill="#000" opacity=".45"/>`;
-  return svg(`0 0 ${x2(328 + n * 2.4)} ${x2(460 + n * 3.4)}`, `${ombre}${tranches}<g>${contenuDos(famille, titre)}</g>`, 'dessin-pile');
 }
 
 function contenuDos(famille: Famille, titre: string): string {

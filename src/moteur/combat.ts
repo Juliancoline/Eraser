@@ -85,10 +85,11 @@ function batimentBlinde(e: Etat, b: Batiment): boolean {
  */
 /**
  * Mal de l'invocation des effets (option malInvocationEffets, note de Julian du 20/12/2026) : les dégâts d'un effet dont
- * la source est un pion (non Enragé) ou un bâtiment arrivé en jeu ce tour épargnent un Empereur resté dans sa moitié.
+ * la source est un pion (non Enragé) ou un bâtiment arrivé en jeu ce tour épargnent un Empereur resté dans sa moitié ;
+ * les dégâts d'une poussée bloquée qu'il provoque aussi (relecture du 22/12/2026).
  */
 function effetEpargne(e: Etat, victime: Pion | Batiment, source: string, raison: RaisonDegats): boolean {
-  if (!e.options.malInvocationEffets || raison !== 'effet' || !estPion(victime) || !estEmpereur(victime)) return false;
+  if (!e.options.malInvocationEffets || (raison !== 'effet' && raison !== 'poussee') || !estPion(victime) || !estEmpereur(victime)) return false;
   const p = e.pions.find((q) => q.uid === source);
   if (p) return empereurEpargne(e, p, victime);
   const b = e.batiments.find((q) => q.uid === source);
@@ -121,7 +122,9 @@ export function infliger(e: Etat, instance: Instance): Evenement {
   victime.pv -= montant;
   // Le faux d'une paire (Leopold De Ponce) disparaît aux premiers dégâts réellement subis.
   if (montant > 0 && estPion(victime) && victime.leurre) victime.pv = Math.min(victime.pv, 0);
-  if (montant > 0 && e.pions.some((p) => p.uid === source)) victime.blessePar = source;
+  // Le dernier coup est celui qui compte pour « quand ce pion élimine » : des dégâts sans pion pour source (case
+  // infectée, fatigue, piège, sort, bâtiment) effacent l'auteur d'une blessure plus ancienne.
+  if (montant > 0) victime.blessePar = e.pions.some((p) => p.uid === source) ? source : null;
   // Sangsue Géante : un Empereur de ce joueur a subi des dégâts ce tour.
   if (montant > 0 && estPion(victime) && victime.empereur) e.joueurs[victime.proprietaire].empereurBlesseTour = e.tour;
   // Déclencheur « subit_degats » : lancé par resoudre() (effets.ts), pour les dégâts supérieurs à 0 seulement.

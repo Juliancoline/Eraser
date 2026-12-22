@@ -517,6 +517,8 @@ function recevoir(m: Message): void {
   if (selection?.type === 'carte' && !m.vue.main.some((c) => c.uid === selection!.uid)) selection = null;
   if (selection?.type === 'pion' && !pionVue(m.vue, selection.uid)) selection = null;
   if (selection?.type === 'batiment' && !m.vue.batiments.some((b) => b.uid === selection!.uid)) selection = null;
+  // La bulle des actifs d'un pion ou d'un bâtiment qui a disparu (mort, rendu en main) : ses boutons ne visaient plus rien.
+  if (bulleDe && !(bulleDe.type === 'pion' ? m.vue.pions : m.vue.batiments).some((x) => x.uid === bulleDe!.uid)) fermerBulle();
   rendre();
   retirerDepot();
   // Ce que fait l'adversaire se joue plus lentement (en partie sur cet écran, chacun joue ses propres actions).
@@ -1072,7 +1074,7 @@ function indications(v: Vue): Indications {
     return vides;
   }
   if (bacPose && bac.modele) {
-    const e = etatPourIndices(v);
+    const e = etatVue(v);
     const m = MODELES.get(bac.modele);
     if (m?.categorie === 'Bâtiment') {
       vides.rangeePose = bac.pour;
@@ -1087,7 +1089,7 @@ function indications(v: Vue): Indications {
     return vides;
   }
   if ((v.joueurActif !== moi && !v.controle) || v.attente) return vides;
-  const e = etatPourIndices(v);
+  const e = etatVue(v);
   if (v.phase === 'placement' && !v.empereursPlaces[moi]) {
     vides.poses = casesDeploiement(e, moi, 1).filter((c) => !(placementVrai && placementVrai.x === c.x && placementVrai.y === c.y));
     return vides;
@@ -1363,6 +1365,8 @@ function rendre(): void {
   if (!session) {
     avecDefilement(app, () => poserEcran(rendreEcran(contexteEcrans())));
     apresRenduEcran(app);
+    // Hors partie, la scène 3D se détache : sa boucle d'images tournait encore au menu (relecture du 22/12/2026).
+    if (module3d) plateau3d();
     return;
   }
   if (!message) {
@@ -1821,7 +1825,7 @@ function infoEffet(id: string, repli: string): string {
 
 function rendrePlateau(v: Vue, ind: Indications): string {
   const moi = session!.joueur;
-  const e = etatPourIndices(v);
+  const e = etatVue(v);
   const morceaux: string[] = [];
   for (let y = 0; y < rangees(); y++) {
     for (let x = 0; x < LARGEUR; x++) {
@@ -3078,7 +3082,12 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
         const entreAmis = !message?.trouvee && !message?.ordinateur;
         revancheDeck = null;
         journal.length = 0;
-        salonOuvert = entreAmis;
+        // Le salon s'ouvre au premier message de la revanche (salonAuRetour) : ouvert tout de suite, le rendu d'avant
+        // ce message, encore celui de la partie finie, le refermait aussitôt. Et rien de l'ancienne partie ne se
+        // dessine sous le nouveau code.
+        salonOuvert = false;
+        salonAuRetour = entreAmis;
+        message = null;
         connecter(r);
       } catch (err) { notifier((err as Error).message); }
       return;
@@ -4459,6 +4468,8 @@ function viserGlisse(g: Glisse): void {
 document.addEventListener('pointermove', (ev) => {
   const g = glisse;
   if (!g || ev.pointerId !== g.pointeur) return;
+  // Bouton relâché hors de la fenêtre (le pointerup n'est jamais venu) : le glissement s'arrête là, sans dépôt.
+  if (ev.pointerType === 'mouse' && !ev.buttons) { lacherGlisse(null); return; }
   if (!g.actif) {
     if (Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) < 6) return;
     commencerGlisse(g);
@@ -4743,7 +4754,9 @@ bulle.addEventListener('click', (ev) => {
 bulle.addEventListener('contextmenu', (ev) => { ev.preventDefault(); fermerBulle(); });
 // Un appui ailleurs, la molette ou Échap la referment.
 document.addEventListener('pointerdown', (ev) => { if (!bulle.hidden && !bulle.contains(ev.target as Node)) fermerBulle(); }, true);
-document.addEventListener('wheel', () => { annulerMaintien(); fermerBulle(); }, { passive: true });
+// Sur la fenêtre, en capture : le zoom du plateau 3D arrête la molette avant qu'elle n'atteigne le document, et la
+// bulle restait à côté de son pion grossi.
+window.addEventListener('wheel', () => { annulerMaintien(); fermerBulle(); }, { passive: true, capture: true });
 
 /**
  * Survol prolongé (demande de Julian du 19/12/2026 : « lorsqu'on reste la souris dessus un pion ou bâtiment, ça nous
@@ -4809,7 +4822,7 @@ function montrerEtiquette(el: HTMLElement): void {
 }
 function cacherEtiquette(): void { etiquette.hidden = true; }
 document.addEventListener('pointerdown', cacherEtiquette, true);
-document.addEventListener('wheel', cacherEtiquette, { passive: true });
+window.addEventListener('wheel', cacherEtiquette, { passive: true, capture: true });
 
 app.addEventListener('mouseover', (ev) => {
   if (glisse?.actif) return;

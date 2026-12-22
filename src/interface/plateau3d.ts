@@ -482,6 +482,20 @@ const TRANCHES = {
 };
 const corps = new THREE.Group();
 scene.add(corps);
+const PARTAGEES = new Set<THREE.Material>([CHAPEAU, TRANCHES.bas, TRANCHES.haut]);
+/**
+ * Retire un corps ou une ancre et libère ce qu'une extension y a mis (face peinte, matières clonées, effets) : retirés
+ * seulement, ils restaient dans la carte graphique (relecture du 22/12/2026). La géométrie du corps est commune.
+ */
+function jeter(o: THREE.Object3D): void {
+  o.removeFromParent();
+  o.traverse((x) => {
+    const m = x as THREE.Mesh;
+    if (x !== o) m.geometry?.dispose();
+    for (const mat of [m.material].flat()) if (mat && !PARTAGEES.has(mat)) mat.dispose();
+  });
+}
+const viderGroupe = (g: THREE.Group) => { for (const o of [...g.children]) jeter(o); };
 /** Une ancre par jeton, à sa place, à l'échelle de sa largeur : les effets d'une extension s'y posent. */
 const ancres = new THREE.Group();
 scene.add(ancres);
@@ -503,7 +517,7 @@ let extension: Extension3d | null = null;
  * (la face peinte des effets 3D), qui ne doivent pas rester quand elle s'en va.
  */
 export function etendre(f: Extension3d | null): THREE.Scene {
-  if (f !== extension) { corps.clear(); ancres.clear(); }
+  if (f !== extension) { viderGroupe(corps); viderGroupe(ancres); }
   extension = f;
   sale = true;
   ombresAJour = false;
@@ -567,8 +581,8 @@ function visibleA(o: number): boolean {
 
 /** Les corps 3D suivent les jetons de la page ; rend une empreinte de leurs places, pour savoir si rien n'a bougé. */
 function suivre(releves: Releve[], Lt: number, L: number, P: number): string {
-  while (corps.children.length > releves.length) corps.remove(corps.children[corps.children.length - 1]!);
-  while (ancres.children.length > releves.length) ancres.remove(ancres.children[ancres.children.length - 1]!);
+  while (corps.children.length > releves.length) jeter(corps.children[corps.children.length - 1]!);
+  while (ancres.children.length > releves.length) jeter(ancres.children[ancres.children.length - 1]!);
   const k = L / Lt;
   let empreinte = '';
   releves.forEach((r, i) => {
@@ -683,13 +697,6 @@ export function brancher(partie: HTMLElement, cadre: HTMLElement, table: HTMLEle
   // Une image tout de suite, pour que la table de la page ne paraisse jamais à plat.
   image(performance.now(), true);
   if (!boucle) boucle = requestAnimationFrame(image);
-}
-
-/** Relève de nouveau les jetons de la table (la maquette en ajoute hors du rendu). */
-export function releverJetons(): void {
-  if (!tableHtml) return;
-  releves = relever(tableHtml);
-  sale = true;
 }
 
 let tailleToile = '';

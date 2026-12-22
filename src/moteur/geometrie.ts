@@ -21,14 +21,20 @@ export const hauteur = (e: AvecOptions) => e.options.rangeesPlateau ?? TAILLE;
 export const dansPlateau = (e: AvecOptions, x: number, y: number) => x >= 0 && x < LARGEUR && y >= 0 && y < hauteur(e);
 
 /** Toutes les cases du plateau, rangée par rangée. */
-export const toutesLesCases = (e: AvecOptions): Case[] =>
-  Array.from({ length: LARGEUR * hauteur(e) }, (_, i) => ({ x: i % LARGEUR, y: Math.floor(i / LARGEUR) }));
+export function toutesLesCases(e: AvecOptions): Case[] {
+  const h = hauteur(e), r: Case[] = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < LARGEUR; x++) r.push({ x, y });
+  return r;
+}
 export const memeCase = (a: Case, b: Case) => a.x === b.x && a.y === b.y;
 export const adversaire = (j: IdJoueur): IdJoueur => (j === 0 ? 1 : 0);
 
 /** Cases occupées par un pion (un pion large occupe plusieurs cases d'une même rangée, vers la droite). */
 export function casesDu(p: Pick<Pion, 'x' | 'y' | 'largeur'>): Case[] {
-  return Array.from({ length: p.largeur }, (_, i) => ({ x: p.x + i, y: p.y }));
+  // Une boucle plutôt qu'Array.from avec une fonction : appelée sans cesse par l'IA (6 % de son temps, 22/12/2026).
+  const r: Case[] = [];
+  for (let i = 0; i < p.largeur; i++) r.push({ x: p.x + i, y: p.y });
+  return r;
 }
 
 export function pionEn(etat: Etat, x: number, y: number): Pion | undefined {

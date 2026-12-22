@@ -41,6 +41,12 @@ let choix: ChoixDeck | null = null;
 let interrogation: number | undefined;
 let horloge: number | undefined;
 let envoiEnCours = false;
+/**
+ * Change à chaque abandon de la recherche (annulée, écran quitté) : une réponse du serveur partie avant n'est plus
+ * appliquée. Sans cela, un « GET /api/file » encore en route relançait la recherche annulée, qui pouvait tirer le
+ * joueur dans une partie depuis un autre écran (relecture du 22/12/2026).
+ */
+let generation = 0;
 let erreur: string | null = null;
 /** Ce que main.ts fournit : redessiner la page, et ouvrir la partie trouvée. */
 let branche: { rerendre: () => void; ouvrirPartie: (s: SiegeTrouve) => void } | null = null;
@@ -117,6 +123,7 @@ export function entrerTrouver(): void {
 /** En quittant l'écran : la recherche s'arrête (une partie déjà trouvée reste dans « Vos parties en cours »). */
 export function quitterTrouver(): void {
   if (recherche.statut === 'recherche') void appel('/api/file/quitter', {}).catch(() => undefined);
+  generation++;
   arreter();
   recherche = { statut: 'choix' };
 }
@@ -152,9 +159,10 @@ function battre(): void {
 }
 
 async function interroger(): Promise<void> {
+  const g = generation;
   let r: EtatServeur;
   try { r = await appel<EtatServeur>('/api/file'); } catch { return; }
-  appliquer(r);
+  if (g === generation) appliquer(r);
 }
 
 function appliquer(r: EtatServeur): void {
@@ -179,9 +187,14 @@ async function chercher(relance = false): Promise<void> {
   envoiEnCours = true;
   erreur = null;
   if (!relance) rerendre();
+  const g = generation;
   try {
-    appliquer(await appel<EtatServeur>('/api/file/entrer', { deck: deckPourChoix(deck), mode: 'amicale' }));
+    const r = await appel<EtatServeur>('/api/file/entrer', { deck: deckPourChoix(deck), mode: 'amicale' });
+    // Annulée pendant l'envoi : le serveur l'a peut-être déjà mise dans la file ; on l'en retire.
+    if (g === generation) appliquer(r);
+    else if (r.statut === 'recherche') void appel('/api/file/quitter', {}).catch(() => undefined);
   } catch (err) {
+    if (g !== generation) return;
     erreur = (err as Error).message;
     arreter();
     recherche = { statut: 'choix' };
@@ -211,6 +224,7 @@ export function clicTrouver(el: HTMLElement, retour: () => void): boolean {
     case 'file-chercher': void chercher(); return true;
     case 'file-annuler':
       void appel('/api/file/quitter', {}).catch(() => undefined);
+      generation++;
       arreter();
       recherche = { statut: 'choix' };
       rerendre();
@@ -232,10 +246,12 @@ let fiche: HTMLElement | null = null;
 const date = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
 export function fermerProfil(): boolean {
-  if (!fiche) return false;
-  fiche.remove();
+  // Une fiche retirée d'ailleurs (amis.ts, qui la ferme en ouvrant le tiroir) ne compte plus : Échap la « refermait »,
+  // et il fallait l'appuyer deux fois pour fermer le tiroir.
+  const ouverte = !!fiche?.isConnected;
+  fiche?.remove();
   fiche = null;
-  return true;
+  return ouverte;
 }
 
 /** Ouvre la fiche du profil d'un joueur, par-dessus la page (elle survit aux rendus de la partie). */

@@ -6,9 +6,11 @@
 // une copie de l'état, avec le vrai moteur (appliquer), et garde celui qui améliore le plus sa note de la position ;
 // quand plus rien ne l'améliore, elle finit son tour. Elle ne regarde donc qu'un coup en avant.
 //
-// Ce qu'elle sait : ce qu'un joueur voit. Elle ne sait pas lequel des Empereurs adverses est le vrai (les deux valent
-// autant pour elle), et le dé de ses essais n'est pas celui de la partie : elle ne prévoit pas
-// les tirages. Ses limites : un seul coup d'avance, aucun bluff, et une note de position qui compte surtout le
+// Ce qu'elle sait : sa note compte les deux Empereurs adverses pareil, et le dé de ses essais n'est pas celui de la
+// partie (elle ne prévoit pas les tirages). Mais elle essaie ses coups sur le vrai état, pas sur ce qu'un joueur en
+// voit : un essai qui élimine le vrai Empereur adverse finit la partie, un essai qui entre sur un piège adverse le
+// déclenche, et elle en tient compte (relecture du 22/12/2026). C'est l'étalon des tournois depuis le début : on la
+// laisse ainsi pour que les mesures restent comparables. L'Ordinateur (src/ia), lui, est honnête. Ses limites : un seul coup d'avance, aucun bluff, et une note de position qui compte surtout le
 // matériel (ATK, PV, mots-clés, bâtiments, ressources), les menaces immédiates et l'approche (de moins en moins
 // prudente et de plus en plus offensive au fil des tours). Depuis le 16/12/2026 (« ton IA est trop craintive »), un pion
 // qui menace lui-même un pion adverse craint moitié moins la riposte (c'est un échange), et un tour où elle n'a

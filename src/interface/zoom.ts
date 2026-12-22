@@ -34,17 +34,6 @@ export function changerZoom(pas: number): boolean {
 /** Taille CSS d'une carte qui suit le zoom, sans dépasser l'écran. */
 export const tailleZoomee = (base: string, maxVw = 90, maxVh = 60) => `min(calc(${base} * var(--zoom-cartes, 1)), ${maxVw}vw, ${maxVh}vh)`;
 
-/** Réglage de l'en-tête : « 🔍 − 100 % + ». */
-export function controleZoom(): string {
-  const pct = Math.round(zoom * 100);
-  return `<span class="reglage-zoom" data-info="Taille des cartes lues : aperçu au survol, pioche, choix, carte en grand (touches + et −, molette sur une carte en grand).">
-    <span class="loupe-icone">🔍</span>
-    <button class="bouton petit" data-action="zoom" data-pas="-1" ${zoom <= ZOOM_MIN ? 'disabled' : ''} aria-label="Réduire les cartes">−</button>
-    <span class="valeur-zoom">${pct} %</span>
-    <button class="bouton petit" data-action="zoom" data-pas="1" ${zoom >= ZOOM_MAX ? 'disabled' : ''} aria-label="Agrandir les cartes">+</button>
-  </span>`;
-}
-
 // ---------------------------------------------------------------- infobulles
 
 let infobulle: HTMLElement | null = null;

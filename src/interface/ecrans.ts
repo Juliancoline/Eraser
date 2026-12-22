@@ -370,7 +370,7 @@ function tableSalon(d: DonneesSalon): string {
     + sectionTable(330, 'Joueurs', `${siegeSalon(d, 0)}${siegeSalon(d, 1)}`)
     + sectionTable(530, 'Réglages', reglages)
     + sectionTable(740, '', lancement);
-  return cadreTable({ porte: 3, empereur: d.moi !== null && d.monDeck ? listeDuChoix(d.monDeck)?.empereur : null, titre: 'Avec un ami', legende: ['III', `Salon · partie ${d.code}`], retour: 'data-action="quitter-salon"', intitule: d.moi === null ? 'Spectateur' : 'Votre deck', gauche, droite });
+  return cadreTable({ porte: 3, empereur: d.moi !== null && d.monDeck ? listeDuChoix(d.monDeck)?.empereur : null, titre: 'Avec un ami', legende: ['III', `Salon · partie ${echapper(d.code)}`], retour: 'data-action="quitter-salon"', intitule: d.moi === null ? 'Spectateur' : 'Votre deck', gauche, droite });
 }
 
 // ---------------------------------------------------------------- fin de partie (maquette 19)

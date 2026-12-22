@@ -9,7 +9,7 @@ import { auras, capacitesDe, deplacementsMax, diviniteFaveur, immunise, limiteAc
 import {
   apresPioche, aUnCoutRessources, casesTraversees, consommerReductions, coutCapacite, coutCarte, coutDe, creerPion, declencher, decksAutorises, entrerCases,
   expirer, lancer, payer, peutPayer, pionDepuisJeton, pionDepuisModele, pionEmpereur, repondre, resoudre, retoursEnMain, signalerDeplacementEmpereur,
-  bonusInfectionContre, poseLibre, remplacerEffetsCase, sansFauxEmpereur, soignerObjet, uid,
+  bonusInfectionContre, conquerir, poseLibre, remplacerEffetsCase, sansFauxEmpereur, soignerObjet, uid,
 } from './effets.ts';
 import type { Cout } from './effets.ts';
 import {
@@ -172,6 +172,37 @@ const ACTIONS_AVANT_PIOCHE: Action['type'][] = ['piocher', 'garder_carte', 'choi
 /** Actions permises au lanceur des Marionnettes de chair pendant qu'il déplace les pions adverses. */
 const ACTIONS_MARIONNETTES: Action['type'][] = ['deplacer', 'passer', 'choisir', 'abandonner', 'bac_a_sable'];
 
+/**
+ * Copie profonde d'une valeur faite d'objets simples, de tableaux et de valeurs primitives : l'état de la partie n'a
+ * rien d'autre (ni Map, ni Set, ni Date). Environ quatre fois plus rapide que structuredClone, qui prenait la moitié du
+ * temps des parties jouées par l'IA (mesure du 22/12/2026).
+ */
+export function copieProfonde<T>(v: T): T {
+  if (typeof v !== 'object' || v === null) return v;
+  if (Array.isArray(v)) {
+    const n = v.length, r = new Array(n);
+    for (let i = 0; i < n; i++) r[i] = copieProfonde(v[i]);
+    return r as T;
+  }
+  const r: Record<string, unknown> = {};
+  for (const k in v) r[k] = copieProfonde((v as Record<string, unknown>)[k]);
+  return r as T;
+}
+
+/**
+ * Copie d'un état avant d'y appliquer une action. Les options de règles, jamais modifiées pendant la partie, et
+ * l'état d'avant un actif engagé (renonciation), qui ne l'est pas non plus, sont partagés ; l'historique est copié à
+ * plat (ses actions ne changent pas).
+ */
+export function copierEtat(etat: Etat): Etat {
+  const { options, historique, renonciation, ...reste } = etat;
+  const e = copieProfonde(reste) as Etat;
+  e.options = options;
+  e.historique = historique.slice();
+  if (renonciation) e.renonciation = renonciation;
+  return e;
+}
+
 export function appliquer(etat: Etat, action: Action): Resolution {
   if (etat.resultat) throw new ErreurRegle('La partie est terminée.');
   if (action.type === 'renoncer') return renoncer(etat, action.joueur, action);
@@ -188,8 +219,8 @@ export function appliquer(etat: Etat, action: Action): Resolution {
     if (marionnettesActives(etat) && !ACTIONS_MARIONNETTES.includes(action.type)) throw new ErreurRegle('Marionnettes de chair : terminez d\'abord les déplacements adverses.');
   }
   // L'état d'avant un actif, pour pouvoir y renoncer pendant le choix de sa cible.
-  const avant = action.type === 'activer' ? structuredClone(etat) : null;
-  const e = structuredClone(etat);
+  const avant = action.type === 'activer' ? copierEtat(etat) : null;
+  const e = copierEtat(etat);
   const evenements = executer(e, action);
   if (action.type !== 'choisir' && action.type !== 'abandonner') resoudre(e, evenements);
   // Fin de tour suspendue par le choix d'une capacité « à la fin du tour » : elle reprend une fois ce choix fait.
@@ -234,7 +265,7 @@ function garderRenonciation(e: Etat, action: Action, avant: Etat | null, eveneme
 function renoncer(etat: Etat, joueur: IdJoueur, action: Action): Resolution {
   const r = etat.renonciation;
   if (!r || !etat.decision || r.joueur !== joueur || etat.decision.joueur !== joueur) throw new ErreurRegle('Aucun actif à annuler.');
-  const e = structuredClone(r.avant);
+  const e = copierEtat(r.avant);
   e.historique = [...etat.historique, action];
   return { etat: e, evenements: [{ type: 'actif_annule', joueur, source: r.source }] };
 }
@@ -314,10 +345,6 @@ function placerEmpereurs(e: Etat, j: IdJoueur, vrai: Case, faux: Case | undefine
 }
 
 // ---------------------------------------------------------------- pioche
-
-export function aVoyance(e: Etat, j: IdJoueur): boolean {
-  return sourcesVoyance(e, j) > 0;
-}
 
 /**
  * Nombre de sources de Voyance de ce joueur (chacune ajoute une carte au choix) : ses pions et ses bâtiments qui ont
@@ -1041,29 +1068,6 @@ function bonusTraversant(e: Etat, p: Pion, de: Case, evenements: Evenement[]): v
  */
 function hate(p: Pion): void {
   if (aMotCle(p, 'Hâte')) p.deplacementsBonus = (p.deplacementsBonus ?? 0) + 1;
-}
-
-/**
- * Conquérant (demande de Julian du 20/12/2026, « Vous prenez la place du pion éliminé ») : quand ce pion élimine par son
- * attaque le pion qu'il visait (pas un Empereur ni un bâtiment), il prend aussitôt sa place, de près comme de loin, si
- * elle est libre (un pion large tient sur toutes ses cases ; une case détruite seulement avec Vol). Ce n'est pas un des
- * déplacements du tour ; il entre sur sa nouvelle case (case infectée, piège, case fleurie), sans les cases entre deux.
- */
-function conquerir(e: Etat, p: Pion, visee: Pion | undefined, evenements: Evenement[]): void {
-  if (!visee) return;
-  // La victime, à 0 PV, n'est retirée du plateau qu'ensuite (retirerMorts) : sa case compte déjà comme libre.
-  const eliminee = !e.pions.includes(visee) || visee.pv <= 0;
-  if (!visee || visee.empereur || !eliminee || p.pv <= 0 || !e.pions.includes(p) || !aMotCle(p, 'Conquérant')) return;
-  const arrivee = casesDu({ x: visee.x, y: visee.y, largeur: p.largeur });
-  const libre = arrivee.every((c) => {
-    if (!dansPlateau(e, c.x, c.y) || (estDetruite(e, c.x, c.y) && !aMotCle(p, 'Vol'))) return false;
-    return e.pions.every((q) => q === p || q.pv <= 0 || !casesDu(q).some((d) => memeCase(c, d)));
-  });
-  if (!libre || (p.x === visee.x && p.y === visee.y)) return;
-  const de = { x: p.x, y: p.y };
-  p.x = visee.x; p.y = visee.y;
-  evenements.push({ type: 'deplacement', pion: p.uid, de, vers: { x: p.x, y: p.y } });
-  entrerCases(e, p, casesTraversees(e, p, de, true), evenements);
 }
 
 function attaquer(e: Etat, j: IdJoueur, id: string, cibleBrute: { pion: string } | { batiment: string } | { case: Case }): Evenement[] {

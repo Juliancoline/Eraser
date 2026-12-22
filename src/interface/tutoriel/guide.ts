@@ -78,6 +78,7 @@ function chapitreDe(i: number): { n: number; titre: string } {
 function dessinerBulle(): void {
   if (!enCours() && !fin) { bulle.hidden = true; return; }
   bulle.hidden = false;
+  suivreDeNouveau();
   const e = ETAPES[Math.min(etape, ETAPES.length - 1)]!;
   const ch = chapitreDe(etape);
   const puces = CHAPITRES.map((_, k) => `<i class="${k + 1 < ch.n ? 'fait' : k + 1 === ch.n ? 'courant' : ''}"></i>`).join('');
@@ -204,11 +205,18 @@ function obstacles(): DOMRect[] {
 const recouvrement = (a: { x: number; y: number; w: number; h: number }, b: DOMRect) =>
   Math.max(0, Math.min(a.x + a.w, b.right) - Math.max(a.x, b.left)) * Math.max(0, Math.min(a.y + a.h, b.bottom) - Math.max(a.y, b.top));
 
-// Le cercle et la bulle suivent leur cible à chaque image (la caméra 3D, la main qui se lève, les animations).
+// Le cercle et la bulle suivent leur cible à chaque image (la caméra 3D, la main qui se lève, les animations), tant
+// que la bulle est montrée : cachée, la boucle s'arrête (elle tournait sans fin, au menu compris), et la bulle qui
+// réapparaît la relance (suivreDeNouveau).
 let derniere = '';
+let boucleSuivi = 0;
+function suivreDeNouveau(): void {
+  if (!boucleSuivi) boucleSuivi = requestAnimationFrame(suivre);
+}
 function suivre(): void {
-  requestAnimationFrame(suivre);
+  boucleSuivi = 0;
   if (bulle.hidden) { cercle.hidden = true; voile.hidden = true; return; }
+  boucleSuivi = requestAnimationFrame(suivre);
   // Un panneau de la partie (Options, Règles, cimetière…) ouvert par-dessus : la bulle s'efface le temps qu'il reste.
   const panneau = document.querySelector('#app .panneau-partie') !== null;
   bulle.classList.toggle('sous-panneau', panneau);
@@ -266,7 +274,6 @@ function suivre(): void {
     v.transform = s.transform; v.width = s.width; v.height = s.height; v.borderRadius = s.borderRadius;
   }
 }
-requestAnimationFrame(suivre);
 
 // ---------------------------------------------------------------- les étapes
 

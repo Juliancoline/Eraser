@@ -91,7 +91,8 @@
 
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, normalize, sep } from 'node:path';
+import { pipeline } from 'node:stream';
 
 import type { Action } from '../moteur/types.ts';
 import type { Boutique } from './boutique.ts';
@@ -137,11 +138,16 @@ function repondre(res: ServerResponse, statut: number, corps: unknown, entetes: 
 
 async function lireCorps(req: IncomingMessage, tailleMax = 100_000): Promise<Record<string, unknown>> {
   if (!String(req.headers['content-type'] ?? '').startsWith('application/json')) throw new ErreurAcces(415, 'Requête JSON attendue.');
-  let texte = '';
+  // Les morceaux sont gardés en octets et décodés d'un coup : un caractère accentué coupé entre deux morceaux
+  // devenait « � » quand ils étaient ajoutés un à un à une chaîne.
+  const morceaux: Buffer[] = [];
+  let taille = 0;
   for await (const morceau of req) {
-    texte += morceau;
-    if (texte.length > tailleMax) throw new ErreurAcces(413, 'Requête trop grande.');
+    taille += (morceau as Buffer).length;
+    if (taille > tailleMax) throw new ErreurAcces(413, 'Requête trop grande.');
+    morceaux.push(morceau as Buffer);
   }
+  const texte = Buffer.concat(morceaux).toString('utf8');
   if (!texte) return {};
   try {
     const valeur = JSON.parse(texte);
@@ -161,10 +167,18 @@ function cookie(req: IncomingMessage, nom: string): string | null {
   return null;
 }
 
-/** Adresse du visiteur ; derrière le relais de Railway, la première de X-Forwarded-For. */
+/** Adresse privée ou locale (un relais de l'hébergeur, pas un visiteur). */
+const adressePrivee = (ip: string) => /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|::1$|f[cd][0-9a-f]{2}:|fe80:|::ffff:(10|127|192\.168)\.)/i.test(ip);
+
+/**
+ * Adresse du visiteur, pour les limites d'essais. Derrière le relais de Railway, X-Forwarded-For : chaque relais
+ * ajoute à la fin l'adresse qui lui parle, et le visiteur peut écrire ce qu'il veut au début. On prend donc la
+ * dernière adresse publique (la première servait à contourner les limites en changeant l'en-tête à chaque requête).
+ */
 function ipDe(req: IncomingMessage): string {
-  const relayee = String(req.headers['x-forwarded-for'] ?? '').split(',')[0]?.trim();
-  return relayee || req.socket.remoteAddress || 'inconnue';
+  const chaine = String(req.headers['x-forwarded-for'] ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  for (let i = chaine.length - 1; i >= 0; i--) if (!adressePrivee(chaine[i]!)) return chaine[i]!;
+  return chaine[0] || req.socket.remoteAddress || 'inconnue';
 }
 
 export function creerApplication(ctx: ContexteApplication): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
@@ -268,8 +282,12 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
       res.end('La page de jeu n\'est pas construite : lancez « npm run build ».');
       return;
     }
-    let fichier = normalize(join(ctx.dossierPage, decodeURIComponent(chemin)));
-    if (!fichier.startsWith(ctx.dossierPage) || !existsSync(fichier) || statSync(fichier).isDirectory()) fichier = join(ctx.dossierPage, 'index.html');
+    let decode: string;
+    try { decode = decodeURIComponent(chemin); } catch { decode = '/'; } // « % » mal formé : la page d'accueil
+    const racine = ctx.dossierPage.endsWith(sep) ? ctx.dossierPage : ctx.dossierPage + sep;
+    let fichier = normalize(join(ctx.dossierPage, decode));
+    // Le dossier de la page lui-même, pas un voisin dont le nom commence pareil (dist-atelier…).
+    if (!fichier.startsWith(racine) || !existsSync(fichier) || statSync(fichier).isDirectory()) fichier = join(ctx.dossierPage, 'index.html');
     const taille = statSync(fichier).size;
     const entetes: Record<string, string | number> = {
       'Content-Type': TYPES[extname(fichier)] ?? 'application/octet-stream',
@@ -291,16 +309,25 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
       }
       res.writeHead(206, { ...entetes, 'Content-Range': `bytes ${debut}-${fin}/${taille}`, 'Content-Length': fin - debut + 1 });
       if (req.method === 'HEAD') { res.end(); return; }
-      createReadStream(fichier, { start: debut, end: fin }).pipe(res);
+      envoyerFichier(createReadStream(fichier, { start: debut, end: fin }), res);
       return;
     }
     res.writeHead(200, { ...entetes, 'Content-Length': taille });
     if (req.method === 'HEAD') { res.end(); return; }
-    createReadStream(fichier).pipe(res);
+    envoyerFichier(createReadStream(fichier), res);
+  }
+
+  /**
+   * Envoie un fichier ; pipeline ferme le fichier si le visiteur coupe la requête (le lecteur audio le fait sans
+   * cesse : avec pipe, chaque coupure laissait un fichier ouvert) et rattrape une erreur de lecture.
+   */
+  function envoyerFichier(lecture: ReturnType<typeof createReadStream>, res: ServerResponse): void {
+    pipeline(lecture, res, (err) => { if (err && err.code !== 'ERR_STREAM_PREMATURE_CLOSE') console.error('Fichier :', err.message); });
   }
 
   function flux(req: IncomingMessage, res: ServerResponse, code: string, jeton: string | null): void {
     const joueur = parties.joueurDe(code, jeton);
+    if (joueur === null && !parties.placeSpectateur(code)) throw new ErreurAcces(429, 'Trop de spectateurs pour cette partie.');
     res.writeHead(200, {
       'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-store',

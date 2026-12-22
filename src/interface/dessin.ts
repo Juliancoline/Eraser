@@ -15,7 +15,6 @@ export const PARCHEMIN_CLAIR = '#efe5cc';
 export const PARCHEMIN_FONCE = '#d9c8a2';
 export const SEPIA = '#7a4b22';
 export const OR = '#c9a96a';
-export const OR_CLAIR = '#f4dd96';
 export const VERT = '#42612a';
 export const ROUGE = '#7d1f28';
 
@@ -375,23 +374,6 @@ function geometrieTable(rangees: number) {
   })));
   const separateurs = [by + 2 * c, by + (rangees - 2) * c].map((y) => ({ y, x1: bx + jeu, x2: bx + W - jeu }));
   return { px, jeu, trait, rc: 4 * px, rn: 5 * px, cases, niches, separateurs };
-}
-
-/**
- * Relief du plateau 3D (étape 5, 18/12/2026), en niveaux de gris : la table à mi-hauteur, les cases un peu plus
- * hautes aux bords adoucis, les niches des bâtiments creusées, les pointillés d'or à peine en saillie. Il sert de
- * carte de relief (bumpMap) au dessus du plateau de plateau3d.ts, sous le dessin de plateauSvg.
- */
-export function plateauRelief(rangees = 8): string {
-  const { largeur: FW, hauteur: FH } = mesuresPlateau(rangees);
-  const { px, rc, rn, cases, niches, separateurs } = geometrieTable(rangees);
-  let s = `<defs><filter id="rl-flou" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${n2(1.1 * px)}"/></filter></defs>`
-    + `<rect width="${FW}" height="${FH}" fill="#808080"/><g filter="url(#rl-flou)">`;
-  for (const k of cases) s += `<rect x="${n2(k.x)}" y="${n2(k.y)}" width="${n2(k.t)}" height="${n2(k.t)}" rx="${n2(rc)}" fill="#c4c4c4"/>`;
-  for (const n of niches) s += `<rect x="${n2(n.x)}" y="${n2(n.y)}" width="${n2(n.l)}" height="${n2(n.h)}" rx="${n2(rn)}" fill="#404040"/>`;
-  for (const p of separateurs) s += `<path d="M${n2(p.x1)} ${p.y} H${n2(p.x2)}" stroke="#a8a8a8" stroke-width="${n2(1.4 * px)}" stroke-dasharray="${n2(4 * px)} ${n2(3 * px)}"/>`;
-  s += '</g>';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${FW * 3}" height="${FH * 3}" viewBox="0 0 ${FW} ${FH}">${s}</svg>`;
 }
 
 // ---------------------------------------------------------------- paquets de la boutique (étape 6)
