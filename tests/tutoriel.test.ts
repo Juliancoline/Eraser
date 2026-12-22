@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { appliquer, creerPartie, joueurAttendu } from '../src/moteur/partie.ts';
 import type { Action, Etat, IdJoueur } from '../src/moteur/types.ts';
-import { conforme, DEBUT_LIBRE, ETAPES, GRAINE_TUTORIEL, indexChoix, OPTIONS_TUTORIEL, resoudre, type Coup } from '../src/interface/tutoriel/scenario.ts';
+import { conforme, DEBUT_LIBRE, ETAPES, etatPourIA, GRAINE_TUTORIEL, indexChoix, OPTIONS_TUTORIEL, resoudre, type Coup } from '../src/interface/tutoriel/scenario.ts';
 import { contexteIA, prochaineAction } from '../src/simulation/partie.ts';
 
 /** Joue un coup pour ce joueur (et le choix qui suit un actif, s'il y en a un). */
@@ -57,14 +57,33 @@ describe('Tutoriel', () => {
     expect(conforme(a, e, ETAPES.find((x) => x.attendu?.type === 'placer_empereurs')!.attendu!)).toBe(false);
   });
 
-  it('la partie libre se joue jusqu\'au bout', () => {
+  it('la partie libre se joue jusqu\'au bout, et vite : l\'adversaire s\'essouffle (22/12/2026)', () => {
     let e = etapesGuidees();
+    const debut = e.tour;
+    // Le deck adverse est presque vide : la fatigue le ronge bientôt.
+    expect(e.construits!.piles[1].length).toBeLessThanOrEqual(3);
     const ctx = contexteIA(OPTIONS_TUTORIEL.decksConstruits!, GRAINE_TUTORIEL);
-    let tour = e.tour;
+    let tour = e.tour, poses = 0;
     for (let i = 0; i < 3000 && !e.resultat; i++) {
-      if (e.tour !== tour) { tour = e.tour; ctx.essais = 0; }
-      e = appliquer(e, prochaineAction(e, joueurAttendu(e), ctx)).etat;
+      if (e.tour !== tour) { tour = e.tour; ctx.essais = 0; poses = 0; }
+      const j = joueurAttendu(e);
+      const r = appliquer(e, prochaineAction(j === 1 ? etatPourIA(e, poses) : e, j, ctx));
+      const pions = r.evenements.filter((v) => v.type === 'carte_jouee' && v.joueur === 1 && v.categorie === 'Pion').length;
+      poses += pions;
+      expect(poses, 'un pion adverse par tour au plus').toBeLessThanOrEqual(1);
+      e = r.etat;
     }
-    expect(e.resultat).not.toBeNull();
+    expect(e.resultat?.vainqueur).toBe(0);
+    // Même si votre camp joue aussi mal que l'IA des simulations, la partie libre dure moins de 8 tours chacun.
+    expect(e.tour - debut).toBeLessThan(16);
   }, 60_000);
+
+  it('etatPourIA : une fois son pion du tour posé, l\'adversaire ne voit plus ses cartes de pion', () => {
+    const e = etapesGuidees();
+    const main = e.joueurs[1].main.map((c) => c.modele);
+    expect(main).toContain('hera-archer');
+    expect(etatPourIA(e, 0)).toBe(e);
+    expect(etatPourIA(e, 1).joueurs[1].main.map((c) => c.modele)).not.toContain('hera-archer');
+    expect(e.joueurs[1].main.map((c) => c.modele)).toEqual(main);
+  });
 });

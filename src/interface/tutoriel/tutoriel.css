@@ -41,7 +41,12 @@
 .tuto-attente { font-style: italic; color: var(--da-or); animation: tuto-attente 1.2s ease-in-out infinite alternate; }
 @keyframes tuto-attente { from { opacity: .45; } to { opacity: 1; } }
 
-/* Partie libre : une bulle discrète en haut à gauche, qu'on replie. */
+/* Rangée dans une colonne des joueurs : la largeur de la colonne (posée par guide.ts), un texte un peu plus serré. */
+.tuto-bulle.rangee { font-size: .96rem; }
+.tuto-bulle.rangee .tuto-corps h2 { font-size: 1.22rem; }
+.tuto-bulle.rangee header { flex-wrap: wrap; row-gap: .3rem; }
+.tuto-bulle.rangee .tuto-puces { gap: .24rem; }
+/* Partie libre : une bulle discrète, qu'on replie. */
 .tuto-bulle.libre { width: min(20rem, 80vw); font-size: .96rem; }
 .tuto-bulle.replie .tuto-corps { padding-bottom: 0; }
 .tuto-bulle.replie .tuto-corps h2 { font-size: 1.1rem; }

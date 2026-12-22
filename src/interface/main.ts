@@ -779,6 +779,8 @@ export interface Pilote {
   fin?(vainqueur: IdJoueur | null): FinTutoriel;
   /** Un bouton de ces suites (son `vers`). */
   finAction?(vers: string): void;
+  /** Vrai : pas de carte au survol prolongé d'un pion (tutoriel guidé : elle cachait la case à viser). */
+  sansSurvolLong?(): boolean;
 }
 let pilote: Pilote | null = null;
 
@@ -4781,9 +4783,13 @@ app.addEventListener('pointermove', (ev) => {
     if (!s || !s.el.isConnected || !bulle.hidden && !bulleDe?.survol) return;
     // Un choix ouvert entre-temps (visée d'un actif, décision du moteur) passe avant : pas de carte par-dessus.
     if (visee || app.querySelector('.surcouche')) return;
+    // Un pion choisi attend sa case ou sa cible, souvent au-dessus de lui, là où la carte s'ouvrirait (22/12/2026).
+    if (s.el.classList.contains('selection') || pilote?.sansSurvolLong?.()) return;
     ouvrirBulle(s.el.dataset.uid!, s.el, false, true);
   }, SURVOL_LONG_MS) };
 });
+// Un clic choisit le pion : la carte du survol ne s'ouvre pas par-dessus ce qu'on va viser.
+app.addEventListener('pointerdown', annulerSurvolLong, true);
 // En quittant le pion et la bulle, elle se referme (un court délai laisse passer de l'un à l'autre).
 document.addEventListener('pointermove', (ev) => {
   if (!bulleDe?.survol) return;

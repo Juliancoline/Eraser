@@ -9,6 +9,7 @@
 // coordonnées du moteur (x de 0 à 7, y de 0 à 8, le joueur 0 en bas) ; resoudre() en tire l'action exacte.
 // tests/tutoriel.test.ts joue toutes les étapes avec le vrai moteur.
 
+import { MODELES } from '../../moteur/cartes.ts';
 import type { Action, Case, Deck, DeckConstruit, Etat, IdJoueur, OptionDecision, OptionsRegles } from '../../moteur/types.ts';
 
 export const GRAINE_TUTORIEL = 20261221;
@@ -27,15 +28,22 @@ const DECK_JOUEUR = [
   'universelles-archer', 'universelles-mage',
 ];
 
-/** Le deck de l'adversaire, le Culte de la peste (Héra). */
+/**
+ * Le deck de l'adversaire, le Culte de la peste (Héra). Court et faible (22/12/2026, demande de Julian : la fin du
+ * tutoriel était trop longue, trop de pions adverses à percer) : la main de départ, ses trois pioches des tours guidés,
+ * puis seulement trois cartes. Une fois son deck vide, la fatigue le ronge à chaque tour, ce qui finit la partie.
+ */
 const DECK_ADVERSAIRE = [
+  // Main de départ.
   'hera-champ-pestifere', 'hera-repandeur-de-peste', 'hera-guerrier', 'hera-saignee',
-  'hera-archer', 'hera-guerrier', 'hera-repandeur-de-peste', 'hera-archer', 'hera-guerrier', 'hera-saignee',
-  'hera-repandeur-de-peste', 'hera-archer', 'hera-guerrier', 'universelles-mercenaire', 'hera-repandeur-de-peste',
-  'hera-archer', 'hera-guerrier', 'universelles-chevalier', 'hera-repandeur-de-peste', 'hera-archer', 'hera-guerrier',
-  'universelles-mercenaire', 'hera-repandeur-de-peste', 'hera-archer', 'hera-guerrier', 'universelles-chevalier',
-  'hera-repandeur-de-peste', 'hera-archer', 'hera-guerrier', 'universelles-mercenaire',
+  // Pioches des tours guidés (le premier Fidèle d'Héra est posé au troisième tour).
+  'hera-archer', 'hera-archer', 'hera-archer',
+  // La partie libre.
+  'hera-saignee', 'hera-archer', 'hera-archer',
 ];
+
+/** Partie libre : l'adversaire pose au plus ce nombre de pions par tour (essoufflé). */
+export const PIONS_ADVERSES_PAR_TOUR = 1;
 
 export const EMPEREUR_JOUEUR = 'empereur-filitus-vie-eternelle';
 export const EMPEREUR_ADVERSAIRE = 'empereur-hastur-la-perpetuation-l-extinction';
@@ -364,6 +372,21 @@ export const ETAPES: Etape[] = [
 
 /** Index de la première étape libre (le guide ne dirige plus la partie). */
 export const DEBUT_LIBRE = ETAPES.findIndex((e) => e.libre);
+
+// ---------------------------------------------------------------- l'adversaire de la partie libre
+
+/**
+ * L'état sur lequel l'IA de l'adversaire réfléchit dans la partie libre : une fois son pion du tour posé
+ * (PIONS_ADVERSES_PAR_TOUR), ses cartes de pion sont retirées de sa main, et il ne peut plus que bouger, attaquer,
+ * jouer ses sorts et ses actifs. La partie elle-même n'est pas changée.
+ */
+export function etatPourIA(e: Etat, pionsPosesCeTour: number): Etat {
+  if (pionsPosesCeTour < PIONS_ADVERSES_PAR_TOUR) return e;
+  const j = e.joueurs[1];
+  const main = j.main.filter((c) => MODELES.get(c.modele)?.categorie !== 'Pion');
+  if (main.length === j.main.length) return e;
+  return { ...e, joueurs: [e.joueurs[0], { ...j, main }] };
+}
 
 // ---------------------------------------------------------------- de la référence à l'action
 

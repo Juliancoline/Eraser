@@ -11,7 +11,7 @@ import { NOMS_DECKS } from '../../moteur/cartes.ts';
 import type { Action, Etat, Evenement, IdJoueur } from '../../moteur/types.ts';
 import { contexteIA, prochaineAction } from '../../simulation/partie.ts';
 import {
-  conforme, DEBUT_LIBRE, DECKS_TUTORIEL, EMPEREUR_ADVERSAIRE, EMPEREUR_JOUEUR, ETAPES, GRAINE_TUTORIEL, indexChoix,
+  conforme, DEBUT_LIBRE, DECKS_TUTORIEL, EMPEREUR_ADVERSAIRE, EMPEREUR_JOUEUR, ETAPES, etatPourIA, GRAINE_TUTORIEL, indexChoix,
   NOM_ADVERSAIRE, OPTIONS_TUTORIEL, pionDe, resoudre, type Choix, type Coup, type Etape, type Montrer, type Ref,
 } from './scenario.ts';
 
@@ -29,6 +29,10 @@ let fin: 'victoire' | 'defaite' | 'nulle' | null = null;
 let remarque: string | null = null;
 /** Le leurre adverse, noté au début de la partie libre pour reconnaître sa mort. */
 let leurreAdverse: string | null = null;
+/** Partie libre : pions posés par l'adversaire pendant son tour en cours (il n'en pose qu'un, etatPourIA). */
+let pionsAdverses = { tour: -1, n: 0 };
+/** La fatigue de l'adversaire (deck vide) a déjà été expliquée. */
+let fatigueVue = false;
 let replie = false;
 /** Numéro de la partie : un script lancé pour une partie abandonnée s'arrête. */
 let partie = 0;
@@ -205,6 +209,29 @@ function obstacles(): DOMRect[] {
 const recouvrement = (a: { x: number; y: number; w: number; h: number }, b: DOMRect) =>
   Math.max(0, Math.min(a.x + a.w, b.right) - Math.max(a.x, b.left)) * Math.max(0, Math.min(a.y + a.h, b.bottom) - Math.max(a.y, b.top));
 
+/**
+ * Où la bulle peut se ranger : le bas de la colonne de l'adversaire (au-dessus du bouton du tour), puis le bas de la
+ * vôtre, à 12 px du bord de l'écran et 40 px du plateau. Rien si les colonnes sont masquées ou trop étroites.
+ */
+function colonnes(): { x: number; w: number; bas: number }[] {
+  const res: { x: number; w: number; bas: number }[] = [];
+  for (const j of ['1', '0']) {
+    const col = document.querySelector<HTMLElement>(`.cote-joueur[data-joueur="${j}"]`);
+    if (!visible(col)) continue;
+    const k = col.getBoundingClientRect();
+    const gauche = j === '0' ? k.left + 12 : k.left + 40, droite = j === '0' ? k.right - 40 : k.right - 12;
+    if (droite - gauche < 260) continue;
+    let bas = Math.min(k.bottom, innerHeight) - 16;
+    const bouton = document.querySelector<HTMLElement>('.bouton-tour');
+    if (visible(bouton)) {
+      const b = bouton.getBoundingClientRect();
+      if (b.left < droite && b.right > gauche && b.top < bas) bas = Math.min(bas, b.top - 14);
+    }
+    res.push({ x: gauche, w: droite - gauche, bas });
+  }
+  return res;
+}
+
 // Le cercle et la bulle suivent leur cible à chaque image (la caméra 3D, la main qui se lève, les animations), tant
 // que la bulle est montrée : cachée, la boucle s'arrête (elle tournait sans fin, au menu compris), et la bulle qui
 // réapparaît la relance (suivreDeNouveau).
@@ -224,11 +251,24 @@ function suivre(): void {
   const c = cibleCourante();
   const r = c?.el.getBoundingClientRect();
   const W = innerWidth, H = innerHeight;
+  const obs = obstacles();
+  // Rangée dans une colonne des joueurs (demande de Julian du 22/12/2026 : « certaines fenêtres se mettent devant le
+  // plateau et gênent le nouveau joueur ») : la bulle prend la largeur de la colonne, puis se pose en bas de celle de
+  // l'adversaire (au-dessus de « Fin du tour »), sinon de la vôtre, là où elle ne couvre ni la cible ni les cartes
+  // d'une surcouche. Sur un écran étroit (colonnes masquées), elle se pose près de la cible comme avant.
+  const cols = colonnes();
+  bulle.classList.toggle('rangee', cols.length > 0);
+  bulle.style.width = cols.length ? `${Math.round(cols[0]!.w)}px` : '';
   const bw = bulle.offsetWidth, bh = bulle.offsetHeight;
   let x: number, y: number;
   const borne = (v: number, max: number) => Math.max(8, Math.min(max - 8, v));
-  const obs = obstacles();
-  if (r) {
+  const rangee = cols.map((k) => ({ x: k.x, y: k.bas - bh })).find((p) => {
+    const boite = { x: p.x, y: p.y, w: bw, h: bh };
+    return p.y >= 8 && (!r || recouvrement(boite, r) === 0) && obs.every((o) => recouvrement(boite, o) === 0);
+  });
+  if (rangee) {
+    x = rangee.x; y = rangee.y;
+  } else if (r) {
     const m = 18;
     // À droite, à gauche, au-dessus ou au-dessous de la cible, ramenée dans l'écran ; on garde la place qui ne couvre ni
     // la cible ni les cartes d'une surcouche, puis la plus large.
@@ -251,7 +291,7 @@ function suivre(): void {
     const haut = Math.min(...obs.map((o) => o.top));
     x = W / 2 - bw / 2; y = haut - bh - 12 >= 8 ? haut - bh - 12 : 8;
   } else if (libre() && !fin) {
-    // En bas de votre colonne, sous « En jeu » : ni vos ressources ni le plateau ne sont couverts.
+    // Écran étroit : en bas à gauche.
     x = 16; y = H - bh - 16;
   } else {
     x = W / 2 - bw / 2; y = fin ? H / 2 - bh / 2 : 72;
@@ -334,7 +374,8 @@ async function tourIA(): Promise<void> {
       if (n !== partie || !e || e.resultat || joueurAttendu(e) !== 1) break;
       if (e.tour !== tour) { tour = e.tour; ctxIA.essais = 0; }
       let a: Action;
-      try { a = prochaineAction(e, 1, ctxIA); } catch { a = { type: 'passer', joueur: 1 }; }
+      const poses = pionsAdverses.tour === e.tour ? pionsAdverses.n : 0;
+      try { a = prochaineAction(etatPourIA(e, poses), 1, ctxIA); } catch { a = { type: 'passer', joueur: 1 }; }
       if (!jouerPilote(a) && !jouerPilote({ type: 'passer', joueur: 1 })) break;
     }
   } finally {
@@ -373,6 +414,16 @@ const pilote: Pilote = {
       bulle.hidden = true;
       return;
     }
+    for (const v of evenements) {
+      if (v.type !== 'carte_jouee' || v.joueur !== 1 || v.categorie !== 'Pion') continue;
+      pionsAdverses = pionsAdverses.tour === e.tour ? { tour: e.tour, n: pionsAdverses.n + 1 } : { tour: e.tour, n: 1 };
+    }
+    if (!fatigueVue && evenements.some((v) => v.type === 'degats' && v.raison === 'fatigue')) {
+      fatigueVue = true;
+      remarque = `<b>Son deck est vide.</b> Un joueur qui ne peut plus piocher subit la <b>fatigue</b> : au début de chacun de ses tours, tous ses pions et ses Empereurs perdent 1 PV, puis 2, puis 4… Le Culte s'épuise : achevez-le.`;
+      replie = false;
+      dessinerBulle();
+    }
     if (leurreAdverse && evenements.some((v) => v.type === 'elimination' && v.victime === leurreAdverse)) {
       remarque = `<b>C'était le leurre !</b> Le Faux-Empereur tombe sans rien changer… sauf que vous savez maintenant où est le vrai. Finissez-en.`;
       replie = false;
@@ -382,6 +433,8 @@ const pilote: Pilote = {
     if (joueurAttendu(e) === 1 && !e.resultat) void tourIA();
   },
   rendu: () => { derniere = ''; if (bulle.hidden && !fin) dessinerBulle(); },
+  // Pendant les étapes guidées, la carte du survol prolongé cachait la case ou la cible cerclée d'or (22/12/2026).
+  sansSurvolLong: () => !libre(),
   quitter: () => {
     partie++; fin = null; bulle.hidden = true;
     if (!sorties) boutonRelancer().hidden = false;
@@ -413,6 +466,7 @@ export function lancerTutoriel(s?: SortiesTutoriel): void {
   if (s) sorties = s;
   partie++;
   etape = 0; coupFait = false; fin = null; remarque = null; replie = false; leurreAdverse = null;
+  pionsAdverses = { tour: -1, n: 0 }; fatigueVue = false;
   if (relancer) relancer.hidden = true;
   demarrerPilote(GRAINE_TUTORIEL, OPTIONS_TUTORIEL, pilote, {
     num: 'I', mode: 'Tutoriel', statut: 'Préparation du plateau',
