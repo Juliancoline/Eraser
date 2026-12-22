@@ -51,6 +51,8 @@ const GAINS: { cle: keyof ReglesPaquets['gains']; nom: string; aide: string }[] 
   { cle: 'nulle', nom: 'Partie nulle', aide: 'écus' },
   { cle: 'premiere_victoire_du_jour', nom: 'Première victoire du jour, en plus', aide: 'écus' },
   { cle: 'parties_par_jour', nom: 'Parties récompensées par jour', aide: 'les suivantes ne rapportent rien' },
+  { cle: 'parties_par_adversaire_par_jour', nom: 'Parties récompensées par jour contre le même adversaire', aide: 'contre un second compte, le gain reste borné' },
+  { cle: 'jours_meme_appareil', nom: 'Comptes du même appareil', aide: 'jours : deux comptes ouverts sur le même navigateur ne gagnent rien l\'un contre l\'autre ; 0 : pas vérifié' },
   { cle: 'tours_minimum', nom: 'Tours minimum d\'une partie', aide: 'des deux joueurs ; en dessous, rien' },
 ];
 const trait = (chemin: string) => `<svg class="icone-trait" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="${chemin}"/></svg>`;

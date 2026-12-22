@@ -8,7 +8,7 @@
 // paquets ; gain : ligne du gain puis écus) se fait dans une transaction : un arrêt du serveur ou une erreur au milieu
 // n'écrit rien, au lieu de laisser des pièces débitées sans paquet ou un paquet ouvert sans ses cartes.
 
-import { randomInt } from 'node:crypto';
+import { createHash, randomInt } from 'node:crypto';
 
 import { DECKS } from '../moteur/types.ts';
 import type { Deck } from '../moteur/types.ts';
@@ -55,6 +55,10 @@ export interface FinDePartie {
 }
 
 const ACHAT_MAX = 10;
+/** L'identifiant d'un navigateur, tel que le cookie le garde : 32 chiffres hexadécimaux tirés au hasard par le serveur. */
+export const FORME_APPAREIL = /^[0-9a-f]{32}$/;
+/** Un navigateur déjà noté pour un compte n'est réécrit qu'une fois par heure. */
+const NOTE_APPAREIL_MS = 3_600_000;
 const alea = () => randomInt(0, 2 ** 32) / 2 ** 32;
 
 export class Boutique {
@@ -83,6 +87,37 @@ export class Boutique {
         await tx.requete('INSERT INTO paquets (compte_id, type, origine) VALUES ($1, $2, \'cadeau\')', [compteId, type]);
       }
     });
+  }
+
+  /** Dernière note de chaque navigateur pour chaque compte (en mémoire : seulement pour ne pas réécrire à chaque requête). */
+  private readonly notes = new Map<string, number>();
+
+  /**
+   * Le compte est ouvert sur ce navigateur (identifiant du cookie « eraser_appareil »). Seule son empreinte est gardée,
+   * le temps des règles (`jours_meme_appareil`) ; rien n'est noté si la règle est coupée.
+   */
+  async noterAppareil(compteId: number, appareil: string | null, maintenant = Date.now()): Promise<void> {
+    const jours = this.regles.gains.jours_meme_appareil;
+    if (!jours || !appareil || !FORME_APPAREIL.test(appareil)) return;
+    const empreinte = createHash('sha256').update(appareil).digest('hex');
+    const cle = `${compteId}:${empreinte}`;
+    if (maintenant - (this.notes.get(cle) ?? -Infinity) < NOTE_APPAREIL_MS) return;
+    this.notes.set(cle, maintenant);
+    if (this.notes.size > 50_000) this.notes.clear();
+    await this.sql.requete(
+      'INSERT INTO appareils (compte_id, empreinte) VALUES ($1, $2) ON CONFLICT (compte_id, empreinte) DO UPDATE SET vu_le = now()', [compteId, empreinte]);
+    await this.sql.requete('DELETE FROM appareils WHERE compte_id = $1 AND vu_le < now() - make_interval(days => $2)', [compteId, jours]);
+  }
+
+  /** Les deux comptes ont-ils été ouverts sur un même navigateur pendant les derniers jours des règles ? */
+  private async memeAppareil(a: number, b: number): Promise<boolean> {
+    const jours = this.regles.gains.jours_meme_appareil;
+    if (!jours) return false;
+    const r = await this.sql.requete(
+      `SELECT 1 FROM appareils x JOIN appareils y ON y.empreinte = x.empreinte
+       WHERE x.compte_id = $1 AND y.compte_id = $2 AND x.vu_le > now() - make_interval(days => $3) AND y.vu_le > now() - make_interval(days => $3) LIMIT 1`,
+      [a, b, jours]);
+    return r.length > 0;
   }
 
   async lire(compteId: number): Promise<BoutiqueVue> {
@@ -175,26 +210,33 @@ export class Boutique {
 
   /**
    * Une partie en ligne vient de se terminer : chaque joueur reçoit son gain (victoire, défaite ou nulle, première
-   * victoire du jour), dans la limite des parties récompensées par jour. Une partie en bac à sable, ou dont un siège
-   * n'a pas de compte, ne rapporte rien. Une partie n'est comptée qu'une fois par compte (même rejouée après une annulation).
+   * victoire du jour), dans la limite des parties récompensées par jour, et contre un même adversaire. Une partie en bac
+   * à sable, dont un siège n'a pas de compte, ou entre deux comptes ouverts sur le même navigateur (un joueur et son
+   * second compte), ne rapporte rien. Une partie n'est comptée qu'une fois par compte (même rejouée après une annulation).
    */
   async recompenser(fin: FinDePartie): Promise<void> {
     const [a, b] = fin.comptes;
     if (a === null || b === null || a === b) return;
     const jour = jourDeParis();
+    const memeAppareil = fin.bacASable ? false : await this.memeAppareil(a, b);
     for (const [siege, compteId] of [a, b].entries()) {
+      const adversaire = siege === 0 ? b : a;
       const issue: Issue = fin.vainqueur === null ? 'nulle' : fin.vainqueur === siege ? 'victoire' : 'defaite';
       let gain: { montant: number; detail: Gain['detail'] };
       if (fin.bacASable) gain = { montant: 0, detail: [{ raison: 'partie en bac à sable', montant: 0 }] };
       else {
-        const dujour = await this.sql.requete<{ issue: string }>('SELECT issue FROM gains WHERE compte_id = $1 AND jour = $2 AND montant > 0', [compteId, jour]);
-        gain = gainPartie(this.regles, issue, { partiesDuJour: dujour.length, victoiresDuJour: dujour.filter((g) => g.issue === 'victoire').length, tours: fin.tours });
+        const dujour = await this.sql.requete<{ issue: string; adversaire_id: number | null }>(
+          'SELECT issue, adversaire_id FROM gains WHERE compte_id = $1 AND jour = $2 AND montant > 0', [compteId, jour]);
+        gain = gainPartie(this.regles, issue, {
+          partiesDuJour: dujour.length, victoiresDuJour: dujour.filter((g) => g.issue === 'victoire').length, tours: fin.tours,
+          contreAdversaire: dujour.filter((g) => g.adversaire_id === adversaire).length, memeAppareil,
+        });
       }
       await this.sql.transaction(async (tx) => {
         const ecrit = await tx.requete(
-          `INSERT INTO gains (compte_id, partie, code, jour, issue, montant, detail) VALUES ($1, $2, $3, $4, $5, $6, $7)
+          `INSERT INTO gains (compte_id, partie, code, jour, issue, montant, detail, adversaire_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
            ON CONFLICT (compte_id, partie) DO NOTHING RETURNING id`,
-          [compteId, fin.cle, fin.code, jour, issue, gain.montant, JSON.stringify(gain.detail)]);
+          [compteId, fin.cle, fin.code, jour, issue, gain.montant, JSON.stringify(gain.detail), adversaire]);
         if (ecrit.length && gain.montant > 0) await tx.requete('UPDATE comptes SET ecus = ecus + $2 WHERE id = $1', [compteId, gain.montant]);
       });
     }

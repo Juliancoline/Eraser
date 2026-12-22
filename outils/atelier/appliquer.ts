@@ -287,11 +287,13 @@ async function ecrirePaquets(brut: unknown): Promise<void> {
   const reportees = lireReportees();
   const modifie = typeof d.modifie_le === 'string' ? d.modifie_le : '';
   if (modifie && reportees['paquets/regles'] === modifie) { console.log('Règles des paquets : déjà reportées, sautées.'); return; }
-  const regles = { monnaie: d.monnaie, paquets: d.paquets, versions: d.versions, protection: d.protection, gains: d.gains, cadeau_depart: d.cadeau_depart };
+  const chemin = `${racine}data/paquets.json`;
+  const ancien = JSON.parse(readFileSync(chemin, 'utf8')) as { _lisezmoi?: string; paquets: { id: string }[]; gains: Record<string, number> };
+  // Un réglage de gain apparu après l'enregistrement du document (22/12/2026 : contre les seconds comptes) garde la valeur du jeu.
+  const gains = d.gains && typeof d.gains === 'object' ? { ...ancien.gains, ...(d.gains as Record<string, number>) } : d.gains;
+  const regles = { monnaie: d.monnaie, paquets: d.paquets, versions: d.versions, protection: d.protection, gains, cadeau_depart: d.cadeau_depart };
   const erreurs = erreursPaquets(regles);
   if (erreurs.length) { console.log(`Règles des paquets refusées :\n  - ${erreurs.join('\n  - ')}`); process.exitCode = 1; return; }
-  const chemin = `${racine}data/paquets.json`;
-  const ancien = JSON.parse(readFileSync(chemin, 'utf8')) as { _lisezmoi?: string; paquets: { id: string }[] };
   const ids = new Set((regles.paquets as { id: string }[]).map((p) => p.id));
   const retires = ancien.paquets.filter((p) => !ids.has(p.id)).map((p) => p.id);
   if (retires.length) console.log(`Attention : paquets retirés (${retires.join(', ')}) ; ceux que des joueurs ont déjà, pas encore ouverts, ne s'ouvriront plus.`);

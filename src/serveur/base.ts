@@ -225,6 +225,19 @@ export const MIGRATIONS: readonly string[] = [
      CHECK (demandeur_id <> receveur_id)
    );
    CREATE INDEX amis_receveur ON amis(receveur_id);`,
+  // Version 10 (22/12/2026) : contre les gains entre deux comptes d'un même joueur (demande de Julian). L'adversaire de
+  // chaque gain (pour borner les parties récompensées contre un même adversaire), et les navigateurs où chaque compte a
+  // été ouvert (empreinte d'un identifiant tiré au hasard, gardé dans un cookie ; rien d'autre sur l'appareil), oubliés
+  // passé le délai des règles.
+  `ALTER TABLE gains ADD COLUMN adversaire_id INTEGER REFERENCES comptes(id) ON DELETE SET NULL;
+   CREATE INDEX gains_adversaire ON gains(compte_id, jour, adversaire_id);
+   CREATE TABLE appareils (
+     compte_id INTEGER NOT NULL REFERENCES comptes(id) ON DELETE CASCADE,
+     empreinte TEXT NOT NULL,
+     vu_le TIMESTAMPTZ NOT NULL DEFAULT now(),
+     PRIMARY KEY (compte_id, empreinte)
+   );
+   CREATE INDEX appareils_empreinte ON appareils(empreinte);`,
 ];
 
 /** Texte SQL sûr d'un id de data/ (lettres, chiffres, tirets, soulignés). */

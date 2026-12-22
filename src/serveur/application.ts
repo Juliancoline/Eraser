@@ -89,12 +89,14 @@
 //
 //   GET  /api/sante                                         → { ok: true } (vérification de Railway)
 
+import { randomBytes } from 'node:crypto';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import { pipeline } from 'node:stream';
 
 import type { Action } from '../moteur/types.ts';
+import { FORME_APPAREIL } from './boutique.ts';
 import type { Boutique } from './boutique.ts';
 import type { Collections } from './collection.ts';
 import { TAILLE_SAUVEGARDE_MAX } from './decks.ts';
@@ -124,6 +126,11 @@ export interface ContexteApplication {
 }
 
 const COOKIE = 'eraser_session';
+/**
+ * Identifiant du navigateur (22/12/2026, contre les gains entre deux comptes d'un même joueur) : tiré au hasard à la
+ * première requête de l'API, gardé un an. La Boutique note sur quels navigateurs chaque compte est ouvert.
+ */
+const COOKIE_APPAREIL = 'eraser_appareil';
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -132,6 +139,9 @@ const TYPES: Record<string, string> = {
 };
 
 function repondre(res: ServerResponse, statut: number, corps: unknown, entetes: Record<string, string | string[]> = {}): void {
+  // Un cookie déjà posé (celui du navigateur) s'ajoute à celui de la réponse (la session) au lieu d'être remplacé.
+  const deja = res.getHeader('Set-Cookie');
+  if (deja !== undefined && entetes['Set-Cookie']) entetes = { ...entetes, 'Set-Cookie': [...[deja].flat().map(String), ...[entetes['Set-Cookie']].flat()] };
   res.writeHead(statut, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...entetes });
   res.end(JSON.stringify(corps));
 }
@@ -197,7 +207,13 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
     if (!c) throw new ErreurAcces(401, 'Connectez-vous d\'abord.');
     // Présence pour les amis : le compte vient de parler au serveur.
     amis.vu(c.id);
+    await boutique.noterAppareil(c.id, cookie(req, COOKIE_APPAREIL));
     return c;
+  }
+  /** Donne un identifiant au navigateur qui n'en a pas (ajouté aux en-têtes de la réponse, même avec un autre cookie). */
+  function poserAppareil(req: IncomingMessage, res: ServerResponse): void {
+    if (FORME_APPAREIL.test(cookie(req, COOKIE_APPAREIL) ?? '')) return;
+    res.appendHeader('Set-Cookie', `${COOKIE_APPAREIL}=${randomBytes(16).toString('hex')}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${365 * 86_400}${ctx.cookieSecurise ? '; Secure' : ''}`);
   }
 
   /** Le deck qu'un joueur apporte : un de ses decks ou un deck de départ, sinon son deck de départ ; refusé s'il lui manque des cartes. */
@@ -472,6 +488,7 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
         return servirPage(req, res, url.pathname);
       }
       if (morceaux[1] === 'sante' && req.method === 'GET') return repondre(res, 200, { ok: true });
+      poserAppareil(req, res);
       if (morceaux[1] === 'compte' && morceaux.length <= 3) return await routeCompte(req, res, morceaux[2]);
       if (morceaux[1] === 'collection' && morceaux.length <= 3) return await routeCollection(req, res, morceaux[2]);
       if (morceaux[1] === 'boutique' && morceaux.length <= 3) return await routeBoutique(req, res, morceaux[2], url);

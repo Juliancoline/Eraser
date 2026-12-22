@@ -162,6 +162,17 @@ describe('Gains', () => {
     expect(gainPartie(REGLES_PAQUETS, 'victoire', { partiesDuJour: 0, victoiresDuJour: 0, tours: g.tours_minimum - 1 }).montant).toBe(0);
     expect(gainPartie(REGLES_PAQUETS, 'victoire', { partiesDuJour: g.parties_par_jour, victoiresDuJour: 0, tours: 99 }).montant).toBe(0);
   });
+  it('rien entre deux comptes du même appareil, ni au-delà de la limite contre un même adversaire', () => {
+    const o = { partiesDuJour: 0, victoiresDuJour: 0, tours: 99 };
+    const meme = gainPartie(REGLES_PAQUETS, 'victoire', { ...o, memeAppareil: true });
+    expect(meme.montant).toBe(0);
+    expect(meme.detail[0]!.raison).toMatch(/même appareil/);
+    expect(gainPartie({ ...REGLES_PAQUETS, gains: { ...g, jours_meme_appareil: 0 } }, 'victoire', { ...o, memeAppareil: true }).montant).toBeGreaterThan(0);
+    expect(gainPartie(REGLES_PAQUETS, 'defaite', { ...o, contreAdversaire: g.parties_par_adversaire_par_jour - 1 }).montant).toBe(g.defaite);
+    const borne = gainPartie(REGLES_PAQUETS, 'victoire', { ...o, contreAdversaire: g.parties_par_adversaire_par_jour });
+    expect(borne.montant).toBe(0);
+    expect(borne.detail[0]!.raison).toMatch(/même adversaire/);
+  });
   it('le jour se compte à l\'heure de Paris', () => {
     expect(jourDeParis(new Date('2026-12-13T23:30:00Z'))).toBe('2026-12-14');
     expect(jourDeParis(new Date('2026-12-13T22:30:00Z'))).toBe('2026-12-13');

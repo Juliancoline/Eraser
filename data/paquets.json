@@ -1,5 +1,5 @@
 {
-  "_lisezmoi": "Paquets et économie (étape 6 du passage au jeu de cartes à collectionner, 13/12/2026). Propositions de Claude, à définir par Julian dans l'atelier (onglet « Paquets ») ; Claude reporte ses choix ici avec outils/atelier/appliquer.ts --paquets. Lu par src/moteur/paquets.ts (tirage, validation) et par le serveur (src/serveur/boutique.ts : écus, achats, ouvertures, gains). Taux en pourcentages : ceux de chaque carte d'un paquet font 100 ; ceux de la dernière carte (garantie) aussi. Versions : chance qu'une carte tirée sorte dans cette version. Protection : « aucune », « epiques » ou « toutes » (une carte dont on a déjà tous les exemplaires jouables ne sort pas tant qu'il en reste d'autres de sa rareté à obtenir dans ce paquet). Gains en écus ; tours_minimum compte les tours des deux joueurs.",
+  "_lisezmoi": "Paquets et économie (étape 6 du passage au jeu de cartes à collectionner, 13/12/2026). Propositions de Claude, à définir par Julian dans l'atelier (onglet « Paquets ») ; Claude reporte ses choix ici avec outils/atelier/appliquer.ts --paquets. Lu par src/moteur/paquets.ts (tirage, validation) et par le serveur (src/serveur/boutique.ts : écus, achats, ouvertures, gains). Taux en pourcentages : ceux de chaque carte d'un paquet font 100 ; ceux de la dernière carte (garantie) aussi. Versions : chance qu'une carte tirée sorte dans cette version. Protection : « aucune », « epiques » ou « toutes » (une carte dont on a déjà tous les exemplaires jouables ne sort pas tant qu'il en reste d'autres de sa rareté à obtenir dans ce paquet). Gains en écus ; tours_minimum compte les tours des deux joueurs ; parties_par_adversaire_par_jour : parties récompensées par jour contre un même adversaire ; jours_meme_appareil : deux comptes ouverts sur le même navigateur pendant ces derniers jours ne gagnent rien l'un contre l'autre (0 : jamais vérifié).",
   "monnaie": {
     "pluriel": "pièces d'or",
     "singulier": "pièce d'or"
@@ -80,6 +80,8 @@
     "defaite": 15,
     "nulle": 25,
     "parties_par_jour": 100,
+    "parties_par_adversaire_par_jour": 3,
+    "jours_meme_appareil": 30,
     "premiere_victoire_du_jour": 100,
     "tours_minimum": 3,
     "victoire": 50

@@ -48,6 +48,13 @@ export interface ReglesPaquets {
     premiere_victoire_du_jour: number;
     /** Parties récompensées par jour et par compte ; les suivantes ne rapportent rien. */
     parties_par_jour: number;
+    /**
+     * Parties récompensées par jour contre un même adversaire (demande de Julian du 22/12/2026 : « Empêche de gagner des
+     * pièces d'or contre son propre second compte ») : contre un second compte joué sur un autre appareil, le gain reste borné.
+     */
+    parties_par_adversaire_par_jour: number;
+    /** Deux comptes ouverts sur le même navigateur pendant ces derniers jours ne gagnent rien l'un contre l'autre (0 : jamais vérifié). */
+    jours_meme_appareil: number;
     /** Tours joués (des deux joueurs) avant qu'une partie rapporte quelque chose. */
     tours_minimum: number;
   };
@@ -93,7 +100,7 @@ export function erreursPaquets(brut: unknown): string[] {
   else if (v.foil + v.full_art + v.full_art_foil > 100) e.push('Les chances des versions dépassent 100 % en tout.');
   if (!['aucune', 'epiques', 'toutes'].includes(r.protection)) e.push('Protection contre les doublons : « aucune », « epiques » ou « toutes ».');
   const g = r.gains;
-  for (const k of ['victoire', 'defaite', 'nulle', 'premiere_victoire_du_jour', 'parties_par_jour', 'tours_minimum'] as const) {
+  for (const k of ['victoire', 'defaite', 'nulle', 'premiere_victoire_du_jour', 'parties_par_jour', 'parties_par_adversaire_par_jour', 'jours_meme_appareil', 'tours_minimum'] as const) {
     if (!g || !nombre(g[k]) || !Number.isInteger(g[k])) e.push(`Gains : « ${k} » doit être un nombre entier positif.`);
   }
   if (!Array.isArray(r.cadeau_depart)) e.push('Le cadeau de départ doit être une liste.');
@@ -205,11 +212,21 @@ export const paquetsDuCadeau = (regles: ReglesPaquets = REGLES_PAQUETS): string[
  * Gain d'une partie en ligne pour un joueur : son issue, la première victoire du jour, et la limite de parties
  * récompensées par jour (partiesDuJour : celles déjà récompensées aujourd'hui).
  */
-export function gainPartie(regles: ReglesPaquets, issue: Issue, o: { partiesDuJour: number; victoiresDuJour: number; tours: number }):
-  { montant: number; detail: { raison: string; montant: number }[] } {
+export function gainPartie(regles: ReglesPaquets, issue: Issue, o: {
+  partiesDuJour: number; victoiresDuJour: number; tours: number;
+  /** Parties déjà récompensées aujourd'hui contre cet adversaire. */
+  contreAdversaire?: number;
+  /** Les deux comptes ont été ouverts sur le même navigateur ces derniers jours. */
+  memeAppareil?: boolean;
+}): { montant: number; detail: { raison: string; montant: number }[] } {
   const g = regles.gains;
   if (o.tours < g.tours_minimum) return { montant: 0, detail: [{ raison: `partie trop courte (moins de ${g.tours_minimum} tours)`, montant: 0 }] };
+  if (o.memeAppareil && g.jours_meme_appareil > 0) return { montant: 0, detail: [{ raison: 'les deux comptes ont été ouverts sur le même appareil', montant: 0 }] };
   if (o.partiesDuJour >= g.parties_par_jour) return { montant: 0, detail: [{ raison: `limite de ${g.parties_par_jour} parties récompensées par jour atteinte`, montant: 0 }] };
+  if ((o.contreAdversaire ?? 0) >= g.parties_par_adversaire_par_jour) {
+    const n = g.parties_par_adversaire_par_jour;
+    return { montant: 0, detail: [{ raison: `limite de ${n} partie${n > 1 ? 's' : ''} récompensée${n > 1 ? 's' : ''} par jour contre le même adversaire atteinte`, montant: 0 }] };
+  }
   const detail = [{ raison: issue === 'victoire' ? 'victoire' : issue === 'defaite' ? 'défaite' : 'partie nulle', montant: g[issue] }];
   if (issue === 'victoire' && o.victoiresDuJour === 0 && g.premiere_victoire_du_jour > 0) detail.push({ raison: 'première victoire du jour', montant: g.premiere_victoire_du_jour });
   return { montant: detail.reduce((s, d) => s + d.montant, 0), detail };

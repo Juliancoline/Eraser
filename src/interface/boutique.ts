@@ -175,7 +175,8 @@ export function sceneBoutique(): string {
   return `<div class="zb"><div class="zb-g">${retourScene()}<h1 class="zb-titre">Boutique</h1>${gauche}</div>
 <div class="zb-d"><div class="zb-solde">${pieceEcu()}<b>${b.ecus}</b><small>${echapper(b.ecus > 1 ? b.monnaie.pluriel : b.monnaie.singulier)}</small></div><nav class="zb-liste">${liste}</nav>
 <p class="zb-msg${message ? ` ${message.genre}` : ''}" role="status" aria-live="polite">${message ? echapper(message.texte) : ''}</p>
-<p class="zb-gains">Victoire <b>${g.victoire}</b> · défaite <b>${g.defaite}</b> · nulle <b>${g.nulle}</b>${g.premiere_victoire_du_jour ? ` · première victoire du jour <b>+${g.premiere_victoire_du_jour}</b>` : ''}</p></div></div>${ouverture ? ecranOuverture(ouverture, b) : ''}${choixHtml(b)}`;
+<p class="zb-gains">Victoire <b>${g.victoire}</b> · défaite <b>${g.defaite}</b> · nulle <b>${g.nulle}</b>${g.premiere_victoire_du_jour ? ` · première victoire du jour <b>+${g.premiere_victoire_du_jour}</b>` : ''}</p>
+<p class="zb-gains">Contre le même adversaire, ${g.parties_par_adversaire_par_jour} partie${g.parties_par_adversaire_par_jour > 1 ? 's' : ''} récompensée${g.parties_par_adversaire_par_jour > 1 ? 's' : ''} par jour${g.jours_meme_appareil > 0 ? ' ; rien entre deux comptes ouverts sur le même appareil' : ''}.</p></div></div>${ouverture ? ecranOuverture(ouverture, b) : ''}${choixHtml(b)}`;
 }
 
 function choixHtml(b: BoutiqueVue | null): string {

@@ -79,9 +79,9 @@ function navigateur(ip = '10.0.0.1') {
         headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': ip, ...(session ? { Cookie: `eraser_session=${session}` } : {}) },
         body: corps === undefined ? undefined : JSON.stringify(corps),
       });
-      const cuit = r.headers.get('set-cookie');
-      if (cuit) session = /eraser_session=([^;]*)/.exec(cuit)![1]!;
-      return { statut: r.status, corps: await r.json() as Record<string, any>, cookie: cuit };
+      const cuit = /eraser_session=([^;]*)/.exec(r.headers.get('set-cookie') ?? '');
+      if (cuit) session = cuit[1]!;
+      return { statut: r.status, corps: await r.json() as Record<string, any>, cookie: r.headers.getSetCookie().find((c) => c.startsWith('eraser_session=')) ?? null };
     },
   };
 }
@@ -631,7 +631,9 @@ describe('Boutique : écus, paquets, gains (étape 6)', () => {
     const b = await compteConfirme('perdant', DECKS_DEPART[1]!.id);
     const ia = await idDe(a.pseudo);
     const ib = await idDe(b.pseudo);
-    const g = REGLES_PAQUETS.gains;
+    // Sans limite contre le même adversaire : ce test-ci compte la limite du jour (l'autre est essayée plus bas).
+    const g = { ...REGLES_PAQUETS.gains, parties_par_adversaire_par_jour: 10_000 };
+    const boutique = new Boutique(sql, collections, { ...REGLES_PAQUETS, gains: g });
     const fin = (n: number, o: Partial<FinDePartie> = {}): FinDePartie =>
       ({ cle: `P${n}:x`, code: `P${n}`, comptes: [ia, ib], vainqueur: 0, tours: g.tours_minimum, bacASable: false, trouvee: false, ...o });
     await boutique.recompenser(fin(1));
@@ -653,6 +655,59 @@ describe('Boutique : écus, paquets, gains (étape 6)', () => {
     expect(derniere.montant).toBe(0);
     expect(derniere.detail[0].raison).toMatch(/limite/);
     expect((await a.n.appel('/api/boutique')).corps.jour).toEqual({ parties: g.parties_par_jour, victoire: true });
+  });
+
+  it('contre le même adversaire, les parties récompensées du jour sont limitées ; un autre adversaire rapporte encore', async () => {
+    const a = await compteConfirme('rival', DECKS_DEPART[0]!.id);
+    const b = await compteConfirme('rivale', DECKS_DEPART[1]!.id);
+    const c = await compteConfirme('tiers', DECKS_DEPART[2]!.id);
+    const [ia, ib, ic] = [await idDe(a.pseudo), await idDe(b.pseudo), await idDe(c.pseudo)];
+    const n = REGLES_PAQUETS.gains.parties_par_adversaire_par_jour;
+    const fin = (code: string, comptes: [number, number]): FinDePartie =>
+      ({ cle: `${code}:x`, code, comptes, vainqueur: 1, tours: REGLES_PAQUETS.gains.tours_minimum, bacASable: false, trouvee: true });
+    for (let i = 0; i <= n; i++) await boutique.recompenser(fin(`RIV${i}`, [ia, ib]));
+    const gainB = async (code: string) => (await b.n.appel(`/api/boutique/gain?partie=${code}`)).corps.gain;
+    expect((await gainB(`RIV${n - 1}`)).montant).toBeGreaterThan(0);
+    const borne = await gainB(`RIV${n}`);
+    expect(borne.montant).toBe(0);
+    expect(borne.detail[0].raison).toMatch(/même adversaire/);
+    await boutique.recompenser(fin('RIVT', [ic, ib]));
+    expect((await gainB('RIVT')).montant).toBeGreaterThan(0);
+  });
+
+  it('deux comptes ouverts sur le même navigateur ne gagnent rien l\'un contre l\'autre', async () => {
+    // Le serveur donne un identifiant au navigateur, et le note pour le compte qui s'y connecte.
+    const premier = await fetch(`${adresse}/api/compte`);
+    const pose = premier.headers.getSetCookie().find((c) => c.startsWith('eraser_appareil='))!;
+    expect(pose).toMatch(/^eraser_appareil=[0-9a-f]{32}; Path=\/; HttpOnly; SameSite=Lax; Max-Age=\d+/);
+    const appareil = pose.split(';')[0]!.split('=')[1]!;
+    const a = await compteConfirme('jumeau', DECKS_DEPART[0]!.id);
+    const b = await compteConfirme('jumelle', DECKS_DEPART[1]!.id);
+    const c = await compteConfirme('voisin', DECKS_DEPART[2]!.id);
+    const [ia, ib, ic] = [await idDe(a.pseudo), await idDe(b.pseudo), await idDe(c.pseudo)];
+    for (const n of [a.n, b.n]) {
+      const r = await fetch(`${adresse}/api/boutique`, { headers: { Cookie: `eraser_session=${n.session}; eraser_appareil=${appareil}` } });
+      expect(r.status).toBe(200);
+      // Un navigateur qui a déjà son identifiant n'en reçoit pas d'autre.
+      expect(r.headers.getSetCookie().some((x) => x.startsWith('eraser_appareil='))).toBe(false);
+    }
+    expect((await sql.requete('SELECT compte_id FROM appareils WHERE compte_id = ANY($1)', [[ia, ib]])).length).toBe(2);
+    const fin = (code: string, comptes: [number, number]): FinDePartie =>
+      ({ cle: `${code}:x`, code, comptes, vainqueur: 0, tours: REGLES_PAQUETS.gains.tours_minimum, bacASable: false, trouvee: true });
+    await boutique.recompenser(fin('JUM1', [ia, ib]));
+    const g = (await a.n.appel('/api/boutique/gain?partie=JUM1')).corps.gain;
+    expect(g.montant).toBe(0);
+    expect(g.detail[0].raison).toMatch(/même appareil/);
+    expect((await b.n.appel('/api/boutique/gain?partie=JUM1')).corps.gain.montant).toBe(0);
+    // Contre un compte ouvert ailleurs, le gain est normal.
+    await boutique.recompenser(fin('JUM2', [ia, ic]));
+    expect((await a.n.appel('/api/boutique/gain?partie=JUM2')).corps.gain.montant).toBeGreaterThan(0);
+    // La connexion (qui pose aussi le cookie de session) garde l'identifiant du navigateur.
+    const r = await fetch(`${adresse}/api/compte/connexion`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '10.9.9.9' }, body: JSON.stringify({ identifiant: c.pseudo, motDePasse: 'motdepasse1' }) });
+    const noms = r.headers.getSetCookie().map((x) => x.split('=')[0]);
+    expect(noms).toContain('eraser_appareil');
+    expect(r.status).toBe(200);
+    expect(noms).toContain('eraser_session');
   });
 
   /** La base, dont les transactions échouent à la n-ième requête qui commence par `debut` (pour simuler un arrêt au milieu). */
