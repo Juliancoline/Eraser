@@ -22,7 +22,7 @@ import { REGLES_EN_LIGNE } from '../moteur/en-ligne.ts';
 import { clicBoutique, entrerBoutique, sceneBoutique } from './boutique.ts';
 import { apresRenduMesDecks, clicMesDecks, ecranMesDecks, ouvrirMesDecks, quitterMesDecks, saisieMesDecks, soumissionMesDecks } from './mes-decks.ts';
 import type { EcranCompte } from './compte.ts';
-import { reglages, regler, VITESSES } from './options.ts';
+import { reglages, regler, VITESSES, VOLUMES } from './options.ts';
 import { basculerPleinEcran, enPleinEcran } from './plein-ecran.ts';
 import { clicTrouver, entrerTrouver, ouvrirProfil, quitterTrouver, tableTrouver } from './mise-en-relation.ts';
 import { clicOrdinateur, tableOrdinateur } from './ordinateur.ts';
@@ -532,7 +532,7 @@ export function rendrePanneauOptions(): string {
   return `<div class="plaque ecran-panneau options-panneau">
     <section aria-labelledby="options-son">
       <h2 class="sur-titre options-section" id="options-son">Son</h2>
-      ${ligneOption('Musique <em class="meta">à venir</em>', '<span class="options-curseur" aria-hidden="true"><i></i></span>', 'inactive')}
+      ${ligneOption('Musique', `<span class="options-puces" role="group" aria-label="Volume de la musique">${VOLUMES.map((v) => `<button type="button" class="puce" data-action="option-musique" data-valeur="${v.valeur}" aria-pressed="${v.valeur === r.musique}">${echapper(v.libelle)}</button>`).join('')}</span>`)}
       ${ligneOption('Effets sonores', bascule(r.son, 'Effets sonores', 'option', ' data-cle="son"'))}
     </section>
     <section aria-labelledby="options-jeu">
@@ -574,6 +574,13 @@ function clicOptions(el: HTMLElement): boolean {
       if (!vitesse) return true;
       regler('vitesseAnimations', vitesse.valeur);
       for (const b of document.querySelectorAll<HTMLElement>('[data-action="option-vitesse"]')) b.setAttribute('aria-pressed', String(b.dataset.valeur === d.valeur));
+      return true;
+    }
+    case 'option-musique': {
+      const volume = VOLUMES.find((v) => String(v.valeur) === d.valeur);
+      if (!volume) return true;
+      regler('musique', volume.valeur);
+      for (const b of document.querySelectorAll<HTMLElement>('[data-action="option-musique"]')) b.setAttribute('aria-pressed', String(b.dataset.valeur === d.valeur));
       return true;
     }
     case 'plein-ecran':
@@ -650,7 +657,7 @@ export function clicEcran(cible: HTMLElement, rerendre: () => void): boolean {
       }
       return true;
     }
-    case 'option': case 'option-vitesse': case 'plein-ecran': return clicOptions(el);
+    case 'option': case 'option-vitesse': case 'option-musique': case 'plein-ecran': return clicOptions(el);
     case 'livret-chapitre': case 'livret-page': return clicLivret(el);
     case 'compte-deconnexion': case 'compte-renvoi': case 'compte-depart-viser': case 'compte-depart-recevoir': case 'compte-recharger': return clicCompte(el);
     default: return false;

@@ -55,3 +55,9 @@
 }
 .tuto-relancer::before { content: '◆'; color: var(--da-or); margin-right: .5rem; font-size: .7em; vertical-align: .15em; }
 .tuto-relancer:hover { background: #221F1B; }
+
+/* Un panneau de la partie est ouvert (Options, Règles…) : la bulle s'efface sans gêner les clics. */
+.tuto-bulle.sous-panneau {
+  opacity: 0;
+  pointer-events: none;
+}

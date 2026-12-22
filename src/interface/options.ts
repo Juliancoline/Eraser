@@ -4,6 +4,8 @@
 export interface Reglages {
   /** Bruitages synthétisés (mort d'un pion). */
   son: boolean;
+  /** Volume de la musique (musique.ts) : 0 la coupe, 1 au plus fort. */
+  musique: number;
   /** Demander confirmation avant de finir le tour s'il reste des actions possibles. */
   confirmerFinTour: boolean;
   /** Au survol d'un pion : cases où il peut aller, cases à sa portée, prévision des dégâts. */
@@ -19,7 +21,7 @@ export interface Reglages {
 }
 
 const CLE = 'eraser:reglages';
-const DEFAUT: Reglages = { son: true, confirmerFinTour: false, aidesSurvol: true, vitesseAnimations: 1, plateauAgrandi: false, plateau3d: true, effets3d: true };
+const DEFAUT: Reglages = { son: true, musique: 0.5, confirmerFinTour: false, aidesSurvol: true, vitesseAnimations: 1, plateauAgrandi: false, plateau3d: true, effets3d: true };
 
 function lire(): Reglages {
   try {
@@ -52,6 +54,11 @@ export function marquerAnimations(): void {
 /** Les animations des écrans hors du plateau peuvent jouer : ni l'option « Animations » ni le système ne les coupent. */
 export const animationsPermises = (): boolean => actuels.vitesseAnimations > 0
   && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+/** Volumes de la musique proposés dans l'écran des options. */
+export const VOLUMES: { valeur: number; libelle: string }[] = [
+  { valeur: 0, libelle: 'Coupée' }, { valeur: 0.25, libelle: 'Douce' }, { valeur: 0.5, libelle: 'Normale' }, { valeur: 0.85, libelle: 'Forte' },
+];
 
 /** Vitesses proposées dans l'écran des options. */
 export const VITESSES: { valeur: number; libelle: string }[] = [

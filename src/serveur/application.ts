@@ -127,7 +127,7 @@ const COOKIE = 'eraser_session';
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.json': 'application/json; charset=utf-8',
-  '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf',
+  '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.mp3': 'audio/mpeg',
 };
 
 function repondre(res: ServerResponse, statut: number, corps: unknown, entetes: Record<string, string | string[]> = {}): void {
@@ -270,13 +270,31 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
     }
     let fichier = normalize(join(ctx.dossierPage, decodeURIComponent(chemin)));
     if (!fichier.startsWith(ctx.dossierPage) || !existsSync(fichier) || statSync(fichier).isDirectory()) fichier = join(ctx.dossierPage, 'index.html');
-    res.writeHead(200, {
+    const taille = statSync(fichier).size;
+    const entetes: Record<string, string | number> = {
       'Content-Type': TYPES[extname(fichier)] ?? 'application/octet-stream',
       'Cache-Control': fichier.endsWith('index.html') ? 'no-cache' : 'public, max-age=3600',
       // Les liens des e-mails portent un jeton : il ne doit pas partir vers un autre site.
       'Referrer-Policy': 'same-origin',
       'X-Content-Type-Options': 'nosniff',
-    });
+      'Accept-Ranges': 'bytes',
+    };
+    // Morceaux d'un fichier (« Range ») : la musique (musique.ts) se lit en flux et reprend au début de sa boucle.
+    const plage = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range ?? ''));
+    if (plage && (plage[1] || plage[2])) {
+      const debut = plage[1] ? Number(plage[1]) : Math.max(0, taille - Number(plage[2]));
+      const fin = plage[1] && plage[2] ? Math.min(Number(plage[2]), taille - 1) : taille - 1;
+      if (debut >= taille || debut > fin) {
+        res.writeHead(416, { 'Content-Range': `bytes */${taille}` });
+        res.end();
+        return;
+      }
+      res.writeHead(206, { ...entetes, 'Content-Range': `bytes ${debut}-${fin}/${taille}`, 'Content-Length': fin - debut + 1 });
+      if (req.method === 'HEAD') { res.end(); return; }
+      createReadStream(fichier, { start: debut, end: fin }).pipe(res);
+      return;
+    }
+    res.writeHead(200, { ...entetes, 'Content-Length': taille });
     if (req.method === 'HEAD') { res.end(); return; }
     createReadStream(fichier).pipe(res);
   }

@@ -209,6 +209,10 @@ let derniere = '';
 function suivre(): void {
   requestAnimationFrame(suivre);
   if (bulle.hidden) { cercle.hidden = true; voile.hidden = true; return; }
+  // Un panneau de la partie (Options, Règles, cimetière…) ouvert par-dessus : la bulle s'efface le temps qu'il reste.
+  const panneau = document.querySelector('#app .panneau-partie') !== null;
+  bulle.classList.toggle('sous-panneau', panneau);
+  if (panneau) { cercle.hidden = true; voile.hidden = true; return; }
   const c = cibleCourante();
   const r = c?.el.getBoundingClientRect();
   const W = innerWidth, H = innerHeight;

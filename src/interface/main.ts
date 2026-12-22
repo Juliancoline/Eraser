@@ -52,6 +52,7 @@ import { brancherMiseEnRelation, ouvrirProfil } from './mise-en-relation.ts';
 import { brancherOrdinateur } from './ordinateur.ts';
 import { REGLES_EN_LIGNE } from '../moteur/en-ligne.ts';
 import { NOMS_NIVEAUX } from '../ia/niveaux.ts';
+import { jouerMusique } from './musique.ts';
 import { lancerArrivee, lancerRetour, sousDeck } from './arrivee.ts';
 import type { DonneesArrivee, FinTutoriel, JoueurArrivee, JoueurFin } from './arrivee.ts';
 import { installerSceneMenu } from './scene-menu.ts';
@@ -1357,6 +1358,8 @@ function poserEcran(html: string): void {
 }
 
 function rendre(): void {
+  // Musique (musique.ts) : celle du combat sur le plateau, celle du menu partout ailleurs (salon compris).
+  jouerMusique(session && message && !(salonOuvert && !session.local && message.vue.nombreActions === 0 && !message.vue.resultat) ? 'combat' : 'menu');
   if (!session) {
     avecDefilement(app, () => poserEcran(rendreEcran(contexteEcrans())));
     apresRenduEcran(app);
