@@ -506,7 +506,7 @@ export class Parties {
 
   abonner(code: string, abonne: Abonne): () => void {
     const p = this.partie(code);
-    abonne.envoyer({ ...this.message(p, abonne.joueur, evenementsPour(p.evenements, abonne.joueur)), initial: true, noms: p.noms, chat: p.chat });
+    abonne.envoyer({ ...this.message(p, abonne.joueur, evenementsPour(p.evenements, abonne.joueur, p.etat)), initial: true, noms: p.noms, chat: p.chat });
     p.abonnes.add(abonne);
     p.vu = Date.now();
     // Seul un joueur qui se branche ou se débranche change ce que voient les autres (« connecté ») : un spectateur
@@ -678,7 +678,7 @@ export class Parties {
     p.evenements = evenements.slice(-EVENEMENTS_GARDES);
     p.noms = noms;
     this.sauver(p);
-    for (const a of p.abonnes) a.envoyer({ ...this.message(p, a.joueur, evenementsPour(p.evenements, a.joueur)), initial: true, noms: p.noms });
+    for (const a of p.abonnes) a.envoyer({ ...this.message(p, a.joueur, evenementsPour(p.evenements, a.joueur, p.etat)), initial: true, noms: p.noms });
   }
 
   /**
@@ -872,7 +872,7 @@ export class Parties {
   }
 
   private diffuser(p: Partie, evenements: Evenement[]): void {
-    for (const a of p.abonnes) a.envoyer(this.message(p, a.joueur, evenementsPour(evenements, a.joueur)));
+    for (const a of p.abonnes) a.envoyer(this.message(p, a.joueur, evenementsPour(evenements, a.joueur, p.etat)));
   }
 
   private sauver(p: Partie): void {

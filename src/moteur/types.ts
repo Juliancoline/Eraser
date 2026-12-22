@@ -768,10 +768,11 @@ export type Evenement =
   | { type: 'quete_avancee'; joueur: IdJoueur; quete: string; modele: string }
   | { type: 'quete_terminee'; joueur: IdJoueur; quete: string; cartes: Carte[] }
   | { type: 'effet_non_implemente'; joueur: IdJoueur; source: string; modele: string; brique?: string }
-  | { type: 'sans_effet_utile'; joueur: IdJoueur; modele: string }
+  | { type: 'sans_effet_utile'; joueur: IdJoueur; modele: string; source?: string }
   | { type: 'capacite'; joueur: IdJoueur; modele: string; source: string | null; declencheur: string }
-  | { type: 'sans_cible'; joueur: IdJoueur; modele: string }
-  | { type: 'choix'; joueur: IdJoueur; modele: string; option: OptionDecision | null; secret?: boolean }
+  | { type: 'sans_cible'; joueur: IdJoueur; modele: string; source?: string }
+  /** source : le pion ou le bâtiment dont l'effet pose la question (filtré par le Ciel cendré, voir vue.ts). */
+  | { type: 'choix'; joueur: IdJoueur; modele: string; option: OptionDecision | null; secret?: boolean; source?: string }
   | { type: 'soin'; cible: string; montant: number }
   | { type: 'perte_pv'; cible: string; montant: number; raison: 'effet' | 'infection' }
   | { type: 'pioche_effet'; joueur: IdJoueur; deck: Deck | null; carte: Carte }
@@ -794,7 +795,7 @@ export type Evenement =
   | { type: 'mot_cle'; cible: string; mot: MotCle; retire?: boolean }
   | { type: 'types'; cible: string; types: string[] }
   | { type: 'de'; joueur: IdJoueur; faces: number; resultat: number }
-  | { type: 'modificateur'; joueur: IdJoueur; modele: string; cible: CibleModificateur; genre: string }
+  | { type: 'modificateur'; joueur: IdJoueur; modele: string; cible: CibleModificateur; genre: string; source?: string }
   | { type: 'main_regardee'; joueur: IdJoueur; cible: IdJoueur }
   | { type: 'echange_cartes'; joueur: IdJoueur; donnee: Carte; recue: Carte }
   | { type: 'deck_reordonne'; joueur: IdJoueur; deck: Deck | null; nombre: number }

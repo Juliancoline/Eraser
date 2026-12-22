@@ -135,7 +135,7 @@ function invoquerCartes(x: Exec, b: Brique, ids: string[]): Ref[] | null {
   });
   recalculer(e);
   for (const p of pions) declencher(e, p, 'arrivee', ev);
-  if (poses.length < modeles.length) ev.push({ type: 'sans_cible', joueur: j, modele: t.modele });
+  if (poses.length < modeles.length) ev.push({ type: 'sans_cible', joueur: j, modele: t.modele, ...(t.source ? { source: t.source } : {}) });
   return pions.map((p) => ({ pion: p.uid }));
 }
 
@@ -199,7 +199,7 @@ function invoquerJetonsNeufs(x: Exec, b: Brique): Ref[] | null {
     ev.push({ type: 'invocation', joueur: j, pion: p.uid, modele: p.modele, case: { ...c } });
     refs.push({ pion: p.uid });
   });
-  if (cases.length < aPoser.length) ev.push({ type: 'sans_cible', joueur: j, modele: t.modele });
+  if (cases.length < aPoser.length) ev.push({ type: 'sans_cible', joueur: j, modele: t.modele, ...(t.source ? { source: t.source } : {}) });
   return refs;
 }
 
@@ -536,7 +536,7 @@ export function repondre(e: Etat, j: IdJoueur, option: number, ev: Evenement[]):
   e.decision = null;
   const choisie = option >= 0 ? d.options[option] : null;
   // Une carte de la main choisie n'est montrée qu'à son propriétaire (voir vue.ts).
-  ev.push({ type: 'choix', joueur: j, modele: d.modele, option: choisie, ...(d.secret ? { secret: true } : {}) });
+  ev.push({ type: 'choix', joueur: j, modele: d.modele, option: choisie, ...(d.secret ? { secret: true } : {}), ...(d.source ? { source: d.source } : {}) });
   resoudre(e, ev);
 }
 
@@ -570,7 +570,7 @@ function tirerUneFois(x: Exec, n: number): number {
 /** Rien à cibler : un sort ou un actif qui n'a encore rien fait est refusé ; sinon la brique est sans effet. */
 function sansCible(x: Exec): Ref[] {
   if (!x.t.engage) throw new ErreurRegle('Aucune cible possible pour cet effet.');
-  x.ev.push({ type: 'sans_cible', joueur: x.t.joueur, modele: x.t.modele });
+  x.ev.push({ type: 'sans_cible', joueur: x.t.joueur, modele: x.t.modele, ...(x.t.source ? { source: x.t.source } : {}) });
   return [];
 }
 
@@ -1361,7 +1361,7 @@ function ajouterModificateur(x: Exec, cible: Ref | { joueur: IdJoueur }, effet: 
   const c = 'case' in cible ? null : cible;
   if (!c) return;
   e.modificateurs.push({ id: uid(e, 'm'), cible: c, effet, source: t.modele, joueur: t.joueur, expire: expiration(e, duree, t.joueur, proprietaire) });
-  x.ev.push({ type: 'modificateur', joueur: t.joueur, modele: t.modele, cible: c, genre: effet.genre });
+  x.ev.push({ type: 'modificateur', joueur: t.joueur, modele: t.modele, cible: c, genre: effet.genre, ...(t.source ? { source: t.source } : {}) });
 }
 
 // ---------------------------------------------------------------- cartes invoquées sans les jouer
@@ -1730,7 +1730,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         else if (!donner) p.base.motsCles = p.base.motsCles.filter((m) => m !== mot);
         ev.push({ type: 'mot_cle', cible: p.uid, mot, ...(donner ? {} : { retire: true }) });
       }
-      if (donner && mot === 'Double attaque' && b.duree === 'ce_tour' && e.phase === 'actifs') ev.push({ type: 'sans_effet_utile', joueur: j, modele: t.modele });
+      if (donner && mot === 'Double attaque' && b.duree === 'ce_tour' && e.phase === 'actifs') ev.push({ type: 'sans_effet_utile', joueur: j, modele: t.modele, ...(t.source ? { source: t.source } : {}) });
       return cibles;
     }
     case 'mot_cle_aleatoire': {
@@ -1887,15 +1887,15 @@ function executer(x: Exec, b: Brique): Ref[] | null {
         // Reconstruction : même rareté que le bâtiment détruit par la brique précédente.
         delete filtre.meme_rarete_que;
         const rarete = MODELES.get(t.contexte.modelesPrecedents?.[0] ?? '')?.rarete;
-        if (!rarete) { ev.push({ type: 'sans_cible', joueur: j, modele: t.modele }); return null; }
+        if (!rarete) { ev.push({ type: 'sans_cible', joueur: j, modele: t.modele, ...(t.source ? { source: t.source } : {}) }); return null; }
         filtre.rarete = rarete;
       }
       const i = pile.findIndex((c) => carteCorrespond(c, filtre));
-      if (i < 0) { ev.push({ type: 'sans_cible', joueur: j, modele: t.modele }); return null; }
+      if (i < 0) { ev.push({ type: 'sans_cible', joueur: j, modele: t.modele, ...(t.source ? { source: t.source } : {}) }); return null; }
       if (b.destination === 'pose_gratuite' && MODELES.get(pile[i].modele)?.categorie === 'Bâtiment') {
         // Pose gratuite d'un bâtiment sur un emplacement libre de la rangée, au choix.
         const libres = [0, 1, 2, 3, 4, 5, 6, 7].filter((c) => !e.batiments.some((z) => z.proprietaire === j && z.colonne === c));
-        if (!libres.length) { ev.push({ type: 'sans_cible', joueur: j, modele: t.modele }); return null; }
+        if (!libres.length) { ev.push({ type: 'sans_cible', joueur: j, modele: t.modele, ...(t.source ? { source: t.source } : {}) }); return null; }
         const col = libres[demander(x, { consigne: 'Choisissez l\'emplacement du bâtiment.', options: libres.map((c) => ({ choix: String(c), libelle: `Colonne ${'ABCDEFGH'[c]}` })) })];
         const [carte] = pile.splice(i, 1);
         const pv = Number(MODELES.get(carte.modele)!.pv);
@@ -2052,7 +2052,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       for (const q of joueursVises(t, b.joueur)) {
         ajouterModificateur(x, { joueur: q }, { genre: 'reduction', carte, prochaine, valeur: v, monnaie: b.monnaie === 'toutes' ? 'toutes' : b.monnaie === 'dollars' ? 'dollars' : 'faveurs', ...(deck ? { deck } : {}) }, b.duree);
       }
-      if (b.duree === 'ce_tour' && e.phase === 'actifs') ev.push({ type: 'sans_effet_utile', joueur: j, modele: t.modele });
+      if (b.duree === 'ce_tour' && e.phase === 'actifs') ev.push({ type: 'sans_effet_utile', joueur: j, modele: t.modele, ...(t.source ? { source: t.source } : {}) });
       return null;
     }
     case 'reprendre_en_main': {
@@ -2155,7 +2155,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       }
       // Aucune case libre : un sort ou un actif qui n'a encore rien fait est refusé (son coût n'est pas perdu).
       if (cases.length === 0 && n > 0) sansCible(x);
-      else if (cases.length < n) ev.push({ type: 'sans_cible', joueur: j, modele: t.modele });
+      else if (cases.length < n) ev.push({ type: 'sans_cible', joueur: j, modele: t.modele, ...(t.source ? { source: t.source } : {}) });
       return refs;
     }
     case 'deplacer': {
@@ -2541,7 +2541,7 @@ function executer(x: Exec, b: Brique): Ref[] | null {
       // durée donnée (ce tour par défaut). En aura, lue en continu par derive.ts (deplacementsMax).
       const duree = b.duree ?? 'ce_tour';
       for (const q of joueursVises(t, b.joueur)) ajouterModificateur(x, { joueur: q }, { genre: 'limite_deplacements', valeur: valeur(x, b.valeur) }, duree);
-      if (duree === 'ce_tour' && e.phase === 'actifs') ev.push({ type: 'sans_effet_utile', joueur: j, modele: t.modele });
+      if (duree === 'ce_tour' && e.phase === 'actifs') ev.push({ type: 'sans_effet_utile', joueur: j, modele: t.modele, ...(t.source ? { source: t.source } : {}) });
       return null;
     }
     case 'avancer': {
