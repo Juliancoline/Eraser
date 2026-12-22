@@ -82,20 +82,8 @@ function dessinerBulle(): void {
   const ch = chapitreDe(etape);
   const puces = CHAPITRES.map((_, k) => `<i class="${k + 1 < ch.n ? 'fait' : k + 1 === ch.n ? 'courant' : ''}"></i>`).join('');
   let corps: string, boutons = '';
-  if (fin) {
-    corps = fin === 'victoire'
-      ? `<h2>Victoire !</h2><p>Le vrai Empereur du Culte de la peste est tombé. Vous savez jouer à ERASER.</p>
-        <p class="tuto-suite">À découvrir ensuite : la <b>Collection</b> et vos <b>decks</b> (40 cartes, un Empereur), les cartes de chaque divinité et leurs <b>mots-clés</b>, les <b>pièges</b> de Renanda, les <b>quêtes</b>, les <b>paquets</b> de la Boutique, et des adversaires en ligne.</p>`
-      : fin === 'defaite'
-        ? '<h2>Défaite…</h2><p>Votre vrai Empereur est tombé. Cela arrive aux meilleurs : protégez-le, il ne se remplace pas.</p>'
-        : '<h2>Partie nulle</h2><p>Les deux vrais Empereurs sont tombés en même temps.</p>';
-    boutons = !sorties
-      ? '<button class="bouton principal" data-tuto="recommencer">Recommencer le tutoriel</button><button class="bouton" data-tuto="fermer">Fermer</button>'
-      : sorties.visiteur()
-        ? `<button class="bouton principal" data-tuto="inscription">Créer mon compte</button><button class="bouton" data-tuto="connexion">Se connecter</button><button class="bouton discret" data-tuto="recommencer">Recommencer</button>`
-        : '<button class="bouton principal" data-tuto="menu">Menu principal</button><button class="bouton" data-tuto="recommencer">Recommencer</button>';
-    if (sorties?.visiteur()) corps += '<p class="tuto-suite">Créez votre compte pour recevoir votre <b>deck de départ</b> et jouer en ligne, contre l\'ordinateur ou avec un ami.</p>';
-  } else if (libre()) {
+  if (fin) { bulle.hidden = true; return; }
+  if (libre()) {
     corps = replie ? '<h2>Trouvez le vrai Empereur</h2>' : `<h2>${e.titre ?? ''}</h2><p>${remarque ?? e.texte}</p>`;
     boutons = `<button class="bouton petit" data-tuto="replier">${replie ? 'Déplier' : 'Replier'}</button>`;
   } else {
@@ -369,9 +357,9 @@ const pilote: Pilote = {
     if (!libre()) return;
     const fini = evenements.find((v) => v.type === 'fin_partie');
     if (fini && fini.type === 'fin_partie') {
+      // La fin du tutoriel est écrite sur l'écran de fin lui-même (pilote.fin) : plus de bulle par-dessus.
       fin = fini.resultat.vainqueur === 0 ? 'victoire' : fini.resultat.vainqueur === 1 ? 'defaite' : 'nulle';
-      // L'écran de fin de la partie s'ouvre d'abord ; la bulle se pose dessus.
-      setTimeout(dessinerBulle, 2600);
+      bulle.hidden = true;
       return;
     }
     if (leurreAdverse && evenements.some((v) => v.type === 'elimination' && v.victime === leurreAdverse)) {
@@ -386,6 +374,26 @@ const pilote: Pilote = {
   quitter: () => {
     partie++; fin = null; bulle.hidden = true;
     if (!sorties) boutonRelancer().hidden = false;
+  },
+  // L'écran de fin (22/12/2026, d'après une capture de Julian : la bulle de fin couvrait le bilan) : une phrase à la
+  // place des gains, et les suites à la place de la revanche et du menu.
+  fin: (vainqueur) => {
+    const texte = vainqueur === 0
+      ? 'Vous savez jouer à ERASER. À découvrir ensuite : vos <b>decks</b>, les <b>mots-clés</b>, les <b>pièges</b>, les <b>quêtes</b> et des adversaires en ligne.'
+      : vainqueur === 1 ? 'Votre vrai Empereur est tombé : protégez-le, il ne se remplace pas. Une autre partie ?'
+        : 'Les deux vrais Empereurs sont tombés en même temps.';
+    const visiteur = sorties?.visiteur() ?? false;
+    return {
+      texte: visiteur ? `${texte} Créez votre compte pour recevoir votre <b>deck de départ</b>.` : texte,
+      actions: !sorties ? [{ libelle: 'Recommencer le tutoriel', vers: 'recommencer' }]
+        : visiteur ? [{ libelle: 'Créer mon compte', vers: 'inscription' }, { libelle: 'Se connecter', vers: 'connexion' }, { libelle: 'Recommencer', vers: 'recommencer' }]
+          : [{ libelle: 'Menu principal', vers: 'menu' }, { libelle: 'Recommencer', vers: 'recommencer' }],
+    };
+  },
+  finAction: (vers) => {
+    if (vers === 'recommencer') { lancerTutoriel(); return; }
+    partie++; fin = null; bulle.hidden = true;
+    if (vers === 'inscription' || vers === 'connexion' || vers === 'menu') sorties?.vers(vers);
   },
 };
 

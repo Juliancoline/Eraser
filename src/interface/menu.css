@@ -6072,6 +6072,7 @@
   font-family: var(--police-titre);
   font-weight: 400;
   font-size: calc(32 * var(--q));
+  line-height: 1.05;
   color: #faf7ef;
   margin-top: calc(6 * var(--q));
 }
@@ -6221,6 +6222,18 @@
   font-style: italic;
   font-size: calc(17 * var(--q));
   color: #9a907f;
+}
+.zf-tuto {
+  margin-top: calc(12 * var(--q));
+  max-width: calc(520 * var(--q));
+  font-style: normal;
+  font-size: calc(17 * var(--q));
+  line-height: 1.4;
+  color: #cfc5b4;
+}
+.zf-tuto b {
+  color: var(--sable);
+  font-weight: 600;
 }
 .zf-act {
   display: flex;

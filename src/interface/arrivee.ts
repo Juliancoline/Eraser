@@ -148,7 +148,12 @@ export interface DonneesFinScene {
   changerDeck: string | null;
   /** Le choix du deck de la revanche, posé par-dessus l'écran de fin (vide : fermé). */
   choixRevanche?: string;
+  /** Fin du tutoriel (22/12/2026) : sa phrase à la place des gains, et ses suites à la place de la revanche et du menu. */
+  tutoriel?: FinTutoriel;
 }
+
+/** Ce que le tutoriel met sur l'écran de fin ; `vers` : inscription, connexion, menu ou recommencer. */
+export interface FinTutoriel { texte: string; actions: { libelle: string; vers: string }[] }
 
 /** Abscisse du fil d'or de la fin, à la hauteur y (sur 900). */
 const xFil = (y: number) => (1077.7 - 0.3307 * y).toFixed(1);
@@ -188,11 +193,13 @@ export function htmlFin(d: DonneesFinScene): string {
   const gain = d.gain
     ? `<p class="zf-gain"><i aria-hidden="true"></i><b>+${d.gain.montant}</b><span>${echapper(d.gain.detail)}</span></p>`
     : d.gain === null ? `<p class="zf-sans">${echapper(d.sansGain ?? 'Cette partie ne rapporte rien.')}</p>` : '';
-  const suite = `${d.revanche ? actionFin('Revanche', 'revanche') : ''}<div class="zf-duo">${d.changerDeck ? actionFin('Changer de deck', 'changer-deck', ` data-ecran="${d.changerDeck}"`, true) : ''}${actionFin('Menu principal', 'menu-principal', '', true)}</div>`;
+  const t = d.tutoriel;
+  const suite = t ? `${t.actions[0] ? actionFin(echapper(t.actions[0].libelle), 'tutoriel-fin', ` data-vers="${t.actions[0].vers}"`) : ''}<div class="zf-duo">${t.actions.slice(1).map((a) => actionFin(echapper(a.libelle), 'tutoriel-fin', ` data-vers="${a.vers}"`, true)).join('')}</div>`
+    : `${d.revanche ? actionFin('Revanche', 'revanche') : ''}<div class="zf-duo">${d.changerDeck ? actionFin('Changer de deck', 'changer-deck', ` data-ecran="${d.changerDeck}"`, true) : ''}${actionFin('Menu principal', 'menu-principal', '', true)}</div>`;
   return `<section class="zf zf-${d.issue}" aria-labelledby="zf-titre"><div class="zf-scene">${panneaux}<i class="zf-fil"></i>
  ${section(64, 'Fin de partie', `<h2 class="zf-titre"${tailleTitre(d.titre)} id="zf-titre">${echapper(d.titre)}</h2><p class="zf-texte">${echapper(d.texte)}</p>`, true)}
  ${section(350, 'Bilan', `<dl class="zf-ch">${chiffres.map(([n, l]) => `<div><dt>${l}</dt><dd>${n}</dd></div>`).join('')}</dl>`)}
- ${section(500, d.gain === undefined ? '' : echapper(d.monnaie ?? 'Pièces d\'or'), gain)}
+ ${t ? section(500, 'Tutoriel', `<p class="zf-sans zf-tuto">${t.texte}</p>`) : section(500, d.gain === undefined ? '' : echapper(d.monnaie ?? 'Pièces d\'or'), gain)}
  ${section(640, 'Suite', suite, true)}
  <button type="button" class="zf-voir" data-action="masquer-surcouche">Voir le plateau</button></div>${d.choixRevanche ?? ''}</section>`;
 }

@@ -53,7 +53,7 @@ import { brancherOrdinateur } from './ordinateur.ts';
 import { REGLES_EN_LIGNE } from '../moteur/en-ligne.ts';
 import { NOMS_NIVEAUX } from '../ia/niveaux.ts';
 import { lancerArrivee, lancerRetour, sousDeck } from './arrivee.ts';
-import type { DonneesArrivee, JoueurArrivee, JoueurFin } from './arrivee.ts';
+import type { DonneesArrivee, FinTutoriel, JoueurArrivee, JoueurFin } from './arrivee.ts';
 import { installerSceneMenu } from './scene-menu.ts';
 import { installerPleinEcran } from './plein-ecran.ts';
 import { figerChargement, fondreChargement, htmlChargement } from './chargement.ts';
@@ -772,11 +772,15 @@ export interface Pilote {
   quitterLibelle?: string;
   /** Phrase de l'écran de fin à la place des pièces d'or. */
   sansGain?: string;
+  /** Ce que l'écran de fin montre à la place des gains et des suites (vainqueur : le joueur, l'adversaire, null). */
+  fin?(vainqueur: IdJoueur | null): FinTutoriel;
+  /** Un bouton de ces suites (son `vers`). */
+  finAction?(vers: string): void;
 }
 let pilote: Pilote | null = null;
 
 function messagePilote(e: Etat, evenements: Evenement[]): Message {
-  return { vue: vuePour(e, 0), evenements, sieges: [true, true], connectes: [true, true], code: 'TUTORIEL', bilan: bilanLocal, pseudos: [pseudoMoi(), pilote?.adversaire ?? 'Adversaire'] };
+  return { vue: vuePour(e, 0), evenements, sieges: [true, true], connectes: [true, true], code: 'TUTORIEL', bilan: bilanLocal, pseudos: [compteActuel()?.pseudo ?? 'Apprenti', pilote?.adversaire ?? 'Adversaire'] };
 }
 
 /** Ouvre une partie pilotée, créée de la graine et des options données (après l'écran d'arrivée s'il est donné). */
@@ -2108,7 +2112,7 @@ function donneesFin(v: Vue): DonneesFin {
   const decks = v.options.decksConstruits;
   const joueur = (j: IdJoueur): JoueurFin => {
     const emp = v.construits.empereurs?.[j] ?? decks?.[j]?.empereur ?? null;
-    const lab = neutre ? `Joueur ${j + 1}` : j === moi ? 'Vous' : message?.ordinateur ? `Ordinateur · ${NOMS_NIVEAUX[message.ordinateur.niveau]}` : message?.trouvee ? 'Adversaire · non classé' : 'Votre ami';
+    const lab = neutre ? `Joueur ${j + 1}` : j === moi ? 'Vous' : session!.pilote ? 'Adversaire' : message?.ordinateur ? `Ordinateur · ${NOMS_NIVEAUX[message.ordinateur.niveau]}` : message?.trouvee ? 'Adversaire · non classé' : 'Votre ami';
     const nom = session!.local ? `Joueur ${j + 1}` : message?.ordinateur?.joueur === j ? 'Ordinateur' : pseudoDe(j) ?? (j === moi ? compteActuel()?.pseudo ?? 'Vous' : `Joueur ${j + 1}`);
     return { lab, nom, deck: decks?.[j]?.nom ?? '', emp, empNom: emp ? MODELES.get(emp)?.nom ?? '' : '' };
   };
@@ -2119,7 +2123,8 @@ function donneesFin(v: Vue): DonneesFin {
     texte, tours: tourAffiche(v.tour), pionsElimines: message!.bilan.pionsElimines, cartesJouees: message!.bilan.cartesJouees,
     joueurs: [joueur(gauche), joueur(droite)],
     vainqueur: r.vainqueur === null ? null : r.vainqueur === gauche ? 0 : 1,
-    ...(neutre ? {} : gainDe(session!.code)),
+    ...(neutre || session!.pilote ? {} : gainDe(session!.code)),
+    ...(session!.pilote && pilote?.fin ? { tutoriel: pilote.fin(r.vainqueur) } : {}),
     monnaie: monnaie.charAt(0).toUpperCase() + monnaie.slice(1),
     revanche: moi !== null && !session!.pilote,
     choixRevanche: revancheDeck && !session!.local && !session!.pilote ? htmlChoixRevanche() : '',
@@ -3126,6 +3131,9 @@ async function traiterClic(ev: MouseEvent): Promise<void> {
         quitterPartie(vers);
       }, 'Choix des decks');
     }
+    case 'tutoriel-fin':
+      pilote?.finAction?.(d.vers ?? 'menu');
+      return;
     case 'menu-principal':
     case 'nouvelle':
       if (session?.pilote) return quitterPilote();
