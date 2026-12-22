@@ -24,7 +24,7 @@ import { animationsPermises } from './options.ts';
 import { ILLUSTRATIONS_PORTES } from './tirage-empereurs.ts';
 
 /** Ce que la scène montre par-dessus l'Empereur (rien : le menu principal). */
-export type SousEcran = '' | 'options' | 'jouer' | 'regles' | 'boutique' | 'compte' | 'trouver' | 'ordinateur' | 'rejoindre' | 'jouer-seul';
+export type SousEcran = '' | 'options' | 'acces' | 'jouer' | 'regles' | 'boutique' | 'compte' | 'trouver' | 'ordinateur' | 'rejoindre' | 'jouer-seul';
 
 const TABLES: readonly SousEcran[] = ['trouver', 'ordinateur', 'rejoindre', 'jouer-seul'];
 export const estTable = (s: SousEcran): boolean => TABLES.includes(s);
@@ -65,7 +65,9 @@ export function sceneMenu(o: { empereur: string | null; sous: SousEcran; contenu
   const { sous } = o;
   if (!estTable(sous)) tableAffichee = 0;
   const options = sous === 'options';
-  const ecranOuvert = sous && !options ? sous : '';
+  // Écrans de compte (connexion, inscription…, deck de départ) : un tiroir comme les Options (22/12/2026).
+  const acces = sous === 'acces';
+  const ecranOuvert = sous && !options && !acces ? sous : '';
   const m = o.empereur ? MODELES.get(o.empereur) : undefined;
   const image = o.empereur ? illustrationDe(o.empereur) : undefined;
   const fond = image ? ` style="background-image:url('${image}')"` : '';
@@ -95,7 +97,7 @@ export function sceneMenu(o: { empereur: string | null; sous: SousEcran; contenu
         <button type="button" class="zm-reprendre" data-action="reprendre-partie" data-code="${p.code}">Reprendre</button></li>`).join('')}</ul>
     </section>` : '';
   const compte = compteActuel();
-  const classes = `zm${options ? ' zm-options' : ''}${ecranOuvert ? ` zm-ecran zm-${ecranOuvert}${ecranOuvert === 'jouer' && jouerPret ? ' zj-pret' : ''}${ecranOuvert === 'jouer' && jouerRevient ? ' zj-revient' : ''}${estTable(ecranOuvert) ? ' zm-table' : ''}` : ''}`;
+  const classes = `zm${options || acces ? ' zm-options' : ''}${acces ? ' zm-acces' : ''}${ecranOuvert ? ` zm-ecran zm-${ecranOuvert}${ecranOuvert === 'jouer' && jouerPret ? ' zj-pret' : ''}${ecranOuvert === 'jouer' && jouerRevient ? ' zj-revient' : ''}${estTable(ecranOuvert) ? ' zm-table' : ''}` : ''}`;
   return `<div class="${classes}"${ecranOuvert === 'jouer' && jouerRevient ? ` data-zxp="${jouerRevient}"` : ''} aria-hidden="false"><div class="zm-scene">
     <div class="zm-moitie zm-vrai"${fond}></div><div class="zm-moitie zm-reflet"${fond}></div><div class="zm-voile"></div>${o.contenu ?? ''}
     <svg class="zm-couture" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="zm-or" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="900"><stop offset="0" stop-color="#F7E2A4"/><stop offset=".5" stop-color="#A9802F"/><stop offset="1" stop-color="#F4DA98"/></linearGradient></defs><line x1="1290" y1="-900" x2="396" y2="1800" stroke="url(#zm-or)" stroke-width="4"/></svg>
@@ -112,6 +114,17 @@ export function sceneMenu(o: { empereur: string | null; sous: SousEcran; contenu
 /** Le tiroir des Options, qui glisse par-dessus le menu sans le quitter ; `panneau` : les réglages (ecrans.ts). */
 export function tiroirOptions(panneau: string): string {
   return `<button type="button" class="zm-hors" data-action="ecran" data-ecran="menu" aria-label="Fermer les options" tabindex="-1"></button><aside class="zm-tiroir" aria-label="Options"><div class="zm-tiroir-contenu"><p class="zm-tiroir-sur">Sans quitter le menu</p><h2>Options</h2>${panneau}</div><button type="button" class="zm-fermer" data-action="ecran" data-ecran="menu" aria-label="Fermer les options"><i></i></button><footer class="zm-tiroir-pied"><p>Enregistré aussitôt, dans ce navigateur.</p>${comptesDisponibles() && compteActuel() ? '<button type="button" class="zm-compte" data-action="ecran" data-ecran="compte">Mon compte ›</button>' : ''}</footer></aside>`;
+}
+
+/**
+ * Les écrans de compte en tiroir (demande de Julian du 22/12/2026 : « la page de connexion est toujours dans l'ancien
+ * design ») : connexion, inscription, e-mail envoyé, mot de passe oublié ou nouveau, confirmation, deck de départ. Le
+ * côté droit du menu devient un tiroir d'encre, comme les Options ; l'Empereur et ERASER restent à gauche.
+ * `fermer` : l'écran où mènent la croix et un clic à gauche (aucun quand l'écran est imposé).
+ */
+export function tiroirAcces(o: { sur: string; titre: string; contenu: string; fermer: string | null }): string {
+  const vers = o.fermer ? `data-action="ecran" data-ecran="${o.fermer}"` : '';
+  return `${o.fermer ? `<button type="button" class="zm-hors" ${vers} aria-label="Fermer" tabindex="-1"></button>` : '<div class="zm-hors"></div>'}<aside class="zm-tiroir zk" aria-label="${echapper(o.titre)}"><div class="zm-tiroir-contenu zk-contenu"><p class="zm-tiroir-sur">${echapper(o.sur)}</p><h2>${echapper(o.titre)}</h2>${o.contenu}</div>${o.fermer ? `<button type="button" class="zm-fermer" ${vers} aria-label="Fermer"><i></i></button>` : ''}</aside>`;
 }
 
 /** Bouton à losange d'or des écrans de la scène (Jouer, Boutique, Mon compte). */

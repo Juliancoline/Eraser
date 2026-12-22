@@ -15,8 +15,9 @@
 import { NOMS_DECKS } from '../moteur/cartes.ts';
 import { DECKS_DEPART, DECKS_DU_JEU } from '../moteur/decks-depart.ts';
 import { echapper } from './carte.ts';
-import { iconeDivinite, logoSvg, PARCHEMIN_CLAIR } from './dessin.ts';
-import { allerA, boutonRetour, cadre, plaqueBouton, retourCoin, titreCentre } from './ecrans.ts';
+import { allerA, sceneAcces } from './ecrans.ts';
+import { jetonTable, tiroirAcces } from './scene-menu.ts';
+import { nomsDivinites, partsDivinites } from './couleurs-deck.ts';
 import { htmlChargement } from './chargement.ts';
 import type { DeckJoueur } from '../moteur/decks-joueur.ts';
 import { collectionChargee, retenirBoutique, retenirCollection, retenirDecks, retenirParties, retenirSeul } from './ma-collection.ts';
@@ -217,22 +218,26 @@ function champ(o: { nom: string; libelle: string; type?: string; autocomplete: s
   </label>`;
 }
 
-const soumettre = (libelle: string, principal = true) => `<button type="submit" class="bouton ecran-bouton${principal ? ' principal' : ''}">${libelle}</button>`;
-const lien = (libelle: string, vers: EcranCompte) => `<button type="button" class="bouton discret compte-lien" data-action="ecran" data-ecran="${vers}">${libelle}</button>`;
+const soumettre = (libelle: string, principal = true) => `<button type="submit" class="zj-bt${principal ? '' : ' leger'}"><i></i><span>${libelle}</span></button>`;
+const lien = (libelle: string, vers: EcranCompte | 'menu') => `<button type="button" class="zk-lien" data-action="ecran" data-ecran="${vers}">${libelle}</button>`;
+const bouton = (libelle: string, action: string, o: { leger?: boolean; donnees?: Record<string, string> } = {}) =>
+  `<button type="button" class="zj-bt${o.leger ? ' leger' : ''}" data-action="${action}"${Object.entries(o.donnees ?? {}).map(([k, v]) => ` data-${k}="${echapper(v)}"`).join('')}><i></i><span>${libelle}</span></button>`;
+const texte = (html: string, classe = 'zk-texte') => `<p class="${classe}">${html}</p>`;
 
-function ecranCompte(cle: string, titre: string, contenu: string, pied: string, o: { logo?: boolean; large?: boolean; retour?: string } = {}): string {
-  return cadre(cle, `<main class="ecran-contenu compte${o.large ? ' large' : ''}">
-    ${o.logo ? `<p class="compte-logo" aria-label="ERASER">${logoSvg(PARCHEMIN_CLAIR)}</p>` : ''}
-    ${titreCentre(titre)}
-    ${contenu}
-    ${pied ? `<div class="ecran-pied compte-pied">${pied}</div>` : ''}
-  </main>`, { retour: o.retour });
+/**
+ * Un écran de compte : le tiroir de la scène du menu (tiroirAcces, 22/12/2026), son sur-titre, son titre et son contenu.
+ * `fermer` : l'écran où mène la croix (aucun quand l'écran est imposé : deck de départ, collection perdue).
+ */
+function ecranCompte(sur: string, titre: string, contenu: string, fermer: string | null): string {
+  return sceneAcces(tiroirAcces({ sur, titre, contenu, fermer }));
 }
+/** La croix ramène le visiteur au menu (sauf si le serveur ne répond pas : le menu n'a alors rien pour lui). */
+const versMenu = (): string | null => (etat.disponible ? 'menu' : null);
 
-/** Le formulaire du code des testeurs (écran du deck de départ et « Mon compte »). */
-const formulaireCode = () => `<form class="compte-formulaire" data-action="compte-code" novalidate>
-    ${champ({ nom: 'code', libelle: 'Code des testeurs', type: 'password', autocomplete: 'off', aide: 'Donné par l\'auteur du jeu à ses testeurs : il ouvre l\'accès à toutes les cartes, au nombre qu\'un deck peut en contenir.' })}
-    ${soumettre('Débloquer toutes les cartes', false)}
+/** Le formulaire du code des testeurs (écran du deck de départ). */
+const formulaireCode = () => `<form class="compte-formulaire zk-form" data-action="compte-code" novalidate>
+    <div class="zk-ligne">${champ({ nom: 'code', libelle: 'Code des testeurs', type: 'password', autocomplete: 'off' })}${soumettre('Débloquer', false)}</div>
+    <p class="zk-meta">Donné par l'auteur du jeu à ses testeurs : il ouvre toutes les cartes, au nombre qu'un deck peut en contenir.</p>
   </form>`;
 
 // ---------------------------------------------------------------- écrans
@@ -245,112 +250,77 @@ export function demanderConnexion(texte: string): void {
 }
 
 /** Lien des écrans de connexion et d'inscription vers le menu du visiteur (le tutoriel, les règles, les options). */
-const sansCompte = () => (etat.disponible && !etat.compte
-  ? '<button type="button" class="bouton discret compte-lien" data-action="ecran" data-ecran="menu">Continuer sans compte</button>'
-  : '');
+const sansCompte = () => (etat.disponible && !etat.compte ? lien('Continuer sans compte', 'menu') : '');
 
 function ecranConnexion(): string {
-  return ecranCompte('connexion', 'Se connecter', `<form class="plaque ecran-panneau compte-panneau" data-action="compte-connexion" novalidate>
-      <p class="compte-texte">Un compte est nécessaire pour jouer en ligne et contre l'ordinateur : il garde votre collection de cartes. Pas encore de compte ? Créez-le en une minute.</p>
+  return ecranCompte('Votre compte', 'Se connecter', `<form class="compte-formulaire zk-form" data-action="compte-connexion" novalidate>
+      ${texte("Un compte garde votre collection et vos decks, et ouvre les parties en ligne et contre l'ordinateur. Pas encore de compte ? Créez-le en une minute.")}
       ${note()}
       ${champ({ nom: 'identifiant', libelle: 'Pseudo ou adresse e-mail', autocomplete: 'username' })}
       ${champ({ nom: 'motDePasse', libelle: 'Mot de passe', type: 'password', autocomplete: 'current-password' })}
-      <button type="button" class="bouton ecran-bouton compte-renvoi" data-action="compte-renvoi" hidden>Renvoyer l'e-mail de confirmation</button>
-      ${soumettre('Se connecter')}
-      <div class="compte-liens">${lien('Mot de passe oublié ?', 'oubli')}${lien('Créer un compte', 'inscription')}${sansCompte()}</div>
-    </form>`, '', { logo: true });
+      <div class="zk-actions">${soumettre('Se connecter')}<button type="button" class="zj-bt leger compte-renvoi" data-action="compte-renvoi" hidden><i></i><span>Renvoyer l'e-mail</span></button></div>
+      <div class="zk-liens">${lien('Créer un compte', 'inscription')}${lien('Mot de passe oublié ?', 'oubli')}${sansCompte()}</div>
+    </form>`, versMenu());
 }
 
 function ecranInscription(): string {
-  return ecranCompte('inscription', 'Créer un compte', `<form class="plaque ecran-panneau compte-panneau" data-action="compte-inscription" novalidate>
+  return ecranCompte('Nouveau joueur', 'Créer un compte', `<form class="compte-formulaire zk-form" data-action="compte-inscription" novalidate>
       ${note()}
       ${champ({ nom: 'pseudo', libelle: 'Pseudo', autocomplete: 'username', min: PSEUDO_MIN, max: PSEUDO_MAX, aide: `De ${PSEUDO_MIN} à ${PSEUDO_MAX} caractères : lettres, chiffres, espace, tiret, apostrophe. Vos adversaires le verront.` })}
       ${champ({ nom: 'email', libelle: 'Adresse e-mail', type: 'email', autocomplete: 'email', aide: 'Pour confirmer le compte et retrouver un mot de passe oublié. Elle n\'est montrée à personne.' })}
-      ${champ({ nom: 'motDePasse', libelle: 'Mot de passe', type: 'password', autocomplete: 'new-password', min: MDP_MIN })}
-      ${champ({ nom: 'motDePasse2', libelle: 'Mot de passe, encore une fois', type: 'password', autocomplete: 'new-password', min: MDP_MIN })}
-      ${soumettre('Créer mon compte')}
-      <div class="compte-liens">${lien("J'ai déjà un compte", 'connexion')}${sansCompte()}</div>
-    </form>`, '', { logo: true, retour: retourCoin('connexion') });
+      <div class="zk-deux">${champ({ nom: 'motDePasse', libelle: 'Mot de passe', type: 'password', autocomplete: 'new-password', min: MDP_MIN })}${champ({ nom: 'motDePasse2', libelle: 'Encore une fois', type: 'password', autocomplete: 'new-password', min: MDP_MIN })}</div>
+      <p class="zk-meta">${MDP_MIN} caractères au moins.</p>
+      <div class="zk-actions">${soumettre('Créer mon compte')}</div>
+      <div class="zk-liens">${lien("J'ai déjà un compte", 'connexion')}${sansCompte()}</div>
+    </form>`, versMenu());
 }
 
 function ecranCourrielEnvoye(): string {
   // Sans adresse connue (connexion par pseudo d'un compte pas encore confirmé), le joueur la donne.
   const adresse = etat.emailEnvoye
-    ? `<p class="compte-texte">Un e-mail vient de partir à <strong>${echapper(etat.emailEnvoye)}</strong>. Cliquez le lien qu'il contient pour confirmer votre adresse : votre compte sera alors ouvert et vous serez connecté. Le lien est valable 48 heures.</p>
-      <p class="meta">Rien reçu après quelques minutes ? Regardez dans les indésirables, ou demandez un nouvel e-mail.</p>
+    ? `${texte(`Un e-mail vient de partir à <strong>${echapper(etat.emailEnvoye)}</strong>. Cliquez le lien qu'il contient pour confirmer votre adresse : votre compte sera alors ouvert et vous serez connecté. Le lien est valable 48 heures.`)}
+      ${texte('Rien reçu après quelques minutes ? Regardez dans les indésirables, ou demandez un nouvel e-mail.', 'zk-meta')}
       ${note()}
       <input type="hidden" name="email" value="${echapper(etat.emailEnvoye)}">`
-    : `<p class="compte-texte">Indiquez l'adresse e-mail de votre compte : un nouveau lien de confirmation part aussitôt, valable 48 heures.</p>
+    : `${texte("Indiquez l'adresse e-mail de votre compte : un nouveau lien de confirmation part aussitôt, valable 48 heures.")}
       ${note()}
       ${champ({ nom: 'email', libelle: 'Adresse e-mail', type: 'email', autocomplete: 'email' })}`;
-  return ecranCompte('courriel-envoye', 'Vérifiez vos e-mails', `<form class="plaque ecran-panneau compte-panneau" data-action="compte-renvoyer" novalidate>
+  return ecranCompte('Inscription', 'Vérifiez vos e-mails', `<form class="compte-formulaire zk-form" data-action="compte-renvoyer" novalidate>
       ${adresse}
-      ${soumettre("Renvoyer l'e-mail", !etat.emailEnvoye)}
-    </form>`, plaqueBouton('Se connecter', 'ecran', { donnees: { ecran: 'connexion' } }), { retour: retourCoin('connexion') });
+      <div class="zk-actions">${soumettre("Renvoyer l'e-mail", !etat.emailEnvoye)}</div>
+      <div class="zk-liens">${lien('Se connecter', 'connexion')}</div>
+    </form>`, versMenu());
 }
 
 function ecranOubli(): string {
-  return ecranCompte('oubli', 'Mot de passe oublié', `<form class="plaque ecran-panneau compte-panneau" data-action="compte-oubli" novalidate>
-      <p class="compte-texte">Indiquez l'adresse e-mail de votre compte : vous recevrez un lien pour choisir un nouveau mot de passe, valable 1 heure.</p>
+  return ecranCompte('Votre compte', 'Mot de passe oublié', `<form class="compte-formulaire zk-form" data-action="compte-oubli" novalidate>
+      ${texte("Indiquez l'adresse e-mail de votre compte : vous recevrez un lien pour choisir un nouveau mot de passe, valable 1 heure.")}
       ${note()}
       ${champ({ nom: 'email', libelle: 'Adresse e-mail', type: 'email', autocomplete: 'email' })}
-      ${soumettre('Recevoir le lien')}
-    </form>`, plaqueBouton('Retour', 'ecran', { donnees: { ecran: 'connexion' } }), { retour: retourCoin('connexion') });
+      <div class="zk-actions">${soumettre('Recevoir le lien')}</div>
+      <div class="zk-liens">${lien('Se connecter', 'connexion')}</div>
+    </form>`, versMenu());
 }
 
 function ecranReinitialiser(): string {
-  return ecranCompte('reinitialiser', 'Nouveau mot de passe', `<form class="plaque ecran-panneau compte-panneau" data-action="compte-reinitialiser" novalidate>
+  return ecranCompte('Votre compte', 'Nouveau mot de passe', `<form class="compte-formulaire zk-form" data-action="compte-reinitialiser" novalidate>
       ${note()}
       ${champ({ nom: 'motDePasse', libelle: 'Nouveau mot de passe', type: 'password', autocomplete: 'new-password', min: MDP_MIN, aide: `${MDP_MIN} caractères au moins. Vos autres appareils seront déconnectés.` })}
       ${champ({ nom: 'motDePasse2', libelle: 'Encore une fois', type: 'password', autocomplete: 'new-password', min: MDP_MIN })}
-      ${soumettre('Enregistrer et me connecter')}
-    </form>`, boutonRetour(), { retour: retourCoin() });
+      <div class="zk-actions">${soumettre('Enregistrer et me connecter')}</div>
+    </form>`, versMenu());
 }
 
 function ecranConfirmer(): string {
-  const texte = etat.confirmation === 'en-cours'
-    ? '<p class="compte-texte">Confirmation de votre adresse…</p>'
+  const contenu = etat.confirmation === 'en-cours'
+    ? texte('Confirmation de votre adresse…')
     : etat.confirmation === 'reussie'
-      ? `<p class="compte-texte">Votre adresse est confirmée. Bienvenue, <strong>${echapper(etat.compte?.pseudo ?? '')}</strong> : vous êtes connecté.</p>`
-      : `${note()}<p class="meta">Un lien sert une seule fois et vaut 48 heures. Connectez-vous pour en demander un nouveau.</p>`;
-  const pied = etat.confirmation === 'echec'
-    ? `${boutonRetour()}${plaqueBouton('Se connecter', 'ecran', { principal: true, donnees: { ecran: 'connexion' } })}`
-    : plaqueBouton('Menu principal', 'ecran', { principal: etat.confirmation === 'reussie', donnees: { ecran: 'menu' } });
-  return ecranCompte('confirmer', 'Confirmation', `<section class="plaque ecran-panneau compte-panneau">${texte}</section>`, pied);
-}
-
-function ecranMonCompte(): string {
-  const c = etat.compte;
-  if (!c) return ecranConnexion();
-  const date = new Date(c.creeLe);
-  const depuis = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-  return ecranCompte('compte', 'Mon compte', `<section class="plaque ecran-panneau compte-panneau">
-      ${note()}
-      <dl class="compte-fiche">
-        <div><dt class="sur-titre">Pseudo</dt><dd>${echapper(c.pseudo)}</dd></div>
-        <div><dt class="sur-titre">Adresse e-mail</dt><dd>${echapper(c.email)}</dd></div>
-        ${depuis ? `<div><dt class="sur-titre">Inscrit depuis</dt><dd>le ${depuis}</dd></div>` : ''}
-        ${ligneCollection()}
-      </dl>
-      ${collectionChargee()?.accesComplet ? '' : `<hr class="ecran-separateur">${formulaireCode()}`}
-      <hr class="ecran-separateur">
-      <form class="compte-formulaire" data-action="compte-mot-de-passe" novalidate>
-        <h2 class="sur-titre compte-section">Changer de mot de passe</h2>
-        <input type="text" name="pseudo" autocomplete="username" value="${echapper(c.pseudo)}" hidden>
-        ${champ({ nom: 'ancien', libelle: 'Mot de passe actuel', type: 'password', autocomplete: 'current-password' })}
-        ${champ({ nom: 'nouveau', libelle: 'Nouveau mot de passe', type: 'password', autocomplete: 'new-password', min: MDP_MIN, aide: `${MDP_MIN} caractères au moins. Vos autres appareils seront déconnectés.` })}
-        ${soumettre('Changer le mot de passe', false)}
-      </form>
-      <hr class="ecran-separateur">
-      <details class="compte-suppression">
-        <summary class="sur-titre compte-section">Supprimer mon compte</summary>
-        <form class="compte-formulaire" data-action="compte-supprimer" novalidate>
-          <p class="compte-texte">Le compte, son adresse e-mail et ses sessions sont effacés aussitôt et pour de bon. Les parties en cours restent jouables, sans votre pseudo.</p>
-          ${champ({ nom: 'motDePasse', libelle: 'Mot de passe', type: 'password', autocomplete: 'current-password' })}
-          <button type="submit" class="bouton ecran-bouton compte-danger">Supprimer définitivement</button>
-        </form>
-      </details>
-    </section>`, `${boutonRetour()}${plaqueBouton('Se déconnecter', 'compte-deconnexion')}`, { retour: retourCoin() });
+      ? texte(`Votre adresse est confirmée. Bienvenue, <strong>${echapper(etat.compte?.pseudo ?? '')}</strong> : vous êtes connecté.`)
+      : `${note()}${texte('Un lien sert une seule fois et vaut 48 heures. Connectez-vous pour en demander un nouveau.', 'zk-meta')}`;
+  const actions = etat.confirmation === 'echec'
+    ? `${bouton('Se connecter', 'ecran', { donnees: { ecran: 'connexion' } })}${bouton('Menu principal', 'ecran', { leger: true, donnees: { ecran: 'menu' } })}`
+    : etat.confirmation === 'reussie' ? bouton('Menu principal', 'ecran', { donnees: { ecran: 'menu' } }) : '';
+  return ecranCompte('Inscription', 'Confirmation', `<section class="zk-form">${contenu}${actions ? `<div class="zk-actions">${actions}</div>` : ''}</section>`, null);
 }
 
 // « Mon compte » dans la scène du menu (consignes d'Eliot du 19/12/2026) : à gauche, le sceau du pseudo et ses
@@ -393,51 +363,35 @@ ${co?.accesComplet ? '' : `<form class="compte-formulaire zc-form" data-action="
 <div class="zc-pied"><button type="button" class="zj-bt" data-action="compte-deconnexion"><i></i><span>Se déconnecter</span></button><details class="zc-sup"><summary>Supprimer mon compte</summary><form class="compte-formulaire zc-form" data-action="compte-supprimer" novalidate><p>Le compte, son adresse et ses sessions sont effacés pour de bon. Les parties en cours restent jouables, sans votre pseudo.</p><div class="zc-ligne">${champ({ nom: 'motDePasse', libelle: 'Mot de passe', type: 'password', autocomplete: 'current-password' })}${bouton('Supprimer', ' zc-danger')}</div></form></details></div></section></div>`;
 }
 
-/** La ligne « Collection » de « Mon compte » : deck de départ reçu, accès des testeurs. */
-function ligneCollection(): string {
-  const c = collectionChargee();
-  if (!c) return '';
-  const depart = DECKS_DU_JEU.find((d) => d.id === c.deckDepart);
-  const texte = [depart ? `deck de départ « ${echapper(depart.nom)} »` : '', c.accesComplet ? 'toutes les cartes (code des testeurs)' : ''].filter(Boolean).join(', ');
-  return texte ? `<div><dt class="sur-titre">Collection</dt><dd>${texte}</dd></div>` : '';
-}
-
 /** L'écran de chargement « La couture » (chargement.ts), le même que celui de index.html : rien ne saute. */
 const ecranChargement = (): string => htmlChargement();
 
 function ecranCollectionPerdue(): string {
-  return ecranCompte('collection-perdue', 'Collection', `<section class="plaque ecran-panneau compte-panneau">
-      <p class="compte-texte">Votre collection n'a pas pu être chargée. Le serveur est peut-être en train de redémarrer : réessayez dans un instant.</p>
-    </section>`, `${plaqueBouton('Se déconnecter', 'compte-deconnexion')}${plaqueBouton('Réessayer', 'compte-recharger', { principal: true })}`);
+  return ecranCompte('Votre compte', 'Collection', `<section class="zk-form">
+      ${texte("Votre collection n'a pas pu être chargée. Le serveur est peut-être en train de redémarrer : réessayez dans un instant.")}
+      <div class="zk-actions">${bouton('Réessayer', 'compte-recharger')}${bouton('Se déconnecter', 'compte-deconnexion', { leger: true })}</div>
+    </section>`, null);
 }
 
 /** Premier choix du joueur : un des decks de départ (pas un deck de référence), dont il reçoit toutes les cartes. */
 function ecranDepart(): string {
   const vise = DECKS_DEPART.find((d) => d.id === etat.departVise) ?? null;
-  const plaques = DECKS_DEPART.map((d) => `<button type="button" class="depart-deck deck-${d.divinite}" data-action="compte-depart-viser" data-deck="${d.id}" aria-pressed="${vise?.id === d.id}">
-      ${iconeDivinite(d.divinite, undefined, undefined, 'depart-sceau')}
-      <span class="depart-nom">${echapper(d.nom)}</span>
-      <span class="depart-genre">${echapper(d.archetype ?? NOMS_DECKS[d.divinite])}</span>
-    </button>`).join('');
-  const detail = vise
-    ? `<div class="depart-detail">
-        <p class="compte-texte"><strong>${echapper(vise.nom)}</strong> · ${vise.cartes.reduce((s, c) => s + c.n, 0)} cartes, divinité ${NOMS_DECKS[vise.divinite]}.${vise.description ? ` ${echapper(vise.description)}` : ''}</p>
-        ${vise.plan ? `<p class="meta">Plan de jeu : ${echapper(vise.plan)}</p>` : ''}
-        <p class="compte-texte depart-avertissement">Ce choix est définitif : les cartes de ce deck entrent dans votre collection et vous jouerez avec elles. Les autres cartes viendront plus tard.</p>
-        <button type="button" class="bouton ecran-bouton principal" data-action="compte-depart-recevoir">Recevoir ${echapper(vise.nom)}</button>
-      </div>`
-    : '<p class="meta depart-detail">Cliquez sur un deck pour lire sa description et son plan de jeu.</p>';
-  return ecranCompte('depart', 'Choisissez votre deck de départ', `<section class="plaque ecran-panneau compte-panneau depart">
-      <p class="compte-texte">Bienvenue, <strong>${echapper(etat.compte?.pseudo ?? '')}</strong>. Pour commencer, choisissez un des ${DECKS_DEPART.length} decks de départ : vous recevrez toutes ses cartes dans votre collection.</p>
+  const lignes = DECKS_DEPART.map((d) => ({ d, l: { cartes: Object.fromEntries(d.cartes.map((c) => [c.id, c.n])), empereur: d.empereur ?? null } })).map(({ d, l }) => `<button type="button" class="zk-deck" data-action="compte-depart-viser" data-deck="${d.id}" aria-pressed="${vise?.id === d.id}">
+      ${jetonTable(d.empereur, false, l)}
+      <span class="zk-deck-nom"><b>${echapper(d.nom)}</b><small>${echapper(d.archetype ?? NOMS_DECKS[d.divinite])}</small></span>
+    </button>${vise?.id === d.id ? `<div class="zk-deck-detail">
+        ${texte(`${d.cartes.reduce((n, c) => n + c.n, 0)} cartes, ${echapper(nomsDivinites(partsDivinites(l)))}.${d.description ? ` ${echapper(d.description)}` : ''}`)}
+        ${d.plan ? texte(`Plan de jeu : ${echapper(d.plan)}`, 'zk-meta') : ''}
+        ${texte('Ce choix est définitif : ses cartes entrent dans votre collection. Les autres viendront avec les paquets.', 'zk-meta zk-avert')}
+        <div class="zk-actions">${bouton(`Recevoir ce deck`, 'compte-depart-recevoir')}</div>
+      </div>` : ''}`).join('');
+  return ecranCompte(`Bienvenue, ${etat.compte?.pseudo ?? ''}`, 'Votre deck de départ', `<section class="zk-form zk-depart">
+      ${texte(`Choisissez un des ${DECKS_DEPART.length} decks de départ : vous recevrez toutes ses cartes.`)}
       ${note()}
-      <div class="depart-decks" role="group" aria-label="Decks de départ">${plaques}</div>
-      ${detail}
-      <hr class="ecran-separateur">
-      <details class="compte-testeurs">
-        <summary class="sur-titre compte-section">Vous êtes testeur ?</summary>
-        ${formulaireCode()}
-      </details>
-    </section>`, plaqueBouton('Se déconnecter', 'compte-deconnexion'), { large: true });
+      <div class="zk-decks" role="group" aria-label="Decks de départ">${lignes}</div>
+      <details class="zk-testeurs"><summary>Vous êtes testeur ?</summary>${formulaireCode()}</details>
+      <div class="zk-liens"><button type="button" class="zk-lien" data-action="compte-deconnexion">Se déconnecter</button></div>
+    </section>`, null);
 }
 
 /**
@@ -459,13 +413,13 @@ export function ecranImpose(ecran: string): string | null {
 /** HTML d'un écran de compte (ecrans.ts l'insère comme ses autres écrans). */
 export function rendreEcranCompte(e: EcranCompte): string {
   switch (e) {
-    case 'connexion': return etat.compte ? ecranMonCompte() : ecranConnexion();
+    case 'connexion': return ecranConnexion();
     case 'inscription': return ecranInscription();
     case 'courriel-envoye': return ecranCourrielEnvoye();
     case 'oubli': return ecranOubli();
     case 'reinitialiser': return ecranReinitialiser();
     case 'confirmer': return ecranConfirmer();
-    case 'compte': return ecranMonCompte();
+    case 'compte': return ecranConnexion();
   }
 }
 
@@ -482,7 +436,7 @@ export function lienMenuCompte(): string {
 /** Écrit un message dans le formulaire, sans redessiner l'écran (les champs gardent ce qui a été tapé). */
 function noterSurPlace(form: HTMLElement, texte: string, genre: Note['genre']): void {
   etat.note = { texte, genre };
-  const p = form.querySelector<HTMLElement>('.compte-message') ?? form.closest('.compte')?.querySelector<HTMLElement>('.compte-message');
+  const p = form.querySelector<HTMLElement>('.compte-message') ?? form.closest('.zk')?.querySelector<HTMLElement>('.compte-message');
   if (!p) return;
   p.textContent = texte;
   p.className = `compte-message ${genre}`;

@@ -190,10 +190,15 @@ const pluriel = (n: number, mot: string, pl = `${mot}s`) => `${n} ${n > 1 ? pl :
  * sous la même clé « menu », pour que le rendu partiel garde la scène et que ses transitions jouent (scene-menu.ts).
  * L'Empereur n'est tiré de nouveau qu'en arrivant au menu d'ailleurs (Collection, partie, connexion).
  */
-function scene(ctx: ContexteEcrans, sous: SousEcran, contenu: (empereur: string | null) => string = () => ''): string {
+function scene(ctx: Pick<ContexteEcrans, 'version'>, sous: SousEcran, contenu: (empereur: string | null) => string = () => ''): string {
   const empereur = empereurDuMenu(!(sous || dernierRendu === 'menu' || sceneGardee()));
   return cadre('menu', sceneMenu({ empereur, sous, contenu: contenu(empereur), version: ctx.version }), { sansFond: true });
 }
+
+/** La version de la page, gardée au rendu pour les écrans de compte (compte.ts), qui n'ont pas le contexte. */
+let versionEcrans = '';
+/** Un écran de compte dans la scène du menu (tiroirAcces de scene-menu.ts). */
+export const sceneAcces = (tiroir: string): string => scene({ version: versionEcrans }, 'acces', () => tiroir);
 
 // ---------------------------------------------------------------- tables III et IV : avec un ami, seul
 
@@ -583,6 +588,7 @@ function clicOptions(el: HTMLElement): boolean {
 
 /** HTML complet de l'écran courant, à mettre dans #app. */
 export function rendreEcran(ctx: ContexteEcrans): string {
+  versionEcrans = ctx.version;
   const impose = ecranImpose(ecran);
   if (impose !== null) return impose;
   switch (ecran) {
@@ -595,6 +601,7 @@ export function rendreEcran(ctx: ContexteEcrans): string {
     case 'jouer-seul': return scene(ctx, 'jouer-seul', () => tableSeul(ctx));
     case 'boutique': return scene(ctx, 'boutique', () => sceneBoutique());
     case 'regles': return scene(ctx, 'regles', () => reglesScene(rendreLivret(ctx.optionsRegles)));
+    case 'connexion':
     case 'compte': return compteActuel() ? scene(ctx, 'compte', (e) => sceneCompte(e ? illustrationDe(e) ?? null : null)) : rendreEcranCompte('compte');
     case 'mes-decks': return ecranMesDecks();
     default: return rendreEcranCompte(ecran);
