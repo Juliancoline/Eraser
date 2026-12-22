@@ -858,19 +858,15 @@ function quitterPiloteVers(vers: Ecran): void {
 // ---------------------------------------------------------------- tutoriel (22/12/2026)
 
 /**
- * Le tutoriel dans le jeu (demande de Julian du 22/12/2026 : « Le tuto doit apparaître pour toute nouvelle personne
- * lançant le jeu, avant la page de connexion ») : son guide (tutoriel/guide.ts) est chargé à part, à la première
- * demande. Il s'ouvre de lui-même pour un visiteur sans compte qui ne l'a jamais fini ni quitté (noté dans ce
- * navigateur), et par « Tutoriel » au menu du visiteur ou à la porte IV de « Jouer ». À la fin, le visiteur va à la
- * création du compte ou à la connexion.
+ * Le tutoriel dans le jeu (demandes de Julian du 22/12/2026) : son guide (tutoriel/guide.ts) est chargé à part, à la
+ * première demande, par « Tutoriel » au menu du visiteur ou à la porte IV de « Jouer » ; il ne s'ouvre jamais de
+ * lui-même (« qu'on arrive d'abord sur le menu, où on peut lancer le tuto »). À la fin, le visiteur va à la création
+ * du compte ou à la connexion.
  */
-const CLE_TUTORIEL = 'eraser:tutoriel-vu';
-const tutorielVu = (): boolean => { try { return localStorage.getItem(CLE_TUTORIEL) === '1'; } catch { return true; } };
 function lancerTutorielJeu(): void {
   void import('./tutoriel/guide.ts').then((m) => m.lancerTutoriel({
     visiteur: () => comptesDisponibles() && compteActuel() === null,
     vers: (e) => quitterPiloteVers(e),
-    vu: () => { try { localStorage.setItem(CLE_TUTORIEL, '1'); } catch { /* navigateur sans stockage : il se rouvrira */ } },
   }), (err) => notifier(`Le tutoriel n'a pas pu se charger : ${(err as Error).message}`));
 }
 
@@ -5091,13 +5087,12 @@ const branchementAmis: BranchementAmis = {
 demarrerComptes(parametres, {
   rerendre: () => { if (compteActuel()) brancherAmis(branchementAmis); if (!session) rendre(); },
   annoncer: notifier,
-  // Personne n'est connecté : un nouveau venu commence par le tutoriel ; les autres (et l'invité d'un lien de partie)
-  // arrivent à la connexion, d'où « Continuer sans compte » mène au menu du visiteur.
+  // Personne n'est connecté : le visiteur arrive au menu, où il peut lancer le tutoriel ; l'invité d'un lien de
+  // partie arrive à la connexion.
   sansCompte: () => {
     if (session) return;
     if (demarrageRemplace) { demarrageRemplace(); return; }
-    if (!codeUrl && !tutorielVu()) lancerTutorielJeu();
-    else allerA('connexion');
+    allerA(codeUrl ? 'connexion' : 'menu');
   },
   quandPret: () => {
     if (session) return;

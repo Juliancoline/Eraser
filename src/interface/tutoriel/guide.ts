@@ -49,8 +49,6 @@ export interface SortiesTutoriel {
   visiteur(): boolean;
   /** Quitte la partie du tutoriel et ouvre cet écran du jeu. */
   vers(ecran: 'inscription' | 'connexion' | 'menu'): void;
-  /** Le tutoriel est fini ou quitté : il ne s'ouvrira plus de lui-même. */
-  vu(): void;
 }
 let sorties: SortiesTutoriel | null = null;
 
@@ -372,7 +370,6 @@ const pilote: Pilote = {
     const fini = evenements.find((v) => v.type === 'fin_partie');
     if (fini && fini.type === 'fin_partie') {
       fin = fini.resultat.vainqueur === 0 ? 'victoire' : fini.resultat.vainqueur === 1 ? 'defaite' : 'nulle';
-      sorties?.vu();
       // L'écran de fin de la partie s'ouvre d'abord ; la bulle se pose dessus.
       setTimeout(dessinerBulle, 2600);
       return;
@@ -388,7 +385,7 @@ const pilote: Pilote = {
   rendu: () => { derniere = ''; if (bulle.hidden && !fin) dessinerBulle(); },
   quitter: () => {
     partie++; fin = null; bulle.hidden = true;
-    if (sorties) sorties.vu(); else boutonRelancer().hidden = false;
+    if (!sorties) boutonRelancer().hidden = false;
   },
 };
 
