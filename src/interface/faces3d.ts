@@ -77,10 +77,57 @@ async function imagesEnDonnees(dessin: string): Promise<string> {
 /** La face d'un jeton : sa texture et la taille du carré qui la porte (unités du dessin, marge comprise). */
 export interface Face { texture: THREE.CanvasTexture; l: number; h: number }
 
-/** Marge autour du dessin (en part de sa largeur) : les pastilles de l'ATK et des PV débordent. */
-const MARGE = 0.2;
-/** Pixels par unité du dessin. */
-const PX = 5;
+/**
+ * Taille des faces (allègement du 22/12/2026, demande de Julian : « Réduis aussi la taille des faces 3D des jetons ») :
+ * elles étaient toutes de 700 × 700 pixels (5 pixels par unité du dessin, marge de 20 % de chaque côté), environ 2,6 Mo
+ * de carte graphique chacune avec ses réductions. La face est maintenant peinte à la taille où le jeton est vu à
+ * l'écran (avec un quart de plus, pour le survol), arrondie à la puissance de 2 au-dessus, de 128 à 1024 pixels de
+ * large : 128 ou 256 pixels dans la vue de départ (plus de 10 fois moins de mémoire), plus en zoomant de près (plus
+ * nette qu'avant au plus près). Un jeton hors de la vue garde la taille qu'il avait. Une face plus fine est peinte quand on s'approche ; quand on s'éloigne, la face ne redescend
+ * qu'à moins de 40 % de sa taille, pour ne pas en repeindre à chaque coup de molette. La marge suit le dessin : ce qui
+ * déborde vraiment (pastilles, liseré de l'Empereur), et non plus 20 %.
+ */
+const TAILLE_MIN = 128, TAILLE_MAX = 1024;
+/** Marge de secours (part de la largeur), si le dessin ne peut pas être mesuré. */
+const MARGE_SECOURS = 0.2;
+/** Ce qu'on ajoute à ce qui déborde : la moitié des traits (que la mesure ignore) et le liseré du joueur. */
+const MARGE_TRAITS = 5;
+/** Taille de face (largeur en pixels) choisie pour chaque jeton. */
+const tailles = new WeakMap<Element, number>();
+/** La largeur de la face qu'il faut pour un jeton vu sur `pixels` pixels de large (marge comprise : `part`). */
+function tailleVoulue(el: Element, pixels: number, part: number): number {
+  const avant = tailles.get(el);
+  if (pixels <= 0 && avant) return avant;
+  const besoin = Math.max(1, pixels) * 1.25 * part;
+  let t = tailles.get(el) ?? 0;
+  if (t < besoin || besoin < t * 0.4) t = Math.min(TAILLE_MAX, Math.max(TAILLE_MIN, 2 ** Math.ceil(Math.log2(besoin))));
+  tailles.set(el, t);
+  return t;
+}
+
+/**
+ * Ce qui déborde de la boîte du dessin, en unités du dessin : la réunion des boîtes de ses éléments, sans sa tranche
+ * (effacée dans la scène) ni l'image découpée (sa boîte ignore la découpe, et le trait du jeton l'entoure de toute façon).
+ */
+function debord(svg: SVGSVGElement, vb: DOMRect): number {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  try {
+    for (const el of svg.children) {
+      if (!(el instanceof SVGGraphicsElement) || el.classList.contains('tranche') || el.hasAttribute('clip-path')) continue;
+      const b = el.getBBox();
+      if (!b.width && !b.height) continue;
+      const m = el.transform.baseVal.consolidate()?.matrix;
+      for (const [x, y] of [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]] as const) {
+        const p = m ? new DOMPoint(x, y).matrixTransform(m) : { x, y };
+        x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y);
+      }
+    }
+  } catch {
+    return MARGE_SECOURS * vb.width;
+  }
+  if (!(x1 > x0)) return MARGE_SECOURS * vb.width;
+  return Math.max(0, vb.x - x0, x1 - vb.x - vb.width, vb.y - y0, y1 - vb.y - vb.height) + MARGE_TRAITS;
+}
 
 const faces = new Map<string, Promise<Face | null>>();
 const pretes = new Map<string, Face>();
@@ -105,10 +152,10 @@ export function menageFaces(s: number): void {
 }
 
 /** Rend la face d'un jeton dans une toile, avec le liseré de son joueur. */
-async function dessiner(svg: SVGSVGElement, camp: 'bas' | 'haut'): Promise<Face | null> {
+async function dessiner(svg: SVGSVGElement, camp: 'bas' | 'haut', m: number, taille: number): Promise<Face | null> {
   const vb = svg.viewBox.baseVal;
   if (!vb || !vb.width) return null;
-  const m = MARGE * vb.width, l = vb.width + 2 * m, h = vb.height + 2 * m;
+  const l = vb.width + 2 * m, h = vb.height + 2 * m, PX = taille / l;
   const copie = svg.cloneNode(true) as SVGSVGElement;
   for (const t of copie.querySelectorAll('.tranche')) t.remove();
   const chiffres: Chiffre[] = [];
@@ -164,16 +211,32 @@ async function dessiner(svg: SVGSVGElement, camp: 'bas' | 'haut'): Promise<Face 
   }
 }
 
-/** La face d'un jeton si elle est prête (sinon elle se prépare, et le dessin de la page reste visible en attendant). */
-export function faceDe(el: HTMLElement, camp: 'bas' | 'haut'): Face | null {
+/** Ce qui déborde de chaque dessin (le même pour tous les jetons au même dessin). */
+const debords = new Map<string, number>();
+
+/**
+ * La face d'un jeton vu sur `pixels` pixels de large, si elle est prête (sinon elle se prépare, et le dessin de la page,
+ * ou la face d'avant, reste visible en attendant).
+ */
+export function faceDe(el: HTMLElement, camp: 'bas' | 'haut', pixels: number): Face | null {
   const svg = el.querySelector<SVGSVGElement>('svg.jeton');
   if (!svg) return null;
+  const vb = svg.viewBox.baseVal;
+  if (!vb || !vb.width) return null;
   // Sans l'attribut style du dessin, que les effets 3D changent (sinon chaque jeton aurait deux faces identiques).
-  const cle = `${camp}${svg.getAttribute('viewBox')}${svg.innerHTML}`;
+  const dessin = `${camp}${svg.getAttribute('viewBox')}${svg.innerHTML}`;
+  let m = debords.get(dessin);
+  if (m === undefined) {
+    m = debord(svg, vb);
+    debords.set(dessin, m);
+    if (debords.size > 400) debords.delete(debords.keys().next().value!);
+  }
+  const taille = tailleVoulue(el, pixels, (vb.width + 2 * m) / vb.width);
+  const cle = `${taille}|${dessin}`;
   const prete = pretes.get(cle);
   if (prete) return prete;
   if (!faces.has(cle)) {
-    faces.set(cle, dessiner(svg, camp).then((f) => {
+    faces.set(cle, dessiner(svg, camp, m, taille).then((f) => {
       if (f) pretes.set(cle, f);
       return f;
     }));

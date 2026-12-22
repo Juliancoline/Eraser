@@ -507,8 +507,11 @@ scene.add(ancres);
  * matières. `ancre` est à sa place, à l'échelle de sa largeur (1 = la largeur du jeton) ; `haut` est son épaisseur et
  * `pas` le pas d'une case, dans cette unité.
  */
-/** `opacite` : celle que la page donne au jeton (0,3 pour un pion pris en main, estompé tant que son double est en l'air). */
-export interface Jeton3d { el: HTMLElement; forme: Forme; camp: 'bas' | 'haut'; corps: THREE.Mesh; ancre: THREE.Group; haut: number; pas: number; unite: number; opacite: number }
+/**
+ * `opacite` : celle que la page donne au jeton (0,3 pour un pion pris en main, estompé tant que son double est en l'air).
+ * `pixels` : sa largeur à l'écran, en pixels de la toile, 0 s'il est hors de la vue (la taille de sa face peinte en dépend).
+ */
+export interface Jeton3d { el: HTMLElement; forme: Forme; camp: 'bas' | 'haut'; corps: THREE.Mesh; ancre: THREE.Group; haut: number; pas: number; unite: number; opacite: number; pixels: number }
 /**
  * Une extension, appelée avant chaque image dessinée (et seulement alors : `dt` est le temps depuis son dernier appel).
  * Elle rend true si des objets qu'elle anime portent une ombre qui bouge (les ombres sont alors recalculées, 15 fois
@@ -747,6 +750,7 @@ function mesurer(): void {
 }
 
 let avant = 0, avantExtension = 0;
+const g1 = new THREE.Vector3(), g2 = new THREE.Vector3();
 /** La toile doit être redessinée ; les ombres sont-elles à jour ; dernier vacillement ; empreinte des jetons. */
 let sale = true, ombresAJour = false, dernierVacillement = 0, empreinteCorps = '', derniereOmbre = 0;
 /** Places des corps après l'extension, à la dernière mise à jour des ombres ; dernière fois qu'un jeton a bougé. */
@@ -813,9 +817,14 @@ function image(t: number, seule = false): void {
   if (extension) {
     const dtExt = Math.min(0.1, Math.max(0, (t - (avantExtension || t)) / 1000));
     avantExtension = t;
+    const px = (ecran.W / 2) * rendu.getPixelRatio();
     const ombresVivantes = extension(t / 1000, dtExt, releves.map((r, i) => {
       const m = corps.children[i] as THREE.Mesh, a = ancres.children[i] as THREE.Group, u = a.scale.x;
-      return { el: r.el, forme: r.forme, camp: r.camp, corps: m, ancre: a, haut: hautJeton / u, pas: 1 / u, unite: u, opacite: opacites[i] ?? 1 };
+      // Largeur à l'écran : ses deux bords projetés par la caméra (0 pour un jeton hors de la vue).
+      g1.copy(a.position).setX(a.position.x - u / 2).project(camera);
+      g2.copy(a.position).setX(a.position.x + u / 2).project(camera);
+      const cx = (g1.x + g2.x) / 2, cy = (g1.y + g2.y) / 2, vu = Math.abs(cx) < 1.15 && Math.abs(cy) < 1.15 && g1.z < 1 && g2.z < 1;
+      return { el: r.el, forme: r.forme, camp: r.camp, corps: m, ancre: a, haut: hautJeton / u, pas: 1 / u, unite: u, opacite: opacites[i] ?? 1, pixels: vu ? Math.hypot(g2.x - g1.x, g2.y - g1.y) * px : 0 };
     }));
     // Les ombres suivent les jetons que l'extension lève ou déplace, et ses objets qui bougent, 15 fois par seconde au
     // plus (les recalculer à chaque image coûte cher) ; plus du tout quand rien ne bouge.

@@ -492,7 +492,7 @@ export function image(sReel: number, dt: number, jetons: Jeton3d[]): boolean {
   for (const j of jetons) {
     // La face dans la scène ; le dessin de la page s'efface dès qu'elle est prête.
     const h = habiller(j);
-    const face = faceDe(j.el, j.camp) ?? h.derniere;
+    const face = faceDe(j.el, j.camp, j.pixels) ?? h.derniere;
     const svg = j.el.querySelector<SVGElement>('svg.jeton');
     if (face) {
       toucher(face);
