@@ -10,7 +10,7 @@ import type { Collection, Possession, Version } from '../moteur/collection.ts';
 import { MODELES } from '../moteur/cartes.ts';
 import { DECKS_DEPART, deckDepart, empereurParDefaut } from '../moteur/decks-depart.ts';
 import type { DeckConstruit } from '../moteur/types.ts';
-import type { Sql } from './base.ts';
+import type { Requetes, Sql } from './base.ts';
 import { Limiteur } from './comptes.ts';
 import { ErreurAcces } from './parties.ts';
 
@@ -35,10 +35,10 @@ export class Collections {
   }
 
   /** La collection d'un compte. Un testeur possède toutes les cartes, au nombre qu'un deck peut en contenir. */
-  async lire(compteId: number): Promise<CollectionVue> {
-    const [c] = await this.sql.requete<{ deck_depart: string | null; acces_complet: boolean }>('SELECT deck_depart, acces_complet FROM comptes WHERE id = $1', [compteId]);
+  async lire(compteId: number, sql: Requetes = this.sql): Promise<CollectionVue> {
+    const [c] = await sql.requete<{ deck_depart: string | null; acces_complet: boolean }>('SELECT deck_depart, acces_complet FROM comptes WHERE id = $1', [compteId]);
     if (!c) throw new ErreurAcces(401, 'Connectez-vous d\'abord.');
-    const lignes = await this.sql.requete<LigneCollection>('SELECT carte, normal, foil, full_art, full_art_foil FROM collection WHERE compte_id = $1', [compteId]);
+    const lignes = await sql.requete<LigneCollection>('SELECT carte, normal, foil, full_art, full_art_foil FROM collection WHERE compte_id = $1', [compteId]);
     const cartes: Collection = Object.fromEntries(lignes.map((l) => [l.carte, { normal: l.normal, foil: l.foil, fullArt: l.full_art, fullArtFoil: l.full_art_foil }]));
     if (c.acces_complet) {
       // Les versions déjà obtenues restent ; les exemplaires normaux sont au complet.
@@ -54,21 +54,27 @@ export class Collections {
    */
   private readonly verrous = new Map<number, Promise<unknown>>();
 
-  ajouter(compteId: number, ids: readonly (string | { id: string; version: Version })[]): Promise<{ id: string; version: Version | null; nouvelle: boolean }[]> {
+  /** Fait f quand les ajouts précédents à la collection de ce compte sont finis (f ne doit pas rappeler `ajouter`). */
+  verrouiller<T>(compteId: number, f: () => Promise<T>): Promise<T> {
     const avant = this.verrous.get(compteId) ?? Promise.resolve();
-    const suite = avant.then(() => this.ajouterSeul(compteId, ids));
+    const suite = avant.then(f);
     const fin = suite.catch(() => undefined);
     this.verrous.set(compteId, fin);
     void fin.then(() => { if (this.verrous.get(compteId) === fin) this.verrous.delete(compteId); });
     return suite;
   }
 
-  private async ajouterSeul(compteId: number, ids: readonly (string | { id: string; version: Version })[]): Promise<{ id: string; version: Version | null; nouvelle: boolean }[]> {
-    const lignes = await this.sql.requete<LigneCollection>('SELECT carte, normal, foil, full_art, full_art_foil FROM collection WHERE compte_id = $1', [compteId]);
+  ajouter(compteId: number, ids: readonly (string | { id: string; version: Version })[]): Promise<{ id: string; version: Version | null; nouvelle: boolean }[]> {
+    return this.verrouiller(compteId, () => this.sql.transaction((tx) => this.ajouterDans(tx, compteId, ids)));
+  }
+
+  /** Les ajouts eux-mêmes, dans la transaction donnée, sous le verrou du compte (`verrouiller`). */
+  async ajouterDans(sql: Requetes, compteId: number, ids: readonly (string | { id: string; version: Version })[]): Promise<{ id: string; version: Version | null; nouvelle: boolean }[]> {
+    const lignes = await sql.requete<LigneCollection>('SELECT carte, normal, foil, full_art, full_art_foil FROM collection WHERE compte_id = $1', [compteId]);
     const actuelle: Collection = Object.fromEntries(lignes.map((l) => [l.carte, { normal: l.normal, foil: l.foil, fullArt: l.full_art, fullArtFoil: l.full_art_foil }]));
     const r = ajouterCartes(actuelle, ids);
     for (const [id, p] of Object.entries(r.changees) as [string, Possession][]) {
-      await this.sql.requete(
+      await sql.requete(
         `INSERT INTO collection (compte_id, carte, normal, foil, full_art, full_art_foil) VALUES ($1, $2, $3, $4, $5, $6)
          ON CONFLICT (compte_id, carte) DO UPDATE SET normal = $3, foil = $4, full_art = $5, full_art_foil = $6`,
         [compteId, id, p.normal, p.foil, p.fullArt, p.fullArtFoil],
@@ -81,12 +87,15 @@ export class Collections {
   async choisirDepart(compteId: number, idDeck: unknown): Promise<CollectionVue> {
     const deck = DECKS_DEPART.find((d) => d.id === idDeck);
     if (!deck) throw new ErreurAcces(400, 'Deck de départ inconnu.');
-    // La condition « pas encore choisi » est dans la requête : deux clics rapprochés ne donnent pas deux fois les cartes.
-    const pris = await this.sql.requete('UPDATE comptes SET deck_depart = $2 WHERE id = $1 AND deck_depart IS NULL RETURNING id', [compteId, deck.id]);
-    if (!pris.length) throw new ErreurAcces(409, 'Vous avez déjà choisi votre deck de départ.');
-    // Ses 40 cartes et son Empereur (depuis le retrait de l'Empereur témoin, le 13/12/2026, personne n'en a d'office).
     const d = deckDepart(deck.id);
-    await this.ajouter(compteId, [...d.cartes, d.empereur ?? empereurParDefaut(d.divinite)]);
+    // Le choix et les cartes dans une même transaction : un arrêt entre les deux ne laisse plus un deck choisi sans ses cartes.
+    await this.verrouiller(compteId, () => this.sql.transaction(async (tx) => {
+      // La condition « pas encore choisi » est dans la requête : deux clics rapprochés ne donnent pas deux fois les cartes.
+      const pris = await tx.requete('UPDATE comptes SET deck_depart = $2 WHERE id = $1 AND deck_depart IS NULL RETURNING id', [compteId, deck.id]);
+      if (!pris.length) throw new ErreurAcces(409, 'Vous avez déjà choisi votre deck de départ.');
+      // Ses 40 cartes et son Empereur (depuis le retrait de l'Empereur témoin, le 13/12/2026, personne n'en a d'office).
+      await this.ajouterDans(tx, compteId, [...d.cartes, d.empereur ?? empereurParDefaut(d.divinite)]);
+    }));
     return this.lire(compteId);
   }
 

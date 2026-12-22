@@ -655,6 +655,67 @@ describe('Boutique : écus, paquets, gains (étape 6)', () => {
     expect((await a.n.appel('/api/boutique')).corps.jour).toEqual({ parties: g.parties_par_jour, victoire: true });
   });
 
+  /** La base, dont les transactions échouent à la n-ième requête qui commence par `debut` (pour simuler un arrêt au milieu). */
+  const enPanne = (debut: string, n = 1): Sql => ({
+    ...sql,
+    requete: sql.requete.bind(sql),
+    transaction: (f) => sql.transaction((tx) => {
+      let vues = 0;
+      return f({ requete: async (texte, valeurs) => {
+        if (texte.trimStart().startsWith(debut) && ++vues === n) throw new Error('panne simulée');
+        return tx.requete(texte, valeurs);
+      } } as typeof tx);
+    }),
+  });
+
+  it('une transaction échouée n\'écrit rien', async () => {
+    const { pseudo } = await compteConfirme('annule');
+    const id = await idDe(pseudo);
+    await expect(sql.transaction(async (tx) => {
+      await tx.requete('UPDATE comptes SET ecus = 999 WHERE id = $1', [id]);
+      throw new Error('arrêt');
+    })).rejects.toThrow('arrêt');
+    expect((await sql.requete<{ ecus: number }>('SELECT ecus FROM comptes WHERE id = $1', [id]))[0]!.ecus).toBe(0);
+    expect(await sql.transaction(async (tx) => (await tx.requete<{ n: number }>('SELECT 41 + 1 AS n'))[0]!.n)).toBe(42);
+  });
+
+  it('achat, ouverture et gain : une panne au milieu ne débite rien, n\'ouvre rien et ne donne rien', async () => {
+    const { n, pseudo } = await compteConfirme('panne', DECKS_DEPART[4]!.id);
+    const id = await idDe(pseudo);
+    const melange = REGLES_PAQUETS.paquets.find((p) => !p.divinite)!;
+    await sql.requete('UPDATE comptes SET ecus = $2 WHERE id = $1', [id, melange.prix * 3]);
+    const paquetsDe = async () => (await sql.requete('SELECT id FROM paquets WHERE compte_id = $1 AND ouvert_le IS NULL', [id])).length;
+    const avantPaquets = await paquetsDe();
+    // Achat de 3 paquets : le 2e n'est pas créé. Ni débit ni paquet.
+    await expect(new Boutique(enPanne('INSERT INTO paquets', 2), collections).acheter(id, { paquet: melange.id, nombre: 3 })).rejects.toThrow('panne');
+    expect((await sql.requete<{ ecus: number }>('SELECT ecus FROM comptes WHERE id = $1', [id]))[0]!.ecus).toBe(melange.prix * 3);
+    expect(await paquetsDe()).toBe(avantPaquets);
+    // Ouverture : les cartes ne s'écrivent pas. Le paquet reste à ouvrir, la collection ne change pas.
+    const vue = await boutique.acheter(id, { paquet: melange.id });
+    const paquet = vue.aOuvrir.at(-1)!;
+    const avant = JSON.stringify((await collections.lire(id)).cartes);
+    await expect(new Boutique(enPanne('INSERT INTO collection'), collections).ouvrir(id, paquet.id)).rejects.toThrow('panne');
+    expect((await boutique.lire(id)).aOuvrir.some((p) => p.id === paquet.id)).toBe(true);
+    expect(JSON.stringify((await collections.lire(id)).cartes)).toBe(avant);
+    expect((await n.appel('/api/boutique/ouvrir', { id: paquet.id })).statut).toBe(200);
+    // Gain : les écus ne sont pas versés, et la partie n'est pas notée comme récompensée (elle le sera la fois suivante).
+    const b = await compteConfirme('panne-b', DECKS_DEPART[5]!.id);
+    const fin: FinDePartie = { cle: 'PANNE:x', code: 'PANNE', comptes: [id, await idDe(b.pseudo)], vainqueur: 0, tours: REGLES_PAQUETS.gains.tours_minimum, bacASable: false, trouvee: false };
+    const ecusAvant = (await sql.requete<{ ecus: number }>('SELECT ecus FROM comptes WHERE id = $1', [id]))[0]!.ecus;
+    await expect(new Boutique(enPanne('UPDATE comptes'), collections).recompenser(fin)).rejects.toThrow('panne');
+    expect((await sql.requete('SELECT id FROM gains WHERE compte_id = $1 AND partie = $2', [id, fin.cle])).length).toBe(0);
+    await boutique.recompenser(fin);
+    expect((await sql.requete<{ ecus: number }>('SELECT ecus FROM comptes WHERE id = $1', [id]))[0]!.ecus).toBeGreaterThan(ecusAvant);
+  });
+
+  it('le choix du deck de départ et ses cartes vont ensemble', async () => {
+    const { pseudo } = await compteConfirme('depart-panne');
+    const id = await idDe(pseudo);
+    await expect(new Collections(enPanne('INSERT INTO collection'), CODE).choisirDepart(id, DECKS_DEPART[0]!.id)).rejects.toThrow('panne');
+    expect((await collections.lire(id)).deckDepart).toBeNull();
+    expect((await collections.choisirDepart(id, DECKS_DEPART[0]!.id)).deckDepart).toBe(DECKS_DEPART[0]!.id);
+  });
+
   it('le serveur de parties signale la fin d\'une partie à la boutique', async () => {
     const a = await compteConfirme('fin', DECKS_DEPART[0]!.id);
     const b = await compteConfirme('fine', DECKS_DEPART[1]!.id);

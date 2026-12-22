@@ -2,6 +2,11 @@
 // gains des parties en ligne. Les règles (types de paquets, prix, taux, versions, gains, cadeau de départ) sont dans
 // data/paquets.json, lues par src/moteur/paquets.ts, qui fait aussi le tirage. Tables comptes (ecus, cadeau_recu),
 // paquets et gains (migration 5 de base.ts).
+//
+// Transactions (22/12/2026, demande de Julian : « Mets la Boutique dans une transaction ») : chaque opération qui écrit
+// plusieurs fois (achat : débit puis paquets ; ouverture : paquet marqué ouvert puis cartes ; cadeau : marque puis
+// paquets ; gain : ligne du gain puis écus) se fait dans une transaction : un arrêt du serveur ou une erreur au milieu
+// n'écrit rien, au lieu de laisser des pièces débitées sans paquet ou un paquet ouvert sans ses cartes.
 
 import { randomInt } from 'node:crypto';
 
@@ -13,7 +18,7 @@ import {
 import type { Issue, ReglesPaquets, TypePaquet } from '../moteur/paquets.ts';
 import { NOMS_DECKS } from '../moteur/cartes.ts';
 import type { Version } from '../moteur/collection.ts';
-import type { Sql } from './base.ts';
+import type { Requetes, Sql } from './base.ts';
 import type { Collections, CollectionVue } from './collection.ts';
 import { ErreurAcces } from './parties.ts';
 
@@ -69,13 +74,15 @@ export class Boutique {
    * 5 paquets de divinité en cadeau).
    */
   async donnerCadeau(compteId: number): Promise<void> {
-    const pris = await this.sql.requete(
-      'UPDATE comptes SET cadeau_recu = TRUE WHERE id = $1 AND NOT cadeau_recu AND (deck_depart IS NOT NULL OR acces_complet) RETURNING id', [compteId]);
-    if (!pris.length) return;
-    for (const type of paquetsDuCadeau(this.regles)) {
-      if (!typePaquet(this.regles, type)) continue;
-      await this.sql.requete('INSERT INTO paquets (compte_id, type, origine) VALUES ($1, $2, \'cadeau\')', [compteId, type]);
-    }
+    await this.sql.transaction(async (tx) => {
+      const pris = await tx.requete(
+        'UPDATE comptes SET cadeau_recu = TRUE WHERE id = $1 AND NOT cadeau_recu AND (deck_depart IS NOT NULL OR acces_complet) RETURNING id', [compteId]);
+      if (!pris.length) return;
+      for (const type of paquetsDuCadeau(this.regles)) {
+        if (!typePaquet(this.regles, type)) continue;
+        await tx.requete('INSERT INTO paquets (compte_id, type, origine) VALUES ($1, $2, \'cadeau\')', [compteId, type]);
+      }
+    });
   }
 
   async lire(compteId: number): Promise<BoutiqueVue> {
@@ -114,12 +121,14 @@ export class Boutique {
     const nombre = corps.nombre === undefined ? 1 : corps.nombre;
     if (typeof nombre !== 'number' || !Number.isInteger(nombre) || nombre < 1 || nombre > ACHAT_MAX) throw new ErreurAcces(400, `De 1 à ${ACHAT_MAX} paquets à la fois.`);
     const prix = type.prix * nombre;
-    // Le solde est vérifié et débité d'une seule requête : deux achats simultanés ne peuvent pas le rendre négatif.
-    const debit = await this.sql.requete('UPDATE comptes SET ecus = ecus - $2 WHERE id = $1 AND ecus >= $2 RETURNING ecus', [compteId, prix]);
-    if (!debit.length) throw new ErreurAcces(402, `Il vous faut ${prix} ${prix > 1 ? this.regles.monnaie.pluriel : this.regles.monnaie.singulier}.`, 'ecus_insuffisants');
-    for (let i = 0; i < nombre; i++) {
-      await this.sql.requete('INSERT INTO paquets (compte_id, type, divinite, origine) VALUES ($1, $2, $3, \'achat\')', [compteId, type.id, divinite]);
-    }
+    await this.sql.transaction(async (tx) => {
+      // Le solde est vérifié et débité d'une seule requête : deux achats simultanés ne peuvent pas le rendre négatif.
+      const debit = await tx.requete('UPDATE comptes SET ecus = ecus - $2 WHERE id = $1 AND ecus >= $2 RETURNING ecus', [compteId, prix]);
+      if (!debit.length) throw new ErreurAcces(402, `Il vous faut ${prix} ${prix > 1 ? this.regles.monnaie.pluriel : this.regles.monnaie.singulier}.`, 'ecus_insuffisants');
+      for (let i = 0; i < nombre; i++) {
+        await tx.requete('INSERT INTO paquets (compte_id, type, divinite, origine) VALUES ($1, $2, $3, \'achat\')', [compteId, type.id, divinite]);
+      }
+    });
     return this.lire(compteId);
   }
 
@@ -130,7 +139,13 @@ export class Boutique {
   async ouvrir(compteId: number, idBrut: unknown, diviniteBrute?: unknown): Promise<{ cartes: { id: string; version: Version | null; nouvelle: boolean }[]; nom: string; collection: CollectionVue; boutique: BoutiqueVue }> {
     const id = Number(idBrut);
     if (!Number.isInteger(id)) throw new ErreurAcces(400, 'Paquet inconnu.');
-    const [p] = await this.sql.requete<{ type: string; divinite: Deck | null }>(
+    // Sous le verrou de la collection du compte (le tirage lit la collection, l'ajout l'écrit), dans une transaction.
+    const { cartes, nom } = await this.collections.verrouiller(compteId, () => this.sql.transaction((tx) => this.ouvrirDans(tx, compteId, id, diviniteBrute)));
+    return { cartes, nom, collection: await this.collections.lire(compteId), boutique: await this.lire(compteId) };
+  }
+
+  private async ouvrirDans(tx: Requetes, compteId: number, id: number, diviniteBrute: unknown): Promise<{ cartes: { id: string; version: Version | null; nouvelle: boolean }[]; nom: string }> {
+    const [p] = await tx.requete<{ type: string; divinite: Deck | null }>(
       'SELECT type, divinite FROM paquets WHERE id = $1 AND compte_id = $2 AND ouvert_le IS NULL', [id, compteId]);
     if (!p) throw new ErreurAcces(404, 'Ce paquet n\'existe pas ou a déjà été ouvert.');
     const type = typePaquet(this.regles, p.type);
@@ -140,13 +155,13 @@ export class Boutique {
       if (!DIVINITES_PAQUET.includes(diviniteBrute as Deck)) throw new ErreurAcces(400, 'Choisissez la divinité du paquet.', 'divinite_a_choisir');
       divinite = diviniteBrute as Deck;
     }
-    const tirees = tirerPaquet(this.regles, p.type, divinite, (await this.collections.lire(compteId)).cartes, alea);
+    const tirees = tirerPaquet(this.regles, p.type, divinite, (await this.collections.lire(compteId, tx)).cartes, alea);
     // La condition « pas encore ouvert » est dans la requête : deux clics rapprochés n'ouvrent pas deux fois le paquet.
-    const pris = await this.sql.requete('UPDATE paquets SET ouvert_le = now(), cartes = $3, divinite = $4 WHERE id = $1 AND compte_id = $2 AND ouvert_le IS NULL RETURNING id',
+    const pris = await tx.requete('UPDATE paquets SET ouvert_le = now(), cartes = $3, divinite = $4 WHERE id = $1 AND compte_id = $2 AND ouvert_le IS NULL RETURNING id',
       [id, compteId, JSON.stringify(tirees), divinite]);
     if (!pris.length) throw new ErreurAcces(409, 'Ce paquet a déjà été ouvert.');
-    const cartes = await this.collections.ajouter(compteId, tirees);
-    return { cartes, nom: nomPaquet(type, divinite), collection: await this.collections.lire(compteId), boutique: await this.lire(compteId) };
+    const cartes = await this.collections.ajouterDans(tx, compteId, tirees);
+    return { cartes, nom: nomPaquet(type, divinite) };
   }
 
   /** Gain d'une partie pour ce compte (null : pas encore compté, ou pas de gain pour cette partie). */
@@ -175,11 +190,13 @@ export class Boutique {
         const dujour = await this.sql.requete<{ issue: string }>('SELECT issue FROM gains WHERE compte_id = $1 AND jour = $2 AND montant > 0', [compteId, jour]);
         gain = gainPartie(this.regles, issue, { partiesDuJour: dujour.length, victoiresDuJour: dujour.filter((g) => g.issue === 'victoire').length, tours: fin.tours });
       }
-      const ecrit = await this.sql.requete(
-        `INSERT INTO gains (compte_id, partie, code, jour, issue, montant, detail) VALUES ($1, $2, $3, $4, $5, $6, $7)
-         ON CONFLICT (compte_id, partie) DO NOTHING RETURNING id`,
-        [compteId, fin.cle, fin.code, jour, issue, gain.montant, JSON.stringify(gain.detail)]);
-      if (ecrit.length && gain.montant > 0) await this.sql.requete('UPDATE comptes SET ecus = ecus + $2 WHERE id = $1', [compteId, gain.montant]);
+      await this.sql.transaction(async (tx) => {
+        const ecrit = await tx.requete(
+          `INSERT INTO gains (compte_id, partie, code, jour, issue, montant, detail) VALUES ($1, $2, $3, $4, $5, $6, $7)
+           ON CONFLICT (compte_id, partie) DO NOTHING RETURNING id`,
+          [compteId, fin.cle, fin.code, jour, issue, gain.montant, JSON.stringify(gain.detail)]);
+        if (ecrit.length && gain.montant > 0) await tx.requete('UPDATE comptes SET ecus = ecus + $2 WHERE id = $1', [compteId, gain.montant]);
+      });
     }
   }
 }

@@ -11,9 +11,19 @@ import { mkdirSync } from 'node:fs';
 import { DECKS_DU_JEU, empereurParDefaut } from '../moteur/decks-depart.ts';
 import { DECKS } from '../moteur/types.ts';
 
-/** Ce que le serveur demande à la base : des requêtes à paramètres ($1, $2…) qui renvoient des lignes. */
-export interface Sql {
+/** Des requêtes à paramètres ($1, $2…) qui renvoient des lignes : la base, ou une transaction en cours. */
+export interface Requetes {
   requete<T = Record<string, unknown>>(texte: string, valeurs?: unknown[]): Promise<T[]>;
+}
+
+/** Ce que le serveur demande à la base. */
+export interface Sql extends Requetes {
+  /**
+   * Fait les requêtes de f dans une transaction : toutes écrites, ou aucune si f échoue (son erreur est relancée).
+   * Pendant f, n'utiliser que `tx` : avec PGlite, une requête faite à côté attendrait la fin de la transaction, qui
+   * l'attendrait (relecture du 22/12/2026 : la Boutique débitait puis créait ses paquets en plusieurs écritures).
+   */
+  transaction<T>(f: (tx: Requetes) => Promise<T>): Promise<T>;
   /** Plusieurs instructions sans paramètre (le schéma). */
   executer(texte: string): Promise<void>;
   fermer(): Promise<void>;
@@ -33,6 +43,22 @@ export async function basePostgres(adresse: string): Promise<Sql> {
   return {
     genre: 'postgres',
     async requete(texte, valeurs = []) { return (await reservoir.query(texte, valeurs)).rows; },
+    async transaction(f) {
+      const client = await reservoir.connect();
+      let rompue = false;
+      try {
+        await client.query('BEGIN');
+        const r = await f({ async requete(texte, valeurs = []) { return (await client.query(texte, valeurs)).rows; } });
+        await client.query('COMMIT');
+        return r;
+      } catch (err) {
+        try { await client.query('ROLLBACK'); } catch { rompue = true; }
+        throw err;
+      } finally {
+        // Une connexion qui n'a pas pu annuler n'est pas rendue au réservoir.
+        client.release(rompue || undefined);
+      }
+    },
     async executer(texte) { await reservoir.query(texte); },
     async fermer() { await reservoir.end(); },
   };
@@ -47,6 +73,9 @@ export async function basePglite(dossier: string | null): Promise<Sql> {
   return {
     genre: 'pglite',
     async requete(texte, valeurs = []) { return (await db.query(texte, valeurs)).rows as never[]; },
+    async transaction(f) {
+      return db.transaction((tx) => f({ async requete(texte, valeurs = []) { return (await tx.query(texte, valeurs)).rows as never[]; } }));
+    },
     async executer(texte) { await db.exec(texte); },
     async fermer() { await db.close(); },
   };
