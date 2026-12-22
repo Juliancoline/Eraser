@@ -143,6 +143,8 @@ export class Limiteur {
 const MINUTE = 60_000;
 /** Mots de passe faux sur un même compte depuis une même adresse IP avant l'attente (15 minutes). */
 export const ECHECS_CONNEXION = 8;
+/** Demandes « mot de passe oublié » pour une même adresse e-mail depuis une même adresse IP, par heure. */
+export const OUBLIS_PAR_ADRESSE = 3;
 const TROP = 'Trop de tentatives : réessayez dans quelques minutes.';
 
 // ---------------------------------------------------------------- service
@@ -248,7 +250,9 @@ export class Comptes {
   /** Mot de passe oublié : envoie un lien pour en choisir un nouveau. Ne dit pas si l'adresse a un compte. */
   async oublie(emailBrut: unknown, ip: string): Promise<void> {
     const { cle } = lireEmail(emailBrut);
-    if (!this.limites.autoriser(`oubli:${ip}`, 10, 60 * MINUTE) || !this.limites.autoriser(`oubli:${cle}`, 3, 60 * MINUTE)) throw new ErreurAcces(429, TROP);
+    // Comme la connexion : la limite par adresse e-mail ne vaut que pour l'adresse IP qui demande, pour qu'un tiers
+    // ne puisse pas épuiser les envois du vrai joueur.
+    if (!this.limites.autoriser(`oubli:${ip}`, 10, 60 * MINUTE) || !this.limites.autoriser(`oubli:${ip}:${cle}`, OUBLIS_PAR_ADRESSE, 60 * MINUTE)) throw new ErreurAcces(429, TROP);
     const [c] = await this.sql.requete<LigneCompte>('SELECT * FROM comptes WHERE email_cle = $1', [cle]);
     if (!c) return;
     const jeton = await this.creerJeton(c.id, 'reinitialisation', HEURES_REINITIALISATION);
