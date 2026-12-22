@@ -57,25 +57,29 @@ describe('Tutoriel', () => {
     expect(conforme(a, e, ETAPES.find((x) => x.attendu?.type === 'placer_empereurs')!.attendu!)).toBe(false);
   });
 
-  it('la partie libre se joue jusqu\'au bout, et vite : l\'adversaire s\'essouffle (22/12/2026)', () => {
+  it('la partie libre se joue jusqu\'au bout : l\'adversaire s\'essouffle sans mourir de fatigue (22/12/2026)', () => {
     let e = etapesGuidees();
-    const debut = e.tour;
-    // Le deck adverse est presque vide : la fatigue le ronge bientôt.
-    expect(e.construits!.piles[1].length).toBeLessThanOrEqual(3);
+    // Son deck ne se vide pas pendant la partie : c'est au joueur d'aller chercher son Empereur.
+    expect(e.construits!.piles[1].length).toBeGreaterThanOrEqual(30);
     const ctx = contexteIA(OPTIONS_TUTORIEL.decksConstruits!, GRAINE_TUTORIEL);
     let tour = e.tour, poses = 0;
-    for (let i = 0; i < 3000 && !e.resultat; i++) {
-      if (e.tour !== tour) { tour = e.tour; ctx.essais = 0; poses = 0; }
+    const enJeu: number[] = [];
+    for (let i = 0; i < 6000 && !e.resultat; i++) {
+      if (e.tour !== tour) {
+        tour = e.tour; ctx.essais = 0; poses = 0;
+        if (e.joueurActif === 0) enJeu.push(e.pions.filter((p) => p.proprietaire === 1 && !p.empereur).length);
+      }
       const j = joueurAttendu(e);
       const r = appliquer(e, prochaineAction(j === 1 ? etatPourIA(e, poses) : e, j, ctx));
       const pions = r.evenements.filter((v) => v.type === 'carte_jouee' && v.joueur === 1 && v.categorie === 'Pion').length;
       poses += pions;
       expect(poses, 'un pion adverse par tour au plus').toBeLessThanOrEqual(1);
+      expect(r.evenements.some((v) => v.type === 'degats' && v.raison === 'fatigue'), 'personne ne meurt de fatigue').toBe(false);
       e = r.etat;
     }
     expect(e.resultat?.vainqueur).toBe(0);
-    // Même si votre camp joue aussi mal que l'IA des simulations, la partie libre dure moins de 8 tours chacun.
-    expect(e.tour - debut).toBeLessThan(16);
+    // Peu de pions adverses à percer : 3 au plus au début de chacun de vos tours (de 3 à 8 avant le 22/12/2026).
+    expect(Math.max(...enJeu)).toBeLessThanOrEqual(3);
   }, 60_000);
 
   it('etatPourIA : une fois son pion du tour posé, l\'adversaire ne voit plus ses cartes de pion', () => {

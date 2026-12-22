@@ -20,18 +20,20 @@ const DECK_JOUEUR = [
   'universelles-marche-aux-armes', 'universelles-mercenaire', 'universelles-chevalier', 'universelles-archer',
   // Pioches des tours guidés.
   'filitus-guerrier', 'universelles-bandages-de-campagne', 'universelles-mercenaire', 'universelles-mage', 'universelles-mercenaire',
-  // La suite, pour finir la partie librement.
+  // La suite, pour finir la partie librement ; assez longue pour ne pas se vider (pas de fatigue).
   'universelles-chevalier', 'filitus-benediction', 'universelles-mercenaire', 'filitus-chevalier', 'universelles-archer',
   'universelles-porte-etendard', 'filitus-guerrier', 'universelles-bandages-de-campagne', 'universelles-chevalier',
   'universelles-mage', 'filitus-chevalier', 'universelles-archer', 'universelles-mercenaire', 'filitus-guerrier',
   'universelles-chevalier', 'universelles-mage', 'universelles-archer', 'universelles-mercenaire', 'universelles-chevalier',
   'universelles-archer', 'universelles-mage',
+  ...Array.from({ length: 3 }, () => ['universelles-chevalier', 'universelles-mercenaire', 'universelles-archer', 'universelles-mage', 'universelles-bandages-de-campagne']).flat(),
 ];
 
 /**
- * Le deck de l'adversaire, le Culte de la peste (Héra). Court et faible (22/12/2026, demande de Julian : la fin du
- * tutoriel était trop longue, trop de pions adverses à percer) : la main de départ, ses trois pioches des tours guidés,
- * puis seulement trois cartes. Une fois son deck vide, la fatigue le ronge à chaque tour, ce qui finit la partie.
+ * Le deck de l'adversaire, le Culte de la peste (Héra). Faible (22/12/2026, demande de Julian : la fin du tutoriel
+ * était trop longue, trop de pions adverses à percer) : des pions à 1 faveur, et il n'en pose qu'un par tour
+ * (PIONS_ADVERSES_PAR_TOUR), et dans la partie libre il ne pioche qu'une carte de pion sur deux. Assez long pour ne jamais se vider pendant la partie : il ne doit pas mourir de fatigue,
+ * c'est au joueur d'aller chercher son Empereur.
  */
 const DECK_ADVERSAIRE = [
   // Main de départ.
@@ -39,7 +41,7 @@ const DECK_ADVERSAIRE = [
   // Pioches des tours guidés (le premier Fidèle d'Héra est posé au troisième tour).
   'hera-archer', 'hera-archer', 'hera-archer',
   // La partie libre.
-  'hera-saignee', 'hera-archer', 'hera-archer',
+  ...Array.from({ length: 6 }, () => ['hera-archer', 'hera-champ-pestifere', 'hera-guerrier', 'hera-saignee', 'hera-repandeur-de-peste', 'hera-champ-pestifere']).flat(),
 ];
 
 /** Partie libre : l'adversaire pose au plus ce nombre de pions par tour (essoufflé). */

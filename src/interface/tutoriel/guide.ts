@@ -31,8 +31,6 @@ let remarque: string | null = null;
 let leurreAdverse: string | null = null;
 /** Partie libre : pions posés par l'adversaire pendant son tour en cours (il n'en pose qu'un, etatPourIA). */
 let pionsAdverses = { tour: -1, n: 0 };
-/** La fatigue de l'adversaire (deck vide) a déjà été expliquée. */
-let fatigueVue = false;
 let replie = false;
 /** Numéro de la partie : un script lancé pour une partie abandonnée s'arrête. */
 let partie = 0;
@@ -418,12 +416,6 @@ const pilote: Pilote = {
       if (v.type !== 'carte_jouee' || v.joueur !== 1 || v.categorie !== 'Pion') continue;
       pionsAdverses = pionsAdverses.tour === e.tour ? { tour: e.tour, n: pionsAdverses.n + 1 } : { tour: e.tour, n: 1 };
     }
-    if (!fatigueVue && evenements.some((v) => v.type === 'degats' && v.raison === 'fatigue')) {
-      fatigueVue = true;
-      remarque = `<b>Son deck est vide.</b> Un joueur qui ne peut plus piocher subit la <b>fatigue</b> : au début de chacun de ses tours, tous ses pions et ses Empereurs perdent 1 PV, puis 2, puis 4… Le Culte s'épuise : achevez-le.`;
-      replie = false;
-      dessinerBulle();
-    }
     if (leurreAdverse && evenements.some((v) => v.type === 'elimination' && v.victime === leurreAdverse)) {
       remarque = `<b>C'était le leurre !</b> Le Faux-Empereur tombe sans rien changer… sauf que vous savez maintenant où est le vrai. Finissez-en.`;
       replie = false;
@@ -466,7 +458,7 @@ export function lancerTutoriel(s?: SortiesTutoriel): void {
   if (s) sorties = s;
   partie++;
   etape = 0; coupFait = false; fin = null; remarque = null; replie = false; leurreAdverse = null;
-  pionsAdverses = { tour: -1, n: 0 }; fatigueVue = false;
+  pionsAdverses = { tour: -1, n: 0 };
   if (relancer) relancer.hidden = true;
   demarrerPilote(GRAINE_TUTORIEL, OPTIONS_TUTORIEL, pilote, {
     num: 'I', mode: 'Tutoriel', statut: 'Préparation du plateau',
