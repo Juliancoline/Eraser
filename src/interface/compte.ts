@@ -19,6 +19,8 @@ import { allerA, sceneAcces } from './ecrans.ts';
 import { jetonTable, tiroirAcces } from './scene-menu.ts';
 import { nomsDivinites, partsDivinites } from './couleurs-deck.ts';
 import { htmlChargement } from './chargement.ts';
+import { historiqueHtml } from './historique.ts';
+import type { LigneHistorique } from '../serveur/profils.ts';
 import type { DeckJoueur } from '../moteur/decks-joueur.ts';
 import { collectionChargee, retenirBoutique, retenirCollection, retenirDecks, retenirParties, retenirSeul } from './ma-collection.ts';
 import type { BoutiqueVue } from '../serveur/boutique.ts';
@@ -332,6 +334,8 @@ let stats: Record<string, unknown> | null = null;
 function remplirStats(): void {
   if (!stats || typeof document === 'undefined') return;
   for (const b of document.querySelectorAll<HTMLElement>('.zc [data-zc]')) b.textContent = String(stats[b.dataset.zc ?? ''] ?? '—');
+  const h = document.querySelector<HTMLElement>('.zc .zc-hist');
+  if (h) h.innerHTML = historiqueHtml(stats.historique as LigneHistorique[] | undefined);
 }
 
 /** Le contenu de « Mon compte » posé sur la scène du menu ; `fond` : l'illustration de l'Empereur du menu. */
@@ -356,7 +360,8 @@ export function sceneCompte(fond: string | null): string {
   return `<div class="zc"><div class="zc-fond"${fond ? ` style="background-image:url('${fond}')"` : ''}></div>
 <button type="button" class="zj-retour" data-action="ecran" data-ecran="menu" aria-label="Retour au menu"></button><header class="zc-titre"><h1>Mon compte</h1></header>
 <section class="zc-g"><div class="zc-sceau" aria-hidden="true"><span>${echapper(c.pseudo.charAt(0).toUpperCase())}</span></div><h2>${echapper(c.pseudo)}</h2><p class="zc-it">${date ? `Inscrit le ${date} · ` : ''}non classé</p>
-<div class="zc-stats">${chiffre('parties', 'Parties')}${chiffre('victoires', 'Victoires', 'v')}${chiffre('defaites', 'Défaites')}${chiffre('nulles', 'Nulles')}</div></section>
+<div class="zc-stats">${chiffre('parties', 'Parties')}${chiffre('victoires', 'Victoires', 'v')}${chiffre('defaites', 'Défaites')}${chiffre('nulles', 'Nulles')}</div>
+<h3 class="zc-sec zc-sec-hist">Dernières parties</h3><div class="zc-hist">${stats ? historiqueHtml(stats.historique as LigneHistorique[] | undefined) : '<p class="historique-vide">Chargement…</p>'}</div></section>
 <section class="zc-d">${note()}<h3 class="zc-sec">Compte</h3><dl class="zc-fiche"><div><dt>Adresse</dt><dd>${echapper(c.email)}</dd></div>${collection ? `<div><dt>Collection</dt><dd>${depart ? echapper(depart.nom) : 'Toutes les cartes'}<span>${collection}</span></dd></div>` : ''}</dl>
 <form class="compte-formulaire zc-form" data-action="compte-mot-de-passe" novalidate><h3 class="zc-sec">Changer de mot de passe</h3><input type="text" name="pseudo" autocomplete="username" value="${echapper(c.pseudo)}" hidden><div class="zc-deux">${champ({ nom: 'ancien', libelle: 'Actuel', type: 'password', autocomplete: 'current-password' })}${champ({ nom: 'nouveau', libelle: 'Nouveau', type: 'password', autocomplete: 'new-password', min: MDP_MIN })}</div>${bouton('Changer', ' leger')}</form>
 ${co?.accesComplet ? '' : `<form class="compte-formulaire zc-form" data-action="compte-code" novalidate><h3 class="zc-sec">Code des testeurs</h3><div class="zc-ligne">${champ({ nom: 'code', libelle: 'Le code donné par l\'auteur', type: 'password', autocomplete: 'off' })}${bouton('Débloquer', ' leger')}</div></form>`}

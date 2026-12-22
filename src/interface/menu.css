@@ -7490,3 +7490,20 @@
 .zk-testeurs .zk-form {
   margin-top: calc(14 * var(--p));
 }
+
+/* « Mon compte » : historique des dernières parties sous les chiffres (22/12/2026). */
+.zc-sec-hist {
+  margin-top: calc(30 * var(--p));
+  width: calc(660 * var(--p));
+}
+.zc-hist {
+  width: calc(660 * var(--p));
+  max-height: calc(205 * var(--p));
+  overflow-y: auto;
+  font-family: var(--police-texte, "EB Garamond", serif);
+  font-size: calc(16 * var(--p));
+  color: var(--creme);
+}
+.zc-hist .historique li {
+  padding: calc(3 * var(--p)) 0;
+}

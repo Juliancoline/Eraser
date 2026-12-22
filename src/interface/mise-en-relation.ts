@@ -14,6 +14,8 @@ import { MODELES } from '../moteur/cartes.ts';
 import { echapper, dosHtml } from './carte.ts';
 import { compteActuel } from './compte.ts';
 import { relationAvec } from './amis.ts';
+import { historiqueHtml } from './historique.ts';
+import type { LigneHistorique } from '../serveur/profils.ts';
 import { deckPourChoix, listeDuChoix, modifierChoix, premierJouable, raisonChoix } from './choix-deck.ts';
 import type { ChoixDeck } from './choix-deck.ts';
 import { partiesEnCours } from './ma-collection.ts';
@@ -238,7 +240,7 @@ export function clicTrouver(el: HTMLElement, retour: () => void): boolean {
 
 interface Profil {
   pseudo: string; inscritLe: string; parties: number; victoires: number; defaites: number; nulles: number; trouvees: number;
-  derniereLe: string | null; cote: number | null;
+  derniereLe: string | null; cote: number | null; historique?: LigneHistorique[];
 }
 
 let fiche: HTMLElement | null = null;
@@ -300,7 +302,9 @@ export async function ouvrirProfil(pseudo: string): Promise<void> {
       <li>Inscrit le ${date(p.inscritLe)}</li>
       <li>${p.derniereLe ? `Dernière partie le ${date(p.derniereLe)}` : 'Aucune partie en ligne terminée'}</li>
     </ul>
-    <p class="meta">Parties en ligne terminées entre deux comptes, hors bac à sable.</p>
+    <p class="meta">Chiffres : parties en ligne terminées entre deux comptes, hors bac à sable.</p>
+    <h3 class="profil-sous-titre">Dernières parties</h3>
+    ${historiqueHtml(p.historique)}
     <div class="profil-bas">${boutonAmiProfil(p.pseudo)}<button type="button" class="bouton petit" data-fermer-profil>Fermer</button></div>`;
   el.querySelector<HTMLElement>('[data-fermer-profil]')?.focus();
 }

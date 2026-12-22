@@ -451,7 +451,7 @@ describe('Serveur : revanche', () => {
     expect(divinites).toEqual([DECKS_DEPART[1]!.divinite, DECKS_DEPART[0]!.divinite]);
   });
 
-  it("garde le champ revanche dans les messages suivants, message initial d'un nouvel abonné compris", () => {
+  it("garde le champ revanche dans les messages suivants, message initial d'un nouvel abonné compris", async () => {
     const dossier = mkdtempSync(join(tmpdir(), 'lqd-'));
     const p = partieTerminee({}, dossier);
     const ra = p.parties.revanche(p.code, p.a.jeton);
@@ -460,8 +460,10 @@ describe('Serveur : revanche', () => {
     expect(tardif[0]).toMatchObject({ initial: true, revanche: ra.code });
     quitter(); // le départ d'un joueur diffuse la présence : ce message aussi porte le code
     expect(p.recus.b.at(-1)!.revanche).toBe(ra.code);
-    // Après un redémarrage du serveur : le code et les sièges sont retrouvés.
+    // Après un redémarrage du serveur : le code et les sièges sont retrouvés. Une partie terminée n'est plus chargée au
+    // démarrage : elle est relue à la demande, avec sa revanche.
     const relancee = new Parties(dossier);
+    await relancee.assurer(p.code);
     const recus: Message[] = [];
     relancee.abonner(p.code, { joueur: 1, envoyer: (m) => recus.push(m) });
     expect(recus[0].revanche).toBe(ra.code);

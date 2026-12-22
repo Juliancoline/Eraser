@@ -18,7 +18,7 @@ import { ErreurRegle } from '../moteur/types.ts';
 import type { Action, DeckConstruit, Etat, Evenement, IdJoueur, OptionsRegles } from '../moteur/types.ts';
 import type { Resolution } from '../moteur/partie.ts';
 import type { Vue } from '../moteur/vue.ts';
-import { StockageFichiers } from './stockage.ts';
+import { estFinie, StockageFichiers } from './stockage.ts';
 import type { StockageParties } from './stockage.ts';
 import type { FinDePartie } from './boutique.ts';
 import type { Penseur } from './ordinateur.ts';
@@ -120,7 +120,12 @@ interface Partie {
   /** Pas sauvegardés : la minuterie du chrono, et l'heure des derniers messages de chaque joueur (limite par minute). */
   minuterie?: ReturnType<typeof setTimeout>;
   envois: [number[], number[]];
+  /** Pas sauvegardé : heure de la dernière activité (action, message, abonné qui arrive ou part), pour ranger(). */
+  vu: number;
 }
+
+/** Une partie terminée sans personne qui la regarde quitte la mémoire au bout de ce temps sans activité (ranger). */
+export const GARDE_FINIE_MS = 10 * 60_000;
 
 const EVENEMENTS_GARDES = 400;
 const CHRONO_MIN = 10;
@@ -185,6 +190,8 @@ function lireOrdinateur(o: unknown): Partie['ordinateur'] {
 export class Parties {
   private readonly parties = new Map<string, Partie>();
   private readonly stockage: StockageParties | null;
+  /** Parties en cours de relecture (assurer), pour ne pas les relire deux fois à la fois. */
+  private readonly relectures = new Map<string, Promise<void>>();
 
   /**
    * source : un dossier de fichiers (chemin), aucun stockage (null), ou un stockage avec les parties déjà lues
@@ -196,7 +203,56 @@ export class Parties {
       this.stockage = fichiers;
       sauvees = fichiers.lire();
     } else this.stockage = source;
-    for (const d of (sauvees ?? []) as Record<string, any>[]) this.charger(d);
+    // Les parties terminées ne sont pas gardées en mémoire quand le stockage sait les relire (demande de Julian du
+    // 22/12/2026) : elles reviennent si on les redemande (écran de fin, revanche, lien), voir assurer.
+    for (const d of (sauvees ?? []) as Record<string, any>[]) if (!this.stockage?.lireUne || !estFinie(d)) this.charger(d);
+  }
+
+  /**
+   * Remet en mémoire une partie gardée dans le stockage, si elle n'y est plus (partie terminée rangée, ou pas chargée au
+   * démarrage), avec la revanche qu'elle désigne. À appeler avant toute route qui nomme une partie par son code.
+   */
+  async assurer(brut: string, revanche = true): Promise<void> {
+    const code = String(brut).toUpperCase();
+    if (!this.parties.has(code) && this.stockage?.lireUne) {
+      let r = this.relectures.get(code);
+      if (!r) {
+        r = (async () => {
+          try {
+            const d = await this.stockage!.lireUne!(code);
+            if (d && !this.parties.has(code)) this.charger(d as Record<string, any>);
+          } catch (err) {
+            console.error(`Partie ${code} : relecture impossible`, err);
+          }
+        })().finally(() => this.relectures.delete(code));
+        this.relectures.set(code, r);
+      }
+      await r;
+    }
+    const p = this.parties.get(code);
+    if (p && revanche && p.revanche) await this.assurer(p.revanche.code, false);
+  }
+
+  /**
+   * Retire de la mémoire les parties terminées que personne ne regarde depuis GARDE_FINIE_MS (elles restent dans le
+   * stockage, relues par assurer). Rien n'est rangé sans stockage qui sache relire. Rend le nombre de parties rangées.
+   */
+  ranger(maintenant = Date.now()): number {
+    if (!this.stockage?.lireUne) return 0;
+    let n = 0;
+    for (const p of this.parties.values()) {
+      if (!p.etat.resultat || p.abonnes.size || p.pense || maintenant - p.vu < GARDE_FINIE_MS) continue;
+      clearTimeout(p.minuterie);
+      this.parties.delete(p.code);
+      n++;
+    }
+    return n;
+  }
+
+  /** Range les parties terminées toutes les minutes (serveur en service ; les tests appellent ranger eux-mêmes). */
+  demarrerRangement(): void {
+    const t = setInterval(() => this.ranger(), 60_000);
+    (t as { unref?: () => void }).unref?.();
   }
 
   /** Parties gardées dans la base de données. */
@@ -225,7 +281,7 @@ export class Parties {
         code: d.code, etat: d.etat, jetons: d.jetons, comptes: d.comptes ?? [null, null], creeeLe: d.creeeLe, abonnes: new Set(), evenements,
         noms: d.noms ?? {}, bilan, revanche: d.revanche ?? null, trouvee: !!d.trouvee, chat: d.chat ?? [],
         // Après un redémarrage, le joueur attendu repart d'un temps plein (il a pu perdre la connexion).
-        chrono: null, manques: d.manques ?? [0, 0], envois: [[], []], ordinateur: lireOrdinateur(d.ordinateur),
+        chrono: null, manques: d.manques ?? [0, 0], envois: [[], []], ordinateur: lireOrdinateur(d.ordinateur), vu: Date.now(),
       });
       this.armer(this.parties.get(d.code)!);
     } catch (err) {
@@ -272,6 +328,7 @@ export class Parties {
       manques: [0, 0],
       envois: [[], []],
       ordinateur: null,
+      vu: Date.now(),
     };
     this.parties.set(code, partie);
     this.sauver(partie);
@@ -451,11 +508,13 @@ export class Parties {
     const p = this.partie(code);
     abonne.envoyer({ ...this.message(p, abonne.joueur, evenementsPour(p.evenements, abonne.joueur)), initial: true, noms: p.noms, chat: p.chat });
     p.abonnes.add(abonne);
+    p.vu = Date.now();
     // Seul un joueur qui se branche ou se débranche change ce que voient les autres (« connecté ») : un spectateur
     // ne rediffuse rien (sans quoi 400 spectateurs faisaient envoyer des centaines de mégaoctets).
     if (abonne.joueur !== null) this.diffuser(p, []);
     return () => {
       p.abonnes.delete(abonne);
+      p.vu = Date.now();
       if (abonne.joueur !== null) this.diffuser(p, []);
     };
   }
@@ -484,6 +543,7 @@ export class Parties {
   private enregistrer(p: Partie, r: Resolution): void {
     const dejaFinie = p.etat.resultat !== null;
     p.etat = r.etat;
+    p.vu = Date.now();
     if (!dejaFinie && p.etat.resultat) this.signalerFin(p);
     for (const pion of p.etat.pions) p.noms[pion.uid] = pion.nom;
     p.evenements.push(...r.evenements);
@@ -588,6 +648,7 @@ export class Parties {
     recents.push(maintenant);
     const ligne: LigneChat = { joueur, texte: propre, le: new Date(maintenant).toISOString() };
     p.chat.push(ligne);
+    p.vu = Date.now();
     if (p.chat.length > r.messages_gardes) p.chat.splice(0, p.chat.length - r.messages_gardes);
     this.sauver(p);
     for (const a of p.abonnes) a.envoyer({ ...this.message(p, a.joueur, []), chat: [ligne] });
@@ -712,6 +773,7 @@ export class Parties {
     const joueur = this.joueurDe(code, jeton);
     if (joueur === null) throw new ErreurAcces(403, 'Seuls les deux joueurs de cette partie peuvent demander une revanche.');
     if (!p.etat.resultat) throw new ErreurAcces(400, 'La partie n\'est pas terminée.');
+    p.vu = Date.now();
     // La revanche a été effacée (son créateur a quitté son salon) : une nouvelle se crée.
     if (p.revanche && !this.parties.has(p.revanche.code)) p.revanche = null;
     const deja = p.revanche?.sieges[joueur];
@@ -766,9 +828,17 @@ export class Parties {
 
   private signalerFin(p: Partie): void {
     if (!this.surFin) return;
+    const r = p.etat.resultat!;
+    const decks = p.etat.options.decksConstruits;
+    const empereur = (j: IdJoueur) => p.etat.construits?.empereurs?.[j] ?? decks?.[j]?.empereur ?? null;
     const fin: FinDePartie = {
       cle: `${p.code}:${p.creeeLe}`, code: p.code, comptes: [p.comptes[0]?.id ?? null, p.comptes[1]?.id ?? null],
-      vainqueur: p.etat.resultat!.vainqueur, tours: p.etat.tour, bacASable: !!p.etat.options.bacASable, trouvee: p.trouvee,
+      vainqueur: r.vainqueur, tours: p.etat.tour, bacASable: !!p.etat.options.bacASable, trouvee: p.trouvee,
+      ordinateur: p.ordinateur ? { joueur: p.ordinateur.joueur, niveau: p.ordinateur.niveau } : null,
+      fin: r.vainqueur === null ? 'nulle' : r.raison.startsWith('Abandon : trop') ? 'temps' : r.raison.startsWith('Abandon') ? 'abandon'
+        : r.raison.includes('gagne la partie') ? 'effet' : 'empereur',
+      empereurs: [empereur(0), empereur(1)],
+      decks: [decks?.[0]?.nom ?? null, decks?.[1]?.nom ?? null],
     };
     this.surFin(fin).catch((err) => console.error('Gains de fin de partie :', err));
   }

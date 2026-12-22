@@ -22,12 +22,12 @@ import { DECKS_DEPART, DECKS_DU_JEU, empereurParDefaut } from '../src/moteur/dec
 import type { Sql } from '../src/serveur/base.ts';
 import { Comptes, hacherMotDePasse, Limiteur, lirePseudo, verifierMotDePasse } from '../src/serveur/comptes.ts';
 import { expediteurMemoire, mettreEnPage } from '../src/serveur/courriel.ts';
-import { Parties } from '../src/serveur/parties.ts';
+import { GARDE_FINIE_MS, Parties } from '../src/serveur/parties.ts';
 import { PenseurDirect } from '../src/serveur/ordinateur.ts';
 import { actionsForcees, attente } from '../src/moteur/chrono.ts';
 import type { Etat } from '../src/moteur/types.ts';
 import { FileAttente } from '../src/serveur/file-attente.ts';
-import { Profils } from '../src/serveur/profils.ts';
+import { HISTORIQUE, Profils } from '../src/serveur/profils.ts';
 import { Amis } from '../src/serveur/amis.ts';
 import type { Message } from '../src/serveur/parties.ts';
 import { StockageBase } from '../src/serveur/stockage.ts';
@@ -851,8 +851,85 @@ describe('Mise en relation (étape 7) : file amicale, profils, discussion', () =
     const pb = (await a.n.appel(`/api/profil?pseudo=${encodeURIComponent(b.pseudo)}`)).corps;
     expect(pb).toMatchObject({ pseudo: b.pseudo, parties: 1, victoires: 0, defaites: 1, nulles: 0, trouvees: 0, cote: null });
     expect(JSON.stringify(pb)).not.toContain('@');
+    // Historique : sur sa propre fiche, les Empereurs et les decks ; sur celle d'un autre, jamais.
+    expect(pb.historique).toEqual([expect.objectContaining({ issue: 'defaite', adversaire: a.pseudo, ordinateur: null, tours: 20, fin: 'empereur', trouvee: false })]);
+    expect(pb.historique[0]).not.toHaveProperty('empereur');
+    const soi = (await b.n.appel(`/api/profil?pseudo=${encodeURIComponent(b.pseudo)}`)).corps.historique[0];
+    expect(soi.empereur).toBe(DECKS_DEPART[1]!.empereur);
+    expect(soi.empereurAdverse).toBe(DECKS_DEPART[0]!.empereur);
+    expect(soi.deck).toBe(DECKS_DEPART[1]!.nom);
     expect((await a.n.appel('/api/profil?pseudo=personne-ici')).statut).toBe(404);
     expect((await navigateur('10.9.9.8').appel(`/api/profil?pseudo=${a.pseudo}`)).statut).toBe(401);
+  });
+});
+
+describe('Parties terminées hors de la mémoire, historique du profil (22/12/2026)', () => {
+  const memoire = () => (parties as unknown as { parties: Map<string, unknown> }).parties;
+
+  it('une partie terminée que personne ne regarde quitte la mémoire, et revient quand on la redemande', async () => {
+    const a = await compteConfirme('rangee', DECKS_DEPART[0]!.id);
+    const b = await compteConfirme('rangeur', DECKS_DEPART[1]!.id);
+    const creee = await a.n.appel('/api/parties', {});
+    const code = creee.corps.code as string;
+    const rejoint = await b.n.appel(`/api/parties/${code}/rejoindre`, {});
+    // Une partie en cours ne quitte jamais la mémoire.
+    parties.ranger(Date.now() + GARDE_FINIE_MS * 10);
+    expect(memoire().has(code)).toBe(true);
+    expect((await b.n.appel(`/api/parties/${code}/actions`, { jeton: rejoint.corps.jeton, action: { type: 'abandonner' } })).statut).toBe(200);
+    // Terminée, mais regardée : elle reste.
+    const recus: Message[] = [];
+    const desabonner = parties.abonner(code, { joueur: 0, envoyer: (m) => recus.push(m) });
+    parties.ranger(Date.now() + GARDE_FINIE_MS * 10);
+    expect(memoire().has(code)).toBe(true);
+    desabonner();
+    // Juste terminée : elle reste le temps de l'écran de fin.
+    parties.ranger();
+    expect(memoire().has(code)).toBe(true);
+    parties.ranger(Date.now() + GARDE_FINIE_MS + 1000);
+    expect(memoire().has(code)).toBe(false);
+    // Redemandée (écran de fin rechargé, lien) : elle est relue dans la base, avec son résultat.
+    await parties.vider();
+    const lue = await a.n.appel(`/api/parties/${code}?jeton=${creee.corps.jeton}`);
+    expect(lue.corps).toEqual({ code, joueur: 0 });
+    expect(memoire().has(code)).toBe(true);
+    const flux: Message[] = [];
+    parties.abonner(code, { joueur: 0, envoyer: (m) => flux.push(m) })();
+    expect(flux[0]!.vue.resultat?.vainqueur).toBe(0);
+    // La revanche marche encore sur une partie relue.
+    parties.ranger(Date.now() + GARDE_FINIE_MS + 1000);
+    const rev = await a.n.appel(`/api/parties/${code}/revanche`, { jeton: creee.corps.jeton });
+    expect(rev.statut).toBe(200);
+    parties.ranger(Date.now() + GARDE_FINIE_MS + 1000);
+    expect((await b.n.appel(`/api/parties/${code}/revanche`, { jeton: rejoint.corps.jeton })).corps.code).toBe(rev.corps.code);
+    // Au redémarrage, les parties terminées ne sont plus chargées ; elles se relisent à la demande.
+    await parties.vider();
+    const relancees = await Parties.ouvrir(new StockageBase(sql));
+    const interne = (relancees as unknown as { parties: Map<string, unknown> }).parties;
+    expect(interne.has(code)).toBe(false);
+    expect(interne.has(rev.corps.code)).toBe(true);
+    await relancees.assurer(code);
+    expect(interne.has(code)).toBe(true);
+    expect((await sql.requete<{ finie: boolean }>('SELECT finie FROM parties WHERE code = $1', [code]))[0]!.finie).toBe(true);
+    // Une partie inconnue ne se relit pas.
+    await relancees.assurer('ZZZZZZ');
+    expect(interne.has('ZZZZZZ')).toBe(false);
+  });
+
+  it('l\'historique garde les 10 dernières parties, la plus récente d\'abord', async () => {
+    const a = await compteConfirme('histoire', DECKS_DEPART[0]!.id);
+    const b = await compteConfirme('histoires', DECKS_DEPART[1]!.id);
+    const idDe = async (pseudo: string) => (await sql.requete<{ id: number }>('SELECT id FROM comptes WHERE pseudo = $1', [pseudo]))[0]!.id;
+    const [ia, ib] = [await idDe(a.pseudo), await idDe(b.pseudo)];
+    for (let i = 0; i < 12; i++) {
+      await profils.enregistrer({ cle: `H${i}:x`, code: `H${i}`, comptes: [ia, ib], vainqueur: i % 2 ? 1 : 0, tours: 2 * i + 1, bacASable: false, trouvee: i === 11, fin: 'empereur' });
+      await sql.requete('UPDATE resultats SET le = now() + make_interval(secs => $1) WHERE partie = $2', [i, `H${i}:x`]);
+    }
+    // En bac à sable, rien n'est noté.
+    await profils.enregistrer({ cle: 'HB:x', code: 'HB', comptes: [ia, ib], vainqueur: 0, tours: 99, bacASable: true, trouvee: false });
+    const h = (await b.n.appel(`/api/profil?pseudo=${a.pseudo}`)).corps.historique as { issue: string; tours: number; trouvee: boolean }[];
+    expect(h).toHaveLength(HISTORIQUE);
+    expect(h[0]).toMatchObject({ issue: 'defaite', tours: 12, trouvee: true });
+    expect(h.at(-1)).toMatchObject({ issue: 'victoire', tours: 3 });
   });
 });
 
@@ -907,6 +984,10 @@ describe('Contre l\'ordinateur', () => {
     expect(interne(code).etat.resultat?.vainqueur).toBe(1);
     await new Promise((ok) => setTimeout(ok, 50));
     expect((await a.n.appel(`/api/profil?pseudo=${a.pseudo}`)).corps.parties).toBe(0);
+    // Mais elle entre dans son historique.
+    expect((await a.n.appel(`/api/profil?pseudo=${a.pseudo}`)).corps.historique).toEqual([
+      expect.objectContaining({ issue: 'defaite', adversaire: null, ordinateur: 'Facile', fin: 'abandon', empereur: DECKS_DEPART[2]!.empereur }),
+    ]);
     expect((await a.n.appel(`/api/boutique/gain?partie=${code}`)).corps.gain).toBeNull();
   });
 

@@ -238,6 +238,15 @@ export const MIGRATIONS: readonly string[] = [
      PRIMARY KEY (compte_id, empreinte)
    );
    CREATE INDEX appareils_empreinte ON appareils(empreinte);`,
+  // Version 11 (22/12/2026, demandes de Julian : « Garde les parties terminées hors de la mémoire du serveur », et
+  // « l'historique des 10 dernières parties » dans le profil) : les parties terminées sont marquées (le serveur ne les
+  // charge plus au démarrage, il les relit à la demande), et chaque résultat garde de quoi l'écrire dans l'historique :
+  // code de la partie, tours, façon dont elle a fini, niveau de l'Ordinateur, Empereur et nom du deck de chaque camp.
+  `ALTER TABLE parties ADD COLUMN finie BOOLEAN NOT NULL DEFAULT FALSE;
+   UPDATE parties SET finie = COALESCE(jsonb_typeof(donnees->'etat'->'resultat') = 'object', FALSE);
+   ALTER TABLE resultats ADD COLUMN code TEXT, ADD COLUMN tours INTEGER, ADD COLUMN fin TEXT, ADD COLUMN ordinateur TEXT,
+     ADD COLUMN empereur TEXT, ADD COLUMN empereur_adverse TEXT, ADD COLUMN deck TEXT, ADD COLUMN deck_adverse TEXT;
+   CREATE INDEX resultats_compte_le ON resultats(compte_id, le DESC);`,
 ];
 
 /** Texte SQL sûr d'un id de data/ (lettres, chiffres, tirets, soulignés). */

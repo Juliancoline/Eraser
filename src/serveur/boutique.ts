@@ -52,7 +52,16 @@ export interface FinDePartie {
   bacASable: boolean;
   /** Partie trouvée par la file d'attente (étape 7). */
   trouvee: boolean;
+  /** Contre l'ordinateur : son siège et son niveau (pour l'historique du joueur ; pas de gain). */
+  ordinateur?: { joueur: 0 | 1; niveau: string } | null;
+  /** Comment elle a fini : Empereur éliminé, abandon, abandon au chrono, effet d'une carte, nulle. */
+  fin?: FaconFin;
+  /** Empereur (id de sa carte) et nom du deck de chaque siège, pour l'historique. */
+  empereurs?: [string | null, string | null];
+  decks?: [string | null, string | null];
 }
+
+export type FaconFin = 'empereur' | 'abandon' | 'temps' | 'effet' | 'nulle';
 
 const ACHAT_MAX = 10;
 /** L'identifiant d'un navigateur, tel que le cookie le garde : 32 chiffres hexadécimaux tirés au hasard par le serveur. */

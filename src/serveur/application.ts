@@ -436,6 +436,8 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
       return repondre(res, 201, parties.creer(lireOptionsReglables(corps.options), await deckDuJoueur(c, corps.deck), joueur(c)));
     }
     const code = (morceaux[2] ?? '').toUpperCase();
+    // Une partie terminée n'est plus en mémoire (parties.ranger) : elle est relue dans la base si on la redemande.
+    if (/^[A-Z0-9]{1,12}$/.test(code)) await parties.assurer(code);
     // GET /api/parties/:code?jeton=… : la partie existe-t-elle encore, et ce jeton y a-t-il un siège ?
     if (req.method === 'GET' && morceaux.length === 3) return repondre(res, 200, { code, joueur: parties.joueurDe(code, url.searchParams.get('jeton')) });
     if (morceaux.length !== 4) return repondre(res, 404, { erreur: 'Adresse inconnue.' });
@@ -499,8 +501,8 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
         return repondre(res, 201, parties.creerContreOrdinateur(await deckDuJoueur(c, corps.deck), joueur(c), corps.niveau, await decks.pourOrdinateur(c.id, corps.deckOrdinateur)));
       }
       if (morceaux[1] === 'profil' && morceaux.length === 2 && req.method === 'GET') {
-        await exigerCompte(req);
-        return repondre(res, 200, await profils.lire(url.searchParams.get('pseudo')));
+        const c = await exigerCompte(req);
+        return repondre(res, 200, await profils.lire(url.searchParams.get('pseudo'), c.id));
       }
       if (morceaux[1] === 'decks' && morceaux.length <= 4) return await routeDecks(req, res, morceaux);
       if (morceaux[1] === 'amis' && morceaux.length <= 3) return await routeAmis(req, res, morceaux[2]);

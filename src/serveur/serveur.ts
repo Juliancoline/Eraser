@@ -57,6 +57,8 @@ const amis = new Amis(sql, parties);
 // L'Ordinateur réfléchit dans des fils à part (src/serveur/ordinateur.ts).
 const penseur = new PenseurFils();
 parties.brancherOrdinateur(penseur);
+// Les parties terminées que plus personne ne regarde quittent la mémoire (relues dans la base à la demande).
+parties.demarrerRangement();
 const file = new FileAttente(parties);
 file.demarrer();
 // Fin d'une partie : son résultat pour le profil des joueurs, puis leurs gains (l'un n'empêche pas l'autre).
