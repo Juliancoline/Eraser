@@ -20,7 +20,7 @@ import { CARTES_COLLECTION, collectionComplete, limiteExemplaires } from '../src
 import { EMPEREURS, MODELES } from '../src/moteur/cartes.ts';
 import { DECKS_DEPART, DECKS_DU_JEU, empereurParDefaut } from '../src/moteur/decks-depart.ts';
 import type { Sql } from '../src/serveur/base.ts';
-import { Comptes, hacherMotDePasse, Limiteur, lirePseudo, verifierMotDePasse } from '../src/serveur/comptes.ts';
+import { Comptes, ECHECS_CONNEXION, hacherMotDePasse, Limiteur, lirePseudo, verifierMotDePasse } from '../src/serveur/comptes.ts';
 import { expediteurMemoire, mettreEnPage } from '../src/serveur/courriel.ts';
 import { GARDE_FINIE_MS, Parties } from '../src/serveur/parties.ts';
 import { PenseurDirect } from '../src/serveur/ordinateur.ts';
@@ -230,6 +230,28 @@ describe('Comptes : inscription, confirmation, connexion', () => {
     for (let i = 0; i < 9; i++) statuts.push((await n.appel('/api/compte/connexion', { identifiant: 'cible', motDePasse: `essai-${i}` })).statut);
     expect(statuts.slice(0, 8).every((s) => s === 401)).toBe(true);
     expect(statuts[8]).toBe(429);
+  });
+
+  it('les échecs ne bloquent que l\'adresse IP qui les fait, pas le compte (22/12/2026)', async () => {
+    const { pseudo } = await compteConfirme('assiege');
+    const pirate = navigateur('10.6.1.1');
+    const statuts: number[] = [];
+    for (let i = 0; i <= ECHECS_CONNEXION; i++) statuts.push((await pirate.appel('/api/compte/connexion', { identifiant: pseudo, motDePasse: `faux-${i}` })).statut);
+    expect(statuts.slice(0, ECHECS_CONNEXION).every((s) => s === 401)).toBe(true);
+    expect(statuts[ECHECS_CONNEXION]).toBe(429);
+    // Même le bon mot de passe attend, depuis l'adresse bloquée.
+    expect((await pirate.appel('/api/compte/connexion', { identifiant: pseudo, motDePasse: 'motdepasse1' })).statut).toBe(429);
+    // Le vrai joueur, ailleurs, se connecte.
+    expect((await navigateur('10.6.1.2').appel('/api/compte/connexion', { identifiant: pseudo, motDePasse: 'motdepasse1' })).statut).toBe(200);
+  });
+
+  it('une connexion réussie efface les échecs de son adresse', async () => {
+    const { pseudo } = await compteConfirme('distrait');
+    const n = navigateur('10.6.2.1');
+    for (let r = 0; r < 2; r++) {
+      for (let i = 0; i < ECHECS_CONNEXION - 1; i++) expect((await n.appel('/api/compte/connexion', { identifiant: pseudo, motDePasse: `faux-${i}` })).statut).toBe(401);
+      expect((await n.appel('/api/compte/connexion', { identifiant: pseudo, motDePasse: 'motdepasse1' })).statut).toBe(200);
+    }
   });
 
   it('refuse une requête POST qui n\'est pas en JSON (formulaire d\'un autre site)', async () => {

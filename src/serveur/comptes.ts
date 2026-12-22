@@ -108,12 +108,41 @@ export class Limiteur {
     }
     liste.push(t);
     this.essais.set(cle, liste);
-    if (this.essais.size > 10_000) for (const [k, v] of this.essais) if (!v.some((x) => x > t - 3_600_000)) this.essais.delete(k);
+    this.nettoyer(t);
     return true;
+  }
+
+  /** Vrai si la clé a déjà `max` tentatives notées dans la fenêtre (sans en compter une de plus). */
+  atteinte(cle: string, max: number, fenetreMs: number): boolean {
+    const t = this.maintenant();
+    const liste = (this.essais.get(cle) ?? []).filter((x) => x > t - fenetreMs);
+    if (liste.length) this.essais.set(cle, liste);
+    else this.essais.delete(cle);
+    return liste.length >= max;
+  }
+
+  /** Note une tentative (un échec) pour la clé. */
+  noter(cle: string): void {
+    const t = this.maintenant();
+    const liste = this.essais.get(cle) ?? [];
+    liste.push(t);
+    this.essais.set(cle, liste);
+    this.nettoyer(t);
+  }
+
+  oublier(cle: string): void {
+    this.essais.delete(cle);
+  }
+
+  /** Au-delà de 10 000 clés, oublie celles sans tentative depuis une heure. */
+  private nettoyer(t: number): void {
+    if (this.essais.size > 10_000) for (const [k, v] of this.essais) if (!v.some((x) => x > t - 3_600_000)) this.essais.delete(k);
   }
 }
 
 const MINUTE = 60_000;
+/** Mots de passe faux sur un même compte depuis une même adresse IP avant l'attente (15 minutes). */
+export const ECHECS_CONNEXION = 8;
 const TROP = 'Trop de tentatives : réessayez dans quelques minutes.';
 
 // ---------------------------------------------------------------- service
@@ -186,10 +215,17 @@ export class Comptes {
     const mdp = typeof mdpBrut === 'string' ? mdpBrut : '';
     if (!identifiant || !mdp) throw new ErreurAcces(400, 'Pseudo (ou e-mail) et mot de passe requis.');
     const cle = identifiant.includes('@') ? identifiant.toLowerCase() : sansAccents(identifiant.normalize('NFC').replace(/\s+/g, ' ')).toLowerCase();
-    if (!this.limites.autoriser(`connexion:${ip}`, 20, 15 * MINUTE) || !this.limites.autoriser(`connexion:${cle}`, 8, 15 * MINUTE)) throw new ErreurAcces(429, TROP);
+    // Les échecs sur un compte ne bloquent que l'adresse IP qui les fait (couple IP et compte) : un tiers qui tape
+    // de mauvais mots de passe ne peut pas empêcher le vrai joueur de se connecter depuis chez lui.
+    const echecs = `echecs:${ip}:${cle}`;
+    if (!this.limites.autoriser(`connexion:${ip}`, 20, 15 * MINUTE) || this.limites.atteinte(echecs, ECHECS_CONNEXION, 15 * MINUTE)) throw new ErreurAcces(429, TROP);
     const [c] = await this.sql.requete<LigneCompte>(`SELECT * FROM comptes WHERE ${identifiant.includes('@') ? 'email_cle' : 'pseudo_cle'} = $1`, [cle]);
     const bon = c ? await verifierMotDePasse(mdp, c.mot_de_passe) : await verifierMotDePasse(mdp, await (empreinteLeurre ??= hacherMotDePasse('leurre')));
-    if (!c || !bon) throw new ErreurAcces(401, 'Pseudo, e-mail ou mot de passe incorrect.');
+    if (!c || !bon) {
+      this.limites.noter(echecs);
+      throw new ErreurAcces(401, 'Pseudo, e-mail ou mot de passe incorrect.');
+    }
+    this.limites.oublier(echecs);
     if (!c.email_confirme) throw new ErreurAcces(403, `Confirmez d'abord votre adresse e-mail : cliquez le lien envoyé à ${c.email}.`, 'email_non_confirme');
     return { session: await this.ouvrirSession(c.id), compte: vu(c) };
   }
