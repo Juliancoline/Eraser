@@ -20,7 +20,7 @@ import { CARTES_COLLECTION, collectionComplete, limiteExemplaires } from '../src
 import { EMPEREURS, MODELES } from '../src/moteur/cartes.ts';
 import { DECKS_DEPART, DECKS_DU_JEU, empereurParDefaut } from '../src/moteur/decks-depart.ts';
 import type { Sql } from '../src/serveur/base.ts';
-import { Comptes, ECHECS_CONNEXION, hacherMotDePasse, OUBLIS_PAR_ADRESSE, Limiteur, lirePseudo, verifierMotDePasse } from '../src/serveur/comptes.ts';
+import { Comptes, ECHECS_CONNEXION, hacherMotDePasse, OUBLIS_PAR_ADRESSE, RENVOIS_PAR_ADRESSE, Limiteur, lirePseudo, verifierMotDePasse } from '../src/serveur/comptes.ts';
 import { expediteurMemoire, mettreEnPage } from '../src/serveur/courriel.ts';
 import { GARDE_FINIE_MS, Parties } from '../src/serveur/parties.ts';
 import { PenseurDirect } from '../src/serveur/ordinateur.ts';
@@ -195,6 +195,20 @@ describe('Comptes : inscription, confirmation, connexion', () => {
     // Seul le dernier lien vaut.
     expect((await n.appel('/api/compte/confirmer', { jeton: premier })).statut).toBe(400);
     expect((await n.appel('/api/compte/confirmer', { jeton: second })).statut).toBe(200);
+  });
+
+  it('renvoi de la confirmation : la limite ne bloque que l\'adresse IP qui demande (22/12/2026)', async () => {
+    const email = 'attente@exemple.fr';
+    expect((await navigateur('10.5.2.9').appel('/api/compte/inscription', { pseudo: 'Attente', email, motDePasse: 'motdepasse1' })).statut).toBe(201);
+    const envois = () => courrier.envoyes.filter((x) => x.a === email && x.lien.url.includes('confirmer=')).length;
+    const avant = envois();
+    const pirate = navigateur('10.5.2.1');
+    for (let i = 0; i < RENVOIS_PAR_ADRESSE; i++) expect((await pirate.appel('/api/compte/renvoyer', { email })).statut).toBe(200);
+    expect((await pirate.appel('/api/compte/renvoyer', { email })).statut).toBe(429);
+    expect(envois()).toBe(avant + RENVOIS_PAR_ADRESSE);
+    // Le vrai joueur, ailleurs, reçoit encore son lien.
+    expect((await navigateur('10.5.2.2').appel('/api/compte/renvoyer', { email })).statut).toBe(200);
+    expect(envois()).toBe(avant + RENVOIS_PAR_ADRESSE + 1);
   });
 
   it('mot de passe oublié : la limite ne bloque que l\'adresse IP qui demande (22/12/2026)', async () => {

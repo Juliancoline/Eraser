@@ -145,6 +145,8 @@ const MINUTE = 60_000;
 export const ECHECS_CONNEXION = 8;
 /** Demandes « mot de passe oublié » pour une même adresse e-mail depuis une même adresse IP, par heure. */
 export const OUBLIS_PAR_ADRESSE = 3;
+/** Renvois de l'e-mail de confirmation pour une même adresse e-mail depuis une même adresse IP, par heure. */
+export const RENVOIS_PAR_ADRESSE = 3;
 const TROP = 'Trop de tentatives : réessayez dans quelques minutes.';
 
 // ---------------------------------------------------------------- service
@@ -206,7 +208,8 @@ export class Comptes {
   /** Renvoie le lien de confirmation d'une adresse pas encore confirmée. Ne dit pas si l'adresse a un compte. */
   async renvoyerConfirmation(emailBrut: unknown, ip: string): Promise<void> {
     const { cle } = lireEmail(emailBrut);
-    if (!this.limites.autoriser(`renvoi:${ip}`, 10, 60 * MINUTE) || !this.limites.autoriser(`renvoi:${cle}`, 3, 60 * MINUTE)) throw new ErreurAcces(429, TROP);
+    // Comme « mot de passe oublié » : la limite par adresse e-mail ne vaut que pour l'adresse IP qui demande.
+    if (!this.limites.autoriser(`renvoi:${ip}`, 10, 60 * MINUTE) || !this.limites.autoriser(`renvoi:${ip}:${cle}`, RENVOIS_PAR_ADRESSE, 60 * MINUTE)) throw new ErreurAcces(429, TROP);
     const [c] = await this.sql.requete<LigneCompte>('SELECT * FROM comptes WHERE email_cle = $1 AND NOT email_confirme', [cle]);
     if (c) await this.envoyerConfirmation(c.id, c.pseudo, c.email);
   }
