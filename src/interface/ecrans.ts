@@ -16,7 +16,7 @@ import { clicChoixDeck, decksSeul, listeDuChoix, premierJouable, raisonChoix } f
 import type { ChoixDeck } from './choix-deck.ts';
 import { chapitresLivret, REGLES_MOTS_CLES } from './livret.ts';
 import type { BlocLivret } from './livret.ts';
-import { clicCompte, compteActuel, ECRANS_COMPTE, ecranImpose, oublierNote, rendreEcranCompte, sceneCompte, soumissionCompte } from './compte.ts';
+import { clicCompte, compteActuel, demanderConnexion, ECRANS_COMPTE, ecranImpose, oublierNote, rendreEcranCompte, sceneCompte, soumissionCompte } from './compte.ts';
 import { partiesEnCours } from './ma-collection.ts';
 import { REGLES_EN_LIGNE } from '../moteur/en-ligne.ts';
 import { clicBoutique, entrerBoutique, sceneBoutique } from './boutique.ts';
@@ -632,6 +632,7 @@ export function clicEcran(cible: HTMLElement, rerendre: () => void): boolean {
     case 'zx-ami-chrono': ami.chrono = el.dataset.secondes ? Number(el.dataset.secondes) : null; rerendre(); return true;
     case 'zx-ami-bac': ami.bac = !ami.bac; rerendre(); return true;
     case 'mes-decks': ouvrirMesDecks(); rerendre(); return true;
+    case 'connexion-requise': demanderConnexion(`Connectez-vous pour ouvrir la ${(el.dataset.quoi ?? 'page').toLowerCase()} : un compte garde vos cartes et vos decks.`); return true;
     case 'ecran': {
       // ECRANS_COMPTE est lu ici, pas au chargement : compte.ts et ce fichier s'importent l'un l'autre.
       const vers = [...ECRANS, ...ECRANS_COMPTE].find((e) => e === el.dataset.ecran);

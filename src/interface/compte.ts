@@ -27,8 +27,12 @@ export interface CompteVu { pseudo: string; email: string; creeLe: string }
 
 export type EcranCompte = 'connexion' | 'inscription' | 'courriel-envoye' | 'oubli' | 'reinitialiser' | 'confirmer' | 'compte';
 export const ECRANS_COMPTE: readonly EcranCompte[] = ['connexion', 'inscription', 'courriel-envoye', 'oubli', 'reinitialiser', 'confirmer', 'compte'];
-/** Les écrans qu'on peut voir sans être connecté. */
-const ECRANS_SANS_COMPTE: readonly string[] = ['connexion', 'inscription', 'courriel-envoye', 'oubli', 'reinitialiser', 'confirmer'];
+/**
+ * Les écrans qu'on peut voir sans être connecté : ceux du compte, et depuis le 22/12/2026 le menu du visiteur, les
+ * règles et les options (demande de Julian : « autorise une personne non connectée à aller sur le menu »). Le visiteur
+ * y trouve le tutoriel à la place de « Jouer » ; la Collection et la Boutique demandent de se connecter.
+ */
+const ECRANS_SANS_COMPTE: readonly string[] = ['connexion', 'inscription', 'courriel-envoye', 'oubli', 'reinitialiser', 'confirmer', 'menu', 'regles', 'options'];
 
 // Mêmes limites que le serveur (comptes.ts) : elles ne servent ici qu'à aider la saisie, le serveur vérifie tout.
 const PSEUDO_MIN = 3, PSEUDO_MAX = 20, MDP_MIN = 8;
@@ -156,7 +160,7 @@ export function sessionPerdue(): void {
  * À appeler une fois au chargement de la page : demande au serveur qui est connecté, et suit un lien reçu par e-mail
  * (?confirmer=… ou ?reinitialiser=…). Renvoie vrai si un de ces liens a ouvert un écran de compte.
  */
-export function demarrerComptes(parametres: URLSearchParams, o: { rerendre: () => void; annoncer: (texte: string) => void; quandPret?: () => void }): boolean {
+export function demarrerComptes(parametres: URLSearchParams, o: { rerendre: () => void; annoncer: (texte: string) => void; quandPret?: () => void; sansCompte?: () => void }): boolean {
   rerendre = o.rerendre;
   annoncer = o.annoncer;
   quandPret = o.quandPret ?? null;
@@ -171,10 +175,11 @@ export function demarrerComptes(parametres: URLSearchParams, o: { rerendre: () =
     // Une confirmation en cours a pu connecter le joueur avant cette réponse.
     if (etat.compte !== undefined) return;
     if (d.compte) connecte(d.compte);
-    else etat.compte = null;
+    else { etat.compte = null; if (!confirmer && !reinitialiser) o.sansCompte?.(); }
   }).catch(() => {
     etat.disponible = false;
     if (etat.compte === undefined) etat.compte = null;
+    if (!confirmer && !reinitialiser) allerA('connexion');
   }).finally(() => rerendre());
   if (confirmer) {
     allerA('confirmer');
@@ -232,15 +237,27 @@ const formulaireCode = () => `<form class="compte-formulaire" data-action="compt
 
 // ---------------------------------------------------------------- écrans
 
+/** Le visiteur demande ce qui exige un compte (Collection, Boutique…) : la connexion, avec la raison en tête. */
+export function demanderConnexion(texte: string): void {
+  allerA('connexion');
+  etat.note = { texte, genre: 'info' };
+  rerendre();
+}
+
+/** Lien des écrans de connexion et d'inscription vers le menu du visiteur (le tutoriel, les règles, les options). */
+const sansCompte = () => (etat.disponible && !etat.compte
+  ? '<button type="button" class="bouton discret compte-lien" data-action="ecran" data-ecran="menu">Continuer sans compte</button>'
+  : '');
+
 function ecranConnexion(): string {
   return ecranCompte('connexion', 'Se connecter', `<form class="plaque ecran-panneau compte-panneau" data-action="compte-connexion" novalidate>
-      <p class="compte-texte">Un compte est nécessaire pour jouer : il garde votre collection de cartes. Pas encore de compte ? Créez-le en une minute.</p>
+      <p class="compte-texte">Un compte est nécessaire pour jouer en ligne et contre l'ordinateur : il garde votre collection de cartes. Pas encore de compte ? Créez-le en une minute.</p>
       ${note()}
       ${champ({ nom: 'identifiant', libelle: 'Pseudo ou adresse e-mail', autocomplete: 'username' })}
       ${champ({ nom: 'motDePasse', libelle: 'Mot de passe', type: 'password', autocomplete: 'current-password' })}
       <button type="button" class="bouton ecran-bouton compte-renvoi" data-action="compte-renvoi" hidden>Renvoyer l'e-mail de confirmation</button>
       ${soumettre('Se connecter')}
-      <div class="compte-liens">${lien('Mot de passe oublié ?', 'oubli')}${lien('Créer un compte', 'inscription')}</div>
+      <div class="compte-liens">${lien('Mot de passe oublié ?', 'oubli')}${lien('Créer un compte', 'inscription')}${sansCompte()}</div>
     </form>`, '', { logo: true });
 }
 
@@ -252,7 +269,7 @@ function ecranInscription(): string {
       ${champ({ nom: 'motDePasse', libelle: 'Mot de passe', type: 'password', autocomplete: 'new-password', min: MDP_MIN })}
       ${champ({ nom: 'motDePasse2', libelle: 'Mot de passe, encore une fois', type: 'password', autocomplete: 'new-password', min: MDP_MIN })}
       ${soumettre('Créer mon compte')}
-      <div class="compte-liens">${lien("J'ai déjà un compte", 'connexion')}</div>
+      <div class="compte-liens">${lien("J'ai déjà un compte", 'connexion')}${sansCompte()}</div>
     </form>`, '', { logo: true, retour: retourCoin('connexion') });
 }
 

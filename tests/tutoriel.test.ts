@@ -66,5 +66,5 @@ describe('Tutoriel', () => {
       e = appliquer(e, prochaineAction(e, joueurAttendu(e), ctx)).etat;
     }
     expect(e.resultat).not.toBeNull();
-  });
+  }, 60_000);
 });

@@ -1,8 +1,9 @@
 // Tutoriel, première version (21/12/2026) : le guide à l'écran. Il ouvre une partie pilotée (main.ts, « partie
 // pilotée ») avec le scénario (scenario.ts), montre une bulle à chaque étape et cercle d'or ce qu'il faut cliquer ou
 // regarder ; il ne laisse passer que le coup attendu, joue l'adversaire (son script, puis l'IA des simulations dans la
-// partie libre) et réagit à la fin de la partie. Le jeu ne l'ouvre pas encore : seul l'artefact du tutoriel
-// (outils/tutoriel/) l'importe, en attendant que Julian le valide.
+// partie libre) et réagit à la fin de la partie. Le jeu le charge à part (main.ts, lancerTutorielJeu) : pour un
+// nouveau venu avant la connexion, et par « Tutoriel » au menu (22/12/2026) ; l'artefact du tutoriel (outils/tutoriel/)
+// l'ouvre aussi, sans les sorties vers le compte.
 
 import { attendreCalme, demarrerPilote, etatPilote, jouerPilote, type Pilote } from '../main.ts';
 import { joueurAttendu } from '../../moteur/partie.ts';
@@ -42,13 +43,30 @@ document.body.append(racine);
 const voile = racine.querySelector<HTMLElement>('.tuto-voile')!;
 const cercle = racine.querySelector<HTMLElement>('.tuto-cercle')!;
 const bulle = racine.querySelector<HTMLElement>('.tuto-bulle')!;
-const relancer = document.createElement('button');
-relancer.className = 'tuto-relancer';
-relancer.type = 'button';
-relancer.textContent = 'Lancer le tutoriel';
-relancer.hidden = true;
-document.body.append(relancer);
-relancer.addEventListener('click', () => lancerTutoriel());
+/** Ce que le jeu branche : où mener le joueur à la fin, s'il est visiteur, et noter que le tutoriel a été vu. */
+export interface SortiesTutoriel {
+  /** Le joueur n'a pas de compte : la fin propose de le créer ou de se connecter. */
+  visiteur(): boolean;
+  /** Quitte la partie du tutoriel et ouvre cet écran du jeu. */
+  vers(ecran: 'inscription' | 'connexion' | 'menu'): void;
+  /** Le tutoriel est fini ou quitté : il ne s'ouvrira plus de lui-même. */
+  vu(): void;
+}
+let sorties: SortiesTutoriel | null = null;
+
+/** Sans sorties (artefact du tutoriel) : un bouton relance le tutoriel une fois quitté. */
+let relancer: HTMLButtonElement | null = null;
+function boutonRelancer(): HTMLButtonElement {
+  if (relancer) return relancer;
+  relancer = document.createElement('button');
+  relancer.className = 'tuto-relancer';
+  relancer.type = 'button';
+  relancer.textContent = 'Lancer le tutoriel';
+  relancer.hidden = true;
+  document.body.append(relancer);
+  relancer.addEventListener('click', () => lancerTutoriel());
+  return relancer;
+}
 
 const enCours = () => !!etatPilote();
 const libre = () => etape >= DEBUT_LIBRE;
@@ -73,7 +91,12 @@ function dessinerBulle(): void {
       : fin === 'defaite'
         ? '<h2>Défaite…</h2><p>Votre vrai Empereur est tombé. Cela arrive aux meilleurs : protégez-le, il ne se remplace pas.</p>'
         : '<h2>Partie nulle</h2><p>Les deux vrais Empereurs sont tombés en même temps.</p>';
-    boutons = '<button class="bouton principal" data-tuto="recommencer">Recommencer le tutoriel</button><button class="bouton" data-tuto="fermer">Fermer</button>';
+    boutons = !sorties
+      ? '<button class="bouton principal" data-tuto="recommencer">Recommencer le tutoriel</button><button class="bouton" data-tuto="fermer">Fermer</button>'
+      : sorties.visiteur()
+        ? `<button class="bouton principal" data-tuto="inscription">Créer mon compte</button><button class="bouton" data-tuto="connexion">Se connecter</button><button class="bouton discret" data-tuto="recommencer">Recommencer</button>`
+        : '<button class="bouton principal" data-tuto="menu">Menu principal</button><button class="bouton" data-tuto="recommencer">Recommencer</button>';
+    if (sorties?.visiteur()) corps += '<p class="tuto-suite">Créez votre compte pour recevoir votre <b>deck de départ</b> et jouer en ligne, contre l\'ordinateur ou avec un ami.</p>';
   } else if (libre()) {
     corps = replie ? '<h2>Trouvez le vrai Empereur</h2>' : `<h2>${e.titre ?? ''}</h2><p>${remarque ?? e.texte}</p>`;
     boutons = `<button class="bouton petit" data-tuto="replier">${replie ? 'Déplier' : 'Replier'}</button>`;
@@ -95,6 +118,12 @@ bulle.addEventListener('click', (ev) => {
     case 'replier': replie = !replie; dessinerBulle(); break;
     case 'recommencer': lancerTutoriel(); break;
     case 'fermer': fin = null; dessinerBulle(); break;
+    case 'inscription': case 'connexion': case 'menu': {
+      const vers = b.dataset.tuto;
+      partie++; fin = null; bulle.hidden = true;
+      sorties?.vers(vers);
+      break;
+    }
   }
 });
 
@@ -166,14 +195,28 @@ function elementAttendu(e: Etat, c: Coup): HTMLElement | null {
   }
 }
 
+/** Un élément qu'une surcouche ouverte (main de départ, choix, fin) recouvre : ni cercle ni voile dessus. */
+function recouvert(el: HTMLElement): boolean {
+  const s = document.querySelector('#app .surcouche');
+  return !!s && !s.contains(el);
+}
+
 function cibleCourante(): { el: HTMLElement; voile: boolean } | null {
   const e = etatPilote();
   if (!e || fin || libre()) return null;
   const et = ETAPES[etape]!;
-  if (et.attendu) { const el = elementAttendu(e, et.attendu); return visible(el) ? { el, voile: false } : null; }
-  if (et.montrer) { const el = elementMontre(e, et.montrer); return visible(el) ? { el, voile: true } : null; }
-  return null;
+  const el = et.attendu ? elementAttendu(e, et.attendu) : et.montrer ? elementMontre(e, et.montrer) : null;
+  if (!visible(el) || recouvert(el)) return null;
+  return { el, voile: !et.attendu };
 }
+
+/** Ce que la bulle ne doit pas couvrir : les cartes d'une surcouche (main de départ, choix de cartes), la main levée. */
+function obstacles(): DOMRect[] {
+  return [...document.querySelectorAll<HTMLElement>('#app .surcouche .carte-jeu, #app .surcouche [data-action="mulligan"], #app .surcouche [data-action="choisir"]')]
+    .filter(visible).map((x) => x.getBoundingClientRect());
+}
+const recouvrement = (a: { x: number; y: number; w: number; h: number }, b: DOMRect) =>
+  Math.max(0, Math.min(a.x + a.w, b.right) - Math.max(a.x, b.left)) * Math.max(0, Math.min(a.y + a.h, b.bottom) - Math.max(a.y, b.top));
 
 // Le cercle et la bulle suivent leur cible à chaque image (la caméra 3D, la main qui se lève, les animations).
 let derniere = '';
@@ -185,18 +228,30 @@ function suivre(): void {
   const W = innerWidth, H = innerHeight;
   const bw = bulle.offsetWidth, bh = bulle.offsetHeight;
   let x: number, y: number;
+  const borne = (v: number, max: number) => Math.max(8, Math.min(max - 8, v));
+  const obs = obstacles();
   if (r) {
     const m = 18;
-    // La place la plus large autour de la cible : à droite, à gauche, au-dessus, au-dessous.
+    // À droite, à gauche, au-dessus ou au-dessous de la cible, ramenée dans l'écran ; on garde la place qui ne couvre ni
+    // la cible ni les cartes d'une surcouche, puis la plus large.
     const places = [
-      { x: r.right + m, y: r.top + r.height / 2 - bh / 2, libre: W - r.right },
-      { x: r.left - m - bw, y: r.top + r.height / 2 - bh / 2, libre: r.left },
-      { x: r.left + r.width / 2 - bw / 2, y: r.top - m - bh, libre: r.top * (bw / bh) },
-      { x: r.left + r.width / 2 - bw / 2, y: r.bottom + m, libre: (H - r.bottom) * (bw / bh) },
-    ];
-    const tient = places.filter((p) => p.x >= 8 && p.x + bw <= W - 8 && p.y >= 8 && p.y + bh <= H - 8);
-    const p = (tient.length ? tient : places).sort((a, b) => b.libre - a.libre)[0]!;
+      { x: r.right + m, y: borne(r.top + r.height / 2 - bh / 2, H - bh), libre: W - r.right },
+      { x: r.left - m - bw, y: borne(r.top + r.height / 2 - bh / 2, H - bh), libre: r.left },
+      { x: borne(r.left + r.width / 2 - bw / 2, W - bw), y: r.top - m - bh, libre: r.top * (bw / bh) },
+      { x: borne(r.left + r.width / 2 - bw / 2, W - bw), y: r.bottom + m, libre: (H - r.bottom) * (bw / bh) },
+      // Loin de la cible, en haut de l'écran : seulement si les autres places couvrent des cartes.
+      { x: W / 2 - bw / 2, y: 8, libre: -1 },
+    ].map((p) => {
+      const boite = { x: p.x, y: p.y, w: bw, h: bh };
+      const dedans = p.x >= 8 && p.x + bw <= W - 8 && p.y >= 8 && p.y + bh <= H - 8;
+      return { ...p, cout: (dedans ? 0 : 1e9) + recouvrement(boite, r) * 4 + obs.reduce((t, o) => t + recouvrement(boite, o), 0) };
+    });
+    const p = places.sort((a, b) => a.cout - b.cout || b.libre - a.libre)[0]!;
     x = p.x; y = p.y;
+  } else if (obs.length && !fin) {
+    // Pas de cible, mais une surcouche : au-dessus de ses cartes (sur son titre), sinon en haut de l'écran.
+    const haut = Math.min(...obs.map((o) => o.top));
+    x = W / 2 - bw / 2; y = haut - bh - 12 >= 8 ? haut - bh - 12 : 8;
   } else if (libre() && !fin) {
     // En bas de votre colonne, sous « En jeu » : ni vos ressources ni le plateau ne sont couverts.
     x = 16; y = H - bh - 16;
@@ -317,6 +372,7 @@ const pilote: Pilote = {
     const fini = evenements.find((v) => v.type === 'fin_partie');
     if (fini && fini.type === 'fin_partie') {
       fin = fini.resultat.vainqueur === 0 ? 'victoire' : fini.resultat.vainqueur === 1 ? 'defaite' : 'nulle';
+      sorties?.vu();
       // L'écran de fin de la partie s'ouvre d'abord ; la bulle se pose dessus.
       setTimeout(dessinerBulle, 2600);
       return;
@@ -330,14 +386,18 @@ const pilote: Pilote = {
     if (joueurAttendu(e) === 1 && !e.resultat) void tourIA();
   },
   rendu: () => { derniere = ''; if (bulle.hidden && !fin) dessinerBulle(); },
-  quitter: () => { partie++; fin = null; bulle.hidden = true; relancer.hidden = false; },
+  quitter: () => {
+    partie++; fin = null; bulle.hidden = true;
+    if (sorties) sorties.vu(); else boutonRelancer().hidden = false;
+  },
 };
 
-/** Ouvre (ou rouvre) la partie du tutoriel, après l'écran d'arrivée. */
-export function lancerTutoriel(): void {
+/** Ouvre (ou rouvre) la partie du tutoriel, après l'écran d'arrivée ; le jeu donne ses sorties (une fois suffit). */
+export function lancerTutoriel(s?: SortiesTutoriel): void {
+  if (s) sorties = s;
   partie++;
   etape = 0; coupFait = false; fin = null; remarque = null; replie = false; leurreAdverse = null;
-  relancer.hidden = true;
+  if (relancer) relancer.hidden = true;
   demarrerPilote(GRAINE_TUTORIEL, OPTIONS_TUTORIEL, pilote, {
     num: 'I', mode: 'Tutoriel', statut: 'Préparation du plateau',
     moi: { lab: 'Vous', nom: 'La Garde', sous: 'Tutoriel', emp: EMPEREUR_JOUEUR },

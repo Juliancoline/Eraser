@@ -291,7 +291,7 @@ function plaqueStats(gabarit: Gabarit): string {
   return `<rect x="5" y="${y}" width="${COLONNE - 10}" height="${440 - y}" rx="5" fill="${NOIR_FUMEE}" fill-opacity=".62"/>`;
 }
 
-function fond(familles: readonly Famille[], gabarit: Gabarit, ambiance: boolean, fullArt: boolean, metal: Metal, teinte: TeinteColonne, image?: string): string {
+function fond(familles: readonly Famille[], gabarit: Gabarit, ambiance: boolean, fullArt: boolean, metal: Metal, teinte: TeinteColonne, image?: string, sansCout = false): string {
   const filet = metalFilet(metal, fullArt), cle = `${familles.join('-')}-${gabarit}`.replace(/[^\w-]/g, '_'), haut = HAUT_PANNEAU[gabarit];
   let s = '<g clip-path="url(#ap-carte)">';
   if (fullArt) {
@@ -303,7 +303,8 @@ function fond(familles: readonly Famille[], gabarit: Gabarit, ambiance: boolean,
     s += `${colonne(teinte)}<rect x="${COLONNE}" width="${FILET}" height="448" fill="${metalUrl(metal)}"/>`;
   }
   if (gabarit !== 'sort') s += plaqueStats(gabarit);
-  s += `<rect x="9" y="20" width="${COLONNE - 18}" height="14" rx="3" fill="${NOIR_FUMEE}" fill-opacity=".55"/>` + libelle(29, 30.5, 'COÛT', metalUrl(metal));
+  // Un jeton et un Empereur ne se paient pas : pas de libellé « COÛT » sans rien dessous.
+  if (!sansCout) s += `<rect x="9" y="20" width="${COLONNE - 18}" height="14" rx="3" fill="${NOIR_FUMEE}" fill-opacity=".55"/>` + libelle(29, 30.5, 'COÛT', metalUrl(metal));
   if (gabarit === 'grilles') {
     s += libelle(29, 344, 'ATK', metalUrl(metal)) + libelle(29, 398, 'PV', metalUrl(metal));
     s += libelle(GRILLES_X[0] + 31.5, haut + 19, 'DÉPLACEMENT', filet) + libelle(GRILLES_X[1] + 31.5, haut + 19, 'PORTÉE', filet);
@@ -478,7 +479,8 @@ export function dessinGabarit(d: DonneesGabarit, fullArt = false, amelioration?:
   const familles = d.familles, gabarit = gabaritDe(d), couleur = COULEUR_DIVINITE[familles[0]!], haut = HAUT_PANNEAU[gabarit];
   const p = fullArt ? PALETTE_FULL_ART : PALETTE_PAPIER, metal = metalDe(d.rarete), prefixe = fullArt ? 'apfa' : 'ap';
   const teinte = teinteColonne(familles, d.coutFaveurs);
-  let s = partage(`${prefixe}-fond-${familles.join('-')}-${teinte}-${gabarit}-${d.ambiance ? 'a' : ''}-${metal}${d.illustration ? `-${empreinte(d.illustration)}` : ''}`.replace(/[^\w-]/g, '_'), () => fond(familles, gabarit, d.ambiance, fullArt, metal, teinte, d.illustration));
+  const sansCout = d.categorie === 'Jeton' || d.categorie === 'Empereur';
+  let s = partage(`${prefixe}-fond-${familles.join('-')}-${teinte}-${gabarit}-${d.ambiance ? 'a' : ''}-${metal}${sansCout ? '-sc' : ''}${d.illustration ? `-${empreinte(d.illustration)}` : ''}`.replace(/[^\w-]/g, '_'), () => fond(familles, gabarit, d.ambiance, fullArt, metal, teinte, d.illustration, sansCout));
   s += couts(d) + banniereRarete(d.rarete);
   const blesse = d.pvMax !== undefined && typeof d.pv === 'number' && d.pv < d.pvMax;
   // Comme sur les jetons du plateau : rouge pour des PV entamés ou une ATK réduite, vert au-dessus de la carte.

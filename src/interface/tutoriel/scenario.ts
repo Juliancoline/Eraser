@@ -131,14 +131,14 @@ export const ETAPES: Etape[] = [
   },
   {
     titre: 'Le vrai et le leurre',
-    texte: 'L\'adversaire place les siens. Ils se ressemblent : impossible de savoir lequel est le vrai.',
-    adversaire: [{ type: 'placer_empereurs', vrai: C(5, 8), faux: C(3, 8) }],
-  },
-  {
-    titre: 'Le vrai et le leurre',
     texte: `Sur vos jetons, l'<b>étoile</b> marque le vrai Empereur, le <b>masque</b> le leurre. L'adversaire, lui, voit deux Empereurs identiques.
       <br><br>Éliminer le leurre ne change rien. Éliminer le vrai fait gagner la partie. Les Empereurs sont aussi des pions : ils se déplacent et attaquent.`,
     montrer: { ref: { empereur: 'vrai', joueur: MOI } },
+  },
+  {
+    titre: 'Le vrai et le leurre',
+    texte: 'L\'adversaire place les siens. Pour vous, ils se ressembleront : impossible de savoir lequel est le vrai.',
+    adversaire: [{ type: 'placer_empereurs', vrai: C(5, 8), faux: C(3, 8) }],
   },
   {
     chapitre: 'La main de départ', titre: 'Garder ou remplacer',

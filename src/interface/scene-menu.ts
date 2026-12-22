@@ -71,7 +71,16 @@ export function sceneMenu(o: { empereur: string | null; sous: SousEcran; contenu
   const fond = image ? ` style="background-image:url('${image}')"` : '';
   const b = maBoutique();
   const aOuvrir = b?.aOuvrir.length ?? 0;
-  const plaques: [string, string, string | null, string][] = [
+  // Visiteur sans compte (22/12/2026) : « Tutoriel » à la place de « Jouer », à refaire autant qu'il veut ; la Collection
+  // et la Boutique sont éteintes et demandent de se connecter.
+  const visiteur = comptesDisponibles() && compteActuel() === null;
+  const plaques: [string, string, string | null, string][] = visiteur ? [
+    ['Tutoriel', 'tutoriel', null, ''],
+    ['Collection', 'connexion-requise', null, ''],
+    ['Boutique', 'connexion-requise', null, ''],
+    ['Règles', 'ecran', 'regles', ''],
+    ['Options', 'ecran', 'options', ''],
+  ] : [
     ['Jouer', 'ecran', 'jouer', ''],
     ['Collection', 'mes-decks', null, ''],
     ['Boutique', 'ecran', 'boutique', aOuvrir ? `<em aria-label="${aOuvrir} paquet${aOuvrir > 1 ? 's' : ''} à ouvrir">${aOuvrir}</em>` : ''],
@@ -92,11 +101,11 @@ export function sceneMenu(o: { empereur: string | null; sous: SousEcran; contenu
     <svg class="zm-couture" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="zm-or" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="900"><stop offset="0" stop-color="#F7E2A4"/><stop offset=".5" stop-color="#A9802F"/><stop offset="1" stop-color="#F4DA98"/></linearGradient></defs><line x1="1290" y1="-900" x2="396" y2="1800" stroke="url(#zm-or)" stroke-width="4"/></svg>
     <header class="zm-titre"><h1>ERASER</h1><p class="zm-sous">Game Card</p></header>
     <nav class="zm-menu" aria-label="Menu principal">
-      ${plaques.map(([libelle, action, vers, extra], i) => `<button type="button" class="zm-plaque${(options ? i === 4 : i === 0) ? ' on' : ''}" data-action="${action}"${vers ? ` data-ecran="${options && i === 4 ? 'menu' : vers}"` : ''} style="--i:${i}"><span>${libelle}</span>${extra}</button>`).join('')}
+      ${plaques.map(([libelle, action, vers, extra], i) => `<button type="button" class="zm-plaque${(options ? i === 4 : i === 0) ? ' on' : ''}${action === 'connexion-requise' ? ' zm-grise' : ''}" data-action="${action}"${vers ? ` data-ecran="${options && i === 4 ? 'menu' : vers}"` : ''}${action === 'connexion-requise' ? ` data-quoi="${libelle}" title="Connectez-vous pour ouvrir la ${libelle}"` : ''} style="--i:${i}"><span>${libelle}</span>${extra}</button>`).join('')}
     </nav>
-    ${b ? `<div class="zm-bourse"><i aria-hidden="true"></i>${b.ecus}<small>${echapper(Math.abs(b.ecus) > 1 ? b.monnaie.pluriel : b.monnaie.singulier)}</small></div>` : ''}${compte ? `<button type="button" class="zm-cpt" data-action="ecran" data-ecran="compte" aria-label="Mon compte : ${echapper(compte.pseudo)}" title="Mon compte"><span>${echapper(compte.pseudo.charAt(0).toUpperCase())}</span></button>` : ''}${boutonAmis()}
+    ${visiteur ? '<button type="button" class="zm-connexion" data-action="ecran" data-ecran="connexion"><i aria-hidden="true"></i><span>Se connecter</span></button>' : ''}${b ? `<div class="zm-bourse"><i aria-hidden="true"></i>${b.ecus}<small>${echapper(Math.abs(b.ecus) > 1 ? b.monnaie.pluriel : b.monnaie.singulier)}</small></div>` : ''}${compte ? `<button type="button" class="zm-cpt" data-action="ecran" data-ecran="compte" aria-label="Mon compte : ${echapper(compte.pseudo)}" title="Mon compte"><span>${echapper(compte.pseudo.charAt(0).toUpperCase())}</span></button>` : ''}${boutonAmis()}
     ${m ? `<p class="zm-nom">${echapper(m.nom)}</p>` : ''}
-    <div class="zm-bas">${reprises}${lienMenuCompte()}<p class="menu-version">Version ${echapper(o.version)}</p></div>
+    <div class="zm-bas">${reprises}${visiteur ? '' : lienMenuCompte()}<p class="menu-version">Version ${echapper(o.version)}</p></div>
   </div></div>`;
 }
 
@@ -140,8 +149,8 @@ export function portesJouer(o: { partieLocaleEnCours: boolean; tempsTour: number
       boutonScene('Choisir les decks', 'ecran', ' data-ecran="ordinateur"'), enCoursPorte(parties.filter((p) => p.ordinateur))],
     ['III', 'Avec un ami', 'Créez une partie et envoyez le code, ou entrez le sien.',
       boutonScene('Jouer avec un ami', 'ecran', ' data-ecran="rejoindre"'), enCoursPorte(parties.filter((p) => !p.ordinateur && !p.trouvee))],
-    ['IV', 'Seul', 'Les deux camps et le bac à sable, pour essayer les cartes.',
-      boutonScene('Jouer seul', 'ecran', ' data-ecran="jouer-seul"'), enCoursPorte([], seul)],
+    ['IV', 'Seul', 'Les deux camps et le bac à sable, pour essayer les cartes. Ou le tutoriel, une partie guidée.',
+      `${boutonScene('Jouer seul', 'ecran', ' data-ecran="jouer-seul"')}${boutonScene('Tutoriel', 'tutoriel')}`, enCoursPorte([], seul)],
   ];
   return `<div class="zj">${portes.map(([n, titre, texte, actions, encours], i) => {
     const image = illustrationDe(ILLUSTRATIONS_PORTES[i]!);

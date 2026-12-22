@@ -7213,3 +7213,38 @@
 .zx-direct .zx-imd-arrive {
   animation-delay: 0.1s;
 }
+
+/* Visiteur sans compte (22/12/2026) : « Se connecter » en haut à droite, à la place des pièces d'or et du losange du
+   compte ; la Collection et la Boutique éteintes (un clic mène à la connexion, qui en dit la raison). */
+.zm-connexion {
+  position: absolute;
+  top: calc(40 * var(--p));
+  right: calc(60 * var(--p));
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--p));
+  padding: calc(10 * var(--p)) calc(26 * var(--p)) calc(10 * var(--p)) calc(20 * var(--p));
+  font-family: var(--police-libelle);
+  font-weight: 700;
+  font-size: calc(16 * var(--p));
+  letter-spacing: calc(3 * var(--p));
+  text-transform: uppercase;
+  color: var(--sable);
+  background: #0d0b0acc;
+  border: 1px solid var(--or);
+  cursor: pointer;
+  transform: skew(-18.3deg);
+}
+.zm-connexion > * { transform: skew(18.3deg); }
+.zm-connexion i {
+  width: calc(10 * var(--p));
+  height: calc(10 * var(--p));
+  background: var(--or-metal);
+  transform: skew(18.3deg) rotate(45deg);
+}
+.zm-connexion:hover,
+.zm-connexion:focus-visible { background: #221f1bee; color: #fff3da; outline: none; }
+.zm-plaque.zm-grise,
+.zm-menu:hover .zm-plaque.zm-grise:hover { color: #8a8378; border-left-color: #d3a96a44; box-shadow: none; cursor: pointer; }
+.zm-plaque.zm-grise:before,
+.zm-plaque.zm-grise:hover:before { background: 0 0; border: calc(1.5 * var(--p)) solid #d3a96a55; width: calc(10 * var(--p)); height: calc(10 * var(--p)); }
