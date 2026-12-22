@@ -509,16 +509,28 @@ scene.add(ancres);
  */
 /** `opacite` : celle que la page donne au jeton (0,3 pour un pion pris en main, estompé tant que son double est en l'air). */
 export interface Jeton3d { el: HTMLElement; forme: Forme; camp: 'bas' | 'haut'; corps: THREE.Mesh; ancre: THREE.Group; haut: number; pas: number; unite: number; opacite: number }
-export type Extension3d = (s: number, dt: number, jetons: Jeton3d[]) => void;
-let extension: Extension3d | null = null;
 /**
- * Branche (ou retire) une extension ; tant qu'elle est là, la scène est redessinée à chaque image. Rend la scène.
+ * Une extension, appelée avant chaque image dessinée (et seulement alors : `dt` est le temps depuis son dernier appel).
+ * Elle rend true si des objets qu'elle anime portent une ombre qui bouge (les ombres sont alors recalculées, 15 fois
+ * par seconde au plus).
+ */
+export type Extension3d = (s: number, dt: number, jetons: Jeton3d[]) => boolean | void;
+let extension: Extension3d | null = null;
+/** L'extension a-t-elle besoin de toutes les images (un geste, une apparition) ? Sinon, celles des feux lui suffisent. */
+let enMouvement: () => boolean = () => true;
+/**
+ * Branche (ou retire) une extension. Rend la scène. Allègement du 22/12/2026 (demande de Julian : « Allège les effets 3D
+ * pour qu'ils ne redessinent que si besoin ») : la scène n'est plus redessinée à chaque image tant que l'extension est
+ * là, mais à chaque image seulement quand `mouvement()` le demande ; sinon au rythme du vacillement des feux (30 images
+ * par seconde au plus), ou quand la vue ou un jeton bouge, comme sans extension.
  * Les corps des jetons et leurs ancres sont refaits : une extension change leurs matières et leur ajoute des objets
  * (la face peinte des effets 3D), qui ne doivent pas rester quand elle s'en va.
  */
-export function etendre(f: Extension3d | null): THREE.Scene {
+export function etendre(f: Extension3d | null, mouvement: () => boolean = () => true): THREE.Scene {
   if (f !== extension) { viderGroupe(corps); viderGroupe(ancres); }
   extension = f;
+  enMouvement = mouvement;
+  empreinteExtension = '';
   sale = true;
   ombresAJour = false;
   return scene;
@@ -734,12 +746,25 @@ function mesurer(): void {
   sale = true;
 }
 
-let avant = 0;
+let avant = 0, avantExtension = 0;
 /** La toile doit être redessinée ; les ombres sont-elles à jour ; dernier vacillement ; empreinte des jetons. */
 let sale = true, ombresAJour = false, dernierVacillement = 0, empreinteCorps = '', derniereOmbre = 0;
+/** Places des corps après l'extension, à la dernière mise à jour des ombres ; dernière fois qu'un jeton a bougé. */
+let empreinteExtension = '', derniereAgitation = -Infinity;
+/** Les corps tels que l'extension les a laissés (place, inclinaison, taille), pour savoir si leurs ombres bougent. */
+function empreinteDesCorps(): string {
+  let e = '';
+  for (const o of corps.children) {
+    const p = o.position, q = o.quaternion;
+    e += `${o.visible ? 1 : 0}${p.x.toFixed(3)},${p.y.toFixed(3)},${p.z.toFixed(3)},${q.x.toFixed(3)},${q.z.toFixed(3)},${o.scale.x.toFixed(3)};`;
+  }
+  return e;
+}
 /**
  * Une image : vacillement des feux (30 fois par seconde au plus), vue qui rejoint la vue voulue, table HTML posée,
- * corps des jetons ; la toile n'est redessinée que si l'un d'eux a changé.
+ * corps des jetons ; la toile n'est redessinée que si l'un d'eux a changé. Le style des jetons (glissement, survol)
+ * n'est lu qu'aux images dessinées et, à toutes les images, pendant 0,4 seconde après qu'un jeton a bougé (lire le
+ * style de chaque jeton coûte cher).
  */
 function image(t: number, seule = false): void {
   if (!seule) boucle = requestAnimationFrame(image);
@@ -777,20 +802,28 @@ function image(t: number, seule = false): void {
     if (voile && o !== opaciteVoile) { voile.style.opacity = o; opaciteVoile = o; }
     sale = true;
   }
-  if (releves.some((r) => !r.el.isConnected)) releves = relever(tableHtml);
-  const empreinte = suivre(releves, Lt, L, P);
-  if (empreinte !== empreinteCorps) { empreinteCorps = empreinte; ombresAJour = false; sale = true; }
+  if (extension && enMouvement()) sale = true;
+  // Les corps sont remis à leur place à chaque image dessinée (l'extension ajoute ses mouvements par-dessus).
+  if (sale || seule || t - derniereAgitation < 400) {
+    if (releves.some((r) => !r.el.isConnected)) releves = relever(tableHtml);
+    const empreinte = suivre(releves, Lt, L, P);
+    if (empreinte !== empreinteCorps) { empreinteCorps = empreinte; ombresAJour = false; sale = true; derniereAgitation = t; }
+  }
+  if (!sale) return;
   if (extension) {
-    extension(t / 1000, dt, releves.map((r, i) => {
+    const dtExt = Math.min(0.1, Math.max(0, (t - (avantExtension || t)) / 1000));
+    avantExtension = t;
+    const ombresVivantes = extension(t / 1000, dtExt, releves.map((r, i) => {
       const m = corps.children[i] as THREE.Mesh, a = ancres.children[i] as THREE.Group, u = a.scale.x;
       return { el: r.el, forme: r.forme, camp: r.camp, corps: m, ancre: a, haut: hautJeton / u, pas: 1 / u, unite: u, opacite: opacites[i] ?? 1 };
     }));
-    sale = true;
-    // Les ombres suivent les jetons que l'extension lève ou déplace, 15 fois par seconde au plus (les recalculer à
-    // chaque image coûte cher).
-    if (t - derniereOmbre > 66) { ombresAJour = false; derniereOmbre = t; }
+    // Les ombres suivent les jetons que l'extension lève ou déplace, et ses objets qui bougent, 15 fois par seconde au
+    // plus (les recalculer à chaque image coûte cher) ; plus du tout quand rien ne bouge.
+    if (t - derniereOmbre > 66) {
+      const e = empreinteDesCorps();
+      if (ombresVivantes || e !== empreinteExtension) { ombresAJour = false; derniereOmbre = t; empreinteExtension = e; }
+    }
   }
-  if (!sale) return;
   if (!ombresAJour) { rendu.shadowMap.needsUpdate = true; ombresAJour = true; }
   rendu.render(scene, camera);
   sale = false;

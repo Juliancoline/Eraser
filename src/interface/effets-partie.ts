@@ -24,7 +24,9 @@ export function activer(p3d: typeof P3d, oui: boolean, fige = false): void {
   if (oui === actif) return;
   actif = oui;
   if (oui) {
-    scene = p3d.etendre((s, dt, jetons) => { fx.image(s, dt, jetons); atq.image(dt, jetons); });
+    // Redessinée à chaque image pendant un geste ou une apparition, sinon au rythme des feux (plateau3d.ts).
+    scene = p3d.etendre((s, dt, jetons) => { const ombres = fx.image(s, dt, jetons); atq.image(dt, jetons); return ombres || atq.enMouvement(); },
+      () => fx.enMouvement() || atq.enMouvement());
     atq.brancher(scene);
     gesteAttaque.duree = (de, cible) => (reglage.gestes ? atq.dureeCoup(de, cible) : null);
     gesteAttaque.jouer = (de, cible, lent) => { atq.jouer(de, cible, { k: lent }); };

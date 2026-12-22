@@ -474,11 +474,21 @@ function habiller(j: Jeton3d): Habit {
   return h;
 }
 
-/** Une image : faces, effets de chaque jeton, puis ce qu'ils font à son corps. */
-export function image(sReel: number, dt: number, jetons: Jeton3d[]): void {
+/** Des effets apparaissent encore (leur force monte) : la scène a besoin de toutes les images. */
+let enApparition = false;
+export const enMouvement = (): boolean => enApparition;
+/** Mots-clés dont les effets portent une ombre qui bouge (chaînes d'Ancré, étendard de Conquérant). */
+const OMBRES_MOBILES = new Set<MotCle>(['Ancré', 'Conquérant']);
+
+/**
+ * Une image : faces, effets de chaque jeton, puis ce qu'ils font à son corps. Rend true si des effets visibles portent
+ * une ombre qui bouge.
+ */
+export function image(sReel: number, dt: number, jetons: Jeton3d[]): boolean {
   temps += dt * vitesse;
   const s = calme ? 2.05 : temps;
   const vus = new Set<THREE.Group>();
+  let apparition = false, ombres = false;
   for (const j of jetons) {
     // La face dans la scène ; le dessin de la page s'efface dès qu'elle est prête.
     const h = habiller(j);
@@ -524,6 +534,8 @@ export function image(sReel: number, dt: number, jetons: Jeton3d[]): void {
       if (e.fx.parent !== j.ancre) j.ancre.add(e.fx);
       vus.add(e.fx);
       e.force += (1 - e.force) * Math.min(1, dt * 4);
+      if (e.force < 0.99) apparition = true;
+      if (!calme && j.opacite > 0.5 && mots.some((k) => OMBRES_MOBILES.has(k))) ombres = true;
       for (const f of e.effets) f(s, e.force);
     }
     // Le pion pris en main reste à sa place, estompé, comme le dessin de la page (son double suit le pointeur).
@@ -544,6 +556,8 @@ export function image(sReel: number, dt: number, jetons: Jeton3d[]): void {
   // Libérés, et pas seulement retirés : leurs géométries et matières restaient dans la carte graphique.
   for (const j of jetons) for (const g of [...j.ancre.children]) if (!vus.has(g as THREE.Group)) vider(g);
   menageFaces(sReel);
+  enApparition = apparition;
+  return ombres;
 }
 
 /** Les effets sont retirés (option coupée) : le dessin des jetons de la page reprend sa place. */

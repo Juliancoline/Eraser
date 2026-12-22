@@ -942,6 +942,8 @@ export function jouer(de: HTMLElement, cible: Cible, o: { k?: number; choix?: { 
   return true;
 }
 export const occupe = () => enCours > 0;
+/** Un geste, un ralenti ou une secousse est en cours : la scène a besoin de toutes les images. */
+export const enMouvement = (): boolean => enCours > 0 || anims.length > 0 || secousseAmp > 0.001 || !!toile?.style.translate;
 export function reglerVitesse(v: number): void { vitesse = v; }
 
 function remettre(c: Corps): void {
