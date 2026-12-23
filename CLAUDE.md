@@ -34,6 +34,7 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : chaque jou
 | `docs/combos-et-abus.md` | Chasse aux combos du 16-17/12/2026 dans toute la collection (rien dans le jeu, sauf deux défauts corrigés) : tableau des 18 trouvailles (abus réels, fort mais acceptable, sans danger), preuves par scripts, boucles (aucune infinie possible ; pas de garde-fou dans `resoudre`), écarts entre texte et moteur, le meilleur deck de Claude (« La Batterie des Rois maudits ») et ses résultats, cartes trop fortes ou trop faibles. |
 | `docs/meta-18-12.md` | Gros tournoi du 18/12/2026 (17 decks, 4 590 parties) : les trois decks libres de Claude, classement, ce qui domine la méta, pistes pour Julian (rien dans le jeu), et l'estimation de la durée d'une partie, en moyenne et par deck. |
 | `docs/meta-20-12.md` | Gros tournoi du 20/12/2026 après la revue des decks (17 decks, 4 590 parties) : classement comparé au 18/12/2026, tableau de toutes les affiches (détail par match-up), meilleures et pires affiches de chaque deck, ce qui a changé dans la méta, pistes pour Julian (rien dans le jeu). |
+| `docs/meta-23-12.md` | Gros tournoi du 23/12/2026 (les 22 decks, 7 590 parties) : classement comparé au 20/12/2026, tableau de toutes les affiches, poids de la fatigue dans les fins de partie, essais de variantes (Les Jardins de Slaviri, La Couronne d'épines, L'Aube d'Eraserias), pistes pour Julian (rien dans le jeu). |
 | `docs/pistes-miroirs.md` | Pistes du 16/12/2026 contre les miroirs et les parties sans fin (rien dans le jeu) : constat du tournoi, causes, 13 pistes (faire coûter le temps, récompenser l'attaque, casser la symétrie, cartes), ordre d'essai proposé. |
 | `docs/audit-13-12.md` | Audit du 13/12/2026 : 2000 parties au hasard (aucun bug), bugs corrigés (Désespoir pris par Possession, Voyance de Naäs), interactions vérifiées, méta (Désespoir, Eraserias), questions pour Julian. |
 | `docs/etape-7-mise-en-relation.md` | L'étape 7 (trouver un adversaire, chrono imposé, abandon, discussion, profils) : réponses de Julian, ce qui a été construit le 13/12/2026, et le plan d'origine. |
@@ -1033,6 +1034,16 @@ Demande de Julian : « Relance un gros tournoi avec tous les decks », avec « l
 - La Batterie de la Baie tombe de 66 à 43 % : les retouches de l'artillerie du 17 au 19/12/2026 ont porté (Catapulte, Remparts, Trébuchet presque jamais joué) ; Butin de guerre, mis à la place de la Longue vue le 19/12/2026, n'est presque jamais joué par l'IA (7 parties), à remplacer à la prochaine revue.
 - La Crypte éternelle remonte (28 → 44 %) ; La Peste rouge reste dernière, sans affiche gagnante.
 - Durée : 18,6 tours par joueur ; 25, 38 ou 60 minutes selon le joueur ; de 26 minutes (La Couronne d'épines) à 50 (Le Bosquet sacré, Le Pacte de chair) pour un joueur moyen.
+
+### Méta du 23/12/2026
+
+Demande de Julian : « Relance un gros tournoi ». Détail : `docs/meta-23-12.md` (tableau de toutes les affiches) ; rapport : `docs/simulations-decks.md`. Rien n'a changé dans les cartes ni dans les decks.
+
+- Tournoi : les 22 decks (6 de départ, 16 de référence), 30 parties par affiche, miroirs compris (7 590 parties, graines 61 à 63), mêmes réglages que le 20/12/2026 ; premier joueur 51 %, aucune partie bloquée. Compter 45 minutes par vague de 10 parties par affiche.
+- Victoires : Les Jardins de Slaviri 79 %, La Légion dorée 67 %, L'Atelier Desäng 66 %, Les Naufrageurs et La Nuée écarlate 65 %, La Crypte éternelle 63 %, Le Sabbat de sang 58 %, L'Arsenal 56 %, L'Essaim de la nuit 55 %, La Compagnie franche 54 %, Les Yeux du Val'Helm 52 %, La Garde des Hommes 51 %, La Couronne d'épines 49 %, Le Pacte de chair 46 %, Le Bosquet sacré 40 %, La Batterie de la Baie, Le Conclave des voiles et Les Pirates de la Baie 38 %, La Brume des contrebandiers 35 %, La Toile de Khim Tay 34 %, L'Aube d'Eraserias 27 %, La Peste rouge 23 %.
+- Fatigue : elle donne le coup fatal dans 28 % des parties (462 parties rejouées), 74 % de celles de 25 à 30 tours. L'IA des simulations ne compte pas les cartes de son deck et pioche jusqu'à le vider : les decks à forte pioche (L'Aube, La Garde, La Couronne, La Brume, Le Bosquet) sont sans doute sous-estimés. À corriger avant de juger ces decks sur les tournois.
+- La Couronne d'épines (72 → 51 % contre les mêmes adversaires) et L'Aube d'Eraserias (46 → 28 %) reculent à cause de leurs listes refaites le 20/12/2026 : les anciennes listes, avec les cartes d'aujourd'hui, font 67 % et 47 %. Les Jardins ne tiennent à aucune carte seule (sans Erik De Fontaine 79 %, sans Wryäd 78 %, sans Slaviri 84 %).
+- Durée : 18,5 tours par joueur ; 27, 39 ou 63 minutes selon le joueur ; de 27 minutes (La Peste rouge) à 57 (L'Aube d'Eraserias) pour un joueur moyen.
 
 ### Relecture du code du 22/12/2026
 
