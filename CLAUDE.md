@@ -36,6 +36,7 @@ Un jeu de cartes et de plateau pour 2 joueurs, inspiré des échecs : chaque jou
 | `docs/meta-20-12.md` | Gros tournoi du 20/12/2026 après la revue des decks (17 decks, 4 590 parties) : classement comparé au 18/12/2026, tableau de toutes les affiches (détail par match-up), meilleures et pires affiches de chaque deck, ce qui a changé dans la méta, pistes pour Julian (rien dans le jeu). |
 | `docs/meta-23-12.md` | Gros tournoi du 23/12/2026 (les 22 decks, 7 590 parties) : classement comparé au 20/12/2026, tableau de toutes les affiches, poids de la fatigue dans les fins de partie, essais de variantes (Les Jardins de Slaviri, La Couronne d'épines, L'Aube d'Eraserias), pistes pour Julian (rien dans le jeu). |
 | `docs/meta-29-12.md` | IA corrigée du 29/12/2026 (elle ménage son deck) : ce qui a changé, mesure contre l'ancienne IA, les cinq decks à forte pioche rejoués contre les 17 autres, poids de la fatigue avant et après, limites. |
+| `docs/meta-29-12-tournoi.md` | Tournoi complet du 29/12/2026 avec l'IA corrigée (les 22 decks, 7 590 parties) : classement comparé au 23/12/2026, tableau de toutes les affiches, fatigue, boucle du Bouclier de Slaviri, essais de variantes, limites, pistes pour Julian (rien dans le jeu). |
 | `docs/pistes-miroirs.md` | Pistes du 16/12/2026 contre les miroirs et les parties sans fin (rien dans le jeu) : constat du tournoi, causes, 13 pistes (faire coûter le temps, récompenser l'attaque, casser la symétrie, cartes), ordre d'essai proposé. |
 | `docs/audit-13-12.md` | Audit du 13/12/2026 : 2000 parties au hasard (aucun bug), bugs corrigés (Désespoir pris par Possession, Voyance de Naäs), interactions vérifiées, méta (Désespoir, Eraserias), questions pour Julian. |
 | `docs/etape-7-mise-en-relation.md` | L'étape 7 (trouver un adversaire, chrono imposé, abandon, discussion, profils) : réponses de Julian, ce qui a été construit le 13/12/2026, et le plan d'origine. |
@@ -1051,10 +1052,22 @@ Demande de Julian : « Relance un gros tournoi ». Détail : `docs/meta-23-12.md
 
 Demande de Julian : « corrige l'IA et rejoue les decks qui piochent ». Détail : `docs/meta-29-12.md`. Rien n'a changé dans les cartes, les règles ni les decks.
 
-- L'IA ménage son deck (voir « Contre l'ordinateur »). Les tournois d'avant le 29/12/2026 ne se comparent donc plus directement à ceux d'après ; `docs/simulations-decks.md` et le classement de `docs/meta-23-12.md` datent de l'ancienne IA.
+- L'IA ménage son deck (voir « Contre l'ordinateur »). Les tournois d'avant le 29/12/2026 ne se comparent donc plus directement à ceux d'après ; le classement de `docs/meta-23-12.md` date de l'ancienne IA.
 - Les cinq decks à forte pioche contre les 17 autres (2 700 parties, mêmes graines que le 23/12/2026 ; ± 4 points) : Le Bosquet sacré 32 → 64 %, L'Aube d'Eraserias 21 → 49 %, La Brume des contrebandiers 36 → 45 %, La Garde des Hommes 49 → 54 %, La Couronne d'épines 51 → 49 %. Le Bosquet bat maintenant Les Jardins de Slaviri (3 → 63 %).
 - Fatigue : 32 % des fins de partie de ces decks (45 % avant), presque plus rien avant le 25e tour, mais 34 des 36 parties de plus de 30 tours. Parties plus longues de 3 tours.
-- À faire si Julian le demande : le tournoi complet des 22 decks avec la nouvelle IA (environ trois heures).
+- Le tournoi complet des 22 decks a été rejoué ensuite, voir « Méta du 29/12/2026 ».
+
+### Méta du 29/12/2026
+
+Demande de Julian : « Oui, refais le tournoi complet avec la nouvelle IA ». Détail : `docs/meta-29-12-tournoi.md` (tableau de toutes les affiches) ; rapport : `docs/simulations-decks.md`. Rien n'a changé dans les cartes, les règles ni les decks.
+
+- Tournoi : les 22 decks, 30 parties par affiche, miroirs compris (7 590 parties, graines 61 à 63, les mêmes tirages que le 23/12/2026) ; premier joueur 51 %, une partie bloquée. Compter 40 minutes par vague de 10 parties par affiche.
+- Victoires : Les Jardins de Slaviri 75 %, Le Bosquet sacré 67 % (40 % le 23/12/2026), La Légion dorée 66 %, L'Atelier Desäng 64 %, Les Naufrageurs 60 %, La Nuée écarlate 57 %, Le Pacte de chair 56 %, L'Essaim de la nuit et La Garde des Hommes 54 %, La Compagnie franche 53 %, La Crypte éternelle 52 %, Les Yeux du Val'Helm 51 %, L'Aube d'Eraserias (27 % avant) et L'Arsenal 50 %, La Couronne d'épines et Le Sabbat de sang 46 %, La Brume des contrebandiers 41 %, Le Conclave des voiles 39 %, La Batterie de la Baie 35 %, Les Pirates de la Baie et La Toile de Khim Tay 33 %, La Peste rouge 17 %.
+- Fatigue : 22 % des fins de partie (28 % avant), presque jamais avant le 25e tour. Parties plus longues : 20,2 tours par joueur (18,5 avant) ; 28, 42 ou 67 minutes selon le joueur.
+- Boucle trouvée, à trancher par Julian : l'actif de Slaviri rend Bouclier à un Empereur à chaque tour, le bâtiment produit les faveurs qu'il coûte, et le Bouclier annule la fatigue quel que soit son montant. Un miroir des Jardins s'est bloqué ainsi. Pistes : que la fatigue ignore le Bouclier, ou que l'actif ne vise que les pions.
+- Listes d'avant l'atelier du 20/12/2026 : L'Aube 62 % (50 % aujourd'hui), La Couronne 61 % (46 %).
+- Limite : l'IA corrigée joue moins bien Le Sabbat de sang (36 % contre 50 % avec l'ancienne, 84 parties chacune) ; ménager son deck coûte des victoires à ce deck rapide. À régler si Julian le demande (ménager moins quand le style est agressif).
+- `outils/tournoi.ts` et `outils/ia.ts` lisent désormais leurs processus en UTF-8 (un accent coupé entre deux morceaux abîmait une raison de fin de partie).
 
 ### Relecture du code du 22/12/2026
 

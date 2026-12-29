@@ -274,6 +274,7 @@ if (lot) {
   const lots = await Promise.all(Array.from({ length: n }, (_, i) => new Promise<Partie[]>((ok, ko) => {
     const enfant = spawn(process.execPath, [...process.execArgv, fileURLToPath(import.meta.url), ...nombres.map(String), ...(choisis.length ? ['--deck', args[args.indexOf('--deck') + 1]!] : []), ...(avecStyles ? ['--styles'] : []), ...(sansLimite ? ['--sans-limite'] : []), ...(argsAvec ? ['--avec', argsAvec] : []), '--lot', `${i}/${n}`], { stdio: ['ignore', 'pipe', 'inherit'] });
     let sortie = '';
+    enfant.stdout.setEncoding('utf8'); // un accent coupé entre deux morceaux serait abîmé
     enfant.stdout.on('data', (d) => { sortie += d; });
     enfant.on('close', (code) => (code === 0 ? ok(JSON.parse(sortie)) : ko(new Error(`lot ${i} : code ${code}`))));
   })));

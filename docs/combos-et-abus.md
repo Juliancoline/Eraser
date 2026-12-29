@@ -224,6 +224,8 @@ Père Saltim (10 PO) + Baie des confédérés : 20 faveurs par tour (script `t4.
 
 ## 4. Boucles : ce que fait le moteur
 
+> Ajout du 29/12/2026 : ce qui suit parle des boucles dans un même tour. Une boucle d'un tour à l'autre existe : Slaviri rend Bouclier à un Empereur à chaque tour et annule ainsi la fatigue sans fin (`docs/meta-29-12-tournoi.md`).
+
 **Aucune boucle infinie n'est possible avec les cartes actuelles.** Liste de tous les déclencheurs qui réagissent à un événement (mort, sacrifice, soin, pioche, dégâts subis, entrée sur une case, piège) : aucun ne relance un autre déclencheur de la même chaîne sans coût. Par exemple :
 
 - Deux Grâce - la Sacrifiée côte à côte : les dégâts ne sont redirigés qu'une fois (script `t4.ts`, F1 : l'attaque sur la première Grâce va à la seconde, qui perd 4 PV, et s'arrête là). Garde du corps et Pacte de sang suivent la même règle.
