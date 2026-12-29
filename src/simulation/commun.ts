@@ -48,6 +48,26 @@ export function cartesAuMulligan(main: readonly Carte[], divinite: Deck | null =
   return main.filter((c) => !gardees.has(c.uid));
 }
 
+// ---------------------------------------------------------------- ménager son deck
+
+/** Cartes qui restent dans un deck de 40 après la main de départ : une pioche en plus n'y coûte presque rien. */
+const DECK_LARGE = 33;
+
+/**
+ * Ce que valent, pour la note d'une position, les cartes qui restent dans le deck de `j` (29/12/2026, demande de Julian :
+ * « corrige l'IA »). Chaque carte est un tour de vie avant la fatigue, qui tue en quatre ou cinq tours (1, 2, 4, 8…
+ * dégâts à tous ses pions et Empereurs). Les deux IA comptaient les cartes en main et rien pour celles du deck : piocher
+ * leur paraissait toujours bon, et plus d'une partie sur quatre finissait par la fatigue. La dernière carte du deck vaut
+ * `carte`, chaque carte au-dessus un peu moins, jusqu'à rien au-delà de DECK_LARGE. Le nombre de cartes de chaque deck
+ * se voit : l'Ordinateur ne triche pas en le lisant. Rien dans une partie sans fatigue.
+ */
+export function valeurDuDeck(e: Etat, j: IdJoueur, carte: number): number {
+  if (!e.options.fatigue) return 0;
+  const n = Math.min(e.construits.piles[j].length, DECK_LARGE);
+  // Somme de carte × (1 − (i − 1) / DECK_LARGE), pour i de 1 à n.
+  return carte * (n - (n * (n - 1)) / (2 * DECK_LARGE));
+}
+
 // ---------------------------------------------------------------- avancer malgré tout
 
 const ecart = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));

@@ -10,7 +10,12 @@
 // partie (elle ne prévoit pas les tirages). Mais elle essaie ses coups sur le vrai état, pas sur ce qu'un joueur en
 // voit : un essai qui élimine le vrai Empereur adverse finit la partie, un essai qui entre sur un piège adverse le
 // déclenche, et elle en tient compte (relecture du 22/12/2026). C'est l'étalon des tournois depuis le début : on la
-// laisse ainsi pour que les mesures restent comparables. L'Ordinateur (src/ia), lui, est honnête. Ses limites : un seul coup d'avance, aucun bluff, et une note de position qui compte surtout le
+// laisse ainsi pour que les mesures restent comparables. L'Ordinateur (src/ia), lui, est honnête.
+//
+// Depuis le 29/12/2026, elle ménage son deck (valeurDuDeck) : elle ne pioche plus sans compter les cartes qui lui
+// restent avant la fatigue. Les tournois d'avant cette date ne se comparent donc pas directement à ceux d'après.
+//
+// Ses limites : un seul coup d'avance, aucun bluff, et une note de position qui compte surtout le
 // matériel (ATK, PV, mots-clés, bâtiments, ressources), les menaces immédiates et l'approche (de moins en moins
 // prudente et de plus en plus offensive au fil des tours). Depuis le 16/12/2026 (« ton IA est trop craintive »), un pion
 // qui menace lui-même un pion adverse craint moitié moins la riposte (c'est un échange), et un tour où elle n'a
@@ -27,7 +32,7 @@ import {
 } from '../moteur/partie.ts';
 import { DECKS, ErreurRegle } from '../moteur/types.ts';
 import type { Action, Batiment, Case, Deck, DeckConstruit, Etat, IdJoueur, Modele, OptionsRegles, Pion } from '../moteur/types.ts';
-import { avancees, cartesAuMulligan, creerAlea, sacrifieSansContrepartie } from './commun.ts';
+import { avancees, cartesAuMulligan, creerAlea, sacrifieSansContrepartie, valeurDuDeck } from './commun.ts';
 import { diviniteFaveur } from '../moteur/derive.ts';
 
 export interface OptionsPartieIA {
@@ -163,6 +168,13 @@ function valeurPv(p: Pion, pour: IdJoueur, k: Penchant = PENCHANTS.equilibre): n
   return k.empereurAdverse;
 }
 
+/**
+ * Valeur de la dernière carte de son deck (voir valeurDuDeck). Mesuré le 29/12/2026 contre l'IA d'avant, mêmes decks et
+ * places échangées : 64 % de victoires sur 120 parties (± 9), et 8 morts de fatigue contre 36. De 4 à 20, les résultats se valent :
+ * une valeur modérée laisse l'IA piocher quand la carte fait assez.
+ */
+const DERNIERE_CARTE = 5;
+
 const valeurBatiment = (b: Batiment) => 2 + b.niveau * 2 + b.pv * 0.15;
 
 function valeurRessources(e: Etat, j: IdJoueur): number {
@@ -201,6 +213,7 @@ export function noter(e: Etat, j: IdJoueur, style: StyleIA = 'equilibre'): numbe
   // Au fil des tours, la prudence baisse et l'envie d'approcher monte : sinon les deux camps s'observent sans fin.
   const avance = Math.min(1, k.avanceDepart + e.tour / k.toursPleineAvance);
   let v = k.ressources * (valeurRessources(e, j) - valeurRessources(e, adv));
+  v += valeurDuDeck(e, j, DERNIERE_CARTE) - valeurDuDeck(e, adv, DERNIERE_CARTE);
   for (const b of e.batiments) v += k.batiments * (b.proprietaire === j ? valeurBatiment(b) : -valeurBatiment(b));
   const cibles = e.pions.filter((p) => p.empereur && p.proprietaire === adv);
   for (const p of e.pions) {

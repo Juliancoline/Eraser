@@ -13,7 +13,8 @@
 //   peuvent gagner (éliminer un Empereur qui a une chance sur deux d'être le vrai), le matériel, les bâtiments et la main ;
 // - elle joue comme une personne (16/12/2026, « trop craintive ») : elle avance ses pions même sur la ligne adverse,
 //   compte une menace contre un pion qui menace lui-même comme un échange, finit un tour sans déplacement par l'avancée
-//   d'un pion (sauf mort sans contrepartie), et choisit au hasard entre des plans presque aussi bons.
+//   d'un pion (sauf mort sans contrepartie), et choisit au hasard entre des plans presque aussi bons ;
+// - elle ménage son deck (29/12/2026) : elle ne pioche plus sans compter les tours qui la séparent de la fatigue.
 //
 // Un état, un joueur, une graine et sa mémoire (le reste de son plan) donnent toujours la même action, sauf quand le
 // garde-fou de temps coupe la réflexion d'un tour (plateau très chargé). Le serveur la fait tourner hors du fil principal (src/serveur/ordinateur.ts).
@@ -28,7 +29,7 @@ import { coutCarte, peutPayer } from '../moteur/effets.ts';
 import { cacheA, diviniteFaveur, tailleMainMaxDe } from '../moteur/derive.ts';
 import { DECKS, ErreurRegle } from '../moteur/types.ts';
 import type { Action, Batiment, Case, Deck, Etat, IdJoueur, Modele, Pion } from '../moteur/types.ts';
-import { avancees, cartesAuMulligan, creerAlea, sacrifieSansContrepartie } from '../simulation/commun.ts';
+import { avancees, cartesAuMulligan, creerAlea, sacrifieSansContrepartie, valeurDuDeck } from '../simulation/commun.ts';
 import { autre, croyances, croyancesAdverses, mondePour } from './monde.ts';
 
 import type { Niveau } from './niveaux.ts';
@@ -87,12 +88,15 @@ function valeurPion(p: Pion): number {
 
 const valeurBatiment = (b: Batiment) => 3 + b.niveau * 2.5 + b.pv * 0.15;
 
+/** Valeur de la dernière carte de son deck (valeurDuDeck de commun.ts) : même rapport à une carte en main que l'IA des simulations. */
+const DERNIERE_CARTE = 7.5;
+
 function valeurRessources(e: Etat, j: IdJoueur, divinites: Deck[]): number {
   const r = e.joueurs[j];
   const faveurs = DECKS.reduce((n, d) => n + Math.min(r.faveurs[d], 12) * (divinites.includes(d) ? 1 : 0.2), 0);
   // Une main presque pleine vaut moins : les cartes piochées ensuite seraient détruites.
   const main = Math.min(r.main.length, 7) * 1.2 + Math.max(0, Math.min(r.main.length, 10) - 7) * 0.3;
-  return Math.min(r.dollars, 15) * 0.45 + faveurs * 0.45 + main - (e.construits.piles[j].length ? 0 : 4);
+  return Math.min(r.dollars, 15) * 0.45 + faveurs * 0.45 + main + valeurDuDeck(e, j, DERNIERE_CARTE);
 }
 
 /** Dégâts que les pions de `camp` pourraient infliger à chaque pion adverse à leur prochaine occasion (en se déplaçant d'abord). */
