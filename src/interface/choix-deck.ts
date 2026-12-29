@@ -14,7 +14,7 @@ import { deckDeListe, diviniteDuDeck, etatDeck } from '../moteur/decks-joueur.ts
 import type { ListeDeck } from '../moteur/decks-joueur.ts';
 import type { Deck, DeckConstruit } from '../moteur/types.ts';
 import { echapper } from './carte.ts';
-import { illustrationDe } from './illustrations.ts';
+import { vignetteDe } from './illustrations.ts';
 import { nomsDivinites, partsDivinites, styleAnneau } from './couleurs-deck.ts';
 import { allerA } from './ecrans.ts';
 import { collectionChargee, manquesDepart, mesDecks, monDeck } from './ma-collection.ts';
@@ -176,7 +176,7 @@ export function lignesDecksCompactes(o: { actuel: ChoixDeck | null; action: stri
     const l = listeDuChoix(c);
     if (!l) return '';
     const raison = raisonChoix(c);
-    const image = illustrationDe(l.empereur);
+    const image = vignetteDe(l.empereur);
     const empereur = l.empereur ? MODELES.get(l.empereur)?.nom ?? '' : '';
     const sous = raison ? `Grisé : ${raison}` : [nomsDivinites(partsDivinites(l)), empereur].filter(Boolean).join(' · ');
     return `<button type="button" class="cdc-ligne${c === o.actuel ? ' on' : ''}${raison ? ' off' : ''}"${raison ? ' disabled' : ` data-action="${o.action}"`} data-cle="${o.cle}" data-deck="${c}"><span class="cdc-anneau" style="${styleAnneau(l)}"><span class="cdc-jeton"${image ? ` style="background-image:url('${image}')"` : ''}></span></span><span class="cdc-n"><b>${echapper(l.nom)}</b><small>${echapper(sous)}</small></span>${c === o.actuel ? '<i class="cdc-coche" aria-hidden="true">✓</i>' : ''}</button>`;

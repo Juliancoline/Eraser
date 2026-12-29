@@ -28,7 +28,7 @@ import { ajusterTextes, carteHtml, COUT_FILTRE_MAX, echapper, ficheModele, infoM
 import { grilleSeule } from './gabarit-carte.ts';
 import { iconeMotCle, iconeRarete, MOTS_CLES, TEINTES } from './dessin.ts';
 import type { Famille } from './dessin.ts';
-import { illustrationDe } from './illustrations.ts';
+import { illustrationDe, vignetteDe } from './illustrations.ts';
 import { COULEUR_NEUTRE, COULEURS_VIVES, nomsDivinites, partsDivinites, styleAnneau } from './couleurs-deck.ts';
 import { sessionPerdue } from './compte.ts';
 import { allerA, cadre, retourCoin } from './ecrans.ts';
@@ -406,9 +406,9 @@ function statutDeck(l: ListeDeck, libre = false): string {
 /** Petit crayon : renommer un deck. */
 const CRAYON = '<svg class="md-crayon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l.8-3.6L13.6 3.6l2.8 2.8-8.8 8.8L4 16zM12 5.2l2.8 2.8"/></svg>';
 
-/** Adresse absolue de l'illustration d'une carte, ou '' : elle passe dans une variable CSS lue par menu.css (servi ailleurs). */
-const illustrationAbsolue = (id: string | null | undefined): string => {
-  const src = illustrationDe(id);
+/** Adresse absolue de l'illustration d'une carte (sa vignette, `petite`), ou '' : elle passe dans une variable CSS lue par menu.css (servi ailleurs). */
+const illustrationAbsolue = (id: string | null | undefined, petite = false): string => {
+  const src = petite ? vignetteDe(id) : illustrationDe(id);
   return src ? new URL(src, document.baseURI).href : '';
 };
 
@@ -427,7 +427,7 @@ function railDecks(): string {
       // Le deck ouvert montre sa liste en cours (nom et cartes tapés depuis l'ouverture).
       const l = ouvert === d.id && ed.liste ? ed.liste : d;
       const e = etatDeck(l, collectionChargee()?.cartes ?? null);
-      const image = illustrationDe(l.empereur);
+      const image = vignetteDe(l.empereur);
       const empereur = MODELES.get(l.empereur ?? '')?.nom ?? 'sans Empereur';
       const couleurs = nomsDivinites(partsDivinites(l));
       return `<div class="md-rail-item${ouvert === d.id ? ' choisi' : ''}"><button type="button" class="md-rail-deck${e.jouable ? '' : ' incomplet'}${ouvert === d.id ? ' choisi' : ''}" style="${styleAnneau(l)}" data-action="deck-ouvrir" data-id="${d.id}" aria-label="${echapper(l.nom)}" data-info="${echapper(`${l.nom} · ${couleurs} · ${empereur} · ${e.jouable ? 'Jouable' : `Grisé : ${e.raison ?? ''}`}`)}"><span class="md-rail-jeton"${image ? ` style="background-image:url(${image})"` : ''}></span><small>${e.total}/${TAILLE_DECK}</small></button><span class="md-rail-nom"><b>${echapper(l.nom)}</b><button type="button" class="md-rail-renommer" data-action="deck-renommer" data-id="${d.id}" aria-label="Renommer « ${echapper(l.nom)} »" data-info="Renommer ce deck">${CRAYON}</button></span></div>`;
@@ -448,7 +448,7 @@ function panneauDeck(): string {
   const quetes = quetesDuDeck(l);
   const m = l.empereur ? MODELES.get(l.empereur) : undefined;
   const lignes = lignesDe(l, true).replace(/data-id="([^"]+)" data-apercu/g, (_x, id: string) => {
-    const ill = illustrationAbsolue(id);
+    const ill = illustrationAbsolue(id, true);
     return `${ill ? `style="--ill:url(${ill})" ` : ''}data-id="${id}" data-apercu`;
   });
   return `<aside class="plaque ecran-panneau md-deck zdk deck-${diviniteDuDeck(l)}" style="${styleAnneau(l)}" data-zone="deck" aria-label="Le deck">
@@ -478,9 +478,9 @@ function fenetreCreation(): string {
   const bas = choix === 'vide'
     ? '<div class="znv-bas"><button type="button" class="zdk-lien" data-action="deck-creation-fermer">Annuler</button><button type="button" class="md-emp-bouton" data-action="deck-creer-vide"><i></i><span>Créer le deck vide</span></button></div>'
     : choix === 'depart'
-      ? `<div class="znv-departs">${DECKS_DU_JEU.map((d, i) => `${i === 0 ? '<span class="znv-groupe">Decks de départ</span>' : d.depart || DECKS_DU_JEU[i - 1]!.depart === false ? '' : '<span class="znv-groupe" title="Des decks pour mesurer l\'équilibrage, que l\'ordinateur joue aussi.">Decks de référence</span>'}<button type="button" class="znv-dep" data-action="deck-creer-depart" data-deck="${d.id}"><span class="znv-j" style="background-image:url(${illustrationAbsolue(empereurDepart(d))})"></span><span><b>${echapper(d.nom)}</b><small>${echapper(d.archetype ?? NOMS_DECKS[d.divinite])}</small></span></button>`).join('')}</div><div class="znv-bas"><span class="znv-aide">Un clic sur un deck le copie. Les cartes qui vous manquent restent grisées.</span><button type="button" class="zdk-lien" data-action="deck-creation-fermer">Annuler</button></div>`
+      ? `<div class="znv-departs">${DECKS_DU_JEU.map((d, i) => `${i === 0 ? '<span class="znv-groupe">Decks de départ</span>' : d.depart || DECKS_DU_JEU[i - 1]!.depart === false ? '' : '<span class="znv-groupe" title="Des decks pour mesurer l\'équilibrage, que l\'ordinateur joue aussi.">Decks de référence</span>'}<button type="button" class="znv-dep" data-action="deck-creer-depart" data-deck="${d.id}"><span class="znv-j" style="background-image:url(${illustrationAbsolue(empereurDepart(d), true)})"></span><span><b>${echapper(d.nom)}</b><small>${echapper(d.archetype ?? NOMS_DECKS[d.divinite])}</small></span></button>`).join('')}</div><div class="znv-bas"><span class="znv-aide">Un clic sur un deck le copie. Les cartes qui vous manquent restent grisées.</span><button type="button" class="zdk-lien" data-action="deck-creation-fermer">Annuler</button></div>`
       : `<form class="md-code znv-code" data-action="deck-creer-code" novalidate><textarea class="md-code-champ" name="code" rows="2" placeholder="ERASER1…" spellcheck="false" aria-label="Code de deck" data-champ="deck-code">${echapper(codeColle)}</textarea><div class="znv-bas"><p class="compte-message erreur" role="status">${echapper(messageCreation)}</p><button type="button" class="zdk-lien" data-action="deck-creation-fermer">Annuler</button><button type="submit" class="md-emp-bouton"><i></i><span>Créer depuis ce code</span></button></div></form>`;
-  const pile = `<span class="znv-pile">${DECKS_DU_JEU.slice(0, 6).map((d) => `<i style="background-image:url(${illustrationAbsolue(empereurDepart(d))})"></i>`).join('')}</span>`;
+  const pile = `<span class="znv-pile">${DECKS_DU_JEU.slice(0, 6).map((d) => `<i style="background-image:url(${illustrationAbsolue(empereurDepart(d), true)})"></i>`).join('')}</span>`;
   return `<div class="md-fenetre-fond" data-action="deck-creation-fermer"><section class="md-fenetre znv" role="dialog" aria-label="Nouveau deck">
     <h2>Nouveau deck</h2><p class="znv-sous">Votre ${mesDecks().length + 1}e deck sur ${DECKS_MAX}. Il est enregistré sur votre compte dès sa création.</p>
     <div class="znv-portes">${porte('vide', 'I', 'empereur-l-inconnue', 'Partir de rien', 'Un deck vide, avec votre premier Empereur. Vous le changez dans l\'onglet Empereurs, puis vous ajoutez vos cartes une à une.')}${porte('depart', 'II', 'empereur-hastur-la-perpetuation-l-extinction', 'Copier un deck du jeu', `Un des ${DECKS_DU_JEU.length} decks de départ ou de référence, à modifier ensuite à votre goût.`, pile)}${porte('code', 'III', 'empereur-renanda-reine-des-profondeurs', 'Coller un code', 'La liste d\'un autre joueur. Les cartes que vous n\'avez pas restent grisées.')}</div>

@@ -24,6 +24,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
+import { faireVignette } from './vignettes.ts';
 import { natureImage, promptComplet, type CartePrompt, type ConsignesImages } from './atelier/prompt-image.ts';
 
 const racine = new URL('..', import.meta.url).pathname;
@@ -143,6 +144,7 @@ async function main(): Promise<void> {
         writeFileSync(join(DOSSIER_ORIGINAUX, `${c.id}.png`), png);
         const webp = await sharp(png).resize({ width: LARGEUR_MAX, withoutEnlargement: true }).webp({ quality: 82 }).toBuffer();
         writeFileSync(join(DOSSIER_IMAGES, `${c.id}.webp`), webp);
+        await faireVignette(`${c.id}.webp`);
         manifeste.images[c.id] = { fichier: `${c.id}.webp`, empreinte: empreinte(webp), prompt: empreinte(prompt), modele, qualite, le: new Date().toISOString() };
         // Écrit après chaque image : une interruption ne perd rien de ce qui est fait.
         manifeste.images = Object.fromEntries(Object.entries(manifeste.images).sort(([a], [b]) => a.localeCompare(b)));

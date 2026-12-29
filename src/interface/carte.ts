@@ -14,7 +14,7 @@ import type { VuePion } from '../moteur/vue.ts';
 import { grille, installerDessins, MOTS_CLES, PARCHEMIN_CLAIR, ROUGE, VERT } from './dessin.ts';
 import { dessinGabarit, dosGabarit, FOIL_PAR_DEFAUT, installerGabarit, motif, pastilleCarte, surcoucheGabarit } from './gabarit-carte.ts';
 import type { Famille } from './dessin.ts';
-import { illustrationDe } from './illustrations.ts';
+import { illustrationDe, vignetteDe } from './illustrations.ts';
 
 export type { Famille } from './dessin.ts';
 
@@ -298,6 +298,8 @@ export interface OptionsCarte {
   /** Largeur de la carte (CSS), par exemple « 9rem ». */
   largeur?: string;
   titre?: string;
+  /** Une « grande » carte parmi d'autres (main de départ, choix) : la vignette de son illustration suffit. */
+  vignette?: boolean;
   /** États des lignes « Actif : », dans l'ordre du texte (carte du pion ou du bâtiment sélectionné). */
   actifs?: readonly EtatActif[];
   /** Amélioration d'un bâtiment posé : le niveau suivant de la bande devient cliquable, ou affiche pourquoi il ne l'est pas. */
@@ -313,7 +315,7 @@ export type VersionCarte = 'normale' | 'foil' | 'full_art' | 'full_art_foil';
 
 /** Le dessin d'une carte (gabarit de la charte de décembre 2026, gabarit-carte.ts). */
 function dessinCarte(f: Fiche, o: OptionsCarte, fullArt: boolean): string {
-  return dessinGabarit({ ...f, familles: famillesCadre(f), ambiance: !!(f.ambiance ?? '').trim(), illustration: illustrationDe(f.id) }, fullArt, o.amelioration);
+  return dessinGabarit({ ...f, familles: famillesCadre(f), ambiance: !!(f.ambiance ?? '').trim(), illustration: fullArt || (o.classes?.includes('grande') && !o.vignette) ? illustrationDe(f.id) : vignetteDe(f.id) }, fullArt, o.amelioration);
 }
 
 /** Tailles déjà ajustées (en unités de la maquette), par nom et par texte : évite de remesurer à chaque rendu. */

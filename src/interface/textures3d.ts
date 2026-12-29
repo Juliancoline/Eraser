@@ -90,14 +90,97 @@ export const texEmbleme = () => memo('embleme', () => toileTex(256, 160, (g) => 
   g.strokeStyle = '#F6D49B'; g.lineWidth = 4; g.stroke();
 }));
 
-export const additif = (o: THREE.MeshBasicMaterialParameters) => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false, ...o });
-export const voile = (o: THREE.MeshBasicMaterialParameters) => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, ...o });
+// forceSinglePass : sans lui, three.js dessine deux fois une matière transparente à deux faces (l'envers, puis l'endroit)
+// et réévalue son programme à chaque fois ; pour un effet plat, cela ne change rien à l'image (29/12/2026).
+export const additif = (o: THREE.MeshBasicMaterialParameters) => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, forceSinglePass: true, toneMapped: false, ...o });
+export const voile = (o: THREE.MeshBasicMaterialParameters) => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, toneMapped: false, ...o });
+/**
+ * Un métal : il brille sous la lune et les feux (MeshPhongMaterial, bien moins cher que MeshStandardMaterial, et une
+ * seule sorte de programme à préparer pour la carte graphique).
+ */
+export const metal = (coul: string, side: THREE.Side = THREE.FrontSide, braise?: string) => new THREE.MeshPhongMaterial({
+  color: coul, specular: new THREE.Color(coul).multiplyScalar(0.6), shininess: 40, side, ...(braise ? { emissive: braise, emissiveIntensity: 0.3 } : {}),
+});
 export const aPlat = <T extends THREE.Object3D>(m: T, y: number): T => { m.rotation.x = -Math.PI / 2; m.position.y = y; return m; };
-export function lumiere(coul: string, taille: number): THREE.Sprite {
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texLueur(coul), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+/**
+ * Une petite lueur ronde tournée vers la caméra (braise, éclat, poussière). Allègement du 29/12/2026 : chacune était un
+ * objet dessiné à part (Sprite), et une partie chargée en montrait plus de soixante ; ce n'est plus qu'une place dans la
+ * scène, et toutes sont dessinées d'un seul coup (dessinerLueurs). Elle garde ce dont les effets se servent : position,
+ * échelle, opacité, `depthTest`.
+ */
+export class Lueur extends THREE.Object3D {
+  readonly material: { opacity: number; depthTest: boolean; couleur: THREE.Color; dispose: () => void };
+  constructor(coul: string) {
+    super();
+    // La couleur telle qu'écrite (sRGB) : elle va droit à l'image, sans rendu des couleurs.
+    this.material = { opacity: 1, depthTest: true, couleur: new THREE.Color().setStyle(coul, THREE.LinearSRGBColorSpace), dispose: () => {} };
+  }
+}
+export function lumiere(coul: string, taille: number): Lueur {
+  const s = new Lueur(coul);
   s.scale.setScalar(taille);
   return s;
 }
+
+/** Un lot de lueurs : un carré répété, avec pour chacune son centre, sa taille, sa couleur et son opacité. */
+class Lot {
+  readonly mesh: THREE.Mesh;
+  private places = new Float32Array(0);
+  private teintes = new Float32Array(0);
+  private readonly geo = new THREE.InstancedBufferGeometry();
+  n = 0;
+  constructor(depthTest: boolean) {
+    this.geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0]), 3));
+    this.geo.setIndex([0, 1, 2, 0, 2, 3]);
+    this.agrandir(128);
+    this.mesh = new THREE.Mesh(this.geo, new THREE.ShaderMaterial({
+      vertexShader: `attribute vec4 place; attribute vec4 teinte; varying vec2 u; varying vec4 c;
+        void main(){ u = position.xy * 2.; c = teinte; vec4 m = viewMatrix * vec4(place.xyz, 1.); m.xy += position.xy * place.w; gl_Position = projectionMatrix * m; }`,
+      // Le dégradé de texLueur : plein au centre, 0,6 au quart du rayon, rien au bord.
+      fragmentShader: `varying vec2 u; varying vec4 c;
+        void main(){ float r = length(u); if (r >= 1.) discard; float a = r < .25 ? 1. - r * 1.6 : .6 * (1. - r) / .75; gl_FragColor = vec4(c.rgb, c.a * a); }`,
+      transparent: true, depthWrite: false, depthTest, blending: THREE.AdditiveBlending, toneMapped: false,
+    }));
+    this.mesh.frustumCulled = false;
+    this.mesh.renderOrder = depthTest ? 6 : 11;
+    this.mesh.raycast = () => {};
+  }
+  private agrandir(n: number): void {
+    const p = new Float32Array(n * 4), t = new Float32Array(n * 4);
+    p.set(this.places); t.set(this.teintes);
+    this.places = p; this.teintes = t;
+    // Des tampons neufs : les anciens sont rendus à la carte graphique.
+    this.geo.dispose();
+    this.geo.setAttribute('place', new THREE.InstancedBufferAttribute(p, 4).setUsage(THREE.DynamicDrawUsage));
+    this.geo.setAttribute('teinte', new THREE.InstancedBufferAttribute(t, 4).setUsage(THREE.DynamicDrawUsage));
+  }
+  ajouter(l: Lueur): void {
+    if ((this.n + 1) * 4 > this.places.length) this.agrandir((this.places.length / 4) * 2);
+    const m = l.matrixWorld.elements, i = this.n++ * 4, c = l.material.couleur;
+    this.places[i] = m[12]!; this.places[i + 1] = m[13]!; this.places[i + 2] = m[14]!; this.places[i + 3] = Math.hypot(m[0]!, m[1]!, m[2]!);
+    this.teintes[i] = c.r; this.teintes[i + 1] = c.g; this.teintes[i + 2] = c.b; this.teintes[i + 3] = Math.min(1, l.material.opacity);
+  }
+  finir(): void {
+    this.mesh.visible = this.n > 0;
+    this.geo.instanceCount = this.n;
+    if (this.n) for (const nom of ['place', 'teinte']) {
+      const a = this.geo.getAttribute(nom) as THREE.InstancedBufferAttribute;
+      a.clearUpdateRanges(); a.addUpdateRange(0, this.n * 4); a.needsUpdate = true;
+    }
+  }
+}
+let lots: [Lot, Lot] | null = null;
+/** Réunit les lueurs visibles de la scène dans leurs deux lots. À appeler quand les places de la scène sont à jour (updateMatrixWorld). */
+export function dessinerLueurs(scene: THREE.Scene): void {
+  lots ??= [new Lot(true), new Lot(false)];
+  for (const l of lots) { l.n = 0; if (l.mesh.parent !== scene) scene.add(l.mesh); }
+  scene.traverseVisible((o) => {
+    if (o instanceof Lueur && o.material.opacity > 0.004) lots![o.material.depthTest ? 0 : 1].ajouter(o);
+  });
+  for (const l of lots) l.finir();
+}
+/** Les effets sont coupés : plus de lueur. */
+export function retirerLueurs(): void { for (const l of lots ?? []) l.mesh.removeFromParent(); }
 export const VERTEX_DOME = `varying vec3 vN; varying vec3 vV; varying vec2 vUv;
 void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.); vV = -mv.xyz; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * mv; }`;
 export const FRAGMENT_DOME = `uniform float t; uniform float f; uniform vec3 coul; varying vec3 vN; varying vec3 vV; varying vec2 vUv;

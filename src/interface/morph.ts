@@ -15,6 +15,13 @@
 const HORS_RENDU = 'data-hors-rendu';
 const GARDE_STYLE = 'data-garde-style';
 
+/**
+ * Dessins (cartes et jetons) déjà comparés : le modèle dont chacun vient. Ils font plus de la moitié de la page et ne
+ * changent presque jamais ; un même modèle au rendu suivant, et tout leur contenu est sauté d'un coup (29/12/2026).
+ */
+const modeles = new WeakMap<Node, Node>();
+const estDessin = (n: Element): boolean => n.localName === 'svg' || !!n.parentElement?.classList.contains('carte-jeu');
+
 const horsRendu = (n: Node): boolean => n.nodeType === 1 && (n as Element).hasAttribute(HORS_RENDU);
 
 /** Clé d'appariement d'un nœud parmi ses frères. */
@@ -64,6 +71,12 @@ function attributs(ancien: Element, nouveau: Element): void {
 
 function noeud(ancien: Node, nouveau: Node): void {
   if (ancien.nodeType === 1) {
+    if (estDessin(ancien as Element)) {
+      const avant = modeles.get(ancien);
+      if (avant && nouveau.isEqualNode(avant)) return;
+      // Copié avant d'être comparé : ses enfants neufs vont passer dans la page.
+      modeles.set(ancien, nouveau.cloneNode(true));
+    }
     attributs(ancien as Element, nouveau as Element);
     // Le contenu d'un modèle n'est pas parmi ses enfants : on le remplace tel quel.
     if (ancien instanceof HTMLTemplateElement) {

@@ -14,6 +14,7 @@
 // blanc. L'adversaire : le noir ») est tracé autour de la face, dans la texture.
 
 import * as THREE from 'three';
+import { imagesEntieres } from './illustrations.ts';
 
 const XLINK = 'http://www.w3.org/1999/xlink';
 let serialiseur: XMLSerializer | null = null;
@@ -171,8 +172,10 @@ async function dessiner(svg: SVGSVGElement, camp: 'bas' | 'haut', m: number, tai
   let interieur = '';
   for (const n of [...copie.childNodes]) interieur += serialiser.serializeToString(n);
   const defs = definitions(interieur);
+  // De près, l'image entière ; sinon sa vignette (illustrations.ts), bien plus vite lue et réduite.
+  const vue = (s: string) => (taille >= 512 ? imagesEntieres(s) : s);
   policePrete ??= document.fonts.load(`700 20px ${POLICE}`).catch(() => null);
-  const [, corps] = await Promise.all([policePrete, imagesEnDonnees(defs + '\u0000' + interieur)]);
+  const [, corps] = await Promise.all([policePrete, imagesEnDonnees(vue(defs + '\u0000' + interieur))]);
   const [defsD, interieurD] = corps.split('\u0000') as [string, string];
   const texte = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="${XLINK}" viewBox="${vb.x - m} ${vb.y - m} ${l} ${h}" width="${Math.round(l * PX)}" height="${Math.round(h * PX)}"><defs>${defsD}</defs>${interieurD}</svg>`;
   const url = URL.createObjectURL(new Blob([texte], { type: 'image/svg+xml' }));
@@ -215,10 +218,19 @@ async function dessiner(svg: SVGSVGElement, camp: 'bas' | 'haut', m: number, tai
 const debords = new Map<string, number>();
 
 /**
+ * Le dessin d'un jeton, relu seulement quand la page a changé (`version`, plateau3d.ts) : l'écrire en texte à chaque
+ * image, pour chaque jeton, prenait une bonne part du temps du navigateur.
+ */
+interface Lu { version: number; svg: SVGSVGElement; vb: DOMRect; dessin: string; m: number; taille: number; face: Face | null }
+const lus = new WeakMap<HTMLElement, Lu>();
+
+/**
  * La face d'un jeton vu sur `pixels` pixels de large, si elle est prête (sinon elle se prépare, et le dessin de la page,
  * ou la face d'avant, reste visible en attendant).
  */
-export function faceDe(el: HTMLElement, camp: 'bas' | 'haut', pixels: number): Face | null {
+export function faceDe(el: HTMLElement, camp: 'bas' | 'haut', pixels: number, version: number): Face | null {
+  const deja = lus.get(el);
+  if (deja && deja.version === version) return faceLue(el, camp, pixels, deja);
   const svg = el.querySelector<SVGSVGElement>('svg.jeton');
   if (!svg) return null;
   const vb = svg.viewBox.baseVal;
@@ -231,10 +243,19 @@ export function faceDe(el: HTMLElement, camp: 'bas' | 'haut', pixels: number): F
     debords.set(dessin, m);
     if (debords.size > 400) debords.delete(debords.keys().next().value!);
   }
+  const lu: Lu = { version, svg, vb, dessin, m, taille: 0, face: null };
+  lus.set(el, lu);
+  return faceLue(el, camp, pixels, lu);
+}
+
+function faceLue(el: HTMLElement, camp: 'bas' | 'haut', pixels: number, lu: Lu): Face | null {
+  const { svg, vb, dessin, m } = lu;
   const taille = tailleVoulue(el, pixels, (vb.width + 2 * m) / vb.width);
+  if (lu.face && lu.taille === taille && vues.has(lu.face)) return lu.face;
+  lu.face = null;
   const cle = `${taille}|${dessin}`;
   const prete = pretes.get(cle);
-  if (prete) return prete;
+  if (prete) { lu.taille = taille; lu.face = prete; vues.set(prete, maintenant); return prete; }
   if (!faces.has(cle)) {
     faces.set(cle, dessiner(svg, camp, m, taille).then((f) => {
       if (f) pretes.set(cle, f);

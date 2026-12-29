@@ -29,7 +29,7 @@ import { actionsLoupeDeck, deckEnConstruction, finirDecks, oublierDecks } from '
 import { maBoutique, partiesEnCours, possedees, retenirSeul, retenirSeulEnCours, seulDuCompte } from './ma-collection.ts';
 import type { DonneesSeul, PointSeul } from './ma-collection.ts';
 import { ajusterTextes, carteHtml, dosHtml, echapper, famillesCadre, ficheModele, fichePion, statsBase, texteEnrichi } from './carte.ts';
-import { illustrationDe } from './illustrations.ts';
+import { aDesVignettes, imagesEntieres, vignetteDe } from './illustrations.ts';
 import { animerChangements, prendreInstantane } from './animations.ts';
 import { morpher } from './morph.ts';
 import { decor2d } from './decor.ts';
@@ -1272,6 +1272,7 @@ function plateau3d(): void {
     chargement3d = true;
     import('./plateau3d.ts').then((m) => { module3d = m; plateau3d(); }, () => { /* hors ligne : le 2D reste */ });
   }
+  module3d?.reglerQualite(reglages().qualite3d);
   if (!voulu || !module3d || !module3d.disponible(rangees(), plateau3d)) {
     racine.classList.remove('plateau-3d');
     effets3d();
@@ -1288,7 +1289,7 @@ function plateau3d(): void {
 }
 window.addEventListener('eraser:reglage', (e) => {
   const cle = (e as CustomEvent).detail;
-  if (cle === 'plateau3d' || cle === 'effets3d' || cle === 'vitesseAnimations') plateau3d();
+  if (cle === 'plateau3d' || cle === 'effets3d' || cle === 'qualite3d' || cle === 'vitesseAnimations') plateau3d();
 });
 
 /**
@@ -1533,7 +1534,7 @@ const coteDe = (j: IdJoueur): Cote => (campDe(j) === 'moi' ? 'bas' : 'haut');
 function dessinEmpereur(v: Vue, j: IdJoueur, o: { marque?: 'vrai' | 'leurre' | null; atk?: number | string | null; pv?: number | string | null; couleurAtk?: string; couleurPv?: string } = {}): string {
   const stats = statsEmpereur(v, j);
   return jetonEmpereur({
-    cote: coteDe(j), famille: familleEmpereur(MODELES.get(v.construits.empereurs?.[j] ?? '')?.deck), illustration: illustrationDe(v.construits.empereurs?.[j]),
+    cote: coteDe(j), famille: familleEmpereur(MODELES.get(v.construits.empereurs?.[j] ?? '')?.deck), illustration: vignetteDe(v.construits.empereurs?.[j]),
     atk: o.atk === undefined ? stats.atk : o.atk, pv: o.pv === undefined ? stats.pv : o.pv, marque: o.marque ?? null, couleurAtk: o.couleurAtk, couleurPv: o.couleurPv,
   });
 }
@@ -1634,7 +1635,7 @@ function rendrePionsEnJeu(v: Vue, j: IdJoueur): string {
   const vignettes = ordre.map(([cle, ps]) => {
     const p = ps[0];
     const jeton = cle === 'empereur' ? dessinEmpereur(v, j, { atk: null, pv: null })
-      : jetonPion({ cote: coteDe(j), familles: famillesPion(p), rarete: p.cache ? undefined : MODELES.get(p.modele)?.rarete, atk: null, pv: null, cases: 1, illustration: p.cache ? undefined : illustrationDe(p.modele) });
+      : jetonPion({ cote: coteDe(j), familles: famillesPion(p), rarete: p.cache ? undefined : MODELES.get(p.modele)?.rarete, atk: null, pv: null, cases: 1, illustration: p.cache ? undefined : vignetteDe(p.modele) });
     const nom = cle === 'cache' ? 'Pions cachés' : cle === 'empereur' ? 'Empereurs' : p.nom || nomModele(p.modele);
     return `<div class="recap-ligne" data-uid="${p.uid}" data-uids="${ps.map((q) => q.uid).join(' ')}" aria-label="${echapper(nom)} : ${ps.length}"><span class="recap-jeton">${jeton}</span><span class="recap-nom">${echapper(nom)}</span><span class="recap-nombre${ps.length > 1 ? '' : ' un'}">×${ps.length}</span></div>`;
   }).join('');
@@ -1809,7 +1810,7 @@ function rendreRangee(v: Vue, ind: Indications, j: IdJoueur, cote: 'haut' | 'bas
     if (b && r?.actifs.has(b.uid)) classes.push('a-un-actif');
     const jeton = b ? jetonBatiment({
       cote, familles: m ? famillesCadre({ famille: m.deck, coutFaveurs: m.coutFaveurs }) : ['universelles'], rarete: m?.rarete, niveau: b.niveau, pv: b.pv,
-      couleurPv: b.pv < b.pvMax ? BAISSE : undefined, illustration: illustrationDe(b.modele),
+      couleurPv: b.pv < b.pvMax ? BAISSE : undefined, illustration: vignetteDe(b.modele),
     }) + etiquetteNom(nomModele(b.modele)) : '';
     const marque = b && r?.ameliorables.has(b.uid) ? `<i class="marque-amelioration" data-info="Amélioration possible : ${v.options.coutAmelioration[(b.niveau + 1) as 2 | 3]} PO. Maintenez le clic sur le bâtiment, puis relâchez sur « Améliorer ».">${ICONE_AMELIORER}</i>` : '';
     cellules.push(`<button class="${classes.join(' ')}" data-action="emplacement" data-joueur="${j}" data-colonne="${x}"${b ? ` data-uid="${b.uid}" data-apercu="${b.modele}"` : ''} aria-label="${b ? echapper(nomModele(b.modele)) : `Emplacement ${COLONNES[x]}`}">${jeton}${marque}</button>`);
@@ -1888,8 +1889,8 @@ function rendreProvisoire(v: Vue, pr: { case: Case; modele: string }, rang: numb
   const empereur = pr.modele === 'empereur';
   const dessin = empereur
     ? dessinEmpereur(v, j, { marque: 'vrai' })
-    : m ? jetonPion({ cote: coteDe(j), familles: famillesCadre({ famille: m.deck, coutFaveurs: m.coutFaveurs }), rarete: m.rarete, atk: m.atk, pv: m.pv, cases: largeur, illustration: illustrationDe(m.id) })
-      : jeton ? jetonPion({ cote: coteDe(j), familles: [FAMILLES_JETONS.get(pr.modele) ?? 'universelles'], atk: jeton.atk, pv: jeton.pv, illustration: illustrationDe(pr.modele) }) : '';
+    : m ? jetonPion({ cote: coteDe(j), familles: famillesCadre({ famille: m.deck, coutFaveurs: m.coutFaveurs }), rarete: m.rarete, atk: m.atk, pv: m.pv, cases: largeur, illustration: vignetteDe(m.id) })
+      : jeton ? jetonPion({ cote: coteDe(j), familles: [FAMILLES_JETONS.get(pr.modele) ?? 'universelles'], atk: jeton.atk, pv: jeton.pv, illustration: vignetteDe(pr.modele) }) : '';
   if (!dessin) return '';
   const nom = empereur ? 'Vrai Empereur' : m?.nom ?? jeton?.nom ?? '';
   return `<div class="pion provisoire ${campDe(j)}${empereur ? ' empereur vrai' : ''}${largeur > 1 ? ' large' : ''}" style="${place}" data-info="${echapper(nom)} : déjà placé en ${nomCase(pr.case)}, il arrivera avec les autres.">
@@ -1938,7 +1939,7 @@ function rendrePion(v: Vue, p: VuePion, ind: Indications): string {
   const couleurs = { couleurAtk: couleurAtk(p.atk, base.atk), couleurPv: couleurPv(p.pv, p.pvMax, base.pv) };
   const jeton = p.empereur
     ? dessinEmpereur(v, p.proprietaire, { marque: p.empereur === 'vrai' ? 'vrai' : p.empereur === 'faux' ? 'leurre' : null, atk: p.atk, pv: p.pv, ...couleurs })
-    : jetonPion({ cote: coteDe(p.proprietaire), familles: famillesPion(p), rarete: p.cache ? undefined : m?.rarete, atk: p.cache ? null : p.atk, pv: p.cache ? null : p.pv, cases: p.largeur, ...couleurs, illustration: p.cache ? undefined : illustrationDe(p.modele) });
+    : jetonPion({ cote: coteDe(p.proprietaire), familles: famillesPion(p), rarete: p.cache ? undefined : m?.rarete, atk: p.cache ? null : p.atk, pv: p.cache ? null : p.pv, cases: p.largeur, ...couleurs, illustration: p.cache ? undefined : vignetteDe(p.modele) });
   return `<button class="${classes.join(' ')}" style="grid-row:${debut.ligne};grid-column:${colonne} / span ${p.largeur}" data-action="pion" data-uid="${p.uid}"${p.cache ? '' : ` data-modele="${echapper(p.modele)}"`}${!p.cache && p.motsCles.length ? ` data-mots-cles="${echapper(p.motsCles.join(','))}"` : ''} aria-label="${echapper(p.nom)}${p.empereur === 'vrai' ? ' (votre vrai Empereur)' : p.empereur === 'faux' ? ' (votre Faux-Empereur, un leurre)' : vraiDouble ? ' (le vrai)' : fauxDouble ? ' (le faux, un leurre)' : ''}">
     ${jeton}${classes.includes('peut-agir') ? `<span class="marque-agir${r?.attaquants.has(p.uid) ? ' attaque' : ''}"></span>` : ''}${etiquetteNom(p.cache ? 'Pion caché' : p.nom || 'Pion')}${p.passager ? '<span class="passager" data-info="Abrite un pion.">⌂</span>' : ''}${vraiDouble ? '<span class="ruban vrai">Vrai</span>' : fauxDouble ? '<span class="ruban leurre">Leurre</span>' : ''}
   </button>`;
@@ -2171,7 +2172,7 @@ function rendreSurcouche(v: Vue): string {
     const enCartes = d.options.every((o) => 'carte' in o);
     const cartes = enCartes
       ? d.options.map((o, i) => avecLoupe(carteDe((o as { carte: Carte }).carte, { action: 'choisir', donnees: { index: i }, largeur: tailleZoomee('14rem', 22, 52), classes: ['a-choisir', 'grande'] }), i))
-      : (d.cartes ?? []).map((c, i) => avecLoupe(carteDe(c, { largeur: tailleZoomee('14rem', 22, 52), classes: ['grande'] }), i));
+      : (d.cartes ?? []).map((c, i) => avecLoupe(carteDe(c, { largeur: tailleZoomee('14rem', 22, 52), classes: ['grande'], vignette: true }), i));
     cle = `decision:${v.nombreActions}`;
     contenu = `<div class="draft"><span class="sur-titre">Choix à faire</span><h2>${echapper(nomModele(d.modele))}</h2><p>${echapper(d.consigne)}</p>
       <div class="cartes-draft">${cartes.join('')}</div>
@@ -3449,6 +3450,22 @@ loupe.id = 'loupe';
 loupe.hidden = true;
 document.body.appendChild(loupe);
 
+/** Les dessins partagés d'une carte copiée citent la vignette de son illustration : en grand, ils prennent l'image entière. */
+function enImagesEntieres(copie: HTMLElement): void {
+  for (const u of copie.querySelectorAll('use')) {
+    const id = u.getAttribute('href')?.slice(1);
+    const g = id ? document.getElementById(id) : null;
+    if (!g || !aDesVignettes(g.innerHTML)) continue;
+    if (!document.getElementById(`${id}-grand`)) {
+      const grand = g.cloneNode(false) as Element;
+      grand.id = `${id}-grand`;
+      grand.innerHTML = imagesEntieres(g.innerHTML);
+      g.after(grand);
+    }
+    u.setAttribute('href', `#${id}-grand`);
+  }
+}
+
 /** Carte à montrer en grand pour un élément de la page : pion, bâtiment, carte d'une main, d'une pioche, d'un cimetière. */
 function carteEnGrand(el: HTMLElement): string {
   const v = message?.vue;
@@ -3468,6 +3485,7 @@ function carteEnGrand(el: HTMLElement): string {
     copie.classList.add('grande');
     copie.style.setProperty('--l', largeur);
     copie.querySelectorAll<HTMLElement>('.texte').forEach((t) => t.style.removeProperty('--ajuste'));
+    enImagesEntieres(copie);
     return copie.outerHTML;
   }
   const objet = el.closest<HTMLElement>('[data-apercu]');
@@ -4357,11 +4375,11 @@ function commencerGlisse(g: Glisse): void {
     const niche = app.querySelector('.emplacement')?.getBoundingClientRect();
     if (m?.categorie === 'Pion' && uneCase) {
       f.className = 'fantome de-pion';
-      f.innerHTML = `<div class="pion${m.largeur > 1 ? ' large' : ''}">${jetonPion({ cote: coteDe(moi), familles, rarete: m.rarete, atk: m.atk, pv: m.pv, cases: m.largeur, illustration: illustrationDe(m.id) })}</div>`;
+      f.innerHTML = `<div class="pion${m.largeur > 1 ? ' large' : ''}">${jetonPion({ cote: coteDe(moi), familles, rarete: m.rarete, atk: m.atk, pv: m.pv, cases: m.largeur, illustration: vignetteDe(m.id) })}</div>`;
       g.l = uneCase.width * (m.largeur - 0.06); g.h = uneCase.height * 0.94;
     } else if (m?.categorie === 'Bâtiment' && niche && m.pv !== null) {
       f.className = 'fantome de-batiment';
-      f.innerHTML = jetonBatiment({ cote: coteDe(moi), familles, rarete: m.rarete, niveau: 1, pv: m.pv, illustration: illustrationDe(m.id) });
+      f.innerHTML = jetonBatiment({ cote: coteDe(moi), familles, rarete: m.rarete, niveau: 1, pv: m.pv, illustration: vignetteDe(m.id) });
       g.l = niche.width; g.h = niche.width * 0.68;
     } else {
       f.className = 'fantome de-sort';

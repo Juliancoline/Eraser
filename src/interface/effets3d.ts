@@ -29,10 +29,11 @@
 // Toutes les unités sont celles du jeton : 1 = sa largeur (rayon d'un pion 0,48), `haut` son épaisseur, `pas` une case.
 
 import * as THREE from 'three';
-import type { Forme, Jeton3d } from './plateau3d.ts';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { PARTAGEES, TRANCHES, type Forme, type Jeton3d } from './plateau3d.ts';
 import type { MotCle } from '../moteur/types.ts';
 import { faceDe, menageFaces, toucher, type Face } from './faces3d.ts';
-import { texLueur, texTrait, texFumee, texEntaille, texAnneau, texSpirale, texCarre, texCoins, texOeil, texEmbleme, additif, voile, aPlat, lumiere, VERTEX_DOME, FRAGMENT_DOME } from './textures3d.ts';
+import { texLueur, texTrait, texFumee, texEntaille, texAnneau, texSpirale, texCarre, texCoins, texOeil, texEmbleme, additif, voile, aPlat, metal, lumiere, VERTEX_DOME, FRAGMENT_DOME } from './textures3d.ts';
 
 type Genre = 'pion' | 'empereur' | 'batiment';
 /** Ce que les effets ajoutent au corps du jeton à chaque image (unités du jeton), remis à zéro avant eux. */
@@ -232,34 +233,35 @@ const EFFETS: Record<MotCle, (c: Contexte) => Maj> = {
     };
   },
   'Ancré'(c) {
-    const fer = new THREE.MeshStandardMaterial({ color: '#B5B0A6', metalness: 0.5, roughness: 0.38 });
-    const maillon = new THREE.TorusGeometry(0.03, 0.009, 6, 14), X = new THREE.Vector3(1, 0, 0);
-    const chaines = [1, 3, 5, 7].map((k) => {
-      const a = (k * Math.PI) / 4;
-      const maillons = Array.from({ length: 6 }, () => { const m = new THREE.Mesh(maillon, fer); m.scale.set(1.5, 1, 1); m.castShadow = true; c.fx.add(m); return m; });
-      const piton = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.03, 12), fer);
-      piton.position.set(Math.cos(a) * 0.86, 0.015, Math.sin(a) * 0.86);
-      c.fx.add(piton);
-      return { a, maillons };
-    });
+    const fer = metal('#B5B0A6');
+    // Les 24 maillons sont un seul objet répété, les 4 pitons un seul objet (29/12/2026 : 28 dessins à part avant).
+    const PAR = 6, X = new THREE.Vector3(1, 0, 0), TAILLE = new THREE.Vector3(1.5, 1, 1), M = new THREE.Matrix4();
+    const angles = [1, 3, 5, 7].map((k) => (k * Math.PI) / 4);
+    const maillons = new THREE.InstancedMesh(new THREE.TorusGeometry(0.03, 0.009, 6, 14), fer, angles.length * PAR);
+    maillons.castShadow = true;
+    maillons.frustumCulled = false;
+    const pitons = new THREE.Mesh(mergeGeometries(angles.map((a) => new THREE.CylinderGeometry(0.035, 0.05, 0.03, 12).translate(Math.cos(a) * 0.86, 0.015, Math.sin(a) * 0.86))), fer);
+    c.fx.add(maillons, pitons);
     const pesee = aPlat(new THREE.Mesh(new THREE.RingGeometry(0.5, 0.6, 64), voile({ color: '#000', opacity: 0.5 })), 0.009);
     const bronze = aPlat(new THREE.Mesh(new THREE.RingGeometry(0.52, 0.55, 64), additif({ color: '#927640' })), 0.01);
     c.fx.add(pesee, bronze);
-    const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), P = new THREE.Vector3(), Q = new THREE.Vector3(), d = new THREE.Vector3(), q2 = new THREE.Quaternion();
+    const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), P = new THREE.Vector3(), Q = new THREE.Vector3(), d = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
     return (s, f) => {
       const tension = 0.5 + 0.5 * Math.sin(s * 1.6);
-      for (const ch of chaines) {
-        const ca = Math.cos(ch.a), sa = Math.sin(ch.a);
+      angles.forEach((angle, n) => {
+        const ca = Math.cos(angle), sa = Math.sin(angle);
         A.set(ca * 0.46, c.haut * 0.55, sa * 0.46); B.set(ca * 0.86, 0.03, sa * 0.86);
         C.set(ca * (0.66 + 0.05 * (1 - tension)), c.haut * 0.55 * 0.35 - 0.02 * (1 - tension), sa * (0.66 + 0.05 * (1 - tension)));
         const bez = (t: number, out: THREE.Vector3) => out.set(0, 0, 0).addScaledVector(A, (1 - t) ** 2).addScaledVector(C, 2 * t * (1 - t)).addScaledVector(B, t * t);
-        ch.maillons.forEach((m, k) => {
-          const t = (k + 0.5) / ch.maillons.length;
+        for (let k = 0; k < PAR; k++) {
+          const t = (k + 0.5) / PAR;
           bez(t, P); bez(Math.min(1, t + 0.05), Q);
-          m.position.copy(P); d.subVectors(Q, P).normalize(); m.quaternion.setFromUnitVectors(X, d);
-          if (k % 2) { q2.setFromAxisAngle(d, Math.PI / 2); m.quaternion.premultiply(q2); }
-        });
-      }
+          d.subVectors(Q, P).normalize(); q1.setFromUnitVectors(X, d);
+          if (k % 2) { q2.setFromAxisAngle(d, Math.PI / 2); q1.premultiply(q2); }
+          maillons.setMatrixAt(n * PAR + k, M.compose(P, q1, TAILLE));
+        }
+      });
+      maillons.instanceMatrix.needsUpdate = true;
       const p = fract(s / 2.2);
       pesee.scale.setScalar(1 + p * 0.55); pesee.material.opacity = f * 0.6 * (1 - p);
       bronze.material.opacity = f * (0.35 + 0.25 * tension);
@@ -269,21 +271,22 @@ const EFFETS: Record<MotCle, (c: Contexte) => Maj> = {
   'Blindé'(c) {
     if (c.genre !== 'pion') return rien;
     const h = c.haut, n = 8, part = (Math.PI * 2) / n;
-    const acier = new THREE.MeshStandardMaterial({ color: '#D8D3C8', metalness: 0.45, roughness: 0.32, side: THREE.DoubleSide });
-    const sombre = new THREE.MeshStandardMaterial({ color: '#6E6A62', metalness: 0.4, roughness: 0.45, side: THREE.DoubleSide });
+    const acier = metal('#D8D3C8', THREE.DoubleSide);
+    const sombre = metal('#6E6A62', THREE.DoubleSide);
+    // Huit plaques, huit jupes et seize rivets, réunis en deux objets (29/12/2026 : 32 dessins à part avant).
+    const dessus: THREE.BufferGeometry[] = [], bords: THREE.BufferGeometry[] = [];
     for (let k = 0; k < n; k++) {
       const t0 = k * part + 0.045, tl = part - 0.09;
-      const dessus = aPlat(new THREE.Mesh(new THREE.RingGeometry(0.5, 0.61, 6, 1, t0, tl), acier), h + 0.006);
-      const jupe = new THREE.Mesh(new THREE.CylinderGeometry(0.61, 0.63, h, 8, 1, true, Math.PI / 2 + t0, tl), sombre);
-      jupe.position.y = h / 2;
-      jupe.castShadow = true;
-      c.fx.add(dessus, jupe);
+      dessus.push(new THREE.RingGeometry(0.5, 0.61, 6, 1, t0, tl).rotateX(-Math.PI / 2).translate(0, h + 0.006, 0));
+      bords.push(new THREE.CylinderGeometry(0.61, 0.63, h, 8, 1, true, Math.PI / 2 + t0, tl).translate(0, h / 2, 0));
       for (const dt of [0.22, 0.78]) {
-        const th = t0 + tl * dt, rivet = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), sombre);
-        rivet.scale.y = 0.6; rivet.position.set(Math.cos(th) * 0.555, h + 0.012, -Math.sin(th) * 0.555);
-        c.fx.add(rivet);
+        const th = t0 + tl * dt;
+        bords.push(new THREE.SphereGeometry(0.02, 8, 6).scale(1, 0.6, 1).translate(Math.cos(th) * 0.555, h + 0.012, -Math.sin(th) * 0.555));
       }
     }
+    const jupes = new THREE.Mesh(mergeGeometries(bords), sombre);
+    jupes.castShadow = true;
+    c.fx.add(new THREE.Mesh(mergeGeometries(dessus), acier), jupes);
     const reflet = aPlat(new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 24, 1, 0, 0.5), additif({ color: '#FFFFFF' })), h + 0.012);
     c.fx.add(reflet);
     return (s, f) => { reflet.rotation.z = s * 1.5; reflet.material.opacity = f * (0.35 + 0.45 * Math.max(0, Math.sin(s * 1.5 + 1))); };
@@ -371,10 +374,10 @@ const EFFETS: Record<MotCle, (c: Contexte) => Maj> = {
   // Conquérant : quand il élimine un pion par son attaque, il prend sa place. Un étendard d'or planté sur son bord
   // claque au vent (la toile ondule), et les quatre coins de sa case luisent d'or, comme une case prise.
   'Conquérant'(c) {
-    const or = new THREE.MeshStandardMaterial({ color: '#8f6a36', metalness: 0.75, roughness: 0.32 });
+    const or = metal('#8f6a36');
     const hampe = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, 1.05, 10), or);
-    const bout = new THREE.Mesh(new THREE.OctahedronGeometry(0.04), new THREE.MeshStandardMaterial({ color: '#F6D49B', metalness: 0.8, roughness: 0.25 }));
-    const toile = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.31, 16, 4), new THREE.MeshStandardMaterial({ map: texEmbleme(), side: THREE.DoubleSide, roughness: 0.7, metalness: 0.1 }));
+    const bout = new THREE.Mesh(new THREE.OctahedronGeometry(0.04), metal('#F6D49B'));
+    const toile = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.31, 16, 4), new THREE.MeshLambertMaterial({ map: texEmbleme(), side: THREE.DoubleSide }));
     const base = toile.geometry.attributes.position!.array.slice() as Float32Array;
     const x0 = 0.36, z0 = -0.24 * (c.avant < 0 ? 1 : -1);
     hampe.position.set(x0, c.haut + 0.525, z0); hampe.castShadow = true;
@@ -394,12 +397,12 @@ const EFFETS: Record<MotCle, (c: Contexte) => Maj> = {
       }
       pos.needsUpdate = true;
       toile.geometry.computeVertexNormals();
-      (toile.material as THREE.MeshStandardMaterial).opacity = f;
+      (toile.material as THREE.MeshLambertMaterial).opacity = f;
       or.opacity = f;
       const b = 0.5 + 0.5 * Math.sin(s * 2.2);
       coins.material.opacity = f * (0.45 + 0.4 * b);
       lueur.material.opacity = f * (0.12 + 0.12 * b);
-      for (const m of [toile.material as THREE.MeshStandardMaterial, or]) m.transparent = f < 1;
+      for (const m of [toile.material as THREE.Material, or]) m.transparent = f < 1;
     };
   },
 };
@@ -429,6 +432,24 @@ export function figer(oui: boolean): void { calme = oui; }
 const ORDRE: MotCle[] = ['Rapide', 'Riposte', 'Bouclier', 'Camouflage', 'Vol', 'Explosif', 'Double attaque', 'Voyance', 'Rayon X', 'Ancré', 'Blindé', 'Magnétique', 'Hâte', 'Enragé', 'Conquérant'];
 
 export function choisirMots(f: (el: HTMLElement) => readonly MotCle[]): void { motsPour = f; }
+/** Les mots-clés d'un pion dans l'ordre des effets ; relus seulement quand leur liste change (tableau rendu par motsPour). */
+const lus = new WeakMap<HTMLElement, { source: string; mots: MotCle[] }>();
+function motsDe(el: HTMLElement): MotCle[] {
+  const source = motsPour === motsDuPion ? el.dataset.motsCles ?? '' : motsPour(el).join(',');
+  const deja = lus.get(el);
+  if (deja && deja.source === source) return deja.mots;
+  const liste = source ? source.split(',') : [], mots = ORDRE.filter((k) => liste.includes(k));
+  lus.set(el, { source, mots });
+  return mots;
+}
+/** Le dessin de la page s'efface quand la face peinte est là ; vérifié seulement quand la page a changé. */
+const caches = new WeakMap<HTMLElement, number>();
+function cacherDessin(el: HTMLElement, version: number): void {
+  if (caches.get(el) === version) return;
+  caches.set(el, version);
+  const svg = el.querySelector<SVGElement>('svg.jeton');
+  if (svg && svg.style.opacity !== '0') svg.style.opacity = '0';
+}
 export function reglerVitesse(v: number): void { vitesse = v; }
 
 const genreDe = (f: Forme): Genre => (f === 'ecu' ? 'empereur' : f === 'disque' ? 'pion' : 'batiment');
@@ -438,24 +459,39 @@ function vider(g: THREE.Object3D): void {
     const m = o as THREE.Mesh;
     m.geometry?.dispose();
     for (const x of [m.material].flat()) if (x && 'dispose' in x) (x as THREE.Material).dispose();
+    if (o instanceof THREE.InstancedMesh) o.dispose();
   });
   g.removeFromParent();
 }
 
 /** Matières propres à un jeton (pour l'estomper seul) et le carré de sa face. */
-interface Habit { chapeau: THREE.MeshStandardMaterial; tranche: THREE.MeshStandardMaterial; face: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; cle: string; derniere: Face | null }
+interface Habit { chapeau: THREE.MeshLambertMaterial; tranche: THREE.MeshLambertMaterial; face: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; cle: string; derniere: Face | null }
 const habits = new WeakMap<THREE.Mesh, Habit>();
 /** Assombrissement des faces (1 : les couleurs exactes du dessin). */
 export const TEINTE_FACE = 0.92;
 const FACE_VIDE = new THREE.MeshBasicMaterial({ visible: false });
 
+/**
+ * La tranche des jetons opaques, commune à tous ceux d'un camp : une matière à part pour chacun obligeait à renvoyer
+ * toutes les lumières à la carte graphique pour chaque jeton. La tranche ivoire du joueur du bas est mate et un peu plus
+ * sourde que sans les effets : sous la face peinte (non éclairée), elle faisait une bande pâle qui délavait le jeton.
+ */
+const COMMUNES = { bas: TRANCHES.bas.clone(), haut: TRANCHES.haut.clone() };
+COMMUNES.bas.color.multiplyScalar(0.72);
+PARTAGEES.add(COMMUNES.bas).add(COMMUNES.haut);
+/** Rend à un corps ses propres matières, opaques (pour l'estomper seul). */
+export function matieresPropres(m: THREE.Mesh): THREE.Material[] {
+  const h = habits.get(m), propres = h && matieres.get(h);
+  if (propres && !Array.isArray(m.material)) { m.material = propres; for (const x of propres) x.opacity = 1; }
+  return [m.material].flat();
+}
+
 function habiller(j: Jeton3d): Habit {
   let h = habits.get(j.corps);
-  const mats = j.corps.material as THREE.MeshStandardMaterial[];
-  if (!h) {
+  const mats = j.corps.material as THREE.MeshLambertMaterial | THREE.MeshLambertMaterial[];
+  if (!h && Array.isArray(mats)) {
     const face = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), FACE_VIDE.clone());
     face.rotation.x = -Math.PI / 2;
-    face.receiveShadow = true;
     // Après le sol (transparent, trié avec les faces) : sans quoi, pour les jetons du fond, le sol passait après la face
     // et coupait ce qui déborde du corps (les pastilles de l'ATK et des PV des Empereurs).
     face.renderOrder = 3;
@@ -463,12 +499,10 @@ function habiller(j: Jeton3d): Habit {
     h = { chapeau: mats[0]!.clone(), tranche: mats[1]!.clone(), face: face as Habit['face'], cle: '', derniere: null };
     habits.set(j.corps, h);
   }
+  if (!h) throw new Error('corps sans matières');
   const cle = j.camp;
   if (h.cle !== cle) {
-    h.tranche.copy(mats[1]!);
-    // La tranche ivoire du joueur du bas, mate et un peu plus sourde que sans les effets : sous la face peinte (non
-    // éclairée), elle faisait une bande pâle qui délavait le jeton (surtout avec les jetons épais de la maquette).
-    if (cle === 'bas') { h.tranche.color.multiplyScalar(0.72); h.tranche.roughness = 0.85; }
+    h.tranche.copy(COMMUNES[cle]);
     h.cle = cle;
   }
   return h;
@@ -477,23 +511,21 @@ function habiller(j: Jeton3d): Habit {
 /** Des effets apparaissent encore (leur force monte) : la scène a besoin de toutes les images. */
 let enApparition = false;
 export const enMouvement = (): boolean => enApparition;
-/** Mots-clés dont les effets portent une ombre qui bouge (chaînes d'Ancré, étendard de Conquérant). */
-const OMBRES_MOBILES = new Set<MotCle>(['Ancré', 'Conquérant']);
+/** Le décor d'un jeton sans mot-clé (toujours le même objet, remis à zéro avant chaque usage). */
+const SANS_EFFET: Decor = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1, opacite: 1 };
+/** Les deux matières de chaque corps, dans leur tableau (un seul par corps, pas un par image). */
+const matieres = new WeakMap<Habit, THREE.Material[]>();
 
-/**
- * Une image : faces, effets de chaque jeton, puis ce qu'ils font à son corps. Rend true si des effets visibles portent
- * une ombre qui bouge.
- */
-export function image(sReel: number, dt: number, jetons: Jeton3d[]): boolean {
+/** Une image : faces, effets de chaque jeton, puis ce qu'ils font à son corps. */
+export function image(sReel: number, dt: number, jetons: Jeton3d[]): void {
   temps += dt * vitesse;
   const s = calme ? 2.05 : temps;
   const vus = new Set<THREE.Group>();
-  let apparition = false, ombres = false;
+  let apparition = false;
   for (const j of jetons) {
     // La face dans la scène ; le dessin de la page s'efface dès qu'elle est prête.
     const h = habiller(j);
-    const face = faceDe(j.el, j.camp, j.pixels) ?? h.derniere;
-    const svg = j.el.querySelector<SVGElement>('svg.jeton');
+    const face = faceDe(j.el, j.camp, j.pixels, j.version) ?? h.derniere;
     if (face) {
       toucher(face);
       if (h.derniere !== face) {
@@ -508,10 +540,10 @@ export function image(sReel: number, dt: number, jetons: Jeton3d[]): boolean {
       // Le carré de la face, en unités du dessin du jeton (le corps est à l'échelle de son dessin).
       h.face.scale.set(face.l, face.h, 1);
       h.face.position.y = j.haut * j.unite + 0.002;
-      if (svg && svg.style.opacity !== '0') svg.style.opacity = '0';
+      cacherDessin(j.el, j.version);
     }
     // Les effets des mots-clés.
-    const mots = j.forme === 'batiment' ? [] : ORDRE.filter((k) => motsPour(j.el).includes(k));
+    const mots = j.forme === 'batiment' ? [] : motsDe(j.el);
     // La taille d'un jeton bouge d'un rien d'une image à l'autre (au fond de la vue surtout) : la clé l'arrondit, sans
     // quoi ses effets seraient refaits à chaque image et resteraient à peine visibles (leur force repartant de zéro).
     const cle = `${mots.join(',')}|${j.forme}|${j.camp}|${Math.round(j.pas * 10) / 10}|${Math.round(j.haut * 50) / 50}`;
@@ -528,14 +560,13 @@ export function image(sReel: number, dt: number, jetons: Jeton3d[]): boolean {
       etats.set(j.el, e);
     }
     if (e && !mots.length) { vider(e.fx); etats.delete(j.el); e = undefined; }
-    const d: Decor = e?.d ?? { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1, opacite: 1 };
-    Object.assign(d, { x: 0, y: 0, z: 0, rx: 0, rz: 0, ry: 0, s: 1, opacite: 1 });
+    const d: Decor = e?.d ?? SANS_EFFET;
+    d.x = d.y = d.z = d.rx = d.ry = d.rz = 0; d.s = d.opacite = 1;
     if (e) {
       if (e.fx.parent !== j.ancre) j.ancre.add(e.fx);
       vus.add(e.fx);
       e.force += (1 - e.force) * Math.min(1, dt * 4);
       if (e.force < 0.99) apparition = true;
-      if (!calme && j.opacite > 0.5 && mots.some((k) => OMBRES_MOBILES.has(k))) ombres = true;
       for (const f of e.effets) f(s, e.force);
     }
     // Le pion pris en main reste à sa place, estompé, comme le dessin de la page (son double suit le pointeur).
@@ -548,8 +579,12 @@ export function image(sReel: number, dt: number, jetons: Jeton3d[]): boolean {
     j.corps.position.x += d.x * u; j.corps.position.y += d.y * u; j.corps.position.z += d.z * u;
     j.corps.rotation.set(d.rx, d.ry, d.rz);
     j.corps.scale.multiplyScalar(d.s);
-    j.corps.material = [h.chapeau, h.tranche];
     const transparent = d.opacite < 0.999;
+    // Sous une face opaque, le dessus du corps ne se voit pas : une seule matière, donc un seul dessin.
+    let mats = matieres.get(h);
+    if (!mats) matieres.set(h, mats = [h.chapeau, h.tranche]);
+    j.corps.material = face && !transparent ? COMMUNES[j.camp] : mats;
+    if (!transparent && face) { h.face.material.opacity = 1; continue; }
     for (const m of [h.chapeau, h.tranche, h.face.material]) { m.opacity = d.opacite; m.transparent = m === h.face.material || transparent; m.depthWrite = !transparent && m !== h.face.material; }
   }
   // Effets des jetons qui ne sont plus là.
@@ -557,10 +592,35 @@ export function image(sReel: number, dt: number, jetons: Jeton3d[]): boolean {
   for (const j of jetons) for (const g of [...j.ancre.children]) if (!vus.has(g as THREE.Group)) vider(g);
   menageFaces(sReel);
   enApparition = apparition;
-  return ombres;
+}
+
+/**
+ * Un exemplaire de chaque effet et de chaque matière des attaques, jamais montré : la carte graphique prépare ses
+ * programmes d'avance (preparer, plateau3d.ts). Sans cela, la partie se figeait au premier Bouclier ou au premier coup.
+ */
+export function echantillon(): THREE.Group {
+  const g = new THREE.Group(), el = document.createElement('div');
+  for (const k of ORDRE) EFFETS[k]({ fx: g, d: { ...SANS_EFFET }, haut: 0.1, genre: 'pion', avant: 1, pas: 1.1, el })(1, 1);
+  const carre = new THREE.PlaneGeometry(1, 1);
+  const matieres = [
+    new THREE.MeshBasicMaterial({ map: texFumee(), transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true }),
+    new THREE.MeshLambertMaterial({ color: '#fff' }), new THREE.MeshLambertMaterial({ color: '#fff', transparent: true }),
+    metal('#ffffff', THREE.FrontSide, '#ffffff'), metal('#ffffff'),
+    additif({ map: texFumee(), side: THREE.FrontSide }), additif({}), voile({}),
+  ];
+  for (const m of matieres) {
+    const o = new THREE.Mesh(carre, m);
+    o.receiveShadow = m instanceof THREE.MeshLambertMaterial;
+    g.add(o);
+  }
+  return g;
 }
 
 /** Les effets sont retirés (option coupée) : le dessin des jetons de la page reprend sa place. */
 export function rendreDessins(): void {
-  for (const svg of document.querySelectorAll<SVGElement>('.table svg.jeton')) svg.style.removeProperty('opacity');
+  for (const svg of document.querySelectorAll<SVGElement>('.table svg.jeton')) {
+    svg.style.removeProperty('opacity');
+    const el = svg.closest<HTMLElement>('.pion, .emplacement');
+    if (el) caches.delete(el);
+  }
 }

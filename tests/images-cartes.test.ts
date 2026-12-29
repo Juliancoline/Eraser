@@ -101,11 +101,13 @@ describe('Illustrations des cartes', () => {
     const manifeste = JSON.parse(readFileSync(new URL('../data/illustrations.json', import.meta.url), 'utf8')) as { images: Record<string, { fichier: string; empreinte: string }> };
     for (const [id, e] of Object.entries(manifeste.images)) {
       expect(existsSync(new URL(`../src/interface/public/illustrations/${e.fichier}`, import.meta.url)), id).toBe(true);
+      expect(existsSync(new URL(`../src/interface/public/illustrations/petites/${e.fichier}`, import.meta.url)), `vignette de ${id} (npm run vignettes)`).toBe(true);
     }
-    const { illustrationDe } = await import('../src/interface/illustrations.ts');
+    const { illustrationDe, imagesEntieres, vignetteDe } = await import('../src/interface/illustrations.ts');
     expect(illustrationDe('carte-qui-n-existe-pas')).toBeUndefined();
     expect(illustrationDe(undefined)).toBeUndefined();
     const [id, e] = Object.entries(manifeste.images)[0] ?? [];
+    if (id) expect(imagesEntieres(vignetteDe(id)!)).toBe(illustrationDe(id));
     if (id) expect(illustrationDe(id)).toBe(`illustrations/${e!.fichier}?v=${e!.empreinte}`);
   });
 });

@@ -91,9 +91,12 @@
 
 import { randomBytes } from 'node:crypto';
 import { createReadStream, existsSync, statSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { extname, join, normalize, sep } from 'node:path';
+import { extname, join, normalize, relative, sep } from 'node:path';
 import { pipeline } from 'node:stream';
+import { promisify } from 'node:util';
+import { brotliCompress, constants, createGzip, gzip, gzipSync } from 'node:zlib';
 
 import type { Action } from '../moteur/types.ts';
 import { FORME_APPAREIL } from './boutique.ts';
@@ -142,8 +145,36 @@ function repondre(res: ServerResponse, statut: number, corps: unknown, entetes: 
   // Un cookie déjà posé (celui du navigateur) s'ajoute à celui de la réponse (la session) au lieu d'être remplacé.
   const deja = res.getHeader('Set-Cookie');
   if (deja !== undefined && entetes['Set-Cookie']) entetes = { ...entetes, 'Set-Cookie': [...[deja].flat().map(String), ...[entetes['Set-Cookie']].flat()] };
-  res.writeHead(statut, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...entetes });
-  res.end(JSON.stringify(corps));
+  const base = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...entetes };
+  const texte = JSON.stringify(corps);
+  if (texte.length > 2000 && accepte(res.req, 'gzip')) {
+    res.writeHead(statut, { ...base, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' });
+    res.end(gzipSync(texte, { level: 4 }));
+    return;
+  }
+  res.writeHead(statut, base);
+  res.end(texte);
+}
+
+// ---------------------------------------------------------------- compression (29/12/2026, « le jeu lag énormément »)
+
+/** Le navigateur lit-il ce format compressé ? */
+const accepte = (req: IncomingMessage, format: 'br' | 'gzip'): boolean =>
+  String(req.headers['accept-encoding'] ?? '').split(',').some((x) => { const [nom, q] = x.trim().split(';'); return nom === format && !/q=0(\.0*)?$/.test(q ?? ''); });
+/** Fichiers de la page qui gagnent à être compressés (les images, les polices et la musique le sont déjà). */
+const COMPRESSIBLES = new Set(['.html', '.js', '.css', '.svg', '.json']);
+const brotli = promisify(brotliCompress), gz = promisify(gzip);
+/** Fichiers compressés, gardés en mémoire : la page n'en a qu'une poignée. La clé porte la date du fichier. */
+const compresses = new Map<string, Promise<Buffer>>();
+function compresse(fichier: string, date: number, format: 'br' | 'gzip'): Promise<Buffer> {
+  const cle = `${format}|${date}|${fichier}`;
+  let c = compresses.get(cle);
+  if (!c) {
+    c = readFile(fichier).then((b) => (format === 'br' ? brotli(b, { params: { [constants.BROTLI_PARAM_QUALITY]: 9, [constants.BROTLI_PARAM_SIZE_HINT]: b.length } }) : gz(b, { level: 7 })));
+    compresses.set(cle, c);
+    c.catch(() => compresses.delete(cle));
+  }
+  return c;
 }
 
 async function lireCorps(req: IncomingMessage, tailleMax = 100_000): Promise<Record<string, unknown>> {
@@ -292,22 +323,24 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
     return repondre(res, 404, { erreur: 'Adresse inconnue.' });
   }
 
-  function servirPage(req: IncomingMessage, res: ServerResponse, chemin: string): void {
+  async function servirPage(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
     if (!existsSync(ctx.dossierPage)) {
       res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('La page de jeu n\'est pas construite : lancez « npm run build ».');
       return;
     }
     let decode: string;
-    try { decode = decodeURIComponent(chemin); } catch { decode = '/'; } // « % » mal formé : la page d'accueil
+    try { decode = decodeURIComponent(url.pathname); } catch { decode = '/'; } // « % » mal formé : la page d'accueil
     const racine = ctx.dossierPage.endsWith(sep) ? ctx.dossierPage : ctx.dossierPage + sep;
     let fichier = normalize(join(ctx.dossierPage, decode));
     // Le dossier de la page lui-même, pas un voisin dont le nom commence pareil (dist-atelier…).
     if (!fichier.startsWith(racine) || !existsSync(fichier) || statSync(fichier).isDirectory()) fichier = join(ctx.dossierPage, 'index.html');
-    const taille = statSync(fichier).size;
+    const { size: taille, mtimeMs } = statSync(fichier);
+    // Un fichier dont l'adresse change avec son contenu (nom à empreinte de Vite, « ?v= » des illustrations) se garde un an.
+    const fige = relative(ctx.dossierPage, fichier).startsWith(`assets${sep}`) || (url.searchParams.has('v') && extname(fichier) === '.webp');
     const entetes: Record<string, string | number> = {
       'Content-Type': TYPES[extname(fichier)] ?? 'application/octet-stream',
-      'Cache-Control': fichier.endsWith('index.html') ? 'no-cache' : 'public, max-age=3600',
+      'Cache-Control': fichier.endsWith('index.html') ? 'no-cache' : fige ? 'public, max-age=31536000, immutable' : 'public, max-age=3600',
       // Les liens des e-mails portent un jeton : il ne doit pas partir vers un autre site.
       'Referrer-Policy': 'same-origin',
       'X-Content-Type-Options': 'nosniff',
@@ -328,6 +361,17 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
       envoyerFichier(createReadStream(fichier, { start: debut, end: fin }), res);
       return;
     }
+    if (COMPRESSIBLES.has(extname(fichier))) {
+      entetes.Vary = 'Accept-Encoding';
+      const format = accepte(req, 'br') ? 'br' : accepte(req, 'gzip') ? 'gzip' : null;
+      if (format) {
+        const corps = await compresse(fichier, mtimeMs, format);
+        delete entetes['Accept-Ranges'];
+        res.writeHead(200, { ...entetes, 'Content-Encoding': format, 'Content-Length': corps.length });
+        res.end(req.method === 'HEAD' ? undefined : corps);
+        return;
+      }
+    }
     res.writeHead(200, { ...entetes, 'Content-Length': taille });
     if (req.method === 'HEAD') { res.end(); return; }
     envoyerFichier(createReadStream(fichier), res);
@@ -344,16 +388,23 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
   function flux(req: IncomingMessage, res: ServerResponse, code: string, jeton: string | null): void {
     const joueur = parties.joueurDe(code, jeton);
     if (joueur === null && !parties.placeSpectateur(code)) throw new ErreurAcces(429, 'Trop de spectateurs pour cette partie.');
+    const comprime = accepte(req, 'gzip');
     res.writeHead(200, {
       'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-store',
       Connection: 'keep-alive',
       'X-Accel-Buffering': 'no',
+      ...(comprime ? { 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' } : {}),
     });
-    res.write('retry: 2000\n\n');
-    const desabonner = parties.abonner(code, { joueur, envoyer: (m) => res.write(`data: ${JSON.stringify(m)}\n\n`) });
-    const battement = setInterval(() => res.write(': battement\n\n'), 25_000);
-    req.on('close', () => { clearInterval(battement); desabonner(); });
+    // Compressé message par message (Z_SYNC_FLUSH : rien n'attend dans le tampon) ; chaque message porte toute la vue de
+    // la partie, presque la même que la précédente : elle se réduit à très peu.
+    const sortie = comprime ? createGzip({ level: 4, flush: constants.Z_SYNC_FLUSH }) : null;
+    if (sortie) { sortie.on('error', () => res.destroy()); sortie.pipe(res); }
+    const ecrire = (s: string) => { if (!res.destroyed) (sortie ?? res).write(s); };
+    ecrire('retry: 2000\n\n');
+    const desabonner = parties.abonner(code, { joueur, envoyer: (m) => ecrire(`data: ${JSON.stringify(m)}\n\n`) });
+    const battement = setInterval(() => ecrire(': battement\n\n'), 25_000);
+    req.on('close', () => { clearInterval(battement); desabonner(); sortie?.destroy(); });
   }
 
   async function routeCompte(req: IncomingMessage, res: ServerResponse, quoi: string | undefined): Promise<void> {
@@ -487,7 +538,7 @@ export function creerApplication(ctx: ContexteApplication): (req: IncomingMessag
     try {
       if (morceaux[0] !== 'api') {
         if (req.method !== 'GET' && req.method !== 'HEAD') return repondre(res, 405, { erreur: 'Méthode non autorisée.' });
-        return servirPage(req, res, url.pathname);
+        return await servirPage(req, res, url);
       }
       if (morceaux[1] === 'sante' && req.method === 'GET') return repondre(res, 200, { ok: true });
       poserAppareil(req, res);

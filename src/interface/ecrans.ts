@@ -11,7 +11,7 @@ import type { Deck, Modele, OptionsRegles } from '../moteur/types.ts';
 import { ajusterTextes, echapper } from './carte.ts';
 import { iconeMotCle, imageDeFond, installerDessins, MOTS_CLES, PLATEAU, plateauSvg } from './dessin.ts';
 import { jetonEmpereur, jetonPion, type Cote } from './jetons.ts';
-import { illustrationDe } from './illustrations.ts';
+import { illustrationDe, vignetteDe } from './illustrations.ts';
 import { clicChoixDeck, decksSeul, listeDuChoix, premierJouable, raisonChoix } from './choix-deck.ts';
 import type { ChoixDeck } from './choix-deck.ts';
 import { chapitresLivret, REGLES_MOTS_CLES } from './livret.ts';
@@ -22,7 +22,7 @@ import { REGLES_EN_LIGNE } from '../moteur/en-ligne.ts';
 import { clicBoutique, entrerBoutique, sceneBoutique } from './boutique.ts';
 import { apresRenduMesDecks, clicMesDecks, ecranMesDecks, ouvrirMesDecks, quitterMesDecks, saisieMesDecks, soumissionMesDecks } from './mes-decks.ts';
 import type { EcranCompte } from './compte.ts';
-import { reglages, regler, VITESSES, VOLUMES } from './options.ts';
+import { reglages, regler, QUALITES, VITESSES, VOLUMES } from './options.ts';
 import { basculerPleinEcran, enPleinEcran } from './plein-ecran.ts';
 import { clicTrouver, entrerTrouver, ouvrirProfil, quitterTrouver, tableTrouver } from './mise-en-relation.ts';
 import { clicOrdinateur, tableOrdinateur } from './ordinateur.ts';
@@ -128,7 +128,7 @@ function jetonsDuFond(): string {
     const m = deck ? pions.get(deck) : undefined;
     if (deck && !m) return '';
     const dessin = m
-      ? jetonPion({ cote, familles: [m.deck], rarete: m.rarete, atk: m.atk, pv: m.pv, illustration: illustrationDe(m.id) })
+      ? jetonPion({ cote, familles: [m.deck], rarete: m.rarete, atk: m.atk, pv: m.pv, illustration: vignetteDe(m.id) })
       : jetonEmpereur({ cote, famille: cote === 'bas' ? 'filitus' : 'renanda', atk: null, pv: null });
     const x = PLATEAU.x + i * PLATEAU.c + (PLATEAU.c - taille) / 2, y = PLATEAU.y + j * PLATEAU.c + (PLATEAU.c - taille) / 2;
     return `<span class="ecran-jeton" style="left:${pct(x, PLATEAU.largeur)};top:${pct(y, PLATEAU.hauteur)};width:${pct(taille, PLATEAU.largeur)}">${dessin}</span>`;
@@ -555,6 +555,7 @@ export function rendrePanneauOptions(): string {
       ${ligneOption('Plein écran', bascule(enPleinEcran(), 'Plein écran', 'plein-ecran', '', !pleinEcranPossible))}
       ${ligneOption('Plateau en 3D', bascule(r.plateau3d, 'Plateau en 3D', 'option', ' data-cle="plateau3d"'))}
       ${ligneOption('Effets 3D <em class="meta">mots-clés, attaques</em>', bascule(r.effets3d, 'Effets 3D des mots-clés et des attaques', 'option', ' data-cle="effets3d"', !r.plateau3d))}
+      ${ligneOption('Qualité 3D', `<span class="options-puces" role="group" aria-label="Qualité de la 3D">${QUALITES.map((q) => `<button type="button" class="puce" data-action="option-qualite" data-valeur="${q.valeur}" aria-pressed="${q.valeur === r.qualite3d}"${r.plateau3d ? '' : ' disabled'}>${echapper(q.libelle)}</button>`).join('')}</span>`)}
       ${ligneOption('Taille des cartes lues', `<span class="options-zoom" role="group" aria-label="Taille des cartes lues">
         <button type="button" class="bouton petit" data-action="zoom" data-pas="-1" aria-label="Réduire les cartes"${zoom <= ZOOM_MIN ? ' disabled' : ''}>−</button>
         <span class="options-zoom-valeur">${Math.round(zoom * 100)} %</span>
@@ -583,6 +584,13 @@ function clicOptions(el: HTMLElement): boolean {
       if (!vitesse) return true;
       regler('vitesseAnimations', vitesse.valeur);
       for (const b of document.querySelectorAll<HTMLElement>('[data-action="option-vitesse"]')) b.setAttribute('aria-pressed', String(b.dataset.valeur === d.valeur));
+      return true;
+    }
+    case 'option-qualite': {
+      const qualite = QUALITES.find((q) => q.valeur === d.valeur);
+      if (!qualite) return true;
+      regler('qualite3d', qualite.valeur);
+      for (const b of document.querySelectorAll<HTMLElement>('[data-action="option-qualite"]')) b.setAttribute('aria-pressed', String(b.dataset.valeur === d.valeur));
       return true;
     }
     case 'option-musique': {

@@ -36,8 +36,8 @@ import * as THREE from 'three';
 import type { Jeton3d } from './plateau3d.ts';
 import { archetypeDe } from '../moteur/archetypes.ts';
 import { JETONS, MODELES } from '../moteur/cartes.ts';
-import { TEINTE_FACE } from './effets3d.ts';
-import { additif, aPlat, FRAGMENT_DOME, memo, texAnneau, texEntaille, texFumee, texLueur, toileTex, VERTEX_DOME } from './textures3d.ts';
+import { matieresPropres, TEINTE_FACE } from './effets3d.ts';
+import { additif, aPlat, FRAGMENT_DOME, Lueur, memo, metal, texAnneau, texEntaille, texFumee, texLueur, toileTex, VERTEX_DOME } from './textures3d.ts';
 
 export type Niveau = 0 | 1 | 2;
 /** Les trois paliers, par dégâts infligés (demande de Julian du 21/12/2026). */
@@ -89,24 +89,19 @@ const lisse = (t: number) => t * t * (3 - 2 * t);
 // ---------------------------------------------------------------- la scène
 
 let monde: THREE.Group | null = null;
-const lumieres: THREE.PointLight[] = [];
+/** Deux lueurs éteintes posées avec la scène (plateau3d.ts) : en ajouter une au moment du coup referait tous les programmes. */
+let lumieres: THREE.PointLight[] = [];
 let secousseAmp = 0;
 /** Épaisseur des jetons (scène), lue à chaque image. */
 let H = 0.16;
 let jetonsVus: Jeton3d[] = [];
 
 /** Branche les attaques sur la scène du plateau 3D. */
-export function brancher(scene: THREE.Scene): void {
+export function brancher(scene: THREE.Scene, lueurs: THREE.PointLight[]): void {
   if (monde) return;
+  lumieres = lueurs;
   monde = new THREE.Group();
   scene.add(monde);
-  // Deux lueurs posées une fois pour toutes, éteintes : en ajouter une au moment du coup referait tous les shaders.
-  for (let k = 0; k < 2; k++) {
-    const l = new THREE.PointLight('#ffffff', 0, 7, 2);
-    l.position.set(0, -50, 0);
-    scene.add(l);
-    lumieres.push(l);
-  }
 }
 
 function ajouter<T extends THREE.Object3D>(o: T): T {
@@ -157,6 +152,12 @@ const dessus = (p: V3, dy = 0) => p.clone().add(new V3(0, H + dy, 0));
 
 // ---------------------------------------------------------------- les effets (repris de la première maquette)
 
+/** Une lueur : les simples ronds de lumière sont dessinés ensemble (Lueur), le reste a sa texture (Sprite). */
+function lueur(coul: string, taille: number): Lueur {
+  const s = new Lueur(coul);
+  s.scale.setScalar(taille);
+  return ajouter(s);
+}
 function sprite(coul: string, taille: number, add = true, tex: THREE.Texture = texLueur(coul)): THREE.Sprite {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: add && tex === texLueur(coul) ? '#fff' : coul, transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, toneMapped: false }));
   s.scale.setScalar(taille);
@@ -164,7 +165,7 @@ function sprite(coul: string, taille: number, add = true, tex: THREE.Texture = t
 }
 function eclats(p: V3, coul: string, n: number, vit: number, duree: number, taille = 0.07, grav = 5): void {
   for (let k = 0; k < n; k++) {
-    const s = sprite(coul, taille * alea(0.7, 1.3));
+    const s = lueur(coul, taille * alea(0.7, 1.3));
     s.position.copy(p);
     const v = new V3(alea(-1, 1), alea(0.3, 1.5), alea(-1, 1)).normalize().multiplyScalar(vit * alea(0.5, 1.2)), d = duree * alea(0.6, 1.2);
     void anime(d, (t) => {
@@ -176,7 +177,7 @@ function eclats(p: V3, coul: string, n: number, vit: number, duree: number, tail
   }
 }
 function ondeSol(p: V3, coul: string, rFin: number, duree: number, larg = 0.07, add = true): Promise<void> {
-  const o = ajouter(aPlat(new THREE.Mesh(new THREE.RingGeometry(0.4, 0.4 + larg, 64), add ? additif({ color: coul }) : new THREE.MeshBasicMaterial({ color: coul, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })), 0.012));
+  const o = ajouter(aPlat(new THREE.Mesh(new THREE.RingGeometry(0.4, 0.4 + larg, 64), add ? additif({ color: coul }) : new THREE.MeshBasicMaterial({ color: coul, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, toneMapped: false })), 0.012));
   o.position.x = p.x; o.position.z = p.z;
   return anime(duree, (t) => {
     o.scale.setScalar(1 + (rFin / 0.4 - 1) * (1 - (1 - t) ** 2));
@@ -260,7 +261,7 @@ function trainee(o: THREE.Object3D | Corps, coul: string, taille: number, duree:
   const w = new V3();
   return anime(duree, () => {
     if (o instanceof THREE.Object3D) o.getWorldPosition(w); else w.copy(dessus(o.position));
-    const s = add ? sprite(coul, taille) : sprite(coul, taille, false, texFumee());
+    const s = add ? lueur(coul, taille) : sprite(coul, taille, false, texFumee());
     s.position.copy(w).add(new V3(0, 0.07, 0));
     void anime(300, (t) => {
       s.material.opacity = (1 - t) * (add ? 0.8 : 0.6);
@@ -339,10 +340,10 @@ async function charge(A: Corps, coul: string): Promise<void> {
 }
 function fleche(coul: string): THREE.Group {
   const g = new THREE.Group();
-  const fut = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.42, 6), new THREE.MeshStandardMaterial({ color: '#C9B79A', roughness: 0.6 }));
-  const pointe = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.09, 8), new THREE.MeshStandardMaterial({ color: coul, metalness: 0.5, roughness: 0.3, emissive: coul, emissiveIntensity: 0.3 }));
+  const fut = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.42, 6), new THREE.MeshLambertMaterial({ color: '#C9B79A' }));
+  const pointe = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.09, 8), metal(coul, THREE.FrontSide, coul));
   pointe.position.y = 0.25;
-  const plume = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, 0.004), new THREE.MeshStandardMaterial({ color: '#EEE7DA' }));
+  const plume = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, 0.004), new THREE.MeshLambertMaterial({ color: '#EEE7DA' }));
   plume.position.y = -0.18;
   g.add(fut, pointe, plume);
   // Un peu plus grande que dans la première maquette : la vue du plateau est plus lointaine.
@@ -809,7 +810,7 @@ function bombarde(arc: number, vol: (cases: number) => number, nom: string): Ges
         }
       };
       const bombe = () => {
-        const b = ajouter(new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshStandardMaterial({ color: '#2a2622', metalness: 0.4, roughness: 0.5 })));
+        const b = ajouter(new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), metal('#2a2622')));
         const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: texLueur('#ffd9a0'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
         m.scale.setScalar(0.14); m.position.y = 0.1; m.renderOrder = 6;
         b.add(m);
@@ -985,8 +986,7 @@ export function image(dt: number, jetons: Jeton3d[]): void {
     j.ancre.position.x += dx; j.ancre.position.y += dy; j.ancre.position.z += dz;
     j.corps.quaternion.premultiply(c.quaternion);
     const face = faceDuCorps(j.corps);
-    const mats = [...(j.corps.material as THREE.Material[]), ...(face ? [face] : [])];
-    if (c.op < 0.999) for (const m of mats) { m.opacity *= c.op; m.transparent = true; m.depthWrite = false; }
+    if (c.op < 0.999) for (const m of [...matieresPropres(j.corps), ...(face ? [face] : [])]) { m.opacity *= c.op; m.transparent = true; m.depthWrite = false; }
     if (face) {
       const r = Math.min(1, c.rouge);
       face.color.setRGB(TEINTE_FACE + (1.25 - TEINTE_FACE) * r, TEINTE_FACE * (1 - 0.55 * r), TEINTE_FACE * (1 - 0.6 * r));

@@ -12,9 +12,12 @@ import { gesteAttaque } from './animations.ts';
 import * as atq from './attaques3d.ts';
 import * as fx from './effets3d.ts';
 import type * as P3d from './plateau3d.ts';
+import { dessinerLueurs, retirerLueurs } from './textures3d.ts';
 
 let actif = false;
 let scene: THREE.Scene | null = null;
+/** Un exemplaire de chaque effet, gardé pour que ses programmes restent prêts. */
+let modele: THREE.Group | null = null;
 /** Les gestes jouent aux attaques de la partie (la maquette peut les couper, pour comparer). */
 export const reglage = { gestes: true };
 
@@ -25,9 +28,18 @@ export function activer(p3d: typeof P3d, oui: boolean, fige = false): void {
   actif = oui;
   if (oui) {
     // Redessinée à chaque image pendant un geste ou une apparition, sinon au rythme des feux (plateau3d.ts).
-    scene = p3d.etendre((s, dt, jetons) => { const ombres = fx.image(s, dt, jetons); atq.image(dt, jetons); return ombres || atq.enMouvement(); },
+    // Les ombres ne suivent que les gestes : les chaînes, l'étendard ou le balancement d'un pion qui vole les faisaient
+    // recalculer sans arrêt, pour un frémissement qu'on ne voit pas (29/12/2026).
+    scene = p3d.etendre((s, dt, jetons) => {
+      fx.image(s, dt, jetons);
+      atq.image(dt, jetons);
+      scene!.updateMatrixWorld();
+      dessinerLueurs(scene!);
+      return atq.enMouvement();
+    },
       () => fx.enMouvement() || atq.enMouvement());
-    atq.brancher(scene);
+    atq.brancher(scene, p3d.lueursDesCoups);
+    if (!modele) void p3d.preparer(modele = fx.echantillon());
     gesteAttaque.duree = (de, cible) => (reglage.gestes ? atq.dureeCoup(de, cible) : null);
     gesteAttaque.jouer = (de, cible, lent) => { atq.jouer(de, cible, { k: lent }); };
   } else {
@@ -35,6 +47,7 @@ export function activer(p3d: typeof P3d, oui: boolean, fige = false): void {
     delete gesteAttaque.duree;
     delete gesteAttaque.jouer;
     fx.rendreDessins();
+    retirerLueurs();
   }
 }
 
