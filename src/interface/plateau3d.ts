@@ -737,7 +737,7 @@ export function etendre(f: Extension3d | null, mouvement: () => boolean = () => 
   return scene;
 }
 
-interface Releve { forme: Forme; camp: 'bas' | 'haut'; x: number; y: number; l: number; h: number; el: HTMLElement; mv: Mouvement; empreinte: string; mobile: number }
+interface Releve { forme: Forme; camp: 'bas' | 'haut'; x: number; y: number; l: number; h: number; el: HTMLElement; mv: Mouvement; empreinte: string; ombre: Mouvement | null; mobile: number }
 interface Mouvement { dx: number; dy: number; k: number; opacite: number }
 const IMMOBILE: Mouvement = { dx: 0, dy: 0, k: 1, opacite: 1 };
 
@@ -759,11 +759,11 @@ function relever(table: HTMLElement): Releve[] {
     if (!b) continue;
     const n = Math.round(b.l / Math.max(1, b.h));
     const forme: Forme = el.classList.contains('empereur') ? 'ecu' : el.classList.contains('large') ? `large-${Math.max(2, n)}` : 'disque';
-    liste.push({ ...b, forme, camp: el.classList.contains('lui') ? 'haut' : 'bas', el, mv: IMMOBILE, empreinte: '', mobile: 0 });
+    liste.push({ ...b, forme, camp: el.classList.contains('lui') ? 'haut' : 'bas', el, mv: IMMOBILE, empreinte: '', ombre: null, mobile: 0 });
   }
   for (const el of table.querySelectorAll<HTMLElement>('.rangee-batiments .emplacement.occupe')) {
     const b = boite(el, table);
-    if (b) liste.push({ x: b.x, y: b.y + (b.h - b.l * 0.68) / 2, l: b.l, h: b.l * 0.68, forme: 'batiment', camp: el.classList.contains('lui') ? 'haut' : 'bas', el, mv: IMMOBILE, empreinte: '', mobile: 0 });
+    if (b) liste.push({ x: b.x, y: b.y + (b.h - b.l * 0.68) / 2, l: b.l, h: b.l * 0.68, forme: 'batiment', camp: el.classList.contains('lui') ? 'haut' : 'bas', el, mv: IMMOBILE, empreinte: '', ombre: null, mobile: 0 });
   }
   return liste;
 }
@@ -793,18 +793,23 @@ function visibleA(o: number): boolean {
 }
 
 /**
- * Lit où en est chaque jeton de la page (glissement, survol, opacité) ; rend true si l'un a bougé. `tous` : tous les
- * jetons, sinon seulement ceux qui viennent de bouger (lire le style de chaque jeton à chaque image coûte cher).
+ * Lit où en est chaque jeton de la page (glissement, survol, opacité). `bouge` : l'un a bougé ; `ombre` : assez pour que
+ * son ombre change (un jeton survolé ou choisi grossit de 5 % : redessiner tout le sol pour cela figeait l'image à
+ * chaque survol, 30/12/2026). `tous` : tous les jetons, sinon seulement ceux qui viennent de bouger (lire le style de chaque jeton à chaque image coûte cher).
  */
-function lireMouvements(liste: Releve[], tous: boolean, t: number): boolean {
-  let bouge = false;
+function lireMouvements(liste: Releve[], tous: boolean, t: number): { bouge: boolean; ombre: boolean } {
+  let bouge = false, ombre = false;
   for (const r of liste) {
     if (!tous && r.mobile < t) continue;
     r.mv = mouvement(r.el);
     const e = `${r.mv.opacite.toFixed(2)}:${Math.round(r.x + r.mv.dx)},${Math.round(r.y + r.mv.dy)},${(r.l * r.mv.k).toFixed(1)}`;
-    if (e !== r.empreinte) { r.empreinte = e; r.mobile = t + 200; bouge = true; }
+    if (e === r.empreinte) continue;
+    r.empreinte = e; r.mobile = t + 200; bouge = true;
+    // Au repos, l'ombre retombe juste ; en mouvement, elle suit à 6 % de la largeur du jeton près.
+    const o = r.ombre, m = r.mv, repos = Math.abs(m.dx) + Math.abs(m.dy) < 0.5 && Math.abs(m.k - 1) < 0.01, tolere = repos ? 0.01 : 0.06;
+    if (!o || visibleA(o.opacite) !== visibleA(m.opacite) || Math.hypot(o.dx - m.dx, o.dy - m.dy) > r.l * tolere || Math.abs(o.k - m.k) > (repos ? 0.02 : 0.12)) { r.ombre = m; ombre = true; }
   }
-  return bouge;
+  return { bouge, ombre };
 }
 
 /** Pose les corps 3D (et les ancres des effets) là où sont les jetons de la page. */
@@ -839,7 +844,19 @@ let rangeesActives = 0;
 let observateur: ResizeObserver | null = null;
 /** Change à chaque changement de la table de la page (rendu, dessin d'un jeton, classe) : tout ce qu'on y a lu est à relire. */
 let versionPage = 0, versionRelevee = -1;
-const observateurTable = typeof MutationObserver === 'function' ? new MutationObserver(() => { versionPage++; reveiller(); }) : null;
+const observateurTable = typeof MutationObserver === 'function' ? new MutationObserver((notes) => {
+  let relire = false, bouge = false;
+  for (const n of notes) {
+    const el = n.target as HTMLElement;
+    // Une case qui s'éclaire, la table posée par la caméra, le voile des feux : rien à relire sur les jetons.
+    if (n.type === 'attributes' && (el === tableHtml || el === voile || el.classList.contains('case'))) continue;
+    // Une classe posée sur un jeton (choisi, visé, estompé) peut le faire bouger, elle ne change pas son dessin.
+    if (n.type === 'attributes' && n.attributeName === 'class' && el.matches('.pion, .emplacement')) bouge = true;
+    else relire = true;
+  }
+  if (relire) versionPage++;
+  if (relire || bouge) reveiller();
+}) : null;
 let tableObservee: HTMLElement | null = null;
 /** Les jetons vont peut-être bouger : leur style est relu à l'image suivante. */
 function reveiller(): void { derniereLecture = 0; }
@@ -920,11 +937,12 @@ export function brancher(partie: HTMLElement, cadre: HTMLElement, table: HTMLEle
   if (nouvellePartie) regulateur?.recommencer();
   if (table !== tableObservee) {
     observateurTable?.disconnect();
-    observateurTable?.observe(table, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'data-mots-cles'] });
+    observateurTable?.observe(table, { subtree: true, childList: true, characterData: true, attributes: true });
     table.addEventListener('pointerover', reveiller, { passive: true });
     tableObservee = table;
+    versionPage++;
   }
-  versionPage++;
+  // Ensuite, c'est la page qui dit ce qui a changé (observateurTable) : un clic qui ne change aucun jeton ne relit rien.
   reveiller();
   brancherCommandes();
   // La lueur des feux sur les faces des jetons : un voile posé sur la table, dont seule l'opacité change
@@ -1059,13 +1077,15 @@ function image(t: number, seule = false): void {
     const deja = new Map(releves.map((r) => [r.el, r]));
     releves = relever(tableHtml);
     // Un jeton resté là garde ce qu'on savait de lui, s'il n'a pas changé de place : ses ombres restent justes.
-    for (const r of releves) { const v = deja.get(r.el); if (v && v.forme === r.forme && v.camp === r.camp) { r.empreinte = v.empreinte; r.mv = v.mv; } }
+    for (const r of releves) { const v = deja.get(r.el); if (v && v.forme === r.forme && v.camp === r.camp) { r.empreinte = v.empreinte; r.mv = v.mv; if (v.x === r.x && v.y === r.y && v.l === r.l) r.ombre = v.ombre; } }
     if (deja.size !== releves.length) ombresAJour = false;
     versionRelevee = versionPage; derniereLecture = 0; jetons = []; sale = true;
   }
   const tous = seule || t - derniereLecture > 100;
   if (tous) derniereLecture = t;
-  if (lireMouvements(releves, tous, t)) { ombresAJour = false; sale = true; }
+  const mv = lireMouvements(releves, tous, t);
+  if (mv.bouge) sale = true;
+  if (mv.ombre) ombresAJour = false;
   if (!sale) return;
   // Les corps sont remis à leur place à chaque image dessinée (l'extension ajoute ses mouvements par-dessus).
   poserCorps(releves, Lt, L, P);

@@ -601,12 +601,16 @@ export function image(sReel: number, dt: number, jetons: Jeton3d[]): void {
 export function echantillon(): THREE.Group {
   const g = new THREE.Group(), el = document.createElement('div');
   for (const k of ORDRE) EFFETS[k]({ fx: g, d: { ...SANS_EFFET }, haut: 0.1, genre: 'pion', avant: 1, pas: 1.1, el })(1, 1);
+  // Les chaînes et l'étendard sont transparents le temps d'apparaître : d'autres programmes, que personne ne gardait. Ils
+  // étaient refaits à chaque apparition, donc à chaque changement de camp dans « Jouer seul » (30/12/2026).
+  for (const k of ORDRE) if (k === 'Ancré' || k === 'Conquérant') EFFETS[k]({ fx: g, d: { ...SANS_EFFET }, haut: 0.1, genre: 'pion', avant: 1, pas: 1.1, el })(1, 0.5);
   const carre = new THREE.PlaneGeometry(1, 1);
   const matieres = [
     new THREE.MeshBasicMaterial({ map: texFumee(), transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true }),
     new THREE.MeshLambertMaterial({ color: '#fff' }), new THREE.MeshLambertMaterial({ color: '#fff', transparent: true }),
     metal('#ffffff', THREE.FrontSide, '#ffffff'), metal('#ffffff'),
     additif({ map: texFumee(), side: THREE.FrontSide }), additif({}), voile({}),
+    new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), // les ombres de l'Assassin
   ];
   for (const m of matieres) {
     const o = new THREE.Mesh(carre, m);

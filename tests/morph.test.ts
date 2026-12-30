@@ -26,7 +26,7 @@ describe.skipIf(!playwright)('rendu partiel (morph)', () => {
     navigateur = await playwright!.chromium.launch();
     page = await navigateur.newPage();
     await page.setContent('<!DOCTYPE html><div id="app"></div>');
-    await page.addScriptTag({ content: `${code}\nwindow.morpher = morpher;` });
+    await page.addScriptTag({ content: `${code}\nwindow.morpher = morpher; window.garde = garde;` });
   }, 30000);
   afterAll(async () => { await navigateur?.close(); });
 
@@ -97,5 +97,57 @@ describe.skipIf(!playwright)('rendu partiel (morph)', () => {
       };
     });
     expect(r).toEqual({ memePartie: true, memeBarre: true, texte: 'Tour 2', memeP3: true, p3EnTete: true, toile: true, style: 'translateX(3px)', pions: 'p3,p4' });
+  });
+
+  it('fragments : même page qu\'innerHTML, un morceau inchangé n\'est ni recréé ni relu, ses attributs sont remis', async () => {
+    const r = await page.evaluate(() => {
+      const w = window as unknown as { morpher: (r: Element, h: string) => void; garde: (h: string) => string };
+      const app = document.getElementById('app')!;
+      let graine = 11;
+      const hasard = (n: number) => { graine = (graine * 1103515245 + 12345) % 2147483648; return graine % n; };
+      const echecs: string[] = [];
+      const temoin = document.createElement('div');
+      app.innerHTML = '';
+      // Des cases, des pions et des cartes tirés au hasard, certains gardés, dans des conteneurs qui vont et viennent.
+      for (let essai = 0; essai < 500; essai++) {
+        const ecrire = (f: (h: string) => string) => {
+          let s = '';
+          for (let g = 0, n = 1 + hasard(3); g < n; g++) {
+            s += `<section class="${['gauche', 'centre', 'droite'][hasard(3)]}">`;
+            for (let i = 0, k = hasard(6); i < k; i++) {
+              const uid = hasard(6), pv = hasard(3);
+              const el = [`<button class="pion${hasard(2) ? ' cible' : ''}" data-uid="p${uid}"><svg><text>${pv}</text></svg><b>${pv}</b></button>`, `<button class="case${hasard(3) ? '' : ' pose'}" data-x="${uid}"></button>`, `<div class="place">${pv} <i>x</i></div>`][hasard(3)];
+              s += hasard(4) ? f(el) : el;
+            }
+            s += '</section>';
+          }
+          return s;
+        };
+        const depart = graine;
+        const avec = ecrire(w.garde);
+        graine = depart;
+        const sans = ecrire((h) => h);
+        w.morpher(app, avec);
+        temoin.innerHTML = sans;
+        if (app.innerHTML !== temoin.innerHTML) echecs.push(`${sans}\n= ${app.innerHTML}`);
+        // La page pose des classes de survol : le rendu suivant les retire, même d'un morceau inchangé.
+        for (const el of app.querySelectorAll('.pion, .case')) if (hasard(3) === 0) el.classList.add('survol');
+      }
+      app.innerHTML = '';
+      const page = (x: string) => `<div class="partie">${w.garde('<div class="carte deja" data-uid="c1"><p>texte</p></div>')}<p>${x}</p></div>`;
+      w.morpher(app, page('1'));
+      const carte = app.querySelector<HTMLElement>('.carte')!, p = carte.querySelector('p')!;
+      p.style.fontSize = '9px';
+      carte.classList.add('survol');
+      app.querySelector('.partie')!.classList.add('deja-la');
+      let touches = 0;
+      const vu = new MutationObserver(() => {});
+      vu.observe(app, { subtree: true, attributes: true, childList: true, characterData: true });
+      w.morpher(app, page('1'));
+      touches = vu.takeRecords().length;
+      return { echecs: echecs.slice(0, 2), meme: app.querySelector('.carte') === carte && carte.querySelector('p') === p, taille: p.style.fontSize, classe: carte.className, marque: app.querySelector('.partie')!.className, touches };
+    });
+    // Un seul changement : la classe de survol retirée. La marque des animations déjà jouées reste.
+    expect(r).toEqual({ echecs: [], meme: true, taille: '9px', classe: 'carte deja', marque: 'partie deja-la', touches: 1 });
   });
 });

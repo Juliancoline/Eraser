@@ -31,7 +31,7 @@ import type { DonneesSeul, PointSeul } from './ma-collection.ts';
 import { ajusterTextes, carteHtml, dosHtml, echapper, famillesCadre, ficheModele, fichePion, statsBase, texteEnrichi } from './carte.ts';
 import { aDesVignettes, imagesEntieres, vignetteDe } from './illustrations.ts';
 import { animerChangements, prendreInstantane } from './animations.ts';
-import { morpher } from './morph.ts';
+import { garde, morpher } from './morph.ts';
 import { decor2d } from './decor.ts';
 import type { Instantane } from './animations.ts';
 import { iconeDivinite, iconeQuete, MARQUE_FLEUR, MARQUE_INFECTION, MARQUE_PIEGE, voileCendre, iconeRessource, imageDeFond, installerDessins, mesuresPlateau, pastille, PARCHEMIN_CLAIR, plateauSvg } from './dessin.ts';
@@ -1401,11 +1401,11 @@ function rendre(): void {
   const monTour = !v.resultat && session.joueur !== null && (v.decision ? v.decision.joueur : v.joueurActif) === session.joueur;
   const html = `
     <div class="partie${monTour ? ' mon-tour' : !v.resultat ? ' tour-adverse' : ''}${bacPose ? ' pose-bac' : ''}${plateauAgrandi() && !document.documentElement.classList.contains('plateau-3d') ? ' plateau-agrandi' : ''}">
-      <header class="barre-adverse">${rendreJoueur(v, autre(bas))}${rendreQuetesBarre(v)}${deplacementsBarre(v)}${rendreEtat(v)}${rendreOutils(v)}</header>
-      <aside class="colonne gauche">${rendreCote(v, bas)}${rendreConsigne(v)}</aside>
+      <header class="barre-adverse">${garde(rendreJoueur(v, autre(bas)))}${rendreQuetesBarre(v)}${deplacementsBarre(v)}${rendreEtat(v)}${rendreOutils(v)}</header>
+      <aside class="colonne gauche">${garde(rendreCote(v, bas))}${rendreConsigne(v)}</aside>
       <section class="centre"><div class="cadre-table"><div class="table">${rendreTable(v, ind)}</div></div></section>
-      <aside class="colonne droite${journalOuvert ? ' journal-ouvert' : ''}${ongletGauche === 'discussion' && avecDiscussion() ? ' discussion-ouverte' : ''}">${rendreCote(v, autre(bas))}${rendreColonneBas(v)}</aside>
-      <footer class="barre-joueur">${rendreJoueur(v, bas)}${rendreMain(v)}${rendreTour(v)}</footer>
+      <aside class="colonne droite${journalOuvert ? ' journal-ouvert' : ''}${ongletGauche === 'discussion' && avecDiscussion() ? ' discussion-ouverte' : ''}">${garde(rendreCote(v, autre(bas)))}${rendreColonneBas(v)}</aside>
+      <footer class="barre-joueur">${garde(rendreJoueur(v, bas))}${rendreMain(v)}${rendreTour(v)}</footer>
     </div>
     ${rendreBacASable(v)}
     ${rendreSurcouche(v)}
@@ -1415,7 +1415,9 @@ function rendre(): void {
   if (app.dataset.partie === session.code && app.firstElementChild?.classList.contains('partie')) morpher(app, html);
   else {
     const chargement = app.firstElementChild ? figerChargement(app.firstElementChild) : null;
-    app.innerHTML = html;
+    // Par le rendu partiel aussi : il sait alors d'où vient chaque élément, et le premier clic ne recompare pas tout.
+    app.replaceChildren();
+    morpher(app, html);
     app.dataset.partie = session.code;
     if (chargement) fondreChargement(app, chargement);
   }
@@ -1813,7 +1815,7 @@ function rendreRangee(v: Vue, ind: Indications, j: IdJoueur, cote: 'haut' | 'bas
       couleurPv: b.pv < b.pvMax ? BAISSE : undefined, illustration: vignetteDe(b.modele),
     }) + etiquetteNom(nomModele(b.modele)) : '';
     const marque = b && r?.ameliorables.has(b.uid) ? `<i class="marque-amelioration" data-info="Amélioration possible : ${v.options.coutAmelioration[(b.niveau + 1) as 2 | 3]} PO. Maintenez le clic sur le bâtiment, puis relâchez sur « Améliorer ».">${ICONE_AMELIORER}</i>` : '';
-    cellules.push(`<button class="${classes.join(' ')}" data-action="emplacement" data-joueur="${j}" data-colonne="${x}"${b ? ` data-uid="${b.uid}" data-apercu="${b.modele}"` : ''} aria-label="${b ? echapper(nomModele(b.modele)) : `Emplacement ${COLONNES[x]}`}">${jeton}${marque}</button>`);
+    cellules.push(garde(`<button class="${classes.join(' ')}" data-action="emplacement" data-joueur="${j}" data-colonne="${x}"${b ? ` data-uid="${b.uid}" data-apercu="${b.modele}"` : ''} aria-label="${b ? echapper(nomModele(b.modele)) : `Emplacement ${COLONNES[x]}`}">${jeton}${marque}</button>`));
   }
   return `<div class="rangee-batiments ${cote}">${cellules.join('')}</div>`;
 }
@@ -1859,10 +1861,10 @@ function rendrePlateau(v: Vue, ind: Indications): string {
         cendree ? `${infoEffet('ciel-cendre', 'Ciel cendré')} Cendrée par ${nomJoueur(cendree.joueur, false)}${cendree.jusqua !== undefined ? ", jusqu'à son prochain tour" : ''}.` : '',
       ].filter(Boolean);
       const info = infos.length ? ` data-info="${echapper(infos.join(' '))}"` : '';
-      morceaux.push(`<button class="${classes.join(' ')}" style="grid-row:${ligne};grid-column:${colonne}" data-action="case" data-x="${x}" data-y="${y}" aria-label="Case ${nomCase({ x, y })}"${info}>${infectee ? MARQUE_INFECTION : ''}${fleurie ? MARQUE_FLEUR : ''}${piege ? MARQUE_PIEGE : ''}${cendree ? voileCendre(cendree.joueur === moi) : ''}</button>`);
+      morceaux.push(garde(`<button class="${classes.join(' ')}" style="grid-row:${ligne};grid-column:${colonne}" data-action="case" data-x="${x}" data-y="${y}" aria-label="Case ${nomCase({ x, y })}"${info}>${infectee ? MARQUE_INFECTION : ''}${fleurie ? MARQUE_FLEUR : ''}${piege ? MARQUE_PIEGE : ''}${cendree ? voileCendre(cendree.joueur === moi) : ''}</button>`));
     }
   }
-  for (const p of v.pions) morceaux.push(rendrePion(v, p, ind));
+  for (const p of v.pions) morceaux.push(garde(rendrePion(v, p, ind)));
   provisoires(v).forEach((pr, i) => morceaux.push(rendreProvisoire(v, pr, i + 1)));
   return `<div class="plateau">${morceaux.join('')}</div>`;
 }
@@ -2291,11 +2293,25 @@ function coutReelEnMain(c: Carte, m: Modele): { dollars: number; faveurs: Partia
   }
 }
 
+/** Cartes déjà écrites (carteDe) : la main entière se réécrivait à chaque clic. */
+const cartesEcrites = new Map<string, string>();
+
 /** Carte d'une main, d'une pioche ou d'un choix. */
 function carteDe(c: Carte, o: OptionsCarte = {}): string {
   const m = MODELES.get(c.modele);
   if (!m) return dosHtml(null, { largeur: o.largeur });
   const coutReel = coutReelEnMain(c, m);
+  const cle = JSON.stringify([c.uid, c.modele, coutReel, o]);
+  let html = cartesEcrites.get(cle);
+  if (html === undefined) {
+    html = ecrireCarte(c, m, coutReel, o);
+    if (cartesEcrites.size > 200) cartesEcrites.clear();
+    cartesEcrites.set(cle, html);
+  }
+  return html;
+}
+
+function ecrireCarte(c: Carte, m: Modele, coutReel: ReturnType<typeof coutReelEnMain>, o: OptionsCarte): string {
   return carteHtml(coutReel ? { ...ficheModele(m), coutReel } : ficheModele(m), { ...o, donnees: { uid: c.uid, ...(o.donnees ?? {}) }, classes: [...(o.classes ?? []), ...(m.implemente ? [] : ['non-implemente'])] });
 }
 
@@ -2680,7 +2696,7 @@ function rendreMain(v: Vue): string {
     if (e && m && jouable(e, moi, c, m)) classes.push('jouable');
     if (selection?.type === 'carte' && selection.uid === c.uid) classes.push('selection');
     if (aDefausser.has(c.uid)) classes.push('marquee');
-    return `<div class="place-main${c.uid === mainLevee ? ' levee' : ''}" style="--a:${(r * pas).toFixed(2)}deg;--y:${(r * r * 0.07).toFixed(2)}rem;z-index:${i + 1}">${carteDe(c, { action, classes, largeur: '8.6rem' })}</div>`;
+    return garde(`<div class="place-main${c.uid === mainLevee ? ' levee' : ''}" style="--a:${(r * pas).toFixed(2)}deg;--y:${(r * r * 0.07).toFixed(2)}rem;z-index:${i + 1}">${carteDe(c, { action, classes, largeur: '8.6rem' })}</div>`);
   }).join('');
   // Une carte choisie pour être posée : la main s'abaisse et ne s'agrandit plus, pour laisser tout le plateau libre.
   const pose = selection?.type === 'carte' && !defausse;
@@ -4922,14 +4938,17 @@ const ENTREES: [string, (el: HTMLElement) => string][] = [
 let dejaLa = new Set<string>();
 
 function calmerEntrees(): void {
-  const vus = new Set<string>();
+  const vus = new Set<string>(), marques = new Map<HTMLElement, boolean>();
   ENTREES.forEach(([selecteur, cle], i) => {
     for (const el of app.querySelectorAll<HTMLElement>(selecteur)) {
       const k = `${i}|${el.classList[0]}|${cle(el)}`;
-      if (dejaLa.has(k)) el.classList.add('deja-la');
+      marques.set(el, dejaLa.has(k) || !!marques.get(el));
       vus.add(k);
     }
   });
+  // Le rendu partiel garde cette marque (morph.ts) : un élément qui a changé de clé la perd ici, et rien n'est écrit
+  // pour les autres (la retirer et la remettre à chaque clic faisait recalculer le style de toute la page).
+  for (const [el, la] of marques) if (la !== el.classList.contains('deja-la')) el.classList.toggle('deja-la', la);
   dejaLa = vus;
 }
 

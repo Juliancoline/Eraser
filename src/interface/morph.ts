@@ -14,6 +14,8 @@
 
 const HORS_RENDU = 'data-hors-rendu';
 const GARDE_STYLE = 'data-garde-style';
+/** Classe posée par la page après le rendu, à la fin des classes de l'élément. */
+const DEJA_LA = 'deja-la';
 
 /**
  * Dessins (cartes et jetons) déjà comparés : le modèle dont chacun vient. Ils font plus de la moitié de la page et ne
@@ -21,6 +23,61 @@ const GARDE_STYLE = 'data-garde-style';
  */
 const modeles = new WeakMap<Node, Node>();
 const estDessin = (n: Element): boolean => n.localName === 'svg' || !!n.parentElement?.classList.contains('carte-jeu');
+
+/**
+ * Fragments (30/12/2026, « corrige aussi les à-coups qui restent au clic ») : un morceau de la page (une case, un jeton,
+ * une carte de la main, le côté d'un joueur) dont le texte est le même qu'au rendu précédent n'est ni relu par le
+ * navigateur ni comparé. `garde` remplace le texte d'un élément par un petit repère ; morpher retrouve l'élément de la
+ * page venu du même texte et ne remet que ses propres attributs (classes posées par un survol…). Un fragment est
+ * toujours un seul élément ; ce que la page change à l'intérieur (taille du texte ajustée) y reste donc.
+ */
+interface Fragment { id: number; html: string; modele: Element | null; cle: string; rendu: number }
+const fragments = new Map<string, Fragment>();
+const parId = new Map<number, Fragment>();
+let prochainId = 1, rendus = 0;
+/** Au-delà, les fragments qui n'ont pas servi au dernier rendu sont oubliés. */
+const FRAGMENTS_MAX = 1200;
+const REPERE = /<i data-fragment="(\d+)"><\/i>/g;
+/** Le fragment dont vient un élément de la page. */
+const origines = new WeakMap<Node, Fragment>();
+
+/** Un élément (son texte HTML) que le prochain rendu ne relira pas s'il est le même. À ne donner qu'à morpher. */
+export function garde(html: string): string {
+  const texte = html.trim();
+  let f = fragments.get(texte);
+  if (!f) {
+    f = { id: prochainId++, html: texte, modele: null, cle: '', rendu: 0 };
+    fragments.set(texte, f);
+    parId.set(f.id, f);
+  }
+  f.rendu = rendus;
+  return `<i data-fragment="${f.id}"></i>`;
+}
+
+/** Le texte complet, sans repère. */
+function deplier(html: string): string {
+  return html.replace(REPERE, (_, id: string) => deplier(parId.get(Number(id))?.html ?? ''));
+}
+
+function fragmentDe(n: Node): Fragment | null {
+  const id = n.nodeType === 1 && (n as Element).localName === 'i' ? (n as Element).getAttribute('data-fragment') : null;
+  const f = id === null ? undefined : parId.get(Number(id));
+  if (!f) return null;
+  if (!f.modele) {
+    const t = document.createElement('template');
+    t.innerHTML = deplier(f.html);
+    f.modele = t.content.firstElementChild;
+    if (!f.modele) return null;
+    f.cle = cle(f.modele);
+  }
+  return f;
+}
+
+function neuf(f: Fragment): Node {
+  const n = document.importNode(f.modele!, true);
+  origines.set(n, f);
+  return n;
+}
 
 const horsRendu = (n: Node): boolean => n.nodeType === 1 && (n as Element).hasAttribute(HORS_RENDU);
 
@@ -42,6 +99,8 @@ export function morpher(racine: Element, html: string): void {
   const modele = document.createElement('template');
   modele.innerHTML = html;
   enfants(racine, modele.content);
+  if (fragments.size > FRAGMENTS_MAX) for (const f of fragments.values()) if (f.rendu !== rendus) { fragments.delete(f.html); parId.delete(f.id); }
+  rendus++;
 }
 
 function attributs(ancien: Element, nouveau: Element): void {
@@ -56,7 +115,11 @@ function attributs(ancien: Element, nouveau: Element): void {
   }
   for (const a of nouveau.attributes) {
     if (garderStyle && a.name === 'style') continue;
-    if (ancien.getAttributeNS(a.namespaceURI, a.localName) !== a.value) ancien.setAttributeNS(a.namespaceURI, a.name, a.value);
+    const avant = ancien.getAttributeNS(a.namespaceURI, a.localName);
+    // La marque des animations d'entrée déjà jouées (calmerEntrees de main.ts) reste : la retirer pour la remettre
+    // aussitôt faisait recalculer le style de toute la page à chaque clic.
+    if (avant !== null && a.name === 'class' && avant === `${a.value} ${DEJA_LA}`) continue;
+    if (avant !== a.value) ancien.setAttributeNS(a.namespaceURI, a.name, a.value);
   }
   // Les champs : la valeur affichée n'est pas l'attribut (elle suit la saisie).
   if (ancien instanceof HTMLInputElement && nouveau instanceof HTMLInputElement) {
@@ -67,6 +130,15 @@ function attributs(ancien: Element, nouveau: Element): void {
   } else if (ancien instanceof HTMLSelectElement && nouveau instanceof HTMLSelectElement) {
     // Les options sont comparées d'abord (plus bas) : la valeur est remise après, dans enfants().
   }
+}
+
+/** Compare un élément de la page à ce que le rendu veut à sa place (fragment ou élément écrit en entier). */
+function comparer(ancien: Node, nouveau: Node, f: Fragment | null): void {
+  if (!f) { origines.delete(ancien); noeud(ancien, nouveau); return; }
+  if (origines.get(ancien) === f) { attributs(ancien as Element, f.modele!); return; }
+  // Une copie : ce qui est neuf passe dans la page, le modèle sert encore aux rendus suivants.
+  noeud(ancien, f.modele!.cloneNode(true));
+  origines.set(ancien, f);
 }
 
 function noeud(ancien: Node, nouveau: Node): void {
@@ -93,10 +165,12 @@ function noeud(ancien: Node, nouveau: Node): void {
 function enfants(ancien: ParentNode & Node, nouveau: ParentNode & Node): void {
   const voulus = Array.from(nouveau.childNodes);
   const anciens = Array.from(ancien.childNodes);
+  const frags = voulus.map(fragmentDe);
+  const cles = voulus.map((n, i) => frags[i]?.cle ?? cle(n));
   // Raccourci : même nombre d'enfants, mêmes clés dans le même ordre (le cas le plus courant).
   const restants = anciens.filter((n) => !horsRendu(n));
-  if (restants.length === voulus.length && restants.every((n, i) => cle(n) === cle(voulus[i]))) {
-    restants.forEach((n, i) => noeud(n, voulus[i]));
+  if (restants.length === voulus.length && restants.every((n, i) => cle(n) === cles[i])) {
+    restants.forEach((n, i) => comparer(n, voulus[i], frags[i]));
     return;
   }
   const files = new Map<string, Node[]>();
@@ -105,9 +179,12 @@ function enfants(ancien: ParentNode & Node, nouveau: ParentNode & Node): void {
     const f = files.get(k);
     if (f) f.push(n); else files.set(k, [n]);
   }
-  const places: Node[] = voulus.map((v) => {
-    const vieux = files.get(cle(v))?.shift();
-    if (vieux) { noeud(vieux, v); return vieux; }
+  const places: Node[] = voulus.map((v, i) => {
+    const vieux = files.get(cles[i])?.shift(), f = frags[i];
+    if (vieux) { comparer(vieux, v, f); return vieux; }
+    if (f) return neuf(f);
+    // Un élément neuf entre tel quel : les repères qu'il contient sont remplacés par leurs éléments.
+    if (v.nodeType === 1) for (const r of (v as Element).querySelectorAll('i[data-fragment]')) { const g = fragmentDe(r); if (g) r.replaceWith(neuf(g)); }
     return v;
   });
   // Les anciens nœuds sans pendant partent d'abord : les autres n'ont alors pas à bouger.

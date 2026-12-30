@@ -391,43 +391,52 @@ export const TAILLE_TEXTE = 16;
 export const TAILLE_TEXTE_SORT = 19.5;
 export const TAILLE_MIN_AMBIANCE = 10;
 
+/** Un texte à faire tenir dans son cadre : de `depart` à `min` par pas de 0,5 ; `trop` et `tient` bornent la recherche. */
+interface Ajustement { el: HTMLElement; depart: number; min: number; serre: number; deborde: () => boolean; retenir: (taille: number) => void; trop: number; tient: number }
+
 /**
  * Réduit le nom et le texte des cartes qui débordent jusqu'à ce qu'ils tiennent : le nom de 31 à 12, le texte de 16
  * (19,5 pour un sort) à 11,5, puis plus bas si la carte ne tient toujours pas (elle porte alors
  * data-serre). À appeler une fois les cartes dans la page.
+ * Par moitiés, et tous les textes ensemble (30/12/2026) : on écrit toutes les tailles à essayer, puis on mesure tout.
+ * Essayée texte par texte et pas à pas, chaque taille refaisait la mise en page, et une main nouvelle figeait l'image.
  */
 export function ajusterTextes(racine: ParentNode): void {
   const pretes = typeof document === 'undefined' || !document.fonts || document.fonts.status === 'loaded';
+  const file: Ajustement[] = [];
+  const ajouter = (el: HTMLElement, depart: number, min: number, serre: number, deborde: () => boolean, retenir: (taille: number) => void): void => {
+    file.push({ el, depart, min, serre, deborde, retenir, trop: -1, tient: Math.ceil((depart - min) * 2) });
+  };
   for (const nom of racine.querySelectorAll<HTMLElement>('.carte-jeu .nom:not([data-ajuste])')) {
     const interieur = nom.firstElementChild as HTMLElement | null;
     if (!interieur || !nom.clientWidth) continue;
-    let taille = TAILLE_NOM;
-    nom.style.setProperty('--taille', String(taille));
-    while (interieur.offsetWidth > nom.clientWidth && taille > 8) nom.style.setProperty('--taille', String(taille -= 0.5));
-    nom.dataset.ajuste = '1';
-    if (taille < TAILLE_MIN_NOM) nom.dataset.serre = '1';
-    if (pretes) taillesNoms.set(interieur.textContent ?? '', taille);
+    ajouter(nom, TAILLE_NOM, 8, TAILLE_MIN_NOM, () => interieur.offsetWidth > nom.clientWidth, (t) => taillesNoms.set(interieur.textContent ?? '', t));
   }
+  // Le texte part d'une taille confortable et ne se réduit que s'il ne tient pas dans son cadre.
   for (const t of racine.querySelectorAll<HTMLElement>('.carte-jeu .texte:not([data-ajuste])')) {
     const interieur = t.firstElementChild as HTMLElement | null;
     if (!interieur || !t.clientHeight) continue;
-    // Le texte part d'une taille confortable et ne se réduit que s'il ne tient pas dans son cadre.
-    let taille = t.closest('.gabarit-sort') ? TAILLE_TEXTE_SORT : TAILLE_TEXTE;
-    t.style.setProperty('--taille', String(taille));
-    while (interieur.offsetHeight > t.clientHeight + 0.5 && taille > 7) t.style.setProperty('--taille', String(taille -= 0.5));
-    t.dataset.ajuste = '1';
-    if (taille < TAILLE_MIN_TEXTE) t.dataset.serre = '1';
-    if (pretes && t.dataset.cle) taillesTextes.set(t.dataset.cle, taille);
+    ajouter(t, t.closest('.gabarit-sort') ? TAILLE_TEXTE_SORT : TAILLE_TEXTE, 7, TAILLE_MIN_TEXTE, () => interieur.offsetHeight > t.clientHeight + 0.5, (x) => { if (t.dataset.cle) taillesTextes.set(t.dataset.cle, x); });
   }
   for (const a of racine.querySelectorAll<HTMLElement>('.carte-jeu .ambiance:not([data-ajuste])')) {
     const interieur = a.firstElementChild as HTMLElement | null;
     if (!interieur || !a.clientHeight) continue;
-    let taille = TAILLE_AMBIANCE;
-    a.style.setProperty('--taille', String(taille));
-    while (interieur.offsetHeight > a.clientHeight + 0.5 && taille > 7) a.style.setProperty('--taille', String(taille -= 0.5));
-    a.dataset.ajuste = '1';
-    if (taille < TAILLE_MIN_AMBIANCE) a.dataset.serre = '1';
-    if (pretes && a.dataset.cle) taillesAmbiances.set(a.dataset.cle, taille);
+    ajouter(a, TAILLE_AMBIANCE, 7, TAILLE_MIN_AMBIANCE, () => interieur.offsetHeight > a.clientHeight + 0.5, (x) => { if (a.dataset.cle) taillesAmbiances.set(a.dataset.cle, x); });
+  }
+  const taille = (a: Ajustement, k: number): number => Math.max(a.min, a.depart - k * 0.5);
+  /** Le pas à essayer : d'abord la taille de départ (le plus souvent la bonne), puis le milieu de ce qui reste. */
+  const essai = (a: Ajustement): number => (a.trop < 0 ? 0 : (a.trop + a.tient) >> 1);
+  for (let reste = file; reste.length; reste = reste.filter((a) => a.tient - a.trop > 1)) {
+    for (const a of reste) a.el.style.setProperty('--taille', String(taille(a, essai(a))));
+    const debordent = reste.map((a) => a.deborde());
+    reste.forEach((a, i) => { if (debordent[i]) a.trop = essai(a); else a.tient = essai(a); });
+  }
+  for (const a of file) {
+    const t = taille(a, a.tient);
+    a.el.style.setProperty('--taille', String(t));
+    a.el.dataset.ajuste = '1';
+    if (t < a.serre) a.el.dataset.serre = '1';
+    if (pretes) a.retenir(t);
   }
 }
 
